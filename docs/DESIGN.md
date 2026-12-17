@@ -1,0 +1,228 @@
+# Mecha Protocol design doc
+
+First written Dec 15, 2026. This file is the working copy: change it in a PR.
+
+**Not settled yet:** the five choices under [Decisions needed](#decisions-needed) are still undecided. The rest of this doc assumes the recommended defaults.
+
+Players build a giant mech from parts they earn, paint it part by part, and fight other squads of one to three in a free-for-all arena on Roblox. The riskiest piece is making free-form mechs move well, so the build plan tests movement first.
+
+## At a glance
+
+Core loop: build a mech, fight a match, earn parts, improve the build, repeat.
+
+Each match pays out XP, parts, and Scrap, which open up new builds for the next match. Levels, achievements, boxes, and the store feed the same builder.
+
+## Design pillars
+
+Three rules decide every feature. If a feature breaks one, it is cut or changed.
+
+1. **Any shape can fight.** If a build passes the validity checks, the game makes it drivable. No body template.
+2. **You lose what gets hit.** Damage is per part, so how you build decides how you break.
+3. **Money buys looks, never power.** Every part with stats can be earned by playing.
+
+## Match modes
+
+Every match is one open arena where each squad fights every other squad. Players queue as a squad of one, two, or three, and each squad size has its own queue.
+
+| Mode | Squad size | Squads per match | Players per server |
+| --- | --- | --- | --- |
+| Solo | 1 | 8 | 8 |
+| Duo | 2 | 5 | 10 |
+| Trio | 3 | 4 | 12 |
+
+Server sizes are starting guesses to tune in playtests. There is no benchmark behind them yet.
+
+- **Scoring:** points for damage dealt and for destroying a cockpit. The squad with the highest score after 6 minutes wins.
+- **Respawns:** a destroyed mech comes back after 5 seconds, so nobody sits out. A last-squad-standing mode can come later.
+- **Squadmates:** no damage between them, from weapons or collisions.
+- **Teaming in solo:** only damage you deal scores, so two solo players who refuse to fight each other both fall behind.
+- **Arena:** one map with cover and height changes, small enough that squads meet within about 20 seconds of spawning.
+
+## Builder and validity rules
+
+The builder is free-form: parts snap together at attachment points, with no body template. A mech can be saved and taken into a match only if it passes three checks and stays under the build budget.
+
+| Part type | What it does | Examples |
+| --- | --- | --- |
+| Cockpit | Holds the pilot | Pod, canopy |
+| Structure | Body and armor; adds HP and weight | Frame, plate, ram plate |
+| Joint | Connects two parts and lets one of them move | Hinge, ball joint, piston, axle |
+| Limb | Sits on the far side of a joint | Leg segment, foot, wheel, arm, tail |
+| Weapon | Deals damage on purpose | Cannon, blade, fist |
+| Utility | Everything else | Thruster, shield, power core |
+
+**The three checks**
+
+1. **Cockpit:** exactly one, and every other part connects back to it. No floating parts.
+2. **Movement:** at least one joint with a limb on its far side that reaches the ground, such as a foot on a hip or a wheel on an axle.
+3. **Damage:** at least one weapon part. Ramming alone does not count.
+
+**Build budget**
+
+Every part has a Power cost and every mech has the same Power cap: 100 Power and 40 parts to start. The cap keeps new and veteran players in the same fight and keeps part counts low enough for Roblox to simulate. [Robocraft](https://en.wikipedia.org/wiki/Robocraft) used the same idea, a fixed CPU budget per robot.
+
+The builder shows the three checks and the remaining budget live, and names exactly what is missing.
+
+## Movement and controls
+
+Recommended: the game moves the mech's body as one object, and every leg steps on its own to match. That keeps any shape drivable with the same controls, which is what "limited only by creativity" needs.
+
+| Option | How it works | Trade-off |
+| --- | --- | --- |
+| 1. Auto-walk (recommended) | The body moves as a single object. Each leg (joint, limb, foot) plants and lifts by itself. | Any valid build drives well. Legs matter through stats, not through raw physics. |
+| 2. Full physics | Every joint is a real motor that the player or a preset gait drives. | Most surprising results, but walking is hard to tune, heavy on the server, and easier to cheat. |
+| 3. Fixed chassis | Players pick a ready-made leg set and build on top. | Fastest to make, but gives up free-form movement. |
+
+**How auto-walk treats a build**
+
+- Speed comes from the number of working legs or wheels against total weight. Turn rate comes from how far apart they sit.
+- Losing a leg in a fight lowers speed. Losing all of them leaves the mech stuck but still able to shoot.
+- Wheels and treads use the same system with a rolling animation.
+- Arms and turrets on joints aim at the crosshair on their own, within the joint's range of motion.
+- Controls are the same for every mech and every device: move, aim, fire, one ability.
+
+Roblox has the pieces for this. [IKControl](https://create.roblox.com/docs/animation/inverse-kinematics) bends a limb chain toward a target point, and a [HingeConstraint](https://create.roblox.com/docs/physics/mechanical-constraints) can run as a motor or servo for arms and turrets. IKControl is built for character rigs, so a small custom leg solver may turn out simpler. Milestone 1 tests both.
+
+## Combat and damage
+
+Damage is per part: each part has its own HP, and a destroyed part breaks off along with everything attached beyond it. Lose a hip joint and the whole leg drops.
+
+- Weapons damage the part they hit.
+- A mech is destroyed when its cockpit is destroyed.
+- Collisions damage both parts: the struck part takes the full hit and the striking part takes a share of it.
+- The same two parts can only trade collision damage once every 0.5 seconds, so grinding against someone is not a damage beam.
+- The server decides every hit, so a cheating player cannot fake damage.
+
+**Collision damage**
+
+```math
+\text{damage} = (\text{closing speed} - 20) \times \text{impact rating}
+```
+
+Closing speed is how fast the two parts approach each other, in studs per second. Below 20, a bump is free. Impact rating belongs to the striking part: heavier and sharper parts rate higher. The striking part takes 30% of the damage it deals, or 10% if it is a ram plate.
+
+| Case | Closing speed (studs/s) | Impact rating | Struck part takes | Striking part takes |
+| --- | --- | --- | --- | --- |
+| Slow bump | 15 | 2 | 0 | 0 |
+| Kick with a plain foot | 60 | 2 | 80 | 24 |
+| Charge with a ram plate | 60 | 3 | 120 | 12 |
+
+When two mechs charge each other, each part counts as both striker and struck. Every number here is a starting value to tune in playtests.
+
+## Parts and progression
+
+Every part with stats can be earned by playing, and a new player starts with a kit that already passes the three checks.
+
+| Source | What it gives | Costs |
+| --- | --- | --- |
+| Starter kit | 1 cockpit, 2 legs, 1 cannon, 4 structure parts | Nothing |
+| Account levels | A fixed part at each level, shown ahead of time | XP from matches |
+| Match rewards | Scrap every match, plus a chance at a part | Nothing |
+| Achievements | A specific part for a feat, such as 100 ram kills | Nothing |
+| Free loot box | A random part from the earnable pool | Earned by playing |
+| Store | A specific part of your choice | Scrap |
+| Paid loot box | A random item, including paid-only ones | Robux |
+
+- **One earned currency:** Scrap. It comes from matches and from duplicate parts, and it buys specific parts in the store.
+- **Levels are the main path.** Fixed unlocks let players plan a build. Boxes are a bonus on top.
+- **Rarity:** Common, Rare, Epic, Legendary. Rarer parts are more specialised, not straight upgrades, and they cost more Power.
+- **Duplicates** turn into Scrap automatically.
+
+## Loot boxes and store
+
+Recommended: paid-only parts are alternate looks for parts that already exist, with identical stats and an identical hit shape. Paid boxes still hold exclusive items, and nobody can buy a win.
+
+| Robux item | Kind | What the player gets |
+| --- | --- | --- |
+| Paid loot box | Random | A paid-only look, or a part from the earnable pool |
+| Palettes and finishes | Direct purchase | More colors and materials for painting |
+| XP or Scrap booster | Direct purchase | Faster progress for a set time |
+
+**Roblox's rules for paid random items**
+
+Roblox allows paid loot boxes if the odds are shown before purchase and the box is switched off for restricted players. Checked against Roblox's [paid random items policy](https://create.roblox.com/docs/production/monetization/paid-random-items) on 2026-12-15.
+
+- A box counts as paid if it is bought with Robux or with anything bought with Robux, such as keys or gems.
+- Before purchase, show every possible item and its odds as percentages that total exactly 100%.
+- A bare (i) icon is not enough. The odds button needs a word on it, such as "Odds".
+- If an item can drop only once per player, that player's remaining odds must update. Pity timers and luck boosts must be explained in numbers.
+- Free boxes earned only by playing need no odds screen.
+
+**Restricted players**
+
+- Call `PolicyService:GetPolicyInfoForPlayerAsync()` for each player. If `ArePaidRandomItemsRestricted` is true, that player must not be able to buy the paid box.
+- Plan for those players: sell the same items by direct purchase instead. Roblox lists this as an allowed alternative.
+- If `IsPaidItemTradingAllowed` is false, that player cannot trade paid items. Trading is out of scope for now.
+
+Roblox's page does not name the restricted countries, so the per-player check is the only reliable test. Roblox revised this policy in 2026 after South Korea's odds-disclosure law and applied it worldwide ([Tech Times, June 2026](https://www.techtimes.com/articles/319148/20260626/koreas-loot-box-rules-push-roblox-disclose-item-odds-worldwide.htm)).
+
+## Painting
+
+Each part has three color channels (Primary, Secondary, Accent) and one finish. Players pick a color for each channel from palettes they own; there is no freehand painting. It is the same idea as Warframe's color channels.
+
+- **Palettes:** a starter palette of 16 colors for everyone. More come from levels, achievements, and the store.
+- **Finishes:** Matte, Metal, Glow.
+- **Speed tools:** paint every part at once, copy colors from one part to another, and save schemes.
+- **How parts are made:** each part model is split into up to three pieces, one per channel. Painting sets the color and material of that piece, so no custom textures are needed.
+- **Readability:** every mech carries a squad-color marker that paint cannot cover, so players always know who is on their side.
+
+## Lessons from similar games
+
+Robocraft, the main inspiration, tried loot crates as its part source and removed them. That is the strongest reason to make fixed unlocks the main path here.
+
+| Game | What its makers did | My read for this game |
+| --- | --- | --- |
+| [Robocraft](https://en.wikipedia.org/wiki/Robocraft) | Removed loot crates on June 19, 2018 and brought back a tech tree where players choose their unlocks. Freejam's CEO wrote that the studio had been too slow to hear how much players disliked crates ([Freejam, April 2018](https://www.moddb.com/news/no-more-crates-community-feedback)). | Level unlocks and the store are the main path. Boxes are a bonus. |
+| [Robocraft](https://en.wikipedia.org/wiki/Robocraft) | Gave every robot a fixed CPU budget. Later removed pilot seats and destroyed a robot once 75% of its CPU was gone. | Use a Power cap. Keep a fallback ready for the cockpit rule (decision 4). |
+| [League of Legends](https://gamegene.app/en/library/records/claims/0950d0a3-1b4f-431e-b6de-9245ced8f766) | Riot's Marc Merrill said in 2009 that power would not be sold directly, because the biggest wallet would get an edge. | Paid-only parts stay cosmetic (decision 1). |
+| [Clash Royale](https://gamegene.app/en/library/records/claims/f9875841-885c-472a-830f-98867f8cce12) | Supercell's Stefan Engblom gives every card a counter, and every counter its own counter, so no deck stays on top. | Free-form builders drift toward one best build. Give each weapon and movement type a clear counter before adding more parts. |
+
+The last two rows come from GameGene's records of what the makers said; the wider pattern is on its page [Sell looks and time, never power](https://gamegene.app/en/joseki/sell-looks-and-time-not-power). GameGene has no record for Robocraft, so those rows come from Wikipedia and Freejam's own post. The right-hand column is my reading.
+
+## Technical risks on Roblox
+
+Physics load and cheating are the two risks that shape the design. Both point toward auto-walk and a part cap.
+
+| Risk | Why it matters | Plan |
+| --- | --- | --- |
+| Physics load | Roblox simulates every moving part, and each mech adds dozens. | Weld each mech's body into one object, animate legs instead of simulating them, and cap parts at 40. |
+| Cheating | By default Roblox lets a player's device simulate loose parts near their character, and that device then has full control over them ([Roblox docs](https://create.roblox.com/docs/scripting/security/network-ownership)). | The server decides hits and damage, and checks each mech's speed against what its build allows. |
+| Input lag | Moving all movement to the server stops cheating but makes controls feel slow. | Keep movement on the player's device with server checks. Roblox's server authority mode is in beta and worth testing in milestone 1. |
+| Saving builds | A build is a list of part IDs, positions, and colors. | One data store key holds about 4 million characters ([Roblox limits](https://create.roblox.com/docs/cloud-services/data-stores/error-codes-and-limits)). A 40-part build needs roughly 4,000 by my estimate. |
+| Touch screens | Precise snapping is hard on a phone. | Build by tapping attachment points, not by free dragging. |
+
+## MVP build plan
+
+The MVP answers one question: is it fun to build an odd mech and smash it into someone else's? It takes about 70 to 100 hours across five milestones, done in order. The hours are my rough estimates for one developer learning Roblox Studio; there is no benchmark behind them.
+
+- [ ] **1. Movement test (8 to 12 hours).** One hard-coded mech with two auto-walking legs and a cannon, drivable in an empty arena. This settles auto-walk against full physics.
+- [ ] **2. Damage (10 to 15 hours).** Per-part HP, parts that break off, collision damage both ways, respawn.
+- [ ] **3. Builder (25 to 40 hours).** Snap together 20 parts, the three checks, the Power cap, save and load.
+- [ ] **4. Match (10 to 15 hours).** Eight-player solo free-for-all, scoring, a 6-minute timer, one arena.
+- [ ] **5. Paint and levels (15 to 20 hours).** Three color channels, the starter palette, XP, and level unlocks.
+
+The 20 MVP parts: 1 cockpit, 4 structure, 4 joints, 4 limbs, 5 weapons, 2 utility.
+
+Left for later, in this order: duo and trio queues, achievements, the store, free loot boxes, finishes, a last-squad-standing mode, paid loot boxes. Paid boxes come last, once the free economy feels fair, and they ship with the odds screen and the restricted-player check from day one.
+
+## Decisions needed
+
+Five choices are yours to make, and each has a default that the rest of this doc already assumes. Put the answer in the last column in a PR, or tell your agent to.
+
+| # | Question | Recommended default | Why | Your call |
+| --- | --- | --- | --- | --- |
+| 1 | Can paid-only parts have their own stats? | No. They are alternate looks with identical stats and hit shape. | Selling power lets the wallet settle fights. This is the choice that most changes the game. | Undecided |
+| 2 | How do mechs move? | Auto-walk: the game moves the body and legs step on their own. | Any shape stays drivable, and it is the lightest option for the server. | Undecided |
+| 3 | One life or respawns? | Respawns. Highest squad score after 6 minutes wins. | Nobody sits out, and it is the simplest mode to build first. | Undecided |
+| 4 | What destroys a mech? | Destroying its cockpit. | It follows from the cockpit rule. The risk is players burying the cockpit in armor. Fallbacks: require one exposed cockpit side, or destroy the mech at 75% Power lost. | Undecided |
+| 5 | Is there a build budget? | Yes: 100 Power and 40 parts per mech. | New players stay competitive and server load stays predictable. | Undecided |
+
+## Sources
+
+All pages opened on 2026-12-15.
+
+- Roblox: [Paid random items policy](https://create.roblox.com/docs/production/monetization/paid-random-items) and [Randomized virtual items policy](https://create.roblox.com/docs/production/monetization/randomized-virtual-items-policy)
+- Tech Times: [Korea's loot box rules push Roblox to disclose item odds worldwide](https://www.techtimes.com/articles/319148/20260626/koreas-loot-box-rules-push-roblox-disclose-item-odds-worldwide.htm)
+- Roblox: [Mechanical constraints](https://create.roblox.com/docs/physics/mechanical-constraints), [Inverse kinematics](https://create.roblox.com/docs/animation/inverse-kinematics), [Network ownership and security](https://create.roblox.com/docs/scripting/security/network-ownership), [Data store limits](https://create.roblox.com/docs/cloud-services/data-stores/error-codes-and-limits)
+- Robocraft: [Wikipedia](https://en.wikipedia.org/wiki/Robocraft), [Freejam's "No More Crates" community feedback post](https://www.moddb.com/news/no-more-crates-community-feedback), [Freejam's developer update](https://robocraftgame.com/devblog/no-more-crates-developer-update)
+- GameGene: [Sell looks and time, never power](https://gamegene.app/en/joseki/sell-looks-and-time-not-power), [League of Legends record](https://gamegene.app/en/library/records/claims/0950d0a3-1b4f-431e-b6de-9245ced8f766), [Clash Royale record](https://gamegene.app/en/library/records/claims/f9875841-885c-472a-830f-98867f8cce12)

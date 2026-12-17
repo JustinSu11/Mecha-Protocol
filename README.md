@@ -4,6 +4,8 @@ A Roblox arena game where you build, paint and fight your own mech.
 
 Code lives here and syncs into Studio with [Rojo](https://rojo.space). The map, models and UI live in Studio through Team Create.
 
+The full game design is in [docs/DESIGN.md](docs/DESIGN.md).
+
 ## Set up (once)
 
 1. Install [Git](https://git-scm.com), [Roblox Studio](https://create.roblox.com) and [Rokit](https://github.com/rojo-rbx/rokit#installation). Restart your terminal afterwards.
