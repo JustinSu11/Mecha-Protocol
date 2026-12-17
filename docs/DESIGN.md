@@ -12,6 +12,27 @@ Core loop: build a mech, fight a match, earn parts, improve the build, repeat.
 
 Each match pays out XP, parts, and Scrap, which open up new builds for the next match. Levels, achievements, boxes, and the store feed the same builder.
 
+## Story
+
+Players are prisoners. They have been dumped in a junkyard full of scrapped robots, and the only way to survive is to build mechs from the wreckage and fight the other prisoners.
+
+The game tells this through the place, the parts and short lines of text. There are no cutscenes, and nothing stops a player from getting into a match.
+
+The table ties each system to the story. These are first ideas to change freely.
+
+| In the game | In the story |
+| --- | --- |
+| Starter kit | The few working pieces a new prisoner is handed |
+| Scrap | What the yard runs on. Prisoners trade it for parts |
+| Match | A forced fight, announced over the yard's loudspeakers |
+| Squads | Prisoners who agreed to watch each other's backs |
+| Respawn | The cockpit ejects the pilot, and a crane drops in a rebuilt mech |
+| Account level | Standing in the yard. Higher standing gets better salvage |
+| Loot boxes | Sealed salvage crates |
+| Paint | How prisoners make a mech their own and get recognized |
+
+**Still open:** who runs the yard and why, what the prisoners did, whether anyone ever gets out, and what the yard is called.
+
 ## Design pillars
 
 Three rules decide every feature. If a feature breaks one, it is cut or changed.
@@ -36,7 +57,24 @@ Server sizes are starting guesses to tune in playtests. There is no benchmark be
 - **Respawns:** a destroyed mech comes back after 5 seconds, so nobody sits out. A last-squad-standing mode can come later.
 - **Squadmates:** no damage between them, from weapons or collisions.
 - **Teaming in solo:** only damage you deal scores, so two solo players who refuse to fight each other both fall behind.
-- **Arena:** one map with cover and height changes, small enough that squads meet within about 20 seconds of spawning.
+- **Arena:** one map, the junkyard, small enough that squads meet within about 20 seconds of spawning. See [The arena](#the-arena).
+
+### The arena
+
+The arena is the prison. It should read as a robot graveyard that people are locked inside, and each landmark should also do a job in a fight.
+
+| Landmark | What it shows | What it does in a fight |
+| --- | --- | --- |
+| Outer wall with guard towers and floodlights | Nobody leaves | Marks the edge of the map |
+| Heaps of dead robots | Where the parts come from | Cover and high ground |
+| One giant fallen mech | What was scrapped here | Center landmark, with a route through its chest |
+| Cranes and hanging wrecks | The yard is still working | Overhead cover and an easy way to find your bearings |
+| Crusher pit | What happens to losers | A hazard to push enemies into. Add it after the first playable version |
+| Cell-block gates | Where prisoners are kept | Spawn points, spread around the edge |
+
+- **Look:** rust, grime and harsh floodlights, with dull surroundings so painted mechs stand out.
+- **Performance:** scrap heaps are solid, anchored models, not piles of loose parts. Only mechs and the pieces that break off them move.
+- **Space:** main routes fit the widest mech the builder allows.
 
 ## Builder and validity rules
 
@@ -198,7 +236,7 @@ The MVP answers one question: is it fun to build an odd mech and smash it into s
 - [ ] **1. Movement test (8 to 12 hours).** One hard-coded mech with two auto-walking legs and a cannon, drivable in an empty arena. This settles auto-walk against full physics.
 - [ ] **2. Damage (10 to 15 hours).** Per-part HP, parts that break off, collision damage both ways, respawn.
 - [ ] **3. Builder (25 to 40 hours).** Snap together 20 parts, the three checks, the Power cap, save and load.
-- [ ] **4. Match (10 to 15 hours).** Eight-player solo free-for-all, scoring, a 6-minute timer, one arena.
+- [ ] **4. Match (10 to 15 hours).** Eight-player solo free-for-all, scoring, a 6-minute timer, one arena blocked out as the junkyard.
 - [ ] **5. Paint and levels (15 to 20 hours).** Three color channels, the starter palette, XP, and level unlocks.
 
 The 20 MVP parts: 1 cockpit, 4 structure, 4 joints, 4 limbs, 5 weapons, 2 utility.
