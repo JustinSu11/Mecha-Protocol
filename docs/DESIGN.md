@@ -2,7 +2,7 @@
 
 First written Dec 15, 2026. This file is the working copy: change it in a PR.
 
-**Not settled yet:** the five choices under [Decisions needed](#decisions-needed) are still undecided. The rest of this doc assumes the recommended defaults.
+**Not settled yet:** the rows marked "Undecided" under [Decisions needed](#decisions-needed). The rest of this doc assumes their recommended defaults.
 
 Players build a giant mech from parts they earn, paint it part by part, and fight other squads of one to three in a free-for-all arena on Roblox. The riskiest piece is making free-form mechs move well, so the build plan tests movement first.
 
@@ -16,7 +16,7 @@ Each match pays out XP, parts, and Scrap, which open up new builds for the next 
 
 Players are prisoners. They have been dumped in a junkyard full of scrapped robots, and the only way to survive is to build mechs from the wreckage and fight the other prisoners.
 
-The game tells this through the place, the parts and short lines of text. There are no cutscenes, and nothing stops a player from getting into a match.
+The game tells this through the place, the parts and short lines of text. There are no cutscenes to sit through before playing.
 
 The table ties each system to the story. These are first ideas to change freely.
 
@@ -24,9 +24,11 @@ The table ties each system to the story. These are first ideas to change freely.
 | --- | --- |
 | Starter kit | The few working pieces a new prisoner is handed |
 | Scrap | What the yard runs on. Prisoners trade it for parts |
-| Match | A forced fight, announced over the yard's loudspeakers |
+| Match | A fight announced over the yard's loudspeakers |
 | Squads | Prisoners who agreed to watch each other's backs |
-| Respawn | The cockpit ejects the pilot, and a crane drops in a rebuilt mech |
+| Hangar ring | The prison block around the yard, where prisoners live and build |
+| Airlock | The point of no return. Prisoners who refuse to walk out are blown up |
+| Losing a fight | The cockpit ejects the pilot back to the hangar, and the mech is rebuilt for the next match |
 | Account level | Standing in the yard. Higher standing gets better salvage |
 | Loot boxes | Sealed salvage crates |
 | Paint | How prisoners make a mech their own and get recognized |
@@ -43,21 +45,53 @@ Three rules decide every feature. If a feature breaks one, it is cut or changed.
 
 ## Match modes
 
-Every match is one open arena where each squad fights every other squad. Players queue as a squad of one, two, or three, and each squad size has its own queue.
+Every match is one open arena where each squad fights every other squad. Squads have one, two, or three players, and each squad size has its own level with its own hangar ring and arena.
 
-| Mode | Squad size | Squads per match | Players per server |
-| --- | --- | --- | --- |
-| Solo | 1 | 8 | 8 |
-| Duo | 2 | 5 | 10 |
-| Trio | 3 | 4 | 12 |
+| Level | Squad size | Squads per match | Players per server | Airlocks |
+| --- | --- | --- | --- | --- |
+| Solo | 1 | 8 | 8 | 8 |
+| Duo | 2 | 5 | 10 | 5 |
+| Trio | 3 | 4 | 12 | 4 |
 
 Server sizes are starting guesses to tune in playtests. There is no benchmark behind them yet.
 
-- **Scoring:** points for damage dealt and for destroying a cockpit. The squad with the highest score after 6 minutes wins.
-- **Respawns:** a destroyed mech comes back after 5 seconds, so nobody sits out. A last-squad-standing mode can come later.
+- **Winning:** the last squad with a working mech wins. If the 6-minute limit runs out first, the squad with the highest score wins. Damage dealt and cockpits destroyed earn points.
+- **One life:** a destroyed mech is out until the next match, and its pilot goes back to the hangar. Squadmates fight on.
 - **Squadmates:** no damage between them, from weapons or collisions.
-- **Teaming in solo:** only damage you deal scores, so two solo players who refuse to fight each other both fall behind.
-- **Arena:** one map, the junkyard, small enough that squads meet within about 20 seconds of spawning. See [The arena](#the-arena).
+- **Teaming in solo:** only one player can win, and only damage you deal scores, so two players who refuse to fight each other fall behind if time runs out.
+- **Arena:** the junkyard in the center of the ring, small enough that squads meet within about 20 seconds of leaving their airlocks. See [The arena](#the-arena).
+
+### The hangar ring
+
+The lobby is one giant connected mech hangar, built as a ring around the arena. Players can:
+
+- See each other and each other's mechs.
+- Build, repair and paint mechs.
+- Walk around as their pilot or in their mech. Nothing takes damage in the hangar.
+- Enter the practice arena to fight other players' mechs, and leave whenever they like. It gives no rewards, and mechs are repaired on the way out.
+- Take the elevator to the Solo, Duo or Trio level.
+
+### Match cycle
+
+| Phase | Length | What happens |
+| --- | --- | --- |
+| Break | 5 minutes | Everyone is free in the hangar and practice arena |
+| Loading | Last 60 seconds of the break | Airlocks open to the hangar. Squads that want to fight walk their mechs in |
+| Launch | 15 seconds | The hangar door shuts and the arena forcefield turns off. Any mech still in the airlock when time runs out blows up, and its pilot goes back to the hangar, out of this match |
+| Fight | Up to 6 minutes | Nobody can go back to the hangar until they are destroyed or the match ends |
+| End | A few seconds | Survivors return to the hangar, rewards are paid, and the next break starts |
+
+The 5-minute break is the plan. The other lengths are starting guesses to tune in playtests.
+
+**Airlock rules**
+
+- Airlocks sit at even spacing around the inside of the ring. There is one per squad, so Solo has the most and Trio the fewest.
+- The first squad member to enter claims that airlock for the squad. Other squads must use another one.
+- Only a mech that passes the three validity checks can enter.
+- Players can back out until the hangar door shuts. Weapons do nothing inside.
+- If fewer than two squads load up, the match does not start and the break restarts.
+
+**Levels:** each level runs as its own Roblox server, and the elevator ride covers the teleport. That keeps three arenas of mechs from sharing one server, and lets each level run as many copies as it needs. Squads travel together.
 
 ### The arena
 
@@ -65,12 +99,12 @@ The arena is the prison. It should read as a robot graveyard that people are loc
 
 | Landmark | What it shows | What it does in a fight |
 | --- | --- | --- |
-| Outer wall with guard towers and floodlights | Nobody leaves | Marks the edge of the map |
+| The hangar ring, with guard towers and floodlights on top | Nobody leaves | Walls in the whole arena |
 | Heaps of dead robots | Where the parts come from | Cover and high ground |
 | One giant fallen mech | What was scrapped here | Center landmark, with a route through its chest |
 | Cranes and hanging wrecks | The yard is still working | Overhead cover and an easy way to find your bearings |
 | Crusher pit | What happens to losers | A hazard to push enemies into. Add it after the first playable version |
-| Cell-block gates | Where prisoners are kept | Spawn points, spread around the edge |
+| Airlocks, evenly spaced around the ring | Where prisoners are let out | One starting point per squad |
 
 - **Look:** rust, grime and harsh floodlights, with dull surroundings so painted mechs stand out.
 - **Performance:** scrap heaps are solid, anchored models, not piles of loose parts. Only mechs and the pieces that break off them move.
@@ -231,27 +265,27 @@ Physics load and cheating are the two risks that shape the design. Both point to
 
 ## MVP build plan
 
-The MVP answers one question: is it fun to build an odd mech and smash it into someone else's? It takes about 70 to 100 hours across five milestones, done in order. The hours are my rough estimates for one developer learning Roblox Studio; there is no benchmark behind them.
+The MVP answers one question: is it fun to build an odd mech and smash it into someone else's? It takes about 80 to 115 hours across five milestones, done in order. The hours are my rough estimates for one developer learning Roblox Studio; there is no benchmark behind them.
 
 - [ ] **1. Movement test (8 to 12 hours).** One hard-coded mech with two auto-walking legs and a cannon, drivable in an empty arena. This settles auto-walk against full physics.
-- [ ] **2. Damage (10 to 15 hours).** Per-part HP, parts that break off, collision damage both ways, respawn.
+- [ ] **2. Damage (10 to 15 hours).** Per-part HP, parts that break off, collision damage both ways, a destroyed mech sends its pilot back to the start.
 - [ ] **3. Builder (25 to 40 hours).** Snap together 20 parts, the three checks, the Power cap, save and load.
-- [ ] **4. Match (10 to 15 hours).** Eight-player solo free-for-all, scoring, a 6-minute timer, one arena blocked out as the junkyard.
+- [ ] **4. Hangar and match (20 to 30 hours).** The Solo level only: a blocked-out hangar ring, eight airlocks, the match cycle, one life, scoring, the junkyard arena, and a plain practice arena.
 - [ ] **5. Paint and levels (15 to 20 hours).** Three color channels, the starter palette, XP, and level unlocks.
 
 The 20 MVP parts: 1 cockpit, 4 structure, 4 joints, 4 limbs, 5 weapons, 2 utility.
 
-Left for later, in this order: duo and trio queues, achievements, the store, free loot boxes, finishes, a last-squad-standing mode, paid loot boxes. Paid boxes come last, once the free economy feels fair, and they ship with the odds screen and the restricted-player check from day one.
+Left for later, in this order: the elevator with the Duo and Trio levels, achievements, the store, free loot boxes, finishes, paid loot boxes. Paid boxes come last, once the free economy feels fair, and they ship with the odds screen and the restricted-player check from day one.
 
 ## Decisions needed
 
-Five choices are yours to make, and each has a default that the rest of this doc already assumes. Put the answer in the last column in a PR, or tell your agent to.
+Each undecided row has a default that the rest of this doc already assumes. Put the answer in the last column in a PR, or tell your agent to.
 
 | # | Question | Recommended default | Why | Your call |
 | --- | --- | --- | --- | --- |
 | 1 | Can paid-only parts have their own stats? | No. They are alternate looks with identical stats and hit shape. | Selling power lets the wallet settle fights. This is the choice that most changes the game. | Undecided |
 | 2 | How do mechs move? | Auto-walk: the game moves the body and legs step on their own. | Any shape stays drivable, and it is the lightest option for the server. | Undecided |
-| 3 | One life or respawns? | Respawns. Highest squad score after 6 minutes wins. | Nobody sits out, and it is the simplest mode to build first. | Undecided |
+| 3 | One life or respawns? | One life. A destroyed pilot goes back to the hangar until the next match. | It follows from Justin's hangar and airlock design. The risk is a long wait after an early loss, which the practice arena softens. | Decided 2026-12-17: one life |
 | 4 | What destroys a mech? | Destroying its cockpit. | It follows from the cockpit rule. The risk is players burying the cockpit in armor. Fallbacks: require one exposed cockpit side, or destroy the mech at 75% Power lost. | Undecided |
 | 5 | Is there a build budget? | Yes: 100 Power and 40 parts per mech. | New players stay competitive and server load stays predictable. | Undecided |
 
