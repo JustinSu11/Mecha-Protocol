@@ -224,7 +224,9 @@ Pilots don't sit inside their mech. Each hangar dock has a piloting rig: the pil
 Mechs tower over pilots the way giant robots do in Power Rangers. A pilot standing next to a mech should come up to about its ankle.
 
 - **Starting size:** a typical mech is about 100 studs tall, around 20 times a 5-stud pilot. The builder allows up to 120 studs in each direction.
-- **The hangar is built for both sizes.** Docks fit the largest mech, and walkways, stairs and lifts let pilots reach the rig, the builder and the mech's upper parts.
+- **The hangar is built for both sizes.** Every dock fits the largest mech.
+- **The piloting rig is on the ground floor of the dock,** and so are the builder controls. Players never need stairs, lifts or catwalks to pilot or build.
+- **Every dock has catwalks around the mech.** They are optional, for getting a close look at the upper parts and showing off the size.
 - **Getting around on foot:** at this size the ring takes a pilot about 5 minutes to walk around. Pilots need trams or quick travel between docks, the spectator area, the practice arena and the elevator.
 - **It has to feel heavy.** Slow, weighty steps, ground shake and deep sound sell the size more than extra height does.
 - **Numbers to redo:** mech speeds, weapon ranges and the collision damage numbers were written before the size was set. Milestone 1 retunes them at full scale.
