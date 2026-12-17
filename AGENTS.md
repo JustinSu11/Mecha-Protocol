@@ -1,0 +1,51 @@
+# Mecha Protocol: rules for every AI agent
+
+These rules apply to every agent and person working in this repo. This file is the only copy: `CLAUDE.md` just imports it. Change rules here, in a PR.
+
+## All code is slop
+
+Assume every change is broken until a machine proves otherwise.
+
+- **Before saying a task is done, run `lune run check` and fix the cause of every failure. Never disable a rule or weaken a test.**
+- The check runs the type check, format, lint, remote boundary rule, build and tests, and stops at the first failure. CI runs the same command.
+- `stylua src tests .lune` fixes formatting.
+- The check does not run the game. If a change affects gameplay, playtest it in Studio. If you can't, say so in the PR.
+- Report what you actually ran and saw. Never claim a check or playtest you didn't do.
+- When you fix a bug, add a test that fails without the fix, if it can be tested outside Studio.
+
+## The game
+
+A Roblox arena game where players fight solo, in pairs or in trios, in mechs they build from parts. Mechs can take any shape. A valid mech needs a cockpit, a way to move and a way to deal damage. Parts come from play, loot boxes and the store, and players paint each part.
+
+## Where code goes
+
+| Path | In Studio | Use for |
+|---|---|---|
+| `src/server/` | `ServerScriptService.Server` | Game rules, saving, rewards, purchases |
+| `src/server/Remotes/` | `ServerScriptService.Server.Remotes` | The only place that receives client input |
+| `src/client/` | `StarterPlayerScripts.Client` | Input, camera, UI code, effects |
+| `src/shared/` | `ReplicatedStorage.Shared` | Constants, types and pure functions. Clients can read all of it, so no secrets |
+| `tests/` | not synced | Tests that run in Lune |
+
+Code lives in this repo. The map, models and UI layouts live in Studio through Team Create. Never edit synced scripts in Studio: Rojo overwrites them.
+
+## Roblox rules
+
+- **Never trust the client.** The server decides damage, currency, part ownership, loot rolls and mech validity. The client only asks.
+- `OnServerEvent` and `OnServerInvoke` are only allowed in `src/server/Remotes/`. Check the type, range, ownership and rate of every argument there.
+- Wrap DataStore, MarketplaceService and HTTP calls in `pcall` and handle the failure. Never overwrite a player's save after a failed load.
+- Grant Robux purchases only in `ProcessReceipt`, and make granting safe to run twice.
+- Paid random items must show the exact odds before purchase, and must be blocked for players where `PolicyService` says they are restricted.
+- Use `task.wait`, `task.spawn` and `task.delay`, not `wait`, `spawn` or `delay`.
+- Disconnect connections and destroy instances when a mech, match or player goes away.
+- Write strict Luau. Don't use `any` or a cast to silence a type error.
+- Never commit secrets, API keys or `.ROBLOSECURITY` cookies.
+
+## Working together
+
+- Never push to `main`. Make a branch such as `feat/mech-joints` or `fix/paint-save`, and open a PR using the template.
+- One PR does one thing. Pull `main` before you start, and don't reformat or refactor code you weren't asked to touch.
+- CI must pass and the other person must approve before merging.
+- Don't force-push a branch someone else is using. On a merge conflict, keep the intent of both sides, and ask if they contradict each other.
+- Ask a person before adding a dependency, changing the save data format, or changing prices or drop odds.
+- Keep it simple: the smallest change that solves the task, with no unused options or speculative code.
