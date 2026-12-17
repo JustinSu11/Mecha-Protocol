@@ -139,7 +139,7 @@ Match information is on each player's HUD, not on screens in the world, so it is
 | --- | --- |
 | Break | Time left, squads ready and the minimum needed, such as "5 ready, 8 needed", and whether your own squad is ready |
 | Launch | Time left to get out of the airlock |
-| Fight, in the arena | Time left, squads still alive, your squad's score, the Scrap you hold and your mech's damage |
+| Fight, in the arena | Time left, squads still alive, your squad's score, the Scrap you hold and your mech's health: CPU health as a bar, plus an outline of the mech showing which parts are damaged or destroyed |
 | Fight, in the hangar or spectating | Time left and squads still alive |
 
 The server owns the timers and counts. The HUD only displays them, and it has to stay readable on a phone.
