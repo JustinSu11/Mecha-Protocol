@@ -43,11 +43,13 @@ Code lives in this repo. The map, models and UI layouts live in Studio through T
 
 ## Working together
 
-- Never push to `main`. Make a branch such as `feat/mech-joints` or `fix/paint-save`, and open a PR using the template.
-- One PR does one thing. Pull `main` before you start, and don't reformat or refactor code you weren't asked to touch.
-- Nobody reviews PRs. GitHub squash-merges a PR into `main` and deletes its branch as soon as CI passes, so a ready PR is a finished PR.
+- `main` is production: only tested releases. `dev` is where finished work collects. Never push to either one directly.
+- Branch from `dev` with a name such as `feat/mech-joints` or `fix/paint-save`, and open a PR into `dev` using the template.
+- One PR does one thing. Pull `dev` before you start, and don't reformat or refactor code you weren't asked to touch.
+- Nobody reviews PRs. GitHub squash-merges a PR into `dev` and deletes its branch as soon as CI passes, so a ready PR is a finished PR.
 - When a task is done and `lune run check` passes, commit, push and open the PR without asking. If CI fails, fix the cause and push again.
 - Open a draft PR (`gh pr create --draft`) for unfinished work or anything a person must decide or playtest first. Drafts don't merge.
+- **Release only when a person asks for it.** Confirm they playtested `dev` in Studio, open a PR from `dev` into `main`, wait for CI, then run `gh pr merge --merge`. Never squash a release or delete `dev`. If a person didn't ask, don't open or merge a PR into `main`.
 - Don't force-push a branch someone else is using. On a merge conflict, keep the intent of both sides, and ask if they contradict each other.
 - Ask a person before adding a dependency, changing the save data format, changing prices or drop odds, or editing `.github/` or the checks.
 - Keep it simple: the smallest change that solves the task, with no unused options or speculative code.
