@@ -41,7 +41,7 @@ Three rules decide every feature. If a feature breaks one, it is cut or changed.
 
 1. **Any shape can fight.** If a build passes the validity checks, the game makes it drivable. No body template.
 2. **In a fight, you lose what gets hit until you repair it.** Damage is per part, so how you build decides how you break. Players can repair during a match with Scrap they loot in the arena. Saved builds are never harmed.
-3. **Money buys looks, never power.** Every part with stats can be earned by playing.
+3. **Money buys an edge, never a win.** Paid-only parts look exclusive and have slightly better stats, but a free player must always be able to beat a player who bought everything. See [Paid-only parts](#paid-only-parts).
 
 ## Match modes
 
@@ -199,7 +199,7 @@ Scrap lies around the arena for players to loot. During a match, they choose bet
 
 ## Parts and progression
 
-Every part with stats can be earned by playing, and a new player starts with a kit that already passes the three checks.
+Every type of part can be earned by playing. Paid-only parts are slightly better versions of earnable ones. A new player starts with a kit that already passes the three checks.
 
 | Source | What it gives | Costs |
 | --- | --- | --- |
@@ -218,11 +218,24 @@ Every part with stats can be earned by playing, and a new player starts with a k
 
 ## Loot boxes and store
 
-Recommended: paid-only parts are alternate looks for parts that already exist, with identical stats and an identical hit shape. Paid boxes still hold exclusive items, and nobody can buy a win.
+### Paid-only parts
+
+Paid-only parts have their own look and a small stat advantage. The advantage is capped so that skill and build choices matter more than money.
+
+- **Each one is a version of an earnable part.** It has the same job, hit shape and Power cost, so a free player can always build the same mech.
+- **It is better in one stat, by 5% at most.** For example, a paid plate can have 5% more HP, or a paid cannon 5% more damage. Nothing else about it is better.
+- **No exclusive abilities.** A paid part never does something that no earnable part can do.
+- **The limits add up.** A mech with 5% more HP and 5% more damage has about a 10% edge in a straight damage race, so 5% per part is the ceiling, not a target.
+- **The test:** with equal skill and the same build, the fully paid mech should win no more than about 55% of fights. If it wins more, lower the cap.
+- **Store and box screens show the exact stat difference** next to the earnable version.
+
+The 5% and 55% figures are starting guesses to tune in playtests. When part stats exist in code, add a test to `lune run check` that fails if any paid-only part breaks the cap, changes the Power cost or has no earnable version.
+
+### What Robux buys
 
 | Robux item | Kind | What the player gets |
 | --- | --- | --- |
-| Paid loot box | Random | A paid-only look, or a part from the earnable pool |
+| Paid loot box | Random | A paid-only part, or a part from the earnable pool |
 | Palettes and finishes | Direct purchase | More colors and materials for painting |
 | XP or Scrap booster | Direct purchase | More XP or Scrap from normal match rewards for a set time. It never affects Scrap looted in the arena |
 
@@ -262,7 +275,7 @@ Robocraft, the main inspiration, tried loot crates as its part source and remove
 | --- | --- | --- |
 | [Robocraft](https://en.wikipedia.org/wiki/Robocraft) | Removed loot crates on June 19, 2018 and brought back a tech tree where players choose their unlocks. Freejam's CEO wrote that the studio had been too slow to hear how much players disliked crates ([Freejam, April 2018](https://www.moddb.com/news/no-more-crates-community-feedback)). | Level unlocks and the store are the main path. Boxes are a bonus. |
 | [Robocraft](https://en.wikipedia.org/wiki/Robocraft) | Gave every robot a fixed CPU budget. Later removed pilot seats and destroyed a robot once 75% of its CPU was gone. | Use a Power cap. Keep a fallback ready for the cockpit rule (decision 4). |
-| [League of Legends](https://gamegene.app/en/library/records/claims/0950d0a3-1b4f-431e-b6de-9245ced8f766) | Riot's Marc Merrill said in 2009 that power would not be sold directly, because the biggest wallet would get an edge. | Paid-only parts stay cosmetic (decision 1). |
+| [League of Legends](https://gamegene.app/en/library/records/claims/0950d0a3-1b4f-431e-b6de-9245ced8f766) | Riot's Marc Merrill said in 2009 that power would not be sold directly, because the biggest wallet would get an edge. | This game allows a small edge, so the cap on paid-only parts has to hold (decision 1). |
 | [Clash Royale](https://gamegene.app/en/library/records/claims/f9875841-885c-472a-830f-98867f8cce12) | Supercell's Stefan Engblom gives every card a counter, and every counter its own counter, so no deck stays on top. | Free-form builders drift toward one best build. Give each weapon and movement type a clear counter before adding more parts. |
 
 The last two rows come from GameGene's records of what the makers said; the wider pattern is on its page [Sell looks and time, never power](https://gamegene.app/en/joseki/sell-looks-and-time-not-power). GameGene has no record for Robocraft, so those rows come from Wikipedia and Freejam's own post. The right-hand column is my reading.
@@ -299,7 +312,7 @@ Each undecided row has a default that the rest of this doc already assumes. Put 
 
 | # | Question | Recommended default | Why | Your call |
 | --- | --- | --- | --- | --- |
-| 1 | Can paid-only parts have their own stats? | No. They are alternate looks with identical stats and hit shape. | Selling power lets the wallet settle fights. This is the choice that most changes the game. | Undecided |
+| 1 | Can paid-only parts have their own stats? | Yes, with a small capped advantage: one stat, 5% at most. | Justin wants paid-only parts to be worth buying without letting money decide fights. The risk is that players call the game pay-to-win, so the cap must hold and be shown openly. | Decided 2026-12-17: yes, as long as a free player can beat a fully paid one |
 | 2 | How do mechs move? | Auto-walk: the game moves the body and legs step on their own. | Any shape stays drivable, and it is the lightest option for the server. | Undecided |
 | 3 | One life or respawns? | One life. A destroyed pilot goes back to the hangar until the next match. | It follows from Justin's hangar and airlock design. The risk is a long wait after an early loss, which the practice arena softens. | Decided 2026-12-17: one life |
 | 4 | What destroys a mech? | Destroying its cockpit. | It follows from the cockpit rule. The risk is players burying the cockpit in armor. Fallbacks: require one exposed cockpit side, or destroy the mech at 75% Power lost. | Undecided |
