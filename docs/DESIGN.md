@@ -49,11 +49,13 @@ Every match is one open arena where each squad fights every other squad. Squads 
 
 | Level | Squad size | Squads per match | Players per server | Airlocks |
 | --- | --- | --- | --- | --- |
-| Solo | 1 | 8 | 8 | 8 |
-| Duo | 2 | 5 | 10 | 5 |
-| Trio | 3 | 4 | 12 | 4 |
+| Solo | 1 | 32 | 32 | 32 |
+| Duo | 2 | 16 | 32 | 16 |
+| Trio | 3 | 11 | 33 | 11 |
 
-Server sizes are starting guesses to tune in playtests. There is no benchmark behind them yet.
+The target is about 32 players per server. Trio has 33 so that every squad can be full. A match starts with whoever has loaded up, so these are maximums.
+
+32 mechs at once is the biggest performance risk in the game, so milestone 1 tests it before anything else is built on it. If it doesn't run well on a mid-range phone, lower the part cap first and the player count second.
 
 - **Winning:** the last squad with a working mech wins. If the 6-minute limit runs out first, the squad with the highest score wins. Damage dealt and cockpits destroyed earn points.
 - **One life:** a destroyed mech is out until the next match, and its pilot goes back to the hangar. Squadmates fight on.
@@ -109,6 +111,7 @@ The arena is the prison. It should read as a robot graveyard that people are loc
 - **Look:** rust, grime and harsh floodlights, with dull surroundings so painted mechs stand out.
 - **Performance:** scrap heaps are solid, anchored models, not piles of loose parts. Only mechs and the pieces that break off them move.
 - **Space:** main routes fit the widest mech the builder allows.
+- **Size:** all three levels use the same size ring. Solo sets that size, because 32 airlocks have to fit around it. At about 60 studs per airlock, the arena is roughly 600 studs across. Adjust this once the largest mech size is known.
 
 ## Builder and validity rules
 
@@ -286,7 +289,7 @@ Physics load and cheating are the two risks that shape the design. Both point to
 
 | Risk | Why it matters | Plan |
 | --- | --- | --- |
-| Physics load | Roblox simulates every moving part, and each mech adds dozens. | Weld each mech's body into one object, animate legs instead of simulating them, and cap parts at 40. |
+| Physics load | Roblox simulates every moving part. 32 mechs of 40 parts is 1,280 parts, before any pieces break off. | Weld each mech's body into one object, animate legs on each player's device instead of simulating them, cap parts at 40, clear broken pieces after a few seconds, and show distant mechs in less detail. |
 | Cheating | By default Roblox lets a player's device simulate loose parts near their character, and that device then has full control over them ([Roblox docs](https://create.roblox.com/docs/scripting/security/network-ownership)). | The server decides hits and damage, and checks each mech's speed against what its build allows. |
 | Input lag | Moving all movement to the server stops cheating but makes controls feel slow. | Keep movement on the player's device with server checks. Roblox's server authority mode is in beta and worth testing in milestone 1. |
 | Saving builds | A build is a list of part IDs, positions, and colors. | One data store key holds about 4 million characters ([Roblox limits](https://create.roblox.com/docs/cloud-services/data-stores/error-codes-and-limits)). A 40-part build needs roughly 4,000 by my estimate. |
@@ -294,12 +297,12 @@ Physics load and cheating are the two risks that shape the design. Both point to
 
 ## MVP build plan
 
-The MVP answers one question: is it fun to build an odd mech and smash it into someone else's? It takes about 85 to 120 hours across five milestones, done in order. The hours are my rough estimates for one developer learning Roblox Studio; there is no benchmark behind them.
+The MVP answers one question: is it fun to build an odd mech and smash it into someone else's? It takes about 85 to 125 hours across five milestones, done in order. The hours are my rough estimates for one developer learning Roblox Studio; there is no benchmark behind them.
 
-- [ ] **1. Movement test (8 to 12 hours).** One hard-coded mech with two auto-walking legs and a cannon, drivable in an empty arena. This settles auto-walk against full physics.
+- [ ] **1. Movement and load test (10 to 15 hours).** One hard-coded mech with two auto-walking legs and a cannon, drivable in an empty arena. This settles auto-walk against full physics. Then run 32 copies of a 40-part mech at once and measure server and phone performance.
 - [ ] **2. Damage (10 to 15 hours).** Per-part HP, parts that break off, collision damage both ways, a destroyed mech sends its pilot back to the start.
 - [ ] **3. Builder (25 to 40 hours).** Snap together 20 parts, the three checks, the Power cap, save and load.
-- [ ] **4. Hangar and match (25 to 35 hours).** The Solo level only: a blocked-out hangar ring, eight airlocks, the match cycle, one life, scoring, the junkyard arena with Scrap to loot and repairs, and a plain practice arena.
+- [ ] **4. Hangar and match (25 to 35 hours).** The Solo level only: a blocked-out hangar ring, 32 airlocks, the match cycle, one life, scoring, the junkyard arena with Scrap to loot and repairs, and a plain practice arena.
 - [ ] **5. Paint and levels (15 to 20 hours).** Three color channels, the starter palette, XP, and level unlocks.
 
 The 20 MVP parts: 1 cockpit, 4 structure, 4 joints, 4 limbs, 5 weapons, 2 utility.
