@@ -26,7 +26,7 @@ In VS Code, the Luau Language Server, StyLua and Selene extensions show the same
 2. Open the shared Team Create place in Studio.
 3. Run `rojo serve`, then click **Connect** in Studio's Rojo plugin.
 4. Edit files in `src/`, not scripts in Studio.
-5. Run `lune run check`, push your branch and open a pull request.
+5. Run `lune run check`, push your branch and open a pull request. It merges itself when CI passes. Open it as a draft if it should wait.
 
 Team Create is shared live, so only one person should have Rojo connected to the shared place at a time. To test a branch on your own, run `rojo build -o build/test.rbxl` and open that file. It has the code but not the map.
 
