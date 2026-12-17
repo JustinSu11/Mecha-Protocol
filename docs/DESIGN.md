@@ -241,15 +241,16 @@ The builder is free-form: parts snap together at attachment points, with no body
 | --------- | -------------------------------------------- | ----------------------------------- |
 | CPU | The mech's brain. Every build needs one to be valid. In a fight it is a part like any other | Core, armored core |
 | Structure | Body and armor; adds HP and weight           | Frame, plate, ram plate             |
-| Joint     | Connects two parts and lets one of them move | Hinge, ball joint, piston, axle     |
-| Limb      | Sits on the far side of a joint              | Leg segment, foot, wheel, arm, tail |
+| Movement | Moves the mech. Comes ready-made, so there is nothing to assemble | Leg, spider leg, wheel, track, hover pad |
+| Joint | Connects two parts and lets one of them move | Hinge, ball joint, piston |
+| Arm | Sits on the far side of a joint and holds weapons or hits things | Arm, tail |
 | Weapon    | Deals damage on purpose                      | Cannon, blade, fist                 |
-| Utility   | Everything else                              | Thruster, shield, power core        |
+| Utility | Everything else | Thruster, hover stabilizer, shield, power core |
 
 **The three checks**
 
 1. **CPU:** exactly one, and every other part connects back to it. No floating parts.
-2. **Movement:** at least one joint with a limb on its far side that reaches the ground, such as a foot on a hip or a wheel on an axle.
+2. **Movement:** at least one movement part, placed so it can reach the ground. Thrusters and stabilizers only support movement, so they don't count on their own.
 3. **Damage:** at least one weapon part. Ramming alone does not count.
 
 **Build budget**
@@ -260,19 +261,26 @@ The builder shows the three checks and the remaining budget live, and names exac
 
 ## Movement and controls
 
-Recommended: the game moves the mech's body as one object, and every leg steps on its own to match. That keeps any shape drivable with the same controls, which is what "limited only by creativity" needs.
+Movement parts come ready-made. A player snaps on a whole leg or wheel, and it animates itself. The game moves the mech's body as one object, so any shape drives well with the same controls.
 
-| Option                     | How it works                                                                                | Trade-off                                                                                       |
-| -------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| 1. Auto-walk (recommended) | The body moves as a single object. Each leg (joint, limb, foot) plants and lifts by itself. | Any valid build drives well. Legs matter through stats, not through raw physics.                |
-| 2. Full physics            | Every joint is a real motor that the player or a preset gait drives.                        | Most surprising results, but walking is hard to tune, heavy on the server, and easier to cheat. |
-| 3. Fixed chassis           | Players pick a ready-made leg set and build on top.                                         | Fastest to make, but gives up free-form movement.                                               |
+| Part | Good at | Weak at |
+| --- | --- | --- |
+| Legs | All-round: carry a lot, step over low scrap, can kick | Average speed |
+| Spider legs | Steep heaps and uneven ground, hard to tip over | Carry less, easier to shoot off |
+| Wheels | Fastest on flat ground | Slow on heaps and rough scrap |
+| Tracks | Toughest, carry the most, good at pushing | Slowest |
+| Hover pads | Glide over rough ground, quick sideways moves | Fragile, drift, easy to knock around |
 
-**How auto-walk treats a build**
+Two utility parts support movement:
 
-- Speed comes from the number of working legs or wheels against total weight. Turn rate comes from how far apart they sit.
-- Losing a leg in a fight lowers speed. Losing all of them leaves the mech stuck but still able to shoot.
-- Wheels and treads use the same system with a rolling animation.
+- **Thrusters** give a short push in the direction they face, for dashes, jumps and harder rams. They don't allow flying.
+- **Hover stabilizers** reduce a hover mech's drift and tilt.
+
+**How the game treats a build**
+
+- Speed comes from the number of working movement parts against total weight. Turn rate comes from how far apart they sit.
+- Players can mix types. The mech moves at the speed of its slowest type.
+- Losing a movement part in a fight lowers speed. Losing all of them leaves the mech stuck but still able to shoot.
 - Arms and turrets on joints aim at the crosshair on their own, within the joint's range of motion.
 - Controls are the same for every mech and every device: move, aim, fire, one ability.
 
@@ -280,7 +288,7 @@ Roblox has the pieces for this. [IKControl](https://create.roblox.com/docs/anima
 
 ## Combat and damage
 
-Damage is per part: each part has its own HP, and a destroyed part breaks off along with everything it was holding on. Lose a hip joint and the whole leg drops.
+Damage is per part: each part has its own HP, and a destroyed part breaks off along with everything it was holding on. Destroy the frame a leg is attached to and the leg drops too.
 
 - **Damage is never permanent.** It only affects the copy of the mech in the current fight. Saved builds and owned parts never lose HP, break or disappear, and nothing has to be repaired between fights. Every match and practice fight starts from the saved build at full health.
 - Weapons damage the part they hit.
@@ -407,7 +415,7 @@ The last two rows come from GameGene's records of what the makers said; the wide
 
 ## Technical risks on Roblox
 
-Physics load and cheating are the two risks that shape the design. Both point toward auto-walk and a part cap.
+Physics load and cheating are the two risks that shape the design. Both point toward movement parts that animate themselves and a part cap.
 
 | Risk          | Why it matters                                                                                                                                                                                                           | Plan                                                                                                                                                                                                        |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -422,13 +430,13 @@ Physics load and cheating are the two risks that shape the design. Both point to
 
 The MVP answers one question: is it fun to build an odd mech and smash it into someone else's? It takes about 90 to 135 hours across five milestones, done in order. The hours are my rough estimates for one developer learning Roblox Studio; there is no benchmark behind them.
 
-- [ ] **1. Movement and load test (10 to 15 hours).** One hard-coded mech with two auto-walking legs and a cannon, drivable from a rig in an empty full-size arena. This settles auto-walk against full physics. Then run 32 copies of a 40-part mech at once and measure server and phone performance.
+- [ ] **1. Movement and load test (10 to 15 hours).** One hard-coded mech with two auto-walking legs and a cannon, drivable from a rig in an empty full-size arena. Then swap the legs for wheels and for hover pads, to prove that one system can drive every type. Then run 32 copies of a 40-part mech at once and measure server and phone performance.
 - [ ] **2. Damage (10 to 15 hours).** Per-part HP, parts that break off, collision damage both ways, a mech explodes at 25% Power left and its pilot resets.
 - [ ] **3. Builder (25 to 40 hours).** Snap together 20 parts, the three checks, the Power cap, save and load.
 - [ ] **4. Hangar and match (30 to 45 hours).** The Solo level only: a blocked-out hangar ring, 32 airlocks, the match cycle, the HUD, one life, scoring, the modular arena with six modules and three skies, Scrap to loot and repairs, and a plain practice arena.
 - [ ] **5. Paint and levels (15 to 20 hours).** Three color channels, the starter palette, XP, and level unlocks.
 
-The 20 MVP parts: 1 CPU, 4 structure, 4 joints, 4 limbs, 5 weapons, 2 utility.
+The 20 MVP parts: 1 CPU, 4 structure, 5 movement (one of each type), 2 joints, 2 arms, 4 weapons, 2 utility (thruster and hover stabilizer).
 
 Left for later, in this order: the spectator area, the elevator with the Duo and Trio levels, achievements, the store, free loot boxes, finishes, paid loot boxes. Paid boxes come last, once the free economy feels fair, and they ship with the odds screen and the restricted-player check from day one.
 
@@ -439,7 +447,7 @@ Each undecided row has a default that the rest of this doc already assumes. Put 
 | # | Question                                  | Recommended default                                                       | Why                                                                                                                                                                               | Your call                                                                   |
 | - | ----------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | 1 | Can paid-only parts have their own stats? | Yes, with a small capped advantage: one stat, 5% at most.                 | Justin wants paid-only parts to be worth buying without letting money decide fights. The risk is that players call the game pay-to-win, so the cap must hold and be shown openly. | Decided 2026-12-17: yes, as long as a free player can beat a fully paid one |
-| 2 | How do mechs move?                        | Auto-walk: the game moves the body and legs step on their own.            | Any shape stays drivable, and it is the lightest option for the server.                                                                                                           | Undecided                                                                   |
+| 2 | How do mechs move? | With ready-made movement parts that animate themselves, while the game moves the body as one object. | Building is simpler, any shape stays drivable, and it is the lightest option for the server. | Decided 2026-12-17: ready-made movement parts |
 | 3 | One life or respawns?                     | One life per match. A dead pilot is cloned and waits in the hangar until the next match. | It follows from Justin's hangar and airlock design. The risk is a long wait after an early loss, which the practice arena and spectating soften.                                                | Decided 2026-12-17: one life                                                |
 | 4 | What destroys a mech? | Losing 75% of its Power in parts. It explodes at 25% or less. | Robocraft moved to the same rule. If one part decided the fight, everyone would aim only at that part. | Decided 2026-12-17: 75% of Power lost. The CPU can be destroyed without ending the fight |
 | 5 | Is there a build budget?                  | Yes: 100 Power and 40 parts per mech.                                     | New players stay competitive and server load stays predictable.                                                                                                                   | Undecided                                                                   |
