@@ -65,7 +65,7 @@ The target is about 32 players per server. Trio has 33 so that every squad can b
 - **One life:** a destroyed mech is out until the next match. Its pilot dies with it and wakes up as a new clone in the hangar. Squadmates fight on.
 - **Squadmates:** no damage between them, from weapons or collisions.
 - **Teaming in solo:** only one player can win, and only damage you deal scores, so two players who refuse to fight each other fall behind if time runs out.
-- **Arena:** the junkyard in the center of the ring, small enough that squads meet within about 20 seconds of leaving their airlocks. See [The arena](#the-arena).
+- **Arena:** a scrapyard in the center of the ring, with a new layout every match, small enough that squads meet within about 20 seconds of leaving their airlocks. See [The arena](#the-arena).
 
 ### The hangar ring
 
@@ -146,21 +146,59 @@ The server owns the timers and counts. The HUD only displays them, and it has to
 
 ### The arena
 
-The arena is the prison. It should read as a robot graveyard that people are locked inside, and each landmark should also do a job in a fight.
+The arena is a scrapyard wasteland inside the hangar ring. Scrap is everywhere, from ground litter that mechs stomp through to heaps taller than they are. It is rebuilt from modules for every match, so a small set of pieces gives a huge number of maps.
 
-| Landmark                                                  | What it shows               | What it does in a fight                                                |
-| --------------------------------------------------------- | --------------------------- | ---------------------------------------------------------------------- |
-| The hangar ring, with guard towers and floodlights on top | Nobody leaves               | Walls in the whole arena                                               |
-| Heaps of dead robots                                      | Where the parts come from   | Cover, high ground and Scrap to loot                                   |
-| One giant fallen mech                                     | What was scrapped here      | Center landmark, with a route through its chest                        |
-| Cranes and hanging wrecks                                 | The yard is still working   | Overhead cover and an easy way to find your bearings                   |
-| Crusher pit                                               | What happens to losers      | A hazard to push enemies into. Add it after the first playable version |
-| Airlocks, evenly spaced around the ring                   | Where prisoners are let out | One starting point per squad                                           |
+**How a map is built**
 
-- **Look:** rust, grime and harsh floodlights, with dull surroundings so painted mechs stand out.
-- **Performance:** scrap heaps are solid, anchored models, not piles of loose parts. Only mechs and the pieces that break off them move.
-- **Space:** main routes fit the widest mech the builder allows.
+1. The arena floor has 16 slots in a 4 by 4 grid, each about 250 studs square. The curved space between the grid and the ring is open ground with low scrap.
+2. During the break, the server picks a module and a rotation for each slot, then picks a sky. It avoids repeating the last match's sky or putting the same module in the same slot twice in a row.
+3. The new map is in place before the launch. The arena is closed during the break, so nobody sees the swap.
+
+Twelve modules in four rotations already give far more layouts than anyone will ever see. What keeps maps feeling new is how different the modules look and play, so add modules rather than whole maps.
+
+**Starting module ideas**
+
+| Module | What it does in a fight |
+| --- | --- |
+| Towering scrap heap | High ground and hard cover |
+| Wrecked robot pile | Broken cover with gaps to shoot through |
+| Crushed-block maze | Tight corners that favor close weapons |
+| Crane and hanging wrecks | Overhead cover |
+| Pipe and tank field | Long, low cover |
+| Sunken pit | Low ground that is risky to enter, with more Scrap |
+| Open flats | Little cover, good for ramming and long-range weapons |
+| Crusher | A hazard to push enemies into. Add it after the first playable version |
+
+**Rules for every module**
+
+- **It fits any slot in any rotation.** Nothing sticks out past the slot.
+- **Its outer 70 studs stay passable,** with only low scrap that mechs can walk over. Two neighbors then always form a lane about 140 studs wide, so the largest mech can get through any layout.
+- **It marks its own Scrap spots.** The server spreads the same total amount of Scrap every match, with more in the four center slots.
+- **It is built from solid, anchored models,** not piles of loose parts. Only mechs and the pieces that break off them move.
+
+Modules are models made in Studio. Code only picks, places and rotates them, so adding a module should need no code changes.
+
+**Skies**
+
+The sky changes every match. Each one is a preset of sky, light, clouds and haze:
+
+| Sky | Look |
+| --- | --- |
+| Clear | Bright, open blue sky |
+| Cloudy | Blue sky with drifting clouds |
+| Toxic pall | Dark gray cover with a green hue |
+| Rust sunset | Low orange sun through dust |
+| Floodlit night | Dark sky, with the ring's floodlights lighting the yard |
+
+Skies change the mood, not the fairness. Haze never hides a mech at fighting distance, and everyone in a match gets the same sky.
+
+**Always the same**
+
+- **The hangar ring** walls in the arena, with guard towers and floodlights on top. Airlocks are evenly spaced around it, one per squad.
+- **Look:** rust and grime, with dull surroundings so painted mechs stand out.
 - **Size:** all three levels use the same size ring. Solo sets that size, because 32 airlocks have to fit around it. With mechs up to 120 studs wide and about 140 studs per airlock, the arena is roughly 1,400 studs across. See [Scale](#scale).
+
+Slot and lane sizes are starting guesses to check in milestone 1.
 
 ## Pilots and mechs
 
@@ -190,7 +228,7 @@ Mechs tower over pilots the way giant robots do in Power Rangers. A pilot standi
 - **It has to feel heavy.** Slow, weighty steps, ground shake and deep sound sell the size more than extra height does.
 - **Numbers to redo:** mech speeds, weapon ranges and the collision damage numbers were written before the size was set. Milestone 1 retunes them at full scale.
 
-Pacific Rim, Power Rangers and Mickey 17 are inspirations only. Never use their names, logos, designs or terms in the game.
+Pacific Rim, Power Rangers, Mickey 17 and Gachiakuta are inspirations only. Never use their names, logos, designs or terms in the game.
 
 ## Builder and validity rules
 
@@ -379,12 +417,12 @@ Physics load and cheating are the two risks that shape the design. Both point to
 
 ## MVP build plan
 
-The MVP answers one question: is it fun to build an odd mech and smash it into someone else's? It takes about 85 to 125 hours across five milestones, done in order. The hours are my rough estimates for one developer learning Roblox Studio; there is no benchmark behind them.
+The MVP answers one question: is it fun to build an odd mech and smash it into someone else's? It takes about 90 to 135 hours across five milestones, done in order. The hours are my rough estimates for one developer learning Roblox Studio; there is no benchmark behind them.
 
 - [ ] **1. Movement and load test (10 to 15 hours).** One hard-coded mech with two auto-walking legs and a cannon, drivable from a rig in an empty full-size arena. This settles auto-walk against full physics. Then run 32 copies of a 40-part mech at once and measure server and phone performance.
 - [ ] **2. Damage (10 to 15 hours).** Per-part HP, parts that break off, collision damage both ways, a mech explodes at 25% Power left and its pilot resets.
 - [ ] **3. Builder (25 to 40 hours).** Snap together 20 parts, the three checks, the Power cap, save and load.
-- [ ] **4. Hangar and match (25 to 35 hours).** The Solo level only: a blocked-out hangar ring, 32 airlocks, the match cycle, the HUD, one life, scoring, the junkyard arena with Scrap to loot and repairs, and a plain practice arena.
+- [ ] **4. Hangar and match (30 to 45 hours).** The Solo level only: a blocked-out hangar ring, 32 airlocks, the match cycle, the HUD, one life, scoring, the modular arena with six modules and three skies, Scrap to loot and repairs, and a plain practice arena.
 - [ ] **5. Paint and levels (15 to 20 hours).** Three color channels, the starter palette, XP, and level unlocks.
 
 The 20 MVP parts: 1 CPU, 4 structure, 4 joints, 4 limbs, 5 weapons, 2 utility.
