@@ -68,12 +68,14 @@ The target is about 32 players per server. Trio has 33 so that every squad can b
 The lobby is one giant connected mech hangar, built as a ring around the arena. Players can:
 
 - See each other and each other's mechs.
-- Build and paint mechs. Nothing needs repairing here, because damage never carries over.
+- Build and paint their mech while it is docked at their own hangar dock. Nothing needs repairing here, because damage never carries over.
 - Walk around as their pilot or in their mech.
 - Enter the practice arena to fight other players' mechs, and leave whenever they like. It gives no rewards, and mechs are back at full health on the way out.
 - Take the elevator to the Solo, Duo or Trio level.
 
-**A mech can't leave its dock unless it's valid.** Each player has a hangar dock, and mechs are only built and changed there. The dock stays locked until the mech passes the three validity checks and is within the build budget, and the builder shows what is missing. The server runs the check, so every mech walking around the hangar, practice arena or airlocks is already valid. Pilots can always leave the dock on foot.
+**Building only works while the mech is docked.** Each player has their own hangar dock. Adding, removing, moving or painting parts is only possible while the mech is parked there. Once it leaves, the builder is locked until the mech comes back. Repairing in a match is not building: it only restores parts the mech started the match with.
+
+**A mech can't leave its dock unless it's valid.** The dock stays locked until the mech passes the three validity checks and is within the build budget, and the builder shows what is missing. The server runs the check, so every mech walking around the hangar, practice arena or airlocks is already valid. Pilots can always leave the dock on foot.
 
 **Weapons only work in the arena and the practice arena.** Everywhere else, including the hangar, airlocks and elevator, they are disabled: they can't fire, and ramming does no damage. The server enforces this by where the mech is, so a cheating player can't turn weapons back on.
 
