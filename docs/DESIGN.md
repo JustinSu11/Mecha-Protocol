@@ -173,6 +173,7 @@ Twelve modules in four rotations already give far more layouts than anyone will 
 
 - **It fits any slot in any rotation.** Nothing sticks out past the slot.
 - **Its outer 70 studs stay passable,** with only low scrap that mechs can walk over. Two neighbors then always form a lane about 140 studs wide, so the largest mech can get through any layout.
+- **No dead ends and nothing closed off.** Every space a mech can enter has at least two ways out, and the second is at least as wide as the first. Pits have ramps on two or more sides. This has to hold in every rotation and next to any other module.
 - **It marks its own Scrap spots.** The server spreads the same total amount of Scrap every match, with more in the four center slots.
 - **It is built from solid, anchored models,** not piles of loose parts. Only mechs and the pieces that break off them move.
 
