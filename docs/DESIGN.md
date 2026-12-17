@@ -79,13 +79,32 @@ The lobby is one giant connected mech hangar, built as a ring around the arena. 
 
 | Phase   | Length                                                              | What happens                                                                                                                                                                                                            |
 | ------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Break   | 5 minutes                                                           | Everyone is free in the hangar and practice arena                                                                                                                                                                       |
-| Loading | Last 60 seconds of the break, or longer if too few squads are ready | Airlocks open to the hangar. Squads that want to fight walk their mechs in, which marks them as ready                                                                                                                   |
+| Break | 10 seconds to 5 minutes, shorter as more squads get ready | Everyone is free in the hangar and practice arena. Airlocks are open to the hangar, and walking a mech into one marks its squad as ready |
 | Launch  | 15 seconds                                                          | Starts only once enough squads are ready. The hangar door shuts and the arena forcefield turns off. Any mech still in the airlock when time runs out blows up, and its pilot goes back to the hangar, out of this match |
 | Fight   | Up to 6 minutes                                                     | Nobody can go back to the hangar until they are destroyed or the match ends                                                                                                                                             |
 | End     | A few seconds                                                       | Survivors return to the hangar, rewards are paid, and the next break starts                                                                                                                                             |
 
-The 5-minute break is the plan. The other lengths are starting guesses to tune in playtests.
+The launch, fight and end lengths are starting guesses to tune in playtests.
+
+**Break length**
+
+The more squads are ready, the shorter the break. It is 5 minutes when no squad is ready and 10 seconds when every squad on the level is ready:
+
+```math
+\text{break in seconds} = 10 + 290 \times \frac{\text{squads not ready}}{\text{all squads on the level}}
+```
+
+| Squads ready, out of 32 | Break length |
+| --- | --- |
+| 0 | 5:00 |
+| 8 | 3:48 |
+| 16 | 2:35 |
+| 24 | 1:23 |
+| 32 | 0:10 |
+
+- The length is worked out again whenever a squad gets ready, backs out, joins or leaves.
+- Time already waited counts. If the break shrinks to 2:35 after 2 minutes, 35 seconds are left.
+- A change never cuts the time left to under 10 seconds, so nobody is surprised by the launch.
 
 **Airlock rules**
 
@@ -95,7 +114,7 @@ The 5-minute break is the plan. The other lengths are starting guesses to tune i
 - Players can back out until the hangar door shuts. Weapons turn on when the mech crosses into the arena.
 - **The airlock is the ready area.** A squad counts as ready while at least one of its mechs is inside. Its other members can join until the hangar door shuts, and anyone who doesn't make it sits this match out.
 - **A match needs the minimum number of ready squads** for its level. If the break ends with too few, the airlocks stay open and the match waits. Once enough squads are ready, a 10-second countdown runs and then the launch starts. If squads back out and drop the count below the minimum, the countdown stops.
-- Screens in the hangar and airlocks show the count, such as "5 of 8 squads ready".
+- Screens in the hangar and airlocks show the count, such as "5 of 8 squads ready", and the time left in the break.
 
 **Levels:** each level runs as its own Roblox server, and the elevator ride covers the teleport. That keeps three arenas of mechs from sharing one server, and lets each level run as many copies as it needs. Squads travel together.
 
