@@ -73,6 +73,13 @@ The lobby is one giant connected mech hangar, built as a ring around the arena. 
 - Enter the practice arena to fight other players' mechs, and leave whenever they like. It gives no rewards, and mechs are back at full health on the way out.
 - Take the elevator to the Solo, Duo or Trio level.
 
+**Spectating happens in a seating area in the hangar.** Pilots on foot sit down and put on a headset, and their view switches to a player in the live match. This is for players who lost, skipped the match or joined late.
+
+- They can switch between the players still fighting and take the headset off at any time.
+- They see the fight from the player's cockpit or from a camera following the mech.
+- Their character stays in the seat with the headset on, where others in the hangar can see it.
+- The HUD timer stays visible, so nobody misses the next match.
+
 **Building only works while the mech is docked.** Each player has their own hangar dock. Adding, removing, moving or painting parts is only possible while the mech is parked there. Once it leaves, the builder is locked until the mech comes back. Repairing in a match is not building: it only restores parts the mech started the match with.
 
 **A mech can't leave its dock unless it's valid.** The dock stays locked until the mech passes the three validity checks and is within the build budget, and the builder shows what is missing. The server runs the check, so every mech walking around the hangar, practice arena or airlocks is already valid. Pilots can always leave the dock on foot.
@@ -117,9 +124,21 @@ The more squads are ready, the shorter the break. It is 5 minutes when no squad 
 - Players can back out until the hangar door shuts. Weapons turn on when the mech crosses into the arena.
 - **The airlock is the ready area.** A squad counts as ready while at least one of its mechs is inside. Its other members can join until the hangar door shuts, and anyone who doesn't make it sits this match out.
 - **A match needs the minimum number of ready squads** for its level. If the break ends with too few, the airlocks stay open and the match waits. Once enough squads are ready, a 10-second countdown runs and then the launch starts. If squads back out and drop the count below the minimum, the countdown stops.
-- Screens in the hangar and airlocks show the count, such as "5 of 8 squads ready", and the time left in the break.
 
 **Levels:** each level runs as its own Roblox server, and the elevator ride covers the teleport. That keeps three arenas of mechs from sharing one server, and lets each level run as many copies as it needs. Squads travel together.
+
+### HUD
+
+Match information is on each player's HUD, not on screens in the world, so it is visible wherever they are.
+
+| When | What the HUD shows |
+| --- | --- |
+| Break | Time left, squads ready and the minimum needed, such as "5 ready, 8 needed", and whether your own squad is ready |
+| Launch | Time left to get out of the airlock |
+| Fight, in the arena | Time left, squads still alive, your squad's score, the Scrap you hold and your mech's damage |
+| Fight, in the hangar or spectating | Time left and squads still alive |
+
+The server owns the timers and counts. The HUD only displays them, and it has to stay readable on a phone.
 
 ### The arena
 
@@ -328,12 +347,12 @@ The MVP answers one question: is it fun to build an odd mech and smash it into s
 - [ ] **1. Movement and load test (10 to 15 hours).** One hard-coded mech with two auto-walking legs and a cannon, drivable in an empty arena. This settles auto-walk against full physics. Then run 32 copies of a 40-part mech at once and measure server and phone performance.
 - [ ] **2. Damage (10 to 15 hours).** Per-part HP, parts that break off, collision damage both ways, a destroyed mech sends its pilot back to the start.
 - [ ] **3. Builder (25 to 40 hours).** Snap together 20 parts, the three checks, the Power cap, save and load.
-- [ ] **4. Hangar and match (25 to 35 hours).** The Solo level only: a blocked-out hangar ring, 32 airlocks, the match cycle, one life, scoring, the junkyard arena with Scrap to loot and repairs, and a plain practice arena.
+- [ ] **4. Hangar and match (25 to 35 hours).** The Solo level only: a blocked-out hangar ring, 32 airlocks, the match cycle, the HUD, one life, scoring, the junkyard arena with Scrap to loot and repairs, and a plain practice arena.
 - [ ] **5. Paint and levels (15 to 20 hours).** Three color channels, the starter palette, XP, and level unlocks.
 
 The 20 MVP parts: 1 cockpit, 4 structure, 4 joints, 4 limbs, 5 weapons, 2 utility.
 
-Left for later, in this order: the elevator with the Duo and Trio levels, achievements, the store, free loot boxes, finishes, paid loot boxes. Paid boxes come last, once the free economy feels fair, and they ship with the odds screen and the restricted-player check from day one.
+Left for later, in this order: the spectator area, the elevator with the Duo and Trio levels, achievements, the store, free loot boxes, finishes, paid loot boxes. Paid boxes come last, once the free economy feels fair, and they ship with the odds screen and the restricted-player check from day one.
 
 ## Decisions needed
 
@@ -343,7 +362,7 @@ Each undecided row has a default that the rest of this doc already assumes. Put 
 | - | ----------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | 1 | Can paid-only parts have their own stats? | Yes, with a small capped advantage: one stat, 5% at most.                 | Justin wants paid-only parts to be worth buying without letting money decide fights. The risk is that players call the game pay-to-win, so the cap must hold and be shown openly. | Decided 2026-12-17: yes, as long as a free player can beat a fully paid one |
 | 2 | How do mechs move?                        | Auto-walk: the game moves the body and legs step on their own.            | Any shape stays drivable, and it is the lightest option for the server.                                                                                                           | Undecided                                                                   |
-| 3 | One life or respawns?                     | One life. A destroyed pilot goes back to the hangar until the next match. | It follows from Justin's hangar and airlock design. The risk is a long wait after an early loss, which the practice arena softens.                                                | Decided 2026-12-17: one life                                                |
+| 3 | One life or respawns?                     | One life. A destroyed pilot goes back to the hangar until the next match. | It follows from Justin's hangar and airlock design. The risk is a long wait after an early loss, which the practice arena and spectating soften.                                                | Decided 2026-12-17: one life                                                |
 | 4 | What destroys a mech?                     | Destroying its cockpit.                                                   | It follows from the cockpit rule. The risk is players burying the cockpit in armor. Fallbacks: require one exposed cockpit side, or destroy the mech at 75% Power lost.           | Undecided                                                                   |
 | 5 | Is there a build budget?                  | Yes: 100 Power and 40 parts per mech.                                     | New players stay competitive and server load stays predictable.                                                                                                                   | Undecided                                                                   |
 
