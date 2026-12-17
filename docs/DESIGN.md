@@ -28,7 +28,7 @@ The table ties each system to the story. These are first ideas to change freely.
 | Squads | Prisoners who agreed to watch each other's backs |
 | Hangar ring | The prison block around the yard, where prisoners live and build |
 | Airlock | The point of no return. Prisoners who refuse to walk out are blown up |
-| Losing a fight | The cockpit ejects the pilot back to the hangar, and the mech is rebuilt for the next match |
+| Losing a fight | The cockpit ejects the pilot back to the hangar. Their saved build is untouched and ready to use at full health |
 | Account level | Standing in the yard. Higher standing gets better salvage |
 | Loot boxes | Sealed salvage crates |
 | Paint | How prisoners make a mech their own and get recognized |
@@ -66,9 +66,9 @@ Server sizes are starting guesses to tune in playtests. There is no benchmark be
 The lobby is one giant connected mech hangar, built as a ring around the arena. Players can:
 
 - See each other and each other's mechs.
-- Build, repair and paint mechs.
+- Build and paint mechs. There is no repairing, because damage never carries over.
 - Walk around as their pilot or in their mech. Nothing takes damage in the hangar.
-- Enter the practice arena to fight other players' mechs, and leave whenever they like. It gives no rewards, and mechs are repaired on the way out.
+- Enter the practice arena to fight other players' mechs, and leave whenever they like. It gives no rewards, and mechs are back at full health on the way out.
 - Take the elevator to the Solo, Duo or Trio level.
 
 ### Match cycle
@@ -159,6 +159,7 @@ Roblox has the pieces for this. [IKControl](https://create.roblox.com/docs/anima
 
 Damage is per part: each part has its own HP, and a destroyed part breaks off along with everything attached beyond it. Lose a hip joint and the whole leg drops.
 
+- **Damage is never permanent.** It only affects the copy of the mech in the current fight. Saved builds and owned parts never lose HP, break or disappear, and there are no repair costs or timers. Every match and practice fight starts from the saved build at full health.
 - Weapons damage the part they hit.
 - A mech is destroyed when its cockpit is destroyed.
 - Collisions damage both parts: the struck part takes the full hit and the striking part takes a share of it.
