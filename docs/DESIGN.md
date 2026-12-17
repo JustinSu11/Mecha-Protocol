@@ -73,6 +73,8 @@ The lobby is one giant connected mech hangar, built as a ring around the arena. 
 - Enter the practice arena to fight other players' mechs, and leave whenever they like. It gives no rewards, and mechs are back at full health on the way out.
 - Take the elevator to the Solo, Duo or Trio level.
 
+**A mech can't leave its dock unless it's valid.** Each player has a hangar dock, and mechs are only built and changed there. The dock stays locked until the mech passes the three validity checks and is within the build budget, and the builder shows what is missing. The server runs the check, so every mech walking around the hangar, practice arena or airlocks is already valid. Pilots can always leave the dock on foot.
+
 **Weapons only work in the arena and the practice arena.** Everywhere else, including the hangar, airlocks and elevator, they are disabled: they can't fire, and ramming does no damage. The server enforces this by where the mech is, so a cheating player can't turn weapons back on.
 
 ### Match cycle
@@ -110,7 +112,6 @@ The more squads are ready, the shorter the break. It is 5 minutes when no squad 
 
 - Airlocks sit at even spacing around the inside of the ring. There is one per squad, so Solo has the most and Trio the fewest.
 - The first squad member to enter claims that airlock for the squad. Other squads must use another one.
-- Only a mech that passes the three validity checks can enter.
 - Players can back out until the hangar door shuts. Weapons turn on when the mech crosses into the arena.
 - **The airlock is the ready area.** A squad counts as ready while at least one of its mechs is inside. Its other members can join until the hangar door shuts, and anyone who doesn't make it sits this match out.
 - **A match needs the minimum number of ready squads** for its level. If the break ends with too few, the airlocks stay open and the match waits. Once enough squads are ready, a 10-second countdown runs and then the launch starts. If squads back out and drop the count below the minimum, the countdown stops.
@@ -138,7 +139,7 @@ The arena is the prison. It should read as a robot graveyard that people are loc
 
 ## Builder and validity rules
 
-The builder is free-form: parts snap together at attachment points, with no body template. A mech can be saved and taken into a match only if it passes three checks and stays under the build budget.
+The builder is free-form: parts snap together at attachment points, with no body template. A mech can be saved and leave its hangar dock only if it passes three checks and stays within the build budget.
 
 | Part type | What it does                                 | Examples                            |
 | --------- | -------------------------------------------- | ----------------------------------- |
