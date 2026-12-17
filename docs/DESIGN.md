@@ -40,7 +40,7 @@ The table ties each system to the story. These are first ideas to change freely.
 Three rules decide every feature. If a feature breaks one, it is cut or changed.
 
 1. **Any shape can fight.** If a build passes the validity checks, the game makes it drivable. No body template.
-2. **You lose what gets hit.** Damage is per part, so how you build decides how you break.
+2. **You lose what gets hit, for that fight only.** Damage is per part, so how you build decides how you break. Saved builds are never harmed.
 3. **Money buys looks, never power.** Every part with stats can be earned by playing.
 
 ## Match modes
