@@ -17,6 +17,8 @@ Assume every change is broken until a machine proves otherwise.
 
 A Roblox arena game where players fight solo, in pairs or in trios, in mechs they build from parts. Mechs can take any shape. A valid mech needs a cockpit, a way to move and a way to deal damage. Parts come from play, loot boxes and the store, and players paint each part.
 
+Read [docs/DESIGN.md](docs/DESIGN.md) before building or changing a game feature, and follow it. If the work depends on a row marked "Undecided" under "Decisions needed", ask a person first. When a person changes the design, update the doc in the same PR.
+
 ## Where code goes
 
 | Path | In Studio | Use for |
