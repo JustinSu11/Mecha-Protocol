@@ -15,7 +15,7 @@ Assume every change is broken until a machine proves otherwise.
 
 ## The game
 
-A Roblox arena game where players fight solo, in pairs or in trios, in mechs they build from parts. The players are prisoners in a robot junkyard, fighting to survive, and the arena is that junkyard. Mechs can take any shape. A valid mech needs a cockpit, a way to move and a way to deal damage. Parts come from play, loot boxes and the store, and players paint each part.
+A Roblox arena game where players fight solo, in pairs or in trios, in mechs they build from parts. The players are prisoners in a robot junkyard, cloned each time they die and forced to fight again, and the arena is that junkyard. They pilot giant mechs from rigs in the hangar. Mechs can take any shape. A valid mech needs a CPU, a way to move and a way to deal damage. Parts come from play, loot boxes and the store, and players paint each part.
 
 Read [docs/DESIGN.md](docs/DESIGN.md) before building or changing a game feature, and follow it. If the work depends on a row marked "Undecided" under "Decisions needed", ask a person first. When a person changes the design, update the doc in the same PR.
 

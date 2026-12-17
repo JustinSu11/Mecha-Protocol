@@ -16,6 +16,8 @@ Each match pays out XP, parts, and Scrap, which open up new builds for the next 
 
 Players are prisoners. They have been dumped in a junkyard full of scrapped robots, and the only way to survive is to build mechs from the wreckage and fight the other prisoners.
 
+Death is not a way out. When a pilot dies, the yard clones them, and the new copy is sent back to build and fight again. They live, fight and die for as long as their sentence lasts.
+
 The game tells this through the place, the parts and short lines of text. There are no cutscenes to sit through before playing.
 
 The table ties each system to the story. These are first ideas to change freely.
@@ -28,7 +30,9 @@ The table ties each system to the story. These are first ideas to change freely.
 | Squads         | Prisoners who agreed to watch each other's backs                                                                |
 | Hangar ring    | The prison block around the yard, where prisoners live and build                                                |
 | Airlock        | The point of no return. Prisoners who refuse to walk out are blown up                                           |
-| Losing a fight | The cockpit ejects the pilot back to the hangar. Their saved build is untouched and ready to use at full health |
+| Piloting | A prisoner is wired into a rig, and the mech copies their movements |
+| Losing a fight | The mech's death travels back through the rig and kills the pilot |
+| Coming back | A fresh clone of the pilot wakes up in the hangar. Their saved build is untouched and ready to use at full health |
 | Account level  | Standing in the yard. Higher standing gets better salvage                                                       |
 | Loot boxes     | Sealed salvage crates                                                                                           |
 | Paint          | How prisoners make a mech their own and get recognized                                                          |
@@ -57,8 +61,8 @@ The target is about 32 players per server. Trio has 33 so that every squad can b
 
 32 mechs at once is the biggest performance risk in the game, so milestone 1 tests it before anything else is built on it. If it doesn't run well on a mid-range phone, lower the part cap first and the player count second.
 
-- **Winning:** the last squad with a working mech wins. If the 6-minute limit runs out first, the squad with the highest score wins. Damage dealt and cockpits destroyed earn points.
-- **One life:** a destroyed mech is out until the next match, and its pilot goes back to the hangar. Squadmates fight on.
+- **Winning:** the last squad with a working mech wins. If the 6-minute limit runs out first, the squad with the highest score wins. Damage dealt and CPUs destroyed earn points.
+- **One life:** a destroyed mech is out until the next match. Its pilot dies with it and wakes up as a new clone in the hangar. Squadmates fight on.
 - **Squadmates:** no damage between them, from weapons or collisions.
 - **Teaming in solo:** only one player can win, and only damage you deal scores, so two players who refuse to fight each other fall behind if time runs out.
 - **Arena:** the junkyard in the center of the ring, small enough that squads meet within about 20 seconds of leaving their airlocks. See [The arena](#the-arena).
@@ -76,13 +80,13 @@ The lobby is one giant connected mech hangar, built as a ring around the arena. 
 **Spectating happens in a seating area in the hangar.** Pilots on foot sit down and put on a headset, and their view switches to a player in the live match. This is for players who lost, skipped the match or joined late.
 
 - They can switch between the players still fighting and take the headset off at any time.
-- They see the fight from the player's cockpit or from a camera following the mech.
+- They see the fight from the mech's own view or from a camera following the mech.
 - Their character stays in the seat with the headset on, where others in the hangar can see it.
 - The HUD timer stays visible, so nobody misses the next match.
 
 **Building only works while the mech is docked.** Each player has their own hangar dock. Adding, removing, moving or painting parts is only possible while the mech is parked there. Once it leaves, the builder is locked until the mech comes back. Repairing in a match is not building: it only restores parts the mech started the match with.
 
-**A mech can't leave its dock unless it's valid.** The dock stays locked until the mech passes the three validity checks and is within the build budget, and the builder shows what is missing. The server runs the check, so every mech walking around the hangar, practice arena or airlocks is already valid. Pilots can always leave the dock on foot.
+**A mech can't leave its dock unless it's valid.** The dock stays locked until the mech passes the three validity checks and is within the build budget, and the builder shows what is missing. The server runs the check, so every mech walking around the hangar, practice arena or airlocks is already valid. Pilots can always unplug from the rig and leave the dock on foot.
 
 **Weapons only work in the arena and the practice arena.** Everywhere else, including the hangar, airlocks and elevator, they are disabled: they can't fire, and ramming does no damage. The server enforces this by where the mech is, so a cheating player can't turn weapons back on.
 
@@ -91,7 +95,7 @@ The lobby is one giant connected mech hangar, built as a ring around the arena. 
 | Phase   | Length                                                              | What happens                                                                                                                                                                                                            |
 | ------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Break | 10 seconds to 5 minutes, shorter as more squads get ready | Everyone is free in the hangar and practice arena. Airlocks are open to the hangar, and walking a mech into one marks its squad as ready |
-| Launch  | 15 seconds                                                          | Starts only once enough squads are ready. The hangar door shuts and the arena forcefield turns off. Any mech still in the airlock when time runs out blows up, and its pilot goes back to the hangar, out of this match |
+| Launch  | 15 seconds                                                          | Starts only once enough squads are ready. The hangar door shuts and the arena forcefield turns off. Any mech still in the airlock when time runs out blows up. Its pilot dies, wakes up as a new clone in the hangar and is out of this match |
 | Fight   | Up to 6 minutes                                                     | Nobody can go back to the hangar until they are destroyed or the match ends                                                                                                                                             |
 | End     | A few seconds                                                       | Survivors return to the hangar, rewards are paid, and the next break starts                                                                                                                                             |
 
@@ -156,7 +160,37 @@ The arena is the prison. It should read as a robot graveyard that people are loc
 - **Look:** rust, grime and harsh floodlights, with dull surroundings so painted mechs stand out.
 - **Performance:** scrap heaps are solid, anchored models, not piles of loose parts. Only mechs and the pieces that break off them move.
 - **Space:** main routes fit the widest mech the builder allows.
-- **Size:** all three levels use the same size ring. Solo sets that size, because 32 airlocks have to fit around it. At about 60 studs per airlock, the arena is roughly 600 studs across. Adjust this once the largest mech size is known.
+- **Size:** all three levels use the same size ring. Solo sets that size, because 32 airlocks have to fit around it. With mechs up to 120 studs wide and about 140 studs per airlock, the arena is roughly 1,400 studs across. See [Scale](#scale).
+
+## Pilots and mechs
+
+### Piloting
+
+Pilots don't sit inside their mech. Each hangar dock has a piloting rig: the pilot steps in, is wired up, and controls the mech through its CPU. The rig is where the story's danger comes from, because what kills the mech kills the pilot.
+
+- **Plugging in:** the pilot uses the rig at their own dock. The camera switches to the mech, and controls work as described in [Movement and controls](#movement-and-controls).
+- **In sync:** the pilot's body in the rig acts out what the mech does, such as stepping, aiming and punching. This is animation only and never affects the fight.
+- **Unplugging:** outside a match, a pilot can unplug at any time. The mech goes back to its dock. During a match they can't unplug.
+- **Dying:** when the CPU is destroyed, the rig overloads and kills the pilot. Keep it quick and bloodless, with sparks and a flash, so the game suits Roblox's younger players.
+
+### Clones
+
+- The new clone wakes up in the hangar a few seconds after the death, so the player can spectate, practice or build right away.
+- Clones keep everything: parts, builds, Scrap, level and looks. Death never costs progress.
+- Pilots who survive a match stay the same clone.
+- Each pilot shows a clone number that goes up with every death in a match. It is only for show. Deaths in the practice arena don't count.
+
+### Scale
+
+Mechs tower over pilots the way giant robots do in Power Rangers. A pilot standing next to a mech should come up to about its ankle.
+
+- **Starting size:** a typical mech is about 100 studs tall, around 20 times a 5-stud pilot. The builder allows up to 120 studs in each direction.
+- **The hangar is built for both sizes.** Docks fit the largest mech, and walkways, stairs and lifts let pilots reach the rig, the builder and the mech's upper parts.
+- **Getting around on foot:** at this size the ring takes a pilot about 5 minutes to walk around. Pilots need trams or quick travel between docks, the spectator area, the practice arena and the elevator.
+- **It has to feel heavy.** Slow, weighty steps, ground shake and deep sound sell the size more than extra height does.
+- **Numbers to redo:** mech speeds, weapon ranges and the collision damage numbers were written before the size was set. Milestone 1 retunes them at full scale.
+
+Pacific Rim, Power Rangers and Mickey 17 are inspirations only. Never use their names, logos, designs or terms in the game.
 
 ## Builder and validity rules
 
@@ -164,7 +198,7 @@ The builder is free-form: parts snap together at attachment points, with no body
 
 | Part type | What it does                                 | Examples                            |
 | --------- | -------------------------------------------- | ----------------------------------- |
-| Cockpit   | Holds the pilot                              | Pod, canopy                         |
+| CPU | The mech's brain. It links the mech to its pilot's rig | Core, armored core |
 | Structure | Body and armor; adds HP and weight           | Frame, plate, ram plate             |
 | Joint     | Connects two parts and lets one of them move | Hinge, ball joint, piston, axle     |
 | Limb      | Sits on the far side of a joint              | Leg segment, foot, wheel, arm, tail |
@@ -173,7 +207,7 @@ The builder is free-form: parts snap together at attachment points, with no body
 
 **The three checks**
 
-1. **Cockpit:** exactly one, and every other part connects back to it. No floating parts.
+1. **CPU:** exactly one, and every other part connects back to it. No floating parts.
 2. **Movement:** at least one joint with a limb on its far side that reaches the ground, such as a foot on a hip or a wheel on an axle.
 3. **Damage:** at least one weapon part. Ramming alone does not count.
 
@@ -209,7 +243,7 @@ Damage is per part: each part has its own HP, and a destroyed part breaks off al
 
 - **Damage is never permanent.** It only affects the copy of the mech in the current fight. Saved builds and owned parts never lose HP, break or disappear, and nothing has to be repaired between fights. Every match and practice fight starts from the saved build at full health.
 - Weapons damage the part they hit.
-- A mech is destroyed when its cockpit is destroyed.
+- A mech is destroyed when its CPU is destroyed. The mech explodes and its pilot dies in the rig.
 - Collisions damage both parts: the struck part takes the full hit and the striking part takes a share of it.
 - The same two parts can only trade collision damage once every 0.5 seconds, so grinding against someone is not a damage beam.
 - The server decides every hit, so a cheating player cannot fake damage.
@@ -235,7 +269,7 @@ When two mechs charge each other, each part counts as both striker and struck. E
 Scrap lies around the arena for players to loot. During a match, they choose between spending it on repairs and keeping it.
 
 - **Looting:** Scrap sits in and around the heaps, with more in the risky center than near the airlocks.
-- **Repairing:** a player can spend looted Scrap to restore damaged parts. Bringing back a part that broke off costs more. A destroyed cockpit can't be repaired, because that ends the fight.
+- **Repairing:** a player can spend looted Scrap to restore damaged parts. Bringing back a part that broke off costs more. A destroyed CPU can't be repaired, because that ends the fight.
 - **Taking it home:** Scrap a player still holds when the match ends is added to their normal match rewards.
 - **Only looted Scrap pays for repairs.** Scrap saved from earlier matches can't be used in a fight, and Scrap boosters raise only the normal match reward, not what a player loots. Otherwise rich or paying players could buy a win, which breaks pillar 3.
 - **The server decides** every pickup, repair and payout.
@@ -251,7 +285,7 @@ Every type of part can be earned by playing. Paid-only parts are slightly better
 
 | Source         | What it gives                                                                                   | Costs             |
 | -------------- | ----------------------------------------------------------------------------------------------- | ----------------- |
-| Starter kit    | 1 cockpit, 2 legs, 1 cannon, 4 structure parts                                                  | Nothing           |
+| Starter kit    | 1 CPU, 2 legs, 1 cannon, 4 structure parts                                                  | Nothing           |
 | Account levels | A fixed part at each level, shown ahead of time                                                 | XP from matches   |
 | Match rewards  | Scrap every match, plus the Scrap you looted and still hold at the end, plus a chance at a part | Nothing           |
 | Achievements   | A specific part for a feat, such as 100 ram kills                                               | Nothing           |
@@ -322,7 +356,7 @@ Robocraft, the main inspiration, tried loot crates as its part source and remove
 | Game                                                                                                    | What its makers did                                                                                                                                                                                                                                                                        | My read for this game                                                                                                        |
 | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
 | [Robocraft](https://en.wikipedia.org/wiki/Robocraft)                                                     | Removed loot crates on June 19, 2018 and brought back a tech tree where players choose their unlocks. Freejam's CEO wrote that the studio had been too slow to hear how much players disliked crates ([Freejam, April 2018](https://www.moddb.com/news/no-more-crates-community-feedback)). | Level unlocks and the store are the main path. Boxes are a bonus.                                                            |
-| [Robocraft](https://en.wikipedia.org/wiki/Robocraft)                                                     | Gave every robot a fixed CPU budget. Later removed pilot seats and destroyed a robot once 75% of its CPU was gone.                                                                                                                                                                         | Use a Power cap. Keep a fallback ready for the cockpit rule (decision 4).                                                    |
+| [Robocraft](https://en.wikipedia.org/wiki/Robocraft)                                                     | Gave every robot a fixed CPU budget. Later removed pilot seats and destroyed a robot once 75% of its CPU was gone.                                                                                                                                                                         | Use a Power cap. Keep a fallback ready for the CPU rule (decision 4). Robocraft's "CPU" was a build budget; in this game the CPU is a part.                                                    |
 | [League of Legends](https://gamegene.app/en/library/records/claims/0950d0a3-1b4f-431e-b6de-9245ced8f766) | Riot's Marc Merrill said in 2009 that power would not be sold directly, because the biggest wallet would get an edge.                                                                                                                                                                      | This game allows a small edge, so the cap on paid-only parts has to hold (decision 1).                                       |
 | [Clash Royale](https://gamegene.app/en/library/records/claims/f9875841-885c-472a-830f-98867f8cce12)      | Supercell's Stefan Engblom gives every card a counter, and every counter its own counter, so no deck stays on top.                                                                                                                                                                         | Free-form builders drift toward one best build. Give each weapon and movement type a clear counter before adding more parts. |
 
@@ -339,18 +373,19 @@ Physics load and cheating are the two risks that shape the design. Both point to
 | Input lag     | Moving all movement to the server stops cheating but makes controls feel slow.                                                                                                                                           | Keep movement on the player's device with server checks. Roblox's server authority mode is in beta and worth testing in milestone 1.                                                                        |
 | Saving builds | A build is a list of part IDs, positions, and colors.                                                                                                                                                                    | One data store key holds about 4 million characters ([Roblox limits](https://create.roblox.com/docs/cloud-services/data-stores/error-codes-and-limits)). A 40-part build needs roughly 4,000 by my estimate. |
 | Touch screens | Precise snapping is hard on a phone.                                                                                                                                                                                     | Build by tapping attachment points, not by free dragging.                                                                                                                                                   |
+| Pilot and mech far apart | Roblox loads the world around a player's character, but the pilot stays in the hangar while the mech fights. | Set each player's `ReplicationFocus` to their mech, or to the mech they are spectating. Test this in milestone 1. |
 
 ## MVP build plan
 
 The MVP answers one question: is it fun to build an odd mech and smash it into someone else's? It takes about 85 to 125 hours across five milestones, done in order. The hours are my rough estimates for one developer learning Roblox Studio; there is no benchmark behind them.
 
-- [ ] **1. Movement and load test (10 to 15 hours).** One hard-coded mech with two auto-walking legs and a cannon, drivable in an empty arena. This settles auto-walk against full physics. Then run 32 copies of a 40-part mech at once and measure server and phone performance.
-- [ ] **2. Damage (10 to 15 hours).** Per-part HP, parts that break off, collision damage both ways, a destroyed mech sends its pilot back to the start.
+- [ ] **1. Movement and load test (10 to 15 hours).** One hard-coded mech with two auto-walking legs and a cannon, drivable from a rig in an empty full-size arena. This settles auto-walk against full physics. Then run 32 copies of a 40-part mech at once and measure server and phone performance.
+- [ ] **2. Damage (10 to 15 hours).** Per-part HP, parts that break off, collision damage both ways, destroying the CPU destroys the mech and resets its pilot.
 - [ ] **3. Builder (25 to 40 hours).** Snap together 20 parts, the three checks, the Power cap, save and load.
 - [ ] **4. Hangar and match (25 to 35 hours).** The Solo level only: a blocked-out hangar ring, 32 airlocks, the match cycle, the HUD, one life, scoring, the junkyard arena with Scrap to loot and repairs, and a plain practice arena.
 - [ ] **5. Paint and levels (15 to 20 hours).** Three color channels, the starter palette, XP, and level unlocks.
 
-The 20 MVP parts: 1 cockpit, 4 structure, 4 joints, 4 limbs, 5 weapons, 2 utility.
+The 20 MVP parts: 1 CPU, 4 structure, 4 joints, 4 limbs, 5 weapons, 2 utility.
 
 Left for later, in this order: the spectator area, the elevator with the Duo and Trio levels, achievements, the store, free loot boxes, finishes, paid loot boxes. Paid boxes come last, once the free economy feels fair, and they ship with the odds screen and the restricted-player check from day one.
 
@@ -362,8 +397,8 @@ Each undecided row has a default that the rest of this doc already assumes. Put 
 | - | ----------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | 1 | Can paid-only parts have their own stats? | Yes, with a small capped advantage: one stat, 5% at most.                 | Justin wants paid-only parts to be worth buying without letting money decide fights. The risk is that players call the game pay-to-win, so the cap must hold and be shown openly. | Decided 2026-12-17: yes, as long as a free player can beat a fully paid one |
 | 2 | How do mechs move?                        | Auto-walk: the game moves the body and legs step on their own.            | Any shape stays drivable, and it is the lightest option for the server.                                                                                                           | Undecided                                                                   |
-| 3 | One life or respawns?                     | One life. A destroyed pilot goes back to the hangar until the next match. | It follows from Justin's hangar and airlock design. The risk is a long wait after an early loss, which the practice arena and spectating soften.                                                | Decided 2026-12-17: one life                                                |
-| 4 | What destroys a mech?                     | Destroying its cockpit.                                                   | It follows from the cockpit rule. The risk is players burying the cockpit in armor. Fallbacks: require one exposed cockpit side, or destroy the mech at 75% Power lost.           | Undecided                                                                   |
+| 3 | One life or respawns?                     | One life per match. A dead pilot is cloned and waits in the hangar until the next match. | It follows from Justin's hangar and airlock design. The risk is a long wait after an early loss, which the practice arena and spectating soften.                                                | Decided 2026-12-17: one life                                                |
+| 4 | What destroys a mech? | Destroying its CPU. | It follows from the CPU rule. The risk is players burying the CPU in armor. Fallbacks: require one exposed CPU side, or destroy the mech at 75% Power lost. | Undecided |
 | 5 | Is there a build budget?                  | Yes: 100 Power and 40 parts per mech.                                     | New players stay competitive and server load stays predictable.                                                                                                                   | Undecided                                                                   |
 
 ## Sources
