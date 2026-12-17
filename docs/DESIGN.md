@@ -40,7 +40,7 @@ The table ties each system to the story. These are first ideas to change freely.
 Three rules decide every feature. If a feature breaks one, it is cut or changed.
 
 1. **Any shape can fight.** If a build passes the validity checks, the game makes it drivable. No body template.
-2. **You lose what gets hit, for that fight only.** Damage is per part, so how you build decides how you break. Saved builds are never harmed.
+2. **In a fight, you lose what gets hit until you repair it.** Damage is per part, so how you build decides how you break. Players can repair during a match with Scrap they loot in the arena. Saved builds are never harmed.
 3. **Money buys looks, never power.** Every part with stats can be earned by playing.
 
 ## Match modes
@@ -66,7 +66,7 @@ Server sizes are starting guesses to tune in playtests. There is no benchmark be
 The lobby is one giant connected mech hangar, built as a ring around the arena. Players can:
 
 - See each other and each other's mechs.
-- Build and paint mechs. There is no repairing, because damage never carries over.
+- Build and paint mechs. Nothing needs repairing here, because damage never carries over.
 - Walk around as their pilot or in their mech. Nothing takes damage in the hangar.
 - Enter the practice arena to fight other players' mechs, and leave whenever they like. It gives no rewards, and mechs are back at full health on the way out.
 - Take the elevator to the Solo, Duo or Trio level.
@@ -100,7 +100,7 @@ The arena is the prison. It should read as a robot graveyard that people are loc
 | Landmark | What it shows | What it does in a fight |
 | --- | --- | --- |
 | The hangar ring, with guard towers and floodlights on top | Nobody leaves | Walls in the whole arena |
-| Heaps of dead robots | Where the parts come from | Cover and high ground |
+| Heaps of dead robots | Where the parts come from | Cover, high ground and Scrap to loot |
 | One giant fallen mech | What was scrapped here | Center landmark, with a route through its chest |
 | Cranes and hanging wrecks | The yard is still working | Overhead cover and an easy way to find your bearings |
 | Crusher pit | What happens to losers | A hazard to push enemies into. Add it after the first playable version |
@@ -159,7 +159,7 @@ Roblox has the pieces for this. [IKControl](https://create.roblox.com/docs/anima
 
 Damage is per part: each part has its own HP, and a destroyed part breaks off along with everything attached beyond it. Lose a hip joint and the whole leg drops.
 
-- **Damage is never permanent.** It only affects the copy of the mech in the current fight. Saved builds and owned parts never lose HP, break or disappear, and there are no repair costs or timers. Every match and practice fight starts from the saved build at full health.
+- **Damage is never permanent.** It only affects the copy of the mech in the current fight. Saved builds and owned parts never lose HP, break or disappear, and nothing has to be repaired between fights. Every match and practice fight starts from the saved build at full health.
 - Weapons damage the part they hit.
 - A mech is destroyed when its cockpit is destroyed.
 - Collisions damage both parts: the struck part takes the full hit and the striking part takes a share of it.
@@ -182,6 +182,21 @@ Closing speed is how fast the two parts approach each other, in studs per second
 
 When two mechs charge each other, each part counts as both striker and struck. Every number here is a starting value to tune in playtests.
 
+### Scrap and repairs in a match
+
+Scrap lies around the arena for players to loot. During a match, they choose between spending it on repairs and keeping it.
+
+- **Looting:** Scrap sits in and around the heaps, with more in the risky center than near the airlocks.
+- **Repairing:** a player can spend looted Scrap to restore damaged parts. Bringing back a part that broke off costs more. A destroyed cockpit can't be repaired, because that ends the fight.
+- **Taking it home:** Scrap a player still holds when the match ends is added to their normal match rewards.
+- **Only looted Scrap pays for repairs.** Scrap saved from earlier matches can't be used in a fight, and Scrap boosters raise only the normal match reward, not what a player loots. Otherwise rich or paying players could buy a win, which breaks pillar 3.
+- **The server decides** every pickup, repair and payout.
+- **The practice arena has no Scrap**, so it can't be farmed.
+
+**Starting guesses to tune in playtests:** repairs take a few seconds with the mech standing still, and taking damage interrupts them.
+
+**Still open:** what happens to looted Scrap when a mech is destroyed. The suggested default is that it drops on the spot for anyone to take, and the destroyed player still gets their normal match rewards.
+
 ## Parts and progression
 
 Every part with stats can be earned by playing, and a new player starts with a kit that already passes the three checks.
@@ -190,13 +205,13 @@ Every part with stats can be earned by playing, and a new player starts with a k
 | --- | --- | --- |
 | Starter kit | 1 cockpit, 2 legs, 1 cannon, 4 structure parts | Nothing |
 | Account levels | A fixed part at each level, shown ahead of time | XP from matches |
-| Match rewards | Scrap every match, plus a chance at a part | Nothing |
+| Match rewards | Scrap every match, plus the Scrap you looted and still hold at the end, plus a chance at a part | Nothing |
 | Achievements | A specific part for a feat, such as 100 ram kills | Nothing |
 | Free loot box | A random part from the earnable pool | Earned by playing |
 | Store | A specific part of your choice | Scrap |
 | Paid loot box | A random item, including paid-only ones | Robux |
 
-- **One earned currency:** Scrap. It comes from matches and from duplicate parts, and it buys specific parts in the store.
+- **One earned currency:** Scrap. It comes from match rewards, from looting the arena and from duplicate parts, and it buys specific parts in the store.
 - **Levels are the main path.** Fixed unlocks let players plan a build. Boxes are a bonus on top.
 - **Rarity:** Common, Rare, Epic, Legendary. Rarer parts are more specialised, not straight upgrades, and they cost more Power.
 - **Duplicates** turn into Scrap automatically.
@@ -209,7 +224,7 @@ Recommended: paid-only parts are alternate looks for parts that already exist, w
 | --- | --- | --- |
 | Paid loot box | Random | A paid-only look, or a part from the earnable pool |
 | Palettes and finishes | Direct purchase | More colors and materials for painting |
-| XP or Scrap booster | Direct purchase | Faster progress for a set time |
+| XP or Scrap booster | Direct purchase | More XP or Scrap from normal match rewards for a set time. It never affects Scrap looted in the arena |
 
 **Roblox's rules for paid random items**
 
@@ -266,12 +281,12 @@ Physics load and cheating are the two risks that shape the design. Both point to
 
 ## MVP build plan
 
-The MVP answers one question: is it fun to build an odd mech and smash it into someone else's? It takes about 80 to 115 hours across five milestones, done in order. The hours are my rough estimates for one developer learning Roblox Studio; there is no benchmark behind them.
+The MVP answers one question: is it fun to build an odd mech and smash it into someone else's? It takes about 85 to 120 hours across five milestones, done in order. The hours are my rough estimates for one developer learning Roblox Studio; there is no benchmark behind them.
 
 - [ ] **1. Movement test (8 to 12 hours).** One hard-coded mech with two auto-walking legs and a cannon, drivable in an empty arena. This settles auto-walk against full physics.
 - [ ] **2. Damage (10 to 15 hours).** Per-part HP, parts that break off, collision damage both ways, a destroyed mech sends its pilot back to the start.
 - [ ] **3. Builder (25 to 40 hours).** Snap together 20 parts, the three checks, the Power cap, save and load.
-- [ ] **4. Hangar and match (20 to 30 hours).** The Solo level only: a blocked-out hangar ring, eight airlocks, the match cycle, one life, scoring, the junkyard arena, and a plain practice arena.
+- [ ] **4. Hangar and match (25 to 35 hours).** The Solo level only: a blocked-out hangar ring, eight airlocks, the match cycle, one life, scoring, the junkyard arena with Scrap to loot and repairs, and a plain practice arena.
 - [ ] **5. Paint and levels (15 to 20 hours).** Three color channels, the starter palette, XP, and level unlocks.
 
 The 20 MVP parts: 1 cockpit, 4 structure, 4 joints, 4 limbs, 5 weapons, 2 utility.
