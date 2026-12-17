@@ -20,18 +20,18 @@ The game tells this through the place, the parts and short lines of text. There 
 
 The table ties each system to the story. These are first ideas to change freely.
 
-| In the game | In the story |
-| --- | --- |
-| Starter kit | The few working pieces a new prisoner is handed |
-| Scrap | What the yard runs on. Prisoners trade it for parts |
-| Match | A fight announced over the yard's loudspeakers |
-| Squads | Prisoners who agreed to watch each other's backs |
-| Hangar ring | The prison block around the yard, where prisoners live and build |
-| Airlock | The point of no return. Prisoners who refuse to walk out are blown up |
+| In the game    | In the story                                                                                                    |
+| -------------- | --------------------------------------------------------------------------------------------------------------- |
+| Starter kit    | The few working pieces a new prisoner is handed                                                                 |
+| Scrap          | What the yard runs on. Prisoners trade it for parts                                                             |
+| Match          | A fight announced over the yard's loudspeakers                                                                  |
+| Squads         | Prisoners who agreed to watch each other's backs                                                                |
+| Hangar ring    | The prison block around the yard, where prisoners live and build                                                |
+| Airlock        | The point of no return. Prisoners who refuse to walk out are blown up                                           |
 | Losing a fight | The cockpit ejects the pilot back to the hangar. Their saved build is untouched and ready to use at full health |
-| Account level | Standing in the yard. Higher standing gets better salvage |
-| Loot boxes | Sealed salvage crates |
-| Paint | How prisoners make a mech their own and get recognized |
+| Account level  | Standing in the yard. Higher standing gets better salvage                                                       |
+| Loot boxes     | Sealed salvage crates                                                                                           |
+| Paint          | How prisoners make a mech their own and get recognized                                                          |
 
 **Still open:** who runs the yard and why, what the prisoners did, whether anyone ever gets out, and what the yard is called.
 
@@ -48,10 +48,10 @@ Three rules decide every feature. If a feature breaks one, it is cut or changed.
 Every match is one open arena where each squad fights every other squad. Squads have one, two, or three players, and each squad size has its own level with its own hangar ring and arena.
 
 | Level | Squad size | Most squads per match | Fewest squads to start | Players per server | Airlocks |
-| --- | --- | --- | --- | --- | --- |
-| Solo | 1 | 32 | 8 | 32 | 32 |
-| Duo | 2 | 16 | 4 | 32 | 16 |
-| Trio | 3 | 11 | 3 | 33 | 11 |
+| ----- | ---------- | --------------------- | ---------------------- | ------------------ | -------- |
+| Solo  | 1          | 32                    | 8                      | 32                 | 32       |
+| Duo   | 2          | 16                    | 4                      | 32                 | 16       |
+| Trio  | 3          | 11                    | 3                      | 33                 | 11       |
 
 The target is about 32 players per server. Trio has 33 so that every squad can be full. A match doesn't need a full server, but it needs the minimum number of ready squads. The minimums are starting guesses, about a quarter of a full match. Keep them as settings that can be changed without touching match code, because they may need to be lower at launch.
 
@@ -69,19 +69,21 @@ The lobby is one giant connected mech hangar, built as a ring around the arena. 
 
 - See each other and each other's mechs.
 - Build and paint mechs. Nothing needs repairing here, because damage never carries over.
-- Walk around as their pilot or in their mech. Nothing takes damage in the hangar.
+- Walk around as their pilot or in their mech.
 - Enter the practice arena to fight other players' mechs, and leave whenever they like. It gives no rewards, and mechs are back at full health on the way out.
 - Take the elevator to the Solo, Duo or Trio level.
 
+**Weapons only work in the arena and the practice arena.** Everywhere else, including the hangar, airlocks and elevator, they are disabled: they can't fire, and ramming does no damage. The server enforces this by where the mech is, so a cheating player can't turn weapons back on.
+
 ### Match cycle
 
-| Phase | Length | What happens |
-| --- | --- | --- |
-| Break | 5 minutes | Everyone is free in the hangar and practice arena |
-| Loading | Last 60 seconds of the break, or longer if too few squads are ready | Airlocks open to the hangar. Squads that want to fight walk their mechs in, which marks them as ready |
-| Launch | 15 seconds | Starts only once enough squads are ready. The hangar door shuts and the arena forcefield turns off. Any mech still in the airlock when time runs out blows up, and its pilot goes back to the hangar, out of this match |
-| Fight | Up to 6 minutes | Nobody can go back to the hangar until they are destroyed or the match ends |
-| End | A few seconds | Survivors return to the hangar, rewards are paid, and the next break starts |
+| Phase   | Length                                                              | What happens                                                                                                                                                                                                            |
+| ------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Break   | 5 minutes                                                           | Everyone is free in the hangar and practice arena                                                                                                                                                                       |
+| Loading | Last 60 seconds of the break, or longer if too few squads are ready | Airlocks open to the hangar. Squads that want to fight walk their mechs in, which marks them as ready                                                                                                                   |
+| Launch  | 15 seconds                                                          | Starts only once enough squads are ready. The hangar door shuts and the arena forcefield turns off. Any mech still in the airlock when time runs out blows up, and its pilot goes back to the hangar, out of this match |
+| Fight   | Up to 6 minutes                                                     | Nobody can go back to the hangar until they are destroyed or the match ends                                                                                                                                             |
+| End     | A few seconds                                                       | Survivors return to the hangar, rewards are paid, and the next break starts                                                                                                                                             |
 
 The 5-minute break is the plan. The other lengths are starting guesses to tune in playtests.
 
@@ -90,7 +92,7 @@ The 5-minute break is the plan. The other lengths are starting guesses to tune i
 - Airlocks sit at even spacing around the inside of the ring. There is one per squad, so Solo has the most and Trio the fewest.
 - The first squad member to enter claims that airlock for the squad. Other squads must use another one.
 - Only a mech that passes the three validity checks can enter.
-- Players can back out until the hangar door shuts. Weapons do nothing inside.
+- Players can back out until the hangar door shuts. Weapons turn on when the mech crosses into the arena.
 - **The airlock is the ready area.** A squad counts as ready while at least one of its mechs is inside. Its other members can join until the hangar door shuts, and anyone who doesn't make it sits this match out.
 - **A match needs the minimum number of ready squads** for its level. If the break ends with too few, the airlocks stay open and the match waits. Once enough squads are ready, a 10-second countdown runs and then the launch starts. If squads back out and drop the count below the minimum, the countdown stops.
 - Screens in the hangar and airlocks show the count, such as "5 of 8 squads ready".
@@ -101,14 +103,14 @@ The 5-minute break is the plan. The other lengths are starting guesses to tune i
 
 The arena is the prison. It should read as a robot graveyard that people are locked inside, and each landmark should also do a job in a fight.
 
-| Landmark | What it shows | What it does in a fight |
-| --- | --- | --- |
-| The hangar ring, with guard towers and floodlights on top | Nobody leaves | Walls in the whole arena |
-| Heaps of dead robots | Where the parts come from | Cover, high ground and Scrap to loot |
-| One giant fallen mech | What was scrapped here | Center landmark, with a route through its chest |
-| Cranes and hanging wrecks | The yard is still working | Overhead cover and an easy way to find your bearings |
-| Crusher pit | What happens to losers | A hazard to push enemies into. Add it after the first playable version |
-| Airlocks, evenly spaced around the ring | Where prisoners are let out | One starting point per squad |
+| Landmark                                                  | What it shows               | What it does in a fight                                                |
+| --------------------------------------------------------- | --------------------------- | ---------------------------------------------------------------------- |
+| The hangar ring, with guard towers and floodlights on top | Nobody leaves               | Walls in the whole arena                                               |
+| Heaps of dead robots                                      | Where the parts come from   | Cover, high ground and Scrap to loot                                   |
+| One giant fallen mech                                     | What was scrapped here      | Center landmark, with a route through its chest                        |
+| Cranes and hanging wrecks                                 | The yard is still working   | Overhead cover and an easy way to find your bearings                   |
+| Crusher pit                                               | What happens to losers      | A hazard to push enemies into. Add it after the first playable version |
+| Airlocks, evenly spaced around the ring                   | Where prisoners are let out | One starting point per squad                                           |
 
 - **Look:** rust, grime and harsh floodlights, with dull surroundings so painted mechs stand out.
 - **Performance:** scrap heaps are solid, anchored models, not piles of loose parts. Only mechs and the pieces that break off them move.
@@ -119,14 +121,14 @@ The arena is the prison. It should read as a robot graveyard that people are loc
 
 The builder is free-form: parts snap together at attachment points, with no body template. A mech can be saved and taken into a match only if it passes three checks and stays under the build budget.
 
-| Part type | What it does | Examples |
-| --- | --- | --- |
-| Cockpit | Holds the pilot | Pod, canopy |
-| Structure | Body and armor; adds HP and weight | Frame, plate, ram plate |
-| Joint | Connects two parts and lets one of them move | Hinge, ball joint, piston, axle |
-| Limb | Sits on the far side of a joint | Leg segment, foot, wheel, arm, tail |
-| Weapon | Deals damage on purpose | Cannon, blade, fist |
-| Utility | Everything else | Thruster, shield, power core |
+| Part type | What it does                                 | Examples                            |
+| --------- | -------------------------------------------- | ----------------------------------- |
+| Cockpit   | Holds the pilot                              | Pod, canopy                         |
+| Structure | Body and armor; adds HP and weight           | Frame, plate, ram plate             |
+| Joint     | Connects two parts and lets one of them move | Hinge, ball joint, piston, axle     |
+| Limb      | Sits on the far side of a joint              | Leg segment, foot, wheel, arm, tail |
+| Weapon    | Deals damage on purpose                      | Cannon, blade, fist                 |
+| Utility   | Everything else                              | Thruster, shield, power core        |
 
 **The three checks**
 
@@ -144,11 +146,11 @@ The builder shows the three checks and the remaining budget live, and names exac
 
 Recommended: the game moves the mech's body as one object, and every leg steps on its own to match. That keeps any shape drivable with the same controls, which is what "limited only by creativity" needs.
 
-| Option | How it works | Trade-off |
-| --- | --- | --- |
-| 1. Auto-walk (recommended) | The body moves as a single object. Each leg (joint, limb, foot) plants and lifts by itself. | Any valid build drives well. Legs matter through stats, not through raw physics. |
-| 2. Full physics | Every joint is a real motor that the player or a preset gait drives. | Most surprising results, but walking is hard to tune, heavy on the server, and easier to cheat. |
-| 3. Fixed chassis | Players pick a ready-made leg set and build on top. | Fastest to make, but gives up free-form movement. |
+| Option                     | How it works                                                                                | Trade-off                                                                                       |
+| -------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| 1. Auto-walk (recommended) | The body moves as a single object. Each leg (joint, limb, foot) plants and lifts by itself. | Any valid build drives well. Legs matter through stats, not through raw physics.                |
+| 2. Full physics            | Every joint is a real motor that the player or a preset gait drives.                        | Most surprising results, but walking is hard to tune, heavy on the server, and easier to cheat. |
+| 3. Fixed chassis           | Players pick a ready-made leg set and build on top.                                         | Fastest to make, but gives up free-form movement.                                               |
 
 **How auto-walk treats a build**
 
@@ -179,11 +181,11 @@ Damage is per part: each part has its own HP, and a destroyed part breaks off al
 
 Closing speed is how fast the two parts approach each other, in studs per second. Below 20, a bump is free. Impact rating belongs to the striking part: heavier and sharper parts rate higher. The striking part takes 30% of the damage it deals, or 10% if it is a ram plate.
 
-| Case | Closing speed (studs/s) | Impact rating | Struck part takes | Striking part takes |
-| --- | --- | --- | --- | --- |
-| Slow bump | 15 | 2 | 0 | 0 |
-| Kick with a plain foot | 60 | 2 | 80 | 24 |
-| Charge with a ram plate | 60 | 3 | 120 | 12 |
+| Case                    | Closing speed (studs/s) | Impact rating | Struck part takes | Striking part takes |
+| ----------------------- | ----------------------- | ------------- | ----------------- | ------------------- |
+| Slow bump               | 15                      | 2             | 0                 | 0                   |
+| Kick with a plain foot  | 60                      | 2             | 80                | 24                  |
+| Charge with a ram plate | 60                      | 3             | 120               | 12                  |
 
 When two mechs charge each other, each part counts as both striker and struck. Every number here is a starting value to tune in playtests.
 
@@ -206,15 +208,15 @@ Scrap lies around the arena for players to loot. During a match, they choose bet
 
 Every type of part can be earned by playing. Paid-only parts are slightly better versions of earnable ones. A new player starts with a kit that already passes the three checks.
 
-| Source | What it gives | Costs |
-| --- | --- | --- |
-| Starter kit | 1 cockpit, 2 legs, 1 cannon, 4 structure parts | Nothing |
-| Account levels | A fixed part at each level, shown ahead of time | XP from matches |
-| Match rewards | Scrap every match, plus the Scrap you looted and still hold at the end, plus a chance at a part | Nothing |
-| Achievements | A specific part for a feat, such as 100 ram kills | Nothing |
-| Free loot box | A random part from the earnable pool | Earned by playing |
-| Store | A specific part of your choice | Scrap |
-| Paid loot box | A random item, including paid-only ones | Robux |
+| Source         | What it gives                                                                                   | Costs             |
+| -------------- | ----------------------------------------------------------------------------------------------- | ----------------- |
+| Starter kit    | 1 cockpit, 2 legs, 1 cannon, 4 structure parts                                                  | Nothing           |
+| Account levels | A fixed part at each level, shown ahead of time                                                 | XP from matches   |
+| Match rewards  | Scrap every match, plus the Scrap you looted and still hold at the end, plus a chance at a part | Nothing           |
+| Achievements   | A specific part for a feat, such as 100 ram kills                                               | Nothing           |
+| Free loot box  | A random part from the earnable pool                                                            | Earned by playing |
+| Store          | A specific part of your choice                                                                  | Scrap             |
+| Paid loot box  | A random item, including paid-only ones                                                         | Robux             |
 
 - **One earned currency:** Scrap. It comes from match rewards, from looting the arena and from duplicate parts, and it buys specific parts in the store.
 - **Levels are the main path.** Fixed unlocks let players plan a build. Boxes are a bonus on top.
@@ -238,11 +240,11 @@ The 5% and 55% figures are starting guesses to tune in playtests. When part stat
 
 ### What Robux buys
 
-| Robux item | Kind | What the player gets |
-| --- | --- | --- |
-| Paid loot box | Random | A paid-only part, or a part from the earnable pool |
-| Palettes and finishes | Direct purchase | More colors and materials for painting |
-| XP or Scrap booster | Direct purchase | More XP or Scrap from normal match rewards for a set time. It never affects Scrap looted in the arena |
+| Robux item            | Kind            | What the player gets                                                                                  |
+| --------------------- | --------------- | ----------------------------------------------------------------------------------------------------- |
+| Paid loot box         | Random          | A paid-only part, or a part from the earnable pool                                                    |
+| Palettes and finishes | Direct purchase | More colors and materials for painting                                                                |
+| XP or Scrap booster   | Direct purchase | More XP or Scrap from normal match rewards for a set time. It never affects Scrap looted in the arena |
 
 **Roblox's rules for paid random items**
 
@@ -276,12 +278,12 @@ Each part has three color channels (Primary, Secondary, Accent) and one finish. 
 
 Robocraft, the main inspiration, tried loot crates as its part source and removed them. That is the strongest reason to make fixed unlocks the main path here.
 
-| Game | What its makers did | My read for this game |
-| --- | --- | --- |
-| [Robocraft](https://en.wikipedia.org/wiki/Robocraft) | Removed loot crates on June 19, 2018 and brought back a tech tree where players choose their unlocks. Freejam's CEO wrote that the studio had been too slow to hear how much players disliked crates ([Freejam, April 2018](https://www.moddb.com/news/no-more-crates-community-feedback)). | Level unlocks and the store are the main path. Boxes are a bonus. |
-| [Robocraft](https://en.wikipedia.org/wiki/Robocraft) | Gave every robot a fixed CPU budget. Later removed pilot seats and destroyed a robot once 75% of its CPU was gone. | Use a Power cap. Keep a fallback ready for the cockpit rule (decision 4). |
-| [League of Legends](https://gamegene.app/en/library/records/claims/0950d0a3-1b4f-431e-b6de-9245ced8f766) | Riot's Marc Merrill said in 2009 that power would not be sold directly, because the biggest wallet would get an edge. | This game allows a small edge, so the cap on paid-only parts has to hold (decision 1). |
-| [Clash Royale](https://gamegene.app/en/library/records/claims/f9875841-885c-472a-830f-98867f8cce12) | Supercell's Stefan Engblom gives every card a counter, and every counter its own counter, so no deck stays on top. | Free-form builders drift toward one best build. Give each weapon and movement type a clear counter before adding more parts. |
+| Game                                                                                                    | What its makers did                                                                                                                                                                                                                                                                        | My read for this game                                                                                                        |
+| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| [Robocraft](https://en.wikipedia.org/wiki/Robocraft)                                                     | Removed loot crates on June 19, 2018 and brought back a tech tree where players choose their unlocks. Freejam's CEO wrote that the studio had been too slow to hear how much players disliked crates ([Freejam, April 2018](https://www.moddb.com/news/no-more-crates-community-feedback)). | Level unlocks and the store are the main path. Boxes are a bonus.                                                            |
+| [Robocraft](https://en.wikipedia.org/wiki/Robocraft)                                                     | Gave every robot a fixed CPU budget. Later removed pilot seats and destroyed a robot once 75% of its CPU was gone.                                                                                                                                                                         | Use a Power cap. Keep a fallback ready for the cockpit rule (decision 4).                                                    |
+| [League of Legends](https://gamegene.app/en/library/records/claims/0950d0a3-1b4f-431e-b6de-9245ced8f766) | Riot's Marc Merrill said in 2009 that power would not be sold directly, because the biggest wallet would get an edge.                                                                                                                                                                      | This game allows a small edge, so the cap on paid-only parts has to hold (decision 1).                                       |
+| [Clash Royale](https://gamegene.app/en/library/records/claims/f9875841-885c-472a-830f-98867f8cce12)      | Supercell's Stefan Engblom gives every card a counter, and every counter its own counter, so no deck stays on top.                                                                                                                                                                         | Free-form builders drift toward one best build. Give each weapon and movement type a clear counter before adding more parts. |
 
 The last two rows come from GameGene's records of what the makers said; the wider pattern is on its page [Sell looks and time, never power](https://gamegene.app/en/joseki/sell-looks-and-time-not-power). GameGene has no record for Robocraft, so those rows come from Wikipedia and Freejam's own post. The right-hand column is my reading.
 
@@ -289,13 +291,13 @@ The last two rows come from GameGene's records of what the makers said; the wide
 
 Physics load and cheating are the two risks that shape the design. Both point toward auto-walk and a part cap.
 
-| Risk | Why it matters | Plan |
-| --- | --- | --- |
-| Physics load | Roblox simulates every moving part. 32 mechs of 40 parts is 1,280 parts, before any pieces break off. | Weld each mech's body into one object, animate legs on each player's device instead of simulating them, cap parts at 40, clear broken pieces after a few seconds, and show distant mechs in less detail. |
-| Cheating | By default Roblox lets a player's device simulate loose parts near their character, and that device then has full control over them ([Roblox docs](https://create.roblox.com/docs/scripting/security/network-ownership)). | The server decides hits and damage, and checks each mech's speed against what its build allows. |
-| Input lag | Moving all movement to the server stops cheating but makes controls feel slow. | Keep movement on the player's device with server checks. Roblox's server authority mode is in beta and worth testing in milestone 1. |
-| Saving builds | A build is a list of part IDs, positions, and colors. | One data store key holds about 4 million characters ([Roblox limits](https://create.roblox.com/docs/cloud-services/data-stores/error-codes-and-limits)). A 40-part build needs roughly 4,000 by my estimate. |
-| Touch screens | Precise snapping is hard on a phone. | Build by tapping attachment points, not by free dragging. |
+| Risk          | Why it matters                                                                                                                                                                                                           | Plan                                                                                                                                                                                                        |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Physics load  | Roblox simulates every moving part. 32 mechs of 40 parts is 1,280 parts, before any pieces break off.                                                                                                                    | Weld each mech's body into one object, animate legs on each player's device instead of simulating them, cap parts at 40, clear broken pieces after a few seconds, and show distant mechs in less detail.    |
+| Cheating      | By default Roblox lets a player's device simulate loose parts near their character, and that device then has full control over them ([Roblox docs](https://create.roblox.com/docs/scripting/security/network-ownership)). | The server decides hits and damage, and checks each mech's speed against what its build allows.                                                                                                             |
+| Input lag     | Moving all movement to the server stops cheating but makes controls feel slow.                                                                                                                                           | Keep movement on the player's device with server checks. Roblox's server authority mode is in beta and worth testing in milestone 1.                                                                        |
+| Saving builds | A build is a list of part IDs, positions, and colors.                                                                                                                                                                    | One data store key holds about 4 million characters ([Roblox limits](https://create.roblox.com/docs/cloud-services/data-stores/error-codes-and-limits)). A 40-part build needs roughly 4,000 by my estimate. |
+| Touch screens | Precise snapping is hard on a phone.                                                                                                                                                                                     | Build by tapping attachment points, not by free dragging.                                                                                                                                                   |
 
 ## MVP build plan
 
@@ -315,20 +317,20 @@ Left for later, in this order: the elevator with the Duo and Trio levels, achiev
 
 Each undecided row has a default that the rest of this doc already assumes. Put the answer in the last column in a PR, or tell your agent to.
 
-| # | Question | Recommended default | Why | Your call |
-| --- | --- | --- | --- | --- |
-| 1 | Can paid-only parts have their own stats? | Yes, with a small capped advantage: one stat, 5% at most. | Justin wants paid-only parts to be worth buying without letting money decide fights. The risk is that players call the game pay-to-win, so the cap must hold and be shown openly. | Decided 2026-12-17: yes, as long as a free player can beat a fully paid one |
-| 2 | How do mechs move? | Auto-walk: the game moves the body and legs step on their own. | Any shape stays drivable, and it is the lightest option for the server. | Undecided |
-| 3 | One life or respawns? | One life. A destroyed pilot goes back to the hangar until the next match. | It follows from Justin's hangar and airlock design. The risk is a long wait after an early loss, which the practice arena softens. | Decided 2026-12-17: one life |
-| 4 | What destroys a mech? | Destroying its cockpit. | It follows from the cockpit rule. The risk is players burying the cockpit in armor. Fallbacks: require one exposed cockpit side, or destroy the mech at 75% Power lost. | Undecided |
-| 5 | Is there a build budget? | Yes: 100 Power and 40 parts per mech. | New players stay competitive and server load stays predictable. | Undecided |
+| # | Question                                  | Recommended default                                                       | Why                                                                                                                                                                               | Your call                                                                   |
+| - | ----------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| 1 | Can paid-only parts have their own stats? | Yes, with a small capped advantage: one stat, 5% at most.                 | Justin wants paid-only parts to be worth buying without letting money decide fights. The risk is that players call the game pay-to-win, so the cap must hold and be shown openly. | Decided 2026-12-17: yes, as long as a free player can beat a fully paid one |
+| 2 | How do mechs move?                        | Auto-walk: the game moves the body and legs step on their own.            | Any shape stays drivable, and it is the lightest option for the server.                                                                                                           | Undecided                                                                   |
+| 3 | One life or respawns?                     | One life. A destroyed pilot goes back to the hangar until the next match. | It follows from Justin's hangar and airlock design. The risk is a long wait after an early loss, which the practice arena softens.                                                | Decided 2026-12-17: one life                                                |
+| 4 | What destroys a mech?                     | Destroying its cockpit.                                                   | It follows from the cockpit rule. The risk is players burying the cockpit in armor. Fallbacks: require one exposed cockpit side, or destroy the mech at 75% Power lost.           | Undecided                                                                   |
+| 5 | Is there a build budget?                  | Yes: 100 Power and 40 parts per mech.                                     | New players stay competitive and server load stays predictable.                                                                                                                   | Undecided                                                                   |
 
 ## Sources
 
 All pages opened on 2026-12-15.
 
 - Roblox: [Paid random items policy](https://create.roblox.com/docs/production/monetization/paid-random-items) and [Randomized virtual items policy](https://create.roblox.com/docs/production/monetization/randomized-virtual-items-policy)
-- Tech Times: [Korea's loot box rules push Roblox to disclose item odds worldwide](https://www.techtimes.com/articles/319148/20260626/koreas-loot-box-rules-push-roblox-disclose-item-odds-worldwide.htm)
+- Tech Times: [Korea&#39;s loot box rules push Roblox to disclose item odds worldwide](https://www.techtimes.com/articles/319148/20260626/koreas-loot-box-rules-push-roblox-disclose-item-odds-worldwide.htm)
 - Roblox: [Mechanical constraints](https://create.roblox.com/docs/physics/mechanical-constraints), [Inverse kinematics](https://create.roblox.com/docs/animation/inverse-kinematics), [Network ownership and security](https://create.roblox.com/docs/scripting/security/network-ownership), [Data store limits](https://create.roblox.com/docs/cloud-services/data-stores/error-codes-and-limits)
-- Robocraft: [Wikipedia](https://en.wikipedia.org/wiki/Robocraft), [Freejam's "No More Crates" community feedback post](https://www.moddb.com/news/no-more-crates-community-feedback), [Freejam's developer update](https://robocraftgame.com/devblog/no-more-crates-developer-update)
+- Robocraft: [Wikipedia](https://en.wikipedia.org/wiki/Robocraft), [Freejam&#39;s &#34;No More Crates&#34; community feedback post](https://www.moddb.com/news/no-more-crates-community-feedback), [Freejam&#39;s developer update](https://robocraftgame.com/devblog/no-more-crates-developer-update)
 - GameGene: [Sell looks and time, never power](https://gamegene.app/en/joseki/sell-looks-and-time-not-power), [League of Legends record](https://gamegene.app/en/library/records/claims/0950d0a3-1b4f-431e-b6de-9245ced8f766), [Clash Royale record](https://gamegene.app/en/library/records/claims/f9875841-885c-472a-830f-98867f8cce12)
