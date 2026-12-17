@@ -47,13 +47,13 @@ Three rules decide every feature. If a feature breaks one, it is cut or changed.
 
 Every match is one open arena where each squad fights every other squad. Squads have one, two, or three players, and each squad size has its own level with its own hangar ring and arena.
 
-| Level | Squad size | Squads per match | Players per server | Airlocks |
-| --- | --- | --- | --- | --- |
-| Solo | 1 | 32 | 32 | 32 |
-| Duo | 2 | 16 | 32 | 16 |
-| Trio | 3 | 11 | 33 | 11 |
+| Level | Squad size | Most squads per match | Fewest squads to start | Players per server | Airlocks |
+| --- | --- | --- | --- | --- | --- |
+| Solo | 1 | 32 | 8 | 32 | 32 |
+| Duo | 2 | 16 | 4 | 32 | 16 |
+| Trio | 3 | 11 | 3 | 33 | 11 |
 
-The target is about 32 players per server. Trio has 33 so that every squad can be full. A match starts with whoever has loaded up, so these are maximums.
+The target is about 32 players per server. Trio has 33 so that every squad can be full. A match doesn't need a full server, but it needs the minimum number of ready squads. The minimums are starting guesses, about a quarter of a full match. Keep them as settings that can be changed without touching match code, because they may need to be lower at launch.
 
 32 mechs at once is the biggest performance risk in the game, so milestone 1 tests it before anything else is built on it. If it doesn't run well on a mid-range phone, lower the part cap first and the player count second.
 
@@ -78,8 +78,8 @@ The lobby is one giant connected mech hangar, built as a ring around the arena. 
 | Phase | Length | What happens |
 | --- | --- | --- |
 | Break | 5 minutes | Everyone is free in the hangar and practice arena |
-| Loading | Last 60 seconds of the break | Airlocks open to the hangar. Squads that want to fight walk their mechs in |
-| Launch | 15 seconds | The hangar door shuts and the arena forcefield turns off. Any mech still in the airlock when time runs out blows up, and its pilot goes back to the hangar, out of this match |
+| Loading | Last 60 seconds of the break, or longer if too few squads are ready | Airlocks open to the hangar. Squads that want to fight walk their mechs in, which marks them as ready |
+| Launch | 15 seconds | Starts only once enough squads are ready. The hangar door shuts and the arena forcefield turns off. Any mech still in the airlock when time runs out blows up, and its pilot goes back to the hangar, out of this match |
 | Fight | Up to 6 minutes | Nobody can go back to the hangar until they are destroyed or the match ends |
 | End | A few seconds | Survivors return to the hangar, rewards are paid, and the next break starts |
 
@@ -91,7 +91,9 @@ The 5-minute break is the plan. The other lengths are starting guesses to tune i
 - The first squad member to enter claims that airlock for the squad. Other squads must use another one.
 - Only a mech that passes the three validity checks can enter.
 - Players can back out until the hangar door shuts. Weapons do nothing inside.
-- If fewer than two squads load up, the match does not start and the break restarts.
+- **The airlock is the ready area.** A squad counts as ready while at least one of its mechs is inside. Its other members can join until the hangar door shuts, and anyone who doesn't make it sits this match out.
+- **A match needs the minimum number of ready squads** for its level. If the break ends with too few, the airlocks stay open and the match waits. Once enough squads are ready, a 10-second countdown runs and then the launch starts. If squads back out and drop the count below the minimum, the countdown stops.
+- Screens in the hangar and airlocks show the count, such as "5 of 8 squads ready".
 
 **Levels:** each level runs as its own Roblox server, and the elevator ride covers the teleport. That keeps three arenas of mechs from sharing one server, and lets each level run as many copies as it needs. Squads travel together.
 
