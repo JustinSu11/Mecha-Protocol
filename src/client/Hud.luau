@@ -4,16 +4,16 @@ local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local AlertBanner = require(script.Parent:WaitForChild("AlertBanner"))
-local HudText = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HudText"))
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local AlertLayout = require(Shared:WaitForChild("AlertLayout"))
+local HudText = require(Shared:WaitForChild("HudText"))
 
 local Hud = {}
 
 local REFRESH_EVERY = 0.2
 local ALERT_GAP = 8
--- Phones are smaller than this one way, in pixels. The full text would reach the crosshair or the menu there.
-local SMALL = 500
--- How much of an upright phone the menu at the left takes.
-local MENU_WIDTH = 170
+-- On phones, the full text would reach the crosshair or the menu.
+local SMALL = AlertLayout.SMALL
 -- How long a weekly reward stays on screen, in seconds. Only time it can really be seen counts.
 local NEWS_FOR = 180
 
@@ -127,7 +127,7 @@ function Hud.start()
 		local fighter = readFighter(player)
 		local screen, inElevator = alertGui.AbsoluteSize, isInElevator(player)
 		local isNarrow = screen.X < SMALL
-		updateAlert(fighter ~= nil, inElevator, if isNarrow then screen.X - MENU_WIDTH - 10 else screen.X)
+		updateAlert(fighter ~= nil, inElevator, screen)
 		local phase, winner = state:GetAttribute("Phase"), state:GetAttribute("Winner")
 		local isTight = screen.Y < SMALL and isPracticing(player) and phase ~= "End"
 		local mates, shownNews = player:GetAttribute("Squadmates"), if isTight then "" else readNews()
