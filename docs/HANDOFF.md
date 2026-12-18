@@ -96,6 +96,12 @@ Thank you, 60 FPS with 32 mechs is far better than I hoped. Squads, both kits, t
 - Being destroyed in a match, or resetting the character in one, counts once. Dying in a practice arena or the hangar doesn't count, and neither does surviving.
 - The text clears the player's name, the headset and the title "Top of the Heap" above it.
 
+**19. Drift and Anchor:** movement types now hold their course differently. Please compare in a practice arena:
+
+- A mech on hover pads only starts and stops slowly, and slides in turns. It should be slippery but still steerable. With a hover stabilizer it slides clearly less.
+- Pushing a hover mech moves it easily, and a mech with tracks is the hardest to push. Legs and wheels feel as before.
+- After a full boost, a sliding hover mech isn't pulled back by `MoveGuard`.
+
 ### Waiting for a person
 
 - **Danny:** creating the Duo and Trio places in the Roblox game, and approving the Rojo sync that brings `dev` into the shared place. Danny's agent has both ready but isn't allowed to do them alone.

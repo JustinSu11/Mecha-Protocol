@@ -16,6 +16,7 @@ local STEP = 14
 local SWEEP_FROM = STEP + 1
 -- Looks this far past the feet, so they are already rising when they get to a slope.
 local LOOK_AHEAD = 6
+-- For a mech that holds its course normally. The same force resists being pushed.
 local ACCELERATION = 80
 local LIFT_SPEED = 60
 -- How quickly a mech settles at the right height.
@@ -153,7 +154,7 @@ function MechDrive.step(mech: Model, direction: Vector3, seconds: number, boosti
 		assert(typeof(thrust) == "Vector3", "Missing mech attribute Push")
 		velocity += root.CFrame:VectorToWorldSpace(thrust)
 	end
-	local push = root.AssemblyMass * ACCELERATION
+	local push = root.AssemblyMass * ACCELERATION * number(mech, "Hold")
 	local goingUp = jumpStep(mech, root, ground ~= nil, boosting)
 	if ground and not goingUp then
 		local lift = math.clamp((height - ground) * LIFT_GAIN, -LIFT_SPEED, LIFT_SPEED)

@@ -363,6 +363,8 @@ Two utility parts support movement:
 - **Thrusters** push in the direction they face for as long as the player holds the boost key, for speed, jumps and harder rams. They don't allow flying.
 - **Hover stabilizers** reduce a hover mech's drift and tilt. They also resist spinning, so a spinner build leaves them off.
 
+Starting values for drift: a mech on nothing but hover pads speeds up, stops and resists a push with 40% of the usual force, or 70% with a stabilizer. Tracks have about 143%, so the same push moves them 30% less.
+
 **Where a thruster sits matters**
 
 A thruster pushes from the spot it is attached to, so an off-center one turns the mech. Forward thrusters on only the left side spin it clockwise, seen from above. The further out they sit, the stronger the turn.
@@ -486,7 +488,7 @@ Some parts have a passive: a small effect that works on its own. For example, a 
 - The builder and the store show what each passive does, and the builder says when a second copy adds nothing.
 - The server decides when a passive triggers.
 
-Cloak, Brace, Overpressure and Grip are built. Anchor and Second wind wait for knockback and shields, which the game doesn't have yet. Overpressure counts the time since the mech fired any weapon, and only one cannon shot gets the bonus.
+Cloak, Brace, Overpressure, Grip and Anchor are built. Second wind waits for shields, which the game doesn't have yet. Overpressure counts the time since the mech fired any weapon, and only one cannon shot gets the bonus.
 
 First ideas to tune in playtests:
 

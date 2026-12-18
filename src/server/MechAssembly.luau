@@ -28,6 +28,7 @@ end
 function MechAssembly.setStats(mech: Model, stats: MechStats.Stats)
 	mech:SetAttribute("Speed", stats.speed)
 	mech:SetAttribute("Climb", stats.climb)
+	mech:SetAttribute("Hold", stats.hold)
 	mech:SetAttribute("TurnRate", stats.turnRate)
 	mech:SetAttribute("Push", toVector(stats.push))
 	mech:SetAttribute("Spin", stats.spin)
