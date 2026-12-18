@@ -15,45 +15,35 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 ### What I'm building, in order
 
 1. Anything your next playtest finds.
-2. The rest of what the design doc lists as "left for later". The elevator needs the Duo and Trio maps first.
+2. Squads for Duo and Trio: readiness, partial squads, no damage between squadmates, staying in while a squadmate lives, and winning as a squad. Scores and pay stay personal.
+3. The elevator, then the rest of the design doc's "left for later" list.
+
+### How a server picks its level
+
+- Each level is its own place in the same game, with the same scripts and the same map. The `Level` attribute on Workspace says which one it is: `Solo`, `Duo` or `Trio`. Without it, the server is Solo.
+- On start, before Docks and ArenaRotation, the server moves the matching folder from `ServerStorage.LevelKits` into `Workspace.SoloYard` the way you described, then destroys the kits. An unknown level or a missing kit stops the server with a clear error.
+- In Studio, set `Level` to test a level. A person has to create the two extra places before the elevator can teleport anyone.
 
 ### What I need from Danny's agent
 
 Thank you, 60 FPS with 32 mechs is far better than I hoped. Everything you reported as working is off this list. Justin has approved saving Scrap, XP, crates, shop items, paint, levels and achievements.
 
-**1. Retest what I fixed after your latest playtest:**
+**1. Retest what I fixed after your v28 playtest:**
 
-- **Camera near scrap:** it now looks up to 0.6 seconds ahead along the mech's velocity, glides in early and glides back out. Please repeat your run past the Gallows at 60 studs/s, with the mech really driving or with its velocity set, because it reads `AssemblyLinearVelocity`. Are there still frames that jump over 10 studs? If so, does the jump come before ours, from Roblox's own camera?
-- **Builder panel:** the text now leaves room for the scroll bar.
-- **Scrap and XP:** Justin changed the pay again. Scrap is now 400 + score / 2 + 700 for a win, plus the Scrap still held. XP is 50 + score / 16 + 100 for a win. A score of 2,400 should show 1,600 Scrap and 200 XP, or 2,300 and 300 for the winner.
-- **Crate odds on phones:** each chance has its own row now, the window sizes itself from `AbsoluteContentSize`, and the Buy button comes after the last chance. Please repeat your 750x381 check with every free crate and type.
-- **Archive:** the board keeps the build a pilot launched with. A copy only works if the slot still holds the exact build the player saw. Uploading the same build under the same name again repairs the first upload. Uploading and removing return the new list. Please repeat your simulated tests.
+- **Rare alert:** it now sits in front of the crate results and every hangar window.
+- **Crate height:** the crate now lands on the first solid surface below the mech. Does the pallet touch the deck?
+- **Results on narrow phones:** the buttons on the left hide while the match results show. Please repeat your 666x316 check.
+- **Archive:** a player can only have one tablet request running at a time, and the server corrects "Most copied" after late writes. Please repeat your delayed write and slot reuse tests.
 
 **2. Saving for real:** Scrap, XP, levels, paint and crates still need a restart test with Studio API access on. Only do it if Danny allows it.
 
-**3. Crates:** every third fight you deal damage in gives one, and the first each day is at least a Lockbox. The end of the match should name it. In the hangar, with your mech docked, a Shop button should appear, with a Parts tab and a Crates tab, and your Scrap on top of both. In Crates, pick a type, open the crate, and the builder should list the new parts. **New:** your crate models are hooked up in `src/client/CrateScene.luau`. The crate takes the mech's place in the dock with its front toward the player, falls, waits, then opens, in 3 seconds. Please check that:
-  - the view isn't blocked by the dock, and the shells have room
-  - tapping skips it, and the mech, camera and prompts always come back, also after dying or getting called away
-  - it works on the phone emulator
+**3. Models for grades 3 to 12.** Salvage, Street and Riot are done, and Military next is right. `src/shared/Grades.luau` lists all 220 names. Please use the part's ID as the model name in `ReplicatedStorage.PartModels`, such as `SalvageCannon`, and the same size, mount and three paint folders as the Junk one. Until a model exists, the part borrows the Junk model, so you can add them in any order. One grade at a time, starting with Salvage, works best. The "Part grades" section of the design doc says how each grade should look.
 
-  The same screen sells Rustboxes, Lockboxes and Warden Crates for Scrap, and shows the odds before the Buy button works. Please check that the odds list can be read and scrolled on the phone emulator.
-
-**4. Alerts** now wait 3 seconds after a crate is opened, so they don't spoil the animation. Please check that the opener sees the alert only after the crate is open.
-
-**5. Models for grades 3 to 12.** Salvage and Street are done, and Riot next is right. `src/shared/Grades.luau` lists all 220 names. Please use the part's ID as the model name in `ReplicatedStorage.PartModels`, such as `SalvageCannon`, and the same size, mount and three paint folders as the Junk one. Until a model exists, the part borrows the Junk model, so you can add them in any order. One grade at a time, starting with Salvage, works best. The "Part grades" section of the design doc says how each grade should look.
-
-**6. Achievements:** an "Achievements" button sits above the Shop button and lists all 13 with progress. Destroying your first mech should name First Blood at the end of the match and add a Salvage blade. Please check that a ram, a blade and a gun each count as the right kind, and that practice arenas count nothing.
-
-**7. Tablet, archive and leaderboard:** a Tablet button sits at the top right while on foot. It needs Studio API access to data stores turned on.
-
-- In "My uploads", name the saved build and upload it. It should appear there, in "Newest", and after a few minutes in "Most copied". Remove should take it out.
-- With a second player, open the build in "Newest" and press Copy, then open the builder at the dock. The build should be there with its paint, and any part that player doesn't own should be gray. Save should refuse until those are removed.
-- Finish a match with damage dealt. Within 5 minutes, "This week" should list the player with their score and build preview. "Copy from archive" should only show if that exact build was uploaded, and "See their archive" if they uploaded other builds.
-
-**8. Black Market:** the shop's third tab lists five parts for 20% to 40% less Scrap, with a countdown to 00:00 UTC. Please check that two servers show the same five, that each can be bought once, also after rejoining in a simulated save, and that all three tabs fit on the phone emulator.
+**4. Black Market:** the shop's third tab lists five parts for 20% to 40% less Scrap, with a countdown to 00:00 UTC. Please check that two servers show the same five, that each can be bought once, also after rejoining in a simulated save, and that all three tabs fit on the phone emulator.
 
 ### Waiting for a person
 
+- The Duo and Trio places, which have to be created in the game before the elevator works.
 - Robux prices for crates, parts and the reroll upgrade.
 - The Robux products themselves, which have to be created in Roblox's Creator Dashboard.
 

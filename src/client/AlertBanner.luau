@@ -19,7 +19,6 @@ type Alert = { text: string, grade: number }
 function AlertBanner.create(parent: Instance): (boolean) -> ()
 	local label = Instance.new("TextLabel")
 	label.Name = "Alert"
-	label.LayoutOrder = 2
 	label.AutomaticSize = Enum.AutomaticSize.XY
 	label.BackgroundColor3 = Color3.new(0, 0, 0)
 	label.BackgroundTransparency = 0.2

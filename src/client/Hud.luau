@@ -9,6 +9,7 @@ local HudText = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("H
 local Hud = {}
 
 local REFRESH_EVERY = 0.2
+local ALERT_GAP = 8
 
 local function number(source: Instance, name: string): number
 	local value = source:GetAttribute(name)
@@ -39,20 +40,13 @@ function Hud.start()
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "MatchHud"
 	gui.ResetOnSpawn = false
-	-- Keeps alerts right below the match text, however many lines that has.
 	local top = Instance.new("Frame")
 	top.AnchorPoint = Vector2.new(0.5, 0)
 	top.Position = UDim2.fromScale(0.5, 0.02)
 	top.AutomaticSize = Enum.AutomaticSize.XY
 	top.BackgroundTransparency = 1
 	top.Parent = gui
-	local layout = Instance.new("UIListLayout")
-	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	layout.Padding = UDim.new(0, 8)
-	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.Parent = top
 	local label = Instance.new("TextLabel")
-	label.LayoutOrder = 1
 	label.AutomaticSize = Enum.AutomaticSize.XY
 	label.BackgroundColor3 = Color3.new(0, 0, 0)
 	label.BackgroundTransparency = 0.4
@@ -60,7 +54,17 @@ function Hud.start()
 	label.TextColor3 = Color3.new(1, 1, 1)
 	label.TextSize = 20
 	label.Parent = top
-	local updateAlert = AlertBanner.create(top)
+	-- Alerts go in front of the hangar windows, right below the match text, however many lines that has.
+	local alertGui = Instance.new("ScreenGui")
+	alertGui.Name = "Alerts"
+	alertGui.DisplayOrder = 5
+	alertGui.ResetOnSpawn = false
+	local alerts = Instance.new("Frame")
+	alerts.AnchorPoint = Vector2.new(0.5, 0)
+	alerts.AutomaticSize = Enum.AutomaticSize.XY
+	alerts.BackgroundTransparency = 1
+	alerts.Parent = alertGui
+	local updateAlert = AlertBanner.create(alerts)
 
 	local function readEarned(): HudText.Earned?
 		local crates = player:GetAttribute("EarnedCrates")
@@ -98,8 +102,11 @@ function Hud.start()
 			label.Text = HudText.firstLine(label.Text)
 		end
 		label.Visible = label.Text ~= ""
+		local below = if label.Visible then label.AbsoluteSize.Y + ALERT_GAP else 0
+		alerts.Position = UDim2.new(0.5, 0, 0.02, below)
 	end
 	gui.Parent = player:WaitForChild("PlayerGui")
+	alertGui.Parent = gui.Parent
 	while true do
 		refresh()
 		task.wait(REFRESH_EVERY)

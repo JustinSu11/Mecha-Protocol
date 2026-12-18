@@ -2,6 +2,7 @@
 -- The plain window that the hangar screens share until the real ones are designed. Only one can be open at a time.
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local HangarMenu = {}
 
@@ -96,7 +97,10 @@ function HangarMenu.create(name: string, slot: number): Menu
 			if not free then
 				hide()
 			end
-			toggle.Visible = free and wanted and not opened
+			-- The match results need the room on small phones.
+			local state = ReplicatedStorage:FindFirstChild("MatchState")
+			local showsResults = state ~= nil and state:GetAttribute("Phase") == "End"
+			toggle.Visible = free and wanted and not opened and not showsResults
 		end,
 	}
 end
