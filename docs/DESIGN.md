@@ -377,7 +377,7 @@ Every type of part can be earned by playing, up to Cataclysm-Grade (9). The top 
 | Account levels | A fixed part at each level, shown ahead of time                                                 | XP from matches   |
 | Match rewards  | Scrap every match, plus the Scrap you looted and still hold at the end, plus a chance at a part | Nothing           |
 | Achievements   | A specific part for a feat, such as 100 ram kills                                               | Nothing           |
-| Free crates | Parts up to grade 9, with a tiny chance of grades 10 to 12. See [Crates](#crates) | Earned by playing |
+| Free crates | Mostly parts up to grade 6. Grade 7 and up is very rare. See [Crates](#crates) | Earned by playing |
 | Store          | A specific part of your choice                                                                  | Scrap             |
 | Paid crates | Random parts of grade 8 to 12, including paid-only ones | Robux |
 
@@ -426,7 +426,7 @@ Every type of part can be earned by playing, up to Cataclysm-Grade (9). The top 
 - Paint changes a part's surfaces. The grade's glow stays visible on top.
 - Justin's partner's agent makes the models and effects. Claude does the code and design.
 
-**Fusing (suggestion, not decided):** three copies of the same part turn into one part of the next grade, and the player chooses which. It stops at grade 9, so it can't be used to get around the Robux grades. It is never random, because Roblox treats random fusing as a paid random item when paid parts go in.
+**Fusing (suggestion, not decided):** three copies of the same part turn into one part of the next grade, and the player chooses which. It stops at grade 6, so it can't be used to mass-produce the rare grades. It is never random, because Roblox treats random fusing as a paid random item when paid parts go in.
 
 ## Loot boxes and store
 
@@ -436,7 +436,7 @@ Every type of part can be earned by playing, up to Cataclysm-Grade (9). The top 
 
 Robocraft moved its progression to loot crates in 2016 and [removed them all in 2018](https://www.moddb.com/news/no-more-crates-community-feedback), because players disliked random progression and the pay-to-win feeling. Three things guard against that here:
 
-- Grades 1 to 9 never need luck or money. Levels, the Scrap store and fusing all reach them.
+- Grades 1 to 9 never need luck or money. Levels and the Scrap store reach all of them, but grades 7 to 9 come late and cost a lot of Scrap.
 - Power brackets match mechs by total Power, so a mech full of Robux parts fights mechs that are just as strong.
 - Higher grades cost more Power to match their strength, so they are cooler and more compact, not free wins.
 
@@ -448,16 +448,18 @@ Each crate holds one main part, rolled from the table, and three structure parts
 | --- | --- | --- | --- | --- |
 | 1 Junk | 40% | | | |
 | 2 Salvage | 30% | | | |
-| 3 Street | 18% | 35% | | |
-| 4 Riot | 9% | 28% | | |
-| 5 Military | 3% | 20% | 36% | |
-| 6 Siege | | 11% | 30% | |
-| 7 Warlord | | 5% | 22% | 40% |
-| 8 Colossus | | 1% | 12% | 34% |
-| 9 Cataclysm | | | | 23% |
-| 10 Extinction | | | | 2.2% |
-| 11 God | | | | 0.6% |
-| 12 Forbidden | | | | 0.2% |
+| 3 Street | 18% | 38% | | |
+| 4 Riot | 9% | 31% | 34% | |
+| 5 Military | 3% | 21% | 36% | 35% |
+| 6 Siege | | 9.5% | 27% | 53% |
+| 7 Warlord | | 0.5% | 2.5% | 7% |
+| 8 Colossus | | | 0.5% | 3% |
+| 9 Cataclysm | | | | 1.4% |
+| 10 Extinction | | | | 0.4% |
+| 11 God | | | | 0.15% |
+| 12 Forbidden | | | | 0.05% |
+
+**Grade 7 and up is very rare in free crates,** because that is where parts start to look transcendent. Seeing one in the arena should turn heads. Only about 1 in 100 free crates holds one.
 
 **How players earn them**
 
@@ -472,13 +474,13 @@ Each crate holds one main part, rolled from the table, and three structure parts
 
 **Choosing a type:** before opening a crate, the player picks weapon, movement, structure or utility, and the main part is of that type. A type can be picked only once every grade in that crate has a part of that type.
 
-**What free players can expect,** from a simulation of 3,000 players for each row. It leaves out achievements:
+**What free players can expect from crates,** from a simulation of 4,000 players for each row. It leaves out achievements, levels and the Scrap store:
 
-| Fights a day | First Cataclysm part or better (half of players) | Got any Robux-grade part within a year | Got a Forbidden part within a year |
+| Fights a day | First part of grade 7 or higher (half of players) | Got a Robux-grade part within a year | Got a Forbidden part within a year |
 | --- | --- | --- | --- |
-| 3 | Day 80 | 32% | 2.5% |
-| 5 | Day 48 | 48% | 4% |
-| 10 | Day 24 | 74% | 8% |
+| 3 | Day 49 | 7% | 0.6% |
+| 5 | Day 36 | 12% | 1% |
+| 10 | Day 22 | 22% | 2% |
 
 **The two paid crates**
 
@@ -659,7 +661,7 @@ Each undecided row has a default that the rest of this doc already assumes. Put 
 | 6 | Does copying a build give its parts? | No. Copied builds use owned parts, with missing ones shown as ghosts to unlock. | Giving parts would skip levels, the store and paid parts, and make the archive a free way around progression. | Decided 2026-12-18: no, unowned parts are ghosts |
 | 7 | What ranks the leaderboard? | Total match score per level, reset weekly. | A weekly reset gives new players a chance at the top, and match score already rewards fighting rather than hiding. | Undecided |
 | 8 | How do part grades work? | 12 grades from Junk to Forbidden, with one grade per part. Higher grades are stronger and worth a little more Power. | Every part gets its own look, and Power keeps stronger parts honest. | Decided 2026-12-18: 12 grades, one grade per part |
-| 9 | How do crates work? | Grades 10 to 12 are sold through two Robux crates. The best free crate has a 3% total chance of one. Odds, guarantees, prices and the daily limit are proposals. | Justin wants the game to make money from the top grades. Brackets, and free ways to reach grade 9, keep it from feeling like Robocraft's crates did. | Top grades behind Robux: decided 2026-12-18. The numbers: undecided |
+| 9 | How do crates work? | Grades 10 to 12 are sold through two Robux crates. The best free crate has a 0.6% total chance of one, and grade 7 and up is very rare in every free crate. Odds, guarantees, prices and the daily limit are proposals. | Justin wants the game to make money from the top grades. Brackets, and free ways to reach grade 9, keep it from feeling like Robocraft's crates did. | Top grades behind Robux: decided 2026-12-18. The numbers: undecided |
 
 ## Sources
 
