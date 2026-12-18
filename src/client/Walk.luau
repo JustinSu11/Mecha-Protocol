@@ -43,6 +43,9 @@ local FOOT_ROOM = 2
 local SETTLED, SETTLED_SPEED = 0.005, 0.05
 -- About how tall a mech is, in studs, to compare how far its top leans with how far it drops.
 local TALL = 100
+-- Another player's mech arrives in uneven jumps. Its legs never walk more than this many times as fast as its speed to
+-- keep up with one.
+local MOST_CATCH_UP = 4
 -- A change of speed this big within one frame is a mech that was put somewhere else, in studs per second.
 local PLACED = 100
 local LEGS: { [string]: boolean } = { Leg = true, SpiderLeg = true }
@@ -50,6 +53,8 @@ local WHEELS: { [string]: boolean } = { Wheel = true }
 local DOWN = -Vector3.yAxis
 
 type Pace = {
+	-- Where the mech was the last time, in the world.
+	at: Vector3,
 	-- How far the legs have walked and the wheels have rolled, in studs.
 	walked: number,
 	rolled: number,
@@ -203,10 +208,22 @@ local function pose(
 	end
 end
 
+-- How far the mech moved on this screen since the last time, as a share of how far its speed says it went. Its feet
+-- only stay where they land if they follow what the screen shows.
+local function shareMoved(pace: Pace, root: BasePart, moved: Vector3, seconds: number): number
+	local expected = pace.drive.Magnitude * seconds
+	if expected < STILL * seconds or moved.Magnitude > expected + PLACED * seconds then
+		return 1
+	end
+	local seen = root.CFrame:VectorToObjectSpace(moved):Dot(pace.drive.Unit)
+	return math.clamp(seen / expected, 0, MOST_CATCH_UP)
+end
+
 local function animate(mech: Model, root: BasePart, seconds: number)
 	local pace = paces[mech]
 	if not pace then
 		local new: Pace = {
+			at = root.Position,
 			walked = 0,
 			rolled = 0,
 			drive = Vector3.zero,
@@ -226,6 +243,8 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 		paces[mech] = new
 		pace = new
 	end
+	local moved = (root.Position - pace.at) * Vector3.new(1, 0, 1)
+	pace.at = root.Position
 	local velocity = root.AssemblyLinearVelocity
 	local turning = root.AssemblyAngularVelocity.Y
 	local speed = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
@@ -233,14 +252,17 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 		return
 	end
 	local rolling = speed >= STILL
-	if rolling then
-		pace.rolled += speed * seconds
-	end
 	local keep = math.exp(-STEER * seconds)
 	local across = root.CFrame:VectorToObjectSpace(velocity)
 	local drive = Vector3.new(across.X, 0, across.Z)
 	pace.drive = drive + (pace.drive - drive) * keep
 	pace.turn = turning + (pace.turn - turning) * keep
+	-- The pilot's own device moves the mech itself, so there the speed is exact.
+	local isOwn = mech.Name == tostring(Players.LocalPlayer.UserId)
+	local share = if isOwn then 1 else shareMoved(pace, root, moved, seconds)
+	if rolling then
+		pace.rolled += speed * seconds * share
+	end
 
 	table.clear(legs)
 	local order, longest, fastest, span = 0, 0, 0, 0
@@ -291,7 +313,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	-- A slow mech keeps the same pace and takes shorter steps, so its feet still stand where they land.
 	local pacing = math.max(fastest, SHUFFLE, math.abs(pace.turn) * Gait.STEP * longest / TURN_STEP)
 	if walking then
-		pace.walked += pacing * seconds
+		pace.walked += pacing * seconds * share
 	end
 	pace.step = approach(pace.step, if walking then 1 else 0, EASE, seconds)
 	pace.air = approach(pace.air, if grounded then 0 else 1, if grounded then TOUCH_DOWN else TAKE_OFF, seconds)
@@ -302,7 +324,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	local height = mech:GetAttribute("Height")
 	local lowest = if typeof(height) == "number" then -height else -math.huge
 	-- Dust and noise would give a cloaked mech away to other players.
-	local isHidden = mech:GetAttribute("Cloaked") == true and mech.Name ~= tostring(Players.LocalPlayer.UserId)
+	local isHidden = mech:GetAttribute("Cloaked") == true and not isOwn
 	local toBlock = root.CFrame.Rotation
 	local hips = if typeof(height) == "number" then longest - height else 0
 	local weighs = mech:GetAttribute("Heft")
