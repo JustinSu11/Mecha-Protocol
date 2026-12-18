@@ -32,24 +32,27 @@ local function stretch(block: BasePart, joint: Weld)
 		return
 	end
 	if not piston then
-		piston = Instance.new("Part")
-		piston.Name = "Piston"
-		piston.Material = Enum.Material.Metal
-		piston.Color = Color3.fromRGB(120, 120, 125)
-		piston.Massless = true
-		piston.CanCollide = false
-		piston.CanTouch = false
-		piston.CanQuery = false
+		local made = Instance.new("Part")
+		made.Name = "Piston"
+		made.Material = Enum.Material.Metal
+		made.Color = Color3.fromRGB(120, 120, 125)
+		made.Massless = true
+		made.CanCollide = false
+		made.CanTouch = false
+		made.CanQuery = false
 		local hold = Instance.new("Weld")
 		hold.Name = "Hold"
 		hold.Part0 = block
-		hold.Part1 = piston
-		hold.Parent = piston
-		piston.Parent = block
-		pistons[block] = piston
-		piston.Destroying:Once(function()
-			pistons[block] = nil
+		hold.Part1 = made
+		hold.Parent = made
+		made.Parent = block
+		pistons[block] = made
+		made.Destroying:Once(function()
+			if pistons[block] == made then
+				pistons[block] = nil
+			end
 		end)
+		piston = made
 	end
 	piston.Size = Vector3.new(PISTON_WIDTH, PISTON_WIDTH, length)
 	local hold = piston:FindFirstChild("Hold")
@@ -96,8 +99,7 @@ function Turrets.start()
 		local shot = mech:GetAttribute("AimAt")
 		local target = if not armed
 			then nil
-			elseif mech.Name == own
-			then Trigger.aimPoint(mech)
+			elseif mech.Name == own then Trigger.aimPoint(mech)
 			elseif typeof(shot) == "Vector3" then shot
 			else nil
 		for _, block in mech:GetChildren() do

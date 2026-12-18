@@ -52,7 +52,8 @@ local function button(parent: Instance, text: string, height: number): TextButto
 end
 
 -- Keeps a label as tall as its text, whenever the text or the width changes. AutomaticSize cuts long wrapped text off.
-local function fitHeight(label: TextButton)
+-- `least` keeps short ones big enough to tap.
+local function fitHeight(label: TextButton, least: number?)
 	local latest, width = 0, 0
 	local function measure()
 		latest += 1
@@ -71,7 +72,7 @@ local function fitHeight(label: TextButton)
 		end)
 		-- Measuring takes a moment, and the text may have changed since.
 		if ok and this == latest then
-			label.Size = UDim2.new(1, 0, 0, math.ceil(bounds.Y) + 4)
+			label.Size = UDim2.new(1, 0, 0, math.max(math.ceil(bounds.Y) + 4, least or 0))
 		end
 	end
 	label:GetPropertyChangedSignal("Text"):Connect(measure)
@@ -487,7 +488,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			item.TextStrokeTransparency = 0
 		end
 		colorButtons[at] = item
-		fitHeight(item)
+		fitHeight(item, 36)
 		item.Activated:Connect(function()
 			if not ColorLocks.isOpen(at, progress) then
 				return
