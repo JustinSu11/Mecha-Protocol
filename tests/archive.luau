@@ -60,56 +60,78 @@ table.remove(other)
 assert(Archive.existing(uploads, "Walker", build) == uploads[1])
 assert(not Archive.existing(uploads, "Runner", build) and not Archive.existing(uploads, "Walker", other))
 
+-- The time of an upload is stored with it.
+local timed = Archive.readUploads(stored({ { slot = 1, id = "a", name = "x", build = build, copies = 0, at = 500 } }))
+assert(timed[1].at == 500 and uploads[1].at == nil)
+
+local function inSlot(id: string, copies: number, at: number): Archive.Upload
+	return { slot = 1, id = id, name = "x", build = build, copies = copies, at = at }
+end
+
 -- A slow write can't leave the sorting behind the real count, or bring back an upload that was removed.
 for _, ending in { 3, -1 } do
-	local real: number? = 1
+	local real: Archive.Upload? = inSlot("a", 1, 10)
 	local sorted: number? = nil
-	local function read(): number?
+	local function read(): Archive.Upload?
 		return real
 	end
 	local slow = coroutine.create(function()
 		local first = true
-		Archive.settle(read, function(count)
+		Archive.settle(read, function(upload)
 			if first then
 				first = false
 				coroutine.yield()
 			end
-			sorted = count
+			sorted = upload and upload.copies
 		end)
 	end)
 	coroutine.resume(slow)
-	real = if ending > 0 then ending else nil
-	Archive.settle(read, function(count)
-		sorted = count
+	real = if ending > 0 then inSlot("a", ending, 10) else nil
+	Archive.settle(read, function(upload)
+		sorted = upload and upload.copies
 	end)
 	coroutine.resume(slow)
-	assert(coroutine.status(slow) == "dead" and sorted == real, `Sorted by {sorted} instead of {real}`)
+	local wanted = if ending > 0 then ending else nil
+	assert(coroutine.status(slow) == "dead" and sorted == wanted, `Sorted by {sorted} instead of {wanted}`)
 end
 
 -- A removal that pauses before it clears the list keeps a newer upload that took the slot and was copied.
 do
-	local real: number? = nil
+	local real: Archive.Upload? = nil
 	local sorted: number? = nil
 	local paused = false
 	local settled = Archive.settle(function()
 		return real
-	end, function(count)
+	end, function(upload)
 		if not paused then
 			paused = true
-			real, sorted = 1, 1
+			real, sorted = inSlot("b", 1, 20), 1
 		end
-		sorted = count
+		sorted = upload and upload.copies
 	end)
 	assert(settled and sorted == 1, "An old removal dropped the newer upload")
 end
 
--- New copies during every try mean the list still needs another round.
+-- A slow write for an old upload can't give its time to the one that took its slot, though neither was copied.
 do
-	local real = 0
+	local real = inSlot("old", 0, 10)
+	local time: number? = nil
 	local settled = Archive.settle(function()
 		return real
+	end, function(upload)
+		real = inSlot("new", 0, 31)
+		time = upload and upload.at
+	end)
+	assert(settled and time == 31, `The new upload was sorted by {time}`)
+end
+
+-- New copies during every try mean the list still needs another round.
+do
+	local copies = 0
+	local settled = Archive.settle(function()
+		return inSlot("a", copies, 10)
 	end, function()
-		real += 1
+		copies += 1
 	end)
 	assert(not settled, "Nobody would repair the list")
 end
