@@ -41,8 +41,8 @@ function Fire.start(mechOf: (Player) -> Model?)
 		end
 		local shots = Weapons.fire(mech, target)
 		for first = 1, #shots, SHOTS_PER_MESSAGE do
-			local last = math.min(first + SHOTS_PER_MESSAGE - 1, #shots)
-			shown:FireAllClients(table.move(shots, first, last, 1, {}))
+			local final = math.min(first + SHOTS_PER_MESSAGE - 1, #shots)
+			shown:FireAllClients(table.move(shots, first, final, 1, {}))
 		end
 	end)
 end
