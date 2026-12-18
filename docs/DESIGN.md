@@ -607,7 +607,7 @@ When the crates exist in code, keep the odds in one table and add a test to `lun
 | 5 | 7 to 12 | Robux |
 
 - The stock is the same for every player and changes at 00:00 UTC. The tab shows a countdown.
-- Each part shows its normal price and today's price. The discount is always real, so a price is never raised first to make a sale look bigger. The suggested discount is 20% to 40%.
+- Each part shows its normal price and today's price. The discount is always real, so a price is never raised first to make a sale look bigger. The suggested discount is 20% to 40% for grades 1 to 9. **Grades 10 to 12 are never more than 30% off.**
 - **Each player can buy each listed part only once per refresh.** The server remembers what a player bought until the stock changes, so rejoining or switching servers doesn't reset it.
 - Players can't pay to refresh the stock. Roblox counts a paid shop refresh as a paid random item.
 - The server picks the stock and checks every price and purchase.
