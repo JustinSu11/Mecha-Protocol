@@ -159,6 +159,7 @@ The airlock and the arena are in the same server, so the server simply moves the
 - `SoloYard.HangarRing.Docks` holds one model per dock, with two anchored parts: `Rig`, where the pilot stands, and `MechSpot`, the floor under the mech. `BuilderControls.BuildHere` is where the pilot opens the builder.
 - `SoloYard.HangarRing.PracticeArenas` holds one model per practice arena. Each has an invisible part named `Zone` that fills the space where weapons work. Shots stop at its edge.
 - `SoloYard.HangarRing.SpectatorSeats` holds the `Seat`s for spectating.
+- `SoloYard.HangarRing.TravelStops` holds one flat, anchored part per quick travel stop. Its name is what players see in the Travel menu.
 - Each shaft is at least 160 studs deep, so a sunk mech is out of sight.
 
 **Levels:** each level runs as its own Roblox server, and the elevator ride covers the teleport. That keeps three arenas of mechs from sharing one server, and lets each level run as many copies as it needs. Squads travel together.
@@ -268,7 +269,7 @@ Mechs tower over pilots the way giant robots do in Power Rangers. A pilot standi
 - **The hangar is built for both sizes.** Every dock fits the largest mech.
 - **The piloting rig is on the ground floor of the dock,** and so are the builder controls. Players never need stairs, lifts or catwalks to pilot or build.
 - **Every dock has catwalks around the mech.** They are optional, for getting a close look at the upper parts and showing off the size.
-- **Getting around on foot:** pilots need trams or quick travel between docks, the spectator area, the practice arenas and the elevator. The wider ring makes a full lap on foot impractical.
+- **Getting around on foot:** pilots need trams or quick travel between docks, the spectator area, the practice arenas and the elevator. The wider ring makes a full lap on foot impractical. For now, a Travel menu takes players on foot to their own dock or any stop placed in the map.
 - **It has to feel heavy.** Slow, weighty steps, ground shake and deep sound sell the size more than extra height does.
 - **Numbers to redo:** mech speeds, weapon ranges and the collision damage numbers were written before the size was set. Milestone 1 retunes them at full scale.
 
