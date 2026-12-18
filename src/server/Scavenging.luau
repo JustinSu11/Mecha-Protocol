@@ -24,7 +24,7 @@ local function flat(offset: Vector3): number
 end
 
 local function drop(position: Vector3, amount: number)
-	local block = Instance.new("Part")
+	local block: BasePart = Instance.new("Part")
 	block.Name = "ScrapPile"
 	block.Size = Vector3.one * 8
 	block.Position = position
@@ -35,7 +35,8 @@ local function drop(position: Vector3, amount: number)
 	block.Material = Enum.Material.Neon
 	block.Color = Color3.fromRGB(255, 200, 60)
 	block.Parent = workspace
-	piles[{ amount = amount, block = block }] = true
+	local pile: Pile = { amount = amount, block = block }
+	piles[pile] = true
 end
 
 local function setRepairing(mech: Model, purse: Purse, since: number?)

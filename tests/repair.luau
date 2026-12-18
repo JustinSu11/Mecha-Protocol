@@ -40,14 +40,16 @@ spent, joined = Repair.step(state, 1000, 1000)
 assert(table.concat(joined, " ") == "2 3 4" and Damage.powerLeft(state) == 1)
 
 -- An exploded mech can't be repaired.
-state = Damage.new({ { id = "JunkCpu" }, { id = "JunkCannon", parent = 1, snap = 3 } })
-for _ = 1, 10 do
-	Damage.hit(state, 2, 1000)
-	Damage.hit(state, 1, 1000)
-end
-if Damage.powerLeft(state) <= Damage.EXPLODES_AT then
-	assert(Repair.step(state, 100, 1000) == 0, "Repaired a mech that exploded")
-end
+state = Damage.new({
+	{ id = "JunkCpu" },
+	{ id = "JunkCannon", parent = 1, snap = 3 },
+	{ id = "JunkCannon", parent = 1, snap = 4 },
+	{ id = "JunkCannon", parent = 1, snap = 1 },
+})
+Damage.hit(state, 2, 1000)
+Damage.hit(state, 3, 1000)
+assert(Damage.hit(state, 4, 1000).exploded)
+assert(Repair.step(state, 100, 1000) == 0, "Repaired a mech that exploded")
 
 -- Random fights with repairs: the mech stays in one piece, and enough Scrap always makes it whole again.
 local heavy = LoadTestBuild()
