@@ -266,7 +266,9 @@ function Tablet.start()
 	-- The type of movement the archive is filtered by, or nothing for all of them.
 	local movement: string? = nil
 	local listed = 0
+	-- When the last answer arrived, and whose uploads "See their archive" shows.
 	local loadedAt = 0
+	local theirs = 0
 	-- Goes up each time the tablet opens over the builder or closes, so a late answer knows it is too late.
 	local session = 0
 	-- Takes copied builds while the tablet is open over the builder.
@@ -343,12 +345,13 @@ function Tablet.start()
 			return
 		end
 		busy = true
-		loadedAt = os.clock()
 		status.Text = "Loading..."
 		fill({})
 		status.Text = "Loading..."
 		local worked, answer = ask(...)
 		busy = false
+		-- Counted from here, so the server's own copy of the list is older than this and gets read again too.
+		loadedAt = os.clock()
 		if not worked then
 			status.Text = if type(answer) == "string" then answer else "Something went wrong."
 			return
@@ -449,7 +452,7 @@ function Tablet.start()
 				status.Text = if type(answer) == "string" then answer else "Couldn't copy it."
 			end
 		elseif item.fromBoard then
-			tab = "theirs"
+			tab, theirs = "theirs", item.owner
 			showFilter(false)
 			for _, other in tabButtons do
 				other.BackgroundColor3 = DARK
@@ -522,12 +525,16 @@ function Tablet.start()
 			and camera.CameraSubject == humanoid
 			and camera.CameraType ~= Enum.CameraType.Scriptable
 		openButton.Visible = onFoot and not panel.Visible
-		if not onFoot and not giveBuilder then
-			panel.Visible = false
+		if panel.Visible and not onFoot and not giveBuilder then
+			close()
 		end
 		local old = os.clock() - loadedAt > REFRESH_AFTER
-		if panel.Visible and old and not picked and not busy and tab ~= "theirs" then
-			task.spawn(openTab, tab)
+		if panel.Visible and old and not picked and not busy then
+			if tab == "theirs" then
+				task.spawn(load, "uploads", theirs)
+			else
+				task.spawn(openTab, tab)
+			end
 		end
 		if panel.Visible and model and view.CurrentCamera then
 			turn += step * 0.6
