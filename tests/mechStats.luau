@@ -61,7 +61,10 @@ local boosted = MechStats.of({
 	{ id = "JunkLeg", parent = 1, snap = 2 },
 	{ id = "JunkThruster", parent = 1, snap = 6 },
 })
-assert(boosted.push.z < -20 and math.abs(boosted.push.x) < 1e-6 and boosted.spin == 0, "It should push straight forward")
+assert(
+	boosted.push.z < -20 and math.abs(boosted.push.x) < 1e-6 and boosted.spin == 0,
+	"It should push straight forward"
+)
 
 -- A hover mech with a beam out to the sides and one thruster on the left end.
 local function spinner(movement: string, extra: string?): BuildRules.Build

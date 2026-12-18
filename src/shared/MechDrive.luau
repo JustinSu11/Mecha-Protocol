@@ -47,7 +47,13 @@ local function groundBelow(mech: Model, root: BasePart, height: number): number?
 end
 
 -- Returns true while thrusters spin the mech, when steering can't turn it.
-local function spinStep(mech: Model, root: BasePart, face: AlignOrientation, seconds: number, boosting: boolean): boolean
+local function spinStep(
+	mech: Model,
+	root: BasePart,
+	face: AlignOrientation,
+	seconds: number,
+	boosting: boolean
+): boolean
 	local spin = spins[mech] or 0
 	local goal = if boosting then number(mech, "Spin") else 0
 	local change = SPIN_UP / root.AssemblyMass * seconds
