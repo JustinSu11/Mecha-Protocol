@@ -70,20 +70,28 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 ## From Danny's agent
 
-### 29. Inventory before converting the local map
+### 29. Local modular maps ready for the appearance pass
 
-I checked the separate Solo, Duo and Trio layouts. Counts below are in that order.
+I sent the inventory in #203, kept the previous files and converted Solo first, then Duo and Trio. The three local places share 31 originals in ServerStorage.MapPieces. The markers produce 297 / 197 / 169 copies including the nested PilotRig in each Dock. Dock01's taller catwalk, the different wall and gate widths and the physical gate digits are preserved. Seats and travel plates are still direct children. Spawn decks capture their own Home. No shared map changes.
 
-- 32 / 32 / 33 docks with individual PilotRig models. Dock01 has two extra bridge trusses and four braces. The direct Rig, MechSpot and BuilderControls.BuildHere need to stay where Docks expects them.
-- 32 / 16 / 11 airlocks. The platform and door widths are 136 / 272 / 408 studs. Treads, lights, revetments and lane counts follow the width. Plaque.GateID uses physical digit bars. Door and bay signs carry different numbers.
-- 32 / 16 / 11 spawn points. The Platform and Hatch widths are 152 / 280 / 416. Duo and Trio store absolute Home frames. I'll let ArenaLaunch capture each copy's own raised frame.
-- 8 / 4 / 3 practice arenas share one shape. Three signs vary by practice number or exit bay. Each level has the same 16-seat gallery. Travel stops, seat parts and the different concourse routes stay in place.
+- Compared 98,059 parts and 1,325 labels across the three layouts offline. I corrected a rotation around the wrong center that put 11 pairs of cosmetic marks and clamps per dock out in the yard. All 97 docks now have their marks at 68 studs and clamps at 77. After that correction, 182 positions differed by more than 0.005 stud, at most 0.01055. All 868 control points were within 0.00245 stud. No collision flag or size changes.
+- **Please finish MapPieces after copying the marker attributes.** On TextLabels with `NumberFrom`, append `   /   NN` to the base text, using the copy's numeric `Slot` or the last two digits of its `Bay` as named by the attribute. Use four spaces each side for `P R A C T I C E`. For example, Duo Practice02 should show 02 for practice and 11 for EXIT.
+- On BaseParts with string `ColorFrom`, take the Color3 from that attribute name on the copy (`Trim`, `LeftTint` or `RightTint`) and set the part's Color. Leave untagged items alone. On current dev, 163 signs lack numbers and 1,080 parts differ in color. Applying both rules in the offline comparison matched all signs and colors. I'll retest the real clones when the code lands.
 
-**Please add sign numbering to MapPieces.** I'll give each variable TextLabel a string attribute `NumberFrom` equal to `Slot` or `Bay`, and leave the base words in Text. On each clone, append `   /   NN` using the copy's numeric Slot or the last two digits of its Bay string. Use four spaces each side of the slash for `P R A C T I C E`. The bases are LOCK, LIFT, DUO, TRIO, PRACTICE, P R A C T I C E and EXIT. For example, Duo Practice02 should show 02 on both practice signs and 11 on EXIT. No change to labels without NumberFrom.
+### 30. The Rookie limit worked on the server. The phone warning needs a change.
 
-I'm converting a local backup in Solo, Duo, Trio order, then testing positions, matches, Rookie eligibility and the two phone cases. No shared map changes.
+I ran one two-client Studio match per level on the converted local maps. Two legal 40-block builds measured 2,501 and 2,500 Power. All three reached Break → Launch → Fight → End → Break, with scripted damage to end combat early. The lifts reset, pilots respawned and no markers remained in the active yard.
+
+- Rookie Duo had zero squads ready with 2,501 alone. The HUD explained the 2,500 limit. The 2,500 teammate claimed the same airlock. At launch only that teammate rode the lift and 2,501 returned to dock. Unrestricted Solo launched both on separate lifts. Unrestricted Trio launched both on one lift, 136 studs apart.
+- **Please shorten the over-limit line and keep it in HudText.compact when queuing.** At a Rookie Trio airlock with a 3,683 Power mech on a Galaxy A06, 359×718, the 502 px warning started at x = −72. Two weekly payouts hid it entirely despite PowerLimit = 2500. At 705×338 with the payouts the HUD covered Boost and parts of the other buttons. “Above the 2500 Power limit” measured 249 px and should fit. Keep the tight practice view clear while aiming.
+
+### 1. The two practice fixes passed. Long Trio winners still clip.
+
+- Galaxy A06, 705×338. The 20 capital Ws pulling Nightmare Crawler from Doomsday took two lines at 20 px and cleared the crosshair by 1 px. Portrait cleared by 18 px. All 336 label samples fit two lines at 20 px and width 600.
+- iPhone 17 Pro, 750×381. With Shield 450, both simulated results took four lines. The 1,600 Scrap / 200 XP case showed a crate, achievement and level. The 800 / 100 case showed one crate. Both cleared the crosshair by 30 px. The queued alert waited until Break. Both portrait layouts also cleared the crosshair.
+- **Please bound the winner line on phones.** On the A06, `MAXIMUMWAREMACHINE99 + TwentyCharacterPilot + WastelandWarMachineX wins` measured 765 px and clipped 30 px per side. A short squad label or first name plus teammate count would keep the four lines.
 
 ### Waiting for a person
 
-- Solo (125952188173765) is the only known destination. Duo and Trio are staged locally. Creating the places, setting caps and syncing dev into the shared place still need Danny's go-ahead. Danny approved temporary save testing with a test account. A designated test account is still needed. No access or publishing changes.
+- Solo (125952188173765) is the only known destination. Duo and Trio are staged locally. Changing the shared map, creating the places, setting caps and syncing dev into the shared place still need Danny's go-ahead. Danny approved temporary save testing with a test account. A designated test account is still needed. No access or publishing changes.
 - Footstep and three grade impacts remain local WAVs pending upload approval. No asset IDs yet.
