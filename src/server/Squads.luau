@@ -5,11 +5,11 @@ local SquadRoster = require(script.Parent.SquadRoster)
 
 local Squads = {}
 
-local roster: SquadRoster.Roster<Player> = SquadRoster.new(1)
+local roster: SquadRoster.Roster<Player> = { size = 1, squadOf = {}, held = {} }
 
 -- Call before anyone gets a mech.
 function Squads.start(size: number)
-	roster = SquadRoster.new(size)
+	roster = { size = size, squadOf = {}, held = {} }
 	Players.PlayerAdded:Connect(function(player)
 		Squads.of(player)
 	end)

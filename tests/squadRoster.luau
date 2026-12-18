@@ -1,10 +1,10 @@
 --!strict
 local SquadRoster = require("../src/server/SquadRoster")
 
-local solo: SquadRoster.Roster<string> = SquadRoster.new(1)
+local solo: SquadRoster.Roster<string> = { size = 1, squadOf = {}, held = {} }
 assert(SquadRoster.join(solo, "A", 0) == 1 and SquadRoster.join(solo, "B", 0) == 2 and SquadRoster.count(solo) == 2)
 
-local trio: SquadRoster.Roster<string> = SquadRoster.new(3)
+local trio: SquadRoster.Roster<string> = { size = 3, squadOf = {}, held = {} }
 for index, name in { "A", "B", "C", "D", "E" } do
 	assert(SquadRoster.join(trio, name, 0) == (if index <= 3 then 1 else 2), `{name} is in the wrong squad`)
 end
@@ -22,26 +22,26 @@ SquadRoster.leave(trio, "G")
 assert(SquadRoster.count(trio) == 1 and SquadRoster.join(trio, "H", 0) == 1)
 
 -- A party that traveled together gets a squad with room for everyone.
-local duo: SquadRoster.Roster<string> = SquadRoster.new(2)
+local duo: SquadRoster.Roster<string> = { size = 2, squadOf = {}, held = {} }
 assert(SquadRoster.join(duo, "A", 0) == 1)
 assert(SquadRoster.join(duo, "B", 0, 2) == 2 and SquadRoster.join(duo, "D", 0) == 1)
 assert(SquadRoster.join(duo, "C", 0, 2, { "B" }) == 2, "The party was split")
 assert(SquadRoster.join(duo, "E", 0, 3, { "B", "C" }) == 3, "A full squad took a third member")
 
 -- Friends who are still loading keep their places. Strangers go to another squad, also when it would be a new one.
-local held: SquadRoster.Roster<string> = SquadRoster.new(3)
+local held: SquadRoster.Roster<string> = { size = 3, squadOf = {}, held = {} }
 assert(SquadRoster.join(held, "A", 0, 3) == 1)
 assert(SquadRoster.join(held, "X", 1) == 2, "A stranger took a friend's place")
 assert(SquadRoster.join(held, "B", 20, 3, { "A", "B" }) == 1 and SquadRoster.join(held, "Y", 21) == 2)
 assert(SquadRoster.join(held, "Z", 22) == 2 and SquadRoster.join(held, "W", 23) == 3, "The last place wasn't held")
 assert(SquadRoster.join(held, "C", 59, 3, { "A", "B", "C" }) == 1)
 -- A friend who never arrives gives up their place after a minute.
-local late: SquadRoster.Roster<string> = SquadRoster.new(2)
+local late: SquadRoster.Roster<string> = { size = 2, squadOf = {}, held = {} }
 assert(SquadRoster.join(late, "A", 0, 2) == 1 and SquadRoster.join(late, "X", 59) == 2)
 SquadRoster.leave(late, "X")
 assert(SquadRoster.join(late, "Y", 60) == 1, "The place was held for too long")
 -- An empty squad holds nothing.
-local gone: SquadRoster.Roster<string> = SquadRoster.new(2)
+local gone: SquadRoster.Roster<string> = { size = 2, squadOf = {}, held = {} }
 SquadRoster.join(gone, "A", 0, 2)
 SquadRoster.leave(gone, "A")
 assert(SquadRoster.join(gone, "X", 1) == 1 and SquadRoster.join(gone, "Y", 2) == 1)
