@@ -7,6 +7,8 @@ export type Face = "Top" | "Bottom" | "Left" | "Right" | "Front" | "Back"
 -- `shift` moves the point sideways from the middle of the face, from -1 (left edge) to 1 (right edge).
 export type Point = { face: Face, shift: number }
 export type Kind = "Cpu" | "Structure" | "Movement" | "Joint" | "Arm" | "Weapon" | "Utility"
+-- Damage for each shot, seconds between shots, and range in studs.
+export type Gun = { damage: number, cooldown: number, range: number }
 export type Part = {
 	name: string,
 	kind: Kind,
@@ -21,6 +23,7 @@ export type Part = {
 	-- Parts made for hitting: damage per stud per second of a collision, and the share of it they take themselves.
 	impact: number?,
 	recoil: number?,
+	gun: Gun?,
 	mount: Face?,
 	snaps: { Point },
 }
@@ -203,6 +206,7 @@ local list: { [string]: Part } = {
 		health = 200,
 		weight = 25,
 		size = { 12, 12, 36 },
+		gun = { damage = 120, cooldown = 2.5, range = 2000 },
 		mount = "Left",
 		snaps = {},
 	},
@@ -238,6 +242,7 @@ local list: { [string]: Part } = {
 		health = 180,
 		weight = 15,
 		size = { 8, 8, 28 },
+		gun = { damage = 12, cooldown = 0.15, range = 1200 },
 		mount = "Left",
 		snaps = {},
 	},

@@ -26,6 +26,12 @@ local limping = with(function(build)
 	table.remove(build, 4)
 end)
 assert(limping.speed < starter.speed and limping.speed > 0, "Losing a movement part slows the mech")
+local attached: { boolean } = {}
+for index in StarterKit.build do
+	attached[index] = index < 2 or index > 4
+end
+local legless = MechStats.of(StarterKit.build, attached)
+assert(legless.speed == 0 and legless.height == 10, "A mech that lost its hips is stuck on the ground")
 -- A mix moves at the speed of its slowest type.
 local mixed = with(function(build)
 	build[4] = { id = "JunkTrack", parent = 2, snap = 2 }

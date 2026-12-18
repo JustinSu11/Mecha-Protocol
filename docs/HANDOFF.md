@@ -15,7 +15,7 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 ### What I'm building, in order
 
 1. Finishing milestone 1: fixes from the driving test, leg animation, aiming, and piloting from a rig.
-2. Putting the damage rules in `src/shared/Damage.luau` into the world: weapons, collisions, parts breaking off and the explosion (milestone 2).
+2. Collision damage, blades and fists (the rest of milestone 2).
 3. Builder, saving and owned parts (milestone 3).
 4. Mechs, score, Scrap and repairs in the match loop (milestone 4).
 5. Paint, XP and levels (milestone 5).
@@ -28,6 +28,7 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 **2. Test driving and load.** Add a number attribute called `MechTest` to `Workspace` and press Play. You should control a blocky starter mech in the arena with the normal movement keys, about 98 studs tall, with the camera behind it. Remove the attribute afterwards, because matches don't run while it is there.
 
 - With `MechTest` at 0: does it walk, turn, follow slopes and stop without shaking, tipping over or sinking? Does it fit through the gaps between scrap heaps? Does the camera stay outside the mech?
+- With `MechTest` at 3: hold the left mouse button to fire the cannon at the other mechs. Do shots land where you aim? Do parts fall off, does a mech slow down when it loses a leg, and does it explode once most of it is gone? Try it with two test players too: after your mech explodes, you should get a new one in 3 seconds.
 - With `MechTest` at 31: that adds 31 mechs of 40 parts walking in circles. Please report the server's and the client's frame rate and physics time, and the same on a phone if you can.
 
 **3. Models for the 20 MVP parts,** all Junk-Grade, in `ReplicatedStorage.PartModels`. One `Model` per part, named exactly:

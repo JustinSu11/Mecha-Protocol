@@ -1,5 +1,6 @@
 --!strict
 -- Turns a valid build into a mech in the world: one solid body that MechDrive can move.
+local PhysicsService = game:GetService("PhysicsService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local BuildRules = require(Shared.BuildRules)
@@ -8,6 +9,11 @@ local MechStats = require(Shared.MechStats)
 local Parts = require(Shared.Parts)
 
 local MechAssembly = {}
+
+-- Parts that broke off hit the ground but never trip a mech.
+PhysicsService:RegisterCollisionGroup("Mechs")
+PhysicsService:RegisterCollisionGroup("Wrecks")
+PhysicsService:CollisionGroupSetCollidable("Mechs", "Wrecks", false)
 
 -- Block colors for parts that have no model yet.
 local COLORS: { [Parts.Kind]: Color3 } = {
@@ -36,7 +42,7 @@ local function weld(root: BasePart, part: BasePart)
 end
 
 -- The model is only a skin. The block from the part list is what gets hit.
-local function addSkin(id: string, block: BasePart, root: BasePart)
+local function addSkin(id: string, block: BasePart)
 	local models = ReplicatedStorage:FindFirstChild("PartModels")
 	local template = models and models:FindFirstChild(id)
 	if not template or not template:IsA("Model") then
@@ -52,7 +58,8 @@ local function addSkin(id: string, block: BasePart, root: BasePart)
 			item.CanCollide = false
 			item.CanTouch = false
 			item.CanQuery = false
-			weld(root, item)
+			-- Welded to the block, so it falls off with it.
+			weld(block, item)
 		end
 	end
 	skin.Parent = block
@@ -112,10 +119,11 @@ function MechAssembly.create(build: BuildRules.Build, ground: CFrame): Model
 		block.Color = COLORS[part.kind]
 		block.Material = Enum.Material.Metal
 		block.Massless = true
+		block.CollisionGroup = "Mechs"
 		block:SetAttribute("Index", index)
 		block.Parent = mech
 		weld(root, block)
-		addSkin(id, block, root)
+		addSkin(id, block)
 	end
 	mech:PivotTo(ground * CFrame.new(0, stats.height + 2, 0))
 	return mech

@@ -30,6 +30,7 @@ function MechDrive.step(mech: Model, direction: Vector3)
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { mech }
 	params.RespectCanCollide = true
+	params.CollisionGroup = "Mechs"
 	local ground = workspace:Raycast(root.Position, Vector3.yAxis * -(height + REACH), params)
 
 	local velocity = direction * number(mech, "Speed")
