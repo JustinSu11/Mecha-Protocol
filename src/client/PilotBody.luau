@@ -34,9 +34,8 @@ local bodies: { [Player]: Body } = {}
 local function bend(character: Model, limb: string, name: string, transform: CFrame)
 	local part = character:FindFirstChild(limb)
 	local joint = part and part:FindFirstChild(name)
-	if joint and joint:IsA("Motor6D") then
-		joint.Transform = transform
-	elseif joint and joint:IsA("AnimationConstraint") then
+	-- Newer avatars have the second kind.
+	if joint and (joint:IsA("Motor6D") or joint:IsA("AnimationConstraint")) then
 		joint.Transform = transform
 	end
 end
