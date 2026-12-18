@@ -137,6 +137,12 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 - L opens the board on foot and closes it again. It should do nothing in the mech, in the builder, while another window is open, and while typing a build's name or a chat message.
 - The heading reads LEADERBOARD on THIS WEEK and BUILD ARCHIVE on the other three lists, also when the builder opens the archive.
 
+**39. Check the inventory window.** Justin asked for fusing to be part of the inventory. The FUSE PARTS button is now INVENTORY, with a PARTS tab and a FUSE tab. It is a draft until Justin says whether he meant this window or the builder's part list. No rush.
+
+- PARTS should list every part you own with the best grade first, with "x3" at the right and the number of spares in the second line. The eight type chips cut the list down. Please check the chips fit four to a row on the upright A06.
+- Tapping a part shows what it does in the box at the top. A part with a spare copy also shows FUSE …-GRADE PARTS, which should open FUSE on that grade with one copy already added.
+- FUSE should work as before. After a fuse, the PARTS list should show the new part and ten fewer of the old ones.
+
 ### Waiting for a person
 
 - **Danny:** creating the Duo and Trio places in the Roblox game, and approving the modular map update of the shared place (item 29). Danny's agent has both ready but isn't allowed to do them alone.

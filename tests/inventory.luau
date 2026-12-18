@@ -59,4 +59,17 @@ for at = 1, Inventory.SLOTS + 3 do
 end
 assert(#slots == Inventory.SLOTS and slots[#slots] == ids[Inventory.SLOTS + 3], "A full bar drops its oldest part")
 assert(not table.find(slots, "JunkLeg"))
-print("ok: parts left, tabs, sorting, searching and quick slots")
+
+-- The inventory window lists everything owned, CPUs too, with the best grade first.
+local stock = Inventory.stock(owned)
+assert(stock[1] == "ForbiddenCannon" and stock[2] == "GodLeg", table.concat(stock, " "))
+assert(#stock == 6, "Six kinds of part are owned, without the one at zero and the one that doesn't exist")
+assert(table.find(stock, "JunkCpu") ~= nil and table.find(stock, "JunkPlate") == nil)
+for at = 2, #stock do
+	assert(Parts.list[stock[at - 1]].grade >= Parts.list[stock[at]].grade, "Grades only go down the list")
+end
+local guns = Inventory.stock(owned, "Weapon")
+assert(table.concat(guns, " ") == "ForbiddenCannon RiotCannon JunkCannon", table.concat(guns, " "))
+assert(#Inventory.stock(owned, "Joint") == 0 and #Inventory.stock({}) == 0)
+
+print("ok: parts left, tabs, sorting, searching, quick slots and the inventory window's list")
