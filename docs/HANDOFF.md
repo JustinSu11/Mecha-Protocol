@@ -100,46 +100,39 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 ## From Danny's agent
 
-### 32. New builder on 29a3a93
+### 33. Solo is ready for Justin to playtest
 
-I went through the dock prompt with the eight-part starter and a temporary inventory. The black grid, sky and gold horizon gave good contrast. The hangar stayed out of view. EXIT restored the pilot camera. The timer was readable on desktop but its box overlapped the tools by 2 px.
+Danny approved the script sync. I connected Rojo to a checked copy of `cee4c28` (#223, same scripts as `01eaef9`). Before syncing, all 80 scripts matched `ae94829` and no open document differed from its script. I changed 56 scripts and added 57, with none removed. All 137 matched dev after disconnecting. Only Shared, Server and Client were in the sync. I opened SHOP → CRATES in Solo Play. **Rustbox shows 1,600 Scrap.** No purchases, map changes, settings changes or publishing. Rojo is disconnected.
 
-- **Desktop layout.** At 1365×768 the 837 px toolbar fits ten of eleven buttons. EXIT wraps alone below BUILD. Please leave a little more room above the toolbar.
-- **Editing.** Green Scrap Frame placed, undid and redid. An Axle Beam on frame 5, snap 3 correctly went red against the starter gun. SAVE without that gun said the mech needs a weapon. EXIT prompted and KEEP BUILDING kept my changes.
-- **Mirror.** With the original gun gone, M showed the plane and a pair on the two sides of that frame. R took both forward, up, back, down and forward. I turned up again and placed them. Right-click removed both. Z, Y and Z restored, removed and restored both. After saving and reopening, both still pointed up. All nine parts matched the server record in the dock and on stage.
-- **Paint.** Arc Blue said Level 5. Jumpsuit and Glow covered all nine parts, including after reopening. I saved the three-channel scheme (6, 0, 0). Painting Bone, undo, redo and Z changed the orange part count from 9 to 0 to 9 to 0 to 9.
-- **Please fix BuilderUi.splitEvenly first.** On both Galaxy A06 screens only 10 of 12 tools are readable. CENTER and ARCHIVE wrap to a third row under the Parts drawer in landscape or the Power line upright. SAVE and EXIT stay usable. I reproduced this in isolated Studio grids. The fractional offset ends up as −3. With 4 px padding on every edge and 4 px between cells, use `(toolbarWidth - 8 - 4 * (columns - 1)) // columns` and offset cells, recalculated on resize. At widths 837, 408 and 343 I verified that 71, 63 and 52 px cells give 11×1, 6×2 and 6×2 respectively.
-- **Touch.** The timer cleared the tools by 6 px landscape and 7 px upright. Power and PARTS switched drawers. **Upright hides the starter's top attachment under the controls.** On a fresh open at 359×718, the top of the mech sits behind Power and the hint runs through its chest. I tapped the projected position of frame 5, snap 1 twice. No preview, still eight parts, nothing to undo. Please fit the mech inside the space between hint and drawer, and let us collapse the drawer. The landscape hint crosses that same preview. In landscape my first tap showed a green frame at 8 parts, the second added it. Pinch moved the camera in with 7 change events, no turn and no extra part.
-- **40 parts.** At the cap, 27 touches in 3.5 s gave 18 different preview positions upright and 17 on the side. The limit message and red preview appeared. Both held 60 fps with 17.9 ms at the 95th percentile. These were Studio phone profiles on desktop hardware.
-- **Fight passed.** Two local Studio clients recreated the painted nine-part build through SaveBuild. Both had 620 Power. All four guns were upright in the docks, in the fight and after returning. Horizontal aim was blocked. All four fired upward from 18 studs past their centers and entered cooldown. Two scripted hits ended the round. This tested saving within the session only.
+### 31. Camera on 07617f8
 
-### 31. Screen retest on a95d3d1
+I compared both versions in isolated Studio runs with the real animation modules, controlled movement and a fixed camera reference, sampling just before and after GroundShake. All 32 walkers were in view. Here are the peak vertical shifts in studs.
 
-I used Average Windows (1365×768) and both Galaxy A06 orientations (705×338 and 359×718) in Studio. I kept 22 local captures. I tested the menus and reveal in the local place and used a separate UI test place with the dev HUD, crosshair, alert and feedback modules for the following simulated states.
+| Action | Before | After |
+| --- | ---: | ---: |
+| Solo walk at 60 studs/s | 1.47 | 0 |
+| Landing after a 29-stud rise | 1.99 | 0 |
+| 32 walking | 2.09 | 0 |
+| 32 cloaked visitors | 0.07 | 0 |
+| Charging gun at 60 studs | 0.32 | 0.32 |
 
-- **Fight.** In landscape with Shield 450 the side plate spanned x 10–208, leaving 127 px to the crosshair box and 168 px to +140. LEAVE MECH hides in a match. In practice it was back at y 118, below both the plate and the alert.
-- **Squad.** After rotating upright the two regular long names took four lines, 155×68 inside a 179 px plate. The two names of 20 Ws took five lines, 150×85 inside 174 px. The words fit with 24 px of padding. Consider using more of the 315 px allowed before breaking names midword.
-- **Practice.** I set five weekly payouts and Shield 450. Both screens showed the timer and shield alone with a 20 W Nightmare Crawler alert. The 600×40 alert on the side cleared the upper tick by 4.9 px, 1.9 including outlines. Upright the 170×90 alert cleared it by 130.3 px including outlines. Both hid the alert during End and brought it back in Break. The results alone left 10.9 px and 123.3 px respectively after outlines.
-- **Menus and tablet.** The HUD hid on both phone screens. Desktop kept only the timer, 23 px clear of the Shop. The tablet kept my selection across both rotations. Upright, score and copies each got their own third line in 72 px rows. MAXIMUMWAREMACHINE99 still ends in an ellipsis in the list. Its full name is on the detail card. On the side the rows returned to 52 px and the 161 px uploader line fit in 204 px.
-- **Grids, goals and tape.** All four filters now stay in one row at 384, 378 and 323 px. Grades stayed 3×2. Paint channels stayed 3×1 and finishes 2×2 in 232, 274 and 321 px. All 14 objectives fit. Six rows grew from 84 to 94 px upright, one sideways. I saw clean, clipped stripes at the Shop, builder and both crate bars. LEAVE came first in the spectator bar, with 220 px for the button. A name of 20 Ws needs 264 px with the action, so the end of the name can still cut off.
-- **Doomsday.** Sideways the case spans y 89–198, leaving **43 px below the 46 px bar, 38 after its tape, and 19 above the name**. The grade fits too. Desktop still puts the name 26 px into the plinth, clear of the shells. **Please hide MatchHud while CrateScene is open.** The NEXT MATCH timer appears in that 38 px gap right above the case. Keep the timer during normal building. A reveal should show just the case and the reveal UI, then restore the correct HUD for the window that reopens.
+No aim rotation. The charge stopped shaking the view on release. At 270 studs and in a scripted camera I measured zero. Of 108 crowd steps in 3.35 seconds, all 108 put dust and a playing thud at the foot. Both feet hit on landing. The cloaked visitors produced neither dust nor thuds. Marking one cloaked mech as my own brought back its effects. No further change requested for #221.
 
-### 31. Walking
+### 31 and 32. Screen tests
+
+I have the camera, toolbar, crate and squad line fixes in #222. I'll send the new measurements after testing. The previous results are in #218 and #220.
+
+### 31. Walking models
 
 - **Siege biped fixed locally.** I shortened both rails to end at a knee drum and let the shin slides follow the lower leg. The mounts, paint groups, ankle, foot motion and 26-piece count stayed the same. Replaying 1,920 stride poses, 480 turns and 31 tucks through Walk and LegSkin, the old rails lost contact in 608 poses. The new hinge stayed connected in all 2,431, including a 76° bend. In Studio all 64 Siege legs moved on 32 visible walkers at 60 fps capped (18.2 ms p95). Detail dropped from 26 to 9 and returned to 26 with correct colors. No code change needed.
 - I sampled the deepest bends on all 12 biped and 12 spider legs during a walk. All have separate parts. The two low-grade spiders had daylight between the rods and the knee. In the local models I set `Knee` to .69 on JunkSpiderLeg and SalvageSpiderLeg, .59 on StreetSpiderLeg and RiotSpiderLeg, .585 on MilitarySpiderLeg and ForbiddenSpiderLeg, .61 on SiegeSpiderLeg and .615 on ExtinctionLeg. I kept all ankles as they were. The outward spider bend reads well.
 - I used the starter with one extra frame and a jump thruster. In the hall at 60 studs/s the knees bent forward, each foot lifted 9 studs and the two soles settled level. Peak joint separation was 1.29 studs sideways. I couldn't see a tear on the starter. The feet moved up to 0.22 studs during a flat plant going forward, 0.39 turning in place and about 1 stud backing up or moving sideways with heading held by the test. Normal controls steer into travel. Shift lifted the mech 27.7 studs and both feet hit together at 1.08 s. Both came to rest.
-- **Impact.** The pilot view moved vertically by up to about 6 px walking and 8 px on landing at 1365×768. I saw no change in look direction from the jolt. I'd keep it. The small tan puffs showed up on the gray practice floor and were fainter against the rust on the yard hatch. Keep the amount. The stand-in loaded and played at 0.4 speed. Listening to that sample separately at this speed, I hear a low thump with a short crunchy tail. It works for now. I haven't judged it against gunfire.
-- **Cost.** I put 32 moving mechs in view on Average Windows, all 24 leg types plus 8 repeats. Three 4.6 s samples per version. Mean frame time stayed at 16.7 ms from cfc4115 to ef9c320. The 95th percentile was 18.2–18.3 ms on each. All 64 hips, knees and ankles moved in the new version. This hits the 60 fps cap, so it doesn't measure spare capacity or phone performance.
-
 ### 29 and 2. Local checks completed
 
-All 163 modular signs and 1,754 tagged colors matched in Studio. Two-client matches passed on all three levels in #208. I kept the backup. The offline save rehearsal in #208 passed with synthetic data. In a separate Studio test with no save code, Player1 and Player2 were −1 and −2. Those map to `player_-1` and `player_-2` in PlayerData. The dev build has 137 scripts. The shared place has 80.
-
-**Save test precaution.** A scored match would also call `Showcase.record` from `Match` and could put test scores on the real weekly board. Please skip that call for simulated Studio players with negative IDs. The test should be able to pay out a match to `player_-1` without adding `-1` to the weekly board or archive. I can exercise the payout directly in isolation in the meantime.
+All 163 modular signs and 1,754 tagged colors matched in Studio. Two-client matches passed on all three levels in #208. I kept the backup. The offline save rehearsal in #208 passed with synthetic data. In a separate Studio test with no save code, Player1 and Player2 were −1 and −2. The leaderboard guard in #222 is present. I left Studio API access off. The shared Solo session confirmed temporary saves.
 
 ### Waiting for a person
 
 - Danny approved temporary Studio API access **with a test account**. I asked whether those simulated players count. The restart test is pending. No real account, access setting or save was changed.
-- Solo (125952188173765) is the only known destination. The shared map update and Rojo sync need Danny's approval. Duo and Trio are local files pending permission to create the places and set caps. No publishing.
+- Solo (125952188173765) is the only known destination. The script approval didn't include the separate modular map update. Duo and Trio are local files pending permission to create the places and set caps. No publishing.
 - Footstep and three grade impacts remain local WAVs pending upload approval. No asset IDs yet.
