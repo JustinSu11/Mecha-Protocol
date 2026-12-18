@@ -62,6 +62,7 @@ local function bindRepair()
 		return Enum.ContextActionResult.Sink
 	end, true, Enum.KeyCode.R, Enum.KeyCode.ButtonX)
 	ContextActionService:SetTitle("Repair", "Repair")
+	ContextActionService:SetPosition("Repair", UDim2.fromOffset(26, 80))
 end
 
 -- Puts the camera behind the mech, looking the way it faces. Roblox's camera can still be starting up and turn it
@@ -101,6 +102,8 @@ local function pilot(mech: Model)
 		return Enum.ContextActionResult.Sink
 	end, true, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL2)
 	ContextActionService:SetTitle("Boost", "Boost")
+	-- Roblox's own spots for these buttons run off a phone's screen and cover Jump.
+	ContextActionService:SetPosition("Boost", UDim2.fromOffset(26, 16))
 
 	local facing = root.CFrame.LookVector
 	local stepping = RunService.PreSimulation:Connect(function(seconds)
