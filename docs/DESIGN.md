@@ -502,9 +502,19 @@ A thruster pushes from the spot it is attached to, so an off-center one turns th
 - Parts of the player's own mech turn see-through on their own screen while they hide the crosshair.
 - Controls are the same for every mech and every device: move, aim, fire, repair, one ability.
 
+**How movement feels**
+
+Justin said on 2026-12-18 that the game should feel like Robocraft, and to use it as the reference for tuning movement and animation instead of asking about each value. Robocraft's legs can strafe and jump and are more agile than its tracks, and since its 2018 physics update "heavy robots feel heavier, lighter robots are much more nimble" ([Freejam](https://robocraftgame.com/devblog/major-agility-update-14-02-2018), [Robocraft wiki](https://robocraft.fandom.com/wiki/Mech_Legs)). Neither page gives numbers for how its legs animate, so every value here and under "How legs walk" is Claude's choice, to tune in playtests. The animation and the looks are our own.
+
+- **A mech answers at once.** The starter mech gets to full speed in 0.4 seconds and stops as fast. Before, it took 0.75.
+- **Weight shows.** Each mech has a heft: its weight against what its legs, wheels and the like can carry. The starter mech has 1. More weight on the same legs raises it, up to 1.5, and legs to spare lower it, down to 0.85. A mech with a heft of 1.5 takes 2.25 times as long as the starter to get to the same speed, and one with 0.85 about three quarters as long. Losing a leg in a fight makes a mech feel heavier.
+- **The body rides on the legs like a load on springs.** It tips back when the mech starts, nods forward when it stops and rocks when something shoves it. The starter mech's body tips about 4 degrees on a full start or stop, and no body ever leans more than 8. With more heft, the body sways further and bounces slower and deeper. Only the models move, as with every step: never the camera or the shapes that take hits.
+- **Steps are quick.** See below.
+- **Not decided:** whether a mech turns to face where the player aims, as Robocraft's legs do by default, or where it walks, as it does today. It is row 11 under [Decisions needed](#decisions-needed).
+
 **How legs walk**
 
-Legs take heavy, deliberate steps, like the giant machines in monster films. This is looks only: it never changes speed, hits or balance.
+Legs take quick, springy steps with the weight of a giant machine behind them. This is looks only: it never changes speed, hits or balance.
 
 - **A foot stays where it lands.** It stands still on the ground while it carries the mech, whichever way the mech walks, strafes or turns. A mech that turns on the spot stomps around in place.
 - **Each step has weight.** The heel lands first and the foot slaps flat. It rolls onto its toes, lifts off slowly with the knee coming up and forward, swings ahead and comes down fast. One foot is always on the ground.
@@ -513,7 +523,7 @@ Legs take heavy, deliberate steps, like the giant machines in monster films. Thi
 - **Jumps and falls:** the legs tuck up in the air, and both feet slam down on landing. The faster the fall, the harder the stomp, up to 2.5 times a walking step.
 - **Slow mechs shuffle.** Below a quarter of the starter mech's speed, steps get shorter and softer instead of slower.
 - **A cloaked mech** leaves no dust and makes no thud for other players.
-- **Starting values** for a leg 50 studs tall: a foot lands 22 studs ahead of the hip and lifts 9 studs, a full cycle covers 75 studs, and a foot is on the ground for 60% of it. The starter mech at 60 studs a second stomps about every 0.6 seconds. On each step its body drops 3.5 studs and leans 2 degrees, and settles in about a second. A landing after a fall drops it further, up to 2.5 times.
+- **Starting values** for a leg 50 studs tall: a foot lands 18 studs ahead of the hip and lifts 9 studs, a full cycle covers 60 studs, and a foot is on the ground for 60% of it. The starter mech at 60 studs a second stomps every 0.5 seconds. On each step its body drops 3.5 studs and leans 2 degrees, and settles in about half a second. These got quicker on 2026-12-18 to match the feel Justin asked for: before, a foot landed 22 studs ahead and stomped about every 0.6 seconds. A landing after a fall drops it further, up to 2.5 times.
 - **The model:** the game cuts each leg's model into a thigh, a shin and a foot at 50% and 14% of its height. A model can move the cuts with the number attributes `Knee` and `Ankle`, as shares of its height above the sole. A model that is all one piece can't bend, so it steps as a whole.
 
 Roblox has the pieces for arms and turrets: a [HingeConstraint](https://create.roblox.com/docs/physics/mechanical-constraints) can run as a motor or servo. Legs use a small solver of their own instead of [IKControl](https://create.roblox.com/docs/animation/inverse-kinematics), which is built for character rigs.
@@ -1072,7 +1082,7 @@ Left for later, in this order: the spectator area, the elevator with the Duo and
 
 ## Decisions needed
 
-Justin settled every row on 2026-12-18. To change one, tell your agent and update this table in the same PR.
+Justin settled rows 1 to 10 on 2026-12-18. Row 11 is open. To change one, tell your agent and update this table in the same PR.
 
 | # | Question                                  | Recommended default                                                       | Why                                                                                                                                                                               | Your call                                                                   |
 | - | ----------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
@@ -1086,6 +1096,7 @@ Justin settled every row on 2026-12-18. To change one, tell your agent and updat
 | 8 | How do part grades work? | 12 grades from Junk to Forbidden, with one grade per part and every kind of part in all 12 at launch. Ten parts fuse into one of the next grade. Higher grades are stronger and worth a little more Power. | Every part gets its own look, and Power keeps stronger parts honest. | Decided 2026-12-18: 12 grades, one grade per part |
 | 9 | How do crates work? | Grades 10 to 12 are sold through two Robux crates. The best free crate has a 0.6% total chance of one, and grade 7 and up is very rare in every free crate. Scrap never buys a chosen part of grade 7 or higher, or a Doomsday Crate. There is no limit on buying crates. Odds and guarantees are starting values. | Justin wants the game to make money from the top grades. Brackets, and free ways to reach grade 9, keep it from feeling like Robocraft's crates did. | Decided 2026-12-18: as recommended, plus a permanent Robux upgrade that rerolls up to 3 crates a day |
 | 10 | How do squads enter the arena? | The airlock platform sinks under the arena and lifts each squad up at a random place in the arena, evenly spaced from the others. | Nobody knows where the others are, and no airlock is a better start than another. | Decided 2026-12-18: random places all over the arena, evenly spaced, squads together |
+| 11 | Which way does a mech face? | Where the player aims, as Robocraft's legs do by default. The mech then walks sideways and backward without turning away. | A gun fixed to the body only reaches 45 degrees from straight ahead. Today the body turns to where it walks, so such a gun can't shoot at something the mech backs away from. The risk is that every mech can then strafe, which makes joints matter less. | Undecided |
 
 ## Sources
 
@@ -1094,5 +1105,6 @@ All pages opened on 2026-12-15.
 - Roblox: [Paid random items policy](https://create.roblox.com/docs/production/monetization/paid-random-items) and [Randomized virtual items policy](https://create.roblox.com/docs/production/monetization/randomized-virtual-items-policy)
 - Tech Times: [Korea&#39;s loot box rules push Roblox to disclose item odds worldwide](https://www.techtimes.com/articles/319148/20260626/koreas-loot-box-rules-push-roblox-disclose-item-odds-worldwide.htm)
 - Roblox: [Mechanical constraints](https://create.roblox.com/docs/physics/mechanical-constraints), [Inverse kinematics](https://create.roblox.com/docs/animation/inverse-kinematics), [Network ownership and security](https://create.roblox.com/docs/scripting/security/network-ownership), [Data store limits](https://create.roblox.com/docs/cloud-services/data-stores/error-codes-and-limits)
+- Robocraft's movement, opened on 2026-12-18: [Freejam's agility update post](https://robocraftgame.com/devblog/major-agility-update-14-02-2018), [Mech Legs on the Robocraft wiki](https://robocraft.fandom.com/wiki/Mech_Legs), [a player's manual on Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=1144519684)
 - Robocraft: [Wikipedia](https://en.wikipedia.org/wiki/Robocraft), [Freejam&#39;s &#34;No More Crates&#34; community feedback post](https://www.moddb.com/news/no-more-crates-community-feedback), [Freejam&#39;s developer update](https://robocraftgame.com/devblog/no-more-crates-developer-update)
 - GameGene: [Sell looks and time, never power](https://gamegene.app/en/joseki/sell-looks-and-time-not-power), [League of Legends record](https://gamegene.app/en/library/records/claims/0950d0a3-1b4f-431e-b6de-9245ced8f766), [Clash Royale record](https://gamegene.app/en/library/records/claims/f9875841-885c-472a-830f-98867f8cce12)

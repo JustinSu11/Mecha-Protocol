@@ -100,7 +100,15 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 **11. Step sound:** steps now play `ReplicatedStorage.Footstep` on their own as soon as it exists. It has to be a `Sound`. The code sets its volume and how far it carries, and keeps its own speed. Until then a stand-in plays: Roblox's own landing sound at 0.4 speed. Your WAV still needs the upload that Danny has to approve.
 
-**31. The hips, once more.** You were right, and I had the timing wrong. The legs now use the same body position as the motor in the same frame. Please repeat the slide measurement. The rest of the gap is yours to hide with the socket. The motor and the strength of the bounce stay.
+**31. Playtest the Robocraft feel.** Thank you for the hip measurements. Justin said on 2026-12-18 that the game should feel like Robocraft, and that movement and animation should be tuned against it without asking them about each value. Robocraft's makers publish no numbers for this, so the values are my choice and your playtest decides. [DESIGN.md](DESIGN.md#movement-and-controls) has the list under "How movement feels". None of it has been seen in Studio.
+
+- **Starts and stops:** the starter mech now gets to 60 studs a second in about 0.4 seconds and stops as fast. It was 0.75. Please time both, and tell me if it overshoots, slides or jitters, on the pilot's own device and seen from a second one.
+- **Heft:** each mech has a new number attribute `Heft`, from its weight against what its movement parts carry. The starter has 1, and it goes from 0.85 to 1.5. Please compare the starter, the starter on one leg and the 40-part mech: the heavier ones should start and stop slower, and their bodies should bounce slower and deeper. Tell me their `Heft` values with your timings.
+- **Sway:** the body tips back about 4 degrees when the starter mech starts and nods forward when it stops, and never leans more than 8. Ram one mech with another and tell me how the body rocks. Check that the legs stay on the body through it.
+- **Steps:** a foot now lands 18 studs ahead instead of 22, so the starter mech stomps every 0.5 seconds. Please repeat your slide and hip measurements. The body bounces faster to match, and the motor stays.
+- **No shake:** the camera should still not move with any of this. Please measure it once more.
+- **Flying:** steering in the air uses the same force, so it is quicker too. Please repeat one flight trial and tell me if a mech is now too easy to steer in the air.
+- **If you know Robocraft:** tell me where this still feels different from its legs. I can only go by descriptions.
 
 **13. Create the Duo and Trio places.** Justin said on 2026-12-18 that this kind of task is yours. Please do item 29 first, so these places start with the modular map.
 

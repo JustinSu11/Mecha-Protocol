@@ -123,7 +123,7 @@ local function leg(x: number, pieces: number)
 end
 
 -- `sides` is where each leg is, in studs to the right of the middle.
-local function mechWith(pieces: number, sides: { number }?)
+local function mechWith(pieces: number, sides: { number }?, heft: number?)
 	local bounce = motor()
 	local root = {
 		CFrame = CFrame.new(0, HEIGHT + CLEARANCE, 0),
@@ -145,7 +145,7 @@ local function mechWith(pieces: number, sides: { number }?)
 			return legs
 		end,
 		GetAttribute = function(_, name: string)
-			return if name == "Height" then HEIGHT else nil
+			return if name == "Height" then HEIGHT elseif name == "Heft" then heft else nil
 		end,
 	}
 	return mech, root, legs
@@ -334,6 +334,55 @@ run(mech, root, legs, 0.5, Vector3.zero, 0)
 assert(legs[1].joints.Knee.C0 == mark, "The joints of a standing mech were moved")
 legs[1].joints.Knee.C0 = CFrame.identity
 
+-- A mech that starts leaves its body behind for a moment, and one that stops nods forward. Returns how far the body
+-- tipped back while it got to full speed and forward while it stopped, in degrees, and how far it dropped.
+local function startAndStop(seconds: number, heft: number?): (number, number, number)
+	local starter, base, both = mechWith(3, nil, heft)
+	run(starter, base, both, 0.5, Vector3.zero, 0)
+	local back, forward, drop = 0, 0, 0
+	local function look()
+		local up = base.bounce.Transform.UpVector
+		back, forward = math.max(back, math.deg(math.asin(up.Z))), math.max(forward, -math.deg(math.asin(up.Z)))
+		drop = math.max(drop, -base.bounce.Transform.Position.Y)
+	end
+	local frames = math.round(seconds / FRAME)
+	for frame = 1, frames do
+		run(starter, base, both, FRAME, Vector3.new(0, 0, -60 * frame / frames), 0, look)
+	end
+	local started = back
+	run(starter, base, both, 1.5, Vector3.new(0, 0, -60), 0, look)
+	forward = 0
+	for frame = frames - 1, 0, -1 do
+		run(starter, base, both, FRAME, Vector3.new(0, 0, -60 * frame / frames), 0, look)
+	end
+	run(starter, base, both, 2, Vector3.zero, 0, look)
+	assert(base.bounce.Transform == CFrame.identity, "The body should come to rest after a stop")
+	return started, forward, drop
+end
+-- The starter mech gets to full speed in 0.4 seconds.
+local tippedBack, nodded, dropped = startAndStop(0.4)
+assert(tippedBack > 3 and tippedBack < 5.5, `The body tipped {tippedBack} degrees back on a start`)
+assert(nodded > 3 and nodded < 5.5, `The body nodded {nodded} degrees forward on a stop`)
+-- More heft on the same legs sways further and drops deeper, and less heft does the opposite.
+local heavyBack, heavyNod, heavyDrop = startAndStop(0.4, 1.5)
+local lightBack, lightNod, lightDrop = startAndStop(0.4, 0.85)
+assert(heavyBack > tippedBack * 1.5 and heavyNod > nodded * 1.5 and lightBack < tippedBack and lightNod < nodded)
+assert(math.abs(heavyDrop - dropped * 1.5) < 0.5 and math.abs(lightDrop - dropped * 0.85) < 0.3)
+-- It never leans further than the limit, even when it stops dead.
+local stopper, stopped, feet = mechWith(3, nil, 1.5)
+run(stopper, stopped, feet, 1, Vector3.new(0, 0, -90), 0)
+run(stopper, stopped, feet, 1, Vector3.zero, 0, function()
+	local up = stopped.bounce.Transform.UpVector
+	assert(math.acos(math.clamp(up.Y, -1, 1)) <= Gait.MOST_LEAN + 1e-4, "The body leaned past its limit")
+end)
+-- A mech that is put somewhere else at once, such as by a lift, doesn't sway.
+local placed, placedRoot, placedLegs = mechWith(3)
+run(placed, placedRoot, placedLegs, 0.5, Vector3.zero, 0)
+run(placed, placedRoot, placedLegs, FRAME, Vector3.new(0, 0, -400), 0)
+run(placed, placedRoot, placedLegs, FRAME, Vector3.zero, 0)
+local jolted = placedRoot.bounce.Transform.UpVector
+assert(math.abs(jolted.X) < 1e-6 and math.abs(jolted.Z) < 1e-6, "A mech that was placed shouldn't sway")
+
 -- In the air the legs tuck up without a sound. On landing both feet come down hard.
 grounded = false
 table.clear(stomps)
@@ -361,5 +410,5 @@ table.clear(stomps)
 run(mech, root, legs, 2, Vector3.zero, 0)
 assert(#stomps == 0 and root.bounce.Transform == CFrame.identity, "A carried mech shouldn't stomp or bounce")
 print(
-	"ok: planted feet, whole legs, knees, stomps, a bouncing body, turning, shuffling, uncut models, rest and landings"
+	"ok: planted feet, whole legs, knees, stomps, a bouncing body, starts and stops, turning, shuffling, uncut models, rest and landings"
 )

@@ -15,6 +15,8 @@ local MechStats = {}
 -- Fly is how fast those thrusters lift it for as long as they fire, in studs per second.
 -- Climb is the share of its speed it keeps on a 45 degree slope.
 -- Hold is how hard it holds its course. At 1 it speeds up, stops and resists a push at the normal rate.
+-- Heft is how heavy it is for what carries it: 1 for the starter mech, more with more weight on each leg or wheel.
+-- A mech with more heft starts and stops slower, and its body bounces slower and deeper.
 -- Height is how far the CPU's middle sits above the ground.
 -- The feet are the box around everything that stands on the ground, from its lowest to its highest corner.
 export type Stats = {
@@ -27,12 +29,16 @@ export type Stats = {
 	fly: number,
 	climb: number,
 	hold: number,
+	heft: number,
 	height: number,
 	feetLow: MechLayout.Vec,
 	feetHigh: MechLayout.Vec,
 }
 
 local SLOWEST_LOAD = 0.3
+-- The starter mech's weight for each unit its legs can carry, and the least and most heft a mech can have.
+local USUAL_LOAD = 165 / 240
+local LEAST_HEFT, MOST_HEFT = 0.85, 1.5
 local MAX_TURN_RATE = 2
 local MAX_PUSH = 80
 local JUMP_SCALE = 4
@@ -109,6 +115,7 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 		fly = math.clamp(pushY / weight, 0, Flight.MAX_RISE),
 		climb = if Passives.count(build, "Grip", attached) > 0 then 1 else climb,
 		hold = hold,
+		heft = 1,
 		height = -low.y,
 		feetLow = low,
 		feetHigh = high,
@@ -116,6 +123,7 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 	if carry > 0 then
 		stats.speed = speed * math.clamp(carry / weight, SLOWEST_LOAD, 1)
 		stats.turnRate = math.min(stats.speed / spread, MAX_TURN_RATE)
+		stats.heft = math.clamp(math.sqrt(weight / carry / USUAL_LOAD), LEAST_HEFT, MOST_HEFT)
 		stats.feetLow, stats.feetHigh = MechLayout.bounds(feet, feetSpots)
 	end
 	return stats
