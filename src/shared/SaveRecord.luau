@@ -13,13 +13,16 @@ export type Save = {
 	selected: number,
 	scrap: number,
 	xp: number,
+	-- The last level whose reward was given.
+	level: number,
 }
 -- The lock names the server that has the save open, so two servers never write it at once.
 export type Lock = { server: string, time: number }
 export type Record = { save: Save, lock: Lock? }
 
 -- Version 2 added scrap and xp. Version 3 added paint to the parts of a build.
-local VERSION = 3
+-- Version 4 added level.
+local VERSION = 4
 -- A server that crashed never releases its lock. After this many seconds without a refresh, it no longer counts.
 local LOCK_EXPIRES = 300
 
@@ -31,6 +34,7 @@ local function fresh(): Save
 		selected = 1,
 		scrap = 0,
 		xp = 0,
+		level = 1,
 	}
 end
 
@@ -46,19 +50,31 @@ local function readSave(raw: unknown): Save?
 	local data = raw :: { [string]: unknown }
 	local owned, builds, selected = data.owned, data.builds, data.selected
 	local version = data.version
-	local scrap = if version == 1 then 0 else data.scrap
-	local xp = if version == 1 then 0 else data.xp
 	-- A newer version means this server is out of date, and saving would lose whatever was added.
-	if version ~= 1 and version ~= 2 and version ~= VERSION then
+	if type(version) ~= "number" or version % 1 ~= 0 or version < 1 or version > VERSION then
 		return nil
 	end
+	local scrap = if version < 2 then 0 else data.scrap
+	local xp = if version < 2 then 0 else data.xp
+	local level = if version < 4 then 1 else data.level
 	if type(owned) ~= "table" or type(builds) ~= "table" or type(selected) ~= "number" then
 		return nil
 	end
 	if type(scrap) ~= "number" or type(xp) ~= "number" or not isCount(scrap) or not isCount(xp) then
 		return nil
 	end
-	local save: Save = { version = VERSION, owned = {}, builds = {}, selected = selected, scrap = scrap, xp = xp }
+	if type(level) ~= "number" or not isCount(level) or level < 1 then
+		return nil
+	end
+	local save: Save = {
+		version = VERSION,
+		owned = {},
+		builds = {},
+		selected = selected,
+		scrap = scrap,
+		xp = xp,
+		level = level,
+	}
 	for id, count in owned :: { [unknown]: unknown } do
 		if type(id) ~= "string" or type(count) ~= "number" or not isCount(count) then
 			return nil

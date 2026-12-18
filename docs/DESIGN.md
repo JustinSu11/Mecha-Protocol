@@ -444,6 +444,7 @@ Every type of part can be earned by playing, up to Cataclysm-Grade (9). The top 
 
 - **One earned currency:** Scrap. It comes from match rewards, from looting the arena and from selling spare parts, and it buys specific parts of grade 1 to 6 in the store, and every free crate except the Doomsday Crate.
 - **Levels are the main path.** Fixed unlocks let players plan a build. Boxes are a bonus on top.
+- **XP for each level** (starting values): level 2 takes 200 XP, about one usual fight, and each level after that takes 50 more than the one before. There are 25 levels so far, about 93 usual fights in all. Together they give every kind of Junk-Grade part, and higher grades join the end of the list once those parts exist.
 - **Rarity:** every part has one of 12 grades. See [Part grades](#part-grades).
 - **Duplicates are kept,** because builds need every copy. Players can sell spares for Scrap.
 - **Basic parts are cheap.** Big builds need many plates and frames, so low-grade structure parts cost very little Scrap.

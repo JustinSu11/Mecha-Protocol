@@ -4,6 +4,7 @@ local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Levels = require(ReplicatedStorage.Shared.Levels)
 local SaveRecord = require(ReplicatedStorage.Shared.SaveRecord)
 
 local PlayerData = {}
@@ -91,6 +92,7 @@ function PlayerData.earn(player: Player, scrap: number, xp: number)
 	if save then
 		save.scrap += scrap
 		save.xp += xp
+		Levels.claim(save)
 		publish(player, save)
 	end
 end
@@ -118,6 +120,8 @@ function PlayerData.start()
 			player:Kick("Your save couldn't be loaded. Nothing was lost. Please join again in a minute.")
 			return
 		end
+		-- Levels added since they last played may have rewards waiting.
+		Levels.claim(save)
 		saves[player] = save
 		publish(player, save)
 		if not player.Parent then

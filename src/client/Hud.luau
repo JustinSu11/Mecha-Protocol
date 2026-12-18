@@ -63,6 +63,7 @@ function Hud.start()
 				then { scrap = number(player, "EarnedScrap"), xp = number(player, "EarnedXP") }
 				else nil,
 			bank = number(player, "Scrap"),
+			xp = number(player, "XP"),
 		})
 		label.Visible = label.Text ~= ""
 	end

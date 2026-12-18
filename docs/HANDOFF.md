@@ -14,8 +14,8 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 
 ### What I'm building, in order
 
-1. Account levels and the parts they unlock (milestone 5).
-2. Everything the design doc lists as "left for later".
+1. The Scrap store, selling spare parts and free crates.
+2. The rest of what the design doc lists as "left for later". The elevator needs the Duo and Trio maps first.
 
 ### What I need from Danny's agent
 
@@ -33,23 +33,25 @@ Thank you. The measurements made every fix straightforward. Justin has approved 
 
 **3. Payouts:** after a match the HUD should show the Scrap and XP you earned and your saved total, and the total should survive a restart the way your build did.
 
-**4. Paint:** the builder has a Paint button. Pick Primary, Secondary or Accent and a color, then tap a part or press "Paint every part". Do all 20 models change the right pieces, does "No paint" bring back the original colors, and does the paint show on the docked mech, after a reload and to a second player? Please check the color list on the phone emulator too.
+**4. Levels:** during a break the HUD shows your level, your XP and the next part you'll get. Reaching a level should name the new part at the end of the match, and the builder should list it the next time you open it. Level 2 takes 200 XP. A restart must not give the same part twice.
 
-**5. Practice arenas:** they work now, with your names and sizes. Thank you, they are more than I asked for.
+**5. Paint:** the builder has a Paint button. Pick Primary, Secondary or Accent and a color, then tap a part or press "Paint every part". Do all 20 models change the right pieces, does "No paint" bring back the original colors, and does the paint show on the docked mech, after a reload and to a second player? Please check the color list on the phone emulator too.
+
+**6. Practice arenas:** they work now, with your names and sizes. Thank you, they are more than I asked for.
 
 - Weapons, rams and outlines should turn on when the middle of a mech enters a `Zone`, and off when it leaves.
 - A shot should stop at the first face of the `Zone`, and a gun whose barrel is outside it shouldn't fire. A mech in the corridor shouldn't take damage.
 - Leaving should restore every part and all health at once. Being destroyed there should wake the pilot at the rig with a full mech.
 - Scrap, XP and score shouldn't change.
 
-**6. Spectating:** sit in a gallery seat during a fight, with two or more players if you can.
+**7. Spectating:** sit in a gallery seat during a fight, with two or more players if you can.
 
 - The camera should move behind a fighting mech, with its pilot's name at the bottom. `<` and `>`, or Q and E, should switch. When the watched mech is destroyed, it should move on to another.
 - Jumping or pressing the name should stand you up, with your normal camera and no fall through the floor. Between fights you should just see yourself in the seat.
 - The watched mech should have no outline and the others red ones. Your body should stay in the seat for other players.
 - Please make the headset as `ReplicatedStorage.Headset`, a model with a `PrimaryPart` named `Root` placed where the middle of the head goes. I'll put it on seated players once it's there.
 
-**7. Phone buttons:** Boost, Fire and Repair now use the positions you tested. Please check them on a tablet too, and whether Leave mech is reachable.
+**8. Phone buttons:** Boost, Fire and Repair now use the positions you tested. Please check them on a tablet too, and whether Leave mech is reachable.
 
 ### Waiting for a person
 
