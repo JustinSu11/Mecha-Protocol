@@ -64,10 +64,13 @@ assert(not Archive.existing(uploads, "Runner", build) and not Archive.existing(u
 local reported = Archive.readUploads(stored({ { slot = 1, id = "a", name = "x", build = build, copies = 4 } }))[1]
 assert(Archive.report(reported, 11) and not Archive.report(reported, 11), "One player's reports counted twice")
 assert(Archive.report(reported, 22) and not Archive.isHidden(reported))
+assert(not Archive.canSee(reported, 5, 11), "A reporter still saw the upload")
+assert(Archive.canSee(reported, 5, 33) and Archive.canSee(reported, 5, 5))
 reported = Archive.readUploads(stored({ reported }))[1]
 assert(not Archive.report(reported, 22) and Archive.report(reported, 33) and Archive.isHidden(reported))
 assert(not Archive.report(reported, 44), "The list of reporters kept growing")
 assert(Archive.isHidden(Archive.readUploads(stored({ reported }))[1]), "A hidden upload came back")
+assert(not Archive.canSee(reported, 5, 44) and Archive.canSee(reported, 5, 5), "Only the owner sees a hidden upload")
 
 -- The time of an upload is stored with it.
 local timed = Archive.readUploads(stored({ { slot = 1, id = "a", name = "x", build = build, copies = 0, at = 500 } }))
@@ -132,6 +135,19 @@ do
 		time = upload and upload.at
 	end)
 	assert(settled and time == 31, `The new upload was sorted by {time}`)
+end
+
+-- An upload that gets hidden during a write is written again, though its ID and copies stay the same.
+do
+	local real = inSlot("a", 2, 10)
+	local shown = false
+	local settled = Archive.settle(function()
+		return table.clone(real)
+	end, function(upload)
+		shown = upload ~= nil and not Archive.isHidden(upload)
+		real.reporters = { 1, 2, 3 }
+	end)
+	assert(settled and not shown, "A hidden upload stayed in the list")
 end
 
 -- New copies during every try mean the list still needs another round.

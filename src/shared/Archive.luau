@@ -69,6 +69,15 @@ function Archive.isHidden(upload: Upload): boolean
 	return reporters ~= nil and #reporters >= HIDDEN_AFTER
 end
 
+-- Whether `viewer` sees this upload of `owner`. Reporting one takes it out of the reporter's own lists at once.
+function Archive.canSee(upload: Upload, owner: number, viewer: number): boolean
+	if viewer == owner then
+		return true
+	end
+	local reporters = upload.reporters or {}
+	return not Archive.isHidden(upload) and not table.find(reporters, viewer)
+end
+
 -- Counts one player's report. Returns whether it changed anything.
 function Archive.report(upload: Upload, reporter: number): boolean
 	local reporters = upload.reporters or {}
@@ -143,7 +152,7 @@ local function unchanged(a: Upload?, b: Upload?): boolean
 	if not a or not b then
 		return a == b
 	end
-	return a.id == b.id and a.copies == b.copies
+	return a.id == b.id and a.copies == b.copies and Archive.isHidden(a) == Archive.isHidden(b)
 end
 
 -- Keeps a second list in step with one slot when several servers write at once. `read` gives the upload in that slot

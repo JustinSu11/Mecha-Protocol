@@ -69,9 +69,9 @@ function Tablet.start()
 		busy[player] = true
 		local ok, failure = pcall(function()
 			if action == "board" then
-				answer = Showcase.board()
+				answer = Showcase.board(player.UserId)
 			elseif action == "browse" and (a == "copies" or a == "newest") then
-				answer = Showcase.browse(a)
+				answer = Showcase.browse(a, player.UserId)
 			elseif action == "uploads" and type(a) == "number" and isUserId(a) then
 				answer = Showcase.uploads(a, player.UserId)
 			elseif action == "upload" and type(a) == "string" then
