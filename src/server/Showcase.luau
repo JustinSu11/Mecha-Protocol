@@ -205,6 +205,21 @@ local function storedNow(owner: number, slot: number): Archive.Upload?
 	return upload
 end
 
+-- Uploads from before times were kept only have one in the newest list. Keeps it before the entry is taken out.
+local function keepTime(owner: number, slot: number, upload: Archive.Upload, at: number?)
+	if upload.at or not at then
+		return
+	end
+	update(owner, function(person)
+		local live = Archive.live(person.uploads, slot, upload.id)
+		if not live or live.at then
+			return nil
+		end
+		live.at = at
+		return person
+	end)
+end
+
 -- Makes both sorted lists match what is stored in a slot. Returns whether it worked.
 local function sortNow(owner: number, slot: number): boolean
 	local ok, result = pcall(function()
@@ -214,6 +229,9 @@ local function sortNow(owner: number, slot: number): boolean
 		end, function(upload)
 			-- Hidden uploads would take up room that the lists need for the others.
 			if not upload or Archive.isHidden(upload) then
+				if upload then
+					keepTime(owner, slot, upload, s.newest:GetAsync(key))
+				end
 				s.copies:RemoveAsync(key)
 				s.newest:RemoveAsync(key)
 				return
