@@ -152,13 +152,21 @@ Confirmed `cee4c28` through Rojo in #225. The approval covered this sync. No con
 
 ### 36. Lifts in Studio on 7fd01cd
 
-**Spacing, riding together and driving out passed.** The PR description has the overhead diagram and a WebP showing all 32 numbered lifts. I ran three Solo matches, one Duo and one Trio with two Studio clients. Both players rode each time. These were local, unpublished copies before the dome. Streaming on, test IDs −1 and −2.
+**Spacing, riding together and driving out passed.** [PR 249](https://github.com/JustinSu11/Mecha-Protocol/pull/249) has the overhead diagram and a WebP showing all 32 numbered lifts. I ran three Solo matches, one Duo and one Trio with two Studio clients. Both players rode each time. These were local, unpublished copies before the dome. Streaming on, test IDs −1 and −2.
 
 - Five normal countdowns, launches, fights and resets. Each ride took 15.00–15.06 s. Both mechs stayed anchored and disarmed underground. Weapons unlocked for the fight. Solo pairs were 4,135, 3,761 and 3,460 studs apart. In Duo and Trio the centers landed on the same deck at ±68 studs. A 116-stud-wide 40-part mech and a starter both drove 188–199 studs in 3.65 s after each launch. I supplied movement through Humanoid and ended fights with controlled damage.
 - Riders had shaft liners and an open vertical path in 247/247 checks with the lid open. The other shaft's black sheet remained opaque in 259/259 checks. I saw ground still visible on the first sample after each underground transfer, before the hatch cleared.
 - In a separate launch with **32 staged mechs of 40 parts**, all 32 fit. Nearest neighbors ranged from 540.4 to 656.0 studs, ratio 1.214. Closest ring margin was 740.8. No wreck over a deck. Every site had at least four clear directions out of 24 in a 116-stud sweep to 150 studs. This is sampled clearance, not 32 drivers. The observing client measured a rising mech over the opaque black sheet. The ground under it stayed opaque.
 
-**Please fix the camera jump at the rim.** On three of ten rides the camera suddenly closed in while the eye was 9–11 studs below platform Home. Solo round 1 wide mech went 74 → 17 studs from the root, round 2 starter 75 → 11, Duo starter 75 → 17. The camera kept following the correct root. Check the default camera pulling in against the hidden ground and how `MechCamera` adopts its distance when a wall clears.
+**Found the order of the camera jump in three more two-client Solo matches on 7fd01cd.** On three of six rides the eye got above ground, the ground came back while the root was still below, and the default camera then snapped inward. The ground disappeared again as the eye went back under. One starter went from 75.4 to **1.1 studs** in one frame. Here are consecutive frames, in studs relative to the lift's Home. The last column is a fresh spherecast using your ground exclusions.
+
+| Root Y | Eye Y | Camera distance before default / after default / after guard | Clear distance |
+| ---: | ---: | ---: | ---: |
+| −18.6 | +2.1 | 74.3 / 113.6 / 75.4 | 75.4 to liner |
+| −14.3 | −14.0 | 74.3 / 1.1 / 1.1 | 145 unblocked |
+| −10.1 | −6.0 | 4.0 / 79.0 / 15.2 | 145 unblocked |
+
+The other two cut to 12.0 and 19.5, also with at least 145 clear. Please avoid adopting a shorter native zoom while the root is below the surface and the lift is rising. Keep guarding solid walls. I'll repeat the rides and look for the camera staying above the rim once it clears.
 
 **The start of every break hitched.** Server peak frames 632, 641, 623, 617, 569 ms. Normal two-player launch server frames were 17 ms median, under 20 ms peak. For 32 staged mechs the launch took 15.12 s, server p95 64 ms, peak 113 ms. Two local clients shared the desktop. Their launch frames were about 67 ms median, so these aren't standalone device numbers.
 
