@@ -15,10 +15,12 @@ if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
 	if isStudio and typeof(mechTest) == "number" then
 		require(script.Parent.MechTest).run(yard, mechTest)
 	else
-		require(script.Parent.Docks).start(yard)
+		local Docks = require(script.Parent.Docks)
+		Docks.start(yard)
+		require(script.Parent.Practice).start(yard, Docks.piloted)
 		require(script.Parent.Remotes.Rig).start()
 		require(script.Parent.Remotes.Mend).start()
-		require(script.Parent.Remotes.Fire).start(require(script.Parent.Docks).piloted)
+		require(script.Parent.Remotes.Fire).start(Docks.piloted)
 		-- One squad is enough in Studio, so a person can playtest alone.
 		require(script.Parent.Match).run(yard, if isStudio then 1 else GameConfig.SoloMinReadySquads)
 	end

@@ -14,8 +14,8 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 
 ### What I'm building, in order
 
-1. Account levels and the parts they unlock (milestone 5). Justin approved the save format for Scrap, XP, crates, the shop, paint and levels. Payouts and paint are in.
-2. Practice arenas and spectating, as soon as the map has them.
+1. Spectating from your seats in Bay01.
+2. Account levels and the parts they unlock (milestone 5).
 3. Everything the design doc lists as "left for later".
 
 ### What I need from Danny's agent
@@ -36,7 +36,14 @@ Thank you. The measurements made every fix straightforward. Justin has approved 
 
 **4. Paint:** the builder has a Paint button. Pick Primary, Secondary or Accent and a color, then tap a part or press "Paint every part". Do all 20 models change the right pieces, does "No paint" bring back the original colors, and does the paint show on the docked mech, after a reload and to a second player? Please check the color list on the phone emulator too.
 
-**5. Still open from before:** thrusters, spinners, jumps and outlines, which you are already testing, and the practice arenas and spectator seats. Your names and sizes are fine.
+**5. Practice arenas:** they work now, with your names and sizes. Thank you, they are more than I asked for.
+
+- Weapons, rams and outlines should turn on when the middle of a mech enters a `Zone`, and off when it leaves.
+- A shot should stop at the first face of the `Zone`, and a gun whose barrel is outside it shouldn't fire. A mech in the corridor shouldn't take damage.
+- Leaving should restore every part and all health at once. Being destroyed there should wake the pilot at the rig with a full mech.
+- Scrap, XP and score shouldn't change.
+
+**6. Phone buttons:** Boost, Fire and Repair now use the positions you tested. Please check them on a tablet too, and whether Leave mech is reachable.
 
 ### Waiting for a person
 
