@@ -44,10 +44,10 @@ assert(table.concat(WeeklyRewards.readWeeks(weeks, 100), " ") == "99 100")
 assert(table.concat(WeeklyRewards.readWeeks(nil, 99), " ") == "99" and #WeeklyRewards.readWeeks(nil, nil) == 0)
 assert(#WeeklyRewards.readWeeks({ "x", 1.5 }, 99) == 0)
 
--- A note that only worked on a later try never takes the place of a newer build.
-assert(WeeklyRewards.replacesBuild(nil, 100, true) and WeeklyRewards.replacesBuild(99, 100, true))
-assert(WeeklyRewards.replacesBuild(100, 100, false), "A new match didn't update the build")
-assert(not WeeklyRewards.replacesBuild(100, 100, true) and not WeeklyRewards.replacesBuild(101, 100, true))
+-- A note that was only saved much later never takes the place of a newer build.
+assert(WeeklyRewards.replacesBuild(nil, 100, 155) and WeeklyRewards.replacesBuild(99, 100, 155))
+assert(WeeklyRewards.replacesBuild(100, 100, 5), "A new match didn't update the build")
+assert(not WeeklyRewards.replacesBuild(100, 100, 35) and not WeeklyRewards.replacesBuild(101, 100, 0))
 
 for later = 101, 110 do
 	weeks = WeeklyRewards.addWeek(weeks, later)

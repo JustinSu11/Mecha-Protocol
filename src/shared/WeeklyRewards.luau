@@ -19,6 +19,9 @@ local MOST_WEEKS = 5
 -- between their players, so this takes few requests.
 local ALWAYS_CHECKED = 5
 
+-- A player can't finish another match this soon after one, in seconds.
+local NEXT_MATCH_AFTER = 30
+
 -- `last` is the lowest place that gets the reward.
 local PLACES: { { last: number, reward: Reward } } = {
 	{ last = 3, reward = { crate = "Doomsday", count = 1 } },
@@ -59,9 +62,10 @@ function WeeklyRewards.addWeek(weeks: { number }, week: number): { number }
 end
 
 -- Whether a match of `week` gives a player's record a new build to show. `stored` is the week of the build it has now.
--- A late try can't know which of two builds from the same week is newer, so it leaves the stored one.
-function WeeklyRewards.replacesBuild(stored: number?, week: number, isRetry: boolean): boolean
-	return stored == nil or stored < week or (stored == week and not isRetry)
+-- `age` is how many seconds ago the match ended. A late save can't know which of two builds from the same week is
+-- newer, so it leaves the stored one.
+function WeeklyRewards.replacesBuild(stored: number?, week: number, age: number): boolean
+	return stored == nil or stored < week or (stored == week and age < NEXT_MATCH_AFTER)
 end
 
 -- The weeks to look a player up in, oldest first. `paid` is the last week they were paid for, `scored` has the ones
