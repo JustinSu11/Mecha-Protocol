@@ -8,17 +8,22 @@ local Barrel = {}
 -- One shot as everyone sees it. `gun` is missing on devices that haven't loaded that mech.
 export type Shot = { gun: BasePart?, from: Vector3, to: Vector3 }
 
--- Returns nothing if the gun can't turn that far, or if its barrel would end inside another part of the mech.
+-- Returns nothing if the gun can't turn that far, or if a joint would turn its barrel into another part of the mech.
 function Barrel.muzzle(mech: Model, gun: BasePart, target: Vector3): Vector3?
 	local reach = gun:GetAttribute("Reach")
 	local path = target - gun.Position
 	if typeof(reach) ~= "number" or path.Magnitude < 1 then
 		return nil
 	end
-	if not Aim.within(path.Unit:Dot(gun.CFrame.LookVector), reach) then
+	local straightness = path.Unit:Dot(gun.CFrame.LookVector)
+	if not Aim.within(straightness, reach) then
 		return nil
 	end
 	local muzzle = gun.Position + path.Unit * gun.Size.Z / 2
+	-- The reach every gun has always works, even if the model clips a little.
+	if Aim.within(straightness, Aim.FIXED) then
+		return muzzle
+	end
 	for _, block in mech:GetChildren() do
 		local part = Parts.list[block.Name]
 		if part and block ~= gun and block:IsA("BasePart") then
