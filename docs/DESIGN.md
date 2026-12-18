@@ -203,7 +203,8 @@ The Solo kit has 24 modules. Draw 16 different ones each match, so eight stay ou
 **Rules for every module**
 
 - **It fits any slot in any rotation.** Nothing sticks out past the slot.
-- **Its outer 70 studs stay passable,** with only low scrap that mechs can walk over. Two neighbors always leave at least 140 studs for the largest mech. Keep this clearance at the edges and vary the elevation inside each slot.
+- **Its outer 70 studs stay passable,** with only low scrap that mechs can walk over. Leave a path at least 140 studs wide where modules meet. It can bend around fixed wrecks. Check the bends against every neighboring module in all four rotations.
+- **Break up long sightlines between modules.** Mix low climbable banks and scattered salvage with solid wrecks tall enough to hide a mech. Keep alternate routes open and leave the Scrap spots accessible. The arena windows stay clear. Conceal the spawn platforms from one another.
 - **Give the ground height.** Use climbable scrap mounds, hills, broken mechs and ruined industrial buildings. Provide multiple approaches to high ground and leave room to drive around cover. Keep a mix of ridges and lower fighting spaces in every roll.
 - **No dead ends and nothing closed off.** Every space a mech can enter has at least two ways out, and the second is at least as wide as the first. Pits have ramps on two or more sides. This has to hold in every rotation and next to any other module.
 - **It marks its own Scrap spots.** The server spreads the same total amount of Scrap every match, with more in the four center slots.

@@ -2,6 +2,7 @@
 local Lighting = game:GetService("Lighting")
 local ServerStorage = game:GetService("ServerStorage")
 local Plan = require(script.Parent.ArenaPlan)
+local Launch = require(script.Parent.ArenaLaunch)
 
 local Rotation = {}
 
@@ -70,8 +71,9 @@ local function applySky(preset: Instance)
 	workspace.GlobalWind = wind
 end
 
--- Call once at the start of each break, after clearing the arena and closing its gates.
+-- Called once at the start of each break, after clearing the arena.
 function Rotation.prepareBreak(yard: Model)
+	assert(yard:GetAttribute("LiftState") ~= "Launching", "Launch in progress")
 	local kit = child(ServerStorage, "ScrapyardKit")
 	local modules = child(kit, "Modules")
 	local skies = child(kit, "Skies")
@@ -90,8 +92,8 @@ function Rotation.prepareBreak(yard: Model)
 	for _, lock in locks do
 		local gate = lock:FindFirstChild("Forcefield")
 		assert(
-			gate and gate:IsA("BasePart") and gate.CanCollide and gate.Transparency == 0,
-			"Close the airlocks before swapping the yard"
+			gate and gate:IsA("BasePart") and gate.CanCollide and gate.CanQuery and gate.Transparency < 1,
+			"Missing solid airlock window"
 		)
 	end
 	local sky = current:GetAttribute("Sky")
@@ -121,6 +123,7 @@ function Rotation.prepareBreak(yard: Model)
 		)
 		slot.Parent = layout
 	end
+	Launch.reset(yard)
 	applySky(child(skies, plan.sky))
 	current:Destroy()
 	layout.Parent = arena
