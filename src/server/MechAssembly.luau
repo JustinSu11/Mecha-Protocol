@@ -27,13 +27,12 @@ end
 -- Tells MechDrive how this mech moves. Call it again whenever the mech loses parts.
 function MechAssembly.setStats(mech: Model, stats: MechStats.Stats)
 	mech:SetAttribute("Speed", stats.speed)
+	mech:SetAttribute("TurnRate", stats.turnRate)
+	mech:SetAttribute("Push", toVector(stats.push))
+	mech:SetAttribute("Spin", stats.spin)
 	mech:SetAttribute("Height", stats.height)
 	mech:SetAttribute("FeetLow", toVector(stats.feetLow))
 	mech:SetAttribute("FeetHigh", toVector(stats.feetHigh))
-	local face = mech.PrimaryPart and mech.PrimaryPart:FindFirstChild("Face")
-	if face and face:IsA("AlignOrientation") then
-		face.MaxAngularVelocity = math.max(stats.turnRate, 0.1)
-	end
 end
 
 -- Adds one part of the build to a mech, wherever the mech is now.

@@ -93,11 +93,19 @@ local function pilot(mech: Model)
 	local leaveButton = addLeaveButton(mech)
 	bindRepair()
 
-	local stepping = RunService.PreSimulation:Connect(function()
+	local boosting = false
+	ContextActionService:BindAction("Boost", function(_, state)
+		boosting = state == Enum.UserInputState.Begin
+		return Enum.ContextActionResult.Sink
+	end, true, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL2)
+	ContextActionService:SetTitle("Boost", "Boost")
+
+	local stepping = RunService.PreSimulation:Connect(function(seconds)
 		-- The default controls turn keys, sticks and touch into this, even while the pilot stands still.
 		local character = player.Character
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-		MechDrive.step(mech, if humanoid then humanoid.MoveDirection else Vector3.zero)
+		local direction = if humanoid then humanoid.MoveDirection else Vector3.zero
+		MechDrive.step(mech, direction, seconds, boosting)
 	end)
 	local leaving: RBXScriptConnection
 	leaving = mech.AncestryChanged:Connect(function()
@@ -106,6 +114,8 @@ local function pilot(mech: Model)
 		end
 		leaving:Disconnect()
 		stepping:Disconnect()
+		MechDrive.forget(mech)
+		ContextActionService:UnbindAction("Boost")
 		leaveButton:Destroy()
 		ContextActionService:UnbindAction("LeaveMech")
 		ContextActionService:UnbindAction("Repair")

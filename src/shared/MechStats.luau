@@ -7,12 +7,16 @@ local Parts = require("./Parts")
 local MechStats = {}
 
 -- Speed is in studs per second and turnRate in radians per second.
+-- Push is the extra speed from firing every thruster, in the mech's own directions. Spin is how fast they turn it,
+-- in radians per second, and negative is clockwise seen from above.
 -- Height is how far the CPU's middle sits above the ground.
 -- The feet are the box around everything that stands on the ground, from its lowest to its highest corner.
 export type Stats = {
 	speed: number,
 	turnRate: number,
 	weight: number,
+	push: MechLayout.Vec,
+	spin: number,
 	height: number,
 	feetLow: MechLayout.Vec,
 	feetHigh: MechLayout.Vec,
@@ -20,6 +24,14 @@ export type Stats = {
 
 local SLOWEST_LOAD = 0.3
 local MAX_TURN_RATE = 2
+local MAX_PUSH = 80
+-- Turns thrust times distance, divided by weight, into radians per second.
+local SPIN_SCALE = 0.00225
+local MAX_SPIN = 8
+-- The share of a spin that is left when anything but hover pads holds the ground.
+local GRIP = 0.15
+-- Slower spins than this are steered away.
+local LEAST_SPIN = 0.3
 
 -- In a fight, `attached` says which parts are still on. Without it, every part counts.
 function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
@@ -28,6 +40,8 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 	local feet: BuildRules.Build, feetSpots: { MechLayout.Spot } = {}, {}
 	local weight, carry, spread = 0, 0, 1
 	local speed = math.huge
+	local pushX, pushZ, turn = 0, 0, 0
+	local moving, hovering, steady = 0, 0, 1
 	for index, placed in build do
 		if attached and not attached[index] then
 			continue
@@ -36,10 +50,21 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 		table.insert(keptSpots, spots[index])
 		local part = Parts.list[placed.id]
 		weight += part.weight
+		if part.thrust then
+			-- Straight up and down pushes are left out, so thrusters can't make a mech fly.
+			local back, position = spots[index].back, spots[index].position
+			local x, z = -back.x * part.thrust, -back.z * part.thrust
+			pushX += x
+			pushZ += z
+			turn += position.z * x - position.x * z
+		end
+		steady = math.min(steady, part.steady or 1)
 		if part.speed and part.carry then
 			-- A mix of types moves at the speed of its slowest one.
 			speed = math.min(speed, part.speed)
 			carry += part.carry
+			moving += 1
+			hovering += if part.hover then 1 else 0
 			table.insert(feet, placed)
 			table.insert(feetSpots, spots[index])
 			local spot = spots[index].position
@@ -47,7 +72,22 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 		end
 	end
 	local low, high = MechLayout.bounds(keptParts, keptSpots)
-	local stats: Stats = { speed = 0, turnRate = 0, weight = weight, height = -low.y, feetLow = low, feetHigh = high }
+	local push = math.sqrt(pushX ^ 2 + pushZ ^ 2) / weight
+	local limit = if push > MAX_PUSH then MAX_PUSH / push else 1
+	local spin = turn / weight * SPIN_SCALE * steady
+	if moving == 0 or hovering < moving then
+		spin *= GRIP
+	end
+	local stats: Stats = {
+		speed = 0,
+		turnRate = 0,
+		weight = weight,
+		push = { x = pushX / weight * limit, y = 0, z = pushZ / weight * limit },
+		spin = if math.abs(spin) < LEAST_SPIN then 0 else math.clamp(spin, -MAX_SPIN, MAX_SPIN),
+		height = -low.y,
+		feetLow = low,
+		feetHigh = high,
+	}
 	if carry > 0 then
 		stats.speed = speed * math.clamp(carry / weight, SLOWEST_LOAD, 1)
 		stats.turnRate = math.min(stats.speed / spread, MAX_TURN_RATE)

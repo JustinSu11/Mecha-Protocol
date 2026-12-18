@@ -106,11 +106,11 @@ function MechTest.run(yard: Model, extras: number)
 		root:SetNetworkOwner(nil)
 		table.insert(walkers, mech)
 	end
-	RunService.PreSimulation:Connect(function()
+	RunService.PreSimulation:Connect(function(seconds)
 		local angle = os.clock() / 4
 		local direction = Vector3.new(math.cos(angle), 0, math.sin(angle))
 		for _, mech in walkers do
-			MechDrive.step(mech, direction)
+			MechDrive.step(mech, direction, seconds, false)
 		end
 	end)
 end

@@ -24,6 +24,12 @@ export type Part = {
 	impact: number?,
 	recoil: number?,
 	gun: Gun?,
+	-- Thrusters only: how hard it pushes in the direction it faces.
+	thrust: number?,
+	-- Glides instead of gripping the ground, so the mech can spin freely.
+	hover: boolean?,
+	-- The share of a spin that is left with this part on. Only one counts.
+	steady: number?,
 	mount: Face?,
 	snaps: { Point },
 }
@@ -151,6 +157,7 @@ local list: { [string]: Part } = {
 		size = { 20, 8, 20 },
 		speed = 80,
 		carry = 50,
+		hover = true,
 		mount = "Top",
 		snaps = {},
 	},
@@ -254,6 +261,7 @@ local list: { [string]: Part } = {
 		health = 150,
 		weight = 10,
 		size = { 12, 12, 20 },
+		thrust = 5000,
 		mount = "Front",
 		snaps = {},
 	},
@@ -265,6 +273,7 @@ local list: { [string]: Part } = {
 		health = 150,
 		weight = 10,
 		size = { 12, 12, 12 },
+		steady = 0.25,
 		mount = "Bottom",
 		snaps = {},
 	},

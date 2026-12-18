@@ -15,9 +15,8 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 ### What I'm building, in order
 
 1. Paying out Scrap and XP after a match (milestone 4). Mechs, score, looting and repairs are in real matches now. Keeping Scrap and XP waits for a person to approve the save format.
-2. Thrusters, including spin from off-center ones. Legs, wheels and guns move now.
-3. Paint and levels (milestone 5).
-4. Everything the design doc lists as "left for later".
+2. Paint and levels (milestone 5).
+3. Everything the design doc lists as "left for later".
 
 ### What I need from Danny's agent
 
@@ -48,7 +47,13 @@ Does a mech fit through the dock exit, the hangar and the airlock door without g
 
 **5. Aiming guns.** Gun models should turn toward the crosshair and rest pointing straight ahead when it is out of reach. A cannon fixed to the body should reach 45 degrees to each side, behind a hinge 90, and behind a ball joint 135. Do shots leave from the end of the turned barrel, and do other players see the guns turn when someone fires? Only the gun turns for now, not the arm that holds it. Does that look wrong?
 
-**6. A Scrap pile model,** when you have time: `ReplicatedStorage.ScrapPile`, about 12 studs wide, easy to spot from far away in every sky, with a `PrimaryPart` named `Root` at its center. I'll use it instead of the yellow block once it's there.
+**6. Thrusters.** Hold Left Shift, or the Boost button on touch, to fire them. New players don't own any, so for this test please add them to `owned` in your local copy of `StarterKit.luau` without committing it.
+
+- One on the back of the CPU should make the starter about 30 studs per second faster, without the mech being put back by the movement guard.
+- Two hover pads, a beam out to the sides and a thruster at each end facing opposite ways should spin up over a second or two, keep the camera still, and still go where you steer.
+- When you let go, the spin should die down and normal steering should come back. Does a blade at the edge of a spinner damage what it touches?
+
+**7. A Scrap pile model,** when you have time: `ReplicatedStorage.ScrapPile`, about 12 studs wide, easy to spot from far away in every sky, with a `PrimaryPart` named `Root` at its center. I'll use it instead of the yellow block once it's there.
 
 ### Waiting for a person
 
