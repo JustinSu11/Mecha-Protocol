@@ -1,8 +1,10 @@
 --!strict
 -- The yard tablet: the weekly leaderboard and the build archive.
--- Opens on foot or from the builder. Leaderboard builds are view only; copying only works through the archive.
+-- Opens on foot with the LEADERBOARD button or its key, or from the builder. Leaderboard builds are view only; copying only works through the archive.
+local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Archive = require(Shared:WaitForChild("Archive"))
 local Brackets = require(Shared:WaitForChild("Brackets"))
@@ -40,6 +42,8 @@ function Tablet.close()
 	end
 end
 
+-- The key that opens and closes the tablet, and the letter the button shows for it.
+local OPEN_KEY, OPEN_KEY_NAME = Enum.KeyCode.L, "L"
 local REPORT = "REPORT THE NAME OR SHAPE"
 local REPORT_AGAIN = "TAP AGAIN TO REPORT IT"
 -- How tall the row of tabs is, and the gap under it, in pixels.
@@ -168,19 +172,21 @@ function Tablet.start()
 		return worked == true, answer
 	end
 
-	local openButton = HangarMenu.edgeButton(gui, "TABLET")
+	-- Phones have no key to show.
+	local openText = if UserInputService.KeyboardEnabled then `LEADERBOARD ({OPEN_KEY_NAME})` else "LEADERBOARD"
+	local openButton = HangarMenu.edgeButton(gui, openText)
 	-- On an upright phone, the match timer needs the whole width at the top. This is the row below the menu.
 	local function placeButton()
 		local isNarrow = gui.AbsoluteSize.X < NARROW
 		openButton.AnchorPoint = if isNarrow then Vector2.new(0, 0.5) else Vector2.new(1, 0)
 		openButton.Position = if isNarrow then UDim2.new(0, 10, 0.5, 100) else UDim2.new(1, -10, 0, 10)
-		openButton.Size = if isNarrow then UDim2.fromOffset(150, 44) else UDim2.fromOffset(110, 40)
+		openButton.Size = if isNarrow then UDim2.fromOffset(150, 44) else UDim2.fromOffset(160, 40)
 	end
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeButton)
 	placeButton()
 
 	-- Taps that miss a button never reach the builder behind it, because a window takes them.
-	local window = Ui.window(gui, "Yard tablet")
+	local window = Ui.window(gui, "Leaderboard")
 	local panel = window.frame
 	panel.AnchorPoint = Vector2.new(0.5, 0.5)
 	panel.Position = UDim2.fromScale(0.5, 0.5)
@@ -394,6 +400,8 @@ function Tablet.start()
 			return
 		end
 		tab = name
+		-- The other lists are the archive, also when the builder opened them.
+		window.title.Text = if name == "board" then "LEADERBOARD" else "BUILD ARCHIVE"
 		for other, item in tabButtons do
 			Ui.tint(item, if other == name then "Hot" else "Plain")
 		end
@@ -460,6 +468,7 @@ function Tablet.start()
 			end
 		elseif item.fromBoard then
 			tab, theirs = "theirs", item.owner
+			window.title.Text = "BUILD ARCHIVE"
 			showFilter(false)
 			for _, other in tabButtons do
 				Ui.tint(other, "Plain")
@@ -507,12 +516,28 @@ function Tablet.start()
 		showFilter(true)
 		fill(items)
 	end)
-	openButton.Activated:Connect(function()
+	local function open()
 		panel.Visible = true
 		Ui.pop(panel)
-		openTab(if tab == "theirs" then "board" else tab)
-	end)
+		openTab("board")
+	end
+	openButton.Activated:Connect(open)
 	closeButton.Activated:Connect(close)
+	-- The key does what the buttons do, and only when one of them could be pressed. Typing a build's name never
+	-- gets here, because a text box keeps its keys.
+	ContextActionService:BindAction("Leaderboard", function(_, state)
+		if state ~= Enum.UserInputState.Begin then
+			return Enum.ContextActionResult.Pass
+		end
+		if panel.Visible and not giveBuilder then
+			close()
+		elseif openButton.Visible then
+			open()
+		else
+			return Enum.ContextActionResult.Pass
+		end
+		return Enum.ContextActionResult.Sink
+	end, false, OPEN_KEY)
 	closePanel = close
 	openForBuilder = function(copied)
 		giveBuilder = copied

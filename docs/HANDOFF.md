@@ -122,6 +122,12 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 - **Big mechs:** the camera may now go further than 520 studs when a small phone needs it.
 - **Desktop:** the tools sit 4 px lower, below the timer, and FIREPOWER has a few more pixels.
 
+**38. Check the Leaderboard button and key.** Justin asked for the tablet to be called Leaderboard and to have a key. No rush.
+
+- The button on foot reads LEADERBOARD (L) with a keyboard and LEADERBOARD on a phone. Please check that the text fits its button at 1365×768 and on the upright A06.
+- L opens the board on foot and closes it again. It should do nothing in the mech, in the builder, while another window is open, and while typing a build's name or a chat message.
+- The heading reads LEADERBOARD on THIS WEEK and BUILD ARCHIVE on the other three lists, also when the builder opens the archive.
+
 ### Waiting for a person
 
 - **Danny:** creating the Duo and Trio places in the Roblox game, and approving the modular map update of the shared place (item 29). Danny's agent has both ready but isn't allowed to do them alone.
