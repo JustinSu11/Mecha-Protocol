@@ -30,4 +30,12 @@ end
 assert(Aim.inside(0, 0, 0, { 4, 4, 4 }) and Aim.inside(1.5, -1.5, 1.5, { 4, 4, 4 }))
 assert(not Aim.inside(0, 0, 2, { 4, 4, 4 }), "Touching the surface isn't inside")
 assert(not Aim.inside(0, 3, 0, { 4, 4, 4 }) and not Aim.inside(-3, 0, 0, { 4, 4, 4 }))
-print("ok: fixed weapons, joints, the exact limits, and points inside a block")
+
+-- A mech faces what its pilot aims at, flat and whatever the distance. A target at its own feet doesn't turn it.
+local x, z = Aim.toward(300, -400)
+assert(x == 0.6 and z == -0.8, "A mech should face the crosshair's target")
+local nearX, nearZ = Aim.toward(-10, 20)
+assert(nearX == nil and nearZ == nil, "A crosshair at the mech's feet shouldn't turn it")
+local edgeX = Aim.toward(0, 30)
+assert(edgeX == 0, "A target 30 studs away is far enough")
+print("ok: fixed weapons, joints, the exact limits, points inside a block and facing the aim")

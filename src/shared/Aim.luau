@@ -8,6 +8,8 @@ local Aim = {}
 -- Starting values, in degrees. Every gun reaches at least FIXED.
 Aim.FIXED = 45
 local JOINTS: { [string]: number } = { Hinge = 90, BallJoint = 135 }
+-- A crosshair closer to the mech than this is on the ground at its own feet. In studs.
+local TOO_NEAR = 30
 
 -- The best joint counts. Joints never add up, so a stack of them can't shoot backward.
 function Aim.reach(build: BuildRules.Build, index: number): number
@@ -19,6 +21,16 @@ function Aim.reach(build: BuildRules.Build, index: number): number
 		at = placed.parent
 	end
 	return reach
+end
+
+-- Which way a mech turns to face what its pilot aims at: the x and z of a flat direction, 1 long.
+-- `x` and `z` are how far the crosshair's target is from the mech. Returns nothing when that is too close to tell.
+function Aim.toward(x: number, z: number): (number?, number?)
+	local far = math.sqrt(x * x + z * z)
+	if far < TOO_NEAR then
+		return nil, nil
+	end
+	return x / far, z / far
 end
 
 -- `straightness` is how closely the aim lines up with straight ahead: 1 is dead ahead, 0 is sideways and -1 is behind.

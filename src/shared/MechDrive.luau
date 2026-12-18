@@ -139,8 +139,9 @@ function MechDrive.forget(mech: Model)
 end
 
 -- Call once per physics step. `direction` is where to go, flat and at most 1 long.
--- `boosting` fires every thruster.
-function MechDrive.step(mech: Model, direction: Vector3, seconds: number, boosting: boolean)
+-- `boosting` fires every thruster. `facing` is the flat way its pilot aims, which the mech turns toward while it
+-- walks any way it likes. Without it, the mech turns the way it goes.
+function MechDrive.step(mech: Model, direction: Vector3, seconds: number, boosting: boolean, facing: Vector3?)
 	local root = mech.PrimaryPart
 	local move = root and root:FindFirstChild("Move")
 	local face = root and root:FindFirstChild("Face")
@@ -177,8 +178,9 @@ function MechDrive.step(mech: Model, direction: Vector3, seconds: number, boosti
 		move.VectorVelocity = Vector3.new(velocity.X, upward, velocity.Z)
 		move.MaxAxesForce = Vector3.new(steer, root.AssemblyMass * pull, steer)
 	end
-	if not spinStep(mech, root, face, seconds, boosting) and direction.Magnitude > 0.1 then
-		face.CFrame = CFrame.lookAlong(Vector3.zero, direction)
+	local toward = facing or (if direction.Magnitude > 0.1 then direction else nil)
+	if not spinStep(mech, root, face, seconds, boosting) and toward then
+		face.CFrame = CFrame.lookAlong(Vector3.zero, toward)
 	end
 end
 
