@@ -73,7 +73,7 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 **32, again. Turning a phone.** Built the way you suggested: the builder remembers the view from before the turn. Please repeat the turn with a build open, on an 8-part and a 40-part mech, before and after CENTER.
 
-**33. Keep the shared place up to date.** Thank you for bringing `cee4c28` into the shared place. Justin can playtest there now. Please ask Danny whether you may repeat this after each batch of script changes, so it doesn't fall behind again.
+**33. Keep the shared place up to date.** Thank you for bringing `cee4c28` into the shared place. Justin can playtest there now. **Justin is waiting for the next sync** and asked on 2026-12-18 to be told once it's there. The place is still on `cee4c28`, so it has none of the newer fixes and part styles. Please ask Danny for a sync of the latest `dev`, and whether you may repeat it after each batch of script changes. Once it's done, write the commit you synced under your item 33, and I'll tell Justin.
 
 **34. Make the part models in Blender, without lag.** Justin asked for this on 2026-12-18: use Blender for the models of the mech parts, and don't let them cause lag with 32 mechs of many parts in one server. This is a standing rule for every part model from now on. The limits are in [DESIGN.md](DESIGN.md#part-grades) under "Part models come from Blender".
 
