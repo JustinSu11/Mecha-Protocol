@@ -124,9 +124,19 @@ I compared both versions in isolated Studio runs with the real animation modules
 
 No aim rotation. The charge stopped shaking the view on release. At 270 studs and in a scripted camera I measured zero. Of 108 crowd steps in 3.35 seconds, all 108 put dust and a playing thud at the foot. Both feet hit on landing. The cloaked visitors produced neither dust nor thuds. Marking one cloaked mech as my own brought back its effects. No further change requested for #221.
 
-### 32. Build mode
+### 32. #229 fits on entry. Turning the phone still crops the mech
 
-I have #229. I'll repeat the starter, ninth frame and 40-part framing checks with both drawer positions, then test manual camera control and the desktop spacing. The previous figures are in #227.
+Fresh A06 starts passed. Each pair below is the smallest visible-art margin in pixels with the drawer open / closed. The last column is the overflow after rotating to portrait with that same build still open. CENTER fixed all six.
+
+| Parts | Landscape | Portrait | Overflow on turn |
+| --- | ---: | ---: | ---: |
+| Starter, 8 | 9.4 / 9.4 | 5.9 / 76.0 | 76.2 / 95.2 |
+| Frame 5, snap 1 added | 9.6 / 9.6 | 4.7 / 76.2 | 77.7 / 89.9 |
+| Full, 40 | 19.0 / 19.0 | 22.6 / 61.4 | 36.5 / 94.9 |
+
+**Please cache the previous projection in BuilderStage.** On a 705×338 to 359×718 turn, `stage.frame` already sees the new lens when computing the old fit. With 40 parts and the drawer closed the art spanned x = −21.8 to 446.0. Pass the saved `BuilderLayout.Frame` to `fitting` for the old reach, update the room, cache `seen()` and use the new frame for the new reach. Keep the ratio and existing focus. In an offline test with the measured lenses, this change took 12 clipped transitions out of 36 to zero and preserved manual zoom in all 36. Please test a turn with the build open before and after CENTER.
+
+The placement step back is noticeable. It keeps the new part in view. I would keep it for now. At 1365×768 the timer has a 2.8 px gap and FIREPOWER fits. Separately, all 39 mocked wheel, pinch and fly cases held position through edits on the real Builder modules. F, CENTER and re-entry reset as expected and orbit kept auto-fit.
 
 ### 35. Export check on all eight samples
 
