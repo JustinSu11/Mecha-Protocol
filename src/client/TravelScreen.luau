@@ -1,8 +1,9 @@
 --!strict
--- A plain list of places in the hangar a player on foot can go to at once.
+-- The places in the hangar a player on foot can go to at once.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local Ui = require(script.Parent:WaitForChild("Ui"))
 
 local TravelScreen = {}
 
@@ -19,23 +20,29 @@ function TravelScreen.start()
 		-- Spectators leave their seat first.
 		menu.update(player:GetAttribute("Watching") == nil)
 	end
-	local function add(text: string, order: number, stop: string?)
-		HangarMenu.button(menu.panel, text, order).Activated:Connect(function()
+	local function add(text: string, detail: string, order: number, stop: string?): Ui.Row
+		local row = Ui.row(menu.panel, order)
+		Ui.fillRow(row, text, detail, "GO")
+		row.value.TextColor3 = Ui.colors.rust
+		row.button.Activated:Connect(function()
 			menu.hide()
 			refresh()
 			ask:FireServer(stop)
 		end)
+		return row
 	end
 
-	HangarMenu.button(menu.panel, "Close", 1).Activated:Connect(function()
+	menu.close.Activated:Connect(function()
 		menu.hide()
 		refresh()
 	end)
-	add("My dock", 2)
+	local home = add("My dock", "Your mech, your rig and the builder", 2)
+	home.stripe.BackgroundColor3 = Ui.colors.rust
 	local names = ask:GetAttribute("Stops")
 	if typeof(names) == "string" and names ~= "" then
+		Ui.section(menu.panel, "Around the hangar", 3)
 		for index, name in string.split(names, "\n") do
-			add(name, 2 + index, name)
+			add(name, "", 3 + index, name)
 		end
 	end
 	menu.toggle.Activated:Connect(function()

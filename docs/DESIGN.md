@@ -187,6 +187,24 @@ Match information is on each player's HUD, not on screens in the world, so it is
 
 The server owns the timers and counts. The HUD only displays them, and it has to stay readable on a phone.
 
+### Look of the screens
+
+Every screen looks like yard equipment: issued by the prison, stamped out of steel and patched with tape. Players should feel the place before they read a word.
+
+| Piece | Look |
+| --- | --- |
+| Windows, buttons and rows | Dark steel plates with hard corners and a thin edge. No rounded bubbles |
+| Picked, and the main action | Rust orange, the color of the prisoners' overalls |
+| Warnings | Hazard yellow, and a strip of yellow and black tape under every window heading |
+| Scrap | Brass, wherever a price or a balance shows |
+| Parts | A stripe and name in the color of the part's grade |
+| Text | Tall condensed capitals for headings and buttons, and numbers that keep their width as they change |
+
+- The screens are made in code from one shared set of pieces, `src/client/Ui.luau`, so they stay one family. A new screen uses those pieces instead of its own colors and fonts.
+- None of it needs an uploaded image, so nothing waits for an asset.
+- Buttons say what they do in plain words. Short lines of text carry the story, such as a clone number, never a wall of it.
+- Everything has to work on a phone, upright and on its side.
+
 ### The arena
 
 The arena is a scrapyard wasteland inside the hangar ring. Scrap is everywhere, from ground litter that mechs stomp through to heaps taller than they are. It is rebuilt from modules for every match, so a small set of pieces gives a huge number of maps.

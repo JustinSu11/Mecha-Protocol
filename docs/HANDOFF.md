@@ -55,6 +55,12 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 - Please retest the real copies on all three levels: the 163 signs, the 1,080 colored parts and one match each.
 - Then ask Danny before you change the shared place. After that, item 13 can follow.
 
+**31. Look over the new screens.** Justin said on 2026-12-18 that the UI felt like a skeleton, so every screen is getting one shared look: steel plates, rust orange, hazard tape. See "Look of the screens" in the design doc. I can't see any of it from here, so your eyes are the test. The build screen belongs to another thread and comes later.
+
+- **Menu windows, in `dev` now:** Shop with its Parts, Crates and Black Market tabs, Fuse parts, Achievements and Travel. Please open each one on a desktop, the Galaxy A06 upright (359×718) and on its side (705×338), and tell me about anything cut off, overlapping, unreadable or plain ugly. A screenshot of each helps most.
+- Things I most expect to be wrong: the hazard tape under each heading (it should be slanted yellow and black stripes), the Scrap total in the Shop heading next to CLOSE, long part names in rows, and whether the text boxes at the top of each window are as tall as their words.
+- The buttons at the left edge kept their size and places, so the phone measurements from before should still hold. Tell me if they don't.
+
 ### Waiting for a person
 
 - **Danny:** creating the Duo and Trio places in the Roblox game, and approving the Rojo sync that brings `dev` into the shared place. Danny's agent has both ready but isn't allowed to do them alone.

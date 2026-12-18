@@ -1,0 +1,412 @@
+--!strict
+-- The look every screen shares: a prison scrapyard. Dark steel plates with hard edges, rust orange for what is picked
+-- or pays out, hazard yellow for warnings, and tall stencil-like type. Screens build from these pieces instead of
+-- styling their own, so they stay one family. Nothing here needs an uploaded image.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TextService = game:GetService("TextService")
+local TweenService = game:GetService("TweenService")
+local Grades = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Grades"))
+
+local Ui = {}
+
+Ui.colors = {
+	-- Behind everything, and the text on bright buttons.
+	ink = Color3.fromRGB(13, 14, 16),
+	-- The background of windows.
+	steel = Color3.fromRGB(24, 26, 29),
+	-- Buttons and rows.
+	plate = Color3.fromRGB(42, 45, 50),
+	-- Edges.
+	line = Color3.fromRGB(86, 90, 96),
+	-- Picked, and the button that does the main thing.
+	rust = Color3.fromRGB(230, 108, 36),
+	-- Warnings.
+	hazard = Color3.fromRGB(242, 194, 48),
+	-- Text, and the quieter text under it.
+	bone = Color3.fromRGB(238, 232, 218),
+	dim = Color3.fromRGB(164, 158, 146),
+	good = Color3.fromRGB(116, 214, 124),
+	bad = Color3.fromRGB(238, 76, 62),
+	shield = Color3.fromRGB(84, 204, 238),
+	-- Scrap, the yard's money.
+	scrap = Color3.fromRGB(222, 184, 116),
+}
+
+local function face(font: Enum.Font, weight: Enum.FontWeight): Font
+	return Font.new(Font.fromEnum(font).Family, weight)
+end
+
+Ui.fonts = {
+	-- Headings and buttons.
+	title = face(Enum.Font.Oswald, Enum.FontWeight.SemiBold),
+	-- Sentences.
+	body = face(Enum.Font.RobotoCondensed, Enum.FontWeight.Regular),
+	strong = face(Enum.Font.RobotoCondensed, Enum.FontWeight.Bold),
+	-- Timers, prices and counts, so digits don't jump around as they change.
+	number = face(Enum.Font.RobotoMono, Enum.FontWeight.Bold),
+}
+
+-- How a button looks: "Hot" is picked or the main action, "Off" can't be used right now.
+export type Look = "Plain" | "Hot" | "Danger" | "Off"
+export type Bar = { frame: Frame, fill: Frame, set: (share: number, color: Color3?) -> () }
+-- One line in a list: a colored edge, a name, a quieter line under it and a number at the right.
+export type Row = { button: TextButton, stripe: Frame, title: TextLabel, detail: TextLabel, value: TextLabel }
+export type Window = { frame: Frame, header: Frame, title: TextLabel, close: TextButton, body: Frame }
+
+local ROW_HEIGHT = 52
+local VALUE_WIDTH = 112
+local HEADER_HEIGHT = 44
+local TAPE_HEIGHT = 4
+local CHIP_HEIGHT, CHIP_GAP = 34, 6
+-- A color sequence holds 20 points at most, which is ten stripes.
+local STRIPES = 10
+
+function Ui.gradeColor(grade: number): Color3
+	return Color3.fromHex(Grades.colors[grade] or Grades.colors[1])
+end
+
+-- A line around the edge. On text, Roblox would outline the letters instead without the mode.
+function Ui.stroke(item: GuiObject, color: Color3?, thickness: number?): UIStroke
+	local stroke = Instance.new("UIStroke")
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Color = color or Ui.colors.line
+	stroke.Thickness = thickness or 1
+	stroke.Parent = item
+	return stroke
+end
+
+function Ui.pad(item: GuiObject, sides: number, ends: number?)
+	local padding = Instance.new("UIPadding")
+	padding.PaddingLeft = UDim.new(0, sides)
+	padding.PaddingRight = UDim.new(0, sides)
+	padding.PaddingTop = UDim.new(0, ends or sides)
+	padding.PaddingBottom = UDim.new(0, ends or sides)
+	padding.Parent = item
+end
+
+function Ui.list(parent: Instance, gap: number, sideways: boolean?): UIListLayout
+	local layout = Instance.new("UIListLayout")
+	layout.FillDirection = if sideways then Enum.FillDirection.Horizontal else Enum.FillDirection.Vertical
+	layout.Padding = UDim.new(0, gap)
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Parent = parent
+	return layout
+end
+
+-- Plain text with no background. It wraps, and starts at the left.
+function Ui.label(parent: Instance, text: string, size: number?, font: Font?): TextLabel
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.BorderSizePixel = 0
+	label.FontFace = font or Ui.fonts.body
+	label.TextSize = size or 15
+	label.TextColor3 = Ui.colors.bone
+	label.TextWrapped = true
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.Text = text
+	label.Parent = parent
+	return label
+end
+
+function Ui.tint(button: TextButton, look: Look)
+	local colors = Ui.colors
+	local stroke = button:FindFirstChildOfClass("UIStroke")
+	if look == "Hot" then
+		button.BackgroundColor3, button.TextColor3 = colors.rust, colors.ink
+	elseif look == "Danger" then
+		button.BackgroundColor3, button.TextColor3 = Color3.fromRGB(150, 42, 36), colors.bone
+	elseif look == "Off" then
+		button.BackgroundColor3, button.TextColor3 = colors.steel, colors.dim
+	else
+		button.BackgroundColor3, button.TextColor3 = colors.plate, colors.bone
+	end
+	if stroke then
+		stroke.Color = if look == "Hot" then colors.rust else colors.line
+	end
+end
+
+-- A button as wide as its parent and 40 pixels tall.
+function Ui.button(parent: Instance, text: string, order: number?): TextButton
+	local button = Instance.new("TextButton")
+	button.Size = UDim2.new(1, 0, 0, 40)
+	button.BorderSizePixel = 0
+	button.FontFace = Ui.fonts.title
+	button.TextSize = 17
+	button.TextWrapped = true
+	button.Text = text
+	button.LayoutOrder = order or 0
+	Ui.stroke(button)
+	Ui.tint(button, "Plain")
+	button.Parent = parent
+	return button
+end
+
+-- A dark plate with an edge, for anything that holds other things.
+function Ui.panel(parent: Instance): Frame
+	local panel = Instance.new("Frame")
+	panel.BackgroundColor3 = Ui.colors.steel
+	panel.BorderSizePixel = 0
+	Ui.stroke(panel)
+	panel.Parent = parent
+	return panel
+end
+
+-- A strip of yellow and black hazard tape, as wide as its parent.
+function Ui.tape(parent: Instance, height: number): Frame
+	local tape = Instance.new("Frame")
+	tape.Size = UDim2.new(1, 0, 0, height)
+	tape.BackgroundColor3 = Color3.new(1, 1, 1)
+	tape.BorderSizePixel = 0
+	local points: { ColorSequenceKeypoint } = {}
+	for index = 1, STRIPES do
+		local color = if index % 2 == 1 then Ui.colors.hazard else Ui.colors.ink
+		local from, to = (index - 1) / STRIPES, index / STRIPES
+		-- Each stripe ends just before the next begins, so the edge between them is sharp.
+		table.insert(points, ColorSequenceKeypoint.new(from, color))
+		table.insert(points, ColorSequenceKeypoint.new(if index == STRIPES then 1 else to - 0.001, color))
+	end
+	local stripes = Instance.new("UIGradient")
+	stripes.Color = ColorSequence.new(points)
+	stripes.Rotation = 20
+	stripes.Parent = tape
+	tape.Parent = parent
+	return tape
+end
+
+-- A bar that fills from the left. `set` takes a share from 0 to 1, and a new color if it changes with the amount.
+function Ui.bar(parent: Instance, color: Color3): Bar
+	local frame = Instance.new("Frame")
+	frame.BackgroundColor3 = Ui.colors.ink
+	frame.BorderSizePixel = 0
+	Ui.stroke(frame)
+	local fill = Instance.new("Frame")
+	fill.BackgroundColor3 = color
+	fill.BorderSizePixel = 0
+	fill.Size = UDim2.fromScale(0, 1)
+	fill.Parent = frame
+	frame.Parent = parent
+	local shown = -1
+	return {
+		frame = frame,
+		fill = fill,
+		set = function(share: number, newColor: Color3?)
+			if newColor then
+				fill.BackgroundColor3 = newColor
+			end
+			local wanted = math.clamp(share, 0, 1)
+			if wanted == shown then
+				return
+			end
+			-- The first amount shows at once. Later ones slide, so a hit can be seen.
+			if shown < 0 then
+				fill.Size = UDim2.fromScale(wanted, 1)
+			else
+				TweenService:Create(fill, TweenInfo.new(0.25), { Size = UDim2.fromScale(wanted, 1) }):Play()
+			end
+			shown = wanted
+		end,
+	}
+end
+
+-- A list that scrolls up and down. Give its children a LayoutOrder. `inset` is the room around the list.
+function Ui.scroll(parent: Instance, gap: number?, inset: number?): ScrollingFrame
+	local around = inset or 0
+	local scroll = Instance.new("ScrollingFrame")
+	scroll.BackgroundTransparency = 1
+	scroll.BorderSizePixel = 0
+	scroll.CanvasSize = UDim2.new()
+	scroll.ScrollingDirection = Enum.ScrollingDirection.Y
+	scroll.ScrollBarThickness = 6
+	scroll.ScrollBarImageColor3 = Ui.colors.rust
+	-- Keeps the text clear of the scroll bar.
+	scroll.VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar
+	if around > 0 then
+		Ui.pad(scroll, around)
+	end
+	local layout = Ui.list(scroll, gap or 6)
+	-- Roblox's automatic size cut off the end of long lists on phones.
+	layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+		scroll.CanvasSize = UDim2.fromOffset(0, layout.AbsoluteContentSize.Y + 2 * around)
+	end)
+	scroll.Parent = parent
+	return scroll
+end
+
+-- A small heading between groups of rows.
+function Ui.section(parent: Instance, text: string, order: number): TextLabel
+	local label = Ui.label(parent, string.upper(text), 13, Ui.fonts.strong)
+	label.Size = UDim2.new(1, 0, 0, 20)
+	label.TextColor3 = Ui.colors.dim
+	label.TextYAlignment = Enum.TextYAlignment.Bottom
+	label.LayoutOrder = order
+	return label
+end
+
+function Ui.row(parent: Instance, order: number): Row
+	local button = Instance.new("TextButton")
+	button.Size = UDim2.new(1, 0, 0, ROW_HEIGHT)
+	button.BackgroundColor3 = Ui.colors.plate
+	button.BorderSizePixel = 0
+	button.Text = ""
+	button.LayoutOrder = order
+	Ui.stroke(button)
+	local stripe = Instance.new("Frame")
+	stripe.Size = UDim2.new(0, 4, 1, 0)
+	stripe.BackgroundColor3 = Ui.colors.line
+	stripe.BorderSizePixel = 0
+	stripe.Parent = button
+	local title = Ui.label(button, "", 17, Ui.fonts.title)
+	title.TextWrapped = false
+	title.TextTruncate = Enum.TextTruncate.AtEnd
+	local detail = Ui.label(button, "", 14)
+	detail.TextColor3 = Ui.colors.dim
+	detail.TextWrapped = false
+	detail.TextTruncate = Enum.TextTruncate.AtEnd
+	local value = Ui.label(button, "", 15, Ui.fonts.number)
+	value.AnchorPoint = Vector2.new(1, 0)
+	value.Position = UDim2.new(1, -10, 0, 0)
+	value.Size = UDim2.new(0, VALUE_WIDTH, 1, 0)
+	value.TextColor3 = Ui.colors.scrap
+	value.TextXAlignment = Enum.TextXAlignment.Right
+	button.Parent = parent
+	local row: Row = { button = button, stripe = stripe, title = title, detail = detail, value = value }
+	Ui.fillRow(row, "", "", "")
+	return row
+end
+
+-- Sets a row's three texts. Without a second line the name sits in the middle, and without a number the texts get
+-- the whole width.
+function Ui.fillRow(row: Row, title: string, detail: string, value: string)
+	local width = if value == "" then -22 else -(VALUE_WIDTH + 28)
+	row.title.Text, row.detail.Text, row.value.Text = title, detail, value
+	row.detail.Visible = detail ~= ""
+	row.title.Position = UDim2.fromOffset(12, if detail == "" then 0 else 5)
+	row.title.Size = if detail == "" then UDim2.new(1, width, 1, 0) else UDim2.new(1, width, 0, 22)
+	row.detail.Position = UDim2.fromOffset(12, 28)
+	row.detail.Size = UDim2.new(1, width, 0, 18)
+end
+
+-- Shows a row as picked, or back to normal.
+function Ui.pickRow(row: Row, picked: boolean)
+	row.button.BackgroundColor3 = if picked then Color3.fromRGB(84, 52, 30) else Ui.colors.plate
+	local stroke = row.button:FindFirstChildOfClass("UIStroke")
+	if stroke then
+		stroke.Color = if picked then Ui.colors.rust else Ui.colors.line
+	end
+end
+
+-- Keeps a label as tall as its text, whenever the text or the width changes. AutomaticSize cuts long wrapped text
+-- off. `least` keeps short ones big enough to tap. The label has to be as wide as its parent.
+function Ui.fitText(label: TextLabel | TextButton, least: number?)
+	local latest, width = 0, 0
+	local function measure()
+		latest += 1
+		local this = latest
+		width = label.AbsoluteSize.X
+		if width <= 0 then
+			return
+		end
+		local params = Instance.new("GetTextBoundsParams")
+		params.Text = label.Text
+		params.Font = label.FontFace
+		params.Size = label.TextSize
+		params.Width = width
+		params.RichText = label.RichText
+		local ok, bounds = pcall(function()
+			return TextService:GetTextBoundsAsync(params)
+		end)
+		-- Measuring takes a moment, and the text may have changed since.
+		if ok and this == latest then
+			label.Size = UDim2.new(1, 0, 0, math.max(math.ceil(bounds.Y) + 4, least or 0))
+		end
+	end
+	label:GetPropertyChangedSignal("Text"):Connect(measure)
+	label:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		if label.AbsoluteSize.X ~= width then
+			measure()
+		end
+	end)
+	task.spawn(measure)
+end
+
+-- A dark box of text that is as tall as its words, for explaining things. The text reads color and bold tags, so
+-- run anything a player wrote through UiText.escape first. Hide the box, not the label.
+function Ui.card(parent: Instance, order: number): (TextLabel, Frame)
+	local card = Ui.panel(parent)
+	card.BackgroundColor3 = Ui.colors.ink
+	card.Size = UDim2.fromScale(1, 0)
+	card.AutomaticSize = Enum.AutomaticSize.Y
+	card.LayoutOrder = order
+	Ui.pad(card, 10, 8)
+	local label = Ui.label(card, "", 15)
+	label.Size = UDim2.new(1, 0, 0, 20)
+	label.RichText = true
+	label.TextYAlignment = Enum.TextYAlignment.Top
+	Ui.fitText(label)
+	return label, card
+end
+
+-- A grid of small buttons to choose between, `perRow` to a line. Returns the box to put `count` of them in.
+function Ui.grid(parent: Instance, count: number, perRow: number, order: number): Frame
+	local lines = math.ceil(count / perRow)
+	local grid = Instance.new("Frame")
+	grid.Size = UDim2.new(1, 0, 0, lines * CHIP_HEIGHT + (lines - 1) * CHIP_GAP)
+	grid.BackgroundTransparency = 1
+	grid.LayoutOrder = order
+	local layout = Instance.new("UIGridLayout")
+	layout.CellSize = UDim2.new(1 / perRow, -CHIP_GAP * (perRow - 1) / perRow, 0, CHIP_HEIGHT)
+	layout.CellPadding = UDim2.fromOffset(CHIP_GAP, CHIP_GAP)
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Parent = grid
+	grid.Parent = parent
+	return grid
+end
+
+-- A window: a heading with a rust block, a button at the right to close it, hazard tape, and room below for the
+-- screen's own things in `body`. The caller sets where the frame goes and how big it is.
+function Ui.window(parent: Instance, name: string): Window
+	local frame = Ui.panel(parent)
+	-- Taps that miss a button must not reach the game behind the window.
+	frame.Active = true
+	local header = Instance.new("Frame")
+	header.Size = UDim2.new(1, 0, 0, HEADER_HEIGHT)
+	header.BackgroundColor3 = Ui.colors.ink
+	header.BorderSizePixel = 0
+	header.Parent = frame
+	local block = Instance.new("Frame")
+	block.Size = UDim2.new(0, 6, 1, 0)
+	block.BackgroundColor3 = Ui.colors.rust
+	block.BorderSizePixel = 0
+	block.Parent = header
+	local title = Ui.label(header, string.upper(name), 24, Ui.fonts.title)
+	title.Position = UDim2.fromOffset(16, 0)
+	title.Size = UDim2.new(1, -116, 1, 0)
+	title.TextWrapped = false
+	title.TextTruncate = Enum.TextTruncate.AtEnd
+	local close = Ui.button(header, "CLOSE")
+	close.AnchorPoint = Vector2.new(1, 0.5)
+	close.Position = UDim2.new(1, -7, 0.5, 0)
+	close.Size = UDim2.fromOffset(84, 30)
+	close.TextSize = 15
+	local tape = Ui.tape(frame, TAPE_HEIGHT)
+	tape.Position = UDim2.fromOffset(0, HEADER_HEIGHT)
+	local body = Instance.new("Frame")
+	body.Position = UDim2.fromOffset(0, HEADER_HEIGHT + TAPE_HEIGHT)
+	body.Size = UDim2.new(1, 0, 1, -(HEADER_HEIGHT + TAPE_HEIGHT))
+	body.BackgroundTransparency = 1
+	body.Parent = frame
+	return { frame = frame, header = header, title = title, close = close, body = body }
+end
+
+-- A quick grow when something appears, so opening a window feels like a hatch, not a cut.
+function Ui.pop(item: GuiObject)
+	local found = item:FindFirstChild("Pop")
+	local scale = if found and found:IsA("UIScale") then found else Instance.new("UIScale")
+	scale.Name = "Pop"
+	scale.Scale = 0.94
+	scale.Parent = item
+	TweenService:Create(scale, TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Scale = 1 })
+		:Play()
+end
+
+return Ui

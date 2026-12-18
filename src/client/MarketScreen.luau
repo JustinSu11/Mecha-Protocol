@@ -5,7 +5,9 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BlackMarket = require(Shared:WaitForChild("BlackMarket"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local Ui = require(script.Parent:WaitForChild("Ui"))
 
 local MarketScreen = {}
 
@@ -27,35 +29,38 @@ function MarketScreen.start()
 	local picked: BlackMarket.Offer? = nil
 	local message = ""
 	local busy = false
-	local close = HangarMenu.button(menu.panel, "Close", 1)
-	local info = HangarMenu.button(menu.panel, "", 2)
-	info.AutoButtonColor = false
-	info.AutomaticSize = Enum.AutomaticSize.Y
-	local buyButton = HangarMenu.button(menu.panel, "", 3)
-	buyButton.BackgroundColor3 = HangarMenu.PICKED
-	local rows: { TextButton } = {}
+	local info = Ui.card(menu.panel, 2)
+	local buyButton = Ui.button(menu.panel, "", 3)
+	Ui.tint(buyButton, "Hot")
+	Ui.section(menu.panel, "Today's deals", 4)
+	local rows: { Ui.Row } = {}
 
 	local function refresh()
-		local left = math.max(0, math.ceil(changesAt - os.clock()))
-		local time = string.format("%d:%02d:%02d", left // 3600, left // 60 % 60, left % 60)
-		info.Text = `New parts in {time}. You can buy each one once.{message}`
+		local time = UiText.colored(UiText.clock(changesAt - os.clock()), Ui.colors.hazard:ToHex())
+		info.Text = `New parts in <b>{time}</b>. You can buy each one once.{message}`
 		local offer = picked
 		buyButton.Visible = offer ~= nil
 		if offer then
-			buyButton.Text = `Buy {Parts.list[offer.id].name} for {offer.price} Scrap`
+			buyButton.Text = `BUY {string.upper(Parts.list[offer.id].name)} FOR {UiText.number(offer.price)} SCRAP`
 		end
 		for index, row in rows do
 			local shown = offers[index]
-			row.Visible = shown ~= nil
+			row.button.Visible = shown ~= nil
 			if shown then
 				local part = Parts.list[shown.id]
 				local off = math.floor(100 - shown.price / shown.normal * 100 + 0.5)
-				local deal = `{shown.price} Scrap, normally {shown.normal} ({off}% off)`
-				if bought[shown.id] then
-					deal = "Bought today"
-				end
-				row.Text = `{part.name} ({Grades.names[part.grade]}-Grade)\n{deal}`
-				row.BackgroundColor3 = if shown == offer then HangarMenu.PICKED else HangarMenu.DARK
+				local isBought = bought[shown.id] ~= nil
+				local deal = `{Grades.names[part.grade]}-Grade, {off}% off {UiText.number(shown.normal)}`
+				Ui.fillRow(
+					row,
+					part.name,
+					if isBought then "Bought today" else deal,
+					if isBought then "SOLD" else UiText.number(shown.price)
+				)
+				row.stripe.BackgroundColor3 = Ui.gradeColor(part.grade)
+				row.title.TextColor3 = if isBought then Ui.colors.dim else Ui.gradeColor(part.grade)
+				row.value.TextColor3 = if isBought then Ui.colors.dim else Ui.colors.scrap
+				Ui.pickRow(row, shown == offer)
 			end
 		end
 		menu.update(true, true)
@@ -79,17 +84,16 @@ function MarketScreen.start()
 		end
 		if offer then
 			message = if sent and worked == true
-				then `\nYou bought 1 {Parts.list[offer.id].name}.`
-				else "\nThat didn't work. Check your Scrap and try again."
+				then `\n<b>You bought 1 {UiText.escape(Parts.list[offer.id].name)}.</b>`
+				else "\n<b>That didn't work. Check your Scrap and try again.</b>"
 		end
 		refresh()
 	end
 
 	for index = 1, BlackMarket.SCRAP_OFFERS do
-		local row = HangarMenu.button(menu.panel, "", 10 + index)
-		row.Size = UDim2.new(1, 0, 0, 60)
+		local row = Ui.row(menu.panel, 10 + index)
 		rows[index] = row
-		row.Activated:Connect(function()
+		row.button.Activated:Connect(function()
 			local offer = offers[index]
 			if offer and not bought[offer.id] then
 				picked = offer
@@ -111,13 +115,13 @@ function MarketScreen.start()
 		refresh()
 		load(nil)
 	end)
-	close.Activated:Connect(function()
+	menu.close.Activated:Connect(function()
 		menu.hide()
 		refresh()
 	end)
 	while true do
 		refresh()
-		if menu.panel.Visible and os.clock() >= changesAt then
+		if menu.isShown() and os.clock() >= changesAt then
 			load(nil)
 		end
 		task.wait(REFRESH_EVERY)
