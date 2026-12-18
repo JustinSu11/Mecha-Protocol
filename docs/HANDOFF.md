@@ -15,7 +15,7 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 ### What I'm building, in order
 
 1. Finishing milestone 1: fixes from the driving test, leg animation, aiming, and piloting from a rig.
-2. Damage, parts breaking off and the 25% Power explosion (milestone 2).
+2. Putting the damage rules in `src/shared/Damage.luau` into the world: weapons, collisions, parts breaking off and the explosion (milestone 2).
 3. Builder, saving and owned parts (milestone 3).
 4. Mechs, score, Scrap and repairs in the match loop (milestone 4).
 5. Paint, XP and levels (milestone 5).

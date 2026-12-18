@@ -1,0 +1,86 @@
+--!strict
+-- Damage rules from docs/DESIGN.md, without any Roblox objects. Only the server changes a mech's damage.
+local BuildRules = require("./BuildRules")
+local Parts = require("./Parts")
+
+local Damage = {}
+
+-- Health and attached follow the order of the build. `lost` in a result lists the parts that just came off.
+export type State = { build: BuildRules.Build, health: { number }, attached: { boolean }, power: number }
+export type Result = { lost: { number }, exploded: boolean }
+
+-- A mech explodes with this share of its Power left, or less.
+Damage.EXPLODES_AT = 0.25
+-- Closing speeds below this are free bumps, in studs per second.
+local SAFE_SPEED = 20
+local USUAL_IMPACT = 2
+local USUAL_RECOIL = 0.3
+
+-- A fresh copy at full health. The saved build never changes.
+function Damage.new(build: BuildRules.Build): State
+	local health: { number } = {}
+	local attached: { boolean } = {}
+	for index, placed in build do
+		health[index] = Parts.list[placed.id].health
+		attached[index] = true
+	end
+	return { build = build, health = health, attached = attached, power = BuildRules.power(build) }
+end
+
+-- How much of the mech's Power is still attached, from 0 to 1.
+function Damage.powerLeft(state: State): number
+	local left = 0
+	for index, placed in state.build do
+		if state.attached[index] then
+			left += Parts.list[placed.id].power
+		end
+	end
+	return left / state.power
+end
+
+-- Damages one part. If it breaks, the connected piece with the most Power stays and everything else falls off.
+function Damage.hit(state: State, index: number, amount: number): Result
+	assert(amount >= 0, "Damage can't be negative")
+	if not state.attached[index] or Damage.powerLeft(state) <= Damage.EXPLODES_AT then
+		return { lost = {}, exploded = false }
+	end
+	state.health[index] = math.max(state.health[index] - amount, 0)
+	if state.health[index] > 0 then
+		return { lost = {}, exploded = false }
+	end
+
+	state.attached[index] = false
+	-- Parents come first in a build, so one pass finds the top part of the piece each part belongs to.
+	local top: { [number]: number } = {}
+	local power: { [number]: number } = {}
+	local best = 0
+	for at, placed in state.build do
+		if state.attached[at] then
+			local parent = placed.parent
+			local piece = if parent and state.attached[parent] then top[parent] else at
+			top[at] = piece
+			power[piece] = (power[piece] or 0) + Parts.list[placed.id].power
+		end
+	end
+	for piece, total in power do
+		if best == 0 or total > power[best] or (total == power[best] and piece < best) then
+			best = piece
+		end
+	end
+	local lost = { index }
+	for at in state.build do
+		if state.attached[at] and top[at] ~= best then
+			state.attached[at] = false
+			table.insert(lost, at)
+		end
+	end
+	return { lost = lost, exploded = Damage.powerLeft(state) <= Damage.EXPLODES_AT }
+end
+
+-- What a collision does to the part that was struck and to the part that struck it.
+function Damage.collision(striker: Parts.Part, closingSpeed: number): (number, number)
+	local struck = math.max(closingSpeed - SAFE_SPEED, 0) * (striker.impact or USUAL_IMPACT)
+	return struck, struck * (striker.recoil or USUAL_RECOIL)
+end
+
+return Damage

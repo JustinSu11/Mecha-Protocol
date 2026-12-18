@@ -1,0 +1,80 @@
+--!strict
+local BuildRules = require("../src/shared/BuildRules")
+local Damage = require("../src/shared/Damage")
+local LoadTestBuild = require("../src/shared/LoadTestBuild")
+local Parts = require("../src/shared/Parts")
+local StarterKit = require("../src/shared/StarterKit")
+
+local function near(a: number, b: number): boolean
+	return math.abs(a - b) < 1e-6
+end
+
+-- The collision table in the design doc.
+local struck, striker = Damage.collision(Parts.list.JunkLeg, 15)
+assert(struck == 0 and striker == 0, "A slow bump is free")
+struck, striker = Damage.collision(Parts.list.JunkLeg, 60)
+assert(near(struck, 80) and near(striker, 24), "A kick with a plain foot")
+struck, striker = Damage.collision(Parts.list.JunkRamPlate, 60)
+assert(near(struck, 120) and near(striker, 12), "A charge with a ram plate")
+struck, striker = Damage.collision(Parts.list.JunkBlade, 60)
+assert(struck > 120 and near(striker, struck * 0.1), "A blade hits hardest and takes 10% back")
+
+-- A part breaks only when its health runs out.
+local state = Damage.new(StarterKit.build)
+local result = Damage.hit(state, 8, 199)
+assert(#result.lost == 0 and state.health[8] == 1)
+result = Damage.hit(state, 8, 1)
+assert(#result.lost == 1 and result.lost[1] == 8 and not result.exploded)
+assert(#Damage.hit(state, 8, 50).lost == 0, "A part can't break twice")
+assert(StarterKit.build[8].id == "JunkCannon", "The saved build never changes")
+
+-- Breaking the beam drops both legs too.
+state = Damage.new(StarterKit.build)
+result = Damage.hit(state, 2, 1000)
+assert(table.concat(result.lost, " ") == "2 3 4")
+
+-- The CPU is not a weak point: without it, the strongest piece fights on.
+local legsOnly: BuildRules.Build = {
+	{ id = "JunkCpu" },
+	{ id = "JunkBeam", parent = 1, snap = 2 },
+	{ id = "JunkLeg", parent = 2, snap = 1 },
+	{ id = "JunkLeg", parent = 2, snap = 2 },
+	{ id = "JunkCannon", parent = 1, snap = 4 },
+}
+state = Damage.new(legsOnly)
+result = Damage.hit(state, 1, 1000)
+assert(table.concat(result.lost, " ") == "1 5" and not result.exploded, "The legs outweigh the cannon")
+assert(near(Damage.powerLeft(state), 200 / 400))
+
+-- It explodes at exactly 25% too.
+state = Damage.new({
+	{ id = "JunkCpu" },
+	{ id = "JunkCannon", parent = 1, snap = 3 },
+	{ id = "JunkCannon", parent = 1, snap = 4 },
+	{ id = "JunkCannon", parent = 1, snap = 1 },
+})
+assert(not Damage.hit(state, 2, 1000).exploded and not Damage.hit(state, 3, 1000).exploded)
+assert(Damage.hit(state, 4, 1000).exploded and near(Damage.powerLeft(state), 0.25))
+assert(not Damage.hit(state, 1, 1000).exploded, "A mech explodes only once")
+
+-- Random fights: the attached parts always form one piece, and a fight ends in exactly one explosion.
+local heavy = LoadTestBuild()
+for _ = 1, 500 do
+	state = Damage.new(heavy)
+	local explosions = 0
+	for _ = 1, 400 do
+		result = Damage.hit(state, math.random(#heavy), math.random(0, 400))
+		explosions += if result.exploded then 1 else 0
+		local pieces = 0
+		for index, placed in heavy do
+			local parent = placed.parent
+			if state.attached[index] and not (parent and state.attached[parent]) then
+				pieces += 1
+			end
+		end
+		assert(pieces <= 1, "A mech fought on in two pieces")
+		assert((explosions == 1) == (Damage.powerLeft(state) <= 0.25), "The 25% rule was missed")
+	end
+	assert(explosions == 1, `A long fight had {explosions} explosions`)
+end
+print("ok: collisions, broken parts, losing the CPU, the 25% rule and 500 random fights")
