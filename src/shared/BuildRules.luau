@@ -8,7 +8,15 @@ local BuildRules = {}
 
 -- `paint` is missing on a part that was never painted, and `finish` on one that never got a finish.
 -- `parent` is the position in the list of the part this one hangs from, and `snap` is the snap it uses there.
-export type Placed = { id: string, parent: number?, snap: number?, paint: Paint.Coat?, finish: number? }
+-- `turn` is how many quarter turns the part is spun around that snap, from 1 to 3. It is missing on a part left as it came.
+export type Placed = {
+	id: string,
+	parent: number?,
+	snap: number?,
+	turn: number?,
+	paint: Paint.Coat?,
+	finish: number?,
+}
 export type Build = { Placed }
 
 -- The load test in milestone 1 sets the real limit.
@@ -38,8 +46,11 @@ function BuildRules.read(raw: unknown): Build?
 			return nil
 		end
 		local data = item :: { [string]: unknown }
-		local id, parent, snap = data.id, data.parent, data.snap
+		local id, parent, snap, turn = data.id, data.parent, data.snap, data.turn
 		if type(id) ~= "string" then
+			return nil
+		end
+		if turn ~= nil and turn ~= 0 and turn ~= 1 and turn ~= 2 and turn ~= 3 then
 			return nil
 		end
 		if (parent ~= nil and type(parent) ~= "number") or (snap ~= nil and type(snap) ~= "number") then
@@ -54,6 +65,7 @@ function BuildRules.read(raw: unknown): Build?
 			id = id,
 			parent = if type(parent) == "number" then parent else nil,
 			snap = if type(snap) == "number" then snap else nil,
+			turn = if type(turn) == "number" and turn ~= 0 then turn else nil,
 			paint = paint,
 			finish = finish,
 		}

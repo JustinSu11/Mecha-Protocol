@@ -98,4 +98,17 @@ rejects("uses 2, you own 1", function(_) end, {
 	JunkPlate = 2,
 	JunkCannon = 1,
 })
-print("ok: the Junk parts, the starter mech, every validity rule and bad links")
+-- A part can be spun by 1 to 3 quarter turns. No turn at all is stored as nothing.
+local function withTurn(turn: unknown): BuildRules.Build?
+	return BuildRules.read({ { id = "JunkCpu" }, { id = "JunkFrame", parent = 1, snap = 1, turn = turn } })
+end
+for _, turn in { 1, 2, 3 } do
+	local read = withTurn(turn)
+	assert(read and read[2].turn == turn, "A quarter turn has to survive reading")
+end
+local unturned = withTurn(0)
+assert(unturned and unturned[2].turn == nil, "No turn is stored as nothing")
+for _, turn in { 4, -1, 1.5, 0 / 0, math.huge, "1", true, {} } do
+	assert(withTurn(turn) == nil, "A turn that isn't 0 to 3 is not a build")
+end
+print("ok: the Junk parts, the starter mech, every validity rule, bad links and turns")

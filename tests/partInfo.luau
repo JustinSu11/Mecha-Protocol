@@ -1,0 +1,44 @@
+--!strict
+local PartInfo = require("../src/shared/PartInfo")
+local Parts = require("../src/shared/Parts")
+
+assert(PartInfo.number(126.00000000000001) == "126" and PartInfo.number(12.6) == "12.6")
+assert(PartInfo.number(0.15) == "0.2" and PartInfo.number(7750) == "7750")
+
+local function has(id: string, line: string)
+	assert(
+		table.find(PartInfo.lines(id), line),
+		`{id} should say "{line}", got:\n{table.concat(PartInfo.lines(id), "\n")}`
+	)
+end
+has("JunkCannon", "Junk-Grade weapon")
+has("JunkCannon", "Power 100, health 200, weight 25")
+has("JunkCannon", "Shoots for 120 damage every 2.5 s")
+has("JunkCannon", "Reaches 2000 studs")
+has("JunkCannon", "Nothing attaches to it")
+has("JunkFist", "Punches for 120 damage every 1 s")
+has("JunkLeg", "Speed 60, carries 120 weight")
+has("JunkLeg", "Keeps 70% of its speed on steep heaps")
+has("JunkFrame", "5 attachment points")
+has("JunkHinge", "1 attachment point")
+has("JunkHinge", "Weapons past it aim further to the side")
+has("JunkShield", "Soaks up 300 damage for the whole mech")
+has("JunkHoverStabilizer", "Cuts the spin of a hovering mech by 75%")
+has("JunkThruster", "Pushes the mech the way it points with 5000 thrust")
+has("JunkBlade", "Ramming deals 5 damage for each stud per second of speed")
+has("JunkTrack", "Anchor: pushed around 30% less")
+-- The World-Breaker's reload includes its charge.
+has("ForbiddenCannon", "Forbidden-Grade weapon")
+has("ForbiddenCannon", "Charges for 1.5 s before each shot")
+has("ForbiddenCannon", "Shoots for 186 damage every 2.5 s")
+
+-- Every part gets a short description without stray decimals.
+for id in Parts.list do
+	local lines = PartInfo.lines(id)
+	assert(#lines >= 3, `{id} needs a description`)
+	for _, line in lines do
+		assert(not string.find(line, "%.%d%d"), `{id} shows too many decimals: {line}`)
+		assert(not string.find(line, "nan") and not string.find(line, "inf"), `{id} shows a broken number: {line}`)
+	end
+end
+print("ok: what every part says about itself")

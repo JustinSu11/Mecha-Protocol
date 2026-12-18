@@ -82,4 +82,47 @@ for _ = 1, 2000 do
 		end
 	end
 end
-print("ok: the starter mech's shape, size limit, reaching the ground and 2000 random builds")
+-- Turning a part spins it around its snap: the cannon on the right points forward, up, backward, then down.
+local function cannonAt(turn: number?): MechLayout.Spot
+	return MechLayout.place({ { id = "JunkCpu" }, { id = "JunkCannon", parent = 1, snap = 4, turn = turn } })[2]
+end
+local barrels = { [0] = { 0, 0, 1 }, { 0, -1, 0 }, { 0, 0, -1 }, { 0, 1, 0 } }
+for turn = 0, 3 do
+	local spot, barrel = cannonAt(turn), barrels[turn]
+	assert(isAt(spot, 16, 0, 0), "A turned part stays on its snap")
+	assert(near(spot.back.x, barrel[1]) and near(spot.back.y, barrel[2]) and near(spot.back.z, barrel[3]))
+	assert(near(spot.right.x, 1), "The mount keeps facing the snap")
+	-- Right, up and back stay a proper set of axes, so the part is never mirrored.
+	local r, u, b = spot.right, spot.up, spot.back
+	assert(near(r.y * u.z - r.z * u.y, b.x) and near(r.z * u.x - r.x * u.z, b.y) and near(r.x * u.y - r.y * u.x, b.z))
+end
+assert(cannonAt(nil).back.z == 1, "A part without a turn sits as it always did")
+local lifted = MechLayout.place({ { id = "JunkCpu" }, { id = "JunkThruster", parent = 1, snap = 6, turn = 1 } })
+assert(isAt(lifted[2], 0, 0, 20), "A part on the back snap stays there when turned")
+
+-- A part shown before it is added sits exactly where it ends up.
+local shown = MechLayout.spotFor(build, spots, "JunkFrame", 5, 1, 3)
+local added = table.clone(build)
+table.insert(added, { id = "JunkFrame", parent = 5, snap = 1, turn = 3 })
+local landed = MechLayout.place(added)[#added]
+assert(isAt(shown, landed.position.x, landed.position.y, landed.position.z))
+assert(shown.back.x == landed.back.x and shown.up.z == landed.up.z)
+
+-- Parts may touch but not sit inside each other.
+assert(MechLayout.overlaps(build, spots, "JunkFrame", spots[5]), "A frame inside the frame overlaps")
+assert(not MechLayout.overlaps(build, spots, "JunkFrame", shown), "A frame on top of the frame only touches")
+assert(not MechLayout.overlaps(build, spots, "JunkFrame", MechLayout.spotFor(build, spots, "JunkFrame", 1, 3)))
+-- A beam on the CPU's left side stands upright, so a beam lying across the top runs into it. Turned, it clears.
+local sideBeam: BuildRules.Build = { { id = "JunkCpu" }, { id = "JunkBeam", parent = 1, snap = 3 } }
+local sideSpots = MechLayout.place(sideBeam)
+assert(MechLayout.overlaps(sideBeam, sideSpots, "JunkBeam", MechLayout.spotFor(sideBeam, sideSpots, "JunkBeam", 1, 1)))
+assert(
+	not MechLayout.overlaps(
+		sideBeam,
+		sideSpots,
+		"JunkBeam",
+		MechLayout.spotFor(sideBeam, sideSpots, "JunkBeam", 1, 1, 1)
+	)
+)
+assert(MechLayout.grounded(build, spots) and not MechLayout.grounded(sideBeam, sideSpots))
+print("ok: the starter mech's shape, size limit, reaching the ground, turns, overlaps and 2000 random builds")

@@ -1,0 +1,113 @@
+--!strict
+-- Everything the builder shows about a mech while it is built: its numbers, and a check for each rule.
+-- The server decides with BuildRules and MechLayout. This only puts their answers side by side.
+local Brackets = require("./Brackets")
+local BuildRules = require("./BuildRules")
+local MechLayout = require("./MechLayout")
+local MechStats = require("./MechStats")
+local Parts = require("./Parts")
+
+local BuildSummary = {}
+
+export type Check = { name: string, ok: boolean, text: string }
+-- Firepower is the damage per second of every gun and fist firing at once. Size is width, height and length.
+export type Summary = {
+	power: number,
+	bracket: string,
+	parts: number,
+	health: number,
+	weight: number,
+	speed: number,
+	turnRate: number,
+	firepower: number,
+	shield: number,
+	size: { number },
+	checks: { Check },
+	problems: { string },
+	ready: boolean,
+}
+
+-- Only call this with a build whose parts all hang from the CPU, as every build in the builder does.
+function BuildSummary.of(build: BuildRules.Build, owned: { [string]: number }): Summary
+	local spots = MechLayout.place(build)
+	local low, high = MechLayout.bounds(build, spots)
+	local stats = MechStats.of(build)
+	local health, firepower, shield = 0, 0, 0
+	local kinds: { [string]: number } = {}
+	local used: { [string]: number } = {}
+	for _, placed in build do
+		local part = Parts.list[placed.id]
+		kinds[part.kind] = (kinds[part.kind] or 0) + 1
+		used[placed.id] = (used[placed.id] or 0) + 1
+		health += part.health
+		shield = math.max(shield, part.shield or 0)
+		if part.gun then
+			firepower += part.gun.damage / (part.gun.cooldown + (part.gun.charge or 0))
+		end
+	end
+	local short = 0
+	for id, count in used do
+		short += math.max(0, count - (owned[id] or 0))
+	end
+
+	local size = { math.ceil(high.x - low.x), math.ceil(high.y - low.y), math.ceil(high.z - low.z) }
+	local fits = math.max(high.x - low.x, high.y - low.y, high.z - low.z) <= MechLayout.MAX_SIZE
+	local moves, grounded = (kinds.Movement or 0) > 0, MechLayout.grounded(build, spots)
+	local weapons = kinds.Weapon or 0
+	local checks: { Check } = {
+		{ name = "CPU", ok = kinds.Cpu == 1, text = if kinds.Cpu == 1 then "Online" else "Needs exactly one" },
+		{
+			name = "Movement",
+			ok = moves and grounded,
+			text = if not moves
+				then "Add legs, wheels, treads or a hover pad"
+				elseif grounded then "Reaches the ground"
+				else "No movement part reaches the ground",
+		},
+		{
+			name = "Weapon",
+			ok = weapons > 0,
+			text = if weapons == 0 then "Add a weapon" elseif weapons == 1 then "1 weapon" else `{weapons} weapons`,
+		},
+		{
+			name = "Size",
+			ok = fits,
+			text = `{size[1]} x {size[2]} x {size[3]} studs`
+				.. (if fits then "" else `, the limit is {MechLayout.MAX_SIZE}`),
+		},
+		{
+			name = "Parts",
+			ok = #build <= BuildRules.MAX_PARTS,
+			text = `{#build} of {BuildRules.MAX_PARTS}`,
+		},
+		{
+			name = "Owned",
+			ok = short == 0,
+			text = if short == 0
+				then "Every part is yours"
+				elseif short == 1 then "1 part you don't own"
+				else `{short} parts you don't own`,
+		},
+	}
+
+	local problems = BuildRules.problems(build, owned)
+	table.move(MechLayout.problems(build), 1, 4, #problems + 1, problems)
+	local power = BuildRules.power(build)
+	return {
+		power = power,
+		bracket = Brackets.of(power),
+		parts = #build,
+		health = health,
+		weight = stats.weight,
+		speed = stats.speed,
+		turnRate = stats.turnRate,
+		firepower = firepower,
+		shield = shield,
+		size = size,
+		checks = checks,
+		problems = problems,
+		ready = #problems == 0,
+	}
+end
+
+return BuildSummary

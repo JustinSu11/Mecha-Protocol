@@ -1,87 +1,87 @@
 --!strict
--- A plain builder until the real screen is designed: pick a part, then tap a glowing ball to attach it.
+-- The mech builder. Point at the mech to see where the picked part would go, click to add it, and turn, mirror,
+-- undo, remove or paint from there. BuilderStage draws the workshop and BuilderUi the panels. The server checks
+-- every build again when it is saved.
 local ContextActionService = game:GetService("ContextActionService")
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TextService = game:GetService("TextService")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Achievements = require(Shared:WaitForChild("Achievements"))
 local Archive = require(Shared:WaitForChild("Archive"))
-local Brackets = require(Shared:WaitForChild("Brackets"))
 local BuildEdit = require(Shared:WaitForChild("BuildEdit"))
+local BuilderLayout = require(Shared:WaitForChild("BuilderLayout"))
+local BuildHistory = require(Shared:WaitForChild("BuildHistory"))
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
+local BuildSummary = require(Shared:WaitForChild("BuildSummary"))
 local ColorLocks = require(Shared:WaitForChild("ColorLocks"))
+local Inventory = require(Shared:WaitForChild("Inventory"))
 local Levels = require(Shared:WaitForChild("Levels"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
 local MechStats = require(Shared:WaitForChild("MechStats"))
 local Paint = require(Shared:WaitForChild("Paint"))
-local PartBlock = require(Shared:WaitForChild("PartBlock"))
 local PartSources = require(Shared:WaitForChild("PartSources"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local Passives = require(Shared:WaitForChild("Passives"))
+local BuilderPaint = require(script.Parent:WaitForChild("BuilderPaint"))
+local BuilderStage = require(script.Parent:WaitForChild("BuilderStage"))
+local BuilderUi = require(script.Parent:WaitForChild("BuilderUi"))
 local Draft = require(script.Parent:WaitForChild("Draft"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
+local Ui = require(script.Parent:WaitForChild("Ui"))
 
 local Builder = {}
 
--- The preview only exists on this player's device, high above the map.
-local STAGE = Vector3.new(0, 4000, 0)
-local DARK = Color3.fromRGB(25, 25, 30)
-local PICKED = Color3.fromRGB(190, 120, 40)
-local GHOST = Color3.fromRGB(150, 150, 155)
--- Moving further than this while pressing turns the camera instead of tapping, in pixels.
+-- Moving further than this while pressing turns the camera instead of clicking, in pixels.
 local TAP_SLOP = 10
--- On screens narrower than this, in pixels, the lists go below the mech instead of next to it.
-local NARROW = 560
-local COPIED = "Copied from the archive. Gray parts are ones you don't own yet: get them or remove them, then Save. "
-	.. "Colors you don't have yet are left off. Close without saving to keep your old build."
+local COPIED = "Copied from the archive. Gray parts are ones you don't own yet: get them or remove them, then save. "
+	.. "Colors you don't have yet are left off. Exit without saving to keep your old build."
+local FLY_KEYS = {
+	Enum.KeyCode.W,
+	Enum.KeyCode.A,
+	Enum.KeyCode.S,
+	Enum.KeyCode.D,
+	Enum.KeyCode.Q,
+	Enum.KeyCode.E,
+	Enum.KeyCode.Space,
+	Enum.KeyCode.Up,
+	Enum.KeyCode.Left,
+	Enum.KeyCode.Down,
+	Enum.KeyCode.Right,
+}
+local TOOL_KEYS = {
+	Enum.KeyCode.R,
+	Enum.KeyCode.M,
+	Enum.KeyCode.Z,
+	Enum.KeyCode.Y,
+	Enum.KeyCode.B,
+	Enum.KeyCode.X,
+	Enum.KeyCode.P,
+	Enum.KeyCode.F,
+}
+local NUMBER_KEYS = {
+	Enum.KeyCode.One,
+	Enum.KeyCode.Two,
+	Enum.KeyCode.Three,
+	Enum.KeyCode.Four,
+	Enum.KeyCode.Five,
+	Enum.KeyCode.Six,
+	Enum.KeyCode.Seven,
+	Enum.KeyCode.Eight,
+	Enum.KeyCode.Nine,
+}
 
-local function button(parent: Instance, text: string, height: number): TextButton
-	local made = Instance.new("TextButton")
-	made.Size = UDim2.new(1, 0, 0, height)
-	made.BackgroundColor3 = DARK
-	made.TextColor3 = Color3.new(1, 1, 1)
-	made.Font = Enum.Font.GothamBold
-	made.TextSize = 16
-	made.TextWrapped = true
-	made.Text = text
-	made.Parent = parent
-	return made
-end
+-- What the builder keeps between visits: the mirror, the quick slots and the open tab.
+local mirror = false
+local slots: { string } = {}
+local tab: Parts.Kind? = nil
 
--- Keeps a label as tall as its text, whenever the text or the width changes. AutomaticSize cuts long wrapped text off.
--- `least` keeps short ones big enough to tap.
-local function fitHeight(label: TextButton, least: number?)
-	local latest, width = 0, 0
-	local function measure()
-		latest += 1
-		local this = latest
-		width = label.AbsoluteSize.X
-		if width <= 0 then
-			return
-		end
-		local params = Instance.new("GetTextBoundsParams")
-		params.Text = label.Text
-		params.Font = label.FontFace
-		params.Size = label.TextSize
-		params.Width = width
-		local ok, bounds = pcall(function()
-			return TextService:GetTextBoundsAsync(params)
-		end)
-		-- Measuring takes a moment, and the text may have changed since.
-		if ok and this == latest then
-			label.Size = UDim2.new(1, 0, 0, math.max(math.ceil(bounds.Y) + 4, least or 0))
-		end
-	end
-	label:GetPropertyChangedSignal("Text"):Connect(measure)
-	label:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-		if label.AbsoluteSize.X ~= width then
-			measure()
-		end
-	end)
-end
+type Remotes = { load: RemoteFunction, save: RemoteFunction, saveSchemes: RemoteFunction }
+-- A mouse button or a finger held down. A finger is told apart from the others by its own input.
+type Press = { kind: Enum.UserInputType, input: InputObject, travel: number, last: Vector2, isDrag: boolean }
 
 -- What the thrusters will do, so nobody spins by accident.
 local function describeThrust(build: BuildRules.Build): string?
@@ -117,15 +117,9 @@ local function readProgress(): ColorLocks.Progress
 	return { level = Levels.at(count("XP")), feats = feats }
 end
 
-local function describeScheme(coat: Paint.Coat): string
-	local names: { string } = {}
-	for at, color in coat do
-		names[at] = if color == 0 then "none" else Paint.palette[color].name
-	end
-	return table.concat(names, " / ")
+local function sameSnap(a: BuildEdit.Snap?, b: BuildEdit.Snap?): boolean
+	return a ~= nil and b ~= nil and a.parent == b.parent and a.snap == b.snap
 end
-
-type Remotes = { load: RemoteFunction, save: RemoteFunction, saveSchemes: RemoteFunction }
 
 local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	local camera = workspace.CurrentCamera
@@ -139,458 +133,622 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	end
 	local copied = Draft.take()
 	local progress = readProgress()
-	local build: BuildRules.Build = if copied then ColorLocks.strip(copied, progress) else firstBuild
 	local owned: { [string]: number } = rawOwned
+	local history = BuildHistory.new(firstBuild)
+	if copied then
+		BuildHistory.push(history, ColorLocks.strip(copied, progress))
+	end
+	local build = history.now
+	local spots = MechLayout.place(build)
+	-- The build the server has. Any other build has changes to save.
+	local saved = firstBuild
+	local saving = false
+	local isOpen = true
+
+	local tool: BuilderUi.Tool = "Build"
 	local picked: string? = nil
-	local removing = false
-	local painting = false
-	local channel, color = 1, 1
-	-- While copying colors, the first part tapped gives its three colors to the brush, and later taps paint with it.
-	-- Picking a saved scheme fills the brush too.
-	local copying = false
-	local brush: Paint.Coat? = nil
-	-- The finish that taps give, instead of a color.
-	local finishing: number? = nil
-	local schemes: { Paint.Coat } = Paint.readSchemes(rawSchemes) or {}
-	local pickedScheme: number? = nil
-	local savingSchemes = false
-	local function dropBrush()
-		copying, brush, pickedScheme, finishing = false, nil, nil, nil
-	end
-	local message = if copied then COPIED else ""
+	local turn = 0
+	local search = ""
+	-- Phones show one drawer at a time, and start with the parts.
+	local drawer: BuilderLayout.Drawer? = "Parts"
+	local message, isWarning = if copied then COPIED else "", false
 
-	local stage = Instance.new("Model")
-	stage.Name = "BuilderStage"
-	stage.Parent = workspace
-	local screen = Instance.new("Frame")
-	screen.Size = UDim2.fromScale(1, 1)
-	screen.BackgroundTransparency = 1
-	screen.Parent = gui
+	-- Where the mouse is, or where the last tap was. A phone has no pointer between taps.
+	local pointer: Vector2? = nil
+	local byTouch = UserInputService.TouchEnabled and not UserInputService.MouseEnabled
+	-- The snap the picked part would go on, and what adding it there would do.
+	local target: BuildEdit.Snap? = nil
+	local steps: { BuildEdit.Step } = {}
+	-- On a phone, the first tap shows the part and the second one on the same spot adds it.
+	local armed: BuildEdit.Snap? = nil
+	-- The placed part under the pointer.
+	local hovered: number? = nil
 
-	-- The left side shows the parts, or the colors while painting.
-	local function leftList(): ScrollingFrame
-		local made = Instance.new("ScrollingFrame")
-		made.BackgroundTransparency = 1
-		made.AutomaticCanvasSize = Enum.AutomaticSize.Y
-		made.CanvasSize = UDim2.new()
-		made.Parent = screen
-		local layout = Instance.new("UIListLayout")
-		layout.SortOrder = Enum.SortOrder.LayoutOrder
-		layout.Parent = made
-		return made
-	end
-	local list, colorList = leftList(), leftList()
-	local copyButton = button(colorList, "", 44)
-	local keepButton = button(colorList, "Save these colors", 44)
-	local dropButton = button(colorList, "Delete this scheme", 44)
-	local side = Instance.new("ScrollingFrame")
-	side.AnchorPoint = Vector2.new(1, 0)
-	side.BackgroundTransparency = 1
-	side.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	side.CanvasSize = UDim2.new()
-	-- Keeps the text clear of the scroll bar.
-	side.VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar
-	side.Parent = screen
-	local sideLayout = Instance.new("UIListLayout")
-	sideLayout.Padding = UDim.new(0, 6)
-	sideLayout.SortOrder = Enum.SortOrder.LayoutOrder
-	sideLayout.Parent = side
-	local status = button(side, "", 0)
-	fitHeight(status)
-	status.AutoButtonColor = false
-	status.TextYAlignment = Enum.TextYAlignment.Top
-	local removeButton = button(side, "Remove a part", 44)
-	local paintButton = button(side, "Paint", 44)
-	local saveButton = button(side, "Save", 44)
-	local archiveButton = button(side, "Archive", 44)
-	local closeButton = button(side, "Close", 44)
-	-- The text goes last, so a long list of problems never pushes the buttons off a phone.
-	for order, item in { saveButton, removeButton, paintButton, archiveButton, closeButton, status } do
-		item.LayoutOrder = order
+	-- Parts a player no longer owns can't stay in the quick slots.
+	for at = #slots, 1, -1 do
+		if (owned[slots[at]] or 0) <= 0 then
+			table.remove(slots, at)
+		end
 	end
 
-	local yaw, pitch, distance = math.rad(35), math.rad(-15), 220
-	-- How far the camera sits below the mech, as a share of the distance, so the mech shows above the lists.
-	local lower = 0
-	local function aimCamera()
-		local middle = CFrame.new(STAGE) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
-		camera.CFrame = middle * CFrame.new(0, -distance * lower, distance)
+	local stage = BuilderStage.new(camera)
+	local connections: { RBXScriptConnection } = {}
+	local screen: BuilderUi.Screen
+	local painter: BuilderPaint.Painter
+	local refresh: () -> ()
+
+	local function defaultHint(): string
+		if tool == "Paint" then
+			local text = painter.hint()
+			return if byTouch then (string.gsub(text, "^Click", "Tap")) else text
+		elseif tool == "Remove" then
+			return if byTouch
+				then "Tap a part to take it off, with everything it holds."
+				else "Click a part to take it off, with everything it holds."
+		elseif not picked then
+			return if byTouch
+				then "Pick a part under PARTS. Drag to look around, pinch to zoom."
+				else "Pick a part on the left. Drag to look around, scroll to zoom, W A S D to fly."
+		elseif byTouch then
+			return if armed
+				then "Tap the same spot again to add it. ROTATE turns it first."
+				else "Tap the mech where the part should go."
+		end
+		return "Click to add it. R turns it, M mirrors, right-click takes a part off, middle-click picks one up."
 	end
+
+	-- A blocked part says why. Otherwise the last message stays until the next change, and help fills the gaps.
+	local function showHint()
+		local first, second = steps[1], steps[2]
+		if first and first.blocked then
+			screen.hint(first.blocked, true)
+		elseif second and second.blocked then
+			screen.hint(`The mirrored side is left out: {string.lower(second.blocked)}`, true)
+		elseif message ~= "" then
+			screen.hint(message, isWarning)
+		else
+			screen.hint(defaultHint(), false)
+		end
+	end
+
+	local function say(text: string, warning: boolean?)
+		message, isWarning = text, warning == true
+		showHint()
+	end
+
+	-- Shows the part about to be added, or outlines the part a click would change.
+	local function showTarget()
+		local id = picked
+		if tool == "Build" and id and target then
+			steps = BuildEdit.plan(build, spots, id, target, turn, mirror, owned)
+			local ghosts: { BuilderStage.Ghost } = {}
+			for _, step in steps do
+				table.insert(ghosts, { spot = step.spot, ok = step.blocked == nil })
+			end
+			stage.ghosts(id, ghosts)
+			stage.glow({}, Ui.colors.bone)
+		else
+			steps = {}
+			stage.ghosts(nil, {})
+			local outlined: { number } = {}
+			if hovered and tool ~= "Build" then
+				table.insert(outlined, hovered)
+				local twin = if mirror then BuildEdit.twin(build, spots, hovered) else nil
+				if twin then
+					table.insert(outlined, twin)
+				end
+			end
+			stage.glow(outlined, if tool == "Remove" then Ui.colors.bad else Ui.colors.bone)
+		end
+		showHint()
+	end
+
+	local function hitAt(at: Vector2): BuilderStage.Hit?
+		if screen.covers(at) then
+			return nil
+		end
+		-- Input positions leave out the top bar, and the camera's don't.
+		return stage.cast(at + GuiService:GetGuiInset())
+	end
+
+	-- Works out what a place on the screen points at. Nothing clears it.
+	local function point(at: Vector2?)
+		pointer = at
+		local hit = if at then hitAt(at) else nil
+		target = nil
+		if hit and tool == "Build" and picked then
+			if hit.parent and hit.snap then
+				target = { parent = hit.parent, snap = hit.snap }
+			elseif hit.index then
+				target = BuildEdit.nearestSnap(build, spots, hit.index, hit.point)
+			end
+		end
+		hovered = if hit then hit.index else nil
+		showTarget()
+	end
+
+	-- Looks again at whatever is under the mouse, after the mech or the camera moved.
+	local function repoint()
+		if byTouch then
+			-- A phone has no pointer, but a part waiting for its second tap stays where it is.
+			pointer, hovered, target = nil, nil, armed
+			showTarget()
+		else
+			point(pointer)
+		end
+	end
+
 	local function arrange()
-		local narrow = screen.AbsoluteSize.X < NARROW
-		for _, item in { list, colorList } do
-			item.Size = if narrow then UDim2.new(0.5, -15, 0.45, -10) else UDim2.new(0, 210, 1, -20)
-			item.Position = if narrow then UDim2.new(0, 10, 0.55, 0) else UDim2.fromOffset(10, 10)
-		end
-		side.Size = if narrow then UDim2.new(0.5, -15, 0.45, -10) else UDim2.new(0, 230, 1, -20)
-		side.Position = if narrow then UDim2.new(1, -10, 0.55, 0) else UDim2.new(1, -10, 0, 10)
-		lower = if narrow then 0.3 else 0
-		aimCamera()
+		local layout = BuilderLayout.of(gui.AbsoluteSize.X, gui.AbsoluteSize.Y, drawer)
+		screen.arrange(layout)
+		stage.shift(layout.shiftX, layout.shiftY)
 	end
-	screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange)
 
-	local partButtons: { [string]: TextButton } = {}
-	local channelButtons: { TextButton } = {}
-	local colorButtons: { [number]: TextButton } = {}
-	local schemeButtons: { TextButton } = {}
-	local finishButtons: { [number]: TextButton } = {}
-	local function refresh()
-		stage:ClearAllChildren()
-		local spots = MechLayout.place(build)
-		local ghosts = Archive.ghosts(build, owned)
-		for index, spot in spots do
-			local placed = build[index]
-			local frame = CFrame.new(STAGE) * PartBlock.frame(spot)
-			local block = PartBlock.create(placed.id, index, frame, placed.paint, placed.finish)
-			block.Anchored = true
-			block.CanCollide = false
-			if ghosts[index] then
-				for _, item in block:GetDescendants() do
-					if item:IsA("BasePart") then
-						item.Color, item.Material, item.Transparency = GHOST, Enum.Material.SmoothPlastic, 0.6
-					end
-				end
-				if block.Transparency < 1 then
-					block.Color, block.Material, block.Transparency = GHOST, Enum.Material.SmoothPlastic, 0.6
-				end
-			end
-			block.Parent = stage
-		end
-		if picked then
+	function refresh()
+		stage.show(build, spots, Archive.ghosts(build, owned))
+		stage.mirror(mirror)
+		local marks: { BuilderStage.Mark } = {}
+		if tool == "Build" and picked then
 			for _, free in BuildEdit.freeSnaps(build) do
-				local point = MechLayout.snapPoint(build, spots, free.parent, free.snap)
-				local ball = Instance.new("Part")
-				ball.Shape = Enum.PartType.Ball
-				ball.Size = Vector3.one * 6
-				ball.Position = STAGE + Vector3.new(point.x, point.y, point.z)
-				ball.Anchored = true
-				ball.CanCollide = false
-				ball.Material = Enum.Material.Neon
-				ball.Color = Color3.fromRGB(90, 255, 140)
-				ball:SetAttribute("Parent", free.parent)
-				ball:SetAttribute("Snap", free.snap)
-				ball.Parent = stage
+				local at = MechLayout.snapPoint(build, spots, free.parent, free.snap)
+				table.insert(marks, { parent = free.parent, snap = free.snap, point = at })
 			end
 		end
+		stage.mark(marks)
 
-		local used: { [string]: number } = {}
-		for _, placed in build do
-			used[placed.id] = (used[placed.id] or 0) + 1
+		local left: { [string]: number } = {}
+		for _, entry in Inventory.entries(owned, build) do
+			left[entry.id] = entry.left
 		end
-		for id, item in partButtons do
-			item.Text = `{Parts.list[id].name} ({math.max(0, (owned[id] or 0) - (used[id] or 0))} left)`
-			item.BackgroundColor3 = if id == picked then PICKED else DARK
-		end
-		removeButton.BackgroundColor3 = if removing then PICKED else DARK
-		paintButton.BackgroundColor3 = if painting then PICKED else DARK
-		list.Visible = not painting
-		colorList.Visible = painting
-		copyButton.BackgroundColor3 = if copying then PICKED else DARK
-		copyButton.Text = if not copying
-			then "Copy a part's colors"
-			elseif brush then "Now tap parts to paint"
-			else "Tap the part to copy"
-		keepButton.Visible = brush ~= nil and not pickedScheme and #schemes < Paint.MAX_SCHEMES
-		dropButton.Visible = pickedScheme ~= nil
-		for at, item in schemeButtons do
-			local coat = schemes[at]
-			item.Visible = coat ~= nil
-			if coat then
-				local entry = Paint.palette[coat[1]]
-				item.Text = if at == pickedScheme then `> {describeScheme(coat)} <` else describeScheme(coat)
-				item.BackgroundColor3 = if entry then Color3.fromRGB(entry.rgb[1], entry.rgb[2], entry.rgb[3]) else DARK
-			end
-		end
-		for at, item in channelButtons do
-			item.BackgroundColor3 = if at == channel and not finishing then PICKED else DARK
-		end
-		for at, item in finishButtons do
-			item.BackgroundColor3 = if at == finishing then PICKED else DARK
-		end
-		for at, item in colorButtons do
-			local source = if ColorLocks.isOpen(at, progress) then nil else ColorLocks.describe(at)
-			local name = if at == color and not finishing then `> {item.Name} <` else item.Name
-			item.Text = if source then `{item.Name}\n{source}` else name
-			item.BackgroundTransparency = if source then 0.6 else 0
-		end
-
-		local problems = BuildRules.problems(build, owned)
-		if #problems == 0 then
-			problems = MechLayout.problems(build)
-		end
-		local power = BuildRules.power(build)
-		local lines = { `Power {power}, {Brackets.of(power)} bracket`, `Parts {#build} of {BuildRules.MAX_PARTS}` }
-		table.insert(lines, if #problems == 0 then "Ready to fight" else table.concat(problems, "\n"))
+		local notes: { string } = {}
 		local missing = PartSources.missing(build, owned, progress.level)
 		if #missing > 0 then
-			table.insert(lines, "Where to get the gray parts:\n" .. table.concat(missing, "\n"))
+			table.insert(notes, "Where to get the gray parts:")
+			table.move(missing, 1, #missing, #notes + 1, notes)
 		end
 		local thrust = describeThrust(build)
 		if thrust then
-			table.insert(lines, thrust)
+			table.insert(notes, thrust)
 		end
-		table.move(Passives.describe(build), 1, #Passives.list, #lines + 1, lines)
-		table.insert(lines, message)
-		status.Text = table.concat(lines, "\n")
+		for _, line in Passives.describe(build) do
+			table.insert(notes, line)
+		end
+		screen.render({
+			tool = tool,
+			mirror = mirror,
+			canUndo = #history.past > 0,
+			canRedo = #history.future > 0,
+			unsaved = build ~= saved,
+			saving = saving,
+			picked = picked,
+			kind = tab,
+			entries = Inventory.entries(owned, build, tab, search),
+			slots = slots,
+			left = left,
+			summary = BuildSummary.of(build, owned),
+			notes = notes,
+		})
+		repoint()
 	end
 
-	local function tap(at: Vector2)
-		local ray = camera:ViewportPointToRay(at.X, at.Y)
-		local params = RaycastParams.new()
-		params.FilterType = Enum.RaycastFilterType.Include
-		params.FilterDescendantsInstances = { stage }
-		local hit = workspace:Raycast(ray.Origin, ray.Direction * 2000, params)
-		if not hit then
+	-- Every edit goes through here, so it can be undone.
+	local function change(changed: BuildRules.Build)
+		BuildHistory.push(history, changed)
+		build = history.now
+		spots = MechLayout.place(build)
+		message, armed = "", nil
+		refresh()
+	end
+
+	local function step(back: boolean)
+		local moved = if back then BuildHistory.undo(history) else BuildHistory.redo(history)
+		if not moved then
+			say(if back then "Nothing to undo." else "Nothing to redo.")
 			return
 		end
-		local parent, snap = hit.Instance:GetAttribute("Parent"), hit.Instance:GetAttribute("Snap")
-		local index = hit.Instance:GetAttribute("Index")
+		build = history.now
+		spots = MechLayout.place(build)
+		message, armed = "", nil
+		refresh()
+	end
+
+	local function removeAt(index: number)
+		if index == 1 then
+			say("The CPU stays. Every other part hangs from it.", true)
+			return
+		end
+		change(BuildEdit.remove(build, index, if mirror then BuildEdit.twin(build, spots, index) else nil))
+	end
+
+	local function setTool(wanted: BuilderUi.Tool)
+		tool = wanted
+		message, armed = "", nil
+		-- On a phone the paint panel uses the parts drawer, so open it.
+		if tool == "Paint" then
+			drawer = "Parts"
+		end
+		arrange()
+		refresh()
+	end
+
+	local function pick(id: string)
+		-- Picking the picked part again puts it down.
+		picked = if picked == id and tool == "Build" then nil else id
+		if picked then
+			slots = Inventory.remember(slots, id)
+		end
+		tool = "Build"
+		message, armed = "", nil
+		arrange()
+		refresh()
+	end
+
+	local function rotate()
+		if tool ~= "Build" or not picked then
+			say("Pick a part first, then turn it.")
+			return
+		end
+		turn = (turn + 1) % 4
+		showTarget()
+	end
+
+	local function setMirror()
+		mirror = not mirror
 		message = ""
-		if removing and typeof(index) == "number" then
-			build = BuildEdit.remove(build, index)
-		elseif copying and typeof(index) == "number" then
-			if brush then
-				build = BuildEdit.coat(build, index, brush)
-			else
-				brush = build[index].paint or { 0, 0, 0 }
-			end
-		elseif painting and typeof(index) == "number" then
-			build = if finishing
-				then BuildEdit.finish(build, index, finishing)
-				else BuildEdit.paint(build, index, channel, color)
-		elseif picked and typeof(parent) == "number" and typeof(snap) == "number" then
-			build = BuildEdit.add(build, picked, { parent = parent, snap = snap })
-		end
 		refresh()
 	end
 
-	local ids: { string } = {}
-	for id, part in Parts.list do
-		-- A build always has its one CPU already.
-		if (owned[id] or 0) > 0 and part.kind ~= "Cpu" then
-			table.insert(ids, id)
+	local function paintAt(index: number)
+		if painter.wantsSample() then
+			painter.sample(build[index].paint)
+			return
 		end
-	end
-	table.sort(ids)
-	for _, id in ids do
-		local item = button(list, "", 44)
-		partButtons[id] = item
-		item.Activated:Connect(function()
-			picked = if picked == id then nil else id
-			removing = false
-			refresh()
-		end)
+		local painted = painter.apply(build, index)
+		local twin = if mirror then BuildEdit.twin(build, spots, index) else nil
+		change(if twin then painter.apply(painted, twin) else painted)
 	end
 
-	for at, name in Paint.CHANNELS do
-		local item = button(colorList, name, 36)
-		item.LayoutOrder = at
-		channelButtons[at] = item
-		item.Activated:Connect(function()
-			channel = at
-			dropBrush()
-			refresh()
-		end)
-	end
-	-- 0 gives the part its own look back.
-	for at = 0, #Paint.FINISHES do
-		local item = button(colorList, if at == 0 then "Original finish" else `{Paint.FINISHES[at]} finish`, 36)
-		item.LayoutOrder = 4 + at
-		finishButtons[at] = item
-		item.Activated:Connect(function()
-			dropBrush()
-			finishing = at
-			refresh()
-		end)
-	end
-	local allButton = button(colorList, "Paint every part", 44)
-	allButton.LayoutOrder = 10
-	allButton.Activated:Connect(function()
-		if brush then
-			build = BuildEdit.coatAll(build, brush)
-		elseif finishing then
-			build = BuildEdit.finishAll(build, finishing)
-		else
-			build = BuildEdit.paintAll(build, channel, color)
-		end
-		refresh()
-	end)
-	copyButton.LayoutOrder = 11
-	copyButton.Activated:Connect(function()
-		local start = not copying
-		dropBrush()
-		copying = start
-		refresh()
-	end)
-	-- Stores a changed list of schemes, and picks one of them if it worked.
-	local function storeSchemes(changed: { Paint.Coat }, pick: number?)
-		if savingSchemes then
-			return
-		end
-		savingSchemes = true
-		local sent, worked = pcall(function()
-			return remotes.saveSchemes:InvokeServer(changed)
-		end)
-		savingSchemes = false
-		if not screen.Parent then
-			return
-		end
-		if sent and worked == true then
-			schemes = changed
-			dropBrush()
-			if pick then
-				copying, brush, pickedScheme = true, changed[pick], pick
+	-- The main click or tap.
+	local function act(at: Vector2, touch: boolean)
+		byTouch = touch
+		point(at)
+		if tool == "Remove" then
+			if hovered then
+				removeAt(hovered)
 			end
+		elseif tool == "Paint" then
+			if hovered then
+				paintAt(hovered)
+			end
+		elseif not picked then
 			message = ""
-		else
-			message = "Couldn't save the colors. Try again."
-		end
-		refresh()
-	end
-	keepButton.LayoutOrder = 12
-	keepButton.Activated:Connect(function()
-		if brush then
-			local changed = table.clone(schemes)
-			table.insert(changed, table.clone(brush))
-			storeSchemes(changed, #changed)
-		end
-	end)
-	dropButton.LayoutOrder = 12
-	dropButton.Activated:Connect(function()
-		if pickedScheme then
-			local changed = table.clone(schemes)
-			table.remove(changed, pickedScheme)
-			storeSchemes(changed, nil)
-		end
-	end)
-	for at = 1, Paint.MAX_SCHEMES do
-		local item = button(colorList, "", 44)
-		item.LayoutOrder = 12 + at
-		item.TextSize = 14
-		item.TextStrokeTransparency = 0
-		schemeButtons[at] = item
-		item.Activated:Connect(function()
-			dropBrush()
-			copying, brush, pickedScheme = true, schemes[at], at
-			refresh()
-		end)
-	end
-	-- 0 takes the paint off.
-	local function addColor(at: number)
-		local entry = Paint.palette[at]
-		local item = button(colorList, "", 36)
-		item.Name = if entry then entry.name else "No paint"
-		item.LayoutOrder = 30 + at
-		item.TextSize = 14
-		if entry then
-			item.BackgroundColor3 = Color3.fromRGB(entry.rgb[1], entry.rgb[2], entry.rgb[3])
-			-- Keeps the name readable on light colors.
-			item.TextStrokeTransparency = 0
-		end
-		colorButtons[at] = item
-		fitHeight(item, 36)
-		item.Activated:Connect(function()
-			if not ColorLocks.isOpen(at, progress) then
+			showHint()
+		elseif target then
+			if touch and not sameSnap(armed, target) then
+				armed = target
+				showHint()
 				return
 			end
-			color = at
-			dropBrush()
-			refresh()
-		end)
-	end
-	addColor(0)
-	for at in Paint.palette do
-		addColor(at)
+			local changed = BuildEdit.commit(build, picked, steps)
+			if changed ~= build then
+				change(changed)
+			end
+		else
+			-- A tap on nothing puts the waiting part away.
+			armed = nil
+			showHint()
+		end
 	end
 
-	local pressedAt: Vector2? = nil
-	local lastAt = Vector2.zero
-	local turned = false
+	-- A right-click takes a part off, whatever is picked.
+	local function strike(at: Vector2)
+		local hit = hitAt(at)
+		-- The light on a free snap belongs to the part it sits on.
+		local index = hit and (hit.index or hit.parent)
+		if index and tool ~= "Paint" then
+			removeAt(index)
+		end
+	end
+
+	-- A middle-click picks up the part under the pointer, turned the same way, or its colors while painting.
+	local function sample(at: Vector2)
+		local hit = hitAt(at)
+		local index = hit and (hit.index or hit.parent)
+		if not index then
+			return
+		end
+		if tool == "Paint" then
+			painter.sample(build[index].paint)
+		elseif index ~= 1 then
+			turn = build[index].turn or 0
+			picked = nil
+			pick(build[index].id)
+		end
+	end
+
+	local function leave()
+		if not isOpen then
+			return
+		end
+		isOpen = false
+		Tablet.close()
+		ContextActionService:UnbindAction("BuilderPointer")
+		ContextActionService:UnbindAction("BuilderKeys")
+		RunService:UnbindFromRenderStep("BuilderFly")
+		for _, connection in connections do
+			connection:Disconnect()
+		end
+		camera.CameraType = Enum.CameraType.Custom
+		stage.destroy()
+		screen.destroy()
+		GuiService.TouchControlsEnabled = true
+		closed()
+	end
+
+	-- Returns whether the server took the build.
+	local function save(): boolean
+		if saving then
+			return false
+		end
+		saving = true
+		refresh()
+		local sending = build
+		local sent, answer = pcall(function()
+			return remotes.save:InvokeServer(sending)
+		end)
+		saving = false
+		if not isOpen then
+			return false
+		end
+		local taken = sent and type(answer) == "table" and #answer == 0
+		if taken then
+			saved = sending
+			message, isWarning = "Saved. Your mech in the dock is rebuilt.", false
+		elseif sent and type(answer) == "table" then
+			message, isWarning = "Not saved: " .. table.concat(answer, ". "), true
+		else
+			message, isWarning = "Couldn't reach the server. Try again.", true
+		end
+		refresh()
+		return taken
+	end
+
+	local function exit()
+		if build == saved then
+			leave()
+			return
+		end
+		screen.confirm("Leave without saving? The changes to this mech will be lost.", {
+			{
+				text = "SAVE AND LEAVE",
+				look = "Hot",
+				run = function()
+					if save() then
+						leave()
+					end
+				end,
+			},
+			{ text = "LEAVE WITHOUT SAVING", look = "Danger", run = leave },
+			{ text = "KEEP BUILDING", look = "Plain", run = function() end },
+		})
+	end
+
+	screen = BuilderUi.new(gui, {
+		tool = setTool,
+		mirror = setMirror,
+		rotate = rotate,
+		undo = function()
+			step(true)
+		end,
+		redo = function()
+			step(false)
+		end,
+		center = function()
+			stage.center()
+			repoint()
+		end,
+		archive = function()
+			Tablet.browse(function(found)
+				picked = nil
+				change(ColorLocks.strip(found, progress))
+				stage.center()
+				say(COPIED)
+			end)
+		end,
+		save = function()
+			save()
+		end,
+		exit = exit,
+		pick = pick,
+		tab = function(kind: Parts.Kind?)
+			tab = kind
+			refresh()
+		end,
+		search = function(text: string)
+			search = text
+			refresh()
+		end,
+		drawer = function(wanted: BuilderLayout.Drawer)
+			drawer = if drawer == wanted then nil else wanted
+			arrange()
+		end,
+	})
+	painter = BuilderPaint.new(screen.paint, progress, Paint.readSchemes(rawSchemes) or {}, remotes.saveSchemes, {
+		redraw = function()
+			message = ""
+			showHint()
+		end,
+		all = function()
+			change(painter.applyAll(build))
+		end,
+		say = say,
+	})
+	table.insert(connections, gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange))
+
+	local press: Press? = nil
+	local isPinching = false
+	local pinchedFrom = 0
+	local function onPinch(scale: number, state: Enum.UserInputState)
+		if state == Enum.UserInputState.Begin then
+			isPinching = true
+			pinchedFrom = stage.reach()
+			if press then
+				press.isDrag = true
+			end
+		elseif state == Enum.UserInputState.Change then
+			stage.setReach(pinchedFrom / math.max(scale, 0.05))
+		else
+			isPinching = false
+		end
+	end
+	table.insert(
+		connections,
+		UserInputService.TouchPinch:Connect(function(_, scale, _, state)
+			onPinch(scale, state)
+		end)
+	)
+
+	local function drag(at: Vector2, delta: Vector3)
+		local pressed = press
+		if not pressed then
+			return
+		end
+		local moved = at - pressed.last
+		-- A mouse that Roblox holds in place reports how far it moved instead of where it is.
+		if moved == Vector2.zero then
+			moved = Vector2.new(delta.X, delta.Y)
+		end
+		pressed.last = at
+		pressed.travel += moved.Magnitude
+		pressed.isDrag = pressed.isDrag or pressed.travel > TAP_SLOP
+		if pressed.isDrag and not isPinching then
+			stage.turn(moved.X, moved.Y)
+		end
+	end
+
 	ContextActionService:BindActionAtPriority(
-		"BuilderView",
+		"BuilderPointer",
 		function(_, state, input)
+			local kind = input.UserInputType
 			local at = Vector2.new(input.Position.X, input.Position.Y)
-			if input.UserInputType == Enum.UserInputType.MouseWheel then
-				distance = math.clamp(distance - input.Position.Z * 20, 80, 400)
-				aimCamera()
+			if kind == Enum.UserInputType.MouseWheel then
+				stage.zoom(input.Position.Z)
+				repoint()
+			elseif kind == Enum.UserInputType.MouseMovement then
+				if press and press.kind ~= Enum.UserInputType.Touch then
+					drag(at, input.Delta)
+				else
+					byTouch = false
+					point(at)
+				end
 			elseif state == Enum.UserInputState.Begin then
-				pressedAt, lastAt, turned = at, at, false
-			elseif state == Enum.UserInputState.Change and pressedAt then
-				turned = turned or (at - pressedAt).Magnitude > TAP_SLOP
-				if turned then
-					yaw -= (at.X - lastAt.X) * 0.008
-					pitch = math.clamp(pitch - (at.Y - lastAt.Y) * 0.008, -1.4, 1.4)
-					aimCamera()
+				if not press then
+					press = { kind = kind, input = input, travel = 0, last = at, isDrag = isPinching }
 				end
-				lastAt = at
-			elseif state == Enum.UserInputState.End then
-				if pressedAt and not turned then
-					-- Input positions leave out the top bar, and the camera's don't.
-					tap(at + GuiService:GetGuiInset())
+			elseif press and press.kind == kind and (kind ~= Enum.UserInputType.Touch or press.input == input) then
+				if state == Enum.UserInputState.Change then
+					drag(at, input.Delta)
+				else
+					local wasDrag = press.isDrag
+					press = nil
+					if state == Enum.UserInputState.End and not wasDrag then
+						if kind == Enum.UserInputType.MouseButton2 then
+							strike(at)
+						elseif kind == Enum.UserInputType.MouseButton3 then
+							sample(at)
+						else
+							act(at, kind == Enum.UserInputType.Touch)
+						end
+					elseif not byTouch then
+						repoint()
+					end
 				end
-				pressedAt = nil
 			end
 			return Enum.ContextActionResult.Sink
 		end,
 		false,
 		Enum.ContextActionPriority.High.Value,
 		Enum.UserInputType.MouseButton1,
+		Enum.UserInputType.MouseButton2,
+		Enum.UserInputType.MouseButton3,
 		Enum.UserInputType.MouseMovement,
 		Enum.UserInputType.MouseWheel,
 		Enum.UserInputType.Touch
 	)
 
-	removeButton.Activated:Connect(function()
-		removing = not removing
-		painting = false
-		dropBrush()
-		picked = nil
-		refresh()
-	end)
-	paintButton.Activated:Connect(function()
-		painting = not painting
-		dropBrush()
-		removing = false
-		picked = nil
-		refresh()
-	end)
-	saveButton.Activated:Connect(function()
-		local sent, answer = pcall(function()
-			return remotes.save:InvokeServer(build)
-		end)
-		if not sent or type(answer) ~= "table" then
-			message = "Couldn't reach the server. Try again."
-		else
-			message = if #answer == 0 then "Saved" else "Not saved: " .. table.concat(answer, "\n")
+	-- The keys also keep the pilot from walking off while the player builds.
+	local held: { [Enum.KeyCode]: boolean } = {}
+	local function onKey(_: string, state: Enum.UserInputState, input: InputObject): Enum.ContextActionResult
+		local key = input.KeyCode
+		-- Typing in the search box is not flying.
+		local isTyping = UserInputService:GetFocusedTextBox() ~= nil
+		held[key] = state == Enum.UserInputState.Begin and not isTyping
+		if isTyping then
+			return Enum.ContextActionResult.Pass
+		elseif state ~= Enum.UserInputState.Begin then
+			return Enum.ContextActionResult.Sink
 		end
-		if screen.Parent then
-			refresh()
+		local slot = table.find(NUMBER_KEYS, key)
+		if slot then
+			local id = slots[slot]
+			if id and not (id == picked and tool == "Build") then
+				pick(id)
+			end
+		elseif key == Enum.KeyCode.R then
+			rotate()
+		elseif key == Enum.KeyCode.M then
+			setMirror()
+		elseif key == Enum.KeyCode.Z then
+			-- With Shift it goes forward again.
+			step(not UserInputService:IsKeyDown(Enum.KeyCode.LeftShift))
+		elseif key == Enum.KeyCode.Y then
+			step(false)
+		elseif key == Enum.KeyCode.B then
+			setTool("Build")
+		elseif key == Enum.KeyCode.X then
+			setTool(if tool == "Remove" then "Build" else "Remove")
+		elseif key == Enum.KeyCode.P then
+			setTool(if tool == "Paint" then "Build" else "Paint")
+		elseif key == Enum.KeyCode.F then
+			stage.center()
+			repoint()
 		end
-	end)
-	archiveButton.Activated:Connect(function()
-		Tablet.browse(function(found)
-			build = ColorLocks.strip(found, progress)
-			picked, removing = nil, false
-			dropBrush()
-			message = COPIED
-			refresh()
-		end)
-	end)
-	closeButton.Activated:Once(function()
-		Tablet.close()
-		ContextActionService:UnbindAction("BuilderView")
-		camera.CameraType = Enum.CameraType.Custom
-		stage:Destroy()
-		screen:Destroy()
-		GuiService.TouchControlsEnabled = true
-		closed()
+		return Enum.ContextActionResult.Sink
+	end
+	local keys = table.clone(TOOL_KEYS)
+	table.move(FLY_KEYS, 1, #FLY_KEYS, #keys + 1, keys)
+	table.move(NUMBER_KEYS, 1, #NUMBER_KEYS, #keys + 1, keys)
+	ContextActionService:BindActionAtPriority(
+		"BuilderKeys",
+		onKey,
+		false,
+		Enum.ContextActionPriority.High.Value,
+		table.unpack(keys)
+	)
+	RunService:BindToRenderStep("BuilderFly", Enum.RenderPriority.Camera.Value + 1, function(seconds: number)
+		local function pull(...: Enum.KeyCode): number
+			for _, key in { ... } do
+				if held[key] then
+					return 1
+				end
+			end
+			return 0
+		end
+		local right = pull(Enum.KeyCode.D, Enum.KeyCode.Right) - pull(Enum.KeyCode.A, Enum.KeyCode.Left)
+		local forward = pull(Enum.KeyCode.W, Enum.KeyCode.Up) - pull(Enum.KeyCode.S, Enum.KeyCode.Down)
+		local up = pull(Enum.KeyCode.E, Enum.KeyCode.Space) - pull(Enum.KeyCode.Q)
+		if right ~= 0 or forward ~= 0 or up ~= 0 then
+			stage.fly(right, up, forward, seconds)
+			repoint()
+		end
 	end)
 
 	camera.CameraType = Enum.CameraType.Scriptable
-	-- Nobody walks while building, and the jump button would cover the panel.
+	-- Nobody walks while building, and the jump button would cover the panels.
 	GuiService.TouchControlsEnabled = false
 	arrange()
 	refresh()
+	stage.center()
 end
 
 function Builder.start()
@@ -604,6 +762,7 @@ function Builder.start()
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "Builder"
 	gui.ResetOnSpawn = false
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	ProximityPromptService.PromptTriggered:Connect(function(prompt)
 		if prompt.Name ~= "BuildPrompt" or prompt:GetAttribute("Owner") ~= Players.LocalPlayer.UserId then

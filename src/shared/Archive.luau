@@ -219,7 +219,7 @@ function Archive.same(a: BuildRules.Build, b: BuildRules.Build): boolean
 		if placed.id ~= other.id or placed.parent ~= other.parent or placed.snap ~= other.snap then
 			return false
 		end
-		if (placed.finish or 0) ~= (other.finish or 0) then
+		if (placed.finish or 0) ~= (other.finish or 0) or (placed.turn or 0) ~= (other.turn or 0) then
 			return false
 		end
 		local coat, otherCoat = placed.paint or {}, other.paint or {}
