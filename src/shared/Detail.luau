@@ -20,4 +20,13 @@ function Detail.interval(distance: number): number?
 	return nil
 end
 
+-- How much of a mech's grade effect to show: "Full", "Light" or nothing. `isStill` is for players who asked for less
+-- motion.
+function Detail.wake(distance: number, isPhone: boolean, isStill: boolean): string?
+	if isStill or distance >= 800 then
+		return nil
+	end
+	return if isPhone or distance >= 400 then "Light" else "Full"
+end
+
 return Detail
