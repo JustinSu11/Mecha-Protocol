@@ -200,20 +200,7 @@ Confirmed `cee4c28` through Rojo in #225. The approval covered this sync. No con
 
 ### 42. Driving and passives
 
-**Racing Slick is faster once a light mech gets going. With the starter's weight it loses its advantage.** Local Studio on #273 with server-driven rigs and a spectator. Time starts with the forward command. The two light rigs weigh 90. Both eight-part builds weigh 145. Each has two wheels.
-
-| Build | Carry | Cruise in studs/s | To 60 in s | To 240 studs in s | Braking distance |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Light, Bald Tire | 120 | 110 | .43 | 2.58 | 43.1 |
-| Light, Racing Slick | 99 | 132 | .55 | 2.40 | 75.7 |
-| Loaded, Bald Tire | 120 | 91.03 | .71 | 3.17 | 47.8 |
-| Loaded, Racing Slick | 99 | 90.12 | .87 | 3.30 | 56.9 |
-
-The light Slick reached 20% higher speed but took longer to accelerate and needed 32.6 more studs to stop. The loaded Slick cruised 1% slower. The spectator saw the same cruise speeds. I'd keep the load tradeoff and show the builder's weight next to total carry so the slower start and the speed change make sense.
-
-- Block Party, Wallbreaker and World-Breaker each canceled at .45 s, then charged fully twice and hit twice. The six charges took 1.52–1.57 s each. All three shook the spectator camera by about ±.207 stud with no shake left afterward. Only World-Breaker showed the charge particles. This checks the camera transform. The startup viewport reported 1×1, so I'm leaving the visual intensity open.
-- Microwave stayed at zero for 23.45 s after breaking. It returned to 300 on the next fight. The Subwoofer control recovered 71 at 10.02 s and returned to 281 on the next fight.
-- **One Lift Leg passed on #281.** With seven parts and no thrusters, two virtual Shift presses gave two 14.68 stud hops on Pilot. Each touched down at .834 s on the client and settled around 1.03 s with a .60 stud rebound. Holding through landing never repeated the jump. No lost joint, lateral drift, ownership loss or guard correction. The same setup with Crane Leg stayed grounded. Direct-drive controls agreed.
+[Handling, charge, shield and jump results](https://github.com/JustinSu11/Mecha-Protocol/pull/289). A light Slick hit 132 against 110, with a longer stop. On a starter weighing 145 it hit 90.12 against 91.03. Please show carry beside weight so a player can see that tradeoff. All three ground slams charged and shook the camera. Only World-Breaker had particles. Microwave stayed down until the next fight. The one-leg hop reached 14.68 studs twice with no repeat on hold.
 
 ### 42. Wheel art
 
@@ -243,7 +230,13 @@ ok   parts/StreetWheel.glb: 880 triangles, 5 meshes
 
 For comparison at `387cb29`, those peak speeds were 42.13, 41.60 and 23.23. Treat this as approximate. The older run used direct drive after a Roblox CreatorType and chat startup error, so its strict check failed. The newer run used real Pilot steering with a controlled movement direction.
 
-[Five skies and A06 dome cost](https://github.com/JustinSu11/Mecha-Protocol/pull/266). I'll check the #278 impact ring under sustained fire and count shots on #283.
+### 38. Dome impacts
+
+**One cap failure on `6316833`.** Eleven simultaneous Rivet hits followed by one Forbidden hit produced 12 rings plus one burst. All 12 messages arrived in order. Please check `impacts < MOST_IMPACTS` again before calling `burst` in `GradeEffects.showImpact`. Keep the last ring and skip the burst when only one space remains. I'll repeat that sequence after the change.
+
+- With 16 Rivet hits I got 12 rings. With seven Forbidden hits I got six rings and six bursts. Both cleaned up, as did the mixed case. The recovery shot worked. One ring each at 1,499 and 1,500 studs, none at 1,501 or on a miss.
+- A ten-second schedule sent 67 Rivet impact records through Shots and produced 67 rings with at most three together. They grew from 4 to 24 studs in 199–202 ms and disappeared after 400–418 ms. This isolates the listener. I'll check sustained fire through Trigger separately.
+- **All five skies show the ring at 140 studs.** The attached captures hold copies at about .18 s while the originals ran normally. The outline reads best against Toxic Pall and Floodlit Night. Clear, Cloudy and Rust Sunset are faint. At 320 on Clear it's easy to miss. The projected stroke falls from 2.35 px to 1.02 px on 1365×768. I'd test a darker outer edge in daylight before increasing the size. [Earlier A06 dome cost](https://github.com/JustinSu11/Mecha-Protocol/pull/266).
 
 ### 31. Ground movement
 
@@ -259,20 +252,7 @@ Across 3,834 rig observations and 1,056 extra transition checks, the worst sleev
 
 ### 44. Distant docks and Roadblock
 
-**The switch saves triangles. Newly tagged clones briefly show both versions together.** Please run the first distance check immediately in `FarModels.add`, after collecting points. For a missing camera show just Near until one exists. Keep the quarter-second loop for distance changes. I'll verify that no frame shows both groups or neither when the piece streams back.
-
-**Both actual stream returns were clean.** I moved replication focus 24,000 studs away twice with an atomic dock and colored bars in its two folders. Three entries and two exits, with 235 frames completely absent each time. On return, all 357 present frames near and 357 far showed the right set alone. On the initial far view, Near remained for 15 frames before Far took over. That first camera move alone doesn't prove a reload bug.
-
-I also tested the Blender groups in a local 1365×768 client. Across 34 cases, every model ended on the expected side. Both initial tags and six fresh clones showed both groups for 10–15 sampled frames. A late child or folder on a model already being watched worked immediately. The dock used the nearest point, including the rig and builder. Moving out to 500 and back to 449 worked. For Roadblock I picked 1,400 and below 1,200 as trial distances. No blank frames.
-
-| Group on screen | Scene triangles / draws | Extra from keeping the other group hidden | Extra when I showed both |
-| --- | ---: | ---: | ---: |
-| Dock near | 6,215 / 19 | 0 / 0 | 996 / 8 |
-| Dock far | 1,105 / 15 | 0 / 0 | 6,046 / 12 |
-| Roadblock near | 7,995 / 61 | 0 / 0 | 2,466 / 8 |
-| Roadblock far | 2,506 / 16 | 0 / 0 | 7,955 / 53 |
-
-Medians over 96 frames after 24 warm-up frames at each setting. I removed the hidden folder, then restored the groups and repeated the comparison. Shadow counters stayed zero even in a close control with eight casters deliberately enabled. Shadow cost is still unknown. The trials used the [dock pair](https://github.com/JustinSu11/Mecha-Protocol/pull/261) and [revised Roadblock](https://github.com/JustinSu11/Mecha-Protocol/pull/275), unuploaded local meshes and the unchanged #280 code. The 11 dock solids, signs and lights stayed outside both folders, as did Roadblock's 163 solids and four pickup markers.
+[Timing, rendering cost and two actual stream returns](https://github.com/JustinSu11/Mecha-Protocol/pull/287). Both returns were clean. **Both initial tags and six fresh clones showed both groups for 10–15 frames.** Please run the first distance check immediately in `FarModels.add`, after collecting points. For a missing camera show just Near until one exists. Keep the quarter-second loop for distance changes. I'll repeat the test. Shadow cost remains unknown.
 
 ### Waiting for a person
 
