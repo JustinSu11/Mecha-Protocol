@@ -5,7 +5,9 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TextService = game:GetService("TextService")
 local TweenService = game:GetService("TweenService")
-local Grades = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Grades"))
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Grades = require(Shared:WaitForChild("Grades"))
+local GridFit = require(Shared:WaitForChild("GridFit"))
 
 local Ui = {}
 
@@ -53,14 +55,14 @@ export type Bar = { frame: Frame, fill: Frame, set: (share: number, color: Color
 export type Row = { button: TextButton, stripe: Frame, title: TextLabel, detail: TextLabel, value: TextLabel }
 export type Window = { frame: Frame, header: Frame, title: TextLabel, close: TextButton, body: Frame }
 
-local ROW_HEIGHT = 52
+local ROW_HEIGHT, STACKED_HEIGHT = 52, 72
 local VALUE_WIDTH = 112
+local DETAIL_LINE = 18
 local HEADER_HEIGHT = 44
 local TAPE_HEIGHT = 4
 local CHIP_HEIGHT, CHIP_GAP = 34, 6
--- A color sequence holds 20 points at most, and each stripe takes two. Eight stay well under that: one point too
--- many would stop every window from opening.
-local STRIPES = 8
+-- How far apart the black stripes of the hazard tape are, how thick they are, in pixels, and how far they lean.
+local STRIPE_EVERY, STRIPE_WIDTH, STRIPE_LEAN = 20, 9, 35
 
 function Ui.gradeColor(grade: number): Color3
 	return Color3.fromHex(Grades.colors[grade] or Grades.colors[1])
@@ -156,21 +158,27 @@ end
 function Ui.tape(parent: Instance, height: number): Frame
 	local tape = Instance.new("Frame")
 	tape.Size = UDim2.new(1, 0, 0, height)
-	tape.BackgroundColor3 = Color3.new(1, 1, 1)
+	tape.BackgroundColor3 = Ui.colors.hazard
 	tape.BorderSizePixel = 0
-	local points: { ColorSequenceKeypoint } = {}
-	for index = 1, STRIPES do
-		local color = if index % 2 == 1 then Ui.colors.hazard else Ui.colors.ink
-		local from, to = (index - 1) / STRIPES, index / STRIPES
-		-- Each stripe ends just before the next begins, so the edge between them is sharp.
-		table.insert(points, ColorSequenceKeypoint.new(from, color))
-		table.insert(points, ColorSequenceKeypoint.new(if index == STRIPES then 1 else to - 0.001, color))
+	tape.ClipsDescendants = true
+	local made = 0
+	local function fill()
+		while made * STRIPE_EVERY < tape.AbsoluteSize.X + STRIPE_EVERY do
+			local stripe = Instance.new("Frame")
+			stripe.AnchorPoint = Vector2.new(0.5, 0.5)
+			stripe.Position = UDim2.new(0, made * STRIPE_EVERY, 0.5, 0)
+			-- Long enough that its ends stay outside the tape.
+			stripe.Size = UDim2.fromOffset(STRIPE_WIDTH, height * 2 + STRIPE_WIDTH)
+			stripe.Rotation = STRIPE_LEAN
+			stripe.BackgroundColor3 = Ui.colors.ink
+			stripe.BorderSizePixel = 0
+			stripe.Parent = tape
+			made += 1
+		end
 	end
-	local stripes = Instance.new("UIGradient")
-	stripes.Color = ColorSequence.new(points)
-	stripes.Rotation = 20
-	stripes.Parent = tape
+	tape:GetPropertyChangedSignal("AbsoluteSize"):Connect(fill)
 	tape.Parent = parent
+	fill()
 	return tape
 end
 
@@ -276,15 +284,23 @@ function Ui.row(parent: Instance, order: number): Row
 end
 
 -- Sets a row's three texts. Without a second line the name sits in the middle, and without a number the texts get
--- the whole width.
-function Ui.fillRow(row: Row, title: string, detail: string, value: string)
-	local width = if value == "" then -22 else -(VALUE_WIDTH + 28)
+-- the whole width. With `stacked`, for narrow lists, the number gets its own line below the others.
+function Ui.fillRow(row: Row, title: string, detail: string, value: string, stacked: boolean?)
+	local width = if value == "" or stacked then -22 else -(VALUE_WIDTH + 28)
+	if stacked ~= nil then
+		row.button.Size = UDim2.new(1, 0, 0, if stacked then STACKED_HEIGHT else ROW_HEIGHT)
+		row.value.AnchorPoint = Vector2.new(if stacked then 0 else 1, 0)
+		row.value.Position = if stacked then UDim2.fromOffset(12, 48) else UDim2.new(1, -10, 0, 0)
+		row.value.Size = if stacked then UDim2.new(1, width, 0, 18) else UDim2.new(0, VALUE_WIDTH, 1, 0)
+		row.value.TextXAlignment = if stacked then Enum.TextXAlignment.Left else Enum.TextXAlignment.Right
+	end
 	row.title.Text, row.detail.Text, row.value.Text = title, detail, value
 	row.detail.Visible = detail ~= ""
 	row.title.Position = UDim2.fromOffset(12, if detail == "" then 0 else 5)
 	row.title.Size = if detail == "" then UDim2.new(1, width, 1, 0) else UDim2.new(1, width, 0, 22)
 	row.detail.Position = UDim2.fromOffset(12, 28)
-	row.detail.Size = UDim2.new(1, width, 0, 18)
+	-- A screen that lets the second line wrap makes room for it.
+	row.detail.Size = UDim2.new(1, width, 0, if row.detail.TextWrapped then 3 * DETAIL_LINE else DETAIL_LINE)
 end
 
 -- Shows a row as picked, or back to normal.
@@ -355,11 +371,15 @@ function Ui.grid(parent: Instance, count: number, perRow: number, order: number)
 	grid.BackgroundTransparency = 1
 	grid.LayoutOrder = order
 	local layout = Instance.new("UIGridLayout")
-	layout.CellSize = UDim2.new(1 / perRow, -CHIP_GAP * (perRow - 1) / perRow, 0, CHIP_HEIGHT)
 	layout.CellPadding = UDim2.fromOffset(CHIP_GAP, CHIP_GAP)
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = grid
+	local function fit()
+		layout.CellSize = UDim2.fromOffset(GridFit.cell(grid.AbsoluteSize.X, perRow, CHIP_GAP), CHIP_HEIGHT)
+	end
+	grid:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 	grid.Parent = parent
+	fit()
 	return grid
 end
 

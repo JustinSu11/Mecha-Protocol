@@ -20,6 +20,12 @@ local Tablet = {}
 -- Both are set once the tablet is ready.
 local openForBuilder: ((copied: (BuildRules.Build) -> ()) -> ())? = nil
 local closePanel: (() -> ())? = nil
+local isShown = false
+
+-- Whether the tablet is on the screen.
+function Tablet.isOpen(): boolean
+	return isShown
+end
 
 -- Opens the archive over the builder. A copied build goes straight to `copied`.
 function Tablet.browse(copied: (BuildRules.Build) -> ())
@@ -180,6 +186,9 @@ function Tablet.start()
 	panel.Position = UDim2.fromScale(0.5, 0.5)
 	panel.Size = UDim2.fromScale(0.95, 0.9)
 	panel.Visible = false
+	panel:GetPropertyChangedSignal("Visible"):Connect(function()
+		isShown = panel.Visible
+	end)
 	local limit = Instance.new("UISizeConstraint")
 	limit.MaxSize = Vector2.new(900, 560)
 	limit.Parent = panel
@@ -311,7 +320,7 @@ function Tablet.start()
 			end
 			listed += 1
 			local row = Ui.row(rows, order)
-			Ui.fillRow(row, item.title, item.detail, item.value)
+			Ui.fillRow(row, item.title, item.detail, item.value, gui.AbsoluteSize.X < NARROW)
 			-- The top three of the week stand out.
 			local isTop = item.fromBoard and order <= 3
 			row.stripe.BackgroundColor3 = if isTop then Ui.colors.hazard else Ui.colors.line
@@ -327,6 +336,13 @@ function Tablet.start()
 		end
 		pick(nil)
 	end
+
+	-- A turned phone gets the other kind of row.
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		for _, row in shown do
+			Ui.fillRow(row, row.title.Text, row.detail.Text, row.value.Text, gui.AbsoluteSize.X < NARROW)
+		end
+	end)
 
 	local function load(...: unknown)
 		if busy then

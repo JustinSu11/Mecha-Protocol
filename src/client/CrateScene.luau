@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local AlertLayout = require(Shared:WaitForChild("AlertLayout"))
 local Crates = require(Shared:WaitForChild("Crates"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local Parts = require(Shared:WaitForChild("Parts"))
@@ -25,6 +26,9 @@ local DECK_BELOW = 20
 local BAR, TAPE = 46, 5
 -- How long the flash of the grade's color takes to fade, in seconds.
 local FLASH = 0.5
+-- On a short screen the camera stands this much farther back and looks down by this angle, in radians. That keeps the
+-- crate above the name of the part.
+local SHORT_BACK, SHORT_DOWN = 1.2, 0.16
 
 -- One of the two dark bars, with its words in the middle.
 local function addBar(parent: Instance, atTop: boolean, words: string, size: number): TextLabel
@@ -160,7 +164,12 @@ function CrateScene.play(id: string, best: string)
 	ProximityPromptService.Enabled = false
 	camera.CameraType = Enum.CameraType.Scriptable
 	local away = front * (crateSize.Magnitude + SPREAD) + Vector3.yAxis * crateSize.Y * 0.4
-	camera.CFrame = CFrame.lookAt(middle + away, middle)
+	if camera.ViewportSize.Y < AlertLayout.SMALL then
+		local from = CFrame.lookAt(middle + away * SHORT_BACK, middle)
+		camera.CFrame = from * CFrame.Angles(-SHORT_DOWN, 0, 0)
+	else
+		camera.CFrame = CFrame.lookAt(middle + away, middle)
+	end
 	hide(mech, true)
 	crate:PivotTo(landed + Vector3.yAxis * FALL_FROM)
 	crate.Parent = workspace

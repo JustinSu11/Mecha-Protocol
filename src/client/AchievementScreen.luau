@@ -11,7 +11,8 @@ local Ui = require(script.Parent:WaitForChild("Ui"))
 local AchievementScreen = {}
 
 local REFRESH_EVERY = 0.2
-local ROW_HEIGHT = 84
+-- With the goal on one line, and where the reward sits then.
+local ROW_HEIGHT, REWARD_AT, GOAL_LINE = 84, 47, 18
 
 function AchievementScreen.start()
 	local player = Players.LocalPlayer
@@ -19,16 +20,19 @@ function AchievementScreen.start()
 	local summary = Ui.card(menu.panel, 1)
 	local rows: { [string]: Ui.Row } = {}
 	local bars: { [string]: Ui.Bar } = {}
+	local rewards: { [string]: TextLabel } = {}
 	for order, item in Achievements.list do
 		local row = Ui.row(menu.panel, 10 + order)
 		row.button.AutoButtonColor = false
-		row.button.Size = UDim2.new(1, 0, 0, ROW_HEIGHT)
+		-- Goals have to be readable in full, so long ones take more lines.
+		row.detail.TextWrapped = true
+		row.detail.TextTruncate = Enum.TextTruncate.None
+		row.detail.TextYAlignment = Enum.TextYAlignment.Top
 		local bar = Ui.bar(row.button, Ui.colors.rust)
 		bar.frame.AnchorPoint = Vector2.new(0, 1)
 		bar.frame.Position = UDim2.new(0, 12, 1, -8)
 		bar.frame.Size = UDim2.new(1, -22, 0, 8)
 		local reward = Ui.label(row.button, `Gives: {Achievements.describe(item)}`, 14, Ui.fonts.strong)
-		reward.Position = UDim2.fromOffset(12, 47)
 		-- Stops short of the percentage at the right.
 		reward.Size = UDim2.new(1, -140, 0, 18)
 		reward.TextColor3 = Ui.colors.scrap
@@ -36,6 +40,7 @@ function AchievementScreen.start()
 		reward.TextTruncate = Enum.TextTruncate.AtEnd
 		rows[item.id] = row
 		bars[item.id] = bar
+		rewards[item.id] = reward
 	end
 
 	local function refresh()
@@ -56,6 +61,9 @@ function AchievementScreen.start()
 				`{UiText.number(count)} of {UiText.number(item.goal)} {Achievements.FEATS[item.feat]}`,
 				if isDone then "DONE" else `{math.floor(UiText.share(count, item.goal) * 100)}%`
 			)
+			local extra = math.max(0, math.ceil(row.detail.TextBounds.Y) - GOAL_LINE)
+			row.button.Size = UDim2.new(1, 0, 0, ROW_HEIGHT + extra)
+			rewards[item.id].Position = UDim2.fromOffset(12, REWARD_AT + extra)
 			row.title.TextColor3 = if isDone then Ui.colors.good else Ui.colors.bone
 			row.value.TextColor3 = if isDone then Ui.colors.good else Ui.colors.dim
 			row.stripe.BackgroundColor3 = if isDone then Ui.colors.good else Ui.colors.line

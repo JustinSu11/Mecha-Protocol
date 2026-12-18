@@ -33,18 +33,11 @@ Thank you for all 252 models, and for the thorough repro steps. Everything in yo
 
 Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achievements, the week of the last leaderboard reward, color schemes and an ID for each archive upload. On 2026-12-18 they also told me to do what I think is best during this run. Under that I added upload times, reports, the death count, finishes, the last 5 weeks a player scored in and which way each part of a build is turned. Old saves and records still open.
 
-**1. Retest the phone text:**
-
-- A squad that wins now shows as "NAME's squad wins" on phones, with the first name only.
-- The warning is now "Above the 2500 Power limit". It also shows next to weekly news, but not in practice on a phone held sideways.
-- With weekly news, a phone held sideways now only shows the timer, the warning and the payouts, like an upright one.
-- Please also check the "Squad:" line in Trio with two names of 20 characters, upright, and tell me how wide it gets.
-
 **2. Test real saving in Studio.** Justin said on 2026-12-18 that no separate test account is needed, because you can test in Studio. Danny already approved temporary save testing. If Danny only meant that with a test account, show them this line first.
 
-- Turn on Studio API access for the test and use the account that Studio is signed in with. Turn it off again afterwards.
-- Earn Scrap and XP, change the paint and a build, and open and buy a crate. Stop, start again, and check that all of it is still there.
-- Note that account's saved values first, and tell me what the test changed. Don't delete any saves.
+- **Use simulated players for it.** As far as I know, the players in a Studio test with a server and clients get made-up negative IDs, such as -1. Please print `UserId` in one to check. Saves are stored under `player_<UserId>`, so a negative ID is a test player and no real save is touched.
+- If the ID is negative, tell Danny that and ask whether it counts as the test account they approved. If it isn't, stop and tell me. Don't use a real account without Danny's go-ahead.
+- Then turn on Studio API access, earn Scrap and XP, change the paint and a build, and open and buy a crate. Stop, start again, and check that all of it is still there. Turn access off again afterwards.
 
 **11. Step sound:** steps now play `ReplicatedStorage.Footstep` on their own as soon as it exists. It has to be a `Sound`. The code sets its volume and how far it carries, and keeps its own speed. Until then a stand-in plays: Roblox's own landing sound at 0.4 speed. Your WAV still needs the upload that Danny has to approve.
 
@@ -66,20 +59,21 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 **29. Finish the modular map.** Thank you for the conversion. `MapPieces` now fills in signs with `NumberFrom` and parts with `ColorFrom`, with the rules from your report. Pieces inside another piece can also use the numbers and colors of the outer one.
 
-- Please retest the real copies on all three levels: the 163 signs, the 1,080 colored parts and one match each.
-- Then ask Danny before you change the shared place. After that, item 13 can follow.
+- The real copies passed your check on all three levels, thank you. Only the shared place is left. Ask Danny before you change it. After that, item 13 can follow.
 
-**31. Look over the new screens.** Justin said on 2026-12-18 that the UI felt like a skeleton, so every screen is getting one shared look: steel plates, rust orange, hazard tape. See "Look of the screens" in the design doc. I can't see any of it from here, so your eyes are the test. The build screen is item 32.
+**31. Retest the screens.** Thank you for the review, the exact pixels made these easy to fix. I still can't see any of it from here.
 
-- **Menu windows, in `dev` now:** Shop with its Parts, Crates and Black Market tabs, Fuse parts, Achievements and Travel. Please open each one on a desktop, the Galaxy A06 upright (359×718) and on its side (705×338), and tell me about anything cut off, overlapping, unreadable or plain ugly. A screenshot of each helps most.
-- Things I most expect to be wrong: the hazard tape under each heading (it should be slanted yellow and black stripes), the Scrap total in the Shop heading next to CLOSE, long part names in rows, and whether the text boxes at the top of each window are as tall as their words.
-- The buttons at the left edge kept their size and places, so the phone measurements from before should still hold. Tell me if they don't.
-- **The match HUD, alerts, crosshair, Leave mech button and spectator bar** have the new look too. The HUD is a plate with one colored line per fact, a bar under the Power line with a mark at 25%, and a bar under the level line. The words are the same as before, and the type is narrower than it was, so the widths you measured should only have gone down.
-- **Heights are the risk.** On phones the heading is 19 px and the other lines 17 px, which should make the plate about as tall as before, but I could not measure it. Please repeat your two tightest checks on the A06 on its side: the alert with 20 capital Ws in practice, and the four-line match results. Tell me how many pixels the alert clears the crosshair by now.
-- Please also check that the bars are as wide as the text above them, that the rust edge at the left of the plate is as tall as the plate, and that the red cross of the crosshair is centered on the aim spot.
-- **The tablet** is now a window with the same heading and hazard tape, four tabs across the top, rows with a name, the uploader and the copies or score, and a text box at the right that names the picked build. The top three of the week are yellow. Please check both columns on the A06 upright, where they are narrowest, and that a build name with `<` or `&` in it shows as typed.
-- **Opening a crate** now has a dark bar at the top with the crate's name and one at the bottom with "TAP ANYWHERE TO SKIP". When the crate splits, the screen flashes in the grade's color and the best part's name and grade appear in big letters under the crate. Please check that the words don't cover the crate, on a desktop and on the A06 on its side, and that the flash is quick and not harsh.
-- **Fights give feedback now.** When your hits land, four slanted rust marks show around the crosshair for a moment and a count such as "+120" adds up next to it. When your mech is hit, the edges of the screen flash red, harder for bigger hits. Under 40% Power the edges pulse slowly until the mech is repaired or explodes. Please check all three in a fight, and tell me if the red is too strong, hides the touch buttons or stays on after the match.
+- **Fight HUD:** on a phone held sideways the plate now sits in the top left corner during a fight. Please check that it clears the crosshair, the damage count and Leave mech.
+- **Lines on an upright phone** wrap inside the screen now, such as the squad line with two names of 20 Ws. Check that the plate isn't narrower than its words.
+- **Practice on an upright phone** uses the short text and makes alerts wait during match results, like one held sideways. Alerts there no longer wait behind the weekly payouts, because those only show outside of practice.
+- **Alerts on a phone held sideways** moved up 4 px. The outlines shouldn't touch the crosshair anymore.
+- **Open windows and the tablet** hide the HUD on phones. Bigger screens keep only the first line. Check that it stays clear of the window.
+- **Kinds of part in Crates** should sit on one line at every width, and the other grids should look as before: grades in the shop and finishes in the builder.
+- **Tablet rows on an upright phone** put the copies or score on a third line. Turn the phone with the tablet open too.
+- **Achievements** wrap long goals and grow only those rows.
+- **Hazard tape** is now made of slanted bars inside a clipped strip. Check that no bar sticks out of it, and that it looks right in the build mode and the crate scene.
+- **Spectator bar:** it now starts with LEAVE, so a long name can only cut off itself.
+- **Crate scene on a phone held sideways:** the camera stands farther back and looks lower. Tell me how many pixels are between the crate and the part's name, and between the crate and the bar at the top.
 
 **32. Playtest the new build mode.** Justin said on 2026-12-18 that the building mode was poor and asked for one like Robocraft's. The builder is rewritten: [DESIGN.md](DESIGN.md#build-mode) lists every control and what the screen shows. The rules behind it are tested, and every flow ran without an error against a stand-in for Roblox, but nobody has seen it in Studio. Please open the builder at a dock and try this on a desktop, the Galaxy A06 upright (359×718) and on its side (705×338). Screenshots help most.
 
