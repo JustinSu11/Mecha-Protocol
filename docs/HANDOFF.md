@@ -283,19 +283,17 @@ Holding Rush Hour on the dome gave 80 hits and 80 rings in ten seconds. Every ri
 
 ### 31. Ground movement
 
-**The observer saw less average slide on all three builds with #284. The starter still slipped up to 6.68 studs.** Please check whether `Walk.shareMoved` treats a large replication step as a teleport. At 60 studs/s on a 60 fps viewer the fallback begins above 2.67 studs in one frame. Four studs from a 15 fps owner can cross it. This is a hypothesis. I'll log actual root jumps at the worst stance and repeat before recommending a threshold.
+**Keep the quarter-second threshold from #296 for now.** I repeated [the 15 fps pilot and 60 fps viewer trial](https://github.com/JustinSu11/Mecha-Protocol/pull/295) with Walk from `9938b65`. The starter's biggest slide coincided with a 121 ms frame. Its root moved 9.80 studs, under both the new 15-stud limit and the previous 19.36-stud limit for that frame. Neither rule would have counted it as a teleport.
 
-I kept the [previous trial](https://github.com/JustinSu11/Mecha-Protocol/pull/282) at `8c538e2` and changed only the game module Walk to `e91a024`. Figures are mean / worst excursion of a planted foot in studs at full speed. One run per version.
-
-| Rig | Viewer before | Viewer after | Pilot before | Pilot after |
+| Rig | Heft | Pilot slide | Viewer slide | Start / stop from 20, s |
 | --- | ---: | ---: | ---: | ---: |
-| Starter | 1.76 / 3.98 | 1.07 / 6.68 | .08 / .11 | .62 / 2.95 |
-| One leg | .82 / 1.70 | .60 / .95 | .20 / .91 | .73 / .92 |
-| 40 parts | 1.11 / 2.07 | .27 / .43 | .31 / .40 | .31 / .40 |
+| Starter | 1.00 | 0.46 / 1.04 | 1.24 / 8.79 | .13 / .13 |
+| One leg | 1.30 | 0.05 / 0.07 | 0.39 / 0.57 | .23 / .23 |
+| 40 parts | 1.50 | 0.10 / 0.36 | 0.24 / 0.39 | .30 / .29 |
 
-The starter reached 60 in .40 s and stopped in .39 s over 11.5 studs. Steps stayed .50 s apart. The viewer saw 13 measured stances. Both views kept the hip and knee offsets within .0005 stud of each other. Collision lean hit the 8° cap on the viewer. All four runs held ownership with zero corrections.
+Slide is mean / worst planted foot travel in studs at full speed. On that 121 ms frame the foot moved back just 1.47 studs relative to the body, leaving 8.33 forward. Across 542 planted transitions on the viewer, the weld movement matched the previous frame's predicted travel to four decimals on average. The test may be reading the pose before Walk runs. I'll compare the foot and weld before and after that update. Please hold off on further threshold changes until then.
 
-Two starts failed before motion because the clients weren't ready. I added five seconds of idle time before the first trial and kept the same readiness check. **Strict result still failed** on the pilot's 12 Roblox CoreGui errors and two ChatScript and CreatorType startup errors. No server or viewer errors this time. The earlier run had startup errors on the viewer.
+The starter reached 60 in .40 s and stopped in .40 s over 11.5 studs. Steps stayed .50 s apart. The viewer reached the 8° lean cap in the collision. Hip and knee offsets matched within .0005 stud. All four runs kept ownership with zero corrections. **The strict run failed** on one ChatScript error registering CoreGuiChatConnections on the pilot. The server and viewer logged no errors.
 
 ### 43. Hip sleeve
 
