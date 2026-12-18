@@ -4,7 +4,8 @@ local PartPrices = require("../src/shared/PartPrices")
 local Parts = require("../src/shared/Parts")
 
 assert(PartPrices.buy("JunkCannon") == 320 and PartPrices.buy("SiegeCannon") == 24000)
-assert(PartPrices.buy("JunkFrame") == 160 and PartPrices.sell("JunkFrame") == 40 and PartPrices.sell("SiegeLeg") == 6000)
+assert(PartPrices.buy("JunkFrame") == 160 and PartPrices.sell("JunkFrame") == 40)
+assert(PartPrices.sell("SiegeLeg") == 6000)
 assert(PartPrices.buy("NoSuchPart") == nil and PartPrices.sell("NoSuchPart") == nil)
 for id, part in Parts.list do
 	local price, back = PartPrices.buy(id), PartPrices.sell(id)
