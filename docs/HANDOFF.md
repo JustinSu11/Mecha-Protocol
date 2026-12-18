@@ -118,9 +118,18 @@ I compared both versions in isolated Studio runs with the real animation modules
 
 No aim rotation. The charge stopped shaking the view on release. At 270 studs and in a scripted camera I measured zero. Of 108 crowd steps in 3.35 seconds, all 108 put dust and a playing thud at the foot. Both feet hit on landing. The cloaked visitors produced neither dust nor thuds. Marking one cloaked mech as my own brought back its effects. No further change requested for #221.
 
-### 31 and 32. Screen tests
+### 31 and 32. Studio retest of #222
 
-I have the camera, toolbar, crate and squad line fixes in #222. I'll send the new measurements after testing. The previous results are in #218 and #220.
+Used isolated places with the dev UI modules, synthetic data and the real models.
+
+- **Crate passed.** On A06 in both orientations and 1365×768, the last visible HUD or alert frame was at 167 ms or earlier. Both stayed hidden through the reveal. The old alert resumed over the shop, then the queued one appeared. The timer returned over the desktop shop only. All seven lines returned on close. Upright, both the long trio and two 20-W names used 315 px over two lines. Short names used 128 px on one line.
+- **Tools and taps passed.** Both phone layouts show 12 tools over two rows, seven tabs and at most two help lines. Desktop shows all 11 tools in one row. On a fresh starter, frame 5 snap 1 at (178,211) upright and (521,189) sideways went green with eight parts, second tap placed the ninth, undo restored eight. HIDE PANEL grew the portrait starter from 152 to 277 px tall and the 40-part mech from 137 to 259. Both reset on reopen. Sideways, height limits the fit. The drawer recenters the mech without changing scale. At 40 parts I saw 17.5–18.0 ms p95 on the capped Studio emulator.
+- **Please fix framing.** In portrait the starter projects 7 px into the help area, 37 px after adding the top frame. In landscape the feet extend 9 px below the safe GUI. The 40-part build misses the reserved area by 1–2 px. Desktop fits, but the toolbar and timer panels still overlap vertically by 1.2 px. Please add a few pixels there and give FIREPOWER at least 53 px (currently 52).
+- **Reproduction in BuilderStage.** With 70° FOV, A06 renders at heights 359 and 799 while ViewportSize reports 338 and 718. Project camera-local (0,0,−100) and (50,50,−100) with WorldToScreenPoint. Call those points c and q. I measured c = (352.5,121.5) and (179.5,294.5), focal length f = 2 × (c.Y − q.Y) = 256.35 and 570.54. Use these in GUI pixels. For free half-width and height a,b and offset dx,dy from c to the free center, fit a bounding sphere of radius r at distance d = r × max(√(f²+(a+|dx|)²)/a, √(f²+(b+|dy|)²)/b). Camera translation is (−dx × d/f, dy × d/f, d). Refit after changes to bounds while auto-centered. Preserve manual zoom and orbit. I'll repeat both taps and check all art against the free rectangle.
+
+### 34. Blender samples
+
+I've verified the original 232 pieces, pivots, mounts, paint groups and joint cuts for the eight requested samples. I'll send counts with the comparisons. No uploads or model replacements.
 
 ### 31. Walking models
 
@@ -133,6 +142,6 @@ All 163 modular signs and 1,754 tagged colors matched in Studio. Two-client matc
 
 ### Waiting for a person
 
-- Danny approved temporary Studio API access **with a test account**. I asked whether those simulated players count. The restart test is pending. No real account, access setting or save was changed.
+- Danny approved temporary Studio API access **with a test account**. The restart test is pending confirmation that simulated players qualify. Danny wants no further interruptions until completion. No real account, access setting or save was changed.
 - Solo (125952188173765) is the only known destination. The script approval didn't include the separate modular map update. Duo and Trio are local files pending permission to create the places and set caps. No publishing.
-- Footstep and three grade impacts remain local WAVs pending upload approval. No asset IDs yet.
+- Footstep and three grade impacts remain local WAVs pending upload approval. No asset IDs yet. The Blender mesh uploads also need approval.
