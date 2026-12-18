@@ -21,6 +21,16 @@ local OVERPRESSURE_SHARE = 1.15
 Passives.ANCHOR_HOLD = 1 / 0.7
 Passives.SECOND_WIND_AFTER = 10
 Passives.SECOND_WIND_SHARE = 0.25
+-- How fast a hop starts, in studs per second. At Roblox's usual gravity it goes about 15 studs up.
+Passives.SPRING_JUMP = 77
+Passives.BALANCE_TURN = 1.1
+Passives.CRUSH_SHARE = 1.1
+Passives.CRUMPLE_SHARE = 0.9
+local RAMJET_SHARE = 1.1
+-- How much faster than it can walk a mech has to move before its thrusters must be pushing it.
+local RAMJET_MARGIN = 3
+local DIG_IN_AFTER = 2
+local DIG_IN_SHARE = 0.9
 
 Passives.list = {
 	{
@@ -38,6 +48,12 @@ Passives.list = {
 		name = "Second wind",
 		text = "a broken shield comes back after 10 seconds at 25% strength, once per match",
 	},
+	{ name = "Spring", text = "the boost key makes the mech hop about 15 studs, even without thrusters" },
+	{ name = "Dig in", text = "10% less damage taken after standing still for 2 seconds" },
+	{ name = "Crush", text = "the mech's collisions deal 10% more damage" },
+	{ name = "Balance", text = "the mech turns 10% faster" },
+	{ name = "Crumple zone", text = "10% less collision damage taken" },
+	{ name = "Ramjet", text = "collisions deal 10% more damage while thrusters push the mech past its own speed" },
 } :: { Passive }
 
 local byPart: { [string]: Passive } = {}
@@ -75,7 +91,18 @@ function Passives.brace(forward: number): number
 	return if forward > BRACE_SPEED then BRACE_SHARE else 1
 end
 
--- The share of damage the first cannon shot deals. `idle` is how long the mech hasn't fired, or nothing if never.
+-- The share of collision damage a mech with Ramjet deals. Both are flat speeds: how fast it moves, and how fast its
+-- movement parts can carry it. The server can't see the boost key, but only thrusters get a mech past its own speed.
+function Passives.ramjet(speed: number, own: number): number
+	return if speed > own + RAMJET_MARGIN then RAMJET_SHARE else 1
+end
+
+-- The share of damage a mech with Dig in takes. `still` is for how long it has stood still.
+function Passives.digIn(still: number): number
+	return if still >= DIG_IN_AFTER then DIG_IN_SHARE else 1
+end
+
+-- The share of damage the first shot deals. `idle` is how long the mech hasn't fired, or nothing if never.
 function Passives.overpressure(idle: number?): number
 	return if not idle or idle >= OVERPRESSURE_AFTER then OVERPRESSURE_SHARE else 1
 end

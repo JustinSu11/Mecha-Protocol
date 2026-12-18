@@ -44,10 +44,22 @@ end
 -- The share of collision damage a mech takes.
 local function shareTaken(mech: Model): number
 	local root = mech.PrimaryPart
-	if not root or not MechHealth.hasPassive(mech, "Brace") then
-		return 1
+	local share = if MechHealth.hasPassive(mech, "Crumple zone") then Passives.CRUMPLE_SHARE else 1
+	if root and MechHealth.hasPassive(mech, "Brace") then
+		share *= Passives.brace(before[mech].velocity:Dot(root.CFrame.LookVector))
 	end
-	return Passives.brace(before[mech].velocity:Dot(root.CFrame.LookVector))
+	return share
+end
+
+-- The share of collision damage a mech deals.
+local function shareDealt(mech: Model): number
+	local share = if MechHealth.hasPassive(mech, "Crush") then Passives.CRUSH_SHARE else 1
+	local own = mech:GetAttribute("Speed")
+	if typeof(own) == "number" and MechHealth.hasPassive(mech, "Ramjet") then
+		local velocity = before[mech].velocity
+		share *= Passives.ramjet(Vector3.new(velocity.X, 0, velocity.Z).Magnitude, own)
+	end
+	return share
 end
 
 local function meansOf(striker: BasePart): Achievements.Means
@@ -85,8 +97,14 @@ local function touched(mech: Model, block: BasePart, other: BasePart)
 	otherHits[block] = now
 
 	local toward = line.Unit
-	local damage, otherDamage =
-		Damage.clash(part, otherPart, approach(mech, block, toward), approach(otherMech, other, -toward))
+	local damage, otherDamage = Damage.clash(
+		part,
+		otherPart,
+		approach(mech, block, toward),
+		approach(otherMech, other, -toward),
+		shareDealt(mech),
+		shareDealt(otherMech)
+	)
 	-- Both are worked out first, because a hit can destroy a mech.
 	damage *= shareTaken(mech)
 	otherDamage *= shareTaken(otherMech)
