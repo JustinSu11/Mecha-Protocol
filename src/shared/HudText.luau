@@ -30,6 +30,8 @@ export type State = {
 	-- Empty when nobody won.
 	winner: string,
 	fighter: Fighter?,
+	-- The damage their shield can still take in a practice arena. 0 without one, and outside of those.
+	practiceShield: number,
 	-- What the player took home from the match that just ended, if they were in it.
 	earned: Earned?,
 	-- The Scrap they have saved up.
@@ -63,7 +65,7 @@ local function unlocked(xp: number, earned: number): string
 	return text
 end
 
-function HudText.format(state: State): string
+local function describe(state: State): string
 	local time = clock(state.timeLeft)
 	local squads = `{state.ready} ready, {state.needed} needed\n`
 		.. (if state.isReady then "Your squad is ready" else "Your squad is not ready")
@@ -113,6 +115,11 @@ function HudText.format(state: State): string
 		return text .. unlocked(state.xp, earned.xp)
 	end
 	return ""
+end
+
+function HudText.format(state: State): string
+	local text = describe(state)
+	return if state.practiceShield > 0 then `{text}\nShield {state.practiceShield}` else text
 end
 
 -- What is happening and how long is left, for when there is little room.

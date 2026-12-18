@@ -95,6 +95,17 @@ Damage.hit(state, 2, 500)
 assert(not state.attached[2] and not Damage.restoreShield(state), "A lost shield part came back")
 assert(Damage.new(StarterKit.build).shield == 0)
 
+-- A new fight starts with a full shield that can come back again, but not without the part.
+Damage.renewShield(state)
+assert(state.shield == 0, "A lost shield part came back with the new fight")
+state = Damage.new({ shielded[1], shielded[2], shielded[3] })
+Damage.hit(state, 3, 300)
+Damage.restoreShield(state)
+Damage.renewShield(state)
+assert(state.shield == 300, "The last fight's damage carried over")
+Damage.hit(state, 3, 300)
+assert(Damage.restoreShield(state), "The last fight used up the second wind")
+
 -- Random fights: the attached parts always form one piece, and a fight ends in exactly one explosion.
 local heavy = LoadTestBuild()
 for _ = 1, 500 do

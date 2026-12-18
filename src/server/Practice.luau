@@ -43,6 +43,7 @@ local function update(mech: Model)
 		-- More than enough of both to restore any mech at once.
 		MechHealth.repair(mech, 1e5, 1e6)
 	end
+	MechHealth.newFight(mech)
 end
 
 -- Cuts a shot off where it would leave the shooter's practice arena. Returns nothing if it starts outside.

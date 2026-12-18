@@ -18,10 +18,14 @@ local function number(source: Instance, name: string): number
 	return if typeof(value) == "number" then value else 0
 end
 
+local function ownMech(player: Player): Instance?
+	local mechs = workspace:FindFirstChild("Mechs")
+	return mechs and mechs:FindFirstChild(tostring(player.UserId))
+end
+
 -- The player's own mech, while it is in a match.
 local function readFighter(player: Player): HudText.Fighter?
-	local mechs = workspace:FindFirstChild("Mechs")
-	local mech = mechs and mechs:FindFirstChild(tostring(player.UserId))
+	local mech = ownMech(player)
 	if not mech or mech:GetAttribute("InMatch") ~= true then
 		return nil
 	end
@@ -33,6 +37,11 @@ local function readFighter(player: Player): HudText.Fighter?
 		scrap = number(mech, "Scrap"),
 		repairing = mech:GetAttribute("Repairing") == true,
 	}
+end
+
+local function readPracticeShield(player: Player): number
+	local mech = ownMech(player)
+	return if mech and mech:GetAttribute("Practice") ~= nil then number(mech, "Shield") else 0
 end
 
 -- Whether the player stands in the elevator, where the choices and the countdown need the room.
@@ -120,6 +129,7 @@ function Hud.start()
 			mates = if typeof(mates) == "string" then mates else "",
 			winner = if typeof(winner) == "string" then winner else "",
 			fighter = fighter,
+			practiceShield = readPracticeShield(player),
 			earned = readEarned(),
 			bank = number(player, "Scrap"),
 			xp = number(player, "XP"),
