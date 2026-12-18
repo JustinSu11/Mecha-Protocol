@@ -16,7 +16,8 @@ local function show(phase: string, timeLeft: number, isReady: boolean, alive: nu
 	})
 end
 
-assert(show("Break", 155, false, 0) == "Next match in 2:35\n5 ready, 8 needed\nYour squad is not ready\nYour Scrap: 340")
+local pause = show("Break", 155, false, 0)
+assert(pause == "Next match in 2:35\n5 ready, 8 needed\nYour squad is not ready\nYour Scrap: 340")
 assert(show("Waiting", 0, true, 0) == "Waiting for more squads\n5 ready, 8 needed\nYour squad is ready")
 assert(show("Countdown", 9, true, 0) == "Launching in 0:09\n5 ready, 8 needed\nYour squad is ready")
 assert(show("Launch", 15, true, 0) == "Reaching the arena in 0:15")

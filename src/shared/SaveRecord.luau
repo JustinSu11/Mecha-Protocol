@@ -45,13 +45,15 @@ local function readSave(raw: unknown): Save?
 	end
 	local data = raw :: { [string]: unknown }
 	local owned, builds, selected = data.owned, data.builds, data.selected
-	local scrap, xp = data.scrap, data.xp
-	local version = data.version
-	if version == 1 then
-		version, scrap, xp = VERSION, 0, 0
-	end
+	-- Version 1 is the same without scrap and xp.
+	local isOld = data.version == 1
+	local scrap = if isOld then 0 else data.scrap
+	local xp = if isOld then 0 else data.xp
 	-- A newer version means this server is out of date, and saving would lose whatever was added.
-	if version ~= VERSION or type(owned) ~= "table" or type(builds) ~= "table" or type(selected) ~= "number" then
+	if data.version ~= VERSION and not isOld then
+		return nil
+	end
+	if type(owned) ~= "table" or type(builds) ~= "table" or type(selected) ~= "number" then
 		return nil
 	end
 	if type(scrap) ~= "number" or type(xp) ~= "number" or not isCount(scrap) or not isCount(xp) then
