@@ -379,6 +379,7 @@ A thruster pushes from the spot it is attached to, so an off-center one turns th
 
 - Speed comes from the number of working movement parts against total weight. Turn rate comes from how far apart they sit.
 - Players can mix types. The mech moves at the speed of its slowest type.
+- Climbing slows a mech down. Starting values for the speed left on a 45 degree slope: wheels 40%, legs 70%, tracks 80%. Hover pads and spider legs lose nothing. A mix climbs like its worst type, unless it has a spider leg.
 - Losing a movement part in a fight lowers speed. Losing all of them leaves the mech stuck but still able to shoot.
 - Arms and turrets on joints aim at the crosshair on their own, within the joint's range of motion. Starting values: a weapon fixed to the body reaches 45 degrees from straight ahead, one behind a hinge 90, and one behind a ball joint 135. The best joint counts, and joints don't add up. Past 45 degrees, a gun doesn't fire while its barrel would end inside another part of its own mech.
 - Controls are the same for every mech and every device: move, aim, fire, repair, one ability.
@@ -485,7 +486,7 @@ Some parts have a passive: a small effect that works on its own. For example, a 
 - The builder and the store show what each passive does, and the builder says when a second copy adds nothing.
 - The server decides when a passive triggers.
 
-Cloak, Brace and Overpressure are built. Anchor, Grip and Second wind wait for knockback, slower climbing and shields, which the game doesn't have yet. Overpressure counts the time since the mech fired any weapon, and only one cannon shot gets the bonus.
+Cloak, Brace, Overpressure and Grip are built. Anchor and Second wind wait for knockback and shields, which the game doesn't have yet. Overpressure counts the time since the mech fired any weapon, and only one cannon shot gets the bonus.
 
 First ideas to tune in playtests:
 

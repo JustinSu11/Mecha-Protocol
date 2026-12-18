@@ -29,6 +29,7 @@ Passives.list = {
 		job = "Cannon",
 		text = "the first cannon shot after 5 seconds without firing deals 15% more damage",
 	},
+	{ name = "Grip", job = "SpiderLeg", text = "no speed loss on steep heaps" },
 } :: { Passive }
 
 function Passives.of(id: string): Passive?

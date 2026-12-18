@@ -30,6 +30,8 @@ export type Part = {
 	thrust: number?,
 	-- Glides instead of gripping the ground, so the mech can spin freely.
 	hover: boolean?,
+	-- Movement parts only: the share of its speed it keeps on a 45 degree slope. All of it without one.
+	climb: number?,
 	-- The share of a spin that is left with this part on. Only one counts.
 	steady: number?,
 	mount: Face?,
@@ -108,6 +110,7 @@ local list: { [string]: Part } = {
 		size = { 12, 50, 16 },
 		speed = 60,
 		carry = 120,
+		climb = 0.7,
 		mount = "Top",
 		snaps = {},
 	},
@@ -134,6 +137,7 @@ local list: { [string]: Part } = {
 		size = { 10, 24, 24 },
 		speed = 110,
 		carry = 60,
+		climb = 0.4,
 		mount = "Top",
 		snaps = {},
 	},
@@ -147,6 +151,7 @@ local list: { [string]: Part } = {
 		size = { 14, 20, 48 },
 		speed = 45,
 		carry = 200,
+		climb = 0.8,
 		mount = "Top",
 		snaps = {},
 	},

@@ -27,6 +27,7 @@ end
 -- Tells MechDrive how this mech moves. Call it again whenever the mech loses parts.
 function MechAssembly.setStats(mech: Model, stats: MechStats.Stats)
 	mech:SetAttribute("Speed", stats.speed)
+	mech:SetAttribute("Climb", stats.climb)
 	mech:SetAttribute("TurnRate", stats.turnRate)
 	mech:SetAttribute("Push", toVector(stats.push))
 	mech:SetAttribute("Spin", stats.spin)
