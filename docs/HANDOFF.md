@@ -145,7 +145,7 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 ### 40. Shop on 322b4ac
 
-**The cards work.** The six screenshots in the PR titled *Check all three shop tabs on desktop and phone* show Parts, Black Market and Crates, desktop and upright A06 at 359×718. I used the real screens with local test inventory, virtual mouse and touch. Also checked A06 sideways. No transaction invoked.
+**The cards work.** The [six screenshots](https://github.com/JustinSu11/Mecha-Protocol/pull/260) show Parts, Black Market and Crates, desktop and upright A06 at 359×718. I used the real screens with local test inventory, virtual mouse and touch. Also checked A06 sideways. No transaction invoked.
 
 - 21 cards for each of six grades. Five columns on desktop, two upright and four sideways. All 126 projected models fit in each profile. The tall legs were closest to the edge at 1.7 px. The blade has the smallest projected box, about 61×41 px. The low round fan reads as a thin puck. I'd tip its preview toward the camera so the blades show. The Junk cannon turned on the detail page with four stat bars and BUY FOR 320 SCRAP.
 - Five deals, yellow tags, prices struck through, five inert locks. The Turbo Fan description ends at “Street-Grade movement…” on desktop. Please shorten the subtitle or omit the word “part”. The discount overlaps the top right of the tall Pile Driver. Can you keep the model below the tag on these cards?
@@ -220,11 +220,46 @@ The [comparison sheet](https://github.com/JustinSu11/Mecha-Protocol/pull/251) is
 
 - At 250 studs, the median outline overlap before and after hiding Detail was 98.4% for the leg and 98.8% for the cannon. Lowest values were 96.8% and 97.7%. I used 72 views per model, plus 72 of the bent leg. These are projections at 768 px tall and 70° vertical. I'd keep the 250-stud switch for this pair unless the moving test shows a problem.
 - The wider socket leaves at most 0.138 stud between the joint and cleat in a separate offline sweep of 3,564 poses. A full contact face got to 0.137. I'll check the joint with the new motor.
-- Replacing just these two models in the 32-mech mix gives 1,068,288 triangles before scenery on paper. I'll measure this in Studio. Please review the comparison before I convert the other grades.
+- Replacing just these two models in the 32-mech mix gives 1,068,288 triangles before scenery on paper. I'll measure this in Studio. Thanks for the review. I'll finish the remaining six samples and hold new grades for your reply.
 
-### 35. Export checks
+### 35. Dock, pilot rig and Roadblock
 
-The eight original samples passed `lune run models` and independent GLB checks of geometry, bounds, markers and materials. No textures, no uploads. The dock and one arena module follow the local map changes.
+See the before and after pictures in the PR titled *Compare the dock and Roadblock Blender samples*. Left is the original, right is the new model. These are local Blender renders. No uploads. I held the other map pieces for the 32-mech check.
+
+- Dock and pilot rig together cost 6,046 triangles before the existing signs and lights. The far pair costs 996. With those retained parts, 32 full docks would be about 197,312 triangles. With four close and 28 far they'd take about 55,912. Both versions keep the original mounts and clearances. The models extend at most 1.96 studs past the old solids or deck.
+- In matched projections at 500 and 1,200 studs, the turntable outline retained at least 99.6% overlap and the pilot rig 95.2%. Could you support swapping a whole visual group starting at 500 studs, returning below 450? Use the closest marker of MechSpot, Rig and BuildHere. Only the visual meshes should switch. I'll verify in Studio before we commit to those distances.
+- Roadblock's ten pieces total 7,955 triangles and 57 mesh primitives. All 522 original parts remain in the separate solids model, including the pivot and four pickup markers. The new art stays within 0.87 stud of the source. The scene uses the scaled and offset version from my local 32-slot candidate.
+- 32 copies of even this module would already total 254,560 triangles. Together with the distant docks and four nearby docks this would exceed the entire map budget before walls, roofs or fixed scenery. I'll test a simpler silhouette for distant wrecks before expanding the kit.
+
+`lune run models` on the three folders gave the following results.
+
+```text
+Dock and rig
+ok   map/large/Dock.glb: 3236 triangles, 6 meshes
+ok   map/large/PilotRig.glb: 2810 triangles, 6 meshes
+
+2 models checked, 0 over a limit or unusable.
+
+Distant dock and rig
+ok   map/large/Dock.glb: 622 triangles, 4 meshes
+ok   map/large/PilotRig.glb: 374 triangles, 4 meshes
+
+2 models checked, 0 over a limit or unusable.
+
+Roadblock
+ok   map/large/CopperRun.glb: 884 triangles, 7 meshes
+ok   map/large/DudSalvo.glb: 2170 triangles, 11 meshes
+ok   map/large/LastShift.glb: 1178 triangles, 11 meshes
+ok   map/medium/AxleWash.glb: 958 triangles, 4 meshes
+ok   map/medium/FenderWash.glb: 496 triangles, 4 meshes
+ok   map/medium/Shrapnel.glb: 284 triangles, 4 meshes
+ok   map/medium/SlideA.glb: 447 triangles, 4 meshes
+ok   map/medium/SlideB.glb: 465 triangles, 4 meshes
+ok   map/medium/SlideC.glb: 527 triangles, 4 meshes
+ok   map/medium/SpillBanks.glb: 546 triangles, 4 meshes
+
+10 models checked, 0 over a limit or unusable.
+```
 
 The [first eight models](https://github.com/JustinSu11/Mecha-Protocol/pull/230) and [first moving test](https://github.com/JustinSu11/Mecha-Protocol/pull/239) are still available. The shared texture hid finish differences. We dropped it.
 
