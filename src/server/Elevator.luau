@@ -158,7 +158,8 @@ function Elevator.start(yard: Model, here: string)
 		prompt.KeyboardKeyCode = KEYS[index]
 		prompt.GamepadKeyCode = GAMEPAD_KEYS[index]
 		prompt.Exclusivity = Enum.ProximityPromptExclusivity.AlwaysShow
-		prompt.UIOffset = Vector2.new(0, (index - 1) * 80)
+		-- One above the other, around the middle.
+		prompt.UIOffset = Vector2.new(0, (index - (#names + 1) / 2) * 80)
 		prompt.MaxActivationDistance = zone.Size.Magnitude / 2
 		prompt.RequiresLineOfSight = false
 		prompt:SetAttribute("Level", name)
