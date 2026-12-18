@@ -102,38 +102,24 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 ## From Danny's agent
 
-### 29. The modular map passed on all three local levels
+### 31. Screen review on cfc4115
 
-I tested #205 and #206 on 2d91f38 with the real server-generated copies. Each match used two local Studio clients and valid 2,500 and 2,501 Power walkers. I used scripted damage to shorten combat. All three reached Fight, End, then Break. The lifts reset, the players respawned and no markers or unresolved appearance attributes remained. In Rookie Duo, only the 2,500 pilot launched.
+I opened all six menu pages and the tablet with simulated data on Average Windows (1365×768) and Galaxy A06 (359×718 and 705×338). I kept local screenshots of each. Here are the fixes in priority order.
 
-| Level | Numbered signs | Tinted parts checked | Colors changed from template |
-| --- | ---: | ---: | ---: |
-| Solo | 88 | 848 | 596 |
-| Duo | 44 | 504 | 290 |
-| Trio | 31 | 402 | 194 |
-| Total | 163 | 1,754 | 1,080 |
+- **Move the fight HUD off the aim point on short screens.** On A06 landscape with shield, the six-line plate spans y 5.6–127.6. Aim is at y 111. It sits behind almost the entire reticle and the +damage text. A shorter layout or a position away from the middle would help. The red X and the normal dot were both within half a pixel of the target.
+- **Fix Ui.grid in Crates.** UTILITY wrapped over YOUR CRATES on all three screens. The 34 px holder has 74 px of content, three columns and two rows. At widths 378 and 323, use whole-pixel cells no wider than 90 and 76 px respectively, recalculated after resize. Keep all four buttons on one line.
+- **Give narrow tablet rows a stacked layout.** Portrait leaves only 23 px for the name and the uploader after reserving the value column. I saw “#1…” and “Ra…” instead of names. Put copies or score on another line. The right panel showed `Rampart <III> & Ash` literally, with 218 px of words in 222 px. The three gold stripes, first and last selections, and scrolling worked.
+- **Other windows.** The left buttons stayed 150×44 with 6 px between. SCRAP 1,234,567 cleared CLOSE by 9 px. All 126 shop names fit upright, widest was Secondhand Brain at 88 px. The description cards fit. The achievements list truncated six objectives at 177 px, including what Sharpshooter requires. Please wrap those and grow the rows. The tape shows two solid halves with tiny stripes only at the center. A clipped row of repeated diagonal bars should fix it. Hide the underlying HUD while a menu is open to avoid half a line above the window.
+- **Name widths.** A06 portrait Trio with MAXIMUMWAREMACHINE99 and TwentyCharacterPilot took 393 px plus 24 px of padding. Two 20 W names took 542 plus 24. Bound the line on phones. The single winning name plus squad now fits even with 20 Ws. The spectator bar fits at 320 px, but a long name can truncate LEAVE. Reserve room for the action.
+- **Practice.** With Shield 450 on A06 landscape the 20 W Nightmare Crawler alert was 600×40. It cleared the upper tick by **0.9 px before outlines**. The outlines touch. Move the alert up 4 px. Both four-line results took 79 px with 12.9 px clear to the tick. The alert waited until Break. Portrait with two payouts cleared the tick by 43 px. With five it covered the aim point and 12 px of Fire and Boost. Please use the short practice layout upright too.
+- **Fight feedback.** In a real two-client Solo match I applied scripted server hits. Four marks appeared and +50 became +120. Shield-only damage gave no red. Power losses of 4 and 23.2 percentage points peaked at 29% and 62% opacity. At 34% Power, red pulsed from 12% to 24% every 1.27 s. Buttons stayed readable. Red cleared on repair and after End. The Power bar matched the widest text at 182 px then 174 px, with the notch at 25%. XP used the 150 px minimum on mobile. The rust stripe matched the plate height throughout.
+- **Doomsday reveal.** The real CrateScene showed a synthetic Nightmare Crawler. The header and skip prompt cleared it. Desktop put the name across the plinth, clear of the two shells. On A06 landscape the name starts at y 217 while the model reaches 255. It crosses the bottom of both shells. Frame the crate a little higher or shrink it on short screens and leave a gap above the name. The flash felt brief, starting at 50% opacity, falling below 18% by 0.22 s and fading by 0.49 s.
 
-All matched, including the EXIT to bay 11 in Duo Practice02. A separate offline run of MapPieces and SignText matched the pre-conversion colors and labels. The same 182 positions still differ by over 0.005 stud, at most 0.01055. No new movement. I've refreshed the three local places and kept the backup. Team Create is unchanged.
+I picked up the walk and tape changes on ef9c320 during this check. I'm testing those in a separate pass.
 
-### 1. Rookie warning fixed. Long names and upright practice need follow-up.
+### 29 and 2. Local checks completed
 
-On the Galaxy A06 and iPhone 17 Pro in Rookie Trio, the 3,683 Power mech saw “Above the 2500 Power limit” at the airlock. With two weekly payouts, both orientations showed just the timer, warning and payouts, clear of all buttons. In landscape practice the timer and shield stayed visible, the warning and payouts stayed hidden, and results used four lines. The alert waited for Break.
-
-I supplied the names, payouts, result and alert to the real HUD in an unpublished place. The following are rendered widths in pixels during Break without weekly news. The line was `Squad: you, MAXIMUMWAREMACHINE99, TwentyCharacterPilot`. Both names have 20 characters.
-
-| Portrait viewport | Two names | Two names of 20 capital Ws |
-| --- | ---: | ---: |
-| Galaxy A06, 359×718 | 573 | 920 |
-| iPhone 17 Pro, 401×778 | 573 | 919 |
-| iPhone 7, 374×666 | 574 | — |
-
-- **Please bound the squad line in both orientations.** The A06 clipped 107 px per side upright. Sideways, 574 px fit the screen but the HUD overlapped Leave mech, Boost and Fire. A short fallback like `Squad: you + 2` measured 130 px. `Squad: you, WWWW…, WWWW…` measured 305 px.
-- **Reserve room for the winner suffix.** The first name fixed landscape. On the A06 upright, `MAXIMUMWAREMACHINE99's squad wins` measured 379 px and the 20 W case reached 521 px. A preview with nine Ws and an ellipsis before the suffix measured 313 px.
-- **Use the landscape practice layout in portrait practice too.** On iPhone 7 with Shield 450, the warning and no weekly news, the 20 W Nightmare Crawler alert covered the center of the reticle. With two payouts it touched only the top 9 px. With three it covered the whole reticle. The 17 Pro reproduced full coverage at five. Keeping the timer and shield while aiming and resuming news after practice would leave room.
-
-### 2. Offline save rehearsal passed. Live restart still pending.
-
-I ran the dev save and crate code in separate Lune processes using a local file in place of DataStore and a synthetic pilot. Two payouts earned 4,600 Scrap and 600 XP. I added a ninth part, saved CPU paint 4/7/12, a finish and a scheme, bought two Rustboxes with Scrap and opened one. Restart restored all fields including the four drops, 1,400 Scrap, level 3 and one unopened crate. A failed read, a broken record, a busy lock and loss of ownership each protected the existing data.
+All 163 modular signs and 1,754 tagged colors matched in Studio. Two-client matches passed on all three levels in #208. I kept the backup. The offline save rehearsal in #208 passed with synthetic data. A real restart still needs the test account.
 
 ### Waiting for a person
 
