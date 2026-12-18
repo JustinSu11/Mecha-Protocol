@@ -32,8 +32,12 @@ assert(rich and rich.save.scrap == 120 and rich.save.xp == 240)
 local old = stored(record.save) :: { [string]: unknown }
 old.version, old.scrap, old.xp = 1, nil, nil
 local oldStatus, upgraded = SaveRecord.open({ save = old }, "A", 1000)
-assert(oldStatus == "ok" and upgraded and upgraded.save.version == 2 and upgraded.save.owned.JunkLeg == 50)
+assert(oldStatus == "ok" and upgraded and upgraded.save.version == 3 and upgraded.save.owned.JunkLeg == 50)
 assert(upgraded.save.scrap == 0 and upgraded.save.xp == 0)
+
+old.version, old.scrap, old.xp = 2, 120, 240
+oldStatus, upgraded = SaveRecord.open({ save = old }, "A", 1000)
+assert(oldStatus == "ok" and upgraded and upgraded.save.version == 3 and upgraded.save.scrap == 120)
 
 -- Damaged saves are refused, never replaced with a new one.
 local function broken(name: string, change: ({ [string]: unknown }) -> ())
@@ -46,7 +50,7 @@ for name, value in { text = "hello", number = 5, empty = {} } do
 	assert(SaveRecord.open(value, "A", 1000) == "broken", `Opened {name} as a save`)
 end
 broken("a newer version", function(data)
-	data.version = 3
+	data.version = 4
 end)
 broken("negative Scrap", function(data)
 	data.scrap = -1
