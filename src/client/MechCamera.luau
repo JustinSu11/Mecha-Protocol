@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local StarterPlayer = game:GetService("StarterPlayer")
 local CameraBoom = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CameraBoom"))
+local LiftView = require(script.Parent:WaitForChild("LiftView"))
 
 local MechCamera = {}
 
@@ -31,6 +32,10 @@ local function wallParams(): RaycastParams
 		if player.Character then
 			table.insert(ignored, player.Character)
 		end
+	end
+	-- The ground a lift comes up through isn't cut open.
+	for ground in LiftView.ground do
+		table.insert(ignored, ground)
 	end
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude

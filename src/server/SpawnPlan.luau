@@ -1,27 +1,67 @@
 --!strict
--- Points are numbered consecutively around the arena, starting at 1.
+-- Picks where the lifts come up: random places, with every squad about equally far from the one nearest to it.
 local SpawnPlan = {}
 
-function SpawnPlan.choose(total: number, count: number): { number }
-	assert(total >= 0 and total % 1 == 0, "Expected a nonnegative whole number of spawn points")
-	assert(count >= 0 and count <= total and count % 1 == 0, "Expected one available point per squad")
-	local points: { number } = {}
-	if count == 0 then
-		return points
-	end
+export type Spot = { x: number, z: number }
 
-	-- Rounding cumulative distances distributes the remainder across the ring.
-	local offset = math.random(0, total - 1)
-	for i = 0, count - 1 do
-		points[i + 1] = (offset + math.floor(i * total / count)) % total + 1
-	end
+-- A squad's nearest neighbor is at most this many times as far away as any other squad's.
+SpawnPlan.EVENNESS = 1.25
+-- How often to try a distance before settling for a slightly shorter one.
+local TRIES = 8
+local SHORTER = 0.95
+-- Below this share of the first distance, the spots are too uneven to keep every squad equally far apart.
+local GIVE_UP_EVEN = 0.1
 
-	-- Shuffle assignments so consecutive squads need not be neighbors.
-	for i = count, 2, -1 do
-		local j = math.random(1, i)
-		points[i], points[j] = points[j], points[i]
+local function apart(a: Spot, b: Spot): number
+	return math.sqrt((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2)
+end
+
+-- Starts anywhere, then keeps adding a random spot that is `gap` or a little more from the closest one so far.
+local function try(spots: { Spot }, count: number, gap: number, most: number): { number }?
+	local chosen = { math.random(1, #spots) }
+	local nearest: { number } = {}
+	for index, spot in spots do
+		nearest[index] = apart(spot, spots[chosen[1]])
 	end
-	return points
+	while #chosen < count do
+		local options: { number } = {}
+		for index, distance in nearest do
+			if distance > 0 and distance >= gap and distance <= most then
+				table.insert(options, index)
+			end
+		end
+		if #options == 0 then
+			return nil
+		end
+		local added = options[math.random(1, #options)]
+		table.insert(chosen, added)
+		for index, spot in spots do
+			nearest[index] = math.min(nearest[index], apart(spot, spots[added]))
+		end
+	end
+	return chosen
+end
+
+-- Returns one spot for each squad, as places in the list. They are as far apart as the search can make them.
+function SpawnPlan.spread(spots: { Spot }, count: number): { number }
+	assert(count >= 1 and count % 1 == 0 and count <= #spots, "Expected one place per squad")
+	local radius = 1
+	for _, spot in spots do
+		radius = math.max(radius, math.sqrt(spot.x ^ 2 + spot.z ^ 2))
+	end
+	-- The distance between neighbors if this many squads filled the whole circle perfectly.
+	local first = 1.9 * radius / math.sqrt(count)
+	local gap = first
+	while true do
+		local most = if gap > first * GIVE_UP_EVEN then gap * SpawnPlan.EVENNESS else math.huge
+		for _ = 1, TRIES do
+			local chosen = try(spots, count, gap, most)
+			if chosen then
+				return chosen
+			end
+		end
+		gap *= SHORTER
+	end
 end
 
 return SpawnPlan
