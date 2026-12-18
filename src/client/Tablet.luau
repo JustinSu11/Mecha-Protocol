@@ -374,7 +374,16 @@ function Tablet.start()
 			return
 		end
 		if item.owner == player.UserId and not item.fromBoard and item.slot then
-			change("Couldn't remove it.", "remove", item.slot, item.id)
+			if change("Couldn't remove it.", "remove", item.slot, item.id) and tab ~= "mine" then
+				-- It is gone now, or was already. "My uploads" gets a whole new list instead.
+				local left: { Item } = {}
+				for _, other in items do
+					if other ~= item then
+						table.insert(left, other)
+					end
+				end
+				fill(left)
+			end
 		elseif item.slot then
 			local worked, answer = ask("copy", item.owner, item.slot, item.id)
 			local build = if worked then BuildRules.read(answer) else nil

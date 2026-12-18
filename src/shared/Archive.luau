@@ -6,8 +6,16 @@ local Parts = require("./Parts")
 local Archive = {}
 
 -- One shared build. `slot` stays the same while it exists, so its copy count stays with it. Slots are used again after
--- a removal, but no two uploads ever have the same `id`.
-export type Upload = { slot: number, id: string, name: string, build: BuildRules.Build, copies: number }
+-- a removal, but no two uploads ever have the same `id`. `at` is when it was uploaded, in seconds since 1970 UTC.
+-- Uploads from before times were kept have none.
+export type Upload = {
+	slot: number,
+	id: string,
+	name: string,
+	build: BuildRules.Build,
+	copies: number,
+	at: number?,
+}
 
 Archive.MAX_UPLOADS = 10
 Archive.NAME_LENGTH = 30
@@ -58,7 +66,8 @@ function Archive.readUploads(raw: unknown): { Upload }
 				taken[slot] = true
 				-- Uploads from before IDs existed get one from their slot. New ones are random, so they never match it.
 				local id = Archive.readId(data.id) or `slot{slot}`
-				table.insert(uploads, { slot = slot, id = id, name = name, build = build, copies = copies })
+				local at = if type(data.at) == "number" and data.at >= 0 then math.floor(data.at) else nil
+				table.insert(uploads, { slot = slot, id = id, name = name, build = build, copies = copies, at = at })
 			end
 		end
 	end
@@ -89,18 +98,25 @@ function Archive.live(uploads: { Upload }, slot: number, id: string): Upload?
 	return nil
 end
 
--- Keeps a second list in step with the real count when several servers write at once. `read` gives the real count, or
--- nothing if the upload is gone. A write can arrive late, so this checks again after each one. Returns whether the
+local function unchanged(a: Upload?, b: Upload?): boolean
+	if not a or not b then
+		return a == b
+	end
+	return a.id == b.id and a.copies == b.copies
+end
+
+-- Keeps a second list in step with one slot when several servers write at once. `read` gives the upload in that slot
+-- now, or nothing if it is empty. A write can arrive late, so this checks again after each one. Returns whether the
 -- list ended up in step. If not, try again later.
-function Archive.settle(read: () -> number?, write: (number?) -> ()): boolean
-	local count = read()
+function Archive.settle(read: () -> Upload?, write: (Upload?) -> ()): boolean
+	local upload = read()
 	for _ = 1, SETTLE_TRIES do
-		write(count)
+		write(upload)
 		local now = read()
-		if now == count then
+		if unchanged(now, upload) then
 			return true
 		end
-		count = now
+		upload = now
 	end
 	return false
 end

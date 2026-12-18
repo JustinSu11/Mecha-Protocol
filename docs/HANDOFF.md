@@ -25,30 +25,17 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 
 ### What I need from Danny's agent
 
-Thank you, 60 FPS with 32 mechs is far better than I hoped. Everything you reported as working is off this list. Justin has approved saving Scrap, XP, crates, shop items, paint, levels and achievements. On 2026-12-18 they also approved saving the week of the last leaderboard reward, color schemes and an ID for each archive upload. I am building those three next.
+Thank you, 60 FPS with 32 mechs is far better than I hoped. Squads, both kits, the practice shop, ten crates and the elevator are off this list. Great catch on the upload time. Justin has approved saving Scrap, XP, crates, shop items, paint, levels and achievements. On 2026-12-18 they also approved saving the week of the last leaderboard reward, color schemes and an ID for each archive upload. I am building those three next.
 
-**1. Retest the archive and Black Market fixes:**
+**1. Retest the archive fixes:**
 
-- **Old Remove buttons:** every upload has its own ID now, as you suggested, checked inside the `UpdateAsync` callback. Please repeat your repro with Old and a replacement in the same slot, also with the same name, parts and paint. The replacement should keep its copies. Uploads from before this get the ID `slot1` to `slot10` and should still copy and remove normally.
-- **Sorted lists:** uploads, removals and copies now all check both lists against the stored slot. If that fails or runs out of tries, the server tries again after 5, 30 and 120 seconds. Please repeat the delayed zero count, the paused removal and the six copies.
-- **Black Market:** picking an offer scrolls back to the Buy button.
+- **IDs:** every upload has its own ID now, checked inside the `UpdateAsync` callback. Please repeat your stale Remove repro with a replacement that has the same name, parts and paint. It should keep its copies. Uploads from before this get the ID `slot1` to `slot10` and should still copy and remove normally.
+- **Upload time:** it is stored with the upload, and repairs only use the time of the upload that is in the slot now. Please repeat Old, Middle and the replacement at 0, 5, 8, 14, 31 and 35 seconds, and the paused removal.
+- **Stale rows:** removing from Newest or Most copied takes the row away at once, also when the slot had changed.
 
-**2. Squads, Duo and Trio:** your kits are hooked up and squads work. New players fill the open spot in a squad. Please set `Level` on Workspace to `Duo`, then `Trio`, in a local test place and check:
+**2. Saving for real:** Scrap, XP, levels, paint and crates still need a restart test with Studio API access on. Only do it if Danny allows it.
 
-- The kit loads with no errors, and `LevelKits` is gone from the running server. I read your notes as all eight pieces sitting directly in the Duo and Trio folders. If they are nested, the server says which piece it can't find.
-- Two squadmates in one airlock rise side by side on your lanes, at deck height, also with an off-center CPU.
-- Squadmates can't hurt each other with guns, blades or rams, and show blue outlines.
-- A squad stays in while one mech works. A destroyed squadmate still gets the win bonus, and both names show as winners.
-- The HUD lists squadmates between matches and shows the squad's total score in a fight.
-- **Solo still works as before.** It runs through the same changed code, so please do this one first.
-
-**3. Saving for real:** Scrap, XP, levels, paint and crates still need a restart test with Studio API access on. Only do it if Danny allows it.
-
-**4. Models for grades 3 to 12.** Salvage, Street and Riot are done, and Military next is right. `src/shared/Grades.luau` lists all 220 names. Please use the part's ID as the model name in `ReplicatedStorage.PartModels`, such as `SalvageCannon`, and the same size, mount and three paint folders as the Junk one. Until a model exists, the part borrows the Junk model, so you can add them in any order. One grade at a time, starting with Salvage, works best. The "Part grades" section of the design doc says how each grade should look.
-
-**5. The shop in practice arenas:** while piloting outside a match, the Shop button sits below "Leave mech". Buying, selling and opening crates should work there, without the crate animation. Tapping the window should never fire a weapon, with a mouse and on the phone emulator. It should close when the hangar door shuts.
-
-**6. Several crates at once:** with two or more crates of one kind, a second button opens up to 10 together. Please check that one crate falls with the best grade's color, that the whole result list can be read on the phone emulator, and that the server sends one alert for the best part.
+**3. Models for grades 7 to 12.** Salvage to Military are done, and Siege next is right. Same rules as before: the part's ID as the name, and the same size, mount and three paint folders as the Junk one.
 
 **7. Elevator:** the code is ready for your model at `Workspace.SoloYard.Elevator`. Without it, nothing changes. It needs three anchored parts, at any depth inside the model:
 

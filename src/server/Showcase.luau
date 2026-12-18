@@ -180,33 +180,34 @@ function Showcase.uploads(owner: number): { Entry }
 	return entries
 end
 
--- How often an upload was copied, as stored right now. Nothing if it is gone.
-local function countNow(owner: number, slot: number): number?
-	local count: number? = nil
+-- The upload in a slot, as stored right now. Nothing if the slot is empty.
+local function storedNow(owner: number, slot: number): Archive.Upload?
+	local upload: Archive.Upload? = nil
 	update(owner, function(person)
-		local upload = slotOf(person, slot)
-		count = upload and upload.copies
+		upload = slotOf(person, slot)
 		return nil
 	end)
-	return count
+	return upload
 end
 
 -- Makes both sorted lists match what is stored in a slot. Returns whether it worked.
-local function sortNow(owner: number, slot: number, uploadedAt: number?): boolean
+local function sortNow(owner: number, slot: number): boolean
 	local ok, result = pcall(function()
 		local key, s = entryKey(owner, slot), reach()
 		return Archive.settle(function()
-			return countNow(owner, slot)
-		end, function(count)
-			if not count then
+			return storedNow(owner, slot)
+		end, function(upload)
+			if not upload then
 				s.copies:RemoveAsync(key)
 				s.newest:RemoveAsync(key)
 				return
 			end
-			s.copies:SetAsync(key, count)
-			-- Only a new upload moves to the top. Otherwise this just fills in a missing time.
-			if uploadedAt or not s.newest:GetAsync(key) then
-				s.newest:SetAsync(key, uploadedAt or os.time())
+			s.copies:SetAsync(key, upload.copies)
+			-- The time comes from the upload itself, so a late repair never gives it the time of another one.
+			if upload.at then
+				s.newest:SetAsync(key, upload.at)
+			elseif not s.newest:GetAsync(key) then
+				s.newest:SetAsync(key, os.time())
 			end
 		end)
 	end)
@@ -217,14 +218,14 @@ local function sortNow(owner: number, slot: number, uploadedAt: number?): boolea
 end
 
 -- Call after changing a slot. The change itself is already stored, so a failure here is repaired in the background.
-local function sortSlot(owner: number, slot: number, uploadedAt: number?)
-	if sortNow(owner, slot, uploadedAt) then
+local function sortSlot(owner: number, slot: number)
+	if sortNow(owner, slot) then
 		return
 	end
 	task.spawn(function()
 		for _, seconds in REPAIR_AFTER do
 			task.wait(seconds)
-			if sortNow(owner, slot, uploadedAt) then
+			if sortNow(owner, slot) then
 				return
 			end
 		end
@@ -240,11 +241,9 @@ function Showcase.upload(player: Player, rawName: string, build: BuildRules.Buil
 	end
 	local problem: string? = nil
 	local slot: number? = nil
-	local isNew = true
-	local id = HttpService:GenerateGUID(false)
+	local id, at = HttpService:GenerateGUID(false), os.time()
 	update(player.UserId, function(person)
 		local earlier = Archive.existing(person.uploads, name, build)
-		isNew = earlier == nil
 		if earlier then
 			slot = earlier.slot
 			return person
@@ -254,12 +253,12 @@ function Showcase.upload(player: Player, rawName: string, build: BuildRules.Buil
 			problem = `You already have {Archive.MAX_UPLOADS} uploads. Remove one first.`
 			return nil
 		end
-		table.insert(person.uploads, { slot = slot, id = id, name = name, build = build, copies = 0 })
+		table.insert(person.uploads, { slot = slot, id = id, name = name, build = build, copies = 0, at = at })
 		return person
 	end)
 	if slot and not problem then
 		-- Uploading the same build again only repairs the lists, so it never moves up.
-		sortSlot(player.UserId, slot, if isNew then os.time() else nil)
+		sortSlot(player.UserId, slot)
 		table.clear(lists)
 	end
 	return problem
