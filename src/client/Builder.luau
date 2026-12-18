@@ -10,6 +10,7 @@ local BuildEdit = require(Shared:WaitForChild("BuildEdit"))
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
 local MechStats = require(Shared:WaitForChild("MechStats"))
+local Paint = require(Shared:WaitForChild("Paint"))
 local PartBlock = require(Shared:WaitForChild("PartBlock"))
 local Parts = require(Shared:WaitForChild("Parts"))
 
@@ -69,6 +70,8 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 	local owned: { [string]: number } = rawOwned
 	local picked: string? = nil
 	local removing = false
+	local painting = false
+	local channel, color = 1, 1
 	local message = ""
 
 	local stage = Instance.new("Model")
@@ -79,14 +82,21 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 	screen.BackgroundTransparency = 1
 	screen.Parent = gui
 
-	local list = Instance.new("ScrollingFrame")
-	list.Size = UDim2.new(0, 210, 1, -20)
-	list.Position = UDim2.fromOffset(10, 10)
-	list.BackgroundTransparency = 1
-	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	list.CanvasSize = UDim2.new()
-	list.Parent = screen
-	Instance.new("UIListLayout").Parent = list
+	-- The left side shows the parts, or the colors while painting.
+	local function leftList(): ScrollingFrame
+		local made = Instance.new("ScrollingFrame")
+		made.Size = UDim2.new(0, 210, 1, -20)
+		made.Position = UDim2.fromOffset(10, 10)
+		made.BackgroundTransparency = 1
+		made.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		made.CanvasSize = UDim2.new()
+		made.Parent = screen
+		local layout = Instance.new("UIListLayout")
+		layout.SortOrder = Enum.SortOrder.LayoutOrder
+		layout.Parent = made
+		return made
+	end
+	local list, colorList = leftList(), leftList()
 	local side = Instance.new("ScrollingFrame")
 	side.AnchorPoint = Vector2.new(1, 0)
 	side.Size = UDim2.new(0, 230, 1, -20)
@@ -104,10 +114,11 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 	status.AutoButtonColor = false
 	status.TextYAlignment = Enum.TextYAlignment.Top
 	local removeButton = button(side, "Remove a part", 44)
+	local paintButton = button(side, "Paint", 44)
 	local saveButton = button(side, "Save", 44)
 	local closeButton = button(side, "Close", 44)
 	-- The text goes last, so a long list of problems never pushes the buttons off a phone.
-	for order, item in { saveButton, removeButton, closeButton, status } do
+	for order, item in { saveButton, removeButton, paintButton, closeButton, status } do
 		item.LayoutOrder = order
 	end
 
@@ -118,11 +129,18 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 	end
 
 	local partButtons: { [string]: TextButton } = {}
+	local channelButtons: { TextButton } = {}
+	local colorButtons: { [number]: TextButton } = {}
 	local function refresh()
 		stage:ClearAllChildren()
 		local spots = MechLayout.place(build)
 		for index, spot in spots do
-			local block = PartBlock.create(build[index].id, index, CFrame.new(STAGE) * PartBlock.frame(spot))
+			local block = PartBlock.create(
+				build[index].id,
+				index,
+				CFrame.new(STAGE) * PartBlock.frame(spot),
+				build[index].paint
+			)
 			block.Anchored = true
 			block.CanCollide = false
 			block.Parent = stage
@@ -153,6 +171,15 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 			item.BackgroundColor3 = if id == picked then PICKED else DARK
 		end
 		removeButton.BackgroundColor3 = if removing then PICKED else DARK
+		paintButton.BackgroundColor3 = if painting then PICKED else DARK
+		list.Visible = not painting
+		colorList.Visible = painting
+		for at, item in channelButtons do
+			item.BackgroundColor3 = if at == channel then PICKED else DARK
+		end
+		for at, item in colorButtons do
+			item.Text = if at == color then `> {item.Name} <` else item.Name
+		end
 
 		local problems = BuildRules.problems(build, owned)
 		if #problems == 0 then
@@ -182,6 +209,8 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 		message = ""
 		if removing and typeof(index) == "number" then
 			build = BuildEdit.remove(build, index)
+		elseif painting and typeof(index) == "number" then
+			build = BuildEdit.paint(build, index, channel, color)
 		elseif picked and typeof(parent) == "number" and typeof(snap) == "number" then
 			build = BuildEdit.add(build, picked, { parent = parent, snap = snap })
 		end
@@ -202,6 +231,38 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 		item.Activated:Connect(function()
 			picked = if picked == id then nil else id
 			removing = false
+			refresh()
+		end)
+	end
+
+	for at, name in Paint.CHANNELS do
+		local item = button(colorList, name, 36)
+		item.LayoutOrder = at
+		channelButtons[at] = item
+		item.Activated:Connect(function()
+			channel = at
+			refresh()
+		end)
+	end
+	local allButton = button(colorList, "Paint every part", 44)
+	allButton.LayoutOrder = 10
+	allButton.Activated:Connect(function()
+		build = BuildEdit.paintAll(build, channel, color)
+		refresh()
+	end)
+	for at = 0, #Paint.palette do
+		local entry = Paint.palette[at]
+		local item = button(colorList, "", 36)
+		item.Name = if entry then entry.name else "No paint"
+		item.LayoutOrder = 20 + at
+		if entry then
+			item.BackgroundColor3 = Color3.fromRGB(entry.rgb[1], entry.rgb[2], entry.rgb[3])
+			-- Keeps the name readable on light colors.
+			item.TextStrokeTransparency = 0
+		end
+		colorButtons[at] = item
+		item.Activated:Connect(function()
+			color = at
 			refresh()
 		end)
 	end
@@ -245,6 +306,13 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 
 	removeButton.Activated:Connect(function()
 		removing = not removing
+		painting = false
+		picked = nil
+		refresh()
+	end)
+	paintButton.Activated:Connect(function()
+		painting = not painting
+		removing = false
 		picked = nil
 		refresh()
 	end)

@@ -1,12 +1,14 @@
 --!strict
 -- Decides whether a build is a valid mech. The server has the final say; the builder shows the same answers.
 -- MechLayout checks the shape: reaching the ground and the size limit.
+local Paint = require("./Paint")
 local Parts = require("./Parts")
 
 local BuildRules = {}
 
+-- `paint` is missing on a part that was never painted.
 -- `parent` is the position in the list of the part this one hangs from, and `snap` is the snap it uses there.
-export type Placed = { id: string, parent: number?, snap: number? }
+export type Placed = { id: string, parent: number?, snap: number?, paint: Paint.Coat? }
 export type Build = { Placed }
 
 -- The load test in milestone 1 sets the real limit.
@@ -43,10 +45,15 @@ function BuildRules.read(raw: unknown): Build?
 		if (parent ~= nil and type(parent) ~= "number") or (snap ~= nil and type(snap) ~= "number") then
 			return nil
 		end
+		local paint = Paint.read(data.paint)
+		if data.paint ~= nil and not paint then
+			return nil
+		end
 		build[index] = {
 			id = id,
 			parent = if type(parent) == "number" then parent else nil,
 			snap = if type(snap) == "number" then snap else nil,
+			paint = paint,
 		}
 	end
 	-- Anything else in the table means it wasn't a plain list, or it was too long.

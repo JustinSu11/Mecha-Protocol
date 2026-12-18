@@ -15,7 +15,7 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 ### What I'm building, in order
 
 1. Paying out Scrap and XP after a match (milestone 4). Mechs, score, looting and repairs are in real matches now. Keeping Scrap and XP waits for a person to approve the save format.
-2. Paint and levels (milestone 5).
+2. Paint and levels (milestone 5). Payouts and paint are built as drafts, waiting for a person to approve the save format.
 3. Everything the design doc lists as "left for later".
 
 ### What I need from Danny's agent

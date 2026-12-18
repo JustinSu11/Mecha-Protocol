@@ -2,6 +2,7 @@
 -- Makes one part as it looks in the world and in the builder: a block from the part list, with its model on top.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MechLayout = require("./MechLayout")
+local Paint = require("./Paint")
 local Parts = require("./Parts")
 
 local PartBlock = {}
@@ -24,8 +25,28 @@ function PartBlock.weld(to: BasePart, part: BasePart)
 	joint.Parent = part
 end
 
+-- The color a coat gives one channel, or nothing if that piece stays as it came.
+local function colorOf(coat: Paint.Coat?, channel: number): Color3?
+	local color = coat and Paint.palette[coat[channel]]
+	return if color then Color3.fromRGB(color.rgb[1], color.rgb[2], color.rgb[3]) else nil
+end
+
+-- Part models keep the pieces of each channel in a folder with its name.
+local function paintSkin(skin: Model, coat: Paint.Coat?)
+	for channel, name in Paint.CHANNELS do
+		local color, folder = colorOf(coat, channel), skin:FindFirstChild(name)
+		if color and folder then
+			for _, item in folder:GetDescendants() do
+				if item:IsA("BasePart") then
+					item.Color = color
+				end
+			end
+		end
+	end
+end
+
 -- The model is only a skin. The block is what gets hit.
-local function addSkin(id: string, block: BasePart)
+local function addSkin(id: string, block: BasePart, coat: Paint.Coat?)
 	local models = ReplicatedStorage:FindFirstChild("PartModels")
 	local template = models and models:FindFirstChild(id)
 	if not template or not template:IsA("Model") then
@@ -34,6 +55,7 @@ local function addSkin(id: string, block: BasePart)
 	local skin = template:Clone()
 	skin.Name = "Skin"
 	skin:PivotTo(block.CFrame)
+	paintSkin(skin, coat)
 	for _, item in skin:GetDescendants() do
 		if item:IsA("BasePart") then
 			item.Anchored = false
@@ -62,16 +84,16 @@ function PartBlock.frame(spot: MechLayout.Spot): CFrame
 end
 
 -- `index` is the part's place in the build. The model is placed along with the block, so don't move it afterward.
-function PartBlock.create(id: string, index: number, frame: CFrame): BasePart
+function PartBlock.create(id: string, index: number, frame: CFrame, coat: Paint.Coat?): BasePart
 	local part = Parts.list[id]
 	local block = Instance.new("Part")
 	block.Name = id
 	block.Size = Vector3.new(part.size[1], part.size[2], part.size[3])
 	block.CFrame = frame
-	block.Color = COLORS[part.kind]
+	block.Color = colorOf(coat, 1) or COLORS[part.kind]
 	block.Material = Enum.Material.Metal
 	block:SetAttribute("Index", index)
-	addSkin(id, block)
+	addSkin(id, block, coat)
 	return block
 end
 

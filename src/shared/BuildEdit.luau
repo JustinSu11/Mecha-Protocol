@@ -41,9 +41,28 @@ function BuildEdit.remove(build: BuildRules.Build, index: number): BuildRules.Bu
 	for old, placed in build do
 		local parent = if placed.parent then movedTo[placed.parent] else nil
 		if old == 1 or (old ~= index and parent) then
-			table.insert(changed, { id = placed.id, parent = parent, snap = placed.snap })
+			table.insert(changed, { id = placed.id, parent = parent, snap = placed.snap, paint = placed.paint })
 			movedTo[old] = #changed
 		end
+	end
+	return changed
+end
+
+-- Colors one channel of one part.
+function BuildEdit.paint(build: BuildRules.Build, index: number, channel: number, color: number): BuildRules.Build
+	local changed = table.clone(build)
+	local part = table.clone(build[index])
+	local coat = if part.paint then table.clone(part.paint) else { 0, 0, 0 }
+	coat[channel] = color
+	part.paint = coat
+	changed[index] = part
+	return changed
+end
+
+function BuildEdit.paintAll(build: BuildRules.Build, channel: number, color: number): BuildRules.Build
+	local changed = build
+	for index in build do
+		changed = BuildEdit.paint(changed, index, channel, color)
 	end
 	return changed
 end
