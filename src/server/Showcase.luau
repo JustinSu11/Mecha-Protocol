@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TextService = game:GetService("TextService")
 local Archive = require(ReplicatedStorage.Shared.Archive)
 local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
+local WeeklyRewards = require(ReplicatedStorage.Shared.WeeklyRewards)
 
 local Showcase = {}
 
@@ -36,7 +37,8 @@ export type Row = {
 	uploads: number,
 }
 export type Sort = "copies" | "newest"
-type Person = { uploads: { Archive.Upload }, shown: BuildRules.Build?, week: number? }
+-- `shown` earned score in `week`. `weeks` has the latest weeks they scored in, for the weekly rewards.
+type Person = { uploads: { Archive.Upload }, shown: BuildRules.Build?, week: number?, weeks: { number } }
 
 -- Lists and records are read again after this many seconds, to stay inside Roblox's data store limits.
 local KEEP_FOR = 300
@@ -66,11 +68,16 @@ end
 
 local function readPerson(raw: unknown): Person
 	if type(raw) ~= "table" then
-		return { uploads = {}, shown = nil, week = nil }
+		return { uploads = {}, shown = nil, week = nil, weeks = {} }
 	end
 	local data = raw :: { [string]: unknown }
 	local week = if type(data.week) == "number" then data.week else nil
-	return { uploads = Archive.readUploads(data.uploads), shown = BuildRules.read(data.shown), week = week }
+	return {
+		uploads = Archive.readUploads(data.uploads),
+		shown = BuildRules.read(data.shown),
+		week = week,
+		weeks = WeeklyRewards.readWeeks(data.weeks, week),
+	}
 end
 
 local function remember(owner: number, person: Person)
@@ -108,7 +115,7 @@ local function update(owner: number, change: (Person) -> Person?): Person?
 		if not person then
 			return nil
 		end
-		return { uploads = person.uploads, shown = person.shown, week = person.week }
+		return { uploads = person.uploads, shown = person.shown, week = person.week, weeks = person.weeks }
 	end)
 	if result then
 		remember(owner, result)
@@ -367,13 +374,14 @@ function Showcase.record(player: Player, score: number, build: BuildRules.Build)
 	DataStoreService:GetOrderedDataStore(`Board_{week}`):IncrementAsync(tostring(player.UserId), score)
 	update(player.UserId, function(person)
 		person.shown, person.week = build, week
+		person.weeks = WeeklyRewards.addWeek(person.weeks, week)
 		return person
 	end)
 end
 
--- The last leaderboard week a player scored in, or nothing if they never did.
-function Showcase.lastScored(owner: number): number?
-	return personOf(owner).week
+-- The latest leaderboard weeks a player scored in.
+function Showcase.scoredWeeks(owner: number): { number }
+	return personOf(owner).weeks
 end
 
 -- A player's place on the board of one week, or nothing if they aren't on it.
