@@ -408,11 +408,11 @@ Every type of part can be earned by playing, up to Cataclysm-Grade (9). The top 
 | Account levels | A fixed part at each level, shown ahead of time                                                 | XP from matches   |
 | Match rewards  | Scrap every match, plus the Scrap you looted and still hold at the end, plus a chance at a part | Nothing           |
 | Achievements   | A specific part for a feat, such as 100 ram kills                                               | Nothing           |
-| Free crates | Mostly parts up to grade 6. Grade 7 and up is very rare. See [Crates](#crates) | Earned by playing |
+| Free crates | Mostly parts up to grade 6. Grade 7 and up is very rare. See [Crates](#crates) | Earned by playing. All but the Doomsday Crate can also be bought with Scrap |
 | Store | A specific part of your choice. See [Store](#store) | Scrap for grades 1 to 6, Robux for grades 7 to 12 |
 | Paid crates | Random parts of grade 8 to 12, including paid-only ones | Robux |
 
-- **One earned currency:** Scrap. It comes from match rewards, from looting the arena and from selling spare parts, and it buys specific parts of grade 1 to 6 in the store.
+- **One earned currency:** Scrap. It comes from match rewards, from looting the arena and from selling spare parts, and it buys specific parts of grade 1 to 6 in the store, and every free crate except the Doomsday Crate.
 - **Levels are the main path.** Fixed unlocks let players plan a build. Boxes are a bonus on top.
 - **Rarity:** every part has one of 12 grades. See [Part grades](#part-grades).
 - **Duplicates are kept,** because builds need every copy. Players can sell spares for Scrap.
@@ -504,13 +504,28 @@ Each crate holds one main part, rolled from the table, and three structure parts
 - **15 fights in a week give a Warden Crate.**
 - **Hard achievements give a Doomsday Crate.**
 - A fight counts only if the player dealt damage, so nobody earns crates by standing still.
-- Crates can't be bought with Scrap, and XP or Scrap boosters don't speed them up. Otherwise Robux would indirectly buy them, and they could count as paid boxes.
+- XP and Scrap boosters don't speed up crates from fights.
+
+**Buying crates with Scrap**
+
+| Crate | Price, in Scrap from normal fights | Limit |
+| --- | --- | --- |
+| Rustbox | About 5 fights | None |
+| Lockbox | About 15 fights | None |
+| Warden Crate | About 60 fights | One a week |
+| Doomsday Crate | Never sold for Scrap | |
+
+- **Doomsday Crates can't be bought with Scrap at any price.** They only come from fights and hard achievements.
+- **Crates are expensive on purpose,** so nobody can spam Warden Crates. At 5 fights a day, one costs about 12 days of Scrap. The weekly limit also stops players who saved up a lot of Scrap.
+- Selling everything from a crate always gives back much less Scrap than the crate cost.
+- The prices are proposals. Turn them into Scrap amounts once match rewards are set.
+- Scrap boosters cost Robux, so a crate bought with Scrap could count as a paid random item. To be safe, these crates show their exact odds before purchase, and restricted players can't buy them. Restricted players still get crates from fights.
 
 **Guarantee against bad luck:** at least every 40th crate from fights is a Doomsday Crate. The crate screen shows the counter.
 
 **Choosing a type:** before opening a crate, the player picks weapon, movement, structure or utility, and the main part is of that type.
 
-**What free players can expect from crates,** from a simulation of 4,000 players for each row. It leaves out achievements, levels and the Scrap store:
+**What free players can expect from crates,** from a simulation of 4,000 players for each row. It leaves out achievements, levels, the Scrap store and crates bought with Scrap:
 
 | Fights a day | First part of grade 7 or higher (half of players) | Got a Robux-grade part within a year | Got a Forbidden part within a year |
 | --- | --- | --- | --- |
@@ -587,7 +602,7 @@ The 5% and 55% figures are starting guesses to tune in playtests. When part stat
 
 Roblox allows paid loot boxes if the odds are shown before purchase and the box is switched off for restricted players. Checked against Roblox's [paid random items policy](https://create.roblox.com/docs/production/monetization/paid-random-items) on 2026-12-18.
 
-- A box counts as paid if it is bought with Robux or with anything bought with Robux, such as keys or gems. The page doesn't say how it treats a currency that is both earned and sold, so crates avoid Scrap completely.
+- A box counts as paid if it is bought with Robux or with anything bought with Robux, such as keys or gems. The page doesn't say how it treats a currency that is both earned and sold, so crates bought with Scrap follow the paid rules too.
 - Random fusing, upgrading and combining count too when paid items or currency go in.
 - Before purchase, show every possible item and its odds as percentages that total exactly 100%.
 - A bare (i) icon is not enough. The odds button needs a word on it, such as "Odds".
@@ -596,7 +611,7 @@ Roblox allows paid loot boxes if the odds are shown before purchase and the box 
 
 **Restricted players**
 
-- Call `PolicyService:GetPolicyInfoForPlayerAsync()` for each player. If `ArePaidRandomItemsRestricted` is true, that player must not be able to buy the paid box.
+- Call `PolicyService:GetPolicyInfoForPlayerAsync()` for each player. If `ArePaidRandomItemsRestricted` is true, that player must not be able to buy a crate with Robux or Scrap.
 - Plan for those players: sell the same items by direct purchase instead. Roblox lists this as an allowed alternative.
 - If `IsPaidItemTradingAllowed` is false, that player cannot trade paid items. Trading is out of scope for now.
 
@@ -716,7 +731,7 @@ Each undecided row has a default that the rest of this doc already assumes. Put 
 | 6 | Does copying a build give its parts? | No. Copied builds use owned parts, with missing ones shown as ghosts to unlock. | Giving parts would skip levels, the store and paid parts, and make the archive a free way around progression. | Decided 2026-12-18: no, unowned parts are ghosts |
 | 7 | What ranks the leaderboard? | Total match score per level, reset weekly. | A weekly reset gives new players a chance at the top, and match score already rewards fighting rather than hiding. | Undecided |
 | 8 | How do part grades work? | 12 grades from Junk to Forbidden, with one grade per part and every kind of part in all 12 at launch. Ten parts fuse into one of the next grade. Higher grades are stronger and worth a little more Power. | Every part gets its own look, and Power keeps stronger parts honest. | Decided 2026-12-18: 12 grades, one grade per part |
-| 9 | How do crates work? | Grades 10 to 12 are sold through two Robux crates. The best free crate has a 0.6% total chance of one, and grade 7 and up is very rare in every free crate. Scrap never buys grade 7 or higher. Odds, guarantees, prices and the daily limit are proposals. | Justin wants the game to make money from the top grades. Brackets, and free ways to reach grade 9, keep it from feeling like Robocraft's crates did. | Top grades behind Robux: decided 2026-12-18. The numbers: undecided |
+| 9 | How do crates work? | Grades 10 to 12 are sold through two Robux crates. The best free crate has a 0.6% total chance of one, and grade 7 and up is very rare in every free crate. Scrap never buys a chosen part of grade 7 or higher, or a Doomsday Crate. Odds, guarantees, prices and the daily limit are proposals. | Justin wants the game to make money from the top grades. Brackets, and free ways to reach grade 9, keep it from feeling like Robocraft's crates did. | Top grades behind Robux: decided 2026-12-18. The numbers: undecided |
 | 10 | How do squads enter the arena? | The airlock platform sinks under the arena and lifts each squad up at a random spawn point. | Nobody knows where the others are, and no airlock is a better start than another. | Decided 2026-12-18: random spawn points, squads together |
 
 ## Sources
