@@ -764,7 +764,7 @@ Roblox's page does not name the restricted countries, so the per-player check is
 
 Each part has three color channels (Primary, Secondary, Accent) and one finish. Players pick a color for each channel from palettes they own; there is no freehand painting. It is the same idea as Warframe's color channels.
 
-- **Palettes:** a starter palette of 16 colors for everyone. More come from levels, achievements, and the store.
+- **Palettes:** a starter palette of 16 colors for everyone. Levels 5, 12 and 20 each unlock 4 more, and 4 achievements unlock one each. The builder shows locked colors with how to get them. More will come from the store. A copied build leaves off colors the player doesn't have.
 - **Finishes:** Matte, Metal, Glow.
 - **Speed tools:** paint every part at once, copy colors from one part to another, and save up to 8 schemes. A scheme is one set of three colors, for single parts or the whole mech.
 - **How parts are made:** each part model is split into up to three pieces, one per channel. Painting sets the color and material of that piece, so no custom textures are needed.

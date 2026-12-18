@@ -4,6 +4,8 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
+local ColorLocks = require(ReplicatedStorage.Shared.ColorLocks)
+local Levels = require(ReplicatedStorage.Shared.Levels)
 local MechLayout = require(ReplicatedStorage.Shared.MechLayout)
 local Paint = require(ReplicatedStorage.Shared.Paint)
 local Docks = require(script.Parent.Parent.Docks)
@@ -59,6 +61,9 @@ function Hangar.start()
 			problems = MechLayout.problems(build)
 		end
 		if #problems == 0 then
+			problems = ColorLocks.problems(build, { level = Levels.at(data.xp), feats = data.feats })
+		end
+		if #problems == 0 then
 			data.builds[data.selected] = build
 			Docks.dock(player)
 		end
@@ -75,6 +80,11 @@ function Hangar.start()
 		local schemes = Paint.readSchemes(raw)
 		if not schemes then
 			return false
+		end
+		for _, coat in schemes do
+			if not ColorLocks.allOpen(coat, { level = Levels.at(data.xp), feats = data.feats }) then
+				return false
+			end
 		end
 		data.schemes = schemes
 		return true

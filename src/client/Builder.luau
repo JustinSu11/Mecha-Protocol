@@ -7,10 +7,12 @@ local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TextService = game:GetService("TextService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Achievements = require(Shared:WaitForChild("Achievements"))
 local Archive = require(Shared:WaitForChild("Archive"))
 local Brackets = require(Shared:WaitForChild("Brackets"))
 local BuildEdit = require(Shared:WaitForChild("BuildEdit"))
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
+local ColorLocks = require(Shared:WaitForChild("ColorLocks"))
 local Levels = require(Shared:WaitForChild("Levels"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
 local MechStats = require(Shared:WaitForChild("MechStats"))
@@ -32,7 +34,7 @@ local GHOST = Color3.fromRGB(150, 150, 155)
 -- Moving further than this while pressing turns the camera instead of tapping, in pixels.
 local TAP_SLOP = 10
 local COPIED = "Copied from the archive. Gray parts are ones you don't own yet: get them or remove them, then Save. "
-	.. "Close without saving to keep your old build."
+	.. "Colors you don't have yet are left off. Close without saving to keep your old build."
 
 local function button(parent: Instance, text: string, height: number): TextButton
 	local made = Instance.new("TextButton")
@@ -98,6 +100,20 @@ local function describeThrust(build: BuildRules.Build): string?
 	return if #effects > 0 then "Thrusters " .. table.concat(effects, ", ") else nil
 end
 
+-- The player's level and feats, as the server shows them.
+local function readProgress(): ColorLocks.Progress
+	local player = Players.LocalPlayer
+	local function count(name: string): number
+		local value = player:GetAttribute(name)
+		return if typeof(value) == "number" then value else 0
+	end
+	local feats: { [string]: number } = {}
+	for feat in Achievements.FEATS do
+		feats[feat] = count(`Feat{feat}`)
+	end
+	return { level = Levels.at(count("XP")), feats = feats }
+end
+
 local function describeScheme(coat: Paint.Coat): string
 	local names: { string } = {}
 	for at, color in coat do
@@ -119,7 +135,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		return
 	end
 	local copied = Draft.take()
-	local build: BuildRules.Build = copied or firstBuild
+	local progress = readProgress()
+	local build: BuildRules.Build = if copied then ColorLocks.strip(copied, progress) else firstBuild
 	local owned: { [string]: number } = rawOwned
 	local picked: string? = nil
 	local removing = false
@@ -271,7 +288,9 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			item.BackgroundColor3 = if at == channel then PICKED else DARK
 		end
 		for at, item in colorButtons do
-			item.Text = if at == color then `> {item.Name} <` else item.Name
+			local source = if ColorLocks.isOpen(at, progress) then nil else ColorLocks.describe(at)
+			item.Text = if source then `{item.Name}\n{source}` elseif at == color then `> {item.Name} <` else item.Name
+			item.BackgroundTransparency = if source then 0.6 else 0
 		end
 
 		local problems = BuildRules.problems(build, owned)
@@ -281,8 +300,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		local power = BuildRules.power(build)
 		local lines = { `Power {power}, {Brackets.of(power)} bracket`, `Parts {#build} of {BuildRules.MAX_PARTS}` }
 		table.insert(lines, if #problems == 0 then "Ready to fight" else table.concat(problems, "\n"))
-		local xp = Players.LocalPlayer:GetAttribute("XP")
-		local missing = PartSources.missing(build, owned, Levels.at(if typeof(xp) == "number" then xp else 0))
+		local missing = PartSources.missing(build, owned, progress.level)
 		if #missing > 0 then
 			table.insert(lines, "Where to get the gray parts:\n" .. table.concat(missing, "\n"))
 		end
@@ -422,6 +440,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		local item = button(colorList, "", 36)
 		item.Name = if entry then entry.name else "No paint"
 		item.LayoutOrder = 30 + at
+		item.TextSize = 14
 		if entry then
 			item.BackgroundColor3 = Color3.fromRGB(entry.rgb[1], entry.rgb[2], entry.rgb[3])
 			-- Keeps the name readable on light colors.
@@ -429,6 +448,9 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		end
 		colorButtons[at] = item
 		item.Activated:Connect(function()
+			if not ColorLocks.isOpen(at, progress) then
+				return
+			end
 			color = at
 			dropBrush()
 			refresh()
@@ -505,7 +527,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	end)
 	archiveButton.Activated:Connect(function()
 		Tablet.browse(function(found)
-			build = found
+			build = ColorLocks.strip(found, progress)
 			picked, removing = nil, false
 			dropBrush()
 			message = COPIED

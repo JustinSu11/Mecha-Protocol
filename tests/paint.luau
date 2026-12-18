@@ -4,7 +4,6 @@ local BuildRules = require("../src/shared/BuildRules")
 local Paint = require("../src/shared/Paint")
 local StarterKit = require("../src/shared/StarterKit")
 
-assert(#Paint.palette == 16, "The starter palette has 16 colors")
 local names: { [string]: boolean } = {}
 for _, color in Paint.palette do
 	assert(not names[color.name], `Two colors are called {color.name}`)
@@ -16,7 +15,7 @@ end
 
 local coat = Paint.read({ 0, 16, 3 })
 assert(coat and coat[1] == 0 and coat[2] == 16 and coat[3] == 3)
-local wrong: { unknown } = { 5, {}, { 1, 2 }, { 1, 2, 17 }, { 1, 2, -1 }, { 1, 2, 1.5 }, { 1, 2, "3" }, { 1, 2, 3, 4 } }
+local wrong: { unknown } = { 5, {}, { 1, 2 }, { 1, 2, 99 }, { 1, 2, -1 }, { 1, 2, 1.5 }, { 1, 2, "3" }, { 1, 2, 3, 4 } }
 for _, bad in wrong do
 	assert(Paint.read(bad) == nil, "Read a bad coat")
 	assert(BuildRules.read({ { id = "JunkCpu", paint = bad } }) == nil, "Read a build with a bad coat")
@@ -54,7 +53,7 @@ local none = Paint.readSchemes({})
 assert(none and #none == 0)
 assert(Paint.readSchemes(table.create(Paint.MAX_SCHEMES, { 1, 2, 3 })))
 local wrongSchemes: { unknown } =
-	{ 5, { { 1, 2, 17 } }, { { 1, 2, 3 }, 5 }, { [2] = { 1, 2, 3 } }, table.create(Paint.MAX_SCHEMES + 1, { 1, 2, 3 }) }
+	{ 5, { { 1, 2, 99 } }, { { 1, 2, 3 }, 5 }, { [2] = { 1, 2, 3 } }, table.create(Paint.MAX_SCHEMES + 1, { 1, 2, 3 }) }
 for _, bad in wrongSchemes do
 	assert(Paint.readSchemes(bad) == nil, "Read bad schemes")
 end
