@@ -21,7 +21,10 @@ export type Save = {
 	-- What the player did in matches, and the achievements they got for it. See Achievements.
 	feats: { [string]: number },
 	achieved: { [string]: number },
+	market: Market,
 }
+-- What the player bought from the Black Market on `day`, counted in days since 1970 UTC.
+export type Market = { day: number, bought: { [string]: number } }
 -- Progress toward the next crates. See CrateDrops on the server.
 export type Drops = { fights: number, dry: number, day: number, week: number, weekFights: number }
 -- The lock names the server that has the save open, so two servers never write it at once.
@@ -30,8 +33,8 @@ export type Record = { save: Save, lock: Lock? }
 
 -- Version 2 added scrap and xp. Version 3 added paint to the parts of a build.
 -- Version 4 added level. Version 5 added crates and drops.
--- Version 6 added feats and achieved.
-local VERSION = 6
+-- Version 6 added feats and achieved. Version 7 added market.
+local VERSION = 7
 -- A server that crashed never releases its lock. After this many seconds without a refresh, it no longer counts.
 local LOCK_EXPIRES = 300
 
@@ -52,6 +55,7 @@ local function fresh(): Save
 		drops = noDrops(),
 		feats = {},
 		achieved = {},
+		market = { day = 0, bought = {} },
 	}
 end
 
@@ -86,6 +90,18 @@ local function readDrops(raw: unknown): Drops?
 	return { fights = fights, dry = dry, day = day, week = week, weekFights = weekFights }
 end
 
+local function readMarket(raw: unknown): Market?
+	if type(raw) ~= "table" then
+		return nil
+	end
+	local data = raw :: { [string]: unknown }
+	local day, bought = data.day, readCounts(data.bought)
+	if type(day) ~= "number" or not isCount(day) or not bought then
+		return nil
+	end
+	return { day = day, bought = bought }
+end
+
 -- Reads stored data without trusting it. Returns nothing if any of it is wrong.
 local function readSave(raw: unknown): Save?
 	if type(raw) ~= "table" then
@@ -105,7 +121,8 @@ local function readSave(raw: unknown): Save?
 	local drops = if version < 5 then noDrops() else readDrops(data.drops)
 	local feats = if version < 6 then {} else readCounts(data.feats)
 	local achieved = if version < 6 then {} else readCounts(data.achieved)
-	if not feats or not achieved then
+	local market: Market? = if version < 7 then { day = 0, bought = {} } else readMarket(data.market)
+	if not feats or not achieved or not market then
 		return nil
 	end
 	if not owned or not crates or not drops or type(builds) ~= "table" or type(selected) ~= "number" then
@@ -129,6 +146,7 @@ local function readSave(raw: unknown): Save?
 		drops = drops,
 		feats = feats,
 		achieved = achieved,
+		market = market,
 	}
 	for _, stored in builds :: { [unknown]: unknown } do
 		local build = BuildRules.read(stored)

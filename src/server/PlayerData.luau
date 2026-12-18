@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Achievements = require(ReplicatedStorage.Shared.Achievements)
+local BlackMarket = require(ReplicatedStorage.Shared.BlackMarket)
 local Crates = require(ReplicatedStorage.Shared.Crates)
 local Fusing = require(ReplicatedStorage.Shared.Fusing)
 local Levels = require(ReplicatedStorage.Shared.Levels)
@@ -178,6 +179,28 @@ function PlayerData.buyPart(player: Player, id: string): boolean
 	end
 	save.scrap -= price
 	save.owned[id] = (save.owned[id] or 0) + 1
+	publish(player, save)
+	return true
+end
+
+-- The Black Market offers a player already bought on `day`.
+function PlayerData.boughtOffers(player: Player, day: number): { [string]: number }
+	local save = saves[player]
+	return if save and save.market.day == day then save.market.bought else {}
+end
+
+-- Buys a Black Market offer with Scrap, once for each player and day.
+function PlayerData.buyOffer(player: Player, offer: BlackMarket.Offer, day: number): boolean
+	local save = saves[player]
+	if not save or save.scrap < offer.price or PlayerData.boughtOffers(player, day)[offer.id] then
+		return false
+	end
+	if save.market.day ~= day then
+		save.market = { day = day, bought = {} }
+	end
+	save.market.bought[offer.id] = 1
+	save.scrap -= offer.price
+	save.owned[offer.id] = (save.owned[offer.id] or 0) + 1
 	publish(player, save)
 	return true
 end
