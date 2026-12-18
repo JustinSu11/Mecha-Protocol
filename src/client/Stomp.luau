@@ -1,7 +1,6 @@
 --!strict
--- What a mech's foot does to the ground when it lands: a jolt of the view, a cloud of dust and a thud.
+-- What a mech's foot does to the ground when it lands: a cloud of dust and a thud. It never shakes the view.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local CameraShake = require(script.Parent:WaitForChild("CameraShake"))
 
 local Stomp = {}
 
@@ -77,9 +76,7 @@ local function thud(position: Vector3, force: number)
 end
 
 -- Call when a foot lands at `position`. `force` is 1 for a walking step, less for a shuffle and more for a landing.
--- `isOwn` is for the mech this player pilots.
-function Stomp.land(position: Vector3, force: number, isOwn: boolean)
-	CameraShake.footfall(position, force, isOwn)
+function Stomp.land(position: Vector3, force: number)
 	local camera = workspace.CurrentCamera
 	if not camera or (position - camera.CFrame.Position).Magnitude > FARTHEST then
 		return

@@ -104,6 +104,7 @@ end
 
 function Turrets.start()
 	local own = tostring(Players.LocalPlayer.UserId)
+	CameraShake.start()
 	Nearby.animate(function(mech, _, seconds)
 		local armed = mech:GetAttribute("Armed") == true
 		-- A fist that had just punched when the fight ended has to come back first.

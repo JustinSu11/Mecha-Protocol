@@ -7,7 +7,6 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Gait = require(Shared:WaitForChild("Gait"))
 local MechDrive = require(Shared:WaitForChild("MechDrive"))
 local Parts = require(Shared:WaitForChild("Parts"))
-local CameraShake = require(script.Parent:WaitForChild("CameraShake"))
 local Nearby = require(script.Parent:WaitForChild("Nearby"))
 local Stomp = require(script.Parent:WaitForChild("Stomp"))
 
@@ -251,9 +250,8 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	local landing = math.min(pace.fall / STEP_FALL, HARDEST)
 	local height = mech:GetAttribute("Height")
 	local lowest = if typeof(height) == "number" then -height else -math.huge
-	local isOwn = mech.Name == tostring(Players.LocalPlayer.UserId)
-	-- Dust and noise would give a cloaked mech away.
-	local isHidden = not isOwn and mech:GetAttribute("Cloaked") == true
+	-- Dust and noise would give a cloaked mech away to other players.
+	local isHidden = mech:GetAttribute("Cloaked") == true and mech.Name ~= tostring(Players.LocalPlayer.UserId)
 	local toBlock = root.CFrame.Rotation
 	for index, block in legs do
 		local joint = weld(block, "SkinJoint")
@@ -278,10 +276,8 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 		if pace.raised[block] and not raised and not root.Anchored and sole.Y < lowest + FOOT_ROOM then
 			local force = math.max(size, landing)
 			local where = block.CFrame * (DOWN * length / 2 + shift)
-			if force >= SOFTEST and isHidden then
-				CameraShake.footfall(where, force, isOwn)
-			elseif force >= SOFTEST then
-				Stomp.land(where, force, isOwn)
+			if force >= SOFTEST and not isHidden then
+				Stomp.land(where, force)
 			end
 		end
 		pace.raised[block] = raised or nil
@@ -299,7 +295,6 @@ function Walk.start()
 			paces[mech] = nil
 		end
 	end)
-	CameraShake.start()
 	Nearby.animate(animate)
 end
 
