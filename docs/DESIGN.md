@@ -154,7 +154,11 @@ The arena is a scrapyard wasteland inside the hangar ring. Scrap is everywhere, 
 2. During the break, the server picks a module and a rotation for each slot, then picks a sky. It avoids repeating the last match's sky or putting the same module in the same slot twice in a row.
 3. The new map is in place before the launch. The arena is closed during the break, so nobody sees the swap.
 
-Twelve modules in four rotations already give far more layouts than anyone will ever see. What keeps maps feeling new is how different the modules look and play, so add modules rather than whole maps.
+The Solo kit has 24 modules. Draw 16 different ones each match, so eight stay out of each layout. Each can face four ways. The grid is a building aid. From the cockpit the landmarks should feel scattered across one continuous scrapyard.
+
+- Mix large wrecks with smaller groups and open stretches. Put landmarks off center, at different heights and angles. Leave some wrecks half buried on the flats. Avoid a regular row of single objects on identical hills.
+- Give each group a reason to be there. A train spills its cargo along the bank, a bucket wheel sits beside the spoil, and a broken pipe leads to an overturned tank.
+- Let the dry washes and crawler tracks cross module boundaries on the fixed ground. Keep them low and passable, so they can disappear under any bank. Check both the skyline from a launch and the full yard from above on several rolls.
 
 **Starting module ideas**
 

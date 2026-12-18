@@ -11,8 +11,13 @@ local function exercise(modules: { string }, skies: { string }, size: number)
 		sky = plan.sky
 		local total = 0
 		local visited: { [string]: boolean } = {}
+		local used: { [string]: boolean } = {}
 		for index, slot in plan.slots do
 			assert(slot.module ~= previous[index] and table.find(modules, slot.module))
+			if #modules > #plan.slots then
+				assert(not used[slot.module], "A landmark appeared twice despite unused alternatives")
+				used[slot.module] = true
+			end
 			assert(slot.turns % 1 == 0 and slot.turns >= 0 and slot.turns <= 3)
 			assert(math.abs(slot.x) <= size * 1.5 and math.abs(slot.z) <= size * 1.5)
 			assert((slot.x + size * 1.5) % size == 0 and (slot.z + size * 1.5) % size == 0)
@@ -34,7 +39,14 @@ exercise(
 	{ "Day", "Night", "Pall", "Sunset", "Cloudy" },
 	800
 )
+local expanded = {}
+for id = 1, 24 do
+	table.insert(expanded, `Module{id}`)
+end
+exercise(expanded, { "Day", "Night", "Pall", "Sunset", "Cloudy" }, 800)
 assert(not pcall(Plan.nextLayout, { "A" }, { "Day", "Night" }, {}, nil, 800))
 assert(not pcall(Plan.nextLayout, { "A", "B" }, { "Day" }, {}, nil, 800))
 assert(not pcall(Plan.nextLayout, { "A", "B" }, { "Day", "Night" }, {}, nil, 0))
-print("ok: 400 arena layouts, per-slot and sky changes, rotations, clear grid spacing and fixed Scrap weights")
+print(
+	"ok: 600 arena layouts, unique landmarks with the expanded kit, rotations, sky changes, spacing and Scrap weights"
+)
