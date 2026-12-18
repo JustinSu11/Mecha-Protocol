@@ -21,12 +21,37 @@ function Squads.start(size: number)
 	end)
 end
 
+-- How many took the elevator with this player, counting the player, and those of them who are here already.
+-- A cheating player could fake this, but it only picks a squad.
+local function partyOf(player: Player): (number, { Player })
+	local data: unknown = player:GetJoinData().TeleportData
+	local ids: unknown = if type(data) == "table" then (data :: { [string]: unknown }).party else nil
+	local count = 0
+	local here: { Player } = {}
+	if type(ids) ~= "table" then
+		return count, here
+	end
+	for _, id in ids :: { [unknown]: unknown } do
+		count += 1
+		local member = if type(id) == "number" then Players:GetPlayerByUserId(id) else nil
+		if member then
+			table.insert(here, member)
+		end
+	end
+	return count, here
+end
+
 -- Someone who just left is in no squad, which is 0.
 function Squads.of(player: Player): number
 	if not player.Parent then
 		return roster.squadOf[player] or 0
 	end
-	return SquadRoster.join(roster, player)
+	return roster.squadOf[player] or SquadRoster.join(roster, player, partyOf(player))
+end
+
+-- Splits players who travel together into parties for a level with squads of `size`.
+function Squads.parties(riders: { Player }, size: number): { { Player } }
+	return SquadRoster.parties(roster, riders, size)
 end
 
 function Squads.count(): number

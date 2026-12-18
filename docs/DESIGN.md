@@ -64,7 +64,7 @@ The target is about 32 players per server. Trio has 33 so that every squad can b
 - **Winning:** the last squad with a working mech wins. If the 6-minute limit runs out first, the squad with the highest score wins, out of those that still have a working mech. If the best scores are equal, nobody wins. Damage dealt and mechs destroyed earn points.
 - **One life:** a destroyed mech is out until the next match. Its pilot dies with it and wakes up as a new clone in the hangar. Squadmates fight on.
 - **Squadmates:** no damage between them, from weapons or collisions.
-- **Forming squads:** a player who joins a server fills an open spot in a squad, the fullest one first, and squads stay together until someone leaves. The HUD lists your squadmates between matches. This is a starting rule: choosing your own squadmates isn't designed yet.
+- **Forming squads:** a player who joins a server fills an open spot in a squad, the fullest one first, and squads stay together until someone leaves. The HUD lists your squadmates between matches. Players who take the elevator together end up in the same squad if they fit, so friends can pick each other. This is a starting rule, not a final one.
 - **Squads that aren't full** can fight too. Score and pay are personal, and everyone in the winning squad gets the win bonus, even if their own mech was destroyed.
 - **Teaming in solo:** only one player can win, and only damage you deal scores, so two players who refuse to fight each other fall behind if time runs out.
 - **Arena:** a wide scrapyard in the center of the ring with a new layout every match. Squads rise into it at random spawn points, out of sight of each other. Measure first contact with actual mechs during playtests. See [The arena](#the-arena).
@@ -162,6 +162,8 @@ The airlock and the arena are in the same server, so the server simply moves the
 - Each shaft is at least 160 studs deep, so a sunk mech is out of sight.
 
 **Levels:** each level runs as its own Roblox server, and the elevator ride covers the teleport. That keeps three arenas of mechs from sharing one server, and lets each level run as many copies as it needs. Squads travel together.
+
+**The elevator:** players walk in and one of them picks a level. The others get 10 seconds to step in or out, then the doors shut and everyone inside goes there. Players can only ride on foot, so their mech is docked.
 
 ### HUD
 
