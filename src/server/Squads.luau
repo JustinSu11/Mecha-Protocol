@@ -5,11 +5,11 @@ local SquadRoster = require(script.Parent.SquadRoster)
 
 local Squads = {}
 
-local roster: SquadRoster.Roster<Player> = { size = 1, squadOf = {} }
+local roster: SquadRoster.Roster<Player> = SquadRoster.new(1)
 
 -- Call before anyone gets a mech.
 function Squads.start(size: number)
-	roster = { size = size, squadOf = {} }
+	roster = SquadRoster.new(size)
 	Players.PlayerAdded:Connect(function(player)
 		Squads.of(player)
 	end)
@@ -46,7 +46,7 @@ function Squads.of(player: Player): number
 	if not player.Parent then
 		return roster.squadOf[player] or 0
 	end
-	return roster.squadOf[player] or SquadRoster.join(roster, player, partyOf(player))
+	return roster.squadOf[player] or SquadRoster.join(roster, player, os.clock(), partyOf(player))
 end
 
 -- Splits players who travel together into parties for a level with squads of `size`.
