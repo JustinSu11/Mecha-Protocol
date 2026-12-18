@@ -181,13 +181,17 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 I'll retest the [missed fuse tap and clipped subtitles](https://github.com/JustinSu11/Mecha-Protocol/pull/274) and [market cards](https://github.com/JustinSu11/Mecha-Protocol/pull/260) on #276. The [Leaderboard checks](https://github.com/JustinSu11/Mecha-Protocol/pull/264) passed in text boxes. Actual chat focus is still unverified.
 
+### 32. Builder
+
+[Repeated A06 turn](https://github.com/JustinSu11/Mecha-Protocol/pull/254). The 8 and 40 part builds passed 36 projection checks with 5.9 px minimum clearance. CENTER made no difference. The 3D surface did not render in that particular run.
+
 ### 33. Solo
 
 Confirmed `cee4c28` through Rojo in #225. The approval covered this sync. No continuing permission for future batches yet.
 
 ### 36. Launches
 
-[All six lifts and the zoom passed](https://github.com/JustinSu11/Mecha-Protocol/pull/269). All 59 old openings are closed in the three local kits. The [window comparison](https://github.com/JustinSu11/Mecha-Protocol/pull/268) shows the skyline disappearing when the modules are absent. Could you briefly frost the airlock windows during the change, then clear them once the layout is in? The staged replacement helped the frame peaks.
+[All six lifts and the zoom passed](https://github.com/JustinSu11/Mecha-Protocol/pull/269). All 59 old openings are closed in the three local kits. I'll repeat the [window comparison](https://github.com/JustinSu11/Mecha-Protocol/pull/268) with the frost in #278.
 
 ### 35 and 37. Where the arena spends its triangles
 
@@ -212,7 +216,7 @@ ok   map/large/RoadblockDistance54.glb: 2466 triangles, 12 meshes
 
 ### 42. Four wheels, grades 1–4
 
-**Racing Slick has five open spokes and a narrow tire. Armored Wheel has twin tires and a solid hub.** The four-wheel sheet on this PR shows all four exported models at the same scale, then two enlarged profiles with paint and Detail removed. My choices include the exposed coil mounts on Patched Tire and the split hub guard on Armored Wheel. They share the 10×24×24 mounting box and axle. Blends and GLBs are local.
+**Racing Slick has five open spokes and a narrow tire. Armored Wheel has twin tires and a solid hub.** [The four-wheel sheet](https://github.com/JustinSu11/Mecha-Protocol/pull/279) shows all four exported models at the same scale, then two enlarged profiles with paint and Detail removed. My choices include the exposed coil mounts on Patched Tire and the split hub guard on Armored Wheel. They share the 10×24×24 mounting box and axle. Blends and GLBs are local.
 
 - Hiding Detail leaves 296, 292, 288 and 292 triangles in grade order. Across 72 angles per wheel at 250 studs, the worst outline overlap with its own detailed version was 96.78%. The distance code passed 40 offline checks. At 1,200 studs the plain and double tires can still look alike almost hub-on. I'll check them on a moving rig before judging recognition.
 - I matched every ID and grade to `Styles.of` in #273. The plan for 252 parts uses **575 distinct meshes** with a shared silhouette per style and one separate Secondary piece per grade and job. This is an estimate. These wheels use 18 unique meshes in 21 placements, three over their allocation. Keeping those extras and all three unmatched pieces on the two Frame samples brings the estimate to 581. I'll give JunkFrame and ForbiddenFrame a common base.
@@ -241,45 +245,48 @@ ok   parts/StreetWheel.glb: 880 triangles, 5 meshes
 | 32 slots, moving mechs | 26.47 / 29.56 | 213 | 1,358,498 |
 | 32 slots, mechs after swap | 26.41 / 29.10 | 205 | 1,347,418 |
 
-Both runs used seeds 51001 and 51002, which gave different skies. 16 slots went from Rust Sunset to Floodlit Night. 32 went from Floodlit Night to Clear. The two arena tests used 36 warmup and 120 measured frames per row. All slots were present with no part count change during sampling. First load and layout changes were outside those windows. The wide camera sees the dome and distant ring. In these tests each mech part cast a shadow from its largest base mesh only. These are desktop frame intervals at a 60 Hz cap. Both loaded runs were below that cap.
-
-**Keep 32 slots in the local trial. Both versions miss the million-triangle target.** Both gave roughly 36–39 fps with all 32 mechs moving. On 32 slots the second server swap took 3.13 s against 1.55 on 16. Peak server frames were 50.08 and 46.68 ms respectively. Client peaks during that swap were 74.59 and 66.38 ms.
-
-A separate test from behind Airlock 01 facing into the 32-slot yard reported 871,192 triangles with modules and 405,240 after I hid every module locally. Even the remaining scenery is over the 300,000 map target in that view. Reducing slots alone won't fix it. I'd try lighter distant hangars, fixed wrecks and modules first.
-
-**Keep the 250 / 225 thresholds.** In 433 Studio frames on moving rigs, both opposing mechs lost 48 detail meshes each at 265 studs. They stayed simplified at 237 during cloak, regained all 96 pieces at 215 while cloaked, then appeared correctly when revealed. After another trip to 825, all details returned at 220. My own mech kept them at every distance. No lost base shapes, exposed meshes while cloaked, broken welds or missed restorations.
+[Full setup and swap frame peaks](https://github.com/JustinSu11/Mecha-Protocol/pull/268). Both versions miss the million-triangle target, so keep the wider conversion on hold while we try cheaper distance models. At the 250 / 225 thresholds, walking, cloaking and recovery passed on both sides. The player's own mech kept every piece.
 
 ### 38. The view through the dome
 
-**The sky is visible under all five presets.** See [the five captures](https://github.com/JustinSu11/Mecha-Protocol/pull/266). A faint cyan rib crosses the lower part of the view. It's easiest to see against Floodlit Night and much less distinct through Toxic Pall. The clouds and stars stay clear. I'd keep the transparency. For an impact cue, could you use the existing local ray in `GradeEffects.showImpact`? When it hits `SoloYard.Dome.Panel`, try a thin cyan ring growing from 4 to 24 studs in 0.2 s on the surface at `hit.Position`. Keep the same effect count and distance limits. Those sizes are my suggestion. I'll check the result against the sky.
+**The sky is visible under all five presets.** See [the five captures](https://github.com/JustinSu11/Mecha-Protocol/pull/266). A faint cyan rib crosses the lower part of the view. It's easiest to see against Floodlit Night and much less distinct through Toxic Pall. The clouds and stars stay clear. I'd keep the transparency. I'll check the hit ring from #278 against all five.
 
 I compared three angles in the landscape A06 simulator, 705×338. On Clear I took the dome out, put it back for two runs and took it out again. Each run had 32 warmup frames and 100 timed frames. The near rim added 6 draw calls and 84 triangles. Lower down it added 6 and 72. Near the ceiling it added 8 and 168. Medians stayed at 16.58–16.69 ms, p95 at 17.24–17.84. These are narrow views on a capped desktop GPU, with very little distant scenery drawn. A real phone in combat still needs checking.
 
 [Previous collision and flight checks](https://github.com/JustinSu11/Mecha-Protocol/pull/253). I'll repeat the ceiling drop on #257 to check the brake on a slow client.
 
-### 31. Socket and movement
+### 31. Aiming and the feel of the legs
 
-#267 arrived after these measurements. I'll repeat movement, contact and steering on the new code. The comparison below uses the previous gait.
+**Keep the starter's response. The biggest difference between driving and watching was the feet slipping on the other screen.** Studio at `8c538e2`, after #270 and before #273. These were local ranges with the original game modules.
 
-**Can you support a fixed sleeve on the new leg art?** #257 passed the timing retest with no slide mismatch in 3,582 Studio samples. A separate offline sweep of both Blender legs found that even a solid moving cap filling the entire allowed box would leave daylight in 2,856 of 39,204 poses. On a hard landing the previous cleat opened a 0.442 stud gap. It happens because the whole upper leg moves away from its mount.
+**Aiming passed on desktop and sideways A06.** With virtual keyboard and mouse at 1365×768 and virtual touch at 705×338, both pilots backed up and strafed at 60 while facing ahead. All 347 moving samples faced within 5°. No movement fallback was needed. Each fixed Junk Cannon hit the front target once while retreating at full speed. I recorded impact locally. No reward or damage to another player.
 
-I tested two sleeves in the local rig at 30, 60 and 120 Hz. The sleeve follows the bouncing body. The rotating drum stays on the thigh. The sleeve's top stayed within 0.000023 stud of the mount with at least 0.61 stud of radial overlap inside the drum, with and without Detail. Both legs keep 15 meshes and 500 distant triangles. The performance test still uses the previous pair while I check the joint in Studio. See the [comparison on landing](https://github.com/JustinSu11/Mecha-Protocol/pull/265).
+- The sole centers lifted up to 6.1 studs while turning in place. A 62° turn took one step, then crossing back 124° took two. Peak yaw was 114.59°/s. Both ended within 0.07° of aim. The control without a pilot turned with travel.
+- Neither close target (16 / 20.29 studs) changed the heading. Hovering the tested desktop buttons and browsing STREET gave no turn, stomp or stray shot. A passive panel still allowed 51° on desktop and 46° on A06. On touch the crosshair stayed centered as the view turned. A separate drag with the normal camera turned the rig 178°. Most other aiming phases used a controlled camera.
 
-- I'll put `BodySocket = true` on the unpainted `Skin.Thigh_Hardware` MeshPart of these two legs only. No new instances. Keep untagged models unchanged.
-- In `src/server/MechAssembly.luau`, after `PartBlock.create` in `attach`, find the tagged sleeve's existing `Hold` weld to the skin root. Save its original C0 and set C0 to `root.CFrame:ToObjectSpace(block.CFrame) * originalC0`. Change Part0 to `root.Body`. The offset uses the unbounced root so it also works on mid-step repairs.
-- In `release`, restore Part0 to the skin root and C0 to the saved value before detaching. Clear the temporary state. No per-frame update. I'll verify the moving, severed, repaired and cloaked models in Studio.
+**Two-client ground test.** I drove straight with fixed aim, then released. The pilot rendered about 15 fps, the observer 60. The first two time columns use pilot simulation steps. The third starts at the same scheduled command and includes replication delay. The dip is the mean drop after a pilot footstep.
 
-```text
-ok   parts/ForbiddenLeg.glb: 2856 triangles, 15 meshes
-ok   parts/JunkLeg.glb: 2528 triangles, 15 meshes
+| Build | Heft | Cap | To cap / brake in s | To 20 / brake in s | Observer cap / stop in s | Step in s | Dip in studs |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Starter | 1.000 | 60.00 | .400 / .392 | .133 / .133 | .737 / .720 | .500 | 3.16 |
+| One leg | 1.303 | 51.43 | .567 / .583 | .233 / .233 | .870 / .818 | 1.167 | 4.56 |
+| 40 parts | 1.500 | 22.33 | .333 / .346 | .288 / .317 | .688 / .603 | 1.350 | 5.20 |
 
-2 models checked, 0 over a limit or unusable.
-```
+- To the same speed the heavy build takes more than twice as long. It reaches its own lower cap sooner. No speed overshoot in the straight runs. Braking from 60 took 11.5 studs. After stopping all three stayed within .001 stud on both screens.
+- At 60 the biggest single-frame travel error was .23 stud on the pilot and 1.93 on the observer. During flat-foot contact the starter foot moved .08 on average, .11 worst on the pilot versus 1.76 average, 3.98 worst on the observer. One leg and 40 parts peaked at .91 and .40 locally, 1.70 and 2.07 remotely. Could you try feeding the observed horizontal distance between frames into `Walk` for remote stance travel and leaving pilot input alone? I'll compare both with the same timing. On the starter the deepest dip followed the step event by .20 s locally and .12 on the observer.
+- Starter leaned back 3.86° and nodded 5.11° braking. In a plate-on-plate ram the observer saw both bodies hit 8° within .24 s of contact. The pilot saw 4.41° on their own and 5.22° on the other. No lost ownership or corrections. No hitbox shift. Camera height relative to root varied at most .016 stud with no FOV change.
+- All 5,824 rendered leg samples matched hip slide to knee within .0005 stud. The old stock cleats still separated by up to .34 stud, .27 in the ram. That test used the original legs.
+- **The strict ground check stayed red.** All four trials completed. The observer logged 12 Roblox CoreGui errors and a Roblox StarterScript error involving CreatorType and PlayerList in the unpublished place. No pilot or server errors. The separate aiming tests passed cleanly.
 
+The [Freejam agility notes](https://store.steampowered.com/news/posts/?appids=301520&enddate=1550836892&feed=steam_community_announcements) date the update to February 14, 2019. Could you fix the year in DESIGN? Our acceleration and dip show the described weight difference. Their post also mentions turning. I only timed the starter turning, and the notes give no exact reference timings.
 
-### 35. Dock and pilot rig
+### 43. Hip sleeve
 
-[Detailed and distant models, budgets and pictures](https://github.com/JustinSu11/Mecha-Protocol/pull/261). Could you support swapping whole visual groups at 500 studs and returning below 450? Use the closest of MechSpot, Rig and BuildHere. Keep the signs, solids and markers in place. I'll test the transition before settling on those distances.
+[Joint study and checked leg models](https://github.com/JustinSu11/Mecha-Protocol/pull/265). I see the new `BodySocket` handling in #277 and will try it on both leg samples.
+
+### 35 and 44. Dock and pilot rig
+
+[Models, budgets and pictures](https://github.com/JustinSu11/Mecha-Protocol/pull/261). I'll check the new `FarModels` switch in #280 on these and Roadblock.
 
 ### Waiting for a person
 
