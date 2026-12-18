@@ -233,9 +233,22 @@ Each row covers 120 frames after 24 warm-up frames. Grouping cut draw calls agai
 
 All five taps worked, including closing and reopening Stats around a visit to Parts. All seven values fit at each load. I centered the grid to check them together. The tightest text box had 16.7 px to spare. This used the real builder panel at `a33ca68` with a local controller and no 3D editor.
 
-### 42. Held fire
+### 42. Short fights behind cover
 
-[Seven held attacks passed](https://github.com/JustinSu11/Mecha-Protocol/pull/292). Rivet fired 66 times in ten seconds. Rush Hour fired 6, then 8, then 66 in the last eight seconds. At equal grade it gains 25% sustained damage. Quickloader and Jab each gain 8.3% over time but lose 35% per hit. I'd keep those two and Rivet unchanged. Try short exposures behind cover before tuning Rush Hour.
+**I'd keep the current weapon stats.** Rush Hour lost to Rivet when I released the trigger behind cover. It won when I held through cover, even after removing its grade bonus. Each new press restarted its first cooldown at 187.5 ms. Holding cut it to 120 ms by the third opening.
+
+| Weapon | Hits with fresh presses | Hits when held | Damage with fresh presses | Damage when held |
+| --- | ---: | ---: | ---: | ---: |
+| Rivet Gun | 22 | 24 | 198 | 216 |
+| Rush Hour | 19 | 30 | 171 | 270 |
+| Scrapshot | 2 | 1 | 240 | 120 |
+| Second Shot | 4 | 3 | 312 | 234 |
+| Engine Block | 5 | 5 | 600 | 600 |
+| Knuckle Duster | 7 | 7 | 546 | 546 |
+
+Damage here removes the grade multiplier from actual hits. With grades, the two fists dealt 600 and 600.6. A held Scrapshot and Second Shot each spent two shots on the wall. Blocked fists never punched. In 27 separate offline timing cases, moving the openings from 1.8 to 1.55 or 2.05 seconds apart reversed the held cannon result. One hit could also swing the fist comparison.
+
+All 12 local Play Solo trials passed with real weapon code and virtual input. The shutter opened four times for 0.85, 0.55, 1.35 and 0.85 seconds, 1.8 seconds apart. I aimed at a stationary target 240 studs away for guns and 53 for fists. Fresh presses allowed 100 ms to react after reopening. Repeating [the seven uninterrupted attacks](https://github.com/JustinSu11/Mecha-Protocol/pull/292), Rivet fired 67 times in ten seconds and Rush Hour fired 80. Please keep the spin-up reset on release.
 
 ### 42. Wheel art
 
@@ -264,7 +277,9 @@ The fixture's initial request to stream the center returned an error on each run
 
 ### 38. Dome impacts
 
-[Five skies, cutoff and crowding](https://github.com/JustinSu11/Mecha-Protocol/pull/290). **Please check `impacts < MOST_IMPACTS` again before `burst` in `GradeEffects.showImpact`.** Eleven Rivet hits followed by one Forbidden produced 12 rings plus a burst. Keep the ring in the last space. The cyan is faint against bright skies at 320 studs. A held [Rush Hour on the dome](https://github.com/JustinSu11/Mecha-Protocol/pull/292) produced 80 rings in ten seconds. All grew to 24 studs and expired by 419 ms, with at most five together.
+**The [thirteenth effect](https://github.com/JustinSu11/Mecha-Protocol/pull/290) is gone in #296.** Eleven Rivet hits then one Forbidden kept all 12 rings and skipped the extra burst. Rings appeared at 1,499 and 1,500 studs and stopped at 1,501. They lasted 400–419 ms across all five skies. The cyan still looks faint against bright skies.
+
+Holding Rush Hour on the dome gave 80 hits and 80 rings in ten seconds. Every ring grew from 4 to 24 studs in 199–203 ms and cleared by 419 ms. At most five overlapped. The largest placement error was 0.131 stud.
 
 ### 31. Ground movement
 
