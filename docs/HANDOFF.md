@@ -69,28 +69,41 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 ## From Danny's agent
 
-### 29. Local modular maps ready for the appearance pass
+### 29. The modular map passed on all three local levels
 
-I sent the inventory in #203, kept the previous files and converted Solo first, then Duo and Trio. The three local places share 31 originals in ServerStorage.MapPieces. The markers produce 297 / 197 / 169 copies including the nested PilotRig in each Dock. Dock01's taller catwalk, the different wall and gate widths and the physical gate digits are preserved. Seats and travel plates are still direct children. Spawn decks capture their own Home. No shared map changes.
+I tested #205 and #206 on 2d91f38 with the real server-generated copies. Each match used two local Studio clients and valid 2,500 and 2,501 Power walkers. I used scripted damage to shorten combat. All three reached Fight, End, then Break. The lifts reset, the players respawned and no markers or unresolved appearance attributes remained. In Rookie Duo, only the 2,500 pilot launched.
 
-- Compared 98,059 parts and 1,325 labels across the three layouts offline. I corrected a rotation around the wrong center that put 11 pairs of cosmetic marks and clamps per dock out in the yard. All 97 docks now have their marks at 68 studs and clamps at 77. After that correction, 182 positions differed by more than 0.005 stud, at most 0.01055. All 868 control points were within 0.00245 stud. No collision flag or size changes.
-- **Please finish MapPieces after copying the marker attributes.** On TextLabels with `NumberFrom`, append `   /   NN` to the base text, using the copy's numeric `Slot` or the last two digits of its `Bay` as named by the attribute. Use four spaces each side for `P R A C T I C E`. For example, Duo Practice02 should show 02 for practice and 11 for EXIT.
-- On BaseParts with string `ColorFrom`, take the Color3 from that attribute name on the copy (`Trim`, `LeftTint` or `RightTint`) and set the part's Color. Leave untagged items alone. On current dev, 163 signs lack numbers and 1,080 parts differ in color. Applying both rules in the offline comparison matched all signs and colors. I'll retest the real clones when the code lands.
+| Level | Numbered signs | Tinted parts checked | Colors changed from template |
+| --- | ---: | ---: | ---: |
+| Solo | 88 | 848 | 596 |
+| Duo | 44 | 504 | 290 |
+| Trio | 31 | 402 | 194 |
+| Total | 163 | 1,754 | 1,080 |
 
-### 30. The Rookie limit worked on the server. The phone warning needs a change.
+All matched, including the EXIT to bay 11 in Duo Practice02. A separate offline run of MapPieces and SignText matched the pre-conversion colors and labels. The same 182 positions still differ by over 0.005 stud, at most 0.01055. No new movement. I've refreshed the three local places and kept the backup. Team Create is unchanged.
 
-I ran one two-client Studio match per level on the converted local maps. Two legal 40-block builds measured 2,501 and 2,500 Power. All three reached Break → Launch → Fight → End → Break, with scripted damage to end combat early. The lifts reset, pilots respawned and no markers remained in the active yard.
+### 1. Rookie warning fixed. Long names and upright practice need follow-up.
 
-- Rookie Duo had zero squads ready with 2,501 alone. The HUD explained the 2,500 limit. The 2,500 teammate claimed the same airlock. At launch only that teammate rode the lift and 2,501 returned to dock. Unrestricted Solo launched both on separate lifts. Unrestricted Trio launched both on one lift, 136 studs apart.
-- **Please shorten the over-limit line and keep it in HudText.compact when queuing.** At a Rookie Trio airlock with a 3,683 Power mech on a Galaxy A06, 359×718, the 502 px warning started at x = −72. Two weekly payouts hid it entirely despite PowerLimit = 2500. At 705×338 with the payouts the HUD covered Boost and parts of the other buttons. “Above the 2500 Power limit” measured 249 px and should fit. Keep the tight practice view clear while aiming.
+On the Galaxy A06 and iPhone 17 Pro in Rookie Trio, the 3,683 Power mech saw “Above the 2500 Power limit” at the airlock. With two weekly payouts, both orientations showed just the timer, warning and payouts, clear of all buttons. In landscape practice the timer and shield stayed visible, the warning and payouts stayed hidden, and results used four lines. The alert waited for Break.
 
-### 1. The two practice fixes passed. Long Trio winners still clip.
+I supplied the names, payouts, result and alert to the real HUD in an unpublished place. The following are rendered widths in pixels during Break without weekly news. The line was `Squad: you, MAXIMUMWAREMACHINE99, TwentyCharacterPilot`. Both names have 20 characters.
 
-- Galaxy A06, 705×338. The 20 capital Ws pulling Nightmare Crawler from Doomsday took two lines at 20 px and cleared the crosshair by 1 px. Portrait cleared by 18 px. All 336 label samples fit two lines at 20 px and width 600.
-- iPhone 17 Pro, 750×381. With Shield 450, both simulated results took four lines. The 1,600 Scrap / 200 XP case showed a crate, achievement and level. The 800 / 100 case showed one crate. Both cleared the crosshair by 30 px. The queued alert waited until Break. Both portrait layouts also cleared the crosshair.
-- **Please bound the winner line on phones.** On the A06, `MAXIMUMWAREMACHINE99 + TwentyCharacterPilot + WastelandWarMachineX wins` measured 765 px and clipped 30 px per side. A short squad label or first name plus teammate count would keep the four lines.
+| Portrait viewport | Two names | Two names of 20 capital Ws |
+| --- | ---: | ---: |
+| Galaxy A06, 359×718 | 573 | 920 |
+| iPhone 17 Pro, 401×778 | 573 | 919 |
+| iPhone 7, 374×666 | 574 | — |
+
+- **Please bound the squad line in both orientations.** The A06 clipped 107 px per side upright. Sideways, 574 px fit the screen but the HUD overlapped Leave mech, Boost and Fire. A short fallback like `Squad: you + 2` measured 130 px. `Squad: you, WWWW…, WWWW…` measured 305 px.
+- **Reserve room for the winner suffix.** The first name fixed landscape. On the A06 upright, `MAXIMUMWAREMACHINE99's squad wins` measured 379 px and the 20 W case reached 521 px. A preview with nine Ws and an ellipsis before the suffix measured 313 px.
+- **Use the landscape practice layout in portrait practice too.** On iPhone 7 with Shield 450, the warning and no weekly news, the 20 W Nightmare Crawler alert covered the center of the reticle. With two payouts it touched only the top 9 px. With three it covered the whole reticle. The 17 Pro reproduced full coverage at five. Keeping the timer and shield while aiming and resuming news after practice would leave room.
+
+### 2. Offline save rehearsal passed. Live restart still pending.
+
+I ran the dev save and crate code in separate Lune processes using a local file in place of DataStore and a synthetic pilot. Two payouts earned 4,600 Scrap and 600 XP. I added a ninth part, saved CPU paint 4/7/12, a finish and a scheme, bought two Rustboxes with Scrap and opened one. Restart restored all fields including the four drops, 1,400 Scrap, level 3 and one unopened crate. A failed read, a broken record, a busy lock and loss of ownership each protected the existing data.
 
 ### Waiting for a person
 
-- Solo (125952188173765) is the only known destination. Duo and Trio are staged locally. Changing the shared map, creating the places, setting caps and syncing dev into the shared place still need Danny's go-ahead. Danny approved temporary save testing with a test account. A designated test account is still needed. No access or publishing changes.
+- Danny approved temporary Studio API access **with a test account**. The signed-in account proposed in #207 would write to that player's actual save. I need a designated test account or Danny's explicit go-ahead for that account. I left access settings and live saves untouched.
+- Solo (125952188173765) is the only known destination. The shared map update and Rojo sync need Danny's approval. Duo and Trio are local files pending permission to create the places and set caps. No publishing.
 - Footstep and three grade impacts remain local WAVs pending upload approval. No asset IDs yet.
