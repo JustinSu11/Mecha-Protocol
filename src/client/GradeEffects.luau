@@ -66,31 +66,37 @@ local function bestBlock(folder: Instance, mech: Model, root: BasePart): BasePar
 	return best
 end
 
-local function refreshWake(folder: Instance, mech: Model)
+-- How much of a wake a mech gets right now, or nothing for none at all.
+local function strengthOf(mech: Model): string?
 	local camera, root = workspace.CurrentCamera, mech.PrimaryPart
-	local strength: string? = nil
-	if camera and root and mech.Parent and mech:GetAttribute("Cloaked") ~= true then
-		local isPhone = UserInputService.PreferredInput == Enum.PreferredInput.Touch
-		local distance = (root.Position - camera.CFrame.Position).Magnitude
-		strength = Detail.wake(distance, isPhone, GuiService.ReducedMotionEnabled)
+	if not camera or not root or not mech.Parent or mech:GetAttribute("Cloaked") == true then
+		return nil
 	end
+	local isPhone = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	local distance = (root.Position - camera.CFrame.Position).Magnitude
+	return Detail.wake(distance, isPhone, GuiService.ReducedMotionEnabled)
+end
+
+local function addWake(block: BasePart, source: Instance, strength: string): Wake
+	local effect = source:Clone()
+	effect.Parent = block
+	for _, item in effect:GetChildren() do
+		switch(item, strength == "Full" or LIGHT_WAKE[item.Name] == true)
+	end
+	return { block = block, strength = strength, effect = effect }
+end
+
+local function refreshWake(folder: Instance, mech: Model)
+	local strength, root, wake = strengthOf(mech), mech.PrimaryPart, wakes[mech]
 	local block = if strength and root then bestBlock(folder, mech, root) else nil
-	local wake = wakes[mech]
 	if wake and wake.block == block and wake.strength == strength then
 		return
 	end
 	removeWake(mech)
-	local source = block and template(folder, block.Name, "Wake")
-	if not block or not strength or not source then
-		return
+	local source = if block then template(folder, block.Name, "Wake") else nil
+	if strength and block and source then
+		wakes[mech] = addWake(block, source, strength)
 	end
-	local chosen: string = strength
-	local effect = source:Clone()
-	effect.Parent = block
-	for _, item in effect:GetChildren() do
-		switch(item, chosen == "Full" or LIGHT_WAKE[item.Name] == true)
-	end
-	wakes[mech] = { block = block, strength = chosen, effect = effect }
 end
 
 local function burst(source: Instance, position: Vector3, normal: Vector3)
