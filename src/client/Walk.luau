@@ -43,9 +43,9 @@ local FOOT_ROOM = 2
 local SETTLED, SETTLED_SPEED = 0.005, 0.05
 -- About how tall a mech is, in studs, to compare how far its top leans with how far it drops.
 local TALL = 100
--- Another player's mech arrives in uneven jumps. Its legs never walk more than this many times as fast as its speed to
--- keep up with one.
-local MOST_CATCH_UP = 4
+-- Another player's mech arrives in uneven jumps. One that covers more than this many seconds of travel at once was put
+-- somewhere else.
+local LONGEST_JUMP = 0.25
 -- A change of speed this big within one frame is a mech that was put somewhere else, in studs per second.
 local PLACED = 100
 local LEGS: { [string]: boolean } = { Leg = true, SpiderLeg = true }
@@ -211,12 +211,12 @@ end
 -- How far the mech moved on this screen since the last time, as a share of how far its speed says it went. Its feet
 -- only stay where they land if they follow what the screen shows.
 local function shareMoved(pace: Pace, root: BasePart, moved: Vector3, seconds: number): number
-	local expected = pace.drive.Magnitude * seconds
-	if expected < STILL * seconds or moved.Magnitude > expected + PLACED * seconds then
+	local speed = pace.drive.Magnitude
+	if speed < STILL or moved.Magnitude > speed * math.max(LONGEST_JUMP, 2 * seconds) then
 		return 1
 	end
 	local seen = root.CFrame:VectorToObjectSpace(moved):Dot(pace.drive.Unit)
-	return math.clamp(seen / expected, 0, MOST_CATCH_UP)
+	return math.max(seen / (speed * seconds), 0)
 end
 
 local function animate(mech: Model, root: BasePart, seconds: number)

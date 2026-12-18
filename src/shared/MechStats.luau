@@ -23,6 +23,8 @@ export type Stats = {
 	speed: number,
 	turnRate: number,
 	weight: number,
+	-- How much its movement parts carry at full speed.
+	carry: number,
 	push: MechLayout.Vec,
 	spin: number,
 	jump: number,
@@ -114,6 +116,7 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 		speed = 0,
 		turnRate = 0,
 		weight = weight,
+		carry = carry,
 		push = { x = pushX / weight * limit, y = 0, z = pushZ / weight * limit },
 		spin = if math.abs(spin) < LEAST_SPIN then 0 else math.clamp(spin, -MAX_SPIN, MAX_SPIN),
 		-- A kick off the ground first, then a steady lift.
