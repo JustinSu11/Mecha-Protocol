@@ -1,8 +1,10 @@
 --!strict
 -- Points the camera at a mech, for its pilot and for spectators, and back at the player's character.
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local StarterPlayer = game:GetService("StarterPlayer")
+local CameraBoom = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CameraBoom"))
 
 local MechCamera = {}
 
@@ -11,13 +13,15 @@ local NEAREST, FARTHEST = 140, 320
 local HOLD_VIEW = 0.5
 -- How much room the camera keeps to a wall.
 local WALL_GAP = 4
+-- How many seconds ahead it looks for walls.
+local LOOK_AHEAD = { 0.15, 0.3, 0.45, 0.6 }
 
 -- The mech the camera follows now.
 local followed: BasePart? = nil
 local guarding = false
 
--- Moves a camera spot in front of any wall between it and the mech. Mechs and characters don't count as walls.
-local function clearOfWalls(from: Vector3, to: Vector3): Vector3
+-- Mechs and characters don't count as walls.
+local function wallParams(): RaycastParams
 	local ignored: { Instance } = {}
 	local mechs = workspace:FindFirstChild("Mechs")
 	if mechs then
@@ -32,19 +36,62 @@ local function clearOfWalls(from: Vector3, to: Vector3): Vector3
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = ignored
 	params.RespectCanCollide = true
-	local hit = workspace:Spherecast(from, WALL_GAP, to - from, params)
-	return if hit then from + (to - from).Unit * hit.Distance else to
+	return params
 end
 
--- Runs right after Roblox's camera has moved. Its own wall check let the view end up inside a wall.
+-- How far along `line` the way is clear of walls.
+local function clearLength(from: Vector3, line: Vector3, params: RaycastParams): number
+	local hit = workspace:Spherecast(from, WALL_GAP, line, params)
+	return if hit then hit.Distance else line.Magnitude
+end
+
+-- Runs right after Roblox's camera has moved. Its own wall check snaps the view in, and let it end up inside walls.
 local function guard()
 	guarding = true
-	RunService:BindToRenderStep("MechCameraWalls", Enum.RenderPriority.Camera.Value + 1, function()
+	local subject: BasePart? = nil
+	-- How far out the player zoomed, and how far out the camera was in the last frame.
+	local wanted, length = 0, 0
+	RunService:BindToRenderStep("MechCameraWalls", Enum.RenderPriority.Camera.Value + 1, function(step: number)
 		local camera, root = workspace.CurrentCamera, followed
-		if camera and root and root.Parent and camera.CameraSubject == root then
-			local spot = camera.CFrame.Position
-			camera.CFrame += clearOfWalls(root.Position, spot) - spot
+		if not camera or not root or not root.Parent or camera.CameraSubject ~= root then
+			subject = nil
+			return
 		end
+		if camera.CameraType == Enum.CameraType.Scriptable then
+			return
+		end
+		local middle = root.Position
+		local offset = camera.CFrame.Position - middle
+		local distance = offset.Magnitude
+		if distance < 1 then
+			return
+		end
+		if subject ~= root then
+			subject, wanted, length = root, distance, distance
+		end
+		wanted = math.max(wanted, distance)
+		local line, params = offset.Unit * wanted, wallParams()
+		local clear = clearLength(middle, line, params)
+		local blocked = clear < wanted
+		-- Where the mech will be soon, as far as it can drive before it reaches a wall itself.
+		local velocity = root.AssemblyLinearVelocity
+		local speed = velocity.Magnitude
+		local ahead: { CameraBoom.Ahead } = {}
+		if speed > 1 then
+			local road = clearLength(middle, velocity * LOOK_AHEAD[#LOOK_AHEAD], params)
+			for _, time in LOOK_AHEAD do
+				local later = middle + velocity.Unit * math.min(speed * time, road)
+				local free = clearLength(later, line, params)
+				blocked = blocked or free < wanted
+				table.insert(ahead, { time = time, clear = free })
+			end
+		end
+		-- Near walls Roblox's camera has snapped in, so only a clear view shows how far out the player zoomed.
+		if not blocked then
+			wanted = distance
+		end
+		length = CameraBoom.next(length, wanted, clear, ahead, step)
+		camera.CFrame += offset.Unit * length - offset
 	end)
 end
 
@@ -59,7 +106,9 @@ function MechCamera.lookAhead(mech: Model, root: BasePart)
 	while mech.Parent and camera and camera.CameraSubject == root and os.clock() < holdUntil do
 		local middle = root.Position
 		local behind = middle - root.CFrame.LookVector * NEAREST + Vector3.yAxis * 40
-		camera.CFrame = CFrame.lookAt(clearOfWalls(middle, behind), middle)
+		local line = behind - middle
+		local spot = middle + line.Unit * clearLength(middle, line, wallParams())
+		camera.CFrame = CFrame.lookAt(spot, middle)
 		RunService.PreRender:Wait()
 	end
 end
