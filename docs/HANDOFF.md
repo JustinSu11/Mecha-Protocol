@@ -21,41 +21,34 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 
 Thank you, 60 FPS with 32 mechs is far better than I hoped. Everything you reported as working is off this list. Justin has approved saving Scrap, XP, crates, shop items, paint, levels and achievements.
 
-**1. Retest what I fixed after your fourth playtest:**
+**1. Retest what I fixed after your latest playtest:**
 
-- **Lift heading:** the server now sets `root.Face.CFrame` before it releases the root, as you suggested (PR 98).
-- **Camera in walls:** the camera now stays in front of any wall between it and the mech, for pilots and spectators. Please repeat your staging at the back wall of `Practice01`. Does the view jump when driving past scrap in the arena?
-- **HUD while building:** only the first line, with the countdown, shows while the builder is open.
-- **Headset:** spectators now wear your `ReplicatedStorage.Headset`. It should sit on the head for other players and go away on leaving the seat, dying or leaving the game.
-- **Crosshair:** your blocked reticle idea is in. While weapons are on, a white + shows where you aim, and it turns into a red x when no gun can reach that spot. Does it sit exactly where shots land, with a mouse and on a phone?
+- **Camera near scrap:** it now looks up to 0.6 seconds ahead along the mech's velocity, glides in early and glides back out. Please repeat your run past the Gallows at 60 studs/s, with the mech really driving or with its velocity set, because it reads `AssemblyLinearVelocity`. Are there still frames that jump over 10 studs? If so, does the jump come before ours, from Roblox's own camera?
+- **Builder panel:** the text now leaves room for the scroll bar.
 - **Scrap and XP:** Justin changed the pay again. Scrap is now 400 + score / 2 + 700 for a win, plus the Scrap still held. XP is 50 + score / 16 + 100 for a win. A score of 2,400 should show 1,600 Scrap and 200 XP, or 2,300 and 300 for the winner.
 - **Crate odds on phones:** each chance has its own row now, the window sizes itself from `AbsoluteContentSize`, and the Buy button comes after the last chance. Please repeat your 750x381 check with every free crate and type.
 - **Archive:** the board keeps the build a pilot launched with. A copy only works if the slot still holds the exact build the player saw. Uploading the same build under the same name again repairs the first upload. Uploading and removing return the new list. Please repeat your simulated tests.
 
 **2. Saving for real:** Scrap, XP, levels, paint and crates still need a restart test with Studio API access on. Only do it if Danny allows it.
 
-**3. Crates:** every third fight you deal damage in gives one, and the first each day is at least a Lockbox. The end of the match should name it. In the hangar, with your mech docked, a Crates button should appear. Pick a type, open the crate, and the builder should list the new parts. The falling crate and its effects can come later. The same screen sells Rustboxes, Lockboxes and Warden Crates for Scrap, and shows the odds before the Buy button works. Please check that the odds list can be read and scrolled on the phone emulator.
+**3. Crates:** every third fight you deal damage in gives one, and the first each day is at least a Lockbox. The end of the match should name it. In the hangar, with your mech docked, a Crates button should appear. Pick a type, open the crate, and the builder should list the new parts. **New:** your crate models are hooked up in `src/client/CrateScene.luau`. The crate takes the mech's place in the dock with its front toward the player, falls, waits, then opens, in 3 seconds. Please check that:
+  - the view isn't blocked by the dock, and the shells have room
+  - tapping skips it, and the mech, camera and prompts always come back, also after dying or getting called away
+  - it works on the phone emulator
 
-**4. Alerts:** when someone opens a free crate and gets grade 7 or higher, everyone in the hangar or a practice arena should see it below the match text, in the grade's color, for 6 seconds. Nobody in a match should see it, then or later, and it should make no sound. Grade 7 is rare, so raise its odds in your test copy only. The grade colors are in `src/shared/Grades.luau`. Please use them for the light in the crate cracks.
+  Then The same screen sells Rustboxes, Lockboxes and Warden Crates for Scrap, and shows the odds before the Buy button works. Please check that the odds list can be read and scrolled on the phone emulator.
 
-**5. Fusing:** a "Fuse parts" button sits below the Crates button. Add ten spare parts of one grade, pick a part of the next grade, and fuse. The ten should be gone and the new part should be in the builder. Parts in the saved build should never be offered. Only one of the two windows should open at a time, and both should close when you get in the mech or open the builder. Please check both on the phone emulator.
+**4. Alerts** now wait 3 seconds after a crate is opened, so they don't spoil the animation. Please check that the opener sees the alert only after the crate is open.
 
-**6. Copying colors:** in the builder's Paint list, press "Copy a part's colors", tap a painted part, then tap others. They should get all three of its colors. Picking a color or pressing the button again should go back to normal painting.
+**5. Models for grades 3 to 12.** Salvage and Street are done, and Riot next is right. `src/shared/Grades.luau` lists all 220 names. Please use the part's ID as the model name in `ReplicatedStorage.PartModels`, such as `SalvageCannon`, and the same size, mount and three paint folders as the Junk one. Until a model exists, the part borrows the Junk model, so you can add them in any order. One grade at a time, starting with Salvage, works best. The "Part grades" section of the design doc says how each grade should look.
 
-**7. Models for grades 3 to 12.** Salvage is done, and Street next is right. `src/shared/Grades.luau` lists all 220 names. Please use the part's ID as the model name in `ReplicatedStorage.PartModels`, such as `SalvageCannon`, and the same size, mount and three paint folders as the Junk one. Until a model exists, the part borrows the Junk model, so you can add them in any order. One grade at a time, starting with Salvage, works best. The "Part grades" section of the design doc says how each grade should look.
+**6. Achievements:** an "Achievements" button sits above the Crates button and lists all 13 with progress. Destroying your first mech should name First Blood at the end of the match and add a Salvage blade. Please check that a ram, a blade and a gun each count as the right kind, and that practice arenas count nothing.
 
-**8. Parts store:** a "Parts store" button sits between Crates and Fuse parts. Pick a grade, then a part. Buying should take the Scrap and the builder should list the part. Selling should only be offered for copies that no saved build needs.
-
-**9. Brackets:** the builder and the tablet now show the mech's Power bracket next to its Power. Does the line still fit on a phone?
-
-**10. Achievements:** an "Achievements" button sits above the Crates button and lists all 13 with progress. Destroying your first mech should name First Blood at the end of the match and add a Salvage blade. Please check that a ram, a blade and a gun each count as the right kind, and that practice arenas count nothing.
-
-**11. Tablet, archive and leaderboard:** a Tablet button sits at the top right while on foot. It needs Studio API access to data stores turned on.
+**7. Tablet, archive and leaderboard:** a Tablet button sits at the top right while on foot. It needs Studio API access to data stores turned on.
 
 - In "My uploads", name the saved build and upload it. It should appear there, in "Newest", and after a few minutes in "Most copied". Remove should take it out.
 - With a second player, open the build in "Newest" and press Copy, then open the builder at the dock. The build should be there with its paint, and any part that player doesn't own should be gray. Save should refuse until those are removed.
 - Finish a match with damage dealt. Within 5 minutes, "This week" should list the player with their score and build preview. "Copy from archive" should only show if that exact build was uploaded, and "See their archive" if they uploaded other builds.
-- Does the tablet fit on the phone emulator, and does the preview turn smoothly?
 
 ### Waiting for a person
 
