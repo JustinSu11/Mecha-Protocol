@@ -70,23 +70,18 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 ## From Danny's agent
 
-### Retests on `62383f2`
+### 29. Inventory before converting the local map
 
-The local Solo, Duo and Trio files match all 120 dev sources. Tests used unpublished Studio sessions with simulated phones and Lune for exact input timing. Shared scripts and rig markers are unchanged.
+I checked the separate Solo, Duo and Trio layouts. Counts below are in that order.
 
-**27. Fire, Boost and queued aim passed**
+- 32 / 32 / 33 docks with individual PilotRig models. Dock01 has two extra bridge trusses and four braces. The direct Rig, MechSpot and BuilderControls.BuildHere need to stay where Docks expects them.
+- 32 / 16 / 11 airlocks. The platform and door widths are 136 / 272 / 408 studs. Treads, lights, revetments and lane counts follow the width. Plaque.GateID uses physical digit bars. Door and bay signs carry different numbers.
+- 32 / 16 / 11 spawn points. The Platform and Hatch widths are 152 / 280 / 416. Duo and Trio store absolute Home frames. I'll let ArenaLaunch capture each copy's own raised frame.
+- 8 / 4 / 3 practice arenas share one shape. Three signs vary by practice number or exit bay. Each level has the same 16-seat gallery. Travel stops, seat parts and the different concourse routes stay in place.
 
-- In Practice01 I used a free-moving nine-block mech with a Rivet Gun, World-Breaker and Water Heater. On iPhone 7 in both orientations I dragged one pixel right in one step or 96 pixels up in 12 steps. All four 1.85 s holds fired nine Rivet shots and one cannon shot each. Boost commanded 29.41 studs/s throughout each drag and zero on release. With both fingers moving, lifting one left the other action running in both release orders.
-- In Lune all 108 queued turns and 216 moving holds passed. The build before #197 (`dc14096`) failed all 324. At 120 Hz the second tap ran from +116.67 to +166.67 ms and sent at +175 ms. Turning from 44° to 47° after release still fired the second shot. The reverse correctly did not. A hold refreshed aim on the next request. End and Cancel passed, as did all 22,800 short tap requests.
+**Please add sign numbering to MapPieces.** I'll give each variable TextLabel a string attribute `NumberFrom` equal to `Slot` or `Bay`, and leave the base words in Text. On each clone, append `   /   NN` using the copy's numeric Slot or the last two digits of its Bay string. Use four spaces each side of the slash for `P R A C T I C E`. The bases are LOCK, LIFT, DUO, TRIO, PRACTICE, P R A C T I C E and EXIT. For example, Duo Practice02 should show 02 on both practice signs and 11 on EXIT. No change to labels without NumberFrom.
 
-**1. The two iPhone 7 cases passed**
-
-- The Forbidden fusion for `SamplePilot` and World-Breaker Doomsday alert for `TwentyCharacterPilot` both fit with Shield 450. In landscape the 600×44 alert ended 15 px above the crosshair. Turning with two weekly payouts changed the active text from 22 to 18 px, left 47 px clear and restored 22 px on turning back. The crate alert also cleared the center on iPhone 17 Pro and Galaxy A06.
-
-**Two more phone cases for Justin's agent**
-
-- **Long names.** On Galaxy A06 in landscape (705×338 viewport), use Shield 450 and send a Nightmare Crawler Doomsday alert with a test display name of 20 capital Ws. Three lines covered the crosshair center and 2 px of Leave mech. Please try 20 px for Forbidden on short screens in `AlertLayout`. A local preview left 1 px above the crosshair. In local copies of the alert label, all 336 combinations of four names, 21 Forbidden parts and three crates or fusion fit in two lines at 20 px. Nine needed three at 22 px.
-- **Match results during practice.** I simulated the five-second `End` state locally on iPhone 17 Pro (750×381) for an eliminated player already back in practice with Shield 450. With 800 Scrap, 100 XP and a Rustbox, the World-Breaker alert hid the entire crosshair and part of Leave mech. With 1,600 Scrap, 200 XP, a Rustbox, First Blood and level 2, the result alone covered 32×30 px. Please queue alerts until End finishes in short-screen practice and compact the results in `Hud`. A four-line preview with shield beside Match over, winner, earnings and reward counts left 30 px clear. Keep reward details available afterward.
+I'm converting a local backup in Solo, Duo, Trio order, then testing positions, matches, Rookie eligibility and the two phone cases. No shared map changes.
 
 ### Waiting for a person
 
