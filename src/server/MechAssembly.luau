@@ -43,7 +43,8 @@ function MechAssembly.attach(mech: Model, build: BuildRules.Build, index: number
 	local root = mech.PrimaryPart
 	assert(root, "The mech has no root")
 	local placed = build[index]
-	local block = PartBlock.create(placed.id, index, root.CFrame * PartBlock.frame(spot), placed.paint)
+	local frame = root.CFrame * PartBlock.frame(spot)
+	local block = PartBlock.create(placed.id, index, frame, placed.paint, placed.finish)
 	block:SetAttribute("Reach", Aim.reach(build, index))
 	block.Massless = true
 	block.CollisionGroup = "Mechs"

@@ -8,6 +8,9 @@ export type Coat = { number }
 -- colors without either.
 export type Color = { name: string, rgb: { number }, level: number?, achievement: string? }
 
+-- A part has one finish for all its pieces. Saves store positions in this list, so only ever add to the end.
+Paint.FINISHES = { "Matte", "Metal", "Glow" }
+
 -- How many color schemes a player can save.
 Paint.MAX_SCHEMES = 8
 
@@ -69,6 +72,14 @@ function Paint.read(raw: unknown): Coat?
 		count += 1
 	end
 	return if count == #coat then coat else nil
+end
+
+-- Reads a finish from a client or a save without trusting it. 0 leaves the part as it came.
+function Paint.readFinish(raw: unknown): number?
+	if type(raw) == "number" and (raw == 0 or Paint.FINISHES[raw]) then
+		return raw
+	end
+	return nil
 end
 
 -- Reads a player's saved color schemes, each of them a coat, without trusting them. Returns nothing if any is wrong.

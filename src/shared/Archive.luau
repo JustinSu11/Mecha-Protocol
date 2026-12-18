@@ -200,7 +200,7 @@ function Archive.movesBy(build: BuildRules.Build, movement: string): boolean
 	return false
 end
 
--- Whether two builds match part for part, paint included.
+-- Whether two builds match part for part, paint and finish included.
 function Archive.same(a: BuildRules.Build, b: BuildRules.Build): boolean
 	if #a ~= #b then
 		return false
@@ -208,6 +208,9 @@ function Archive.same(a: BuildRules.Build, b: BuildRules.Build): boolean
 	for index, placed in a do
 		local other = b[index]
 		if placed.id ~= other.id or placed.parent ~= other.parent or placed.snap ~= other.snap then
+			return false
+		end
+		if (placed.finish or 0) ~= (other.finish or 0) then
 			return false
 		end
 		local coat, otherCoat = placed.paint or {}, other.paint or {}

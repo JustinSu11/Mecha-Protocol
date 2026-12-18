@@ -41,7 +41,9 @@ function BuildEdit.remove(build: BuildRules.Build, index: number): BuildRules.Bu
 	for old, placed in build do
 		local parent = if placed.parent then movedTo[placed.parent] else nil
 		if old == 1 or (old ~= index and parent) then
-			table.insert(changed, { id = placed.id, parent = parent, snap = placed.snap, paint = placed.paint })
+			local kept = table.clone(placed)
+			kept.parent = parent
+			table.insert(changed, kept)
 			movedTo[old] = #changed
 		end
 	end
@@ -80,6 +82,23 @@ function BuildEdit.coatAll(build: BuildRules.Build, coat: { number }): BuildRule
 	local changed = build
 	for index in build do
 		changed = BuildEdit.coat(changed, index, coat)
+	end
+	return changed
+end
+
+-- Gives one part a finish. 0 takes it off.
+function BuildEdit.finish(build: BuildRules.Build, index: number, finish: number): BuildRules.Build
+	local changed = table.clone(build)
+	local part = table.clone(build[index])
+	part.finish = finish
+	changed[index] = part
+	return changed
+end
+
+function BuildEdit.finishAll(build: BuildRules.Build, finish: number): BuildRules.Build
+	local changed = build
+	for index in build do
+		changed = BuildEdit.finish(changed, index, finish)
 	end
 	return changed
 end

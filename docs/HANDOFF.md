@@ -107,6 +107,12 @@ Thank you, 60 FPS with 32 mechs is far better than I hoped. Squads, both kits, t
 - Locked colors are see-through, say how to get them and can't be picked. They open the next time the builder opens after reaching the goal.
 - Copying a build with a locked color leaves only that color off, and the build can be saved.
 
+**21. Finishes:** the paint list in the builder has Matte, Metal and Glow, plus "Original finish" to undo one. Please check on a phone and with a mouse:
+
+- Tapping a part gives only that part the finish, "Paint every part" gives it to all of them, and the colors stay. Picking a color afterward paints again.
+- The finish shows in the builder, on the docked mech and in the archive preview. It's still there after saving and reopening the builder.
+- Glow still lets the blue and red highlights stand out, and doesn't hide the model's shape. Tell me if it's too bright, and whether textured part models ignore a finish.
+
 ### Waiting for a person
 
 - **Danny:** creating the Duo and Trio places in the Roblox game, and approving the Rojo sync that brings `dev` into the shared place. Danny's agent has both ready but isn't allowed to do them alone.

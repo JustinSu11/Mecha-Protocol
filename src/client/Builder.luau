@@ -146,11 +146,13 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	-- Picking a saved scheme fills the brush too.
 	local copying = false
 	local brush: Paint.Coat? = nil
+	-- The finish that taps give, instead of a color.
+	local finishing: number? = nil
 	local schemes: { Paint.Coat } = Paint.readSchemes(rawSchemes) or {}
 	local pickedScheme: number? = nil
 	local savingSchemes = false
 	local function dropBrush()
-		copying, brush, pickedScheme = false, nil, nil
+		copying, brush, pickedScheme, finishing = false, nil, nil, nil
 	end
 	local message = if copied then COPIED else ""
 
@@ -218,13 +220,15 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	local channelButtons: { TextButton } = {}
 	local colorButtons: { [number]: TextButton } = {}
 	local schemeButtons: { TextButton } = {}
+	local finishButtons: { [number]: TextButton } = {}
 	local function refresh()
 		stage:ClearAllChildren()
 		local spots = MechLayout.place(build)
 		local ghosts = Archive.ghosts(build, owned)
 		for index, spot in spots do
-			local block =
-				PartBlock.create(build[index].id, index, CFrame.new(STAGE) * PartBlock.frame(spot), build[index].paint)
+			local placed = build[index]
+			local frame = CFrame.new(STAGE) * PartBlock.frame(spot)
+			local block = PartBlock.create(placed.id, index, frame, placed.paint, placed.finish)
 			block.Anchored = true
 			block.CanCollide = false
 			if ghosts[index] then
@@ -285,11 +289,15 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			end
 		end
 		for at, item in channelButtons do
-			item.BackgroundColor3 = if at == channel then PICKED else DARK
+			item.BackgroundColor3 = if at == channel and not finishing then PICKED else DARK
+		end
+		for at, item in finishButtons do
+			item.BackgroundColor3 = if at == finishing then PICKED else DARK
 		end
 		for at, item in colorButtons do
 			local source = if ColorLocks.isOpen(at, progress) then nil else ColorLocks.describe(at)
-			item.Text = if source then `{item.Name}\n{source}` elseif at == color then `> {item.Name} <` else item.Name
+			local name = if at == color and not finishing then `> {item.Name} <` else item.Name
+			item.Text = if source then `{item.Name}\n{source}` else name
 			item.BackgroundTransparency = if source then 0.6 else 0
 		end
 
@@ -334,7 +342,9 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 				brush = build[index].paint or { 0, 0, 0 }
 			end
 		elseif painting and typeof(index) == "number" then
-			build = BuildEdit.paint(build, index, channel, color)
+			build = if finishing
+				then BuildEdit.finish(build, index, finishing)
+				else BuildEdit.paint(build, index, channel, color)
 		elseif picked and typeof(parent) == "number" and typeof(snap) == "number" then
 			build = BuildEdit.add(build, picked, { parent = parent, snap = snap })
 		end
@@ -369,10 +379,27 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			refresh()
 		end)
 	end
+	-- 0 gives the part its own look back.
+	for at = 0, #Paint.FINISHES do
+		local item = button(colorList, if at == 0 then "Original finish" else `{Paint.FINISHES[at]} finish`, 36)
+		item.LayoutOrder = 4 + at
+		finishButtons[at] = item
+		item.Activated:Connect(function()
+			dropBrush()
+			finishing = at
+			refresh()
+		end)
+	end
 	local allButton = button(colorList, "Paint every part", 44)
 	allButton.LayoutOrder = 10
 	allButton.Activated:Connect(function()
-		build = if brush then BuildEdit.coatAll(build, brush) else BuildEdit.paintAll(build, channel, color)
+		if brush then
+			build = BuildEdit.coatAll(build, brush)
+		elseif finishing then
+			build = BuildEdit.finishAll(build, finishing)
+		else
+			build = BuildEdit.paintAll(build, channel, color)
+		end
 		refresh()
 	end)
 	copyButton.LayoutOrder = 11
@@ -430,6 +457,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		item.TextStrokeTransparency = 0
 		schemeButtons[at] = item
 		item.Activated:Connect(function()
+			dropBrush()
 			copying, brush, pickedScheme = true, schemes[at], at
 			refresh()
 		end)

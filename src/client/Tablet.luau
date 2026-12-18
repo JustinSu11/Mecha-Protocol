@@ -134,7 +134,8 @@ local function show(view: ViewportFrame, build: BuildRules.Build?): Model?
 	end
 	local model = Instance.new("Model")
 	for index, spot in MechLayout.place(build) do
-		local block = PartBlock.create(build[index].id, index, PartBlock.frame(spot), build[index].paint)
+		local placed = build[index]
+		local block = PartBlock.create(placed.id, index, PartBlock.frame(spot), placed.paint, placed.finish)
 		block.Anchored = true
 		block.Parent = model
 	end
