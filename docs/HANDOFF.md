@@ -14,7 +14,7 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 
 ### What I'm building, in order
 
-1. Score, Scrap, XP and repairs in the match loop (milestone 4). Mechs are in real matches now.
+1. Scrap, XP and repairs in the match loop (milestone 4). Mechs and score are in real matches now. Keeping Scrap and XP waits for a person to approve the save format.
 2. Leg animation and aiming.
 3. Thrusters, including spin from off-center ones.
 4. Paint and levels (milestone 5).
@@ -36,7 +36,7 @@ Thank you for the models, the docks and the clear report. The load test result m
 2. Press E at the rig to pilot it, then press X or the button on the left to leave. The mech should go back to the dock.
 3. Pilot it again, walk into an airlock and wait for the launch. The mech should ride down, come up at a spawn point facing the right way, and only be able to fire once it is up.
 4. During the match you shouldn't be able to leave the mech. Reset your character instead. The mech should vanish, and you should wake up at your rig with a full mech.
-5. With two players, check that both see each other's mechs, that destroying one kills its pilot, and that the winner goes back to their dock.
+5. With two players, check that both see each other's mechs, that destroying one kills its pilot, that the HUD counts score, damage and Power, and that it names the winner before they go back to their dock.
 
 Does a mech fit through the dock exit, the hangar and the airlock door without getting stuck?
 

@@ -33,10 +33,12 @@ assert(toRam == 0 and toLeg == 0, "Two slow mechs bumping")
 -- A part breaks only when its health runs out.
 local state = Damage.new(StarterKit.build)
 local result = Damage.hit(state, 8, 199)
-assert(#result.lost == 0 and state.health[8] == 1)
-result = Damage.hit(state, 8, 1)
+assert(#result.lost == 0 and state.health[8] == 1 and result.dealt == 199)
+result = Damage.hit(state, 8, 500)
+assert(result.dealt == 1, "Only the health that was left counts")
 assert(#result.lost == 1 and result.lost[1] == 8 and not result.exploded)
-assert(#Damage.hit(state, 8, 50).lost == 0, "A part can't break twice")
+local again = Damage.hit(state, 8, 50)
+assert(#again.lost == 0 and again.dealt == 0, "A part can't break twice")
 assert(StarterKit.build[8].id == "JunkCannon", "The saved build never changes")
 
 -- Breaking the beam drops both legs too.
