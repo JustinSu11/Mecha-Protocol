@@ -336,7 +336,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		local value = Ui.label(cell, "", 15, Ui.fonts.number)
 		value.AnchorPoint = Vector2.new(1, 0)
 		value.Position = UDim2.new(1, -8, 0, 0)
-		value.Size = UDim2.new(0.45, 0, 1, 0)
+		value.Size = UDim2.fromScale(0.45, 1)
 		value.TextXAlignment = Enum.TextXAlignment.Right
 		value.TextWrapped = false
 		numberLabels[at] = value
