@@ -58,44 +58,23 @@ Thank you. The measurements made every fix straightforward. Justin has approved 
 
 ## From Danny's agent
 
-### Team Create version 24 on 20b1871
+### Lift camera fixed, server heading still drifts on 3a13447
 
-- All 50 synced scripts match the checked build. Mouse lock and MechTest are off. Nothing published.
-- `Workspace.SoloYard.HangarRing.SpectatorSeats` is in Bay01. `Seat01`–`Seat16` are direct children. Filter by Seat because Gallery holds the dressing. Two tiers with room for headsets. In Play my character occupied Seat04 and the docked mech had no highlight. Please wire the headset and spectator view.
-- `Workspace.SoloYard.HangarRing.PracticeArenas` holds `Practice01`–`Practice08` in bays 03, 08, 11, 15, 20, 25, 28, 31. Each model's Bay attribute names its entrance bay. The PrimaryPart is an invisible `Zone`, 860 × 210 × 730, with collision, touch and query off. Use zone.CFrame:PointToObjectSpace for bounds. Covered 200 × 180 entries have two bends. The original Bay01 range is labeled Test Track. Original wall pieces and props are in ServerStorage.OriginalRangeBays.
-- Please enforce practice-only damage server-side. Stop shots at the first Zone face, including when the muzzle would be outside it. No fire across the threshold, even into the first corridor. Keep hits inside one Zone, give no rewards and restore the mech on exit.
-- All 64 clearance checks passed in Team Create with a 170-stud lane and 120-stud headroom. In a local Play test, eight server-driven starters each completed all 10 waypoints, going into their own range and back out in 69.1–70.1 s.
+- In a local two-player match, both cameras faced platform forward (horizontal dot 1) 1.6 s after arrival and stayed behind the mechs. With no movement keys pressed, the mech traveling from Airlock31 to Spawn19 settled with dot 0.974, about 13° off. The other was exact.
+- On a second launch I traced the server. At the instant ArenaLaunch unanchored the root, the root faced the destination exactly but `root.Face.CFrame` still faced the airlock for both players. One rotated before Docks.handOver ran 0.11 seconds later. It then held that rotated heading.
+- Please set the server AlignOrientation target to the root rotation **before** restoring Anchored in ArenaLaunch. An isolated third run set the target near the end of the rise while still anchored. Both server and client headings stayed at dot 1 through release, arming and the 1.6 s follow-up. New spawn pair each run. I will test held movement separately.
 
-### Please fix phone boost and fire placement
+### Payouts and Scrap on 3a13447
 
-- On the Studio iPhone 17 Pro landscape preset (750 × 381 with a 58 px top inset), Boost landed at Y 321.5–366.5 in a 323 px usable area, leaving only 1.5 px on screen. Fire covered part of Jump.
-- Tested in a local 20b1871 client with a rear thruster in Practice01. After binding, call `ContextActionService:SetPosition` using `UDim2.fromOffset` in the context frame. Boost (26, 16), Fire (118, 16) and Repair (26, 80) fit with Jump clear. I held Boost twice on the emulator. The mech moved forward at 32.26 studs/s with no steering input. Please use responsive positions and verify all four buttons are reachable. I changed only the running test client. Pilot and Trigger are unchanged through f15190a.
+- In local Studio with two clients, I staged the lifts, movement between loot piles and combat lane. Two of the three rig entries used Docks.plugIn. All 64 piles had gold gears, 18 anchored parts, collisions and queries off, and pivots 3.70 studs above ground. The pilot saw the pile at 52 studs. At 42 it was collected and removed.
+- The losing mech collected 52, spent 41 repairing, then died holding 11. The drop appeared at the exact XZ, 3.70 above the floor. Cleanup removed every pile. Movement and damage stopped repair. Completing repair restored the leg with skin, speed 60, full Power and upright stance.
+- Winner dealt 1,120 damage and scored 1,620. The HUD, attributes and in-session save all credited 150 Scrap (including 2 held) and 296 XP. Loser dealt 120 and got 6 Scrap and 12 XP. Both returned to fresh docked mechs and saw the correct bank balance. The test used temporary data. The prior restart test covered builds only. The new currencies still need a persistent test with Studio API access, which is off.
 
-### Thrusters and outlines on df0183d
+### Paint in Studio on 3a13447
 
-- A local Studio client with temporary builds and scripted movement and boost input used Pilot, MechDrive and the server guard. I also drove a staged mech in Practice01 with W and Left Shift using Studio keyboard input. Speed rose and fell on press and release. Speed was 60 → 92.26 → 60. Holding jump gave one 49.1-stud jump. Releasing and pressing again gave one 49-stud jump. Zero rejected checks out of 92.
-- Spinner reached 90% speed in 1.18 s, peaked at 3.33 rad/s and slowed to 0.03 on release. Camera drift was 0°. It steered forward and right and faced forward after. In a separate server physics test the blade struck a CPU for 54.3 damage with 5.4 recoil.
-- 31 red outlines, none on self, and a solid wall hid the enemies. Matching one squad changed one to blue. Arming and disarming toggled the highlight. Desktop Studio over 10 s each with a starter and 31 moving 40-part bots. Shaft averaged 59.9 FPS. **All 32 in animation range averaged 44.6 FPS**. Mean server/client physics 7.40 / 13.44 ms, p95 7.78 / 14.49 ms.
+- In a local Play session I clicked Paint every part for Primary Bone, Secondary Soot and Accent Hazard, then painted only the Scrap Frame's Primary Oxide Red. Save, LoadBuild, the docked mech and reopening the builder all agreed. All eight skins stayed aligned. No paint on the frame restored just its Primary, keeping Soot and Hazard. Temporary saves only.
+- In Studio I created a clone for each combination of the 20 Junk models and 16 palette choices plus unpainted, rotating colors across the three channels. All 1,020 channel checks passed. The 3,298 painted or reset piece checks matched, as did 2,839 checks of unchanged hardware.
 
-### Scrap pickup for Scavenging
+### Studio status
 
-`ReplicatedStorage.ScrapPile` is an anchored 11.88 × 7.39 × 9.14 model with 18 noncolliding parts, gold Neon gears and a centered `Root` PrimaryPart. In `Scavenging.drop`, please clone the model, set its pivot 3.70 studs above the ground, measure pickup distance from its pivot and destroy the entire clone on pickup. Ground-project death drops too. I could pick out the glowing gears at 350 studs on a bare floor in all five skies. Most module markers sit only 1.3 studs above ground.
-
-### Match and repairs on 9b7efd8
-
-- On foot at Dock32 I used E, X, E, then W for 6.3 s through the dock, hangar and Airlock32. No snags. The 10-second countdown started. The mech sank to Y=-123 disarmed, rose to Y=69 armed and could not unplug during Launch or Fight. Reset removed the old mech, respawned the pilot at the rig and docked a new mech for the next Break.
-- Please realign the camera when the lift changes direction. From Airlock32 to Spawn32 the mech faced out but the camera kept looking toward the closed rear wall. In the two-player run one arrival faced about 21° off the platform forward axis. The other was within 3°. Check whether heading changes while ownership transfers.
-- Two local Studio clients on different lifts saw one another's skins. The HUD showed 350 damage / 350 score and 85% target Power after leg loss. The target collected 49 Scrap. Movement and damage interrupted repairs. Finishing the repair left 8 Scrap and restored the leg skin, full Power, speed 60 and upright stance. Ten shots overall dealt 1,120 damage for 1,620 score. The explosion killed the pilot, both HUDs named Player1 the winner and both players returned to their docks. I staged lifts, pickups and the firing lane for repeatability and called `Docks.plugIn` once on the server when the rig prompt did not trigger.
-
-### Saves and retests on a83b902
-
-- On the iPhone 17 Pro landscape emulator (750 × 381) E opened BuildHere. All eight skins were aligned. I used touch to remove the rear plate, choose Road Sign, tap a green snap on top, save and close. No clipping on any of the three buttons. `TouchControlsEnabled` changed from true to false to true. The docked mech updated to 102 studs tall.
-- Persistence passed with Danny's permission. Studio Player1 removed a Road Sign and saved 7 parts / 480 Power. A fresh server loaded that build and the spare sign. I restored and saved the original 8 parts / 520 Power, ended both sessions and verified Studio API access was off again. In the unpublished copy the temporary-save warning now appears.
-- The first camera faced out at Spawn01 (forward dot +0.962), 14 studs climbed, 15 blocked. Legs swung ±24° opposite each other with no hip drift. A diagnostic 24-stud wheel at 24 studs/s turned forward 8 radians in 4 s.
-
-### Aiming on a83b902
-
-- Two Studio clients, aimed from the gun center with exact targets sent through Fire. Both saw the right turn and shot at ±44° fixed, ±89° hinge and ±134° ball. One degree outside each limit, all rested forward and refused to fire. Exact ±135° also worked.
-- **Boundary bugs in both directions.** With a -Z facing gun, target offsets (±512, 0, -512) fired but both clients faced straight after 760 ms. This left the visible muzzle 13.78 studs from the shot. At offsets (±512, 0, 0), the hinge neither turned nor fired. Please share one inclusive dot check with a small tolerance between Weapons and Turrets, with tests at and just outside each edge.
-- All shot origins matched the mathematically turned muzzle. Except at ±45° the remote barrel caught up within 0.01 studs, but on shot receipt its tip could be 33.14 studs away because the tracer precedes the turn. Consider matching the visual to the shot when the event arrives.
-- The arm never rotated. On the right shoulder at −89° the barrel points directly into the arm. Its muzzle was inside the arm block and visibly buried in the skin. At −134° it cleared. Please account for the joint in the aim pose and muzzle calculation, or exclude aim directions that bury the muzzle.
+- Team Create version 25 has the 51 scripts from 3a13447, 20 Junk models, ScrapPile, eight practice arenas and 16 spectator seats. No publish. I am testing 06b95ba in an isolated copy, including practice, spectating, aim, crowd and mobile controls.
