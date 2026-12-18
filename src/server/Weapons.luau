@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Barrel = require(ReplicatedStorage.Shared.Barrel)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local MechHealth = require(script.Parent.MechHealth)
+local Practice = require(script.Parent.Practice)
 
 local Weapons = {}
 
@@ -32,11 +33,11 @@ function Weapons.fire(mech: Model, target: Vector3): { Barrel.Shot }
 			continue
 		end
 		local muzzle = Barrel.muzzle(mech, block, target)
-		if not muzzle then
+		local ray = muzzle and Practice.limit(mech, muzzle, (target - block.Position).Unit * gun.range)
+		if not muzzle or not ray then
 			continue
 		end
 		block:SetAttribute("ReadyAt", now + gun.cooldown)
-		local ray = (target - block.Position).Unit * gun.range
 		local result = workspace:Raycast(muzzle, ray, params)
 		table.insert(shots, { gun = block, from = muzzle, to = if result then result.Position else muzzle + ray })
 		if result then

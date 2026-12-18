@@ -90,6 +90,10 @@ function MechHealth.hit(target: Instance, amount: number, attacker: Model)
 	if mech:GetAttribute("Armed") ~= true then
 		return
 	end
+	-- Mechs in a practice arena only fight others in the same one. In a match, neither has this attribute.
+	if mech:GetAttribute("Practice") ~= attacker:GetAttribute("Practice") then
+		return
+	end
 	local entry = entries[mech]
 	if not entry then
 		return
