@@ -7,13 +7,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local MechDrive = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MechDrive"))
 
+local MechCamera = require(script.Parent:WaitForChild("MechCamera"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
 
 local Pilot = {}
-
--- How far the camera sits from the mech, in studs.
-local NEAREST, FARTHEST = 140, 320
-local HOLD_VIEW = 0.5
 
 -- A button for leaving the mech. It hides during a match, when nobody can leave.
 local function addLeaveButton(mech: Model): ScreenGui
@@ -65,33 +62,13 @@ local function bindRepair()
 	ContextActionService:SetPosition("Repair", UDim2.fromOffset(26, 80))
 end
 
--- Puts the camera behind the mech, looking the way it faces. Roblox's camera can still be starting up and turn it
--- back, so this holds for a moment.
-local function lookAhead(mech: Model, root: BasePart, camera: Camera)
-	if not game:IsLoaded() then
-		game.Loaded:Wait()
-	end
-	local holdUntil = os.clock() + HOLD_VIEW
-	while mech.Parent and os.clock() < holdUntil do
-		local middle = root.Position
-		camera.CFrame = CFrame.lookAt(middle - root.CFrame.LookVector * NEAREST + Vector3.yAxis * 40, middle)
-		RunService.PreRender:Wait()
-	end
-end
-
 local function pilot(mech: Model)
 	local player = Players.LocalPlayer
 	local root = mech:WaitForChild("Root")
-	local camera = workspace.CurrentCamera
-	if not root:IsA("BasePart") or not camera then
+	if not root:IsA("BasePart") then
 		return
 	end
-	local near, far, subject = player.CameraMinZoomDistance, player.CameraMaxZoomDistance, camera.CameraSubject
-	-- Raise the far limit first, because the near one can't go above it.
-	player.CameraMaxZoomDistance = FARTHEST
-	player.CameraMinZoomDistance = NEAREST
-	camera.CameraSubject = root
-	task.spawn(lookAhead, mech, root, camera)
+	MechCamera.follow(mech, root)
 	task.spawn(Trigger.arm, mech)
 	local leaveButton = addLeaveButton(mech)
 	bindRepair()
@@ -112,7 +89,7 @@ local function pilot(mech: Model)
 			facing = root.CFrame.LookVector
 		elseif root.CFrame.LookVector:Dot(facing) < 0.99 then
 			facing = root.CFrame.LookVector
-			task.spawn(lookAhead, mech, root, camera)
+			task.spawn(MechCamera.lookAhead, mech, root)
 		end
 		-- The default controls turn keys, sticks and touch into this, even while the pilot stands still.
 		local character = player.Character
@@ -132,10 +109,7 @@ local function pilot(mech: Model)
 		leaveButton:Destroy()
 		ContextActionService:UnbindAction("LeaveMech")
 		ContextActionService:UnbindAction("Repair")
-		player.CameraMinZoomDistance = near
-		player.CameraMaxZoomDistance = far
-		local character = player.Character
-		camera.CameraSubject = character and character:FindFirstChildOfClass("Humanoid") or subject
+		MechCamera.release()
 	end)
 end
 

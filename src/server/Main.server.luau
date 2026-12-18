@@ -18,6 +18,8 @@ if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
 		local Docks = require(script.Parent.Docks)
 		Docks.start(yard)
 		require(script.Parent.Practice).start(yard, Docks.piloted)
+		require(script.Parent.Spectators).start(yard)
+		require(script.Parent.Remotes.Watch).start()
 		require(script.Parent.Remotes.Rig).start()
 		require(script.Parent.Remotes.Mend).start()
 		require(script.Parent.Remotes.Fire).start(Docks.piloted)
