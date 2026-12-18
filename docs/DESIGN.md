@@ -864,6 +864,14 @@ When the crates exist in code, keep the odds in one table and add a test to `lun
 | Black Market | The 10 discounted parts of the day |
 | Extras | Palettes, finishes, boosters and the [reroll upgrade](#crates) |
 
+**The shop looks like a storefront, not a list.** Justin asked for this on 2026-12-18, with placeholders where something isn't built yet. The details below are Claude's choices.
+
+- **Cards:** every part, deal and crate is a card with a 3D view of it, its name in its grade color, one quieter line and a price strip in brass. Two cards fit side by side on an upright phone and five on a desktop.
+- **A part's page:** a card opens a page with the part turning slowly in a big 3D view, what it does, and a bar for each of its numbers. A bar is measured against the best part in the game for that number, so a longer bar is always better.
+- **Deals:** a Black Market card has a yellow tag with the discount and the old price struck through. A bought one says SOLD.
+- **Crates:** a crate's card shows the best grade it can hold and how many the player has to open. Its page has the crate in 3D, the kind of part to ask for, the buttons to open it, the chance of each grade as bars, then the exact chance of every part, and the button to buy it after all of those.
+- **Placeholders:** the five Robux deals of the Black Market are locked cards that say COMING SOON, and so are the two Robux crates. None of them can be opened or bought, and the Robux crates don't show for players where paid random items are restricted. A part or crate without a model yet shows as a plain block.
+
 - The button shows in the hangar and the practice arenas. It is hidden during a match, from the moment the hangar door shuts.
 - The player's Scrap shows at the top of every tab.
 - The window has to work on a phone.

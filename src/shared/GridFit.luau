@@ -7,4 +7,9 @@ function GridFit.cell(width: number, perRow: number, gap: number): number
 	return math.max(0, math.floor((width - gap * (perRow - 1)) / perRow))
 end
 
+-- How many cells at least `least` wide fit on one line, and never fewer than two.
+function GridFit.columns(width: number, least: number, gap: number): number
+	return math.max(2, math.floor((width + gap) / (least + gap)))
+end
+
 return GridFit

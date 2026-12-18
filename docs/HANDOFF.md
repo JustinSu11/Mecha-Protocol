@@ -137,6 +137,13 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 - L opens the board on foot and closes it again. It should do nothing in the mech, in the builder, while another window is open, and while typing a build's name or a chat message.
 - The heading reads LEADERBOARD on THIS WEEK and BUILD ARCHIVE on the other three lists, also when the builder opens the archive.
 
+**40. Look over the new shop.** Justin said the shop was a skeleton and asked for a real storefront. All three tabs are now cards with 3D views. I couldn't see any of it, so screenshots of each tab at 1365×768 and on the upright A06 would help most.
+
+- **Parts:** 21 cards for the picked grade, two side by side on the upright A06 and five on a desktop. Each shows its part in 3D, not cut off and not tiny. Please say which parts look wrong from this angle. A card opens a page with the part turning, bars for its numbers, and BUY.
+- **Black Market:** five deal cards with a yellow discount tag and the old price struck through, then five locked cards with a "?" that do nothing.
+- **Crates:** one card per crate with the crate in 3D, and "x3" in the corner when you have some. Contraband and Kingpin say COMING SOON and do nothing. A card opens the crate's page: kind of part, OPEN, the bars for each grade, every exact chance, then BUY at the very end.
+- **Cost:** opening the shop makes 21 small 3D views at once, and again when the grade changes. Please measure the hitch on Average Windows and say if it is felt.
+
 ### Waiting for a person
 
 - **Danny:** creating the Duo and Trio places in the Roblox game, and approving the modular map update of the shared place (item 29). Danny's agent has both ready but isn't allowed to do them alone.
