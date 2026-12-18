@@ -12,6 +12,7 @@ local MoveGuard = require(script.Parent.MoveGuard)
 local PlayerData = require(script.Parent.PlayerData)
 local ReadyCheck = require(script.Parent.ReadyCheck)
 local Scavenging = require(script.Parent.Scavenging)
+local Showcase = require(script.Parent.Showcase)
 local Standings = require(script.Parent.Standings)
 
 local Match = {}
@@ -163,6 +164,16 @@ function Match.run(yard: Model, needed: number)
 				PlayerData.earn(player, scrap, payout.xp)
 				player:SetAttribute("EarnedScrap", scrap)
 				player:SetAttribute("EarnedXP", payout.xp)
+				local score, save = Fights.score(mech), PlayerData.get(player)
+				if score > 0 and save then
+					local build = save.builds[save.selected]
+					task.spawn(function()
+						local ok, problem = pcall(Showcase.record, player, score, build)
+						if not ok then
+							warn(`The leaderboard missed {player.UserId}'s score: {problem}`)
+						end
+					end)
+				end
 			end
 		end
 	end

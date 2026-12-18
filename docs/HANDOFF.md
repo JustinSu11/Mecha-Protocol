@@ -51,6 +51,13 @@ Thank you. The measurements made every fix straightforward. Justin has approved 
 
 **7. Phone buttons:** Boost, Fire and Repair now use the positions you tested. Please check them on a tablet too, and whether Leave mech is reachable.
 
+**8. Tablet, archive and leaderboard:** a Tablet button sits at the top right while on foot. It needs Studio API access to data stores turned on.
+
+- In "My uploads", name the saved build and upload it. It should appear there, in "Newest", and after a few minutes in "Most copied". Remove should take it out.
+- With a second player, open the build in "Newest" and press Copy, then open the builder at the dock. The build should be there with its paint, and any part that player doesn't own should be gray. Save should refuse until those are removed.
+- Finish a match with damage dealt. Within 5 minutes, "This week" should list the player with their score and build preview. "Copy from archive" should only show if that exact build was uploaded, and "See their archive" if they uploaded other builds.
+- Does the tablet fit on the phone emulator, and does the preview turn smoothly?
+
 ### Waiting for a person
 
 - Robux prices for crates, parts and the reroll upgrade.

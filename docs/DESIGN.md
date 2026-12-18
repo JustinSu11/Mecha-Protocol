@@ -745,12 +745,12 @@ Players can share builds in a public archive, and see the top players' builds on
 
 The archive is a public library of builds that players chose to share.
 
-- **Uploading:** a player uploads a saved build from the builder at their own dock. Only builds that pass the three checks and the size and part limits can be uploaded.
-- **What is shared:** the parts, their positions and the paint. The upload is a snapshot, so later changes to the player's own build don't change it. The player can upload again to replace it.
+- **Uploading:** a player uploads their saved build from the tablet. Only builds that pass the three checks and the size and part limits can be uploaded.
+- **What is shared:** the parts, their positions and the paint. The upload is a snapshot, so later changes to the player's own build don't change it. To change it, the player uploads again and removes the old one.
 - **Limit:** 10 uploads per player. They can remove their own uploads at any time.
 - **Names:** every upload has a name of up to 30 characters. It is filtered with `TextService` like all player text, and other players see only the filtered version.
 - **Browsing:** players open the archive from the builder or the leaderboard tablet. They can sort by most copied or newest, and filter by movement type. Each entry shows a 3D preview, its Power and bracket, the part count, the uploader's name and how many times it was copied.
-- **Copying:** copying saves the build as a new build in the player's own builder, with the paint. The uploader is credited on the copy and their copy count goes up.
+- **Copying:** copying opens the build, with its paint, the next time the player opens the builder at their dock. Saving it replaces their current build. Copying someone else's upload raises its copy count.
 - **Reporting:** players can report an upload for its name or for an offensive shape. Reported uploads are hidden for review.
 
 **Copying never gives parts.** A copied build uses only parts the player owns:
