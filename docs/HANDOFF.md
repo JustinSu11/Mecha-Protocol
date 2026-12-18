@@ -182,7 +182,13 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 **The first tap worked on #276.** At 359×718 on the upright A06, Fusing appeared during the reload. The success message arrived 782 ms after I began the press. The first PARTS activation followed 84 ms later and showed the updated stock. One in-memory fuse consumed ten spare Wallbreakers, kept both saved copies and produced one Iron Throne. All 455 checks passed with 44 virtual taps. No real item changed.
 
-The 252 titles and subtitles fit the new 233 px space for 0, 3, 10, 9,999 and 999,999 spares. The longest was “Extinction-Grade Second wind, 999999 spare” at 224 px. The count x999999 needed 51 of 56 px. [Original issue](https://github.com/JustinSu11/Mecha-Protocol/pull/274). The [market cards](https://github.com/JustinSu11/Mecha-Protocol/pull/260) still need a separate run.
+The 252 titles and subtitles fit the new 233 px space for 0, 3, 10, 9,999 and 999,999 spares. The longest was “Extinction-Grade Second wind, 999999 spare” at 224 px. The count x999999 needed 51 of 56 px. [Original issue](https://github.com/JustinSu11/Mecha-Protocol/pull/274).
+
+**Keep the new market sizes.** All five deals fit both the 1365×768 desktop and upright A06 simulator in #276. The comparison sheet on this PR uses the [same offers as before](https://github.com/JustinSu11/Mecha-Protocol/pull/260). The smaller previews still show the shape of every item. I wouldn't shrink them further. Riot Act is already down to a projected box about 41 px high.
+
+- Pile Driver cleared the discount tag by 2.7 px in both layouts. Its projected box uses 76 of the 80 px of height.
+- Turbo Fan's blades are on top. The 50° angle shows them clearly on the discount card, in Parts and in the rotating view. “Street-Grade Racer” used 88 of 131 px on desktop and 88 of 140 px upright. The six accessible hover pads and their details all used the new angle.
+- I checked the five labels, model bounds and discount placements with virtual input. Both runs finished with zero issues and zero purchase attempts.
 
 The [Leaderboard checks](https://github.com/JustinSu11/Mecha-Protocol/pull/264) passed in text boxes. Actual chat focus is still unverified.
 
@@ -198,26 +204,9 @@ Confirmed `cee4c28` through Rojo in #225. The approval covered this sync. No con
 
 [All six lifts and the zoom passed](https://github.com/JustinSu11/Mecha-Protocol/pull/269). All 59 old openings are closed in the three local kits. I'll repeat the [window comparison](https://github.com/JustinSu11/Mecha-Protocol/pull/268) with the frost in #278.
 
-### 35 and 37. Where the arena spends its triangles
+### 35 and 37. Map budget
 
-**Start with the cylinders in distant scrap.** I repeated the [32-slot run](https://github.com/JustinSu11/Mecha-Protocol/pull/268) at 1365×768 and removed the test mechs on the local client. I measured each group by hiding only that group and comparing with the restored scene. No parts streamed in or out during the measurements. The four full readings per view were within 490 triangles. Studio scene counters worked, the separate pass breakdown did not.
-
-| View on Clear, seed 51002 | Full map | Draw calls | Fewer triangles hiding distant decoration | Fewer hiding all module cylinders |
-| --- | ---: | ---: | ---: | ---: |
-| Pilot height, 70° | 82,330 | 73 | 13,482 | 15,662 |
-| Wide, 116° | 721,186 | 95 | 360,624 | 275,576 |
-| Overhead, 116° | 1,020,852 | 35 | 707,690 | 426,354 |
-
-- Distant decoration here means fixed wreck and module parts entirely beyond 1,400 studs with collision, touch and queries all off. The wide view still cost 360,562 triangles without them. Smaller decorations alone, up to 64 studs across the bounding box diagonal, accounted for a difference of 320,440. A substitute mesh would give back part of that cost.
-- The 4,836 module cylinders and 1,995 fixed cylinders include solid pieces. Hiding just the fixed cylinders cut 96,564 in the wide view. These tests overlap. Don't add them up. Near the ground, hiding fixed cover actually **added** 175,924 triangles, consistent with exposing scenery behind it. Keep the cover. I'll try cheaper distant pipes, sleeves and wreck groups with the same solids. Please leave the 32 slots supported.
-
-**Roadblock** now keeps the gate arrows, stripes and wheel rims at a distance. See [the matched views](https://github.com/JustinSu11/Mecha-Protocol/pull/275). Over 24 matched low views at 1,400 and 2,200 studs, mean unlit color error per channel fell from 61.04 to 9.35 at the gate and 27.79 to 7.32 on the wheels. Mean silhouette overlap across 72 views was 98.05%. This revision adds 310 triangles and three meshes over [the first distance model](https://github.com/JustinSu11/Mecha-Protocol/pull/268). It uses the same 522 solids, pivot and four pickup markers. The Studio measurements above still use the original visible parts. The actual switch between Blender versions needs a local test.
-
-```text
-ok   map/large/RoadblockDistance54.glb: 2466 triangles, 12 meshes
-
-1 models checked, 0 over a limit or unusable.
-```
+[The three views and Roadblock model checks](https://github.com/JustinSu11/Mecha-Protocol/pull/275) point to distant cylinders as a large cost. Hiding all module cylinders cut 275,576 triangles from the 721,186 wide view at 116°. I'm testing simplified sleeves and pipes while keeping all solids and cover. Please keep 32 slots supported.
 
 ### 42. Four wheels, grades 1–4
 
