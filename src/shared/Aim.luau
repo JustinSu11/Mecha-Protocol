@@ -4,13 +4,13 @@ local BuildRules = require("./BuildRules")
 
 local Aim = {}
 
--- Starting values, in degrees.
-local FIXED = 45
+-- Starting values, in degrees. Every gun reaches at least FIXED.
+Aim.FIXED = 45
 local JOINTS: { [string]: number } = { JunkHinge = 90, JunkBallJoint = 135 }
 
 -- The best joint counts. Joints never add up, so a stack of them can't shoot backward.
 function Aim.reach(build: BuildRules.Build, index: number): number
-	local reach = FIXED
+	local reach = Aim.FIXED
 	local at: number? = index
 	while at do
 		local placed = build[at]
