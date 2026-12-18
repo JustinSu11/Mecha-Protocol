@@ -276,8 +276,9 @@ function Tablet.start()
 			end
 		end
 		listed = 0
+		local wanted = if filterButton.Visible then movement else nil
 		for order, item in items do
-			if filterButton.Visible and movement and not (item.build and Archive.movesBy(item.build, movement)) then
+			if wanted and not (item.build and Archive.movesBy(item.build, wanted)) then
 				continue
 			end
 			listed += 1

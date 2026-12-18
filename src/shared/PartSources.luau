@@ -10,10 +10,10 @@ local PartSources = {}
 -- The ways to get a part, such as "level 4 or 320 Scrap in the shop". `level` is the player's level.
 function PartSources.describe(id: string, level: number): string
 	local ways: { string } = {}
-	for next = level + 1, Levels.HIGHEST do
-		local reward = Levels.reward(next)
+	for later = level + 1, Levels.HIGHEST do
+		local reward = Levels.reward(later)
 		if reward and reward.id == id then
-			table.insert(ways, `level {next}`)
+			table.insert(ways, `level {later}`)
 			break
 		end
 	end
