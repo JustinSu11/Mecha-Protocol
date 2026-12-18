@@ -37,6 +37,8 @@ local REPORT = "Report the name or shape"
 local REPORT_AGAIN = "Tap again to report it"
 -- An open list is read again after this many seconds, unless the player is looking at a row.
 local REFRESH_AFTER = 300
+-- Below this width, in pixels, the open button moves under the match timer.
+local NARROW = 500
 local MOVEMENT_NAMES = { Leg = "legs", Wheel = "wheels", Track = "tracks", HoverPad = "hover pads" }
 
 -- One line in the list, from the leaderboard or the archive.
@@ -173,9 +175,15 @@ function Tablet.start()
 	end
 
 	local openButton = button(gui, "Tablet")
+	-- On an upright phone, the match timer needs the whole width at the top.
+	local function placeButton()
+		local isNarrow = gui.AbsoluteSize.X < NARROW
+		openButton.Position = if isNarrow then UDim2.new(1, -10, 0.25, 0) else UDim2.new(1, -10, 0, 10)
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeButton)
+	placeButton()
 	openButton.AnchorPoint = Vector2.new(1, 0)
 	openButton.Size = UDim2.fromOffset(110, 40)
-	openButton.Position = UDim2.new(1, -10, 0, 10)
 
 	local panel = Instance.new("Frame")
 	panel.AnchorPoint = Vector2.new(0.5, 0.5)
