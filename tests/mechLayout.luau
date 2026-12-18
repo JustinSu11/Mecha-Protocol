@@ -1,0 +1,85 @@
+--!strict
+local BuildRules = require("../src/shared/BuildRules")
+local MechLayout = require("../src/shared/MechLayout")
+local Parts = require("../src/shared/Parts")
+local StarterKit = require("../src/shared/StarterKit")
+
+local function near(a: number, b: number): boolean
+	return math.abs(a - b) < 1e-6
+end
+
+local function isAt(spot: MechLayout.Spot, x: number, y: number, z: number): boolean
+	return near(spot.position.x, x) and near(spot.position.y, y) and near(spot.position.z, z)
+end
+
+-- The starter mech: hips under the CPU, two legs under the hips, a frame on top and plates front and back.
+local build = StarterKit.build
+local spots = MechLayout.place(build)
+assert(isAt(spots[2], 0, -14, 0), "The beam hangs under the CPU")
+assert(isAt(spots[3], -14, -43, 0) and isAt(spots[4], 14, -43, 0), "The legs stand left and right")
+assert(isAt(spots[5], 0, 20, 0), "The frame sits on the CPU")
+assert(isAt(spots[6], 0, 0, -12) and isAt(spots[7], 0, 0, 12), "Plates cover the front and the back")
+assert(spots[7].back.z == -1 and spots[7].up.y == 1, "The back plate faces backward and stays upright")
+assert(isAt(spots[8], 16, 0, 0) and spots[8].back.z == 1, "The cannon on the right points forward")
+local low, high = MechLayout.bounds(build, spots)
+assert(near(high.y - low.y, 98) and near(low.y, -68), "The starter mech is 98 studs tall")
+assert(#MechLayout.problems(build) == 0)
+
+local function expect(words: string, wrong: BuildRules.Build)
+	local found = table.concat(MechLayout.problems(wrong), "\n")
+	assert(string.find(found, words, 1, true), `Expected "{words}", got "{found}"`)
+end
+
+expect("No movement part reaches the ground", {
+	{ id = "JunkCpu" },
+	{ id = "JunkBeam", parent = 1, snap = 1 },
+	{ id = "JunkLeg", parent = 2, snap = 1 },
+	{ id = "JunkCannon", parent = 1, snap = 4 },
+})
+expect("the height is", {
+	{ id = "JunkCpu" },
+	{ id = "JunkLeg", parent = 1, snap = 2 },
+	{ id = "JunkFrame", parent = 1, snap = 1 },
+	{ id = "JunkFrame", parent = 3, snap = 1 },
+	{ id = "JunkFrame", parent = 4, snap = 1 },
+})
+
+-- Random builds: every part touches its parent, and its axes stay a proper right-handed set.
+local ids: { string } = {}
+for id, part in Parts.list do
+	if part.kind ~= "Cpu" then
+		table.insert(ids, id)
+	end
+end
+table.sort(ids)
+for _ = 1, 2000 do
+	local random: BuildRules.Build = { { id = "JunkCpu" } }
+	for _ = 1, math.random(1, 20) do
+		local parent = math.random(1, #random)
+		local snaps = #Parts.list[random[parent].id].snaps
+		if snaps > 0 then
+			table.insert(random, { id = ids[math.random(#ids)], parent = parent, snap = math.random(snaps) })
+		end
+	end
+	local places = MechLayout.place(random)
+	for index, spot in places do
+		local r, u, b = spot.right, spot.up, spot.back
+		assert(
+			r.y * u.z - r.z * u.y == b.x and r.z * u.x - r.x * u.z == b.y and r.x * u.y - r.y * u.x == b.z,
+			"A part got mirrored"
+		)
+		assert(math.abs(r.x) + math.abs(r.y) + math.abs(r.z) == 1, "A part is not lined up")
+		local parent = random[index].parent
+		if parent then
+			local gap = 0
+			local one, other = { random[index] }, { random[parent] }
+			local lowA, highA = MechLayout.bounds(one, { spot })
+			local lowB, highB = MechLayout.bounds(other, { places[parent] })
+			gap = math.max(gap, lowA.x - highB.x, lowB.x - highA.x)
+			gap = math.max(gap, lowA.y - highB.y, lowB.y - highA.y)
+			gap = math.max(gap, lowA.z - highB.z, lowB.z - highA.z)
+			assert(gap < 1e-6, `{random[index].id} floats {gap} studs away from {random[parent].id}`)
+		end
+	end
+end
+print("ok: the starter mech's shape, size limit, reaching the ground and 2000 random builds")
