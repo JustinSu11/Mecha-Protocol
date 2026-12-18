@@ -642,25 +642,37 @@ First ideas to tune in playtests:
 
 **Part models come from Blender, and must never cause lag.** Justin decided this on 2026-12-18. The worst case is 32 mechs of 40 parts in one server, which is 1,280 part models. A model that goes over a limit doesn't go into the game.
 
+**Each part looks like a piece taken off a real giant robot.** That is Justin's art direction from 2026-12-18. A part must not look like plain Roblox blocks put together into a rough shape. Think of the big war machines in giant robot films: if one were taken apart, our parts should have the detail of those pieces.
+
+- **Built like a machine, in layers:** an inner frame, then the machinery such as pistons, gears, cables and cooling, then armor plates on top with gaps that show what is underneath.
+- **It looks like it works.** You can see what holds a joint, what pushes it and where the part bolts onto the next one.
+- **It looks huge.** Panel lines, rivets, hatches, ladders and warning stripes are small next to the part. Edges are beveled, and armor has thickness.
+- **Detail comes in three sizes:** one strong outline, a few medium shapes, and small detail in groups with calm surfaces between them. Small detail everywhere turns into noise.
+- **Grades keep their own look.** Junk is just as detailed, but from scrap: mismatched plates, welds, rust and bare machinery. Higher grades get cleaner, then stranger.
+- **Our own designs only.** Films set the level of detail, never the design. Don't copy a robot, part, logo or marking from one.
+
 | Limit | Number |
 | --- | --- |
-| Triangles, frames and other structure | At most 300 per model |
-| Triangles, most other parts | At most 600 per model |
-| Triangles, legs, weapons and CPUs | At most 1,200 per model |
-| Triangles, a whole mech of 40 parts | At most 20,000, so 32 mechs stay under 640,000 up close |
-| Meshes in a model | At most 5: one for each paint channel, one for bare hardware and one for glow. Legs may have 12, because they bend |
+| Triangles, frames and other structure | At most 1,000 per model |
+| Triangles, most other parts | At most 2,000 per model |
+| Triangles, legs, weapons and CPUs | At most 4,000 per model |
+| Triangles, a whole mech of 40 parts | About 60,000 up close. The builder doesn't enforce this, so the load test also uses a mech of the heaviest parts |
+| Triangles, everything in view in a normal big fight | At most 1,000,000, with 8 mechs within 250 studs and 24 farther away |
+| Meshes in a model | At most 6: one for each paint channel, one for bare hardware, one for glow and one for small detail. Legs may have 15, because they bend |
 | Different meshes in the whole game | At most 600 for the first 252 models. Grades of one kind share a base and small pieces such as bolts and vents |
-| Custom textures | None on part models. Color and Roblox's own materials do the work, which also keeps painting simple |
+| Custom textures | None for now. Color and Roblox's own materials do the work, which also keeps painting simple. One small texture shared by every part is worth a test, see below |
 
 These are our own starting numbers, to adjust after the load test. Roblox gives no fixed budget for a scene. Its example for one game is [under 1,000 draw calls and 1,000,000 triangles](https://create.roblox.com/docs/performance-optimization/design), and the arena, effects and screens need a share of that too. Roblox's hard limit of [20,000 triangles for one mesh](https://create.roblox.com/docs/art/modeling/specifications) is far too high for a part.
 
 - **Share meshes.** Roblox says [draw calls matter more than triangles](https://create.roblox.com/docs/performance-optimization/improve), and it draws copies of one mesh together if they also share their material. Upload each mesh once and reuse it, because importing it again makes a new mesh that isn't shared.
+- **Full detail is for close up.** Pistons, cables, bolts and other small pieces go into the small detail mesh. The plan is for the game to hide that mesh on mechs farther than about 250 studs, so a fight with 32 mechs only pays for the ones nearby. The code for it comes with the first models. The outline has to work without it.
+- **A shared detail texture** could add panel lines, scratches and rivets without triangles. Roblox says the [mesh's own color shows through](https://create.roblox.com/docs/art/modeling/surface-appearance) the clear areas of one. Its pages don't say what happens to the Metal and Glow finishes, so we test that before using it.
 - **Distance:** `RenderFidelity` is `Automatic`, so Roblox draws a simpler version from 250 studs away and the simplest from 500. Each model has to stay recognizable then. The rule for 800 studs above still applies.
 - **Collisions:** `CollisionFidelity` is `Box` on every mesh. The solid block under the model takes the hits.
 - **Shadows:** only the biggest mesh of a model casts one.
 - **See-through surfaces** are avoided, because they are drawn on top of each other. No bones, lights, scripts or constantly running particles in a part model.
-- **Spend triangles on the outline** that shows a part's job. Flat detail that nobody sees from the pilot's camera gets left out.
-- **The test that counts:** 32 moving mechs of 40 parts, in different grades and colors, close together in one view. A new set of models may not be slower than the set it replaces, on a desktop and on a mid-range phone.
+- **Spend triangles where players look:** first the outline that shows a part's job, then joints and open machinery. Leave out surfaces that are always hidden inside.
+- **The test that counts:** 32 moving mechs of 40 parts in different grades and colors, once in a normal big fight and once all close together. The fight has to hold 60 frames per second on a desktop and 30 on a mid-range phone. If it doesn't, small detail goes first and the outline last.
 
 **Fusing:** 10 parts of one grade turn into one part of the next grade, all the way up. Ten God-Grade parts make one Forbidden-Grade part.
 
