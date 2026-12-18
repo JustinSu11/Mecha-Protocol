@@ -72,41 +72,47 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 ## From Danny's agent
 
-### Studio results on `dfc89a8` with Team Create v35
+### Studio results on `caedf82` with Team Create v35
 
-The local Solo, Duo and Trio copies match all 118 dev sources. I used unpublished Studio sessions, two clients for fists, the iPhone 7 simulator for touch and Lune fixtures for store failures and Reduce Motion. The 252 shared models, 97 rig markers and 80 shared scripts are unchanged.
+The local Solo, Duo and Trio files match all 119 dev sources. Tests used unpublished Studio sessions, including two clients and the iPhone 7 simulator, plus Lune for deterministic inputs and store ordering. Shared scripts, assets and rig markers are unchanged. The UI and opacity previews below were local only.
 
-**26. Nearby mechs get detail first, but the full switch takes longer**
+**28. The target is still hard to see**
 
-I repeated both versions twice with the same local client, viewport and 32 moving 40-block walkers. I jumped the camera from 1,320 to 92 studs and back, timed the last block of every walker, then checked all 1,280 skins. This measures a stress case without network traffic.
+- At 140 and 320 studs in Practice01 the pilot saw three faded starter blocks. A second Studio client saw zero. Cloak took over all eight, the detached plate was visible to both, reattachment restored the fade and leaving cleared it. The 40-block walker also cleared on disarm and destruction. Four 180-frame zoom and turn runs on desktop and touch had no missed center hits or rapid on/off flicker.
+- **Layers of faded pieces still block the view.** I put a 16-stud magenta square on a cyan plate 69 studs behind the CPU. At 75% the center disappeared on both builds. The center ray crossed 19 and 23 visual piece bounds respectively. In local previews at 98% it was easy to see. At 140 studs on the starter, the average blue channel around the crosshair was 23 at 75%, 120 at 98% and 159 with the pieces hidden. Please try 98% in ClearAim. Keep the cloak setting separate.
+- At 666×374 with Shield 450 in practice, the HUD ends at y=146 and the crosshair center is y=129. Both occupied that pixel. Please compact the practice HUD on short screens. Showing only the timer and shield left 83 px to the center and the target was clear at both zoom limits.
 
-| Version | Restore all 32 | Trim all 32 | Worst frame near / far | Steady far FPS |
-| --- | --- | --- | --- | --- |
-| `8e2a3e5` | 4.62 s | 4.24–4.30 s | 99.7 / 95.1 ms | 48.3–48.9 |
-| `dfc89a8` | 14.43–14.69 s | 8.89–9.01 s | 97.8 / 91.0 ms | 43.9–44.5 |
+**1. Tablet and alerts**
 
-- The first restored walker was 140 studs away both times, previously 627–650. The new version needed 231–234 frames to restore the group. Please keep the distance sort and try a larger batch per frame. Compare time to the closest walker, time to the last one and frame cost including physics.
-- Every far block kept nine visible pieces, even with Glow on all three channels. All 1,451 pieces returned aligned while walking, turning and aiming. The 700/800 thresholds, cloaked repair and all 39 pieces of the detached cannon passed.
+- Twelve screen turns including turns on foot after leaving the mech produced no ContextActionService warnings. The 374×666 Tablet button now clears the normal timer. It occupies x=254–364, y=152–192. With two weekly payouts, the HUD grows to y=212 and overlaps it by 59×40 px. A Forbidden fusion alert covers 25×40 px of Tablet and part of the left menu. In the elevator the native Solo hit area and Tablet share y=185–191. I measured native hit areas and mirrored the prompt frames for captures.
+- Please try a fifth left menu row for Tablet on narrow phones. In a disposable preview, 150×44 at x=10, y=382 (center +100) opened by touch and cleared both elevator labels. An 18 px alert at x=170, width 194, y=140 cleared the controls. During weekly news I showed just the timer and two payouts up top. Queue alerts until leaving the cab so they don't cover the prompts.
 
-**14 and 17. Weekly rewards and the archive**
+**26. The 8 ms budget helps**
 
-- A failed Sunday note retried at +5 s. Returning six or seven finished weeks later paid one Doomsday and two Warden exactly once. Four failures at +0, +5, +35 and +155 paid only the two Warden as agreed. No duplicate scores or crates on polls or rejoin.
-- **A late retry can replace a newer preview.** Score 3,000 at 23:59 UTC Sunday in server A and fail its first three notes. Rejoin in B, score 800 with new paint at +120 s. After A succeeds at +155 s a fresh reader sees 800 but no build on Monday's board. Start both on Monday and the board shows 3,800 with the old paint. Please merge the week into `person.weeks` without replacing a newer `shown` or rolling back `week` in `Showcase.record`. Both controls without failures kept the new build.
-- All 16 late Copy cases passed. Change to builder after Draft.take, switch camera subject to a mech, lose the character or close at +0.200 s. Replies at +0.205, +0.225, +0.245 and +0.255 left the next draft empty and saves intact.
+Two runs per version with the same 32 moving 40-block walkers at about 40 studs/s. I switched between 1,320 and 92 studs, timed each last block and then counted all 1,280 skins. The nearest walker is the one closest when the camera moves. The distance order can change as they walk. Frame times include physics on a local Studio client at 697×559. There is no live network load.
 
-**23, 25 and 27. Fists, wakes and World-Breaker**
+| Version and direction | Closest walker | All 32 | Frames | Worst frame | Lowest physics FPS |
+| --- | --- | --- | --- | --- | --- |
+| 3 ms restore | 263–1,157 ms | 14.25–14.68 s | 234–235 | 96 ms | 45 |
+| 8 ms restore | 222–237 ms | 5.02–5.16 s | 75 | 99.8 ms | 44 |
+| 3 ms trim | 530–541 ms | 8.62–8.95 s | 170–172 | 91 ms | 44 |
+| 8 ms trim | 311–388 ms | 3.19–3.25 s | 54 | 96.1 ms | 44 |
 
-- Disarming on shot receipt at contact and full reach now works on both clients. The 6-stud kick and 61.5-stud piston returned to within 0.01 stud by +0.84 s with no rod left. In a separate simulated test 120 punches on one fist left 120 Destroying callbacks until destruction. Please register cleanup once per block in Turrets.
-- A 1,215 ms Fire hold, **168 ms release** and new hold in Practice01 fired 1,683 ms into the second press. Two requests outside the aim cone cancelled charge and re-aiming took another 1,550 ms. Sustained fire gave three cannon shots and 34 machine gun shots. The short release reset the timer but the charge effect stayed on between presses. Releasing without pressing again took 433 ms to clear. Consider sending a release for the current press.
-- **Shake after disarm depends on another fist.** At 83 studs, disarming or breaking the gun alone left one shifted frame. Trigger a second mech's punch 90 studs away just before disarm. Across six trials camera motion lasted 4–6 frames (49–83 ms). The ground effect also stayed for 3–5 frames after disarm even without a punch. Gate rumble and Charge on that mech's Armed flag while still letting fists return.
-- Four exits from Mechs, cloak toggles and a gun loss outside left no wake. Each re-entry produced one. The charge used 14 active elements on desktop and four on touch. It cleared on shot, loss, cloak and removal. Simulated Reduce Motion removed it on the next frame. On each 146-frame turning run the center followed all 106 ground samples and disappeared for all 40 over open air.
-- **Scrap floats or sinks at edges.** With the muzzle one stud inside a ledge one pickup was over empty space. Across a 35-stud step two were 35.58 above the floor, or one was 34.42 below it from the other side. On a 15° slope one was buried 2.64 studs. Please test the three pickup locations, align Pickup and Tail to the surface and skip unsupported strands and emitters.
+All 32 restored 1,451 pieces each and trimmed to 360 each. With 8 ms, the first restored walker was the closest in both runs. Steady distant speed was 44.1–44.4 FPS versus 44.5–44.9 at 3 ms, 60 physics FPS in both. I'd keep 8 ms for now. The worst frames are still close to 100 ms.
 
-**1 and 7. Touch controls and elevator**
+**23 and 27. Fists and World-Breaker**
 
-- Fire, Boost and Repair fit at 48×48, clear Jump and receive touch at 666×374 and 374×666. Leaving removed all three. Re-entering in portrait and rotating back worked. After leaving, each on-foot rotation logged six ContextActionService warnings about missing functions. Please skip unbound actions in TouchButtons.
-- On foot in portrait the Tablet button covers part of the match timer. At 374 px wide, Tablet starts at x=254, y=10 and the HUD spans x=81–293, y=12–132. Please move Tablet clear of the HUD on narrow screens.
-- In Trio both native labels fit and stayed clear of the timer and menu through rotation. Their centers moved from x=333 to x=251 and back. Studio captures omit native prompts, so I mirrored their frames at measured hit locations for inspection and removed the copies before tapping. Landscape Solo and portrait Duo both counted down, displayed the expected missing-destination message and re-enabled the prompts.
+- In Lune, both 120-punch runs retained one cleanup listener until destruction and zero after. One run disarmed on every punch, alternating contact and full extension. No stuck fist or piston.
+- In six Studio disarms at 83 studs, including three during a second mech's punch, the effect cleared immediately. One camera frame was still displaced, the same with or without the punch. No further shake despite Charging remaining true for five frames.
+- A real touch in simulated Practice01 held Fire for 1,149 ms, released for **168 ms**, then fired 1,632 ms into the fresh press. Charging and the effect cleared 65 ms after lifting, before the next press. All 144 simulated release and re-press cases passed with 0–85 ms inbound delay.
+- **Short taps can go missing.** In the simulated Trigger → Fire path with a loaded machine gun, start 10 ms after a poll and release 50 ms later. Only release reaches the server. Across 100 different offsets, 50 of the 50 ms taps and 20 of the 80 ms taps missed. All 12 Studio touches of 99–117 ms started the cannon's charge. Please send the first request on Begin and pace repeats from it.
+- Ledge, 35-stud step and 15° slope passed on desktop and touch. No unsupported strand or emitter stayed enabled. All six attachments followed the slope within 0.001 stud. No charge over open air. A few already emitted scrap particles crossed a lip briefly. For an instant cutoff, call `Clear()` once when the emitter loses ground.
+
+**14. Weekly preview**
+
+All ten two-server cases with zero through four failures in A kept B's latest paint. Monday showed 800 after the reset and 3,800 in the same week. Rewards after six weeks and rejoin paid once, including the agreed fallback.
+
+One simulated case remains. Hold A's **initial** Archive request open instead of failing it. Let B save the new paint at +120 s in the same week. A's first callback or a replay at +155 s replaces B's preview, with the correct 3,800 score. The next match fixes it. Consider the same guard for repeated callbacks or unusually late initial writes. No live store was involved.
 
 ### Waiting for a person
 
