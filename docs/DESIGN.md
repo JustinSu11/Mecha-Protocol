@@ -373,7 +373,7 @@ Scrap lies around the arena for players to loot. During a match, they choose bet
 
 ## Parts and progression
 
-Every type of part can be earned by playing, up to Cataclysm-Grade (9). The top three grades come from Robux crates, with a tiny chance in the best free crate. Paid-only parts are slightly better versions of normal ones. A new player starts with a kit that already passes the three checks.
+Every type of part can be earned by playing, up to Cataclysm-Grade (9). The top three grades come from Robux crates, with a tiny chance in the best free crate and a very long road through fusing. Paid-only parts are slightly better versions of normal ones. A new player starts with a kit that already passes the three checks.
 
 | Source         | What it gives                                                                                   | Costs             |
 | -------------- | ----------------------------------------------------------------------------------------------- | ----------------- |
@@ -412,7 +412,8 @@ Every type of part can be earned by playing, up to Cataclysm-Grade (9). The top 
 - **Higher grades look cooler.** Low grades look like everyday mech parts. Lights, effects and auras get more impressive with each step up.
 - **A part's job is clear at a glance, at every grade.** A cannon always has a barrel, a body and a mount. A Junk cannon is a real cannon pieced together from scrap, not a pipe.
 - **Higher grades are stronger and worth a little more Power.** Power rises by about 5% of the Junk value per grade, and strength rises to match. If a Junk cannon is 100, a Military one is about 120 and a Forbidden one about 160.
-- **Not every kind of part needs all 12 grades at launch.** Gaps can be filled in later updates.
+- **Every kind of part has all 12 grades at launch.** A kind is a job, such as cannon, blade or leg. Each kind starts with 12 parts, one for each grade.
+- **After launch, the game grows sideways.** Depth is the 12 grades. Width is how many parts each grade has. Updates add more parts inside the grades, such as a second God-Grade cannon, not more grades.
 
 **Example: cannons**
 
@@ -430,7 +431,11 @@ Every type of part can be earned by playing, up to Cataclysm-Grade (9). The top 
 - Paint changes a part's surfaces. The grade's glow stays visible on top.
 - Justin's partner's agent makes the models and effects. Claude does the code and design.
 
-**Fusing (suggestion, not decided):** three copies of the same part turn into one part of the next grade, and the player chooses which. It stops at grade 6, so it can't be used to mass-produce the rare grades. It is never random, because Roblox treats random fusing as a paid random item when paid parts go in.
+**Fusing:** 10 parts of one grade turn into one part of the next grade, all the way up. Ten God-Grade parts make one Forbidden-Grade part.
+
+- Any 10 parts of the same grade work, and the player chooses which part of the next grade they get. The choice is always the normal version, never a paid-only one.
+- It is never random, because Roblox treats random fusing as a paid random item when paid parts go in.
+- It can't flood the game with rare parts. A free player doing 5 fights a day who fuses every crate part gets about 15 parts of grade 7 a year instead of about 6, and a Forbidden part would take them decades. Parts bought with Scrap can be fused too, so set the Scrap prices of grades 7 to 9 with that in mind.
 
 ## Loot boxes and store
 
@@ -476,7 +481,7 @@ Each crate holds one main part, rolled from the table, and three structure parts
 
 **Guarantee against bad luck:** at least every 40th crate from fights is a Doomsday Crate. The crate screen shows the counter.
 
-**Choosing a type:** before opening a crate, the player picks weapon, movement, structure or utility, and the main part is of that type. A type can be picked only once every grade in that crate has a part of that type.
+**Choosing a type:** before opening a crate, the player picks weapon, movement, structure or utility, and the main part is of that type.
 
 **What free players can expect from crates,** from a simulation of 4,000 players for each row. It leaves out achievements, levels and the Scrap store:
 
@@ -502,7 +507,7 @@ Each crate holds one main part, rolled from the table, and three structure parts
 - The odds screen lists every item with its exact odds, including the structure parts.
 - **Robux grades are also sold directly.** Restricted players can't open paid crates, so they need this way to buy. The price follows the odds: a part with a 5% chance costs about 20 crates.
 - **Suggested limit:** 10 paid crates a day, because many Roblox players are children.
-- Robux grades are never in the Scrap store or on the level track.
+- Robux grades are never in the Scrap store or on the level track. Fusing is the only other way to reach them.
 
 **Opening a crate**
 
@@ -645,6 +650,8 @@ The MVP answers one question: is it fun to build an odd mech and smash it into s
 - [ ] **4. Hangar and match (30 to 45 hours).** The Solo level only: a blocked-out hangar ring, 32 airlocks, the match cycle, the HUD, one life, scoring, the modular arena with six modules and three skies, Scrap to loot and repairs, and a plain practice arena.
 - [ ] **5. Paint and levels (15 to 20 hours).** Three color channels, the starter palette, XP, and level unlocks.
 
+The MVP is a test build, so it doesn't need every grade. Before the game opens to the public, every kind of part it launches with needs all 12.
+
 The 20 MVP parts: 1 CPU, 4 structure, 5 movement (one of each type), 2 joints, 2 arms, 4 weapons, 2 utility (thruster and hover stabilizer).
 
 Power brackets come right after the MVP and before the game opens to the public.
@@ -664,7 +671,7 @@ Each undecided row has a default that the rest of this doc already assumes. Put 
 | 5 | Is there a build budget? | No. Power measures a mech and sorts it into a bracket. Only size and part limits stop a build. | Justin wants players to build with whatever parts they own. Brackets keep new players away from mega mechs. The risk is splitting the players too thin. | Decided 2026-12-18: no cap, Power brackets instead |
 | 6 | Does copying a build give its parts? | No. Copied builds use owned parts, with missing ones shown as ghosts to unlock. | Giving parts would skip levels, the store and paid parts, and make the archive a free way around progression. | Decided 2026-12-18: no, unowned parts are ghosts |
 | 7 | What ranks the leaderboard? | Total match score per level, reset weekly. | A weekly reset gives new players a chance at the top, and match score already rewards fighting rather than hiding. | Undecided |
-| 8 | How do part grades work? | 12 grades from Junk to Forbidden, with one grade per part. Higher grades are stronger and worth a little more Power. | Every part gets its own look, and Power keeps stronger parts honest. | Decided 2026-12-18: 12 grades, one grade per part |
+| 8 | How do part grades work? | 12 grades from Junk to Forbidden, with one grade per part and every kind of part in all 12 at launch. Ten parts fuse into one of the next grade. Higher grades are stronger and worth a little more Power. | Every part gets its own look, and Power keeps stronger parts honest. | Decided 2026-12-18: 12 grades, one grade per part |
 | 9 | How do crates work? | Grades 10 to 12 are sold through two Robux crates. The best free crate has a 0.6% total chance of one, and grade 7 and up is very rare in every free crate. Odds, guarantees, prices and the daily limit are proposals. | Justin wants the game to make money from the top grades. Brackets, and free ways to reach grade 9, keep it from feeling like Robocraft's crates did. | Top grades behind Robux: decided 2026-12-18. The numbers: undecided |
 
 ## Sources
