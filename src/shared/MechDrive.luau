@@ -112,6 +112,11 @@ function MechDrive.step(mech: Model, direction: Vector3, seconds: number, boosti
 	if not root or not move or not move:IsA("LinearVelocity") or not face or not face:IsA("AlignOrientation") then
 		return
 	end
+	if root.Anchored then
+		-- The server is moving it, such as on a lift. Come off facing the way it was put, whatever keys are held.
+		face.CFrame = root.CFrame.Rotation
+		return
+	end
 
 	local height = number(mech, "Height") + CLEARANCE
 	local ground = groundBelow(mech, root, height)
