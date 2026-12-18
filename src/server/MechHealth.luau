@@ -22,6 +22,8 @@ type Entry = {
 	cloakedAt: number?,
 	-- When it last moved, for Dig in.
 	movedAt: number,
+	-- Until when each part takes more damage, because a blade shredded it.
+	shreddedUntil: { [number]: number },
 	-- Goes up with every new fight, so a shield that broke in the last one doesn't come back in this one.
 	fight: number,
 }
@@ -56,6 +58,7 @@ function MechHealth.add(mech: Model, build: BuildRules.Build, exploded: () -> ()
 		hitAt = 0,
 		cloakedAt = nil,
 		movedAt = os.clock(),
+		shreddedUntil = {},
 		fight = 0,
 	}
 	mech:SetAttribute("Power", state.power)
@@ -148,6 +151,15 @@ function MechHealth.hitSince(mech: Model, time: number): boolean
 	return entry ~= nil and entry.hitAt > time
 end
 
+-- Call after a blade with Shred hit a part. Another hit only starts the time again.
+function MechHealth.shred(target: BasePart)
+	local mech, index = target.Parent, target:GetAttribute("Index")
+	local entry = if mech and mech:IsA("Model") then entries[mech] else nil
+	if entry and typeof(index) == "number" then
+		entry.shreddedUntil[index] = os.clock() + Passives.SHRED_TIME
+	end
+end
+
 -- Damages whatever was hit, and counts it for the attacker. Anything that isn't a part of a living mech is ignored.
 function MechHealth.hit(target: Instance, amount: number, attacker: Model, means: Achievements.Means)
 	local mech = target.Parent
@@ -174,6 +186,9 @@ function MechHealth.hit(target: Instance, amount: number, attacker: Model, means
 	local state = entry.state
 	if MechHealth.hasPassive(mech, "Dig in") then
 		amount *= Passives.digIn(os.clock() - entry.movedAt)
+	end
+	if os.clock() < (entry.shreddedUntil[index] or 0) then
+		amount *= Passives.SHRED_SHARE
 	end
 	local result = Damage.hit(state, index, amount)
 	if result.dealt > 0 then

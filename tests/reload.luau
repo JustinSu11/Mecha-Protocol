@@ -1,0 +1,36 @@
+--!strict
+local Parts = require("../src/shared/Parts")
+local Reload = require("../src/shared/Reload")
+
+-- Holds the trigger for a minute, with a message every 0.1 seconds, and counts the shots.
+local function shots(length: number): number
+	local count, readyAt = 0, 0
+	for step = 1, 600 do
+		local now = 100 + step / 10
+		if now >= readyAt then
+			readyAt = Reload.next(readyAt, now, length)
+			count += 1
+		end
+	end
+	return count
+end
+
+-- A machine gun fires as often as it says. Rounded up to the next message, it would only get 300 shots.
+local gun = Parts.list.JunkMachineGun.gun
+assert(gun and gun.cooldown == 0.15)
+assert(math.abs(shots(gun.cooldown) - 400) <= 2, `A machine gun fired {shots(gun.cooldown)} shots in a minute`)
+assert(math.abs(shots(2.5) - 24) <= 1)
+-- A pause doesn't save up shots.
+assert(Reload.next(10, 20, 0.15) == 20.15)
+
+-- Spin-up goes from 20% slower to 25% faster in 2 seconds.
+assert(Reload.spin(0) == 0.8 and Reload.spin(2) == 1.25 and Reload.spin(60) == 1.25)
+assert(Reload.spin(1) > 0.8 and Reload.spin(1) < 1.25)
+local spun = Reload.time(gun.cooldown, nil, Reload.spin(2), false)
+assert(math.abs(shots(spun) - 500) <= 3, "A spun up gun doesn't fire 25% faster")
+
+-- Overclock takes 5% off the whole time between two shots, charge included.
+assert(math.abs(Reload.time(2.5, nil, 1, true) - 2.375) < 1e-9)
+assert(math.abs(Reload.time(1, 1.5, 1, true) + 1.5 - 2.375) < 1e-9)
+assert(Reload.time(2.5, nil, 1, false) == 2.5)
+print("ok: reloads while the trigger is held, Spin-up and Overclock")

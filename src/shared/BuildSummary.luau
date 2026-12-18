@@ -6,6 +6,8 @@ local BuildRules = require("./BuildRules")
 local MechLayout = require("./MechLayout")
 local MechStats = require("./MechStats")
 local Parts = require("./Parts")
+local Passives = require("./Passives")
+local Reload = require("./Reload")
 
 local BuildSummary = {}
 
@@ -33,6 +35,7 @@ function BuildSummary.of(build: BuildRules.Build, owned: { [string]: number }): 
 	local low, high = MechLayout.bounds(build, spots)
 	local stats = MechStats.of(build)
 	local health, firepower, shield = 0, 0, 0
+	local overclocked = Passives.count(build, "Overclock") > 0
 	local kinds: { [string]: number } = {}
 	local used: { [string]: number } = {}
 	for _, placed in build do
@@ -41,8 +44,9 @@ function BuildSummary.of(build: BuildRules.Build, owned: { [string]: number }): 
 		used[placed.id] = (used[placed.id] or 0) + 1
 		health += part.health
 		shield = math.max(shield, part.shield or 0)
-		if part.gun then
-			firepower += part.gun.damage / (part.gun.cooldown + (part.gun.charge or 0))
+		local gun = part.gun
+		if gun then
+			firepower += gun.damage / (Reload.time(gun.cooldown, gun.charge, 1, overclocked) + (gun.charge or 0))
 		end
 	end
 	local short = 0

@@ -3,8 +3,8 @@
 -- it with something else, so parts of one type differ in more than their grade.
 local Styles = {}
 
--- `gains` and `pays` say it in words, for the player. A style that still waits for its passive has none and changes
--- nothing. `times` multiplies the plain part's numbers, and `sets` replaces them.
+-- `gains` and `pays` say it in words, for the player. The plain style may have neither.
+-- `times` multiplies the plain part's numbers, and `sets` replaces them.
 export type Style = {
 	name: string,
 	gains: string?,
@@ -145,7 +145,7 @@ local list: { [string]: Set } = {
 				pays = "15% less damage",
 				times = { range = 1.4, damage = 0.85 },
 			},
-			{ name = "Rotary" },
+			{ name = "Rotary", pays = "Starts 20% slower", passive = "Spin-up" },
 			{
 				name = "Slugger",
 				gains = "Each shot deals 2.5 times the damage",
@@ -170,7 +170,7 @@ local list: { [string]: Set } = {
 				pays = "15% less damage",
 				times = { weight = 0.6, impact = 0.85 },
 			},
-			{ name = "Shredder" },
+			{ name = "Shredder", pays = "15% less damage", passive = "Shred", times = { impact = 0.85 } },
 		},
 	},
 	Fist = {
@@ -213,7 +213,7 @@ local list: { [string]: Set } = {
 				pays = "25% less health",
 				times = { weight = 0.6, health = 0.75 },
 			},
-			{ name = "Overclocked" },
+			{ name = "Overclocked", pays = "25% less health", passive = "Overclock", times = { health = 0.75 } },
 		},
 	},
 	Frame = {
@@ -333,7 +333,7 @@ local list: { [string]: Set } = {
 				pays = "25% less health",
 				times = { weight = 0.6, health = 0.75 },
 			},
-			{ name = "Swinger" },
+			{ name = "Swinger", pays = "15% less health", passive = "Follow-through", times = { health = 0.85 } },
 		},
 	},
 	Tail = {
