@@ -1,6 +1,5 @@
 --!strict
 -- Runs the match cycle on one hangar server: the break, the ready check, the launch and the fight.
--- Until squads exist, every player is a squad of one.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
@@ -14,6 +13,7 @@ local PlayerData = require(script.Parent.PlayerData)
 local ReadyCheck = require(script.Parent.ReadyCheck)
 local Scavenging = require(script.Parent.Scavenging)
 local Showcase = require(script.Parent.Showcase)
+local Squads = require(script.Parent.Squads)
 local Standings = require(script.Parent.Standings)
 
 local Match = {}
@@ -21,7 +21,7 @@ local Match = {}
 -- Seconds between updates.
 local TICK = 0.25
 
-type Aboard = { airlock: Model, squad: Player }
+type Aboard = { airlock: Model, squad: number, player: Player, mech: Model }
 
 -- Every piloted mech that stands in an airlock.
 local function findAboard(airlocks: { Model }): { Aboard }
@@ -31,7 +31,7 @@ local function findAboard(airlocks: { Model }): { Aboard }
 		if mech then
 			for _, airlock in airlocks do
 				if ArenaLaunch.isAboard(airlock, mech) then
-					table.insert(aboard, { airlock = airlock, squad = player })
+					table.insert(aboard, { airlock = airlock, squad = Squads.of(player), player = player, mech = mech })
 				end
 			end
 		end
@@ -71,8 +71,10 @@ function Match.run(yard: Model, needed: number)
 	published.Parent = ReplicatedStorage
 
 	local clock = MatchClock.new()
-	local claims: { [Model]: Player } = {}
+	local claims: { [Model]: number } = {}
 	local fighters: { [Player]: Model } = {}
+	-- The squad each fighter launched with.
+	local squadOf: { [Player]: number } = {}
 	-- What each fighter launched with. Pilots who are out can save a new build before the match ends.
 	local launchedWith: { [Player]: BuildRules.Build } = {}
 	local launched = false
@@ -80,6 +82,7 @@ function Match.run(yard: Model, needed: number)
 
 	local function startBreak()
 		table.clear(fighters)
+		table.clear(squadOf)
 		table.clear(launchedWith)
 		Fights.clear()
 		ArenaRotation.prepareBreak(yard)
@@ -89,24 +92,30 @@ function Match.run(yard: Model, needed: number)
 		launched = false
 		failed = false
 		local squads: { ArenaLaunch.Squad } = {}
+		local riders: { [Model]: { ArenaLaunch.Rider } } = {}
 		for _, entry in findAboard(airlocks) do
-			local mech = Docks.piloted(entry.squad)
-			if claims[entry.airlock] == entry.squad and mech then
-				fighters[entry.squad] = mech
-				local save = PlayerData.get(entry.squad)
-				launchedWith[entry.squad] = if save then save.builds[save.selected] else nil
-				mech:SetAttribute("InMatch", true)
-				entry.squad:SetAttribute("EarnedScrap", nil)
-				entry.squad:SetAttribute("EarnedXP", nil)
-				entry.squad:SetAttribute("EarnedCrates", nil)
-				entry.squad:SetAttribute("EarnedFeats", nil)
-				MoveGuard.pause(mech)
-				local rider: ArenaLaunch.Rider = { model = mech, player = entry.squad }
-				table.insert(squads, { airlock = entry.airlock, riders = { rider } })
-			else
+			local player, mech = entry.player, entry.mech
+			if claims[entry.airlock] ~= entry.squad then
 				-- Another squad holds this airlock, and its floor is about to drop.
-				Docks.dock(entry.squad)
+				Docks.dock(player)
+				continue
 			end
+			fighters[player], squadOf[player] = mech, entry.squad
+			local save = PlayerData.get(player)
+			launchedWith[player] = if save then save.builds[save.selected] else nil
+			mech:SetAttribute("InMatch", true)
+			player:SetAttribute("EarnedScrap", nil)
+			player:SetAttribute("EarnedXP", nil)
+			player:SetAttribute("EarnedCrates", nil)
+			player:SetAttribute("EarnedFeats", nil)
+			MoveGuard.pause(mech)
+			local together = riders[entry.airlock]
+			if not together then
+				together = {}
+				riders[entry.airlock] = together
+				table.insert(squads, { airlock = entry.airlock, riders = together })
+			end
+			table.insert(together, { model = mech, player = player })
 		end
 		clearOnFoot(airlocks)
 		task.spawn(function()
@@ -141,15 +150,15 @@ function Match.run(yard: Model, needed: number)
 		Scavenging.begin(yard, mechs)
 	end
 
-	local function payEveryone(winner: Player?)
+	local function payEveryone(winner: number?)
 		for player, mech in fighters do
 			if player.Parent then
-				local payout = Fights.payout(mech, player == winner)
+				local payout = Fights.payout(mech, squadOf[player] == winner)
 				local scrap = payout.scrap + Scavenging.held(mech)
 				PlayerData.earn(player, scrap, payout.xp)
 				player:SetAttribute("EarnedScrap", scrap)
 				player:SetAttribute("EarnedXP", payout.xp)
-				local feats = Fights.feats(mech, player == winner)
+				local feats = Fights.feats(mech, squadOf[player] == winner)
 				local achieved = if feats then PlayerData.recordFeats(player, feats) else {}
 				player:SetAttribute("EarnedFeats", table.concat(achieved, " "))
 				local crates = if Fights.dealtDamage(mech) then PlayerData.finishFight(player) else {}
@@ -167,15 +176,35 @@ function Match.run(yard: Model, needed: number)
 		end
 	end
 
-	local function announceWinner(): Player?
-		local survivors: { { squad: Player, score: number } } = {}
+	-- The total score of each squad, and which ones still have a working mech.
+	local function tally(): ({ [number]: number }, { [number]: boolean })
+		local scores: { [number]: number } = {}
+		local alive: { [number]: boolean } = {}
 		for player, mech in fighters do
+			local squad = squadOf[player]
+			scores[squad] = (scores[squad] or 0) + Fights.score(mech)
 			if Docks.piloted(player) == mech then
-				table.insert(survivors, { squad = player, score = Fights.score(mech) })
+				alive[squad] = true
 			end
 		end
+		return scores, alive
+	end
+
+	local function announceWinner(): number?
+		local survivors: { { squad: number, score: number } } = {}
+		local scores, alive = tally()
+		for squad in alive do
+			table.insert(survivors, { squad = squad, score = scores[squad] })
+		end
 		local winner = Standings.winner(survivors)
-		published:SetAttribute("Winner", if winner then winner.DisplayName else "")
+		local names: { string } = {}
+		for player, squad in squadOf do
+			if squad == winner then
+				table.insert(names, player.DisplayName)
+			end
+		end
+		table.sort(names)
+		published:SetAttribute("Winner", table.concat(names, " + "))
 		return winner
 	end
 
@@ -186,16 +215,18 @@ function Match.run(yard: Model, needed: number)
 		claims = if collecting then ReadyCheck.update(claims, findAboard(airlocks)) else {}
 
 		local ready = 0
-		local isReady: { [Player]: boolean } = {}
+		local isReady: { [number]: boolean } = {}
 		for _, squad in claims do
 			ready += 1
 			isReady[squad] = true
 		end
 		local alive = 0
+		local scores, working = tally()
+		for _ in working do
+			alive += 1
+		end
 		for player, mech in fighters do
-			if Docks.piloted(player) == mech then
-				alive += 1
-			end
+			mech:SetAttribute("SquadScore", scores[squadOf[player]])
 		end
 
 		if failed then
@@ -205,7 +236,7 @@ function Match.run(yard: Model, needed: number)
 			startBreak()
 		else
 			local entered = MatchClock.step(clock, seconds, {
-				all = #Players:GetPlayers(),
+				all = Squads.count(),
 				ready = ready,
 				needed = needed,
 				alive = alive,
@@ -231,7 +262,8 @@ function Match.run(yard: Model, needed: number)
 		published:SetAttribute("Needed", needed)
 		published:SetAttribute("Alive", alive)
 		for _, player in Players:GetPlayers() do
-			player:SetAttribute("Ready", isReady[player] == true)
+			player:SetAttribute("Ready", isReady[Squads.of(player)] == true)
+			player:SetAttribute("Squadmates", Squads.mates(player))
 		end
 	end
 end
