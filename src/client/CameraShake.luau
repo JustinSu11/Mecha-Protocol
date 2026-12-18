@@ -18,38 +18,42 @@ local RUMBLE = 0.5
 local GAP = 0.2
 
 local strength = 0
+-- The shake of whatever rumbles right now. It has to be set again for every frame.
+local rumble = 0
 local solid = RaycastParams.new()
 solid.RespectCanCollide = true
 
-local function shake(position: Vector3, share: number)
+local function shakeAt(position: Vector3): number
 	local camera = workspace.CurrentCamera
-	if camera and not GuiService.ReducedMotionEnabled then
-		strength = math.max(strength, share * Gait.shake((position - camera.CFrame.Position).Magnitude))
-	end
+	return if camera then Gait.shake((position - camera.CFrame.Position).Magnitude) else 0
 end
 
 -- Call when a foot lands at `position`.
 function CameraShake.footfall(position: Vector3)
-	shake(position, 1)
+	if not GuiService.ReducedMotionEnabled then
+		strength = math.max(strength, shakeAt(position))
+	end
 end
 
--- Call again and again while something at `position` makes the ground shake.
+-- Call in every frame while something at `position` makes the ground shake. It stops as soon as the calls do.
 function CameraShake.rumble(position: Vector3)
-	shake(position, RUMBLE)
+	rumble = math.max(rumble, RUMBLE * shakeAt(position))
 end
 
 function CameraShake.start()
 	-- After the mech camera has kept clear of walls.
 	RunService:BindToRenderStep("GroundShake", Enum.RenderPriority.Camera.Value + 2, function(step: number)
 		local camera = workspace.CurrentCamera
-		local still = GuiService.ReducedMotionEnabled or strength < LEAST
+		local amount = math.max(strength * math.exp(-FADE * step), rumble)
+		rumble = 0
+		local still = GuiService.ReducedMotionEnabled or amount < LEAST
 		if still or not camera or camera.CameraType == Enum.CameraType.Scriptable then
 			strength = 0
 			return
 		end
 		strength *= math.exp(-FADE * step)
 		-- Only moves the view. Roblox's camera keeps its angle from one frame to the next, so turning it would add up.
-		local shift = strength * math.sin(os.clock() * RATE)
+		local shift = amount * math.sin(os.clock() * RATE)
 		local way = if shift < 0 then -Vector3.yAxis else Vector3.yAxis
 		local length = math.abs(shift)
 		local hit = workspace:Raycast(camera.CFrame.Position, way * (length + GAP), solid)
