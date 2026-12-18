@@ -1,8 +1,10 @@
 --!strict
 -- What a part does, in a few short lines for the builder.
+local Aim = require("./Aim")
 local Grades = require("./Grades")
 local Parts = require("./Parts")
 local Passives = require("./Passives")
+local Styles = require("./Styles")
 
 local PartInfo = {}
 
@@ -25,10 +27,17 @@ local show = PartInfo.number
 
 function PartInfo.lines(id: string): { string }
 	local part = Parts.list[id]
-	local lines = {
-		`{Grades.names[part.grade]}-Grade {KINDS[part.kind]}`,
-		`Power {part.power}, health {part.health}, weight {part.weight}`,
-	}
+	local style = Styles.of(Parts.jobs[id], part.grade)
+	local title = `{Grades.names[part.grade]}-Grade {KINDS[part.kind]}`
+	-- The plain style needs no words, and neither does one that still waits for its passive.
+	local lines = { if style.pays then `{title}, {style.name} style` else title }
+	if style.gains then
+		table.insert(lines, `+ {style.gains}`)
+	end
+	if style.pays then
+		table.insert(lines, `- {style.pays}`)
+	end
+	table.insert(lines, `Power {part.power}, health {part.health}, weight {part.weight}`)
 	if part.speed and part.carry then
 		table.insert(lines, `Speed {show(part.speed)}, carries {show(part.carry)} weight`)
 	end
@@ -59,8 +68,9 @@ function PartInfo.lines(id: string): { string }
 	if part.shield then
 		table.insert(lines, `Soaks up {show(part.shield)} damage for the whole mech`)
 	end
-	if part.kind == "Joint" then
-		table.insert(lines, "Weapons past it aim further to the side")
+	local reach = Aim.joint(id)
+	if reach then
+		table.insert(lines, `Weapons past it aim up to {reach} degrees to the side`)
 	end
 	local passive = Passives.of(id)
 	if passive then

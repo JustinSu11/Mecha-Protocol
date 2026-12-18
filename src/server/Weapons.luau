@@ -97,8 +97,8 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { mech }
 	local last = firedAt[mech]
-	-- Only one shot gets it, however many cannons fire at once.
-	local firstCannon = Passives.overpressure(last and now - last)
+	-- Only one shot gets it, however many guns with the passive fire at once.
+	local firstShot = Passives.overpressure(last and now - last)
 	for _, block in mech:GetChildren() do
 		local part = Parts.list[block.Name]
 		local gun = part and part.gun
@@ -126,9 +126,10 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 			mech:SetAttribute("Punches", (if typeof(punches) == "number" then punches else 0) + 1)
 		end
 		local damage = gun.damage
-		if Parts.jobs[block.Name] == "Cannon" then
-			damage *= firstCannon
-			firstCannon = 1
+		local passive = Passives.of(block.Name)
+		if passive and passive.name == "Overpressure" then
+			damage *= firstShot
+			firstShot = 1
 		end
 		table.insert(shots, { gun = block, from = muzzle, to = if result then result.Position else muzzle + ray })
 		if result then

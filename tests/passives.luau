@@ -2,22 +2,29 @@
 local BuildRules = require("../src/shared/BuildRules")
 local Parts = require("../src/shared/Parts")
 local Passives = require("../src/shared/Passives")
+local Styles = require("../src/shared/Styles")
 
--- Every grade of a part has the same passive, and each passive belongs to a real part.
-for _, passive in Passives.list do
-	assert(Parts.list[`Junk{passive.job}`], `{passive.name} is on no part`)
+-- Each passive belongs to one style, so it is on three parts of one type, and it exists if a style names it.
+local found: { [string]: { string } } = {}
+for id, part in Parts.list do
+	local passive = Passives.of(id)
+	assert((passive and passive.name) == Styles.of(Parts.jobs[id], part.grade).passive, `{id} has the wrong passive`)
+	if passive then
+		found[passive.name] = found[passive.name] or {}
+		table.insert(found[passive.name], Parts.jobs[id])
+	end
 end
-for id in Parts.list do
-	local junk = Passives.of(`Junk{Parts.jobs[id]}`)
-	assert(Passives.of(id) == junk, `{id} has another passive than its Junk version`)
+for _, passive in Passives.list do
+	local on = found[passive.name]
+	assert(on and #on == 3 and on[1] == on[2] and on[2] == on[3], `{passive.name} is on the wrong parts`)
 end
 assert(not Passives.of("JunkLeg") and not Passives.of("Nothing"))
 
 -- A passive works while one part that has it is attached, and more copies add nothing.
 local build: BuildRules.Build = {
 	{ id = "JunkCpu" },
-	{ id = "JunkPlate", parent = 1, snap = 1 },
-	{ id = "JunkPlate", parent = 1, snap = 3 },
+	{ id = "WarlordPlate", parent = 1, snap = 1 },
+	{ id = "StreetPlate", parent = 1, snap = 3 },
 }
 assert(Passives.count(build, "Cloak") == 2 and Passives.count(build, "Brace") == 0)
 assert(Passives.count(build, "Cloak", { true, false, true }) == 1)

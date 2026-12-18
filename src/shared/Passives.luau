@@ -3,11 +3,12 @@
 -- The server decides when one triggers.
 local BuildRules = require("./BuildRules")
 local Parts = require("./Parts")
+local Styles = require("./Styles")
 
 local Passives = {}
 
--- `job` is the kind of part that has it, whatever its grade.
-export type Passive = { name: string, job: string, text: string }
+-- Styles.luau says which parts have which one.
+export type Passive = { name: string, text: string }
 
 -- Starting values. Times are in seconds and speeds in studs per second.
 Passives.CLOAK_TIME = 2
@@ -24,31 +25,32 @@ Passives.SECOND_WIND_SHARE = 0.25
 Passives.list = {
 	{
 		name = "Cloak",
-		job = "Plate",
 		text = "invisible for 2 seconds after a part breaks off, at most once every 20 seconds",
 	},
-	{ name = "Brace", job = "RamPlate", text = "20% less collision damage taken while charging forward" },
+	{ name = "Brace", text = "20% less collision damage taken while charging forward" },
 	{
 		name = "Overpressure",
-		job = "Cannon",
-		text = "the first cannon shot after 5 seconds without firing deals 15% more damage",
+		text = "the first shot after 5 seconds without firing deals 15% more damage",
 	},
-	{ name = "Grip", job = "SpiderLeg", text = "no speed loss on steep heaps" },
-	{ name = "Anchor", job = "Track", text = "pushed around 30% less" },
+	{ name = "Grip", text = "no speed loss on steep heaps" },
+	{ name = "Anchor", text = "pushed around 30% less" },
 	{
 		name = "Second wind",
-		job = "Shield",
 		text = "a broken shield comes back after 10 seconds at 25% strength, once per match",
 	},
 } :: { Passive }
 
-function Passives.of(id: string): Passive?
+local byPart: { [string]: Passive } = {}
+for id, part in Parts.list do
 	for _, passive in Passives.list do
-		if passive.job == Parts.jobs[id] then
-			return passive
+		if passive.name == Styles.of(Parts.jobs[id], part.grade).passive then
+			byPart[id] = passive
 		end
 	end
-	return nil
+end
+
+function Passives.of(id: string): Passive?
+	return byPart[id]
 end
 
 -- How many parts of a build have a passive. In a fight, `attached` says which parts are still on.
