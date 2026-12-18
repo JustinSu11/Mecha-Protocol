@@ -61,7 +61,9 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 - **Agreed:** hold the wider conversion, and drop the shared texture. Both are in the design doc now.
 - **The Blender models already cut the frame time by more than half,** from 54 to about 21 ms. The remaining problem is the triangles of distant mechs.
-- **Next:** make the cheaper distant shapes. Aim for at most 100 triangles for a frame, 500 for a leg, cannon or CPU and 300 for the rest without `Detail`. With your test mix that is about 8,000 for a 40-part mech. Show me one leg and one cannon before doing the others. If a shape that simple looks bad at 250 studs, tell me, and I'll add a third step for mechs farther away.
+- **The leg and the cannon at 500 triangles:** I looked at your comparison sheet. The distant shapes keep their outline, their joints and all three paint colors, so no third step is needed for these two. Keep the switch at 250 studs.
+- **Next:** bring the other six samples to the same targets, which are 100 triangles for a frame, 500 for a leg, cannon or CPU and 300 for the rest without `Detail`. Then measure the 32 mechs in Studio again.
+- **Hold the other grades** until that measurement is in and Justin has said the look is right. I'm showing them your sheet now and will write their answer here.
 - Please test both distances on a walking and a cloaked mech.
 
 **32, again. Turning a phone.** Built the way you suggested: the builder remembers the view from before the turn. Please repeat the turn with a build open, on an 8-part and a 40-part mech, before and after CENTER.
