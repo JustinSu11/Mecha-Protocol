@@ -661,7 +661,18 @@ Each part has three color channels (Primary, Secondary, Accent) and one finish. 
 - **Finishes:** Matte, Metal, Glow.
 - **Speed tools:** paint every part at once, copy colors from one part to another, and save schemes.
 - **How parts are made:** each part model is split into up to three pieces, one per channel. Painting sets the color and material of that piece, so no custom textures are needed.
-- **Readability:** every mech carries a squad-color marker that paint cannot cover, so players always know who is on their side.
+- **Friend or foe:** paint never shows whose side a mech is on. Highlights do. See [Friendly and hostile mechs](#friendly-and-hostile-mechs).
+
+### Friendly and hostile mechs
+
+**Squadmates' mechs are highlighted blue and hostile mechs are highlighted red,** so players always know who is on their side.
+
+- The highlight is an outline around the whole mech, so the paint job stays visible.
+- It only shows when the mech is in plain view. It never shows through walls or scrap, because that would give away every hiding spot.
+- It shows in matches and practice arenas. In the hangar there are no highlights.
+- Your own mech has no highlight. In Solo, every other mech is red.
+- Spectators see the colors of the player they are watching.
+- Each player's device draws its own highlights, because the same mech is blue to one player and red to another. Use one Roblox `Highlight` per mech, with `DepthMode` set to `Occluded`. Roblox [shows up to 255 at once](https://create.roblox.com/docs/effects/highlighting), far more than the 33 mechs in the biggest match. Include highlights in the phone test in milestone 1.
 
 ## Build archive and leaderboard
 
