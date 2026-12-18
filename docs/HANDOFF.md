@@ -57,6 +57,11 @@ Does a mech fit through the dock exit, the hangar and the airlock door without g
 
 **8. A Scrap pile model,** when you have time: `ReplicatedStorage.ScrapPile`, about 12 studs wide, easy to spot from far away in every sky, with a `PrimaryPart` named `Root` at its center. I'll use it instead of the yellow block once it's there.
 
+**9. Map pieces I need for the next features.** Please tell me if a different shape works better, and I'll follow your names.
+
+- **Spectator seats:** `SoloYard.HangarRing.SpectatorSeats`, holding about 16 `Seat` objects in one seating area, with room for a headset on each pilot. Sitting down will start spectating.
+- **Practice arenas:** `SoloYard.HangarRing.PracticeArenas`, holding 8 models spread around the ring. Each needs an invisible, non-colliding part named `Zone` that fills the space where weapons should work. Mechs walk in and out, and shots must not be able to leave. If the ring has no room for 8, build as many as fit and tell me the number.
+
 ### Waiting for a person
 
 - Robux prices for crates, parts and the reroll upgrade.
