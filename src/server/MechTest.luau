@@ -1,17 +1,17 @@
 --!strict
--- Studio only. Every player drives and fires a starter mech in the arena.
+-- Studio only. Every player drives and fires their selected mech in the arena.
 -- Extra mechs walk in circles as load and targets.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local LoadTestBuild = require(ReplicatedStorage.Shared.LoadTestBuild)
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
-local StarterKit = require(ReplicatedStorage.Shared.StarterKit)
 local Collisions = require(script.Parent.Collisions)
 local Fire = require(script.Parent.Remotes.Fire)
 local MechAssembly = require(script.Parent.MechAssembly)
 local MechHealth = require(script.Parent.MechHealth)
 local MoveGuard = require(script.Parent.MoveGuard)
+local PlayerData = require(script.Parent.PlayerData)
 
 local MechTest = {}
 
@@ -48,10 +48,15 @@ function MechTest.run(yard: Model, extras: number)
 				return
 			end
 			body.Anchored = true
-			local mech = MechAssembly.create(StarterKit.build, nextGround())
+			local save = PlayerData.wait(player)
+			if not save or player.Character ~= character then
+				return
+			end
+			local build = save.builds[save.selected]
+			local mech = MechAssembly.create(build, nextGround())
 			mech.Name = tostring(player.UserId)
 			mech:SetAttribute("Armed", true)
-			MechHealth.add(mech, StarterKit.build, function()
+			MechHealth.add(mech, build, function()
 				task.wait(RESPAWN_TIME)
 				if player.Parent and player.Character == character then
 					drive(character)

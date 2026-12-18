@@ -20,6 +20,43 @@ function BuildRules.power(build: Build): number
 	return total
 end
 
+-- Reads a build from a client or a save without trusting it. Returns nothing if it isn't shaped like a build.
+-- The result can still break the rules, so check `problems` before using it.
+function BuildRules.read(raw: unknown): Build?
+	if type(raw) ~= "table" then
+		return nil
+	end
+	local build: Build = {}
+	for index = 1, BuildRules.MAX_PARTS do
+		local item = (raw :: { unknown })[index]
+		if item == nil then
+			break
+		end
+		if type(item) ~= "table" then
+			return nil
+		end
+		local data = item :: { [string]: unknown }
+		local id, parent, snap = data.id, data.parent, data.snap
+		if type(id) ~= "string" then
+			return nil
+		end
+		if (parent ~= nil and type(parent) ~= "number") or (snap ~= nil and type(snap) ~= "number") then
+			return nil
+		end
+		build[index] = {
+			id = id,
+			parent = if type(parent) == "number" then parent else nil,
+			snap = if type(snap) == "number" then snap else nil,
+		}
+	end
+	-- Anything else in the table means it wasn't a plain list, or it was too long.
+	local count = 0
+	for _ in raw :: { [unknown]: unknown } do
+		count += 1
+	end
+	return if #build > 0 and count == #build then build else nil
+end
+
 -- Returns everything wrong with the build, in words the builder can show. An empty list means it is valid.
 -- `owned` is how many copies of each part the player has.
 function BuildRules.problems(build: Build, owned: { [string]: number }): { string }

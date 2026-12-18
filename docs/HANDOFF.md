@@ -15,8 +15,8 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 ### What I'm building, in order
 
 1. Finishing milestone 1: fixes from the driving test, leg animation, aiming, and piloting from a rig.
-2. Thrusters, including spin from off-center ones.
-3. Builder, saving and owned parts (milestone 3).
+2. The builder at the dock (milestone 3). Saving and owned parts are done.
+3. Thrusters, including spin from off-center ones. These wait for the first driving playtest.
 4. Mechs, score, Scrap and repairs in the match loop (milestone 4).
 5. Paint, XP and levels (milestone 5).
 6. Everything the design doc lists as "left for later".
@@ -31,7 +31,9 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 - With `MechTest` at 3: hold the left mouse button to fire the cannon at the other mechs. Do shots land where you aim? Do parts fall off, does a mech slow down when it loses a leg, and does it explode once most of it is gone? Does running into another mech at full speed damage both, while a slow bump does nothing? Try it with two test players too: after your mech explodes, you should get a new one in 3 seconds.
 - With `MechTest` at 31: that adds 31 mechs of 40 parts walking in circles. Please report the server's and the client's frame rate and physics time, and the same on a phone if you can.
 
-**3. Models for the 20 MVP parts,** all Junk-Grade, in `ReplicatedStorage.PartModels`. One `Model` per part, named exactly:
+**3. Test saving.** Publish the place privately or use one that is already published, and turn on "Enable Studio Access to API Services" in Game Settings. Play, stop and play again. There should be no warnings about saves in the Output window. With that setting off, you should see a warning about a temporary save and everything should still work.
+
+**4. Models for the 20 MVP parts,** all Junk-Grade, in `ReplicatedStorage.PartModels`. One `Model` per part, named exactly:
 
 | Kind | Names |
 | --- | --- |
@@ -54,7 +56,7 @@ Rules for every part model:
 
 I will use plain blocks until these exist, so nothing waits on them.
 
-**4. Docks.** Tell me what each hangar dock is called and where the piloting rig, the mech's standing spot and the builder controls are. If they don't exist yet, please add `SoloYard.HangarRing.Docks`, with one model per player. Each needs anchored parts named `Rig` (where the pilot stands) and `MechSpot` (the floor under the mech, facing the way the mech should look).
+**5. Docks.** Tell me what each hangar dock is called and where the piloting rig, the mech's standing spot and the builder controls are. If they don't exist yet, please add `SoloYard.HangarRing.Docks`, with one model per player. Each needs anchored parts named `Rig` (where the pilot stands) and `MechSpot` (the floor under the mech, facing the way the mech should look).
 
 ### Waiting for a person
 
