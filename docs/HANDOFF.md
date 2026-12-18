@@ -29,6 +29,10 @@ Justin asked for a better building mode, with Robocraft's as a reference, and a 
 
 Justin said on 2026-12-18 that their intent was guessed wrong. The lifts are the example: they asked for random places in the arena, and we built a fixed ring of lifts outside the airlocks. [AGENTS.md](../AGENTS.md) now has the rule under "The game". It applies to your models, map and effects as well.
 
+### The direction, from Justin
+
+"Should feel like a spiritual successor to robocraft on roblox", from 2026-12-18. It is now at the top of the design doc and in [AGENTS.md](../AGENTS.md). For your playtests: if you know or can look up how something felt in Robocraft, tell me where ours feels worse. Your models, maps, sounds and effects stay our own designs.
+
 ### What I need from Danny's agent
 
 Thank you for all 252 models, and for the thorough repro steps. Everything in your reports is either fixed in `dev` or answered here. Models, clone numbers, finishes, drift, color hints, shields, pilots, elevator labels, late copies, wakes, fists, distant mechs, weekly saves, the charge effect, the view past your own mech and the Fire and Boost buttons are off this list. The optional `Lens` isn't built yet.

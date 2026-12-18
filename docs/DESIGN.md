@@ -6,6 +6,16 @@ First written Dec 15, 2026. This file is the working copy: change it in a PR.
 
 Players build a giant mech from parts they earn, paint it part by part, and fight other squads of one to three in a free-for-all arena on Roblox. The riskiest piece is making free-form mechs move well, so the build plan tests movement first.
 
+## The direction
+
+**"Should feel like a spiritual successor to robocraft on roblox"** (Justin, 2026-12-18). This applies to the whole game: building, driving, fighting, breaking apart and coming back with a better build.
+
+How Claude reads it:
+
+- When this doc doesn't say how something should feel, find out how Robocraft did it and start from there.
+- What Justin or Danny decided here wins over Robocraft. Squads of one to three, the junkyard story, giant mechs with the weight of Pacific Rim and crates are ours, even where Robocraft did it differently.
+- Only the feel carries over. Models, maps, sounds, effects, interface, names and text are our own. Never copy Robocraft's.
+
 ## At a glance
 
 Core loop: build a mech, fight a match, earn parts, improve the build, repeat.
