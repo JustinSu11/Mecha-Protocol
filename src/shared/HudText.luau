@@ -127,4 +127,14 @@ function HudText.firstLine(text: string): string
 	return string.split(text, "\n")[1]
 end
 
+-- The first line, a weekly reward if it would show now, and the practice shield. For small screens.
+function HudText.compact(state: State): string
+	local full = describe(state)
+	local text = HudText.firstLine(full)
+	if state.news ~= "" and string.find(full, state.news, 1, true) then
+		text ..= `\n{state.news}`
+	end
+	return if state.practiceShield > 0 then `{text}\nShield {state.practiceShield}` else text
+end
+
 return HudText

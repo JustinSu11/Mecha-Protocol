@@ -10,6 +10,10 @@ local Hud = {}
 
 local REFRESH_EVERY = 0.2
 local ALERT_GAP = 8
+-- Phones are smaller than this one way, in pixels. The full text would reach the crosshair or the menu there.
+local SMALL = 500
+-- How much of an upright phone the menu at the left takes.
+local MENU_WIDTH = 170
 -- How long a weekly reward stays on screen, in seconds. Only time it can really be seen counts.
 local NEWS_FOR = 180
 
@@ -39,9 +43,14 @@ local function readFighter(player: Player): HudText.Fighter?
 	}
 end
 
+local function isPracticing(player: Player): boolean
+	local mech = ownMech(player)
+	return mech ~= nil and mech:GetAttribute("Practice") ~= nil
+end
+
 local function readPracticeShield(player: Player): number
 	local mech = ownMech(player)
-	return if mech and mech:GetAttribute("Practice") ~= nil then number(mech, "Shield") else 0
+	return if mech and isPracticing(player) then number(mech, "Shield") else 0
 end
 
 -- Whether the player stands in the elevator, where the choices and the countdown need the room.
@@ -116,10 +125,13 @@ function Hud.start()
 
 	local function refresh()
 		local fighter = readFighter(player)
-		updateAlert(fighter ~= nil)
+		local screen, inElevator = alertGui.AbsoluteSize, isInElevator(player)
+		local isNarrow = screen.X < SMALL
+		updateAlert(fighter ~= nil, inElevator, if isNarrow then screen.X - MENU_WIDTH - 10 else screen.X)
 		local phase, winner = state:GetAttribute("Phase"), state:GetAttribute("Winner")
-		local mates, shownNews = player:GetAttribute("Squadmates"), readNews()
-		label.Text = HudText.format({
+		local isTight = screen.Y < SMALL and isPracticing(player) and phase ~= "End"
+		local mates, shownNews = player:GetAttribute("Squadmates"), if isTight then "" else readNews()
+		local shown: HudText.State = {
 			phase = if typeof(phase) == "string" then phase else "",
 			timeLeft = number(state, "TimeLeft"),
 			ready = number(state, "Ready"),
@@ -134,9 +146,12 @@ function Hud.start()
 			bank = number(player, "Scrap"),
 			xp = number(player, "XP"),
 			news = shownNews,
-		})
+		}
+		local full = HudText.format(shown)
+		local hasNews = shownNews ~= "" and string.find(full, shownNews, 1, true) ~= nil
+		label.Text = if isTight or (isNarrow and hasNews) then HudText.compact(shown) else full
 		-- The builder turns prompts off while it is open. The first line has the time. The rest would cover the mech.
-		if not ProximityPromptService.Enabled or isInElevator(player) then
+		if not ProximityPromptService.Enabled or inElevator then
 			label.Text = HudText.firstLine(label.Text)
 		end
 		label.Visible = label.Text ~= ""
@@ -144,7 +159,9 @@ function Hud.start()
 			newsSeen += REFRESH_EVERY
 		end
 		local below = if label.Visible then label.AbsoluteSize.Y + ALERT_GAP else 0
-		alerts.Position = UDim2.new(0.5, 0, 0.02, below)
+		-- Next to the menu on an upright phone.
+		alerts.AnchorPoint = Vector2.new(if isNarrow then 1 else 0.5, 0)
+		alerts.Position = if isNarrow then UDim2.new(1, -10, 0.02, below) else UDim2.new(0.5, 0, 0.02, below)
 	end
 	gui.Parent = player:WaitForChild("PlayerGui")
 	alertGui.Parent = gui.Parent
