@@ -1,5 +1,7 @@
 --!strict
 -- Turns the match state the server publishes into the words on the HUD.
+local Levels = require("./Levels")
+
 local HudText = {}
 
 -- What a player's own mech has done in the fight they are in. `powerLeft` goes from 0 to 1.
@@ -18,10 +20,31 @@ export type State = {
 	earned: { scrap: number, xp: number }?,
 	-- The Scrap they have saved up.
 	bank: number,
+	-- All the XP they ever earned.
+	xp: number,
 }
 
 local function clock(seconds: number): string
 	return string.format("%d:%02d", seconds // 60, seconds % 60)
+end
+
+-- The player's level and what the next one gives.
+local function progress(xp: number): string
+	local level = Levels.at(xp)
+	if level == Levels.HIGHEST then
+		return `Level {level}`
+	end
+	local start, goal = Levels.xpFor(level), Levels.xpFor(level + 1)
+	return `Level {level}, {xp - start} of {goal - start} XP\nNext: {Levels.describe(level + 1)}`
+end
+
+-- The rewards of every level reached with the latest XP.
+local function unlocked(xp: number, earned: number): string
+	local text = ""
+	for level = Levels.at(xp - earned) + 1, Levels.at(xp) do
+		text ..= `\nLevel {level}! You got {Levels.describe(level)}`
+	end
+	return text
 end
 
 function HudText.format(state: State): string
@@ -29,7 +52,7 @@ function HudText.format(state: State): string
 	local squads = `{state.ready} ready, {state.needed} needed\n`
 		.. (if state.isReady then "Your squad is ready" else "Your squad is not ready")
 	if state.phase == "Break" then
-		return `Next match in {time}\n{squads}\nYour Scrap: {state.bank}`
+		return `Next match in {time}\n{squads}\nYour Scrap: {state.bank}\n{progress(state.xp)}`
 	elseif state.phase == "Waiting" then
 		return `Waiting for more squads\n{squads}`
 	elseif state.phase == "Countdown" then
@@ -49,7 +72,11 @@ function HudText.format(state: State): string
 	elseif state.phase == "End" then
 		local result = if state.winner == "" then "Nobody won" else `{state.winner} wins`
 		local earned = state.earned
-		return `Match over\n{result}` .. (if earned then `\nYou earned {earned.scrap} Scrap and {earned.xp} XP` else "")
+		if not earned then
+			return `Match over\n{result}`
+		end
+		return `Match over\n{result}\nYou earned {earned.scrap} Scrap and {earned.xp} XP`
+			.. unlocked(state.xp, earned.xp)
 	end
 	return ""
 end

@@ -1,0 +1,83 @@
+--!strict
+-- Account levels: how much XP each one takes and the parts it gives. Players can see every reward ahead of time.
+local Parts = require("./Parts")
+
+local Levels = {}
+
+export type Reward = { id: string, count: number }
+-- The part of a save that levels change. `level` is the last level whose reward was given.
+export type Progress = { xp: number, level: number, owned: { [string]: number } }
+
+-- Starting values. A usual fight pays about 200 XP, so the first level takes one fight.
+local FIRST_COST = 200
+-- How much more each level takes than the one before.
+local COST_STEP = 50
+
+-- The first reward is for level 2. Only ever add to the end: players at the last level then get the new ones too.
+local rewards: { Reward } = {
+	{ id = "JunkWheel", count = 2 },
+	{ id = "JunkMachineGun", count = 1 },
+	{ id = "JunkFrame", count = 2 },
+	{ id = "JunkBlade", count = 1 },
+	{ id = "JunkHinge", count = 1 },
+	{ id = "JunkArm", count = 1 },
+	{ id = "JunkThruster", count = 1 },
+	{ id = "JunkRamPlate", count = 1 },
+	{ id = "JunkSpiderLeg", count = 2 },
+	{ id = "JunkBeam", count = 2 },
+	{ id = "JunkFist", count = 1 },
+	{ id = "JunkHoverPad", count = 2 },
+	{ id = "JunkBallJoint", count = 1 },
+	{ id = "JunkTrack", count = 2 },
+	{ id = "JunkHoverStabilizer", count = 1 },
+	{ id = "JunkPlate", count = 4 },
+	{ id = "JunkTail", count = 1 },
+	{ id = "JunkThruster", count = 2 },
+	{ id = "JunkCannon", count = 1 },
+	{ id = "JunkFrame", count = 4 },
+	{ id = "JunkHoverPad", count = 2 },
+	{ id = "JunkMachineGun", count = 1 },
+	{ id = "JunkBlade", count = 2 },
+	{ id = "JunkCannon", count = 2 },
+}
+
+Levels.HIGHEST = #rewards + 1
+
+function Levels.reward(level: number): Reward?
+	return rewards[level - 1]
+end
+
+-- All the XP it takes to reach a level from nothing.
+function Levels.xpFor(level: number): number
+	local climbed = level - 1
+	return FIRST_COST * climbed + COST_STEP * climbed * (climbed - 1) / 2
+end
+
+function Levels.at(xp: number): number
+	local level = 1
+	while level < Levels.HIGHEST and xp >= Levels.xpFor(level + 1) do
+		level += 1
+	end
+	return level
+end
+
+-- Gives every reward the player has reached and not had yet. Safe to run any number of times.
+function Levels.claim(progress: Progress)
+	while progress.level < Levels.at(progress.xp) do
+		progress.level += 1
+		local reward = rewards[progress.level - 1]
+		progress.owned[reward.id] = (progress.owned[reward.id] or 0) + reward.count
+	end
+end
+
+-- A level's reward in words, such as "2 x Bald Tire".
+function Levels.describe(level: number): string
+	local reward = rewards[level - 1]
+	if not reward then
+		return ""
+	end
+	local name = Parts.list[reward.id].name
+	return if reward.count == 1 then name else `{reward.count} x {name}`
+end
+
+return Levels
