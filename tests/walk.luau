@@ -348,8 +348,8 @@ assert(math.abs(tucked - Gait.TUCK * LEG) < 0.5 and #stomps == 0, "Legs should t
 grounded = true
 local landed = 0
 run(mech, root, legs, 0.5, Vector3.zero, 0, function()
-	landed = math.max(landed, -root.bounce.C0.Position.Y)
-	local top = root.bounce.C0 * Vector3.new(0, 30, 0)
+	landed = math.max(landed, -root.bounce.Transform.Position.Y)
+	local top = root.bounce.Transform * Vector3.new(0, 30, 0)
 	assert(math.abs(top.X) < 0.01 and math.abs(top.Z) < 0.01, "A mech that lands on both feet shouldn't lean")
 end)
 assert(#stomps == 2 and stomps[1].force == 1.5 and stomps[2].force == 1.5, "Both feet should land hard")
@@ -361,7 +361,7 @@ run(mech, root, legs, 0.8, Vector3.new(0, -90, 0), 0)
 root.Anchored = true
 table.clear(stomps)
 run(mech, root, legs, 2, Vector3.zero, 0)
-assert(#stomps == 0 and root.bounce.C0 == CFrame.identity, "A carried mech shouldn't stomp or bounce")
+assert(#stomps == 0 and root.bounce.Transform == CFrame.identity, "A carried mech shouldn't stomp or bounce")
 print(
 	"ok: planted feet, whole legs, knees, stomps, a bouncing body, turning, shuffling, uncut models, rest and landings"
 )
