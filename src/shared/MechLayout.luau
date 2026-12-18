@@ -126,7 +126,8 @@ function MechLayout.problems(build: BuildRules.Build): { string }
 	local problems: { string } = {}
 	local spots = MechLayout.place(build)
 	local low, high = MechLayout.bounds(build, spots)
-	for name, size in { width = high.x - low.x, height = high.y - low.y, length = high.z - low.z } do
+	local sizes: { [string]: number } = { width = high.x - low.x, height = high.y - low.y, length = high.z - low.z }
+	for name, size in sizes do
 		if size > MechLayout.MAX_SIZE then
 			table.insert(problems, `Too big: the {name} is {math.ceil(size)} of {MechLayout.MAX_SIZE} studs`)
 		end
