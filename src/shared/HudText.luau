@@ -6,6 +6,12 @@ local Levels = require("./Levels")
 
 local HudText = {}
 
+-- How a line should look, so the HUD can color it: good and bad news, Scrap, quiet extras, prizes and the shield.
+export type Tone = "Plain" | "Good" | "Warn" | "Bad" | "Scrap" | "Quiet" | "Prize" | "Shield"
+-- One line of the HUD. With `bar`, a share from 0 to 1, the HUD draws a bar under the line, and `mark` is a share to
+-- put a tick at.
+export type Line = { text: string, tone: Tone, bar: number?, mark: number? }
+
 -- What a player's own mech has done in the fight they are in. `powerLeft` goes from 0 to 1.
 -- `shield` is the damage its shield can still take.
 export type Fighter = {
@@ -48,87 +54,141 @@ local function clock(seconds: number): string
 	return string.format("%d:%02d", seconds // 60, seconds % 60)
 end
 
+-- Adds text as lines. Text with line breaks in it becomes one line each.
+local function add(lines: { Line }, text: string, tone: Tone?)
+	local shown: Tone = tone or "Plain"
+	for _, piece in string.split(text, "\n") do
+		table.insert(lines, { text = piece, tone = shown })
+	end
+end
+
+local function join(lines: { Line }): string
+	local texts: { string } = {}
+	for at, line in lines do
+		texts[at] = line.text
+	end
+	return table.concat(texts, "\n")
+end
+
 -- The player's level and what the next one gives.
-local function progress(xp: number): string
+local function addProgress(lines: { Line }, xp: number)
 	local level = Levels.at(xp)
 	if level == Levels.HIGHEST then
-		return `Level {level}`
+		add(lines, `Level {level}`)
+		return
 	end
 	local start, goal = Levels.xpFor(level), Levels.xpFor(level + 1)
-	return `Level {level}, {xp - start} of {goal - start} XP\nNext: {Levels.describe(level + 1)}`
+	local line: Line = {
+		text = `Level {level}, {xp - start} of {goal - start} XP`,
+		tone = "Plain",
+		bar = (xp - start) / (goal - start),
+	}
+	table.insert(lines, line)
+	add(lines, `Next: {Levels.describe(level + 1)}`, "Quiet")
 end
 
 -- The rewards of every level reached with the latest XP.
-local function unlocked(xp: number, earned: number): string
-	local text = ""
+local function addUnlocked(lines: { Line }, xp: number, earned: number)
 	for level = Levels.at(xp - earned) + 1, Levels.at(xp) do
-		text ..= `\nLevel {level}! You got {Levels.describe(level)}`
+		add(lines, `Level {level}! You got {Levels.describe(level)}`, "Good")
 	end
-	return text
 end
 
 local function limitLine(state: State): string
 	return `Above the {state.powerLimit} Power limit`
 end
 
-local function describe(state: State): string
-	local time = clock(state.timeLeft)
-	local squads = `{state.ready} ready, {state.needed} needed\n`
-		.. (if state.isReady then "Your squad is ready" else "Your squad is not ready")
+local function addSquads(lines: { Line }, state: State)
+	add(lines, `{state.ready} ready, {state.needed} needed`)
+	if state.isReady then
+		add(lines, "Your squad is ready", "Good")
+	else
+		add(lines, "Your squad is not ready", "Warn")
+	end
 	if state.powerLimit > 0 then
-		squads ..= `\n{limitLine(state)}`
+		add(lines, limitLine(state), "Bad")
 	end
 	if state.mates ~= "" then
-		squads ..= `\nSquad: you, {state.mates}`
+		add(lines, `Squad: you, {state.mates}`)
 	end
 	if state.news ~= "" then
-		squads ..= `\n{state.news}`
+		add(lines, state.news, "Prize")
 	end
+end
+
+-- How worried the player should be about the Power they have left, from 0 to 1.
+local function powerTone(powerLeft: number): Tone
+	return if powerLeft > 0.6 then "Good" elseif powerLeft > 0.4 then "Warn" else "Bad"
+end
+
+local function describe(state: State): { Line }
+	local lines: { Line } = {}
+	local time = clock(state.timeLeft)
 	if state.phase == "Break" then
-		return `Next match in {time}\n{squads}\nYour Scrap: {state.bank}\n{progress(state.xp)}`
+		add(lines, `Next match in {time}`)
+		addSquads(lines, state)
+		add(lines, `Your Scrap: {state.bank}`, "Scrap")
+		addProgress(lines, state.xp)
 	elseif state.phase == "Waiting" then
-		return `Waiting for more squads\n{squads}`
+		add(lines, "Waiting for more squads")
+		addSquads(lines, state)
 	elseif state.phase == "Countdown" then
-		return `Launching in {time}\n{squads}`
+		add(lines, `Launching in {time}`)
+		addSquads(lines, state)
 	elseif state.phase == "Launch" then
-		return `Reaching the arena in {time}`
+		add(lines, `Reaching the arena in {time}`)
 	elseif state.phase == "Fight" then
-		local text = `Time left {time}\n{state.alive} {if state.alive == 1 then "squad" else "squads"} alive`
+		add(lines, `Time left {time}`)
+		add(lines, `{state.alive} {if state.alive == 1 then "squad" else "squads"} alive`)
 		local fighter = state.fighter
 		if fighter then
 			-- Rounded up, so it never shows the limit while the mech still works.
 			local power = math.ceil(fighter.powerLeft * 100 - 1e-6)
-			text ..= `\nScore {fighter.score}, damage {fighter.dealt}\nPower {power}%, explodes at 25%`
+			add(lines, `Score {fighter.score}, damage {fighter.dealt}`)
+			table.insert(lines, {
+				text = `Power {power}%, explodes at 25%`,
+				tone = powerTone(fighter.powerLeft),
+				bar = fighter.powerLeft,
+				mark = 0.25,
+			})
 			if fighter.shield > 0 then
-				text ..= `\nShield {fighter.shield}`
+				add(lines, `Shield {fighter.shield}`, "Shield")
 			end
-			text ..= `\nScrap {fighter.scrap}{if fighter.repairing then ", repairing" else ""}`
+			add(lines, `Scrap {fighter.scrap}{if fighter.repairing then ", repairing" else ""}`, "Scrap")
 		end
-		return text
 	elseif state.phase == "End" then
-		local result = if state.winner == "" then "Nobody won" else `{state.winner} wins`
+		add(lines, "Match over")
+		add(lines, if state.winner == "" then "Nobody won" else `{state.winner} wins`, "Prize")
 		local earned = state.earned
 		if not earned then
-			return `Match over\n{result}`
+			return lines
 		end
-		local text = `Match over\n{result}\nYou earned {earned.scrap} Scrap and {earned.xp} XP`
+		add(lines, `You earned {earned.scrap} Scrap and {earned.xp} XP`, "Scrap")
 		for _, id in earned.crates do
-			text ..= `\nNew crate: {Crates.list[id].name}`
+			add(lines, `New crate: {Crates.list[id].name}`, "Prize")
 		end
 		for _, id in earned.feats do
 			local item = Achievements.get(id)
 			if item then
-				text ..= `\n{item.name}! You got {Achievements.describe(item)}`
+				add(lines, `{item.name}! You got {Achievements.describe(item)}`, "Good")
 			end
 		end
-		return text .. unlocked(state.xp, earned.xp)
+		addUnlocked(lines, state.xp, earned.xp)
 	end
-	return ""
+	return lines
+end
+
+-- Everything the HUD says, one line at a time. The first line says what is happening and how long is left.
+function HudText.lines(state: State): { Line }
+	local lines = describe(state)
+	if state.practiceShield > 0 then
+		add(lines, `Shield {state.practiceShield}`, "Shield")
+	end
+	return lines
 end
 
 function HudText.format(state: State): string
-	local text = describe(state)
-	return if state.practiceShield > 0 then `{text}\nShield {state.practiceShield}` else text
+	return join(HudText.lines(state))
 end
 
 -- What is happening and how long is left, for when there is little room.
@@ -141,14 +201,16 @@ local function count(amount: number, one: string, many: string): string
 end
 
 -- The match results in four lines. The crates, achievements and levels are only counted.
-local function shortResults(state: State): string
+local function shortResults(state: State): { Line }
+	local lines: { Line } = {}
 	local shield = if state.practiceShield > 0 then `, shield {state.practiceShield}` else ""
-	local text = `Match over{shield}\n{if state.winner == "" then "Nobody won" else `{state.winner} wins`}`
+	add(lines, `Match over{shield}`)
+	add(lines, if state.winner == "" then "Nobody won" else `{state.winner} wins`, "Prize")
 	local earned = state.earned
 	if not earned then
-		return text
+		return lines
 	end
-	text ..= `\nYou earned {earned.scrap} Scrap and {earned.xp} XP`
+	add(lines, `You earned {earned.scrap} Scrap and {earned.xp} XP`, "Scrap")
 	local extras: { string } = {}
 	if #earned.crates > 0 then
 		table.insert(extras, count(#earned.crates, "crate", "crates"))
@@ -160,7 +222,10 @@ local function shortResults(state: State): string
 	if levels > 0 then
 		table.insert(extras, count(levels, "level", "levels"))
 	end
-	return if #extras > 0 then `{text}\nNew: {table.concat(extras, ", ")}` else text
+	if #extras > 0 then
+		add(lines, `New: {table.concat(extras, ", ")}`, "Good")
+	end
+	return lines
 end
 
 -- The winners of a squad match take too much room on a phone, so this only names the first.
@@ -171,19 +236,27 @@ end
 
 -- The first line, the Power limit and a weekly reward if they would show now, and the practice shield. Match results get four lines.
 -- For small screens.
-function HudText.compact(state: State): string
+function HudText.compactLines(state: State): { Line }
 	if state.phase == "End" then
 		return shortResults(state)
 	end
 	local full = describe(state)
-	local text = HudText.firstLine(full)
-	if state.powerLimit > 0 and string.find(full, limitLine(state), 1, true) then
-		text ..= `\n{limitLine(state)}`
+	local text = join(full)
+	local lines: { Line } = { full[1] }
+	if state.powerLimit > 0 and string.find(text, limitLine(state), 1, true) then
+		add(lines, limitLine(state), "Bad")
 	end
-	if state.news ~= "" and string.find(full, state.news, 1, true) then
-		text ..= `\n{state.news}`
+	if state.news ~= "" and string.find(text, state.news, 1, true) then
+		add(lines, state.news, "Prize")
 	end
-	return if state.practiceShield > 0 then `{text}\nShield {state.practiceShield}` else text
+	if state.practiceShield > 0 then
+		add(lines, `Shield {state.practiceShield}`, "Shield")
+	end
+	return lines
+end
+
+function HudText.compact(state: State): string
+	return join(HudText.compactLines(state))
 end
 
 return HudText

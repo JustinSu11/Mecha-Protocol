@@ -90,4 +90,71 @@ local short =
 assert(HudText.compact(small) == short)
 small.earned = { scrap = 800, xp = 0, crates = {}, feats = {} }
 assert(HudText.compact(small) == "Match over, shield 450\nDana wins\nYou earned 800 Scrap and 0 XP")
+
+-- The HUD colors each line and draws bars from the same lines, so they have to say how they should look.
+local function find(lines: { HudText.Line }, start: string): HudText.Line
+	for _, line in lines do
+		if string.sub(line.text, 1, #start) == start then
+			return line
+		end
+	end
+	error(`No line starts with "{start}"`)
+end
+small.phase, small.earned, small.winner, small.practiceShield, small.powerLimit = "Break", nil, "", 0, 2500
+small.news = "You finished #2\nYou got a Warden Crate"
+local waiting = HudText.lines(small)
+assert(waiting[1].text == "Next match in 2:35" and waiting[1].tone == "Plain")
+assert(find(waiting, "Your squad is not").tone == "Warn" and find(waiting, "Above the").tone == "Bad")
+assert(find(waiting, "You finished").tone == "Prize" and find(waiting, "You got a Warden").tone == "Prize")
+assert(find(waiting, "Your Scrap").tone == "Scrap" and find(waiting, "Next:").tone == "Quiet")
+assert(find(waiting, "Level 2").bar == 0.4, "100 of 250 XP is two fifths of the bar")
+small.isReady = true
+assert(find(HudText.lines(small), "Your squad is").tone == "Good")
+for _, line in waiting do
+	assert(not string.find(line.text, "\n", 1, true), "A line of the HUD had a line break in it")
+end
+
+small.phase = "Fight"
+small.fighter = { score = 0, dealt = 0, powerLeft = 0.62, shield = 75, scrap = 3, repairing = false }
+local fighting = HudText.lines(small)
+local powerLine = find(fighting, "Power 62%")
+assert(powerLine.bar == 0.62 and powerLine.mark == 0.25 and powerLine.tone == "Good")
+assert(find(fighting, "Shield 75").tone == "Shield" and find(fighting, "Scrap 3").tone == "Scrap")
+small.fighter = { score = 0, dealt = 0, powerLeft = 0.5, shield = 0, scrap = 3, repairing = false }
+assert(find(HudText.lines(small), "Power 50%").tone == "Warn")
+small.fighter = { score = 0, dealt = 0, powerLeft = 0.3, shield = 0, scrap = 3, repairing = false }
+assert(find(HudText.lines(small), "Power 30%").tone == "Bad")
+
+-- The lines and the plain text never disagree.
+small.practiceShield = 450
+local texts: { string } = {}
+for at, line in HudText.lines(small) do
+	texts[at] = line.text
+end
+assert(table.concat(texts, "\n") == HudText.format(small))
+small.phase, small.fighter = "Countdown", nil
+local few = HudText.compactLines(small)
+assert(#few == 5 and few[2].tone == "Bad" and few[3].tone == "Prize" and few[5].tone == "Shield")
+texts = {}
+for at, line in few do
+	texts[at] = line.text
+end
+assert(table.concat(texts, "\n") == HudText.compact(small))
+assert(#HudText.lines({
+	phase = "",
+	timeLeft = 0,
+	ready = 0,
+	needed = 0,
+	alive = 0,
+	isReady = false,
+	powerLimit = 0,
+	mates = "",
+	winner = "",
+	fighter = nil,
+	practiceShield = 0,
+	earned = nil,
+	bank = 0,
+	xp = 0,
+	news = "",
+}) == 0)
 print("ok: HUD text for every phase")

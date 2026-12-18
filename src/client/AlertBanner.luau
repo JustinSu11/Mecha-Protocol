@@ -6,6 +6,7 @@ local AlertLayout = require(Shared:WaitForChild("AlertLayout"))
 local Crates = require(Shared:WaitForChild("Crates"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local Ui = require(script.Parent:WaitForChild("Ui"))
 
 local AlertBanner = {}
 
@@ -18,12 +19,15 @@ type Alert = { text: string, grade: number }
 function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2) -> ()
 	local label = Instance.new("TextLabel")
 	label.Name = "Alert"
-	label.BackgroundColor3 = Color3.new(0, 0, 0)
-	label.BackgroundTransparency = 0.2
-	label.Font = Enum.Font.GothamBold
+	label.BackgroundColor3 = Ui.colors.ink
+	label.BackgroundTransparency = 0.1
+	label.BorderSizePixel = 0
+	label.FontFace = Ui.fonts.strong
 	label.TextWrapped = true
 	label.Visible = false
 	label.Parent = parent
+	-- The edge takes the grade's color too. It is drawn outside the label, so the text keeps all of its room.
+	local edge = Ui.stroke(label, nil, 2)
 	local limit = Instance.new("UISizeConstraint")
 	limit.Parent = label
 
@@ -84,7 +88,8 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2) -> ()
 		if alert then
 			hideAt = now + SHOWN_FOR
 			label.Text = alert.text
-			label.TextColor3 = Color3.fromHex(Grades.colors[alert.grade])
+			label.TextColor3 = Ui.gradeColor(alert.grade)
+			edge.Color = Ui.gradeColor(alert.grade)
 			fit(screen)
 		end
 	end

@@ -1,5 +1,6 @@
 --!strict
--- Shows where the player's guns aim: a white + when at least one can reach it, and a red x when none can.
+-- Shows where the player's guns aim: four pale ticks around a dot when at least one can reach it, and a red cross
+-- when none can.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -7,8 +8,33 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Barrel = require(Shared:WaitForChild("Barrel"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
+local Ui = require(script.Parent:WaitForChild("Ui"))
 
 local Crosshair = {}
+
+-- In pixels: how big the whole mark is, how long and thick its ticks are, and the gap they leave around the dot.
+local SIZE, TICK, THICK, GAP = 34, 9, 2, 5
+
+-- A small bar with a dark edge, so it shows against both sky and scrap.
+local function bar(parent: Instance, width: number, height: number, color: Color3): Frame
+	local made = Instance.new("Frame")
+	made.AnchorPoint = Vector2.new(0.5, 0.5)
+	made.Position = UDim2.fromScale(0.5, 0.5)
+	made.Size = UDim2.fromOffset(width, height)
+	made.BackgroundColor3 = color
+	made.BorderSizePixel = 0
+	Ui.stroke(made, Ui.colors.ink)
+	made.Parent = parent
+	return made
+end
+
+local function group(parent: Instance): Frame
+	local made = Instance.new("Frame")
+	made.Size = UDim2.fromScale(1, 1)
+	made.BackgroundTransparency = 1
+	made.Parent = parent
+	return made
+end
 
 -- Whether the mech has a gun or fist left, and whether any of them can reach the target.
 local function check(mech: Model, target: Vector3): (boolean, boolean)
@@ -35,15 +61,21 @@ function Crosshair.start()
 	gui.ResetOnSpawn = false
 	-- The aim spot counts from the very top of the screen.
 	gui.IgnoreGuiInset = true
-	local mark = Instance.new("TextLabel")
+	local mark = Instance.new("Frame")
 	mark.AnchorPoint = Vector2.new(0.5, 0.5)
-	mark.Size = UDim2.fromOffset(32, 32)
+	mark.Size = UDim2.fromOffset(SIZE, SIZE)
 	mark.BackgroundTransparency = 1
-	mark.Font = Enum.Font.GothamBold
-	mark.TextSize = 28
-	mark.TextStrokeTransparency = 0.3
 	mark.Visible = false
 	mark.Parent = gui
+	local ticks, cross = group(mark), group(mark)
+	local reach = GAP + TICK / 2
+	bar(ticks, THICK, THICK, Ui.colors.bone)
+	bar(ticks, THICK, TICK, Ui.colors.bone).Position = UDim2.new(0.5, 0, 0.5, -reach)
+	bar(ticks, THICK, TICK, Ui.colors.bone).Position = UDim2.new(0.5, 0, 0.5, reach)
+	bar(ticks, TICK, THICK, Ui.colors.bone).Position = UDim2.new(0.5, -reach, 0.5, 0)
+	bar(ticks, TICK, THICK, Ui.colors.bone).Position = UDim2.new(0.5, reach, 0.5, 0)
+	bar(cross, THICK + 1, SIZE - 8, Ui.colors.bad).Rotation = 45
+	bar(cross, THICK + 1, SIZE - 8, Ui.colors.bad).Rotation = -45
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	RunService.PreRender:Connect(function()
@@ -60,8 +92,8 @@ function Crosshair.start()
 		local armed, reaches = check(mech, target)
 		mark.Visible = armed
 		mark.Position = UDim2.fromOffset(spot.X, spot.Y)
-		mark.Text = if reaches then "+" else "x"
-		mark.TextColor3 = if reaches then Color3.new(1, 1, 1) else Color3.fromRGB(255, 70, 70)
+		ticks.Visible = reaches
+		cross.Visible = not reaches
 	end)
 end
 

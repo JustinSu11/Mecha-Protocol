@@ -5,24 +5,20 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local MechCamera = require(script.Parent:WaitForChild("MechCamera"))
+local Ui = require(script.Parent:WaitForChild("Ui"))
 
 local Spectator = {}
 
 local REFRESH_EVERY = 0.1
 
 local function button(parent: Instance, text: string, width: number, pressed: () -> ()): TextButton
-	local made = Instance.new("TextButton")
+	local made = Ui.button(parent, text)
 	made.Size = UDim2.fromOffset(width, 44)
-	made.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
-	made.TextColor3 = Color3.new(1, 1, 1)
-	made.Font = Enum.Font.GothamBold
-	made.TextSize = 16
+	made.TextWrapped = false
 	made.TextTruncate = Enum.TextTruncate.AtEnd
-	made.Text = text
 	made.Activated:Connect(function()
 		pressed()
 	end)
-	made.Parent = parent
 	return made
 end
 
@@ -111,7 +107,8 @@ function Spectator.start()
 			end
 		end
 		local pilot = if mech then Players:GetPlayerByUserId(tonumber(mech.Name) or 0) else nil
-		name.Text = `{if pilot then pilot.DisplayName else "Waiting for a fight"} (leave)`
+		name.Text = `{if pilot then `WATCHING {string.upper(pilot.DisplayName)}` else "WAITING FOR A FIGHT"} (LEAVE)`
+		Ui.tint(name, if pilot then "Hot" else "Plain")
 		task.wait(REFRESH_EVERY)
 	end
 end
