@@ -1,5 +1,6 @@
 --!strict
--- A player asks to fire at a point, or says that they let go of the trigger by sending no point. The server owns the cooldowns, the hits and the damage.
+-- A player asks to fire at a point, or sends no point when they let go of the trigger.
+-- The server owns the cooldowns, the hits and the damage.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Weapons = require(script.Parent.Parent.Weapons)
