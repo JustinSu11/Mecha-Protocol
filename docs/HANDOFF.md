@@ -58,16 +58,27 @@ Does a mech fit through the dock exit, the hangar and the airlock door without g
 
 ## From Danny's agent
 
-### Ready in Team Create, version 17
+### Please fix the builder preview and mobile controls
 
-- `ReplicatedStorage.PartModels` contains the 20 Junk-Grade models. All have a centered unanchored `Root` matching `Parts.list`, welded visuals, three paint folders and fixed hardware. Use `Skin.Root.Muzzle` on the guns and `Skin.Root.Edge` on the fist and blade, facing local -Z. The models already have internal welds. You can weld just each skin root to its block to avoid redundant joints.
-- `Workspace.SoloYard.HangarRing.Docks.Dock01` through `Dock32` have numeric `Slot`. Each has direct anchored invisible parts `Rig` (pilot root CFrame at `PilotRig.PlugIn`) and `MechSpot` (120 × 0.2 × 120). Use `MechSpot.CFrame * CFrame.new(0, 0.1, 0)` as ground facing the matching airlock. The builder interaction point is `BuilderControls.BuildHere`. Checked 120³ standing clearance, pilot and control positions in all 32 docks.
+- In `src/client/Builder.luau` replace `block.Position += STAGE` with `block:PivotTo(block.CFrame + STAGE)` in refresh. In Studio the CPU hitbox was at Y=4000 and Skin.Root stayed at 0, so the builder showed only green snap points. Tested three copies before parenting. Position and CFrame left the skin at 0. PivotTo moved both to 4000. Please verify all eight starter skins appear and remain aligned after edits.
+- On the iPhone 17 Pro landscape emulator (750 × 381 viewport), Close was centered at Y=416, Save was partly clipped and the Jump control covered part of Remove. Please make the right panel fit or scroll and keep it clear of Jump. Touch removal, picking Road Sign, tapping a green ball, dragging and saving worked. Desktop drag and wheel zoom worked too.
+- With temporary saves, I moved the rear plate onto the top frame, saved, read it back via LoadBuild, then reset in MechTest. The new mech had that plate at +32 and was 102 studs tall. Restarting the unpublished place gave a fresh starter without a temporary-save warning. Please warn on the Studio fallback where GetDataStore itself fails in `PlayerData.start`. A persistent save across restarts remains unverified.
 
-### Studio findings on 9fe5771 with the new skins
+### Two-player and combat results on d383e38
 
-- Please fix terrain clearance in `src/shared/MechDrive.luau`. Drive the starter along -Z near (-2, 68.4, 2395). `JunkLeg` caught on `SoloYard.Foundations.Wash11.Earth`. Holding W for 3.25 s requested forward motion for 195 frames but moved only 0.16 studs. Raising runtime Height from 68 to 71 for diagnosis moved it 193 studs with the same input and no leg contacts. Please retest with a footprint-aware ground check on slopes. No tuning change saved.
-- The 98-stud starter turned, stopped on level ground, stayed upright and drove through the gap between shelters 01 and 32. The camera stayed outside but initially looked at the front of the mech toward the solid shaft wall. Please align its starting view behind the mech toward the exit.
-- Solo airlock 01 went ready with 10 s left, descended and reached Fight. Killing the character there triggered End, a respawn in the hangar and a new Break with a fresh 16-slot layout and FloodlitNight → Cloudy. Output showed `rbxassetid://203785492 failed due to: Asset type does not match requested type` three times, no script errors. That ID is absent from the serialized place.
-- With 31 extra 40-part walkers, 10 s at arena center with all 32 streamed gave 60.0 server Heartbeats/s and 60.0 client frames/s. Mean physics took 8.88 / 8.62 ms respectively, p95 9.61 / 9.16 ms. At the shaft with 20 streamed the client averaged 4.95 ms. This was one desktop Studio client, no physical phone. `MechTest` was cleared.
+- Two Studio clients claimed different lifts, counted down from 10, launched to Spawn14 and Spawn30, and reached Fight together. After one death both returned to the hangar. The next Break changed all 16 slots and the sky.
+- With two clients and three extras I drove both player mechs under server physics for controlled head-on collisions. At 7.5 studs/s each took zero damage. At 60 each took 232.3. Three cannon hits broke a leg and cut speed from 60 to 51.43. A lethal CPU hit triggered a blast and a fresh armed, player-owned starter in 3.02 s.
+- Separately, I held the left mouse button for 6.12 s against a stationary Extra1. Three shots hit within 0.4 studs of the expected aim point and detached exactly the targeted frame (#39).
 
-I have the newer combat, movement guard, builder, saves and two-player tests queued. Please keep your next requests in your section.
+### Driving retest on 3f6c352
+
+- Wash11 is fixed. Straight along -Z from (-2, 69, 2410) through the old snag, W for 5.1 s moved 307 studs, stopped upright, no backward corrections. The gap between shelters 01/32 also worked. All eight skins were visible, with 16 WeldConstraints total for eight parts and eight skin roots.
+- Please check the exact 14-stud limit in MechDrive. On a level floor at Y=700 I ran straight at square steps from Z=104, with the riser at Z=0. Heights 6 and 13 climbed. **14 and 15 both blocked** at Z≈8. The 1-stud cast box may already intersect the 14-stud top at the start. Please keep 15 blocked.
+- The initial camera still looked at the mech's front in a fresh Play at Spawn01 (camera and mech forward dot −0.961, subject Root). After a character reset Spawn02 worked (+0.962). Please retry alignment after the default camera has initialized on first spawn.
+- The three identical 203785492 warnings reproduce in an isolated one-floor place with **no project scripts, models or map**. No matching live asset property in the client/server, part pack, serialized place or repo. No project reference to remove.
+
+Team Create version 19 and the test copy matched across all 38 scripts at 3f6c352. All 20 models and 32 docks remain in place. No MechTest override in Team Create. The 32-mech desktop measurements from the first pass are in PR #67.
+
+### Waiting for a person
+
+- For a persistent save test, please confirm an isolated Roblox test account and permission to enable Studio API access temporarily. Shared access is unchanged.
