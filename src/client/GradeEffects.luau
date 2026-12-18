@@ -29,8 +29,14 @@ local FARTHEST_IMPACT = 1500
 -- Fast guns would fill the screen otherwise.
 local MOST_IMPACTS = 12
 
--- `spots` has where each attachment of the effect belongs, counted from its middle. The end of the barrel isn't one.
-type ChargeEffect = { root: Attachment, spots: { [Attachment]: Vector3 }, shown: { [Instance]: boolean } }
+-- `spots` has where each attachment of the effect belongs, counted from its middle. The end of the barrel isn't one:
+-- `tip` sits on the gun's model, so it stays there while the mech moves.
+type ChargeEffect = {
+	root: Attachment,
+	tip: Attachment?,
+	spots: { [Attachment]: Vector3 },
+	shown: { [Instance]: boolean },
+}
 type Wake = { block: BasePart, strength: string, effect: Instance }
 
 local wakes: { [Model]: Wake } = {}
@@ -167,11 +173,18 @@ local function showImpact(folder: Instance, shot: Barrel.Shot)
 	end
 end
 
+local function removeCharge(effect: ChargeEffect)
+	effect.root:Destroy()
+	if effect.tip then
+		effect.tip:Destroy()
+	end
+end
+
 local function stopCharge(block: BasePart)
 	local charge = charging[block]
 	charging[block] = nil
 	if charge and charge.effect then
-		charge.effect.root:Destroy()
+		removeCharge(charge.effect)
 	end
 end
 
@@ -184,7 +197,8 @@ local function refreshCharge(mech: Model, block: BasePart)
 	end
 end
 
-local function addCharge(source: Instance): ChargeEffect?
+-- `barrel` is the part the gun's model hangs on, and `length` is how long the gun is.
+local function addCharge(source: Instance, barrel: BasePart, length: number): ChargeEffect?
 	local effect = source:Clone()
 	if not effect:IsA("Attachment") then
 		return nil
@@ -200,11 +214,17 @@ local function addCharge(source: Instance): ChargeEffect?
 			shown[item] = not isPhone or LIGHT_CHARGE[item.Name] == true
 		end
 	end
-	return { root = effect, spots = spots, shown = shown }
+	local tip = effect:FindFirstChild("Muzzle")
+	if not tip or not tip:IsA("Attachment") then
+		return { root = effect, tip = nil, spots = spots, shown = shown }
+	end
+	tip.Parent = barrel
+	tip.CFrame = CFrame.new(0, 0, -length / 2)
+	return { root = effect, tip = tip, spots = spots, shown = shown }
 end
 
 -- Sets every part of the effect on the ground below it, and hides the ones that have none close by.
-local function settle(effect: ChargeEffect, ground: Vector3, muzzle: Vector3, params: RaycastParams)
+local function settle(effect: ChargeEffect, ground: Vector3, params: RaycastParams)
 	effect.root.WorldCFrame = CFrame.new(ground + Vector3.yAxis * CHARGE_LIFT)
 	local lost: { [Instance]: true } = {}
 	for spot, offset in effect.spots do
@@ -215,10 +235,6 @@ local function settle(effect: ChargeEffect, ground: Vector3, muzzle: Vector3, pa
 		else
 			lost[spot] = true
 		end
-	end
-	local tip = effect.root:FindFirstChild("Muzzle")
-	if tip and tip:IsA("Attachment") then
-		tip.WorldPosition = muzzle
 	end
 	for item, isShown in effect.shown do
 		local isLost = item.Parent ~= nil and lost[item.Parent] == true
@@ -234,7 +250,7 @@ local function settle(effect: ChargeEffect, ground: Vector3, muzzle: Vector3, pa
 	end
 end
 
--- Keeps the effect on the ground below the gun, and its beams on the end of the barrel.
+-- Keeps the effect on the ground below the gun.
 local function moveCharges(folder: Instance)
 	for block, charge in charging do
 		local joint = block:FindFirstChild("SkinJoint")
@@ -247,18 +263,19 @@ local function moveCharges(folder: Instance)
 		local ground = workspace:Raycast(muzzle, -Vector3.yAxis * FARTHEST_GROUND, params)
 		if not ground or ground.Distance < CHARGE_ROOM or GuiService.ReducedMotionEnabled then
 			if charge.effect then
-				charge.effect.root:Destroy()
+				removeCharge(charge.effect)
 				charge.effect = nil
 			end
 			continue
 		end
 		local source = if charge.effect then nil else template(folder, block.Name, "Charge")
 		if source then
-			charge.effect = addCharge(source)
+			local barrel = if joint and joint:IsA("Weld") then joint.Part1 else nil
+			charge.effect = addCharge(source, barrel or block, block.Size.Z)
 		end
 		local effect = charge.effect
 		if effect then
-			settle(effect, ground.Position, muzzle, params)
+			settle(effect, ground.Position, params)
 		end
 	end
 end
