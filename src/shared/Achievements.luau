@@ -23,7 +23,7 @@ export type Progress = {
 local GIANT = 2
 
 -- What each feat counts, in words.
-Achievements.FEATS = {
+local feats: { [string]: string } = {
 	Kills = "mechs destroyed",
 	ShotKills = "mechs destroyed with guns",
 	RamKills = "mechs destroyed by ramming",
@@ -33,6 +33,8 @@ Achievements.FEATS = {
 	Fights = "matches with damage dealt",
 	Damage = "damage dealt",
 }
+
+Achievements.FEATS = feats
 
 -- Starting values. Saves store the IDs, so never change one. New ones also count what players did before.
 local list: { Achievement } = {
@@ -58,12 +60,12 @@ local function isGiant(kill: Kill, power: number): boolean
 end
 
 -- Adds one match to the counts. A match without damage counts for nothing.
-function Achievements.count(feats: { [string]: number }, match: Match)
+function Achievements.count(counts: { [string]: number }, match: Match)
 	if match.damage <= 0 then
 		return
 	end
 	local function add(feat: string, amount: number)
-		feats[feat] = (feats[feat] or 0) + amount
+		counts[feat] = (counts[feat] or 0) + amount
 	end
 	add("Fights", 1)
 	add("Damage", math.floor(match.damage))

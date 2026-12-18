@@ -11,7 +11,8 @@ for _, item in Achievements.list do
 	assert(Achievements.FEATS[item.feat] and item.goal >= 1 and item.goal % 1 == 0, `{item.id} has a bad goal`)
 	assert((item.part == nil) ~= (item.crate == nil), `{item.id} needs exactly one reward`)
 	assert(not item.part or (Parts.list[item.part] and Parts.list[item.part].grade <= 6), `{item.id} has a bad part`)
-	assert(not item.crate or (Crates.list[item.crate] and not Crates.list[item.crate].paid), `{item.id} has a bad crate`)
+	local crate = item.crate and Crates.list[item.crate]
+	assert(not item.crate or (crate and not crate.paid), `{item.id} has a bad crate`)
 	assert(Achievements.describe(item) ~= "" and Achievements.get(item.id) == item)
 end
 assert(Achievements.get("NoSuchThing") == nil)
@@ -22,11 +23,12 @@ end
 local feats: { [string]: number } = {}
 Achievements.count(feats, match(0, {}, true))
 assert(next(feats) == nil, "Standing still counted")
-Achievements.count(feats, match(320.7, {
+local kills: { Achievements.Kill } = {
 	{ targetPower = 800, means = "Shot" },
 	{ targetPower = 1599, means = "Ram" },
 	{ targetPower = 1600, means = "Blade" },
-}, true))
+}
+Achievements.count(feats, match(320.7, kills, true))
 Achievements.count(feats, match(100, {}, false))
 assert(feats.Fights == 2 and feats.Damage == 420 and feats.Wins == 1 and feats.Kills == 3)
 assert(feats.ShotKills == 1 and feats.RamKills == 1 and feats.BladeKills == 1 and feats.GiantKills == 1)
