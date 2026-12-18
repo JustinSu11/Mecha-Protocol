@@ -400,11 +400,11 @@ end
 
 -- Adds a fight's score to this week's board, and keeps the build that earned it.
 function Showcase.record(player: Player, score: number, build: BuildRules.Build)
-	local week = Archive.week(os.time())
+	local week, endedAt = Archive.week(os.time()), os.clock()
 	DataStoreService:GetOrderedDataStore(`Board_{week}`):IncrementAsync(tostring(player.UserId), score)
-	local function note(isRetry: boolean)
+	local function note()
 		update(player.UserId, function(person)
-			if WeeklyRewards.replacesBuild(person.week, week, isRetry) then
+			if WeeklyRewards.replacesBuild(person.week, week, os.clock() - endedAt) then
 				person.shown, person.week = build, week
 			end
 			person.weeks = WeeklyRewards.addWeek(person.weeks, week)
@@ -412,13 +412,13 @@ function Showcase.record(player: Player, score: number, build: BuildRules.Build)
 		end)
 	end
 	-- The score is in already, so only this is tried again. Without it, a player who stays away for long isn't paid.
-	local ok, problem = pcall(note, false)
+	local ok, problem = pcall(note)
 	for _, seconds in REPAIR_AFTER do
 		if ok then
 			return
 		end
 		task.wait(seconds)
-		ok, problem = pcall(note, true)
+		ok, problem = pcall(note)
 	end
 	if not ok then
 		error(problem, 0)
