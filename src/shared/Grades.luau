@@ -18,6 +18,22 @@ Grades.names = {
 	"Forbidden",
 }
 
+-- Light enough to read on a dark background. They run from dull metal to bright, then red for Forbidden.
+Grades.colors = {
+	"9A9A9A",
+	"B88A5B",
+	"6FBF73",
+	"4FA3E0",
+	"8C9B4A",
+	"E08A3C",
+	"C77DFF",
+	"3DD6C6",
+	"FF7A45",
+	"FF6FB5",
+	"FFD84A",
+	"FF3B3B",
+}
+
 -- How much Power and strength each grade adds, as a share of the Junk value.
 Grades.STEP = 0.05
 
