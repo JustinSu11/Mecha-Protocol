@@ -1,6 +1,7 @@
 --!strict
 -- Lets players on foot watch the live match from the seats in the hangar.
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Docks = require(script.Parent.Docks)
 local WatchList = require(script.Parent.WatchList)
 
@@ -11,6 +12,7 @@ local TICK = 0.25
 
 -- The seat each spectator sits in.
 local seats: { [Player]: Seat } = {}
+local headsets: { [Player]: Model } = {}
 
 -- Points a spectator at a mech. Their device reads the Watching attribute: the mech's name, or "" between fights.
 local function show(player: Player, step: number)
@@ -39,6 +41,43 @@ local function anchor(player: Player, anchored: boolean)
 	end
 end
 
+local function takeOffHeadset(player: Player)
+	local headset = headsets[player]
+	if headset then
+		headsets[player] = nil
+		headset:Destroy()
+	end
+end
+
+-- The model is made in Studio. Its Root belongs at the middle of the head.
+local function putOnHeadset(player: Player)
+	takeOffHeadset(player)
+	local model = ReplicatedStorage:FindFirstChild("Headset")
+	local character = player.Character
+	local head = character and character:FindFirstChild("Head")
+	if not character or not head or not head:IsA("BasePart") or not model or not model:IsA("Model") then
+		return
+	end
+	local headset = model:Clone()
+	local root = headset.PrimaryPart
+	if not root then
+		headset:Destroy()
+		return
+	end
+	headset:PivotTo(head.CFrame)
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = head
+	weld.Part1 = root
+	weld.Parent = root
+	for _, part in headset:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.Anchored = false
+		end
+	end
+	headset.Parent = character
+	headsets[player] = headset
+end
+
 local function watchSeat(seat: Seat)
 	local sitting: Player? = nil
 	seat:GetPropertyChangedSignal("Occupant"):Connect(function()
@@ -49,6 +88,7 @@ local function watchSeat(seat: Seat)
 			left:SetAttribute("Watching", nil)
 			left.ReplicationFocus = nil
 			anchor(left, false)
+			takeOffHeadset(left)
 		end
 		local humanoid = seat.Occupant
 		local character = humanoid and humanoid.Parent
@@ -58,6 +98,7 @@ local function watchSeat(seat: Seat)
 			seats[player] = seat
 			-- The seat can unload on the player's device while they watch something far away.
 			anchor(player, true)
+			putOnHeadset(player)
 			show(player, 0)
 		end
 	end)
@@ -90,6 +131,7 @@ function Spectators.start(yard: Model)
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		seats[player] = nil
+		takeOffHeadset(player)
 	end)
 	task.spawn(function()
 		while true do
