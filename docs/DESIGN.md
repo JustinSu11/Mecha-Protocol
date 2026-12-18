@@ -511,13 +511,13 @@ Each crate holds one main part, rolled from the table, and three structure parts
 
 | Crate | Price, in Scrap from normal fights |
 | --- | --- |
-| Rustbox | About 5 fights |
-| Lockbox | About 15 fights |
-| Warden Crate | About 60 fights |
+| Rustbox | About 2 fights |
+| Lockbox | About 6 fights |
+| Warden Crate | About 24 fights |
 | Doomsday Crate | Never sold for Scrap |
 
 - **Doomsday Crates can't be bought with Scrap at any price.** They only come from fights and hard achievements.
-- **There is no limit on how many a player can buy. The price is the limit.** At 5 fights a day, one Warden Crate costs about 12 days of Scrap, so buying a lot of them takes a fortune that a player saved up.
+- **There is no limit on how many a player can buy. The price is the limit.** At 5 fights a day, one Warden Crate costs about 5 days of Scrap and ten cost about 7 weeks, so buying a lot of them takes a fortune that a player saved up.
 - Selling everything from a crate always gives back much less Scrap than the crate cost.
 - The prices are proposals. Turn them into Scrap amounts once match rewards are set.
 - Scrap boosters cost Robux, so a crate bought with Scrap could count as a paid random item. To be safe, these crates show their exact odds before purchase, and restricted players can't buy them. Restricted players still get crates from fights.
