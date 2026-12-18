@@ -1,0 +1,58 @@
+--!strict
+-- Publishes what each piloted mech is doing on its pilot's character, so every device can act it out in the rig.
+-- People in the hangar often don't have the mech itself loaded. This never affects the fight.
+local Players = game:GetService("Players")
+local Weapons = require(script.Parent.Weapons)
+
+local PilotSync = {}
+
+-- Seconds between updates.
+local TICK = 0.25
+
+local function roundTo(value: number, step: number): number
+	return math.round(value / step) * step
+end
+
+local function publish(character: Model, mech: Model?)
+	local root = mech and mech.PrimaryPart
+	if not mech or not root then
+		character:SetAttribute("SyncSpeed", nil)
+		character:SetAttribute("SyncAim", nil)
+		character:SetAttribute("SyncPunches", nil)
+		return
+	end
+	-- Rounded, because only values that change are sent.
+	local velocity = root.AssemblyLinearVelocity
+	local speed = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
+	character:SetAttribute("SyncSpeed", roundTo(speed, 5))
+	local target = Weapons.aimOf(mech)
+	local aim: Vector3? = nil
+	if target then
+		local way = root.CFrame:PointToObjectSpace(target)
+		if way.Magnitude > 1 then
+			local unit = way.Unit
+			aim = Vector3.new(roundTo(unit.X, 0.1), roundTo(unit.Y, 0.1), roundTo(unit.Z, 0.1))
+		end
+	end
+	character:SetAttribute("SyncAim", aim)
+	character:SetAttribute("SyncPunches", mech:GetAttribute("Punches"))
+end
+
+-- `mechOf` says which mech a player is piloting.
+function PilotSync.start(mechOf: (Player) -> Model?)
+	task.spawn(function()
+		while true do
+			task.wait(TICK)
+			for _, player in Players:GetPlayers() do
+				local character = player.Character
+				local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+				-- A dead pilot keeps the last values, which tell devices that the rig killed them.
+				if character and humanoid and humanoid.Health > 0 then
+					publish(character, mechOf(player))
+				end
+			end
+		end
+	end)
+end
+
+return PilotSync

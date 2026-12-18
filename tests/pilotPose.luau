@@ -1,0 +1,34 @@
+--!strict
+local PilotPose = require("../src/shared/PilotPose")
+
+local function near(a: number, b: number): boolean
+	return math.abs(a - b) < 1e-6
+end
+
+local farthest = 0
+for distance = 0, 200 do
+	local right, rightKnee = PilotPose.leg(distance, 60, 1)
+	local left, leftKnee = PilotPose.leg(distance, 60, 2)
+	assert(near(right, -left), "The legs should swing opposite ways")
+	assert(rightKnee <= 0 and leftKnee <= 0, "A knee bent forward")
+	farthest = math.max(farthest, right)
+end
+assert(farthest > 0.3, "The legs barely move")
+local still = PilotPose.leg(50, 0, 1)
+assert(near(still, 0), "A pilot walked while the mech stood still")
+
+-- Forward is -Z, up is +Y and left is -X.
+local rise, turn = PilotPose.aim(0, 0, -1)
+assert(near(rise, math.pi / 2) and near(turn, 0), "Straight ahead")
+rise, turn = PilotPose.aim(0, 5, 0)
+assert(near(rise, math.pi), "Straight up")
+rise, turn = PilotPose.aim(-1, 0, -1)
+assert(near(turn, math.pi / 4), "Ahead to the left")
+rise, turn = PilotPose.aim(1, 0, 1)
+assert(near(turn, -math.rad(60)), "An arm can't turn behind the pilot")
+rise, turn = PilotPose.aim(0, 0, 0)
+assert(near(rise, math.pi / 2) and near(turn, 0), "No direction")
+
+assert(near(PilotPose.punch(0), 0) and near(PilotPose.punch(0.2), 1) and near(PilotPose.punch(0.4), 0))
+assert(PilotPose.punch(-1) == 0 and PilotPose.punch(5) == 0, "An old punch kept the arm out")
+print("ok: opposite legs, knees, aiming, the widest turn and punches")

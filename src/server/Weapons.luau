@@ -11,10 +11,19 @@ local Weapons = {}
 
 -- When each mech last fired any weapon.
 local firedAt: { [Model]: number } = {}
+-- When each mech last had its trigger held. Its pilot lowers their arms a little later.
+local triggeredAt: { [Model]: number } = {}
+local ARMS_UP_FOR = 2
 
 local function readyAt(block: BasePart): number
 	local at = block:GetAttribute("ReadyAt")
 	return if typeof(at) == "number" then at else 0
+end
+
+-- What a mech is aiming at, if it held the trigger in the last few seconds.
+function Weapons.aimOf(mech: Model): Vector3?
+	local at, target = triggeredAt[mech], mech:GetAttribute("AimAt")
+	return if at and os.clock() - at < ARMS_UP_FOR and typeof(target) == "Vector3" then target else nil
 end
 
 -- Fires every loaded weapon that can aim at `target`, and throws punches at mechs in reach. Returns the shots.
@@ -27,6 +36,12 @@ function Weapons.fire(mech: Model, target: Vector3): { Barrel.Shot }
 	local now = os.clock()
 	-- Other players' devices turn this mech's guns toward it.
 	mech:SetAttribute("AimAt", target)
+	if not triggeredAt[mech] then
+		mech.Destroying:Once(function()
+			firedAt[mech], triggeredAt[mech] = nil, nil
+		end)
+	end
+	triggeredAt[mech] = now
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { mech }
@@ -51,6 +66,10 @@ function Weapons.fire(mech: Model, target: Vector3): { Barrel.Shot }
 			continue
 		end
 		block:SetAttribute("ReadyAt", now + gun.cooldown)
+		if gun.punch then
+			local punches = mech:GetAttribute("Punches")
+			mech:SetAttribute("Punches", (if typeof(punches) == "number" then punches else 0) + 1)
+		end
 		local damage = gun.damage
 		if Parts.jobs[block.Name] == "Cannon" then
 			damage *= firstCannon
@@ -62,11 +81,6 @@ function Weapons.fire(mech: Model, target: Vector3): { Barrel.Shot }
 		end
 	end
 	if #shots > 0 then
-		if not last then
-			mech.Destroying:Once(function()
-				firedAt[mech] = nil
-			end)
-		end
 		firedAt[mech] = now
 	end
 	return shots
