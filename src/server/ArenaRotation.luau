@@ -2,10 +2,15 @@
 local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
+local TweenService = game:GetService("TweenService")
 local Plan = require(script.Parent.ArenaPlan)
 local Launch = require(script.Parent.ArenaLaunch)
 
 local Rotation = {}
+
+-- The airlock windows frost over while the arena changes, so nobody watches it empty and fill up again.
+local FROSTED = 0.03
+local FROST_TIME = 0.4
 
 local function child(parent: Instance, name: string): Instance
 	local item = parent:FindFirstChild(name)
@@ -44,6 +49,10 @@ local function slotPlaces(yard: Model, arena: Instance, slotSize: number): { Pla
 		places[index] = { x = offset.X, z = offset.Z }
 	end
 	return places
+end
+
+local function fade(window: BasePart, transparency: number)
+	TweenService:Create(window, TweenInfo.new(FROST_TIME), { Transparency = transparency }):Play()
 end
 
 local function applySky(preset: Instance)
@@ -112,12 +121,14 @@ function Rotation.prepareBreak(yard: Model)
 	end
 	local locks = child(child(yard, "HangarRing"), "Airlocks"):GetChildren()
 	assert(#locks == yard:GetAttribute("Airlocks"), "Missing airlock")
+	local windows: { BasePart } = {}
 	for _, lock in locks do
 		local gate = lock:FindFirstChild("Forcefield")
 		assert(
 			gate and gate:IsA("BasePart") and gate.CanCollide and gate.CanQuery and gate.Transparency < 1,
 			"Missing solid airlock window"
 		)
+		table.insert(windows, gate)
 	end
 	local sky = current:GetAttribute("Sky")
 	assert(typeof(sky) == "string", "Missing current sky name")
@@ -134,6 +145,12 @@ function Rotation.prepareBreak(yard: Model)
 		templates[index] = template
 	end
 	Launch.reset(yard)
+	local clear: { [BasePart]: number } = {}
+	for _, window in windows do
+		clear[window] = window.Transparency
+		fade(window, FROSTED)
+	end
+	task.wait(FROST_TIME)
 	applySky(child(skies, plan.sky))
 	current:SetAttribute("Sky", plan.sky)
 	for _, slot in old do
@@ -159,6 +176,9 @@ function Rotation.prepareBreak(yard: Model)
 		slot.Parent = current
 	end
 	Launch.survey(yard)
+	for window, transparency in clear do
+		fade(window, transparency)
+	end
 end
 
 return Rotation

@@ -1,9 +1,10 @@
 --!strict
 -- Shows the effects of high grades on this player's device: a wake on each mech's best part, and a burst where shots
--- of the top grades land, and a storm of scrap under a charging gun. The templates are in ReplicatedStorage.GradeEffects.
+-- of the top grades land, a storm of scrap under a charging gun, and a ring where any shot hits the dome. The templates are in ReplicatedStorage.GradeEffects.
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Barrel = require(Shared:WaitForChild("Barrel"))
@@ -28,6 +29,10 @@ local FADE_STEPS = 8
 local FARTHEST_IMPACT = 1500
 -- Fast guns would fill the screen otherwise.
 local MOST_IMPACTS = 12
+-- The ring on the dome: how wide it starts and ends, in studs, and how long it grows and fades, in seconds.
+local RING_FROM, RING_TO = 4, 24
+local RING_GROWS, RING_FADES = 0.2, 0.4
+local RING_COLOR = Color3.fromRGB(128, 204, 217)
 
 -- `spots` has where each attachment of the effect belongs, counted from its middle. The end of the barrel isn't one:
 -- `tip` sits on the gun's model, so it stays there while the mech moves.
@@ -153,10 +158,59 @@ local function burst(source: Instance, position: Vector3, normal: Vector3)
 	end)
 end
 
+-- A thin ring that spreads over the forcefield.
+local function ring(position: Vector3, normal: Vector3)
+	local up = if math.abs(normal.Y) > 0.99 then Vector3.xAxis else Vector3.yAxis
+	local part = Instance.new("Part")
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanTouch = false
+	part.CanQuery = false
+	part.CastShadow = false
+	part.Transparency = 1
+	-- Its front looks back at the arena, just off the surface.
+	part.CFrame = CFrame.lookAlong(position + normal * 0.5, normal, up)
+	part.Size = Vector3.new(RING_FROM, RING_FROM, 0.1)
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = Enum.NormalId.Front
+	gui.CanvasSize = Vector2.new(400, 400)
+	gui.LightInfluence = 0
+	gui.Parent = part
+	local circle = Instance.new("Frame")
+	circle.AnchorPoint = Vector2.new(0.5, 0.5)
+	circle.Position = UDim2.fromScale(0.5, 0.5)
+	circle.Size = UDim2.fromScale(0.9, 0.9)
+	circle.BackgroundTransparency = 1
+	circle.Parent = gui
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0.5, 0)
+	corner.Parent = circle
+	local line = Instance.new("UIStroke")
+	line.Color = RING_COLOR
+	line.Thickness = 10
+	line.Parent = circle
+	part.Parent = workspace
+	impacts += 1
+	local size = Vector3.new(RING_TO, RING_TO, 0.1)
+	if GuiService.ReducedMotionEnabled then
+		part.Size = size
+	else
+		TweenService:Create(part, TweenInfo.new(RING_GROWS), { Size = size }):Play()
+	end
+	TweenService:Create(line, TweenInfo.new(RING_FADES, Enum.EasingStyle.Linear), { Transparency = 1 }):Play()
+	task.delay(RING_FADES, function()
+		part:Destroy()
+		impacts -= 1
+	end)
+end
+
+local function isDome(hit: Instance): boolean
+	return hit.Name == "Panel" and hit.Parent ~= nil and hit.Parent.Name == "Dome"
+end
+
 local function showImpact(folder: Instance, shot: Barrel.Shot)
 	local gun, camera = shot.gun, workspace.CurrentCamera
-	local source = if gun and Parts.list[gun.Name] then template(folder, gun.Name, "Impact") else nil
-	if not gun or not source or not camera or impacts >= MOST_IMPACTS then
+	if not gun or not Parts.list[gun.Name] or not camera or impacts >= MOST_IMPACTS then
 		return
 	end
 	if (shot.to - camera.CFrame.Position).Magnitude > FARTHEST_IMPACT then
@@ -168,7 +222,14 @@ local function showImpact(folder: Instance, shot: Barrel.Shot)
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = if gun.Parent then { gun.Parent } else {}
 	local hit = workspace:Raycast(shot.to - way.Unit * 5, way.Unit * 10, params)
-	if hit then
+	if not hit then
+		return
+	end
+	if isDome(hit.Instance) then
+		ring(hit.Position, hit.Normal)
+	end
+	local source = template(folder, gun.Name, "Impact")
+	if source then
 		burst(source, hit.Position, hit.Normal)
 	end
 end
