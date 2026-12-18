@@ -1,6 +1,7 @@
 --!strict
--- Puts a mech back when its pilot's device moves it faster than its parts allow.
+-- Puts a mech back when its pilot's device moves it faster than its parts allow, or out of the arena's dome.
 local RunService = game:GetService("RunService")
+local Dome = require(script.Parent.Dome)
 local SpeedLimit = require(script.Parent.SpeedLimit)
 
 local MoveGuard = {}
@@ -27,7 +28,8 @@ RunService.Heartbeat:Connect(function(seconds)
 		local boost = if typeof(push) == "Vector3" then push.Magnitude else 0
 		local moved = root.Position - watch.good.Position
 		local flat = Vector3.new(moved.X, 0, moved.Z).Magnitude
-		if SpeedLimit.allows(watch.allowance, flat, moved.Y, watch.sinceCheck, topSpeed + boost) then
+		local inside = mech:GetAttribute("InMatch") ~= true or Dome.holds(root.Position)
+		if inside and SpeedLimit.allows(watch.allowance, flat, moved.Y, watch.sinceCheck, topSpeed + boost) then
 			watch.good = root.CFrame
 		else
 			mech:PivotTo(watch.good)

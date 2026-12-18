@@ -16,14 +16,17 @@ if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
 	-- Its value is how many extra mechs walk around, so 0 is just yours.
 	local mechTest = workspace:GetAttribute("MechTest")
 	local MapPieces = require(script.Parent.MapPieces)
+	local Dome = require(script.Parent.Dome)
 	if isStudio and typeof(mechTest) == "number" then
 		MapPieces.place(yard)
+		Dome.build(yard)
 		require(script.Parent.MechTest).run(yard, mechTest)
 	else
 		local LevelMap = require(script.Parent.LevelMap)
 		local name = LevelMap.level()
 		LevelMap.load(yard, name)
 		MapPieces.place(yard)
+		Dome.build(yard)
 		local level = GameConfig.Levels[name]
 		require(script.Parent.Squads).start(level.squadSize)
 		local Docks = require(script.Parent.Docks)

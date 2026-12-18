@@ -1,6 +1,7 @@
 --!strict
 -- How a build moves. Speed comes from its movement parts against its weight, and turning from how far apart they sit.
 local BuildRules = require("./BuildRules")
+local Flight = require("./Flight")
 local MechLayout = require("./MechLayout")
 local Parts = require("./Parts")
 local Passives = require("./Passives")
@@ -11,6 +12,7 @@ local MechStats = {}
 -- Push is the extra speed from firing every thruster, in the mech's own directions. Spin is how fast they turn it,
 -- in radians per second, and negative is clockwise seen from above.
 -- Jump is how fast thrusters that push up throw the mech off the ground, in studs per second.
+-- Fly is how fast those thrusters lift it for as long as they fire, in studs per second.
 -- Climb is the share of its speed it keeps on a 45 degree slope.
 -- Hold is how hard it holds its course. At 1 it speeds up, stops and resists a push at the normal rate.
 -- Height is how far the CPU's middle sits above the ground.
@@ -22,6 +24,7 @@ export type Stats = {
 	push: MechLayout.Vec,
 	spin: number,
 	jump: number,
+	fly: number,
 	climb: number,
 	hold: number,
 	height: number,
@@ -101,8 +104,9 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 		weight = weight,
 		push = { x = pushX / weight * limit, y = 0, z = pushZ / weight * limit },
 		spin = if math.abs(spin) < LEAST_SPIN then 0 else math.clamp(spin, -MAX_SPIN, MAX_SPIN),
-		-- One kick off the ground, not a steady push, so thrusters can't make a mech fly.
+		-- A kick off the ground first, then a steady lift.
 		jump = math.clamp(pushY / weight * JUMP_SCALE, 0, MAX_JUMP),
+		fly = math.clamp(pushY / weight, 0, Flight.MAX_RISE),
 		climb = if Passives.count(build, "Grip", attached) > 0 then 1 else climb,
 		hold = hold,
 		height = -low.y,

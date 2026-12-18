@@ -2,6 +2,7 @@
 -- Moves an assembled mech as one object. It runs wherever the mech is simulated: on its pilot's device,
 -- or on the server for mechs without a pilot.
 local Climb = require("./Climb")
+local Flight = require("./Flight")
 
 local MechDrive = {}
 
@@ -18,6 +19,8 @@ local SWEEP_FROM = STEP + 1
 local LOOK_AHEAD = 6
 -- For a mech that holds its course normally. The same force resists being pushed.
 local ACCELERATION = 80
+-- How well a flying mech holds its course, like one on hover pads.
+local AIR_HOLD = 0.4
 local LIFT_SPEED = 60
 -- How quickly a mech settles at the right height.
 local LIFT_GAIN = 15
@@ -161,13 +164,17 @@ function MechDrive.step(mech: Model, direction: Vector3, seconds: number, boosti
 	end
 	local push = root.AssemblyMass * ACCELERATION * number(mech, "Hold")
 	local goingUp = jumpStep(mech, root, ground ~= nil, boosting)
-	if ground and not goingUp then
+	local rise = if boosting then number(mech, "Fly") else 0
+	if ground and not goingUp and rise == 0 then
 		local lift = math.clamp((height - ground) * LIFT_GAIN, -LIFT_SPEED, LIFT_SPEED)
 		move.VectorVelocity = Vector3.new(velocity.X, lift, velocity.Z)
 		move.MaxAxesForce = Vector3.new(push, root.AssemblyMass * 2000, push)
 	else
-		-- In the air: no grip, so gravity takes over.
-		move.MaxAxesForce = Vector3.zero
+		-- In the air there is no grip. Thrusters that push up carry the mech and let it steer. Without them, it falls.
+		local upward, pull = Flight.vertical(root.AssemblyLinearVelocity.Y, rise, workspace.Gravity)
+		local steer = if rise > 0 then root.AssemblyMass * ACCELERATION * AIR_HOLD else 0
+		move.VectorVelocity = Vector3.new(velocity.X, upward, velocity.Z)
+		move.MaxAxesForce = Vector3.new(steer, root.AssemblyMass * pull, steer)
 	end
 	if not spinStep(mech, root, face, seconds, boosting) and direction.Magnitude > 0.1 then
 		face.CFrame = CFrame.lookAlong(Vector3.zero, direction)

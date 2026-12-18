@@ -144,6 +144,14 @@ Airlocks don't open into the arena. The floor of each airlock is a platform that
 
 The airlock and the arena are in the same server, so the server simply moves the mechs while the platform is out of sight. It should load the area around the new spot on each player's device first, so nobody rises into an empty map.
 
+**The dome**
+
+Justin's words, 2026-12-18: "Thrusters should let a mech fly but there should be a forcefield dome around the arena so that the sky stay visible but players cant fly out of the arena".
+
+- A forcefield closes the arena from the top of the hangar ring's wall all the way over. Mechs and shots don't get through, and the sky shows through it.
+- Claude's choices: it is about 1,600 studs high in the middle, so mechs can fly over the tallest wrecks. The panels are almost invisible, and thin glowing ribs show where they are. It has the color of the airlock windows.
+- The server makes it when it starts, so every level has it. It also puts a mech back if a cheating player gets past it.
+
 **Where the lifts come up**
 
 Justin's words, 2026-12-18: "The lifts should take them up at a random place in the arena, but evenly distanced from the over teams". They are not a fixed ring outside the airlocks.
@@ -466,7 +474,7 @@ Movement parts come ready-made. A player snaps on a whole leg or wheel, and it a
 
 Two utility parts support movement:
 
-- **Thrusters** push in the direction they face for as long as the player holds the boost key, for speed, jumps and harder rams. They don't allow flying, which is Claude's choice and not Justin's.
+- **Thrusters** push in the direction they face for as long as the player holds the boost key, for speed, jumps and harder rams. Thrusters that push up let a mech fly, which Justin decided on 2026-12-18.
 - **Hover stabilizers** reduce a hover mech's drift and tilt. They also resist spinning, so a spinner build leaves them off.
 
 Starting values for drift: a mech on nothing but hover pads speeds up, stops and resists a push with 40% of the usual force, or 70% with a stabilizer. Tracks have about 143%, so the same push moves them 30% less.
@@ -482,6 +490,7 @@ A thruster pushes from the spot it is attached to, so an off-center one turns th
 - The game adds up all thruster pushes into one force and one turn on the mech's body. It doesn't simulate each part.
 - **Starting values:** one Junk-Grade thruster adds about 30 studs per second to the starter mech, and all thrusters together add at most 80. Spins stop at 8 radians per second, a little over one turn a second. Anything but hover pads keeps 15% of a spin, and a hover stabilizer keeps 25%.
 - **Jumps:** thrusters that push up throw the mech off the ground once each time the boost key is pressed. Lighter mechs jump higher, up to about 50 studs. Thrusters that push down do nothing.
+- **Flying:** as long as the boost key is held, the same thrusters keep lifting the mech. Letting go drops it, and pressing again catches it. These details are Claude's choice, to tune in playtests: there is no fuel, any thruster that pushes up is enough, and the lift is its thrust divided by the mech's weight, up to 60 studs a second. One Junk-Grade thruster lifts the starter mech at close to 30. In the air a mech steers at its normal speed but drifts like one on hover pads. It never falls faster than 200 studs a second.
 
 **How the game treats a build**
 
@@ -563,7 +572,7 @@ Scrap lies around the arena for players to loot. During a match, they choose bet
 - **The server decides** every pickup, repair and payout.
 - **Practice arenas have no Scrap**, so it can't be farmed.
 
-**Starting guesses to tune in playtests:** the mech has to stand still to repair, and moving or taking damage interrupts it. Justin only said that a repair can be interrupted. Standing still is Claude's choice. Damaged parts are repaired before broken-off ones.
+**Starting guesses to tune in playtests:** the mech has to stand still to repair, and moving or taking damage interrupts it. Justin only said that a repair can be interrupted. Justin confirmed standing still on 2026-12-18. Damaged parts are repaired before broken-off ones.
 
 A repair restores 40 HP a second and costs 40 Scrap for every 100 HP, or 80 for parts that broke off. Every part that came off has to be rebuilt from nothing. A match holds 480 Scrap for each mech in it, and walking up to a pile picks it up.
 
