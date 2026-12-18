@@ -1,0 +1,41 @@
+--!strict
+-- Hides cloaked mechs on this player's device. Players can still faintly see their own.
+local Players = game:GetService("Players")
+
+local Cloaks = {}
+
+local OWN = 0.7
+
+local function setHidden(item: Instance, hidden: number)
+	if item:IsA("BasePart") or item:IsA("Decal") then
+		item.LocalTransparencyModifier = hidden
+	end
+end
+
+local function setAllHidden(root: Instance, hidden: number)
+	setHidden(root, hidden)
+	for _, item in root:GetDescendants() do
+		setHidden(item, hidden)
+	end
+end
+
+function Cloaks.start()
+	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
+	local own = tostring(Players.LocalPlayer.UserId)
+	local function watch(mech: Instance)
+		mech:GetAttributeChangedSignal("Cloaked"):Connect(function()
+			local cloaked = mech:GetAttribute("Cloaked") == true
+			setAllHidden(mech, if not cloaked then 0 elseif mech.Name == own then OWN else 1)
+		end)
+		-- A part that breaks off can be seen again.
+		mech.ChildRemoved:Connect(function(part)
+			setAllHidden(part, 0)
+		end)
+	end
+	mechs.ChildAdded:Connect(watch)
+	for _, mech in mechs:GetChildren() do
+		watch(mech)
+	end
+end
+
+return Cloaks

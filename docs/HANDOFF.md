@@ -70,6 +70,13 @@ Then please check in Studio: both other levels can be picked with a keyboard and
 - "Most copied" and "Newest" have a button that switches between anything, legs, wheels, tracks and hover pads. Please check that it fits on the phone emulator and that the rows below it can still be tapped.
 - After copying a build with parts the player doesn't own, the builder says where to get each gray part. Please check that the text scrolls on a phone.
 
+**10. Passives:** three parts have an effect now, in every grade. Please check them in a match or a practice arena:
+
+- **Plates cloak:** after a part breaks off, the mech is invisible for 2 seconds, with its outline, at most every 20 seconds. Its pilot still sees it faintly. The broken part stays visible, and your models come back exactly as they were. Say so if lights or particles give the mech away.
+- **Ram plates brace:** 20% less collision damage while moving forward faster than 20 studs a second.
+- **Cannons:** the first shot after 5 seconds without firing deals 138 instead of 120 with a Junk cannon, and only one of several cannons gets it.
+- The builder lists the effects and says when more copies add nothing. The shop shows the effect of a picked part.
+
 ### Waiting for a person
 
 - Whether archive uploads may get an ID in their saved record.

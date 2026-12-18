@@ -17,6 +17,7 @@ local Paint = require(Shared:WaitForChild("Paint"))
 local PartBlock = require(Shared:WaitForChild("PartBlock"))
 local PartSources = require(Shared:WaitForChild("PartSources"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local Passives = require(Shared:WaitForChild("Passives"))
 local Draft = require(script.Parent:WaitForChild("Draft"))
 
 local Builder = {}
@@ -224,6 +225,7 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 		if thrust then
 			table.insert(lines, thrust)
 		end
+		table.move(Passives.describe(build), 1, #Passives.list, #lines + 1, lines)
 		table.insert(lines, message)
 		status.Text = table.concat(lines, "\n")
 	end

@@ -3,10 +3,14 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Barrel = require(ReplicatedStorage.Shared.Barrel)
 local Parts = require(ReplicatedStorage.Shared.Parts)
+local Passives = require(ReplicatedStorage.Shared.Passives)
 local MechHealth = require(script.Parent.MechHealth)
 local Practice = require(script.Parent.Practice)
 
 local Weapons = {}
+
+-- When each mech last fired any weapon.
+local firedAt: { [Model]: number } = {}
 
 local function readyAt(block: BasePart): number
 	local at = block:GetAttribute("ReadyAt")
@@ -26,6 +30,9 @@ function Weapons.fire(mech: Model, target: Vector3): { Barrel.Shot }
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { mech }
+	local last = firedAt[mech]
+	-- Only one shot gets it, however many cannons fire at once.
+	local firstCannon = Passives.overpressure(last and now - last)
 	for _, block in mech:GetChildren() do
 		local part = Parts.list[block.Name]
 		local gun = part and part.gun
@@ -38,11 +45,24 @@ function Weapons.fire(mech: Model, target: Vector3): { Barrel.Shot }
 			continue
 		end
 		block:SetAttribute("ReadyAt", now + gun.cooldown)
+		local damage = gun.damage
+		if Parts.jobs[block.Name] == "Cannon" then
+			damage *= firstCannon
+			firstCannon = 1
+		end
 		local result = workspace:Raycast(muzzle, ray, params)
 		table.insert(shots, { gun = block, from = muzzle, to = if result then result.Position else muzzle + ray })
 		if result then
-			MechHealth.hit(result.Instance, gun.damage, mech, "Shot")
+			MechHealth.hit(result.Instance, damage, mech, "Shot")
 		end
+	end
+	if #shots > 0 then
+		if not last then
+			mech.Destroying:Once(function()
+				firedAt[mech] = nil
+			end)
+		end
+		firedAt[mech] = now
 	end
 	return shots
 end

@@ -7,6 +7,7 @@ local Crates = require(Shared:WaitForChild("Crates"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local PartPrices = require(Shared:WaitForChild("PartPrices"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local Passives = require(Shared:WaitForChild("Passives"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 
 local StoreScreen = {}
@@ -49,7 +50,9 @@ function StoreScreen.start()
 		local part = id and Parts.list[id]
 		info.Text = "Pick a part to buy or sell."
 		if id and part then
-			info.Text = `{part.name}, Power {part.power}\nYou have {have}, {spare} spare\n{message}`
+			local passive = Passives.of(id)
+			local effect = if passive then `\n{passive.name}: {passive.text}` else ""
+			info.Text = `{part.name}, Power {part.power}{effect}\nYou have {have}, {spare} spare\n{message}`
 			buyButton.Text = `Buy for {PartPrices.buy(id)} Scrap`
 			sellButton.Text = `Sell a spare for {PartPrices.sell(id)} Scrap`
 		end
