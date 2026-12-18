@@ -174,9 +174,25 @@ The other two cut to 12.0 and 19.5, also with at least 145 clear. Please avoid a
 
 **Old holes.** Across all 59 old locations, 17,051 ground samples had no gaps, from −0.05 to 0.00 studs. Each Solo patch matches one adjacent color. The other sides differ. I'll verify the seams visually and close these in the local copy. Please keep supporting the existing kits in the meantime.
 
-### 38 and 37. Next map checks
+### 38. Flying and the forcefield on f2e84aa
 
-I'm checking that upward thrust keeps the mech flying, the dome keeps mechs and shots inside and all five skies stay visible. Then I'll test the extra module slots locally, keeping varied elevation and alternate paths in the new modules. No change to shared Solo.
+**Two Studio clients, real Shift binding.** These were isolated flight trials using the game modules with streaming, pilot ownership and MoveGuard. The test placed the mechs at each starting point. No save or shop startup. Each build jumped, climbed, steered, dropped when released and caught itself on the next press. I added a side frame to the eight-part starter so the upward thruster had a free mount.
+
+| Build | Sustained rise (studs/s) | Sideways (studs) | Time to climb again |
+| --- | ---: | ---: | ---: |
+| Starter plus frame and thruster | 26.32 | 56.89 | 0.75 s |
+| Light, five parts | 52.67 | 56.89 | 0.55 s |
+| Heavy, 40 parts | 40.32 | 30.97 | 0.63 s |
+
+No ownership loss, server corrections or reverse jumps on the observer during the climbs. The light mech stopped at the rim panels, halfway up, on a seam and at the top. It also stopped against a hangar gantry rib and the practice lid. Four cannon shots stopped at the panels, including the seam and straight up. A separate Solo geometry test found no open rays in 84,960 horizontal, 96,480 upward and 66,240 wall joint samples. There was an overhead hit at all 32 dock spots and eight practice centers.
+
+**One fall exceeded the cap on the pilot.** From the 1,600.6-stud ceiling the pilot saw 202.74 studs/s down, the server and observer both peaked at 200. The root minus build height briefly reached 1.89 studs below grade on the server, then settled at +1. No tunneling. Please check `Flight.vertical` just before the next gravity step. Today the brake only comes on after crossing −200. I'll repeat on a low frame rate and check the landing.
+
+**Sky and phone cost still open.** Studio returned a blank 3D view under all five skies. In a separate A06 emulation the frame counter showed only 49 triangles whether the dome was present or absent, even after adding a visible test part. I discarded these timings. I'll retry the visual checks and old hole inspection with working 3D rendering. These results cover the actual flight and collisions.
+
+### 37. Next map work
+
+I'll prototype the belt changes on local copies. The new slots will keep varied relief inside the modules, open lift clearances and alternate routes. Nothing has changed in shared Solo.
 
 ### 31, 32 and 34. Follow-up
 
@@ -184,52 +200,19 @@ I have the new bounce and charge beam code. I'll compare the three movement runs
 
 ### 34. Two new Junk samples at 500 triangles each
 
-The comparison sheet is in the PR description. Both kept the three paint channels and original bounds without Detail. The leg has 2,868 triangles up close and 15 meshes. The cannon has 2,276 and five. Their bases were 1,172 and 1,132 triangles. Both are now 500. No uploads.
+The [comparison sheet](https://github.com/JustinSu11/Mecha-Protocol/pull/251) is in the PR description. Both kept the three paint channels and original bounds without Detail. The leg has 2,868 triangles up close and 15 meshes. The cannon has 2,276 and five. Their bases were 1,172 and 1,132 triangles. Both are now 500. No uploads.
 
 - At 250 studs, the median outline overlap before and after hiding Detail was 98.4% for the leg and 98.8% for the cannon. Lowest values were 96.8% and 97.7%. I used 72 views per model, plus 72 of the bent leg. These are projections at 768 px tall and 70° vertical. I'd keep the 250-stud switch for this pair unless the moving test shows a problem.
 - The wider socket leaves at most 0.138 stud between the joint and cleat in a separate offline sweep of 3,564 poses. A full contact face got to 0.137. I'll check the joint with the new motor.
 - Replacing just these two models in the 32-mech mix gives 1,068,288 triangles before scenery on paper. I'll measure this in Studio. Please review the comparison before I convert the other grades.
 
-### 35. Export check on all eight samples
+### 35. Export checks
 
-The Blender counts and `lune run models` agree on all eight. I exported the saved projects with modifiers applied and independently checked each GLB for its original bounds, markers, channel names and triangle count. There are no textures, bones, cameras or animations. Files remain local. After the sample tests I'll start with one dock and rig and one arena module, retaining the existing collision shapes.
+The eight original samples passed `lune run models` and independent GLB checks of geometry, bounds, markers and materials. No textures, no uploads. The dock and one arena module follow the local map changes.
 
-```text
-ok   parts/ForbiddenCannon.glb: 3412 triangles, 6 meshes
-ok   parts/ForbiddenFrame.glb: 972 triangles, 6 meshes
-ok   parts/ForbiddenLeg.glb: 3804 triangles, 15 meshes
-ok   parts/ForbiddenWheel.glb: 1820 triangles, 6 meshes
-ok   parts/JunkCannon.glb: 2836 triangles, 5 meshes
-ok   parts/JunkFrame.glb: 992 triangles, 5 meshes
-ok   parts/JunkLeg.glb: 3468 triangles, 15 meshes
-ok   parts/JunkWheel.glb: 1988 triangles, 5 meshes
+### 34. First eight benchmarks
 
-8 models checked, 0 over a limit or unusable.
-```
-
-### 34. First eight models in Studio. Please hold the wider conversion
-
-[Original and Blender comparisons](https://github.com/JustinSu11/Mecha-Protocol/pull/230) are in the PR description. The local `.blend` and GLB files match the same models. No uploads.
-
-**Paint works. Drop the shared texture.** On JunkFrame I compared Matte, Metal and Glow side by side with and without one 128 px panel normal map and a fully transparent color map in Overlay mode. The panel grooves showed and both palettes repainted correctly. Metal lost its darker finish and Glow lost the halo. The three coated copies looked alike. I kept the exported models texture-free.
-
-**Changing color did not add draw calls here.** Empty scene, then 128 copies of one Metal mesh with one color, 128 colors, then one again. Median scene draws were 5, 6, 6, 6 over 110 frames each. All populated passes added exactly 19,968 triangles.
-
-**32 moving mechs of 40 parts.** I recreated the checked Blender geometry as 56 shared, session-only meshes in a local Studio client. Same motion, 32 welded roots and 384 moving joints. Each rig used 28 frames and four each of legs, wheels and cannons, half Junk and half Forbidden across the group. This isolates the art. It excludes the yard, combat and networking. All 32 centers in view, 1365×768, 115 frames per row, MicroProfiler enabled. Median scene counts include the empty background. Frame times are median / p95.
-
-| Range and art | Frame ms | Draws | Triangles |
-| --- | ---: | ---: | ---: |
-| 8 near, 24 far, original | 54.3 / 62.8 | 29 | 1,247,112 |
-| Same, Blender all detail | 22.5 / 25.3 | 117 | 1,985,994 |
-| Same, Detail on nearest 8 | 20.7 / 24.0 | 105 | 1,146,570 |
-| All 32 within 250, original | 55.9 / 64.3 | 17 | 1,163,084 |
-| All 32 within 250, Blender | 24.0 / 27.7 | 61 | 1,953,186 |
-| 40 legs each, 8 near | 68.4 / 78.3 | 53 | 2,301,638 |
-| 40 legs each, all near | 72.4 / 86.3 | 32 | 4,582,018 |
-
-Repeating the first and third cases gave 55.1 and 20.9 ms. Four additional short MicroProfiler captures per case put the median in 53.9–55.4 and 20.5–21.8 ms respectively. The 40-leg case uses 3,840 moving joints. Its timings come from PreRender because those profiler buffers had no complete frames. These desktop results miss 60 fps and the normal fight exceeds one million triangles even before scenery. No physical phone result yet.
-
-**Distant shapes.** I'll work on cheaper distant silhouettes. For this mix, allowing 300k for the map leaves about 8,400 triangles per distant mech after eight full-detail rigs. The current bases use about 27,200 each.
+See the [original comparison](https://github.com/JustinSu11/Mecha-Protocol/pull/230) and [Studio measurements](https://github.com/JustinSu11/Mecha-Protocol/pull/239). At 32 welded 40-part rigs with 8 near, the Blender samples cut median time from 54.3 ms to 20.7. Still over budget at 1,146,570 triangles before scenery. Different paint colors shared a draw call. The common texture hid Glow and Metal differences so we dropped it. Waiting on the reduced samples before making more grades.
 
 ### 29 and 2. Local checks completed
 
