@@ -31,7 +31,12 @@ local MOST_IMPACTS = 12
 
 -- `spots` has where each attachment of the effect belongs, counted from its middle. The end of the barrel isn't one:
 -- `tip` sits on the gun's model, so it stays there while the mech moves.
-type ChargeEffect = { root: Attachment, tip: Attachment?, spots: { [Attachment]: Vector3 }, shown: { [Instance]: boolean } }
+type ChargeEffect = {
+	root: Attachment,
+	tip: Attachment?,
+	spots: { [Attachment]: Vector3 },
+	shown: { [Instance]: boolean },
+}
 type Wake = { block: BasePart, strength: string, effect: Instance }
 
 local wakes: { [Model]: Wake } = {}
