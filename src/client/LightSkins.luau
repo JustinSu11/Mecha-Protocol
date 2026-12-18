@@ -9,8 +9,10 @@ local Parts = require(Shared:WaitForChild("Parts"))
 
 local LightSkins = {}
 
--- Seconds between checks. Only one mech changes in each, because a whole one has over a thousand pieces.
+-- Seconds between checks while nothing has to change.
 local TICK = 0.1
+-- The most time to spend on changes in one frame, in seconds. A whole mech has over a thousand pieces.
+local BUDGET = 0.003
 
 type Removed = { piece: BasePart, parent: Instance, frame: CFrame }
 
@@ -33,7 +35,8 @@ local function trim(block: BasePart)
 	local pieces: { BasePart } = {}
 	local sizes: { LightSkin.Piece } = {}
 	for _, item in skin:GetDescendants() do
-		if item:IsA("BasePart") then
+		-- The root holds the model to its block, so it always stays. It is usually invisible.
+		if item:IsA("BasePart") and item ~= root then
 			table.insert(pieces, item)
 			local volume = item.Size.X * item.Size.Y * item.Size.Z
 			table.insert(sizes, { volume = volume, neon = item.Material == Enum.Material.Neon })
@@ -43,8 +46,7 @@ local function trim(block: BasePart)
 	for index, stays in LightSkin.keep(sizes) do
 		local piece = pieces[index]
 		local parent = piece.Parent
-		-- The root holds the model to its block.
-		if not stays and piece ~= root and parent then
+		if not stays and parent then
 			table.insert(taken, { piece = piece, parent = parent, frame = root.CFrame:ToObjectSpace(piece.CFrame) })
 		end
 	end
@@ -71,14 +73,24 @@ local function restore(block: BasePart)
 	end
 end
 
--- Returns whether anything had to change.
-local function update(mech: Model, eye: Vector3, own: string): boolean
-	local root = mech.PrimaryPart
-	if not root then
-		return false
+type Seen = { mech: Model, distance: number }
+
+local function byDistance(mechs: Instance, eye: Vector3): { Seen }
+	local seen: { Seen } = {}
+	for _, mech in mechs:GetChildren() do
+		local root = mech:IsA("Model") and mech.PrimaryPart
+		if mech:IsA("Model") and root then
+			table.insert(seen, { mech = mech, distance = (root.Position - eye).Magnitude })
+		end
 	end
-	local distance = (root.Position - eye).Magnitude
-	local changed = false
+	table.sort(seen, function(a, b)
+		return a.distance < b.distance
+	end)
+	return seen
+end
+
+-- Changes parts of a mech until `stopAt`. Returns whether it ran out of time.
+local function update(mech: Model, distance: number, own: string, stopAt: number): boolean
 	for _, block in mech:GetChildren() do
 		if not block:IsA("BasePart") or not Parts.list[block.Name] then
 			continue
@@ -86,22 +98,28 @@ local function update(mech: Model, eye: Vector3, own: string): boolean
 		local isLight = removed[block] ~= nil
 		local wanted = mech.Name ~= own and LightSkin.wanted(distance, isLight)
 		if wanted ~= isLight then
-			changed = true
 			if wanted then
 				trim(block)
 			else
 				restore(block)
 			end
+			if os.clock() >= stopAt then
+				return true
+			end
 		end
 	end
-	return changed
+	return false
 end
 
 function LightSkins.start()
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
 	local own = tostring(Players.LocalPlayer.UserId)
+	local unfinished = false
 	while true do
-		task.wait(TICK)
+		-- Without a time, this waits for the next frame.
+		task.wait(if unfinished then 0 else TICK)
+		unfinished = false
+		local stopAt = os.clock() + BUDGET
 		-- Parts that broke off or unloaded get all their pieces back, so nothing is lost if they return.
 		for block in table.clone(removed) do
 			local mech = block.Parent
@@ -110,8 +128,10 @@ function LightSkins.start()
 			end
 		end
 		local camera = workspace.CurrentCamera
-		for _, mech in if camera then mechs:GetChildren() else {} do
-			if camera and mech:IsA("Model") and update(mech, camera.CFrame.Position, own) then
+		-- The closest mechs first, because their missing pieces show the most.
+		for _, item in if camera then byDistance(mechs, camera.CFrame.Position) else {} do
+			if update(item.mech, item.distance, own, stopAt) then
+				unfinished = true
 				break
 			end
 		end
