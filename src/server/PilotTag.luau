@@ -11,6 +11,8 @@ local function addLabel(head: Instance): TextLabel
 	gui.Name = TAG
 	gui.Size = UDim2.fromOffset(200, 44)
 	gui.StudsOffset = Vector3.new(0, 3, 0)
+	-- Keeps the text clear of a spectator's headset from any distance.
+	gui.SizeOffset = Vector2.new(0, 1.15)
 	gui.MaxDistance = 100
 	local label = Instance.new("TextLabel")
 	label.Name = "Label"
@@ -42,6 +44,18 @@ local function refresh(player: Player)
 	label.Text = `{above}Clone #{clone}`
 end
 
+-- Roblox swaps the head for another one when the player's avatar loads, and the tag goes with the old one.
+local function watchHead(player: Player, character: Model)
+	local function check(child: Instance)
+		if child.Name == "Head" then
+			task.defer(refresh, player)
+		end
+	end
+	character.ChildAdded:Connect(check)
+	character.ChildRemoved:Connect(check)
+	refresh(player)
+end
+
 function PilotTag.start()
 	local function join(player: Player)
 		player:GetAttributeChangedSignal("Clone"):Connect(function()
@@ -51,10 +65,11 @@ function PilotTag.start()
 			refresh(player)
 		end)
 		player.CharacterAdded:Connect(function(character)
-			character:WaitForChild("Head", 10)
-			refresh(player)
+			watchHead(player, character)
 		end)
-		refresh(player)
+		if player.Character then
+			watchHead(player, player.Character)
+		end
 	end
 	Players.PlayerAdded:Connect(join)
 	for _, player in Players:GetPlayers() do
