@@ -19,6 +19,14 @@ A Roblox arena game where players fight solo, in pairs or in trios, in mechs the
 
 Read [docs/DESIGN.md](docs/DESIGN.md) before building or changing a game feature, and follow it. If the work depends on a row marked "Undecided" under "Decisions needed", ask a person first. When a person changes the design, update the doc in the same PR.
 
+**Don't guess what Justin or Danny meant.** This applies to how the game looks, plays and feels.
+
+- Before you build something they asked for, compare their own words with the design doc. If the two differ, their words win, and you fix the doc.
+- Tell them in one line how you understand it, in terms of what a player will see.
+- If their words can mean two things that a player would notice, ask one short question before you build that part. Keep working on the rest meanwhile.
+- If you had to fill in a detail yourself, say so in the PR and mark it in the doc as your choice, not as their decision.
+- How the code works inside is yours to decide.
+
 ## Where code goes
 
 | Path | In Studio | Use for |
