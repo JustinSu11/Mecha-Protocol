@@ -58,8 +58,9 @@ local VALUE_WIDTH = 112
 local HEADER_HEIGHT = 44
 local TAPE_HEIGHT = 4
 local CHIP_HEIGHT, CHIP_GAP = 34, 6
--- A color sequence holds 20 points at most, which is ten stripes.
-local STRIPES = 10
+-- A color sequence holds 20 points at most, and each stripe takes two. Eight stay well under that: one point too
+-- many would stop every window from opening.
+local STRIPES = 8
 
 function Ui.gradeColor(grade: number): Color3
 	return Color3.fromHex(Grades.colors[grade] or Grades.colors[1])
