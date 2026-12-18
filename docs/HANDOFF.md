@@ -15,7 +15,7 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 ### What I'm building, in order
 
 1. Finishing milestone 1: fixes from the driving test, leg animation, aiming, and piloting from a rig.
-2. The builder at the dock (milestone 3). Saving and owned parts are done.
+2. Mechs in real matches: launching them from the airlocks, and building only while docked. This needs the docks below.
 3. Thrusters, including spin from off-center ones. These wait for the first driving playtest.
 4. Mechs, score, Scrap and repairs in the match loop (milestone 4).
 5. Paint, XP and levels (milestone 5).
@@ -33,7 +33,9 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 
 **3. Test saving.** Publish the place privately or use one that is already published, and turn on "Enable Studio Access to API Services" in Game Settings. Play, stop and play again. There should be no warnings about saves in the Output window. With that setting off, you should see a warning about a temporary save and everything should still work.
 
-**4. Models for the 20 MVP parts,** all Junk-Grade, in `ReplicatedStorage.PartModels`. One `Model` per part, named exactly:
+**4. Test the builder.** Press Play and click "Build" on the left. You should see your mech, a list of your parts and what is wrong with the build. Pick a part and click a green ball to attach it, or click "Remove a part" and then a part. Drag to turn the view and scroll to zoom. Does it work with touch in the device emulator? Build something, save it, then run with `MechTest` set and check that you drive it. New players only own the starter parts, so remove a part first to have one to place.
+
+**5. Models for the 20 MVP parts,** all Junk-Grade, in `ReplicatedStorage.PartModels`. One `Model` per part, named exactly:
 
 | Kind | Names |
 | --- | --- |
@@ -56,7 +58,7 @@ Rules for every part model:
 
 I will use plain blocks until these exist, so nothing waits on them.
 
-**5. Docks.** Tell me what each hangar dock is called and where the piloting rig, the mech's standing spot and the builder controls are. If they don't exist yet, please add `SoloYard.HangarRing.Docks`, with one model per player. Each needs anchored parts named `Rig` (where the pilot stands) and `MechSpot` (the floor under the mech, facing the way the mech should look).
+**6. Docks.** Tell me what each hangar dock is called and where the piloting rig, the mech's standing spot and the builder controls are. If they don't exist yet, please add `SoloYard.HangarRing.Docks`, with one model per player. Each needs anchored parts named `Rig` (where the pilot stands) and `MechSpot` (the floor under the mech, facing the way the mech should look).
 
 ### Waiting for a person
 

@@ -1,0 +1,269 @@
+--!strict
+-- A plain builder until the real screen is designed: pick a part, then tap a glowing ball to attach it.
+local ContextActionService = game:GetService("ContextActionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local BuildEdit = require(Shared:WaitForChild("BuildEdit"))
+local BuildRules = require(Shared:WaitForChild("BuildRules"))
+local MechLayout = require(Shared:WaitForChild("MechLayout"))
+local PartBlock = require(Shared:WaitForChild("PartBlock"))
+local Parts = require(Shared:WaitForChild("Parts"))
+
+local Builder = {}
+
+-- The preview only exists on this player's device, high above the map.
+local STAGE = Vector3.new(0, 4000, 0)
+local DARK = Color3.fromRGB(25, 25, 30)
+local PICKED = Color3.fromRGB(190, 120, 40)
+-- Moving further than this while pressing turns the camera instead of tapping, in pixels.
+local TAP_SLOP = 10
+
+local function button(parent: Instance, text: string, height: number): TextButton
+	local made = Instance.new("TextButton")
+	made.Size = UDim2.new(1, 0, 0, height)
+	made.BackgroundColor3 = DARK
+	made.TextColor3 = Color3.new(1, 1, 1)
+	made.Font = Enum.Font.GothamBold
+	made.TextSize = 16
+	made.TextWrapped = true
+	made.Text = text
+	made.Parent = parent
+	return made
+end
+
+local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, closed: () -> ())
+	local camera = workspace.CurrentCamera
+	local ok, rawOwned, rawBuild = pcall(function()
+		return load:InvokeServer()
+	end)
+	local firstBuild = if ok then BuildRules.read(rawBuild) else nil
+	if not camera or not firstBuild or type(rawOwned) ~= "table" then
+		closed()
+		return
+	end
+	local build: BuildRules.Build = firstBuild
+	local owned: { [string]: number } = rawOwned
+	local picked: string? = nil
+	local removing = false
+	local message = ""
+
+	local stage = Instance.new("Model")
+	stage.Name = "BuilderStage"
+	stage.Parent = workspace
+	local screen = Instance.new("Frame")
+	screen.Size = UDim2.fromScale(1, 1)
+	screen.BackgroundTransparency = 1
+	screen.Parent = gui
+
+	local list = Instance.new("ScrollingFrame")
+	list.Size = UDim2.new(0, 210, 1, -20)
+	list.Position = UDim2.fromOffset(10, 10)
+	list.BackgroundTransparency = 1
+	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	list.CanvasSize = UDim2.new()
+	list.Parent = screen
+	Instance.new("UIListLayout").Parent = list
+	local side = Instance.new("Frame")
+	side.AnchorPoint = Vector2.new(1, 0)
+	side.Size = UDim2.new(0, 230, 1, -20)
+	side.Position = UDim2.new(1, -10, 0, 10)
+	side.BackgroundTransparency = 1
+	side.Parent = screen
+	local sideLayout = Instance.new("UIListLayout")
+	sideLayout.Padding = UDim.new(0, 6)
+	sideLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	sideLayout.Parent = side
+	local status = button(side, "", 220)
+	status.AutoButtonColor = false
+	status.TextYAlignment = Enum.TextYAlignment.Top
+	local removeButton = button(side, "Remove a part", 44)
+	local saveButton = button(side, "Save", 44)
+	local closeButton = button(side, "Close", 44)
+	for order, item in { status, removeButton, saveButton, closeButton } do
+		item.LayoutOrder = order
+	end
+
+	local yaw, pitch, distance = math.rad(35), math.rad(-15), 220
+	local function aimCamera()
+		local middle = CFrame.new(STAGE) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
+		camera.CFrame = middle * CFrame.new(0, 0, distance)
+	end
+
+	local partButtons: { [string]: TextButton } = {}
+	local function refresh()
+		stage:ClearAllChildren()
+		local spots = MechLayout.place(build)
+		for index, spot in spots do
+			local block = PartBlock.create(build[index].id, index, spot)
+			block.Anchored = true
+			block.CanCollide = false
+			block.Position += STAGE
+			block.Parent = stage
+		end
+		if picked then
+			for _, free in BuildEdit.freeSnaps(build) do
+				local point = MechLayout.snapPoint(build, spots, free.parent, free.snap)
+				local ball = Instance.new("Part")
+				ball.Shape = Enum.PartType.Ball
+				ball.Size = Vector3.one * 6
+				ball.Position = STAGE + Vector3.new(point.x, point.y, point.z)
+				ball.Anchored = true
+				ball.CanCollide = false
+				ball.Material = Enum.Material.Neon
+				ball.Color = Color3.fromRGB(90, 255, 140)
+				ball:SetAttribute("Parent", free.parent)
+				ball:SetAttribute("Snap", free.snap)
+				ball.Parent = stage
+			end
+		end
+
+		local used: { [string]: number } = {}
+		for _, placed in build do
+			used[placed.id] = (used[placed.id] or 0) + 1
+		end
+		for id, item in partButtons do
+			item.Text = `{Parts.list[id].name} ({(owned[id] or 0) - (used[id] or 0)} left)`
+			item.BackgroundColor3 = if id == picked then PICKED else DARK
+		end
+		removeButton.BackgroundColor3 = if removing then PICKED else DARK
+
+		local problems = BuildRules.problems(build, owned)
+		if #problems == 0 then
+			problems = MechLayout.problems(build)
+		end
+		local lines = { `Power {BuildRules.power(build)}`, `Parts {#build} of {BuildRules.MAX_PARTS}` }
+		table.insert(lines, if #problems == 0 then "Ready to fight" else table.concat(problems, "\n"))
+		table.insert(lines, message)
+		status.Text = table.concat(lines, "\n")
+	end
+
+	local function tap(at: Vector2)
+		local ray = camera:ViewportPointToRay(at.X, at.Y)
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Include
+		params.FilterDescendantsInstances = { stage }
+		local hit = workspace:Raycast(ray.Origin, ray.Direction * 2000, params)
+		if not hit then
+			return
+		end
+		local parent, snap = hit.Instance:GetAttribute("Parent"), hit.Instance:GetAttribute("Snap")
+		local index = hit.Instance:GetAttribute("Index")
+		message = ""
+		if removing and typeof(index) == "number" then
+			build = BuildEdit.remove(build, index)
+		elseif picked and typeof(parent) == "number" and typeof(snap) == "number" then
+			build = BuildEdit.add(build, picked, { parent = parent, snap = snap })
+		end
+		refresh()
+	end
+
+	local ids: { string } = {}
+	for id, part in Parts.list do
+		-- A build always has its one CPU already.
+		if (owned[id] or 0) > 0 and part.kind ~= "Cpu" then
+			table.insert(ids, id)
+		end
+	end
+	table.sort(ids)
+	for _, id in ids do
+		local item = button(list, "", 44)
+		partButtons[id] = item
+		item.Activated:Connect(function()
+			picked = if picked == id then nil else id
+			removing = false
+			refresh()
+		end)
+	end
+
+	local pressedAt: Vector2? = nil
+	local lastAt = Vector2.zero
+	local turned = false
+	ContextActionService:BindActionAtPriority(
+		"BuilderView",
+		function(_, state, input)
+			local at = Vector2.new(input.Position.X, input.Position.Y)
+			if input.UserInputType == Enum.UserInputType.MouseWheel then
+				distance = math.clamp(distance - input.Position.Z * 20, 80, 400)
+				aimCamera()
+			elseif state == Enum.UserInputState.Begin then
+				pressedAt, lastAt, turned = at, at, false
+			elseif state == Enum.UserInputState.Change and pressedAt then
+				turned = turned or (at - pressedAt).Magnitude > TAP_SLOP
+				if turned then
+					yaw -= (at.X - lastAt.X) * 0.008
+					pitch = math.clamp(pitch - (at.Y - lastAt.Y) * 0.008, -1.4, 1.4)
+					aimCamera()
+				end
+				lastAt = at
+			elseif state == Enum.UserInputState.End then
+				if pressedAt and not turned then
+					-- Input positions leave out the top bar, and the camera's don't.
+					tap(at + game:GetService("GuiService"):GetGuiInset())
+				end
+				pressedAt = nil
+			end
+			return Enum.ContextActionResult.Sink
+		end,
+		false,
+		Enum.ContextActionPriority.High.Value,
+		Enum.UserInputType.MouseButton1,
+		Enum.UserInputType.MouseMovement,
+		Enum.UserInputType.MouseWheel,
+		Enum.UserInputType.Touch
+	)
+
+	removeButton.Activated:Connect(function()
+		removing = not removing
+		picked = nil
+		refresh()
+	end)
+	saveButton.Activated:Connect(function()
+		local sent, answer = pcall(function()
+			return save:InvokeServer(build)
+		end)
+		if not sent or type(answer) ~= "table" then
+			message = "Couldn't reach the server. Try again."
+		else
+			message = if #answer == 0 then "Saved" else "Not saved: " .. table.concat(answer, "\n")
+		end
+		if screen.Parent then
+			refresh()
+		end
+	end)
+	closeButton.Activated:Once(function()
+		ContextActionService:UnbindAction("BuilderView")
+		camera.CameraType = Enum.CameraType.Custom
+		stage:Destroy()
+		screen:Destroy()
+		closed()
+	end)
+
+	camera.CameraType = Enum.CameraType.Scriptable
+	aimCamera()
+	refresh()
+end
+
+function Builder.start()
+	local load = assert(ReplicatedStorage:WaitForChild("LoadBuild", math.huge))
+	local save = assert(ReplicatedStorage:WaitForChild("SaveBuild", math.huge))
+	if not load:IsA("RemoteFunction") or not save:IsA("RemoteFunction") then
+		return
+	end
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "Builder"
+	gui.ResetOnSpawn = false
+	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	local start = button(gui, "Build", 44)
+	start.Size = UDim2.fromOffset(110, 44)
+	start.AnchorPoint = Vector2.new(0, 0.5)
+	start.Position = UDim2.new(0, 10, 0.5, 0)
+	start.Activated:Connect(function()
+		start.Visible = false
+		open(gui, load, save, function()
+			start.Visible = true
+		end)
+	end)
+end
+
+return Builder

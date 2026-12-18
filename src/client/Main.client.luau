@@ -6,5 +6,6 @@ print(`{GameConfig.GameName} client started`)
 
 -- Each one waits for something the server may never make, so they can't wait for each other.
 task.spawn(require(script.Parent:WaitForChild("Hud")).start)
+task.spawn(require(script.Parent:WaitForChild("Builder")).start)
 task.spawn(require(script.Parent:WaitForChild("Pilot")).start)
 task.spawn(require(script.Parent:WaitForChild("Trigger")).start)

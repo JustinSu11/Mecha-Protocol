@@ -1,0 +1,51 @@
+--!strict
+-- Changes to a build while a player edits it. Each one returns a new build and leaves the old one alone.
+local BuildRules = require("./BuildRules")
+local Parts = require("./Parts")
+
+local BuildEdit = {}
+
+export type Snap = { parent: number, snap: number }
+
+-- Every spot where another part can still go.
+function BuildEdit.freeSnaps(build: BuildRules.Build): { Snap }
+	local taken: { [string]: boolean } = {}
+	for _, placed in build do
+		taken[`{placed.parent}:{placed.snap}`] = true
+	end
+	local free: { Snap } = {}
+	for parent, placed in build do
+		for snap in Parts.list[placed.id].snaps do
+			if not taken[`{parent}:{snap}`] then
+				table.insert(free, { parent = parent, snap = snap })
+			end
+		end
+	end
+	return free
+end
+
+function BuildEdit.add(build: BuildRules.Build, id: string, at: Snap): BuildRules.Build
+	local changed = table.clone(build)
+	table.insert(changed, { id = id, parent = at.parent, snap = at.snap })
+	return changed
+end
+
+-- Removes a part and everything it was holding. The CPU stays, because every build starts from it.
+function BuildEdit.remove(build: BuildRules.Build, index: number): BuildRules.Build
+	if index == 1 then
+		return build
+	end
+	local changed: BuildRules.Build = {}
+	-- Where each kept part ended up. Parents come first, so theirs is always known already.
+	local movedTo: { [number]: number } = {}
+	for old, placed in build do
+		local parent = if placed.parent then movedTo[placed.parent] else nil
+		if old == 1 or (old ~= index and parent) then
+			table.insert(changed, { id = placed.id, parent = parent, snap = placed.snap })
+			movedTo[old] = #changed
+		end
+	end
+	return changed
+end
+
+return BuildEdit
