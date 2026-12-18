@@ -195,24 +195,7 @@ Confirmed `cee4c28` through Rojo in #225. The approval covered this sync. No con
 
 [All six lifts and the zoom passed](https://github.com/JustinSu11/Mecha-Protocol/pull/269). All 59 old openings are closed in the three local kits. See the [16 and 32 slot baseline](https://github.com/JustinSu11/Mecha-Protocol/pull/268).
 
-**Some distant structures still arrive in view as the frost lifts.** The 16-slot desktop yard and a 32-slot phone view both showed changes even after clearing. On the A06 layout the second 32-slot swap changed about 2.36% of the sampled view after clearing. No incoming piece within 800 studs reached a sampled sightline during thaw.
-
-I ran two real breaks per setup on `6316833`. After recording arrivals I replayed the shapes in order through Airlock 01 on a 192×108 desktop grid and a 192×92 phone grid. The late totals use transparency at arrival. The next two columns count pieces becoming the nearest surface on a ray, using transparency at the next rendered frame. This estimates changes in geometry, including non-query art. I can't tell how many a player would notice.
-
-| Slots and sky | Worst server frame | Parts during or after thaw | In view | Of those, after clear | Largest change in one frame |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 16 PC, Rust Sunset | 69.40 ms | 4,317 | 19 | 17 | .039% |
-| 16 PC, Floodlit Night | 60.48 ms | 3,972 | 33 | 29 | .053% |
-| 32 PC, Floodlit Night | 45.85 ms | 1,191 | 49 | 0 | .207% |
-| 32 PC, Clear | 40.98 ms | 1,960 | 67 | 0 | .371% |
-| 32 A06, Floodlit Night | 48.99 ms | 1,517 | 85 | 0 | .226% |
-| 32 A06, Clear | 37.08 ms | 13,311 | 375 | 245 | .861% |
-
-All server checks passed. The windows remained solid and cleared to .71 both times in each yard. All six client checks failed only the late-arrival check. The layouts ultimately reached their full counts. The 16-slot yard has different terrain and scenery, so this comparison can't isolate slot count.
-
-The A06 was Studio emulation. My first phone replay used the wrong height for the field of view, so I discarded it. On the repeat I used the 799×359 full display, the 705×338 safe area and a 47 px left inset. The projection and reverse ray checks agreed to .001 px. On Clear the nearest late piece after clearing was a Roadblock slope 1,068 studs away. 151 of the 245 pieces wouldn't have been found by ordinary physics queries.
-
-**Please set `FROSTED = 0`** as in [the opaque comparison](https://github.com/JustinSu11/Mecha-Protocol/pull/291). For a player still in a lock, I'd also try keeping a local cover for 150 ms without new Layout parts after the server starts the thaw. Cap the extra wait at 1.25 s and clear it immediately on leaving the lock. Replaying this rule over the six arrival logs would have covered every observed change, adding .22 to 1.10 s. The largest gap between batches was 44 ms. This is a timing estimate. I'll repeat both yards on your fix.
+[The pre-fix airlock comparison](https://github.com/JustinSu11/Mecha-Protocol/pull/298) used `6316833`. The late arrivals were distant. On one landscape A06 swap, 245 pieces changed the sampled view after the pane cleared. I see #297 uses an opaque pane and local covers for .5 to 3 s. I'll check how the covers take over, fade and clear on each device.
 
 ### 35 and 37. Map budget
 
@@ -256,22 +239,19 @@ ok   map/small/ScrapSleeve24.glb: 92 triangles, 1 meshes
 - Hiding Detail leaves 296, 292, 288 and 292 triangles in grade order. Across 72 angles per wheel at 250 studs, the worst outline overlap with its own detailed version was 96.78%. The distance code passed 40 offline checks. At 1,200 studs the plain and double tires can still look alike almost hub-on. I'll check them on a moving rig before judging recognition.
 - [Wheel checks and budget](https://github.com/JustinSu11/Mecha-Protocol/pull/279). All four matched the roster and passed the model limits. These wheels take 18 distinct meshes across 21 placements, three over their share.
 
-### 34 and 42. Two frames with the same base
+### 34 and 42. Shared frames and hip sleeves with 32 mechs
 
-**The original 575 estimate is now 578 unique meshes including those three extra wheel pieces.** JunkFrame and ForbiddenFrame now reuse the exact same clamping jaws, cross axle and pressure wedges. That's eight distinct geometries across eleven placements. I chose to keep Null Frame's exterior, change Scrap Frame's four posts to orange jaws and give it a sloped deck and grille. [The sheet](https://github.com/JustinSu11/Mecha-Protocol/pull/293) compares both with the old samples. The 578 estimate assumes we rebuild ForbiddenWheel on the new Off-roader. Keeping the older prototype would take that to 580.
+**I'd keep both changes.** In six Play Solo sessions, I loaded the same 32 scripted mechs on the same two layouts at 1365×768. Each mech had 28 frames and four of each wheel, leg and cannon. Eight kept Detail and 24 dropped it. I repeated in reverse order. Each value averages two 120-frame run medians after 36 warm-up frames. No combat in this test.
 
-Both keep their 20-stud mounting cube and reach all six face centers. Hiding Detail leaves 100 triangles on each. Across 72 views per model at 250 studs, the worst overlap with its own detailed outline was 99.18% on Scrap and 96.79% on Null. These are local Blender prototypes. I'll check them in the 32-mech scene before expanding to more parts.
+| Art | Unique meshes | Visible model triangles | Floodlit Night ms | Clear ms |
+| --- | ---: | ---: | ---: | ---: |
+| Earlier samples | 57 | 622,400 | 27.94 | 28.11 |
+| [Shared frames](https://github.com/JustinSu11/Mecha-Protocol/pull/293) | 54 | 598,208 | 26.89 | 26.59 |
+| Frames and [hip sleeves](https://github.com/JustinSu11/Mecha-Protocol/pull/286) | 54 | 587,328 | 26.68 | 26.09 |
 
-```text
-ok   parts/ForbiddenFrame.glb: 692 triangles, 6 meshes
-ok   parts/JunkFrame.glb: 884 triangles, 5 meshes
+All 128 sleeves stayed on the body through the two test poses. The thighs turned separately. The full scene with both changes still rendered 1.31–1.32 million triangles and averaged 37–38 fps in the wide view. The sleeve change alone was small enough to go either way on a single run. Keep further conversion on hold pending the phone test. The projected roster remains at 578 meshes if ForbiddenWheel reuses the new Off-roader, 580 with its old shape.
 
-2 models checked, 0 over a limit or unusable.
-```
-
-### 34. 32 animated mechs
-
-[Studio timings for 16 and 32 slots](https://github.com/JustinSu11/Mecha-Protocol/pull/268). Moving rigs alone took 20.06 ms for 607,042 triangles. In the wide view both arenas went over a million, at 36–39 fps. Keep the wider conversion on hold while we test cheaper distance models. The 250 / 225 switch passed walking, cloaking and recovery.
+The fixture's initial request to stream the center returned an error on each run. Both layouts still reached 100% coverage before sampling. Repeating the request after measurement worked on the three return runs. Each run used the same `ab4cda9` benchmark code and the locally loaded Blender samples. [Previous yard comparison](https://github.com/JustinSu11/Mecha-Protocol/pull/268).
 
 ### 38 and 31. Drops and air steering
 
