@@ -18,6 +18,9 @@ export type Part = {
 	-- Movement parts only: top speed in studs per second, and how much weight it carries without slowing down.
 	speed: number?,
 	carry: number?,
+	-- Parts made for hitting: damage per stud per second of a collision, and the share of it they take themselves.
+	impact: number?,
+	recoil: number?,
 	mount: Face?,
 	snaps: { Point },
 }
@@ -67,6 +70,8 @@ local list: { [string]: Part } = {
 		health = 500,
 		weight = 35,
 		size = { 24, 16, 8 },
+		impact = 3,
+		recoil = 0.1,
 		mount = "Back",
 		snaps = {},
 	},
@@ -209,6 +214,8 @@ local list: { [string]: Part } = {
 		health = 250,
 		weight = 15,
 		size = { 4, 12, 44 },
+		impact = 5,
+		recoil = 0.1,
 		mount = "Back",
 		snaps = {},
 	},
