@@ -14,7 +14,12 @@ local function arrange()
 	if not camera then
 		return
 	end
+	-- Asking for the button of an action that isn't bound logs a warning.
+	local bound = ContextActionService:GetAllBoundActionInfo()
 	for name in TouchLayout.spots(0) do
+		if not bound[name] then
+			continue
+		end
 		local button = ContextActionService:GetButton(name)
 		local frame = button and button.Parent
 		if not button or not button:IsA("GuiObject") or not frame or not frame:IsA("GuiObject") then
