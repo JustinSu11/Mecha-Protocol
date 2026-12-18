@@ -11,7 +11,7 @@ local function fly(start: number, speed: number, rise: number, burn: number, sec
 	local y, highest, fastest, last = start, start, 0, start
 	local allowance = SpeedLimit.new()
 	for tick = 1, math.round(seconds / STEP) do
-		local goal, pull = Flight.vertical(speed, if tick * STEP <= burn then rise else 0, GRAVITY)
+		local goal, pull = Flight.vertical(speed, if tick * STEP <= burn then rise else 0, GRAVITY, STEP)
 		speed -= GRAVITY * STEP
 		speed += math.clamp(goal - speed, -pull * STEP, pull * STEP)
 		y += speed * STEP
@@ -35,6 +35,19 @@ end
 -- Letting go drops it, but never so fast that it could fall through the ground.
 local _, _, highest, fastest = fly(1500, 0, 60, 2, 12)
 assert(highest < 1700 and fastest > 190 and fastest < 205, `It fell at {fastest}`)
+-- Physics runs in small steps between frames, so a slow device has to brake before the frame that would go too fast.
+for _, frame in { 1 / 60, 1 / 30, 1 / 15 } do
+	local speed, worst = 0, 0
+	for _ = 1, math.round(4 / frame) do
+		local goal, pull = Flight.vertical(speed, 0, GRAVITY, frame)
+		for _ = 1, math.round(frame / STEP) do
+			speed -= GRAVITY * STEP
+			speed += math.clamp(goal - speed, -pull * STEP, pull * STEP)
+			worst = math.max(worst, -speed)
+		end
+	end
+	assert(worst > 195 and worst <= 200 + 1e-6, `It fell at {worst} with {1 / frame} frames a second`)
+end
 -- Without boost a jump is the same as before.
 local _, _, jumped = fly(0, 140, 0, 0, 1)
 assert(math.abs(jumped - 140 ^ 2 / (2 * GRAVITY)) < 2, `It jumped {jumped} studs`)

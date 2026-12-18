@@ -26,4 +26,16 @@ assert(length > 319, "The camera didn't come back")
 -- A wall that nothing warned about still wins, and zooming in is never delayed.
 assert(CameraBoom.next(320, 320, 50, {}, STEP) == 50)
 assert(CameraBoom.next(320, 200, 320, {}, STEP) == 200)
+
+-- At the end of a lift ride, Roblox's camera snapped from 113.6 to 1.1 studs while the shaft was clear for 145.
+local zoom = 200
+length = 75.4
+for _, distance in { 113.6, 1.1, 79, 1.1, 200 } do
+	zoom = CameraBoom.zoom(zoom, distance, 140, true)
+	local new = CameraBoom.next(length, zoom, 145, {}, STEP)
+	assert(zoom == 200 and new >= length, "The camera jumped into the mech on the lift")
+	length = new
+end
+assert(CameraBoom.zoom(200, 1.1, 140, false) == 140, "Closer than the closest zoom is never the player's choice")
+assert(CameraBoom.zoom(300, 200, 140, false) == 200 and CameraBoom.zoom(200, 300, 140, true) == 300)
 print("ok: the camera glides past scrap and never goes behind it")
