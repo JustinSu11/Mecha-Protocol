@@ -88,7 +88,7 @@ The lobby is one giant connected mech hangar, built as a ring around the arena. 
 
 **Building only works while the mech is docked.** Each player has their own hangar dock. Adding, removing, moving or painting parts is only possible while the mech is parked there. Once it leaves, the builder is locked until the mech comes back. Repairing in a match is not building: it only restores parts the mech started the match with.
 
-**A mech can't leave its dock unless it's valid.** The dock stays locked until the mech passes the three validity checks, uses only parts the player owns and is within the size and part limits, and the builder shows what is missing. The server runs the check, so every mech walking around the hangar, practice arena or airlocks is already valid. Pilots can always unplug from the rig and leave the dock on foot.
+**A mech can't leave its dock unless it's valid.** The dock stays locked until the mech passes the three validity checks, uses only parts the player owns and is within the size and part limits, and the builder shows what is missing. The server runs the check, so every mech walking around the hangar, practice arena or airlocks is already valid. Pilots can always unplug from the rig and leave the dock on foot, except during a match. Unplugging sends the mech back to its dock.
 
 **Weapons only work in the arena and the practice arenas.** Everywhere else, including the hangar, airlocks and elevator, they are disabled: they can't fire, and ramming does no damage. The server enforces this by where the mech is, so a cheating player can't turn weapons back on.
 
@@ -154,6 +154,7 @@ The airlock and the arena are in the same server, so the server simply moves the
 - `SoloYard.SpawnPoints` holds one model per spawn point. Each model has two anchored parts: `Platform`, placed where it sits when raised, and `Hatch`, the lid over its shaft.
 - Each airlock model has an anchored part named `Platform` as its floor, and one named `HangarDoor` that closes it off from the hangar. Place the door where it sits when open. The code lowers it by its own height to close it.
 - A spawn point's `Platform` is at least as wide and as long as an airlock's. Both face the way the squad should look.
+- `SoloYard.HangarRing.Docks` holds one model per dock, with two anchored parts: `Rig`, where the pilot stands, and `MechSpot`, the floor under the mech. `BuilderControls.BuildHere` is where the pilot opens the builder.
 - Each shaft is at least 160 studs deep, so a sunk mech is out of sight.
 
 **Levels:** each level runs as its own Roblox server, and the elevator ride covers the teleport. That keeps three arenas of mechs from sharing one server, and lets each level run as many copies as it needs. Squads travel together.

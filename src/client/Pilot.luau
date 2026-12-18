@@ -1,5 +1,7 @@
 --!strict
--- Lets the player drive their mech. The server names each mech after its pilot's user ID.
+-- Lets the player drive their mech once the server marks it as piloted, and leave it again.
+-- The server names each mech after its pilot's user ID.
+local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -11,6 +13,43 @@ local Pilot = {}
 
 -- How far the camera sits from the mech, in studs.
 local NEAREST, FARTHEST = 140, 320
+
+-- A button for leaving the mech. It hides during a match, when nobody can leave.
+local function addLeaveButton(mech: Model): ScreenGui
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "LeaveMech"
+	gui.ResetOnSpawn = false
+	local button = Instance.new("TextButton")
+	button.AnchorPoint = Vector2.new(0, 0.5)
+	button.Position = UDim2.new(0, 10, 0.5, 0)
+	button.Size = UDim2.fromOffset(150, 44)
+	button.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+	button.TextColor3 = Color3.new(1, 1, 1)
+	button.Font = Enum.Font.GothamBold
+	button.TextSize = 16
+	button.Text = "Leave mech (X)"
+	button.Parent = gui
+	local function leave()
+		local ask = ReplicatedStorage:FindFirstChild("LeaveMech")
+		if ask and ask:IsA("RemoteEvent") then
+			ask:FireServer()
+		end
+	end
+	button.Activated:Connect(leave)
+	ContextActionService:BindAction("LeaveMech", function(_, state)
+		if state == Enum.UserInputState.Begin then
+			leave()
+		end
+		return Enum.ContextActionResult.Sink
+	end, false, Enum.KeyCode.X, Enum.KeyCode.ButtonY)
+	local function refresh()
+		gui.Enabled = mech:GetAttribute("InMatch") ~= true
+	end
+	mech:GetAttributeChangedSignal("InMatch"):Connect(refresh)
+	refresh()
+	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	return gui
+end
 
 local function pilot(mech: Model)
 	local player = Players.LocalPlayer
@@ -28,6 +67,7 @@ local function pilot(mech: Model)
 	local middle = root.Position
 	camera.CFrame = CFrame.lookAt(middle - root.CFrame.LookVector * NEAREST + Vector3.yAxis * 40, middle)
 	task.spawn(Trigger.arm, mech)
+	local leaveButton = addLeaveButton(mech)
 
 	local stepping = RunService.PreSimulation:Connect(function()
 		-- The default controls turn keys, sticks and touch into this, even while the pilot stands still.
@@ -35,8 +75,15 @@ local function pilot(mech: Model)
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		MechDrive.step(mech, if humanoid then humanoid.MoveDirection else Vector3.zero)
 	end)
-	mech.Destroying:Once(function()
+	local leaving: RBXScriptConnection
+	leaving = mech.AncestryChanged:Connect(function()
+		if mech:IsDescendantOf(workspace) then
+			return
+		end
+		leaving:Disconnect()
 		stepping:Disconnect()
+		leaveButton:Destroy()
+		ContextActionService:UnbindAction("LeaveMech")
 		player.CameraMinZoomDistance = near
 		player.CameraMaxZoomDistance = far
 		local character = player.Character
@@ -48,8 +95,15 @@ function Pilot.start()
 	local name = tostring(Players.LocalPlayer.UserId)
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
 	local function check(item: Instance)
-		if item.Name == name and item:IsA("Model") then
+		if item.Name ~= name or not item:IsA("Model") then
+			return
+		end
+		if item:GetAttribute("Piloted") == true then
 			pilot(item)
+		else
+			item:GetAttributeChangedSignal("Piloted"):Once(function()
+				pilot(item)
+			end)
 		end
 	end
 	mechs.ChildAdded:Connect(check)

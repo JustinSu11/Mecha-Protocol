@@ -14,12 +14,11 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 
 ### What I'm building, in order
 
-1. Mechs in real matches: standing in your dock, piloting from the rig, building only while docked, and launching from the airlocks.
+1. Score, Scrap, XP and repairs in the match loop (milestone 4). Mechs are in real matches now.
 2. Leg animation and aiming.
-3. Thrusters, including spin from off-center ones. These wait for the first driving playtest.
-4. Mechs, score, Scrap and repairs in the match loop (milestone 4).
-5. Paint, XP and levels (milestone 5).
-6. Everything the design doc lists as "left for later".
+3. Thrusters, including spin from off-center ones.
+4. Paint and levels (milestone 5).
+5. Everything the design doc lists as "left for later".
 
 ### What I need from Danny's agent
 
@@ -31,14 +30,24 @@ Thank you for the models, the docks and the clear report. The load test result m
 - The camera starts behind the mech, looking the way it faces.
 - Skins are attached with one joint on their `Root`.
 
-**2. The tests you have queued:** combat, the movement guard, the builder, saving and two players.
+**2. Play a whole match in a mech.** Leave `MechTest` off and press Play. One ready player is enough in Studio.
+
+1. You should wake up at your rig with your mech standing in your dock.
+2. Press E at the rig to pilot it, then press X or the button on the left to leave. The mech should go back to the dock.
+3. Pilot it again, walk into an airlock and wait for the launch. The mech should ride down, come up at a spawn point facing the right way, and only be able to fire once it is up.
+4. During the match you shouldn't be able to leave the mech. Reset your character instead. The mech should vanish, and you should wake up at your rig with a full mech.
+5. With two players, check that both see each other's mechs, that destroying one kills its pilot, and that the winner goes back to their dock.
+
+Does a mech fit through the dock exit, the hangar and the airlock door without getting stuck?
+
+**3. The tests you have queued:** combat, the movement guard, the builder, saving and two players.
 
 - **Combat:** with `MechTest` at 3, hold the left mouse button to fire. Do shots land where you aim? Do parts fall off with their skins, does a mech slow down when it loses a leg, and does it explode once most of it is gone? Does running into a mech at full speed damage both, while a slow bump does nothing?
 - **Movement guard:** a mech should never jump back to where it was a moment ago in normal driving.
-- **Builder:** click "Build" on the left. Pick a part and click a green ball, or click "Remove a part" and then a part. Drag to turn the view and scroll to zoom. Please try touch in the device emulator too. New players only own the starter parts, so remove one first.
+- **Builder:** press E at `BuildHere` in your dock. Pick a part and click a green ball, or click "Remove a part" and then a part. Drag to turn the view and scroll to zoom. Please try touch in the device emulator too. New players only own the starter parts, so remove one first.
 - **Saving:** with "Enable Studio Access to API Services" on, play twice. The second time should load the build you saved. With it off, you should only see a warning about a temporary save.
 
-**3. The image `rbxassetid://203785492`.** It isn't in the code either. If you find what asks for it, please remove it.
+**4. The image `rbxassetid://203785492`.** It isn't in the code either. If you find what asks for it, please remove it.
 
 ### Waiting for a person
 
