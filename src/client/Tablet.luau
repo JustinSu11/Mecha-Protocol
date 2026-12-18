@@ -273,6 +273,14 @@ function Tablet.start()
 	local session = 0
 	-- Takes copied builds while the tablet is open over the builder.
 	local giveBuilder: ((BuildRules.Build) -> ())? = nil
+	local function isOnFoot(): boolean
+		local camera, character = workspace.CurrentCamera, player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		return camera ~= nil
+			and humanoid ~= nil
+			and camera.CameraSubject == humanoid
+			and camera.CameraType ~= Enum.CameraType.Scriptable
+	end
 	local function close()
 		panel.Visible = false
 		giveBuilder = nil
@@ -441,6 +449,11 @@ function Tablet.start()
 			if asked ~= session then
 				return
 			end
+			-- The check below only runs a few times a second, and the answer can come first.
+			if not give and not isOnFoot() then
+				close()
+				return
+			end
 			if build and give then
 				close()
 				give(build)
@@ -517,13 +530,7 @@ function Tablet.start()
 	local turn = 0
 	while true do
 		local step = task.wait(0.05)
-		local camera = workspace.CurrentCamera
-		local character = player.Character
-		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-		local onFoot = camera ~= nil
-			and humanoid ~= nil
-			and camera.CameraSubject == humanoid
-			and camera.CameraType ~= Enum.CameraType.Scriptable
+		local onFoot = isOnFoot()
 		openButton.Visible = onFoot and not panel.Visible
 		if panel.Visible and not onFoot and not giveBuilder then
 			close()
