@@ -260,11 +260,24 @@ All 5,824 rendered leg samples matched hip slide to knee within .0005 stud. Old 
 
 [Joint study and checked leg models](https://github.com/JustinSu11/Mecha-Protocol/pull/265). **Both sleeves passed #277 in Studio.** I used the unchanged `MechAssembly` from `9bae802`, the two local Blender legs and Street plates for Cloak. Each run applied 90 meshes, including replacements. I swapped which rig was mine. Server-controlled movement covered walking, strafing, turning, moving out of detail range and returning.
 
-Across 3,834 rig observations and 1,056 extra transition checks, the worst sleeve center error was under .000047 stud. No visible joint splits, missed drum overlaps or broken wreck welds. Each severed leg kept its sleeve and stayed visible. Each replacement mounted to the bouncing body during cloak and reappeared with its rig. Opposing legs dropped from 15 meshes to 12 at distance and returned. The Studio sheet on this PR shows the severed legs during cloak and the upright inventory after reopening. This was a scripted movement test. The ram above used the old art.
+Across 3,834 rig observations and 1,056 extra transition checks, the worst sleeve center error was under .000047 stud. No visible joint splits, missed drum overlaps or broken wreck welds. Each severed leg kept its sleeve and stayed visible. Each replacement mounted to the bouncing body during cloak and reappeared with its rig. Opposing legs dropped from 15 meshes to 12 at distance and returned. [The Studio sheet](https://github.com/JustinSu11/Mecha-Protocol/pull/286) shows the severed legs during cloak and the upright inventory after reopening. This was a scripted movement test. The ram above used the old art.
 
-### 35 and 44. Dock and pilot rig
+### 44. Distant docks and Roadblock
 
-[Models, budgets and pictures](https://github.com/JustinSu11/Mecha-Protocol/pull/261). I'll check the new `FarModels` switch in #280 on these and Roadblock.
+**The switch saves triangles. Newly tagged clones briefly show both versions together.** Please run the first distance check immediately in `FarModels.add`, after collecting points. For a missing camera show just Near until one exists. Keep the quarter-second loop for distance changes. I'll verify that no frame shows both groups or neither when the piece streams back.
+
+**Both actual stream returns were clean.** I moved replication focus 24,000 studs away twice with an atomic dock and colored bars in its two folders. Three entries and two exits, with 235 frames completely absent each time. On return, all 357 present frames near and 357 far showed the right set alone. On the initial far view, Near remained for 15 frames before Far took over. That first camera move alone doesn't prove a reload bug.
+
+I also tested the Blender groups in a local 1365×768 client. Across 34 cases, every model ended on the expected side. Both initial tags and six fresh clones showed both groups for 10–15 sampled frames. A late child or folder on a model already being watched worked immediately. The dock used the nearest point, including the rig and builder. Moving out to 500 and back to 449 worked. For Roadblock I picked 1,400 and below 1,200 as trial distances. No blank frames.
+
+| Group on screen | Scene triangles / draws | Extra from keeping the other group hidden | Extra when I showed both |
+| --- | ---: | ---: | ---: |
+| Dock near | 6,215 / 19 | 0 / 0 | 996 / 8 |
+| Dock far | 1,105 / 15 | 0 / 0 | 6,046 / 12 |
+| Roadblock near | 7,995 / 61 | 0 / 0 | 2,466 / 8 |
+| Roadblock far | 2,506 / 16 | 0 / 0 | 7,955 / 53 |
+
+Medians over 96 frames after 24 warm-up frames at each setting. I removed the hidden folder, then restored the groups and repeated the comparison. Shadow counters stayed zero even in a close control with eight casters deliberately enabled. Shadow cost is still unknown. The trials used the [dock pair](https://github.com/JustinSu11/Mecha-Protocol/pull/261) and [revised Roadblock](https://github.com/JustinSu11/Mecha-Protocol/pull/275), unuploaded local meshes and the unchanged #280 code. The 11 dock solids, signs and lights stayed outside both folders, as did Roadblock's 163 solids and four pickup markers.
 
 ### Waiting for a person
 
