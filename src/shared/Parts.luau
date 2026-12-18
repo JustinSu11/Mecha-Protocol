@@ -1,6 +1,8 @@
 --!strict
 -- Every mech part and its stats. Sizes are in studs: width, height, depth.
 -- A part joins its parent at its mount, and other parts join it at its snaps.
+local Grades = require("./Grades")
+
 local Parts = {}
 
 export type Face = "Top" | "Bottom" | "Left" | "Right" | "Front" | "Back"
@@ -38,6 +40,7 @@ local function at(face: Face, shift: number?): Point
 	return { face = face, shift = shift or 0 }
 end
 
+-- The Junk-Grade parts. The higher grades are made from these below.
 local list: { [string]: Part } = {
 	JunkCpu = {
 		name = "Rattlebrain",
@@ -279,6 +282,39 @@ local list: { [string]: Part } = {
 	},
 }
 
+-- What each part does, whatever its grade, such as "Cannon" for MilitaryCannon.
+local jobs: { [string]: string } = {}
+
+-- Higher grades keep the size, weight and speed, so a better part fits where the old one was.
+local function improve(junk: Part, grade: number, name: string): Part
+	local strength = 1 + Grades.STEP * (grade - 1)
+	local part = table.clone(junk)
+	part.name = name
+	part.grade = grade
+	part.power = math.round(junk.power * strength)
+	part.health = math.round(junk.health * strength)
+	part.carry = if junk.carry then junk.carry * strength else nil
+	part.impact = if junk.impact then junk.impact * strength else nil
+	part.thrust = if junk.thrust then junk.thrust * strength else nil
+	if junk.gun then
+		local gun = table.clone(junk.gun)
+		gun.damage *= strength
+		part.gun = gun
+	end
+	return part
+end
+
+for job, names in Grades.parts do
+	local junk = list[`Junk{job}`]
+	jobs[`Junk{job}`] = job
+	for index, name in names do
+		local id = `{Grades.names[index + 1]}{job}`
+		list[id] = improve(junk, index + 1, name)
+		jobs[id] = job
+	end
+end
+
 Parts.list = list
+Parts.jobs = jobs
 
 return Parts

@@ -48,7 +48,8 @@ end
 -- The model is only a skin. The block is what gets hit.
 local function addSkin(id: string, block: BasePart, coat: Paint.Coat?)
 	local models = ReplicatedStorage:FindFirstChild("PartModels")
-	local template = models and models:FindFirstChild(id)
+	-- A part without its own model yet borrows the Junk one.
+	local template = models and (models:FindFirstChild(id) or models:FindFirstChild(`Junk{Parts.jobs[id]}`))
 	if not template or not template:IsA("Model") then
 		return
 	end
