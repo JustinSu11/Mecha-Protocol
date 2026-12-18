@@ -67,10 +67,12 @@ function Hud.start()
 		if typeof(crates) ~= "string" then
 			return nil
 		end
+		local feats = player:GetAttribute("EarnedFeats")
 		return {
 			scrap = number(player, "EarnedScrap"),
 			xp = number(player, "EarnedXP"),
 			crates = if crates == "" then {} else string.split(crates, " "),
+			feats = if typeof(feats) == "string" and feats ~= "" then string.split(feats, " ") else {},
 		}
 	end
 

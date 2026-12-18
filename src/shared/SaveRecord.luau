@@ -18,6 +18,9 @@ export type Save = {
 	-- How many unopened crates of each kind the player has.
 	crates: { [string]: number },
 	drops: Drops,
+	-- What the player did in matches, and the achievements they got for it. See Achievements.
+	feats: { [string]: number },
+	achieved: { [string]: number },
 }
 -- Progress toward the next crates. See CrateDrops on the server.
 export type Drops = { fights: number, dry: number, day: number, week: number, weekFights: number }
@@ -27,7 +30,8 @@ export type Record = { save: Save, lock: Lock? }
 
 -- Version 2 added scrap and xp. Version 3 added paint to the parts of a build.
 -- Version 4 added level. Version 5 added crates and drops.
-local VERSION = 5
+-- Version 6 added feats and achieved.
+local VERSION = 6
 -- A server that crashed never releases its lock. After this many seconds without a refresh, it no longer counts.
 local LOCK_EXPIRES = 300
 
@@ -46,6 +50,8 @@ local function fresh(): Save
 		level = 1,
 		crates = {},
 		drops = noDrops(),
+		feats = {},
+		achieved = {},
 	}
 end
 
@@ -97,6 +103,11 @@ local function readSave(raw: unknown): Save?
 	local level = if version < 4 then 1 else data.level
 	local crates = if version < 5 then {} else readCounts(data.crates)
 	local drops = if version < 5 then noDrops() else readDrops(data.drops)
+	local feats = if version < 6 then {} else readCounts(data.feats)
+	local achieved = if version < 6 then {} else readCounts(data.achieved)
+	if not feats or not achieved then
+		return nil
+	end
 	if not owned or not crates or not drops or type(builds) ~= "table" or type(selected) ~= "number" then
 		return nil
 	end
@@ -116,6 +127,8 @@ local function readSave(raw: unknown): Save?
 		level = level,
 		crates = crates,
 		drops = drops,
+		feats = feats,
+		achieved = achieved,
 	}
 	for _, stored in builds :: { [unknown]: unknown } do
 		local build = BuildRules.read(stored)

@@ -1,11 +1,13 @@
 --!strict
 -- Keeps count of what each mech does in a match, and shows its score to its pilot.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Achievements = require(ReplicatedStorage.Shared.Achievements)
 local Rewards = require(ReplicatedStorage.Shared.Rewards)
 
 local Fights = {}
 
 local fights: { [Model]: Rewards.Fight } = {}
+local kills: { [Model]: { Achievements.Kill } } = {}
 
 local function show(mech: Model, fight: Rewards.Fight)
 	mech:SetAttribute("Score", Rewards.score(fight))
@@ -18,11 +20,12 @@ function Fights.begin(mech: Model)
 	assert(typeof(power) == "number", "Missing mech attribute Power")
 	local fight: Rewards.Fight = { power = power, damage = 0, targetPower = {}, squadsBeaten = 0, won = false }
 	fights[mech] = fight
+	kills[mech] = {}
 	show(mech, fight)
 end
 
 -- `destroyed` is the full Power of the target, if this hit destroyed it.
-function Fights.record(attacker: Model, dealt: number, destroyed: number?)
+function Fights.record(attacker: Model, dealt: number, means: Achievements.Means, destroyed: number?)
 	local fight = fights[attacker]
 	if not fight then
 		return
@@ -30,6 +33,7 @@ function Fights.record(attacker: Model, dealt: number, destroyed: number?)
 	fight.damage += dealt
 	if destroyed then
 		table.insert(fight.targetPower, destroyed)
+		table.insert(kills[attacker], { targetPower = destroyed, means = means })
 	end
 	show(attacker, fight)
 end
@@ -56,9 +60,16 @@ function Fights.payout(mech: Model, squadsBeaten: number, won: boolean): Rewards
 	return Rewards.payout(fight)
 end
 
+-- What the mech did, for its player's achievements.
+function Fights.feats(mech: Model, won: boolean): Achievements.Match?
+	local fight = fights[mech]
+	return if fight then { power = fight.power, damage = fight.damage, kills = kills[mech], won = won } else nil
+end
+
 -- Forgets the last match.
 function Fights.clear()
 	table.clear(fights)
+	table.clear(kills)
 end
 
 return Fights
