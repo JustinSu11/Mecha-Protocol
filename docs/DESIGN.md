@@ -26,7 +26,7 @@ The table ties each system to the story. These are first ideas to change freely.
 | -------------- | --------------------------------------------------------------------------------------------------------------- |
 | Starter kit    | The few working pieces a new prisoner is handed                                                                 |
 | Scrap          | What the yard runs on. Prisoners trade it for parts                                                             |
-| Match          | A fight announced over the yard's loudspeakers                                                                  |
+| Match          | A fight announced on every prisoner's screen                                                                    |
 | Squads         | Prisoners who agreed to watch each other's backs                                                                |
 | Hangar ring    | The prison block around the yard, where prisoners live and build                                                |
 | Airlock | The point of no return. The platform sinks under the yard, shuffles the prisoners and lifts them into the fight |
@@ -219,6 +219,8 @@ Every screen looks like yard equipment: issued by the prison, stamped out of ste
 ### The arena
 
 The arena is a scrapyard wasteland inside the hangar ring. Scrap is everywhere, from ground litter that mechs stomp through to heaps taller than they are. It is rebuilt from modules for every match, so a small set of pieces gives a huge number of maps.
+
+**Not there yet: the whole arena has to change, not only the middle.** Justin asked for "different modules at different places so that it feels like a new map each time". Today only the 16 slots in the center change, about a third of the ground. The outer belt is the same every match, and squads now come up there too. Next step: let modules fill the belt as well, as far as the load test allows.
 
 **How a map is built**
 
@@ -463,7 +465,7 @@ Movement parts come ready-made. A player snaps on a whole leg or wheel, and it a
 
 Two utility parts support movement:
 
-- **Thrusters** push in the direction they face for as long as the player holds the boost key, for speed, jumps and harder rams. They don't allow flying.
+- **Thrusters** push in the direction they face for as long as the player holds the boost key, for speed, jumps and harder rams. They don't allow flying, which is Claude's choice and not Justin's.
 - **Hover stabilizers** reduce a hover mech's drift and tilt. They also resist spinning, so a spinner build leaves them off.
 
 Starting values for drift: a mech on nothing but hover pads speeds up, stops and resists a push with 40% of the usual force, or 70% with a stabilizer. Tracks have about 143%, so the same push moves them 30% less.
@@ -560,7 +562,7 @@ Scrap lies around the arena for players to loot. During a match, they choose bet
 - **The server decides** every pickup, repair and payout.
 - **Practice arenas have no Scrap**, so it can't be farmed.
 
-**Starting guesses to tune in playtests:** the mech has to stand still to repair, and moving or taking damage interrupts it. Damaged parts are repaired before broken-off ones.
+**Starting guesses to tune in playtests:** the mech has to stand still to repair, and moving or taking damage interrupts it. Justin only said that a repair can be interrupted. Standing still is Claude's choice. Damaged parts are repaired before broken-off ones.
 
 A repair restores 40 HP a second and costs 40 Scrap for every 100 HP, or 80 for parts that broke off. Every part that came off has to be rebuilt from nothing. A match holds 480 Scrap for each mech in it, and walking up to a pile picks it up.
 
