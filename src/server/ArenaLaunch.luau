@@ -53,6 +53,17 @@ local function depth(yard: Model): number
 	return value
 end
 
+-- Where a mech rides on its platform. Squads stand side by side, `spacing` studs apart, facing forward.
+local function laneOf(source: BasePart, model: Model, lane: number, lanes: number, spacing: number): CFrame
+	local pivot = model:GetPivot()
+	local box = model:GetBoundingBox()
+	-- A mech's pivot doesn't have to be in its middle.
+	local middle = pivot:PointToObjectSpace(box.Position)
+	local height = home(source):PointToObjectSpace(pivot.Position).Y
+	local across = (lane - (lanes + 1) / 2) * spacing
+	return CFrame.new(across - middle.X, height, -middle.Z)
+end
+
 -- The ready check uses this too, so a squad that counts as ready always passes the launch checks.
 function Launch.isAboard(airlock: Model, model: Model): boolean
 	local source = part(airlock, "Platform")
@@ -109,6 +120,8 @@ function Launch.launch(yard: Model, squads: { Squad })
 		return a.Name < b.Name
 	end)
 	local order = SpawnPlan.choose(#points, #squads)
+	-- Only the levels for squads have it.
+	local spacing = yard:GetAttribute("LaneSpacing")
 	local trips: { Trip } = {}
 	local aboard: { [Model]: boolean } = {}
 	local used: { [Model]: boolean } = {}
@@ -124,12 +137,21 @@ function Launch.launch(yard: Model, squads: { Squad })
 		local platform = part(point, "Platform")
 		assert(platform.Size.X >= source.Size.X and platform.Size.Z >= source.Size.Z, "Undersized lift")
 		local passengers: { Passenger } = {}
-		for _, rider in squad.riders do
+		-- Everyone gets the lane closest to where they stand, so nobody crosses over.
+		table.sort(squad.riders, function(a: Rider, b: Rider)
+			local frame = home(source)
+			local left = frame:PointToObjectSpace(a.model:GetPivot().Position).X
+			return left < frame:PointToObjectSpace(b.model:GetPivot().Position).X
+		end)
+		for lane, rider in squad.riders do
 			local model = rider.model
 			local root = model.PrimaryPart
 			assert(root and not aboard[model], "Missing or duplicate mech")
 			assert(Launch.isAboard(lock, model), "Rider outside airlock")
 			local offset = home(source):ToObjectSpace(model:GetPivot())
+			if typeof(spacing) == "number" then
+				offset = laneOf(source, model, lane, #squad.riders, spacing)
+			end
 			aboard[model] = true
 			table.insert(passengers, { model = model, root = root, anchored = root.Anchored, offset = offset })
 		end

@@ -8,6 +8,7 @@ local MechAssembly = require(script.Parent.MechAssembly)
 local MechHealth = require(script.Parent.MechHealth)
 local MoveGuard = require(script.Parent.MoveGuard)
 local PlayerData = require(script.Parent.PlayerData)
+local Squads = require(script.Parent.Squads)
 
 local Docks = {}
 
@@ -46,6 +47,7 @@ local function stand(player: Player, bay: Bay)
 	local ground = bay.dock.spot.CFrame * CFrame.new(0, bay.dock.spot.Size.Y / 2, 0)
 	local mech = MechAssembly.create(build, ground)
 	mech.Name = tostring(player.UserId)
+	mech:SetAttribute("Squad", Squads.of(player))
 	local root = mech.PrimaryPart
 	assert(root, "The mech has no root")
 	root.Anchored = true

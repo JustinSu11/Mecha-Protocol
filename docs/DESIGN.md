@@ -64,6 +64,8 @@ The target is about 32 players per server. Trio has 33 so that every squad can b
 - **Winning:** the last squad with a working mech wins. If the 6-minute limit runs out first, the squad with the highest score wins, out of those that still have a working mech. If the best scores are equal, nobody wins. Damage dealt and mechs destroyed earn points.
 - **One life:** a destroyed mech is out until the next match. Its pilot dies with it and wakes up as a new clone in the hangar. Squadmates fight on.
 - **Squadmates:** no damage between them, from weapons or collisions.
+- **Forming squads:** a player who joins a server fills an open spot in a squad, the fullest one first, and squads stay together until someone leaves. The HUD lists your squadmates between matches. This is a starting rule: choosing your own squadmates isn't designed yet.
+- **Squads that aren't full** can fight too. Score and pay are personal, and everyone in the winning squad gets the win bonus, even if their own mech was destroyed.
 - **Teaming in solo:** only one player can win, and only damage you deal scores, so two players who refuse to fight each other fall behind if time runs out.
 - **Arena:** a wide scrapyard in the center of the ring with a new layout every match. Squads rise into it at random spawn points, out of sight of each other. Measure first contact with actual mechs during playtests. See [The arena](#the-arena).
 

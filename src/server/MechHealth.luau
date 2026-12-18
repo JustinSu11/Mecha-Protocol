@@ -95,6 +95,10 @@ function MechHealth.hit(target: Instance, amount: number, attacker: Model, means
 	if mech:GetAttribute("Practice") ~= attacker:GetAttribute("Practice") then
 		return
 	end
+	local squad = mech:GetAttribute("Squad")
+	if squad ~= nil and squad == attacker:GetAttribute("Squad") then
+		return
+	end
 	local entry = entries[mech]
 	if not entry then
 		return

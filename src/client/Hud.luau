@@ -24,7 +24,7 @@ local function readFighter(player: Player): HudText.Fighter?
 		return nil
 	end
 	return {
-		score = number(mech, "Score"),
+		score = number(mech, "SquadScore"),
 		dealt = number(mech, "Dealt"),
 		powerLeft = number(mech, "PowerLeft"),
 		scrap = number(mech, "Scrap"),
@@ -84,6 +84,7 @@ function Hud.start()
 		local fighter = readFighter(player)
 		updateAlert(fighter ~= nil)
 		local phase, winner = state:GetAttribute("Phase"), state:GetAttribute("Winner")
+		local mates = player:GetAttribute("Squadmates")
 		label.Text = HudText.format({
 			phase = if typeof(phase) == "string" then phase else "",
 			timeLeft = number(state, "TimeLeft"),
@@ -91,6 +92,7 @@ function Hud.start()
 			needed = number(state, "Needed"),
 			alive = number(state, "Alive"),
 			isReady = player:GetAttribute("Ready") == true,
+			mates = if typeof(mates) == "string" then mates else "",
 			winner = if typeof(winner) == "string" then winner else "",
 			fighter = fighter,
 			earned = readEarned(),

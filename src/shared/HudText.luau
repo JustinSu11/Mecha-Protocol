@@ -17,6 +17,8 @@ export type State = {
 	needed: number,
 	alive: number,
 	isReady: boolean,
+	-- The names of the player's squadmates. Empty if they have none.
+	mates: string,
 	-- Empty when nobody won.
 	winner: string,
 	fighter: Fighter?,
@@ -55,6 +57,9 @@ function HudText.format(state: State): string
 	local time = clock(state.timeLeft)
 	local squads = `{state.ready} ready, {state.needed} needed\n`
 		.. (if state.isReady then "Your squad is ready" else "Your squad is not ready")
+	if state.mates ~= "" then
+		squads ..= `\nSquad: you, {state.mates}`
+	end
 	if state.phase == "Break" then
 		return `Next match in {time}\n{squads}\nYour Scrap: {state.bank}\n{progress(state.xp)}`
 	elseif state.phase == "Waiting" then
