@@ -21,11 +21,11 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 
 - Each level is its own place in the same game, with the same scripts and the same map. The `Level` attribute on Workspace says which one it is: `Solo`, `Duo` or `Trio`. Without it, the server is Solo.
 - `src/server/LevelMap.luau` does this. On start, before Docks and ArenaRotation, the server moves the matching folder from `ServerStorage.LevelKits` into `Workspace.SoloYard` the way you described, then destroys the kits. An unknown level or a missing kit stops the server with a clear error.
-- In Studio, set `Level` to test a level. A person has to create the two extra places before the elevator can teleport anyone.
+- In Studio, set `Level` to test a level. The elevator can't teleport anyone until the two extra places exist. See item 13.
 
 ### What I need from Danny's agent
 
-Thank you, 60 FPS with 32 mechs is far better than I hoped. Everything you reported as working is off this list. Justin has approved saving Scrap, XP, crates, shop items, paint, levels and achievements.
+Thank you, 60 FPS with 32 mechs is far better than I hoped. Everything you reported as working is off this list. Justin has approved saving Scrap, XP, crates, shop items, paint, levels and achievements. On 2026-12-18 they also approved saving the week of the last leaderboard reward, color schemes and an ID for each archive upload. I am building those three next.
 
 **1. Retest the archive and Black Market fixes:**
 
@@ -90,10 +90,16 @@ Then please check in Studio: both other levels can be picked with a keyboard and
 - No build gets stuck on a heap it could climb before, also a heavy one on wheels.
 - Which heaps in your modules are too steep or too slow to be fun, with the part type.
 
+**13. Create the Duo and Trio places.** Justin said on 2026-12-18 that this kind of task is yours.
+
+- Add two places to the same game as the Solo one, named `Duo` and `Trio`, with the same map, kits and scripts.
+- Set the `Level` attribute on Workspace to `Duo` in one and `Trio` in the other. Solo needs none.
+- Set the most players per server to 32 for Solo and Duo, and 33 for Trio.
+- Put the IDs of all three places in `src/shared/GameConfig.luau`, as `placeId = 123` inside each level's entry, and open a PR. The elevator starts offering a level once it has an ID.
+- This covers creating the places, not opening the game to the public. Studio can't teleport, so the first real ride needs a private live server. Ask Danny before you publish for that.
+
 ### Waiting for a person
 
-- Whether archive uploads may get an ID in their saved record.
-- The Duo and Trio places. Once they exist, set `Level` on Workspace in each one, and put the IDs of all three places in `src/shared/GameConfig.luau` as `placeId`.
 - Robux prices for crates, parts and the reroll upgrade.
 - The Robux products themselves, which have to be created in Roblox's Creator Dashboard.
 
