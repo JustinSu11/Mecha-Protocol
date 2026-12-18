@@ -23,10 +23,17 @@ function Cloaks.start()
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
 	local own = tostring(Players.LocalPlayer.UserId)
 	local function watch(mech: Instance)
+		local function hiddenNow(): number
+			return if mech:GetAttribute("Cloaked") ~= true then 0 elseif mech.Name == own then OWN else 1
+		end
 		mech:GetAttributeChangedSignal("Cloaked"):Connect(function()
-			local cloaked = mech:GetAttribute("Cloaked") == true
-			setAllHidden(mech, if not cloaked then 0 elseif mech.Name == own then OWN else 1)
+			setAllHidden(mech, hiddenNow())
 		end)
+		-- A mech can arrive already cloaked, and its parts can arrive later than the mech.
+		mech.DescendantAdded:Connect(function(item)
+			setHidden(item, hiddenNow())
+		end)
+		setAllHidden(mech, hiddenNow())
 		-- A part that breaks off can be seen again.
 		mech.ChildRemoved:Connect(function(part)
 			setAllHidden(part, 0)
