@@ -117,4 +117,4 @@ assert(math.abs(1 / MechStats.of(tracks).hold - 0.7) < 1e-6)
 assert(MechStats.of(tracks, { true, true, false }).hold == MechStats.of(tracks).hold)
 assert(MechStats.of(tracks, { true, false, false }).hold == 1)
 
-print("ok: drifting, anchoring, thrusters, spinning, speed, weight, turning, lost movement parts and the load test mech")
+print("ok: drift, anchor, thrusters, spinning, speed, weight, turning, lost movement parts and the load test mech")
