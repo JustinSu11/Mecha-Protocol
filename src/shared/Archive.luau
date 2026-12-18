@@ -11,6 +11,7 @@ Archive.MAX_UPLOADS = 10
 Archive.NAME_LENGTH = 30
 Archive.BOARD_SIZE = 50
 
+local SETTLE_TRIES = 5
 local WEEK = 7 * 24 * 60 * 60
 -- 1 January 1970 was a Thursday, so weeks that start on Monday at 00:00 UTC start 4 days later.
 local FIRST_MONDAY = 4 * 24 * 60 * 60
@@ -76,6 +77,20 @@ function Archive.live(uploads: { Upload }, slot: number, seen: BuildRules.Build)
 		end
 	end
 	return nil
+end
+
+-- Keeps a second list in step with the real count when several servers write at once. `read` gives the real count, or
+-- nothing if the upload is gone. A write can arrive late, so this checks again after each one.
+function Archive.settle(read: () -> number?, write: (number?) -> ())
+	local count = read()
+	for _ = 1, SETTLE_TRIES do
+		write(count)
+		local now = read()
+		if now == count then
+			return
+		end
+		count = now
+	end
 end
 
 -- An upload with the same name and build, so trying again after a failure doesn't make a second one.

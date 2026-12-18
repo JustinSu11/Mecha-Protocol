@@ -50,6 +50,32 @@ assert(not Archive.live(uploads, 1, other) and not Archive.live(uploads, 2, buil
 assert(Archive.existing(uploads, "Walker", build) == uploads[1])
 assert(not Archive.existing(uploads, "Runner", build) and not Archive.existing(uploads, "Walker", other))
 
+-- A slow write can't leave the sorting behind the real count, or bring back an upload that was removed.
+for _, ending in { 3, -1 } do
+	local real: number? = 1
+	local sorted: number? = nil
+	local function read(): number?
+		return real
+	end
+	local slow = coroutine.create(function()
+		local first = true
+		Archive.settle(read, function(count)
+			if first then
+				first = false
+				coroutine.yield()
+			end
+			sorted = count
+		end)
+	end)
+	coroutine.resume(slow)
+	real = if ending > 0 then ending else nil
+	Archive.settle(read, function(count)
+		sorted = count
+	end)
+	coroutine.resume(slow)
+	assert(coroutine.status(slow) == "dead" and sorted == real, `Sorted by {sorted} instead of {real}`)
+end
+
 -- Copying never gives parts: every copy past what the player owns is a ghost.
 local ghosts = Archive.ghosts(build, StarterKit.owned)
 assert(next(ghosts) == nil, "The starter build should have no ghosts for a new player")

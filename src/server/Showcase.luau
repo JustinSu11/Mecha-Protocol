@@ -258,11 +258,21 @@ function Showcase.browse(sort: Sort): { Entry }
 	return entries
 end
 
+-- How often an upload was copied, as stored right now. Nothing if it is gone.
+local function countNow(owner: number, slot: number): number?
+	local count: number? = nil
+	update(owner, function(person)
+		local upload = slotOf(person, slot)
+		count = upload and upload.copies
+		return nil
+	end)
+	return count
+end
+
 -- Gives back an uploaded build to copy, and counts the copy unless it is the player's own.
 -- `seen` is the build the player picked. Returns nothing if it was removed or replaced since.
 function Showcase.copy(player: Player, owner: number, slot: number, seen: BuildRules.Build): BuildRules.Build?
 	local found: BuildRules.Build? = nil
-	local copies = 0
 	update(owner, function(person)
 		local stored = Archive.live(person.uploads, slot, seen)
 		found = stored and stored.build
@@ -272,13 +282,21 @@ function Showcase.copy(player: Player, owner: number, slot: number, seen: BuildR
 			return nil
 		end
 		stored.copies += 1
-		copies = stored.copies
 		return person
 	end)
 	if found and owner ~= player.UserId then
 		-- The copy itself worked, so a failed count only leaves the sorting behind until the next copy.
 		local ok, problem = pcall(function()
-			reach().copies:SetAsync(entryKey(owner, slot), copies)
+			local key, s = entryKey(owner, slot), reach()
+			Archive.settle(function()
+				return countNow(owner, slot)
+			end, function(count)
+				if count then
+					s.copies:SetAsync(key, count)
+				else
+					s.copies:RemoveAsync(key)
+				end
+			end)
 		end)
 		if not ok then
 			warn(`Sorting the copies of {owner}'s slot {slot} failed: {problem}`)
