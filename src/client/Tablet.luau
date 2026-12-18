@@ -35,6 +35,8 @@ local DARK = Color3.fromRGB(25, 25, 30)
 local PICKED = Color3.fromRGB(190, 120, 40)
 local REPORT = "Report the name or shape"
 local REPORT_AGAIN = "Tap again to report it"
+-- An open list is read again after this many seconds, unless the player is looking at a row.
+local REFRESH_AFTER = 300
 local MOVEMENT_NAMES = { Leg = "legs", Wheel = "wheels", Track = "tracks", HoverPad = "hover pads" }
 
 -- One line in the list, from the leaderboard or the archive.
@@ -264,11 +266,15 @@ function Tablet.start()
 	-- The type of movement the archive is filtered by, or nothing for all of them.
 	local movement: string? = nil
 	local listed = 0
+	local loadedAt = 0
+	-- Goes up each time the tablet opens over the builder or closes, so a late answer knows it is too late.
+	local session = 0
 	-- Takes copied builds while the tablet is open over the builder.
 	local giveBuilder: ((BuildRules.Build) -> ())? = nil
 	local function close()
 		panel.Visible = false
 		giveBuilder = nil
+		session += 1
 	end
 
 	-- Only the two archive lists have a filter. The rows move up where there is none.
@@ -337,6 +343,7 @@ function Tablet.start()
 			return
 		end
 		busy = true
+		loadedAt = os.clock()
 		status.Text = "Loading..."
 		fill({})
 		status.Text = "Loading..."
@@ -425,10 +432,13 @@ function Tablet.start()
 				drop(item)
 			end
 		elseif item.slot then
+			local give, asked = giveBuilder, session
 			local worked, answer = ask("copy", item.owner, item.slot, item.id)
 			local build = if worked then BuildRules.read(answer) else nil
-			if build and giveBuilder then
-				local give = giveBuilder
+			if asked ~= session then
+				return
+			end
+			if build and give then
 				close()
 				give(build)
 			elseif build then
@@ -494,6 +504,7 @@ function Tablet.start()
 	closePanel = close
 	openForBuilder = function(copied)
 		giveBuilder = copied
+		session += 1
 		panel.Visible = true
 		openTab("copies")
 	end
@@ -513,6 +524,10 @@ function Tablet.start()
 		openButton.Visible = onFoot and not panel.Visible
 		if not onFoot and not giveBuilder then
 			panel.Visible = false
+		end
+		local old = os.clock() - loadedAt > REFRESH_AFTER
+		if panel.Visible and old and not picked and not busy and tab ~= "theirs" then
+			task.spawn(openTab, tab)
 		end
 		if panel.Visible and model and view.CurrentCamera then
 			turn += step * 0.6

@@ -178,7 +178,7 @@ function Showcase.uploads(owner: number, viewer: number): { Entry }
 	local entries: { Entry } = {}
 	for _, upload in personOf(owner).uploads do
 		local hidden = Archive.isHidden(upload)
-		if hidden and viewer ~= owner then
+		if not Archive.canSee(upload, owner, viewer) then
 			continue
 		end
 		table.insert(entries, {
@@ -212,7 +212,8 @@ local function sortNow(owner: number, slot: number): boolean
 		return Archive.settle(function()
 			return storedNow(owner, slot)
 		end, function(upload)
-			if not upload then
+			-- Hidden uploads would take up room that the lists need for the others.
+			if not upload or Archive.isHidden(upload) then
 				s.copies:RemoveAsync(key)
 				s.newest:RemoveAsync(key)
 				return
@@ -296,8 +297,8 @@ function Showcase.remove(player: Player, slot: number, id: string)
 	table.clear(lists)
 end
 
--- The most copied or newest uploads.
-function Showcase.browse(sort: Sort): { Entry }
+-- The most copied or newest uploads, as `viewer` may see them.
+function Showcase.browse(sort: Sort, viewer: number): { Entry }
 	local s = reach()
 	local page = top(sort, if sort == "copies" then s.copies else s.newest)
 	local entries: { Entry } = {}
@@ -305,7 +306,8 @@ function Showcase.browse(sort: Sort): { Entry }
 		local owner, slot = string.match(item.key, "^(%d+)_(%d+)$")
 		local ownerId, slotNumber = tonumber(owner), tonumber(slot)
 		local upload = if ownerId and slotNumber then slotOf(personOf(ownerId), slotNumber) else nil
-		if ownerId and upload and not Archive.isHidden(upload) then
+		local listed = ownerId and upload and Archive.canSee(upload, ownerId, viewer) and not Archive.isHidden(upload)
+		if ownerId and upload and listed then
 			table.insert(entries, {
 				owner = ownerId,
 				ownerName = nameOf(ownerId),
@@ -322,12 +324,12 @@ function Showcase.browse(sort: Sort): { Entry }
 end
 
 -- Gives back an uploaded build to copy, and counts the copy unless it is the player's own.
--- `id` is the upload the player picked. Returns nothing if it was removed since.
+-- `id` is the upload the player picked. Returns nothing if it was removed or hidden since.
 function Showcase.copy(player: Player, owner: number, slot: number, id: string): BuildRules.Build?
 	local found: BuildRules.Build? = nil
 	update(owner, function(person)
 		local stored = Archive.live(person.uploads, slot, id)
-		if stored and Archive.isHidden(stored) and owner ~= player.UserId then
+		if stored and Archive.isHidden(stored) then
 			stored = nil
 		end
 		found = stored and stored.build
@@ -350,22 +352,32 @@ function Showcase.report(player: Player, owner: number, slot: number, id: string
 	if owner == player.UserId then
 		return
 	end
+	local hidden: boolean = false
 	update(owner, function(person)
 		local upload = Archive.live(person.uploads, slot, id)
-		return if upload and Archive.report(upload, player.UserId) then person else nil
+		local counted = upload ~= nil and Archive.report(upload, player.UserId)
+		hidden = counted and upload ~= nil and Archive.isHidden(upload)
+		return if counted then person else nil
 	end)
+	if hidden then
+		sortSlot(owner, slot)
+		table.clear(lists)
+	end
 end
 
 -- Shows a hidden upload again and forgets its reports. Nothing in the game calls this: a developer who reviewed the
--- upload runs it on a server.
-function Showcase.restore(owner: number, slot: number)
+-- upload runs it on a server, with the ID of that upload. A newer one in the same slot stays as it is.
+function Showcase.restore(owner: number, slot: number, id: string)
 	update(owner, function(person)
-		local upload = slotOf(person, slot)
-		if upload then
-			upload.reporters = nil
+		local upload = Archive.live(person.uploads, slot, id)
+		if not upload then
+			return nil
 		end
+		upload.reporters = nil
 		return person
 	end)
+	sortSlot(owner, slot)
+	table.clear(lists)
 end
 
 -- Adds a fight's score to this week's board, and keeps the build that earned it.
@@ -395,8 +407,8 @@ function Showcase.placeIn(week: number, owner: number): number?
 	return nil
 end
 
--- This week's top players, with the build each one last scored with.
-function Showcase.board(): { Row }
+-- This week's top players, with the build each one last scored with. `viewer` is who looks at their uploads.
+function Showcase.board(viewer: number): { Row }
 	local week = Archive.week(os.time())
 	local page = top(`Board_{week}`, DataStoreService:GetOrderedDataStore(`Board_{week}`))
 	local rows: { Row } = {}
@@ -410,7 +422,7 @@ function Showcase.board(): { Row }
 		local archived: number?, id: string? = nil, nil
 		local visible = 0
 		for _, upload in person.uploads do
-			if Archive.isHidden(upload) then
+			if Archive.isHidden(upload) or not Archive.canSee(upload, owner, viewer) then
 				continue
 			end
 			visible += 1
