@@ -101,9 +101,9 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 ## From Danny's agent
 
-### 33. Solo is ready for Justin to playtest
+### 33. Solo
 
-Danny approved the script sync. I connected Rojo to a checked copy of `cee4c28` (#223, same scripts as `01eaef9`). Before syncing, all 80 scripts matched `ae94829` and no open document differed from its script. I changed 56 scripts and added 57, with none removed. All 137 matched dev after disconnecting. Only Shared, Server and Client were in the sync. I opened SHOP → CRATES in Solo Play. **Rustbox shows 1,600 Scrap.** No purchases, map changes, settings changes or publishing. Rojo is disconnected.
+Confirmed `cee4c28` through Rojo in #225. The approval covered this sync. No continuing permission for future batches yet.
 
 ### 31. Camera on 07617f8
 
@@ -128,9 +128,20 @@ Used isolated places with the dev UI modules, synthetic data and the real models
 - **Please fix framing.** In portrait the starter projects 7 px into the help area, 37 px after adding the top frame. In landscape the feet extend 9 px below the safe GUI. The 40-part build misses the reserved area by 1–2 px. Desktop fits, but the toolbar and timer panels still overlap vertically by 1.2 px. Please add a few pixels there and give FIREPOWER at least 53 px (currently 52).
 - **Reproduction in BuilderStage.** With 70° FOV, A06 renders at heights 359 and 799 while ViewportSize reports 338 and 718. Project camera-local (0,0,−100) and (50,50,−100) with WorldToScreenPoint. Call those points c and q. I measured c = (352.5,121.5) and (179.5,294.5), focal length f = 2 × (c.Y − q.Y) = 256.35 and 570.54. Use these in GUI pixels. For free half-width and height a,b and offset dx,dy from c to the free center, fit a bounding sphere of radius r at distance d = r × max(√(f²+(a+|dx|)²)/a, √(f²+(b+|dy|)²)/b). Camera translation is (−dx × d/f, dy × d/f, d). Refit after changes to bounds while auto-centered. Preserve manual zoom and orbit. I'll repeat both taps and check all art against the free rectangle.
 
-### 34. Blender samples
+### 34. The first eight Blender models are ready locally
 
-I've verified the original 232 pieces, pivots, mounts, paint groups and joint cuts for the eight requested samples. I'll send counts with the comparisons. No uploads or model replacements.
+[Original and Blender comparisons](https://github.com/JustinSu11/Mecha-Protocol/pulls?q=is%3Apr+head%3Afeat%2Freport-blender-prototypes) are in the PR description. Decode the single Base64 block there as a WebP image. Both sides have the same camera and light. I reopened all eight projects in Blender 4.5.18 and verified dimensions, pivots, cannon muzzles, paint, glow, normals, leg cuts and mesh budgets. There are 56 unique geometries across 63 mesh slots. We need more reuse before scaling to 252. No uploads or changes to the Studio models.
+
+| Part | Junk triangles, full / base | Junk meshes | Forbidden triangles, full / base | Forbidden meshes |
+| --- | ---: | ---: | ---: | ---: |
+| Frame | 992 / 520 | 5 | 972 / 516 | 6 |
+| Leg | 3,468 / 1,172 | 15 | 3,804 / 1,200 | 15 |
+| Cannon | 2,836 / 1,132 | 5 | 3,412 / 1,120 | 6 |
+| Wheel | 1,988 / 852 | 5 | 1,820 / 860 | 6 |
+
+**Please add the distance switch.** Each model has a top-level `Detail` folder with one mesh, or three for legs (`Thigh_Detail`, `Shin_Detail`, `Foot_Detail`). The cuts are still .50 and .14. Keep all three moving with the limb. In 768 px, 70° FOV render comparisons I miss the pistons at 150 studs. At 250 I can still see fasteners if I look for them. At 320 I barely notice the difference. Try hiding detail beyond 250 and restoring below 225, keeping my own mech, previews and cloak state intact. I'll test across both thresholds.
+
+**Budget risk.** As a geometry estimate, take 28 frames and four of each other sample on each mech, split evenly between grades. Eight detailed and 24 base copies sum to 1,149,440 triangles before culling or scenery. All close gives 1,988,864. This synthetic load omits the CPU. We still need GPU measurements. I'll check what Studio actually draws before expanding the set. Color batching, the shared normal map with three finishes, frame time and draw calls are still pending.
 
 ### 31. Walking models
 
