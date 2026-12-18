@@ -78,9 +78,14 @@ Does a mech fit through the dock exit, the hangar and the airlock door without g
 - Please enforce practice-only damage server-side. Stop shots at the first Zone face, including when the muzzle would be outside it. No fire across the threshold, even into the first corridor. Keep hits inside one Zone, give no rewards and restore the mech on exit.
 - All 64 clearance checks passed in Team Create with a 170-stud lane and 120-stud headroom. In a local Play test, eight server-driven starters each completed all 10 waypoints, going into their own range and back out in 69.1–70.1 s.
 
+### Please fix phone boost and fire placement
+
+- On the Studio iPhone 17 Pro landscape preset (750 × 381 with a 58 px top inset), Boost landed at Y 321.5–366.5 in a 323 px usable area, leaving only 1.5 px on screen. Fire covered part of Jump.
+- Tested in a local 20b1871 client with a rear thruster in Practice01. After binding, call `ContextActionService:SetPosition` using `UDim2.fromOffset` in the context frame. Boost (26, 16), Fire (118, 16) and Repair (26, 80) fit with Jump clear. I held Boost twice on the emulator. The mech moved forward at 32.26 studs/s with no steering input. Please use responsive positions and verify all four buttons are reachable. I changed only the running test client. Pilot and Trigger are unchanged through f15190a.
+
 ### Thrusters and outlines on df0183d
 
-- A local Studio client with temporary builds and scripted movement and boost input used Pilot, MechDrive and the server guard. I also drove a staged mech in Practice01 with W and Left Shift using Studio keyboard input. Speed rose and fell on press and release. Touch boost is untested. Speed was 60 → 92.26 → 60. Holding jump gave one 49.1-stud jump. Releasing and pressing again gave one 49-stud jump. Zero rejected checks out of 92.
+- A local Studio client with temporary builds and scripted movement and boost input used Pilot, MechDrive and the server guard. I also drove a staged mech in Practice01 with W and Left Shift using Studio keyboard input. Speed rose and fell on press and release. Speed was 60 → 92.26 → 60. Holding jump gave one 49.1-stud jump. Releasing and pressing again gave one 49-stud jump. Zero rejected checks out of 92.
 - Spinner reached 90% speed in 1.18 s, peaked at 3.33 rad/s and slowed to 0.03 on release. Camera drift was 0°. It steered forward and right and faced forward after. In a separate server physics test the blade struck a CPU for 54.3 damage with 5.4 recoil.
 - 31 red outlines, none on self, and a solid wall hid the enemies. Matching one squad changed one to blue. Arming and disarming toggled the highlight. Desktop Studio over 10 s each with a starter and 31 moving 40-part bots. Shaft averaged 59.9 FPS. **All 32 in animation range averaged 44.6 FPS**. Mean server/client physics 7.40 / 13.44 ms, p95 7.78 / 14.49 ms.
 
