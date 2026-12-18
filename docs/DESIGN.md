@@ -304,6 +304,17 @@ Every part has a Power value. A mech's Power is the total of its parts and shows
 
 It changes only the reward, not the match score that decides who wins. The limits of 0.25 and 2 are starting guesses.
 
+**What a fight pays.** A usual fight pays about 100 Scrap: 800 damage, one mech of equal Power destroyed and 10 squads beaten. At the planned prices, a Rustbox would then cost about 200 Scrap, a Lockbox 600 and a Warden Crate 2,400. These are starting values to tune in playtests.
+
+| For | Scrap |
+| --- | --- |
+| Each point of damage | 0.05 |
+| Each mech destroyed | 40, times the multiplier above |
+| Each squad that was out before yours | 2 |
+| Winning | 50 |
+
+Each Scrap also gives 2 XP. A player who deals no damage gets nothing. Match score is the damage dealt plus 500 for each mech destroyed.
+
 **Power brackets** keep new players away from mega mechs:
 
 | Bracket | Mech Power |
