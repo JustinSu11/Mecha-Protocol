@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local Crates = require(ReplicatedStorage.Shared.Crates)
 local Fusing = require(ReplicatedStorage.Shared.Fusing)
 local Levels = require(ReplicatedStorage.Shared.Levels)
+local PartPrices = require(ReplicatedStorage.Shared.PartPrices)
 local SaveRecord = require(ReplicatedStorage.Shared.SaveRecord)
 local CrateDrops = require(script.Parent.CrateDrops)
 
@@ -141,6 +142,41 @@ function PlayerData.fuse(player: Player, target: string, used: { [string]: numbe
 	end
 	save.owned[target] = (save.owned[target] or 0) + 1
 	return nil
+end
+
+-- How many of a part the player has, and how many of those no saved build needs.
+function PlayerData.countPart(player: Player, id: string): (number, number)
+	local save = saves[player]
+	if not save then
+		return 0, 0
+	end
+	return save.owned[id] or 0, Fusing.spare(id, save.owned, save.builds)
+end
+
+-- Buys one part with Scrap. Returns false if it isn't sold for Scrap or costs too much.
+function PlayerData.buyPart(player: Player, id: string): boolean
+	local save = saves[player]
+	local price = PartPrices.buy(id)
+	if not save or not price or save.scrap < price then
+		return false
+	end
+	save.scrap -= price
+	save.owned[id] = (save.owned[id] or 0) + 1
+	publish(player, save)
+	return true
+end
+
+-- Sells one part that no saved build needs.
+function PlayerData.sellPart(player: Player, id: string): boolean
+	local save = saves[player]
+	local price = PartPrices.sell(id)
+	if not save or not price or Fusing.spare(id, save.owned, save.builds) < 1 then
+		return false
+	end
+	save.scrap += price
+	save.owned[id] -= 1
+	publish(player, save)
+	return true
 end
 
 -- Buys one crate with Scrap. Returns false if it isn't sold for Scrap or costs too much.
