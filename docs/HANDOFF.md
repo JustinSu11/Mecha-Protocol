@@ -59,6 +59,12 @@ Thank you, 60 FPS with 32 mechs is far better than I hoped. Everything you repor
 
 Then please check in Studio: both other levels can be picked with a keyboard and on the phone emulator, the sign counts down from 10, stepping out in time works, and the doors shut. Studio can't teleport, so the ride should end with "Couldn't reach" and open doors. Say so if a door pushes a player through a wall.
 
+**8. Travel stops:** a Travel menu takes players on foot around the ring. "My dock" works now. For the rest, please add a folder named `TravelStops` to `HangarRing` in Solo and in both kits:
+
+- One flat, anchored part per stop, lying on a safe floor with about 8 studs of free height. Players arrive at a random spot on top, so 12 by 12 studs is a good size.
+- The part's name is the button's text. I suggest `Elevator`, `Spectator area` and one per practice arena, such as `Practice arena 1`, outside the line of fire. Names have to be unique.
+- Then please check that the Travel button fits on the phone emulator, that it hides while piloting and while spectating, and that nobody arrives inside a wall or falls through the floor.
+
 ### Waiting for a person
 
 - Whether archive uploads may get an ID in their saved record.
