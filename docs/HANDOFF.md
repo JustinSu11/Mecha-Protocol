@@ -77,6 +77,13 @@ Then please check in Studio: both other levels can be picked with a keyboard and
 - **Cannons:** the first shot after 5 seconds without firing deals 138 instead of 120 with a Junk cannon, and only one of several cannons gets it.
 - The builder lists the effects and says when more copies add nothing. The shop shows the effect of a picked part.
 
+**11. Ground shake:** every step of a mech with legs now shakes the view of players within 300 studs, most of all on foot right next to it. Please check:
+
+- It feels heavy on foot and stays gentle for the pilot. Say whether `BIGGEST_SHAKE` in `src/shared/Gait.luau` should go up or down.
+- The view doesn't drift, also after a minute of walking, and never dips into a floor or wall.
+- It stops with Roblox's Reduce Motion setting on.
+- If you have a deep step sound we may use, put it in `ReplicatedStorage` as a `Sound` named `Footstep` and tell me. I'll play it on each step.
+
 ### Waiting for a person
 
 - Whether archive uploads may get an ID in their saved record.

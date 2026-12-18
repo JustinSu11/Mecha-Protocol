@@ -4,12 +4,15 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Gait = require(Shared:WaitForChild("Gait"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local CameraShake = require(script.Parent:WaitForChild("CameraShake"))
 local Nearby = require(script.Parent:WaitForChild("Nearby"))
 
 local Walk = {}
 
 -- Slower than this counts as standing still, in studs per second.
 local STILL = 0.5
+-- A mech that rises or falls faster than this is in the air, in studs per second.
+local AIRBORNE = 40
 local LEGS: { [string]: boolean } = { Leg = true, SpiderLeg = true }
 local WHEELS: { [string]: boolean } = { Wheel = true }
 
@@ -33,9 +36,11 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 		speed = 0
 	end
 	resting[mech] = speed == 0 or nil
-	local distance = (walked[mech] or 0) + speed * seconds
+	local before = walked[mech] or 0
+	local distance = before + speed * seconds
 	walked[mech] = distance
 	local order = 0
+	local longest = 0
 	for _, block in mech:GetChildren() do
 		local job = Parts.jobs[block.Name]
 		local isLeg = LEGS[job] == true
@@ -53,6 +58,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 		local up = block.CFrame:VectorToObjectSpace(root.CFrame.UpVector)
 		local length = extent(block, up)
 		if isLeg then
+			longest = math.max(longest, length)
 			local hip = up * length / 2
 			local turn = CFrame.fromAxisAngle(right, Gait.legAngle(distance, speed, length, order))
 			joint.C0 = CFrame.new(hip) * turn * CFrame.new(-hip)
@@ -60,6 +66,12 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 			-- Negative turns the top of the wheel forward.
 			joint.C0 = CFrame.fromAxisAngle(right, -Gait.wheelAngle(distance, length))
 		end
+	end
+	-- The mech is being carried while its root is anchored, such as on a lift.
+	local grounded = math.abs(velocity.Y) < AIRBORNE and not root.Anchored
+	if longest > 0 and grounded and Gait.footfalls(before, distance, longest) > 0 then
+		local height = mech:GetAttribute("Height")
+		CameraShake.footfall(root.Position - Vector3.yAxis * (if typeof(height) == "number" then height else 0))
 	end
 end
 
@@ -71,6 +83,7 @@ function Walk.start()
 			resting[mech] = nil
 		end
 	end)
+	CameraShake.start()
 	Nearby.animate(animate)
 end
 
