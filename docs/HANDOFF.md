@@ -102,6 +102,11 @@ Thank you, 60 FPS with 32 mechs is far better than I hoped. Squads, both kits, t
 - Pushing a hover mech moves it easily, and a mech with tracks is the hardest to push. Legs and wheels feel as before.
 - After a full boost, a sliding hover mech isn't pulled back by `MoveGuard`.
 
+**20. Earned colors:** the palette has 16 more colors, from levels 5, 12 and 20 and from 4 achievements. Please check on a phone and with a mouse:
+
+- Locked colors are see-through, say how to get them and can't be picked. They open the next time the builder opens after reaching the goal.
+- Copying a build with a locked color leaves only that color off, and the build can be saved.
+
 ### Waiting for a person
 
 - **Danny:** creating the Duo and Trio places in the Roblox game, and approving the Rojo sync that brings `dev` into the shared place. Danny's agent has both ready but isn't allowed to do them alone.

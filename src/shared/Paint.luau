@@ -1,10 +1,12 @@
 --!strict
--- The starter palette, and the colors on one part. Everyone owns every color here.
+-- The palette, and the colors on one part. ColorLocks says who may use which color.
 local Paint = {}
 
 -- A palette number for the Primary, Secondary and Accent pieces, in that order. 0 leaves a piece as it came.
 export type Coat = { number }
-export type Color = { name: string, rgb: { number } }
+-- `level` is the level that unlocks a color, and `achievement` the ID of the achievement that does. Everyone has the
+-- colors without either.
+export type Color = { name: string, rgb: { number }, level: number?, achievement: string? }
 
 -- How many color schemes a player can save.
 Paint.MAX_SCHEMES = 8
@@ -29,6 +31,22 @@ local palette: { Color } = {
 	{ name = "Midnight", rgb = { 30, 36, 75 } },
 	{ name = "Bruise", rgb = { 105, 60, 130 } },
 	{ name = "Faded Pink", rgb = { 215, 130, 150 } },
+	{ name = "Arc Blue", rgb = { 60, 120, 255 }, level = 5 },
+	{ name = "Signal Red", rgb = { 220, 30, 40 }, level = 5 },
+	{ name = "Slime", rgb = { 170, 255, 60 }, level = 5 },
+	{ name = "Ultraviolet", rgb = { 140, 60, 255 }, level = 5 },
+	{ name = "Molten", rgb = { 255, 90, 10 }, level = 12 },
+	{ name = "Brass", rgb = { 190, 150, 70 }, level = 12 },
+	{ name = "Gunmetal", rgb = { 80, 88, 98 }, level = 12 },
+	{ name = "Slag", rgb = { 95, 70, 60 }, level = 12 },
+	{ name = "Showroom White", rgb = { 245, 245, 250 }, level = 20 },
+	{ name = "Pitch Black", rgb = { 12, 12, 14 }, level = 20 },
+	{ name = "Champagne", rgb = { 225, 200, 160 }, level = 20 },
+	{ name = "Cherry", rgb = { 120, 10, 30 }, level = 20 },
+	{ name = "Bumper Yellow", rgb = { 255, 220, 0 }, achievement = "RamKills10" },
+	{ name = "Grinder Sparks", rgb = { 255, 165, 75 }, achievement = "BladeKills100" },
+	{ name = "Giant Teal", rgb = { 0, 110, 110 }, achievement = "GiantKills10" },
+	{ name = "Victory Gold", rgb = { 255, 200, 60 }, achievement = "Wins10" },
 }
 
 Paint.palette = palette
