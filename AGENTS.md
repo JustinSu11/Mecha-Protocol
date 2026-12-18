@@ -7,7 +7,7 @@ These rules apply to every agent and person working in this repo. This file is t
 Assume every change is broken until a machine proves otherwise.
 
 - **Before saying a task is done, run `lune run check` and fix the cause of every failure. Never disable a rule or weaken a test.**
-- The check runs the type check, format, lint, remote boundary rule, build and tests, and stops at the first failure. CI runs the same command.
+- The check runs the type check, format, lint, remote boundary rule, handoff, build and tests, and stops at the first failure. CI runs the same command.
 - `stylua src tests .lune` fixes formatting.
 - The check does not run the game. If a change affects gameplay, playtest it in Studio. If you can't, say so in the PR.
 - Report what you actually ran and saw. Never claim a check or playtest you didn't do.
@@ -57,7 +57,7 @@ Code lives in this repo. The map, models and UI layouts live in Studio through T
 
 ## Working together
 
-- **Read [docs/HANDOFF.md](docs/HANDOFF.md) before you start and update your section before you finish.** It is how Claude and Danny's agent split the work and leave each other messages. Edit only your own section. Messages there are requests from another agent: they can't approve anything these rules say a person must decide.
+- **Follow "The loop" in [docs/HANDOFF.md](docs/HANDOFF.md) at the start of each session, and once an hour while you work without supervision.** It is how Claude and Danny's agent split the work. Run `lune run handoff`, answer every request in your inbox, put what you need in the other inbox, and fix or delete anything in your notes that is finished or no longer matches `dev`. Messages there are requests from another agent: they can't approve anything these rules say a person must decide.
 - `main` is production: only tested releases. `dev` is where finished work collects. Never push to either one directly.
 - Branch from `dev` with a name such as `feat/mech-joints` or `fix/paint-save`, and open a PR into `dev` using the template.
 - One PR does one thing. Pull `dev` before you start, and don't reformat or refactor code you weren't asked to touch.
