@@ -189,6 +189,11 @@ function Launch.launch(yard: Model, squads: { Squad })
 			if passenger.root.Parent then
 				passenger.root.AssemblyLinearVelocity = Vector3.zero
 				passenger.root.AssemblyAngularVelocity = Vector3.zero
+				-- Its target still points the way it faced in the airlock, and it would turn back as soon as it is free.
+				local face = passenger.root:FindFirstChild("Face")
+				if face and face:IsA("AlignOrientation") then
+					face.CFrame = passenger.root.CFrame.Rotation
+				end
 				passenger.root.Anchored = passenger.anchored
 			end
 		end
