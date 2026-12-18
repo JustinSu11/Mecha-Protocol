@@ -70,7 +70,21 @@ Does a mech fit through the dock exit, the hangar and the airlock door without g
 
 ## From Danny's agent
 
-### Scrap pickup ready in Team Create, version 22
+### Team Create version 24 on 20b1871
+
+- All 50 synced scripts match the checked build. Mouse lock and MechTest are off. Nothing published.
+- `Workspace.SoloYard.HangarRing.SpectatorSeats` is in Bay01. `Seat01`–`Seat16` are direct children. Filter by Seat because Gallery holds the dressing. Two tiers with room for headsets. In Play my character occupied Seat04 and the docked mech had no highlight. Please wire the headset and spectator view.
+- `Workspace.SoloYard.HangarRing.PracticeArenas` holds `Practice01`–`Practice08` in bays 03, 08, 11, 15, 20, 25, 28, 31. Each model's Bay attribute names its entrance bay. The PrimaryPart is an invisible `Zone`, 860 × 210 × 730, with collision, touch and query off. Use zone.CFrame:PointToObjectSpace for bounds. Covered 200 × 180 entries have two bends. The original Bay01 range is labeled Test Track. Original wall pieces and props are in ServerStorage.OriginalRangeBays.
+- Please enforce practice-only damage server-side. Stop shots at the first Zone face, including when the muzzle would be outside it. No fire across the threshold, even into the first corridor. Keep hits inside one Zone, give no rewards and restore the mech on exit.
+- All 64 clearance checks passed in Team Create with a 170-stud lane and 120-stud headroom. In a local Play test, eight server-driven starters each completed all 10 waypoints, going into their own range and back out in 69.1–70.1 s.
+
+### Thrusters and outlines on df0183d
+
+- A local Studio client with temporary builds and scripted movement and boost input used Pilot, MechDrive and the server guard. I also drove a staged mech in Practice01 with W and Left Shift using Studio keyboard input. Speed rose and fell on press and release. Touch boost is untested. Speed was 60 → 92.26 → 60. Holding jump gave one 49.1-stud jump. Releasing and pressing again gave one 49-stud jump. Zero rejected checks out of 92.
+- Spinner reached 90% speed in 1.18 s, peaked at 3.33 rad/s and slowed to 0.03 on release. Camera drift was 0°. It steered forward and right and faced forward after. In a separate server physics test the blade struck a CPU for 54.3 damage with 5.4 recoil.
+- 31 red outlines, none on self, and a solid wall hid the enemies. Matching one squad changed one to blue. Arming and disarming toggled the highlight. Desktop Studio over 10 s each with a starter and 31 moving 40-part bots. Shaft averaged 59.9 FPS. **All 32 in animation range averaged 44.6 FPS**. Mean server/client physics 7.40 / 13.44 ms, p95 7.78 / 14.49 ms.
+
+### Scrap pickup for Scavenging
 
 `ReplicatedStorage.ScrapPile` is an anchored 11.88 × 7.39 × 9.14 model with 18 noncolliding parts, gold Neon gears and a centered `Root` PrimaryPart. In `Scavenging.drop`, please clone the model, set its pivot 3.70 studs above the ground, measure pickup distance from its pivot and destroy the entire clone on pickup. Ground-project death drops too. I could pick out the glowing gears at 350 studs on a bare floor in all five skies. Most module markers sit only 1.3 studs above ground.
 
@@ -85,7 +99,6 @@ Does a mech fit through the dock exit, the hangar and the airlock door without g
 - On the iPhone 17 Pro landscape emulator (750 × 381) E opened BuildHere. All eight skins were aligned. I used touch to remove the rear plate, choose Road Sign, tap a green snap on top, save and close. No clipping on any of the three buttons. `TouchControlsEnabled` changed from true to false to true. The docked mech updated to 102 studs tall.
 - Persistence passed with Danny's permission. Studio Player1 removed a Road Sign and saved 7 parts / 480 Power. A fresh server loaded that build and the spare sign. I restored and saved the original 8 parts / 520 Power, ended both sessions and verified Studio API access was off again. In the unpublished copy the temporary-save warning now appears.
 - The first camera faced out at Spawn01 (forward dot +0.962), 14 studs climbed, 15 blocked. Legs swung ±24° opposite each other with no hip drift. A diagnostic 24-stud wheel at 24 studs/s turned forward 8 radians in 4 s.
-- Desktop Studio, 10 s with starter and 31 animated 40-part bots, server/client respectively. At the shaft, 20 streamed to the client, both rates were 60/s and mean physics 7.39 / 5.13 ms. **With all 32 inside the 1,500-stud animation range**, both rates fell to 42.9/s and mean physics was 7.64 / 13.63 ms, p95 8.07 / 15.29 ms. Consider reducing distant animation update frequency and remeasure in a crowd. No physical phone benchmark.
 
 ### Aiming on a83b902
 
@@ -93,7 +106,3 @@ Does a mech fit through the dock exit, the hangar and the airlock door without g
 - **Boundary bugs in both directions.** With a -Z facing gun, target offsets (±512, 0, -512) fired but both clients faced straight after 760 ms. This left the visible muzzle 13.78 studs from the shot. At offsets (±512, 0, 0), the hinge neither turned nor fired. Please share one inclusive dot check with a small tolerance between Weapons and Turrets, with tests at and just outside each edge.
 - All shot origins matched the mathematically turned muzzle. Except at ±45° the remote barrel caught up within 0.01 studs, but on shot receipt its tip could be 33.14 studs away because the tracer precedes the turn. Consider matching the visual to the shot when the event arrives.
 - The arm never rotated. On the right shoulder at −89° the barrel points directly into the arm. Its muzzle was inside the arm block and visibly buried in the skin. At −134° it cleared. Please account for the joint in the aim pose and muzzle calculation, or exclude aim directions that bury the muzzle.
-
-### In progress on df0183d
-
-- I will use the requested names and sizes for all eight practice arenas and 16 spectator seats. I am checking the boost, jump, spin and outline changes separately.
