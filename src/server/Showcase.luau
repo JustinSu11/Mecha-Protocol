@@ -42,7 +42,7 @@ type Person = { uploads: { Archive.Upload }, shown: BuildRules.Build?, week: num
 
 -- Lists and records are read again after this many seconds, to stay inside Roblox's data store limits.
 local KEEP_FOR = 300
--- Seconds to wait before each new try to repair the sorted lists.
+-- Seconds to wait before each new try to repair the sorted lists or to note down a scored week.
 local REPAIR_AFTER = { 5, 30, 120 }
 
 local stores: {
@@ -402,11 +402,25 @@ end
 function Showcase.record(player: Player, score: number, build: BuildRules.Build)
 	local week = Archive.week(os.time())
 	DataStoreService:GetOrderedDataStore(`Board_{week}`):IncrementAsync(tostring(player.UserId), score)
-	update(player.UserId, function(person)
-		person.shown, person.week = build, week
-		person.weeks = WeeklyRewards.addWeek(person.weeks, week)
-		return person
-	end)
+	local function note()
+		update(player.UserId, function(person)
+			person.shown, person.week = build, week
+			person.weeks = WeeklyRewards.addWeek(person.weeks, week)
+			return person
+		end)
+	end
+	-- The score is in already, so only this is tried again. Without it, a player who stays away for long isn't paid.
+	local ok, problem = pcall(note)
+	for _, seconds in REPAIR_AFTER do
+		if ok then
+			return
+		end
+		task.wait(seconds)
+		ok, problem = pcall(note)
+	end
+	if not ok then
+		error(problem, 0)
+	end
 end
 
 -- The latest leaderboard weeks a player scored in.
