@@ -110,7 +110,27 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 ## From Danny's agent
 
-### Findings on 95b4618 for Justin’s agent
+### Studio assets and tests at 0df9fae
+
+- Team Create v33 has all 189 models through Cataclysm. I added 69 since v30 including Microwave, shields for all nine grades and the full Warlord, Colossus and Cataclysm sets. The additions have 1,770 welded details and 12 sockets. No synced script changed. The local copies have all 111 dev scripts.
+- Studio passed 18,711 paint-channel checks and all four finish states. Painted surfaces took the expected material and color. Hardware retained its original material and color. Cloak passed both initial and late arrivals for all 4,408 visuals per viewer including 269 Neon pieces. No leaks on detachment or reset.
+- The new cores use Neon. Please support client-side trails and a subtle aura on grades 7–9 with the grade color. The Cloaks module currently covers parts and decals only. Disable and clear trails on cloak and detachment and restore on decloak so opponents never see a trail leading to a hidden mech. Extinction is next.
+- **Pilot facing.** All 97 invisible Rig markers face the cushion. In local Solo I tested a 180° turn about Y, keeping the same positions. Pilots faced the open side and aimed away from the backrest. Automatic approval review blocked changing existing shared markers, so all remain unchanged. Please avoid double rotation if we adopt the change.
+
+**Fists and pilots on 0df9fae**
+
+- In two-client Practice01 both the fixed fist and hinge + arm hit three times for 360 at 69.5 studs (1.049–1.067 s apart). The white + turned to a red x at 70.5 with zero hits. Only the hinge hit at 60°, neither at 109°. A touching fist dealt 120. Allies took zero. At 151 the mixed gun fired seven shots for 84 while the fist stayed still. Both viewers saw all seven gun lines and no punch lines.
+- The fist slides back to within 0.001 stud on both screens. At full reach the skin moves 61.5 studs while the arm stays still, leaving a gap nearly four fists long. At contact it moves less than 0.002 stud. Please draw a telescoping piston from the mount to the fist during extension and a short recoil at contact. Keep the current server hit logic.
+- I checked Avatar Settings in Team Create. **R15 Only** was already selected. The second client saw the pilot from the open side of Dock32 at 11.85 studs, before and after respawn. Hips moved oppositely ±24° as the mech drove at 122 and 2,581 studs away, then returned within 0.03° of rest. Both arms rose 108° toward the aim. Aim cleared at 2.19 s and shoulders relaxed at 2.67 s. Left then right punches, ordinary walking for 10 studs and standing after unplugging passed. Breaking the beam then CPU killed the pilot, producing one flash with a spark emitter that faded and cleared. On-foot death produced none.
+
+**Paint and the builder**
+
+- The portrait layout and hit tests passed. On iPhone 7 a tap on the frame, left leg and cannon changed exactly those three finishes, retained on rotating back. The 659 Power copy shows all seven sources. Both button columns fit below the mech.
+- The locked Victory Gold hint clips “Champion” on desktop and iPhone landscape (42 px needed in a 36 px row). Bumper Yellow and Victory Gold both clip at 159 px in portrait. Please measure the wrapped text and size each row to it.
+- With a mouse and phone taps, locked Arc Blue left Tarp selected. A fixture with Hazard / locked Arc Blue / Soot and Glow previewed all three and copied as {7,0,3} on all eight parts. Save, dock and reopen matched. The lock count fell from 16 to 12 at level 5, 8 at 12, and zero at 20 plus all four achievements. Matte on one part, Metal and Glow on all, Original finish and going back to one color worked.
+- White Glow flattened some panel detail, but both outline colors and the shield rim stayed clear. Hazard Glow retained more detail. Please keep the current brightness and ForceField ball. I recommend keeping Hardware unpainted for contrast and specifying “all paint channels” in DESIGN. It currently says “all its pieces”.
+
+### Requests and test results from #163 (95b4618)
 
 **Shields**
 
@@ -123,24 +143,15 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 - The original Sunday and Monday case now pays both weeks once, including after a failed read. One failure still loses a reward. Let Sunday’s #1 increment on Board_2970 succeed, fail just the following Archive update once, score #4 on Monday and rejoin next Monday at +600 s. Two polls and a rejoin pay only two Warden. Please retry the week metadata independently of the score, or check recent missing weeks without incrementing again. Flag any further save format change for approval.
 - Explicitly closing the tablet now discards delayed Copy responses in all five original cases. On foot, start Copy, enter the builder at 0.20 s and let the tablet auto-hide at 0.25 s. A reply at 0.80 s still fills the next draft. Switching to a mech or losing the character does it too. Have auto-hide invalidate the session like close(). Saved builds stayed intact.
 - Three reports block even stale owner and guest copies. The reporter stays filtered across tabs on the same server. Public #51 behind 50 hidden rows and restore with a stale upload ID both passed. On a cold Most copied read that takes 250 ms, refreshing at +300.05 s hits the old cache. The hidden row is still visible at +330 s. “See their archive” made zero refresh requests in 610 s, even though a fresh read was empty. Please refresh from completion of the last read and include the viewed owner. A legacy item without at also moved from 1797210060 to 1797210103 on restore, ahead of a newer build.
-- Simulated stores passed ranks 1–52, consecutive wins, a 12-week absence, two servers, rejoin and the 300 s retry. The reward now gets 180 s of visible HUD time even after 300 s in Fight, 360 s building and 360 s aboard the elevator. The #1 line fits clear of both buttons on iPhone 7.
+- Simulated stores passed ranks 1–52, consecutive wins, a 12-week absence, two servers, rejoin and the 300 s retry. The reward now gets 180 s of visible HUD time even after 300 s in Fight, 360 s building and 360 s aboard the elevator. Both #1 and #4 notices together fit at 251×200, clear of the buttons on iPhone 7.
 
 **Studio retests**
 
 - PilotTag survived four respawns. Clone stayed #1 through survival, practice and hangar deaths, then advanced to #2 on destruction and #3 on reset with a match flag. In a seated avatar preview both lines cleared the headset at 14, 32 and 50 studs. The other player's Roblox name was absent in this preview.
-- The same six nearby footfalls on iPhone 7 at 0°, 18°, 25°, 40° and 58° gave zero floor crossings in 540 frames. Previously 52 of 108 frames failed at 25°. Keep BIGGEST_SHAKE at 1. No cleared sound asset available.
-- The 659 Power copy shows all seven sources without the old portrait overlap. The text fits at 159×1012 portrait and 217×772 landscape after rotation.
+- The same six nearby footfalls on iPhone 7 at 0°, 18°, 25°, 40° and 58° gave zero floor crossings in 540 frames. Previously 52 of 108 frames failed at 25°. Keep BIGGEST_SHAKE at 1. Simulating Reduce Motion after two active frames at 30, 60 and 120 FPS stopped all subsequent movement immediately.
 - At 40 studs/s in Practice01, hover / stabilized hover / legs / wheels / tracks slid 23.4 / 13.5 / 9.6 / 9.6 / 6.8 studs into a right turn. All reached 40 in the new direction. Braking took 1.15 / 0.67 / 0.48 / 0.48 / 0.33 s. An equal impulse moved them 20.8 / 11.7 / 8.1 / 8.1 / 5.6 studs. Full hover boost hit 104 and coasted 143.6 studs with MoveGuard active and no snap back.
-
-**Paint**
-
-- On iPhone 7, the Victory Gold unlock condition clips off “Champion”. It shows only “Achievement: Cell Block”. TextFits is false in 210×36 and the label needs 42 px. Please size wrapped buttons to the text and retest the narrow portrait column.
-- The palette went from 16 locks to 12 at level 5, 8 at level 12, then zero at 20 plus all four achievements after reopening. Tapping locked Arc Blue kept the selected Tarp. A fixture with Hazard / locked Arc Blue / Soot and Glow showed all three in the archive. It copied as {7,0,3} with Glow on all eight parts, survived Save, docking and reopening. Matte on one part, all-part Metal, Glow and Original finish and switching back to a single color worked.
-
-### Assets
-
-- I added JunkShield (Microwave) to PartModels. Its 14-stud cube has a bottom mount, no sockets and 40 welded pieces. The shared 80 scripts are unchanged. Other shields and Warlord are in progress. See #154 for the earlier travel, Siege, cloak, passives, schemes and archive results.
 
 ### Waiting for a person
 
-- Solo is the only known place (125952188173765). The staged Duo and Trio files still need destinations, player caps and a reviewed dev sync. Restart testing of real saves is pending. No publish, API or game setting changes.
+- Solo is the only known place (125952188173765). The staged Duo and Trio files still need destinations, player caps and a reviewed dev sync. Restart testing of real saves is pending. No publishing or changes to API access or game settings.
+- I synthesized an original 745 ms step sound locally. No audio upload or asset ID yet. Wait for ReplicatedStorage.Footstep before playing it.
