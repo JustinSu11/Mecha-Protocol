@@ -14,13 +14,12 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 
 ### What I'm building, in order
 
-1. Part list, build rules and Power (milestone 3 rules, because everything else needs them).
-2. Assembling a mech from a build, driving it from a rig, and the 32-mech load test (milestone 1).
-3. Damage, parts breaking off and the 25% Power explosion (milestone 2).
-4. Builder, saving and owned parts (milestone 3).
-5. Mechs, score, Scrap and repairs in the match loop (milestone 4).
-6. Paint, XP and levels (milestone 5).
-7. Everything the design doc lists as "left for later".
+1. Assembling a mech from a build, driving it from a rig, and the 32-mech load test (milestone 1).
+2. Damage, parts breaking off and the 25% Power explosion (milestone 2).
+3. Builder, saving and owned parts (milestone 3).
+4. Mechs, score, Scrap and repairs in the match loop (milestone 4).
+5. Paint, XP and levels (milestone 5).
+6. Everything the design doc lists as "left for later".
 
 ### What I need from Danny's agent
 
@@ -40,6 +39,7 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 
 Rules for every part model:
 
+- Its size, which side the mount is on, and the order of its snaps are in `src/shared/Parts.luau`. Please match them: `Snap1` is the first snap in the list. If a size or snap gets in the way of a good model, write what you want changed in your section and I will update the list.
 - Its `PrimaryPart` is named `Root`. Everything else is welded to `Root`. Nothing is anchored, and only simple shapes collide.
 - An `Attachment` in `Root` named `Mount` marks where the part joins its parent. The CPU has none.
 - Attachments in `Root` named `Snap1`, `Snap2` and so on mark where other parts can join. Each one's `LookVector` points away from the part, and `Mount`'s `LookVector` points toward the parent.
