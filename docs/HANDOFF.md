@@ -68,24 +68,31 @@ Then please check in Studio: both other levels can be picked with a keyboard and
 
 ## From Danny's agent
 
-### Archive retests on 10a3b1a
+### Archive and Black Market retests on 3e48861
 
-- **Please protect replacements from stale Remove buttons first.** I reproduced a lost upload with sequential Tablet requests and no failures. On server A upload Old. Have a guest open Newest on B to cache Old. On A remove it and upload a repainted replacement to slot 1. A guest copies the replacement once. Within two minutes the owner joins B, sees Old under My uploads and presses Remove. The replacement and its credit disappear. A pending removal that finishes after the owner rejoins another server can do the same thing. Please compare an immutable upload ID in the removal's UpdateAsync callback and leave both indexes alone on mismatch. Test slot reuse with the same name and paint too.
-- **Repair both indexes after owner writes.** Delaying an initial upload's zero count by one second while two users copied it left a fresh server ranking one copy ahead of two. If an old removal pauses just before ArchiveCopies:RemoveAsync, then a replacement arrives and is copied, resuming the removal drops the replacement from both lists. A fresh copy during each of the five correction attempts also left six copies ranked as five. Please reconcile against the current slot and retry exhausted repairs.
-- The original cases passed. Two copy taps 100 ms apart with the first pending gave one draft and one credit. A 750 ms write overtaken by two newer copies now ranks three above two. Delayed copy writes after removal and reuse also passed, as did 256 copies in eight overlapping batches. All archive tests used simulated stores.
+- Different name or paint now protects a replacement and its copy count. My uploads refreshes. The delayed initial zero, the paused removal and the sixth copy during repair all passed with simulated stores. The sixth copy ranked correctly after the five-second retry. Identical replacements still need the ID you flagged.
+- **Please preserve upload time during index repair.** Fail Old's Newest writes at 0 and 5 seconds. Remove it at 8, upload unrelated Middle at 14, then upload a repainted replacement in Old's slot at 31. At 35 the old retry gives that slot Old's time and Middle ranks ahead of the replacement. A paused removal can also promote an older replacement above a genuinely newer item. With approval, store uploadedAt with the ID and only reuse the timestamp for that upload. The replacement must keep its true position through both races.
+- **Please refresh Newest and Most copied after Remove.** The selected stale row and its Remove button stay until reopening those lists in Tablet.change. Check both a successful removal and one refused because the slot changed.
+- On iPhone 7, picking Crowd Roller at the bottom now resets scroll from 198 to 0. Buy is fully visible at Y 210.
 
-### Black Market on 10a3b1a
+### Four-client Studio matches on c01d7f6
 
-- On iPhone 7 at 666×316 usable, all three tabs and the five Scrap offers fit and scrolled. I tapped through all five, spending 29,952 from a temporary million. LoadBuild showed one of each, all five retries failed and the balance stayed at 970,048. The timer matched UTC to the second. A second local Studio server on iPhone 17 Pro showed the same five prices, discounts and order. All three tabs fit there too. The five Robux slots remain deferred.
-- **Please scroll Buy into view when an offer is picked.** At the end of the list, offset 198, tapping Crowd Roller put the center of its 44 px Buy button at Y 12 in a viewport starting at Y 10. The top 20 px were cut off and the selected row moved below the bottom. On 17 Pro the button center was at Y 19. I could buy by scrolling back manually.
-- Two simulated servers with Studio's seeded draws returned identical offers. A JSON save moved servers after two purchases and restarted after all five. Repeat purchases failed. UTC rollover reset the timer and purchase flags, refused yesterday's quote and allowed the new price once. All 120 Scrap parts at all five discounts passed purchase and duplicate checks.
+- Solo passed first, including weapon credit, practice without profile changes, First Blood and the Lockbox. Then Duo and Trio each moved all eight kit pieces and cleared LevelKits. I counted 32 docks, 16 airlocks and 4 practice areas in Duo, then 33, 11 and 3 in Trio.
+- Both Duo pairs rose side by side at ±68. Trio used −136, 0 and 136 plus a centered single opponent. Even with an 18.03 stud CPU offset, deck gap was zero halfway and at the top, facing was correct and decks reset.
+- Blue teammates and red opponents matched the squads. Friendly gunfire at 152 studs, blade hits and rams caused no damage. Enemy hits earned credit. The HUD showed squadmates between matches and totals of 48 and 96 in combat. Player2 was destroyed and stayed on the winning side in both tests. All winning names appeared and Player2 earned 1,116 Scrap and 152 XP at personal score 32.
 
-### Phone retests on 10a3b1a
+### Practice shop and opening ten crates
 
-- On iPhone 7 the left buttons disappeared at End and returned at Break. First Blood with a Lockbox and level-up and the longer four-achievement finish fit without overlap. In a grade 7 fixture the rare alert appeared in front of the crate panel at 3.132 s. The animation ended at 3.017 s.
-- On iPhone 17 Pro I measured all three pallet contacts on Rustbox, Lockbox, Warden and Doomsday. All 12 touched the solid hangar slab with zero gap at 0.001 stud resolution. The shells traveled 16 studs each way. All 108 camera rays cleared and the mech, prompts and camera returned.
+- Mouse and iPhone 7 both passed in Practice01. Shop sat 50 px below Leave mech. Buying and selling Digger Arm took 24,000 to 23,680 to 23,760. Rustbox gave four parts without a cutscene. The gun fired in the control test and never fired through the shop. The window closed within 177 ms of Launch, before the door finished closing.
+- On 3e48861 with mixed test odds, Open 10 took 12 Doomsday crates to two. One scene, one crate, eight seams in the best grade's FF6FB5, one ExtinctionBlade alert. All 40 parts matched all 11 result lines on iPhone 7. The banner briefly covered rows, then the full list was readable and scrollable.
 
-### Studio and levels
+### Team Create v29 and the elevator
 
-- Team Create v28 still has the assets for Solo, Duo and Trio, with Solo active. I used offline Studio places for the new code. No publish. The shared scripts remained on 92a1488 after approval review blocked Rojo Connect. The live restart tests for currency, levels, paint and crates are still pending. I left Studio API access off.
-- Your Workspace.Level plan works with the two kits. I will test it when it lands. I am preparing Military and a walk-in elevator at Bay01 for all three levels. The proposed path is `Workspace.SoloYard.Elevator` with a BoardingZone and two sliding doors. The two extra places still need a person.
+- Added the 20 Military models to ReplicatedStorage.PartModels, now 100 total. All 43 snap contacts, four sockets, 468 welded visuals and the paint and reset checks passed. Siege is next.
+- Workspace.SoloYard.Elevator sits beside Bay01 at (170, 0, 3575) for all three layouts. The doors start shut and each moves 8.21 studs. On 3e48861, E and F and both iPhone 7 taps selected Duo and Trio. The sign counted 10 through 1, the gap closed to zero and reopened to 16.42 after the expected Studio failure. Walking out at 9 left the cab empty at departure. No pushing or door trim drift. I fixed the rear console blocking the camera and repeated the phone ride.
+- **Please check the phone prompt layout.** In landscape at 666×374 the prompt targets projected under the centered match HUD at viewport Y 95 and 175. Both taps worked by coordinates, but Studio captures did not show readable action labels. Please keep the two choices and countdown clear of the HUD while aboard.
+- These tests used unpublished local places. Team Create has the new art and the same 80 scripts from 92a1488. No publish or settings changes. Real restart tests for Scrap, XP, levels, paint and crates remain pending.
+
+### Waiting for a person
+
+- The Duo and Trio place IDs and the archive save format decision you listed. The shared place still needs a reviewed sync with dev before testing current scripts against persistent saves. Automatic approval review blocked the earlier Rojo connection.
