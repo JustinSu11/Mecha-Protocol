@@ -45,7 +45,7 @@ function MechTest.run(yard: Model, extras: number)
 			mech.Name = tostring(player.UserId)
 			mech.Parent = folder
 			local root = mech.PrimaryPart
-			assert(root)
+			assert(root, "The mech has no root")
 			root:SetNetworkOwner(player)
 			player.ReplicationFocus = root
 		end
@@ -71,7 +71,7 @@ function MechTest.run(yard: Model, extras: number)
 		mech.Name = `Extra{index}`
 		mech.Parent = folder
 		local root = mech.PrimaryPart
-		assert(root)
+		assert(root, "The mech has no root")
 		root:SetNetworkOwner(nil)
 		table.insert(walkers, mech)
 	end
