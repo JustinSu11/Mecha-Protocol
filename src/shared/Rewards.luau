@@ -8,12 +8,15 @@ export type Payout = { scrap: number, xp: number }
 
 local LOWEST, HIGHEST = 0.25, 2
 local SCORE_PER_KILL = 500
--- Starting values. A usual fight, with 800 damage, one equal kill and 10 squads beaten, pays 100 Scrap.
-local SCRAP_PER_DAMAGE = 0.05
-local SCRAP_PER_KILL = 40
-local SCRAP_PER_SQUAD = 2
-local WIN_SCRAP = 50
-local XP_PER_SCRAP = 2
+-- Starting values. A usual fight, with 800 damage, one equal kill and 10 squads beaten, pays 800 Scrap and 200 XP.
+-- What anyone who dealt damage gets.
+local BASE_SCRAP = 400
+local SCRAP_PER_DAMAGE = 0.2
+local SCRAP_PER_KILL = 160
+local SCRAP_PER_SQUAD = 8
+local WIN_SCRAP = 200
+-- XP only counts what was earned on top of the base.
+local XP_PER_SCRAP = 0.5
 
 -- Destroying a stronger mech pays more and a weaker one pays less.
 function Rewards.multiplier(attackerPower: number, targetPower: number): number
@@ -39,7 +42,7 @@ function Rewards.payout(fight: Fight): Payout
 		scrap += WIN_SCRAP
 	end
 	local whole = math.floor(scrap + 0.5)
-	return { scrap = whole, xp = whole * XP_PER_SCRAP }
+	return { scrap = BASE_SCRAP + whole, xp = math.floor(whole * XP_PER_SCRAP + 0.5) }
 end
 
 return Rewards

@@ -5,9 +5,9 @@ local Parts = require("./Parts")
 
 local Repair = {}
 
--- Starting values: 40 health a second, and 5 Scrap for every 100 health. Parts that broke off cost double.
+-- Starting values: 40 health a second, and 40 Scrap for every 100 health. Parts that broke off cost double.
 local HEALTH_PER_SECOND = 40
-local SCRAP_PER_HEALTH = 0.05
+local SCRAP_PER_HEALTH = 0.4
 local BROKEN_COST = 2
 local TINY = 1e-6
 

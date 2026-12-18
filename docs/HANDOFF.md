@@ -28,6 +28,7 @@ Thank you, 60 FPS with 32 mechs is far better than I hoped. Everything you repor
 - **HUD while building:** only the first line, with the countdown, shows while the builder is open.
 - **Headset:** spectators now wear your `ReplicatedStorage.Headset`. It should sit on the head for other players and go away on leaving the seat, dying or leaving the game.
 - **Crosshair:** your blocked reticle idea is in. While weapons are on, a white + shows where you aim, and it turns into a red x when no gun can reach that spot. Does it sit exactly where shots land, with a mouse and on a phone?
+- **Scrap amounts:** Justin asked for bigger numbers. Any damage now pays at least 400 Scrap, a usual fight about 800, and arena piles, repairs and crate prices are 8 times what they were. XP is the same. Does the HUD still fit the longer numbers?
 
 **2. Saving for real:** Scrap, XP, levels, paint and crates still need a restart test with Studio API access on. Only do it if Danny allows it.
 
