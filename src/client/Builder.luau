@@ -135,12 +135,8 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 		stage:ClearAllChildren()
 		local spots = MechLayout.place(build)
 		for index, spot in spots do
-			local block = PartBlock.create(
-				build[index].id,
-				index,
-				CFrame.new(STAGE) * PartBlock.frame(spot),
-				build[index].paint
-			)
+			local block =
+				PartBlock.create(build[index].id, index, CFrame.new(STAGE) * PartBlock.frame(spot), build[index].paint)
 			block.Anchored = true
 			block.CanCollide = false
 			block.Parent = stage
@@ -250,7 +246,8 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 		build = BuildEdit.paintAll(build, channel, color)
 		refresh()
 	end)
-	for at = 0, #Paint.palette do
+	-- 0 takes the paint off.
+	local function addColor(at: number)
 		local entry = Paint.palette[at]
 		local item = button(colorList, "", 36)
 		item.Name = if entry then entry.name else "No paint"
@@ -265,6 +262,10 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 			color = at
 			refresh()
 		end)
+	end
+	addColor(0)
+	for at in Paint.palette do
+		addColor(at)
 	end
 
 	local pressedAt: Vector2? = nil
