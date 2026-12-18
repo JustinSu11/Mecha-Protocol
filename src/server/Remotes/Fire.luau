@@ -25,7 +25,7 @@ function Fire.start(mechOf: (Player) -> Model?)
 	Players.PlayerRemoving:Connect(function(player)
 		last[player] = nil
 	end)
-	ask.OnServerEvent:Connect(function(player: Player, target: unknown)
+	ask.OnServerEvent:Connect(function(player: Player, target: unknown, press: unknown)
 		local now = os.clock()
 		if now - (last[player] or 0) < SHORTEST_GAP then
 			return
@@ -35,11 +35,15 @@ function Fire.start(mechOf: (Player) -> Model?)
 		if typeof(target) ~= "Vector3" or not (target.Magnitude < FARTHEST) then
 			return
 		end
+		-- It only tells one press from the next. Not a number is the one number that differs from itself.
+		if type(press) ~= "number" or press ~= press then
+			return
+		end
 		local mech = mechOf(player)
 		if not mech then
 			return
 		end
-		local shots = Weapons.fire(mech, target)
+		local shots = Weapons.fire(mech, target, press)
 		for first = 1, #shots, SHOTS_PER_MESSAGE do
 			local final = math.min(first + SHOTS_PER_MESSAGE - 1, #shots)
 			shown:FireAllClients(table.move(shots, first, final, 1, {}))

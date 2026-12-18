@@ -58,8 +58,10 @@ function Trigger.arm(mech: Model)
 		return
 	end
 	local held = false
+	local press = 0
 	ContextActionService:BindAction("Fire", function(_, state)
 		held = state == Enum.UserInputState.Begin
+		press += if held then 1 else 0
 		return Enum.ContextActionResult.Sink
 	end, true, Enum.UserInputType.MouseButton1, Enum.KeyCode.ButtonR2)
 	ContextActionService:SetTitle("Fire", "Fire")
@@ -69,7 +71,7 @@ function Trigger.arm(mech: Model)
 		while mech.Parent do
 			local target = if held then Trigger.aimPoint(mech) else nil
 			if target then
-				ask:FireServer(target)
+				ask:FireServer(target, press)
 			end
 			task.wait(SEND_EVERY)
 		end

@@ -23,6 +23,13 @@ local function readyAt(block: BasePart): number
 	return if typeof(at) == "number" then at else 0
 end
 
+local function stopCharge(block: BasePart)
+	if charges[block] then
+		charges[block] = nil
+		block:SetAttribute("Charging", nil)
+	end
+end
+
 -- Ends a charge when the player lets go, the fight ends or the gun breaks off.
 local function watchCharge(mech: Model, block: BasePart)
 	while true do
@@ -33,20 +40,18 @@ local function watchCharge(mech: Model, block: BasePart)
 		end
 		local isArmed = block.Parent == mech and mech:GetAttribute("Armed") == true
 		if not isArmed or not Charge.isHeld(state, os.clock()) then
-			charges[block] = nil
-			block:SetAttribute("Charging", nil)
+			stopCharge(block)
 			return
 		end
 	end
 end
 
 -- Returns whether a gun is fully charged and fires now. Every device shows the charge through the attribute.
-local function charge(mech: Model, block: BasePart, length: number, now: number): boolean
+local function charge(mech: Model, block: BasePart, length: number, now: number, press: number): boolean
 	local before = charges[block]
-	local state, fires = Charge.hold(before, now, length)
+	local state, fires = Charge.hold(before, now, length, press)
 	if fires then
-		charges[block] = nil
-		block:SetAttribute("Charging", nil)
+		stopCharge(block)
 		return true
 	end
 	charges[block] = state
@@ -64,8 +69,8 @@ function Weapons.aimOf(mech: Model): Vector3?
 end
 
 -- Fires every loaded weapon that can aim at `target`, and throws punches at mechs in reach. Returns the shots.
--- A mech can only fire while the server has set its Armed attribute.
-function Weapons.fire(mech: Model, target: Vector3): { Barrel.Shot }
+-- A mech can only fire while the server has set its Armed attribute. `press` changes with every press of the trigger.
+function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Shot }
 	local shots: { Barrel.Shot } = {}
 	if mech:GetAttribute("Armed") ~= true then
 		return shots
@@ -96,9 +101,10 @@ function Weapons.fire(mech: Model, target: Vector3): { Barrel.Shot }
 		local from = if gun.punch then block.Position else muzzle
 		local ray = from and Practice.limit(mech, from, (target - block.Position).Unit * gun.range)
 		if not muzzle or not from or not ray then
+			stopCharge(block)
 			continue
 		end
-		if gun.charge and not charge(mech, block, gun.charge, now) then
+		if gun.charge and not charge(mech, block, gun.charge, now, press) then
 			continue
 		end
 		local result = workspace:Raycast(from, ray, params)
