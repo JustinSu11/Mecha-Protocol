@@ -1,7 +1,7 @@
 --!strict
--- The tablet asks for the leaderboard and the archive, and to upload, remove or copy builds.
+-- The tablet asks for the leaderboard and the archive, and to upload, remove, copy or report builds.
 -- Uploads use the player's saved build, and copies come from the archive. The ID a client sends with a
--- copy or removal only says which upload it saw.
+-- copy, removal or report only says which upload it saw.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Archive = require(ReplicatedStorage.Shared.Archive)
@@ -14,7 +14,7 @@ local Tablet = {}
 
 -- Seconds a player has to wait between two requests, and between two of the same kind.
 local SHORTEST_GAP = 0.5
-local WAIT: { [string]: number } = { upload = 30, copy = 5, remove = 2 }
+local WAIT: { [string]: number } = { upload = 30, copy = 5, remove = 2, report = 10 }
 local TRY_AGAIN = "The archive can't be reached right now. Try again in a minute."
 
 local function isSlot(value: number): boolean
@@ -73,7 +73,7 @@ function Tablet.start()
 			elseif action == "browse" and (a == "copies" or a == "newest") then
 				answer = Showcase.browse(a)
 			elseif action == "uploads" and type(a) == "number" and isUserId(a) then
-				answer = Showcase.uploads(a)
+				answer = Showcase.uploads(a, player.UserId)
 			elseif action == "upload" and type(a) == "string" then
 				local build = data.builds[data.selected]
 				local problems = BuildRules.problems(build, data.owned)
@@ -87,14 +87,14 @@ function Tablet.start()
 				else
 					problem = Showcase.upload(player, a, build)
 					if not problem then
-						answer = Showcase.uploads(player.UserId)
+						answer = Showcase.uploads(player.UserId, player.UserId)
 					end
 				end
 			elseif action == "remove" and type(a) == "number" and isSlot(a) then
 				local id = Archive.readId(b)
 				if id then
 					Showcase.remove(player, a, id)
-					answer = Showcase.uploads(player.UserId)
+					answer = Showcase.uploads(player.UserId, player.UserId)
 				else
 					problem = "That isn't a request"
 				end
@@ -103,6 +103,11 @@ function Tablet.start()
 				answer = if id then Showcase.copy(player, a, b, id) else nil
 				if not answer then
 					problem = "That build isn't in the archive anymore"
+				end
+			elseif action == "report" and type(a) == "number" and type(b) == "number" and isUserId(a) and isSlot(b) then
+				local id = Archive.readId(c)
+				if id then
+					Showcase.report(player, a, b, id)
 				end
 			else
 				problem = "That isn't a request"

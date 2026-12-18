@@ -33,6 +33,8 @@ end
 
 local DARK = Color3.fromRGB(25, 25, 30)
 local PICKED = Color3.fromRGB(190, 120, 40)
+local REPORT = "Report the name or shape"
+local REPORT_AGAIN = "Tap again to report it"
 local MOVEMENT_NAMES = { Leg = "legs", Wheel = "wheels", Track = "tracks", HoverPad = "hover pads" }
 
 -- One line in the list, from the leaderboard or the archive.
@@ -96,7 +98,8 @@ local function readItems(raw: unknown, fromBoard: boolean): { Item }
 		table.insert(items, {
 			title = if fromBoard
 				then `#{field(entry, "rank")}  {ownerName}  {field(entry, "score")}`
-				else `{text(entry, "name")} by {ownerName}  ({field(entry, "copies")} copies)`,
+				else `{text(entry, "name")} by {ownerName}  ({field(entry, "copies")} copies)`
+					.. (if entry.hidden == true then "  Hidden after reports" else ""),
 			id = text(entry, "id"),
 			owner = field(entry, "owner"),
 			ownerName = ownerName,
@@ -238,6 +241,8 @@ function Tablet.start()
 	status.Parent = side
 	local action = button(side, "")
 	action.LayoutOrder = 3
+	local reportButton = button(side, "")
+	reportButton.LayoutOrder = 6
 	local nameBox = Instance.new("TextBox")
 	nameBox.Size = UDim2.new(1, 0, 0, 40)
 	nameBox.BackgroundColor3 = Color3.fromRGB(40, 40, 48)
@@ -278,6 +283,8 @@ function Tablet.start()
 		picked = item
 		model = show(view, item and item.build)
 		action.Visible = false
+		reportButton.Visible = item ~= nil and item.slot ~= nil and not item.fromBoard and item.owner ~= player.UserId
+		reportButton.Text = REPORT
 		if not item then
 			status.Text = if listed == 0 then "Nothing here yet." else "Pick a row to see the build."
 			return
@@ -342,6 +349,17 @@ function Tablet.start()
 		fill(readItems(answer, first == "board"))
 	end
 
+	-- Takes a row away without asking for the whole list again.
+	local function drop(item: Item)
+		local left: { Item } = {}
+		for _, other in items do
+			if other ~= item then
+				table.insert(left, other)
+			end
+		end
+		fill(left)
+	end
+
 	-- Sends a change to the player's own uploads. The answer is the new list, so it needs no second request.
 	local function change(failed: string, ...: unknown): boolean
 		busy = true
@@ -403,13 +421,7 @@ function Tablet.start()
 		if item.owner == player.UserId and not item.fromBoard and item.slot then
 			if change("Couldn't remove it.", "remove", item.slot, item.id) and tab ~= "mine" then
 				-- It is gone now, or was already. "My uploads" gets a whole new list instead.
-				local left: { Item } = {}
-				for _, other in items do
-					if other ~= item then
-						table.insert(left, other)
-					end
-				end
-				fill(left)
+				drop(item)
 			end
 		elseif item.slot then
 			local worked, answer = ask("copy", item.owner, item.slot, item.id)
@@ -432,6 +444,25 @@ function Tablet.start()
 				other.BackgroundColor3 = DARK
 			end
 			load("uploads", item.owner)
+		end
+	end)
+	reportButton.Activated:Connect(function()
+		local item = picked
+		if not item or busy then
+			return
+		end
+		if reportButton.Text ~= REPORT_AGAIN then
+			reportButton.Text = REPORT_AGAIN
+			return
+		end
+		busy = true
+		local worked, answer = ask("report", item.owner, item.slot, item.id)
+		busy = false
+		if worked then
+			drop(item)
+			status.Text = "Thanks, your report was sent."
+		else
+			status.Text = if type(answer) == "string" then answer else "Couldn't send the report."
 		end
 	end)
 	uploadButton.Activated:Connect(function()

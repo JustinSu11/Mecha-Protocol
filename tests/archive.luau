@@ -60,6 +60,15 @@ table.remove(other)
 assert(Archive.existing(uploads, "Walker", build) == uploads[1])
 assert(not Archive.existing(uploads, "Runner", build) and not Archive.existing(uploads, "Walker", other))
 
+-- Three different players hide an upload. One player can't do it alone, and the reports are stored.
+local reported = Archive.readUploads(stored({ { slot = 1, id = "a", name = "x", build = build, copies = 4 } }))[1]
+assert(Archive.report(reported, 11) and not Archive.report(reported, 11), "One player's reports counted twice")
+assert(Archive.report(reported, 22) and not Archive.isHidden(reported))
+reported = Archive.readUploads(stored({ reported }))[1]
+assert(not Archive.report(reported, 22) and Archive.report(reported, 33) and Archive.isHidden(reported))
+assert(not Archive.report(reported, 44), "The list of reporters kept growing")
+assert(Archive.isHidden(Archive.readUploads(stored({ reported }))[1]), "A hidden upload came back")
+
 -- The time of an upload is stored with it.
 local timed = Archive.readUploads(stored({ { slot = 1, id = "a", name = "x", build = build, copies = 0, at = 500 } }))
 assert(timed[1].at == 500 and uploads[1].at == nil)
