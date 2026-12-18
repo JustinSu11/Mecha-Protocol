@@ -43,7 +43,8 @@ for id in Parts.list do
 	assert(#lines >= 3, `{id} needs a description`)
 	for _, line in lines do
 		assert(not string.find(line, "%.%d%d"), `{id} shows too many decimals: {line}`)
-		assert(not string.find(line, "nan") and not string.find(line, "inf"), `{id} shows a broken number: {line}`)
+		local isBroken = string.find(line, "%f[%a]nan%f[%A]") or string.find(line, "%f[%a]inf%f[%A]")
+		assert(not isBroken, `{id} shows a broken number: {line}`)
 	end
 end
 print("ok: what every part says about itself")

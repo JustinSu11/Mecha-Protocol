@@ -78,7 +78,7 @@ local shielded: BuildRules.Build = {
 	{ id = "ForbiddenShield", parent = 1, snap = 3 },
 }
 state = Damage.new(shielded)
-assert(near(state.shield, 300 * 1.55), "Only the strongest shield counts")
+assert(near(state.shield, 300 * 1.55 * 0.8), "Only the strongest shield counts")
 state = Damage.new({ shielded[1], shielded[2], shielded[3] })
 result = Damage.hit(state, 3, 250)
 assert(result.dealt == 250 and state.shield == 50 and state.health[3] == 200 and not result.shieldBroke)
@@ -87,23 +87,27 @@ result = Damage.hit(state, 3, 80)
 assert(result.dealt == 80 and result.shieldBroke and state.shield == 0 and state.health[3] == 170)
 assert(not Damage.hit(state, 3, 10).shieldBroke, "A shield broke twice")
 
--- It comes back once at a quarter of its strength, and only while a shield part is attached.
-assert(Damage.restoreShield(state) and state.shield == 75)
-assert(Damage.hit(state, 3, 75).shieldBroke and not Damage.restoreShield(state), "It came back twice")
-state = Damage.new({ shielded[1], shielded[2], shielded[3] })
-Damage.hit(state, 2, 500)
+-- With Second wind, it comes back once at a quarter of its strength, and only while a shield part is attached.
+assert(not Damage.restoreShield(state), "A shield without Second wind came back")
+local windy: BuildRules.Build = { shielded[1], { id = "StreetShield", parent = 1, snap = 1 }, shielded[3] }
+state = Damage.new(windy)
+local full = state.shield
+assert(Damage.hit(state, 3, full).shieldBroke and Damage.restoreShield(state) and near(state.shield, full / 4))
+assert(Damage.hit(state, 3, full / 4).shieldBroke and not Damage.restoreShield(state), "It came back twice")
+state = Damage.new(windy)
+Damage.hit(state, 2, full + 500)
 assert(not state.attached[2] and not Damage.restoreShield(state), "A lost shield part came back")
 assert(Damage.new(StarterKit.build).shield == 0)
 
 -- A new fight starts with a full shield that can come back again, but not without the part.
 Damage.renewShield(state)
 assert(state.shield == 0, "A lost shield part came back with the new fight")
-state = Damage.new({ shielded[1], shielded[2], shielded[3] })
-Damage.hit(state, 3, 300)
+state = Damage.new(windy)
+Damage.hit(state, 3, full)
 Damage.restoreShield(state)
 Damage.renewShield(state)
-assert(state.shield == 300, "The last fight's damage carried over")
-Damage.hit(state, 3, 300)
+assert(state.shield == full, "The last fight's damage carried over")
+Damage.hit(state, 3, full)
 assert(Damage.restoreShield(state), "The last fight used up the second wind")
 
 -- Random fights: the attached parts always form one piece, and a fight ends in exactly one explosion.

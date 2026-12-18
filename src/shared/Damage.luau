@@ -69,7 +69,8 @@ end
 -- Brings a broken shield back, once. Returns false if it can't come back.
 function Damage.restoreShield(state: State): boolean
 	local strongest = strongestShield(state.build, state.attached)
-	if strongest == 0 or state.shield > 0 or not state.secondWind or Damage.powerLeft(state) <= Damage.EXPLODES_AT then
+	local canReturn = state.secondWind and Passives.count(state.build, "Second wind", state.attached) > 0
+	if strongest == 0 or state.shield > 0 or not canReturn or Damage.powerLeft(state) <= Damage.EXPLODES_AT then
 		return false
 	end
 	state.secondWind = false
