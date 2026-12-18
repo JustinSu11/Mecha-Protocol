@@ -1,13 +1,16 @@
 --!strict
 -- Drops a crate into the player's dock and breaks it open. The server has already decided what is inside, and the
--- light in the cracks always shows the true grade.
+-- light in the cracks always shows the true grade. The best part's name appears when the crate splits.
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Crates = require(Shared:WaitForChild("Crates"))
 local Grades = require(Shared:WaitForChild("Grades"))
+local Parts = require(Shared:WaitForChild("Parts"))
+local Ui = require(script.Parent:WaitForChild("Ui"))
 
 local CrateScene = {}
 
@@ -18,6 +21,45 @@ local FALL_FROM = 120
 local SPREAD = 16
 -- How far below the mech to look for the dock's deck.
 local DECK_BELOW = 20
+-- The dark bars at the top and bottom of the screen, in pixels, and the tape along their inner edges.
+local BAR, TAPE = 46, 5
+-- How long the flash of the grade's color takes to fade, in seconds.
+local FLASH = 0.5
+
+-- One of the two dark bars, with its words in the middle.
+local function addBar(parent: Instance, atTop: boolean, words: string, size: number): TextLabel
+	local bar = Instance.new("Frame")
+	bar.AnchorPoint = Vector2.new(0, if atTop then 0 else 1)
+	bar.Position = UDim2.fromScale(0, if atTop then 0 else 1)
+	bar.Size = UDim2.new(1, 0, 0, BAR)
+	bar.BackgroundColor3 = Ui.colors.ink
+	bar.BorderSizePixel = 0
+	bar.Parent = parent
+	local tape = Ui.tape(bar, TAPE)
+	tape.AnchorPoint = Vector2.new(0, if atTop then 0 else 1)
+	tape.Position = UDim2.fromScale(0, if atTop then 1 else 0)
+	local label = Ui.label(bar, words, size, Ui.fonts.title)
+	label.Size = UDim2.fromScale(1, 1)
+	label.TextXAlignment = Enum.TextXAlignment.Center
+	label.TextWrapped = false
+	return label
+end
+
+-- Big words over the scene, with a dark outline so they read against anything.
+local function addWords(parent: Instance, height: number, size: number, color: Color3): TextLabel
+	local label = Ui.label(parent, "", size, Ui.fonts.title)
+	label.AnchorPoint = Vector2.new(0.5, 0.5)
+	label.Position = UDim2.fromScale(0.5, height)
+	label.Size = UDim2.new(1, -20, 0, size + 8)
+	label.TextColor3 = color
+	label.TextStrokeColor3 = Ui.colors.ink
+	label.TextStrokeTransparency = 0
+	label.TextXAlignment = Enum.TextXAlignment.Center
+	label.TextWrapped = false
+	label.TextTruncate = Enum.TextTruncate.AtEnd
+	label.Visible = false
+	return label
+end
 
 -- The three pieces of a crate, or nothing if the model isn't complete.
 local function shellsOf(crate: Model): (Model?, Model?)
@@ -36,9 +78,10 @@ local function hide(mech: Model, hidden: boolean)
 	end
 end
 
--- Plays the opening and returns when it is over, skipped or interrupted. Shows nothing if the mech isn't in its dock
--- or the crate's model isn't there.
-function CrateScene.play(id: string, grade: number)
+-- Plays the opening and returns when it is over, skipped or interrupted. `best` is the ID of the best part inside.
+-- Shows nothing if the mech isn't in its dock or the crate's model isn't there.
+function CrateScene.play(id: string, best: string)
+	local grade = Parts.list[best].grade
 	local player, camera = Players.LocalPlayer, workspace.CurrentCamera
 	local mechs, models = workspace:FindFirstChild("Mechs"), ReplicatedStorage:FindFirstChild("CrateModels")
 	local mech = mechs and mechs:FindFirstChild(tostring(player.UserId))
@@ -57,7 +100,7 @@ function CrateScene.play(id: string, grade: number)
 		crate:Destroy()
 		return
 	end
-	local color = Color3.fromHex(Grades.colors[grade])
+	local color = Ui.gradeColor(grade)
 	for _, piece in crate:GetDescendants() do
 		if piece:IsA("BasePart") then
 			piece.Anchored = true
@@ -91,13 +134,23 @@ function CrateScene.play(id: string, grade: number)
 	local skip = Instance.new("TextButton")
 	skip.Size = UDim2.fromScale(1, 1)
 	skip.BackgroundTransparency = 1
-	skip.TextColor3 = Color3.new(1, 1, 1)
-	skip.TextStrokeTransparency = 0.5
-	skip.Font = Enum.Font.GothamBold
-	skip.TextSize = 18
-	skip.TextYAlignment = Enum.TextYAlignment.Bottom
-	skip.Text = "Tap anywhere to skip\n"
+	skip.Text = ""
 	skip.Parent = gui
+	local crateName = if Crates.list[id] then Crates.list[id].name else "Crate"
+	addBar(skip, true, string.upper(crateName), 24)
+	addBar(skip, false, "TAP ANYWHERE TO SKIP", 18).TextColor3 = Ui.colors.dim
+	local partName = addWords(skip, 0.7, 38, color)
+	partName.Text = string.upper(Parts.list[best].name)
+	local gradeName = addWords(skip, 0.7, 22, Ui.colors.bone)
+	gradeName.Position = UDim2.new(0.5, 0, 0.7, 36)
+	gradeName.Text = string.upper(`{Grades.names[grade]}-Grade`)
+	local flash = Instance.new("Frame")
+	flash.Size = UDim2.fromScale(1, 1)
+	flash.BackgroundColor3 = color
+	flash.BackgroundTransparency = 1
+	flash.BorderSizePixel = 0
+	flash.Parent = skip
+	local revealed = false
 	local skipped = false
 	skip.Activated:Connect(function()
 		skipped = true
@@ -122,6 +175,12 @@ function CrateScene.play(id: string, grade: number)
 		local fallen = math.min(now / FALL, 1)
 		crate:PivotTo(landed + Vector3.yAxis * FALL_FROM * (1 - fallen * fallen))
 		local open = math.clamp((now - FALL - WAIT) / SPLIT, 0, 1)
+		if open > 0 and not revealed then
+			revealed = true
+			partName.Visible, gradeName.Visible = true, true
+			flash.BackgroundTransparency = 0.5
+			TweenService:Create(flash, TweenInfo.new(FLASH), { BackgroundTransparency = 1 }):Play()
+		end
 		if open > 0 then
 			-- Fast at first, then slower.
 			local side = SPREAD * (1 - (1 - open) ^ 3)

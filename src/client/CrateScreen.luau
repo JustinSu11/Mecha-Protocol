@@ -205,7 +205,7 @@ function CrateScreen.start()
 		end)
 		if sent and type(parts) == "table" then
 			menu.hide()
-			CrateScene.play(id, Parts.list[Crates.best(parts)].grade)
+			CrateScene.play(id, Crates.best(parts))
 			menu.show()
 			message = "You got:"
 			showLoot(parts)
