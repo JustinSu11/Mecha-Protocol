@@ -52,7 +52,14 @@ Ui.fonts = {
 export type Look = "Plain" | "Hot" | "Danger" | "Off"
 export type Bar = { frame: Frame, fill: Frame, set: (share: number, color: Color3?) -> () }
 -- One line in a list: a colored edge, a name, a quieter line under it and a number at the right.
-export type Row = { button: TextButton, stripe: Frame, title: TextLabel, detail: TextLabel, value: TextLabel }
+export type Row = {
+	button: TextButton,
+	stripe: Frame,
+	title: TextLabel,
+	detail: TextLabel,
+	value: TextLabel,
+	valueWidth: number,
+}
 export type Window = { frame: Frame, header: Frame, title: TextLabel, close: TextButton, body: Frame }
 -- A card for one thing in the shop: a 3D window, a name, a quieter line, a tag in the corner and a price strip.
 export type Item = {
@@ -77,6 +84,7 @@ local TAPE_HEIGHT = 4
 local CHIP_HEIGHT, CHIP_GAP = 34, 6
 -- A shop card: how tall it is, how wide it is at least, the gap between two, and how tall its 3D window is.
 local ITEM_HEIGHT, ITEM_WIDTH, ITEM_GAP, ITEM_VIEW = 184, 140, 8, 100
+local TAG_HEIGHT = 20
 -- How far apart the black stripes of the hazard tape are, how thick they are, in pixels, and how far they lean.
 local STRIPE_EVERY, STRIPE_WIDTH, STRIPE_LEAN = 20, 9, 35
 
@@ -267,7 +275,8 @@ function Ui.section(parent: Instance, text: string, order: number): TextLabel
 	return label
 end
 
-function Ui.row(parent: Instance, order: number): Row
+-- `valueWidth` is for a list whose numbers are short and whose second lines are long.
+function Ui.row(parent: Instance, order: number, valueWidth: number?): Row
 	local button = Instance.new("TextButton")
 	button.Size = UDim2.new(1, 0, 0, ROW_HEIGHT)
 	button.BackgroundColor3 = Ui.colors.plate
@@ -290,11 +299,18 @@ function Ui.row(parent: Instance, order: number): Row
 	local value = Ui.label(button, "", 15, Ui.fonts.number)
 	value.AnchorPoint = Vector2.new(1, 0)
 	value.Position = UDim2.new(1, -10, 0, 0)
-	value.Size = UDim2.new(0, VALUE_WIDTH, 1, 0)
+	value.Size = UDim2.new(0, valueWidth or VALUE_WIDTH, 1, 0)
 	value.TextColor3 = Ui.colors.scrap
 	value.TextXAlignment = Enum.TextXAlignment.Right
 	button.Parent = parent
-	local row: Row = { button = button, stripe = stripe, title = title, detail = detail, value = value }
+	local row: Row = {
+		button = button,
+		stripe = stripe,
+		title = title,
+		detail = detail,
+		value = value,
+		valueWidth = valueWidth or VALUE_WIDTH,
+	}
 	Ui.fillRow(row, "", "", "")
 	return row
 end
@@ -302,12 +318,12 @@ end
 -- Sets a row's three texts. Without a second line the name sits in the middle, and without a number the texts get
 -- the whole width. With `stacked`, for narrow lists, the number gets its own line below the others.
 function Ui.fillRow(row: Row, title: string, detail: string, value: string, stacked: boolean?)
-	local width = if value == "" or stacked then -22 else -(VALUE_WIDTH + 28)
+	local width = if value == "" or stacked then -22 else -(row.valueWidth + 28)
 	if stacked ~= nil then
 		row.button.Size = UDim2.new(1, 0, 0, if stacked then STACKED_HEIGHT else ROW_HEIGHT)
 		row.value.AnchorPoint = Vector2.new(if stacked then 0 else 1, 0)
 		row.value.Position = if stacked then UDim2.fromOffset(12, 48) else UDim2.new(1, -10, 0, 0)
-		row.value.Size = if stacked then UDim2.new(1, width, 0, 18) else UDim2.new(0, VALUE_WIDTH, 1, 0)
+		row.value.Size = if stacked then UDim2.new(1, width, 0, 18) else UDim2.new(0, row.valueWidth, 1, 0)
 		row.value.TextXAlignment = if stacked then Enum.TextXAlignment.Left else Enum.TextXAlignment.Right
 	end
 	row.title.Text, row.detail.Text, row.value.Text = title, detail, value
@@ -523,7 +539,7 @@ function Ui.item(parent: Instance, order: number): Item
 	local tag = Ui.label(button, "", 13, Ui.fonts.number)
 	tag.AnchorPoint = Vector2.new(1, 0)
 	tag.Position = UDim2.new(1, -6, 0, 9)
-	tag.Size = UDim2.fromOffset(58, 20)
+	tag.Size = UDim2.fromOffset(58, TAG_HEIGHT)
 	tag.BackgroundTransparency = 0
 	tag.BackgroundColor3 = Ui.colors.hazard
 	tag.TextColor3 = Ui.colors.ink
@@ -553,6 +569,12 @@ function Ui.item(parent: Instance, order: number): Item
 	price.RichText = true
 	button.Parent = parent
 	return { button = button, stripe = stripe, view = view, tag = tag, name = name, detail = detail, price = price }
+end
+
+-- Keeps the 3D window of a card below its tag, so the tag never covers a tall part.
+function Ui.clearTag(item: Item)
+	item.view.Position = UDim2.fromOffset(6, 9 + TAG_HEIGHT)
+	item.view.Size = UDim2.new(1, -12, 0, ITEM_VIEW - TAG_HEIGHT)
 end
 
 -- Shows a card as picked, or back to normal.

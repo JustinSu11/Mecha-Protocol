@@ -10,6 +10,8 @@ local PartPreview = {}
 -- A narrow lens keeps a part's shape from bending at the edges.
 local FIELD = 30
 local TILT = math.rad(-18)
+-- Hover pads are flat, and their blades only show from higher up.
+local PAD_TILT = math.rad(-50)
 -- Where a still preview looks from, in radians around the thing.
 PartPreview.TURN = math.rad(35)
 
@@ -21,7 +23,9 @@ function PartPreview.aim(view: ViewportFrame, turn: number)
 	end
 	local frame, size = model:GetBoundingBox()
 	local distance = size.Magnitude / 2 / math.tan(math.rad(FIELD / 2)) * 1.05
-	local around = CFrame.Angles(0, turn, 0) * CFrame.Angles(TILT, 0, 0)
+	local shows = view:GetAttribute("Shows")
+	local isPad = typeof(shows) == "string" and Parts.jobs[shows] == "HoverPad"
+	local around = CFrame.Angles(0, turn, 0) * CFrame.Angles(if isPad then PAD_TILT else TILT, 0, 0)
 	camera.CFrame = CFrame.new(frame.Position) * around * CFrame.new(0, 0, distance)
 end
 

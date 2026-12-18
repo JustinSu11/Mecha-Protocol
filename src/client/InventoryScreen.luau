@@ -20,6 +20,8 @@ local TABS = { "Parts", "Fuse" }
 -- The types the list can be cut down to. A chip for all of them comes first.
 local KINDS: { Parts.Kind } = { "Cpu", "Structure", "Movement", "Joint", "Arm", "Weapon", "Utility" }
 local CHIPS_PER_ROW = 4
+-- How much of a row is for "x3". The rest is for the part's name and its grade.
+local COUNT_WIDTH = 56
 
 function InventoryScreen.start()
 	local askSpares = assert(ReplicatedStorage:WaitForChild("SpareParts", math.huge))
@@ -198,7 +200,7 @@ function InventoryScreen.start()
 		for at, id in ids do
 			local row = rows[id]
 			if not row then
-				local made = Ui.row(list, 0)
+				local made = Ui.row(list, 0, COUNT_WIDTH)
 				made.value.TextColor3 = Ui.colors.bone
 				made.button.Activated:Connect(function()
 					picked = if picked == id then nil else id
@@ -216,7 +218,7 @@ function InventoryScreen.start()
 			row.button.Visible = true
 			row.stripe.BackgroundColor3 = color
 			row.title.TextColor3 = color
-			Ui.fillRow(row, part.name, `{PartInfo.lines(id)[1]}, {spare} spare`, `x{owned[id]}`)
+			Ui.fillRow(row, part.name, `{PartInfo.short(id)}, {spare} spare`, `x{owned[id]}`)
 			Ui.pickRow(row, id == pick)
 		end
 	end
@@ -241,16 +243,19 @@ function InventoryScreen.start()
 			total += more
 		end
 	end
-	local function load()
+	-- Returns whether the parts arrived.
+	local function load(): boolean
 		local sent, spare, all = pcall(function()
 			return askSpares:InvokeServer()
 		end)
-		if sent and type(spare) == "table" and type(all) == "table" then
+		local loaded = sent and type(spare) == "table" and type(all) == "table"
+		if loaded then
 			spares, owned = spare, all
 		else
 			message = "<b>Your parts didn't load. Close this and try again.</b>\n"
 		end
 		refresh()
+		return loaded
 	end
 	local function openTab(name: string)
 		if busy then
@@ -332,6 +337,8 @@ function InventoryScreen.start()
 			return
 		end
 		busy = true
+		message = "<b>Fusing...</b>\n"
+		refresh()
 		local sent, problem = pcall(function()
 			return askFuse:InvokeServer(pick, used)
 		end)
@@ -340,11 +347,13 @@ function InventoryScreen.start()
 		elseif type(problem) == "string" then
 			message = `<b>{UiText.escape(problem)}.</b>\n`
 		else
-			message = `<b>You made 1 {UiText.escape(Parts.list[pick].name)}!</b>\n`
 			clear()
 			-- The server ignores questions that come too close together.
 			task.wait(0.5)
-			load()
+			-- The good news waits until the tabs work again, so the first tap after it counts.
+			if load() then
+				message = `<b>You made 1 {UiText.escape(Parts.list[pick].name)}!</b>\n`
+			end
 		end
 		busy = false
 		refresh()

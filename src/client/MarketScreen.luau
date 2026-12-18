@@ -74,7 +74,7 @@ function MarketScreen.start()
 				card.stripe.BackgroundColor3 = color
 				card.name.Text = string.upper(part.name)
 				card.name.TextColor3 = if isBought then Ui.colors.dim else color
-				card.detail.Text = PartInfo.lines(shown.id)[1]
+				card.detail.Text = PartInfo.short(shown.id)
 				card.tag.Visible = true
 				card.tag.Text = if isBought then "SOLD" else `-{off}%`
 				card.tag.BackgroundColor3 = if isBought then Ui.colors.line else Ui.colors.hazard
@@ -115,6 +115,7 @@ function MarketScreen.start()
 
 	for index = 1, BlackMarket.SCRAP_OFFERS do
 		local card = Ui.item(dealGrid, index)
+		Ui.clearTag(card)
 		cards[index] = card
 		card.button.Activated:Connect(function()
 			local offer = offers[index]

@@ -1,4 +1,5 @@
 --!strict
+local Grades = require("../src/shared/Grades")
 local PartInfo = require("../src/shared/PartInfo")
 local Parts = require("../src/shared/Parts")
 
@@ -37,8 +38,13 @@ has("ForbiddenCannon", "Forbidden-Grade weapon, Charger style")
 has("ForbiddenCannon", "Charges for 1.5 s before each shot")
 has("ForbiddenCannon", "Shoots for 223.2 damage every 2.5 s")
 
+assert(PartInfo.short("StreetHoverPad") == "Street-Grade Racer" and PartInfo.short("JunkLeg") == "Junk-Grade movement")
+
 -- Every part gets a short description without stray decimals.
-for id in Parts.list do
+for id, part in Parts.list do
+	-- A phone's inventory row has room for this much.
+	local longest = `{Grades.names[part.grade]}-Grade movement part`
+	assert(#PartInfo.short(id) <= #longest, `{PartInfo.short(id)} is too long for a row`)
 	local lines = PartInfo.lines(id)
 	assert(#lines >= 3, `{id} needs a description`)
 	for _, line in lines do
