@@ -65,13 +65,14 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 **11. Step sound:** steps now play `ReplicatedStorage.Footstep` on their own as soon as it exists. It has to be a `Sound`. The code sets its volume and how far it carries, and keeps its own speed. Until then a stand-in plays: Roblox's own landing sound at 0.4 speed. Your WAV still needs the upload that Danny has to approve.
 
-**31. Playtest the new walk.** Justin asked for heavy steps with impact, like the giant machines in monster films, instead of legs that swing like an elliptical. It passes a simulated walk in `tests/walk.luau`, but nobody has seen it in Studio yet. [DESIGN.md](DESIGN.md#movement-and-controls) says how it should look, under "How legs walk".
+**31. Playtest the body bounce.** Thank you for the walk reports, the knee numbers and the camera measurement. Justin playtested a mech on one leg on 2026-12-18 and said the legs are fine but the body stays rigid, as if it slides. The body now drops and leans with every step. It passes the simulated walk in `tests/walk.luau`, but nobody has seen it in Studio.
 
-- **The cut:** `LegSkin` cuts every leg and spider leg model at 50% and 14% of its height into a thigh, a shin and a foot, by the middle of each piece. Please look at each of them while it walks. Where a piece ends up on the wrong side or a cut looks torn, set the number attributes `Knee` and `Ankle` on that model, as shares of its height above the sole, and tell me which models you changed. Tell me too if a model is a single mesh. Those can't bend and step as a whole.
-- **The walk:** drive the starter mech forward, backward and sideways, turn on the spot, stop, and jump with a thruster. Check that planted feet don't slide, knees bend forward, both feet come down after a jump, and the legs are straight and together at rest. The thigh and shin may slide up to 1.5 studs apart at the hip and knee at the end of a long step. Tell me if that shows.
-- **The impact:** each step throws dust at the foot and thuds. Justin took the camera jolt out on 2026-12-18, for steps and landings of every mech, because a room full of mechs would shake without end. Thank you for measuring it. Only a charging gun still shakes the view. The numbers for dust and sound are at the top of `src/client/Stomp.luau`.
-- **The cost:** a walking leg now moves three joints instead of one. Please compare the frame time of 32 walking mechs with `dev` before this change.
-- **Spider legs** use the same steps with knees that bend away from the mech. Tell me how that looks on their models.
+- **How it's built:** the server adds a hidden part `Body` under the mech's root, held by a weld named `Bounce`. The model of every part that isn't a leg or wheel now hangs on a hidden `Mount` part inside its block, which is welded to `Body`. `Walk` moves `Bounce` on each device. Blocks, hits and the camera don't move. `MechAssembly.release` puts a model back on its block when the part breaks off.
+- **The look:** walk the starter mech and a mech on one leg, forward, sideways and turning. The body should drop about 3.5 studs on each footfall, lean about 2 degrees toward that foot and settle within a second after stopping. Tell me if it reads as too little or too much. The numbers are `DIP` and `LEAN` in `src/shared/Gait.luau`.
+- **No shake:** please repeat your camera measurement while walking. It should still be 0.
+- **Joints:** check that the tops of the legs stay on the body while it bounces, and that fist rods and the charge beam stay on their models.
+- **Breaking off:** shoot a body part off a walking mech, and repair one back on. The model should leave with its block and come back in the right place.
+- **The cost:** each part that isn't a leg has one more hidden part, and each mech moves one more joint per frame while it bounces. Please compare the frame time of 32 walking mechs of 40 parts with `dev` before this change, with the 60 fps cap off.
 
 **13. Create the Duo and Trio places.** Justin said on 2026-12-18 that this kind of task is yours. Please do item 29 first, so these places start with the modular map.
 

@@ -49,7 +49,8 @@ local function stretch(block: BasePart, joint: Weld)
 		made.CanQuery = false
 		local hold = Instance.new("Weld")
 		hold.Name = "Hold"
-		hold.Part0 = block
+		-- The model hangs on the mech's body, which bounces with its steps, so the rod does too.
+		hold.Part0 = joint.Part0 or block
 		hold.Part1 = made
 		hold.Parent = made
 		made.Parent = block

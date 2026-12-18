@@ -8,6 +8,7 @@ local BuildRules = require(Shared.BuildRules)
 local MechLayout = require(Shared.MechLayout)
 local MechStats = require(Shared.MechStats)
 local PartBlock = require(Shared.PartBlock)
+local Parts = require(Shared.Parts)
 
 local MechAssembly = {}
 
@@ -18,6 +19,8 @@ PhysicsService:CollisionGroupSetCollidable("Mechs", "Wrecks", false)
 
 -- Roblox mass for each unit of part weight.
 local MASS = 200
+-- The size of the hidden parts that hold models in place, in studs.
+local HIDDEN_SIZE = 0.05
 local ROOT_SIZE = 16
 
 local function toVector(v: MechLayout.Vec): Vector3
@@ -38,6 +41,42 @@ function MechAssembly.setStats(mech: Model, stats: MechStats.Stats)
 	mech:SetAttribute("FeetHigh", toVector(stats.feetHigh))
 end
 
+-- A part that only holds models in place. It weighs nothing and nothing can hit it.
+local function hidden(name: string, at: CFrame): BasePart
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Size = Vector3.one * HIDDEN_SIZE
+	part.Transparency = 1
+	part.Massless = true
+	part.CanCollide = false
+	part.CanTouch = false
+	part.CanQuery = false
+	part.CFrame = at
+	return part
+end
+
+-- Moves a part's model from its block onto the mech's body, so it bounces with every step. The block that gets hit
+-- stays where it is. `MechAssembly.release` undoes this.
+local function ride(root: BasePart, block: BasePart)
+	local body, joint = root:FindFirstChild("Body"), block:FindFirstChild("SkinJoint")
+	if not body or not body:IsA("BasePart") or not joint or not joint:IsA("Weld") then
+		return
+	end
+	local mount = hidden("Mount", block.CFrame)
+	PartBlock.weld(body, mount)
+	joint.Part0 = mount
+	mount.Parent = block
+end
+
+-- Call when a part breaks off: its model goes with its block from here on.
+function MechAssembly.release(block: BasePart)
+	local mount, joint = block:FindFirstChild("Mount"), block:FindFirstChild("SkinJoint")
+	if mount and joint and joint:IsA("Weld") then
+		joint.Part0 = block
+		mount:Destroy()
+	end
+end
+
 -- Adds one part of the build to a mech, wherever the mech is now.
 function MechAssembly.attach(mech: Model, build: BuildRules.Build, index: number, spot: MechLayout.Spot): BasePart
 	local root = mech.PrimaryPart
@@ -45,6 +84,10 @@ function MechAssembly.attach(mech: Model, build: BuildRules.Build, index: number
 	local placed = build[index]
 	local frame = root.CFrame * PartBlock.frame(spot)
 	local block = PartBlock.create(placed.id, index, frame, placed.paint, placed.finish)
+	-- Legs, wheels and the like stand on the ground. Walk moves the top of a leg along with the body.
+	if Parts.list[placed.id].kind ~= "Movement" then
+		ride(root, block)
+	end
 	block:SetAttribute("Reach", Aim.reach(build, index))
 	block.Massless = true
 	block.CollisionGroup = "Mechs"
@@ -93,6 +136,16 @@ function MechAssembly.create(build: BuildRules.Build, ground: CFrame): Model
 	face.CFrame = ground.Rotation
 	face.Parent = root
 	MechAssembly.setStats(mech, stats)
+
+	-- The models of everything but the legs hang on this instead of on their blocks. Walk moves its `Bounce` joint on
+	-- each player's device, so the body drops and leans with every step while the blocks that get hit stay put.
+	local body = hidden("Body", root.CFrame)
+	local bounce = Instance.new("Weld")
+	bounce.Name = "Bounce"
+	bounce.Part0 = root
+	bounce.Part1 = body
+	bounce.Parent = root
+	body.Parent = root
 
 	for index, spot in MechLayout.place(build) do
 		MechAssembly.attach(mech, build, index, spot)
