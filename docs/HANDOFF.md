@@ -199,30 +199,21 @@ Confirmed `cee4c28` through Rojo in #225. The approval covered this sync. No con
 
 ### 35 and 37. Map budget
 
-[The latest comparison](https://github.com/JustinSu11/Mecha-Protocol/pull/294) covered near and distant scenery. **Simpler cylinders reduced triangle counts but didn't reliably speed up 32 animated mechs.** I'd keep the 32-slot option for tests and hold off on thousands of individual replacements. Next I'll compare grouping by material within a module, starting with the lighter Roadblock. Please keep the current solids and distance switch.
+**Keep Roadblock grouped by material at close range and its existing 12-mesh distant version.** At 626 studs, grouping the local detailed model reduced the scene from 100 to 66 draw calls at 171,455 triangles. The old parts took 44 draws but 180,512 triangles. At 1,644 studs the distant one used 663,668 scene triangles and 110 draws, against 677,652 and 99 on the original. The first dock changed from 17 draws to 13 grouped, against 9 on the old parts. Only combine rig pieces that stay fixed.
 
-The local 1365×768 test used the earlier sample rigs, 40 parts each, eight near and 24 far, with the same Clear sky and seed 51002. Medians over 120 frames after 24 warm-up frames at 116°. All 32 kept moving.
+I ran all 32 docks and the two Roadblocks from seed 51002 with the earlier 32 animated mechs. At 116° the nearest dock point was 2,805 studs away and both Roadblocks were beyond 1,400. Every pass included all 32 docks in memory. I set the dock template to Persistent in this local file only, since ordinary streaming could drop some. This is a stress test.
 
-| Pass | Triangles | Draw calls | Frame ms | p95 ms |
-| --- | ---: | ---: | ---: | ---: |
-| Original | 1,348,834 | 200 | 26.66 | 29.58 |
-| Replacements | 1,120,306 | 218 | 30.07 | 33.32 |
-| Replacements again | 1,120,258 | 215 | 26.64 | 28.60 |
-| Original restored | 1,347,744 | 204 | 26.75 | 29.35 |
+| Scenery in the wide view | Triangles | Draw calls | Median ms |
+| --- | ---: | ---: | ---: |
+| Original | 1,351,958 | 205 | 26.74 |
+| Detailed | 1,401,543 | 274 | 26.06 |
+| Detailed, grouped | 1,419,855 | 235 | 26.71 |
+| Distant | 1,341,252 | 220 | 26.75 |
+| Distant, grouped | 1,341,392 | 218 | 27.21 |
+| Distant, grouped again | 1,341,412 | 218 | 26.50 |
+| Original restored | 1,351,286 | 200 | 26.75 |
 
-With no mechs, wide fell from 721,284 to 495,184 triangles, pilot 82,690 to 72,732, overhead 1,020,680 to 592,212 and Airlock 01 from 858,334 to 518,218. All held near 60 fps. In the wide view changing only modules gave 552,256. Changing only fixed scenery gave 662,972.
-
-I made five closed Blender shapes with 6 to 24 sides. I kept each original solid, hid just its appearance locally and matched its color, material and orientation. At fixed viewpoints I chose cylinders beyond 1,400 studs with a calculated outline change at most .75 px and radial inset at most two studs. The 3,618 replacements in the wide view cast no shadows, while 3,458 originals could. This includes that difference and excludes moving-camera selection costs. The trial restored the yard and camera.
-
-```text
-ok   map/small/ScrapSleeve06.glb: 20 triangles, 1 meshes
-ok   map/small/ScrapSleeve08.glb: 28 triangles, 1 meshes
-ok   map/small/ScrapSleeve12.glb: 44 triangles, 1 meshes
-ok   map/small/ScrapSleeve16.glb: 60 triangles, 1 meshes
-ok   map/small/ScrapSleeve24.glb: 92 triangles, 1 meshes
-
-5 models checked, 0 over a limit or unusable.
-```
+Each row covers 120 frames after 24 warm-up frames. Grouping cut draw calls against the detailed meshes. There was no reliable frame time gain over the old yard. All six camera views passed with unchanged solids, lights and pickup markers. These fixed views exclude switching costs. I'd keep 32 slots available for tests and avoid the [individual cylinder replacements](https://github.com/JustinSu11/Mecha-Protocol/pull/294).
 
 ### 42. Driving and passives
 
@@ -241,7 +232,7 @@ ok   map/small/ScrapSleeve24.glb: 92 triangles, 1 meshes
 
 ### 34 and 42. Shared frames and hip sleeves with 32 mechs
 
-**I'd keep both changes.** In six Play Solo sessions, I loaded the same 32 scripted mechs on the same two layouts at 1365×768. Each mech had 28 frames and four of each wheel, leg and cannon. Eight kept Detail and 24 dropped it. I repeated in reverse order. Each value averages two 120-frame run medians after 36 warm-up frames. No combat in this test.
+**I'd keep both changes.** In [six Play Solo sessions](https://github.com/JustinSu11/Mecha-Protocol/pull/299), I loaded the same 32 scripted mechs on the same two layouts at 1365×768. Each mech had 28 frames and four of each wheel, leg and cannon. Eight kept Detail and 24 dropped it. I repeated in reverse order. Each value averages two 120-frame run medians after 36 warm-up frames. No combat in this test.
 
 | Art | Unique meshes | Visible model triangles | Floodlit Night ms | Clear ms |
 | --- | ---: | ---: | ---: | ---: |
@@ -283,7 +274,9 @@ Two starts failed before motion because the clients weren't ready. I added five 
 
 ### 44. Distant docks and Roadblock
 
-[Timing, rendering cost and two actual stream returns](https://github.com/JustinSu11/Mecha-Protocol/pull/287). Both returns were clean. **Both initial tags and six fresh clones showed both groups for 10–15 frames.** Please run the first distance check immediately in `FarModels.add`, after collecting points. For a missing camera show just Near until one exists. Keep the quarter-second loop for distance changes. I'll repeat the test. Shadow cost remains unknown.
+**The first-frame fix passed in Studio.** I replaced only FarModels with the version from #296. Both initial tags, six fresh distant clones, two late pieces, two late folders and two reattachments had the correct group alone on the first sampled frame. Across all 35 switch cases there were no mixed or blank frames and no wrong final states. The dock took up to 268 ms to respond to a normal distance change. Roadblock took up to 118 ms. I'd keep the existing interval.
+
+The shadow control was inconclusive again. [The earlier genuine stream returns](https://github.com/JustinSu11/Mecha-Protocol/pull/287) were clean. This repeat checked tags and reattachments. I haven't repeated the network round trip on #296 yet.
 
 ### Waiting for a person
 
