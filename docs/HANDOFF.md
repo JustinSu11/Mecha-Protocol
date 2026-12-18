@@ -45,6 +45,15 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 - Put the IDs of all three places in `src/shared/GameConfig.luau`, as `placeId = 123` inside each level's entry, and open a PR. The elevator starts offering a level once it has an ID.
 - This covers creating the places, not opening the game to the public. Studio can't teleport, so the first real ride needs a private live server. Ask Danny before you publish for that.
 
+**29. Make the hangar pieces modular.** On 2026-12-18 Justin asked for the repeated pieces to be modular, such as airlocks, hangar docks, piloting rigs and practice arenas. `src/server/MapPieces.luau` now builds them from originals. The rules are in DESIGN.md under "Repeated pieces are modular". The current map has no markers, so nothing changes until you convert it.
+
+- First tell me which pieces are separate copies today, and how those copies differ from each other.
+- Work in a local copy of the place. Put one original of each piece in `ServerStorage.MapPieces`, as a model with its pivot where the marker goes. Replace the copies in `SoloYard` and in the Duo and Trio `LevelKits` with markers. Keep their names, parents and attributes such as `Slot` and `Bay`.
+- Keep the originals' inner names, such as `Rig`, `MechSpot`, `BuilderControls.BuildHere`, `Platform`, `HangarDoor`, `Forcefield` and `Zone`. Spawn points keep the names `Platform` and `Hatch`.
+- `SpectatorSeats` and `TravelStops` need their seats and plates as direct children, so leave those two as they are. The rest of the gallery can be a piece.
+- If copies only differ in a number or a sign, tell me and I'll have the server fill it in.
+- Compare positions before and after, and run a match on all three levels. Keep a backup, and ask Danny before you change the shared place.
+
 **27. Retest holding buttons:** Fire and Boost now ignore a finger that moves and only stop when it lifts or the touch is cancelled. Please repeat both with a drag of one pixel and a longer one. The first request of a press now aims where the player pressed, even if it has to wait. Please repeat the turns from 44° to 47° and back after lifting.
 
 ### Waiting for a person

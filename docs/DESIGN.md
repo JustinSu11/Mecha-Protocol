@@ -151,6 +151,13 @@ The airlock and the arena are in the same server, so the server simply moves the
 - Each has cover, at least two ways out and no line of sight to another spawn point.
 - When a match isn't full, the server picks spawn points that are far apart.
 
+**Repeated pieces are modular**
+
+- Everything the map repeats is made once and copied: hangar docks, piloting rigs, airlocks, practice arenas, spawn points and spectator galleries. Changing the original changes every copy on every level.
+- The originals are models in `ServerStorage.MapPieces`. The map only holds markers: anchored parts with the attribute `Piece`, set to the name of an original. The server puts a copy on each marker when it starts. The copy takes the marker's name, position, direction and other attributes.
+- An original can hold markers too. A dock holds one for its piloting rig, for example.
+- A size that differs by level, such as a wider airlock for Trio, is its own original.
+
 **Names the code looks for in the Studio map**
 
 - `SoloYard.SpawnPoints` holds one model per spawn point. Each model has two anchored parts: `Platform`, placed where it sits when raised, and `Hatch`, the lid over its shaft.
