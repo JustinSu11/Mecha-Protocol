@@ -71,6 +71,13 @@ local function pointOn(part: Parts.Part, face: Parts.Face, shift: number): Vec
 	return point
 end
 
+-- Where one of a placed part's snaps is, in the mech's space.
+function MechLayout.snapPoint(build: BuildRules.Build, spots: { Spot }, index: number, snap: number): Vec
+	local part, spot = Parts.list[build[index].id], spots[index]
+	local at = part.snaps[snap]
+	return add(spot.position, outward(spot, pointOn(part, at.face, at.shift)), 1)
+end
+
 -- Only call this with a build that BuildRules accepts.
 function MechLayout.place(build: BuildRules.Build): { Spot }
 	local spots: { Spot } = { { position = vec(0, 0, 0), right = FACES.Right, up = FACES.Top, back = FACES.Back } }
@@ -92,7 +99,7 @@ function MechLayout.place(build: BuildRules.Build): { Spot }
 			up = outward(parentSpot, turn(FACES.Top, from, to)),
 			back = outward(parentSpot, turn(FACES.Back, from, to)),
 		}
-		local joint = add(parentSpot.position, outward(parentSpot, pointOn(parent, snap.face, snap.shift)), 1)
+		local joint = MechLayout.snapPoint(build, spots, placed.parent, placed.snap)
 		spot.position = add(joint, outward(spot, pointOn(part, part.mount, 0)), -1)
 		spots[index] = spot
 	end
