@@ -95,11 +95,11 @@ local function readItems(raw: unknown, fromBoard: boolean): { Item }
 		local entry = item :: { [string]: unknown }
 		local ownerName = text(entry, "ownerName")
 		local slot = if fromBoard then entry.archived else entry.slot
+		local note = if entry.hidden == true then "  Hidden after reports" else ""
 		table.insert(items, {
 			title = if fromBoard
 				then `#{field(entry, "rank")}  {ownerName}  {field(entry, "score")}`
-				else `{text(entry, "name")} by {ownerName}  ({field(entry, "copies")} copies)`
-					.. (if entry.hidden == true then "  Hidden after reports" else ""),
+				else `{text(entry, "name")} by {ownerName}  ({field(entry, "copies")} copies){note}`,
 			id = text(entry, "id"),
 			owner = field(entry, "owner"),
 			ownerName = ownerName,
@@ -497,7 +497,8 @@ function Tablet.start()
 		openTab("copies")
 	end
 
-	-- Only on foot, or over the builder when it asked for the archive. The preview turns slowly so every side can be seen.
+	-- Only on foot, or over the builder when it asked for the archive.
+	-- The preview turns slowly so every side can be seen.
 	local turn = 0
 	while true do
 		local step = task.wait(0.05)
