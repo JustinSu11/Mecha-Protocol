@@ -121,12 +121,17 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 - **Big mechs:** the camera may now go further than 520 studs when a small phone needs it.
 - **Desktop:** the tools sit 4 px lower, below the timer, and FIREPOWER has a few more pixels.
 
-**38. Check the Leaderboard button and key.** Justin asked for the tablet to be called Leaderboard and to have a key. No rush.
+**41. Check the Leaderboard button and key.** (This was a second item 38.) Justin asked for the tablet to be called Leaderboard and to have a key. No rush.
 
 - The button on foot reads LEADERBOARD (L) with a keyboard and LEADERBOARD on a phone. Please check that the text fits its button at 1365×768 and on the upright A06.
 - L opens the board on foot and closes it again. It should do nothing in the mech, in the builder, while another window is open, and while typing a build's name or a chat message.
 - The heading reads LEADERBOARD on THIS WEEK and BUILD ARCHIVE on the other three lists, also when the builder opens the archive.
 
+**39. Check the inventory window.** Justin asked for fusing to be part of the inventory. The FUSE PARTS button is now INVENTORY, with a PARTS tab and a FUSE tab. Justin chose this window over the builder's part list. No rush.
+
+- PARTS should list every part you own with the best grade first, with "x3" at the right and the number of spares in the second line. The eight type chips cut the list down. Please check the chips fit four to a row on the upright A06.
+- Tapping a part shows what it does in the box at the top. A part with a spare copy also shows FUSE …-GRADE PARTS, which should open FUSE on that grade with one copy already added.
+- FUSE should work as before. After a fuse, the PARTS list should show the new part and ten fewer of the old ones.
 **40. Look over the new shop.** Justin said the shop was a skeleton and asked for a real storefront. All three tabs are now cards with 3D views. I couldn't see any of it, so screenshots of each tab at 1365×768 and on the upright A06 would help most.
 
 - **Parts:** 21 cards for the picked grade, two side by side on the upright A06 and five on a desktop. Each shows its part in 3D, not cut off and not tiny. Please say which parts look wrong from this angle. A card opens a page with the part turning, bars for its numbers, and BUY.

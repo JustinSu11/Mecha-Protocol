@@ -71,6 +71,8 @@ local ROW_HEIGHT, STACKED_HEIGHT = 52, 72
 local VALUE_WIDTH = 112
 local DETAIL_LINE = 18
 local HEADER_HEIGHT = 44
+-- How tall a row of tabs is.
+Ui.TABS_HEIGHT = 38
 local TAPE_HEIGHT = 4
 local CHIP_HEIGHT, CHIP_GAP = 34, 6
 -- A shop card: how tall it is, how wide it is at least, the gap between two, and how tall its 3D window is.
@@ -408,6 +410,25 @@ function Ui.grid(parent: Instance, count: number, perRow: number, order: number)
 	grid.Parent = parent
 	fit()
 	return grid
+end
+
+-- A row of tabs across the top of `parent`, `TABS_HEIGHT` tall. Returns its buttons by name. The caller tints
+-- the open one "Hot" and puts its own things below the row.
+function Ui.tabs(parent: Instance, names: { string }): { [string]: TextButton }
+	local row = Instance.new("Frame")
+	row.Size = UDim2.new(1, 0, 0, Ui.TABS_HEIGHT)
+	row.BackgroundColor3 = Ui.colors.ink
+	row.BorderSizePixel = 0
+	row.Parent = parent
+	local buttons: { [string]: TextButton } = {}
+	for index, name in names do
+		local tab = Ui.button(row, string.upper(name))
+		tab.Size = UDim2.new(1 / #names, -2, 1, -6)
+		tab.Position = UDim2.new((index - 1) / #names, 1, 0, 3)
+		tab.TextSize = 15
+		buttons[name] = tab
+	end
+	return buttons
 end
 
 -- A window: a heading with a rust block, a button at the right to close it, hazard tape, and room below for the

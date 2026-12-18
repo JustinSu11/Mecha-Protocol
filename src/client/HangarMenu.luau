@@ -24,7 +24,6 @@ export type Menu = {
 }
 
 local TOGGLE_SPACING = 50
-local TABS_HEIGHT = 38
 
 local opened: Frame? = nil
 
@@ -147,18 +146,9 @@ function HangarMenu.addTab(menu: Menu, name: string, open: () -> ())
 	end
 	player:GetAttributeChangedSignal("Scrap"):Connect(showScrap)
 	showScrap()
-	local row = Instance.new("Frame")
-	row.Size = UDim2.new(1, 0, 0, TABS_HEIGHT)
-	row.BackgroundColor3 = Ui.colors.ink
-	row.BorderSizePixel = 0
-	row.Parent = menu.window.body
-	menu.panel.Position = UDim2.fromOffset(0, TABS_HEIGHT)
-	menu.panel.Size = UDim2.new(1, 0, 1, -TABS_HEIGHT)
-	for index, other in TABS do
-		local tab = Ui.button(row, string.upper(other))
-		tab.Size = UDim2.new(1 / #TABS, -2, 1, -6)
-		tab.Position = UDim2.new((index - 1) / #TABS, 1, 0, 3)
-		tab.TextSize = 15
+	menu.panel.Position = UDim2.fromOffset(0, Ui.TABS_HEIGHT)
+	menu.panel.Size = UDim2.new(1, 0, 1, -Ui.TABS_HEIGHT)
+	for other, tab in Ui.tabs(menu.window.body, TABS) do
 		Ui.tint(tab, if other == name then "Hot" else "Plain")
 		tab.Activated:Connect(function()
 			local show = openTab[other]

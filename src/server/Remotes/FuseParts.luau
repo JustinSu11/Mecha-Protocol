@@ -1,5 +1,5 @@
 --!strict
--- A player asks which parts they can spare, or to fuse ten of them into one of the next grade.
+-- A player asks which parts they own and can spare, or to fuse ten of them into one of the next grade.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Fusing = require(ReplicatedStorage.Shared.Fusing)
@@ -46,9 +46,14 @@ function FuseParts.start()
 		last[player] = now
 		return false
 	end
-	-- Maps each part the player can spare to how many. Nothing if they asked too soon.
-	spares.OnServerInvoke = function(player: Player): { [string]: number }?
-		return if isTooSoon(player) then nil else PlayerData.spares(player)
+	-- Maps each part the player can spare to how many, and then each part they own to how many, for the
+	-- inventory window. Nothing if they asked too soon or their save hasn't loaded.
+	spares.OnServerInvoke = function(player: Player): ({ [string]: number }?, { [string]: number }?)
+		local save = PlayerData.get(player)
+		if isTooSoon(player) or not save then
+			return nil, nil
+		end
+		return PlayerData.spares(player), save.owned
 	end
 	-- Returns what went wrong, or nothing if the part was made.
 	fuse.OnServerInvoke = function(player: Player, target: unknown, raw: unknown): string?

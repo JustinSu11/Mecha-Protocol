@@ -1,40 +1,73 @@
 --!strict
--- The fusing window: add ten spare parts of one grade, then pick the part of the next grade to make.
+-- The inventory window: every part the player owns, and a tab for fusing ten spare parts of one grade into one
+-- part of the next.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Fusing = require(Shared:WaitForChild("Fusing"))
 local Grades = require(Shared:WaitForChild("Grades"))
+local Inventory = require(Shared:WaitForChild("Inventory"))
+local PartInfo = require(Shared:WaitForChild("PartInfo"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
 
-local FuseScreen = {}
+local InventoryScreen = {}
 
 local REFRESH_EVERY = 0.2
 local STEP_WIDTH = 48
+local TABS = { "Parts", "Fuse" }
+-- The types the list can be cut down to. A chip for all of them comes first.
+local KINDS: { Parts.Kind } = { "Cpu", "Structure", "Movement", "Joint", "Arm", "Weapon", "Utility" }
+local CHIPS_PER_ROW = 4
 
-function FuseScreen.start()
+function InventoryScreen.start()
 	local askSpares = assert(ReplicatedStorage:WaitForChild("SpareParts", math.huge))
 	local askFuse = assert(ReplicatedStorage:WaitForChild("FuseParts", math.huge))
 	if not askSpares:IsA("RemoteFunction") or not askFuse:IsA("RemoteFunction") then
 		return
 	end
-	local menu = HangarMenu.create("Fuse parts", 1)
-	local panel = menu.panel
+	local menu = HangarMenu.create("Inventory", 1)
+	local tabButtons = Ui.tabs(menu.window.body, TABS)
+	local list = menu.panel
+	local panel = Ui.scroll(menu.window.body, 6, 8)
+	-- Taps between its buttons must not fire the mech's weapons.
+	panel.Active = true
+	for _, page in { list, panel } do
+		page.Position = UDim2.fromOffset(0, Ui.TABS_HEIGHT)
+		page.Size = UDim2.new(1, 0, 1, -Ui.TABS_HEIGHT)
+	end
 
 	local jobs: { string } = {}
 	for job in Grades.parts do
 		table.insert(jobs, job)
 	end
 	table.sort(jobs)
+	-- The highest grade has nothing above it to become.
+	local fusable = #Grades.names - 1
 
-	local grade = 1
+	local tab = "Parts"
+	local owned: { [string]: number } = {}
 	local spares: { [string]: number } = {}
+	local message = ""
+
+	-- The list of parts.
+	local kind: Parts.Kind? = nil
+	local picked: string? = nil
+	local about = Ui.card(list, 1)
+	local fuseThese = Ui.button(list, "", 2)
+	Ui.tint(fuseThese, "Hot")
+	Ui.section(list, "Type", 3)
+	local kindGrid = Ui.grid(list, #KINDS + 1, CHIPS_PER_ROW, 4)
+	local kindChips: { [string]: TextButton } = {}
+	local listTitle = Ui.section(list, "Your parts", 5)
+	local rows: { [string]: Ui.Row } = {}
+
+	-- The fusing page.
+	local grade = 1
 	local used: { [string]: number } = {}
 	local total = 0
 	local target: string? = nil
-	local message = ""
 	local busy = false
 	local info = Ui.card(panel, 2)
 	local progress = Ui.bar(panel, Ui.colors.rust)
@@ -66,7 +99,13 @@ function FuseScreen.start()
 	local sources: { [string]: Ui.Row } = {}
 	local targets: { [string]: Ui.Row } = {}
 
-	local function refresh()
+	local function clear()
+		table.clear(used)
+		total = 0
+		target = nil
+	end
+
+	local function refreshFuse()
 		local full = total == Fusing.COUNT
 		local from, to = Grades.names[grade], Grades.names[grade + 1]
 		local fromColor, toColor = Ui.gradeColor(grade), Ui.gradeColor(grade + 1)
@@ -75,7 +114,7 @@ function FuseScreen.start()
 			.. (
 				if full
 					then `Pick the {UiText.colored(`{to}-Grade`, toColor:ToHex())} part to make.`
-					else "Parts in your saved builds aren't listed."
+					else "Parts on your saved builds aren't listed."
 			)
 		progress.set(total / Fusing.COUNT, if full then Ui.colors.good else Ui.colors.rust)
 		local pick = target
@@ -110,14 +149,91 @@ function FuseScreen.start()
 			Ui.fillRow(row, Parts.list[id].name, `{to}-Grade {string.lower(Parts.list[id].kind)}`, "")
 			Ui.pickRow(row, id == pick)
 		end
-		menu.update(true)
 	end
 
-	local function clear()
-		table.clear(used)
-		total = 0
-		target = nil
+	-- Whether fusing could use the picked part: it has a spare copy and a grade above it.
+	local function canFuse(id: string): boolean
+		return (spares[id] or 0) > 0 and Parts.list[id].grade <= fusable
 	end
+
+	local function refreshList()
+		local ids = Inventory.stock(owned, kind)
+		local pick = picked
+		if pick and not table.find(ids, pick) then
+			pick, picked = nil, nil
+		end
+		local count, kinds = 0, 0
+		for id, have in owned do
+			if Parts.list[id] and have > 0 then
+				count += have
+				kinds += 1
+			end
+		end
+		if pick then
+			local part = Parts.list[pick]
+			local color = Ui.gradeColor(part.grade):ToHex()
+			local lines = PartInfo.lines(pick)
+			lines[1] = UiText.colored(lines[1], color)
+			local have, spare = owned[pick] or 0, spares[pick] or 0
+			about.Text = `<font size="19"><b>{UiText.colored(string.upper(part.name), color)}</b></font>\n`
+				.. table.concat(lines, "\n")
+				.. `\n<b>You own {have}.</b> {spare} spare, {have - spare} on your saved builds.`
+			fuseThese.Text = string.upper(`Fuse {Grades.names[part.grade]}-Grade parts`)
+		else
+			about.Text = `{message}<b>{UiText.number(count)} parts</b> of {kinds} kinds. Tap one to see what it does.\n`
+				.. `A spare part is one no saved build needs. {Fusing.COUNT} spares of one grade fuse into `
+				.. `1 part of the next.`
+		end
+		fuseThese.Visible = pick ~= nil and canFuse(pick)
+		for name, chip in kindChips do
+			Ui.tint(chip, if name == (kind or "All") then "Hot" else "Plain")
+		end
+		listTitle.Text = if #ids > 0
+			then "YOUR PARTS"
+			elseif kind then "YOU OWN NO PARTS OF THIS TYPE"
+			else "YOUR PARTS HAVEN'T LOADED YET"
+		for _, row in rows do
+			row.button.Visible = false
+		end
+		for at, id in ids do
+			local row = rows[id]
+			if not row then
+				local made = Ui.row(list, 0)
+				made.value.TextColor3 = Ui.colors.bone
+				made.button.Activated:Connect(function()
+					picked = if picked == id then nil else id
+					message = ""
+					list.CanvasPosition = Vector2.zero
+					refreshList()
+				end)
+				rows[id] = made
+				row = made
+			end
+			local part = Parts.list[id]
+			local color = Ui.gradeColor(part.grade)
+			local spare = spares[id] or 0
+			row.button.LayoutOrder = 10 + at
+			row.button.Visible = true
+			row.stripe.BackgroundColor3 = color
+			row.title.TextColor3 = color
+			Ui.fillRow(row, part.name, `{PartInfo.lines(id)[1]}, {spare} spare`, `x{owned[id]}`)
+			Ui.pickRow(row, id == pick)
+		end
+	end
+
+	local function refresh()
+		for name, button in tabButtons do
+			Ui.tint(button, if name == tab then "Hot" else "Plain")
+		end
+		list.Visible = tab == "Parts"
+		panel.Visible = tab == "Fuse"
+		if tab == "Parts" then
+			refreshList()
+		else
+			refreshFuse()
+		end
+	end
+
 	local function add(id: string, most: number)
 		local more = math.min(most, (spares[id] or 0) - (used[id] or 0), Fusing.COUNT - total)
 		if more > 0 then
@@ -125,17 +241,54 @@ function FuseScreen.start()
 			total += more
 		end
 	end
-	local function loadSpares()
-		local sent, found = pcall(function()
+	local function load()
+		local sent, spare, all = pcall(function()
 			return askSpares:InvokeServer()
 		end)
-		if sent and type(found) == "table" then
-			spares = found
+		if sent and type(spare) == "table" and type(all) == "table" then
+			spares, owned = spare, all
 		else
 			message = "<b>Your parts didn't load. Close this and try again.</b>\n"
 		end
 		refresh()
 	end
+	local function openTab(name: string)
+		if busy then
+			return
+		end
+		tab = name
+		message = ""
+		clear()
+		refresh()
+	end
+
+	for _, name in TABS do
+		tabButtons[name].Activated:Connect(function()
+			openTab(name)
+		end)
+	end
+	local function addChip(name: string, order: number, shows: Parts.Kind?)
+		local chip = Ui.button(kindGrid, string.upper(name), order)
+		chip.TextSize = 14
+		kindChips[name] = chip
+		chip.Activated:Connect(function()
+			kind = shows
+			refreshList()
+		end)
+	end
+	addChip("All", 0, nil)
+	for order, name in KINDS do
+		addChip(name, order, name)
+	end
+	fuseThese.Activated:Connect(function()
+		local pick = picked
+		if pick and canFuse(pick) then
+			openTab("Fuse")
+			grade = Parts.list[pick].grade
+			add(pick, 1)
+			refresh()
+		end
+	end)
 
 	for order, job in jobs do
 		local source = Ui.row(panel, 10 + order)
@@ -165,8 +318,6 @@ function FuseScreen.start()
 			refresh()
 		end
 	end)
-	-- The highest grade has nothing above it to become.
-	local fusable = #Grades.names - 1
 	gradeDown.Activated:Connect(function()
 		grade = (grade - 2) % fusable + 1
 		refresh()
@@ -193,26 +344,29 @@ function FuseScreen.start()
 			clear()
 			-- The server ignores questions that come too close together.
 			task.wait(0.5)
-			loadSpares()
+			load()
 		end
 		busy = false
 		refresh()
 	end)
 	menu.toggle.Activated:Connect(function()
+		tab, picked, message = "Parts", nil, ""
 		clear()
-		message = ""
 		menu.show()
 		refresh()
-		loadSpares()
+		load()
 	end)
 	menu.close.Activated:Connect(function()
 		menu.hide()
-		refresh()
 	end)
 	while true do
-		refresh()
+		menu.update(true)
+		-- The fusing page shows counts that change with every tap, and the list only changes when it is told to.
+		if menu.isShown() and tab == "Fuse" then
+			refreshFuse()
+		end
 		task.wait(REFRESH_EVERY)
 	end
 end
 
-return FuseScreen
+return InventoryScreen

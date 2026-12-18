@@ -55,6 +55,29 @@ function Inventory.entries(
 	return entries
 end
 
+-- Every part a player owns, for the inventory window: best grade first, then by name. `kind` keeps one type.
+-- Unlike the builder's list, this one has the CPUs too.
+function Inventory.stock(owned: { [string]: number }, kind: Parts.Kind?): { string }
+	local ids: { string } = {}
+	for id, count in owned do
+		local part = Parts.list[id]
+		if part and count > 0 and (not kind or part.kind == kind) then
+			table.insert(ids, id)
+		end
+	end
+	table.sort(ids, function(a, b)
+		local partA, partB = Parts.list[a], Parts.list[b]
+		if partA.grade ~= partB.grade then
+			return partA.grade > partB.grade
+		end
+		if partA.name ~= partB.name then
+			return partA.name < partB.name
+		end
+		return a < b
+	end)
+	return ids
+end
+
 -- Puts a part in the quick slots if it isn't there yet. A full bar drops its oldest part.
 function Inventory.remember(slots: { string }, id: string): { string }
 	if table.find(slots, id) then
