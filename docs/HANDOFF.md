@@ -46,6 +46,15 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 - **Cost:** the server looks for places for about a second at the start of each break. Check for a hitch then, and at the launch.
 - **Later, in your own map copy:** you can close the old holes for good, and leave more level ground in the modules. Trio had about 100 free places on the current map, and more would spread squads better.
 
+**38. Playtest flying and the dome, right after the lifts.** Justin's words from 2026-12-18: "Thrusters should let a mech fly but there should be a forcefield dome around the arena so that the sky stay visible but players cant fly out of the arena". Nobody has seen either in Studio.
+
+- **Flying:** hold boost with a thruster that points up. The mech should jump, then keep rising. It should steer in the air, fall when you let go, and catch itself when you press again. Try the starter with one such thruster, a light mech and a 40-part one. Drop from the top of the dome: it has to land on the ground and not go through it.
+- **The server:** it should never pull a flying mech back. Watch for jerks on a second client too.
+- **The dome:** `src/server/Dome.luau` makes `SoloYard.Dome` at the start. Fly into it at the wall, halfway up, at the top and where panels meet. Shoot at it as well. Look for gaps between the dome and the ring's wall. Check the view through it under all five skies, and its cost on a phone, because it covers the whole sky.
+- **The hangar and practice arenas:** by my measurements they have roofs. Please try to fly out of them.
+- **The look is yours.** It is plain parts for now. If you have a better forcefield, such as a light that spreads where something hits it, describe what you need from the code. Keep the sky clearly visible.
+- **The map:** nothing in the arena may be higher than about 800 studs near the wall.
+
 **37. Make the outer part of the arena change every match too.** Justin asked for "different modules at different places so that it feels like a new map each time". Today the outer belt, about two thirds of the ground, is always the same. Please do this in your own map copy, after item 36 and before making Blender versions of the belt.
 
 - **The code is ready.** Put one anchored, invisible part in the middle of each slot into `SoloYard.Arena.ModuleSlots`, named so they sort, such as `Slot01`. The server puts a module on each one. Without the folder nothing changes.

@@ -73,6 +73,17 @@ assert(jumper.jump == 140 and math.abs(jumper.push.z) < 1e-6, "A light mech jump
 local pressed = MechStats.of({ { id = "JunkCpu" }, { id = "JunkThruster", parent = 1, snap = 1 } })
 assert(pressed.jump == 0, "Pushing down isn't a jump")
 
+-- The same thrusters carry it for as long as they fire. A heavier mech rises more slowly.
+assert(starter.fly == 0 and math.abs(boosted.fly) < 1e-6 and pressed.fly == 0)
+assert(jumper.fly == 60, "A light mech rises at the limit")
+local flyer = with(function(build)
+	for snap = 1, 6 do
+		table.insert(build, { id = "JunkFrame", parent = 1, snap = snap })
+	end
+	table.insert(build, { id = "JunkThruster", parent = 1, snap = 2 })
+end)
+assert(flyer.fly > 0 and flyer.fly < 60, "Any thruster that pushes up lifts a mech")
+
 -- A hover mech with a beam out to the sides and one thruster on the left end.
 local function spinner(movement: string, extra: string?): BuildRules.Build
 	local made: BuildRules.Build = {
