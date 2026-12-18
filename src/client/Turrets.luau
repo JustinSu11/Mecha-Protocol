@@ -19,6 +19,10 @@ local PISTON_WIDTH = 5
 
 -- The rod behind each fist that is out, by the fist's block.
 local pistons: { [BasePart]: Part } = {}
+-- The fists that a punch moved and that aren't back in their place yet.
+local away: { [BasePart]: true } = {}
+-- Closer to its place than this, in studs, a fist counts as back.
+local BACK = 0.01
 
 -- Draws a rod from where the fist sits to where its model is now.
 local function stretch(block: BasePart, joint: Weld)
@@ -80,7 +84,15 @@ local function turn(block: BasePart, target: Vector3?, blend: number, lunge: num
 		joint.C0 = joint.C0:Lerp(goal, blend)
 	end
 	if lunge then
+		if not away[block] then
+			away[block] = true
+			block.Destroying:Once(function()
+				away[block] = nil
+			end)
+		end
 		joint.C0 *= CFrame.new(0, 0, if lunge < CLOSE then CLOSE else -lunge)
+	elseif joint.C0.Position.Magnitude < BACK then
+		away[block] = nil
 	end
 	if Barrel.isPunch(block) then
 		stretch(block, joint)
@@ -91,8 +103,8 @@ function Turrets.start()
 	local own = tostring(Players.LocalPlayer.UserId)
 	Nearby.animate(function(mech, _, seconds)
 		local armed = mech:GetAttribute("Armed") == true
-		-- A fist that was still out when the fight ended has to come back first.
-		if not armed and next(pistons) == nil then
+		-- A fist that had just punched when the fight ended has to come back first.
+		if not armed and next(away) == nil then
 			return
 		end
 		local blend = 1 - math.exp(-TURN_RATE * seconds)
