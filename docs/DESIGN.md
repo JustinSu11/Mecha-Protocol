@@ -307,16 +307,17 @@ Every part has a Power value. A mech's Power is the total of its parts and shows
 
 It changes only the reward, not the match score that decides who wins. The limits of 0.25 and 2 are starting guesses.
 
-**What a fight pays.** A usual fight pays about 100 Scrap: 800 damage, one mech of equal Power destroyed and 10 squads beaten. At the planned prices, a Rustbox would then cost about 200 Scrap, a Lockbox 600 and a Warden Crate 2,400. These are starting values to tune in playtests.
+**What a fight pays.** **Anyone who dealt damage gets at least 400 Scrap.** A usual fight pays about 800: 800 damage, one mech of equal Power destroyed and 10 squads beaten. At the planned prices, a Rustbox costs 1,600 Scrap, a Lockbox 4,800 and a Warden Crate 19,200. These are starting values to tune in playtests.
 
 | For | Scrap |
 | --- | --- |
-| Each point of damage | 0.05 |
-| Each mech destroyed | 40, times the multiplier above |
-| Each squad that was out before yours | 2 |
-| Winning | 50 |
+| Taking part, with any damage dealt | 400 |
+| Each point of damage | 0.2 |
+| Each mech destroyed | 160, times the multiplier above |
+| Each squad that was out before yours | 8 |
+| Winning | 200 |
 
-Each Scrap also gives 2 XP. A player who deals no damage gets nothing. Match score is the damage dealt plus 500 for each mech destroyed. Damage only counts up to the health a part had left.
+Every 2 Scrap above the first 400 also give 1 XP, so a usual fight gives 200 XP. A player who deals no damage gets nothing. Match score is the damage dealt plus 500 for each mech destroyed. Damage only counts up to the health a part had left.
 
 **Power brackets** keep new players away from mega mechs:
 
@@ -424,7 +425,7 @@ Scrap lies around the arena for players to loot. During a match, they choose bet
 
 **Starting guesses to tune in playtests:** the mech has to stand still to repair, and moving or taking damage interrupts it. Damaged parts are repaired before broken-off ones.
 
-A repair restores 40 HP a second and costs 5 Scrap for every 100 HP, or 10 for parts that broke off. Every part that came off has to be rebuilt from nothing. A match holds 60 Scrap for each mech in it, and walking up to a pile picks it up.
+A repair restores 40 HP a second and costs 40 Scrap for every 100 HP, or 80 for parts that broke off. Every part that came off has to be rebuilt from nothing. A match holds 480 Scrap for each mech in it, and walking up to a pile picks it up.
 
 **Still open:** what happens to looted Scrap when a mech is destroyed. The suggested default is that it drops on the spot for anyone to take, and the destroyed player still gets their normal match rewards.
 
@@ -563,15 +564,15 @@ Each crate holds one main part, rolled from the table, and three structure parts
 
 | Crate | Price, in Scrap from normal fights |
 | --- | --- |
-| Rustbox | About 2 fights: 200 |
-| Lockbox | About 6 fights: 600 |
-| Warden Crate | About 24 fights: 2,400 |
+| Rustbox | About 2 fights: 1,600 |
+| Lockbox | About 6 fights: 4,800 |
+| Warden Crate | About 24 fights: 19,200 |
 | Doomsday Crate | Never sold for Scrap |
 
 - **Doomsday Crates can't be bought with Scrap at any price.** They only come from fights, hard achievements and a top 3 place on a weekly leaderboard.
 - **There is no limit on how many a player can buy. The price is the limit.** At 5 fights a day, one Warden Crate costs about 5 days of Scrap and ten cost about 7 weeks, so buying a lot of them takes a fortune that a player saved up.
 - Selling everything from a crate always gives back much less Scrap than the crate cost.
-- The prices are starting values. A usual fight pays about 100 Scrap.
+- The prices are starting values. A usual fight pays about 800 Scrap, and the least is 400.
 - Scrap boosters cost Robux, so a crate bought with Scrap could count as a paid random item. To be safe, these crates show their exact odds before purchase, and restricted players can't buy them. Restricted players still get crates from fights.
 
 **Guarantee against bad luck:** at least every 40th crate from fights is a Doomsday Crate. The crate screen shows the counter. The weekly Warden Crate comes on top and doesn't move it.

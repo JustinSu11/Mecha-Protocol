@@ -12,10 +12,13 @@ local function fight(power: number, targets: { number }, damage: number?, won: b
 	return { power = power, damage = damage or 800, targetPower = targets, squadsBeaten = 10, won = won == true }
 end
 
-assert(Rewards.payout(fight(2000, { 2000 })).scrap == 100, "A usual fight pays 100 Scrap")
+local usual = Rewards.payout(fight(2000, { 2000 }))
+assert(usual.scrap == 800 and usual.xp == 200, "A usual fight pays 800 Scrap and 200 XP")
+local least = Rewards.payout({ power = 2000, damage = 1, targetPower = {}, squadsBeaten = 0, won = false })
+assert(least.scrap == 400 and least.xp == 0, "Doing the bare minimum pays 400 Scrap")
 local weak, strong = Rewards.payout(fight(4000, { 1000 })), Rewards.payout(fight(1000, { 4000 }))
-assert(weak.scrap == 70 and strong.scrap == 140, "Who you destroy changes the pay")
-assert(Rewards.payout(fight(2000, {}, 800, true)).scrap == 110)
+assert(weak.scrap == 680 and strong.scrap == 960, "Who you destroy changes the pay")
+assert(Rewards.payout(fight(2000, {}, 800, true)).scrap == 840)
 assert(Rewards.score(fight(4000, { 1000 })) == Rewards.score(fight(1000, { 4000 })), "Power changed the score")
 local idle = Rewards.payout(fight(2000, {}, 0, true))
 assert(idle.scrap == 0 and idle.xp == 0, "Standing still paid out")

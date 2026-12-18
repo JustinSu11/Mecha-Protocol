@@ -16,22 +16,22 @@ assert(spent == 0 and #joined == 0, "A whole mech has nothing to repair")
 -- A scratch is quick, and what is restored stays when the repair stops.
 Damage.hit(state, 8, 100)
 spent = Repair.step(state, 1, 1000)
-assert(near(state.health[8], 140) and near(spent, 2))
+assert(near(state.health[8], 140) and near(spent, 16))
 spent = Repair.step(state, 100, 1000)
-assert(near(state.health[8], 200) and near(spent, 3), "It only costs what it restores")
+assert(near(state.health[8], 200) and near(spent, 24), "It only costs what it restores")
 
 -- It stops when the Scrap runs out.
 Damage.hit(state, 8, 100)
-spent = Repair.step(state, 100, 1)
-assert(near(spent, 1) and near(state.health[8], 120))
+spent = Repair.step(state, 100, 8)
+assert(near(spent, 8) and near(state.health[8], 120))
 
 -- A part that broke off costs double, and comes back only once it is whole.
 Damage.hit(state, 8, 1000)
 assert(not state.attached[8])
 spent, joined = Repair.step(state, 4, 1000)
-assert(#joined == 0 and not state.attached[8] and near(spent, 16))
+assert(#joined == 0 and not state.attached[8] and near(spent, 128))
 spent, joined = Repair.step(state, 1, 1000)
-assert(#joined == 1 and joined[1] == 8 and state.attached[8] and near(spent, 4))
+assert(#joined == 1 and joined[1] == 8 and state.attached[8] and near(spent, 32))
 
 -- Legs that fell with the beam come back after it, and the beam first.
 Damage.hit(state, 2, 10000)
@@ -59,7 +59,7 @@ for _ = 1, 300 do
 		if Damage.hit(state, math.random(#heavy), math.random(0, 400)).exploded then
 			break
 		end
-		local purse = math.random() * 20
+		local purse = math.random() * 160
 		spent = Repair.step(state, math.random() * 5, purse)
 		assert(spent >= 0 and spent <= purse, "Spent more Scrap than the player had")
 		local pieces = 0
@@ -73,7 +73,7 @@ for _ = 1, 300 do
 		assert(pieces == 1, "A repair left the mech in two pieces")
 	end
 	if Damage.powerLeft(state) > Damage.EXPLODES_AT then
-		Repair.step(state, 1e6, 1e6)
+		Repair.step(state, 1e6, 1e7)
 		assert(Damage.powerLeft(state) == 1 and Repair.next(state) == nil, "A full repair left something broken")
 	end
 end
