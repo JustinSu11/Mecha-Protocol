@@ -115,6 +115,8 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 	side.BackgroundTransparency = 1
 	side.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	side.CanvasSize = UDim2.new()
+	-- Keeps the text clear of the scroll bar.
+	side.VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar
 	side.Parent = screen
 	local sideLayout = Instance.new("UIListLayout")
 	sideLayout.Padding = UDim.new(0, 6)
