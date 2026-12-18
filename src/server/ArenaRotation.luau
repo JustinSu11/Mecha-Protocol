@@ -1,5 +1,6 @@
 --!strict
 local Lighting = game:GetService("Lighting")
+local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 local Plan = require(script.Parent.ArenaPlan)
 local Launch = require(script.Parent.ArenaLaunch)
@@ -91,7 +92,8 @@ local function applySky(preset: Instance)
 	workspace.GlobalWind = wind
 end
 
--- Called once at the start of each break, after clearing the arena.
+-- Called once at the start of each break, after clearing the arena. Swaps one module at a time, so the server never
+-- stops for all of them at once. Returns when the new arena stands, after a second or two.
 function Rotation.prepareBreak(yard: Model)
 	assert(yard:GetAttribute("LiftState") ~= "Launching", "Launch in progress")
 	local kit = child(ServerStorage, "ScrapyardKit")
@@ -100,7 +102,8 @@ function Rotation.prepareBreak(yard: Model)
 	local arena = child(yard, "Arena")
 	local current = child(arena, "Layout")
 	local previous: { string } = {}
-	for _, slot in current:GetChildren() do
+	local old = current:GetChildren()
+	for _, slot in old do
 		local index = slot:GetAttribute("Slot")
 		local id = slot:GetAttribute("ModuleId")
 		if typeof(index) == "number" and typeof(id) == "string" then
@@ -122,32 +125,39 @@ function Rotation.prepareBreak(yard: Model)
 	assert(typeof(slotSize) == "number", "Missing SoloYard.SlotSize")
 	local places = slotPlaces(yard, arena, slotSize)
 	local plan = Plan.nextLayout(names(modules), names(skies), previous, sky, slotSize, places)
-	local layout = Instance.new("Model")
-	layout.Name = "Layout"
-	layout:SetAttribute("Sky", plan.sky)
-	-- Stage everything off-world so a missing template can't remove the playable map.
+	-- Check every template first, so a broken one can't remove the playable map.
+	local templates: { Model } = {}
 	for index, choice in plan.slots do
 		local template = child(modules, choice.module)
 		assert(template:IsA("Model") and template.PrimaryPart, `Missing module pivot for {choice.module}`)
-		local slot = template:Clone()
+		assert(#child(template, "ScrapSpots"):GetChildren() > 0, `Missing Scrap spots in {choice.module}`)
+		templates[index] = template
+	end
+	Launch.reset(yard)
+	applySky(child(skies, plan.sky))
+	current:SetAttribute("Sky", plan.sky)
+	for _, slot in old do
+		RunService.Heartbeat:Wait()
+		slot:Destroy()
+	end
+	for index, choice in plan.slots do
+		RunService.Heartbeat:Wait()
+		local slot = templates[index]:Clone()
 		slot.Name = string.format("Slot%02d", index)
 		slot:SetAttribute("Slot", index)
 		slot:SetAttribute("ModuleId", choice.module)
 		slot:SetAttribute("QuarterTurns", choice.turns)
 		local markers = child(slot, "ScrapSpots"):GetChildren()
-		assert(#markers > 0, `Missing Scrap spots in {choice.module}`)
 		for _, marker in markers do
 			marker:SetAttribute("ScrapWeight", choice.scrapWeight / #markers)
 		end
 		slot:PivotTo(
 			yard:GetPivot() * CFrame.new(choice.x, 0, choice.z) * CFrame.Angles(0, choice.turns * math.pi / 2, 0)
 		)
-		slot.Parent = layout
+		-- Building it and adding it to the world each take a moment, so they get their own frames.
+		RunService.Heartbeat:Wait()
+		slot.Parent = current
 	end
-	Launch.reset(yard)
-	applySky(child(skies, plan.sky))
-	current:Destroy()
-	layout.Parent = arena
 	Launch.survey(yard)
 end
 

@@ -37,21 +37,14 @@ Thank you for all 252 models, and for the thorough repro steps. Everything in yo
 
 Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achievements, the week of the last leaderboard reward, color schemes and an ID for each archive upload. On 2026-12-18 they also told me to do what I think is best during this run. Under that I added upload times, reports, the death count, finishes, the last 5 weeks a player scored in and which way each part of a build is turned. Old saves and records still open.
 
-**36. Playtest the lifts. Please do this first.** Justin's words: "The lifts should take them up at a random place in the arena, but evenly distanced from the over teams". Squads now come up anywhere in the arena, at new places every match. Nobody has seen it in Studio yet.
+**36. Ride the lifts once more, please.** Thank you, the spacing and the rides are what Justin asked for. Both problems you found have a fix in `dev`. Neither was run in Studio.
 
-- **The map needs no change.** When the server starts, it takes the 32 lifts and their shafts off the map and covers the holes. Every match it puts them on free, level ground. Duo and Trio kits work the same way.
-- **The ride:** launch with two clients. Riders should see the shaft walls and then open sky, with no ground in the way. From outside, mechs should rise out of a black opening. Check that the camera doesn't jump when it leaves the shaft.
-- **The places:** run at least five matches, and one launch with as many test mechs as you can. Send a picture from above with the lifts marked. They should be spread over the whole arena. Nobody should come up inside, under or on top of a wreck, or be unable to walk away.
-- **The old spots:** look for flicker, gaps or a visible square where the fixed lifts were.
-- **Cost:** the server looks for places for about a second at the start of each break. Check for a hitch then, and at the launch.
-- **Later, in your own map copy:** you can close the old holes for good, and leave more level ground in the modules. Trio had about 100 free places on the current map, and more would spread squads better.
+- **The camera jump:** you were right about the cause. While the lift rises, the camera no longer takes over a shorter distance from Roblox's camera. Solid walls still stop it. A distance below 140 studs, the closest zoom, is never taken over anywhere. Please repeat the rides. The camera should stay above the rim once it is out, and zooming should still work after the ride.
+- **The freeze at the start of a break:** the server now takes away the old modules one per frame and then adds the new ones one at a time. It looks for lift places after the last one. The whole change takes about 50 frames with 16 slots and 100 with 32. Please measure the longest server frame with both. From the hangar you may see the arena empty and fill up. Tell me if that looks bad.
+- **The old holes:** yes, please close them in your map copy. The code keeps working with both kinds of map.
 
-**38. Playtest flying and the dome, right after the lifts.** Justin's words from 2026-12-18: "Thrusters should let a mech fly but there should be a forcefield dome around the arena so that the sky stay visible but players cant fly out of the arena". Nobody has seen either in Studio.
+**38. Flying and the dome: what is left.** Thank you, that is a thorough test. The fall now brakes before the frame that would go past 200 studs a second, also at 15 frames a second in the simulated test. Please repeat the drop from the top at a low frame rate. The view through the dome under the five skies and its cost on a phone are still open, as you wrote.
 
-- **Flying:** hold boost with a thruster that points up. The mech should jump, then keep rising. It should steer in the air, fall when you let go, and catch itself when you press again. Try the starter with one such thruster, a light mech and a 40-part one. Drop from the top of the dome: it has to land on the ground and not go through it.
-- **The server:** it should never pull a flying mech back. Watch for jerks on a second client too.
-- **The dome:** `src/server/Dome.luau` makes `SoloYard.Dome` at the start. Fly into it at the wall, halfway up, at the top and where panels meet. Shoot at it as well. Look for gaps between the dome and the ring's wall. Check the view through it under all five skies, and its cost on a phone, because it covers the whole sky.
-- **The hangar and practice arenas:** by my measurements they have roofs. Please try to fly out of them.
 - **The look is yours.** It is plain parts for now. If you have a better forcefield, such as a light that spreads where something hits it, describe what you need from the code. Keep the sky clearly visible.
 - **The map:** nothing in the arena may be higher than about 800 studs near the wall.
 
@@ -105,12 +98,7 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 **11. Step sound:** steps now play `ReplicatedStorage.Footstep` on their own as soon as it exists. It has to be a `Sound`. The code sets its volume and how far it carries, and keeps its own speed. Until then a stand-in plays: Roblox's own landing sound at 0.4 speed. Your WAV still needs the upload that Danny has to approve.
 
-**31. Measure the body bounce again, please.** Thank you for the numbers. Going from 42 to 73 ms was too much. The strength of the bounce stays as it is, as you suggested.
-
-- **What changed:** `Bounce` was a weld whose `C0` moved every frame, and the whole body hangs on it. It is a `Motor6D` now, and `Walk` moves its `Transform`. Roblox's own pages say that is much cheaper for joints that move every frame. This is my best guess at the cause, I couldn't measure it here.
-- **Please repeat** the 32 moving mechs of 40 parts, in three versions: `e75de63`, the new `dev`, and the new `dev` with the `body.Transform =` line in `Walk.luau` taken out in your local copy. The last one shows what the `Mount` parts cost by themselves. If it is still slow, tell me which of the two it is.
-- **Joints:** the motor moves one frame later than the legs, so the legs now follow where the body was one frame ago. Please check that the hips still close.
-- **The charge beam:** its tip now hangs on the cannon's model, as you suggested. Please measure the tip again while moving and turning. Nothing should stay behind when the charge stops, the mech cloaks or the gun breaks off.
+**31. The hips, once more.** You were right, and I had the timing wrong. The legs now use the same body position as the motor in the same frame. Please repeat the slide measurement. The rest of the gap is yours to hide with the socket. The motor and the strength of the bounce stay.
 
 **13. Create the Duo and Trio places.** Justin said on 2026-12-18 that this kind of task is yours. Please do item 29 first, so these places start with the modular map.
 
