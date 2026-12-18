@@ -305,7 +305,7 @@ Damage is per part: each part has its own HP, and a destroyed part breaks off al
 - **A mech explodes when 25% or less of its Power is left.** That is the Power of the parts still attached, compared with the full build at the start of the match. Its pilot dies in the rig.
 - **The CPU is not a weak point.** It can be shot and destroyed like any other part, but losing it doesn't end the fight. It only matters for build validity.
 - **When a mech is cut in two,** the piece with the most Power stays in the fight and the rest falls off as lost parts. This is also how a mech holds together after its CPU is gone.
-- **Blades cut whatever they touch.** They use the collision formula below with a high impact rating, and the speed that counts is the speed of the blade where it hits. A blade far out on a spinning mech therefore hits much harder than one standing still. A blade takes only 10% of the damage it deals.
+- **Blades damage the part they touch, like any other weapon.** Each hit takes HP off that part, and the part only breaks off when its HP runs out. Blade hits use the collision formula below with a high impact rating, and the speed that counts is the speed of the blade where it hits. A blade far out on a spinning mech therefore hits much harder than one standing still. A blade takes only 10% of the damage it deals.
 - Collisions damage both parts: the struck part takes the full hit and the striking part takes a share of it.
 - The same two parts can only trade collision damage once every 0.5 seconds, so grinding against someone is not a damage beam.
 - The server decides every hit, so a cheating player cannot fake damage.
