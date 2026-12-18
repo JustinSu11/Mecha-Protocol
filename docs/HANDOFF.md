@@ -51,6 +51,7 @@ Does a mech fit through the dock exit, the hangar and the airlock door without g
 
 - One on the back of the CPU should make the starter about 30 studs per second faster, without the mech being put back by the movement guard.
 - Two hover pads, a beam out to the sides and a thruster at each end facing opposite ways should spin up over a second or two, keep the camera still, and still go where you steer.
+- A thruster under a frame, so that it pushes up, should make the mech jump once for each press, up to about 50 studs. Holding the key must not make it fly or jump again on landing, and the movement guard must not put it back.
 - When you let go, the spin should die down and normal steering should come back. Does a blade at the edge of a spinner damage what it touches?
 
 **7. Outlines.** In a fight, every other mech should have a red outline that walls hide, and your own should have none. There should be no outlines in the hangar. Please include them in the 32-mech measurement.

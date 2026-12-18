@@ -46,6 +46,9 @@ local function describeThrust(build: BuildRules.Build): string?
 	if x ~= 0 then
 		table.insert(effects, `push {if x > 0 then "right" else "left"} {math.abs(x)}`)
 	end
+	if stats.jump > 0 then
+		table.insert(effects, `jump {math.round(stats.jump ^ 2 / (2 * workspace.Gravity))} studs`)
+	end
 	if stats.spin ~= 0 then
 		table.insert(effects, `spin {if stats.spin < 0 then "clockwise" else "counterclockwise"}`)
 	end

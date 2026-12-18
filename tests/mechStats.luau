@@ -66,6 +66,13 @@ assert(
 	"It should push straight forward"
 )
 
+-- Only thrusters that push up make it jump. One on top pushes down.
+assert(starter.jump == 0 and math.abs(boosted.jump) < 1e-6)
+local jumper = MechStats.of({ { id = "JunkCpu" }, { id = "JunkThruster", parent = 1, snap = 2 } })
+assert(jumper.jump == 140 and math.abs(jumper.push.z) < 1e-6, "A light mech jumps at the limit")
+local pressed = MechStats.of({ { id = "JunkCpu" }, { id = "JunkThruster", parent = 1, snap = 1 } })
+assert(pressed.jump == 0, "Pushing down isn't a jump")
+
 -- A hover mech with a beam out to the sides and one thruster on the left end.
 local function spinner(movement: string, extra: string?): BuildRules.Build
 	local made: BuildRules.Build = {
