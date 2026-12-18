@@ -44,12 +44,7 @@ local function removeWake(mech: Model)
 		return
 	end
 	wakes[mech] = nil
-	for _, item in wake.effect:GetChildren() do
-		switch(item, false)
-		if item:IsA("Trail") or item:IsA("ParticleEmitter") then
-			item:Clear()
-		end
-	end
+	-- This also removes the trails and particles that are still in the air.
 	wake.effect:Destroy()
 end
 
@@ -89,12 +84,13 @@ local function refreshWake(folder: Instance, mech: Model)
 	if not block or not strength or not source then
 		return
 	end
+	local chosen: string = strength
 	local effect = source:Clone()
 	effect.Parent = block
 	for _, item in effect:GetChildren() do
-		switch(item, strength == "Full" or LIGHT_WAKE[item.Name] == true)
+		switch(item, chosen == "Full" or LIGHT_WAKE[item.Name] == true)
 	end
-	wakes[mech] = { block = block, strength = strength, effect = effect }
+	wakes[mech] = { block = block, strength = chosen, effect = effect }
 end
 
 local function burst(source: Instance, position: Vector3, normal: Vector3)
