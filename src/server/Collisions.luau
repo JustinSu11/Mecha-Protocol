@@ -41,7 +41,10 @@ end
 
 local function touched(mech: Model, block: BasePart, other: BasePart)
 	local otherMech = other.Parent
-	if not otherMech or not otherMech:IsA("Model") or otherMech == mech or not before[otherMech] or not before[mech] then
+	if not otherMech or not otherMech:IsA("Model") or otherMech == mech then
+		return
+	end
+	if not before[otherMech] or not before[mech] then
 		return
 	end
 	-- Weapons and rams only work where the server has armed both mechs, and never between squadmates.
