@@ -59,8 +59,9 @@ function HangarMenu.edgeButton(parent: Instance, text: string): TextButton
 	return button
 end
 
--- `slot` is where the button sits at the left edge, counted down from the middle.
-function HangarMenu.create(name: string, slot: number): Menu
+-- `slot` is where the button sits at the left edge, counted down from the middle. A `wide` window has room for
+-- several shop cards side by side on a big screen.
+function HangarMenu.create(name: string, slot: number, wide: boolean?): Menu
 	local player = Players.LocalPlayer
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
 	local gui = Instance.new("ScreenGui")
@@ -77,7 +78,7 @@ function HangarMenu.create(name: string, slot: number): Menu
 	frame.Size = UDim2.new(1, -20, 1, -20)
 	frame.Visible = false
 	local limit = Instance.new("UISizeConstraint")
-	limit.MaxSize = Vector2.new(400, 560)
+	limit.MaxSize = Vector2.new(if wide then 780 else 400, 560)
 	limit.Parent = frame
 	local panel = Ui.scroll(window.body, 6, 8)
 	panel.Size = UDim2.fromScale(1, 1)

@@ -11,4 +11,12 @@ for width = 100, 400 do
 	end
 end
 assert(GridFit.cell(0, 4, 6) == 0, "A grid without a size yet gave a negative width")
+
+-- Cards: two on an upright phone, more on a wide window, and each at least as wide as asked where more than two fit.
+assert(GridFit.columns(323, 140, 8) == 2 and GridFit.columns(0, 140, 8) == 2)
+assert(GridFit.columns(744, 140, 8) == 5)
+for width = 300, 900 do
+	local columns = GridFit.columns(width, 140, 8)
+	assert(columns == 2 or GridFit.cell(width, columns, 8) >= 140, `{columns} cards in {width} pixels are too narrow`)
+end
 print("ok: every cell of a button grid fits on its line")
