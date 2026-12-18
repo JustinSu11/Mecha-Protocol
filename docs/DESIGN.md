@@ -694,6 +694,7 @@ Players can buy a permanent account upgrade for Robux that lets them reroll up t
 - Crates drop into the player's dock at mech scale and break open. Light leaking through the cracks hints at the grade, and each grade has its own color and sound.
 - The server rolls the result before the animation starts. The animation never fakes a near miss.
 - Players can skip it, and can open several crates at once.
+- When the crate splits, the screen flashes in the grade's color and shows the name and grade of the best part in big letters. Until then, only the light in the cracks gives the grade away.
 
 **Server alerts**
 
