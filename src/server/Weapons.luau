@@ -17,7 +17,7 @@ local function readyAt(block: BasePart): number
 	return if typeof(at) == "number" then at else 0
 end
 
--- Fires every loaded weapon that can aim at `target`. Returns the shots.
+-- Fires every loaded weapon that can aim at `target`, and throws punches at mechs in reach. Returns the shots.
 -- A mech can only fire while the server has set its Armed attribute.
 function Weapons.fire(mech: Model, target: Vector3): { Barrel.Shot }
 	local shots: { Barrel.Shot } = {}
@@ -40,8 +40,14 @@ function Weapons.fire(mech: Model, target: Vector3): { Barrel.Shot }
 			continue
 		end
 		local muzzle = Barrel.muzzle(mech, block, target)
-		local ray = muzzle and Practice.limit(mech, muzzle, (target - block.Position).Unit * gun.range)
-		if not muzzle or not ray then
+		-- A punch starts from inside the fist, so it also lands on a mech that the fist already touches.
+		local from = if gun.punch then block.Position else muzzle
+		local ray = from and Practice.limit(mech, from, (target - block.Position).Unit * gun.range)
+		if not muzzle or not from or not ray then
+			continue
+		end
+		local result = workspace:Raycast(from, ray, params)
+		if gun.punch and not (result and result.Instance:GetAttribute("Index")) then
 			continue
 		end
 		block:SetAttribute("ReadyAt", now + gun.cooldown)
@@ -50,10 +56,9 @@ function Weapons.fire(mech: Model, target: Vector3): { Barrel.Shot }
 			damage *= firstCannon
 			firstCannon = 1
 		end
-		local result = workspace:Raycast(muzzle, ray, params)
 		table.insert(shots, { gun = block, from = muzzle, to = if result then result.Position else muzzle + ray })
 		if result then
-			MechHealth.hit(result.Instance, damage, mech, "Shot")
+			MechHealth.hit(result.Instance, damage, mech, if gun.punch then "Punch" else "Shot")
 		end
 	end
 	if #shots > 0 then

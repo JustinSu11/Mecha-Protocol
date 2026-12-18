@@ -88,6 +88,13 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 - Test in a practice arena: a Junk shield takes 300 damage before any part loses health, the HUD counts it down, and it comes back at 75 after 10 seconds, only once. Breaking the shield part in those 10 seconds stops that.
 - The bubble follows the mech, disappears when the shield breaks or the mech cloaks, and doesn't stop shots or hide the mech's shape and outline.
 
+**23. Fists:** they counted as weapons but only bumped like any other part. Now the fire button makes them punch. Please check in a practice arena with a fist on a hinge and arm, and one fixed to the body:
+
+- With a mech within 70 studs of the fist and in its aim, it punches once a second for 120 damage. With nothing in reach it stays still, also while a gun on the same mech keeps firing.
+- The fist model jumps to the target and slides back, for both players, and no bullet line shows. Tell me if it looks wrong when the fist leaves its arm behind.
+- On a mech with only fists, the crosshair turns into a white + within reach and a red x beyond it.
+- A fist pressed against a mech still lands its punches, and squadmates take no damage.
+
 ### Waiting for a person
 
 - **Danny:** creating the Duo and Trio places in the Roblox game, and approving the Rojo sync that brings `dev` into the shared place. Danny's agent has both ready but isn't allowed to do them alone.

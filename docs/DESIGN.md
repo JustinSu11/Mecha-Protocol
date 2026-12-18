@@ -399,6 +399,7 @@ Damage is per part: each part has its own HP, and a destroyed part breaks off al
 - **When a mech is cut in two,** the piece with the most Power stays in the fight and the rest falls off as lost parts. This is also how a mech holds together after its CPU is gone.
 - **Blades damage the part they touch, like any other weapon.** Each hit takes HP off that part, and the part only breaks off when its HP runs out. Blade hits use the collision formula below with a high impact rating, and the speed that counts is the speed of the blade where it hits. A blade far out on a spinning mech therefore hits much harder than one standing still. A blade takes only 10% of the damage it deals.
 - Collisions damage both parts: the struck part takes the full hit and the striking part takes a share of it.
+- **Fists punch.** The fire button also throws punches. A fist only swings when an enemy or squadmate is within 70 studs of it and within its aim, so it never wastes a punch on thin air. A Junk-Grade punch deals 120 damage, once a second. That is more than any gun of the same grade, because it has to get so close. Joints let a fist reach further around, as they do for guns.
 - The same two parts can only trade collision damage once every 0.5 seconds, so grinding against someone is not a damage beam.
 - The server decides every hit, so a cheating player cannot fake damage.
 
@@ -473,6 +474,7 @@ Every type of part can be earned by playing, up to Cataclysm-Grade (9). The top 
 | Fender Bender | Destroy 10 mechs by ramming | Street ram plate |
 | Battering Ram | Destroy 100 mechs by ramming | Military ram plate |
 | Chop Shop | Destroy 100 mechs with blades | Military blade |
+| Knuckle Sandwich | Destroy 10 mechs with fists | Street fist |
 | Giant Slayer | Destroy 10 mechs with at least twice your Power | Military thruster |
 | Last One Standing | Win 1 match | Street CPU |
 | Cell Block Champion | Win 10 matches | Military CPU |

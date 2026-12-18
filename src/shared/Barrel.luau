@@ -8,6 +8,12 @@ local Barrel = {}
 -- One shot as everyone sees it. `gun` is missing on devices that haven't loaded that mech.
 export type Shot = { gun: BasePart?, from: Vector3, to: Vector3 }
 
+-- Whether a shot was a punch, which has no bullet to show.
+function Barrel.isPunch(gun: BasePart?): boolean
+	local part = gun and Parts.list[gun.Name]
+	return part ~= nil and part.gun ~= nil and part.gun.punch == true
+end
+
 -- Returns nothing if the gun can't turn that far, or if a joint would turn its barrel into another part of the mech.
 function Barrel.muzzle(mech: Model, gun: BasePart, target: Vector3): Vector3?
 	local reach = gun:GetAttribute("Reach")

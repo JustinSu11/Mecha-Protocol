@@ -82,7 +82,9 @@ function Trigger.start()
 	if shown:IsA("UnreliableRemoteEvent") then
 		shown.OnClientEvent:Connect(function(shots: { Barrel.Shot })
 			for _, shot in shots do
-				draw(shot.from, shot.to)
+				if not Barrel.isPunch(shot.gun) then
+					draw(shot.from, shot.to)
+				end
 			end
 		end)
 	end

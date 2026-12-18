@@ -10,14 +10,16 @@ local Trigger = require(script.Parent:WaitForChild("Trigger"))
 
 local Crosshair = {}
 
--- Whether the mech has a gun left, and whether any gun can aim at the target.
+-- Whether the mech has a gun or fist left, and whether any of them can reach the target.
 local function check(mech: Model, target: Vector3): (boolean, boolean)
 	local armed = false
 	for _, block in mech:GetChildren() do
 		local part = Parts.list[block.Name]
-		if part and part.gun and block:IsA("BasePart") then
+		local gun = part and part.gun
+		if gun and block:IsA("BasePart") then
 			armed = true
-			if Barrel.muzzle(mech, block, target) then
+			local near = not gun.punch or (target - block.Position).Magnitude <= gun.range
+			if near and Barrel.muzzle(mech, block, target) then
 				return true, true
 			end
 		end

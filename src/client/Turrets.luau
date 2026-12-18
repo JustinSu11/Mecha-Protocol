@@ -13,8 +13,8 @@ local Turrets = {}
 -- Higher turns faster.
 local TURN_RATE = 12
 
--- A blend of 1 gets there at once.
-local function turn(block: BasePart, target: Vector3?, blend: number)
+-- A blend of 1 gets there at once. `lunge` is how far the model jumps forward, in studs. Later turns pull it back.
+local function turn(block: BasePart, target: Vector3?, blend: number, lunge: number?)
 	local joint = block:FindFirstChild("SkinJoint")
 	if not joint or not joint:IsA("Weld") then
 		return
@@ -29,6 +29,9 @@ local function turn(block: BasePart, target: Vector3?, blend: number)
 	-- Moving a joint costs physics time, so a gun that already points the right way is left alone.
 	if not joint.C0:FuzzyEq(goal, 0.001) then
 		joint.C0 = joint.C0:Lerp(goal, blend)
+	end
+	if lunge then
+		joint.C0 *= CFrame.new(0, 0, -lunge)
 	end
 end
 
@@ -59,7 +62,8 @@ function Turrets.start()
 		shown.OnClientEvent:Connect(function(shots: { Barrel.Shot })
 			for _, shot in shots do
 				if shot.gun then
-					turn(shot.gun, shot.to, 1)
+					local reach = (shot.to - shot.from).Magnitude
+					turn(shot.gun, shot.to, 1, if Barrel.isPunch(shot.gun) then reach else nil)
 				end
 			end
 		end)
