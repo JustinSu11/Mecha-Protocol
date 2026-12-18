@@ -226,6 +226,10 @@ local function settle(effect: ChargeEffect, ground: Vector3, muzzle: Vector3, pa
 			local from, to = item.Attachment0, item.Attachment1
 			isLost = isLost or (from ~= nil and lost[from] == true) or (to ~= nil and lost[to] == true)
 		end
+		-- Scrap that is already flying would cross the edge.
+		if isLost and item:IsA("ParticleEmitter") and item.Enabled then
+			item:Clear()
+		end
 		switch(item, isShown and not isLost)
 	end
 end
