@@ -24,8 +24,8 @@ local function percent(value: number): string
 	return (string.gsub(string.gsub(string.format("%.4f", value), "0+$", ""), "%.$", "")) .. "%"
 end
 
--- Every part a crate can hold for a choice, with its exact odds.
-local function describeOdds(id: string, choice: string): string
+-- Every part a crate can hold for a choice, with its exact odds, one line each.
+local function describeOdds(id: string, choice: string): { string }
 	local main, extra = Crates.chances(Crates.list[id], choice)
 	local lines = { `{Crates.list[id].name} odds`, `One {string.lower(choice)} part:` }
 	for _, chance in main do
@@ -35,7 +35,7 @@ local function describeOdds(id: string, choice: string): string
 	for _, chance in extra do
 		table.insert(lines, `{percent(chance.percent)} {describe(chance.id)}`)
 	end
-	return table.concat(lines, "\n")
+	return lines
 end
 
 function CrateScreen.start()
@@ -67,7 +67,29 @@ function CrateScreen.start()
 	info.AutoButtonColor = false
 	info.AutomaticSize = Enum.AutomaticSize.Y
 
-	local buyButton = HangarMenu.button(panel, "", 3)
+	-- The last thing on the odds screen, so players scroll past every chance before they can buy.
+	local buyButton = HangarMenu.button(panel, "", 1000)
+	local oddsRows: { TextButton } = {}
+	local oddsShown = ""
+	-- Each chance gets its own row, because one long text gets cut off on phones.
+	local function showOdds(id: string?)
+		local wanted = if id then `{id} {choice}` else ""
+		if wanted == oddsShown then
+			return
+		end
+		oddsShown = wanted
+		for _, row in oddsRows do
+			row:Destroy()
+		end
+		table.clear(oddsRows)
+		for order, line in if id then describeOdds(id, choice) else {} do
+			local row = HangarMenu.button(panel, line, 100 + order)
+			row.AutoButtonColor = false
+			row.TextSize = 14
+			row.Size = UDim2.new(1, 0, 0, 36)
+			table.insert(oddsRows, row)
+		end
+	end
 	local function scrap(): number
 		local value = player:GetAttribute("Scrap")
 		return if typeof(value) == "number" then value else 0
@@ -92,9 +114,10 @@ function CrateScreen.start()
 			item.BackgroundColor3 = if name == choice then HangarMenu.PICKED else HangarMenu.DARK
 		end
 		local within = player:GetAttribute("DoomsdayWithin")
+		showOdds(viewing)
 		if viewing then
 			buyButton.Text = `Buy for {Crates.list[viewing].price} Scrap (you have {scrap()})`
-			info.Text = describeOdds(viewing, choice)
+			info.Text = "Scroll down past the odds to buy."
 		else
 			info.Text = `Your Scrap: {scrap()}\n{message}`
 				.. `\nDoomsday Crate guaranteed within {within or "?"} crates from fights`

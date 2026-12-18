@@ -52,8 +52,8 @@ function HangarMenu.create(name: string, slot: number): Menu
 	panel.Size = UDim2.new(0, 340, 1, -20)
 	panel.BackgroundColor3 = Color3.new(0, 0, 0)
 	panel.BackgroundTransparency = 0.3
-	panel.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	panel.CanvasSize = UDim2.new()
+	-- Keeps the text clear of the scroll bar.
+	panel.VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar
 	panel.Visible = false
 	panel.Parent = gui
 	local limit = Instance.new("UISizeConstraint")
@@ -62,6 +62,10 @@ function HangarMenu.create(name: string, slot: number): Menu
 	local layout = Instance.new("UIListLayout")
 	layout.Padding = UDim.new(0, 4)
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	-- Roblox's automatic size cut off the end of long lists on phones.
+	layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+		panel.CanvasSize = UDim2.fromOffset(0, layout.AbsoluteContentSize.Y)
+	end)
 	layout.Parent = panel
 	gui.Parent = player:WaitForChild("PlayerGui")
 
