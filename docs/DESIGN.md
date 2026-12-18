@@ -804,7 +804,7 @@ The archive is a public library of builds that players chose to share.
 - **Names:** every upload has a name of up to 30 characters. It is filtered with `TextService` like all player text, and other players see only the filtered version.
 - **Browsing:** players open the archive from the builder or the leaderboard tablet. They can sort by most copied or newest, and filter by movement type. Each entry shows a 3D preview, its Power and bracket, the part count, the uploader's name and how many times it was copied.
 - **Copying:** copying opens the build, with its paint, in the builder. On foot, it waits until the player opens the builder at their dock. Saving it replaces their current build. Copying someone else's upload raises its copy count.
-- **Reporting:** players can report an upload for its name or for an offensive shape. An upload is hidden once 3 different players reported it, so nobody can hide a build alone. Its owner still sees it, marked as hidden. A developer reviews it and can show it again with `Showcase.restore`.
+- **Reporting:** players can report an upload for its name or for an offensive shape. An upload is hidden once 3 different players reported it, so nobody can hide a build alone. Its owner still sees it, marked as hidden, but nobody can copy it. A player who reports an upload stops seeing it right away. A developer reviews it and can show it again with `Showcase.restore`.
 
 **Copying never gives parts.** A copied build uses only parts the player owns:
 
