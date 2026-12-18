@@ -18,6 +18,12 @@ local COLORS: { [Parts.Kind]: Color3 } = {
 	Utility = Color3.fromRGB(80, 150, 90),
 }
 
+local MATERIALS: { [string]: Enum.Material } = {
+	Matte = Enum.Material.SmoothPlastic,
+	Metal = Enum.Material.Metal,
+	Glow = Enum.Material.Neon,
+}
+
 function PartBlock.weld(to: BasePart, part: BasePart)
 	local joint = Instance.new("WeldConstraint")
 	joint.Part0 = to
@@ -31,22 +37,28 @@ local function colorOf(coat: Paint.Coat?, channel: number): Color3?
 	return if color then Color3.fromRGB(color.rgb[1], color.rgb[2], color.rgb[3]) else nil
 end
 
+-- The material of a finish, or nothing if the part stays as it came.
+local function materialOf(finish: number?): Enum.Material?
+	local name = finish and Paint.FINISHES[finish]
+	return if name then MATERIALS[name] else nil
+end
+
 -- Part models keep the pieces of each channel in a folder with its name.
-local function paintSkin(skin: Model, coat: Paint.Coat?)
+local function paintSkin(skin: Model, coat: Paint.Coat?, finish: number?)
+	local material = materialOf(finish)
 	for channel, name in Paint.CHANNELS do
 		local color, folder = colorOf(coat, channel), skin:FindFirstChild(name)
-		if color and folder then
-			for _, item in folder:GetDescendants() do
-				if item:IsA("BasePart") then
-					item.Color = color
-				end
+		for _, item in if folder then folder:GetDescendants() else {} do
+			if item:IsA("BasePart") then
+				item.Color = color or item.Color
+				item.Material = material or item.Material
 			end
 		end
 	end
 end
 
 -- The model is only a skin. The block is what gets hit.
-local function addSkin(id: string, block: BasePart, coat: Paint.Coat?)
+local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: number?)
 	local models = ReplicatedStorage:FindFirstChild("PartModels")
 	-- A part without its own model yet borrows the Junk one.
 	local template = models and (models:FindFirstChild(id) or models:FindFirstChild(`Junk{Parts.jobs[id]}`))
@@ -56,7 +68,7 @@ local function addSkin(id: string, block: BasePart, coat: Paint.Coat?)
 	local skin = template:Clone()
 	skin.Name = "Skin"
 	skin:PivotTo(block.CFrame)
-	paintSkin(skin, coat)
+	paintSkin(skin, coat, finish)
 	for _, item in skin:GetDescendants() do
 		if item:IsA("BasePart") then
 			item.Anchored = false
@@ -85,16 +97,16 @@ function PartBlock.frame(spot: MechLayout.Spot): CFrame
 end
 
 -- `index` is the part's place in the build. The model is placed along with the block, so don't move it afterward.
-function PartBlock.create(id: string, index: number, frame: CFrame, coat: Paint.Coat?): BasePart
+function PartBlock.create(id: string, index: number, frame: CFrame, coat: Paint.Coat?, finish: number?): BasePart
 	local part = Parts.list[id]
 	local block = Instance.new("Part")
 	block.Name = id
 	block.Size = Vector3.new(part.size[1], part.size[2], part.size[3])
 	block.CFrame = frame
 	block.Color = colorOf(coat, 1) or COLORS[part.kind]
-	block.Material = Enum.Material.Metal
+	block.Material = materialOf(finish) or Enum.Material.Metal
 	block:SetAttribute("Index", index)
-	addSkin(id, block, coat)
+	addSkin(id, block, coat, finish)
 	return block
 end
 

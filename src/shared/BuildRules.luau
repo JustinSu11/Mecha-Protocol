@@ -6,9 +6,9 @@ local Parts = require("./Parts")
 
 local BuildRules = {}
 
--- `paint` is missing on a part that was never painted.
+-- `paint` is missing on a part that was never painted, and `finish` on one that never got a finish.
 -- `parent` is the position in the list of the part this one hangs from, and `snap` is the snap it uses there.
-export type Placed = { id: string, parent: number?, snap: number?, paint: Paint.Coat? }
+export type Placed = { id: string, parent: number?, snap: number?, paint: Paint.Coat?, finish: number? }
 export type Build = { Placed }
 
 -- The load test in milestone 1 sets the real limit.
@@ -46,7 +46,8 @@ function BuildRules.read(raw: unknown): Build?
 			return nil
 		end
 		local paint = Paint.read(data.paint)
-		if data.paint ~= nil and not paint then
+		local finish = Paint.readFinish(data.finish)
+		if (data.paint ~= nil and not paint) or (data.finish ~= nil and not finish) then
 			return nil
 		end
 		build[index] = {
@@ -54,6 +55,7 @@ function BuildRules.read(raw: unknown): Build?
 			parent = if type(parent) == "number" then parent else nil,
 			snap = if type(snap) == "number" then snap else nil,
 			paint = paint,
+			finish = finish,
 		}
 	end
 	-- Anything else in the table means it wasn't a plain list, or it was too long.

@@ -174,6 +174,9 @@ assert(Archive.same(build, table.clone(build)) and not Archive.same(build, paint
 local unpainted = table.clone(build)
 unpainted[2] = { id = build[2].id, parent = build[2].parent, snap = build[2].snap, paint = { 0, 0, 0 } }
 assert(Archive.same(build, unpainted), "No paint and paint set to nothing are the same")
+local glowing = table.clone(build)
+glowing[2] = { id = build[2].id, parent = build[2].parent, snap = build[2].snap, finish = 3 }
+assert(not Archive.same(build, glowing), "A different finish is a different build")
 local shorter = table.clone(build)
 table.remove(shorter)
 assert(not Archive.same(build, shorter))

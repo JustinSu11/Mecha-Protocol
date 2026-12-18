@@ -66,4 +66,21 @@ assert(moved[5].id == "JunkCannon" and moved[5].paint and moved[5].paint[1] == 9
 local read = BuildRules.read(all)
 assert(read and read[3].paint and table.concat(read[3].paint, " ") == "0 7 5")
 assert(#BuildRules.problems(all, StarterKit.owned) == 0, "Paint never makes a mech invalid")
-print("ok: the palette, bad coats, painting one part or all, coats, saved schemes and keeping paint through edits")
+-- Finishes. They stay apart from the colors and survive removing other parts and being read back.
+local glowing = BuildEdit.finish(painted, 3, 3)
+assert(glowing[3].finish == 3 and glowing[4].finish == nil and painted[3].finish == nil)
+assert(glowing[3].paint and glowing[3].paint[2] == 7, "A finish changed the colors")
+assert(BuildEdit.paint(glowing, 3, 1, 2)[3].finish == 3 and BuildEdit.coat(glowing, 3, rust)[3].finish == 3)
+assert(BuildEdit.remove(glowing, 4)[3].finish == 3)
+for index, placed in BuildEdit.finishAll(glowing, 1) do
+	assert(placed.finish == 1, `Part {index} didn't get the finish`)
+end
+local readBack = BuildRules.read(glowing)
+assert(readBack and readBack[3].finish == 3 and readBack[4].finish == nil)
+local badFinishes: { unknown } = { -1, 4, 1.5, "1", {}, true }
+for _, bad in badFinishes do
+	assert(BuildRules.read({ { id = "JunkCpu", finish = bad } }) == nil, "Read a build with a bad finish")
+end
+assert(BuildRules.read({ { id = "JunkCpu", finish = 0 } }))
+
+print("ok: the palette, bad coats, painting one part or all, coats, saved schemes, finishes and keeping paint")
