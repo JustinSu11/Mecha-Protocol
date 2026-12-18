@@ -545,6 +545,8 @@ First ideas to tune in playtests:
 | Colossus | Groundbreaker | A huge double barrel with glowing heat vents |
 | Forbidden | World-Breaker | A barrel of floating segments around a cracked, burning core. While it charges, the ground shakes and loose scrap lifts. The shot leaves a shockwave and glowing cracks that fade and are only visual. The long charge is its weakness |
 
+**The World-Breaker's charge:** the trigger has to stay held on a target in reach for 1.5 seconds before each shot, and letting go starts over. The ground shakes for everyone nearby meanwhile. Its reload is 1.5 seconds shorter than other cannons' to make up for it, so it fires just as often. These are starting values.
+
 **Rules for models and effects**
 
 - Effects get simpler at a distance and on phones, so 32 glowing mechs don't cause lag.
