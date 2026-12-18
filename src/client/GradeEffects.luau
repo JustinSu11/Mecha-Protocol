@@ -238,7 +238,7 @@ end
 local function moveCharges(folder: Instance)
 	for block, charge in charging do
 		local joint = block:FindFirstChild("SkinJoint")
-		local aim = if joint and joint:IsA("Weld") then block.CFrame * joint.C0 else block.CFrame
+		local aim = if joint and joint:IsA("Weld") then (joint.Part0 or block).CFrame * joint.C0 else block.CFrame
 		local muzzle = aim.Position + aim.LookVector * block.Size.Z / 2
 		local params = RaycastParams.new()
 		params.FilterType = Enum.RaycastFilterType.Exclude

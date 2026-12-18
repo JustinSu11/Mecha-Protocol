@@ -490,11 +490,12 @@ Legs take heavy, deliberate steps, like the giant machines in monster films. Thi
 
 - **A foot stays where it lands.** It stands still on the ground while it carries the mech, whichever way the mech walks, strafes or turns. A mech that turns on the spot stomps around in place.
 - **Each step has weight.** The heel lands first and the foot slaps flat. It rolls onto its toes, lifts off slowly with the knee coming up and forward, swings ahead and comes down fast. One foot is always on the ground.
+- **The body takes every step.** When a foot lands, the body drops, leans toward that foot and swings back up, so a mech never glides along with its legs moving below it. Justin asked for this on 2026-12-18. A mech on one leg bounces the same way. Only the models move: the camera and the shapes that take hits stay where they are, so this is not camera shake.
 - **Every landing shows and sounds.** A foot that lands throws up dust and thuds. It never shakes the camera: Justin ruled that out on 2026-12-18, because a room full of mechs would shake without end.
 - **Jumps and falls:** the legs tuck up in the air, and both feet slam down on landing. The faster the fall, the harder the stomp, up to 2.5 times a walking step.
 - **Slow mechs shuffle.** Below a quarter of the starter mech's speed, steps get shorter and softer instead of slower.
 - **A cloaked mech** leaves no dust and makes no thud for other players.
-- **Starting values** for a leg 50 studs tall: a foot lands 22 studs ahead of the hip and lifts 9 studs, a full cycle covers 75 studs, and a foot is on the ground for 60% of it. The starter mech at 60 studs a second stomps about every 0.6 seconds.
+- **Starting values** for a leg 50 studs tall: a foot lands 22 studs ahead of the hip and lifts 9 studs, a full cycle covers 75 studs, and a foot is on the ground for 60% of it. The starter mech at 60 studs a second stomps about every 0.6 seconds. On each step its body drops 3.5 studs and leans 2 degrees, and settles in about a second. A landing after a fall drops it further, up to 2.5 times.
 - **The model:** the game cuts each leg's model into a thigh, a shin and a foot at 50% and 14% of its height. A model can move the cuts with the number attributes `Knee` and `Ankle`, as shares of its height above the sole. A model that is all one piece can't bend, so it steps as a whole.
 
 Roblox has the pieces for arms and turrets: a [HingeConstraint](https://create.roblox.com/docs/physics/mechanical-constraints) can run as a motor or servo. Legs use a small solver of their own instead of [IKControl](https://create.roblox.com/docs/animation/inverse-kinematics), which is built for character rigs.
