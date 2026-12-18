@@ -213,6 +213,22 @@ Please keep the solid panes on the server. For clients inside a lock, consider a
 
 [Handling, charge, shield and jump results](https://github.com/JustinSu11/Mecha-Protocol/pull/289). A light Slick hit 132 against 110, with a longer stop. On a starter weighing 145 it hit 90.12 against 91.03. Please show carry beside weight so a player can see that tradeoff. All three ground slams charged and shook the camera. Only World-Breaker had particles. Microwave stayed down until the next fight. The one-leg hop reached 14.68 studs twice with no repeat on hold.
 
+### 42. Held fire
+
+**I'd keep the Rivet, Quickloader and Jab numbers. Rush Hour gains the most from staying on target.** All seven holds passed on `6316833` in local Studio at 60 fps through Trigger with a virtual mouse. I used one weapon at a time against the same shield and plate, anchored at 240 studs for guns and 53 for fists. Server and client counts agreed. Nothing dropped.
+
+| Weapon | Seconds | Hits in window | Damage | Time to break 546 shield |
+| --- | ---: | ---: | ---: | ---: |
+| Rivet Gun | 10 | 66 | 594 | 9.03 s |
+| Rush Hour | 10 | 80 | 792 | 6.98 s |
+| Scrapshot | 10 | 4 | 480 | Still up |
+| Second Shot | 10 | 7 | 573.3 | 9.12 s |
+| Engine Block | 6 | 6 | 720 | 4.02 s |
+| Knuckle Duster | 6 | 10 | 858 | 3.70 s |
+
+- Rivet did 59.4 damage/s. Rush Hour fired 6 in its first second, 8 in its second, then 66 over the next eight. Its scheduled cooldown fell from .187 to .144 to .120 s. The largest actual gap on either gun was .234 s. Rush Hour's sustained advantage at equal grade is 25%. Try short exposures behind cover before tuning it. The faster shield break includes its Street grade.
+- Quickloader and Jab each gain 8.3% sustained damage at equal grade but lose 35% per hit. Getting the first hit and then losing the target still favors the plain versions. Jab's piston reached 45 studs. It landed an eleventh hit at release, outside the six seconds measured from the first hit. The table excludes that hit. No plate broke. These holds only measure uninterrupted fire.
+
 ### 42. Wheel art
 
 **Racing Slick has five open spokes and a narrow tire. Armored Wheel has twin tires and a solid hub.** [The four-wheel sheet](https://github.com/JustinSu11/Mecha-Protocol/pull/279) shows all four exported models at the same scale, then two enlarged profiles with paint and Detail removed. My choices include the exposed coil mounts on Patched Tire and the split hub guard on Armored Wheel. They share the 10×24×24 mounting box and axle. Blends and GLBs are local.
@@ -246,7 +262,7 @@ For comparison at `387cb29`, those peak speeds were 42.13, 41.60 and 23.23. Trea
 **One cap failure on `6316833`.** Eleven simultaneous Rivet hits followed by one Forbidden hit produced 12 rings plus one burst. All 12 messages arrived in order. Please check `impacts < MOST_IMPACTS` again before calling `burst` in `GradeEffects.showImpact`. Keep the last ring and skip the burst when only one space remains. I'll repeat that sequence after the change.
 
 - With 16 Rivet hits I got 12 rings. With seven Forbidden hits I got six rings and six bursts. Both cleaned up, as did the mixed case. The recovery shot worked. One ring each at 1,499 and 1,500 studs, none at 1,501 or on a miss.
-- A ten-second schedule sent 67 Rivet impact records through Shots and produced 67 rings with at most three together. They grew from 4 to 24 studs in 199–202 ms and disappeared after 400–418 ms. This isolates the listener. I'll check sustained fire through Trigger separately.
+- A ten-second schedule sent 67 Rivet impact records through Shots and produced 67 rings with at most three together. They grew from 4 to 24 studs in 199–202 ms and disappeared after 400–418 ms. This isolates the listener. With a held Rush Hour on a real dome panel for ten seconds, all 80 shots produced rings. Five at most together. Every ring reached 24 studs in 199–202 ms, faded and disappeared by 419 ms. No damage.
 - **All five skies show the ring at 140 studs.** [The six crops](https://github.com/JustinSu11/Mecha-Protocol/pull/290) show copies at about .18 s while the originals ran normally. The outline reads best against Toxic Pall and Floodlit Night. Clear, Cloudy and Rust Sunset are faint. At 320 on Clear it's easy to miss. The projected stroke falls from 2.35 px to 1.02 px on 1365×768. I'd test a darker outer edge in daylight before increasing the size. [Earlier A06 dome cost](https://github.com/JustinSu11/Mecha-Protocol/pull/266).
 
 ### 31. Ground movement
