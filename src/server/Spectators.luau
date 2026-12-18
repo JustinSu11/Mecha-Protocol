@@ -52,9 +52,7 @@ local function watchSeat(seat: Seat)
 		end
 		local humanoid = seat.Occupant
 		local character = humanoid and humanoid.Parent
-		local player = if character and character:IsA("Model")
-			then Players:GetPlayerFromCharacter(character)
-			else nil
+		local player = if character and character:IsA("Model") then Players:GetPlayerFromCharacter(character) else nil
 		if player then
 			sitting = player
 			seats[player] = seat
