@@ -1,0 +1,72 @@
+--!strict
+-- Repairs during a match, without any Roblox objects. Health comes back bit by bit and Scrap goes at the same pace.
+local Damage = require("./Damage")
+local Parts = require("./Parts")
+
+local Repair = {}
+
+-- Starting values: 40 health a second, and 5 Scrap for every 100 health. Parts that broke off cost double.
+local HEALTH_PER_SECOND = 40
+local SCRAP_PER_HEALTH = 0.05
+local BROKEN_COST = 2
+local TINY = 1e-6
+
+local function full(state: Damage.State, index: number): number
+	return Parts.list[state.build[index].id].health
+end
+
+-- Damaged parts first, then broken-off ones that can join the mech again. Nothing if the mech is whole.
+function Repair.next(state: Damage.State): number?
+	for index in state.build do
+		if state.attached[index] and state.health[index] < full(state, index) then
+			return index
+		end
+	end
+	for index, placed in state.build do
+		local parent = placed.parent
+		if state.attached[index] then
+			-- The part that held this one may be the one that broke.
+			if parent and not state.attached[parent] then
+				return parent
+			end
+		elseif parent and state.attached[parent] then
+			return index
+		end
+	end
+	return nil
+end
+
+-- Repairs for `seconds` with at most `scrap`. Returns the Scrap spent and the parts that joined the mech again.
+function Repair.step(state: Damage.State, seconds: number, scrap: number): (number, { number })
+	local joined: { number } = {}
+	local spent = 0
+	if Damage.powerLeft(state) <= Damage.EXPLODES_AT then
+		return spent, joined
+	end
+	local left = HEALTH_PER_SECOND * seconds
+	while left > TINY do
+		local index = Repair.next(state)
+		if not index then
+			break
+		end
+		local price = SCRAP_PER_HEALTH * (if state.attached[index] then 1 else BROKEN_COST)
+		local affordable = (scrap - spent) / price
+		if affordable < TINY then
+			break
+		end
+		local amount = math.min(left, affordable, full(state, index) - state.health[index])
+		state.health[index] += amount
+		spent += amount * price
+		left -= amount
+		if state.health[index] >= full(state, index) - TINY then
+			state.health[index] = full(state, index)
+			if not state.attached[index] then
+				state.attached[index] = true
+				table.insert(joined, index)
+			end
+		end
+	end
+	return math.min(spent, scrap), joined
+end
+
+return Repair

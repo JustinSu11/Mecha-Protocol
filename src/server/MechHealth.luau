@@ -4,13 +4,15 @@ local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
 local Damage = require(ReplicatedStorage.Shared.Damage)
+local MechLayout = require(ReplicatedStorage.Shared.MechLayout)
 local MechStats = require(ReplicatedStorage.Shared.MechStats)
+local Repair = require(ReplicatedStorage.Shared.Repair)
 local Fights = require(script.Parent.Fights)
 local MechAssembly = require(script.Parent.MechAssembly)
 
 local MechHealth = {}
 
-type Entry = { state: Damage.State, blocks: { BasePart }, exploded: () -> () }
+type Entry = { state: Damage.State, blocks: { BasePart }, exploded: () -> (), hitAt: number }
 
 -- Seconds that broken parts stay on the ground.
 local WRECK_TIME = 6
@@ -27,7 +29,7 @@ function MechHealth.add(mech: Model, build: BuildRules.Build, exploded: () -> ()
 		end
 	end
 	local state = Damage.new(build)
-	entries[mech] = { state = state, blocks = blocks, exploded = exploded }
+	entries[mech] = { state = state, blocks = blocks, exploded = exploded, hitAt = 0 }
 	mech:SetAttribute("Power", state.power)
 	mech:SetAttribute("PowerLeft", 1)
 	mech.Destroying:Once(function()
@@ -48,6 +50,35 @@ local function breakOff(block: BasePart)
 	Debris:AddItem(block, WRECK_TIME)
 end
 
+local function refresh(mech: Model, state: Damage.State)
+	mech:SetAttribute("PowerLeft", Damage.powerLeft(state))
+	MechAssembly.setStats(mech, MechStats.of(state.build, state.attached))
+end
+
+-- Repairs a mech for `seconds` with at most `scrap`, and returns the Scrap it took. 0 means nothing was repaired.
+function MechHealth.repair(mech: Model, seconds: number, scrap: number): number
+	local entry = entries[mech]
+	if not entry then
+		return 0
+	end
+	local state = entry.state
+	local spent, joined = Repair.step(state, seconds, scrap)
+	if #joined > 0 then
+		local spots = MechLayout.place(state.build)
+		for _, index in joined do
+			entry.blocks[index] = MechAssembly.attach(mech, state.build[index].id, index, spots[index])
+		end
+		refresh(mech, state)
+	end
+	return spent
+end
+
+-- Whether the mech took damage after `time`, as given by os.clock.
+function MechHealth.hitSince(mech: Model, time: number): boolean
+	local entry = entries[mech]
+	return entry ~= nil and entry.hitAt > time
+end
+
 -- Damages whatever was hit, and counts it for the attacker. Anything that isn't a part of a living mech is ignored.
 function MechHealth.hit(target: Instance, amount: number, attacker: Model)
 	local mech = target.Parent
@@ -65,6 +96,9 @@ function MechHealth.hit(target: Instance, amount: number, attacker: Model)
 	end
 	local state = entry.state
 	local result = Damage.hit(state, index, amount)
+	if result.dealt > 0 then
+		entry.hitAt = os.clock()
+	end
 	Fights.record(attacker, result.dealt, if result.exploded then state.power else nil)
 	for _, lost in result.lost do
 		breakOff(entry.blocks[lost])
@@ -82,8 +116,7 @@ function MechHealth.hit(target: Instance, amount: number, attacker: Model)
 		-- It may wait, and the shot that did this still has work to do.
 		task.spawn(entry.exploded)
 	elseif #result.lost > 0 then
-		mech:SetAttribute("PowerLeft", Damage.powerLeft(state))
-		MechAssembly.setStats(mech, MechStats.of(state.build, state.attached))
+		refresh(mech, state)
 	end
 end
 

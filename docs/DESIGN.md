@@ -420,6 +420,8 @@ Scrap lies around the arena for players to loot. During a match, they choose bet
 
 **Starting guesses to tune in playtests:** the mech has to stand still to repair, and moving or taking damage interrupts it. Damaged parts are repaired before broken-off ones.
 
+A repair restores 40 HP a second and costs 5 Scrap for every 100 HP, or 10 for parts that broke off. Every part that came off has to be rebuilt from nothing. A match holds 60 Scrap for each mech in it, and walking up to a pile picks it up.
+
 **Still open:** what happens to looted Scrap when a mech is destroyed. The suggested default is that it drops on the spot for anyone to take, and the destroyed player still gets their normal match rewards.
 
 ## Parts and progression

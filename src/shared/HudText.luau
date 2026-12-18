@@ -3,7 +3,7 @@
 local HudText = {}
 
 -- What a player's own mech has done in the fight they are in. `powerLeft` goes from 0 to 1.
-export type Fighter = { score: number, dealt: number, powerLeft: number }
+export type Fighter = { score: number, dealt: number, powerLeft: number, scrap: number, repairing: boolean }
 export type State = {
 	phase: string,
 	timeLeft: number,
@@ -39,6 +39,7 @@ function HudText.format(state: State): string
 			-- Rounded up, so it never shows the limit while the mech still works.
 			local power = math.ceil(fighter.powerLeft * 100 - 1e-6)
 			text ..= `\nScore {fighter.score}, damage {fighter.dealt}\nPower {power}%, explodes at 25%`
+			text ..= `\nScrap {fighter.scrap}{if fighter.repairing then ", repairing" else ""}`
 		end
 		return text
 	elseif state.phase == "End" then

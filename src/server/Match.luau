@@ -10,6 +10,7 @@ local Fights = require(script.Parent.Fights)
 local MatchClock = require(script.Parent.MatchClock)
 local MoveGuard = require(script.Parent.MoveGuard)
 local ReadyCheck = require(script.Parent.ReadyCheck)
+local Scavenging = require(script.Parent.Scavenging)
 local Standings = require(script.Parent.Standings)
 
 local Match = {}
@@ -116,13 +117,16 @@ function Match.run(yard: Model, needed: number)
 	end
 
 	local function startFight()
+		local mechs: { Model } = {}
 		for player, mech in fighters do
 			if Docks.piloted(player) == mech then
 				Docks.handOver(player, mech)
 				Fights.begin(mech)
 				mech:SetAttribute("Armed", true)
+				table.insert(mechs, mech)
 			end
 		end
+		Scavenging.begin(yard, mechs)
 	end
 
 	local function announceWinner()
@@ -175,6 +179,7 @@ function Match.run(yard: Model, needed: number)
 				startFight()
 			elseif entered == "End" then
 				announceWinner()
+				Scavenging.finish()
 				returnFighters()
 			elseif entered == "Break" then
 				startBreak()

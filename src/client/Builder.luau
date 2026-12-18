@@ -96,10 +96,9 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 		stage:ClearAllChildren()
 		local spots = MechLayout.place(build)
 		for index, spot in spots do
-			local block = PartBlock.create(build[index].id, index, spot)
+			local block = PartBlock.create(build[index].id, index, CFrame.new(STAGE) * PartBlock.frame(spot))
 			block.Anchored = true
 			block.CanCollide = false
-			block.Position += STAGE
 			block.Parent = stage
 		end
 		if picked then
