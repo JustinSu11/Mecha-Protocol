@@ -67,4 +67,4 @@ assert(moved[5].id == "JunkCannon" and moved[5].paint and moved[5].paint[1] == 9
 local read = BuildRules.read(all)
 assert(read and read[3].paint and table.concat(read[3].paint, " ") == "0 7 5")
 assert(#BuildRules.problems(all, StarterKit.owned) == 0, "Paint never makes a mech invalid")
-print("ok: the palette, bad coats, painting one part or all, whole coats, saved schemes and keeping paint through edits")
+print("ok: the palette, bad coats, painting one part or all, coats, saved schemes and keeping paint through edits")

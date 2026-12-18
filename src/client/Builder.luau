@@ -230,9 +230,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			if coat then
 				local entry = Paint.palette[coat[1]]
 				item.Text = if at == pickedScheme then `> {describeScheme(coat)} <` else describeScheme(coat)
-				item.BackgroundColor3 = if entry
-					then Color3.fromRGB(entry.rgb[1], entry.rgb[2], entry.rgb[3])
-					else DARK
+				item.BackgroundColor3 = if entry then Color3.fromRGB(entry.rgb[1], entry.rgb[2], entry.rgb[3]) else DARK
 			end
 		end
 		for at, item in channelButtons do
@@ -491,11 +489,7 @@ function Builder.start()
 	local load = assert(ReplicatedStorage:WaitForChild("LoadBuild", math.huge))
 	local save = assert(ReplicatedStorage:WaitForChild("SaveBuild", math.huge))
 	local saveSchemes = assert(ReplicatedStorage:WaitForChild("SaveSchemes", math.huge))
-	if
-		not load:IsA("RemoteFunction")
-		or not save:IsA("RemoteFunction")
-		or not saveSchemes:IsA("RemoteFunction")
-	then
+	if not load:IsA("RemoteFunction") or not save:IsA("RemoteFunction") or not saveSchemes:IsA("RemoteFunction") then
 		return
 	end
 	local remotes: Remotes = { load = load, save = save, saveSchemes = saveSchemes }
