@@ -6,9 +6,6 @@ local MechHealth = require(script.Parent.MechHealth)
 
 local Weapons = {}
 
--- A weapon can aim this far away from straight ahead, as the cosine of 45 degrees.
-local AIM_CONE = math.cos(math.rad(45))
-
 local function readyAt(block: BasePart): number
 	local at = block:GetAttribute("ReadyAt")
 	return if typeof(at) == "number" then at else 0
@@ -22,6 +19,8 @@ function Weapons.fire(mech: Model, target: Vector3): { { Vector3 } }
 		return shots
 	end
 	local now = os.clock()
+	-- Other players' devices turn this mech's guns toward it.
+	mech:SetAttribute("AimAt", target)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { mech }
@@ -31,11 +30,16 @@ function Weapons.fire(mech: Model, target: Vector3): { { Vector3 } }
 		if not gun or not block:IsA("BasePart") or now < readyAt(block) then
 			continue
 		end
-		local muzzle = block.CFrame * Vector3.new(0, 0, -block.Size.Z / 2)
-		local path = target - muzzle
-		if path.Magnitude < 1 or path.Unit:Dot(block.CFrame.LookVector) < AIM_CONE then
+		local reach = block:GetAttribute("Reach")
+		local path = target - block.Position
+		if path.Magnitude < 1 or typeof(reach) ~= "number" then
 			continue
 		end
+		if path.Unit:Dot(block.CFrame.LookVector) < math.cos(math.rad(reach)) then
+			continue
+		end
+		-- The end of the barrel once the gun has turned toward the target.
+		local muzzle = block.Position + path.Unit * block.Size.Z / 2
 		block:SetAttribute("ReadyAt", now + gun.cooldown)
 		local ray = path.Unit * gun.range
 		local result = workspace:Raycast(muzzle, ray, params)

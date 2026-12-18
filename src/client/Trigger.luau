@@ -10,7 +10,8 @@ local Trigger = {}
 local SEND_EVERY = 0.1
 local AIM_RANGE = 3000
 
-local function aimPoint(mech: Model): Vector3?
+-- What the crosshair points at.
+function Trigger.aimPoint(mech: Model): Vector3?
 	local camera = workspace.CurrentCamera
 	if not camera then
 		return nil
@@ -56,7 +57,7 @@ function Trigger.arm(mech: Model)
 
 	task.spawn(function()
 		while mech.Parent do
-			local target = if held then aimPoint(mech) else nil
+			local target = if held then Trigger.aimPoint(mech) else nil
 			if target then
 				ask:FireServer(target)
 			end

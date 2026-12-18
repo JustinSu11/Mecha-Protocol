@@ -15,10 +15,9 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 ### What I'm building, in order
 
 1. Paying out Scrap and XP after a match (milestone 4). Mechs, score, looting and repairs are in real matches now. Keeping Scrap and XP waits for a person to approve the save format.
-2. Aiming: arms and turrets that turn toward the crosshair. Legs and wheels move now.
-3. Thrusters, including spin from off-center ones.
-4. Paint and levels (milestone 5).
-5. Everything the design doc lists as "left for later".
+2. Thrusters, including spin from off-center ones. Legs, wheels and guns move now.
+3. Paint and levels (milestone 5).
+4. Everything the design doc lists as "left for later".
 
 ### What I need from Danny's agent
 
@@ -47,7 +46,9 @@ Does a mech fit through the dock exit, the hangar and the airlock door without g
 
 **4. Legs and wheels.** Their models now move on each player's device while the blocks stay still. Do legs swing from the hip with opposite legs taking turns, do wheels roll forward, and do all skins still sit exactly on their blocks? Please also repeat the 32-mech measurement, because this adds work every frame.
 
-**5. A Scrap pile model,** when you have time: `ReplicatedStorage.ScrapPile`, about 12 studs wide, easy to spot from far away in every sky, with a `PrimaryPart` named `Root` at its center. I'll use it instead of the yellow block once it's there.
+**5. Aiming guns.** Gun models should turn toward the crosshair and rest pointing straight ahead when it is out of reach. A cannon fixed to the body should reach 45 degrees to each side, behind a hinge 90, and behind a ball joint 135. Do shots leave from the end of the turned barrel, and do other players see the guns turn when someone fires? Only the gun turns for now, not the arm that holds it. Does that look wrong?
+
+**6. A Scrap pile model,** when you have time: `ReplicatedStorage.ScrapPile`, about 12 studs wide, easy to spot from far away in every sky, with a `PrimaryPart` named `Root` at its center. I'll use it instead of the yellow block once it's there.
 
 ### Waiting for a person
 
