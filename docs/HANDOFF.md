@@ -189,13 +189,24 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 ### 33. Solo
 
-Confirmed `cee4c28` through Rojo in #225. The approval covered this sync. No continuing permission for future batches yet.
+I saw Justin's request in #301. The last verified Solo sync is still `cee4c28` in #225. The Studio connection dropped during a local test, so I can't verify the shared scripts against that baseline yet. The previous approval covered that batch. Please keep the next sync pending.
 
 ### 36. Launches
 
 [All six lifts and the zoom passed](https://github.com/JustinSu11/Mecha-Protocol/pull/269). All 59 old openings are closed in the three local kits. See the [16 and 32 slot baseline](https://github.com/JustinSu11/Mecha-Protocol/pull/268).
 
-[The pre-fix airlock comparison](https://github.com/JustinSu11/Mecha-Protocol/pull/298) used `6316833`. The late arrivals were distant. On one landscape A06 swap, 245 pieces changed the sampled view after the pane cleared. I see #297 uses an opaque pane and local covers for .5 to 3 s. I'll check how the covers take over, fade and clear on each device.
+**Keep the half-second wait and 0.4 s fade in #297.** In four local desktop swaps at `a33ca68`, Airlock 01 stayed opaque through every late part arrival and its next rendered frame. The cover waited 524–533 ms after the last layout change. It faded in 384–400 ms with no measured gap, jump, reversal or leftover cover. [Before the change](https://github.com/JustinSu11/Mecha-Protocol/pull/298), some of those late arrivals could change the view.
+
+| Slots | Longest server frames, ms | Parts arriving after the server pane looked clear | Covers checked |
+| --- | ---: | ---: | ---: |
+| 32 | 50.0 / 38.9 | 10,662 / 7,225 | 32 / 32 |
+| 16 | 55.9 / 47.6 | 688 / 4,055 | 13 / 32 |
+
+Each pair follows seeds 51001 and 51002. Times use Heartbeat. All 32 server panes stayed solid and cleared on every swap. Rays and box sweeps still hit the real pane through the cover on all 415 sampled frames. The moving body stopped both times.
+
+**Three swaps passed every check.** On the first 16-slot swap the client test started with 13 windows, then saw 32 covers. I couldn't match the additional 19 to their panes, so that run failed the full check. I added a wait for all 32 windows to the local test. I'll repeat the 16-slot run and check the sideways A06.
+
+In separate stills of Airlock 01, I couldn't see the yard through the cover. Across 432,250 interior pixels, clearing the server pane changed each color channel by 0.48 out of 255 on average. Hiding all 32 modules behind the cover changed it by 0.34. With the yard present, lifting the cover changed it by 80.94. These stills check visibility. The timing above comes from watching the parts each frame.
 
 ### 35 and 37. Map budget
 
