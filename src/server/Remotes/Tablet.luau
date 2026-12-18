@@ -1,0 +1,102 @@
+--!strict
+-- The tablet asks for the leaderboard and the archive, and to upload, remove or copy builds.
+-- The client never sends a build: uploads use the player's saved build, and copies come from the archive.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Archive = require(ReplicatedStorage.Shared.Archive)
+local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
+local MechLayout = require(ReplicatedStorage.Shared.MechLayout)
+local PlayerData = require(script.Parent.Parent.PlayerData)
+local Showcase = require(script.Parent.Parent.Showcase)
+
+local Tablet = {}
+
+-- Seconds a player has to wait between two requests, and between two of the same kind.
+local SHORTEST_GAP = 0.5
+local WAIT: { [string]: number } = { upload = 30, copy = 5, remove = 2 }
+local TRY_AGAIN = "The archive can't be reached right now. Try again in a minute."
+
+local function isSlot(value: number): boolean
+	return value % 1 == 0 and value >= 1 and value <= Archive.MAX_UPLOADS
+end
+
+local function isUserId(value: number): boolean
+	return value % 1 == 0 and value > 0 and value < 2 ^ 53
+end
+
+function Tablet.start()
+	Showcase.start()
+	local ask = Instance.new("RemoteFunction")
+	ask.Name = "Tablet"
+	ask.Parent = ReplicatedStorage
+
+	local last: { [Player]: { [string]: number } } = {}
+	Players.PlayerRemoving:Connect(function(player)
+		last[player] = nil
+	end)
+
+	-- Returns whether it worked, then the answer or a problem to show.
+	ask.OnServerInvoke = function(player: Player, action: unknown, a: unknown, b: unknown): (boolean, unknown)
+		if type(action) ~= "string" then
+			return false, "That isn't a request"
+		end
+		local now = os.clock()
+		local times = last[player] or {}
+		last[player] = times
+		if now - (times.any or 0) < SHORTEST_GAP or now - (times[action] or 0) < (WAIT[action] or 0) then
+			return false, "Please wait a moment"
+		end
+		local data = PlayerData.get(player)
+		if not data then
+			return false, "Your save is still loading"
+		end
+
+		local answer: unknown = nil
+		local problem: string? = nil
+		local ok, failure = pcall(function()
+			if action == "board" then
+				answer = Showcase.board()
+			elseif action == "browse" and (a == "copies" or a == "newest") then
+				answer = Showcase.browse(a)
+			elseif action == "uploads" and type(a) == "number" and isUserId(a) then
+				answer = Showcase.uploads(a)
+			elseif action == "upload" and type(a) == "string" then
+				local build = data.builds[data.selected]
+				local problems = BuildRules.problems(build, data.owned)
+				if #problems == 0 then
+					problems = MechLayout.problems(build)
+				end
+				if #problems > 0 then
+					problem = "Only a mech that is ready to fight can be uploaded"
+				elseif not Archive.readName(a) then
+					problem = `Give it a name of 1 to {Archive.NAME_LENGTH} characters`
+				else
+					problem = Showcase.upload(player, a, build)
+				end
+			elseif action == "remove" and type(a) == "number" and isSlot(a) then
+				Showcase.remove(player, a)
+			elseif action == "copy" and type(a) == "number" and type(b) == "number" and isUserId(a) and isSlot(b) then
+				answer = Showcase.copy(player, a, b)
+				if not answer then
+					problem = "That build isn't in the archive anymore"
+				end
+			else
+				problem = "That isn't a request"
+			end
+		end)
+		times.any = now
+		if WAIT[action] then
+			times[action] = now
+		end
+		if not ok then
+			warn(`Tablet {action} for {player.UserId} failed: {failure}`)
+			return false, TRY_AGAIN
+		end
+		if problem then
+			return false, problem
+		end
+		return true, answer
+	end
+end
+
+return Tablet

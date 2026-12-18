@@ -1,0 +1,105 @@
+--!strict
+-- The rules of the build archive and the weekly leaderboard that both the server and the tablet use.
+local BuildRules = require("./BuildRules")
+
+local Archive = {}
+
+-- One shared build. `slot` stays the same while it exists, so its copy count stays with it.
+export type Upload = { slot: number, name: string, build: BuildRules.Build, copies: number }
+
+Archive.MAX_UPLOADS = 10
+Archive.NAME_LENGTH = 30
+Archive.BOARD_SIZE = 50
+
+local WEEK = 7 * 24 * 60 * 60
+-- 1 January 1970 was a Thursday, so weeks that start on Monday at 00:00 UTC start 4 days later.
+local FIRST_MONDAY = 4 * 24 * 60 * 60
+
+-- The number of the leaderboard week that `now`, in seconds since 1970 UTC, falls in.
+function Archive.week(now: number): number
+	return math.floor((now - FIRST_MONDAY) / WEEK)
+end
+
+-- A name a player typed, with spaces trimmed. Returns nothing if it is empty or too long.
+function Archive.readName(raw: unknown): string?
+	if type(raw) ~= "string" then
+		return nil
+	end
+	local name = string.match(raw, "^%s*(.-)%s*$") or ""
+	local length = utf8.len(name)
+	return if length and length >= 1 and length <= Archive.NAME_LENGTH then name else nil
+end
+
+-- Reads a player's uploads from a data store without trusting them. Anything broken is left out.
+function Archive.readUploads(raw: unknown): { Upload }
+	local uploads: { Upload } = {}
+	if type(raw) ~= "table" then
+		return uploads
+	end
+	local taken: { [number]: boolean } = {}
+	for _, item in raw :: { [unknown]: unknown } do
+		if type(item) ~= "table" then
+			continue
+		end
+		local data = item :: { [string]: unknown }
+		local slot, name, build = data.slot, Archive.readName(data.name), BuildRules.read(data.build)
+		local copies = if type(data.copies) == "number" and data.copies >= 0 then math.floor(data.copies) else 0
+		if type(slot) == "number" and slot % 1 == 0 and slot >= 1 and slot <= Archive.MAX_UPLOADS then
+			if name and build and not taken[slot] then
+				taken[slot] = true
+				table.insert(uploads, { slot = slot, name = name, build = build, copies = copies })
+			end
+		end
+	end
+	return uploads
+end
+
+-- The lowest slot nobody uses, or nothing if the player has uploaded as many builds as they may.
+function Archive.freeSlot(uploads: { Upload }): number?
+	for slot = 1, Archive.MAX_UPLOADS do
+		local used = false
+		for _, upload in uploads do
+			used = used or upload.slot == slot
+		end
+		if not used then
+			return slot
+		end
+	end
+	return nil
+end
+
+-- The parts of a copied build the player can't use yet: each part past the number of copies they own.
+-- The builder shows these as gray ghosts, and the build can't be saved until each is owned or removed.
+function Archive.ghosts(build: BuildRules.Build, owned: { [string]: number }): { [number]: boolean }
+	local ghosts: { [number]: boolean } = {}
+	local used: { [string]: number } = {}
+	for index, placed in build do
+		used[placed.id] = (used[placed.id] or 0) + 1
+		if used[placed.id] > (owned[placed.id] or 0) then
+			ghosts[index] = true
+		end
+	end
+	return ghosts
+end
+
+-- Whether two builds match part for part, paint included.
+function Archive.same(a: BuildRules.Build, b: BuildRules.Build): boolean
+	if #a ~= #b then
+		return false
+	end
+	for index, placed in a do
+		local other = b[index]
+		if placed.id ~= other.id or placed.parent ~= other.parent or placed.snap ~= other.snap then
+			return false
+		end
+		local coat, otherCoat = placed.paint or {}, other.paint or {}
+		for channel = 1, 3 do
+			if (coat[channel] or 0) ~= (otherCoat[channel] or 0) then
+				return false
+			end
+		end
+	end
+	return true
+end
+
+return Archive

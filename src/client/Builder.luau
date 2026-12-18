@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Archive = require(Shared:WaitForChild("Archive"))
 local BuildEdit = require(Shared:WaitForChild("BuildEdit"))
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
@@ -13,6 +14,7 @@ local MechStats = require(Shared:WaitForChild("MechStats"))
 local Paint = require(Shared:WaitForChild("Paint"))
 local PartBlock = require(Shared:WaitForChild("PartBlock"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local Draft = require(script.Parent:WaitForChild("Draft"))
 
 local Builder = {}
 
@@ -20,6 +22,7 @@ local Builder = {}
 local STAGE = Vector3.new(0, 4000, 0)
 local DARK = Color3.fromRGB(25, 25, 30)
 local PICKED = Color3.fromRGB(190, 120, 40)
+local GHOST = Color3.fromRGB(150, 150, 155)
 -- Moving further than this while pressing turns the camera instead of tapping, in pixels.
 local TAP_SLOP = 10
 
@@ -66,13 +69,16 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 		closed()
 		return
 	end
-	local build: BuildRules.Build = firstBuild
+	local copied = Draft.take()
+	local build: BuildRules.Build = copied or firstBuild
 	local owned: { [string]: number } = rawOwned
 	local picked: string? = nil
 	local removing = false
 	local painting = false
 	local channel, color = 1, 1
-	local message = ""
+	local message = if copied
+		then "Copied from the archive. Gray parts are ones you don't own yet: get them or remove them, then Save."
+		else ""
 
 	local stage = Instance.new("Model")
 	stage.Name = "BuilderStage"
@@ -134,11 +140,22 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 	local function refresh()
 		stage:ClearAllChildren()
 		local spots = MechLayout.place(build)
+		local ghosts = Archive.ghosts(build, owned)
 		for index, spot in spots do
 			local block =
 				PartBlock.create(build[index].id, index, CFrame.new(STAGE) * PartBlock.frame(spot), build[index].paint)
 			block.Anchored = true
 			block.CanCollide = false
+			if ghosts[index] then
+				for _, item in block:GetDescendants() do
+					if item:IsA("BasePart") then
+						item.Color, item.Material, item.Transparency = GHOST, Enum.Material.SmoothPlastic, 0.6
+					end
+				end
+				if block.Transparency < 1 then
+					block.Color, block.Material, block.Transparency = GHOST, Enum.Material.SmoothPlastic, 0.6
+				end
+			end
 			block.Parent = stage
 		end
 		if picked then
@@ -163,7 +180,7 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 			used[placed.id] = (used[placed.id] or 0) + 1
 		end
 		for id, item in partButtons do
-			item.Text = `{Parts.list[id].name} ({(owned[id] or 0) - (used[id] or 0)} left)`
+			item.Text = `{Parts.list[id].name} ({math.max(0, (owned[id] or 0) - (used[id] or 0))} left)`
 			item.BackgroundColor3 = if id == picked then PICKED else DARK
 		end
 		removeButton.BackgroundColor3 = if removing then PICKED else DARK

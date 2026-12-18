@@ -1,0 +1,68 @@
+--!strict
+local Archive = require("../src/shared/Archive")
+local BuildRules = require("../src/shared/BuildRules")
+local StarterKit = require("../src/shared/StarterKit")
+local serde = require("@lune/serde")
+
+local function stored(value: unknown): unknown
+	return serde.decode("json", serde.encode("json", value))
+end
+
+-- Weeks start on Monday at 00:00 UTC. 5 January 1970 was a Monday.
+local monday = 4 * 86400
+assert(Archive.week(monday) == 0 and Archive.week(monday - 1) == -1, "A week starts on Monday at midnight")
+assert(Archive.week(monday + 7 * 86400 - 1) == 0 and Archive.week(monday + 7 * 86400) == 1)
+-- Monday 14 December 2026 00:00 UTC.
+assert(Archive.week(1797206400) == Archive.week(1797206400 + 6 * 86400 + 86399))
+assert(Archive.week(1797206400) == Archive.week(1797206400 - 1) + 1)
+
+-- Names are trimmed and limited to 30 characters.
+assert(Archive.readName("  Spinner  ") == "Spinner")
+assert(Archive.readName(string.rep("a", 30)) and not Archive.readName(string.rep("a", 31)))
+assert(not Archive.readName("   ") and not Archive.readName(5) and not Archive.readName(nil))
+
+-- Uploads survive storage, and broken or repeated ones are left out.
+local build = StarterKit.build
+local uploads = Archive.readUploads(stored({
+	{ slot = 1, name = "Walker", build = build, copies = 7 },
+	{ slot = 1, name = "Same slot", build = build },
+	{ slot = 11, name = "Too far", build = build },
+	{ slot = 2, name = "", build = build },
+	{ slot = 3, name = "Not a build", build = { 5 } },
+	"junk",
+}))
+assert(#uploads == 1 and uploads[1].name == "Walker" and #uploads[1].build == #build and uploads[1].copies == 7)
+assert(#Archive.readUploads(nil) == 0 and #Archive.readUploads("x") == 0)
+
+-- New uploads take the lowest free slot, up to 10.
+assert(Archive.freeSlot(uploads) == 2)
+local full: { Archive.Upload } = {}
+for slot = 1, Archive.MAX_UPLOADS do
+	table.insert(full, { slot = slot, name = "x", build = build, copies = 0 })
+end
+assert(Archive.freeSlot(full) == nil, "A player uploaded more than 10 builds")
+
+-- Copying never gives parts: every copy past what the player owns is a ghost.
+local ghosts = Archive.ghosts(build, StarterKit.owned)
+assert(next(ghosts) == nil, "The starter build should have no ghosts for a new player")
+local oneLeg = table.clone(StarterKit.owned)
+oneLeg.JunkLeg = 1
+ghosts = Archive.ghosts(build, oneLeg)
+assert(ghosts[4] and not ghosts[3], "Only the second leg is a ghost")
+ghosts = Archive.ghosts(build, {})
+assert(#build == 8 and ghosts[1] and ghosts[8], "With nothing owned, every part is a ghost")
+-- A build with ghosts can't be saved.
+assert(#BuildRules.problems(build, oneLeg) > 0)
+
+-- The leaderboard only offers a copy of the exact build, paint included.
+local painted = table.clone(build)
+painted[2] = { id = build[2].id, parent = build[2].parent, snap = build[2].snap, paint = { 3, 0, 0 } }
+assert(Archive.same(build, table.clone(build)) and not Archive.same(build, painted))
+local unpainted = table.clone(build)
+unpainted[2] = { id = build[2].id, parent = build[2].parent, snap = build[2].snap, paint = { 0, 0, 0 } }
+assert(Archive.same(build, unpainted), "No paint and paint set to nothing are the same")
+local shorter = table.clone(build)
+table.remove(shorter)
+assert(not Archive.same(build, shorter))
+
+print("ok: weeks, names, uploads, slots, ghosts and matching builds")
