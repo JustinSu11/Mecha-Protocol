@@ -34,6 +34,8 @@ type Person = { uploads: { Archive.Upload }, shown: BuildRules.Build?, week: num
 
 -- Lists and records are read again after this many seconds, to stay inside Roblox's data store limits.
 local KEEP_FOR = 300
+-- Seconds to wait before each new try to repair the sorted lists.
+local REPAIR_AFTER = { 5, 30, 120 }
 
 local stores: {
 	people: DataStore,
@@ -173,6 +175,57 @@ function Showcase.uploads(owner: number): { Entry }
 	return entries
 end
 
+-- How often an upload was copied, as stored right now. Nothing if it is gone.
+local function countNow(owner: number, slot: number): number?
+	local count: number? = nil
+	update(owner, function(person)
+		local upload = slotOf(person, slot)
+		count = upload and upload.copies
+		return nil
+	end)
+	return count
+end
+
+-- Makes both sorted lists match what is stored in a slot. Returns whether it worked.
+local function sortNow(owner: number, slot: number, uploadedAt: number?): boolean
+	local ok, result = pcall(function()
+		local key, s = entryKey(owner, slot), reach()
+		return Archive.settle(function()
+			return countNow(owner, slot)
+		end, function(count)
+			if not count then
+				s.copies:RemoveAsync(key)
+				s.newest:RemoveAsync(key)
+				return
+			end
+			s.copies:SetAsync(key, count)
+			-- Only a new upload moves to the top. Otherwise this just fills in a missing time.
+			if uploadedAt or not s.newest:GetAsync(key) then
+				s.newest:SetAsync(key, uploadedAt or os.time())
+			end
+		end)
+	end)
+	if not ok then
+		warn(`Sorting {owner}'s slot {slot} failed: {result}`)
+	end
+	return ok and result == true
+end
+
+-- Call after changing a slot. The change itself is already stored, so a failure here is repaired in the background.
+local function sortSlot(owner: number, slot: number, uploadedAt: number?)
+	if sortNow(owner, slot, uploadedAt) then
+		return
+	end
+	task.spawn(function()
+		for _, seconds in REPAIR_AFTER do
+			task.wait(seconds)
+			if sortNow(owner, slot, uploadedAt) then
+				return
+			end
+		end
+	end)
+end
+
 -- Shares a valid build under a name. Returns a problem to show, or nothing if it worked.
 function Showcase.upload(player: Player, rawName: string, build: BuildRules.Build): string?
 	local result = TextService:FilterStringAsync(rawName, player.UserId)
@@ -199,40 +252,28 @@ function Showcase.upload(player: Player, rawName: string, build: BuildRules.Buil
 		return person
 	end)
 	if slot and not problem then
-		local key = entryKey(player.UserId, slot)
-		local s = reach()
+		-- Uploading the same build again only repairs the lists, so it never moves up.
+		sortSlot(player.UserId, slot, if isNew then os.time() else nil)
 		table.clear(lists)
-		if isNew then
-			s.copies:SetAsync(key, 0)
-			s.newest:SetAsync(key, os.time())
-		else
-			-- Only fills in what an earlier try missed, so uploading again never moves a build up.
-			if not s.copies:GetAsync(key) then
-				s.copies:SetAsync(key, 0)
-			end
-			if not s.newest:GetAsync(key) then
-				s.newest:SetAsync(key, os.time())
-			end
-		end
 	end
 	return problem
 end
 
-function Showcase.remove(player: Player, slot: number)
+-- Removes the upload the player saw, given by its name and build. If the slot holds a newer one, that one stays.
+function Showcase.remove(player: Player, slot: number, name: string, seen: BuildRules.Build)
 	update(player.UserId, function(person)
-		for at, upload in person.uploads do
-			if upload.slot == slot then
-				table.remove(person.uploads, at)
-				return person
-			end
+		local upload = Archive.live(person.uploads, slot, seen, name)
+		local at = if upload then table.find(person.uploads, upload) else nil
+		if not at then
+			-- The list the player gets back should show what is stored now.
+			remember(player.UserId, person)
+			return nil
 		end
-		return nil
+		table.remove(person.uploads, at)
+		return person
 	end)
-	local key = entryKey(player.UserId, slot)
-	local s = reach()
+	sortSlot(player.UserId, slot)
 	table.clear(lists)
-	s.copies:RemoveAsync(key)
-	s.newest:RemoveAsync(key)
 end
 
 -- The most copied or newest uploads.
@@ -258,17 +299,6 @@ function Showcase.browse(sort: Sort): { Entry }
 	return entries
 end
 
--- How often an upload was copied, as stored right now. Nothing if it is gone.
-local function countNow(owner: number, slot: number): number?
-	local count: number? = nil
-	update(owner, function(person)
-		local upload = slotOf(person, slot)
-		count = upload and upload.copies
-		return nil
-	end)
-	return count
-end
-
 -- Gives back an uploaded build to copy, and counts the copy unless it is the player's own.
 -- `seen` is the build the player picked. Returns nothing if it was removed or replaced since.
 function Showcase.copy(player: Player, owner: number, slot: number, seen: BuildRules.Build): BuildRules.Build?
@@ -285,22 +315,7 @@ function Showcase.copy(player: Player, owner: number, slot: number, seen: BuildR
 		return person
 	end)
 	if found and owner ~= player.UserId then
-		-- The copy itself worked, so a failed count only leaves the sorting behind until the next copy.
-		local ok, problem = pcall(function()
-			local key, s = entryKey(owner, slot), reach()
-			Archive.settle(function()
-				return countNow(owner, slot)
-			end, function(count)
-				if count then
-					s.copies:SetAsync(key, count)
-				else
-					s.copies:RemoveAsync(key)
-				end
-			end)
-		end)
-		if not ok then
-			warn(`Sorting the copies of {owner}'s slot {slot} failed: {problem}`)
-		end
+		sortSlot(owner, slot)
 	end
 	return found
 end

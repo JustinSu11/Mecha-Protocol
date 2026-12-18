@@ -47,6 +47,9 @@ local other = table.clone(build)
 table.remove(other)
 assert(Archive.live(uploads, 1, build) == uploads[1], "The upload the player saw is still there")
 assert(not Archive.live(uploads, 1, other) and not Archive.live(uploads, 2, build))
+-- A Remove button on another server may still show an upload whose slot has a newer one now.
+assert(Archive.live(uploads, 1, build, "Walker") == uploads[1])
+assert(not Archive.live(uploads, 1, build, "Old") and not Archive.live(uploads, 1, other, "Walker"))
 assert(Archive.existing(uploads, "Walker", build) == uploads[1])
 assert(not Archive.existing(uploads, "Runner", build) and not Archive.existing(uploads, "Walker", other))
 
@@ -74,6 +77,34 @@ for _, ending in { 3, -1 } do
 	end)
 	coroutine.resume(slow)
 	assert(coroutine.status(slow) == "dead" and sorted == real, `Sorted by {sorted} instead of {real}`)
+end
+
+-- A removal that pauses before it clears the list keeps a newer upload that took the slot and was copied.
+do
+	local real: number? = nil
+	local sorted: number? = nil
+	local paused = false
+	local settled = Archive.settle(function()
+		return real
+	end, function(count)
+		if not paused then
+			paused = true
+			real, sorted = 1, 1
+		end
+		sorted = count
+	end)
+	assert(settled and sorted == 1, "An old removal dropped the newer upload")
+end
+
+-- New copies during every try mean the list still needs another round.
+do
+	local real = 0
+	local settled = Archive.settle(function()
+		return real
+	end, function()
+		real += 1
+	end)
+	assert(not settled, "Nobody would repair the list")
 end
 
 -- Copying never gives parts: every copy past what the player owns is a ghost.

@@ -94,6 +94,8 @@ function MarketScreen.start()
 			if offer and not bought[offer.id] then
 				picked = offer
 				message = ""
+				-- The Buy button is at the top.
+				menu.panel.CanvasPosition = Vector2.zero
 				refresh()
 			end
 		end)
