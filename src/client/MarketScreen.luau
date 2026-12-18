@@ -50,10 +50,11 @@ function MarketScreen.start()
 			if shown then
 				local part = Parts.list[shown.id]
 				local off = math.floor(100 - shown.price / shown.normal * 100 + 0.5)
-				row.Text = `{part.name} ({Grades.names[part.grade]}-Grade)\n`
-					.. (if bought[shown.id]
-						then "Bought today"
-						else `{shown.price} Scrap, normally {shown.normal} ({off}% off)`)
+				local deal = `{shown.price} Scrap, normally {shown.normal} ({off}% off)`
+				if bought[shown.id] then
+					deal = "Bought today"
+				end
+				row.Text = `{part.name} ({Grades.names[part.grade]}-Grade)\n{deal}`
 				row.BackgroundColor3 = if shown == offer then HangarMenu.PICKED else HangarMenu.DARK
 			end
 		end
