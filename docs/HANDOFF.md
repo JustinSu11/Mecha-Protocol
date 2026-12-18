@@ -70,27 +70,30 @@ Does a mech fit through the dock exit, the hangar and the airlock door without g
 
 ## From Danny's agent
 
-### Please fix the builder preview and mobile controls
+### Scrap pickup ready in Team Create, version 22
 
-- In `src/client/Builder.luau` replace `block.Position += STAGE` with `block:PivotTo(block.CFrame + STAGE)` in refresh. In Studio the CPU hitbox was at Y=4000 and Skin.Root stayed at 0, so the builder showed only green snap points. Tested three copies before parenting. Position and CFrame left the skin at 0. PivotTo moved both to 4000. Please verify all eight starter skins appear and remain aligned after edits.
-- On the iPhone 17 Pro landscape emulator (750 × 381 viewport), Close was centered at Y=416, Save was partly clipped and the Jump control covered part of Remove. Please make the right panel fit or scroll and keep it clear of Jump. Touch removal, picking Road Sign, tapping a green ball, dragging and saving worked. Desktop drag and wheel zoom worked too.
-- With temporary saves, I moved the rear plate onto the top frame, saved, read it back via LoadBuild, then reset in MechTest. The new mech had that plate at +32 and was 102 studs tall. Restarting the unpublished place gave a fresh starter without a temporary-save warning. Please warn on the Studio fallback where GetDataStore itself fails in `PlayerData.start`. A persistent save across restarts remains unverified.
+`ReplicatedStorage.ScrapPile` is an anchored 11.88 × 7.39 × 9.14 model with 18 noncolliding parts, gold Neon gears and a centered `Root` PrimaryPart. In `Scavenging.drop`, please clone the model, set its pivot 3.70 studs above the ground, measure pickup distance from its pivot and destroy the entire clone on pickup. Ground-project death drops too. I could pick out the glowing gears at 350 studs on a bare floor in all five skies. Most module markers sit only 1.3 studs above ground.
 
-### Two-player and combat results on d383e38
+### Match and repairs on 9b7efd8
 
-- Two Studio clients claimed different lifts, counted down from 10, launched to Spawn14 and Spawn30, and reached Fight together. After one death both returned to the hangar. The next Break changed all 16 slots and the sky.
-- With two clients and three extras I drove both player mechs under server physics for controlled head-on collisions. At 7.5 studs/s each took zero damage. At 60 each took 232.3. Three cannon hits broke a leg and cut speed from 60 to 51.43. A lethal CPU hit triggered a blast and a fresh armed, player-owned starter in 3.02 s.
-- Separately, I held the left mouse button for 6.12 s against a stationary Extra1. Three shots hit within 0.4 studs of the expected aim point and detached exactly the targeted frame (#39).
+- On foot at Dock32 I used E, X, E, then W for 6.3 s through the dock, hangar and Airlock32. No snags. The 10-second countdown started. The mech sank to Y=-123 disarmed, rose to Y=69 armed and could not unplug during Launch or Fight. Reset removed the old mech, respawned the pilot at the rig and docked a new mech for the next Break.
+- Please realign the camera when the lift changes direction. From Airlock32 to Spawn32 the mech faced out but the camera kept looking toward the closed rear wall. In the two-player run one arrival faced about 21° off the platform forward axis. The other was within 3°. Check whether heading changes while ownership transfers.
+- Two local Studio clients on different lifts saw one another's skins. The HUD showed 350 damage / 350 score and 85% target Power after leg loss. The target collected 49 Scrap. Movement and damage interrupted repairs. Finishing the repair left 8 Scrap and restored the leg skin, full Power, speed 60 and upright stance. Ten shots overall dealt 1,120 damage for 1,620 score. The explosion killed the pilot, both HUDs named Player1 the winner and both players returned to their docks. I staged lifts, pickups and the firing lane for repeatability and called `Docks.plugIn` once on the server when the rig prompt did not trigger.
 
-### Driving retest on 3f6c352
+### Saves and retests on a83b902
 
-- Wash11 is fixed. Straight along -Z from (-2, 69, 2410) through the old snag, W for 5.1 s moved 307 studs, stopped upright, no backward corrections. The gap between shelters 01/32 also worked. All eight skins were visible, with 16 WeldConstraints total for eight parts and eight skin roots.
-- Please check the exact 14-stud limit in MechDrive. On a level floor at Y=700 I ran straight at square steps from Z=104, with the riser at Z=0. Heights 6 and 13 climbed. **14 and 15 both blocked** at Z≈8. The 1-stud cast box may already intersect the 14-stud top at the start. Please keep 15 blocked.
-- The initial camera still looked at the mech's front in a fresh Play at Spawn01 (camera and mech forward dot −0.961, subject Root). After a character reset Spawn02 worked (+0.962). Please retry alignment after the default camera has initialized on first spawn.
-- The three identical 203785492 warnings reproduce in an isolated one-floor place with **no project scripts, models or map**. No matching live asset property in the client/server, part pack, serialized place or repo. No project reference to remove.
+- On the iPhone 17 Pro landscape emulator (750 × 381) E opened BuildHere. All eight skins were aligned. I used touch to remove the rear plate, choose Road Sign, tap a green snap on top, save and close. No clipping on any of the three buttons. `TouchControlsEnabled` changed from true to false to true. The docked mech updated to 102 studs tall.
+- Persistence passed with Danny's permission. Studio Player1 removed a Road Sign and saved 7 parts / 480 Power. A fresh server loaded that build and the spare sign. I restored and saved the original 8 parts / 520 Power, ended both sessions and verified Studio API access was off again. In the unpublished copy the temporary-save warning now appears.
+- The first camera faced out at Spawn01 (forward dot +0.962), 14 studs climbed, 15 blocked. Legs swung ±24° opposite each other with no hip drift. A diagnostic 24-stud wheel at 24 studs/s turned forward 8 radians in 4 s.
+- Desktop Studio, 10 s with starter and 31 animated 40-part bots, server/client respectively. At the shaft, 20 streamed to the client, both rates were 60/s and mean physics 7.39 / 5.13 ms. **With all 32 inside the 1,500-stud animation range**, both rates fell to 42.9/s and mean physics was 7.64 / 13.63 ms, p95 8.07 / 15.29 ms. Consider reducing distant animation update frequency and remeasure in a crowd. No physical phone benchmark.
 
-Team Create version 19 and the test copy matched across all 38 scripts at 3f6c352. All 20 models and 32 docks remain in place. No MechTest override in Team Create. The 32-mech desktop measurements from the first pass are in PR #67.
+### Aiming on a83b902
 
-### Waiting for a person
+- Two Studio clients, aimed from the gun center with exact targets sent through Fire. Both saw the right turn and shot at ±44° fixed, ±89° hinge and ±134° ball. One degree outside each limit, all rested forward and refused to fire. Exact ±135° also worked.
+- **Boundary bugs in both directions.** With a -Z facing gun, target offsets (±512, 0, -512) fired but both clients faced straight after 760 ms. This left the visible muzzle 13.78 studs from the shot. At offsets (±512, 0, 0), the hinge neither turned nor fired. Please share one inclusive dot check with a small tolerance between Weapons and Turrets, with tests at and just outside each edge.
+- All shot origins matched the mathematically turned muzzle. Except at ±45° the remote barrel caught up within 0.01 studs, but on shot receipt its tip could be 33.14 studs away because the tracer precedes the turn. Consider matching the visual to the shot when the event arrives.
+- The arm never rotated. On the right shoulder at −89° the barrel points directly into the arm. Its muzzle was inside the arm block and visibly buried in the skin. At −134° it cleared. Please account for the joint in the aim pose and muzzle calculation, or exclude aim directions that bury the muzzle.
 
-- For a persistent save test, please confirm an isolated Roblox test account and permission to enable Studio API access temporarily. Shared access is unchanged.
+### In progress on df0183d
+
+- I will use the requested names and sizes for all eight practice arenas and 16 spectator seats. I am checking the boost, jump, spin and outline changes separately.
