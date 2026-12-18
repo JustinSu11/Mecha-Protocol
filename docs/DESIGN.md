@@ -444,6 +444,24 @@ Every type of part can be earned by playing, up to Cataclysm-Grade (9). The top 
 | Paid crates | Random parts of grade 8 to 12, including paid-only ones | Robux |
 
 - **One earned currency:** Scrap. It comes from match rewards, from looting the arena and from selling spare parts, and it buys specific parts of grade 1 to 6 in the store, and every free crate except the Doomsday Crate.
+- **Achievements** count what a player does in matches where they dealt damage, never in practice arenas. Each gives one fixed reward, once. Starting values:
+
+| Achievement | Feat | Reward |
+| --- | --- | --- |
+| First Blood | Destroy 1 mech | Salvage blade |
+| Yard Boss | Destroy 100 mechs | Military plate |
+| Reaper of the Yard | Destroy 1,000 mechs | Doomsday Crate |
+| Sharpshooter | Destroy 100 mechs with guns | Military cannon |
+| Fender Bender | Destroy 10 mechs by ramming | Street ram plate |
+| Battering Ram | Destroy 100 mechs by ramming | Military ram plate |
+| Chop Shop | Destroy 100 mechs with blades | Military blade |
+| Giant Slayer | Destroy 10 mechs with at least twice your Power | Military thruster |
+| Last One Standing | Win 1 match | Street CPU |
+| Cell Block Champion | Win 10 matches | Military CPU |
+| King of the Junkyard | Win 100 matches | Doomsday Crate |
+| Lifer | Deal damage in 100 matches | Riot frame |
+| Wrecking Crew | Deal 100,000 damage | Riot machine gun |
+
 - **Levels are the main path.** Fixed unlocks let players plan a build. Boxes are a bonus on top.
 - **XP for each level** (starting values): level 2 takes 200 XP, about one usual fight, and each level after that takes 50 more than the one before. There are 25 levels so far, about 93 usual fights in all. Together they give every kind of Junk-Grade part, and higher grades join the end of the list once those parts exist.
 - **Rarity:** every part has one of 12 grades. See [Part grades](#part-grades).

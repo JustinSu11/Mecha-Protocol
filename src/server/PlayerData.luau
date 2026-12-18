@@ -4,6 +4,7 @@ local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Achievements = require(ReplicatedStorage.Shared.Achievements)
 local Crates = require(ReplicatedStorage.Shared.Crates)
 local Fusing = require(ReplicatedStorage.Shared.Fusing)
 local Levels = require(ReplicatedStorage.Shared.Levels)
@@ -95,6 +96,9 @@ local function publish(player: Player, save: SaveRecord.Save)
 			player:SetAttribute(`{id}Crates`, save.crates[id] or 0)
 		end
 	end
+	for feat in Achievements.FEATS do
+		player:SetAttribute(`Feat{feat}`, save.feats[feat] or 0)
+	end
 	player:SetAttribute("DoomsdayWithin", CrateDrops.GUARANTEE - save.drops.dry)
 end
 
@@ -110,6 +114,18 @@ function PlayerData.finishFight(player: Player): { string }
 	end
 	publish(player, save)
 	return given
+end
+
+-- Counts a finished match toward achievements. Returns the IDs of the ones it completed.
+function PlayerData.recordFeats(player: Player, match: Achievements.Match): { string }
+	local save = saves[player]
+	if not save then
+		return {}
+	end
+	Achievements.count(save.feats, match)
+	local new = Achievements.claim(save)
+	publish(player, save)
+	return new
 end
 
 -- Maps each part that no saved build needs to how many the player could give up.
@@ -248,6 +264,7 @@ function PlayerData.start()
 		end
 		-- Levels added since they last played may have rewards waiting.
 		Levels.claim(save)
+		Achievements.claim(save)
 		saves[player] = save
 		publish(player, save)
 		if not player.Parent then

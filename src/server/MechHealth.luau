@@ -2,6 +2,7 @@
 -- Connects the damage rules to mechs in the world: parts fall off, the mech slows down, and it explodes.
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Achievements = require(ReplicatedStorage.Shared.Achievements)
 local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
 local Damage = require(ReplicatedStorage.Shared.Damage)
 local MechLayout = require(ReplicatedStorage.Shared.MechLayout)
@@ -80,7 +81,7 @@ function MechHealth.hitSince(mech: Model, time: number): boolean
 end
 
 -- Damages whatever was hit, and counts it for the attacker. Anything that isn't a part of a living mech is ignored.
-function MechHealth.hit(target: Instance, amount: number, attacker: Model)
+function MechHealth.hit(target: Instance, amount: number, attacker: Model, means: Achievements.Means)
 	local mech = target.Parent
 	local index = target:GetAttribute("Index")
 	if not mech or not mech:IsA("Model") or typeof(index) ~= "number" then
@@ -103,7 +104,7 @@ function MechHealth.hit(target: Instance, amount: number, attacker: Model)
 	if result.dealt > 0 then
 		entry.hitAt = os.clock()
 	end
-	Fights.record(attacker, result.dealt, if result.exploded then state.power else nil)
+	Fights.record(attacker, result.dealt, means, if result.exploded then state.power else nil)
 	for _, lost in result.lost do
 		breakOff(entry.blocks[lost])
 	end

@@ -32,17 +32,22 @@ assert(rich and rich.save.scrap == 120 and rich.save.xp == 240 and rich.save.lev
 record.save.crates.Lockbox, record.save.drops.dry = 3, 12
 local _, boxed = SaveRecord.open(stored(record), "A", 1000)
 assert(boxed and boxed.save.crates.Lockbox == 3 and boxed.save.drops.dry == 12 and boxed.save.drops.fights == 0)
+record.save.feats.RamKills, record.save.achieved.RamKills10 = 12, 1
+local _, proud = SaveRecord.open(stored(record), "A", 1000)
+assert(proud and proud.save.feats.RamKills == 12 and proud.save.achieved.RamKills10 == 1)
 local old = stored(record.save) :: { [string]: unknown }
 old.version, old.scrap, old.xp, old.level = 1, nil, nil, nil
 old.crates, old.drops = nil, nil
+old.feats, old.achieved = nil, nil
 local oldStatus, upgraded = SaveRecord.open({ save = old }, "A", 1000)
-assert(oldStatus == "ok" and upgraded and upgraded.save.version == 5 and upgraded.save.owned.JunkLeg == 50)
+assert(oldStatus == "ok" and upgraded and upgraded.save.version == 6 and upgraded.save.owned.JunkLeg == 50)
 assert(upgraded.save.scrap == 0 and upgraded.save.xp == 0 and upgraded.save.level == 1)
 assert(next(upgraded.save.crates) == nil and upgraded.save.drops.fights == 0)
+assert(next(upgraded.save.feats) == nil and next(upgraded.save.achieved) == nil)
 
 old.version, old.scrap, old.xp = 2, 120, 240
 oldStatus, upgraded = SaveRecord.open({ save = old }, "A", 1000)
-assert(oldStatus == "ok" and upgraded and upgraded.save.version == 5 and upgraded.save.scrap == 120)
+assert(oldStatus == "ok" and upgraded and upgraded.save.version == 6 and upgraded.save.scrap == 120)
 assert(upgraded.save.xp == 240 and upgraded.save.level == 1, "XP from before levels still counts toward them")
 
 -- Damaged saves are refused, never replaced with a new one.
@@ -56,7 +61,7 @@ for name, value in { text = "hello", number = 5, empty = {} } do
 	assert(SaveRecord.open(value, "A", 1000) == "broken", `Opened {name} as a save`)
 end
 broken("a newer version", function(data)
-	data.version = 6
+	data.version = 7
 end)
 broken("negative Scrap", function(data)
 	data.scrap = -1
@@ -66,6 +71,12 @@ broken("no crates", function(data)
 end)
 broken("half of the drops", function(data)
 	data.drops = { fights = 1 }
+end)
+broken("no feats", function(data)
+	data.feats = nil
+end)
+broken("a feat that isn't a number", function(data)
+	data.feats = { Kills = "many" }
 end)
 broken("no level", function(data)
 	data.level = nil

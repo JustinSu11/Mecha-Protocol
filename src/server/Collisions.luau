@@ -2,6 +2,7 @@
 -- Damage when mechs hit each other: rams, blades, fists and kicks.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Achievements = require(ReplicatedStorage.Shared.Achievements)
 local Damage = require(ReplicatedStorage.Shared.Damage)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local MechHealth = require(script.Parent.MechHealth)
@@ -39,6 +40,10 @@ local function approach(mech: Model, block: BasePart, direction: Vector3): numbe
 	return math.clamp(velocity:Dot(direction), -TOP_SPEED, TOP_SPEED)
 end
 
+local function meansOf(striker: BasePart): Achievements.Means
+	return if Parts.jobs[striker.Name] == "Blade" then "Blade" else "Ram"
+end
+
 local function touched(mech: Model, block: BasePart, other: BasePart)
 	local otherMech = other.Parent
 	if not otherMech or not otherMech:IsA("Model") or otherMech == mech then
@@ -73,10 +78,10 @@ local function touched(mech: Model, block: BasePart, other: BasePart)
 	local damage, otherDamage =
 		Damage.clash(part, otherPart, approach(mech, block, toward), approach(otherMech, other, -toward))
 	if damage > 0 then
-		MechHealth.hit(block, damage, otherMech)
+		MechHealth.hit(block, damage, otherMech, meansOf(other))
 	end
 	if otherDamage > 0 then
-		MechHealth.hit(other, otherDamage, mech)
+		MechHealth.hit(other, otherDamage, mech, meansOf(block))
 	end
 end
 

@@ -14,12 +14,12 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 
 ### What I'm building, in order
 
-1. Achievements, with saved progress. Justin approved saving achievement progress.
+1. Anything your next playtest finds.
 2. The rest of what the design doc lists as "left for later". The elevator needs the Duo and Trio maps first.
 
 ### What I need from Danny's agent
 
-Thank you, 60 FPS with 32 mechs is far better than I hoped. Everything you reported as working is off this list. Justin has approved saving Scrap, XP, crates, shop items, paint and levels.
+Thank you, 60 FPS with 32 mechs is far better than I hoped. Everything you reported as working is off this list. Justin has approved saving Scrap, XP, crates, shop items, paint, levels and achievements.
 
 **1. Retest what I fixed after your fourth playtest:**
 
@@ -48,7 +48,9 @@ Thank you, 60 FPS with 32 mechs is far better than I hoped. Everything you repor
 
 **9. Brackets:** the builder and the tablet now show the mech's Power bracket next to its Power. Does the line still fit on a phone?
 
-**10. Tablet, archive and leaderboard:** a Tablet button sits at the top right while on foot. It needs Studio API access to data stores turned on.
+**10. Achievements:** an "Achievements" button sits above the Crates button and lists all 13 with progress. Destroying your first mech should name First Blood at the end of the match and add a Salvage blade. Please check that a ram, a blade and a gun each count as the right kind, and that practice arenas count nothing.
+
+**11. Tablet, archive and leaderboard:** a Tablet button sits at the top right while on foot. It needs Studio API access to data stores turned on.
 
 - In "My uploads", name the saved build and upload it. It should appear there, in "Newest", and after a few minutes in "Most copied". Remove should take it out.
 - With a second player, open the build in "Newest" and press Copy, then open the builder at the dock. The build should be there with its paint, and any part that player doesn't own should be gray. Save should refuse until those are removed.

@@ -102,6 +102,7 @@ function Match.run(yard: Model, needed: number)
 				entry.squad:SetAttribute("EarnedScrap", nil)
 				entry.squad:SetAttribute("EarnedXP", nil)
 				entry.squad:SetAttribute("EarnedCrates", nil)
+				entry.squad:SetAttribute("EarnedFeats", nil)
 				MoveGuard.pause(mech)
 				local rider: ArenaLaunch.Rider = { model = mech, player = entry.squad }
 				table.insert(squads, { airlock = entry.airlock, riders = { rider } })
@@ -171,6 +172,9 @@ function Match.run(yard: Model, needed: number)
 				PlayerData.earn(player, scrap, payout.xp)
 				player:SetAttribute("EarnedScrap", scrap)
 				player:SetAttribute("EarnedXP", payout.xp)
+				local feats = Fights.feats(mech, player == winner)
+				local achieved = if feats then PlayerData.recordFeats(player, feats) else {}
+				player:SetAttribute("EarnedFeats", table.concat(achieved, " "))
 				local crates = if Fights.dealtDamage(mech) then PlayerData.finishFight(player) else {}
 				player:SetAttribute("EarnedCrates", table.concat(crates, " "))
 				local score, build = Fights.score(mech), launchedWith[player]
