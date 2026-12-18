@@ -411,6 +411,52 @@ Each part has three color channels (Primary, Secondary, Accent) and one finish. 
 - **How parts are made:** each part model is split into up to three pieces, one per channel. Painting sets the color and material of that piece, so no custom textures are needed.
 - **Readability:** every mech carries a squad-color marker that paint cannot cover, so players always know who is on their side.
 
+## Build archive and leaderboard
+
+Players can share builds in a public archive, and see the top players' builds on a leaderboard tablet. The two are separate: the leaderboard only shows builds, and only the archive lets anyone copy one.
+
+### Build archive
+
+The archive is a public library of builds that players chose to share.
+
+- **Uploading:** a player uploads a saved build from the builder at their own dock. Only builds that pass the three checks and the build budget can be uploaded.
+- **What is shared:** the parts, their positions and the paint. The upload is a snapshot, so later changes to the player's own build don't change it. The player can upload again to replace it.
+- **Limit:** 10 uploads per player. They can remove their own uploads at any time.
+- **Names:** every upload has a name of up to 30 characters. It is filtered with `TextService` like all player text, and other players see only the filtered version.
+- **Browsing:** players open the archive from the builder or the leaderboard tablet. They can sort by most copied or newest, and filter by movement type. Each entry shows a 3D preview, the Power cost, the part count, the uploader's name and how many times it was copied.
+- **Copying:** copying saves the build as a new build in the player's own builder, with the paint. The uploader is credited on the copy and their copy count goes up.
+- **Reporting:** players can report an upload for its name or for an offensive shape. Reported uploads are hidden for review.
+
+**Copying never gives parts.** A copied build uses only parts the player owns:
+
+- Parts they own are placed as normal.
+- A paid-only part is swapped for its earnable version if they own that.
+- Every other part is shown as a gray ghost, and the builder lists it with where to get it, such as its level or its Scrap price in the store.
+- The mech can't leave the dock until every ghost is either owned or removed, because the three checks and the budget still apply.
+
+This keeps levels, the store and boxes worth playing for. A copied build is a plan to work toward, not a shortcut.
+
+### Leaderboard tablet
+
+Pilots carry a tablet they can open on foot anywhere in the hangar. It shows the leaderboards and the archive.
+
+- **Boards:** one board per level (Solo, Duo and Trio), ranking the top 50 players by total match score this week. Boards reset every Monday at 00:00 UTC. Score is the same score that decides a match: damage dealt and mechs destroyed.
+- **What each row shows:** rank, name, score, and the build they used in their last ranked match, as a 3D preview with its paint. Players can turn the preview around and see the part list.
+- **View only:** a build on the leaderboard can't be copied from there.
+- **The archive link:** if that same build is in the player's archive uploads, the row shows a "Copy from archive" button that opens the archive entry. If they have other uploads, it shows "See their archive" instead. If they have none, there is no button.
+
+"The same build" means the archive snapshot matches the leaderboard build part for part. If the player changed the build after uploading it, the copy button doesn't show, so nobody gets a build that differs from what they saw.
+
+**Still open:** whether players can hide their build from the leaderboard. The suggested default is no, because the build is already visible to everyone in the arena.
+
+### Server rules
+
+- The server handles every upload, copy, removal and report, and checks the build again on upload and on copy.
+- The client only sends a build ID or an archive entry ID, never a build to copy.
+- Uploads and copies are rate-limited, such as one upload every 30 seconds and one copy every 5 seconds per player.
+- The archive and leaderboard are shared across all servers. The archive goes in a data store with an ordered data store for the copy count, and the weekly boards use ordered data stores keyed by week. All calls are wrapped in `pcall`, and the tablet shows a "try again" message on failure.
+- A leaderboard build is saved with the player's score at the end of each match, so the board shows the build that earned the score.
+
 ## Lessons from similar games
 
 Robocraft, the main inspiration, tried loot crates as its part source and removed them. That is the strongest reason to make fixed unlocks the main path here.
@@ -449,7 +495,7 @@ The MVP answers one question: is it fun to build an odd mech and smash it into s
 
 The 20 MVP parts: 1 CPU, 4 structure, 5 movement (one of each type), 2 joints, 2 arms, 4 weapons, 2 utility (thruster and hover stabilizer).
 
-Left for later, in this order: the spectator area, the elevator with the Duo and Trio levels, achievements, the store, free loot boxes, finishes, paid loot boxes. Paid boxes come last, once the free economy feels fair, and they ship with the odds screen and the restricted-player check from day one.
+Left for later, in this order: the spectator area, the elevator with the Duo and Trio levels, the build archive and leaderboard tablet, achievements, the store, free loot boxes, finishes, paid loot boxes. Paid boxes come last, once the free economy feels fair, and they ship with the odds screen and the restricted-player check from day one.
 
 ## Decisions needed
 
@@ -462,6 +508,8 @@ Each undecided row has a default that the rest of this doc already assumes. Put 
 | 3 | One life or respawns?                     | One life per match. A dead pilot is cloned and waits in the hangar until the next match. | It follows from Justin's hangar and airlock design. The risk is a long wait after an early loss, which the practice arena and spectating soften.                                                | Decided 2026-12-17: one life                                                |
 | 4 | What destroys a mech? | Losing 75% of its Power in parts. It explodes at 25% or less. | Robocraft moved to the same rule. If one part decided the fight, everyone would aim only at that part. | Decided 2026-12-17: 75% of Power lost. The CPU can be destroyed without ending the fight |
 | 5 | Is there a build budget?                  | Yes: 100 Power and 40 parts per mech.                                     | New players stay competitive and server load stays predictable.                                                                                                                   | Undecided                                                                   |
+| 6 | Does copying a build give its parts? | No. Copied builds use owned parts, with missing ones shown as ghosts to unlock. | Giving parts would skip levels, the store and paid parts, and make the archive a free way around progression. | Undecided |
+| 7 | What ranks the leaderboard? | Total match score per level, reset weekly. | A weekly reset gives new players a chance at the top, and match score already rewards fighting rather than hiding. | Undecided |
 
 ## Sources
 
