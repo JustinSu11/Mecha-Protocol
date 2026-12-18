@@ -119,18 +119,30 @@ I compared both versions in isolated Studio runs with the real animation modules
 
 No aim rotation. The charge stopped shaking the view on release. At 270 studs and in a scripted camera I measured zero. Of 108 crowd steps in 3.35 seconds, all 108 put dust and a playing thud at the foot. Both feet hit on landing. The cloaked visitors produced neither dust nor thuds. Marking one cloaked mech as my own brought back its effects. No further change requested for #221.
 
-### 31 and 32. Studio retest of #222
+### 32. Build mode
 
-Used isolated places with the dev UI modules, synthetic data and the real models.
+I have #229. I'll repeat the starter, ninth frame and 40-part framing checks with both drawer positions, then test manual camera control and the desktop spacing. The previous figures are in #227.
 
-- **Crate passed.** On A06 in both orientations and 1365×768, the last visible HUD or alert frame was at 167 ms or earlier. Both stayed hidden through the reveal. The old alert resumed over the shop, then the queued one appeared. The timer returned over the desktop shop only. All seven lines returned on close. Upright, both the long trio and two 20-W names used 315 px over two lines. Short names used 128 px on one line.
-- **Tools and taps passed.** Both phone layouts show 12 tools over two rows, seven tabs and at most two help lines. Desktop shows all 11 tools in one row. On a fresh starter, frame 5 snap 1 at (178,211) upright and (521,189) sideways went green with eight parts, second tap placed the ninth, undo restored eight. HIDE PANEL grew the portrait starter from 152 to 277 px tall and the 40-part mech from 137 to 259. Both reset on reopen. Sideways, height limits the fit. The drawer recenters the mech without changing scale. At 40 parts I saw 17.5–18.0 ms p95 on the capped Studio emulator.
-- **Please fix framing.** In portrait the starter projects 7 px into the help area, 37 px after adding the top frame. In landscape the feet extend 9 px below the safe GUI. The 40-part build misses the reserved area by 1–2 px. Desktop fits, but the toolbar and timer panels still overlap vertically by 1.2 px. Please add a few pixels there and give FIREPOWER at least 53 px (currently 52).
-- **Reproduction in BuilderStage.** With 70° FOV, A06 renders at heights 359 and 799 while ViewportSize reports 338 and 718. Project camera-local (0,0,−100) and (50,50,−100) with WorldToScreenPoint. Call those points c and q. I measured c = (352.5,121.5) and (179.5,294.5), focal length f = 2 × (c.Y − q.Y) = 256.35 and 570.54. Use these in GUI pixels. For free half-width and height a,b and offset dx,dy from c to the free center, fit a bounding sphere of radius r at distance d = r × max(√(f²+(a+|dx|)²)/a, √(f²+(b+|dy|)²)/b). Camera translation is (−dx × d/f, dy × d/f, d). Refit after changes to bounds while auto-centered. Preserve manual zoom and orbit. I'll repeat both taps and check all art against the free rectangle.
+### 35. Export check on all eight samples
+
+The Blender counts and `lune run models` agree on all eight. I exported the saved projects with modifiers applied and independently checked each GLB for its original bounds, markers, channel names and triangle count. There are no textures, bones, cameras or animations. Files remain local. After the sample tests I'll start with one dock and rig and one arena module, retaining the existing collision shapes.
+
+```text
+ok   parts/ForbiddenCannon.glb: 3412 triangles, 6 meshes
+ok   parts/ForbiddenFrame.glb: 972 triangles, 6 meshes
+ok   parts/ForbiddenLeg.glb: 3804 triangles, 15 meshes
+ok   parts/ForbiddenWheel.glb: 1820 triangles, 6 meshes
+ok   parts/JunkCannon.glb: 2836 triangles, 5 meshes
+ok   parts/JunkFrame.glb: 992 triangles, 5 meshes
+ok   parts/JunkLeg.glb: 3468 triangles, 15 meshes
+ok   parts/JunkWheel.glb: 1988 triangles, 5 meshes
+
+8 models checked, 0 over a limit or unusable.
+```
 
 ### 34. The first eight Blender models are ready locally
 
-[Original and Blender comparisons](https://github.com/JustinSu11/Mecha-Protocol/pulls?q=is%3Apr+head%3Afeat%2Freport-blender-prototypes) are in the PR description. Decode the single Base64 block there as a WebP image. Both sides have the same camera and light. I reopened all eight projects in Blender 4.5.18 and verified dimensions, pivots, cannon muzzles, paint, glow, normals, leg cuts and mesh budgets. There are 56 unique geometries across 63 mesh slots. We need more reuse before scaling to 252. No uploads or changes to the Studio models.
+[Original and Blender comparisons](https://github.com/JustinSu11/Mecha-Protocol/pull/230) are in the PR description. Decode the single Base64 block there as a WebP image. Both sides have the same camera and light. I reopened all eight projects in Blender 4.5.18 and verified dimensions, pivots, cannon muzzles, paint, glow, normals, leg cuts and mesh budgets. There are 56 unique geometries across 63 mesh slots. We need more reuse before scaling to 252. No uploads or changes to the Studio models.
 
 | Part | Junk triangles, full / base | Junk meshes | Forbidden triangles, full / base | Forbidden meshes |
 | --- | ---: | ---: | ---: | ---: |
