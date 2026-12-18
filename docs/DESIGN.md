@@ -558,6 +558,26 @@ Each crate holds one main part, rolled from the table, and three structure parts
 - The server rolls the result before the animation starts. The animation never fakes a near miss.
 - Players can skip it, and can open several crates at once.
 
+**Server alerts**
+
+When a player gets something good, everyone in that server sees an alert and hears it over the yard's loudspeakers, such as "Dana pulled a Forbidden Railgun from a Doomsday Crate!"
+
+| How they got it | Grades that trigger an alert |
+| --- | --- |
+| Free crate, earned or bought with Scrap | 7 and up |
+| Fusing | 7 and up |
+| Paid crate | 11 and 12 |
+
+- Paid crates need a higher grade, because every one holds at least grade 8 and alerts for all of them would become noise.
+- Parts bought directly in the store or the Black Market don't trigger an alert, because there was no luck or work involved.
+- The alert uses the grade's color. Forbidden gets a bigger alert with its own sound.
+- It appears after the crate's opening animation ends, so it doesn't spoil the result.
+- During a fight, it is a small line at the edge of the screen with no loud sound, so it never covers the action.
+- If a player opens several crates at once, the server sends one alert for the best part.
+- The server sends the alert. A client can't trigger one.
+
+The grades in the table are a proposal.
+
 When the crates exist in code, keep the odds in one table and add a test to `lune run check` that fails if any crate doesn't total 100%.
 
 ### Store
