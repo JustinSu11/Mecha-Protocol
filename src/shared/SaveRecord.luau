@@ -6,17 +6,32 @@ local StarterKit = require("./StarterKit")
 local SaveRecord = {}
 
 -- `selected` is the build the player pilots.
-export type Save = { version: number, owned: { [string]: number }, builds: { BuildRules.Build }, selected: number }
+export type Save = {
+	version: number,
+	owned: { [string]: number },
+	builds: { BuildRules.Build },
+	selected: number,
+	scrap: number,
+	xp: number,
+}
 -- The lock names the server that has the save open, so two servers never write it at once.
 export type Lock = { server: string, time: number }
 export type Record = { save: Save, lock: Lock? }
 
-local VERSION = 1
+-- Version 2 added scrap and xp.
+local VERSION = 2
 -- A server that crashed never releases its lock. After this many seconds without a refresh, it no longer counts.
 local LOCK_EXPIRES = 300
 
 local function fresh(): Save
-	return { version = VERSION, owned = table.clone(StarterKit.owned), builds = { StarterKit.build }, selected = 1 }
+	return {
+		version = VERSION,
+		owned = table.clone(StarterKit.owned),
+		builds = { StarterKit.build },
+		selected = 1,
+		scrap = 0,
+		xp = 0,
+	}
 end
 
 local function isCount(value: number): boolean
@@ -30,11 +45,21 @@ local function readSave(raw: unknown): Save?
 	end
 	local data = raw :: { [string]: unknown }
 	local owned, builds, selected = data.owned, data.builds, data.selected
+	-- Version 1 is the same without scrap and xp.
+	local isOld = data.version == 1
+	local scrap = if isOld then 0 else data.scrap
+	local xp = if isOld then 0 else data.xp
 	-- A newer version means this server is out of date, and saving would lose whatever was added.
-	if data.version ~= VERSION or type(owned) ~= "table" or type(builds) ~= "table" or type(selected) ~= "number" then
+	if data.version ~= VERSION and not isOld then
 		return nil
 	end
-	local save: Save = { version = VERSION, owned = {}, builds = {}, selected = selected }
+	if type(owned) ~= "table" or type(builds) ~= "table" or type(selected) ~= "number" then
+		return nil
+	end
+	if type(scrap) ~= "number" or type(xp) ~= "number" or not isCount(scrap) or not isCount(xp) then
+		return nil
+	end
+	local save: Save = { version = VERSION, owned = {}, builds = {}, selected = selected, scrap = scrap, xp = xp }
 	for id, count in owned :: { [unknown]: unknown } do
 		if type(id) ~= "string" or type(count) ~= "number" or not isCount(count) then
 			return nil

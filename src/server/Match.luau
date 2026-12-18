@@ -9,6 +9,7 @@ local Docks = require(script.Parent.Docks)
 local Fights = require(script.Parent.Fights)
 local MatchClock = require(script.Parent.MatchClock)
 local MoveGuard = require(script.Parent.MoveGuard)
+local PlayerData = require(script.Parent.PlayerData)
 local ReadyCheck = require(script.Parent.ReadyCheck)
 local Scavenging = require(script.Parent.Scavenging)
 local Standings = require(script.Parent.Standings)
@@ -70,11 +71,14 @@ function Match.run(yard: Model, needed: number)
 	local clock = MatchClock.new()
 	local claims: { [Model]: Player } = {}
 	local fighters: { [Player]: Model } = {}
+	-- How many squads were out before each one that is out now.
+	local beaten: { [Player]: number } = {}
 	local launched = false
 	local failed = false
 
 	local function startBreak()
 		table.clear(fighters)
+		table.clear(beaten)
 		Fights.clear()
 		ArenaRotation.prepareBreak(yard)
 	end
@@ -88,6 +92,8 @@ function Match.run(yard: Model, needed: number)
 			if claims[entry.airlock] == entry.squad and mech then
 				fighters[entry.squad] = mech
 				mech:SetAttribute("InMatch", true)
+				entry.squad:SetAttribute("EarnedScrap", nil)
+				entry.squad:SetAttribute("EarnedXP", nil)
 				MoveGuard.pause(mech)
 				local rider: ArenaLaunch.Rider = { model = mech, player = entry.squad }
 				table.insert(squads, { airlock = entry.airlock, riders = { rider } })
@@ -129,7 +135,39 @@ function Match.run(yard: Model, needed: number)
 		Scavenging.begin(yard, mechs)
 	end
 
-	local function announceWinner()
+	-- Squads that go out in the same moment beat the same number of others.
+	local function noteLosses()
+		local out = 0
+		local lost: { Player } = {}
+		for player, mech in fighters do
+			if beaten[player] then
+				out += 1
+			elseif Docks.piloted(player) ~= mech then
+				table.insert(lost, player)
+			end
+		end
+		for _, player in lost do
+			beaten[player] = out
+		end
+	end
+
+	local function payEveryone(winner: Player?)
+		local out = 0
+		for _ in beaten do
+			out += 1
+		end
+		for player, mech in fighters do
+			if player.Parent then
+				local payout = Fights.payout(mech, beaten[player] or out, player == winner)
+				local scrap = payout.scrap + Scavenging.held(mech)
+				PlayerData.earn(player, scrap, payout.xp)
+				player:SetAttribute("EarnedScrap", scrap)
+				player:SetAttribute("EarnedXP", payout.xp)
+			end
+		end
+	end
+
+	local function announceWinner(): Player?
 		local survivors: { { squad: Player, score: number } } = {}
 		for player, mech in fighters do
 			if Docks.piloted(player) == mech then
@@ -138,6 +176,7 @@ function Match.run(yard: Model, needed: number)
 		end
 		local winner = Standings.winner(survivors)
 		published:SetAttribute("Winner", if winner then winner.DisplayName else "")
+		return winner
 	end
 
 	startBreak()
@@ -159,6 +198,9 @@ function Match.run(yard: Model, needed: number)
 			end
 		end
 
+		if clock.phase == "Fight" then
+			noteLosses()
+		end
 		if failed then
 			failed = false
 			returnFighters()
@@ -178,7 +220,8 @@ function Match.run(yard: Model, needed: number)
 				launched = false
 				startFight()
 			elseif entered == "End" then
-				announceWinner()
+				noteLosses()
+				payEveryone(announceWinner())
 				Scavenging.finish()
 				returnFighters()
 			elseif entered == "Break" then

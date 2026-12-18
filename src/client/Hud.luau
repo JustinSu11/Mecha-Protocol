@@ -59,6 +59,10 @@ function Hud.start()
 			isReady = player:GetAttribute("Ready") == true,
 			winner = if typeof(winner) == "string" then winner else "",
 			fighter = readFighter(player),
+			earned = if player:GetAttribute("EarnedScrap") ~= nil
+				then { scrap = number(player, "EarnedScrap"), xp = number(player, "EarnedXP") }
+				else nil,
+			bank = number(player, "Scrap"),
 		})
 		label.Visible = label.Text ~= ""
 	end

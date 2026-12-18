@@ -80,6 +80,21 @@ function PlayerData.get(player: Player): SaveRecord.Save?
 	return saves[player]
 end
 
+-- Shows the player what they have. The HUD reads these.
+local function publish(player: Player, save: SaveRecord.Save)
+	player:SetAttribute("Scrap", save.scrap)
+	player:SetAttribute("XP", save.xp)
+end
+
+function PlayerData.earn(player: Player, scrap: number, xp: number)
+	local save = saves[player]
+	if save then
+		save.scrap += scrap
+		save.xp += xp
+		publish(player, save)
+	end
+end
+
 -- Waits for the save. Returns nothing if the player left first.
 function PlayerData.wait(player: Player): SaveRecord.Save?
 	while not saves[player] and player.Parent do
@@ -104,6 +119,7 @@ function PlayerData.start()
 			return
 		end
 		saves[player] = save
+		publish(player, save)
 		if not player.Parent then
 			-- They left while it was loading, so hand it back right away.
 			write(store, player, true)

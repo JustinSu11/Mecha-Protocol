@@ -14,6 +14,10 @@ export type State = {
 	-- Empty when nobody won.
 	winner: string,
 	fighter: Fighter?,
+	-- What the player took home from the match that just ended, if they were in it.
+	earned: { scrap: number, xp: number }?,
+	-- The Scrap they have saved up.
+	bank: number,
 }
 
 local function clock(seconds: number): string
@@ -25,7 +29,7 @@ function HudText.format(state: State): string
 	local squads = `{state.ready} ready, {state.needed} needed\n`
 		.. (if state.isReady then "Your squad is ready" else "Your squad is not ready")
 	if state.phase == "Break" then
-		return `Next match in {time}\n{squads}`
+		return `Next match in {time}\n{squads}\nYour Scrap: {state.bank}`
 	elseif state.phase == "Waiting" then
 		return `Waiting for more squads\n{squads}`
 	elseif state.phase == "Countdown" then
@@ -43,7 +47,9 @@ function HudText.format(state: State): string
 		end
 		return text
 	elseif state.phase == "End" then
-		return `Match over\n{if state.winner == "" then "Nobody won" else `{state.winner} wins`}`
+		local result = if state.winner == "" then "Nobody won" else `{state.winner} wins`
+		local earned = state.earned
+		return `Match over\n{result}` .. (if earned then `\nYou earned {earned.scrap} Scrap and {earned.xp} XP` else "")
 	end
 	return ""
 end
