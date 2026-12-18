@@ -56,6 +56,12 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 - If copies only differ in a number or a sign, tell me and I'll have the server fill it in.
 - Compare positions before and after, and run a match on all three levels. Keep a backup, and ask Danny before you change the shared place.
 
+**30. Test the power limit:** set the attribute `Bracket` on Workspace to `Rookie` in a local copy.
+
+- A mech above 2,500 Power shouldn't claim an airlock or count as ready. The HUD should say why. At launch it should go back to its dock while the others leave.
+- A squadmate with a smaller mech should still be able to claim the same airlock. Without the attribute, everything stays as it was.
+- Please don't create separate places for brackets yet. The elevator can't choose between them.
+
 ### Waiting for a person
 
 - **Danny:** creating the Duo and Trio places in the Roblox game, and approving the Rojo sync that brings `dev` into the shared place. Danny's agent has both ready but isn't allowed to do them alone.

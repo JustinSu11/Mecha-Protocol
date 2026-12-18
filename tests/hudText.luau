@@ -9,6 +9,7 @@ local function show(phase: string, timeLeft: number, isReady: boolean, alive: nu
 		needed = 8,
 		alive = alive,
 		isReady = isReady,
+		powerLimit = if alive == 6 then 2500 else 0,
 		mates = if alive == 3 then "Lee" else "",
 		winner = if isReady then "Dana" else "",
 		fighter = fighter,
@@ -30,6 +31,8 @@ assert(withLee == "Waiting for more squads\n5 ready, 8 needed\nYour squad is rea
 assert(
 	show("Waiting", 0, true, 4) == "Waiting for more squads\n5 ready, 8 needed\nYour squad is ready\nYou finished #2"
 )
+local refused = "Your mech is too powerful here. The limit is 2500 Power"
+assert(show("Countdown", 9, false, 6) == `Launching in 0:09\n{squads}\n{refused}`)
 local practice = show("Waiting", 0, true, 5)
 assert(practice == "Waiting for more squads\n5 ready, 8 needed\nYour squad is ready\nShield 162")
 assert(show("Countdown", 9, true, 0) == "Launching in 0:09\n5 ready, 8 needed\nYour squad is ready")
@@ -59,6 +62,7 @@ local small: HudText.State = {
 	needed = 8,
 	alive = 0,
 	isReady = false,
+	powerLimit = 0,
 	mates = "Lee",
 	winner = "",
 	fighter = nil,

@@ -25,6 +25,8 @@ export type State = {
 	needed: number,
 	alive: number,
 	isReady: boolean,
+	-- The highest Power allowed here, if the player's mech is above it. 0 otherwise.
+	powerLimit: number,
 	-- The names of the player's squadmates. Empty if they have none.
 	mates: string,
 	-- Empty when nobody won.
@@ -69,6 +71,9 @@ local function describe(state: State): string
 	local time = clock(state.timeLeft)
 	local squads = `{state.ready} ready, {state.needed} needed\n`
 		.. (if state.isReady then "Your squad is ready" else "Your squad is not ready")
+	if state.powerLimit > 0 then
+		squads ..= `\nYour mech is too powerful here. The limit is {state.powerLimit} Power`
+	end
 	if state.mates ~= "" then
 		squads ..= `\nSquad: you, {state.mates}`
 	end

@@ -345,6 +345,7 @@ Match score is the damage dealt plus 500 for each mech destroyed. Damage only co
 - A squad plays in the bracket of its strongest mech.
 - A mech can play in a higher bracket than its own, but never a lower one.
 - Each hangar server belongs to one bracket. Its airlocks refuse mechs that are too powerful, and the elevator takes the player to the right bracket.
+- **In Studio:** the `Bracket` attribute on Workspace sets the bracket of a server, such as `Rookie`. Without it, every mech can play. A mech above the limit doesn't make its squad ready, goes back to its dock if it is still in the airlock at launch, and the HUD tells its pilot why. The elevator can't pick a bracket yet.
 - Every bracket splits the players again, so launch with Solo and two brackets: Rookie, and one for everything above it. Add the others when there are enough players to fill them.
 
 **Size and part limits** exist only because Roblox can't run 32 mechs of unlimited size, and mechs have to fit through the airlocks. The width limit is 120 studs. The part limit starts at 40 and goes as high as the load test in milestone 1 allows. If the higher brackets need bigger mechs than that, give them fewer players per match.

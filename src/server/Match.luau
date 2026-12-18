@@ -2,6 +2,7 @@
 -- Runs the match cycle on one hangar server: the break, the ready check, the launch and the fight.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Brackets = require(ReplicatedStorage.Shared.Brackets)
 local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
 local ArenaLaunch = require(script.Parent.ArenaLaunch)
 local ArenaRotation = require(script.Parent.ArenaRotation)
@@ -23,6 +24,22 @@ local Match = {}
 local TICK = 0.25
 
 type Aboard = { airlock: Model, squad: number, player: Player, mech: Model }
+
+-- The highest Power that may play on this server. The Bracket attribute on Workspace sets it, such as "Rookie".
+local function readLimit(): number
+	local name = workspace:GetAttribute("Bracket")
+	if name == nil then
+		return math.huge
+	end
+	local limit = if typeof(name) == "string" then Brackets.limit(name) else nil
+	assert(limit, `There is no bracket {name}`)
+	return limit
+end
+
+local function isTooStrong(mech: Model, limit: number): boolean
+	local power = mech:GetAttribute("Power")
+	return typeof(power) == "number" and power > limit
+end
 
 -- Every piloted mech that stands in an airlock.
 local function findAboard(airlocks: { Model }): { Aboard }
@@ -66,6 +83,8 @@ function Match.run(yard: Model, needed: number)
 		table.insert(airlocks, airlock)
 	end
 
+	local limit = readLimit()
+
 	-- Attributes replicate to every client, so the HUD needs no remotes.
 	local published = Instance.new("Folder")
 	published.Name = "MatchState"
@@ -96,8 +115,8 @@ function Match.run(yard: Model, needed: number)
 		local riders: { [Model]: { ArenaLaunch.Rider } } = {}
 		for _, entry in findAboard(airlocks) do
 			local player, mech = entry.player, entry.mech
-			if claims[entry.airlock] ~= entry.squad then
-				-- Another squad holds this airlock, and its floor is about to drop.
+			if claims[entry.airlock] ~= entry.squad or isTooStrong(mech, limit) then
+				-- It can't come along, and the floor is about to drop.
 				Docks.dock(player)
 				continue
 			end
@@ -216,7 +235,9 @@ function Match.run(yard: Model, needed: number)
 		local collecting = clock.phase == "Break" or clock.phase == "Waiting" or clock.phase == "Countdown"
 		local standing: { { airlock: Model, squad: number } } = {}
 		for _, entry in if collecting then findAboard(airlocks) else {} do
-			table.insert(standing, { airlock = entry.airlock, squad = entry.squad })
+			if not isTooStrong(entry.mech, limit) then
+				table.insert(standing, { airlock = entry.airlock, squad = entry.squad })
+			end
 		end
 		claims = ReadyCheck.update(claims, standing)
 
@@ -270,6 +291,8 @@ function Match.run(yard: Model, needed: number)
 		for _, player in Players:GetPlayers() do
 			player:SetAttribute("Ready", isReady[Squads.of(player)] == true)
 			player:SetAttribute("Squadmates", Squads.mates(player))
+			local mech = Docks.piloted(player)
+			player:SetAttribute("PowerLimit", if mech and isTooStrong(mech, limit) then limit else nil)
 		end
 	end
 end

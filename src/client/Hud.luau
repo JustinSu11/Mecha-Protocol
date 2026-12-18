@@ -139,6 +139,7 @@ function Hud.start()
 			needed = number(state, "Needed"),
 			alive = number(state, "Alive"),
 			isReady = player:GetAttribute("Ready") == true,
+			powerLimit = number(player, "PowerLimit"),
 			mates = if typeof(mates) == "string" then mates else "",
 			winner = if typeof(winner) == "string" then winner else "",
 			fighter = fighter,
