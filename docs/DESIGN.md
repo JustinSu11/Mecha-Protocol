@@ -644,23 +644,129 @@ Some parts have a passive: a small effect that works on its own. For example, a 
 
 - **The same passive never stacks.** A mech with ten cloaking plates gets the effect once, at the strength of one, with one shared cooldown. Different passives work side by side.
 - **A passive has to make sense for its part.** Armor protects, movement parts help the mech move, and weapons change how they hit.
-- **A part has one passive at most,** and many parts have none.
+- **A part has one passive at most,** and most parts have none.
 - A passive works only while a part that has it is still attached.
 - The builder and the store show what each passive does, and the builder says when a second copy adds nothing.
 - The server decides when a passive triggers.
 
-All of these are built. Overpressure counts the time since the mech fired any weapon, and only one cannon shot gets the bonus.
+Built so far: Cloak, Brace, Anchor, Grip, Overpressure and Second wind. Overpressure counts the time since the mech fired any weapon, and only one cannon shot gets the bonus. Today every part of a type has its passive. With the roster below, only one style of the type does.
 
-First ideas to tune in playtests:
+### The part roster
 
-| Kind of part | Passive |
-| --- | --- |
-| Plate | **Cloak:** invisible for 2 seconds after a part breaks off, at most once every 20 seconds. The red or blue highlight disappears too |
-| Ram plate | **Brace:** 20% less collision damage taken while charging forward |
-| Tracks | **Anchor:** pushed around 30% less |
-| Spider legs | **Grip:** no speed loss on steep heaps |
-| Cannon | **Overpressure:** the first shot after 5 seconds without firing deals 15% more damage |
-| Shield | **Second wind:** a broken shield comes back once per match at 25% strength, 10 seconds after it broke, if the shield part is still on |
+Justin's words, 2026-12-18: "there should be different ones, like there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff".
+
+**Every type comes in four styles.** A racing wheel is fast and weak, and a hauler wheel is slow and carries more. The 12 parts of a type are no longer the same part getting stronger: each has its own model, its own grade and one of the four styles. The numbers, the styles and their names are Claude's choices, to tune in playtests. **None of this is in the game yet**, apart from the six passives above and the World-Breaker's charge.
+
+- **No style is simply better.** Whatever it gains, it pays for with something else. Parts of one type and grade have the same Power whatever their style. The plain style is the middle.
+- **Every style comes in three grades:** one from grade 1 to 4, one from 5 to 8 and one from 9 to 12. So every style can be earned by playing, and none needs Robux. Every Junk-Grade part is the one the starter kit and the first levels teach.
+- **Later updates fill the gaps,** such as a racing wheel in a grade that has none.
+- **Styles of one type have the same size and fit in the same place,** so swapping one never breaks a build. Weight and speed can differ.
+- **You can see the style from across the arena.** The shape shows it, not only the stats. The three parts of one style share that idea, each in the look of its own grade.
+- **The builder, the store and the inventory show the style,** what it gains and what it costs.
+
+**Movement**
+
+| Type | Style | Gains | Pays with | Shows it with | Parts |
+| --- | --- | --- | --- | --- | --- |
+| Legs | Walker | Nothing special | Nothing | Even proportions | Crane Leg (Junk), Marching Leg (Military), Pilgrim of God (God) |
+| Legs | Sprinter | 25% faster | Carries 25% less, 15% less health | Thin shin, bent back, light foot | Stomper (Riot), Conqueror Leg (Warlord), Worldstrider (Forbidden) |
+| Legs | Hauler | Carries 35% more, 15% more health | 20% slower | Thick thigh, double pistons, wide foot | Jack Stand (Salvage), Titan Leg (Colossus), Tyrant Leg (Extinction) |
+| Legs | Springer | **Spring:** the boost key makes the mech hop about 15 studs, even without thrusters | 15% less health | Big coil or piston at the ankle | Lift Leg (Street), Pile Driver (Siege), Quake Leg (Cataclysm) |
+| Spider legs | Climber | **Grip:** no speed loss on steep heaps | Nothing | Hooked claws | Rebar Crawler (Junk), Warband Crawler (Warlord), Seraph Crawler (God) |
+| Spider legs | Skitterer | 20% faster | 25% less health | Needle-thin, sharp tip | Alley Crawler (Street), Recon Crawler (Military), Last Swarm (Extinction) |
+| Spider legs | Carrier | Carries 30% more | 15% slower | Thick joints, short claw | Picket Crawler (Riot), Goliath Crawler (Colossus), Nightmare Crawler (Forbidden) |
+| Spider legs | Digger | **Dig in:** 10% less damage taken after standing still for 2 seconds | 10% slower | Drill or spade as a foot | Rake Crawler (Salvage), Trench Crawler (Siege), Plague Crawler (Cataclysm) |
+| Wheels | Roller | Nothing special | Nothing | Plain tire and rim | Bald Tire (Junk), Convoy Wheel (Military), Sun Disc (God) |
+| Wheels | Racer | 20% faster | Carries 25% less, 10% less health | Smooth, narrow, open rim | Racing Slick (Street), War Chariot (Warlord), Comet Wheel (Extinction) |
+| Wheels | Hauler | Carries 40% more | 20% slower | Double tire, heavy hub | Armored Wheel (Riot), Juggernaut Wheel (Siege), Ruin Roller (Cataclysm) |
+| Wheels | Off-roader | Keeps 80% of its speed on a steep slope instead of 40% | 10% slower | Deep tread, visible suspension | Patched Tire (Salvage), Millstone (Colossus), Wheel of Endings (Forbidden) |
+| Tracks | Anchor | **Anchor:** pushed around 30% less | Nothing | Wide plates with spikes | Dozer Tread (Junk), Tank Tread (Military), Pilgrimage (God) |
+| Tracks | Runner | 30% faster | Carries 25% less, 15% less health | Open sides, big drive wheel | Tractor Tread (Salvage), Warpath (Warlord), Extinction March (Extinction) |
+| Tracks | Fortress | 30% more health | 20% slower | Armored skirts over the wheels | Paver Tread (Street), Fortress Tread (Siege), Scorched Path (Forbidden) |
+| Tracks | Crusher | **Crush:** the mech's collisions deal 10% more damage | 15% less health | Toothed roller in front | Crowd Roller (Riot), Glacier Tread (Colossus), Earthgrinder (Cataclysm) |
+| Hover pads | Floater | Nothing special | Nothing | One round fan | Leaf Blower (Junk), Banner Wind (Warlord), Weightless Void (Forbidden) |
+| Hover pads | Racer | 20% faster | 30% less health | Flat and swept, vents at the back | Turbo Fan (Street), Storm Fan (Siege), Hurricane Pad (Cataclysm) |
+| Hover pads | Lifter | Carries 40% more | 20% slower | Two stacked fans | Downwash (Riot), Lift Fan (Military), Ascension (God) |
+| Hover pads | Glider | Drifts about half as much | 10% slower | Steering fins around the rim | Shop Fan (Salvage), Cyclone Pad (Colossus), Dead Sky (Extinction) |
+
+**Weapons**
+
+| Type | Style | Gains | Pays with | Shows it with | Parts |
+| --- | --- | --- | --- | --- | --- |
+| Cannons | Cannon | Nothing special | Nothing | Barrel, body, mount | Scrapshot (Junk), Groundbreaker (Colossus), Cataclysm Cannon (Cataclysm) |
+| Cannons | Longshot | 40% more range. **Overpressure:** the first shot after 5 seconds without firing deals 15% more damage | 10% less damage | Very long barrel, sight on top | Riot Act (Riot), Longbow (Military), Dinosaur Killer (Extinction) |
+| Cannons | Quickloader | Fires every 1.5 seconds instead of 2.5 | 45% less damage | Short barrel, drum or magazine | Second Shot (Salvage), Warcry (Warlord), Wrath (God) |
+| Cannons | Charger | 20% more damage | Charges for 1.5 seconds before each shot, where everyone sees it. It fires as often as a plain cannon | Coils or open segments around the barrel | Block Party (Street), Wallbreaker (Siege), World-Breaker (Forbidden) |
+| Machine guns | Gunner | Nothing special | Nothing | One barrel, belt feed | Rivet Gun (Junk), Thunderhead (Colossus), Firestorm (Cataclysm) |
+| Machine guns | Long barrel | 40% more range | 15% less damage | Long cooled barrel, sight | Crowd Control (Riot), Field Gun (Military), Ash Rain (Extinction) |
+| Machine guns | Rotary | **Spin-up:** fires up to 25% faster after 2 seconds on the trigger | Starts 20% slower | Several turning barrels | Rush Hour (Street), Hailstorm (Siege), Endless Scream (Forbidden) |
+| Machine guns | Slugger | Each shot deals 2.5 times the damage | Fires at a third of the rate, 20% less range | Thick short barrel, big shells | Nail Gun (Salvage), War Drum (Warlord), Thousand Prayers (God) |
+| Blades | Blade | Nothing special | Nothing | One clean edge | Sawmill (Junk), Headhunter (Warlord), Reality Cutter (Forbidden) |
+| Blades | Cleaver | 25% more damage | 60% heavier | Broad, thick back | Chop Shop (Street), Mountain Cleaver (Colossus), Divine Verdict (God) |
+| Blades | Razor | 40% lighter | 15% less damage | Thin, with cutouts | Crowd Cutter (Riot), Bayonet (Military), Last Harvest (Extinction) |
+| Blades | Shredder | **Shred:** a part it hits takes 10% more damage from everything for 3 seconds | 15% less damage | Teeth or a saw chain | Table Saw (Salvage), Gate Cutter (Siege), Faultcutter (Cataclysm) |
+| Fists | Fist | Nothing special | Nothing | A solid block | Engine Block (Junk), Titan Fist (Colossus), Final Blow (Forbidden) |
+| Fists | Hammer | 70% more damage | Punches every 1.8 seconds instead of every second | Huge striking face | Cinder Block (Salvage), Demolition Ball (Siege), Earthshaker (Cataclysm) |
+| Fists | Jab | Punches every 0.6 seconds | 45% less damage | Small, with a fast piston | Knuckle Duster (Street), Warlord's Fist (Warlord), Smite (God) |
+| Fists | Long reach | Reaches 100 studs instead of 70 | 25% less damage | Telescoping rod behind it | Hard Hat (Riot), Battering Fist (Military), Impact Event (Extinction) |
+
+**Structure and CPU**
+
+| Type | Style | Gains | Pays with | Shows it with | Parts |
+| --- | --- | --- | --- | --- | --- |
+| CPUs | Core | Nothing special | Nothing | Block with a visible core | Rattlebrain (Junk), War Room (Military), Oracle (God) |
+| CPUs | Armored | 30% more health | 50% heavier | Thick shell with a narrow window | Ringleader (Riot), Titan Mind (Colossus), The Unthinkable (Forbidden) |
+| CPUs | Light | 40% lighter | 25% less health | Open cage around the core | Secondhand Brain (Salvage), Overlord Core (Warlord), Last Thought (Extinction) |
+| CPUs | Overclocked | **Overclock:** all weapons reload 5% faster | 25% less health | Cooling fins and pipes | Backseat Driver (Street), Mastermind (Siege), Doom Engine (Cataclysm) |
+| Frames | Frame | Nothing special | Nothing | Plain machine block | Scrap Frame (Junk), Steel Core (Military), Null Frame (Forbidden) |
+| Frames | Heavy | 30% more health | 40% heavier | Solid plates on every side | Barricade Frame (Riot), Colossus Core (Colossus), Fossil Frame (Extinction) |
+| Frames | Light | 35% lighter | 25% less health | Open truss | Roll Cage (Street), Iron Throne (Warlord), Halo Frame (God) |
+| Frames | Crumple | **Crumple zone:** 10% less collision damage taken | 10% less health | Folded struts and shock absorbers | Patched Frame (Salvage), Bunker Block (Siege), Faultline Frame (Cataclysm) |
+| Plates | Plate | Nothing special | Nothing | One layer | Road Sign (Junk), Mountain Plate (Colossus), Aegis (God) |
+| Plates | Thick | 30% more health | 50% heavier | Stacked layers, beveled edge | Crowd Shield (Riot), Blast Door (Siege), Extinct Shell (Extinction) |
+| Plates | Light | 40% lighter | 25% less health | Ribbed sheet with holes | Car Door (Salvage), Field Plate (Military), Shatterplate (Cataclysm) |
+| Plates | Cloaked | **Cloak:** invisible for 2 seconds after a part breaks off, at most once every 20 seconds | 20% less health | Small tiles with gaps | Garage Door (Street), Warpaint (Warlord), Event Horizon (Forbidden) |
+| Ram plates | Plow | Nothing special | Nothing | Plain wedge | Snowplow (Junk), Avalanche (Colossus), Judgment (God) |
+| Ram plates | Spiked | 25% more collision damage | 25% less health | Spikes or teeth | Crowd Breaker (Riot), Skullcracker (Warlord), Meteor Plow (Extinction) |
+| Ram plates | Heavy | 30% more health | 40% heavier | Deep solid wedge | Road Grader (Street), Gate Crusher (Siege), Landslide (Cataclysm) |
+| Ram plates | Braced | **Brace:** 20% less collision damage taken while charging forward | 10% less collision damage dealt | Big shock absorbers behind it | Bull Bar (Salvage), Mine Plow (Military), Continent Splitter (Forbidden) |
+| Beams | Beam | Nothing special | Nothing | Plain girder | Axle Beam (Junk), Gun Carriage (Military), Broken Axis (Forbidden) |
+| Beams | Reinforced | 30% more health | 40% heavier | Double girder | Barrier Beam (Riot), Bridge Girder (Siege), Pillar of Heaven (God) |
+| Beams | Light | 35% lighter | 25% less health | Open truss | Mended Axle (Salvage), Atlas Beam (Colossus), Faultline Beam (Cataclysm) |
+| Beams | Balanced | **Balance:** the mech turns 10% faster | 10% less health | Weights at both ends | Truck Axle (Street), Warlord's Yoke (Warlord), Spine of the Last (Extinction) |
+
+**Joints, arms and utility**
+
+| Type | Style | Gains | Pays with | Shows it with | Parts |
+| --- | --- | --- | --- | --- | --- |
+| Hinges | Hinge | Nothing special | Nothing | One pin | Door Hinge (Junk), Titan Knuckle (Colossus), Gate of Heaven (God) |
+| Hinges | Tough | 40% more health | 40% heavier | Armored on both sides | Vault Hinge (Riot), Drawbridge (Siege), Amber Joint (Extinction) |
+| Hinges | Light | 40% lighter | 25% less health | Thin, open pin | Trunk Hinge (Street), Warlord's Wrist (Warlord), Fracture Hinge (Cataclysm) |
+| Hinges | Wide | Guns behind it reach 20 degrees further | 25% less health | Large ring gear | Gate Hinge (Salvage), Turret Ring (Military), Hinge of Fate (Forbidden) |
+| Ball joints | Ball joint | Nothing special | Nothing | Ball in a cup | Tow Hitch (Junk), Warlord's Shoulder (Warlord), Celestial Sphere (God) |
+| Ball joints | Tough | 40% more health | 40% heavier | Deep armored cup | Trailer Ball (Salvage), Titan Socket (Siege), Black Pearl (Forbidden) |
+| Ball joints | Light | 40% lighter | 25% less health | Small ball, open claws | Steering Knuckle (Street), Planet Socket (Colossus), Rupture Socket (Cataclysm) |
+| Ball joints | Wide | Guns behind it reach 15 degrees further | 25% less health | Shallow cup, most of the ball shows | Swivel Guard (Riot), Gimbal Mount (Military), Orbit Socket (Extinction) |
+| Arms | Arm | Nothing special | Nothing | Inner frame, one piston | Digger Arm (Junk), Loader Arm (Military), Hand of God (God) |
+| Arms | Tough | 35% more health | 40% heavier | Armor all around | Engine Hoist (Salvage), Titan Arm (Colossus), Forbidden Reach (Forbidden) |
+| Arms | Light | 40% lighter | 25% less health | Open truss, cables | Tow Arm (Street), Conqueror Arm (Warlord), Reaper Arm (Extinction) |
+| Arms | Swinger | **Follow-through:** all punches deal 10% more damage | 15% less health | Big piston along the arm | Barricade Arm (Riot), Wrecking Arm (Siege), Cataclysm Arm (Cataclysm) |
+| Tails | Tail | Nothing special | Nothing | Simple links | Chain Tail (Junk), Leviathan Tail (Colossus), Serpent of Heaven (God) |
+| Tails | Tough | 35% more health | 40% heavier | Armored links | Lockdown Tail (Riot), Anchor Chain (Siege), Ouroboros (Forbidden) |
+| Tails | Light | 40% lighter | 25% less health | Thin cable and rings | Cable Tail (Salvage), Tether Tail (Military), Meteor Trail (Extinction) |
+| Tails | Spiked | Deals three times the collision damage of a plain tail | 20% less health | Spikes along the links | Bike Chain (Street), Warlord's Whip (Warlord), Aftershock (Cataclysm) |
+| Thrusters | Thruster | Nothing special | Nothing | One nozzle | Water Heater (Junk), Warhorse (Warlord), Starburner (Forbidden) |
+| Thrusters | Burner | 30% more thrust | 40% less health | Wide nozzle, open fuel lines | Nitro Bottle (Street), Afterburner (Military), Eruption (Cataclysm) |
+| Thrusters | Light | 40% lighter | 15% less thrust | Slim, no casing | Welding Tank (Salvage), Volcano Vent (Colossus), Wings of Light (God) |
+| Thrusters | Ramjet | **Ramjet:** collisions deal 10% more damage while boosting | 15% less thrust | Intake in front, long body | Sprint Burner (Riot), Siege Rocket (Siege), Falling Star (Extinction) |
+| Hover stabilizers | Stabilizer | Leaves 25% of a spin | Nothing | One spinning drum | Washing Drum (Junk), Counterweight (Siege), Divine Balance (God) |
+| Hover stabilizers | Strong | Leaves 10% of a spin | 60% heavier | Two heavy rings | Disc Brake (Street), Gyroscope (Military), Still Point (Extinction) |
+| Hover stabilizers | Light | 40% lighter | Leaves 35% of a spin | Thin open ring | Steady Hand (Riot), War Compass (Warlord), Dead Center (Forbidden) |
+| Hover stabilizers | Loose | Leaves half of a spin, for builds that want to spin a little. 40% more health | Holds the mech steady the least | Ring that hangs loose in its frame | Flywheel (Salvage), Keystone (Colossus), Eye of the Storm (Cataclysm) |
+| Shields | Shield | Nothing special | Nothing | Emitter on a base | Microwave (Junk), Mountain Heart (Colossus), Sanctuary (God) |
+| Shields | Big | 30% stronger | 60% heavier | Large dish | Riot Screen (Riot), Rampart (Siege), Stormwall (Cataclysm) |
+| Shields | Light | 40% lighter | 20% weaker | Small open emitter | Satellite Dish (Salvage), Radar Dome (Military), Untouchable (Forbidden) |
+| Shields | Second wind | **Second wind:** a broken shield comes back once per match at 25% strength, 10 seconds after it broke | 15% weaker | Two emitters, one folded away | Subwoofer (Street), Warlord's Ward (Warlord), Amber Shell (Extinction) |
 
 ### Part grades
 
@@ -682,8 +788,8 @@ First ideas to tune in playtests:
 - **One grade per part.** A part never comes in a second grade. A Junk cannon and a God cannon are different cannons with their own names, models and stats. No part is a recolor of another.
 - **Higher grades look cooler.** Low grades look like everyday mech parts. Lights, effects and auras get more impressive with each step up.
 - **A part's job is clear at a glance, at every grade.** A cannon always has a barrel, a body and a mount. A Junk cannon is a real cannon pieced together from scrap, not a pipe.
-- **Higher grades are stronger and worth a little more Power.** Power rises by about 5% of the Junk value per grade, and strength rises to match. If a Junk cannon is 100, a Military one is about 120 and a Forbidden one about 160. Strength means health, damage, push and how much a movement part carries. Size, weight and speed stay the same.
-- **Every kind of part has all 12 grades at launch.** A kind is a job, such as cannon, blade or leg. Each kind starts with 12 parts, one for each grade.
+- **Higher grades are stronger and worth a little more Power.** Power rises by about 5% of the Junk value per grade, and strength rises to match. If a Junk cannon is 100, a Military one is about 120 and a Forbidden one about 160. Strength means health, damage, push and how much a movement part carries. A higher grade doesn't change size, weight or speed. Weight and speed depend on the part's [style](#the-part-roster).
+- **Every kind of part has all 12 grades at launch.** A kind is a job, such as cannon, blade or leg. Each kind starts with 12 parts, one for each grade, in four [styles](#the-part-roster).
 - **After launch, the game grows sideways.** Depth is the 12 grades. Width is how many parts each grade has. Updates add more parts inside the grades, such as a second God-Grade cannon, not more grades.
 
 **Example: cannons**
@@ -724,7 +830,7 @@ First ideas to tune in playtests:
 | Triangles, a whole mech of 40 parts | About 60,000 up close. The builder doesn't enforce this, so the load test also uses a mech of the heaviest parts |
 | Triangles, everything in view in a normal big fight | At most 1,000,000, with 8 mechs within 250 studs and 24 farther away |
 | Meshes in a model | At most 6: one for each paint channel, one for bare hardware, one for glow and one for small detail. Legs may have 15, because they bend |
-| Different meshes in the whole game | At most 600 for the first 252 models. Grades of one kind share a base and small pieces such as bolts and vents |
+| Different meshes in the whole game | At most 600 for the first 252 models. Parts of one style share a base, and all parts share small pieces such as bolts and vents |
 | Custom textures | None for now. Color and Roblox's own materials do the work, which also keeps painting simple. A shared detail texture was tested on 2026-12-18 and dropped, because it spoiled the Metal and Glow finishes |
 
 These are our own starting numbers, to adjust after the load test. Roblox gives no fixed budget for a scene. Its example for one game is [under 1,000 draw calls and 1,000,000 triangles](https://create.roblox.com/docs/performance-optimization/design), and the arena, effects and screens need a share of that too. Roblox's hard limit of [20,000 triangles for one mesh](https://create.roblox.com/docs/art/modeling/specifications) is far too high for a part.
@@ -1107,6 +1213,7 @@ Justin settled every row on 2026-12-18. To change one, tell your agent and updat
 | 9 | How do crates work? | Grades 10 to 12 are sold through two Robux crates. The best free crate has a 0.6% total chance of one, and grade 7 and up is very rare in every free crate. Scrap never buys a chosen part of grade 7 or higher, or a Doomsday Crate. There is no limit on buying crates. Odds and guarantees are starting values. | Justin wants the game to make money from the top grades. Brackets, and free ways to reach grade 9, keep it from feeling like Robocraft's crates did. | Decided 2026-12-18: as recommended, plus a permanent Robux upgrade that rerolls up to 3 crates a day |
 | 10 | How do squads enter the arena? | The airlock platform sinks under the arena and lifts each squad up at a random place in the arena, evenly spaced from the others. | Nobody knows where the others are, and no airlock is a better start than another. | Decided 2026-12-18: random places all over the arena, evenly spaced, squads together |
 | 11 | Which way does a mech face? | Where the player aims, as Robocraft's legs do by default. The mech then walks sideways and backward without turning away. | A gun fixed to the body only reaches 45 degrees from straight ahead. Today the body turns to where it walks, so such a gun can't shoot at something the mech backs away from. The risk is that every mech can then strafe, which makes joints matter less. | Decided 2026-12-18: where the player aims |
+| 12 | How do parts of one type differ? | Each type comes in four styles with their own passive or stat trade-off, spread over its 12 parts. | Swapping a part becomes a real choice and not only a step up, as in Robocraft. It also keeps the 252 models that are already planned. | Decided 2026-12-18: every type has several different models that each offer something different. Four styles, and which part has which, are Claude's choice |
 
 ## Sources
 

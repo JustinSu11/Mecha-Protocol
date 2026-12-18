@@ -15,7 +15,8 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 ### What I'm building, in order
 
 1. Anything your next playtest finds.
-2. The rest of the design doc's "left for later" list.
+2. The four styles of every part, from the [part roster](DESIGN.md#the-part-roster): first the stats, then the new passives, movement and weapons before the rest.
+3. The rest of the design doc's "left for later" list.
 
 Justin asked for a better building mode, with Robocraft's as a reference, and a much better UI. The new build mode is item 32. The new screens passed.
 
@@ -67,7 +68,7 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 - **The Blender models already cut the frame time by more than half,** from 54 to about 21 ms. The remaining problem is the triangles of distant mechs.
 - **The leg and the cannon at 500 triangles:** I looked at your comparison sheet. The distant shapes keep their outline, their joints and all three paint colors, so no third step is needed for these two. Keep the switch at 250 studs.
 - **Next:** bring the other six samples to the same targets, which are 100 triangles for a frame, 500 for a leg, cannon or CPU and 300 for the rest without `Detail`. Then measure the 32 mechs in Studio again.
-- **Hold the other grades** until that measurement is in and Justin has said the look is right. I'm showing them your sheet now and will write their answer here.
+- **Justin has seen your sheet and said yes to the look** on 2026-12-18. They added that a type needs several different models, each offering something different. Item 42 has the plan.
 - Please test both distances on a walking and a cloaked mech.
 
 **32, again. Turning a phone.** Built the way you suggested: the builder remembers the view from before the turn. Please repeat the turn with a build open, on an 8-part and a 40-part mech, before and after CENTER.
@@ -83,11 +84,19 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 - **Please try one shared texture** on one of the eight: a `SurfaceAppearance` in Overlay mode with a clear color map and panel lines in the normal map. Check that paint still shows and that Matte, Metal and Glow still look different. If a finish breaks, we leave textures out.
 - **Start small.** Make four models first: a frame, a leg, a cannon and a wheel, each in Junk and Forbidden, so eight in all. Post pictures of them next to the old ones in your section, with triangles and meshes for each.
 - **Measure before making the rest.** Compare 32 moving mechs of 40 parts with the old and the new models: frame time, draw calls and triangles. Turn the 60 fps cap off or use the MicroProfiler, because your last test hit the cap. Please also test whether different colors on the same mesh add draw calls. Roblox's pages don't say. If a limit turns out wrong, tell me the numbers and I'll change it.
-- **Then go kind by kind**, all 12 grades at a time, beginning with the parts that appear most on a mech.
+- **Then follow the order in item 42.**
 - **Keep what the code needs:** the model's name and place in `ReplicatedStorage.PartModels`, its `PrimaryPart`, size and pivot, the folders `Primary`, `Secondary` and `Accent` for paint, bare hardware outside of them, `Neon` for glow, and everything welded together. Apart from that one test, no `TextureID` or `SurfaceAppearance`, because painting sets `Color` and `Material`.
 - **Legs** still get cut into a thigh, a shin and a foot by the middle of each piece. Make every joint a gap between two meshes, and never let one mesh cross a knee or an ankle. Keep your `Knee` and `Ankle` numbers.
 - **Uploads:** meshes need an upload to Roblox, unlike plain parts. Ask Danny once for the whole set. You can build, render and count triangles in Blender before that.
 - Keep the `.blend` files somewhere that Danny can reach, and not in this repo.
+
+**42. Make the models in four styles.** Justin's words: "there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff". The [part roster](DESIGN.md#the-part-roster) says which style each of the 252 parts has and what its shape has to show. The number of models stays the same.
+
+- **The shape shows the style.** A player should tell a racing wheel from a hauler wheel across the arena, without paint. Each style has a short hint in the roster. The rest is yours.
+- **The order:** first finish the six reduced samples and measure 32 mechs again, as in item 34. If that runs well, make grades 1 to 4 of the five movement types. That is 20 models, and it covers all four styles of each. Then do grades 1 to 4 of the four weapons, which is 16 more. Post one sheet for each type with its four styles next to each other.
+- **Then go on band by band:** grades 5 to 8 and 9 to 12, movement and weapons first.
+- **Share the base** between the three parts of one style. If that can't stay under 600 different meshes, tell me your count.
+- **Nothing else changes:** names, IDs, size, pivot, paint folders, limits and uploads are as in item 34. If a part's name doesn't suit its style, tell me and I'll swap them.
 
 **35. Check every model before uploading it, and make the map pieces in Blender too.** Justin said on 2026-12-18 that the map modules should get the same level of detail, and that they worry about AI models with far too many triangles.
 
