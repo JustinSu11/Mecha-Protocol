@@ -5,6 +5,8 @@ local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Aim = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Aim"))
 local MechDrive = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MechDrive"))
 
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
@@ -79,6 +81,16 @@ local function pilot(mech: Model)
 	ContextActionService:SetTitle("Boost", "Boost")
 	TouchButtons.arrange()
 
+	-- A mouse on a button or a menu doesn't point at anything in the arena.
+	local onMenu = false
+	local pointing = UserInputService.InputChanged:Connect(function(input, processed)
+		if input.UserInputType == Enum.UserInputType.MouseMovement then
+			onMenu = processed
+		end
+	end)
+	-- The flat way from the mech to what the crosshair last pointed at. The mech turns to face it.
+	local aimed: Vector3? = nil
+
 	local facing = root.CFrame.LookVector
 	local stepping = RunService.PreSimulation:Connect(function(seconds)
 		-- The lift turns the mech when it moves it to its spawn point, so the camera turns with it.
@@ -92,7 +104,14 @@ local function pilot(mech: Model)
 		local character = player.Character
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		local direction = if humanoid then humanoid.MoveDirection else Vector3.zero
-		MechDrive.step(mech, direction, seconds, boosting)
+		local target = if onMenu then nil else Trigger.aimPoint(mech)
+		if target then
+			local x, z = Aim.toward(target.X - root.Position.X, target.Z - root.Position.Z)
+			if x and z then
+				aimed = Vector3.new(x, 0, z)
+			end
+		end
+		MechDrive.step(mech, direction, seconds, boosting, aimed)
 	end)
 	local leaving: RBXScriptConnection
 	leaving = mech.AncestryChanged:Connect(function()
@@ -101,6 +120,7 @@ local function pilot(mech: Model)
 		end
 		leaving:Disconnect()
 		stepping:Disconnect()
+		pointing:Disconnect()
 		MechDrive.forget(mech)
 		ContextActionService:UnbindAction("Boost")
 		leaveButton:Destroy()

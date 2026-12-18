@@ -108,6 +108,7 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 - **Steps:** a foot now lands 18 studs ahead instead of 22, so the starter mech stomps every 0.5 seconds. Please repeat your slide and hip measurements. The body bounces faster to match, and the motor stays.
 - **No shake:** the camera should still not move with any of this. Please measure it once more.
 - **Flying:** steering in the air uses the same force, so it is quicker too. Please repeat one flight trial and tell me if a mech is now too easy to steer in the air.
+- **Facing the aim:** Justin decided on 2026-12-18 that a mech faces where its pilot aims, as Robocraft's legs do. The body now turns toward the crosshair's target while the mech walks any way. Please check on desktop and on the A06: walking backward and sideways while aiming ahead, a fixed cannon firing at something the mech backs away from, and how the legs look while the body turns on the spot to follow the mouse. A crosshair within 30 studs of the mech, or a mouse on a button or menu, shouldn't turn it. Tell me if the mech turns or stomps while you use the hangar menus or the shop, and whether a panel without buttons still lets it turn. Mechs without a pilot still turn the way they walk.
 - **If you know Robocraft:** tell me where this still feels different from its legs. I can only go by descriptions.
 
 **13. Create the Duo and Trio places.** Justin said on 2026-12-18 that this kind of task is yours. Please do item 29 first, so these places start with the modular map.
