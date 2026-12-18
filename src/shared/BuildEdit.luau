@@ -67,4 +67,14 @@ function BuildEdit.paintAll(build: BuildRules.Build, channel: number, color: num
 	return changed
 end
 
+-- Gives one part all three colors of another.
+function BuildEdit.copyPaint(build: BuildRules.Build, from: number, to: number): BuildRules.Build
+	local changed = table.clone(build)
+	local part = table.clone(build[to])
+	local coat = build[from].paint
+	part.paint = if coat then table.clone(coat) else nil
+	changed[to] = part
+	return changed
+end
+
 return BuildEdit

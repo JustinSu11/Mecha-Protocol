@@ -17,7 +17,7 @@ local PILE_HEIGHT = 3.7
 -- Faster than this counts as moving, in studs per second.
 local STILL = 4
 -- Starting value: how much Scrap a match holds for each mech in it.
-local SCRAP_PER_MECH = 60
+local SCRAP_PER_MECH = 480
 
 local piles: { [Pile]: boolean } = {}
 local purses: { [Model]: Purse } = {}

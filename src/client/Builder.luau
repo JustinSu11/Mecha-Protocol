@@ -7,6 +7,7 @@ local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Archive = require(Shared:WaitForChild("Archive"))
+local Brackets = require(Shared:WaitForChild("Brackets"))
 local BuildEdit = require(Shared:WaitForChild("BuildEdit"))
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
@@ -76,6 +77,9 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 	local removing = false
 	local painting = false
 	local channel, color = 1, 1
+	-- While copying colors, the first part tapped is the one to copy from.
+	local copying = false
+	local copyFrom: number? = nil
 	local message = if copied
 		then "Copied from the archive. Gray parts are ones you don't own yet: get them or remove them, then Save."
 		else ""
@@ -103,6 +107,7 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 		return made
 	end
 	local list, colorList = leftList(), leftList()
+	local copyButton = button(colorList, "", 44)
 	local side = Instance.new("ScrollingFrame")
 	side.AnchorPoint = Vector2.new(1, 0)
 	side.Size = UDim2.new(0, 230, 1, -20)
@@ -187,6 +192,11 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 		paintButton.BackgroundColor3 = if painting then PICKED else DARK
 		list.Visible = not painting
 		colorList.Visible = painting
+		copyButton.BackgroundColor3 = if copying then PICKED else DARK
+		copyButton.Text = if not copying
+			then "Copy a part's colors"
+			elseif copyFrom then "Now tap parts to paint"
+			else "Tap the part to copy"
 		for at, item in channelButtons do
 			item.BackgroundColor3 = if at == channel then PICKED else DARK
 		end
@@ -198,7 +208,8 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 		if #problems == 0 then
 			problems = MechLayout.problems(build)
 		end
-		local lines = { `Power {BuildRules.power(build)}`, `Parts {#build} of {BuildRules.MAX_PARTS}` }
+		local power = BuildRules.power(build)
+		local lines = { `Power {power}, {Brackets.of(power)} bracket`, `Parts {#build} of {BuildRules.MAX_PARTS}` }
 		table.insert(lines, if #problems == 0 then "Ready to fight" else table.concat(problems, "\n"))
 		local thrust = describeThrust(build)
 		if thrust then
@@ -222,6 +233,12 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 		message = ""
 		if removing and typeof(index) == "number" then
 			build = BuildEdit.remove(build, index)
+		elseif copying and typeof(index) == "number" then
+			if copyFrom then
+				build = BuildEdit.copyPaint(build, copyFrom, index)
+			else
+				copyFrom = index
+			end
 		elseif painting and typeof(index) == "number" then
 			build = BuildEdit.paint(build, index, channel, color)
 		elseif picked and typeof(parent) == "number" and typeof(snap) == "number" then
@@ -254,6 +271,7 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 		channelButtons[at] = item
 		item.Activated:Connect(function()
 			channel = at
+			copying = false
 			refresh()
 		end)
 	end
@@ -261,6 +279,12 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 	allButton.LayoutOrder = 10
 	allButton.Activated:Connect(function()
 		build = BuildEdit.paintAll(build, channel, color)
+		refresh()
+	end)
+	copyButton.LayoutOrder = 11
+	copyButton.Activated:Connect(function()
+		copying = not copying
+		copyFrom = nil
 		refresh()
 	end)
 	-- 0 takes the paint off.
@@ -277,6 +301,7 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 		colorButtons[at] = item
 		item.Activated:Connect(function()
 			color = at
+			copying = false
 			refresh()
 		end)
 	end
@@ -325,11 +350,13 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 	removeButton.Activated:Connect(function()
 		removing = not removing
 		painting = false
+		copying = false
 		picked = nil
 		refresh()
 	end)
 	paintButton.Activated:Connect(function()
 		painting = not painting
+		copying = false
 		removing = false
 		picked = nil
 		refresh()

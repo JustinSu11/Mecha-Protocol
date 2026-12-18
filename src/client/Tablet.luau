@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Archive = require(Shared:WaitForChild("Archive"))
+local Brackets = require(Shared:WaitForChild("Brackets"))
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
 local PartBlock = require(Shared:WaitForChild("PartBlock"))
@@ -99,7 +100,8 @@ local function partList(build: BuildRules.Build): string
 		table.insert(lines, `{count} x {if part then part.name else id}`)
 	end
 	table.sort(lines)
-	return `Power {BuildRules.power(build)}\n` .. table.concat(lines, "\n")
+	local power = BuildRules.power(build)
+	return `Power {power}, {Brackets.of(power)} bracket\n` .. table.concat(lines, "\n")
 end
 
 local function show(view: ViewportFrame, build: BuildRules.Build?): Model?

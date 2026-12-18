@@ -87,4 +87,9 @@ function HudText.format(state: State): string
 	return ""
 end
 
+-- What is happening and how long is left, for when there is little room.
+function HudText.firstLine(text: string): string
+	return string.split(text, "\n")[1]
+end
+
 return HudText
