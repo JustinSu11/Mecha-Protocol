@@ -73,15 +73,11 @@ local function readDrops(raw: unknown): Drops?
 	if not counts then
 		return nil
 	end
-	local drops = noDrops()
-	for name in drops do
-		if not counts[name] then
-			return nil
-		end
+	local fights, dry, day, week, weekFights = counts.fights, counts.dry, counts.day, counts.week, counts.weekFights
+	if not (fights and dry and day and week and weekFights) then
+		return nil
 	end
-	drops.fights, drops.dry, drops.day = counts.fights, counts.dry, counts.day
-	drops.week, drops.weekFights = counts.week, counts.weekFights
-	return drops
+	return { fights = fights, dry = dry, day = day, week = week, weekFights = weekFights }
 end
 
 -- Reads stored data without trusting it. Returns nothing if any of it is wrong.
