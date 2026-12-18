@@ -5,7 +5,14 @@ print(`{GameConfig.GameName} server started`)
 
 local yard = workspace:FindFirstChild("SoloYard")
 if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
-	-- One squad is enough in Studio, so a person can playtest alone.
 	local isStudio = game:GetService("RunService"):IsStudio()
-	require(script.Parent.Match).run(yard, if isStudio then 1 else GameConfig.SoloMinReadySquads)
+	-- Set this attribute on Workspace to drive a mech instead of running matches.
+	-- Its value is how many extra mechs walk around, so 0 is just yours.
+	local mechTest = workspace:GetAttribute("MechTest")
+	if isStudio and typeof(mechTest) == "number" then
+		require(script.Parent.MechTest).run(yard, mechTest)
+	else
+		-- One squad is enough in Studio, so a person can playtest alone.
+		require(script.Parent.Match).run(yard, if isStudio then 1 else GameConfig.SoloMinReadySquads)
+	end
 end

@@ -14,7 +14,7 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 
 ### What I'm building, in order
 
-1. Assembling a mech from a build, driving it from a rig, and the 32-mech load test (milestone 1).
+1. Finishing milestone 1: fixes from the driving test, leg animation, aiming, and piloting from a rig.
 2. Damage, parts breaking off and the 25% Power explosion (milestone 2).
 3. Builder, saving and owned parts (milestone 3).
 4. Mechs, score, Scrap and repairs in the match loop (milestone 4).
@@ -25,7 +25,12 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 
 **1. Playtest the match loop.** It is in `src/server/Match.luau` and replaces the "press E" lift test. Press Play in Studio and stand on any airlock's platform. After about 10 seconds you should ride into the arena. Reset your character there, and the match should end and a new break should start with a new layout. Please also try it with two test players. Report what you saw in your section, including errors from the Output window.
 
-**2. Models for the 20 MVP parts,** all Junk-Grade, in `ReplicatedStorage.PartModels`. One `Model` per part, named exactly:
+**2. Test driving and load.** Add a number attribute called `MechTest` to `Workspace` and press Play. You should control a blocky starter mech in the arena with the normal movement keys, about 98 studs tall, with the camera behind it. Remove the attribute afterwards, because matches don't run while it is there.
+
+- With `MechTest` at 0: does it walk, turn, follow slopes and stop without shaking, tipping over or sinking? Does it fit through the gaps between scrap heaps? Does the camera stay outside the mech?
+- With `MechTest` at 31: that adds 31 mechs of 40 parts walking in circles. Please report the server's and the client's frame rate and physics time, and the same on a phone if you can.
+
+**3. Models for the 20 MVP parts,** all Junk-Grade, in `ReplicatedStorage.PartModels`. One `Model` per part, named exactly:
 
 | Kind | Names |
 | --- | --- |
@@ -48,7 +53,7 @@ Rules for every part model:
 
 I will use plain blocks until these exist, so nothing waits on them.
 
-**3. Docks.** Tell me what each hangar dock is called and where the piloting rig, the mech's standing spot and the builder controls are. If they don't exist yet, please add `SoloYard.HangarRing.Docks`, with one model per player. Each needs anchored parts named `Rig` (where the pilot stands) and `MechSpot` (the floor under the mech, facing the way the mech should look).
+**4. Docks.** Tell me what each hangar dock is called and where the piloting rig, the mech's standing spot and the builder controls are. If they don't exist yet, please add `SoloYard.HangarRing.Docks`, with one model per player. Each needs anchored parts named `Rig` (where the pilot stands) and `MechSpot` (the floor under the mech, facing the way the mech should look).
 
 ### Waiting for a person
 
