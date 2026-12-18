@@ -152,7 +152,7 @@ The airlock and the arena are in the same server, so the server simply moves the
 **Names the code looks for in the Studio map**
 
 - `SoloYard.SpawnPoints` holds one model per spawn point. Each model has two anchored parts: `Platform`, placed where it sits when raised, and `Hatch`, the lid over its shaft.
-- Each airlock model has an anchored part named `Platform` as its floor, and one named `HangarDoor` that closes it off from the hangar. The code shows and hides the door.
+- Each airlock model has an anchored part named `Platform` as its floor, and one named `HangarDoor` that closes it off from the hangar. Place the door where it sits when open. The code lowers it by its own height to close it.
 - A spawn point's `Platform` is at least as wide and as long as an airlock's. Both face the way the squad should look.
 - Each shaft is at least 160 studs deep, so a sunk mech is out of sight.
 
@@ -203,7 +203,8 @@ The Solo kit has 24 modules. Draw 16 different ones each match, so eight stay ou
 **Rules for every module**
 
 - **It fits any slot in any rotation.** Nothing sticks out past the slot.
-- **Its outer 70 studs stay passable,** with only low scrap that mechs can walk over. Two neighbors always leave at least 140 studs for the largest mech. Keep this clearance at the edges and vary the elevation inside each slot.
+- **Its outer 70 studs stay passable,** with only low scrap that mechs can walk over. Leave a path at least 140 studs wide where modules meet. It can bend around fixed wrecks. Check the bends against every neighboring module in all four rotations.
+- **Break up long sightlines between modules.** Mix low climbable banks and scattered salvage with solid wrecks tall enough to hide a mech. Keep alternate routes open and leave the Scrap spots accessible. The arena windows stay clear. Conceal the spawn platforms from one another.
 - **Give the ground height.** Use climbable scrap mounds, hills, broken mechs and ruined industrial buildings. Provide multiple approaches to high ground and leave room to drive around cover. Keep a mix of ridges and lower fighting spaces in every roll.
 - **No dead ends and nothing closed off.** Every space a mech can enter has at least two ways out, and the second is at least as wide as the first. Pits have ramps on two or more sides. This has to hold in every rotation and next to any other module.
 - **It marks its own Scrap spots.** The server spreads the same total amount of Scrap every match, with more in the four center slots.
@@ -510,13 +511,13 @@ Each crate holds one main part, rolled from the table, and three structure parts
 
 | Crate | Price, in Scrap from normal fights |
 | --- | --- |
-| Rustbox | About 5 fights |
-| Lockbox | About 15 fights |
-| Warden Crate | About 60 fights |
+| Rustbox | About 2 fights |
+| Lockbox | About 6 fights |
+| Warden Crate | About 24 fights |
 | Doomsday Crate | Never sold for Scrap |
 
 - **Doomsday Crates can't be bought with Scrap at any price.** They only come from fights and hard achievements.
-- **There is no limit on how many a player can buy. The price is the limit.** At 5 fights a day, one Warden Crate costs about 12 days of Scrap, so buying a lot of them takes a fortune that a player saved up.
+- **There is no limit on how many a player can buy. The price is the limit.** At 5 fights a day, one Warden Crate costs about 5 days of Scrap and ten cost about 7 weeks, so buying a lot of them takes a fortune that a player saved up.
 - Selling everything from a crate always gives back much less Scrap than the crate cost.
 - The prices are proposals. Turn them into Scrap amounts once match rewards are set.
 - Scrap boosters cost Robux, so a crate bought with Scrap could count as a paid random item. To be safe, these crates show their exact odds before purchase, and restricted players can't buy them. Restricted players still get crates from fights.

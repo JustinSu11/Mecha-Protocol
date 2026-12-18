@@ -1,46 +1,42 @@
 --!strict
-local Plan = require("../src/server/SpawnPlan")
+local SpawnPlan = require("../src/server/SpawnPlan")
 
--- The Solo belt: 32 points evenly spaced on a circle.
-local belt: { Plan.Point } = {}
-for index = 1, 32 do
-	local angle = index * math.pi / 16
-	table.insert(belt, { x = 2600 * math.cos(angle), z = 2600 * math.sin(angle) })
+local function check(total: number, count: number)
+	local points = SpawnPlan.choose(total, count)
+	assert(#points == count, "Each squad gets a spawn point")
+	local seen: { [number]: boolean } = {}
+	for _, index in points do
+		assert(index % 1 == 0 and index >= 1 and index <= total)
+		assert(not seen[index], "Two squads share a spawn point")
+		seen[index] = true
+	end
+	if count == 0 then
+		return
+	end
+
+	table.sort(points)
+	local shortest, longest = math.floor(total / count), math.ceil(total / count)
+	for i, point in points do
+		local following = if i == count then points[1] + total else points[i + 1]
+		local gap = following - point
+		assert(gap == shortest or gap == longest, "Uneven spacing around the ring")
+	end
 end
 
-local function distance(a: Plan.Point, b: Plan.Point): number
-	return math.sqrt((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2)
-end
-local neighbors = distance(belt[1], belt[2])
-
-local firstSquad: { [number]: boolean } = {}
-for _, squads in { 1, 3, 8, 16, 32 } do
-	for _ = 1, 300 do
-		local picked = Plan.pick(belt, squads)
-		assert(#picked == squads, "Every squad needs a spawn point")
-		local used: { [number]: boolean } = {}
-		for _, index in picked do
-			assert(belt[index], "Picked a spawn point that isn't on the map")
-			assert(not used[index], "Two squads got the same spawn point")
-			used[index] = true
-		end
-		firstSquad[picked[1]] = true
-		if squads <= 8 then
-			for a = 1, squads do
-				for b = a + 1, squads do
-					local gap = distance(belt[picked[a]], belt[picked[b]])
-					assert(gap > neighbors * 1.5, "Squads came up next to each other in a small match")
-				end
-			end
+for _, total in { 32, 16, 11 } do
+	for count = 0, total do
+		for _ = 1, 32 do
+			check(total, count)
 		end
 	end
 end
-for index = 1, 32 do
-	assert(firstSquad[index], `The first squad never came up at point {index}`)
-end
-
-assert(not pcall(Plan.pick, belt, 33), "More squads than points must fail")
-assert(not pcall(Plan.pick, belt, 0), "A launch needs a squad")
-assert(not pcall(Plan.pick, belt, 1.5), "Half a squad must fail")
-assert(not pcall(Plan.pick, { { x = 0, z = 0 }, { x = 0, z = 0 } }, 2), "Stacked points must fail")
-print("ok: 1500 launches with unique spawn points, small matches spread out, every point reachable")
+check(0, 0)
+check(1, 1)
+assert(not pcall(SpawnPlan.choose, 0, 1))
+assert(not pcall(SpawnPlan.choose, 32, 33))
+assert(not pcall(SpawnPlan.choose, 16, -1))
+assert(not pcall(SpawnPlan.choose, 11, 2.5))
+assert(not pcall(SpawnPlan.choose, -1, 0))
+assert(not pcall(SpawnPlan.choose, 16.5, 2))
+assert(not pcall(SpawnPlan.choose, math.huge, 1))
+print("ok: Solo, Duo and Trio spawn counts, unique points, circular spacing and invalid inputs")
