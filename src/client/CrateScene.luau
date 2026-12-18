@@ -16,6 +16,8 @@ local FALL, WAIT, SPLIT = 0.6, 0.9, 0.6
 local FALL_FROM = 120
 -- How far each shell moves to the side, in studs.
 local SPREAD = 16
+-- How far below the mech to look for the dock's deck.
+local DECK_BELOW = 20
 
 -- The three pieces of a crate, or nothing if the model isn't complete.
 local function shellsOf(crate: Model): (Model?, Model?)
@@ -68,7 +70,11 @@ function CrateScene.play(id: string, grade: number)
 
 	-- The crate takes the mech's place, with its front toward the player.
 	local box, size = mech:GetBoundingBox()
-	local floor = box.Position - Vector3.yAxis * size.Y / 2
+	local params = RaycastParams.new()
+	params.FilterDescendantsInstances = { mech, character }
+	params.RespectCanCollide = true
+	local deck = workspace:Raycast(box.Position, -Vector3.yAxis * (size.Y / 2 + DECK_BELOW), params)
+	local floor = if deck then deck.Position else box.Position - Vector3.yAxis * size.Y / 2
 	local toPlayer = (character:GetPivot().Position - floor) * Vector3.new(1, 0, 1)
 	local front = if toPlayer.Magnitude > 1 then toPlayer.Unit else Vector3.zAxis
 	local landed = CFrame.lookAlong(floor, front)
