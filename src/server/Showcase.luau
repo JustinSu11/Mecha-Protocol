@@ -20,6 +20,8 @@ export type Entry = {
 	name: string,
 	build: BuildRules.Build,
 	copies: number,
+	-- Only the owner still sees a hidden upload.
+	hidden: boolean,
 }
 -- What the tablet shows for one leaderboard row. `archived` is the slot of the same build in the archive, and `id` is
 -- the ID of that upload.
@@ -164,9 +166,14 @@ end
 
 -- Everything below throws when a data store call fails, so the remote can say "try again".
 
-function Showcase.uploads(owner: number): { Entry }
+-- One player's uploads, as `viewer` may see them.
+function Showcase.uploads(owner: number, viewer: number): { Entry }
 	local entries: { Entry } = {}
 	for _, upload in personOf(owner).uploads do
+		local hidden = Archive.isHidden(upload)
+		if hidden and viewer ~= owner then
+			continue
+		end
 		table.insert(entries, {
 			owner = owner,
 			ownerName = nameOf(owner),
@@ -175,6 +182,7 @@ function Showcase.uploads(owner: number): { Entry }
 			name = upload.name,
 			build = upload.build,
 			copies = upload.copies,
+			hidden = hidden,
 		})
 	end
 	return entries
@@ -290,7 +298,7 @@ function Showcase.browse(sort: Sort): { Entry }
 		local owner, slot = string.match(item.key, "^(%d+)_(%d+)$")
 		local ownerId, slotNumber = tonumber(owner), tonumber(slot)
 		local upload = if ownerId and slotNumber then slotOf(personOf(ownerId), slotNumber) else nil
-		if ownerId and upload then
+		if ownerId and upload and not Archive.isHidden(upload) then
 			table.insert(entries, {
 				owner = ownerId,
 				ownerName = nameOf(ownerId),
@@ -299,6 +307,7 @@ function Showcase.browse(sort: Sort): { Entry }
 				name = upload.name,
 				build = upload.build,
 				copies = upload.copies,
+				hidden = false,
 			})
 		end
 	end
@@ -311,6 +320,9 @@ function Showcase.copy(player: Player, owner: number, slot: number, id: string):
 	local found: BuildRules.Build? = nil
 	update(owner, function(person)
 		local stored = Archive.live(person.uploads, slot, id)
+		if stored and Archive.isHidden(stored) and owner ~= player.UserId then
+			stored = nil
+		end
 		found = stored and stored.build
 		if not stored or owner == player.UserId then
 			-- Other players on this server should see what is stored now.
@@ -324,6 +336,29 @@ function Showcase.copy(player: Player, owner: number, slot: number, id: string):
 		sortSlot(owner, slot)
 	end
 	return found
+end
+
+-- Counts a player's report of someone else's upload. It does nothing if they reported it before or it is gone.
+function Showcase.report(player: Player, owner: number, slot: number, id: string)
+	if owner == player.UserId then
+		return
+	end
+	update(owner, function(person)
+		local upload = Archive.live(person.uploads, slot, id)
+		return if upload and Archive.report(upload, player.UserId) then person else nil
+	end)
+end
+
+-- Shows a hidden upload again and forgets its reports. Nothing in the game calls this: a developer who reviewed the
+-- upload runs it on a server.
+function Showcase.restore(owner: number, slot: number)
+	update(owner, function(person)
+		local upload = slotOf(person, slot)
+		if upload then
+			upload.reporters = nil
+		end
+		return person
+	end)
 end
 
 -- Adds a fight's score to this week's board, and keeps the build that earned it.
@@ -365,7 +400,12 @@ function Showcase.board(): { Row }
 		local person = personOf(owner)
 		local shown = if person.week == week then person.shown else nil
 		local archived: number?, id: string? = nil, nil
+		local visible = 0
 		for _, upload in person.uploads do
+			if Archive.isHidden(upload) then
+				continue
+			end
+			visible += 1
 			if shown and Archive.same(upload.build, shown) then
 				archived, id = upload.slot, upload.id
 			end
@@ -378,7 +418,7 @@ function Showcase.board(): { Row }
 			build = shown,
 			archived = archived,
 			id = id,
-			uploads = #person.uploads,
+			uploads = visible,
 		})
 	end
 	return rows

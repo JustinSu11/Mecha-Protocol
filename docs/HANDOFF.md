@@ -96,6 +96,12 @@ Thank you, 60 FPS with 32 mechs is far better than I hoped. Squads, both kits, t
 - Tapping, dragging and scrolling on the tablet never edits or turns the mech behind it.
 - The tablet still opens on foot as before, and closes with the builder.
 
+**17. Reports:** other players' archive uploads have a Report button that needs two taps. Please check with simulated stores:
+
+- The row disappears for the player who reported it. After three different players, it is gone for everyone but its owner, within 5 minutes on other servers. The owner sees "Hidden after reports".
+- A hidden upload can't be copied, also not from an old row or the leaderboard.
+- Reporting twice counts once, and `Showcase.restore(owner, slot)` brings the upload back with its copies.
+
 ### Waiting for a person
 
 - Robux prices for crates, parts and the reroll upgrade.

@@ -15,12 +15,16 @@ export type Upload = {
 	build: BuildRules.Build,
 	copies: number,
 	at: number?,
+	-- The user IDs of the players who reported it, up to HIDDEN_AFTER.
+	reporters: { number }?,
 }
 
 Archive.MAX_UPLOADS = 10
 Archive.NAME_LENGTH = 30
 Archive.BOARD_SIZE = 50
 
+-- An upload is hidden once this many different players reported it, so one player alone can't hide a build.
+local HIDDEN_AFTER = 3
 local LONGEST_ID = 50
 local SETTLE_TRIES = 5
 local WEEK = 7 * 24 * 60 * 60
@@ -47,6 +51,35 @@ function Archive.readId(raw: unknown): string?
 	return if type(raw) == "string" and #raw >= 1 and #raw <= LONGEST_ID then raw else nil
 end
 
+local function readReporters(raw: unknown): { number }?
+	if type(raw) ~= "table" then
+		return nil
+	end
+	local reporters: { number } = {}
+	for _, id in raw :: { [unknown]: unknown } do
+		if type(id) == "number" and not table.find(reporters, id) then
+			table.insert(reporters, id)
+		end
+	end
+	return reporters
+end
+
+function Archive.isHidden(upload: Upload): boolean
+	local reporters = upload.reporters
+	return reporters ~= nil and #reporters >= HIDDEN_AFTER
+end
+
+-- Counts one player's report. Returns whether it changed anything.
+function Archive.report(upload: Upload, reporter: number): boolean
+	local reporters = upload.reporters or {}
+	if Archive.isHidden(upload) or table.find(reporters, reporter) then
+		return false
+	end
+	table.insert(reporters, reporter)
+	upload.reporters = reporters
+	return true
+end
+
 -- Reads a player's uploads from a data store without trusting them. Anything broken is left out.
 function Archive.readUploads(raw: unknown): { Upload }
 	local uploads: { Upload } = {}
@@ -67,7 +100,15 @@ function Archive.readUploads(raw: unknown): { Upload }
 				-- Uploads from before IDs existed get one from their slot. New ones are random, so they never match it.
 				local id = Archive.readId(data.id) or `slot{slot}`
 				local at = if type(data.at) == "number" and data.at >= 0 then math.floor(data.at) else nil
-				table.insert(uploads, { slot = slot, id = id, name = name, build = build, copies = copies, at = at })
+				table.insert(uploads, {
+					slot = slot,
+					id = id,
+					name = name,
+					build = build,
+					copies = copies,
+					at = at,
+					reporters = readReporters(data.reporters),
+				})
 			end
 		end
 	end
