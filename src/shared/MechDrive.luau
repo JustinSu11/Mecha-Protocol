@@ -171,7 +171,7 @@ function MechDrive.step(mech: Model, direction: Vector3, seconds: number, boosti
 		move.MaxAxesForce = Vector3.new(push, root.AssemblyMass * 2000, push)
 	else
 		-- In the air there is no grip. Thrusters that push up carry the mech and let it steer. Without them, it falls.
-		local upward, pull = Flight.vertical(root.AssemblyLinearVelocity.Y, rise, workspace.Gravity)
+		local upward, pull = Flight.vertical(root.AssemblyLinearVelocity.Y, rise, workspace.Gravity, seconds)
 		local steer = if rise > 0 then root.AssemblyMass * ACCELERATION * AIR_HOLD else 0
 		move.VectorVelocity = Vector3.new(velocity.X, upward, velocity.Z)
 		move.MaxAxesForce = Vector3.new(steer, root.AssemblyMass * pull, steer)

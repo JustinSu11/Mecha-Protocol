@@ -66,8 +66,6 @@ type Pace = {
 	-- How far the body leans, as the way its top goes seen from the mech, in radians, and how fast that changes.
 	lean: Vector3,
 	leanSpeed: Vector3,
-	-- Where the body is on the screen now. Roblox moves a motor one frame after it was told to.
-	shown: CFrame,
 	-- The legs are at rest. Moving a joint costs physics time, so they are left alone.
 	resting: boolean,
 	raised: { [BasePart]: boolean },
@@ -213,7 +211,6 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 			dipSpeed = 0,
 			lean = Vector3.zero,
 			leanSpeed = Vector3.zero,
-			shown = CFrame.identity,
 			resting = false,
 			raised = {},
 		}
@@ -299,11 +296,9 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	local isHidden = mech:GetAttribute("Cloaked") == true and mech.Name ~= tostring(Players.LocalPlayer.UserId)
 	local toBlock = root.CFrame.Rotation
 	local hips = if typeof(height) == "number" then longest - height else 0
-	-- The legs move at once, so they follow the body as it is on the screen now.
-	local bounced = pace.shown
-	pace.shown = if body then bounce(pace, hips, seconds) else CFrame.identity
-	if body and body.Transform ~= pace.shown then
-		body.Transform = pace.shown
+	local bounced = if body then bounce(pace, hips, seconds) else CFrame.identity
+	if body and body.Transform ~= bounced then
+		body.Transform = bounced
 	end
 	for index, block in legs do
 		local joint = weld(block, "SkinJoint")
@@ -348,8 +343,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 		pace.fall = 0
 	end
 	local bouncing = pace.dip ~= 0 or pace.dipSpeed ~= 0 or pace.lean ~= Vector3.zero or pace.leanSpeed ~= Vector3.zero
-	local settled = not bouncing and bounced == CFrame.identity
-	pace.resting = not walking and pace.step == 0 and pace.air == 0 and grounded and settled
+	pace.resting = not walking and pace.step == 0 and pace.air == 0 and grounded and not bouncing
 end
 
 function Walk.start()
