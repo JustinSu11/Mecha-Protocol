@@ -48,6 +48,18 @@ function Hud.start()
 	label.TextSize = 20
 	label.Parent = gui
 
+	local function readEarned(): HudText.Earned?
+		local crates = player:GetAttribute("EarnedCrates")
+		if typeof(crates) ~= "string" then
+			return nil
+		end
+		return {
+			scrap = number(player, "EarnedScrap"),
+			xp = number(player, "EarnedXP"),
+			crates = if crates == "" then {} else string.split(crates, " "),
+		}
+	end
+
 	local function refresh()
 		local phase, winner = state:GetAttribute("Phase"), state:GetAttribute("Winner")
 		label.Text = HudText.format({
@@ -59,9 +71,7 @@ function Hud.start()
 			isReady = player:GetAttribute("Ready") == true,
 			winner = if typeof(winner) == "string" then winner else "",
 			fighter = readFighter(player),
-			earned = if player:GetAttribute("EarnedScrap") ~= nil
-				then { scrap = number(player, "EarnedScrap"), xp = number(player, "EarnedXP") }
-				else nil,
+			earned = readEarned(),
 			bank = number(player, "Scrap"),
 			xp = number(player, "XP"),
 		})

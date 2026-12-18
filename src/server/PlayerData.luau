@@ -4,8 +4,10 @@ local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Crates = require(ReplicatedStorage.Shared.Crates)
 local Levels = require(ReplicatedStorage.Shared.Levels)
 local SaveRecord = require(ReplicatedStorage.Shared.SaveRecord)
+local CrateDrops = require(script.Parent.CrateDrops)
 
 local PlayerData = {}
 
@@ -14,6 +16,7 @@ local AUTOSAVE_EVERY = 90
 local TRIES = 8
 local TRY_AGAIN_AFTER = 4
 
+local random = Random.new()
 local saves: { [Player]: SaveRecord.Save } = {}
 -- Players whose save may be written. In Studio without DataStore access, nobody is on this list.
 local writable: { [Player]: boolean } = {}
@@ -81,10 +84,49 @@ function PlayerData.get(player: Player): SaveRecord.Save?
 	return saves[player]
 end
 
--- Shows the player what they have. The HUD reads these.
+-- Shows the player what they have. The HUD and the crate screen read these.
 local function publish(player: Player, save: SaveRecord.Save)
 	player:SetAttribute("Scrap", save.scrap)
 	player:SetAttribute("XP", save.xp)
+	for id, crate in Crates.list do
+		if not crate.paid then
+			player:SetAttribute(`{id}Crates`, save.crates[id] or 0)
+		end
+	end
+	player:SetAttribute("DoomsdayWithin", CrateDrops.GUARANTEE - save.drops.dry)
+end
+
+-- Counts a finished fight toward crates. Returns the ones it gave.
+function PlayerData.finishFight(player: Player): { string }
+	local save = saves[player]
+	if not save then
+		return {}
+	end
+	local given = CrateDrops.finishFight(save.drops, random:NextNumber(), os.time())
+	for _, id in given do
+		save.crates[id] = (save.crates[id] or 0) + 1
+	end
+	publish(player, save)
+	return given
+end
+
+-- Opens one crate and adds its parts. Returns them with the main one first, or nothing if there was no crate.
+function PlayerData.openCrate(player: Player, id: string, choice: string): { string }?
+	local save = saves[player]
+	local crate = Crates.list[id]
+	local count = if save then save.crates[id] or 0 else 0
+	if not save or not crate or count < 1 or not table.find(Crates.CHOICES, choice) then
+		return nil
+	end
+	local parts = Crates.open(crate, choice, function()
+		return random:NextNumber()
+	end)
+	save.crates[id] = count - 1
+	for _, part in parts do
+		save.owned[part] = (save.owned[part] or 0) + 1
+	end
+	publish(player, save)
+	return parts
 end
 
 function PlayerData.earn(player: Player, scrap: number, xp: number)

@@ -11,7 +11,7 @@ local function show(phase: string, timeLeft: number, isReady: boolean, alive: nu
 		isReady = isReady,
 		winner = if isReady then "Dana" else "",
 		fighter = fighter,
-		earned = if isReady then { scrap = 110, xp = 220 } else nil,
+		earned = if isReady then { scrap = 110, xp = 220, crates = { "Warden" } } else nil,
 		bank = 340,
 		xp = 300,
 	})
@@ -32,6 +32,6 @@ fight = show("Fight", 60, true, 2, { score = 0, dealt = 0, powerLeft = 0.251, sc
 assert(string.find(fight, "Power 26%,", 1, true), "It can't show 25% while the mech still works")
 assert(string.find(fight, "Scrap 3, repairing", 1, true))
 local finish = show("End", 5, true, 1)
-assert(finish == "Match over\nDana wins\nYou earned 110 Scrap and 220 XP\nLevel 2! You got 2 x Bald Tire")
+assert(finish == "Match over\nDana wins\nYou earned 110 Scrap and 220 XP\nNew crate: Warden Crate\nLevel 2! You got 2 x Bald Tire")
 assert(show("End", 5, false, 0) == "Match over\nNobody won")
 print("ok: HUD text for every phase")

@@ -15,16 +15,25 @@ export type Save = {
 	xp: number,
 	-- The last level whose reward was given.
 	level: number,
+	-- How many unopened crates of each kind the player has.
+	crates: { [string]: number },
+	drops: Drops,
 }
+-- Progress toward the next crates. See CrateDrops on the server.
+export type Drops = { fights: number, dry: number, day: number, week: number, weekFights: number }
 -- The lock names the server that has the save open, so two servers never write it at once.
 export type Lock = { server: string, time: number }
 export type Record = { save: Save, lock: Lock? }
 
 -- Version 2 added scrap and xp. Version 3 added paint to the parts of a build.
--- Version 4 added level.
-local VERSION = 4
+-- Version 4 added level. Version 5 added crates and drops.
+local VERSION = 5
 -- A server that crashed never releases its lock. After this many seconds without a refresh, it no longer counts.
 local LOCK_EXPIRES = 300
+
+local function noDrops(): Drops
+	return { fights = 0, dry = 0, day = 0, week = 0, weekFights = 0 }
+end
 
 local function fresh(): Save
 	return {
@@ -35,11 +44,44 @@ local function fresh(): Save
 		scrap = 0,
 		xp = 0,
 		level = 1,
+		crates = {},
+		drops = noDrops(),
 	}
 end
 
 local function isCount(value: number): boolean
 	return value >= 0 and value % 1 == 0 and value < 1e9
+end
+
+-- Reads a list of how many of each thing a player has.
+local function readCounts(raw: unknown): { [string]: number }?
+	if type(raw) ~= "table" then
+		return nil
+	end
+	local counts: { [string]: number } = {}
+	for id, count in raw :: { [unknown]: unknown } do
+		if type(id) ~= "string" or type(count) ~= "number" or not isCount(count) then
+			return nil
+		end
+		counts[id] = count
+	end
+	return counts
+end
+
+local function readDrops(raw: unknown): Drops?
+	local counts = readCounts(raw)
+	if not counts then
+		return nil
+	end
+	local drops = noDrops()
+	for name in drops do
+		if not counts[name] then
+			return nil
+		end
+	end
+	drops.fights, drops.dry, drops.day = counts.fights, counts.dry, counts.day
+	drops.week, drops.weekFights = counts.week, counts.weekFights
+	return drops
 end
 
 -- Reads stored data without trusting it. Returns nothing if any of it is wrong.
@@ -48,7 +90,7 @@ local function readSave(raw: unknown): Save?
 		return nil
 	end
 	local data = raw :: { [string]: unknown }
-	local owned, builds, selected = data.owned, data.builds, data.selected
+	local owned, builds, selected = readCounts(data.owned), data.builds, data.selected
 	local version = data.version
 	-- A newer version means this server is out of date, and saving would lose whatever was added.
 	if type(version) ~= "number" or version % 1 ~= 0 or version < 1 or version > VERSION then
@@ -57,7 +99,9 @@ local function readSave(raw: unknown): Save?
 	local scrap = if version < 2 then 0 else data.scrap
 	local xp = if version < 2 then 0 else data.xp
 	local level = if version < 4 then 1 else data.level
-	if type(owned) ~= "table" or type(builds) ~= "table" or type(selected) ~= "number" then
+	local crates = if version < 5 then {} else readCounts(data.crates)
+	local drops = if version < 5 then noDrops() else readDrops(data.drops)
+	if not owned or not crates or not drops or type(builds) ~= "table" or type(selected) ~= "number" then
 		return nil
 	end
 	if type(scrap) ~= "number" or type(xp) ~= "number" or not isCount(scrap) or not isCount(xp) then
@@ -68,19 +112,15 @@ local function readSave(raw: unknown): Save?
 	end
 	local save: Save = {
 		version = VERSION,
-		owned = {},
+		owned = owned,
 		builds = {},
 		selected = selected,
 		scrap = scrap,
 		xp = xp,
 		level = level,
+		crates = crates,
+		drops = drops,
 	}
-	for id, count in owned :: { [unknown]: unknown } do
-		if type(id) ~= "string" or type(count) ~= "number" or not isCount(count) then
-			return nil
-		end
-		save.owned[id] = count
-	end
 	for _, stored in builds :: { [unknown]: unknown } do
 		local build = BuildRules.read(stored)
 		if not build then

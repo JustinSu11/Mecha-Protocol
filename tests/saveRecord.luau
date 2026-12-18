@@ -29,15 +29,20 @@ assert(SaveRecord.open(stored({ save = record.save }), "B", 1100) == "ok", "A re
 record.save.scrap, record.save.xp, record.save.level = 120, 240, 2
 local _, rich = SaveRecord.open(stored(record), "A", 1000)
 assert(rich and rich.save.scrap == 120 and rich.save.xp == 240 and rich.save.level == 2)
+record.save.crates.Lockbox, record.save.drops.dry = 3, 12
+local _, boxed = SaveRecord.open(stored(record), "A", 1000)
+assert(boxed and boxed.save.crates.Lockbox == 3 and boxed.save.drops.dry == 12 and boxed.save.drops.fights == 0)
 local old = stored(record.save) :: { [string]: unknown }
 old.version, old.scrap, old.xp, old.level = 1, nil, nil, nil
+old.crates, old.drops = nil, nil
 local oldStatus, upgraded = SaveRecord.open({ save = old }, "A", 1000)
-assert(oldStatus == "ok" and upgraded and upgraded.save.version == 4 and upgraded.save.owned.JunkLeg == 50)
+assert(oldStatus == "ok" and upgraded and upgraded.save.version == 5 and upgraded.save.owned.JunkLeg == 50)
 assert(upgraded.save.scrap == 0 and upgraded.save.xp == 0 and upgraded.save.level == 1)
+assert(next(upgraded.save.crates) == nil and upgraded.save.drops.fights == 0)
 
 old.version, old.scrap, old.xp = 2, 120, 240
 oldStatus, upgraded = SaveRecord.open({ save = old }, "A", 1000)
-assert(oldStatus == "ok" and upgraded and upgraded.save.version == 4 and upgraded.save.scrap == 120)
+assert(oldStatus == "ok" and upgraded and upgraded.save.version == 5 and upgraded.save.scrap == 120)
 assert(upgraded.save.xp == 240 and upgraded.save.level == 1, "XP from before levels still counts toward them")
 
 -- Damaged saves are refused, never replaced with a new one.
@@ -51,10 +56,16 @@ for name, value in { text = "hello", number = 5, empty = {} } do
 	assert(SaveRecord.open(value, "A", 1000) == "broken", `Opened {name} as a save`)
 end
 broken("a newer version", function(data)
-	data.version = 5
+	data.version = 6
 end)
 broken("negative Scrap", function(data)
 	data.scrap = -1
+end)
+broken("no crates", function(data)
+	data.crates = nil
+end)
+broken("half of the drops", function(data)
+	data.drops = { fights = 1 }
 end)
 broken("no level", function(data)
 	data.level = nil
