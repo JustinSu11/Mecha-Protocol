@@ -28,10 +28,7 @@ local function canTravel(player: Player): boolean
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	-- Spectators are held in their seat until they leave it.
-	return Docks.isDocked(player)
-		and humanoid ~= nil
-		and humanoid.Health > 0
-		and player:GetAttribute("Watching") == nil
+	return Docks.isDocked(player) and humanoid ~= nil and humanoid.Health > 0 and player:GetAttribute("Watching") == nil
 end
 
 function HangarStops.goHome(player: Player)
