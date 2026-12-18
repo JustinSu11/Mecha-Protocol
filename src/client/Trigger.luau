@@ -65,13 +65,13 @@ function Trigger.arm(mech: Model)
 	-- When the last request went out, and the last press that the server heard of.
 	local sentAt, heard = 0, 0
 
-	-- Sends one press: at once, however short it is, and then again and again while it is held.
-	local function pull(mine: number)
+	-- Sends one press: at once, however short it is, and then again and again while it is held. The first request aims at
+	-- `target`, where the player pressed, even if it has to wait.
+	local function pull(mine: number, target: Vector3?)
 		while os.clock() - sentAt < SOONEST do
 			task.wait(SOONEST - (os.clock() - sentAt))
 		end
 		while mech.Parent do
-			local target = Trigger.aimPoint(mech)
 			if target then
 				ask:FireServer(target, mine)
 				sentAt, heard = os.clock(), mine
@@ -85,15 +85,20 @@ function Trigger.arm(mech: Model)
 			if not held or press ~= mine then
 				return
 			end
+			target = Trigger.aimPoint(mech)
 		end
 	end
 
 	ContextActionService:BindAction("Fire", function(_, state)
+		-- A finger that moves a little still holds the button.
+		if state == Enum.UserInputState.Change then
+			return Enum.ContextActionResult.Sink
+		end
 		local wasHeld = held
 		held = state == Enum.UserInputState.Begin
 		if held then
 			press += 1
-			task.spawn(pull, press)
+			task.spawn(pull, press, Trigger.aimPoint(mech))
 		elseif wasHeld and heard == press then
 			ask:FireServer()
 		end
