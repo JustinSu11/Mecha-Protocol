@@ -48,8 +48,8 @@ local SPIN_SCALE = 0.00225
 local MAX_SPIN = 8
 -- The share of a spin that is left when anything but hover pads holds the ground.
 local GRIP = 0.15
--- How well a mech on nothing but hover pads holds its course, without and with a hover stabilizer.
-local DRIFTING, STEADIED = 0.4, 0.7
+-- How well a mech on nothing but hover pads holds its course at least, with a hover stabilizer.
+local STEADIED = 0.7
 -- Slower spins than this are steered away.
 local LEAST_SPIN = 0.3
 
@@ -62,6 +62,8 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 	local speed = math.huge
 	local pushX, pushY, pushZ, turn = 0, 0, 0, 0
 	local moving, hovering, steady = 0, 0, 1
+	-- What all hover pads hold together.
+	local drift = 0
 	local climb = 1
 	for index, placed in build do
 		if attached and not attached[index] then
@@ -87,6 +89,7 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 			climb = math.min(climb, part.climb or 1)
 			moving += 1
 			hovering += if part.hover then 1 else 0
+			drift += part.hold or 0
 			table.insert(feet, placed)
 			table.insert(feetSpots, spots[index])
 			local spot = spots[index].position
@@ -100,7 +103,10 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 	if moving == 0 or hovering < moving then
 		spin *= GRIP
 	end
-	local hold = if moving == 0 or hovering < moving then 1 elseif steady < 1 then STEADIED else DRIFTING
+	local hold = 1
+	if moving > 0 and hovering == moving then
+		hold = math.max(drift / hovering, if steady < 1 then STEADIED else 0)
+	end
 	if Passives.count(build, "Anchor", attached) > 0 then
 		hold *= Passives.ANCHOR_HOLD
 	end

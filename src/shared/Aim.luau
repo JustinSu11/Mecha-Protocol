@@ -11,13 +11,19 @@ local JOINTS: { [string]: number } = { Hinge = 90, BallJoint = 135 }
 -- A crosshair closer to the mech than this is on the ground at its own feet. In studs.
 local TOO_NEAR = 30
 
+-- How far guns behind a joint can aim, or nothing for a part that isn't a joint.
+function Aim.joint(id: string): number?
+	local usual = JOINTS[Parts.jobs[id]]
+	return if usual then usual + (Parts.list[id].reach or 0) else nil
+end
+
 -- The best joint counts. Joints never add up, so a stack of them can't shoot backward.
 function Aim.reach(build: BuildRules.Build, index: number): number
 	local reach = Aim.FIXED
 	local at: number? = index
 	while at do
 		local placed = build[at]
-		reach = math.max(reach, JOINTS[Parts.jobs[placed.id]] or 0)
+		reach = math.max(reach, Aim.joint(placed.id) or 0)
 		at = placed.parent
 	end
 	return reach

@@ -2,6 +2,7 @@
 -- Every mech part and its stats. Sizes are in studs: width, height, depth.
 -- A part joins its parent at its mount, and other parts join it at its snaps.
 local Grades = require("./Grades")
+local Styles = require("./Styles")
 
 local Parts = {}
 
@@ -33,6 +34,10 @@ export type Part = {
 	hover: boolean?,
 	-- Movement parts only: the share of its speed it keeps on a 45 degree slope. All of it without one.
 	climb: number?,
+	-- Hover pads only: how well a mech on these holds its course, where 1 is as well as on legs.
+	hold: number?,
+	-- Joints only: how many degrees further than usual the guns behind it can aim.
+	reach: number?,
 	-- The share of a spin that is left with this part on. Only one counts.
 	steady: number?,
 	-- Shields only: how much damage it soaks up for the whole mech. Only the strongest one on a mech counts.
@@ -169,6 +174,7 @@ local list: { [string]: Part } = {
 		speed = 80,
 		carry = 50,
 		hover = true,
+		hold = 0.4,
 		mount = "Top",
 		snaps = {},
 	},
@@ -306,21 +312,37 @@ local list: { [string]: Part } = {
 -- What each part does, whatever its grade, such as "Cannon" for MilitaryCannon.
 local jobs: { [string]: string } = {}
 
--- Higher grades keep the size, weight and speed, so a better part fits where the old one was.
-local function improve(junk: Part, grade: number, name: string): Part
+-- A higher grade is stronger, and the part's style trades one thing for another. Every part of a type keeps its size,
+-- so any of them fits where another one was.
+local function improve(junk: Part, grade: number, name: string, style: Styles.Style): Part
 	local strength = 1 + Grades.STEP * (grade - 1)
+	local times: { [string]: number } = style.times or {}
+	local sets: { [string]: number } = style.sets or {}
+	local function strong(value: number?, stat: string): number?
+		return if value then value * strength * (times[stat] or 1) else nil
+	end
 	local part = table.clone(junk)
 	part.name = name
 	part.grade = grade
 	part.power = math.round(junk.power * strength)
-	part.health = math.round(junk.health * strength)
-	part.carry = if junk.carry then junk.carry * strength else nil
-	part.impact = if junk.impact then junk.impact * strength else nil
-	part.thrust = if junk.thrust then junk.thrust * strength else nil
-	part.shield = if junk.shield then junk.shield * strength else nil
+	part.health = math.round(junk.health * strength * (times.health or 1))
+	part.weight = math.round(junk.weight * (times.weight or 1))
+	part.speed = if junk.speed then math.round(junk.speed * (times.speed or 1)) else nil
+	part.carry = strong(junk.carry, "carry")
+	part.impact = strong(sets.impact or junk.impact, "impact")
+	part.thrust = strong(junk.thrust, "thrust")
+	part.shield = strong(junk.shield, "shield")
+	part.climb = sets.climb or junk.climb
+	part.hold = sets.hold or junk.hold
+	part.steady = sets.steady or junk.steady
+	part.reach = sets.reach
 	if junk.gun then
 		local gun = table.clone(junk.gun)
-		gun.damage *= strength
+		gun.damage *= strength * (times.damage or 1)
+		gun.range = math.round(gun.range * (times.range or 1))
+		-- A gun that charges fires as often as one that doesn't, because the charge is part of its reload.
+		gun.charge = sets.charge
+		gun.cooldown = gun.cooldown * (times.cooldown or 1) - (sets.charge or 0)
 		part.gun = gun
 	end
 	return part
@@ -331,16 +353,9 @@ for job, names in Grades.parts do
 	jobs[`Junk{job}`] = job
 	for index, name in names do
 		local id = `{Grades.names[index + 1]}{job}`
-		list[id] = improve(junk, index + 1, name)
+		list[id] = improve(junk, index + 1, name, Styles.of(job, index + 1))
 		jobs[id] = job
 	end
-end
-
--- The World-Breaker spends most of its reload charging up, where everyone can see it coming.
-local breaker = list.ForbiddenCannon.gun
-if breaker then
-	breaker.charge = 1.5
-	breaker.cooldown -= 1.5
 end
 
 Parts.list = list

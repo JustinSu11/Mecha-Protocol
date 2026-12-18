@@ -27,12 +27,17 @@ assert(again.since == 12 and not fires, "It kept charging after the trigger was 
 local pressed, early = Charge.hold(Charge.hold(nil, 20, 0.25, 1), 20.25, 0.25, 2)
 assert(pressed.since == 20.25 and not early, "A new press kept the old charge")
 
--- The World-Breaker is the only gun that charges. It fires as often as the other cannons, charge included.
+-- Three cannons charge, and the World-Breaker is one of them. They fire as often as a plain cannon, charge included.
+local plain = Parts.list.JunkCannon.gun
+assert(plain)
+local charging = 0
 for id, part in Parts.list do
 	local gun = part.gun
-	assert((gun ~= nil and gun.charge ~= nil) == (id == "ForbiddenCannon"), `{id} has the wrong charge`)
+	if gun and gun.charge then
+		charging += 1
+		assert(Parts.jobs[id] == "Cannon" and gun.charge + gun.cooldown == plain.cooldown, `{id} fires too often`)
+		assert(gun.damage > plain.damage and gun.range == plain.range)
+	end
 end
-local breaker, god = Parts.list.ForbiddenCannon.gun, Parts.list.GodCannon.gun
-assert(breaker and god and breaker.charge and breaker.charge + breaker.cooldown == god.cooldown)
-assert(breaker.damage > god.damage and breaker.range == god.range)
+assert(charging == 3 and Parts.list.ForbiddenCannon.gun and Parts.list.ForbiddenCannon.gun.charge == 1.5)
 print("ok: full charges, letting go, late messages and the World-Breaker")

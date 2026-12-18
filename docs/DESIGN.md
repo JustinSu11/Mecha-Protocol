@@ -649,13 +649,13 @@ Some parts have a passive: a small effect that works on its own. For example, a 
 - The builder and the store show what each passive does, and the builder says when a second copy adds nothing.
 - The server decides when a passive triggers.
 
-Built so far: Cloak, Brace, Anchor, Grip, Overpressure and Second wind. Overpressure counts the time since the mech fired any weapon, and only one cannon shot gets the bonus. Today every part of a type has its passive. With the roster below, only one style of the type does.
+Built so far: Cloak, Brace, Anchor, Grip, Overpressure and Second wind. Overpressure counts the time since the mech fired any weapon, and only one cannon shot gets the bonus. Only one style of a type has its passive, as the roster below says.
 
 ### The part roster
 
 Justin's words, 2026-12-18: "there should be different ones, like there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff".
 
-**Every type comes in four styles.** A racing wheel is fast and weak, and a hauler wheel is slow and carries more. The 12 parts of a type are no longer the same part getting stronger: each has its own model, its own grade and one of the four styles. The numbers, the styles and their names are Claude's choices, to tune in playtests. **None of this is in the game yet**, apart from the six passives above and the World-Breaker's charge.
+**Every type comes in four styles.** A racing wheel is fast and weak, and a hauler wheel is slow and carries more. The 12 parts of a type are no longer the same part getting stronger: each has its own model, its own grade and one of the four styles. The numbers, the styles and their names are Claude's choices, to tune in playtests. **In the game so far:** every style that only changes numbers, and the six passives above. A style with one of the other ten passives still plays like the plain one until that passive is built.
 
 - **No style is simply better.** Whatever it gains, it pays for with something else. Parts of one type and grade have the same Power whatever their style. The plain style is the middle.
 - **Every style comes in three grades:** one from grade 1 to 4, one from 5 to 8 and one from 9 to 12. So every style can be earned by playing, and none needs Robux. Every Junk-Grade part is the one the starter kit and the first levels teach.
@@ -801,7 +801,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 | Colossus | Groundbreaker | A huge double barrel with glowing heat vents |
 | Forbidden | World-Breaker | A barrel of floating segments around a cracked, burning core. While it charges, the ground shakes and loose scrap lifts. The shot leaves a shockwave and glowing cracks that fade and are only visual. The long charge is its weakness |
 
-**The World-Breaker's charge:** the trigger has to stay held on a target in reach for 1.5 seconds before each shot, and letting go starts over. The ground shakes for everyone nearby meanwhile. Its reload is 1.5 seconds shorter than other cannons' to make up for it, so it fires just as often. These are starting values.
+**The charge of the World-Breaker and the two cheaper Charger cannons:** the trigger has to stay held on a target in reach for 1.5 seconds before each shot, and letting go starts over. The ground shakes for everyone nearby meanwhile. Its reload is 1.5 seconds shorter than other cannons' to make up for it, so it fires just as often. These are starting values.
 
 **Rules for models and effects**
 
