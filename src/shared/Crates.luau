@@ -5,6 +5,9 @@ local Parts = require("./Parts")
 
 local Crates = {}
 
+-- Seconds the opening animation takes. Server alerts wait for it, so they never spoil the result.
+Crates.OPENING_TIME = 3
+
 -- `odds` maps a grade to its chance in percent. `price` is in Scrap, and is missing if Scrap can't buy the crate.
 export type Crate = { name: string, paid: boolean, price: number?, odds: { [number]: number } }
 -- One line of the odds screen.

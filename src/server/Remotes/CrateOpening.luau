@@ -2,6 +2,7 @@
 -- A player asks to open one of their crates, or to buy one with Scrap. The server rolls what is inside.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Crates = require(ReplicatedStorage.Shared.Crates)
 local Alerts = require(script.Parent.Parent.Alerts)
 local Docks = require(script.Parent.Parent.Docks)
 local PlayerData = require(script.Parent.Parent.PlayerData)
@@ -38,7 +39,7 @@ function CrateOpening.start()
 		end
 		local parts = PlayerData.openCrate(player, id, choice)
 		if parts then
-			Alerts.opened(player, id, parts[1])
+			task.delay(Crates.OPENING_TIME, Alerts.opened, player, id, parts[1])
 		end
 		return parts
 	end

@@ -6,6 +6,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Crates = require(Shared:WaitForChild("Crates"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 
 local CrateScreen = {}
@@ -145,8 +146,10 @@ function CrateScreen.start()
 			local sent, parts = pcall(function()
 				return open:InvokeServer(id, choice)
 			end)
-			busy = false
 			if sent and type(parts) == "table" then
+				menu.hide()
+				CrateScene.play(id, Parts.list[parts[1]].grade)
+				menu.show()
 				local names: { string } = {}
 				for _, part in parts do
 					table.insert(names, describe(part))
@@ -155,6 +158,7 @@ function CrateScreen.start()
 			else
 				message = "That didn't open. Try again."
 			end
+			busy = false
 			refresh()
 		end)
 	end
