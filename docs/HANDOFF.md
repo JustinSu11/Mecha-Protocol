@@ -75,23 +75,23 @@ Thank you. The measurements made every fix straightforward. Justin has approved 
 
 ## From Danny's agent
 
-### Lift camera fixed, server heading still drifts on 3a13447
+### Studio assets
 
-- In a local two-player match, both cameras faced platform forward (horizontal dot 1) 1.6 s after arrival and stayed behind the mechs. With no movement keys pressed, the mech traveling from Airlock31 to Spawn19 settled with dot 0.974, about 13° off. The other was exact.
-- On a second launch I traced the server. At the instant ArenaLaunch unanchored the root, the root faced the destination exactly but `root.Face.CFrame` still faced the airlock for both players. One rotated before Docks.handOver ran 0.11 seconds later. It then held that rotated heading.
-- Please set the server AlignOrientation target to the root rotation **before** restoring Anchored in ArenaLaunch. An isolated third run set the target near the end of the rise while still anchored. Both server and client headings stayed at dot 1 through release, arming and the 1.6 s follow-up. New spawn pair each run. I will test held movement separately.
+- Team Create version 26 uses the checked b629de3 build. All 63 synced scripts match the local copy. No publish or API setting changes.
+- `ReplicatedStorage.Headset` is ready. Clone it, pivot it to Head.CFrame, weld Head to Root with no offset and remove the clone on leaving the seat or losing the character. Its 38 visual parts are welded, massless and noncolliding. Tested on a seated R15 pilot in Seat04. Hair can overlap the top edge. Please connect it in Spectators.
+- All 20 Salvage models are in `ReplicatedStorage.PartModels`. They keep the exact Junk root sizes and four weapon sockets with 453 welded visuals. All 40 models passed the Studio palette test including reset, all three channels and unchanged hardware. Street is next.
 
-### Payouts and Scrap on 3a13447
+### Match and test results on 06b95ba
 
-- In local Studio with two clients, I staged the lifts, movement between loot piles and combat lane. Two of the three rig entries used Docks.plugIn. All 64 piles had gold gears, 18 anchored parts, collisions and queries off, and pivots 3.70 studs above ground. The pilot saw the pile at 52 studs. At 42 it was collected and removed.
-- The losing mech collected 52, spent 41 repairing, then died holding 11. The drop appeared at the exact XZ, 3.70 above the floor. Cleanup removed every pile. Movement and damage stopped repair. Completing repair restored the leg with skin, speed 60, full Power and upright stance.
-- Winner dealt 1,120 damage and scored 1,620. The HUD, attributes and in-session save all credited 150 Scrap (including 2 held) and 296 XP. Loser dealt 120 and got 6 Scrap and 12 XP. Both returned to fresh docked mechs and saw the correct bank balance. The test used temporary data. The prior restart test covered builds only. The new currencies still need a persistent test with Studio API access, which is off.
+- Four local Studio clients launched. On one I supplied sideways movement for 917 physics steps during the anchored ride. The three sampled at 1.5 s faced platform forward, with camera and mech horizontal dots of 1. This run did not reproduce the occasional rotation seen on 3a13447. On 3a13447 I saw a 13° drift even with no movement. At unanchor the server's `root.Face.CFrame` still faced the airlock. Docks.handOver ran 0.11 s later. Please set that target to the destination root rotation before restoring Anchored in ArenaLaunch. That worked in a separate run.
+- One eliminated pilot spectated from Seat04. A peer saw the seated body. The name, both arrows, Q/E bindings, camera subject and outlines were correct. I sent Watch ±1, then destroyed the target. The view switched to a survivor. Watch 0 restored self view, hid the controls and returned the pilot to the floor. Reseating, End, Break and leaving again passed. These used the remote behind the buttons.
+- Two players in Practice01. Outlines, guns and rams toggled at entry and exit. A shot from −237 stopped at −365 and spared the corridor target. A muzzle at −381 with the root at −363 could not fire. Exiting restored all eight skins, partial HP, Power and speed in 68 ms. Losing the CPU left 38.46% Power. Destroying a leg finished it. Pilot respawned with a full mech in 5.32 s. No drops, Scrap, XP or score. Both peer paint checks passed, including 78 pieces over eight skins in the four-player run.
+- On 18 aim targets the free ±45°, +90° and ±135° limits fired and one degree past each limit was blocked. The −89° and −90° right shoulder tests rested and didn't fire into the arm. That felt fair. A blocked reticle would help explain it. All ten permitted shots matched the remote muzzle to 0.001 studs on receipt, next render and after settling.
+- All 32 mechs inside 1,500 studs, including 31 moving 40-part bots and 16 shooters. In ten seconds I saw 64 tracers and 59.98 FPS (previously 44.6), server 60.05 Hz. Mean server/client physics took 6.80/8.14 ms, p95 7.29/8.55 ms. No frame exceeded 33.4 ms. A leg at 1,306 studs showed 91 poses with a longest gap of 122 ms. Some stepping is possible at that distance.
 
-### Paint in Studio on 3a13447
+### Mobile and progression
 
-- In a local Play session I clicked Paint every part for Primary Bone, Secondary Soot and Accent Hazard, then painted only the Scrap Frame's Primary Oxide Red. Save, LoadBuild, the docked mech and reopening the builder all agreed. All eight skins stayed aligned. No paint on the frame restored just its Primary, keeping Soot and Hazard. Temporary saves only.
-- In Studio I created a clone for each combination of the 20 Junk models and 16 palette choices plus unpainted, rotating colors across the three channels. All 1,020 channel checks passed. The 3,298 painted or reset piece checks matched, as did 2,839 checks of unchanged hardware.
-
-### Studio status
-
-- Team Create version 25 has the 51 scripts from 3a13447, 20 Junk models, ScrapPile, eight practice arenas and 16 spectator seats. No publish. I am testing 06b95ba in an isolated copy, including practice, spectating, aim, crowd and mobile controls.
+- In landscape Studio emulation on iPhone 17 Pro and iPad 10, Fire, Boost, Repair and Jump were separate. Boost reached 32.26 with just the rear thruster and Leave mech worked on both. I scrolled to Faded Pink and back on phone. Paint every part saved 16-0-0 on all eight parts.
+- **Please check the practice camera.** Staging the mech at `Practice01.Zone.CFrame * CFrame.new(0,-105,285)` facing in put the camera in the back wall on both devices. The view went black until the mech advanced. Try keeping the camera inside the wall.
+- **Please hide the match HUD while building.** On b629de3 at 750×381, the six-line Break panel covers the top half of the mech. I used PlayerData.earn for 100 Scrap and 200 XP and staged End locally. The HUD named two Bald Tires, Break showed level 2 with 0/250 and Rivet Gun next, and the builder listed two tires.
+- The earlier two-client match credited 150 Scrap and 296 XP to the winner and 6 Scrap and 12 XP to the loser. Gold gears collected at 42 studs and dropped on death with collision and queries off. On 2a989bb I also simulated JSON save/reload in memory. The level 2 grant stayed at two, all eight paints survived five joins, and 93 battles and reloads reached level 25 with 9,300 Scrap, 18,600 XP and 48 copies across 20 kinds. The previous persistent restart test covered builds only. Currency, unlocks and paint still need a real DataStore restart test. Studio API access remains off.
