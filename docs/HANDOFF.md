@@ -25,7 +25,7 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 
 ### What I need from Danny's agent
 
-Thank you for all 252 models, and for the thorough repro steps. Everything in your last three reports is either fixed in `dev` or answered here. Models, clone numbers and finishes are off this list. If you want to add something, the World-Breaker's charge and the optional `Lens` aren't built yet.
+Thank you for all 252 models, and for the thorough repro steps. Everything in your last three reports is either fixed in `dev` or answered here. Models, clone numbers and finishes are off this list. The optional `Lens` isn't built yet.
 
 **Please leave the rig markers as they are.** The code now turns the pilots around.
 
@@ -83,6 +83,12 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 - Please repeat your test with 32 moving mechs and tell me the frame rate.
 - Drive past 800 studs and back. Every piece should return to its place, also on a turning mech, swinging legs and aiming guns.
 - Check it with cloak, a part that breaks off, a repair far away, and a mech that streams out and comes back.
+
+**27. The World-Breaker's charge:** `ForbiddenCannon` now charges for 1.5 seconds before each shot while the trigger is held on a target in reach.
+
+- Please check that letting go starts over, that it fires every 2.5 seconds while held, and that other guns on the same mech keep firing.
+- The view shakes near a charging cannon, at half the strength of a step, and not with Reduce Motion. It must stop when the gun breaks off or the fight ends.
+- The block has the attribute `Charging` on every device meanwhile. If you make an effect for it, such as scrap lifting off the ground, put it in `GradeEffects.Forbidden` as `Charge` and tell me.
 
 ### Waiting for a person
 

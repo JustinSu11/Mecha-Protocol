@@ -10,7 +10,8 @@ export type Face = "Top" | "Bottom" | "Left" | "Right" | "Front" | "Back"
 export type Point = { face: Face, shift: number }
 export type Kind = "Cpu" | "Structure" | "Movement" | "Joint" | "Arm" | "Weapon" | "Utility"
 -- Damage for each shot, seconds between shots, and range in studs. A `punch` only swings when a mech is in range.
-export type Gun = { damage: number, cooldown: number, range: number, punch: boolean? }
+-- With a `charge`, the trigger has to be held on a target for that many seconds before each shot.
+export type Gun = { damage: number, cooldown: number, range: number, punch: boolean?, charge: number? }
 export type Part = {
 	name: string,
 	kind: Kind,
@@ -333,6 +334,13 @@ for job, names in Grades.parts do
 		list[id] = improve(junk, index + 1, name)
 		jobs[id] = job
 	end
+end
+
+-- The World-Breaker spends most of its reload charging up, where everyone can see it coming.
+local breaker = list.ForbiddenCannon.gun
+if breaker then
+	breaker.charge = 1.5
+	breaker.cooldown -= 1.5
 end
 
 Parts.list = list

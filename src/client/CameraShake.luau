@@ -12,6 +12,8 @@ local FADE = 7
 local RATE = 45
 -- Smaller shakes than this can't be seen, in studs.
 local LEAST = 0.01
+-- How strong a charging gun is compared with a step.
+local RUMBLE = 0.5
 -- How much room the view keeps to a floor or ceiling.
 local GAP = 0.2
 
@@ -19,12 +21,21 @@ local strength = 0
 local solid = RaycastParams.new()
 solid.RespectCanCollide = true
 
--- Call when a foot lands at `position`.
-function CameraShake.footfall(position: Vector3)
+local function shake(position: Vector3, share: number)
 	local camera = workspace.CurrentCamera
 	if camera and not GuiService.ReducedMotionEnabled then
-		strength = math.max(strength, Gait.shake((position - camera.CFrame.Position).Magnitude))
+		strength = math.max(strength, share * Gait.shake((position - camera.CFrame.Position).Magnitude))
 	end
+end
+
+-- Call when a foot lands at `position`.
+function CameraShake.footfall(position: Vector3)
+	shake(position, 1)
+end
+
+-- Call again and again while something at `position` makes the ground shake.
+function CameraShake.rumble(position: Vector3)
+	shake(position, RUMBLE)
 end
 
 function CameraShake.start()

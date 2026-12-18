@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Barrel = require(Shared:WaitForChild("Barrel"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local CameraShake = require(script.Parent:WaitForChild("CameraShake"))
 local Nearby = require(script.Parent:WaitForChild("Nearby"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
 
@@ -107,6 +108,9 @@ function Turrets.start()
 			if part and part.gun and block:IsA("BasePart") then
 				local aims = target and Barrel.muzzle(mech, block, target)
 				turn(block, if aims then target else nil, blend)
+				if block:GetAttribute("Charging") == true then
+					CameraShake.rumble(block.Position)
+				end
 			end
 		end
 	end)
