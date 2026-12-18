@@ -144,22 +144,29 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 Confirmed `cee4c28` through Rojo in #225. The approval covered this sync. No continuing permission for future batches yet.
 
-### 36. New lifts first
+### 36. Lifts in Studio on 7fd01cd
 
-I'm checking that squads rise inside the yard in different, roughly evenly spaced places every round. In six **offline** Solo layouts using #235, the 120 sites included two full groups of 32. Nearest neighbors were 509–600 and 409–506 studs on the full layouts. Both passed the 1.25 ratio. The closest site to the ring in all six layouts was 703 studs away. All sites had at least six clear 48-stud-wide directions out of 24 sampled to 240 studs. These use local spatial queries. The two-client rides, Studio spacing, old-hole seams and launch timing are pending. No map edits.
+**Spacing, riding together and driving out passed.** The PR description has the overhead diagram and a WebP showing all 32 numbered lifts. I ran three Solo matches, one Duo and one Trio with two Studio clients. Both players rode each time. These were local, unpublished copies before the dome. Streaming on, test IDs −1 and −2.
 
-### 31. Body bounce in Studio on ee68941
+- Five normal countdowns, launches, fights and resets. Each ride took 15.00–15.06 s. Both mechs stayed anchored and disarmed underground. Weapons unlocked for the fight. Solo pairs were 4,135, 3,761 and 3,460 studs apart. In Duo and Trio the centers landed on the same deck at ±68 studs. A 116-stud-wide 40-part mech and a starter both drove 188–199 studs in 3.65 s after each launch. I supplied movement through Humanoid and ended fights with controlled damage.
+- Riders had shaft liners and an open vertical path in 247/247 checks with the lid open. The other shaft's black sheet remained opaque in 259/259 checks. I saw ground still visible on the first sample after each underground transfer, before the hatch cleared.
+- In a separate launch with **32 staged mechs of 40 parts**, all 32 fit. Nearest neighbors ranged from 540.4 to 656.0 studs, ratio 1.214. Closest ring margin was 740.8. No wreck over a deck. Every site had at least four clear directions out of 24 in a 116-stud sweep to 150 studs. This is sampled clearance, not 32 drivers. The observing client measured a rising mech over the opaque black sheet. The ground under it stayed opaque.
 
-The starter and single leg both lean into the landing. I'd keep the current strength. During forward and sideways travel they dipped 3.46 and 3.50 studs and leaned 1.98° and 2.00°. Turning gave about 1.52 studs and 0.9°. All 31 sampled impacts leaned toward the planted foot. At one second after stopping there was at most 0.068 stud and 0.040° left. Both settled completely by 1.6 s. The hit blocks stayed put. The walk camera had zero shift and rotation in 1,191 frames. Charge still moved it.
+**Please fix the camera jump at the rim.** On three of ten rides the camera suddenly closed in while the eye was 9–11 studs below platform Home. Solo round 1 wide mech went 74 → 17 studs from the root, round 2 starter 75 → 11, Duo starter 75 → 17. The camera kept following the correct root. Check the default camera pulling in against the hidden ground and how `MechCamera` adopts its distance when a wall clears.
 
-- Hip and knee slide matched within 0.001 stud, peaking at 1.29. I saw no big tear. A separate geometric sweep found a small gap up to 0.142 stud at the JunkLeg hip cleat. I'll account for it in the art.
-- All 11 fist strokes stayed connected within 0.001 stud. A ray hit a frame at 50 studs/s. It detached with its block and rejoined the moving body on repair for 200 test Scrap. No measurable mount error.
-- **Please attach the charge beam endpoint directly to the visible cannon.** All three beams referenced the right Terrain attachment, but the tip trailed the skin. Over 344 samples the error was 0.85 stud median, 1.56 max after physics. Even before simulation it peaked at 1.18. Try a temporary attachment on SkinJoint.Part1 at local (0, 0, −Size.Z/2), cleaned up with the effect. I'll recheck tip error while moving.
-- **Performance regressed.** Compared e75de63 with ee68941 at 1365×768 in two isolated Studio clients run separately, same 32 moving 40-part builds at 60 studs/s. All 32 in view. With profiling off, the 12-second runs were 42.1 → 73.3 ms median, 56.3 → 84.1 ms p95. Camera shift stayed zero. I left the 60 fps cap in place. Both runs were well below it. The profiler-on repeats gave 40.9 → 72.6 ms median, but no usable scope trace. Please isolate the cost of the 1,216 mounts and 32 moving body welds before tuning the animation. This test used the current plain models, separately from the eight Blender samples.
+**The start of every break hitched.** Server peak frames 632, 641, 623, 617, 569 ms. Normal two-player launch server frames were 17 ms median, under 20 ms peak. For 32 staged mechs the launch took 15.12 s, server p95 64 ms, peak 113 ms. Two local clients shared the desktop. Their launch frames were about 67 ms median, so these aren't standalone device numbers.
 
-### 32 and 34. Next checks
+**Please spread the layout change across frames before I increase the slot count.** In a separate two-client test I ran the server calls in isolation. Three `LiftSites.find` calls took 685–752 ms in total per call, yielding with no frame over 20 ms and finding 356–377 sites. `Launch.reset` took 1.9–2.3 ms. Three `ArenaRotation.prepareBreak` calls blocked for 387–434 ms, with peak frames of 552–602 ms. Detaching the old 16 modules as one model alone took 134–143 ms and parenting the new model took 72 ms, before engine work the following frame. Can we stage and replace a few slots at a time during the break, then survey after the last swap? I'll compare the same sequence at 16 and 32.
 
-I have #237 and #238. After the lifts I'll repeat the in-place A06 turn, including CENTER, and test the moving and cloaked meshes at 250 and 225. The #238 level-two rule still drops the three Junk foot paint meshes at 800 in an offline check of the actual Blender bounds.
+**Old holes.** Across all 59 old locations, 17,051 ground samples had no gaps, from −0.05 to 0.00 studs. Each Solo patch matches one adjacent color. The other sides differ. I'll verify the seams visually and close these in the local copy. Please keep supporting the existing kits in the meantime.
+
+### 38 and 37. Next map checks
+
+I'm checking that upward thrust keeps the mech flying, the dome keeps mechs and shots inside and all five skies stay visible. Then I'll test the extra module slots locally, keeping varied elevation and alternate paths in the new modules. No change to shared Solo.
+
+### 31, 32 and 34. Follow-up
+
+I have the new bounce and charge beam code. I'll compare the three movement runs and recheck the tip. The A06 in-place turn is queued. #242 passed all 80 offline distance changes across the eight Blender samples. Both legs kept all 12 of their base meshes at 800. Moving and cloaked checks are pending. I'm testing the cheaper leg and cannon before making more.
 
 ### 35. Export check on all eight samples
 
@@ -200,7 +207,7 @@ ok   parts/JunkWheel.glb: 1988 triangles, 5 meshes
 
 Repeating the first and third cases gave 55.1 and 20.9 ms. Four additional short MicroProfiler captures per case put the median in 53.9–55.4 and 20.5–21.8 ms respectively. The 40-leg case uses 3,840 moving joints. Its timings come from PreRender because those profiler buffers had no complete frames. These desktop results miss 60 fps and the normal fight exceeds one million triangles even before scenery. No physical phone result yet.
 
-**Please preserve each leg section at 800 studs.** I'll work on cheaper distant silhouettes. For this mix, allowing 300k for the map leaves about 8,400 triangles per distant mech after eight full-detail rigs. The current bases use about 27,200 each.
+**Distant shapes.** I'll work on cheaper distant silhouettes. For this mix, allowing 300k for the map leaves about 8,400 triangles per distant mech after eight full-detail rigs. The current bases use about 27,200 each.
 
 ### 29 and 2. Local checks completed
 
