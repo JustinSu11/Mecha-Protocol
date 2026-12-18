@@ -1,5 +1,5 @@
 --!strict
--- A plain tablet until the real screen is designed: the weekly leaderboard and the build archive.
+-- The yard tablet: the weekly leaderboard and the build archive.
 -- Opens on foot or from the builder. Leaderboard builds are view only; copying only works through the archive.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -10,8 +10,10 @@ local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
 local PartBlock = require(Shared:WaitForChild("PartBlock"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local UiText = require(Shared:WaitForChild("UiText"))
 local Draft = require(script.Parent:WaitForChild("Draft"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local Ui = require(script.Parent:WaitForChild("Ui"))
 
 local Tablet = {}
 
@@ -32,19 +34,21 @@ function Tablet.close()
 	end
 end
 
-local DARK = Color3.fromRGB(25, 25, 30)
-local PICKED = Color3.fromRGB(190, 120, 40)
-local REPORT = "Report the name or shape"
-local REPORT_AGAIN = "Tap again to report it"
+local REPORT = "REPORT THE NAME OR SHAPE"
+local REPORT_AGAIN = "TAP AGAIN TO REPORT IT"
+-- How tall the row of tabs is, and the gap under it, in pixels.
+local TABS_HEIGHT, GAP = 36, 8
 -- An open list is read again after this many seconds, unless the player is looking at a row.
 local REFRESH_AFTER = 300
 -- Below this width, in pixels, the open button joins the menu at the left.
 local NARROW = 500
 local MOVEMENT_NAMES = { Leg = "legs", Wheel = "wheels", Track = "tracks", HoverPad = "hover pads" }
 
--- One line in the list, from the leaderboard or the archive.
+-- One line in the list, from the leaderboard or the archive. `detail` and `value` are the smaller texts of its row.
 type Item = {
 	title: string,
+	detail: string,
+	value: string,
 	owner: number,
 	ownerName: string,
 	build: BuildRules.Build?,
@@ -54,28 +58,6 @@ type Item = {
 	uploads: number,
 	fromBoard: boolean,
 }
-
-local function button(parent: Instance, text: string): TextButton
-	local made = Instance.new("TextButton")
-	made.Size = UDim2.new(1, 0, 0, 40)
-	made.BackgroundColor3 = DARK
-	made.TextColor3 = Color3.new(1, 1, 1)
-	made.Font = Enum.Font.GothamBold
-	made.TextSize = 15
-	made.TextWrapped = true
-	made.Text = text
-	made.Parent = parent
-	return made
-end
-
-local function list(parent: Instance, horizontal: boolean): UIListLayout
-	local layout = Instance.new("UIListLayout")
-	layout.FillDirection = if horizontal then Enum.FillDirection.Horizontal else Enum.FillDirection.Vertical
-	layout.Padding = UDim.new(0, 6)
-	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.Parent = parent
-	return layout
-end
 
 local function field(data: { [string]: unknown }, name: string): number
 	local value = data[name]
@@ -100,11 +82,16 @@ local function readItems(raw: unknown, fromBoard: boolean): { Item }
 		local entry = item :: { [string]: unknown }
 		local ownerName = text(entry, "ownerName")
 		local slot = if fromBoard then entry.archived else entry.slot
-		local note = if entry.hidden == true then "  Hidden after reports" else ""
+		local copies = field(entry, "copies")
 		table.insert(items, {
-			title = if fromBoard
-				then `#{field(entry, "rank")}  {ownerName}  {field(entry, "score")}`
-				else `{text(entry, "name")} by {ownerName}  ({field(entry, "copies")} copies){note}`,
+			title = if fromBoard then `#{field(entry, "rank")}  {ownerName}` else text(entry, "name"),
+			detail = if fromBoard
+				then "Score this week"
+				elseif entry.hidden == true then `by {ownerName}. Hidden after reports`
+				else `by {ownerName}`,
+			value = if fromBoard
+				then UiText.number(field(entry, "score"))
+				else `{UiText.number(copies)} {if copies == 1 then "copy" else "copies"}`,
 			id = text(entry, "id"),
 			owner = field(entry, "owner"),
 			ownerName = ownerName,
@@ -125,11 +112,11 @@ local function partList(build: BuildRules.Build): string
 	local lines: { string } = {}
 	for id, count in counts do
 		local part = Parts.list[id]
-		table.insert(lines, `{count} x {if part then part.name else id}`)
+		table.insert(lines, UiText.escape(`{count} x {if part then part.name else id}`))
 	end
 	table.sort(lines)
 	local power = BuildRules.power(build)
-	return `Power {power}, {Brackets.of(power)} bracket\n` .. table.concat(lines, "\n")
+	return `<b>Power {UiText.number(power)}, {Brackets.of(power)} bracket</b>\n` .. table.concat(lines, "\n")
 end
 
 local function show(view: ViewportFrame, build: BuildRules.Build?): Model?
@@ -175,7 +162,7 @@ function Tablet.start()
 		return worked == true, answer
 	end
 
-	local openButton = button(gui, "Tablet")
+	local openButton = HangarMenu.edgeButton(gui, "TABLET")
 	-- On an upright phone, the match timer needs the whole width at the top. This is the row below the menu.
 	local function placeButton()
 		local isNarrow = gui.AbsoluteSize.X < NARROW
@@ -186,86 +173,65 @@ function Tablet.start()
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeButton)
 	placeButton()
 
-	local panel = Instance.new("Frame")
+	-- Taps that miss a button never reach the builder behind it, because a window takes them.
+	local window = Ui.window(gui, "Yard tablet")
+	local panel = window.frame
 	panel.AnchorPoint = Vector2.new(0.5, 0.5)
 	panel.Position = UDim2.fromScale(0.5, 0.5)
 	panel.Size = UDim2.fromScale(0.95, 0.9)
-	panel.BackgroundColor3 = Color3.fromRGB(12, 12, 16)
 	panel.Visible = false
-	-- Taps that miss a button never reach the builder behind it.
-	panel.Active = true
-	panel.Parent = gui
 	local limit = Instance.new("UISizeConstraint")
 	limit.MaxSize = Vector2.new(900, 560)
 	limit.Parent = panel
-	local padding = Instance.new("UIPadding")
-	padding.PaddingTop = UDim.new(0, 8)
-	padding.PaddingBottom = UDim.new(0, 8)
-	padding.PaddingLeft = UDim.new(0, 8)
-	padding.PaddingRight = UDim.new(0, 8)
-	padding.Parent = panel
+	Ui.pad(window.body, GAP)
 
 	local tabs = Instance.new("Frame")
-	tabs.Size = UDim2.new(1, 0, 0, 40)
+	tabs.Size = UDim2.new(1, 0, 0, TABS_HEIGHT)
 	tabs.BackgroundTransparency = 1
-	tabs.Parent = panel
-	list(tabs, true)
+	tabs.Parent = window.body
 
-	local rows = Instance.new("ScrollingFrame")
-	rows.Position = UDim2.fromOffset(0, 48)
-	rows.Size = UDim2.new(0.55, -6, 1, -48)
-	rows.BackgroundTransparency = 1
-	rows.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	rows.CanvasSize = UDim2.new()
-	rows.Parent = panel
-	list(rows, false)
+	local top = TABS_HEIGHT + GAP
+	local rows = Ui.scroll(window.body, 6, 1)
+	rows.Position = UDim2.fromOffset(0, top)
+	rows.Size = UDim2.new(0.55, -GAP, 1, -top)
 
-	local filterButton = button(panel, "")
-	filterButton.Position = UDim2.fromOffset(0, 48)
-	filterButton.Size = UDim2.new(0.55, -6, 0, 40)
+	local filterButton = Ui.button(window.body, "")
+	filterButton.Position = UDim2.fromOffset(0, top)
+	filterButton.Size = UDim2.new(0.55, -GAP, 0, 36)
+	filterButton.TextSize = 15
 
-	local side = Instance.new("ScrollingFrame")
+	local side = Ui.scroll(window.body, 6, 1)
 	side.AnchorPoint = Vector2.new(1, 0)
-	side.Position = UDim2.new(1, 0, 0, 48)
-	side.Size = UDim2.new(0.45, 0, 1, -48)
-	side.BackgroundTransparency = 1
-	side.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	side.CanvasSize = UDim2.new()
-	side.Parent = panel
-	list(side, false)
+	side.Position = UDim2.new(1, 0, 0, top)
+	side.Size = UDim2.new(0.45, 0, 1, -top)
 	local view = Instance.new("ViewportFrame")
 	view.Size = UDim2.new(1, 0, 0, 200)
-	view.BackgroundColor3 = DARK
+	view.BackgroundColor3 = Ui.colors.ink
+	view.BorderSizePixel = 0
 	view.LayoutOrder = 1
+	Ui.stroke(view)
 	view.Parent = side
-	local status = Instance.new("TextLabel")
-	status.Size = UDim2.fromScale(1, 0)
-	status.AutomaticSize = Enum.AutomaticSize.Y
-	status.BackgroundTransparency = 1
-	status.TextColor3 = Color3.new(1, 1, 1)
-	status.Font = Enum.Font.Gotham
-	status.TextSize = 14
-	status.TextWrapped = true
-	status.TextXAlignment = Enum.TextXAlignment.Left
-	status.TextYAlignment = Enum.TextYAlignment.Top
-	status.Text = ""
-	status.LayoutOrder = 2
-	status.Parent = side
-	local action = button(side, "")
-	action.LayoutOrder = 3
-	local reportButton = button(side, "")
-	reportButton.LayoutOrder = 6
+	-- What the tablet says about the picked build. It reads tags, so players' own words are made safe first.
+	local status = Ui.card(side, 2)
+	local action = Ui.button(side, "", 3)
+	Ui.tint(action, "Hot")
+	local reportButton = Ui.button(side, "", 6)
+	reportButton.TextSize = 15
 	local nameBox = Instance.new("TextBox")
 	nameBox.Size = UDim2.new(1, 0, 0, 40)
-	nameBox.BackgroundColor3 = Color3.fromRGB(40, 40, 48)
-	nameBox.TextColor3 = Color3.new(1, 1, 1)
+	nameBox.BackgroundColor3 = Ui.colors.ink
+	nameBox.BorderSizePixel = 0
+	nameBox.FontFace = Ui.fonts.strong
+	nameBox.TextSize = 16
+	nameBox.TextColor3 = Ui.colors.bone
+	nameBox.PlaceholderColor3 = Ui.colors.dim
 	nameBox.PlaceholderText = `Name your build (up to {Archive.NAME_LENGTH} letters)`
 	nameBox.Text = ""
 	nameBox.ClearTextOnFocus = false
 	nameBox.LayoutOrder = 4
+	Ui.stroke(nameBox, Ui.colors.rust)
 	nameBox.Parent = side
-	local uploadButton = button(side, "Upload my saved build")
-	uploadButton.LayoutOrder = 5
+	local uploadButton = Ui.button(side, "UPLOAD MY SAVED BUILD", 5)
 
 	local tab = "board"
 	local items: { Item } = {}
@@ -299,10 +265,10 @@ function Tablet.start()
 	-- Only the two archive lists have a filter. The rows move up where there is none.
 	local function showFilter(visible: boolean)
 		filterButton.Visible = visible
-		filterButton.Text = `Moves on: {if movement then MOVEMENT_NAMES[movement] else "anything"}`
-		local top = if visible then 92 else 48
-		rows.Position = UDim2.fromOffset(0, top)
-		rows.Size = UDim2.new(0.55, -6, 1, -top)
+		filterButton.Text = string.upper(`Moves on: {if movement then MOVEMENT_NAMES[movement] else "anything"}`)
+		local listTop = if visible then top + 36 + GAP else top
+		rows.Position = UDim2.fromOffset(0, listTop)
+		rows.Size = UDim2.new(0.55, -GAP, 1, -listTop)
 	end
 
 	local function pick(item: Item?)
@@ -311,29 +277,32 @@ function Tablet.start()
 		action.Visible = false
 		reportButton.Visible = item ~= nil and item.slot ~= nil and not item.fromBoard and item.owner ~= player.UserId
 		reportButton.Text = REPORT
+		Ui.tint(reportButton, "Plain")
 		if not item then
 			status.Text = if listed == 0 then "Nothing here yet." else "Pick a row to see the build."
 			return
 		end
-		local lines = { item.title }
+		local heading = `<font size="19"><b>{UiText.escape(item.title)}</b></font>`
+		local lines = { heading, UiText.escape(`{item.detail}{if item.fromBoard then ":" else ","} {item.value}`) }
 		table.insert(lines, if item.build then partList(item.build) else "No ranked build this week.")
 		status.Text = table.concat(lines, "\n")
 		if item.owner == player.UserId and not item.fromBoard and item.slot then
-			action.Text, action.Visible = "Remove from the archive", true
+			action.Text, action.Visible = "REMOVE FROM THE ARCHIVE", true
 		elseif item.slot then
-			action.Text, action.Visible = if item.fromBoard then "Copy from archive" else "Copy", true
+			action.Text, action.Visible = if item.fromBoard then "COPY FROM ARCHIVE" else "COPY THIS BUILD", true
 		elseif item.fromBoard and item.uploads > 0 then
-			action.Text, action.Visible = "See their archive", true
+			action.Text, action.Visible = "SEE THEIR ARCHIVE", true
 		end
 	end
 
+	-- The rows on screen, by their button.
+	local shown: { [TextButton]: Ui.Row } = {}
 	local function fill(newItems: { Item })
 		items = newItems
-		for _, child in rows:GetChildren() do
-			if child:IsA("TextButton") then
-				child:Destroy()
-			end
+		for made in shown do
+			made:Destroy()
 		end
+		table.clear(shown)
 		listed = 0
 		local wanted = if filterButton.Visible then movement else nil
 		for order, item in items do
@@ -341,16 +310,18 @@ function Tablet.start()
 				continue
 			end
 			listed += 1
-			local row = button(rows, item.title)
-			row.LayoutOrder = order
-			row.TextXAlignment = Enum.TextXAlignment.Left
-			row.Activated:Connect(function()
-				for _, other in rows:GetChildren() do
-					if other:IsA("TextButton") then
-						other.BackgroundColor3 = DARK
-					end
+			local row = Ui.row(rows, order)
+			Ui.fillRow(row, item.title, item.detail, item.value)
+			-- The top three of the week stand out.
+			local isTop = item.fromBoard and order <= 3
+			row.stripe.BackgroundColor3 = if isTop then Ui.colors.hazard else Ui.colors.line
+			row.title.TextColor3 = if isTop then Ui.colors.hazard else Ui.colors.bone
+			shown[row.button] = row
+			row.button.Activated:Connect(function()
+				for _, other in shown do
+					Ui.pickRow(other, false)
 				end
-				row.BackgroundColor3 = PICKED
+				Ui.pickRow(row, true)
 				pick(item)
 			end)
 		end
@@ -370,7 +341,7 @@ function Tablet.start()
 		-- Counted from here, so the server's own copy of the list is older than this and gets read again too.
 		loadedAt = os.clock()
 		if not worked then
-			status.Text = if type(answer) == "string" then answer else "Something went wrong."
+			status.Text = if type(answer) == "string" then UiText.escape(answer) else "Something went wrong."
 			return
 		end
 		local first = ...
@@ -394,7 +365,7 @@ function Tablet.start()
 		local worked, answer = ask(...)
 		busy = false
 		if not worked then
-			status.Text = if type(answer) == "string" then answer else failed
+			status.Text = if type(answer) == "string" then UiText.escape(answer) else failed
 		elseif tab == "mine" then
 			fill(readItems(answer, false))
 		end
@@ -408,7 +379,7 @@ function Tablet.start()
 		end
 		tab = name
 		for other, item in tabButtons do
-			item.BackgroundColor3 = if other == name then PICKED else DARK
+			Ui.tint(item, if other == name then "Hot" else "Plain")
 		end
 		showFilter(name == "copies" or name == "newest")
 		nameBox.Visible = name == "mine"
@@ -421,25 +392,23 @@ function Tablet.start()
 			load("browse", name)
 		end
 	end
-	for order, entry in
-		{
-			{ "board", "This week" },
-			{ "copies", "Most copied" },
-			{ "newest", "Newest" },
-			{ "mine", "My uploads" },
-		}
-	do
-		local item = button(tabs, entry[2])
-		item.Size = UDim2.fromScale(0.18, 1)
-		item.LayoutOrder = order
+	local tabNames = {
+		{ "board", "THIS WEEK" },
+		{ "copies", "MOST COPIED" },
+		{ "newest", "NEWEST" },
+		{ "mine", "MY UPLOADS" },
+	}
+	for order, entry in tabNames do
+		local item = Ui.button(tabs, entry[2])
+		item.Position = UDim2.new((order - 1) / #tabNames, 1, 0, 0)
+		item.Size = UDim2.new(1 / #tabNames, -2, 1, 0)
+		item.TextSize = 14
 		tabButtons[entry[1]] = item
 		item.Activated:Connect(function()
 			openTab(entry[1])
 		end)
 	end
-	local closeButton = button(tabs, "Close")
-	closeButton.Size = UDim2.fromScale(0.18, 1)
-	closeButton.LayoutOrder = 10
+	local closeButton = window.close
 
 	action.Activated:Connect(function()
 		local item = picked
@@ -471,13 +440,13 @@ function Tablet.start()
 				status.Text = "Copied. Open the builder at your dock to finish it. "
 					.. "Gray parts are ones you don't own yet."
 			else
-				status.Text = if type(answer) == "string" then answer else "Couldn't copy it."
+				status.Text = if type(answer) == "string" then UiText.escape(answer) else "Couldn't copy it."
 			end
 		elseif item.fromBoard then
 			tab, theirs = "theirs", item.owner
 			showFilter(false)
 			for _, other in tabButtons do
-				other.BackgroundColor3 = DARK
+				Ui.tint(other, "Plain")
 			end
 			load("uploads", item.owner)
 		end
@@ -489,6 +458,7 @@ function Tablet.start()
 		end
 		if reportButton.Text ~= REPORT_AGAIN then
 			reportButton.Text = REPORT_AGAIN
+			Ui.tint(reportButton, "Danger")
 			return
 		end
 		busy = true
@@ -498,7 +468,7 @@ function Tablet.start()
 			drop(item)
 			status.Text = "Thanks, your report was sent."
 		else
-			status.Text = if type(answer) == "string" then answer else "Couldn't send the report."
+			status.Text = if type(answer) == "string" then UiText.escape(answer) else "Couldn't send the report."
 		end
 	end)
 	uploadButton.Activated:Connect(function()
@@ -523,6 +493,7 @@ function Tablet.start()
 	end)
 	openButton.Activated:Connect(function()
 		panel.Visible = true
+		Ui.pop(panel)
 		openTab(if tab == "theirs" then "board" else tab)
 	end)
 	closeButton.Activated:Connect(close)
@@ -531,6 +502,7 @@ function Tablet.start()
 		giveBuilder = copied
 		session += 1
 		panel.Visible = true
+		Ui.pop(panel)
 		openTab("copies")
 	end
 

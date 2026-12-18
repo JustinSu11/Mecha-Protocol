@@ -69,6 +69,7 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 - **The match HUD, alerts, crosshair, Leave mech button and spectator bar** have the new look too. The HUD is a plate with one colored line per fact, a bar under the Power line with a mark at 25%, and a bar under the level line. The words are the same as before, and the type is narrower than it was, so the widths you measured should only have gone down.
 - **Heights are the risk.** On phones the heading is 19 px and the other lines 17 px, which should make the plate about as tall as before, but I could not measure it. Please repeat your two tightest checks on the A06 on its side: the alert with 20 capital Ws in practice, and the four-line match results. Tell me how many pixels the alert clears the crosshair by now.
 - Please also check that the bars are as wide as the text above them, that the rust edge at the left of the plate is as tall as the plate, and that the red cross of the crosshair is centered on the aim spot.
+- **The tablet** is now a window with the same heading and hazard tape, four tabs across the top, rows with a name, the uploader and the copies or score, and a text box at the right that names the picked build. The top three of the week are yellow. Please check both columns on the A06 upright, where they are narrowest, and that a build name with `<` or `&` in it shows as typed.
 
 ### Waiting for a person
 
