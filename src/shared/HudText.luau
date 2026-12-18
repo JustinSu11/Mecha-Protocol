@@ -234,8 +234,8 @@ function HudText.shortWinner(winner: string): string
 	return if #names > 1 then `{names[1]}'s squad` else winner
 end
 
--- The first line, the Power limit and a weekly reward if they would show now, and the practice shield. Match results get four lines.
--- For small screens.
+-- For small screens: the first line, the Power limit and a weekly reward if they would show now, and the practice
+-- shield. Match results get four lines.
 function HudText.compactLines(state: State): { Line }
 	if state.phase == "End" then
 		return shortResults(state)

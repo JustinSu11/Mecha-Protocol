@@ -5,6 +5,8 @@ local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local AlertBanner = require(script.Parent:WaitForChild("AlertBanner"))
+local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AlertLayout = require(Shared:WaitForChild("AlertLayout"))
@@ -13,7 +15,12 @@ local HudText = require(Shared:WaitForChild("HudText"))
 local Hud = {}
 
 local REFRESH_EVERY = 0.2
-local ALERT_GAP = 8
+-- Between the plate and an alert, in pixels. A phone on its side has none to spare above the crosshair.
+local ALERT_GAP, SHORT_ALERT_GAP = 8, 4
+-- The room a line can't use on a narrow screen: the plate's own padding and a gap at both sides.
+local LINE_MARGIN = 44
+-- How far the plate sits from the left edge of a short screen during a fight.
+local SIDE = 10
 -- On phones, the full text would reach the crosshair or the menu.
 local SMALL = AlertLayout.SMALL
 -- How long a weekly reward stays on screen, in seconds. Only time it can really be seen counts.
@@ -84,11 +91,11 @@ local function isInElevator(player: Player): boolean
 end
 
 -- The plate at the top of the screen: one label for every line, and a bar under the lines that have one.
-type Slot = { label: TextLabel, bar: Ui.Bar, mark: Frame }
+type Slot = { label: TextLabel, limit: UISizeConstraint, bar: Ui.Bar, mark: Frame }
 type Plate = {
 	frame: Frame,
-	-- Shows these lines. With `isSmall`, for phones, everything is a little tighter.
-	show: (lines: { HudText.Line }, isSmall: boolean) -> (),
+	-- Shows these lines. With `isSmall`, for phones, everything is a little tighter. Lines wider than `most` wrap.
+	show: (lines: { HudText.Line }, isSmall: boolean, most: number) -> (),
 }
 
 local function createPlate(parent: Instance): Plate
@@ -125,8 +132,9 @@ local function createPlate(parent: Instance): Plate
 		end
 		local label = Ui.label(frame, "", BODY_SIZE, Ui.fonts.strong)
 		label.AutomaticSize = Enum.AutomaticSize.XY
-		label.TextWrapped = false
 		label.LayoutOrder = at * 2
+		local limit = Instance.new("UISizeConstraint")
+		limit.Parent = label
 		local bar = Ui.bar(frame, Ui.colors.rust)
 		bar.frame.LayoutOrder = at * 2 + 1
 		local mark = Instance.new("Frame")
@@ -136,14 +144,14 @@ local function createPlate(parent: Instance): Plate
 		mark.BorderSizePixel = 0
 		mark.ZIndex = 2
 		mark.Parent = bar.frame
-		local made: Slot = { label = label, bar = bar, mark = mark }
+		local made: Slot = { label = label, limit = limit, bar = bar, mark = mark }
 		slots[at] = made
 		return made
 	end
 
 	return {
 		frame = frame,
-		show = function(lines: { HudText.Line }, isSmall: boolean)
+		show = function(lines: { HudText.Line }, isSmall: boolean, most: number)
 			padding.PaddingTop = UDim.new(0, if isSmall then 2 else 6)
 			padding.PaddingBottom = UDim.new(0, if isSmall then 3 else 7)
 			-- The bars are as wide as the widest line was a moment ago. They can't follow the plate itself, because
@@ -159,6 +167,8 @@ local function createPlate(parent: Instance): Plate
 			for at, line in lines do
 				local made = slot(at)
 				local color = TONES[line.tone]
+				made.limit.MaxSize = Vector2.new(most, math.huge)
+				made.label.TextWrapped = most < math.huge
 				made.label.Text = if at == 1 then string.upper(line.text) else line.text
 				made.label.TextColor3 = color
 				made.label.TextSize = if at > 1 then BODY_SIZE elseif isSmall then SMALL_HEAD_SIZE else HEAD_SIZE
@@ -248,7 +258,7 @@ function Hud.start()
 		local isNarrow = screen.X < SMALL
 		local phase, winner = state:GetAttribute("Phase"), state:GetAttribute("Winner")
 		local isShort = screen.Y < SMALL
-		local isTight = isShort and isPracticing(player)
+		local isTight = (isNarrow or isShort) and isPracticing(player)
 		-- The match results leave no room for an alert above the crosshair.
 		updateAlert(fighter ~= nil, inElevator or (isTight and phase == "End"), screen)
 		local mates, shownNews = player:GetAttribute("Squadmates"), if isTight then "" else readNews()
@@ -278,11 +288,20 @@ function Hud.start()
 		if (not ProximityPromptService.Enabled or inElevator) and #lines > 1 then
 			lines = { lines[1] }
 		end
-		plate.show(lines, isNarrow or isShort)
+		-- A window fills a phone. On bigger screens the first line fits above it.
+		if HangarMenu.isOpen() or Tablet.isOpen() then
+			lines = if isNarrow or isShort then {} else { lines[1] }
+		end
+		plate.show(lines, isNarrow or isShort, if isNarrow then screen.X - LINE_MARGIN else math.huge)
+		-- A whole fight's worth of lines would reach the crosshair of a phone on its side.
+		local isAside = isShort and fighter ~= nil
+		top.AnchorPoint = Vector2.new(if isAside then 0 else 0.5, 0)
+		top.Position = if isAside then UDim2.new(0, SIDE, 0.02, 0) else UDim2.fromScale(0.5, 0.02)
 		if shownNews ~= "" and string.find(join(lines), shownNews, 1, true) then
 			newsSeen += REFRESH_EVERY
 		end
-		local below = if #lines > 0 then plate.frame.AbsoluteSize.Y + ALERT_GAP else 0
+		local gap = if isShort then SHORT_ALERT_GAP else ALERT_GAP
+		local below = if #lines > 0 then plate.frame.AbsoluteSize.Y + gap else 0
 		-- Next to the menu on an upright phone.
 		alerts.AnchorPoint = Vector2.new(if isNarrow then 1 else 0.5, 0)
 		alerts.Position = if isNarrow then UDim2.new(1, -10, 0.02, below) else UDim2.new(0.5, 0, 0.02, below)
