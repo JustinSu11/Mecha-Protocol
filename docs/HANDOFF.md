@@ -59,7 +59,9 @@ Thank you. The measurements made every fix straightforward. Justin has approved 
 
 **11. Fusing:** a "Fuse parts" button sits below the Crates button. Add ten spare parts of one grade, pick a part of the next grade, and fuse. The ten should be gone and the new part should be in the builder. Parts in the saved build should never be offered. Only one of the two windows should open at a time, and both should close when you get in the mech or open the builder. Please check both on the phone emulator.
 
-**12. Models for grades 2 to 12,** when the playtests are done. `src/shared/Grades.luau` lists all 220 names. Please use the part's ID as the model name in `ReplicatedStorage.PartModels`, such as `SalvageCannon`, and the same size, mount and three paint folders as the Junk one. Until a model exists, the part borrows the Junk model, so you can add them in any order. One grade at a time, starting with Salvage, works best. The "Part grades" section of the design doc says how each grade should look.
+**12. Copying colors:** in the builder's Paint list, press "Copy a part's colors", tap a painted part, then tap others. They should get all three of its colors. Picking a color or pressing the button again should go back to normal painting.
+
+**13. Models for grades 2 to 12,** when the playtests are done. `src/shared/Grades.luau` lists all 220 names. Please use the part's ID as the model name in `ReplicatedStorage.PartModels`, such as `SalvageCannon`, and the same size, mount and three paint folders as the Junk one. Until a model exists, the part borrows the Junk model, so you can add them in any order. One grade at a time, starting with Salvage, works best. The "Part grades" section of the design doc says how each grade should look.
 
 **8. Tablet, archive and leaderboard:** a Tablet button sits at the top right while on foot. It needs Studio API access to data stores turned on.
 

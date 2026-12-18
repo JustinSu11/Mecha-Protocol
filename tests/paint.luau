@@ -36,6 +36,13 @@ for index, placed in all do
 end
 assert(all[3].paint and all[3].paint[2] == 7, "Painting everything kept the other channels")
 
+-- Copying takes all three colors, or takes the paint off if the first part has none.
+local matched = BuildEdit.copyPaint(twice, 3, 4)
+assert(matched[4].paint and table.concat(matched[4].paint, " ") == "4 7 0" and matched[4].id == twice[4].id)
+assert(twice[4].paint == nil and BuildEdit.copyPaint(matched, 5, 4)[4].paint == nil)
+local again = BuildEdit.paint(matched, 4, 1, 9)
+assert(again[3].paint and again[3].paint[1] == 4, "Painting the copy changed the first part")
+
 -- Paint follows a part when others are removed, and survives being read back.
 local fewer = BuildEdit.remove(painted, 4)
 assert(fewer[3].id == "JunkLeg" and fewer[3].paint and fewer[3].paint[2] == 7)
@@ -44,4 +51,4 @@ assert(moved[5].id == "JunkCannon" and moved[5].paint and moved[5].paint[1] == 9
 local read = BuildRules.read(all)
 assert(read and read[3].paint and table.concat(read[3].paint, " ") == "0 7 5")
 assert(#BuildRules.problems(all, StarterKit.owned) == 0, "Paint never makes a mech invalid")
-print("ok: the palette, bad coats, painting one part or all, and keeping paint through edits")
+print("ok: the palette, bad coats, painting one part or all, copying colors and keeping paint through edits")
