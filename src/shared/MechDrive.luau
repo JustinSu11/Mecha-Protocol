@@ -57,6 +57,11 @@ local function groundBelow(mech: Model, root: BasePart, height: number): number?
 	return if hit then root.Position.Y - hit.Position.Y else nil
 end
 
+-- Whether a mech has ground under its feet. Its legs use this to know when to step and when it lands.
+function MechDrive.grounded(mech: Model, root: BasePart): boolean
+	return groundBelow(mech, root, number(mech, "Height") + CLEARANCE) ~= nil
+end
+
 -- Returns true while thrusters spin the mech, when steering can't turn it.
 local function spinStep(
 	mech: Model,
