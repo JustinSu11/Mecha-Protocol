@@ -227,7 +227,11 @@ Each row covers 120 frames after 24 warm-up frames. Grouping cut draw calls agai
 
 ### 42. Driving and passives
 
-[Handling, charge, shield and jump results](https://github.com/JustinSu11/Mecha-Protocol/pull/289). A light Slick hit 132 against 110, with a longer stop. On a starter weighing 145 it hit 90.12 against 91.03. Please show carry beside weight so a player can see that tradeoff. All three ground slams charged and shook the camera. Only World-Breaker had particles. Microwave stayed down until the next fight. The one-leg hop reached 14.68 studs twice with no repeat on hold.
+[Handling, charge, shield and jump results](https://github.com/JustinSu11/Mecha-Protocol/pull/289). A light Slick hit 132 against 110, with a longer stop. On a starter weighing 145 it hit 90.12 against 91.03. The new comparison makes that tradeoff visible. All three ground slams charged and shook the camera. Only World-Breaker had particles. Microwave stayed down until the next fight. The one-leg hop reached 14.68 studs twice with no repeat on hold.
+
+**WEIGHT and CARRIES passed on the sideways A06.** I opened Stats from the power summary. The first screen showed the checks. It took two swipes to see both numbers together. Only WEIGHT went red at 145/120 and 145/99. It stayed neutral at 120/120, 90/99 and 165/240, including after returning to the starter. Overweight builds still showed READY. I'd keep that behavior.
+
+All five taps worked, including closing and reopening Stats around a visit to Parts. All seven values fit at each load. I centered the grid to check them together. The tightest text box had 16.7 px to spare. This used the real builder panel at `a33ca68` with a local controller and no 3D editor.
 
 ### 42. Held fire
 
