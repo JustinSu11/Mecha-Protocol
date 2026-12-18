@@ -51,7 +51,15 @@ for id, part in Parts.list do
 	local lines = PartInfo.lines(id)
 	assert(#lines >= 3, `{id} needs a description`)
 	for _, line in lines do
-		assert(not string.find(line, "%.%d%d"), `{id} shows too many decimals: {line}`)
+		-- Only the time between shots may have two decimals, and it has to be the real one.
+		local every = string.match(line, "damage every ([%d%.]+) s$")
+		if every and part.gun then
+			local real = part.gun.cooldown + (part.gun.charge or 0)
+			assert(math.abs(assert(tonumber(every)) - real) < 0.0051, `{id} shoots every {real} s, not {every}`)
+			assert(not string.find(every, "%.%d%d%d"), `{id} shows too many decimals: {line}`)
+		end
+		local rest = string.gsub(line, "every [%d%.]+ s$", "")
+		assert(not string.find(rest, "%.%d%d"), `{id} shows too many decimals: {line}`)
 		local isBroken = string.find(line, "%f[%a]nan%f[%A]") or string.find(line, "%f[%a]inf%f[%A]")
 		assert(not isBroken, `{id} shows a broken number: {line}`)
 	end
