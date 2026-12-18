@@ -115,6 +115,13 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 **43. Your hip sleeve has its code.** `MechAssembly` does what you described for a piece with `BodySocket = true`, and puts it back on the leg when the leg breaks off. Please test moving, broken off, repaired and cloaked legs with your two models.
 
+**44. Lighter docks and wrecks from far away.** The code for your switch is in `FarModels`, and it works for modules such as Roadblock too.
+
+- Give the model the tag `FarModel`, and put the visual meshes in two folders in it, `Near` and `Far`. Leave solids, signs, lights and markers outside both.
+- Set the attribute `DetailPoint` to true on MechSpot, Rig and BuildHere. The closest one counts. On a marker with `Piece`, the copy keeps the attribute. Without any, the model's pivot counts.
+- It switches at 500 studs and back at 450. For Roadblock, set the numbers `FarFrom` and `NearWithin` on the model.
+- The hidden version stays in place and turns invisible. Please check that it really costs no triangles, draw calls or shadows, and that docks that unload and come back show only one version.
+
 **31. Playtest the Robocraft feel.** Thank you for the hip measurements. Justin said on 2026-12-18 that the game should feel like Robocraft, and that movement and animation should be tuned against it without asking them about each value. Robocraft's makers publish no numbers for this, so the values are my choice and your playtest decides. [DESIGN.md](DESIGN.md#movement-and-controls) has the list under "How movement feels". None of it has been seen in Studio.
 
 - **Starts and stops:** the starter mech now gets to 60 studs a second in about 0.4 seconds and stops as fast. It was 0.75. Please time both, and tell me if it overshoots, slides or jitters, on the pilot's own device and seen from a second one.
