@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 local MechDrive = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MechDrive"))
 
 local MechCamera = require(script.Parent:WaitForChild("MechCamera"))
+local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
 
 local Pilot = {}
@@ -59,7 +60,7 @@ local function bindRepair()
 		return Enum.ContextActionResult.Sink
 	end, true, Enum.KeyCode.R, Enum.KeyCode.ButtonX)
 	ContextActionService:SetTitle("Repair", "Repair")
-	ContextActionService:SetPosition("Repair", UDim2.fromOffset(26, 80))
+	TouchButtons.arrange()
 end
 
 local function pilot(mech: Model)
@@ -79,8 +80,7 @@ local function pilot(mech: Model)
 		return Enum.ContextActionResult.Sink
 	end, true, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL2)
 	ContextActionService:SetTitle("Boost", "Boost")
-	-- Roblox's own spots for these buttons run off a phone's screen and cover Jump.
-	ContextActionService:SetPosition("Boost", UDim2.fromOffset(26, 16))
+	TouchButtons.arrange()
 
 	local facing = root.CFrame.LookVector
 	local stepping = RunService.PreSimulation:Connect(function(seconds)

@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Barrel = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Barrel"))
+local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
 
 local Trigger = {}
 
@@ -63,7 +64,7 @@ function Trigger.arm(mech: Model)
 		return Enum.ContextActionResult.Sink
 	end, true, Enum.UserInputType.MouseButton1, Enum.KeyCode.ButtonR2)
 	ContextActionService:SetTitle("Fire", "Fire")
-	ContextActionService:SetPosition("Fire", UDim2.fromOffset(118, 16))
+	TouchButtons.arrange()
 
 	task.spawn(function()
 		while mech.Parent do
