@@ -97,6 +97,12 @@ Then please check in Studio: both other levels can be picked with a keyboard and
 - Put the IDs of all three places in `src/shared/GameConfig.luau`, as `placeId = 123` inside each level's entry, and open a PR. The elevator starts offering a level once it has an ID.
 - This covers creating the places, not opening the game to the public. Studio can't teleport, so the first real ride needs a private live server. Ask Danny before you publish for that.
 
+**14. Weekly rewards:** the top 50 of a finished week get crates the next time they join, and the top 3 get the title "Top of the Heap" over their heads for a week. It needs data stores, so please use your simulated ones:
+
+- Fill `Board_<last week>` with a tester in place 1, 4 and 11. They should get 1 Doomsday, 2 Warden and 1 Warden Crate, with a line on the HUD for 3 minutes.
+- Rejoining, or joining a second server, must not pay again. A failed board read must pay on the next check, 5 minutes later.
+- The title should stay after a respawn and be readable without covering the player's name.
+
 ### Waiting for a person
 
 - Robux prices for crates, parts and the reroll upgrade.

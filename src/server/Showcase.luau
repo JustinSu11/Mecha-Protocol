@@ -337,6 +337,22 @@ function Showcase.record(player: Player, score: number, build: BuildRules.Build)
 	end)
 end
 
+-- The last leaderboard week a player scored in, or nothing if they never did.
+function Showcase.lastScored(owner: number): number?
+	return personOf(owner).week
+end
+
+-- A player's place on the board of one week, or nothing if they aren't on it.
+function Showcase.placeIn(week: number, owner: number): number?
+	local page = top(`Board_{week}`, DataStoreService:GetOrderedDataStore(`Board_{week}`))
+	for place, item in each(page) do
+		if item.key == tostring(owner) then
+			return place
+		end
+	end
+	return nil
+end
+
 -- This week's top players, with the build each one last scored with.
 function Showcase.board(): { Row }
 	local week = Archive.week(os.time())

@@ -15,6 +15,7 @@ local function show(phase: string, timeLeft: number, isReady: boolean, alive: nu
 		earned = if isReady then { scrap = 110, xp = 220, crates = { "Warden" }, feats = { "Wins1" } } else nil,
 		bank = 340,
 		xp = 300,
+		news = if alive == 4 then "You finished #2" else "",
 	})
 end
 
@@ -25,6 +26,9 @@ assert(pause == `Next match in 2:35\n{squads}\n{progress}`)
 assert(show("Waiting", 0, true, 0) == "Waiting for more squads\n5 ready, 8 needed\nYour squad is ready")
 local withLee = show("Waiting", 0, true, 3)
 assert(withLee == "Waiting for more squads\n5 ready, 8 needed\nYour squad is ready\nSquad: you, Lee")
+assert(
+	show("Waiting", 0, true, 4) == "Waiting for more squads\n5 ready, 8 needed\nYour squad is ready\nYou finished #2"
+)
 assert(show("Countdown", 9, true, 0) == "Launching in 0:09\n5 ready, 8 needed\nYour squad is ready")
 assert(show("Launch", 15, true, 0) == "Reaching the arena in 0:15")
 assert(show("Fight", 360, true, 2) == "Time left 6:00\n2 squads alive")

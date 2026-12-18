@@ -22,6 +22,8 @@ export type Save = {
 	feats: { [string]: number },
 	achieved: { [string]: number },
 	market: Market,
+	-- The last leaderboard week this player was paid for. See WeeklyRewards.
+	paidWeek: number,
 }
 -- What the player bought from the Black Market on `day`, counted in days since 1970 UTC.
 export type Market = { day: number, bought: { [string]: number } }
@@ -33,8 +35,8 @@ export type Record = { save: Save, lock: Lock? }
 
 -- Version 2 added scrap and xp. Version 3 added paint to the parts of a build.
 -- Version 4 added level. Version 5 added crates and drops.
--- Version 6 added feats and achieved. Version 7 added market.
-local VERSION = 7
+-- Version 6 added feats and achieved. Version 7 added market. Version 8 added paidWeek.
+local VERSION = 8
 -- A server that crashed never releases its lock. After this many seconds without a refresh, it no longer counts.
 local LOCK_EXPIRES = 300
 
@@ -56,6 +58,7 @@ local function fresh(): Save
 		feats = {},
 		achieved = {},
 		market = { day = 0, bought = {} },
+		paidWeek = 0,
 	}
 end
 
@@ -122,6 +125,10 @@ local function readSave(raw: unknown): Save?
 	local feats = if version < 6 then {} else readCounts(data.feats)
 	local achieved = if version < 6 then {} else readCounts(data.achieved)
 	local market: Market? = if version < 7 then { day = 0, bought = {} } else readMarket(data.market)
+	local paidWeek = if version < 8 then 0 else data.paidWeek
+	if type(paidWeek) ~= "number" or not isCount(paidWeek) then
+		return nil
+	end
 	if not feats or not achieved or not market then
 		return nil
 	end
@@ -147,6 +154,7 @@ local function readSave(raw: unknown): Save?
 		feats = feats,
 		achieved = achieved,
 		market = market,
+		paidWeek = paidWeek,
 	}
 	for _, stored in builds :: { [unknown]: unknown } do
 		local build = BuildRules.read(stored)

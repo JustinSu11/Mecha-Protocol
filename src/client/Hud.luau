@@ -84,7 +84,7 @@ function Hud.start()
 		local fighter = readFighter(player)
 		updateAlert(fighter ~= nil)
 		local phase, winner = state:GetAttribute("Phase"), state:GetAttribute("Winner")
-		local mates = player:GetAttribute("Squadmates")
+		local mates, news = player:GetAttribute("Squadmates"), player:GetAttribute("WeekNews")
 		label.Text = HudText.format({
 			phase = if typeof(phase) == "string" then phase else "",
 			timeLeft = number(state, "TimeLeft"),
@@ -98,6 +98,7 @@ function Hud.start()
 			earned = readEarned(),
 			bank = number(player, "Scrap"),
 			xp = number(player, "XP"),
+			news = if typeof(news) == "string" then news else "",
 		})
 		-- The builder turns prompts off while it is open. The first line has the time. The rest would cover the mech.
 		if not ProximityPromptService.Enabled then

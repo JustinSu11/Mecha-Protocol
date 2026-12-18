@@ -1,0 +1,35 @@
+--!strict
+local Archive = require("../src/shared/Archive")
+local Crates = require("../src/shared/Crates")
+local WeeklyRewards = require("../src/shared/WeeklyRewards")
+
+-- Every place on the board gets something, and nobody below it does.
+local function given(place: number): string
+	local reward = WeeklyRewards.forPlace(place)
+	return if reward then `{reward.count} {reward.crate}` else "nothing"
+end
+assert(given(1) == "1 Doomsday" and given(3) == "1 Doomsday" and given(4) == "2 Warden" and given(10) == "2 Warden")
+assert(
+	given(11) == "1 Warden" and given(Archive.BOARD_SIZE) == "1 Warden" and given(Archive.BOARD_SIZE + 1) == "nothing"
+)
+for place = 1, Archive.BOARD_SIZE do
+	local reward = assert(WeeklyRewards.forPlace(place))
+	assert(Crates.list[reward.crate] and not Crates.list[reward.crate].paid)
+end
+assert(WeeklyRewards.hasTitle(3) and not WeeklyRewards.hasTitle(4))
+
+-- A week is only paid once its scores have settled. Monday 14 December 2026 00:00 UTC.
+local monday = 1797206400
+local week = Archive.week(monday)
+assert(WeeklyRewards.lastWeek(monday) == week - 2, "Paid while scores were still coming in")
+assert(WeeklyRewards.lastWeek(monday + 600) == week - 1 and WeeklyRewards.lastWeek(monday + 6 * 86400) == week - 1)
+
+local function due(paid: number, scored: number?): string
+	return table.concat(WeeklyRewards.due(paid, scored, 100), " ")
+end
+assert(due(99, 99) == "100" and due(0, nil) == "100")
+assert(due(100, 100) == "" and due(100, 101) == "" and due(101, 90) == "", "Paid for a week twice")
+assert(due(80, 90) == "90 100", "A player who was away lost their reward")
+assert(due(99, 101) == "100", "Playing on after the reset lost the reward")
+assert(due(90, 90) == "100", "Paid again for the last week they scored in")
+print("ok: places, titles, settled weeks, long breaks and no double pay")

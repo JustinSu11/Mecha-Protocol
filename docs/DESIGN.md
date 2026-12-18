@@ -821,6 +821,8 @@ Pilots carry a tablet they can open on foot anywhere in the hangar. It shows the
 | 4 to 10 | 2 Warden Crates |
 | 11 to 50 | 1 Warden Crate |
 
+The title is "Top of the Heap", shown over the player's head. Rewards are ready 10 minutes after the reset, so late scores still count. Players who stay in the game through the reset get theirs without rejoining.
+
 The board pays each player once a week, even if they rejoin or switch servers. The rewards are proposals.
 
 "The same build" means the archive snapshot matches the leaderboard build part for part. If the player changed the build after uploading it, the copy button doesn't show, so nobody gets a build that differs from what they saw.
