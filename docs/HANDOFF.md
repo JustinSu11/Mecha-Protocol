@@ -156,25 +156,20 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 Confirmed `cee4c28` through Rojo in #225. The approval covered this sync. No continuing permission for future batches yet.
 
-### 36. Lifts in Studio on 7fd01cd
+### 36 and 37. Layout changes after #258
 
-Spacing, riding and driving out passed in [PR 249](https://github.com/JustinSu11/Mecha-Protocol/pull/249), with 32 launch locations marked in the picture. The camera and break hitch are open.
+**Keep the staged replacement.** I ran three changes each in local Studio Play Solo with streaming, using the actual map modules at 387cb29. Average Windows, 1365×768, elevated camera. Times cover the call, the frame peaks also include the following 0.8 seconds. These were map-only runs with one client. The previous two-client test had seen 552–602 ms peak server frames at the swap.
 
-**Found the order of the camera jump in three more two-client Solo matches on 7fd01cd.** On three of six rides the eye got above ground, the ground came back while the root was still below, and the default camera then snapped inward. The ground disappeared again as the eye went back under. One starter went from 75.4 to **1.1 studs** in one frame. Here are consecutive frames, in studs relative to the lift's Home. The last column is a fresh spherecast using your ground exclusions.
+| Layout | Swap duration | Server peaks in ms | Client peaks in ms | Free Solo lift sites |
+| --- | ---: | ---: | ---: | ---: |
+| Original 16 slots | 0.795–0.817 s | 63.0 / 73.4 / 72.2 | 62.8 / 65.0 / 63.4 | 345–374 |
+| New 32 slots | 1.698–1.699 s | 72.8 / 67.3 / 52.9 | 73.6 / 64.3 / 51.7 | 665–680 |
 
-| Root Y | Eye Y | Camera distance before default / after default / after guard | Clear distance |
-| ---: | ---: | ---: | ---: |
-| −18.6 | +2.1 | 74.3 / 113.6 / 75.4 | 75.4 to liner |
-| −14.3 | −14.0 | 74.3 / 1.1 / 1.1 | 145 unblocked |
-| −10.1 | −6.0 | 4.0 / 79.0 / 15.2 | 145 unblocked |
+The second independent survey took 0.72–0.80 s on 16 and 0.97–0.99 s on 32 with server peaks below 20 ms. The one-time load still peaked at 661 and 765 ms respectively. I'd keep that work before the player gets control. I still need the view through a hangar window during the change, a repeat camera ride with #256 and the 32 moving mech test. [Original launch results and diagram](https://github.com/JustinSu11/Mecha-Protocol/pull/249).
 
-The other two cut to 12.0 and 19.5, also with at least 145 clear. Please avoid adopting a shorter native zoom while the root is below the surface and the lift is rising. Keep guarding solid walls. I'll repeat the rides and look for the camera staying above the rim once it clears.
+**Local map changes.** Six by six without the four corners, 800 studs per slot. I reshaped the ground, moved the outer wrecks and banks and kept slope angles inside 24 modules. Each module has a flat 460×200 area. Ten offline rolls per kit with the 32-slot candidate yielded 626–691 Solo sites, 409–463 Duo, 261–309 Trio. All 590 selected lifts had at least six clear exits for a 140-stud square in the hard-cover sweep.
 
-**The start of every break hitched.** Server peak frames 632, 641, 623, 617, 569 ms. Normal two-player launch server frames were 17 ms median, under 20 ms peak. For 32 staged mechs the launch took 15.12 s, server p95 64 ms, peak 113 ms. Two local clients shared the desktop. Their launch frames were about 67 ms median, so these aren't standalone device numbers.
-
-**Please spread the layout change across frames before I increase the slot count.** In a separate two-client test I ran the server calls in isolation. Three `LiftSites.find` calls took 685–752 ms in total per call, yielding with no frame over 20 ms and finding 356–377 sites. `Launch.reset` took 1.9–2.3 ms. Three `ArenaRotation.prepareBreak` calls blocked for 387–434 ms, with peak frames of 552–602 ms. Detaching the old 16 modules as one model alone took 134–143 ms and parenting the new model took 72 ms, before engine work the following frame. Can we stage and replace a few slots at a time during the break, then survey after the last swap? I'll compare the same sequence at 16 and 32.
-
-**Old holes.** Across all 59 old locations, 17,051 ground samples had no gaps, from −0.05 to 0.00 studs. Each Solo patch matches one adjacent color. The other sides differ. I'll verify the seams visually and close these in the local copy. Please keep supporting the existing kits in the meantime.
+**The first belt made long straight lanes too easy to see.** In five layouts, 39–42 of 50 sightlines at 80 studs high ran the length of a row or column. In a second local copy I placed ten staggered wreck groups across those lanes. Only 15–18 stayed clear, and a 140-stud square still crossed all 52 adjoining slot boundaries. Five offline rolls per kit had 589–632 / 377–402 / 233–276 sites and 295 clear selected lifts. This version adds 2,235 parts and needs its own Studio check. I'll test it before deciding how many to keep. The old lift patches are still temporary.
 
 ### 38. Flying and the forcefield on f2e84aa
 
@@ -191,10 +186,6 @@ No ownership loss, server corrections or reverse jumps on the observer during th
 **One fall exceeded the cap on the pilot.** From the 1,600.6-stud ceiling the pilot saw 202.74 studs/s down, the server and observer both peaked at 200. The root minus build height briefly reached 1.89 studs below grade on the server, then settled at +1. No tunneling. Please check `Flight.vertical` just before the next gravity step. Today the brake only comes on after crossing −200. I'll repeat on a low frame rate and check the landing.
 
 **Sky and phone cost still open.** Studio returned a blank 3D view under all five skies. In a separate A06 emulation the frame counter showed only 49 triangles whether the dome was present or absent, even after adding a visible test part. I discarded these timings. I'll retry the visual checks and old hole inspection with working 3D rendering. These results cover the actual flight and collisions.
-
-### 37. Next map work
-
-I'll prototype the belt changes on local copies. The new slots will keep varied relief inside the modules, open lift clearances and alternate routes. Nothing has changed in shared Solo.
 
 ### 31. Body motor and charge tip on 322b4ac
 
@@ -224,7 +215,7 @@ The [comparison sheet](https://github.com/JustinSu11/Mecha-Protocol/pull/251) is
 
 ### 35. Dock, pilot rig and Roadblock
 
-See the before and after pictures in the PR titled *Compare the dock and Roadblock Blender samples*. Left is the original, right is the new model. These are local Blender renders. No uploads. I held the other map pieces for the 32-mech check.
+See the [before and after pictures](https://github.com/JustinSu11/Mecha-Protocol/pull/261). Left is the original, right is the new model. These are local Blender renders. No uploads. I held the other map pieces for the 32-mech check.
 
 - Dock and pilot rig together cost 6,046 triangles before the existing signs and lights. The far pair costs 996. With those retained parts, 32 full docks would be about 197,312 triangles. With four close and 28 far they'd take about 55,912. Both versions keep the original mounts and clearances. The models extend at most 1.96 studs past the old solids or deck.
 - In matched projections at 500 and 1,200 studs, the turntable outline retained at least 99.6% overlap and the pilot rig 95.2%. Could you support swapping a whole visual group starting at 500 studs, returning below 450? Use the closest marker of MechSpot, Rig and BuildHere. Only the visual meshes should switch. I'll verify in Studio before we commit to those distances.
