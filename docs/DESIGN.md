@@ -382,10 +382,10 @@ Every type of part can be earned by playing, up to Cataclysm-Grade (9). The top 
 | Match rewards  | Scrap every match, plus the Scrap you looted and still hold at the end, plus a chance at a part | Nothing           |
 | Achievements   | A specific part for a feat, such as 100 ram kills                                               | Nothing           |
 | Free crates | Mostly parts up to grade 6. Grade 7 and up is very rare. See [Crates](#crates) | Earned by playing |
-| Store          | A specific part of your choice                                                                  | Scrap             |
+| Store | A specific part of your choice. See [Store](#store) | Scrap for grades 1 to 6, Robux for grades 7 to 12 |
 | Paid crates | Random parts of grade 8 to 12, including paid-only ones | Robux |
 
-- **One earned currency:** Scrap. It comes from match rewards, from looting the arena and from selling spare parts, and it buys specific parts in the store.
+- **One earned currency:** Scrap. It comes from match rewards, from looting the arena and from selling spare parts, and it buys specific parts of grade 1 to 6 in the store.
 - **Levels are the main path.** Fixed unlocks let players plan a build. Boxes are a bonus on top.
 - **Rarity:** every part has one of 12 grades. See [Part grades](#part-grades).
 - **Duplicates are kept,** because builds need every copy. Players can sell spares for Scrap.
@@ -435,7 +435,7 @@ Every type of part can be earned by playing, up to Cataclysm-Grade (9). The top 
 
 - Any 10 parts of the same grade work, and the player chooses which part of the next grade they get. The choice is always the normal version, never a paid-only one.
 - It is never random, because Roblox treats random fusing as a paid random item when paid parts go in.
-- It can't flood the game with rare parts. A free player doing 5 fights a day who fuses every crate part gets about 15 parts of grade 7 a year instead of about 6, and a Forbidden part would take them decades. Parts bought with Scrap can be fused too, so set the Scrap prices of grades 7 to 9 with that in mind.
+- It can't flood the game with rare parts. A free player doing 5 fights a day who fuses every crate part gets about 15 parts of grade 7 a year instead of about 6, and a Forbidden part would take them decades. Parts bought with Scrap can be fused too, and ten Siege-Grade parts make one Warlord-Grade part. Price Siege-Grade parts high enough that this stays a long grind.
 
 ## Loot boxes and store
 
@@ -445,7 +445,7 @@ Every type of part can be earned by playing, up to Cataclysm-Grade (9). The top 
 
 Robocraft moved its progression to loot crates in 2016 and [removed them all in 2018](https://www.moddb.com/news/no-more-crates-community-feedback), because players disliked random progression and the pay-to-win feeling. Three things guard against that here:
 
-- Grades 1 to 9 never need luck or money. Levels and the Scrap store reach all of them, but grades 7 to 9 come late and cost a lot of Scrap.
+- Grades 1 to 9 never need luck or money. Scrap buys grades 1 to 6, and late levels and fusing reach grades 7 to 9.
 - Power brackets match mechs by total Power, so a mech full of Robux parts fights mechs that are just as strong.
 - Higher grades cost more Power to match their strength, so they are cooler and more compact, not free wins.
 
@@ -493,7 +493,7 @@ Each crate holds one main part, rolled from the table, and three structure parts
 
 **The two paid crates**
 
-| Grade | Contraband Crate | Black Market Crate |
+| Grade | Contraband Crate | Kingpin Crate |
 | --- | --- | --- |
 | 8 Colossus | 45% | |
 | 9 Cataclysm | 35% | 40% |
@@ -501,13 +501,13 @@ Each crate holds one main part, rolled from the table, and three structure parts
 | 11 God | 3.5% | 17% |
 | 12 Forbidden | 0.5% | 5% |
 
-- The Contraband Crate is the cheaper one. The Black Market Crate costs more. Prices are not decided.
+- The Contraband Crate is the cheaper one. The Kingpin Crate costs more. Prices are not decided.
 - When the rolled part has a paid-only version, there is a 50% chance to get that version.
-- **Guarantee:** at least every 30th Black Market Crate holds a Forbidden part. The odds stay the same until then, and the crate screen shows the counter and the rule before purchase.
+- **Guarantee:** at least every 30th Kingpin Crate holds a Forbidden part. The odds stay the same until then, and the crate screen shows the counter and the rule before purchase.
 - The odds screen lists every item with its exact odds, including the structure parts.
-- **Robux grades are also sold directly.** Restricted players can't open paid crates, so they need this way to buy. The price follows the odds: a part with a 5% chance costs about 20 crates.
+- **Restricted players can't open paid crates.** They can buy the same parts directly in the [Store](#store) instead.
 - **Suggested limit:** 10 paid crates a day, because many Roblox players are children.
-- Robux grades are never in the Scrap store or on the level track. Fusing is the only other way to reach them.
+- Robux grades are never sold for Scrap or given on the level track. Besides crates and the store, only fusing reaches them.
 
 **Opening a crate**
 
@@ -516,6 +516,23 @@ Each crate holds one main part, rolled from the table, and three structure parts
 - Players can skip it, and can open several crates at once.
 
 When the crates exist in code, keep the odds in one table and add a test to `lune run check` that fails if any crate doesn't total 100%.
+
+### Store
+
+**Scrap buys grades 1 to 6. Grades 7 to 12 cost Robux.** A player who wants one specific part of grade 7 or higher pays Robux for it. For grades 8 to 12 the price follows the crate odds, so a part with a 5% chance costs about 20 crates.
+
+**The Black Market** is a small shop in the hangar with 10 discounted parts that change every day:
+
+| Slots | Grades | Price |
+| --- | --- | --- |
+| 5 | 1 to 6 | Scrap |
+| 5 | 7 to 12 | Robux |
+
+- The stock is the same for every player and changes at 00:00 UTC. The screen shows a countdown.
+- Each part shows its normal price and today's price. The discount is always real, so a price is never raised first to make a sale look bigger. The suggested discount is 20% to 40%.
+- Each player can buy each listed part once a day.
+- Players can't pay to refresh the stock. Roblox counts a paid shop refresh as a paid random item.
+- The server picks the stock and checks every price and purchase.
 
 ### Paid-only parts
 
@@ -534,8 +551,8 @@ The 5% and 55% figures are starting guesses to tune in playtests. When part stat
 
 | Robux item            | Kind            | What the player gets                                                                                  |
 | --------------------- | --------------- | ----------------------------------------------------------------------------------------------------- |
-| Contraband and Black Market Crates | Random | A part of grade 8 to 12, sometimes its paid-only version, plus structure parts. See [Crates](#crates) |
-| Robux-grade parts | Direct purchase | A chosen part of grade 10 to 12 |
+| Contraband and Kingpin Crates | Random | A part of grade 8 to 12, sometimes its paid-only version, plus structure parts. See [Crates](#crates) |
+| Parts of grade 7 to 12 | Direct purchase | A chosen part, in the store or at a discount in the Black Market. See [Store](#store) |
 | Palettes and finishes | Direct purchase | More colors and materials for painting                                                                |
 | XP or Scrap booster   | Direct purchase | More XP or Scrap from normal match rewards for a set time. It never affects Scrap looted in the arena |
 
@@ -588,7 +605,7 @@ The archive is a public library of builds that players chose to share.
 
 - Parts they own are placed as normal, up to the number of copies they have.
 - A paid-only part is swapped for its normal version if they own that.
-- Every other part or missing copy is shown as a gray ghost, and the builder lists it with where to get it, such as its level or its Scrap price in the store.
+- Every other part or missing copy is shown as a gray ghost, and the builder lists it with where to get it, such as its level or its price in the store.
 - The mech can't leave the dock until every ghost is either owned or removed, because a mech can only use parts its player owns.
 
 This keeps levels, the store and boxes worth playing for. A copied build is a plan to work toward, not a shortcut.
@@ -656,7 +673,7 @@ The 20 MVP parts: 1 CPU, 4 structure, 5 movement (one of each type), 2 joints, 2
 
 Power brackets come right after the MVP and before the game opens to the public.
 
-Left for later, in this order: the spectator area, the elevator with the Duo and Trio levels, the build archive and leaderboard tablet, achievements, the store, free crates, fusing, finishes, the paid crates. The paid crates come last, once the free economy feels fair, and they ship with the odds screen and the restricted-player check from day one.
+Left for later, in this order: the spectator area, the elevator with the Duo and Trio levels, the build archive and leaderboard tablet, achievements, the Scrap store, free crates, fusing, finishes, the Robux store and Black Market, the paid crates. The paid crates come last, once the free economy feels fair, and they ship with the odds screen and the restricted-player check from day one.
 
 ## Decisions needed
 
@@ -672,7 +689,7 @@ Each undecided row has a default that the rest of this doc already assumes. Put 
 | 6 | Does copying a build give its parts? | No. Copied builds use owned parts, with missing ones shown as ghosts to unlock. | Giving parts would skip levels, the store and paid parts, and make the archive a free way around progression. | Decided 2026-12-18: no, unowned parts are ghosts |
 | 7 | What ranks the leaderboard? | Total match score per level, reset weekly. | A weekly reset gives new players a chance at the top, and match score already rewards fighting rather than hiding. | Undecided |
 | 8 | How do part grades work? | 12 grades from Junk to Forbidden, with one grade per part and every kind of part in all 12 at launch. Ten parts fuse into one of the next grade. Higher grades are stronger and worth a little more Power. | Every part gets its own look, and Power keeps stronger parts honest. | Decided 2026-12-18: 12 grades, one grade per part |
-| 9 | How do crates work? | Grades 10 to 12 are sold through two Robux crates. The best free crate has a 0.6% total chance of one, and grade 7 and up is very rare in every free crate. Odds, guarantees, prices and the daily limit are proposals. | Justin wants the game to make money from the top grades. Brackets, and free ways to reach grade 9, keep it from feeling like Robocraft's crates did. | Top grades behind Robux: decided 2026-12-18. The numbers: undecided |
+| 9 | How do crates work? | Grades 10 to 12 are sold through two Robux crates. The best free crate has a 0.6% total chance of one, and grade 7 and up is very rare in every free crate. Scrap never buys grade 7 or higher. Odds, guarantees, prices and the daily limit are proposals. | Justin wants the game to make money from the top grades. Brackets, and free ways to reach grade 9, keep it from feeling like Robocraft's crates did. | Top grades behind Robux: decided 2026-12-18. The numbers: undecided |
 
 ## Sources
 
