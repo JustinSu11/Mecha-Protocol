@@ -83,7 +83,7 @@ local function byDistance(mechs: Instance, eye: Vector3): { Seen }
 			table.insert(seen, { mech = mech, distance = (root.Position - eye).Magnitude })
 		end
 	end
-	table.sort(seen, function(a, b)
+	table.sort(seen, function(a: Seen, b: Seen): boolean
 		return a.distance < b.distance
 	end)
 	return seen
