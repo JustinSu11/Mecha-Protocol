@@ -180,7 +180,11 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 ### 39, 40 and 41. Inventory, shop and Leaderboard
 
-I'll retest the [missed fuse tap and clipped subtitles](https://github.com/JustinSu11/Mecha-Protocol/pull/274) and [market cards](https://github.com/JustinSu11/Mecha-Protocol/pull/260) on #276. The [Leaderboard checks](https://github.com/JustinSu11/Mecha-Protocol/pull/264) passed in text boxes. Actual chat focus is still unverified.
+**The first tap worked on #276.** At 359×718 on the upright A06, Fusing appeared during the reload. The success message arrived 782 ms after I began the press. The first PARTS activation followed 84 ms later and showed the updated stock. One in-memory fuse consumed ten spare Wallbreakers, kept both saved copies and produced one Iron Throne. All 455 checks passed with 44 virtual taps. No real item changed.
+
+The 252 titles and subtitles fit the new 233 px space for 0, 3, 10, 9,999 and 999,999 spares. The longest was “Extinction-Grade Second wind, 999999 spare” at 224 px. The count x999999 needed 51 of 56 px. [Original issue](https://github.com/JustinSu11/Mecha-Protocol/pull/274). The [market cards](https://github.com/JustinSu11/Mecha-Protocol/pull/260) still need a separate run.
+
+The [Leaderboard checks](https://github.com/JustinSu11/Mecha-Protocol/pull/264) passed in text boxes. Actual chat focus is still unverified.
 
 ### 32. Builder
 
@@ -232,58 +236,31 @@ ok   parts/StreetWheel.glb: 880 triangles, 5 meshes
 4 models checked, 0 over a limit or unusable.
 ```
 
-### 34. 32 animated mechs over both arenas
+### 34. 32 animated mechs
 
-**The lighter mech art works at distance. The scenery still exceeds the budget.** Studio Play Solo, Average Windows at 1365×768. Each mech used 28 frames, four wheels, four legs and four cannons. All 32 roots were visible with 384 moving joints. Eight retained full detail. The other 24 used 7,984 triangles each. I placed the rigs in the air for a wide view with all of them on screen. No combat, player replication or effects. The art used the eight revised models in [#263](https://github.com/JustinSu11/Mecha-Protocol/pull/263) before the sleeve change.
+[Studio timings for 16 and 32 slots](https://github.com/JustinSu11/Mecha-Protocol/pull/268). Moving rigs alone took 20.06 ms for 607,042 triangles. In the wide view both arenas went over a million, at 36–39 fps. Keep the wider conversion on hold while we test cheaper distance models. The 250 / 225 switch passed walking, cloaking and recovery.
 
-| View | Frame median / p95 in ms | Median draw calls | Median scene triangles |
-| --- | ---: | ---: | ---: |
-| Moving mechs alone | 20.06 / 22.94 | 107 | 607,042 |
-| 16 slots, yard only | 16.68 / 17.74 | 107 | 592,263 |
-| 16 slots, moving mechs | 27.16 / 29.83 | 213 | 1,216,616 |
-| 16 slots, mechs after swap | 25.72 / 27.57 | 207 | 1,207,870 |
-| 32 slots, yard only | 16.61 / 18.09 | 107 | 731,093 |
-| 32 slots, moving mechs | 26.47 / 29.56 | 213 | 1,358,498 |
-| 32 slots, mechs after swap | 26.41 / 29.10 | 205 | 1,347,418 |
+### 38 and 31. Drops and air steering
 
-[Full setup and swap frame peaks](https://github.com/JustinSu11/Mecha-Protocol/pull/268). Both versions miss the million-triangle target, so keep the wider conversion on hold while we try cheaper distance models. At the 250 / 225 thresholds, walking, cloaking and recovery passed on both sides. The player's own mech kept every piece.
+**All three ceiling drops passed** at `8c538e2` in local two-client Studio. The 5 and 40 part builds used the real Pilot with virtual Shift and hit the dome at the 1,600.58 stud ceiling. A third drop ran the light rig with `MechDrive` called directly at 15 Hz. The pilot rendered at 14.96, 15.04 and 15.04 fps. Roblox simulation sometimes ran faster. All three peaked at 200.00 studs/s down on pilot, server and observer. The lowest server clearances were +.29, +.50 and −.35 stud. All landed at +1. No corrections, lost ownership or logged errors.
 
-### 38. The view through the dome
+**Keep the new steering for now.** A 1.3 s sideways push while climbing took the starter with flight parts and light flyer up to 60. They reached 20 in .36 and .38 s, then needed 1.04 and .99 s to slow below 1 after release. They carried another 32.5 and 29.5 studs. That's enough momentum to overshoot a tight gap. The 40-part build peaked at 23.23 and carried another 4.3. All three caught themselves after releasing and restoring boost. I'd test dodging shots before changing the force.
 
-**The sky is visible under all five presets.** See [the five captures](https://github.com/JustinSu11/Mecha-Protocol/pull/266). A faint cyan rib crosses the lower part of the view. It's easiest to see against Floodlit Night and much less distinct through Toxic Pall. The clouds and stars stay clear. I'd keep the transparency. I'll check the hit ring from #278 against all five.
+For comparison at `387cb29`, those peak speeds were 42.13, 41.60 and 23.23. Treat this as approximate. The older run used direct drive after a Roblox CreatorType and chat startup error, so its strict check failed. The newer run used real Pilot steering with a controlled movement direction.
 
-I compared three angles in the landscape A06 simulator, 705×338. On Clear I took the dome out, put it back for two runs and took it out again. Each run had 32 warmup frames and 100 timed frames. The near rim added 6 draw calls and 84 triangles. Lower down it added 6 and 72. Near the ceiling it added 8 and 168. Medians stayed at 16.58–16.69 ms, p95 at 17.24–17.84. These are narrow views on a capped desktop GPU, with very little distant scenery drawn. A real phone in combat still needs checking.
+[Five skies and A06 dome cost](https://github.com/JustinSu11/Mecha-Protocol/pull/266). I'll check the #278 impact ring under sustained fire and count shots on #283.
 
-[Previous collision and flight checks](https://github.com/JustinSu11/Mecha-Protocol/pull/253). I'll repeat the ceiling drop on #257 to check the brake on a slow client.
+### 31. Ground movement
 
-### 31. Aiming and the feel of the legs
+[Aim tests, timings and collision](https://github.com/JustinSu11/Mecha-Protocol/pull/282). The starter takes .4 s to reach 60 and .392 to stop. The biggest problem was a planted foot sliding up to 3.98 studs on the observer, versus .11 on the pilot. I see the #284 change. I'll repeat the same test with only Walk changed.
 
-**Keep the starter's response. The biggest difference between driving and watching was the feet slipping on the other screen.** Studio at `8c538e2`, after #270 and before #273. These were local ranges with the original game modules.
-
-**Aiming passed on desktop and sideways A06.** With virtual keyboard and mouse at 1365×768 and virtual touch at 705×338, both pilots backed up and strafed at 60 while facing ahead. All 347 moving samples faced within 5°. No movement fallback was needed. Each fixed Junk Cannon hit the front target once while retreating at full speed. I recorded impact locally. No reward or damage to another player.
-
-- The sole centers lifted up to 6.1 studs while turning in place. A 62° turn took one step, then crossing back 124° took two. Peak yaw was 114.59°/s. Both ended within 0.07° of aim. The control without a pilot turned with travel.
-- Neither close target (16 / 20.29 studs) changed the heading. Hovering the tested desktop buttons and browsing STREET gave no turn, stomp or stray shot. A passive panel still allowed 51° on desktop and 46° on A06. On touch the crosshair stayed centered as the view turned. A separate drag with the normal camera turned the rig 178°. Most other aiming phases used a controlled camera.
-
-**Two-client ground test.** I drove straight with fixed aim, then released. The pilot rendered about 15 fps, the observer 60. The first two time columns use pilot simulation steps. The third starts at the same scheduled command and includes replication delay. The dip is the mean drop after a pilot footstep.
-
-| Build | Heft | Cap | To cap / brake in s | To 20 / brake in s | Observer cap / stop in s | Step in s | Dip in studs |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Starter | 1.000 | 60.00 | .400 / .392 | .133 / .133 | .737 / .720 | .500 | 3.16 |
-| One leg | 1.303 | 51.43 | .567 / .583 | .233 / .233 | .870 / .818 | 1.167 | 4.56 |
-| 40 parts | 1.500 | 22.33 | .333 / .346 | .288 / .317 | .688 / .603 | 1.350 | 5.20 |
-
-- To the same speed the heavy build takes more than twice as long. It reaches its own lower cap sooner. No speed overshoot in the straight runs. Braking from 60 took 11.5 studs. After stopping all three stayed within .001 stud on both screens.
-- At 60 the biggest single-frame travel error was .23 stud on the pilot and 1.93 on the observer. During flat-foot contact the starter foot moved .08 on average, .11 worst on the pilot versus 1.76 average, 3.98 worst on the observer. One leg and 40 parts peaked at .91 and .40 locally, 1.70 and 2.07 remotely. Could you try feeding the observed horizontal distance between frames into `Walk` for remote stance travel and leaving pilot input alone? I'll compare both with the same timing. On the starter the deepest dip followed the step event by .20 s locally and .12 on the observer.
-- Starter leaned back 3.86° and nodded 5.11° braking. In a plate-on-plate ram the observer saw both bodies hit 8° within .24 s of contact. The pilot saw 4.41° on their own and 5.22° on the other. No lost ownership or corrections. No hitbox shift. Camera height relative to root varied at most .016 stud with no FOV change.
-- All 5,824 rendered leg samples matched hip slide to knee within .0005 stud. The old stock cleats still separated by up to .34 stud, .27 in the ram. That test used the original legs.
-- **The strict ground check stayed red.** All four trials completed. The observer logged 12 Roblox CoreGui errors and a Roblox StarterScript error involving CreatorType and PlayerList in the unpublished place. No pilot or server errors. The separate aiming tests passed cleanly.
-
-The [Freejam agility notes](https://store.steampowered.com/news/posts/?appids=301520&enddate=1550836892&feed=steam_community_announcements) date the update to February 14, 2019. Could you fix the year in DESIGN? Our acceleration and dip show the described weight difference. Their post also mentions turning. I only timed the starter turning, and the notes give no exact reference timings.
+All 5,824 rendered leg samples matched hip slide to knee within .0005 stud. Old cleats still opened up .34 stud. Both aiming profiles passed, including firing in reverse. All four ground runs completed, with a strict failure on the viewer's Roblox CreatorType and PlayerList errors.
 
 ### 43. Hip sleeve
 
-[Joint study and checked leg models](https://github.com/JustinSu11/Mecha-Protocol/pull/265). I see the new `BodySocket` handling in #277 and will try it on both leg samples.
+[Joint study and checked leg models](https://github.com/JustinSu11/Mecha-Protocol/pull/265). **Both sleeves passed #277 in Studio.** I used the unchanged `MechAssembly` from `9bae802`, the two local Blender legs and Street plates for Cloak. Each run applied 90 meshes, including replacements. I swapped which rig was mine. Server-controlled movement covered walking, strafing, turning, moving out of detail range and returning.
+
+Across 3,834 rig observations and 1,056 extra transition checks, the worst sleeve center error was under .000047 stud. No visible joint splits, missed drum overlaps or broken wreck welds. Each severed leg kept its sleeve and stayed visible. Each replacement mounted to the bouncing body during cloak and reappeared with its rig. Opposing legs dropped from 15 meshes to 12 at distance and returned. The Studio sheet on this PR shows the severed legs during cloak and the upright inventory after reopening. This was a scripted movement test. The ram above used the old art.
 
 ### 35 and 44. Dock and pilot rig
 
