@@ -5,6 +5,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local MechDrive = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MechDrive"))
 
+local Trigger = require(script.Parent:WaitForChild("Trigger"))
+
 local Pilot = {}
 
 -- How far the camera sits from the mech, in studs.
@@ -22,6 +24,7 @@ local function pilot(mech: Model)
 	player.CameraMaxZoomDistance = FARTHEST
 	player.CameraMinZoomDistance = NEAREST
 	camera.CameraSubject = root
+	task.spawn(Trigger.arm, mech)
 
 	local stepping = RunService.PreSimulation:Connect(function()
 		-- The default controls turn keys, sticks and touch into this, even while the pilot stands still.

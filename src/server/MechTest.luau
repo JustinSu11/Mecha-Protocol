@@ -1,14 +1,18 @@
 --!strict
--- Studio only. Every player drives a starter mech in the arena, with extra mechs walking in circles to add load.
+-- Studio only. Every player drives and fires a starter mech in the arena. Extra mechs walk in circles as load and targets.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local LoadTestBuild = require(ReplicatedStorage.Shared.LoadTestBuild)
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
 local StarterKit = require(ReplicatedStorage.Shared.StarterKit)
+local Fire = require(script.Parent.Remotes.Fire)
 local MechAssembly = require(script.Parent.MechAssembly)
+local MechHealth = require(script.Parent.MechHealth)
 
 local MechTest = {}
+
+local RESPAWN_TIME = 3
 
 function MechTest.run(yard: Model, extras: number)
 	local points = yard:FindFirstChild("SpawnPoints")
@@ -43,6 +47,13 @@ function MechTest.run(yard: Model, extras: number)
 			body.Anchored = true
 			local mech = MechAssembly.create(StarterKit.build, nextGround())
 			mech.Name = tostring(player.UserId)
+			mech:SetAttribute("Armed", true)
+			MechHealth.add(mech, StarterKit.build, function()
+				task.wait(RESPAWN_TIME)
+				if player.Parent and player.Character == character then
+					drive(character)
+				end
+			end)
 			mech.Parent = folder
 			local root = mech.PrimaryPart
 			assert(root, "The mech has no root")
@@ -65,10 +76,17 @@ function MechTest.run(yard: Model, extras: number)
 		end
 	end)
 
+	Fire.start(function(player)
+		local mech = folder:FindFirstChild(tostring(player.UserId))
+		return if mech and mech:IsA("Model") then mech else nil
+	end)
+
 	local walkers: { Model } = {}
+	local load = LoadTestBuild()
 	for index = 1, extras do
-		local mech = MechAssembly.create(LoadTestBuild(), nextGround())
+		local mech = MechAssembly.create(load, nextGround())
 		mech.Name = `Extra{index}`
+		MechHealth.add(mech, load, function() end)
 		mech.Parent = folder
 		local root = mech.PrimaryPart
 		assert(root, "The mech has no root")
