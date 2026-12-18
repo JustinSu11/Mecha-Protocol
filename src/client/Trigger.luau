@@ -11,6 +11,8 @@ local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
 local Trigger = {}
 
 local SEND_EVERY = 0.1
+-- The server drops requests that come less than 0.05 seconds apart. This leaves some room for the connection.
+local SOONEST = 0.07
 local AIM_RANGE = 3000
 
 -- Where on the screen the player aims: the mouse, or the middle on phones and controllers.
@@ -60,11 +62,39 @@ function Trigger.arm(mech: Model)
 	end
 	local held = false
 	local press = 0
+	-- When the last request went out, and the last press that the server heard of.
+	local sentAt, heard = 0, 0
+
+	-- Sends one press: at once, however short it is, and then again and again while it is held.
+	local function pull(mine: number)
+		while os.clock() - sentAt < SOONEST do
+			task.wait(SOONEST - (os.clock() - sentAt))
+		end
+		while mech.Parent do
+			local target = Trigger.aimPoint(mech)
+			if target then
+				ask:FireServer(target, mine)
+				sentAt, heard = os.clock(), mine
+			end
+			if not held or press ~= mine then
+				-- They let go before the first request went out, so the release comes after it.
+				ask:FireServer()
+				return
+			end
+			task.wait(SEND_EVERY)
+			if not held or press ~= mine then
+				return
+			end
+		end
+	end
+
 	ContextActionService:BindAction("Fire", function(_, state)
 		local wasHeld = held
 		held = state == Enum.UserInputState.Begin
-		press += if held then 1 else 0
-		if wasHeld and not held then
+		if held then
+			press += 1
+			task.spawn(pull, press)
+		elseif wasHeld and heard == press then
 			ask:FireServer()
 		end
 		return Enum.ContextActionResult.Sink
@@ -74,10 +104,6 @@ function Trigger.arm(mech: Model)
 
 	task.spawn(function()
 		while mech.Parent do
-			local target = if held then Trigger.aimPoint(mech) else nil
-			if target then
-				ask:FireServer(target, press)
-			end
 			task.wait(SEND_EVERY)
 		end
 		ContextActionService:UnbindAction("Fire")
