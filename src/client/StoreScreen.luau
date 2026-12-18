@@ -135,7 +135,8 @@ function StoreScreen.start()
 			card.stripe.BackgroundColor3 = color
 			card.name.TextColor3 = color
 			card.name.Text = string.upper(listed.name)
-			card.detail.Text = `{listed.kind}, Power {listed.power}`
+			-- In capitals, so the CPU reads as "CPU".
+			card.detail.Text = string.upper(`{listed.kind}, Power {listed.power}`)
 			card.price.Text = `{price(PartPrices.buy(cardId))} SCRAP`
 		end
 		local crates = 0

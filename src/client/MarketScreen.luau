@@ -3,7 +3,6 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BlackMarket = require(Shared:WaitForChild("BlackMarket"))
-local Grades = require(Shared:WaitForChild("Grades"))
 local PartInfo = require(Shared:WaitForChild("PartInfo"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local UiText = require(Shared:WaitForChild("UiText"))
@@ -75,7 +74,7 @@ function MarketScreen.start()
 				card.stripe.BackgroundColor3 = color
 				card.name.Text = string.upper(part.name)
 				card.name.TextColor3 = if isBought then Ui.colors.dim else color
-				card.detail.Text = `{Grades.names[part.grade]}-Grade {string.lower(part.kind)}`
+				card.detail.Text = PartInfo.lines(shown.id)[1]
 				card.tag.Visible = true
 				card.tag.Text = if isBought then "SOLD" else `-{off}%`
 				card.tag.BackgroundColor3 = if isBought then Ui.colors.line else Ui.colors.hazard
