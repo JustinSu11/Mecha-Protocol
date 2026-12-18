@@ -5,7 +5,7 @@ local function exercise(modules: { string }, skies: { string }, size: number)
 	local previous: { string } = {}
 	local sky: string? = nil
 	for _ = 1, 200 do
-		local plan = Plan.nextLayout(modules, skies, previous, sky, size)
+		local plan = Plan.nextLayout(modules, skies, previous, sky, size, Plan.grid(size))
 		assert(#plan.slots == 16)
 		assert(table.find(skies, plan.sky) and plan.sky ~= sky)
 		sky = plan.sky
@@ -44,9 +44,37 @@ for id = 1, 24 do
 	table.insert(expanded, `Module{id}`)
 end
 exercise(expanded, { "Day", "Night", "Pall", "Sunset", "Cloudy" }, 800)
-assert(not pcall(Plan.nextLayout, { "A" }, { "Day", "Night" }, {}, nil, 800))
-assert(not pcall(Plan.nextLayout, { "A", "B" }, { "Day" }, {}, nil, 800))
-assert(not pcall(Plan.nextLayout, { "A", "B" }, { "Day", "Night" }, {}, nil, 0))
+assert(not pcall(Plan.nextLayout, { "A" }, { "Day", "Night" }, {}, nil, 800, Plan.grid(800)))
+assert(not pcall(Plan.nextLayout, { "A", "B" }, { "Day" }, {}, nil, 800, Plan.grid(800)))
+assert(not pcall(Plan.nextLayout, { "A", "B" }, { "Day", "Night" }, {}, nil, 0, Plan.grid(800)))
+assert(not pcall(Plan.nextLayout, { "A", "B" }, { "Day", "Night" }, {}, nil, 800, {}))
+
+-- A map can mark more slots than there are modules. Each one changes every match, and none is all over the arena.
+local ring: { Plan.Place } = {}
+for x = -2000, 2000, 800 do
+	for z = -2000, 2000, 800 do
+		if math.abs(x) + math.abs(z) < 4000 then
+			table.insert(ring, { x = x, z = z })
+		end
+	end
+end
+assert(#ring == 32)
+local before: { string } = {}
+for _ = 1, 200 do
+	local plan = Plan.nextLayout(expanded, { "Day", "Night" }, before, nil, 800, ring)
+	assert(#plan.slots == 32)
+	local rich = 0
+	local uses: { [string]: number } = {}
+	for index, slot in plan.slots do
+		assert(slot.x == ring[index].x and slot.z == ring[index].z, "A module missed its slot")
+		assert(slot.module ~= before[index], "A slot kept its module")
+		uses[slot.module] = (uses[slot.module] or 0) + 1
+		assert(uses[slot.module] <= 3, "One module is all over the arena")
+		rich += if slot.scrapWeight == 2 then 1 else 0
+		before[index] = slot.module
+	end
+	assert(rich == 4, "Only the middle holds more Scrap")
+end
 print(
-	"ok: 600 arena layouts, unique landmarks with the expanded kit, rotations, sky changes, spacing and Scrap weights"
+	"ok: 800 arena layouts, slots from the map, unique landmarks with the expanded kit, rotations, sky changes, spacing and Scrap weights"
 )

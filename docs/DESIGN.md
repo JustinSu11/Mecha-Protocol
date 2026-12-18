@@ -170,6 +170,7 @@ Claude chose these details, so they can change:
 
 - `SoloYard.SpawnPoints` holds one lift per airlock. Each is a model with two anchored parts: `Platform`, placed where it sits when raised, and `Hatch`, the lid over its shaft. Its shaft is the model under it in `SoloYard.Arena.Shafts`. The server takes the lifts off the map when it starts, closes the holes they leave and puts each one somewhere else every match.
 - Each airlock model has an anchored part named `Platform` as its floor, and one named `HangarDoor` that closes it off from the hangar. Place the door where it sits when open. The code lowers it by its own height to close it.
+- `SoloYard.Arena.ModuleSlots` holds one anchored, invisible part in the middle of each slot that gets a new module every match. Their names set their order. Without this folder, only the 4 by 4 grid in the middle changes.
 - A lift's `Platform` is at least as wide and as long as an airlock's. Both face the way the squad should look.
 - `SoloYard.HangarRing.Docks` holds one model per dock, with two anchored parts: `Rig`, where the pilot stands, and `MechSpot`, the floor under the mech. `BuilderControls.BuildHere` is where the pilot opens the builder.
 - `SoloYard.HangarRing.PracticeArenas` holds one model per practice arena. Each has an invisible part named `Zone` that fills the space where weapons work. Shots stop at its edge.
@@ -220,7 +221,7 @@ Every screen looks like yard equipment: issued by the prison, stamped out of ste
 
 The arena is a scrapyard wasteland inside the hangar ring. Scrap is everywhere, from ground litter that mechs stomp through to heaps taller than they are. It is rebuilt from modules for every match, so a small set of pieces gives a huge number of maps.
 
-**Not there yet: the whole arena has to change, not only the middle.** Justin asked for "different modules at different places so that it feels like a new map each time". Today only the 16 slots in the center change, about a third of the ground. The outer belt is the same every match, and squads now come up there too. Next step: let modules fill the belt as well, as far as the load test allows.
+**Not there yet: the whole arena has to change, not only the middle.** Justin asked for "different modules at different places so that it feels like a new map each time". Today only the 16 slots in the center change, about a third of the ground. The outer belt is the same every match, and squads now come up there too. Next step: let modules fill the belt as well, as far as the load test allows. The code is ready for it: see `Arena.ModuleSlots` below. The map still needs level ground there.
 
 **How a map is built**
 
