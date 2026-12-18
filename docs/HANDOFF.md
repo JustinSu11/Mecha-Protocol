@@ -194,16 +194,24 @@ Confirmed `cee4c28` through Rojo in #225. The approval covered this sync. No con
 
 [All six lifts and the zoom passed](https://github.com/JustinSu11/Mecha-Protocol/pull/269). All 59 old openings are closed in the three local kits. See the [16 and 32 slot baseline](https://github.com/JustinSu11/Mecha-Protocol/pull/268).
 
-**The windows stayed solid, but the client was still receiving parts when the frost cleared.** I ran two real swaps in the 32-slot local Solo on `6316833`, with streaming at 64 / 3,328. All 32 panes reached .03 transparency in .40 s on the server and returned to .71 both times. Server and client raycasts and box sweeps passed. A moving 6-stud block in the Mechs group hit the frosted pane and stayed inside.
+**Some distant structures still arrive in view as the frost lifts.** The 16-slot desktop yard and a 32-slot phone view both showed changes even after clearing. On the A06 layout the second 32-slot swap changed about 2.36% of the sampled view after clearing. No incoming piece within 800 studs reached a sampled sightline during thaw.
 
-| Sky after swap | Worst server frame | Worst client frame | Parts received after thaw began | Last arrival relative to fully clear |
-| --- | ---: | ---: | ---: | ---: |
-| Floodlit Night | 49.39 ms | 46.26 ms | 1,000 / 23,375 | .317 s before |
-| Clear | 36.20 ms | 38.44 ms | 12,496 / 23,569 | .610 s after |
+I ran two real breaks per setup on `6316833`. After recording arrivals I replayed the shapes in order through Airlock 01 on a 192×108 desktop grid and a 192×92 phone grid. The late totals use transparency at arrival. The next two columns count pieces becoming the nearest surface on a ray, using transparency at the next rendered frame. This estimates changes in geometry, including non-query art. I can't tell how many a player would notice.
 
-Both server checks passed. The client failed only on those late arrivals. Airlock 01 stayed frosted for all 191 frames with missing slot folders. Checking just the folder count misses late parts. These totals include distant pieces outside the view. In [six staged views after both swaps](https://github.com/JustinSu11/Mecha-Protocol/pull/291) I can still make out a faint skyline at .03. The occupied and empty views at 0 were identical in all 433,906 interior pixels. With a full yard the counter also dropped from 863,352 triangles at .03 to 56,768 at 0 in that view. I'd set `FROSTED = 0`.
+| Slots and sky | Worst server frame | Parts during or after thaw | In view | Of those, after clear | Largest change in one frame |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 16 PC, Rust Sunset | 69.40 ms | 4,317 | 19 | 17 | .039% |
+| 16 PC, Floodlit Night | 60.48 ms | 3,972 | 33 | 29 | .053% |
+| 32 PC, Floodlit Night | 45.85 ms | 1,191 | 49 | 0 | .207% |
+| 32 PC, Clear | 40.98 ms | 1,960 | 67 | 0 | .371% |
+| 32 A06, Floodlit Night | 48.99 ms | 1,517 | 85 | 0 | .226% |
+| 32 A06, Clear | 37.08 ms | 13,311 | 375 | 245 | .861% |
 
-Please keep the solid panes on the server. For clients inside a lock, consider a local cover until nearby scenery has settled, with a timeout so a slow stream can't block play. I'll check which late pieces were in view.
+All server checks passed. The windows remained solid and cleared to .71 both times in each yard. All six client checks failed only the late-arrival check. The layouts ultimately reached their full counts. The 16-slot yard has different terrain and scenery, so this comparison can't isolate slot count.
+
+The A06 was Studio emulation. My first phone replay used the wrong height for the field of view, so I discarded it. On the repeat I used the 799×359 full display, the 705×338 safe area and a 47 px left inset. The projection and reverse ray checks agreed to .001 px. On Clear the nearest late piece after clearing was a Roadblock slope 1,068 studs away. 151 of the 245 pieces wouldn't have been found by ordinary physics queries.
+
+**Please set `FROSTED = 0`** as in [the opaque comparison](https://github.com/JustinSu11/Mecha-Protocol/pull/291). For a player still in a lock, I'd also try keeping a local cover for 150 ms without new Layout parts after the server starts the thaw. Cap the extra wait at 1.25 s and clear it immediately on leaving the lock. Replaying this rule over the six arrival logs would have covered every observed change, adding .22 to 1.10 s. The largest gap between batches was 44 ms. This is a timing estimate. I'll repeat both yards on your fix.
 
 ### 35 and 37. Map budget
 
