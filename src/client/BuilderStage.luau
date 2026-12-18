@@ -147,8 +147,12 @@ function BuilderStage.new(camera: Camera): Stage
 		return BuilderLayout.frame(room, middle.X, middle.Y, math.max(2 * (middle.Y - above.Y), 1))
 	end
 
+	-- The view when the camera was last placed. After a phone is turned, this still says how the mech filled it before.
+	local view = seen()
+
 	local function aim()
 		local frame = seen()
+		view = frame
 		local studs = distance / frame.focal
 		-- Moving the camera left puts the mech on the right of the screen.
 		camera.CFrame = CFrame.new(ORIGIN + focus)
@@ -158,15 +162,15 @@ function BuilderStage.new(camera: Camera): Stage
 	end
 
 	-- From how far the whole mech fits between the panels, whichever way it is turned.
-	local function fitting(): number
+	local function fitting(frame: BuilderLayout.Frame): number
 		local size = high - low
-		local needed = BuilderLayout.distance(size.Magnitude / 2, seen())
+		local needed = BuilderLayout.distance(size.Magnitude / 2, frame)
 		return math.max(math.max(size.X, size.Y, size.Z) * 1.7 + 50, needed, NEAREST)
 	end
 
 	-- A big mech on a small phone may need more than the usual limit.
 	local function within(wanted: number): number
-		return math.clamp(wanted, NEAREST, math.max(FURTHEST, fitting()))
+		return math.clamp(wanted, NEAREST, math.max(FURTHEST, fitting(seen())))
 	end
 
 	local function placeGuides()
@@ -390,15 +394,15 @@ function BuilderStage.new(camera: Camera): Stage
 	function stage.center()
 		follows, framed = true, (high - low).Magnitude / 2
 		focus = (low + high) / 2
-		distance = fitting()
+		distance = fitting(seen())
 		aim()
 	end
 
 	-- The room the panels leave, as a place on the screen. The mech keeps filling as much of it as it did before.
 	function stage.frame(free: BuilderLayout.Rect)
-		local before = fitting()
+		local before = fitting(view)
 		room = free
-		distance = within(distance * fitting() / before)
+		distance = within(distance * fitting(seen()) / before)
 		aim()
 	end
 
