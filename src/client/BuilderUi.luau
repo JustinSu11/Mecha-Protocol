@@ -333,13 +333,13 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		cell.Parent = numberGrid
 		local name = Ui.label(cell, title, 12, Ui.fonts.strong)
 		name.Position = UDim2.fromOffset(8, 0)
-		name.Size = UDim2.new(0.55, -8, 1, 0)
+		name.Size = UDim2.new(0.58, -8, 1, 0)
 		name.TextColor3 = Ui.colors.dim
 		name.TextWrapped = false
 		local value = Ui.label(cell, "", 15, Ui.fonts.number)
 		value.AnchorPoint = Vector2.new(1, 0)
 		value.Position = UDim2.new(1, -8, 0, 0)
-		value.Size = UDim2.fromScale(0.45, 1)
+		value.Size = UDim2.fromScale(0.42, 1)
 		value.TextXAlignment = Enum.TextXAlignment.Right
 		value.TextWrapped = false
 		numberLabels[at] = value

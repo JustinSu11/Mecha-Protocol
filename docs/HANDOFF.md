@@ -17,7 +17,7 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 1. Anything your next playtest finds.
 2. The rest of the design doc's "left for later" list.
 
-Justin asked for a better building mode, with Robocraft's as a reference, and a much better UI. The new build mode is item 32 and the new screens are item 31.
+Justin asked for a better building mode, with Robocraft's as a reference, and a much better UI. The new build mode is item 32. The new screens passed.
 
 ### How a server picks its level
 
@@ -85,17 +85,12 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 - The real copies passed your check on all three levels, thank you. Only the shared place is left. Ask Danny before you change it. After that, item 13 can follow.
 
-**31. Retest two screens.** Everything else in your last screen report passed, thank you.
+**32. Retest the framing in build mode.** Crates, squad lines, tools, taps and the drawer passed, thank you. Your formula was right, and the camera now uses it.
 
-- **Opening a crate** now hides the match HUD and makes alerts wait. Check that both come back afterwards, over the shop too.
-- **Squad line on an upright phone:** lines that are too long now use all 315 px before they wrap, so names shouldn't break in the middle. Shorter lines keep their own width.
-
-**32. Retest the build mode.** Thank you for going through all of it. These are the fixes:
-
-- **Tools:** the buttons are sized in whole pixels with your formula, so all twelve should be readable in two lines on both A06 screens, and all eleven in one line at 1365×768. The part tabs use the same rule. On a desktop the tools sit 8 px lower, below the timer.
-- **The mech in view:** the camera now centers the mech in the room between the panels and stands far enough back for all of it to fit. It counts the top bar, which it didn't before. Please repeat your tap on frame 5, snap 1 upright on a fresh start, and try a big mech of 40 parts.
-- **The drawer:** PARTS already closed it, but nothing said so. It now reads HIDE PANEL while the drawer is open. The mech should grow into the free room when it closes and shrink back when it opens.
-- **Help line:** phones keep two lines free for it above the mech. Tell me if a message takes three.
+- **Fit:** the camera measures with `WorldToScreenPoint` where things really land, so the difference between `ViewportSize` and the drawn height no longer matters. Please check the starter, the starter with a frame on top and the 40-part mech against the free room, on both A06 screens with the drawer open and closed.
+- **While building:** the camera steps back only when the mech outgrows the view. Once the player zooms, pinches or flies, it stays put until CENTER, F or reopening. Turning doesn't count. Tell me if the step back feels wrong right after placing a part.
+- **Big mechs:** the camera may now go further than 520 studs when a small phone needs it.
+- **Desktop:** the tools sit 4 px lower, below the timer, and FIREPOWER has a few more pixels.
 
 ### Waiting for a person
 
