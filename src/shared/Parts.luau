@@ -267,7 +267,7 @@ local list: { [string]: Part } = {
 		health = 180,
 		weight = 15,
 		size = { 8, 8, 28 },
-		gun = { damage = 12, cooldown = 0.15, range = 1200 },
+		gun = { damage = 9, cooldown = 0.15, range = 1200 },
 		mount = "Left",
 		snaps = {},
 	},

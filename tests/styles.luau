@@ -57,6 +57,29 @@ local fist = Parts.list.RiotFist.gun
 assert(fist and fist.range == 100 and fist.cooldown == 1, "A long fist reaches 100 studs")
 assert(Parts.list.StreetTail.impact and not Parts.list.JunkTail.impact, "Only a spiked tail is made for hitting")
 
+-- A weapon style is better than the plain one at something: a harder hit, more damage over time, or more range.
+-- Firing faster alone isn't enough if every hit gets so weak that it loses on both.
+for job, set in Styles.list do
+	local base = Parts.list[`Junk{job}`].gun
+	for grade, gradeName in Grades.names do
+		local style = Styles.of(job, grade)
+		local gun = Parts.list[gradeName .. job].gun
+		if not base or not gun or style == set.styles[1] or style.passive then
+			continue
+		end
+		local hit = gun.damage / (1 + Grades.STEP * (grade - 1))
+		local rate = hit / (gun.cooldown + (gun.charge or 0))
+		local isBetter = hit > base.damage * 1.01 or rate > base.damage / base.cooldown * 1.01 or gun.range > base.range
+		assert(isBetter, `{job} {style.name} is worse than the plain one`)
+	end
+end
+
+-- Machine guns win over time, and cannons hit harder and further. Neither may run away with it.
+local rivet, shot = Parts.list.JunkMachineGun.gun, Parts.list.JunkCannon.gun
+assert(rivet and shot and rivet.range < shot.range)
+local lead = (rivet.damage / rivet.cooldown) / (shot.damage / shot.cooldown)
+assert(lead > 1 and lead < 1.5, `A machine gun deals {lead} times as much over time as a cannon`)
+
 -- Gliders drift less than plain pads, and a mix is in between.
 local function holdOf(left: string, right: string): number
 	return MechStats.of({

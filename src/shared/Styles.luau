@@ -123,8 +123,8 @@ local list: { [string]: Set } = {
 			{
 				name = "Quickloader",
 				gains = "Fires every 1.5 seconds instead of 2.5",
-				pays = "45% less damage",
-				times = { cooldown = 0.6, damage = 0.55 },
+				pays = "35% less damage",
+				times = { cooldown = 0.6, damage = 0.65 },
 			},
 			{
 				name = "Charger",
@@ -148,9 +148,9 @@ local list: { [string]: Set } = {
 			{ name = "Rotary", pays = "Starts 20% slower", passive = "Spin-up" },
 			{
 				name = "Slugger",
-				gains = "Each shot deals 2.5 times the damage",
+				gains = "Each shot deals 3 times the damage",
 				pays = "Fires at a third of the rate, 20% less range",
-				times = { damage = 2.5, cooldown = 3, range = 0.8 },
+				times = { damage = 3, cooldown = 3, range = 0.8 },
 			},
 		},
 	},
@@ -186,8 +186,8 @@ local list: { [string]: Set } = {
 			{
 				name = "Jab",
 				gains = "Punches every 0.6 seconds",
-				pays = "45% less damage",
-				times = { cooldown = 0.6, damage = 0.55 },
+				pays = "35% less damage",
+				times = { cooldown = 0.6, damage = 0.65 },
 			},
 			{
 				name = "Long reach",
