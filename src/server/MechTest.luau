@@ -1,11 +1,13 @@
 --!strict
--- Studio only. Every player drives and fires a starter mech in the arena. Extra mechs walk in circles as load and targets.
+-- Studio only. Every player drives and fires a starter mech in the arena.
+-- Extra mechs walk in circles as load and targets.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local LoadTestBuild = require(ReplicatedStorage.Shared.LoadTestBuild)
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
 local StarterKit = require(ReplicatedStorage.Shared.StarterKit)
+local Collisions = require(script.Parent.Collisions)
 local Fire = require(script.Parent.Remotes.Fire)
 local MechAssembly = require(script.Parent.MechAssembly)
 local MechHealth = require(script.Parent.MechHealth)
@@ -54,6 +56,7 @@ function MechTest.run(yard: Model, extras: number)
 					drive(character)
 				end
 			end)
+			Collisions.add(mech)
 			mech.Parent = folder
 			local root = mech.PrimaryPart
 			assert(root, "The mech has no root")
@@ -86,7 +89,9 @@ function MechTest.run(yard: Model, extras: number)
 	for index = 1, extras do
 		local mech = MechAssembly.create(load, nextGround())
 		mech.Name = `Extra{index}`
+		mech:SetAttribute("Armed", true)
 		MechHealth.add(mech, load, function() end)
+		Collisions.add(mech)
 		mech.Parent = folder
 		local root = mech.PrimaryPart
 		assert(root, "The mech has no root")

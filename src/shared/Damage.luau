@@ -83,4 +83,21 @@ function Damage.collision(striker: Parts.Part, closingSpeed: number): (number, n
 	return struck, struck * (striker.recoil or USUAL_RECOIL)
 end
 
+-- Damage to each of two parts that hit each other. Each speed is how fast that part was moving toward the other one.
+-- A part only counts as striking if it was moving in fast enough itself.
+function Damage.clash(a: Parts.Part, b: Parts.Part, speedA: number, speedB: number): (number, number)
+	local toA, toB = 0, 0
+	if speedA > SAFE_SPEED then
+		local struck, recoil = Damage.collision(a, speedA + speedB)
+		toA += recoil
+		toB += struck
+	end
+	if speedB > SAFE_SPEED then
+		local struck, recoil = Damage.collision(b, speedA + speedB)
+		toA += struck
+		toB += recoil
+	end
+	return toA, toB
+end
+
 return Damage

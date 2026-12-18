@@ -69,7 +69,8 @@ function MechHealth.hit(target: Instance, amount: number)
 		blast.DestroyJointRadiusPercent = 0
 		blast.Parent = workspace
 		mech:Destroy()
-		entry.exploded()
+		-- It may wait, and the shot that did this still has work to do.
+		task.spawn(entry.exploded)
 	elseif #result.lost > 0 then
 		local stats = MechStats.of(state.build, state.attached)
 		mech:SetAttribute("Speed", stats.speed)
