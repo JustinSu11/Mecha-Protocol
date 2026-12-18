@@ -12,7 +12,8 @@ export type Menu = {
 	show: () -> (),
 	hide: () -> (),
 	-- Call often. The button only shows if it is wanted, the mech is docked and no other window is open.
-	update: (wanted: boolean) -> (),
+	-- With `whilePiloting`, the window also works in the mech, except during a match.
+	update: (wanted: boolean, whilePiloting: boolean?) -> (),
 }
 
 HangarMenu.DARK = Color3.fromRGB(25, 25, 30)
@@ -59,6 +60,8 @@ function HangarMenu.create(name: string, slot: number): Menu
 	panel.BackgroundTransparency = 0.3
 	-- Keeps the text clear of the scroll bar.
 	panel.VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar
+	-- Taps between its buttons must not fire the mech's weapons.
+	panel.Active = true
 	panel.Visible = false
 	panel.Parent = gui
 	local limit = Instance.new("UISizeConstraint")
@@ -90,10 +93,15 @@ function HangarMenu.create(name: string, slot: number): Menu
 				panel.Visible = true
 			end
 		end,
-		update = function(wanted: boolean)
+		update = function(wanted: boolean, whilePiloting: boolean?)
 			local mech = mechs:FindFirstChild(tostring(player.UserId))
+			local piloting = mech ~= nil and mech:GetAttribute("Piloted") == true
+			local allowed = mech ~= nil and mech:GetAttribute("InMatch") ~= true and (whilePiloting or not piloting)
 			-- The builder turns prompts off while it is open.
-			local free = mech ~= nil and mech:GetAttribute("Piloted") ~= true and ProximityPromptService.Enabled
+			local free = allowed and ProximityPromptService.Enabled
+			-- The button for leaving the mech sits in the middle.
+			local row = if piloting then slot + 1 else slot
+			toggle.Position = UDim2.new(0, 10, 0.5, row * TOGGLE_SPACING)
 			if not free then
 				hide()
 			end

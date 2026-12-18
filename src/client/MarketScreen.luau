@@ -58,7 +58,7 @@ function MarketScreen.start()
 				row.BackgroundColor3 = if shown == offer then HangarMenu.PICKED else HangarMenu.DARK
 			end
 		end
-		menu.update(true)
+		menu.update(true, true)
 	end
 
 	-- Loads today's offers, and buys one first if it is given.

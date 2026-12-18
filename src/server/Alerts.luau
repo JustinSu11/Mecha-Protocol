@@ -14,15 +14,9 @@ local event = Instance.new("RemoteEvent")
 event.Name = "Alert"
 event.Parent = ReplicatedStorage
 
--- A destroyed pilot is neither docked nor piloting until they wake up in the hangar.
-local function canSee(player: Player): boolean
-	local mech = Docks.piloted(player)
-	return Docks.isDocked(player) or (mech ~= nil and mech:GetAttribute("InMatch") ~= true)
-end
-
 local function send(owner: Player, partId: string, crateId: string?)
 	for _, player in Players:GetPlayers() do
-		if canSee(player) then
+		if Docks.isOutOfMatch(player) then
 			event:FireClient(player, owner.DisplayName, partId, crateId)
 		end
 	end

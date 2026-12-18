@@ -36,8 +36,8 @@ local function hide(mech: Model, hidden: boolean)
 	end
 end
 
--- Plays the opening and returns when it is over, skipped or interrupted. Shows nothing if the mech or the crate's
--- model isn't there.
+-- Plays the opening and returns when it is over, skipped or interrupted. Shows nothing if the mech isn't in its dock
+-- or the crate's model isn't there.
 function CrateScene.play(id: string, grade: number)
 	local player, camera = Players.LocalPlayer, workspace.CurrentCamera
 	local mechs, models = workspace:FindFirstChild("Mechs"), ReplicatedStorage:FindFirstChild("CrateModels")
@@ -48,7 +48,7 @@ function CrateScene.play(id: string, grade: number)
 	if not camera or not mech or not mech:IsA("Model") or not source or not source:IsA("Model") then
 		return
 	end
-	if not character or not humanoid then
+	if not character or not humanoid or mech:GetAttribute("Piloted") == true then
 		return
 	end
 	local crate = source:Clone()
