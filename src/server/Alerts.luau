@@ -22,7 +22,7 @@ local function send(owner: Player, partId: string, crateId: string?)
 	end
 end
 
--- Call after a crate was opened, with its main part.
+-- Call once after opening crates, with the best part.
 function Alerts.opened(owner: Player, crateId: string, partId: string)
 	if Crates.deservesAlert(Crates.list[crateId], Parts.list[partId].grade) then
 		send(owner, partId, crateId)

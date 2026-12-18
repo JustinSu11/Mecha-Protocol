@@ -7,6 +7,8 @@ local Crates = {}
 
 -- Seconds the opening animation takes. Server alerts wait for it, so they never spoil the result.
 Crates.OPENING_TIME = 3
+-- The most crates a player can open at once, so the results still fit on the screen.
+Crates.MOST_AT_ONCE = 10
 
 -- `odds` maps a grade to its chance in percent. `price` is in Scrap, and is missing if Scrap can't buy the crate.
 export type Crate = { name: string, paid: boolean, price: number?, odds: { [number]: number } }
@@ -148,6 +150,17 @@ function Crates.open(crate: Crate, choice: string, random: () -> number): { stri
 		table.insert(parts, anyOf(extraJobs, lowestGrade(crate), random))
 	end
 	return parts
+end
+
+-- The part of the highest grade, and the first one if several share it.
+function Crates.best(parts: { string }): string
+	local best = parts[1]
+	for _, id in parts do
+		if Parts.list[id].grade > Parts.list[best].grade then
+			best = id
+		end
+	end
+	return best
 end
 
 return Crates

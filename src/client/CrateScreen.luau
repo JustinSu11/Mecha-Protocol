@@ -20,6 +20,27 @@ local function describe(id: string): string
 	return `{part.name} ({Grades.names[part.grade]}-Grade)`
 end
 
+-- One line for each kind of part, the best grade first.
+local function listParts(parts: { string }): string
+	local counts: { [string]: number } = {}
+	local kinds: { string } = {}
+	for _, id in parts do
+		if not counts[id] then
+			table.insert(kinds, id)
+		end
+		counts[id] = (counts[id] or 0) + 1
+	end
+	table.sort(kinds, function(a: string, b: string)
+		local gradeA, gradeB = Parts.list[a].grade, Parts.list[b].grade
+		return if gradeA == gradeB then a < b else gradeA > gradeB
+	end)
+	local lines: { string } = {}
+	for _, id in kinds do
+		table.insert(lines, if counts[id] > 1 then `{counts[id]} x {describe(id)}` else describe(id))
+	end
+	return table.concat(lines, "\n")
+end
+
 -- Whole numbers stay short, and small chances keep every digit.
 local function percent(value: number): string
 	return (string.gsub(string.gsub(string.format("%.4f", value), "0+$", ""), "%.$", "")) .. "%"
@@ -59,6 +80,7 @@ function CrateScreen.start()
 	local viewing: string? = nil
 	local choices: { [string]: TextButton } = {}
 	local openers: { [string]: TextButton } = {}
+	local manyOpeners: { [string]: TextButton } = {}
 	local sellers: { [string]: TextButton } = {}
 
 	local function count(id: string): number
@@ -106,6 +128,8 @@ function CrateScreen.start()
 			local have = count(id)
 			opener.Visible = have > 0 and not viewing
 			opener.Text = `Open {Crates.list[id].name} ({have})`
+			manyOpeners[id].Visible = have > 1 and not viewing
+			manyOpeners[id].Text = `Open {math.min(have, Crates.MOST_AT_ONCE)} at once: {Crates.list[id].name}`
 		end
 		for name, item in choices do
 			item.BackgroundColor3 = if name == choice then HangarMenu.PICKED else HangarMenu.DARK
@@ -129,31 +153,35 @@ function CrateScreen.start()
 			refresh()
 		end)
 	end
+	local function openCrates(id: string, many: boolean)
+		if busy then
+			return
+		end
+		busy = true
+		local sent, parts = pcall(function()
+			return open:InvokeServer(id, choice, many)
+		end)
+		if sent and type(parts) == "table" then
+			menu.hide()
+			CrateScene.play(id, Parts.list[Crates.best(parts)].grade)
+			menu.show()
+			message = "You got:\n" .. listParts(parts)
+		else
+			message = "That didn't open. Try again."
+		end
+		busy = false
+		refresh()
+	end
 	for order, id in FREE do
-		local opener = HangarMenu.button(panel, "", 20 + order)
+		local opener = HangarMenu.button(panel, "", 20 + order * 2)
 		openers[id] = opener
 		opener.Activated:Connect(function()
-			if busy then
-				return
-			end
-			busy = true
-			local sent, parts = pcall(function()
-				return open:InvokeServer(id, choice)
-			end)
-			if sent and type(parts) == "table" then
-				menu.hide()
-				CrateScene.play(id, Parts.list[parts[1]].grade)
-				menu.show()
-				local names: { string } = {}
-				for _, part in parts do
-					table.insert(names, describe(part))
-				end
-				message = "You got:\n" .. table.concat(names, "\n")
-			else
-				message = "That didn't open. Try again."
-			end
-			busy = false
-			refresh()
+			openCrates(id, false)
+		end)
+		local manyOpener = HangarMenu.button(panel, "", 21 + order * 2)
+		manyOpeners[id] = manyOpener
+		manyOpener.Activated:Connect(function()
+			openCrates(id, true)
 		end)
 	end
 	for order, id in FREE do

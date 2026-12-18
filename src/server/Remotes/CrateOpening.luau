@@ -32,14 +32,14 @@ function CrateOpening.start()
 		last[player] = now
 		return Docks.isOutOfMatch(player)
 	end
-	-- Returns the parts that were inside, with the main one first, or nothing if no crate was opened.
-	open.OnServerInvoke = function(player: Player, id: unknown, choice: unknown): { string }?
+	-- Opens one crate, or several if `many` is true. Returns the parts that were inside, or nothing if none was opened.
+	open.OnServerInvoke = function(player: Player, id: unknown, choice: unknown, many: unknown): { string }?
 		if type(id) ~= "string" or type(choice) ~= "string" or not isFree(player) then
 			return nil
 		end
-		local parts = PlayerData.openCrate(player, id, choice)
+		local parts = PlayerData.openCrates(player, id, choice, many == true)
 		if parts then
-			task.delay(Crates.OPENING_TIME, Alerts.opened, player, id, parts[1])
+			task.delay(Crates.OPENING_TIME, Alerts.opened, player, id, Crates.best(parts))
 		end
 		return parts
 	end

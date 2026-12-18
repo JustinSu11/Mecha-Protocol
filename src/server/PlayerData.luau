@@ -233,18 +233,27 @@ function PlayerData.buyCrate(player: Player, id: string): boolean
 	return true
 end
 
--- Opens one crate and adds its parts. Returns them with the main one first, or nothing if there was no crate.
-function PlayerData.openCrate(player: Player, id: string, choice: string): { string }?
+-- Opens one crate, or as many as allowed at once, and adds their parts. Returns the parts of each crate with its main
+-- one first, or nothing if there was no crate.
+function PlayerData.openCrates(player: Player, id: string, choice: string, many: boolean): { string }?
 	local save = saves[player]
 	local crate = Crates.list[id]
 	local count = if save then save.crates[id] or 0 else 0
 	if not save or not crate or count < 1 or not table.find(Crates.CHOICES, choice) then
 		return nil
 	end
-	local parts = Crates.open(crate, choice, function()
-		return random:NextNumber()
-	end)
-	save.crates[id] = count - 1
+	local amount = if many then math.min(count, Crates.MOST_AT_ONCE) else 1
+	local parts: { string } = {}
+	for _ = 1, amount do
+		for _, part in
+			Crates.open(crate, choice, function()
+				return random:NextNumber()
+			end)
+		do
+			table.insert(parts, part)
+		end
+	end
+	save.crates[id] = count - amount
 	for _, part in parts do
 		save.owned[part] = (save.owned[part] or 0) + 1
 	end
