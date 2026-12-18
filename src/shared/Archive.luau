@@ -5,13 +5,15 @@ local Parts = require("./Parts")
 
 local Archive = {}
 
--- One shared build. `slot` stays the same while it exists, so its copy count stays with it.
-export type Upload = { slot: number, name: string, build: BuildRules.Build, copies: number }
+-- One shared build. `slot` stays the same while it exists, so its copy count stays with it. Slots are used again after
+-- a removal, but no two uploads ever have the same `id`.
+export type Upload = { slot: number, id: string, name: string, build: BuildRules.Build, copies: number }
 
 Archive.MAX_UPLOADS = 10
 Archive.NAME_LENGTH = 30
 Archive.BOARD_SIZE = 50
 
+local LONGEST_ID = 50
 local SETTLE_TRIES = 5
 local WEEK = 7 * 24 * 60 * 60
 -- 1 January 1970 was a Thursday, so weeks that start on Monday at 00:00 UTC start 4 days later.
@@ -32,6 +34,11 @@ function Archive.readName(raw: unknown): string?
 	return if length and length >= 1 and length <= Archive.NAME_LENGTH then name else nil
 end
 
+-- The ID of an upload, from a client or a data store. Returns nothing if it isn't one.
+function Archive.readId(raw: unknown): string?
+	return if type(raw) == "string" and #raw >= 1 and #raw <= LONGEST_ID then raw else nil
+end
+
 -- Reads a player's uploads from a data store without trusting them. Anything broken is left out.
 function Archive.readUploads(raw: unknown): { Upload }
 	local uploads: { Upload } = {}
@@ -49,7 +56,9 @@ function Archive.readUploads(raw: unknown): { Upload }
 		if type(slot) == "number" and slot % 1 == 0 and slot >= 1 and slot <= Archive.MAX_UPLOADS then
 			if name and build and not taken[slot] then
 				taken[slot] = true
-				table.insert(uploads, { slot = slot, name = name, build = build, copies = copies })
+				-- Uploads from before IDs existed get one from their slot. New ones are random, so they never match it.
+				local id = Archive.readId(data.id) or `slot{slot}`
+				table.insert(uploads, { slot = slot, id = id, name = name, build = build, copies = copies })
 			end
 		end
 	end
@@ -70,11 +79,10 @@ function Archive.freeSlot(uploads: { Upload }): number?
 	return nil
 end
 
--- The upload in a slot, if it is still the build the player saw, and has the name they saw if one is given.
--- Slots are used again after a removal.
-function Archive.live(uploads: { Upload }, slot: number, seen: BuildRules.Build, name: string?): Upload?
+-- The upload in a slot, if it is still the one the player saw.
+function Archive.live(uploads: { Upload }, slot: number, id: string): Upload?
 	for _, upload in uploads do
-		if upload.slot == slot and (not name or upload.name == name) and Archive.same(upload.build, seen) then
+		if upload.slot == slot and upload.id == id then
 			return upload
 		end
 	end

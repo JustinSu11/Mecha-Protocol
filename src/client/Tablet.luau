@@ -21,13 +21,12 @@ local MOVEMENT_NAMES = { Leg = "legs", Wheel = "wheels", Track = "tracks", Hover
 -- One line in the list, from the leaderboard or the archive.
 type Item = {
 	title: string,
-	-- What an archive upload is called. Empty for leaderboard rows.
-	name: string,
 	owner: number,
 	ownerName: string,
 	build: BuildRules.Build?,
 	-- Where it can be copied from. Leaderboard rows only have this if the same build is in the archive.
 	slot: number?,
+	id: string,
 	uploads: number,
 	fromBoard: boolean,
 }
@@ -81,7 +80,7 @@ local function readItems(raw: unknown, fromBoard: boolean): { Item }
 			title = if fromBoard
 				then `#{field(entry, "rank")}  {ownerName}  {field(entry, "score")}`
 				else `{text(entry, "name")} by {ownerName}  ({field(entry, "copies")} copies)`,
-			name = text(entry, "name"),
+			id = text(entry, "id"),
 			owner = field(entry, "owner"),
 			ownerName = ownerName,
 			build = BuildRules.read(entry.build),
@@ -375,9 +374,9 @@ function Tablet.start()
 			return
 		end
 		if item.owner == player.UserId and not item.fromBoard and item.slot then
-			change("Couldn't remove it.", "remove", item.slot, item.name, item.build)
+			change("Couldn't remove it.", "remove", item.slot, item.id)
 		elseif item.slot then
-			local worked, answer = ask("copy", item.owner, item.slot, item.build)
+			local worked, answer = ask("copy", item.owner, item.slot, item.id)
 			local build = if worked then BuildRules.read(answer) else nil
 			if build then
 				Draft.set(build)

@@ -25,7 +25,7 @@ assert(not Archive.readName("   ") and not Archive.readName(5) and not Archive.r
 -- Uploads survive storage, and broken or repeated ones are left out.
 local build = StarterKit.build
 local uploads = Archive.readUploads(stored({
-	{ slot = 1, name = "Walker", build = build, copies = 7 },
+	{ slot = 1, id = "first", name = "Walker", build = build, copies = 7 },
 	{ slot = 1, name = "Same slot", build = build },
 	{ slot = 11, name = "Too far", build = build },
 	{ slot = 2, name = "", build = build },
@@ -39,18 +39,24 @@ assert(#Archive.readUploads(nil) == 0 and #Archive.readUploads("x") == 0)
 assert(Archive.freeSlot(uploads) == 2)
 local full: { Archive.Upload } = {}
 for slot = 1, Archive.MAX_UPLOADS do
-	table.insert(full, { slot = slot, name = "x", build = build, copies = 0 })
+	table.insert(full, { slot = slot, id = `id{slot}`, name = "x", build = build, copies = 0 })
 end
 assert(Archive.freeSlot(full) == nil, "A player uploaded more than 10 builds")
 
--- A slot that was used again doesn't pass for the build a player saw, and a second try finds the first upload.
+-- An old button can't reach a newer upload in the same slot, even with the same name and build.
+assert(Archive.live(uploads, 1, "first") == uploads[1], "The upload the player saw is still there")
+assert(not Archive.live(uploads, 1, "second") and not Archive.live(uploads, 2, "first"))
+-- Uploads from before IDs existed get one that stays the same each time they are read.
+local wrongIds: { unknown } = { false, 5, "", string.rep("a", 51) }
+for _, wrong in wrongIds do
+	local old = Archive.readUploads(stored({ { slot = 3, id = wrong, name = "Old", build = build, copies = 2 } }))
+	assert(#old == 1 and old[1].id == "slot3" and old[1].copies == 2, "An old upload got lost")
+	assert(Archive.readUploads(stored(old))[1].id == "slot3")
+end
+assert(Archive.readUploads(stored({ { slot = 3, name = "Old", build = build } }))[1].id == "slot3")
+-- A second try finds the first upload.
 local other = table.clone(build)
 table.remove(other)
-assert(Archive.live(uploads, 1, build) == uploads[1], "The upload the player saw is still there")
-assert(not Archive.live(uploads, 1, other) and not Archive.live(uploads, 2, build))
--- A Remove button on another server may still show an upload whose slot has a newer one now.
-assert(Archive.live(uploads, 1, build, "Walker") == uploads[1])
-assert(not Archive.live(uploads, 1, build, "Old") and not Archive.live(uploads, 1, other, "Walker"))
 assert(Archive.existing(uploads, "Walker", build) == uploads[1])
 assert(not Archive.existing(uploads, "Runner", build) and not Archive.existing(uploads, "Walker", other))
 
