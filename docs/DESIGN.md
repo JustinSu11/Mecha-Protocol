@@ -663,6 +663,19 @@ When the crates exist in code, keep the odds in one table and add a test to `lun
 
 **Scrap buys grades 1 to 6. Grades 7 to 12 cost Robux.** A player who wants one specific part of grade 7 or higher pays Robux for it. For grades 8 to 12 the price follows the crate odds, so a part with a 5% chance costs about 20 crates.
 
+| Grade | Price in Scrap | Usual fights |
+| --- | --- | --- |
+| 1 Junk | 320 | Under 1 |
+| 2 Salvage | 640 | About 1 |
+| 3 Street | 1,600 | 2 |
+| 4 Riot | 4,000 | 5 |
+| 5 Military | 9,600 | 12 |
+| 6 Siege | 24,000 | 30 |
+
+- Structure parts cost half, because big builds need so many.
+- A spare part sells for a quarter of its price. Parts that a saved build needs can't be sold, and parts of grade 7 and up have no Scrap price, so they can't be sold either.
+- These are starting values. Justin asked on 2026-12-18 to scale them up with the bigger fight payouts.
+
 **The Black Market** is a shop tab with 10 discounted parts that change every day:
 
 | Slots | Grades | Price |

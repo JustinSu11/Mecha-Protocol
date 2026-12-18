@@ -5,7 +5,7 @@ local Parts = require("./Parts")
 local PartPrices = {}
 
 -- By grade, from Junk to Siege.
-local PRICES = { 40, 80, 200, 500, 1200, 3000 }
+local PRICES = { 320, 640, 1600, 4000, 9600, 24000 }
 -- Big builds need many structure parts, so they cost less.
 local STRUCTURE_SHARE = 0.5
 local SELL_SHARE = 0.25
