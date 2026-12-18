@@ -28,6 +28,9 @@ local leg = Parts.list.SiegeLeg
 assert(leg.speed == 60 and leg.carry == 150 and leg.power == 100, "A higher grade carries more but isn't faster")
 assert(Parts.list.SalvageSpiderLeg.power % 1 == 0, "Power stays a whole number")
 
+local forbidden = Parts.list.ForbiddenCannon
+assert(forbidden.name == "World-Breaker" and forbidden.grade == 12 and forbidden.power == 155)
+
 -- Joints work the same at every grade.
 local build = {
 	{ id = "JunkCpu" },
