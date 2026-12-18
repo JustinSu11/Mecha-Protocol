@@ -53,7 +53,9 @@ Does a mech fit through the dock exit, the hangar and the airlock door without g
 - Two hover pads, a beam out to the sides and a thruster at each end facing opposite ways should spin up over a second or two, keep the camera still, and still go where you steer.
 - When you let go, the spin should die down and normal steering should come back. Does a blade at the edge of a spinner damage what it touches?
 
-**7. A Scrap pile model,** when you have time: `ReplicatedStorage.ScrapPile`, about 12 studs wide, easy to spot from far away in every sky, with a `PrimaryPart` named `Root` at its center. I'll use it instead of the yellow block once it's there.
+**7. Outlines.** In a fight, every other mech should have a red outline that walls hide, and your own should have none. There should be no outlines in the hangar. Please include them in the 32-mech measurement.
+
+**8. A Scrap pile model,** when you have time: `ReplicatedStorage.ScrapPile`, about 12 studs wide, easy to spot from far away in every sky, with a `PrimaryPart` named `Root` at its center. I'll use it instead of the yellow block once it's there.
 
 ### Waiting for a person
 
