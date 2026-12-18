@@ -31,7 +31,7 @@ assert(withLee == "Waiting for more squads\n5 ready, 8 needed\nYour squad is rea
 assert(
 	show("Waiting", 0, true, 4) == "Waiting for more squads\n5 ready, 8 needed\nYour squad is ready\nYou finished #2"
 )
-local refused = "Your mech is too powerful here. The limit is 2500 Power"
+local refused = "Above the 2500 Power limit"
 assert(show("Countdown", 9, false, 6) == `Launching in 0:09\n{squads}\n{refused}`)
 local practice = show("Waiting", 0, true, 5)
 assert(practice == "Waiting for more squads\n5 ready, 8 needed\nYour squad is ready\nShield 162")
@@ -75,6 +75,12 @@ local small: HudText.State = {
 assert(HudText.compact(small) == "Next match in 2:35\nShield 450")
 small.practiceShield, small.news = 0, "You finished #2"
 assert(HudText.compact(small) == "Next match in 2:35\nYou finished #2")
+small.powerLimit = 2500
+assert(HudText.compact(small) == "Next match in 2:35\nAbove the 2500 Power limit\nYou finished #2")
+small.phase = "Launch"
+assert(HudText.compact(small) == "Reaching the arena in 2:35", "The limit only matters while squads get ready")
+assert(HudText.shortWinner("Dana + Lee + Kim") == "Dana's squad")
+assert(HudText.shortWinner("Dana") == "Dana" and HudText.shortWinner("") == "")
 small.phase = "End"
 assert(HudText.compact(small) == "Match over\nNobody won")
 small.winner, small.practiceShield = "Dana", 450

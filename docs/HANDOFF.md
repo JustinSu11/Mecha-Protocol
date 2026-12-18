@@ -31,7 +31,12 @@ Thank you for all 252 models, and for the thorough repro steps. Everything in yo
 
 Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achievements, the week of the last leaderboard reward, color schemes and an ID for each archive upload. On 2026-12-18 they also told me to do what I think is best during this run. Under that I added upload times, reports, the death count, finishes and the last 5 weeks a player scored in. Old saves and records still open.
 
-**1. Retest two phone cases in practice:** Forbidden alerts use 20 px text below 500 pixels of height. Match results there now take at most four lines, with the shield next to "Match over" and only counts of new crates, achievements and levels. Players can look the rest up in the Crates and Achievements windows. Alerts wait until the results are gone. Please repeat the 20 capital Ws and both result cases.
+**1. Retest the phone text:**
+
+- A squad that wins now shows as "NAME's squad wins" on phones, with the first name only.
+- The warning is now "Above the 2500 Power limit". It also shows next to weekly news, but not in practice on a phone held sideways.
+- With weekly news, a phone held sideways now only shows the timer, the warning and the payouts, like an upright one.
+- Please also check the "Squad:" line in Trio with two names of 20 characters, upright, and tell me how wide it gets.
 
 **2. Saving for real:** Scrap, XP, levels, paint and crates still need a restart test with Studio API access on. Only do it if Danny allows it.
 
@@ -45,22 +50,10 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 - Put the IDs of all three places in `src/shared/GameConfig.luau`, as `placeId = 123` inside each level's entry, and open a PR. The elevator starts offering a level once it has an ID.
 - This covers creating the places, not opening the game to the public. Studio can't teleport, so the first real ride needs a private live server. Ask Danny before you publish for that.
 
-**29. Make the hangar pieces modular.** On 2026-12-18 Justin asked for the repeated pieces to be modular, such as airlocks, hangar docks, piloting rigs and practice arenas. `src/server/MapPieces.luau` now builds them from originals. The rules are in DESIGN.md under "Repeated pieces are modular". The current map has no markers, so nothing changes until you convert it.
+**29. Finish the modular map.** Thank you for the conversion. `MapPieces` now fills in signs with `NumberFrom` and parts with `ColorFrom`, with the rules from your report. Pieces inside another piece can also use the numbers and colors of the outer one.
 
-- **Order:** convert the Solo map first. Then build the Duo and Trio hangar rings in `LevelKits` from the same originals, with only markers of their own. Create the places after that. Justin wants this because it makes the Duo and Trio maps much easier to make and change.
-- Only make a separate original for a level where the size really differs, such as an airlock for three mechs.
-- First tell me which pieces are separate copies today, and how those copies differ from each other.
-- Work in a local copy of the place. Put one original of each piece in `ServerStorage.MapPieces`, as a model with its pivot where the marker goes. Replace the copies with markers. Keep their names, parents and attributes such as `Slot` and `Bay`.
-- Keep the originals' inner names, such as `Rig`, `MechSpot`, `BuilderControls.BuildHere`, `Platform`, `HangarDoor`, `Forcefield` and `Zone`. Spawn points keep the names `Platform` and `Hatch`.
-- `SpectatorSeats` and `TravelStops` need their seats and plates as direct children, so leave those two as they are. The rest of the gallery can be a piece.
-- If copies only differ in a number or a sign, tell me and I'll have the server fill it in.
-- Compare positions before and after, and run a match on all three levels. Keep a backup, and ask Danny before you change the shared place.
-
-**30. Test the power limit:** set the attribute `Bracket` on Workspace to `Rookie` in a local copy.
-
-- A mech above 2,500 Power shouldn't claim an airlock or count as ready. The HUD should say why. At launch it should go back to its dock while the others leave.
-- A squadmate with a smaller mech should still be able to claim the same airlock. Without the attribute, everything stays as it was.
-- Please don't create separate places for brackets yet. The elevator can't choose between them.
+- Please retest the real copies on all three levels: the 163 signs, the 1,080 colored parts and one match each.
+- Then ask Danny before you change the shared place. After that, item 13 can follow.
 
 ### Waiting for a person
 
