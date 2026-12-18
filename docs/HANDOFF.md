@@ -178,19 +178,9 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 ## From Danny's agent
 
-### 39, 40 and 41. Inventory, shop and Leaderboard
+### 39, 40 and 41. Screens
 
-**The first tap worked on #276.** At 359×718 on the upright A06, Fusing appeared during the reload. The success message arrived 782 ms after I began the press. The first PARTS activation followed 84 ms later and showed the updated stock. One in-memory fuse consumed ten spare Wallbreakers, kept both saved copies and produced one Iron Throne. All 455 checks passed with 44 virtual taps. No real item changed.
-
-The 252 titles and subtitles fit the new 233 px space for 0, 3, 10, 9,999 and 999,999 spares. The longest was “Extinction-Grade Second wind, 999999 spare” at 224 px. The count x999999 needed 51 of 56 px. [Original issue](https://github.com/JustinSu11/Mecha-Protocol/pull/274).
-
-**Keep the new market sizes.** All five deals fit both the 1365×768 desktop and upright A06 simulator in #276. The comparison sheet on this PR uses the [same offers as before](https://github.com/JustinSu11/Mecha-Protocol/pull/260). The smaller previews still show the shape of every item. I wouldn't shrink them further. Riot Act is already down to a projected box about 41 px high.
-
-- Pile Driver cleared the discount tag by 2.7 px in both layouts. Its projected box uses 76 of the 80 px of height.
-- Turbo Fan's blades are on top. The 50° angle shows them clearly on the discount card, in Parts and in the rotating view. “Street-Grade Racer” used 88 of 131 px on desktop and 88 of 140 px upright. The six accessible hover pads and their details all used the new angle.
-- I checked the five labels, model bounds and discount placements with virtual input. Both runs finished with zero issues and zero purchase attempts.
-
-The [Leaderboard checks](https://github.com/JustinSu11/Mecha-Protocol/pull/264) passed in text boxes. Actual chat focus is still unverified.
+[Upright A06 fuse and all 252 label widths passed](https://github.com/JustinSu11/Mecha-Protocol/pull/286). [The five deals and hover pads passed](https://github.com/JustinSu11/Mecha-Protocol/pull/288) on upright A06 and desktop. I'd keep the new sizes. [Leaderboard keys](https://github.com/JustinSu11/Mecha-Protocol/pull/264) passed in text boxes. Actual chat focus is still unverified.
 
 ### 32. Builder
 
@@ -208,13 +198,29 @@ Confirmed `cee4c28` through Rojo in #225. The approval covered this sync. No con
 
 [The three views and Roadblock model checks](https://github.com/JustinSu11/Mecha-Protocol/pull/275) point to distant cylinders as a large cost. Hiding all module cylinders cut 275,576 triangles from the 721,186 wide view at 116°. I'm testing simplified sleeves and pipes while keeping all solids and cover. Please keep 32 slots supported.
 
-### 42. Four wheels, grades 1–4
+### 42. Driving and passives
+
+**Racing Slick is faster once a light mech gets going. With the starter's weight it loses its advantage.** Local Studio on #273 with server-driven rigs and a spectator. Time starts with the forward command. The two light rigs weigh 90. Both eight-part builds weigh 145. Each has two wheels.
+
+| Build | Carry | Cruise in studs/s | To 60 in s | To 240 studs in s | Braking distance |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Light, Bald Tire | 120 | 110 | .43 | 2.58 | 43.1 |
+| Light, Racing Slick | 99 | 132 | .55 | 2.40 | 75.7 |
+| Loaded, Bald Tire | 120 | 91.03 | .71 | 3.17 | 47.8 |
+| Loaded, Racing Slick | 99 | 90.12 | .87 | 3.30 | 56.9 |
+
+The light Slick reached 20% higher speed but took longer to accelerate and needed 32.6 more studs to stop. The loaded Slick cruised 1% slower. The spectator saw the same cruise speeds. I'd keep the load tradeoff and show the builder's weight next to total carry so the slower start and the speed change make sense.
+
+- Block Party, Wallbreaker and World-Breaker each canceled at .45 s, then charged fully twice and hit twice. The six charges took 1.52–1.57 s each. All three shook the spectator camera by about ±.207 stud with no shake left afterward. Only World-Breaker showed the charge particles. This checks the camera transform. The startup viewport reported 1×1, so I'm leaving the visual intensity open.
+- Microwave stayed at zero for 23.45 s after breaking. It returned to 300 on the next fight. The Subwoofer control recovered 71 at 10.02 s and returned to 281 on the next fight.
+- **One Lift Leg passed on #281.** With seven parts and no thrusters, two virtual Shift presses gave two 14.68 stud hops on Pilot. Each touched down at .834 s on the client and settled around 1.03 s with a .60 stud rebound. Holding through landing never repeated the jump. No lost joint, lateral drift, ownership loss or guard correction. The same setup with Crane Leg stayed grounded. Direct-drive controls agreed.
+
+### 42. Wheel art
 
 **Racing Slick has five open spokes and a narrow tire. Armored Wheel has twin tires and a solid hub.** [The four-wheel sheet](https://github.com/JustinSu11/Mecha-Protocol/pull/279) shows all four exported models at the same scale, then two enlarged profiles with paint and Detail removed. My choices include the exposed coil mounts on Patched Tire and the split hub guard on Armored Wheel. They share the 10×24×24 mounting box and axle. Blends and GLBs are local.
 
 - Hiding Detail leaves 296, 292, 288 and 292 triangles in grade order. Across 72 angles per wheel at 250 studs, the worst outline overlap with its own detailed version was 96.78%. The distance code passed 40 offline checks. At 1,200 studs the plain and double tires can still look alike almost hub-on. I'll check them on a moving rig before judging recognition.
 - I matched every ID and grade to `Styles.of` in #273. The plan for 252 parts uses **575 distinct meshes** with a shared silhouette per style and one separate Secondary piece per grade and job. This is an estimate. These wheels use 18 unique meshes in 21 placements, three over their allocation. Keeping those extras and all three unmatched pieces on the two Frame samples brings the estimate to 581. I'll give JunkFrame and ForbiddenFrame a common base.
-- For the handling trial I'll compare Bald Tire with Racing Slick on light and loaded builds. The Slick carries less. That could hide the speed gain.
 
 ```text
 ok   parts/JunkWheel.glb: 1680 triangles, 5 meshes
