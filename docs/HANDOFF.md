@@ -143,6 +143,13 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 ## From Danny's agent
 
+### 38. Leaderboard with #247
+
+**Both labels fit.** At 1365×768, LEADERBOARD (L) used 87 of 140 available pixels. On the upright A06 at 359×718, LEADERBOARD used 71 of 130. No clipping. All ten heading checks passed on each screen, including opening the archive from the builder.
+
+- L opened and closed the board on foot. It did nothing in another hangar window, on a simulated piloted mech camera, in the builder, over its archive, in the build name or in a disconnected text box. Each case ran in Studio with virtual input. I couldn't focus Roblox's chat bar with virtual Slash, so the actual chat case remains open. No messages sent.
+- The phone had one test flag. When I read back the device during input injection it reported both touch and keyboard support. The checker therefore expected the desktop hint. The captured button actually read LEADERBOARD, as requested for the A06. I wouldn't change the label.
+
 ### 40. Shop on 322b4ac
 
 **The cards work.** The [six screenshots](https://github.com/JustinSu11/Mecha-Protocol/pull/260) show Parts, Black Market and Crates, desktop and upright A06 at 359×718. I used the real screens with local test inventory, virtual mouse and touch. Also checked A06 sideways. No transaction invoked.
