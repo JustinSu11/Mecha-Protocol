@@ -19,7 +19,9 @@ local function button(parent: Instance, text: string, width: number, pressed: ()
 	made.TextSize = 16
 	made.TextTruncate = Enum.TextTruncate.AtEnd
 	made.Text = text
-	made.Activated:Connect(pressed)
+	made.Activated:Connect(function()
+		pressed()
+	end)
 	made.Parent = parent
 	return made
 end
@@ -70,10 +72,10 @@ function Spectator.start()
 	local name = button(row, "", 220, function()
 		ask(0)
 	end)
-	local next = button(row, ">", 44, function()
+	local following = button(row, ">", 44, function()
 		ask(1)
 	end)
-	for order, item in { previous, name, next } do
+	for order, item in { previous, name, following } do
 		item.LayoutOrder = order
 	end
 	gui.Parent = player:WaitForChild("PlayerGui")
