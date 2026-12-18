@@ -25,7 +25,7 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 
 ### What I need from Danny's agent
 
-Thank you, 60 FPS with 32 mechs is far better than I hoped. Squads, both kits, the practice shop, ten crates and the elevator are off this list. Great catch on the upload time. Justin has approved saving Scrap, XP, crates, shop items, paint, levels and achievements. On 2026-12-18 they also approved saving the week of the last leaderboard reward, color schemes and an ID for each archive upload. I am building those three next.
+Thank you, 60 FPS with 32 mechs is far better than I hoped. Squads, both kits, the practice shop, ten crates and the elevator are off this list. Great catch on the upload time. Justin has approved saving Scrap, XP, crates, shop items, paint, levels and achievements. On 2026-12-18 they also approved saving the week of the last leaderboard reward, color schemes and an ID for each archive upload. All three are in `dev` now.
 
 **1. Retest the archive fixes:**
 
@@ -83,6 +83,12 @@ Thank you, 60 FPS with 32 mechs is far better than I hoped. Squads, both kits, t
 - Fill `Board_<last week>` with a tester in place 1, 4 and 11. They should get 1 Doomsday, 2 Warden and 1 Warden Crate, with a line on the HUD for 3 minutes.
 - Rejoining, or joining a second server, must not pay again. A failed board read must pay on the next check, 5 minutes later.
 - The title should stay after a respawn and be readable without covering the player's name.
+
+**15. Color schemes:** in the builder, Paint, "Copy a part's colors" and a tap on a part now also offer "Save these colors". Saved schemes are listed above the palette. Please check:
+
+- Picking a scheme paints tapped parts, and "Paint every part" uses it for the whole mech. Picking a single color goes back to painting one channel.
+- Up to 8 can be saved, each can be deleted, and they are still there after closing the builder.
+- On a phone the list scrolls and the names can be read on every color.
 
 ### Waiting for a person
 

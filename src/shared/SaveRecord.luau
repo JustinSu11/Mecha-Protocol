@@ -1,6 +1,7 @@
 --!strict
 -- What a player's save looks like, and the rules for opening one safely. Only the server opens saves.
 local BuildRules = require("./BuildRules")
+local Paint = require("./Paint")
 local StarterKit = require("./StarterKit")
 
 local SaveRecord = {}
@@ -24,6 +25,8 @@ export type Save = {
 	market: Market,
 	-- The last leaderboard week this player was paid for. See WeeklyRewards.
 	paidWeek: number,
+	-- The color schemes they saved in the builder.
+	schemes: { Paint.Coat },
 }
 -- What the player bought from the Black Market on `day`, counted in days since 1970 UTC.
 export type Market = { day: number, bought: { [string]: number } }
@@ -36,7 +39,8 @@ export type Record = { save: Save, lock: Lock? }
 -- Version 2 added scrap and xp. Version 3 added paint to the parts of a build.
 -- Version 4 added level. Version 5 added crates and drops.
 -- Version 6 added feats and achieved. Version 7 added market. Version 8 added paidWeek.
-local VERSION = 8
+-- Version 9 added schemes.
+local VERSION = 9
 -- A server that crashed never releases its lock. After this many seconds without a refresh, it no longer counts.
 local LOCK_EXPIRES = 300
 
@@ -59,6 +63,7 @@ local function fresh(): Save
 		achieved = {},
 		market = { day = 0, bought = {} },
 		paidWeek = 0,
+		schemes = {},
 	}
 end
 
@@ -129,7 +134,8 @@ local function readSave(raw: unknown): Save?
 	if type(paidWeek) ~= "number" or not isCount(paidWeek) then
 		return nil
 	end
-	if not feats or not achieved or not market then
+	local schemes: { Paint.Coat }? = if version < 9 then {} else Paint.readSchemes(data.schemes)
+	if not feats or not achieved or not market or not schemes then
 		return nil
 	end
 	if not owned or not crates or not drops or type(builds) ~= "table" or type(selected) ~= "number" then
@@ -155,6 +161,7 @@ local function readSave(raw: unknown): Save?
 		achieved = achieved,
 		market = market,
 		paidWeek = paidWeek,
+		schemes = schemes,
 	}
 	for _, stored in builds :: { [unknown]: unknown } do
 		local build = BuildRules.read(stored)
