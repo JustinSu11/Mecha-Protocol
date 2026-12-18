@@ -25,6 +25,26 @@ local function names(folder: Instance): { string }
 	return result
 end
 
+-- The map marks its slots with parts in Arena.ModuleSlots. Without them, the middle of the arena has a 4 by 4 grid.
+local function slotPlaces(yard: Model, arena: Instance, slotSize: number): { Plan.Place }
+	local folder = arena:FindFirstChild("ModuleSlots")
+	if not folder then
+		return Plan.grid(slotSize)
+	end
+	local marks = folder:GetChildren()
+	-- The same order every time, so no slot gets the module it had in the last match.
+	table.sort(marks, function(a: Instance, b: Instance): boolean
+		return a.Name < b.Name
+	end)
+	local places: { Plan.Place } = {}
+	for index, mark in marks do
+		assert(mark:IsA("BasePart") and mark.Anchored, `{mark.Name} in ModuleSlots has to be an anchored part`)
+		local offset = yard:GetPivot():PointToObjectSpace(mark.Position)
+		places[index] = { x = offset.X, z = offset.Z }
+	end
+	return places
+end
+
 local function applySky(preset: Instance)
 	-- The kit owns only these four effects. Keep other lighting and post-processing.
 	local replacements = {}
@@ -100,7 +120,8 @@ function Rotation.prepareBreak(yard: Model)
 	assert(typeof(sky) == "string", "Missing current sky name")
 	local slotSize = yard:GetAttribute("SlotSize")
 	assert(typeof(slotSize) == "number", "Missing SoloYard.SlotSize")
-	local plan = Plan.nextLayout(names(modules), names(skies), previous, sky, slotSize)
+	local places = slotPlaces(yard, arena, slotSize)
+	local plan = Plan.nextLayout(names(modules), names(skies), previous, sky, slotSize, places)
 	local layout = Instance.new("Model")
 	layout.Name = "Layout"
 	layout:SetAttribute("Sky", plan.sky)

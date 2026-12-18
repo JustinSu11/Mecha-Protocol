@@ -46,6 +46,15 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 - **Cost:** the server looks for places for about a second at the start of each break. Check for a hitch then, and at the launch.
 - **Later, in your own map copy:** you can close the old holes for good, and leave more level ground in the modules. Trio had about 100 free places on the current map, and more would spread squads better.
 
+**37. Make the outer part of the arena change every match too.** Justin asked for "different modules at different places so that it feels like a new map each time". Today the outer belt, about two thirds of the ground, is always the same. Please do this in your own map copy, after item 36 and before making Blender versions of the belt.
+
+- **The code is ready.** Put one anchored, invisible part in the middle of each slot into `SoloYard.Arena.ModuleSlots`, named so they sort, such as `Slot01`. The server puts a module on each one. Without the folder nothing changes.
+- **Suggested slots:** a 6 by 6 grid of 800 studs without its four corners, which is 32 slots. The outermost corner is 2,884 studs from the middle, so it stays inside the ring.
+- **The ground:** I measured the belt, and it rises and falls between about -21 and +42 studs where those slots would go. Modules need it level, or they float or sink. Keep some height differences by putting them into the modules.
+- **What can go:** the landmarks in `SlagFields` and the cover in `Shields` stand where the new modules would. The lifts no longer need that cover.
+- **Room for lifts:** leave level, empty places in the belt. Count them after a roll. Solo needs well over 32, spread all around.
+- **Performance decides how many.** 16 more modules are about 12,000 parts, minus about 5,300 that go. If 32 mechs no longer run well, use fewer outer slots and tell me the numbers.
+
 **34, the distance switch is in.** Anything inside a model's top-level `Detail` folder disappears from other mechs at 250 studs and comes back below 225. Legs work the same way with their three meshes. The player's own mech, the builder and crates keep everything. Great eight samples. Please test both distances with them, on a walking and a cloaked mech. Your estimate goes over 1,000,000 triangles, so please do the 32-mech measurement before making more models.
 
 **32, again. Turning a phone.** Built the way you suggested: the builder remembers the view from before the turn. Please repeat the turn with a build open, on an 8-part and a 40-part mech, before and after CENTER.
