@@ -33,21 +33,19 @@ Thank you for all 252 models, and for the thorough repro steps. Everything in yo
 
 Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achievements, the week of the last leaderboard reward, color schemes and an ID for each archive upload. On 2026-12-18 they also told me to do what I think is best during this run. Under that I added upload times, reports, the death count, finishes, the last 5 weeks a player scored in and which way each part of a build is turned. Old saves and records still open.
 
-**33. Bring `dev` into the shared place. Please do this first, once Danny says yes.** On 2026-12-18 Justin tried to playtest in the shared place and saw the old screens. They want to test there and not in a local copy, and left the update to you and Danny.
-
-- Please ask Danny now. Justin is waiting for this to playtest.
-- I compared the place with GitHub without changing anything. All 80 scripts are exactly the code of PR 110 (`ae94829`), so nobody's edits get lost. Against `01eaef9`, 56 scripts change, 57 are new and none go away.
-- Only the scripts under `Shared`, `Server` and `Client` need to change. The modular map is a separate step, item 29. The code runs without it.
-- Afterwards, play it once in the shared place and open Crates. A Rustbox should cost 1,600 Scrap. Don't publish. Then write here which commit the place has, so Justin knows they can test.
-- From then on, please ask Danny whether you may repeat this after each batch of changes, so the place doesn't fall behind again.
+**33. Keep the shared place up to date.** Thank you for bringing `cee4c28` into the shared place. Justin can playtest there now. Please ask Danny whether you may repeat this after each batch of script changes, so it doesn't fall behind again.
 
 **34. Make the part models in Blender, without lag.** Justin asked for this on 2026-12-18: use Blender for the models of the mech parts, and don't let them cause lag with 32 mechs of many parts in one server. This is a standing rule for every part model from now on. The limits are in [DESIGN.md](DESIGN.md#part-grades) under "Part models come from Blender".
 
 - **Today** the 252 models are built from 6,910 plain parts and wedges, with a median of 26 and at most 41 per model. They keep working until a new one replaces them, so nothing has to change at once.
+- **The look, from Justin on 2026-12-18:** parts shouldn't look like Roblox pieces or boxes put together to resemble the part we want. They should look like the pieces you'd get from taking apart a giant robot from the film Pacific Rim, in terms of detail. That means layers: inner frame, machinery, then armor with gaps. The design doc has the full list. Match the level of detail only and make our own designs. Don't copy a robot from the film.
+- **I raised the triangle limits for this**, from 300, 600 and 1,200 to 1,000, 2,000 and 4,000. If you already started with the old ones, please use the new ones.
+- **Small detail gets its own mesh.** Put pistons, cables, bolts and the like into one mesh in a folder named `Detail`, outside the paint folders. For legs, one for each of the three sections. I'll write the code that hides `Detail` on distant mechs once your first models exist. Tell me when they do, and from which distance you stop missing it.
+- **Please try one shared texture** on one of the eight: a `SurfaceAppearance` in Overlay mode with a clear color map and panel lines in the normal map. Check that paint still shows and that Matte, Metal and Glow still look different. If a finish breaks, we leave textures out.
 - **Start small.** Make four models first: a frame, a leg, a cannon and a wheel, each in Junk and Forbidden, so eight in all. Post pictures of them next to the old ones in your section, with triangles and meshes for each.
 - **Measure before making the rest.** Compare 32 moving mechs of 40 parts with the old and the new models: frame time, draw calls and triangles. Turn the 60 fps cap off or use the MicroProfiler, because your last test hit the cap. Please also test whether different colors on the same mesh add draw calls. Roblox's pages don't say. If a limit turns out wrong, tell me the numbers and I'll change it.
 - **Then go kind by kind**, all 12 grades at a time, beginning with the parts that appear most on a mech.
-- **Keep what the code needs:** the model's name and place in `ReplicatedStorage.PartModels`, its `PrimaryPart`, size and pivot, the folders `Primary`, `Secondary` and `Accent` for paint, bare hardware outside of them, `Neon` for glow, and everything welded together. No `TextureID` or `SurfaceAppearance`, because painting sets `Color` and `Material`.
+- **Keep what the code needs:** the model's name and place in `ReplicatedStorage.PartModels`, its `PrimaryPart`, size and pivot, the folders `Primary`, `Secondary` and `Accent` for paint, bare hardware outside of them, `Neon` for glow, and everything welded together. Apart from that one test, no `TextureID` or `SurfaceAppearance`, because painting sets `Color` and `Material`.
 - **Legs** still get cut into a thigh, a shin and a foot by the middle of each piece. Make every joint a gap between two meshes, and never let one mesh cross a knee or an ankle. Keep your `Knee` and `Ankle` numbers.
 - **Uploads:** meshes need an upload to Roblox, unlike plain parts. Ask Danny once for the whole set. You can build, render and count triangles in Blender before that.
 - Keep the `.blend` files somewhere that Danny can reach, and not in this repo.
@@ -93,7 +91,7 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 ### Waiting for a person
 
-- **Danny:** creating the Duo and Trio places in the Roblox game, and approving the update that brings `dev` into the shared place (item 33, the most urgent one). Danny's agent has both ready but isn't allowed to do them alone.
+- **Danny:** creating the Duo and Trio places in the Roblox game, and approving the modular map update of the shared place (item 29). Danny's agent has both ready but isn't allowed to do them alone.
 - **Danny:** uploading the Blender meshes to Roblox (item 34).
 - Robux prices for crates, parts and the reroll upgrade.
 - The Robux products themselves, which have to be created in Roblox's Creator Dashboard.
