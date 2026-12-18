@@ -12,6 +12,51 @@ local Turrets = {}
 
 -- Higher turns faster.
 local TURN_RATE = 12
+-- A punch at something closer than this, in studs, only makes the fist jump back.
+local CLOSE = 6
+local PISTON_WIDTH = 5
+
+-- The rod behind each fist that is out, by the fist's block.
+local pistons: { [BasePart]: Part } = {}
+
+-- Draws a rod from where the fist sits to where its model is now.
+local function stretch(block: BasePart, joint: Weld)
+	local piston = pistons[block]
+	local out = joint.C0.Position
+	local length = out.Magnitude
+	if length < 1 or out:Dot(joint.C0.LookVector) < 0 then
+		if piston then
+			piston:Destroy()
+			pistons[block] = nil
+		end
+		return
+	end
+	if not piston then
+		piston = Instance.new("Part")
+		piston.Name = "Piston"
+		piston.Material = Enum.Material.Metal
+		piston.Color = Color3.fromRGB(120, 120, 125)
+		piston.Massless = true
+		piston.CanCollide = false
+		piston.CanTouch = false
+		piston.CanQuery = false
+		local hold = Instance.new("Weld")
+		hold.Name = "Hold"
+		hold.Part0 = block
+		hold.Part1 = piston
+		hold.Parent = piston
+		piston.Parent = block
+		pistons[block] = piston
+		piston.Destroying:Once(function()
+			pistons[block] = nil
+		end)
+	end
+	piston.Size = Vector3.new(PISTON_WIDTH, PISTON_WIDTH, length)
+	local hold = piston:FindFirstChild("Hold")
+	if hold and hold:IsA("Weld") then
+		hold.C0 = CFrame.lookAlong(out / 2, out, joint.C0.UpVector)
+	end
+end
 
 -- A blend of 1 gets there at once. `lunge` is how far the model jumps forward, in studs. Later turns pull it back.
 local function turn(block: BasePart, target: Vector3?, blend: number, lunge: number?)
@@ -31,20 +76,27 @@ local function turn(block: BasePart, target: Vector3?, blend: number, lunge: num
 		joint.C0 = joint.C0:Lerp(goal, blend)
 	end
 	if lunge then
-		joint.C0 *= CFrame.new(0, 0, -lunge)
+		joint.C0 *= CFrame.new(0, 0, if lunge < CLOSE then CLOSE else -lunge)
+	end
+	if Barrel.isPunch(block) then
+		stretch(block, joint)
 	end
 end
 
 function Turrets.start()
 	local own = tostring(Players.LocalPlayer.UserId)
 	Nearby.animate(function(mech, _, seconds)
-		if mech:GetAttribute("Armed") ~= true then
+		local armed = mech:GetAttribute("Armed") == true
+		-- A fist that was still out when the fight ended has to come back first.
+		if not armed and next(pistons) == nil then
 			return
 		end
 		local blend = 1 - math.exp(-TURN_RATE * seconds)
 		-- Other players' aim is only known from their shots.
 		local shot = mech:GetAttribute("AimAt")
-		local target = if mech.Name == own
+		local target = if not armed
+			then nil
+			elseif mech.Name == own
 			then Trigger.aimPoint(mech)
 			elseif typeof(shot) == "Vector3" then shot
 			else nil

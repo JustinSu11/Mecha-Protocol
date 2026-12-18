@@ -487,6 +487,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			item.TextStrokeTransparency = 0
 		end
 		colorButtons[at] = item
+		fitHeight(item)
 		item.Activated:Connect(function()
 			if not ColorLocks.isOpen(at, progress) then
 				return

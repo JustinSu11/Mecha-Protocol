@@ -108,7 +108,8 @@ function Docks.bringHome(player: Player)
 	local bay = bays[player]
 	local character = player.Character
 	if bay and character then
-		character:PivotTo(bay.dock.rig.CFrame)
+		-- The rig markers face its cushion, and pilots have their back to it.
+		character:PivotTo(bay.dock.rig.CFrame * CFrame.Angles(0, math.pi, 0))
 	end
 end
 
