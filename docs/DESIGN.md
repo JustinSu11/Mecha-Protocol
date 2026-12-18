@@ -159,7 +159,8 @@ The airlock and the arena are in the same server, so the server simply moves the
 Justin's words, 2026-12-18: "Thrusters should let a mech fly but there should be a forcefield dome around the arena so that the sky stay visible but players cant fly out of the arena".
 
 - A forcefield closes the arena from the top of the hangar ring's wall all the way over. Mechs and shots don't get through, and the sky shows through it.
-- Claude's choices: it is about 1,600 studs high in the middle, so mechs can fly over the tallest wrecks. The panels are almost invisible, and thin glowing ribs show where they are. It has the color of the airlock windows.
+- Claude's choices: it is about 1,600 studs high in the middle, so mechs can fly over the tallest wrecks. The panels are almost invisible, and thin glowing ribs show where they are. It has the color of the airlock windows. Where a shot hits it, a thin ring spreads from 4 to 24 studs wide and fades.
+- The airlock windows frost over while the arena changes between matches, so nobody watches it empty and fill up. They clear once the new arena stands.
 - The server makes it when it starts, so every level has it. It also puts a mech back if a cheating player gets past it.
 
 **Where the lifts come up**
@@ -534,7 +535,7 @@ Legs take quick, springy steps with the weight of a giant machine behind them. T
 - **Slow mechs shuffle.** Below a quarter of the starter mech's speed, steps get shorter and softer instead of slower.
 - **A cloaked mech** leaves no dust and makes no thud for other players.
 - **Starting values** for a leg 50 studs tall: a foot lands 18 studs ahead of the hip and lifts 9 studs, a full cycle covers 60 studs, and a foot is on the ground for 60% of it. The starter mech at 60 studs a second stomps every 0.5 seconds. On each step its body drops 3.5 studs and leans 2 degrees, and settles in about half a second. These got quicker on 2026-12-18 to match the feel Justin asked for: before, a foot landed 22 studs ahead and stomped about every 0.6 seconds. A landing after a fall drops it further, up to 2.5 times.
-- **The model:** the game cuts each leg's model into a thigh, a shin and a foot at 50% and 14% of its height. A model can move the cuts with the number attributes `Knee` and `Ankle`, as shares of its height above the sole. A model that is all one piece can't bend, so it steps as a whole.
+- **The model:** the game cuts each leg's model into a thigh, a shin and a foot at 50% and 14% of its height. A model can move the cuts with the number attributes `Knee` and `Ankle`, as shares of its height above the sole. One piece of the thigh can have the attribute `BodySocket`: it hangs on the mech's body, so it hides the gap above the thigh when the body bounces. A model that is all one piece can't bend, so it steps as a whole.
 
 Roblox has the pieces for arms and turrets: a [HingeConstraint](https://create.roblox.com/docs/physics/mechanical-constraints) can run as a motor or servo. Legs use a small solver of their own instead of [IKControl](https://create.roblox.com/docs/animation/inverse-kinematics), which is built for character rigs.
 

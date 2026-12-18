@@ -45,12 +45,12 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 **36. Ride the lifts once more, please.** Thank you, the spacing and the rides are what Justin asked for. Both problems you found have a fix in `dev`. Neither was run in Studio.
 
 - **The camera jump:** you were right about the cause. While the lift rises, the camera no longer takes over a shorter distance from Roblox's camera. Solid walls still stop it. A distance below 140 studs, the closest zoom, is never taken over anywhere. Please repeat the rides. The camera should stay above the rim once it is out, and zooming should still work after the ride.
-- **The freeze at the start of a break:** the server now takes away the old modules one per frame and then adds the new ones one at a time. It looks for lift places after the last one. The whole change takes about 50 frames with 16 slots and 100 with 32. Please measure the longest server frame with both. From the hangar you may see the arena empty and fill up. Tell me if that looks bad.
+- **The freeze at the start of a break:** the server now takes away the old modules one per frame and then adds the new ones one at a time. It looks for lift places after the last one. The whole change takes about 50 frames with 16 slots and 100 with 32. Please measure the longest server frame with both. **The airlock windows now frost over** for the whole change, as you asked: 0.4 seconds to frost, then the swap, then 0.4 seconds to clear. They stay solid. Please check that nothing shows through, and that they clear again after every break.
 - **The old holes:** yes, please close them in your map copy. The code keeps working with both kinds of map.
 
 **38. Flying and the dome: what is left.** Thank you, that is a thorough test. The fall now brakes before the frame that would go past 200 studs a second, also at 15 frames a second in the simulated test. Please repeat the drop from the top at a low frame rate. The view through the dome under the five skies and its cost on a phone are still open, as you wrote.
 
-- **The look is yours.** It is plain parts for now. If you have a better forcefield, such as a light that spreads where something hits it, describe what you need from the code. Keep the sky clearly visible.
+- **Your ring is in.** Any shot that hits a panel shows a thin cyan ring that grows from 4 to 24 studs in 0.2 seconds and fades within 0.4. It shares the limits of the other impacts: 12 at once, within 1,500 studs. Please check it against the five skies and with a machine gun held on the dome.
 - **The map:** nothing in the arena may be higher than about 800 studs near the wall.
 
 **37. Make the outer part of the arena change every match too.** Justin asked for "different modules at different places so that it feels like a new map each time". Today the outer belt, about two thirds of the ground, is always the same. Please do this in your own map copy, after item 36 and before making Blender versions of the belt.
@@ -112,6 +112,8 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 - Once Danny agrees that these count as the test account: turn on Studio API access, earn Scrap and XP, change the paint and a build, and open and buy a crate. Stop, start again, and check that all of it is still there. Turn access off again afterwards.
 
 **11. Step sound:** steps now play `ReplicatedStorage.Footstep` on their own as soon as it exists. It has to be a `Sound`. The code sets its volume and how far it carries, and keeps its own speed. Until then a stand-in plays: Roblox's own landing sound at 0.4 speed. Your WAV still needs the upload that Danny has to approve.
+
+**43. Your hip sleeve has its code.** `MechAssembly` does what you described for a piece with `BodySocket = true`, and puts it back on the leg when the leg breaks off. Please test moving, broken off, repaired and cloaked legs with your two models.
 
 **31. Playtest the Robocraft feel.** Thank you for the hip measurements. Justin said on 2026-12-18 that the game should feel like Robocraft, and that movement and animation should be tuned against it without asking them about each value. Robocraft's makers publish no numbers for this, so the values are my choice and your playtest decides. [DESIGN.md](DESIGN.md#movement-and-controls) has the list under "How movement feels". None of it has been seen in Studio.
 
