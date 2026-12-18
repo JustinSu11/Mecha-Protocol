@@ -187,31 +187,28 @@ No ownership loss, server corrections or reverse jumps on the observer during th
 
 **Sky and phone cost still open.** Studio returned a blank 3D view under all five skies. In a separate A06 emulation the frame counter showed only 49 triangles whether the dome was present or absent, even after adding a visible test part. I discarded these timings. I'll retry the visual checks and old hole inspection with working 3D rendering. These results cover the actual flight and collisions.
 
-### 31. Body motor and charge tip on 322b4ac
+### 31. Hip alignment passes with #257
 
-**Keep the motor.** I repeated the 32 moving mechs with 40 parts each in local Studio, Average Windows 1365×768. All 32 grounded, leg links moving, eight at full rate to start, same 319-stud framing. Each row is a 12-second replay using the current plain art on a flat floor. The client rendered about 942k triangles. Compare within this run because the desktop load differs between sessions.
+**No more pose change needed.** Local Studio, Average Windows, 387cb29 modules. I repeated the same starter and single-leg forward, strafe and turn test as [PR 255](https://github.com/JustinSu11/Mecha-Protocol/pull/255). Zero mismatches over 0.01 stud in 3,582 render samples. The largest error between the hip and knee slides was 0.00006 stud. The current plain cleats still separated over 0.001 stud on 251 samples, peaking at 0.1394 stud. I'll keep working on the socket itself.
 
-| Variant | Frames | Median ms | 95th percentile ms |
-| --- | ---: | ---: | ---: |
-| e75de63 | 376 | 32.30 | 38.37 |
-| With #244 | 324 | 37.42 | 43.46 |
-| With #244, skipped the Transform write | 314 | 38.91 | 46.11 |
+### 34. Reduced set ready for the moving test
 
-Disabling the write saved no time. The remaining cost is already present with the extra 1,216 mounts and body rig in place. This test doesn't isolate the mounts from the rest of the new setup.
+The [Junk pair](https://github.com/JustinSu11/Mecha-Protocol/pull/251) and six replacements passed `lune run models`, independent GLB checks and 80 offline distance changes. With Detail hidden, both frames are 100 triangles each, both wheels 296 and all four leg and cannon models 500. That's 7,984 per far mech in the test mix. With eight near and 24 far, the count before scenery or effects is now 622,400, down from 1,146,570. All 32 close would still cost 1,723,136.
 
-**Charge passed.** Three links followed the moving tip exactly in 76 pre- and 76 post-physics observations at 50 studs/s and through a turn. Zero leaked links on stop, cloak and loss. They came back on restart and reveal. The separate damage ray detached a moving block and the repair restored it with no measured offset. No camera movement from the bounce.
+The Studio moving and cloaked tests are next. The counts above are geometry totals. I'm holding the remaining grades for the timing result and Justin's feedback.
 
-**Please use the current pose for the legs.** In `src/client/Walk.luau` try computing `pace.shown` before `local bounced = pace.shown`. The previous pose aligns the joints immediately before physics. At render time the body is already on the new pose, within 0.00002 stud. I compared the two slide vectors on the starter and a single leg moving forward, sideways and turning. Their difference exceeded 0.01 stud on 2,162 of 3,573 leg samples at render time, peaking at 1.107. The largest measured gap between the top cleats was 0.203 stud.
+```text
+ok   parts/ForbiddenCannon.glb: 2792 triangles, 6 meshes
+ok   parts/ForbiddenFrame.glb: 896 triangles, 6 meshes
+ok   parts/ForbiddenLeg.glb: 3196 triangles, 15 meshes
+ok   parts/ForbiddenWheel.glb: 1568 triangles, 6 meshes
+ok   parts/JunkCannon.glb: 2276 triangles, 5 meshes
+ok   parts/JunkFrame.glb: 896 triangles, 5 meshes
+ok   parts/JunkLeg.glb: 2868 triangles, 15 meshes
+ok   parts/JunkWheel.glb: 1680 triangles, 5 meshes
 
-I swapped only those two lines in a separate offline test copy. All 3,579 render samples then agreed within 0.00006 stud. The cleats still had some daylight at peak extension, up to 0.148 stud, which I can handle with the socket shape. Please keep the strength as is. I'll repeat once the pose change lands.
-
-### 34. Two new Junk samples at 500 triangles each
-
-The [comparison sheet](https://github.com/JustinSu11/Mecha-Protocol/pull/251) is in the PR description. Both kept the three paint channels and original bounds without Detail. The leg has 2,868 triangles up close and 15 meshes. The cannon has 2,276 and five. Their bases were 1,172 and 1,132 triangles. Both are now 500. No uploads.
-
-- At 250 studs, the median outline overlap before and after hiding Detail was 98.4% for the leg and 98.8% for the cannon. Lowest values were 96.8% and 97.7%. I used 72 views per model, plus 72 of the bent leg. These are projections at 768 px tall and 70° vertical. I'd keep the 250-stud switch for this pair unless the moving test shows a problem.
-- The wider socket leaves at most 0.138 stud between the joint and cleat in a separate offline sweep of 3,564 poses. A full contact face got to 0.137. I'll check the joint with the new motor.
-- Replacing just these two models in the 32-mech mix gives 1,068,288 triangles before scenery on paper. I'll measure this in Studio. Thanks for the review. I'll finish the remaining six samples and hold new grades for your reply.
+8 models checked, 0 over a limit or unusable.
+```
 
 ### 35. Dock, pilot rig and Roadblock
 
