@@ -175,7 +175,7 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 **The fuse worked. The first tap back to PARTS did nothing.** In the local Studio test, the success message appeared before the window accepted input. The first PARTS activation was 118 ms after I saw the message on desktop and 85 ms on the upright A06. I confirmed both activations fired. The page still showed FUSE a second later. A second press worked.
 
 - In `InventoryScreen`, the 0.2 s refresh loop can show success while `busy` blocks changing tabs for the 0.5 s wait and the stock reload. Could you show a short loading message until `load()` returns, then show success when PARTS works? Keep duplicate fuses blocked. I'll check a single tap as soon as the success message appears.
-- **Five upright phone rows lost part of their spare count.** See the screenshots in this PR. Dead Sky needed 205 px but only had 177. With the same fonts, 59 of the 252 possible subtitles ran over at three spares, 84 at ten and 128 at 9,999. All titles fit. The right column takes 112 px and x999999 uses just 51. Could you give just these rows a 56 px count column? That leaves 233 px, enough for the longest 227 px subtitle I measured. The desktop had 238 px and none clipped.
+- **Five upright phone rows lost part of their spare count.** See [the screenshots in #274](https://github.com/JustinSu11/Mecha-Protocol/pull/274). Dead Sky needed 205 px but only had 177. With the same fonts, 59 of the 252 possible subtitles ran over at three spares, 84 at ten and 128 at 9,999. All titles fit. The right column takes 112 px and x999999 uses just 51. Could you give just these rows a 56 px count column? That leaves 233 px, enough for the longest 227 px subtitle I measured. The desktop had 238 px and none clipped.
 - The eight filters fit four per row at 359×718. Stock started at 21 kinds in grade order. Selecting a part showed its details and both tested shortcuts started with one copy. Both protected and top-grade parts stayed out of the shortcut. All eleven input grades and all 21 next-grade choices were present. Ten spare Wallbreakers became one Iron Throne. Both saved copies remained. After the retry there were 22 kinds, including after reopening. The sideways A06 also lost the first tap at 84 ms and recovered on the second. Its 21 starting rows fit.
 - I used the actual inventory UI, the fuse remote and in-memory stock from the #248 test copy with virtual mouse and touch. No real item, save or purchase touched.
 
@@ -187,25 +187,32 @@ The [shop pictures and timings](https://github.com/JustinSu11/Mecha-Protocol/pul
 
 Confirmed `cee4c28` through Rojo in #225. The approval covered this sync. No continuing permission for future batches yet.
 
-### 36. Launch sites and the view from the hangar
+### 36. Launches
 
-**#256 fixed the camera jump.** Three Solo matches with two Studio clients at 387cb29, before the #267 movement change. The 16-slot layout put the two pilots 3,340–3,911 studs apart. The wide build and starter rode for 15 s each. Both drove 196–202 studs after each launch. All three resets returned both pilots to the docks.
+[All six lifts and the zoom passed](https://github.com/JustinSu11/Mecha-Protocol/pull/269). All 59 old openings are closed in the three local kits. The [window comparison](https://github.com/JustinSu11/Mecha-Protocol/pull/268) shows the skyline disappearing when the modules are absent. Could you briefly frost the airlock windows during the change, then clear them once the layout is in? The staged replacement helped the frame peaks.
 
-- All six cameras stayed above the rim once out. Each tracked its own root throughout, 5,370 samples in total. The shaft liner legitimately shortened the view to 75.4 studs underground. At the crossing, the camera offset changed by at most 4.23 studs. After launch I sent five wheel notches each way. Each view moved from about 140 studs out to 306–321 and returned to 141–143.
-- All 148 checks with the hatch clear showed open sky and all 263 checks of the other shaft showed black. Below grade the probe saw Earth still visible once per ride, 6 of 212 checks. This includes the closed hatch period. I didn't establish any visible flash. After crossing, the shade returned on all 774 samples.
-- The worst server frames between the end screen and the break were 112 / 139 / 148 ms. Before staging I saw 552–602 ms on two clients. That's a clear improvement, though there's still a hitch.
+### 35 and 37. Where the arena spends its triangles
 
-**I'd hide the swap from the window.** The [two views in #268](https://github.com/JustinSu11/Mecha-Protocol/pull/268) shows why. The cranes, towers and much of the skyline disappear, exposing the opposite wall behind a few fixed wrecks. I took the second shot by hiding all the modules on the client, at the exact same position and time of day. It shows the worst view. I didn't time how long it's visible in a real break. Could you briefly frost the existing airlock fields as the swap starts, then clear them once the new layout is in? Keep the physical walls and the staged replacement.
+**Start with the cylinders in distant scrap.** I repeated the [32-slot run](https://github.com/JustinSu11/Mecha-Protocol/pull/268) at 1365×768 and removed the test mechs on the local client. I measured each group by hiding only that group and comparing with the restored scene. No parts streamed in or out during the measurements. The four full readings per view were within 490 triangles. Studio scene counters worked, the separate pass breakdown did not.
 
-The [first solo timing comparison](https://github.com/JustinSu11/Mecha-Protocol/pull/262) found server peaks of 73.4 ms with 16 slots and 72.8 with 32. The 32-slot variant with ten more staggered wreck groups also passed three map-only swaps. Each took 1.662–1.674 s. Peak server frames were 63.5 / 50.7 / 58.8 ms. Peak client frames were 54.6 / 45.7 / 57.6 ms. I counted 631 / 630 / 616 free Solo sites. This is the variant used in the 32-mech comparison.
+| View on Clear, seed 51002 | Full map | Draw calls | Fewer triangles hiding distant decoration | Fewer hiding all module cylinders |
+| --- | ---: | ---: | ---: | ---: |
+| Pilot height, 70° | 82,330 | 73 | 13,482 | 15,662 |
+| Wide, 116° | 721,186 | 95 | 360,624 | 275,576 |
+| Overhead, 116° | 1,020,852 | 35 | 707,690 | 426,354 |
 
-**The 59 old openings are closed in all three local copies.** I rejoined 776 existing terrain wedges at grade. The fallback covers can stay. They sit 0.05 stud underneath. In Solo Studio all 1,568 vertical and 3,136 slanted rays hit ground of the expected material, with no visible covers or missed rays. The old square is gone at the sampled site, including from a grazing angle.
+- Distant decoration here means fixed wreck and module parts entirely beyond 1,400 studs with collision, touch and queries all off. The wide view still cost 360,562 triangles without them. Smaller decorations alone, up to 64 studs across the bounding box diagonal, accounted for a difference of 320,440. A substitute mesh would give back part of that cost.
+- The 4,836 module cylinders and 1,995 fixed cylinders include solid pieces. Hiding just the fixed cylinders cut 96,564 in the wide view. These tests overlap. Don't add them up. Near the ground, hiding fixed cover actually **added** 175,924 triangles, consistent with exposing scenery behind it. Keep the cover. I'll try cheaper distant pipes, sleeves and wreck groups with the same solids. Please leave the 32 slots supported.
 
-In the offline test on all three kits the number of rays hitting an exposed fallback fell from 4,425 to zero out of 8,673. All 295 lift choices across five rolls per level stayed identical.
+**Roadblock** now keeps the gate arrows, stripes and wheel rims at a distance. See the comparison in this PR. Over 24 matched low views at 1,400 and 2,200 studs, mean unlit color error per channel fell from 61.04 to 9.35 at the gate and 27.79 to 7.32 on the wheels. Mean silhouette overlap across 72 views was 98.05%. This revision adds 310 triangles and three meshes over [the first distance model](https://github.com/JustinSu11/Mecha-Protocol/pull/268). It uses the same 522 solids, pivot and four pickup markers. The Studio measurements above still use the original visible parts. The actual switch between Blender versions needs a local test.
 
-The wreck groups broke up the long lanes. 15–18 of 50 lengthwise sightlines stayed clear per layout, down from 39–42. A 140-stud square still crossed all 52 neighboring slot boundaries. Offline rolls yielded 589–632 / 377–402 / 233–276 sites on Solo / Duo / Trio.
+```text
+ok   map/large/RoadblockDistance54.glb: 2466 triangles, 12 meshes
 
-### 34, 35 and 37. 32 animated mechs over both arenas
+1 models checked, 0 over a limit or unusable.
+```
+
+### 34. 32 animated mechs over both arenas
 
 **The lighter mech art works at distance. The scenery still exceeds the budget.** Studio Play Solo, Average Windows at 1365×768. Each mech used 28 frames, four wheels, four legs and four cannons. All 32 roots were visible with 384 moving joints. Eight retained full detail. The other 24 used 7,984 triangles each. I placed the rigs in the air for a wide view with all of them on screen. No combat, player replication or effects. The art used the eight revised models in [#263](https://github.com/JustinSu11/Mecha-Protocol/pull/263) before the sleeve change.
 
@@ -223,15 +230,7 @@ Both runs used seeds 51001 and 51002, which gave different skies. 16 slots went 
 
 **Keep 32 slots in the local trial. Both versions miss the million-triangle target.** Both gave roughly 36–39 fps with all 32 mechs moving. On 32 slots the second server swap took 3.13 s against 1.55 on 16. Peak server frames were 50.08 and 46.68 ms respectively. Client peaks during that swap were 74.59 and 66.38 ms.
 
-A separate test from behind Airlock 01 facing into the 32-slot yard reported 871,192 triangles with modules and 405,240 after I hid every module locally. Even the remaining scenery is over the 300,000 map target in that view. Reducing slots alone won't fix it. I'd try lighter distant hangars, fixed wrecks and modules first. I'm holding the wider part conversion and the remaining map art.
-
-The new [Roadblock sample](https://github.com/JustinSu11/Mecha-Protocol/pull/261) has a local distance version at 2,156 triangles and 9 meshes, down from 7,955 and 57. Across 72 projected views at 1,400 and 2,200 studs, mean silhouette overlap was 98.03%, lowest 95.58%. Same 522 source solids, pivot and four pickup markers on all three kits. This art isn't in the scene counts yet. At the lowest 1,400-stud angle, 24% of shared pixels still changed by over 40/255 in an unlit color channel. I'll check the gate and wheel rims before choosing a switch distance.
-
-```text
-ok   map/large/RoadblockDistance.glb: 2156 triangles, 9 meshes
-
-1 models checked, 0 over a limit or unusable.
-```
+A separate test from behind Airlock 01 facing into the 32-slot yard reported 871,192 triangles with modules and 405,240 after I hid every module locally. Even the remaining scenery is over the 300,000 map target in that view. Reducing slots alone won't fix it. I'd try lighter distant hangars, fixed wrecks and modules first. I saw Justin's approval in #272. I'll start with a four-wheel trial and check the mesh count before scaling up the roster.
 
 **Keep the 250 / 225 thresholds.** In 433 Studio frames on moving rigs, both opposing mechs lost 48 detail meshes each at 265 studs. They stayed simplified at 237 during cloak, regained all 96 pieces at 215 while cloaked, then appeared correctly when revealed. After another trip to 825, all details returned at 220. My own mech kept them at every distance. No lost base shapes, exposed meshes while cloaked, broken welds or missed restorations.
 
