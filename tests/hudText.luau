@@ -33,11 +33,14 @@ assert(show("Countdown", 9, true, 0) == "Launching in 0:09\n5 ready, 8 needed\nY
 assert(show("Launch", 15, true, 0) == "Reaching the arena in 0:15")
 assert(show("Fight", 360, true, 2) == "Time left 6:00\n2 squads alive")
 assert(show("Fight", 60, true, 1) == "Time left 1:00\n1 squad alive")
-local fight = show("Fight", 60, true, 2, { score = 620, dealt = 120, powerLeft = 0.62, scrap = 12, repairing = false })
+local fighter: HudText.Fighter =
+	{ score = 620, dealt = 120, powerLeft = 0.62, shield = 0, scrap = 12, repairing = false }
+local fight = show("Fight", 60, true, 2, fighter)
 assert(fight == "Time left 1:00\n2 squads alive\nScore 620, damage 120\nPower 62%, explodes at 25%\nScrap 12")
-fight = show("Fight", 60, true, 2, { score = 0, dealt = 0, powerLeft = 0.251, scrap = 3, repairing = true })
+fighter = { score = 0, dealt = 0, powerLeft = 0.251, shield = 75, scrap = 3, repairing = true }
+fight = show("Fight", 60, true, 2, fighter)
 assert(string.find(fight, "Power 26%,", 1, true), "It can't show 25% while the mech still works")
-assert(string.find(fight, "Scrap 3, repairing", 1, true))
+assert(string.find(fight, "explodes at 25%\nShield 75\nScrap 3, repairing", 1, true))
 local finish = show("End", 5, true, 1)
 local feat = "Last One Standing! You got Backseat Driver"
 local loot = `You earned 110 Scrap and 220 XP\nNew crate: Warden Crate\n{feat}\nLevel 2! You got 2 x Bald Tire`

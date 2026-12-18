@@ -34,6 +34,8 @@ export type Part = {
 	climb: number?,
 	-- The share of a spin that is left with this part on. Only one counts.
 	steady: number?,
+	-- Shields only: how much damage it soaks up for the whole mech. Only the strongest one on a mech counts.
+	shield: number?,
 	mount: Face?,
 	snaps: { Point },
 }
@@ -285,6 +287,18 @@ local list: { [string]: Part } = {
 		mount = "Bottom",
 		snaps = {},
 	},
+	JunkShield = {
+		name = "Microwave",
+		kind = "Utility",
+		grade = 1,
+		power = 100,
+		health = 200,
+		weight = 20,
+		size = { 14, 14, 14 },
+		shield = 300,
+		mount = "Bottom",
+		snaps = {},
+	},
 }
 
 -- What each part does, whatever its grade, such as "Cannon" for MilitaryCannon.
@@ -301,6 +315,7 @@ local function improve(junk: Part, grade: number, name: string): Part
 	part.carry = if junk.carry then junk.carry * strength else nil
 	part.impact = if junk.impact then junk.impact * strength else nil
 	part.thrust = if junk.thrust then junk.thrust * strength else nil
+	part.shield = if junk.shield then junk.shield * strength else nil
 	if junk.gun then
 		local gun = table.clone(junk.gun)
 		gun.damage *= strength

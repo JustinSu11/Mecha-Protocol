@@ -299,6 +299,19 @@ local parts: { [string]: { string } } = {
 		"Divine Balance",
 		"Dead Center",
 	},
+	Shield = {
+		"Satellite Dish",
+		"Subwoofer",
+		"Riot Screen",
+		"Radar Dome",
+		"Rampart",
+		"Warlord's Ward",
+		"Mountain Heart",
+		"Stormwall",
+		"Amber Shell",
+		"Sanctuary",
+		"Untouchable",
+	},
 }
 
 Grades.parts = parts
