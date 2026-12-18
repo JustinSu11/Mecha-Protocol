@@ -11,6 +11,7 @@ type Stomp = { position: any, force: number }
 local grounded = true
 local stomps: { Stomp } = {}
 local animate: (mech: any, root: any, seconds: number) -> ()
+-- CameraShake is left out on purpose: walking must never shake the view, so asking for it fails this test.
 local modules: { [string]: any } = {
 	Gait = Gait,
 	Parts = Parts,
@@ -19,7 +20,6 @@ local modules: { [string]: any } = {
 			return grounded
 		end,
 	},
-	CameraShake = { start = function() end, footfall = function() end },
 	Nearby = {
 		animate = function(run)
 			animate = run

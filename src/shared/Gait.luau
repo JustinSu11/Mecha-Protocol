@@ -19,7 +19,7 @@ local STRETCH = 0.06
 local SWING = math.rad(24)
 -- Below this speed a pilot's leg swings less, so they come to rest with their feet together.
 local FULL_SWING_SPEED = 20
--- How far the view moves when a foot lands right next to it, and how far away a step can still be felt, in studs.
+-- How far the view moves when the ground shakes right next to it, and how far away that can still be felt, in studs.
 local BIGGEST_SHAKE = 1
 local SHAKE_REACH = 300
 
@@ -79,7 +79,7 @@ function Gait.bend(distance: number, thigh: number, shin: number): (number, numb
 	return math.acos(math.clamp(cos, -1, 1)), 0
 end
 
--- How far a step shakes the view of someone `distance` studs away.
+-- How far shaking ground moves the view of someone `distance` studs away. Only a charging gun shakes the ground.
 function Gait.shake(distance: number): number
 	return BIGGEST_SHAKE * math.max(1 - distance / SHAKE_REACH, 0) ^ 2
 end
