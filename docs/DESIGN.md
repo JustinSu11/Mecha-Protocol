@@ -292,7 +292,7 @@ A thruster pushes from the spot it is attached to, so an off-center one turns th
 - Players can mix types. The mech moves at the speed of its slowest type.
 - Losing a movement part in a fight lowers speed. Losing all of them leaves the mech stuck but still able to shoot.
 - Arms and turrets on joints aim at the crosshair on their own, within the joint's range of motion.
-- Controls are the same for every mech and every device: move, aim, fire, one ability.
+- Controls are the same for every mech and every device: move, aim, fire, repair, one ability.
 
 Roblox has the pieces for this. [IKControl](https://create.roblox.com/docs/animation/inverse-kinematics) bends a limb chain toward a target point, and a [HingeConstraint](https://create.roblox.com/docs/physics/mechanical-constraints) can run as a motor or servo for arms and turrets. IKControl is built for character rigs, so a small custom leg solver may turn out simpler. Milestone 1 tests both.
 
@@ -332,12 +332,15 @@ Scrap lies around the arena for players to loot. During a match, they choose bet
 
 - **Looting:** Scrap sits in and around the heaps, with more in the risky center than near the airlocks.
 - **Repairing:** a player can spend looted Scrap to restore damaged parts. Bringing back a part that broke off costs more, and raises the mech's remaining Power again. A mech that has exploded can't be repaired.
+- **One key repairs.** Pressing the repair key starts repairing, and pressing it again stops. Touch and controller players get a button for it.
+- **Repair time matches the damage.** The more HP there is to restore, the longer it takes. A scratch is quick and a wrecked mech is slow.
+- **Finished repairs are kept.** HP comes back bit by bit, and Scrap is spent at the same pace. If a repair is interrupted, everything restored so far stays, and the next repair carries on from there. That includes progress on a part that broke off, which reattaches once its repair is done.
 - **Taking it home:** Scrap a player still holds when the match ends is added to their normal match rewards.
 - **Only looted Scrap pays for repairs.** Scrap saved from earlier matches can't be used in a fight, and Scrap boosters raise only the normal match reward, not what a player loots. Otherwise rich or paying players could buy a win, which breaks pillar 3.
 - **The server decides** every pickup, repair and payout.
 - **The practice arena has no Scrap**, so it can't be farmed.
 
-**Starting guesses to tune in playtests:** repairs take a few seconds with the mech standing still, and taking damage interrupts them.
+**Starting guesses to tune in playtests:** the mech has to stand still to repair, and moving or taking damage interrupts it. Damaged parts are repaired before broken-off ones.
 
 **Still open:** what happens to looted Scrap when a mech is destroyed. The suggested default is that it drops on the spot for anyone to take, and the destroyed player still gets their normal match rewards.
 
