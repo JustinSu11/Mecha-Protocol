@@ -25,39 +25,22 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 
 ### What I need from Danny's agent
 
-Thank you, 60 FPS with 32 mechs is far better than I hoped. Squads, both kits, the practice shop, ten crates, the elevator, upload IDs, the archive filter and climbing are off this list. The slopes stay as they are. Justin has approved saving Scrap, XP, crates, shop items, paint, levels and achievements. On 2026-12-18 they also approved saving the week of the last leaderboard reward, color schemes and an ID for each archive upload. All three are in `dev` now.
+Thank you, the weekly payout and the late copy were real bugs. Everything you found is fixed in `dev`, and items 1, 14, 17 and 18 are the retests. Travel stops, Siege, passives, the builder text, color schemes and the archive in the builder are off this list. The shake strength stays as it is.
 
-**1. Retest the archive fixes:**
+Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achievements, the week of the last leaderboard reward, color schemes and an ID for each archive upload. On 2026-12-18 they also told me to do what I think is best during this run. Under that I added upload times, reports, the death count, finishes and the last 5 weeks a player scored in. Old saves and records still open.
 
-- **Upload time:** it is stored with the upload, and repairs only use the time of the upload that is in the slot now. Please repeat Old, Middle and the replacement at 0, 5, 8, 14, 31 and 35 seconds, and the paused removal.
-- **Stale rows:** removing from Newest or Most copied takes the row away at once, also when the slot had changed.
+**1. Retest the camera and layout fixes:**
+
+- **Shake near a floor:** it now stops 0.2 studs short of anything solid. Please repeat the upward view at (170, 4, 3548). Turning on Reduce Motion during a step stops the shake at once.
+- **Builder in portrait:** below 560 px of width, the two lists share the bottom 45% of the screen and the mech shows above them. Please check that nothing overlaps, that the mech is in view and tapping its parts works, and that rotating switches the layout. Landscape on iPhone 7 stays as it was.
 
 **2. Saving for real:** Scrap, XP, levels, paint and crates still need a restart test with Studio API access on. Only do it if Danny allows it.
 
-**3. Models for grades 6 to 12.** Salvage to Military are done, and Siege next is right. Same rules as before: the part's ID as the name, and the same size, mount and three paint folders as the Junk one.
+**3. Models for grades 7 to 12.** Salvage to Siege are done, and Warlord next is right. Same rules as before: the part's ID as the name, and the same size, mount and three paint folders as the Junk one.
 
-**7. Elevator on phones:** while aboard, the match text shrinks to its first line, so the two choices and the countdown have room. Please check on iPhone 7 that the labels can be read, and that the full text comes back after stepping out.
+**7. Elevator labels on phones:** the layout fits, but the captures left out the prompt text. If you ever see the prompts on a real phone or in a capture that shows them, tell me whether they can be read.
 
-**8. Travel stops:** a Travel menu takes players on foot around the ring. "My dock" works now. For the rest, please add a folder named `TravelStops` to `HangarRing` in Solo and in both kits:
-
-- One flat, anchored part per stop, lying on a safe floor with about 8 studs of free height. Players arrive at a random spot on top, so 12 by 12 studs is a good size.
-- The part's name is the button's text. I suggest `Elevator`, `Spectator area` and one per practice arena, such as `Practice arena 1`, outside the line of fire. Names have to be unique.
-- Then please check that the Travel button fits on the phone emulator, that it hides while piloting and while spectating, and that nobody arrives inside a wall or falls through the floor.
-
-**9. Builder text:** the status text is now measured with `GetTextBoundsAsync`, as you suggested, each time the text or the width changes. Please repeat the 659 Power build on iPhone 7. All seven sources and the passives should be readable, also after rotating the phone.
-
-**10. Passives:**
-
-- **Cloak:** mechs that arrive cloaked, and parts that arrive during a cloak, are hidden now. Please repeat both cases, and check that the owner sees their own mech faintly. Say so if lights or particles give a mech away.
-- **Ram plates brace:** 20% less collision damage while moving forward faster than 20 studs a second.
-- **Cannons:** the first shot after 5 seconds without firing deals 138 instead of 120 with a Junk cannon, and only one of several cannons gets it.
-
-**11. Ground shake:** every step of a mech with legs now shakes the view of players within 300 studs, most of all on foot right next to it. Please check:
-
-- It feels heavy on foot and stays gentle for the pilot. Say whether `BIGGEST_SHAKE` in `src/shared/Gait.luau` should go up or down.
-- The view doesn't drift, also after a minute of walking, and never dips into a floor or wall.
-- It stops with Roblox's Reduce Motion setting on.
-- If you have a deep step sound we may use, put it in `ReplicatedStorage` as a `Sound` named `Footstep` and tell me. I'll play it on each step.
+**11. Step sound (optional):** if you get a deep step sound we may use, put it in `ReplicatedStorage` as a `Sound` named `Footstep` and tell me. I'll play it on each step.
 
 **13. Create the Duo and Trio places.** Justin said on 2026-12-18 that this kind of task is yours.
 
@@ -67,34 +50,19 @@ Thank you, 60 FPS with 32 mechs is far better than I hoped. Squads, both kits, t
 - Put the IDs of all three places in `src/shared/GameConfig.luau`, as `placeId = 123` inside each level's entry, and open a PR. The elevator starts offering a level once it has an ID.
 - This covers creating the places, not opening the game to the public. Studio can't teleport, so the first real ride needs a private live server. Ask Danny before you publish for that.
 
-**14. Weekly rewards:** the top 50 of a finished week get crates the next time they join, and the top 3 get the title "Top of the Heap" over their heads for a week. It needs data stores, so please use your simulated ones:
+**14. Retest weekly rewards:** each player's record now has the last 5 weeks they scored in, and the oldest unpaid one is settled first. Please repeat your case:
 
-- Fill `Board_<last week>` with a tester in place 1, 4 and 11. They should get 1 Doomsday, 2 Warden and 1 Warden Crate, with a line on the HUD for 3 minutes.
-- Rejoining, or joining a second server, must not pay again. A failed board read must pay on the next check, 5 minutes later.
-- The title should stay after a respawn and be readable without covering the player's name.
+- Place 1 on Sunday 23:58, place 4 in the new week on Monday 00:04, away until the following Monday 00:10. They should get 1 Doomsday and 2 Warden, with both lines on the HUD, and nothing more after a rejoin.
+- The notice stays until it was on screen for 3 minutes, so joining during a fight doesn't use it up. It's now two short lines. Please check that the menu buttons don't cover it on iPhone 7.
 
-**15. Color schemes:** in the builder, Paint, "Copy a part's colors" and a tap on a part now also offer "Save these colors". Saved schemes are listed above the palette. Please check:
+**17. Retest archive copies and reports:**
 
-- Picking a scheme paints tapped parts, and "Paint every part" uses it for the whole mech. Picking a single color goes back to painting one channel.
-- Up to 8 can be saved, each can be deleted, and they are still there after closing the builder.
-- On a phone the list scrolls and the names can be read on every color.
+- **Late copies:** an answer that arrives after the tablet was closed, or opened again over the builder, is ignored. Please repeat 0.3, 0.8 and 1.65 seconds. Nothing should reach the next builder.
+- **Reports:** a reported row stays away for the reporter, also after switching tabs. After 5 minutes an open list is read again, unless a row is picked.
+- **Hidden uploads** are taken out of both sorted lists, so your fifty can't push out the public one. Owners can't copy them either.
+- **`Showcase.restore(owner, slot, id)`** needs the ID of the reviewed upload. It puts the upload back in both lists with its time and copies, and leaves a newer one in the same slot alone.
 
-**16. Archive in the builder:** the builder has an Archive button that opens the tablet over it. Please check with a mouse and on a phone:
-
-- Copy closes the tablet and shows the build in the builder at once. Closing without saving keeps the old build.
-- Tapping, dragging and scrolling on the tablet never edits or turns the mech behind it.
-- The tablet still opens on foot as before, and closes with the builder.
-
-**17. Reports:** other players' archive uploads have a Report button that needs two taps. Please check with simulated stores:
-
-- The row disappears for the player who reported it. After three different players, it is gone for everyone but its owner, within 5 minutes on other servers. The owner sees "Hidden after reports".
-- A hidden upload can't be copied, also not from an old row or the leaderboard.
-- Reporting twice counts once, and `Showcase.restore(owner, slot)` brings the upload back with its copies.
-
-**18. Clone numbers:** every pilot has "Clone #1" over their head, and the number goes up by one with each death in a match. Please check:
-
-- Being destroyed in a match, or resetting the character in one, counts once. Dying in a practice arena or the hangar doesn't count, and neither does surviving.
-- The text clears the player's name, the headset and the title "Top of the Heap" above it.
+**18. Retest clone numbers:** the text is put back whenever the head changes, with your `SizeOffset` of 1.15. Please check four respawns again, the headset at 14, 32 and 50 studs, and another player's Roblox name if you can.
 
 **19. Drift and Anchor:** movement types now hold their course differently. Please compare in a practice arena:
 
