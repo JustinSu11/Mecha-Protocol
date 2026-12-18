@@ -1,6 +1,8 @@
 --!strict
 -- The match controller owns readiness and calls launch once with the locked-in roster.
 local RunService = game:GetService("RunService")
+local LiftSites = require(script.Parent.LiftSites)
+local Lifts = require(script.Parent.Lifts)
 local SpawnPlan = require(script.Parent.SpawnPlan)
 
 local Launch = {}
@@ -14,6 +16,11 @@ type Trip = {
 	hatch: BasePart,
 	passengers: { Passenger },
 }
+
+local lifts: { Lifts.Lift } = {}
+-- Where a lift can come up in the arena as it is now, or nothing while the search still runs.
+local sites: { CFrame }? = nil
+local surveys = 0
 
 local function group(parent: Instance, name: string): Model
 	local item = parent:FindFirstChild(name)
@@ -74,13 +81,12 @@ end
 -- Called only in an empty arena, after the previous roster has been returned.
 function Launch.reset(yard: Model)
 	assert(yard:GetAttribute("LiftState") ~= "Launching", "Launch in progress")
-	local down = Vector3.yAxis * depth(yard)
 	yard:SetAttribute("WeaponsEnabled", false)
-	for _, point in group(yard, "SpawnPoints"):GetChildren() do
-		local platform = part(point, "Platform")
-		local hatch = part(point, "Hatch")
-		platform.CFrame = home(platform) - down
-		hatch.CFrame = home(hatch)
+	if #lifts == 0 then
+		lifts = Lifts.take(yard)
+	end
+	for _, lift in lifts do
+		Lifts.remove(lift)
 	end
 	for _, lock in group(group(yard, "HangarRing"), "Airlocks"):GetChildren() do
 		local source = part(lock, "Platform")
@@ -89,6 +95,37 @@ function Launch.reset(yard: Model)
 		door.CFrame = home(door)
 	end
 	yard:SetAttribute("LiftState", "Ready")
+end
+
+-- Looks for places where a lift can come up. Call it when the new arena stands. It takes a few seconds.
+function Launch.survey(yard: Model)
+	surveys += 1
+	local mine = surveys
+	sites = nil
+	task.spawn(function()
+		local found = LiftSites.find(yard, lifts[1].half)
+		if mine == surveys then
+			sites = found
+		end
+	end)
+end
+
+-- A place for each squad, all over the arena and about equally far apart.
+local function choosePlaces(yard: Model, count: number): { CFrame }
+	local found = sites
+	assert(found, "Still looking for places for the lifts")
+	assert(#found >= count, `Found only {#found} places for {count} lifts`)
+	local middle = yard:GetPivot()
+	local spots: { SpawnPlan.Spot } = {}
+	for index, site in found do
+		local offset = middle:PointToObjectSpace(site.Position)
+		spots[index] = { x = offset.X, z = offset.Z }
+	end
+	local places: { CFrame } = {}
+	for squad, index in SpawnPlan.spread(spots, count) do
+		places[squad] = found[index]
+	end
+	return places
 end
 
 local function travel(trips: { Trip }, seconds: number, move: (Trip, number) -> ())
@@ -115,11 +152,8 @@ end
 function Launch.launch(yard: Model, squads: { Squad })
 	assert(yard:GetAttribute("LiftState") == "Ready" and #squads > 0, "No launch ready")
 	local down = Vector3.yAxis * depth(yard)
-	local points = group(yard, "SpawnPoints"):GetChildren()
-	table.sort(points, function(a: Instance, b: Instance)
-		return a.Name < b.Name
-	end)
-	local order = SpawnPlan.choose(#points, #squads)
+	assert(#squads <= #lifts, "The map has fewer lifts than squads")
+	local places = choosePlaces(yard, #squads)
 	-- Only the levels for squads have it.
 	local spacing = yard:GetAttribute("LaneSpacing")
 	local trips: { Trip } = {}
@@ -133,8 +167,7 @@ function Launch.launch(yard: Model, squads: { Squad })
 		)
 		used[lock] = true
 		local source = part(lock, "Platform")
-		local point = points[order[i]]
-		local platform = part(point, "Platform")
+		local platform = lifts[i].platform
 		assert(platform.Size.X >= source.Size.X and platform.Size.Z >= source.Size.Z, "Undersized lift")
 		local passengers: { Passenger } = {}
 		-- Everyone gets the lane closest to where they stand, so nobody crosses over.
@@ -159,13 +192,17 @@ function Launch.launch(yard: Model, squads: { Squad })
 			door = part(lock, "HangarDoor"),
 			source = source,
 			platform = platform,
-			hatch = part(point, "Hatch"),
+			hatch = lifts[i].hatch,
 			passengers = passengers,
 		}
 	end
 
 	yard:SetAttribute("LiftState", "Launching")
 	local ok, problem = pcall(function()
+		for index, trip in trips do
+			Lifts.place(yard, lifts[index], places[index])
+			trip.platform.CFrame = home(trip.platform) - down
+		end
 		for index, trip in trips do
 			for j, passenger in trip.passengers do
 				passenger.root.Anchored = true

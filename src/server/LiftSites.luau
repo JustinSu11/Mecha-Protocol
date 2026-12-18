@@ -1,0 +1,100 @@
+--!strict
+-- Finds every place in the arena where a lift can come up: level ground with nothing on it or above it.
+local RunService = game:GetService("RunService")
+
+local LiftSites = {}
+
+-- The least room between the middle of a lift and the hangar ring, so none comes up right outside an airlock.
+local FROM_RING = 700
+-- One random place is tried in each square of this size, in studs.
+local STEP = 90
+-- Free ground around the lift, and how much the ground may rise or fall under it.
+local MARGIN = 10
+local UNEVEN = 4
+-- How far apart the rays are that feel for the ground.
+local FEEL = 30
+-- Nothing in the arena is taller than this.
+local SKY = 900
+-- A lift faces the middle of the arena, give or take this many radians.
+local TURN = 0.8
+-- How long to work in one frame, in seconds.
+local BUDGET = 0.003
+
+-- The height of the ground under a lift, or nothing if it doesn't fit there.
+local function level(frame: CFrame, half: Vector3, rays: RaycastParams): number?
+	local across, along = math.ceil(half.X * 2 / FEEL), math.ceil(half.Z * 2 / FEEL)
+	local low, high = math.huge, -math.huge
+	-- A few rays rule out most places, so the rest are only for the good ones.
+	for _, skip in { 4, 1 } do
+		for a = 0, across, skip do
+			for b = 0, along, skip do
+				local x, z = half.X * (2 * a / across - 1), half.Z * (2 * b / along - 1)
+				local hit = workspace:Raycast(frame * Vector3.new(x, SKY, z), Vector3.yAxis * (-SKY - 50), rays)
+				if not hit then
+					return nil
+				end
+				local height = hit.Position.Y - frame.Y
+				low = math.min(low, height)
+				high = math.max(high, height)
+				if high - low > UNEVEN or math.abs(height) > UNEVEN then
+					return nil
+				end
+			end
+		end
+	end
+	return high
+end
+
+-- Thin things can stand between two rays. Slopes are left to the rays, because their boxes are bigger than they are.
+local function isClear(frame: CFrame, half: Vector3, high: number, boxes: OverlapParams): boolean
+	local size = Vector3.new(half.X * 2, 150, half.Z * 2)
+	for _, item in workspace:GetPartBoundsInBox(frame * CFrame.new(0, high + 80, 0), size, boxes) do
+		if not item:IsA("WedgePart") then
+			return false
+		end
+	end
+	return true
+end
+
+-- `half` is half the size of a lift with its shaft. Takes a few seconds, spread over many frames.
+-- Every place stands on the highest ground under it.
+function LiftSites.find(yard: Model, half: Vector3): { CFrame }
+	local apothem = yard:GetAttribute("ArenaApothem")
+	assert(typeof(apothem) == "number", "Missing SoloYard.ArenaApothem")
+	local arena, ground = yard:FindFirstChild("Arena"), yard:FindFirstChild("Foundations")
+	assert(arena and ground, "The yard needs an Arena and Foundations")
+	local rays = RaycastParams.new()
+	rays.FilterType = Enum.RaycastFilterType.Include
+	rays.FilterDescendantsInstances = { arena, ground }
+	local boxes = OverlapParams.new()
+	boxes.FilterType = Enum.RaycastFilterType.Include
+	boxes.FilterDescendantsInstances = { arena }
+
+	local room = half + Vector3.new(MARGIN, 0, MARGIN)
+	local reach = apothem - FROM_RING
+	local middle = yard:GetPivot()
+	local random = Random.new()
+	local sites: { CFrame } = {}
+	local started = os.clock()
+	for column = -reach, reach, STEP do
+		for row = -reach, reach, STEP do
+			local x, z = column + random:NextNumber(0, STEP), row + random:NextNumber(0, STEP)
+			if x * x + z * z > reach * reach then
+				continue
+			end
+			if os.clock() - started > BUDGET then
+				RunService.Heartbeat:Wait()
+				started = os.clock()
+			end
+			local turn = math.atan2(x, z) + random:NextNumber(-TURN, TURN)
+			local frame = middle * CFrame.new(x, 0, z) * CFrame.Angles(0, turn, 0)
+			local high = level(frame, room, rays)
+			if high and isClear(frame, room, high, boxes) then
+				table.insert(sites, frame * CFrame.new(0, high, 0))
+			end
+		end
+	end
+	return sites
+end
+
+return LiftSites

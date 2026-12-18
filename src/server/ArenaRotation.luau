@@ -127,6 +127,7 @@ function Rotation.prepareBreak(yard: Model)
 	applySky(child(skies, plan.sky))
 	current:Destroy()
 	layout.Parent = arena
+	Launch.survey(yard)
 end
 
 return Rotation
