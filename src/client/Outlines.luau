@@ -17,7 +17,8 @@ function Outlines.start()
 		local own = if typeof(watching) == "string" and watching ~= "" then watching else tostring(player.UserId)
 		local outline = mech:FindFirstChild("Outline")
 		-- Weapons are only armed in fights, so the hangar stays free of outlines.
-		if mech.Name == own or mech:GetAttribute("Armed") ~= true then
+		local hidden = mech:GetAttribute("Armed") ~= true or mech:GetAttribute("Cloaked") == true
+		if mech.Name == own or hidden then
 			if outline then
 				outline:Destroy()
 			end
@@ -42,6 +43,7 @@ function Outlines.start()
 	local function watch(mech: Instance)
 		mech:GetAttributeChangedSignal("Armed"):Connect(refreshAll)
 		mech:GetAttributeChangedSignal("Squad"):Connect(refreshAll)
+		mech:GetAttributeChangedSignal("Cloaked"):Connect(refreshAll)
 		refreshAll()
 	end
 	player:GetAttributeChangedSignal("Watching"):Connect(refreshAll)

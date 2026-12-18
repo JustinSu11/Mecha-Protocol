@@ -5,6 +5,7 @@ local RunService = game:GetService("RunService")
 local Achievements = require(ReplicatedStorage.Shared.Achievements)
 local Damage = require(ReplicatedStorage.Shared.Damage)
 local Parts = require(ReplicatedStorage.Shared.Parts)
+local Passives = require(ReplicatedStorage.Shared.Passives)
 local MechHealth = require(script.Parent.MechHealth)
 
 local Collisions = {}
@@ -38,6 +39,15 @@ local function approach(mech: Model, block: BasePart, direction: Vector3): numbe
 	local motion = before[mech]
 	local velocity = motion.velocity + motion.spin:Cross(block.Position - motion.position)
 	return math.clamp(velocity:Dot(direction), -TOP_SPEED, TOP_SPEED)
+end
+
+-- The share of collision damage a mech takes.
+local function shareTaken(mech: Model): number
+	local root = mech.PrimaryPart
+	if not root or not MechHealth.hasPassive(mech, "Brace") then
+		return 1
+	end
+	return Passives.brace(before[mech].velocity:Dot(root.CFrame.LookVector))
 end
 
 local function meansOf(striker: BasePart): Achievements.Means
@@ -77,6 +87,9 @@ local function touched(mech: Model, block: BasePart, other: BasePart)
 	local toward = line.Unit
 	local damage, otherDamage =
 		Damage.clash(part, otherPart, approach(mech, block, toward), approach(otherMech, other, -toward))
+	-- Both are worked out first, because a hit can destroy a mech.
+	damage *= shareTaken(mech)
+	otherDamage *= shareTaken(otherMech)
 	if damage > 0 then
 		MechHealth.hit(block, damage, otherMech, meansOf(other))
 	end

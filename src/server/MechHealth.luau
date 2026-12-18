@@ -7,13 +7,20 @@ local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
 local Damage = require(ReplicatedStorage.Shared.Damage)
 local MechLayout = require(ReplicatedStorage.Shared.MechLayout)
 local MechStats = require(ReplicatedStorage.Shared.MechStats)
+local Passives = require(ReplicatedStorage.Shared.Passives)
 local Repair = require(ReplicatedStorage.Shared.Repair)
 local Fights = require(script.Parent.Fights)
 local MechAssembly = require(script.Parent.MechAssembly)
 
 local MechHealth = {}
 
-type Entry = { state: Damage.State, blocks: { BasePart }, exploded: () -> (), hitAt: number }
+type Entry = {
+	state: Damage.State,
+	blocks: { BasePart },
+	exploded: () -> (),
+	hitAt: number,
+	cloakedAt: number?,
+}
 
 -- Seconds that broken parts stay on the ground.
 local WRECK_TIME = 6
@@ -30,7 +37,7 @@ function MechHealth.add(mech: Model, build: BuildRules.Build, exploded: () -> ()
 		end
 	end
 	local state = Damage.new(build)
-	entries[mech] = { state = state, blocks = blocks, exploded = exploded, hitAt = 0 }
+	entries[mech] = { state = state, blocks = blocks, exploded = exploded, hitAt = 0, cloakedAt = nil }
 	mech:SetAttribute("Power", state.power)
 	mech:SetAttribute("PowerLeft", 1)
 	mech.Destroying:Once(function()
@@ -54,6 +61,25 @@ end
 local function refresh(mech: Model, state: Damage.State)
 	mech:SetAttribute("PowerLeft", Damage.powerLeft(state))
 	MechAssembly.setStats(mech, MechStats.of(state.build, state.attached))
+end
+
+-- Whether a part with this passive is still on the mech.
+function MechHealth.hasPassive(mech: Model, name: string): boolean
+	local entry = entries[mech]
+	return entry ~= nil and Passives.count(entry.state.build, name, entry.state.attached) > 0
+end
+
+-- Call when a part broke off. The players' devices hide the mech.
+local function cloak(mech: Model, entry: Entry)
+	local last, now = entry.cloakedAt, os.clock()
+	if not MechHealth.hasPassive(mech, "Cloak") or not Passives.canCloak(last and now - last) then
+		return
+	end
+	entry.cloakedAt = now
+	mech:SetAttribute("Cloaked", true)
+	task.delay(Passives.CLOAK_TIME, function()
+		mech:SetAttribute("Cloaked", nil)
+	end)
 end
 
 -- Repairs a mech for `seconds` with at most `scrap`, and returns the Scrap it took. 0 means nothing was repaired.
@@ -126,6 +152,7 @@ function MechHealth.hit(target: Instance, amount: number, attacker: Model, means
 		task.spawn(entry.exploded)
 	elseif #result.lost > 0 then
 		refresh(mech, state)
+		cloak(mech, entry)
 	end
 end
 

@@ -485,6 +485,8 @@ Some parts have a passive: a small effect that works on its own. For example, a 
 - The builder and the store show what each passive does, and the builder says when a second copy adds nothing.
 - The server decides when a passive triggers.
 
+Cloak, Brace and Overpressure are built. Anchor, Grip and Second wind wait for knockback, slower climbing and shields, which the game doesn't have yet. Overpressure counts the time since the mech fired any weapon, and only one cannon shot gets the bonus.
+
 First ideas to tune in playtests:
 
 | Kind of part | Passive |
