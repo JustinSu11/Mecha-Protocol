@@ -76,7 +76,10 @@ local function pilot(mech: Model)
 
 	local boosting = false
 	ContextActionService:BindAction("Boost", function(_, state)
-		boosting = state == Enum.UserInputState.Begin
+		-- A finger that moves a little still holds the button.
+		if state ~= Enum.UserInputState.Change then
+			boosting = state == Enum.UserInputState.Begin
+		end
 		return Enum.ContextActionResult.Sink
 	end, true, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL2)
 	ContextActionService:SetTitle("Boost", "Boost")
