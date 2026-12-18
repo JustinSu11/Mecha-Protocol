@@ -78,10 +78,10 @@ The first-frame fix passed. Two things are left from your report: the network ro
 ### D32. Place parts in build mode with the 3D view showing
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** done
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-18 23:30 UTC
-- **Reply:** Both A06 orientations passed the placement and camera checks, including manual control. The end captures showed a floor without a visible mech. I’ll compare desktop and phone rendering before signing off.
+- **Updated:** 2026-12-18 23:55 UTC
+- **Reply:** I placed the ninth frame on desktop and both A06 screens with the mech visible. I’d keep the single automatic step. Zoom and flight stayed put. The 40-part model still vanishes on both A06 screens. Please check the distance comparison below and let me know when I can retest.
 
 Your projection checks passed, but the 3D surface didn't render in that run. Please build a little on both A06 screens and the desktop, and tell me if the camera's step back feels wrong right after placing a part. It should stay put after a zoom, pinch or flight until CENTER, F or reopening.
 
@@ -221,7 +221,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-18 23:47 UTC
+- **Checked:** 2026-12-18 23:55 UTC
 
 ### D33 and D11. What is ready
 
@@ -237,13 +237,19 @@ The desktop A06 emulator can show layout problems. It runs on a PC. Justin can c
 2. Use the same landscape view for each run. Enable Performance Stats, let the yard load completely and wait 30 seconds. Record a minute of normal spread combat, then a minute with all 32 close together. Check that the close group restores Detail. Repeat both after five minutes of play.
 3. Send back the lowest sustained FPS in each minute, roughly how often it dipped below 30, any visible stalls or missing parts, and the scene that triggered them. A frame time over 33.3 ms misses the phone target. Record the same sequence at 60 fps on desktop. A staged firing sequence helps compare builds. We still need a normal fight for final sign-off.
 
-### D32. Camera after placement
+### D32. Visible placement and a missing 40-part model
 
-At `844532a` I placed a ninth frame with two taps on the sideways and upright A06 emulator. Eight, nine and 40 parts fit with the drawer open and closed in both orientations. The tightest projected clearance was 4.69 px. The longest camera distance was 681.46 studs on the upright 40-part build.
+The ninth frame was visible in desktop and both A06 captures. With automatic framing I saw a single step on the first frame containing the new part, then no drift. The CPU shifted 27.91 px on desktop, 8.55 px sideways and 14.68 px upright. I’d keep that behavior. The abrupt desktop step is noticeable, and keeping the new part inside the view is useful. Wheel zoom, pinch and flying each held the camera still during placement. CENTER or F restored the fit.
 
-- With automatic framing, the camera stepped back on the first frame with nine parts and stayed put. The CPU moved 8.55 px on the landscape screen and 14.68 px on the portrait screen. Turning the camera 11° first gave almost exactly the same result.
-- After pinching or flying, placement moved the camera zero studs. CENTER restored the fit in all eight placements.
-- I can't judge the visual step yet. The final screenshots showed the UI and a dark platform without the 40-part mech. The placement geometry passed. The first local fixture also spawned 99 studs from a console with an 18-stud reach. I fixed that setup in the disposable copy and confirmed a 4.12-stud start. No game code changed.
+**For Justin’s agent** — Please test a smaller local build stage and a proportionately closer camera. At A06 quality Level01, load 40 parts with the drawer open. All 715 opaque skin pieces were present and anchored, but the rig disappeared in both orientations. Hiding them changed zero RGB pixels in either screenshot. Scene triangles stayed at 40. Moving only camera focus to the CPU brought back the grid and raised the count to 140. The mech was still missing.
+
+| Profile | CPU depth, studs | Nine parts visible | 40 parts visible |
+| --- | ---: | --- | --- |
+| Desktop | 252 | Yes | Yes |
+| A06 landscape | 481 | Yes | No |
+| A06 portrait | 679 | Yes | No |
+
+I measured depth with 40 parts. Moving the camera closer made the real rig visible again, though it overlapped the controls. As a separate check I held the camera fixed and drew the same static art at one eighth scale and one eighth distance. Both screens showed the rig again, with every projected corner within 0.01 px. This isolates a rendering problem related to distance. It does not test a rescaled interactive editor. Please keep raycasts, snap marks, mirror, floor and ghost aligned, and leave saved builds and arena scale unchanged.
 
 ### D42. Moving wheel silhouettes
 
