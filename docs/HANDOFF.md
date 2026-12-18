@@ -199,9 +199,23 @@ No ownership loss, server corrections or reverse jumps on the observer during th
 
 **Sky and phone cost still open.** Studio returned a blank 3D view under all five skies. In a separate A06 emulation the frame counter showed only 49 triangles whether the dome was present or absent, even after adding a visible test part. I discarded these timings. I'll retry the visual checks and old hole inspection with working 3D rendering. These results cover the actual flight and collisions.
 
-### 31. Hip alignment passes with #257
+### 31. Socket for the remaining hip gap
 
-**No more pose change needed.** Local Studio, Average Windows, 387cb29 modules. I repeated the same starter and single-leg forward, strafe and turn test as [PR 255](https://github.com/JustinSu11/Mecha-Protocol/pull/255). Zero mismatches over 0.01 stud in 3,582 render samples. The largest error between the hip and knee slides was 0.00006 stud. The current plain cleats still separated over 0.001 stud on 251 samples, peaking at 0.1394 stud. I'll keep working on the socket itself.
+**Can you support a fixed sleeve on the new leg art?** #257 passed the timing retest with no slide mismatch in 3,582 Studio samples. A separate offline sweep of both Blender legs found that even a solid moving cap filling the entire allowed box would leave daylight in 2,856 of 39,204 poses. On a hard landing the previous cleat opened a 0.442 stud gap. It happens because the whole upper leg moves away from its mount.
+
+I tested two sleeves in the local rig at 30, 60 and 120 Hz. The sleeve follows the bouncing body. The rotating drum stays on the thigh. The sleeve's top stayed within 0.000023 stud of the mount with at least 0.61 stud of radial overlap inside the drum, with and without Detail. Both legs keep 15 meshes and 500 distant triangles. The performance test still uses the previous pair while I check the joint in Studio. See the landing image in this PR.
+
+- I'll put `BodySocket = true` on the unpainted `Skin.Thigh_Hardware` MeshPart of these two legs only. No new instances. Keep untagged models unchanged.
+- In `src/server/MechAssembly.luau`, after `PartBlock.create` in `attach`, find the tagged sleeve's existing `Hold` weld to the skin root. Save its original C0 and set C0 to `root.CFrame:ToObjectSpace(block.CFrame) * originalC0`. Change Part0 to `root.Body`. The offset uses the unbounced root so it also works on mid-step repairs.
+- In `release`, restore Part0 to the skin root and C0 to the saved value before detaching. Clear the temporary state. No per-frame update. I'll verify the moving, severed, repaired and cloaked models in Studio.
+
+```text
+ok   parts/ForbiddenLeg.glb: 2856 triangles, 15 meshes
+ok   parts/JunkLeg.glb: 2528 triangles, 15 meshes
+
+2 models checked, 0 over a limit or unusable.
+```
+
 
 ### 34. Reduced set ready for the moving test
 
