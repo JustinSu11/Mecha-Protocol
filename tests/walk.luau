@@ -124,6 +124,8 @@ end
 
 -- Whose mech the next one is. This player is 1, and other players' mechs move unevenly on this screen.
 local pilot = "1"
+-- How far those mechs get in each frame, as a share of their speed, over and over.
+local jumps = { 1 }
 
 -- `sides` is where each leg is, in studs to the right of the middle.
 local function mechWith(pieces: number, sides: { number }?, heft: number?)
@@ -158,8 +160,7 @@ end
 -- Moves the mech for `seconds` at a velocity seen from itself and a turn rate. Calls `each` after every frame.
 local function run(mech, root, legs, seconds: number, velocity, turn: number, each: (() -> ())?)
 	for frame = 1, math.round(seconds / FRAME) do
-		-- The same distance every four frames, but not in each one.
-		local share = if pilot == "1" then 1 else ({ 0, 1.7, 0.3, 2 })[(frame - 1) % 4 + 1]
+		local share = if pilot == "1" then 1 else jumps[(frame - 1) % #jumps + 1]
 		local world = root.CFrame:VectorToWorldSpace(velocity)
 		root.AssemblyLinearVelocity = world
 		root.AssemblyAngularVelocity = Vector3.new(0, turn, 0)
@@ -315,10 +316,14 @@ assert(slow.slip < 0.5 and slow.lift < ahead.lift * 0.6 and stomps[1].force < 0.
 
 -- Another player's mech moves in uneven jumps, and its feet still stand where they land.
 pilot = "2"
-for name, way in { ahead = Vector3.new(0, 0, -60), sideways = Vector3.new(40, 0, 0) } do
-	local seen = walk(3, way, 0)
-	assert(seen.slip < 0.5, `A planted foot of another player's mech slid {seen.slip} studs while walking {name}`)
-	assert(#seen.every >= 2 and seen.gap < 1.5, `Another player's mech should walk whole {name}`)
+-- The last two are owners at 15 and 10 frames a second, seen at 60.
+for _, pattern in { { 0, 1.7, 0.3, 2 }, { 0, 0, 0, 4 }, { 0, 0, 0, 0, 0, 6 } } do
+	jumps = pattern
+	for name, way in { ahead = Vector3.new(0, 0, -60), sideways = Vector3.new(40, 0, 0) } do
+		local seen = walk(3, way, 0)
+		assert(seen.slip < 0.5, `Another player's planted foot slid {seen.slip} studs {name}, every {#pattern} frames`)
+		assert(#seen.every >= 2 and seen.gap < 1.5, `Another player's mech should walk whole {name}`)
+	end
 end
 pilot = "1"
 

@@ -228,7 +228,8 @@ local function showImpact(folder: Instance, shot: Barrel.Shot)
 	if isDome(hit.Instance) then
 		ring(hit.Position, hit.Normal)
 	end
-	local source = template(folder, gun.Name, "Impact")
+	-- The ring may have taken the last space.
+	local source = if impacts < MOST_IMPACTS then template(folder, gun.Name, "Impact") else nil
 	if source then
 		burst(source, hit.Position, hit.Normal)
 	end

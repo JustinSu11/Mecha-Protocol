@@ -78,7 +78,9 @@ local TABS_HEIGHT = 60
 local CARD_HEIGHT = 62
 -- Between the tiles of a grid, and around the tools.
 local CELL_GAP = 4
-local NUMBERS = { "HEALTH", "WEIGHT", "SPEED", "TURNING", "FIREPOWER", "SHIELD" }
+local NUMBERS = { "HEALTH", "SHIELD", "WEIGHT", "CARRIES", "SPEED", "TURNING", "FIREPOWER" }
+-- Which of them is the weight.
+local WEIGHT = 3
 
 local function place(item: GuiObject, rect: BuilderLayout.Rect?)
 	item.Visible = rect ~= nil
@@ -555,15 +557,18 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		end
 		local numbers = {
 			UiText.number(summary.health),
+			PartInfo.number(summary.shield),
 			PartInfo.number(summary.weight),
+			PartInfo.number(summary.carry),
 			PartInfo.number(summary.speed),
 			PartInfo.number(summary.turnRate),
 			PartInfo.number(summary.firepower),
-			PartInfo.number(summary.shield),
 		}
 		for at, label in numberLabels do
 			label.Text = numbers[at]
 		end
+		-- A mech that weighs more than it carries is slower than its parts.
+		numberLabels[WEIGHT].TextColor3 = if summary.weight > summary.carry then colors.bad else colors.bone
 
 		local picked = view.picked
 		pickedTitle.Visible, pickedCard.Visible = picked ~= nil, picked ~= nil

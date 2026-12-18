@@ -20,7 +20,7 @@ local starter = BuildSummary.of(StarterKit.build, StarterKit.owned)
 assert(starter.ready and #starter.problems == 0)
 assert(starter.power == 520 and starter.bracket == "Rookie" and starter.parts == 8)
 assert(starter.health == 300 + 300 + 350 * 2 + 250 + 400 * 2 + 200)
-assert(starter.weight == 165 and starter.speed == 60)
+assert(starter.weight == 165 and starter.carry == 240 and starter.speed == 60)
 assert(math.abs(starter.firepower - 120 / 2.5) < 1e-9 and starter.shield == 0)
 assert(starter.size[1] == 42 and starter.size[2] == 98 and starter.size[3] == 36)
 for _, item in starter.checks do

@@ -9,7 +9,7 @@ local Launch = require(script.Parent.ArenaLaunch)
 local Rotation = {}
 
 -- The airlock windows frost over while the arena changes, so nobody watches it empty and fill up again.
-local FROSTED = 0.03
+local FROSTED = 0
 local FROST_TIME = 0.4
 
 local function child(parent: Instance, name: string): Instance
