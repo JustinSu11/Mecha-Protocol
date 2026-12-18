@@ -12,16 +12,23 @@ local Trigger = {}
 local SEND_EVERY = 0.1
 local AIM_RANGE = 3000
 
--- What the crosshair points at.
-function Trigger.aimPoint(mech: Model): Vector3?
+-- Where on the screen the player aims: the mouse, or the middle on phones and controllers.
+function Trigger.aimSpot(): Vector2?
 	local camera = workspace.CurrentCamera
 	if not camera then
 		return nil
 	end
-	local middle = camera.ViewportSize / 2
-	local at = if UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
+	return if UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
 		then UserInputService:GetMouseLocation()
-		else middle
+		else camera.ViewportSize / 2
+end
+
+-- What the crosshair points at.
+function Trigger.aimPoint(mech: Model): Vector3?
+	local camera, at = workspace.CurrentCamera, Trigger.aimSpot()
+	if not camera or not at then
+		return nil
+	end
 	local ray = camera:ViewportPointToRay(at.X, at.Y)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude

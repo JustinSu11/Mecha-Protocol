@@ -28,6 +28,8 @@ Thank you, 60 FPS with 32 mechs is far better than I hoped. Everything you repor
 - **HUD while building:** only the first line, with the countdown, shows while the builder is open.
 - **Headset:** spectators now wear your `ReplicatedStorage.Headset`. It should sit on the head for other players and go away on leaving the seat, dying or leaving the game.
 
+- **Crosshair:** your blocked reticle idea is in. While weapons are on, a white + shows where you aim, and it turns into a red x when no gun can reach that spot. Does it sit exactly where shots land, with a mouse and on a phone?
+
 **2. Saving for real:** Scrap, XP, levels, paint and crates still need a restart test with Studio API access on. Only do it if Danny allows it.
 
 **3. Crates:** every third fight you deal damage in gives one, and the first each day is at least a Lockbox. The end of the match should name it. In the hangar, with your mech docked, a Crates button should appear. Pick a type, open the crate, and the builder should list the new parts. The falling crate and its effects can come later. The same screen sells Rustboxes, Lockboxes and Warden Crates for Scrap, and shows the odds before the Buy button works. Please check that the odds list can be read and scrolled on the phone emulator.
