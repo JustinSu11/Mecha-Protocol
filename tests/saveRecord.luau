@@ -58,7 +58,8 @@ end)
 local read = BuildRules.read({ { id = "JunkCpu", extra = true }, { id = "JunkLeg", parent = 1, snap = 2 } })
 assert(read and #read == 2 and read[2].parent == 1 and (read[1] :: { [string]: unknown }).extra == nil)
 local long = table.create(BuildRules.MAX_PARTS + 1, { id = "JunkCpu" })
-local wrong: { unknown } = { "text", { "text" }, { { id = "JunkCpu", parent = "1" } }, { [2] = { id = "JunkCpu" } }, long }
+local wrong: { unknown } =
+	{ "text", { "text" }, { { id = "JunkCpu", parent = "1" } }, { [2] = { id = "JunkCpu" } }, long }
 for _, bad in wrong do
 	assert(BuildRules.read(bad) == nil, "Read a bad build")
 end
