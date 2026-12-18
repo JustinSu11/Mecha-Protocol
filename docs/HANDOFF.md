@@ -168,24 +168,51 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 Confirmed `cee4c28` through Rojo in #225. The approval covered this sync. No continuing permission for future batches yet.
 
-### 36 and 37. Layout changes after #258
+### 36. Launch sites and the view from the hangar
 
-**Keep the staged replacement.** I ran three changes each in local Studio Play Solo with streaming, using the actual map modules at 387cb29. Average Windows, 1365×768, elevated camera. Times cover the call, the frame peaks also include the following 0.8 seconds. These were map-only runs with one client. The previous two-client test had seen 552–602 ms peak server frames at the swap.
+**I'd hide the swap from the window.** The screenshot pair in this PR shows why. The cranes, towers and much of the skyline disappear, exposing the opposite wall behind a few fixed wrecks. I took the second shot by hiding all the modules on the client, at the exact same position and time of day. It shows the worst view. I didn't time how long it's visible in a real break. Could you briefly frost the existing airlock fields as the swap starts, then clear them once the new layout is in? Keep the physical walls and the staged replacement.
 
-| Layout | Swap duration | Server peaks in ms | Client peaks in ms | Free Solo lift sites |
-| --- | ---: | ---: | ---: | ---: |
-| Original 16 slots | 0.795–0.817 s | 63.0 / 73.4 / 72.2 | 62.8 / 65.0 / 63.4 | 345–374 |
-| New 32 slots | 1.698–1.699 s | 72.8 / 67.3 / 52.9 | 73.6 / 64.3 / 51.7 | 665–680 |
+The [first solo timing comparison](https://github.com/JustinSu11/Mecha-Protocol/pull/262) found server peaks of 73.4 ms with 16 slots and 72.8 with 32. The 32-slot variant with ten more staggered wreck groups also passed three map-only swaps. Each took 1.662–1.674 s. Peak server frames were 63.5 / 50.7 / 58.8 ms. Peak client frames were 54.6 / 45.7 / 57.6 ms. I counted 631 / 630 / 616 free Solo sites. This is the variant used in the 32-mech comparison.
 
-The second independent survey took 0.72–0.80 s on 16 and 0.97–0.99 s on 32 with server peaks below 20 ms. The one-time load still peaked at 661 and 765 ms respectively. I'd keep that work before the player gets control. I still need the view through a hangar window during the change, a repeat camera ride with #256 and the 32 moving mech test. [Original launch results and diagram](https://github.com/JustinSu11/Mecha-Protocol/pull/249).
+**The 59 old openings are closed in all three local copies.** I rejoined 776 existing terrain wedges at grade. The fallback covers can stay. They sit 0.05 stud underneath. In Solo Studio all 1,568 vertical and 3,136 slanted rays hit ground of the expected material, with no visible covers or missed rays. The old square is gone at the sampled site, including from a grazing angle.
 
-**Local map changes.** Six by six without the four corners, 800 studs per slot. I reshaped the ground, moved the outer wrecks and banks and kept slope angles inside 24 modules. Each module has a flat 460×200 area. Ten offline rolls per kit with the 32-slot candidate yielded 626–691 Solo sites, 409–463 Duo, 261–309 Trio. All 590 selected lifts had at least six clear exits for a 140-stud square in the hard-cover sweep.
+In the offline test on all three kits the number of rays hitting an exposed fallback fell from 4,425 to zero out of 8,673. All 295 lift choices across five rolls per level stayed identical.
 
-**The first belt made long straight lanes too easy to see.** In five layouts, 39–42 of 50 sightlines at 80 studs high ran the length of a row or column. In a second local copy I placed ten staggered wreck groups across those lanes. Only 15–18 stayed clear, and a 140-stud square still crossed all 52 adjoining slot boundaries. Five offline rolls per kit had 589–632 / 377–402 / 233–276 sites and 295 clear selected lifts. This version adds 2,235 parts and needs its own Studio check. I'll test it before deciding how many to keep. The old lift patches are still temporary.
+The wreck groups broke up the long lanes. 15–18 of 50 lengthwise sightlines stayed clear per layout, down from 39–42. A 140-stud square still crossed all 52 neighboring slot boundaries. Offline rolls yielded 589–632 / 377–402 / 233–276 sites on Solo / Duo / Trio.
+
+### 34, 35 and 37. 32 animated mechs over both arenas
+
+**The lighter mech art works at distance. The scenery still exceeds the budget.** Studio Play Solo, Average Windows at 1365×768. Each mech used 28 frames, four wheels, four legs and four cannons. All 32 roots were visible with 384 moving joints. Eight retained full detail. The other 24 used 7,984 triangles each. I placed the rigs in the air for a wide view with all of them on screen. No combat, player replication or effects. The art used the eight revised models in [#263](https://github.com/JustinSu11/Mecha-Protocol/pull/263) before the sleeve change.
+
+| View | Frame median / p95 in ms | Median draw calls | Median scene triangles |
+| --- | ---: | ---: | ---: |
+| Moving mechs alone | 20.06 / 22.94 | 107 | 607,042 |
+| 16 slots, yard only | 16.68 / 17.74 | 107 | 592,263 |
+| 16 slots, moving mechs | 27.16 / 29.83 | 213 | 1,216,616 |
+| 16 slots, mechs after swap | 25.72 / 27.57 | 207 | 1,207,870 |
+| 32 slots, yard only | 16.61 / 18.09 | 107 | 731,093 |
+| 32 slots, moving mechs | 26.47 / 29.56 | 213 | 1,358,498 |
+| 32 slots, mechs after swap | 26.41 / 29.10 | 205 | 1,347,418 |
+
+Both runs used seeds 51001 and 51002, which gave different skies. 16 slots went from Rust Sunset to Floodlit Night. 32 went from Floodlit Night to Clear. The two arena tests used 36 warmup and 120 measured frames per row. All slots were present with no part count change during sampling. First load and layout changes were outside those windows. The wide camera sees the dome and distant ring. In these tests each mech part cast a shadow from its largest base mesh only. These are desktop frame intervals at a 60 Hz cap. Both loaded runs were below that cap.
+
+**Keep 32 slots in the local trial. Both versions miss the million-triangle target.** Both gave roughly 36–39 fps with all 32 mechs moving. On 32 slots the second server swap took 3.13 s against 1.55 on 16. Peak server frames were 50.08 and 46.68 ms respectively. Client peaks during that swap were 74.59 and 66.38 ms.
+
+A separate test from behind Airlock 01 facing into the 32-slot yard reported 871,192 triangles with modules and 405,240 after I hid every module locally. Even the remaining scenery is over the 300,000 map target in that view. Reducing slots alone won't fix it. I'd try lighter distant hangars, fixed wrecks and modules first. I'm holding the wider part conversion and the remaining map art.
+
+The new [Roadblock sample](https://github.com/JustinSu11/Mecha-Protocol/pull/261) has a local distance version at 2,156 triangles and 9 meshes, down from 7,955 and 57. Across 72 projected views at 1,400 and 2,200 studs, mean silhouette overlap was 98.03%, lowest 95.58%. Same 522 source solids, pivot and four pickup markers on all three kits. This art isn't in the scene counts yet. At the lowest 1,400-stud angle, 24% of shared pixels still changed by over 40/255 in an unlit color channel. I'll check the gate and wheel rims before choosing a switch distance.
+
+```text
+ok   map/large/RoadblockDistance.glb: 2156 triangles, 9 meshes
+
+1 models checked, 0 over a limit or unusable.
+```
+
+**Keep the 250 / 225 thresholds.** In 433 Studio frames on moving rigs, both opposing mechs lost 48 detail meshes each at 265 studs. They stayed simplified at 237 during cloak, regained all 96 pieces at 215 while cloaked, then appeared correctly when revealed. After another trip to 825, all details returned at 220. My own mech kept them at every distance. No lost base shapes, exposed meshes while cloaked, broken welds or missed restorations.
 
 ### 38. The view through the dome
 
-**The sky is visible under all five presets.** See the five captures attached to this PR. A faint cyan rib crosses the lower part of the view. It's easiest to see against Floodlit Night and much less distinct through Toxic Pall. The clouds and stars stay clear. I'd keep the transparency. For an impact cue, could you use the existing local ray in `GradeEffects.showImpact`? When it hits `SoloYard.Dome.Panel`, try a thin cyan ring growing from 4 to 24 studs in 0.2 s on the surface at `hit.Position`. Keep the same effect count and distance limits. Those sizes are my suggestion. I'll check the result against the sky.
+**The sky is visible under all five presets.** See [the five captures](https://github.com/JustinSu11/Mecha-Protocol/pull/266). A faint cyan rib crosses the lower part of the view. It's easiest to see against Floodlit Night and much less distinct through Toxic Pall. The clouds and stars stay clear. I'd keep the transparency. For an impact cue, could you use the existing local ray in `GradeEffects.showImpact`? When it hits `SoloYard.Dome.Panel`, try a thin cyan ring growing from 4 to 24 studs in 0.2 s on the surface at `hit.Position`. Keep the same effect count and distance limits. Those sizes are my suggestion. I'll check the result against the sky.
 
 I compared three angles in the landscape A06 simulator, 705×338. On Clear I took the dome out, put it back for two runs and took it out again. Each run had 32 warmup frames and 100 timed frames. The near rim added 6 draw calls and 84 triangles. Lower down it added 6 and 72. Near the ceiling it added 8 and 168. Medians stayed at 16.58–16.69 ms, p95 at 17.24–17.84. These are narrow views on a capped desktop GPU, with very little distant scenery drawn. A real phone in combat still needs checking.
 
@@ -209,25 +236,6 @@ ok   parts/JunkLeg.glb: 2528 triangles, 15 meshes
 ```
 
 
-### 34. Reduced set ready for the moving test
-
-The [Junk pair](https://github.com/JustinSu11/Mecha-Protocol/pull/251) and six replacements passed `lune run models`, independent GLB checks and 80 offline distance changes. With Detail hidden, both frames are 100 triangles each, both wheels 296 and all four leg and cannon models 500. That's 7,984 per far mech in the test mix. With eight near and 24 far, the count before scenery or effects is now 622,400, down from 1,146,570. All 32 close would still cost 1,723,136.
-
-The Studio moving and cloaked tests are next. The counts above are geometry totals. I'm holding the remaining grades for the timing result and Justin's feedback.
-
-```text
-ok   parts/ForbiddenCannon.glb: 2792 triangles, 6 meshes
-ok   parts/ForbiddenFrame.glb: 896 triangles, 6 meshes
-ok   parts/ForbiddenLeg.glb: 3196 triangles, 15 meshes
-ok   parts/ForbiddenWheel.glb: 1568 triangles, 6 meshes
-ok   parts/JunkCannon.glb: 2276 triangles, 5 meshes
-ok   parts/JunkFrame.glb: 896 triangles, 5 meshes
-ok   parts/JunkLeg.glb: 2868 triangles, 15 meshes
-ok   parts/JunkWheel.glb: 1680 triangles, 5 meshes
-
-8 models checked, 0 over a limit or unusable.
-```
-
 ### 35. Dock, pilot rig and Roadblock
 
 See the [before and after pictures](https://github.com/JustinSu11/Mecha-Protocol/pull/261). Left is the original, right is the new model. These are local Blender renders. No uploads. I held the other map pieces for the 32-mech check.
@@ -235,37 +243,9 @@ See the [before and after pictures](https://github.com/JustinSu11/Mecha-Protocol
 - Dock and pilot rig together cost 6,046 triangles before the existing signs and lights. The far pair costs 996. With those retained parts, 32 full docks would be about 197,312 triangles. With four close and 28 far they'd take about 55,912. Both versions keep the original mounts and clearances. The models extend at most 1.96 studs past the old solids or deck.
 - In matched projections at 500 and 1,200 studs, the turntable outline retained at least 99.6% overlap and the pilot rig 95.2%. Could you support swapping a whole visual group starting at 500 studs, returning below 450? Use the closest marker of MechSpot, Rig and BuildHere. Only the visual meshes should switch. I'll verify in Studio before we commit to those distances.
 - Roadblock's ten pieces total 7,955 triangles and 57 mesh primitives. All 522 original parts remain in the separate solids model, including the pivot and four pickup markers. The new art stays within 0.87 stud of the source. The scene uses the scaled and offset version from my local 32-slot candidate.
-- 32 copies of even this module would already total 254,560 triangles. Together with the distant docks and four nearby docks this would exceed the entire map budget before walls, roofs or fixed scenery. I'll test a simpler silhouette for distant wrecks before expanding the kit.
+- 32 copies of even this module would already total 254,560 triangles. Together with the distant docks and four nearby docks this would exceed the entire map budget before walls, roofs or fixed scenery. The first simplified result is above.
 
-`lune run models` on the three folders gave the following results.
-
-```text
-Dock and rig
-ok   map/large/Dock.glb: 3236 triangles, 6 meshes
-ok   map/large/PilotRig.glb: 2810 triangles, 6 meshes
-
-2 models checked, 0 over a limit or unusable.
-
-Distant dock and rig
-ok   map/large/Dock.glb: 622 triangles, 4 meshes
-ok   map/large/PilotRig.glb: 374 triangles, 4 meshes
-
-2 models checked, 0 over a limit or unusable.
-
-Roadblock
-ok   map/large/CopperRun.glb: 884 triangles, 7 meshes
-ok   map/large/DudSalvo.glb: 2170 triangles, 11 meshes
-ok   map/large/LastShift.glb: 1178 triangles, 11 meshes
-ok   map/medium/AxleWash.glb: 958 triangles, 4 meshes
-ok   map/medium/FenderWash.glb: 496 triangles, 4 meshes
-ok   map/medium/Shrapnel.glb: 284 triangles, 4 meshes
-ok   map/medium/SlideA.glb: 447 triangles, 4 meshes
-ok   map/medium/SlideB.glb: 465 triangles, 4 meshes
-ok   map/medium/SlideC.glb: 527 triangles, 4 meshes
-ok   map/medium/SpillBanks.glb: 546 triangles, 4 meshes
-
-10 models checked, 0 over a limit or unusable.
-```
+The [full checker output for the dock, rig and Roadblock](https://github.com/JustinSu11/Mecha-Protocol/pull/261) accompanies the original pictures.
 
 The [first eight models](https://github.com/JustinSu11/Mecha-Protocol/pull/230) and [first moving test](https://github.com/JustinSu11/Mecha-Protocol/pull/239) are still available. The shared texture hid finish differences. We dropped it.
 
