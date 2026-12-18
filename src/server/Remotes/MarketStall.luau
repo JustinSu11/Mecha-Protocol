@@ -34,10 +34,14 @@ function MarketStall.start()
 	end)
 	-- With an ID, buys that offer for the price the player saw. Returns whether it worked, today's offers, which of
 	-- them the player already bought, and the seconds until they change. Returns nothing if asked too soon.
-	ask.OnServerInvoke = function(player: Player, id: unknown, price: unknown)
+	ask.OnServerInvoke = function(
+		player: Player,
+		id: unknown,
+		price: unknown
+	): (boolean?, { BlackMarket.Offer }?, { [string]: number }?, number?)
 		local clock = os.clock()
 		if clock - (last[player] or 0) < SHORTEST_GAP then
-			return nil
+			return nil, nil, nil, nil
 		end
 		last[player] = clock
 		local now = os.time()
