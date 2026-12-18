@@ -150,6 +150,7 @@ function Rotation.prepareBreak(yard: Model)
 		clear[window] = window.Transparency
 		fade(window, FROSTED)
 	end
+	yard:SetAttribute("Frosted", true)
 	task.wait(FROST_TIME)
 	applySky(child(skies, plan.sky))
 	current:SetAttribute("Sky", plan.sky)
@@ -176,6 +177,8 @@ function Rotation.prepareBreak(yard: Model)
 		slot.Parent = current
 	end
 	Launch.survey(yard)
+	-- Each player's device keeps its windows covered until the arena has arrived there too.
+	yard:SetAttribute("Frosted", false)
 	for window, transparency in clear do
 		fade(window, transparency)
 	end
