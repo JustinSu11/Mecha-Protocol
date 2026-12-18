@@ -194,7 +194,7 @@ function Tablet.start()
 	view.LayoutOrder = 1
 	view.Parent = side
 	local status = Instance.new("TextLabel")
-	status.Size = UDim2.new(1, 0, 0, 0)
+	status.Size = UDim2.fromScale(1, 0)
 	status.AutomaticSize = Enum.AutomaticSize.Y
 	status.BackgroundTransparency = 1
 	status.TextColor3 = Color3.new(1, 1, 1)
@@ -313,7 +313,7 @@ function Tablet.start()
 		}
 	do
 		local item = button(tabs, entry[2])
-		item.Size = UDim2.new(0.18, 0, 1, 0)
+		item.Size = UDim2.fromScale(0.18, 1)
 		item.LayoutOrder = order
 		tabButtons[entry[1]] = item
 		item.Activated:Connect(function()
@@ -321,7 +321,7 @@ function Tablet.start()
 		end)
 	end
 	local closeButton = button(tabs, "Close")
-	closeButton.Size = UDim2.new(0.18, 0, 1, 0)
+	closeButton.Size = UDim2.fromScale(0.18, 1)
 	closeButton.LayoutOrder = 10
 
 	action.Activated:Connect(function()

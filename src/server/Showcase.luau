@@ -44,6 +44,10 @@ local people: { [number]: { time: number, person: Person } } = {}
 local names: { [number]: string } = {}
 local lists: { [string]: { time: number, value: { unknown } } } = {}
 
+local function reach()
+	return assert(stores, "The archive's data stores couldn't be opened")
+end
+
 local function keyOf(owner: number): string
 	return `user_{owner}`
 end
@@ -71,7 +75,7 @@ local function personOf(owner: number): Person
 	if cached and os.clock() - cached.time < KEEP_FOR then
 		return cached.person
 	end
-	local raw = assert(stores).people:GetAsync(keyOf(owner))
+	local raw = reach().people:GetAsync(keyOf(owner))
 	local person = readPerson(raw)
 	remember(owner, person)
 	return person
@@ -90,7 +94,7 @@ end
 -- Changes a player's record in one step. `change` gets what is stored and returns what to store.
 local function update(owner: number, change: (Person) -> Person?): Person?
 	local result: Person? = nil
-	assert(stores).people:UpdateAsync(keyOf(owner), function(raw: unknown)
+	reach().people:UpdateAsync(keyOf(owner), function(raw: unknown)
 		local person = change(readPerson(raw))
 		result = person
 		if not person then
@@ -189,7 +193,7 @@ function Showcase.upload(player: Player, rawName: string, build: BuildRules.Buil
 	end)
 	if slot and not problem then
 		local key = entryKey(player.UserId, slot)
-		local s = assert(stores)
+		local s = reach()
 		s.copies:SetAsync(key, 0)
 		s.newest:SetAsync(key, os.time())
 	end
@@ -207,14 +211,14 @@ function Showcase.remove(player: Player, slot: number)
 		return nil
 	end)
 	local key = entryKey(player.UserId, slot)
-	local s = assert(stores)
+	local s = reach()
 	s.copies:RemoveAsync(key)
 	s.newest:RemoveAsync(key)
 end
 
 -- The most copied or newest uploads.
 function Showcase.browse(sort: Sort): { Entry }
-	local s = assert(stores)
+	local s = reach()
 	local page = top(sort, if sort == "copies" then s.copies else s.newest)
 	local entries: { Entry } = {}
 	for _, item in each(page) do
@@ -250,7 +254,7 @@ function Showcase.copy(player: Player, owner: number, slot: number): BuildRules.
 			stored.copies += 1
 			return person
 		end)
-		assert(stores).copies:IncrementAsync(entryKey(owner, slot), 1)
+		reach().copies:IncrementAsync(entryKey(owner, slot), 1)
 	end
 	return upload.build
 end
