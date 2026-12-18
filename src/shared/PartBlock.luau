@@ -41,10 +41,12 @@ local function addSkin(id: string, block: BasePart)
 			item.CanCollide = false
 			item.CanTouch = false
 			item.CanQuery = false
-			-- Welded to the block, so it falls off with it.
-			PartBlock.weld(block, item)
 		end
 	end
+	local root = skin.PrimaryPart
+	assert(root, `The model for {id} has no PrimaryPart`)
+	-- The model is already welded together, so this one joint holds all of it.
+	PartBlock.weld(block, root)
 	skin.Parent = block
 	block.Transparency = 1
 end

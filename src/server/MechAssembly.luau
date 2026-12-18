@@ -19,6 +19,22 @@ PhysicsService:CollisionGroupSetCollidable("Mechs", "Wrecks", false)
 local MASS = 200
 local ROOT_SIZE = 16
 
+local function toVector(v: MechLayout.Vec): Vector3
+	return Vector3.new(v.x, v.y, v.z)
+end
+
+-- Tells MechDrive how this mech moves. Call it again whenever the mech loses parts.
+function MechAssembly.setStats(mech: Model, stats: MechStats.Stats)
+	mech:SetAttribute("Speed", stats.speed)
+	mech:SetAttribute("Height", stats.height)
+	mech:SetAttribute("FeetLow", toVector(stats.feetLow))
+	mech:SetAttribute("FeetHigh", toVector(stats.feetHigh))
+	local face = mech.PrimaryPart and mech.PrimaryPart:FindFirstChild("Face")
+	if face and face:IsA("AlignOrientation") then
+		face.MaxAngularVelocity = math.max(stats.turnRate, 0.1)
+	end
+end
+
 -- The caller checks the build first. The CPU ends up `height` studs above `ground`, facing the same way.
 -- Set the mech's Parent to put it in the world.
 function MechAssembly.create(build: BuildRules.Build, ground: CFrame): Model
@@ -26,8 +42,6 @@ function MechAssembly.create(build: BuildRules.Build, ground: CFrame): Model
 	local mech = Instance.new("Model")
 	mech.Name = "Mech"
 	mech.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
-	mech:SetAttribute("Speed", stats.speed)
-	mech:SetAttribute("Height", stats.height)
 
 	-- All the weight sits in one hidden part, so a lopsided mech still drives straight.
 	local root = Instance.new("Part")
@@ -57,10 +71,10 @@ function MechAssembly.create(build: BuildRules.Build, ground: CFrame): Model
 	face.Mode = Enum.OrientationAlignmentMode.OneAttachment
 	face.Attachment0 = center
 	face.MaxTorque = math.huge
-	face.MaxAngularVelocity = math.max(stats.turnRate, 0.1)
 	face.Responsiveness = 15
 	face.CFrame = ground.Rotation
 	face.Parent = root
+	MechAssembly.setStats(mech, stats)
 
 	for index, spot in MechLayout.place(build) do
 		local block = PartBlock.create(build[index].id, index, spot)
