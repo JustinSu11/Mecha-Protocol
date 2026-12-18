@@ -10,6 +10,10 @@ local STEPS = {
 	{ distance = 1500, every = 1 / 10 },
 }
 
+-- A big map piece turns into its lighter version from `FAR_FROM` studs away, and back within `NEAR_WITHIN`. The gap
+-- keeps it from flickering for someone who stands right at the edge.
+local FAR_FROM, NEAR_WITHIN = 500, 450
+
 -- Returns nothing for a mech too far away to animate at all.
 function Detail.interval(distance: number): number?
 	for _, step in STEPS do
@@ -18,6 +22,13 @@ function Detail.interval(distance: number): number?
 		end
 	end
 	return nil
+end
+
+-- Whether a big map piece shows its lighter version. A piece can have its own two distances.
+function Detail.isFar(distance: number, wasFar: boolean, farFrom: unknown, nearWithin: unknown): boolean
+	local from = if type(farFrom) == "number" then farFrom else FAR_FROM
+	local within = math.min(from, if type(nearWithin) == "number" then nearWithin else NEAR_WITHIN)
+	return if wasFar then distance >= within else distance >= from
 end
 
 -- How much of a mech's grade effect to show: "Full", "Light" or nothing. `isStill` is for players who asked for less
