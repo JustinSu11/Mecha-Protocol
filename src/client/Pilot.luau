@@ -64,6 +64,20 @@ local function bindRepair()
 	ContextActionService:SetTitle("Repair", "Repair")
 end
 
+-- Puts the camera behind the mech, looking the way it faces. Roblox's camera can still be starting up and turn it
+-- back, so this holds for a moment.
+local function lookAhead(mech: Model, root: BasePart, camera: Camera)
+	if not game:IsLoaded() then
+		game.Loaded:Wait()
+	end
+	local holdUntil = os.clock() + HOLD_VIEW
+	while mech.Parent and os.clock() < holdUntil do
+		local middle = root.Position
+		camera.CFrame = CFrame.lookAt(middle - root.CFrame.LookVector * NEAREST + Vector3.yAxis * 40, middle)
+		RunService.PreRender:Wait()
+	end
+end
+
 local function pilot(mech: Model)
 	local player = Players.LocalPlayer
 	local root = mech:WaitForChild("Root")
@@ -76,19 +90,7 @@ local function pilot(mech: Model)
 	player.CameraMaxZoomDistance = FARTHEST
 	player.CameraMinZoomDistance = NEAREST
 	camera.CameraSubject = root
-	task.spawn(function()
-		-- Start behind the mech, looking the way it faces. Roblox's camera can still be starting up and turn it
-		-- back, so this holds for a moment.
-		if not game:IsLoaded() then
-			game.Loaded:Wait()
-		end
-		local holdUntil = os.clock() + HOLD_VIEW
-		while mech.Parent and os.clock() < holdUntil do
-			local middle = root.Position
-			camera.CFrame = CFrame.lookAt(middle - root.CFrame.LookVector * NEAREST + Vector3.yAxis * 40, middle)
-			RunService.PreRender:Wait()
-		end
-	end)
+	task.spawn(lookAhead, mech, root, camera)
 	task.spawn(Trigger.arm, mech)
 	local leaveButton = addLeaveButton(mech)
 	bindRepair()
@@ -100,7 +102,15 @@ local function pilot(mech: Model)
 	end, true, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL2)
 	ContextActionService:SetTitle("Boost", "Boost")
 
+	local facing = root.CFrame.LookVector
 	local stepping = RunService.PreSimulation:Connect(function(seconds)
+		-- The lift turns the mech when it moves it to its spawn point, so the camera turns with it.
+		if not root.Anchored then
+			facing = root.CFrame.LookVector
+		elseif root.CFrame.LookVector:Dot(facing) < 0.99 then
+			facing = root.CFrame.LookVector
+			task.spawn(lookAhead, mech, root, camera)
+		end
 		-- The default controls turn keys, sticks and touch into this, even while the pilot stands still.
 		local character = player.Character
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
