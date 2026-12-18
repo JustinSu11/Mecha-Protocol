@@ -5,7 +5,7 @@ local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 print(`{GameConfig.GameName} server started`)
 
 local yard = workspace:FindFirstChild("SoloYard")
-if yard and yard:IsA("Model") and yard:GetAttribute("Revision") == 3 then
+if yard and yard:IsA("Model") and yard:GetAttribute("SlotSize") ~= nil then
 	local rotation = require(script.Parent.ArenaRotation)
 	rotation.prepareBreak(yard)
 
