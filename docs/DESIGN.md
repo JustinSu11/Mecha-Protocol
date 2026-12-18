@@ -59,7 +59,7 @@ Every match is one open arena where each squad fights every other squad. Squads 
 
 The target is about 32 players per server. Trio has 33 so that every squad can be full. A match doesn't need a full server, but it needs the minimum number of ready squads. The minimums are starting guesses, about a quarter of a full match. Keep them as settings that can be changed without touching match code, because they may need to be lower at launch.
 
-32 mechs at once is the biggest performance risk in the game, so milestone 1 tests it before anything else is built on it. If it doesn't run well on a mid-range phone, lower the part cap first and the player count second.
+32 mechs at once is the biggest performance risk in the game, so milestone 1 tests it before anything else is built on it. If it doesn't run well on a mid-range phone, lower the maximum part count first and the player count second.
 
 - **Winning:** the last squad with a working mech wins. If the 6-minute limit runs out first, the squad with the highest score wins. Damage dealt and mechs destroyed earn points.
 - **One life:** a destroyed mech is out until the next match. Its pilot dies with it and wakes up as a new clone in the hangar. Squadmates fight on.
@@ -86,7 +86,7 @@ The lobby is one giant connected mech hangar, built as a ring around the arena. 
 
 **Building only works while the mech is docked.** Each player has their own hangar dock. Adding, removing, moving or painting parts is only possible while the mech is parked there. Once it leaves, the builder is locked until the mech comes back. Repairing in a match is not building: it only restores parts the mech started the match with.
 
-**A mech can't leave its dock unless it's valid.** The dock stays locked until the mech passes the three validity checks and is within the build budget, and the builder shows what is missing. The server runs the check, so every mech walking around the hangar, practice arena or airlocks is already valid. Pilots can always unplug from the rig and leave the dock on foot.
+**A mech can't leave its dock unless it's valid.** The dock stays locked until the mech passes the three validity checks, uses only parts the player owns and is within the size and part limits, and the builder shows what is missing. The server runs the check, so every mech walking around the hangar, practice arena or airlocks is already valid. Pilots can always unplug from the rig and leave the dock on foot.
 
 **Weapons only work in the arena and the practice arena.** Everywhere else, including the hangar, airlocks and elevator, they are disabled: they can't fire, and ramming does no damage. The server enforces this by where the mech is, so a cheating player can't turn weapons back on.
 
@@ -237,7 +237,7 @@ Pacific Rim, Power Rangers, Mickey 17 and Gachiakuta are inspirations only. Neve
 
 ## Builder and validity rules
 
-The builder is free-form: parts snap together at attachment points, with no body template. A mech can be saved and leave its hangar dock only if it passes three checks and stays within the build budget.
+The builder is free-form: parts snap together at attachment points, with no body template. A mech can be saved and leave its hangar dock only if it passes three checks, uses only parts the player owns and stays within the size and part limits.
 
 | Part type | What it does                                 | Examples                            |
 | --------- | -------------------------------------------- | ----------------------------------- |
@@ -255,11 +255,32 @@ The builder is free-form: parts snap together at attachment points, with no body
 2. **Movement:** at least one movement part, placed so it can reach the ground. Thrusters and stabilizers only support movement, so they don't count on their own.
 3. **Damage:** at least one weapon part. Ramming alone does not count.
 
-**Build budget**
+**Power is a measure, not a limit**
 
-Every part has a Power cost and every mech has the same Power cap: 100 Power and 40 parts to start. The cap keeps new and veteran players in the same fight and keeps part counts low enough for Roblox to simulate. [Robocraft](https://en.wikipedia.org/wiki/Robocraft) used the same idea, a fixed CPU budget per robot.
+Every part has a Power value. A mech's Power is the total of its parts and shows how dangerous it is. There is no Power cap: players build with whatever parts they own.
 
-The builder shows the three checks and the remaining budget live, and names exactly what is missing.
+**Players need to own every copy they use.** A mech with ten swords needs ten swords, however the player got them. The same copy can be used in several saved builds, because a player pilots only one mech at a time.
+
+**Power brackets** keep new players away from mega mechs:
+
+| Bracket | Mech Power |
+| --- | --- |
+| Rookie | Up to 2,500 |
+| Contender | 2,501 to 7,500 |
+| Heavyweight | 7,501 to 20,000 |
+| Mega | Over 20,000, with no ceiling |
+
+- The mech decides the bracket, not the player's level. A veteran can play Rookie, but only with a small mech.
+- A squad plays in the bracket of its strongest mech.
+- A mech can play in a higher bracket than its own, but never a lower one.
+- Each hangar server belongs to one bracket. Its airlocks refuse mechs that are too powerful, and the elevator takes the player to the right bracket.
+- Every bracket splits the players again, so launch with Solo and two brackets: Rookie, and one for everything above it. Add the others when there are enough players to fill them.
+
+**Size and part limits** exist only because Roblox can't run 32 mechs of unlimited size, and mechs have to fit through the airlocks. The width limit is 120 studs. The part limit starts at 40 and goes as high as the load test in milestone 1 allows. If the higher brackets need bigger mechs than that, give them fewer players per match.
+
+The bracket numbers are placeholders. Set them after the load test, because they only make sense once the part limit is known.
+
+The builder shows the three checks, the mech's Power and bracket, and the size and part limits live. It names exactly what is missing.
 
 ## Movement and controls
 
@@ -360,10 +381,55 @@ Every type of part can be earned by playing. Paid-only parts are slightly better
 | Store          | A specific part of your choice                                                                  | Scrap             |
 | Paid loot box  | A random item, including paid-only ones                                                         | Robux             |
 
-- **One earned currency:** Scrap. It comes from match rewards, from looting the arena and from duplicate parts, and it buys specific parts in the store.
+- **One earned currency:** Scrap. It comes from match rewards, from looting the arena and from selling spare parts, and it buys specific parts in the store.
 - **Levels are the main path.** Fixed unlocks let players plan a build. Boxes are a bonus on top.
-- **Rarity:** Common, Rare, Epic, Legendary. Rarer parts are more specialised, not straight upgrades, and they cost more Power.
-- **Duplicates** turn into Scrap automatically.
+- **Rarity:** every part has one of 12 grades. See [Part grades](#part-grades).
+- **Duplicates are kept,** because builds need every copy. Players can sell spares for Scrap.
+- **Basic parts are cheap.** Big builds need many plates and frames, so low-grade structure parts cost very little Scrap.
+
+### Part grades
+
+| # | Grade | Materials and shape | Effects |
+| --- | --- | --- | --- |
+| 1 | Junk-Grade | Rust, pipes, car parts, bolted plates | None, or a loose spark |
+| 2 | Salvage-Grade | Same family, better kept | None, or a loose spark |
+| 3 | Street-Grade | Same family, properly built | None, or a loose spark |
+| 4 | Riot-Grade | Clean steel and thick armor | Small lights, vents, exhaust |
+| 5 | Military-Grade | Clean steel, real weapon shapes | Small lights, vents, exhaust |
+| 6 | Siege-Grade | Heavy steel, oversized shapes | Small lights, vents, exhaust |
+| 7 | Warlord-Grade | Bold shapes and moving pieces | Glowing energy, trails, a light aura |
+| 8 | Colossus-Grade | Huge shapes, exposed cores | Glowing energy, trails, a light aura |
+| 9 | Cataclysm-Grade | Exposed cores, barely contained | Glowing energy, trails, a light aura |
+| 10 | Extinction-Grade | Shapes that don't look human-made | Full aura, warped air, its own sounds and hit effects |
+| 11 | God-Grade | Shapes that don't look human-made, floating pieces | Full aura, warped air, its own sounds and hit effects |
+| 12 | Forbidden-Grade | Looks like it could end the world | Full aura, warped air, its own sounds and hit effects |
+
+- **One grade per part.** A part never comes in a second grade. A Junk cannon and a God cannon are different cannons with their own names, models and stats. No part is a recolor of another.
+- **Higher grades look cooler.** Low grades look like everyday mech parts. Lights, effects and auras get more impressive with each step up.
+- **A part's job is clear at a glance, at every grade.** A cannon always has a barrel, a body and a mount. A Junk cannon is a real cannon pieced together from scrap, not a pipe.
+- **Higher grades are stronger and worth a little more Power.** Power rises by about 5% of the Junk value per grade, and strength rises to match. If a Junk cannon is 100, a Military one is about 120 and a Forbidden one about 160.
+- **Not every kind of part needs all 12 grades at launch.** Gaps can be filled in later updates.
+
+**Example: cannons**
+
+| Grade | Cannon | Look |
+| --- | --- | --- |
+| Junk | Scrapshot | Scrap plates, mismatched bolts and an old engine block |
+| Military | Longbow | A clean steel tank cannon with a recoil system |
+| Colossus | Groundbreaker | A huge double barrel with glowing heat vents |
+| Forbidden | World-Breaker | A barrel of floating segments around a cracked, burning core. While it charges, the ground shakes and loose scrap lifts. The shot leaves a shockwave and glowing cracks that fade and are only visual. The long charge is its weakness |
+
+**Rules for models and effects**
+
+- Effects get simpler at a distance and on phones, so 32 glowing mechs don't cause lag.
+- Auras never hide a part's real shape, so players can see what to shoot.
+- Paint changes a part's surfaces. The grade's glow stays visible on top.
+- Justin's partner's agent makes the models and effects. Claude does the code and design.
+
+**Suggestions to test, not decided**
+
+- **Fusing:** three copies of a part turn into one random part of the next grade. Parts from a paid box can't be fused, because a random result from a paid item falls under Roblox's paid random item rules.
+- **Crate tiers:** three crates covering grades 1 to 4, 4 to 8 and 8 to 12, so the top grades are rare but not hopeless. Better crates come from wins, level milestones and achievements. Still open: the odds, and whether free players can earn the top crate.
 
 ## Loot boxes and store
 
@@ -371,14 +437,14 @@ Every type of part can be earned by playing. Paid-only parts are slightly better
 
 Paid-only parts have their own look and a small stat advantage. The advantage is capped so that skill and build choices matter more than money.
 
-- **Each one is a version of an earnable part.** It has the same job, hit shape and Power cost, so a free player can always build the same mech.
+- **Each one is a version of an earnable part.** It has the same job, grade, hit shape and Power value, so a free player can always build the same mech.
 - **It is better in one stat, by 5% at most.** For example, a paid plate can have 5% more HP, or a paid cannon 5% more damage. Nothing else about it is better.
 - **No exclusive abilities.** A paid part never does something that no earnable part can do.
 - **The limits add up.** A mech with 5% more HP and 5% more damage has about a 10% edge in a straight damage race, so 5% per part is the ceiling, not a target.
 - **The test:** with equal skill and the same build, the fully paid mech should win no more than about 55% of fights. If it wins more, lower the cap.
 - **Store and box screens show the exact stat difference** next to the earnable version.
 
-The 5% and 55% figures are starting guesses to tune in playtests. When part stats exist in code, add a test to `lune run check` that fails if any paid-only part breaks the cap, changes the Power cost or has no earnable version.
+The 5% and 55% figures are starting guesses to tune in playtests. When part stats exist in code, add a test to `lune run check` that fails if any paid-only part breaks the cap, changes the grade or Power value, or has no earnable version.
 
 ### What Robux buys
 
@@ -424,20 +490,20 @@ Players can share builds in a public archive, and see the top players' builds on
 
 The archive is a public library of builds that players chose to share.
 
-- **Uploading:** a player uploads a saved build from the builder at their own dock. Only builds that pass the three checks and the build budget can be uploaded.
+- **Uploading:** a player uploads a saved build from the builder at their own dock. Only builds that pass the three checks and the size and part limits can be uploaded.
 - **What is shared:** the parts, their positions and the paint. The upload is a snapshot, so later changes to the player's own build don't change it. The player can upload again to replace it.
 - **Limit:** 10 uploads per player. They can remove their own uploads at any time.
 - **Names:** every upload has a name of up to 30 characters. It is filtered with `TextService` like all player text, and other players see only the filtered version.
-- **Browsing:** players open the archive from the builder or the leaderboard tablet. They can sort by most copied or newest, and filter by movement type. Each entry shows a 3D preview, the Power cost, the part count, the uploader's name and how many times it was copied.
+- **Browsing:** players open the archive from the builder or the leaderboard tablet. They can sort by most copied or newest, and filter by movement type. Each entry shows a 3D preview, its Power and bracket, the part count, the uploader's name and how many times it was copied.
 - **Copying:** copying saves the build as a new build in the player's own builder, with the paint. The uploader is credited on the copy and their copy count goes up.
 - **Reporting:** players can report an upload for its name or for an offensive shape. Reported uploads are hidden for review.
 
 **Copying never gives parts.** A copied build uses only parts the player owns:
 
-- Parts they own are placed as normal.
+- Parts they own are placed as normal, up to the number of copies they have.
 - A paid-only part is swapped for its earnable version if they own that.
-- Every other part is shown as a gray ghost, and the builder lists it with where to get it, such as its level or its Scrap price in the store.
-- The mech can't leave the dock until every ghost is either owned or removed, because the three checks and the budget still apply.
+- Every other part or missing copy is shown as a gray ghost, and the builder lists it with where to get it, such as its level or its Scrap price in the store.
+- The mech can't leave the dock until every ghost is either owned or removed, because a mech can only use parts its player owns.
 
 This keeps levels, the store and boxes worth playing for. A copied build is a plan to work toward, not a shortcut.
 
@@ -469,7 +535,7 @@ Robocraft, the main inspiration, tried loot crates as its part source and remove
 | Game                                                                                                    | What its makers did                                                                                                                                                                                                                                                                        | My read for this game                                                                                                        |
 | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
 | [Robocraft](https://en.wikipedia.org/wiki/Robocraft)                                                     | Removed loot crates on June 19, 2018 and brought back a tech tree where players choose their unlocks. Freejam's CEO wrote that the studio had been too slow to hear how much players disliked crates ([Freejam, April 2018](https://www.moddb.com/news/no-more-crates-community-feedback)). | Level unlocks and the store are the main path. Boxes are a bonus.                                                            |
-| [Robocraft](https://en.wikipedia.org/wiki/Robocraft)                                                     | Gave every robot a fixed CPU budget. Later removed pilot seats and destroyed a robot once 75% of its CPU was gone.                                                                                                                                                                         | Use a Power cap. Use the same 75% rule (decision 4). Robocraft's "CPU" was a build budget; in this game the CPU is a part.                                                    |
+| [Robocraft](https://en.wikipedia.org/wiki/Robocraft)                                                     | Gave every robot a fixed CPU budget. Later removed pilot seats and destroyed a robot once 75% of its CPU was gone.                                                                                                                                                                         | Use Power as a measure with brackets instead of a fixed budget (decision 5). Use the same 75% rule (decision 4). Robocraft's "CPU" was a build budget; in this game the CPU is a part.                                                    |
 | [League of Legends](https://gamegene.app/en/library/records/claims/0950d0a3-1b4f-431e-b6de-9245ced8f766) | Riot's Marc Merrill said in 2009 that power would not be sold directly, because the biggest wallet would get an edge.                                                                                                                                                                      | This game allows a small edge, so the cap on paid-only parts has to hold (decision 1).                                       |
 | [Clash Royale](https://gamegene.app/en/library/records/claims/f9875841-885c-472a-830f-98867f8cce12)      | Supercell's Stefan Engblom gives every card a counter, and every counter its own counter, so no deck stays on top.                                                                                                                                                                         | Free-form builders drift toward one best build. Give each weapon and movement type a clear counter before adding more parts. |
 
@@ -477,11 +543,11 @@ The last two rows come from GameGene's records of what the makers said; the wide
 
 ## Technical risks on Roblox
 
-Physics load and cheating are the two risks that shape the design. Both point toward movement parts that animate themselves and a part cap.
+Physics load and cheating are the two risks that shape the design. Both point toward movement parts that animate themselves and a maximum part count.
 
 | Risk          | Why it matters                                                                                                                                                                                                           | Plan                                                                                                                                                                                                        |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Physics load  | Roblox simulates every moving part. 32 mechs of 40 parts is 1,280 parts, before any pieces break off.                                                                                                                    | Weld each mech's body into one object, animate legs on each player's device instead of simulating them, cap parts at 40, clear broken pieces after a few seconds, and show distant mechs in less detail.    |
+| Physics load  | Roblox simulates every moving part. 32 mechs of 40 parts is 1,280 parts, before any pieces break off.                                                                                                                    | Weld each mech's body into one object, animate legs on each player's device instead of simulating them, set a maximum part count, clear broken pieces after a few seconds, and show distant mechs in less detail.    |
 | Cheating      | By default Roblox lets a player's device simulate loose parts near their character, and that device then has full control over them ([Roblox docs](https://create.roblox.com/docs/scripting/security/network-ownership)). | The server decides hits and damage, and checks each mech's speed against what its build allows.                                                                                                             |
 | Input lag     | Moving all movement to the server stops cheating but makes controls feel slow.                                                                                                                                           | Keep movement on the player's device with server checks. Roblox's server authority mode is in beta and worth testing in milestone 1.                                                                        |
 | Saving builds | A build is a list of part IDs, positions, and colors.                                                                                                                                                                    | One data store key holds about 4 million characters ([Roblox limits](https://create.roblox.com/docs/cloud-services/data-stores/error-codes-and-limits)). A 40-part build needs roughly 4,000 by my estimate. |
@@ -492,13 +558,15 @@ Physics load and cheating are the two risks that shape the design. Both point to
 
 The MVP answers one question: is it fun to build an odd mech and smash it into someone else's? It takes about 90 to 135 hours across five milestones, done in order. The hours are my rough estimates for one developer learning Roblox Studio; there is no benchmark behind them.
 
-- [ ] **1. Movement and load test (10 to 15 hours).** One hard-coded mech with two auto-walking legs and a cannon, drivable from a rig in an empty full-size arena. Then swap the legs for wheels and for hover pads, to prove that one system can drive every type. Then run 32 copies of a 40-part mech at once and measure server and phone performance.
+- [ ] **1. Movement and load test (10 to 15 hours).** One hard-coded mech with two auto-walking legs and a cannon, drivable from a rig in an empty full-size arena. Then swap the legs for wheels and for hover pads, to prove that one system can drive every type. Then run 32 copies of a 40-part mech at once, raise the part count until it stops running well on a server or a mid-range phone, and set the part limit from that.
 - [ ] **2. Damage (10 to 15 hours).** Per-part HP, parts that break off, collision damage both ways, a mech explodes at 25% Power left and its pilot resets.
-- [ ] **3. Builder (25 to 40 hours).** Snap together 20 parts, the three checks, the Power cap, save and load.
+- [ ] **3. Builder (25 to 40 hours).** Snap together 20 parts, the three checks, the Power total, owned copies, the size and part limits, save and load.
 - [ ] **4. Hangar and match (30 to 45 hours).** The Solo level only: a blocked-out hangar ring, 32 airlocks, the match cycle, the HUD, one life, scoring, the modular arena with six modules and three skies, Scrap to loot and repairs, and a plain practice arena.
 - [ ] **5. Paint and levels (15 to 20 hours).** Three color channels, the starter palette, XP, and level unlocks.
 
 The 20 MVP parts: 1 CPU, 4 structure, 5 movement (one of each type), 2 joints, 2 arms, 4 weapons, 2 utility (thruster and hover stabilizer).
+
+Power brackets come right after the MVP and before the game opens to the public.
 
 Left for later, in this order: the spectator area, the elevator with the Duo and Trio levels, the build archive and leaderboard tablet, achievements, the store, free loot boxes, finishes, paid loot boxes. Paid boxes come last, once the free economy feels fair, and they ship with the odds screen and the restricted-player check from day one.
 
@@ -512,9 +580,10 @@ Each undecided row has a default that the rest of this doc already assumes. Put 
 | 2 | How do mechs move? | With ready-made movement parts that animate themselves, while the game moves the body as one object. | Building is simpler, any shape stays drivable, and it is the lightest option for the server. | Decided 2026-12-17: ready-made movement parts |
 | 3 | One life or respawns?                     | One life per match. A dead pilot is cloned and waits in the hangar until the next match. | It follows from Justin's hangar and airlock design. The risk is a long wait after an early loss, which the practice arena and spectating soften.                                                | Decided 2026-12-17: one life                                                |
 | 4 | What destroys a mech? | Losing 75% of its Power in parts. It explodes at 25% or less. | Robocraft moved to the same rule. If one part decided the fight, everyone would aim only at that part. | Decided 2026-12-17: 75% of Power lost. The CPU can be destroyed without ending the fight |
-| 5 | Is there a build budget?                  | Yes: 100 Power and 40 parts per mech.                                     | New players stay competitive and server load stays predictable.                                                                                                                   | Undecided                                                                   |
+| 5 | Is there a build budget? | No. Power measures a mech and sorts it into a bracket. Only size and part limits stop a build. | Justin wants players to build with whatever parts they own. Brackets keep new players away from mega mechs. The risk is splitting the players too thin. | Decided 2026-12-18: no cap, Power brackets instead |
 | 6 | Does copying a build give its parts? | No. Copied builds use owned parts, with missing ones shown as ghosts to unlock. | Giving parts would skip levels, the store and paid parts, and make the archive a free way around progression. | Decided 2026-12-18: no, unowned parts are ghosts |
 | 7 | What ranks the leaderboard? | Total match score per level, reset weekly. | A weekly reset gives new players a chance at the top, and match score already rewards fighting rather than hiding. | Undecided |
+| 8 | How do part grades work? | 12 grades from Junk to Forbidden, with one grade per part. Higher grades are stronger and worth a little more Power. | Every part gets its own look, and Power keeps stronger parts honest. | Decided 2026-12-18: 12 grades, one grade per part |
 
 ## Sources
 
