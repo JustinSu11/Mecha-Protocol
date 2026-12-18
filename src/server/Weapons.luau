@@ -41,7 +41,7 @@ function Weapons.fire(mech: Model, target: Vector3): { { Vector3 } }
 		local result = workspace:Raycast(muzzle, ray, params)
 		table.insert(shots, { muzzle, if result then result.Position else muzzle + ray })
 		if result then
-			MechHealth.hit(result.Instance, gun.damage)
+			MechHealth.hit(result.Instance, gun.damage, mech)
 		end
 	end
 	return shots

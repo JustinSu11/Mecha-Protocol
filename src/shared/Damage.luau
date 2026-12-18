@@ -6,8 +6,9 @@ local Parts = require("./Parts")
 local Damage = {}
 
 -- Health and attached follow the order of the build. `lost` in a result lists the parts that just came off.
+-- `dealt` is the health the part really lost, so a big hit on a nearly broken part doesn't score extra.
 export type State = { build: BuildRules.Build, health: { number }, attached: { boolean }, power: number }
-export type Result = { lost: { number }, exploded: boolean }
+export type Result = { lost: { number }, exploded: boolean, dealt: number }
 
 -- A mech explodes with this share of its Power left, or less.
 Damage.EXPLODES_AT = 0.25
@@ -42,11 +43,12 @@ end
 function Damage.hit(state: State, index: number, amount: number): Result
 	assert(amount >= 0, "Damage can't be negative")
 	if not state.attached[index] or Damage.powerLeft(state) <= Damage.EXPLODES_AT then
-		return { lost = {}, exploded = false }
+		return { lost = {}, exploded = false, dealt = 0 }
 	end
-	state.health[index] = math.max(state.health[index] - amount, 0)
+	local dealt = math.min(state.health[index], amount)
+	state.health[index] -= dealt
 	if state.health[index] > 0 then
-		return { lost = {}, exploded = false }
+		return { lost = {}, exploded = false, dealt = dealt }
 	end
 
 	state.attached[index] = false
@@ -74,7 +76,7 @@ function Damage.hit(state: State, index: number, amount: number): Result
 			table.insert(lost, at)
 		end
 	end
-	return { lost = lost, exploded = Damage.powerLeft(state) <= Damage.EXPLODES_AT }
+	return { lost = lost, exploded = Damage.powerLeft(state) <= Damage.EXPLODES_AT, dealt = dealt }
 end
 
 -- What a collision does to the part that was struck and to the part that struck it.

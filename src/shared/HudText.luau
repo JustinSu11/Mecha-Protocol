@@ -2,6 +2,8 @@
 -- Turns the match state the server publishes into the words on the HUD.
 local HudText = {}
 
+-- What a player's own mech has done in the fight they are in. `powerLeft` goes from 0 to 1.
+export type Fighter = { score: number, dealt: number, powerLeft: number }
 export type State = {
 	phase: string,
 	timeLeft: number,
@@ -9,6 +11,9 @@ export type State = {
 	needed: number,
 	alive: number,
 	isReady: boolean,
+	-- Empty when nobody won.
+	winner: string,
+	fighter: Fighter?,
 }
 
 local function clock(seconds: number): string
@@ -28,9 +33,16 @@ function HudText.format(state: State): string
 	elseif state.phase == "Launch" then
 		return `Reaching the arena in {time}`
 	elseif state.phase == "Fight" then
-		return `Time left {time}\n{state.alive} {if state.alive == 1 then "squad" else "squads"} alive`
+		local text = `Time left {time}\n{state.alive} {if state.alive == 1 then "squad" else "squads"} alive`
+		local fighter = state.fighter
+		if fighter then
+			-- Rounded up, so it never shows the limit while the mech still works.
+			local power = math.ceil(fighter.powerLeft * 100 - 1e-6)
+			text ..= `\nScore {fighter.score}, damage {fighter.dealt}\nPower {power}%, explodes at 25%`
+		end
+		return text
 	elseif state.phase == "End" then
-		return "Match over"
+		return `Match over\n{if state.winner == "" then "Nobody won" else `{state.winner} wins`}`
 	end
 	return ""
 end

@@ -1,7 +1,7 @@
 --!strict
 local HudText = require("../src/shared/HudText")
 
-local function show(phase: string, timeLeft: number, isReady: boolean, alive: number): string
+local function show(phase: string, timeLeft: number, isReady: boolean, alive: number, fighter: HudText.Fighter?): string
 	return HudText.format({
 		phase = phase,
 		timeLeft = timeLeft,
@@ -9,6 +9,8 @@ local function show(phase: string, timeLeft: number, isReady: boolean, alive: nu
 		needed = 8,
 		alive = alive,
 		isReady = isReady,
+		winner = if isReady then "Dana" else "",
+		fighter = fighter,
 	})
 end
 
@@ -18,5 +20,10 @@ assert(show("Countdown", 9, true, 0) == "Launching in 0:09\n5 ready, 8 needed\nY
 assert(show("Launch", 15, true, 0) == "Reaching the arena in 0:15")
 assert(show("Fight", 360, true, 2) == "Time left 6:00\n2 squads alive")
 assert(show("Fight", 60, true, 1) == "Time left 1:00\n1 squad alive")
-assert(show("End", 5, true, 1) == "Match over")
+local fight = show("Fight", 60, true, 2, { score = 620, dealt = 120, powerLeft = 0.62 })
+assert(fight == "Time left 1:00\n2 squads alive\nScore 620, damage 120\nPower 62%, explodes at 25%")
+fight = show("Fight", 60, true, 2, { score = 0, dealt = 0, powerLeft = 0.251 })
+assert(string.find(fight, "Power 26%,", 1, true), "It can't show 25% while the mech still works")
+assert(show("End", 5, true, 1) == "Match over\nDana wins")
+assert(show("End", 5, false, 0) == "Match over\nNobody won")
 print("ok: HUD text for every phase")

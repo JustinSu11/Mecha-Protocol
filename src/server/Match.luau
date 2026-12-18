@@ -6,9 +6,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ArenaLaunch = require(script.Parent.ArenaLaunch)
 local ArenaRotation = require(script.Parent.ArenaRotation)
 local Docks = require(script.Parent.Docks)
+local Fights = require(script.Parent.Fights)
 local MatchClock = require(script.Parent.MatchClock)
 local MoveGuard = require(script.Parent.MoveGuard)
 local ReadyCheck = require(script.Parent.ReadyCheck)
+local Standings = require(script.Parent.Standings)
 
 local Match = {}
 
@@ -72,6 +74,7 @@ function Match.run(yard: Model, needed: number)
 
 	local function startBreak()
 		table.clear(fighters)
+		Fights.clear()
 		ArenaRotation.prepareBreak(yard)
 	end
 
@@ -116,9 +119,21 @@ function Match.run(yard: Model, needed: number)
 		for player, mech in fighters do
 			if Docks.piloted(player) == mech then
 				Docks.handOver(player, mech)
+				Fights.begin(mech)
 				mech:SetAttribute("Armed", true)
 			end
 		end
+	end
+
+	local function announceWinner()
+		local survivors: { { squad: Player, score: number } } = {}
+		for player, mech in fighters do
+			if Docks.piloted(player) == mech then
+				table.insert(survivors, { squad = player, score = Fights.score(mech) })
+			end
+		end
+		local winner = Standings.winner(survivors)
+		published:SetAttribute("Winner", if winner then winner.DisplayName else "")
 	end
 
 	startBreak()
@@ -159,6 +174,7 @@ function Match.run(yard: Model, needed: number)
 				launched = false
 				startFight()
 			elseif entered == "End" then
+				announceWinner()
 				returnFighters()
 			elseif entered == "Break" then
 				startBreak()

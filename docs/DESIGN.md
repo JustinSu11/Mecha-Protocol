@@ -61,7 +61,7 @@ The target is about 32 players per server. Trio has 33 so that every squad can b
 
 32 mechs at once is the biggest performance risk in the game, so milestone 1 tests it before anything else is built on it. If it doesn't run well on a mid-range phone, lower the maximum part count first and the player count second.
 
-- **Winning:** the last squad with a working mech wins. If the 6-minute limit runs out first, the squad with the highest score wins. Damage dealt and mechs destroyed earn points.
+- **Winning:** the last squad with a working mech wins. If the 6-minute limit runs out first, the squad with the highest score wins, out of those that still have a working mech. If the best scores are equal, nobody wins. Damage dealt and mechs destroyed earn points.
 - **One life:** a destroyed mech is out until the next match. Its pilot dies with it and wakes up as a new clone in the hangar. Squadmates fight on.
 - **Squadmates:** no damage between them, from weapons or collisions.
 - **Teaming in solo:** only one player can win, and only damage you deal scores, so two players who refuse to fight each other fall behind if time runs out.
@@ -314,7 +314,7 @@ It changes only the reward, not the match score that decides who wins. The limit
 | Each squad that was out before yours | 2 |
 | Winning | 50 |
 
-Each Scrap also gives 2 XP. A player who deals no damage gets nothing. Match score is the damage dealt plus 500 for each mech destroyed.
+Each Scrap also gives 2 XP. A player who deals no damage gets nothing. Match score is the damage dealt plus 500 for each mech destroyed. Damage only counts up to the health a part had left.
 
 **Power brackets** keep new players away from mega mechs:
 

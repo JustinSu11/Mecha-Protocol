@@ -73,10 +73,10 @@ local function touched(mech: Model, block: BasePart, other: BasePart)
 	local damage, otherDamage =
 		Damage.clash(part, otherPart, approach(mech, block, toward), approach(otherMech, other, -toward))
 	if damage > 0 then
-		MechHealth.hit(block, damage)
+		MechHealth.hit(block, damage, otherMech)
 	end
 	if otherDamage > 0 then
-		MechHealth.hit(other, otherDamage)
+		MechHealth.hit(other, otherDamage, mech)
 	end
 end
 

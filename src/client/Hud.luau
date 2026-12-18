@@ -6,9 +6,21 @@ local HudText = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("H
 
 local Hud = {}
 
+local REFRESH_EVERY = 0.2
+
 local function number(source: Instance, name: string): number
 	local value = source:GetAttribute(name)
 	return if typeof(value) == "number" then value else 0
+end
+
+-- The player's own mech, while it is in a match.
+local function readFighter(player: Player): HudText.Fighter?
+	local mechs = workspace:FindFirstChild("Mechs")
+	local mech = mechs and mechs:FindFirstChild(tostring(player.UserId))
+	if not mech or mech:GetAttribute("InMatch") ~= true then
+		return nil
+	end
+	return { score = number(mech, "Score"), dealt = number(mech, "Dealt"), powerLeft = number(mech, "PowerLeft") }
 end
 
 function Hud.start()
@@ -31,7 +43,7 @@ function Hud.start()
 	label.Parent = gui
 
 	local function refresh()
-		local phase = state:GetAttribute("Phase")
+		local phase, winner = state:GetAttribute("Phase"), state:GetAttribute("Winner")
 		label.Text = HudText.format({
 			phase = if typeof(phase) == "string" then phase else "",
 			timeLeft = number(state, "TimeLeft"),
@@ -39,13 +51,16 @@ function Hud.start()
 			needed = number(state, "Needed"),
 			alive = number(state, "Alive"),
 			isReady = player:GetAttribute("Ready") == true,
+			winner = if typeof(winner) == "string" then winner else "",
+			fighter = readFighter(player),
 		})
 		label.Visible = label.Text ~= ""
 	end
-	state.AttributeChanged:Connect(refresh)
-	player:GetAttributeChangedSignal("Ready"):Connect(refresh)
-	refresh()
 	gui.Parent = player:WaitForChild("PlayerGui")
+	while true do
+		refresh()
+		task.wait(REFRESH_EVERY)
+	end
 end
 
 return Hud
