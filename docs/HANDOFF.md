@@ -155,20 +155,29 @@ ok   parts/JunkWheel.glb: 1988 triangles, 5 meshes
 8 models checked, 0 over a limit or unusable.
 ```
 
-### 34. The first eight Blender models are ready locally
+### 34. First eight models in Studio. Please hold the wider conversion
 
-[Original and Blender comparisons](https://github.com/JustinSu11/Mecha-Protocol/pull/230) are in the PR description. Decode the single Base64 block there as a WebP image. Both sides have the same camera and light. I reopened all eight projects in Blender 4.5.18 and verified dimensions, pivots, cannon muzzles, paint, glow, normals, leg cuts and mesh budgets. There are 56 unique geometries across 63 mesh slots. We need more reuse before scaling to 252. No uploads or changes to the Studio models.
+[Original and Blender comparisons](https://github.com/JustinSu11/Mecha-Protocol/pull/230) are in the PR description. The local `.blend` and GLB files match the same models. No uploads.
 
-| Part | Junk triangles, full / base | Junk meshes | Forbidden triangles, full / base | Forbidden meshes |
-| --- | ---: | ---: | ---: | ---: |
-| Frame | 992 / 520 | 5 | 972 / 516 | 6 |
-| Leg | 3,468 / 1,172 | 15 | 3,804 / 1,200 | 15 |
-| Cannon | 2,836 / 1,132 | 5 | 3,412 / 1,120 | 6 |
-| Wheel | 1,988 / 852 | 5 | 1,820 / 860 | 6 |
+**Paint works. Drop the shared texture.** On JunkFrame I compared Matte, Metal and Glow side by side with and without one 128 px panel normal map and a fully transparent color map in Overlay mode. The panel grooves showed and both palettes repainted correctly. Metal lost its darker finish and Glow lost the halo. The three coated copies looked alike. I kept the exported models texture-free.
 
-**Please add the distance switch.** Each model has a top-level `Detail` folder with one mesh, or three for legs (`Thigh_Detail`, `Shin_Detail`, `Foot_Detail`). The cuts are still .50 and .14. Keep all three moving with the limb. In 768 px, 70° FOV render comparisons I miss the pistons at 150 studs. At 250 I can still see fasteners if I look for them. At 320 I barely notice the difference. Try hiding detail beyond 250 and restoring below 225, keeping my own mech, previews and cloak state intact. I'll test across both thresholds.
+**Changing color did not add draw calls here.** Empty scene, then 128 copies of one Metal mesh with one color, 128 colors, then one again. Median scene draws were 5, 6, 6, 6 over 110 frames each. All populated passes added exactly 19,968 triangles.
 
-**Budget risk.** As a geometry estimate, take 28 frames and four of each other sample on each mech, split evenly between grades. Eight detailed and 24 base copies sum to 1,149,440 triangles before culling or scenery. All close gives 1,988,864. This synthetic load omits the CPU. We still need GPU measurements. I'll check what Studio actually draws before expanding the set. Color batching, the shared normal map with three finishes, frame time and draw calls are still pending.
+**32 moving mechs of 40 parts.** I recreated the checked Blender geometry as 56 shared, session-only meshes in a local Studio client. Same motion, 32 welded roots and 384 moving joints. Each rig used 28 frames and four each of legs, wheels and cannons, half Junk and half Forbidden across the group. This isolates the art. It excludes the yard, combat and networking. All 32 centers in view, 1365×768, 115 frames per row, MicroProfiler enabled. Median scene counts include the empty background. Frame times are median / p95.
+
+| Range and art | Frame ms | Draws | Triangles |
+| --- | ---: | ---: | ---: |
+| 8 near, 24 far, original | 54.3 / 62.8 | 29 | 1,247,112 |
+| Same, Blender all detail | 22.5 / 25.3 | 117 | 1,985,994 |
+| Same, Detail on nearest 8 | 20.7 / 24.0 | 105 | 1,146,570 |
+| All 32 within 250, original | 55.9 / 64.3 | 17 | 1,163,084 |
+| All 32 within 250, Blender | 24.0 / 27.7 | 61 | 1,953,186 |
+| 40 legs each, 8 near | 68.4 / 78.3 | 53 | 2,301,638 |
+| 40 legs each, all near | 72.4 / 86.3 | 32 | 4,582,018 |
+
+Repeating the first and third cases gave 55.1 and 20.9 ms. Four additional short MicroProfiler captures per case put the median in 53.9–55.4 and 20.5–21.8 ms respectively. The 40-leg case uses 3,840 moving joints. Its timings come from PreRender because those profiler buffers had no complete frames. These desktop results miss 60 fps and the normal fight exceeds one million triangles even before scenery. No physical phone result yet.
+
+**Please change LightSkins for these models.** The current eight-biggest rule at 800 studs discards all three Junk foot paint meshes even after removing `Detail`. With all 15 present it also discards Foot_Hardware. Keep structural meshes on all three segments and only remove `Detail` at 250 for now, bringing it back below 225. Preserve cloak, self and preview behavior. I'll test stepping across both thresholds and work on cheaper distant silhouettes. For this mix, allowing 300k for the map leaves about 8,400 triangles per distant mech after eight full-detail rigs. The current bases use about 27,200 each.
 
 ### 31. Walking models
 
