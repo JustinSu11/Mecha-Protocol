@@ -1,18 +1,20 @@
 --!strict
 -- Moves the models of legs and wheels on this player's device. The solid blocks that get hit stay put.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Gait = require(Shared:WaitForChild("Gait"))
+local Nearby = require(script.Parent:WaitForChild("Nearby"))
 
 local Walk = {}
 
--- Mechs further away than this don't animate, to save phones the work.
-local FARTHEST = 1500
+-- Slower than this counts as standing still, in studs per second.
+local STILL = 0.5
 local LEGS: { [string]: boolean } = { JunkLeg = true, JunkSpiderLeg = true }
 local WHEELS: { [string]: boolean } = { JunkWheel = true }
 
 local walked: { [Model]: number } = {}
+-- Mechs whose legs are already at rest. Moving a joint costs physics time, so they are left alone.
+local resting: { [Model]: boolean } = {}
 
 -- How long a block is along a direction in its own space.
 local function extent(block: BasePart, axis: Vector3): number
@@ -23,6 +25,13 @@ end
 local function animate(mech: Model, root: BasePart, seconds: number)
 	local velocity = root.AssemblyLinearVelocity
 	local speed = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
+	if speed < STILL then
+		if resting[mech] then
+			return
+		end
+		speed = 0
+	end
+	resting[mech] = speed == 0 or nil
 	local distance = (walked[mech] or 0) + speed * seconds
 	walked[mech] = distance
 	local order = 0
@@ -57,19 +66,10 @@ function Walk.start()
 	mechs.ChildRemoved:Connect(function(mech)
 		if mech:IsA("Model") then
 			walked[mech] = nil
+			resting[mech] = nil
 		end
 	end)
-	RunService.PreRender:Connect(function(seconds)
-		local camera = workspace.CurrentCamera
-		for _, mech in mechs:GetChildren() do
-			local root = mech:IsA("Model") and mech.PrimaryPart
-			if camera and mech:IsA("Model") and root then
-				if (root.Position - camera.CFrame.Position).Magnitude < FARTHEST then
-					animate(mech, root, seconds)
-				end
-			end
-		end
-	end)
+	Nearby.animate(animate)
 end
 
 return Walk
