@@ -1,10 +1,10 @@
 --!strict
 local SquadRoster = require("../src/server/SquadRoster")
 
-local solo: SquadRoster.Roster<string> = SquadRoster.new(1)
+local solo: SquadRoster.Roster<string> = { size = 1, squadOf = {} }
 assert(SquadRoster.join(solo, "A") == 1 and SquadRoster.join(solo, "B") == 2 and SquadRoster.count(solo) == 2)
 
-local trio: SquadRoster.Roster<string> = SquadRoster.new(3)
+local trio: SquadRoster.Roster<string> = { size = 3, squadOf = {} }
 for index, name in { "A", "B", "C", "D", "E" } do
 	assert(SquadRoster.join(trio, name) == (if index <= 3 then 1 else 2), `{name} is in the wrong squad`)
 end

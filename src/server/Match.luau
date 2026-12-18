@@ -212,7 +212,11 @@ function Match.run(yard: Model, needed: number)
 	while true do
 		local seconds = task.wait(TICK)
 		local collecting = clock.phase == "Break" or clock.phase == "Waiting" or clock.phase == "Countdown"
-		claims = if collecting then ReadyCheck.update(claims, findAboard(airlocks)) else {}
+		local standing: { { airlock: Model, squad: number } } = {}
+		for _, entry in if collecting then findAboard(airlocks) else {} do
+			table.insert(standing, { airlock = entry.airlock, squad = entry.squad })
+		end
+		claims = ReadyCheck.update(claims, standing)
 
 		local ready = 0
 		local isReady: { [number]: boolean } = {}

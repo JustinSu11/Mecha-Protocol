@@ -5,10 +5,6 @@ local SquadRoster = {}
 -- `squadOf` maps each player to the number of their squad.
 export type Roster<Player> = { size: number, squadOf: { [Player]: number } }
 
-function SquadRoster.new<Player>(size: number): Roster<Player>
-	return { size = size, squadOf = {} }
-end
-
 local function counts<Player>(roster: Roster<Player>): { [number]: number }
 	local members: { [number]: number } = {}
 	for _, squad in roster.squadOf do

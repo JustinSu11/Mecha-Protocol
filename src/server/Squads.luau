@@ -5,12 +5,14 @@ local SquadRoster = require(script.Parent.SquadRoster)
 
 local Squads = {}
 
-local roster: SquadRoster.Roster<Player> = SquadRoster.new(1)
+local roster: SquadRoster.Roster<Player> = { size = 1, squadOf = {} }
 
 -- Call before anyone gets a mech.
 function Squads.start(size: number)
-	roster = SquadRoster.new(size)
-	Players.PlayerAdded:Connect(Squads.of)
+	roster = { size = size, squadOf = {} }
+	Players.PlayerAdded:Connect(function(player)
+		Squads.of(player)
+	end)
 	for _, player in Players:GetPlayers() do
 		Squads.of(player)
 	end
@@ -19,7 +21,11 @@ function Squads.start(size: number)
 	end)
 end
 
+-- Someone who just left is in no squad, which is 0.
 function Squads.of(player: Player): number
+	if not player.Parent then
+		return roster.squadOf[player] or 0
+	end
 	return SquadRoster.join(roster, player)
 end
 
