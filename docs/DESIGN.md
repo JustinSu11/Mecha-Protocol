@@ -649,14 +649,15 @@ Some parts have a passive: a small effect that works on its own. For example, a 
 - The builder and the store show what each passive does, and the builder says when a second copy adds nothing.
 - The server decides when a passive triggers.
 
-Built so far: Cloak, Brace, Anchor, Grip, Overpressure and Second wind. Overpressure counts the time since the mech fired any weapon, and only one cannon shot gets the bonus. Only one style of a type has its passive, as the roster below says.
+Built so far: Cloak, Brace, Anchor, Grip, Overpressure and Second wind. Overpressure counts the time since the mech fired any weapon, and only one shot gets the bonus, from a gun that has the passive. A broken shield only comes back if a part with Second wind is still attached. Only one style of a type has its passive, as the roster below says.
 
 ### The part roster
 
 Justin's words, 2026-12-18: "there should be different ones, like there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff".
 
-**Every type comes in four styles.** A racing wheel is fast and weak, and a hauler wheel is slow and carries more. The 12 parts of a type are no longer the same part getting stronger: each has its own model, its own grade and one of the four styles. The numbers, the styles and their names are Claude's choices, to tune in playtests. **In the game so far:** every style that only changes numbers, and the six passives above. A style with one of the other ten passives still plays like the plain one until that passive is built.
+**Every type comes in four styles.** A racing wheel is fast and weak, and a hauler wheel is slow and carries more. The 12 parts of a type are no longer the same part getting stronger: each has its own model, its own grade and one of the four styles. Justin approved the roster on 2026-12-18 ("Sounds good"). The numbers, the styles and their names are Claude's choices, to tune in playtests. **In the game so far:** every style that only changes numbers, and the six passives above. A style with one of the other ten passives still plays like the plain one until that passive is built.
 
+- **Every part has its own name.** Justin's words, 2026-12-18: "names change for each rarity, no parts should have the same name". So the three parts of a style have three names, and all 252 parts are named differently. The check fails if two names match, even if only capitals or spaces differ. Style names such as Racer are labels, and more than one type can use them.
 - **No style is simply better.** Whatever it gains, it pays for with something else. Parts of one type and grade have the same Power whatever their style. The plain style is the middle.
 - **Every style comes in three grades:** one from grade 1 to 4, one from 5 to 8 and one from 9 to 12. So every style can be earned by playing, and none needs Robux. Every Junk-Grade part is the one the starter kit and the first levels teach.
 - **Later updates fill the gaps,** such as a racing wheel in a grade that has none.

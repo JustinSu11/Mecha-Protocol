@@ -9,8 +9,10 @@ local counts: { [string]: number } = {}
 for id, part in Parts.list do
 	local job = Parts.jobs[id]
 	assert(job and id == `{Grades.names[part.grade]}{job}`, `{id} doesn't match its grade and job`)
-	assert(not names[part.name], `Two parts are called {part.name}`)
-	names[part.name] = true
+	-- "War Path" and "Warpath" count as the same name.
+	local plainName = string.gsub(string.lower(part.name), "%W", "")
+	assert(not names[plainName], `Two parts are called {part.name}`)
+	names[plainName] = true
 	counts[job] = (counts[job] or 0) + 1
 end
 for job, count in counts do
