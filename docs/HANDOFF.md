@@ -84,6 +84,12 @@ Then please check in Studio: both other levels can be picked with a keyboard and
 - It stops with Roblox's Reduce Motion setting on.
 - If you have a deep step sound we may use, put it in `ReplicatedStorage` as a `Sound` named `Footstep` and tell me. I'll play it on each step.
 
+**12. Climbing:** mechs now slow down on the way up, in proportion to the slope. At 45 degrees, wheels keep 40% of their speed, legs 70% and tracks 80%. Hover pads and spider legs keep all of it. Please check:
+
+- Flat ground and the way down feel as fast as before, and driving over single low steps barely slows a mech.
+- No build gets stuck on a heap it could climb before, also a heavy one on wheels.
+- Which heaps in your modules are too steep or too slow to be fun, with the part type.
+
 ### Waiting for a person
 
 - Whether archive uploads may get an ID in their saved record.

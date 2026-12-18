@@ -1,6 +1,8 @@
 --!strict
 -- Moves an assembled mech as one object. It runs wherever the mech is simulated: on its pilot's device,
 -- or on the server for mechs without a pilot.
+local Climb = require("./Climb")
+
 local MechDrive = {}
 
 -- Studs between the feet and the ground, so they don't drag.
@@ -27,6 +29,10 @@ local spins: { [Model]: number } = {}
 local jumped: { [Model]: boolean } = {}
 -- Mechs on the way up from a jump.
 local rising: { [Model]: boolean } = {}
+
+-- Where each mech last stood, how high the ground was there, and how steep the way up has been.
+type Trail = { position: Vector3, ground: number, slope: number }
+local trails: { [Model]: Trail } = {}
 
 local function number(mech: Model, name: string): number
 	local value = mech:GetAttribute(name)
@@ -96,11 +102,30 @@ local function jumpStep(mech: Model, root: BasePart, grounded: boolean, boosting
 	return rising[mech] == true
 end
 
+-- The share of its speed a mech keeps on the ground it is climbing.
+local function climbStep(mech: Model, root: BasePart, below: number?): number
+	if not below then
+		trails[mech] = nil
+		return 1
+	end
+	local position = root.Position
+	local ground = position.Y - below
+	local last = trails[mech]
+	local slope = 0
+	if last then
+		local moved = position - last.position
+		slope = Climb.next(last.slope, ground - last.ground, Vector3.new(moved.X, 0, moved.Z).Magnitude)
+	end
+	trails[mech] = { position = position, ground = ground, slope = slope }
+	return Climb.speed(slope, number(mech, "Climb"))
+end
+
 -- Call when a mech is gone.
 function MechDrive.forget(mech: Model)
 	spins[mech] = nil
 	jumped[mech] = nil
 	rising[mech] = nil
+	trails[mech] = nil
 end
 
 -- Call once per physics step. `direction` is where to go, flat and at most 1 long.
@@ -115,13 +140,14 @@ function MechDrive.step(mech: Model, direction: Vector3, seconds: number, boosti
 	if root.Anchored then
 		-- The server is moving it, such as on a lift. Come off facing the way it was put, whatever keys are held.
 		face.CFrame = root.CFrame.Rotation
+		trails[mech] = nil
 		return
 	end
 
 	local height = number(mech, "Height") + CLEARANCE
 	local ground = groundBelow(mech, root, height)
 
-	local velocity = direction * number(mech, "Speed")
+	local velocity = direction * number(mech, "Speed") * climbStep(mech, root, ground)
 	if boosting then
 		local thrust = mech:GetAttribute("Push")
 		assert(typeof(thrust) == "Vector3", "Missing mech attribute Push")

@@ -3,6 +3,7 @@
 local BuildRules = require("./BuildRules")
 local MechLayout = require("./MechLayout")
 local Parts = require("./Parts")
+local Passives = require("./Passives")
 
 local MechStats = {}
 
@@ -10,6 +11,7 @@ local MechStats = {}
 -- Push is the extra speed from firing every thruster, in the mech's own directions. Spin is how fast they turn it,
 -- in radians per second, and negative is clockwise seen from above.
 -- Jump is how fast thrusters that push up throw the mech off the ground, in studs per second.
+-- Climb is the share of its speed it keeps on a 45 degree slope.
 -- Height is how far the CPU's middle sits above the ground.
 -- The feet are the box around everything that stands on the ground, from its lowest to its highest corner.
 export type Stats = {
@@ -19,6 +21,7 @@ export type Stats = {
 	push: MechLayout.Vec,
 	spin: number,
 	jump: number,
+	climb: number,
 	height: number,
 	feetLow: MechLayout.Vec,
 	feetHigh: MechLayout.Vec,
@@ -46,6 +49,7 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 	local speed = math.huge
 	local pushX, pushY, pushZ, turn = 0, 0, 0, 0
 	local moving, hovering, steady = 0, 0, 1
+	local climb = 1
 	for index, placed in build do
 		if attached and not attached[index] then
 			continue
@@ -67,6 +71,7 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 			-- A mix of types moves at the speed of its slowest one.
 			speed = math.min(speed, part.speed)
 			carry += part.carry
+			climb = math.min(climb, part.climb or 1)
 			moving += 1
 			hovering += if part.hover then 1 else 0
 			table.insert(feet, placed)
@@ -90,6 +95,7 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 		spin = if math.abs(spin) < LEAST_SPIN then 0 else math.clamp(spin, -MAX_SPIN, MAX_SPIN),
 		-- One kick off the ground, not a steady push, so thrusters can't make a mech fly.
 		jump = math.clamp(pushY / weight * JUMP_SCALE, 0, MAX_JUMP),
+		climb = if Passives.count(build, "Grip", attached) > 0 then 1 else climb,
 		height = -low.y,
 		feetLow = low,
 		feetHigh = high,
