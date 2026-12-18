@@ -11,6 +11,7 @@ local MechLayout = require(Shared:WaitForChild("MechLayout"))
 local PartBlock = require(Shared:WaitForChild("PartBlock"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local Draft = require(script.Parent:WaitForChild("Draft"))
+local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 
 local Tablet = {}
 
@@ -37,7 +38,7 @@ local REPORT = "Report the name or shape"
 local REPORT_AGAIN = "Tap again to report it"
 -- An open list is read again after this many seconds, unless the player is looking at a row.
 local REFRESH_AFTER = 300
--- Below this width, in pixels, the open button moves under the match timer.
+-- Below this width, in pixels, the open button joins the menu at the left.
 local NARROW = 500
 local MOVEMENT_NAMES = { Leg = "legs", Wheel = "wheels", Track = "tracks", HoverPad = "hover pads" }
 
@@ -175,15 +176,15 @@ function Tablet.start()
 	end
 
 	local openButton = button(gui, "Tablet")
-	-- On an upright phone, the match timer needs the whole width at the top.
+	-- On an upright phone, the match timer needs the whole width at the top. This is the row below the menu.
 	local function placeButton()
 		local isNarrow = gui.AbsoluteSize.X < NARROW
-		openButton.Position = if isNarrow then UDim2.new(1, -10, 0.25, 0) else UDim2.new(1, -10, 0, 10)
+		openButton.AnchorPoint = if isNarrow then Vector2.new(0, 0.5) else Vector2.new(1, 0)
+		openButton.Position = if isNarrow then UDim2.new(0, 10, 0.5, 100) else UDim2.new(1, -10, 0, 10)
+		openButton.Size = if isNarrow then UDim2.fromOffset(150, 44) else UDim2.fromOffset(110, 40)
 	end
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeButton)
 	placeButton()
-	openButton.AnchorPoint = Vector2.new(1, 0)
-	openButton.Size = UDim2.fromOffset(110, 40)
 
 	local panel = Instance.new("Frame")
 	panel.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -539,7 +540,7 @@ function Tablet.start()
 	while true do
 		local step = task.wait(0.05)
 		local onFoot = isOnFoot()
-		openButton.Visible = onFoot and not panel.Visible
+		openButton.Visible = onFoot and not panel.Visible and not HangarMenu.isOpen()
 		if panel.Visible and not onFoot and not giveBuilder then
 			close()
 		end

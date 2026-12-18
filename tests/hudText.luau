@@ -50,4 +50,27 @@ local loot = `You earned 110 Scrap and 220 XP\nNew crate: Warden Crate\n{feat}\n
 assert(finish == `Match over\nDana wins\n{loot}`)
 assert(show("End", 5, false, 0) == "Match over\nNobody won")
 assert(HudText.firstLine(pause) == "Next match in 2:35" and HudText.firstLine("") == "")
+
+-- Small screens keep only what matters there. News that the full text leaves out stays out.
+local small: HudText.State = {
+	phase = "Break",
+	timeLeft = 155,
+	ready = 5,
+	needed = 8,
+	alive = 0,
+	isReady = false,
+	mates = "Lee",
+	winner = "",
+	fighter = nil,
+	practiceShield = 450,
+	earned = nil,
+	bank = 340,
+	xp = 300,
+	news = "",
+}
+assert(HudText.compact(small) == "Next match in 2:35\nShield 450")
+small.practiceShield, small.news = 0, "You finished #2"
+assert(HudText.compact(small) == "Next match in 2:35\nYou finished #2")
+small.phase = "End"
+assert(HudText.compact(small) == "Match over")
 print("ok: HUD text for every phase")

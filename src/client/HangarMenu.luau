@@ -41,6 +41,11 @@ function HangarMenu.button(parent: Instance, text: string, order: number): TextB
 	return made
 end
 
+-- Whether one of the windows is open.
+function HangarMenu.isOpen(): boolean
+	return opened ~= nil
+end
+
 -- `slot` is where the button sits at the left edge, counted down from the middle.
 function HangarMenu.create(name: string, slot: number): Menu
 	local player = Players.LocalPlayer
