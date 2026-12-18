@@ -73,6 +73,8 @@ function Damage.hit(state: State, index: number, amount: number): Result
 	for at in state.build do
 		if state.attached[at] and top[at] ~= best then
 			state.attached[at] = false
+			-- It has to be built again from nothing.
+			state.health[at] = 0
 			table.insert(lost, at)
 		end
 	end

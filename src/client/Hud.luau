@@ -20,7 +20,13 @@ local function readFighter(player: Player): HudText.Fighter?
 	if not mech or mech:GetAttribute("InMatch") ~= true then
 		return nil
 	end
-	return { score = number(mech, "Score"), dealt = number(mech, "Dealt"), powerLeft = number(mech, "PowerLeft") }
+	return {
+		score = number(mech, "Score"),
+		dealt = number(mech, "Dealt"),
+		powerLeft = number(mech, "PowerLeft"),
+		scrap = number(mech, "Scrap"),
+		repairing = mech:GetAttribute("Repairing") == true,
+	}
 end
 
 function Hud.start()

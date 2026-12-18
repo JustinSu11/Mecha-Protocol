@@ -51,6 +51,18 @@ local function addLeaveButton(mech: Model): ScreenGui
 	return gui
 end
 
+-- One key starts and stops a repair. Phones get a button for it.
+local function bindRepair()
+	ContextActionService:BindAction("Repair", function(_, state)
+		local ask = ReplicatedStorage:FindFirstChild("Repair")
+		if state == Enum.UserInputState.Begin and ask and ask:IsA("RemoteEvent") then
+			ask:FireServer()
+		end
+		return Enum.ContextActionResult.Sink
+	end, true, Enum.KeyCode.R, Enum.KeyCode.ButtonX)
+	ContextActionService:SetTitle("Repair", "Repair")
+end
+
 local function pilot(mech: Model)
 	local player = Players.LocalPlayer
 	local root = mech:WaitForChild("Root")
@@ -68,6 +80,7 @@ local function pilot(mech: Model)
 	camera.CFrame = CFrame.lookAt(middle - root.CFrame.LookVector * NEAREST + Vector3.yAxis * 40, middle)
 	task.spawn(Trigger.arm, mech)
 	local leaveButton = addLeaveButton(mech)
+	bindRepair()
 
 	local stepping = RunService.PreSimulation:Connect(function()
 		-- The default controls turn keys, sticks and touch into this, even while the pilot stands still.
@@ -84,6 +97,7 @@ local function pilot(mech: Model)
 		stepping:Disconnect()
 		leaveButton:Destroy()
 		ContextActionService:UnbindAction("LeaveMech")
+		ContextActionService:UnbindAction("Repair")
 		player.CameraMinZoomDistance = near
 		player.CameraMaxZoomDistance = far
 		local character = player.Character

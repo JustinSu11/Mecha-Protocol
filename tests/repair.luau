@@ -1,0 +1,80 @@
+--!strict
+local Damage = require("../src/shared/Damage")
+local LoadTestBuild = require("../src/shared/LoadTestBuild")
+local Parts = require("../src/shared/Parts")
+local Repair = require("../src/shared/Repair")
+local StarterKit = require("../src/shared/StarterKit")
+
+local function near(a: number, b: number): boolean
+	return math.abs(a - b) < 1e-3
+end
+
+local state = Damage.new(StarterKit.build)
+local spent, joined = Repair.step(state, 10, 1000)
+assert(spent == 0 and #joined == 0, "A whole mech has nothing to repair")
+
+-- A scratch is quick, and what is restored stays when the repair stops.
+Damage.hit(state, 8, 100)
+spent = Repair.step(state, 1, 1000)
+assert(near(state.health[8], 140) and near(spent, 2))
+spent = Repair.step(state, 100, 1000)
+assert(near(state.health[8], 200) and near(spent, 3), "It only costs what it restores")
+
+-- It stops when the Scrap runs out.
+Damage.hit(state, 8, 100)
+spent = Repair.step(state, 100, 1)
+assert(near(spent, 1) and near(state.health[8], 120))
+
+-- A part that broke off costs double, and comes back only once it is whole.
+Damage.hit(state, 8, 1000)
+assert(not state.attached[8])
+spent, joined = Repair.step(state, 4, 1000)
+assert(#joined == 0 and not state.attached[8] and near(spent, 16))
+spent, joined = Repair.step(state, 1, 1000)
+assert(#joined == 1 and joined[1] == 8 and state.attached[8] and near(spent, 4))
+
+-- Legs that fell with the beam come back after it, and the beam first.
+Damage.hit(state, 2, 10000)
+assert(state.health[3] == 0 and state.health[4] == 0, "Parts that fell off have to be built again")
+spent, joined = Repair.step(state, 1000, 1000)
+assert(table.concat(joined, " ") == "2 3 4" and Damage.powerLeft(state) == 1)
+
+-- An exploded mech can't be repaired.
+state = Damage.new({
+	{ id = "JunkCpu" },
+	{ id = "JunkCannon", parent = 1, snap = 3 },
+	{ id = "JunkCannon", parent = 1, snap = 4 },
+	{ id = "JunkCannon", parent = 1, snap = 1 },
+})
+Damage.hit(state, 2, 1000)
+Damage.hit(state, 3, 1000)
+assert(Damage.hit(state, 4, 1000).exploded)
+assert(Repair.step(state, 100, 1000) == 0, "Repaired a mech that exploded")
+
+-- Random fights with repairs: the mech stays in one piece, and enough Scrap always makes it whole again.
+local heavy = LoadTestBuild()
+for _ = 1, 300 do
+	state = Damage.new(heavy)
+	for _ = 1, 60 do
+		if Damage.hit(state, math.random(#heavy), math.random(0, 400)).exploded then
+			break
+		end
+		local purse = math.random() * 20
+		spent = Repair.step(state, math.random() * 5, purse)
+		assert(spent >= 0 and spent <= purse, "Spent more Scrap than the player had")
+		local pieces = 0
+		for index, placed in heavy do
+			local parent = placed.parent
+			assert(state.health[index] <= Parts.list[placed.id].health, "Repaired past full health")
+			if state.attached[index] and not (parent and state.attached[parent]) then
+				pieces += 1
+			end
+		end
+		assert(pieces == 1, "A repair left the mech in two pieces")
+	end
+	if Damage.powerLeft(state) > Damage.EXPLODES_AT then
+		Repair.step(state, 1e6, 1e6)
+		assert(Damage.powerLeft(state) == 1 and Repair.next(state) == nil, "A full repair left something broken")
+	end
+end
+print("ok: partial repairs, costs, broken parts, exploded mechs and 300 random fights")

@@ -35,6 +35,18 @@ function MechAssembly.setStats(mech: Model, stats: MechStats.Stats)
 	end
 end
 
+-- Adds one part of the build to a mech, wherever the mech is now.
+function MechAssembly.attach(mech: Model, id: string, index: number, spot: MechLayout.Spot): BasePart
+	local root = mech.PrimaryPart
+	assert(root, "The mech has no root")
+	local block = PartBlock.create(id, index, root.CFrame * PartBlock.frame(spot))
+	block.Massless = true
+	block.CollisionGroup = "Mechs"
+	PartBlock.weld(root, block)
+	block.Parent = mech
+	return block
+end
+
 -- The caller checks the build first. The CPU ends up `height` studs above `ground`, facing the same way.
 -- Set the mech's Parent to put it in the world.
 function MechAssembly.create(build: BuildRules.Build, ground: CFrame): Model
@@ -77,11 +89,7 @@ function MechAssembly.create(build: BuildRules.Build, ground: CFrame): Model
 	MechAssembly.setStats(mech, stats)
 
 	for index, spot in MechLayout.place(build) do
-		local block = PartBlock.create(build[index].id, index, spot)
-		block.Massless = true
-		block.CollisionGroup = "Mechs"
-		block.Parent = mech
-		PartBlock.weld(root, block)
+		MechAssembly.attach(mech, build[index].id, index, spot)
 	end
 	mech:PivotTo(ground * CFrame.new(0, stats.height + 2, 0))
 	return mech

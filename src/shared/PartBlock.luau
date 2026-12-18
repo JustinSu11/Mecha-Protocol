@@ -51,14 +51,19 @@ local function addSkin(id: string, block: BasePart)
 	block.Transparency = 1
 end
 
--- `index` is the part's place in the build.
-function PartBlock.create(id: string, index: number, spot: MechLayout.Spot): BasePart
-	local part = Parts.list[id]
+-- Where a part sits in its mech, measured from the CPU.
+function PartBlock.frame(spot: MechLayout.Spot): CFrame
 	local p, r, u, b = spot.position, spot.right, spot.up, spot.back
+	return CFrame.new(p.x, p.y, p.z, r.x, u.x, b.x, r.y, u.y, b.y, r.z, u.z, b.z)
+end
+
+-- `index` is the part's place in the build. The model is placed along with the block, so don't move it afterward.
+function PartBlock.create(id: string, index: number, frame: CFrame): BasePart
+	local part = Parts.list[id]
 	local block = Instance.new("Part")
 	block.Name = id
 	block.Size = Vector3.new(part.size[1], part.size[2], part.size[3])
-	block.CFrame = CFrame.new(p.x, p.y, p.z, r.x, u.x, b.x, r.y, u.y, b.y, r.z, u.z, b.z)
+	block.CFrame = frame
 	block.Color = COLORS[part.kind]
 	block.Material = Enum.Material.Metal
 	block:SetAttribute("Index", index)

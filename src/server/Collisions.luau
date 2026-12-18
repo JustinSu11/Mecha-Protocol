@@ -86,7 +86,7 @@ function Collisions.add(mech: Model)
 	mech.Destroying:Once(function()
 		before[mech] = nil
 	end)
-	for _, block in mech:GetChildren() do
+	local function watch(block: Instance)
 		if block:IsA("BasePart") and block:GetAttribute("Index") ~= nil then
 			lastHit[block] = {}
 			local touching = block.Touched:Connect(function(other)
@@ -99,6 +99,11 @@ function Collisions.add(mech: Model)
 			end)
 		end
 	end
+	for _, block in mech:GetChildren() do
+		watch(block)
+	end
+	-- Repairs can add parts later.
+	mech.ChildAdded:Connect(watch)
 end
 
 return Collisions

@@ -17,6 +17,7 @@ if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
 	else
 		require(script.Parent.Docks).start(yard)
 		require(script.Parent.Remotes.Rig).start()
+		require(script.Parent.Remotes.Mend).start()
 		require(script.Parent.Remotes.Fire).start(require(script.Parent.Docks).piloted)
 		-- One squad is enough in Studio, so a person can playtest alone.
 		require(script.Parent.Match).run(yard, if isStudio then 1 else GameConfig.SoloMinReadySquads)
