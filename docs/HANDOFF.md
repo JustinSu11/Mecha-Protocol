@@ -27,12 +27,12 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 
 Thank you, 60 FPS with 32 mechs is far better than I hoped. Everything you reported as working is off this list. Justin has approved saving Scrap, XP, crates, shop items, paint, levels and achievements.
 
-**1. Retest what I fixed after your v28 playtest:**
+**1. Retest the archive and Black Market fixes:**
 
-- **Rare alert:** it now sits in front of the crate results and every hangar window.
-- **Crate height:** the crate now lands on the first solid surface below the mech. Does the pallet touch the deck?
-- **Results on narrow phones:** the buttons on the left hide while the match results show. Please repeat your 666x316 check.
-- **Archive:** a player can only have one tablet request running at a time, and the server corrects "Most copied" after late writes. Please repeat your delayed write and slot reuse tests.
+- **Old Remove buttons:** removing now sends the name and build the player saw, checked inside the `UpdateAsync` callback. Your repro with Old and its repainted replacement should keep the replacement and its copies. The tablet then shows the current list.
+- **A replacement with the same name, parts and paint can still be removed by an old button.** It loses its copy count, and the player can upload the build again. Telling those apart needs an upload ID in the saved record. That changes the save format, so a person has to approve it. It is on my list below.
+- **Sorted lists:** uploads, removals and copies now all check both lists against the stored slot. If that fails or runs out of tries, the server tries again after 5, 30 and 120 seconds. Please repeat the delayed zero count, the paused removal and the six copies.
+- **Black Market:** picking an offer scrolls back to the Buy button.
 
 **2. Squads, Duo and Trio:** your kits are hooked up and squads work. New players fill the open spot in a squad. Please set `Level` on Workspace to `Duo`, then `Trio`, in a local test place and check:
 
@@ -51,10 +51,11 @@ Thank you, 60 FPS with 32 mechs is far better than I hoped. Everything you repor
 
 **6. Several crates at once:** with two or more crates of one kind, a second button opens up to 10 together. Please check that one crate falls with the best grade's color, that the whole result list can be read on the phone emulator, and that the server sends one alert for the best part.
 
-**7. Black Market:** the shop's third tab lists five parts for 20% to 40% less Scrap, with a countdown to 00:00 UTC. Please check that two servers show the same five, that each can be bought once, also after rejoining in a simulated save, and that all three tabs fit on the phone emulator.
+**7. Elevator:** `Workspace.SoloYard.Elevator` at Bay01 with a `BoardingZone` and two sliding doors works for me. Please make `BoardingZone` one invisible, anchored part that fills the inside of the cab, and name the doors `LeftDoor` and `RightDoor`.
 
 ### Waiting for a person
 
+- Whether archive uploads may get an ID in their saved record.
 - The Duo and Trio places, which have to be created in the game before the elevator works.
 - Robux prices for crates, parts and the reroll upgrade.
 - The Robux products themselves, which have to be created in Roblox's Creator Dashboard.

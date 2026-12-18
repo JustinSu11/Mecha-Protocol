@@ -20,6 +20,8 @@ local PICKED = Color3.fromRGB(190, 120, 40)
 -- One line in the list, from the leaderboard or the archive.
 type Item = {
 	title: string,
+	-- What an archive upload is called. Empty for leaderboard rows.
+	name: string,
 	owner: number,
 	ownerName: string,
 	build: BuildRules.Build?,
@@ -78,6 +80,7 @@ local function readItems(raw: unknown, fromBoard: boolean): { Item }
 			title = if fromBoard
 				then `#{field(entry, "rank")}  {ownerName}  {field(entry, "score")}`
 				else `{text(entry, "name")} by {ownerName}  ({field(entry, "copies")} copies)`,
+			name = text(entry, "name"),
 			owner = field(entry, "owner"),
 			ownerName = ownerName,
 			build = BuildRules.read(entry.build),
@@ -348,7 +351,7 @@ function Tablet.start()
 			return
 		end
 		if item.owner == player.UserId and not item.fromBoard and item.slot then
-			change("Couldn't remove it.", "remove", item.slot)
+			change("Couldn't remove it.", "remove", item.slot, item.name, item.build)
 		elseif item.slot then
 			local worked, answer = ask("copy", item.owner, item.slot, item.build)
 			local build = if worked then BuildRules.read(answer) else nil

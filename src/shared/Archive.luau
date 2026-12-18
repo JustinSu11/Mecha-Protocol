@@ -69,10 +69,11 @@ function Archive.freeSlot(uploads: { Upload }): number?
 	return nil
 end
 
--- The upload in a slot, if it is still the build the player saw. Slots are used again after a removal.
-function Archive.live(uploads: { Upload }, slot: number, seen: BuildRules.Build): Upload?
+-- The upload in a slot, if it is still the build the player saw, and has the name they saw if one is given.
+-- Slots are used again after a removal.
+function Archive.live(uploads: { Upload }, slot: number, seen: BuildRules.Build, name: string?): Upload?
 	for _, upload in uploads do
-		if upload.slot == slot and Archive.same(upload.build, seen) then
+		if upload.slot == slot and (not name or upload.name == name) and Archive.same(upload.build, seen) then
 			return upload
 		end
 	end
@@ -80,17 +81,19 @@ function Archive.live(uploads: { Upload }, slot: number, seen: BuildRules.Build)
 end
 
 -- Keeps a second list in step with the real count when several servers write at once. `read` gives the real count, or
--- nothing if the upload is gone. A write can arrive late, so this checks again after each one.
-function Archive.settle(read: () -> number?, write: (number?) -> ())
+-- nothing if the upload is gone. A write can arrive late, so this checks again after each one. Returns whether the
+-- list ended up in step. If not, try again later.
+function Archive.settle(read: () -> number?, write: (number?) -> ()): boolean
 	local count = read()
 	for _ = 1, SETTLE_TRIES do
 		write(count)
 		local now = read()
 		if now == count then
-			return
+			return true
 		end
 		count = now
 	end
+	return false
 end
 
 -- An upload with the same name and build, so trying again after a failure doesn't make a second one.
