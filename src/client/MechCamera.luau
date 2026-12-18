@@ -68,14 +68,13 @@ local function guard()
 		local middle = root.Position
 		local offset = camera.CFrame.Position - middle
 		local distance = offset.Magnitude
-		if distance < 1 then
-			return
-		end
+		-- Roblox's camera can snap all the way into the mech. It still looks the right way then.
+		local way = if distance < 1 then -camera.CFrame.LookVector else offset.Unit
 		if subject ~= root then
 			subject, wanted, length = root, distance, distance
 		end
 		wanted = math.max(wanted, distance)
-		local line, params = offset.Unit * wanted, wallParams()
+		local line, params = way * wanted, wallParams()
 		local clear = clearLength(middle, line, params)
 		local blocked = clear < wanted
 		-- Where the mech will be soon, as far as it can drive before it reaches a wall itself.
@@ -91,12 +90,10 @@ local function guard()
 				table.insert(ahead, { time = time, clear = free })
 			end
 		end
-		-- Near walls Roblox's camera has snapped in, so only a clear view shows how far out the player zoomed.
-		if not blocked then
-			wanted = distance
-		end
+		-- On a lift, the ground closes again below the camera and Roblox's camera snaps in, though the shaft is clear.
+		wanted = CameraBoom.zoom(wanted, distance, NEAREST, blocked or next(LiftView.ground) ~= nil)
 		length = CameraBoom.next(length, wanted, clear, ahead, step)
-		camera.CFrame += offset.Unit * length - offset
+		camera.CFrame += way * length - offset
 	end)
 end
 

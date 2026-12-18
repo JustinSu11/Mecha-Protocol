@@ -10,6 +10,13 @@ local OUT = 3
 -- Going in, the camera aims to be there this many times sooner than the wall.
 local EARLY = 2
 
+-- How far out the player zoomed. Roblox's camera is `distance` away now, but it snaps in when something is behind the
+-- mech, so a distance below `nearest`, the closest zoom, is never the player's choice. `last` is the zoom before.
+-- While `held`, such as near walls or on a lift, the camera can have snapped in, so only a longer distance counts.
+function CameraBoom.zoom(last: number, distance: number, nearest: number, held: boolean): number
+	return math.max(distance, if held then last else nearest)
+end
+
 -- The length for this frame. `last` is the one before, `wanted` is what the player zoomed to and `clear` is how far
 -- the camera can be right now. It never goes past `clear`, so the camera never ends up behind a wall.
 function CameraBoom.next(last: number, wanted: number, clear: number, ahead: { Ahead }, step: number): number
