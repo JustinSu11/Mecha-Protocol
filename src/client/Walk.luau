@@ -3,14 +3,15 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Gait = require(Shared:WaitForChild("Gait"))
+local Parts = require(Shared:WaitForChild("Parts"))
 local Nearby = require(script.Parent:WaitForChild("Nearby"))
 
 local Walk = {}
 
 -- Slower than this counts as standing still, in studs per second.
 local STILL = 0.5
-local LEGS: { [string]: boolean } = { JunkLeg = true, JunkSpiderLeg = true }
-local WHEELS: { [string]: boolean } = { JunkWheel = true }
+local LEGS: { [string]: boolean } = { Leg = true, SpiderLeg = true }
+local WHEELS: { [string]: boolean } = { Wheel = true }
 
 local walked: { [Model]: number } = {}
 -- Mechs whose legs are already at rest. Moving a joint costs physics time, so they are left alone.
@@ -36,8 +37,9 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	walked[mech] = distance
 	local order = 0
 	for _, block in mech:GetChildren() do
-		local isLeg = LEGS[block.Name] == true
-		if not block:IsA("BasePart") or not (isLeg or WHEELS[block.Name]) then
+		local job = Parts.jobs[block.Name]
+		local isLeg = LEGS[job] == true
+		if not job or not block:IsA("BasePart") or not (isLeg or WHEELS[job]) then
 			continue
 		end
 		if isLeg then

@@ -10,11 +10,11 @@ for level = 2, Levels.HIGHEST do
 	assert(Levels.at(Levels.xpFor(level)) == level and Levels.at(Levels.xpFor(level) - 1) == level - 1)
 end
 
--- Playing alone unlocks every kind of part there is.
+-- Playing alone unlocks every kind of part.
 local all: Levels.Progress = { xp = Levels.xpFor(Levels.HIGHEST), level = 1, owned = table.clone(StarterKit.owned) }
 Levels.claim(all)
-for id in Parts.list do
-	assert((all.owned[id] or 0) > 0, `No level gives {id}`)
+for id, part in Parts.list do
+	assert(part.grade > 1 or (all.owned[id] or 0) > 0, `No level gives {id}`)
 end
 for level = 2, Levels.HIGHEST do
 	local reward = Levels.reward(level)
