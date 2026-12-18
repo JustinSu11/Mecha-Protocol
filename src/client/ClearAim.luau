@@ -7,7 +7,8 @@ local Trigger = require(script.Parent:WaitForChild("Trigger"))
 
 local ClearAim = {}
 
-local FADED = 0.75
+-- Several layers of pieces are often in the way, so each one has to be nearly invisible.
+local FADED = 0.98
 -- How wide the clear view is around the crosshair, and how far it looks, in studs.
 local RADIUS = 3
 local REACH = 500
