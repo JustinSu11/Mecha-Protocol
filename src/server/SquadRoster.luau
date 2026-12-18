@@ -16,12 +16,7 @@ end
 -- Puts a player in the fullest squad with room, or in a new one. Returns the squad's number.
 -- `seats` is how many travel here together, and `partners` are those of them who are here already. The first to arrive
 -- looks for a squad with room for all of them, and the others join that squad.
-function SquadRoster.join<Player>(
-	roster: Roster<Player>,
-	player: Player,
-	seats: number?,
-	partners: { Player }?
-): number
+function SquadRoster.join<Player>(roster: Roster<Player>, player: Player, seats: number?, partners: { Player }?): number
 	local current = roster.squadOf[player]
 	if current then
 		return current

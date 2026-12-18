@@ -61,15 +61,13 @@ local function depart(placeId: number, squadSize: number, aboard: { Player }): b
 	local accepted = false
 	for _, party in Squads.parties(aboard, squadSize) do
 		local ids: { number } = {}
-		local passengers: { Instance } = {}
 		for _, player in party do
 			table.insert(ids, player.UserId)
-			table.insert(passengers, player)
 		end
 		local options = Instance.new("TeleportOptions")
 		options:SetTeleportData({ party = ids })
 		local ok, problem = pcall(function()
-			TeleportService:TeleportAsync(placeId, passengers, options)
+			TeleportService:TeleportAsync(placeId, party, options)
 		end)
 		if ok then
 			accepted = true
@@ -139,9 +137,7 @@ function Elevator.start(yard: Model, here: string)
 	end
 	local zone = model:FindFirstChild("BoardingZone", true)
 	local left, right = model:FindFirstChild("LeftDoor", true), model:FindFirstChild("RightDoor", true)
-	if
-		not (zone and zone:IsA("BasePart") and left and left:IsA("BasePart") and right and right:IsA("BasePart"))
-	then
+	if not (zone and zone:IsA("BasePart") and left and left:IsA("BasePart") and right and right:IsA("BasePart")) then
 		warn("SoloYard.Elevator needs the parts BoardingZone, LeftDoor and RightDoor")
 		return
 	end
