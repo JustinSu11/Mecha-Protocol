@@ -1,6 +1,6 @@
 --!strict
 -- A plain tablet until the real screen is designed: the weekly leaderboard and the build archive.
--- Opens on foot. Leaderboard builds are view only; copying only works through the archive.
+-- Opens on foot or from the builder. Leaderboard builds are view only; copying only works through the archive.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -13,6 +13,23 @@ local Parts = require(Shared:WaitForChild("Parts"))
 local Draft = require(script.Parent:WaitForChild("Draft"))
 
 local Tablet = {}
+
+-- Both are set once the tablet is ready.
+local openForBuilder: ((copied: (BuildRules.Build) -> ()) -> ())? = nil
+local closePanel: (() -> ())? = nil
+
+-- Opens the archive over the builder. A copied build goes straight to `copied`.
+function Tablet.browse(copied: (BuildRules.Build) -> ())
+	if openForBuilder then
+		openForBuilder(copied)
+	end
+end
+
+function Tablet.close()
+	if closePanel then
+		closePanel()
+	end
+end
 
 local DARK = Color3.fromRGB(25, 25, 30)
 local PICKED = Color3.fromRGB(190, 120, 40)
@@ -133,6 +150,8 @@ function Tablet.start()
 	local player = Players.LocalPlayer
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "Tablet"
+	-- In front of the builder, and behind the alerts.
+	gui.DisplayOrder = 3
 	gui.ResetOnSpawn = false
 	gui.Parent = player:WaitForChild("PlayerGui")
 
@@ -158,6 +177,8 @@ function Tablet.start()
 	panel.Size = UDim2.fromScale(0.95, 0.9)
 	panel.BackgroundColor3 = Color3.fromRGB(12, 12, 16)
 	panel.Visible = false
+	-- Taps that miss a button never reach the builder behind it.
+	panel.Active = true
 	panel.Parent = gui
 	local limit = Instance.new("UISizeConstraint")
 	limit.MaxSize = Vector2.new(900, 560)
@@ -237,6 +258,12 @@ function Tablet.start()
 	-- The type of movement the archive is filtered by, or nothing for all of them.
 	local movement: string? = nil
 	local listed = 0
+	-- Takes copied builds while the tablet is open over the builder.
+	local giveBuilder: ((BuildRules.Build) -> ())? = nil
+	local function close()
+		panel.Visible = false
+		giveBuilder = nil
+	end
 
 	-- Only the two archive lists have a filter. The rows move up where there is none.
 	local function showFilter(visible: boolean)
@@ -387,7 +414,11 @@ function Tablet.start()
 		elseif item.slot then
 			local worked, answer = ask("copy", item.owner, item.slot, item.id)
 			local build = if worked then BuildRules.read(answer) else nil
-			if build then
+			if build and giveBuilder then
+				local give = giveBuilder
+				close()
+				give(build)
+			elseif build then
 				Draft.set(build)
 				status.Text = "Copied. Open the builder at your dock to finish it. "
 					.. "Gray parts are ones you don't own yet."
@@ -427,11 +458,15 @@ function Tablet.start()
 		panel.Visible = true
 		openTab(if tab == "theirs" then "board" else tab)
 	end)
-	closeButton.Activated:Connect(function()
-		panel.Visible = false
-	end)
+	closeButton.Activated:Connect(close)
+	closePanel = close
+	openForBuilder = function(copied)
+		giveBuilder = copied
+		panel.Visible = true
+		openTab("copies")
+	end
 
-	-- Only on foot, and never over the builder. The preview turns slowly so every side can be seen.
+	-- Only on foot, or over the builder when it asked for the archive. The preview turns slowly so every side can be seen.
 	local turn = 0
 	while true do
 		local step = task.wait(0.05)
@@ -443,7 +478,7 @@ function Tablet.start()
 			and camera.CameraSubject == humanoid
 			and camera.CameraType ~= Enum.CameraType.Scriptable
 		openButton.Visible = onFoot and not panel.Visible
-		if not onFoot then
+		if not onFoot and not giveBuilder then
 			panel.Visible = false
 		end
 		if panel.Visible and model and view.CurrentCamera then

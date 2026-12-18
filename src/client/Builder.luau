@@ -19,6 +19,7 @@ local PartSources = require(Shared:WaitForChild("PartSources"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local Passives = require(Shared:WaitForChild("Passives"))
 local Draft = require(script.Parent:WaitForChild("Draft"))
+local Tablet = require(script.Parent:WaitForChild("Tablet"))
 
 local Builder = {}
 
@@ -29,6 +30,8 @@ local PICKED = Color3.fromRGB(190, 120, 40)
 local GHOST = Color3.fromRGB(150, 150, 155)
 -- Moving further than this while pressing turns the camera instead of tapping, in pixels.
 local TAP_SLOP = 10
+local COPIED = "Copied from the archive. Gray parts are ones you don't own yet: get them or remove them, then Save. "
+	.. "Close without saving to keep your old build."
 
 local function button(parent: Instance, text: string, height: number): TextButton
 	local made = Instance.new("TextButton")
@@ -100,9 +103,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	local function dropBrush()
 		copying, brush, pickedScheme = false, nil, nil
 	end
-	local message = if copied
-		then "Copied from the archive. Gray parts are ones you don't own yet: get them or remove them, then Save."
-		else ""
+	local message = if copied then COPIED else ""
 
 	local stage = Instance.new("Model")
 	stage.Name = "BuilderStage"
@@ -151,9 +152,10 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	local removeButton = button(side, "Remove a part", 44)
 	local paintButton = button(side, "Paint", 44)
 	local saveButton = button(side, "Save", 44)
+	local archiveButton = button(side, "Archive", 44)
 	local closeButton = button(side, "Close", 44)
 	-- The text goes last, so a long list of problems never pushes the buttons off a phone.
-	for order, item in { saveButton, removeButton, paintButton, closeButton, status } do
+	for order, item in { saveButton, removeButton, paintButton, archiveButton, closeButton, status } do
 		item.LayoutOrder = order
 	end
 
@@ -469,7 +471,17 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			refresh()
 		end
 	end)
+	archiveButton.Activated:Connect(function()
+		Tablet.browse(function(found)
+			build = found
+			picked, removing = nil, false
+			dropBrush()
+			message = COPIED
+			refresh()
+		end)
+	end)
 	closeButton.Activated:Once(function()
+		Tablet.close()
 		ContextActionService:UnbindAction("BuilderView")
 		camera.CameraType = Enum.CameraType.Custom
 		stage:Destroy()
