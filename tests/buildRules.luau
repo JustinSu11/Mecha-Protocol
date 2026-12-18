@@ -8,7 +8,9 @@ local kinds: { [string]: number } = {}
 local names: { [string]: boolean } = {}
 for id, part in Parts.list do
 	plenty[id] = 100
-	kinds[part.kind] = (kinds[part.kind] or 0) + 1
+	if part.grade == 1 then
+		kinds[part.kind] = (kinds[part.kind] or 0) + 1
+	end
 	assert(not names[part.name], `Two parts are called {part.name}`)
 	names[part.name] = true
 	assert(part.grade >= 1 and part.grade <= 12 and part.grade % 1 == 0, `{id} has a bad grade`)
@@ -23,7 +25,7 @@ for id, part in Parts.list do
 		assert(snap.face ~= part.mount, `{id} has a snap where it joins its parent`)
 	end
 end
--- The 20 MVP parts in the design doc.
+-- The 20 MVP parts in the design doc, which are the Junk-Grade ones.
 for kind, count in { Cpu = 1, Structure = 4, Movement = 5, Joint = 2, Arm = 2, Weapon = 4, Utility = 2 } do
 	assert(kinds[kind] == count, `Expected {count} {kind} parts, got {kinds[kind]}`)
 end
