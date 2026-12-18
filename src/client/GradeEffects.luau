@@ -21,18 +21,22 @@ local LIGHT_CHARGE: { [string]: boolean } = { Scrap = true, Pulse = true }
 -- A charging gun needs this much room below it, and the effect sits a little above the ground. Both in studs.
 local CHARGE_ROOM, CHARGE_LIFT = 8, 0.2
 local FARTHEST_GROUND = 300
+-- Where the ground next to it is this much higher or lower, in studs, that part of the effect doesn't show.
+local MOST_STEP = 6
 local IMPACT_TIME = 0.8
 local FADE_STEPS = 8
 local FARTHEST_IMPACT = 1500
 -- Fast guns would fill the screen otherwise.
 local MOST_IMPACTS = 12
 
+-- `spots` has where each attachment of the effect belongs, counted from its middle. The end of the barrel isn't one.
+type ChargeEffect = { root: Attachment, spots: { [Attachment]: Vector3 }, shown: { [Instance]: boolean } }
 type Wake = { block: BasePart, strength: string, effect: Instance }
 
 local wakes: { [Model]: Wake } = {}
 local impacts = 0
 -- The guns that are charging, and the effect under each one that has ground below it.
-local charging: { [BasePart]: { mech: Model, effect: Attachment? } } = {}
+local charging: { [BasePart]: { mech: Model, effect: ChargeEffect? } } = {}
 
 local function template(folder: Instance, id: string, name: string): Instance?
 	local grade = folder:FindFirstChild(Grades.names[Parts.list[id].grade])
@@ -167,29 +171,63 @@ local function stopCharge(block: BasePart)
 	local charge = charging[block]
 	charging[block] = nil
 	if charge and charge.effect then
-		charge.effect:Destroy()
+		charge.effect.root:Destroy()
 	end
 end
 
 local function refreshCharge(mech: Model, block: BasePart)
-	if block:GetAttribute("Charging") ~= true or block.Parent ~= mech or mech:GetAttribute("Cloaked") == true then
+	local isHidden = mech:GetAttribute("Armed") ~= true or mech:GetAttribute("Cloaked") == true
+	if block:GetAttribute("Charging") ~= true or block.Parent ~= mech or isHidden then
 		stopCharge(block)
 	elseif not charging[block] then
 		charging[block] = { mech = mech, effect = nil }
 	end
 end
 
-local function addCharge(source: Instance): Attachment?
+local function addCharge(source: Instance): ChargeEffect?
 	local effect = source:Clone()
 	if not effect:IsA("Attachment") then
 		return nil
 	end
 	local isPhone = UserInputService.PreferredInput == Enum.PreferredInput.Touch
-	for _, item in effect:GetDescendants() do
-		switch(item, not isPhone or LIGHT_CHARGE[item.Name] == true)
-	end
+	local spots: { [Attachment]: Vector3 } = {}
+	local shown: { [Instance]: boolean } = {}
 	effect.Parent = workspace.Terrain
-	return effect
+	for _, item in effect:GetDescendants() do
+		if item:IsA("Attachment") and item.Name ~= "Muzzle" then
+			spots[item] = effect.WorldCFrame:PointToObjectSpace(item.WorldPosition)
+		elseif item:IsA("Beam") or item:IsA("ParticleEmitter") then
+			shown[item] = not isPhone or LIGHT_CHARGE[item.Name] == true
+		end
+	end
+	return { root = effect, spots = spots, shown = shown }
+end
+
+-- Sets every part of the effect on the ground below it, and hides the ones that have none close by.
+local function settle(effect: ChargeEffect, ground: Vector3, muzzle: Vector3, params: RaycastParams)
+	effect.root.WorldCFrame = CFrame.new(ground + Vector3.yAxis * CHARGE_LIFT)
+	local lost: { [Instance]: true } = {}
+	for spot, offset in effect.spots do
+		local above = ground + Vector3.new(offset.X, MOST_STEP, offset.Z)
+		local hit = workspace:Raycast(above, -Vector3.yAxis * 2 * MOST_STEP, params)
+		if hit then
+			spot.WorldPosition = hit.Position + Vector3.yAxis * (offset.Y + CHARGE_LIFT)
+		else
+			lost[spot] = true
+		end
+	end
+	local tip = effect.root:FindFirstChild("Muzzle")
+	if tip and tip:IsA("Attachment") then
+		tip.WorldPosition = muzzle
+	end
+	for item, isShown in effect.shown do
+		local isLost = item.Parent ~= nil and lost[item.Parent] == true
+		if item:IsA("Beam") then
+			local from, to = item.Attachment0, item.Attachment1
+			isLost = isLost or (from ~= nil and lost[from] == true) or (to ~= nil and lost[to] == true)
+		end
+		switch(item, isShown and not isLost)
+	end
 end
 
 -- Keeps the effect on the ground below the gun, and its beams on the end of the barrel.
@@ -205,7 +243,7 @@ local function moveCharges(folder: Instance)
 		local ground = workspace:Raycast(muzzle, -Vector3.yAxis * FARTHEST_GROUND, params)
 		if not ground or ground.Distance < CHARGE_ROOM or GuiService.ReducedMotionEnabled then
 			if charge.effect then
-				charge.effect:Destroy()
+				charge.effect.root:Destroy()
 				charge.effect = nil
 			end
 			continue
@@ -216,11 +254,7 @@ local function moveCharges(folder: Instance)
 		end
 		local effect = charge.effect
 		if effect then
-			effect.WorldCFrame = CFrame.new(ground.Position + Vector3.yAxis * CHARGE_LIFT)
-			local tip = effect:FindFirstChild("Muzzle")
-			if tip and tip:IsA("Attachment") then
-				tip.WorldPosition = muzzle
-			end
+			settle(effect, ground.Position, muzzle, params)
 		end
 	end
 end
@@ -249,14 +283,18 @@ function GradeEffects.start()
 			end
 		end
 		-- A cloak or a lost part can't wait for the next check.
-		local cloaked = mech:GetAttributeChangedSignal("Cloaked"):Connect(function()
-			refreshWake(folder, mech)
+		local function refreshCharges()
 			for _, block in mech:GetChildren() do
 				if block:IsA("BasePart") then
 					refreshCharge(mech, block)
 				end
 			end
+		end
+		local cloaked = mech:GetAttributeChangedSignal("Cloaked"):Connect(function()
+			refreshWake(folder, mech)
+			refreshCharges()
 		end)
+		table.insert(connections, mech:GetAttributeChangedSignal("Armed"):Connect(refreshCharges))
 		local lost = mech.ChildRemoved:Connect(function(block)
 			refreshWake(folder, mech)
 			if block:IsA("BasePart") then
