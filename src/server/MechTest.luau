@@ -69,6 +69,7 @@ function MechTest.run(yard: Model, extras: number)
 			root:SetNetworkOwner(player)
 			player.ReplicationFocus = root
 			MoveGuard.watch(mech)
+			mech:SetAttribute("Piloted", true)
 		end
 		player.CharacterAdded:Connect(drive)
 		if player.Character then

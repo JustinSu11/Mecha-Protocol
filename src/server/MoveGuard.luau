@@ -13,6 +13,10 @@ local watched: { [Model]: Watch } = {}
 
 RunService.Heartbeat:Connect(function(seconds)
 	for mech, watch in watched do
+		if not mech.Parent then
+			watched[mech] = nil
+			continue
+		end
 		watch.sinceCheck += seconds
 		local topSpeed = mech:GetAttribute("Speed")
 		local root = mech.PrimaryPart
@@ -31,14 +35,14 @@ RunService.Heartbeat:Connect(function(seconds)
 	end
 end)
 
+-- Call before the server moves a mech itself, such as on a lift.
+function MoveGuard.pause(mech: Model)
+	watched[mech] = nil
+end
+
 -- Call once the mech is in the world and its pilot can move it.
 -- Call it again after the server moves the mech itself.
 function MoveGuard.watch(mech: Model)
-	if not watched[mech] then
-		mech.Destroying:Once(function()
-			watched[mech] = nil
-		end)
-	end
 	watched[mech] = { allowance = SpeedLimit.new(), good = mech:GetPivot(), sinceCheck = 0 }
 end
 

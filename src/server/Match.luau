@@ -1,11 +1,13 @@
 --!strict
 -- Runs the match cycle on one hangar server: the break, the ready check, the launch and the fight.
--- Until squads and mechs exist, every player is a squad of one and their character is their mech.
+-- Until squads exist, every player is a squad of one.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ArenaLaunch = require(script.Parent.ArenaLaunch)
 local ArenaRotation = require(script.Parent.ArenaRotation)
+local Docks = require(script.Parent.Docks)
 local MatchClock = require(script.Parent.MatchClock)
+local MoveGuard = require(script.Parent.MoveGuard)
 local ReadyCheck = require(script.Parent.ReadyCheck)
 
 local Match = {}
@@ -15,22 +17,14 @@ local TICK = 0.25
 
 type Aboard = { airlock: Model, squad: Player }
 
-local function livingCharacter(player: Player): Model?
-	local character = player.Character
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if character and character.PrimaryPart and humanoid and humanoid.Health > 0 then
-		return character
-	end
-	return nil
-end
-
+-- Every piloted mech that stands in an airlock.
 local function findAboard(airlocks: { Model }): { Aboard }
 	local aboard: { Aboard } = {}
 	for _, player in Players:GetPlayers() do
-		local character = livingCharacter(player)
-		if character then
+		local mech = Docks.piloted(player)
+		if mech then
 			for _, airlock in airlocks do
-				if ArenaLaunch.isAboard(airlock, character) then
+				if ArenaLaunch.isAboard(airlock, mech) then
 					table.insert(aboard, { airlock = airlock, squad = player })
 				end
 			end
@@ -39,16 +33,19 @@ local function findAboard(airlocks: { Model }): { Aboard }
 	return aboard
 end
 
--- Puts a player back in the hangar with a fresh character.
-local function sendToHangar(player: Player)
-	task.spawn(function()
-		local ok, problem = pcall(function()
-			player:LoadCharacterAsync()
-		end)
-		if not ok then
-			warn(`Could not return a player to the hangar: {problem}`)
+-- Moves pilots on foot out of the airlocks, because the floor is about to drop.
+local function clearOnFoot(airlocks: { Model })
+	for _, player in Players:GetPlayers() do
+		local character = player.Character
+		if character and character.PrimaryPart and not Docks.piloted(player) then
+			for _, airlock in airlocks do
+				if ArenaLaunch.isAboard(airlock, character) then
+					Docks.bringHome(player)
+					break
+				end
+			end
 		end
-	end)
+	end
 end
 
 -- Runs forever. `needed` is the fewest ready squads that can start a match.
@@ -83,16 +80,19 @@ function Match.run(yard: Model, needed: number)
 		failed = false
 		local squads: { ArenaLaunch.Squad } = {}
 		for _, entry in findAboard(airlocks) do
-			local character = livingCharacter(entry.squad)
-			if claims[entry.airlock] == entry.squad and character then
-				fighters[entry.squad] = character
-				local rider: ArenaLaunch.Rider = { model = character, player = entry.squad }
+			local mech = Docks.piloted(entry.squad)
+			if claims[entry.airlock] == entry.squad and mech then
+				fighters[entry.squad] = mech
+				mech:SetAttribute("InMatch", true)
+				MoveGuard.pause(mech)
+				local rider: ArenaLaunch.Rider = { model = mech, player = entry.squad }
 				table.insert(squads, { airlock = entry.airlock, riders = { rider } })
 			else
 				-- Another squad holds this airlock, and its floor is about to drop.
-				sendToHangar(entry.squad)
+				Docks.dock(entry.squad)
 			end
 		end
+		clearOnFoot(airlocks)
 		task.spawn(function()
 			local ok, problem = pcall(ArenaLaunch.launch, yard, squads)
 			if ok then
@@ -105,9 +105,18 @@ function Match.run(yard: Model, needed: number)
 	end
 
 	local function returnFighters()
-		for player, character in fighters do
-			if player.Parent and player.Character == character then
-				sendToHangar(player)
+		for player, mech in fighters do
+			if Docks.piloted(player) == mech then
+				Docks.dock(player)
+			end
+		end
+	end
+
+	local function startFight()
+		for player, mech in fighters do
+			if Docks.piloted(player) == mech then
+				Docks.handOver(player, mech)
+				mech:SetAttribute("Armed", true)
 			end
 		end
 	end
@@ -125,8 +134,8 @@ function Match.run(yard: Model, needed: number)
 			isReady[squad] = true
 		end
 		local alive = 0
-		for player, character in fighters do
-			if player.Parent and livingCharacter(player) == character then
+		for player, mech in fighters do
+			if Docks.piloted(player) == mech then
 				alive += 1
 			end
 		end
@@ -148,6 +157,7 @@ function Match.run(yard: Model, needed: number)
 				startLaunch()
 			elseif entered == "Fight" then
 				launched = false
+				startFight()
 			elseif entered == "End" then
 				returnFighters()
 			elseif entered == "Break" then

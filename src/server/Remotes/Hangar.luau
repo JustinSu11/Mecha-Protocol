@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
 local MechLayout = require(ReplicatedStorage.Shared.MechLayout)
+local Docks = require(script.Parent.Parent.Docks)
 local PlayerData = require(script.Parent.Parent.PlayerData)
 
 local Hangar = {}
@@ -38,6 +39,9 @@ function Hangar.start()
 			return { "Please try again in a moment" }
 		end
 		last[player] = now
+		if not Docks.isDocked(player) then
+			return { "Your mech has to be in its dock" }
+		end
 		local build = BuildRules.read(raw)
 		if not build then
 			return { "That isn't a build" }
@@ -49,6 +53,7 @@ function Hangar.start()
 		end
 		if #problems == 0 then
 			data.builds[data.selected] = build
+			Docks.dock(player)
 		end
 		return problems
 	end

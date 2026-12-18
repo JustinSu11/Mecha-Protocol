@@ -51,6 +51,10 @@ function MechHealth.hit(target: Instance, amount: number)
 	if not mech or not mech:IsA("Model") or typeof(index) ~= "number" then
 		return
 	end
+	-- A stray shot from the arena can't hurt a mech in the hangar.
+	if mech:GetAttribute("Armed") ~= true then
+		return
+	end
 	local entry = entries[mech]
 	if not entry then
 		return

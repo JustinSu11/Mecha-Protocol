@@ -2,6 +2,7 @@
 -- A plain builder until the real screen is designed: pick a part, then tap a glowing ball to attach it.
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BuildEdit = require(Shared:WaitForChild("BuildEdit"))
@@ -254,14 +255,14 @@ function Builder.start()
 	gui.Name = "Builder"
 	gui.ResetOnSpawn = false
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-	local start = button(gui, "Build", 44)
-	start.Size = UDim2.fromOffset(110, 44)
-	start.AnchorPoint = Vector2.new(0, 0.5)
-	start.Position = UDim2.new(0, 10, 0.5, 0)
-	start.Activated:Connect(function()
-		start.Visible = false
+	ProximityPromptService.PromptTriggered:Connect(function(prompt)
+		if prompt.Name ~= "BuildPrompt" or prompt:GetAttribute("Owner") ~= Players.LocalPlayer.UserId then
+			return
+		end
+		-- Hides every prompt, so nobody plugs in with the builder open.
+		ProximityPromptService.Enabled = false
 		open(gui, load, save, function()
-			start.Visible = true
+			ProximityPromptService.Enabled = true
 		end)
 	end)
 end
