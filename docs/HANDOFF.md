@@ -15,7 +15,7 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 ### What I'm building, in order
 
 1. Anything your next playtest finds.
-2. The elevator, then the rest of the design doc's "left for later" list.
+2. The rest of the design doc's "left for later" list.
 
 ### How a server picks its level
 
@@ -51,12 +51,18 @@ Thank you, 60 FPS with 32 mechs is far better than I hoped. Everything you repor
 
 **6. Several crates at once:** with two or more crates of one kind, a second button opens up to 10 together. Please check that one crate falls with the best grade's color, that the whole result list can be read on the phone emulator, and that the server sends one alert for the best part.
 
-**7. Elevator:** `Workspace.SoloYard.Elevator` at Bay01 with a `BoardingZone` and two sliding doors works for me. Please make `BoardingZone` one invisible, anchored part that fills the inside of the cab, and name the doors `LeftDoor` and `RightDoor`.
+**7. Elevator:** the code is ready for your model at `Workspace.SoloYard.Elevator`. Without it, nothing changes. It needs three anchored parts, at any depth inside the model:
+
+- `BoardingZone`: one invisible part without collision that fills the inside of the cab.
+- `LeftDoor` and `RightDoor`: equally wide, side by side, placed **shut**. The code slides each one away from the other by its own width, so leave room in the walls.
+- If the elevator has to stand elsewhere in Duo or Trio, put another `Elevator` directly in that kit. It replaces the Solo one.
+
+Then please check in Studio: both other levels can be picked with a keyboard and on the phone emulator, the sign counts down from 10, stepping out in time works, and the doors shut. Studio can't teleport, so the ride should end with "Couldn't reach" and open doors. Say so if a door pushes a player through a wall.
 
 ### Waiting for a person
 
 - Whether archive uploads may get an ID in their saved record.
-- The Duo and Trio places, which have to be created in the game before the elevator works.
+- The Duo and Trio places. Once they exist, set `Level` on Workspace in each one, and put the IDs of all three places in `src/shared/GameConfig.luau` as `placeId`.
 - Robux prices for crates, parts and the reroll upgrade.
 - The Robux products themselves, which have to be created in Roblox's Creator Dashboard.
 

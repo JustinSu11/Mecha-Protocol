@@ -20,4 +20,26 @@ assert(trio.squadOf.C == 1 and trio.squadOf.D == 2)
 SquadRoster.leave(trio, "C")
 SquadRoster.leave(trio, "G")
 assert(SquadRoster.count(trio) == 1 and SquadRoster.join(trio, "H") == 1)
-print("ok: filling squads, staying together and leaving")
+
+-- A party that traveled together gets a squad with room for everyone.
+local duo: SquadRoster.Roster<string> = { size = 2, squadOf = {} }
+assert(SquadRoster.join(duo, "A") == 1)
+assert(SquadRoster.join(duo, "B", 2) == 2 and SquadRoster.join(duo, "D") == 1)
+assert(SquadRoster.join(duo, "C", 2, { "B" }) == 2, "The party was split")
+assert(SquadRoster.join(duo, "E", 3, { "B", "C" }) == 3, "A full squad took a third member")
+
+-- Riders are split into parties that fit the level they go to.
+local function sizes(roster: SquadRoster.Roster<string>, riders: { string }, size: number): string
+	local found: { string } = {}
+	for _, party in SquadRoster.parties(roster, riders, size) do
+		table.insert(found, table.concat(party))
+	end
+	table.sort(found)
+	return table.concat(found, " ")
+end
+assert(sizes(solo, { "A", "B" }, 2) == "AB", "Friends from Solo become a squad")
+local pairsOf: SquadRoster.Roster<string> = { size = 2, squadOf = { A = 1, B = 2, C = 1, D = 2, E = 3 } }
+local trios = sizes(pairsOf, { "E", "A", "B", "C", "D" }, 3)
+assert(trios == "ACE BD" or trios == "AC BDE", `A squad was split: {trios}`)
+assert(sizes(pairsOf, { "A", "C" }, 1) == "A C" and sizes(pairsOf, {}, 3) == "")
+print("ok: parties, filling squads, staying together and leaving")

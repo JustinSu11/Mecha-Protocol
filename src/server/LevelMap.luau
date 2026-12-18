@@ -54,12 +54,20 @@ function LevelMap.load(yard: Model, level: string)
 			kit:GetAttribute("SquadSize") == GameConfig.Levels[level].squadSize,
 			`The {level} kit has the wrong SquadSize`
 		)
+		-- A kit only has an elevator if it stands somewhere else than in Solo.
+		local elevator, oldElevator = kit:FindFirstChild("Elevator"), yard:FindFirstChild("Elevator")
 		for _, name in ATTRIBUTES do
 			yard:SetAttribute(name, kit:GetAttribute(name))
 		end
 		for _, move in moves do
 			move.old:Destroy()
 			move.piece.Parent = move.parent
+		end
+		if elevator then
+			if oldElevator then
+				oldElevator:Destroy()
+			end
+			elevator.Parent = yard
 		end
 		-- It would stick out into the smaller ring.
 		local start = workspace:FindFirstChild("WalkthroughStart")

@@ -1,5 +1,6 @@
 -- Constants that both the server and the client read.
-type Level = { squadSize: number, minReadySquads: number }
+-- `placeId` is the Roblox place that runs the level. The elevator only goes to levels that have one.
+type Level = { squadSize: number, minReadySquads: number, placeId: number? }
 
 local levels: { [string]: Level } = {
 	Solo = { squadSize = 1, minReadySquads = 8 },
