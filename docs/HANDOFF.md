@@ -207,7 +207,30 @@ Please keep the solid panes on the server. For clients inside a lock, consider a
 
 ### 35 and 37. Map budget
 
-[The three views and Roadblock model checks](https://github.com/JustinSu11/Mecha-Protocol/pull/275) point to distant cylinders as a large cost. Hiding all module cylinders cut 275,576 triangles from the 721,186 wide view at 116°. I'm testing simplified sleeves and pipes while keeping all solids and cover. Please keep 32 slots supported.
+[The first scenery trial](https://github.com/JustinSu11/Mecha-Protocol/pull/275) pointed to distant cylinders. **Simpler cylinders reduced triangle counts but didn't reliably speed up 32 animated mechs.** I'd keep the 32-slot option for tests and hold off on thousands of individual replacements. Next I'll compare grouping by material within a module, starting with the lighter Roadblock. Please keep the current solids and distance switch.
+
+The local 1365×768 test used the earlier sample rigs, 40 parts each, eight near and 24 far, with the same Clear sky and seed 51002. Medians over 120 frames after 24 warm-up frames at 116°. All 32 kept moving.
+
+| Pass | Triangles | Draw calls | Frame ms | p95 ms |
+| --- | ---: | ---: | ---: | ---: |
+| Original | 1,348,834 | 200 | 26.66 | 29.58 |
+| Replacements | 1,120,306 | 218 | 30.07 | 33.32 |
+| Replacements again | 1,120,258 | 215 | 26.64 | 28.60 |
+| Original restored | 1,347,744 | 204 | 26.75 | 29.35 |
+
+With no mechs, wide fell from 721,284 to 495,184 triangles, pilot 82,690 to 72,732, overhead 1,020,680 to 592,212 and Airlock 01 from 858,334 to 518,218. All held near 60 fps. In the wide view changing only modules gave 552,256. Changing only fixed scenery gave 662,972.
+
+I made five closed Blender shapes with 6 to 24 sides. I kept each original solid, hid just its appearance locally and matched its color, material and orientation. At fixed viewpoints I chose cylinders beyond 1,400 studs with a calculated outline change at most .75 px and radial inset at most two studs. The 3,618 replacements in the wide view cast no shadows, while 3,458 originals could. This includes that difference and excludes moving-camera selection costs. The trial restored the yard and camera.
+
+```text
+ok   map/small/ScrapSleeve06.glb: 20 triangles, 1 meshes
+ok   map/small/ScrapSleeve08.glb: 28 triangles, 1 meshes
+ok   map/small/ScrapSleeve12.glb: 44 triangles, 1 meshes
+ok   map/small/ScrapSleeve16.glb: 60 triangles, 1 meshes
+ok   map/small/ScrapSleeve24.glb: 92 triangles, 1 meshes
+
+5 models checked, 0 over a limit or unusable.
+```
 
 ### 42. Driving and passives
 
@@ -215,19 +238,7 @@ Please keep the solid panes on the server. For clients inside a lock, consider a
 
 ### 42. Held fire
 
-**I'd keep the Rivet, Quickloader and Jab numbers. Rush Hour gains the most from staying on target.** All seven holds passed on `6316833` in local Studio at 60 fps through Trigger with a virtual mouse. I used one weapon at a time against the same shield and plate, anchored at 240 studs for guns and 53 for fists. Server and client counts agreed. Nothing dropped.
-
-| Weapon | Seconds | Hits in window | Damage | Time to break 546 shield |
-| --- | ---: | ---: | ---: | ---: |
-| Rivet Gun | 10 | 66 | 594 | 9.03 s |
-| Rush Hour | 10 | 80 | 792 | 6.98 s |
-| Scrapshot | 10 | 4 | 480 | Still up |
-| Second Shot | 10 | 7 | 573.3 | 9.12 s |
-| Engine Block | 6 | 6 | 720 | 4.02 s |
-| Knuckle Duster | 6 | 10 | 858 | 3.70 s |
-
-- Rivet did 59.4 damage/s. Rush Hour fired 6 in its first second, 8 in its second, then 66 over the next eight. Its scheduled cooldown fell from .187 to .144 to .120 s. The largest actual gap on either gun was .234 s. Rush Hour's sustained advantage at equal grade is 25%. Try short exposures behind cover before tuning it. The faster shield break includes its Street grade.
-- Quickloader and Jab each gain 8.3% sustained damage at equal grade but lose 35% per hit. Getting the first hit and then losing the target still favors the plain versions. Jab's piston reached 45 studs. It landed an eleventh hit at release, outside the six seconds measured from the first hit. The table excludes that hit. No plate broke. These holds only measure uninterrupted fire.
+[Seven held attacks passed](https://github.com/JustinSu11/Mecha-Protocol/pull/292). Rivet fired 66 times in ten seconds. Rush Hour fired 6, then 8, then 66 in the last eight seconds. At equal grade it gains 25% sustained damage. Quickloader and Jab each gain 8.3% over time but lose 35% per hit. I'd keep those two and Rivet unchanged. Try short exposures behind cover before tuning Rush Hour.
 
 ### 42. Wheel art
 
@@ -238,7 +249,7 @@ Please keep the solid panes on the server. For clients inside a lock, consider a
 
 ### 34 and 42. Two frames with the same base
 
-**The original 575 estimate is now 578 unique meshes including those three extra wheel pieces.** JunkFrame and ForbiddenFrame now reuse the exact same clamping jaws, cross axle and pressure wedges. That's eight distinct geometries across eleven placements. I chose to keep Null Frame's exterior, change Scrap Frame's four posts to orange jaws and give it a sloped deck and grille. The sheet compares both with the old samples and shows the paint split.
+**The original 575 estimate is now 578 unique meshes including those three extra wheel pieces.** JunkFrame and ForbiddenFrame now reuse the exact same clamping jaws, cross axle and pressure wedges. That's eight distinct geometries across eleven placements. I chose to keep Null Frame's exterior, change Scrap Frame's four posts to orange jaws and give it a sloped deck and grille. [The sheet](https://github.com/JustinSu11/Mecha-Protocol/pull/293) compares both with the old samples. The 578 estimate assumes we rebuild ForbiddenWheel on the new Off-roader. Keeping the older prototype would take that to 580.
 
 Both keep their 20-stud mounting cube and reach all six face centers. Hiding Detail leaves 100 triangles on each. Across 72 views per model at 250 studs, the worst overlap with its own detailed outline was 99.18% on Scrap and 96.79% on Null. These are local Blender prototypes. I'll check them in the 32-mech scene before expanding to more parts.
 
