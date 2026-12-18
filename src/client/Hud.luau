@@ -10,6 +10,8 @@ local Hud = {}
 
 local REFRESH_EVERY = 0.2
 local ALERT_GAP = 8
+-- How long a weekly reward stays on screen, in seconds. Only time it can really be seen counts.
+local NEWS_FOR = 180
 
 local function number(source: Instance, name: string): number
 	local value = source:GetAttribute(name)
@@ -94,11 +96,20 @@ function Hud.start()
 		}
 	end
 
+	local news, newsSeen = "", 0
+	local function readNews(): string
+		local latest = player:GetAttribute("WeekNews")
+		if typeof(latest) == "string" and latest ~= news then
+			news, newsSeen = latest, 0
+		end
+		return if newsSeen < NEWS_FOR then news else ""
+	end
+
 	local function refresh()
 		local fighter = readFighter(player)
 		updateAlert(fighter ~= nil)
 		local phase, winner = state:GetAttribute("Phase"), state:GetAttribute("Winner")
-		local mates, news = player:GetAttribute("Squadmates"), player:GetAttribute("WeekNews")
+		local mates, shownNews = player:GetAttribute("Squadmates"), readNews()
 		label.Text = HudText.format({
 			phase = if typeof(phase) == "string" then phase else "",
 			timeLeft = number(state, "TimeLeft"),
@@ -112,13 +123,16 @@ function Hud.start()
 			earned = readEarned(),
 			bank = number(player, "Scrap"),
 			xp = number(player, "XP"),
-			news = if typeof(news) == "string" then news else "",
+			news = shownNews,
 		})
 		-- The builder turns prompts off while it is open. The first line has the time. The rest would cover the mech.
 		if not ProximityPromptService.Enabled or isInElevator(player) then
 			label.Text = HudText.firstLine(label.Text)
 		end
 		label.Visible = label.Text ~= ""
+		if shownNews ~= "" and string.find(label.Text, shownNews, 1, true) then
+			newsSeen += REFRESH_EVERY
+		end
 		local below = if label.Visible then label.AbsoluteSize.Y + ALERT_GAP else 0
 		alerts.Position = UDim2.new(0.5, 0, 0.02, below)
 	end

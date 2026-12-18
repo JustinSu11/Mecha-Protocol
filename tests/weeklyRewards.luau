@@ -24,12 +24,25 @@ local week = Archive.week(monday)
 assert(WeeklyRewards.lastWeek(monday) == week - 2, "Paid while scores were still coming in")
 assert(WeeklyRewards.lastWeek(monday + 600) == week - 1 and WeeklyRewards.lastWeek(monday + 6 * 86400) == week - 1)
 
-local function due(paid: number, scored: number?): string
-	return table.concat(WeeklyRewards.due(paid, scored, 100), " ")
+local function due(paid: number, ...: number): string
+	return table.concat(WeeklyRewards.due(paid, { ... }, 100), " ")
 end
-assert(due(99, 99) == "100" and due(0, nil) == "100")
+assert(due(99, 99) == "100" and due(0) == "100")
 assert(due(100, 100) == "" and due(100, 101) == "" and due(101, 90) == "", "Paid for a week twice")
 assert(due(80, 90) == "90 100", "A player who was away lost their reward")
 assert(due(99, 101) == "100", "Playing on after the reset lost the reward")
 assert(due(90, 90) == "100", "Paid again for the last week they scored in")
+assert(due(98, 99, 100) == "99 100", "Scoring in the new week lost the reward of the one before")
+assert(due(98, 100, 99, 97) == "99 100", "Paying a newer week first would skip the older one")
+
+-- The scored weeks survive storage, and older records only had the last one.
+local weeks = WeeklyRewards.addWeek(WeeklyRewards.addWeek({}, 99), 100)
+assert(table.concat(WeeklyRewards.addWeek(weeks, 100), " ") == "99 100", "A week was added twice")
+assert(table.concat(WeeklyRewards.readWeeks(weeks, 100), " ") == "99 100")
+assert(table.concat(WeeklyRewards.readWeeks(nil, 99), " ") == "99" and #WeeklyRewards.readWeeks(nil, nil) == 0)
+assert(#WeeklyRewards.readWeeks({ "x", 1.5 }, 99) == 0)
+for later = 101, 110 do
+	weeks = WeeklyRewards.addWeek(weeks, later)
+end
+assert(table.concat(weeks, " ") == "106 107 108 109 110", "The list kept growing")
 print("ok: places, titles, settled weeks, long breaks and no double pay")

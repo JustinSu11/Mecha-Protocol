@@ -10,15 +10,11 @@ local WeeklyPayout = {}
 
 -- Also looks again for players who stay through the reset, and after a failure.
 local CHECK_EVERY = 300
-local NEWS_FOR = 180
 
+-- The player's HUD shows it until they had time to read it. Two weeks can be paid at once.
 local function tell(player: Player, news: string)
-	player:SetAttribute("WeekNews", news)
-	task.delay(NEWS_FOR, function()
-		if player:GetAttribute("WeekNews") == news then
-			player:SetAttribute("WeekNews", nil)
-		end
-	end)
+	local before = player:GetAttribute("WeekNews")
+	player:SetAttribute("WeekNews", if typeof(before) == "string" then `{before}\n{news}` else news)
 end
 
 -- Throws when a data store call fails. Weeks that weren't reached stay unpaid, so the next check tries them again.
@@ -29,7 +25,7 @@ local function check(player: Player)
 	end
 	local last = WeeklyRewards.lastWeek(os.time())
 	if save.paidWeek < last then
-		for _, week in WeeklyRewards.due(save.paidWeek, Showcase.lastScored(player.UserId), last) do
+		for _, week in WeeklyRewards.due(save.paidWeek, Showcase.scoredWeeks(player.UserId), last) do
 			local place = Showcase.placeIn(week, player.UserId)
 			local reward = if place then WeeklyRewards.forPlace(place) else nil
 			if PlayerData.payWeek(player, week, reward) and place and reward then
