@@ -11,7 +11,7 @@ local MechStats = {}
 -- Speed is in studs per second and turnRate in radians per second.
 -- Push is the extra speed from firing every thruster, in the mech's own directions. Spin is how fast they turn it,
 -- in radians per second, and negative is clockwise seen from above.
--- Jump is how fast thrusters that push up throw the mech off the ground, in studs per second.
+-- Jump is how fast a Spring or thrusters that push up throw the mech off the ground, in studs per second.
 -- Fly is how fast those thrusters lift it for as long as they fire, in studs per second.
 -- Climb is the share of its speed it keeps on a 45 degree slope.
 -- Hold is how hard it holds its course. At 1 it speeds up, stops and resists a push at the normal rate.
@@ -126,9 +126,15 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 		feetLow = low,
 		feetHigh = high,
 	}
+	if Passives.count(build, "Spring", attached) > 0 then
+		stats.jump = math.max(stats.jump, Passives.SPRING_JUMP)
+	end
 	if carry > 0 then
 		stats.speed = speed * math.clamp(carry / weight, SLOWEST_LOAD, 1)
 		stats.turnRate = math.min(stats.speed / spread, MAX_TURN_RATE)
+		if Passives.count(build, "Balance", attached) > 0 then
+			stats.turnRate *= Passives.BALANCE_TURN
+		end
 		stats.heft = math.clamp(math.sqrt(weight / carry / USUAL_LOAD), LEAST_HEFT, MOST_HEFT)
 		stats.feetLow, stats.feetHigh = MechLayout.bounds(feet, feetSpots)
 	end

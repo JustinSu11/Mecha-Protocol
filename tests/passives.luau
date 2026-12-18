@@ -35,4 +35,7 @@ assert(#lines == 1 and string.find(lines[1], "More copies add nothing", 1, true)
 assert(Passives.canCloak(nil) and Passives.canCloak(20) and not Passives.canCloak(19.9))
 assert(Passives.brace(60) == 0.8 and Passives.brace(20) == 1 and Passives.brace(-60) == 1)
 assert(Passives.overpressure(nil) == 1.15 and Passives.overpressure(5) == 1.15 and Passives.overpressure(4.9) == 1)
+-- Only thrusters get a mech past its own speed, and digging in takes 2 seconds without moving.
+assert(Passives.ramjet(90, 60) == 1.1 and Passives.ramjet(60, 60) == 1 and Passives.ramjet(0, 60) == 1)
+assert(Passives.digIn(2) == 0.9 and Passives.digIn(1.9) == 1)
 print("ok: one passive per part, no stacking, cloak, brace and overpressure")

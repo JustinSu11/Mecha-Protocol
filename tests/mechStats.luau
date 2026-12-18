@@ -128,4 +128,20 @@ assert(math.abs(1 / MechStats.of(tracks).hold - 0.7) < 1e-6)
 assert(MechStats.of(tracks, { true, true, false }).hold == MechStats.of(tracks).hold)
 assert(MechStats.of(tracks, { true, false, false }).hold == 1)
 
+-- A spring hops about 15 studs without thrusters, but doesn't fly. It goes away with its leg.
+local springs: BuildRules.Build = {
+	{ id = "JunkCpu" },
+	{ id = "StreetLeg", parent = 1, snap = 2 },
+	{ id = "JunkLeg", parent = 1, snap = 3 },
+	{ id = "StreetBeam", parent = 1, snap = 4 },
+}
+local springy = MechStats.of(springs)
+assert(math.abs(springy.jump ^ 2 / (2 * 196.2) - 15) < 0.5 and springy.fly == 0)
+assert(MechStats.of(springs, { true, false, true, true }).jump == 0, "A lost spring still hops")
+
+-- A balanced beam turns the mech 10% faster while it is on.
+local unbalanced = MechStats.of(springs, { true, true, true, false })
+local plain = table.clone(springs)
+plain[4] = { id = "JunkBeam", parent = 1, snap = 4 }
+assert(math.abs(springy.turnRate / MechStats.of(plain).turnRate - 1.1) < 1e-6 and unbalanced.turnRate > 0)
 print("ok: drift, anchor, thrusters, spinning, speed, weight, turning, lost movement parts and the load test mech")

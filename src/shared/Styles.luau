@@ -33,7 +33,7 @@ local list: { [string]: Set } = {
 				pays = "20% slower",
 				times = { carry = 1.35, health = 1.15, speed = 0.8 },
 			},
-			{ name = "Springer" },
+			{ name = "Springer", pays = "15% less health", passive = "Spring", times = { health = 0.85 } },
 		},
 	},
 	SpiderLeg = {
@@ -52,7 +52,7 @@ local list: { [string]: Set } = {
 				pays = "15% slower",
 				times = { carry = 1.3, speed = 0.85 },
 			},
-			{ name = "Digger" },
+			{ name = "Digger", pays = "10% slower", passive = "Dig in", times = { speed = 0.9 } },
 		},
 	},
 	Wheel = {
@@ -91,7 +91,7 @@ local list: { [string]: Set } = {
 				pays = "20% slower",
 				times = { health = 1.3, speed = 0.8 },
 			},
-			{ name = "Crusher" },
+			{ name = "Crusher", pays = "15% less health", passive = "Crush", times = { health = 0.85 } },
 		},
 	},
 	HoverPad = {
@@ -227,7 +227,7 @@ local list: { [string]: Set } = {
 				pays = "25% less health",
 				times = { weight = 0.65, health = 0.75 },
 			},
-			{ name = "Crumple" },
+			{ name = "Crumple", pays = "10% less health", passive = "Crumple zone", times = { health = 0.9 } },
 		},
 	},
 	Plate = {
@@ -274,7 +274,7 @@ local list: { [string]: Set } = {
 				pays = "25% less health",
 				times = { weight = 0.65, health = 0.75 },
 			},
-			{ name = "Balanced" },
+			{ name = "Balanced", pays = "10% less health", passive = "Balance", times = { health = 0.9 } },
 		},
 	},
 	Hinge = {
@@ -377,7 +377,7 @@ local list: { [string]: Set } = {
 				pays = "15% less thrust",
 				times = { weight = 0.6, thrust = 0.85 },
 			},
-			{ name = "Ramjet" },
+			{ name = "Ramjet", pays = "15% less thrust", passive = "Ramjet", times = { thrust = 0.85 } },
 		},
 	},
 	HoverStabilizer = {

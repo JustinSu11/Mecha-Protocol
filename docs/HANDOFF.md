@@ -15,7 +15,7 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 ### What I'm building, in order
 
 1. Anything your next playtest finds.
-2. The ten new passives of the [part roster](DESIGN.md#the-part-roster), movement and weapons before the rest. The styles' stats are in the code, and the six older passives now belong to one style each. Until its passive is built, a style that needs a new one plays like the plain one. In your next playtest, please check that a Racing Slick feels faster than a Bald Tire, that Block Party and Wallbreaker charge and shake the ground like the World-Breaker (their grades may have no `Charge` effect yet, and then only the shaking shows), and that a Microwave shield no longer comes back after it breaks.
+2. The last four passives of the [part roster](DESIGN.md#the-part-roster): Spin-up, Shred, Overclock and Follow-through. The styles' stats are in the code, and twelve passives work, each on one style. Until its passive is built, a style that needs a new one plays like the plain one. In your next playtest, please check that a Racing Slick feels faster than a Bald Tire, that Block Party and Wallbreaker charge and shake the ground like the World-Breaker (their grades may have no `Charge` effect yet, and then only the shaking shows), that a Microwave shield no longer comes back after it breaks, and that a mech with one Lift Leg and no thrusters hops about 15 studs with the boost key and lands cleanly.
 3. The rest of the design doc's "left for later" list.
 
 Justin asked for a better building mode, with Robocraft's as a reference, and a much better UI. The new build mode is item 32. The new screens passed.

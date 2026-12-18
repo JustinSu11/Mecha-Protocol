@@ -83,7 +83,7 @@ type Remotes = { load: RemoteFunction, save: RemoteFunction, saveSchemes: Remote
 -- A mouse button or a finger held down. A finger is told apart from the others by its own input.
 type Press = { kind: Enum.UserInputType, input: InputObject, travel: number, last: Vector2, isDrag: boolean }
 
--- What the thrusters will do, so nobody spins by accident.
+-- What the boost key will do, so nobody spins by accident.
 local function describeThrust(build: BuildRules.Build): string?
 	local stats = MechStats.of(build)
 	local x, z = math.round(stats.push.x), math.round(stats.push.z)
@@ -96,12 +96,14 @@ local function describeThrust(build: BuildRules.Build): string?
 	end
 	if stats.jump > 0 then
 		table.insert(effects, `jump {math.round(stats.jump ^ 2 / (2 * workspace.Gravity))} studs`)
+	end
+	if stats.fly > 0 then
 		table.insert(effects, `fly up {math.max(math.round(stats.fly), 1)}`)
 	end
 	if stats.spin ~= 0 then
 		table.insert(effects, `spin {if stats.spin < 0 then "clockwise" else "counterclockwise"}`)
 	end
-	return if #effects > 0 then "Thrusters " .. table.concat(effects, ", ") else nil
+	return if #effects > 0 then "Boost: " .. table.concat(effects, ", ") else nil
 end
 
 -- The player's level and feats, as the server shows them.

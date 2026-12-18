@@ -21,14 +21,16 @@ assert(struck > 120 and near(striker, struck * 0.1), "A blade hits hardest and t
 
 -- Only a part that moves in counts as striking. When both charge, both do.
 local leg, ram = Parts.list.JunkLeg, Parts.list.JunkRamPlate
-local toRam, toLeg = Damage.clash(ram, leg, 60, 0)
+local toRam, toLeg = Damage.clash(ram, leg, 60, 0, 1, 1)
 assert(near(toRam, 12) and near(toLeg, 120), "A charge into a standing mech")
-toRam, toLeg = Damage.clash(ram, leg, 30, 30)
+toRam, toLeg = Damage.clash(ram, leg, 30, 30, 1, 1)
 assert(near(toRam, 12 + 80) and near(toLeg, 120 + 24), "Two mechs charging each other")
-toRam, toLeg = Damage.clash(ram, leg, 60, -50)
+toRam, toLeg = Damage.clash(ram, leg, 60, -50, 1, 1)
 assert(toRam == 0 and toLeg == 0, "Catching up slowly with a fleeing mech is a free bump")
-toRam, toLeg = Damage.clash(ram, leg, 15, 15)
+toRam, toLeg = Damage.clash(ram, leg, 15, 15, 1, 1)
 assert(toRam == 0 and toLeg == 0, "Two slow mechs bumping")
+toRam, toLeg = Damage.clash(ram, leg, 60, 0, 1.1, 2)
+assert(near(toLeg, 132) and near(toRam, 12), "A mech that deals more doesn't hurt itself more")
 
 -- A part breaks only when its health runs out.
 local state = Damage.new(StarterKit.build)

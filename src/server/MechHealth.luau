@@ -20,12 +20,17 @@ type Entry = {
 	exploded: () -> (),
 	hitAt: number,
 	cloakedAt: number?,
+	-- When it last moved, for Dig in.
+	movedAt: number,
 	-- Goes up with every new fight, so a shield that broke in the last one doesn't come back in this one.
 	fight: number,
 }
 
 -- Seconds that broken parts stay on the ground.
 local WRECK_TIME = 6
+-- A mech slower than this stands still, in studs per second, and how often to check, in seconds.
+local STILL_SPEED = 3
+local STILL_CHECK = 0.1
 
 local entries: { [Model]: Entry } = {}
 
@@ -44,7 +49,15 @@ function MechHealth.add(mech: Model, build: BuildRules.Build, exploded: () -> ()
 		end
 	end
 	local state = Damage.new(build)
-	entries[mech] = { state = state, blocks = blocks, exploded = exploded, hitAt = 0, cloakedAt = nil, fight = 0 }
+	entries[mech] = {
+		state = state,
+		blocks = blocks,
+		exploded = exploded,
+		hitAt = 0,
+		cloakedAt = nil,
+		movedAt = os.clock(),
+		fight = 0,
+	}
 	mech:SetAttribute("Power", state.power)
 	mech:SetAttribute("PowerLeft", 1)
 	showShield(mech, state)
@@ -159,6 +172,9 @@ function MechHealth.hit(target: Instance, amount: number, attacker: Model, means
 		return
 	end
 	local state = entry.state
+	if MechHealth.hasPassive(mech, "Dig in") then
+		amount *= Passives.digIn(os.clock() - entry.movedAt)
+	end
 	local result = Damage.hit(state, index, amount)
 	if result.dealt > 0 then
 		entry.hitAt = os.clock()
@@ -188,5 +204,17 @@ function MechHealth.hit(target: Instance, amount: number, attacker: Model, means
 		cloak(mech, entry)
 	end
 end
+
+task.spawn(function()
+	while true do
+		for mech, entry in entries do
+			local root = mech.PrimaryPart
+			if root and root.AssemblyLinearVelocity.Magnitude > STILL_SPEED then
+				entry.movedAt = os.clock()
+			end
+		end
+		task.wait(STILL_CHECK)
+	end
+end)
 
 return MechHealth
