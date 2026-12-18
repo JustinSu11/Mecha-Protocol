@@ -7,6 +7,7 @@ local BuilderLayout = require(Shared:WaitForChild("BuilderLayout"))
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local BuildSummary = require(Shared:WaitForChild("BuildSummary"))
 local Grades = require(Shared:WaitForChild("Grades"))
+local GridFit = require(Shared:WaitForChild("GridFit"))
 local Inventory = require(Shared:WaitForChild("Inventory"))
 local PartInfo = require(Shared:WaitForChild("PartInfo"))
 local Parts = require(Shared:WaitForChild("Parts"))
@@ -75,6 +76,8 @@ local TABS: { { name: string, kind: Parts.Kind? } } = {
 -- Two lines of tabs.
 local TABS_HEIGHT = 60
 local CARD_HEIGHT = 62
+-- Between the tiles of a grid, and around the tools.
+local CELL_GAP = 4
 local NUMBERS = { "HEALTH", "WEIGHT", "SPEED", "TURNING", "FIREPOWER", "SHIELD" }
 
 local function place(item: GuiObject, rect: BuilderLayout.Rect?)
@@ -104,15 +107,15 @@ end
 
 local function evenGrid(parent: Instance): UIGridLayout
 	local grid = Instance.new("UIGridLayout")
-	grid.CellPadding = UDim2.fromOffset(4, 4)
+	grid.CellPadding = UDim2.fromOffset(CELL_GAP, CELL_GAP)
 	grid.SortOrder = Enum.SortOrder.LayoutOrder
 	grid.Parent = parent
 	return grid
 end
 
--- Splits a grid's box evenly into `perRow` columns and `rows` lines.
-local function splitEvenly(grid: UIGridLayout, perRow: number, rows: number)
-	grid.CellSize = UDim2.new(1 / perRow, -4 * (perRow - 1) / perRow, 1 / rows, -4 * (rows - 1) / rows)
+-- Splits a box of this many pixels evenly into `perRow` columns and `rows` lines.
+local function splitEvenly(grid: UIGridLayout, perRow: number, rows: number, width: number, height: number)
+	grid.CellSize = UDim2.fromOffset(GridFit.cell(width, perRow, CELL_GAP), GridFit.cell(height, rows, CELL_GAP))
 end
 
 -- Buttons report who pressed them and how often, which the builder doesn't need.
@@ -132,7 +135,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	-- The tools.
 	local toolbar = Ui.panel(root)
 	toolbar.Active = true
-	Ui.pad(toolbar, 4)
+	Ui.pad(toolbar, CELL_GAP)
 	local toolGrid = evenGrid(toolbar)
 	local partsButton = tile(toolbar, "PARTS", 1, 16)
 	local toolButtons: { [Tool]: TextButton } = {
@@ -204,7 +207,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	tabs.Position = UDim2.fromOffset(6, 6)
 	tabs.Size = UDim2.new(1, -12, 0, TABS_HEIGHT)
 	tabs.Parent = inventory
-	splitEvenly(evenGrid(tabs), 4, 2)
+	local tabGrid = evenGrid(tabs)
 	local tabButtons: { TextButton } = {}
 	for at, tab in TABS do
 		local button = tile(tabs, tab.name, at, 14)
@@ -447,7 +450,14 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		place(hotbar, layout.hotbar)
 		partsButton.Visible = compact
 		local toolCount = BuilderLayout.TOOLS + (if compact then 1 else 0)
-		splitEvenly(toolGrid, math.ceil(toolCount / layout.toolRows), layout.toolRows)
+		local bar = layout.toolbar
+		local perRow = math.ceil(toolCount / layout.toolRows)
+		splitEvenly(toolGrid, perRow, layout.toolRows, bar.w - 2 * CELL_GAP, bar.h - 2 * CELL_GAP)
+		if layout.inventory then
+			splitEvenly(tabGrid, 4, 2, layout.inventory.w - 12, TABS_HEIGHT)
+		end
+		-- The same button opens and closes the drawer.
+		partsButton.Text = if layout.inventory then "HIDE PANEL" else "PARTS"
 		-- On one line, saving and leaving go last. On two, they end the first line.
 		saveButton.LayoutOrder = if layout.toolRows == 1 then 13 else 5
 		exitButton.LayoutOrder = if layout.toolRows == 1 then 14 else 6

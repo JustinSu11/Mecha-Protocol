@@ -5,8 +5,7 @@ local BuilderLayout = {}
 
 export type Rect = { x: number, y: number, w: number, h: number }
 -- `chip` is the one-line summary that phones show instead of the stats panel. `inventory`, `stats` and `hotbar`
--- are missing while hidden. `shiftX` and `shiftY` say where the middle of the free area is, as a share of the screen
--- away from its middle: right and up are positive.
+-- are missing while hidden. `free` is the room no panel takes, where the mech goes.
 -- `toolRows` is how many lines the tool buttons take, so each stays wide enough to press.
 export type Layout = {
 	compact: boolean,
@@ -19,12 +18,16 @@ export type Layout = {
 	hotbar: Rect?,
 	slot: number,
 	columns: number,
-	shiftX: number,
-	shiftY: number,
+	free: Rect,
 }
+-- The free room as the camera sees it, as shares of its view. `shiftX` and `shiftY` are how far its middle is from the
+-- middle of the view: right and up are positive.
+export type Frame = { shiftX: number, shiftY: number, wide: number, tall: number }
 export type Drawer = "Parts" | "Stats"
 
 local GAP = 8
+-- The line of help on a phone, which often takes two lines there.
+local HINT = 44
 local SIDE = 248
 local SLOTS = 9
 -- The narrowest a part card may be.
@@ -45,9 +48,9 @@ end
 -- `drawer` is the drawer a phone has open. Big screens ignore it.
 function BuilderLayout.of(width: number, height: number, drawer: Drawer?): Layout
 	-- The match timer keeps its line at the top of the screen, in the middle.
-	local timer = math.ceil(height * 0.02) + 28
+	local under = math.ceil(height * 0.02)
 	if width >= 1000 and height >= 520 then
-		local bar = 44
+		local bar, timer = 44, under + 36
 		local inventory = { x = GAP, y = GAP, w = SIDE, h = height - 2 * GAP }
 		local stats = { x = width - GAP - SIDE, y = GAP, w = SIDE, h = height - 2 * GAP }
 		local left, room = SIDE + 2 * GAP, width - 2 * SIDE - 4 * GAP
@@ -56,24 +59,24 @@ function BuilderLayout.of(width: number, height: number, drawer: Drawer?): Layou
 		local rows = rowsFor(room, BuilderLayout.TOOLS)
 		-- On a very wide screen the buttons stay together instead of stretching.
 		local toolWidth = math.min(room, BuilderLayout.TOOLS * 96)
+		local top, bottom = timer + rows * bar + GAP, height - GAP - slot - 32
 		return {
 			compact = false,
 			toolbar = { x = left + (room - toolWidth) // 2, y = timer, w = toolWidth, h = rows * bar },
 			toolRows = rows,
-			hint = { x = left, y = height - GAP - slot - 32, w = room, h = 24 },
+			hint = { x = left, y = bottom, w = room, h = 24 },
 			inventory = inventory,
 			stats = stats,
 			hotbar = { x = left + (room - barWidth) // 2, y = height - GAP - slot, w = barWidth, h = slot },
 			slot = slot,
 			columns = columnsFor(SIDE),
-			shiftX = 0,
-			shiftY = 0,
+			free = { x = left, y = top, w = room, h = bottom - GAP - top },
 		}
 	end
 
 	-- Phones: the tools and the summary, then the mech below them. On its side a phone is short, so the two share a
 	-- line there.
-	local bar = 38
+	local bar, timer = 38, under + 28
 	local upright = height > width
 	local tools = if upright then width - 2 * GAP else math.floor((width - 3 * GAP) * 0.6)
 	local rows = rowsFor(tools, BuilderLayout.TOOLS + 1)
@@ -86,11 +89,10 @@ function BuilderLayout.of(width: number, height: number, drawer: Drawer?): Layou
 		toolbar = { x = GAP, y = timer, w = tools, h = rows * bar },
 		toolRows = rows,
 		chip = chip,
-		hint = { x = GAP, y = top, w = width - 2 * GAP, h = 24 },
+		hint = { x = GAP, y = top, w = width - 2 * GAP, h = HINT },
 		slot = 0,
 		columns = 1,
-		shiftX = 0,
-		shiftY = -top / height / 2,
+		free = { x = GAP, y = top + HINT, w = width - 2 * GAP, h = height - GAP - top - HINT },
 	}
 	if not drawer then
 		return layout
@@ -100,14 +102,14 @@ function BuilderLayout.of(width: number, height: number, drawer: Drawer?): Layou
 		-- A sheet across the bottom.
 		local tall = math.floor(height * 0.42)
 		sheet = { x = GAP, y = height - GAP - tall, w = width - 2 * GAP, h = tall }
-		layout.shiftY = 0.5 - (top + sheet.y) / 2 / height
+		layout.free.h = sheet.y - GAP - layout.free.y
 	else
 		-- A sheet down the left.
 		local wide = math.floor(width * 0.42)
 		sheet = { x = GAP, y = top, w = wide, h = height - top - GAP }
-		local free = wide + 2 * GAP
-		layout.hint = { x = free, y = top, w = width - free - GAP, h = 24 }
-		layout.shiftX = (free + width) / 2 / width - 0.5
+		local left = wide + 2 * GAP
+		layout.hint = { x = left, y = top, w = width - left - GAP, h = HINT }
+		layout.free.x, layout.free.w = left, layout.hint.w
 	end
 	if drawer == "Parts" then
 		layout.inventory = sheet
@@ -116,6 +118,24 @@ function BuilderLayout.of(width: number, height: number, drawer: Drawer?): Layou
 	end
 	layout.columns = columnsFor(sheet.w)
 	return layout
+end
+
+-- Panels are measured from below the top bar, and the camera's view from the very top. `insetX` and `insetY` are the
+-- difference, and `width` and `height` the size of the view.
+function BuilderLayout.frame(free: Rect, insetX: number, insetY: number, width: number, height: number): Frame
+	return {
+		shiftX = (insetX + free.x + free.w / 2) / width - 0.5,
+		shiftY = 0.5 - (insetY + free.y + free.h / 2) / height,
+		wide = free.w / width,
+		tall = free.h / height,
+	}
+end
+
+-- How far the camera has to be for a ball of this radius to fit in the free room. `slope` is the tangent of half the
+-- camera's angle from top to bottom, and `aspect` the width of the view for each unit of height.
+function BuilderLayout.distance(radius: number, slope: number, aspect: number, frame: Frame): number
+	local half = math.max(slope * math.min(frame.tall, frame.wide * aspect), 0.01)
+	return radius / math.sin(math.atan(half))
 end
 
 return BuilderLayout

@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local AlertBanner = require(script.Parent:WaitForChild("AlertBanner"))
+local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
@@ -91,7 +92,8 @@ local function isInElevator(player: Player): boolean
 end
 
 -- The plate at the top of the screen: one label for every line, and a bar under the lines that have one.
-type Slot = { label: TextLabel, limit: UISizeConstraint, bar: Ui.Bar, mark: Frame }
+-- `measured` is the text that `width` belongs to.
+type Slot = { label: TextLabel, bar: Ui.Bar, mark: Frame, measured: string, width: number }
 type Plate = {
 	frame: Frame,
 	-- Shows these lines. With `isSmall`, for phones, everything is a little tighter. Lines wider than `most` wrap.
@@ -133,8 +135,7 @@ local function createPlate(parent: Instance): Plate
 		local label = Ui.label(frame, "", BODY_SIZE, Ui.fonts.strong)
 		label.AutomaticSize = Enum.AutomaticSize.XY
 		label.LayoutOrder = at * 2
-		local limit = Instance.new("UISizeConstraint")
-		limit.Parent = label
+		label.TextWrapped = false
 		local bar = Ui.bar(frame, Ui.colors.rust)
 		bar.frame.LayoutOrder = at * 2 + 1
 		local mark = Instance.new("Frame")
@@ -144,7 +145,7 @@ local function createPlate(parent: Instance): Plate
 		mark.BorderSizePixel = 0
 		mark.ZIndex = 2
 		mark.Parent = bar.frame
-		local made: Slot = { label = label, limit = limit, bar = bar, mark = mark }
+		local made: Slot = { label = label, bar = bar, mark = mark, measured = "", width = 0 }
 		slots[at] = made
 		return made
 	end
@@ -167,14 +168,22 @@ local function createPlate(parent: Instance): Plate
 			for at, line in lines do
 				local made = slot(at)
 				local color = TONES[line.tone]
-				made.limit.MaxSize = Vector2.new(most, math.huge)
-				made.label.TextWrapped = most < math.huge
 				made.label.Text = if at == 1 then string.upper(line.text) else line.text
 				made.label.TextColor3 = color
 				made.label.TextSize = if at > 1 then BODY_SIZE elseif isSmall then SMALL_HEAD_SIZE else HEAD_SIZE
 				-- The heading's own type is tall, and a phone on its side has no height to spare.
 				made.label.FontFace = if at == 1 and not isSmall then Ui.fonts.title else Ui.fonts.strong
 				made.label.Visible = true
+				if most < math.huge and made.measured ~= made.label.Text then
+					local text = made.label.Text
+					made.width = Ui.textWidth(text, made.label.FontFace, made.label.TextSize) or 0
+					made.measured = text
+				end
+				-- A line that is too long gets all the width there is, so it wraps between words and not inside them.
+				local isLong = most < math.huge and made.width > most
+				made.label.TextWrapped = isLong
+				made.label.AutomaticSize = if isLong then Enum.AutomaticSize.Y else Enum.AutomaticSize.XY
+				made.label.Size = UDim2.fromOffset(if isLong then most else 0, 0)
 				local share = line.bar
 				made.bar.frame.Visible = share ~= nil
 				if share then
@@ -259,8 +268,9 @@ function Hud.start()
 		local phase, winner = state:GetAttribute("Phase"), state:GetAttribute("Winner")
 		local isShort = screen.Y < SMALL
 		local isTight = (isNarrow or isShort) and isPracticing(player)
+		local isOpening = CrateScene.isPlaying()
 		-- The match results leave no room for an alert above the crosshair.
-		updateAlert(fighter ~= nil, inElevator or (isTight and phase == "End"), screen)
+		updateAlert(fighter ~= nil, inElevator or isOpening or (isTight and phase == "End"), screen)
 		local mates, shownNews = player:GetAttribute("Squadmates"), if isTight then "" else readNews()
 		local winners = if typeof(winner) == "string" then winner else ""
 		local shown: HudText.State = {
@@ -291,6 +301,9 @@ function Hud.start()
 		-- A window fills a phone. On bigger screens the first line fits above it.
 		if HangarMenu.isOpen() or Tablet.isOpen() then
 			lines = if isNarrow or isShort then {} else { lines[1] }
+		end
+		if isOpening then
+			lines = {}
 		end
 		plate.show(lines, isNarrow or isShort, if isNarrow then screen.X - LINE_MARGIN else math.huge)
 		-- A whole fight's worth of lines would reach the crosshair of a phone on its side.

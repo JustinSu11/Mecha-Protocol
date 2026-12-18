@@ -413,7 +413,7 @@ Justin asked on 2026-12-18 for a build mode that works like Robocraft's: pick a 
 - **Quick slots** along the bottom hold the last nine parts picked.
 - **The mech** on the right: Power and bracket, READY or NOT READY, six checks (CPU, movement, weapon, size, parts and owned copies) and the mech's health, weight, speed, turning, firepower and shield. Everything updates with each change, and a failed check says exactly what is missing.
 - **Tools** along the top: build, remove, paint, mirror, rotate, undo, redo, center, archive, save and exit.
-- On a phone, the parts and the mech's numbers are drawers that slide away, so the mech stays in view. Every tool is a button.
+- On a phone, the parts and the mech's numbers are drawers that slide away. The camera keeps the whole mech in the room the panels leave, so it stays in view. Every tool is a button.
 - Leaving with unsaved changes asks first: save and leave, leave without saving, or keep building.
 - Painting works as before, inside the same screen: pick a piece, a color and a finish, then click parts, or paint every part at once.
 

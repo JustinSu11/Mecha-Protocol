@@ -400,6 +400,10 @@ end
 
 -- Adds a fight's score to this week's board, and keeps the build that earned it.
 function Showcase.record(player: Player, score: number, build: BuildRules.Build)
+	-- The made-up players of a Studio test have negative IDs, and stay off the real board.
+	if player.UserId <= 0 then
+		return
+	end
 	local week, endedAt = Archive.week(os.time()), os.clock()
 	DataStoreService:GetOrderedDataStore(`Board_{week}`):IncrementAsync(tostring(player.UserId), score)
 	local function note()

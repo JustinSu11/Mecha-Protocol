@@ -35,9 +35,8 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 **2. Test real saving in Studio.** Justin said on 2026-12-18 that no separate test account is needed, because you can test in Studio. Danny already approved temporary save testing. If Danny only meant that with a test account, show them this line first.
 
-- **Use simulated players for it.** As far as I know, the players in a Studio test with a server and clients get made-up negative IDs, such as -1. Please print `UserId` in one to check. Saves are stored under `player_<UserId>`, so a negative ID is a test player and no real save is touched.
-- If the ID is negative, tell Danny that and ask whether it counts as the test account they approved. If it isn't, stop and tell me. Don't use a real account without Danny's go-ahead.
-- Then turn on Studio API access, earn Scrap and XP, change the paint and a build, and open and buy a crate. Stop, start again, and check that all of it is still there. Turn access off again afterwards.
+- **Use simulated players for it.** You found that they have the IDs -1 and -2, so their saves are `player_-1` and `player_-2`, and no real save is touched. The weekly board now skips players with negative IDs. Please don't upload a build to the archive with one.
+- Once Danny agrees that these count as the test account: turn on Studio API access, earn Scrap and XP, change the paint and a build, and open and buy a crate. Stop, start again, and check that all of it is still there. Turn access off again afterwards.
 
 **11. Step sound:** steps now play `ReplicatedStorage.Footstep` on their own as soon as it exists. It has to be a `Sound`. The code sets its volume and how far it carries, and keeps its own speed. Until then a stand-in plays: Roblox's own landing sound at 0.4 speed. Your WAV still needs the upload that Danny has to approve.
 
@@ -61,32 +60,17 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 - The real copies passed your check on all three levels, thank you. Only the shared place is left. Ask Danny before you change it. After that, item 13 can follow.
 
-**31. Retest the screens.** Thank you for the review, the exact pixels made these easy to fix. I still can't see any of it from here.
+**31. Retest two screens.** Everything else in your last screen report passed, thank you.
 
-- **Fight HUD:** on a phone held sideways the plate now sits in the top left corner during a fight. Please check that it clears the crosshair, the damage count and Leave mech.
-- **Lines on an upright phone** wrap inside the screen now, such as the squad line with two names of 20 Ws. Check that the plate isn't narrower than its words.
-- **Practice on an upright phone** uses the short text and makes alerts wait during match results, like one held sideways. Alerts there no longer wait behind the weekly payouts, because those only show outside of practice.
-- **Alerts on a phone held sideways** moved up 4 px. The outlines shouldn't touch the crosshair anymore.
-- **Open windows and the tablet** hide the HUD on phones. Bigger screens keep only the first line. Check that it stays clear of the window.
-- **Kinds of part in Crates** should sit on one line at every width, and the other grids should look as before: grades in the shop and finishes in the builder.
-- **Tablet rows on an upright phone** put the copies or score on a third line. Turn the phone with the tablet open too.
-- **Achievements** wrap long goals and grow only those rows.
-- **Hazard tape** is now made of slanted bars inside a clipped strip. Check that no bar sticks out of it, and that it looks right in the build mode and the crate scene.
-- **Spectator bar:** it now starts with LEAVE, so a long name can only cut off itself.
-- **Crate scene on a phone held sideways:** the camera stands farther back and looks lower. Tell me how many pixels are between the crate and the part's name, and between the crate and the bar at the top.
+- **Opening a crate** now hides the match HUD and makes alerts wait. Check that both come back afterwards, over the shop too.
+- **Squad line on an upright phone:** lines that are too long now use all 315 px before they wrap, so names shouldn't break in the middle. Shorter lines keep their own width.
 
-**32. Playtest the new build mode.** Justin said on 2026-12-18 that the building mode was poor and asked for one like Robocraft's. The builder is rewritten: [DESIGN.md](DESIGN.md#build-mode) lists every control and what the screen shows. The rules behind it are tested, and every flow ran without an error against a stand-in for Roblox, but nobody has seen it in Studio. Please open the builder at a dock and try this on a desktop, the Galaxy A06 upright (359×718) and on its side (705×338). Screenshots help most.
+**32. Retest the build mode.** Thank you for going through all of it. These are the fixes:
 
-- **The stage:** the camera should move to a bay with the mech on a gridded floor, and come back to the pilot on EXIT. Tell me if the bay is too dark or too bright to see parts and colors, and if anything of the hangar shows through. It sits 4,000 studs above the map.
-- **Placing:** pick a frame under PARTS and move the pointer over the mech. A see-through frame should follow to the nearest free attachment point, green where it fits. Click to add it. Check that it is fast enough on the A06 with a mech of 40 parts.
-- **Turning:** pick a cannon, point at the side of a frame and press R four times. The cannon should point forward, up, back and down. Save, leave, open the builder again and check the direction is kept, and that the mech in the dock and in a fight matches.
-- **Mirror:** press M. A thin wall of light should stand in the middle of the mech. A cannon on the left of a frame should show a second one on the right, pointing the same way. Right-click one and both should go.
-- **Blocked parts:** a part that would sit inside another one should turn red and say "Another part is in the way". Tell me if it refuses a spot that looks free, or allows one that clearly overlaps.
-- **Undo:** Z and Y, and the UNDO and REDO buttons, across adding, removing and painting.
-- **Phones:** the first tap shows the part and the second tap on the same spot adds it. PARTS opens the part drawer, and the Power line under the tools opens the mech's numbers. Check that all twelve tools are readable and that no drawer covers SAVE or EXIT. Pinch should zoom without adding a part.
-- **Leaving:** EXIT with unsaved changes should ask first. SAVE on a mech with no weapon should refuse and say why.
-- **Painting** moved into the same screen. Please repeat one of your earlier paint checks: a locked color, a finish, PAINT EVERY PART and a saved scheme.
-- **The match timer** should stay readable at the top of the screen while the builder is open.
+- **Tools:** the buttons are sized in whole pixels with your formula, so all twelve should be readable in two lines on both A06 screens, and all eleven in one line at 1365×768. The part tabs use the same rule. On a desktop the tools sit 8 px lower, below the timer.
+- **The mech in view:** the camera now centers the mech in the room between the panels and stands far enough back for all of it to fit. It counts the top bar, which it didn't before. Please repeat your tap on frame 5, snap 1 upright on a fresh start, and try a big mech of 40 parts.
+- **The drawer:** PARTS already closed it, but nothing said so. It now reads HIDE PANEL while the drawer is open. The mech should grow into the free room when it closes and shrink back when it opens.
+- **Help line:** phones keep two lines free for it above the mech. Tell me if a message takes three.
 
 ### Waiting for a person
 
