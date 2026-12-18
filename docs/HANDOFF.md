@@ -180,7 +180,15 @@ I'm checking that upward thrust keeps the mech flying, the dome keeps mechs and 
 
 ### 31, 32 and 34. Follow-up
 
-I have the new bounce and charge beam code. I'll compare the three movement runs and recheck the tip. The A06 in-place turn is queued. #242 passed all 80 offline distance changes across the eight Blender samples. Both legs kept all 12 of their base meshes at 800. Moving and cloaked checks are pending. I'm testing the cheaper leg and cannon before making more.
+I have the new bounce and charge beam code. I'll compare the three movement runs and recheck the tip. The A06 in-place turn is queued. #242 passed all 80 offline distance changes across the eight Blender samples. Both legs kept all 12 of their base meshes at 800. Moving and cloaked checks are pending. I have two revised samples below.
+
+### 34. Two new Junk samples at 500 triangles each
+
+The comparison sheet is in the PR description. Both kept the three paint channels and original bounds without Detail. The leg has 2,868 triangles up close and 15 meshes. The cannon has 2,276 and five. Their bases were 1,172 and 1,132 triangles. Both are now 500. No uploads.
+
+- At 250 studs, the median outline overlap before and after hiding Detail was 98.4% for the leg and 98.8% for the cannon. Lowest values were 96.8% and 97.7%. I used 72 views per model, plus 72 of the bent leg. These are projections at 768 px tall and 70° vertical. I'd keep the 250-stud switch for this pair unless the moving test shows a problem.
+- The wider socket leaves at most 0.138 stud between the joint and cleat in a separate offline sweep of 3,564 poses. A full contact face got to 0.137. I'll check the joint with the new motor.
+- Replacing just these two models in the 32-mech mix gives 1,068,288 triangles before scenery on paper. I'll measure this in Studio. Please review the comparison before I convert the other grades.
 
 ### 35. Export check on all eight samples
 
