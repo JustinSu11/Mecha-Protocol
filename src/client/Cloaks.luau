@@ -12,7 +12,8 @@ local function setHidden(item: Instance, hidden: number)
 	end
 end
 
-local function setAllHidden(root: Instance, hidden: number)
+-- Sets how see-through a thing and everything in it is, from 0 for not at all to 1.
+function Cloaks.fade(root: Instance, hidden: number)
 	setHidden(root, hidden)
 	for _, item in root:GetDescendants() do
 		setHidden(item, hidden)
@@ -27,16 +28,16 @@ function Cloaks.start()
 			return if mech:GetAttribute("Cloaked") ~= true then 0 elseif mech.Name == own then OWN else 1
 		end
 		mech:GetAttributeChangedSignal("Cloaked"):Connect(function()
-			setAllHidden(mech, hiddenNow())
+			Cloaks.fade(mech, hiddenNow())
 		end)
 		-- A mech can arrive already cloaked, and its parts can arrive later than the mech.
 		mech.DescendantAdded:Connect(function(item)
 			setHidden(item, hiddenNow())
 		end)
-		setAllHidden(mech, hiddenNow())
+		Cloaks.fade(mech, hiddenNow())
 		-- A part that breaks off can be seen again.
 		mech.ChildRemoved:Connect(function(part)
-			setAllHidden(part, 0)
+			Cloaks.fade(part, 0)
 		end)
 	end
 	mechs.ChildAdded:Connect(watch)

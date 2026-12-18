@@ -384,6 +384,7 @@ A thruster pushes from the spot it is attached to, so an off-center one turns th
 - Climbing slows a mech down. Starting values for the speed left on a 45 degree slope: wheels 40%, legs 70%, tracks 80%. Hover pads and spider legs lose nothing. A mix climbs like its worst type, unless it has a spider leg.
 - Losing a movement part in a fight lowers speed. Losing all of them leaves the mech stuck but still able to shoot.
 - Arms and turrets on joints aim at the crosshair on their own, within the joint's range of motion. Starting values: a weapon fixed to the body reaches 45 degrees from straight ahead, one behind a hinge 90, and one behind a ball joint 135. The best joint counts, and joints don't add up. Past 45 degrees, a gun doesn't fire while its barrel would end inside another part of its own mech.
+- Parts of the player's own mech turn see-through on their own screen while they hide the crosshair.
 - Controls are the same for every mech and every device: move, aim, fire, repair, one ability.
 
 Roblox has the pieces for this. [IKControl](https://create.roblox.com/docs/animation/inverse-kinematics) bends a limb chain toward a target point, and a [HingeConstraint](https://create.roblox.com/docs/physics/mechanical-constraints) can run as a motor or servo for arms and turrets. IKControl is built for character rigs, so a small custom leg solver may turn out simpler. Milestone 1 tests both.
