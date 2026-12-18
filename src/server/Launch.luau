@@ -34,11 +34,10 @@ local function raisedAt(platform: BasePart): CFrame
 	return platform.CFrame
 end
 
-local function setHatch(point: Instance, open: boolean)
-	local hatch = part(point, "Hatch")
-	hatch.Transparency = if open then 1 else 0
-	hatch.CanCollide = not open
-	hatch.CanQuery = not open
+local function setOpen(cover: BasePart, open: boolean)
+	cover.Transparency = if open then 1 else 0
+	cover.CanCollide = not open
+	cover.CanQuery = not open
 end
 
 local function place(ride: Ride, depth: number)
@@ -72,6 +71,11 @@ function Launch.isAboard(airlock: Instance, position: Vector3): boolean
 		and offset.Y <= DEPTH
 end
 
+-- Opens or shuts the door between an airlock and the hangar.
+function Launch.setDoor(airlock: Instance, open: boolean)
+	setOpen(part(airlock, "HangarDoor"), open)
+end
+
 -- Sinks every arena platform and closes its hatch. Call during the break, with the arena empty.
 function Launch.stow(yard: Instance)
 	local folder = yard:FindFirstChild("SpawnPoints")
@@ -79,7 +83,7 @@ function Launch.stow(yard: Instance)
 	for _, point in folder:GetChildren() do
 		local platform = part(point, "Platform")
 		place({ platform = platform, raised = raisedAt(platform), riders = {} }, DEPTH)
-		setHatch(point, false)
+		setOpen(part(point, "Hatch"), false)
 	end
 end
 
@@ -132,7 +136,7 @@ function Launch.run(yard: Instance, squads: { Squad })
 		place(ride, DEPTH)
 		-- The riders have moved on, so the empty airlock platform goes back up for the next break.
 		departures[index].platform.CFrame = departures[index].raised
-		setHatch(points[picks[index]], true)
+		setOpen(part(points[picks[index]], "Hatch"), true)
 		for _, player in squads[index].players do
 			task.spawn(function()
 				local ok, problem = pcall(function()

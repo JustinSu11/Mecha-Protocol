@@ -1,0 +1,51 @@
+--!strict
+-- A plain match HUD until the real layout is made in Studio. It only shows what the server publishes.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local HudText = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HudText"))
+
+local Hud = {}
+
+local function number(source: Instance, name: string): number
+	local value = source:GetAttribute(name)
+	return if typeof(value) == "number" then value else 0
+end
+
+function Hud.start()
+	local player = Players.LocalPlayer
+	-- The server only publishes this when the map can run matches.
+	local state = ReplicatedStorage:WaitForChild("MatchState", math.huge)
+
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "MatchHud"
+	gui.ResetOnSpawn = false
+	local label = Instance.new("TextLabel")
+	label.AnchorPoint = Vector2.new(0.5, 0)
+	label.Position = UDim2.fromScale(0.5, 0.02)
+	label.AutomaticSize = Enum.AutomaticSize.XY
+	label.BackgroundColor3 = Color3.new(0, 0, 0)
+	label.BackgroundTransparency = 0.4
+	label.Font = Enum.Font.GothamBold
+	label.TextColor3 = Color3.new(1, 1, 1)
+	label.TextSize = 20
+	label.Parent = gui
+
+	local function refresh()
+		local phase = state:GetAttribute("Phase")
+		label.Text = HudText.format({
+			phase = if typeof(phase) == "string" then phase else "",
+			timeLeft = number(state, "TimeLeft"),
+			ready = number(state, "Ready"),
+			needed = number(state, "Needed"),
+			alive = number(state, "Alive"),
+			isReady = player:GetAttribute("Ready") == true,
+		})
+		label.Visible = label.Text ~= ""
+	end
+	state.AttributeChanged:Connect(refresh)
+	player:GetAttributeChangedSignal("Ready"):Connect(refresh)
+	refresh()
+	gui.Parent = player:WaitForChild("PlayerGui")
+end
+
+return Hud

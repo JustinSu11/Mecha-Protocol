@@ -152,7 +152,7 @@ The airlock and the arena are in the same server, so the server simply moves the
 **Names the code looks for in the Studio map**
 
 - `SoloYard.SpawnPoints` holds one model per spawn point. Each model has two anchored parts: `Platform`, placed where it sits when raised, and `Hatch`, the lid over its shaft.
-- Each airlock model has an anchored part named `Platform` as its floor.
+- Each airlock model has an anchored part named `Platform` as its floor, and one named `HangarDoor` that closes it off from the hangar. The code shows and hides the door.
 - A spawn point's `Platform` is at least as wide and as long as an airlock's. Both face the way the squad should look.
 - Each shaft is at least 160 studs deep, so a sunk mech is out of sight.
 
