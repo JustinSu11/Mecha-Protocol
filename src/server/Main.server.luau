@@ -16,7 +16,10 @@ if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
 	if isStudio and typeof(mechTest) == "number" then
 		require(script.Parent.MechTest).run(yard, mechTest)
 	else
-		local level = GameConfig.Levels.Solo
+		local LevelMap = require(script.Parent.LevelMap)
+		local name = LevelMap.level()
+		LevelMap.load(yard, name)
+		local level = GameConfig.Levels[name]
 		require(script.Parent.Squads).start(level.squadSize)
 		local Docks = require(script.Parent.Docks)
 		Docks.start(yard)
