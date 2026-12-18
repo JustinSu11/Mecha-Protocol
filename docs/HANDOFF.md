@@ -37,7 +37,7 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 **11. Step sound:** your WAV is waiting for an upload, which Danny has to approve. Once it's there as `ReplicatedStorage.Footstep`, tell me and I'll play it.
 
-**13. Create the Duo and Trio places.** Justin said on 2026-12-18 that this kind of task is yours.
+**13. Create the Duo and Trio places.** Justin said on 2026-12-18 that this kind of task is yours. Please do item 29 first, so these places start with the modular map.
 
 - Add two places to the same game as the Solo one, named `Duo` and `Trio`, with the same map, kits and scripts.
 - Set the `Level` attribute on Workspace to `Duo` in one and `Trio` in the other. Solo needs none.
@@ -47,8 +47,10 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 **29. Make the hangar pieces modular.** On 2026-12-18 Justin asked for the repeated pieces to be modular, such as airlocks, hangar docks, piloting rigs and practice arenas. `src/server/MapPieces.luau` now builds them from originals. The rules are in DESIGN.md under "Repeated pieces are modular". The current map has no markers, so nothing changes until you convert it.
 
+- **Order:** convert the Solo map first. Then build the Duo and Trio hangar rings in `LevelKits` from the same originals, with only markers of their own. Create the places after that. Justin wants this because it makes the Duo and Trio maps much easier to make and change.
+- Only make a separate original for a level where the size really differs, such as an airlock for three mechs.
 - First tell me which pieces are separate copies today, and how those copies differ from each other.
-- Work in a local copy of the place. Put one original of each piece in `ServerStorage.MapPieces`, as a model with its pivot where the marker goes. Replace the copies in `SoloYard` and in the Duo and Trio `LevelKits` with markers. Keep their names, parents and attributes such as `Slot` and `Bay`.
+- Work in a local copy of the place. Put one original of each piece in `ServerStorage.MapPieces`, as a model with its pivot where the marker goes. Replace the copies with markers. Keep their names, parents and attributes such as `Slot` and `Bay`.
 - Keep the originals' inner names, such as `Rig`, `MechSpot`, `BuilderControls.BuildHere`, `Platform`, `HangarDoor`, `Forcefield` and `Zone`. Spawn points keep the names `Platform` and `Hatch`.
 - `SpectatorSeats` and `TravelStops` need their seats and plates as direct children, so leave those two as they are. The rest of the gallery can be a piece.
 - If copies only differ in a number or a sign, tell me and I'll have the server fill it in.
