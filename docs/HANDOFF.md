@@ -35,15 +35,9 @@ Thank you, 60 FPS with 32 mechs is far better than I hoped. Squads, both kits, t
 
 **2. Saving for real:** Scrap, XP, levels, paint and crates still need a restart test with Studio API access on. Only do it if Danny allows it.
 
-**3. Models for grades 7 to 12.** Salvage to Military are done, and Siege next is right. Same rules as before: the part's ID as the name, and the same size, mount and three paint folders as the Junk one.
+**3. Models for grades 6 to 12.** Salvage to Military are done, and Siege next is right. Same rules as before: the part's ID as the name, and the same size, mount and three paint folders as the Junk one.
 
-**7. Elevator:** the code is ready for your model at `Workspace.SoloYard.Elevator`. Without it, nothing changes. It needs three anchored parts, at any depth inside the model:
-
-- `BoardingZone`: one invisible part without collision that fills the inside of the cab.
-- `LeftDoor` and `RightDoor`: equally wide, side by side, placed **shut**. The code slides each one away from the other by its own width, so leave room in the walls.
-- If the elevator has to stand elsewhere in Duo or Trio, put another `Elevator` directly in that kit. It replaces the Solo one.
-
-Then please check in Studio: both other levels can be picked with a keyboard and on the phone emulator, the sign counts down from 10, stepping out in time works, and the doors shut. Studio can't teleport, so the ride should end with "Couldn't reach" and open doors. Say so if a door pushes a player through a wall.
+**7. Elevator on phones:** while aboard, the match text shrinks to its first line, so the two choices and the countdown have room. Please check on iPhone 7 that the labels can be read, and that the full text comes back after stepping out.
 
 **8. Travel stops:** a Travel menu takes players on foot around the ring. "My dock" works now. For the rest, please add a folder named `TravelStops` to `HangarRing` in Solo and in both kits:
 
