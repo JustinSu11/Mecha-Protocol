@@ -128,10 +128,12 @@ function Hud.start()
 		local screen, inElevator = alertGui.AbsoluteSize, isInElevator(player)
 		local isNarrow = screen.X < SMALL
 		local phase, winner = state:GetAttribute("Phase"), state:GetAttribute("Winner")
-		local isTight = screen.Y < SMALL and isPracticing(player)
+		local isShort = screen.Y < SMALL
+		local isTight = isShort and isPracticing(player)
 		-- The match results leave no room for an alert above the crosshair.
 		updateAlert(fighter ~= nil, inElevator or (isTight and phase == "End"), screen)
 		local mates, shownNews = player:GetAttribute("Squadmates"), if isTight then "" else readNews()
+		local winners = if typeof(winner) == "string" then winner else ""
 		local shown: HudText.State = {
 			phase = if typeof(phase) == "string" then phase else "",
 			timeLeft = number(state, "TimeLeft"),
@@ -139,9 +141,9 @@ function Hud.start()
 			needed = number(state, "Needed"),
 			alive = number(state, "Alive"),
 			isReady = player:GetAttribute("Ready") == true,
-			powerLimit = number(player, "PowerLimit"),
+			powerLimit = if isTight then 0 else number(player, "PowerLimit"),
 			mates = if typeof(mates) == "string" then mates else "",
-			winner = if typeof(winner) == "string" then winner else "",
+			winner = if isNarrow or isShort then HudText.shortWinner(winners) else winners,
 			fighter = fighter,
 			practiceShield = readPracticeShield(player),
 			earned = readEarned(),
@@ -151,7 +153,7 @@ function Hud.start()
 		}
 		local full = HudText.format(shown)
 		local hasNews = shownNews ~= "" and string.find(full, shownNews, 1, true) ~= nil
-		label.Text = if isTight or (isNarrow and hasNews) then HudText.compact(shown) else full
+		label.Text = if isTight or ((isNarrow or isShort) and hasNews) then HudText.compact(shown) else full
 		-- The builder turns prompts off while it is open. The first line has the time. The rest would cover the mech.
 		if not ProximityPromptService.Enabled or inElevator then
 			label.Text = HudText.firstLine(label.Text)

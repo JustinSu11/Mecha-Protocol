@@ -67,12 +67,16 @@ local function unlocked(xp: number, earned: number): string
 	return text
 end
 
+local function limitLine(state: State): string
+	return `Above the {state.powerLimit} Power limit`
+end
+
 local function describe(state: State): string
 	local time = clock(state.timeLeft)
 	local squads = `{state.ready} ready, {state.needed} needed\n`
 		.. (if state.isReady then "Your squad is ready" else "Your squad is not ready")
 	if state.powerLimit > 0 then
-		squads ..= `\nYour mech is too powerful here. The limit is {state.powerLimit} Power`
+		squads ..= `\n{limitLine(state)}`
 	end
 	if state.mates ~= "" then
 		squads ..= `\nSquad: you, {state.mates}`
@@ -159,7 +163,13 @@ local function shortResults(state: State): string
 	return if #extras > 0 then `{text}\nNew: {table.concat(extras, ", ")}` else text
 end
 
--- The first line, a weekly reward if it would show now, and the practice shield. Match results get four lines.
+-- The winners of a squad match take too much room on a phone, so this only names the first.
+function HudText.shortWinner(winner: string): string
+	local names = string.split(winner, " + ")
+	return if #names > 1 then `{names[1]}'s squad` else winner
+end
+
+-- The first line, the Power limit and a weekly reward if they would show now, and the practice shield. Match results get four lines.
 -- For small screens.
 function HudText.compact(state: State): string
 	if state.phase == "End" then
@@ -167,6 +177,9 @@ function HudText.compact(state: State): string
 	end
 	local full = describe(state)
 	local text = HudText.firstLine(full)
+	if state.powerLimit > 0 and string.find(full, limitLine(state), 1, true) then
+		text ..= `\n{limitLine(state)}`
+	end
 	if state.news ~= "" and string.find(full, state.news, 1, true) then
 		text ..= `\n{state.news}`
 	end
