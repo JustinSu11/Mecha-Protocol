@@ -986,7 +986,7 @@ This keeps levels, the store and boxes worth playing for. A copied build is a pl
 
 ### Leaderboard tablet
 
-Pilots carry a tablet they can open on foot anywhere in the hangar. It shows the leaderboard and the archive.
+Pilots carry a tablet they can open on foot anywhere in the hangar. It shows the leaderboard and the archive. Its button says LEADERBOARD, and the L key opens and closes it. It always opens on the board, and its heading reads BUILD ARCHIVE on the other lists.
 
 - **Board:** one board for everyone, across Solo, Duo and Trio, ranking the top 50 players by their own match score this week. It resets every Monday at 00:00 UTC. A player's score is the damage they dealt and the mechs they destroyed, not their squad's total, so all three levels count the same way.
 - **What each row shows:** rank, name, score, and the build they used in their last ranked match, as a 3D preview with its paint. Players can turn the preview around and see the part list.
