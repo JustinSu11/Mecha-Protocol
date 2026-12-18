@@ -2,6 +2,7 @@
 -- Shows the server's alerts one at a time, such as someone pulling a rare part. They make no sound.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local AlertLayout = require(Shared:WaitForChild("AlertLayout"))
 local Crates = require(Shared:WaitForChild("Crates"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local Parts = require(Shared:WaitForChild("Parts"))
@@ -9,20 +10,14 @@ local Parts = require(Shared:WaitForChild("Parts"))
 local AlertBanner = {}
 
 local SHOWN_FOR = 6
-local TEXT_SIZE = 18
--- The highest grade gets a bigger alert where there is room for it.
-local BIG_TEXT_SIZE = 28
-local WIDEST = 600
-local BIG_FROM = 400
 
 type Alert = { text: string, grade: number }
 
 -- Returns a function to call often. It takes whether the player is in a match, where alerts never show, whether alerts
--- have to wait, and how wide they may be in pixels.
-function AlertBanner.create(parent: Instance): (boolean, boolean, number) -> ()
+-- have to wait, and the size of the screen.
+function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2) -> ()
 	local label = Instance.new("TextLabel")
 	label.Name = "Alert"
-	label.AutomaticSize = Enum.AutomaticSize.XY
 	label.BackgroundColor3 = Color3.new(0, 0, 0)
 	label.BackgroundTransparency = 0.2
 	label.Font = Enum.Font.GothamBold
@@ -30,7 +25,6 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, number) -> ()
 	label.Visible = false
 	label.Parent = parent
 	local limit = Instance.new("UISizeConstraint")
-	limit.MaxSize = Vector2.new(WIDEST, math.huge)
 	limit.Parent = label
 
 	local waiting: { Alert } = {}
@@ -53,8 +47,16 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, number) -> ()
 		end)
 	end)
 
-	return function(inMatch: boolean, mustWait: boolean, room: number)
-		limit.MaxSize = Vector2.new(math.min(WIDEST, room), math.huge)
+	-- Also fits an alert that is already up, because the player can turn the phone.
+	local function fit(screen: Vector2)
+		local layout = AlertLayout.of(screen.X, screen.Y, current ~= nil and current.grade == #Grades.names)
+		limit.MaxSize = Vector2.new(layout.width, math.huge)
+		label.Size = UDim2.fromOffset(if layout.fills then layout.width else 0, 0)
+		label.AutomaticSize = if layout.fills then Enum.AutomaticSize.Y else Enum.AutomaticSize.XY
+		label.TextSize = layout.textSize
+	end
+
+	return function(inMatch: boolean, mustWait: boolean, screen: Vector2)
 		if inMatch then
 			-- Missed alerts aren't shown later.
 			table.clear(waiting)
@@ -73,6 +75,7 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, number) -> ()
 		end
 		local now = os.clock()
 		if now < hideAt then
+			fit(screen)
 			return
 		end
 		local alert = table.remove(waiting, 1)
@@ -82,8 +85,7 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, number) -> ()
 			hideAt = now + SHOWN_FOR
 			label.Text = alert.text
 			label.TextColor3 = Color3.fromHex(Grades.colors[alert.grade])
-			local isBig = alert.grade == #Grades.names and room >= BIG_FROM
-			label.TextSize = if isBig then BIG_TEXT_SIZE else TEXT_SIZE
+			fit(screen)
 		end
 	end
 end
