@@ -12,7 +12,7 @@ local LightSkins = {}
 -- Seconds between checks while nothing has to change.
 local TICK = 0.1
 -- The most time to spend on changes in one frame, in seconds. A whole mech has over a thousand pieces.
-local BUDGET = 0.003
+local BUDGET = 0.008
 
 type Removed = { piece: BasePart, parent: Instance, frame: CFrame }
 
