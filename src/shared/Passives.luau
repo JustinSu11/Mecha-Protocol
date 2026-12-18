@@ -18,6 +18,8 @@ local OVERPRESSURE_AFTER = 5
 local OVERPRESSURE_SHARE = 1.15
 -- Holding this much harder means the same push moves the mech 30% less.
 Passives.ANCHOR_HOLD = 1 / 0.7
+Passives.SECOND_WIND_AFTER = 10
+Passives.SECOND_WIND_SHARE = 0.25
 
 Passives.list = {
 	{
@@ -33,6 +35,11 @@ Passives.list = {
 	},
 	{ name = "Grip", job = "SpiderLeg", text = "no speed loss on steep heaps" },
 	{ name = "Anchor", job = "Track", text = "pushed around 30% less" },
+	{
+		name = "Second wind",
+		job = "Shield",
+		text = "a broken shield comes back after 10 seconds at 25% strength, once per match",
+	},
 } :: { Passive }
 
 function Passives.of(id: string): Passive?

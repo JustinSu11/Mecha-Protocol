@@ -418,6 +418,15 @@ Closing speed is how fast the two parts approach each other, in studs per second
 
 When two mechs charge each other, each part counts as both striker and struck. Every number here is a starting value to tune in playtests.
 
+**Shields**
+
+A shield part soaks up damage for the whole mech until it breaks. After that, hits reach the parts again.
+
+- A Junk-Grade shield takes 300 damage, and higher grades take more. Only the strongest shield on a mech counts, so ten of them are no better than one.
+- It doesn't refill, and repairs don't restore it. It comes back once, through its passive.
+- Damage to a shield counts toward the attacker's score.
+- The HUD shows how much the player's own shield can still take. Other mechs show a bubble in a fight while their shield holds.
+
 ### Scrap and repairs in a match
 
 Scrap lies around the arena for players to loot. During a match, they choose between spending it on repairs and keeping it.
@@ -472,7 +481,7 @@ Every type of part can be earned by playing, up to Cataclysm-Grade (9). The top 
 | Wrecking Crew | Deal 100,000 damage | Riot machine gun |
 
 - **Levels are the main path.** Fixed unlocks let players plan a build. Boxes are a bonus on top.
-- **XP for each level** (starting values): level 2 takes 200 XP, about one decent fight, and each level after that takes 50 more than the one before. There are 25 levels so far, about 93 decent fights in all. Together they give every kind of Junk-Grade part, and higher grades join the end of the list once those parts exist.
+- **XP for each level** (starting values): level 2 takes 200 XP, about one decent fight, and each level after that takes 50 more than the one before. There are 26 levels so far, about 100 decent fights in all. Together they give every kind of Junk-Grade part, and higher grades join the end of the list once those parts exist.
 - **Rarity:** every part has one of 12 grades. See [Part grades](#part-grades).
 - **Duplicates are kept,** because builds need every copy. Players can sell spares for Scrap.
 - **Basic parts are cheap.** Big builds need many plates and frames, so low-grade structure parts cost very little Scrap.
@@ -488,7 +497,7 @@ Some parts have a passive: a small effect that works on its own. For example, a 
 - The builder and the store show what each passive does, and the builder says when a second copy adds nothing.
 - The server decides when a passive triggers.
 
-Cloak, Brace, Overpressure, Grip and Anchor are built. Second wind waits for shields, which the game doesn't have yet. Overpressure counts the time since the mech fired any weapon, and only one cannon shot gets the bonus.
+All of these are built. Overpressure counts the time since the mech fired any weapon, and only one cannon shot gets the bonus.
 
 First ideas to tune in playtests:
 
@@ -499,7 +508,7 @@ First ideas to tune in playtests:
 | Tracks | **Anchor:** pushed around 30% less |
 | Spider legs | **Grip:** no speed loss on steep heaps |
 | Cannon | **Overpressure:** the first shot after 5 seconds without firing deals 15% more damage |
-| Shield | **Second wind:** a broken shield comes back once per match at 25% strength |
+| Shield | **Second wind:** a broken shield comes back once per match at 25% strength, 10 seconds after it broke, if the shield part is still on |
 
 ### Part grades
 

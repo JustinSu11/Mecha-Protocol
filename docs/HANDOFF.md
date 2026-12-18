@@ -113,6 +113,13 @@ Thank you, 60 FPS with 32 mechs is far better than I hoped. Squads, both kits, t
 - The finish shows in the builder, on the docked mech and in the archive preview. It's still there after saving and reopening the builder.
 - Glow still lets the blue and red highlights stand out, and doesn't hide the model's shape. Tell me if it's too bright, and whether textured part models ignore a finish.
 
+**22. Shields:** there is a new kind of part, `Shield`, with all 12 grades. Until it has a model it shows as a green block.
+
+- Please make `JunkShield` first, the Microwave. It's 14 × 14 × 14 studs with its mount at the bottom and no snaps. The other grades then join the list in item 3.
+- `src/client/Shields.luau` draws a plain ForceField ball around other mechs. If you want a better effect, tell me what to clone and where you put it.
+- Test in a practice arena: a Junk shield takes 300 damage before any part loses health, the HUD counts it down, and it comes back at 75 after 10 seconds, only once. Breaking the shield part in those 10 seconds stops that.
+- The bubble follows the mech, disappears when the shield breaks or the mech cloaks, and doesn't stop shots or hide the mech's shape and outline.
+
 ### Waiting for a person
 
 - **Danny:** creating the Duo and Trio places in the Roblox game, and approving the Rojo sync that brings `dev` into the shared place. Danny's agent has both ready but isn't allowed to do them alone.

@@ -27,6 +27,7 @@ local function readFighter(player: Player): HudText.Fighter?
 		score = number(mech, "SquadScore"),
 		dealt = number(mech, "Dealt"),
 		powerLeft = number(mech, "PowerLeft"),
+		shield = number(mech, "Shield"),
 		scrap = number(mech, "Scrap"),
 		repairing = mech:GetAttribute("Repairing") == true,
 	}

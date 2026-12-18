@@ -27,6 +27,11 @@ local WRECK_TIME = 6
 
 local entries: { [Model]: Entry } = {}
 
+-- Rounded up, so it only shows 0 once the shield is broken.
+local function showShield(mech: Model, state: Damage.State)
+	mech:SetAttribute("Shield", math.ceil(state.shield))
+end
+
 -- Call once for every assembled mech that can be damaged. `exploded` runs after it is gone.
 function MechHealth.add(mech: Model, build: BuildRules.Build, exploded: () -> ())
 	local blocks: { BasePart } = {}
@@ -40,6 +45,7 @@ function MechHealth.add(mech: Model, build: BuildRules.Build, exploded: () -> ()
 	entries[mech] = { state = state, blocks = blocks, exploded = exploded, hitAt = 0, cloakedAt = nil }
 	mech:SetAttribute("Power", state.power)
 	mech:SetAttribute("PowerLeft", 1)
+	showShield(mech, state)
 	mech.Destroying:Once(function()
 		entries[mech] = nil
 	end)
@@ -79,6 +85,15 @@ local function cloak(mech: Model, entry: Entry)
 	mech:SetAttribute("Cloaked", true)
 	task.delay(Passives.CLOAK_TIME, function()
 		mech:SetAttribute("Cloaked", nil)
+	end)
+end
+
+-- Call when the shield broke. It comes back if the mech still has a shield part by then.
+local function awaitSecondWind(mech: Model, entry: Entry)
+	task.delay(Passives.SECOND_WIND_AFTER, function()
+		if entries[mech] == entry and Damage.restoreShield(entry.state) then
+			showShield(mech, entry.state)
+		end
 	end)
 end
 
@@ -133,6 +148,10 @@ function MechHealth.hit(target: Instance, amount: number, attacker: Model, means
 	local result = Damage.hit(state, index, amount)
 	if result.dealt > 0 then
 		entry.hitAt = os.clock()
+	end
+	showShield(mech, state)
+	if result.shieldBroke and not result.exploded then
+		awaitSecondWind(mech, entry)
 	end
 	Fights.record(attacker, result.dealt, means, if result.exploded then state.power else nil)
 	for _, lost in result.lost do

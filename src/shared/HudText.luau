@@ -7,7 +7,15 @@ local Levels = require("./Levels")
 local HudText = {}
 
 -- What a player's own mech has done in the fight they are in. `powerLeft` goes from 0 to 1.
-export type Fighter = { score: number, dealt: number, powerLeft: number, scrap: number, repairing: boolean }
+-- `shield` is the damage its shield can still take.
+export type Fighter = {
+	score: number,
+	dealt: number,
+	powerLeft: number,
+	shield: number,
+	scrap: number,
+	repairing: boolean,
+}
 -- `crates` holds the IDs of new crates, and `feats` those of new achievements.
 export type Earned = { scrap: number, xp: number, crates: { string }, feats: { string } }
 export type State = {
@@ -80,6 +88,9 @@ function HudText.format(state: State): string
 			-- Rounded up, so it never shows the limit while the mech still works.
 			local power = math.ceil(fighter.powerLeft * 100 - 1e-6)
 			text ..= `\nScore {fighter.score}, damage {fighter.dealt}\nPower {power}%, explodes at 25%`
+			if fighter.shield > 0 then
+				text ..= `\nShield {fighter.shield}`
+			end
 			text ..= `\nScrap {fighter.scrap}{if fighter.repairing then ", repairing" else ""}`
 		end
 		return text

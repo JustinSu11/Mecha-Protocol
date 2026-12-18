@@ -70,6 +70,31 @@ assert(not Damage.hit(state, 2, 1000).exploded and not Damage.hit(state, 3, 1000
 assert(Damage.hit(state, 4, 1000).exploded and near(Damage.powerLeft(state), 0.25))
 assert(not Damage.hit(state, 1, 1000).exploded, "A mech explodes only once")
 
+-- A shield takes damage for every part until it breaks. What is left of that hit goes through, and all of it counts.
+local shielded: BuildRules.Build = {
+	{ id = "JunkCpu" },
+	{ id = "JunkShield", parent = 1, snap = 1 },
+	{ id = "JunkCannon", parent = 1, snap = 4 },
+	{ id = "ForbiddenShield", parent = 1, snap = 3 },
+}
+state = Damage.new(shielded)
+assert(near(state.shield, 300 * 1.55), "Only the strongest shield counts")
+state = Damage.new({ shielded[1], shielded[2], shielded[3] })
+result = Damage.hit(state, 3, 250)
+assert(result.dealt == 250 and state.shield == 50 and state.health[3] == 200 and not result.shieldBroke)
+assert(not Damage.restoreShield(state), "A shield that holds can't be restored")
+result = Damage.hit(state, 3, 80)
+assert(result.dealt == 80 and result.shieldBroke and state.shield == 0 and state.health[3] == 170)
+assert(not Damage.hit(state, 3, 10).shieldBroke, "A shield broke twice")
+
+-- It comes back once at a quarter of its strength, and only while a shield part is attached.
+assert(Damage.restoreShield(state) and state.shield == 75)
+assert(Damage.hit(state, 3, 75).shieldBroke and not Damage.restoreShield(state), "It came back twice")
+state = Damage.new({ shielded[1], shielded[2], shielded[3] })
+Damage.hit(state, 2, 500)
+assert(not state.attached[2] and not Damage.restoreShield(state), "A lost shield part came back")
+assert(Damage.new(StarterKit.build).shield == 0)
+
 -- Random fights: the attached parts always form one piece, and a fight ends in exactly one explosion.
 local heavy = LoadTestBuild()
 for _ = 1, 500 do
@@ -90,4 +115,4 @@ for _ = 1, 500 do
 	end
 	assert(explosions == 1, `A long fight had {explosions} explosions`)
 end
-print("ok: collisions, broken parts, losing the CPU, the 25% rule and 500 random fights")
+print("ok: collisions, broken parts, losing the CPU, the 25% rule, shields and 500 random fights")

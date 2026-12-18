@@ -2,13 +2,22 @@
 -- Damage rules from docs/DESIGN.md, without any Roblox objects. Only the server changes a mech's damage.
 local BuildRules = require("./BuildRules")
 local Parts = require("./Parts")
+local Passives = require("./Passives")
 
 local Damage = {}
 
 -- Health and attached follow the order of the build. `lost` in a result lists the parts that just came off.
--- `dealt` is the health the part really lost, so a big hit on a nearly broken part doesn't score extra.
-export type State = { build: BuildRules.Build, health: { number }, attached: { boolean }, power: number }
-export type Result = { lost: { number }, exploded: boolean, dealt: number }
+-- `shield` is the damage the mech's shield can still soak up, and `secondWind` whether it can still come back.
+-- `dealt` is what the shield and the part really lost, so a big hit on a nearly broken part doesn't score extra.
+export type State = {
+	build: BuildRules.Build,
+	health: { number },
+	attached: { boolean },
+	power: number,
+	shield: number,
+	secondWind: boolean,
+}
+export type Result = { lost: { number }, exploded: boolean, dealt: number, shieldBroke: boolean }
 
 -- A mech explodes with this share of its Power left, or less.
 Damage.EXPLODES_AT = 0.25
@@ -16,6 +25,17 @@ Damage.EXPLODES_AT = 0.25
 local SAFE_SPEED = 20
 local USUAL_IMPACT = 2
 local USUAL_RECOIL = 0.3
+
+-- Only the strongest shield counts, so stacking them adds nothing.
+local function strongestShield(build: BuildRules.Build, attached: { boolean }): number
+	local strongest = 0
+	for index, placed in build do
+		if attached[index] then
+			strongest = math.max(strongest, Parts.list[placed.id].shield or 0)
+		end
+	end
+	return strongest
+end
 
 -- A fresh copy at full health. The saved build never changes.
 function Damage.new(build: BuildRules.Build): State
@@ -25,7 +45,14 @@ function Damage.new(build: BuildRules.Build): State
 		health[index] = Parts.list[placed.id].health
 		attached[index] = true
 	end
-	return { build = build, health = health, attached = attached, power = BuildRules.power(build) }
+	return {
+		build = build,
+		health = health,
+		attached = attached,
+		power = BuildRules.power(build),
+		shield = strongestShield(build, attached),
+		secondWind = true,
+	}
 end
 
 -- How much of the mech's Power is still attached, from 0 to 1.
@@ -39,16 +66,31 @@ function Damage.powerLeft(state: State): number
 	return left / state.power
 end
 
--- Damages one part. If it breaks, the connected piece with the most Power stays and everything else falls off.
+-- Brings a broken shield back, once. Returns false if it can't come back.
+function Damage.restoreShield(state: State): boolean
+	local strongest = strongestShield(state.build, state.attached)
+	if strongest == 0 or state.shield > 0 or not state.secondWind or Damage.powerLeft(state) <= Damage.EXPLODES_AT then
+		return false
+	end
+	state.secondWind = false
+	state.shield = strongest * Passives.SECOND_WIND_SHARE
+	return true
+end
+
+-- Damages the shield first, and one part with what is left. If it breaks, the connected piece with the most Power stays and everything else falls off.
 function Damage.hit(state: State, index: number, amount: number): Result
 	assert(amount >= 0, "Damage can't be negative")
 	if not state.attached[index] or Damage.powerLeft(state) <= Damage.EXPLODES_AT then
-		return { lost = {}, exploded = false, dealt = 0 }
+		return { lost = {}, exploded = false, dealt = 0, shieldBroke = false }
 	end
-	local dealt = math.min(state.health[index], amount)
-	state.health[index] -= dealt
+	local soaked = math.min(state.shield, amount)
+	state.shield -= soaked
+	local shieldBroke = soaked > 0 and state.shield == 0
+	local hurt = math.min(state.health[index], amount - soaked)
+	state.health[index] -= hurt
+	local dealt = soaked + hurt
 	if state.health[index] > 0 then
-		return { lost = {}, exploded = false, dealt = dealt }
+		return { lost = {}, exploded = false, dealt = dealt, shieldBroke = shieldBroke }
 	end
 
 	state.attached[index] = false
@@ -78,7 +120,12 @@ function Damage.hit(state: State, index: number, amount: number): Result
 			table.insert(lost, at)
 		end
 	end
-	return { lost = lost, exploded = Damage.powerLeft(state) <= Damage.EXPLODES_AT, dealt = dealt }
+	return {
+		lost = lost,
+		exploded = Damage.powerLeft(state) <= Damage.EXPLODES_AT,
+		dealt = dealt,
+		shieldBroke = shieldBroke,
+	}
 end
 
 -- What a collision does to the part that was struck and to the part that struck it.
