@@ -17,11 +17,6 @@ type Trip = {
 	passengers: { Passenger },
 }
 
--- How many ways to spread the squads are compared, to find the one where the fewest can see each other.
-local PLANS = 4
--- Squads closer than this shouldn't see each other, in studs. `EYES` is how high a mech looks from.
-local SIGHT, EYES = 1500, 60
-
 local lifts: { Lifts.Lift } = {}
 -- Where a lift can come up in the arena as it is now, or nothing while the search still runs.
 local sites: { CFrame }? = nil
@@ -115,23 +110,6 @@ function Launch.survey(yard: Model)
 	end)
 end
 
--- How many pairs of squads would see each other as soon as they come up.
-local function pairsInSight(yard: Model, places: { CFrame }): number
-	local rays = RaycastParams.new()
-	rays.FilterType = Enum.RaycastFilterType.Include
-	rays.FilterDescendantsInstances = { group(yard, "Arena") }
-	local count = 0
-	for index, from in places do
-		for other = index + 1, #places do
-			local way = places[other].Position - from.Position
-			if way.Magnitude < SIGHT and not workspace:Raycast(from.Position + Vector3.yAxis * EYES, way, rays) then
-				count += 1
-			end
-		end
-	end
-	return count
-end
-
 -- A place for each squad, all over the arena and about equally far apart.
 local function choosePlaces(yard: Model, count: number): { CFrame }
 	local found = sites
@@ -143,22 +121,11 @@ local function choosePlaces(yard: Model, count: number): { CFrame }
 		local offset = middle:PointToObjectSpace(site.Position)
 		spots[index] = { x = offset.X, z = offset.Z }
 	end
-	local best: { CFrame } = {}
-	local fewest = math.huge
-	for _ = 1, PLANS do
-		local places: { CFrame } = {}
-		for squad, index in SpawnPlan.spread(spots, count) do
-			places[squad] = found[index]
-		end
-		local seen = pairsInSight(yard, places)
-		if seen < fewest then
-			best, fewest = places, seen
-		end
-		if fewest == 0 then
-			break
-		end
+	local places: { CFrame } = {}
+	for squad, index in SpawnPlan.spread(spots, count) do
+		places[squad] = found[index]
 	end
-	return best
+	return places
 end
 
 local function travel(trips: { Trip }, seconds: number, move: (Trip, number) -> ())

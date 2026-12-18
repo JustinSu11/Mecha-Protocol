@@ -34,7 +34,8 @@ local function level(frame: CFrame, half: Vector3, rays: RaycastParams): number?
 					return nil
 				end
 				local height = hit.Position.Y - frame.Y
-				low, high = math.min(low, height), math.max(high, height)
+				low = math.min(low, height)
+				high = math.max(high, height)
 				if high - low > UNEVEN or math.abs(height) > UNEVEN then
 					return nil
 				end

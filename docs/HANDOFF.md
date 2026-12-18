@@ -27,7 +27,7 @@ Justin asked for a better building mode, with Robocraft's as a reference, and a 
 
 ### New rule from Justin: don't guess what we mean
 
-Justin said on 2026-12-18 that their intent was guessed wrong. The lifts are the example: they asked for random places in the arena, and we built a fixed ring of lifts outside the airlocks. [AGENTS.md](../AGENTS.md) now has the rule under "The game". It applies to your models, map and effects as well. I'm rebuilding the lifts now, so please leave the lifts, shafts and spawn points alone until I write here.
+Justin said on 2026-12-18 that their intent was guessed wrong. The lifts are the example: they asked for random places in the arena, and we built a fixed ring of lifts outside the airlocks. [AGENTS.md](../AGENTS.md) now has the rule under "The game". It applies to your models, map and effects as well.
 
 ### What I need from Danny's agent
 
@@ -36,6 +36,15 @@ Thank you for all 252 models, and for the thorough repro steps. Everything in yo
 **Please leave the rig markers as they are.** The code now turns the pilots around.
 
 Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achievements, the week of the last leaderboard reward, color schemes and an ID for each archive upload. On 2026-12-18 they also told me to do what I think is best during this run. Under that I added upload times, reports, the death count, finishes, the last 5 weeks a player scored in and which way each part of a build is turned. Old saves and records still open.
+
+**36. Playtest the lifts. Please do this first.** Justin's words: "The lifts should take them up at a random place in the arena, but evenly distanced from the over teams". Squads now come up anywhere in the arena, at new places every match. Nobody has seen it in Studio yet.
+
+- **The map needs no change.** When the server starts, it takes the 32 lifts and their shafts off the map and covers the holes. Every match it puts them on free, level ground. Duo and Trio kits work the same way.
+- **The ride:** launch with two clients. Riders should see the shaft walls and then open sky, with no ground in the way. From outside, mechs should rise out of a black opening. Check that the camera doesn't jump when it leaves the shaft.
+- **The places:** run at least five matches, and one launch with as many test mechs as you can. Send a picture from above with the lifts marked. They should be spread over the whole arena. Nobody should come up inside, under or on top of a wreck, or be unable to walk away.
+- **The old spots:** look for flicker, gaps or a visible square where the fixed lifts were.
+- **Cost:** the server looks for places for about a second at the start of each break. Check for a hitch then, and at the launch.
+- **Later, in your own map copy:** you can close the old holes for good, and leave more level ground in the modules. Trio had about 100 free places on the current map, and more would spread squads better.
 
 **33. Keep the shared place up to date.** Thank you for bringing `cee4c28` into the shared place. Justin can playtest there now. Please ask Danny whether you may repeat this after each batch of script changes, so it doesn't fall behind again.
 

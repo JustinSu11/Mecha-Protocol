@@ -25,23 +25,28 @@ local function clear()
 	table.clear(LiftView.ground)
 end
 
--- The raised floor of the lift this mech is in, while it is still on its way.
-local function floorOf(yard: Instance, root: BasePart): (BasePart?, CFrame?)
+-- Where the floor of a lift is once it is up.
+local function homeOf(platform: BasePart): CFrame
+	local home = platform:GetAttribute("Home")
+	return if typeof(home) == "CFrame" then home else platform.CFrame
+end
+
+-- The floor of the lift this mech is in, or nothing while it is still in the airlock.
+local function floorOf(yard: Instance, root: BasePart): BasePart?
 	local lifts = yard:FindFirstChild("SpawnPoints")
 	for _, lift in if lifts then lifts:GetChildren() else {} do
 		local platform = lift:FindFirstChild("Platform")
-		local home = platform and platform:GetAttribute("Home")
-		if platform and platform:IsA("BasePart") and typeof(home) == "CFrame" then
-			local offset = home:PointToObjectSpace(root.Position)
+		if platform and platform:IsA("BasePart") then
+			local offset = homeOf(platform):PointToObjectSpace(root.Position)
 			if math.abs(offset.X) < platform.Size.X / 2 and math.abs(offset.Z) < platform.Size.Z / 2 then
-				return platform, home
+				return platform
 			end
 		end
 	end
-	return nil, nil
+	return nil
 end
 
-local function collect(yard: Instance, platform: BasePart, home: CFrame)
+local function collect(yard: Instance, platform: BasePart)
 	local inside: { Instance } = {}
 	for _, name in { "Foundations", "Arena" } do
 		local folder = yard:FindFirstChild(name)
@@ -53,7 +58,8 @@ local function collect(yard: Instance, platform: BasePart, home: CFrame)
 	params.FilterType = Enum.RaycastFilterType.Include
 	params.FilterDescendantsInstances = inside
 	local size = Vector3.new(platform.Size.X, DEEP, platform.Size.Z)
-	for _, item in workspace:GetPartBoundsInBox(home * CFrame.new(0, 10 - DEEP / 2, 0), size, params) do
+	local frame = homeOf(platform) * CFrame.new(0, 10 - DEEP / 2, 0)
+	for _, item in workspace:GetPartBoundsInBox(frame, size, params) do
 		LiftView.ground[item] = true
 	end
 	local shade = platform.Parent and platform.Parent:FindFirstChild("Shade")
@@ -71,11 +77,8 @@ function LiftView.start()
 		local mech = if yard:GetAttribute("LiftState") == "Launching" then mechs:FindFirstChild(own) else nil
 		local root = mech and mech:IsA("Model") and mech.PrimaryPart
 		local camera = workspace.CurrentCamera
-		local platform: BasePart?, home: CFrame? = nil, nil
-		if root then
-			platform, home = floorOf(yard, root)
-		end
-		if not platform or not home or not camera then
+		local platform: BasePart? = if root then floorOf(yard, root) else nil
+		if not platform or not camera then
 			if next(LiftView.ground) then
 				clear()
 			end
@@ -83,10 +86,10 @@ function LiftView.start()
 		end
 		if os.clock() >= nextLook then
 			nextLook = os.clock() + TICK
-			collect(yard, platform, home)
+			collect(yard, platform)
 		end
 		-- Once the camera is out, the ground has to be there again.
-		show(if camera.CFrame.Position.Y < home.Y then 1 else 0)
+		show(if camera.CFrame.Position.Y < homeOf(platform).Y then 1 else 0)
 	end)
 end
 

@@ -67,7 +67,7 @@ The target is about 32 players per server. Trio has 33 so that every squad can b
 - **Forming squads:** a player who joins a server fills an open spot in a squad, the fullest one first, and squads stay together until someone leaves. The HUD lists your squadmates between matches. Players who take the elevator together end up in the same squad if they fit, so friends can pick each other. This is a starting rule, not a final one.
 - **Squads that aren't full** can fight too. Score and pay are personal, and everyone in the winning squad gets the win bonus, even if their own mech was destroyed.
 - **Teaming in solo:** only one player can win, and only damage you deal scores, so two players who refuse to fight each other fall behind if time runs out.
-- **Arena:** a wide scrapyard in the center of the ring with a new layout every match. Squads rise into it at random spawn points, out of sight of each other. Measure first contact with actual mechs during playtests. See [The arena](#the-arena).
+- **Arena:** a wide scrapyard in the center of the ring with a new layout every match. Squads rise into it at random places all over the arena, evenly spaced from each other. Measure first contact with actual mechs during playtests. See [The arena](#the-arena).
 
 ### The hangar ring
 
@@ -99,7 +99,7 @@ The lobby is one giant connected mech hangar, built as a ring around the arena. 
 | Phase   | Length                                                              | What happens                                                                                                                                                                                                            |
 | ------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Break | 10 seconds to 5 minutes, shorter as more squads get ready | Everyone is free in the hangar and practice arenas. Airlocks are open to the hangar, and walking a mech into one marks its squad as ready |
-| Launch | 15 seconds | Starts only once enough squads are ready. The hangar door shuts, the platform sinks under the arena, and every squad is shuffled to a random spawn point and lifted into the arena at the same moment |
+| Launch | 15 seconds | Starts only once enough squads are ready. The hangar door shuts, the platform sinks under the arena, and every squad is lifted into the arena at a random place at the same moment |
 | Fight   | Up to 6 minutes                                                     | Nobody can go back to the hangar until they are destroyed or the match ends                                                                                                                                             |
 | End     | A few seconds                                                       | Survivors return to the hangar, rewards are paid, and the next break starts                                                                                                                                             |
 
@@ -138,22 +138,29 @@ The more squads are ready, the shorter the break. It is 5 minutes when no squad 
 Airlocks don't open into the arena. The floor of each airlock is a platform that carries the squad there:
 
 1. The hangar door shuts and the platform sinks into the dark under the arena.
-2. The server gives each squad a random spawn point. No two squads get the same one, and nobody is told where the others are.
+2. The server picks a random place in the arena for each squad. Nobody is told where the others are.
 3. All platforms rise at the same moment, and weapons turn on when they lock into place. A squad always comes up together on one platform.
-4. The raised platforms stay where they are for the whole match. They show where squads came up, so players can play detective and track each other down. Spawn points that weren't used keep their hatch closed.
+4. The raised platforms stay where they are for the whole match. They show where squads came up, so players can play detective and track each other down.
 
 The airlock and the arena are in the same server, so the server simply moves the mechs while the platform is out of sight. It should load the area around the new spot on each player's device first, so nobody rises into an empty map.
 
-**Spawn points**
+**Where the lifts come up**
 
-- They are fixed spots on the outer belt, so shuffled modules never block them. Each level needs at least one per squad in a full match, so Solo needs 32.
-- Each fits a full squad of the largest mechs side by side.
-- Each has cover, at least two ways out and no line of sight to another spawn point.
-- When a match isn't full, the server picks spawn points that are far apart.
+Justin's words, 2026-12-18: "The lifts should take them up at a random place in the arena, but evenly distanced from the over teams". They are not a fixed ring outside the airlocks.
+
+- **Anywhere in the arena,** between the wrecks in the middle as much as on the outer ground. The places are new every match, because the server looks for free, level ground after the arena is rebuilt.
+- **Evenly spaced.** Every squad is about equally far from the squad nearest to it, at most 1.25 times as far as any other squad. The fewer squads there are, the further apart they come up. On the current Solo map that is about 1,500 to 2,000 studs with 8 squads and 520 to 680 with 32.
+- **A squad always comes up together** on one lift that fits its largest mechs side by side.
+
+Claude chose these details, so they can change:
+
+- A lift stays at least 700 studs from the hangar ring, and faces roughly toward the middle.
+- It stands 1 stud above the ground. The ground isn't cut open: others see the mech rise out of a black opening under the lid, and the rider sees the sky through the shaft.
+- Places aren't checked for a clear view to other squads. With up to 8 squads they almost never see each other at the start. In a full Solo match many can.
 
 **Repeated pieces are modular**
 
-- Everything the map repeats is made once and copied: hangar docks, piloting rigs, airlocks, practice arenas, spawn points and spectator galleries. Changing the original changes every copy on every level.
+- Everything the map repeats is made once and copied: hangar docks, piloting rigs, airlocks, practice arenas, lifts and spectator galleries. Changing the original changes every copy on every level.
 - The originals are models in `ServerStorage.MapPieces`. The map only holds markers: anchored parts with the attribute `Piece`, set to the name of an original. The server puts a copy on each marker when it starts. The copy takes the marker's name, position, direction and other attributes.
 - An original can hold markers too. A dock holds one for its piloting rig, for example.
 - Copies can differ in numbers and colors. In an original, a `TextLabel` with the attribute `NumberFrom` or a part with `ColorFrom` names the attribute of the copy that has its number or color.
@@ -161,9 +168,9 @@ The airlock and the arena are in the same server, so the server simply moves the
 
 **Names the code looks for in the Studio map**
 
-- `SoloYard.SpawnPoints` holds one model per spawn point. Each model has two anchored parts: `Platform`, placed where it sits when raised, and `Hatch`, the lid over its shaft.
+- `SoloYard.SpawnPoints` holds one lift per airlock. Each is a model with two anchored parts: `Platform`, placed where it sits when raised, and `Hatch`, the lid over its shaft. Its shaft is the model under it in `SoloYard.Arena.Shafts`. The server takes the lifts off the map when it starts, closes the holes they leave and puts each one somewhere else every match.
 - Each airlock model has an anchored part named `Platform` as its floor, and one named `HangarDoor` that closes it off from the hangar. Place the door where it sits when open. The code lowers it by its own height to close it.
-- A spawn point's `Platform` is at least as wide and as long as an airlock's. Both face the way the squad should look.
+- A lift's `Platform` is at least as wide and as long as an airlock's. Both face the way the squad should look.
 - `SoloYard.HangarRing.Docks` holds one model per dock, with two anchored parts: `Rig`, where the pilot stands, and `MechSpot`, the floor under the mech. `BuilderControls.BuildHere` is where the pilot opens the builder.
 - `SoloYard.HangarRing.PracticeArenas` holds one model per practice arena. Each has an invisible part named `Zone` that fills the space where weapons work. Shots stop at its edge.
 - `SoloYard.HangarRing.SpectatorSeats` holds the `Seat`s for spectating.
@@ -215,7 +222,7 @@ The arena is a scrapyard wasteland inside the hangar ring. Scrap is everywhere, 
 
 **How a map is built**
 
-1. The center has 16 slots in a 4 by 4 grid. Each slot is 800 studs square in the current Solo map. Read the width from the yard's `SlotSize` attribute. The fixed outer belt has rolling ground, salvage piles, the spawn points and a continuous flanking route.
+1. The center has 16 slots in a 4 by 4 grid. Each slot is 800 studs square in the current Solo map. Read the width from the yard's `SlotSize` attribute. The fixed outer belt has rolling ground, salvage piles and a continuous flanking route.
 2. During the break, the server picks a module and a rotation for each slot, then picks a sky. It avoids repeating the last match's sky or putting the same module in the same slot twice in a row.
 3. The new map is in place before the launch. The arena is closed during the break, so nobody sees the swap.
 
@@ -223,7 +230,7 @@ The Solo kit has 24 modules. Draw 16 different ones each match, so eight stay ou
 
 - Mix large wrecks with smaller groups and open stretches. Put landmarks off center, at different heights and angles. Leave some wrecks half buried on the flats. Avoid a regular row of single objects on identical hills.
 - Give each group a reason to be there. A train spills its cargo along the bank, a bucket wheel sits beside the spoil, and a broken pipe leads to an overturned tank.
-- Let the dry washes and crawler tracks cross module boundaries on the fixed ground. Keep them low and passable, so they can disappear under any bank. Check both the skyline from a spawn point and the full yard from above on several rolls.
+- Let the dry washes and crawler tracks cross module boundaries on the fixed ground. Keep them low and passable, so they can disappear under any bank. Check both the skyline from the ground and the full yard from above on several rolls.
 
 **Starting module ideas**
 
@@ -242,7 +249,7 @@ The Solo kit has 24 modules. Draw 16 different ones each match, so eight stay ou
 
 - **It fits any slot in any rotation.** Nothing sticks out past the slot.
 - **Its outer 70 studs stay passable,** with only low scrap that mechs can walk over. Leave a path at least 140 studs wide where modules meet. It can bend around fixed wrecks. Check the bends against every neighboring module in all four rotations.
-- **Break up long sightlines between modules.** Mix low climbable banks and scattered salvage with solid wrecks tall enough to hide a mech. Keep alternate routes open and leave the Scrap spots accessible. The arena windows stay clear. Conceal the spawn platforms from one another.
+- **Break up long sightlines between modules.** Mix low climbable banks and scattered salvage with solid wrecks tall enough to hide a mech. Keep alternate routes open and leave the Scrap spots accessible. The arena windows stay clear. Leave level, empty ground in every module, at least 200 studs square for Solo and 460 by 200 for Trio, so lifts can come up there.
 - **Give the ground height.** Use climbable scrap mounds, hills, broken mechs and ruined industrial buildings. Provide multiple approaches to high ground and leave room to drive around cover. Keep a mix of ridges and lower fighting spaces in every roll.
 - **No dead ends and nothing closed off.** Every space a mech can enter has at least two ways out, and the second is at least as wide as the first. Pits have ramps on two or more sides. This has to hold in every rotation and next to any other module.
 - **It marks its own Scrap spots.** The server spreads the same total amount of Scrap every match, with more in the four center slots.
@@ -295,7 +302,6 @@ Skies change the mood, not the fairness. Haze never hides a mech at fighting dis
 - **The hangar ring** walls in the arena, with guard towers and floodlights on top. Each airlock keeps its forcefield on the arena side as a window, so players in the hangar can watch the fight without a spectator headset. It is see-through but solid: no mech, shot or pilot gets through it in either direction.
 - **Look:** rust and grime, with dull surroundings so painted mechs stand out.
 - **Size:** all three levels use the same ring. The Solo arena spans 6,400 studs between opposite wall faces. Each of the 32 airlocks has a 136-stud hangar door for a mech up to 120 studs wide. See [Scale](#scale).
-- **Spawn spacing:** check the sightlines between every pair of spawn points on several layouts whenever the belt changes.
 
 Slot and lane sizes are starting guesses to check in milestone 1.
 
@@ -544,7 +550,7 @@ A shield part soaks up damage for the whole mech until it breaks. After that, hi
 
 Scrap lies around the arena for players to loot. During a match, they choose between spending it on repairs and keeping it.
 
-- **Looting:** Scrap sits in and around the heaps, with more in the risky center than near the spawn points.
+- **Looting:** Scrap sits in and around the heaps, with more in the risky center than near the edge.
 - **Repairing:** a player can spend looted Scrap to restore damaged parts. Bringing back a part that broke off costs more, and raises the mech's remaining Power again. A mech that has exploded can't be repaired.
 - **One key repairs.** Pressing the repair key starts repairing, and pressing it again stops. Touch and controller players get a button for it.
 - **Repair time matches the damage.** The more HP there is to restore, the longer it takes. A scratch is quick and a wrecked mech is slow.
@@ -1059,7 +1065,7 @@ Justin settled every row on 2026-12-18. To change one, tell your agent and updat
 | 7 | What ranks the leaderboard? | Each player's own match score, on one board for all levels, reset weekly. | A weekly reset gives new players a chance at the top, and match score already rewards fighting rather than hiding. | Decided 2026-12-18: weekly match score on one board for everyone, with rewards for the top players |
 | 8 | How do part grades work? | 12 grades from Junk to Forbidden, with one grade per part and every kind of part in all 12 at launch. Ten parts fuse into one of the next grade. Higher grades are stronger and worth a little more Power. | Every part gets its own look, and Power keeps stronger parts honest. | Decided 2026-12-18: 12 grades, one grade per part |
 | 9 | How do crates work? | Grades 10 to 12 are sold through two Robux crates. The best free crate has a 0.6% total chance of one, and grade 7 and up is very rare in every free crate. Scrap never buys a chosen part of grade 7 or higher, or a Doomsday Crate. There is no limit on buying crates. Odds and guarantees are starting values. | Justin wants the game to make money from the top grades. Brackets, and free ways to reach grade 9, keep it from feeling like Robocraft's crates did. | Decided 2026-12-18: as recommended, plus a permanent Robux upgrade that rerolls up to 3 crates a day |
-| 10 | How do squads enter the arena? | The airlock platform sinks under the arena and lifts each squad up at a random spawn point. | Nobody knows where the others are, and no airlock is a better start than another. | Decided 2026-12-18: random spawn points, squads together |
+| 10 | How do squads enter the arena? | The airlock platform sinks under the arena and lifts each squad up at a random place in the arena, evenly spaced from the others. | Nobody knows where the others are, and no airlock is a better start than another. | Decided 2026-12-18: random places all over the arena, evenly spaced, squads together |
 
 ## Sources
 
