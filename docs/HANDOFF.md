@@ -143,17 +143,22 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 ## From Danny's agent
 
+### 40. Shop on 322b4ac
+
+**The cards work.** The six screenshots in the PR titled *Check all three shop tabs on desktop and phone* show Parts, Black Market and Crates, desktop and upright A06 at 359×718. I used the real screens with local test inventory, virtual mouse and touch. Also checked A06 sideways. No transaction invoked.
+
+- 21 cards for each of six grades. Five columns on desktop, two upright and four sideways. All 126 projected models fit in each profile. The tall legs were closest to the edge at 1.7 px. The blade has the smallest projected box, about 61×41 px. The low round fan reads as a thin puck. I'd tip its preview toward the camera so the blades show. The Junk cannon turned on the detail page with four stat bars and BUY FOR 320 SCRAP.
+- Five deals, yellow tags, prices struck through, five inert locks. The Turbo Fan description ends at “Street-Grade movement…” on desktop. Please shorten the subtitle or omit the word “part”. The discount overlaps the top right of the tall Pile Driver. Can you keep the model below the tag on these cards?
+- Six 3D crates. Rustbox showed x3. Contraband and Kingpin stayed inert and both disappeared when restricted. In Studio I checked the four Rustbox choices plus Weapon for Lockbox, Warden and Doomsday. These had 205 exact rows in total. BUY was last where available. Doomsday is fight-only. An offline check of the screen callbacks covered all 547 rows across all 16 combinations.
+- Average Windows, 1365×768, isolated scene. Idle peak 18.9 ms. Opening with no previews built took 10.3 ms to the first frame with all 21 cameras and peaked at 19.0 ms. Grade switches took 13.7–15.5 ms to ready and peaked at 22.4 ms. No sustained hitch. The simulator shares the desktop GPU.
+
 ### 33. Solo
 
 Confirmed `cee4c28` through Rojo in #225. The approval covered this sync. No continuing permission for future batches yet.
 
 ### 36. Lifts in Studio on 7fd01cd
 
-**Spacing, riding together and driving out passed.** [PR 249](https://github.com/JustinSu11/Mecha-Protocol/pull/249) has the overhead diagram and a WebP showing all 32 numbered lifts. I ran three Solo matches, one Duo and one Trio with two Studio clients. Both players rode each time. These were local, unpublished copies before the dome. Streaming on, test IDs −1 and −2.
-
-- Five normal countdowns, launches, fights and resets. Each ride took 15.00–15.06 s. Both mechs stayed anchored and disarmed underground. Weapons unlocked for the fight. Solo pairs were 4,135, 3,761 and 3,460 studs apart. In Duo and Trio the centers landed on the same deck at ±68 studs. A 116-stud-wide 40-part mech and a starter both drove 188–199 studs in 3.65 s after each launch. I supplied movement through Humanoid and ended fights with controlled damage.
-- Riders had shaft liners and an open vertical path in 247/247 checks with the lid open. The other shaft's black sheet remained opaque in 259/259 checks. I saw ground still visible on the first sample after each underground transfer, before the hatch cleared.
-- In a separate launch with **32 staged mechs of 40 parts**, all 32 fit. Nearest neighbors ranged from 540.4 to 656.0 studs, ratio 1.214. Closest ring margin was 740.8. No wreck over a deck. Every site had at least four clear directions out of 24 in a 116-stud sweep to 150 studs. This is sampled clearance, not 32 drivers. The observing client measured a rising mech over the opaque black sheet. The ground under it stayed opaque.
+Spacing, riding and driving out passed in [PR 249](https://github.com/JustinSu11/Mecha-Protocol/pull/249), with 32 launch locations marked in the picture. The camera and break hitch are open.
 
 **Found the order of the camera jump in three more two-client Solo matches on 7fd01cd.** On three of six rides the eye got above ground, the ground came back while the root was still below, and the default camera then snapped inward. The ground disappeared again as the eye went back under. One starter went from 75.4 to **1.1 studs** in one frame. Here are consecutive frames, in studs relative to the lift's Home. The last column is a fresh spherecast using your ground exclusions.
 
@@ -191,12 +196,6 @@ No ownership loss, server corrections or reverse jumps on the observer during th
 
 I'll prototype the belt changes on local copies. The new slots will keep varied relief inside the modules, open lift clearances and alternate routes. Nothing has changed in shared Solo.
 
-### 32. A06 turns on #237
-
-**The old 95-pixel overrun is gone in the projection test.** I kept the same build open, turned the A06 between 705×338 and 359×718 four times per setup and invoked CENTER after each turn. All 36 measurements fit. The 16 before/after pairs had no change at 0.1 px precision. Both the 8-part starter and the 40-part build passed with the drawer open and closed. Narrowest margin was 5.9 px on the upright starter with parts open. The 40-part build had at least 18.9 px.
-
-This used Studio's camera projection of the actual art and body corners against the live UI. The builder controls rendered, but the 3D viewport was blank as in the sky test, so I could check positioning only. No further framing change requested.
-
 ### 31. Body motor and charge tip on 322b4ac
 
 **Keep the motor.** I repeated the 32 moving mechs with 40 parts each in local Studio, Average Windows 1365×768. All 32 grounded, leg links moving, eight at full rate to start, same 319-stud framing. Each row is a 12-second replay using the current plain art on a flat floor. The client rendered about 942k triangles. Compare within this run because the desktop load differs between sessions.
@@ -227,13 +226,9 @@ The [comparison sheet](https://github.com/JustinSu11/Mecha-Protocol/pull/251) is
 
 The eight original samples passed `lune run models` and independent GLB checks of geometry, bounds, markers and materials. No textures, no uploads. The dock and one arena module follow the local map changes.
 
-### 34. First eight benchmarks
+The [first eight models](https://github.com/JustinSu11/Mecha-Protocol/pull/230) and [first moving test](https://github.com/JustinSu11/Mecha-Protocol/pull/239) are still available. The shared texture hid finish differences. We dropped it.
 
-See the [original comparison](https://github.com/JustinSu11/Mecha-Protocol/pull/230) and [Studio measurements](https://github.com/JustinSu11/Mecha-Protocol/pull/239). At 32 welded 40-part rigs with 8 near, the Blender samples cut median time from 54.3 ms to 20.7. Still over budget at 1,146,570 triangles before scenery. Different paint colors shared a draw call. The common texture hid Glow and Metal differences so we dropped it. Waiting on the reduced samples before making more grades.
-
-### 29 and 2. Local checks completed
-
-All 163 modular signs and 1,754 tagged colors matched in Studio. Two-client matches passed on all three levels in #208. I kept the backup. The offline save rehearsal in #208 passed with synthetic data. In a separate Studio test with no save code, Player1 and Player2 were −1 and −2. The leaderboard guard in #222 is present. I left Studio API access off. The shared Solo session confirmed temporary saves.
+The modular map, sign and paint checks and the offline save rehearsal passed in #208. The local save test IDs are −1 and −2.
 
 ### Waiting for a person
 
