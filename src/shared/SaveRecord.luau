@@ -42,7 +42,8 @@ export type Record = { save: Save, lock: Lock? }
 -- Version 4 added level. Version 5 added crates and drops.
 -- Version 6 added feats and achieved. Version 7 added market. Version 8 added paidWeek.
 -- Version 9 added schemes. Version 10 added deaths. Version 11 added finish to the parts of a build.
-local VERSION = 11
+-- Version 12 added turn to the parts of a build.
+local VERSION = 12
 -- A server that crashed never releases its lock. After this many seconds without a refresh, it no longer counts.
 local LOCK_EXPIRES = 300
 

@@ -52,7 +52,7 @@ old.crates, old.drops = nil, nil
 old.feats, old.achieved, old.market, old.paidWeek = nil, nil, nil, nil
 old.schemes, old.deaths = nil, nil
 local oldStatus, upgraded = SaveRecord.open({ save = old }, "A", 1000)
-assert(oldStatus == "ok" and upgraded and upgraded.save.version == 11 and upgraded.save.owned.JunkLeg == 50)
+assert(oldStatus == "ok" and upgraded and upgraded.save.version == 12 and upgraded.save.owned.JunkLeg == 50)
 assert(upgraded.save.scrap == 0 and upgraded.save.xp == 0 and upgraded.save.level == 1)
 assert(next(upgraded.save.crates) == nil and upgraded.save.drops.fights == 0)
 assert(next(upgraded.save.feats) == nil and next(upgraded.save.achieved) == nil)
@@ -61,7 +61,7 @@ assert(upgraded.save.paidWeek == 0 and #upgraded.save.schemes == 0 and upgraded.
 
 old.version, old.scrap, old.xp = 2, 120, 240
 oldStatus, upgraded = SaveRecord.open({ save = old }, "A", 1000)
-assert(oldStatus == "ok" and upgraded and upgraded.save.version == 11 and upgraded.save.scrap == 120)
+assert(oldStatus == "ok" and upgraded and upgraded.save.version == 12 and upgraded.save.scrap == 120)
 assert(upgraded.save.xp == 240 and upgraded.save.level == 1, "XP from before levels still counts toward them")
 
 -- Damaged saves are refused, never replaced with a new one.
@@ -75,7 +75,7 @@ for name, value in { text = "hello", number = 5, empty = {} } do
 	assert(SaveRecord.open(value, "A", 1000) == "broken", `Opened {name} as a save`)
 end
 broken("a newer version", function(data)
-	data.version = 12
+	data.version = 13
 end)
 broken("no deaths", function(data)
 	data.deaths = nil

@@ -1,0 +1,381 @@
+--!strict
+-- The builder's workshop floor: the mech being built, the see-through part about to be added, the marks that guide
+-- the player, and the camera that flies around it all. It only exists on this player's device.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local BuildRules = require(Shared:WaitForChild("BuildRules"))
+local MechLayout = require(Shared:WaitForChild("MechLayout"))
+local PartBlock = require(Shared:WaitForChild("PartBlock"))
+local Ui = require(script.Parent:WaitForChild("Ui"))
+
+local BuilderStage = {}
+
+-- High above the map, where nothing else is.
+local ORIGIN = Vector3.new(0, 4000, 0)
+local BORROWED = Color3.fromRGB(150, 150, 155)
+local SNAP = Color3.fromRGB(90, 230, 255)
+local FLOOR = 480
+-- The floor's lines are this far apart, in studs. A frame is one square.
+local SQUARE = 20
+local NEAREST, FURTHEST = 60, 520
+-- How far the camera's target may wander from the CPU, in studs.
+local ROAM = 160
+
+-- What the pointer is on: a placed part, or the mark of a free snap. `point` is where, measured from the CPU.
+export type Hit = { index: number?, parent: number?, snap: number?, point: MechLayout.Vec }
+-- A part shown before it is added. It turns red when it can't go there.
+export type Ghost = { spot: MechLayout.Spot, ok: boolean }
+export type Mark = { parent: number, snap: number, point: MechLayout.Vec }
+export type Stage = {
+	show: (build: BuildRules.Build, spots: { MechLayout.Spot }, borrowed: { [number]: boolean }) -> (),
+	mark: (marks: { Mark }) -> (),
+	ghosts: (id: string?, ghosts: { Ghost }) -> (),
+	glow: (indices: { number }, color: Color3) -> (),
+	mirror: (shown: boolean) -> (),
+	cast: (at: Vector2) -> Hit?,
+	turn: (x: number, y: number) -> (),
+	zoom: (steps: number) -> (),
+	reach: () -> number,
+	setReach: (distance: number) -> (),
+	fly: (right: number, up: number, forward: number, seconds: number) -> (),
+	center: () -> (),
+	shift: (x: number, y: number) -> (),
+	destroy: () -> (),
+}
+
+type Shown = { id: string, block: BasePart, pieces: { BasePart }, offsets: { CFrame }, colors: { Color3 }, ok: boolean }
+
+local function toVector(v: MechLayout.Vec): Vector3
+	return Vector3.new(v.x, v.y, v.z)
+end
+
+local function piecesOf(block: BasePart): { BasePart }
+	local pieces = { block }
+	for _, item in block:GetDescendants() do
+		if item:IsA("BasePart") then
+			table.insert(pieces, item)
+		end
+	end
+	return pieces
+end
+
+-- A dark floor with a grid, so the mech has something to stand on and sizes are easy to judge.
+local function makeFloor(parent: Instance): BasePart
+	local floor = Instance.new("Part")
+	floor.Name = "Floor"
+	floor.Size = Vector3.new(FLOOR, 1, FLOOR)
+	floor.Anchored = true
+	floor.CanCollide = false
+	floor.CanQuery = false
+	floor.CanTouch = false
+	floor.Material = Enum.Material.Metal
+	floor.Color = Color3.fromRGB(34, 36, 40)
+	local grid = Instance.new("SurfaceGui")
+	grid.Face = Enum.NormalId.Top
+	grid.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
+	grid.CanvasSize = Vector2.new(FLOOR * 2, FLOOR * 2)
+	grid.LightInfluence = 0
+	grid.Parent = floor
+	local lines = FLOOR // SQUARE
+	for line = 0, lines do
+		-- The lines through the middle are the mech's center, and the one the mirror uses.
+		local isMiddle = line == lines // 2
+		for _, isAcross in { true, false } do
+			local mark = Instance.new("Frame")
+			mark.BorderSizePixel = 0
+			mark.BackgroundColor3 = if isMiddle then Ui.colors.rust else Ui.colors.line
+			mark.BackgroundTransparency = if isMiddle then 0.2 else 0.55
+			mark.AnchorPoint = Vector2.new(0.5, 0.5)
+			local thickness = if isMiddle then 4 else 2
+			mark.Size = if isAcross then UDim2.new(1, 0, 0, thickness) else UDim2.new(0, thickness, 1, 0)
+			mark.Position = if isAcross then UDim2.fromScale(0.5, line / lines) else UDim2.fromScale(line / lines, 0.5)
+			mark.Parent = grid
+		end
+	end
+	floor.Parent = parent
+	return floor
+end
+
+function BuilderStage.new(camera: Camera): Stage
+	local root = Instance.new("Model")
+	root.Name = "BuilderStage"
+	-- Only the placed parts and the snap marks can be pointed at.
+	local blocks = Instance.new("Folder")
+	blocks.Name = "Parts"
+	blocks.Parent = root
+	local marks = Instance.new("Folder")
+	marks.Name = "Snaps"
+	marks.Parent = root
+	local extras = Instance.new("Folder")
+	extras.Name = "Guides"
+	extras.Parent = root
+	local floor = makeFloor(extras)
+	local wall = Instance.new("Part")
+	wall.Name = "Mirror"
+	wall.Anchored = true
+	wall.CanCollide = false
+	wall.CanQuery = false
+	wall.CanTouch = false
+	wall.CastShadow = false
+	wall.Material = Enum.Material.Neon
+	wall.Color = Ui.colors.rust
+	wall.Transparency = 0.86
+	root.Parent = workspace
+
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { blocks, marks }
+
+	local placed: { BasePart } = {}
+	local shownBuild: BuildRules.Build? = nil
+	local low, high = Vector3.zero, Vector3.zero
+	local mirrorShown = false
+	local shownGhosts: { Shown } = {}
+	local glows: { Highlight } = {}
+
+	local yaw, pitch, distance = math.rad(35), math.rad(-15), 220
+	local focus = Vector3.zero
+	local shiftX, shiftY = 0, 0
+	local function aim()
+		local tall = 2 * distance * math.tan(math.rad(camera.FieldOfView) / 2)
+		local wide = tall * camera.ViewportSize.X / math.max(camera.ViewportSize.Y, 1)
+		-- Moving the camera left puts the mech on the right of the screen.
+		camera.CFrame = CFrame.new(ORIGIN + focus)
+			* CFrame.Angles(0, yaw, 0)
+			* CFrame.Angles(pitch, 0, 0)
+			* CFrame.new(-shiftX * wide, -shiftY * tall, distance)
+	end
+
+	local function placeGuides()
+		floor.CFrame = CFrame.new(ORIGIN + Vector3.new(0, low.Y - 0.5, 0))
+		local tall, long = high.Y - low.Y + 40, math.max(high.Z, -low.Z) * 2 + 60
+		wall.Size = Vector3.new(0.4, tall, long)
+		wall.CFrame = CFrame.new(ORIGIN + Vector3.new(0, low.Y + tall / 2, 0))
+		wall.Parent = if mirrorShown then extras else nil
+	end
+
+	local stage = {} :: Stage
+
+	-- Draws the mech. Parts the player doesn't own, from a copied build, are gray and see-through.
+	function stage.show(build: BuildRules.Build, spots: { MechLayout.Spot }, borrowed: { [number]: boolean })
+		if build == shownBuild then
+			return
+		end
+		shownBuild = build
+		blocks:ClearAllChildren()
+		table.clear(placed)
+		for index, spot in spots do
+			local part = build[index]
+			local frame = CFrame.new(ORIGIN) * PartBlock.frame(spot)
+			local block = PartBlock.create(part.id, index, frame, part.paint, part.finish)
+			block.Anchored = true
+			block.CanCollide = false
+			if borrowed[index] then
+				for _, piece in piecesOf(block) do
+					if piece.Transparency < 1 then
+						piece.Color, piece.Material, piece.Transparency = BORROWED, Enum.Material.SmoothPlastic, 0.6
+					end
+				end
+			end
+			block.Parent = blocks
+			placed[index] = block
+		end
+		local from, to = MechLayout.bounds(build, spots)
+		low, high = toVector(from), toVector(to)
+		placeGuides()
+	end
+
+	-- Shows a small light on every free snap, so the player sees where parts can go.
+	function stage.mark(wanted: { Mark })
+		marks:ClearAllChildren()
+		for _, mark in wanted do
+			local ball = Instance.new("Part")
+			ball.Shape = Enum.PartType.Ball
+			ball.Size = Vector3.one * 4
+			ball.Position = ORIGIN + toVector(mark.point)
+			ball.Anchored = true
+			ball.CanCollide = false
+			ball.CanTouch = false
+			ball.CastShadow = false
+			ball.Material = Enum.Material.Neon
+			ball.Color = SNAP
+			ball.Transparency = 0.25
+			ball:SetAttribute("Parent", mark.parent)
+			ball:SetAttribute("Snap", mark.snap)
+			ball.Parent = marks
+		end
+	end
+
+	local function makeGhost(id: string): Shown
+		local block = PartBlock.create(id, 0, CFrame.new(ORIGIN))
+		local pieces = piecesOf(block)
+		local offsets: { CFrame } = {}
+		local colors: { Color3 } = {}
+		-- Every piece is moved by hand, so the ghost follows the pointer without waiting for physics.
+		for _, item in block:GetDescendants() do
+			if item:IsA("JointInstance") or item:IsA("WeldConstraint") then
+				item:Destroy()
+			end
+		end
+		for at, piece in pieces do
+			offsets[at] = block.CFrame:ToObjectSpace(piece.CFrame)
+			colors[at] = piece.Color
+			piece.Anchored = true
+			piece.CanCollide = false
+			piece.CanQuery = false
+			piece.CanTouch = false
+			piece.CastShadow = false
+			if piece.Transparency < 1 then
+				piece.Transparency = 0.45
+			end
+		end
+		local outline = Instance.new("Highlight")
+		outline.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+		outline.FillTransparency = 0.75
+		outline.Parent = block
+		return { id = id, block = block, pieces = pieces, offsets = offsets, colors = colors, ok = true }
+	end
+
+	local function tintGhost(ghost: Shown, ok: boolean)
+		ghost.ok = ok
+		local outline = ghost.block:FindFirstChildOfClass("Highlight")
+		if outline then
+			outline.FillColor = if ok then Ui.colors.good else Ui.colors.bad
+			outline.OutlineColor = if ok then Ui.colors.good else Ui.colors.bad
+		end
+		for at, piece in ghost.pieces do
+			piece.Color = if ok then ghost.colors[at] else Ui.colors.bad
+		end
+	end
+
+	-- Shows the part about to be added, and its mirror image if there is one. No ID hides them.
+	function stage.ghosts(id: string?, wanted: { Ghost })
+		for at = #shownGhosts, 1, -1 do
+			local ghost = shownGhosts[at]
+			if ghost.id ~= id or at > #wanted then
+				ghost.block:Destroy()
+				table.remove(shownGhosts, at)
+			end
+		end
+		if not id then
+			return
+		end
+		for at, want in wanted do
+			local ghost = shownGhosts[at]
+			if not ghost then
+				ghost = makeGhost(id)
+				shownGhosts[at] = ghost
+				tintGhost(ghost, want.ok)
+				ghost.block.Parent = extras
+			elseif ghost.ok ~= want.ok then
+				tintGhost(ghost, want.ok)
+			end
+			local frame = CFrame.new(ORIGIN) * PartBlock.frame(want.spot)
+			local frames: { CFrame } = {}
+			for piece, offset in ghost.offsets do
+				frames[piece] = frame * offset
+			end
+			workspace:BulkMoveTo(ghost.pieces, frames, Enum.BulkMoveMode.FireCFrameChanged)
+		end
+	end
+
+	-- Outlines placed parts, such as the one a click would remove.
+	function stage.glow(indices: { number }, color: Color3)
+		for at = 1, math.max(#indices, #glows) do
+			local block = if indices[at] then placed[indices[at]] else nil
+			local glow = glows[at]
+			if block and not glow then
+				glow = Instance.new("Highlight")
+				glow.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+				glow.FillTransparency = 0.7
+				glow.Parent = extras
+				glows[at] = glow
+			end
+			if glow then
+				glow.Adornee = block
+				glow.Enabled = block ~= nil
+				glow.FillColor, glow.OutlineColor = color, color
+			end
+		end
+	end
+
+	-- A thin wall through the middle of the mech, while the mirror is on.
+	function stage.mirror(shown: boolean)
+		mirrorShown = shown
+		placeGuides()
+	end
+
+	-- `at` is a place on the screen, measured the way the camera does: from the very top, top bar included.
+	function stage.cast(at: Vector2): Hit?
+		local ray = camera:ViewportPointToRay(at.X, at.Y)
+		local hit = workspace:Raycast(ray.Origin, ray.Direction * 3000, params)
+		if not hit then
+			return nil
+		end
+		local index = hit.Instance:GetAttribute("Index")
+		local parent, snap = hit.Instance:GetAttribute("Parent"), hit.Instance:GetAttribute("Snap")
+		local point = hit.Position - ORIGIN
+		return {
+			index = if typeof(index) == "number" then index else nil,
+			parent = if typeof(parent) == "number" then parent else nil,
+			snap = if typeof(snap) == "number" then snap else nil,
+			point = { x = point.X, y = point.Y, z = point.Z },
+		}
+	end
+
+	-- Swings the camera around its target, by pixels dragged.
+	function stage.turn(x: number, y: number)
+		yaw -= x * 0.008
+		pitch = math.clamp(pitch - y * 0.008, -1.4, 1.4)
+		aim()
+	end
+
+	function stage.zoom(steps: number)
+		distance = math.clamp(distance - steps * 20, NEAREST, FURTHEST)
+		aim()
+	end
+
+	function stage.reach(): number
+		return distance
+	end
+
+	function stage.setReach(wanted: number)
+		distance = math.clamp(wanted, NEAREST, FURTHEST)
+		aim()
+	end
+
+	-- Moves the camera's target, as seen from the camera: 1 is full speed. Further out it moves faster.
+	function stage.fly(right: number, up: number, forward: number, seconds: number)
+		local step = CFrame.Angles(0, yaw, 0) * Vector3.new(right, up, -forward) * distance * 0.9 * seconds
+		local moved = focus + step
+		focus = Vector3.new(
+			math.clamp(moved.X, -ROAM, ROAM),
+			math.clamp(moved.Y, -ROAM, ROAM),
+			math.clamp(moved.Z, -ROAM, ROAM)
+		)
+		aim()
+	end
+
+	-- Looks at the whole mech again.
+	function stage.center()
+		local size = high - low
+		focus = (low + high) / 2
+		distance = math.clamp(math.max(size.X, size.Y, size.Z) * 1.7 + 50, NEAREST, FURTHEST)
+		aim()
+	end
+
+	-- Where the mech should sit on the screen, as a share of the screen away from its middle.
+	function stage.shift(x: number, y: number)
+		shiftX, shiftY = x, y
+		aim()
+	end
+
+	function stage.destroy()
+		root:Destroy()
+		wall:Destroy()
+	end
+
+	return stage
+end
+
+return BuilderStage

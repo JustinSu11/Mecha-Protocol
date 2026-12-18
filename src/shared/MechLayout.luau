@@ -78,30 +78,53 @@ function MechLayout.snapPoint(build: BuildRules.Build, spots: { Spot }, index: n
 	return add(spot.position, outward(spot, pointOn(part, at.face, at.shift)), 1)
 end
 
+-- Which way one of a placed part's snaps points, in the mech's space.
+function MechLayout.snapOut(build: BuildRules.Build, spots: { Spot }, index: number, snap: number): Vec
+	return outward(spots[index], FACES[Parts.list[build[index].id].snaps[snap].face])
+end
+
+-- Where a part would sit on a snap of a placed part, spun `turns` quarter turns around that snap.
+-- The builder uses it to show a part before it is added.
+function MechLayout.spotFor(
+	build: BuildRules.Build,
+	spots: { Spot },
+	id: string,
+	parent: number,
+	snap: number,
+	turns: number?
+): Spot
+	local part = Parts.list[id]
+	assert(part.mount, "Can't lay out a part without a mount")
+	local parentSpot = spots[parent]
+	local out = FACES[Parts.list[build[parent].id].snaps[snap].face]
+
+	-- The mount has to face straight into the snap.
+	local from = FACES[part.mount]
+	local to = vec(-out.x, -out.y, -out.z)
+	local right, up, back = turn(FACES.Right, from, to), turn(FACES.Top, from, to), turn(FACES.Back, from, to)
+	for _ = 1, turns or 0 do
+		right = add(cross(out, right), out, dot(out, right))
+		up = add(cross(out, up), out, dot(out, up))
+		back = add(cross(out, back), out, dot(out, back))
+	end
+	local spot: Spot = {
+		position = vec(0, 0, 0),
+		right = outward(parentSpot, right),
+		up = outward(parentSpot, up),
+		back = outward(parentSpot, back),
+	}
+	local joint = MechLayout.snapPoint(build, spots, parent, snap)
+	spot.position = add(joint, outward(spot, pointOn(part, part.mount, 0)), -1)
+	return spot
+end
+
 -- Only call this with a build that BuildRules accepts.
 function MechLayout.place(build: BuildRules.Build): { Spot }
 	local spots: { Spot } = { { position = vec(0, 0, 0), right = FACES.Right, up = FACES.Top, back = FACES.Back } }
 	for index = 2, #build do
 		local placed = build[index]
-		local part = Parts.list[placed.id]
-		assert(placed.parent and placed.snap and part.mount, "Can't lay out an invalid build")
-		local parent = Parts.list[build[placed.parent].id]
-		local parentSpot = spots[placed.parent]
-		local snap = parent.snaps[placed.snap]
-
-		-- The mount has to face straight into the snap.
-		local from = FACES[part.mount]
-		local out = FACES[snap.face]
-		local to = vec(-out.x, -out.y, -out.z)
-		local spot: Spot = {
-			position = vec(0, 0, 0),
-			right = outward(parentSpot, turn(FACES.Right, from, to)),
-			up = outward(parentSpot, turn(FACES.Top, from, to)),
-			back = outward(parentSpot, turn(FACES.Back, from, to)),
-		}
-		local joint = MechLayout.snapPoint(build, spots, placed.parent, placed.snap)
-		spot.position = add(joint, outward(spot, pointOn(part, part.mount, 0)), -1)
-		spots[index] = spot
+		assert(placed.parent and placed.snap, "Can't lay out an invalid build")
+		spots[index] = MechLayout.spotFor(build, spots, placed.id, placed.parent, placed.snap, placed.turn)
 	end
 	return spots
 end
@@ -128,6 +151,41 @@ function MechLayout.bounds(build: BuildRules.Build, spots: { Spot }): (Vec, Vec)
 	return low, high
 end
 
+-- Parts may touch, and sink into each other by less than this many studs.
+local SLACK = 0.05
+
+-- Whether a part at `spot` would sit inside a part of the build. Every part is a box turned by quarter turns,
+-- so comparing corners is exact.
+function MechLayout.overlaps(build: BuildRules.Build, spots: { Spot }, id: string, spot: Spot): boolean
+	local low, high = reach(Parts.list[id], spot)
+	for index, placed in build do
+		local from, to = reach(Parts.list[placed.id], spots[index])
+		if
+			low.x < to.x - SLACK
+			and high.x > from.x + SLACK
+			and low.y < to.y - SLACK
+			and high.y > from.y + SLACK
+			and low.z < to.z - SLACK
+			and high.z > from.z + SLACK
+		then
+			return true
+		end
+	end
+	return false
+end
+
+-- Whether a movement part stands on the ground, which is as low as the lowest part.
+function MechLayout.grounded(build: BuildRules.Build, spots: { Spot }): boolean
+	local low = MechLayout.bounds(build, spots)
+	for index, placed in build do
+		local part = Parts.list[placed.id]
+		if part.kind == "Movement" and reach(part, spots[index]).y <= low.y + 0.01 then
+			return true
+		end
+	end
+	return false
+end
+
 -- What is wrong with the mech's shape. Like BuildRules.problems, an empty list means it is fine.
 function MechLayout.problems(build: BuildRules.Build): { string }
 	local problems: { string } = {}
@@ -139,13 +197,9 @@ function MechLayout.problems(build: BuildRules.Build): { string }
 			table.insert(problems, `Too big: the {name} is {math.ceil(size)} of {MechLayout.MAX_SIZE} studs`)
 		end
 	end
-	for index, placed in build do
-		local part = Parts.list[placed.id]
-		if part.kind == "Movement" and reach(part, spots[index]).y <= low.y + 0.01 then
-			return problems
-		end
+	if not MechLayout.grounded(build, spots) then
+		table.insert(problems, "No movement part reaches the ground")
 	end
-	table.insert(problems, "No movement part reaches the ground")
 	return problems
 end
 

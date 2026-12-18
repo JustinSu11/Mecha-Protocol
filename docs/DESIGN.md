@@ -377,6 +377,46 @@ The bracket numbers are placeholders. Set them after the load test, because they
 
 The builder shows the three checks, the mech's Power and bracket, and the size and part limits live. It names exactly what is missing.
 
+### Build mode
+
+Justin asked on 2026-12-18 for a build mode that works like Robocraft's: pick a part, point at the mech, click. The look and the pieces are our own.
+
+**The stage.** Opening the builder at the dock moves the camera to a build bay: the mech stands on a floor with a 20-stud grid, and the camera flies around it freely. The mech in the dock is rebuilt when the player saves.
+
+**Placing parts**
+
+- Pick a part and point at the mech. A see-through copy of the part shows where it would go, on the nearest free attachment point: green if it fits, red with the reason if it doesn't. A click adds it. The part stays picked, so the next click adds another copy.
+- **Turning.** A part can sit on its attachment point in four ways, a quarter turn apart. This is how a cannon points forward, up, back or down from the same spot. Parts made before this keep their old direction.
+- **Mirror.** With the mirror on, a part placed on one side also goes on the matching spot on the other side, turned to match. A thin wall of light shows the middle of the mech. Removing a part with the mirror on also removes its twin. A part in the middle has no twin and goes on alone.
+- **Parts can't overlap.** The builder refuses a part that would sit inside another one. A build that overlapped before this still loads, and so does a copied one: the server doesn't check overlap, because it gives no advantage in a fight.
+- Removing a part also removes everything attached to it. The CPU can't be removed.
+- Undo and redo cover every change: adding, removing, painting and copying a build from the archive. The last 100 changes are kept until the builder closes.
+
+| Action | Mouse and keyboard | Phone |
+| --- | --- | --- |
+| Add the picked part | Click | Tap to see it, tap the same spot again to add it |
+| Turn the part | R | ROTATE |
+| Mirror on or off | M | MIRROR |
+| Remove a part | Right-click, or X and click | REMOVE, then tap |
+| Pick up the kind of part under the pointer | Middle-click | Pick it under PARTS |
+| Undo and redo | Z and Y | UNDO and REDO |
+| Build, remove and paint tools | B, X and P | BUILD, REMOVE and PAINT |
+| Quick slots | 1 to 9 | Tap a slot |
+| Look around | Drag | Drag |
+| Zoom | Scroll | Pinch |
+| Fly the camera | W A S D or the arrow keys, Q for down, E or Space for up | Drag and pinch only |
+| Center the camera on the mech | F | CENTER |
+
+**The screen**
+
+- **Parts** on the left: tabs for each part type, a search box, and a card for each part the player owns with its grade color and how many copies are left. Picking a part shows its numbers and passive in plain words.
+- **Quick slots** along the bottom hold the last nine parts picked.
+- **The mech** on the right: Power and bracket, READY or NOT READY, six checks (CPU, movement, weapon, size, parts and owned copies) and the mech's health, weight, speed, turning, firepower and shield. Everything updates with each change, and a failed check says exactly what is missing.
+- **Tools** along the top: build, remove, paint, mirror, rotate, undo, redo, center, archive, save and exit.
+- On a phone, the parts and the mech's numbers are drawers that slide away, so the mech stays in view. Every tool is a button.
+- Leaving with unsaved changes asks first: save and leave, leave without saving, or keep building.
+- Painting works as before, inside the same screen: pick a piece, a color and a finish, then click parts, or paint every part at once.
+
 ## Movement and controls
 
 Movement parts come ready-made. A player snaps on a whole leg or wheel, and it animates itself. The game moves the mech's body as one object, so any shape drives well with the same controls.

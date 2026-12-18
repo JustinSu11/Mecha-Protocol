@@ -17,7 +17,7 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 1. Anything your next playtest finds.
 2. The rest of the design doc's "left for later" list.
 
-Justin wants a better building mode, with Robocraft's as a reference, and a much better UI. Both are separate pieces of work that start soon, so expect the builder and the screens to change.
+Justin asked for a better building mode, with Robocraft's as a reference, and a much better UI. The new build mode is item 32 and the new screens are item 31.
 
 ### How a server picks its level
 
@@ -31,7 +31,7 @@ Thank you for all 252 models, and for the thorough repro steps. Everything in yo
 
 **Please leave the rig markers as they are.** The code now turns the pilots around.
 
-Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achievements, the week of the last leaderboard reward, color schemes and an ID for each archive upload. On 2026-12-18 they also told me to do what I think is best during this run. Under that I added upload times, reports, the death count, finishes and the last 5 weeks a player scored in. Old saves and records still open.
+Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achievements, the week of the last leaderboard reward, color schemes and an ID for each archive upload. On 2026-12-18 they also told me to do what I think is best during this run. Under that I added upload times, reports, the death count, finishes, the last 5 weeks a player scored in and which way each part of a build is turned. Old saves and records still open.
 
 **1. Retest the phone text:**
 
@@ -69,7 +69,7 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 - Please retest the real copies on all three levels: the 163 signs, the 1,080 colored parts and one match each.
 - Then ask Danny before you change the shared place. After that, item 13 can follow.
 
-**31. Look over the new screens.** Justin said on 2026-12-18 that the UI felt like a skeleton, so every screen is getting one shared look: steel plates, rust orange, hazard tape. See "Look of the screens" in the design doc. I can't see any of it from here, so your eyes are the test. The build screen belongs to another thread and comes later.
+**31. Look over the new screens.** Justin said on 2026-12-18 that the UI felt like a skeleton, so every screen is getting one shared look: steel plates, rust orange, hazard tape. See "Look of the screens" in the design doc. I can't see any of it from here, so your eyes are the test. The build screen is item 32.
 
 - **Menu windows, in `dev` now:** Shop with its Parts, Crates and Black Market tabs, Fuse parts, Achievements and Travel. Please open each one on a desktop, the Galaxy A06 upright (359×718) and on its side (705×338), and tell me about anything cut off, overlapping, unreadable or plain ugly. A screenshot of each helps most.
 - Things I most expect to be wrong: the hazard tape under each heading (it should be slanted yellow and black stripes), the Scrap total in the Shop heading next to CLOSE, long part names in rows, and whether the text boxes at the top of each window are as tall as their words.
@@ -80,6 +80,19 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 - **The tablet** is now a window with the same heading and hazard tape, four tabs across the top, rows with a name, the uploader and the copies or score, and a text box at the right that names the picked build. The top three of the week are yellow. Please check both columns on the A06 upright, where they are narrowest, and that a build name with `<` or `&` in it shows as typed.
 - **Opening a crate** now has a dark bar at the top with the crate's name and one at the bottom with "TAP ANYWHERE TO SKIP". When the crate splits, the screen flashes in the grade's color and the best part's name and grade appear in big letters under the crate. Please check that the words don't cover the crate, on a desktop and on the A06 on its side, and that the flash is quick and not harsh.
 - **Fights give feedback now.** When your hits land, four slanted rust marks show around the crosshair for a moment and a count such as "+120" adds up next to it. When your mech is hit, the edges of the screen flash red, harder for bigger hits. Under 40% Power the edges pulse slowly until the mech is repaired or explodes. Please check all three in a fight, and tell me if the red is too strong, hides the touch buttons or stays on after the match.
+
+**32. Playtest the new build mode.** Justin said on 2026-12-18 that the building mode was poor and asked for one like Robocraft's. The builder is rewritten: [DESIGN.md](DESIGN.md#build-mode) lists every control and what the screen shows. The rules behind it are tested, and every flow ran without an error against a stand-in for Roblox, but nobody has seen it in Studio. Please open the builder at a dock and try this on a desktop, the Galaxy A06 upright (359×718) and on its side (705×338). Screenshots help most.
+
+- **The stage:** the camera should move to a bay with the mech on a gridded floor, and come back to the pilot on EXIT. Tell me if the bay is too dark or too bright to see parts and colors, and if anything of the hangar shows through. It sits 4,000 studs above the map.
+- **Placing:** pick a frame under PARTS and move the pointer over the mech. A see-through frame should follow to the nearest free attachment point, green where it fits. Click to add it. Check that it is fast enough on the A06 with a mech of 40 parts.
+- **Turning:** pick a cannon, point at the side of a frame and press R four times. The cannon should point forward, up, back and down. Save, leave, open the builder again and check the direction is kept, and that the mech in the dock and in a fight matches.
+- **Mirror:** press M. A thin wall of light should stand in the middle of the mech. A cannon on the left of a frame should show a second one on the right, pointing the same way. Right-click one and both should go.
+- **Blocked parts:** a part that would sit inside another one should turn red and say "Another part is in the way". Tell me if it refuses a spot that looks free, or allows one that clearly overlaps.
+- **Undo:** Z and Y, and the UNDO and REDO buttons, across adding, removing and painting.
+- **Phones:** the first tap shows the part and the second tap on the same spot adds it. PARTS opens the part drawer, and the Power line under the tools opens the mech's numbers. Check that all twelve tools are readable and that no drawer covers SAVE or EXIT. Pinch should zoom without adding a part.
+- **Leaving:** EXIT with unsaved changes should ask first. SAVE on a mech with no weapon should refuse and say why.
+- **Painting** moved into the same screen. Please repeat one of your earlier paint checks: a locked color, a finish, PAINT EVERY PART and a saved scheme.
+- **The match timer** should stay readable at the top of the screen while the builder is open.
 
 ### Waiting for a person
 
