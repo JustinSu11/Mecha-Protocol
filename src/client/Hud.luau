@@ -1,6 +1,7 @@
 --!strict
 -- A plain match HUD until the real layout is made in Studio. It only shows what the server publishes.
 local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local AlertBanner = require(script.Parent:WaitForChild("AlertBanner"))
 local HudText = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HudText"))
@@ -90,6 +91,10 @@ function Hud.start()
 			bank = number(player, "Scrap"),
 			xp = number(player, "XP"),
 		})
+		-- The builder turns prompts off while it is open. The first line has the time. The rest would cover the mech.
+		if not ProximityPromptService.Enabled then
+			label.Text = HudText.firstLine(label.Text)
+		end
 		label.Visible = label.Text ~= ""
 	end
 	gui.Parent = player:WaitForChild("PlayerGui")

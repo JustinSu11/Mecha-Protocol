@@ -35,4 +35,5 @@ local finish = show("End", 5, true, 1)
 local loot = "You earned 110 Scrap and 220 XP\nNew crate: Warden Crate\nLevel 2! You got 2 x Bald Tire"
 assert(finish == `Match over\nDana wins\n{loot}`)
 assert(show("End", 5, false, 0) == "Match over\nNobody won")
+assert(HudText.firstLine(pause) == "Next match in 2:35" and HudText.firstLine("") == "")
 print("ok: HUD text for every phase")
