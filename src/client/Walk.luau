@@ -1,7 +1,8 @@
 --!strict
 -- Moves the models of legs and wheels on this player's device. The solid blocks that get hit stay put.
 -- Legs take real steps: a foot stays where it lands while it carries the mech, then lifts, swings forward and stomps.
--- Every foot that lands makes the body drop and lean toward it. Only the models move, never the camera.
+-- Every foot that lands makes the body drop and lean toward it, and it lags behind when the mech starts, stops or
+-- gets shoved. Only the models move, never the camera.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -42,6 +43,8 @@ local FOOT_ROOM = 2
 local SETTLED, SETTLED_SPEED = 0.005, 0.05
 -- About how tall a mech is, in studs, to compare how far its top leans with how far it drops.
 local TALL = 100
+-- A change of speed this big within one frame is a mech that was put somewhere else, in studs per second.
+local PLACED = 100
 local LEGS: { [string]: boolean } = { Leg = true, SpiderLeg = true }
 local WHEELS: { [string]: boolean } = { Wheel = true }
 local DOWN = -Vector3.yAxis
@@ -66,6 +69,8 @@ type Pace = {
 	-- How far the body leans, as the way its top goes seen from the mech, in radians, and how fast that changes.
 	lean: Vector3,
 	leanSpeed: Vector3,
+	-- How fast it went over the ground when it was last looked at.
+	went: Vector3,
 	-- The legs are at rest. Moving a joint costs physics time, so they are left alone.
 	resting: boolean,
 	raised: { [BasePart]: boolean },
@@ -105,11 +110,14 @@ end
 
 -- Lets the body bounce for `seconds`. Returns where it is now, seen from the mech, as a move away from rest.
 -- It drops straight down and leans around `hips`, how high the top of its legs is above its middle.
-local function bounce(pace: Pace, hips: number, seconds: number): CFrame
-	pace.dip, pace.dipSpeed = Gait.settle(pace.dip, pace.dipSpeed, seconds)
-	local x, xSpeed = Gait.settle(pace.lean.X, pace.leanSpeed.X, seconds)
-	local z, zSpeed = Gait.settle(pace.lean.Z, pace.leanSpeed.Z, seconds)
+local function bounce(pace: Pace, hips: number, seconds: number, heft: number): CFrame
+	pace.dip, pace.dipSpeed = Gait.settle(pace.dip, pace.dipSpeed, seconds, heft)
+	local x, xSpeed = Gait.settle(pace.lean.X, pace.leanSpeed.X, seconds, heft)
+	local z, zSpeed = Gait.settle(pace.lean.Z, pace.leanSpeed.Z, seconds, heft)
 	pace.lean, pace.leanSpeed = Vector3.new(x, 0, z), Vector3.new(xSpeed, 0, zSpeed)
+	if pace.lean.Magnitude > Gait.MOST_LEAN then
+		pace.lean = pace.lean.Unit * Gait.MOST_LEAN
+	end
 	local far = math.max(math.abs(pace.dip), pace.lean.Magnitude * TALL)
 	local fast = math.max(math.abs(pace.dipSpeed), pace.leanSpeed.Magnitude * TALL)
 	if far < SETTLED and fast < SETTLED_SPEED then
@@ -211,6 +219,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 			dipSpeed = 0,
 			lean = Vector3.zero,
 			leanSpeed = Vector3.zero,
+			went = Vector3.new(root.AssemblyLinearVelocity.X, 0, root.AssemblyLinearVelocity.Z),
 			resting = false,
 			raised = {},
 		}
@@ -296,7 +305,16 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	local isHidden = mech:GetAttribute("Cloaked") == true and mech.Name ~= tostring(Players.LocalPlayer.UserId)
 	local toBlock = root.CFrame.Rotation
 	local hips = if typeof(height) == "number" then longest - height else 0
-	local bounced = if body then bounce(pace, hips, seconds) else CFrame.identity
+	local weighs = mech:GetAttribute("Heft")
+	local heft = if typeof(weighs) == "number" then weighs else 1
+	-- The body lags behind a change of speed: it tips back when the mech starts and nods forward when it stops.
+	local went = Vector3.new(velocity.X, 0, velocity.Z)
+	local change = root.CFrame:VectorToObjectSpace(went - pace.went)
+	pace.went = went
+	if body and change.Magnitude < PLACED then
+		pace.leanSpeed -= Vector3.new(change.X, 0, change.Z) * Gait.kick(Gait.SWAY, heft) * heft
+	end
+	local bounced = if body then bounce(pace, hips, seconds, heft) else CFrame.identity
 	if body and body.Transform ~= bounced then
 		body.Transform = bounced
 	end
@@ -328,10 +346,10 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 			-- The body drops onto the foot and leans toward it. Two feet that land together count once.
 			local toward = Vector3.new(sole.X + stepped.X, 0, sole.Z + stepped.Z)
 			if body then
-				pace.dipSpeed = math.min(pace.dipSpeed, -Gait.kick(Gait.DIP * longest) * force)
+				pace.dipSpeed = math.min(pace.dipSpeed, -Gait.kick(Gait.DIP * longest * heft, heft) * force)
 			end
 			if body and toward.Magnitude > 1 then
-				pace.leanSpeed += toward.Unit * Gait.kick(Gait.LEAN) * force
+				pace.leanSpeed += toward.Unit * Gait.kick(Gait.LEAN, heft) * force
 			end
 			if force >= SOFTEST and not isHidden then
 				Stomp.land(where, force)

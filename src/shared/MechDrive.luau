@@ -17,8 +17,9 @@ local STEP = 14
 local SWEEP_FROM = STEP + 1
 -- Looks this far past the feet, so they are already rising when they get to a slope.
 local LOOK_AHEAD = 6
--- For a mech that holds its course normally. The same force resists being pushed.
-local ACCELERATION = 80
+-- For the starter mech, which gets to full speed in 0.4 seconds. The same force resists being pushed.
+-- A mech with more heft gets less, as if the same legs had to move more weight.
+local ACCELERATION = 150
 -- How well a flying mech holds its course, like one on hover pads.
 local AIR_HOLD = 0.4
 local LIFT_SPEED = 60
@@ -162,7 +163,7 @@ function MechDrive.step(mech: Model, direction: Vector3, seconds: number, boosti
 		assert(typeof(thrust) == "Vector3", "Missing mech attribute Push")
 		velocity += root.CFrame:VectorToWorldSpace(thrust)
 	end
-	local push = root.AssemblyMass * ACCELERATION * number(mech, "Hold")
+	local push = root.AssemblyMass * ACCELERATION * number(mech, "Hold") / number(mech, "Heft") ^ 2
 	local goingUp = jumpStep(mech, root, ground ~= nil, boosting)
 	local rise = if boosting then number(mech, "Fly") else 0
 	if ground and not goingUp and rise == 0 then
