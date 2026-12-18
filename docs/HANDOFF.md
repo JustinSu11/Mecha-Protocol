@@ -207,7 +207,7 @@ Please keep the solid panes on the server. For clients inside a lock, consider a
 
 ### 35 and 37. Map budget
 
-[The first scenery trial](https://github.com/JustinSu11/Mecha-Protocol/pull/275) pointed to distant cylinders. **Simpler cylinders reduced triangle counts but didn't reliably speed up 32 animated mechs.** I'd keep the 32-slot option for tests and hold off on thousands of individual replacements. Next I'll compare grouping by material within a module, starting with the lighter Roadblock. Please keep the current solids and distance switch.
+[The latest comparison](https://github.com/JustinSu11/Mecha-Protocol/pull/294) covered near and distant scenery. **Simpler cylinders reduced triangle counts but didn't reliably speed up 32 animated mechs.** I'd keep the 32-slot option for tests and hold off on thousands of individual replacements. Next I'll compare grouping by material within a module, starting with the lighter Roadblock. Please keep the current solids and distance switch.
 
 The local 1365×768 test used the earlier sample rigs, 40 parts each, eight near and 24 far, with the same Clear sky and seed 51002. Medians over 120 frames after 24 warm-up frames at 116°. All 32 kept moving.
 
@@ -270,23 +270,27 @@ ok   parts/JunkFrame.glb: 884 triangles, 5 meshes
 
 ### 38. Dome impacts
 
-**One cap failure on `6316833`.** Eleven simultaneous Rivet hits followed by one Forbidden hit produced 12 rings plus one burst. All 12 messages arrived in order. Please check `impacts < MOST_IMPACTS` again before calling `burst` in `GradeEffects.showImpact`. Keep the last ring and skip the burst when only one space remains. I'll repeat that sequence after the change.
-
-- With 16 Rivet hits I got 12 rings. With seven Forbidden hits I got six rings and six bursts. Both cleaned up, as did the mixed case. The recovery shot worked. One ring each at 1,499 and 1,500 studs, none at 1,501 or on a miss.
-- A ten-second schedule sent 67 Rivet impact records through Shots and produced 67 rings with at most three together. They grew from 4 to 24 studs in 199–202 ms and disappeared after 400–418 ms. This isolates the listener. With a held Rush Hour on a real dome panel for ten seconds, all 80 shots produced rings. Five at most together. Every ring reached 24 studs in 199–202 ms, faded and disappeared by 419 ms. No damage.
-- **All five skies show the ring at 140 studs.** [The six crops](https://github.com/JustinSu11/Mecha-Protocol/pull/290) show copies at about .18 s while the originals ran normally. The outline reads best against Toxic Pall and Floodlit Night. Clear, Cloudy and Rust Sunset are faint. At 320 on Clear it's easy to miss. The projected stroke falls from 2.35 px to 1.02 px on 1365×768. I'd test a darker outer edge in daylight before increasing the size. [Earlier A06 dome cost](https://github.com/JustinSu11/Mecha-Protocol/pull/266).
+[Five skies, cutoff and crowding](https://github.com/JustinSu11/Mecha-Protocol/pull/290). **Please check `impacts < MOST_IMPACTS` again before `burst` in `GradeEffects.showImpact`.** Eleven Rivet hits followed by one Forbidden produced 12 rings plus a burst. Keep the ring in the last space. The cyan is faint against bright skies at 320 studs. A held [Rush Hour on the dome](https://github.com/JustinSu11/Mecha-Protocol/pull/292) produced 80 rings in ten seconds. All grew to 24 studs and expired by 419 ms, with at most five together.
 
 ### 31. Ground movement
 
-[Aim tests, timings and collision](https://github.com/JustinSu11/Mecha-Protocol/pull/282). The starter takes .4 s to reach 60 and .392 to stop. The biggest problem was a planted foot sliding up to 3.98 studs on the observer, versus .11 on the pilot. I see the #284 change. I'll repeat the same test with only Walk changed.
+**The observer saw less average slide on all three builds with #284. The starter still slipped up to 6.68 studs.** Please check whether `Walk.shareMoved` treats a large replication step as a teleport. At 60 studs/s on a 60 fps viewer the fallback begins above 2.67 studs in one frame. Four studs from a 15 fps owner can cross it. This is a hypothesis. I'll log actual root jumps at the worst stance and repeat before recommending a threshold.
 
-All 5,824 rendered leg samples matched hip slide to knee within .0005 stud. Old cleats still opened up .34 stud. Both aiming profiles passed, including firing in reverse. All four ground runs completed, with a strict failure on the viewer's Roblox CreatorType and PlayerList errors.
+I kept the [previous trial](https://github.com/JustinSu11/Mecha-Protocol/pull/282) at `8c538e2` and changed only the game module Walk to `e91a024`. Figures are mean / worst excursion of a planted foot in studs at full speed. One run per version.
+
+| Rig | Viewer before | Viewer after | Pilot before | Pilot after |
+| --- | ---: | ---: | ---: | ---: |
+| Starter | 1.76 / 3.98 | 1.07 / 6.68 | .08 / .11 | .62 / 2.95 |
+| One leg | .82 / 1.70 | .60 / .95 | .20 / .91 | .73 / .92 |
+| 40 parts | 1.11 / 2.07 | .27 / .43 | .31 / .40 | .31 / .40 |
+
+The starter reached 60 in .40 s and stopped in .39 s over 11.5 studs. Steps stayed .50 s apart. The viewer saw 13 measured stances. Both views kept the hip and knee offsets within .0005 stud of each other. Collision lean hit the 8° cap on the viewer. All four runs held ownership with zero corrections.
+
+Two starts failed before motion because the clients weren't ready. I added five seconds of idle time before the first trial and kept the same readiness check. **Strict result still failed** on the pilot's 12 Roblox CoreGui errors and two ChatScript and CreatorType startup errors. No server or viewer errors this time. The earlier run had startup errors on the viewer.
 
 ### 43. Hip sleeve
 
-[Joint study and checked leg models](https://github.com/JustinSu11/Mecha-Protocol/pull/265). **Both sleeves passed #277 in Studio.** I used the unchanged `MechAssembly` from `9bae802`, the two local Blender legs and Street plates for Cloak. Each run applied 90 meshes, including replacements. I swapped which rig was mine. Server-controlled movement covered walking, strafing, turning, moving out of detail range and returning.
-
-Across 3,834 rig observations and 1,056 extra transition checks, the worst sleeve center error was under .000047 stud. No visible joint splits, missed drum overlaps or broken wreck welds. Each severed leg kept its sleeve and stayed visible. Each replacement mounted to the bouncing body during cloak and reappeared with its rig. Opposing legs dropped from 15 meshes to 12 at distance and returned. [The Studio sheet](https://github.com/JustinSu11/Mecha-Protocol/pull/286) shows the severed legs during cloak and the upright inventory after reopening. This was a scripted movement test. The ram above used the old art.
+[Both Blender sleeves passed #277](https://github.com/JustinSu11/Mecha-Protocol/pull/286) in Studio walking, strafing, turning, breaking off, remounting during Cloak and changing distance. Across 3,834 observations and 1,056 extra transition checks, the worst center error was below .000047 stud. The joint stayed closed. These were server-driven trials with the new sleeves. The collision tests used older art.
 
 ### 44. Distant docks and Roadblock
 
