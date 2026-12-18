@@ -70,12 +70,42 @@ local function ride(root: BasePart, block: BasePart)
 	mount.Parent = block
 end
 
+-- The weld of the sleeve around a leg's hip, for a model that has one. The model marks it with `BodySocket`.
+local function sleeveHold(block: BasePart): Weld?
+	local skin = block:FindFirstChild("Skin")
+	for _, item in if skin then skin:GetDescendants() else {} do
+		if item:GetAttribute("BodySocket") == true then
+			local hold = item:FindFirstChild("Hold")
+			return if hold and hold:IsA("Weld") then hold else nil
+		end
+	end
+	return nil
+end
+
+-- Hangs the sleeve on the mech's body, so no gap opens above the thigh when the body bounces.
+local function rideSleeve(root: BasePart, block: BasePart)
+	local body, hold = root:FindFirstChild("Body"), sleeveHold(block)
+	if body and body:IsA("BasePart") and hold then
+		hold:SetAttribute("OwnC0", hold.C0)
+		-- Measured from the root, because the body may be in the middle of a step.
+		hold.C0 = root.CFrame:ToObjectSpace(block.CFrame) * hold.C0
+		hold.Part0 = body
+	end
+end
+
 -- Call when a part breaks off: its model goes with its block from here on.
 function MechAssembly.release(block: BasePart)
 	local mount, joint = block:FindFirstChild("Mount"), block:FindFirstChild("SkinJoint")
 	if mount and joint and joint:IsA("Weld") then
 		joint.Part0 = block
 		mount:Destroy()
+	end
+	local hold = sleeveHold(block)
+	local own = hold and hold:GetAttribute("OwnC0")
+	if hold and typeof(own) == "CFrame" and joint and joint:IsA("Weld") then
+		hold.C0 = own
+		hold.Part0 = joint.Part1
+		hold:SetAttribute("OwnC0", nil)
 	end
 end
 
@@ -89,6 +119,8 @@ function MechAssembly.attach(mech: Model, build: BuildRules.Build, index: number
 	-- Legs, wheels and the like stand on the ground. Walk moves the top of a leg along with the body.
 	if Parts.list[placed.id].kind ~= "Movement" then
 		ride(root, block)
+	else
+		rideSleeve(root, block)
 	end
 	block:SetAttribute("Reach", Aim.reach(build, index))
 	block.Massless = true
