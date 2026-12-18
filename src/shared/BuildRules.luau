@@ -1,6 +1,6 @@
 --!strict
 -- Decides whether a build is a valid mech. The server has the final say; the builder shows the same answers.
--- Checks that need positions, such as reaching the ground and the width limit, belong to the code that assembles it.
+-- MechLayout checks the shape: reaching the ground and the size limit.
 local Parts = require("./Parts")
 
 local BuildRules = {}

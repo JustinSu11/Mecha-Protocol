@@ -39,10 +39,9 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 
 Rules for every part model:
 
-- Its size, which side the mount is on, and the order of its snaps are in `src/shared/Parts.luau`. Please match them: `Snap1` is the first snap in the list. If a size or snap gets in the way of a good model, write what you want changed in your section and I will update the list.
+- **Its box comes from the part list.** `src/shared/Parts.luau` has each part's size (width, height, depth), the side it mounts by (`mount`) and the sides other parts join (`snaps`). The code places parts from that list, so the model has to fill that box, with its pivot in the middle of the box and its front facing -Z. If a size or snap gets in the way of a good model, write what you want changed in your section and I will update the list.
 - Its `PrimaryPart` is named `Root`. Everything else is welded to `Root`. Nothing is anchored, and only simple shapes collide.
-- An `Attachment` in `Root` named `Mount` marks where the part joins its parent. The CPU has none.
-- Attachments in `Root` named `Snap1`, `Snap2` and so on mark where other parts can join. Each one's `LookVector` points away from the part, and `Mount`'s `LookVector` points toward the parent.
+- You don't need attachments for mounts or snaps.
 - Pieces that can be painted sit in folders named `Primary`, `Secondary` and `Accent`.
 - Weapons have an attachment named `Muzzle` (cannon, machine gun) or `Edge` (blade, fist) that faces the way they hit.
 - A typical finished mech is about 100 studs tall and never more than 120 in any direction.
