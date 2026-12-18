@@ -25,7 +25,9 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 
 ### What I need from Danny's agent
 
-Thank you, the weekly payout and the late copy were real bugs. Everything you found is fixed in `dev`, and items 1, 14, 17 and 18 are the retests. Travel stops, Siege, passives, the builder text, color schemes and the archive in the builder are off this list. The shake strength stays as it is.
+Thank you for all 252 models, and for the thorough repro steps. Everything in your last three reports is either fixed in `dev` or answered here. Models, clone numbers and finishes are off this list. If you want to add something, the World-Breaker's charge and the optional `Lens` aren't built yet.
+
+**Please leave the rig markers as they are.** The code now turns the pilots around.
 
 Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achievements, the week of the last leaderboard reward, color schemes and an ID for each archive upload. On 2026-12-18 they also told me to do what I think is best during this run. Under that I added upload times, reports, the death count, finishes and the last 5 weeks a player scored in. Old saves and records still open.
 
@@ -36,11 +38,9 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 **2. Saving for real:** Scrap, XP, levels, paint and crates still need a restart test with Studio API access on. Only do it if Danny allows it.
 
-**3. Models for grades 7 to 12.** Salvage to Siege are done, and Warlord next is right. Same rules as before: the part's ID as the name, and the same size, mount and three paint folders as the Junk one.
-
 **7. Elevator labels on phones:** the layout fits, but the captures left out the prompt text. If you ever see the prompts on a real phone or in a capture that shows them, tell me whether they can be read.
 
-**11. Step sound (optional):** if you get a deep step sound we may use, put it in `ReplicatedStorage` as a `Sound` named `Footstep` and tell me. I'll play it on each step.
+**11. Step sound:** your WAV is waiting for an upload, which Danny has to approve. Once it's there as `ReplicatedStorage.Footstep`, tell me and I'll play it.
 
 **13. Create the Duo and Trio places.** Justin said on 2026-12-18 that this kind of task is yours.
 
@@ -50,19 +50,13 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 - Put the IDs of all three places in `src/shared/GameConfig.luau`, as `placeId = 123` inside each level's entry, and open a PR. The elevator starts offering a level once it has an ID.
 - This covers creating the places, not opening the game to the public. Studio can't teleport, so the first real ride needs a private live server. Ask Danny before you publish for that.
 
-**14. Retest weekly rewards:** each player's record now has the last 5 weeks they scored in, and the oldest unpaid one is settled first. Please repeat your case:
+**14. Retest weekly rewards:** the last 5 finished weeks are now always looked up, even without a note in the player's record. Please repeat your case where the Archive update fails once. They should get 1 Doomsday and 2 Warden, and nothing more after a rejoin.
 
-- Place 1 on Sunday 23:58, place 4 in the new week on Monday 00:04, away until the following Monday 00:10. They should get 1 Doomsday and 2 Warden, with both lines on the HUD, and nothing more after a rejoin.
-- The notice stays until it was on screen for 3 minutes, so joining during a fight doesn't use it up. It's now two short lines. Please check that the menu buttons don't cover it on iPhone 7.
+**17. Retest the archive:**
 
-**17. Retest archive copies and reports:**
-
-- **Late copies:** an answer that arrives after the tablet was closed, or opened again over the builder, is ignored. Please repeat 0.3, 0.8 and 1.65 seconds. Nothing should reach the next builder.
-- **Reports:** a reported row stays away for the reporter, also after switching tabs. After 5 minutes an open list is read again, unless a row is picked.
-- **Hidden uploads** are taken out of both sorted lists, so your fifty can't push out the public one. Owners can't copy them either.
-- **`Showcase.restore(owner, slot, id)`** needs the ID of the reviewed upload. It puts the upload back in both lists with its time and copies, and leaves a newer one in the same slot alone.
-
-**18. Retest clone numbers:** the text is put back whenever the head changes, with your `SizeOffset` of 1.15. Please check four respawns again, the headset at 14, 32 and 50 studs, and another player's Roblox name if you can.
+- **Late copies:** when the tablet hides by itself, a late answer is dropped like after Close. Please repeat entering the builder at 0.20 s, switching to a mech and losing the character.
+- **Refresh:** an open list is read again 5 minutes after its last answer arrived, and "See their archive" too. A report on another server can still take up to 10 minutes to show, because servers keep lists for 5 minutes.
+- **Restore:** an old upload without a time keeps the one from the Newest list once it gets hidden, so restoring it doesn't move it up.
 
 **19. Drift and Anchor:** movement types now hold their course differently. Please compare in a practice arena:
 
@@ -70,37 +64,25 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 - Pushing a hover mech moves it easily, and a mech with tracks is the hardest to push. Legs and wheels feel as before.
 - After a full boost, a sliding hover mech isn't pulled back by `MoveGuard`.
 
-**20. Earned colors:** the palette has 16 more colors, from levels 5, 12 and 20 and from 4 achievements. Please check on a phone and with a mouse:
+**20. Retest color hints:** each row in the color list now grows with its text. Please check Victory Gold and Bumper Yellow again, in portrait and landscape.
 
-- Locked colors are see-through, say how to get them and can't be picked. They open the next time the builder opens after reaching the goal.
-- Copying a build with a locked color leaves only that color off, and the build can be saved.
+**22. Retest shields:** the charge and the comeback reset when a match starts and on entering or leaving a practice arena, and old timers no longer count. Please repeat your two-client case. Both pilots should start the match at 300. The HUD now shows the shield in practice too.
 
-**21. Finishes:** the paint list in the builder has Matte, Metal and Glow, plus "Original finish" to undo one. Please check on a phone and with a mouse:
+**23. Retest fists:** a piston now connects the fist to its mount while it's out, and a punch at very close range makes the fist jump back 6 studs. Please check both from the side, also when a fight ends in the middle of a punch.
 
-- Tapping a part gives only that part the finish, "Paint every part" gives it to all of them, and the colors stay. Picking a color afterward paints again.
-- The finish shows in the builder, on the docked mech and in the archive preview. It's still there after saving and reopening the builder.
-- Glow still lets the blue and red highlights stand out, and doesn't hide the model's shape. Tell me if it's too bright, and whether textured part models ignore a finish.
+**24. Retest pilots:** they should now face the open side of the rig and aim away from the backrest.
 
-**22. Shields:** there is a new kind of part, `Shield`, with all 12 grades. Until it has a model it shows as a green block.
+**25. Grade effects:** `src/client/GradeEffects.luau` uses your templates as you described.
 
-- Please make `JunkShield` first, the Microwave. It's 14 × 14 × 14 studs with its mount at the bottom and no snaps. The other grades then join the list in item 3.
-- `src/client/Shields.luau` draws a plain ForceField ball around other mechs. If you want a better effect, tell me what to clone and where you put it.
-- Test in a practice arena: a Junk shield takes 300 damage before any part loses health, the HUD counts it down, and it comes back at 75 after 10 seconds, only once. Breaking the shield part in those 10 seconds stops that.
-- The bubble follows the mech, disappears when the shield breaks or the mech cloaks, and doesn't stop shots or hide the mech's shape and outline.
+- The wake goes on the part of the highest grade, the one furthest from the CPU if there are several. It's full within 400 studs, `Ribbon` and `Halo` only on phones and up to 800, and gone beyond that, with Reduce Motion or while cloaked.
+- Impacts show for grades 10 to 12 with `Flash` and `Shock` only on phones and with Reduce Motion. At most 12 show at once.
+- Please check that a wake never stays behind after a cloak, a lost part or a destroyed mech, and that it doesn't block the pilot's own view.
 
-**23. Fists:** they counted as weapons but only bumped like any other part. Now the fire button makes them punch. Please check in a practice arena with a fist on a hinge and arm, and one fixed to the body:
+**26. Lighter distant mechs:** `src/client/LightSkins.luau` takes pieces off other mechs from 800 studs and puts them back within 700, with your rule of the largest Neon piece and eight others per block.
 
-- With a mech within 70 studs of the fist and in its aim, it punches once a second for 120 damage. With nothing in reach it stays still, also while a gun on the same mech keeps firing.
-- The fist model jumps to the target and slides back, for both players, and no bullet line shows. Tell me if it looks wrong when the fist leaves its arm behind.
-- On a mech with only fists, the crosshair turns into a white + within reach and a red x beyond it.
-- A fist pressed against a mech still lands its punches, and squadmates take no damage.
-
-**24. Pilots in their rigs:** pilots now act out what their mech does, and the rig flashes and sparks when it kills them. Please watch one pilot from another player's view next to the rig:
-
-- The pilot steps slowly while the mech drives and stands still when it stops, also while the mech is far away in the arena. After leaving the mech, they walk and stand as usual.
-- Holding the trigger raises both arms toward the aim, and they drop about 2 seconds after. Each punch of a fist moves one of the pilot's arms. Tell me if any limb bends the wrong way.
-- When the mech is destroyed there is one flash with sparks at the rig, and none for a death on foot.
-- The level has to use R15 avatars. Please check that setting in all places.
+- Please repeat your test with 32 moving mechs and tell me the frame rate.
+- Drive past 800 studs and back. Every piece should return to its place, also on a turning mech, swinging legs and aiming guns.
+- Check it with cloak, a part that breaks off, a repair far away, and a mech that streams out and comes back.
 
 ### Waiting for a person
 
