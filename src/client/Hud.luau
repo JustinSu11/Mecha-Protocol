@@ -32,6 +32,19 @@ local function readFighter(player: Player): HudText.Fighter?
 	}
 end
 
+-- Whether the player stands in the elevator, where the choices and the countdown need the room.
+local function isInElevator(player: Player): boolean
+	local yard = workspace:FindFirstChild("SoloYard")
+	local elevator = yard and yard:FindFirstChild("Elevator")
+	local zone = elevator and elevator:FindFirstChild("BoardingZone", true)
+	local character = player.Character
+	if not zone or not zone:IsA("BasePart") or not character then
+		return false
+	end
+	local at, half = zone.CFrame:PointToObjectSpace(character:GetPivot().Position), zone.Size / 2
+	return math.abs(at.X) < half.X and math.abs(at.Y) < half.Y and math.abs(at.Z) < half.Z
+end
+
 function Hud.start()
 	local player = Players.LocalPlayer
 	-- The server only publishes this when the map can run matches.
@@ -101,7 +114,7 @@ function Hud.start()
 			news = if typeof(news) == "string" then news else "",
 		})
 		-- The builder turns prompts off while it is open. The first line has the time. The rest would cover the mech.
-		if not ProximityPromptService.Enabled then
+		if not ProximityPromptService.Enabled or isInElevator(player) then
 			label.Text = HudText.firstLine(label.Text)
 		end
 		label.Visible = label.Text ~= ""
