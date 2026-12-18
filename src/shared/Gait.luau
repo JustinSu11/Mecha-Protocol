@@ -7,6 +7,13 @@ local Gait = {}
 Gait.STEP = 0.45
 Gait.LIFT = 0.18
 Gait.TUCK = 0.12
+-- How far a mech's body drops when a foot lands, as a share of the leg's length, and how far it leans toward that
+-- foot, in radians. Both are for a walking step.
+Gait.DIP = 0.07
+Gait.LEAN = math.rad(2)
+-- The body bounces like a weight on a spring: how fast it swings, in radians per second, and how quickly that dies
+-- down, where 1 would stop it without a single swing back.
+local BOUNCE, DAMPING = 9, 0.5
 -- The share of a step that a foot spends on the ground. Over half, so a mech always has a foot down.
 local DUTY = 0.6
 -- How far a foot tips, in radians: toes up when the heel lands and heel up when it pushes off.
@@ -77,6 +84,24 @@ function Gait.bend(distance: number, thigh: number, shin: number): (number, numb
 	end
 	local cos = (thigh * thigh + distance * distance - shin * shin) / (2 * thigh * math.max(distance, 1e-3))
 	return math.acos(math.clamp(cos, -1, 1)), 0
+end
+
+-- Where a bouncing body is `seconds` later, and how fast it moves then. `offset` is how far it is from rest.
+function Gait.settle(offset: number, speed: number, seconds: number): (number, number)
+	local fade = DAMPING * BOUNCE
+	local swing = BOUNCE * math.sqrt(1 - DAMPING * DAMPING)
+	local decay = math.exp(-fade * seconds)
+	local cos, sin = math.cos(swing * seconds), math.sin(swing * seconds)
+	local push = (speed + fade * offset) / swing
+	return decay * (offset * cos + push * sin), decay * (speed * cos - (swing * offset + fade * push) * sin)
+end
+
+-- How fast a body at rest has to start moving to get `peak` away from rest before it swings back.
+function Gait.kick(peak: number): number
+	local fade = DAMPING * BOUNCE
+	local swing = BOUNCE * math.sqrt(1 - DAMPING * DAMPING)
+	local turnsAt = math.atan2(swing, fade) / swing
+	return peak * swing / (math.exp(-fade * turnsAt) * math.sin(swing * turnsAt))
 end
 
 -- How far shaking ground moves the view of someone `distance` studs away. Only a charging gun shakes the ground.

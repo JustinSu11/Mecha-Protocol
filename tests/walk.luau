@@ -112,14 +112,23 @@ local function leg(x: number, pieces: number)
 	}
 end
 
-local function mechWith(pieces: number)
+-- `sides` is where each leg is, in studs to the right of the middle.
+local function mechWith(pieces: number, sides: { number }?)
+	local bounce = weld()
 	local root = {
 		CFrame = CFrame.new(0, HEIGHT + CLEARANCE, 0),
 		AssemblyLinearVelocity = Vector3.zero,
 		AssemblyAngularVelocity = Vector3.zero,
 		Anchored = false,
+		bounce = bounce,
+		FindFirstChild = function(_, name: string)
+			return if name == "Bounce" then bounce else nil
+		end,
 	}
-	local legs = { leg(14, pieces), leg(-14, pieces) }
+	local legs = {}
+	for _, side in sides or { 14, -14 } do
+		table.insert(legs, leg(side, pieces))
+	end
 	local mech = {
 		Name = "1",
 		GetChildren = function()
@@ -157,6 +166,11 @@ local function frames(block)
 end
 
 type Walked = {
+	drop: number,
+	rise: number,
+	left: number,
+	right: number,
+	nod: number,
 	gap: number,
 	ankle: number,
 	heelFirst: boolean,
@@ -170,12 +184,26 @@ type Walked = {
 -- Gets a mech into step, then measures 4 seconds of it: the widest gap at the hip and knee and at the ankle, whether
 -- every foot landed with its toes up, how far a foot went into the ground,
 -- how high one lifted, how far a foot on the ground slid, how far ahead the knees got, and the time between stomps.
-local function walk(pieces: number, velocity, turn: number): Walked
-	local mech, root, legs = mechWith(pieces)
+-- It also measures the body: how far it dropped and rose, and how far its top leaned to each side and forward.
+local function walk(pieces: number, velocity, turn: number, sides: { number }?): Walked
+	local mech, root, legs = mechWith(pieces, sides)
 	run(mech, root, legs, 1.5, velocity, turn)
 	table.clear(stomps)
-	local seen: Walked =
-		{ gap = 0, ankle = 0, heelFirst = true, sink = 0, lift = 0, slip = 0, knee = -math.huge, every = {} }
+	local seen: Walked = {
+		drop = 0,
+		rise = 0,
+		left = 0,
+		right = 0,
+		nod = 0,
+		gap = 0,
+		ankle = 0,
+		heelFirst = true,
+		sink = 0,
+		lift = 0,
+		slip = 0,
+		knee = -math.huge,
+		every = {},
+	}
 	local stood: { [number]: any } = {}
 	local clock, last, count = 0, 0, 0
 	run(mech, root, legs, 4, velocity, turn, function()
@@ -186,15 +214,23 @@ local function walk(pieces: number, velocity, turn: number): Walked
 			end
 			count, last = #stomps, clock
 			-- Seen from the mech, the leg that just landed and the front and back of its foot.
-			local landed = legs[if root.CFrame:PointToObjectSpace(stomps[count].position).X > 0 then 1 else 2]
+			local right = #legs == 1 or root.CFrame:PointToObjectSpace(stomps[count].position).X > 0
+			local landed = legs[if right then 1 else 2]
 			local _, _, foot = frames(landed)
 			local toes, heel = foot * Vector3.new(0, -HALF, -LONG), foot * Vector3.new(0, -HALF, LONG)
 			seen.heelFirst = seen.heelFirst and toes.Y > heel.Y + 1
 		end
+		local body = root.bounce.C0
+		local top = body * Vector3.new(0, 30, 0)
+		seen.drop, seen.rise = math.max(seen.drop, -body.Position.Y), math.max(seen.rise, body.Position.Y)
+		seen.left, seen.right, seen.nod =
+			math.max(seen.left, -top.X), math.max(seen.right, top.X), math.max(seen.nod, -top.Z)
 		for index, block in legs do
 			local thigh, shin, foot = frames(block)
 			local hip, knee, ankle = Vector3.new(0, HALF, 0), Vector3.new(0, KNEE, 0), Vector3.new(0, ANKLE, 0)
-			seen.gap = math.max(seen.gap, (thigh * hip - hip).Magnitude, (thigh * knee - shin * knee).Magnitude)
+			-- The top of the leg goes along with the body.
+			local carried = block.offset:Inverse() * (body * (block.offset * hip))
+			seen.gap = math.max(seen.gap, (thigh * hip - carried).Magnitude, (thigh * knee - shin * knee).Magnitude)
 			seen.ankle = math.max(seen.ankle, (shin * ankle - foot * ankle).Magnitude)
 			seen.knee = math.max(seen.knee, -(thigh * knee).Z)
 			local low = math.huge
@@ -222,6 +258,12 @@ end
 local ahead = walk(3, Vector3.new(0, 0, -60), 0)
 assert(ahead.gap < 1.5 and ahead.ankle < 0.01, `A joint came {math.max(ahead.gap, ahead.ankle)} studs apart`)
 assert(ahead.heelFirst, "A foot should land heel first")
+-- The body drops onto every foot that lands, swings back up a little, and leans toward that foot: left, right, forward.
+local dip = Gait.DIP * LEG
+assert(ahead.drop > dip * 0.85 and ahead.drop < dip * 1.25, `The body dropped {ahead.drop} studs`)
+assert(ahead.rise > 0.2 and ahead.rise < dip * 0.3, `The body rose {ahead.rise} studs`)
+assert(ahead.left > 0.5 and ahead.right > 0.5 and ahead.nod > 0.5, "The body should lean toward the foot that landed")
+assert(math.abs(ahead.left - ahead.right) < 0.2, "The body should lean as far to the left as to the right")
 assert(ahead.sink < 0.01, `A foot went {ahead.sink} studs into the ground`)
 assert(math.abs(ahead.lift - Gait.LIFT * LEG) < 0.1, `Feet lifted {ahead.lift} studs`)
 assert(ahead.slip < 0.5, `A planted foot slid {ahead.slip} studs`)
@@ -254,6 +296,11 @@ end
 local slow = walk(3, Vector3.new(0, 0, -8), 0)
 assert(slow.slip < 0.5 and slow.lift < ahead.lift * 0.6 and stomps[1].force < 0.6, "A slow mech should shuffle")
 
+-- A mech on one leg bounces and nods too.
+local hopping = walk(3, Vector3.new(0, 0, -60), 0, { 0 })
+assert(hopping.drop > dip * 0.85 and hopping.nod > 0.5, "A mech on one leg should bounce")
+assert(hopping.gap < 1.5 and hopping.slip < 0.5 and hopping.left < 0.01 and hopping.right < 0.01)
+
 -- Models without a foot, or in one piece, still step and stomp.
 for pieces = 1, 2 do
 	local seen = walk(pieces, Vector3.new(0, 0, -60), 0)
@@ -270,6 +317,7 @@ for _, block in legs do
 		assert(joint.C0.Position.Magnitude < 1e-4 and turned < 1e-4, `{name} isn't at rest`)
 	end
 end
+assert(root.bounce.C0 == CFrame.identity, "The body isn't at rest")
 local mark = CFrame.new(1, 2, 3)
 legs[1].joints.Knee.C0 = mark
 run(mech, root, legs, 0.5, Vector3.zero, 0)
@@ -286,13 +334,22 @@ run(mech, root, legs, 0.8, Vector3.new(0, -90, 0), 0, function()
 end)
 assert(math.abs(tucked - Gait.TUCK * LEG) < 0.5 and #stomps == 0, "Legs should tuck up in the air")
 grounded = true
-run(mech, root, legs, 0.5, Vector3.zero, 0)
+local landed = 0
+run(mech, root, legs, 0.5, Vector3.zero, 0, function()
+	landed = math.max(landed, -root.bounce.C0.Position.Y)
+	local top = root.bounce.C0 * Vector3.new(0, 30, 0)
+	assert(math.abs(top.X) < 0.01 and math.abs(top.Z) < 0.01, "A mech that lands on both feet shouldn't lean")
+end)
 assert(#stomps == 2 and stomps[1].force == 1.5 and stomps[2].force == 1.5, "Both feet should land hard")
+-- The body drops 1.5 times as far as for a step, not 3 times: two feet that land together count once.
+assert(math.abs(landed - dip * 1.5) < 0.1, `The body dropped {landed} studs on landing`)
 -- The same fall on a lift makes no stomp, because the mech is being carried.
 grounded = false
 run(mech, root, legs, 0.8, Vector3.new(0, -90, 0), 0)
 root.Anchored = true
 table.clear(stomps)
-run(mech, root, legs, 0.5, Vector3.zero, 0)
-assert(#stomps == 0, "A carried mech shouldn't stomp")
-print("ok: planted feet, whole legs, knees, stomps, turning, shuffling, uncut models, rest and landings")
+run(mech, root, legs, 2, Vector3.zero, 0)
+assert(#stomps == 0 and root.bounce.C0 == CFrame.identity, "A carried mech shouldn't stomp or bounce")
+print(
+	"ok: planted feet, whole legs, knees, stomps, a bouncing body, turning, shuffling, uncut models, rest and landings"
+)

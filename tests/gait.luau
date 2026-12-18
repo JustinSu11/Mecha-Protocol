@@ -72,6 +72,32 @@ local _, some = Gait.bend(41, 24, 16)
 local _, most = Gait.bend(60, 24, 16)
 assert(math.abs(some - 1) < 1e-9 and math.abs(most - 2.4) < 1e-9, "A leg slides out, but only so far")
 
+-- A body that gets kicked drops as far as it was meant to, swings back past rest once and settles.
+local offset, speed = 0, -Gait.kick(3.5)
+local lowest, highest, lowestAt = 0, 0, 0
+for look = 1, 2000 do
+	offset, speed = Gait.settle(offset, speed, 1 / 1000)
+	if offset < lowest then
+		lowest, lowestAt = offset, look / 1000
+	end
+	highest = math.max(highest, offset)
+end
+assert(math.abs(lowest + 3.5) < 1e-3 and lowestAt < 0.2, `The body dropped {-lowest} studs after {lowestAt} seconds`)
+assert(highest > 0.3 and highest < 1, `The body swung {highest} studs back up`)
+assert(math.abs(offset) < 1e-3 and math.abs(speed) < 1e-2, "The body should come to rest within 2 seconds")
+-- However often the game looks, the body is in the same place.
+local oneOffset, oneSpeed = Gait.settle(2, -30, 0.1)
+local manyOffset, manySpeed = 2, -30
+for _ = 1, 50 do
+	manyOffset, manySpeed = Gait.settle(manyOffset, manySpeed, 0.002)
+end
+assert(
+	math.abs(oneOffset - manyOffset) < 1e-9 and math.abs(oneSpeed - manySpeed) < 1e-9,
+	"The bounce depends on the frame rate"
+)
+local stillOffset, stillSpeed = Gait.settle(0, 0, 0.5)
+assert(stillOffset == 0 and stillSpeed == 0, "A body at rest should stay there")
+
 -- A leg in the usual proportions keeps its foot planted for the whole step: knee halfway up, ankle at 14% and a foot
 -- 32% as long as the leg is tall. The foot tips around its lowest edge.
 local KNEE, ANKLE, HALF_FOOT = 0.5, 0.14, 0.16

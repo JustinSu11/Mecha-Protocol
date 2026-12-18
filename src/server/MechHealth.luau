@@ -68,6 +68,7 @@ local function breakOff(block: BasePart)
 	if joint then
 		joint:Destroy()
 	end
+	MechAssembly.release(block)
 	block.Massless = false
 	block.CanQuery = false
 	block.CollisionGroup = "Wrecks"

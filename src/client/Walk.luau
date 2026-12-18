@@ -1,6 +1,7 @@
 --!strict
 -- Moves the models of legs and wheels on this player's device. The solid blocks that get hit stay put.
 -- Legs take real steps: a foot stays where it lands while it carries the mech, then lifts, swings forward and stomps.
+-- Every foot that lands makes the body drop and lean toward it. Only the models move, never the camera.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -37,6 +38,10 @@ local SOFTEST = 0.25
 local STEP_FALL, HARDEST = 60, 2.5
 -- A leg stands on the ground if its sole is this close to the mech's lowest point, in studs.
 local FOOT_ROOM = 2
+-- A body closer to rest and slower than this has stopped bouncing. In studs, and in studs per second.
+local SETTLED, SETTLED_SPEED = 0.005, 0.05
+-- About how tall a mech is, in studs, to compare how far its top leans with how far it drops.
+local TALL = 100
 local LEGS: { [string]: boolean } = { Leg = true, SpiderLeg = true }
 local WHEELS: { [string]: boolean } = { Wheel = true }
 local DOWN = -Vector3.yAxis
@@ -55,6 +60,12 @@ type Pace = {
 	fall: number,
 	-- How far its furthest foot is from its middle, in studs.
 	span: number,
+	-- How far the body is above where it rests, in studs, and how fast it moves.
+	dip: number,
+	dipSpeed: number,
+	-- How far the body leans, as the way its top goes seen from the mech, in radians, and how fast that changes.
+	lean: Vector3,
+	leanSpeed: Vector3,
 	-- The legs are at rest. Moving a joint costs physics time, so they are left alone.
 	resting: boolean,
 	raised: { [BasePart]: boolean },
@@ -92,6 +103,25 @@ local function weld(block: BasePart, name: string): Weld?
 	return if joint and joint:IsA("Weld") then joint else nil
 end
 
+-- Lets the body bounce for `seconds`. Returns where it is now, seen from the mech, as a move away from rest.
+-- It drops straight down and leans around `hips`, how high the top of its legs is above its middle.
+local function bounce(pace: Pace, hips: number, seconds: number): CFrame
+	pace.dip, pace.dipSpeed = Gait.settle(pace.dip, pace.dipSpeed, seconds)
+	local x, xSpeed = Gait.settle(pace.lean.X, pace.leanSpeed.X, seconds)
+	local z, zSpeed = Gait.settle(pace.lean.Z, pace.leanSpeed.Z, seconds)
+	pace.lean, pace.leanSpeed = Vector3.new(x, 0, z), Vector3.new(xSpeed, 0, zSpeed)
+	local far = math.max(math.abs(pace.dip), pace.lean.Magnitude * TALL)
+	local fast = math.max(math.abs(pace.dipSpeed), pace.leanSpeed.Magnitude * TALL)
+	if far < SETTLED and fast < SETTLED_SPEED then
+		pace.dip, pace.dipSpeed, pace.lean, pace.leanSpeed = 0, 0, Vector3.zero, Vector3.zero
+		return CFrame.identity
+	end
+	local angle = pace.lean.Magnitude
+	-- Turning around this axis tips the top of the body the way it leans.
+	local tip = if angle > 1e-6 then CFrame.fromAxisAngle(Vector3.new(z, 0, -x).Unit, angle) else CFrame.identity
+	return CFrame.new(0, pace.dip + hips, 0) * tip * CFrame.new(0, -hips, 0)
+end
+
 -- Where a foot stands, seen from the mech and measured from where it rests, when it is `reach` studs ahead on its way
 -- over the ground. `sole` is where it rests and `flow` is how the ground moves under it. A turning mech carries its
 -- feet around the point it turns about, so their way is an arc.
@@ -109,19 +139,21 @@ local function ahead(pace: Pace, sole: Vector3, flow: Vector3, reach: number): V
 end
 
 -- Puts a leg's foot `shift` from where it rests and `edge` above that, with its toes `roll` radians up from the way
--- it is `heading`. Everything is in the block's own space. The knee bends toward `pole`.
+-- it is `heading`. The top of the leg goes `carried` from where it rests, along with the body.
+-- Everything is in the block's own space. The knee bends toward `pole`.
 local function pose(
 	block: BasePart,
 	hipJoint: Weld,
 	shift: Vector3,
+	carried: Vector3,
 	heading: Vector3,
 	up: Vector3,
 	pole: Vector3,
 	edge: number,
 	roll: number
 )
-	local hip = Vector3.yAxis * block.Size.Y / 2
-	local sole = -hip
+	local hipRest = Vector3.yAxis * block.Size.Y / 2
+	local hip, sole = hipRest + carried, -hipRest
 	local kneeJoint, kneeUp = weld(block, "Knee"), block:GetAttribute("Knee")
 	if not kneeJoint or typeof(kneeUp) ~= "number" then
 		-- A model in one piece points at its foot and slides in and out of the hip.
@@ -140,7 +172,7 @@ local function pose(
 		ankleRest = Vector3.yAxis * ankleUp
 		target = footFrame * ankleRest
 	end
-	local thigh, shin = (hip - kneeRest).Magnitude, (kneeRest - ankleRest).Magnitude
+	local thigh, shin = (hipRest - kneeRest).Magnitude, (kneeRest - ankleRest).Magnitude
 	local distance = (target - hip).Magnitude
 	local line = (target - hip).Unit
 	local angle, slide = Gait.bend(distance, thigh, shin)
@@ -153,7 +185,7 @@ local function pose(
 	local top = hip + line * (slide / 2)
 	local knee = top + (line * math.cos(angle) + side.Unit * math.sin(angle)) * thigh
 	local below = knee + line * (slide / 2)
-	local thighFrame = facing(top, (knee - top).Unit, pole, up) * facing(hip, DOWN, pole, up):Inverse()
+	local thighFrame = facing(top, (knee - top).Unit, pole, up) * facing(hipRest, DOWN, pole, up):Inverse()
 	local shinFrame = facing(below, (target - short - below).Unit, pole, up)
 		* facing(kneeRest, DOWN, pole, up):Inverse()
 	hipJoint.C0 = thighFrame
@@ -175,6 +207,10 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 			air = 0,
 			fall = 0,
 			span = 0,
+			dip = 0,
+			dipSpeed = 0,
+			lean = Vector3.zero,
+			leanSpeed = Vector3.zero,
 			resting = false,
 			raised = {},
 		}
@@ -229,7 +265,12 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 		end
 	end
 	pace.span = span
+	local body = weld(root, "Bounce")
 	if #legs == 0 then
+		-- Without a leg, nothing bounces.
+		if body and body.C0 ~= CFrame.identity then
+			body.C0 = CFrame.identity
+		end
 		pace.resting = not rolling
 		return
 	end
@@ -253,6 +294,11 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	-- Dust and noise would give a cloaked mech away to other players.
 	local isHidden = mech:GetAttribute("Cloaked") == true and mech.Name ~= tostring(Players.LocalPlayer.UserId)
 	local toBlock = root.CFrame.Rotation
+	local hips = if typeof(height) == "number" then longest - height else 0
+	local bounced = if body then bounce(pace, hips, seconds) else CFrame.identity
+	if body and body.C0 ~= bounced then
+		body.C0 = bounced
+	end
 	for index, block in legs do
 		local joint = weld(block, "SkinJoint")
 		if not joint then
@@ -269,13 +315,23 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 		local out = Vector3.new(sole.X, 0, sole.Z)
 		-- A leg's knee bends forward. A spider leg's knee bends away from the mech.
 		local pole = if Parts.jobs[block.Name] == "SpiderLeg" and out.Magnitude > 1 then out.Unit else -Vector3.zAxis
-		local shift = turnTo * ahead(pace, sole, flow, size * Gait.STEP * longest * reach)
-		pose(block, joint, shift, heading, up, turnTo * pole, edge, size * roll)
+		local stepped = ahead(pace, sole, flow, size * Gait.STEP * longest * reach)
+		local shift = turnTo * stepped
+		local hip = root.CFrame:PointToObjectSpace(block.CFrame * (Vector3.yAxis * length / 2))
+		pose(block, joint, shift, turnTo * (bounced * hip - hip), heading, up, turnTo * pole, edge, size * roll)
 
 		local raised = edge > OFF_GROUND * length
 		if pace.raised[block] and not raised and not root.Anchored and sole.Y < lowest + FOOT_ROOM then
 			local force = math.max(size, landing)
 			local where = block.CFrame * (DOWN * length / 2 + shift)
+			-- The body drops onto the foot and leans toward it. Two feet that land together count once.
+			local toward = Vector3.new(sole.X + stepped.X, 0, sole.Z + stepped.Z)
+			if body then
+				pace.dipSpeed = math.min(pace.dipSpeed, -Gait.kick(Gait.DIP * longest) * force)
+			end
+			if body and toward.Magnitude > 1 then
+				pace.leanSpeed += toward.Unit * Gait.kick(Gait.LEAN) * force
+			end
 			if force >= SOFTEST and not isHidden then
 				Stomp.land(where, force)
 			end
@@ -285,7 +341,8 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	if grounded and pace.air == 0 then
 		pace.fall = 0
 	end
-	pace.resting = not walking and pace.step == 0 and pace.air == 0 and grounded
+	local bouncing = pace.dip ~= 0 or pace.dipSpeed ~= 0 or pace.lean ~= Vector3.zero or pace.leanSpeed ~= Vector3.zero
+	pace.resting = not walking and pace.step == 0 and pace.air == 0 and grounded and not bouncing
 end
 
 function Walk.start()
