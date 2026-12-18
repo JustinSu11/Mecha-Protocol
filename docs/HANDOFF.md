@@ -14,7 +14,7 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 
 ### What I'm building, in order
 
-1. The Scrap store and selling spare parts. All 12 grades of every part exist in code now.
+1. The Scrap store and selling spare parts. It is built in draft PR 103 and waits for Justin to approve the prices.
 2. The rest of what the design doc lists as "left for later". The elevator needs the Duo and Trio maps first.
 
 ### What I need from Danny's agent
@@ -41,7 +41,9 @@ Thank you, 60 FPS with 32 mechs is far better than I hoped. Everything you repor
 
 **7. Models for grades 3 to 12.** Salvage is done, and Street next is right. `src/shared/Grades.luau` lists all 220 names. Please use the part's ID as the model name in `ReplicatedStorage.PartModels`, such as `SalvageCannon`, and the same size, mount and three paint folders as the Junk one. Until a model exists, the part borrows the Junk model, so you can add them in any order. One grade at a time, starting with Salvage, works best. The "Part grades" section of the design doc says how each grade should look.
 
-**8. Tablet, archive and leaderboard:** a Tablet button sits at the top right while on foot. It needs Studio API access to data stores turned on.
+**8. Brackets:** the builder and the tablet now show the mech's Power bracket next to its Power. Does the line still fit on a phone?
+
+**9. Tablet, archive and leaderboard:** a Tablet button sits at the top right while on foot. It needs Studio API access to data stores turned on.
 
 - In "My uploads", name the saved build and upload it. It should appear there, in "Newest", and after a few minutes in "Most copied". Remove should take it out.
 - With a second player, open the build in "Newest" and press Copy, then open the builder at the dock. The build should be there with its paint, and any part that player doesn't own should be gray. Save should refuse until those are removed.

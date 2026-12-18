@@ -7,6 +7,7 @@ local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Archive = require(Shared:WaitForChild("Archive"))
+local Brackets = require(Shared:WaitForChild("Brackets"))
 local BuildEdit = require(Shared:WaitForChild("BuildEdit"))
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
@@ -207,7 +208,8 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 		if #problems == 0 then
 			problems = MechLayout.problems(build)
 		end
-		local lines = { `Power {BuildRules.power(build)}`, `Parts {#build} of {BuildRules.MAX_PARTS}` }
+		local power = BuildRules.power(build)
+		local lines = { `Power {power}, {Brackets.of(power)} bracket`, `Parts {#build} of {BuildRules.MAX_PARTS}` }
 		table.insert(lines, if #problems == 0 then "Ready to fight" else table.concat(problems, "\n"))
 		local thrust = describeThrust(build)
 		if thrust then
