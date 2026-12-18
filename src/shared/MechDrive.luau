@@ -9,6 +9,9 @@ local CLEARANCE = 1
 local REACH = 6
 -- The tallest bump a mech steps onto. Anything taller blocks it like a wall.
 local STEP = 14
+-- The box that looks for ground is 1 stud thick and starts just above the tallest step.
+-- It ignores anything it already touches, so starting lower would miss a step of exactly that height.
+local SWEEP_FROM = STEP + 1
 -- Looks this far past the feet, so they are already rising when they get to a slope.
 local LOOK_AHEAD = 6
 local ACCELERATION = 80
@@ -32,9 +35,9 @@ local function groundBelow(mech: Model, root: BasePart, height: number): number?
 	params.RespectCanCollide = true
 	params.CollisionGroup = "Mechs"
 	local middle = (low + high) / 2
-	local start = CFrame.new(0, STEP - height, 0) * root.CFrame * CFrame.new(middle.X, 0, middle.Z)
+	local start = CFrame.new(0, SWEEP_FROM - height, 0) * root.CFrame * CFrame.new(middle.X, 0, middle.Z)
 	local size = Vector3.new(high.X - low.X + LOOK_AHEAD * 2, 1, high.Z - low.Z + LOOK_AHEAD * 2)
-	local hit = workspace:Blockcast(start, size, Vector3.yAxis * -(STEP + REACH), params)
+	local hit = workspace:Blockcast(start, size, Vector3.yAxis * -(SWEEP_FROM + REACH), params)
 	return if hit then root.Position.Y - hit.Position.Y else nil
 end
 

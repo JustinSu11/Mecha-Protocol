@@ -13,6 +13,7 @@ local Pilot = {}
 
 -- How far the camera sits from the mech, in studs.
 local NEAREST, FARTHEST = 140, 320
+local HOLD_VIEW = 0.5
 
 -- A button for leaving the mech. It hides during a match, when nobody can leave.
 local function addLeaveButton(mech: Model): ScreenGui
@@ -75,9 +76,19 @@ local function pilot(mech: Model)
 	player.CameraMaxZoomDistance = FARTHEST
 	player.CameraMinZoomDistance = NEAREST
 	camera.CameraSubject = root
-	-- Start behind the mech, looking the way it faces.
-	local middle = root.Position
-	camera.CFrame = CFrame.lookAt(middle - root.CFrame.LookVector * NEAREST + Vector3.yAxis * 40, middle)
+	task.spawn(function()
+		-- Start behind the mech, looking the way it faces. Roblox's camera can still be starting up and turn it
+		-- back, so this holds for a moment.
+		if not game:IsLoaded() then
+			game.Loaded:Wait()
+		end
+		local holdUntil = os.clock() + HOLD_VIEW
+		while mech.Parent and os.clock() < holdUntil do
+			local middle = root.Position
+			camera.CFrame = CFrame.lookAt(middle - root.CFrame.LookVector * NEAREST + Vector3.yAxis * 40, middle)
+			RunService.PreRender:Wait()
+		end
+	end)
 	task.spawn(Trigger.arm, mech)
 	local leaveButton = addLeaveButton(mech)
 	bindRepair()

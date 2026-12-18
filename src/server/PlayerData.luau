@@ -97,6 +97,7 @@ function PlayerData.start()
 		if not found and RunService:IsStudio() then
 			local _, starter = SaveRecord.open(nil, server, os.time())
 			save = starter and starter.save
+			warn("Studio can't reach saves, so this is a temporary new one")
 		end
 		if not save then
 			player:Kick("Your save couldn't be loaded. Nothing was lost. Please join again in a minute.")
