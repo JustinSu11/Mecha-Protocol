@@ -5,6 +5,7 @@ local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TextService = game:GetService("TextService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Archive = require(Shared:WaitForChild("Archive"))
 local Brackets = require(Shared:WaitForChild("Brackets"))
@@ -44,6 +45,37 @@ local function button(parent: Instance, text: string, height: number): TextButto
 	made.Text = text
 	made.Parent = parent
 	return made
+end
+
+-- Keeps a label as tall as its text, whenever the text or the width changes. AutomaticSize cuts long wrapped text off.
+local function fitHeight(label: TextButton)
+	local latest, width = 0, 0
+	local function measure()
+		latest += 1
+		local this = latest
+		width = label.AbsoluteSize.X
+		if width <= 0 then
+			return
+		end
+		local params = Instance.new("GetTextBoundsParams")
+		params.Text = label.Text
+		params.Font = label.FontFace
+		params.Size = label.TextSize
+		params.Width = width
+		local ok, bounds = pcall(function()
+			return TextService:GetTextBoundsAsync(params)
+		end)
+		-- Measuring takes a moment, and the text may have changed since.
+		if ok and this == latest then
+			label.Size = UDim2.new(1, 0, 0, math.ceil(bounds.Y) + 4)
+		end
+	end
+	label:GetPropertyChangedSignal("Text"):Connect(measure)
+	label:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		if label.AbsoluteSize.X ~= width then
+			measure()
+		end
+	end)
 end
 
 -- What the thrusters will do, so nobody spins by accident.
@@ -146,7 +178,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	sideLayout.SortOrder = Enum.SortOrder.LayoutOrder
 	sideLayout.Parent = side
 	local status = button(side, "", 0)
-	status.AutomaticSize = Enum.AutomaticSize.Y
+	fitHeight(status)
 	status.AutoButtonColor = false
 	status.TextYAlignment = Enum.TextYAlignment.Top
 	local removeButton = button(side, "Remove a part", 44)
