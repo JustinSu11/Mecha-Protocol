@@ -722,7 +722,7 @@ These are our own starting numbers, to adjust after the load test. Roblox gives 
 
 - Any 10 parts of the same grade work, and the player chooses which part of the next grade they get. The choice is always the normal version, never a paid-only one.
 - It is never random, because Roblox treats random fusing as a paid random item when paid parts go in.
-- **Where it lives:** Justin asked for fusing to be part of the inventory. The hangar's INVENTORY button opens a window with two tabs. PARTS lists every part the player owns with the best grade first, how many are spare, and what a tapped part does. FUSE is the fusing page. A tapped part with a spare copy has a button that opens FUSE on its grade. That the inventory is its own window in the hangar, and not the builder's part list, is Claude's choice, waiting for Justin's answer.
+- **Where it lives:** Justin asked for fusing to be part of the inventory. The hangar's INVENTORY button opens a window with two tabs. PARTS lists every part the player owns with the best grade first, how many are spare, and what a tapped part does. FUSE is the fusing page. A tapped part with a spare copy has a button that opens FUSE on its grade. Justin chose on 2026-12-18 that the inventory is its own window in the hangar, not the builder's part list. What the PARTS tab shows is Claude's choice.
 - It can't flood the game with rare parts. A free player doing 5 fights a day who fuses every crate part gets about 15 parts of grade 7 a year instead of about 6, and a Forbidden part would take them decades. Parts bought with Scrap can be fused too, on purpose, and ten Siege-Grade parts make one Warlord-Grade part. Price Siege-Grade parts high enough that this stays a long grind.
 
 ## Loot boxes and store
