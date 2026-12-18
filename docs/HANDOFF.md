@@ -95,6 +95,13 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 - On a mech with only fists, the crosshair turns into a white + within reach and a red x beyond it.
 - A fist pressed against a mech still lands its punches, and squadmates take no damage.
 
+**24. Pilots in their rigs:** pilots now act out what their mech does, and the rig flashes and sparks when it kills them. Please watch one pilot from another player's view next to the rig:
+
+- The pilot steps slowly while the mech drives and stands still when it stops, also while the mech is far away in the arena. After leaving the mech, they walk and stand as usual.
+- Holding the trigger raises both arms toward the aim, and they drop about 2 seconds after. Each punch of a fist moves one of the pilot's arms. Tell me if any limb bends the wrong way.
+- When the mech is destroyed there is one flash with sparks at the rig, and none for a death on foot.
+- The level has to use R15 avatars. Please check that setting in all places.
+
 ### Waiting for a person
 
 - **Danny:** creating the Duo and Trio places in the Roblox game, and approving the Rojo sync that brings `dev` into the shared place. Danny's agent has both ready but isn't allowed to do them alone.
