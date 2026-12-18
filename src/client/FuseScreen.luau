@@ -1,15 +1,18 @@
 --!strict
--- A plain screen for fusing: add ten spare parts of one grade, then pick the part of the next grade to make.
+-- The fusing window: add ten spare parts of one grade, then pick the part of the next grade to make.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Fusing = require(Shared:WaitForChild("Fusing"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local Ui = require(script.Parent:WaitForChild("Ui"))
 
 local FuseScreen = {}
 
 local REFRESH_EVERY = 0.2
+local STEP_WIDTH = 48
 
 function FuseScreen.start()
 	local askSpares = assert(ReplicatedStorage:WaitForChild("SpareParts", math.huge))
@@ -18,6 +21,7 @@ function FuseScreen.start()
 		return
 	end
 	local menu = HangarMenu.create("Fuse parts", 1)
+	local panel = menu.panel
 
 	local jobs: { string } = {}
 	for job in Grades.parts do
@@ -32,45 +36,79 @@ function FuseScreen.start()
 	local target: string? = nil
 	local message = ""
 	local busy = false
-	local close = HangarMenu.button(menu.panel, "Close", 1)
-	local info = HangarMenu.button(menu.panel, "", 2)
-	info.AutoButtonColor = false
-	info.AutomaticSize = Enum.AutomaticSize.Y
-	local fuseButton = HangarMenu.button(menu.panel, "", 3)
-	local clearButton = HangarMenu.button(menu.panel, "Take them all out", 4)
-	local gradeButton = HangarMenu.button(menu.panel, "", 5)
-	local fillButton = HangarMenu.button(menu.panel, "Add as many as I can", 6)
-	local sources: { [string]: TextButton } = {}
-	local targets: { [string]: TextButton } = {}
+	local info = Ui.card(panel, 2)
+	local progress = Ui.bar(panel, Ui.colors.rust)
+	progress.frame.Size = UDim2.new(1, 0, 0, 10)
+	progress.frame.LayoutOrder = 3
+	local fuseButton = Ui.button(panel, "", 4)
+	fuseButton.Size = UDim2.new(1, 0, 0, 52)
+	Ui.tint(fuseButton, "Hot")
+	local clearButton = Ui.button(panel, "TAKE THEM ALL OUT", 5)
+	-- The grade, with a button on each side to step through them.
+	local gradeRow = Instance.new("Frame")
+	gradeRow.Size = UDim2.new(1, 0, 0, 40)
+	gradeRow.BackgroundTransparency = 1
+	gradeRow.LayoutOrder = 6
+	gradeRow.Parent = panel
+	local gradeDown = Ui.button(gradeRow, "<")
+	gradeDown.Size = UDim2.new(0, STEP_WIDTH, 1, 0)
+	local gradeUp = Ui.button(gradeRow, ">")
+	gradeUp.AnchorPoint = Vector2.new(1, 0)
+	gradeUp.Position = UDim2.fromScale(1, 0)
+	gradeUp.Size = UDim2.new(0, STEP_WIDTH, 1, 0)
+	local gradeName = Ui.label(gradeRow, "", 20, Ui.fonts.title)
+	gradeName.Position = UDim2.fromOffset(STEP_WIDTH, 0)
+	gradeName.Size = UDim2.new(1, -2 * STEP_WIDTH, 1, 0)
+	gradeName.TextXAlignment = Enum.TextXAlignment.Center
+	local fillButton = Ui.button(panel, "ADD AS MANY AS I CAN", 7)
+	local sourceTitle = Ui.section(panel, "Your spare parts", 9)
+	local targetTitle = Ui.section(panel, "Pick the part to make", 49)
+	local sources: { [string]: Ui.Row } = {}
+	local targets: { [string]: Ui.Row } = {}
 
 	local function refresh()
 		local full = total == Fusing.COUNT
 		local from, to = Grades.names[grade], Grades.names[grade + 1]
-		info.Text = `{message}{total} of {Fusing.COUNT} {from}-Grade parts added.\n`
-			.. (if full then `Pick the {to}-Grade part to make.` else "Parts in your saved builds aren't listed.")
+		local fromColor, toColor = Ui.gradeColor(grade), Ui.gradeColor(grade + 1)
+		info.Text = `{message}<b>{total} of {Fusing.COUNT}</b> {UiText.colored(`{from}-Grade`, fromColor:ToHex())} parts `
+			.. `added.\n`
+			.. (
+				if full
+					then `Pick the {UiText.colored(`{to}-Grade`, toColor:ToHex())} part to make.`
+					else "Parts in your saved builds aren't listed."
+			)
+		progress.set(total / Fusing.COUNT, if full then Ui.colors.good else Ui.colors.rust)
 		local pick = target
 		fuseButton.Visible = full and pick ~= nil
 		if pick then
-			fuseButton.Text = `Use up these {Fusing.COUNT} parts to make 1 {Parts.list[pick].name}`
+			fuseButton.Text = `FUSE {Fusing.COUNT} PARTS INTO 1 {string.upper(Parts.list[pick].name)}`
 		end
-		fuseButton.BackgroundColor3 = HangarMenu.PICKED
 		clearButton.Visible = total > 0
-		gradeButton.Visible = total == 0
-		gradeButton.Text = `{from}-Grade (tap for the next grade)`
+		gradeRow.Visible = total == 0
+		gradeName.Text = string.upper(`{from}-Grade`)
+		gradeName.TextColor3 = fromColor
 		local available = 0
 		for job, row in sources do
 			local id = from .. job
 			local have = spares[id] or 0
 			available += have
-			row.Visible = not full and have > 0
-			row.Text = `{Parts.list[id].name}: {used[id] or 0} of {have} added`
+			row.button.Visible = not full and have > 0
+			row.stripe.BackgroundColor3 = fromColor
+			Ui.fillRow(row, Parts.list[id].name, `{used[id] or 0} of {have} added`, "+1")
 		end
+		sourceTitle.Visible = not full
+		sourceTitle.Text = if available > 0
+			then "YOUR SPARE PARTS"
+			else string.upper(`No spare {from}-Grade parts. Try another grade.`)
 		fillButton.Visible = not full and available > total
+		targetTitle.Visible = full
 		for job, row in targets do
 			local id = to .. job
-			row.Visible = full
-			row.Text = Parts.list[id].name
-			row.BackgroundColor3 = if id == pick then HangarMenu.PICKED else HangarMenu.DARK
+			row.button.Visible = full
+			row.stripe.BackgroundColor3 = toColor
+			row.title.TextColor3 = toColor
+			Ui.fillRow(row, Parts.list[id].name, `{to}-Grade {string.lower(Parts.list[id].kind)}`, "")
+			Ui.pickRow(row, id == pick)
 		end
 		menu.update(true)
 	end
@@ -94,23 +132,24 @@ function FuseScreen.start()
 		if sent and type(found) == "table" then
 			spares = found
 		else
-			message = "Your parts didn't load. Close this and try again.\n"
+			message = "<b>Your parts didn't load. Close this and try again.</b>\n"
 		end
 		refresh()
 	end
 
 	for order, job in jobs do
-		local source = HangarMenu.button(menu.panel, "", 10 + order)
+		local source = Ui.row(panel, 10 + order)
+		source.value.TextColor3 = Ui.colors.rust
 		sources[job] = source
-		source.Activated:Connect(function()
+		source.button.Activated:Connect(function()
 			add(Grades.names[grade] .. job, 1)
 			refresh()
 		end)
-		local choice = HangarMenu.button(menu.panel, "", 50 + order)
+		local choice = Ui.row(panel, 50 + order)
 		targets[job] = choice
-		choice.Activated:Connect(function()
+		choice.button.Activated:Connect(function()
 			target = Grades.names[grade + 1] .. job
-			menu.panel.CanvasPosition = Vector2.zero
+			panel.CanvasPosition = Vector2.zero
 			refresh()
 		end)
 	end
@@ -126,9 +165,14 @@ function FuseScreen.start()
 			refresh()
 		end
 	end)
-	gradeButton.Activated:Connect(function()
-		-- The highest grade has nothing above it to become.
-		grade = grade % (#Grades.names - 1) + 1
+	-- The highest grade has nothing above it to become.
+	local fusable = #Grades.names - 1
+	gradeDown.Activated:Connect(function()
+		grade = (grade - 2) % fusable + 1
+		refresh()
+	end)
+	gradeUp.Activated:Connect(function()
+		grade = grade % fusable + 1
 		refresh()
 	end)
 	fuseButton.Activated:Connect(function()
@@ -141,11 +185,11 @@ function FuseScreen.start()
 			return askFuse:InvokeServer(pick, used)
 		end)
 		if not sent then
-			message = "That didn't work. Try again.\n"
+			message = "<b>That didn't work. Try again.</b>\n"
 		elseif type(problem) == "string" then
-			message = `{problem}.\n`
+			message = `<b>{UiText.escape(problem)}.</b>\n`
 		else
-			message = `You made 1 {Parts.list[pick].name}!\n`
+			message = `<b>You made 1 {UiText.escape(Parts.list[pick].name)}!</b>\n`
 			clear()
 			-- The server ignores questions that come too close together.
 			task.wait(0.5)
@@ -161,7 +205,7 @@ function FuseScreen.start()
 		refresh()
 		loadSpares()
 	end)
-	close.Activated:Connect(function()
+	menu.close.Activated:Connect(function()
 		menu.hide()
 		refresh()
 	end)

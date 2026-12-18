@@ -1,46 +1,72 @@
 --!strict
--- A plain list of every achievement, how far the player is and what it gives.
+-- Every achievement, how far the player is and what it gives.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Achievements = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Achievements"))
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Achievements = require(Shared:WaitForChild("Achievements"))
+local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local Ui = require(script.Parent:WaitForChild("Ui"))
 
 local AchievementScreen = {}
 
 local REFRESH_EVERY = 0.2
+local ROW_HEIGHT = 84
 
 function AchievementScreen.start()
 	local player = Players.LocalPlayer
 	local menu = HangarMenu.create("Achievements", -1)
-	local close = HangarMenu.button(menu.panel, "Close", 1)
-	local rows: { [string]: TextButton } = {}
+	local summary = Ui.card(menu.panel, 1)
+	local rows: { [string]: Ui.Row } = {}
+	local bars: { [string]: Ui.Bar } = {}
 	for order, item in Achievements.list do
-		local row = HangarMenu.button(menu.panel, "", 10 + order)
-		row.AutoButtonColor = false
-		row.TextSize = 14
-		row.Size = UDim2.new(1, 0, 0, 66)
+		local row = Ui.row(menu.panel, 10 + order)
+		row.button.AutoButtonColor = false
+		row.button.Size = UDim2.new(1, 0, 0, ROW_HEIGHT)
+		local bar = Ui.bar(row.button, Ui.colors.rust)
+		bar.frame.AnchorPoint = Vector2.new(0, 1)
+		bar.frame.Position = UDim2.new(0, 12, 1, -8)
+		bar.frame.Size = UDim2.new(1, -22, 0, 8)
+		local reward = Ui.label(row.button, `Gives: {Achievements.describe(item)}`, 14, Ui.fonts.strong)
+		reward.Position = UDim2.fromOffset(12, 47)
+		reward.Size = UDim2.new(1, -22, 0, 18)
+		reward.TextColor3 = Ui.colors.scrap
+		reward.TextWrapped = false
+		reward.TextTruncate = Enum.TextTruncate.AtEnd
 		rows[item.id] = row
+		bars[item.id] = bar
 	end
 
 	local function refresh()
 		menu.update(true)
-		if not menu.panel.Visible then
+		if not menu.isShown() then
 			return
 		end
+		local done = 0
 		for _, item in Achievements.list do
 			local value = player:GetAttribute(`Feat{item.feat}`)
 			local count = math.min(if typeof(value) == "number" then value else 0, item.goal)
+			local isDone = count == item.goal
+			done += if isDone then 1 else 0
 			local row = rows[item.id]
-			row.Text = `{item.name}: {Achievements.describe(item)}\n`
-				.. `{count} of {item.goal} {Achievements.FEATS[item.feat]}`
-			row.BackgroundColor3 = if count == item.goal then HangarMenu.PICKED else HangarMenu.DARK
+			Ui.fillRow(
+				row,
+				item.name,
+				`{UiText.number(count)} of {UiText.number(item.goal)} {Achievements.FEATS[item.feat]}`,
+				if isDone then "DONE" else `{math.floor(UiText.share(count, item.goal) * 100)}%`
+			)
+			row.title.TextColor3 = if isDone then Ui.colors.good else Ui.colors.bone
+			row.value.TextColor3 = if isDone then Ui.colors.good else Ui.colors.dim
+			row.stripe.BackgroundColor3 = if isDone then Ui.colors.good else Ui.colors.line
+			bars[item.id].set(UiText.share(count, item.goal), if isDone then Ui.colors.good else Ui.colors.rust)
 		end
+		summary.Text = `<b>{done} of {#Achievements.list}</b> done. Each one gives its reward once.`
 	end
 	menu.toggle.Activated:Connect(function()
 		menu.show()
 		refresh()
 	end)
-	close.Activated:Connect(function()
+	menu.close.Activated:Connect(function()
 		menu.hide()
 		refresh()
 	end)

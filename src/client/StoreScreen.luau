@@ -8,12 +8,35 @@ local Grades = require(Shared:WaitForChild("Grades"))
 local PartPrices = require(Shared:WaitForChild("PartPrices"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local Passives = require(Shared:WaitForChild("Passives"))
+local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local Ui = require(script.Parent:WaitForChild("Ui"))
 
 local StoreScreen = {}
 
 local REFRESH_EVERY = 0.2
 local HIGHEST_GRADE = 6
+
+local function price(amount: number?): string
+	return if amount then UiText.number(amount) else "-"
+end
+
+-- What a part does, in a few numbers.
+local function describe(part: Parts.Part): string
+	local facts = { `Power {part.power}`, `Health {part.health}` }
+	local gun = part.gun
+	if gun then
+		table.insert(facts, `Damage {gun.damage}`)
+		table.insert(facts, `Range {gun.range}`)
+	end
+	if part.speed then
+		table.insert(facts, `Speed {part.speed}`)
+	end
+	if part.shield then
+		table.insert(facts, `Shield {part.shield}`)
+	end
+	return table.concat(facts, "   ")
+end
 
 function StoreScreen.start()
 	local player = Players.LocalPlayer
@@ -36,43 +59,64 @@ function StoreScreen.start()
 	local have, spare = 0, 0
 	local message = ""
 	local busy = false
-	local close = HangarMenu.button(panel, "Close", 1)
-	local info = HangarMenu.button(panel, "", 2)
-	info.AutoButtonColor = false
-	info.AutomaticSize = Enum.AutomaticSize.Y
-	local buyButton = HangarMenu.button(panel, "", 3)
-	local sellButton = HangarMenu.button(panel, "", 4)
-	local gradeButton = HangarMenu.button(panel, "", 5)
-	local rows: { [string]: TextButton } = {}
+	local info, infoCard = Ui.card(panel, 2)
+	local buyButton = Ui.button(panel, "", 3)
+	Ui.tint(buyButton, "Hot")
+	local sellButton = Ui.button(panel, "", 4)
+	local gradeTitle = Ui.section(panel, "Grade", 5)
+	local gradeGrid = Ui.grid(panel, HIGHEST_GRADE, 3, 6)
+	local gradeButtons: { TextButton } = {}
+	local partsTitle = Ui.section(panel, "Parts", 7)
+	local rows: { [string]: Ui.Row } = {}
 
 	local function refresh()
 		local id = picked
 		local part = id and Parts.list[id]
-		info.Text = "Pick a part to buy or sell."
 		if id and part then
+			local hex = Grades.colors[part.grade]
 			local passive = Passives.of(id)
-			local effect = if passive then `\n{passive.name}: {passive.text}` else ""
-			info.Text = `{part.name}, Power {part.power}{effect}\nYou have {have}, {spare} spare\n{message}`
-			buyButton.Text = `Buy for {PartPrices.buy(id)} Scrap`
-			sellButton.Text = `Sell a spare for {PartPrices.sell(id)} Scrap`
+			local lines = {
+				`<font size="22">{UiText.colored(UiText.escape(part.name), hex)}</font>`,
+				UiText.colored(`{Grades.names[part.grade]}-Grade {string.lower(part.kind)}`, hex),
+				describe(part),
+			}
+			if passive then
+				table.insert(lines, `<b>{passive.name}:</b> {UiText.escape(passive.text)}`)
+			end
+			table.insert(lines, `You have {have}, {spare} spare`)
+			if message ~= "" then
+				table.insert(lines, `<b>{message}</b>`)
+			end
+			info.Text = table.concat(lines, "\n")
+			buyButton.Text = `BUY FOR {price(PartPrices.buy(id))} SCRAP`
+			sellButton.Text = `SELL A SPARE FOR {price(PartPrices.sell(id))} SCRAP`
 		end
-		close.Text = if id then "Back" else "Close"
+		menu.close.Text = if id then "BACK" else "CLOSE"
+		infoCard.Visible = id ~= nil
 		buyButton.Visible = id ~= nil
 		sellButton.Visible = id ~= nil and spare > 0
-		gradeButton.Visible = id == nil
-		gradeButton.Text = `{Grades.names[grade]}-Grade (tap for the next grade)`
-		gradeButton.BackgroundColor3 = HangarMenu.PICKED
+		gradeTitle.Visible = id == nil
+		gradeGrid.Visible = id == nil
+		partsTitle.Visible = id == nil
+		partsTitle.Text = string.upper(`{Grades.names[grade]}-Grade parts`)
+		for at, chip in gradeButtons do
+			local color = Ui.gradeColor(at)
+			chip.BackgroundColor3 = if at == grade then color else Ui.colors.plate
+			chip.TextColor3 = if at == grade then Ui.colors.ink else color
+		end
 		for job, row in rows do
 			local rowId = Grades.names[grade] .. job
-			row.Visible = id == nil
-			row.Text = `{Parts.list[rowId].name}: {PartPrices.buy(rowId)} Scrap`
+			local listed = Parts.list[rowId]
+			row.button.Visible = id == nil
+			row.stripe.BackgroundColor3 = Ui.gradeColor(grade)
+			Ui.fillRow(row, listed.name, `{listed.kind}, Power {listed.power}`, price(PartPrices.buy(rowId)))
 		end
 		local crates = 0
 		for crate in Crates.list do
 			local count = player:GetAttribute(`{crate}Crates`)
 			crates += if typeof(count) == "number" then count else 0
 		end
-		menu.toggle.Text = if crates > 0 then `Shop ({crates} to open)` else "Shop"
+		menu.toggle.Text = if crates > 0 then `SHOP ({crates} TO OPEN)` else "SHOP"
 		menu.update(true, true)
 	end
 
@@ -87,17 +131,26 @@ function StoreScreen.start()
 		busy = false
 		if sent and worked == true and type(nowHave) == "number" and type(nowSpare) == "number" then
 			have, spare = nowHave, nowSpare
-			message = if action == "buy" then "Bought one" elseif action == "sell" then "Sold one" else ""
+			message = if action == "buy" then "Bought one." elseif action == "sell" then "Sold one." else ""
 		else
 			message = "That didn't work. Check your Scrap and try again."
 		end
 		refresh()
 	end
 
+	for at = 1, HIGHEST_GRADE do
+		local chip = Ui.button(gradeGrid, string.upper(Grades.names[at]), at)
+		chip.TextSize = 14
+		gradeButtons[at] = chip
+		chip.Activated:Connect(function()
+			grade = at
+			refresh()
+		end)
+	end
 	for order, job in jobs do
-		local row = HangarMenu.button(panel, "", 10 + order)
+		local row = Ui.row(panel, 10 + order)
 		rows[job] = row
-		row.Activated:Connect(function()
+		row.button.Activated:Connect(function()
 			local id = Grades.names[grade] .. job
 			picked = id
 			have, spare, message = 0, 0, ""
@@ -105,10 +158,6 @@ function StoreScreen.start()
 			ask("look", id)
 		end)
 	end
-	gradeButton.Activated:Connect(function()
-		grade = grade % HIGHEST_GRADE + 1
-		refresh()
-	end)
 	buyButton.Activated:Connect(function()
 		if picked then
 			ask("buy", picked)
@@ -125,7 +174,7 @@ function StoreScreen.start()
 	end
 	menu.toggle.Activated:Connect(open)
 	HangarMenu.addTab(menu, "Parts", open)
-	close.Activated:Connect(function()
+	menu.close.Activated:Connect(function()
 		if picked then
 			picked = nil
 		else
