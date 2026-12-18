@@ -29,7 +29,7 @@ The table ties each system to the story. These are first ideas to change freely.
 | Match          | A fight announced over the yard's loudspeakers                                                                  |
 | Squads         | Prisoners who agreed to watch each other's backs                                                                |
 | Hangar ring    | The prison block around the yard, where prisoners live and build                                                |
-| Airlock | The point of no return. The platform sinks under the yard, shuffles the prisoners and lifts them into the fight. Anyone who won't step off it is blown up |
+| Airlock | The point of no return. The platform sinks under the yard, shuffles the prisoners and lifts them into the fight |
 | Piloting | A prisoner is wired into a rig, and the mech copies their movements |
 | Losing a fight | The mech's death travels back through the rig and kills the pilot |
 | Coming back | A fresh clone of the pilot wakes up in the hangar. Their saved build is untouched and ready to use at full health |
@@ -77,7 +77,7 @@ The lobby is one giant connected mech hangar, built as a ring around the arena. 
 - Enter a practice arena to fight other players' mechs, and leave whenever they like. It gives no rewards, and mechs are back at full health on the way out.
 - Take the elevator to the Solo, Duo or Trio level.
 
-**There is one practice arena for every four squads:** 8 in Solo, 4 in Duo and 3 in Trio. They are spread around the ring so one is always close. Each is a small, plain copy of the same arena and holds up to four squads. If one is full, a sign points to the nearest one with room.
+**There is one practice arena for every four squads:** 8 in Solo, 4 in Duo and 3 in Trio. They are spread around the ring so one is always close. Each is a small, plain copy of the same arena. There is no limit on how many squads can be in one.
 
 **Spectating happens in a seating area in the hangar.** Pilots on foot sit down and put on a headset, and their view switches to a player in the live match. This is for players who lost, skipped the match or joined late.
 
@@ -138,7 +138,7 @@ Airlocks don't open into the arena. The floor of each airlock is a platform that
 1. The hangar door shuts and the platform sinks into the dark under the arena.
 2. The server gives each squad a random spawn point. No two squads get the same one, and nobody is told where the others are.
 3. All platforms rise at the same moment, and weapons turn on when they lock into place. A squad always comes up together on one platform.
-4. Squads have 10 seconds to step off. The platform then blows up, along with any mech still on it. That pilot dies, wakes up as a new clone in the hangar and is out of this match.
+4. The raised platforms stay where they are for the whole match. They show where squads came up, so players can play detective and track each other down. Spawn points that weren't used keep their hatch closed.
 
 The airlock and the arena are in the same server, so the server simply moves the mechs while the platform is out of sight. It should load the area around the new spot on each player's device first, so nobody rises into an empty map.
 
@@ -149,6 +149,13 @@ The airlock and the arena are in the same server, so the server simply moves the
 - Each has cover, at least two ways out and no line of sight to another spawn point.
 - When a match isn't full, the server picks spawn points that are far apart.
 
+**Names the code looks for in the Studio map**
+
+- `SoloYard.SpawnPoints` holds one model per spawn point. Each model has two anchored parts: `Platform`, placed where it sits when raised, and `Hatch`, the lid over its shaft.
+- Each airlock model has an anchored part named `Platform` as its floor.
+- A spawn point's `Platform` is at least as wide and as long as an airlock's. Both face the way the squad should look.
+- Each shaft is at least 160 studs deep, so a sunk mech is out of sight.
+
 **Levels:** each level runs as its own Roblox server, and the elevator ride covers the teleport. That keeps three arenas of mechs from sharing one server, and lets each level run as many copies as it needs. Squads travel together.
 
 ### HUD
@@ -158,7 +165,7 @@ Match information is on each player's HUD, not on screens in the world, so it is
 | When | What the HUD shows |
 | --- | --- |
 | Break | Time left, squads ready and the minimum needed, such as "5 ready, 8 needed", and whether your own squad is ready |
-| Launch | Time until the platform reaches the arena, then the 10 seconds left to step off it |
+| Launch | Time until the platform reaches the arena |
 | Fight, in the arena | Time left, squads still alive, your squad's score, the Scrap you hold, the damage you have dealt, and how much of your mech's Power is left, such as "62%, explodes at 25%" |
 | Fight, in the hangar or spectating | Time left and squads still alive |
 
@@ -220,7 +227,7 @@ Skies change the mood, not the fairness. Haze never hides a mech at fighting dis
 
 **Always the same**
 
-- **The hangar ring** walls in the arena, with guard towers and floodlights on top. The wall has no openings into the arena.
+- **The hangar ring** walls in the arena, with guard towers and floodlights on top. Each airlock keeps its forcefield on the arena side as a window, so players in the hangar can watch the fight without a spectator headset. It is see-through but solid: no mech, shot or pilot gets through it in either direction.
 - **Look:** rust and grime, with dull surroundings so painted mechs stand out.
 - **Size:** all three levels use the same ring. The Solo arena spans 6,400 studs between opposite wall faces. Each of the 32 airlocks has a 136-stud hangar door for a mech up to 120 studs wide. See [Scale](#scale).
 - **Spawn spacing:** check the sightlines between every pair of spawn points on several layouts whenever the belt changes.
@@ -550,7 +557,7 @@ When the crates exist in code, keep the odds in one table and add a test to `lun
 
 - The stock is the same for every player and changes at 00:00 UTC. The screen shows a countdown.
 - Each part shows its normal price and today's price. The discount is always real, so a price is never raised first to make a sale look bigger. The suggested discount is 20% to 40%.
-- Each player can buy each listed part once a day.
+- **Each player can buy each listed part only once per refresh.** The server remembers what a player bought until the stock changes, so rejoining or switching servers doesn't reset it.
 - Players can't pay to refresh the stock. Roblox counts a paid shop refresh as a paid random item.
 - The server picks the stock and checks every price and purchase.
 
