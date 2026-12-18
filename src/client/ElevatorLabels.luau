@@ -8,7 +8,7 @@ local ElevatorLabels = {}
 local ASIDE = 64
 
 function ElevatorLabels.start()
-	local camera = assert(workspace.CurrentCamera)
+	local camera = assert(workspace.CurrentCamera, "There is no camera to place the elevator labels for")
 	local shown: { [ProximityPrompt]: true } = {}
 	local function place(prompt: ProximityPrompt)
 		local size = camera.ViewportSize
