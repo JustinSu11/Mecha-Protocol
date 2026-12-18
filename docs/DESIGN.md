@@ -640,6 +640,28 @@ First ideas to tune in playtests:
 - Paint changes a part's surfaces. The grade's glow stays visible on top.
 - Danny's agent makes the models and effects. Claude does the code and design. They coordinate in [HANDOFF.md](HANDOFF.md).
 
+**Part models come from Blender, and must never cause lag.** Justin decided this on 2026-12-18. The worst case is 32 mechs of 40 parts in one server, which is 1,280 part models. A model that goes over a limit doesn't go into the game.
+
+| Limit | Number |
+| --- | --- |
+| Triangles, frames and other structure | At most 300 per model |
+| Triangles, most other parts | At most 600 per model |
+| Triangles, legs, weapons and CPUs | At most 1,200 per model |
+| Triangles, a whole mech of 40 parts | At most 20,000, so 32 mechs stay under 640,000 up close |
+| Meshes in a model | At most 5: one for each paint channel, one for bare hardware and one for glow. Legs may have 12, because they bend |
+| Different meshes in the whole game | At most 600 for the first 252 models. Grades of one kind share a base and small pieces such as bolts and vents |
+| Custom textures | None on part models. Color and Roblox's own materials do the work, which also keeps painting simple |
+
+These are our own starting numbers, to adjust after the load test. Roblox gives no fixed budget for a scene. Its example for one game is [under 1,000 draw calls and 1,000,000 triangles](https://create.roblox.com/docs/performance-optimization/design), and the arena, effects and screens need a share of that too. Roblox's hard limit of [20,000 triangles for one mesh](https://create.roblox.com/docs/art/modeling/specifications) is far too high for a part.
+
+- **Share meshes.** Roblox says [draw calls matter more than triangles](https://create.roblox.com/docs/performance-optimization/improve), and it draws copies of one mesh together if they also share their material. Upload each mesh once and reuse it, because importing it again makes a new mesh that isn't shared.
+- **Distance:** `RenderFidelity` is `Automatic`, so Roblox draws a simpler version from 250 studs away and the simplest from 500. Each model has to stay recognizable then. The rule for 800 studs above still applies.
+- **Collisions:** `CollisionFidelity` is `Box` on every mesh. The solid block under the model takes the hits.
+- **Shadows:** only the biggest mesh of a model casts one.
+- **See-through surfaces** are avoided, because they are drawn on top of each other. No bones, lights, scripts or constantly running particles in a part model.
+- **Spend triangles on the outline** that shows a part's job. Flat detail that nobody sees from the pilot's camera gets left out.
+- **The test that counts:** 32 moving mechs of 40 parts, in different grades and colors, close together in one view. A new set of models may not be slower than the set it replaces, on a desktop and on a mid-range phone.
+
 **Fusing:** 10 parts of one grade turn into one part of the next grade, all the way up. Ten God-Grade parts make one Forbidden-Grade part.
 
 - Any 10 parts of the same grade work, and the player chooses which part of the next grade they get. The choice is always the normal version, never a paid-only one.
@@ -867,7 +889,7 @@ Each part has three color channels (Primary, Secondary, Accent) and one finish. 
 - **Palettes:** a starter palette of 16 colors for everyone. Levels 5, 12 and 20 each unlock 4 more, and 4 achievements unlock one each. The builder shows locked colors with how to get them. More will come from the store. A copied build leaves off colors the player doesn't have.
 - **Finishes:** Matte, Metal and Glow, free for everyone. A part has one finish for all its paint channels, and without one it keeps its own materials. Bare hardware, such as bolts and lights, is never painted.
 - **Speed tools:** paint every part at once, copy colors from one part to another, and save up to 8 schemes. A scheme is one set of three colors, for single parts or the whole mech.
-- **How parts are made:** each part model is split into up to three pieces, one per channel. Painting sets the color and material of that piece, so no custom textures are needed.
+- **How parts are made:** each part model keeps its pieces in one folder per channel. Painting sets the color and material of that piece, so no custom textures are needed.
 - **Friend or foe:** paint never shows whose side a mech is on. Highlights do. See [Friendly and hostile mechs](#friendly-and-hostile-mechs).
 
 ### Friendly and hostile mechs
