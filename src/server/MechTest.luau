@@ -11,6 +11,7 @@ local Collisions = require(script.Parent.Collisions)
 local Fire = require(script.Parent.Remotes.Fire)
 local MechAssembly = require(script.Parent.MechAssembly)
 local MechHealth = require(script.Parent.MechHealth)
+local MoveGuard = require(script.Parent.MoveGuard)
 
 local MechTest = {}
 
@@ -62,6 +63,7 @@ function MechTest.run(yard: Model, extras: number)
 			assert(root, "The mech has no root")
 			root:SetNetworkOwner(player)
 			player.ReplicationFocus = root
+			MoveGuard.watch(mech)
 		end
 		player.CharacterAdded:Connect(drive)
 		if player.Character then
