@@ -27,11 +27,13 @@ assert(WeeklyRewards.lastWeek(monday + 600) == week - 1 and WeeklyRewards.lastWe
 local function due(paid: number, ...: number): string
 	return table.concat(WeeklyRewards.due(paid, { ... }, 100), " ")
 end
-assert(due(99, 99) == "100" and due(0) == "100")
+assert(due(99, 99) == "100")
+assert(due(98) == "99 100", "A scored week that was never noted down went unpaid")
+assert(due(0) == "96 97 98 99 100", "Only recent weeks are looked up without a note")
 assert(due(100, 100) == "" and due(100, 101) == "" and due(101, 90) == "", "Paid for a week twice")
-assert(due(80, 90) == "90 100", "A player who was away lost their reward")
+assert(due(80, 90) == "90 96 97 98 99 100", "A player who was away lost their reward")
 assert(due(99, 101) == "100", "Playing on after the reset lost the reward")
-assert(due(90, 90) == "100", "Paid again for the last week they scored in")
+assert(due(90, 90) == "96 97 98 99 100", "Paid again for the last week they scored in")
 assert(due(98, 99, 100) == "99 100", "Scoring in the new week lost the reward of the one before")
 assert(due(98, 100, 99, 97) == "99 100", "Paying a newer week first would skip the older one")
 

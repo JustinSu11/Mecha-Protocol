@@ -15,6 +15,10 @@ local SETTLES_IN = 600
 -- How many scored weeks are remembered. Each one is paid on the first visit after it ends, so a few are plenty.
 local MOST_WEEKS = 5
 
+-- This many finished weeks are always looked up, because noting down a scored week can fail. Servers share each board
+-- between their players, so this takes few requests.
+local ALWAYS_CHECKED = 5
+
 -- `last` is the lowest place that gets the reward.
 local PLACES: { { last: number, reward: Reward } } = {
 	{ last = 3, reward = { crate = "Doomsday", count = 1 } },
@@ -59,14 +63,13 @@ end
 function WeeklyRewards.due(paid: number, scored: { number }, last: number): { number }
 	local weeks: { number } = {}
 	for _, week in scored do
-		if week > paid and week < last then
+		if week > paid and week <= last - ALWAYS_CHECKED then
 			table.insert(weeks, week)
 		end
 	end
 	table.sort(weeks)
-	if last > paid then
-		-- Records from before every week was kept can miss this one, so always look here too.
-		table.insert(weeks, last)
+	for week = math.max(paid + 1, last - ALWAYS_CHECKED + 1), last do
+		table.insert(weeks, week)
 	end
 	return weeks
 end
