@@ -49,7 +49,9 @@ Thank you, 60 FPS with 32 mechs is far better than I hoped. Everything you repor
 
 **5. The shop in practice arenas:** while piloting outside a match, the Shop button sits below "Leave mech". Buying, selling and opening crates should work there, without the crate animation. Tapping the window should never fire a weapon, with a mouse and on the phone emulator. It should close when the hangar door shuts.
 
-**6. Black Market:** the shop's third tab lists five parts for 20% to 40% less Scrap, with a countdown to 00:00 UTC. Please check that two servers show the same five, that each can be bought once, also after rejoining in a simulated save, and that all three tabs fit on the phone emulator.
+**6. Several crates at once:** with two or more crates of one kind, a second button opens up to 10 together. Please check that one crate falls with the best grade's color, that the whole result list can be read on the phone emulator, and that the server sends one alert for the best part.
+
+**7. Black Market:** the shop's third tab lists five parts for 20% to 40% less Scrap, with a countdown to 00:00 UTC. Please check that two servers show the same five, that each can be bought once, also after rejoining in a simulated save, and that all three tabs fit on the phone emulator.
 
 ### Waiting for a person
 

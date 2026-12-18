@@ -86,4 +86,8 @@ end
 -- Free crates alert the server from grade 7 and paid ones from grade 11.
 assert(Crates.deservesAlert(Crates.list.Lockbox, 7) and not Crates.deservesAlert(Crates.list.Doomsday, 6))
 assert(Crates.deservesAlert(Crates.list.Kingpin, 11) and not Crates.deservesAlert(Crates.list.Contraband, 10))
+
+-- Several crates opened at once share one animation and one alert, for the best part.
+assert(Crates.best({ "JunkCannon", "JunkFrame", "RiotLeg", "StreetCannon", "RiotCannon" }) == "RiotLeg")
+assert(Crates.best({ "JunkCannon", "JunkFrame" }) == "JunkCannon")
 print("ok: every crate adds up to 100%, rolls exactly its odds and gives the chosen type")
