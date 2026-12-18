@@ -15,12 +15,15 @@ if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
 	-- Set this attribute on Workspace to drive a mech instead of running matches.
 	-- Its value is how many extra mechs walk around, so 0 is just yours.
 	local mechTest = workspace:GetAttribute("MechTest")
+	local MapPieces = require(script.Parent.MapPieces)
 	if isStudio and typeof(mechTest) == "number" then
+		MapPieces.place(yard)
 		require(script.Parent.MechTest).run(yard, mechTest)
 	else
 		local LevelMap = require(script.Parent.LevelMap)
 		local name = LevelMap.level()
 		LevelMap.load(yard, name)
+		MapPieces.place(yard)
 		local level = GameConfig.Levels[name]
 		require(script.Parent.Squads).start(level.squadSize)
 		local Docks = require(script.Parent.Docks)
