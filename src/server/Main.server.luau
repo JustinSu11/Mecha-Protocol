@@ -3,6 +3,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 print(`{GameConfig.GameName} server started`)
 
+require(script.Parent.PlayerData).start()
+
 local yard = workspace:FindFirstChild("SoloYard")
 if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
 	local isStudio = game:GetService("RunService"):IsStudio()

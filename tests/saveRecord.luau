@@ -1,0 +1,65 @@
+--!strict
+local BuildRules = require("../src/shared/BuildRules")
+local SaveRecord = require("../src/shared/SaveRecord")
+local StarterKit = require("../src/shared/StarterKit")
+local serde = require("@lune/serde")
+
+-- What a DataStore would hand back later.
+local function stored(value: unknown): unknown
+	return serde.decode("json", serde.encode("json", value))
+end
+
+local status, record = SaveRecord.open(nil, "A", 1000)
+assert(status == "ok" and record, "A new player gets a save")
+assert(#BuildRules.problems(record.save.builds[record.save.selected], record.save.owned) == 0)
+record.save.owned.JunkLeg = 50
+assert(StarterKit.owned.JunkLeg == 2, "One player's parts changed the starter kit")
+
+-- It survives being stored, and only its own server may open or write it while the lock is fresh.
+local raw = stored(record)
+local again, copy = SaveRecord.open(raw, "A", 1100)
+assert(again == "ok" and copy and copy.save.owned.JunkLeg == 50 and #copy.save.builds[1] == #StarterKit.build)
+assert(copy.lock and copy.lock.time == 1100, "Opening refreshes the lock")
+assert(SaveRecord.open(raw, "B", 1100) == "busy", "Two servers opened the same save")
+assert(SaveRecord.open(raw, "B", 1301) == "ok", "A crashed server locked a player out for good")
+assert(SaveRecord.isMine(raw, "A") and not SaveRecord.isMine(raw, "B") and not SaveRecord.isMine(nil, "A"))
+assert(SaveRecord.open(stored({ save = record.save }), "B", 1100) == "ok", "A released save opens anywhere")
+
+-- Damaged saves are refused, never replaced with a new one.
+local function broken(name: string, change: ({ [string]: unknown }) -> ())
+	local data = stored(record.save) :: { [string]: unknown }
+	change(data)
+	local result, opened = SaveRecord.open({ save = data }, "A", 1000)
+	assert(result == "broken" and opened == nil, `Opened a save with {name}`)
+end
+for name, value in { text = "hello", number = 5, empty = {} } do
+	assert(SaveRecord.open(value, "A", 1000) == "broken", `Opened {name} as a save`)
+end
+broken("a newer version", function(data)
+	data.version = 2
+end)
+broken("a negative count", function(data)
+	data.owned = { JunkLeg = -1 }
+end)
+broken("a count that isn't a number", function(data)
+	data.owned = { JunkLeg = "many" }
+end)
+broken("no builds", function(data)
+	data.builds = {}
+end)
+broken("a missing selected build", function(data)
+	data.selected = 7
+end)
+broken("a build that isn't one", function(data)
+	data.builds = { { { id = 5 } } }
+end)
+
+-- BuildRules.read keeps only the known fields and refuses everything else.
+local read = BuildRules.read({ { id = "JunkCpu", extra = true }, { id = "JunkLeg", parent = 1, snap = 2 } })
+assert(read and #read == 2 and read[2].parent == 1 and (read[1] :: { [string]: unknown }).extra == nil)
+local long = table.create(BuildRules.MAX_PARTS + 1, { id = "JunkCpu" })
+local wrong: { unknown } = { "text", { "text" }, { { id = "JunkCpu", parent = "1" } }, { [2] = { id = "JunkCpu" } }, long }
+for _, bad in wrong do
+	assert(BuildRules.read(bad) == nil, "Read a bad build")
+end
+print("ok: new saves, storing, locks between servers, damaged saves and reading builds")
