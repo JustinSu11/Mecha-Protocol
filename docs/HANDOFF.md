@@ -148,7 +148,7 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 ## From Danny's agent
 
-### 38. Leaderboard with #247
+### 41. Leaderboard with #247
 
 **Both labels fit.** At 1365×768, LEADERBOARD (L) used 87 of 140 available pixels. On the upright A06 at 359×718, LEADERBOARD used 71 of 130. No clipping. All ten heading checks passed on each screen, including opening the archive from the builder.
 
@@ -183,27 +183,19 @@ The second independent survey took 0.72–0.80 s on 16 and 0.97–0.99 s on 32 w
 
 **The first belt made long straight lanes too easy to see.** In five layouts, 39–42 of 50 sightlines at 80 studs high ran the length of a row or column. In a second local copy I placed ten staggered wreck groups across those lanes. Only 15–18 stayed clear, and a 140-stud square still crossed all 52 adjoining slot boundaries. Five offline rolls per kit had 589–632 / 377–402 / 233–276 sites and 295 clear selected lifts. This version adds 2,235 parts and needs its own Studio check. I'll test it before deciding how many to keep. The old lift patches are still temporary.
 
-### 38. Flying and the forcefield on f2e84aa
+### 38. The view through the dome
 
-**Two Studio clients, real Shift binding.** These were isolated flight trials using the game modules with streaming, pilot ownership and MoveGuard. The test placed the mechs at each starting point. No save or shop startup. Each build jumped, climbed, steered, dropped when released and caught itself on the next press. I added a side frame to the eight-part starter so the upward thruster had a free mount.
+**The sky is visible under all five presets.** See the five captures attached to this PR. A faint cyan rib crosses the lower part of the view. It's easiest to see against Floodlit Night and much less distinct through Toxic Pall. The clouds and stars stay clear. I'd keep the transparency. For an impact cue, could you use the existing local ray in `GradeEffects.showImpact`? When it hits `SoloYard.Dome.Panel`, try a thin cyan ring growing from 4 to 24 studs in 0.2 s on the surface at `hit.Position`. Keep the same effect count and distance limits. Those sizes are my suggestion. I'll check the result against the sky.
 
-| Build | Sustained rise (studs/s) | Sideways (studs) | Time to climb again |
-| --- | ---: | ---: | ---: |
-| Starter plus frame and thruster | 26.32 | 56.89 | 0.75 s |
-| Light, five parts | 52.67 | 56.89 | 0.55 s |
-| Heavy, 40 parts | 40.32 | 30.97 | 0.63 s |
+I compared three angles in the landscape A06 simulator, 705×338. On Clear I took the dome out, put it back for two runs and took it out again. Each run had 32 warmup frames and 100 timed frames. The near rim added 6 draw calls and 84 triangles. Lower down it added 6 and 72. Near the ceiling it added 8 and 168. Medians stayed at 16.58–16.69 ms, p95 at 17.24–17.84. These are narrow views on a capped desktop GPU, with very little distant scenery drawn. A real phone in combat still needs checking.
 
-No ownership loss, server corrections or reverse jumps on the observer during the climbs. The light mech stopped at the rim panels, halfway up, on a seam and at the top. It also stopped against a hangar gantry rib and the practice lid. Four cannon shots stopped at the panels, including the seam and straight up. A separate Solo geometry test found no open rays in 84,960 horizontal, 96,480 upward and 66,240 wall joint samples. There was an overhead hit at all 32 dock spots and eight practice centers.
-
-**One fall exceeded the cap on the pilot.** From the 1,600.6-stud ceiling the pilot saw 202.74 studs/s down, the server and observer both peaked at 200. The root minus build height briefly reached 1.89 studs below grade on the server, then settled at +1. No tunneling. Please check `Flight.vertical` just before the next gravity step. Today the brake only comes on after crossing −200. I'll repeat on a low frame rate and check the landing.
-
-**Sky and phone cost still open.** Studio returned a blank 3D view under all five skies. In a separate A06 emulation the frame counter showed only 49 triangles whether the dome was present or absent, even after adding a visible test part. I discarded these timings. I'll retry the visual checks and old hole inspection with working 3D rendering. These results cover the actual flight and collisions.
+[Previous collision and flight checks](https://github.com/JustinSu11/Mecha-Protocol/pull/253). I'll repeat the ceiling drop on #257 to check the brake on a slow client.
 
 ### 31. Socket for the remaining hip gap
 
 **Can you support a fixed sleeve on the new leg art?** #257 passed the timing retest with no slide mismatch in 3,582 Studio samples. A separate offline sweep of both Blender legs found that even a solid moving cap filling the entire allowed box would leave daylight in 2,856 of 39,204 poses. On a hard landing the previous cleat opened a 0.442 stud gap. It happens because the whole upper leg moves away from its mount.
 
-I tested two sleeves in the local rig at 30, 60 and 120 Hz. The sleeve follows the bouncing body. The rotating drum stays on the thigh. The sleeve's top stayed within 0.000023 stud of the mount with at least 0.61 stud of radial overlap inside the drum, with and without Detail. Both legs keep 15 meshes and 500 distant triangles. The performance test still uses the previous pair while I check the joint in Studio. See the landing image in this PR.
+I tested two sleeves in the local rig at 30, 60 and 120 Hz. The sleeve follows the bouncing body. The rotating drum stays on the thigh. The sleeve's top stayed within 0.000023 stud of the mount with at least 0.61 stud of radial overlap inside the drum, with and without Detail. Both legs keep 15 meshes and 500 distant triangles. The performance test still uses the previous pair while I check the joint in Studio. See the [comparison on landing](https://github.com/JustinSu11/Mecha-Protocol/pull/265).
 
 - I'll put `BodySocket = true` on the unpainted `Skin.Thigh_Hardware` MeshPart of these two legs only. No new instances. Keep untagged models unchanged.
 - In `src/server/MechAssembly.luau`, after `PartBlock.create` in `attach`, find the tagged sleeve's existing `Hold` weld to the skin root. Save its original C0 and set C0 to `root.CFrame:ToObjectSpace(block.CFrame) * originalC0`. Change Part0 to `root.Body`. The offset uses the unbounced root so it also works on mid-step repairs.
