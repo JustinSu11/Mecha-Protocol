@@ -127,9 +127,10 @@ function Hud.start()
 		local fighter = readFighter(player)
 		local screen, inElevator = alertGui.AbsoluteSize, isInElevator(player)
 		local isNarrow = screen.X < SMALL
-		updateAlert(fighter ~= nil, inElevator, screen)
 		local phase, winner = state:GetAttribute("Phase"), state:GetAttribute("Winner")
-		local isTight = screen.Y < SMALL and isPracticing(player) and phase ~= "End"
+		local isTight = screen.Y < SMALL and isPracticing(player)
+		-- The match results leave no room for an alert above the crosshair.
+		updateAlert(fighter ~= nil, inElevator or (isTight and phase == "End"), screen)
 		local mates, shownNews = player:GetAttribute("Squadmates"), if isTight then "" else readNews()
 		local shown: HudText.State = {
 			phase = if typeof(phase) == "string" then phase else "",

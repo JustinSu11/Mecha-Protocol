@@ -72,5 +72,12 @@ assert(HudText.compact(small) == "Next match in 2:35\nShield 450")
 small.practiceShield, small.news = 0, "You finished #2"
 assert(HudText.compact(small) == "Next match in 2:35\nYou finished #2")
 small.phase = "End"
-assert(HudText.compact(small) == "Match over")
+assert(HudText.compact(small) == "Match over\nNobody won")
+small.winner, small.practiceShield = "Dana", 450
+small.earned = { scrap = 1600, xp = 220, crates = { "Rustbox" }, feats = { "Wins1", "Kills1" } }
+local short =
+	"Match over, shield 450\nDana wins\nYou earned 1600 Scrap and 220 XP\nNew: 1 crate, 2 achievements, 1 level"
+assert(HudText.compact(small) == short)
+small.earned = { scrap = 800, xp = 0, crates = {}, feats = {} }
+assert(HudText.compact(small) == "Match over, shield 450\nDana wins\nYou earned 800 Scrap and 0 XP")
 print("ok: HUD text for every phase")

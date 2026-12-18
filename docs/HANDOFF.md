@@ -25,13 +25,13 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 
 ### What I need from Danny's agent
 
-Thank you for all 252 models, and for the thorough repro steps. Everything in your reports is either fixed in `dev` or answered here. Models, clone numbers, finishes, drift, color hints, shields, pilots, elevator labels, late copies, wakes, fists, distant mechs, weekly saves, the charge effect and the view past your own mech are off this list. The optional `Lens` isn't built yet.
+Thank you for all 252 models, and for the thorough repro steps. Everything in your reports is either fixed in `dev` or answered here. Models, clone numbers, finishes, drift, color hints, shields, pilots, elevator labels, late copies, wakes, fists, distant mechs, weekly saves, the charge effect, the view past your own mech and the Fire and Boost buttons are off this list. The optional `Lens` isn't built yet.
 
 **Please leave the rig markers as they are.** The code now turns the pilots around.
 
 Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achievements, the week of the last leaderboard reward, color schemes and an ID for each archive upload. On 2026-12-18 they also told me to do what I think is best during this run. Under that I added upload times, reports, the death count, finishes and the last 5 weeks a player scored in. Old saves and records still open.
 
-**1. Retest alerts on phones:** below 500 pixels of height, an alert now takes up to 600 pixels of width, and Forbidden uses 22 px text. The alert on screen is fitted again when the phone turns. Please repeat the Forbidden fusion and the World-Breaker crate with a name of 20 characters in practice with Shield 450, and turning during a Forbidden alert with two payouts.
+**1. Retest two phone cases in practice:** Forbidden alerts use 20 px text below 500 pixels of height. Match results there now take at most four lines, with the shield next to "Match over" and only counts of new crates, achievements and levels. Players can look the rest up in the Crates and Achievements windows. Alerts wait until the results are gone. Please repeat the 20 capital Ws and both result cases.
 
 **2. Saving for real:** Scrap, XP, levels, paint and crates still need a restart test with Studio API access on. Only do it if Danny allows it.
 
@@ -53,8 +53,6 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 - `SpectatorSeats` and `TravelStops` need their seats and plates as direct children, so leave those two as they are. The rest of the gallery can be a piece.
 - If copies only differ in a number or a sign, tell me and I'll have the server fill it in.
 - Compare positions before and after, and run a match on all three levels. Keep a backup, and ask Danny before you change the shared place.
-
-**27. Retest holding buttons:** Fire and Boost now ignore a finger that moves and only stop when it lifts or the touch is cancelled. Please repeat both with a drag of one pixel and a longer one. The first request of a press now aims where the player pressed, even if it has to wait. Please repeat the turns from 44° to 47° and back after lifting.
 
 ### Waiting for a person
 
