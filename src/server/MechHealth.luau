@@ -66,7 +66,7 @@ function MechHealth.repair(mech: Model, seconds: number, scrap: number): number
 	if #joined > 0 then
 		local spots = MechLayout.place(state.build)
 		for _, index in joined do
-			entry.blocks[index] = MechAssembly.attach(mech, state.build[index].id, index, spots[index])
+			entry.blocks[index] = MechAssembly.attach(mech, state.build, index, spots[index])
 		end
 		refresh(mech, state)
 	end

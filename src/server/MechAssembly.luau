@@ -3,6 +3,7 @@
 local PhysicsService = game:GetService("PhysicsService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
+local Aim = require(Shared.Aim)
 local BuildRules = require(Shared.BuildRules)
 local MechLayout = require(Shared.MechLayout)
 local MechStats = require(Shared.MechStats)
@@ -36,10 +37,11 @@ function MechAssembly.setStats(mech: Model, stats: MechStats.Stats)
 end
 
 -- Adds one part of the build to a mech, wherever the mech is now.
-function MechAssembly.attach(mech: Model, id: string, index: number, spot: MechLayout.Spot): BasePart
+function MechAssembly.attach(mech: Model, build: BuildRules.Build, index: number, spot: MechLayout.Spot): BasePart
 	local root = mech.PrimaryPart
 	assert(root, "The mech has no root")
-	local block = PartBlock.create(id, index, root.CFrame * PartBlock.frame(spot))
+	local block = PartBlock.create(build[index].id, index, root.CFrame * PartBlock.frame(spot))
+	block:SetAttribute("Reach", Aim.reach(build, index))
 	block.Massless = true
 	block.CollisionGroup = "Mechs"
 	PartBlock.weld(root, block)
@@ -89,7 +91,7 @@ function MechAssembly.create(build: BuildRules.Build, ground: CFrame): Model
 	MechAssembly.setStats(mech, stats)
 
 	for index, spot in MechLayout.place(build) do
-		MechAssembly.attach(mech, build[index].id, index, spot)
+		MechAssembly.attach(mech, build, index, spot)
 	end
 	mech:PivotTo(ground * CFrame.new(0, stats.height + 2, 0))
 	return mech
