@@ -1,0 +1,45 @@
+--!strict
+-- Puts a mech back when its pilot's device moves it faster than its parts allow.
+local RunService = game:GetService("RunService")
+local SpeedLimit = require(script.Parent.SpeedLimit)
+
+local MoveGuard = {}
+
+type Watch = { allowance: SpeedLimit.Allowance, good: CFrame, sinceCheck: number }
+
+local CHECK_EVERY = 0.25
+
+local watched: { [Model]: Watch } = {}
+
+RunService.Heartbeat:Connect(function(seconds)
+	for mech, watch in watched do
+		watch.sinceCheck += seconds
+		local topSpeed = mech:GetAttribute("Speed")
+		local root = mech.PrimaryPart
+		if watch.sinceCheck < CHECK_EVERY or not root or typeof(topSpeed) ~= "number" then
+			continue
+		end
+		local moved = root.Position - watch.good.Position
+		local flat = Vector3.new(moved.X, 0, moved.Z).Magnitude
+		if SpeedLimit.allows(watch.allowance, flat, moved.Y, watch.sinceCheck, topSpeed) then
+			watch.good = root.CFrame
+		else
+			mech:PivotTo(watch.good)
+			root.AssemblyLinearVelocity = Vector3.zero
+		end
+		watch.sinceCheck = 0
+	end
+end)
+
+-- Call once the mech is in the world and its pilot can move it.
+-- Call it again after the server moves the mech itself.
+function MoveGuard.watch(mech: Model)
+	if not watched[mech] then
+		mech.Destroying:Once(function()
+			watched[mech] = nil
+		end)
+	end
+	watched[mech] = { allowance = SpeedLimit.new(), good = mech:GetPivot(), sinceCheck = 0 }
+end
+
+return MoveGuard
