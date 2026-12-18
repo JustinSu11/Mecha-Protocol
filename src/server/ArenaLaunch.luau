@@ -57,10 +57,7 @@ end
 function Launch.isAboard(airlock: Model, model: Model): boolean
 	local source = part(airlock, "Platform")
 	local pos = home(source):PointToObjectSpace(model:GetPivot().Position)
-	return math.abs(pos.X) <= source.Size.X / 2
-		and math.abs(pos.Z) <= source.Size.Z / 2
-		and pos.Y >= 0
-		and pos.Y <= 147
+	return math.abs(pos.X) <= source.Size.X / 2 and math.abs(pos.Z) <= source.Size.Z / 2 and pos.Y >= 0 and pos.Y <= 147
 end
 
 -- Called only in an empty arena, after the previous roster has been returned.
