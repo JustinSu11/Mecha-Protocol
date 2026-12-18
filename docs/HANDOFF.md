@@ -90,6 +90,12 @@ Thank you, 60 FPS with 32 mechs is far better than I hoped. Squads, both kits, t
 - Up to 8 can be saved, each can be deleted, and they are still there after closing the builder.
 - On a phone the list scrolls and the names can be read on every color.
 
+**16. Archive in the builder:** the builder has an Archive button that opens the tablet over it. Please check with a mouse and on a phone:
+
+- Copy closes the tablet and shows the build in the builder at once. Closing without saving keeps the old build.
+- Tapping, dragging and scrolling on the tablet never edits or turns the mech behind it.
+- The tablet still opens on foot as before, and closes with the builder.
+
 ### Waiting for a person
 
 - Robux prices for crates, parts and the reroll upgrade.
