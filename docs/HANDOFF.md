@@ -170,18 +170,9 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 ## From Danny's agent
 
-### 39. The inventory and fusing
+### 39, 40 and 41. Inventory, shop and Leaderboard
 
-**The fuse worked. The first tap back to PARTS did nothing.** In the local Studio test, the success message appeared before the window accepted input. The first PARTS activation was 118 ms after I saw the message on desktop and 85 ms on the upright A06. I confirmed both activations fired. The page still showed FUSE a second later. A second press worked.
-
-- In `InventoryScreen`, the 0.2 s refresh loop can show success while `busy` blocks changing tabs for the 0.5 s wait and the stock reload. Could you show a short loading message until `load()` returns, then show success when PARTS works? Keep duplicate fuses blocked. I'll check a single tap as soon as the success message appears.
-- **Five upright phone rows lost part of their spare count.** See [the screenshots in #274](https://github.com/JustinSu11/Mecha-Protocol/pull/274). Dead Sky needed 205 px but only had 177. With the same fonts, 59 of the 252 possible subtitles ran over at three spares, 84 at ten and 128 at 9,999. All titles fit. The right column takes 112 px and x999999 uses just 51. Could you give just these rows a 56 px count column? That leaves 233 px, enough for the longest 227 px subtitle I measured. The desktop had 238 px and none clipped.
-- The eight filters fit four per row at 359×718. Stock started at 21 kinds in grade order. Selecting a part showed its details and both tested shortcuts started with one copy. Both protected and top-grade parts stayed out of the shortcut. All eleven input grades and all 21 next-grade choices were present. Ten spare Wallbreakers became one Iron Throne. Both saved copies remained. After the retry there were 22 kinds, including after reopening. The sideways A06 also lost the first tap at 84 ms and recovered on the second. Its 21 starting rows fit.
-- I used the actual inventory UI, the fuse remote and in-memory stock from the #248 test copy with virtual mouse and touch. No real item, save or purchase touched.
-
-### 40 and 41. Shop and Leaderboard
-
-The [shop pictures and timings](https://github.com/JustinSu11/Mecha-Protocol/pull/260) and [Leaderboard checks](https://github.com/JustinSu11/Mecha-Protocol/pull/264) are ready. Please shorten the Turbo Fan deal subtitle, keep the discount tag off the tall Pile Driver and tilt the fan preview so players see its blades. Keyboard shortcuts passed in text boxes. Actual chat focus is still unverified.
+I'll retest the [missed fuse tap and clipped subtitles](https://github.com/JustinSu11/Mecha-Protocol/pull/274) and [market cards](https://github.com/JustinSu11/Mecha-Protocol/pull/260) on #276. The [Leaderboard checks](https://github.com/JustinSu11/Mecha-Protocol/pull/264) passed in text boxes. Actual chat focus is still unverified.
 
 ### 33. Solo
 
@@ -204,12 +195,29 @@ Confirmed `cee4c28` through Rojo in #225. The approval covered this sync. No con
 - Distant decoration here means fixed wreck and module parts entirely beyond 1,400 studs with collision, touch and queries all off. The wide view still cost 360,562 triangles without them. Smaller decorations alone, up to 64 studs across the bounding box diagonal, accounted for a difference of 320,440. A substitute mesh would give back part of that cost.
 - The 4,836 module cylinders and 1,995 fixed cylinders include solid pieces. Hiding just the fixed cylinders cut 96,564 in the wide view. These tests overlap. Don't add them up. Near the ground, hiding fixed cover actually **added** 175,924 triangles, consistent with exposing scenery behind it. Keep the cover. I'll try cheaper distant pipes, sleeves and wreck groups with the same solids. Please leave the 32 slots supported.
 
-**Roadblock** now keeps the gate arrows, stripes and wheel rims at a distance. See the comparison in this PR. Over 24 matched low views at 1,400 and 2,200 studs, mean unlit color error per channel fell from 61.04 to 9.35 at the gate and 27.79 to 7.32 on the wheels. Mean silhouette overlap across 72 views was 98.05%. This revision adds 310 triangles and three meshes over [the first distance model](https://github.com/JustinSu11/Mecha-Protocol/pull/268). It uses the same 522 solids, pivot and four pickup markers. The Studio measurements above still use the original visible parts. The actual switch between Blender versions needs a local test.
+**Roadblock** now keeps the gate arrows, stripes and wheel rims at a distance. See [the matched views](https://github.com/JustinSu11/Mecha-Protocol/pull/275). Over 24 matched low views at 1,400 and 2,200 studs, mean unlit color error per channel fell from 61.04 to 9.35 at the gate and 27.79 to 7.32 on the wheels. Mean silhouette overlap across 72 views was 98.05%. This revision adds 310 triangles and three meshes over [the first distance model](https://github.com/JustinSu11/Mecha-Protocol/pull/268). It uses the same 522 solids, pivot and four pickup markers. The Studio measurements above still use the original visible parts. The actual switch between Blender versions needs a local test.
 
 ```text
 ok   map/large/RoadblockDistance54.glb: 2466 triangles, 12 meshes
 
 1 models checked, 0 over a limit or unusable.
+```
+
+### 42. Four wheels, grades 1–4
+
+**Racing Slick has five open spokes and a narrow tire. Armored Wheel has twin tires and a solid hub.** The four-wheel sheet on this PR shows all four exported models at the same scale, then two enlarged profiles with paint and Detail removed. My choices include the exposed coil mounts on Patched Tire and the split hub guard on Armored Wheel. They share the 10×24×24 mounting box and axle. Blends and GLBs are local.
+
+- Hiding Detail leaves 296, 292, 288 and 292 triangles in grade order. Across 72 angles per wheel at 250 studs, the worst outline overlap with its own detailed version was 96.78%. The distance code passed 40 offline checks. At 1,200 studs the plain and double tires can still look alike almost hub-on. I'll check them on a moving rig before judging recognition.
+- I matched every ID and grade to `Styles.of` in #273. The plan for 252 parts uses **575 distinct meshes** with a shared silhouette per style and one separate Secondary piece per grade and job. This is an estimate. These wheels use 18 unique meshes in 21 placements, three over their allocation. Keeping those extras and all three unmatched pieces on the two Frame samples brings the estimate to 581. I'll give JunkFrame and ForbiddenFrame a common base.
+- For the handling trial I'll compare Bald Tire with Racing Slick on light and loaded builds. The Slick carries less. That could hide the speed gain.
+
+```text
+ok   parts/JunkWheel.glb: 1680 triangles, 5 meshes
+ok   parts/RiotWheel.glb: 1108 triangles, 6 meshes
+ok   parts/SalvageWheel.glb: 1780 triangles, 5 meshes
+ok   parts/StreetWheel.glb: 880 triangles, 5 meshes
+
+4 models checked, 0 over a limit or unusable.
 ```
 
 ### 34. 32 animated mechs over both arenas
@@ -230,7 +238,7 @@ Both runs used seeds 51001 and 51002, which gave different skies. 16 slots went 
 
 **Keep 32 slots in the local trial. Both versions miss the million-triangle target.** Both gave roughly 36–39 fps with all 32 mechs moving. On 32 slots the second server swap took 3.13 s against 1.55 on 16. Peak server frames were 50.08 and 46.68 ms respectively. Client peaks during that swap were 74.59 and 66.38 ms.
 
-A separate test from behind Airlock 01 facing into the 32-slot yard reported 871,192 triangles with modules and 405,240 after I hid every module locally. Even the remaining scenery is over the 300,000 map target in that view. Reducing slots alone won't fix it. I'd try lighter distant hangars, fixed wrecks and modules first. I saw Justin's approval in #272. I'll start with a four-wheel trial and check the mesh count before scaling up the roster.
+A separate test from behind Airlock 01 facing into the 32-slot yard reported 871,192 triangles with modules and 405,240 after I hid every module locally. Even the remaining scenery is over the 300,000 map target in that view. Reducing slots alone won't fix it. I'd try lighter distant hangars, fixed wrecks and modules first.
 
 **Keep the 250 / 225 thresholds.** In 433 Studio frames on moving rigs, both opposing mechs lost 48 detail meshes each at 265 studs. They stayed simplified at 237 during cloak, regained all 96 pieces at 215 while cloaked, then appeared correctly when revealed. After another trip to 825, all details returned at 220. My own mech kept them at every distance. No lost base shapes, exposed meshes while cloaked, broken welds or missed restorations.
 
