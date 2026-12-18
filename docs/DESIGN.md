@@ -248,7 +248,33 @@ The Solo kit has 24 modules. Draw 16 different ones each match, so eight stay ou
 - **It marks its own Scrap spots.** The server spreads the same total amount of Scrap every match, with more in the four center slots.
 - **It is built from solid, anchored models,** not piles of loose parts. Only mechs and the pieces that break off them move.
 
-Modules are models made in Studio. Code only picks, places and rotates them, so adding a module should need no code changes.
+Modules are put together in Studio. Code only picks, places and rotates them, so adding a module should need no code changes.
+
+**Map pieces come from Blender too**
+
+Justin decided this on 2026-12-18. The map gets the same level of detail as the [part models](#part-grades), so nothing looks like plain blocks put together: wrecks, cranes, containers, scrap heaps, docks, airlocks, rigs and walls. It also has to stay light, because the whole yard can be in view during a 32-mech fight.
+
+| Limit | Number |
+| --- | --- |
+| Small pieces, such as a barrel, pipe or scrap sheet | At most 300 triangles and 2 meshes |
+| Medium pieces, such as a car wreck, container or lamp mast | At most 1,500 triangles and 4 meshes |
+| Large pieces, such as a crane or a wrecked robot | At most 8,000 triangles and 12 meshes |
+| A whole arena module, with every copy in it | At most 40,000 triangles |
+| One dock, airlock, practice arena or other repeated ring piece | At most 10,000 triangles |
+| The whole map in one view | At most 300,000 triangles, out of the 1,000,000 for everything |
+| Custom textures | None. Use Roblox's own materials, such as corroded metal and diamond plate |
+
+Like the limits for parts, these are our own starting numbers, to adjust after the load test.
+
+- **Build a lot from a little.** Make a kit of about 60 pieces and repeat them, turned and scaled. Copies of one mesh in the same material are drawn together, so a heap of 50 equal barrels is cheap and 50 different ones are not.
+- **What mechs and shots touch stays as it is.** The plain parts of the current map stay as invisible, solid shapes under the new models. The meshes themselves have no collision. That keeps the tested paths, ramps, cover and sightlines. A model may not stick out of its solid shape by more than about 2 studs, or shots hit air.
+- **Spend detail where players get close:** the docks, rigs and airlocks in the hangar first, then cover in the arena. Things far away only need a good outline.
+- **Split very long things,** such as walls, so Roblox can skip the parts that are out of view.
+- **Small pieces cast no shadow,** and `RenderFidelity` is `Automatic`.
+
+**No bloated models**
+
+Models made by AI often have far more triangles than they need. `lune run models <folder>` counts them in the exported `.glb` files and fails for any model over its limit, with textures or with bones. **No model gets uploaded to Roblox before it passes.** It covers part models and single map pieces. Whole modules, ring pieces and the full view are checked in Studio.
 
 **Skies**
 
@@ -640,7 +666,7 @@ First ideas to tune in playtests:
 - Paint changes a part's surfaces. The grade's glow stays visible on top.
 - Danny's agent makes the models and effects. Claude does the code and design. They coordinate in [HANDOFF.md](HANDOFF.md).
 
-**Part models come from Blender, and must never cause lag.** Justin decided this on 2026-12-18. The worst case is 32 mechs of 40 parts in one server, which is 1,280 part models. A model that goes over a limit doesn't go into the game.
+**Part models come from Blender, and must never cause lag.** Justin decided this on 2026-12-18. The worst case is 32 mechs of 40 parts in one server, which is 1,280 part models. A model that goes over a limit doesn't go into the game, and [a script checks that](#the-arena) before anything is uploaded.
 
 **Each part looks like a piece taken off a real giant robot.** That is Justin's art direction from 2026-12-18. A part must not look like plain Roblox blocks put together into a rough shape. Think of the big war machines in giant robot films: if one were taken apart, our parts should have the detail of those pieces.
 

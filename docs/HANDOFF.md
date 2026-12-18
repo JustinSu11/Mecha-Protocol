@@ -50,6 +50,14 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 - **Uploads:** meshes need an upload to Roblox, unlike plain parts. Ask Danny once for the whole set. You can build, render and count triangles in Blender before that.
 - Keep the `.blend` files somewhere that Danny can reach, and not in this repo.
 
+**35. Check every model before uploading it, and make the map pieces in Blender too.** Justin said on 2026-12-18 that the map modules should get the same level of detail, and that they worry about AI models with far too many triangles.
+
+- **The check:** export each model as `.glb`, with modifiers applied. Put part models in `<folder>/parts/<part ID>.glb` and map pieces in `<folder>/map/small`, `medium` or `large`. Then run `lune run models <folder>`. Only upload what passes, and paste the output in your section. Please run it on the eight samples first and tell me if it counts anything differently from Blender.
+- **Don't get under a limit by squashing a heavy model.** Build it light: few sides on cylinders, no subdivision, no hidden faces, and bevels only on edges players see.
+- **Order:** finish the eight part samples first. Then make one hangar dock with its rig and one arena module as samples, with pictures next to the old ones. Do the rest after those hold up in the 32-mech test.
+- **The rules and limits** are in [DESIGN.md](DESIGN.md#the-arena) under "Map pieces come from Blender too". The main one: keep today's parts as the invisible solid shapes, so nothing you tested about paths, cover and sightlines changes. Keep every name, marker and attribute the code looks for.
+- Work on a local copy of the map. Changing the shared place still needs Danny's OK, and so do the uploads. Ask for both together when the samples are ready, not before.
+
 **2. Test real saving in Studio.** Justin said on 2026-12-18 that no separate test account is needed, because you can test in Studio. Danny already approved temporary save testing. If Danny only meant that with a test account, show them this line first.
 
 - **Use simulated players for it.** You found that they have the IDs -1 and -2, so their saves are `player_-1` and `player_-2`, and no real save is touched. The weekly board now skips players with negative IDs. Please don't upload a build to the archive with one.
