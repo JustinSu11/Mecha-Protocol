@@ -47,11 +47,12 @@ function Crosshair.start()
 	RunService.PreRender:Connect(function()
 		local mech = mechs:FindFirstChild(tostring(player.UserId))
 		local spot = Trigger.aimSpot()
-		local target = if spot and mech and mech:IsA("Model") and mech:GetAttribute("Armed") == true
-			then Trigger.aimPoint(mech)
-			else nil
-		if not spot or not target or not mech or not mech:IsA("Model") then
-			mark.Visible = false
+		mark.Visible = false
+		if not spot or not mech or not mech:IsA("Model") or mech:GetAttribute("Armed") ~= true then
+			return
+		end
+		local target = Trigger.aimPoint(mech)
+		if not target then
 			return
 		end
 		local armed, reaches = check(mech, target)
