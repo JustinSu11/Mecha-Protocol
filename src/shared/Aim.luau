@@ -20,4 +20,15 @@ function Aim.reach(build: BuildRules.Build, index: number): number
 	return reach
 end
 
+-- `straightness` is how closely the aim lines up with straight ahead: 1 is dead ahead, 0 is sideways and -1 is behind.
+-- The small tolerance lets a gun reach its exact limit in spite of rounding.
+function Aim.within(straightness: number, reach: number): boolean
+	return straightness >= math.cos(math.rad(reach)) - 1e-4
+end
+
+-- Whether a point measured from the middle of a block is inside it. Touching the surface doesn't count.
+function Aim.inside(x: number, y: number, z: number, size: { number }): boolean
+	return math.abs(x) < size[1] / 2 - 0.1 and math.abs(y) < size[2] / 2 - 0.1 and math.abs(z) < size[3] / 2 - 0.1
+end
+
 return Aim

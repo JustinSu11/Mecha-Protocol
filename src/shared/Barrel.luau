@@ -1,0 +1,34 @@
+--!strict
+-- Where a gun's barrel ends when it aims at something. Shots and the models that turn both use this, so they agree.
+local Aim = require("./Aim")
+local Parts = require("./Parts")
+
+local Barrel = {}
+
+-- One shot as everyone sees it. `gun` is missing on devices that haven't loaded that mech.
+export type Shot = { gun: BasePart?, from: Vector3, to: Vector3 }
+
+-- Returns nothing if the gun can't turn that far, or if its barrel would end inside another part of the mech.
+function Barrel.muzzle(mech: Model, gun: BasePart, target: Vector3): Vector3?
+	local reach = gun:GetAttribute("Reach")
+	local path = target - gun.Position
+	if typeof(reach) ~= "number" or path.Magnitude < 1 then
+		return nil
+	end
+	if not Aim.within(path.Unit:Dot(gun.CFrame.LookVector), reach) then
+		return nil
+	end
+	local muzzle = gun.Position + path.Unit * gun.Size.Z / 2
+	for _, block in mech:GetChildren() do
+		local part = Parts.list[block.Name]
+		if part and block ~= gun and block:IsA("BasePart") then
+			local at = block.CFrame:PointToObjectSpace(muzzle)
+			if Aim.inside(at.X, at.Y, at.Z, part.size) then
+				return nil
+			end
+		end
+	end
+	return muzzle
+end
+
+return Barrel

@@ -9,6 +9,8 @@ local Fire = {}
 -- The client sends 10 a second while the trigger is held. Anything much faster is dropped.
 local SHORTEST_GAP = 0.05
 local FARTHEST = 1e5
+-- Roblox drops an unreliable message that is too big, so a mech with many guns sends several.
+local SHOTS_PER_MESSAGE = 10
 
 -- `mechOf` says which mech a player is piloting, so nobody can fire someone else's.
 function Fire.start(mechOf: (Player) -> Model?)
@@ -38,8 +40,9 @@ function Fire.start(mechOf: (Player) -> Model?)
 			return
 		end
 		local shots = Weapons.fire(mech, target)
-		if #shots > 0 then
-			shown:FireAllClients(shots)
+		for first = 1, #shots, SHOTS_PER_MESSAGE do
+			local last = math.min(first + SHOTS_PER_MESSAGE - 1, #shots)
+			shown:FireAllClients(table.move(shots, first, last, 1, {}))
 		end
 	end)
 end
