@@ -32,8 +32,11 @@ function Tablet.start()
 	ask.Parent = ReplicatedStorage
 
 	local last: { [Player]: { [string]: number } } = {}
+	-- Players whose last request is still running.
+	local busy: { [Player]: boolean } = {}
 	Players.PlayerRemoving:Connect(function(player)
 		last[player] = nil
+		busy[player] = nil
 	end)
 
 	-- Returns whether it worked, then the answer or a problem to show.
@@ -50,6 +53,9 @@ function Tablet.start()
 		local now = os.clock()
 		local times = last[player] or {}
 		last[player] = times
+		if busy[player] then
+			return false, "Please wait a moment"
+		end
 		if now - (times.any or 0) < SHORTEST_GAP or now - (times[action] or 0) < (WAIT[action] or 0) then
 			return false, "Please wait a moment"
 		end
@@ -60,6 +66,7 @@ function Tablet.start()
 
 		local answer: unknown = nil
 		local problem: string? = nil
+		busy[player] = true
 		local ok, failure = pcall(function()
 			if action == "board" then
 				answer = Showcase.board()
@@ -96,6 +103,7 @@ function Tablet.start()
 				problem = "That isn't a request"
 			end
 		end)
+		busy[player] = nil
 		times.any = now
 		if WAIT[action] then
 			times[action] = now
