@@ -1,6 +1,7 @@
 --!strict
 -- A plain builder until the real screen is designed: pick a part, then tap a glowing ball to attach it.
 local ContextActionService = game:GetService("ContextActionService")
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -65,23 +66,27 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 	list.CanvasSize = UDim2.new()
 	list.Parent = screen
 	Instance.new("UIListLayout").Parent = list
-	local side = Instance.new("Frame")
+	local side = Instance.new("ScrollingFrame")
 	side.AnchorPoint = Vector2.new(1, 0)
 	side.Size = UDim2.new(0, 230, 1, -20)
 	side.Position = UDim2.new(1, -10, 0, 10)
 	side.BackgroundTransparency = 1
+	side.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	side.CanvasSize = UDim2.new()
 	side.Parent = screen
 	local sideLayout = Instance.new("UIListLayout")
 	sideLayout.Padding = UDim.new(0, 6)
 	sideLayout.SortOrder = Enum.SortOrder.LayoutOrder
 	sideLayout.Parent = side
-	local status = button(side, "", 220)
+	local status = button(side, "", 0)
+	status.AutomaticSize = Enum.AutomaticSize.Y
 	status.AutoButtonColor = false
 	status.TextYAlignment = Enum.TextYAlignment.Top
 	local removeButton = button(side, "Remove a part", 44)
 	local saveButton = button(side, "Save", 44)
 	local closeButton = button(side, "Close", 44)
-	for order, item in { status, removeButton, saveButton, closeButton } do
+	-- The text goes last, so a long list of problems never pushes the buttons off a phone.
+	for order, item in { saveButton, removeButton, closeButton, status } do
 		item.LayoutOrder = order
 	end
 
@@ -199,7 +204,7 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 			elseif state == Enum.UserInputState.End then
 				if pressedAt and not turned then
 					-- Input positions leave out the top bar, and the camera's don't.
-					tap(at + game:GetService("GuiService"):GetGuiInset())
+					tap(at + GuiService:GetGuiInset())
 				end
 				pressedAt = nil
 			end
@@ -236,10 +241,13 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 		camera.CameraType = Enum.CameraType.Custom
 		stage:Destroy()
 		screen:Destroy()
+		GuiService.TouchControlsEnabled = true
 		closed()
 	end)
 
 	camera.CameraType = Enum.CameraType.Scriptable
+	-- Nobody walks while building, and the jump button would cover the panel.
+	GuiService.TouchControlsEnabled = false
 	aimCamera()
 	refresh()
 end
