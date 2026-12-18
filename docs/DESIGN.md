@@ -550,7 +550,7 @@ First ideas to tune in playtests:
 **Rules for models and effects**
 
 - Effects get simpler at a distance and on phones, so 32 glowing mechs don't cause lag.
-- From 800 studs away, each part of another mech shows only its biggest glowing piece and its 8 biggest other ones. The rest comes back within 700 studs. Hits don't change.
+- From 800 studs away, each part of another mech shows only its biggest glowing piece and the 8 biggest of the rest. The rest comes back within 700 studs. Hits don't change.
 - Auras never hide a part's real shape, so players can see what to shoot.
 - Paint changes a part's surfaces. The grade's glow stays visible on top.
 - Danny's agent makes the models and effects. Claude does the code and design. They coordinate in [HANDOFF.md](HANDOFF.md).

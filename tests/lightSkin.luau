@@ -11,7 +11,18 @@ for index, stays in LightSkin.keep(pieces) do
 		table.insert(kept, index)
 	end
 end
-assert(table.concat(kept, " ") == "10 11 13 14 15 17 18 19 20", "The biggest glowing piece and the 8 biggest others")
+assert(table.concat(kept, " ") == "12 13 14 15 16 17 18 19 20", "The biggest glowing piece and the 8 biggest others")
+
+-- A part painted with Glow all over keeps as many pieces as any other.
+local glow: { LightSkin.Piece } = {}
+for volume = 1, 20 do
+	table.insert(glow, { volume = volume, neon = true })
+end
+local glowing = 0
+for _, stays in LightSkin.keep(glow) do
+	glowing += if stays then 1 else 0
+end
+assert(glowing == 9, `A glowing part kept {glowing} pieces`)
 
 -- A simple part keeps everything, and equal pieces always give the same choice.
 local few = LightSkin.keep({ { volume = 1, neon = false }, { volume = 1, neon = true } })

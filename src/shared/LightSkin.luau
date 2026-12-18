@@ -15,7 +15,7 @@ function LightSkin.wanted(distance: number, isLight: boolean): boolean
 	return distance >= (if isLight then FULL_BELOW else LIGHT_FROM)
 end
 
--- Says for each piece of one part whether it stays: the biggest glowing one and the biggest others.
+-- Says for each piece of one part whether it stays: the biggest glowing one, and the biggest of all the rest.
 function LightSkin.keep(pieces: { Piece }): { boolean }
 	local order: { number } = {}
 	local keep: { boolean } = {}
@@ -32,7 +32,7 @@ function LightSkin.keep(pieces: { Piece }): { boolean }
 		if pieces[index].neon and glowing < 1 then
 			glowing += 1
 			keep[index] = true
-		elseif not pieces[index].neon and others < BIGGEST then
+		elseif others < BIGGEST then
 			others += 1
 			keep[index] = true
 		end
