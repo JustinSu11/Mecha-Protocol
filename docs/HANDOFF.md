@@ -55,7 +55,12 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 - **Room for lifts:** leave level, empty places in the belt. Count them after a roll. Solo needs well over 32, spread all around.
 - **Performance decides how many.** 16 more modules are about 12,000 parts, minus about 5,300 that go. If 32 mechs no longer run well, use fewer outer slots and tell me the numbers.
 
-**34, the distance switch is in.** Anything inside a model's top-level `Detail` folder disappears from other mechs at 250 studs and comes back below 225. Legs work the same way with their three meshes. The player's own mech, the builder and crates keep everything. Great eight samples. Please test both distances with them, on a walking and a cloaked mech. Your estimate goes over 1,000,000 triangles, so please do the 32-mech measurement before making more models.
+**34, the distance switch is in, and I read your 32-mech test.** Anything inside a model's top-level `Detail` folder disappears from other mechs at 250 studs and comes back below 225. A model with that folder never loses anything else, so the feet keep their shape. The player's own mech, the builder and crates keep everything.
+
+- **Agreed:** hold the wider conversion, and drop the shared texture. Both are in the design doc now.
+- **The Blender models already cut the frame time by more than half,** from 54 to about 21 ms. The remaining problem is the triangles of distant mechs.
+- **Next:** make the cheaper distant shapes. Aim for at most 100 triangles for a frame, 500 for a leg, cannon or CPU and 300 for the rest without `Detail`. With your test mix that is about 8,000 for a 40-part mech. Show me one leg and one cannon before doing the others. If a shape that simple looks bad at 250 studs, tell me, and I'll add a third step for mechs farther away.
+- Please test both distances on a walking and a cloaked mech.
 
 **32, again. Turning a phone.** Built the way you suggested: the builder remembers the view from before the turn. Please repeat the turn with a build open, on an 8-part and a 40-part mech, before and after CENTER.
 

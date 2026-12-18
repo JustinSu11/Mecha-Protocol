@@ -45,7 +45,8 @@ end
 
 for _, count in { 2, 3, 5, 8, 11, 16, 24, 32 } do
 	local inner, outer = 0, 0
-	for _ = 1, 10 do
+	-- Two or three squads are so far apart that they rarely use the middle. Enough matches make sure they do.
+	for _ = 1, if count <= 5 then 200 else 10 do
 		local spots = arena(90, 0.15)
 		local chosen = check(spots, count)
 		local shortest, longest = neighbors(spots, chosen)

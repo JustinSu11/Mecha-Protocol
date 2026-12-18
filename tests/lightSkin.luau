@@ -51,6 +51,15 @@ for level = 0, 2 do
 	assert(stays[2] and stays[4], `A model lost its outline at step {level}`)
 end
 
+-- A Blender leg has 15 meshes. Far away it only loses its fine ones, or the foot would lose its shape.
+local leg: { LightSkin.Piece } = {}
+for mesh = 1, 15 do
+	table.insert(leg, { volume = mesh, neon = false, fine = mesh % 5 == 0 })
+end
+for mesh, stays in LightSkin.keep(leg, 2) do
+	assert(stays == (mesh % 5 ~= 0), `Mesh {mesh} of a leg`)
+end
+
 assert(LightSkin.level(249, 0) == 0 and LightSkin.level(250, 0) == 1)
 assert(LightSkin.level(225, 1) == 1 and LightSkin.level(224, 1) == 0, "A mech at the edge would flicker")
 assert(LightSkin.level(799, 1) == 1 and LightSkin.level(800, 1) == 2 and LightSkin.level(800, 0) == 2)
