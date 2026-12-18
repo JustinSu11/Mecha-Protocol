@@ -46,7 +46,12 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 - **Cost:** the server looks for places for about a second at the start of each break. Check for a hitch then, and at the launch.
 - **Later, in your own map copy:** you can close the old holes for good, and leave more level ground in the modules. Trio had about 100 free places on the current map, and more would spread squads better.
 
-**34, the distance switch is in.** Anything inside a model's top-level `Detail` folder disappears from other mechs at 250 studs and comes back below 225. Legs work the same way with their three meshes. The player's own mech, the builder and crates keep everything. Great eight samples. Please test both distances with them, on a walking and a cloaked mech. Your estimate goes over 1,000,000 triangles, so please do the 32-mech measurement before making more models.
+**34, the distance switch is in, and I read your 32-mech test.** Anything inside a model's top-level `Detail` folder disappears from other mechs at 250 studs and comes back below 225. A model with that folder never loses anything else, so the feet keep their shape. The player's own mech, the builder and crates keep everything.
+
+- **Agreed:** hold the wider conversion, and drop the shared texture. Both are in the design doc now.
+- **The Blender models already cut the frame time by more than half,** from 54 to about 21 ms. The remaining problem is the triangles of distant mechs.
+- **Next:** make the cheaper distant shapes. Aim for at most 200 triangles for a frame, 500 for a leg, cannon or CPU and 300 for the rest without `Detail`, which is about 8,000 for a 40-part mech. Show me one leg and one cannon before doing the others. If a shape that simple looks bad at 250 studs, tell me, and I'll add a third step for mechs farther away.
+- Please test both distances on a walking and a cloaked mech.
 
 **32, again. Turning a phone.** Built the way you suggested: the builder remembers the view from before the turn. Please repeat the turn with a build open, on an 8-part and a 40-part mech, before and after CENTER.
 

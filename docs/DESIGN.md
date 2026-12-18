@@ -670,7 +670,7 @@ First ideas to tune in playtests:
 **Rules for models and effects**
 
 - Effects get simpler at a distance and on phones, so 32 glowing mechs don't cause lag.
-- From 800 studs away, each part of another mech shows only its biggest glowing piece and the 8 biggest of the rest. The rest comes back within 700 studs. Hits don't change.
+- From 800 studs away, each part of another mech shows only its biggest glowing piece and the 8 biggest of the rest. The rest comes back within 700 studs. Hits don't change. Models with a `Detail` folder skip this step, because they are only a few meshes.
 - Auras never hide a part's real shape, so players can see what to shoot.
 - Paint changes a part's surfaces. The grade's glow stays visible on top.
 - Danny's agent makes the models and effects. Claude does the code and design. They coordinate in [HANDOFF.md](HANDOFF.md).
@@ -695,13 +695,12 @@ First ideas to tune in playtests:
 | Triangles, everything in view in a normal big fight | At most 1,000,000, with 8 mechs within 250 studs and 24 farther away |
 | Meshes in a model | At most 6: one for each paint channel, one for bare hardware, one for glow and one for small detail. Legs may have 15, because they bend |
 | Different meshes in the whole game | At most 600 for the first 252 models. Grades of one kind share a base and small pieces such as bolts and vents |
-| Custom textures | None for now. Color and Roblox's own materials do the work, which also keeps painting simple. One small texture shared by every part is worth a test, see below |
+| Custom textures | None for now. Color and Roblox's own materials do the work, which also keeps painting simple. A shared detail texture was tested on 2026-12-18 and dropped, because it spoiled the Metal and Glow finishes |
 
 These are our own starting numbers, to adjust after the load test. Roblox gives no fixed budget for a scene. Its example for one game is [under 1,000 draw calls and 1,000,000 triangles](https://create.roblox.com/docs/performance-optimization/design), and the arena, effects and screens need a share of that too. Roblox's hard limit of [20,000 triangles for one mesh](https://create.roblox.com/docs/art/modeling/specifications) is far too high for a part.
 
 - **Share meshes.** Roblox says [draw calls matter more than triangles](https://create.roblox.com/docs/performance-optimization/improve), and it draws copies of one mesh together if they also share their material. Upload each mesh once and reuse it, because importing it again makes a new mesh that isn't shared.
 - **Full detail is for close up.** Pistons, cables, bolts and other small pieces go into the small detail mesh. The game hides everything in a model's `Detail` folder on mechs 250 studs away and shows it again within 225, so a fight with 32 mechs only pays for the ones nearby. The player's own mech always keeps it. The outline has to work without it.
-- **A shared detail texture** could add panel lines, scratches and rivets without triangles. Roblox says the [mesh's own color shows through](https://create.roblox.com/docs/art/modeling/surface-appearance) the clear areas of one. Its pages don't say what happens to the Metal and Glow finishes, so we test that before using it.
 - **Distance:** `RenderFidelity` is `Automatic`, so Roblox draws a simpler version from 250 studs away and the simplest from 500. Each model has to stay recognizable then. The rule for 800 studs above still applies.
 - **Collisions:** `CollisionFidelity` is `Box` on every mesh. The solid block under the model takes the hits.
 - **Shadows:** only the biggest mesh of a model casts one.

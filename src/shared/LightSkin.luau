@@ -23,15 +23,17 @@ function LightSkin.level(distance: number, now: number): number
 end
 
 -- Says for each piece of one part whether it stays. From far away that is the biggest glowing one, and the biggest of
--- all the rest.
+-- all the rest. A model with fine pieces is made of a few big ones otherwise, so it only ever loses the fine ones.
 function LightSkin.keep(pieces: { Piece }, level: number): { boolean }
 	local order: { number } = {}
 	local keep: { boolean } = {}
-	for index in pieces do
+	local hasFine = false
+	for index, piece in pieces do
 		order[index] = index
-		keep[index] = level == 0 or level == 1 and not pieces[index].fine
+		keep[index] = level == 0 or not piece.fine
+		hasFine = hasFine or piece.fine
 	end
-	if level < 2 then
+	if level < 2 or hasFine then
 		return keep
 	end
 	table.sort(order, function(a, b)
@@ -40,15 +42,12 @@ function LightSkin.keep(pieces: { Piece }, level: number): { boolean }
 	end)
 	local glowing, others = 0, 0
 	for _, index in order do
-		if pieces[index].fine then
-			continue
-		end
 		if pieces[index].neon and glowing < 1 then
 			glowing += 1
-			keep[index] = true
 		elseif others < BIGGEST then
 			others += 1
-			keep[index] = true
+		else
+			keep[index] = false
 		end
 	end
 	return keep
