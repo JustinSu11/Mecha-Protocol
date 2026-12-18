@@ -39,6 +39,17 @@ function Fights.score(mech: Model): number
 	return if fight then Rewards.score(fight) else 0
 end
 
+-- What the mech's player earned, without the Scrap they looted.
+function Fights.payout(mech: Model, squadsBeaten: number, won: boolean): Rewards.Payout
+	local fight = fights[mech]
+	if not fight then
+		return { scrap = 0, xp = 0 }
+	end
+	fight.squadsBeaten = squadsBeaten
+	fight.won = won
+	return Rewards.payout(fight)
+end
+
 -- Forgets the last match.
 function Fights.clear()
 	table.clear(fights)

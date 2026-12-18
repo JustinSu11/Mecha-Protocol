@@ -123,6 +123,12 @@ function Scavenging.begin(yard: Model, mechs: { Model })
 	end
 end
 
+-- The looted Scrap a working mech still holds.
+function Scavenging.held(mech: Model): number
+	local purse = purses[mech]
+	return if purse and mech.Parent then math.floor(purse.scrap) else 0
+end
+
 -- Call before the surviving mechs go home, so they don't drop what they hold.
 function Scavenging.finish()
 	for pile in piles do

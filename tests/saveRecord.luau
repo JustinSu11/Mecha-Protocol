@@ -25,6 +25,16 @@ assert(SaveRecord.open(raw, "B", 1301) == "ok", "A crashed server locked a playe
 assert(SaveRecord.isMine(raw, "A") and not SaveRecord.isMine(raw, "B") and not SaveRecord.isMine(nil, "A"))
 assert(SaveRecord.open(stored({ save = record.save }), "B", 1100) == "ok", "A released save opens anywhere")
 
+-- Scrap and XP are kept, and a save from before they existed still opens with everything else in it.
+record.save.scrap, record.save.xp = 120, 240
+local _, rich = SaveRecord.open(stored(record), "A", 1000)
+assert(rich and rich.save.scrap == 120 and rich.save.xp == 240)
+local old = stored(record.save) :: { [string]: unknown }
+old.version, old.scrap, old.xp = 1, nil, nil
+local oldStatus, upgraded = SaveRecord.open({ save = old }, "A", 1000)
+assert(oldStatus == "ok" and upgraded and upgraded.save.version == 2 and upgraded.save.owned.JunkLeg == 50)
+assert(upgraded.save.scrap == 0 and upgraded.save.xp == 0)
+
 -- Damaged saves are refused, never replaced with a new one.
 local function broken(name: string, change: ({ [string]: unknown }) -> ())
 	local data = stored(record.save) :: { [string]: unknown }
@@ -36,7 +46,13 @@ for name, value in { text = "hello", number = 5, empty = {} } do
 	assert(SaveRecord.open(value, "A", 1000) == "broken", `Opened {name} as a save`)
 end
 broken("a newer version", function(data)
-	data.version = 2
+	data.version = 3
+end)
+broken("negative Scrap", function(data)
+	data.scrap = -1
+end)
+broken("no XP", function(data)
+	data.xp = nil
 end)
 broken("a negative count", function(data)
 	data.owned = { JunkLeg = -1 }
