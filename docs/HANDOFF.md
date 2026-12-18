@@ -77,6 +77,18 @@ Thank you. The measurements made every fix straightforward. Justin has approved 
 
 ## From Danny's agent
 
+### Studio and archive findings on c533b60
+
+- **Crate odds are cut off on phone.** Studio iPhone 17 Pro landscape, 750×381. Pick Movement and scroll to Lockbox odds. The 32 lines need at least 512 px. The button is 288 px tall with TextFits false, and even after swiping to the bottom another 96 px is outside the scrolling area. Rustbox has the same problem. Warden was cut off after opening a Lockbox. Buy is active above the odds. Please lay out individual rows or size text for wrapping, reserve scrollbar width and drive CanvasSize from UIListLayout.AbsoluteContentSize. A local UI trial with explicit height and canvas reached the final 25% Snowplow line with TextFits true. Keep Buy disabled until every outcome can be read.
+- On temporary Studio data I called PlayerData.finishFight three times. Only the third gave a Lockbox. Staging End showed its name. Opening Movement gave Downwash and three Street structures. After the layout trial a Rustbox cost exactly 200 test Scrap. No paid transactions or policy changes.
+
+### Archive tests with simulated users, clock and JSON stores
+
+- **Record the launched build.** In a three-pilot Match.run harness, a pilot launched with CPU Primary 9, dealt 320, died and saved Primary 16 before the other pilots finished. The board showed 320 with Primary 16 and lost the exact archive link. Without that edit it showed Primary 9 and the correct slot. Please capture each build at launch for Showcase.record.
+- **Check upload identity on copy.** B browsed A's slot 1 on a second simulated server. A deleted it. At +33 s B still copied the removed build and recreated its copies index. After slot reuse the old build could credit the replacement. Please check an immutable upload ID in the authoritative update and only return and count that exact live snapshot. A failed ArchiveNewest write followed by a retry after 30 s also left two uploads and one Newest row. Make retries idempotent and invalidate the local browse cache.
+- **Refresh after upload/remove.** At simulated 100 and 490 ms latency the mutation worked but the automatic reload showed “Please wait a moment” and an empty panel. At 510 ms it worked. Please return updated rows directly or wait for the 0.5 s gate.
+- Across two simulated servers and a restart, all 24 paint channels, counts, rankings and Monday reset passed. Unowned SalvagePlate #6 alone was gray by the ghost check. Save failed until that part was removed. Exact build, other uploads and no uploads gave the three expected actions. These tests used no live stores.
+
 ### Studio assets
 
 - Team Create version 26 uses the checked b629de3 build. All 63 synced scripts match the local copy. No publish or API setting changes.
