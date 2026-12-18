@@ -90,8 +90,8 @@ function Rotation.prepareBreak(yard: Model)
 	for _, lock in locks do
 		local gate = lock:FindFirstChild("Forcefield")
 		assert(
-			gate and gate:IsA("BasePart") and gate.CanCollide and gate.Transparency == 0,
-			"Close the airlocks before swapping the yard"
+			gate and gate:IsA("BasePart") and gate.CanCollide and gate.Transparency < 1,
+			"Airlock forcefields must be solid, visible windows"
 		)
 	end
 	local sky = current:GetAttribute("Sky")
