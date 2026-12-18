@@ -18,7 +18,7 @@ function Hangar.start()
 	save.Name = "SaveBuild"
 	save.Parent = ReplicatedStorage
 
-	load.OnServerInvoke = function(player: Player)
+	load.OnServerInvoke = function(player: Player): ({ [string]: number }?, BuildRules.Build?)
 		local data = PlayerData.wait(player)
 		if not data then
 			return nil, nil
