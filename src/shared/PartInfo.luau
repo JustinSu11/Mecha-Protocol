@@ -25,6 +25,13 @@ end
 
 local show = PartInfo.number
 
+-- One short line for a list or a card: the grade, and the style or the kind of part.
+function PartInfo.short(id: string): string
+	local part = Parts.list[id]
+	local style = Styles.of(Parts.jobs[id], part.grade)
+	return `{Grades.names[part.grade]}-Grade {if style.pays then style.name else string.lower(part.kind)}`
+end
+
 function PartInfo.lines(id: string): { string }
 	local part = Parts.list[id]
 	local style = Styles.of(Parts.jobs[id], part.grade)

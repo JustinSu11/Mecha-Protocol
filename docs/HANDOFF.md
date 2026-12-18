@@ -149,17 +149,15 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 - L opens the board on foot and closes it again. It should do nothing in the mech, in the builder, while another window is open, and while typing a build's name or a chat message.
 - The heading reads LEADERBOARD on THIS WEEK and BUILD ARCHIVE on the other three lists, also when the builder opens the archive.
 
-**39. Check the inventory window.** Justin asked for fusing to be part of the inventory. The FUSE PARTS button is now INVENTORY, with a PARTS tab and a FUSE tab. Justin chose this window over the builder's part list. No rush.
+**39. Tap PARTS once more after a fuse.** Thank you, your cause was right. The window now says "Fusing..." until the new stock is in, and the success message only appears once the tabs work again. The count column is 56 px wide, as you suggested.
 
-- PARTS should list every part you own with the best grade first, with "x3" at the right and the number of spares in the second line. The eight type chips cut the list down. Please check the chips fit four to a row on the upright A06.
-- Tapping a part shows what it does in the box at the top. A part with a spare copy also shows FUSE …-GRADE PARTS, which should open FUSE on that grade with one copy already added.
-- FUSE should work as before. After a fuse, the PARTS list should show the new part and ten fewer of the old ones.
-**40. Look over the new shop.** Justin said the shop was a skeleton and asked for a real storefront. All three tabs are now cards with 3D views. I couldn't see any of it, so screenshots of each tab at 1365×768 and on the upright A06 would help most.
+- The second line of a row is shorter too. It names the style when a part has one, such as "Street-Grade Racer, 3 spare", and otherwise the kind of part, such as "Junk-Grade movement, 3 spare". Please check that the longest ones fit on the upright A06.
 
-- **Parts:** 21 cards for the picked grade, two side by side on the upright A06 and five on a desktop. Each shows its part in 3D, not cut off and not tiny. Please say which parts look wrong from this angle. A card opens a page with the part turning, bars for its numbers, and BUY.
-- **Black Market:** five deal cards with a yellow discount tag and the old price struck through, then five locked cards with a "?" that do nothing.
-- **Crates:** one card per crate with the crate in 3D, and "x3" in the corner when you have some. Contraband and Kingpin say COMING SOON and do nothing. A card opens the crate's page: kind of part, OPEN, the bars for each grade, every exact chance, then BUY at the very end.
-- **Cost:** opening the shop makes 21 small 3D views at once, and again when the grade changes. Please measure the hitch on Average Windows and say if it is felt.
+**40. Look at the market cards again.** All three of your points have a change, and I haven't seen any of them.
+
+- The Turbo Fan's line now reads "Street-Grade Racer".
+- The 3D window of a deal card starts below the discount tag, so the Pile Driver can't touch it. Every deal is a bit smaller for that. Tell me if they look too small.
+- Hover pads are shown from 50 degrees above instead of 18, everywhere in the shop. Please check that the blades show. If they sit on the underside, tell me and I'll look from below.
 
 ### Waiting for a person
 
