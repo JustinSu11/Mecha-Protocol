@@ -35,19 +35,23 @@ assert(boxed and boxed.save.crates.Lockbox == 3 and boxed.save.drops.dry == 12 a
 record.save.feats.RamKills, record.save.achieved.RamKills10 = 12, 1
 local _, proud = SaveRecord.open(stored(record), "A", 1000)
 assert(proud and proud.save.feats.RamKills == 12 and proud.save.achieved.RamKills10 == 1)
+record.save.market = { day = 20000, bought = { RiotCannon = 1 } }
+local _, shopper = SaveRecord.open(stored(record), "A", 1000)
+assert(shopper and shopper.save.market.day == 20000 and shopper.save.market.bought.RiotCannon == 1)
 local old = stored(record.save) :: { [string]: unknown }
 old.version, old.scrap, old.xp, old.level = 1, nil, nil, nil
 old.crates, old.drops = nil, nil
-old.feats, old.achieved = nil, nil
+old.feats, old.achieved, old.market = nil, nil, nil
 local oldStatus, upgraded = SaveRecord.open({ save = old }, "A", 1000)
-assert(oldStatus == "ok" and upgraded and upgraded.save.version == 6 and upgraded.save.owned.JunkLeg == 50)
+assert(oldStatus == "ok" and upgraded and upgraded.save.version == 7 and upgraded.save.owned.JunkLeg == 50)
 assert(upgraded.save.scrap == 0 and upgraded.save.xp == 0 and upgraded.save.level == 1)
 assert(next(upgraded.save.crates) == nil and upgraded.save.drops.fights == 0)
 assert(next(upgraded.save.feats) == nil and next(upgraded.save.achieved) == nil)
+assert(upgraded.save.market.day == 0 and next(upgraded.save.market.bought) == nil)
 
 old.version, old.scrap, old.xp = 2, 120, 240
 oldStatus, upgraded = SaveRecord.open({ save = old }, "A", 1000)
-assert(oldStatus == "ok" and upgraded and upgraded.save.version == 6 and upgraded.save.scrap == 120)
+assert(oldStatus == "ok" and upgraded and upgraded.save.version == 7 and upgraded.save.scrap == 120)
 assert(upgraded.save.xp == 240 and upgraded.save.level == 1, "XP from before levels still counts toward them")
 
 -- Damaged saves are refused, never replaced with a new one.
@@ -61,7 +65,7 @@ for name, value in { text = "hello", number = 5, empty = {} } do
 	assert(SaveRecord.open(value, "A", 1000) == "broken", `Opened {name} as a save`)
 end
 broken("a newer version", function(data)
-	data.version = 7
+	data.version = 8
 end)
 broken("negative Scrap", function(data)
 	data.scrap = -1
@@ -77,6 +81,12 @@ broken("no feats", function(data)
 end)
 broken("a feat that isn't a number", function(data)
 	data.feats = { Kills = "many" }
+end)
+broken("no market", function(data)
+	data.market = nil
+end)
+broken("half of the market", function(data)
+	data.market = { day = 5 }
 end)
 broken("no level", function(data)
 	data.level = nil

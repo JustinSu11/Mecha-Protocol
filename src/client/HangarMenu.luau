@@ -22,7 +22,7 @@ local TOGGLE_SPACING = 50
 local opened: ScrollingFrame? = nil
 
 -- The tabs of the shop window, and what opens each one.
-local TABS = { "Parts", "Crates" }
+local TABS = { "Parts", "Crates", "Black Market" }
 local openTab: { [string]: () -> () } = {}
 
 function HangarMenu.button(parent: Instance, text: string, order: number): TextButton

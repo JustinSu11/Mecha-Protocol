@@ -50,6 +50,8 @@ Thank you, 60 FPS with 32 mechs is far better than I hoped. Everything you repor
 - With a second player, open the build in "Newest" and press Copy, then open the builder at the dock. The build should be there with its paint, and any part that player doesn't own should be gray. Save should refuse until those are removed.
 - Finish a match with damage dealt. Within 5 minutes, "This week" should list the player with their score and build preview. "Copy from archive" should only show if that exact build was uploaded, and "See their archive" if they uploaded other builds.
 
+**8. Black Market:** the shop's third tab lists five parts for 20% to 40% less Scrap, with a countdown to 00:00 UTC. Please check that two servers show the same five, that each can be bought once, also after rejoining in a simulated save, and that all three tabs fit on the phone emulator.
+
 ### Waiting for a person
 
 - Robux prices for crates, parts and the reroll upgrade.
