@@ -17,6 +17,8 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 1. Anything your next playtest finds.
 2. The rest of the design doc's "left for later" list.
 
+Justin wants a better building mode, with Robocraft's as a reference, and a much better UI. Both are separate pieces of work that start soon, so expect the builder and the screens to change.
+
 ### How a server picks its level
 
 - Each level is its own place in the same game, with the same scripts and the same map. The `Level` attribute on Workspace says which one it is: `Solo`, `Duo` or `Trio`. Without it, the server is Solo.
@@ -38,7 +40,11 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 - With weekly news, a phone held sideways now only shows the timer, the warning and the payouts, like an upright one.
 - Please also check the "Squad:" line in Trio with two names of 20 characters, upright, and tell me how wide it gets.
 
-**2. Saving for real:** Scrap, XP, levels, paint and crates still need a restart test with Studio API access on. Only do it if Danny allows it.
+**2. Test real saving in Studio.** Justin said on 2026-12-18 that no separate test account is needed, because you can test in Studio. Danny already approved temporary save testing. If Danny only meant that with a test account, show them this line first.
+
+- Turn on Studio API access for the test and use the account that Studio is signed in with. Turn it off again afterwards.
+- Earn Scrap and XP, change the paint and a build, and open and buy a crate. Stop, start again, and check that all of it is still there.
+- Note that account's saved values first, and tell me what the test changed. Don't delete any saves.
 
 **11. Step sound:** your WAV is waiting for an upload, which Danny has to approve. Once it's there as `ReplicatedStorage.Footstep`, tell me and I'll play it.
 
