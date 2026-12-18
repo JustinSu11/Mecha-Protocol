@@ -39,5 +39,7 @@ local owned = { JunkCpu = 1, JunkLeg = 5, JunkCannon = 1 }
 assert(PartPrices.spare("JunkLeg", owned, { StarterKit.build }) == 3)
 assert(PartPrices.spare("JunkLeg", owned, { StarterKit.build, StarterKit.build }) == 3)
 assert(PartPrices.spare("JunkCpu", owned, { StarterKit.build }) == 0, "The last CPU can't be sold")
-assert(PartPrices.spare("JunkFrame", owned, { StarterKit.build }) == 0 and PartPrices.spare("JunkWheel", owned, {}) == 0)
+assert(
+	PartPrices.spare("JunkFrame", owned, { StarterKit.build }) == 0 and PartPrices.spare("JunkWheel", owned, {}) == 0
+)
 print("ok: prices by grade, selling, crates that can't be resold at a profit and spare parts")
