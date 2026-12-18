@@ -207,12 +207,12 @@ function Showcase.upload(player: Player, rawName: string, build: BuildRules.Buil
 			s.newest:SetAsync(key, os.time())
 		else
 			-- Only fills in what an earlier try missed, so uploading again never moves a build up.
-			s.copies:UpdateAsync(key, function(old: number?)
-				return old or 0
-			end)
-			s.newest:UpdateAsync(key, function(old: number?)
-				return old or os.time()
-			end)
+			if not s.copies:GetAsync(key) then
+				s.copies:SetAsync(key, 0)
+			end
+			if not s.newest:GetAsync(key) then
+				s.newest:SetAsync(key, os.time())
+			end
 		end
 	end
 	return problem
