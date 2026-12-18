@@ -49,8 +49,7 @@ function HudText.format(state: State): string
 	elseif state.phase == "End" then
 		local result = if state.winner == "" then "Nobody won" else `{state.winner} wins`
 		local earned = state.earned
-		return `Match over\n{result}`
-			.. (if earned then `\nYou earned {earned.scrap} Scrap and {earned.xp} XP` else "")
+		return `Match over\n{result}` .. (if earned then `\nYou earned {earned.scrap} Scrap and {earned.xp} XP` else "")
 	end
 	return ""
 end

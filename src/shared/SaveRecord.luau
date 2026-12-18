@@ -59,8 +59,7 @@ local function readSave(raw: unknown): Save?
 	if type(scrap) ~= "number" or type(xp) ~= "number" or not isCount(scrap) or not isCount(xp) then
 		return nil
 	end
-	local save: Save =
-		{ version = VERSION, owned = {}, builds = {}, selected = selected, scrap = scrap, xp = xp }
+	local save: Save = { version = VERSION, owned = {}, builds = {}, selected = selected, scrap = scrap, xp = xp }
 	for id, count in owned :: { [unknown]: unknown } do
 		if type(id) ~= "string" or type(count) ~= "number" or not isCount(count) then
 			return nil
