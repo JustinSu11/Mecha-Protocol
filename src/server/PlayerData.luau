@@ -101,6 +101,7 @@ local function publish(player: Player, save: SaveRecord.Save)
 	for feat in Achievements.FEATS do
 		player:SetAttribute(`Feat{feat}`, save.feats[feat] or 0)
 	end
+	player:SetAttribute("Clone", save.deaths + 1)
 	player:SetAttribute("DoomsdayWithin", CrateDrops.GUARANTEE - save.drops.dry)
 end
 
@@ -116,6 +117,15 @@ function PlayerData.finishFight(player: Player): { string }
 	end
 	publish(player, save)
 	return given
+end
+
+-- Call when a pilot dies in a match. They wake up as the next clone.
+function PlayerData.countDeath(player: Player)
+	local save = saves[player]
+	if save then
+		save.deaths += 1
+		publish(player, save)
+	end
 end
 
 -- Counts a finished match toward achievements. Returns the IDs of the ones it completed.

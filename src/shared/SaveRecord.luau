@@ -27,6 +27,8 @@ export type Save = {
 	paidWeek: number,
 	-- The color schemes they saved in the builder.
 	schemes: { Paint.Coat },
+	-- How often they died in a match. It only sets their clone number.
+	deaths: number,
 }
 -- What the player bought from the Black Market on `day`, counted in days since 1970 UTC.
 export type Market = { day: number, bought: { [string]: number } }
@@ -39,8 +41,8 @@ export type Record = { save: Save, lock: Lock? }
 -- Version 2 added scrap and xp. Version 3 added paint to the parts of a build.
 -- Version 4 added level. Version 5 added crates and drops.
 -- Version 6 added feats and achieved. Version 7 added market. Version 8 added paidWeek.
--- Version 9 added schemes.
-local VERSION = 9
+-- Version 9 added schemes. Version 10 added deaths.
+local VERSION = 10
 -- A server that crashed never releases its lock. After this many seconds without a refresh, it no longer counts.
 local LOCK_EXPIRES = 300
 
@@ -64,6 +66,7 @@ local function fresh(): Save
 		market = { day = 0, bought = {} },
 		paidWeek = 0,
 		schemes = {},
+		deaths = 0,
 	}
 end
 
@@ -134,6 +137,10 @@ local function readSave(raw: unknown): Save?
 	if type(paidWeek) ~= "number" or not isCount(paidWeek) then
 		return nil
 	end
+	local deaths = if version < 10 then 0 else data.deaths
+	if type(deaths) ~= "number" or not isCount(deaths) then
+		return nil
+	end
 	local schemes: { Paint.Coat }? = if version < 9 then {} else Paint.readSchemes(data.schemes)
 	if not feats or not achieved or not market or not schemes then
 		return nil
@@ -162,6 +169,7 @@ local function readSave(raw: unknown): Save?
 		market = market,
 		paidWeek = paidWeek,
 		schemes = schemes,
+		deaths = deaths,
 	}
 	for _, stored in builds :: { [unknown]: unknown } do
 		local build = BuildRules.read(stored)
