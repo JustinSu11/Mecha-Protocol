@@ -1,32 +1,50 @@
 --!strict
 local SquadRoster = require("../src/server/SquadRoster")
 
-local solo: SquadRoster.Roster<string> = { size = 1, squadOf = {} }
-assert(SquadRoster.join(solo, "A") == 1 and SquadRoster.join(solo, "B") == 2 and SquadRoster.count(solo) == 2)
+local solo: SquadRoster.Roster<string> = { size = 1, squadOf = {}, held = {} }
+assert(SquadRoster.join(solo, "A", 0) == 1 and SquadRoster.join(solo, "B", 0) == 2 and SquadRoster.count(solo) == 2)
 
-local trio: SquadRoster.Roster<string> = { size = 3, squadOf = {} }
+local trio: SquadRoster.Roster<string> = { size = 3, squadOf = {}, held = {} }
 for index, name in { "A", "B", "C", "D", "E" } do
-	assert(SquadRoster.join(trio, name) == (if index <= 3 then 1 else 2), `{name} is in the wrong squad`)
+	assert(SquadRoster.join(trio, name, 0) == (if index <= 3 then 1 else 2), `{name} is in the wrong squad`)
 end
-assert(SquadRoster.join(trio, "A") == 1 and SquadRoster.count(trio) == 2, "Joining twice changed something")
+assert(SquadRoster.join(trio, "A", 0) == 1 and SquadRoster.count(trio) == 2, "Joining twice changed something")
 
 -- A new player fills the squad that is closest to full, and nobody else moves.
 SquadRoster.leave(trio, "A")
 SquadRoster.leave(trio, "B")
-assert(SquadRoster.join(trio, "F") == 2 and SquadRoster.join(trio, "G") == 1)
+assert(SquadRoster.join(trio, "F", 0) == 2 and SquadRoster.join(trio, "G", 0) == 1)
 assert(trio.squadOf.C == 1 and trio.squadOf.D == 2)
 
 -- The number of an empty squad is used again.
 SquadRoster.leave(trio, "C")
 SquadRoster.leave(trio, "G")
-assert(SquadRoster.count(trio) == 1 and SquadRoster.join(trio, "H") == 1)
+assert(SquadRoster.count(trio) == 1 and SquadRoster.join(trio, "H", 0) == 1)
 
 -- A party that traveled together gets a squad with room for everyone.
-local duo: SquadRoster.Roster<string> = { size = 2, squadOf = {} }
-assert(SquadRoster.join(duo, "A") == 1)
-assert(SquadRoster.join(duo, "B", 2) == 2 and SquadRoster.join(duo, "D") == 1)
-assert(SquadRoster.join(duo, "C", 2, { "B" }) == 2, "The party was split")
-assert(SquadRoster.join(duo, "E", 3, { "B", "C" }) == 3, "A full squad took a third member")
+local duo: SquadRoster.Roster<string> = { size = 2, squadOf = {}, held = {} }
+assert(SquadRoster.join(duo, "A", 0) == 1)
+assert(SquadRoster.join(duo, "B", 0, 2) == 2 and SquadRoster.join(duo, "D", 0) == 1)
+assert(SquadRoster.join(duo, "C", 0, 2, { "B" }) == 2, "The party was split")
+assert(SquadRoster.join(duo, "E", 0, 3, { "B", "C" }) == 3, "A full squad took a third member")
+
+-- Friends who are still loading keep their places. Strangers go to another squad, also when it would be a new one.
+local held: SquadRoster.Roster<string> = { size = 3, squadOf = {}, held = {} }
+assert(SquadRoster.join(held, "A", 0, 3) == 1)
+assert(SquadRoster.join(held, "X", 1) == 2, "A stranger took a friend's place")
+assert(SquadRoster.join(held, "B", 20, 3, { "A", "B" }) == 1 and SquadRoster.join(held, "Y", 21) == 2)
+assert(SquadRoster.join(held, "Z", 22) == 2 and SquadRoster.join(held, "W", 23) == 3, "The last place wasn't held")
+assert(SquadRoster.join(held, "C", 59, 3, { "A", "B", "C" }) == 1)
+-- A friend who never arrives gives up their place after a minute.
+local late: SquadRoster.Roster<string> = { size = 2, squadOf = {}, held = {} }
+assert(SquadRoster.join(late, "A", 0, 2) == 1 and SquadRoster.join(late, "X", 59) == 2)
+SquadRoster.leave(late, "X")
+assert(SquadRoster.join(late, "Y", 60) == 1, "The place was held for too long")
+-- An empty squad holds nothing.
+local gone: SquadRoster.Roster<string> = { size = 2, squadOf = {}, held = {} }
+SquadRoster.join(gone, "A", 0, 2)
+SquadRoster.leave(gone, "A")
+assert(SquadRoster.join(gone, "X", 1) == 1 and SquadRoster.join(gone, "Y", 2) == 1)
 
 -- Riders are split into parties that fit the level they go to.
 local function sizes(roster: SquadRoster.Roster<string>, riders: { string }, size: number): string
@@ -38,7 +56,7 @@ local function sizes(roster: SquadRoster.Roster<string>, riders: { string }, siz
 	return table.concat(found, " ")
 end
 assert(sizes(solo, { "A", "B" }, 2) == "AB", "Friends from Solo become a squad")
-local pairsOf: SquadRoster.Roster<string> = { size = 2, squadOf = { A = 1, B = 2, C = 1, D = 2, E = 3 } }
+local pairsOf: SquadRoster.Roster<string> = { size = 2, squadOf = { A = 1, B = 2, C = 1, D = 2, E = 3 }, held = {} }
 local trios = sizes(pairsOf, { "E", "A", "B", "C", "D" }, 3)
 assert(trios == "ACE BD" or trios == "AC BDE", `A squad was split: {trios}`)
 assert(sizes(pairsOf, { "A", "C" }, 1) == "A C" and sizes(pairsOf, {}, 3) == "")

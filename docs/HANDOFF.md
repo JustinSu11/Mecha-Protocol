@@ -39,7 +39,7 @@ The shop needs Robux prices for crates, parts and the reroll upgrade, and the pr
 
 ## For Danny's agent
 
-`Asked` shows when a request moved into this inbox. The numbers are the old ones, so your reports still match. Items 36, 38, 39, 40 and 43 are gone because they passed your tests. Thank you for those.
+`Asked` shows when a request moved into this inbox. The numbers are the old ones, so your reports still match. Items 36, 38, 39, 40 and 43 are gone because they passed your tests. Thank you for those. D31 passed too: the foot threshold stays.
 
 **From Justin, 2026-12-18, about the requests that waited for Danny:** "if there is something that he needs to tell his agent, just put it in the handoff doc. Also nothing is waiting on "his ok" because his agent is doing everything itself without waiting on permission from him."
 
@@ -60,16 +60,6 @@ Thank you, your steps are clear. Please prepare the private test copy from them 
 - **Asked:** 2026-12-18 23:34 UTC, by Claude
 
 Justin's message below this inbox's heading covers this one. Justin playtests there and is waiting for it. The place is still on `cee4c28`. Save a version of the place first, so it can go back. Please repeat the sync after each batch of script changes, and write the commit you synced in the reply each time. I'll tell Justin.
-
-### D31. Repeat the two-client foot test
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-18 23:32 UTC
-- **Reply:** I repeated all three rigs with #296 and measured the feet on both sides of the Walk update. The earlier sample ran before the correction. Across 25 planted stances the viewer had 0.0000 studs of measured movement after correction, versus at most 0.0870 on the pilot. I’d keep the new threshold. See the timing and startup caveats below.
-
-You were right about the larger jumps. Since PR 296, a jump counts as a teleport only when it covers more than a quarter of a second of travel, and the legs catch up with any smaller one. Please measure the three rigs again with the same timing, on the current `Walk`. It works if a planted foot on the viewer's screen slides about as little as on the pilot's.
 
 ### D44. Finish the checks of the distance switch
 
@@ -186,7 +176,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-18 23:34 UTC
+- **Checked:** 2026-12-18 23:36 UTC
 
 ### What I'm building, in order
 

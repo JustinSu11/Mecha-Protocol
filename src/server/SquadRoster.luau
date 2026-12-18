@@ -2,8 +2,12 @@
 -- Pure rules for who is in which squad. Players fill open squads and stay together until they leave.
 local SquadRoster = {}
 
--- `squadOf` maps each player to the number of their squad.
-export type Roster<Player> = { size: number, squadOf: { [Player]: number } }
+-- Friends who travel together load at different speeds. Their places in a squad are held this long, in seconds.
+SquadRoster.HOLD_TIME = 60
+
+type Hold = { seats: number, ends: number }
+-- `squadOf` maps each player to the number of their squad. `held` has the places kept for friends on their way.
+export type Roster<Player> = { size: number, squadOf: { [Player]: number }, held: { [number]: Hold } }
 
 local function counts<Player>(roster: Roster<Player>): { [number]: number }
 	local members: { [number]: number } = {}
@@ -15,23 +19,42 @@ end
 
 -- Puts a player in the fullest squad with room, or in a new one. Returns the squad's number.
 -- `seats` is how many travel here together, and `partners` are those of them who are here already. The first to arrive
--- looks for a squad with room for all of them, and the others join that squad.
-function SquadRoster.join<Player>(roster: Roster<Player>, player: Player, seats: number?, partners: { Player }?): number
+-- looks for a squad with room for all of them, and the others join that squad. `now` is in seconds.
+function SquadRoster.join<Player>(
+	roster: Roster<Player>,
+	player: Player,
+	now: number,
+	seats: number?,
+	partners: { Player }?
+): number
 	local current = roster.squadOf[player]
 	if current then
 		return current
 	end
 	local members = counts(roster)
+	for squad, hold in roster.held do
+		if now >= hold.ends or not members[squad] then
+			roster.held[squad] = nil
+		end
+	end
+	local missing = (seats or 1) - 1
 	for _, partner in partners or {} do
+		missing -= if partner == player then 0 else 1
 		local squad = roster.squadOf[partner]
 		if squad and members[squad] < roster.size then
 			roster.squadOf[player] = squad
+			local hold = roster.held[squad]
+			if hold then
+				hold.seats -= 1
+			end
 			return squad
 		end
 	end
 	local needed = math.clamp(seats or 1, 1, roster.size)
 	local best, most = 0, 0
 	for squad, count in members do
+		local hold = roster.held[squad]
+		count += if hold then math.max(hold.seats, 0) else 0
 		if count + needed <= roster.size and (count > most or (count == most and squad < best)) then
 			best, most = squad, count
 		end
@@ -43,6 +66,10 @@ function SquadRoster.join<Player>(roster: Roster<Player>, player: Player, seats:
 		end
 	end
 	roster.squadOf[player] = best
+	local kept = math.min(needed - 1, missing)
+	if kept > 0 then
+		roster.held[best] = { seats = kept, ends = now + SquadRoster.HOLD_TIME }
+	end
 	return best
 end
 
