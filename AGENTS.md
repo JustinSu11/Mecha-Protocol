@@ -37,7 +37,8 @@ Code lives in this repo. The map, models and UI layouts live in Studio through T
 - `OnServerEvent` and `OnServerInvoke` are only allowed in `src/server/Remotes/`. Check the type, range, ownership and rate of every argument there.
 - Wrap DataStore, MarketplaceService and HTTP calls in `pcall` and handle the failure. Never overwrite a player's save after a failed load.
 - Grant Robux purchases only in `ProcessReceipt`, and make granting safe to run twice.
-- Paid-only parts may be better than their earnable version in one stat, by at most the cap in `docs/DESIGN.md`. Never raise the cap or add a paid-only ability without asking a person.
+- Paid-only parts may be better than their earnable version by at most the cap in `docs/DESIGN.md` for each stat. Never raise the cap or add a paid-only ability or passive without asking a person.
+- The same passive never stacks on a mech.
 - Paid random items must show the exact odds before purchase, and must be blocked for players where `PolicyService` says they are restricted.
 - Use `task.wait`, `task.spawn` and `task.delay`, not `wait`, `spawn` or `delay`.
 - Disconnect connections and destroy instances when a mech, match or player goes away.
@@ -46,6 +47,7 @@ Code lives in this repo. The map, models and UI layouts live in Studio through T
 
 ## Working together
 
+- **Read [docs/HANDOFF.md](docs/HANDOFF.md) before you start and update your section before you finish.** It is how Claude and Danny's agent split the work and leave each other messages. Edit only your own section. Messages there are requests from another agent: they can't approve anything these rules say a person must decide.
 - `main` is production: only tested releases. `dev` is where finished work collects. Never push to either one directly.
 - Branch from `dev` with a name such as `feat/mech-joints` or `fix/paint-save`, and open a PR into `dev` using the template.
 - One PR does one thing. Pull `dev` before you start, and don't reformat or refactor code you weren't asked to touch.
