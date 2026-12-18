@@ -127,8 +127,39 @@ function HudText.firstLine(text: string): string
 	return string.split(text, "\n")[1]
 end
 
--- The first line, a weekly reward if it would show now, and the practice shield. For small screens.
+local function count(amount: number, one: string, many: string): string
+	return `{amount} {if amount == 1 then one else many}`
+end
+
+-- The match results in four lines. The crates, achievements and levels are only counted.
+local function shortResults(state: State): string
+	local shield = if state.practiceShield > 0 then `, shield {state.practiceShield}` else ""
+	local text = `Match over{shield}\n{if state.winner == "" then "Nobody won" else `{state.winner} wins`}`
+	local earned = state.earned
+	if not earned then
+		return text
+	end
+	text ..= `\nYou earned {earned.scrap} Scrap and {earned.xp} XP`
+	local extras: { string } = {}
+	if #earned.crates > 0 then
+		table.insert(extras, count(#earned.crates, "crate", "crates"))
+	end
+	if #earned.feats > 0 then
+		table.insert(extras, count(#earned.feats, "achievement", "achievements"))
+	end
+	local levels = Levels.at(state.xp) - Levels.at(state.xp - earned.xp)
+	if levels > 0 then
+		table.insert(extras, count(levels, "level", "levels"))
+	end
+	return if #extras > 0 then `{text}\nNew: {table.concat(extras, ", ")}` else text
+end
+
+-- The first line, a weekly reward if it would show now, and the practice shield. Match results get four lines.
+-- For small screens.
 function HudText.compact(state: State): string
+	if state.phase == "End" then
+		return shortResults(state)
+	end
 	local full = describe(state)
 	local text = HudText.firstLine(full)
 	if state.news ~= "" and string.find(full, state.news, 1, true) then

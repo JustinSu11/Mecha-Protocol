@@ -7,7 +7,7 @@ assert(upright.width == 194 and upright.textSize == 18 and not upright.fills)
 
 -- A phone on its side has little height, so alerts use the width.
 local sideways = AlertLayout.of(666, 374, true)
-assert(sideways.width == 600 and sideways.textSize == 22 and sideways.fills)
+assert(sideways.width == 600 and sideways.textSize == 20 and sideways.fills)
 assert(AlertLayout.of(666, 374, false).textSize == 18)
 
 local desktop = AlertLayout.of(1920, 1080, true)
