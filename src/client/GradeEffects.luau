@@ -1,8 +1,9 @@
 --!strict
 -- Shows the effects of high grades on this player's device: a wake on each mech's best part, and a burst where shots
--- of the top grades land. The templates are in ReplicatedStorage.GradeEffects.
+-- of the top grades land, and a storm of scrap under a charging gun. The templates are in ReplicatedStorage.GradeEffects.
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Barrel = require(Shared:WaitForChild("Barrel"))
@@ -16,6 +17,10 @@ local CHECK_EVERY = 0.25
 -- All that is left of each effect on phones and for mechs further away.
 local LIGHT_WAKE: { [string]: boolean } = { Ribbon = true, Halo = true }
 local LIGHT_IMPACT: { [string]: boolean } = { Flash = true, Shock = true }
+local LIGHT_CHARGE: { [string]: boolean } = { Scrap = true, Pulse = true }
+-- A charging gun needs this much room below it, and the effect sits a little above the ground. Both in studs.
+local CHARGE_ROOM, CHARGE_LIFT = 8, 0.2
+local FARTHEST_GROUND = 300
 local IMPACT_TIME = 0.8
 local FADE_STEPS = 8
 local FARTHEST_IMPACT = 1500
@@ -26,6 +31,8 @@ type Wake = { block: BasePart, strength: string, effect: Instance }
 
 local wakes: { [Model]: Wake } = {}
 local impacts = 0
+-- The guns that are charging, and the effect under each one that has ground below it.
+local charging: { [BasePart]: { mech: Model, effect: Attachment? } } = {}
 
 local function template(folder: Instance, id: string, name: string): Instance?
 	local grade = folder:FindFirstChild(Grades.names[Parts.list[id].grade])
@@ -69,7 +76,7 @@ end
 -- How much of a wake a mech gets right now, or nothing for none at all.
 local function strengthOf(mech: Model): string?
 	local camera, root = workspace.CurrentCamera, mech.PrimaryPart
-	if not camera or not root or not mech.Parent or mech:GetAttribute("Cloaked") == true then
+	if not camera or not root or mech.Parent ~= workspace:FindFirstChild("Mechs") or mech:GetAttribute("Cloaked") == true then
 		return nil
 	end
 	local isPhone = UserInputService.PreferredInput == Enum.PreferredInput.Touch
@@ -155,25 +162,130 @@ local function showImpact(folder: Instance, shot: Barrel.Shot)
 	end
 end
 
+local function stopCharge(block: BasePart)
+	local charge = charging[block]
+	charging[block] = nil
+	if charge and charge.effect then
+		charge.effect:Destroy()
+	end
+end
+
+local function refreshCharge(mech: Model, block: BasePart)
+	if block:GetAttribute("Charging") ~= true or block.Parent ~= mech or mech:GetAttribute("Cloaked") == true then
+		stopCharge(block)
+	elseif not charging[block] then
+		charging[block] = { mech = mech, effect = nil }
+	end
+end
+
+local function addCharge(source: Instance): Attachment?
+	local effect = source:Clone()
+	if not effect:IsA("Attachment") then
+		return nil
+	end
+	local isPhone = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	for _, item in effect:GetDescendants() do
+		switch(item, not isPhone or LIGHT_CHARGE[item.Name] == true)
+	end
+	effect.Parent = workspace.Terrain
+	return effect
+end
+
+-- Keeps the effect on the ground below the gun, and its beams on the end of the barrel.
+local function moveCharges(folder: Instance)
+	for block, charge in charging do
+		local joint = block:FindFirstChild("SkinJoint")
+		local aim = if joint and joint:IsA("Weld") then block.CFrame * joint.C0 else block.CFrame
+		local muzzle = aim.Position + aim.LookVector * block.Size.Z / 2
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		local mechs = charge.mech.Parent
+		params.FilterDescendantsInstances = if mechs then { mechs } else {}
+		local ground = workspace:Raycast(muzzle, -Vector3.yAxis * FARTHEST_GROUND, params)
+		if not ground or ground.Distance < CHARGE_ROOM or GuiService.ReducedMotionEnabled then
+			if charge.effect then
+				charge.effect:Destroy()
+				charge.effect = nil
+			end
+			continue
+		end
+		local source = if charge.effect then nil else template(folder, block.Name, "Charge")
+		if source then
+			charge.effect = addCharge(source)
+		end
+		local effect = charge.effect
+		if effect then
+			effect.WorldCFrame = CFrame.new(ground.Position + Vector3.yAxis * CHARGE_LIFT)
+			local tip = effect:FindFirstChild("Muzzle")
+			if tip and tip:IsA("Attachment") then
+				tip.WorldPosition = muzzle
+			end
+		end
+	end
+end
+
 function GradeEffects.start()
 	local folder = assert(ReplicatedStorage:WaitForChild("GradeEffects", math.huge))
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
+	local watches: { [Instance]: { RBXScriptConnection } } = {}
 	local function watch(mech: Instance)
-		if not mech:IsA("Model") then
+		if not mech:IsA("Model") or watches[mech] then
 			return
 		end
-		local function refresh()
-			refreshWake(folder, mech)
+		local connections: { RBXScriptConnection } = {}
+		watches[mech] = connections
+		local function watchGun(block: Instance)
+			local part = Parts.list[block.Name]
+			if part and part.gun and part.gun.charge and block:IsA("BasePart") then
+				local signal = block:GetAttributeChangedSignal("Charging")
+				table.insert(
+					connections,
+					signal:Connect(function()
+						refreshCharge(mech, block)
+					end)
+				)
+				refreshCharge(mech, block)
+			end
 		end
 		-- A cloak or a lost part can't wait for the next check.
-		mech:GetAttributeChangedSignal("Cloaked"):Connect(refresh)
-		mech.ChildRemoved:Connect(refresh)
+		local cloaked = mech:GetAttributeChangedSignal("Cloaked"):Connect(function()
+			refreshWake(folder, mech)
+			for _, block in mech:GetChildren() do
+				if block:IsA("BasePart") then
+					refreshCharge(mech, block)
+				end
+			end
+		end)
+		local lost = mech.ChildRemoved:Connect(function(block)
+			refreshWake(folder, mech)
+			if block:IsA("BasePart") then
+				stopCharge(block)
+			end
+		end)
+		table.insert(connections, cloaked)
+		table.insert(connections, lost)
+		table.insert(connections, mech.ChildAdded:Connect(watchGun))
+		for _, block in mech:GetChildren() do
+			watchGun(block)
+		end
 	end
 	mechs.ChildAdded:Connect(watch)
 	mechs.ChildRemoved:Connect(function(mech)
+		for _, connection in watches[mech] or {} do
+			connection:Disconnect()
+		end
+		watches[mech] = nil
 		if mech:IsA("Model") then
 			removeWake(mech)
 		end
+		for block, charge in table.clone(charging) do
+			if charge.mech == mech then
+				stopCharge(block)
+			end
+		end
+	end)
+	RunService.PreRender:Connect(function()
+		moveCharges(folder)
 	end)
 	for _, mech in mechs:GetChildren() do
 		watch(mech)
