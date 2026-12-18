@@ -94,4 +94,27 @@ assert(math.abs(MechStats.of(spinner("JunkHoverPad", "JunkHoverStabilizer")).spi
 local without = MechStats.of(spinner("JunkHoverPad"), { true, true, true, false })
 assert(without.push.z == 0 and without.spin == 0, "A lost thruster stops pushing")
 
-print("ok: thrusters, spinning, speed, weight, turning, lost movement parts and the load test mech")
+-- Hover mechs drift, and a stabilizer takes some of it away. Anything else on the ground stops the drift.
+local drifting = free.hold
+local steadied = MechStats.of(spinner("JunkHoverPad", "JunkHoverStabilizer")).hold
+assert(drifting < steadied and steadied < 1 and starter.hold == 1 and stuck.hold == 1)
+assert(MechStats.of(spinner("JunkLeg", "JunkHoverStabilizer")).hold == 1, "Legs don't drift")
+local pads: BuildRules.Build = {
+	{ id = "JunkCpu" },
+	{ id = "JunkHoverPad", parent = 1, snap = 2 },
+	{ id = "JunkHoverPad", parent = 1, snap = 3 },
+	{ id = "JunkLeg", parent = 1, snap = 4 },
+}
+assert(MechStats.of(pads).hold == 1 and MechStats.of(pads, { true, true, true, false }).hold == drifting)
+
+-- Tracks are 30% harder to push. A second one adds nothing, and losing the last one ends it.
+local tracks: BuildRules.Build = {
+	{ id = "JunkCpu" },
+	{ id = "JunkTrack", parent = 1, snap = 2 },
+	{ id = "JunkTrack", parent = 1, snap = 3 },
+}
+assert(math.abs(1 / MechStats.of(tracks).hold - 0.7) < 1e-6)
+assert(MechStats.of(tracks, { true, true, false }).hold == MechStats.of(tracks).hold)
+assert(MechStats.of(tracks, { true, false, false }).hold == 1)
+
+print("ok: drifting, anchoring, thrusters, spinning, speed, weight, turning, lost movement parts and the load test mech")

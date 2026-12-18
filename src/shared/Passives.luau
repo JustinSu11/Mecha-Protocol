@@ -16,6 +16,8 @@ local BRACE_SPEED = 20
 local BRACE_SHARE = 0.8
 local OVERPRESSURE_AFTER = 5
 local OVERPRESSURE_SHARE = 1.15
+-- Holding this much harder means the same push moves the mech 30% less.
+Passives.ANCHOR_HOLD = 1 / 0.7
 
 Passives.list = {
 	{
@@ -30,6 +32,7 @@ Passives.list = {
 		text = "the first cannon shot after 5 seconds without firing deals 15% more damage",
 	},
 	{ name = "Grip", job = "SpiderLeg", text = "no speed loss on steep heaps" },
+	{ name = "Anchor", job = "Track", text = "pushed around 30% less" },
 } :: { Passive }
 
 function Passives.of(id: string): Passive?

@@ -12,6 +12,7 @@ local MechStats = {}
 -- in radians per second, and negative is clockwise seen from above.
 -- Jump is how fast thrusters that push up throw the mech off the ground, in studs per second.
 -- Climb is the share of its speed it keeps on a 45 degree slope.
+-- Hold is how hard it holds its course. At 1 it speeds up, stops and resists a push at the normal rate.
 -- Height is how far the CPU's middle sits above the ground.
 -- The feet are the box around everything that stands on the ground, from its lowest to its highest corner.
 export type Stats = {
@@ -22,6 +23,7 @@ export type Stats = {
 	spin: number,
 	jump: number,
 	climb: number,
+	hold: number,
 	height: number,
 	feetLow: MechLayout.Vec,
 	feetHigh: MechLayout.Vec,
@@ -37,6 +39,8 @@ local SPIN_SCALE = 0.00225
 local MAX_SPIN = 8
 -- The share of a spin that is left when anything but hover pads holds the ground.
 local GRIP = 0.15
+-- How well a mech on nothing but hover pads holds its course, without and with a hover stabilizer.
+local DRIFTING, STEADIED = 0.4, 0.7
 -- Slower spins than this are steered away.
 local LEAST_SPIN = 0.3
 
@@ -87,6 +91,10 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 	if moving == 0 or hovering < moving then
 		spin *= GRIP
 	end
+	local hold = if moving == 0 or hovering < moving then 1 elseif steady < 1 then STEADIED else DRIFTING
+	if Passives.count(build, "Anchor", attached) > 0 then
+		hold *= Passives.ANCHOR_HOLD
+	end
 	local stats: Stats = {
 		speed = 0,
 		turnRate = 0,
@@ -96,6 +104,7 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 		-- One kick off the ground, not a steady push, so thrusters can't make a mech fly.
 		jump = math.clamp(pushY / weight * JUMP_SCALE, 0, MAX_JUMP),
 		climb = if Passives.count(build, "Grip", attached) > 0 then 1 else climb,
+		hold = hold,
 		height = -low.y,
 		feetLow = low,
 		feetHigh = high,
