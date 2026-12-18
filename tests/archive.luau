@@ -42,6 +42,14 @@ for slot = 1, Archive.MAX_UPLOADS do
 end
 assert(Archive.freeSlot(full) == nil, "A player uploaded more than 10 builds")
 
+-- A slot that was used again doesn't pass for the build a player saw, and a second try finds the first upload.
+local other = table.clone(build)
+table.remove(other)
+assert(Archive.live(uploads, 1, build) == uploads[1], "The upload the player saw is still there")
+assert(not Archive.live(uploads, 1, other) and not Archive.live(uploads, 2, build))
+assert(Archive.existing(uploads, "Walker", build) == uploads[1])
+assert(not Archive.existing(uploads, "Runner", build) and not Archive.existing(uploads, "Walker", other))
+
 -- Copying never gives parts: every copy past what the player owns is a ghost.
 local ghosts = Archive.ghosts(build, StarterKit.owned)
 assert(next(ghosts) == nil, "The starter build should have no ghosts for a new player")
@@ -65,4 +73,4 @@ local shorter = table.clone(build)
 table.remove(shorter)
 assert(not Archive.same(build, shorter))
 
-print("ok: weeks, names, uploads, slots, ghosts and matching builds")
+print("ok: weeks, names, uploads, slots, reused slots, second tries, ghosts and matching builds")

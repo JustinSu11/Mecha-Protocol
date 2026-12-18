@@ -3,6 +3,7 @@
 -- Until squads exist, every player is a squad of one.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
 local ArenaLaunch = require(script.Parent.ArenaLaunch)
 local ArenaRotation = require(script.Parent.ArenaRotation)
 local Docks = require(script.Parent.Docks)
@@ -72,6 +73,8 @@ function Match.run(yard: Model, needed: number)
 	local clock = MatchClock.new()
 	local claims: { [Model]: Player } = {}
 	local fighters: { [Player]: Model } = {}
+	-- What each fighter launched with. Pilots who are out can save a new build before the match ends.
+	local launchedWith: { [Player]: BuildRules.Build } = {}
 	-- How many squads were out before each one that is out now.
 	local beaten: { [Player]: number } = {}
 	local launched = false
@@ -79,6 +82,7 @@ function Match.run(yard: Model, needed: number)
 
 	local function startBreak()
 		table.clear(fighters)
+		table.clear(launchedWith)
 		table.clear(beaten)
 		Fights.clear()
 		ArenaRotation.prepareBreak(yard)
@@ -92,6 +96,8 @@ function Match.run(yard: Model, needed: number)
 			local mech = Docks.piloted(entry.squad)
 			if claims[entry.airlock] == entry.squad and mech then
 				fighters[entry.squad] = mech
+				local save = PlayerData.get(entry.squad)
+				launchedWith[entry.squad] = if save then save.builds[save.selected] else nil
 				mech:SetAttribute("InMatch", true)
 				entry.squad:SetAttribute("EarnedScrap", nil)
 				entry.squad:SetAttribute("EarnedXP", nil)
@@ -167,9 +173,8 @@ function Match.run(yard: Model, needed: number)
 				player:SetAttribute("EarnedXP", payout.xp)
 				local crates = if Fights.dealtDamage(mech) then PlayerData.finishFight(player) else {}
 				player:SetAttribute("EarnedCrates", table.concat(crates, " "))
-				local score, save = Fights.score(mech), PlayerData.get(player)
-				if score > 0 and save then
-					local build = save.builds[save.selected]
+				local score, build = Fights.score(mech), launchedWith[player]
+				if score > 0 and build then
 					task.spawn(function()
 						local ok, problem = pcall(Showcase.record, player, score, build)
 						if not ok then

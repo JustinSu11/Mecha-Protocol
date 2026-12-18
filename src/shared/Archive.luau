@@ -68,6 +68,26 @@ function Archive.freeSlot(uploads: { Upload }): number?
 	return nil
 end
 
+-- The upload in a slot, if it is still the build the player saw. Slots are used again after a removal.
+function Archive.live(uploads: { Upload }, slot: number, seen: BuildRules.Build): Upload?
+	for _, upload in uploads do
+		if upload.slot == slot and Archive.same(upload.build, seen) then
+			return upload
+		end
+	end
+	return nil
+end
+
+-- An upload with the same name and build, so trying again after a failure doesn't make a second one.
+function Archive.existing(uploads: { Upload }, name: string, build: BuildRules.Build): Upload?
+	for _, upload in uploads do
+		if upload.name == name and Archive.same(upload.build, build) then
+			return upload
+		end
+	end
+	return nil
+end
+
 -- The parts of a copied build the player can't use yet: each part past the number of copies they own.
 -- The builder shows these as gray ghosts, and the build can't be saved until each is owned or removed.
 function Archive.ghosts(build: BuildRules.Build, owned: { [string]: number }): { [number]: boolean }
