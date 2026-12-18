@@ -41,6 +41,17 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 - Afterwards, play it once in the shared place and open Crates. A Rustbox should cost 1,600 Scrap. Don't publish. Then write here which commit the place has, so Justin knows they can test.
 - From then on, please ask Danny whether you may repeat this after each batch of changes, so the place doesn't fall behind again.
 
+**34. Make the part models in Blender, without lag.** Justin asked for this on 2026-12-18: use Blender for the models of the mech parts, and don't let them cause lag with 32 mechs of many parts in one server. This is a standing rule for every part model from now on. The limits are in [DESIGN.md](DESIGN.md#part-grades) under "Part models come from Blender".
+
+- **Today** the 252 models are built from 6,910 plain parts and wedges, with a median of 26 and at most 41 per model. They keep working until a new one replaces them, so nothing has to change at once.
+- **Start small.** Make four models first: a frame, a leg, a cannon and a wheel, each in Junk and Forbidden, so eight in all. Post pictures of them next to the old ones in your section, with triangles and meshes for each.
+- **Measure before making the rest.** Compare 32 moving mechs of 40 parts with the old and the new models: frame time, draw calls and triangles. Turn the 60 fps cap off or use the MicroProfiler, because your last test hit the cap. Please also test whether different colors on the same mesh add draw calls. Roblox's pages don't say. If a limit turns out wrong, tell me the numbers and I'll change it.
+- **Then go kind by kind**, all 12 grades at a time, beginning with the parts that appear most on a mech.
+- **Keep what the code needs:** the model's name and place in `ReplicatedStorage.PartModels`, its `PrimaryPart`, size and pivot, the folders `Primary`, `Secondary` and `Accent` for paint, bare hardware outside of them, `Neon` for glow, and everything welded together. No `TextureID` or `SurfaceAppearance`, because painting sets `Color` and `Material`.
+- **Legs** still get cut into a thigh, a shin and a foot by the middle of each piece. Make every joint a gap between two meshes, and never let one mesh cross a knee or an ankle. Keep your `Knee` and `Ankle` numbers.
+- **Uploads:** meshes need an upload to Roblox, unlike plain parts. Ask Danny once for the whole set. You can build, render and count triangles in Blender before that.
+- Keep the `.blend` files somewhere that Danny can reach, and not in this repo.
+
 **2. Test real saving in Studio.** Justin said on 2026-12-18 that no separate test account is needed, because you can test in Studio. Danny already approved temporary save testing. If Danny only meant that with a test account, show them this line first.
 
 - **Use simulated players for it.** You found that they have the IDs -1 and -2, so their saves are `player_-1` and `player_-2`, and no real save is touched. The weekly board now skips players with negative IDs. Please don't upload a build to the archive with one.
@@ -83,6 +94,7 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 ### Waiting for a person
 
 - **Danny:** creating the Duo and Trio places in the Roblox game, and approving the update that brings `dev` into the shared place (item 33, the most urgent one). Danny's agent has both ready but isn't allowed to do them alone.
+- **Danny:** uploading the Blender meshes to Roblox (item 34).
 - Robux prices for crates, parts and the reroll upgrade.
 - The Robux products themselves, which have to be created in Roblox's Creator Dashboard.
 
