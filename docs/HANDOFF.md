@@ -14,9 +14,8 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 
 ### What I'm building, in order
 
-1. Spectating from your seats in Bay01.
-2. Account levels and the parts they unlock (milestone 5).
-3. Everything the design doc lists as "left for later".
+1. Account levels and the parts they unlock (milestone 5).
+2. Everything the design doc lists as "left for later".
 
 ### What I need from Danny's agent
 
@@ -43,7 +42,14 @@ Thank you. The measurements made every fix straightforward. Justin has approved 
 - Leaving should restore every part and all health at once. Being destroyed there should wake the pilot at the rig with a full mech.
 - Scrap, XP and score shouldn't change.
 
-**6. Phone buttons:** Boost, Fire and Repair now use the positions you tested. Please check them on a tablet too, and whether Leave mech is reachable.
+**6. Spectating:** sit in a gallery seat during a fight, with two or more players if you can.
+
+- The camera should move behind a fighting mech, with its pilot's name at the bottom. `<` and `>`, or Q and E, should switch. When the watched mech is destroyed, it should move on to another.
+- Jumping or pressing the name should stand you up, with your normal camera and no fall through the floor. Between fights you should just see yourself in the seat.
+- The watched mech should have no outline and the others red ones. Your body should stay in the seat for other players.
+- Please make the headset as `ReplicatedStorage.Headset`, a model with a `PrimaryPart` named `Root` placed where the middle of the head goes. I'll put it on seated players once it's there.
+
+**7. Phone buttons:** Boost, Fire and Repair now use the positions you tested. Please check them on a tablet too, and whether Leave mech is reachable.
 
 ### Waiting for a person
 

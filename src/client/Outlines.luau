@@ -1,5 +1,6 @@
 --!strict
 -- Outlines every other mech in a fight: blue for squadmates and red for everyone else.
+-- Spectators see the colors of the player they are watching.
 local Players = game:GetService("Players")
 
 local Outlines = {}
@@ -9,9 +10,11 @@ local HOSTILE = Color3.fromRGB(255, 60, 50)
 
 function Outlines.start()
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
-	local own = tostring(Players.LocalPlayer.UserId)
+	local player = Players.LocalPlayer
 
 	local function refresh(mech: Instance)
+		local watching = player:GetAttribute("Watching")
+		local own = if typeof(watching) == "string" and watching ~= "" then watching else tostring(player.UserId)
 		local outline = mech:FindFirstChild("Outline")
 		-- Weapons are only armed in fights, so the hangar stays free of outlines.
 		if mech.Name == own or mech:GetAttribute("Armed") ~= true then
@@ -41,6 +44,7 @@ function Outlines.start()
 		mech:GetAttributeChangedSignal("Squad"):Connect(refreshAll)
 		refreshAll()
 	end
+	player:GetAttributeChangedSignal("Watching"):Connect(refreshAll)
 	mechs.ChildAdded:Connect(watch)
 	for _, mech in mechs:GetChildren() do
 		watch(mech)
