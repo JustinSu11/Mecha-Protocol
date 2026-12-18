@@ -1,0 +1,104 @@
+--!strict
+-- Damage when mechs hit each other: rams, blades, fists and kicks.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Damage = require(ReplicatedStorage.Shared.Damage)
+local Parts = require(ReplicatedStorage.Shared.Parts)
+local MechHealth = require(script.Parent.MechHealth)
+
+local Collisions = {}
+
+type Motion = { position: Vector3, velocity: Vector3, spin: Vector3 }
+
+-- The same two parts can only trade damage this often, in seconds.
+local REPEAT_AFTER = 0.5
+-- No part counts as moving faster than this, whatever a player's device reports.
+local TOP_SPEED = 300
+
+-- How each mech moved before the latest physics step. A hit has already slowed it down by the time Touched runs.
+local before: { [Model]: Motion } = {}
+local lastHit: { [BasePart]: { [BasePart]: number } } = {}
+
+RunService.PreSimulation:Connect(function()
+	for mech in before do
+		local root = mech.PrimaryPart
+		if root then
+			before[mech] = {
+				position = root.Position,
+				velocity = root.AssemblyLinearVelocity,
+				spin = root.AssemblyAngularVelocity,
+			}
+		end
+	end
+end)
+
+-- How fast a part was moving along `direction`.
+local function approach(mech: Model, block: BasePart, direction: Vector3): number
+	local motion = before[mech]
+	local velocity = motion.velocity + motion.spin:Cross(block.Position - motion.position)
+	return math.clamp(velocity:Dot(direction), -TOP_SPEED, TOP_SPEED)
+end
+
+local function touched(mech: Model, block: BasePart, other: BasePart)
+	local otherMech = other.Parent
+	if not otherMech or not otherMech:IsA("Model") or otherMech == mech then
+		return
+	end
+	if not before[otherMech] or not before[mech] then
+		return
+	end
+	-- Weapons and rams only work where the server has armed both mechs, and never between squadmates.
+	local squad = mech:GetAttribute("Squad")
+	if mech:GetAttribute("Armed") ~= true or otherMech:GetAttribute("Armed") ~= true then
+		return
+	end
+	if squad ~= nil and squad == otherMech:GetAttribute("Squad") then
+		return
+	end
+	local part, otherPart = Parts.list[block.Name], Parts.list[other.Name]
+	local line = other.Position - block.Position
+	if not part or not otherPart or line.Magnitude < 0.01 then
+		return
+	end
+	local now = os.clock()
+	local hits, otherHits = lastHit[block], lastHit[other]
+	if not hits or not otherHits or now - (hits[other] or 0) < REPEAT_AFTER then
+		return
+	end
+	-- Touched runs once for each side, so both remember the hit.
+	hits[other] = now
+	otherHits[block] = now
+
+	local toward = line.Unit
+	local damage, otherDamage =
+		Damage.clash(part, otherPart, approach(mech, block, toward), approach(otherMech, other, -toward))
+	if damage > 0 then
+		MechHealth.hit(block, damage)
+	end
+	if otherDamage > 0 then
+		MechHealth.hit(other, otherDamage)
+	end
+end
+
+-- Call once for every mech that can fight, after MechHealth.add.
+function Collisions.add(mech: Model)
+	before[mech] = { position = mech:GetPivot().Position, velocity = Vector3.zero, spin = Vector3.zero }
+	mech.Destroying:Once(function()
+		before[mech] = nil
+	end)
+	for _, block in mech:GetChildren() do
+		if block:IsA("BasePart") and block:GetAttribute("Index") ~= nil then
+			lastHit[block] = {}
+			local touching = block.Touched:Connect(function(other)
+				touched(mech, block, other)
+			end)
+			-- Broken parts leave the mech, and they can't hurt anyone.
+			block:GetPropertyChangedSignal("Parent"):Once(function()
+				touching:Disconnect()
+				lastHit[block] = nil
+			end)
+		end
+	end
+end
+
+return Collisions
