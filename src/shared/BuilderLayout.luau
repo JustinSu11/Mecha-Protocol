@@ -20,9 +20,9 @@ export type Layout = {
 	columns: number,
 	free: Rect,
 }
--- The free room as the camera sees it, as shares of its view. `shiftX` and `shiftY` are how far its middle is from the
--- middle of the view: right and up are positive.
-export type Frame = { shiftX: number, shiftY: number, wide: number, tall: number }
+-- The free room as the camera sees it, in pixels. `right` and `down` are how far its middle is from the point the camera
+-- looks at. `focal` is how many pixels something looks wide for each stud of width, from one stud away.
+export type Frame = { right: number, down: number, halfWidth: number, halfHeight: number, focal: number }
 export type Drawer = "Parts" | "Stats"
 
 local GAP = 8
@@ -50,7 +50,7 @@ function BuilderLayout.of(width: number, height: number, drawer: Drawer?): Layou
 	-- The match timer keeps its line at the top of the screen, in the middle.
 	local under = math.ceil(height * 0.02)
 	if width >= 1000 and height >= 520 then
-		local bar, timer = 44, under + 36
+		local bar, timer = 44, under + 40
 		local inventory = { x = GAP, y = GAP, w = SIDE, h = height - 2 * GAP }
 		local stats = { x = width - GAP - SIDE, y = GAP, w = SIDE, h = height - 2 * GAP }
 		local left, room = SIDE + 2 * GAP, width - 2 * SIDE - 4 * GAP
@@ -120,22 +120,25 @@ function BuilderLayout.of(width: number, height: number, drawer: Drawer?): Layou
 	return layout
 end
 
--- Panels are measured from below the top bar, and the camera's view from the very top. `insetX` and `insetY` are the
--- difference, and `width` and `height` the size of the view.
-function BuilderLayout.frame(free: Rect, insetX: number, insetY: number, width: number, height: number): Frame
+-- `centerX` and `centerY` are the point the camera looks at, measured from the same corner as `free`.
+function BuilderLayout.frame(free: Rect, centerX: number, centerY: number, focal: number): Frame
 	return {
-		shiftX = (insetX + free.x + free.w / 2) / width - 0.5,
-		shiftY = 0.5 - (insetY + free.y + free.h / 2) / height,
-		wide = free.w / width,
-		tall = free.h / height,
+		right = free.x + free.w / 2 - centerX,
+		down = free.y + free.h / 2 - centerY,
+		halfWidth = math.max(free.w / 2, 1),
+		halfHeight = math.max(free.h / 2, 1),
+		focal = focal,
 	}
 end
 
--- How far the camera has to be for a ball of this radius to fit in the free room. `slope` is the tangent of half the
--- camera's angle from top to bottom, and `aspect` the width of the view for each unit of height.
-function BuilderLayout.distance(radius: number, slope: number, aspect: number, frame: Frame): number
-	local half = math.max(slope * math.min(frame.tall, frame.wide * aspect), 0.01)
-	return radius / math.sin(math.atan(half))
+-- How far the camera has to be for a ball of this radius to fit in the free room. A ball looks stretched away from the
+-- middle of the view, so the edge furthest from there decides.
+function BuilderLayout.distance(radius: number, frame: Frame): number
+	local function needed(half: number, shift: number): number
+		local edge = half + math.abs(shift)
+		return radius * math.sqrt(frame.focal * frame.focal + edge * edge) / half
+	end
+	return math.max(needed(frame.halfWidth, frame.right), needed(frame.halfHeight, frame.down))
 end
 
 return BuilderLayout

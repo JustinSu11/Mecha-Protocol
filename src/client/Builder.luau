@@ -281,8 +281,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	local function arrange()
 		local layout = BuilderLayout.of(gui.AbsoluteSize.X, gui.AbsoluteSize.Y, drawer)
 		screen.arrange(layout)
-		local inset, view = GuiService:GetGuiInset(), camera.ViewportSize
-		stage.frame(BuilderLayout.frame(layout.free, inset.X, inset.Y, view.X, view.Y))
+		local corner, free = gui.AbsolutePosition, layout.free
+		stage.frame({ x = corner.X + free.x, y = corner.Y + free.y, w = free.w, h = free.h })
 	end
 
 	function refresh()

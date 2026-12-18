@@ -40,7 +40,7 @@ export type Stage = {
 	setReach: (distance: number) -> (),
 	fly: (right: number, up: number, forward: number, seconds: number) -> (),
 	center: () -> (),
-	frame: (frame: BuilderLayout.Frame) -> (),
+	frame: (free: BuilderLayout.Rect) -> (),
 	destroy: () -> (),
 }
 
@@ -136,23 +136,37 @@ function BuilderStage.new(camera: Camera): Stage
 
 	local yaw, pitch, distance = math.rad(35), math.rad(-15), 220
 	local focus = Vector3.zero
-	local frame: BuilderLayout.Frame = { shiftX = 0, shiftY = 0, wide = 1, tall = 1 }
+	local room: BuilderLayout.Rect = { x = 0, y = 0, w = camera.ViewportSize.X, h = camera.ViewportSize.Y }
+	-- Until the player moves the camera, it steps back when the mech outgrows the view. `framed` is the size it fits.
+	local follows, framed = true, 0
+
+	-- Phones draw more than `ViewportSize` says, so this measures where things really end up on the screen.
+	local function seen(): BuilderLayout.Frame
+		local middle = camera:WorldToScreenPoint(camera.CFrame * Vector3.new(0, 0, -100))
+		local above = camera:WorldToScreenPoint(camera.CFrame * Vector3.new(0, 50, -100))
+		return BuilderLayout.frame(room, middle.X, middle.Y, math.max(2 * (middle.Y - above.Y), 1))
+	end
+
 	local function aim()
-		local tall = 2 * distance * math.tan(math.rad(camera.FieldOfView) / 2)
-		local wide = tall * camera.ViewportSize.X / math.max(camera.ViewportSize.Y, 1)
+		local frame = seen()
+		local studs = distance / frame.focal
 		-- Moving the camera left puts the mech on the right of the screen.
 		camera.CFrame = CFrame.new(ORIGIN + focus)
 			* CFrame.Angles(0, yaw, 0)
 			* CFrame.Angles(pitch, 0, 0)
-			* CFrame.new(-frame.shiftX * wide, -frame.shiftY * tall, distance)
+			* CFrame.new(-frame.right * studs, frame.down * studs, distance)
 	end
 
 	-- From how far the whole mech fits between the panels, whichever way it is turned.
 	local function fitting(): number
-		local size, view = high - low, camera.ViewportSize
-		local slope, aspect = math.tan(math.rad(camera.FieldOfView) / 2), view.X / math.max(view.Y, 1)
-		local needed = BuilderLayout.distance(size.Magnitude / 2, slope, aspect, frame)
-		return math.clamp(math.max(math.max(size.X, size.Y, size.Z) * 1.7 + 50, needed), NEAREST, FURTHEST)
+		local size = high - low
+		local needed = BuilderLayout.distance(size.Magnitude / 2, seen())
+		return math.max(math.max(size.X, size.Y, size.Z) * 1.7 + 50, needed, NEAREST)
+	end
+
+	-- A big mech on a small phone may need more than the usual limit.
+	local function within(wanted: number): number
+		return math.clamp(wanted, NEAREST, math.max(FURTHEST, fitting()))
 	end
 
 	local function placeGuides()
@@ -192,6 +206,10 @@ function BuilderStage.new(camera: Camera): Stage
 		local from, to = MechLayout.bounds(build, spots)
 		low, high = toVector(from), toVector(to)
 		placeGuides()
+		local furthest = (low - focus):Abs():Max((high - focus):Abs())
+		if follows and furthest.Magnitude > framed + 0.5 then
+			stage.center()
+		end
 	end
 
 	-- Shows a small light on every free snap, so the player sees where parts can go.
@@ -340,7 +358,8 @@ function BuilderStage.new(camera: Camera): Stage
 	end
 
 	function stage.zoom(steps: number)
-		distance = math.clamp(distance - steps * 20, NEAREST, FURTHEST)
+		follows = false
+		distance = within(distance - steps * 20)
 		aim()
 	end
 
@@ -349,12 +368,14 @@ function BuilderStage.new(camera: Camera): Stage
 	end
 
 	function stage.setReach(wanted: number)
-		distance = math.clamp(wanted, NEAREST, FURTHEST)
+		follows = false
+		distance = within(wanted)
 		aim()
 	end
 
 	-- Moves the camera's target, as seen from the camera: 1 is full speed. Further out it moves faster.
 	function stage.fly(right: number, up: number, forward: number, seconds: number)
+		follows = false
 		local step = CFrame.Angles(0, yaw, 0) * Vector3.new(right, up, -forward) * distance * 0.9 * seconds
 		local moved = focus + step
 		focus = Vector3.new(
@@ -367,16 +388,17 @@ function BuilderStage.new(camera: Camera): Stage
 
 	-- Looks at the whole mech again.
 	function stage.center()
+		follows, framed = true, (high - low).Magnitude / 2
 		focus = (low + high) / 2
 		distance = fitting()
 		aim()
 	end
 
-	-- The room the panels leave. The mech keeps filling as much of it as it did before.
-	function stage.frame(wanted: BuilderLayout.Frame)
+	-- The room the panels leave, as a place on the screen. The mech keeps filling as much of it as it did before.
+	function stage.frame(free: BuilderLayout.Rect)
 		local before = fitting()
-		frame = wanted
-		distance = math.clamp(distance * fitting() / before, NEAREST, FURTHEST)
+		room = free
+		distance = within(distance * fitting() / before)
 		aim()
 	end
 
