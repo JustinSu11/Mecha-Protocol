@@ -3,8 +3,31 @@
 -- The originals are models in ServerStorage.MapPieces. In the map, an anchored part with the attribute `Piece` set to
 -- the name of an original marks where a copy goes and which way it faces. Originals can hold markers for other ones.
 local ServerStorage = game:GetService("ServerStorage")
+local SignText = require(script.Parent.SignText)
 
 local MapPieces = {}
+
+-- Gives a copy its own numbers and colors. In an original, a TextLabel with the attribute `NumberFrom` and a part with
+-- `ColorFrom` name the attribute of the copy that has the number or the color.
+local function finish(copy: Model)
+	for _, item in copy:GetDescendants() do
+		local numberFrom, colorFrom = item:GetAttribute("NumberFrom"), item:GetAttribute("ColorFrom")
+		if item:IsA("TextLabel") and typeof(numberFrom) == "string" then
+			local number = SignText.number(copy:GetAttribute(numberFrom))
+			if number then
+				item.Text = SignText.add(item.Text, number)
+				-- A piece around this one must not add it again.
+				item:SetAttribute("NumberFrom", nil)
+			end
+		elseif item:IsA("BasePart") and typeof(colorFrom) == "string" then
+			local color = copy:GetAttribute(colorFrom)
+			if typeof(color) == "Color3" then
+				item.Color = color
+				item:SetAttribute("ColorFrom", nil)
+			end
+		end
+	end
+end
 
 -- `inside` has the originals that `root` is part of, so one that holds itself can't go on forever.
 local function fill(root: Instance, inside: { string })
@@ -29,6 +52,7 @@ local function fill(root: Instance, inside: { string })
 		local within = table.clone(inside)
 		table.insert(within, name)
 		fill(copy, within)
+		finish(copy)
 		copy.Parent = marker.Parent
 		marker:Destroy()
 	end
