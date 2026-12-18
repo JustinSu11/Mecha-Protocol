@@ -351,7 +351,7 @@ Movement parts come ready-made. A player snaps on a whole leg or wheel, and it a
 
 Two utility parts support movement:
 
-- **Thrusters** push in the direction they face for as long as the player fires them, for speed, jumps and harder rams. They don't allow flying.
+- **Thrusters** push in the direction they face for as long as the player holds the boost key, for speed, jumps and harder rams. They don't allow flying.
 - **Hover stabilizers** reduce a hover mech's drift and tilt. They also resist spinning, so a spinner build leaves them off.
 
 **Where a thruster sits matters**
@@ -363,6 +363,8 @@ A thruster pushes from the spot it is attached to, so an off-center one turns th
 - The camera doesn't spin with the mech, and steering follows the camera. A spinning mech can still be driven toward a target.
 - The builder shows which way the thrusters will push and turn the mech, so nobody spins by accident.
 - The game adds up all thruster pushes into one force and one turn on the mech's body. It doesn't simulate each part.
+- **Starting values:** one Junk-Grade thruster adds about 30 studs per second to the starter mech, and all thrusters together add at most 80. Spins stop at 8 radians per second, a little over one turn a second. Anything but hover pads keeps 15% of a spin, and a hover stabilizer keeps 25%.
+- Jumps aren't built yet: thrusters that point up or down do nothing for now.
 
 **How the game treats a build**
 

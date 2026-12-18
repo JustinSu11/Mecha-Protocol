@@ -15,6 +15,11 @@ local SWEEP_FROM = STEP + 1
 -- Looks this far past the feet, so they are already rising when they get to a slope.
 local LOOK_AHEAD = 6
 local ACCELERATION = 80
+-- Divided by the mech's mass, this is how fast a spin builds up and dies down. Heavier mechs take longer.
+local SPIN_UP = 90000
+
+-- How fast each mech is spinning from its thrusters, in radians per second.
+local spins: { [Model]: number } = {}
 local LIFT_SPEED = 60
 -- How quickly a mech settles at the right height.
 local LIFT_GAIN = 15
@@ -41,8 +46,36 @@ local function groundBelow(mech: Model, root: BasePart, height: number): number?
 	return if hit then root.Position.Y - hit.Position.Y else nil
 end
 
+-- Returns true while thrusters spin the mech, when steering can't turn it.
+local function spinStep(mech: Model, root: BasePart, face: AlignOrientation, seconds: number, boosting: boolean): boolean
+	local spin = spins[mech] or 0
+	local goal = if boosting then number(mech, "Spin") else 0
+	local change = SPIN_UP / root.AssemblyMass * seconds
+	spin += math.clamp(goal - spin, -change, change)
+	if spin == 0 then
+		spins[mech] = nil
+		face.MaxAngularVelocity = math.max(number(mech, "TurnRate"), 0.1)
+		return false
+	end
+	if not spins[mech] then
+		-- Start from how it stands now, not from where it was told to face.
+		face.CFrame = root.CFrame.Rotation
+	end
+	spins[mech] = spin
+	face.CFrame = CFrame.Angles(0, spin * seconds, 0) * face.CFrame
+	-- Enough to keep up with the spin.
+	face.MaxAngularVelocity = math.abs(spin) * 1.5 + 1
+	return true
+end
+
+-- Call when a mech is gone.
+function MechDrive.forget(mech: Model)
+	spins[mech] = nil
+end
+
 -- Call once per physics step. `direction` is where to go, flat and at most 1 long.
-function MechDrive.step(mech: Model, direction: Vector3)
+-- `boosting` fires every thruster.
+function MechDrive.step(mech: Model, direction: Vector3, seconds: number, boosting: boolean)
 	local root = mech.PrimaryPart
 	local move = root and root:FindFirstChild("Move")
 	local face = root and root:FindFirstChild("Face")
@@ -54,6 +87,11 @@ function MechDrive.step(mech: Model, direction: Vector3)
 	local ground = groundBelow(mech, root, height)
 
 	local velocity = direction * number(mech, "Speed")
+	if boosting then
+		local thrust = mech:GetAttribute("Push")
+		assert(typeof(thrust) == "Vector3", "Missing mech attribute Push")
+		velocity += root.CFrame:VectorToWorldSpace(thrust)
+	end
 	local push = root.AssemblyMass * ACCELERATION
 	if ground then
 		local lift = math.clamp((height - ground) * LIFT_GAIN, -LIFT_SPEED, LIFT_SPEED)
@@ -63,7 +101,7 @@ function MechDrive.step(mech: Model, direction: Vector3)
 		-- In the air: no grip, so gravity takes over.
 		move.MaxAxesForce = Vector3.zero
 	end
-	if direction.Magnitude > 0.1 then
+	if not spinStep(mech, root, face, seconds, boosting) and direction.Magnitude > 0.1 then
 		face.CFrame = CFrame.lookAlong(Vector3.zero, direction)
 	end
 end

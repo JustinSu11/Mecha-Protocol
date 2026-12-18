@@ -9,6 +9,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BuildEdit = require(Shared:WaitForChild("BuildEdit"))
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
+local MechStats = require(Shared:WaitForChild("MechStats"))
 local PartBlock = require(Shared:WaitForChild("PartBlock"))
 local Parts = require(Shared:WaitForChild("Parts"))
 
@@ -32,6 +33,23 @@ local function button(parent: Instance, text: string, height: number): TextButto
 	made.Text = text
 	made.Parent = parent
 	return made
+end
+
+-- What the thrusters will do, so nobody spins by accident.
+local function describeThrust(build: BuildRules.Build): string?
+	local stats = MechStats.of(build)
+	local x, z = math.round(stats.push.x), math.round(stats.push.z)
+	local effects: { string } = {}
+	if z ~= 0 then
+		table.insert(effects, `push {if z < 0 then "forward" else "back"} {math.abs(z)}`)
+	end
+	if x ~= 0 then
+		table.insert(effects, `push {if x > 0 then "right" else "left"} {math.abs(x)}`)
+	end
+	if stats.spin ~= 0 then
+		table.insert(effects, `spin {if stats.spin < 0 then "clockwise" else "counterclockwise"}`)
+	end
+	return if #effects > 0 then "Thrusters " .. table.concat(effects, ", ") else nil
 end
 
 local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, closed: () -> ())
@@ -139,6 +157,10 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 		end
 		local lines = { `Power {BuildRules.power(build)}`, `Parts {#build} of {BuildRules.MAX_PARTS}` }
 		table.insert(lines, if #problems == 0 then "Ready to fight" else table.concat(problems, "\n"))
+		local thrust = describeThrust(build)
+		if thrust then
+			table.insert(lines, thrust)
+		end
 		table.insert(lines, message)
 		status.Text = table.concat(lines, "\n")
 	end

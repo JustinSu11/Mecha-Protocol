@@ -53,4 +53,35 @@ end
 assert(#heavy == BuildRules.MAX_PARTS, `The load test mech has {#heavy} parts`)
 assert(#BuildRules.problems(heavy, plenty) == 0 and #MechLayout.problems(heavy) == 0)
 assert(MechStats.of(heavy).speed >= 60 * 0.3, "Weight never stops a mech completely")
-print("ok: speed, weight, turning, lost movement parts and the load test mech")
+
+-- Thrusters. One on the back of the CPU pushes forward without turning the mech.
+assert(starter.push.x == 0 and starter.push.z == 0 and starter.spin == 0)
+local boosted = MechStats.of({
+	{ id = "JunkCpu" },
+	{ id = "JunkLeg", parent = 1, snap = 2 },
+	{ id = "JunkThruster", parent = 1, snap = 6 },
+})
+assert(boosted.push.z < -20 and math.abs(boosted.push.x) < 1e-6 and boosted.spin == 0, "It should push straight forward")
+
+-- A hover mech with a beam out to the sides and one thruster on the left end.
+local function spinner(movement: string, extra: string?): BuildRules.Build
+	local made: BuildRules.Build = {
+		{ id = "JunkCpu" },
+		{ id = movement, parent = 1, snap = 2 },
+		{ id = "JunkFrame", parent = 1, snap = 3 },
+		{ id = "JunkThruster", parent = 3, snap = 5 },
+	}
+	if extra then
+		table.insert(made, { id = extra, parent = 1, snap = 1 })
+	end
+	return made
+end
+local free = MechStats.of(spinner("JunkHoverPad"))
+assert(free.push.z < 0 and free.spin < 0, "A forward thruster on the left spins it clockwise")
+local gripped = MechStats.of(spinner("JunkLeg"))
+assert(math.abs(gripped.spin) < math.abs(free.spin) / 2, "Legs resist spinning")
+assert(math.abs(MechStats.of(spinner("JunkHoverPad", "JunkHoverStabilizer")).spin) < math.abs(free.spin) / 2)
+local without = MechStats.of(spinner("JunkHoverPad"), { true, true, true, false })
+assert(without.push.z == 0 and without.spin == 0, "A lost thruster stops pushing")
+
+print("ok: thrusters, spinning, speed, weight, turning, lost movement parts and the load test mech")

@@ -18,14 +18,16 @@ RunService.Heartbeat:Connect(function(seconds)
 			continue
 		end
 		watch.sinceCheck += seconds
-		local topSpeed = mech:GetAttribute("Speed")
+		local topSpeed, push = mech:GetAttribute("Speed"), mech:GetAttribute("Push")
 		local root = mech.PrimaryPart
 		if watch.sinceCheck < CHECK_EVERY or not root or typeof(topSpeed) ~= "number" then
 			continue
 		end
+		-- Pilots can fire their thrusters at any time.
+		local boost = if typeof(push) == "Vector3" then push.Magnitude else 0
 		local moved = root.Position - watch.good.Position
 		local flat = Vector3.new(moved.X, 0, moved.Z).Magnitude
-		if SpeedLimit.allows(watch.allowance, flat, moved.Y, watch.sinceCheck, topSpeed) then
+		if SpeedLimit.allows(watch.allowance, flat, moved.Y, watch.sinceCheck, topSpeed + boost) then
 			watch.good = root.CFrame
 		else
 			mech:PivotTo(watch.good)
