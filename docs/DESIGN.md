@@ -584,16 +584,29 @@ When the crates exist in code, keep the odds in one table and add a test to `lun
 
 ### Store
 
+**The shop is a button on the screen, not a place in the hangar.** It opens one window with these tabs:
+
+| Tab | What it sells |
+| --- | --- |
+| Parts | Any specific part the player chooses |
+| Crates | Rustbox, Lockbox and Warden Crates for Scrap, Contraband and Kingpin Crates for Robux, each with an "Odds" button |
+| Black Market | The 10 discounted parts of the day |
+| Extras | Palettes, finishes and boosters |
+
+- The button shows in the hangar and the practice arenas. It is hidden during a match, from the moment the hangar door shuts.
+- The player's Scrap shows at the top of every tab.
+- The window has to work on a phone.
+
 **Scrap buys grades 1 to 6. Grades 7 to 12 cost Robux.** A player who wants one specific part of grade 7 or higher pays Robux for it. For grades 8 to 12 the price follows the crate odds, so a part with a 5% chance costs about 20 crates.
 
-**The Black Market** is a small shop in the hangar with 10 discounted parts that change every day:
+**The Black Market** is a shop tab with 10 discounted parts that change every day:
 
 | Slots | Grades | Price |
 | --- | --- | --- |
 | 5 | 1 to 6 | Scrap |
 | 5 | 7 to 12 | Robux |
 
-- The stock is the same for every player and changes at 00:00 UTC. The screen shows a countdown.
+- The stock is the same for every player and changes at 00:00 UTC. The tab shows a countdown.
 - Each part shows its normal price and today's price. The discount is always real, so a price is never raised first to make a sale look bigger. The suggested discount is 20% to 40%.
 - **Each player can buy each listed part only once per refresh.** The server remembers what a player bought until the stock changes, so rejoining or switching servers doesn't reset it.
 - Players can't pay to refresh the stock. Roblox counts a paid shop refresh as a paid random item.
