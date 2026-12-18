@@ -141,7 +141,6 @@ function Match.run(yard: Model, needed: number)
 		Scavenging.begin(yard, mechs)
 	end
 
-	-- Squads that go out in the same moment beat the same number of others.
 	local function payEveryone(winner: Player?)
 		for player, mech in fighters do
 			if player.Parent then

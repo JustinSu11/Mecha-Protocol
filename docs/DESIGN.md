@@ -307,7 +307,7 @@ Every part has a Power value. A mech's Power is the total of its parts and shows
 
 It changes only the reward, not the match score that decides who wins. The limits of 0.25 and 2 are starting guesses.
 
-**What a fight pays.** Scrap and XP each have their own formula with the same three parts: a base for fighting, a share of the match score, and a bonus for winning. Justin asked for this on 2026-12-18, modeled on how Star Wars Battlefront II and Delta Force pay. The numbers are starting values to tune in playtests.
+**What a fight pays.** Scrap and XP each have their own formula with the same three parts: a base for fighting, a share of the match score, and a bonus for winning. Justin asked for this on 2026-12-18, with Star Wars Battlefront II and Delta Force as examples. No exact formula for either game turned up, so this only borrows the idea of paying for performance. The numbers are starting values to tune in playtests.
 
 - **Scrap** = 400 + score / 2 + 700 for winning + the Scrap you still hold at the end
 - **XP** = 50 + score / 16 + 100 for winning
