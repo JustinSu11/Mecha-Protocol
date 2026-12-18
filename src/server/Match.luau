@@ -75,15 +75,12 @@ function Match.run(yard: Model, needed: number)
 	local fighters: { [Player]: Model } = {}
 	-- What each fighter launched with. Pilots who are out can save a new build before the match ends.
 	local launchedWith: { [Player]: BuildRules.Build } = {}
-	-- How many squads were out before each one that is out now.
-	local beaten: { [Player]: number } = {}
 	local launched = false
 	local failed = false
 
 	local function startBreak()
 		table.clear(fighters)
 		table.clear(launchedWith)
-		table.clear(beaten)
 		Fights.clear()
 		ArenaRotation.prepareBreak(yard)
 	end
@@ -144,30 +141,10 @@ function Match.run(yard: Model, needed: number)
 		Scavenging.begin(yard, mechs)
 	end
 
-	-- Squads that go out in the same moment beat the same number of others.
-	local function noteLosses()
-		local out = 0
-		local lost: { Player } = {}
-		for player, mech in fighters do
-			if beaten[player] then
-				out += 1
-			elseif Docks.piloted(player) ~= mech then
-				table.insert(lost, player)
-			end
-		end
-		for _, player in lost do
-			beaten[player] = out
-		end
-	end
-
 	local function payEveryone(winner: Player?)
-		local out = 0
-		for _ in beaten do
-			out += 1
-		end
 		for player, mech in fighters do
 			if player.Parent then
-				local payout = Fights.payout(mech, beaten[player] or out, player == winner)
+				local payout = Fights.payout(mech, player == winner)
 				local scrap = payout.scrap + Scavenging.held(mech)
 				PlayerData.earn(player, scrap, payout.xp)
 				player:SetAttribute("EarnedScrap", scrap)
@@ -221,9 +198,6 @@ function Match.run(yard: Model, needed: number)
 			end
 		end
 
-		if clock.phase == "Fight" then
-			noteLosses()
-		end
 		if failed then
 			failed = false
 			returnFighters()
@@ -243,7 +217,6 @@ function Match.run(yard: Model, needed: number)
 				launched = false
 				startFight()
 			elseif entered == "End" then
-				noteLosses()
 				payEveryone(announceWinner())
 				Scavenging.finish()
 				returnFighters()

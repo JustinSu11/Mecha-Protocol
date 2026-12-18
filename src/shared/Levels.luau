@@ -8,7 +8,7 @@ export type Reward = { id: string, count: number }
 -- The part of a save that levels change. `level` is the last level whose reward was given.
 export type Progress = { xp: number, level: number, owned: { [string]: number } }
 
--- Starting values. A usual fight pays about 200 XP, so the first level takes one fight.
+-- Starting values. A decent fight pays about 200 XP, so the first level takes one fight.
 local FIRST_COST = 200
 -- How much more each level takes than the one before.
 local COST_STEP = 50

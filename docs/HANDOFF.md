@@ -28,7 +28,7 @@ Thank you, 60 FPS with 32 mechs is far better than I hoped. Everything you repor
 - **HUD while building:** only the first line, with the countdown, shows while the builder is open.
 - **Headset:** spectators now wear your `ReplicatedStorage.Headset`. It should sit on the head for other players and go away on leaving the seat, dying or leaving the game.
 - **Crosshair:** your blocked reticle idea is in. While weapons are on, a white + shows where you aim, and it turns into a red x when no gun can reach that spot. Does it sit exactly where shots land, with a mouse and on a phone?
-- **Scrap amounts:** Justin asked for bigger numbers. Any damage now pays at least 400 Scrap, a usual fight about 800, and arena piles, repairs and crate prices are 8 times what they were. XP is the same. Does the HUD still fit the longer numbers?
+- **Scrap and XP:** Justin changed the pay again. Scrap is now 400 + score / 2 + 700 for a win, plus the Scrap still held. XP is 50 + score / 16 + 100 for a win. A score of 2,400 should show 1,600 Scrap and 200 XP, or 2,300 and 300 for the winner.
 - **Crate odds on phones:** each chance has its own row now, the window sizes itself from `AbsoluteContentSize`, and the Buy button comes after the last chance. Please repeat your 750x381 check with every free crate and type.
 - **Archive:** the board keeps the build a pilot launched with. A copy only works if the slot still holds the exact build the player saw. Uploading the same build under the same name again repairs the first upload. Uploading and removing return the new list. Please repeat your simulated tests.
 
