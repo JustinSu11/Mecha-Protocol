@@ -2,6 +2,7 @@
 -- The build archive and the weekly leaderboard, shared by every server through data stores.
 -- Each player has one record: their uploads, and the build that last earned them leaderboard score.
 local DataStoreService = game:GetService("DataStoreService")
+local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TextService = game:GetService("TextService")
@@ -15,11 +16,13 @@ export type Entry = {
 	owner: number,
 	ownerName: string,
 	slot: number,
+	id: string,
 	name: string,
 	build: BuildRules.Build,
 	copies: number,
 }
--- What the tablet shows for one leaderboard row. `archived` is the slot of the same build in the archive.
+-- What the tablet shows for one leaderboard row. `archived` is the slot of the same build in the archive, and `id` is
+-- the ID of that upload.
 export type Row = {
 	rank: number,
 	owner: number,
@@ -27,6 +30,7 @@ export type Row = {
 	score: number,
 	build: BuildRules.Build?,
 	archived: number?,
+	id: string?,
 	uploads: number,
 }
 export type Sort = "copies" | "newest"
@@ -167,6 +171,7 @@ function Showcase.uploads(owner: number): { Entry }
 			owner = owner,
 			ownerName = nameOf(owner),
 			slot = upload.slot,
+			id = upload.id,
 			name = upload.name,
 			build = upload.build,
 			copies = upload.copies,
@@ -236,6 +241,7 @@ function Showcase.upload(player: Player, rawName: string, build: BuildRules.Buil
 	local problem: string? = nil
 	local slot: number? = nil
 	local isNew = true
+	local id = HttpService:GenerateGUID(false)
 	update(player.UserId, function(person)
 		local earlier = Archive.existing(person.uploads, name, build)
 		isNew = earlier == nil
@@ -248,7 +254,7 @@ function Showcase.upload(player: Player, rawName: string, build: BuildRules.Buil
 			problem = `You already have {Archive.MAX_UPLOADS} uploads. Remove one first.`
 			return nil
 		end
-		table.insert(person.uploads, { slot = slot, name = name, build = build, copies = 0 })
+		table.insert(person.uploads, { slot = slot, id = id, name = name, build = build, copies = 0 })
 		return person
 	end)
 	if slot and not problem then
@@ -259,10 +265,10 @@ function Showcase.upload(player: Player, rawName: string, build: BuildRules.Buil
 	return problem
 end
 
--- Removes the upload the player saw, given by its name and build. If the slot holds a newer one, that one stays.
-function Showcase.remove(player: Player, slot: number, name: string, seen: BuildRules.Build)
+-- Removes the upload the player saw. If the slot holds a newer one, that one stays.
+function Showcase.remove(player: Player, slot: number, id: string)
 	update(player.UserId, function(person)
-		local upload = Archive.live(person.uploads, slot, seen, name)
+		local upload = Archive.live(person.uploads, slot, id)
 		local at = if upload then table.find(person.uploads, upload) else nil
 		if not at then
 			-- The list the player gets back should show what is stored now.
@@ -290,6 +296,7 @@ function Showcase.browse(sort: Sort): { Entry }
 				owner = ownerId,
 				ownerName = nameOf(ownerId),
 				slot = upload.slot,
+				id = upload.id,
 				name = upload.name,
 				build = upload.build,
 				copies = upload.copies,
@@ -300,11 +307,11 @@ function Showcase.browse(sort: Sort): { Entry }
 end
 
 -- Gives back an uploaded build to copy, and counts the copy unless it is the player's own.
--- `seen` is the build the player picked. Returns nothing if it was removed or replaced since.
-function Showcase.copy(player: Player, owner: number, slot: number, seen: BuildRules.Build): BuildRules.Build?
+-- `id` is the upload the player picked. Returns nothing if it was removed since.
+function Showcase.copy(player: Player, owner: number, slot: number, id: string): BuildRules.Build?
 	local found: BuildRules.Build? = nil
 	update(owner, function(person)
-		local stored = Archive.live(person.uploads, slot, seen)
+		local stored = Archive.live(person.uploads, slot, id)
 		found = stored and stored.build
 		if not stored or owner == player.UserId then
 			-- Other players on this server should see what is stored now.
@@ -342,10 +349,10 @@ function Showcase.board(): { Row }
 		end
 		local person = personOf(owner)
 		local shown = if person.week == week then person.shown else nil
-		local archived: number? = nil
+		local archived: number?, id: string? = nil, nil
 		for _, upload in person.uploads do
 			if shown and Archive.same(upload.build, shown) then
-				archived = upload.slot
+				archived, id = upload.slot, upload.id
 			end
 		end
 		table.insert(rows, {
@@ -355,6 +362,7 @@ function Showcase.board(): { Row }
 			score = item.value,
 			build = shown,
 			archived = archived,
+			id = id,
 			uploads = #person.uploads,
 		})
 	end

@@ -1,7 +1,7 @@
 --!strict
 -- The tablet asks for the leaderboard and the archive, and to upload, remove or copy builds.
--- Uploads use the player's saved build, and copies come from the archive. The build a client sends with a
--- copy or removal only says which one it saw.
+-- Uploads use the player's saved build, and copies come from the archive. The ID a client sends with a
+-- copy or removal only says which upload it saw.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Archive = require(ReplicatedStorage.Shared.Archive)
@@ -90,17 +90,17 @@ function Tablet.start()
 						answer = Showcase.uploads(player.UserId)
 					end
 				end
-			elseif action == "remove" and type(a) == "number" and isSlot(a) and type(b) == "string" then
-				local seen = BuildRules.read(c)
-				if seen then
-					Showcase.remove(player, a, b, seen)
+			elseif action == "remove" and type(a) == "number" and isSlot(a) then
+				local id = Archive.readId(b)
+				if id then
+					Showcase.remove(player, a, id)
 					answer = Showcase.uploads(player.UserId)
 				else
 					problem = "That isn't a request"
 				end
 			elseif action == "copy" and type(a) == "number" and type(b) == "number" and isUserId(a) and isSlot(b) then
-				local seen = BuildRules.read(c)
-				answer = if seen then Showcase.copy(player, a, b, seen) else nil
+				local id = Archive.readId(c)
+				answer = if id then Showcase.copy(player, a, b, id) else nil
 				if not answer then
 					problem = "That build isn't in the archive anymore"
 				end
