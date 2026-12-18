@@ -11,6 +11,7 @@ local Fusing = require(ReplicatedStorage.Shared.Fusing)
 local Levels = require(ReplicatedStorage.Shared.Levels)
 local PartPrices = require(ReplicatedStorage.Shared.PartPrices)
 local SaveRecord = require(ReplicatedStorage.Shared.SaveRecord)
+local WeeklyRewards = require(ReplicatedStorage.Shared.WeeklyRewards)
 local CrateDrops = require(script.Parent.CrateDrops)
 
 local PlayerData = {}
@@ -127,6 +128,21 @@ function PlayerData.recordFeats(player: Player, match: Achievements.Match): { st
 	local new = Achievements.claim(save)
 	publish(player, save)
 	return new
+end
+
+-- Settles one leaderboard week, with a reward if the player earned one. Returns false if it was settled before.
+-- The week and the crates are in the same save, so one is never stored without the other.
+function PlayerData.payWeek(player: Player, week: number, reward: WeeklyRewards.Reward?): boolean
+	local save = saves[player]
+	if not save or week <= save.paidWeek then
+		return false
+	end
+	save.paidWeek = week
+	if reward then
+		save.crates[reward.crate] = (save.crates[reward.crate] or 0) + reward.count
+		publish(player, save)
+	end
+	return true
 end
 
 -- Maps each part that no saved build needs to how many the player could give up.

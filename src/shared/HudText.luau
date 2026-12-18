@@ -28,6 +28,8 @@ export type State = {
 	bank: number,
 	-- All the XP they ever earned.
 	xp: number,
+	-- A weekly leaderboard reward they just got. Empty without one.
+	news: string,
 }
 
 local function clock(seconds: number): string
@@ -59,6 +61,9 @@ function HudText.format(state: State): string
 		.. (if state.isReady then "Your squad is ready" else "Your squad is not ready")
 	if state.mates ~= "" then
 		squads ..= `\nSquad: you, {state.mates}`
+	end
+	if state.news ~= "" then
+		squads ..= `\n{state.news}`
 	end
 	if state.phase == "Break" then
 		return `Next match in {time}\n{squads}\nYour Scrap: {state.bank}\n{progress(state.xp)}`
