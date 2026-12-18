@@ -122,11 +122,15 @@ local function leg(x: number, pieces: number)
 	}
 end
 
+-- Whose mech the next one is. This player is 1, and other players' mechs move unevenly on this screen.
+local pilot = "1"
+
 -- `sides` is where each leg is, in studs to the right of the middle.
 local function mechWith(pieces: number, sides: { number }?, heft: number?)
 	local bounce = motor()
 	local root = {
 		CFrame = CFrame.new(0, HEIGHT + CLEARANCE, 0),
+		Position = Vector3.new(0, HEIGHT + CLEARANCE, 0),
 		AssemblyLinearVelocity = Vector3.zero,
 		AssemblyAngularVelocity = Vector3.zero,
 		Anchored = false,
@@ -140,7 +144,7 @@ local function mechWith(pieces: number, sides: { number }?, heft: number?)
 		table.insert(legs, leg(side, pieces))
 	end
 	local mech = {
-		Name = "1",
+		Name = pilot,
 		GetChildren = function()
 			return legs
 		end,
@@ -153,11 +157,14 @@ end
 
 -- Moves the mech for `seconds` at a velocity seen from itself and a turn rate. Calls `each` after every frame.
 local function run(mech, root, legs, seconds: number, velocity, turn: number, each: (() -> ())?)
-	for _ = 1, math.round(seconds / FRAME) do
+	for frame = 1, math.round(seconds / FRAME) do
+		-- The same distance every four frames, but not in each one.
+		local share = if pilot == "1" then 1 else ({ 0, 1.7, 0.3, 2 })[(frame - 1) % 4 + 1]
 		local world = root.CFrame:VectorToWorldSpace(velocity)
 		root.AssemblyLinearVelocity = world
 		root.AssemblyAngularVelocity = Vector3.new(0, turn, 0)
-		root.CFrame = CFrame.new(world * FRAME) * root.CFrame * CFrame.Angles(0, turn * FRAME, 0)
+		root.CFrame = CFrame.new(world * FRAME * share) * root.CFrame * CFrame.Angles(0, turn * FRAME, 0)
+		root.Position = root.CFrame.Position
 		for _, block in legs do
 			block.CFrame = root.CFrame * block.offset
 		end
@@ -305,6 +312,15 @@ end
 -- A slow mech takes the same slow steps, only shorter and softer.
 local slow = walk(3, Vector3.new(0, 0, -8), 0)
 assert(slow.slip < 0.5 and slow.lift < ahead.lift * 0.6 and stomps[1].force < 0.6, "A slow mech should shuffle")
+
+-- Another player's mech moves in uneven jumps, and its feet still stand where they land.
+pilot = "2"
+for name, way in { ahead = Vector3.new(0, 0, -60), sideways = Vector3.new(40, 0, 0) } do
+	local seen = walk(3, way, 0)
+	assert(seen.slip < 0.5, `A planted foot of another player's mech slid {seen.slip} studs while walking {name}`)
+	assert(#seen.every >= 2 and seen.gap < 1.5, `Another player's mech should walk whole {name}`)
+end
+pilot = "1"
 
 -- A mech on one leg bounces and nods too.
 local hopping = walk(3, Vector3.new(0, 0, -60), 0, { 0 })
