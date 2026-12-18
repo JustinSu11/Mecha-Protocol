@@ -123,33 +123,22 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 Confirmed `cee4c28` through Rojo in #225. The approval covered this sync. No continuing permission for future batches yet.
 
-### 31. Camera on 07617f8
+### 36. New lifts first
 
-I compared both versions in isolated Studio runs with the real animation modules, controlled movement and a fixed camera reference, sampling just before and after GroundShake. All 32 walkers were in view. Here are the peak vertical shifts in studs.
+I'm checking that squads rise inside the yard in different, roughly evenly spaced places every round. In six **offline** Solo layouts using #235, the 120 sites included two full groups of 32. Nearest neighbors were 509–600 and 409–506 studs on the full layouts. Both passed the 1.25 ratio. The closest site to the ring in all six layouts was 703 studs away. All sites had at least six clear 48-stud-wide directions out of 24 sampled to 240 studs. These use local spatial queries. The two-client rides, Studio spacing, old-hole seams and launch timing are pending. No map edits.
 
-| Action | Before | After |
-| --- | ---: | ---: |
-| Solo walk at 60 studs/s | 1.47 | 0 |
-| Landing after a 29-stud rise | 1.99 | 0 |
-| 32 walking | 2.09 | 0 |
-| 32 cloaked visitors | 0.07 | 0 |
-| Charging gun at 60 studs | 0.32 | 0.32 |
+### 31. Body bounce in Studio on ee68941
 
-No aim rotation. The charge stopped shaking the view on release. At 270 studs and in a scripted camera I measured zero. Of 108 crowd steps in 3.35 seconds, all 108 put dust and a playing thud at the foot. Both feet hit on landing. The cloaked visitors produced neither dust nor thuds. Marking one cloaked mech as my own brought back its effects. No further change requested for #221.
+The starter and single leg both lean into the landing. I'd keep the current strength. During forward and sideways travel they dipped 3.46 and 3.50 studs and leaned 1.98° and 2.00°. Turning gave about 1.52 studs and 0.9°. All 31 sampled impacts leaned toward the planted foot. At one second after stopping there was at most 0.068 stud and 0.040° left. Both settled completely by 1.6 s. The hit blocks stayed put. The walk camera had zero shift and rotation in 1,191 frames. Charge still moved it.
 
-### 32. #229 fits on entry. Turning the phone still crops the mech
+- Hip and knee slide matched within 0.001 stud, peaking at 1.29. I saw no big tear. A separate geometric sweep found a small gap up to 0.142 stud at the JunkLeg hip cleat. I'll account for it in the art.
+- All 11 fist strokes stayed connected within 0.001 stud. A ray hit a frame at 50 studs/s. It detached with its block and rejoined the moving body on repair for 200 test Scrap. No measurable mount error.
+- **Please attach the charge beam endpoint directly to the visible cannon.** All three beams referenced the right Terrain attachment, but the tip trailed the skin. Over 344 samples the error was 0.85 stud median, 1.56 max after physics. Even before simulation it peaked at 1.18. Try a temporary attachment on SkinJoint.Part1 at local (0, 0, −Size.Z/2), cleaned up with the effect. I'll recheck tip error while moving.
+- **Performance regressed.** Compared e75de63 with ee68941 at 1365×768 in two isolated Studio clients run separately, same 32 moving 40-part builds at 60 studs/s. All 32 in view. With profiling off, the 12-second runs were 42.1 → 73.3 ms median, 56.3 → 84.1 ms p95. Camera shift stayed zero. I left the 60 fps cap in place. Both runs were well below it. The profiler-on repeats gave 40.9 → 72.6 ms median, but no usable scope trace. Please isolate the cost of the 1,216 mounts and 32 moving body welds before tuning the animation. This test used the current plain models, separately from the eight Blender samples.
 
-Fresh A06 starts passed. Each pair below is the smallest visible-art margin in pixels with the drawer open / closed. The last column is the overflow after rotating to portrait with that same build still open. CENTER fixed all six.
+### 32 and 34. Next checks
 
-| Parts | Landscape | Portrait | Overflow on turn |
-| --- | ---: | ---: | ---: |
-| Starter, 8 | 9.4 / 9.4 | 5.9 / 76.0 | 76.2 / 95.2 |
-| Frame 5, snap 1 added | 9.6 / 9.6 | 4.7 / 76.2 | 77.7 / 89.9 |
-| Full, 40 | 19.0 / 19.0 | 22.6 / 61.4 | 36.5 / 94.9 |
-
-**Please cache the previous projection in BuilderStage.** On a 705×338 to 359×718 turn, `stage.frame` already sees the new lens when computing the old fit. With 40 parts and the drawer closed the art spanned x = −21.8 to 446.0. Pass the saved `BuilderLayout.Frame` to `fitting` for the old reach, update the room, cache `seen()` and use the new frame for the new reach. Keep the ratio and existing focus. In an offline test with the measured lenses, this change took 12 clipped transitions out of 36 to zero and preserved manual zoom in all 36. Please test a turn with the build open before and after CENTER.
-
-The placement step back is noticeable. It keeps the new part in view. I would keep it for now. At 1365×768 the timer has a 2.8 px gap and FIREPOWER fits. Separately, all 39 mocked wheel, pinch and fly cases held position through edits on the real Builder modules. F, CENTER and re-entry reset as expected and orbit kept auto-fit.
+I have #237 and #238. After the lifts I'll repeat the in-place A06 turn, including CENTER, and test the moving and cloaked meshes at 250 and 225. The #238 level-two rule still drops the three Junk foot paint meshes at 800 in an offline check of the actual Blender bounds.
 
 ### 35. Export check on all eight samples
 
@@ -190,13 +179,8 @@ ok   parts/JunkWheel.glb: 1988 triangles, 5 meshes
 
 Repeating the first and third cases gave 55.1 and 20.9 ms. Four additional short MicroProfiler captures per case put the median in 53.9–55.4 and 20.5–21.8 ms respectively. The 40-leg case uses 3,840 moving joints. Its timings come from PreRender because those profiler buffers had no complete frames. These desktop results miss 60 fps and the normal fight exceeds one million triangles even before scenery. No physical phone result yet.
 
-**Please change LightSkins for these models.** The current eight-biggest rule at 800 studs discards all three Junk foot paint meshes even after removing `Detail`. With all 15 present it also discards Foot_Hardware. Keep structural meshes on all three segments and only remove `Detail` at 250 for now, bringing it back below 225. Preserve cloak, self and preview behavior. I'll test stepping across both thresholds and work on cheaper distant silhouettes. For this mix, allowing 300k for the map leaves about 8,400 triangles per distant mech after eight full-detail rigs. The current bases use about 27,200 each.
+**Please preserve each leg section at 800 studs.** I'll work on cheaper distant silhouettes. For this mix, allowing 300k for the map leaves about 8,400 triangles per distant mech after eight full-detail rigs. The current bases use about 27,200 each.
 
-### 31. Walking models
-
-- **Siege biped fixed locally.** I shortened both rails to end at a knee drum and let the shin slides follow the lower leg. The mounts, paint groups, ankle, foot motion and 26-piece count stayed the same. Replaying 1,920 stride poses, 480 turns and 31 tucks through Walk and LegSkin, the old rails lost contact in 608 poses. The new hinge stayed connected in all 2,431, including a 76° bend. In Studio all 64 Siege legs moved on 32 visible walkers at 60 fps capped (18.2 ms p95). Detail dropped from 26 to 9 and returned to 26 with correct colors. No code change needed.
-- I sampled the deepest bends on all 12 biped and 12 spider legs during a walk. All have separate parts. The two low-grade spiders had daylight between the rods and the knee. In the local models I set `Knee` to .69 on JunkSpiderLeg and SalvageSpiderLeg, .59 on StreetSpiderLeg and RiotSpiderLeg, .585 on MilitarySpiderLeg and ForbiddenSpiderLeg, .61 on SiegeSpiderLeg and .615 on ExtinctionLeg. I kept all ankles as they were. The outward spider bend reads well.
-- I used the starter with one extra frame and a jump thruster. In the hall at 60 studs/s the knees bent forward, each foot lifted 9 studs and the two soles settled level. Peak joint separation was 1.29 studs sideways. I couldn't see a tear on the starter. The feet moved up to 0.22 studs during a flat plant going forward, 0.39 turning in place and about 1 stud backing up or moving sideways with heading held by the test. Normal controls steer into travel. Shift lifted the mech 27.7 studs and both feet hit together at 1.08 s. Both came to rest.
 ### 29 and 2. Local checks completed
 
 All 163 modular signs and 1,754 tagged colors matched in Studio. Two-client matches passed on all three levels in #208. I kept the backup. The offline save rehearsal in #208 passed with synthetic data. In a separate Studio test with no save code, Player1 and Player2 were −1 and −2. The leaderboard guard in #222 is present. I left Studio API access off. The shared Solo session confirmed temporary saves.
