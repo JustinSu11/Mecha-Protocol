@@ -54,6 +54,18 @@ export type Bar = { frame: Frame, fill: Frame, set: (share: number, color: Color
 -- One line in a list: a colored edge, a name, a quieter line under it and a number at the right.
 export type Row = { button: TextButton, stripe: Frame, title: TextLabel, detail: TextLabel, value: TextLabel }
 export type Window = { frame: Frame, header: Frame, title: TextLabel, close: TextButton, body: Frame }
+-- A card for one thing in the shop: a 3D window, a name, a quieter line, a tag in the corner and a price strip.
+export type Item = {
+	button: TextButton,
+	stripe: Frame,
+	view: ViewportFrame,
+	tag: TextLabel,
+	name: TextLabel,
+	detail: TextLabel,
+	price: TextLabel,
+}
+-- One of a part's numbers: its name, a bar and the number.
+export type Stat = { frame: Frame, name: TextLabel, bar: Bar, value: TextLabel }
 
 local ROW_HEIGHT, STACKED_HEIGHT = 52, 72
 local VALUE_WIDTH = 112
@@ -61,6 +73,8 @@ local DETAIL_LINE = 18
 local HEADER_HEIGHT = 44
 local TAPE_HEIGHT = 4
 local CHIP_HEIGHT, CHIP_GAP = 34, 6
+-- A shop card: how tall it is, how wide it is at least, the gap between two, and how tall its 3D window is.
+local ITEM_HEIGHT, ITEM_WIDTH, ITEM_GAP, ITEM_VIEW = 184, 140, 8, 100
 -- How far apart the black stripes of the hazard tape are, how thick they are, in pixels, and how far they lean.
 local STRIPE_EVERY, STRIPE_WIDTH, STRIPE_LEAN = 20, 9, 35
 
@@ -430,6 +444,128 @@ function Ui.window(parent: Instance, name: string): Window
 	body.BackgroundTransparency = 1
 	body.Parent = frame
 	return { frame = frame, header = header, title = title, close = close, body = body }
+end
+
+-- A 3D window on a dark plate, lit from the upper left like the hangar's work lamps. PartPreview fills it.
+function Ui.view(parent: Instance): ViewportFrame
+	local view = Instance.new("ViewportFrame")
+	view.BackgroundColor3 = Ui.colors.ink
+	view.BorderSizePixel = 0
+	view.Ambient = Color3.fromRGB(170, 170, 170)
+	view.LightColor = Color3.fromRGB(255, 244, 230)
+	view.LightDirection = Vector3.new(-1, -1.5, -1)
+	view.Parent = parent
+	return view
+end
+
+-- A grid of shop cards that is as tall as its cards. As many fit on a line as the width allows, and at least two.
+function Ui.cards(parent: Instance, order: number): Frame
+	local grid = Instance.new("Frame")
+	grid.Size = UDim2.new(1, 0, 0, ITEM_HEIGHT)
+	grid.BackgroundTransparency = 1
+	grid.LayoutOrder = order
+	local layout = Instance.new("UIGridLayout")
+	layout.CellPadding = UDim2.fromOffset(ITEM_GAP, ITEM_GAP)
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Parent = grid
+	local function fit()
+		local width = grid.AbsoluteSize.X
+		local columns = GridFit.columns(width, ITEM_WIDTH, ITEM_GAP)
+		layout.CellSize = UDim2.fromOffset(GridFit.cell(width, columns, ITEM_GAP), ITEM_HEIGHT)
+	end
+	grid:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+		grid.Size = UDim2.new(1, 0, 0, layout.AbsoluteContentSize.Y)
+	end)
+	grid.Parent = parent
+	fit()
+	return grid
+end
+
+-- One card for a grid from Ui.cards. The tag stays hidden until a screen gives it words.
+function Ui.item(parent: Instance, order: number): Item
+	local button = Instance.new("TextButton")
+	button.BackgroundColor3 = Ui.colors.plate
+	button.BorderSizePixel = 0
+	button.Text = ""
+	button.LayoutOrder = order
+	button.ClipsDescendants = true
+	Ui.stroke(button)
+	local view = Ui.view(button)
+	view.Position = UDim2.fromOffset(6, 9)
+	view.Size = UDim2.new(1, -12, 0, ITEM_VIEW)
+	local stripe = Instance.new("Frame")
+	stripe.Size = UDim2.new(1, 0, 0, 3)
+	stripe.BackgroundColor3 = Ui.colors.line
+	stripe.BorderSizePixel = 0
+	stripe.Parent = button
+	local tag = Ui.label(button, "", 13, Ui.fonts.number)
+	tag.AnchorPoint = Vector2.new(1, 0)
+	tag.Position = UDim2.new(1, -6, 0, 9)
+	tag.Size = UDim2.fromOffset(58, 20)
+	tag.BackgroundTransparency = 0
+	tag.BackgroundColor3 = Ui.colors.hazard
+	tag.TextColor3 = Ui.colors.ink
+	tag.TextWrapped = false
+	tag.TextXAlignment = Enum.TextXAlignment.Center
+	tag.Visible = false
+	local name = Ui.label(button, "", 16, Ui.fonts.title)
+	name.Position = UDim2.fromOffset(8, ITEM_VIEW + 13)
+	name.Size = UDim2.new(1, -14, 0, 20)
+	name.TextWrapped = false
+	name.TextTruncate = Enum.TextTruncate.AtEnd
+	local detail = Ui.label(button, "", 13)
+	detail.Position = UDim2.fromOffset(8, ITEM_VIEW + 33)
+	detail.Size = UDim2.new(1, -14, 0, 16)
+	detail.TextColor3 = Ui.colors.dim
+	detail.TextWrapped = false
+	detail.TextTruncate = Enum.TextTruncate.AtEnd
+	local price = Ui.label(button, "", 15, Ui.fonts.number)
+	price.AnchorPoint = Vector2.new(0, 1)
+	price.Position = UDim2.fromScale(0, 1)
+	price.Size = UDim2.new(1, 0, 0, 28)
+	price.BackgroundTransparency = 0
+	price.BackgroundColor3 = Ui.colors.ink
+	price.TextColor3 = Ui.colors.scrap
+	price.TextWrapped = false
+	price.TextXAlignment = Enum.TextXAlignment.Center
+	price.RichText = true
+	button.Parent = parent
+	return { button = button, stripe = stripe, view = view, tag = tag, name = name, detail = detail, price = price }
+end
+
+-- Shows a card as picked, or back to normal.
+function Ui.pickItem(item: Item, picked: boolean)
+	item.button.BackgroundColor3 = if picked then Color3.fromRGB(84, 52, 30) else Ui.colors.plate
+	local stroke = item.button:FindFirstChildOfClass("UIStroke")
+	if stroke then
+		stroke.Color = if picked then Ui.colors.rust else Ui.colors.line
+	end
+end
+
+-- One line with a name, a bar and a number, as wide as its parent.
+function Ui.stat(parent: Instance, order: number): Stat
+	local frame = Instance.new("Frame")
+	frame.Size = UDim2.new(1, 0, 0, 20)
+	frame.BackgroundTransparency = 1
+	frame.LayoutOrder = order
+	local name = Ui.label(frame, "", 13, Ui.fonts.strong)
+	name.Size = UDim2.new(0, 84, 1, 0)
+	name.TextColor3 = Ui.colors.dim
+	name.TextWrapped = false
+	name.TextTruncate = Enum.TextTruncate.AtEnd
+	local bar = Ui.bar(frame, Ui.colors.rust)
+	bar.frame.AnchorPoint = Vector2.new(0, 0.5)
+	bar.frame.Position = UDim2.new(0, 90, 0.5, 0)
+	bar.frame.Size = UDim2.new(1, -156, 0, 8)
+	local value = Ui.label(frame, "", 13, Ui.fonts.number)
+	value.AnchorPoint = Vector2.new(1, 0)
+	value.Position = UDim2.fromScale(1, 0)
+	value.Size = UDim2.new(0, 60, 1, 0)
+	value.TextWrapped = false
+	value.TextXAlignment = Enum.TextXAlignment.Right
+	frame.Parent = parent
+	return { frame = frame, name = name, bar = bar, value = value }
 end
 
 -- A quick grow when something appears, so opening a window feels like a hatch, not a cut.
