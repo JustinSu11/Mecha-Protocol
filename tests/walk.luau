@@ -84,11 +84,10 @@ local function weld()
 	}
 end
 
--- Roblox shows a motor's new place one frame later. `shown` is where the body is on the screen.
+-- The body and the legs reach the screen in the same frame, measured in Studio.
 local function motor()
 	return {
 		Transform = CFrame.identity,
-		shown = CFrame.identity,
 		IsA = function(_, class: string)
 			return class == "Motor6D"
 		end,
@@ -162,7 +161,6 @@ local function run(mech, root, legs, seconds: number, velocity, turn: number, ea
 		for _, block in legs do
 			block.CFrame = root.CFrame * block.offset
 		end
-		root.bounce.shown = root.bounce.Transform
 		animate(mech, root, FRAME)
 		if each then
 			each()
@@ -232,7 +230,7 @@ local function walk(pieces: number, velocity, turn: number, sides: { number }?):
 			local toes, heel = foot * Vector3.new(0, -HALF, -LONG), foot * Vector3.new(0, -HALF, LONG)
 			seen.heelFirst = seen.heelFirst and toes.Y > heel.Y + 1
 		end
-		local body = root.bounce.shown
+		local body = root.bounce.Transform
 		local top = body * Vector3.new(0, 30, 0)
 		seen.drop, seen.rise = math.max(seen.drop, -body.Position.Y), math.max(seen.rise, body.Position.Y)
 		seen.left, seen.right, seen.nod =
