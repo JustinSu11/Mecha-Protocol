@@ -96,7 +96,9 @@ function Rotation.prepareBreak(yard: Model)
 	end
 	local sky = current:GetAttribute("Sky")
 	assert(typeof(sky) == "string", "Missing current sky name")
-	local plan = Plan.nextLayout(names(modules), names(skies), previous, sky)
+	local slotSize = yard:GetAttribute("SlotSize")
+	assert(typeof(slotSize) == "number", "Missing SoloYard.SlotSize")
+	local plan = Plan.nextLayout(names(modules), names(skies), previous, sky, slotSize)
 	local layout = Instance.new("Model")
 	layout.Name = "Layout"
 	layout:SetAttribute("Sky", plan.sky)

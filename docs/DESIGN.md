@@ -65,7 +65,7 @@ The target is about 32 players per server. Trio has 33 so that every squad can b
 - **One life:** a destroyed mech is out until the next match. Its pilot dies with it and wakes up as a new clone in the hangar. Squadmates fight on.
 - **Squadmates:** no damage between them, from weapons or collisions.
 - **Teaming in solo:** only one player can win, and only damage you deal scores, so two players who refuse to fight each other fall behind if time runs out.
-- **Arena:** a scrapyard in the center of the ring, with a new layout every match, small enough that squads meet within about 20 seconds of leaving their airlocks. See [The arena](#the-arena).
+- **Arena:** a wide scrapyard in the center of the ring with a new layout every match. Squads leave under cover before they can see another exit. Measure first contact with actual mechs during playtests. See [The arena](#the-arena).
 
 ### The hangar ring
 
@@ -150,7 +150,7 @@ The arena is a scrapyard wasteland inside the hangar ring. Scrap is everywhere, 
 
 **How a map is built**
 
-1. The arena floor has 16 slots in a 4 by 4 grid, each about 250 studs square. The curved space between the grid and the ring is open ground with low scrap.
+1. The center has 16 slots in a 4 by 4 grid. Each slot is 800 studs square in the current Solo map. Read the width from the yard's `SlotSize` attribute. The fixed outer belt has rolling ground, salvage piles, covered launch routes and a continuous flanking route.
 2. During the break, the server picks a module and a rotation for each slot, then picks a sky. It avoids repeating the last match's sky or putting the same module in the same slot twice in a row.
 3. The new map is in place before the launch. The arena is closed during the break, so nobody sees the swap.
 
@@ -172,7 +172,8 @@ Twelve modules in four rotations already give far more layouts than anyone will 
 **Rules for every module**
 
 - **It fits any slot in any rotation.** Nothing sticks out past the slot.
-- **Its outer 70 studs stay passable,** with only low scrap that mechs can walk over. Two neighbors then always form a lane about 140 studs wide, so the largest mech can get through any layout.
+- **Its outer 70 studs stay passable,** with only low scrap that mechs can walk over. Two neighbors always leave at least 140 studs for the largest mech. Keep this clearance at the edges and vary the elevation inside each slot.
+- **Give the ground height.** Use climbable scrap mounds, hills, broken mechs and ruined industrial buildings. Provide multiple approaches to high ground and leave room to drive around cover. Keep a mix of ridges and lower fighting spaces in every roll.
 - **No dead ends and nothing closed off.** Every space a mech can enter has at least two ways out, and the second is at least as wide as the first. Pits have ramps on two or more sides. This has to hold in every rotation and next to any other module.
 - **It marks its own Scrap spots.** The server spreads the same total amount of Scrap every match, with more in the four center slots.
 - **It is built from solid, anchored models,** not piles of loose parts. Only mechs and the pieces that break off them move.
@@ -197,7 +198,8 @@ Skies change the mood, not the fairness. Haze never hides a mech at fighting dis
 
 - **The hangar ring** walls in the arena, with guard towers and floodlights on top. Airlocks are evenly spaced around it, one per squad.
 - **Look:** rust and grime, with dull surroundings so painted mechs stand out.
-- **Size:** all three levels use the same size ring. Solo sets that size, because 32 airlocks have to fit around it. With mechs up to 120 studs wide and about 140 studs per airlock, the arena is roughly 1,400 studs across. See [Scale](#scale).
+- **Size:** all three levels use the same ring. The Solo arena spans 6,400 studs between opposite wall faces. Each of the 32 airlocks has a 136-stud opening for a mech up to 120 studs wide. See [Scale](#scale).
+- **Airlock spacing:** leave at least two full opening widths of clear wall between the nearest edges of adjacent openings. Solo leaves about 492 studs, above the 272-stud minimum. Measure the edge gap and check sightlines between every pair of launch zones whenever the ring changes.
 
 Slot and lane sizes are starting guesses to check in milestone 1.
 
@@ -227,7 +229,7 @@ Mechs tower over pilots the way giant robots do in Power Rangers. A pilot standi
 - **The hangar is built for both sizes.** Every dock fits the largest mech.
 - **The piloting rig is on the ground floor of the dock,** and so are the builder controls. Players never need stairs, lifts or catwalks to pilot or build.
 - **Every dock has catwalks around the mech.** They are optional, for getting a close look at the upper parts and showing off the size.
-- **Getting around on foot:** at this size the ring takes a pilot about 5 minutes to walk around. Pilots need trams or quick travel between docks, the spectator area, the practice arena and the elevator.
+- **Getting around on foot:** pilots need trams or quick travel between docks, the spectator area, the practice arena and the elevator. The wider ring makes a full lap on foot impractical.
 - **It has to feel heavy.** Slow, weighty steps, ground shake and deep sound sell the size more than extra height does.
 - **Numbers to redo:** mech speeds, weapon ranges and the collision damage numbers were written before the size was set. Milestone 1 retunes them at full scale.
 
