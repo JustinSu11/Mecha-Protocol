@@ -31,6 +31,8 @@ local kills: { Achievements.Kill } = {
 Achievements.count(feats, match(320.7, kills, true))
 Achievements.count(feats, match(100, {}, false))
 assert(feats.Fights == 2 and feats.Damage == 420 and feats.Wins == 1 and feats.Kills == 3)
+Achievements.count(feats, match(90, { { targetPower = 100, means = "Punch" } }, false))
+assert(feats.PunchKills == 1 and feats.Kills == 4 and feats.Fights == 3)
 assert(feats.ShotKills == 1 and feats.RamKills == 1 and feats.BladeKills == 1 and feats.GiantKills == 1)
 
 -- Each reward is given once, at its goal and not before.

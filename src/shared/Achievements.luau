@@ -6,7 +6,7 @@ local Parts = require("./Parts")
 local Achievements = {}
 
 -- How a mech dealt the last hit. Blades count apart from other rams.
-export type Means = "Shot" | "Ram" | "Blade"
+export type Means = "Shot" | "Ram" | "Blade" | "Punch"
 export type Kill = { targetPower: number, means: Means }
 export type Match = { power: number, damage: number, kills: { Kill }, won: boolean }
 -- `feat` is what is counted. `part` and `crate` hold IDs, and each achievement has one of them.
@@ -28,6 +28,7 @@ local feats: { [string]: string } = {
 	ShotKills = "mechs destroyed with guns",
 	RamKills = "mechs destroyed by ramming",
 	BladeKills = "mechs destroyed with blades",
+	PunchKills = "mechs destroyed with fists",
 	GiantKills = `mechs with {GIANT} times your Power destroyed`,
 	Wins = "matches won",
 	Fights = "matches with damage dealt",
@@ -45,6 +46,7 @@ local list: { Achievement } = {
 	{ id = "RamKills10", name = "Fender Bender", feat = "RamKills", goal = 10, part = "StreetRamPlate" },
 	{ id = "RamKills100", name = "Battering Ram", feat = "RamKills", goal = 100, part = "MilitaryRamPlate" },
 	{ id = "BladeKills100", name = "Chop Shop", feat = "BladeKills", goal = 100, part = "MilitaryBlade" },
+	{ id = "PunchKills10", name = "Knuckle Sandwich", feat = "PunchKills", goal = 10, part = "StreetFist" },
 	{ id = "GiantKills10", name = "Giant Slayer", feat = "GiantKills", goal = 10, part = "MilitaryThruster" },
 	{ id = "Wins1", name = "Last One Standing", feat = "Wins", goal = 1, part = "StreetCpu" },
 	{ id = "Wins10", name = "Cell Block Champion", feat = "Wins", goal = 10, part = "MilitaryCpu" },

@@ -9,8 +9,8 @@ export type Face = "Top" | "Bottom" | "Left" | "Right" | "Front" | "Back"
 -- `shift` moves the point sideways from the middle of the face, from -1 (left edge) to 1 (right edge).
 export type Point = { face: Face, shift: number }
 export type Kind = "Cpu" | "Structure" | "Movement" | "Joint" | "Arm" | "Weapon" | "Utility"
--- Damage for each shot, seconds between shots, and range in studs.
-export type Gun = { damage: number, cooldown: number, range: number }
+-- Damage for each shot, seconds between shots, and range in studs. A `punch` only swings when a mech is in range.
+export type Gun = { damage: number, cooldown: number, range: number, punch: boolean? }
 export type Part = {
 	name: string,
 	kind: Kind,
@@ -248,6 +248,7 @@ local list: { [string]: Part } = {
 		health = 350,
 		weight = 30,
 		size = { 16, 16, 16 },
+		gun = { damage = 120, cooldown = 1, range = 70, punch = true },
 		mount = "Back",
 		snaps = {},
 	},
