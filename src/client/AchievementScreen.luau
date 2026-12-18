@@ -29,7 +29,8 @@ function AchievementScreen.start()
 		bar.frame.Size = UDim2.new(1, -22, 0, 8)
 		local reward = Ui.label(row.button, `Gives: {Achievements.describe(item)}`, 14, Ui.fonts.strong)
 		reward.Position = UDim2.fromOffset(12, 47)
-		reward.Size = UDim2.new(1, -22, 0, 18)
+		-- Stops short of the percentage at the right.
+		reward.Size = UDim2.new(1, -140, 0, 18)
 		reward.TextColor3 = Ui.colors.scrap
 		reward.TextWrapped = false
 		reward.TextTruncate = Enum.TextTruncate.AtEnd
