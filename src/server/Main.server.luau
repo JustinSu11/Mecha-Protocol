@@ -21,6 +21,7 @@ if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
 		require(script.Parent.Practice).start(yard, Docks.piloted)
 		require(script.Parent.Spectators).start(yard)
 		require(script.Parent.Remotes.Watch).start()
+		require(script.Parent.RandomItemPolicy).start()
 		require(script.Parent.Remotes.CrateOpening).start()
 		require(script.Parent.Remotes.Rig).start()
 		require(script.Parent.Remotes.Mend).start()

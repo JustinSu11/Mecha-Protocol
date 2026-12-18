@@ -1,9 +1,10 @@
 --!strict
--- A player asks to open one of their crates. The server rolls what is inside.
+-- A player asks to open one of their crates, or to buy one with Scrap. The server rolls what is inside.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Docks = require(script.Parent.Parent.Docks)
 local PlayerData = require(script.Parent.Parent.PlayerData)
+local RandomItemPolicy = require(script.Parent.Parent.RandomItemPolicy)
 
 local CrateOpening = {}
 
@@ -13,21 +14,35 @@ function CrateOpening.start()
 	local open = Instance.new("RemoteFunction")
 	open.Name = "OpenCrate"
 	open.Parent = ReplicatedStorage
+	local buy = Instance.new("RemoteFunction")
+	buy.Name = "BuyCrate"
+	buy.Parent = ReplicatedStorage
 	local last: { [Player]: number } = {}
 	Players.PlayerRemoving:Connect(function(player)
 		last[player] = nil
 	end)
-	-- Returns the parts that were inside, with the main one first, or nothing if no crate was opened.
-	open.OnServerInvoke = function(player: Player, id: unknown, choice: unknown): { string }?
+	-- Whether the player may open or buy something right now.
+	local function isFree(player: Player): boolean
 		local now = os.clock()
 		if now - (last[player] or 0) < SHORTEST_GAP then
-			return nil
+			return false
 		end
 		last[player] = now
-		if type(id) ~= "string" or type(choice) ~= "string" or not Docks.isDocked(player) then
+		return Docks.isDocked(player)
+	end
+	-- Returns the parts that were inside, with the main one first, or nothing if no crate was opened.
+	open.OnServerInvoke = function(player: Player, id: unknown, choice: unknown): { string }?
+		if type(id) ~= "string" or type(choice) ~= "string" or not isFree(player) then
 			return nil
 		end
 		return PlayerData.openCrate(player, id, choice)
+	end
+	-- Returns whether the player got the crate.
+	buy.OnServerInvoke = function(player: Player, id: unknown): boolean
+		if type(id) ~= "string" or not isFree(player) or not RandomItemPolicy.allows(player) then
+			return false
+		end
+		return PlayerData.buyCrate(player, id)
 	end
 end
 

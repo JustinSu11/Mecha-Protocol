@@ -110,6 +110,21 @@ function PlayerData.finishFight(player: Player): { string }
 	return given
 end
 
+-- Buys one crate with Scrap. Returns false if it isn't sold for Scrap or costs too much.
+-- The caller checks first that the player may buy random items.
+function PlayerData.buyCrate(player: Player, id: string): boolean
+	local save = saves[player]
+	local crate = Crates.list[id]
+	local price = crate and crate.price
+	if not save or not price or save.scrap < price then
+		return false
+	end
+	save.scrap -= price
+	save.crates[id] = (save.crates[id] or 0) + 1
+	publish(player, save)
+	return true
+end
+
 -- Opens one crate and adds its parts. Returns them with the main one first, or nothing if there was no crate.
 function PlayerData.openCrate(player: Player, id: string, choice: string): { string }?
 	local save = saves[player]

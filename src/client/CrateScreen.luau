@@ -1,5 +1,5 @@
 --!strict
--- A plain screen for opening crates until the real one is designed. The server decides what is inside.
+-- A plain screen for opening and buying crates until the real shop is designed. The server decides what is inside.
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -35,11 +35,31 @@ local function describe(id: string): string
 	return `{part.name} ({Grades.names[part.grade]}-Grade)`
 end
 
+-- Whole numbers stay short, and small chances keep every digit.
+local function percent(value: number): string
+	return (string.gsub(string.gsub(string.format("%.4f", value), "0+$", ""), "%.$", "")) .. "%"
+end
+
+-- Every part a crate can hold for a choice, with its exact odds.
+local function describeOdds(id: string, choice: string): string
+	local main, extra = Crates.chances(Crates.list[id], choice)
+	local lines = { `{Crates.list[id].name} odds`, `One {string.lower(choice)} part:` }
+	for _, chance in main do
+		table.insert(lines, `{percent(chance.percent)} {describe(chance.id)}`)
+	end
+	table.insert(lines, "And three structure parts, each one:")
+	for _, chance in extra do
+		table.insert(lines, `{percent(chance.percent)} {describe(chance.id)}`)
+	end
+	return table.concat(lines, "\n")
+end
+
 function CrateScreen.start()
 	local player = Players.LocalPlayer
 	local open = assert(ReplicatedStorage:WaitForChild("OpenCrate", math.huge))
+	local buy = assert(ReplicatedStorage:WaitForChild("BuyCrate", math.huge))
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
-	if not open:IsA("RemoteFunction") then
+	if not open:IsA("RemoteFunction") or not buy:IsA("RemoteFunction") then
 		return
 	end
 
@@ -71,36 +91,58 @@ function CrateScreen.start()
 	local choice = Crates.CHOICES[1]
 	local message = "Pick a type, then open a crate."
 	local busy = false
+	-- The crate whose odds are on the screen. Players can only buy from there, so they always see the odds first.
+	local viewing: string? = nil
 	local choices: { [string]: TextButton } = {}
 	local openers: { [string]: TextButton } = {}
+	local sellers: { [string]: TextButton } = {}
 
 	local function count(id: string): number
 		local value = player:GetAttribute(`{id}Crates`)
 		return if typeof(value) == "number" then value else 0
 	end
 	local close = button(panel, "Close", 1)
-	local info = button(panel, "", 2)
+	local info = button(panel, "", 15)
 	info.AutoButtonColor = false
 	info.AutomaticSize = Enum.AutomaticSize.Y
 
+	local buyButton = button(panel, "", 3)
+	local function scrap(): number
+		local value = player:GetAttribute("Scrap")
+		return if typeof(value) == "number" then value else 0
+	end
+
 	local function refresh()
+		local canBuy = player:GetAttribute("CanBuyCrates") == true
+		for id, seller in sellers do
+			seller.Visible = canBuy and not viewing
+			seller.Text = `{Crates.list[id].name}: odds and price ({Crates.list[id].price} Scrap)`
+		end
+		close.Text = if viewing then "Back" else "Close"
+		buyButton.Visible = viewing ~= nil
 		local total = 0
 		for id, opener in openers do
 			local have = count(id)
 			total += have
-			opener.Visible = have > 0
+			opener.Visible = have > 0 and not viewing
 			opener.Text = `Open {Crates.list[id].name} ({have})`
 		end
 		for name, item in choices do
 			item.BackgroundColor3 = if name == choice then PICKED else DARK
 		end
 		local within = player:GetAttribute("DoomsdayWithin")
-		info.Text = `{message}\nDoomsday Crate guaranteed within {within or "?"} crates from fights`
+		if viewing then
+			buyButton.Text = `Buy for {Crates.list[viewing].price} Scrap (you have {scrap()})`
+			info.Text = describeOdds(viewing, choice)
+		else
+			info.Text = `Your Scrap: {scrap()}\n{message}`
+				.. `\nDoomsday Crate guaranteed within {within or "?"} crates from fights`
+		end
 		toggle.Text = `Crates ({total})`
 		local mech = mechs:FindFirstChild(tostring(player.UserId))
 		-- The builder turns prompts off while it is open.
 		local free = mech ~= nil and mech:GetAttribute("Piloted") ~= true and ProximityPromptService.Enabled
-		toggle.Visible = free and not panel.Visible and (total > 0)
+		toggle.Visible = free and not panel.Visible and (total > 0 or canBuy)
 		panel.Visible = panel.Visible and free
 	end
 
@@ -136,12 +178,40 @@ function CrateScreen.start()
 			refresh()
 		end)
 	end
+	for order, id in FREE do
+		if not Crates.list[id].price then
+			continue
+		end
+		local seller = button(panel, "", 30 + order)
+		sellers[id] = seller
+		seller.Activated:Connect(function()
+			viewing = id
+			panel.CanvasPosition = Vector2.zero
+			refresh()
+		end)
+	end
+	buyButton.Activated:Connect(function()
+		local id = viewing
+		if busy or not id then
+			return
+		end
+		busy = true
+		local sent, bought = pcall(function()
+			return buy:InvokeServer(id)
+		end)
+		busy = false
+		local name = Crates.list[id].name
+		message = if sent and bought == true then `You bought a {name}.` else `You can't buy a {name} right now.`
+		viewing = nil
+		refresh()
+	end)
 	toggle.Activated:Connect(function()
 		panel.Visible = true
 		refresh()
 	end)
 	close.Activated:Connect(function()
-		panel.Visible = false
+		panel.Visible = viewing ~= nil
+		viewing = nil
 		refresh()
 	end)
 	gui.Parent = player:WaitForChild("PlayerGui")

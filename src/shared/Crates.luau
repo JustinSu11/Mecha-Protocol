@@ -5,23 +5,28 @@ local Parts = require("./Parts")
 
 local Crates = {}
 
--- `odds` maps a grade to its chance in percent.
-export type Crate = { name: string, paid: boolean, odds: { [number]: number } }
+-- `odds` maps a grade to its chance in percent. `price` is in Scrap, and is missing if Scrap can't buy the crate.
+export type Crate = { name: string, paid: boolean, price: number?, odds: { [number]: number } }
+-- One line of the odds screen.
+export type Chance = { id: string, percent: number }
 
 local list: { [string]: Crate } = {
 	Rustbox = {
 		name = "Rustbox",
 		paid = false,
+		price = 200,
 		odds = { [1] = 40, [2] = 30, [3] = 18, [4] = 9, [5] = 3 },
 	},
 	Lockbox = {
 		name = "Lockbox",
 		paid = false,
+		price = 600,
 		odds = { [3] = 38, [4] = 31, [5] = 21, [6] = 9.5, [7] = 0.5 },
 	},
 	Warden = {
 		name = "Warden Crate",
 		paid = false,
+		price = 2400,
 		odds = { [4] = 34, [5] = 36, [6] = 27, [7] = 2.5, [8] = 0.5 },
 	},
 	Doomsday = {
@@ -86,6 +91,42 @@ for job in Grades.parts do
 	end
 end
 
+-- Keeps the odds screen in the same order every time.
+table.sort(extraJobs)
+for _, jobs in mainJobs do
+	table.sort(jobs)
+end
+
+local function lowestGrade(crate: Crate): number
+	local lowest = 12
+	for grade in crate.odds do
+		lowest = math.min(lowest, grade)
+	end
+	return lowest
+end
+
+-- Splits a chance evenly, in ten-thousandths of a percent, so that the shown numbers add up to it exactly.
+local function split(chances: { Chance }, jobs: { string }, grade: number, percent: number)
+	local units = math.round(percent * 10000)
+	for index, job in jobs do
+		local share = units // #jobs + (if index <= units % #jobs then 1 else 0)
+		table.insert(chances, { id = Grades.names[grade] .. job, percent = share / 10000 })
+	end
+end
+
+-- Everything a crate can hold for a choice. Each list adds up to 100%, and the second one is rolled three times.
+function Crates.chances(crate: Crate, choice: string): ({ Chance }, { Chance })
+	local main: { Chance }, extra: { Chance } = {}, {}
+	for grade = 12, 1, -1 do
+		local percent = crate.odds[grade]
+		if percent then
+			split(main, mainJobs[choice], grade, percent)
+		end
+	end
+	split(extra, extraJobs, lowestGrade(crate), 100)
+	return main, extra
+end
+
 local function anyOf(jobs: { string }, grade: number, random: () -> number): string
 	return Grades.names[grade] .. jobs[math.floor(random() * #jobs) + 1]
 end
@@ -95,12 +136,8 @@ function Crates.open(crate: Crate, choice: string, random: () -> number): { stri
 	local jobs = mainJobs[choice]
 	assert(jobs, `There is no choice called {choice}`)
 	local parts = { anyOf(jobs, Crates.gradeFor(crate, random()), random) }
-	local lowest = 12
-	for grade in crate.odds do
-		lowest = math.min(lowest, grade)
-	end
 	for _ = 1, EXTRAS do
-		table.insert(parts, anyOf(extraJobs, lowest, random))
+		table.insert(parts, anyOf(extraJobs, lowestGrade(crate), random))
 	end
 	return parts
 end

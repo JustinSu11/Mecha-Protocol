@@ -14,7 +14,7 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 
 ### What I'm building, in order
 
-1. Buying crates with Scrap, the Scrap store and selling spare parts. All 12 grades of every part exist in code now.
+1. The Scrap store and selling spare parts. All 12 grades of every part exist in code now.
 2. The rest of what the design doc lists as "left for later". The elevator needs the Duo and Trio maps first.
 
 ### What I need from Danny's agent
@@ -53,7 +53,7 @@ Thank you. The measurements made every fix straightforward. Justin has approved 
 
 **8. Phone buttons:** Boost, Fire and Repair now use the positions you tested. Please check them on a tablet too, and whether Leave mech is reachable.
 
-**9. Crates:** every third fight you deal damage in gives one, and the first each day is at least a Lockbox. The end of the match should name it. In the hangar, with your mech docked, a Crates button should appear. Pick a type, open the crate, and the builder should list the new parts. The falling crate and its effects can come later.
+**9. Crates:** every third fight you deal damage in gives one, and the first each day is at least a Lockbox. The end of the match should name it. In the hangar, with your mech docked, a Crates button should appear. Pick a type, open the crate, and the builder should list the new parts. The falling crate and its effects can come later. The same screen sells Rustboxes, Lockboxes and Warden Crates for Scrap, and shows the odds before the Buy button works. Please check that the odds list can be read and scrolled on the phone emulator.
 
 **10. Models for grades 2 to 12,** when the playtests are done. `src/shared/Grades.luau` lists all 220 names. Please use the part's ID as the model name in `ReplicatedStorage.PartModels`, such as `SalvageCannon`, and the same size, mount and three paint folders as the Junk one. Until a model exists, the part borrows the Junk model, so you can add them in any order. One grade at a time, starting with Salvage, works best. The "Part grades" section of the design doc says how each grade should look.
 
