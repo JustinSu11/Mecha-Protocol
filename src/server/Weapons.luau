@@ -62,6 +62,15 @@ local function charge(mech: Model, block: BasePart, length: number, now: number,
 	return false
 end
 
+-- Ends every charge of a mech at once, when its pilot lets go of the trigger.
+function Weapons.release(mech: Model)
+	for _, block in mech:GetChildren() do
+		if block:IsA("BasePart") then
+			stopCharge(block)
+		end
+	end
+end
+
 -- What a mech is aiming at, if it held the trigger in the last few seconds.
 function Weapons.aimOf(mech: Model): Vector3?
 	local at, target = triggeredAt[mech], mech:GetAttribute("AimAt")

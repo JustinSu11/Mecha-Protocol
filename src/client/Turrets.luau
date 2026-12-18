@@ -21,6 +21,8 @@ local PISTON_WIDTH = 5
 local pistons: { [BasePart]: Part } = {}
 -- The fists that a punch moved and that aren't back in their place yet.
 local away: { [BasePart]: true } = {}
+-- The fists that clean up after themselves already.
+local watched: { [BasePart]: true } = {}
 -- Closer to its place than this, in studs, a fist counts as back.
 local BACK = 0.01
 
@@ -84,10 +86,11 @@ local function turn(block: BasePart, target: Vector3?, blend: number, lunge: num
 		joint.C0 = joint.C0:Lerp(goal, blend)
 	end
 	if lunge then
-		if not away[block] then
-			away[block] = true
+		away[block] = true
+		if not watched[block] then
+			watched[block] = true
 			block.Destroying:Once(function()
-				away[block] = nil
+				away[block], watched[block] = nil, nil
 			end)
 		end
 		joint.C0 *= CFrame.new(0, 0, if lunge < CLOSE then CLOSE else -lunge)
@@ -120,7 +123,7 @@ function Turrets.start()
 			if part and part.gun and block:IsA("BasePart") then
 				local aims = target and Barrel.muzzle(mech, block, target)
 				turn(block, if aims then target else nil, blend)
-				if block:GetAttribute("Charging") == true then
+				if armed and block:GetAttribute("Charging") == true then
 					CameraShake.rumble(block.Position)
 				end
 			end
