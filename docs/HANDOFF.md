@@ -65,6 +65,11 @@ Then please check in Studio: both other levels can be picked with a keyboard and
 - The part's name is the button's text. I suggest `Elevator`, `Spectator area` and one per practice arena, such as `Practice arena 1`, outside the line of fire. Names have to be unique.
 - Then please check that the Travel button fits on the phone emulator, that it hides while piloting and while spectating, and that nobody arrives inside a wall or falls through the floor.
 
+**9. Archive filter and missing parts:**
+
+- "Most copied" and "Newest" have a button that switches between anything, legs, wheels, tracks and hover pads. Please check that it fits on the phone emulator and that the rows below it can still be tapped.
+- After copying a build with parts the player doesn't own, the builder says where to get each gray part. Please check that the text scrolls on a phone.
+
 ### Waiting for a person
 
 - Whether archive uploads may get an ID in their saved record.

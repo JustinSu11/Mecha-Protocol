@@ -10,10 +10,12 @@ local Archive = require(Shared:WaitForChild("Archive"))
 local Brackets = require(Shared:WaitForChild("Brackets"))
 local BuildEdit = require(Shared:WaitForChild("BuildEdit"))
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
+local Levels = require(Shared:WaitForChild("Levels"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
 local MechStats = require(Shared:WaitForChild("MechStats"))
 local Paint = require(Shared:WaitForChild("Paint"))
 local PartBlock = require(Shared:WaitForChild("PartBlock"))
+local PartSources = require(Shared:WaitForChild("PartSources"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local Draft = require(script.Parent:WaitForChild("Draft"))
 
@@ -213,6 +215,11 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 		local power = BuildRules.power(build)
 		local lines = { `Power {power}, {Brackets.of(power)} bracket`, `Parts {#build} of {BuildRules.MAX_PARTS}` }
 		table.insert(lines, if #problems == 0 then "Ready to fight" else table.concat(problems, "\n"))
+		local xp = Players.LocalPlayer:GetAttribute("XP")
+		local missing = PartSources.missing(build, owned, Levels.at(if typeof(xp) == "number" then xp else 0))
+		if #missing > 0 then
+			table.insert(lines, "Where to get the gray parts:\n" .. table.concat(missing, "\n"))
+		end
 		local thrust = describeThrust(build)
 		if thrust then
 			table.insert(lines, thrust)

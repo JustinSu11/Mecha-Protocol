@@ -1,6 +1,7 @@
 --!strict
 local Archive = require("../src/shared/Archive")
 local BuildRules = require("../src/shared/BuildRules")
+local Parts = require("../src/shared/Parts")
 local StarterKit = require("../src/shared/StarterKit")
 local serde = require("@lune/serde")
 
@@ -118,6 +119,16 @@ ghosts = Archive.ghosts(build, {})
 assert(#build == 8 and ghosts[1] and ghosts[8], "With nothing owned, every part is a ghost")
 -- A build with ghosts can't be saved.
 assert(#BuildRules.problems(build, oneLeg) > 0)
+
+-- Every movement part belongs to one type the archive can be filtered by.
+assert(Archive.movesBy(build, "Leg") and not Archive.movesBy(build, "Wheel"))
+for id, part in Parts.list do
+	local types = 0
+	for _, movement in Archive.MOVEMENT do
+		types += if Archive.movesBy({ { id = id, parent = 0, snap = 0 } }, movement) then 1 else 0
+	end
+	assert(types == (if part.kind == "Movement" then 1 else 0), `{id} has {types} movement types`)
+end
 
 -- The leaderboard only offers a copy of the exact build, paint included.
 local painted = table.clone(build)

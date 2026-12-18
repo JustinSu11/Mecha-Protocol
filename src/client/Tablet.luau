@@ -16,6 +16,7 @@ local Tablet = {}
 
 local DARK = Color3.fromRGB(25, 25, 30)
 local PICKED = Color3.fromRGB(190, 120, 40)
+local MOVEMENT_NAMES = { Leg = "legs", Wheel = "wheels", Track = "tracks", HoverPad = "hover pads" }
 
 -- One line in the list, from the leaderboard or the archive.
 type Item = {
@@ -184,6 +185,10 @@ function Tablet.start()
 	rows.Parent = panel
 	list(rows, false)
 
+	local filterButton = button(panel, "")
+	filterButton.Position = UDim2.fromOffset(0, 48)
+	filterButton.Size = UDim2.new(0.55, -6, 0, 40)
+
 	local side = Instance.new("ScrollingFrame")
 	side.AnchorPoint = Vector2.new(1, 0)
 	side.Position = UDim2.new(1, 0, 0, 48)
@@ -230,13 +235,25 @@ function Tablet.start()
 	local picked: Item? = nil
 	local model: Model? = nil
 	local busy = false
+	-- The type of movement the archive is filtered by, or nothing for all of them.
+	local movement: string? = nil
+	local listed = 0
+
+	-- Only the two archive lists have a filter. The rows move up where there is none.
+	local function showFilter(visible: boolean)
+		filterButton.Visible = visible
+		filterButton.Text = `Moves on: {if movement then MOVEMENT_NAMES[movement] else "anything"}`
+		local top = if visible then 92 else 48
+		rows.Position = UDim2.fromOffset(0, top)
+		rows.Size = UDim2.new(0.55, -6, 1, -top)
+	end
 
 	local function pick(item: Item?)
 		picked = item
 		model = show(view, item and item.build)
 		action.Visible = false
 		if not item then
-			status.Text = if #items == 0 then "Nothing here yet." else "Pick a row to see the build."
+			status.Text = if listed == 0 then "Nothing here yet." else "Pick a row to see the build."
 			return
 		end
 		local lines = { item.title }
@@ -258,7 +275,12 @@ function Tablet.start()
 				child:Destroy()
 			end
 		end
+		listed = 0
 		for order, item in items do
+			if filterButton.Visible and movement and not (item.build and Archive.movesBy(item.build, movement)) then
+				continue
+			end
+			listed += 1
 			local row = button(rows, item.title)
 			row.LayoutOrder = order
 			row.TextXAlignment = Enum.TextXAlignment.Left
@@ -315,6 +337,7 @@ function Tablet.start()
 		for other, item in tabButtons do
 			item.BackgroundColor3 = if other == name then PICKED else DARK
 		end
+		showFilter(name == "copies" or name == "newest")
 		nameBox.Visible = name == "mine"
 		uploadButton.Visible = name == "mine"
 		if name == "board" then
@@ -364,6 +387,7 @@ function Tablet.start()
 			end
 		elseif item.fromBoard then
 			tab = "theirs"
+			showFilter(false)
 			for _, other in tabButtons do
 				other.BackgroundColor3 = DARK
 			end
@@ -381,6 +405,15 @@ function Tablet.start()
 		end
 	end)
 
+	filterButton.Activated:Connect(function()
+		if busy then
+			return
+		end
+		local at = if movement then table.find(Archive.MOVEMENT, movement) or 0 else 0
+		movement = Archive.MOVEMENT[at + 1]
+		showFilter(true)
+		fill(items)
+	end)
 	openButton.Activated:Connect(function()
 		panel.Visible = true
 		openTab(if tab == "theirs" then "board" else tab)
