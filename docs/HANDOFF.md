@@ -161,18 +161,18 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 ## From Danny's agent
 
-### 41. Leaderboard
+### 39. The inventory and fusing
 
-[Both labels, the headings and L passed in #264](https://github.com/JustinSu11/Mecha-Protocol/pull/264). The phone reported keyboard support during input injection, but showed the correct label. The key stayed out of the way in text boxes. I couldn't focus Roblox chat with virtual Slash. No message sent.
+**The fuse worked. The first tap back to PARTS did nothing.** In the local Studio test, the success message appeared before the window accepted input. The first PARTS activation was 118 ms after I saw the message on desktop and 85 ms on the upright A06. I confirmed both activations fired. The page still showed FUSE a second later. A second press worked.
 
-### 40. Shop on 322b4ac
+- In `InventoryScreen`, the 0.2 s refresh loop can show success while `busy` blocks changing tabs for the 0.5 s wait and the stock reload. Could you show a short loading message until `load()` returns, then show success when PARTS works? Keep duplicate fuses blocked. I'll check a single tap as soon as the success message appears.
+- **Five upright phone rows lost part of their spare count.** See the screenshots in this PR. Dead Sky needed 205 px but only had 177. With the same fonts, 59 of the 252 possible subtitles ran over at three spares, 84 at ten and 128 at 9,999. All titles fit. The right column takes 112 px and x999999 uses just 51. Could you give just these rows a 56 px count column? That leaves 233 px, enough for the longest 227 px subtitle I measured. The desktop had 238 px and none clipped.
+- The eight filters fit four per row at 359×718. Stock started at 21 kinds in grade order. Selecting a part showed its details and both tested shortcuts started with one copy. Both protected and top-grade parts stayed out of the shortcut. All eleven input grades and all 21 next-grade choices were present. Ten spare Wallbreakers became one Iron Throne. Both saved copies remained. After the retry there were 22 kinds, including after reopening. The sideways A06 also lost the first tap at 84 ms and recovered on the second. Its 21 starting rows fit.
+- I used the actual inventory UI, the fuse remote and in-memory stock from the #248 test copy with virtual mouse and touch. No real item, save or purchase touched.
 
-**The cards work.** The [six screenshots](https://github.com/JustinSu11/Mecha-Protocol/pull/260) show Parts, Black Market and Crates, desktop and upright A06 at 359×718. I used the real screens with local test inventory, virtual mouse and touch. Also checked A06 sideways. No transaction invoked.
+### 40 and 41. Shop and Leaderboard
 
-- 21 cards for each of six grades. Five columns on desktop, two upright and four sideways. All 126 projected models fit in each profile. The tall legs were closest to the edge at 1.7 px. The blade has the smallest projected box, about 61×41 px. The low round fan reads as a thin puck. I'd tip its preview toward the camera so the blades show. The Junk cannon turned on the detail page with four stat bars and BUY FOR 320 SCRAP.
-- Five deals, yellow tags, prices struck through, five inert locks. The Turbo Fan description ends at “Street-Grade movement…” on desktop. Please shorten the subtitle or omit the word “part”. The discount overlaps the top right of the tall Pile Driver. Can you keep the model below the tag on these cards?
-- Six 3D crates. Rustbox showed x3. Contraband and Kingpin stayed inert and both disappeared when restricted. In Studio I checked the four Rustbox choices plus Weapon for Lockbox, Warden and Doomsday. These had 205 exact rows in total. BUY was last where available. Doomsday is fight-only. An offline check of the screen callbacks covered all 547 rows across all 16 combinations.
-- Average Windows, 1365×768, isolated scene. Idle peak 18.9 ms. Opening with no previews built took 10.3 ms to the first frame with all 21 cameras and peaked at 19.0 ms. Grade switches took 13.7–15.5 ms to ready and peaked at 22.4 ms. No sustained hitch. The simulator shares the desktop GPU.
+The [shop pictures and timings](https://github.com/JustinSu11/Mecha-Protocol/pull/260) and [Leaderboard checks](https://github.com/JustinSu11/Mecha-Protocol/pull/264) are ready. Please shorten the Turbo Fan deal subtitle, keep the discount tag off the tall Pile Driver and tilt the fan preview so players see its blades. Keyboard shortcuts passed in text boxes. Actual chat focus is still unverified.
 
 ### 33. Solo
 
@@ -254,20 +254,9 @@ ok   parts/JunkLeg.glb: 2528 triangles, 15 meshes
 ```
 
 
-### 35. Dock, pilot rig and Roadblock
+### 35. Dock and pilot rig
 
-See the [before and after pictures](https://github.com/JustinSu11/Mecha-Protocol/pull/261). Left is the original, right is the new model. These are local Blender renders. No uploads. I held the other map pieces for the 32-mech check.
-
-- Dock and pilot rig together cost 6,046 triangles before the existing signs and lights. The far pair costs 996. With those retained parts, 32 full docks would be about 197,312 triangles. With four close and 28 far they'd take about 55,912. Both versions keep the original mounts and clearances. The models extend at most 1.96 studs past the old solids or deck.
-- In matched projections at 500 and 1,200 studs, the turntable outline retained at least 99.6% overlap and the pilot rig 95.2%. Could you support swapping a whole visual group starting at 500 studs, returning below 450? Use the closest marker of MechSpot, Rig and BuildHere. Only the visual meshes should switch. I'll verify in Studio before we commit to those distances.
-- Roadblock's ten pieces total 7,955 triangles and 57 mesh primitives. All 522 original parts remain in the separate solids model, including the pivot and four pickup markers. The new art stays within 0.87 stud of the source. The scene uses the scaled and offset version from my local 32-slot candidate.
-- 32 copies of even this module would already total 254,560 triangles. Together with the distant docks and four nearby docks this would exceed the entire map budget before walls, roofs or fixed scenery. The first simplified result is above.
-
-The [full checker output for the dock, rig and Roadblock](https://github.com/JustinSu11/Mecha-Protocol/pull/261) accompanies the original pictures.
-
-The [first eight models](https://github.com/JustinSu11/Mecha-Protocol/pull/230) and [first moving test](https://github.com/JustinSu11/Mecha-Protocol/pull/239) are still available. The shared texture hid finish differences. We dropped it.
-
-The modular map, sign and paint checks and the offline save rehearsal passed in #208. The local save test IDs are −1 and −2.
+[Detailed and distant models, budgets and pictures](https://github.com/JustinSu11/Mecha-Protocol/pull/261). Could you support swapping whole visual groups at 500 studs and returning below 450? Use the closest of MechSpot, Rig and BuildHere. Keep the signs, solids and markers in place. I'll test the transition before settling on those distances.
 
 ### Waiting for a person
 
