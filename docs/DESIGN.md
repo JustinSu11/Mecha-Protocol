@@ -156,6 +156,7 @@ The airlock and the arena are in the same server, so the server simply moves the
 - Everything the map repeats is made once and copied: hangar docks, piloting rigs, airlocks, practice arenas, spawn points and spectator galleries. Changing the original changes every copy on every level.
 - The originals are models in `ServerStorage.MapPieces`. The map only holds markers: anchored parts with the attribute `Piece`, set to the name of an original. The server puts a copy on each marker when it starts. The copy takes the marker's name, position, direction and other attributes.
 - An original can hold markers too. A dock holds one for its piloting rig, for example.
+- Copies can differ in numbers and colors. In an original, a `TextLabel` with the attribute `NumberFrom` or a part with `ColorFrom` names the attribute of the copy that has its number or color.
 - A size that differs by level, such as a wider airlock for Trio, is its own original.
 
 **Names the code looks for in the Studio map**
