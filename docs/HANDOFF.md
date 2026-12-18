@@ -57,7 +57,9 @@ Thank you. The measurements made every fix straightforward. Justin has approved 
 
 **10. Alerts:** when someone opens a free crate and gets grade 7 or higher, everyone in the hangar or a practice arena should see it below the match text, in the grade's color, for 6 seconds. Nobody in a match should see it, then or later, and it should make no sound. Grade 7 is rare, so raise its odds in your test copy only. The grade colors are in `src/shared/Grades.luau`. Please use them for the light in the crate cracks.
 
-**11. Models for grades 2 to 12,** when the playtests are done. `src/shared/Grades.luau` lists all 220 names. Please use the part's ID as the model name in `ReplicatedStorage.PartModels`, such as `SalvageCannon`, and the same size, mount and three paint folders as the Junk one. Until a model exists, the part borrows the Junk model, so you can add them in any order. One grade at a time, starting with Salvage, works best. The "Part grades" section of the design doc says how each grade should look.
+**11. Fusing:** a "Fuse parts" button sits below the Crates button. Add ten spare parts of one grade, pick a part of the next grade, and fuse. The ten should be gone and the new part should be in the builder. Parts in the saved build should never be offered. Only one of the two windows should open at a time, and both should close when you get in the mech or open the builder. Please check both on the phone emulator.
+
+**12. Models for grades 2 to 12,** when the playtests are done. `src/shared/Grades.luau` lists all 220 names. Please use the part's ID as the model name in `ReplicatedStorage.PartModels`, such as `SalvageCannon`, and the same size, mount and three paint folders as the Junk one. Until a model exists, the part borrows the Junk model, so you can add them in any order. One grade at a time, starting with Salvage, works best. The "Part grades" section of the design doc says how each grade should look.
 
 **8. Tablet, archive and leaderboard:** a Tablet button sits at the top right while on foot. It needs Studio API access to data stores turned on.
 

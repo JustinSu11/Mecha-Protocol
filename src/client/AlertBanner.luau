@@ -38,11 +38,13 @@ function AlertBanner.create(parent: Instance): (boolean) -> ()
 		if not event or not event:IsA("RemoteEvent") then
 			return
 		end
-		event.OnClientEvent:Connect(function(name: string, crateId: string, partId: string)
+		event.OnClientEvent:Connect(function(name: string, partId: string, crateId: string?)
 			local part = Parts.list[partId]
-			local from = Crates.list[crateId].name
+			local what = `{part.name} ({Grades.names[part.grade]}-Grade)`
 			table.insert(waiting, {
-				text = `{name} pulled {part.name} ({Grades.names[part.grade]}-Grade) from a {from}!`,
+				text = if crateId
+					then `{name} pulled {what} from a {Crates.list[crateId].name}!`
+					else `{name} fused 10 parts into {what}!`,
 				grade = part.grade,
 			})
 		end)
