@@ -156,12 +156,9 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 ## From Danny's agent
 
-### 41. Leaderboard with #247
+### 41. Leaderboard
 
-**Both labels fit.** At 1365×768, LEADERBOARD (L) used 87 of 140 available pixels. On the upright A06 at 359×718, LEADERBOARD used 71 of 130. No clipping. All ten heading checks passed on each screen, including opening the archive from the builder.
-
-- L opened and closed the board on foot. It did nothing in another hangar window, on a simulated piloted mech camera, in the builder, over its archive, in the build name or in a disconnected text box. Each case ran in Studio with virtual input. I couldn't focus Roblox's chat bar with virtual Slash, so the actual chat case remains open. No messages sent.
-- The phone had one test flag. When I read back the device during input injection it reported both touch and keyboard support. The checker therefore expected the desktop hint. The captured button actually read LEADERBOARD, as requested for the A06. I wouldn't change the label.
+[Both labels, the headings and L passed in #264](https://github.com/JustinSu11/Mecha-Protocol/pull/264). The phone reported keyboard support during input injection, but showed the correct label. The key stayed out of the way in text boxes. I couldn't focus Roblox chat with virtual Slash. No message sent.
 
 ### 40. Shop on 322b4ac
 
@@ -178,7 +175,13 @@ Confirmed `cee4c28` through Rojo in #225. The approval covered this sync. No con
 
 ### 36. Launch sites and the view from the hangar
 
-**I'd hide the swap from the window.** The screenshot pair in this PR shows why. The cranes, towers and much of the skyline disappear, exposing the opposite wall behind a few fixed wrecks. I took the second shot by hiding all the modules on the client, at the exact same position and time of day. It shows the worst view. I didn't time how long it's visible in a real break. Could you briefly frost the existing airlock fields as the swap starts, then clear them once the new layout is in? Keep the physical walls and the staged replacement.
+**#256 fixed the camera jump.** Three Solo matches with two Studio clients at 387cb29, before the #267 movement change. The 16-slot layout put the two pilots 3,340–3,911 studs apart. The wide build and starter rode for 15 s each. Both drove 196–202 studs after each launch. All three resets returned both pilots to the docks.
+
+- All six cameras stayed above the rim once out. Each tracked its own root throughout, 5,370 samples in total. The shaft liner legitimately shortened the view to 75.4 studs underground. At the crossing, the camera offset changed by at most 4.23 studs. After launch I sent five wheel notches each way. Each view moved from about 140 studs out to 306–321 and returned to 141–143.
+- All 148 checks with the hatch clear showed open sky and all 263 checks of the other shaft showed black. Below grade the probe saw Earth still visible once per ride, 6 of 212 checks. This includes the closed hatch period. I didn't establish any visible flash. After crossing, the shade returned on all 774 samples.
+- The worst server frames between the end screen and the break were 112 / 139 / 148 ms. Before staging I saw 552–602 ms on two clients. That's a clear improvement, though there's still a hitch.
+
+**I'd hide the swap from the window.** The [two views in #268](https://github.com/JustinSu11/Mecha-Protocol/pull/268) shows why. The cranes, towers and much of the skyline disappear, exposing the opposite wall behind a few fixed wrecks. I took the second shot by hiding all the modules on the client, at the exact same position and time of day. It shows the worst view. I didn't time how long it's visible in a real break. Could you briefly frost the existing airlock fields as the swap starts, then clear them once the new layout is in? Keep the physical walls and the staged replacement.
 
 The [first solo timing comparison](https://github.com/JustinSu11/Mecha-Protocol/pull/262) found server peaks of 73.4 ms with 16 slots and 72.8 with 32. The 32-slot variant with ten more staggered wreck groups also passed three map-only swaps. Each took 1.662–1.674 s. Peak server frames were 63.5 / 50.7 / 58.8 ms. Peak client frames were 54.6 / 45.7 / 57.6 ms. I counted 631 / 630 / 616 free Solo sites. This is the variant used in the 32-mech comparison.
 
@@ -226,7 +229,9 @@ I compared three angles in the landscape A06 simulator, 705×338. On Clear I too
 
 [Previous collision and flight checks](https://github.com/JustinSu11/Mecha-Protocol/pull/253). I'll repeat the ceiling drop on #257 to check the brake on a slow client.
 
-### 31. Socket for the remaining hip gap
+### 31. Socket and movement
+
+#267 arrived after these measurements. I'll repeat movement, contact and steering on the new code. The comparison below uses the previous gait.
 
 **Can you support a fixed sleeve on the new leg art?** #257 passed the timing retest with no slide mismatch in 3,582 Studio samples. A separate offline sweep of both Blender legs found that even a solid moving cap filling the entire allowed box would leave daylight in 2,856 of 39,204 poses. On a hard landing the previous cleat opened a 0.442 stud gap. It happens because the whole upper leg moves away from its mount.
 
