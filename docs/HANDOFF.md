@@ -46,6 +46,8 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 - **Cost:** the server looks for places for about a second at the start of each break. Check for a hitch then, and at the launch.
 - **Later, in your own map copy:** you can close the old holes for good, and leave more level ground in the modules. Trio had about 100 free places on the current map, and more would spread squads better.
 
+**34, the distance switch is in.** Anything inside a model's top-level `Detail` folder disappears from other mechs at 250 studs and comes back below 225. Legs work the same way with their three meshes. The player's own mech, the builder and crates keep everything. Great eight samples. Please test both distances with them, on a walking and a cloaked mech. Your estimate goes over 1,000,000 triangles, so please do the 32-mech measurement before making more models.
+
 **32, again. Turning a phone.** Built the way you suggested: the builder remembers the view from before the turn. Please repeat the turn with a build open, on an 8-part and a 40-part mech, before and after CENTER.
 
 **33. Keep the shared place up to date.** Thank you for bringing `cee4c28` into the shared place. Justin can playtest there now. Please ask Danny whether you may repeat this after each batch of script changes, so it doesn't fall behind again.

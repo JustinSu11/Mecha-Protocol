@@ -16,8 +16,9 @@ local BUDGET = 0.008
 
 type Removed = { piece: BasePart, parent: Instance, frame: CFrame }
 
--- What was taken off each block, parents before their children.
+-- What was taken off each block, parents before their children, and how far it is simplified.
 local removed: { [BasePart]: { Removed } } = {}
+local levels: { [BasePart]: number } = {}
 
 local function skinOf(block: BasePart): (Model?, BasePart?)
 	local skin = block:FindFirstChild("Skin")
@@ -27,11 +28,12 @@ local function skinOf(block: BasePart): (Model?, BasePart?)
 	return nil, nil
 end
 
-local function trim(block: BasePart)
+local function trim(block: BasePart, level: number)
 	local skin, root = skinOf(block)
 	if not skin or not root then
 		return
 	end
+	local detail = skin:FindFirstChild("Detail")
 	local pieces: { BasePart } = {}
 	local sizes: { LightSkin.Piece } = {}
 	for _, item in skin:GetDescendants() do
@@ -39,11 +41,12 @@ local function trim(block: BasePart)
 		if item:IsA("BasePart") and item ~= root then
 			table.insert(pieces, item)
 			local volume = item.Size.X * item.Size.Y * item.Size.Z
-			table.insert(sizes, { volume = volume, neon = item.Material == Enum.Material.Neon })
+			local fine = detail ~= nil and item:IsDescendantOf(detail)
+			table.insert(sizes, { volume = volume, neon = item.Material == Enum.Material.Neon, fine = fine })
 		end
 	end
 	local taken: { Removed } = {}
-	for index, stays in LightSkin.keep(sizes) do
+	for index, stays in LightSkin.keep(sizes, level) do
 		local piece = pieces[index]
 		local parent = piece.Parent
 		if not stays and parent then
@@ -54,11 +57,13 @@ local function trim(block: BasePart)
 		item.piece.Parent = nil
 	end
 	removed[block] = taken
+	levels[block] = level
 end
 
 local function restore(block: BasePart)
 	local taken = removed[block]
 	removed[block] = nil
+	levels[block] = nil
 	local _, root = skinOf(block)
 	if not taken or not root then
 		return
@@ -95,13 +100,13 @@ local function update(mech: Model, distance: number, own: string, stopAt: number
 		if not block:IsA("BasePart") or not Parts.list[block.Name] then
 			continue
 		end
-		local isLight = removed[block] ~= nil
-		local wanted = mech.Name ~= own and LightSkin.wanted(distance, isLight)
-		if wanted ~= isLight then
-			if wanted then
-				trim(block)
-			else
-				restore(block)
+		local level = levels[block] or 0
+		local wanted = if mech.Name == own then 0 else LightSkin.level(distance, level)
+		if wanted ~= level then
+			-- Between the two steps, the pieces come back first, so nothing stays off by mistake.
+			restore(block)
+			if wanted > 0 then
+				trim(block, wanted)
 			end
 			if os.clock() >= stopAt then
 				return true
