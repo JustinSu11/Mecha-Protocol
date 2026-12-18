@@ -79,6 +79,13 @@ function Docks.isDocked(player: Player): boolean
 	return bay ~= nil and not bay.piloting
 end
 
+-- Whether the player can shop and see alerts: in the hangar or a practice arena, but not in a match.
+-- A destroyed pilot is neither docked nor piloting until they wake up in the hangar.
+function Docks.isOutOfMatch(player: Player): boolean
+	local mech = Docks.piloted(player)
+	return Docks.isDocked(player) or (mech ~= nil and mech:GetAttribute("InMatch") ~= true)
+end
+
 -- Ends piloting and puts a full-health mech in the dock.
 function Docks.dock(player: Player)
 	local bay = bays[player]

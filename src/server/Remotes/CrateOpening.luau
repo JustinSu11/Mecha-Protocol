@@ -30,7 +30,7 @@ function CrateOpening.start()
 			return false
 		end
 		last[player] = now
-		return Docks.isDocked(player)
+		return Docks.isOutOfMatch(player)
 	end
 	-- Returns the parts that were inside, with the main one first, or nothing if no crate was opened.
 	open.OnServerInvoke = function(player: Player, id: unknown, choice: unknown): { string }?

@@ -48,7 +48,7 @@ function MarketStall.start()
 		local day = now // BlackMarket.DAY
 		restock(day)
 		local worked = id == nil
-		if type(id) == "string" and Docks.isDocked(player) then
+		if type(id) == "string" and Docks.isOutOfMatch(player) then
 			for _, offer in offers do
 				if offer.id == id and offer.price == price then
 					worked = PlayerData.buyOffer(player, offer, day)

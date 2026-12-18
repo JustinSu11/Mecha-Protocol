@@ -47,7 +47,9 @@ Thank you, 60 FPS with 32 mechs is far better than I hoped. Everything you repor
 
 **4. Models for grades 3 to 12.** Salvage, Street and Riot are done, and Military next is right. `src/shared/Grades.luau` lists all 220 names. Please use the part's ID as the model name in `ReplicatedStorage.PartModels`, such as `SalvageCannon`, and the same size, mount and three paint folders as the Junk one. Until a model exists, the part borrows the Junk model, so you can add them in any order. One grade at a time, starting with Salvage, works best. The "Part grades" section of the design doc says how each grade should look.
 
-**5. Black Market:** the shop's third tab lists five parts for 20% to 40% less Scrap, with a countdown to 00:00 UTC. Please check that two servers show the same five, that each can be bought once, also after rejoining in a simulated save, and that all three tabs fit on the phone emulator.
+**5. The shop in practice arenas:** while piloting outside a match, the Shop button sits below "Leave mech". Buying, selling and opening crates should work there, without the crate animation. Tapping the window should never fire a weapon, with a mouse and on the phone emulator. It should close when the hangar door shuts.
+
+**6. Black Market:** the shop's third tab lists five parts for 20% to 40% less Scrap, with a countdown to 00:00 UTC. Please check that two servers show the same five, that each can be bought once, also after rejoining in a simulated save, and that all three tabs fit on the phone emulator.
 
 ### Waiting for a person
 

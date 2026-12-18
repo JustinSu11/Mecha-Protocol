@@ -25,7 +25,7 @@ function PartStore.start()
 		end
 		last[player] = now
 		local worked = action == "look"
-		if Docks.isDocked(player) then
+		if Docks.isOutOfMatch(player) then
 			if action == "buy" then
 				worked = PlayerData.buyPart(player, id)
 			elseif action == "sell" then

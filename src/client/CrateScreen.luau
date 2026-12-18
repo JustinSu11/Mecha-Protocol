@@ -118,7 +118,7 @@ function CrateScreen.start()
 		else
 			info.Text = `{message}\nDoomsday Crate guaranteed within {within or "?"} crates from fights`
 		end
-		menu.update(true)
+		menu.update(true, true)
 	end
 
 	for order, name in Crates.CHOICES do

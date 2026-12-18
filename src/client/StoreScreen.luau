@@ -70,7 +70,7 @@ function StoreScreen.start()
 			crates += if typeof(count) == "number" then count else 0
 		end
 		menu.toggle.Text = if crates > 0 then `Shop ({crates} to open)` else "Shop"
-		menu.update(true)
+		menu.update(true, true)
 	end
 
 	local function ask(action: string, id: string)
