@@ -47,8 +47,7 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 		end
 	end
 	local low, high = MechLayout.bounds(keptParts, keptSpots)
-	local stats: Stats =
-		{ speed = 0, turnRate = 0, weight = weight, height = -low.y, feetLow = low, feetHigh = high }
+	local stats: Stats = { speed = 0, turnRate = 0, weight = weight, height = -low.y, feetLow = low, feetHigh = high }
 	if carry > 0 then
 		stats.speed = speed * math.clamp(carry / weight, SLOWEST_LOAD, 1)
 		stats.turnRate = math.min(stats.speed / spread, MAX_TURN_RATE)
