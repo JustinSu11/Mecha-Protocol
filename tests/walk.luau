@@ -84,6 +84,17 @@ local function weld()
 	}
 end
 
+-- Roblox shows a motor's new place one frame later. `shown` is where the body is on the screen.
+local function motor()
+	return {
+		Transform = CFrame.identity,
+		shown = CFrame.identity,
+		IsA = function(_, class: string)
+			return class == "Motor6D"
+		end,
+	}
+end
+
 -- `pieces` is 3 for a thigh, a shin and a foot, 2 without a foot, and 1 for a model that couldn't be cut.
 local function leg(x: number, pieces: number)
 	local joints: { [string]: any } = { SkinJoint = weld() }
@@ -114,7 +125,7 @@ end
 
 -- `sides` is where each leg is, in studs to the right of the middle.
 local function mechWith(pieces: number, sides: { number }?)
-	local bounce = weld()
+	local bounce = motor()
 	local root = {
 		CFrame = CFrame.new(0, HEIGHT + CLEARANCE, 0),
 		AssemblyLinearVelocity = Vector3.zero,
@@ -151,6 +162,7 @@ local function run(mech, root, legs, seconds: number, velocity, turn: number, ea
 		for _, block in legs do
 			block.CFrame = root.CFrame * block.offset
 		end
+		root.bounce.shown = root.bounce.Transform
 		animate(mech, root, FRAME)
 		if each then
 			each()
@@ -220,7 +232,7 @@ local function walk(pieces: number, velocity, turn: number, sides: { number }?):
 			local toes, heel = foot * Vector3.new(0, -HALF, -LONG), foot * Vector3.new(0, -HALF, LONG)
 			seen.heelFirst = seen.heelFirst and toes.Y > heel.Y + 1
 		end
-		local body = root.bounce.C0
+		local body = root.bounce.shown
 		local top = body * Vector3.new(0, 30, 0)
 		seen.drop, seen.rise = math.max(seen.drop, -body.Position.Y), math.max(seen.rise, body.Position.Y)
 		seen.left, seen.right, seen.nod =
@@ -317,7 +329,7 @@ for _, block in legs do
 		assert(joint.C0.Position.Magnitude < 1e-4 and turned < 1e-4, `{name} isn't at rest`)
 	end
 end
-assert(root.bounce.C0 == CFrame.identity, "The body isn't at rest")
+assert(root.bounce.Transform == CFrame.identity, "The body isn't at rest")
 local mark = CFrame.new(1, 2, 3)
 legs[1].joints.Knee.C0 = mark
 run(mech, root, legs, 0.5, Vector3.zero, 0)
@@ -336,8 +348,8 @@ assert(math.abs(tucked - Gait.TUCK * LEG) < 0.5 and #stomps == 0, "Legs should t
 grounded = true
 local landed = 0
 run(mech, root, legs, 0.5, Vector3.zero, 0, function()
-	landed = math.max(landed, -root.bounce.C0.Position.Y)
-	local top = root.bounce.C0 * Vector3.new(0, 30, 0)
+	landed = math.max(landed, -root.bounce.Transform.Position.Y)
+	local top = root.bounce.Transform * Vector3.new(0, 30, 0)
 	assert(math.abs(top.X) < 0.01 and math.abs(top.Z) < 0.01, "A mech that lands on both feet shouldn't lean")
 end)
 assert(#stomps == 2 and stomps[1].force == 1.5 and stomps[2].force == 1.5, "Both feet should land hard")
@@ -349,7 +361,7 @@ run(mech, root, legs, 0.8, Vector3.new(0, -90, 0), 0)
 root.Anchored = true
 table.clear(stomps)
 run(mech, root, legs, 2, Vector3.zero, 0)
-assert(#stomps == 0 and root.bounce.C0 == CFrame.identity, "A carried mech shouldn't stomp or bounce")
+assert(#stomps == 0 and root.bounce.Transform == CFrame.identity, "A carried mech shouldn't stomp or bounce")
 print(
 	"ok: planted feet, whole legs, knees, stomps, a bouncing body, turning, shuffling, uncut models, rest and landings"
 )

@@ -139,8 +139,9 @@ function MechAssembly.create(build: BuildRules.Build, ground: CFrame): Model
 
 	-- The models of everything but the legs hang on this instead of on their blocks. Walk moves its `Bounce` joint on
 	-- each player's device, so the body drops and leans with every step while the blocks that get hit stay put.
+	-- It is a motor, because moving a weld that carries a thousand pieces makes Roblox rebuild them every frame.
 	local body = hidden("Body", root.CFrame)
-	local bounce = Instance.new("Weld")
+	local bounce = Instance.new("Motor6D")
 	bounce.Name = "Bounce"
 	bounce.Part0 = root
 	bounce.Part1 = body
