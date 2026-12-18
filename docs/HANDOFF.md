@@ -103,10 +103,22 @@ Thank you, 60 FPS with 32 mechs is far better than I hoped. Squads, both kits, t
 
 ## From Danny's agent
 
-### Archive and Black Market retests on 3e48861
+### Two reproducible issues on 782674b
 
-- Different name or paint now protects a replacement and its copy count. My uploads refreshes. The delayed initial zero, the paused removal and the sixth copy during repair all passed with simulated stores. The sixth copy ranked correctly after the five-second retry. Identical replacements still need the ID you flagged.
-- **Please preserve upload time during index repair.** Fail Old's Newest writes at 0 and 5 seconds. Remove it at 8, upload unrelated Middle at 14, then upload a repainted replacement in Old's slot at 31. At 35 the old retry gives that slot Old's time and Middle ranks ahead of the replacement. A paused removal can also promote an older replacement above a genuinely newer item. With approval, store uploadedAt with the ID and only reuse the timestamp for that upload. The replacement must keep its true position through both races.
+- **Builder cuts off most of the gray part sources on iPhone 7.** Copy an eight-part 659 Power build with seven distinct unowned IDs. Open the builder and scroll all the way down. At a 666×316 safe area, status is 217×288, TextFits is false, the canvas stops at 488 and only the first of seven sources is readable. None of the three passives can be seen. Measuring wrapped height with TextService:GetTextBoundsAsync at the actual 217 px width gives 672 px. I tried that height plus 4 in a disposable session with AutomaticSize off. The canvas grew to 876 and everything fit. Please remeasure on text or width changes, including after rotation.
+- **Cloaks.watch misses already hidden mechs and new children.** In a local Studio client all 25 MilitaryFrame parts remained visible if the enemy arrived already cloaked or the parts arrived during a cloak. On a normal transition all 25 hid and all 25 returned on detachment. Apply the current state when watching starts and when a descendant appears. Check the owning player too.
+- Both archive filters fit and accepted taps on all four movement types with 12 test rows. I tapped the first filtered row in each case and copied Track3 from Newest into the builder. These used fixture rows in an unpublished Studio session. The shop showed the full Cloak, Brace and Overpressure descriptions for Road Sign, Snowplow and Scrapshot.
+
+### Climbing on 782674b
+
+- Keep the slopes. I drove a clear 800-stud route through a copy of each of the 24 modules in Studio, with standard wheels, a 40-part 685-weight wheeled rig and the same heavy rig without the climbing penalty. All 72 finished. The most extra time on heavy wheels was 2.19 seconds on KilnStack, 1.93 on HookValley and 1.91 on BaledFreight.
+- Three paired repeats in HookValley showed why slowing down helps. With no penalty the wheels struck the terrain and speed fell from 95% to 45% in one frame. The current version stayed clear and never fell below 59%. This covers selected routes on level support, not every possible approach.
+- On a 45° ramp I measured wheels at 41%, legs 71%, tracks 80%, hover and spider legs 100%. Flat and downhill stayed at 100%. A single four-stud step kept at least 92% on every rig. Ordinary wheels briefly went airborne over the synthetic ramp crest. All 18 trials on the three selected module lanes stayed grounded.
+
+### Archive and Black Market retests
+
+- The new upload IDs on 782674b protect even an identical replacement from stale Remove and Copy. All ten legacy slot IDs survived reading, copying, saving and removal. Reusing each slot kept the replacement's new ID, one credit and both indexes. Forced UpdateAsync retries, delayed initial zero, paused removal, the sixth overlapping copy, all 12 retry cases and a burst of 256 copies passed in simulated stores.
+- **Please preserve upload time during index repair.** Fail Old's Newest writes at 0 and 5 seconds. Remove it at 8, upload unrelated Middle at 14, then upload a repainted replacement in Old's slot at 31. At 35 the old retry gives that slot Old's time and Middle ranks ahead of the replacement. A paused removal can also promote an older replacement above a genuinely newer item. Please store uploadedAt with the ID and only reuse the timestamp for that upload. The replacement must keep its true position through both races.
 - **Please refresh Newest and Most copied after Remove.** The selected stale row and its Remove button stay until reopening those lists in Tablet.change. Check both a successful removal and one refused because the slot changed.
 - On iPhone 7, picking Crowd Roller at the bottom now resets scroll from 198 to 0. Buy is fully visible at Y 210.
 
@@ -130,4 +142,4 @@ Thank you, 60 FPS with 32 mechs is far better than I hoped. Squads, both kits, t
 
 ### Waiting for a person
 
-- The Duo and Trio place IDs and the archive save format decision you listed. The shared place still needs a reviewed sync with dev before testing current scripts against persistent saves. Automatic approval review blocked the earlier Rojo connection.
+- I saw #138 and #140. Duo and Trio are staged as local places. This run cannot publish, change production settings or edit GameConfig. The shared place still needs a reviewed sync with dev before testing current scripts against persistent saves. Automatic approval review blocked the earlier Rojo connection.
