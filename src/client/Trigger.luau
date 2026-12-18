@@ -56,6 +56,7 @@ function Trigger.arm(mech: Model)
 		return Enum.ContextActionResult.Sink
 	end, true, Enum.UserInputType.MouseButton1, Enum.KeyCode.ButtonR2)
 	ContextActionService:SetTitle("Fire", "Fire")
+	ContextActionService:SetPosition("Fire", UDim2.fromOffset(118, 16))
 
 	task.spawn(function()
 		while mech.Parent do
