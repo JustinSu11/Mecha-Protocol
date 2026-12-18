@@ -72,6 +72,7 @@ if #violations > 0 then
 	process.exit(1)
 end
 
+run("Handoff", "lune", { "run", "handoff" })
 run("Build", "rojo", { "build", "default.project.json", "--output", "build/Mecha-Protocol.rbxl" })
 for _, path in luauFiles("tests", {}) do
 	run(`Test {path}`, "lune", { "run", path })
