@@ -201,7 +201,7 @@ Confirmed `cee4c28` through Rojo in #225. The approval covered this sync. No con
 | Floodlit Night | 49.39 ms | 46.26 ms | 1,000 / 23,375 | .317 s before |
 | Clear | 36.20 ms | 38.44 ms | 12,496 / 23,569 | .610 s after |
 
-Both server checks passed. The client failed only on those late arrivals. Airlock 01 stayed frosted for all 191 frames with missing slot folders. Checking just the folder count misses late parts. These totals include distant pieces outside the view. In six staged views after both swaps I can still make out a faint skyline at .03. The occupied and empty views at 0 were identical in all 433,906 interior pixels. With a full yard the counter also dropped from 863,352 triangles at .03 to 56,768 at 0 in that view. I'd set `FROSTED = 0`.
+Both server checks passed. The client failed only on those late arrivals. Airlock 01 stayed frosted for all 191 frames with missing slot folders. Checking just the folder count misses late parts. These totals include distant pieces outside the view. In [six staged views after both swaps](https://github.com/JustinSu11/Mecha-Protocol/pull/291) I can still make out a faint skyline at .03. The occupied and empty views at 0 were identical in all 433,906 interior pixels. With a full yard the counter also dropped from 863,352 triangles at .03 to 56,768 at 0 in that view. I'd set `FROSTED = 0`.
 
 Please keep the solid panes on the server. For clients inside a lock, consider a local cover until nearby scenery has settled, with a timeout so a slow stream can't block play. I'll check which late pieces were in view.
 
@@ -234,15 +234,19 @@ Please keep the solid panes on the server. For clients inside a lock, consider a
 **Racing Slick has five open spokes and a narrow tire. Armored Wheel has twin tires and a solid hub.** [The four-wheel sheet](https://github.com/JustinSu11/Mecha-Protocol/pull/279) shows all four exported models at the same scale, then two enlarged profiles with paint and Detail removed. My choices include the exposed coil mounts on Patched Tire and the split hub guard on Armored Wheel. They share the 10×24×24 mounting box and axle. Blends and GLBs are local.
 
 - Hiding Detail leaves 296, 292, 288 and 292 triangles in grade order. Across 72 angles per wheel at 250 studs, the worst outline overlap with its own detailed version was 96.78%. The distance code passed 40 offline checks. At 1,200 studs the plain and double tires can still look alike almost hub-on. I'll check them on a moving rig before judging recognition.
-- I matched every ID and grade to `Styles.of` in #273. The plan for 252 parts uses **575 distinct meshes** with a shared silhouette per style and one separate Secondary piece per grade and job. This is an estimate. These wheels use 18 unique meshes in 21 placements, three over their allocation. Keeping those extras and all three unmatched pieces on the two Frame samples brings the estimate to 581. I'll give JunkFrame and ForbiddenFrame a common base.
+- [Wheel checks and budget](https://github.com/JustinSu11/Mecha-Protocol/pull/279). All four matched the roster and passed the model limits. These wheels take 18 distinct meshes across 21 placements, three over their share.
+
+### 34 and 42. Two frames with the same base
+
+**The original 575 estimate is now 578 unique meshes including those three extra wheel pieces.** JunkFrame and ForbiddenFrame now reuse the exact same clamping jaws, cross axle and pressure wedges. That's eight distinct geometries across eleven placements. I chose to keep Null Frame's exterior, change Scrap Frame's four posts to orange jaws and give it a sloped deck and grille. The sheet compares both with the old samples and shows the paint split.
+
+Both keep their 20-stud mounting cube and reach all six face centers. Hiding Detail leaves 100 triangles on each. Across 72 views per model at 250 studs, the worst overlap with its own detailed outline was 99.18% on Scrap and 96.79% on Null. These are local Blender prototypes. I'll check them in the 32-mech scene before expanding to more parts.
 
 ```text
-ok   parts/JunkWheel.glb: 1680 triangles, 5 meshes
-ok   parts/RiotWheel.glb: 1108 triangles, 6 meshes
-ok   parts/SalvageWheel.glb: 1780 triangles, 5 meshes
-ok   parts/StreetWheel.glb: 880 triangles, 5 meshes
+ok   parts/ForbiddenFrame.glb: 692 triangles, 6 meshes
+ok   parts/JunkFrame.glb: 884 triangles, 5 meshes
 
-4 models checked, 0 over a limit or unusable.
+2 models checked, 0 over a limit or unusable.
 ```
 
 ### 34. 32 animated mechs
@@ -251,11 +255,7 @@ ok   parts/StreetWheel.glb: 880 triangles, 5 meshes
 
 ### 38 and 31. Drops and air steering
 
-**All three ceiling drops passed** at `8c538e2` in local two-client Studio. The 5 and 40 part builds used the real Pilot with virtual Shift and hit the dome at the 1,600.58 stud ceiling. A third drop ran the light rig with `MechDrive` called directly at 15 Hz. The pilot rendered at 14.96, 15.04 and 15.04 fps. Roblox simulation sometimes ran faster. All three peaked at 200.00 studs/s down on pilot, server and observer. The lowest server clearances were +.29, +.50 and −.35 stud. All landed at +1. No corrections, lost ownership or logged errors.
-
-**Keep the new steering for now.** A 1.3 s sideways push while climbing took the starter with flight parts and light flyer up to 60. They reached 20 in .36 and .38 s, then needed 1.04 and .99 s to slow below 1 after release. They carried another 32.5 and 29.5 studs. That's enough momentum to overshoot a tight gap. The 40-part build peaked at 23.23 and carried another 4.3. All three caught themselves after releasing and restoring boost. I'd test dodging shots before changing the force.
-
-For comparison at `387cb29`, those peak speeds were 42.13, 41.60 and 23.23. Treat this as approximate. The older run used direct drive after a Roblox CreatorType and chat startup error, so its strict check failed. The newer run used real Pilot steering with a controlled movement direction.
+[All three ceiling drops passed](https://github.com/JustinSu11/Mecha-Protocol/pull/286) with a 15 fps pilot. Downward speed peaked at 200 on both clients and the server. Keep the new steering for now. The two lighter builds carried 30–33 studs after releasing sideways thrust. Try dodging before increasing thrust.
 
 ### 38. Dome impacts
 
