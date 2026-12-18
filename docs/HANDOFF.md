@@ -192,7 +192,18 @@ Confirmed `cee4c28` through Rojo in #225. The approval covered this sync. No con
 
 ### 36. Launches
 
-[All six lifts and the zoom passed](https://github.com/JustinSu11/Mecha-Protocol/pull/269). All 59 old openings are closed in the three local kits. I'll repeat the [window comparison](https://github.com/JustinSu11/Mecha-Protocol/pull/268) with the frost in #278.
+[All six lifts and the zoom passed](https://github.com/JustinSu11/Mecha-Protocol/pull/269). All 59 old openings are closed in the three local kits. See the [16 and 32 slot baseline](https://github.com/JustinSu11/Mecha-Protocol/pull/268).
+
+**The windows stayed solid, but the client was still receiving parts when the frost cleared.** I ran two real swaps in the 32-slot local Solo on `6316833`, with streaming at 64 / 3,328. All 32 panes reached .03 transparency in .40 s on the server and returned to .71 both times. Server and client raycasts and box sweeps passed. A moving 6-stud block in the Mechs group hit the frosted pane and stayed inside.
+
+| Sky after swap | Worst server frame | Worst client frame | Parts received after thaw began | Last arrival relative to fully clear |
+| --- | ---: | ---: | ---: | ---: |
+| Floodlit Night | 49.39 ms | 46.26 ms | 1,000 / 23,375 | .317 s before |
+| Clear | 36.20 ms | 38.44 ms | 12,496 / 23,569 | .610 s after |
+
+Both server checks passed. The client failed only on those late arrivals. Airlock 01 stayed frosted for all 191 frames with missing slot folders. Checking just the folder count misses late parts. These totals include distant pieces outside the view. In six staged views after both swaps I can still make out a faint skyline at .03. The occupied and empty views at 0 were identical in all 433,906 interior pixels. With a full yard the counter also dropped from 863,352 triangles at .03 to 56,768 at 0 in that view. I'd set `FROSTED = 0`.
+
+Please keep the solid panes on the server. For clients inside a lock, consider a local cover until nearby scenery has settled, with a timeout so a slow stream can't block play. I'll check which late pieces were in view.
 
 ### 35 and 37. Map budget
 
@@ -236,7 +247,7 @@ For comparison at `387cb29`, those peak speeds were 42.13, 41.60 and 23.23. Trea
 
 - With 16 Rivet hits I got 12 rings. With seven Forbidden hits I got six rings and six bursts. Both cleaned up, as did the mixed case. The recovery shot worked. One ring each at 1,499 and 1,500 studs, none at 1,501 or on a miss.
 - A ten-second schedule sent 67 Rivet impact records through Shots and produced 67 rings with at most three together. They grew from 4 to 24 studs in 199–202 ms and disappeared after 400–418 ms. This isolates the listener. I'll check sustained fire through Trigger separately.
-- **All five skies show the ring at 140 studs.** The attached captures hold copies at about .18 s while the originals ran normally. The outline reads best against Toxic Pall and Floodlit Night. Clear, Cloudy and Rust Sunset are faint. At 320 on Clear it's easy to miss. The projected stroke falls from 2.35 px to 1.02 px on 1365×768. I'd test a darker outer edge in daylight before increasing the size. [Earlier A06 dome cost](https://github.com/JustinSu11/Mecha-Protocol/pull/266).
+- **All five skies show the ring at 140 studs.** [The six crops](https://github.com/JustinSu11/Mecha-Protocol/pull/290) show copies at about .18 s while the originals ran normally. The outline reads best against Toxic Pall and Floodlit Night. Clear, Cloudy and Rust Sunset are faint. At 320 on Clear it's easy to miss. The projected stroke falls from 2.35 px to 1.02 px on 1365×768. I'd test a darker outer edge in daylight before increasing the size. [Earlier A06 dome cost](https://github.com/JustinSu11/Mecha-Protocol/pull/266).
 
 ### 31. Ground movement
 
