@@ -2,7 +2,6 @@
 local Crates = require("../src/shared/Crates")
 local PartPrices = require("../src/shared/PartPrices")
 local Parts = require("../src/shared/Parts")
-local StarterKit = require("../src/shared/StarterKit")
 
 assert(PartPrices.buy("JunkCannon") == 40 and PartPrices.buy("SiegeCannon") == 3000)
 assert(PartPrices.buy("JunkFrame") == 20 and PartPrices.sell("JunkFrame") == 5 and PartPrices.sell("SiegeLeg") == 750)
@@ -33,13 +32,4 @@ for id, crate in Crates.list do
 		assert(back < cost / 2, `Selling what comes out of a {id} gives back {back} of {cost}`)
 	end
 end
-
--- Parts in any saved build stay. Two builds can share the same copies.
-local owned = { JunkCpu = 1, JunkLeg = 5, JunkCannon = 1 }
-assert(PartPrices.spare("JunkLeg", owned, { StarterKit.build }) == 3)
-assert(PartPrices.spare("JunkLeg", owned, { StarterKit.build, StarterKit.build }) == 3)
-assert(PartPrices.spare("JunkCpu", owned, { StarterKit.build }) == 0, "The last CPU can't be sold")
-assert(
-	PartPrices.spare("JunkFrame", owned, { StarterKit.build }) == 0 and PartPrices.spare("JunkWheel", owned, {}) == 0
-)
-print("ok: prices by grade, selling, crates that can't be resold at a profit and spare parts")
+print("ok: prices by grade, selling and crates that can't be resold at a profit")

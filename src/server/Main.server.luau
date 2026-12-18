@@ -23,6 +23,7 @@ if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
 		require(script.Parent.Remotes.Watch).start()
 		require(script.Parent.RandomItemPolicy).start()
 		require(script.Parent.Remotes.CrateOpening).start()
+		require(script.Parent.Remotes.FuseParts).start()
 		require(script.Parent.Remotes.PartStore).start()
 		require(script.Parent.Remotes.Rig).start()
 		require(script.Parent.Remotes.Mend).start()

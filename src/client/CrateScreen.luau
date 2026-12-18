@@ -1,34 +1,18 @@
 --!strict
 -- A plain screen for opening and buying crates until the real shop is designed. The server decides what is inside.
 local Players = game:GetService("Players")
-local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Crates = require(Shared:WaitForChild("Crates"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 
 local CrateScreen = {}
 
 local REFRESH_EVERY = 0.2
-local DARK = Color3.fromRGB(25, 25, 30)
-local PICKED = Color3.fromRGB(190, 120, 40)
 -- Cheapest first.
 local FREE = { "Rustbox", "Lockbox", "Warden", "Doomsday" }
-
-local function button(parent: Instance, text: string, order: number): TextButton
-	local made = Instance.new("TextButton")
-	made.Size = UDim2.new(1, 0, 0, 44)
-	made.BackgroundColor3 = DARK
-	made.TextColor3 = Color3.new(1, 1, 1)
-	made.Font = Enum.Font.GothamBold
-	made.TextSize = 16
-	made.TextWrapped = true
-	made.Text = text
-	made.LayoutOrder = order
-	made.Parent = parent
-	return made
-end
 
 local function describe(id: string): string
 	local part = Parts.list[id]
@@ -58,35 +42,12 @@ function CrateScreen.start()
 	local player = Players.LocalPlayer
 	local open = assert(ReplicatedStorage:WaitForChild("OpenCrate", math.huge))
 	local buy = assert(ReplicatedStorage:WaitForChild("BuyCrate", math.huge))
-	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
 	if not open:IsA("RemoteFunction") or not buy:IsA("RemoteFunction") then
 		return
 	end
 
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "Crates"
-	gui.ResetOnSpawn = false
-	local toggle = button(gui, "", 0)
-	toggle.AnchorPoint = Vector2.new(0, 0.5)
-	toggle.Position = UDim2.new(0, 10, 0.5, 0)
-	toggle.Size = UDim2.fromOffset(150, 44)
-	local panel = Instance.new("ScrollingFrame")
-	panel.AnchorPoint = Vector2.new(0.5, 0.5)
-	panel.Position = UDim2.fromScale(0.5, 0.5)
-	panel.Size = UDim2.new(0, 340, 1, -20)
-	panel.BackgroundColor3 = Color3.new(0, 0, 0)
-	panel.BackgroundTransparency = 0.3
-	panel.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	panel.CanvasSize = UDim2.new()
-	panel.Visible = false
-	panel.Parent = gui
-	local limit = Instance.new("UISizeConstraint")
-	limit.MaxSize = Vector2.new(340, 480)
-	limit.Parent = panel
-	local layout = Instance.new("UIListLayout")
-	layout.Padding = UDim.new(0, 4)
-	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.Parent = panel
+	local menu = HangarMenu.create("Crates", 0)
+	local panel = menu.panel
 
 	local choice = Crates.CHOICES[1]
 	local message = "Pick a type, then open a crate."
@@ -101,12 +62,12 @@ function CrateScreen.start()
 		local value = player:GetAttribute(`{id}Crates`)
 		return if typeof(value) == "number" then value else 0
 	end
-	local close = button(panel, "Close", 1)
-	local info = button(panel, "", 15)
+	local close = HangarMenu.button(panel, "Close", 1)
+	local info = HangarMenu.button(panel, "", 15)
 	info.AutoButtonColor = false
 	info.AutomaticSize = Enum.AutomaticSize.Y
 
-	local buyButton = button(panel, "", 3)
+	local buyButton = HangarMenu.button(panel, "", 3)
 	local function scrap(): number
 		local value = player:GetAttribute("Scrap")
 		return if typeof(value) == "number" then value else 0
@@ -128,7 +89,7 @@ function CrateScreen.start()
 			opener.Text = `Open {Crates.list[id].name} ({have})`
 		end
 		for name, item in choices do
-			item.BackgroundColor3 = if name == choice then PICKED else DARK
+			item.BackgroundColor3 = if name == choice then HangarMenu.PICKED else HangarMenu.DARK
 		end
 		local within = player:GetAttribute("DoomsdayWithin")
 		if viewing then
@@ -138,16 +99,12 @@ function CrateScreen.start()
 			info.Text = `Your Scrap: {scrap()}\n{message}`
 				.. `\nDoomsday Crate guaranteed within {within or "?"} crates from fights`
 		end
-		toggle.Text = `Crates ({total})`
-		local mech = mechs:FindFirstChild(tostring(player.UserId))
-		-- The builder turns prompts off while it is open.
-		local free = mech ~= nil and mech:GetAttribute("Piloted") ~= true and ProximityPromptService.Enabled
-		toggle.Visible = free and not panel.Visible and (total > 0 or canBuy)
-		panel.Visible = panel.Visible and free
+		menu.toggle.Text = `Crates ({total})`
+		menu.update(total > 0 or canBuy)
 	end
 
 	for order, name in Crates.CHOICES do
-		local item = button(panel, name, 10 + order)
+		local item = HangarMenu.button(panel, name, 10 + order)
 		choices[name] = item
 		item.Activated:Connect(function()
 			choice = name
@@ -155,7 +112,7 @@ function CrateScreen.start()
 		end)
 	end
 	for order, id in FREE do
-		local opener = button(panel, "", 20 + order)
+		local opener = HangarMenu.button(panel, "", 20 + order)
 		openers[id] = opener
 		opener.Activated:Connect(function()
 			if busy then
@@ -182,7 +139,7 @@ function CrateScreen.start()
 		if not Crates.list[id].price then
 			continue
 		end
-		local seller = button(panel, "", 30 + order)
+		local seller = HangarMenu.button(panel, "", 30 + order)
 		sellers[id] = seller
 		seller.Activated:Connect(function()
 			viewing = id
@@ -205,16 +162,18 @@ function CrateScreen.start()
 		viewing = nil
 		refresh()
 	end)
-	toggle.Activated:Connect(function()
-		panel.Visible = true
+	menu.toggle.Activated:Connect(function()
+		menu.show()
 		refresh()
 	end)
 	close.Activated:Connect(function()
-		panel.Visible = viewing ~= nil
-		viewing = nil
+		if viewing then
+			viewing = nil
+		else
+			menu.hide()
+		end
 		refresh()
 	end)
-	gui.Parent = player:WaitForChild("PlayerGui")
 	while true do
 		refresh()
 		task.wait(REFRESH_EVERY)

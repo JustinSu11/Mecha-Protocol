@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Crates = require(ReplicatedStorage.Shared.Crates)
+local Fusing = require(ReplicatedStorage.Shared.Fusing)
 local Levels = require(ReplicatedStorage.Shared.Levels)
 local PartPrices = require(ReplicatedStorage.Shared.PartPrices)
 local SaveRecord = require(ReplicatedStorage.Shared.SaveRecord)
@@ -111,13 +112,45 @@ function PlayerData.finishFight(player: Player): { string }
 	return given
 end
 
+-- Maps each part that no saved build needs to how many the player could give up.
+function PlayerData.spares(player: Player): { [string]: number }
+	local found: { [string]: number } = {}
+	local save = saves[player]
+	if save then
+		for id in save.owned do
+			local spare = Fusing.spare(id, save.owned, save.builds)
+			if spare > 0 then
+				found[id] = spare
+			end
+		end
+	end
+	return found
+end
+
+-- Uses up ten parts to make one of the next grade. Returns what went wrong, or nothing if it worked.
+function PlayerData.fuse(player: Player, target: string, used: { [string]: number }): string?
+	local save = saves[player]
+	if not save then
+		return "Your save hasn't loaded"
+	end
+	local problem = Fusing.problem(target, used, save.owned, save.builds)
+	if problem then
+		return problem
+	end
+	for id, count in used do
+		save.owned[id] -= count
+	end
+	save.owned[target] = (save.owned[target] or 0) + 1
+	return nil
+end
+
 -- How many of a part the player has, and how many of those no saved build needs.
 function PlayerData.countPart(player: Player, id: string): (number, number)
 	local save = saves[player]
 	if not save then
 		return 0, 0
 	end
-	return save.owned[id] or 0, PartPrices.spare(id, save.owned, save.builds)
+	return save.owned[id] or 0, Fusing.spare(id, save.owned, save.builds)
 end
 
 -- Buys one part with Scrap. Returns false if it isn't sold for Scrap or costs too much.
@@ -137,7 +170,7 @@ end
 function PlayerData.sellPart(player: Player, id: string): boolean
 	local save = saves[player]
 	local price = PartPrices.sell(id)
-	if not save or not price or PartPrices.spare(id, save.owned, save.builds) < 1 then
+	if not save or not price or Fusing.spare(id, save.owned, save.builds) < 1 then
 		return false
 	end
 	save.scrap += price

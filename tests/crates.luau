@@ -82,4 +82,8 @@ assert(#weapons == 20 and weapons[1].percent == 0.125 and weapons[20].percent ==
 for id, crate in Crates.list do
 	assert((crate.price ~= nil) == (id == "Rustbox" or id == "Lockbox" or id == "Warden"), `{id} has the wrong price`)
 end
+
+-- Free crates alert the server from grade 7 and paid ones from grade 11.
+assert(Crates.deservesAlert(Crates.list.Lockbox, 7) and not Crates.deservesAlert(Crates.list.Doomsday, 6))
+assert(Crates.deservesAlert(Crates.list.Kingpin, 11) and not Crates.deservesAlert(Crates.list.Contraband, 10))
 print("ok: every crate adds up to 100%, rolls exactly its odds and gives the chosen type")

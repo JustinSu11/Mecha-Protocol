@@ -1,6 +1,5 @@
 --!strict
 -- What parts cost in Scrap, and what a spare one sells for. Scrap never buys grade 7 or higher.
-local BuildRules = require("./BuildRules")
 local Parts = require("./Parts")
 
 local PartPrices = {}
@@ -24,19 +23,6 @@ end
 function PartPrices.sell(id: string): number?
 	local price = PartPrices.buy(id)
 	return if price then math.floor(price * SELL_SHARE) else nil
-end
-
--- How many copies no saved build needs. Only these can be sold.
-function PartPrices.spare(id: string, owned: { [string]: number }, builds: { BuildRules.Build }): number
-	local needed = 0
-	for _, build in builds do
-		local used = 0
-		for _, placed in build do
-			used += if placed.id == id then 1 else 0
-		end
-		needed = math.max(needed, used)
-	end
-	return math.max((owned[id] or 0) - needed, 0)
 end
 
 return PartPrices
