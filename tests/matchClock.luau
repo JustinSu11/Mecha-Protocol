@@ -1,0 +1,84 @@
+--!strict
+local Clock = require("../src/server/MatchClock")
+
+local function counts(ready: number, alive: number?, launched: boolean?, all: number?): Clock.Counts
+	return { all = all or 32, ready = ready, needed = 8, alive = alive or 0, launched = launched == true }
+end
+
+-- Steps in quarter seconds, like the server, until the phase changes. Returns the phase and seconds taken.
+local function untilChange(state: Clock.State, now: Clock.Counts, limit: number): (string?, number)
+	for tick = 1, limit * 4 do
+		local phase = Clock.step(state, 0.25, now)
+		if phase then
+			return phase, tick / 4
+		end
+	end
+	return nil, limit
+end
+
+-- The break lengths in the design doc's table.
+for ready, seconds in { [0] = 300, [8] = 227.5, [16] = 155, [24] = 82.5, [32] = 10 } do
+	assert(Clock.breakLength(ready, 32) == seconds, `Wrong break length with {ready} ready`)
+	if ready >= 8 then
+		local phase, took = untilChange(Clock.new(), counts(ready), 400)
+		assert(phase == "Launch" and math.abs(took - seconds) <= 0.25, `Break with {ready} ready took {took}`)
+	end
+end
+
+-- Time already waited counts: 2:35 after two minutes leaves 35 seconds.
+local state = Clock.new()
+assert(untilChange(state, counts(0), 120) == nil)
+Clock.step(state, 0, counts(16))
+assert(state.timeLeft == 35)
+
+-- A change never cuts the time left to under 10 seconds, and can't add time back either.
+state = Clock.new()
+untilChange(state, counts(0), 200)
+Clock.step(state, 0, counts(32))
+assert(state.timeLeft == 10)
+untilChange(state, counts(32), 6)
+Clock.step(state, 0, counts(32, 0, false, 33))
+assert(state.timeLeft == 4, "An old break was topped back up to 10 seconds")
+
+-- Backing out makes the break longer again.
+state = Clock.new()
+untilChange(state, counts(32), 5)
+Clock.step(state, 0, counts(16))
+assert(state.timeLeft == 150)
+
+-- Too few squads: wait, count down once there are enough, stop if they back out.
+state = Clock.new()
+assert(untilChange(state, counts(7), 400) == "Waiting")
+assert(untilChange(state, counts(7), 1000) == nil, "A match started without enough squads")
+assert(Clock.step(state, 0.25, counts(8)) == "Countdown")
+untilChange(state, counts(8), 9)
+assert(Clock.step(state, 0.25, counts(7)) == "Waiting")
+assert(Clock.step(state, 0.25, counts(8)) == "Countdown")
+local phase, took = untilChange(state, counts(8), 60)
+assert(phase == "Launch" and took == 10, "The countdown has to restart from 10 seconds")
+
+-- The launch waits for the platforms, then the fight ends with one squad left.
+assert(untilChange(state, counts(0, 8), 60) == nil and state.timeLeft == 0)
+assert(Clock.step(state, 0.25, counts(0, 8, true)) == "Fight")
+assert(untilChange(state, counts(0, 2), 300) == nil)
+assert(Clock.step(state, 0.25, counts(0, 1)) == "End")
+phase, took = untilChange(state, counts(0), 60)
+assert(phase == "Break" and took == 5 and state.timeLeft == 300)
+
+-- A fight nobody wins stops after 6 minutes.
+state = { phase = "Launch", timeLeft = 0, waited = 0, contested = false }
+Clock.step(state, 0.25, counts(0, 8, true))
+phase, took = untilChange(state, counts(0, 8), 1000)
+assert(phase == "End" and took == 360)
+
+-- A one-squad test match doesn't end the moment it starts.
+state = { phase = "Launch", timeLeft = 0, waited = 0, contested = false }
+Clock.step(state, 0.25, counts(0, 1, true))
+assert(untilChange(state, counts(0, 1), 60) == nil)
+assert(Clock.step(state, 0.25, counts(0, 0)) == "End")
+
+-- A failed launch goes back to a full break.
+state = { phase = "Launch", timeLeft = 3, waited = 0, contested = false }
+Clock.restart(state)
+assert(state.phase == "Break" and state.timeLeft == 300)
+print("ok: break lengths, 10-second floor, waiting, countdown, launch, fight and end")

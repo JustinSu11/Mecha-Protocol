@@ -53,6 +53,13 @@ local function depth(yard: Model): number
 	return value
 end
 
+-- The ready check uses this too, so a squad that counts as ready always passes the launch checks.
+function Launch.isAboard(airlock: Model, model: Model): boolean
+	local source = part(airlock, "Platform")
+	local pos = home(source):PointToObjectSpace(model:GetPivot().Position)
+	return math.abs(pos.X) <= source.Size.X / 2 and math.abs(pos.Z) <= source.Size.Z / 2 and pos.Y >= 0 and pos.Y <= 147
+end
+
 -- Called only in an empty arena, after the previous roster has been returned.
 function Launch.reset(yard: Model)
 	assert(yard:GetAttribute("LiftState") ~= "Launching", "Launch in progress")
@@ -121,15 +128,8 @@ function Launch.launch(yard: Model, squads: { Squad })
 			local model = rider.model
 			local root = model.PrimaryPart
 			assert(root and not aboard[model], "Missing or duplicate mech")
+			assert(Launch.isAboard(lock, model), "Rider outside airlock")
 			local offset = home(source):ToObjectSpace(model:GetPivot())
-			local pos = offset.Position
-			assert(
-				math.abs(pos.X) <= source.Size.X / 2
-					and math.abs(pos.Z) <= source.Size.Z / 2
-					and pos.Y >= 0
-					and pos.Y <= 147,
-				"Rider outside airlock"
-			)
 			aboard[model] = true
 			table.insert(passengers, { model = model, root = root, anchored = root.Anchored, offset = offset })
 		end

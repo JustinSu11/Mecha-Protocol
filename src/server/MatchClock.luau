@@ -1,0 +1,95 @@
+--!strict
+-- The match cycle from docs/DESIGN.md as pure rules: break, launch, fight and end.
+-- The server feeds in time and squad counts, so Lune can test it without Roblox.
+local Clock = {}
+
+export type Phase = "Break" | "Waiting" | "Countdown" | "Launch" | "Fight" | "End"
+export type State = { phase: Phase, timeLeft: number, waited: number, contested: boolean }
+export type Counts = { all: number, ready: number, needed: number, alive: number, launched: boolean }
+
+-- Seconds.
+local SHORTEST_BREAK = 10
+local LONGEST_BREAK = 300
+local LENGTHS: { [Phase]: number } = {
+	Break = LONGEST_BREAK,
+	Waiting = 0,
+	Countdown = 10,
+	Launch = 15,
+	Fight = 360,
+	End = 5,
+}
+
+local function enter(state: State, phase: Phase): Phase
+	state.phase = phase
+	state.timeLeft = LENGTHS[phase]
+	state.waited = 0
+	return phase
+end
+
+function Clock.new(): State
+	return { phase = "Break", timeLeft = LONGEST_BREAK, waited = 0, contested = false }
+end
+
+-- Starts a new break from any phase, such as after a launch that failed.
+function Clock.restart(state: State)
+	enter(state, "Break")
+end
+
+-- 10 seconds when every squad is ready, 5 minutes when none are.
+function Clock.breakLength(ready: number, all: number): number
+	if all <= 0 then
+		return LONGEST_BREAK
+	end
+	return SHORTEST_BREAK + (LONGEST_BREAK - SHORTEST_BREAK) * (all - ready) / all
+end
+
+-- Moves the clock on and returns the new phase if it changed.
+function Clock.step(state: State, seconds: number, counts: Counts): Phase?
+	local enough = counts.ready >= counts.needed
+	local left = state.timeLeft - seconds
+	if state.phase == "Break" then
+		state.waited += seconds
+		local target = Clock.breakLength(counts.ready, counts.all) - state.waited
+		if target < left then
+			-- Squads getting ready shorten the break, but never to a surprise launch.
+			target = math.max(target, math.min(left, SHORTEST_BREAK))
+		end
+		state.timeLeft = math.max(target, 0)
+		if state.timeLeft == 0 then
+			return enter(state, if enough then "Launch" else "Waiting")
+		end
+	elseif state.phase == "Waiting" then
+		if enough then
+			return enter(state, "Countdown")
+		end
+	elseif state.phase == "Countdown" then
+		state.timeLeft = left
+		if not enough then
+			return enter(state, "Waiting")
+		elseif left <= 0 then
+			return enter(state, "Launch")
+		end
+	elseif state.phase == "Launch" then
+		-- The platforms decide when the launch is over, not the timer.
+		state.timeLeft = math.max(left, 0)
+		if counts.launched then
+			state.contested = counts.alive > 1
+			return enter(state, "Fight")
+		end
+	elseif state.phase == "Fight" then
+		state.timeLeft = left
+		-- A test match with one squad has no rival to outlive, so it runs until that squad is gone.
+		local over = counts.alive <= (if state.contested then 1 else 0)
+		if over or left <= 0 then
+			return enter(state, "End")
+		end
+	else
+		state.timeLeft = left
+		if left <= 0 then
+			return enter(state, "Break")
+		end
+	end
+	return nil
+end
+
+return Clock
