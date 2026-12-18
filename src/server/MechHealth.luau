@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
 local Damage = require(ReplicatedStorage.Shared.Damage)
 local MechStats = require(ReplicatedStorage.Shared.MechStats)
+local MechAssembly = require(script.Parent.MechAssembly)
 
 local MechHealth = {}
 
@@ -72,13 +73,7 @@ function MechHealth.hit(target: Instance, amount: number)
 		-- It may wait, and the shot that did this still has work to do.
 		task.spawn(entry.exploded)
 	elseif #result.lost > 0 then
-		local stats = MechStats.of(state.build, state.attached)
-		mech:SetAttribute("Speed", stats.speed)
-		mech:SetAttribute("Height", stats.height)
-		local face = mech.PrimaryPart and mech.PrimaryPart:FindFirstChild("Face")
-		if face and face:IsA("AlignOrientation") then
-			face.MaxAngularVelocity = math.max(stats.turnRate, 0.1)
-		end
+		MechAssembly.setStats(mech, MechStats.of(state.build, state.attached))
 	end
 end
 

@@ -15,6 +15,9 @@ local starter = MechStats.of(StarterKit.build)
 assert(starter.speed == 60 and starter.weight == 165 and starter.height == 68, "The starter mech's stats changed")
 assert(starter.turnRate == 2, "Legs close together turn at the fastest rate")
 
+assert(starter.feetLow.x == -20 and starter.feetHigh.x == 20, "The feet reach as wide as both legs")
+assert(starter.feetLow.z == -8 and starter.feetHigh.z == 8, "The feet don't include the plates")
+
 local function with(change: (BuildRules.Build) -> ()): MechStats.Stats
 	local build = table.clone(StarterKit.build)
 	change(build)
@@ -32,6 +35,7 @@ for index in StarterKit.build do
 end
 local legless = MechStats.of(StarterKit.build, attached)
 assert(legless.speed == 0 and legless.height == 10, "A mech that lost its hips is stuck on the ground")
+assert(legless.feetLow.y == -10, "Without feet it rests on its lowest part")
 -- A mix moves at the speed of its slowest type.
 local mixed = with(function(build)
 	build[4] = { id = "JunkTrack", parent = 2, snap = 2 }

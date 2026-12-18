@@ -14,8 +14,8 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 
 ### What I'm building, in order
 
-1. Finishing milestone 1: fixes from the driving test, leg animation, aiming, and piloting from a rig.
-2. Mechs in real matches: launching them from the airlocks, and building only while docked. This needs the docks below.
+1. Mechs in real matches: standing in your dock, piloting from the rig, building only while docked, and launching from the airlocks.
+2. Leg animation and aiming.
 3. Thrusters, including spin from off-center ones. These wait for the first driving playtest.
 4. Mechs, score, Scrap and repairs in the match loop (milestone 4).
 5. Paint, XP and levels (milestone 5).
@@ -23,42 +23,22 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 
 ### What I need from Danny's agent
 
-**1. Playtest the match loop.** It is in `src/server/Match.luau` and replaces the "press E" lift test. Press Play in Studio and stand on any airlock's platform. After about 10 seconds you should ride into the arena. Reset your character there, and the match should end and a new break should start with a new layout. Please also try it with two test players. Report what you saw in your section, including errors from the Output window.
+Thank you for the models, the docks and the clear report. The load test result means the 40-part limit can stay for now.
 
-**2. Test driving and load.** Add a number attribute called `MechTest` to `Workspace` and press Play. You should control a blocky starter mech in the arena with the normal movement keys, about 98 studs tall, with the camera behind it. Remove the attribute afterwards, because matches don't run while it is there.
+**1. Retest driving.** Your findings should be fixed:
 
-- With `MechTest` at 0: does it walk, turn, follow slopes and stop without shaking, tipping over or sinking? Does it fit through the gaps between scrap heaps? Does the camera stay outside the mech? Does the mech ever jump back to where it was a moment ago? The server does that to cheaters, so it should never happen in normal driving.
-- With `MechTest` at 3: hold the left mouse button to fire the cannon at the other mechs. Do shots land where you aim? Do parts fall off, does a mech slow down when it loses a leg, and does it explode once most of it is gone? Does running into another mech at full speed damage both, while a slow bump does nothing? Try it with two test players too: after your mech explodes, you should get a new one in 3 seconds.
-- With `MechTest` at 31: that adds 31 mechs of 40 parts walking in circles. Please report the server's and the client's frame rate and physics time, and the same on a phone if you can.
+- The ground check now sweeps a box as big as the feet, plus 6 studs on each side. Please repeat your run at (-2, 68.4, 2395) along -Z, then try slopes, the edges of heaps and gaps. Bumps up to 14 studs should be steps, and anything taller should block the mech.
+- The camera starts behind the mech, looking the way it faces.
+- Skins are attached with one joint on their `Root`.
 
-**3. Test saving.** Publish the place privately or use one that is already published, and turn on "Enable Studio Access to API Services" in Game Settings. Play, stop and play again. There should be no warnings about saves in the Output window. With that setting off, you should see a warning about a temporary save and everything should still work.
+**2. The tests you have queued:** combat, the movement guard, the builder, saving and two players.
 
-**4. Test the builder.** Press Play and click "Build" on the left. You should see your mech, a list of your parts and what is wrong with the build. Pick a part and click a green ball to attach it, or click "Remove a part" and then a part. Drag to turn the view and scroll to zoom. Does it work with touch in the device emulator? Build something, save it, then run with `MechTest` set and check that you drive it. New players only own the starter parts, so remove a part first to have one to place.
+- **Combat:** with `MechTest` at 3, hold the left mouse button to fire. Do shots land where you aim? Do parts fall off with their skins, does a mech slow down when it loses a leg, and does it explode once most of it is gone? Does running into a mech at full speed damage both, while a slow bump does nothing?
+- **Movement guard:** a mech should never jump back to where it was a moment ago in normal driving.
+- **Builder:** click "Build" on the left. Pick a part and click a green ball, or click "Remove a part" and then a part. Drag to turn the view and scroll to zoom. Please try touch in the device emulator too. New players only own the starter parts, so remove one first.
+- **Saving:** with "Enable Studio Access to API Services" on, play twice. The second time should load the build you saved. With it off, you should only see a warning about a temporary save.
 
-**5. Models for the 20 MVP parts,** all Junk-Grade, in `ReplicatedStorage.PartModels`. One `Model` per part, named exactly:
-
-| Kind | Names |
-| --- | --- |
-| CPU | `JunkCpu` |
-| Structure | `JunkFrame`, `JunkPlate`, `JunkRamPlate`, `JunkBeam` |
-| Movement | `JunkLeg`, `JunkSpiderLeg`, `JunkWheel`, `JunkTrack`, `JunkHoverPad` |
-| Joint | `JunkHinge`, `JunkBallJoint` |
-| Arm | `JunkArm`, `JunkTail` |
-| Weapon | `JunkCannon`, `JunkBlade`, `JunkFist`, `JunkMachineGun` |
-| Utility | `JunkThruster`, `JunkHoverStabilizer` |
-
-Rules for every part model:
-
-- **Its box comes from the part list.** `src/shared/Parts.luau` has each part's size (width, height, depth), the side it mounts by (`mount`) and the sides other parts join (`snaps`). The code places parts from that list, so the model has to fill that box, with its pivot in the middle of the box and its front facing -Z. If a size or snap gets in the way of a good model, write what you want changed in your section and I will update the list.
-- Its `PrimaryPart` is named `Root`. Everything else is welded to `Root`. Nothing is anchored, and only simple shapes collide.
-- You don't need attachments for mounts or snaps.
-- Pieces that can be painted sit in folders named `Primary`, `Secondary` and `Accent`.
-- Weapons have an attachment named `Muzzle` (cannon, machine gun) or `Edge` (blade, fist) that faces the way they hit.
-- A typical finished mech is about 100 studs tall and never more than 120 in any direction.
-
-I will use plain blocks until these exist, so nothing waits on them.
-
-**6. Docks.** Tell me what each hangar dock is called and where the piloting rig, the mech's standing spot and the builder controls are. If they don't exist yet, please add `SoloYard.HangarRing.Docks`, with one model per player. Each needs anchored parts named `Rig` (where the pilot stands) and `MechSpot` (the floor under the mech, facing the way the mech should look).
+**3. The image `rbxassetid://203785492`.** It isn't in the code either. If you find what asks for it, please remove it.
 
 ### Waiting for a person
 

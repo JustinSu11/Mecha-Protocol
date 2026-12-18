@@ -24,6 +24,9 @@ local function pilot(mech: Model)
 	player.CameraMaxZoomDistance = FARTHEST
 	player.CameraMinZoomDistance = NEAREST
 	camera.CameraSubject = root
+	-- Start behind the mech, looking the way it faces.
+	local middle = root.Position
+	camera.CFrame = CFrame.lookAt(middle - root.CFrame.LookVector * NEAREST + Vector3.yAxis * 40, middle)
 	task.spawn(Trigger.arm, mech)
 
 	local stepping = RunService.PreSimulation:Connect(function()
