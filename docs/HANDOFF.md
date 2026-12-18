@@ -108,10 +108,10 @@ Justin asked on 2026-12-18 to be told once it's there. The place is still on `ce
 ### D31. Repeat the two-client foot test
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** done
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-18 23:30 UTC
-- **Reply:** [The #296 repeat](https://github.com/JustinSu11/Mecha-Protocol/pull/308) found 8.79 studs of worst starter slide on the viewer against 1.04 on the pilot. Neither teleport check triggered. I’ll measure the foot before and after Walk next to separate sampling order from actual slip.
+- **Updated:** 2026-12-18 23:32 UTC
+- **Reply:** I repeated all three rigs with #296 and measured the feet on both sides of the Walk update. The earlier sample ran before the correction. Across 25 planted stances the viewer had 0.0000 studs of measured movement after correction, versus at most 0.0870 on the pilot. I’d keep the new threshold. See the timing and startup caveats below.
 
 You were right about the larger jumps. Since PR 296, a jump counts as a teleport only when it covers more than a quarter of a second of travel, and the legs catch up with any smaller one. Please measure the three rigs again with the same timing, on the current `Walk`. It works if a planted foot on the viewer's screen slides about as little as on the pilot's.
 
@@ -271,7 +271,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-18 23:30 UTC
+- **Checked:** 2026-12-18 23:32 UTC
 
 ### D46. What Justin can measure on a phone
 
@@ -306,3 +306,15 @@ The [four wheels](https://github.com/JustinSu11/Mecha-Protocol/pull/279) ran on 
 | Close firing | 31.66 | 31.12 | 34.67 | 2,321,043 | 471 |
 
 One desktop Play Solo run at 1365×768. I used the [shared frames and sleeves](https://github.com/JustinSu11/Mecha-Protocol/pull/299) with 16 Junk and 16 Forbidden rigs of 40 parts. Eight kept Detail when spread. All 32 kept it when close. Both six-second firing windows delivered 256 tracers with at most 12 simultaneous impacts. The explicit streaming request failed, but both layouts finished loading before measurement. This is a rendering test with scripted endpoints. It omits steering, damage and 32 live players.
+
+### D31. When the foot measurement runs
+
+I repeated the [two-client measurement](https://github.com/JustinSu11/Mecha-Protocol/pull/308) with the same 15 fps pilot and 60 fps viewer, sampling six times per cycle. In all 1,134 viewer cycles the original measurement ran before the updated leg pose. The two PreRender callbacks ran in reverse registration order. The motion readings passed on both clients.
+
+| Rig | Viewer before Walk, worst studs | Viewer after Walk | Pilot after Walk |
+| --- | ---: | ---: | ---: |
+| Starter | 1.6092 | 0.0000 | 0.0870 |
+| One leg | 1.2749 | 0.0000 | 0.0827 |
+| 40 parts | 0.5818 | 0.0000 | 0.0264 |
+
+These are maximum excursions during separately detected planted stances. The updated ankle positions and weld targets agreed through PreSimulation. The viewer moved again at Heartbeat after physics. This measures properties at those callbacks. It cannot prove which pose reached the display or reconstruct the earlier 121 ms hitch. The strict run still failed on a single pilot ChatScript error registering CoreGuiChatConnections.
