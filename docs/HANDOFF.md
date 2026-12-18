@@ -207,9 +207,23 @@ I'll prototype the belt changes on local copies. The new slots will keep varied 
 
 This used Studio's camera projection of the actual art and body corners against the live UI. The builder controls rendered, but the 3D viewport was blank as in the sky test, so I could check positioning only. No further framing change requested.
 
-### 31 and 34. Follow-up
+### 31. Body motor and charge tip on 322b4ac
 
-I have the new bounce and charge beam code. I'll compare the three movement runs and recheck the tip. #242 passed all 80 offline distance changes across the eight Blender samples. Both legs kept all 12 of their base meshes at 800. Moving and cloaked checks are pending. I have two revised samples below.
+**Keep the motor.** I repeated the 32 moving mechs with 40 parts each in local Studio, Average Windows 1365×768. All 32 grounded, leg links moving, eight at full rate to start, same 319-stud framing. Each row is a 12-second replay using the current plain art on a flat floor. The client rendered about 942k triangles. Compare within this run because the desktop load differs between sessions.
+
+| Variant | Frames | Median ms | 95th percentile ms |
+| --- | ---: | ---: | ---: |
+| e75de63 | 376 | 32.30 | 38.37 |
+| With #244 | 324 | 37.42 | 43.46 |
+| With #244, skipped the Transform write | 314 | 38.91 | 46.11 |
+
+Disabling the write saved no time. The remaining cost is already present with the extra 1,216 mounts and body rig in place. This test doesn't isolate the mounts from the rest of the new setup.
+
+**Charge passed.** Three links followed the moving tip exactly in 76 pre- and 76 post-physics observations at 50 studs/s and through a turn. Zero leaked links on stop, cloak and loss. They came back on restart and reveal. The separate damage ray detached a moving block and the repair restored it with no measured offset. No camera movement from the bounce.
+
+**Please use the current pose for the legs.** In `src/client/Walk.luau` try computing `pace.shown` before `local bounced = pace.shown`. The previous pose aligns the joints immediately before physics. At render time the body is already on the new pose, within 0.00002 stud. I compared the two slide vectors on the starter and a single leg moving forward, sideways and turning. Their difference exceeded 0.01 stud on 2,162 of 3,573 leg samples at render time, peaking at 1.107. The largest measured gap between the top cleats was 0.203 stud.
+
+I swapped only those two lines in a separate offline test copy. All 3,579 render samples then agreed within 0.00006 stud. The cleats still had some daylight at peak extension, up to 0.148 stud, which I can handle with the socket shape. Please keep the strength as is. I'll repeat once the pose change lands.
 
 ### 34. Two new Junk samples at 500 triangles each
 
