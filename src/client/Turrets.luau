@@ -3,7 +3,9 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local Parts = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Parts"))
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Barrel = require(Shared:WaitForChild("Barrel"))
+local Parts = require(Shared:WaitForChild("Parts"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
 
 local Turrets = {}
@@ -13,16 +15,16 @@ local FARTHEST = 1500
 -- Higher turns faster.
 local TURN_RATE = 12
 
+-- A blend of 1 gets there at once.
 local function turn(block: BasePart, target: Vector3?, blend: number)
 	local joint = block:FindFirstChild("SkinJoint")
-	local reach = block:GetAttribute("Reach")
-	if not joint or not joint:IsA("Weld") or typeof(reach) ~= "number" then
+	if not joint or not joint:IsA("Weld") then
 		return
 	end
+	-- With nothing to aim at, it rests pointing straight ahead.
 	local goal = CFrame.identity
-	local toward = if target then block.CFrame:PointToObjectSpace(target) else Vector3.zero
-	-- Out of reach, it rests pointing straight ahead.
-	if toward.Magnitude > 1 and toward.Unit:Dot(-Vector3.zAxis) >= math.cos(math.rad(reach)) then
+	if target then
+		local toward = block.CFrame:PointToObjectSpace(target)
 		local up = if math.abs(toward.Unit.Y) > 0.99 then Vector3.xAxis else Vector3.yAxis
 		goal = CFrame.lookAlong(Vector3.zero, toward, up)
 	end
@@ -51,11 +53,23 @@ function Turrets.start()
 			for _, block in mech:GetChildren() do
 				local part = Parts.list[block.Name]
 				if part and part.gun and block:IsA("BasePart") then
-					turn(block, target, blend)
+					local aims = target and Barrel.muzzle(mech, block, target)
+					turn(block, if aims then target else nil, blend)
 				end
 			end
 		end
 	end)
+	-- A shot can arrive before the gun has turned, so this puts the barrel where the shot came from.
+	local shown = assert(ReplicatedStorage:WaitForChild("Shots", math.huge))
+	if shown:IsA("UnreliableRemoteEvent") then
+		shown.OnClientEvent:Connect(function(shots: { Barrel.Shot })
+			for _, shot in shots do
+				if shot.gun then
+					turn(shot.gun, shot.to, 1)
+				end
+			end
+		end)
+	end
 end
 
 return Turrets

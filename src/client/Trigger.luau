@@ -5,6 +5,8 @@ local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
+local Barrel = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Barrel"))
+
 local Trigger = {}
 
 local SEND_EVERY = 0.1
@@ -70,9 +72,9 @@ end
 function Trigger.start()
 	local shown = assert(ReplicatedStorage:WaitForChild("Shots", math.huge))
 	if shown:IsA("UnreliableRemoteEvent") then
-		shown.OnClientEvent:Connect(function(shots: { { Vector3 } })
+		shown.OnClientEvent:Connect(function(shots: { Barrel.Shot })
 			for _, shot in shots do
-				draw(shot[1], shot[2])
+				draw(shot.from, shot.to)
 			end
 		end)
 	end
