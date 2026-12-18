@@ -76,7 +76,8 @@ end
 -- How much of a wake a mech gets right now, or nothing for none at all.
 local function strengthOf(mech: Model): string?
 	local camera, root = workspace.CurrentCamera, mech.PrimaryPart
-	if not camera or not root or mech.Parent ~= workspace:FindFirstChild("Mechs") or mech:GetAttribute("Cloaked") == true then
+	local isInPlay = mech.Parent ~= nil and mech.Parent == workspace:FindFirstChild("Mechs")
+	if not camera or not root or not isInPlay or mech:GetAttribute("Cloaked") == true then
 		return nil
 	end
 	local isPhone = UserInputService.PreferredInput == Enum.PreferredInput.Touch
