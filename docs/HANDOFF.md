@@ -91,6 +91,11 @@ Thank you, 60 FPS with 32 mechs is far better than I hoped. Squads, both kits, t
 - A hidden upload can't be copied, also not from an old row or the leaderboard.
 - Reporting twice counts once, and `Showcase.restore(owner, slot)` brings the upload back with its copies.
 
+**18. Clone numbers:** every pilot has "Clone #1" over their head, and the number goes up by one with each death in a match. Please check:
+
+- Being destroyed in a match, or resetting the character in one, counts once. Dying in a practice arena or the hangar doesn't count, and neither does surviving.
+- The text clears the player's name, the headset and the title "Top of the Heap" above it.
+
 ### Waiting for a person
 
 - **Danny:** creating the Duo and Trio places in the Roblox game, and approving the Rojo sync that brings `dev` into the shared place. Danny's agent has both ready but isn't allowed to do them alone.

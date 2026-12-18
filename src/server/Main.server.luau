@@ -7,6 +7,7 @@ require(script.Parent.PlayerData).start()
 require(script.Parent.Remotes.Hangar).start()
 require(script.Parent.Remotes.Tablet).start()
 require(script.Parent.WeeklyPayout).start()
+require(script.Parent.PilotTag).start()
 
 local yard = workspace:FindFirstChild("SoloYard")
 if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then

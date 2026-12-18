@@ -178,8 +178,13 @@ local function wakeUp(player: Player, character: Model)
 	end
 	humanoid.Died:Once(function()
 		-- A pilot who dies takes the mech with them.
-		if bay.piloting and bay.mech then
-			bay.mech:Destroy()
+		local mech = bay.mech
+		if bay.piloting and mech then
+			-- Deaths in a practice arena don't make a new clone.
+			if mech:GetAttribute("InMatch") == true then
+				PlayerData.countDeath(player)
+			end
+			mech:Destroy()
 		end
 	end)
 	if not PlayerData.wait(player) then
