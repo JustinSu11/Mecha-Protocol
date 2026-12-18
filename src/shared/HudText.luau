@@ -1,11 +1,14 @@
 --!strict
 -- Turns the match state the server publishes into the words on the HUD.
+local Crates = require("./Crates")
 local Levels = require("./Levels")
 
 local HudText = {}
 
 -- What a player's own mech has done in the fight they are in. `powerLeft` goes from 0 to 1.
 export type Fighter = { score: number, dealt: number, powerLeft: number, scrap: number, repairing: boolean }
+-- `crates` holds the IDs of new crates.
+export type Earned = { scrap: number, xp: number, crates: { string } }
 export type State = {
 	phase: string,
 	timeLeft: number,
@@ -17,7 +20,7 @@ export type State = {
 	winner: string,
 	fighter: Fighter?,
 	-- What the player took home from the match that just ended, if they were in it.
-	earned: { scrap: number, xp: number }?,
+	earned: Earned?,
 	-- The Scrap they have saved up.
 	bank: number,
 	-- All the XP they ever earned.
@@ -75,8 +78,11 @@ function HudText.format(state: State): string
 		if not earned then
 			return `Match over\n{result}`
 		end
-		return `Match over\n{result}\nYou earned {earned.scrap} Scrap and {earned.xp} XP`
-			.. unlocked(state.xp, earned.xp)
+		local text = `Match over\n{result}\nYou earned {earned.scrap} Scrap and {earned.xp} XP`
+		for _, id in earned.crates do
+			text ..= `\nNew crate: {Crates.list[id].name}`
+		end
+		return text .. unlocked(state.xp, earned.xp)
 	end
 	return ""
 end

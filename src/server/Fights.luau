@@ -34,6 +34,12 @@ function Fights.record(attacker: Model, dealt: number, destroyed: number?)
 	show(attacker, fight)
 end
 
+-- Standing still doesn't count as fighting.
+function Fights.dealtDamage(mech: Model): boolean
+	local fight = fights[mech]
+	return fight ~= nil and fight.damage > 0
+end
+
 function Fights.score(mech: Model): number
 	local fight = fights[mech]
 	return if fight then Rewards.score(fight) else 0

@@ -1,5 +1,8 @@
 --!strict
 -- The crates and their odds from docs/DESIGN.md. The odds screen and the server both read this one table.
+local Grades = require("./Grades")
+local Parts = require("./Parts")
+
 local Crates = {}
 
 -- `odds` maps a grade to its chance in percent.
@@ -56,6 +59,50 @@ function Crates.gradeFor(crate: Crate, roll: number): number
 	end
 	-- Only reachable if adding up the odds lost a sliver to rounding.
 	return lowest
+end
+
+-- What a player can choose between before opening a crate, and which kinds of part each choice can give.
+Crates.CHOICES = { "Weapon", "Movement", "Structure", "Utility" }
+local choiceOf: { [Parts.Kind]: string } = {
+	Weapon = "Weapon",
+	Movement = "Movement",
+	Structure = "Structure",
+	Cpu = "Structure",
+	Utility = "Utility",
+	Joint = "Utility",
+	Arm = "Utility",
+}
+-- How many structure parts come with the main one.
+local EXTRAS = 3
+
+-- The jobs that a choice can give, each just as likely. The first list is for main parts.
+local mainJobs: { [string]: { string } } = { Weapon = {}, Movement = {}, Structure = {}, Utility = {} }
+local extraJobs: { string } = {}
+for job in Grades.parts do
+	local kind = Parts.list[`Junk{job}`].kind
+	table.insert(mainJobs[choiceOf[kind]], job)
+	if kind == "Structure" then
+		table.insert(extraJobs, job)
+	end
+end
+
+local function anyOf(jobs: { string }, grade: number, random: () -> number): string
+	return Grades.names[grade] .. jobs[math.floor(random() * #jobs) + 1]
+end
+
+-- The parts in a crate, with the main one first. `random` returns numbers from 0 up to but not including 1.
+function Crates.open(crate: Crate, choice: string, random: () -> number): { string }
+	local jobs = mainJobs[choice]
+	assert(jobs, `There is no choice called {choice}`)
+	local parts = { anyOf(jobs, Crates.gradeFor(crate, random()), random) }
+	local lowest = 12
+	for grade in crate.odds do
+		lowest = math.min(lowest, grade)
+	end
+	for _ = 1, EXTRAS do
+		table.insert(parts, anyOf(extraJobs, lowest, random))
+	end
+	return parts
 end
 
 return Crates

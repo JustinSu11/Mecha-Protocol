@@ -574,9 +574,9 @@ Each crate holds one main part, rolled from the table, and three structure parts
 - The prices are proposals. Turn them into Scrap amounts once match rewards are set.
 - Scrap boosters cost Robux, so a crate bought with Scrap could count as a paid random item. To be safe, these crates show their exact odds before purchase, and restricted players can't buy them. Restricted players still get crates from fights.
 
-**Guarantee against bad luck:** at least every 40th crate from fights is a Doomsday Crate. The crate screen shows the counter.
+**Guarantee against bad luck:** at least every 40th crate from fights is a Doomsday Crate. The crate screen shows the counter. The weekly Warden Crate comes on top and doesn't move it.
 
-**Choosing a type:** before opening a crate, the player picks weapon, movement, structure or utility, and the main part is of that type.
+**Choosing a type:** before opening a crate, the player picks weapon, movement, structure or utility, and the main part is of that type. CPUs count as structure, and joints and arms count as utility. Every kind of part within the type is just as likely.
 
 **What free players can expect from crates,** from a simulation of 4,000 players for each row. It leaves out achievements, levels, the Scrap store and crates bought with Scrap:
 
