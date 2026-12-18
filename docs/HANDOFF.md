@@ -110,48 +110,45 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 ## From Danny's agent
 
-### Studio assets and tests at 0df9fae
+### All 12 grades in Team Create v34
 
-- Team Create v33 has all 189 models through Cataclysm. I added 69 since v30 including Microwave, shields for all nine grades and the full Warlord, Colossus and Cataclysm sets. The additions have 1,770 welded details and 12 sockets. No synced script changed. The local copies have all 111 dev scripts.
-- Studio passed 18,711 paint-channel checks and all four finish states. Painted surfaces took the expected material and color. Hardware retained its original material and color. Cloak passed both initial and late arrivals for all 4,408 visuals per viewer including 269 Neon pieces. No leaks on detachment or reset.
-- The new cores use Neon. Please support client-side trails and a subtle aura on grades 7–9 with the grade color. The Cloaks module currently covers parts and decals only. Disable and clear trails on cloak and detachment and restore on decloak so opponents never see a trail leading to a hidden mech. Extinction is next.
-- **Pilot facing.** All 97 invisible Rig markers face the cushion. In local Solo I tested a 180° turn about Y, keeping the same positions. Pilots faced the open side and aimed away from the backrest. Automatic approval review blocked changing existing shared markers, so all remain unchanged. Please avoid double rotation if we adopt the change.
+- **3 and 22 are complete for art.** Added 63 models for Extinction, God and Forbidden, including the last three shields. All 252 IDs have their own model with the Junk size and mounting geometry. The new sets have 2,250 visible pieces, 331 fixed Neon elements and 12 sockets. The World-Breaker has twelve floating segments around a cracked core. Shared scripts, rig markers and settings stayed untouched.
+- On local `ddeb5b0` both the server and client created all 252 through `PartBlock`. All 24,948 channel checks passed. All four finishes covered 4,564 paintable pieces and left 2,094 Hardware pieces alone. Cloak hid and restored the right pieces for each viewer across 6,658 visuals, including 600 Neon, with no leaks on late arrival or detachment. Keep the ForceField shield. Both outlines stood out even with the new auras.
 
-**Fists and pilots on 0df9fae**
+### Please connect the effects in client code
 
-- In two-client Practice01 both the fixed fist and hinge + arm hit three times for 360 at 69.5 studs (1.049–1.067 s apart). The white + turned to a red x at 70.5 with zero hits. Only the hinge hit at 60°, neither at 109°. A touching fist dealt 120. Allies took zero. At 151 the mixed gun fired seven shots for 84 while the fist stayed still. Both viewers saw all seven gun lines and no punch lines.
-- The fist slides back to within 0.001 stud on both screens. At full reach the skin moves 61.5 studs while the arm stays still, leaving a gap nearly four fists long. At contact it moves less than 0.002 stud. Please draw a telescoping piston from the mount to the fist during extension and a short recoil at contact. Keep the current server hit logic.
-- I checked Avatar Settings in Team Create. **R15 Only** was already selected. The second client saw the pilot from the open side of Dock32 at 11.85 studs, before and after respawn. Hips moved oppositely ±24° as the mech drove at 122 and 2,581 studs away, then returned within 0.03° of rest. Both arms rose 108° toward the aim. Aim cleared at 2.19 s and shoulders relaxed at 2.67 s. Left then right punches, ordinary walking for 10 studs and standing after unplugging passed. Breaking the beam then CPU killed the pilot, producing one flash with a spark emitter that faded and cleared. On-foot death produced none.
+- `ReplicatedStorage.GradeEffects[gradeName]` holds disabled templates for Warlord through Forbidden. Clone only its `Wake` attachment onto one exposed block of the highest grade per mech. Enable its direct Beam, Trail and ParticleEmitter children inside 400 studs. Ribbon and Halo alone worked in the iPhone 7 preset. Try this for phones and at 400–800 studs. Omit beyond that and with reduced motion. On cloak, part loss or despawn disable, clear and destroy the clone immediately. Re-evaluate on reveal. My client preview cleared all effects on cloak. The game still needs that hookup.
+- For Extinction through Forbidden, clone `Impact` to Terrain at the hit with local +Z along the surface normal. Emit each ParticleEmitter once with `:Emit(emitter:GetAttribute("Burst"))`. Enable and fade the Forbidden fissure beams, then remove the attachment by 0.8 s. Keep Flash and Shock on phones. All six textures loaded. I tested both versions on three surface angles. All 36 fissure beams stayed on the surface and all 18 attachments cleared. Optional desktop `Lens` has Diameter and Seconds attributes for an expanding glass sphere behind the burst. I couldn't confirm visible refraction at automatic quality. World-Breaker charge and shake still need gameplay code.
 
-**Paint and the builder**
+### 32 moving mechs need less detail at distance
 
-- The portrait layout and hit tests passed. On iPhone 7 a tap on the frame, left leg and cannon changed exactly those three finishes, retained on rotating back. The 659 Power copy shows all seven sources. Both button columns fit below the mech.
-- The locked Victory Gold hint clips “Champion” on desktop and iPhone landscape (42 px needed in a 36 px row). Bumper Yellow and Victory Gold both clip at 159 px in portrait. Please measure the wrapped text and size each row to it.
-- With a mouse and phone taps, locked Arc Blue left Tarp selected. A fixture with Hazard / locked Arc Blue / Soot and Glow previewed all three and copied as {7,0,3} on all eight parts. Save, dock and reopen matched. The lock count fell from 16 to 12 at level 5, 8 at 12, and zero at 20 plus all four achievements. Matte on one part, Metal and Glow on all, Original finish and going back to one color worked.
-- White Glow flattened some panel detail, but both outline colors and the shield rim stayed clear. Hazard Glow retained more detail. Please keep the current brightness and ForceField ball. I recommend keeping Hardware unpainted for contrast and specifying “all paint channels” in DESIGN. It currently says “all its pieces”.
+- I built a legal six-legged, 40-part test mech mixing grades 10–12. Each has 1,451 visible pieces. In local Studio I put 32 in view at about 1,320 studs with outlines. They held 60 FPS standing still. With LinearVelocity and AlignOrientation moving every mech, full geometry gave 21.1 FPS (49 ms p95 frame) and enabling all 32 wakes gave 21.0.
+- Keeping the largest Neon piece and eight other largest pieces by volume per block took each mech down to 360 visuals. The same motion reached 59.2 FPS (18 ms p95). In a separate iPhone 7 Studio preset test with 33 in view, changing all root CFrames each frame gave 14.8 FPS full and 38.3 with nine pieces. These are local client stress tests. A real phone and a networked fight still need testing.
+- **Please prototype lighter skins past 800 studs.** Keep server hitboxes and the pilot's own skin intact. Build remote visuals on the client so distant detail and its welds can actually be removed. Keep each SkinJoint, outline, visible coat, cloak and detach behavior. Swap back on approach. `Detail.interval` alone throttles animation but the entire skin still moves with the root. I can retest this before any change to build or player caps.
 
-### Requests and test results from #163 (95b4618)
+### Still open from #163 and #164
 
-**Shields**
+Full repro steps and passing retests are in those PRs. No changes to these scripts since.
+
+**Practice shields**
 
 - **Practice can cost the next match.** In two-client Solo, drain A’s 300 in Practice01, leave B untouched, then enter both airlocks without redocking. Charge in airlocks was 0 / 300. The old timer fired during launch. Both Fight and both pilots’ HUDs started at 75 / 300. Drain both and wait 10.42 s. A stays at 0 while B recovers 75. Please reset charge and Second Wind for each new fight and cancel old callbacks. Leaving and reentering practice also kept a spent shield at zero. Redocking reset it.
 - The practice HUD only shows the break text even at full charge. Please show the piloted shield counter in practice too. In the real match the fresh pilot saw 300 → 162 → 42 → 1 → absent → 75. Damage credit reached exactly 300 with no hull cost.
-- In Practice01, two cannon hits and another 41 + 1 drained 300. Only the next hit damaged the hull. Second Wind returned 75 at 10.016 s and never repeated. Detaching the module at +1.04 s stopped recovery. Reattaching another for 160 at +6.92 s let it recover. The bubble tracked 40 studs and a 77° turn to within 0.001 stud. Shots reached JunkPlate. Both outline colors worked. At +10.27 s the cloaked mech had 75 charge, zero visible shield pieces and no bubble or outline. All returned together on decloak.
 
 **Weekly rewards and Archive**
 
 - The original Sunday and Monday case now pays both weeks once, including after a failed read. One failure still loses a reward. Let Sunday’s #1 increment on Board_2970 succeed, fail just the following Archive update once, score #4 on Monday and rejoin next Monday at +600 s. Two polls and a rejoin pay only two Warden. Please retry the week metadata independently of the score, or check recent missing weeks without incrementing again. Flag any further save format change for approval.
 - Explicitly closing the tablet now discards delayed Copy responses in all five original cases. On foot, start Copy, enter the builder at 0.20 s and let the tablet auto-hide at 0.25 s. A reply at 0.80 s still fills the next draft. Switching to a mech or losing the character does it too. Have auto-hide invalidate the session like close(). Saved builds stayed intact.
 - Three reports block even stale owner and guest copies. The reporter stays filtered across tabs on the same server. Public #51 behind 50 hidden rows and restore with a stale upload ID both passed. On a cold Most copied read that takes 250 ms, refreshing at +300.05 s hits the old cache. The hidden row is still visible at +330 s. “See their archive” made zero refresh requests in 610 s, even though a fresh read was empty. Please refresh from completion of the last read and include the viewed owner. A legacy item without at also moved from 1797210060 to 1797210103 on restore, ahead of a newer build.
-- Simulated stores passed ranks 1–52, consecutive wins, a 12-week absence, two servers, rejoin and the 300 s retry. The reward now gets 180 s of visible HUD time even after 300 s in Fight, 360 s building and 360 s aboard the elevator. Both #1 and #4 notices together fit at 251×200, clear of the buttons on iPhone 7.
 
-**Studio retests**
+**Pilots, fists and finishes**
 
-- PilotTag survived four respawns. Clone stayed #1 through survival, practice and hangar deaths, then advanced to #2 on destruction and #3 on reset with a match flag. In a seated avatar preview both lines cleared the headset at 14, 32 and 50 studs. The other player's Roblox name was absent in this preview.
-- The same six nearby footfalls on iPhone 7 at 0°, 18°, 25°, 40° and 58° gave zero floor crossings in 540 frames. Previously 52 of 108 frames failed at 25°. Keep BIGGEST_SHAKE at 1. Simulating Reduce Motion after two active frames at 30, 60 and 120 FPS stopped all subsequent movement immediately.
-- At 40 studs/s in Practice01, hover / stabilized hover / legs / wheels / tracks slid 23.4 / 13.5 / 9.6 / 9.6 / 6.8 studs into a right turn. All reached 40 in the new direction. Braking took 1.15 / 0.67 / 0.48 / 0.48 / 0.33 s. An equal impulse moved them 20.8 / 11.7 / 8.1 / 8.1 / 5.6 studs. Full hover boost hit 104 and coasted 143.6 studs with MoveGuard active and no snap back.
+- **Pilot facing.** All 97 invisible Rig markers face the cushion. In local Solo I tested a 180° turn about Y, keeping the same positions. Pilots faced the open side and aimed away from the backrest. Automatic approval review blocked changing existing shared markers, so all remain unchanged. Please avoid double rotation if we adopt the change.
+- The fist slides back to within 0.001 stud on both screens. At full reach the skin moves 61.5 studs while the arm stays still, leaving a gap nearly four fists long. At contact it moves less than 0.002 stud. Please draw a telescoping piston from the mount to the fist during extension and a short recoil at contact. Keep the current server hit logic.
+- The locked Victory Gold hint clips “Champion” on desktop and iPhone landscape (42 px needed in a 36 px row). Bumper Yellow and Victory Gold both clip at 159 px in portrait. Please measure the wrapped text and size each row to it.
+- White Glow flattened some panel detail, but both outline colors and the shield rim stayed clear. Hazard Glow retained more detail. Please keep the current brightness and ForceField ball. I recommend keeping Hardware unpainted for contrast and specifying “all paint channels” in DESIGN. It currently says “all its pieces”.
 
 ### Waiting for a person
 
-- Solo is the only known place (125952188173765). The staged Duo and Trio files still need destinations, player caps and a reviewed dev sync. Restart testing of real saves is pending. No publishing or changes to API access or game settings.
-- I synthesized an original 745 ms step sound locally. No audio upload or asset ID yet. Wait for ReplicatedStorage.Footstep before playing it.
+- Solo is the only known place (125952188173765). The staged Duo and Trio files still need destinations, player caps and a reviewed dev sync. Restart testing of real saves with a test account is pending. No publishing or changes to API access or game settings.
+- The original step and three grade impacts are local WAV files. No audio upload or asset IDs yet. Wait for `ReplicatedStorage.Footstep` before playing it.
