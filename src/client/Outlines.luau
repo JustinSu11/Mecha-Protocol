@@ -1,0 +1,50 @@
+--!strict
+-- Outlines every other mech in a fight: blue for squadmates and red for everyone else.
+local Players = game:GetService("Players")
+
+local Outlines = {}
+
+local FRIENDLY = Color3.fromRGB(70, 150, 255)
+local HOSTILE = Color3.fromRGB(255, 60, 50)
+
+function Outlines.start()
+	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
+	local own = tostring(Players.LocalPlayer.UserId)
+
+	local function refresh(mech: Instance)
+		local outline = mech:FindFirstChild("Outline")
+		-- Weapons are only armed in fights, so the hangar stays free of outlines.
+		if mech.Name == own or mech:GetAttribute("Armed") ~= true then
+			if outline then
+				outline:Destroy()
+			end
+			return
+		end
+		local mine = mechs:FindFirstChild(own)
+		local squad = mech:GetAttribute("Squad")
+		local friendly = mine ~= nil and squad ~= nil and squad == mine:GetAttribute("Squad")
+		local highlight = if outline and outline:IsA("Highlight") then outline else Instance.new("Highlight")
+		highlight.Name = "Outline"
+		highlight.FillTransparency = 1
+		highlight.OutlineColor = if friendly then FRIENDLY else HOSTILE
+		-- Never shows a mech through walls.
+		highlight.DepthMode = Enum.HighlightDepthMode.Occluded
+		highlight.Parent = mech
+	end
+	local function refreshAll()
+		for _, mech in mechs:GetChildren() do
+			refresh(mech)
+		end
+	end
+	local function watch(mech: Instance)
+		mech:GetAttributeChangedSignal("Armed"):Connect(refreshAll)
+		mech:GetAttributeChangedSignal("Squad"):Connect(refreshAll)
+		refreshAll()
+	end
+	mechs.ChildAdded:Connect(watch)
+	for _, mech in mechs:GetChildren() do
+		watch(mech)
+	end
+end
+
+return Outlines
