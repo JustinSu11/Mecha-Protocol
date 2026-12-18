@@ -45,8 +45,12 @@ local function addSkin(id: string, block: BasePart)
 	end
 	local root = skin.PrimaryPart
 	assert(root, `The model for {id} has no PrimaryPart`)
-	-- The model is already welded together, so this one joint holds all of it.
-	PartBlock.weld(block, root)
+	-- The model is already welded together, so this one joint holds all of it. Legs and wheels move by turning it.
+	local joint = Instance.new("Weld")
+	joint.Name = "SkinJoint"
+	joint.Part0 = block
+	joint.Part1 = root
+	joint.Parent = block
 	skin.Parent = block
 	block.Transparency = 1
 end

@@ -15,7 +15,7 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 ### What I'm building, in order
 
 1. Paying out Scrap and XP after a match (milestone 4). Mechs, score, looting and repairs are in real matches now. Keeping Scrap and XP waits for a person to approve the save format.
-2. Leg animation and aiming.
+2. Aiming: arms and turrets that turn toward the crosshair. Legs and wheels move now.
 3. Thrusters, including spin from off-center ones.
 4. Paint and levels (milestone 5).
 5. Everything the design doc lists as "left for later".
@@ -45,7 +45,9 @@ Does a mech fit through the dock exit, the hangar and the airlock door without g
 
 **3. Loot and repair.** In a match, walk up to the yellow blocks. They stand in for Scrap piles, and the HUD should count what you pick up. After losing parts, stand still and press R. Health should come back, broken parts should reappear with their skins, and moving or getting hit should stop it. Does the mech stand up properly when a leg comes back?
 
-**4. A Scrap pile model,** when you have time: `ReplicatedStorage.ScrapPile`, about 12 studs wide, easy to spot from far away in every sky, with a `PrimaryPart` named `Root` at its center. I'll use it instead of the yellow block once it's there.
+**4. Legs and wheels.** Their models now move on each player's device while the blocks stay still. Do legs swing from the hip with opposite legs taking turns, do wheels roll forward, and do all skins still sit exactly on their blocks? Please also repeat the 32-mech measurement, because this adds work every frame.
+
+**5. A Scrap pile model,** when you have time: `ReplicatedStorage.ScrapPile`, about 12 studs wide, easy to spot from far away in every sky, with a `PrimaryPart` named `Root` at its center. I'll use it instead of the yellow block once it's there.
 
 ### Waiting for a person
 
