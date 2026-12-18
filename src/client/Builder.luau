@@ -33,6 +33,8 @@ local PICKED = Color3.fromRGB(190, 120, 40)
 local GHOST = Color3.fromRGB(150, 150, 155)
 -- Moving further than this while pressing turns the camera instead of tapping, in pixels.
 local TAP_SLOP = 10
+-- On screens narrower than this, in pixels, the lists go below the mech instead of next to it.
+local NARROW = 560
 local COPIED = "Copied from the archive. Gray parts are ones you don't own yet: get them or remove them, then Save. "
 	.. "Colors you don't have yet are left off. Close without saving to keep your old build."
 
@@ -167,8 +169,6 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	-- The left side shows the parts, or the colors while painting.
 	local function leftList(): ScrollingFrame
 		local made = Instance.new("ScrollingFrame")
-		made.Size = UDim2.new(0, 210, 1, -20)
-		made.Position = UDim2.fromOffset(10, 10)
 		made.BackgroundTransparency = 1
 		made.AutomaticCanvasSize = Enum.AutomaticSize.Y
 		made.CanvasSize = UDim2.new()
@@ -184,8 +184,6 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	local dropButton = button(colorList, "Delete this scheme", 44)
 	local side = Instance.new("ScrollingFrame")
 	side.AnchorPoint = Vector2.new(1, 0)
-	side.Size = UDim2.new(0, 230, 1, -20)
-	side.Position = UDim2.new(1, -10, 0, 10)
 	side.BackgroundTransparency = 1
 	side.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	side.CanvasSize = UDim2.new()
@@ -211,10 +209,24 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	end
 
 	local yaw, pitch, distance = math.rad(35), math.rad(-15), 220
+	-- How far the camera sits below the mech, as a share of the distance, so the mech shows above the lists.
+	local lower = 0
 	local function aimCamera()
 		local middle = CFrame.new(STAGE) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
-		camera.CFrame = middle * CFrame.new(0, 0, distance)
+		camera.CFrame = middle * CFrame.new(0, -distance * lower, distance)
 	end
+	local function arrange()
+		local narrow = screen.AbsoluteSize.X < NARROW
+		for _, item in { list, colorList } do
+			item.Size = if narrow then UDim2.new(0.5, -15, 0.45, -10) else UDim2.new(0, 210, 1, -20)
+			item.Position = if narrow then UDim2.new(0, 10, 0.55, 0) else UDim2.fromOffset(10, 10)
+		end
+		side.Size = if narrow then UDim2.new(0.5, -15, 0.45, -10) else UDim2.new(0, 230, 1, -20)
+		side.Position = if narrow then UDim2.new(1, -10, 0.55, 0) else UDim2.new(1, -10, 0, 10)
+		lower = if narrow then 0.3 else 0
+		aimCamera()
+	end
+	screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange)
 
 	local partButtons: { [string]: TextButton } = {}
 	local channelButtons: { TextButton } = {}
@@ -575,7 +587,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	camera.CameraType = Enum.CameraType.Scriptable
 	-- Nobody walks while building, and the jump button would cover the panel.
 	GuiService.TouchControlsEnabled = false
-	aimCamera()
+	arrange()
 	refresh()
 end
 
