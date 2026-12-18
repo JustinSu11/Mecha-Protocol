@@ -21,6 +21,10 @@ local TOGGLE_SPACING = 50
 
 local opened: ScrollingFrame? = nil
 
+-- The tabs of the shop window, and what opens each one.
+local TABS = { "Parts", "Crates" }
+local openTab: { [string]: () -> () } = {}
+
 function HangarMenu.button(parent: Instance, text: string, order: number): TextButton
 	local made = Instance.new("TextButton")
 	made.Size = UDim2.new(1, 0, 0, 44)
@@ -95,6 +99,38 @@ function HangarMenu.create(name: string, slot: number): Menu
 			toggle.Visible = free and wanted and not opened
 		end,
 	}
+end
+
+-- Makes a window one of the shop's tabs: the player's Scrap and a button for every tab go at the top.
+function HangarMenu.addTab(menu: Menu, name: string, open: () -> ())
+	local player = Players.LocalPlayer
+	openTab[name] = open
+	local scrap = HangarMenu.button(menu.panel, "", -2)
+	scrap.AutoButtonColor = false
+	scrap.Size = UDim2.new(1, 0, 0, 30)
+	local function showScrap()
+		scrap.Text = `Your Scrap: {player:GetAttribute("Scrap") or 0}`
+	end
+	player:GetAttributeChangedSignal("Scrap"):Connect(showScrap)
+	showScrap()
+	local row = Instance.new("Frame")
+	row.Size = UDim2.new(1, 0, 0, 44)
+	row.BackgroundTransparency = 1
+	row.LayoutOrder = -1
+	row.Parent = menu.panel
+	for index, other in TABS do
+		local tab = HangarMenu.button(row, other, 0)
+		tab.Size = UDim2.fromScale(1 / #TABS, 1)
+		tab.Position = UDim2.fromScale((index - 1) / #TABS, 0)
+		tab.BackgroundColor3 = if other == name then HangarMenu.PICKED else HangarMenu.DARK
+		tab.Activated:Connect(function()
+			local show = openTab[other]
+			if other ~= name and show then
+				menu.hide()
+				show()
+			end
+		end)
+	end
 end
 
 return HangarMenu
