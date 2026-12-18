@@ -9,6 +9,7 @@ local MechStats = {}
 -- Speed is in studs per second and turnRate in radians per second.
 -- Push is the extra speed from firing every thruster, in the mech's own directions. Spin is how fast they turn it,
 -- in radians per second, and negative is clockwise seen from above.
+-- Jump is how fast thrusters that push up throw the mech off the ground, in studs per second.
 -- Height is how far the CPU's middle sits above the ground.
 -- The feet are the box around everything that stands on the ground, from its lowest to its highest corner.
 export type Stats = {
@@ -17,6 +18,7 @@ export type Stats = {
 	weight: number,
 	push: MechLayout.Vec,
 	spin: number,
+	jump: number,
 	height: number,
 	feetLow: MechLayout.Vec,
 	feetHigh: MechLayout.Vec,
@@ -25,6 +27,8 @@ export type Stats = {
 local SLOWEST_LOAD = 0.3
 local MAX_TURN_RATE = 2
 local MAX_PUSH = 80
+local JUMP_SCALE = 4
+local MAX_JUMP = 140
 -- Turns thrust times distance, divided by weight, into radians per second.
 local SPIN_SCALE = 0.00225
 local MAX_SPIN = 8
@@ -40,7 +44,7 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 	local feet: BuildRules.Build, feetSpots: { MechLayout.Spot } = {}, {}
 	local weight, carry, spread = 0, 0, 1
 	local speed = math.huge
-	local pushX, pushZ, turn = 0, 0, 0
+	local pushX, pushY, pushZ, turn = 0, 0, 0, 0
 	local moving, hovering, steady = 0, 0, 1
 	for index, placed in build do
 		if attached and not attached[index] then
@@ -51,10 +55,10 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 		local part = Parts.list[placed.id]
 		weight += part.weight
 		if part.thrust then
-			-- Straight up and down pushes are left out, so thrusters can't make a mech fly.
 			local back, position = spots[index].back, spots[index].position
 			local x, z = -back.x * part.thrust, -back.z * part.thrust
 			pushX += x
+			pushY -= back.y * part.thrust
 			pushZ += z
 			turn += position.z * x - position.x * z
 		end
@@ -84,6 +88,8 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 		weight = weight,
 		push = { x = pushX / weight * limit, y = 0, z = pushZ / weight * limit },
 		spin = if math.abs(spin) < LEAST_SPIN then 0 else math.clamp(spin, -MAX_SPIN, MAX_SPIN),
+		-- One kick off the ground, not a steady push, so thrusters can't make a mech fly.
+		jump = math.clamp(pushY / weight * JUMP_SCALE, 0, MAX_JUMP),
 		height = -low.y,
 		feetLow = low,
 		feetHigh = high,

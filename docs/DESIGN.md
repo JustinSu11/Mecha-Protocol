@@ -364,7 +364,7 @@ A thruster pushes from the spot it is attached to, so an off-center one turns th
 - The builder shows which way the thrusters will push and turn the mech, so nobody spins by accident.
 - The game adds up all thruster pushes into one force and one turn on the mech's body. It doesn't simulate each part.
 - **Starting values:** one Junk-Grade thruster adds about 30 studs per second to the starter mech, and all thrusters together add at most 80. Spins stop at 8 radians per second, a little over one turn a second. Anything but hover pads keeps 15% of a spin, and a hover stabilizer keeps 25%.
-- Jumps aren't built yet: thrusters that point up or down do nothing for now.
+- **Jumps:** thrusters that push up throw the mech off the ground once each time the boost key is pressed. Lighter mechs jump higher, up to about 50 studs. Thrusters that push down do nothing.
 
 **How the game treats a build**
 

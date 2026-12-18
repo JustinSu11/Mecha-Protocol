@@ -15,14 +15,18 @@ local SWEEP_FROM = STEP + 1
 -- Looks this far past the feet, so they are already rising when they get to a slope.
 local LOOK_AHEAD = 6
 local ACCELERATION = 80
+local LIFT_SPEED = 60
+-- How quickly a mech settles at the right height.
+local LIFT_GAIN = 15
 -- Divided by the mech's mass, this is how fast a spin builds up and dies down. Heavier mechs take longer.
 local SPIN_UP = 90000
 
 -- How fast each mech is spinning from its thrusters, in radians per second.
 local spins: { [Model]: number } = {}
-local LIFT_SPEED = 60
--- How quickly a mech settles at the right height.
-local LIFT_GAIN = 15
+-- Mechs that already jumped since the boost key went down.
+local jumped: { [Model]: boolean } = {}
+-- Mechs on the way up from a jump.
+local rising: { [Model]: boolean } = {}
 
 local function number(mech: Model, name: string): number
 	local value = mech:GetAttribute(name)
@@ -74,9 +78,29 @@ local function spinStep(
 	return true
 end
 
+-- Jumps once for each press of the boost key, and only off the ground. Returns true while the jump still rises.
+local function jumpStep(mech: Model, root: BasePart, grounded: boolean, boosting: boolean): boolean
+	local speed = number(mech, "Jump")
+	if not boosting then
+		jumped[mech] = nil
+	elseif grounded and speed > 0 and not jumped[mech] then
+		jumped[mech] = true
+		rising[mech] = true
+		local velocity = root.AssemblyLinearVelocity
+		root.AssemblyLinearVelocity = Vector3.new(velocity.X, speed, velocity.Z)
+		return true
+	end
+	if rising[mech] and root.AssemblyLinearVelocity.Y <= 0 then
+		rising[mech] = nil
+	end
+	return rising[mech] == true
+end
+
 -- Call when a mech is gone.
 function MechDrive.forget(mech: Model)
 	spins[mech] = nil
+	jumped[mech] = nil
+	rising[mech] = nil
 end
 
 -- Call once per physics step. `direction` is where to go, flat and at most 1 long.
@@ -99,7 +123,8 @@ function MechDrive.step(mech: Model, direction: Vector3, seconds: number, boosti
 		velocity += root.CFrame:VectorToWorldSpace(thrust)
 	end
 	local push = root.AssemblyMass * ACCELERATION
-	if ground then
+	local goingUp = jumpStep(mech, root, ground ~= nil, boosting)
+	if ground and not goingUp then
 		local lift = math.clamp((height - ground) * LIFT_GAIN, -LIFT_SPEED, LIFT_SPEED)
 		move.VectorVelocity = Vector3.new(velocity.X, lift, velocity.Z)
 		move.MaxAxesForce = Vector3.new(push, root.AssemblyMass * 2000, push)
