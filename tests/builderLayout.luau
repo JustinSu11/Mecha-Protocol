@@ -1,5 +1,6 @@
 --!strict
 local BuilderLayout = require("../src/shared/BuilderLayout")
+local GridFit = require("../src/shared/GridFit")
 
 type Rect = BuilderLayout.Rect
 
@@ -39,19 +40,33 @@ for _, screen in screens do
 		-- Every tool button stays wide and tall enough to press.
 		local tools = BuilderLayout.TOOLS + (if layout.compact then 1 else 0)
 		local perRow = math.ceil(tools / layout.toolRows)
-		assert(layout.toolbar.w / perRow >= 52, `{name}: the tool buttons are too narrow`)
+		assert(GridFit.cell(layout.toolbar.w - 8, perRow, 4) >= 52, `{name}: the tool buttons are too narrow`)
 		assert(layout.toolbar.h / layout.toolRows >= 38, `{name}: the tool buttons are too short`)
-		-- The match timer shows in the middle of the top edge, about 24 pixels tall from 2% down.
-		local timer = { x = width / 2 - 60, y = height * 0.02, w = 120, h = 24 }
+		-- The match timer shows in the middle of the top edge, from 2% down. It is bigger on big screens.
+		local timer = { x = width / 2 - 60, y = height * 0.02, w = 120, h = if layout.compact then 24 else 32 }
 		for _, rect in shown do
 			assert(not overlap(rect, timer), `{name}: a panel covers the match timer`)
 		end
 
-		-- The middle of the free area is where the mech goes, so no panel may cover it.
-		local middle = { x = (0.5 + layout.shiftX) * width - 1, y = (0.5 - layout.shiftY) * height - 1, w = 2, h = 2 }
+		-- The mech goes in the free room, so no panel may cover any of it.
+		local free = layout.free
+		assert(free.w >= 250 and free.h >= 150, `{name}: the mech has no room`)
+		assert(free.x >= 0 and free.x + free.w <= width and free.y + free.h <= height, `{name}: the room is off screen`)
 		for _, rect in shown do
-			assert(not overlap(rect, middle), `{name}: a panel covers the mech`)
+			assert(not overlap(rect, free), `{name}: a panel covers the mech`)
 		end
+
+		-- A mech seen through a camera with a 70 degree angle, below a top bar of 58 pixels, stays in that room.
+		local tall = height + 58
+		local frame = BuilderLayout.frame(free, 0, 58, width, tall)
+		local slope = math.tan(math.rad(35))
+		local radius = 50
+		local distance = BuilderLayout.distance(radius, slope, width / tall, frame)
+		-- The edge of a ball is seen at this angle, and this turns it into pixels.
+		local reach = math.tan(math.asin(radius / distance)) / slope * tall / 2
+		local x, y = (0.5 + frame.shiftX) * width, (0.5 - frame.shiftY) * tall - 58
+		assert(x - reach > free.x - 1 and x + reach < free.x + free.w + 1, `{name}: the mech is too wide`)
+		assert(y - reach > free.y - 1 and y + reach < free.y + free.h + 1, `{name}: the mech is too tall`)
 
 		if layout.compact then
 			assert(layout.chip and not layout.hotbar, `{name}: phones show the summary line, not the quick slots`)

@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
+local BuilderLayout = require(Shared:WaitForChild("BuilderLayout"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
 local PartBlock = require(Shared:WaitForChild("PartBlock"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
@@ -39,7 +40,7 @@ export type Stage = {
 	setReach: (distance: number) -> (),
 	fly: (right: number, up: number, forward: number, seconds: number) -> (),
 	center: () -> (),
-	shift: (x: number, y: number) -> (),
+	frame: (frame: BuilderLayout.Frame) -> (),
 	destroy: () -> (),
 }
 
@@ -135,7 +136,7 @@ function BuilderStage.new(camera: Camera): Stage
 
 	local yaw, pitch, distance = math.rad(35), math.rad(-15), 220
 	local focus = Vector3.zero
-	local shiftX, shiftY = 0, 0
+	local frame: BuilderLayout.Frame = { shiftX = 0, shiftY = 0, wide = 1, tall = 1 }
 	local function aim()
 		local tall = 2 * distance * math.tan(math.rad(camera.FieldOfView) / 2)
 		local wide = tall * camera.ViewportSize.X / math.max(camera.ViewportSize.Y, 1)
@@ -143,7 +144,15 @@ function BuilderStage.new(camera: Camera): Stage
 		camera.CFrame = CFrame.new(ORIGIN + focus)
 			* CFrame.Angles(0, yaw, 0)
 			* CFrame.Angles(pitch, 0, 0)
-			* CFrame.new(-shiftX * wide, -shiftY * tall, distance)
+			* CFrame.new(-frame.shiftX * wide, -frame.shiftY * tall, distance)
+	end
+
+	-- From how far the whole mech fits between the panels, whichever way it is turned.
+	local function fitting(): number
+		local size, view = high - low, camera.ViewportSize
+		local slope, aspect = math.tan(math.rad(camera.FieldOfView) / 2), view.X / math.max(view.Y, 1)
+		local needed = BuilderLayout.distance(size.Magnitude / 2, slope, aspect, frame)
+		return math.clamp(math.max(math.max(size.X, size.Y, size.Z) * 1.7 + 50, needed), NEAREST, FURTHEST)
 	end
 
 	local function placeGuides()
@@ -166,8 +175,8 @@ function BuilderStage.new(camera: Camera): Stage
 		table.clear(placed)
 		for index, spot in spots do
 			local part = build[index]
-			local frame = CFrame.new(ORIGIN) * PartBlock.frame(spot)
-			local block = PartBlock.create(part.id, index, frame, part.paint, part.finish)
+			local spotFrame = CFrame.new(ORIGIN) * PartBlock.frame(spot)
+			local block = PartBlock.create(part.id, index, spotFrame, part.paint, part.finish)
 			block.Anchored = true
 			block.CanCollide = false
 			if borrowed[index] then
@@ -270,10 +279,10 @@ function BuilderStage.new(camera: Camera): Stage
 			elseif ghost.ok ~= want.ok then
 				tintGhost(ghost, want.ok)
 			end
-			local frame = CFrame.new(ORIGIN) * PartBlock.frame(want.spot)
+			local ghostFrame = CFrame.new(ORIGIN) * PartBlock.frame(want.spot)
 			local frames: { CFrame } = {}
 			for piece, offset in ghost.offsets do
-				frames[piece] = frame * offset
+				frames[piece] = ghostFrame * offset
 			end
 			workspace:BulkMoveTo(ghost.pieces, frames, Enum.BulkMoveMode.FireCFrameChanged)
 		end
@@ -358,15 +367,16 @@ function BuilderStage.new(camera: Camera): Stage
 
 	-- Looks at the whole mech again.
 	function stage.center()
-		local size = high - low
 		focus = (low + high) / 2
-		distance = math.clamp(math.max(size.X, size.Y, size.Z) * 1.7 + 50, NEAREST, FURTHEST)
+		distance = fitting()
 		aim()
 	end
 
-	-- Where the mech should sit on the screen, as a share of the screen away from its middle.
-	function stage.shift(x: number, y: number)
-		shiftX, shiftY = x, y
+	-- The room the panels leave. The mech keeps filling as much of it as it did before.
+	function stage.frame(wanted: BuilderLayout.Frame)
+		local before = fitting()
+		frame = wanted
+		distance = math.clamp(distance * fitting() / before, NEAREST, FURTHEST)
 		aim()
 	end
 

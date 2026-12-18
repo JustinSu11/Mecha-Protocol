@@ -312,6 +312,19 @@ function Ui.pickRow(row: Row, picked: boolean)
 	end
 end
 
+-- How wide text is on one line, in pixels, or nothing if it can't be measured. This can take a moment.
+function Ui.textWidth(text: string, font: Font, size: number): number?
+	local params = Instance.new("GetTextBoundsParams")
+	params.Text = text
+	params.Font = font
+	params.Size = size
+	params.Width = 10000
+	local ok, bounds = pcall(function()
+		return TextService:GetTextBoundsAsync(params)
+	end)
+	return if ok then math.ceil(bounds.X) else nil
+end
+
 -- Keeps a label as tall as its text, whenever the text or the width changes. AutomaticSize cuts long wrapped text
 -- off. `least` keeps short ones big enough to tap. The label has to be as wide as its parent.
 function Ui.fitText(label: TextLabel | TextButton, least: number?)

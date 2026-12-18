@@ -30,6 +30,8 @@ local FLASH = 0.5
 -- crate above the name of the part.
 local SHORT_BACK, SHORT_DOWN = 1.2, 0.16
 
+local playing = false
+
 -- One of the two dark bars, with its words in the middle.
 local function addBar(parent: Instance, atTop: boolean, words: string, size: number): TextLabel
 	local bar = Instance.new("Frame")
@@ -80,6 +82,11 @@ local function hide(mech: Model, hidden: boolean)
 			piece.LocalTransparencyModifier = if hidden then 1 else 0
 		end
 	end
+end
+
+-- Whether a crate is being opened right now. Nothing else should be on the screen then.
+function CrateScene.isPlaying(): boolean
+	return playing
 end
 
 -- Plays the opening and returns when it is over, skipped or interrupted. `best` is the ID of the best part inside.
@@ -175,6 +182,7 @@ function CrateScene.play(id: string, best: string)
 	crate.Parent = workspace
 	gui.Parent = player:WaitForChild("PlayerGui")
 
+	playing = true
 	local started = os.clock()
 	while not skipped and mech.Parent and mech:GetAttribute("Piloted") ~= true and humanoid.Health > 0 do
 		local now = os.clock() - started
@@ -199,6 +207,7 @@ function CrateScene.play(id: string, best: string)
 		RunService.PreRender:Wait()
 	end
 
+	playing = false
 	crate:Destroy()
 	gui:Destroy()
 	hide(mech, false)
