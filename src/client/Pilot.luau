@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local MechDrive = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MechDrive"))
 
+local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local MechCamera = require(script.Parent:WaitForChild("MechCamera"))
 local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
@@ -18,16 +19,9 @@ local function addLeaveButton(mech: Model): ScreenGui
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "LeaveMech"
 	gui.ResetOnSpawn = false
-	local button = Instance.new("TextButton")
-	button.AnchorPoint = Vector2.new(0, 0.5)
+	-- The first of the buttons at the left edge. The hangar's own move down a place while this one shows.
+	local button = HangarMenu.edgeButton(gui, "LEAVE MECH (X)")
 	button.Position = UDim2.new(0, 10, 0.5, 0)
-	button.Size = UDim2.fromOffset(150, 44)
-	button.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
-	button.TextColor3 = Color3.new(1, 1, 1)
-	button.Font = Enum.Font.GothamBold
-	button.TextSize = 16
-	button.Text = "Leave mech (X)"
-	button.Parent = gui
 	local function leave()
 		local ask = ReplicatedStorage:FindFirstChild("LeaveMech")
 		if ask and ask:IsA("RemoteEvent") then

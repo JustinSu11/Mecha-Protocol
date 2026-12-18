@@ -187,6 +187,8 @@ Match information is on each player's HUD, not on screens in the world, so it is
 
 The server owns the timers and counts. The HUD only displays them, and it has to stay readable on a phone.
 
+The HUD is one steel plate at the top. The first line is the heading, with what is happening and the time. Lines are colored by what they mean: green for good news, yellow for a warning, red for danger, brass for Scrap and blue for the shield. The Power line has a bar with a mark at 25%, where the mech explodes, and the level line has a bar for the XP to the next level. The crosshair is four ticks around a dot, and turns into a red cross when no weapon can reach the target.
+
 ### Look of the screens
 
 Every screen looks like yard equipment: issued by the prison, stamped out of steel and patched with tape. Players should feel the place before they read a word.

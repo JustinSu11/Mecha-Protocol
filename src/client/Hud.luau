@@ -1,9 +1,11 @@
 --!strict
--- A plain match HUD until the real layout is made in Studio. It only shows what the server publishes.
+-- The match HUD: a steel plate at the top with the timer, what the squads are doing and how the player's mech is
+-- holding up. It only shows what the server publishes.
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local AlertBanner = require(script.Parent:WaitForChild("AlertBanner"))
+local Ui = require(script.Parent:WaitForChild("Ui"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AlertLayout = require(Shared:WaitForChild("AlertLayout"))
 local HudText = require(Shared:WaitForChild("HudText"))
@@ -16,6 +18,21 @@ local ALERT_GAP = 8
 local SMALL = AlertLayout.SMALL
 -- How long a weekly reward stays on screen, in seconds. Only time it can really be seen counts.
 local NEWS_FOR = 180
+-- Text sizes. The first line is the heading, and phones get a smaller one so the plate stays as short as before.
+local HEAD_SIZE, SMALL_HEAD_SIZE, BODY_SIZE = 24, 19, 17
+-- The plate is at least this wide, in pixels.
+local WIDTH, SMALL_WIDTH = 220, 150
+local BAR_HEIGHT = 6
+local TONES: { [HudText.Tone]: Color3 } = {
+	Plain = Ui.colors.bone,
+	Good = Ui.colors.good,
+	Warn = Ui.colors.hazard,
+	Bad = Ui.colors.bad,
+	Scrap = Ui.colors.scrap,
+	Quiet = Ui.colors.dim,
+	Prize = Ui.colors.rust,
+	Shield = Ui.colors.shield,
+}
 
 local function number(source: Instance, name: string): number
 	local value = source:GetAttribute(name)
@@ -66,6 +83,115 @@ local function isInElevator(player: Player): boolean
 	return math.abs(at.X) < half.X and math.abs(at.Y) < half.Y and math.abs(at.Z) < half.Z
 end
 
+-- The plate at the top of the screen: one label for every line, and a bar under the lines that have one.
+type Slot = { label: TextLabel, bar: Ui.Bar, mark: Frame }
+type Plate = {
+	frame: Frame,
+	-- Shows these lines. With `isSmall`, for phones, everything is a little tighter.
+	show: (lines: { HudText.Line }, isSmall: boolean) -> (),
+}
+
+local function createPlate(parent: Instance): Plate
+	local frame = Ui.panel(parent)
+	frame.AutomaticSize = Enum.AutomaticSize.XY
+	frame.BackgroundTransparency = 0.15
+	Ui.list(frame, 1)
+	local padding = Instance.new("UIPadding")
+	padding.PaddingLeft = UDim.new(0, 14)
+	padding.PaddingRight = UDim.new(0, 10)
+	padding.Parent = frame
+	-- Keeps the plate from changing width with every second of the timer.
+	local least = Instance.new("Frame")
+	least.BackgroundTransparency = 1
+	least.Parent = frame
+	-- The plate is as big as its lines, so the rust edge is sized to match from here.
+	local block = Instance.new("Frame")
+	block.BackgroundColor3 = Ui.colors.rust
+	block.BorderSizePixel = 0
+	block.ZIndex = 2
+	block.Parent = parent
+	local function fitBlock()
+		block.Size = UDim2.fromOffset(4, frame.AbsoluteSize.Y)
+		block.Visible = frame.Visible
+	end
+	frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitBlock)
+	frame:GetPropertyChangedSignal("Visible"):Connect(fitBlock)
+
+	local slots: { Slot } = {}
+	local function slot(at: number): Slot
+		local found = slots[at]
+		if found then
+			return found
+		end
+		local label = Ui.label(frame, "", BODY_SIZE, Ui.fonts.strong)
+		label.AutomaticSize = Enum.AutomaticSize.XY
+		label.TextWrapped = false
+		label.LayoutOrder = at * 2
+		local bar = Ui.bar(frame, Ui.colors.rust)
+		bar.frame.LayoutOrder = at * 2 + 1
+		local mark = Instance.new("Frame")
+		mark.AnchorPoint = Vector2.new(0.5, 0.5)
+		mark.Size = UDim2.new(0, 2, 1, 6)
+		mark.BackgroundColor3 = Ui.colors.bone
+		mark.BorderSizePixel = 0
+		mark.ZIndex = 2
+		mark.Parent = bar.frame
+		local made: Slot = { label = label, bar = bar, mark = mark }
+		slots[at] = made
+		return made
+	end
+
+	return {
+		frame = frame,
+		show = function(lines: { HudText.Line }, isSmall: boolean)
+			padding.PaddingTop = UDim.new(0, if isSmall then 2 else 6)
+			padding.PaddingBottom = UDim.new(0, if isSmall then 3 else 7)
+			-- The bars are as wide as the widest line was a moment ago. They can't follow the plate itself, because
+			-- they are part of what makes it wide.
+			local widest = if isSmall then SMALL_WIDTH else WIDTH
+			for at = 1, #lines do
+				local found = slots[at]
+				if found and found.label.Visible then
+					widest = math.max(widest, found.label.AbsoluteSize.X)
+				end
+			end
+			least.Size = UDim2.fromOffset(if isSmall then SMALL_WIDTH else WIDTH, 0)
+			for at, line in lines do
+				local made = slot(at)
+				local color = TONES[line.tone]
+				made.label.Text = if at == 1 then string.upper(line.text) else line.text
+				made.label.TextColor3 = color
+				made.label.TextSize = if at > 1 then BODY_SIZE elseif isSmall then SMALL_HEAD_SIZE else HEAD_SIZE
+				-- The heading's own type is tall, and a phone on its side has no height to spare.
+				made.label.FontFace = if at == 1 and not isSmall then Ui.fonts.title else Ui.fonts.strong
+				made.label.Visible = true
+				local share = line.bar
+				made.bar.frame.Visible = share ~= nil
+				if share then
+					made.bar.frame.Size = UDim2.fromOffset(widest, BAR_HEIGHT)
+					-- A plain line's bar is rust, like everything that counts up.
+					made.bar.set(share, if line.tone == "Plain" then Ui.colors.rust else color)
+					made.mark.Visible = line.mark ~= nil
+					made.mark.Position = UDim2.fromScale(line.mark or 0, 0.5)
+				end
+			end
+			for at = #lines + 1, #slots do
+				slots[at].label.Visible = false
+				slots[at].bar.frame.Visible = false
+			end
+			frame.Visible = #lines > 0
+		end,
+	}
+end
+
+local function join(lines: { HudText.Line }): string
+	local texts: { string } = {}
+	for at, line in lines do
+		texts[at] = line.text
+	end
+	return table.concat(texts, "\n")
+end
+
 function Hud.start()
 	local player = Players.LocalPlayer
 	-- The server only publishes this when the map can run matches.
@@ -80,14 +206,7 @@ function Hud.start()
 	top.AutomaticSize = Enum.AutomaticSize.XY
 	top.BackgroundTransparency = 1
 	top.Parent = gui
-	local label = Instance.new("TextLabel")
-	label.AutomaticSize = Enum.AutomaticSize.XY
-	label.BackgroundColor3 = Color3.new(0, 0, 0)
-	label.BackgroundTransparency = 0.4
-	label.Font = Enum.Font.GothamBold
-	label.TextColor3 = Color3.new(1, 1, 1)
-	label.TextSize = 20
-	label.Parent = top
+	local plate = createPlate(top)
 	-- Alerts go in front of the hangar windows, right below the match text, however many lines that has.
 	local alertGui = Instance.new("ScreenGui")
 	alertGui.Name = "Alerts"
@@ -153,16 +272,17 @@ function Hud.start()
 		}
 		local full = HudText.format(shown)
 		local hasNews = shownNews ~= "" and string.find(full, shownNews, 1, true) ~= nil
-		label.Text = if isTight or ((isNarrow or isShort) and hasNews) then HudText.compact(shown) else full
+		local isCompact = isTight or ((isNarrow or isShort) and hasNews)
+		local lines = if isCompact then HudText.compactLines(shown) else HudText.lines(shown)
 		-- The builder turns prompts off while it is open. The first line has the time. The rest would cover the mech.
-		if not ProximityPromptService.Enabled or inElevator then
-			label.Text = HudText.firstLine(label.Text)
+		if (not ProximityPromptService.Enabled or inElevator) and #lines > 1 then
+			lines = { lines[1] }
 		end
-		label.Visible = label.Text ~= ""
-		if shownNews ~= "" and string.find(label.Text, shownNews, 1, true) then
+		plate.show(lines, isNarrow or isShort)
+		if shownNews ~= "" and string.find(join(lines), shownNews, 1, true) then
 			newsSeen += REFRESH_EVERY
 		end
-		local below = if label.Visible then label.AbsoluteSize.Y + ALERT_GAP else 0
+		local below = if #lines > 0 then plate.frame.AbsoluteSize.Y + ALERT_GAP else 0
 		-- Next to the menu on an upright phone.
 		alerts.AnchorPoint = Vector2.new(if isNarrow then 1 else 0.5, 0)
 		alerts.Position = if isNarrow then UDim2.new(1, -10, 0.02, below) else UDim2.new(0.5, 0, 0.02, below)
