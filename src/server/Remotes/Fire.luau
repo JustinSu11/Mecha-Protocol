@@ -1,5 +1,5 @@
 --!strict
--- A player asks to fire at a point. The server owns the cooldowns, the hits and the damage.
+-- A player asks to fire at a point, or says that they let go of the trigger by sending no point. The server owns the cooldowns, the hits and the damage.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Weapons = require(script.Parent.Parent.Weapons)
@@ -22,10 +22,20 @@ function Fire.start(mechOf: (Player) -> Model?)
 	shown.Parent = ReplicatedStorage
 
 	local last: { [Player]: number } = {}
+	-- Who holds the trigger. Letting go only counts once for each time they fired.
+	local holding: { [Player]: true } = {}
 	Players.PlayerRemoving:Connect(function(player)
-		last[player] = nil
+		last[player], holding[player] = nil, nil
 	end)
 	ask.OnServerEvent:Connect(function(player: Player, target: unknown, press: unknown)
+		if target == nil then
+			local mech = if holding[player] then mechOf(player) else nil
+			holding[player] = nil
+			if mech then
+				Weapons.release(mech)
+			end
+			return
+		end
 		local now = os.clock()
 		if now - (last[player] or 0) < SHORTEST_GAP then
 			return
@@ -43,6 +53,7 @@ function Fire.start(mechOf: (Player) -> Model?)
 		if not mech then
 			return
 		end
+		holding[player] = true
 		local shots = Weapons.fire(mech, target, press)
 		for first = 1, #shots, SHOTS_PER_MESSAGE do
 			local final = math.min(first + SHOTS_PER_MESSAGE - 1, #shots)
