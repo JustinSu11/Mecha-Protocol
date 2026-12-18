@@ -57,6 +57,8 @@ assert(breaker and breaker.charge)
 local heavy: BuildRules.Build = { { id = "JunkCpu" }, { id = "ForbiddenCannon", parent = 1, snap = 4 } }
 local expected = breaker.damage / (breaker.cooldown + breaker.charge)
 assert(math.abs(BuildSummary.of(heavy, {}).firepower - expected) < 1e-9)
+heavy[1] = { id = "StreetCpu" }
+assert(math.abs(BuildSummary.of(heavy, {}).firepower - expected / 0.95) < 1e-9, "Overclock adds firepower")
 
 -- Too tall: the size check fails and names the limit.
 local tower: BuildRules.Build = { { id = "JunkCpu" } }

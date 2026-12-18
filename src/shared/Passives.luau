@@ -31,6 +31,9 @@ local RAMJET_SHARE = 1.1
 local RAMJET_MARGIN = 3
 local DIG_IN_AFTER = 2
 local DIG_IN_SHARE = 0.9
+Passives.SHRED_TIME = 3
+Passives.SHRED_SHARE = 1.1
+Passives.FOLLOW_THROUGH_SHARE = 1.1
 
 Passives.list = {
 	{
@@ -54,6 +57,10 @@ Passives.list = {
 	{ name = "Balance", text = "the mech turns 10% faster" },
 	{ name = "Crumple zone", text = "10% less collision damage taken" },
 	{ name = "Ramjet", text = "collisions deal 10% more damage while thrusters push the mech past its own speed" },
+	{ name = "Spin-up", text = "fires up to 25% faster after 2 seconds on the trigger" },
+	{ name = "Shred", text = "a part it hits takes 10% more damage from everything for 3 seconds" },
+	{ name = "Overclock", text = "all weapons reload 5% faster" },
+	{ name = "Follow-through", text = "all punches deal 10% more damage" },
 } :: { Passive }
 
 local byPart: { [string]: Passive } = {}

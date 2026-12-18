@@ -36,7 +36,7 @@ function PartInfo.lines(id: string): { string }
 	local part = Parts.list[id]
 	local style = Styles.of(Parts.jobs[id], part.grade)
 	local title = `{Grades.names[part.grade]}-Grade {KINDS[part.kind]}`
-	-- The plain style needs no words, and neither does one that still waits for its passive.
+	-- The plain style needs no words.
 	local lines = { if style.pays then `{title}, {style.name} style` else title }
 	if style.gains then
 		table.insert(lines, `+ {style.gains}`)

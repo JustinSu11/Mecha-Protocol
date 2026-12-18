@@ -1,0 +1,30 @@
+--!strict
+-- When a gun may fire again. Times are in seconds.
+local Reload = {}
+
+-- A held trigger reaches the server about 10 times a second. A gun that became ready this recently was only waiting
+-- for the next message.
+local LATE = 0.15
+-- A gun with Spin-up starts slower than usual and ends up faster, after this long on the trigger.
+local SPIN_TIME = 2
+local SPIN_FROM, SPIN_TO = 0.8, 1.25
+local OVERCLOCK_SHARE = 0.95
+
+-- How many times as fast as usual a gun with Spin-up fires. `held` is for how long the trigger has been held.
+function Reload.spin(held: number): number
+	return SPIN_FROM + (SPIN_TO - SPIN_FROM) * math.clamp(held / SPIN_TIME, 0, 1)
+end
+
+-- How long a gun reloads, without its charge. `rate` is from Reload.spin, and 1 for every other gun.
+function Reload.time(cooldown: number, charge: number?, rate: number, overclocked: boolean): number
+	local wait = charge or 0
+	return (cooldown + wait) * (if overclocked then OVERCLOCK_SHARE else 1) / rate - wait
+end
+
+-- When a gun that fires now is ready again. While the trigger is held, the next reload starts when the gun was ready,
+-- not when the message came. Otherwise every reload would be rounded up to the next message.
+function Reload.next(readyAt: number, now: number, length: number): number
+	return (if now - readyAt < LATE then readyAt else now) + length
+end
+
+return Reload

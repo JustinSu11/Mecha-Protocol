@@ -37,7 +37,9 @@ for job in Grades.parts do
 		-- The first style is the plain one. Nothing is better than it without paying for that.
 		local isBetter = style.gains ~= nil or style.passive ~= nil
 		assert(index == 1 or isBetter == (style.pays ~= nil), `{job} {style.name} gets something for nothing`)
-		assert((style.times ~= nil or style.sets ~= nil) == (style.pays ~= nil), `{job} {style.name} doesn't do it`)
+		-- Spin-up has its own price built in.
+		local changes = style.times ~= nil or style.sets ~= nil or style.passive == "Spin-up"
+		assert(changes == (style.pays ~= nil), `{job} {style.name} doesn't do it`)
 	end
 end
 

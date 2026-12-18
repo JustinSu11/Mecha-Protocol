@@ -5,6 +5,7 @@ local Barrel = require(ReplicatedStorage.Shared.Barrel)
 local Charge = require(ReplicatedStorage.Shared.Charge)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local Passives = require(ReplicatedStorage.Shared.Passives)
+local Reload = require(ReplicatedStorage.Shared.Reload)
 local MechHealth = require(script.Parent.MechHealth)
 local Practice = require(script.Parent.Practice)
 
@@ -15,6 +16,8 @@ local firedAt: { [Model]: number } = {}
 -- When each mech last had its trigger held. Its pilot lowers their arms a little later.
 local triggeredAt: { [Model]: number } = {}
 local ARMS_UP_FOR = 2
+-- Since when each mech's trigger has been held, for guns that spin up.
+local holds: { [Model]: Charge.State } = {}
 -- The guns that are charging right now.
 local charges: { [BasePart]: Charge.State } = {}
 
@@ -62,8 +65,9 @@ local function charge(mech: Model, block: BasePart, length: number, now: number,
 	return false
 end
 
--- Ends every charge of a mech at once, when its pilot lets go of the trigger.
+-- Ends every charge of a mech at once, and lets its guns spin down, when its pilot lets go of the trigger.
 function Weapons.release(mech: Model)
+	holds[mech] = nil
 	for _, block in mech:GetChildren() do
 		if block:IsA("BasePart") then
 			stopCharge(block)
@@ -89,10 +93,15 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 	mech:SetAttribute("AimAt", target)
 	if not triggeredAt[mech] then
 		mech.Destroying:Once(function()
-			firedAt[mech], triggeredAt[mech] = nil, nil
+			firedAt[mech], triggeredAt[mech], holds[mech] = nil, nil, nil
 		end)
 	end
 	triggeredAt[mech] = now
+	local held = Charge.hold(holds[mech], now, 0, press)
+	holds[mech] = held
+	local spin = Reload.spin(now - held.since)
+	local overclocked = MechHealth.hasPassive(mech, "Overclock")
+	local punch = if MechHealth.hasPassive(mech, "Follow-through") then Passives.FOLLOW_THROUGH_SHARE else 1
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { mech }
@@ -120,13 +129,15 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 		if gun.punch and not (result and result.Instance:GetAttribute("Index")) then
 			continue
 		end
-		block:SetAttribute("ReadyAt", now + gun.cooldown)
+		local passive = Passives.of(block.Name)
+		local rate = if passive and passive.name == "Spin-up" then spin else 1
+		local length = Reload.time(gun.cooldown, gun.charge, rate, overclocked)
+		block:SetAttribute("ReadyAt", Reload.next(readyAt(block), now, length))
 		if gun.punch then
 			local punches = mech:GetAttribute("Punches")
 			mech:SetAttribute("Punches", (if typeof(punches) == "number" then punches else 0) + 1)
 		end
-		local damage = gun.damage
-		local passive = Passives.of(block.Name)
+		local damage = gun.damage * (if gun.punch then punch else 1)
 		if passive and passive.name == "Overpressure" then
 			damage *= firstShot
 			firstShot = 1

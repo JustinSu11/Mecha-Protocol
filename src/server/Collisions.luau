@@ -66,6 +66,11 @@ local function meansOf(striker: BasePart): Achievements.Means
 	return if Parts.jobs[striker.Name] == "Blade" then "Blade" else "Ram"
 end
 
+local function shreds(striker: BasePart): boolean
+	local passive = Passives.of(striker.Name)
+	return passive ~= nil and passive.name == "Shred"
+end
+
 local function touched(mech: Model, block: BasePart, other: BasePart)
 	local otherMech = other.Parent
 	if not otherMech or not otherMech:IsA("Model") or otherMech == mech then
@@ -110,9 +115,15 @@ local function touched(mech: Model, block: BasePart, other: BasePart)
 	otherDamage *= shareTaken(otherMech)
 	if damage > 0 then
 		MechHealth.hit(block, damage, otherMech, meansOf(other))
+		if shreds(other) then
+			MechHealth.shred(block)
+		end
 	end
 	if otherDamage > 0 then
 		MechHealth.hit(other, otherDamage, mech, meansOf(block))
+		if shreds(block) then
+			MechHealth.shred(other)
+		end
 	end
 end
 
