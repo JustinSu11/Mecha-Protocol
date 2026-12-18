@@ -77,6 +77,12 @@ function Damage.restoreShield(state: State): boolean
 	return true
 end
 
+-- Gives the mech a fresh shield for a new fight, if it still has a shield part.
+function Damage.renewShield(state: State)
+	state.shield = strongestShield(state.build, state.attached)
+	state.secondWind = true
+end
+
 -- Damages the shield first, and one part with what is left. If it breaks, the connected piece with the most Power stays and everything else falls off.
 function Damage.hit(state: State, index: number, amount: number): Result
 	assert(amount >= 0, "Damage can't be negative")

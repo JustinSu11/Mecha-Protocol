@@ -20,6 +20,8 @@ type Entry = {
 	exploded: () -> (),
 	hitAt: number,
 	cloakedAt: number?,
+	-- Goes up with every new fight, so a shield that broke in the last one doesn't come back in this one.
+	fight: number,
 }
 
 -- Seconds that broken parts stay on the ground.
@@ -42,13 +44,23 @@ function MechHealth.add(mech: Model, build: BuildRules.Build, exploded: () -> ()
 		end
 	end
 	local state = Damage.new(build)
-	entries[mech] = { state = state, blocks = blocks, exploded = exploded, hitAt = 0, cloakedAt = nil }
+	entries[mech] = { state = state, blocks = blocks, exploded = exploded, hitAt = 0, cloakedAt = nil, fight = 0 }
 	mech:SetAttribute("Power", state.power)
 	mech:SetAttribute("PowerLeft", 1)
 	showShield(mech, state)
 	mech.Destroying:Once(function()
 		entries[mech] = nil
 	end)
+end
+
+-- Call when a mech starts a match, or enters or leaves a practice arena.
+function MechHealth.newFight(mech: Model)
+	local entry = entries[mech]
+	if entry then
+		entry.fight += 1
+		Damage.renewShield(entry.state)
+		showShield(mech, entry.state)
+	end
 end
 
 local function breakOff(block: BasePart)
@@ -90,8 +102,9 @@ end
 
 -- Call when the shield broke. It comes back if the mech still has a shield part by then.
 local function awaitSecondWind(mech: Model, entry: Entry)
+	local fight = entry.fight
 	task.delay(Passives.SECOND_WIND_AFTER, function()
-		if entries[mech] == entry and Damage.restoreShield(entry.state) then
+		if entries[mech] == entry and entry.fight == fight and Damage.restoreShield(entry.state) then
 			showShield(mech, entry.state)
 		end
 	end)
