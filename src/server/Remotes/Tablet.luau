@@ -1,6 +1,7 @@
 --!strict
 -- The tablet asks for the leaderboard and the archive, and to upload, remove or copy builds.
--- The client never sends a build: uploads use the player's saved build, and copies come from the archive.
+-- Uploads use the player's saved build, and copies come from the archive. The build a client sends with a copy
+-- only says which one it saw.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Archive = require(ReplicatedStorage.Shared.Archive)
@@ -36,7 +37,13 @@ function Tablet.start()
 	end)
 
 	-- Returns whether it worked, then the answer or a problem to show.
-	ask.OnServerInvoke = function(player: Player, action: unknown, a: unknown, b: unknown): (boolean, unknown)
+	ask.OnServerInvoke = function(
+		player: Player,
+		action: unknown,
+		a: unknown,
+		b: unknown,
+		c: unknown
+	): (boolean, unknown)
 		if type(action) ~= "string" then
 			return false, "That isn't a request"
 		end
@@ -72,11 +79,16 @@ function Tablet.start()
 					problem = `Give it a name of 1 to {Archive.NAME_LENGTH} characters`
 				else
 					problem = Showcase.upload(player, a, build)
+					if not problem then
+						answer = Showcase.uploads(player.UserId)
+					end
 				end
 			elseif action == "remove" and type(a) == "number" and isSlot(a) then
 				Showcase.remove(player, a)
+				answer = Showcase.uploads(player.UserId)
 			elseif action == "copy" and type(a) == "number" and type(b) == "number" and isUserId(a) and isSlot(b) then
-				answer = Showcase.copy(player, a, b)
+				local seen = BuildRules.read(c)
+				answer = if seen then Showcase.copy(player, a, b, seen) else nil
 				if not answer then
 					problem = "That build isn't in the archive anymore"
 				end

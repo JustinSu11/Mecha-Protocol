@@ -182,7 +182,14 @@ function Showcase.upload(player: Player, rawName: string, build: BuildRules.Buil
 	end
 	local problem: string? = nil
 	local slot: number? = nil
+	local isNew = true
 	update(player.UserId, function(person)
+		local earlier = Archive.existing(person.uploads, name, build)
+		isNew = earlier == nil
+		if earlier then
+			slot = earlier.slot
+			return person
+		end
 		slot = Archive.freeSlot(person.uploads)
 		if not slot then
 			problem = `You already have {Archive.MAX_UPLOADS} uploads. Remove one first.`
@@ -194,8 +201,19 @@ function Showcase.upload(player: Player, rawName: string, build: BuildRules.Buil
 	if slot and not problem then
 		local key = entryKey(player.UserId, slot)
 		local s = reach()
-		s.copies:SetAsync(key, 0)
-		s.newest:SetAsync(key, os.time())
+		table.clear(lists)
+		if isNew then
+			s.copies:SetAsync(key, 0)
+			s.newest:SetAsync(key, os.time())
+		else
+			-- Only fills in what an earlier try missed, so uploading again never moves a build up.
+			if not s.copies:GetAsync(key) then
+				s.copies:SetAsync(key, 0)
+			end
+			if not s.newest:GetAsync(key) then
+				s.newest:SetAsync(key, os.time())
+			end
+		end
 	end
 	return problem
 end
@@ -212,6 +230,7 @@ function Showcase.remove(player: Player, slot: number)
 	end)
 	local key = entryKey(player.UserId, slot)
 	local s = reach()
+	table.clear(lists)
 	s.copies:RemoveAsync(key)
 	s.newest:RemoveAsync(key)
 end
@@ -240,23 +259,32 @@ function Showcase.browse(sort: Sort): { Entry }
 end
 
 -- Gives back an uploaded build to copy, and counts the copy unless it is the player's own.
-function Showcase.copy(player: Player, owner: number, slot: number): BuildRules.Build?
-	local upload = slotOf(personOf(owner), slot)
-	if not upload then
-		return nil
-	end
-	if owner ~= player.UserId then
-		update(owner, function(person)
-			local stored = slotOf(person, slot)
-			if not stored then
-				return nil
-			end
-			stored.copies += 1
-			return person
+-- `seen` is the build the player picked. Returns nothing if it was removed or replaced since.
+function Showcase.copy(player: Player, owner: number, slot: number, seen: BuildRules.Build): BuildRules.Build?
+	local found: BuildRules.Build? = nil
+	local copies = 0
+	update(owner, function(person)
+		local stored = Archive.live(person.uploads, slot, seen)
+		found = stored and stored.build
+		if not stored or owner == player.UserId then
+			-- Other players on this server should see what is stored now.
+			remember(owner, person)
+			return nil
+		end
+		stored.copies += 1
+		copies = stored.copies
+		return person
+	end)
+	if found and owner ~= player.UserId then
+		-- The copy itself worked, so a failed count only leaves the sorting behind until the next copy.
+		local ok, problem = pcall(function()
+			reach().copies:SetAsync(entryKey(owner, slot), copies)
 		end)
-		reach().copies:IncrementAsync(entryKey(owner, slot), 1)
+		if not ok then
+			warn(`Sorting the copies of {owner}'s slot {slot} failed: {problem}`)
+		end
 	end
-	return upload.build
+	return found
 end
 
 -- Adds a fight's score to this week's board, and keeps the build that earned it.

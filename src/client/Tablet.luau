@@ -290,8 +290,24 @@ function Tablet.start()
 		fill(readItems(answer, first == "board"))
 	end
 
+	-- Sends a change to the player's own uploads. The answer is the new list, so it needs no second request.
+	local function change(failed: string, ...: unknown): boolean
+		busy = true
+		local worked, answer = ask(...)
+		busy = false
+		if not worked then
+			status.Text = if type(answer) == "string" then answer else failed
+		elseif tab == "mine" then
+			fill(readItems(answer, false))
+		end
+		return worked
+	end
+
 	local tabButtons: { [string]: TextButton } = {}
 	local function openTab(name: string)
+		if busy then
+			return
+		end
 		tab = name
 		for other, item in tabButtons do
 			item.BackgroundColor3 = if other == name then PICKED else DARK
@@ -332,14 +348,9 @@ function Tablet.start()
 			return
 		end
 		if item.owner == player.UserId and not item.fromBoard and item.slot then
-			local worked, answer = ask("remove", item.slot)
-			if worked then
-				openTab("mine")
-			else
-				status.Text = if type(answer) == "string" then answer else "Couldn't remove it."
-			end
+			change("Couldn't remove it.", "remove", item.slot)
 		elseif item.slot then
-			local worked, answer = ask("copy", item.owner, item.slot)
+			local worked, answer = ask("copy", item.owner, item.slot, item.build)
 			local build = if worked then BuildRules.read(answer) else nil
 			if build then
 				Draft.set(build)
@@ -362,12 +373,8 @@ function Tablet.start()
 			status.Text = `Give it a name of 1 to {Archive.NAME_LENGTH} letters first.`
 			return
 		end
-		local worked, answer = ask("upload", name)
-		if worked then
+		if not busy and change("Couldn't upload it.", "upload", name) then
 			nameBox.Text = ""
-			openTab("mine")
-		else
-			status.Text = if type(answer) == "string" then answer else "Couldn't upload it."
 		end
 	end)
 
