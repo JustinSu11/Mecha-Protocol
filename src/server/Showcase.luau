@@ -402,21 +402,23 @@ end
 function Showcase.record(player: Player, score: number, build: BuildRules.Build)
 	local week = Archive.week(os.time())
 	DataStoreService:GetOrderedDataStore(`Board_{week}`):IncrementAsync(tostring(player.UserId), score)
-	local function note()
+	local function note(isRetry: boolean)
 		update(player.UserId, function(person)
-			person.shown, person.week = build, week
+			if WeeklyRewards.replacesBuild(person.week, week, isRetry) then
+				person.shown, person.week = build, week
+			end
 			person.weeks = WeeklyRewards.addWeek(person.weeks, week)
 			return person
 		end)
 	end
 	-- The score is in already, so only this is tried again. Without it, a player who stays away for long isn't paid.
-	local ok, problem = pcall(note)
+	local ok, problem = pcall(note, false)
 	for _, seconds in REPAIR_AFTER do
 		if ok then
 			return
 		end
 		task.wait(seconds)
-		ok, problem = pcall(note)
+		ok, problem = pcall(note, true)
 	end
 	if not ok then
 		error(problem, 0)

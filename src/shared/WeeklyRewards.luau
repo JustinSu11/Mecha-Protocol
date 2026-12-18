@@ -58,6 +58,12 @@ function WeeklyRewards.addWeek(weeks: { number }, week: number): { number }
 	return kept
 end
 
+-- Whether a match of `week` gives a player's record a new build to show. `stored` is the week of the build it has now.
+-- A late try can't know which of two builds from the same week is newer, so it leaves the stored one.
+function WeeklyRewards.replacesBuild(stored: number?, week: number, isRetry: boolean): boolean
+	return stored == nil or stored < week or (stored == week and not isRetry)
+end
+
 -- The weeks to look a player up in, oldest first. `paid` is the last week they were paid for, `scored` has the ones
 -- they scored in, and `last` is the latest finished one.
 function WeeklyRewards.due(paid: number, scored: { number }, last: number): { number }
