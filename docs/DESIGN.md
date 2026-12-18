@@ -762,14 +762,14 @@ This keeps levels, the store and boxes worth playing for. A copied build is a pl
 
 ### Leaderboard tablet
 
-Pilots carry a tablet they can open on foot anywhere in the hangar. It shows the leaderboards and the archive.
+Pilots carry a tablet they can open on foot anywhere in the hangar. It shows the leaderboard and the archive.
 
-- **Boards:** one board per level (Solo, Duo and Trio), ranking the top 50 players by total match score this week. Boards reset every Monday at 00:00 UTC. Score is the same score that decides a match: damage dealt and mechs destroyed.
+- **Board:** one board for everyone, across Solo, Duo and Trio, ranking the top 50 players by their own match score this week. It resets every Monday at 00:00 UTC. A player's score is the damage they dealt and the mechs they destroyed, not their squad's total, so all three levels count the same way.
 - **What each row shows:** rank, name, score, and the build they used in their last ranked match, as a 3D preview with its paint. Players can turn the preview around and see the part list.
 - **View only:** a build on the leaderboard can't be copied from there.
 - **The archive link:** if that same build is in the player's archive uploads, the row shows a "Copy from archive" button that opens the archive entry. If they have other uploads, it shows "See their archive" instead. If they have none, there is no button.
 
-**Weekly rewards for the top players.** When a board resets, its top 50 get a reward the next time they join:
+**Weekly rewards for the top players.** When the board resets, its top 50 get a reward the next time they join:
 
 | Place | Reward |
 | --- | --- |
@@ -777,7 +777,7 @@ Pilots carry a tablet they can open on foot anywhere in the hangar. It shows the
 | 4 to 10 | 2 Warden Crates |
 | 11 to 50 | 1 Warden Crate |
 
-Each board pays a player once, even if they rejoin or switch servers. The rewards are proposals.
+The board pays each player once a week, even if they rejoin or switch servers. The rewards are proposals.
 
 "The same build" means the archive snapshot matches the leaderboard build part for part. If the player changed the build after uploading it, the copy button doesn't show, so nobody gets a build that differs from what they saw.
 
@@ -788,7 +788,7 @@ Each board pays a player once, even if they rejoin or switch servers. The reward
 - The server handles every upload, copy, removal and report, and checks the build again on upload and on copy.
 - The client only sends a build ID or an archive entry ID, never a build to copy.
 - Uploads and copies are rate-limited, such as one upload every 30 seconds and one copy every 5 seconds per player.
-- The archive and leaderboard are shared across all servers. The archive goes in a data store with an ordered data store for the copy count, and the weekly boards use ordered data stores keyed by week. All calls are wrapped in `pcall`, and the tablet shows a "try again" message on failure.
+- The archive and leaderboard are shared across all servers. The archive goes in a data store with an ordered data store for the copy count, and the weekly board uses an ordered data store keyed by week. All calls are wrapped in `pcall`, and the tablet shows a "try again" message on failure.
 - A leaderboard build is saved with the player's score at the end of each match, so the board shows the build that earned the score.
 
 ## Lessons from similar games
@@ -847,7 +847,7 @@ Justin settled every row on 2026-12-18. To change one, tell your agent and updat
 | 4 | What destroys a mech? | Losing 75% of its Power in parts. It explodes at 25% or less. | Robocraft moved to the same rule. If one part decided the fight, everyone would aim only at that part. | Decided 2026-12-17: 75% of Power lost. The CPU can be destroyed without ending the fight |
 | 5 | Is there a build budget? | No. Power measures a mech and sorts it into a bracket. Only size and part limits stop a build. | Justin wants players to build with whatever parts they own. Brackets keep new players away from mega mechs. The risk is splitting the players too thin. | Decided 2026-12-18: no cap, Power brackets instead. Destroying a weaker mech pays less and a stronger one pays more |
 | 6 | Does copying a build give its parts? | No. Copied builds use owned parts, with missing ones shown as ghosts to unlock. | Giving parts would skip levels, the store and paid parts, and make the archive a free way around progression. | Decided 2026-12-18: no, unowned parts are ghosts |
-| 7 | What ranks the leaderboard? | Total match score per level, reset weekly. | A weekly reset gives new players a chance at the top, and match score already rewards fighting rather than hiding. | Decided 2026-12-18: weekly match score, with rewards for the top players |
+| 7 | What ranks the leaderboard? | Each player's own match score, on one board for all levels, reset weekly. | A weekly reset gives new players a chance at the top, and match score already rewards fighting rather than hiding. | Decided 2026-12-18: weekly match score on one board for everyone, with rewards for the top players |
 | 8 | How do part grades work? | 12 grades from Junk to Forbidden, with one grade per part and every kind of part in all 12 at launch. Ten parts fuse into one of the next grade. Higher grades are stronger and worth a little more Power. | Every part gets its own look, and Power keeps stronger parts honest. | Decided 2026-12-18: 12 grades, one grade per part |
 | 9 | How do crates work? | Grades 10 to 12 are sold through two Robux crates. The best free crate has a 0.6% total chance of one, and grade 7 and up is very rare in every free crate. Scrap never buys a chosen part of grade 7 or higher, or a Doomsday Crate. There is no limit on buying crates. Odds and guarantees are starting values. | Justin wants the game to make money from the top grades. Brackets, and free ways to reach grade 9, keep it from feeling like Robocraft's crates did. | Decided 2026-12-18: as recommended, plus a permanent Robux upgrade that rerolls up to 3 crates a day |
 | 10 | How do squads enter the arena? | The airlock platform sinks under the arena and lifts each squad up at a random spawn point. | Nobody knows where the others are, and no airlock is a better start than another. | Decided 2026-12-18: random spawn points, squads together |
