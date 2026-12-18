@@ -29,7 +29,7 @@ The table ties each system to the story. These are first ideas to change freely.
 | Match          | A fight announced over the yard's loudspeakers                                                                  |
 | Squads         | Prisoners who agreed to watch each other's backs                                                                |
 | Hangar ring    | The prison block around the yard, where prisoners live and build                                                |
-| Airlock        | The point of no return. Prisoners who refuse to walk out are blown up                                           |
+| Airlock | The point of no return. The platform sinks under the yard, shuffles the prisoners and lifts them into the fight. Anyone who won't step off it is blown up |
 | Piloting | A prisoner is wired into a rig, and the mech copies their movements |
 | Losing a fight | The mech's death travels back through the rig and kills the pilot |
 | Coming back | A fresh clone of the pilot wakes up in the hangar. Their saved build is untouched and ready to use at full health |
@@ -51,11 +51,11 @@ Three rules decide every feature. If a feature breaks one, it is cut or changed.
 
 Every match is one open arena where each squad fights every other squad. Squads have one, two, or three players, and each squad size has its own level with its own hangar ring and arena.
 
-| Level | Squad size | Most squads per match | Fewest squads to start | Players per server | Airlocks |
-| ----- | ---------- | --------------------- | ---------------------- | ------------------ | -------- |
-| Solo  | 1          | 32                    | 8                      | 32                 | 32       |
-| Duo   | 2          | 16                    | 4                      | 32                 | 16       |
-| Trio  | 3          | 11                    | 3                      | 33                 | 11       |
+| Level | Squad size | Most squads per match | Fewest squads to start | Players per server | Airlocks | Practice arenas |
+| --- | --- | --- | --- | --- | --- | --- |
+| Solo  | 1          | 32                    | 8                      | 32                 | 32       | 8 |
+| Duo   | 2          | 16                    | 4                      | 32                 | 16       | 4 |
+| Trio  | 3          | 11                    | 3                      | 33                 | 11       | 3 |
 
 The target is about 32 players per server. Trio has 33 so that every squad can be full. A match doesn't need a full server, but it needs the minimum number of ready squads. The minimums are starting guesses, about a quarter of a full match. Keep them as settings that can be changed without touching match code, because they may need to be lower at launch.
 
@@ -65,7 +65,7 @@ The target is about 32 players per server. Trio has 33 so that every squad can b
 - **One life:** a destroyed mech is out until the next match. Its pilot dies with it and wakes up as a new clone in the hangar. Squadmates fight on.
 - **Squadmates:** no damage between them, from weapons or collisions.
 - **Teaming in solo:** only one player can win, and only damage you deal scores, so two players who refuse to fight each other fall behind if time runs out.
-- **Arena:** a wide scrapyard in the center of the ring with a new layout every match. Squads leave under cover before they can see another exit. Measure first contact with actual mechs during playtests. See [The arena](#the-arena).
+- **Arena:** a wide scrapyard in the center of the ring with a new layout every match. Squads rise into it at random spawn points, out of sight of each other. Measure first contact with actual mechs during playtests. See [The arena](#the-arena).
 
 ### The hangar ring
 
@@ -74,8 +74,10 @@ The lobby is one giant connected mech hangar, built as a ring around the arena. 
 - See each other and each other's mechs.
 - Build and paint their mech while it is docked at their own hangar dock. Nothing needs repairing here, because damage never carries over.
 - Walk around as their pilot or in their mech.
-- Enter the practice arena to fight other players' mechs, and leave whenever they like. It gives no rewards, and mechs are back at full health on the way out.
+- Enter a practice arena to fight other players' mechs, and leave whenever they like. It gives no rewards, and mechs are back at full health on the way out.
 - Take the elevator to the Solo, Duo or Trio level.
+
+**There is one practice arena for every four squads:** 8 in Solo, 4 in Duo and 3 in Trio. They are spread around the ring so one is always close. Each is a small, plain copy of the same arena and holds up to four squads. If one is full, a sign points to the nearest one with room.
 
 **Spectating happens in a seating area in the hangar.** Pilots on foot sit down and put on a headset, and their view switches to a player in the live match. This is for players who lost, skipped the match or joined late.
 
@@ -88,14 +90,14 @@ The lobby is one giant connected mech hangar, built as a ring around the arena. 
 
 **A mech can't leave its dock unless it's valid.** The dock stays locked until the mech passes the three validity checks, uses only parts the player owns and is within the size and part limits, and the builder shows what is missing. The server runs the check, so every mech walking around the hangar, practice arena or airlocks is already valid. Pilots can always unplug from the rig and leave the dock on foot.
 
-**Weapons only work in the arena and the practice arena.** Everywhere else, including the hangar, airlocks and elevator, they are disabled: they can't fire, and ramming does no damage. The server enforces this by where the mech is, so a cheating player can't turn weapons back on.
+**Weapons only work in the arena and the practice arenas.** Everywhere else, including the hangar, airlocks and elevator, they are disabled: they can't fire, and ramming does no damage. The server enforces this by where the mech is, so a cheating player can't turn weapons back on.
 
 ### Match cycle
 
 | Phase   | Length                                                              | What happens                                                                                                                                                                                                            |
 | ------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Break | 10 seconds to 5 minutes, shorter as more squads get ready | Everyone is free in the hangar and practice arena. Airlocks are open to the hangar, and walking a mech into one marks its squad as ready |
-| Launch  | 15 seconds                                                          | Starts only once enough squads are ready. The hangar door shuts and the arena forcefield turns off. Any mech still in the airlock when time runs out blows up. Its pilot dies, wakes up as a new clone in the hangar and is out of this match |
+| Break | 10 seconds to 5 minutes, shorter as more squads get ready | Everyone is free in the hangar and practice arenas. Airlocks are open to the hangar, and walking a mech into one marks its squad as ready |
+| Launch | 15 seconds | Starts only once enough squads are ready. The hangar door shuts, the platform sinks under the arena, and every squad is shuffled to a random spawn point and lifted into the arena at the same moment |
 | Fight   | Up to 6 minutes                                                     | Nobody can go back to the hangar until they are destroyed or the match ends                                                                                                                                             |
 | End     | A few seconds                                                       | Survivors return to the hangar, rewards are paid, and the next break starts                                                                                                                                             |
 
@@ -125,9 +127,27 @@ The more squads are ready, the shorter the break. It is 5 minutes when no squad 
 
 - Airlocks sit at even spacing around the inside of the ring. There is one per squad, so Solo has the most and Trio the fewest.
 - The first squad member to enter claims that airlock for the squad. Other squads must use another one.
-- Players can back out until the hangar door shuts. Weapons turn on when the mech crosses into the arena.
+- Players can back out until the hangar door shuts. After that, everyone inside is in the match.
 - **The airlock is the ready area.** A squad counts as ready while at least one of its mechs is inside. Its other members can join until the hangar door shuts, and anyone who doesn't make it sits this match out.
 - **A match needs the minimum number of ready squads** for its level. If the break ends with too few, the airlocks stay open and the match waits. Once enough squads are ready, a 10-second countdown runs and then the launch starts. If squads back out and drop the count below the minimum, the countdown stops.
+
+**Entering the arena**
+
+Airlocks don't open into the arena. The floor of each airlock is a platform that carries the squad there:
+
+1. The hangar door shuts and the platform sinks into the dark under the arena.
+2. The server gives each squad a random spawn point. No two squads get the same one, and nobody is told where the others are.
+3. All platforms rise at the same moment, and weapons turn on when they lock into place. A squad always comes up together on one platform.
+4. Squads have 10 seconds to step off. The platform then blows up, along with any mech still on it. That pilot dies, wakes up as a new clone in the hangar and is out of this match.
+
+The airlock and the arena are in the same server, so the server simply moves the mechs while the platform is out of sight. It should load the area around the new spot on each player's device first, so nobody rises into an empty map.
+
+**Spawn points**
+
+- They are fixed spots on the outer belt, so shuffled modules never block them. Each level needs at least one per squad in a full match, so Solo needs 32.
+- Each fits a full squad of the largest mechs side by side.
+- Each has cover, at least two ways out and no line of sight to another spawn point.
+- When a match isn't full, the server picks spawn points that are far apart.
 
 **Levels:** each level runs as its own Roblox server, and the elevator ride covers the teleport. That keeps three arenas of mechs from sharing one server, and lets each level run as many copies as it needs. Squads travel together.
 
@@ -138,7 +158,7 @@ Match information is on each player's HUD, not on screens in the world, so it is
 | When | What the HUD shows |
 | --- | --- |
 | Break | Time left, squads ready and the minimum needed, such as "5 ready, 8 needed", and whether your own squad is ready |
-| Launch | Time left to get out of the airlock |
+| Launch | Time until the platform reaches the arena, then the 10 seconds left to step off it |
 | Fight, in the arena | Time left, squads still alive, your squad's score, the Scrap you hold, the damage you have dealt, and how much of your mech's Power is left, such as "62%, explodes at 25%" |
 | Fight, in the hangar or spectating | Time left and squads still alive |
 
@@ -150,7 +170,7 @@ The arena is a scrapyard wasteland inside the hangar ring. Scrap is everywhere, 
 
 **How a map is built**
 
-1. The center has 16 slots in a 4 by 4 grid. Each slot is 800 studs square in the current Solo map. Read the width from the yard's `SlotSize` attribute. The fixed outer belt has rolling ground, salvage piles, covered launch routes and a continuous flanking route.
+1. The center has 16 slots in a 4 by 4 grid. Each slot is 800 studs square in the current Solo map. Read the width from the yard's `SlotSize` attribute. The fixed outer belt has rolling ground, salvage piles, the spawn points and a continuous flanking route.
 2. During the break, the server picks a module and a rotation for each slot, then picks a sky. It avoids repeating the last match's sky or putting the same module in the same slot twice in a row.
 3. The new map is in place before the launch. The arena is closed during the break, so nobody sees the swap.
 
@@ -158,7 +178,7 @@ The Solo kit has 24 modules. Draw 16 different ones each match, so eight stay ou
 
 - Mix large wrecks with smaller groups and open stretches. Put landmarks off center, at different heights and angles. Leave some wrecks half buried on the flats. Avoid a regular row of single objects on identical hills.
 - Give each group a reason to be there. A train spills its cargo along the bank, a bucket wheel sits beside the spoil, and a broken pipe leads to an overturned tank.
-- Let the dry washes and crawler tracks cross module boundaries on the fixed ground. Keep them low and passable, so they can disappear under any bank. Check both the skyline from a launch and the full yard from above on several rolls.
+- Let the dry washes and crawler tracks cross module boundaries on the fixed ground. Keep them low and passable, so they can disappear under any bank. Check both the skyline from a spawn point and the full yard from above on several rolls.
 
 **Starting module ideas**
 
@@ -200,10 +220,10 @@ Skies change the mood, not the fairness. Haze never hides a mech at fighting dis
 
 **Always the same**
 
-- **The hangar ring** walls in the arena, with guard towers and floodlights on top. Airlocks are evenly spaced around it, one per squad.
+- **The hangar ring** walls in the arena, with guard towers and floodlights on top. The wall has no openings into the arena.
 - **Look:** rust and grime, with dull surroundings so painted mechs stand out.
-- **Size:** all three levels use the same ring. The Solo arena spans 6,400 studs between opposite wall faces. Each of the 32 airlocks has a 136-stud opening for a mech up to 120 studs wide. See [Scale](#scale).
-- **Airlock spacing:** leave at least two full opening widths of clear wall between the nearest edges of adjacent openings. Solo leaves about 492 studs, above the 272-stud minimum. Measure the edge gap and check sightlines between every pair of launch zones whenever the ring changes.
+- **Size:** all three levels use the same ring. The Solo arena spans 6,400 studs between opposite wall faces. Each of the 32 airlocks has a 136-stud hangar door for a mech up to 120 studs wide. See [Scale](#scale).
+- **Spawn spacing:** check the sightlines between every pair of spawn points on several layouts whenever the belt changes.
 
 Slot and lane sizes are starting guesses to check in milestone 1.
 
@@ -233,7 +253,7 @@ Mechs tower over pilots the way giant robots do in Power Rangers. A pilot standi
 - **The hangar is built for both sizes.** Every dock fits the largest mech.
 - **The piloting rig is on the ground floor of the dock,** and so are the builder controls. Players never need stairs, lifts or catwalks to pilot or build.
 - **Every dock has catwalks around the mech.** They are optional, for getting a close look at the upper parts and showing off the size.
-- **Getting around on foot:** pilots need trams or quick travel between docks, the spectator area, the practice arena and the elevator. The wider ring makes a full lap on foot impractical.
+- **Getting around on foot:** pilots need trams or quick travel between docks, the spectator area, the practice arenas and the elevator. The wider ring makes a full lap on foot impractical.
 - **It has to feel heavy.** Slow, weighty steps, ground shake and deep sound sell the size more than extra height does.
 - **Numbers to redo:** mech speeds, weapon ranges and the collision damage numbers were written before the size was set. Milestone 1 retunes them at full scale.
 
@@ -357,7 +377,7 @@ When two mechs charge each other, each part counts as both striker and struck. E
 
 Scrap lies around the arena for players to loot. During a match, they choose between spending it on repairs and keeping it.
 
-- **Looting:** Scrap sits in and around the heaps, with more in the risky center than near the airlocks.
+- **Looting:** Scrap sits in and around the heaps, with more in the risky center than near the spawn points.
 - **Repairing:** a player can spend looted Scrap to restore damaged parts. Bringing back a part that broke off costs more, and raises the mech's remaining Power again. A mech that has exploded can't be repaired.
 - **One key repairs.** Pressing the repair key starts repairing, and pressing it again stops. Touch and controller players get a button for it.
 - **Repair time matches the damage.** The more HP there is to restore, the longer it takes. A scratch is quick and a wrecked mech is slow.
@@ -365,7 +385,7 @@ Scrap lies around the arena for players to loot. During a match, they choose bet
 - **Taking it home:** Scrap a player still holds when the match ends is added to their normal match rewards.
 - **Only looted Scrap pays for repairs.** Scrap saved from earlier matches can't be used in a fight, and Scrap boosters raise only the normal match reward, not what a player loots. Otherwise rich or paying players could buy a win, which breaks pillar 3.
 - **The server decides** every pickup, repair and payout.
-- **The practice arena has no Scrap**, so it can't be farmed.
+- **Practice arenas have no Scrap**, so it can't be farmed.
 
 **Starting guesses to tune in playtests:** the mech has to stand still to repair, and moving or taking damage interrupts it. Damaged parts are repaired before broken-off ones.
 
@@ -435,7 +455,7 @@ Every type of part can be earned by playing, up to Cataclysm-Grade (9). The top 
 
 - Any 10 parts of the same grade work, and the player chooses which part of the next grade they get. The choice is always the normal version, never a paid-only one.
 - It is never random, because Roblox treats random fusing as a paid random item when paid parts go in.
-- It can't flood the game with rare parts. A free player doing 5 fights a day who fuses every crate part gets about 15 parts of grade 7 a year instead of about 6, and a Forbidden part would take them decades. Parts bought with Scrap can be fused too, and ten Siege-Grade parts make one Warlord-Grade part. Price Siege-Grade parts high enough that this stays a long grind.
+- It can't flood the game with rare parts. A free player doing 5 fights a day who fuses every crate part gets about 15 parts of grade 7 a year instead of about 6, and a Forbidden part would take them decades. Parts bought with Scrap can be fused too, on purpose, and ten Siege-Grade parts make one Warlord-Grade part. Price Siege-Grade parts high enough that this stays a long grind.
 
 ## Loot boxes and store
 
@@ -664,7 +684,7 @@ The MVP answers one question: is it fun to build an odd mech and smash it into s
 - [ ] **1. Movement and load test (10 to 15 hours).** One hard-coded mech with two auto-walking legs and a cannon, drivable from a rig in an empty full-size arena. Then swap the legs for wheels and for hover pads, to prove that one system can drive every type. Then run 32 copies of a 40-part mech at once, raise the part count until it stops running well on a server or a mid-range phone, and set the part limit from that.
 - [ ] **2. Damage (10 to 15 hours).** Per-part HP, parts that break off, collision damage both ways, a mech explodes at 25% Power left and its pilot resets.
 - [ ] **3. Builder (25 to 40 hours).** Snap together 20 parts, the three checks, the Power total, owned copies, the size and part limits, save and load.
-- [ ] **4. Hangar and match (30 to 45 hours).** The Solo level only: a blocked-out hangar ring, 32 airlocks, the match cycle, the HUD, one life, scoring, the modular arena with six modules and three skies, Scrap to loot and repairs, and a plain practice arena.
+- [ ] **4. Hangar and match (30 to 45 hours).** The Solo level only: a blocked-out hangar ring, 32 airlocks, the match cycle, the HUD, one life, scoring, the modular arena with six modules and three skies, Scrap to loot and repairs, the platform launch, and eight copies of one plain practice arena.
 - [ ] **5. Paint and levels (15 to 20 hours).** Three color channels, the starter palette, XP, and level unlocks.
 
 The MVP is a test build, so it doesn't need every grade. Before the game opens to the public, every kind of part it launches with needs all 12.
@@ -690,6 +710,7 @@ Each undecided row has a default that the rest of this doc already assumes. Put 
 | 7 | What ranks the leaderboard? | Total match score per level, reset weekly. | A weekly reset gives new players a chance at the top, and match score already rewards fighting rather than hiding. | Undecided |
 | 8 | How do part grades work? | 12 grades from Junk to Forbidden, with one grade per part and every kind of part in all 12 at launch. Ten parts fuse into one of the next grade. Higher grades are stronger and worth a little more Power. | Every part gets its own look, and Power keeps stronger parts honest. | Decided 2026-12-18: 12 grades, one grade per part |
 | 9 | How do crates work? | Grades 10 to 12 are sold through two Robux crates. The best free crate has a 0.6% total chance of one, and grade 7 and up is very rare in every free crate. Scrap never buys grade 7 or higher. Odds, guarantees, prices and the daily limit are proposals. | Justin wants the game to make money from the top grades. Brackets, and free ways to reach grade 9, keep it from feeling like Robocraft's crates did. | Top grades behind Robux: decided 2026-12-18. The numbers: undecided |
+| 10 | How do squads enter the arena? | The airlock platform sinks under the arena and lifts each squad up at a random spawn point. | Nobody knows where the others are, and no airlock is a better start than another. | Decided 2026-12-18: random spawn points, squads together |
 
 ## Sources
 
