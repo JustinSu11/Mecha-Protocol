@@ -51,4 +51,35 @@ for id, crate in Crates.list do
 		end
 	end
 end
+
+-- The odds screen lists every part that can come out, and its numbers add up to exactly 100%.
+local function check(chances: { Crates.Chance }, title: string): { [string]: boolean }
+	local listed: { [string]: boolean } = {}
+	local total = 0
+	for _, chance in chances do
+		assert(Parts.list[chance.id] and not listed[chance.id] and chance.percent > 0, `{title} lists {chance.id}`)
+		listed[chance.id] = true
+		total += math.round(chance.percent * 10000)
+	end
+	assert(total == 1000000, `{title} adds up to {total / 10000}%`)
+	return listed
+end
+for id, crate in Crates.list do
+	for _, choice in Crates.CHOICES do
+		local main, extra = Crates.chances(crate, choice)
+		local mains, extras = check(main, `{id} {choice}`), check(extra, `{id} extras`)
+		for _ = 1, 300 do
+			local parts = Crates.open(crate, choice, math.random)
+			assert(mains[parts[1]], `{parts[1]} isn't on the odds screen of {id}`)
+			assert(extras[parts[2]] and extras[parts[3]] and extras[parts[4]])
+		end
+	end
+end
+local weapons = Crates.chances(Crates.list.Lockbox, "Weapon")
+assert(#weapons == 20 and weapons[1].percent == 0.125 and weapons[20].percent == 9.5)
+
+-- Doomsday Crates are never sold for Scrap, and neither are the paid ones.
+for id, crate in Crates.list do
+	assert((crate.price ~= nil) == (id == "Rustbox" or id == "Lockbox" or id == "Warden"), `{id} has the wrong price`)
+end
 print("ok: every crate adds up to 100%, rolls exactly its odds and gives the chosen type")
