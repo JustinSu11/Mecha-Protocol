@@ -1,16 +1,19 @@
 --!strict
 -- Scrap in the arena during a match: picking it up, dropping it when destroyed, and spending it on repairs.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local MechHealth = require(script.Parent.MechHealth)
 
 local Scavenging = {}
 
-type Pile = { amount: number, block: BasePart }
+type Pile = { amount: number, model: Model }
 type Purse = { scrap: number, position: Vector3, repairingSince: number? }
 
 local CHECK_EVERY = 0.1
 -- How close a mech has to get to a pile, measured along the ground.
 local REACH = 45
+-- How far the middle of a pile sits above the ground.
+local PILE_HEIGHT = 3.7
 -- Faster than this counts as moving, in studs per second.
 local STILL = 4
 -- Starting value: how much Scrap a match holds for each mech in it.
@@ -23,19 +26,31 @@ local function flat(offset: Vector3): number
 	return Vector3.new(offset.X, 0, offset.Z).Magnitude
 end
 
+-- The ground under a position, ignoring mechs and loose parts. A destroyed mech's Scrap would hang in the air otherwise.
+local function groundUnder(position: Vector3): Vector3
+	local mechs = workspace:FindFirstChild("Mechs")
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = if mechs then { mechs } else {}
+	params.RespectCanCollide = true
+	params.CollisionGroup = "Mechs"
+	local hit = workspace:Raycast(position + Vector3.yAxis * 5, Vector3.yAxis * -500, params)
+	return if hit then hit.Position else position
+end
+
 local function drop(position: Vector3, amount: number)
-	local block: BasePart = Instance.new("Part")
-	block.Name = "ScrapPile"
-	block.Size = Vector3.one * 8
-	block.Position = position
-	block.Anchored = true
-	block.CanCollide = false
-	block.CanTouch = false
-	block.CanQuery = false
-	block.Material = Enum.Material.Neon
-	block.Color = Color3.fromRGB(255, 200, 60)
-	block.Parent = workspace
-	local pile: Pile = { amount = amount, block = block }
+	local template = ReplicatedStorage:FindFirstChild("ScrapPile")
+	assert(template and template:IsA("Model"), "Missing ReplicatedStorage.ScrapPile")
+	local model = template:Clone()
+	for _, item in model:GetDescendants() do
+		if item:IsA("BasePart") then
+			-- Shots and crosshairs pass through it.
+			item.CanQuery = false
+		end
+	end
+	model:PivotTo(CFrame.new(groundUnder(position) + Vector3.yAxis * PILE_HEIGHT))
+	model.Parent = workspace
+	local pile: Pile = { amount = amount, model = model }
 	piles[pile] = true
 end
 
@@ -56,9 +71,9 @@ local function update(mech: Model, purse: Purse, seconds: number)
 	end
 	purse.position = root.Position
 	for pile in piles do
-		if flat(pile.block.Position - root.Position) < REACH then
+		if flat(pile.model:GetPivot().Position - root.Position) < REACH then
 			piles[pile] = nil
-			pile.block:Destroy()
+			pile.model:Destroy()
 			purse.scrap += pile.amount
 		end
 	end
@@ -132,7 +147,7 @@ end
 -- Call before the surviving mechs go home, so they don't drop what they hold.
 function Scavenging.finish()
 	for pile in piles do
-		pile.block:Destroy()
+		pile.model:Destroy()
 	end
 	table.clear(piles)
 	table.clear(purses)
