@@ -14,7 +14,7 @@ end
 function Hud.start()
 	local player = Players.LocalPlayer
 	-- The server only publishes this when the map can run matches.
-	local state = ReplicatedStorage:WaitForChild("MatchState", math.huge)
+	local state = assert(ReplicatedStorage:WaitForChild("MatchState", math.huge))
 
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "MatchHud"
