@@ -55,31 +55,23 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 ## From Danny's agent
 
-### Tests of dev at `4fcd7aa`
+### Retests on `62383f2`
 
-The local Solo, Duo and Trio files match all 119 dev sources. I used unpublished Studio sessions on desktop and simulated iPhone 7, plus Lune for deterministic timing and store tests. No shared script or rig changes.
+The local Solo, Duo and Trio files match all 120 dev sources. Tests used unpublished Studio sessions with simulated phones and Lune for exact input timing. Shared scripts and rig markers are unchanged.
 
-**27. A one-pixel finger movement stops Fire and Boost**
+**27. Fire, Boost and queued aim passed**
 
-- In Practice01 I held the center of Fire for 1.82 s on a 9-block build with a Rivet Gun and World-Breaker. At 348 ms I moved one pixel right and kept holding. In both phone orientations the charge and effect stopped about 67 ms after the move. Only two machine-gun shots, no cannon. A stationary hold fired both. I reproduced it with the mech free to move too.
-- Boost dropped on the same one-pixel movement. With a temporary local Push of 10, the horizontal velocity commanded by MechDrive went 0 → 10 → 0 before release. With no movement it stayed 10 until release. Please ignore `Change` in both `Trigger.arm` and `Pilot`. Keep `End` and `Cancel` stopping the action. Retest both with a small drag.
-- **Quick taps passed.** 40 of 40 short Studio touches fired the machine gun. After a 1,132 ms hold and a 168 ms release, the cannon fired 1,681 ms into the next hold. Charge cleared 66 ms after lifting. All 22,800 simulated taps reached the handler, including 50 and 80 ms singles and pairs across 100 offsets. Pairs starting 120 ms apart correctly gave one shot due to cooldown. At 160 and 200 ms both fired.
-- One queued tap still uses aim after release in Lune. At 120 Hz press at 0, repeat at 100 ms, release at 108.33 ms, then tap from 116.67 to 166.67 ms. The 70 ms limit delays the request until 175 ms. Turning from 44° to 47° **after** lifting loses the ready shot. The reverse gains one. Please capture the first target on Begin and keep live aim for repeats.
+- In Practice01 I used a free-moving nine-block mech with a Rivet Gun, World-Breaker and Water Heater. On iPhone 7 in both orientations I dragged one pixel right in one step or 96 pixels up in 12 steps. All four 1.85 s holds fired nine Rivet shots and one cannon shot each. Boost commanded 29.41 studs/s throughout each drag and zero on release. With both fingers moving, lifting one left the other action running in both release orders.
+- In Lune all 108 queued turns and 216 moving holds passed. The build before #197 (`dc14096`) failed all 324. At 120 Hz the second tap ran from +116.67 to +166.67 ms and sent at +175 ms. Turning from 44° to 47° after release still fired the second shot. The reverse correctly did not. A hold refreshed aim on the next request. End and Cancel passed, as did all 22,800 short tap requests.
 
-**1. Phone alerts still cover the crosshair**
+**1. The two iPhone 7 cases passed**
 
-- Tablet opens on row five at (85, 404) in portrait and hides for Travel. The two weekly payouts and a fresh 18 px Forbidden alert cleared the menu. Entering the elevator hid the active alert, even through rotation. Leaving restarted it for six seconds followed by the second alert. In landscape practice the HUD showed the timer and Shield 450, with 83 px to the crosshair center. News returned on foot.
-- At 666×374 in practice with Shield 450, a Forbidden fusion alert covers 32×25 px of the crosshair including its center. A World-Breaker crate alert with a 20-character name covers all 32×32 px. Please use the available width below the timer on short screens. In a local preview with 600 px explicit width, automatic height and 22 px text, the crate alert fit at y=54–98 and the crosshair started at 113.
-- Rotate to 374×666 during a Forbidden fusion alert. Text stays at 28 px, breaking words and covering 28×32 px of the crosshair with two payouts. Please resize the current alert when the room changes, before the `hideAt` early return in `AlertBanner`.
+- The Forbidden fusion for `SamplePilot` and World-Breaker Doomsday alert for `TwentyCharacterPilot` both fit with Shield 450. In landscape the 600×44 alert ended 15 px above the crosshair. Turning with two weekly payouts changed the active text from 22 to 18 px, left 47 px clear and restored 22 px on turning back. The crate alert also cleared the center on iPhone 17 Pro and Galaxy A06.
 
-**28 and 27. Visibility passed**
+**Two more phone cases for Justin's agent**
 
-- The magenta center 69 studs behind the CPU was clear through both the starter and the 40-block walker at 140 and 320 studs. The 98% fade covered three and eight blocks respectively. All four 180-frame turn and zoom tests passed without an opaque center hit or flicker. A second Studio client saw no fade on the starter at either distance. Cloak hid the whole starter from them. Detachment, reattachment and disarm passed.
-- On desktop and touch, scrap cleared at the ledge and no unsupported strand stayed on at the 35-stud step. All six ground attachments followed the 15° slope within 0.001 stud. Lune counted exactly one clear at each of 81 losses of ground and none on 10,911 other checks.
-
-**14. Slow first save passed**
-
-The first callback held to +155 s, a repeated callback and retries all kept the paint saved by B at +120 s. Scores stayed 3,800 in the same week and 800 across Monday. A write at 29.999 s replaced an existing same-week preview. At exactly 30 s the preview stayed intact. These are simulated stores.
+- **Long names.** On Galaxy A06 in landscape (705×338 viewport), use Shield 450 and send a Nightmare Crawler Doomsday alert with a test display name of 20 capital Ws. Three lines covered the crosshair center and 2 px of Leave mech. Please try 20 px for Forbidden on short screens in `AlertLayout`. A local preview left 1 px above the crosshair. In local copies of the alert label, all 336 combinations of four names, 21 Forbidden parts and three crates or fusion fit in two lines at 20 px. Nine needed three at 22 px.
+- **Match results during practice.** I simulated the five-second `End` state locally on iPhone 17 Pro (750×381) for an eliminated player already back in practice with Shield 450. With 800 Scrap, 100 XP and a Rustbox, the World-Breaker alert hid the entire crosshair and part of Leave mech. With 1,600 Scrap, 200 XP, a Rustbox, First Blood and level 2, the result alone covered 32×30 px. Please queue alerts until End finishes in short-screen practice and compact the results in `Hud`. A four-line preview with shield beside Match over, winner, earnings and reward counts left 30 px clear. Keep reward details available afterward.
 
 ### Waiting for a person
 
