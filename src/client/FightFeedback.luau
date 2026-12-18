@@ -1,0 +1,128 @@
+--!strict
+-- What a fight feels like on the screen: marks around the crosshair and a count of the damage when the player's hits
+-- land, a red flash at the edges when their mech is hit, and a slow red pulse while it is close to exploding.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local FightFeel = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("FightFeel"))
+local Trigger = require(script.Parent:WaitForChild("Trigger"))
+local Ui = require(script.Parent:WaitForChild("Ui"))
+
+local FightFeedback = {}
+
+-- Seconds the marks stay after a hit, and the damage count after the last one.
+local MARK_FOR, COUNT_FOR = 0.2, 0.9
+-- How far the marks sit from the aim spot, and how long they are, in pixels.
+local MARK_AT, MARK_LENGTH = 11, 10
+
+local function number(source: Instance?, name: string, otherwise: number): number
+	local value = source and source:GetAttribute(name)
+	return if typeof(value) == "number" then value else otherwise
+end
+
+-- One red edge of the screen, fading toward the middle. `turn` points the fade away from the edge, in degrees.
+local function addEdge(parent: Instance, size: UDim2, anchor: Vector2, turn: number): Frame
+	local made = Instance.new("Frame")
+	made.AnchorPoint = anchor
+	made.Position = UDim2.fromScale(anchor.X, anchor.Y)
+	made.Size = size
+	made.BackgroundColor3 = Ui.colors.bad
+	made.BackgroundTransparency = 1
+	made.BorderSizePixel = 0
+	local fade = Instance.new("UIGradient")
+	fade.Transparency = NumberSequence.new(0, 1)
+	fade.Rotation = turn
+	fade.Parent = made
+	made.Parent = parent
+	return made
+end
+
+-- One of the four slanted marks around the aim spot.
+local function addMark(parent: Instance, x: number, y: number)
+	local made = Instance.new("Frame")
+	made.AnchorPoint = Vector2.new(0.5, 0.5)
+	made.Position = UDim2.new(0.5, x * MARK_AT, 0.5, y * MARK_AT)
+	made.Size = UDim2.fromOffset(2, MARK_LENGTH)
+	made.Rotation = if x == y then -45 else 45
+	made.BackgroundColor3 = Ui.colors.rust
+	made.BorderSizePixel = 0
+	Ui.stroke(made, Ui.colors.ink)
+	made.Parent = parent
+end
+
+function FightFeedback.start()
+	local name = tostring(Players.LocalPlayer.UserId)
+	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "FightFeedback"
+	-- Behind every other screen, and counted from the very top like the crosshair.
+	gui.DisplayOrder = -1
+	gui.IgnoreGuiInset = true
+	gui.ResetOnSpawn = false
+	local edges = {
+		addEdge(gui, UDim2.fromScale(1, 0.2), Vector2.new(0, 0), 90),
+		addEdge(gui, UDim2.fromScale(1, 0.2), Vector2.new(0, 1), 270),
+		addEdge(gui, UDim2.fromScale(0.14, 1), Vector2.new(0, 0), 0),
+		addEdge(gui, UDim2.fromScale(0.14, 1), Vector2.new(1, 0), 180),
+	}
+	local marks = Instance.new("Frame")
+	marks.AnchorPoint = Vector2.new(0.5, 0.5)
+	marks.Size = UDim2.fromOffset(40, 40)
+	marks.BackgroundTransparency = 1
+	marks.Visible = false
+	marks.Parent = gui
+	for _, corner in { { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } } do
+		addMark(marks, corner[1], corner[2])
+	end
+	local count = Ui.label(gui, "", 18, Ui.fonts.number)
+	count.Size = UDim2.fromOffset(90, 22)
+	count.TextColor3 = Ui.colors.rust
+	count.TextStrokeColor3 = Ui.colors.ink
+	count.TextStrokeTransparency = 0
+	count.TextWrapped = false
+	count.Visible = false
+	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+	local watched: Instance? = nil
+	local dealt, power = 0, 1
+	local counted, markUntil, countUntil = 0, 0, 0
+	local flash = 0
+	RunService.PreRender:Connect(function(step)
+		local now = os.clock()
+		local mech = mechs:FindFirstChild(name)
+		local nowDealt, nowPower = number(mech, "Dealt", 0), number(mech, "PowerLeft", 1)
+		-- A new mech starts from its own numbers, so nothing flashes when one is swapped for another.
+		if mech ~= watched then
+			watched, dealt, power = mech, nowDealt, nowPower
+		end
+		if nowDealt > dealt then
+			counted += nowDealt - dealt
+			markUntil, countUntil = now + MARK_FOR, now + COUNT_FOR
+		end
+		if nowPower < power then
+			flash = math.max(flash, FightFeel.flash(power - nowPower))
+		end
+		dealt, power = nowDealt, nowPower
+
+		flash = FightFeel.fade(flash, step)
+		local strength = math.max(flash, if mech then FightFeel.pulse(nowPower, now) else 0)
+		for _, edge in edges do
+			edge.Visible = strength > 0
+			edge.BackgroundTransparency = 1 - strength
+		end
+
+		local spot = Trigger.aimSpot()
+		if now >= countUntil then
+			counted = 0
+		end
+		marks.Visible = spot ~= nil and now < markUntil
+		count.Visible = spot ~= nil and counted > 0
+		if spot then
+			marks.Position = UDim2.fromOffset(spot.X, spot.Y)
+			count.Position = UDim2.fromOffset(spot.X + 24, spot.Y - 30)
+			count.Text = `+{counted}`
+		end
+	end)
+end
+
+return FightFeedback

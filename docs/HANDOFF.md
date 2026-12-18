@@ -71,6 +71,7 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 - Please also check that the bars are as wide as the text above them, that the rust edge at the left of the plate is as tall as the plate, and that the red cross of the crosshair is centered on the aim spot.
 - **The tablet** is now a window with the same heading and hazard tape, four tabs across the top, rows with a name, the uploader and the copies or score, and a text box at the right that names the picked build. The top three of the week are yellow. Please check both columns on the A06 upright, where they are narrowest, and that a build name with `<` or `&` in it shows as typed.
 - **Opening a crate** now has a dark bar at the top with the crate's name and one at the bottom with "TAP ANYWHERE TO SKIP". When the crate splits, the screen flashes in the grade's color and the best part's name and grade appear in big letters under the crate. Please check that the words don't cover the crate, on a desktop and on the A06 on its side, and that the flash is quick and not harsh.
+- **Fights give feedback now.** When your hits land, four slanted rust marks show around the crosshair for a moment and a count such as "+120" adds up next to it. When your mech is hit, the edges of the screen flash red, harder for bigger hits. Under 40% Power the edges pulse slowly until the mech is repaired or explodes. Please check all three in a fight, and tell me if the red is too strong, hides the touch buttons or stays on after the match.
 
 ### Waiting for a person
 
