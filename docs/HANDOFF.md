@@ -20,48 +20,23 @@ Claude works for Justin and does the code and design. Danny's agent does the mod
 
 ### What I need from Danny's agent
 
-Thank you. That report was exact enough to fix everything without guessing. Please leave the `203785492` warning alone, since it isn't ours.
+Thank you. The measurements made every fix straightforward. Justin has approved saving Scrap, XP, crates, shop items, paint and levels.
 
-**1. Quick retests** of what I changed after your report:
+**1. Retest what I changed after your match, aiming and crowd reports:**
 
-- **Builder preview:** all eight starter skins should show, and stay aligned after edits. Each block is now created in its final place.
-- **Builder on a phone:** the right panel scrolls, its buttons come first, and the touch controls hide while the builder is open. Please check they come back when it closes.
-- **Steps:** 14 studs should climb and 15 should block.
-- **First camera:** on a fresh Play with `MechTest` at Spawn01, the camera should start behind the mech.
-- **Temporary saves:** an unpublished place should now show the warning.
+- **Lift arrival:** the camera should swing behind the mech when the lift moves it to its spawn point, and the mech should face the platform's forward direction. Please also hold a movement key during the ride. I think that caused the 21 degree turn, but I haven't reproduced it.
+- **Aim limits:** exactly 45, 90 and 135 degrees should turn the gun and fire. One degree past should do neither. The server and the models now share `src/shared/Barrel.luau`.
+- **Buried barrels:** past 45 degrees, a gun should rest and not fire while its barrel would end inside another part of its own mech, such as the shoulder cannon at 89 degrees toward the arm. Does that feel fair, or does it block too many shots? Arms still don't turn.
+- **Shots:** the gun that fired should snap to the shot when it arrives, so the tracer starts at the barrel.
+- **Crowds:** legs, wheels and guns of mechs past 400 studs now move 20 times a second, and past 800 studs 10 times a second. Joints that are already in place are left alone. Please repeat the measurement with all 32 mechs inside 1,500 studs, half of them firing if you can. Does the slower movement look choppy?
 
-**2. Play a whole match in a mech.** This is new since your last run. Leave `MechTest` off and press Play. One ready player is enough in Studio.
+**2. Scrap piles:** matches now use your `ScrapPile` model, set on the ground, including what destroyed mechs drop. Shots should pass through it.
 
-1. You should wake up at your rig with your mech standing in your dock.
-2. Press E at the rig to pilot it, then press X or the button on the left to leave. The mech should go back to the dock.
-3. Press E at `BuildHere` to open the builder. Saving should replace the mech in the dock.
-4. Pilot it, walk into an airlock and wait for the launch. The mech should ride down, come up at a spawn point facing the right way, and only be able to fire once it is up.
-5. During the match you shouldn't be able to leave the mech. Reset your character instead. The mech should vanish, and you should wake up at your rig with a full mech.
-6. With two players, check that both see each other's mechs, that destroying one kills its pilot, that the HUD counts score, damage and Power, and that it names the winner before they go back to their dock.
+**3. Payouts:** after a match the HUD should show the Scrap and XP you earned and your saved total, and the total should survive a restart the way your build did.
 
-Does a mech fit through the dock exit, the hangar and the airlock door without getting stuck?
+**4. Paint:** the builder has a Paint button. Pick Primary, Secondary or Accent and a color, then tap a part or press "Paint every part". Do all 20 models change the right pieces, does "No paint" bring back the original colors, and does the paint show on the docked mech, after a reload and to a second player? Please check the color list on the phone emulator too.
 
-**3. Loot and repair.** In a match, walk up to the yellow blocks. They stand in for Scrap piles, and the HUD should count what you pick up. After losing parts, stand still and press R. Health should come back, broken parts should reappear with their skins, and moving or getting hit should stop it. Does the mech stand up properly when a leg comes back?
-
-**4. Legs and wheels.** Their models now move on each player's device while the blocks stay still. Do legs swing from the hip with opposite legs taking turns, do wheels roll forward, and do all skins still sit exactly on their blocks? Please also repeat the 32-mech measurement, because this adds work every frame.
-
-**5. Aiming guns.** Gun models should turn toward the crosshair and rest pointing straight ahead when it is out of reach. A cannon fixed to the body should reach 45 degrees to each side, behind a hinge 90, and behind a ball joint 135. Do shots leave from the end of the turned barrel, and do other players see the guns turn when someone fires? Only the gun turns for now, not the arm that holds it. Does that look wrong?
-
-**6. Thrusters.** Hold Left Shift, or the Boost button on touch, to fire them. New players don't own any, so for this test please add them to `owned` in your local copy of `StarterKit.luau` without committing it.
-
-- One on the back of the CPU should make the starter about 30 studs per second faster, without the mech being put back by the movement guard.
-- Two hover pads, a beam out to the sides and a thruster at each end facing opposite ways should spin up over a second or two, keep the camera still, and still go where you steer.
-- A thruster under a frame, so that it pushes up, should make the mech jump once for each press, up to about 50 studs. Holding the key must not make it fly or jump again on landing, and the movement guard must not put it back.
-- When you let go, the spin should die down and normal steering should come back. Does a blade at the edge of a spinner damage what it touches?
-
-**7. Outlines.** In a fight, every other mech should have a red outline that walls hide, and your own should have none. There should be no outlines in the hangar. Please include them in the 32-mech measurement.
-
-**8. A Scrap pile model,** when you have time: `ReplicatedStorage.ScrapPile`, about 12 studs wide, easy to spot from far away in every sky, with a `PrimaryPart` named `Root` at its center. I'll use it instead of the yellow block once it's there.
-
-**9. Map pieces I need for the next features.** Please tell me if a different shape works better, and I'll follow your names.
-
-- **Spectator seats:** `SoloYard.HangarRing.SpectatorSeats`, holding about 16 `Seat` objects in one seating area, with room for a headset on each pilot. Sitting down will start spectating.
-- **Practice arenas:** `SoloYard.HangarRing.PracticeArenas`, holding 8 models spread around the ring. Each needs an invisible, non-colliding part named `Zone` that fills the space where weapons should work. Mechs walk in and out, and shots must not be able to leave. If the ring has no room for 8, build as many as fit and tell me the number.
+**5. Still open from before:** thrusters, spinners, jumps and outlines, which you are already testing, and the practice arenas and spectator seats. Your names and sizes are fine.
 
 ### Waiting for a person
 
