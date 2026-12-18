@@ -2,7 +2,7 @@
 
 First written Dec 15, 2026. This file is the working copy: change it in a PR.
 
-**Not settled yet:** the rows marked "Undecided" under [Decisions needed](#decisions-needed). The rest of this doc assumes their recommended defaults.
+**All ten questions under [Decisions needed](#decisions-needed) are settled.** Numbers called proposals or starting guesses can still change in playtests. Robux prices are not set.
 
 Players build a giant mech from parts they earn, paint it part by part, and fight other squads of one to three in a free-for-all arena on Roblox. The riskiest piece is making free-form mechs move well, so the build plan tests movement first.
 
@@ -293,6 +293,17 @@ Every part has a Power value. A mech's Power is the total of its parts and shows
 
 **Players need to own every copy they use.** A mech with ten swords needs ten swords, however the player got them. The same copy can be used in several saved builds, because a player pilots only one mech at a time.
 
+**Destroying a stronger mech pays more.** The Scrap and XP for destroying a mech are multiplied by the target's Power divided by the attacker's Power, both taken from the full builds at the start of the match. The multiplier is never below 0.25 or above 2.
+
+| Attacker's Power | Target's Power | Reward |
+| --- | --- | --- |
+| 4,000 | 1,000 | 0.25 times |
+| 4,000 | 2,000 | 0.5 times |
+| 2,000 | 2,000 | Normal |
+| 2,000 | 4,000 | 2 times |
+
+It changes only the reward, not the match score that decides who wins. The limits of 0.25 and 2 are starting guesses.
+
 **Power brackets** keep new players away from mega mechs:
 
 | Bracket | Mech Power |
@@ -419,6 +430,28 @@ Every type of part can be earned by playing, up to Cataclysm-Grade (9). The top 
 - **Duplicates are kept,** because builds need every copy. Players can sell spares for Scrap.
 - **Basic parts are cheap.** Big builds need many plates and frames, so low-grade structure parts cost very little Scrap.
 
+### Passives
+
+Some parts have a passive: a small effect that works on its own. For example, a cloaking plate could turn the mech invisible for 2 seconds after one of its parts breaks off.
+
+- **The same passive never stacks.** A mech with ten cloaking plates gets the effect once, at the strength of one, with one shared cooldown. Different passives work side by side.
+- **A passive has to make sense for its part.** Armor protects, movement parts help the mech move, and weapons change how they hit.
+- **A part has one passive at most,** and many parts have none.
+- A passive works only while a part that has it is still attached.
+- The builder and the store show what each passive does, and the builder says when a second copy adds nothing.
+- The server decides when a passive triggers.
+
+First ideas to tune in playtests:
+
+| Kind of part | Passive |
+| --- | --- |
+| Plate | **Cloak:** invisible for 2 seconds after a part breaks off, at most once every 20 seconds. The red or blue highlight disappears too |
+| Ram plate | **Brace:** 20% less collision damage taken while charging forward |
+| Tracks | **Anchor:** pushed around 30% less |
+| Spider legs | **Grip:** no speed loss on steep heaps |
+| Cannon | **Overpressure:** the first shot after 5 seconds without firing deals 15% more damage |
+| Shield | **Second wind:** a broken shield comes back once per match at 25% strength |
+
 ### Part grades
 
 | # | Grade | Materials and shape | Effects |
@@ -457,7 +490,7 @@ Every type of part can be earned by playing, up to Cataclysm-Grade (9). The top 
 - Effects get simpler at a distance and on phones, so 32 glowing mechs don't cause lag.
 - Auras never hide a part's real shape, so players can see what to shoot.
 - Paint changes a part's surfaces. The grade's glow stays visible on top.
-- Justin's partner's agent makes the models and effects. Claude does the code and design.
+- Danny's agent makes the models and effects. Claude does the code and design. They coordinate in [HANDOFF.md](HANDOFF.md).
 
 **Fusing:** 10 parts of one grade turn into one part of the next grade, all the way up. Ten God-Grade parts make one Forbidden-Grade part.
 
@@ -469,7 +502,7 @@ Every type of part can be earned by playing, up to Cataclysm-Grade (9). The top 
 
 ### Crates
 
-**The goal is to earn money.** Grades 10 to 12 (Extinction, God and Forbidden) are the Robux grades. Players buy crates to get them, and the best free crate has only a tiny chance of one. The exact odds, guarantees and prices are still a proposal (decision 9).
+**The goal is to earn money.** Grades 10 to 12 (Extinction, God and Forbidden) are the Robux grades. Players buy crates to get them, and the best free crate has only a tiny chance of one. The odds and guarantees are settled as starting values (decision 9). Robux prices are not set.
 
 Robocraft moved its progression to loot crates in 2016 and [removed them all in 2018](https://www.moddb.com/news/no-more-crates-community-feedback), because players disliked random progression and the pay-to-win feeling. Three things guard against that here:
 
@@ -516,7 +549,7 @@ Each crate holds one main part, rolled from the table, and three structure parts
 | Warden Crate | About 24 fights |
 | Doomsday Crate | Never sold for Scrap |
 
-- **Doomsday Crates can't be bought with Scrap at any price.** They only come from fights and hard achievements.
+- **Doomsday Crates can't be bought with Scrap at any price.** They only come from fights, hard achievements and a top 3 place on a weekly leaderboard.
 - **There is no limit on how many a player can buy. The price is the limit.** At 5 fights a day, one Warden Crate costs about 5 days of Scrap and ten cost about 7 weeks, so buying a lot of them takes a fortune that a player saved up.
 - Selling everything from a crate always gives back much less Scrap than the crate cost.
 - The prices are proposals. Turn them into Scrap amounts once match rewards are set.
@@ -551,6 +584,17 @@ Each crate holds one main part, rolled from the table, and three structure parts
 - **Restricted players can't open paid crates.** They can buy the same parts directly in the [Store](#store) instead.
 - There is no limit on how many paid crates a player can buy.
 - Robux grades are never sold for Scrap or given on the level track. Besides crates and the store, only fusing reaches them.
+
+**The reroll upgrade**
+
+Players can buy a permanent account upgrade for Robux that lets them reroll up to 3 crate openings a day.
+
+- After the crate opens, the player keeps the main part or rerolls it. A reroll uses the same crate's odds, and the new part replaces the old one for good.
+- The 3 rerolls are shared by all crates, reset at 00:00 UTC and don't add up. Several can be used on the same crate.
+- A reroll doesn't move the guarantee counters, and a part that came from a guarantee can't be rerolled.
+- The server counts the rerolls and rolls the result. A server alert goes out only for the part the player keeps.
+- **It follows the rules for paid random items,** because Roblox lists paid reroll tokens as one. The purchase screen explains it in numbers, and players with the upgrade see the exact odds on every crate, including free ones. Restricted players can't buy it or use it.
+- The price is not set.
 
 **Opening a crate**
 
@@ -591,7 +635,7 @@ When the crates exist in code, keep the odds in one table and add a test to `lun
 | Parts | Any specific part the player chooses |
 | Crates | Rustbox, Lockbox and Warden Crates for Scrap, Contraband and Kingpin Crates for Robux, each with an "Odds" button |
 | Black Market | The 10 discounted parts of the day |
-| Extras | Palettes, finishes and boosters |
+| Extras | Palettes, finishes, boosters and the [reroll upgrade](#crates) |
 
 - The button shows in the hangar and the practice arenas. It is hidden during a match, from the moment the hangar door shuts.
 - The player's Scrap shows at the top of every tab.
@@ -617,9 +661,9 @@ When the crates exist in code, keep the odds in one table and add a test to `lun
 Paid-only parts have their own look and a small stat advantage. The advantage is capped so that skill and build choices matter more than money.
 
 - **Each one is a version of a normal part.** It has the same job, grade, hit shape and Power value, so paying never unlocks a new kind of part.
-- **It is better in one stat, by 5% at most.** For example, a paid plate can have 5% more HP, or a paid cannon 5% more damage. Nothing else about it is better.
-- **No exclusive abilities.** A paid part never does something that a normal part can't do.
-- **The limits add up.** A mech with 5% more HP and 5% more damage has about a 10% edge in a straight damage race, so 5% per part is the ceiling, not a target.
+- **It can be better in several stats, each by 5% at most.** For example, a paid cannon can have 5% more damage and 5% more HP.
+- **No exclusive abilities.** A paid part has the same [passive](#passives) as its normal version, at the same strength.
+- **The limits add up.** A mech with 5% more HP and 5% more damage has about a 10% edge in a straight damage race, and every extra stat widens it. Treat 5% as the ceiling, not a target.
 - **The test:** with equal skill and the same build, the fully paid mech should win no more than about 55% of fights. If it wins more, lower the cap.
 - **Store and box screens show the exact stat difference** next to the normal version.
 
@@ -633,6 +677,7 @@ The 5% and 55% figures are starting guesses to tune in playtests. When part stat
 | Parts of grade 7 to 12 | Direct purchase | A chosen part, in the store or at a discount in the Black Market. See [Store](#store) |
 | Palettes and finishes | Direct purchase | More colors and materials for painting                                                                |
 | XP or Scrap booster   | Direct purchase | More XP or Scrap from normal match rewards for a set time. It never affects Scrap looted in the arena |
+| Reroll upgrade | Permanent, affects random items | Reroll up to 3 crate openings a day. See [Crates](#crates) |
 
 **Roblox's rules for paid random items**
 
@@ -708,6 +753,16 @@ Pilots carry a tablet they can open on foot anywhere in the hangar. It shows the
 - **View only:** a build on the leaderboard can't be copied from there.
 - **The archive link:** if that same build is in the player's archive uploads, the row shows a "Copy from archive" button that opens the archive entry. If they have other uploads, it shows "See their archive" instead. If they have none, there is no button.
 
+**Weekly rewards for the top players.** When a board resets, its top 50 get a reward the next time they join:
+
+| Place | Reward |
+| --- | --- |
+| 1 to 3 | A Doomsday Crate and a title shown for the next week |
+| 4 to 10 | 2 Warden Crates |
+| 11 to 50 | 1 Warden Crate |
+
+Each board pays a player once, even if they rejoin or switch servers. The rewards are proposals.
+
 "The same build" means the archive snapshot matches the leaderboard build part for part. If the player changed the build after uploading it, the copy button doesn't show, so nobody gets a build that differs from what they saw.
 
 **Still open:** whether players can hide their build from the leaderboard. The suggested default is no, because the build is already visible to everyone in the arena.
@@ -766,19 +821,19 @@ Left for later, in this order: the spectator area, the elevator with the Duo and
 
 ## Decisions needed
 
-Each undecided row has a default that the rest of this doc already assumes. Put the answer in the last column in a PR, or tell your agent to.
+Justin settled every row on 2026-12-18. To change one, tell your agent and update this table in the same PR.
 
 | # | Question                                  | Recommended default                                                       | Why                                                                                                                                                                               | Your call                                                                   |
 | - | ----------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| 1 | Can paid-only parts have their own stats? | Yes, with a small capped advantage: one stat, 5% at most.                 | Justin wants paid-only parts to be worth buying without letting money decide fights. The risk is that players call the game pay-to-win, so the cap must hold and be shown openly. | Decided 2026-12-17: yes, as long as a free player can beat a fully paid one |
+| 1 | Can paid-only parts have their own stats? | Yes, with a small capped advantage: any number of stats, each 5% better at most.                 | Justin wants paid-only parts to be worth buying without letting money decide fights. The risk is that players call the game pay-to-win, so the cap must hold and be shown openly. | Decided 2026-12-18: 5% at most per stat, with no limit on how many stats. Parts can have passives, and the same passive never stacks |
 | 2 | How do mechs move? | With ready-made movement parts that animate themselves, while the game moves the body as one object. | Building is simpler, any shape stays drivable, and it is the lightest option for the server. | Decided 2026-12-17: ready-made movement parts |
 | 3 | One life or respawns?                     | One life per match. A dead pilot is cloned and waits in the hangar until the next match. | It follows from Justin's hangar and airlock design. The risk is a long wait after an early loss, which the practice arena and spectating soften.                                                | Decided 2026-12-17: one life                                                |
 | 4 | What destroys a mech? | Losing 75% of its Power in parts. It explodes at 25% or less. | Robocraft moved to the same rule. If one part decided the fight, everyone would aim only at that part. | Decided 2026-12-17: 75% of Power lost. The CPU can be destroyed without ending the fight |
-| 5 | Is there a build budget? | No. Power measures a mech and sorts it into a bracket. Only size and part limits stop a build. | Justin wants players to build with whatever parts they own. Brackets keep new players away from mega mechs. The risk is splitting the players too thin. | Decided 2026-12-18: no cap, Power brackets instead |
+| 5 | Is there a build budget? | No. Power measures a mech and sorts it into a bracket. Only size and part limits stop a build. | Justin wants players to build with whatever parts they own. Brackets keep new players away from mega mechs. The risk is splitting the players too thin. | Decided 2026-12-18: no cap, Power brackets instead. Destroying a weaker mech pays less and a stronger one pays more |
 | 6 | Does copying a build give its parts? | No. Copied builds use owned parts, with missing ones shown as ghosts to unlock. | Giving parts would skip levels, the store and paid parts, and make the archive a free way around progression. | Decided 2026-12-18: no, unowned parts are ghosts |
-| 7 | What ranks the leaderboard? | Total match score per level, reset weekly. | A weekly reset gives new players a chance at the top, and match score already rewards fighting rather than hiding. | Undecided |
+| 7 | What ranks the leaderboard? | Total match score per level, reset weekly. | A weekly reset gives new players a chance at the top, and match score already rewards fighting rather than hiding. | Decided 2026-12-18: weekly match score, with rewards for the top players |
 | 8 | How do part grades work? | 12 grades from Junk to Forbidden, with one grade per part and every kind of part in all 12 at launch. Ten parts fuse into one of the next grade. Higher grades are stronger and worth a little more Power. | Every part gets its own look, and Power keeps stronger parts honest. | Decided 2026-12-18: 12 grades, one grade per part |
-| 9 | How do crates work? | Grades 10 to 12 are sold through two Robux crates. The best free crate has a 0.6% total chance of one, and grade 7 and up is very rare in every free crate. Scrap never buys a chosen part of grade 7 or higher, or a Doomsday Crate. There is no limit on buying crates. Odds, guarantees and prices are proposals. | Justin wants the game to make money from the top grades. Brackets, and free ways to reach grade 9, keep it from feeling like Robocraft's crates did. | Top grades behind Robux: decided 2026-12-18. The numbers: undecided |
+| 9 | How do crates work? | Grades 10 to 12 are sold through two Robux crates. The best free crate has a 0.6% total chance of one, and grade 7 and up is very rare in every free crate. Scrap never buys a chosen part of grade 7 or higher, or a Doomsday Crate. There is no limit on buying crates. Odds and guarantees are starting values. | Justin wants the game to make money from the top grades. Brackets, and free ways to reach grade 9, keep it from feeling like Robocraft's crates did. | Decided 2026-12-18: as recommended, plus a permanent Robux upgrade that rerolls up to 3 crates a day |
 | 10 | How do squads enter the arena? | The airlock platform sinks under the arena and lifts each squad up at a random spawn point. | Nobody knows where the others are, and no airlock is a better start than another. | Decided 2026-12-18: random spawn points, squads together |
 
 ## Sources
