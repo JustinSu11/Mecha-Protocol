@@ -6,6 +6,9 @@ local Paint = {}
 export type Coat = { number }
 export type Color = { name: string, rgb: { number } }
 
+-- How many color schemes a player can save.
+Paint.MAX_SCHEMES = 8
+
 Paint.CHANNELS = { "Primary", "Secondary", "Accent" }
 
 -- Saves store positions in this list, so only ever add to the end.
@@ -48,6 +51,29 @@ function Paint.read(raw: unknown): Coat?
 		count += 1
 	end
 	return if count == #coat then coat else nil
+end
+
+-- Reads a player's saved color schemes, each of them a coat, without trusting them. Returns nothing if any is wrong.
+function Paint.readSchemes(raw: unknown): { Coat }?
+	if type(raw) ~= "table" then
+		return nil
+	end
+	local count = 0
+	for _ in raw :: { [unknown]: unknown } do
+		count += 1
+	end
+	if count > Paint.MAX_SCHEMES then
+		return nil
+	end
+	local schemes: { Coat } = {}
+	for index = 1, count do
+		local coat = Paint.read((raw :: { unknown })[index])
+		if not coat then
+			return nil
+		end
+		schemes[index] = coat
+	end
+	return schemes
 end
 
 return Paint

@@ -764,7 +764,7 @@ Each part has three color channels (Primary, Secondary, Accent) and one finish. 
 
 - **Palettes:** a starter palette of 16 colors for everyone. More come from levels, achievements, and the store.
 - **Finishes:** Matte, Metal, Glow.
-- **Speed tools:** paint every part at once, copy colors from one part to another, and save schemes.
+- **Speed tools:** paint every part at once, copy colors from one part to another, and save up to 8 schemes. A scheme is one set of three colors, for single parts or the whole mech.
 - **How parts are made:** each part model is split into up to three pieces, one per channel. Painting sets the color and material of that piece, so no custom textures are needed.
 - **Friend or foe:** paint never shows whose side a mech is on. Highlights do. See [Friendly and hostile mechs](#friendly-and-hostile-mechs).
 

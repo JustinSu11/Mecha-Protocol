@@ -1,9 +1,11 @@
 --!strict
--- Gives a player their parts and build for the builder, and saves a changed build if it passes every check.
+-- Gives a player their parts, build and color schemes for the builder, and saves the ones they change if they pass
+-- every check.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
 local MechLayout = require(ReplicatedStorage.Shared.MechLayout)
+local Paint = require(ReplicatedStorage.Shared.Paint)
 local Docks = require(script.Parent.Parent.Docks)
 local PlayerData = require(script.Parent.Parent.PlayerData)
 
@@ -18,18 +20,23 @@ function Hangar.start()
 	local save = Instance.new("RemoteFunction")
 	save.Name = "SaveBuild"
 	save.Parent = ReplicatedStorage
+	local saveSchemes = Instance.new("RemoteFunction")
+	saveSchemes.Name = "SaveSchemes"
+	saveSchemes.Parent = ReplicatedStorage
 
-	load.OnServerInvoke = function(player: Player): ({ [string]: number }?, BuildRules.Build?)
+	load.OnServerInvoke = function(player: Player): ({ [string]: number }?, BuildRules.Build?, { Paint.Coat }?)
 		local data = PlayerData.wait(player)
 		if not data then
-			return nil, nil
+			return nil, nil, nil
 		end
-		return data.owned, data.builds[data.selected]
+		return data.owned, data.builds[data.selected], data.schemes
 	end
 
 	local last: { [Player]: number } = {}
+	local lastSchemes: { [Player]: number } = {}
 	Players.PlayerRemoving:Connect(function(player)
 		last[player] = nil
+		lastSchemes[player] = nil
 	end)
 	-- Returns what is wrong with the build. An empty list means it was saved.
 	save.OnServerInvoke = function(player: Player, raw: unknown): { string }
@@ -56,6 +63,21 @@ function Hangar.start()
 			Docks.dock(player)
 		end
 		return problems
+	end
+	-- Replaces all of the player's color schemes. Returns whether it worked.
+	saveSchemes.OnServerInvoke = function(player: Player, raw: unknown): boolean
+		local now = os.clock()
+		local data = PlayerData.get(player)
+		if not data or now - (lastSchemes[player] or 0) < SHORTEST_GAP then
+			return false
+		end
+		lastSchemes[player] = now
+		local schemes = Paint.readSchemes(raw)
+		if not schemes then
+			return false
+		end
+		data.schemes = schemes
+		return true
 	end
 end
 

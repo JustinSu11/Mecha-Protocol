@@ -63,10 +63,20 @@ local function describeThrust(build: BuildRules.Build): string?
 	return if #effects > 0 then "Thrusters " .. table.concat(effects, ", ") else nil
 end
 
-local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, closed: () -> ())
+local function describeScheme(coat: Paint.Coat): string
+	local names: { string } = {}
+	for at, color in coat do
+		names[at] = if color == 0 then "none" else Paint.palette[color].name
+	end
+	return table.concat(names, " / ")
+end
+
+type Remotes = { load: RemoteFunction, save: RemoteFunction, saveSchemes: RemoteFunction }
+
+local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	local camera = workspace.CurrentCamera
-	local ok, rawOwned, rawBuild = pcall(function()
-		return load:InvokeServer()
+	local ok, rawOwned, rawBuild, rawSchemes = pcall(function()
+		return remotes.load:InvokeServer()
 	end)
 	local firstBuild = if ok then BuildRules.read(rawBuild) else nil
 	if not camera or not firstBuild or type(rawOwned) ~= "table" then
@@ -80,9 +90,16 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 	local removing = false
 	local painting = false
 	local channel, color = 1, 1
-	-- While copying colors, the first part tapped is the one to copy from.
+	-- While copying colors, the first part tapped gives its three colors to the brush, and later taps paint with it.
+	-- Picking a saved scheme fills the brush too.
 	local copying = false
-	local copyFrom: number? = nil
+	local brush: Paint.Coat? = nil
+	local schemes: { Paint.Coat } = Paint.readSchemes(rawSchemes) or {}
+	local pickedScheme: number? = nil
+	local savingSchemes = false
+	local function dropBrush()
+		copying, brush, pickedScheme = false, nil, nil
+	end
 	local message = if copied
 		then "Copied from the archive. Gray parts are ones you don't own yet: get them or remove them, then Save."
 		else ""
@@ -111,6 +128,8 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 	end
 	local list, colorList = leftList(), leftList()
 	local copyButton = button(colorList, "", 44)
+	local keepButton = button(colorList, "Save these colors", 44)
+	local dropButton = button(colorList, "Delete this scheme", 44)
 	local side = Instance.new("ScrollingFrame")
 	side.AnchorPoint = Vector2.new(1, 0)
 	side.Size = UDim2.new(0, 230, 1, -20)
@@ -147,6 +166,7 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 	local partButtons: { [string]: TextButton } = {}
 	local channelButtons: { TextButton } = {}
 	local colorButtons: { [number]: TextButton } = {}
+	local schemeButtons: { TextButton } = {}
 	local function refresh()
 		stage:ClearAllChildren()
 		local spots = MechLayout.place(build)
@@ -200,8 +220,21 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 		copyButton.BackgroundColor3 = if copying then PICKED else DARK
 		copyButton.Text = if not copying
 			then "Copy a part's colors"
-			elseif copyFrom then "Now tap parts to paint"
+			elseif brush then "Now tap parts to paint"
 			else "Tap the part to copy"
+		keepButton.Visible = brush ~= nil and not pickedScheme and #schemes < Paint.MAX_SCHEMES
+		dropButton.Visible = pickedScheme ~= nil
+		for at, item in schemeButtons do
+			local coat = schemes[at]
+			item.Visible = coat ~= nil
+			if coat then
+				local entry = Paint.palette[coat[1]]
+				item.Text = if at == pickedScheme then `> {describeScheme(coat)} <` else describeScheme(coat)
+				item.BackgroundColor3 = if entry
+					then Color3.fromRGB(entry.rgb[1], entry.rgb[2], entry.rgb[3])
+					else DARK
+			end
+		end
 		for at, item in channelButtons do
 			item.BackgroundColor3 = if at == channel then PICKED else DARK
 		end
@@ -245,10 +278,10 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 		if removing and typeof(index) == "number" then
 			build = BuildEdit.remove(build, index)
 		elseif copying and typeof(index) == "number" then
-			if copyFrom then
-				build = BuildEdit.copyPaint(build, copyFrom, index)
+			if brush then
+				build = BuildEdit.coat(build, index, brush)
 			else
-				copyFrom = index
+				brush = build[index].paint or { 0, 0, 0 }
 			end
 		elseif painting and typeof(index) == "number" then
 			build = BuildEdit.paint(build, index, channel, color)
@@ -282,28 +315,81 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 		channelButtons[at] = item
 		item.Activated:Connect(function()
 			channel = at
-			copying = false
+			dropBrush()
 			refresh()
 		end)
 	end
 	local allButton = button(colorList, "Paint every part", 44)
 	allButton.LayoutOrder = 10
 	allButton.Activated:Connect(function()
-		build = BuildEdit.paintAll(build, channel, color)
+		build = if brush then BuildEdit.coatAll(build, brush) else BuildEdit.paintAll(build, channel, color)
 		refresh()
 	end)
 	copyButton.LayoutOrder = 11
 	copyButton.Activated:Connect(function()
-		copying = not copying
-		copyFrom = nil
+		local start = not copying
+		dropBrush()
+		copying = start
 		refresh()
 	end)
+	-- Stores a changed list of schemes, and picks one of them if it worked.
+	local function storeSchemes(changed: { Paint.Coat }, pick: number?)
+		if savingSchemes then
+			return
+		end
+		savingSchemes = true
+		local sent, worked = pcall(function()
+			return remotes.saveSchemes:InvokeServer(changed)
+		end)
+		savingSchemes = false
+		if not screen.Parent then
+			return
+		end
+		if sent and worked == true then
+			schemes = changed
+			dropBrush()
+			if pick then
+				copying, brush, pickedScheme = true, changed[pick], pick
+			end
+			message = ""
+		else
+			message = "Couldn't save the colors. Try again."
+		end
+		refresh()
+	end
+	keepButton.LayoutOrder = 12
+	keepButton.Activated:Connect(function()
+		if brush then
+			local changed = table.clone(schemes)
+			table.insert(changed, table.clone(brush))
+			storeSchemes(changed, #changed)
+		end
+	end)
+	dropButton.LayoutOrder = 12
+	dropButton.Activated:Connect(function()
+		if pickedScheme then
+			local changed = table.clone(schemes)
+			table.remove(changed, pickedScheme)
+			storeSchemes(changed, nil)
+		end
+	end)
+	for at = 1, Paint.MAX_SCHEMES do
+		local item = button(colorList, "", 44)
+		item.LayoutOrder = 12 + at
+		item.TextSize = 14
+		item.TextStrokeTransparency = 0
+		schemeButtons[at] = item
+		item.Activated:Connect(function()
+			copying, brush, pickedScheme = true, schemes[at], at
+			refresh()
+		end)
+	end
 	-- 0 takes the paint off.
 	local function addColor(at: number)
 		local entry = Paint.palette[at]
 		local item = button(colorList, "", 36)
 		item.Name = if entry then entry.name else "No paint"
-		item.LayoutOrder = 20 + at
+		item.LayoutOrder = 30 + at
 		if entry then
 			item.BackgroundColor3 = Color3.fromRGB(entry.rgb[1], entry.rgb[2], entry.rgb[3])
 			-- Keeps the name readable on light colors.
@@ -312,7 +398,7 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 		colorButtons[at] = item
 		item.Activated:Connect(function()
 			color = at
-			copying = false
+			dropBrush()
 			refresh()
 		end)
 	end
@@ -361,20 +447,20 @@ local function open(gui: ScreenGui, load: RemoteFunction, save: RemoteFunction, 
 	removeButton.Activated:Connect(function()
 		removing = not removing
 		painting = false
-		copying = false
+		dropBrush()
 		picked = nil
 		refresh()
 	end)
 	paintButton.Activated:Connect(function()
 		painting = not painting
-		copying = false
+		dropBrush()
 		removing = false
 		picked = nil
 		refresh()
 	end)
 	saveButton.Activated:Connect(function()
 		local sent, answer = pcall(function()
-			return save:InvokeServer(build)
+			return remotes.save:InvokeServer(build)
 		end)
 		if not sent or type(answer) ~= "table" then
 			message = "Couldn't reach the server. Try again."
@@ -404,9 +490,15 @@ end
 function Builder.start()
 	local load = assert(ReplicatedStorage:WaitForChild("LoadBuild", math.huge))
 	local save = assert(ReplicatedStorage:WaitForChild("SaveBuild", math.huge))
-	if not load:IsA("RemoteFunction") or not save:IsA("RemoteFunction") then
+	local saveSchemes = assert(ReplicatedStorage:WaitForChild("SaveSchemes", math.huge))
+	if
+		not load:IsA("RemoteFunction")
+		or not save:IsA("RemoteFunction")
+		or not saveSchemes:IsA("RemoteFunction")
+	then
 		return
 	end
+	local remotes: Remotes = { load = load, save = save, saveSchemes = saveSchemes }
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "Builder"
 	gui.ResetOnSpawn = false
@@ -417,7 +509,7 @@ function Builder.start()
 		end
 		-- Hides every prompt, so nobody plugs in with the builder open.
 		ProximityPromptService.Enabled = false
-		open(gui, load, save, function()
+		open(gui, remotes, function()
 			ProximityPromptService.Enabled = true
 		end)
 	end)
