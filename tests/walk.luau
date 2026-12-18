@@ -1,0 +1,298 @@
+-- Walks a mech with the real leg animation and measures its legs. The game's services are stand-ins.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local roblox = require("@lune/roblox")
+local Gait = require("../src/shared/Gait")
+local Parts = require("../src/shared/Parts")
+
+local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
+type Stomp = { position: any, force: number }
+
+local grounded = true
+local stomps: { Stomp } = {}
+local animate: (mech: any, root: any, seconds: number) -> ()
+local modules: { [string]: any } = {
+	Gait = Gait,
+	Parts = Parts,
+	MechDrive = {
+		grounded = function()
+			return grounded
+		end,
+	},
+	CameraShake = { start = function() end, footfall = function() end },
+	Nearby = {
+		animate = function(run)
+			animate = run
+		end,
+	},
+	Stomp = {
+		land = function(position, force: number)
+			table.insert(stomps, { position = position, force = force })
+		end,
+	},
+}
+local function named(name: string)
+	return { module = name }
+end
+local folder = {
+	WaitForChild = function(_, _name: string)
+		return {
+			WaitForChild = function(_, name: string)
+				return named(name)
+			end,
+		}
+	end,
+}
+local scripts = {
+	WaitForChild = function(_, name: string)
+		return named(name)
+	end,
+}
+local environment = {
+	game = {
+		GetService = function(_, name: string): any
+			return if name == "Players" then { LocalPlayer = { UserId = 1 } } else folder
+		end,
+	},
+	script = { Parent = scripts },
+	workspace = {
+		WaitForChild = function()
+			return { ChildRemoved = { Connect = function() end } }
+		end,
+	},
+	require = function(module: { module: string })
+		return assert(modules[module.module], module.module)
+	end,
+	Vector3 = Vector3,
+	CFrame = CFrame,
+}
+local Walk = luau.load(fs.readFile("src/client/Walk.luau"), { environment = environment })()
+Walk.start()
+
+-- The starter mech's legs: 50 studs tall, 28 apart, with their soles 68 studs below the middle.
+local LEG, HALF, WIDE, LONG = 50, 25, 6, 8
+local KNEE, ANKLE = 0, (0.14 - 0.5) * LEG
+local HEIGHT, CLEARANCE = 68, 1
+local FRAME = 1 / 60
+
+local function weld()
+	return {
+		C0 = CFrame.identity,
+		IsA = function(_, class: string)
+			return class == "Weld"
+		end,
+	}
+end
+
+-- `pieces` is 3 for a thigh, a shin and a foot, 2 without a foot, and 1 for a model that couldn't be cut.
+local function leg(x: number, pieces: number)
+	local joints: { [string]: any } = { SkinJoint = weld() }
+	local cuts: { [string]: number } = {}
+	if pieces >= 2 then
+		joints.Knee, cuts.Knee = weld(), KNEE
+	end
+	if pieces >= 3 then
+		joints.Ankle, cuts.Ankle = weld(), ANKLE
+	end
+	return {
+		Name = "JunkLeg",
+		Size = Vector3.new(WIDE * 2, LEG, LONG * 2),
+		offset = CFrame.new(x, HALF - HEIGHT, 0),
+		CFrame = CFrame.identity,
+		joints = joints,
+		IsA = function(_, class: string)
+			return class == "BasePart"
+		end,
+		FindFirstChild = function(_, name: string)
+			return joints[name]
+		end,
+		GetAttribute = function(_, name: string)
+			return cuts[name]
+		end,
+	}
+end
+
+local function mechWith(pieces: number)
+	local root = {
+		CFrame = CFrame.new(0, HEIGHT + CLEARANCE, 0),
+		AssemblyLinearVelocity = Vector3.zero,
+		AssemblyAngularVelocity = Vector3.zero,
+		Anchored = false,
+	}
+	local legs = { leg(14, pieces), leg(-14, pieces) }
+	local mech = {
+		Name = "1",
+		GetChildren = function()
+			return legs
+		end,
+		GetAttribute = function(_, name: string)
+			return if name == "Height" then HEIGHT else nil
+		end,
+	}
+	return mech, root, legs
+end
+
+-- Moves the mech for `seconds` at a velocity seen from itself and a turn rate. Calls `each` after every frame.
+local function run(mech, root, legs, seconds: number, velocity, turn: number, each: (() -> ())?)
+	for _ = 1, math.round(seconds / FRAME) do
+		local world = root.CFrame:VectorToWorldSpace(velocity)
+		root.AssemblyLinearVelocity = world
+		root.AssemblyAngularVelocity = Vector3.new(0, turn, 0)
+		root.CFrame = CFrame.new(world * FRAME) * root.CFrame * CFrame.Angles(0, turn * FRAME, 0)
+		for _, block in legs do
+			block.CFrame = root.CFrame * block.offset
+		end
+		animate(mech, root, FRAME)
+		if each then
+			each()
+		end
+	end
+end
+
+-- Where the thigh, the shin and the foot are, in the block's space.
+local function frames(block)
+	local thigh = block.joints.SkinJoint.C0
+	local shin = if block.joints.Knee then thigh * block.joints.Knee.C0 else thigh
+	return thigh, shin, if block.joints.Ankle then thigh * block.joints.Ankle.C0 else shin
+end
+
+type Walked = {
+	gap: number,
+	ankle: number,
+	heelFirst: boolean,
+	sink: number,
+	lift: number,
+	slip: number,
+	knee: number,
+	every: { number },
+}
+
+-- Gets a mech into step, then measures 4 seconds of it: the widest gap at the hip and knee and at the ankle, whether
+-- every foot landed with its toes up, how far a foot went into the ground,
+-- how high one lifted, how far a foot on the ground slid, how far ahead the knees got, and the time between stomps.
+local function walk(pieces: number, velocity, turn: number): Walked
+	local mech, root, legs = mechWith(pieces)
+	run(mech, root, legs, 1.5, velocity, turn)
+	table.clear(stomps)
+	local seen: Walked =
+		{ gap = 0, ankle = 0, heelFirst = true, sink = 0, lift = 0, slip = 0, knee = -math.huge, every = {} }
+	local stood: { [number]: any } = {}
+	local clock, last, count = 0, 0, 0
+	run(mech, root, legs, 4, velocity, turn, function()
+		clock += FRAME
+		if #stomps > count then
+			if count > 0 then
+				table.insert(seen.every, clock - last)
+			end
+			count, last = #stomps, clock
+			-- Seen from the mech, the leg that just landed and the front and back of its foot.
+			local landed = legs[if root.CFrame:PointToObjectSpace(stomps[count].position).X > 0 then 1 else 2]
+			local _, _, foot = frames(landed)
+			local toes, heel = foot * Vector3.new(0, -HALF, -LONG), foot * Vector3.new(0, -HALF, LONG)
+			seen.heelFirst = seen.heelFirst and toes.Y > heel.Y + 1
+		end
+		for index, block in legs do
+			local thigh, shin, foot = frames(block)
+			local hip, knee, ankle = Vector3.new(0, HALF, 0), Vector3.new(0, KNEE, 0), Vector3.new(0, ANKLE, 0)
+			seen.gap = math.max(seen.gap, (thigh * hip - hip).Magnitude, (thigh * knee - shin * knee).Magnitude)
+			seen.ankle = math.max(seen.ankle, (shin * ankle - foot * ankle).Magnitude)
+			seen.knee = math.max(seen.knee, -(thigh * knee).Z)
+			local low = math.huge
+			for _, x in { -WIDE, WIDE } do
+				for _, z in { -LONG, LONG } do
+					low = math.min(low, (block.CFrame * (foot * Vector3.new(x, -HALF, z))).Y - CLEARANCE)
+				end
+			end
+			seen.sink, seen.lift = math.max(seen.sink, -low), math.max(seen.lift, low)
+			local middle = block.CFrame * (foot * Vector3.new(0, -HALF, 0))
+			local spot = Vector3.new(middle.X, 0, middle.Z)
+			if low > 0.02 then
+				stood[index] = nil
+			elseif stood[index] then
+				seen.slip = math.max(seen.slip, (spot - stood[index]).Magnitude)
+			else
+				stood[index] = spot
+			end
+		end
+	end)
+	return seen
+end
+
+-- Straight ahead at full speed: the leg stays in one piece, the feet stand still on the ground and stomp in turn.
+local ahead = walk(3, Vector3.new(0, 0, -60), 0)
+assert(ahead.gap < 1.5 and ahead.ankle < 0.01, `A joint came {math.max(ahead.gap, ahead.ankle)} studs apart`)
+assert(ahead.heelFirst, "A foot should land heel first")
+assert(ahead.sink < 0.01, `A foot went {ahead.sink} studs into the ground`)
+assert(math.abs(ahead.lift - Gait.LIFT * LEG) < 0.1, `Feet lifted {ahead.lift} studs`)
+assert(ahead.slip < 0.5, `A planted foot slid {ahead.slip} studs`)
+assert(ahead.knee > 15, "Knees should bend forward")
+assert(#ahead.every >= 5, "A walking mech should stomp")
+for _, wait in ahead.every do
+	assert(math.abs(wait - Gait.stride(LEG) / 2 / 60) < 0.03, `Stomps came {wait} seconds apart`)
+end
+for _, stomp in stomps do
+	assert(
+		math.abs(stomp.force - 1) < 0.01 and math.abs(stomp.position.Y - CLEARANCE) < 0.01,
+		"A step lands on the ground"
+	)
+end
+
+-- Backward, sideways, turning on the spot and turning while walking: feet still stand where they land.
+local ways = {
+	backward = { Vector3.new(0, 0, 60), 0 },
+	sideways = { Vector3.new(40, 0, 0), 0 },
+	["on the spot"] = { Vector3.zero, 1.5 },
+	["in a curve"] = { Vector3.new(0, 0, -60), 1 },
+}
+for name, way in ways do
+	local seen = walk(3, way[1], way[2])
+	assert(seen.gap < 1.5 and seen.ankle < 0.01 and seen.sink < 0.01, `A leg came apart or sank while walking {name}`)
+	assert(seen.slip < 0.5, `A planted foot slid {seen.slip} studs while walking {name}`)
+	assert(seen.knee > 10 and #seen.every >= 2, `Knees bend forward and feet stomp while walking {name}`)
+end
+-- A slow mech takes the same slow steps, only shorter and softer.
+local slow = walk(3, Vector3.new(0, 0, -8), 0)
+assert(slow.slip < 0.5 and slow.lift < ahead.lift * 0.6 and stomps[1].force < 0.6, "A slow mech should shuffle")
+
+-- Models without a foot, or in one piece, still step and stomp.
+for pieces = 1, 2 do
+	local seen = walk(pieces, Vector3.new(0, 0, -60), 0)
+	assert(#seen.every >= 5 and seen.lift > 5, `A leg in {pieces} pieces should step`)
+end
+
+-- A mech that stops puts its feet together, and its joints are left alone after that.
+local mech, root, legs = mechWith(3)
+run(mech, root, legs, 2, Vector3.new(0, 0, -60), 0)
+run(mech, root, legs, 2, Vector3.zero, 0)
+for _, block in legs do
+	for name, joint in block.joints do
+		local turned = (joint.C0.LookVector + Vector3.zAxis).Magnitude + (joint.C0.UpVector - Vector3.yAxis).Magnitude
+		assert(joint.C0.Position.Magnitude < 1e-4 and turned < 1e-4, `{name} isn't at rest`)
+	end
+end
+local mark = CFrame.new(1, 2, 3)
+legs[1].joints.Knee.C0 = mark
+run(mech, root, legs, 0.5, Vector3.zero, 0)
+assert(legs[1].joints.Knee.C0 == mark, "The joints of a standing mech were moved")
+legs[1].joints.Knee.C0 = CFrame.identity
+
+-- In the air the legs tuck up without a sound. On landing both feet come down hard.
+grounded = false
+table.clear(stomps)
+local tucked = 0
+run(mech, root, legs, 0.8, Vector3.new(0, -90, 0), 0, function()
+	local _, _, foot = frames(legs[1])
+	tucked = math.max(tucked, (foot * Vector3.new(0, -HALF, 0)).Y + HALF)
+end)
+assert(math.abs(tucked - Gait.TUCK * LEG) < 0.5 and #stomps == 0, "Legs should tuck up in the air")
+grounded = true
+run(mech, root, legs, 0.5, Vector3.zero, 0)
+assert(#stomps == 2 and stomps[1].force == 1.5 and stomps[2].force == 1.5, "Both feet should land hard")
+-- The same fall on a lift makes no stomp, because the mech is being carried.
+grounded = false
+run(mech, root, legs, 0.8, Vector3.new(0, -90, 0), 0)
+root.Anchored = true
+table.clear(stomps)
+run(mech, root, legs, 0.5, Vector3.zero, 0)
+assert(#stomps == 0, "A carried mech shouldn't stomp")
+print("ok: planted feet, whole legs, knees, stomps, turning, shuffling, uncut models, rest and landings")

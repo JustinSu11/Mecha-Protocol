@@ -16,16 +16,73 @@ assert(math.abs(start - finish) < 1e-6, "A cycle should end where it started")
 assert(Gait.legAngle(stride / 4, 0, LEG, 1) == 0, "A standing mech keeps its feet together")
 assert(math.abs(Gait.wheelAngle(10 * math.pi, 20) - math.pi) < 1e-6, "Half the rim is half a turn")
 
--- Two feet land in every cycle, however often the game looks, and each lands when its leg is at its widest.
-for _, looks in { 4, 60, 997 } do
-	local landed = 0
-	for look = 1, looks do
-		landed += Gait.footfalls(stride * 10 * (look - 1) / looks, stride * 10 * look / looks, LEG)
+-- A step: the foot stands on the ground while it carries the mech, then lifts, swings forward and lands.
+local STEPS = 2000
+local landed, lifted, highestAt, highest = 0, 0, 0, 0
+local lastReach, lastLift, lastRoll = Gait.step((STEPS - 1) / STEPS)
+for look = 0, STEPS - 1 do
+	local phase = look / STEPS
+	local reach, lift, roll = Gait.step(phase)
+	assert(lift >= 0 and lift <= 1, "A foot went through the ground or over its top height")
+	assert(math.abs(reach) < 1.1, `A foot reached {reach} steps from its hip`)
+	-- The first look is where the swing ends and the next step starts.
+	assert(math.abs(reach - lastReach) < 0.01, `The foot jumped at {phase}`)
+	assert(math.abs(lift - lastLift) < 0.01 and math.abs(roll - lastRoll) < 0.01, `The foot jumped at {phase}`)
+	if lift == 0 and lastLift > 0 then
+		landed += 1
+		assert(math.abs(reach - 1) < 0.01 and roll > 0, "A foot should land out in front, heel first")
+	elseif lift > 0 and lastLift == 0 then
+		lifted += 1
+		assert(math.abs(reach + 1) < 0.01 and roll < 0, "A foot should lift off behind, toes last")
 	end
-	assert(landed == 20, `{landed} steps in 10 cycles`)
+	if lift == 0 and lastLift == 0 then
+		assert(reach < lastReach, "A foot on the ground should fall behind as the mech walks on")
+	end
+	if lift > highest then
+		highest, highestAt = lift, phase
+	end
+	-- Every other leg is half a step behind, so one foot is always down.
+	local _, other = Gait.step((phase + 0.5) % 1)
+	assert(lift == 0 or other == 0, `Both feet were in the air at {phase}`)
+	lastReach, lastLift, lastRoll = reach, lift, roll
 end
-assert(Gait.footfalls(stride * 0.24, stride * 0.26, LEG) == 1 and Gait.footfalls(stride * 0.26, stride * 0.7, LEG) == 0)
-assert(Gait.footfalls(50, 50, LEG) == 0, "A standing mech took a step")
+assert(landed == 1 and lifted == 1, "A foot should lift and land once in every step")
+local liftedAt = 0.6
+assert(highest > 0.99 and highestAt > (1 + liftedAt) / 2, "A foot should rise slowly and come down fast")
+local middle = Gait.step(0.3)
+local _, _, flat = Gait.step(0.3)
+assert(math.abs(middle) < 1e-6 and flat == 0, "Halfway through its time on the ground, a foot is flat under its hip")
+
+-- A foot on the ground stands still: it falls behind by exactly as far as the mech walks.
+local early, late = Gait.step(0.1), Gait.step(0.4)
+local walkedBetween = 0.3 * stride
+assert(math.abs((early - late) * Gait.STEP * LEG - walkedBetween) < 1e-6, "A planted foot slid")
+assert(math.abs(Gait.phase(stride * 3.25, LEG, 2) - 0.25) < 1e-9 and Gait.phase(0, LEG, 1) == 0.5)
+assert(math.abs(Gait.phase(123, LEG, 1) - Gait.phase(123 + stride, LEG, 1)) < 1e-9, "A cycle should repeat")
+
+-- A leg folds so that its thigh and shin meet at the knee.
+for _, distance in { 10, 25, 39.9 } do
+	local angle, slide = Gait.bend(distance, 24, 16)
+	local kneeX, kneeY = 24 * math.sin(angle), 24 * math.cos(angle)
+	assert(slide == 0 and math.abs(math.sqrt(kneeX ^ 2 + (distance - kneeY) ^ 2) - 16) < 1e-6, "The knee came apart")
+end
+local straight, none = Gait.bend(40, 24, 16)
+assert(straight == 0 and none == 0, "A leg at full reach should be straight")
+local _, some = Gait.bend(41, 24, 16)
+local _, most = Gait.bend(60, 24, 16)
+assert(math.abs(some - 1) < 1e-9 and math.abs(most - 2.4) < 1e-9, "A leg slides out, but only so far")
+
+-- A leg in the usual proportions keeps its foot planted for the whole step: knee halfway up, ankle at 14% and a foot
+-- 32% as long as the leg is tall. The foot tips around its lowest edge.
+local KNEE, ANKLE, HALF_FOOT = 0.5, 0.14, 0.16
+for look = 0, STEPS - 1 do
+	local reach, lift, roll = Gait.step(look / STEPS)
+	local ahead = Gait.STEP * reach - ANKLE * math.sin(roll)
+	local up = Gait.LIFT * lift + HALF_FOOT * math.sin(math.abs(roll)) + ANKLE * math.cos(roll)
+	local distance = math.sqrt(ahead ^ 2 + (1 - up) ^ 2)
+	local _, slide = Gait.bend(distance, 1 - KNEE, KNEE - ANKLE)
+	assert(distance - (1 - ANKLE) - slide < 1e-9, `The foot was out of reach at {look / STEPS}`)
+end
 assert(Gait.shake(0) == 1 and Gait.shake(300) == 0 and Gait.shake(5000) == 0)
 assert(Gait.shake(50) > Gait.shake(140) and Gait.shake(140) > 0, "Closer steps should shake more")
-print("ok: footfalls, shaking, opposite legs, swing limit, full cycles, standing still and wheels")
+print("ok: steps, planted feet, knees, shaking, opposite legs, swing limit, full cycles, standing still and wheels")

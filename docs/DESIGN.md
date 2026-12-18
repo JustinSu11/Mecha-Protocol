@@ -396,7 +396,20 @@ A thruster pushes from the spot it is attached to, so an off-center one turns th
 - Parts of the player's own mech turn see-through on their own screen while they hide the crosshair.
 - Controls are the same for every mech and every device: move, aim, fire, repair, one ability.
 
-Roblox has the pieces for this. [IKControl](https://create.roblox.com/docs/animation/inverse-kinematics) bends a limb chain toward a target point, and a [HingeConstraint](https://create.roblox.com/docs/physics/mechanical-constraints) can run as a motor or servo for arms and turrets. IKControl is built for character rigs, so a small custom leg solver may turn out simpler. Milestone 1 tests both.
+**How legs walk**
+
+Legs take heavy, deliberate steps, like the giant machines in monster films. This is looks only: it never changes speed, hits or balance.
+
+- **A foot stays where it lands.** It stands still on the ground while it carries the mech, whichever way the mech walks, strafes or turns. A mech that turns on the spot stomps around in place.
+- **Each step has weight.** The heel lands first and the foot slaps flat. It rolls onto its toes, lifts off slowly with the knee coming up and forward, swings ahead and comes down fast. One foot is always on the ground.
+- **Every landing is felt.** A foot that lands throws up dust, thuds, and jolts the view of everyone nearby. Pilots feel every step of their own mech. Players who asked for reduced motion get no jolt.
+- **Jumps and falls:** the legs tuck up in the air, and both feet slam down on landing. The faster the fall, the harder the stomp, up to 2.5 times a walking step.
+- **Slow mechs shuffle.** Below a quarter of the starter mech's speed, steps get shorter and softer instead of slower.
+- **A cloaked mech** leaves no dust and makes no thud for other players.
+- **Starting values** for a leg 50 studs tall: a foot lands 22 studs ahead of the hip and lifts 9 studs, a full cycle covers 75 studs, and a foot is on the ground for 60% of it. The starter mech at 60 studs a second stomps about every 0.6 seconds.
+- **The model:** the game cuts each leg's model into a thigh, a shin and a foot at 50% and 14% of its height. A model can move the cuts with the number attributes `Knee` and `Ankle`, as shares of its height above the sole. A model that is all one piece can't bend, so it steps as a whole.
+
+Roblox has the pieces for arms and turrets: a [HingeConstraint](https://create.roblox.com/docs/physics/mechanical-constraints) can run as a motor or servo. Legs use a small solver of their own instead of [IKControl](https://create.roblox.com/docs/animation/inverse-kinematics), which is built for character rigs.
 
 ## Combat and damage
 

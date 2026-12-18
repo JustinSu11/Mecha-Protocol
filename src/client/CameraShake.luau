@@ -16,8 +16,12 @@ local LEAST = 0.01
 local RUMBLE = 0.5
 -- How much room the view keeps to a floor or ceiling.
 local GAP = 0.2
+-- A pilot feels every step of their own mech. Their view sits far behind it, so it moves by this share of the distance.
+local OWN_STEP = 0.012
 
 local strength = 0
+-- When the shake that is dying down now started.
+local began = 0
 -- The shake of whatever rumbles right now. It has to be set again for every frame.
 local rumble = 0
 local solid = RaycastParams.new()
@@ -28,10 +32,18 @@ local function shakeAt(position: Vector3): number
 	return if camera then Gait.shake((position - camera.CFrame.Position).Magnitude) else 0
 end
 
--- Call when a foot lands at `position`.
-function CameraShake.footfall(position: Vector3)
-	if not GuiService.ReducedMotionEnabled then
-		strength = math.max(strength, shakeAt(position))
+-- Call when a foot lands at `position`. `force` is 1 for a walking step, less for a shuffle and more for a landing.
+-- `isOwn` is for the mech this player pilots.
+function CameraShake.footfall(position: Vector3, force: number, isOwn: boolean)
+	local camera = workspace.CurrentCamera
+	if GuiService.ReducedMotionEnabled or not camera then
+		return
+	end
+	local felt = if isOwn then OWN_STEP * (position - camera.CFrame.Position).Magnitude else 0
+	local amount = force * math.max(shakeAt(position), felt)
+	if amount > strength then
+		strength = amount
+		began = os.clock()
 	end
 end
 
@@ -53,7 +65,8 @@ function CameraShake.start()
 		end
 		strength *= math.exp(-FADE * step)
 		-- Only moves the view. Roblox's camera keeps its angle from one frame to the next, so turning it would add up.
-		local shift = amount * math.sin(os.clock() * RATE)
+		-- A step starts with a jolt down.
+		local shift = -amount * math.cos((os.clock() - began) * RATE)
 		local way = if shift < 0 then -Vector3.yAxis else Vector3.yAxis
 		local length = math.abs(shift)
 		local hit = workspace:Raycast(camera.CFrame.Position, way * (length + GAP), solid)
