@@ -22,4 +22,14 @@ function Brackets.of(power: number): string
 	return list[#list].name
 end
 
+-- The highest Power that may play in a bracket, or nothing if there is no bracket with that name.
+function Brackets.limit(name: string): number?
+	for _, bracket in list do
+		if bracket.name == name then
+			return bracket.most
+		end
+	end
+	return nil
+end
+
 return Brackets
