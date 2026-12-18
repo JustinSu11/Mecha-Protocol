@@ -560,7 +560,7 @@ Each crate holds one main part, rolled from the table, and three structure parts
 
 **Server alerts**
 
-When a player gets something good, an alert appears at the top of the screen for everyone in that server, such as "Dana pulled a Forbidden Railgun from a Doomsday Crate!"
+When a player gets something good, an alert appears at the top of the screen for everyone in that server who is in the hangar or a practice arena, such as "Dana pulled a Forbidden Railgun from a Doomsday Crate!"
 
 | How they got it | Grades that trigger an alert |
 | --- | --- |
@@ -573,7 +573,8 @@ When a player gets something good, an alert appears at the top of the screen for
 - The alert uses the grade's color. Forbidden gets a bigger alert.
 - Alerts are visual only. They play no sound.
 - It appears after the crate's opening animation ends, so it doesn't spoil the result.
-- It sits below the match timer. During a fight it shrinks to one small line, so it never covers the action.
+- **Players in a match never see alerts,** from the moment the hangar door shuts until they are back in the hangar. Alerts they missed are not shown later.
+- It sits below the match timer.
 - If a player opens several crates at once, the server sends one alert for the best part.
 - The server sends the alert. A client can't trigger one.
 
