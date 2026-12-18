@@ -31,6 +31,13 @@ assert(Parts.list.SalvageSpiderLeg.power % 1 == 0, "Power stays a whole number")
 local forbidden = Parts.list.ForbiddenCannon
 assert(forbidden.name == "World-Breaker" and forbidden.grade == 12 and forbidden.power == 155)
 
+local seen: { [string]: boolean } = {}
+for _, color in Grades.colors do
+	assert(string.match(color, "^%x%x%x%x%x%x$") and not seen[color], `{color} is a bad grade color`)
+	seen[color] = true
+end
+assert(#Grades.colors == #Grades.names, "Every grade needs a color")
+
 -- Joints work the same at every grade.
 local build = {
 	{ id = "JunkCpu" },

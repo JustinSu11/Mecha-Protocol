@@ -66,6 +66,11 @@ function Crates.gradeFor(crate: Crate, roll: number): number
 	return lowest
 end
 
+-- Whether a main part is rare enough to tell the whole server. Every paid crate holds a high grade, so its bar is higher.
+function Crates.deservesAlert(crate: Crate, grade: number): boolean
+	return grade >= (if crate.paid then 11 else 7)
+end
+
 -- What a player can choose between before opening a crate, and which kinds of part each choice can give.
 Crates.CHOICES = { "Weapon", "Movement", "Structure", "Utility" }
 local choiceOf: { [Parts.Kind]: string } = {

@@ -2,6 +2,7 @@
 -- A player asks to open one of their crates, or to buy one with Scrap. The server rolls what is inside.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Alerts = require(script.Parent.Parent.Alerts)
 local Docks = require(script.Parent.Parent.Docks)
 local PlayerData = require(script.Parent.Parent.PlayerData)
 local RandomItemPolicy = require(script.Parent.Parent.RandomItemPolicy)
@@ -35,7 +36,11 @@ function CrateOpening.start()
 		if type(id) ~= "string" or type(choice) ~= "string" or not isFree(player) then
 			return nil
 		end
-		return PlayerData.openCrate(player, id, choice)
+		local parts = PlayerData.openCrate(player, id, choice)
+		if parts then
+			Alerts.opened(player, id, parts[1])
+		end
+		return parts
 	end
 	-- Returns whether the player got the crate.
 	buy.OnServerInvoke = function(player: Player, id: unknown): boolean

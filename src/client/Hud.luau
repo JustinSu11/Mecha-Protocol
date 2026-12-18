@@ -2,6 +2,7 @@
 -- A plain match HUD until the real layout is made in Studio. It only shows what the server publishes.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local AlertBanner = require(script.Parent:WaitForChild("AlertBanner"))
 local HudText = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HudText"))
 
 local Hud = {}
@@ -37,16 +38,28 @@ function Hud.start()
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "MatchHud"
 	gui.ResetOnSpawn = false
+	-- Keeps alerts right below the match text, however many lines that has.
+	local top = Instance.new("Frame")
+	top.AnchorPoint = Vector2.new(0.5, 0)
+	top.Position = UDim2.fromScale(0.5, 0.02)
+	top.AutomaticSize = Enum.AutomaticSize.XY
+	top.BackgroundTransparency = 1
+	top.Parent = gui
+	local layout = Instance.new("UIListLayout")
+	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	layout.Padding = UDim.new(0, 8)
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Parent = top
 	local label = Instance.new("TextLabel")
-	label.AnchorPoint = Vector2.new(0.5, 0)
-	label.Position = UDim2.fromScale(0.5, 0.02)
+	label.LayoutOrder = 1
 	label.AutomaticSize = Enum.AutomaticSize.XY
 	label.BackgroundColor3 = Color3.new(0, 0, 0)
 	label.BackgroundTransparency = 0.4
 	label.Font = Enum.Font.GothamBold
 	label.TextColor3 = Color3.new(1, 1, 1)
 	label.TextSize = 20
-	label.Parent = gui
+	label.Parent = top
+	local updateAlert = AlertBanner.create(top)
 
 	local function readEarned(): HudText.Earned?
 		local crates = player:GetAttribute("EarnedCrates")
@@ -61,6 +74,8 @@ function Hud.start()
 	end
 
 	local function refresh()
+		local fighter = readFighter(player)
+		updateAlert(fighter ~= nil)
 		local phase, winner = state:GetAttribute("Phase"), state:GetAttribute("Winner")
 		label.Text = HudText.format({
 			phase = if typeof(phase) == "string" then phase else "",
@@ -70,7 +85,7 @@ function Hud.start()
 			alive = number(state, "Alive"),
 			isReady = player:GetAttribute("Ready") == true,
 			winner = if typeof(winner) == "string" then winner else "",
-			fighter = readFighter(player),
+			fighter = fighter,
 			earned = readEarned(),
 			bank = number(player, "Scrap"),
 			xp = number(player, "XP"),
