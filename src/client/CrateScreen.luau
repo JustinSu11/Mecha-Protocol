@@ -1,5 +1,5 @@
 --!strict
--- A plain screen for opening and buying crates until the real shop is designed. The server decides what is inside.
+-- The shop's Crates tab, for opening and buying crates. The server decides what is inside.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -48,6 +48,8 @@ function CrateScreen.start()
 	end
 
 	local menu = HangarMenu.create("Crates", 0)
+	-- The Shop button opens this window instead.
+	menu.toggle:Destroy()
 	local panel = menu.panel
 
 	local choice = Crates.CHOICES[1]
@@ -91,10 +93,6 @@ function CrateScreen.start()
 			table.insert(oddsRows, row)
 		end
 	end
-	local function scrap(): number
-		local value = player:GetAttribute("Scrap")
-		return if typeof(value) == "number" then value else 0
-	end
 
 	local function refresh()
 		local canBuy = player:GetAttribute("CanBuyCrates") == true
@@ -104,10 +102,8 @@ function CrateScreen.start()
 		end
 		close.Text = if viewing then "Back" else "Close"
 		buyButton.Visible = viewing ~= nil
-		local total = 0
 		for id, opener in openers do
 			local have = count(id)
-			total += have
 			opener.Visible = have > 0 and not viewing
 			opener.Text = `Open {Crates.list[id].name} ({have})`
 		end
@@ -117,14 +113,12 @@ function CrateScreen.start()
 		local within = player:GetAttribute("DoomsdayWithin")
 		showOdds(viewing)
 		if viewing then
-			buyButton.Text = `Buy for {Crates.list[viewing].price} Scrap (you have {scrap()})`
+			buyButton.Text = `Buy for {Crates.list[viewing].price} Scrap`
 			info.Text = "Scroll down past the odds to buy."
 		else
-			info.Text = `Your Scrap: {scrap()}\n{message}`
-				.. `\nDoomsday Crate guaranteed within {within or "?"} crates from fights`
+			info.Text = `{message}\nDoomsday Crate guaranteed within {within or "?"} crates from fights`
 		end
-		menu.toggle.Text = `Crates ({total})`
-		menu.update(total > 0 or canBuy)
+		menu.update(true)
 	end
 
 	for order, name in Crates.CHOICES do
@@ -189,7 +183,7 @@ function CrateScreen.start()
 		viewing = nil
 		refresh()
 	end)
-	menu.toggle.Activated:Connect(function()
+	HangarMenu.addTab(menu, "Crates", function()
 		menu.show()
 		refresh()
 	end)

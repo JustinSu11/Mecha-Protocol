@@ -17,7 +17,7 @@ function FuseScreen.start()
 	if not askSpares:IsA("RemoteFunction") or not askFuse:IsA("RemoteFunction") then
 		return
 	end
-	local menu = HangarMenu.create("Fuse parts", 2)
+	local menu = HangarMenu.create("Fuse parts", 1)
 
 	local jobs: { string } = {}
 	for job in Grades.parts do

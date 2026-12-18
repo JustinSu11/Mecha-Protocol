@@ -1,8 +1,9 @@
 --!strict
--- A plain store for single parts until the real shop is designed: pick a grade, then a part, then buy or sell it.
+-- The shop's Parts tab, and the button that opens the shop. Pick a grade, then a part, then buy or sell it.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Crates = require(Shared:WaitForChild("Crates"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local PartPrices = require(Shared:WaitForChild("PartPrices"))
 local Parts = require(Shared:WaitForChild("Parts"))
@@ -20,7 +21,7 @@ function StoreScreen.start()
 		return
 	end
 
-	local menu = HangarMenu.create("Parts store", 1)
+	local menu = HangarMenu.create("Shop", 0)
 	local panel = menu.panel
 
 	local jobs: { string } = {}
@@ -44,12 +45,11 @@ function StoreScreen.start()
 	local rows: { [string]: TextButton } = {}
 
 	local function refresh()
-		local scrap = player:GetAttribute("Scrap")
 		local id = picked
 		local part = id and Parts.list[id]
-		info.Text = `Your Scrap: {scrap or 0}`
+		info.Text = "Pick a part to buy or sell."
 		if id and part then
-			info.Text ..= `\n{part.name}, Power {part.power}\nYou have {have}, {spare} spare\n{message}`
+			info.Text = `{part.name}, Power {part.power}\nYou have {have}, {spare} spare\n{message}`
 			buyButton.Text = `Buy for {PartPrices.buy(id)} Scrap`
 			sellButton.Text = `Sell a spare for {PartPrices.sell(id)} Scrap`
 		end
@@ -64,6 +64,12 @@ function StoreScreen.start()
 			row.Visible = id == nil
 			row.Text = `{Parts.list[rowId].name}: {PartPrices.buy(rowId)} Scrap`
 		end
+		local crates = 0
+		for crate in Crates.list do
+			local count = player:GetAttribute(`{crate}Crates`)
+			crates += if typeof(count) == "number" then count else 0
+		end
+		menu.toggle.Text = if crates > 0 then `Shop ({crates} to open)` else "Shop"
 		menu.update(true)
 	end
 
@@ -110,10 +116,12 @@ function StoreScreen.start()
 			ask("sell", picked)
 		end
 	end)
-	menu.toggle.Activated:Connect(function()
+	local function open()
 		menu.show()
 		refresh()
-	end)
+	end
+	menu.toggle.Activated:Connect(open)
+	HangarMenu.addTab(menu, "Parts", open)
 	close.Activated:Connect(function()
 		if picked then
 			picked = nil

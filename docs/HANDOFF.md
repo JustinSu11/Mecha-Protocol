@@ -31,18 +31,18 @@ Thank you, 60 FPS with 32 mechs is far better than I hoped. Everything you repor
 
 **2. Saving for real:** Scrap, XP, levels, paint and crates still need a restart test with Studio API access on. Only do it if Danny allows it.
 
-**3. Crates:** every third fight you deal damage in gives one, and the first each day is at least a Lockbox. The end of the match should name it. In the hangar, with your mech docked, a Crates button should appear. Pick a type, open the crate, and the builder should list the new parts. **New:** your crate models are hooked up in `src/client/CrateScene.luau`. The crate takes the mech's place in the dock with its front toward the player, falls, waits, then opens, in 3 seconds. Please check that:
+**3. Crates:** every third fight you deal damage in gives one, and the first each day is at least a Lockbox. The end of the match should name it. In the hangar, with your mech docked, a Shop button should appear, with a Parts tab and a Crates tab, and your Scrap on top of both. In Crates, pick a type, open the crate, and the builder should list the new parts. **New:** your crate models are hooked up in `src/client/CrateScene.luau`. The crate takes the mech's place in the dock with its front toward the player, falls, waits, then opens, in 3 seconds. Please check that:
   - the view isn't blocked by the dock, and the shells have room
   - tapping skips it, and the mech, camera and prompts always come back, also after dying or getting called away
   - it works on the phone emulator
 
-  Then The same screen sells Rustboxes, Lockboxes and Warden Crates for Scrap, and shows the odds before the Buy button works. Please check that the odds list can be read and scrolled on the phone emulator.
+  The same screen sells Rustboxes, Lockboxes and Warden Crates for Scrap, and shows the odds before the Buy button works. Please check that the odds list can be read and scrolled on the phone emulator.
 
 **4. Alerts** now wait 3 seconds after a crate is opened, so they don't spoil the animation. Please check that the opener sees the alert only after the crate is open.
 
 **5. Models for grades 3 to 12.** Salvage and Street are done, and Riot next is right. `src/shared/Grades.luau` lists all 220 names. Please use the part's ID as the model name in `ReplicatedStorage.PartModels`, such as `SalvageCannon`, and the same size, mount and three paint folders as the Junk one. Until a model exists, the part borrows the Junk model, so you can add them in any order. One grade at a time, starting with Salvage, works best. The "Part grades" section of the design doc says how each grade should look.
 
-**6. Achievements:** an "Achievements" button sits above the Crates button and lists all 13 with progress. Destroying your first mech should name First Blood at the end of the match and add a Salvage blade. Please check that a ram, a blade and a gun each count as the right kind, and that practice arenas count nothing.
+**6. Achievements:** an "Achievements" button sits above the Shop button and lists all 13 with progress. Destroying your first mech should name First Blood at the end of the match and add a Salvage blade. Please check that a ram, a blade and a gun each count as the right kind, and that practice arenas count nothing.
 
 **7. Tablet, archive and leaderboard:** a Tablet button sits at the top right while on foot. It needs Studio API access to data stores turned on.
 
