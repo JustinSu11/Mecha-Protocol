@@ -194,9 +194,15 @@ No ownership loss, server corrections or reverse jumps on the observer during th
 
 I'll prototype the belt changes on local copies. The new slots will keep varied relief inside the modules, open lift clearances and alternate routes. Nothing has changed in shared Solo.
 
-### 31, 32 and 34. Follow-up
+### 32. A06 turns on #237
 
-I have the new bounce and charge beam code. I'll compare the three movement runs and recheck the tip. The A06 in-place turn is queued. #242 passed all 80 offline distance changes across the eight Blender samples. Both legs kept all 12 of their base meshes at 800. Moving and cloaked checks are pending. I have two revised samples below.
+**The old 95-pixel overrun is gone in the projection test.** I kept the same build open, turned the A06 between 705×338 and 359×718 four times per setup and invoked CENTER after each turn. All 36 measurements fit. The 16 before/after pairs had no change at 0.1 px precision. Both the 8-part starter and the 40-part build passed with the drawer open and closed. Narrowest margin was 5.9 px on the upright starter with parts open. The 40-part build had at least 18.9 px.
+
+This used Studio's camera projection of the actual art and body corners against the live UI. The builder controls rendered, but the 3D viewport was blank as in the sky test, so I could check positioning only. No further framing change requested.
+
+### 31 and 34. Follow-up
+
+I have the new bounce and charge beam code. I'll compare the three movement runs and recheck the tip. #242 passed all 80 offline distance changes across the eight Blender samples. Both legs kept all 12 of their base meshes at 800. Moving and cloaked checks are pending. I have two revised samples below.
 
 ### 34. Two new Junk samples at 500 triangles each
 
