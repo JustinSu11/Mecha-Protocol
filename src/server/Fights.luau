@@ -18,7 +18,7 @@ end
 function Fights.begin(mech: Model)
 	local power = mech:GetAttribute("Power")
 	assert(typeof(power) == "number", "Missing mech attribute Power")
-	local fight: Rewards.Fight = { power = power, damage = 0, targetPower = {}, squadsBeaten = 0, won = false }
+	local fight: Rewards.Fight = { power = power, damage = 0, targetPower = {}, won = false }
 	fights[mech] = fight
 	kills[mech] = {}
 	show(mech, fight)
@@ -49,13 +49,12 @@ function Fights.score(mech: Model): number
 	return if fight then Rewards.score(fight) else 0
 end
 
--- What the mech's player earned, without the Scrap they looted.
-function Fights.payout(mech: Model, squadsBeaten: number, won: boolean): Rewards.Payout
+-- What the mech's player earned, without the Scrap they still hold.
+function Fights.payout(mech: Model, won: boolean): Rewards.Payout
 	local fight = fights[mech]
 	if not fight then
 		return { scrap = 0, xp = 0 }
 	end
-	fight.squadsBeaten = squadsBeaten
 	fight.won = won
 	return Rewards.payout(fight)
 end

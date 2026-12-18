@@ -307,17 +307,18 @@ Every part has a Power value. A mech's Power is the total of its parts and shows
 
 It changes only the reward, not the match score that decides who wins. The limits of 0.25 and 2 are starting guesses.
 
-**What a fight pays.** **Anyone who dealt damage gets at least 400 Scrap.** A usual fight pays about 800: 800 damage, one mech of equal Power destroyed and 10 squads beaten. At the planned prices, a Rustbox costs 1,600 Scrap, a Lockbox 4,800 and a Warden Crate 19,200. These are starting values to tune in playtests.
+**What a fight pays.** Scrap and XP each have their own formula with the same three parts: a base for fighting, a share of the match score, and a bonus for winning. Justin asked for this on 2026-12-18, modeled on how Star Wars Battlefront II and Delta Force pay. The numbers are starting values to tune in playtests.
 
-| For | Scrap |
-| --- | --- |
-| Taking part, with any damage dealt | 400 |
-| Each point of damage | 0.2 |
-| Each mech destroyed | 160, times the multiplier above |
-| Each squad that was out before yours | 8 |
-| Winning | 200 |
+- **Scrap** = 400 + score / 2 + 700 for winning + the Scrap you still hold at the end
+- **XP** = 50 + score / 16 + 100 for winning
 
-Every 2 Scrap above the first 400 also give 1 XP, so a usual fight gives 200 XP. A player who deals no damage gets nothing. Match score is the damage dealt plus 500 for each mech destroyed. Damage only counts up to the health a part had left.
+Match score is the damage dealt plus 500 for each mech destroyed. Damage only counts up to the health a part had left. For pay, the 500 is multiplied as in the table above. A player who deals no damage only keeps the Scrap they hold.
+
+| Fight, against mechs of equal Power | Score | Scrap, before what you hold | XP |
+| --- | --- | --- | --- |
+| The bare minimum | About 0 | 400 | 50 |
+| Decent: 1,400 damage and 2 mechs destroyed | 2,400 | 1,600 | 200 |
+| The same, and you win | 2,400 | 2,300 | 300 |
 
 **Power brackets** keep new players away from mega mechs:
 
@@ -463,7 +464,7 @@ Every type of part can be earned by playing, up to Cataclysm-Grade (9). The top 
 | Wrecking Crew | Deal 100,000 damage | Riot machine gun |
 
 - **Levels are the main path.** Fixed unlocks let players plan a build. Boxes are a bonus on top.
-- **XP for each level** (starting values): level 2 takes 200 XP, about one usual fight, and each level after that takes 50 more than the one before. There are 25 levels so far, about 93 usual fights in all. Together they give every kind of Junk-Grade part, and higher grades join the end of the list once those parts exist.
+- **XP for each level** (starting values): level 2 takes 200 XP, about one decent fight, and each level after that takes 50 more than the one before. There are 25 levels so far, about 93 decent fights in all. Together they give every kind of Junk-Grade part, and higher grades join the end of the list once those parts exist.
 - **Rarity:** every part has one of 12 grades. See [Part grades](#part-grades).
 - **Duplicates are kept,** because builds need every copy. Players can sell spares for Scrap.
 - **Basic parts are cheap.** Big builds need many plates and frames, so low-grade structure parts cost very little Scrap.
@@ -580,17 +581,17 @@ Each crate holds one main part, rolled from the table, and three structure parts
 
 **Buying crates with Scrap**
 
-| Crate | Price, in Scrap from normal fights |
+| Crate | Price, in Scrap from decent fights |
 | --- | --- |
-| Rustbox | About 2 fights: 1,600 |
-| Lockbox | About 6 fights: 4,800 |
-| Warden Crate | About 24 fights: 19,200 |
+| Rustbox | About 1 fight: 1,600 |
+| Lockbox | About 3 fights: 4,800 |
+| Warden Crate | About 12 fights: 19,200 |
 | Doomsday Crate | Never sold for Scrap |
 
 - **Doomsday Crates can't be bought with Scrap at any price.** They only come from fights, hard achievements and a top 3 place on a weekly leaderboard.
-- **There is no limit on how many a player can buy. The price is the limit.** At 5 fights a day, one Warden Crate costs about 5 days of Scrap and ten cost about 7 weeks, so buying a lot of them takes a fortune that a player saved up.
+- **There is no limit on how many a player can buy. The price is the limit.** At 5 fights a day, one Warden Crate costs 2 to 3 days of Scrap and ten cost 3 to 4 weeks, so buying a lot of them takes a fortune that a player saved up.
 - Selling everything from a crate always gives back much less Scrap than the crate cost.
-- The prices are starting values. A usual fight pays about 800 Scrap, and the least is 400.
+- The prices are starting values. A decent fight pays about 1,600 Scrap, and the least is 400.
 - Scrap boosters cost Robux, so a crate bought with Scrap could count as a paid random item. To be safe, these crates show their exact odds before purchase, and restricted players can't buy them. Restricted players still get crates from fights.
 
 **Guarantee against bad luck:** at least every 40th crate from fights is a Doomsday Crate. The crate screen shows the counter. The weekly Warden Crate comes on top and doesn't move it.
@@ -681,14 +682,14 @@ When the crates exist in code, keep the odds in one table and add a test to `lun
 
 **Scrap buys grades 1 to 6. Grades 7 to 12 cost Robux.** A player who wants one specific part of grade 7 or higher pays Robux for it. For grades 8 to 12 the price follows the crate odds, so a part with a 5% chance costs about 20 crates.
 
-| Grade | Price in Scrap | Usual fights |
+| Grade | Price in Scrap | Decent fights |
 | --- | --- | --- |
 | 1 Junk | 320 | Under 1 |
-| 2 Salvage | 640 | About 1 |
-| 3 Street | 1,600 | 2 |
-| 4 Riot | 4,000 | 5 |
-| 5 Military | 9,600 | 12 |
-| 6 Siege | 24,000 | 30 |
+| 2 Salvage | 640 | Under 1 |
+| 3 Street | 1,600 | 1 |
+| 4 Riot | 4,000 | 2 to 3 |
+| 5 Military | 9,600 | 6 |
+| 6 Siege | 24,000 | 15 |
 
 - Structure parts cost half, because big builds need so many.
 - A spare part sells for a quarter of its price. Parts that a saved build needs can't be sold, and parts of grade 7 and up have no Scrap price, so they can't be sold either.
