@@ -606,7 +606,7 @@ A thruster pushes from the spot it is attached to, so an off-center one turns th
 - Losing a movement part in a fight lowers speed. Losing all of them leaves the mech stuck but still able to shoot.
 - Arms and turrets on joints aim at the crosshair on their own, within the joint's range of motion. Starting values: a weapon fixed to the body reaches 45 degrees from straight ahead, one behind a hinge 90, and one behind a ball joint 135. The best joint counts, and joints don't add up. Past 45 degrees, a gun doesn't fire while its barrel would end inside another part of its own mech.
 - Parts of the player's own mech turn see-through on their own screen while they hide the crosshair.
-- Controls are the same for every mech and every device: move, aim, fire, repair, one ability.
+- Controls are the same for every mech and every device: move, aim, fire, repair, and one [ability](#combat-and-damage) if the mech carries a part for it.
 
 **How movement feels**
 
@@ -678,7 +678,16 @@ Justin chose the full Robocraft-style roster on 2026-12-19, over a smaller set o
 | Seeker | Low damage that needs little aim, for chasing light mechs | Turns onto the mech without a lock | 30 damage a second, 900 studs | Built |
 | Repair beam | Support in Duo and Trio. Does nothing in Solo | Straight, instant. Heals a squadmate instead of harming | 40 health a second, 600 studs | Built |
 
-Three utility parts with a key of their own come after the weapons: a **blink** that jumps the mech a short way forward, an **EMP** that switches off the weapons of mechs near it for a moment, and the [shield](#combat-and-damage) the game already has.
+**Ability parts**
+
+Two utility parts do something when the pilot presses the ability key, Q on a keyboard, the left bumper on a gamepad and a button of its own on a phone. The [shield](#combat-and-damage) the game already has needs no key.
+
+- **One ability part per mech.** Justin decided this on 2026-12-19. A build with two of them isn't valid, whether they are the same kind or not, so a pilot picks between getting away and switching others off. The builder says so in its Parts check.
+- **A blink jumps the mech 150 studs the way it faces,** and works again after 12 seconds. It stops 2 studs short of anything in the way of the upper 70% of the mech, so it passes over low scrap and never through a wall or the dome. In a practice arena it stops at the edge.
+- **An EMP switches off the weapons of every enemy mech within 200 studs for 3 seconds,** and works again after 25. Jammed mechs can still move, repair and use their own ability. It does nothing to squadmates.
+- **A higher grade reaches further.** How often an ability works and how long an EMP lasts only change with the style.
+- **Like weapons, abilities only work in the arena and the practice arenas.** A part that broke off doesn't work until it is repaired.
+- Every number here, the key, and what a blink passes over are Claude's choices, to tune in playtests. Not built: anything on the HUD that shows when the ability is ready again or that the player's weapons are jammed, and any effect.
 
 - **A scattergun counts every pellet as its own hit.** Each one takes its own path inside the cone and damages the part it reaches. Up close all eight land on one mech for 80 damage a second, a third more than a machine gun. Past 500 studs it does nothing.
 - **A burst damages every part of other mechs inside it.** A part where the shot lands takes the full damage, and one at the edge of the burst a quarter. It never hurts the mech that fired it, or its squadmates. Walls don't stop a burst.
@@ -814,7 +823,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 
 **Every type comes in four styles.** A racing wheel is fast and weak, and a hauler wheel is slow and carries more. The 12 parts of a type are no longer the same part getting stronger: each has its own model, its own grade and one of the four styles. Justin approved the roster on 2026-12-18 ("Sounds good"). The numbers, the styles and their names are Claude's choices, to tune in playtests. **All of it is in the code,** stats and passives. The models in four styles come next.
 
-- **Every part has its own name.** Justin's words, 2026-12-18: "names change for each rarity, no parts should have the same name". So the three parts of a style have three names, and all parts are named differently, 384 so far. The check fails if two names match, even if only capitals or spaces differ. Style names such as Racer are labels, and more than one type can use them.
+- **Every part has its own name.** Justin's words, 2026-12-18: "names change for each rarity, no parts should have the same name". So the three parts of a style have three names, and all parts are named differently, 408 so far. The check fails if two names match, even if only capitals or spaces differ. Style names such as Racer are labels, and more than one type can use them.
 - **No style is simply worse.** Each beats the plain one at something. A weapon that fires faster with weaker hits deals a little more damage over time. Plain machine guns deal 60 damage a second up to 1,200 studs, and plain cannons 48 a second up to 2,000 studs in much harder hits.
 - **No style is simply better.** Whatever it gains, it pays for with something else. Parts of one type and grade have the same Power whatever their style. The plain style is the middle.
 - **Every style comes in three grades:** one from grade 1 to 4, one from 5 to 8 and one from 9 to 12. So every style can be earned by playing, and none needs Robux. Every Junk-Grade part is the one the starter kit and the first levels teach.
@@ -958,6 +967,14 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 | Tails | Tough | 35% more health | 40% heavier | Armored links | Lockdown Tail (Riot), Anchor Chain (Siege), Ouroboros (Forbidden) |
 | Tails | Light | 40% lighter | 25% less health | Thin cable and rings | Cable Tail (Salvage), Tether Tail (Military), Meteor Trail (Extinction) |
 | Tails | Spiked | Deals three times the collision damage of a plain tail | 20% less health | Spikes along the links | Bike Chain (Street), Warlord's Whip (Warlord), Aftershock (Cataclysm) |
+| Blinks | Blink | Nothing special | Nothing | Ring of coils around an empty middle | Fuse Box (Junk), Ambush (Warlord), Vanishing Point (Extinction) |
+| Blinks | Long jump | Jumps 40% further | Takes 30% longer to work again | Tall stack of coils | Slingshot (Salvage), Seven-League Boot (Colossus), Rift Jumper (Cataclysm) |
+| Blinks | Quick charge | Works again 30% sooner | Jumps 25% less far | Small coil, big cooling fins | Shortcut (Street), Quickstep (Military), Elsewhere (Forbidden) |
+| Blinks | Armored | 50% more health | 50% heavier | Coils inside a thick cage | Breach Step (Riot), Sally Port (Siege), Pillar of Light (God) |
+| EMPs | EMP | Nothing special | Nothing | Dome with a spike on top | Car Battery (Junk), Thunderstone (Colossus), Hush (God) |
+| EMPs | Wide pulse | Reaches 40% further | Jams for 25% less time | Wide flat dish | Blackout (Street), Jammer (Military), Dead Air (Extinction) |
+| EMPs | Long jam | Jams for 40% longer | Takes 30% longer to work again | Tall coil tower | Fridge Magnet (Salvage), Silencer (Warlord), Heat Death (Forbidden) |
+| EMPs | Fast cycle | Works again 30% sooner | Reaches 25% less far | Small dome, capacitors around it | Stun Baton (Riot), Bell Ringer (Siege), Solar Flare (Cataclysm) |
 | Thrusters | Thruster | Nothing special | Nothing | One nozzle | Water Heater (Junk), Warhorse (Warlord), Starburner (Forbidden) |
 | Thrusters | Burner | 30% more thrust | 40% less health | Wide nozzle, open fuel lines | Nitro Bottle (Street), Afterburner (Military), Eruption (Cataclysm) |
 | Thrusters | Light | 40% lighter | 15% less thrust | Slim, no casing | Welding Tank (Salvage), Volcano Vent (Colossus), Wings of Light (God) |

@@ -1,0 +1,34 @@
+--!strict
+-- The rules of the ability key, without any Roblox objects. Times are in seconds, from any one clock.
+local Parts = require("./Parts")
+
+local Ability = {}
+
+-- How much of a blinking mech's height is checked for things in the way. The rest, at its feet, may pass over
+-- low scrap and the slope of the ground.
+Ability.BODY_SHARE = 0.7
+-- A blink stops this many studs short of whatever is in its way.
+Ability.GAP = 2
+
+-- The ability of the first part in the list that has one. A valid build has at most one.
+function Ability.of(ids: { string }): Parts.Ability?
+	for _, id in ids do
+		local part = Parts.list[id]
+		if part and part.ability then
+			return part.ability
+		end
+	end
+	return nil
+end
+
+-- Whether a time that was set has passed. Nothing set means there is nothing to wait for.
+function Ability.isOver(untilTime: number?, now: number): boolean
+	return untilTime == nil or now >= untilTime
+end
+
+-- How far a blink carries a mech. `blockedAt` is how far away the first thing in its way is, if anything is.
+function Ability.jump(far: number, blockedAt: number?): number
+	return if blockedAt then math.clamp(blockedAt - Ability.GAP, 0, far) else far
+end
+
+return Ability

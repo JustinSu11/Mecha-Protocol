@@ -45,6 +45,19 @@ function MechHealth.mechs(): { Model }
 	return mechs
 end
 
+-- The mechs that `mech` can damage.
+function MechHealth.enemiesOf(mech: Model): { Model }
+	local enemies = {}
+	for other in entries do
+		local squad = other:GetAttribute("Squad")
+		local isEnemy = other ~= mech and (squad == nil or squad ~= mech:GetAttribute("Squad"))
+		if isEnemy and other:GetAttribute("Practice") == mech:GetAttribute("Practice") then
+			table.insert(enemies, other)
+		end
+	end
+	return enemies
+end
+
 -- Rounded up, so it only shows 0 once the shield is broken.
 local function showShield(mech: Model, state: Damage.State)
 	mech:SetAttribute("Shield", math.ceil(state.shield))

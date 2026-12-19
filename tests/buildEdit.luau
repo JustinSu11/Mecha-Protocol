@@ -45,7 +45,10 @@ for _ = 1, 5000 do
 		build = BuildEdit.remove(build, math.random(#build))
 	end
 	for _, problem in BuildRules.problems(build, plenty) do
-		assert(string.find(problem, "A mech needs a ", 1, true), `An edit broke the build: {problem}`)
+		-- What the mech carries is up to the player. Only how its parts hang together must never break.
+		local isChoice = string.find(problem, "A mech needs a ", 1, true)
+			or string.find(problem, "one ability part", 1, true)
+		assert(isChoice, `An edit broke the build: {problem}`)
 	end
 end
 
@@ -165,7 +168,10 @@ for _ = 1, 3000 do
 	end
 	assert(#mirroredBuild <= BuildRules.MAX_PARTS)
 	for _, problem in BuildRules.problems(mirroredBuild, plenty) do
-		assert(string.find(problem, "A mech needs a ", 1, true), `A mirrored edit broke the build: {problem}`)
+		-- A mirrored ability part is two of them, which the builder then asks the player to fix.
+		local isChoice = string.find(problem, "A mech needs a ", 1, true)
+			or string.find(problem, "one ability part", 1, true)
+		assert(isChoice, `A mirrored edit broke the build: {problem}`)
 	end
 end
 assert(pairsMade > 100, "The mirror hardly ever found the other side")

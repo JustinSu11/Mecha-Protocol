@@ -74,6 +74,16 @@ function PartInfo.lines(id: string): { string }
 	if part.hover then
 		table.insert(lines, "Glides over the ground, so the mech drifts and spins freely")
 	end
+	local ability = part.ability
+	if ability then
+		table.insert(
+			lines,
+			if ability.name == "Blink"
+				then `Q jumps the mech {show(ability.far)} studs the way it faces`
+				else `Q jams the weapons of enemies within {show(ability.far)} studs for {show(ability.lasts or 0)} s`
+		)
+		table.insert(lines, `Works again after {show(ability.wait)} s. A mech can carry one ability part`)
+	end
 	local gun = part.gun
 	if gun then
 		local what = if gun.punch then "Punches for" elseif gun.mend then "Repairs a squadmate by" else "Shoots for"

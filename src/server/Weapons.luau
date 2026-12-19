@@ -1,6 +1,7 @@
 --!strict
 -- Fires a mech's ranged weapons. The server picks what is hit; a player only says where they aim.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Ability = require(ReplicatedStorage.Shared.Ability)
 local Aim = require(ReplicatedStorage.Shared.Aim)
 local Barrel = require(ReplicatedStorage.Shared.Barrel)
 local Charge = require(ReplicatedStorage.Shared.Charge)
@@ -56,24 +57,11 @@ local function isAirborne(mech: Model): boolean
 	return workspace:Raycast(frame.Position, Vector3.yAxis * -reach, params) == nil
 end
 
--- The mechs that `mech` can damage.
-local function enemiesOf(mech: Model): { Model }
-	local enemies = {}
-	for _, other in MechHealth.mechs() do
-		local squad = other:GetAttribute("Squad")
-		local isEnemy = other ~= mech and (squad == nil or squad ~= mech:GetAttribute("Squad"))
-		if isEnemy and other:GetAttribute("Practice") == mech:GetAttribute("Practice") then
-			table.insert(enemies, other)
-		end
-	end
-	return enemies
-end
-
 -- Turns a shot onto the enemy mech nearest to the aim, if one is within `degrees` of it, in reach and in sight.
 local function seek(mech: Model, from: Vector3, path: Vector3, degrees: number, params: RaycastParams): RaycastResult?
 	local best = -1
 	local bestHit: RaycastResult? = nil
-	for _, other in enemiesOf(mech) do
+	for _, other in MechHealth.enemiesOf(mech) do
 		local to = other:GetBoundingBox().Position - from
 		local straightness = to.Unit:Dot(path.Unit)
 		if to.Magnitude <= path.Magnitude and straightness > best and Aim.within(straightness, degrees) then
@@ -90,7 +78,7 @@ end
 -- Where a flak shell bursts on its way down `path`: next to the first enemy mech in the air that it comes close to.
 local function fuse(mech: Model, from: Vector3, path: Vector3, radius: number): Vector3?
 	local way, first = path.Unit, nil
-	for _, other in enemiesOf(mech) do
+	for _, other in MechHealth.enemiesOf(mech) do
 		local frame, size = other:GetBoundingBox()
 		local along = (frame.Position - from):Dot(way)
 		local spot = from + way * math.clamp(along, 0, path.Magnitude)
@@ -197,6 +185,11 @@ end
 function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Shot }
 	local shots: { Barrel.Shot } = {}
 	if mech:GetAttribute("Armed") ~= true then
+		return shots
+	end
+	-- An EMP switched its weapons off for a moment.
+	local jammed = mech:GetAttribute("JammedUntil")
+	if not Ability.isOver(if typeof(jammed) == "number" then jammed else nil, workspace:GetServerTimeNow()) then
 		return shots
 	end
 	local now = os.clock()
