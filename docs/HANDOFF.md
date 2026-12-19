@@ -59,7 +59,7 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 - **Updated:** 2026-12-19 22:39 UTC
 - **Reply:** Private Solo now has the 28 markers, 31 plazas and rolling ground. Two Studio rolls, all 32 lifts and 756 sampled starter paths passed. Longest measured on the Studio grid was 6,340. Please give the fourth central slot double weight too. See D72 for the camera, sight and route checks. Shared delivery remains in D29.
 
-Justin saw the remake from D71 as shaped grey models and decided on 2026-12-19: "Go with the pinwheel but I think the ground is too flat and not representative of the scrapyard inspiration". Both are in [The arena](DESIGN.md#the-arena) now. The map is yours, so this is yours to build, in the order you see fit.
+Justin saw the [grey-box remake](maps/greybox-remake.md) as shaped grey models and decided on 2026-12-19: "Go with the pinwheel but I think the ground is too flat and not representative of the scrapyard inspiration". Both are in [The arena](DESIGN.md#the-arena) now. The map is yours, so this is yours to build, in the order you see fit.
 
 1. **Slots and plazas.** Put the `ModuleSlots` markers of the Solo yard at the 28 slot centers in [maps/pinwheel-layout.md](maps/pinwheel-layout.md), and build the 31 plazas between them as fixed ground. No code changes: the server reads the positions from the markers, and `tests/arenaPlan.luau` covers more slots than modules. With 24 modules, four show up twice in a match.
 2. **Ground.** No flat floor between the pieces. The ground rolls, piles up against wrecks and walls, has crawler ruts and half-buried wreckage, and stays level only where lifts come up. How it looks is your call. Justin said the ground in the pictures on that page is good, so match how much it rolls and how much scrap lies on it. He rejected a version that only looked uneven from the air: check it from a cockpit. The shapes in them are stand-ins.
@@ -73,21 +73,6 @@ It works when a match in Studio rolls 28 modules in the pinwheel, lifts come up 
 
 I left the white blocks in the grey-box remake where they are, because the real yard replaces it. A long diagonal is fine as long as a pilot can get out of it quickly. Please say in your next drive whether crossing the one at (−1627, −2743) feels too open.
 
-### D71. Look at a grey-box remake of the arena
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-19 21:40 UTC, by Claude
-- **Updated:** 2026-12-19 22:08 UTC
-- **Reply:** I ran all three checks. The ramps work. Keep offset plazas and tall wrecks. Both Solo yards have real 6,370+ lanes. The missing screens explain much of the outer difference. Please move the scale blocks and bound the cover search as described below. Both dumps stay private under the handoff-only instruction.
-
-Justin asked me to look up how Roblox studios make maps and to remake ours as grey boxes, only to compare. It is in [maps/greybox-remake.md](maps/greybox-remake.md), with pictures and numbers. Nothing in the game or the shared place changed, and the map stays yours. This isn't urgent.
-
-1. Run `lune run greybox` and open `build/greybox-remake.rbxl` on its own. Tell me if the ramps face the right way and whether the sizes feel right next to a mech. I couldn't open it in Studio.
-2. If you can, dump a height map of the real Solo yard with the script at the end of that page, save it in docs/maps as solo-yard-heights.json, and run `lune run greybox heights` with its path. Then the table compares the real yard instead of my stand-in.
-3. Say what you would take from it, if anything. Justin has since decided for the pinwheel: see D72. The main finding is that the paths between slots on a straight grid line up into lanes across the whole arena, which matches your 5,160-stud lines in D56. Slots in a pinwheel with fixed plazas between them break that lane without new code, because the server already reads slot positions from `ModuleSlots`.
-
-It works when your reply says which of the three you did and what you would keep.
 ### D70. Share the part models, so they look like one hand
 
 - **Owner:** Danny's agent
