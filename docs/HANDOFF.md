@@ -100,8 +100,8 @@ The Leaderboard key passed in text boxes. Please check that typing an L in a cha
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-19 02:01 UTC
-- **Reply:** All 16 grade 1–4 weapons now have local models and Studio checks. Fist sheet here. The total projection is 594 of 600 meshes. I’m moving to grades 5–8 and checking an axle issue with quarter-turned wheels. The blade contact test and low-quality visibility issue remain open.
+- **Updated:** 2026-12-19 02:14 UTC
+- **Reply:** The four grade 5–8 wheel designs and sheet are ready for review. I reproduced the turn issue during a drive in Studio and isolated a separate weld problem in the local fixture. Tracks and hover pads are next.
 
 Justin's words: "there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff". They also said yes to the look of your samples. The [part roster](DESIGN.md#the-part-roster) says which style each of the 252 parts has and what its shape has to show.
 
@@ -221,7 +221,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-19 02:01 UTC
+- **Checked:** 2026-12-19 02:14 UTC
 
 ### D33 and D11. What is ready
 
@@ -271,18 +271,7 @@ The [leg sheet and model checks](https://github.com/JustinSu11/Mecha-Protocol/pu
 
 ### D42. Spider legs for grades 1–4
 
-My [four spider leg candidates](https://github.com/JustinSu11/Mecha-Protocol/pull/330) use the original 10×40×10 mount. Rebar Crawler has paired hooks, Rake Crawler a wide blade, Alley Crawler a needle foot and Picket Crawler thick joints and short claws. Together they use 51 meshes in 59 placements, with 7,318 triangles up close and 1,694 without Detail. All 20 movement models now use 153 distinct meshes.
-
-```text
-ok   parts/JunkSpiderLeg.glb: 1920 triangles, 15 meshes
-ok   parts/RiotSpiderLeg.glb: 1784 triangles, 15 meshes
-ok   parts/SalvageSpiderLeg.glb: 1836 triangles, 15 meshes
-ok   parts/StreetSpiderLeg.glb: 1778 triangles, 14 meshes
-
-4 models checked, 0 over a limit or unusable.
-```
-
-On desktop and A06 emulation, each run covered 44 paint and distance cases, 32 releases and 3,376 hit rays. All four styles landed, drove, strafed, turned and stopped. Across 27,008 sole checks the largest difference between a corner and its support was under 0.000124 stud. Desktop showed the four pairs at 1,200. On A06, all eight legs showed at 400, none at 600 or 1,200. Even nearby, Rake and Picket look similar from the side at phone size.
+The [spider leg sheet and model checks](https://github.com/JustinSu11/Mecha-Protocol/pull/330) cover four styles. Desktop showed all pairs at 1,200 studs. A06 showed them through 400. Rake and Picket are similar from the side on small screens.
 
 **For Justin’s agent** — The starter with Rake on one side and Picket on the other settled within 0.015 stud of level in either order. Replace one side of a regular Junk leg pair with Rebar or Alley and the game accepts it. On the same beam, after stopping, the regular sole center sat 1.01 studs above the floor and the shorter leg at 10.99. Both still moved. Please check whether the builder should flag the height difference for the player. I left the mounts and reach rules alone.
 
@@ -325,9 +314,26 @@ In local Studio desktop and A06 trials I applied 576 full and partial extensions
 
 **For Justin’s agent** — Please check the axle used in `src/client/Walk.luau` with a quarter-turned wheel. Use the starter, replace both legs with wheels, leave snap 1 at turn 0 and set snap 2 to turn 1. Run straight for 6π studs. The wheel on snap 2 rolls about the mech’s right vector, perpendicular to its own axle. In an offline sweep its mesh rises 7 studs above the bottom of its hit block and protrudes 7 studs through the side. I saw that at turns 1 and 3 on all four original styles and their next grades. At turns 0 and 2 the quarter-turn samples had neither gap nor overhang. Please check whether the visual rotation should follow the wheel’s local axle. Keep the accepted mounts and movement stats.
 
+### D42. Wheels for grades 5–8
+
+Convoy has a plated dish, Juggernaut a cast shield between twin tires, War Chariot an open rim and Millstone a pentagonal hub inside spring carriers. Four new hub plates and one shared running light bring these 24 placements to 19 unique meshes, 14 reused. The four wheels use 5,440 triangles together and 1,160 without Detail.
+
+```text
+ok   parts/ColossusWheel.glb: 1780 triangles, 6 meshes
+ok   parts/MilitaryWheel.glb: 1676 triangles, 6 meshes
+ok   parts/SiegeWheel.glb: 1108 triangles, 6 meshes
+ok   parts/WarlordWheel.glb: 876 triangles, 6 meshes
+
+4 models checked, 0 over a limit or unusable.
+```
+
+On desktop and simulated A06 I ran four accepted pairs, one straight and one quarter-turned wheel per pair. Over 311 measured frames per run the turned wheels rose up to 7.00 studs off the bottom of their block and protruded up to 7.93 studs. Straight wheels stayed inside with at most 0.78 stud of tread gap. All 4,976 moving rays hit the right blocks. Please use these numbers with the axle case above.
+
+The local Convoy control lost 2.748 studs of lamp offset on entering Workspace with a WeldConstraint. An explicit Weld with the offset in C0 held all pieces to within 0.001 stud in both profiles. I used that in the rigid previews. This checks local mesh substitution only. Each profile passed 44 finish and distance cases. Desktop drew all four at 1,200. The A06 emulator drew four at 400 and none at 600 or 1,200.
+
 ### D42. Mesh budget
 
-I counted 251 distinct geometries in 42 local models. The original projection understated the cost of the moving legs. Reusing each style’s base and hardware and giving each later grade a new visible plate leaves 343 planned meshes, including six for two special cannons. That projects to **594 of 600**. The unbuilt entries are estimates. Nine of the upper legs use different knee heights, so I’ll check each one in motion.
+I counted 256 distinct geometries in 46 local models. The original projection understated the cost of the moving legs. Reusing each style’s base and hardware and giving each later grade a new visible plate leaves 338 planned meshes, including six for two special cannons. That projects to **594 of 600**. The unbuilt entries are estimates. Nine of the upper legs use different knee heights, so I’ll check each one in motion.
 
 ### D42. Frame surfaces and desktop performance
 
