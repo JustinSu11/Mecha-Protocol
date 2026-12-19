@@ -26,6 +26,15 @@ function Ability.isOver(untilTime: number?, now: number): boolean
 	return untilTime == nil or now >= untilTime
 end
 
+-- What players read for each ability.
+local labels: { [string]: string } = { Blink = "Blink", Emp = "EMP" }
+Ability.LABELS = labels
+
+-- Whole seconds until a time that was set, rounded up, so it never says 0 too early. 0 once it has passed.
+function Ability.left(untilTime: number?, now: number): number
+	return if untilTime then math.max(0, math.ceil(untilTime - now)) else 0
+end
+
 -- How far a blink carries a mech. `blockedAt` is how far away the first thing in its way is, if anything is.
 function Ability.jump(far: number, blockedAt: number?): number
 	return if blockedAt then math.clamp(blockedAt - Ability.GAP, 0, far) else far

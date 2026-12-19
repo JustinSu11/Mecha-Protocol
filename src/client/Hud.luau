@@ -11,6 +11,7 @@ local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Ability = require(Shared:WaitForChild("Ability"))
 local AlertLayout = require(Shared:WaitForChild("AlertLayout"))
 local HudText = require(Shared:WaitForChild("HudText"))
 
@@ -79,6 +80,24 @@ end
 local function readPracticeShield(player: Player): number
 	local mech = ownMech(player)
 	return if mech and isPracticing(player) then number(mech, "Shield") else 0
+end
+
+-- The ability part of the player's mech, while it may use it.
+local function readAbility(player: Player): { label: string, wait: number }?
+	local mech = ownMech(player)
+	if not mech or mech:GetAttribute("Armed") ~= true then
+		return nil
+	end
+	local ids = {}
+	for _, block in mech:GetChildren() do
+		table.insert(ids, block.Name)
+	end
+	local ability = Ability.of(ids)
+	if not ability then
+		return nil
+	end
+	local wait = Ability.left(number(mech, "AbilityReadyAt"), workspace:GetServerTimeNow())
+	return { label = Ability.LABELS[ability.name], wait = wait }
 end
 
 -- Whether the player stands in the elevator, where the choices and the countdown need the room.
@@ -297,6 +316,7 @@ function Hud.start()
 			winner = if isNarrow or isShort then HudText.shortWinner(winners) else winners,
 			fighter = fighter,
 			practiceShield = readPracticeShield(player),
+			ability = readAbility(player),
 			earned = readEarned(),
 			bank = number(player, "Scrap"),
 			xp = number(player, "XP"),

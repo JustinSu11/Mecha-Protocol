@@ -161,6 +161,17 @@ assert(#HudText.lines({
 	news = "",
 }) == 0)
 
+-- The ability counts down and then says that it is ready, in a fight and on a small screen. Match results leave it out.
+small.phase, small.practiceShield, small.powerLimit, small.news = "Fight", 0, 0, ""
+small.ability = { label = "Blink", wait = 7 }
+assert(find(HudText.lines(small), "Blink").text == "Blink in 7 s")
+small.ability = { label = "EMP", wait = 0 }
+assert(find(HudText.lines(small), "EMP").text == "EMP ready")
+assert(find(HudText.compactLines(small), "EMP").tone == "Good")
+small.phase = "End"
+assert(not string.find(HudText.compact(small), "EMP", 1, true))
+small.phase, small.ability = "Countdown", nil
+
 -- A first fight shows only its prompt, and the time left on the way to an airlock.
 local guided = HudText.guideLines(small, "Walk", false)
 assert(#guided == 1 and guided[1].text == "Walk")

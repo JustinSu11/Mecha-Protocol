@@ -41,6 +41,8 @@ export type State = {
 	fighter: Fighter?,
 	-- The damage their shield can still take in a practice arena. 0 without one, and outside of those.
 	practiceShield: number,
+	-- The ability part of their mech and the seconds until it works again. Nothing without one.
+	ability: { label: string, wait: number }?,
 	-- What the player took home from the match that just ended, if they were in it.
 	earned: Earned?,
 	-- The Scrap they have saved up.
@@ -185,12 +187,22 @@ local function describe(state: State): { Line }
 	return lines
 end
 
+local function addAbility(lines: { Line }, state: State)
+	local ability = state.ability
+	if ability and ability.wait > 0 then
+		add(lines, `{ability.label} in {ability.wait} s`, "Quiet")
+	elseif ability then
+		add(lines, `{ability.label} ready`, "Good")
+	end
+end
+
 -- Everything the HUD says, one line at a time. The first line says what is happening and how long is left.
 function HudText.lines(state: State): { Line }
 	local lines = describe(state)
 	if state.practiceShield > 0 then
 		add(lines, `Shield {state.practiceShield}`, "Shield")
 	end
+	addAbility(lines, state)
 	return lines
 end
 
@@ -254,8 +266,8 @@ function HudText.shortWinner(winner: string): string
 	return if #names > 1 then `{names[1]}'s squad` else winner
 end
 
--- For small screens: the first line, the Power limit and a weekly reward if they would show now, and the practice
--- shield. Match results get four lines.
+-- For small screens: the first line, the Power limit and a weekly reward if they would show now, the practice shield
+-- and the ability. Match results get four lines.
 function HudText.compactLines(state: State): { Line }
 	if state.phase == "End" then
 		return shortResults(state)
@@ -272,6 +284,7 @@ function HudText.compactLines(state: State): { Line }
 	if state.practiceShield > 0 then
 		add(lines, `Shield {state.practiceShield}`, "Shield")
 	end
+	addAbility(lines, state)
 	return lines
 end
 
