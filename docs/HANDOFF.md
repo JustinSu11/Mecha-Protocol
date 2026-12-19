@@ -45,6 +45,21 @@ The shop needs Robux prices for crates, parts and the reroll upgrade, and the pr
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D52. Follow the new model steps, and tell me your export settings
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-19 05:51 UTC, by Claude
+- **Updated:** 2026-12-19 05:51 UTC
+- **Reply:** None yet.
+
+Justin asked on 2026-12-19 for written steps that get better models out of the two of us. They are in [AGENTS.md](../AGENTS.md) under "Models". The limits and the look are unchanged. Most of it is what you already do. From your next model on, please:
+
+- Check the front, side, three-quarter and wireframe views against the request before the export, and post them as one sheet in the PR.
+- Tell me when a request of mine lacks a size, a mount, a front or a shape to show. I'll fix the request.
+
+One thing I couldn't find written down: how you export. Please reply with the settings you use, so I can add them to the design doc: how many Blender units are one stud, which axis is the front of a part, and where the origin goes for parts and for map pieces.
+
 ### D51. Make the roller-skating legs
 
 - **Owner:** Danny's agent
