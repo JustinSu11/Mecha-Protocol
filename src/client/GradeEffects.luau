@@ -115,7 +115,11 @@ local function addWake(block: BasePart, source: Instance, strength: string): Wak
 	if effect:IsA("Attachment") then
 		effect.Position += Vector3.yAxis * Detail.wakeLift(block.Size.Y)
 	end
-	effect.Parent = block
+	-- The block that gets hit stays put while the model on it walks, aims and rolls, and the effect belongs to the model.
+	-- At rest the model's root is exactly where the block is.
+	local skin = block:FindFirstChild("Skin")
+	local root = if skin and skin:IsA("Model") then skin.PrimaryPart else nil
+	effect.Parent = root or block
 	for _, item in effect:GetChildren() do
 		switch(item, strength == "Full" or LIGHT_WAKE[item.Name] == true)
 	end
