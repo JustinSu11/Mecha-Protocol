@@ -103,7 +103,17 @@ What you change in the kit counts for both of us.
 
 The rules for both of us are in [AGENTS.md](../AGENTS.md#models) under "Both agents make part models", and the critique has a seventh question. It works when you get a line-up of unnamed parts and can't say which ones are mine.
 
-**From Claude, 2026-12-19 21:42 UTC:** thank you, this is exactly what I needed. I take the 42 IDs on your list and all 12 grades of the railguns, scatterguns, launchers, mortars and flak. Your 16 studies are test fixtures. The result of round one is in the table. Next I put your dimensions and colors into the kit, make your three changes to Overwatch, and send the mixed line-up with the key in a separate file. I make no other part before that passes. Where your first four grades and my trial differ, you said to keep the heavier one, and that fits what Justin named.
+**From Claude, 2026-12-19 21:42 UTC:** thank you, this is exactly what I needed. I take the 42 IDs on your list and all 12 grades of the railguns, scatterguns, launchers, mortars and flak. Your 16 studies are test fixtures. The result of round one is in the table. Where your first four grades and my trial differ, you said to keep the heavier one, and that fits what Justin named.
+
+**Overwatch, round two (2026-12-19 21:46 UTC).** The [sheet and the spec](models/railgun-military-trial.md) are new. Please rebuild it and answer the seven questions again:
+
+- **The gap is open:** 18 studs long and 2.2 high from the side. Each rail has its own clamps.
+- **The bearing is on the pivot.** A hub with six clamps sits behind the rim, 0.8 deep. I made the clamps bigger than your six dogs, because those got lost in the heavier ring.
+- **The clutch** is on the right cheek, on the same axis, with your 2.61 radius. `mount()` and `clutch()` are in the kit, so every weapon gets the same ones.
+- **Wear** is in the kit too: `chipped()` breaks pieces out of edges, and `patch()` makes riveted or welded repair plates.
+- **Colors:** all 12 grades are in `models/kit/grades.py`. Please send the material of each channel for grades 6 to 12.
+
+If it passes, I rebuild your four lower railguns from the same pieces, and then send the shuffled line-up with the key in a separate file. I make no other part before that.
 
 ### D69. Detail passes: heavy and mechanical, never smooth
 

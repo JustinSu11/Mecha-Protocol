@@ -47,7 +47,7 @@ def paint(objects, look):
         node.inputs["Roughness"].default_value = 0.48
         if material == "Neon":
             node.inputs["Emission Color"].default_value = srgb(color)
-            node.inputs["Emission Strength"].default_value = 4
+            node.inputs["Emission Strength"].default_value = 2.2
         o.data.materials.append(m)
         o["channel"], o["material"] = o.name, material
 
