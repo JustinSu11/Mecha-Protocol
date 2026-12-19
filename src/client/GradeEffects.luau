@@ -27,6 +27,8 @@ local MOST_STEP = 6
 local IMPACT_TIME = 0.8
 local FADE_STEPS = 8
 local FARTHEST_IMPACT = 1500
+-- Seconds until the sound of a hit has certainly finished. It may last longer than the effect.
+local IMPACT_SOUND_TIME = 4
 -- Fast guns would fill the screen otherwise.
 local MOST_IMPACTS = 12
 -- The ring on the dome: how wide it starts and ends, in studs, and how long it grows and fades, in seconds.
@@ -133,6 +135,24 @@ local function refreshWake(folder: Instance, mech: Model)
 	end
 end
 
+-- Plays a copy of a hit's sound at a place of its own, so it isn't cut off when the effect goes.
+local function playImpact(source: Instance, position: Vector3)
+	local sound = source:FindFirstChildWhichIsA("Sound")
+	if not sound then
+		return
+	end
+	local at = Instance.new("Attachment")
+	at.Name = "ImpactSound"
+	at.Parent = workspace.Terrain
+	at.WorldPosition = position
+	local copy = sound:Clone()
+	copy.Parent = at
+	copy:Play()
+	task.delay(IMPACT_SOUND_TIME, function()
+		at:Destroy()
+	end)
+end
+
 local function burst(source: Instance, position: Vector3, normal: Vector3)
 	local effect = source:Clone()
 	if not effect:IsA("Attachment") then
@@ -143,6 +163,7 @@ local function burst(source: Instance, position: Vector3, normal: Vector3)
 	-- The effect points along its own +Z.
 	effect.CFrame = CFrame.lookAlong(position, -normal, up)
 	effect.Parent = workspace.Terrain
+	playImpact(source, position)
 	impacts += 1
 	local cracks: { Beam } = {}
 	for _, item in effect:GetDescendants() do
