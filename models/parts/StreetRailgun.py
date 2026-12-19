@@ -5,7 +5,8 @@ import math
 from mathutils import Matrix
 
 from kit.kit import Part, bite, box
-from kit.railgun import bottom, breech_cap, cheeks, clamp, cross, flip, left, out, right, top
+from kit.railgun import clamp
+from kit.weapon import bottom, breech_cap, cheeks, cross, flip, left, out, right, top
 
 GRADE = "Street"
 LANTERNS = [-13.16 + (i - 1.5) * 3.06 for i in range(4)]

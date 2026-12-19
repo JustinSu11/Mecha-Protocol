@@ -1,7 +1,8 @@
 """Curfew: the Riot railgun. The long style, so very long thin rails and a scope on top, behind riot shield plates."""
 
 from kit.kit import Part, box
-from kit.railgun import bottom, breech_cap, cheeks, clamp, cross, flip, left, out, right, top
+from kit.railgun import clamp
+from kit.weapon import bottom, breech_cap, cheeks, cross, flip, left, out, right, top
 
 GRADE = "Riot"
 
