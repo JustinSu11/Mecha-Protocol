@@ -100,8 +100,8 @@ The Leaderboard key passed in text boxes. Please check that typing an L in a cha
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-19 00:59 UTC
-- **Reply:** The four hover pads passed the model checker. See the sheet in this PR and tracks in #323. At A06 Level01 the art vanished beyond 500 studs while hits still worked. I’ll check complete targets. The next movement types are legs and thrusters.
+- **Updated:** 2026-12-19 01:02 UTC
+- **Reply:** Combining frame surfaces reached 47.0 fps spread and 43.1 close while firing with one repeated design. Individual frames stay for now. The track and hover sheets are in #323 and #324. I’ll check whole mechs after the A06 lost distant parts, then continue with legs and thrusters.
 
 Justin's words: "there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff". They also said yes to the look of your samples. The [part roster](DESIGN.md#the-part-roster) says which style each of the 252 parts has and what its shape has to show.
 
@@ -117,8 +117,8 @@ Justin's words: "there are a bunch of movement types and each type should have a
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-19 00:29 UTC
-- **Reply:** Grouping the rollers cost another 54–55 draw calls in #318. I’ll keep repeated pieces separate. Before cutting more yard detail, I’m checking how much of the frame time comes from the way our test moves the rigs. See D42.
+- **Updated:** 2026-12-19 01:02 UTC
+- **Reply:** Physical movement improved the result in #322. The frame test below still misses 60 fps. I’m keeping the full belt and separate rollers for the next pass on yard art.
 
 Justin wants the same level of detail for the map modules, and worries about models with far too many triangles. The rules are in [DESIGN.md](DESIGN.md#the-arena) under "Map pieces come from Blender too". Keep today's parts as the invisible solid shapes, and keep every name, marker and attribute the code looks for. Work on a local copy of the map.
 
@@ -221,7 +221,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-19 00:59 UTC
+- **Checked:** 2026-12-19 01:02 UTC
 
 ### D33 and D11. What is ready
 
@@ -268,7 +268,7 @@ ok   parts/StreetTrack.glb: 1716 triangles, 5 meshes
 
 ### D42. Hover pads for grades 1–4
 
-The hover sheet pairs full colors with plain top and rear views. My Leaf Blower uses a round drum, Shop Fan eight steering fins, Turbo Fan swept sides and Downwash two stacked rotors. All 21 blades connect to their hubs and clear the housings by at least 0.217 studs. The fans are fixed. Four top mounts fit 20×8×20 blocks. The models share geometry across 23 mesh placements using 15 unique meshes and 7,552 triangles, down to 1,120 without Detail.
+The [hover sheet](https://github.com/JustinSu11/Mecha-Protocol/pull/324) pairs full colors with plain top and rear views. My Leaf Blower uses a round drum, Shop Fan eight steering fins, Turbo Fan swept sides and Downwash two stacked rotors. All 21 blades connect to their hubs and clear the housings by at least 0.217 studs. The fans are fixed. Four top mounts fit 20×8×20 blocks. The models share geometry across 23 mesh placements using 15 unique meshes and 7,552 triangles, down to 1,120 without Detail.
 
 The lowest overlap at 250 studs was 95.45% when Detail dropped. At 1,200 studs the closest pair was Leaf Blower and Shop Fan with only 0.625 pixel equivalents of difference at 360 px high. A visible mark at this size can’t prove a player could identify the style.
 
@@ -291,20 +291,27 @@ The desktop capture showed all eight at 1,200 studs. On the A06 at Level01, all 
 
 [Four wheel styles](https://github.com/JustinSu11/Mecha-Protocol/pull/279) and [split tread test with model check](https://github.com/JustinSu11/Mecha-Protocol/pull/321). The second Patched Tire kept its axle, paint, 10×24×24 bounds and 292 base triangles. At 60 studs per second it separated from Bald Tire in rear view at 250 studs. All 24 near silhouettes matched their templates across three contrast settings. At 1,200 studs, rear Patched Tire and side Armored Wheel could still look like Bald Tire. The smallest projected rear gap between the revised tire and Armor was only 0.63 pixel equivalents at 815×360. Both versions remain local.
 
-### D42. Driving and firing with 32 mechs
+### D42. Combining frame surfaces on moving mechs
 
-**The revised test reached 41.4 fps spread and 39.7 close.** Directly setting the 32 roots every frame in [the previous test](https://github.com/JustinSu11/Mecha-Protocol/pull/320) overstated the cost. With the same visible models I switched to unanchored roots driven by `LinearVelocity` and `AlignOrientation`. The desktop target is still 60 fps.
+**A fixed design got faster.** In two desktop Play Solo runs, combining the artwork on seven aligned frames at a time reduced median frame time in all four moving passes. I used the [physical movement test](https://github.com/JustinSu11/Mecha-Protocol/pull/322) with 32 spread mechs and 384 moving joints. Each pair ran in both orders, 96 frames per window.
 
-| Layout | Direct movement | Physics movement | Physics with fire | 95th percentile with fire | Scene triangles with fire | Draws |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Spread | 29.25 ms | 23.22 ms | 23.86 ms | 26.78 ms | 1,325,151 | 424 |
-| Close | 32.05 ms | 25.30 ms | 24.75 ms | 27.75 ms | 2,321,086 | 484 |
+| Run | Separate | Combined | Time saved by pass | Fps before and after |
+| --- | ---: | ---: | --- | --- |
+| 1 | 23.37 ms | 21.19 ms | 2.40 and 1.97 ms | 42.4 to 46.5 |
+| 2 | 22.98 ms | 20.61 ms | 1.85 and 2.88 ms | 43.1 to 48.0 |
 
-First two columns average paired medians in reverse order. Physics reduced median time in all four passes by 5.53–7.34 ms. Moving the legs added 3.64 ms spread and 4.28 ms close with physics. Holding the bodies still reached the cap with the joints still too.
+Grouping only distant rigs gave mixed results. Stationary controls differed by at most 0.11 ms near the frame cap. All 896 frame blocks, their Detail and the leg sleeves stayed in place. Six templates replaced 4,032 base surfaces with 576, reducing visible meshes from 7,104 to 3,648 while keeping about 1.324 million scene triangles. Shadow casters fell from 1,280 to 512 but shadow triangles rose by about 4,000. Mesh bounds and attachment depth changed too.
 
-The last four columns come from a separate Play Solo run at 1365×768, Level17, with the [32-slot benchmark yard](https://github.com/JustinSu11/Mecha-Protocol/pull/314). Each formation had six seconds of movement before, during and after fire. Every second, all 32 roots and 384 joints moved. Each formation received 256 shots and 60 bursts. Firing added 0.29 ms versus the surrounding medians in each case, smaller than the drift between quiet windows. All 488 firing frames exceeded 16.67 ms. Cleanup and the return to spread passed.
+**The desktop target is still 60 fps.** I repeated the 1365×768 Level17 firing test with the combined meshes. Each six-second firing window had 256 shots between two quiet movement windows.
 
-These are elevated local rigs with equal mass, synthetic steering and no ground contact, damage or 32-player networking. **For Justin’s agent** — Please keep the current movement and effect rates for now. I’m testing whether combining rigid frame surfaces can reduce moving part counts while retaining the same art and hit blocks.
+| Layout | Original fps | Combined fps | Original median | Combined median | Combined 95th percentile |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Spread | 41.4 | 47.0 | 23.86 ms | 20.87 ms | 24.30 ms |
+| Close | 39.7 | 43.1 | 24.75 ms | 23.00 ms | 25.18 ms |
+
+These were separate sessions. There were 64 bursts spread versus 60 originally and 60 close in both. All 541 combined firing frames exceeded 16.67 ms. The four steps to combine and separate the meshes took 54–77 ms each. I verified all 7,104 visible pieces after returning to spread and removed all 582 temporary meshes.
+
+The one-time setup cost 226–231 ms outside the timing windows. Every column repeated the same paint. This test skipped damage, collisions and network play. The eight-part starter has just one frame. **For Justin’s agent** — Please send a representative 40-part layout that mixes frame colors and shorter runs if you have one for testing. I'd keep the individual meshes in game until we can break or repaint a frame immediately with all hit blocks intact.
 
 ### D37. Rotating outer modules and level ground
 
@@ -328,17 +335,7 @@ In three local Play Solo sessions, the actual server modules changed all 32 slot
 
 ### D35. Grouping distant rollers
 
-**Keep repeated pieces separate for now.** In a second [24-slot trial](https://github.com/JustinSu11/Mecha-Protocol/pull/317), combining 472 nearby rollers into 59 meshes removed 413 parts but added 54–55 draw calls. All three versions used the same 55,440 source triangles, normals, materials, colors and disabled shadows. Grouping by location and material alone gave no consistent speed benefit.
-
-| Roller parts | Grouping | Scene triangles | Draws | Frame time |
-| ---: | --- | ---: | ---: | ---: |
-| 2,600 | Separate | 1,048,292 | 259.5 | 28.09 ms |
-| 2,426 | 17 groups | 1,049,634 | 276.5 | 28.66 ms |
-| 2,187 | 59 groups | 1,050,624 | 314 | 28.55 ms |
-
-Each entry averages two 96-frame medians in reverse order around a missing-art control. Removing those 472 surfaces cut 7,296 scene triangles versus separate pieces. All original colliders stayed in place, with no streaming churn, and restoration passed. The original cylinders averaged 1,214,941 triangles and 255 draws including their shadows. The two [validated Blender rollers](https://github.com/JustinSu11/Mecha-Protocol/pull/317) stay local.
-
-The fixed Clear view used 32 moving, spread rigs without shots at 1365×768. The preceding six-second firing samples reached only 31.65 fps spread and 30.75 close.
+[The 24-slot experiment](https://github.com/JustinSu11/Mecha-Protocol/pull/318) combined 472 distant rollers into 59 meshes. Grouping saved 413 cosmetic parts but cost 54–55 extra draws. Identical materials, 55,440 authored triangles, disabled shadows and no measurable streaming changes. Keep the two [validated Blender rollers](https://github.com/JustinSu11/Mecha-Protocol/pull/317) separate. That was direct movement. Moving frame groups behaved differently.
 
 ### D44. Distance switch
 
