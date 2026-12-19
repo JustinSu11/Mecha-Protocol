@@ -99,6 +99,21 @@ local list: { [string]: Set } = {
 			},
 		},
 	},
+	SkateLeg = {
+		order = "ADCBBDACDCAB",
+		styles = {
+			{ name = "Skater" },
+			{ name = "Racer", gains = "Skates 20% faster", pays = "15% less health", times = { skate = 1.2, health = 0.85 } },
+			{ name = "Hauler", gains = "Carries 30% more", pays = "15% slower", times = { carry = 1.3, speed = 0.85 } },
+			{
+				name = "Carver",
+				gains = "Drifts about half as much while skating",
+				pays = "Carries 15% less",
+				times = { carry = 0.85 },
+				sets = { skateHold = 0.75 },
+			},
+		},
+	},
 	Wheel = {
 		order = "ADBCACBDCBAD",
 		styles = {

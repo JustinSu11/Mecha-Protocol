@@ -70,6 +70,11 @@ function MechDrive.grounded(mech: Model, root: BasePart): boolean
 	return groundBelow(mech, root, number(mech, "Height") + CLEARANCE) ~= nil
 end
 
+-- Whether a mech skates now. Its pilot switches with a key, and it walks again when it loses its skating legs.
+function MechDrive.isSkating(mech: Model): boolean
+	return mech:GetAttribute("Skating") == true and number(mech, "SkateSpeed") > 0
+end
+
 -- Returns true while thrusters spin the mech, when steering can't turn it.
 local function spinStep(
 	mech: Model,
@@ -145,7 +150,7 @@ local function climbStep(mech: Model, root: BasePart, below: number?): number
 		slope = Climb.next(last.slope, ground - last.ground, Vector3.new(moved.X, 0, moved.Z).Magnitude)
 	end
 	trails[mech] = { position = position, ground = ground, slope = slope }
-	return Climb.speed(slope, number(mech, "Climb"))
+	return Climb.speed(slope, number(mech, if MechDrive.isSkating(mech) then "SkateClimb" else "Climb"))
 end
 
 -- Call when a mech is gone.
@@ -177,13 +182,15 @@ function MechDrive.step(mech: Model, direction: Vector3, seconds: number, boosti
 	local height = number(mech, "Height") + CLEARANCE
 	local ground = groundBelow(mech, root, height)
 
-	local velocity = direction * number(mech, "Speed") * climbStep(mech, root, ground)
+	local skating = MechDrive.isSkating(mech)
+	local velocity = direction * number(mech, if skating then "SkateSpeed" else "Speed") * climbStep(mech, root, ground)
 	if boosting then
 		local thrust = mech:GetAttribute("Push")
 		assert(typeof(thrust) == "Vector3", "Missing mech attribute Push")
 		velocity += root.CFrame:VectorToWorldSpace(thrust)
 	end
-	local push = root.AssemblyMass * ACCELERATION * number(mech, "Hold") / number(mech, "Heft") ^ 2
+	local hold = number(mech, if skating then "SkateHold" else "Hold")
+	local push = root.AssemblyMass * ACCELERATION * hold / number(mech, "Heft") ^ 2
 	local goingUp = jumpStep(mech, root, ground ~= nil, boosting)
 	local rise = if boosting then number(mech, "Fly") else 0
 	-- The way up from a jump doesn't count against the time it can hover. Thrusters that lift it go first.

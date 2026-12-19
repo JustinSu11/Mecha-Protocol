@@ -19,11 +19,13 @@ RunService.Heartbeat:Connect(function(seconds)
 			continue
 		end
 		watch.sinceCheck += seconds
-		local topSpeed, push = mech:GetAttribute("Speed"), mech:GetAttribute("Push")
+		local walk, skate, push = mech:GetAttribute("Speed"), mech:GetAttribute("SkateSpeed"), mech:GetAttribute("Push")
 		local root = mech.PrimaryPart
-		if watch.sinceCheck < CHECK_EVERY or not root or typeof(topSpeed) ~= "number" then
+		if watch.sinceCheck < CHECK_EVERY or not root or typeof(walk) ~= "number" then
 			continue
 		end
+		-- A mech that stops skating keeps rolling for a moment, so the faster of the two always counts.
+		local topSpeed = if typeof(skate) == "number" then math.max(walk, skate) else walk
 		-- Pilots can fire their thrusters at any time.
 		local boost = if typeof(push) == "Vector3" then push.Magnitude else 0
 		local moved = root.Position - watch.good.Position

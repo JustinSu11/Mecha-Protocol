@@ -3,7 +3,9 @@
 -- Looks only: the solid block that gets hit stays in one piece.
 local LegSkin = {}
 
-LegSkin.JOBS = { Leg = true, SpiderLeg = true, ReverseLeg = true, QuadLeg = true } :: { [string]: boolean }
+LegSkin.JOBS = { Leg = true, SpiderLeg = true, ReverseLeg = true, QuadLeg = true, SkateLeg = true } :: {
+	[string]: boolean,
+}
 
 type Point = { x: number, y: number, z: number }
 -- The joints of a leg that stands bent, in studs from the middle of its block: right, up and back. Every model of that
@@ -146,6 +148,7 @@ function LegSkin.split(block: BasePart, skin: Model, root: BasePart, job: string
 			item:Destroy()
 		end
 	end
+	local wheels = 0
 	local function hold(base: BasePart, pieces: { BasePart })
 		for _, piece in pieces do
 			-- Not a WeldConstraint, so a piece that was taken off a distant mech comes back in the right place.
@@ -155,6 +158,15 @@ function LegSkin.split(block: BasePart, skin: Model, root: BasePart, job: string
 			weld.Part1 = piece
 			weld.C0 = base.CFrame:ToObjectSpace(piece.CFrame)
 			weld.Parent = piece
+			-- A wheel in the foot of a skating leg. Walk rolls it around its own left to right line.
+			if piece:GetAttribute("Roller") == true then
+				wheels += 1
+				weld:SetAttribute("Rest", weld.C0)
+				local link = Instance.new("ObjectValue")
+				link.Name = `Roller{wheels}`
+				link.Value = weld
+				link.Parent = block
+			end
 		end
 	end
 	hold(root, thigh)

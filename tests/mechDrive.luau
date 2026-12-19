@@ -62,6 +62,9 @@ local function mechWith(jump: number, float: number)
 		Push = Vector3.zero,
 		Hold = 1,
 		Heft = 1,
+		SkateSpeed = 0,
+		SkateHold = 0.5,
+		SkateClimb = 0.3,
 		Jump = jump,
 		Float = float,
 		Fly = 0,
@@ -74,7 +77,7 @@ local function mechWith(jump: number, float: number)
 			return stats[name]
 		end,
 	}
-	return mech, root, move
+	return mech, root, move, stats
 end
 
 -- Runs the mech for `seconds` and returns its highest point over where it stands, and for how long it was in the air.
@@ -112,4 +115,18 @@ _, air = run(hover, hoverRoot, hoverMove, 2, true)
 assert(air > 1.5, "A mech that landed should jump and hover again")
 _, air = run(hover, hoverRoot, hoverMove, 2, false)
 assert(air < 0.6 and hoverRoot.Position.Y < HEIGHT + 2, "Letting go of boost should drop the mech")
-print("ok: jumps, hovering on legs, and landing")
+-- Skating is faster and grips less, but only with legs that can do it.
+local skater, skaterRoot, skaterMove, skaterStats = mechWith(0, 0)
+local ahead = Vector3.new(0, 0, -1)
+local function drive(): (number, number)
+	MechDrive.step(skater, ahead, FRAME, false)
+	return skaterMove.VectorVelocity.Magnitude, skaterMove.MaxAxesForce.X / skaterRoot.AssemblyMass
+end
+local walkSpeed, walkForce = drive()
+skaterStats.Skating = true
+assert(drive() == walkSpeed and not MechDrive.isSkating(skater), "A mech without skating legs can't skate")
+skaterStats.SkateSpeed = 100
+local skateSpeed, skateForce = drive()
+assert(math.abs(walkSpeed - 60) < 1e-6 and math.abs(skateSpeed - 100) < 1e-6, `It skated at {skateSpeed}`)
+assert(math.abs(skateForce / walkForce - 0.5) < 1e-6, "Skating should have half the grip")
+print("ok: skating, jumps, hovering on legs, and landing")

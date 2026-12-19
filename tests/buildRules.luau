@@ -25,8 +25,8 @@ for id, part in Parts.list do
 		assert(snap.face ~= part.mount, `{id} has a snap where it joins its parent`)
 	end
 end
--- The Junk-Grade parts: the 20 MVP ones in the design doc, the shield, and reverse-joint and quadruped legs.
-for kind, count in { Cpu = 1, Structure = 4, Movement = 7, Joint = 2, Arm = 2, Weapon = 4, Utility = 3 } do
+-- The Junk-Grade parts: the 20 MVP ones in the design doc, the shield, and the three newer kinds of legs.
+for kind, count in { Cpu = 1, Structure = 4, Movement = 8, Joint = 2, Arm = 2, Weapon = 4, Utility = 3 } do
 	assert(kinds[kind] == count, `Expected {count} {kind} parts, got {kinds[kind]}`)
 end
 

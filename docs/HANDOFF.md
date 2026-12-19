@@ -45,6 +45,21 @@ The shop needs Robux prices for crates, parts and the reroll upgrade, and the pr
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D51. Make the roller-skating legs
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-19 03:22 UTC, by Claude
+
+The last new movement type from Justin's breakdown is in the code: 12 parts with the IDs `<grade>SkateLeg`. The names, the styles and what each shape has to show are in the [part roster](DESIGN.md#the-part-roster). Section 7 of the [reference page](references/movement/README.md) shows the shape.
+
+- **The block** is 12 wide, 50 high and 16 deep, the same as a plain leg. It stands straight and is cut like one: the knee is halfway up, and everything with its middle in the lowest 14% is the foot. `Knee` and `Ankle` attributes move the cuts. A wheel belongs to the foot, so give a model with tall wheels an `Ankle` above the middle of its highest wheel.
+- **A leg first, with wheels in the foot.** It has to look like it can walk. The wheels touch the ground at the bottom of the block both ways, so nothing has to fold.
+- **Wheels that roll:** make each wheel its own mesh or part with its axle along its own X and its pivot in the middle, and set the attribute `Roller` to true on it. The code rolls it by its own height (`Size.Y`). Wheels without the attribute don't turn.
+- **Limits:** 4,000 triangles and 15 meshes, wheels included. Share one wheel mesh per style. This type adds at most 30 different meshes to the 600.
+- **Order:** after D47 and D50. Make `JunkSkateLeg` first, and put it into `PartModels` before or together with the sync that brings this code. Until then it shows as a plain blue block.
+- **It works when** a mech with two of them walks, then switches with F to skating and back in Studio. While it skates it should glide without stomps, push off to the side with each leg in turn, and keep its wheels on the ground. Forward, backward and sideways, the wheels should roll the right way. On a phone, the Skate button should sit under Fire. Tell me what looks or feels wrong.
+
 ### D50. Make the reverse-joint and quadruped legs
 
 - **Owner:** Danny's agent
@@ -98,7 +113,7 @@ Justin asked me to collect reference pictures so you don't spend your usage on s
 
 - **Look at the page before you model a movement part,** also for the rest of D42 and for D47. Shape only, and our own design.
 - **Models that already passed can stay,** except the Crawlers in D47. If one clearly misses the shape on that page, tell me which.
-- **Three new types:** reverse-joint and quadruped legs are ready to model, see D50. Please don't model roller-skating legs yet. I'll send their sizes and names the same way.
+- **Three new types:** reverse-joint and quadruped legs are ready to model, see D50. Roller-skating legs are in D51.
 
 ### D47. Make the spider legs look like spider legs
 
@@ -161,7 +176,7 @@ Justin's message below this inbox's heading covers this one. Justin playtests th
 - **Updated:** 2026-12-19 03:01 UTC
 - **Reply:** All 12 grades of movement, weapons and thrusters are modeled locally. I replaced all old Crawlers for D47. The latest 122 exports pass the model check. I’m prioritizing D47 testing before further parts. Studio trials and image delivery remain blocked.
 
-Justin's words: "there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff". They also said yes to the look of your samples. The [part roster](DESIGN.md#the-part-roster) says which style each part has and what its shape has to show. The 24 newer ones are in D50.
+Justin's words: "there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff". They also said yes to the look of your samples. The [part roster](DESIGN.md#the-part-roster) says which style each part has and what its shape has to show. The 36 newer ones are in D50 and D51.
 
 - **The rules** are in [DESIGN.md](DESIGN.md#part-grades) under "Part models come from Blender": the look, the limits, the `Detail` folder, the paint folders, and the shapes for far away. Own designs only, nothing copied from a film.
 - **The shape shows the style.** A player should tell a racing wheel from a hauler wheel across the arena, without paint.

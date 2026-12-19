@@ -13,6 +13,8 @@ export type Kind = "Cpu" | "Structure" | "Movement" | "Joint" | "Arm" | "Weapon"
 -- Damage for each shot, seconds between shots, and range in studs. A `punch` only swings when a mech is in range.
 -- With a `charge`, the trigger has to be held on a target for that many seconds before each shot.
 export type Gun = { damage: number, cooldown: number, range: number, punch: boolean?, charge: number? }
+-- How a leg with wheels in its foot moves while it skates. The numbers mean the same as the ones it has for walking.
+export type Skate = { speed: number, hold: number, climb: number }
 export type Part = {
 	name: string,
 	kind: Kind,
@@ -37,6 +39,8 @@ export type Part = {
 	-- Legs only: how high it jumps with the boost key, in studs, and for how many seconds it then hovers.
 	jump: number?,
 	float: number?,
+	-- Legs only: what changes while they skate.
+	skate: Skate?,
 	-- Movement parts only: how hard it holds its ground when something pushes the mech, where 1 is usual.
 	firm: number?,
 	-- Hover pads only: how well a mech on these holds its course, where 1 is as well as on legs.
@@ -175,6 +179,21 @@ local list: { [string]: Part } = {
 		-- Goes on the side of the mech like a spider leg, with the body hanging between the hips.
 		mount = "Left",
 		mountHeight = 0.5,
+		snaps = {},
+	},
+	JunkSkateLeg = {
+		name = "Shopping Cart",
+		kind = "Movement",
+		grade = 1,
+		power = 90,
+		health = 280,
+		weight = 25,
+		size = { 12, 50, 16 },
+		speed = 45,
+		carry = 100,
+		climb = 0.7,
+		skate = { speed = 100, hold = 0.5, climb = 0.3 },
+		mount = "Top",
 		snaps = {},
 	},
 	JunkWheel = {
@@ -378,6 +397,12 @@ local function improve(junk: Part, grade: number, name: string, style: Styles.St
 	part.jump = if junk.jump then junk.jump * (times.jump or 1) else nil
 	part.float = if junk.float then junk.float * (times.float or 1) else nil
 	part.firm = sets.firm or junk.firm
+	if junk.skate then
+		local skate = table.clone(junk.skate)
+		skate.speed = math.round(skate.speed * (times.speed or 1) * (times.skate or 1))
+		skate.hold = sets.skateHold or skate.hold
+		part.skate = skate
+	end
 	part.hold = sets.hold or junk.hold
 	part.steady = sets.steady or junk.steady
 	part.reach = sets.reach
