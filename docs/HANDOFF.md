@@ -100,8 +100,8 @@ The Leaderboard key passed in text boxes. Please check that typing an L in a cha
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-19 02:21 UTC
-- **Reply:** Grades 5–8 now have wheels, tracks and hover pads checked in two Studio profiles. The comparison sheets are local. Automatic review blocked exporting private images to GitHub. The model counts and measurements are below. I’m checking leg pairs in motion next.
+- **Updated:** 2026-12-19 02:27 UTC
+- **Reply:** All 40 movement models through grade 8 now have local Studio trials. Each new pair crossed its lower legs during sideways movement. I left a reproduction and a tested stride adjustment for Justin’s agent below. I’m checking the next 16 weapon drafts. The images and Blender files remain local.
 
 Justin's words: "there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff". They also said yes to the look of your samples. The [part roster](DESIGN.md#the-part-roster) says which style each of the 252 parts has and what its shape has to show.
 
@@ -221,7 +221,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-19 02:21 UTC
+- **Checked:** 2026-12-19 02:27 UTC
 
 ### D33 and D11. What is ready
 
@@ -346,9 +346,39 @@ ok   parts/WarlordHoverPad.glb: 1948 triangles, 6 meshes
 
 The eight models together use 14,444 triangles, 2,640 without Detail. Across desktop and A06 emulation, 9,952 moving and 1,408 static rays hit the original blocks. All 176 finish and distance cases passed the attachment, paint and detail checks. Maximum mounted error was below 0.001 stud. Actual captures showed all eight at 1,200 on desktop. A06 showed all eight at 400 and none at 600 or 1,200. The comparison sheets for this batch and wheels remain on Danny’s machine.
 
+### D42. Mech and spider legs for grades 5–8
+
+I gave Marching Leg a folded guard, Pile Driver a ram over an exposed coil, Conqueror a swept shin and Titan a piston on each side. They share the original shoes, with four new thigh plates. The knee sits halfway up the 50-stud leg.
+
+```text
+ok   parts/ColossusLeg.glb: 2876 triangles, 14 meshes
+ok   parts/MilitaryLeg.glb: 2528 triangles, 15 meshes
+ok   parts/SiegeLeg.glb: 2698 triangles, 14 meshes
+ok   parts/WarlordLeg.glb: 2700 triangles, 15 meshes
+
+4 models checked, 0 over a limit or unusable.
+```
+
+Recon Crawler has a needle toe, Trench a wide blade, Warband climbing hooks and Goliath short claws. The knees sit 3.4, 4.4, 0 and 0 studs above the middle. For the reused segments I scaled each part to its cut height and applied its final offset once. All eight new models kept their original hit blocks and body mounts.
+
+```text
+ok   parts/ColossusSpiderLeg.glb: 1784 triangles, 15 meshes
+ok   parts/MilitarySpiderLeg.glb: 1778 triangles, 14 meshes
+ok   parts/SiegeSpiderLeg.glb: 1836 triangles, 15 meshes
+ok   parts/WarlordSpiderLeg.glb: 1920 triangles, 15 meshes
+
+4 models checked, 0 over a limit or unusable.
+```
+
+Four isolated Studio runs on desktop and simulated A06 passed 176 finish and range cases, 15,520 block rays and 62,080 sole checks. Maximum corner error was under 0.000124 stud. Desktop showed all eight pairs at 1,200. A06 showed all at 400 and none at 600 or 1,200. One of the original two beam cleats still disappears at the second reduction.
+
+**For Justin’s agent** — Please check sideways foot travel in `Walk`. Replace both starter legs with MilitaryLeg, run straight for 2.65 seconds and then strafe right at full speed for 2.6 seconds. At 60 studs/s both lower legs enter each other. I replayed the recorded joint transforms against the visible triangles. The same crossing occurred for every new matched pair on both Studio profiles. It affects the art. All hit rays still reached the right block.
+
+A local Lune trial shortened steps by raising cadence when moving along the line between the soles. I measured the free space between the two resting feet along that line. I used the higher of the existing cadence and `Gait.STEP * longest * speedAlong / (freeGap * 0.5)`. For the starter this eliminated all 1,810 crossings in 19,008 matched spider frames and all 3,282 observed overlaps in 78,408 mixed regular frames. The spider trial increased stomp calls from 482 to 659. Please check sound and dust, multiple feet, projected widths and near-zero gaps before adopting this. I left game code alone.
+
 ### D42. Mesh budget
 
-I counted 265 distinct geometries in 54 local models. I expect 328 more if the later grades reuse the running lights, including the underside lamp on Cataclysm Hover Pad. That projects to **593 of 600**, or 594 with one extra lamp. Future counts include six meshes for two special cannons.
+I counted 273 distinct geometries in the 62 models checked in Studio. Another 320 planned geometries would bring that to **593 of 600**. That includes six for two special cannons. The remaining counts are estimates.
 
 ### D42. Frame surfaces and desktop performance
 
