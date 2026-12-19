@@ -96,4 +96,6 @@ end
 for id, part in Parts.list do
 	assert((part.gun ~= nil and part.gun.fly ~= nil) == (Parts.jobs[id] == "Missile"), id)
 end
+assert(Homing.beside(0) == 1 and Homing.beside(4) == 1, "A missile moves sideways while it is in its tube")
+assert(Homing.beside(14) == 0.5 and Homing.beside(24) == 0 and Homing.beside(900) == 0)
 print("ok: missiles catch moving mechs, and cover, a blink or a long run shakes them off")

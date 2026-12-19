@@ -56,6 +56,12 @@ function Homing.turn(way: Vector3, to: Vector3, degrees: number): Vector3
 	return (way * math.cos(most) + side.Unit * math.sin(most)).Unit
 end
 
+-- How much of the way from its real flight to its launch tube a missile still shows, after this many studs. The flight
+-- starts in the middle of the launcher, between its tubes.
+function Homing.beside(flown: number): number
+	return math.clamp((24 - flown) / 20, 0, 1)
+end
+
 -- Flies on for `seconds`. Returns whether the flight is over, and what it hit, if anything.
 function Homing.step(flight: Flight, seconds: number, params: RaycastParams): (boolean, RaycastResult?)
 	local to = goal(flight)
