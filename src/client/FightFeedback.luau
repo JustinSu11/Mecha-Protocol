@@ -1,6 +1,7 @@
 --!strict
 -- What a fight feels like on the screen: marks around the crosshair and a count of the damage when the player's hits
--- land, what their repair beam does, a red flash at the edges when their mech is hit, and a slow red pulse while it is close to exploding.
+-- land, what their repair beam does, a red flash at the edges when their mech is hit, and a slow red pulse while it is
+-- close to exploding.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")

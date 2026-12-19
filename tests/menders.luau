@@ -81,9 +81,9 @@ end
 
 -- It stays on through the pulses, and on the same spot of the squadmate while both walk.
 for _ = 1, 10 do
-	Menders.show(gun, shot(plate))
 	gun.CFrame = CFrame.new(0, 80, 0)
 	plate.CFrame = CFrame.new(0, 80, -300)
+	Menders.show(gun, shot(plate))
 	for _ = 1, 4 do
 		gun.CFrame *= CFrame.new(1, 0, 0)
 		plate.CFrame *= CFrame.new(-2, 0, 0)
