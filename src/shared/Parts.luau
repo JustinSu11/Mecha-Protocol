@@ -129,10 +129,11 @@ local list: { [string]: Part } = {
 		power = 70,
 		health = 200,
 		weight = 15,
-		size = { 10, 40, 10 },
+		-- Reaches out from the side of the mech. See `LegSkin.ARCH` for its hip, knee and tip.
+		size = { 30, 40, 12 },
 		speed = 55,
 		carry = 80,
-		mount = "Top",
+		mount = "Left",
 		snaps = {},
 	},
 	JunkWheel = {

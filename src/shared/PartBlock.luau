@@ -88,7 +88,7 @@ local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: n
 	joint.Part1 = root
 	joint.Parent = block
 	if LegSkin.JOBS[Parts.jobs[id]] then
-		LegSkin.split(block, skin, root)
+		LegSkin.split(block, skin, root, Parts.jobs[id] == "SpiderLeg")
 	end
 	skin.Parent = block
 	block.Transparency = 1

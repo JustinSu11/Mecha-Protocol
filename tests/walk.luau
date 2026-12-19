@@ -3,6 +3,7 @@ local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local Gait = require("../src/shared/Gait")
+local LegSkin = require("../src/shared/LegSkin")
 local Parts = require("../src/shared/Parts")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
@@ -14,6 +15,7 @@ local animate: (mech: any, root: any, seconds: number) -> ()
 -- CameraShake is left out on purpose: walking must never shake the view, so asking for it fails this test.
 local modules: { [string]: any } = {
 	Gait = Gait,
+	LegSkin = LegSkin,
 	Parts = Parts,
 	MechDrive = {
 		grounded = function()
@@ -430,6 +432,67 @@ root.Anchored = true
 table.clear(stomps)
 run(mech, root, legs, 2, Vector3.zero, 0)
 assert(#stomps == 0 and root.bounce.Transform == CFrame.identity, "A carried mech shouldn't stomp or bounce")
+
+grounded = true
+-- A spider mech with three legs on each side, 20 studs apart. Its hips are 10 studs from the middle and 20 up.
+local arch = LegSkin.ARCH
+local archHip, archKnee = Vector3.new(arch.hip.x, arch.hip.y, 0), Vector3.new(arch.knee.x, arch.knee.y, 0)
+local archTip = Vector3.new(arch.tip.x, arch.tip.y, 0)
+local function spiderWith()
+	local spider, body, spiderLegs = mechWith(2, { 1, 2, 3, 4, 5, 6 })
+	spider.GetAttribute = function(_, name: string)
+		return if name == "Height" then 20 else nil
+	end
+	for index, block in spiderLegs do
+		local right, row = index % 2 == 1, math.ceil(index / 2) - 2
+		block.Name = "JunkSpiderLeg"
+		block.Size = Vector3.new(30, 40, 12)
+		block.offset = CFrame.new(if right then 25 else -25, 0, row * 20)
+			* CFrame.Angles(0, if right then 0 else math.pi, 0)
+	end
+	return spider, body, spiderLegs
+end
+for name, way in { ahead = { Vector3.new(0, 0, -55), 0 }, ["in a curve"] = { Vector3.new(0, 0, -40), 1 } } do
+	local spider, body, spiderLegs = spiderWith()
+	run(spider, body, spiderLegs, 1, way[1], way[2])
+	local planted: { [number]: any } = {}
+	run(spider, body, spiderLegs, 2, way[1], way[2], function()
+		local ground = body.CFrame.Position.Y - 20
+		local up: { boolean } = {}
+		local tips = {}
+		for index, block in spiderLegs do
+			local thigh, shin = frames(block)
+			local hip, knee, tip = thigh * archHip, thigh * archKnee, shin * archTip
+			assert((knee - shin * archKnee).Magnitude < 0.1, `A spider leg's knee came apart {name}`)
+			assert(knee.Y > hip.Y + 8 and knee.Y > tip.Y + 25, `A spider leg's knee should stay high {name}`)
+			assert(tip.X > knee.X + 3 and knee.X > hip.X + 8, `A spider leg should reach outward {name}`)
+			local carried = block.offset:Inverse() * (body.bounce.Transform * (block.offset * archHip))
+			assert((hip - carried).Magnitude < 0.1, `A spider leg left its hip {name}`)
+			local at = block.CFrame * tip
+			local height, spot = at.Y - ground, Vector3.new(at.X, 0, at.Z)
+			assert(height > -0.01, `A spider leg's tip went into the ground {name}`)
+			up[index], tips[index] = height > 0.5, body.CFrame:PointToObjectSpace(at)
+			if height > 0.02 then
+				planted[index] = nil
+			elseif planted[index] then
+				assert((spot - planted[index]).Magnitude < 0.5, `A planted tip slid {name}`)
+			else
+				planted[index] = spot
+			end
+		end
+		for index = 1, 4 do
+			assert(not (up[index] and up[index + 2]), `Two legs next to each other were up at once {name}`)
+			assert(tips[index + 2].Z > tips[index].Z + 1, `A leg crossed the one behind it {name}`)
+		end
+	end)
+	run(spider, body, spiderLegs, 2, Vector3.zero, 0)
+	for _, block in spiderLegs do
+		for _, joint in block.joints do
+			local turned = (joint.C0.LookVector + Vector3.zAxis).Magnitude
+			assert(joint.C0.Position.Magnitude < 1e-3 and turned < 1e-3, "A spider leg should rest as it was made")
+		end
+	end
+end
 print(
-	"ok: planted feet, whole legs, knees, stomps, a bouncing body, starts and stops, turning, shuffling, uncut models, rest and landings"
+	"ok: spider legs, planted feet, whole legs, knees, stomps, a bouncing body, starts and stops, turning, shuffling, uncut models, rest and landings"
 )
