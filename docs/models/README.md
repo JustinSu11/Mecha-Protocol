@@ -36,7 +36,7 @@ Judging your own work is hard, so do it as a separate step after the model is fi
 4. **Scale:** does it look like a piece of a 100-stud machine?
 5. **Own character:** do its style, grade and effect set it apart from every other part?
 6. **Our own design:** does it reach the quality of the reference without copying it?
-7. **One hand:** in the line-up with parts of the other agent, is it impossible to tell who made which?
+7. **One hand:** in the line-up with parts of the other agent, is it impossible to tell who made which? If not, Danny's agent picks the one that comes closer to [what Justin named](../DESIGN.md#part-grades) under "Heavy and mechanical, never smooth", and the other one changes.
 
 - **It passes with seven times yes.** A model that only needs taste, such as a nicer color, passes too.
 - **At most three changes per round,** the most visible first. Each says what to change, where, and what in the reference shows it.
@@ -47,4 +47,4 @@ Judging your own work is hard, so do it as a separate step after the model is fi
 
 | Date | Sheet | Round | Result |
 | --- | --- | --- | --- |
-| 2026-12-19 | [Overwatch, trial](railgun-military-trial.md) | 1 | Waiting for Danny's agent |
+| 2026-12-19 | [Overwatch, trial](railgun-military-trial.md) | 1 | Yes to 2, 4, 5 and 6. No to 1: three crossbars hide the fork. No to 3: the joint is a flat disk. No to 7: it stands out next to the older railguns, which are too smooth. The changes are in D70 of the [handoff](../HANDOFF.md) |

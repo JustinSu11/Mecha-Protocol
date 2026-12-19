@@ -582,6 +582,7 @@ Justin's breakdown says what they are for. The numbers below are Claude's choice
 
 Justin showed this with three pictures on 2026-12-18, because the first Crawler models looked "just like a regular leg". One part is one leg, and a spider mech is a body with several of them all around it.
 
+- **Arc Raiders is the model for the leg's shape, its number of joints and its direction.** Justin said so on 2026-12-19. Its spider machines have a joint at the body, a high knee, a second knee halfway down, and an ankle. So the leg is three armored pieces that arch outward, each one steeper than the one before. [What the pictures show](references/movement/README.md#4-hexapod-legs). The foot stays one sharp tip, as Justin's own pictures had it (Claude's reading).
 - It sits on the **side** of the mech, goes out and up to a knee that is higher than the body, and drops from there to one sharp tip on the ground, well away from the body. The body hangs low between the knees.
 - It is wide, heavy armor over pistons and round joints, never two straight tubes. Nobody should mistake it for a regular leg, even at 800 studs.
 - **Claude's choices:** the leg's block is 30 studs out, 40 high and 12 deep, and mounts on its inner side. The hip is halfway up, the knee 14 studs above the hip, and the tip 28 studs further out. Spider legs take quick, short steps, 60% as long as a regular leg of their height would, so legs 20 studs apart don't cross. The whole block takes hits, also the gap under the knee.
