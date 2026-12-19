@@ -85,6 +85,7 @@ end
 type World = {
 	bots: { any },
 	hangar: any,
+	dockX: number,
 	-- Lets `seconds` go by with the player's mech at this velocity.
 	run: (seconds: number, velocity: any?) -> (),
 	-- How close a bot and the player's mech ever came.
@@ -95,6 +96,7 @@ type World = {
 local function open(speed: number, start: any): World
 	local tick
 	local bots: { any } = {}
+	local world: any = {}
 	local MechDrive = {
 		forget = function() end,
 		step = function(mech, direction, seconds)
@@ -133,7 +135,7 @@ local function open(speed: number, start: any): World
 		Collisions = { add = nothing },
 		Docks = {
 			lend = function()
-				return { ground = CFrame.new(1000, 0, DOCK) }
+				return { ground = CFrame.new(world.dockX, 0, DOCK) }
 			end,
 			takeBack = nothing,
 		},
@@ -150,11 +152,10 @@ local function open(speed: number, start: any): World
 
 	local player = newMech(start, 60)
 	local now = 0
-	local world: any = {
-		bots = bots,
-		hangar = { airlocks = airlocks, claims = {}, piloted = { player }, homes = {}, size = 1, spacing = 0 },
-		closest = math.huge,
-	}
+	world.bots, world.closest = bots, math.huge
+	world.hangar = { airlocks = airlocks, claims = {}, piloted = { player }, homes = {}, size = 1, spacing = 0 }
+	-- The free dock that the next bot comes out of.
+	world.dockX = 1000
 	function world.run(seconds: number, velocity: any?)
 		local speedNow = velocity or Vector3.zero
 		player.PrimaryPart.AssemblyLinearVelocity = speedNow
@@ -177,7 +178,7 @@ local function open(speed: number, start: any): World
 	world.run(30)
 	assert(#bots == 1 and bots[1].PrimaryPart.Anchored, "The bot isn't waiting")
 	assert((bots[1].PrimaryPart.Position - airlocks[2].Position).Magnitude < 6)
-	world.closest = math.huge
+	world.closest, world.dockX = math.huge, 2000
 	return world
 end
 
@@ -217,7 +218,7 @@ assert(not world.bots[1].gone and math.abs(at(world, 1)) < 6, "A slanted pass ch
 
 -- Bots leave the airlock in front of a player's dock to them.
 world = open(60, Vector3.new(0, 0, 2000))
-world.hangar.homes = { Vector3.new(1000, 0, DOCK) }
+world.hangar.homes, world.dockX = { Vector3.new(1000, 0, DOCK) }, 1000
 world.hangar.claims = { [airlocks[2]] = 1 }
 world.run(1)
 world.hangar.claims = {}
