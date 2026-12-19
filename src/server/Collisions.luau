@@ -7,6 +7,7 @@ local Damage = require(ReplicatedStorage.Shared.Damage)
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local Passives = require(ReplicatedStorage.Shared.Passives)
+local Contact = require(script.Parent.Contact)
 local MechHealth = require(script.Parent.MechHealth)
 
 local Collisions = {}
@@ -35,10 +36,11 @@ RunService.PreSimulation:Connect(function()
 	end
 end)
 
--- How fast a part was moving along `direction`.
-local function approach(mech: Model, block: BasePart, direction: Vector3): number
+-- How fast a mech was moving along `direction` at the point where it was hit. Far out on a spinning mech that is
+-- faster than near its middle.
+local function approach(mech: Model, at: Vector3, direction: Vector3): number
 	local motion = before[mech]
-	local velocity = motion.velocity + motion.spin:Cross(block.Position - motion.position)
+	local velocity = motion.velocity + motion.spin:Cross(at - motion.position)
 	return math.clamp(velocity:Dot(direction), -TOP_SPEED, TOP_SPEED)
 end
 
@@ -103,11 +105,12 @@ local function touched(mech: Model, block: BasePart, other: BasePart)
 	otherHits[block] = now
 
 	local toward = line.Unit
+	local at = Contact.between(block.CFrame, block.Size, other.CFrame, other.Size)
 	local damage, otherDamage = Damage.clash(
 		part,
 		otherPart,
-		approach(mech, block, toward),
-		approach(otherMech, other, -toward),
+		approach(mech, at, toward),
+		approach(otherMech, at, -toward),
 		shareDealt(mech),
 		shareDealt(otherMech)
 	)

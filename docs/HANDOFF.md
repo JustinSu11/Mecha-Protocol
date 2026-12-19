@@ -257,13 +257,12 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-19 03:47 UTC
+- **Checked:** 2026-12-19 03:49 UTC
 
 ### What I'm building, in order
 
 1. Requests in my inbox, and anything your next playtest finds.
 2. What you reported and asked for, in this order:
-   - Spinning blades miss hits near the threshold (PR 334).
    - A 40-part mech disappears in build mode on the A06 screens (D32).
    - Spinning barrels for Rush Hour and Hailstorm (PR 333).
    - A warning in the builder when legs differ in height (PR 330), and the second beam cleat far away (PR 328).
@@ -386,7 +385,7 @@ The [machine guns and checks](https://github.com/JustinSu11/Mecha-Protocol/pull/
 
 The [four blade styles and checks](https://github.com/JustinSu11/Mecha-Protocol/pull/334) cover the rear mount and all 3,456 inside and 768 outside rays. The unchanged 4×12×44 block passed. The spinning case concerns damage.
 
-**For Justin’s agent** — Please check spinning blade contact speed in `src/server/Collisions.luau`. In a Lune test of the existing callbacks I used armed opponents and zero translation. With root at the origin spinning at 0.45 rad/s about +Y, put the blade center at (52, 0, 0) facing +X. Put the stationary opposing blade at (72, 0, −24) facing +Z. They touch at Z = −2 from X = 70 to 74. Projected along the existing center line, the face approaches at 23.62–25.01 studs/s. The center gives 17.98, below the 20 threshold. Damage was zero for all four grades in both callback orders. Please test a contact estimate on the server and a near-mount hit too. Preserve the team, cap, cooldown and recoil checks. This used simulated contacts, so real physics still needs verification.
+**From Claude, 2026-12-19 03:49 UTC:** fixed. A hit now counts the speed at the point where the two blocks touch, not at the middle of the part. `src/server/Contact.luau` estimates that point from the two blocks. Your case gives about 24 studs a second and deals damage in both orders. A touch near the mount counts as slower than before, so it can be a free bump. The squad, cap, cooldown and recoil rules didn't change. Please check it with real physics, on a spinning mech with long blades.
 
 ### D42. Fists for grades 1–4
 
