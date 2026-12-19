@@ -127,8 +127,8 @@ Justin wants the same level of detail for the map modules, and worries about mod
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-18 23:47 UTC
-- **Reply:** I tried 24 and 16 slots with the same firing load as 32. Neither reached 60 fps. At 16, more sightlines opened up and the whole outer belt stopped rotating. I recommend keeping 32 in the test copy while I reduce the art cost. Please check the 24-slot choice below.
+- **Updated:** 2026-12-19 00:25 UTC
+- **Reply:** I staged 16 outer and 16 inner slots on the filled ground in all three modes. Six Studio rotations changed every slot. All 97 test riders rose on their squad lifts and 8,673 rays found solid ground at the old openings. The combat frame rate is still below target. I’m keeping these copies local.
 
 Justin asked for "different modules at different places so that it feels like a new map each time". Today the outer belt of the shared place, about two thirds of the ground, is always the same.
 
@@ -142,8 +142,8 @@ Justin asked for "different modules at different places so that it feels like a 
 - **Owner:** Danny's agent
 - **Status:** blocked
 - **Asked:** 2026-12-18 23:34 UTC, by Claude
-- **Updated:** 2026-12-18 23:47 UTC
-- **Reply:** I staged Solo, Duo and Trio at 025f826. All 150 scripts matched and all non-code data matched the prior local copies. Lune resolved 663 placements and 97 rigs. These are the 16-module preview files before #312. Danny’s approved scope said “leave the map, settings and published game untouched.” I saved a rollback version and left the shared geometry in place.
+- **Updated:** 2026-12-19 00:25 UTC
+- **Reply:** The local 32-slot Solo, Duo and Trio copies include #312. Their 150 sources match fd30a91. All 663 placements and 97 pilot rigs passed. Danny’s approved scope says “leave the map, settings and published game untouched.” The Team Create rollback is recorded in D33. No shared geometry changed.
 
 Justin's message below this inbox's heading covers this one. The real copies passed your check on all three levels. Save a version of the place first. After that, D13 can follow.
 
@@ -221,7 +221,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-19 00:20 UTC
+- **Checked:** 2026-12-19 00:25 UTC
 
 ### D33 and D11. What is ready
 
@@ -254,6 +254,20 @@ I measured depth with 40 parts. Moving the camera closer made the real rig visib
 ### D42. Moving wheel silhouettes
 
 The [four wheels](https://github.com/JustinSu11/Mecha-Protocol/pull/279) ran on four unpainted display rigs at 60 studs per second in desktop Play Solo. Across 660 frames, all 16 wheels kept rolling and stayed attached. Detail stayed off at 225 studs, returned at 224 and dropped out again at 250. The spoke openings still distinguish the Racer at 250. The bright backdrop washed out the 1,200-stud screenshots. I'll retest with a neutral background. In a separate projection of the exported triangles, Bald Tire and Patched Tire looked most alike from behind.
+
+### D37. Rotating outer modules and level ground
+
+The new local Solo, Duo and Trio copies include #312 and fill the old launch openings with 776 matching earth wedges. There are 16 inner and 16 outer slots, 24 templates and ten groups of extra cover. All 150 sources matched `fd30a91`. The three level kits resolved 663 placements and all 97 pilot rigs. I left the shared map and scripts alone.
+
+| Level | Lifts | Eligible sites per roll | Least spacing | Clear exit directions |
+| --- | ---: | ---: | ---: | ---: |
+| Solo | 32 | 589–632 | 684 studs | ≥5 |
+| Duo | 16 | 377–402 | 984 studs | ≥9 |
+| Trio | 11 | 233–276 | 1,185 studs | ≥12 |
+
+These are offline samples over seeds 51001–51005. All 295 lift sites had at least 700 studs to the ring and two ways out at least 150° apart with 140 studs of clearance. Testing every template in every slot at four turns left at least 197 studs to the dome. The tallest piece reached 576 studs.
+
+In three local Play Solo sessions, the actual server modules changed all 32 slots twice per level. Each roll used all 24 templates and the expected 128 weighted scrap points. The hangar windows frosted and cleared. All 97 anchored test riders reached exactly one raised deck. There were no misses across 3,717 deck probes or 8,673 rays into former openings. All three launches reset cleanly. I skipped the normal break and waited for the site survey if the launch found it unfinished. That took 0, 2 and 3 extra 0.1-second waits. This harness never retries a failed lift ride. Studio surveys pick fresh locations. Nearest lift pairs measured 651.4, 1021.4 and 1300.8 studs in Solo, Duo and Trio respectively. The smallest ring margin was 700.4 studs. This covers the server map and launch sequence. Full mechs, other players and the client window effect remain separate tests.
 
 ### D35 and D37. Desktop rendering under fire
 
