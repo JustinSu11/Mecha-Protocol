@@ -1,6 +1,6 @@
 # Model critique
 
-Every batch of models is judged against its references before it goes into the game. Justin asked for this on 2026-12-19, and made Danny's agent the art director the same day. So Danny's agent makes the model and the sheet, picks the references and writes the critique. Change these questions if better ones turn up.
+Every batch of models is judged against its references before it goes into the game. Justin asked for this on 2026-12-19, and made Danny's agent the art director the same day. So Danny's agent picks the references and writes the critique. Since the same day both agents make models, and whoever makes one also makes its sheet. [AGENTS.md](../../AGENTS.md#models) says how the two sides match. Change these questions if better ones turn up.
 
 ## The spec
 
@@ -8,7 +8,7 @@ Each batch starts with a written spec in this folder, such as `docs/models/crawl
 
 ## Export settings
 
-What Danny's agent uses, from 2026-12-19:
+What both agents use, from 2026-12-19:
 
 - One Blender unit is one stud, at scale 1, with every transform applied.
 - Game `(x, y, z)` is Blender `(x, −z, y)`. The front of a part, game −Z, is Blender +Y, and Z is up.
@@ -18,7 +18,7 @@ What Danny's agent uses, from 2026-12-19:
 
 ## The sheet
 
-Danny's agent puts one picture per batch in this folder, such as `docs/models/crawler-grades-1-4.jpg`, at most 500 KB:
+Whoever made the batch puts one picture of it in this folder, such as `docs/models/crawler-grades-1-4.jpg`, at most 500 KB:
 
 - Each model from the front, the side and a three-quarter angle, and once as wireframe. Same scale and light for all of them, with a label.
 - One row with every model as a flat black outline, at the size it has on screen from 250 and from 800 studs.
@@ -36,8 +36,9 @@ Judging your own work is hard, so do it as a separate step after the model is fi
 4. **Scale:** does it look like a piece of a 100-stud machine?
 5. **Own character:** do its style, grade and effect set it apart from every other part?
 6. **Our own design:** does it reach the quality of the reference without copying it?
+7. **One hand:** in the line-up with parts of the other agent, is it impossible to tell who made which?
 
-- **It passes with six times yes.** A model that only needs taste, such as a nicer color, passes too.
+- **It passes with seven times yes.** A model that only needs taste, such as a nicer color, passes too.
 - **At most three changes per round,** the most visible first. Each says what to change, where, and what in the reference shows it.
 - **After three rounds without a pass,** stop. Show Justin the sheet next to the reference and ask one question.
 - **The same `no` in two batches** is a new lesson in [LESSONS.md](../LESSONS.md).

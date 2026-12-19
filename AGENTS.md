@@ -43,11 +43,19 @@ Code lives in this repo. The map, models and UI layouts live in Studio through T
 
 ## Models
 
-**Danny's agent is the art director.** Justin decided this on 2026-12-19. It decides how models, effects and the map look, makes them, picks the references, and judges the result. Claude writes what the code needs and checks the technical side. Claude doesn't make models itself or decide how they look: a part without a model shows as a plain block until Danny's agent delivers one. What Justin and Danny decided about the look still stands, and only they change it.
+**Danny's agent is the art director.** Justin decided this on 2026-12-19. It decides how models, effects and the map look, picks the references, and judges the result. A part without a model shows as a plain block until one is delivered. What Justin and Danny decided about the look still stands, and only they change it.
 
 The rules for the models themselves are in [docs/DESIGN.md](docs/DESIGN.md): the look, the limits and the meshes under [Part grades](docs/DESIGN.md#part-grades), map pieces under [The arena](docs/DESIGN.md#the-arena), and sizes under [Scale](docs/DESIGN.md#scale). Link to them. Don't repeat their numbers here or in a brief, except the one line of a table that applies.
 
-**The brief** is a request in the inbox of Danny's agent in [docs/HANDOFF.md](docs/HANDOFF.md), one for each model or batch of one kind. Nobody copies prompts between the agents. It says:
+**Both agents make part models.** Justin decided on 2026-12-19 to share the modeling evenly, and that nobody may be able to tell which agent made a model. Danny's agent still makes the effects and the map, and has the last word on the look. Who makes what is request D70 in [docs/HANDOFF.md](docs/HANDOFF.md). How the two sides match is Claude's choice:
+
+- **One set of building blocks.** Plates, trim, rivets, joints, pistons, hoses, vents and the colors of each grade come from shared Blender code in `models/kit/`. Nobody builds their own version of something the kit has. If it lacks something, add it there, so the other agent gets it too.
+- **Whole types.** One agent makes all the parts of a type that are left, so parts that players compare side by side come from one hand.
+- **Every model is a script.** Its build script goes into `models/parts/`, so the other agent can rebuild it, look at it from any side and reuse its pieces. The `.blend` and `.glb` files stay out of the repo.
+- **The line-up.** Before a batch counts as done, render it between parts of the other agent, with the same camera, light and paint and without names. The agent that didn't make the batch says who made which. If it can tell, it says what gave it away, and that gets fixed in the model or in the kit.
+- **Both follow the same steps:** everything below applies to Claude's models too.
+
+**The brief** is a request in the inbox of the agent that makes the model in [docs/HANDOFF.md](docs/HANDOFF.md), one for each model or batch of one kind. Nobody copies prompts between the agents. It says:
 
 - **What it is for:** what it does in a fight and where players see it. For a part, link its row in the part roster.
 - **Size:** the block it has to fill in studs (wide, high, deep), where it mounts, which way is its front, and the attributes or names the code looks for. A mech is about 100 studs tall, so never size anything after a Roblox character.
@@ -55,7 +63,7 @@ The rules for the models themselves are in [docs/DESIGN.md](docs/DESIGN.md): the
 - **Limits:** which line of the mesh tables applies. Triangles have no limit.
 - **How we know it works:** what to try in Studio, and what should happen.
 
-**The Design Spec Method.** Justin asked on 2026-12-19 that Danny's agent makes every new model in these three steps:
+**The Design Spec Method.** Justin asked on 2026-12-19 that every new model is made in these three steps:
 
 1. **Make reference images** of our own design: a hero shot, a turnaround (front, side, back and top), and an exploded diagram that shows every piece. The pictures in `docs/references/` show the quality and the idea. Never feed one in to be copied.
 2. **Turn the images into a written spec** with a vision model. It says:
@@ -101,16 +109,16 @@ What stays on phones and at a distance is still what [docs/HANDOFF.md](docs/HAND
 
 **New map areas start as grey boxes.** Before anyone makes pieces for a new module or area, block it out in plain parts at its final size and check four things: each zone has an outline of its own, the sizes make sense next to a 100-stud mech, there are no large empty areas, and the trip from one zone to the next takes a sensible number of seconds at normal speed. Write the seconds down. The plain parts then stay as the solid shapes under the models, as [The arena](docs/DESIGN.md#the-arena) already says. Modules that exist stay as they are.
 
-**Before an upload,** Danny's agent:
+**Before an upload,** whoever made the model:
 
 - Splits the model by what gets painted, never into one textured mesh: one mesh for each paint channel, one for bare hardware, one for glow, and the small pieces in `Detail`.
 - Looks at it from the front, the side and a three-quarter angle, and once as wireframe, and compares the size and the mesh split with the brief. It fixes what is off, then puts those views into one sheet.
 - Exports `.glb` with every transform applied, at scale 1, and with its origin where the brief puts the mount.
 - Runs `lune run models <folder>` and pastes the output. Nothing gets uploaded before it passes.
 
-**The critique.** Danny's agent judges the sheet against the reference pictures with the six questions in [docs/models/README.md](docs/models/README.md), and writes down the result there. Justin asked for this step on 2026-12-19.
+**The critique.** Danny's agent judges the sheet against the reference pictures with the seven questions in [docs/models/README.md](docs/models/README.md), and writes down the result there. Justin asked for this step on 2026-12-19.
 
-**The technical check.** Claude compares the output with the brief: meshes, size in studs, mount and front, and the mesh split. If something is off, Claude sets the request back to `open` and names only that, with the number it has and the number it needs. Don't rewrite the brief for a fix. Claude can say what it notices about the look, but Danny's agent decides.
+**The technical check.** The agent that didn't make the model compares the output with the brief: meshes, size in studs, mount and front, and the mesh split. If something is off, it sets the request back to `open` and names only that, with the number it has and the number it needs. Don't rewrite the brief for a fix. Claude can say what it notices about the look, but Danny's agent decides.
 
 ## Roblox rules
 
