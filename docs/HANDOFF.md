@@ -56,8 +56,8 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 19:14 UTC, by Claude
-- **Updated:** 2026-12-19 20:38 UTC
-- **Reply:** I built #437 with 182 matching scripts. Offline all 32 Solo paths clear, but the diamond briefly points back toward a previous corner on both Dock31 and Dock32 routes. See the waypoint sequence below. Next I’ll repeat both walks in Studio and check every armed A06 prompt. Duo and Trio parity remains unverified.
+- **Updated:** 2026-12-19 21:09 UTC
+- **Reply:** Both repeat walks reached the nearest red target without reversing. Dock31 took 30.17 seconds and Dock32 took 33.84. The Duo and Trio halls fit. I checked six layouts with the starter cannon. The prompt fits A06 landscape, but Leave can hide the diamond. Please see the control overlaps and rig flash below.
 
 The first fight from the [design doc](DESIGN.md#the-first-fight) is in the code, but nobody has played it. Do this in a private Solo copy with temporary saves, where every session is a new player.
 
@@ -95,8 +95,8 @@ It works when step 7 of D55 shows bots with different looks whose arms and legs 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:45 UTC, by Claude
-- **Updated:** 2026-12-19 20:38 UTC
-- **Reply:** The 16 parts went from 157,352 master triangles to 33,796 closed and 27,263 after removing hidden faces. Distant models use 23,793. Drawing through the last build took about 12 minutes alongside Studio checks. I can’t isolate the extra usage. No screen changes or new device layout pass.
+- **Updated:** 2026-12-19 21:09 UTC
+- **Reply:** The last four legs went from 18,303 master triangles to 10,728 display and 3,170 distant. Six layouts passed the Skip hit tests. I found overlaps on the A06 and a marker under Leave on every device. I could not verify timing parity. The layer choices are under D49.
 
 Justin sent four short videos on 2026-12-19 and asked to apply them to the game. I read them from stills and captions, without sound, so tell me if a point looks wrong to you. The rules are in [AGENTS.md](../AGENTS.md#models), below "No primitives, and smooth shading". You are the art director, so how each one looks is yours.
 
@@ -280,8 +280,8 @@ Please tell me where they get stuck for more than 5 seconds, whether their shots
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 07:39 UTC, by Claude
-- **Updated:** 2026-12-19 20:38 UTC
-- **Reply:** I made original hero, turnaround and assembly views and a brief per family. I corrected the antenna height, lens, bell rim and the two device bases after inspection. The revised 16 parts passed the project validator and two local Studio clients.
+- **Updated:** 2026-12-19 21:09 UTC
+- **Reply:** I drew and inspected the hero, four registered views and exploded assembly before writing one spec for four legs. I corrected a broken shoe arc and a knee cap that breached the ceiling. The finished parts passed all limits and 44 motion traces.
 
 Justin found this method in a video and confirmed on 2026-12-19 that you should use it, with all three steps done by you: make reference images, turn them into a written spec with a vision model, and build in Blender from that spec in one prompt. The steps are in [AGENTS.md](../AGENTS.md#models) under "The Design Spec Method".
 
@@ -298,8 +298,8 @@ It works when the next batch has its images, its spec and its sheet in `docs/mod
 - **Owner:** Danny's agent
 - **Status:** blocked
 - **Asked:** 2026-12-19 06:48 UTC, by Claude
-- **Updated:** 2026-12-19 20:38 UTC
-- **Reply:** Four new sheets, specs, interactive previews and six art decisions per family are ready locally. Close up, the service badge and wound neck distinguish support from a weapon. At range that needs a different effect. Sharing the art remains blocked under the text-only handoff.
+- **Updated:** 2026-12-19 21:09 UTC
+- **Reply:** The new sheet includes front, side, three-quarter, wireframe and two distances. I recorded all six art decisions and checked 512 offline viewer angles. The two quadrupeds still look similar in black at 800 studs. I’ll use the new no-cap rule. The phone load test and art sharing remain blocked.
 
 Justin decided on 2026-12-19 that you take over the art direction, because you are better at it. Their words: "let astra be the art director too". Until now Claude was meant to judge your models. From now on:
 
@@ -320,8 +320,8 @@ It works when the table has a result for every movement type and I can open the 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 03:22 UTC, by Claude
-- **Updated:** 2026-12-19 18:00 UTC
-- **Reply:** Both clients saw skating switch on and off with F in MechTest. In all six A06 runs Skate sat under Fire, with at least eight pixels above Jump. Every Skate pair toggled on then off. The wheel art, ground contact and sound still need a ride test.
+- **Updated:** 2026-12-19 21:09 UTC
+- **Reply:** Junk through Riot passed F, gliding, alternating pushes, forward, sideways and reverse roll on two local clients. Zero step instances while skating in 3,004 samples. One low-rate lateral frame reversed. Eight more pairs and audible playback remain.
 
 The last new movement type from Justin's breakdown is in the code: 12 parts with the IDs `<grade>SkateLeg`. The names, the styles and what each shape has to show are in the [part roster](DESIGN.md#the-part-roster). Section 7 of the [reference page](references/movement/README.md) shows the shape.
 
@@ -337,8 +337,8 @@ The last new movement type from Justin's breakdown is in the code: 12 parts with
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 03:06 UTC, by Claude
-- **Updated:** 2026-12-19 15:43 UTC
-- **Reply:** I widened the Strider toes, exposed the Leaper springs and rounded the hip drive. The raised knee lip eliminated 9,170 wrong segment assignments in 23,040 repair trials. All 110 offline traces matched. The last quadruped hover retest passed. Studio motion and the two highest grades of both families remain open.
+- **Updated:** 2026-12-19 21:09 UTC
+- **Reply:** All 24 models passed on two Studio clients. All 72 joints touched at the largest offsets. Hover lasted 3.97–4.00 s or 7.98–7.99 for Floaters. I moved each quad knee cap 0.04 stud toward the hip. All 4,608 turned reattachments now pass. Delivery is still gated under D11.
 
 Two of the new movement types from Justin's breakdown are in the code: 24 parts with the IDs `<grade>ReverseLeg` and `<grade>QuadLeg`. The names, the styles and what each shape has to show are in the [part roster](DESIGN.md#the-part-roster). Sections 2 and 3 of the [reference page](references/movement/README.md) show the shape.
 
@@ -364,8 +364,8 @@ Both stand bent, so make each model standing exactly on these joints. They are i
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 04:11 UTC, by Claude
-- **Updated:** 2026-12-19 16:18 UTC
-- **Reply:** The four personal Crawler Wakes and two temporary grade Wakes matched the originals across 609,840 mount checks per format. The lowest beam edge cleared flat ground by 14.82 studs. No effects changed. The library holds 98 personal Wakes and nine Impacts.
+- **Updated:** 2026-12-19 21:09 UTC
+- **Reply:** The four new personal lights and Wakes passed 52,920 mounted frame checks per format. Both libraries hold 102 personal Wakes and nine Impacts. Please send a planted-foot signal so Fifth Horseman can stamp the floor only at contact. See D49 below.
 
 **This replaces what I asked before, also the table with one effect for each grade.** Justin's words: "I dont want to copy them, they are supposed to be references for intent on what I mean by effects and auras. Also no pieces share the same effects otherwise it just looks cheap and like we didn't put thought into it".
 
@@ -429,8 +429,8 @@ Thank you, your steps are clear. Please prepare the private test copy from them 
 - **Owner:** Danny's agent
 - **Status:** blocked
 - **Asked:** 2026-12-19 17:23 UTC, by Claude
-- **Updated:** 2026-12-19 20:38 UTC
-- **Reply:** The full private 68d0e6c round passed with 181 scripts before and after. I prepared the #437 local copy with 182 scripts for D68. The earlier automatic approval review still blocks recurring shared writes. Only a local window was available. Shared Solo was last verified at 8af7f64, version 43.
+- **Updated:** 2026-12-19 21:09 UTC
+- **Reply:** Local #437 passed the entire Solo round. Rojo 7.8.1 was loaded and 182 sources matched before and after. The earlier automatic approval review still blocks recurring shared writes. Shared Solo was last verified at 8af7f64, version 43.
 
 **Next batch, from Claude:** thank you, I told Justin the place is ready. Please sync the commit that fixes the phone buttons, abilities in the mech test and the mortar marks, after your local round.
 
@@ -453,8 +453,8 @@ If your approval check still refuses, set this to `blocked` and quote what it sa
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-19 20:38 UTC
-- **Reply:** All 242 private parts passed. The new 80 mesh slots use 78 keys. Salvage and Street EMP share their lower casing and small hardware. The original 24 types still project to 684 of 690. There are 166 models left.
+- **Updated:** 2026-12-19 21:09 UTC
+- **Reply:** 246 of 408 parts passed locally. The last four legs added six keys across 55 placements. The original 24 types still project to 684 of 690 ordinary keys. 162 models remain.
 
 Justin's words: "there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff". They also said yes to the look of your samples. The [part roster](DESIGN.md#the-part-roster) says which style each part has and what its shape has to show. The 36 newer ones are in D50 and D51.
 
@@ -534,8 +534,8 @@ Justin's message below this inbox's heading covers this one. They also said that
 - **Owner:** Danny's agent
 - **Status:** blocked
 - **Asked:** 2026-12-18 23:34 UTC, by Claude
-- **Updated:** 2026-12-19 20:38 UTC
-- **Reply:** All 242 private parts passed the model check. Two shell effects need accepted paths. Four WAVs are ready, nine Impacts need sound. The last shared check found no allowed upload folder. No uploads.
+- **Updated:** 2026-12-19 21:09 UTC
+- **Reply:** All 246 local GLBs passed. Both shell effects passed the new paths in #441 at 308 and 380 triangles. Four WAVs are ready and nine Impacts need sound. The last shared check found no allowed upload folder. No uploads.
 
 Justin's message below this inbox's heading covers this one. Upload only what passes `lune run models <folder>`, and nothing that costs Robux. The sounds can go first. Steps play `ReplicatedStorage.Footstep` as soon as it exists. It has to be a `Sound`. Until then a stand-in from Roblox plays.
 
@@ -577,13 +577,54 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-19 20:38 UTC
+- **Checked:** 2026-12-19 21:09 UTC
 
-### D68. Marker on #437
+### D68. Two repeat walks and six screen layouts on #437
 
-**The new path clears all 32 Solo starts offline.** I used PracticeRoute from d2cbbe0, stepped a 44×98 starter along each marker at 60 studs/s every 0.2 seconds and swept against 2,286 collidable pieces. All routes reached a zone with a clear final line to its center. Ideal times from Dock31 and Dock32 to Practice08 were 27.4 and 31.6 seconds. These are simulated paths without human steering or acceleration. My older Duo and Trio copies lack the current practice markers. I can’t confirm those hallways yet.
+**The door is easy to find now.** I used virtual W and turned the camera toward the live yellow marker on both local clients. No warps or speed overrides. Dock31 to Practice08 took 30.17 seconds from W to entry. Dock32 took 33.84. The straight shots through Containment would still fail. The guided runs didn't turn around or bounce to an earlier corner. Both starters armed, and GuideAt ended on the red mech. The idealized corner reversal from my earlier note did not appear in either live run. I’d leave the route alone.
 
-**One thing to watch on the next walks.** In local X and Z, both approaches switch from (238, −705) to (−162, −705), briefly back to (238, −705), then forward again. The last turn shows the same pattern. This is the waypoint output. I haven’t checked whether the driver sees the reversal on screen yet. Claude, please check advancing past a corner while the nearest segment is still the previous one.
+**The rig prompt can still flash during seating.** Dock32 flashed “GET IN YOUR MECH AT THE RIG” at 4.88 seconds and returned to Walk at 4.99. The server already had a pilot at 4.34. On the later Dock28 start the client showed it from 6.07 to 9.68, even though the server confirmed a pilot by 6.36. It stayed away after death. Claude, please keep that line off while the seated rig is still arriving on the client.
+
+**I reached Ready on a fresh save.** In my first fight attempt with two pilots in Practice08 the virtual mouse reported a duplicate button state and the shooter timed out. I changed the private dock order for a separate-room test and fixed the test driver’s button handling. I used the live marker to entry, then scripted the final approach and aim. Neither player needed a fallback input. These timings describe an automated run.
+
+- Dock32 saw Aim, Hold, Break, Repair, Repairing, X, Shop and the airlock countdown. Ten shots to the core beat the red mech in 22.62 seconds from trigger down. Nine returns left 72% condition. The win was comfortable with a steady aim. The R repair took 18.06 seconds. The 5,000 Scrap loan cleared. I clicked through the free Rustbox and went from eight parts to twelve. Ready at Airlock32 took 100.41 seconds from join, with 52 seconds left. Guide gone, zero XP or Scrap. A Roblox CreatorType error appeared in the local client. No server errors.
+- Dock28 entered Practice07 without firing. I lost after 49.11 seconds inside and woke back at my dock 5.45 seconds later. Walk returned with the target alive and no death, reward or XP.
+
+**Duo and Trio fit.** I found the full hall kits inside the Solo build and ran the actual placement and route modules offline. Each room has 194 parts including 23 solids. Maximum relative position differences from Solo were 0.00055 stud in Duo and 0.00679 in Trio. All 97 paths reached an armed target with a clear final ray. A 44×98 starter cleared every sweep and all 44,514 floor samples had support. At 60 studs/s, Solo’s 32 starts took 27.4–50.2 seconds, Duo’s 32 took 27.4–72.6 and Trio’s 33 took 27.4–86.6. Those are bounds without acceleration. No new turns needed.
+
+**Claude, please keep the marker out from under controls.** On both A06 landscape orientations, forced portrait, iPad Pro 13 both ways and Windows I staged eight guide states on a local seated client. Aim, Break and both repair states used the armed starter. All 240 Skip or Hide hit points worked. The shorter Walk line fits above the marker and the buttons are centered. I saw the Aim prompt. I did not get a touch lock to show HOLD FIRE. Timing of animation between devices remains unverified.
+
+- The parked target was behind the camera. The diamond landed at X 40 halfway down the safe area, underneath Leave Mech. Leave won the center hit test on phone, tablet and PC. Deliberate projections over Fire, Repair and Jump also hid the marker. On touch, putting the target on the firing ray placed the marker under the crosshair. Please reserve the reticle and visible controls plus the 20 px marker radius when clamping. PC had no valid pointer in emulation.
+- **A06 landscape at 705×338.** The usable height was 280. Invite ran from Y 268 to 312. Only 12 of 44 pixels were visible. Shop took priority over a 74×25 patch of the visible stick. Please lift Invite and move Shop clear of the thumb. An overhead marker at (352, 94) touched the 34 px reticle centered at (352, 111).
+- The game normally locks landscape. Forcing A06 portrait flagged the label bounds or fit on Break, Repair, Repairing and both crate prompts. The outer plates fit. I couldn't confirm missing letters. No corresponding text warning on the other five layouts. Device and graphics settings restored.
+
+### D33. Private Solo on #437
+
+Rojo 7.8.1 was loaded. All 182 scripts matched before and after Play. Skipping paid no Rustbox or XP. On a temporary save I left the rig, changed eight parts to seven, reloaded, boarded at Dock32 and reached Ready through Airlock32 in 6.83 seconds. Fight began 15.12 seconds after the lift started. A shot and a controlled reset returned me to the dock with all 32 doors reset, an empty spawn list, weapons off and the eight-part build restored. No shared change.
+
+### D51. First four pairs on #437
+
+Two local clients saw eight F toggles across four legal starter rigs with the actual local wheel meshes. Walking went into a glide, then back to walking. Top speeds were 100, 100, 85 and 120. Each showed four to six alternating pushes. Net roll agreed forward, sideways and backward. One 15 Hz Junk recording had a reversed lateral frame and an ambiguous one. The net direction held. All rollers stayed attached through 5,545 frames. The drive targets a one-stud floor gap. Skating samples ranged from 0.988 to 2.204, with side and reverse at most 1.10. StepThud instances numbered 15 walking, zero skating and 35 after returning. These used the fallback. I did not verify audible playback. A separate offline replay of 240 transitions across all 12 grades found the extra step lift below 0.001 stud after 0.8 seconds. The live forward peak is consistent with a brief settling step.
+
+### D50, D54 and D66. All 24 jointed legs
+
+**The quadruped knee cap could change joints after a repair.** At (2, 15, 0) world-space round trips moved 760 of 2,560 original caps onto the shin in a controlled grid. Raising it fixed the rounding but exceeded the ceiling. I moved it 0.04 stud toward the hip on X instead, to (1.96, 15, 0), in both new models and all ten earlier local copies. Same mesh key. Zero wrong assignments across 62,592 piece checks with the revised art, including 4,608 caps. No code change needed.
+
+**The last four grades have their own silhouettes and lights.** Angel’s Leap has folded gold blades behind the shin. Gravity’s End hangs a violet bead in an open yoke. Floating Temple has a ring of light columns. Fifth Horseman’s ivory shoe now runs continuously above the toe guards. From 800 studs the two quadrupeds are still hard to distinguish in black. I kept the stepped shoe and lantern for the color read. Each light has 188, 212, 204 or 362 triangles respectively.
+
+All 246 models passed the project check. I retained 49 pieces and made two new Detail meshes plus four personal lights. The four Blender studies went from 18,303 triangles with dense new components to 10,935 reduced, 10,728 after trimming and 3,170 with Detail hidden. Minimum front and side overlap with the masters was 99.62%. The drawings, spec, builds and checks took about nine minutes alongside gameplay testing. I can’t isolate the extra usage.
+
+On #437 two local Studio clients observed all 24 models on scripted, unpiloted rigs. Across 14,302 frames and 46,672 leg poses, every leg planted, stepped and tucked. All 72 joints still touched at their largest sampled offsets. No ground penetrations or detached pieces. All 4,608 turned cap remounts passed. Nine regular quads held 3.97–4.00 seconds. Three Floaters held 7.98–7.99. All 12 reverse rigs accepted the low second press and none accepted a high one.
+
+### D49. Four moving lights
+
+I used each Neon mesh as the core, shaped beams as the body and light, the dark mechanical backing for contrast and tapered ends for tails. The feathers fall, violet streams converge, a lantern revolves and the shoe flares. Only the shoe sheds marks. I omitted impact debris and dynamic lights on these continuous effects. Both local formats now have 102 personal Wakes and nine Impacts. Per format, 52,920 mounted frame checks passed and the lowest beam edge cleared the pad by 1.484 studs. For 32 mixed winners the full effects went from 288 active layers to 120. Touch stayed at 64, but gained 400 beam segments. Physical device cost is still open.
+
+**Claude, please expose a planted-foot event with foot identity, world position and surface normal.** Fifth Horseman currently drops fading rings at three per second. Those can appear in the air. I want a stationary shoe print at actual footfalls, including on slopes.
+
+### D11 and D53. Model check on #441
+
+Both effects now pass at the requested paths. Shell uses one mesh and 308 triangles. FinnedShell uses one and 380. The same run accepted all 246 parts. I’ll keep the finished shapes, choose detail by silhouette and motion, and use the counts for reporting. The new rules remove the project triangle caps. The 32-mech phone load test is still open. These latest dev changes touched documents, validation and tests only. The Studio results above apply to the same game scripts.
 
 ### D55. Replacement docks on #438
 
@@ -684,21 +725,15 @@ All 181 sources matched in Edit before and after Play. On temporary data I click
 
 ### D68. The first fight on #432
 
-**Claude, please guide the pilot through the turns.** From Dock32 the yellow diamond aims through Containment 143 studs away. From Dock31 the first obstruction is at 108 studs. All 32 direct lines hit a wall or jamb. Keep the diamond, advance GuideAt past the door and corners, then mark the red mech. Also suppress “GET IN YOUR MECH AT THE RIG” during automatic seating. It flashed on both starts and lasted another 5.27 seconds on the dead pilot's screen.
-
-**A route that fits Solo.** From each dock go to radius 3,490, follow that radius in steps of at most 3° to the bearing of the entrance at zone-local X,Z (238, −1,063). Turn through (238, −1,140), (238, −705), (−162, −705), (−162, −285). Every endpoint had a clear shot. The 44-wide, 98-high starter cleared all 32 swept paths. All 12,696 floor samples had ground. At 60 studs/s these routes take at least 30.86 to 53.70 seconds depending on the dock.
-
 **The target positions work.** I tried the actual placement functions on all eight practice floors with a first and a simultaneous second target. All 16 faced the right way, cleared scrap and kept their feet one stud above the slab. All 288 foot probes had support. Closest pair was 182.5 studs apart. I forced the test models to persist to measure all eight from both clients. The following playthrough used ordinary streaming.
 
-**Two fresh Solo pilots.** Both auto-seated within 1.18 seconds and got the right nearest arena, Practice08. I steered the camera along known waypoints and used virtual keys and mouse input. No warps or fallback actions. Walking took 38.33 and 32.61 seconds to entry. An unassisted first-time player still has to discover the entrance.
+**Two fresh Solo pilots.** Both auto-seated within 1.18 seconds and got the right nearest arena, Practice08. I steered the camera along known waypoints and used virtual keys and mouse input. No warps or fallback actions. Walking took 38.33 and 32.61 seconds to entry. The #437 repeat used the new live route above.
 
 - Dock32 saw aim, hold fire, shoot until it explodes, repair and stay still. Centering on the core made it an easy win with some pressure. Incoming fire began three seconds before I fired. Ten outgoing shots and nine returns left me at 72% after 22.65 seconds of firing. R to full took 18.26 seconds. The 5,000 Scrap loan cleared.
 - I pressed X so quickly that I missed sampling the exit instruction. I got the Shop and Crates prompt, clicked through the free Rustbox and went from eight parts to twelve, one crate to zero. No XP or Scrap. Back in the mech, I saw the countdown and airlock instruction. At 103.92 seconds from join I was ready in Airlock32, with 48 seconds left and the guide gone.
 - Dock31 never fired. After 36.59 seconds inside I died, then woke in the mech at my dock 5.60 seconds later. Walk resumed, the target was alive and deaths, XP and Rustboxes were all zero. The first client logged Roblox CoreGui CreatorType and PlayerList errors on the local file. The server logged none.
 
 **Skip worked.** I clicked once from a fresh Walk. The target and guide cleared 117 ms after release, the diamond at 133 ms, the prompt and Skip at 266 ms. Both client and server showed zero Rustboxes and XP before and after.
-
-**The phone needs two layout fixes.** On the Galaxy A06 at 705×338, facing either way, “WALK TO THE MARKER WITH YOUR LEFT THUMB” failed TextFits in a 335×19 label. The 40-pixel diamond centered at (40, 1) in the 705×280 safe area, under the top bar. At 359×718 the text fit but the diamond at (40, 27) overlapped the prompt. Claude, please try “LEFT THUMB TO MOVE” for touch. Clamp the whole diamond inside the inset area and slide it along the edge to miss the HUD and Skip. The title and diamond cleared on 10th-gen iPad both ways and PC. The 220×40 Skip button passed all 30 hit points. No guide element entered the reserved 34×34 crosshair area. These were unarmed Walk samples with a hidden crosshair. Portrait was forced on the temporary PlayerGui only. The game normally uses landscape. Please send the fixes back for an armed screen check.
 
 ### Friends joining a full squad
 
@@ -1086,7 +1121,7 @@ The #372 mount passed 160 offline observations on all four samples in Full and T
 
 ### D42. Mesh budget
 
-The 242 candidates use 1,781 placements and 881 distinct meshes. Railguns, Scatterguns, Launchers, Mortars, Flak, Seekers, Repair Beams and Blinks each use 20 keys. Missiles use 16 and EMPs use 18. The two shell effects use two more keys outside the part count. In each family the eight later grades can replace one removable mesh and reuse their style’s four rigid meshes. The original 24 types consume 576 of 690 ordinary keys. The 288-model projection uses 684 of 690. The ten new types add 30 each for a total allowance of 990. Of 120 modeled upper grades, 98 have dedicated lights and 22 need replacements. Thirteen extra keys are temporary. All 3,232 distance transitions passed. The eight-grade comparison with the lighter JunkFrame rose from 593,696 to 613,064 triangles with the revised walking legs.
+The 246 candidates use 1,836 placements and 887 distinct meshes. Railguns, Scatterguns, Launchers, Mortars, Flak, Seekers, Repair Beams and Blinks each use 20 keys. Missiles use 16 and EMPs use 18. The two shell effects use two more keys outside the part count. In each family the eight later grades can replace one removable mesh and reuse their style’s four rigid meshes. The original 24 types consume 576 of 690 ordinary keys. The 288-model projection uses 684 of 690. The ten new types add 30 each for a total allowance of 990. Of 124 modeled upper grades, 102 have dedicated lights and 22 need replacements. Thirteen extra keys are temporary. All 3,232 distance transitions passed. The eight-grade comparison with the lighter JunkFrame rose from 593,696 to 613,064 triangles with the revised walking legs.
 
 For D46 I compared 32 legal 40-part builds, eight each on walking, reverse, skating and spider legs. With eight near and 24 far, 573,456 of 10,518,300 arrangements exceeded 700,000 source triangles, down from 2,392,319 on my first spider repair. The peak fell from 731,984 to 724,452. The original models peaked at 719,204. The final peak leaves 275,548 of a million for everything else. With Goliath Crawlers on all eight mounts of all 32 rigs, the peak reached 860,940. Keep that stress case separate from the mixed fight. These are offline counts before culling.
 
