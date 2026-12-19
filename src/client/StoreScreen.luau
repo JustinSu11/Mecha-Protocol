@@ -37,6 +37,11 @@ local function price(id: string): string?
 	return if robux then `{UiText.number(robux)} ROBUX` else nil
 end
 
+-- What a part says while it has no price.
+local function unsold(id: string): string
+	return if Parts.list[id].grade > Products.HIGHEST_PART_GRADE then "ONLY FROM CRATES" else "COMING SOON"
+end
+
 function StoreScreen.start()
 	local player = Players.LocalPlayer
 	local trade = assert(ReplicatedStorage:WaitForChild("TradePart", math.huge))
@@ -102,7 +107,7 @@ function StoreScreen.start()
 			end
 			info.Text = table.concat(lines, "\n")
 			local cost = price(id)
-			buyButton.Text = if cost then `BUY FOR {cost}` else "COMING SOON"
+			buyButton.Text = if cost then `BUY FOR {cost}` else unsold(id)
 			sellButton.Text = `SELL A SPARE FOR {UiText.number(PartPrices.sell(id) or 0)} SCRAP`
 			PartPreview.part(view, id)
 		end
@@ -148,7 +153,7 @@ function StoreScreen.start()
 			card.name.Text = string.upper(listed.name)
 			-- In capitals, so the CPU reads as "CPU".
 			card.detail.Text = string.upper(`{listed.kind}, Power {listed.power}`)
-			card.price.Text = price(cardId) or UiText.colored("COMING SOON", Ui.colors.dim:ToHex())
+			card.price.Text = price(cardId) or UiText.colored(unsold(cardId), Ui.colors.dim:ToHex())
 		end
 		local crates = 0
 		for crate in Crates.list do

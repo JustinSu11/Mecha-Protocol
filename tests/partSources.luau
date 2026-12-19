@@ -14,9 +14,9 @@ for id, part in Parts.list do
 end
 
 -- A part with a Robux product says so. This product is only for this test.
-assert(not string.find(PartSources.describe("GodCannon", 1), "Robux", 1, true))
-Products.list[901] = { kind = "Part", id = "GodCannon", count = 1 }
-assert(PartSources.describe("GodCannon", 1) == "crates or fusing or Robux in the shop")
+assert(not string.find(PartSources.describe("ExtinctionCannon", 1), "Robux", 1, true))
+Products.list[901] = { kind = "Part", id = "ExtinctionCannon", count = 1 }
+assert(PartSources.describe("ExtinctionCannon", 1) == "crates or fusing or Robux in the shop")
 Products.list[901] = nil
 
 -- Only the copies past what the player owns are missing.

@@ -16,13 +16,14 @@ for id, product in Products.list do
 	else
 		local part = Parts.list[product.id]
 		assert(part and part.grade >= 7, `Product {id} isn't a part that costs Robux`)
+		assert(part.grade <= Products.HIGHEST_PART_GRADE, `Product {id} sells a part that only comes from crates`)
 	end
 end
 
 -- The shop lists the ways to buy a crate from the smallest to the largest. These products are only for this test.
 Products.list[901] = { kind = "Crate", id = "Kingpin", count = 10 }
 Products.list[902] = { kind = "Crate", id = "Kingpin", count = 1 }
-Products.list[903] = { kind = "Part", id = "GodCannon", count = 1 }
+Products.list[903] = { kind = "Part", id = "ExtinctionCannon", count = 1 }
 local offers = Products.offers("Crate", "Kingpin")
 assert(#offers >= 2 and offers[1].count == 1 and offers[#offers].count == 10)
 assert(#Products.offers("Part", "Kingpin") == 0)

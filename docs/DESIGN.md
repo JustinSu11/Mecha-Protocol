@@ -661,7 +661,7 @@ Every type of part can be earned by playing, up to Cataclysm-Grade (9). The top 
 | Match rewards  | Scrap every match, plus the Scrap you looted and still hold at the end, plus a chance at a part | Nothing           |
 | Achievements   | A specific part for a feat, such as 100 ram kills                                               | Nothing           |
 | Free crates | Mostly parts up to grade 6. Grade 7 and up is very rare. See [Crates](#crates) | Earned by playing. All but the Doomsday Crate can also be bought with Scrap |
-| Store | A specific part of your choice. See [Store](#store) | Scrap for grades 1 to 6, Robux for grades 7 to 12 |
+| Store | A specific part of your choice. See [Store](#store) | Scrap for grades 1 to 6, Robux for grades 7 to 10 |
 | Paid crates | Random parts of grade 8 to 12, including paid-only ones | Robux |
 
 - **One earned currency:** Scrap. It comes from match rewards, from looting the arena and from selling spare parts, and it buys specific parts of grade 1 to 6 in the store, and every free crate except the Doomsday Crate.
@@ -1003,9 +1003,9 @@ Each crate holds one main part, rolled from the table, and three structure parts
 - When the rolled part has a paid-only version, there is a 50% chance to get that version.
 - **Guarantee:** at least every 30th Kingpin Crate holds a Forbidden part. The odds stay the same until then, and the crate screen shows the counter and the rule before purchase.
 - The odds screen lists every item with its exact odds, including the structure parts.
-- **Restricted players can't open paid crates.** They can buy the same parts directly in the [Store](#store) instead.
+- **Restricted players can't open paid crates.** They can buy parts up to grade 10 directly in the [Store](#store) instead. Grades 11 and 12 only reach them through Doomsday Crates and fusing.
 - There is no limit on how many paid crates a player can buy.
-- Robux grades are never sold for Scrap or given on the level track. Besides crates and the store, only fusing reaches them.
+- Robux grades are never sold for Scrap or given on the level track. Besides crates, and the store for grade 10, only fusing reaches them.
 
 **The reroll upgrade**
 
@@ -1066,14 +1066,20 @@ When the crates exist in code, keep the odds in one table and add a test to `lun
 - **A part's page:** a card opens a page with the part turning slowly in a big 3D view, what it does, and a bar for each of its numbers. A bar is measured against the best part in the game for that number, so a longer bar is always better.
 - **Deals:** a Black Market card has a yellow tag with the discount and the old price struck through. A bought one says SOLD.
 - **Crates:** a crate's card shows the best grade it can hold and how many the player has to open. Its page has the crate in 3D, the kind of part to ask for, the buttons to open it, the chance of each grade as bars, then the exact chance of every part, and the button to buy it after all of those.
-- **Parts of grade 7 to 12:** the Parts tab lists them like the others, with their price in Robux. A part without a product says COMING SOON. Each part has a product of its own, so a purchase always says which part it was for.
+- **Parts of grade 7 and up:** the Parts tab lists them like the others. Grades 7 to 10 show their price in Robux, or COMING SOON without a product. Grades 11 and 12 say ONLY FROM CRATES. Each part has a product of its own, so a purchase always says which part it was for.
 - **Placeholders:** the five Robux deals of the Black Market are locked cards that say COMING SOON, and so are the two Robux crates until their products exist. After that a crate's page sells it in up to three sizes, below all the odds, at the price Roblox reports. The Robux crates don't show for players where paid random items are restricted. A part or crate without a model yet shows as a plain block.
 
 - The button shows in the hangar and the practice arenas. It is hidden during a match, from the moment the hangar door shuts.
 - The player's Scrap shows at the top of every tab.
 - The window has to work on a phone.
 
-**Scrap buys grades 1 to 6. Grades 7 to 12 cost Robux.** A player who wants one specific part of grade 7 or higher pays Robux for it. For grades 8 to 12 the price follows the crate odds, so a part with a 5% chance costs about 20 crates.
+**Scrap buys grades 1 to 6. Grades 7 to 10 cost Robux.** A player who wants one specific part of grade 7 to 10 pays Robux for it. For grades 8 to 10 the price follows the crate odds, so a part with a 16% chance costs about 6 crates.
+
+**A part that would cost more than 799 Robux is never sold on its own.** Justin said so on 2026-12-19, about a Forbidden part at about 3,000 Robux: "If thats the case than it should only be available from crates". How Claude applies it, at a suggested 149 Robux for a Kingpin Crate:
+
+- A Forbidden part would cost about 2,980 Robux and a God part about 880, so both grades only come from crates. If the Kingpin Crate ends up cheaper than about 135, a God part falls under 799 and this needs another look.
+- Fusing still reaches both, because it isn't a sale.
+- The Black Market doesn't sell them either, not even at a discount.
 
 | Grade | Price in Scrap | Decent fights |
 | --- | --- | --- |
@@ -1093,10 +1099,10 @@ When the crates exist in code, keep the odds in one table and add a test to `lun
 | Slots | Grades | Price |
 | --- | --- | --- |
 | 5 | 1 to 6 | Scrap |
-| 5 | 7 to 12 | Robux |
+| 5 | 7 to 10 | Robux |
 
 - The stock is the same for every player and changes at 00:00 UTC. The tab shows a countdown.
-- Each part shows its normal price and today's price. The discount is always real, so a price is never raised first to make a sale look bigger. The suggested discount is 20% to 40% for grades 1 to 9. **Grades 10 to 12 are never more than 30% off.**
+- Each part shows its normal price and today's price. The discount is always real, so a price is never raised first to make a sale look bigger. The suggested discount is 20% to 40% for grades 1 to 9. **Grade 10 is never more than 30% off.**
 - **Each player can buy each listed part only once per refresh.** The server remembers what a player bought until the stock changes, so rejoining or switching servers doesn't reset it.
 - Players can't pay to refresh the stock. Roblox counts a paid shop refresh as a paid random item.
 - The server picks the stock and checks every price and purchase.
@@ -1119,7 +1125,7 @@ The 5% and 55% figures are starting guesses to tune in playtests. When part stat
 | Robux item            | Kind            | What the player gets                                                                                  |
 | --------------------- | --------------- | ----------------------------------------------------------------------------------------------------- |
 | Contraband and Kingpin Crates | Random | A part of grade 8 to 12, sometimes its paid-only version, plus structure parts. See [Crates](#crates) |
-| Parts of grade 7 to 12 | Direct purchase | A chosen part, in the store or at a discount in the Black Market. See [Store](#store) |
+| Parts of grade 7 to 10 | Direct purchase | A chosen part, in the store or at a discount in the Black Market. See [Store](#store) |
 | Palettes and finishes | Direct purchase | More colors and materials for painting                                                                |
 | XP or Scrap booster   | Direct purchase | More XP or Scrap from normal match rewards for a set time. It never affects Scrap looted in the arena |
 | Reroll upgrade | Permanent, affects random items | Reroll up to 3 crate openings a day. See [Crates](#crates) |
@@ -1272,7 +1278,7 @@ Power brackets come right after the MVP and before the game opens to the public.
 
 Everything that was left for after the MVP is in the code too: the spectator area, the elevator, the build archive and leaderboard, achievements, the Scrap store, free crates, fusing, finishes and the Black Market with its Scrap deals. The boxes above stay open until a person has playtested each milestone in Studio.
 
-**Still to build:** everything that costs Robux. The cards are there as placeholders, and the code for the two Robux crates and for parts of grade 7 to 12 is ready, but none of them has a price or a product in the Creator Dashboard yet. The Robux deals of the Black Market, the reroll upgrade, boosters and paid-only parts aren't built. The paid crates come last, once the free economy feels fair, and they ship with the odds screen and the restricted-player check from day one.
+**Still to build:** everything that costs Robux. The cards are there as placeholders, and the code for the two Robux crates and for parts of grade 7 to 10 is ready, but none of them has a price or a product in the Creator Dashboard yet. The Robux deals of the Black Market, the reroll upgrade, boosters and paid-only parts aren't built. The paid crates come last, once the free economy feels fair, and they ship with the odds screen and the restricted-player check from day one.
 
 **Still to do in Studio:** the finished models, effects, sounds and map modules, the Duo and Trio places, a test of real saving, and frame times with 32 mechs on a computer and on a phone. [HANDOFF.md](HANDOFF.md) tracks them.
 
