@@ -119,7 +119,7 @@ local function startRotor(block: BasePart)
 		-- They slowed down while the gun was silent, also if nobody saw it.
 		local now = os.clock()
 		if now - rotor.shotAt > STILL_FIRING then
-			rotor.speed = Reload.spin(rotor.speed, now - rotor.turnedAt, now - rotor.shotAt, STILL_FIRING)
+			rotor.speed = Reload.turning(rotor.speed, now - rotor.turnedAt, now - rotor.shotAt, STILL_FIRING)
 			rotor.turnedAt = now
 		end
 		rotor.shotAt = now
@@ -136,7 +136,7 @@ local function turnRotor(block: BasePart, rotor: Rotor)
 	local now = os.clock()
 	local seconds = now - rotor.turnedAt
 	rotor.turnedAt = now
-	rotor.speed = Reload.spin(rotor.speed, seconds, now - rotor.shotAt, STILL_FIRING)
+	rotor.speed = Reload.turning(rotor.speed, seconds, now - rotor.shotAt, STILL_FIRING)
 	if rotor.speed == 0 then
 		rotor.leaving:Disconnect()
 		rotors[block] = nil

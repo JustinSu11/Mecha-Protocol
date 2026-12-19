@@ -23,7 +23,7 @@ end
 
 -- How fast barrels turn now that were last turned `sinceTurned` seconds ago, when their last shot was `sinceShot`
 -- seconds ago. A gun goes on for `still` seconds after a shot, so they may have sped up first and then slowed down.
-function Reload.spin(speed: number, sinceTurned: number, sinceShot: number, still: number): number
+function Reload.turning(speed: number, sinceTurned: number, sinceShot: number, still: number): number
 	local silent = math.clamp(sinceShot - still, 0, sinceTurned)
 	return Reload.wind(Reload.wind(speed, true, sinceTurned - silent), false, silent)
 end

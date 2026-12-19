@@ -38,11 +38,11 @@ assert(turning > 0.99 and turning <= 1, `The barrels turn at {turning} of their 
 assert(Reload.wind(turning, false, 1) < 0.51 and Reload.wind(turning, false, 5) == 0)
 
 -- A gun that was silent and out of view for 5 seconds starts from a stop, and one that keeps firing doesn't slow down.
-assert(Reload.spin(1, 5.012, 5.012, 0.4) == 0)
-assert(math.abs(Reload.spin(0.5, 0.1, 0.19, 0.4) - 0.55) < 1e-6)
-assert(math.abs(Reload.spin(0.5, 0.1, 3, 0.4) - 0.45) < 1e-6)
+assert(Reload.turning(1, 5.012, 5.012, 0.4) == 0)
+assert(math.abs(Reload.turning(0.5, 0.1, 0.19, 0.4) - 0.55) < 1e-6)
+assert(math.abs(Reload.turning(0.5, 0.1, 3, 0.4) - 0.45) < 1e-6)
 -- Three shots, and then out of view for 0.8 seconds: it was still speeding up when it left.
-local partly = Reload.spin(0.3, 0.795, 0.998, 0.4) * 22
+local partly = Reload.turning(0.3, 0.795, 0.998, 0.4) * 22
 assert(math.abs(partly - 2.19) < 0.01, `The barrels came back at {partly} radians a second`)
 
 -- Overclock takes 5% off the whole time between two shots, charge included.
