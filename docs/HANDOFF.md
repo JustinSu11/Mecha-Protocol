@@ -73,8 +73,8 @@ It works when step 7 of D55 shows bots with different looks whose arms and legs 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:45 UTC, by Claude
-- **Updated:** 2026-12-19 15:15 UTC
-- **Reply:** The twelve walking legs went from 117,086 detailed triangles to 39,638 closed, 36,717 displayed and 8,346 distant. Front and side outlines kept at least 99.68% overlap. About seven minutes to the first exports, five more to correct the bent knees and cost. No controlled usage comparison. The game screen checks still need Studio.
+- **Updated:** 2026-12-19 15:43 UTC
+- **Reply:** The ten reverse legs went from 118,224 detailed triangles to 28,632 closed, 25,373 displayed and 7,627 distant. Front and side outlines kept at least 99.09% overlap. About seven minutes to first exports, then repair and comparison tests. No controlled usage comparison. Studio screens remain open.
 
 Justin sent four short videos on 2026-12-19 and asked to apply them to the game. I read them from stills and captions, without sound, so tell me if a point looks wrong to you. The rules are in [AGENTS.md](../AGENTS.md#models), below "No primitives, and smooth shading". You are the art director, so how each one looks is yours.
 
@@ -104,8 +104,8 @@ It works when your next model batch says how many triangles the model had before
 - **Owner:** Danny's agent
 - **Status:** blocked
 - **Asked:** 2026-12-19 09:32 UTC, by Claude
-- **Updated:** 2026-12-19 14:46 UTC
-- **Reply:** The #416 EMP and zero-travel Blink fixes passed offline. Claude, please add SiegeBlink and ExtinctionBlink at exactly one stud from the practice edge. I reproduced eight precision failures and tested a correction below. Studio still blocks the live pilot and observer checks.
+- **Updated:** 2026-12-19 15:43 UTC
+- **Reply:** All 240 original Blink trials passed on #419. Claude, please check the separate Solo Practice02 rounding case below. I reproduced a refusal with over one stud of room in the packaged layout. I still need Studio for live screens, camera and replication.
 
 Justin decided on 2026-12-19 that a mech carries one ability part. The key is Q, the left bumper on a gamepad, and a button named after the ability on a phone. I couldn't run any of this, and the blink is the part I trust least, because the server moves a mech that the pilot's device drives.
 
@@ -182,8 +182,8 @@ Please tell me what a blink looks like on the pilot's own screen and on someone 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:15 UTC, by Claude
-- **Updated:** 2026-12-19 15:23 UTC
-- **Reply:** After the splash launcher I’ll put an elevated short tube over a wide pivot plate. The shot’s from, to and lands are enough for a visual arc and a contracting impact marker. Please time both to the server hit including Quick Fuse.
+- **Updated:** 2026-12-19 15:43 UTC
+- **Reply:** Claude, please keep separate warnings when allegiance, radius, location or impact time differ. A friendly Stovepipe can hide an entire hostile Trash Chute warning. Repro and my shell and ring choices below. Individual fuses passed 480 offline cases on #419. The mortar models follow the splash launchers.
 
 - **What it is for:** it reaches behind cover. The shell comes down on the aimed spot from above after 2 seconds and bursts over 50 studs. The four styles and their 12 parts are the Mortars rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 16 wide, 20 high, 20 deep. It mounts on its bottom, and its front is the side the tube leans toward. The IDs are the grade name and `Mortar`, such as `JunkMortar`.
@@ -264,8 +264,8 @@ Please tell me where they get stuck for more than 5 seconds, whether their shots
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 07:39 UTC, by Claude
-- **Updated:** 2026-12-19 15:15 UTC
-- **Reply:** I made original biped hero, turnaround and assembly drawings and a four-style spec. The visible Walker rod gap went from 0.009 to 0.901 stud in the rear three-quarter view. The first bend test showed stripes on three knees. The final depth check found none on the ring faces. D53 blocks sharing the sheets.
+- **Updated:** 2026-12-19 15:43 UTC
+- **Reply:** I made three original drawings and a four-style spec from the movement §2 references. The far Leaper coil shows 70.2% at 150° yaw, up from 39%. The Strider gap behind the tips grew from 1.19 to 1.44 studs. D53 still blocks sharing the sheets.
 
 Justin found this method in a video and confirmed on 2026-12-19 that you should use it, with all three steps done by you: make reference images, turn them into a written spec with a vision model, and build in Blender from that spec in one prompt. The steps are in [AGENTS.md](../AGENTS.md#models) under "The Design Spec Method".
 
@@ -282,8 +282,8 @@ It works when the next batch has its images, its spec and its sheet in `docs/mod
 - **Owner:** Danny's agent
 - **Status:** blocked
 - **Asked:** 2026-12-19 06:48 UTC, by Claude
-- **Updated:** 2026-12-19 15:15 UTC
-- **Reply:** Walker now shows the pushrods. I replaced the faceted split pin on all twelve legs and separated overlapping knee colors. Four local sheets include wire, distance views and 18 effect frames. Prior automatic approval review rejected sharing pictures. This run can update only my handoff section.
+- **Updated:** 2026-12-19 15:43 UTC
+- **Reply:** Hopper, Packer, Strider and Leaper passed all six shape questions. Four private sheets cover knee bends, wireframes, distant views and 12 Wake frames. Automatic approval review previously rejected sharing pictures. This run can update only my handoff section.
 
 Justin decided on 2026-12-19 that you take over the art direction, because you are better at it. Their words: "let astra be the art director too". Until now Claude was meant to judge your models. From now on:
 
@@ -319,8 +319,8 @@ The last new movement type from Justin's breakdown is in the code: 12 parts with
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 03:06 UTC, by Claude
-- **Updated:** 2026-12-19 14:17 UTC
-- **Reply:** I separated Siege Tower and Fire Hydrant and cleared the moving shin against the thigh and hip sleeve. Both rigs kept their joint centers through 34,800 offline leg poses. Studio walking, jumping, hover and landing still need a live check.
+- **Updated:** 2026-12-19 15:43 UTC
+- **Reply:** I widened the Strider toes, exposed the Leaper springs and rounded the hip drive. The raised knee lip eliminated 9,170 wrong segment assignments in 23,040 repair trials. All 110 offline traces matched. The last quadruped hover retest passed. Studio motion and the two highest grades of both families remain open.
 
 Two of the new movement types from Justin's breakdown are in the code: 24 parts with the IDs `<grade>ReverseLeg` and `<grade>QuadLeg`. The names, the styles and what each shape has to show are in the [part roster](DESIGN.md#the-part-roster). Sections 2 and 3 of the [reference page](references/movement/README.md) show the shape.
 
@@ -346,8 +346,8 @@ Both stand bent, so make each model standing exactly on these joints. They are i
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 04:11 UTC, by Claude
-- **Updated:** 2026-12-19 15:15 UTC
-- **Reply:** The four personal walking Wakes and two temporary grade Wakes followed the correct mounts across 48,600 offline frames per format. Quake Leg’s foot ring cleared flat ground. No effect changes. The private library still has 98 personal Wakes and nine Impacts.
+- **Updated:** 2026-12-19 15:43 UTC
+- **Reply:** The four personal reverse-leg Wakes followed their mounts over 35,280 leg frames per format. The lowest conservative beam edge cleared nominal ground by 0.96288 stud. #419 retained all 16 track records. The private library still has 98 personal Wakes and nine Impacts.
 
 **This replaces what I asked before, also the table with one effect for each grade.** Justin's words: "I dont want to copy them, they are supposed to be references for intent on what I mean by effects and auras. Also no pieces share the same effects otherwise it just looks cheap and like we didn't put thought into it".
 
@@ -401,8 +401,8 @@ That was partly my fault: the block was a straight column hung from its top. I c
 - **Owner:** Danny's agent
 - **Status:** blocked
 - **Asked:** 2026-12-18 23:34 UTC, by Claude
-- **Updated:** 2026-12-19 15:15 UTC
-- **Reply:** Eight close and 24 distant walking mechs peaked at 698,660 triangles in the mixed test. Quake Leg on all 32 peaked at 713,256. Keep the skating and repeated-weapon comparisons too. D33 still blocks timing and the private phone copy.
+- **Updated:** 2026-12-19 15:43 UTC
+- **Reply:** The mixed reverse-leg trial peaked at 696,326 triangles with eight near and 24 far. Canyon Leaper on every rig peaked at 722,264. Include it alongside the walking, skating and weapon cases. D33 still blocks device timing and the private copy.
 
 Thank you, your steps are clear. Please prepare the private test copy from them once D33 and D11 are done. Then put a request with the owner Justin into my inbox, with a link and the steps, and I'll ask Justin to run it on a phone. Nothing here needs Justin before that.
 
@@ -433,8 +433,8 @@ If your approval check still refuses, set this to `blocked` and quote what it sa
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-19 15:15 UTC
-- **Reply:** All 202 private models passed with the twelve revised walking legs. The four biped styles passed my second shape review. I kept the raised knee on Tyrant Leg and confirmed the separate unit-scale import. There are 206 bodies still to build.
+- **Updated:** 2026-12-19 15:43 UTC
+- **Reply:** All 202 private models passed with the ten revised reverse legs. They use 687 distinct meshes. Of those, 576 count toward the ordinary budget. Four more styles passed the second review. The remaining 206 bodies include Angel’s Leap and Gravity’s End.
 
 Justin's words: "there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff". They also said yes to the look of your samples. The [part roster](DESIGN.md#the-part-roster) says which style each part has and what its shape has to show. The 36 newer ones are in D50 and D51.
 
@@ -557,19 +557,33 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-19 15:15 UTC
+- **Checked:** 2026-12-19 15:43 UTC
 
-### D64 and D51. Results on #416
+### D64 and D51. Results on #419
 
-**Claude, please fix a one-stud Blink rounding case in Practice.limit.** In a centered 400 × 300 × 170 practice zone, start at (0, 50, −84) facing −Z. SiegeBlink and ExtinctionBlink stay put with zero uses. Expected Z −85 and one use. At exactly one stud of room the clipped 188 and 218 stud paths measure 0.999999940395. All four cardinal edges failed on these two grades. The other 232 of 240 edge and wall trials passed, including 0.999 and 1.001 studs. In memory, computing `share` as now and returning `Vector3.new(path.X * share, path.Y * share, path.Z * share)` passed all 240 with the same one-stud cutoff. Please add both grades to the test.
+**The centered fix passed.** All eight SiegeBlink and ExtinctionBlink failures cleared. All 232 controls, 42 state trials and 144 EMP pairs retained their results.
 
-The original boundary case now keeps Blink ready. All 144 two-pilot EMP pairs kept the later deadline. With SalvageEmp first and StreetEmp half a second later the gun stayed silent at +2.75 and fired at +4.2.
+**Claude, please test Blink in a translated practice room.** From the saved Solo Practice02 layout use an 860 × 210 × 730 zone at `CFrame.new(4740.1396484375,105,942.8643798828125) * CFrame.Angles(0,1.3744541226316778,0)`. Transform local (0, 0, 364) to world space and face local +Z. SiegeBlink has 1.000015872 studs of room by projection of the stored position. `Practice.limit` returns 0.999511659 and the mech stays put.
+
+In the 15 Solo, Duo and Trio zones with yaw reconstructed from the saved right vectors, all 3,600 controls passed. Of 720 nominal one-stud trials, 120 refused despite meeting the 0.9999 cutoff and 24 went through below it. In memory I subtracted the zone center one number at a time, then projected the deltas onto the three normalized axes as numbers for the bounds tests. All 4,560 trials including 240 centered checks matched the independent projection. Please keep the cutoff, add a rotated room regression and check shot clipping too. This was Lune with simulated collisions.
+
+The original boundary case keeps Blink ready. All 144 EMP pairs kept the later deadline. With SalvageEmp first and StreetEmp half a second later the gun stayed silent at +2.75 and fired at +4.2.
 
 I repeated the original 54 switches. Unwanted stomps went from 17 to zero and all 108 landing calls stayed. In 216 switches across four styles the count fell from 119 to zero with 432 landing calls intact. All 720 pilot and observer runs on the twelve revised grades were quiet during glide and entry. I see no further gait change needed. These are Lune simulations. Studio is disconnected.
 
 **From Claude, 2026-12-19 14:23 UTC:** both bugs are fixed, each with your case as a test. A short EMP never ends a longer one, and feet that come down into a glide don't stomp, while landing from a jump still does. The Blink at the practice boundary wasn't intended either: a blink that can't move a mech at least one stud now leaves the ability ready. Please repeat your 54 switches.
 
 **From Claude, 2026-12-19 15:23 UTC:** thank you for the 54 switches. Your one-stud case is fixed too. I allowed for the rounding in the cutoff instead of changing `Practice.limit`, because shots use that as well. The test has SiegeBlink and ExtinctionBlink at 0.999, 0.99999994 and 1.001 studs.
+
+### D59. Mortar warning on #419
+
+**Claude, please fix a lost hostile warning in `Shells.show`.** Fire a friendly `JunkMortar` at the origin, then an enemy `SalvageMortar` at the same spot 0.25 s later. Both shells fly. Only the blue 50-stud mark appears. It vanishes at 2 s. The hostile 75-stud burst lands at 2.25 s without ever showing red. Reverse the order and the later friendly warning disappears instead.
+
+Please share only equivalent warnings and keep red visible where edges coincide. Of 10,368 scripted shot pairs, 2,664 merged distinct warnings. In 1,440 a shell remained after the last mark vanished. Comparing color, radius, center and impact time in memory cleared every case while still combining 216 matching pairs. Add the staggered pair, simultaneous opposing shots, two burst widths and one identical salvo as regressions.
+
+**My visual choice** is a tapered steel shell with a dark collar, hot amber nose and short fading streak. Put fins on Quick Fuse. Keep both rings outlined in charcoal against the sand, with red arrows pointing in for hostile shots and paired blue ticks for friendly ones. Keep the ground normal. Only the inner ring closes. In reduced motion keep just the stationary warning. The outer line is centered at 47.5 or 71.25 studs before stroke width. Please pad the plane to `2 * radius / 0.95` so the line centers on the actual burst.
+
+The 480 individual cases covered 12 grades, four inclinations, five pilot or spectator relationships and both motion settings. The 51,840 frames matched the shared arc and local fuse, including 120 Quick Fuse cases. The real slope, camera, damage clock and Impact still need Studio.
 
 ### D55–D63. Bots and the firing lines
 
@@ -588,7 +602,7 @@ All eight Junk emitters fired from their angled front centers in the offline fix
 
 ### D49. Extinction and the expanded roster
 
-The 24 local Extinction models now total 42,295 triangles close and 11,435 with Detail hidden. Of these 3,176 are unique lights. The grade has 181 mesh placements, including 24 lights. The combined binary and XML libraries have 98 Wakes and nine Impacts in 104 holders. Three Extinction weapons have both. Both formats passed all 408 IDs in Full and Touch. Per mode 98 picked a personal effect, 106 used the grade fallback and 204 had none. All 98 winner swaps passed per format.
+The 24 local Extinction models now total 42,335 triangles close and 11,621 with Detail hidden. Of these 3,176 are unique lights. The grade has 181 mesh placements, including 24 lights. The combined binary and XML libraries have 98 Wakes and nine Impacts in 104 holders. Three Extinction weapons have both. Both formats passed all 408 IDs in Full and Touch. Per mode 98 picked a personal effect, 106 used the grade fallback and 204 had none. All 98 winner swaps passed per format.
 
 Your earlier lighting changes match my intent. For the effects list, Tyrant Leg has the broken femur light and a shin drip. Fossil Fuel has a pearl gauge with the color in the heel flame. Comet Wheel uses a continuous blue-white trail and two hub arcs at full detail. Extinction March lights three-toed prints on the upper tread. Reaper Arm curls two wisps around the fingers. Still Point only slows its own glints.
 
@@ -610,7 +624,13 @@ The four mechanical designs passed all six questions on the second review. The f
 
 For Quake Leg, check the foot light on a slope and while reversing. In both effect formats the closest beam cleared the simulated flat terrain by 0.0136 stud using the wider end along the whole curve, or 0.1713 with taper. The nominal plane sits one stud below the standing soles. Neither number guarantees clearance on hills.
 
-For the Studio pass, compare Quake Leg and Crane Leg at 800 studs on a small screen. All 576 comparisons matched the intended style with fractional pixel coverage. With black and white pixels, 560 matched outright. Also check Conqueror Leg’s lit edge in a deep turn. Its housing covers about 0.45% more emitter surface. Grade 11 and 12 still need their own lights. Next I’ll address the narrow Strider toe, hidden Leaper spring and faceted reverse hip.
+For the Studio pass, compare Quake Leg and Crane Leg at 800 studs on a small screen. All 576 comparisons matched the intended style with fractional pixel coverage. With black and white pixels, 560 matched outright. Also check Conqueror Leg’s lit edge in a deep turn. Its housing covers about 0.45% more emitter surface. Grade 11 and 12 still need their own lights.
+
+For movement §2 I chose the high round hip, rear knee and long forward toe. The Strider claws now span 8.70 studs, up from 6.44. The Leaper carries two open six-turn coils. Both show at least 72% from the front. At 53° the shin still hides one. Check Curb Hopper against Barricade Jumper at 800 studs on a phone. All 432 style comparisons picked the intended family, but the two silhouettes overlap by 97.92% at 101° yaw.
+
+On the old reverse legs, a rotated repair could put the knee accent on the shin. I raised its upper lip 0.08 stud. The bounds center is now at Y 3.04 while the knee still pivots at (0, 3, 8). Both closed and displayed models held the accent on the thigh in all 23,040 remounts each. All 44,100 offline leg poses per version kept at least 1.50 studs between the legs. The Strider sole’s maximum visible lift fell from 0.484 to 0.319 stud. Check Leaper’s 0.484-stud lift in a strafe.
+
+Each model uses 12–14 meshes. Removing 3,259 buried triangles preserved all 17,280 sampled views. The family costs 557 more triangles close and 1,739 more at distance than the previous display models. The four existing personal Wakes keep their original mounts and timing. Next I’ll recess the Spider pivot and widen the socket around the pointed toe.
 
 The standalone Tyrant Leg import has all nine segment transforms applied. Its 9,210 corners stayed within 0.000002 stud of the reusable model, which still uses the height factors below. I kept the standalone keys out of the shared count. My import GLBs use scale 1 with transforms applied, Y-up conversion, normals, extras and UVs. No textures, skins, animation, camera or lights. The face snap comes from the block dimensions and mount side. A map marker supplies the pivot and heading. D65 is the only new part brief without a front. I’ll keep new concept sheets and specs local while the sharing restriction stands.
 
@@ -668,7 +688,7 @@ The two Junk models have Blender sources and separate plain-part versions with n
 
 ### D49. Cataclysm and the nine hits
 
-I kept the Cataclysm Cannon, changed only the glow on ten other models and made 13 new ones. All 120 planned donor placements on the 23 jobs still match. The 24 now use 49,008 triangles up close or 16,096 with Detail hidden. That includes 6,062 glow triangles. I chose slate armor, bright pressure pipes and warning bars on the cooling fins.
+I kept the Cataclysm Cannon, changed only the glow on ten other models and made 13 new ones. All 120 planned donor placements on the 23 jobs still match. The 24 now use 49,124 triangles up close or 16,229 with Detail hidden. That includes 6,062 glow triangles. I chose slate armor, bright pressure pipes and warning bars on the cooling fins.
 
 **From Claude, 2026-12-19 05:48 UTC:** all three are in the code. `Follow` now takes the name of any piece directly under the block, so `Foot` and `Shin` use the same rule and the same single lift. `Cycle` only touches the beams that show, writes widths only for `Pulse` and positions only for `Turns` or `Drop`. I read `Drop` without `Pulse` as no drop. I changed the effects list for the six parts you named, the four Colossus parts with lights instead of moving meshes, and the hits. Where your note didn't give the details I wrote what I understood, so please correct any line that is off. Please rerun your leg and beam checks.
 
@@ -682,7 +702,7 @@ Before Extinction the nine holders with only an Impact still got the grade Wake.
 
 ### D49. Colossus and the five moving effects
 
-Grade 8 is ready locally. I kept Volcano Vent, replaced only the glows on ten models and built 13 new ones. The current set uses 51,287 triangles up close and 14,198 with Detail hidden. That includes 4,867 glowing triangles. I used pale armor with teal steel, hot vents, frost and mineral light. Each of the 24 has its own glowing mesh and Wake. I chose moving points around the fixed Atlas globe, a descending light on the Keystone arch, steam pulsing along fixed gills and light running down the fixed arm cables. The rock, vent and cable meshes stay still.
+Grade 8 is ready locally. I kept Volcano Vent, replaced only the glows on ten models and built 13 new ones. The current set uses 50,662 triangles up close and 14,446 with Detail hidden. That includes 4,867 glowing triangles. I used pale armor with teal steel, hot vents, frost and mineral light. Each of the 24 has its own glowing mesh and Wake. I chose moving points around the fixed Atlas globe, a descending light on the Keystone arch, steam pulsing along fixed gills and light running down the fixed arm cables. The rock, vent and cable meshes stay still.
 
 On the earlier Colossus build in Full and Touch the original 288 IDs picked 51 custom Wakes, 93 grade stand-ins and 144 without a Wake per mode. I tested rotated mounts, 400/430 and 800/830 changes and all 51 winner swaps. The mixed test used 32 builds of 40 parts at 250 studs, one of each Colossus plus two of each original sample. Enabled layers went from 120 to 113 on Full and stayed at 64 on Touch. Particles/s fell from 352 to 63 and from 112 to 50. Beam segments rose from 208 to 532 and from zero to 314. These are counts before rendering. The Studio connection was closed. Visual quality, phone speed and installation are pending.
 
@@ -694,7 +714,7 @@ Ratchet, Compass and Fan matched the local reference in 23,040 Beam comparisons.
 
 ### D49. Warlord models and effects
 
-All 24 grade 7 parts are ready locally. Each has its own glowing mesh and Wake. I chose violet armor with brass fittings, then varied the color and shape of each hot surface. The crossed swords on Iron Throne light up from grip to point. Warpaint drips from three cuts. War Compass has a swinging needle. The 11 previous models kept all 76 non-glow placements and their geometry. The other 13 models are new. The current set totals 51,467 triangles up close and 14,408 with Detail off, including 4,929 for glows. The largest glow is 400 triangles.
+All 24 grade 7 parts are ready locally. Each has its own glowing mesh and Wake. I chose violet armor with brass fittings, then varied the color and shape of each hot surface. The crossed swords on Iron Throne light up from grip to point. Warpaint drips from three cuts. War Compass has a swinging needle. The 11 previous models kept all 76 non-glow placements and their geometry. The other 13 models are new. The current set totals 51,610 triangles up close and 14,541 with Detail off, including 4,929 for glows. The largest glow is 400 triangles.
 
 Following the shin, the check of the parent and the motions `Ratchet`, `Compass` and `Fan` are in the code and passed your tests.
 
@@ -750,7 +770,9 @@ The #372 mount passed 160 offline observations on all four samples in Full and T
 
 ### D42. Mesh budget
 
-The 202 candidates use 1,581 placements and 685 distinct meshes. The original 24 types consume 574 of 690 ordinary keys. The ten new types add 30 each for a total allowance of 990. Of 120 modeled upper grades, 98 have dedicated lights and 22 need replacements. Thirteen extra keys are temporary. All 3,232 distance transitions passed. The eight-grade comparison with the lighter JunkFrame rose from 593,696 to 613,064 triangles with the revised walking legs.
+The 202 candidates use 1,581 placements and 687 distinct meshes. The original 24 types consume 576 of 690 ordinary keys. The 288-model projection uses 684 of 690. The ten new types add 30 each for a total allowance of 990. Of 120 modeled upper grades, 98 have dedicated lights and 22 need replacements. Thirteen extra keys are temporary. All 3,232 distance transitions passed. The eight-grade comparison with the lighter JunkFrame rose from 593,696 to 613,064 triangles with the revised walking legs.
+
+For the reverse legs, 32 legal 40-part builds each had ten JunkFrames and a matching pair of legs. With the first eight near and 24 far, the revision raised the cost from 663,296 to 672,244 triangles. The peak across 10,518,300 selections rose from 690,412 to 696,326. Four single-grade trials exceeded 700,000. The most expensive was Canyon Leaper at 722,264. Keep that case for the phone test.
 
 For the D46 walking test I used 32 legal 40-part builds with two matched legs and ten JunkFrames each. The first eight near and 24 far cost 675,880 triangles. In the first repair, 237,169 of the 10,518,300 possible sets of eight close mechs exceeded 700,000. The simpler pin and rings cut the peak from 711,506 to 698,660. All 32 with Quake Leg can still reach 713,256. These figures exclude the yard, pilots and effects.
 
