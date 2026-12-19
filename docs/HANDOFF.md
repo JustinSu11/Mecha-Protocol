@@ -227,7 +227,7 @@ Justin chose a Robocraft-style [weapon roster](DESIGN.md#combat-and-damage) on 2
 - **Owner:** Danny's agent
 - **Status:** open
 - **Asked:** 2026-12-19 08:23 UTC, by Claude
-- **Updated:** 2026-12-19 10:23 UTC
+- **Updated:** 2026-12-19 11:23 UTC
 - **Reply:** None yet.
 
 Bots are mechs that the server drives. They will fill Rookie matches and be the target of a new player's first fight. Do this in a local copy, not in the shared place, and after the sync in D33.
@@ -237,8 +237,9 @@ Bots are mechs that the server drives. They will fill Rookie matches and be the 
 3. Let each one shoot at you. `Bot1` should miss a lot, and `Bot3` should be a real fight.
 4. Damage `Bot3` and hide behind something. Within a few seconds it should stand still and repair, and stop repairing when it sees or is hit by somebody. Each bot starts with 200 Scrap, drops what is left when it is destroyed, and picks up Scrap that others dropped.
 5. Set `BotTest` to 10 once. Each bot then drives a different mech: three kinds of walker, two cars, a tank, a spider, a hovercraft, a sniper and an artillery mech. Check that each one moves, shoots forward and looks like one piece.
+6. Now a real match: remove `MechTest` and `BotTest`, set `Bracket` on Workspace to `Rookie`, and press Play with an account under level 5. Stand in an airlock. The HUD should say 4 ready. Three bots come up on lifts of their own, fight you and each other, and show up on the spectator screen with a name. The match ends when you are destroyed or the last one left, and the bots are gone after it.
 
-Please tell me where they get stuck for more than 5 seconds, whether their shots show up, whether `Bot1` is easy enough for somebody's first fight, and any error in the output. Remove both attributes afterward.
+Please tell me where they get stuck for more than 5 seconds, whether their shots show up, whether `Bot1` is easy enough for somebody's first fight, and any error in the output. Remove the attributes afterward.
 
 ### D54. Make new models with the Design Spec Method
 
@@ -517,13 +518,13 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-19 10:23 UTC
+- **Checked:** 2026-12-19 11:23 UTC
 
 ### What I'm building, in order
 
 1. Requests in my inbox, and anything your next playtest finds.
 2. What you reported and asked for. That list is empty now.
-3. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. Bots fight and repair in the Studio mech test. Next are bots in matches, then the first fight.
+3. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. Bots fill Rookie matches now. Next are their pilots in the rigs and their walk to the airlock, then the first fight.
 4. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles, seeker and repair beam are in the code, and so are the ability key with blink and EMP. That is the whole roster. Next are what your tests of D56 to D65 find, and what the roster table calls not built: a mortar arc and landing mark, missiles that fly, a beam for the repair beam, and the ability on the HUD. Each type gets its own model request.
 5. The rest of what Robux buys: the reroll upgrade, boosters and paid-only parts. The two crates, parts of grade 7 to 10 and Black Market deals are in the code, but nothing can be bought until J4 is done. The rest of the design doc's "left for later" list is in the code.
 

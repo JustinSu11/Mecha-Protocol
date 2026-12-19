@@ -4,8 +4,11 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Brackets = require(ReplicatedStorage.Shared.Brackets)
 local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
+local Levels = require(ReplicatedStorage.Shared.Levels)
 local ArenaLaunch = require(script.Parent.ArenaLaunch)
 local ArenaRotation = require(script.Parent.ArenaRotation)
+local BotPlan = require(script.Parent.BotPlan)
+local BotSquads = require(script.Parent.BotSquads)
 local Docks = require(script.Parent.Docks)
 local Fights = require(script.Parent.Fights)
 local MatchClock = require(script.Parent.MatchClock)
@@ -34,6 +37,19 @@ local function readLimit(): number
 	local limit = if typeof(name) == "string" then Brackets.limit(name) else nil
 	assert(limit, `There is no bracket {name}`)
 	return limit
+end
+
+-- How many squads of bots join these players. Only the Rookie bracket has any.
+local function countBots(players: { Player }, squads: number, airlocks: number): number
+	if workspace:GetAttribute("Bracket") ~= "Rookie" or squads == 0 then
+		return 0
+	end
+	local lowest = math.huge
+	for _, player in players do
+		local save = PlayerData.get(player)
+		lowest = math.min(lowest, if save then Levels.at(save.xp) else 1)
+	end
+	return BotPlan.count(squads, Squads.count(), lowest, airlocks)
 end
 
 local function isTooStrong(mech: Model, limit: number): boolean
@@ -72,8 +88,8 @@ local function clearOnFoot(airlocks: { Model })
 	end
 end
 
--- Runs forever. `needed` is the fewest ready squads that can start a match.
-function Match.run(yard: Model, needed: number)
+-- Runs forever. `needed` is the fewest ready squads that can start a match, and `squadSize` how many bots share one.
+function Match.run(yard: Model, needed: number, squadSize: number)
 	local ring = yard:FindFirstChild("HangarRing")
 	local folder = ring and ring:FindFirstChild("Airlocks")
 	assert(folder, "Missing SoloYard.HangarRing.Airlocks")
@@ -104,6 +120,7 @@ function Match.run(yard: Model, needed: number)
 		table.clear(fighters)
 		table.clear(squadOf)
 		table.clear(launchedWith)
+		BotSquads.clear()
 		Fights.clear()
 		ArenaRotation.prepareBreak(yard)
 	end
@@ -139,6 +156,26 @@ function Match.run(yard: Model, needed: number)
 			table.insert(together, { model = mech, player = player })
 		end
 		clearOnFoot(airlocks)
+		local players: { Player } = {}
+		for player in fighters do
+			table.insert(players, player)
+		end
+		local spacing = yard:GetAttribute("LaneSpacing")
+		local bots = countBots(players, #squads, #airlocks)
+		for _, airlock in airlocks do
+			if bots == 0 then
+				break
+			elseif not riders[airlock] then
+				local together: { ArenaLaunch.Rider } = {}
+				for _, mech in
+					BotSquads.board(airlock, bots, squadSize, if typeof(spacing) == "number" then spacing else 0)
+				do
+					table.insert(together, { model = mech })
+				end
+				table.insert(squads, { airlock = airlock, riders = together })
+				bots -= 1
+			end
+		end
 		task.spawn(function()
 			local ok, problem = pcall(ArenaLaunch.launch, yard, squads)
 			if ok then
@@ -156,6 +193,23 @@ function Match.run(yard: Model, needed: number)
 				Docks.dock(player)
 			end
 		end
+		BotSquads.remove()
+	end
+
+	-- The working mechs that a squad of bots fights.
+	local function enemiesOf(squad: number): { Model }
+		local enemies: { Model } = {}
+		for player, mech in fighters do
+			if squadOf[player] ~= squad and Docks.piloted(player) == mech then
+				table.insert(enemies, mech)
+			end
+		end
+		for mech, bot in BotSquads.list() do
+			if bot.squad ~= squad and mech.Parent then
+				table.insert(enemies, mech)
+			end
+		end
+		return enemies
 	end
 
 	local function startFight()
@@ -169,7 +223,16 @@ function Match.run(yard: Model, needed: number)
 				table.insert(mechs, mech)
 			end
 		end
+		for mech in BotSquads.list() do
+			if mech.Parent then
+				Fights.begin(mech)
+				MechHealth.newFight(mech)
+				mech:SetAttribute("Armed", true)
+				table.insert(mechs, mech)
+			end
+		end
 		Scavenging.begin(yard, mechs)
+		BotSquads.start(enemiesOf)
 	end
 
 	local function payEveryone(winner: number?)
@@ -187,7 +250,7 @@ function Match.run(yard: Model, needed: number)
 				player:SetAttribute("EarnedContracts", table.concat(contracts, " "))
 				local crates = if Fights.dealtDamage(mech) then PlayerData.finishFight(player) else {}
 				player:SetAttribute("EarnedCrates", table.concat(crates, " "))
-				local score, build = Fights.score(mech), launchedWith[player]
+				local score, build = Fights.rankedScore(mech), launchedWith[player]
 				if score > 0 and build then
 					task.spawn(function()
 						local ok, problem = pcall(Showcase.record, player, score, build)
@@ -200,18 +263,26 @@ function Match.run(yard: Model, needed: number)
 		end
 	end
 
-	-- The total score of each squad, and which ones still have a working mech.
-	local function tally(): ({ [number]: number }, { [number]: boolean })
+	-- The total score of each squad, which ones still have a working mech, and whether any of those are players.
+	local function tally(): ({ [number]: number }, { [number]: boolean }, boolean)
 		local scores: { [number]: number } = {}
 		local alive: { [number]: boolean } = {}
+		local hasPlayers = false
 		for player, mech in fighters do
 			local squad = squadOf[player]
 			scores[squad] = (scores[squad] or 0) + Fights.score(mech)
 			if Docks.piloted(player) == mech then
 				alive[squad] = true
+				hasPlayers = true
 			end
 		end
-		return scores, alive
+		for mech, bot in BotSquads.list() do
+			scores[bot.squad] = (scores[bot.squad] or 0) + Fights.score(mech)
+			if mech.Parent then
+				alive[bot.squad] = true
+			end
+		end
+		return scores, alive, hasPlayers
 	end
 
 	local function announceWinner(): number?
@@ -227,6 +298,11 @@ function Match.run(yard: Model, needed: number)
 				table.insert(names, player.DisplayName)
 			end
 		end
+		for _, bot in BotSquads.list() do
+			if bot.squad == winner then
+				table.insert(names, bot.name)
+			end
+		end
 		table.sort(names)
 		published:SetAttribute("Winner", table.concat(names, " + "))
 		return winner
@@ -237,9 +313,11 @@ function Match.run(yard: Model, needed: number)
 		local seconds = task.wait(TICK)
 		local collecting = clock.phase == "Break" or clock.phase == "Waiting" or clock.phase == "Countdown"
 		local standing: { { airlock: Model, squad: number } } = {}
+		local waiting: { Player } = {}
 		for _, entry in if collecting then findAboard(airlocks) else {} do
 			if not isTooStrong(entry.mech, limit) then
 				table.insert(standing, { airlock = entry.airlock, squad = entry.squad })
+				table.insert(waiting, entry.player)
 			end
 		end
 		claims = ReadyCheck.update(claims, standing)
@@ -250,8 +328,9 @@ function Match.run(yard: Model, needed: number)
 			ready += 1
 			isReady[squad] = true
 		end
+		local bots = countBots(waiting, ready, #airlocks)
 		local alive = 0
-		local scores, working = tally()
+		local scores, working, hasPlayers = tally()
 		for _ in working do
 			alive += 1
 		end
@@ -268,8 +347,10 @@ function Match.run(yard: Model, needed: number)
 			local entered = MatchClock.step(clock, seconds, {
 				all = Squads.count(),
 				ready = ready,
+				bots = bots,
 				needed = needed,
-				alive = alive,
+				-- Nobody has to wait for bots that fight on among themselves.
+				alive = if hasPlayers then alive else 0,
 				launched = launched,
 			})
 			if entered == "Launch" then
@@ -288,7 +369,7 @@ function Match.run(yard: Model, needed: number)
 
 		published:SetAttribute("Phase", clock.phase)
 		published:SetAttribute("TimeLeft", math.ceil(clock.timeLeft))
-		published:SetAttribute("Ready", ready)
+		published:SetAttribute("Ready", ready + bots)
 		published:SetAttribute("Needed", needed)
 		published:SetAttribute("Alive", alive)
 		for _, player in Players:GetPlayers() do

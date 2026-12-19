@@ -8,10 +8,19 @@ local Fights = {}
 
 local fights: { [Model]: Rewards.Fight } = {}
 local kills: { [Model]: { Achievements.Kill } } = {}
+-- The same count, but only against players' mechs. The weekly leaderboard uses it.
+local ranked: { [Model]: Rewards.Fight } = {}
+-- The bots' mechs, which the leaderboard leaves out. This isn't an attribute, because players' devices could read it.
+local unranked: { [Model]: boolean } = {}
 
 local function show(mech: Model, fight: Rewards.Fight)
 	mech:SetAttribute("Score", Rewards.score(fight))
 	mech:SetAttribute("Dealt", math.floor(fight.damage))
+end
+
+-- Call for a bot's mech.
+function Fights.unrank(mech: Model)
+	unranked[mech] = true
 end
 
 -- Starts counting for a mech. Damage dealt by any other mech isn't counted.
@@ -20,12 +29,13 @@ function Fights.begin(mech: Model)
 	assert(typeof(power) == "number", "Missing mech attribute Power")
 	local fight: Rewards.Fight = { power = power, damage = 0, targetPower = {}, won = false }
 	fights[mech] = fight
+	ranked[mech] = { power = power, damage = 0, targetPower = {}, won = false }
 	kills[mech] = {}
 	show(mech, fight)
 end
 
 -- `destroyed` is the full Power of the target, if this hit destroyed it.
-function Fights.record(attacker: Model, dealt: number, means: Achievements.Means, destroyed: number?)
+function Fights.record(attacker: Model, target: Model, dealt: number, means: Achievements.Means, destroyed: number?)
 	local fight = fights[attacker]
 	if not fight then
 		return
@@ -34,6 +44,13 @@ function Fights.record(attacker: Model, dealt: number, means: Achievements.Means
 	if destroyed then
 		table.insert(fight.targetPower, destroyed)
 		table.insert(kills[attacker], { targetPower = destroyed, means = means })
+	end
+	if not unranked[target] then
+		local counted = ranked[attacker]
+		counted.damage += dealt
+		if destroyed then
+			table.insert(counted.targetPower, destroyed)
+		end
 	end
 	show(attacker, fight)
 end
@@ -46,6 +63,12 @@ end
 
 function Fights.score(mech: Model): number
 	local fight = fights[mech]
+	return if fight then Rewards.score(fight) else 0
+end
+
+-- The score against other players, for the weekly leaderboard.
+function Fights.rankedScore(mech: Model): number
+	local fight = ranked[mech]
 	return if fight then Rewards.score(fight) else 0
 end
 
@@ -69,6 +92,8 @@ end
 function Fights.clear()
 	table.clear(fights)
 	table.clear(kills)
+	table.clear(ranked)
+	table.clear(unranked)
 end
 
 return Fights

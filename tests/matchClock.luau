@@ -25,6 +25,13 @@ for ready, seconds in { [0] = 300, [8] = 227.5, [16] = 155, [24] = 82.5, [32] = 
 	end
 end
 
+-- Bots make up for missing squads, but don't shorten the break, so a squad that isn't ready keeps its time.
+local short = { all = 4, ready = 2, needed = 4, alive = 0, launched = false }
+assert(untilChange(Clock.new(), short, 400) == "Waiting")
+local filled = { all = 4, ready = 2, bots = 2, needed = 4, alive = 0, launched = false }
+local filledPhase, filledTook = untilChange(Clock.new(), filled, 400)
+assert(filledPhase == "Launch" and filledTook == Clock.breakLength(2, 4), "Bots changed how long the break is")
+
 -- Time already waited counts: 2:35 after two minutes leaves 35 seconds.
 local state = Clock.new()
 assert(untilChange(state, counts(0), 120) == nil)

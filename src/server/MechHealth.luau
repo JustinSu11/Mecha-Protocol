@@ -251,7 +251,7 @@ function MechHealth.hit(target: Instance, amount: number, attacker: Model, means
 	if result.shieldBroke and not result.exploded then
 		awaitSecondWind(mech, entry)
 	end
-	Fights.record(attacker, result.dealt, means, if result.exploded then state.power else nil)
+	Fights.record(attacker, mech, result.dealt, means, if result.exploded then state.power else nil)
 	for _, lost in result.lost do
 		breakOff(entry.blocks[lost])
 	end
