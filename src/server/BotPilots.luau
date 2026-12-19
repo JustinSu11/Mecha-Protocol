@@ -1,5 +1,5 @@
 --!strict
--- Puts a pilot in a free rig for each bot, so the hangar shows who drives its mech.
+-- Puts a pilot in the rig of a bot's dock, so the hangar shows who drives its mech.
 local Players = game:GetService("Players")
 local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
@@ -14,8 +14,10 @@ local BODY_TIME = 5
 local MOST_DEATHS = 12
 
 local random = Random.new()
--- The pilot of each bot's mech.
-local pilots: { [Model]: Model } = {}
+type Seat = { loan: Docks.Loan, pilot: Model? }
+
+-- The dock of each bot's mech, with its pilot once that has loaded.
+local seats: { [Model]: Seat } = {}
 
 -- One of our own looks from ServerStorage.PilotLooks, which are R15 characters. Without any it is a plain one.
 local function newBody(): Model
@@ -43,17 +45,22 @@ local function folderOf(): Instance
 	return folder
 end
 
-local function remove(mech: Model)
-	local pilot = pilots[mech]
-	if pilot then
-		pilots[mech] = nil
-		Docks.takeBack(pilot)
-		pilot:Destroy()
+-- Takes the pilot away and gives the dock back.
+function BotPilots.remove(mech: Model)
+	local seat = seats[mech]
+	if seat then
+		seats[mech] = nil
+		Docks.takeBack(seat.loan)
+		if seat.pilot then
+			seat.pilot:Destroy()
+		end
 	end
 end
 
--- Gives a mech a pilot with this name. It can take a moment, and the mech can be gone by then.
-function BotPilots.seat(mech: Model, name: string)
+-- Gives a mech a pilot with this name. It can take a moment, and the bot can be gone by then.
+function BotPilots.seat(mech: Model, name: string, loan: Docks.Loan)
+	local seat: Seat = { loan = loan, pilot = nil }
+	seats[mech] = seat
 	local made, body = pcall(newBody)
 	if not made then
 		warn(`A bot has no pilot: {body}`)
@@ -61,7 +68,7 @@ function BotPilots.seat(mech: Model, name: string)
 	end
 	local root, head = body:FindFirstChild("HumanoidRootPart"), body:FindFirstChild("Head")
 	local humanoid = body:FindFirstChildOfClass("Humanoid")
-	if not mech.Parent or not root or not root:IsA("BasePart") or not head or not humanoid then
+	if seats[mech] ~= seat or not root or not root:IsA("BasePart") or not head or not humanoid then
 		body:Destroy()
 		return
 	end
@@ -69,38 +76,31 @@ function BotPilots.seat(mech: Model, name: string)
 	humanoid.DisplayName = name
 	root.Anchored = true
 	PilotTag.show(head, random:NextInteger(1, MOST_DEATHS))
-	if not Docks.lend(body) then
-		body:Destroy()
-		return
-	end
+	body:PivotTo(loan.rig)
 	body.Parent = folderOf()
-	pilots[mech] = body
+	seat.pilot = body
 end
 
 -- The pilot dies with the mech, like any other.
 function BotPilots.die(mech: Model)
-	local pilot = pilots[mech]
+	local seat = seats[mech]
+	local pilot = seat and seat.pilot
 	local humanoid = pilot and pilot:FindFirstChildOfClass("Humanoid")
 	if humanoid then
 		humanoid.Health = 0
 	end
-	task.delay(BODY_TIME, remove, mech)
+	task.delay(BODY_TIME, BotPilots.remove, mech)
 end
 
 -- Which mech each pilot in a rig is piloting.
 function BotPilots.list(): { [Model]: Model }
 	local list: { [Model]: Model } = {}
-	for mech, pilot in pilots do
-		list[pilot] = mech
+	for mech, seat in seats do
+		if seat.pilot then
+			list[seat.pilot] = mech
+		end
 	end
 	return list
-end
-
--- Call after the match, once the bots' mechs are gone.
-function BotPilots.clear()
-	for mech in table.clone(pilots) do
-		remove(mech)
-	end
 end
 
 return BotPilots

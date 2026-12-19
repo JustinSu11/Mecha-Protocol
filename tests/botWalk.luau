@@ -1,0 +1,110 @@
+-- Walks bots through a hangar with the real code. The mech is a point that moves as it is told.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local roblox = require("@lune/roblox")
+
+local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
+local FRAME, SPEED = 1 / 60, 60
+
+-- Walls that a mech can't walk through, as the lowest and highest corner.
+local walls: { { any } } = {}
+local function blocked(at): boolean
+	for _, wall in walls do
+		local low, high = wall[1], wall[2]
+		if at.X > low.X and at.X < high.X and at.Z > low.Z and at.Z < high.Z then
+			return true
+		end
+	end
+	return false
+end
+
+local facing
+local MechDrive = {
+	forget = function() end,
+	step = function(mech, direction, seconds, _boosting, toward)
+		assert(direction.Magnitude < 1.01, "Faster than the mech can go")
+		facing = toward
+		local to = mech.PrimaryPart.Position + direction * SPEED * seconds
+		if not blocked(to) then
+			mech.PrimaryPart.Position = to
+		end
+	end,
+}
+local tick
+local services: { [string]: any } = {
+	ReplicatedStorage = { Shared = { MechDrive = MechDrive } },
+	RunService = {
+		PreSimulation = {
+			Connect = function(_, run)
+				tick = run
+			end,
+		},
+	},
+}
+local BotWalk = luau.load(fs.readFile("src/server/BotWalk.luau"), {
+	environment = {
+		game = {
+			GetService = function(_, name)
+				return services[name]
+			end,
+		},
+		require = function(module)
+			return module
+		end,
+		Vector3 = Vector3,
+	},
+})()
+
+local function newMech()
+	return { Parent = "Mechs", PrimaryPart = { Position = Vector3.zero, Anchored = true, SetNetworkOwner = function() end } }
+end
+
+-- Seconds until it has parked.
+local function walk(mech, goal, limit: number): number
+	BotWalk.start(mech, goal)
+	assert(not mech.PrimaryPart.Anchored)
+	local seconds = 0
+	while not mech.PrimaryPart.Anchored do
+		tick(FRAME)
+		seconds += FRAME
+		assert(seconds < limit, `Still at {mech.PrimaryPart.Position} after {limit} seconds`)
+	end
+	return seconds
+end
+
+local function offBy(mech, goal): number
+	local way = goal.Position - mech.PrimaryPart.Position
+	return Vector3.new(way.X, 0, way.Z).Magnitude
+end
+
+-- The floor of an airlock can be higher than the dock. It ends up facing the arena.
+local goal = CFrame.new(0, 12, -400) * CFrame.Angles(0, math.rad(90), 0)
+local mech = newMech()
+local took = walk(mech, goal, 20)
+assert(offBy(mech, goal) < 5 and took > 400 / SPEED, `It took {took} seconds`)
+assert((facing - goal.LookVector).Magnitude < 1e-3, "It parks facing the wrong way")
+
+-- Something stands in the way, such as a crane or another mech.
+walls = { { Vector3.new(-40, 0, -230), Vector3.new(40, 0, -200) } }
+mech = newMech()
+walk(mech, goal, 60)
+assert(offBy(mech, goal) < 5)
+
+-- A bot that gets another airlock on its way goes there instead, and one that is stopped or gone stays put.
+walls = {}
+mech = newMech()
+BotWalk.start(mech, goal)
+tick(1)
+local other = CFrame.new(300, 0, 0)
+walk(mech, other, 20)
+assert(offBy(mech, other) < 5)
+BotWalk.start(mech, goal)
+BotWalk.stop(mech)
+local stopped = mech.PrimaryPart.Position
+tick(1)
+assert(mech.PrimaryPart.Anchored and mech.PrimaryPart.Position == stopped)
+BotWalk.start(mech, goal)
+mech.Parent = nil
+tick(1)
+assert(mech.PrimaryPart.Position == stopped)
+print("ok: bots walk to their airlock, around what is in the way, and park facing the arena")
