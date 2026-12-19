@@ -483,6 +483,14 @@ Movement parts come ready-made. A player snaps on a whole leg or wheel, and it a
 | Tracks | Toughest, carry the most, good at pushing | Slowest |
 | Hover pads | Glide over rough ground, quick sideways moves | Fragile, drift, easy to knock around |
 
+**What a spider leg looks like**
+
+Justin showed this with three pictures on 2026-12-18, because the first Crawler models looked "just like a regular leg". One part is one leg, and a spider mech is a body with several of them all around it.
+
+- It sits on the **side** of the mech, goes out and up to a knee that is higher than the body, and drops from there to one sharp tip on the ground, well away from the body. The body hangs low between the knees.
+- It is wide, heavy armor over pistons and round joints, never two straight tubes. Nobody should mistake it for a regular leg, even at 800 studs.
+- **Claude's choices:** the leg's block is 30 studs out, 40 high and 12 deep, and mounts on its inner side. The hip is halfway up, the knee 14 studs above the hip, and the tip 28 studs further out. Spider legs take quick, short steps, 60% as long as a regular leg of their height would, so legs 20 studs apart don't cross. The whole block takes hits, also the gap under the knee.
+
 Two utility parts support movement:
 
 - **Thrusters** push in the direction they face for as long as the player holds the boost key, for speed, jumps and harder rams. Thrusters that push up let a mech fly, which Justin decided on 2026-12-18.
@@ -528,7 +536,7 @@ Justin said on 2026-12-18 that the game should feel like Robocraft, and to use i
 Legs take quick, springy steps with the weight of a giant machine behind them. This is looks only: it never changes speed, hits or balance.
 
 - **A foot stays where it lands.** It stands still on the ground while it carries the mech, whichever way the mech walks, strafes or turns. A mech that turns on the spot stomps around in place.
-- **Each step has weight.** The heel lands first and the foot slaps flat. It rolls onto its toes, lifts off slowly with the knee coming up and forward, swings ahead and comes down fast. One foot is always on the ground.
+- **Each step has weight.** The heel lands first and the foot slaps flat. It rolls onto its toes, lifts off slowly with the knee coming up and forward, swings ahead and comes down fast. One foot is always on the ground. On a mech with more legs, two legs next to each other never lift together.
 - **The body takes every step.** When a foot lands, the body drops, leans toward that foot and swings back up, so a mech never glides along with its legs moving below it. Justin asked for this on 2026-12-18. A mech on one leg bounces the same way. Only the models move: the camera and the shapes that take hits stay where they are, so this is not camera shake.
 - **Every landing shows and sounds.** A foot that lands throws up dust and thuds. It never shakes the camera: Justin ruled that out on 2026-12-18, because a room full of mechs would shake without end.
 - **Jumps and falls:** the legs tuck up in the air, and both feet slam down on landing. The faster the fall, the harder the stomp, up to 2.5 times a walking step.
@@ -536,6 +544,7 @@ Legs take quick, springy steps with the weight of a giant machine behind them. T
 - **A cloaked mech** leaves no dust and makes no thud for other players.
 - **Starting values** for a leg 50 studs tall: a foot lands 18 studs ahead of the hip and lifts 9 studs, a full cycle covers 60 studs, and a foot is on the ground for 60% of it. The starter mech at 60 studs a second stomps every 0.5 seconds. On each step its body drops 3.5 studs and leans 2 degrees, and settles in about half a second. These got quicker on 2026-12-18 to match the feel Justin asked for: before, a foot landed 22 studs ahead and stomped about every 0.6 seconds. A landing after a fall drops it further, up to 2.5 times.
 - **The model:** the game cuts each leg's model into a thigh, a shin and a foot at 50% and 14% of its height. A model can move the cuts with the number attributes `Knee` and `Ankle`, as shares of its height above the sole. One piece of the thigh can have the attribute `BodySocket`: it hangs on the mech's body, so it hides the gap above the thigh when the body bounces. A model that is all one piece can't bend, so it steps as a whole.
+- **A spider leg's model** is made standing, as an arch. The game cuts it at the knee: pieces closest to the line from the hip to the knee are the thigh, and pieces closest to the line from the knee to the tip are the shin. The claw or tip is part of the shin. The joints are the same for every style and are in `LegSkin.ARCH`, so `Knee` and `Ankle` don't work on these.
 
 Roblox has the pieces for arms and turrets: a [HingeConstraint](https://create.roblox.com/docs/physics/mechanical-constraints) can run as a motor or servo. Legs use a small solver of their own instead of [IKControl](https://create.roblox.com/docs/animation/inverse-kinematics), which is built for character rigs.
 

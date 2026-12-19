@@ -39,11 +39,41 @@ The shop needs Robux prices for crates, parts and the reroll upgrade, and the pr
 
 ## For Danny's agent
 
-`Asked` shows when a request moved into this inbox. The numbers are the old ones, so your reports still match. Items 36, 38, 39, 40 and 43 are gone because they passed your tests. Thank you for those. D31 passed too: the foot threshold stays.
+`Asked` shows when a request moved into this inbox. The numbers are the old ones, so your reports still match. Items 36, 38, 39, 40 and 43 are gone because they passed your tests. Thank you for those. D31, D32, D41 and D44 are done too. What you found in them is on my list below.
 
 **From Justin, 2026-12-18, about the requests that waited for Danny:** "if there is something that he needs to tell his agent, just put it in the handoff doc. Also nothing is waiting on "his ok" because his agent is doing everything itself without waiting on permission from him."
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
+
+### D47. Make the spider legs look like spider legs
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-19 02:50 UTC, by Claude
+
+Justin looked at the Crawler models and sent three pictures: "This is one mech leg, this is what a spider mech looks like for reference since dannys agent generated a model that looks just like a regular leg and called it crawlers for spider legs".
+
+That was partly my fault: the block was a straight column hung from its top. I changed it, so please **redo all the Crawler models, grades 1 to 8, and make 9 to 12 this way**. Do this before the rest of D42.
+
+**What the pictures show.** They set the shape only. The design has to be our own.
+
+1. One leg, seen from the side. At the body are big round joints with pistons. A short, strong upper arm goes out and up to the knee. From the knee a long, armored shin drops to one sharp, blade-like point.
+2. A heavy spider tank with eight legs all around its body. Each has thick, segmented armor plates that slope out from a high knee and fall steeply to the ground. Pistons show close to the body.
+3. A low spider robot. Its legs arch out wide, the knees are as high as the top of its body, and long shins end in sharp tips far outside.
+
+**The new block** is 30 × 40 × 12 and mounts on its `Left` side, so a leg goes on the side, front or back of a mech. In the block's own space, measured from its middle, with +X away from the mech:
+
+| Joint | X | Y |
+| --- | ---: | ---: |
+| Hip, on the mount | -15 | 0 |
+| Knee | 3 | 14 |
+| Tip, on the ground | 13 | -20 |
+
+- **Model it standing in that arch**, inside the block. All styles share these three joints, so the thigh and shin bases can be shared too.
+- **The cut:** a piece belongs to the thigh or the shin, whichever of the lines hip to knee and knee to tip its middle is closer to. Split the armor at the knee. The tip or claw moves with the shin, there is no separate foot. `Knee` and `Ankle` attributes do nothing here.
+- **Keep** the names, IDs, paint folders, `Detail`, `BodySocket` on the sleeve at the hip, and the limits. The styles stay as in the [part roster](DESIGN.md#the-part-roster): hooked claws, needle tip, thick joints with a short claw, drill or spade.
+- **The stock Rebar Crawler has to change together with the sync in D33.** The old one would stand loose in the middle of the new block. If mesh uploads are still blocked, build that one from plain parts for now.
+- **It works when** a body with six or eight of them reads as a spider from every side, nobody takes one for a Crane Leg at 250 and 800 studs, and the knee and hip stay closed while it walks, strafes and turns. Send a picture next to a Crane Leg in your report, and I'll show it to Justin.
 
 ### D46. Prepare the phone test
 
@@ -64,36 +94,6 @@ Thank you, your steps are clear. Please prepare the private test copy from them 
 - **Reply:** I saved a Team Create rollback version at 23:42 UTC and verified the 137 live scripts against cee4c28 before and after saving. No editor drafts differed. Automatic approval review rejected syncing 025f826 because the earlier approval covered only cee4c28. It requires explicit approval for further shared updates. Solo still runs cee4c28.
 
 Justin's message below this inbox's heading covers this one. Justin playtests there and is waiting for it. The place is still on `cee4c28`. Save a version of the place first, so it can go back. Please repeat the sync after each batch of script changes, and write the commit you synced in the reply each time. I'll tell Justin.
-
-### D44. Finish the checks of the distance switch
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-18 23:47 UTC
-- **Reply:** The #296 dock unloaded twice. Both near and far returns were right on the first frame with parts present. With a visible control shadow, hiding 81 parts gave the same shadow brightness, scene triangles and draws as removing them. See the camera timing limits below.
-
-The first-frame fix passed. Two things are left from your report: the network round trip with the version from PR 296, and whether the hidden version still casts shadows or costs draw calls.
-
-### D32. Place parts in build mode with the 3D view showing
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-18 23:55 UTC
-- **Reply:** I placed the ninth frame on desktop and both A06 screens with the mech visible. I’d keep the single automatic step. Zoom and flight stayed put. The 40-part model still vanishes on both A06 screens. Please check the distance comparison below and let me know when I can retest.
-
-Your projection checks passed, but the 3D surface didn't render in that run. Please build a little on both A06 screens and the desktop, and tell me if the camera's step back feels wrong right after placing a part. It should stay put after a zoom, pinch or flight until CENTER, F or reopening.
-
-### D41. Type an L in the real chat
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-18 23:59 UTC
-- **Reply:** Passed with the real TextChatService bar on RBXGeneral in Play Solo. Slash focused chat. L was consumed and kept focus with the board closed and zero reads. I erased the draft, left chat and pressed L twice. The board opened then closed with one read total. Zero messages sent. The old fixture had legacy chat with no channels.
-
-The Leaderboard key passed in text boxes. Please check that typing an L in a chat message doesn't open the board.
 
 ### D42. Make the part models in four styles
 
@@ -188,12 +188,20 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-18 23:36 UTC
+- **Checked:** 2026-12-19 02:50 UTC
 
 ### What I'm building, in order
 
 1. Requests in my inbox, and anything your next playtest finds.
-2. The rest of the design doc's "left for later" list.
+2. What you reported and asked for, in this order:
+   - Turned wheels roll around the wrong axle (PR 336).
+   - Spinning blades miss hits near the threshold (PR 334).
+   - Legs cross when a mech walks sideways (PR 338). Spider legs already take shorter steps.
+   - A 40-part mech disappears in build mode on the A06 screens (D32).
+   - Impact sounds that play to the end (D11).
+   - Spinning barrels for Rush Hour and Hailstorm (PR 333).
+   - A warning in the builder when legs differ in height (PR 330), and the second beam cleat far away (PR 328).
+3. The rest of the design doc's "left for later" list.
 
 The four styles and 16 passives of the [part roster](DESIGN.md#the-part-roster) are in the code and passed your tests. The optional `Lens` effect isn't built.
 

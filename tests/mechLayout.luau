@@ -1,5 +1,6 @@
 --!strict
 local BuildRules = require("../src/shared/BuildRules")
+local LegSkin = require("../src/shared/LegSkin")
 local MechLayout = require("../src/shared/MechLayout")
 local Parts = require("../src/shared/Parts")
 local StarterKit = require("../src/shared/StarterKit")
@@ -125,4 +126,33 @@ assert(
 	)
 )
 assert(MechLayout.grounded(build, spots) and not MechLayout.grounded(sideBeam, sideSpots))
-print("ok: the starter mech's shape, size limit, reaching the ground, turns, overlaps and 2000 random builds")
+
+-- A spider leg goes on any side of a mech and reaches out from there, with its tip on the ground.
+local spider: BuildRules.Build = { { id = "JunkCpu" }, { id = "JunkFrame", parent = 1, snap = 1 } }
+for snap = 3, 6 do
+	table.insert(spider, { id = "JunkSpiderLeg", parent = 1, snap = snap })
+end
+local spiderSpots = MechLayout.place(spider)
+assert(isAt(spiderSpots[3], -25, 0, 0) and isAt(spiderSpots[4], 25, 0, 0))
+assert(isAt(spiderSpots[5], 0, 0, -25) and isAt(spiderSpots[6], 0, 0, 25))
+local legSize = Parts.list.JunkSpiderLeg.size
+local arch = LegSkin.ARCH
+assert(arch.hip.x == -legSize[1] / 2 and arch.hip.y == 0, "The hip is where the leg is mounted")
+assert(arch.tip.x < legSize[1] / 2 and arch.tip.y == -legSize[2] / 2, "The tip is at the bottom of the block")
+assert(arch.knee.y > 10 and arch.knee.y < legSize[2] / 2, "The knee is higher than the body it is on")
+for index = 3, 6 do
+	local spot = spiderSpots[index]
+	assert(spot.up.y == 1, "A spider leg stands upright on every side")
+	local tip = spot.position.x * spot.right.x + spot.position.z * spot.right.z + arch.tip.x
+	assert(near(tip, 38), "A spider leg should reach away from the mech")
+end
+assert(#MechLayout.problems(spider) == 0 and near(MechLayout.bounds(spider, spiderSpots).y, -20))
+for id in Parts.list do
+	if Parts.jobs[id] == "SpiderLeg" then
+		assert(Parts.list[id].mount == "Left" and Parts.list[id].size[1] == legSize[1], `{id} has another shape`)
+	end
+end
+-- The upper half bends with the thigh, the outer half with the shin.
+assert(not LegSkin.onShin(-15, 0) and not LegSkin.onShin(-6, 7) and not LegSkin.onShin(-8, 12))
+assert(LegSkin.onShin(13, -20) and LegSkin.onShin(8, -3) and LegSkin.onShin(10, 4))
+print("ok: spider legs, the starter mech's shape, size limit, reaching the ground, turns, overlaps and 2000 random builds")
