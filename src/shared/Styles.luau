@@ -399,6 +399,54 @@ local list: { [string]: Set } = {
 			},
 		},
 	},
+	Blink = {
+		order = "ABCDCDABBADC",
+		styles = {
+			{ name = "Blink" },
+			{
+				name = "Long jump",
+				gains = "Jumps 40% further",
+				pays = "Takes 30% longer to work again",
+				times = { far = 1.4, wait = 1.3 },
+			},
+			{
+				name = "Quick charge",
+				gains = "Works again 30% sooner",
+				pays = "Jumps 25% less far",
+				times = { wait = 0.7, far = 0.75 },
+			},
+			{
+				name = "Armored",
+				gains = "50% more health",
+				pays = "50% heavier",
+				times = { health = 1.5, weight = 1.5 },
+			},
+		},
+	},
+	Emp = {
+		order = "ACBDBDCADBAC",
+		styles = {
+			{ name = "EMP" },
+			{
+				name = "Wide pulse",
+				gains = "Reaches 40% further",
+				pays = "Jams for 25% less time",
+				times = { far = 1.4, lasts = 0.75 },
+			},
+			{
+				name = "Long jam",
+				gains = "Jams for 40% longer",
+				pays = "Takes 30% longer to work again",
+				times = { lasts = 1.4, wait = 1.3 },
+			},
+			{
+				name = "Fast cycle",
+				gains = "Works again 30% sooner",
+				pays = "Reaches 25% less far",
+				times = { wait = 0.7, far = 0.75 },
+			},
+		},
+	},
 	MachineGun = {
 		order = "ADCBBCDAABDC",
 		styles = {

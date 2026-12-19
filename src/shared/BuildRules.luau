@@ -85,6 +85,7 @@ function BuildRules.problems(build: Build, owned: { [string]: number }): { strin
 	local counts: { [string]: number } = {}
 	local kinds: { [string]: number } = {}
 	local taken: { [string]: boolean } = {}
+	local abilities = 0
 
 	if #build > BuildRules.MAX_PARTS then
 		return { `Too many parts: {#build} of {BuildRules.MAX_PARTS}` }
@@ -96,6 +97,7 @@ function BuildRules.problems(build: Build, owned: { [string]: number }): { strin
 		end
 		counts[placed.id] = (counts[placed.id] or 0) + 1
 		kinds[part.kind] = (kinds[part.kind] or 0) + 1
+		abilities += if part.ability then 1 else 0
 
 		if index == 1 then
 			if part.kind ~= "Cpu" or placed.parent ~= nil then
@@ -125,6 +127,9 @@ function BuildRules.problems(build: Build, owned: { [string]: number }): { strin
 	end
 	if not kinds.Weapon then
 		table.insert(problems, "A mech needs a weapon")
+	end
+	if abilities > 1 then
+		table.insert(problems, "A mech can only carry one ability part")
 	end
 	for id, count in counts do
 		local have = owned[id] or 0

@@ -1,0 +1,80 @@
+--!strict
+-- What happens when a pilot presses the ability key: a blink or an EMP, whichever part the mech carries.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Ability = require(ReplicatedStorage.Shared.Ability)
+local Parts = require(ReplicatedStorage.Shared.Parts)
+local MechHealth = require(script.Parent.MechHealth)
+local MoveGuard = require(script.Parent.MoveGuard)
+local Practice = require(script.Parent.Practice)
+
+local Abilities = {}
+
+-- The ability part that is still on the mech. One that broke off doesn't work until it is repaired.
+local function carried(mech: Model): Parts.Ability?
+	local ids = {}
+	for _, block in mech:GetChildren() do
+		table.insert(ids, block.Name)
+	end
+	return Ability.of(ids)
+end
+
+-- Jumps the mech the way it faces, and stops short of anything in the way of its body.
+local function blink(mech: Model, far: number)
+	local root = mech.PrimaryPart
+	local look = root and root.CFrame.LookVector
+	local way = look and Vector3.new(look.X, 0, look.Z)
+	if not root or not way or way.Magnitude < 0.1 then
+		return
+	end
+	-- A practice arena ends at its edge.
+	local path = Practice.limit(mech, root.Position, way.Unit * far)
+	if not path or path.Magnitude < 1 then
+		return
+	end
+	local frame, size = mech:GetBoundingBox()
+	local body = Vector3.new(size.X, size.Y * Ability.BODY_SHARE, size.Z)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { mech }
+	local lifted = frame + Vector3.yAxis * (size.Y - body.Y) / 2
+	local blocked = workspace:Blockcast(lifted, body, path, params)
+	local jump = Ability.jump(path.Magnitude, if blocked then blocked.Distance else nil)
+	-- The server moves it, so the guard against cheating starts over from the new place.
+	MoveGuard.pause(mech)
+	mech:PivotTo(mech:GetPivot() + path.Unit * jump)
+	MoveGuard.watch(mech)
+end
+
+-- Switches off the weapons of every enemy mech near this one for a moment.
+local function emp(mech: Model, ability: Parts.Ability, now: number)
+	local middle = mech:GetBoundingBox().Position
+	for _, other in MechHealth.enemiesOf(mech) do
+		if (other:GetBoundingBox().Position - middle).Magnitude <= ability.far then
+			other:SetAttribute("JammedUntil", now + (ability.lasts or 0))
+		end
+	end
+end
+
+-- Uses the mech's ability if it has one and it is ready. Like weapons, it only works in the arena and in practice.
+function Abilities.use(mech: Model)
+	if mech:GetAttribute("Armed") ~= true then
+		return
+	end
+	local ability = carried(mech)
+	local now = workspace:GetServerTimeNow()
+	local readyAt = mech:GetAttribute("AbilityReadyAt")
+	if not ability or not Ability.isOver(if typeof(readyAt) == "number" then readyAt else nil, now) then
+		return
+	end
+	-- Every device can read these, to show when it is ready again and that it went off.
+	mech:SetAttribute("AbilityReadyAt", now + ability.wait)
+	local used = mech:GetAttribute("AbilityUses")
+	mech:SetAttribute("AbilityUses", (if typeof(used) == "number" then used else 0) + 1)
+	if ability.name == "Blink" then
+		blink(mech, ability.far)
+	else
+		emp(mech, ability, now)
+	end
+end
+
+return Abilities

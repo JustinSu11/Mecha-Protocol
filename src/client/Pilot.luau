@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
+local Ability = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Ability"))
 local Aim = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Aim"))
 local MechDrive = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MechDrive"))
 
@@ -82,6 +83,32 @@ local function bindSkate(mech: Model)
 	TouchButtons.arrange()
 end
 
+-- One key uses the mech's ability part, while it carries one. Phones get a button with the ability's name.
+local function bindAbility(mech: Model)
+	local ids = {}
+	for _, block in mech:GetChildren() do
+		table.insert(ids, block.Name)
+	end
+	local ability = Ability.of(ids)
+	local isBound = ContextActionService:GetAllBoundActionInfo().Ability ~= nil
+	if (ability ~= nil) == isBound then
+		return
+	end
+	if not ability then
+		ContextActionService:UnbindAction("Ability")
+		return
+	end
+	ContextActionService:BindAction("Ability", function(_, state)
+		local ask = ReplicatedStorage:FindFirstChild("Ability")
+		if state == Enum.UserInputState.Begin and ask and ask:IsA("RemoteEvent") then
+			ask:FireServer()
+		end
+		return Enum.ContextActionResult.Sink
+	end, true, Enum.KeyCode.Q, Enum.KeyCode.ButtonL1)
+	ContextActionService:SetTitle("Ability", if ability.name == "Blink" then "Blink" else "EMP")
+	TouchButtons.arrange()
+end
+
 local function pilot(mech: Model)
 	local player = Players.LocalPlayer
 	local root = mech:WaitForChild("Root")
@@ -96,6 +123,14 @@ local function pilot(mech: Model)
 	-- Lost and repaired legs change whether it can skate.
 	local skates = mech:GetAttributeChangedSignal("SkateSpeed"):Connect(function()
 		bindSkate(mech)
+	end)
+	bindAbility(mech)
+	-- A lost or repaired ability part changes whether the key does anything.
+	local gained = mech.ChildAdded:Connect(function()
+		bindAbility(mech)
+	end)
+	local lost = mech.ChildRemoved:Connect(function()
+		bindAbility(mech)
 	end)
 
 	local boosting = false
@@ -150,6 +185,9 @@ local function pilot(mech: Model)
 		stepping:Disconnect()
 		pointing:Disconnect()
 		skates:Disconnect()
+		gained:Disconnect()
+		lost:Disconnect()
+		ContextActionService:UnbindAction("Ability")
 		MechDrive.forget(mech)
 		ContextActionService:UnbindAction("Boost")
 		leaveButton:Destroy()

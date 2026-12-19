@@ -2,7 +2,7 @@
 
 Justin's words, 2026-12-19: "no pieces share the same effects otherwise it just looks cheap and like we didn't put thought into it".
 
-So each of the 192 parts of grades 7 to 12 has its own effect here, built from what the part is and what its name says. These are Claude's designs, to change when a better idea comes up while making the part. `tests/effects.luau` fails if a part is missing here or two parts have the same or nearly the same effect.
+So each of the 204 parts of grades 7 to 12 has its own effect here, built from what the part is and what its name says. These are Claude's designs, to change when a better idea comes up while making the part. `tests/effects.luau` fails if a part is missing here or two parts have the same or nearly the same effect.
 
 - **The glow** is part of the model: a mesh of its own, which no other part uses. It always shows, on every copy, also on phones.
 - **The movement** is the part's own `Wake` in `GradeEffects`. Only the best part of each mech shows it.
@@ -327,6 +327,28 @@ So each of the 192 parts of grades 7 to 12 has its own effect here, built from w
 | Meteor Trail | Small burning rocks tied into the cable | Each rock pulls a smoke thread of its own |
 | Serpent of Heaven | Pearl-white scales with a golden line down the back | A bright scale pattern slithers from root to tip |
 | Ouroboros | A snake head at the end that bites a ring of green fire | The ring of fire rolls through its jaws |
+
+## Blinks
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| Ambush | Two narrow amber slits in the cage, like eyes in tall grass | The slits close, and open again a hand's width to the side |
+| Seven-League Boot | A boot print of turquoise light pressed into the top plate | A second print appears ahead of the first and fades |
+| Rift Jumper | A jagged tear across the middle of the coil ring, magenta inside | The tear zips shut from one end and rips open from the other |
+| Vanishing Point | Fine silver perspective lines on every face that meet in the empty middle | The lines slide inward and are replaced from the corners |
+| Pillar of Light | A thin shaft of warm daylight standing in the middle of the cage | The shaft widens until it fills the cage, then narrows to a thread |
+| Elsewhere | The middle of the ring shows a different place, in washed-out colors | The view changes to somewhere new every few seconds |
+
+## EMPs
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| Silencer | A coil tower wrapped in a muffling sleeve, indigo showing at its seams | The indigo sinks from the top of the tower down to its foot |
+| Thunderstone | A dark flint wedge under the dome with one bright vein | The vein flickers, and a faint crackle walks around the dome |
+| Solar Flare | A small disc the color of a hot coal, with a bright rim | Arcs loop up from the rim and fall back onto the disc |
+| Dead Air | A dish full of grey static, like an untuned screen | The static freezes for a moment and starts again |
+| Hush | One raised finger of ivory light in front of the dome | Soft rings travel inward toward the finger and disappear |
+| Heat Death | The tower fades from dull red at its base to nothing at its tip | The red creeps lower and lower, then the base is relit |
 
 ## Thrusters
 

@@ -39,8 +39,10 @@ function BuildSummary.of(build: BuildRules.Build, owned: { [string]: number }): 
 	local overclocked = Passives.count(build, "Overclock") > 0
 	local kinds: { [string]: number } = {}
 	local used: { [string]: number } = {}
+	local abilities = 0
 	for _, placed in build do
 		local part = Parts.list[placed.id]
+		abilities += if part.ability then 1 else 0
 		kinds[part.kind] = (kinds[part.kind] or 0) + 1
 		used[placed.id] = (used[placed.id] or 0) + 1
 		health += part.health
@@ -82,8 +84,8 @@ function BuildSummary.of(build: BuildRules.Build, owned: { [string]: number }): 
 		},
 		{
 			name = "Parts",
-			ok = #build <= BuildRules.MAX_PARTS,
-			text = `{#build} of {BuildRules.MAX_PARTS}`,
+			ok = #build <= BuildRules.MAX_PARTS and abilities <= 1,
+			text = if abilities > 1 then "Only one ability part" else `{#build} of {BuildRules.MAX_PARTS}`,
 		},
 		{
 			name = "Owned",
