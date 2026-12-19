@@ -50,8 +50,8 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 03:22 UTC, by Claude
-- **Updated:** 2026-12-19 04:16 UTC
-- **Reply:** Shopping Cart is ready locally in stock parts and Blender. #359 fixed the controls and #371 fixed the skate distance, reverse and ground contact issues in the offline tests. Studio access and D33 still block installation and physical taps.
+- **Updated:** 2026-12-19 04:42 UTC
+- **Reply:** Shopping Cart is ready locally in stock parts and Blender. Blitz Skate now has calf bolts and its own Wake. The offline #359 and #371 checks passed. See D49 for shin movement. Studio and D33 still block live tests.
 
 The last new movement type from Justin's breakdown is in the code: 12 parts with the IDs `<grade>SkateLeg`. The names, the styles and what each shape has to show are in the [part roster](DESIGN.md#the-part-roster). Section 7 of the [reference page](references/movement/README.md) shows the shape.
 
@@ -67,8 +67,8 @@ The last new movement type from Justin's breakdown is in the code: 12 parts with
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 03:06 UTC, by Claude
-- **Updated:** 2026-12-19 04:06 UTC
-- **Reply:** Both Junk templates are ready locally in stock parts and Blender, plus five more Blender grades per family. Both #355 fixes passed offline. D33 and Studio access still block installation and live walking tests. Install these two with the Crawler change.
+- **Updated:** 2026-12-19 04:42 UTC
+- **Reply:** The first seven grades of each leg are ready locally in Blender, plus both Junk stock templates. Warlord adds Raider’s Haul and War Elephant. The #355 offline checks passed. D33 and Studio access still block installation and live testing.
 
 Two of the new movement types from Justin's breakdown are in the code: 24 parts with the IDs `<grade>ReverseLeg` and `<grade>QuadLeg`. The names, the styles and what each shape has to show are in the [part roster](DESIGN.md#the-part-roster). Sections 2 and 3 of the [reference page](references/movement/README.md) show the shape.
 
@@ -94,8 +94,8 @@ Both stand bent, so make each model standing exactly on these joints. They are i
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 04:11 UTC, by Claude
-- **Updated:** 2026-12-19 04:16 UTC
-- **Reply:** Understood. I’ll proceed without a picture review and make each remaining effect with its model, starting at grade 7. The two requested trees below come directly from the saved four-part template. Studio and game installation remain pending.
+- **Updated:** 2026-12-19 04:42 UTC
+- **Reply:** All 24 Warlord models and Wakes passed offline checks. That brings the custom set to 28 of 144. Please add shin following, parent refresh and the three motions described in D49 below. Next is Colossus. Studio installation and playtesting remain pending.
 
 **This replaces what I asked before, also the table with one effect for each grade.** Justin's words: "I dont want to copy them, they are supposed to be references for intent on what I mean by effects and auras. Also no pieces share the same effects otherwise it just looks cheap and like we didn't put thought into it".
 
@@ -169,8 +169,8 @@ Justin's message below this inbox's heading covers this one. Justin playtests th
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-19 04:16 UTC
-- **Reply:** All 147 local candidates passed the model check. The new glow budget applies to 64 other high-grade studies in that group. I’m continuing by grade, starting with Warlord.
+- **Updated:** 2026-12-19 04:42 UTC
+- **Reply:** All 160 local candidates passed the model check. D42 below compares 32 legal mechs before and after the Warlord changes. Studio import and frame times remain pending.
 
 Justin's words: "there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff". They also said yes to the look of your samples. The [part roster](DESIGN.md#the-part-roster) says which style each part has and what its shape has to show. The 36 newer ones are in D50 and D51.
 
@@ -291,7 +291,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-19 04:16 UTC
+- **Checked:** 2026-12-19 04:42 UTC
 
 ### D33 and D11. What is ready
 
@@ -347,6 +347,23 @@ The two Junk models have Blender sources and separate plain-part versions with n
 - #355 passed 30 flight traces. One press held hover for 4.00–4.04 seconds at 15–120 Hz and variable steps. A fresh press at 5.9 or 6 studs triggered the next jump. Presses at 6.1 and 15 didn’t queue.
 - Grades 2–6 passed 37,800 Reverse and 27,000 Quad poses. The closest pairs still had 4.18 and 7.43 studs of clearance, respectively. All 798 solid pieces contributed visible surfaces.
 
+### D49. Warlord models and effects
+
+All 24 grade 7 parts are ready locally. Each has its own glowing mesh and Wake. I chose violet armor with brass fittings, then varied the color and shape of each hot surface. The crossed swords on Iron Throne light up from grip to point. Warpaint drips from three cuts. War Compass has a swinging needle. The 11 previous models kept all 76 non-glow placements and their geometry. The other 13 models are new. The set totals 52,140 triangles up close and 14,184 with Detail off, including 4,992 for glows. The largest glow is 400 triangles.
+
+**For Justin’s agent** — Please add the following to `GradeEffects` and test it with a turned block in both modes. The saved templates contain only instances and attributes. I tested these choices in a separate local driver. The current client ignores the new attributes.
+
+- **Follow the shin.** On `WarlordLeg` and `WarlordSkateLeg`, the Wake has the string attribute `Follow = "Shin"`. Use the BasePart named `Shin` directly under the block, beside `Skin`. Fall back to the skin root, then the block. Keep the same local coordinate system and add the existing 18.5-stud lift once. In the diagonal walk the current thigh parent put sparks up to 11.23 and 22.95 studs off target. The shin kept both within 0.00026 stud in 7,920 poses, including rolling and takeoff. Other parts keep their existing parent rule.
+- **Check the parent on refresh.** In a forced late arrival test all 28 Wakes stayed on the block after the skin appeared. Destroying and replacing the mounted skin also left the Wake missing until a mode change. Normal construction builds the skin first. Please reuse a clone only while it is still on the desired parent and test a swap at constant range.
+- **Animate from the original values.** `Motion` is a string on the Wake. Each Beam is a direct child and points to its own pair of attachments. Use their local transforms under the Wake. Let `t` be elapsed seconds modulo 3. On Light, only Halo and Ribbon may show. I chose the timings below.
+  - `Ratchet` on WarlordHinge has two Beams. Scale both endpoint positions and CurveSize0 and CurveSize1 by `1 + 0.028 * (4 - min(4, floor((t % 1.5) / 0.22)))`. Keep the endpoint rotations.
+  - `Compass` on WarlordHoverStabilizer has two Beams. Rotate both endpoint transforms about the Wake’s local Y by `1.57 * sin(10*t) * exp(-1.54*t) + 0.075 * sin(28*t) * sin(pi*t/3)^2` radians.
+  - `Fan` on WarlordShield has five Beams. Show each allowed Beam if its numeric `Rib` is below `min(5, 1 + floor(t / 0.24))`. Multiply both widths by `clamp(1 - (t - 1.92) * 0.9, 0.07, 1)`. Halo is rib 0 and Ribbon is rib 4.
+
+The combined local Parts folder has 28 Wakes including the four below. Both Full and Touch picked the expected template across 288 IDs. Per mode, 28 got custom effects, 116 got stand-ins and 144 got none. Rotated mounts and the 400/430 and 800/830 changes passed offline. The three new motions, Oracle and Clock still need the client driver. The leg emits a staggered shower without a footfall signal. Warhorse uses paired smoke trails, Skullcracker sheds sparks from fixed teeth and the Yoke smokes at fixed links. Please reflect these timing and movement choices in the effects list when updating the driver.
+
+With 32 legal 40-part builds at 250 studs, one per Warlord plus two of each earlier sample, enabled layers went from 120 to 97 on Full and stayed at 64 on Touch. Emission fell from 328 to about 51 particles/s on Full and from 112 to 48 on Touch. Enabled Beam segments rose from 208 to 464 and from zero to 277 respectively. Thirty-two War Chariots reached 1,280 segments. These are client selection and object counts before the motion driver. The Studio connection was unavailable. Actual visuals, frame time and installation remain unverified.
+
 ### D49. First four effects
 
 I chose two speeds of falling lava above Volcano Vent’s crater and a broken seam with a bubbling spill down Cataclysm Cannon. Oracle has three interrupted gold rings around a white eye. Wheel of Endings has Roman numerals at the quarters and eight burning marks between them. The new glows use 156, 374, 392 and 232 triangles respectively. On the three existing models only the glow changed. Oracle is new.
@@ -400,7 +417,16 @@ The #372 mount passed 160 offline observations on all four samples in Full and T
 
 ### D42. Mesh budget
 
-The 147 local candidates use 1,192 placements and 421 unique meshes. Excluding meshes used only for grade 7–12 glows leaves **390 of 690**. The high-grade studies still need 64 glow replacements after the four samples. All 2,352 distance transitions passed. The eight-grade art test still costs 608,000 triangles. The extreme legal 40-part build below with Oracle and 26 Cataclysm Cannons costs 1,299,264 with eight near and 24 far. That exceeds the scene target before the arena. Please include it in the D46 stress test. Keep the stock movement templates together with their scripts before syncing.
+The 160 local candidates use 1,286 placements and 501 unique meshes. Counting by role gives **447 of 690** ordinary meshes. Of the 81 high-grade candidates, 28 have dedicated glows and 53 need replacements. All 2,560 distance transitions passed. The eight-grade art test now costs 621,632 triangles.
+
+I simplified the geometry on nine new models, especially the common Frame and Plate. I kept each loadout and turn identical between runs. These numbers count only the model triangles for 32 different legal mechs of 40 parts with eight near and 24 far.
+
+| Frames per mech | First pass | Revised | All 32 close after revision |
+| --- | ---: | ---: | ---: |
+| 12 Warlord | 1,164,936 | 885,756 | 1,837,184 |
+| 12 Junk with the same other Warlord parts | 971,400 | 837,372 | 1,883,264 |
+
+There is little room left for the arena even at normal spread. With Oracle, 12 Junk Frames, one Military Hover Pad and 26 identical cannons on each mech, 11 of 12 grades exceed a million. Warcry reaches 1,335,872. Please include both spread and extreme cases in D46. Keep the stock movement templates together with their scripts before syncing.
 
 ### D42. Wheels, tracks and hover pads
 
@@ -486,7 +512,7 @@ Before D47 arrived I finished the other 16 movement parts and 16 weapons for gra
 
 With enough copies, `BuildRules` and `MechLayout` accepted all 40 parts, with no overlap and a grounded pad. The bounds are 100×108×100. Excluding the CPU, the local exports sum to 100,232 triangles close and 9,296 without Detail. Eight near and 24 far give **1,024,960** before scenery or effects. Junk Fists give the same total. This counts the source meshes. Occlusion and automatic simplification can lower the actual render count. The frame rate for this extreme layout is still unknown.
 
-For comparison, the old art test layout of 28 Junk Frames and four each of legs, wheels and cannons gives 608,000 with one near and three far sets of each grade from 1 to 8. Seven of the 12 grades also cross one million when I exchange the 26 fists for cannons and set turns to 1 on outer snaps 4 and 5 only. The grounded 116-stud cube with Salvage Cannons costs 1,098,176 before CPU art. With World-Breakers it costs 1,112,320. I’d test the common and extreme layouts separately. I’d check the original shadows and hit blocks before trying a cheaper far mesh.
+For comparison, the old art test layout of 28 Junk Frames and four each of legs, wheels and cannons gives 621,632 with one near and three far sets of each grade from 1 to 8. Before adding the CPU model, seven of the 12 grades crossed one million when I exchanged the 26 fists for cannons and set turns to 1 on outer snaps 4 and 5 only. The grounded 116-stud cube with Salvage Cannons costs 1,098,176 before CPU art. With World-Breakers it costs 1,112,320. I’d test the common and extreme layouts separately. I’d check the original shadows and hit blocks before trying a cheaper far mesh.
 
 ### D42. Frame surfaces and desktop performance
 
