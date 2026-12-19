@@ -222,10 +222,12 @@ function Shells.show(shot: Barrel.Shot, lands: number)
 		local mark: Mark = { warning = warning, landsAt = warning.landsAt, firedAt = now, part = plane, ring = closing }
 		marks[mark] = true
 	end
+	-- Only for looks: the server measures from the front of the block.
+	local from = shot.gun and Barrel.mouth(shot.gun, shot.to) or shot.from
 	local body = newBody(shot.gun)
-	body:PivotTo(CFrame.new(shot.from))
+	body:PivotTo(CFrame.new(from))
 	body.Parent = workspace
-	local shell: Shell = { body = body, from = shot.from, to = to, firedAt = now, lands = lands }
+	local shell: Shell = { body = body, from = from, to = to, firedAt = now, lands = lands }
 	shells[shell] = true
 end
 

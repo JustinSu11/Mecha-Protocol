@@ -2,6 +2,7 @@
 -- Where a gun's barrel ends when it aims at something. Shots and the models that turn both use this, so they agree.
 local Aim = require("./Aim")
 local Parts = require("./Parts")
+local Styles = require("./Styles")
 
 local Barrel = {}
 
@@ -70,6 +71,44 @@ function Barrel.shown(way: Vector3, reach: number): Vector3
 	local out = if side.Magnitude < 1e-3 then Vector3.xAxis else side.Unit
 	local angle = math.rad(reach)
 	return out * math.sin(angle) - Vector3.zAxis * math.cos(angle)
+end
+
+-- Where the pipe of each style of mortar ends while it points straight ahead, in studs from the middle of its block.
+local MOUTHS: { [string]: Vector3 } = {
+	Mortar = Vector3.new(0, 7.55, -4.45),
+	["Siege mortar"] = Vector3.new(0, 6.6, -3.95),
+	["Quick fuse"] = Vector3.new(0, 8, -5.25),
+	Carpet = Vector3.new(0, 8.55, -5.6),
+}
+
+-- How the model of a gun turns toward `target`, in the space of its block. A mortar only turns on its base, which stays
+-- flat, because its shells go up and over anyway.
+function Barrel.facing(block: BasePart, target: Vector3): CFrame
+	local part = Parts.list[block.Name]
+	local toward = block.CFrame:PointToObjectSpace(target)
+	if part and part.gun and part.gun.lob then
+		toward = Vector3.new(toward.X, 0, toward.Z)
+	end
+	if toward.Magnitude < 1e-3 then
+		return CFrame.identity
+	end
+	local reach = block:GetAttribute("Reach")
+	if typeof(reach) == "number" then
+		toward = Barrel.shown(toward, reach)
+	end
+	local up = if math.abs(toward.Unit.Y) > 0.99 then Vector3.xAxis else Vector3.yAxis
+	return CFrame.lookAt(Vector3.zero, toward, up)
+end
+
+-- Where a mortar's shell comes out when it is fired at `target`. Nothing for other guns, and for a mortar that has no
+-- model to come out of.
+function Barrel.mouth(block: BasePart, target: Vector3): Vector3?
+	local part = Parts.list[block.Name]
+	if not (part and part.gun and part.gun.lob and block:FindFirstChild("SkinJoint")) then
+		return nil
+	end
+	local mouth = MOUTHS[Styles.of(Parts.jobs[block.Name], part.grade).name]
+	return if mouth then block.CFrame * Barrel.facing(block, target) * mouth else nil
 end
 
 -- Whether a shot was a punch, which has no bullet to show.
