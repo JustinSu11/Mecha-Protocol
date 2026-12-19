@@ -69,6 +69,13 @@ The rules for the models themselves are in [docs/DESIGN.md](docs/DESIGN.md): the
 
 The spec goes into `docs/models/`, next to the sheet.
 
+**No primitives, and smooth shading.** Justin asked for both on 2026-12-19. They apply to every model and asset, map pieces included:
+
+- **No bare primitives.** A finished model never shows a plain cube, cylinder, sphere or cone, and is never a few of them put together. Model each piece into its own shape: tapered, cut, beveled, with the details its job needs. Even a pin or a pipe gets a collar, a chamfer or a flange. Starting from a primitive in Blender is fine, as long as nobody can tell (Claude's reading).
+- **Smooth shading.** Shade the whole model smooth, with hard edges only where a crease is meant to be, such as the edge of an armor plate. Use auto smooth, or the Smooth by Angle modifier in newer versions of Blender. Curved surfaces never show flat facets, and flat plates never look puffy.
+- The export keeps these normals. Look at the imported mesh in Studio once, because facets can come back there.
+- The triangle limits stay. Smooth shading makes a curve look round with fewer triangles, so use it instead of adding more.
+
 **Before an upload,** Danny's agent:
 
 - Splits the model by what gets painted, never into one textured mesh: one mesh for each paint channel, one for bare hardware, one for glow, and the small pieces in `Detail`.
