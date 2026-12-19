@@ -28,6 +28,22 @@ assert(SquadRoster.join(duo, "B", 0, 2) == 2 and SquadRoster.join(duo, "D", 0) =
 assert(SquadRoster.join(duo, "C", 0, 2, { "B" }) == 2, "The party was split")
 assert(SquadRoster.join(duo, "E", 0, 3, { "B", "C" }) == 3, "A full squad took a third member")
 
+-- An invited friend joins the squad of whoever invited them while it has room, and any other squad once it is full.
+local invited: SquadRoster.Roster<string> = { size = 3, squadOf = {}, held = {} }
+for _, name in { "X", "Y", "Z" } do
+	assert(SquadRoster.join(invited, name, 0) == 1)
+end
+assert(SquadRoster.join(invited, "A", 0) == 2 and SquadRoster.join(invited, "B", 0) == 2)
+SquadRoster.leave(invited, "Z")
+assert(SquadRoster.join(invited, "C", 1, 0, { "A" }) == 2, "An invited friend isn't with their host")
+assert(SquadRoster.join(invited, "D", 2, 0, { "A" }) == 1, "A full squad took an invited friend")
+-- An invite carries the user ID of whoever sent it, and nothing else counts.
+assert(SquadRoster.inviter("1234567") == 1234567 and SquadRoster.inviter("0042") == 42)
+for _, fake in { "", "12a", "-5", "1e9", "1234567890123456", " 12" } do
+	assert(SquadRoster.inviter(fake) == nil, `"{fake}" passed as an invite`)
+end
+assert(SquadRoster.inviter(nil) == nil and SquadRoster.inviter(1234567) == nil)
+
 -- Friends who are still loading keep their places. Strangers go to another squad, also when it would be a new one.
 local held: SquadRoster.Roster<string> = { size = 3, squadOf = {}, held = {} }
 assert(SquadRoster.join(held, "A", 0, 3) == 1)

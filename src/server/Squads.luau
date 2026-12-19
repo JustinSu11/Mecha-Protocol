@@ -21,13 +21,32 @@ function Squads.start(size: number)
 	end)
 end
 
+-- The friend who invited this player, or whom they joined through Roblox's friends list, if that friend is here.
+-- A cheating player could fake the invite, so it only counts between Roblox friends.
+local function hostOf(player: Player): Player?
+	local id = SquadRoster.inviter(player:GetJoinData().LaunchData) or player.FollowUserId
+	local host = Players:GetPlayerByUserId(id)
+	if not host or host == player then
+		return nil
+	end
+	local asked, friends = pcall(function()
+		return player:IsFriendsWithAsync(id)
+	end)
+	return if asked and friends then host else nil
+end
+
 -- How many took the elevator with this player, counting the player, and those of them who are here already.
 -- A cheating player could fake this, but it only picks a squad.
 local function partyOf(player: Player): (number, { Player })
 	local data: unknown = player:GetJoinData().TeleportData
 	local ids: unknown = if type(data) == "table" then (data :: { [string]: unknown }).party else nil
 	local count = 0
+	-- The friend they came for goes first, so they join that squad if it has room.
 	local here: { Player } = {}
+	local host = hostOf(player)
+	if host then
+		table.insert(here, host)
+	end
 	if type(ids) ~= "table" then
 		return count, here
 	end
