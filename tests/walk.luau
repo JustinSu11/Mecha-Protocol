@@ -705,18 +705,65 @@ for _, case in wheelWays do
 	local angle = math.atan2(-rolled.UpVector.Z, rolled.UpVector.Y)
 	assert(math.abs(angle - case.rolls * 0.25) < 1e-3, `A wheel turned {case.turned} degrees rolled {angle} radians`)
 end
--- Another player's wheels roll as far as their mech moves on this screen, also while it speeds up.
+-- Another player's wheels and skates roll as far as their mech moves on this screen, also while it speeds up and turns
+-- from forward to sideways. `turned` is how far a wheel was turned on its mount, in degrees.
 pilot, jumps = "2", { 1 }
-local cart, body, wheels = mechWith(1, { 14 })
-wheels[1].Name, wheels[1].Size = "JunkWheel", Vector3.new(10, 24, 24)
-wheels[1].offset = CFrame.new(14, 12 - HEIGHT, 0)
-run(cart, body, wheels, FRAME, Vector3.zero, 0)
-for frame = 1, 12 do
-	run(cart, body, wheels, FRAME, Vector3.new(0, 0, -2.5 * frame), 0)
+local function apart(a: number, b: number): number
+	local gap = (a - b) % (2 * math.pi)
+	return math.min(gap, 2 * math.pi - gap)
 end
-local spun = wheels[1].joints.SkinJoint.C0
-local angle, gone = math.atan2(-spun.UpVector.Z, spun.UpVector.Y), -body.Position.Z / 12
-assert(gone > 0.2 and math.abs(angle - gone) < 0.02, `A wheel rolled {angle} radians instead of {gone}`)
+local function rolledBy(joint: any): number
+	local up = joint.C0.UpVector
+	return math.atan2(-up.Z, up.Y)
+end
+for _, turned in { 0, 90 } do
+	local cart, body, wheels = mechWith(1, { 14 })
+	wheels[1].Name, wheels[1].Size = "JunkWheel", Vector3.new(10, 24, 24)
+	wheels[1].offset = CFrame.new(14, 12 - HEIGHT, 0) * CFrame.Angles(0, math.rad(turned), 0)
+	run(cart, body, wheels, FRAME, Vector3.zero, 0)
+	for frame = 1, 72 do
+		local aside = math.clamp((frame - 48) / 24, 0, 1)
+		local speed = math.min(2.5 * frame, 60)
+		run(cart, body, wheels, FRAME, Vector3.new(-speed * aside, 0, -speed * (1 - aside)), 0)
+		local gone = if turned == 0 then -body.Position.Z else -body.Position.X
+		local off = apart(rolledBy(wheels[1].joints.SkinJoint), gone / 12)
+		assert(off < 0.02, `A wheel turned {turned} degrees is {off} radians off after {frame} frames`)
+	end
+end
+skating = true
+for _, who in { "1", "2" } do
+	pilot = who
+	local skater, body, skateLegs = mechWith(3)
+	local holds = {}
+	for index, block in skateLegs do
+		local hold: any = weld()
+		hold.Part1 = { Size = Vector3.new(2, 8, 8) }
+		hold.GetAttribute = function()
+			return CFrame.identity
+		end
+		block.joints.Roller1 = {
+			Value = hold,
+			IsA = function()
+				return true
+			end,
+		}
+		holds[index] = hold
+	end
+	-- The wheels start to follow once the mech skates.
+	run(skater, body, skateLegs, 2, Vector3.zero, 0)
+	local from = body.Position.Z
+	-- It speeds up, brakes and goes straight on into reverse.
+	for frame = 1, 90 do
+		local speed = if frame <= 36 then math.min(2.5 * frame, 60) else math.max(60 - 2.5 * (frame - 36), -60)
+		if math.abs(speed) < 1 then
+			continue
+		end
+		run(skater, body, skateLegs, FRAME, Vector3.new(0, 0, -speed), 0)
+		local off = apart(rolledBy(holds[1]), (from - body.Position.Z) / 4)
+		assert(off < 0.02, `The skates of player {who} are {off} radians off after {frame} frames`)
+	end
+end
+skating = false
 pilot = "1"
 print(
 	"ok: wheels, skating legs, reverse-joint and quadruped legs, spider legs, planted feet, whole legs, knees, stomps, a bouncing body, starts and stops, turning, shuffling, uncut models, rest and landings"
