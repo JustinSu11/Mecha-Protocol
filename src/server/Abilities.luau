@@ -18,18 +18,19 @@ local function carried(mech: Model): Parts.Ability?
 	return Ability.of(ids)
 end
 
--- Jumps the mech the way it faces, and stops short of anything in the way of its body.
-local function blink(mech: Model, far: number)
+-- Where a jump the way the mech faces would take it, short of anything in the way of its body. Nothing if it has no
+-- room to go anywhere.
+local function blinkWay(mech: Model, far: number): Vector3?
 	local root = mech.PrimaryPart
 	local look = root and root.CFrame.LookVector
 	local way = look and Vector3.new(look.X, 0, look.Z)
 	if not root or not way or way.Magnitude < 0.1 then
-		return
+		return nil
 	end
 	-- A practice arena ends at its edge.
 	local path = Practice.limit(mech, root.Position, way.Unit * far)
 	if not path or path.Magnitude < 1 then
-		return
+		return nil
 	end
 	local frame, size = mech:GetBoundingBox()
 	local body = Vector3.new(size.X, size.Y * Ability.BODY_SHARE, size.Z)
@@ -39,9 +40,13 @@ local function blink(mech: Model, far: number)
 	local lifted = frame + Vector3.yAxis * (size.Y - body.Y) / 2
 	local blocked = workspace:Blockcast(lifted, body, path, params)
 	local jump = Ability.jump(path.Magnitude, if blocked then blocked.Distance else nil)
+	return if jump >= 1 then path.Unit * jump else nil
+end
+
+local function blink(mech: Model, way: Vector3)
 	-- The server moves it, so the guard against cheating starts over from the new place.
 	MoveGuard.pause(mech)
-	mech:PivotTo(mech:GetPivot() + path.Unit * jump)
+	mech:PivotTo(mech:GetPivot() + way)
 	MoveGuard.watch(mech)
 end
 
@@ -50,7 +55,10 @@ local function emp(mech: Model, ability: Parts.Ability, now: number)
 	local middle = mech:GetBoundingBox().Position
 	for _, other in MechHealth.enemiesOf(mech) do
 		if (other:GetBoundingBox().Position - middle).Magnitude <= ability.far then
-			other:SetAttribute("JammedUntil", now + (ability.lasts or 0))
+			-- A short EMP never ends a longer one early.
+			local jammed = other:GetAttribute("JammedUntil")
+			local ends = now + (ability.lasts or 0)
+			other:SetAttribute("JammedUntil", if typeof(jammed) == "number" then math.max(jammed, ends) else ends)
 		end
 	end
 end
@@ -66,12 +74,17 @@ function Abilities.use(mech: Model)
 	if not ability or not Ability.isOver(if typeof(readyAt) == "number" then readyAt else nil, now) then
 		return
 	end
+	local way = if ability.name == "Blink" then blinkWay(mech, ability.far) else nil
+	if ability.name == "Blink" and not way then
+		-- Right at a wall or at the edge of a practice arena. The ability stays ready.
+		return
+	end
 	-- Every device can read these, to show when it is ready again and that it went off.
 	mech:SetAttribute("AbilityReadyAt", now + ability.wait)
 	local used = mech:GetAttribute("AbilityUses")
 	mech:SetAttribute("AbilityUses", (if typeof(used) == "number" then used else 0) + 1)
-	if ability.name == "Blink" then
-		blink(mech, ability.far)
+	if way then
+		blink(mech, way)
 	else
 		emp(mech, ability, now)
 	end

@@ -6,6 +6,16 @@ Every batch of models is judged against its references before it goes into the g
 
 Each batch starts with a written spec in this folder, such as `docs/models/crawler-grades-1-4.md`, made the way [AGENTS.md](../../AGENTS.md#models) describes under "The Design Spec Method". The images it was made from go next to it, at most 500 KB each.
 
+## Export settings
+
+What Danny's agent uses, from 2026-12-19:
+
+- One Blender unit is one stud, at scale 1, with every transform applied.
+- Game `(x, y, z)` is Blender `(x, −z, y)`. The front of a part, game −Z, is Blender +Y, and Z is up.
+- A part's origin is the middle of its block. Each axle that turns has a pivot of its own.
+- A map piece's origin is where its marker stands in the map.
+- The `.glb` has Y up, normals, UVs and extras. It has no textures, skins, animation, camera or lights.
+
 ## The sheet
 
 Danny's agent puts one picture per batch in this folder, such as `docs/models/crawler-grades-1-4.jpg`, at most 500 KB:

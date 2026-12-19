@@ -1,0 +1,113 @@
+-- Uses abilities with the real server code. Mechs and the world are stand-ins.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local roblox = require("@lune/roblox")
+local Ability = require("../src/shared/Ability")
+local Parts = require("../src/shared/Parts")
+
+local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
+local now = 100
+-- How far away the next wall is, and how far the practice arena goes on, if there is one.
+local wall: number? = nil
+local edge = math.huge
+local enemies: { any } = {}
+
+local Abilities = luau.load(fs.readFile("src/server/Abilities.luau"), {
+	environment = {
+		game = {
+			GetService = function()
+				return { Shared = { Ability = Ability, Parts = Parts } }
+			end,
+		},
+		script = {
+			Parent = {
+				MechHealth = {
+					enemiesOf = function()
+						return enemies
+					end,
+				},
+				MoveGuard = { pause = function() end, watch = function() end },
+				Practice = {
+					limit = function(_, _, path)
+						return if path.Magnitude > edge then path.Unit * edge else path
+					end,
+				},
+			},
+		},
+		require = function(module)
+			return module
+		end,
+		typeof = type,
+		workspace = {
+			GetServerTimeNow = function()
+				return now
+			end,
+			Blockcast = function(_, _, _, path)
+				return if wall and wall <= path.Magnitude then { Distance = wall } else nil
+			end,
+		},
+		RaycastParams = {
+			new = function()
+				return {}
+			end,
+		},
+		Enum = { RaycastFilterType = { Exclude = 1 } },
+		Vector3 = Vector3,
+	},
+})()
+
+local function mechWith(id: string): any
+	local attributes: { [string]: any } = { Armed = true }
+	local mech: any = { pivot = CFrame.new(0, 50, 0) }
+	mech.PrimaryPart = { CFrame = mech.pivot, Position = mech.pivot.Position }
+	function mech.GetChildren()
+		return { { Name = id } }
+	end
+	function mech.GetAttribute(_, name: string)
+		return attributes[name]
+	end
+	function mech.SetAttribute(_, name: string, value)
+		attributes[name] = value
+	end
+	function mech.GetPivot()
+		return mech.pivot
+	end
+	function mech.GetBoundingBox()
+		return mech.pivot, Vector3.new(40, 100, 40)
+	end
+	function mech.PivotTo(_, to)
+		mech.pivot = to
+	end
+	return mech
+end
+
+-- Two enemies with EMPs hit the same mech. The longer one counts, whichever comes last.
+local long, short = Parts.list.SalvageEmp.ability, Parts.list.StreetEmp.ability
+assert(long and short and long.lasts and short.lasts and long.lasts > short.lasts + 0.5)
+local target = mechWith("JunkCpu")
+enemies = { target }
+Abilities.use(mechWith("SalvageEmp"))
+local ends = now + long.lasts
+assert(target:GetAttribute("JammedUntil") == ends)
+now += 0.5
+Abilities.use(mechWith("StreetEmp"))
+assert(target:GetAttribute("JammedUntil") == ends, "A short EMP ended a longer one early")
+now = ends + 1
+Abilities.use(mechWith("StreetEmp"))
+assert(target:GetAttribute("JammedUntil") == now + short.lasts, "An EMP that is over still counted")
+
+-- A blink that can go somewhere uses the ability up.
+local blinker = mechWith("JunkBlink")
+Abilities.use(blinker)
+assert(math.abs(blinker.pivot.Position.Z + 150) < 1e-3 and blinker:GetAttribute("AbilityReadyAt") == now + 12)
+Abilities.use(blinker)
+assert(math.abs(blinker.pivot.Position.Z + 150) < 1e-3, "It blinked again before it was ready")
+-- One that can't, at the edge of a practice arena or right at a wall, doesn't.
+for _, stop in { "edge", "wall" } do
+	edge, wall = if stop == "edge" then 0 else math.huge, if stop == "wall" then 2 else nil
+	local stuck = mechWith("JunkBlink")
+	Abilities.use(stuck)
+	assert(stuck.pivot.Position.Z == 0)
+	assert(not stuck:GetAttribute("AbilityReadyAt"), `A blink that went nowhere at the {stop} used up the ability`)
+end
+print("ok: the longer EMP counts, and a blink without room stays ready")
