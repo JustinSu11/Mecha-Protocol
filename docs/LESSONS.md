@@ -122,9 +122,9 @@ A lesson has a heading with the next free number and these lines:
 
 - **Meant:** Justin thinks Danny's agent is better at art than Claude, so it decides how things look and judges the result. Justin's references stay as a guide.
 - **Sure:** yes
-- **Do:** Danny's agent picks references and judges models, effects and the map. Claude leaves the look to it, and searches for pictures only when asked, because modeling takes most of that agent's usage.
+- **Do:** Danny's agent picks references and judges models, effects and the map. Claude makes half of the part models, but leaves the look to it, and searches for pictures only when asked, because modeling takes most of that agent's usage.
 - **From:** Justin, 2026-12-19
-- **Check:** by eye: a request from Claude says what the code needs and what Justin or Danny said, not how it should look.
+- **Check:** by eye: a request from Claude says what the code needs and what Justin or Danny said. Claude's own models go through the [critique](models/README.md).
 - **Repeats:** 0
 
 ### L16. Smooth shading, with creases only on purpose
@@ -143,6 +143,15 @@ A lesson has a heading with the next free number and these lines:
 - **Do:** Give armor flat chamfers, a trim band, a second layer and damaged edges, and show what moves the part between the plates. This is about surface detail. L16 still decides the shading.
 - **From:** Justin, 2026-12-19
 - **Check:** by eye: the [model critique](models/README.md), questions 2 and 3.
+- **Repeats:** 0
+
+### L18. Models from two agents look like one hand
+
+- **Meant:** Two agents share the modeling. A player should never notice that some parts look different because another agent made them.
+- **Sure:** yes
+- **Do:** Build from the shared kit, keep a type in one hand, and compare every batch with parts of the other agent before it is done.
+- **From:** Justin, 2026-12-19
+- **Check:** by eye: the [model critique](models/README.md), question 7.
 - **Repeats:** 0
 
 ## The game
