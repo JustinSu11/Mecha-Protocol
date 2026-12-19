@@ -1,5 +1,6 @@
 --!strict
 -- The prompts of a new player's first fight, and the marker that shows where to go. The server decides the step.
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -18,7 +19,7 @@ local SIZE, ABOVE, ABOVE_CORNER = 22, 70, 40
 local ON_TARGET = 70
 
 local hasAimed = false
-local covered: FirstFight.Covered? = nil
+local covered: FirstFight.Box? = nil
 
 local function readStage(): FirstFight.Stage?
 	local stage = Players.LocalPlayer:GetAttribute("Guide")
@@ -73,8 +74,34 @@ function Guide.read(): (FirstFight.Stage?, string)
 		})
 end
 
+local function isShown(item: GuiObject): boolean
+	local at: Instance? = item
+	while at and at:IsA("GuiObject") do
+		if not at.Visible then
+			return false
+		end
+		at = at.Parent
+	end
+	return at ~= nil and at:IsA("ScreenGui") and at.Enabled
+end
+
+-- Everything on the screen that the marker stays out of, counted from the corner of its own gui.
+local function readBoxes(corner: Vector2): { FirstFight.Box }
+	local boxes: { FirstFight.Box } = {}
+	if covered then
+		table.insert(boxes, covered)
+	end
+	for _, item in CollectionService:GetTagged(Ui.CONTROL) do
+		if item:IsA("GuiObject") and isShown(item) then
+			local at, size = item.AbsolutePosition - corner, item.AbsoluteSize
+			table.insert(boxes, { left = at.X, right = at.X + size.X, top = at.Y, bottom = at.Y + size.Y })
+		end
+	end
+	return boxes
+end
+
 -- The HUD says which part of the screen the prompt takes up, so the marker stays out of it.
-function Guide.keepClear(area: FirstFight.Covered?)
+function Guide.keepClear(area: FirstFight.Box?)
 	covered = area
 end
 
@@ -109,7 +136,7 @@ function Guide.start()
 		local above = if player:GetAttribute("Guide") == "Walk" then ABOVE_CORNER else ABOVE
 		-- Both leave out the bar at the top of the screen.
 		local seen, screen = camera:WorldToScreenPoint(at + Vector3.yAxis * above), gui.AbsoluteSize
-		local x, y = FirstFight.markerAt(seen.X, seen.Y, seen.Z, screen.X, screen.Y, covered)
+		local x, y = FirstFight.markerAt(seen.X, seen.Y, seen.Z, screen.X, screen.Y, readBoxes(gui.AbsolutePosition))
 		marker.Position = UDim2.fromOffset(x, y)
 		marker.Visible = true
 	end)

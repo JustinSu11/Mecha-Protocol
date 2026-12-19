@@ -170,8 +170,8 @@ local function step(yard: Model, player: Player, visit: Visit): boolean
 	end
 	mech = Docks.piloted(player)
 	local isDocked = Docks.isDocked(player)
-	if Steps.isFight(stage) and not mech and (not isDocked or character ~= visit.seated) then
-		-- They are about to be plugged in, or their mech just exploded. There is nothing for them to do.
+	if Steps.isFight(stage) and not mech and (not isDocked or not character or character ~= visit.seated) then
+		-- They are still loading, about to be plugged in, or their mech just exploded. There is nothing for them to do.
 		show(player, nil, nil)
 		return true
 	end

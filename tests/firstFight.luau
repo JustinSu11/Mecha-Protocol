@@ -32,18 +32,47 @@ assert(Steps.prompt("Repair", view) == "Repairing, stay still")
 
 -- The marker: on its spot, or at the edge on the side to turn to.
 local function marker(x: number, y: number, depth: number): string
-	local left, top = Steps.markerAt(x, y, depth, 1000, 600)
+	local left, top = Steps.markerAt(x, y, depth, 1000, 600, {})
 	return `{left} {top}`
 end
 assert(marker(300, 200, 50) == "300 200" and marker(-900, 200, 50) == "40 200" and marker(1400, 700, 50) == "960 560")
 assert(marker(300, 200, -50) == "960 300" and marker(800, 200, -50) == "40 300", "Behind the camera it is mirrored")
 
 -- A phone on its side: the marker keeps out from under the prompt and its button.
-local covered = { left = 240, right = 460, bottom = 77 }
-local across, down = Steps.markerAt(350, -300, 50, 705, 280, covered)
+local covered = { left = 240, right = 460, top = 6, bottom = 77 }
+local across, down = Steps.markerAt(350, -300, 50, 705, 280, { covered })
 assert(across == 350 and down == 97, "The marker covers the prompt")
-across, down = Steps.markerAt(600, -300, 50, 705, 280, covered)
+across, down = Steps.markerAt(600, -300, 50, 705, 280, { covered })
 assert(across == 600 and down == 40)
+
+-- The same phone with all a pilot sees there: the prompt, Leave mech, Shop, the crosshair, Fire, Repair and Jump.
+local controls: { Steps.Box } = {
+	covered,
+	{ left = 10, right = 160, top = 118, bottom = 162 },
+	{ left = 10, right = 160, top = 168, bottom = 212 },
+	{ left = 335, right = 369, top = 94, bottom = 128 },
+	{ left = 607, right = 655, top = 70, bottom = 118 },
+	{ left = 519, right = 567, top = 198, bottom = 246 },
+	{ left = 610, right = 680, top = 190, bottom = 260 },
+}
+for x = -100, 800, 20 do
+	for y = -100, 380, 20 do
+		for _, depth in { 50, -50 } do
+			across, down = Steps.markerAt(x, y, depth, 705, 280, controls)
+			assert(across >= 40 and across <= 665 and down >= 40 and down <= 240, `Off the screen for {x} {y}`)
+			for _, box in controls do
+				local isBeside = across <= box.left - 20 or across >= box.right + 20
+				assert(isBeside or down <= box.top - 20 or down >= box.bottom + 20, `Under a control for {x} {y}`)
+			end
+		end
+	end
+end
+-- A target behind the player used to put it under Leave mech.
+across, down = Steps.markerAt(500, 100, -50, 705, 280, controls)
+assert(across == 40 and down == 98)
+-- With no room anywhere it stays put.
+across, down = Steps.markerAt(350, 100, 50, 705, 280, { { left = 0, right = 705, top = 0, bottom = 280 } })
+assert(across == 350 and down == 100)
 
 local function newThing(name: string, at: any): any
 	local attributes: { [string]: any } = {}
@@ -113,9 +142,9 @@ type World = {
 }
 
 -- Starts a server with one player on it whose save is `save`.
-local function play(save: any): World
+local function play(save: any, isLoading: boolean?): World
 	local player, other = newThing("Player", Vector3.zero), newThing("Other", Vector3.zero)
-	player.UserId, player.Parent, player.Character = 7, "Players", "body 1"
+	player.UserId, player.Parent, player.Character = 7, "Players", if isLoading then nil else "body 1"
 	local world: any = {
 		player = player,
 		mech = newThing("7", Vector3.zero),
@@ -152,6 +181,9 @@ local function play(save: any): World
 				return world.docked and not world.isDead
 			end,
 			board = function()
+				if not player.Character then
+					return false
+				end
 				world.docked = false
 				world.boards += 1
 				return true
@@ -340,6 +372,13 @@ world.other = newThing("8", Vector3.new(110, 0, 500))
 assert(world.tick() and world.player:GetAttribute("GuideAt").X == 900, "It leads to someone else's airlock")
 world.player:SetAttribute("Ready", true)
 assert(not world.tick() and world.guide() == nil and target.gone, "The first fight left something behind")
+
+-- A player whose body is still loading isn't told to get in their mech.
+world = play(newSave(), true)
+assert(world.guide() == nil and not world.player:GetAttribute("GuideOnFoot"), "The rig prompt flashes while loading")
+world.player.Character = "body 1"
+assert(world.tick() and world.boards == 1 and world.guide() == "Walk")
+assert(not world.player:GetAttribute("GuideOnFoot"))
 
 -- Skipping ends it for good, without a Rustbox.
 world = play(newSave())

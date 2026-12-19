@@ -80,6 +80,8 @@ local DETAIL_LINE = 18
 local HEADER_HEIGHT = 44
 -- How tall a row of tabs is.
 Ui.TABS_HEIGHT = 38
+-- The tag of buttons and marks that the marker of the first fight stays out of.
+Ui.CONTROL = "Control"
 local TAPE_HEIGHT = 4
 local CHIP_HEIGHT, CHIP_GAP = 34, 6
 -- A shop card: how tall it is, how wide it is at least, the gap between two, and how tall its 3D window is.

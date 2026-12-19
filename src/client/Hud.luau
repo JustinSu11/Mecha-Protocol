@@ -339,6 +339,7 @@ function Hud.start()
 			Guide.keepClear({
 				left = math.min(at.X, button.X),
 				right = math.max(at.X + size.X, button.X + SKIP_WIDTH),
+				top = math.min(at.Y, button.Y),
 				bottom = button.Y + SKIP_HEIGHT,
 			})
 		else

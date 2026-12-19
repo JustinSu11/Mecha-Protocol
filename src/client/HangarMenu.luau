@@ -39,6 +39,7 @@ end
 -- One of the buttons at the left edge of the screen. Other screens use it for theirs, so the edge stays one column.
 function HangarMenu.edgeButton(parent: Instance, text: string): TextButton
 	local button = Ui.button(parent, text)
+	button:AddTag(Ui.CONTROL)
 	button.AnchorPoint = Vector2.new(0, 0.5)
 	button.Size = UDim2.fromOffset(150, 44)
 	button.TextXAlignment = Enum.TextXAlignment.Left

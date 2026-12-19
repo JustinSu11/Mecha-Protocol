@@ -22,11 +22,11 @@ export type View = {
 	isRepairing: boolean,
 }
 
--- How far the middle of the marker stays from the edges of the screen and from the prompt, in pixels.
-local MARGIN, PROMPT_GAP = 40, 20
+-- How far the middle of the marker stays from the edges of the screen and from what else is on it, in pixels.
+local MARGIN, GAP = 40, 20
 
--- The part of the screen that the prompt and its button take up, from the top down to `bottom`.
-export type Covered = { left: number, right: number, bottom: number }
+-- A part of the screen that the marker stays out of, such as the prompt, a button or the crosshair.
+export type Box = { left: number, right: number, top: number, bottom: number }
 
 -- The step after looking at the facts. Nothing once it is all done.
 function FirstFight.next(stage: Stage, facts: Facts): Stage?
@@ -86,25 +86,58 @@ function FirstFight.prompt(stage: Stage, view: View): string
 	return if isTouch then "Walk into an airlock" else "Walk into an airlock for a real match"
 end
 
+local function isClear(x: number, y: number, boxes: { Box }): boolean
+	for _, box in boxes do
+		if x > box.left - GAP and x < box.right + GAP and y > box.top - GAP and y < box.bottom + GAP then
+			return false
+		end
+	end
+	return true
+end
+
+-- The closest place to `x` and `y` that touches none of the boxes. Without one, the marker stays where it is.
+local function moveClear(x: number, y: number, width: number, height: number, boxes: { Box }): (number, number)
+	if isClear(x, y, boxes) then
+		return x, y
+	end
+	-- The closest clear place is always next to the side of a box, or where the sides of two boxes meet.
+	local columns, rows = { x }, { y }
+	for _, box in boxes do
+		table.insert(columns, box.left - GAP)
+		table.insert(columns, box.right + GAP)
+		table.insert(rows, box.top - GAP)
+		table.insert(rows, box.bottom + GAP)
+	end
+	local bestX, bestY, least = x, y, math.huge
+	for _, column in columns do
+		for _, row in rows do
+			local distance = (column - x) ^ 2 + (row - y) ^ 2
+			local isInside = column >= MARGIN and column <= width - MARGIN and row >= MARGIN and row <= height - MARGIN
+			if isInside and distance < least and isClear(column, row, boxes) then
+				bestX, bestY, least = column, row, distance
+			end
+		end
+	end
+	return bestX, bestY
+end
+
 -- Where the marker goes for a spot that the camera sees at `x` and `y`, in pixels. A negative `depth` is behind it.
--- A spot outside the screen puts the marker at the edge on the side to turn to. Under the prompt it moves down.
+-- A spot outside the screen puts the marker at the edge on the side to turn to. It moves out of the way of `boxes`.
 function FirstFight.markerAt(
 	x: number,
 	y: number,
 	depth: number,
 	width: number,
 	height: number,
-	covered: Covered?
+	boxes: { Box }
 ): (number, number)
 	if depth < 0 then
 		-- What is behind the camera comes out mirrored.
-		return if x > width / 2 then MARGIN else width - MARGIN, height / 2
+		local edge = if x > width / 2 then MARGIN else width - MARGIN
+		return moveClear(edge, height / 2, width, height, boxes)
 	end
 	local left, top = math.clamp(x, MARGIN, width - MARGIN), math.clamp(y, MARGIN, height - MARGIN)
-	if covered and left > covered.left - PROMPT_GAP and left < covered.right + PROMPT_GAP then
-		top = math.max(top, covered.bottom + PROMPT_GAP)
-	end
-	return left, top
+	return moveClear(left, top, width, height, boxes)
 end
 
 return FirstFight
