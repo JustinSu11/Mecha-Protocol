@@ -75,6 +75,24 @@ for _ = 1, 200 do
 	end
 	assert(rich == 4, "Only the middle holds more Scrap")
 end
+-- With as many modules as slots, every module shows up once, also when the last one left was there before.
+local exact: { Plan.Place } = {}
+for at = 1, 24 do
+	exact[at] = { x = at * 800, z = 0 }
+end
+local shown: { string } = table.clone(expanded)
+for _ = 1, 500 do
+	local plan = Plan.nextLayout(expanded, { "Day", "Night" }, shown, nil, 800, exact)
+	local seen: { [string]: boolean } = {}
+	for index, slot in plan.slots do
+		assert(slot.module ~= shown[index], "A slot kept its module")
+		assert(not seen[slot.module], `{slot.module} shows up twice while another one is missing`)
+		seen[slot.module] = true
+	end
+	for index, slot in plan.slots do
+		shown[index] = slot.module
+	end
+end
 print(
 	"ok: 800 arena layouts, slots from the map, unique landmarks with the expanded kit, rotations, sky changes, spacing and Scrap weights"
 )

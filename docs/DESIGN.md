@@ -245,7 +245,7 @@ The arena is a scrapyard wasteland inside the hangar ring. Scrap is everywhere, 
 **How a map is built**
 
 1. The center has 16 slots in a 4 by 4 grid. Each slot is 800 studs square in the current Solo map. Read the width from the yard's `SlotSize` attribute. The fixed outer belt has rolling ground, salvage piles and a continuous flanking route.
-2. During the break, the server picks a module and a rotation for each slot, then picks a sky. It avoids repeating the last match's sky or putting the same module in the same slot twice in a row.
+2. During the break, the server picks a module and a rotation for each slot, then picks a sky. It avoids repeating the last match's sky or putting the same module in the same slot twice in a row. No module shows up twice while another one is missing.
 3. The new map is in place before the launch. The arena is closed during the break, so nobody sees the swap.
 
 The Solo kit has 24 modules. Draw 16 different ones each match, so eight stay out of each layout. Each can face four ways. The grid is a building aid. From the cockpit the landmarks should feel scattered across one continuous scrapyard.
@@ -872,7 +872,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 **Rules for models and effects**
 
 - Effects get simpler at a distance and on phones, so 32 glowing mechs don't cause lag.
-- From 800 studs away, each part of another mech shows only its biggest glowing piece and the 8 biggest of the rest. The rest comes back within 700 studs. Hits don't change. Models with a `Detail` folder skip this step, because they are only a few meshes.
+- From 800 studs away, each part of another mech shows only its biggest glowing piece and the 8 biggest of the rest. It shows one more when the limit would split a pair of equal pieces. The rest comes back within 700 studs. Hits don't change. Models with a `Detail` folder skip this step, because they are only a few meshes.
 - Auras never hide a part's real shape, so players can see what to shoot.
 - **No two parts share an effect.** Justin's words, 2026-12-19: "no pieces share the same effects otherwise it just looks cheap and like we didn't put thought into it". Every part of grades 7 to 12 has a glow and a movement designed for that part, and the weapons of grades 10 to 12 that shoot or punch have their own hit effect. All of them are in the [list of effects](references/effects/parts.md). That this starts at grade 7 is Claude's reading, because the table above gives lower grades only small lights. The check fails if a part has no effect of its own in that list.
 - **The World of Warcraft armor sets that Justin picked show what they mean by effects and auras.** They are on the [reference page](references/effects/README.md). They show the intent, and nothing is copied from them.
