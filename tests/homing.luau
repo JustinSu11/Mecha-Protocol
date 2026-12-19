@@ -1,4 +1,5 @@
--- Flies missiles at mechs that run, hide and blink, with the real flight. The world is a ball around the mech and a wall.
+-- Flies missiles at mechs that run, hide and blink, with the real flight. The world is a ball around the mech and a
+-- wall.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")

@@ -33,10 +33,9 @@ local function goal(flight: Flight): Vector3?
 	local block, mech = flight.block, flight.mech
 	if block and mech and block.Parent == mech and mech.Parent then
 		return block.Position
-	elseif mech and mech.Parent and mech:IsA("Model") and mech.PrimaryPart then
-		return mech.PrimaryPart.Position
 	end
-	return nil
+	local root = if mech and mech.Parent and mech:IsA("Model") then mech.PrimaryPart else nil
+	return if root then root.Position else nil
 end
 
 -- Turns the direction `way` toward `to`, by `degrees` at most.

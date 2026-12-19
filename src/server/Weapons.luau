@@ -299,7 +299,14 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 			elseif hit then
 				MechHealth.hit(hit.Instance, damage, mech, if gun.punch then "Punch" else "Shot")
 			end
-			table.insert(shots, { gun = block, from = muzzle, to = to, lands = gun.lob, mends = mends, chases = chases })
+			table.insert(shots, {
+				gun = block,
+				from = muzzle,
+				to = to,
+				lands = gun.lob,
+				mends = mends,
+				chases = chases,
+			})
 		end
 	end
 	if #shots > 0 then

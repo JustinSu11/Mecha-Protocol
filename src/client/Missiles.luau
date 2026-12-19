@@ -84,8 +84,9 @@ function Missiles.start()
 			if isOver then
 				missiles[missile] = nil
 				missile.body:Destroy()
-				if hit and listener then
-					listener({ gun = missile.gun, from = from, to = hit.Position })
+				local hear = listener
+				if hit and hear then
+					hear({ gun = missile.gun, from = from, to = hit.Position })
 				end
 			else
 				missile.body:PivotTo(CFrame.lookAlong(flight.at, flight.way))
