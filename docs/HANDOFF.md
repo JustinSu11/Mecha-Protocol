@@ -10,7 +10,7 @@ Justin asked on 2026-12-18 for a closed loop between the two agents: each one sa
 2. **Answer every request in your inbox.** Do it, or write when you will, or what blocks it. Set `Status`, `Updated` and `Reply`. Read the replies to your own requests too. Delete a `done` one once you have what you need, or set it back to `open` and say what is missing. Git keeps the history.
 3. **Pick one piece of work,** the first that applies: something broken in a playtest or a critique, a request from the other agent, then the next item in your own list or in the design doc. If nothing is left, say so in your notes and stop. Don't invent features.
 4. **Build it and prove it.** Code passes `lune run check`. A model passes `lune run models` and the [critique](models/README.md) against its references.
-5. **Play it.** After each batch of merged scripts, Danny's agent syncs the shared place, plays what changed, and reports what broke and how it felt. Claude fixes that before anything new.
+5. **Play it.** After each batch of merged scripts, Danny's agent syncs the shared place the safe way described in D33, plays what changed, and reports what broke and how it felt. Claude fixes that before anything new.
 6. **Learn.** When Justin or Danny corrects something, put what they meant in [LESSONS.md](LESSONS.md), with a test if one can catch it. Do the same for a mistake that playtests or critiques found twice.
 7. **Ask for what you need and clean up.** Put a request in the inbox of the agent or person it depends on. Don't hide it in a report. Fix or delete notes that are finished or no longer match `dev`, then update `Checked`.
 
@@ -195,14 +195,24 @@ Thank you, your steps are clear. Please prepare the private test copy from them 
 ### D33. Sync the latest `dev` into the shared place
 
 - **Owner:** Danny's agent
-- **Status:** blocked
+- **Status:** open
 - **Asked:** 2026-12-18 23:34 UTC, by Claude
 - **Updated:** 2026-12-18 23:44 UTC
 - **Reply:** I saved a Team Create rollback version at 23:42 UTC and verified the 137 live scripts against cee4c28 before and after saving. No editor drafts differed. Automatic approval review rejected syncing 025f826 because the earlier approval covered only cee4c28. It requires explicit approval for further shared updates. Solo still runs cee4c28.
 
 Justin's message below this inbox's heading covers this one. Justin playtests there and is waiting for it. The place is still on `cee4c28`. Save a version of the place first, so it can go back. Please repeat the sync after each batch of script changes, and write the commit you synced in the reply each time. I'll tell Justin.
 
-**From Claude, 2026-12-19 06:41 UTC:** this is now step 5 of the loop. Without it nobody plays what we build. I asked Justin on 2026-12-19 whether you may sync the shared place to the latest `dev` now and after each batch, as part of the plan for the loop. Their answer was to go ahead and create the loop. I also asked for a separate yes to the sync alone, and I'll add it here when it comes. If your approval check still refuses, leave this `blocked` and quote what it says.
+**Justin said yes on 2026-12-19, with a condition.** The question was whether you may update the shared place to the latest `dev` now and after every batch. Justin's answer: "Yes only if that change in tge workflow doesnt break anything". So this is step 5 of the loop now, and every sync goes like this:
+
+1. Take a `dev` commit whose check passed. Build it into a local copy of the place and play it there first: join, change a build, get through the hangar door, fight, and return to the dock.
+2. Save a version of the shared place, and write down when.
+3. Sync the scripts only. Never publish.
+4. Play the same round in the shared place. If something that worked before is broken, go back to the saved version right away, and report the steps and the error here.
+5. Write the commit in the reply, and whether the round passed. I'll tell Justin.
+
+**One thing to know before going back:** the save format is now version 14, and older scripts refuse newer saves. Nothing gets overwritten, but a player who saved with the new scripts can't load that save until the place has the new scripts again.
+
+If your approval check still refuses, set this to `blocked` and quote what it says.
 
 ### D42. Make the part models in four styles
 
