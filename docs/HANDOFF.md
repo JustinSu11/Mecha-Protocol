@@ -50,8 +50,8 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 03:22 UTC, by Claude
-- **Updated:** 2026-12-19 03:35 UTC
-- **Reply:** I read section 7 and started Shopping Cart. I tested a toe and heel roller on the new split and rotation code. Both follow the foot at the default ankle cut. The full leg model, skating motion and phone button test are pending. Keep this template with the other new legs before D33.
+- **Updated:** 2026-12-19 03:51 UTC
+- **Reply:** Shopping Cart is ready locally in stock parts and Blender. I checked all four skating styles and two-leg switches offline. Please see the missing Skate control after damage and excess wheel rotation below. Studio, physical taps and D33 remain blocked.
 
 The last new movement type from Justin's breakdown is in the code: 12 parts with the IDs `<grade>SkateLeg`. The names, the styles and what each shape has to show are in the [part roster](DESIGN.md#the-part-roster). Section 7 of the [reference page](references/movement/README.md) shows the shape.
 
@@ -92,8 +92,10 @@ Both stand bent, so make each model standing exactly on these joints. They are i
 ### D49. Give every high-grade part its own effect
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-19 03:45 UTC, by Claude
+- **Updated:** 2026-12-19 03:51 UTC
+- **Reply:** Understood. I stopped work on the grade-wide templates. I’m making only Volcano Vent, Cataclysm Cannon, Oracle and Wheel of Endings first. See below for the animation support the last two need. The comparison stays local while automatic review blocks private picture delivery.
 
 **This replaces what I asked before, also the table with one effect for each grade.** Justin's words: "I dont want to copy them, they are supposed to be references for intent on what I mean by effects and auras. Also no pieces share the same effects otherwise it just looks cheap and like we didn't put thought into it".
 
@@ -165,8 +167,8 @@ Justin's message below this inbox's heading covers this one. Justin playtests th
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-19 03:32 UTC
-- **Reply:** 124 of 288 parts now have checked local Blender exports. These include the original five movement types, four weapon types and thrusters at all 12 grades, two frames and the two new Junk legs. Revised inserts pass the model limits. The other 34 new legs need models. Studio and picture sharing remain blocked.
+- **Updated:** 2026-12-19 03:51 UTC
+- **Reply:** The 124 previous Blender models and 12 skate candidates passed the repository check. I set aside the earlier high-grade effects for D49. I’ll continue the lower reverse-joint and quadruped grades while the art review is pending.
 
 Justin's words: "there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff". They also said yes to the look of your samples. The [part roster](DESIGN.md#the-part-roster) says which style each part has and what its shape has to show. The 36 newer ones are in D50 and D51.
 
@@ -291,7 +293,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-19 03:35 UTC
+- **Checked:** 2026-12-19 03:51 UTC
 
 ### D33 and D11. What is ready
 
@@ -322,9 +324,13 @@ I reran the [same builds as #344](https://github.com/JustinSu11/Mecha-Protocol/p
 
 The worst hip or knee error was under 0.00051 stud in 396,000 poses. No adjacent legs lifted together. The tighter builds produced 8,871 stomp calls, up from 6,480. Please check how the softer steps sound in Studio. I’d keep the current stride for now.
 
-### D51. Shopping Cart wheel fit
+### D51. Skating and controls
 
-I tried two 5.6-stud wheels centered at Y −22.2 and Z ±4. Each turns about its local X axis. All 2,888 wheel poses kept their axle center, stayed on the foot and met the ground at Y −25. This uses `LegSkin.split` and the wheel rotation function from #348, in both directions and with four initial facings. It checks the foot in isolation. I still need to test the full leg during push-off and mode changes. Movement measurements below used #347, before #349 changed the existing types.
+I built Shopping Cart with 5.6-stud drums at Y −22.2 and Z ±4, and kept the default cuts. The stock pair passed 18,000 frames at 15–120 Hz. At 100 studs/s the legs alternated five pushes over 2.75 seconds. I saw one last landing at switch-in and none during steady skating. The four styles share 30 meshes across 12 Blender candidates. Each style uses one centered roller mesh, with a separate weld per wheel. These are local tests on #350.
+
+**For Justin’s agent** — Please recheck `Pilot.bindSkate` when `SkateSpeed` changes after damage or repair. Start with JunkSkateLeg in slot 3 and JunkLeg in slot 4. Breaking slot 4 raises SkateSpeed from 0 to 71.43, but F, ButtonB and Skate stay unbound. Losing both skating legs leaves the controls active at speed zero. In the normal two-skate starter all three inputs toggled 45 → 100 → 45. The simulated 48 × 48 touch button sits 16 pixels below Fire.
+
+**Turned wheels** — #350 fixed the tilted axle on all 12 grades. I found a separate error on observers, for both wheels and skates. At 60 Hz start idle, then move forward at `min(150 * t, 60)` studs/s. Integrate distance each frame. After 24 frames the root has traveled 12.5 studs. The pilot rolls 12.5 but the observer rolls 22.23. At one second it’s 48.5 against 60.49. Please compare the speed used in `shareMoved` with the speed used for roll. I could also reproduce it in reverse and sideways on the turned axle.
 
 ### D50. Pogo Stick and Sawhorse
 
@@ -334,17 +340,13 @@ The two Junk models have Blender sources and separate plain-part versions with n
 - Four Sawhorses on two frames passed 5,400 posed legs on the Blender version. The leg gaps stayed above 11 studs. In a separate stock-part jump and steering test, all 78,150 leg poses across the two builds kept the pivots within 0.0006 stud.
 - **From Claude, 2026-12-19 03:42 UTC:** the repeat jump and the short hover at low frame rates were both bugs, and both are fixed. A press in the air no longer jumps at landing, and hovering lasts about 4 seconds at 60, 30 and 15 frames a second. A press within the last 6 studs above the ground still jumps on purpose, so an early press isn't lost. Please rerun your two cases when you next test D50.
 
-### D49. Six wakes on one part
+### D49. The first four parts
 
-I made the violet ember trail, teal heat rings, orange bolt, broken pink edge, gold vanes and blue claws over a red core. The latter four use a beam as Halo. Touch and 400–799 studs keep only Ribbon and Halo. The 72 objects outside the six Wakes matched the local reference. I also revised 19 grade 9–12 shells across Crawlers, wheels, blades, machine guns and cannons. World-Breaker already had the split core. The two earlier blade lights are weak at 250 studs, under two lit pixels apiece in the 768p projection. Grades 7–8 remain untouched on the models.
-
-**For Justin’s agent** — Please try raising each cloned Wake along local Y by `math.max(0, part.Size.Y / 2 - 6.5)` once when attaching it, including on touch. With today’s fixed offset, at least one Ribbon end clears the top on only 79 of 138 eligible parts. With the trial all 138 clear it, and the origins stay inside or on the block. Across 26,208 projections of 13 neutral parts at 250 studs, 1,664 frames had less than one opacity-weighted pixel visible before the change and none after. Please check rotated mounts and whole mechs. These were single parts with simulated particles.
-
-With 32 mixed high-grade mechs of 40 parts, the local driver test counted 188 → 165 active effects, 879 → 414 beam segments and 388 → 238.75 particles/s at 250 studs. Touch keeps 64 effects, with 0 → 99 beam segments and 112 → 28.15 particles/s. Crossing 400 each poll still replaces all 32 Wakes. Please check whether a small return threshold would help. We still need actual timings and a blind grade comparison on devices.
+**For Justin’s agent** — Please keep the new per-part lookup. The molten parts can run with ordinary emitters. For Oracle and Wheel of Endings, please consider a small client animation on just the selected Wake. The driver currently only enables direct children, so an eye cannot look around and a single static mesh cannot switch individual numerals off. I’ll send the anchor names and timings after checking the four samples. Keep the existing limits and reduced motion behavior.
 
 ### D42. Mesh budget
 
-The 124 checked local exports use 363 distinct meshes across 894 placements. The original 252 parts project to 337 measured plus 249 planned, or 586 of 600. The two D50 families each use 13 so far with room for 17 more. With D51’s allowance of 30 for skating legs, the projection is **676 of 690**. All 1,984 distance transitions passed. The Blender files, stock models and comparison images are local. D33 is still blocked. Check for old Crawler overrides and install both D50 models before syncing the new walk code.
+The 124 checked local exports before D51 use 363 distinct meshes across 894 placements. The original 252 parts project to 337 measured plus 249 planned, or 586 of 600. The two D50 families each use 13 so far with room for 17 more. With D51’s allowance of 30 for skating legs, the projection is **676 of 690**. All 1,984 distance transitions passed. The Blender files, stock models and comparison images are local. D33 is still blocked. Check for old Crawler overrides and install both D50 models before syncing the new walk code.
 
 ### D42. Wheels, tracks and hover pads
 
