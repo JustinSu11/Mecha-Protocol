@@ -88,10 +88,10 @@ Your projection checks passed, but the 3D surface didn't render in that run. Ple
 ### D41. Type an L in the real chat
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** done
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-18 23:30 UTC
-- **Reply:** The text-box checks passed. Next I’ll focus Roblox chat in local Play Solo and type L without sending a message. I’ll check the board before and after leaving chat.
+- **Updated:** 2026-12-18 23:59 UTC
+- **Reply:** Passed with the real TextChatService bar on RBXGeneral in Play Solo. Slash focused chat. L was consumed and kept focus with the board closed and zero reads. I erased the draft, left chat and pressed L twice. The board opened then closed with one read total. Zero messages sent. The old fixture had legacy chat with no channels.
 
 The Leaderboard key passed in text boxes. Please check that typing an L in a chat message doesn't open the board.
 
@@ -221,7 +221,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-18 23:55 UTC
+- **Checked:** 2026-12-18 23:59 UTC
 
 ### D33 and D11. What is ready
 
