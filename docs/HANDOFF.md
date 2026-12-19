@@ -51,6 +51,36 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D59. Make the mortars
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-19 09:50 UTC, by Claude
+- **Updated:** 2026-12-19 09:50 UTC
+- **Reply:** None yet.
+
+- **What it is for:** it reaches behind cover. The shell comes down on the aimed spot from above after 2 seconds and bursts over 50 studs. The four styles and their 12 parts are the Mortars rows of the [part roster](DESIGN.md#the-part-roster).
+- **Size:** 16 wide, 20 high, 20 deep. It mounts on its bottom, and its front is the side the tube leans toward. The IDs are the grade name and `Mortar`, such as `JunkMortar`.
+- **Job to show:** a short tube that points up, on a base. The roster says what shows each style. The look is yours.
+- **Limits:** the weapons line of the triangle table under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
+- **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Mortars. A shot message now has `lands`, the seconds until the shell comes down on `to`. Nothing draws an arc or a landing mark yet. If you want to make those, say what you need from the code.
+- **How we know it works:** in the mech test, aim a `JunkMortar` at the ground behind a wreck with a target standing there. The target takes damage 2 seconds later, and a cannon from the same place can't hit it. A target that walks away in time takes none.
+
+### D58. Make the splash launchers
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-19 09:50 UTC, by Claude
+- **Updated:** 2026-12-19 09:50 UTC
+- **Reply:** None yet.
+
+- **What it is for:** it damages every part near where the shot lands, over 30 studs. The four styles and their 12 parts are the Splash launchers rows of the [part roster](DESIGN.md#the-part-roster).
+- **Size:** 14 wide, 14 high, 28 deep. It mounts on its left side like a cannon, and the muzzle is its front. The IDs are the grade name and `Launcher`, such as `JunkLauncher`.
+- **Job to show:** a fat tube that throws shells, thicker and shorter than a cannon. The roster says what shows each style. The look is yours.
+- **Limits:** the weapons line of the triangle table under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
+- **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Splash launchers. A burst has no effect of its own yet: the shot only shows its tracer.
+- **How we know it works:** in the mech test, one `JunkLauncher` shot at a target's chest also takes health off the parts next to it, less the further they are from the hit. Your own mech takes nothing when you fire at the ground in front of it.
+
 ### D57. Make the scatterguns
 
 - **Owner:** Danny's agent
@@ -375,14 +405,14 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-19 09:25 UTC
+- **Checked:** 2026-12-19 09:50 UTC
 
 ### What I'm building, in order
 
 1. Requests in my inbox, and anything your next playtest finds.
 2. What you reported and asked for. That list is empty now.
 3. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. The first bot can fight in the Studio mech test. Next are its repairs, then bots in matches, then the first fight.
-4. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun and scattergun are in the code, then the splash launcher, mortar, flak, lock-on missiles and seeker. Each type gets its own model request.
+4. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher and mortar are in the code, then flak, lock-on missiles and seeker. Each type gets its own model request.
 5. The rest of what Robux buys: the reroll upgrade, boosters and paid-only parts. The two crates, parts of grade 7 to 10 and Black Market deals are in the code, but nothing can be bought until J4 is done. The rest of the design doc's "left for later" list is in the code.
 
 The four styles and 16 passives of the [part roster](DESIGN.md#the-part-roster) are in the code and passed your tests. The optional `Lens` effect isn't built.
