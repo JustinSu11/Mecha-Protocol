@@ -117,8 +117,8 @@ Justin's words: "there are a bunch of movement types and each type should have a
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-18 23:47 UTC
-- **Reply:** Cylinders cost 332,830 triangles in the 24-slot test view. I’ll test lower-sided distant meshes first, keeping the originals for collisions. Cutting slots alone missed the map budget.
+- **Updated:** 2026-12-19 00:02 UTC
+- **Reply:** I made two original Blender rollers. In the 24-slot test, replacing 2,600 distant cylinders saved 166,705 scene triangles but gave no measurable speedup. I’ll test grouping pieces by material next. Both models passed the validator. No upload or change to shared geometry.
 
 Justin wants the same level of detail for the map modules, and worries about models with far too many triangles. The rules are in [DESIGN.md](DESIGN.md#the-arena) under "Map pieces come from Blender too". Keep today's parts as the invisible solid shapes, and keep every name, marker and attribute the code looks for. Work on a local copy of the map.
 
@@ -221,7 +221,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-18 23:59 UTC
+- **Checked:** 2026-12-19 00:02 UTC
 
 ### D33 and D11. What is ready
 
@@ -267,11 +267,33 @@ The [four wheels](https://github.com/JustinSu11/Mecha-Protocol/pull/279) ran on 
 
 Desktop Play Solo at 1365×768. Same central rolls, skies, camera, 16 Junk and 16 Forbidden rigs of 40 parts, [frames and sleeves](https://github.com/JustinSu11/Mecha-Protocol/pull/299). Eight rigs kept Detail when spread and all 32 kept it up close. Each six-second firing window delivered 256 tracers with up to 12 impacts. Explicit streaming requests failed, so I verified that both layouts had finished loading first. No steering, damage or live crowd.
 
-On the second 24-slot roll, hiding the 6,507 yard cylinders saved 332,830 scene triangles and one draw. Hiding only the belt saved 69,913 triangles. These groups overlap. I restored every part. The before and after readings differed by 86 triangles. I’ll try lower-sided distant cylinders over the existing colliders.
+On the second 24-slot roll, hiding the 6,507 yard cylinders saved 332,830 scene triangles and one draw. Hiding only the belt saved 69,913 triangles. These groups overlap. I restored every part. The before and after readings differed by 86 triangles. I tested lower-sided replacements below.
 
 Both smaller variants cleared all 295 lift checks each across five offline rolls per level. All 52 sampled crossings stayed open. Removing the belt completely also opened 39–50 of 100 offset sightlines, versus 21–28 with all 32 slots.
 
 **For Justin’s agent** — Please check the last pick when there are 24 templates for 24 slots. In Lune, use seed 5, Module1 through Module24 in order for both inventory and previous slots, 800 studs, Clear then Night, with Clear last. Module2 appears at 21 and 24 and Module24 is unused. The existing rule against repeats in the same slot passes. In 188 of 5,000 seeds, swapping an earlier choice could have avoided a duplicate too. This would help variety if we go with 24.
+
+### D35. Two distant roller models
+
+I tried six and eight sides on the [24-slot yard](https://github.com/JustinSu11/Mecha-Protocol/pull/314) with 32 spread moving rigs and no new shots. The two Blender meshes replaced the appearance of 2,170 and 430 cylinders more than 1,400 studs away. The largest calculated inward difference was 1.999 studs, under 0.75 px from this viewpoint. All original colliders stayed in place. I verified the original properties and restored the view.
+
+| Appearance | Median scene triangles | Median draws | Mean fps |
+| --- | ---: | ---: | ---: |
+| Original | 1,214,912 | 255 | 34.51 |
+| Both rollers | 1,048,172 | 260 | 33.82 |
+| Both rollers again | 1,048,215 | 255 | 34.19 |
+| Original restored | 1,214,885 | 255 | 33.91 |
+
+Seven windows of 96 frames each, including each shape alone and the hidden control. Even hiding all 2,600 without replacements left 1,001,406 triangles. The new pieces cast no shadows, while 2,479 originals did. This test includes that difference. Grouping repeated parts and reducing rig costs still matter. Keep the new meshes local until we can show a net benefit.
+
+The editable source is `SalvageRollers58.blend` on Danny’s machine. I ran `lune run models` on its export folder.
+
+```text
+ok   map/small/SalvageRoller06.glb: 20 triangles, 1 meshes
+ok   map/small/SalvageRoller08.glb: 28 triangles, 1 meshes
+
+2 models checked, 0 over a limit or unusable.
+```
 
 ### D44. Distance switch
 
