@@ -78,7 +78,8 @@ local function newAirlock(x: number): any
 	return holder({ Platform = platform })
 end
 local yard = holder({ HangarRing = holder({ Airlocks = holder({ near = newAirlock(100), far = newAirlock(900) }) }) })
-local zone = { CFrame = CFrame.new(0, 100, -600), Position = Vector3.new(0, 100, -600), Size = Vector3.new(800, 200, 700) }
+local zone =
+	{ CFrame = CFrame.new(0, 100, -600), Position = Vector3.new(0, 100, -600), Size = Vector3.new(800, 200, 700) }
 
 type World = {
 	player: any,
