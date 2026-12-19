@@ -372,7 +372,7 @@ Bots are mechs driven by the server. They fill matches so that new players don't
 
 **When:** the first fight and bots come after Power brackets, because bots belong to the Rookie bracket.
 
-**In the code so far:** bots fill Rookie matches with a name, a squad and one of ten painted builds in `src/server/BotBuilds.luau`. They walk up to enemies, circle and shoot them, pick up Scrap and repair, with the three settings above. Two things still give them away: they only appear in their airlock at the launch, and nobody sits in a rig for them. Those and the first fight aren't built yet.
+**In the code so far:** bots fill Rookie matches with a name, a squad and one of ten painted builds in `src/server/BotBuilds.luau`. They walk up to enemies, circle and shoot them, pick up Scrap and repair, with the three settings above. Each one has a pilot with a clone number in the rig of a free dock, who moves and dies with the mech. A player who joins gets that dock first. The pilot leaves 5 seconds after dying or when the match ends, where a player would wake up as a new clone. Claude chose these details. One thing still gives bots away: mech and pilot only appear at the launch, instead of walking to the airlock. That and the first fight aren't built yet.
 
 ## Pilots and mechs
 

@@ -38,18 +38,24 @@ local function publish(character: Model, mech: Model?)
 	character:SetAttribute("SyncPunches", mech:GetAttribute("Punches"))
 end
 
--- `mechOf` says which mech a player is piloting.
-function PilotSync.start(mechOf: (Player) -> Model?)
+-- A dead pilot keeps the last values, which tell devices that the rig killed them.
+local function update(character: Model?, mech: Model?)
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if character and humanoid and humanoid.Health > 0 then
+		publish(character, mech)
+	end
+end
+
+-- `mechOf` says which mech a player is piloting, and `botPilots` which one each bot's pilot is.
+function PilotSync.start(mechOf: (Player) -> Model?, botPilots: () -> { [Model]: Model })
 	task.spawn(function()
 		while true do
 			task.wait(TICK)
 			for _, player in Players:GetPlayers() do
-				local character = player.Character
-				local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-				-- A dead pilot keeps the last values, which tell devices that the rig killed them.
-				if character and humanoid and humanoid.Health > 0 then
-					publish(character, mechOf(player))
-				end
+				update(player.Character, mechOf(player))
+			end
+			for pilot, mech in botPilots() do
+				update(pilot, mech)
 			end
 		end
 	end)

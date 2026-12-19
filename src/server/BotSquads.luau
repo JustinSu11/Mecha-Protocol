@@ -3,6 +3,7 @@
 local Workspace = game:GetService("Workspace")
 local BotBrain = require(script.Parent.BotBrain)
 local BotBuilds = require(script.Parent.BotBuilds)
+local BotPilots = require(script.Parent.BotPilots)
 local BotPlan = require(script.Parent.BotPlan)
 local Bots = require(script.Parent.Bots)
 local Collisions = require(script.Parent.Collisions)
@@ -49,12 +50,15 @@ function BotSquads.board(airlock: Model, number: number, size: number, spacing: 
 		mech:SetAttribute("Pilot", bot.name)
 		mech:SetAttribute("Squad", bot.squad)
 		mech:SetAttribute("InMatch", true)
-		MechHealth.add(mech, painted, function() end)
+		MechHealth.add(mech, painted, function()
+			BotPilots.die(mech)
+		end)
 		Collisions.add(mech)
 		Fights.unrank(mech)
 		mech.Parent = folder
 		list[mech] = bot
 		table.insert(mechs, mech)
+		task.spawn(BotPilots.seat, mech, bot.name)
 	end
 	return mechs
 end
@@ -77,6 +81,7 @@ function BotSquads.remove()
 	for mech in list do
 		mech:Destroy()
 	end
+	BotPilots.clear()
 end
 
 -- Forgets the last match.

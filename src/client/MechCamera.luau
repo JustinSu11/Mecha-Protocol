@@ -33,6 +33,10 @@ local function wallParams(): RaycastParams
 			table.insert(ignored, player.Character)
 		end
 	end
+	local pilots = workspace:FindFirstChild("Pilots")
+	if pilots then
+		table.insert(ignored, pilots)
+	end
 	-- The ground a lift comes up through isn't cut open.
 	for ground in LiftView.ground do
 		table.insert(ignored, ground)

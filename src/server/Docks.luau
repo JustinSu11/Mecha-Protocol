@@ -22,6 +22,9 @@ type Bay = {
 }
 
 local bays: { [Player]: Bay } = {}
+-- Docks without a player, and the ones among them that hold a bot's pilot.
+local free: { Dock } = {}
+local lent: { [Model]: Dock } = {}
 local mechs: Folder
 
 local function bodyOf(character: Model?): (BasePart?, Humanoid?)
@@ -104,13 +107,37 @@ function Docks.dock(player: Player)
 	stand(player, bay)
 end
 
+-- The rig markers face its cushion, and pilots have their back to it.
+local function plugInAt(dock: Dock, body: Model)
+	body:PivotTo(dock.rig.CFrame * CFrame.Angles(0, math.pi, 0))
+end
+
+-- Stands a bot's pilot at the rig of a free dock. Returns whether there was one.
+function Docks.lend(pilot: Model): boolean
+	local dock = table.remove(free)
+	if not dock then
+		return false
+	end
+	lent[pilot] = dock
+	plugInAt(dock, pilot)
+	return true
+end
+
+-- Frees the dock of a bot's pilot. A player may have it already.
+function Docks.takeBack(pilot: Model)
+	local dock = lent[pilot]
+	if dock then
+		lent[pilot] = nil
+		table.insert(free, dock)
+	end
+end
+
 -- Stands a player's body at their rig.
 function Docks.bringHome(player: Player)
 	local bay = bays[player]
 	local character = player.Character
 	if bay and character then
-		-- The rig markers face its cushion, and pilots have their back to it.
-		character:PivotTo(bay.dock.rig.CFrame * CFrame.Angles(0, math.pi, 0))
+		plugInAt(bay.dock, character)
 	end
 end
 
@@ -223,7 +250,6 @@ function Docks.start(yard: Model)
 	local ring = yard:FindFirstChild("HangarRing")
 	local folder = ring and ring:FindFirstChild("Docks")
 	assert(folder, "Missing SoloYard.HangarRing.Docks")
-	local free: { Dock } = {}
 	for _, model in folder:GetChildren() do
 		table.insert(free, readDock(model))
 	end
@@ -233,6 +259,12 @@ function Docks.start(yard: Model)
 	mechs.Parent = workspace
 
 	local function join(player: Player)
+		-- A player always comes before a bot's pilot.
+		local pilot = next(lent)
+		if #free == 0 and pilot then
+			Docks.takeBack(pilot)
+			pilot:Destroy()
+		end
 		local dock = table.remove(free)
 		if not dock then
 			warn(`No free dock for {player.UserId}`)
