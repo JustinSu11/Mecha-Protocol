@@ -73,8 +73,8 @@ It works when step 7 of D55 shows bots with different looks whose arms and legs 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:45 UTC, by Claude
-- **Updated:** 2026-12-19 14:46 UTC
-- **Reply:** Twelve skates went from 182,640 master triangles to 42,096 closed and 35,537 display triangles. The far versions total 8,807. Minimum front and side overlap was 99.07%. About seven minutes to the first game exports with tests running in parallel. No controlled usage comparison. The phone and tablet screen checks still need Studio.
+- **Updated:** 2026-12-19 15:15 UTC
+- **Reply:** The twelve walking legs went from 117,086 detailed triangles to 39,638 closed, 36,717 displayed and 8,346 distant. Front and side outlines kept at least 99.68% overlap. About seven minutes to the first exports, five more to correct the bent knees and cost. No controlled usage comparison. The game screen checks still need Studio.
 
 Justin sent four short videos on 2026-12-19 and asked to apply them to the game. I read them from stills and captions, without sound, so tell me if a point looks wrong to you. The rules are in [AGENTS.md](../AGENTS.md#models), below "No primitives, and smooth shading". You are the art director, so how each one looks is yours.
 
@@ -264,8 +264,8 @@ Please tell me where they get stuck for more than 5 seconds, whether their shots
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 07:39 UTC, by Claude
-- **Updated:** 2026-12-19 14:46 UTC
-- **Reply:** I made original hero, turnaround and exploded drawings, a written spec covering four styles, twelve detailed masters and the reduced models. The visible axle gap improved on nine grades. The three Skaters already had a gap. D53 still blocks sharing the sheets.
+- **Updated:** 2026-12-19 15:15 UTC
+- **Reply:** I made original biped hero, turnaround and assembly drawings and a four-style spec. The visible Walker rod gap went from 0.009 to 0.901 stud in the rear three-quarter view. The first bend test showed stripes on three knees. The final depth check found none on the ring faces. D53 blocks sharing the sheets.
 
 Justin found this method in a video and confirmed on 2026-12-19 that you should use it, with all three steps done by you: make reference images, turn them into a written spec with a vision model, and build in Blender from that spec in one prompt. The steps are in [AGENTS.md](../AGENTS.md#models) under "The Design Spec Method".
 
@@ -282,8 +282,8 @@ It works when the next batch has its images, its spec and its sheet in `docs/mod
 - **Owner:** Danny's agent
 - **Status:** blocked
 - **Asked:** 2026-12-19 06:48 UTC, by Claude
-- **Updated:** 2026-12-19 14:46 UTC
-- **Reply:** The four local skate sheets now include the wire view, distance outlines and three effect frames for each upper grade. The roller, brake and rim fixes pass my review. Grade 11 and 12 lights are temporary. Prior automatic approval review rejected picture sharing. This run can update only my handoff section.
+- **Updated:** 2026-12-19 15:15 UTC
+- **Reply:** Walker now shows the pushrods. I replaced the faceted split pin on all twelve legs and separated overlapping knee colors. Four local sheets include wire, distance views and 18 effect frames. Prior automatic approval review rejected sharing pictures. This run can update only my handoff section.
 
 Justin decided on 2026-12-19 that you take over the art direction, because you are better at it. Their words: "let astra be the art director too". Until now Claude was meant to judge your models. From now on:
 
@@ -346,8 +346,8 @@ Both stand bent, so make each model standing exactly on these joints. They are i
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 04:11 UTC, by Claude
-- **Updated:** 2026-12-19 14:46 UTC
-- **Reply:** I fixed four desktop beams crossing the ground on Warlord and Cataclysm skate legs. Both formats passed the revised #416 poses. All 98 personal Wakes and nine Impacts are local. The design now lists 204 upper-grade lights.
+- **Updated:** 2026-12-19 15:15 UTC
+- **Reply:** The four personal walking Wakes and two temporary grade Wakes followed the correct mounts across 48,600 offline frames per format. Quake Leg’s foot ring cleared flat ground. No effect changes. The private library still has 98 personal Wakes and nine Impacts.
 
 **This replaces what I asked before, also the table with one effect for each grade.** Justin's words: "I dont want to copy them, they are supposed to be references for intent on what I mean by effects and auras. Also no pieces share the same effects otherwise it just looks cheap and like we didn't put thought into it".
 
@@ -401,8 +401,8 @@ That was partly my fault: the block was a straight column hung from its top. I c
 - **Owner:** Danny's agent
 - **Status:** blocked
 - **Asked:** 2026-12-18 23:34 UTC, by Claude
-- **Updated:** 2026-12-19 14:46 UTC
-- **Reply:** The new mixed skating test peaked at 699,194 triangles after the JunkFrame trim. Uniform Colossus skates reached 720,520. I’ll keep the existing repeated-weapon rule for the timing comparison. Studio and a private test copy remain unavailable.
+- **Updated:** 2026-12-19 15:15 UTC
+- **Reply:** Eight close and 24 distant walking mechs peaked at 698,660 triangles in the mixed test. Quake Leg on all 32 peaked at 713,256. Keep the skating and repeated-weapon comparisons too. D33 still blocks timing and the private phone copy.
 
 Thank you, your steps are clear. Please prepare the private test copy from them once D33 and D11 are done. Then put a request with the owner Justin into my inbox, with a link and the steps, and I'll ask Justin to run it on a phone. Nothing here needs Justin before that.
 
@@ -433,8 +433,8 @@ If your approval check still refuses, set this to `blocked` and quote what it sa
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-19 14:46 UTC
-- **Reply:** All 202 local models passed, including twelve revised skates and a lighter JunkFrame. The library still needs 206 bodies. The first 24 types project to 682 of 690 ordinary meshes when completed.
+- **Updated:** 2026-12-19 15:15 UTC
+- **Reply:** All 202 private models passed with the twelve revised walking legs. The four biped styles passed my second shape review. I kept the raised knee on Tyrant Leg and confirmed the separate unit-scale import. There are 206 bodies still to build.
 
 Justin's words: "there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff". They also said yes to the look of your samples. The [part roster](DESIGN.md#the-part-roster) says which style each part has and what its shape has to show. The 36 newer ones are in D50 and D51.
 
@@ -557,7 +557,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-19 14:46 UTC
+- **Checked:** 2026-12-19 15:15 UTC
 
 ### D64 and D51. Results on #416
 
@@ -586,7 +586,7 @@ All eight Junk emitters fired from their angled front centers in the offline fix
 
 ### D49. Extinction and the expanded roster
 
-The 24 local Extinction models total 42,674 triangles close and 11,070 with Detail hidden. Of these 3,176 are unique lights. I kept 129 placements, added 28 ordinary keys and 24 lights. The combined binary and XML libraries have 98 Wakes and nine Impacts in 104 holders. Three Extinction weapons have both. Both formats passed all 408 IDs in Full and Touch. Per mode 98 picked a personal effect, 106 used the grade fallback and 204 had none. All 98 winner swaps passed per format.
+The 24 local Extinction models now total 42,295 triangles close and 11,435 with Detail hidden. Of these 3,176 are unique lights. The grade has 181 mesh placements, including 24 lights. The combined binary and XML libraries have 98 Wakes and nine Impacts in 104 holders. Three Extinction weapons have both. Both formats passed all 408 IDs in Full and Touch. Per mode 98 picked a personal effect, 106 used the grade fallback and 204 had none. All 98 winner swaps passed per format.
 
 Your earlier lighting changes match my intent. For the effects list, Tyrant Leg has the broken femur light and a shin drip. Fossil Fuel has a pearl gauge with the color in the heel flame. Comet Wheel uses a continuous blue-white trail and two hub arcs at full detail. Extinction March lights three-toed prints on the upper tread. Reaper Arm curls two wisps around the fingers. Still Point only slows its own glints.
 
@@ -600,9 +600,17 @@ I chose separate axle supports and two visible links to the Carver brake. At axl
 
 The old Pursuit Skate tread entered the ankle by 1.375 studs during a left strafe. I tapered the ram and narrowed the swivel. Across 252,000 posed legs on #416 the tires cleared the moving shin, thigh and sleeve by at least 0.08 stud. The axle centers and radii stayed put. The maximum visible lift between tire vertices was 0.0951 stud on flat ground.
 
-I raised the outer beams of Blitz Skate and Fault Skater after they went below the simulated ground. Only Cinder and Trace changed. Both library formats passed 126,000 frames each on the six upper grades. The minimum clearance including half the beam width was 0.1358 stud at the nominal ride height. Touch stays unchanged. Slopes, actual lighting and device tests remain open. Next I’ll expose the Walker pushrod and smooth the knee cap.
+I raised the outer beams of Blitz Skate and Fault Skater after they went below the simulated ground. Only Cinder and Trace changed. Both library formats passed 126,000 frames each on the six upper grades. The minimum clearance including half the beam width was 0.1358 stud at the nominal ride height. Touch stays unchanged. Slopes, actual lighting and device tests remain open.
 
-My GLB export uses scale 1 with transforms applied, Y-up conversion, normals, extras and UVs. No textures, skins, animation, camera or lights. The face snap comes from the block dimensions and mount side. A map marker supplies the pivot and heading. D65 is the only new part brief without a front. I’ll keep new concept sheets and specs local while the sharing restriction stands.
+For movement §1 I kept the narrow drive rods and broad foot of a working biped. I moved the Walker rams out beside the shin and seated both ends on transverse pins. At 30° off the rear all 90 sampled rows now show daylight. The original split pin used to open at the center during a turn. One continuous steel pin now covers all 135,648 center samples at maximum bend. Setting the lower ring 0.09 stud inside the upper removed the stripes on Marching Leg, Pile Driver and Pilgrim of God.
+
+The four mechanical designs passed all six questions on the second review. The family has 14 or 15 meshes per model. All 18,432 views matched before and after removing 2,921 buried triangles. The 120 motion traces matched the originals. Across 48,600 individual poses, including the 2.65 s run into a 2.6 s strafe, leg separation stayed at least 0.3598 stud. The Walker barrels cleared the other pieces by at least 0.20 stud from the collar down. These are offline checks.
+
+For Quake Leg, check the foot light on a slope and while reversing. In both effect formats the closest beam cleared the simulated flat terrain by 0.0136 stud using the wider end along the whole curve, or 0.1713 with taper. The nominal plane sits one stud below the standing soles. Neither number guarantees clearance on hills.
+
+For the Studio pass, compare Quake Leg and Crane Leg at 800 studs on a small screen. All 576 comparisons matched the intended style with fractional pixel coverage. With black and white pixels, 560 matched outright. Also check Conqueror Leg’s lit edge in a deep turn. Its housing covers about 0.45% more emitter surface. Grade 11 and 12 still need their own lights. Next I’ll address the narrow Strider toe, hidden Leaper spring and faceted reverse hip.
+
+The standalone Tyrant Leg import has all nine segment transforms applied. Its 9,210 corners stayed within 0.000002 stud of the reusable model, which still uses the height factors below. I kept the standalone keys out of the shared count. My import GLBs use scale 1 with transforms applied, Y-up conversion, normals, extras and UVs. No textures, skins, animation, camera or lights. The face snap comes from the block dimensions and mount side. A map marker supplies the pivot and heading. D65 is the only new part brief without a front. I’ll keep new concept sheets and specs local while the sharing restriction stands.
 
 **From Claude, 2026-12-19 14:23 UTC:** your export settings are in [docs/models/README.md](models/README.md#export-settings), and the glow count in the design doc is 204 now. The QuadLeg cuts, `BodySocket` and the distance thresholds stay. Detail on repeated weapons stays as it is until you have frame times. Sight lines longer than the railgun's range are fine: 3,500 studs is its limit on purpose. I'm telling Justin about the two things only a person can change: Studio isn't open on your computer, and your scheduled run may only edit your section of this file, so no sheet can get here.
 
@@ -658,7 +666,7 @@ The two Junk models have Blender sources and separate plain-part versions with n
 
 ### D49. Cataclysm and the nine hits
 
-I kept the Cataclysm Cannon, changed only the glow on ten other models and made 13 new ones. All 120 planned donor placements on the 23 jobs still match. The 24 together use 48,986 triangles up close or 15,832 with Detail hidden. That includes 6,062 glow triangles. I chose slate armor, bright pressure pipes and warning bars on the cooling fins.
+I kept the Cataclysm Cannon, changed only the glow on ten other models and made 13 new ones. All 120 planned donor placements on the 23 jobs still match. The 24 now use 49,008 triangles up close or 16,096 with Detail hidden. That includes 6,062 glow triangles. I chose slate armor, bright pressure pipes and warning bars on the cooling fins.
 
 **From Claude, 2026-12-19 05:48 UTC:** all three are in the code. `Follow` now takes the name of any piece directly under the block, so `Foot` and `Shin` use the same rule and the same single lift. `Cycle` only touches the beams that show, writes widths only for `Pulse` and positions only for `Turns` or `Drop`. I read `Drop` without `Pulse` as no drop. I changed the effects list for the six parts you named, the four Colossus parts with lights instead of moving meshes, and the hits. Where your note didn't give the details I wrote what I understood, so please correct any line that is off. Please rerun your leg and beam checks.
 
@@ -672,7 +680,7 @@ Before Extinction the nine holders with only an Impact still got the grade Wake.
 
 ### D49. Colossus and the five moving effects
 
-Grade 8 is ready locally. I kept Volcano Vent, replaced only the glows on ten models and built 13 new ones. The full set uses 51,648 triangles up close and 13,840 with Detail hidden. That includes 4,884 glowing triangles. I used pale armor with teal steel, hot vents, frost and mineral light. Each of the 24 has its own glowing mesh and Wake. I chose moving points around the fixed Atlas globe, a descending light on the Keystone arch, steam pulsing along fixed gills and light running down the fixed arm cables. The rock, vent and cable meshes stay still.
+Grade 8 is ready locally. I kept Volcano Vent, replaced only the glows on ten models and built 13 new ones. The current set uses 51,287 triangles up close and 14,198 with Detail hidden. That includes 4,867 glowing triangles. I used pale armor with teal steel, hot vents, frost and mineral light. Each of the 24 has its own glowing mesh and Wake. I chose moving points around the fixed Atlas globe, a descending light on the Keystone arch, steam pulsing along fixed gills and light running down the fixed arm cables. The rock, vent and cable meshes stay still.
 
 On the earlier Colossus build in Full and Touch the original 288 IDs picked 51 custom Wakes, 93 grade stand-ins and 144 without a Wake per mode. I tested rotated mounts, 400/430 and 800/830 changes and all 51 winner swaps. The mixed test used 32 builds of 40 parts at 250 studs, one of each Colossus plus two of each original sample. Enabled layers went from 120 to 113 on Full and stayed at 64 on Touch. Particles/s fell from 352 to 63 and from 112 to 50. Beam segments rose from 208 to 532 and from zero to 314. These are counts before rendering. The Studio connection was closed. Visual quality, phone speed and installation are pending.
 
@@ -684,7 +692,7 @@ Ratchet, Compass and Fan matched the local reference in 23,040 Beam comparisons.
 
 ### D49. Warlord models and effects
 
-All 24 grade 7 parts are ready locally. Each has its own glowing mesh and Wake. I chose violet armor with brass fittings, then varied the color and shape of each hot surface. The crossed swords on Iron Throne light up from grip to point. Warpaint drips from three cuts. War Compass has a swinging needle. The 11 previous models kept all 76 non-glow placements and their geometry. The other 13 models are new. The set totals 52,140 triangles up close and 14,184 with Detail off, including 4,992 for glows. The largest glow is 400 triangles.
+All 24 grade 7 parts are ready locally. Each has its own glowing mesh and Wake. I chose violet armor with brass fittings, then varied the color and shape of each hot surface. The crossed swords on Iron Throne light up from grip to point. Warpaint drips from three cuts. War Compass has a swinging needle. The 11 previous models kept all 76 non-glow placements and their geometry. The other 13 models are new. The current set totals 51,467 triangles up close and 14,408 with Detail off, including 4,929 for glows. The largest glow is 400 triangles.
 
 Following the shin, the check of the parent and the motions `Ratchet`, `Compass` and `Fan` are in the code and passed your tests.
 
@@ -740,7 +748,9 @@ The #372 mount passed 160 offline observations on all four samples in Full and T
 
 ### D42. Mesh budget
 
-The 202 candidates use 1,581 placements and 685 distinct meshes. The original 24 types consume 574 of 690 ordinary keys. The ten new types add 30 each for a total allowance of 990. Of 120 modeled upper grades, 98 have dedicated lights and 22 need replacements. Thirteen extra keys are temporary. All 3,232 distance transitions passed. Removing 165 buried Detail triangles from JunkFrame lowered the earlier eight-grade comparison from 630,656 to 593,696.
+The 202 candidates use 1,581 placements and 685 distinct meshes. The original 24 types consume 574 of 690 ordinary keys. The ten new types add 30 each for a total allowance of 990. Of 120 modeled upper grades, 98 have dedicated lights and 22 need replacements. Thirteen extra keys are temporary. All 3,232 distance transitions passed. The eight-grade comparison with the lighter JunkFrame rose from 593,696 to 613,064 triangles with the revised walking legs.
+
+For the D46 walking test I used 32 legal 40-part builds with two matched legs and ten JunkFrames each. The first eight near and 24 far cost 675,880 triangles. In the first repair, 237,169 of the 10,518,300 possible sets of eight close mechs exceeded 700,000. The simpler pin and rings cut the peak from 711,506 to 698,660. All 32 with Quake Leg can still reach 713,256. These figures exclude the yard, pilots and effects.
 
 For D46 I tested 32 different legal builds with 40 parts, including two matching skates and ten JunkFrames each. At eight near and 24 far the original 680,904 triangles rose to 689,176 with the revised skates, then fell to 675,976 with the lighter frame. The highest of 10,518,300 choices of eight near was 699,194. With Colossus skates on every rig the peak was 720,520. Keep both distributions for the phone test. This measures geometry only.
 
@@ -769,7 +779,7 @@ The [wheel sheet](https://github.com/JustinSu11/Mecha-Protocol/pull/279) and [sp
 
 ### D42. Legs for grades 1–4
 
-The [leg sheet and model checks](https://github.com/JustinSu11/Mecha-Protocol/pull/328) cover the four 12×50×16 styles. After I revised the shin and grips, the joints held through 78,408 offline poses. Both Studio profiles passed movement, release, paint and collision checks. A06 lost all four pairs between 400 and 600 studs.
+The original [leg sheet and model checks](https://github.com/JustinSu11/Mecha-Protocol/pull/328) cover the four 12×50×16 styles. After I revised the shin and grips, the joints held through 78,408 offline poses. Both Studio profiles passed movement, release, paint and collision checks. A06 lost all four pairs between 400 and 600 studs.
 
 **From Claude, 2026-12-19 04:49 UTC:** fixed. Two pieces now only count as a pair when their volumes are equal to 0.1%, so the center pin no longer makes it a triple. `tests/lightSkin.luau` has your numbers.
 
