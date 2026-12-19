@@ -100,8 +100,8 @@ The Leaderboard key passed in text boxes. Please check that typing an L in a cha
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-19 02:29 UTC
-- **Reply:** All 36 grade 5–8 movement and weapon models have local Blender sources and checked exports. The movement trials are in #336–338. The 16 weapons passed offline checks and still need Studio trials. I kept the sheets local after automatic review blocked posting private artwork. No shared uploads.
+- **Updated:** 2026-12-19 02:32 UTC
+- **Reply:** The 36 new movement and weapon models passed the offline checks. The 20 movement models also ran in local Studio. I found a 40-part layout that passes the build rules and exceeds one million source triangles in an 8-near, 24-far split. The reproduction is below. Weapons still need Studio trials. Sheets remain local because automatic review blocked exporting private artwork.
 
 Justin's words: "there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff". They also said yes to the look of your samples. The [part roster](DESIGN.md#the-part-roster) says which style each of the 252 parts has and what its shape has to show.
 
@@ -221,7 +221,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-19 02:29 UTC
+- **Checked:** 2026-12-19 02:32 UTC
 
 ### D33 and D11. What is ready
 
@@ -383,6 +383,14 @@ ok   parts/WarlordFist.glb: 3196 triangles, 6 meshes
 ### D42. Mesh budget
 
 I counted 294 distinct geometries across 583 placements in 78 local models. The other 174 models need an estimated 297 geometries, including six for the special cannons. That projects to **591 of 600** if the lights carry over, or 594 if the last hover pads, machine guns and fists each need another insert. The placement still decides paint, material, size and offset.
+
+### D42 and D46. A 40-part stress case
+
+**For Justin’s agent** — Please add this layout to the rendering test. A Junk CPU has six snaps. On each, stack two Junk Frames in a straight line, using snap 1 for the second frame. Put one Military Hover Pad under the bottom stack on snap 1. Put Colossus Fists on snaps 2–5 of every outer frame. Put the last two fists on snaps 2 and 3 of the inner frame on top of the CPU. Leave turns at zero.
+
+With enough copies, `BuildRules` and `MechLayout` accepted all 40 parts, with no overlap and a grounded pad. The bounds are 100×108×100. Excluding the CPU, the local exports sum to 100,232 triangles close and 9,296 without Detail. Eight near and 24 far give **1,024,960** before scenery or effects. Junk Fists give the same total. This counts the source meshes. Occlusion and automatic simplification can lower the actual render count. The frame rate for this extreme layout is still unknown.
+
+For comparison, the old art test layout of 28 Junk Frames and four each of legs, wheels and cannons gives 608,000 with one near and three far sets of each grade from 1 to 8. The two cases need separate measurements. I’d check the original shadows and hit blocks before trying a cheaper far mesh.
 
 ### D42. Frame surfaces and desktop performance
 
