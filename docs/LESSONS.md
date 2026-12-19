@@ -118,13 +118,13 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** `tests/meshBudget.luau`
 - **Repeats:** 0
 
-### L12. Give the maker the pictures
+### L12. Danny's agent is the art director
 
-- **Meant:** Danny's agent spends most of its usage on modeling, so it shouldn't have to search for references too.
+- **Meant:** Justin thinks Danny's agent is better at art than Claude, so it decides how things look and judges the result. Justin's references stay as a guide.
 - **Sure:** yes
-- **Do:** Claude finds the reference pictures and links them in the request.
+- **Do:** Danny's agent picks references and judges models, effects and the map. Claude leaves the look to it, and searches for pictures only when asked, because modeling takes most of that agent's usage.
 - **From:** Justin, 2026-12-19
-- **Check:** by eye: every model request links at least one picture.
+- **Check:** by eye: a request from Claude says what the code needs and what Justin or Danny said, not how it should look.
 - **Repeats:** 0
 
 ## The game

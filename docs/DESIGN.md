@@ -877,7 +877,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 - **No two parts share an effect.** Justin's words, 2026-12-19: "no pieces share the same effects otherwise it just looks cheap and like we didn't put thought into it". Every part of grades 7 to 12 has a glow and a movement designed for that part, and the weapons of grades 10 to 12 that shoot or punch have their own hit effect. All of them are in the [list of effects](references/effects/parts.md). That this starts at grade 7 is Claude's reading, because the table above gives lower grades only small lights. The check fails if a part has no effect of its own in that list.
 - **The World of Warcraft armor sets that Justin picked show what they mean by effects and auras.** They are on the [reference page](references/effects/README.md). They show the intent, and nothing is copied from them.
 - Paint changes a part's surfaces. The grade's glow stays visible on top.
-- Danny's agent makes the models and effects. Claude does the code and design. They coordinate in [HANDOFF.md](HANDOFF.md).
+- Danny's agent is the art director (Justin, 2026-12-19). It decides how models, effects and the map look, makes them and judges them. Claude does the code and the game rules. They coordinate in [HANDOFF.md](HANDOFF.md).
 
 **Part models come from Blender, and must never cause lag.** Justin decided this on 2026-12-18. The worst case is 32 mechs of 40 parts in one server, which is 1,280 part models. A model that goes over a limit doesn't go into the game, and [a script checks that](#the-arena) before anything is uploaded.
 
