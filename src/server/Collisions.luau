@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Achievements = require(ReplicatedStorage.Shared.Achievements)
 local Damage = require(ReplicatedStorage.Shared.Damage)
+local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local Passives = require(ReplicatedStorage.Shared.Passives)
 local MechHealth = require(script.Parent.MechHealth)
@@ -54,7 +55,7 @@ end
 -- The share of collision damage a mech deals.
 local function shareDealt(mech: Model): number
 	local share = if MechHealth.hasPassive(mech, "Crush") then Passives.CRUSH_SHARE else 1
-	local own = mech:GetAttribute("Speed")
+	local own = mech:GetAttribute(if MechDrive.isSkating(mech) then "SkateSpeed" else "Speed")
 	if typeof(own) == "number" and MechHealth.hasPassive(mech, "Ramjet") then
 		local velocity = before[mech].velocity
 		share *= Passives.ramjet(Vector3.new(velocity.X, 0, velocity.Z).Magnitude, own)

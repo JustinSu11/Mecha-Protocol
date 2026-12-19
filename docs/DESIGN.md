@@ -367,7 +367,7 @@ The builder is free-form: parts snap together at attachment points, with no body
 | --------- | -------------------------------------------- | ----------------------------------- |
 | CPU | The mech's brain. Every build needs one to be valid. In a fight it is a part like any other | Core, armored core |
 | Structure | Body and armor; adds HP and weight           | Frame, plate, ram plate             |
-| Movement | Moves the mech. Comes ready-made, so there is nothing to assemble | Leg, reverse-joint leg, quadruped leg, spider leg, wheel, track, hover pad |
+| Movement | Moves the mech. Comes ready-made, so there is nothing to assemble | Leg, reverse-joint leg, quadruped leg, roller-skating leg, spider leg, wheel, track, hover pad |
 | Joint | Connects two parts and lets one of them move | Hinge, ball joint, piston |
 | Arm | Sits on the far side of a joint and holds weapons or hits things | Arm, tail |
 | Weapon    | Deals damage on purpose                      | Cannon, blade, fist                 |
@@ -480,6 +480,7 @@ Movement parts come ready-made. A player snaps on a whole leg or wheel, and it a
 | Legs | All-round: carry a lot, step over low scrap, can kick | Average speed |
 | Reverse-joint legs | Jump the highest, a little faster than legs | Less health, carry less |
 | Quadruped legs | Hard to push around, carry a lot, hover for a few seconds after a jump | Slow and heavy |
+| Roller-skating legs | Walk with full grip or skate almost as fast as wheels | Slow on foot, drift and climb badly on wheels |
 | Spider legs | Steep heaps and uneven ground, hard to tip over | Carry less, easier to shoot off |
 | Wheels | Fastest on flat ground | Slow on heaps and rough scrap |
 | Tracks | Toughest, carry the most, good at pushing | Slowest |
@@ -487,7 +488,7 @@ Movement parts come ready-made. A player snaps on a whole leg or wheel, and it a
 
 **The seven movement types Justin wants**
 
-Justin sent this breakdown on 2026-12-19. Where it differs from the table above, it wins. The four types we have still need adjusting to it. Reverse-joint and quadruped legs are in the code since 2026-12-19, and their models come next. Roller-skating legs aren't built yet. [Reference pictures](references/movement/README.md) show the shape of each.
+Justin sent this breakdown on 2026-12-19. Where it differs from the table above, it wins. The four types we have still need adjusting to it. Reverse-joint, quadruped and roller-skating legs are in the code since 2026-12-19, and their models come next. [Reference pictures](references/movement/README.md) show the shape of each.
 
 | Type | In the game | Trade-off | What makes it feel right |
 | --- | --- | --- | --- |
@@ -497,17 +498,20 @@ Justin sent this breakdown on 2026-12-19. Where it differs from the table above,
 | Hexapod | Spider legs | Climbs best, and keeps walking when it loses a leg | Three feet always stay on the ground |
 | Tank treads | Tracks | Carries the most, heavy armor, no recoil, can't jump | Grips the ground and drifts |
 | Hover or thruster skirts | Hover pads | Fast, moves in every direction, crosses water, brakes badly | Slides with its momentum |
-| Wheeled or roller-skating legs | New | Switches between careful walking and fast skating | High grip on foot, low drag on wheels |
+| Wheeled or roller-skating legs | Roller-skating legs | Switches between careful walking and fast skating | High grip on foot, low drag on wheels |
 
 Plain bolt-on wheels aren't in the breakdown. They stay as they are until Justin decides.
 
-**How the two new legs work**
+**How the three new legs work**
 
 Justin's breakdown says what they are for. The numbers below are Claude's choices, to tune in playtests.
 
 - **Reverse-joint legs** stand under the mech like plain legs, with a knee that points backward. The boost key makes the mech jump about 35 studs high without any thrusters, more than twice as high as a Spring. A thruster on the back turns that into a leap.
 - **Quadruped legs** go on the sides like spider legs, but the thigh runs out almost level to a thick column with a broad foot, and the body hangs higher. The boost key makes the mech jump about 18 studs. Holding the key then keeps it in the air for 4 seconds, where it can still steer and shoot. It gets that time back by landing.
 - A push moves a mech on quadruped legs 20% less. Guns have no recoil in this game, so that is what "steady" means here.
+- **Roller-skating legs** stand under the mech like plain legs and have wheels in their feet. The F key, ButtonB on a gamepad or a Skate button on phones switches between walking and skating. On foot the mech is slow, at 45 studs a second, but has full grip and stands firm. Skating takes it to 100, with half the grip, so it drifts through turns, brakes late and is easier to push. Skating up a steep heap leaves 30% of its speed, and walking 70%.
+- **How skating looks:** the mech crouches a little and glides. The legs push off to the side in turn, the wheels roll and the feet point where the mech goes. There are no stomps.
+- **Skating with other parts:** wheels and hover pads can join in. With any other kind of leg in the mix the mech only walks, because that leg has nothing to roll on. A mech that loses its skating legs walks on whatever is left.
 - **Mixing:** every movement part that can't jump makes the jump lower, and so does more weight than the legs can carry. Hovering needs quadruped legs for at least half of the movement parts. Thrusters that lift the mech replace the hovering, and don't use up its time.
 - **Sizes:** a reverse-joint leg is 12 studs wide, 50 high and 20 deep. A quadruped leg is 26 out, 44 high and 18 deep, and joins the mech three quarters of the way up its inner side.
 
@@ -543,7 +547,7 @@ A thruster pushes from the spot it is attached to, so an off-center one turns th
 
 - Speed comes from the number of working movement parts against total weight. Turn rate comes from how far apart they sit.
 - Players can mix types. The mech moves at the speed of its slowest type.
-- Climbing slows a mech down. Starting values for the speed left on a 45 degree slope: wheels 40%, legs and reverse-joint legs 70%, tracks and quadruped legs 80%. Hover pads and spider legs lose nothing. A mix climbs like its worst type, unless it has a spider leg.
+- Climbing slows a mech down. Starting values for the speed left on a 45 degree slope: wheels 40%, legs, reverse-joint legs and roller-skating legs on foot 70%, tracks and quadruped legs 80%. Hover pads and spider legs lose nothing. A mix climbs like its worst type, unless it has a spider leg.
 - Losing a movement part in a fight lowers speed. Losing all of them leaves the mech stuck but still able to shoot.
 - Arms and turrets on joints aim at the crosshair on their own, within the joint's range of motion. Starting values: a weapon fixed to the body reaches 45 degrees from straight ahead, one behind a hinge 90, and one behind a ball joint 135. The best joint counts, and joints don't add up. Past 45 degrees, a gun doesn't fire while its barrel would end inside another part of its own mech.
 - Parts of the player's own mech turn see-through on their own screen while they hide the crosshair.
@@ -672,7 +676,7 @@ Every type of part can be earned by playing, up to Cataclysm-Grade (9). The top 
 | Wrecking Crew | Deal 100,000 damage | Riot machine gun |
 
 - **Levels are the main path.** Fixed unlocks let players plan a build. Boxes are a bonus on top.
-- **XP for each level** (starting values): level 2 takes 200 XP, about one decent fight, and each level after that takes 50 more than the one before. There are 28 levels so far, about 115 decent fights in all. Together they give every kind of Junk-Grade part, and higher grades join the end of the list once those parts exist.
+- **XP for each level** (starting values): level 2 takes 200 XP, about one decent fight, and each level after that takes 50 more than the one before. There are 29 levels so far, about 120 decent fights in all. Together they give every kind of Junk-Grade part, and higher grades join the end of the list once those parts exist.
 - **Rarity:** every part has one of 12 grades. See [Part grades](#part-grades).
 - **Duplicates are kept,** because builds need every copy. Players can sell spares for Scrap.
 - **Basic parts are cheap.** Big builds need many plates and frames, so low-grade structure parts cost very little Scrap.
@@ -696,7 +700,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 
 **Every type comes in four styles.** A racing wheel is fast and weak, and a hauler wheel is slow and carries more. The 12 parts of a type are no longer the same part getting stronger: each has its own model, its own grade and one of the four styles. Justin approved the roster on 2026-12-18 ("Sounds good"). The numbers, the styles and their names are Claude's choices, to tune in playtests. **All of it is in the code,** stats and passives. The models in four styles come next.
 
-- **Every part has its own name.** Justin's words, 2026-12-18: "names change for each rarity, no parts should have the same name". So the three parts of a style have three names, and all 276 parts are named differently. The check fails if two names match, even if only capitals or spaces differ. Style names such as Racer are labels, and more than one type can use them.
+- **Every part has its own name.** Justin's words, 2026-12-18: "names change for each rarity, no parts should have the same name". So the three parts of a style have three names, and all 288 parts are named differently. The check fails if two names match, even if only capitals or spaces differ. Style names such as Racer are labels, and more than one type can use them.
 - **No style is simply worse.** Each beats the plain one at something. A weapon that fires faster with weaker hits deals a little more damage over time. Plain machine guns deal 60 damage a second up to 1,200 studs, and plain cannons 48 a second up to 2,000 studs in much harder hits.
 - **No style is simply better.** Whatever it gains, it pays for with something else. Parts of one type and grade have the same Power whatever their style. The plain style is the middle.
 - **Every style comes in three grades:** one from grade 1 to 4, one from 5 to 8 and one from 9 to 12. So every style can be earned by playing, and none needs Robux. Every Junk-Grade part is the one the starter kit and the first levels teach.
@@ -725,6 +729,10 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 | Spider legs | Skitterer | 20% faster | 25% less health | Needle-thin, sharp tip | Alley Crawler (Street), Recon Crawler (Military), Last Swarm (Extinction) |
 | Spider legs | Carrier | Carries 30% more | 15% slower | Thick joints, short claw | Picket Crawler (Riot), Goliath Crawler (Colossus), Nightmare Crawler (Forbidden) |
 | Spider legs | Digger | **Dig in:** 10% less damage taken after standing still for 2 seconds | 10% slower | Drill or spade as a foot | Rake Crawler (Salvage), Trench Crawler (Siege), Plague Crawler (Cataclysm) |
+| Roller-skating legs | Skater | Nothing special | Nothing | Two plain wheels in a frame | Shopping Cart (Junk), Blitz Skate (Warlord), Winged Sandal (God) |
+| Roller-skating legs | Racer | Skates 20% faster | 15% less health | One slim row of tall wheels, vents on the calf | Pursuit Skate (Riot), Rapid Response (Military), Forbidden Speed (Forbidden) |
+| Roller-skating legs | Hauler | Carries 30% more | 15% slower | Wide deck on four fat wheels | Longboard (Street), Boulder Runner (Colossus), Fossil Fuel (Extinction) |
+| Roller-skating legs | Carver | Drifts about half as much while skating | Carries 15% less | Edged wheels and a brake blade at the heel | Inline Skate (Salvage), Breach Runner (Siege), Fault Skater (Cataclysm) |
 | Wheels | Roller | Nothing special | Nothing | Plain tire and rim | Bald Tire (Junk), Convoy Wheel (Military), Sun Disc (God) |
 | Wheels | Racer | 20% faster | Carries 25% less, 10% less health | Smooth, narrow, open rim | Racing Slick (Street), War Chariot (Warlord), Comet Wheel (Extinction) |
 | Wheels | Hauler | Carries 40% more | 20% slower | Double tire, heavy hub | Armored Wheel (Riot), Juggernaut Wheel (Siege), Ruin Roller (Cataclysm) |

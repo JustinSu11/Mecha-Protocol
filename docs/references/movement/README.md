@@ -78,7 +78,7 @@ In the game: **Hover pads**.
 
 ## 7. Wheeled and roller-skating legs
 
-New type.
+New type. The sizes and the rules for the wheels are in request D51 of the [handoff](../../HANDOFF.md).
 
 ![Three wheels in the frame of an inline skate](skate-inline-frame.jpg)
 ![Old iron roller skates with a big wheel at the heel and the toe](skate-iron.jpg)

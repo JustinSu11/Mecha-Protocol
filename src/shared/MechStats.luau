@@ -2,6 +2,7 @@
 -- How a build moves. Speed comes from its movement parts against its weight, and turning from how far apart they sit.
 local BuildRules = require("./BuildRules")
 local Flight = require("./Flight")
+local LegSkin = require("./LegSkin")
 local MechLayout = require("./MechLayout")
 local Parts = require("./Parts")
 local Passives = require("./Passives")
@@ -12,6 +13,7 @@ local MechStats = {}
 -- Push is the extra speed from firing every thruster, in the mech's own directions. Spin is how fast they turn it,
 -- in radians per second, and negative is clockwise seen from above.
 -- Jump is how fast its legs, a Spring or thrusters that push up throw the mech off the ground, in studs per second.
+-- Skate is how it moves while it skates, or nothing if it can't.
 -- Float is for how many seconds its legs let it hover after that, before it has to land again.
 -- Fly is how fast those thrusters lift it for as long as they fire, in studs per second.
 -- Climb is the share of its speed it keeps on a 45 degree slope.
@@ -31,6 +33,7 @@ export type Stats = {
 	jump: number,
 	fly: number,
 	float: number,
+	skate: Parts.Skate?,
 	climb: number,
 	hold: number,
 	heft: number,
@@ -74,6 +77,10 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 	local leaps, firm = 0, 0
 	local floats, floaters = 0, 0
 	local climb = 1
+	-- The same for skating. Wheels, tracks and hover pads just do what they always do, but a leg without skates can't
+	-- join in.
+	local walkers = 0
+	local skaters, skateSpeed, skateHold, skateClimb = 0, math.huge, 0, 1
 	for index, placed in build do
 		if attached and not attached[index] then
 			continue
@@ -101,6 +108,12 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 			drift += part.hold or 0
 			leaps += part.jump or 0
 			firm += part.firm or 1
+			local skate = part.skate
+			skaters += if skate then 1 else 0
+			walkers += if LegSkin.JOBS[Parts.jobs[placed.id]] and not skate then 1 else 0
+			skateSpeed = math.min(skateSpeed, if skate then skate.speed else part.speed)
+			skateHold += if skate then skate.hold else part.hold or 1
+			skateClimb = math.min(skateClimb, if skate then skate.climb else part.climb or 1)
 			if part.float then
 				floats += part.float
 				floaters += 1
@@ -153,6 +166,13 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 	if carry > 0 then
 		local load = math.clamp(carry / weight, SLOWEST_LOAD, 1)
 		stats.speed = speed * load
+		if skaters > 0 and walkers == 0 and skateSpeed > speed then
+			stats.skate = {
+				speed = skateSpeed * load,
+				hold = hold * skateHold / moving,
+				climb = if stats.climb == 1 then 1 else skateClimb,
+			}
+		end
 		-- Parts that can't jump weigh the others down, and so does too much weight.
 		stats.jump = math.max(stats.jump, math.min(math.sqrt(2 * GRAVITY * leaps / moving * load), MAX_JUMP))
 		stats.turnRate = math.min(stats.speed / spread, MAX_TURN_RATE)

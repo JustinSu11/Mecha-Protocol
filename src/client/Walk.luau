@@ -76,6 +76,17 @@ for job, shape in LegSkin.SHAPES do
 		fan = shape.fan,
 	}
 end
+-- How deep a skating mech crouches and how far its body rolls from side to side, in studs and radians, and how quickly
+-- it changes between walking and skating. Per second.
+local CROUCH, SKATE_LEAN, SWITCH = 3, math.rad(3), 5
+-- How far a skating leg pushes out to its side and back, and how far it glides ahead, in studs. One push with each
+-- leg covers `GLIDE` studs. Slower than `FULL_PUSH` studs per second, it pushes less.
+local PUSH_OUT, PUSH_BACK, GLIDE_AHEAD, GLIDE, FULL_PUSH = 4, 8, 3, 110, 60
+-- The furthest the feet of a skating mech turn away from its front, in radians.
+local MOST_YAW = math.rad(60)
+-- A mech that skates this far away from its front, in radians, rolls backward. Straight sideways is still forward, so
+-- the feet never flip while it strafes.
+local BACKWARD = math.rad(120)
 local WHEELS: { [string]: boolean } = { Wheel = true }
 
 type Pace = {
@@ -92,6 +103,11 @@ type Pace = {
 	air: number,
 	-- How long its steps are, as a share of full ones. Legs that would hit each other take shorter and quicker steps.
 	short: number,
+	-- How much it skates instead of walks, from 0 to 1, how far it has skated, in studs, and how far its feet are
+	-- turned to the left of its front, in radians.
+	skate: number,
+	skated: number,
+	yaw: number,
 	-- The fastest it fell since it left the ground, in studs per second.
 	fall: number,
 	-- How far its furthest foot is from its middle, in studs.
@@ -238,8 +254,8 @@ local function ahead(pace: Pace, sole: Vector3, flow: Vector3, reach: number): V
 end
 
 -- Puts a leg's foot `shift` from where it rests and `edge` above that, with its toes `roll` radians up from the way
--- it is `heading`. The top of the leg goes `carried` from where it rests, along with the body.
--- Everything is in the block's own space. The knee bends toward `pole`.
+-- it is `heading`, and turned `yaw` radians to the left. The top of the leg goes `carried` from where it rests, along
+-- with the body. Everything is in the block's own space. The knee bends toward `pole`.
 local function pose(
 	block: BasePart,
 	hipJoint: Weld,
@@ -249,7 +265,8 @@ local function pose(
 	up: Vector3,
 	pole: Vector3,
 	edge: number,
-	roll: number
+	roll: number,
+	yaw: number
 )
 	local hipRest, sole = ends(block)
 	local hip = hipRest + carried
@@ -269,7 +286,8 @@ local function pose(
 	if ankleJoint and typeof(ankleUp) == "number" then
 		-- The foot tips around its lowest edge, which stays on the ground.
 		local tipped = up * (extent(footSize(block), heading) / 2 * math.sin(math.abs(roll)))
-		footFrame = CFrame.new(target + tipped) * CFrame.fromAxisAngle(heading:Cross(up), roll) * CFrame.new(-sole)
+		footFrame = CFrame.new(target + tipped) * CFrame.fromAxisAngle(heading:Cross(up), roll)
+		footFrame *= CFrame.fromAxisAngle(up, yaw) * CFrame.new(-sole)
 		ankleRest = if rest then rest.ankle else Vector3.yAxis * ankleUp
 		target = footFrame * ankleRest
 	end
@@ -308,6 +326,24 @@ local function shareMoved(pace: Pace, root: BasePart, moved: Vector3, seconds: n
 	return math.max(seen / (speed * seconds), 0)
 end
 
+-- Turns the wheels in the foot of a skating leg as far as they rolled.
+local function rollWheels(block: BasePart, distance: number)
+	local index = 1
+	local link = block:FindFirstChild("Roller1")
+	while link and link:IsA("ObjectValue") do
+		local hold = link.Value
+		local rest = hold and hold:GetAttribute("Rest")
+		if hold and hold:IsA("Weld") and typeof(rest) == "CFrame" then
+			local wheel = hold.Part1
+			if wheel then
+				hold.C0 = rest * CFrame.Angles(-Gait.wheelAngle(distance, wheel.Size.Y), 0, 0)
+			end
+		end
+		index += 1
+		link = block:FindFirstChild(`Roller{index}`)
+	end
+end
+
 local function animate(mech: Model, root: BasePart, seconds: number)
 	local pace = paces[mech]
 	if not pace then
@@ -320,6 +356,9 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 			step = 0,
 			air = 0,
 			short = 1,
+			skate = 0,
+			skated = 0,
+			yaw = 0,
 			fall = 0,
 			span = 0,
 			dip = 0,
@@ -338,7 +377,9 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	local velocity = root.AssemblyLinearVelocity
 	local turning = root.AssemblyAngularVelocity.Y
 	local speed = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
-	if pace.resting and speed + math.abs(turning) * pace.span < STILL and math.abs(velocity.Y) < STILL_FALL then
+	local skating = MechDrive.isSkating(mech)
+	local isSettled = pace.resting and pace.skate == (if skating then 1 else 0)
+	if isSettled and speed + math.abs(turning) * pace.span < STILL and math.abs(velocity.Y) < STILL_FALL then
 		return
 	end
 	local rolling = speed >= STILL
@@ -429,7 +470,22 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	if walking then
 		pace.walked += pacing * seconds * share / (Gait.stride(longest) * pace.short)
 	end
-	pace.step = approach(pace.step, if walking then 1 else 0, EASE, seconds)
+	pace.step = approach(pace.step, if walking and not skating then 1 else 0, EASE, seconds)
+	pace.skate = approach(pace.skate, if skating then 1 else 0, SWITCH, seconds)
+	local push, yaw = 0, 0
+	if pace.skate > 0 and rolling then
+		push = pace.skate * math.min(speed / FULL_PUSH, 1) * (1 - pace.air)
+		-- The feet line up with the way it goes.
+		local way = math.atan2(-pace.drive.X, -pace.drive.Z)
+		local isBack = math.abs(way) > BACKWARD
+		if isBack then
+			way -= math.sign(way) * math.pi
+		end
+		pace.skated += (if isBack then -speed else speed) * seconds * share
+		yaw = math.clamp(way, -MOST_YAW, MOST_YAW) * push
+	end
+	pace.yaw = approach(pace.yaw, yaw, STEER, seconds)
+	local stroke = math.sin(pace.skated / GLIDE * 2 * math.pi)
 	pace.air = approach(pace.air, if grounded then 0 else 1, if grounded then TOUCH_DOWN else TAKE_OFF, seconds)
 	if not grounded then
 		pace.fall = math.max(pace.fall, -velocity.Y)
@@ -450,6 +506,9 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 		pace.leanSpeed -= Vector3.new(change.X, 0, change.Z) * Gait.kick(Gait.SWAY, heft) * heft
 	end
 	local bounced = if body then bounce(pace, hips, seconds, heft) else CFrame.identity
+	if pace.skate > 0 then
+		bounced = CFrame.new(0, -CROUCH * pace.skate, 0) * CFrame.Angles(0, 0, SKATE_LEAN * push * stroke) * bounced
+	end
 	if body and body.Transform ~= bounced then
 		body.Transform = bounced
 	end
@@ -473,9 +532,20 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 		local rest = RESTS[Parts.jobs[block.Name]]
 		local pole = if rest then rest.pole else turnTo * -Vector3.zAxis
 		local stepped = fans[index] + ahead(pace, sole, flow, size * full * reach)
+		if push > 0 then
+			-- One half of the legs pushes off while the other half glides.
+			local pushing = (1 + (if orders[index] % 2 == 1 then stroke else -stroke)) / 2
+			local out = if sole.X < 0 then -PUSH_OUT else PUSH_OUT
+			local way = if flow.Magnitude > 1e-3 then flow.Unit else -Vector3.zAxis
+			local back = GLIDE_AHEAD - (GLIDE_AHEAD + PUSH_BACK) * pushing
+			stepped += (Vector3.xAxis * out * pushing + way * back) * push
+		end
+		if pace.skate > 0 and rolling then
+			rollWheels(block, pace.skated)
+		end
 		local shift = turnTo * stepped
 		local hip = root.CFrame:PointToObjectSpace(block.CFrame * hipRest)
-		pose(block, joint, shift, turnTo * (bounced * hip - hip), heading, up, pole, edge, effort * roll)
+		pose(block, joint, shift, turnTo * (bounced * hip - hip), heading, up, pole, edge, effort * roll, pace.yaw)
 
 		local raised = edge > OFF_GROUND * length
 		if pace.raised[block] and not raised and not root.Anchored and sole.Y < lowest + FOOT_ROOM then
@@ -500,7 +570,8 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	end
 	local bouncing = pace.dip ~= 0 or pace.dipSpeed ~= 0 or pace.lean ~= Vector3.zero or pace.leanSpeed ~= Vector3.zero
 	-- Legs that were still fanned out in this frame need one more to get back to where they rest.
-	local still = not walking and pace.step == 0 and fanned == 0 and pace.air == 0
+	local still = not walking and pace.step == 0 and fanned == 0 and pace.air == 0 and pace.yaw == 0
+	still = still and pace.skate == (if skating then 1 else 0)
 	pace.resting = still and grounded and not bouncing
 end
 

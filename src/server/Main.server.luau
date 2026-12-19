@@ -44,6 +44,7 @@ if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
 		require(script.Parent.Remotes.MarketStall).start()
 		require(script.Parent.Remotes.Rig).start()
 		require(script.Parent.Remotes.Mend).start()
+		require(script.Parent.Remotes.Skate).start()
 		require(script.Parent.Remotes.Fire).start(Docks.piloted)
 		require(script.Parent.PilotSync).start(Docks.piloted)
 		-- One squad is enough in Studio, so a person can playtest alone.

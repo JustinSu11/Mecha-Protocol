@@ -9,7 +9,7 @@ local Parts = require("../src/shared/Parts")
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 type Stomp = { position: any, force: number }
 
-local grounded = true
+local grounded, skating = true, false
 local stomps: { Stomp } = {}
 local animate: (mech: any, root: any, seconds: number) -> ()
 -- CameraShake is left out on purpose: walking must never shake the view, so asking for it fails this test.
@@ -20,6 +20,9 @@ local modules: { [string]: any } = {
 	MechDrive = {
 		grounded = function()
 			return grounded
+		end,
+		isSkating = function()
+			return skating
 		end,
 	},
 	Nearby = {
@@ -605,6 +608,78 @@ for _, job in { "ReverseLeg", "QuadLeg" } do
 		end
 	end
 end
+
+-- Skating legs glide without a stomp. The legs stay whole, the soles stay on the ground and the feet point where the
+-- mech goes. The wheels roll.
+skating = true
+local skateWays = {
+	ahead = { Vector3.new(0, 0, -100), 0 },
+	backward = { Vector3.new(0, 0, 100), 0 },
+	right = { Vector3.new(100, 0, 0), -60 },
+	left = { Vector3.new(-100, 0, 0), 60 },
+	["ahead and right"] = { Vector3.new(60, 0, -60), -45 },
+	["backward and right"] = { Vector3.new(60, 0, 60), 45 },
+}
+for name, way in skateWays do
+	local skater, body, skateLegs = mechWith(3)
+	local rollers = {}
+	for index, block in skateLegs do
+		local hold: any = weld()
+		hold.Part1 = { Size = Vector3.new(2, 8, 8) }
+		hold.GetAttribute = function()
+			return CFrame.identity
+		end
+		block.joints.Roller1 = {
+			Value = hold,
+			IsA = function()
+				return true
+			end,
+		}
+		rollers[index] = hold
+	end
+	run(skater, body, skateLegs, 1.5, way[1], 0)
+	table.clear(stomps)
+	local reach, rolled = 0, 0
+	local before = rollers[1].C0
+	run(skater, body, skateLegs, 3, way[1], 0, function()
+		for _, block in skateLegs do
+			local thigh, shin, foot = frames(block)
+			local knee, ankle = Vector3.new(0, KNEE, 0), Vector3.new(0, ANKLE, 0)
+			local hip = block.offset:Inverse() * (body.bounce.Transform * (block.offset * Vector3.new(0, HALF, 0)))
+			local hipGap = (thigh * Vector3.new(0, HALF, 0) - hip).Magnitude
+			local gap = math.max(hipGap, (thigh * knee - shin * knee).Magnitude)
+			assert(gap < 1.5, `A skating leg came {gap} studs apart {name}`)
+			assert((shin * ankle - foot * ankle).Magnitude < 0.01, `A skating leg lost its foot {name}`)
+			local sole = foot * Vector3.new(0, -HALF, 0)
+			assert(math.abs(sole.Y + HALF) < 0.01, `A skate left the ground {name}`)
+			reach = math.max(reach, math.abs(sole.X))
+			local front = foot.LookVector
+			local turned = math.deg(math.atan2(-front.X, -front.Z))
+			assert(math.abs(turned - way[2]) < 3, `The feet turned {turned} degrees {name}`)
+		end
+		local top = before:ToObjectSpace(rollers[1].C0).UpVector
+		rolled += if top.Z < 0 then 1 else -1
+		before = rollers[1].C0
+	end)
+	assert(#stomps == 0, `A skating mech shouldn't stomp {name}`)
+	assert(reach > 3 and rolled ~= 0, `The legs should push and the wheels roll {name}`)
+	assert((rolled > 0) == not string.find(name, "backward"), `The wheels rolled the wrong way {name}`)
+	-- It stands still on its wheels, and walks again after it switches back.
+	run(skater, body, skateLegs, 2, Vector3.zero, 0)
+	assert(math.abs(body.bounce.Transform.Position.Y + 3) < 0.01, "A skating mech should stay low")
+	skating = false
+	run(skater, body, skateLegs, 2, Vector3.zero, 0)
+	for _, block in skateLegs do
+		for joint, held in block.joints do
+			local turned = if joint == "Roller1" then 0 else (held.C0.LookVector + Vector3.zAxis).Magnitude
+			assert(turned < 1e-3, "A skating leg should stand straight on foot")
+		end
+	end
+	run(skater, body, skateLegs, 2, Vector3.new(0, 0, -45), 0)
+	assert(#stomps >= 2, "It should walk again")
+	skating = true
+end
+skating = false
 print(
-	"ok: reverse-joint and quadruped legs, spider legs, planted feet, whole legs, knees, stomps, a bouncing body, starts and stops, turning, shuffling, uncut models, rest and landings"
+	"ok: skating legs, reverse-joint and quadruped legs, spider legs, planted feet, whole legs, knees, stomps, a bouncing body, starts and stops, turning, shuffling, uncut models, rest and landings"
 )
