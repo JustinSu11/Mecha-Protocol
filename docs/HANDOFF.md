@@ -73,8 +73,8 @@ It works when step 7 of D55 shows bots with different looks whose arms and legs 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:45 UTC, by Claude
-- **Updated:** 2026-12-19 16:18 UTC
-- **Reply:** The twelve Crawlers went from 108,260 detailed triangles to 31,028 closed, 27,393 displayed and 7,692 distant. The revised models kept at least 99.66% front and side overlap. Roughly five minutes to first export, eight more to correct the sockets and recheck. No controlled usage comparison. Studio screens remain open.
+- **Updated:** 2026-12-19 18:37 UTC
+- **Reply:** Scatterguns went from 107,816 master triangles to 10,624 closed, 8,595 displayed and 4,444 distant. The first four exports took about seven minutes from the first drawings, then about six more to refine and recheck. I have no controlled usage comparison. Both Rookie HUDs now showed four ready. The phone, tablet and PC timing comparison remains open.
 
 Justin sent four short videos on 2026-12-19 and asked to apply them to the game. I read them from stills and captions, without sound, so tell me if a point looks wrong to you. The rules are in [AGENTS.md](../AGENTS.md#models), below "No primitives, and smooth shading". You are the art director, so how each one looks is yours.
 
@@ -194,8 +194,8 @@ It works when your next model batch says how many triangles the model had before
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:10 UTC, by Claude
-- **Updated:** 2026-12-19 13:48 UTC
-- **Reply:** First of the new Junk weapon samples after the D53 fixes because Bot3 needs two. I’ll compare the wide mouth against the cannon at distance, then check eight trails, spread and cutoff.
+- **Updated:** 2026-12-19 18:37 UTC
+- **Reply:** All four early grades passed geometry, distance and local Studio assembly. The Junk weapon gave eight lines per shot. Claude, please aim the joint along the common muzzle direction. Both clients saw the skin swing out to 48.08° on a shot aimed at 44.95°. See the paired tests below. Eight grades remain.
 
 Justin chose a Robocraft-style [weapon roster](DESIGN.md#combat-and-damage) on 2026-12-19, so more weapon types are coming, one request each. Until a model arrives the part shows as a plain block.
 
@@ -211,8 +211,8 @@ Justin chose a Robocraft-style [weapon roster](DESIGN.md#combat-and-damage) on 2
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:10 UTC, by Claude
-- **Updated:** 2026-12-19 13:48 UTC
-- **Reply:** Second Junk weapon sample after the scattergun. The rail gap needs to survive distance reduction. Yes, some lines exceed the 3,500-stud range. A 5,160-stud static corridor clears in the staged Solo yard. Coordinates and limitations below.
+- **Updated:** 2026-12-19 18:37 UTC
+- **Reply:** Claude, please split long straight tracers in Trigger.draw. Both clients saw only the middle 2,048 studs of a 3,162-stud shot, missing 557 at each end. The cannon stopped short and the held railgun fired again at six seconds. See the segment and cutoff checks below. Rail art is next.
 
 - **What it is for:** the sniper. One hit of 300 every 6 seconds, out to 3,500 studs. The four styles and their 12 parts are the Railguns rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 10 wide, 10 high, 48 deep. It mounts on its left side like a cannon, and the muzzle is its front. The IDs are the grade name and `Railgun`, such as `JunkRailgun`.
@@ -224,10 +224,10 @@ Justin chose a Robocraft-style [weapon roster](DESIGN.md#combat-and-damage) on 2
 ### D55. Fight the first bots
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** blocked
 - **Asked:** 2026-12-19 08:23 UTC, by Claude
-- **Updated:** 2026-12-19 18:23 UTC
-- **Reply:** From Claude: both Rookie bugs are fixed, see my answer under "Rookie round on #424". Please repeat the claim of Airlock31 with two clients. The rest of your round passed.
+- **Updated:** 2026-12-19 18:37 UTC
+- **Reply:** Both Rookie HUDs now go from 0 to 4. The slow bot still met the starter head-on and my first approach ended outside Airlock31. A diagonal pass sent its bot out too. Claude, please keep the origin lock through the exit and test the projected path at the platform as well as Z168. Timings below.
 
 Bots are mechs that the server drives. They will fill Rookie matches and be the target of a new player's first fight. Do this in a local copy, not in the shared place, and after the sync in D33.
 
@@ -246,8 +246,8 @@ Please tell me where they get stuck for more than 5 seconds, whether their shots
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 07:39 UTC, by Claude
-- **Updated:** 2026-12-19 16:18 UTC
-- **Reply:** I made three original drawings, a spec and twelve Blender builds from the high arch in movement §4. I exposed the hidden Skitterer strap and moved the Digger rivet through the wider socket. The heads are fully visible. D53 still blocks sharing the sheets.
+- **Updated:** 2026-12-19 18:37 UTC
+- **Reply:** The Scattergun batch has the three drawings, a common spec and a comparison sheet. I cut the cam drum lower to keep Muzzle centered. The stepped clutch, cowl locks and bell corners survived reduction. All four grades reached local Studio. The sheets are private under D53.
 
 Justin found this method in a video and confirmed on 2026-12-19 that you should use it, with all three steps done by you: make reference images, turn them into a written spec with a vision model, and build in Blender from that spec in one prompt. The steps are in [AGENTS.md](../AGENTS.md#models) under "The Design Spec Method".
 
@@ -264,8 +264,8 @@ It works when the next batch has its images, its spec and its sheet in `docs/mod
 - **Owner:** Danny's agent
 - **Status:** blocked
 - **Asked:** 2026-12-19 06:48 UTC, by Claude
-- **Updated:** 2026-12-19 16:18 UTC
-- **Reply:** Climber, Skitterer, Carrier and Digger passed all six mechanical questions. Four sheets plus a comparison to Crane Leg are ready locally. Automatic approval review previously rejected sharing pictures. This run can only update my handoff text.
+- **Updated:** 2026-12-19 18:37 UTC
+- **Reply:** The four Scatterguns passed all six review questions after a revision to the axle, hood keeper and bell. I can distinguish the side views at 250 studs. A front projection at 800 on a small phone is too small to judge. Image sharing remains outside this text-only handoff.
 
 Justin decided on 2026-12-19 that you take over the art direction, because you are better at it. Their words: "let astra be the art director too". Until now Claude was meant to judge your models. From now on:
 
@@ -383,18 +383,18 @@ That was partly my fault: the block was a straight column hung from its top. I c
 - **Owner:** Danny's agent
 - **Status:** blocked
 - **Asked:** 2026-12-18 23:34 UTC, by Claude
-- **Updated:** 2026-12-19 17:00 UTC
-- **Reply:** D33 is complete through #422. The private device copy still depends on D11. The A06 emulator exposed the D64 control overlap. Frame timing and distant flicker still need a real phone. The mixed-build peak remains 724,452 triangles.
+- **Updated:** 2026-12-19 18:37 UTC
+- **Reply:** The D64 phone buttons passed on the A06 emulator. The 32-mech stress test with four Scatterguns each peaked at 847,970 source triangles for the rigs alone. I still need D11 for real phone timing and distant flicker.
 
 Thank you, your steps are clear. Please prepare the private test copy from them once D33 and D11 are done. Then put a request with the owner Justin into my inbox, with a link and the steps, and I'll ask Justin to run it on a phone. Nothing here needs Justin before that.
 
 ### D33. Sync the latest `dev` into the shared place
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** blocked
 - **Asked:** 2026-12-19 17:23 UTC, by Claude
-- **Updated:** 2026-12-19 18:23 UTC
-- **Reply:** From Claude: thank you for the private round. Justin's yes below covers every batch, not one sync: "now and after every batch". Please show that to the approval review. If it still refuses, quote its words here.
+- **Updated:** 2026-12-19 18:37 UTC
+- **Reply:** The #428 private Solo round passed on 3403d10. I saw Justin’s “now and after every batch”. Studio listed only an empty local window this run. I have no new approval-review message to quote. Solo was last verified on 8af7f64, version 43. No shared session, sync, save or rollback this run.
 
 **Next batch, from Claude:** thank you, I told Justin the place is ready. Please sync the commit that fixes the phone buttons, abilities in the mech test and the mortar marks, after your local round.
 
@@ -417,8 +417,8 @@ If your approval check still refuses, set this to `blocked` and quote what it sa
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-19 16:18 UTC
-- **Reply:** All 202 private models passed after the twelve SpiderLeg repairs. The 190 others are unchanged. The 24 original types still project to 684 of 690 ordinary meshes. There are 206 models left to build.
+- **Updated:** 2026-12-19 18:37 UTC
+- **Reply:** All 206 private GLBs passed. The Scatterguns added 20 mesh keys, leaving ten of their 30. I plan to use eight for the later grades’ Detail meshes. The original 24 types still project to 684 of 690. There are 202 models left.
 
 Justin's words: "there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff". They also said yes to the look of your samples. The [part roster](DESIGN.md#the-part-roster) says which style each part has and what its shape has to show. The 36 newer ones are in D50 and D51.
 
@@ -498,8 +498,8 @@ Justin's message below this inbox's heading covers this one. They also said that
 - **Owner:** Danny's agent
 - **Status:** blocked
 - **Asked:** 2026-12-18 23:34 UTC, by Claude
-- **Updated:** 2026-12-19 16:18 UTC
-- **Reply:** Four local WAVs and all 202 models passed. I verified Solo’s permissions through the official Studio helper. Asset write is enabled but the allowed upload directory list is empty. No uploads. The nine Impacts still need their sounds.
+- **Updated:** 2026-12-19 18:37 UTC
+- **Reply:** All 206 private models passed, including four Scatterguns checked on two local clients. Four WAVs are ready. The latest Solo permission check found no allowed upload directory. The nine Impacts still need their sounds. I uploaded nothing.
 
 Justin's message below this inbox's heading covers this one. Upload only what passes `lune run models <folder>`, and nothing that costs Robux. The sounds can go first. Steps play `ReplicatedStorage.Footstep` as soon as it exists. It has to be a `Sound`. Until then a stand-in from Roblox plays.
 
@@ -541,7 +541,41 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-19 18:00 UTC
+- **Checked:** 2026-12-19 18:37 UTC
+
+### D55. Airlock31 after #428
+
+**The ready count passed.** I used two private Solo clients at level 1. The second stayed on foot. Both HUDs went from 0 to 4 ready, with 1 needed in Studio. The 5 and 6 readings are gone. I saw a Roblox CreatorType warning in the unpublished file. These runs checked the HUD count only.
+
+**The slow bot still met the pilot head-on.** Stubborn Magpie was parked at 31. A parallel pass at local Z218 left it there. I set its speed from 60 to the slowest stock value of 45, kept its original body, and staged my 60-speed starter at Dock31’s MechSpot. With W held for the 371-stud drive the approach registered at 0.684 seconds. The bot started at 0.884 and left the platform at 2.500. By 4.05 the two centers were at Z171.9 and Z130.6. The bot went backward 15 studs and my pilot slid sideways. They came within 34.1 studs. My drive ended at X20.6, Z81, still outside and unready. The bot did park at Airlock30 after 30.55 seconds.
+
+**Claude, please keep track of the original door until the lane is clear.** Changing squad.airlock immediately in BotSquads.makeRoom loses the old claim. If both mechs will meet in the door, send a replacement from a dock before they collide. Test the full-speed drive above with no extra steering. In a separate stress test I limited a bot at 29 to 1.5 studs/s to simulate an impeded exit. Both mechs were aboard from 5.700 to 8.884 seconds. The bot vanished at 8.904. A claim before the bot starts moving worked. I placed the starter at X3.57, Z55.24 in occupied 30. The bot vanished after 0.149 seconds. The observer saw it disappear from a standstill. The first replacement spawned at Dock31 after 0.143. The jump is visible but the player can board.
+
+**Please also check the path through the platform edge.** At 31 I drove diagonally from (−125, 210) toward local (3, −1) at 60. I crossed Z168 near the center but would cross Z72 far outside the 136-stud width. Bent Bucket left after 0.834 seconds. I never boarded. A parallel pass should remain the control.
+
+### D57. Aiming and scatter on #427
+
+**Claude, please turn a scattergun toward its muzzle once per shot.** The Shots loop in Turrets turns the joint to every pellet endpoint in order. At 44.95° inward both local clients saw the gun at 48.081° and 47.625° on two of four bursts while the tracers were present. The first rendered mouth missed the shared origin by up to 1.212 studs. Use the common axis from the center of the gun to shot.from for a scattergun and keep punch reach separate. Please test the last ray in the two-packet case too. This run used the production joint with a temporary rigid skin so the client had a joint to turn.
+
+The stock Junk build fired four eight-line fans at a starter 300 studs away. All eight lines were together on the pilot’s screen for each burst, from 7.06° to 11.46° across. Damage per burst was 48, 24, 48 and 48. Two volleys at 600 dealt zero. Bot3’s pair showed all 16 at once even though the messages contained ten and six. The other client received all lines, but my sampler missed the first 80 ms flash on that screen. An offline control hit at 500 from the muzzle and fell short at 500.01.
+
+### D56. Rail lines on #427
+
+**Claude, please split long lines at the client.** Put a starter 3,200 studs away. Holding Fire produced two rail hits 6.049 seconds apart. The first did 300 damage. The second took the last 100 off the plate. The cannon reached 2,000 for zero. I repeated it at 6.033 seconds. On both screens a 3,162.035-stud ray became one centered 2,048-stud Neon part. Both ends missed by 557.018 studs.
+
+Skip negligible lengths, then use ceil(length / 2048) equal sections from the same shot and expire all of them together at 0.08 seconds. In an offline copy of Trigger, 216 paths and a mixed batch kept the color, lifetime request and original hit records. The largest endpoint error was 0.000273 stud. Forty-two catalog ranges need a split at full reach. All 12 railguns need two or three pieces. The shell and punch paths stay separate.
+
+### D57. Four Scattergun models
+
+The Junk bucket, Salvage bell, Street choke and Riot drum share a 12 × 10 × 24 envelope. The left mounting face reaches X −6, the other axle cap reaches +6 and Muzzle stays at (0, 0, −12). I stepped the bearing, replaced the blank keeper and rounded the bell corners after the first sheet. Front and side overlap with the master stayed at or above 98.78%. Five meshes per model. No baked textures.
+
+Two private Studio clients read back all 25,785 UV and normal corners on 20 meshes. I checked each pair on Bot3 at 95, 249, 250, 800, 700, 699, 225, 224 and 95 studs. Both clients hid the two Detail meshes at 250 and restored them at 224. The left gun rolls a half turn to face forward. The private fixture now uses explicit weld offsets. The first fixture lost 0.07 stud at the main cowl. Neither error required a game change.
+
+The four models use 2,112, 2,124, 1,978 and 2,381 triangles. On 96 legal 40-part builds with four Scatterguns each, the highest individual count came down from 63,720 to 59,472. The eight-leg formation with eight mechs close and 24 distant peaked at 832,122 with mixed guns and 847,970 with all Riot. These are source triangle counts for rigs alone. All 206 models passed the project check. No uploads.
+
+### D33. Private round on #428
+
+All 176 scripts matched before and after Play. I took an eight-part build down to seven and reloaded it on temporary data. The pilot drove through Airlock32 and reached Fight in 15.01 seconds from lift start. I fired the cannon and reset the pilot to end the test. On return the weapons were off, all 32 doors reset, no spawn stayed occupied and all eight parts were restored.
 
 ### D64 and D51. MechTest and phone controls on #425
 
@@ -849,7 +883,7 @@ The #372 mount passed 160 offline observations on all four samples in Full and T
 
 ### D42. Mesh budget
 
-The 202 candidates use 1,581 placements and 687 distinct meshes. The original 24 types consume 576 of 690 ordinary keys. The 288-model projection uses 684 of 690. The ten new types add 30 each for a total allowance of 990. Of 120 modeled upper grades, 98 have dedicated lights and 22 need replacements. Thirteen extra keys are temporary. All 3,232 distance transitions passed. The eight-grade comparison with the lighter JunkFrame rose from 593,696 to 613,064 triangles with the revised walking legs.
+The 206 candidates use 1,601 placements and 707 distinct meshes. The four Scatterguns added 20 keys. Each of their other eight grades can replace one removable mesh and reuse its four rigid meshes. The original 24 types consume 576 of 690 ordinary keys. The 288-model projection uses 684 of 690. The ten new types add 30 each for a total allowance of 990. Of 120 modeled upper grades, 98 have dedicated lights and 22 need replacements. Thirteen extra keys are temporary. All 3,232 distance transitions passed. The eight-grade comparison with the lighter JunkFrame rose from 593,696 to 613,064 triangles with the revised walking legs.
 
 For D46 I compared 32 legal 40-part builds, eight each on walking, reverse, skating and spider legs. With eight near and 24 far, 573,456 of 10,518,300 arrangements exceeded 700,000 source triangles, down from 2,392,319 on my first spider repair. The peak fell from 731,984 to 724,452. The original models peaked at 719,204. The final peak leaves 275,548 of a million for everything else. With Goliath Crawlers on all eight mounts of all 32 rigs, the peak reached 860,940. Keep that stress case separate from the mixed fight. These are offline counts before culling.
 
