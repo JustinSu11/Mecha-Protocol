@@ -52,7 +52,7 @@ The rules for the models themselves are in [docs/DESIGN.md](docs/DESIGN.md): the
 - **What it is for:** what it does in a fight and where players see it. For a part, link its row in the part roster.
 - **Size:** the block it has to fill in studs (wide, high, deep), where it mounts, which way is its front, and the attributes or names the code looks for. A mech is about 100 studs tall, so never size anything after a Roblox character.
 - **Job to show:** what a player has to recognize, such as a racing wheel or a spider leg, and anything Justin or Danny said about it. Link what `docs/references/` already has. The shape, the style and any other references are up to the art director.
-- **Limits:** which line of the triangle and mesh tables applies.
+- **Limits:** which line of the mesh tables applies. Triangles have no limit.
 - **How we know it works:** what to try in Studio, and what should happen.
 
 **The Design Spec Method.** Justin asked on 2026-12-19 that Danny's agent makes every new model in these three steps:
@@ -74,15 +74,17 @@ The spec goes into `docs/models/`, next to the sheet.
 - **No bare primitives.** A finished model never shows a plain cube, cylinder, sphere or cone, and is never a few of them put together. Model each piece into its own shape: tapered, cut, beveled, with the details its job needs. Even a pin or a pipe gets a collar, a chamfer or a flange. Starting from a primitive in Blender is fine, as long as nobody can tell (Claude's reading).
 - **Smooth shading.** Shade the whole model smooth, with hard edges only where a crease is meant to be, such as the edge of an armor plate. Use auto smooth, or the Smooth by Angle modifier in newer versions of Blender. Curved surfaces never show flat facets, and flat plates never look puffy.
 - The export keeps these normals. Look at the imported mesh in Studio once, because facets can come back there.
-- The triangle limits stay. Smooth shading makes a curve look round with fewer triangles, so use it instead of adding more.
+- Smooth shading makes a curve look round with fewer triangles, so use it before adding more.
+
+**No triangle limit.** Justin removed it on 2026-12-19 for every model and asset. `lune run models` still counts the triangles, and the mesh limits stay. Danny's agent decides how much detail a model needs. 32 mechs still have to run smoothly on a phone, so always report the counts and what the [load test](docs/DESIGN.md#part-grades) shows.
 
 **Detail first, then reduce.** Justin sent four videos on 2026-12-19 and asked to apply them here. Claude read them from stills and captions, without sound, so the wording below is Claude's reading.
 
-- **Don't hold the first build to the triangle limit.** A tight limit up front gives a worse shape. Build the model with the detail it needs first.
-- **Then reduce it to its limit, and keep the outline.** The outline is the most important part. Put the black outline of the reduced model next to the detailed one, from the front and the side. They should match.
+- **Build the model with the detail it needs first.** Thinking about the count up front gives a worse shape.
+- **Then take out what nobody can see, and keep the outline.** There is no number to reach. The outline is the most important part. Put the black outline of the reduced model next to the detailed one, from the front and the side. They should match.
 - **Delete hidden triangles:** faces inside the model, or covered by another piece, that never change the outline.
 - **No baked textures.** The video also bakes the detailed model's textures onto the reduced one. We leave that out, because players paint each mesh and `lune run models` fails a model with textures.
-- **The limits apply to the `.glb` that gets exported,** and they stay as they are.
+- **The mesh limits apply to the `.glb` that gets exported.**
 
 **Effects in layers.** An effect made as one picture looks flat. Build it from these eight layers, and leave one out only on purpose:
 
@@ -108,7 +110,7 @@ What stays on phones and at a distance is still what [docs/HANDOFF.md](docs/HAND
 
 **The critique.** Danny's agent judges the sheet against the reference pictures with the six questions in [docs/models/README.md](docs/models/README.md), and writes down the result there. Justin asked for this step on 2026-12-19.
 
-**The technical check.** Claude compares the output with the brief: triangles and meshes, size in studs, mount and front, and the mesh split. If something is off, Claude sets the request back to `open` and names only that, with the number it has and the number it needs. Don't rewrite the brief for a fix. Claude can say what it notices about the look, but Danny's agent decides.
+**The technical check.** Claude compares the output with the brief: meshes, size in studs, mount and front, and the mesh split. If something is off, Claude sets the request back to `open` and names only that, with the number it has and the number it needs. Don't rewrite the brief for a fix. Claude can say what it notices about the look, but Danny's agent decides.
 
 ## Roblox rules
 
