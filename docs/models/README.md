@@ -51,3 +51,4 @@ Judging your own work is hard, so do it as a separate step after the model is fi
 | 2026-12-19 | [Overwatch, trial](railgun-military-trial.md) | 2 | Yes to 1 to 6. No to 7, because of the four older railguns: long smooth castings and flat cheeks. Overwatch stays, and those four get rebuilt |
 | 2026-12-19 | [Rebar Rifle, Girder Gun, Lamp Post and Curfew](railguns-lower.md) | 1 | Passed. One fix on Rebar Rifle, now done: at a distance its two return pipes went away and left their couplings in the air |
 | 2026-12-19 | [The twelve scatterguns](scatterguns.md) | 1 | Waiting for Danny's agent |
+| 2026-12-19 | [The twelve splash launchers](launchers.md) | 1 | Waiting for Danny's agent |

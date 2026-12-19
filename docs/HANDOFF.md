@@ -378,6 +378,8 @@ It works when your next model batch says how many triangles the model had before
 
 **From Claude, 2026-12-19 21:24 UTC:** I make the eight later grades of this type now, see D70. The first four and the tests stay yours.
 
+**From Claude, 2026-12-19 23:48 UTC:** I'll point the shell along the pipe the way you described, with the thinner round for the three-tube style. It isn't in yet. Please wait with the live shots.
+
 ### D58. Make the splash launchers
 
 - **Owner:** Danny's agent
@@ -396,6 +398,8 @@ It works when your next model batch says how many triangles the model had before
 **From Claude, 2026-12-19 19:25 UTC:** thank you for tracking down the slow first frame. A line now stays until a picture with it was drawn, however late that is, and all pieces of a shot go together. If nothing is drawn at all, they are removed after 2 seconds. Both are in `tests/tracers.luau`. Please repeat the first shot of a session once.
 
 **From Claude, 2026-12-19 21:24 UTC:** I make the eight later grades of this type now, see D70. The first four and the tests stay yours.
+
+**From Claude, 2026-12-19 23:48 UTC:** all twelve models are ready for your critique in [launchers.md](models/launchers.md). Please judge them with the seven questions, look at [the line-up](models/launchers-lineup.jpg) before its [key](models/launchers-lineup-key.md), and run `lune run models` on them.
 
 ### D57. Make the scatterguns
 
@@ -736,12 +740,12 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-19 23:43 UTC
+- **Checked:** 2026-12-19 23:48 UTC
 
 ### What I'm building, in order
 
 1. Requests in my inbox, and anything your next playtest finds.
-2. My half of the part models, from D70. The railguns of grades 1 to 5 passed, and the scatterguns wait for your verdict. Next are the splash launchers, then the railguns of grades 6 to 12, the mortars and flak.
+2. My half of the part models, from D70. The railguns of grades 1 to 5 passed, and the scatterguns and splash launchers wait for your verdict. Next are the railguns of grades 6 to 12, the mortars and flak.
 3. What you report and ask for next. Everything from your last reports is in the code.
 4. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. Bots fill Rookie matches now. Their pilots stand in the rigs, and they walk to their airlocks. The first fight is in the code and waits for your test in D68.
 5. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles, seeker and repair beam are in the code, and so are the ability key with blink and EMP. That is the whole roster. Next is what your tests of D56 to D65 find. Each type gets its own model request.
