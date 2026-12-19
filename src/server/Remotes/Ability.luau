@@ -3,13 +3,13 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Abilities = require(script.Parent.Parent.Abilities)
-local Docks = require(script.Parent.Parent.Docks)
 
 local Ability = {}
 
 local SHORTEST_GAP = 0.2
 
-function Ability.start()
+-- `mechOf` says which mech a player is piloting.
+function Ability.start(mechOf: (Player) -> Model?)
 	local ask = Instance.new("RemoteEvent")
 	ask.Name = "Ability"
 	ask.Parent = ReplicatedStorage
@@ -23,7 +23,7 @@ function Ability.start()
 			return
 		end
 		last[player] = now
-		local mech = Docks.piloted(player)
+		local mech = mechOf(player)
 		if mech then
 			Abilities.use(mech)
 		end

@@ -27,4 +27,16 @@ function Lob.isSame(one: Warning, other: Warning): boolean
 		and math.abs(one.landsAt - other.landsAt) < SAME_TIME
 end
 
+-- One mark for every shell that gives the same warning. It stays until the last of them lands.
+export type Mark = { warning: Warning, landsAt: number }
+
+-- Lets a mark stand for one more shell, if it can. Returns whether it does.
+function Lob.join(mark: Mark, warning: Warning): boolean
+	if not Lob.isSame(mark.warning, warning) then
+		return false
+	end
+	mark.landsAt = math.max(mark.landsAt, warning.landsAt)
+	return true
+end
+
 return Lob

@@ -1,13 +1,37 @@
 --!strict
 -- Places the pilot's touch buttons, again after every turn of the screen. Does nothing without a touch screen.
 local ContextActionService = game:GetService("ContextActionService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TouchLayout = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("TouchLayout"))
 
 local TouchButtons = {}
 
+-- The buttons this places, by the name of their action.
+local ACTIONS = { "Ability", "Boost", "Repair", "Fire", "Skate" }
+
 local watching = false
+
+-- What there is around Roblox's frame for the buttons.
+local function roomAround(frame: GuiObject, camera: Camera): TouchLayout.Room
+	local corner = frame.AbsolutePosition
+	local screen = frame:FindFirstAncestorWhichIsA("ScreenGui")
+	local top = if screen then screen.AbsolutePosition.Y else 0
+	local height = if screen then screen.AbsoluteSize.Y else camera.ViewportSize.Y
+	local gui = Players.LocalPlayer:FindFirstChildWhichIsA("PlayerGui")
+	local jump = gui and gui:FindFirstChild("JumpButton", true)
+	local spot: TouchLayout.Spot? = nil
+	if jump and jump:IsA("GuiObject") and jump.AbsoluteSize.X > 0 then
+		spot = { x = jump.AbsolutePosition.X - corner.X, y = jump.AbsolutePosition.Y - corner.Y }
+	end
+	return {
+		width = camera.ViewportSize.X - corner.X,
+		top = top - corner.Y,
+		bottom = top + height - corner.Y,
+		jump = spot,
+	}
+end
 
 local function arrange()
 	local camera = workspace.CurrentCamera
@@ -16,7 +40,7 @@ local function arrange()
 	end
 	-- Asking for the button of an action that isn't bound logs a warning.
 	local bound = ContextActionService:GetAllBoundActionInfo()
-	for name in TouchLayout.spots(0) do
+	for _, name in ACTIONS do
 		if not bound[name] then
 			continue
 		end
@@ -25,7 +49,7 @@ local function arrange()
 		if not button or not button:IsA("GuiObject") or not frame or not frame:IsA("GuiObject") then
 			continue
 		end
-		local spot = TouchLayout.spots(camera.ViewportSize.X - frame.AbsolutePosition.X)[name]
+		local spot = TouchLayout.spots(roomAround(frame, camera))[name]
 		button.Size = UDim2.fromOffset(TouchLayout.SIZE, TouchLayout.SIZE)
 		ContextActionService:SetPosition(name, UDim2.fromOffset(spot.x, spot.y))
 		local title = button:FindFirstChildWhichIsA("TextLabel")
