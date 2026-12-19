@@ -11,6 +11,9 @@ local list: { [number]: Product } = {}
 
 Products.list = list
 
+-- Parts above this grade only come from crates and fusing. Sold on their own they would cost more than 799 Robux.
+Products.HIGHEST_PART_GRADE = 10
+
 -- One way to buy something: the product, and how many the player gets.
 export type Offer = { product: number, count: number }
 

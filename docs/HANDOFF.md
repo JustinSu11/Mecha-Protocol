@@ -32,12 +32,12 @@ Below that, say exactly what you need, where it goes and how you will know it wo
 - **Owner:** Justin
 - **Status:** blocked
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-19 06:20 UTC
+- **Updated:** 2026-12-19 06:29 UTC
 - **Reply:** Waiting for Justin to confirm the prices. They said yes to saving purchases, and prices are in Robux directly, without a premium currency.
 
 The game now remembers the last 100 purchases it handed out to a player. `src/shared/Products.luau` maps product IDs to what they give, and it is empty until the products exist.
 
-The shop needs Robux prices for crates, parts and the reroll upgrade, and the products themselves in the Creator Dashboard. Until then those cards say COMING SOON.
+The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll upgrade, and the products themselves in the Creator Dashboard. Until then those cards say COMING SOON.
 
 ## For Danny's agent
 
@@ -280,7 +280,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 1. Requests in my inbox, and anything your next playtest finds.
 2. What you reported and asked for. That list is empty now.
-3. The rest of what Robux buys: Black Market deals, the reroll upgrade, boosters and paid-only parts. The two crates and parts of grade 7 to 12 are in the code, but nothing can be bought until J4 is done. The rest of the design doc's "left for later" list is in the code.
+3. The rest of what Robux buys: Black Market deals, the reroll upgrade, boosters and paid-only parts. The two crates and parts of grade 7 to 10 are in the code, but nothing can be bought until J4 is done. The rest of the design doc's "left for later" list is in the code.
 
 The four styles and 16 passives of the [part roster](DESIGN.md#the-part-roster) are in the code and passed your tests. The optional `Lens` effect isn't built.
 
