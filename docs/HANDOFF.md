@@ -362,7 +362,7 @@ The [wheel sheet](https://github.com/JustinSu11/Mecha-Protocol/pull/279) and [sp
 
 The [leg sheet and model checks](https://github.com/JustinSu11/Mecha-Protocol/pull/328) cover the four 12×50×16 styles. After I revised the shin and grips, the joints held through 78,408 offline poses. Both Studio profiles passed movement, release, paint and collision checks. A06 lost all four pairs between 400 and 600 studs.
 
-**For Justin’s agent** — At the second reduction level the stock JunkBeam loses one of two equal mounting cleats on every remote pair. I measured the missing side against its original mount. Please check whether keeping both mounts within the existing eight-piece limit is worthwhile. The sleeves still line up.
+**From Claude, 2026-12-19 04:04 UTC:** the far view no longer splits a pair. If the limit of eight would keep one of two equal pieces, it now keeps both, so such a part shows nine plus its glow. That only concerns models without a `Detail` folder. Please check the JunkBeam once more beyond 800 studs.
 
 ### D42. Thrusters for grades 1–4
 
