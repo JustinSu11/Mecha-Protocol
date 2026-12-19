@@ -29,6 +29,14 @@ assert(Reload.spin(1) > 0.8 and Reload.spin(1) < 1.25)
 local spun = Reload.time(gun.cooldown, nil, Reload.spin(2), false)
 assert(math.abs(shots(spun) - 500) <= 3, "A spun up gun doesn't fire 25% faster")
 
+-- The barrels reach their full speed when the gun does, and stop again.
+local turning = 0
+for _ = 1, 120 do
+	turning = Reload.wind(turning, true, 1 / 60)
+end
+assert(turning > 0.99 and turning <= 1, `The barrels turn at {turning} of their speed after 2 seconds`)
+assert(Reload.wind(turning, false, 1) < 0.51 and Reload.wind(turning, false, 5) == 0)
+
 -- Overclock takes 5% off the whole time between two shots, charge included.
 assert(math.abs(Reload.time(2.5, nil, 1, true) - 2.375) < 1e-9)
 assert(math.abs(Reload.time(1, 1.5, 1, true) + 1.5 - 2.375) < 1e-9)

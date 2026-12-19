@@ -5,6 +5,7 @@ local LegSkin = require("./LegSkin")
 local MechLayout = require("./MechLayout")
 local Paint = require("./Paint")
 local Parts = require("./Parts")
+local Passives = require("./Passives")
 
 local PartBlock = {}
 
@@ -58,6 +59,37 @@ local function paintSkin(skin: Model, coat: Paint.Coat?, finish: number?)
 	end
 end
 
+-- Lets the barrels of a rotary gun turn while the rest of the model stays. Turrets finds their joint through `Rotor`.
+local function freeRotor(block: BasePart, skin: Model, root: BasePart)
+	local folder = skin:FindFirstChild("Secondary")
+	local rotor = folder and folder:FindFirstChild("Body_Secondary")
+	if not rotor or not rotor:IsA("BasePart") then
+		return
+	end
+	-- The model came welded together as one. Every piece gets held by the root instead, so none hangs on the barrels.
+	for _, item in skin:GetDescendants() do
+		if item:IsA("JointInstance") or item:IsA("WeldConstraint") then
+			item:Destroy()
+		end
+	end
+	for _, item in skin:GetDescendants() do
+		if item:IsA("BasePart") and item ~= root then
+			local hold = Instance.new("Weld")
+			hold.Name = "Hold"
+			hold.Part0 = root
+			hold.Part1 = item
+			hold.C0 = root.CFrame:ToObjectSpace(item.CFrame)
+			hold.Parent = item
+			if item == rotor then
+				local link = Instance.new("ObjectValue")
+				link.Name = "Rotor"
+				link.Value = hold
+				link.Parent = block
+			end
+		end
+	end
+end
+
 -- The model is only a skin. The block is what gets hit.
 local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: number?)
 	local models = ReplicatedStorage:FindFirstChild("PartModels")
@@ -89,6 +121,11 @@ local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: n
 	joint.Parent = block
 	if LegSkin.JOBS[Parts.jobs[id]] then
 		LegSkin.split(block, skin, root, Parts.jobs[id])
+	end
+	-- A borrowed model has other pieces under the same names.
+	local passive = Passives.of(id)
+	if passive and passive.name == "Spin-up" and template.Name == id then
+		freeRotor(block, skin, root)
 	end
 	skin.Parent = block
 	block.Transparency = 1
