@@ -161,14 +161,20 @@ function Docks.handOver(player: Player, mech: Model)
 	MoveGuard.watch(mech)
 end
 
--- Only the dock's own player can use its rig.
-function Docks.plugIn(player: Player, prompt: ProximityPrompt)
+-- Where the player's mech stands when it is docked.
+function Docks.homeOf(player: Player): Vector3?
+	local bay = bays[player]
+	return bay and groundOf(bay.dock).Position
+end
+
+-- Plugs a player into their docked mech. Returns whether it worked.
+function Docks.board(player: Player): boolean
 	local bay = bays[player]
 	local mech = bay and bay.mech
 	local root = mech and mech.PrimaryPart
 	local body = bodyOf(player.Character)
-	if not bay or prompt ~= bay.pilotPrompt or bay.piloting or not mech or not root or not body then
-		return
+	if not bay or bay.piloting or not mech or not root or not body then
+		return false
 	end
 	bay.piloting = true
 	bay.pilotPrompt.Enabled = false
@@ -178,6 +184,15 @@ function Docks.plugIn(player: Player, prompt: ProximityPrompt)
 	player.ReplicationFocus = root
 	Docks.handOver(player, mech)
 	mech:SetAttribute("Piloted", true)
+	return true
+end
+
+-- Only the dock's own player can use its rig.
+function Docks.plugIn(player: Player, prompt: ProximityPrompt)
+	local bay = bays[player]
+	if bay and prompt == bay.pilotPrompt then
+		Docks.board(player)
+	end
 end
 
 -- Leaves the mech, which goes back to the dock. Nobody can leave during a match.

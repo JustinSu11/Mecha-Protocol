@@ -336,10 +336,10 @@ A new player should be shooting within about a minute and in a real match within
 
 - **A new player starts plugged into their starter mech** at their own dock, not on foot. The starter kit already passes the validity checks.
 - **Short HUD prompts lead them to the nearest practice arena,** one step at a time: walk, aim, fire, then repair. Each prompt goes away as soon as the player does what it says. There are no cutscenes and no text to read before playing.
-- **A target mech waits in that practice arena.** It is a bot on the easiest settings in a Junk-Grade build. The player shoots parts off it until it explodes, then repairs their own mech once. Scrap for that one repair is handed to them, because practice arenas have none.
+- **A target mech waits in that practice arena.** It is a bot on the easiest settings in a Junk-Grade build. It stands its ground and shoots back (Claude's choice). The player shoots parts off it until it explodes, then repairs their own mech once. Scrap for that one repair is handed to them, because practice arenas have none.
 - **It ends with a reward:** one free Rustbox, opened at their dock. Roblox advises ending the first session on [a moment of joy](https://create.roblox.com/docs/production/game-design/onboarding). The Rustbox is given once per account and is part of what Justin agreed to.
 - **Then the HUD points to an airlock** and shows the time left in the break.
-- A player can skip the first fight, and it never comes back after it is finished or skipped.
+- A player can skip the first fight, and it never comes back after it is finished or skipped. Skipping it before the repair gives no Rustbox, and the button says so (Claude's choice).
 - The first fight gives no XP, no achievements and nothing besides the Rustbox.
 
 ### Bots
@@ -372,7 +372,16 @@ Bots are mechs driven by the server. They fill matches so that new players don't
 
 **When:** the first fight and bots come after Power brackets, because bots belong to the Rookie bracket.
 
-**In the code so far:** bots fill Rookie matches with a name, a squad and one of ten painted builds in `src/server/BotBuilds.luau`. They walk up to enemies, circle and shoot them, pick up Scrap and repair, with the three settings above. Each one has a pilot with a clone number in the rig of a free dock, who moves and dies with the mech. A player who joins gets that dock first. The pilot leaves 5 seconds after dying or when the match ends, where a player would wake up as a new clone. Claude chose these details. During the break, squads of bots show up one after another: the mech stands in its dock for a few seconds, walks to the nearest free airlock and waits there. If a player drives toward that airlock, they come out and walk to another one. If the player is already in the door, that squad leaves the game and another one comes out of the docks. There are always enough for one more squad of players than is ready. At the launch, the ones over the share leave, and the ones still on their way are put in their airlock. The HUD counts the ready players and the bots that would go up with them, not the spare ones. While no player is ready it counts the bots in their airlocks, but never shows enough for a match. The first fight isn't built yet.
+**In the code so far:** bots fill Rookie matches with a name, a squad and one of ten painted builds in `src/server/BotBuilds.luau`. They walk up to enemies, circle and shoot them, pick up Scrap and repair, with the three settings above. Each one has a pilot with a clone number in the rig of a free dock, who moves and dies with the mech. A player who joins gets that dock first. The pilot leaves 5 seconds after dying or when the match ends, where a player would wake up as a new clone. Claude chose these details. During the break, squads of bots show up one after another: the mech stands in its dock for a few seconds, walks to the nearest free airlock and waits there. If a player drives toward that airlock, they come out and walk to another one. If the player is already in the door, that squad leaves the game and another one comes out of the docks. There are always enough for one more squad of players than is ready. At the launch, the ones over the share leave, and the ones still on their way are put in their airlock. The HUD counts the ready players and the bots that would go up with them, not the spare ones. While no player is ready it counts the bots in their airlocks, but never shows enough for a match.
+
+The first fight is in the code too. Claude chose these details:
+
+- The target is a painted copy of the starter mech. Each new player gets their own, up to several in one practice arena.
+- A yellow marker shows where to go, and sits at the edge of the screen on the side to turn to. While a prompt shows, the rest of the match text and the alerts stay away.
+- Someone who is destroyed wakes up back in their mech and goes on. Someone who leaves their mech is told how to get back in.
+- If the target never hit the player, there is nothing to repair and that step is left out. Driving out of the practice arena repairs the mech as always and also ends the step.
+- If a match takes the player along, the first fight goes on after it.
+- The save remembers that the first fight is over, which Justin approved on 2026-12-19. Players who already had XP count as done. Someone who leaves the game halfway starts over next time.
 
 ## Pilots and mechs
 

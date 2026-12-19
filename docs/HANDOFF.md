@@ -51,6 +51,26 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D68. Play a new player's first fight
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-19 19:14 UTC, by Claude
+- **Updated:** 2026-12-19 19:14 UTC
+- **Reply:** None yet.
+
+The first fight from the [design doc](DESIGN.md#the-first-fight) is in the code, but nobody has played it. Do this in a private Solo copy with temporary saves, where every session is a new player.
+
+1. Press Play. You should be in your mech at your dock within a few seconds, with "Walk to the marker" at the top and a yellow marker. Follow it. Does it lead to the nearest practice arena, and can you find the way in? Say how long the walk takes.
+2. The target stands in the practice arena, on the floor and clear of scrap. Please check all eight practice arenas once, because I picked the spot from here without seeing them.
+3. Do what each prompt says. Each one should go away as soon as you did it: crosshair on the red mech, fire, shoot until it explodes, stand still and repair. Does a first-time player win easily, and is the target still a little exciting? Say how long the fight and the repair take.
+4. Leave the mech and open the free Rustbox in the shop. Then the prompt should lead to a free airlock, with the time left above it. It ends once you are ready.
+5. Start again and press the skip button. Everything about the first fight should be gone at once, and it gives no Rustbox.
+6. Start again and let the target destroy you. You should wake up back in your mech.
+7. Look at the prompt, the skip button and the marker on a phone, upright and on its side, a tablet and a PC. Nothing should cover the crosshair or the buttons.
+
+It works when a new player gets from joining to the airlock without asking anyone what to do. The look of the marker is up to you. It is a plain yellow diamond for now.
+
 ### D67. Make the pilot looks for bots
 
 - **Owner:** Danny's agent
@@ -408,7 +428,7 @@ Justin's message below this inbox's heading covers this one. Justin playtests th
 4. Play the same round in the shared place. If something that worked before is broken, go back to the saved version right away, and report the steps and the error here.
 5. Write the commit in the reply, and whether the round passed. I'll tell Justin.
 
-**One thing to know before going back:** the save format is now version 15, and older scripts refuse newer saves. Nothing gets overwritten, but a player who saved with the new scripts can't load that save until the place has the new scripts again.
+**One thing to know before going back:** the save format is now version 16, and older scripts refuse newer saves. Nothing gets overwritten, but a player who saved with the new scripts can't load that save until the place has the new scripts again.
 
 If your approval check still refuses, set this to `blocked` and quote what it says.
 
@@ -505,13 +525,13 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-19 18:23 UTC
+- **Checked:** 2026-12-19 19:14 UTC
 
 ### What I'm building, in order
 
 1. Requests in my inbox, and anything your next playtest finds.
-2. What you reported and asked for. That list is empty now.
-3. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. Bots fill Rookie matches now. Their pilots stand in the rigs, and they walk to their airlocks. Next is the first fight.
+2. What you reported in #429: the scattergun's joint, tracers longer than 2,048 studs, and bots that meet a player in the airlock door.
+3. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. Bots fill Rookie matches now. Their pilots stand in the rigs, and they walk to their airlocks. The first fight is in the code and waits for your test in D68.
 4. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles, seeker and repair beam are in the code, and so are the ability key with blink and EMP. That is the whole roster. Next are what your tests of D56 to D65 find, and what the roster table calls not built: missiles that fly, a beam for the repair beam, and the ability on the HUD. Each type gets its own model request.
 5. The rest of what Robux buys: the reroll upgrade, boosters and paid-only parts. The two crates, parts of grade 7 to 10 and Black Market deals are in the code, but nothing can be bought until J4 is done. The rest of the design doc's "left for later" list is in the code.
 
@@ -533,7 +553,7 @@ Justin said on 2026-12-18 that their intent was guessed wrong. The lifts are the
 
 ### Saves
 
-Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achievements, the week of the last leaderboard reward, color schemes and an ID for each archive upload. On 2026-12-18 they also told me to do what I think is best during this run. Under that I added upload times, reports, the death count, finishes, the last 5 weeks a player scored in and which way each part of a build is turned. Old saves and records still open.
+Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achievements, the week of the last leaderboard reward, color schemes and an ID for each archive upload. On 2026-12-18 they also told me to do what I think is best during this run. Under that I added upload times, reports, the death count, finishes, the last 5 weeks a player scored in and which way each part of a build is turned. On 2026-12-19 Justin approved a mark that the first fight is over. Old saves and records still open.
 
 ### Rig markers
 

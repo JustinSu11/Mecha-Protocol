@@ -37,6 +37,8 @@ type Bot = {
 	backOutUntil: number,
 	-- Until when it leaves Scrap alone, because it got stuck on the way to some.
 	noLootUntil: number,
+	-- Whether it stands its ground and only turns and shoots.
+	stays: boolean,
 }
 
 -- Seconds between decisions, the same as a player holding the trigger.
@@ -154,7 +156,7 @@ local function think(mech: Model, bot: Bot, now: number)
 	local sees = target ~= nil and body ~= nil and canSee(mech, position, target, body.Position)
 	bot.seenAt = if sees then bot.seenAt or now else nil
 	local goal = if body then body.Position else nil
-	if not sees and now >= bot.noLootUntil then
+	if not sees and not bot.stays and now >= bot.noLootUntil then
 		goal = Scavenging.nearest(position, LOOT_REACH) or goal
 	end
 	local isResting = rest(mech, bot, root, sees, now)
@@ -176,7 +178,9 @@ local function think(mech: Model, bot: Bot, now: number)
 		ahead, aside = BotBrain.walk(distance, rangeOf(mech), bot.side)
 	end
 	bot.direction = toward * ahead + Vector3.new(-toward.Z, 0, toward.X) * aside
-	if (position - bot.movedFrom).Magnitude > STUCK_STUDS then
+	if bot.stays then
+		bot.direction = Vector3.zero
+	elseif (position - bot.movedFrom).Magnitude > STUCK_STUDS then
 		bot.movedFrom, bot.movedAt = position, now
 	elseif now - bot.movedAt > STUCK_AFTER then
 		bot.side = -bot.side
@@ -193,7 +197,8 @@ local function think(mech: Model, bot: Bot, now: number)
 end
 
 -- Starts driving a mech that is in the world. `targets` returns the mechs it may fight, and it can be in there itself.
-function Bots.add(mech: Model, skill: BotBrain.Skill, targets: () -> { Model })
+-- With `stays`, it never leaves its spot.
+function Bots.add(mech: Model, skill: BotBrain.Skill, targets: () -> { Model }, stays: boolean?)
 	local root = mech.PrimaryPart
 	assert(root, "The mech has no root")
 	root:SetNetworkOwner(nil)
@@ -214,6 +219,7 @@ function Bots.add(mech: Model, skill: BotBrain.Skill, targets: () -> { Model })
 		movedAt = os.clock(),
 		backOutUntil = 0,
 		noLootUntil = 0,
+		stays = stays == true,
 	}
 	mech.Destroying:Once(function()
 		bots[mech] = nil

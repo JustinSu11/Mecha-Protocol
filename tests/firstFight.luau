@@ -1,0 +1,335 @@
+-- Checks the steps of the first fight, and plays a whole one with the real server code. Everything around it is a
+-- stand-in.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local roblox = require("@lune/roblox")
+local Steps = require("../src/shared/FirstFight")
+local StarterKit = require("../src/shared/StarterKit")
+local BotBuilds = require("../src/server/BotBuilds")
+
+local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
+
+-- The prompts: one short line for every step and every kind of controls.
+local stages: { Steps.Stage } = { "Walk", "Aim", "Break", "Repair", "Crate", "Airlock" }
+local inputs: { Steps.Input } = { "Keys", "Touch", "Gamepad" }
+for _, stage in stages do
+	for _, input in inputs do
+		for _, isPiloting in { true, false } do
+			local view = { input = input, isPiloting = isPiloting, hasAimed = true, isRepairing = false }
+			local text = Steps.prompt(stage, view)
+			assert(#text > 0 and #text <= 52 and not string.find(text, "\n"), `Too long: {text}`)
+		end
+	end
+end
+local view: Steps.View = { input = "Keys", isPiloting = true, hasAimed = false, isRepairing = false }
+assert(Steps.prompt("Aim", view) == "Put your crosshair on the red mech")
+view.hasAimed = true
+assert(Steps.prompt("Aim", view) == "Hold the left mouse button to fire")
+assert(Steps.prompt("Repair", view) == "Stand still and press R to repair")
+view.isRepairing = true
+assert(Steps.prompt("Repair", view) == "Repairing, stay still")
+
+-- The marker: on its spot, or at the edge on the side to turn to.
+local function marker(x: number, y: number, depth: number): string
+	local left, top = Steps.markerAt(x, y, depth, 1000, 600)
+	return `{left} {top}`
+end
+assert(marker(300, 200, 50) == "300 200" and marker(-900, 200, 50) == "40 200" and marker(1400, 700, 50) == "960 560")
+assert(marker(300, 200, -50) == "960 300" and marker(800, 200, -50) == "40 300", "Behind the camera it is mirrored")
+
+local function newThing(name: string, at: any): any
+	local attributes: { [string]: any } = {}
+	local thing: any = { Name = name, gone = false, at = at }
+	function thing.GetAttribute(_, key)
+		return attributes[key]
+	end
+	function thing.SetAttribute(_, key, value)
+		attributes[key] = value
+	end
+	function thing.GetPivot()
+		return CFrame.new(thing.at)
+	end
+	function thing.Destroy()
+		thing.gone = true
+	end
+	return thing
+end
+
+local function holder(children: { [string]: any }): any
+	return {
+		FindFirstChild = function(_, name)
+			return children[name]
+		end,
+		GetChildren = function()
+			local list = {}
+			for _, child in children do
+				table.insert(list, child)
+			end
+			return list
+		end,
+	}
+end
+
+local function newAirlock(x: number): any
+	local platform = { Position = Vector3.new(x, 0, 500), Size = Vector3.new(136, 4, 136) }
+	function platform.IsA()
+		return true
+	end
+	return holder({ Platform = platform })
+end
+local yard = holder({ HangarRing = holder({ Airlocks = holder({ near = newAirlock(100), far = newAirlock(900) }) }) })
+local zone = { CFrame = CFrame.new(0, 100, -600), Position = Vector3.new(0, 100, -600), Size = Vector3.new(800, 200, 700) }
+
+type World = {
+	player: any,
+	mech: any,
+	save: any,
+	other: any,
+	targets: { any },
+	destroyTarget: () -> (),
+	hit: boolean,
+	condition: number,
+	docked: boolean,
+	boards: number,
+	lent: boolean,
+	skip: () -> (),
+	-- Lets the server look once more. Returns false once the first fight is over.
+	tick: () -> boolean,
+	guide: () -> string?,
+}
+
+-- Starts a server with one player on it whose save is `save`.
+local function play(save: any): World
+	local player, other = newThing("Player", Vector3.zero), newThing("Other", Vector3.zero)
+	player.UserId, player.Parent, player.Character = 7, "Players", "body 1"
+	local world: any = {
+		player = player,
+		mech = newThing("7", Vector3.zero),
+		save = save,
+		other = nil,
+		targets = {},
+		hit = false,
+		condition = 1,
+		docked = true,
+		boards = 0,
+		lent = false,
+	}
+	local function pilotedBy(who)
+		if who == other then
+			return world.other
+		end
+		return if world.docked then nil else world.mech
+	end
+	local thread: thread
+	local blocked = 0
+	local modules = {
+		BotBrain = { EASIEST = "easiest" },
+		BotBuilds = BotBuilds,
+		Bots = {
+			add = function(mech, skill, targets, stays)
+				assert(skill == "easiest" and stays == true, "The target is too hard or walks away")
+				mech.enemies = targets
+			end,
+		},
+		Collisions = { add = function() end },
+		Docks = {
+			piloted = pilotedBy,
+			isDocked = function()
+				return world.docked
+			end,
+			board = function()
+				world.docked = false
+				world.boards += 1
+				return true
+			end,
+			homeOf = function()
+				return Vector3.zero
+			end,
+		},
+		MechAssembly = {
+			create = function(build, ground)
+				assert(#build == #StarterKit.build)
+				return newThing("", ground.Position)
+			end,
+		},
+		MechHealth = {
+			add = function(mech, _, exploded)
+				table.insert(world.targets, mech)
+				world.destroyTarget = exploded
+			end,
+			hitSince = function()
+				return world.hit
+			end,
+			condition = function()
+				return world.condition
+			end,
+		},
+		PlayerData = {
+			get = function()
+				return world.save
+			end,
+			wait = function()
+				return world.save
+			end,
+			finishFirstFight = function(_, won)
+				if not world.save.firstFightDone then
+					world.save.firstFightDone = true
+					world.save.crates.Rustbox = (world.save.crates.Rustbox or 0) + (if won then 1 else 0)
+				end
+			end,
+		},
+		Practice = {
+			nearest = function()
+				return zone, "Practice02"
+			end,
+		},
+		Scavenging = {
+			lend = function()
+				world.lent = true
+			end,
+			takeBack = function()
+				world.lent = false
+			end,
+		},
+	}
+	local shared = { StarterKit = StarterKit, FirstFight = Steps }
+	local services = {
+		ReplicatedStorage = { Shared = shared },
+		Players = {
+			PlayerAdded = { Connect = function() end },
+			GetPlayers = function()
+				return { player, other }
+			end,
+		},
+	}
+	local FirstFight = luau.load(fs.readFile("src/server/FirstFight.luau"), {
+		environment = {
+			game = {
+				GetService = function(_, name)
+					return services[name]
+				end,
+			},
+			workspace = {
+				FindFirstChild = function()
+					return "Mechs"
+				end,
+				Raycast = function(_, from)
+					return { Position = Vector3.new(from.X, 0, from.Z) }
+				end,
+				-- Something stands in the middle.
+				GetPartBoundsInBox = function()
+					blocked += 1
+					return if blocked == 1 then { "scrap" } else {}
+				end,
+			},
+			script = { Parent = modules },
+			require = function(module)
+				return module
+			end,
+			CFrame = CFrame,
+			Vector3 = Vector3,
+			RaycastParams = {
+				new = function()
+					return {}
+				end,
+			},
+			OverlapParams = {
+				new = function()
+					return {}
+				end,
+			},
+			Enum = { RaycastFilterType = { Exclude = 1 } },
+			task = {
+				spawn = function(run, map, who)
+					-- The other player only has a mech.
+					if who == player then
+						thread = coroutine.create(run)
+						assert(coroutine.resume(thread, map, who))
+					end
+				end,
+				wait = coroutine.yield,
+			},
+		},
+	})()
+	function world.tick()
+		if coroutine.status(thread) == "dead" then
+			return false
+		end
+		assert(coroutine.resume(thread))
+		return coroutine.status(thread) ~= "dead"
+	end
+	function world.guide()
+		return player:GetAttribute("Guide")
+	end
+	function world.skip()
+		FirstFight.skip(player)
+	end
+	FirstFight.start(yard)
+	return world
+end
+
+local function newSave(): any
+	return { firstFightDone = false, crates = {} }
+end
+
+-- A whole first fight.
+local world = play(newSave())
+assert(world.boards == 1 and world.guide() == "Walk", "A new player starts in their mech")
+local target = world.targets[1]
+assert(#world.targets == 1 and target.Name == "Target7" and target:GetAttribute("Armed") == true)
+assert((target.at - zone.Position).Magnitude > 110, "The target stands in the scrap")
+assert(#target.enemies() == 0, "The target shoots someone who isn't there yet")
+assert(world.tick() and world.player:GetAttribute("GuideAt") ~= nil, "Nothing shows where to walk")
+world.mech:SetAttribute("Practice", "Practice02")
+assert(world.tick() and world.guide() == "Aim" and #target.enemies() == 1)
+world.hit = true
+assert(world.tick() and world.guide() == "Break")
+-- Leaving the mech shows the way back, without putting them in again.
+world.docked = true
+assert(world.tick() and world.guide() == "Walk" and world.boards == 1 and world.docked)
+assert(world.player:GetAttribute("GuideAt") == nil)
+-- Waking up as a new clone does.
+world.player.Character = "body 2"
+assert(world.tick() and world.boards == 2)
+-- A match in between hides it.
+world.mech:SetAttribute("InMatch", true)
+assert(world.tick() and world.guide() == nil)
+world.mech:SetAttribute("InMatch", nil)
+world.condition = 0.5
+world.destroyTarget()
+assert(world.tick() and world.guide() == "Repair" and world.lent, "No Scrap for the repair")
+assert(world.save.crates.Rustbox == nil and not world.save.firstFightDone)
+world.condition = 1
+assert(world.tick() and world.guide() == "Crate" and not world.lent, "The Scrap wasn't taken back")
+assert(world.save.crates.Rustbox == 1 and world.save.firstFightDone)
+assert(world.tick() and world.guide() == "Crate" and world.save.crates.Rustbox == 1, "The Rustbox came twice")
+world.docked = true
+assert(world.tick() and world.boards == 2, "The player was put back in before opening the Rustbox")
+world.save.crates.Rustbox = 0
+assert(world.tick() and world.guide() == "Airlock")
+world.docked = false
+assert(world.tick() and world.player:GetAttribute("GuideAt").X == 100)
+world.other = newThing("8", Vector3.new(110, 0, 500))
+assert(world.tick() and world.player:GetAttribute("GuideAt").X == 900, "It leads to someone else's airlock")
+world.player:SetAttribute("Ready", true)
+assert(not world.tick() and world.guide() == nil and target.gone, "The first fight left something behind")
+
+-- Skipping ends it for good, without a Rustbox.
+world = play(newSave())
+world.skip()
+assert(not world.tick() and world.guide() == nil and world.targets[1].gone)
+assert(world.save.firstFightDone and (world.save.crates.Rustbox or 0) == 0)
+-- Skipping at the end keeps the Rustbox.
+world = play(newSave())
+world.destroyTarget()
+assert(world.tick() and world.tick() and world.guide() == "Crate")
+world.skip()
+assert(not world.tick() and world.save.crates.Rustbox == 1)
+-- A player who leaves takes the target along, and can try again next time.
+world = play(newSave())
+world.player.Parent = nil
+assert(not world.tick() and world.targets[1].gone and not world.save.firstFightDone)
+-- Nobody gets a second one.
+world = play({ firstFightDone = true, crates = {} })
+assert(#world.targets == 0 and world.guide() == nil and world.boards == 0)
+print("ok: the prompts, the marker and every step of the first fight")
