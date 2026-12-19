@@ -43,4 +43,4 @@ assert((cross - Contact.between(crossing, SIZE, blade, SIZE)).Magnitude < 1e-3)
 local face =
 	Contact.between(CFrame.new(0, 0, 0), Vector3.new(10, 10, 10), CFrame.new(10, 0, 0), Vector3.new(10, 10, 10))
 assert((face - Vector3.new(5, 0, 0)).Magnitude < 1e-3, `They touch at {face}`)
-print("ok: the tip of a spinning blade, a glancing edge, crossing blades, a touch near its mount, and two blocks face to face")
+print("ok: spinning tips, glancing edges, crossing blades, a touch near the mount, and blocks face to face")
