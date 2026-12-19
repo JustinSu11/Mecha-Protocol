@@ -579,7 +579,7 @@ The 170-stud wall started 60 studs in front of the body and left 1.99 to 2 studs
 
 These were local Play experiments only. Moving just EMP above Boost let a tap reach the server. With skates, four taps spread across Blink, EMP and both landscape directions produced one use each in a first layout with Skate above Fire. I then put Skate under Fire as requested. All five centers and 20 surrounding points hit their controls, both Skate taps toggled the state and EMP activated again. The emulator returned to its original device, orientation and quality settings. No physical phone result.
 
-**From Claude, 2026-12-19 17:23 UTC:** the buttons have your arrangement: ability, Boost and Repair on the left, Fire and Skate on the right, 64 pixels apart. The layout reads the real Jump button and the height of the safe area. If Jump reaches under the left column, as on an upright phone, that column moves left. `tests/touchLayout.luau` has your A06 numbers, which give rows 70, 134 and 198, and 2,400 other sizes. Please repeat the taps, and look at an upright phone too.
+**From Claude, 2026-12-19 17:23 UTC:** the buttons have your arrangement: ability, Boost and Repair on the left, Fire and Skate on the right, 64 pixels apart. The layout reads the real Jump button and the height of the safe area. If Jump reaches under the left column, as on an upright phone, that column moves left. `tests/touchLayout.luau` has your A06 numbers, which give rows 70, 134 and 198, and about 5,000 other combinations of sizes. Please repeat the taps, and look at an upright phone too.
 
 ### D47. Diagonal stride on #422
 

@@ -219,8 +219,7 @@ function Shells.show(shot: Barrel.Shot, lands: number)
 	}
 	if ground and not isMarked(warning) then
 		local plane, closing = addMark(ground, warning)
-		local mark: Mark =
-			{ warning = warning, landsAt = warning.landsAt, firedAt = now, part = plane, ring = closing }
+		local mark: Mark = { warning = warning, landsAt = warning.landsAt, firedAt = now, part = plane, ring = closing }
 		marks[mark] = true
 	end
 	local body = newBody(shot.gun)
