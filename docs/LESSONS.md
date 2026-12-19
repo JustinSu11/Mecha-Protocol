@@ -156,7 +156,7 @@ A lesson has a heading with the next free number and these lines:
 ### L19. Show a map as shapes, on ground that looks like the place
 
 - **Meant:** A preview of a map in plain boxes on a flat floor doesn't show what the place will be like. Justin wanted to see each piece as what it is, and a scrapyard whose ground is scrap too: rolling, piled up, rutted.
-- **Sure:** my reading
+- **Sure:** yes
 - **Do:** Check layouts in plain boxes for yourself. What you show Justin has every piece shaped as what it is, in grey, on ground that fits the setting. In the map itself, only lift ground is level.
 - **From:** Justin, 2026-12-19
 - **Check:** by eye: whoever makes a map preview looks at it from cockpit height before sending it.

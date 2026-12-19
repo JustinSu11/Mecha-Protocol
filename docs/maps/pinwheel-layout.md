@@ -4,7 +4,11 @@ Justin approved the pinwheel on 2026-12-19, after seeing it as shaped grey model
 
 ![The pinwheel from the air, in shaped grey models](pinwheel-from-the-air.png)
 
-![The same yard from a cockpit](pinwheel-cockpit.png)
+![The same yard from low above](pinwheel-low-flight.png)
+
+![The same yard from a cockpit at the edge](pinwheel-cockpit.png)
+
+Justin said on 2026-12-19 that the ground in these three pictures is good. They are the reference for how much the ground rolls and how much scrap lies on it.
 
 The pictures are a preview from Blender, not the game. Every shape in them is a stand-in, and Danny's agent decides the real look. The orange figures are 100 studs tall.
 
