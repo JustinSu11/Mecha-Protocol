@@ -189,6 +189,23 @@ function MechLayout.grounded(build: BuildRules.Build, spots: { Spot }): boolean
 	return false
 end
 
+-- Legs and wheels this much above the ground still reach it when the mech moves, in studs.
+local HANGS = 2
+
+-- How far the highest leg, wheel or track hangs above the ground, or nothing if all of them stand on it. The shorter
+-- legs of a mixed set hang in the air. Hover pads never touch the ground, so they don't count.
+function MechLayout.hanging(build: BuildRules.Build, spots: { Spot }): number?
+	local low = MechLayout.bounds(build, spots)
+	local most = 0
+	for index, placed in build do
+		local part = Parts.list[placed.id]
+		if part.kind == "Movement" and Parts.jobs[placed.id] ~= "HoverPad" then
+			most = math.max(most, reach(part, spots[index]).y - low.y)
+		end
+	end
+	return if most > HANGS then most else nil
+end
+
 -- What is wrong with the mech's shape. Like BuildRules.problems, an empty list means it is fine.
 function MechLayout.problems(build: BuildRules.Build): { string }
 	local problems: { string } = {}

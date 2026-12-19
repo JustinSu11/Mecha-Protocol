@@ -323,6 +323,11 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			table.insert(notes, "Where to get the gray parts:")
 			table.move(missing, 1, #missing, #notes + 1, notes)
 		end
+		-- Such a mech may still fight, so this is only a note.
+		local hangs = MechLayout.hanging(build, spots)
+		if hangs then
+			table.insert(notes, `Uneven legs: one hangs {math.ceil(hangs)} studs above the ground`)
+		end
 		local thrust = describeThrust(build)
 		if thrust then
 			table.insert(notes, thrust)
