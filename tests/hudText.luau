@@ -14,7 +14,9 @@ local function show(phase: string, timeLeft: number, isReady: boolean, alive: nu
 		winner = if isReady then "Dana" else "",
 		fighter = fighter,
 		practiceShield = if alive == 5 then 162 else 0,
-		earned = if isReady then { scrap = 110, xp = 220, crates = { "Warden" }, feats = { "Wins1" } } else nil,
+		earned = if isReady
+			then { scrap = 110, xp = 220, crates = { "Warden" }, feats = { "Wins1" }, contracts = {} }
+			else nil,
 		bank = 340,
 		xp = 300,
 		news = if alive == 4 then "You finished #2" else "",
@@ -84,11 +86,12 @@ assert(HudText.shortWinner("Dana") == "Dana" and HudText.shortWinner("") == "")
 small.phase = "End"
 assert(HudText.compact(small) == "Match over\nNobody won")
 small.winner, small.practiceShield = "Dana", 450
-small.earned = { scrap = 1600, xp = 220, crates = { "Rustbox" }, feats = { "Wins1", "Kills1" } }
+small.earned =
+	{ scrap = 1600, xp = 220, crates = { "Rustbox" }, feats = { "Wins1", "Kills1" }, contracts = { "Kills3" } }
 local short =
-	"Match over, shield 450\nDana wins\nYou earned 1600 Scrap and 220 XP\nNew: 1 crate, 2 achievements, 1 level"
+	"Match over, shield 450\nDana wins\nYou earned 1600 Scrap and 220 XP\nNew: 1 crate, 2 achievements, 1 contract done, 1 level"
 assert(HudText.compact(small) == short)
-small.earned = { scrap = 800, xp = 0, crates = {}, feats = {} }
+small.earned = { scrap = 800, xp = 0, crates = {}, feats = {}, contracts = {} }
 assert(HudText.compact(small) == "Match over, shield 450\nDana wins\nYou earned 800 Scrap and 0 XP")
 
 -- The HUD colors each line and draws bars from the same lines, so they have to say how they should look.

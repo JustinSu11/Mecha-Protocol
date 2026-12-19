@@ -705,11 +705,12 @@ Every type of part can be earned by playing, up to Cataclysm-Grade (9). The top 
 | Account levels | A fixed part at each level, shown ahead of time                                                 | XP from matches   |
 | Match rewards  | Scrap every match, plus the Scrap you looted and still hold at the end, plus a chance at a part | Nothing           |
 | Achievements   | A specific part for a feat, such as 100 ram kills                                               | Nothing           |
+| Daily contracts | Scrap for three small jobs a day. See [Daily contracts](#daily-contracts) | Nothing |
 | Free crates | Mostly parts up to grade 6. Grade 7 and up is very rare. See [Crates](#crates) | Earned by playing. All but the Doomsday Crate can also be bought with Scrap |
 | Store | A specific part of your choice. See [Store](#store) | Scrap for grades 1 to 6, Robux for grades 7 to 10 |
 | Paid crates | Random parts of grade 8 to 12, including paid-only ones | Robux |
 
-- **One earned currency:** Scrap. It comes from match rewards, from looting the arena and from selling spare parts, and it buys specific parts of grade 1 to 6 in the store, and every free crate except the Doomsday Crate.
+- **One earned currency:** Scrap. It comes from match rewards, from daily contracts, from looting the arena and from selling spare parts, and it buys specific parts of grade 1 to 6 in the store, and every free crate except the Doomsday Crate.
 - **Achievements** count what a player does in matches where they dealt damage, never in practice arenas. Each gives one fixed reward, once. Starting values:
 
 | Achievement | Feat | Reward |
@@ -734,6 +735,25 @@ Every type of part can be earned by playing, up to Cataclysm-Grade (9). The top 
 - **Rarity:** every part has one of 12 grades. See [Part grades](#part-grades).
 - **Duplicates are kept,** because builds need every copy. Players can sell spares for Scrap.
 - **Basic parts are cheap.** Big builds need many plates and frames, so low-grade structure parts cost very little Scrap.
+
+### Daily contracts
+
+Three small jobs a day give players a reason to come back tomorrow. Justin agreed on 2026-12-19 to three contracts a day that pay Scrap, with no streaks and no penalty for a missed day. The details below are Claude's choices and starting values.
+
+- **Everyone gets the same three,** and new ones come at 00:00 UTC, when the [Black Market](#store) changes too.
+- **One easy, one medium and one hard.** The three of a day never count the same thing, and the days differ.
+
+| Tier | Contracts |
+| --- | --- |
+| Easy | Deal damage in 2 matches. Deal 2,000 damage |
+| Medium | Destroy 3 mechs. Deal 5,000 damage. Deal damage in 4 matches |
+| Hard | Win a match. Destroy a mech by ramming. Destroy 6 mechs |
+
+- **Each pays 400 Scrap, once.** That is the base pay of one fight, so a full day adds 1,200, less than one decent fight. A contract pays by itself at the end of the match that finishes it, and the match results name it.
+- **Only matches count,** and only ones where the player dealt damage, as for achievements. Practice arenas don't count. Destroying a [bot](#bots) counts like destroying a player.
+- **Nothing carries over and nothing is lost.** Unfinished contracts go away at midnight. There is no streak, no bonus for days in a row and no reminder that a day was missed.
+- Every contract can be done with the starter kit. None needs a certain weapon or a stronger enemy.
+- **The CONTRACTS button** in the hangar opens the list, with a bar for each, what it pays and the time until the next three.
 
 ### Passives
 
@@ -1322,7 +1342,7 @@ The 20 MVP parts: 1 CPU, 4 structure, 5 movement (one of each type), 2 joints, 2
 
 Power brackets come right after the MVP and before the game opens to the public.
 
-Everything that was left for after the MVP is in the code too: the spectator area, the elevator, the build archive and leaderboard, achievements, the Scrap store, free crates, fusing, finishes and the Black Market with its Scrap deals. The boxes above stay open until a person has playtested each milestone in Studio.
+Everything that was left for after the MVP is in the code too: the spectator area, the elevator, the build archive and leaderboard, achievements, daily contracts, the Scrap store, free crates, fusing, finishes and the Black Market with its Scrap deals. The boxes above stay open until a person has playtested each milestone in Studio.
 
 **Still to build:** everything that costs Robux. The cards are there as placeholders, and the code for the two Robux crates for parts of grade 7 to 10 and for the Robux deals of the Black Market is ready, but none of them has a price or a product in the Creator Dashboard yet. The reroll upgrade, boosters and paid-only parts aren't built. The paid crates come last, once the free economy feels fair, and they ship with the odds screen and the restricted-player check from day one.
 

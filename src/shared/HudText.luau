@@ -1,6 +1,7 @@
 --!strict
 -- Turns the match state the server publishes into the words on the HUD.
 local Achievements = require("./Achievements")
+local Contracts = require("./Contracts")
 local Crates = require("./Crates")
 local Levels = require("./Levels")
 
@@ -22,8 +23,8 @@ export type Fighter = {
 	scrap: number,
 	repairing: boolean,
 }
--- `crates` holds the IDs of new crates, and `feats` those of new achievements.
-export type Earned = { scrap: number, xp: number, crates: { string }, feats: { string } }
+-- `crates` holds the IDs of new crates, `feats` those of new achievements and `contracts` those of finished contracts.
+export type Earned = { scrap: number, xp: number, crates: { string }, feats: { string }, contracts: { string } }
 export type State = {
 	phase: string,
 	timeLeft: number,
@@ -173,6 +174,12 @@ local function describe(state: State): { Line }
 				add(lines, `{item.name}! You got {Achievements.describe(item)}`, "Good")
 			end
 		end
+		for _, id in earned.contracts do
+			local item = Contracts.get(id)
+			if item then
+				add(lines, `Contract done: {item.name}. {item.scrap} Scrap more`, "Scrap")
+			end
+		end
 		addUnlocked(lines, state.xp, earned.xp)
 	end
 	return lines
@@ -200,7 +207,7 @@ local function count(amount: number, one: string, many: string): string
 	return `{amount} {if amount == 1 then one else many}`
 end
 
--- The match results in four lines. The crates, achievements and levels are only counted.
+-- The match results in four lines. The crates, achievements, contracts and levels are only counted.
 local function shortResults(state: State): { Line }
 	local lines: { Line } = {}
 	local shield = if state.practiceShield > 0 then `, shield {state.practiceShield}` else ""
@@ -217,6 +224,9 @@ local function shortResults(state: State): { Line }
 	end
 	if #earned.feats > 0 then
 		table.insert(extras, count(#earned.feats, "achievement", "achievements"))
+	end
+	if #earned.contracts > 0 then
+		table.insert(extras, count(#earned.contracts, "contract done", "contracts done"))
 	end
 	local levels = Levels.at(state.xp) - Levels.at(state.xp - earned.xp)
 	if levels > 0 then
