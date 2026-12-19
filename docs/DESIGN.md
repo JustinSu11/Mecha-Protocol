@@ -650,6 +650,15 @@ Damage is per part: each part has its own HP, and a destroyed part breaks off al
 - The same two parts can only trade collision damage once every 0.5 seconds, so grinding against someone is not a damage beam.
 - The server decides every hit, so a cheating player cannot fake damage.
 
+**Balance: soft counters**
+
+Justin decided on 2026-12-19 to balance the way Robocraft did: "lets do what robocraft did I like that idea". There is no table that says which weapon beats which, and no damage bonus against a type of mech.
+
+- **Every weapon is good at one range or one job.** Out of its range, or against the wrong target, it still works, only worse. A fast mech can close the distance on a long-range one, and a long-range one can pick it apart on the way in.
+- **Speed and flying are part of the balance.** Getting in range, staying out of it and leaving the ground are as much an answer as a weapon is.
+- **A few weapons have a job.** Flying needs something built to punish it, or it becomes the best build.
+- **What the game has so far:** machine guns for sustained fire up close and at mid range, cannons for hard hits further out, blades and fists for contact, and thrusters to fly. Which weapons come on top of these is an open question to Justin. The mapping of today's weapons to these roles is Claude's reading.
+
 **Collision damage**
 
 ```math
@@ -1289,7 +1298,7 @@ Robocraft, the main inspiration, tried loot crates as its part source and remove
 | [Robocraft](https://en.wikipedia.org/wiki/Robocraft)                                                     | Removed loot crates on June 19, 2018 and brought back a tech tree where players choose their unlocks. Freejam's CEO wrote that the studio had been too slow to hear how much players disliked crates ([Freejam, April 2018](https://www.moddb.com/news/no-more-crates-community-feedback)). | Level unlocks and the store are the main path. Boxes are a bonus.                                                            |
 | [Robocraft](https://en.wikipedia.org/wiki/Robocraft)                                                     | Gave every robot a fixed CPU budget. Later removed pilot seats and destroyed a robot once 75% of its CPU was gone.                                                                                                                                                                         | Use Power as a measure with brackets instead of a fixed budget (decision 5). Use the same 75% rule (decision 4). Robocraft's "CPU" was a build budget; in this game the CPU is a part.                                                    |
 | [League of Legends](https://gamegene.app/en/library/records/claims/0950d0a3-1b4f-431e-b6de-9245ced8f766) | Riot's Marc Merrill said in 2009 that power would not be sold directly, because the biggest wallet would get an edge.                                                                                                                                                                      | This game allows a small edge, so the cap on paid-only parts has to hold (decision 1).                                       |
-| [Clash Royale](https://gamegene.app/en/library/records/claims/f9875841-885c-472a-830f-98867f8cce12)      | Supercell's Stefan Engblom gives every card a counter, and every counter its own counter, so no deck stays on top.                                                                                                                                                                         | Free-form builders drift toward one best build. Give each weapon and movement type a clear counter before adding more parts. |
+| [Clash Royale](https://gamegene.app/en/library/records/claims/f9875841-885c-472a-830f-98867f8cce12)      | Supercell's Stefan Engblom gives every card a counter, and every counter its own counter, so no deck stays on top.                                                                                                                                                                         | Free-form builders drift toward one best build. Justin chose soft counters instead on 2026-12-19: [range, speed and a few weapons with a job](#combat-and-damage). |
 
 The last two rows come from GameGene's records of what the makers said; the wider pattern is on its page [Sell looks and time, never power](https://gamegene.app/en/joseki/sell-looks-and-time-not-power). GameGene has no record for Robocraft, so those rows come from Wikipedia and Freejam's own post. The right-hand column is my reading.
 
