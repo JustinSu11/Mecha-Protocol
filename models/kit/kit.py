@@ -23,6 +23,7 @@ LAYER_INSET = 1.05  # from the edge of the slab to the second plate
 LAYER_HEIGHT = 0.3
 RIVET = 0.15
 RIVET_SPACING = 1.25
+HUB = 2.61  # radius of the ring around the hub of every weapon's bearing and clutch
 CREASE = math.radians(32)  # sharper edges stay hard, the rest is shaded smooth
 
 
@@ -127,15 +128,43 @@ class Part:
         steps += [(inner - c, z + height), (inner, z + height - c), (inner, z - 0.05)]
         self.loft(channel, place, [[(p.x, p.y, h) for p in inset(outline, d)] for d, h in steps], caps=False)
 
-    def armor(self, channel, place, outline, depth, layer=None, trim="Accent", rivets=True):
+    def armor(self, channel, place, outline, depth, layer=None, trim="Accent", rivets=True, chips=0):
         """The armor of every part: a slab, a raised trim with rivets, and a second plate bolted on top."""
-        self.slab(channel, place, outline, depth)
+        self.slab(channel, place, self.chipped(outline, chips), depth)
         start = CHAMFER + TRIM_INSET
         self.band(trim, place, outline, start, start + TRIM_WIDTH, depth, TRIM_HEIGHT)
         if rivets:
             self.rivets(place, inset(outline, start + TRIM_WIDTH / 2), depth + TRIM_HEIGHT)
         if layer:
             self.slab(layer, place, inset(outline, LAYER_INSET), depth + LAYER_HEIGHT, 0.14)
+
+    # Wear. Players paint every channel, so damage has to be shape and not color.
+
+    def chipped(self, outline, count, size=0.7):
+        """Breaks small pieces out of the long edges of an outline. They stay outside of the trim."""
+        for _ in range(count):
+            long = [i for i, p in enumerate(outline) if (Vector(outline[(i + 1) % len(outline)]) - Vector(p)).length > 3.2]
+            if not long:
+                break
+            width = size * self.random.uniform(0.8, 1.5)
+            outline = bite(outline, self.random.choice(long), self.random.uniform(0.3, 0.7), width, min(width * 0.35, CHAMFER + TRIM_INSET - 0.05))
+        return outline
+
+    def patch(self, channel, place, x, y, width, height, turn=0.0, welded=False):
+        """A repair plate: riveted on, or welded on with an uneven seam."""
+        m = place @ Matrix.Translation((x, y, 0)) @ Matrix.Rotation(turn, 4, "Z")
+        outline = box(-width / 2, -height / 2, width / 2, height / 2, 0.2)
+        self.slab(channel, m, outline, 0.2, 0.06)
+        if not welded:
+            for i in (-1, 1):
+                for j in (-1, 1):
+                    self.rivet(m, i * (width / 2 - 0.35), j * (height / 2 - 0.35), 0.2, 0.12)
+            return
+        for p, q in zip(outline, outline[1:] + outline[:1]):
+            a, b = Vector(p), Vector(q)
+            for i in range(max(int((b - a).length / 0.32), 1)):
+                spot = a.lerp(b, (i + 0.5) * 0.32 / max((b - a).length, 0.32))
+                self.rivet(m, spot.x, spot.y, 0, self.random.uniform(0.14, 0.2))
 
     # Fasteners
 
@@ -178,6 +207,47 @@ class Part:
             at += 0.62
         steps += [(f(d - 0.6), r * 0.82), (f(d - 0.5), r * 0.96), (f(d - 0.15), r * 0.96), (1, r * 0.84)]
         self.turned(channel, a, b, steps, 32)
+
+    def mount(self, face, body, r=3.6):
+        """The bearing on the left that a weapon turns on, around the pivot of its block. The rim ends at x = face, and
+        the hub with its six dogs sits in a recess behind it."""
+        d = abs(face - body)
+        f = lambda studs: studs / d
+        floor = d - 0.8
+        steps = [(0, r), (f(0.2), r * 1.06), (f(0.55), r * 1.06), (f(0.7), r * 0.88)]
+        at = 0.8
+        while at < floor - 0.1:
+            steps += [(f(at), r * 0.86), (f(at + 0.1), r * 0.97), (f(at + 0.26), r * 0.97), (f(at + 0.36), r * 0.86)]
+            at += 0.5
+        steps += [(f(d - 0.4), r * 0.98), (f(d - 0.14), r * 0.98), (1, r * 0.92), (1, HUB + 0.14), (f(d - 0.14), HUB), (f(floor), HUB)]
+        self.turned("Hardware", (body, 0, 0), (face, 0, 0), steps, 32)
+        out = 1 if face > body else -1
+        self.dogs(frame((body + out * floor, 0, 0), (0, out, 0), (0, 0, 1)), 0.7)
+
+    def clutch(self, body, face, r=HUB):
+        """The stepped disk on the other side of the pivot, on the cheek that players see."""
+        d = abs(face - body)
+        out = 1 if face > body else -1
+        f = lambda studs: studs / d
+        half = d * 0.5
+        steps = [(0, r * 1.12), (f(0.3), r * 1.12), (f(0.42), r * 1.02), (f(half * 0.75), r * 1.02), (f(half * 0.8), r * 0.95)]
+        steps += [(f(half * 0.95), r * 0.95), (f(half), r), (f(d - 0.72), r), (f(d - 0.6), r * 0.95)]
+        self.turned("Hardware", (body, 0, 0), (face, 0, 0), [(t, x) for t, x in steps], 32)
+        # Teeth around the rim, so it reads as a clutch and not as a plain disk.
+        place = frame((body, 0, 0), (0, out, 0), (0, 0, 1))
+        for a in _angles(12):
+            tooth = place @ Matrix.Rotation(a, 4, "Z") @ Matrix.Translation((r * 1.0, 0, 0.35))
+            self.slab("Hardware", tooth, box(-0.1, -0.3, 0.34, 0.3, 0.08), half * 0.75 - 0.1, 0.06)
+        self.dogs(place @ Matrix.Translation((0, 0, d - 0.6)), 0.55)
+
+    def dogs(self, place, height):
+        """A ribbed hub with six bolted clamps around it."""
+        hub = [(0, 0.95), (0.2, 0.95), (0.28, 0.8), (0.42, 0.8), (0.5, 0.95), (0.7, 0.95), (0.78, 0.8), (0.9, 0.8), (1, 0.62)]
+        self.turned("Accent", place @ Vector((0, 0, -0.05)), place @ Vector((0, 0, height)), hub, 20)
+        for a in _angles(6):
+            at = place @ Matrix.Rotation(a, 4, "Z")
+            self.slab("Accent", at, [(1.12, -0.34), (2.3, -0.5), (2.3, 0.5), (1.12, 0.34)], height * 0.55, 0.09)
+            self.bolt(at, 1.75, 0, height * 0.55, 0.2)
 
     def piston(self, a, b, r, out=0.45):
         """A cylinder with a gland nut, and a thinner rod with an eye. out is how much of the rod shows."""
