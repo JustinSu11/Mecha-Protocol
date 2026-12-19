@@ -156,19 +156,18 @@ function PlayerData.recordFeats(player: Player, match: Achievements.Match): { st
 	return new
 end
 
--- Counts a finished match toward today's contracts and pays the ones it finished. Returns their IDs.
+-- Counts a finished match toward today's contracts and gives the crates of the ones it finished. Returns their IDs.
 function PlayerData.recordContracts(player: Player, match: Achievements.Match): { string }
 	local save = saves[player]
 	if not save then
 		return {}
 	end
-	local scrap, finished = Contracts.count(save.daily, os.time() // Contracts.DAY, match)
-	save.scrap += scrap
-	publish(player, save)
 	local ids: { string } = {}
-	for _, item in finished do
+	for _, item in Contracts.count(save.daily, os.time() // Contracts.DAY, match) do
+		save.crates[item.crate] = (save.crates[item.crate] or 0) + 1
 		table.insert(ids, item.id)
 	end
+	publish(player, save)
 	return ids
 end
 

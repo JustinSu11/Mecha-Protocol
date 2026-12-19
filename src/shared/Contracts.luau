@@ -1,21 +1,22 @@
 --!strict
--- Three small jobs a day that pay Scrap. Everyone gets the same ones, and missing a day costs nothing.
+-- Three small jobs a day that each give a crate. Everyone gets the same ones, and missing a day costs nothing.
 local Achievements = require("./Achievements")
+local Crates = require("./Crates")
 
 local Contracts = {}
 
--- `feat` is what is counted, as in Achievements. `scrap` is what it pays, once.
-export type Contract = { id: string, name: string, feat: string, goal: number, scrap: number }
--- How far a player got on `day`, counted in days since 1970 UTC. A contract that reached its goal was paid.
+-- `feat` is what is counted, as in Achievements. `crate` is the ID of the crate it gives, once.
+export type Contract = { id: string, name: string, feat: string, goal: number, crate: string }
+-- How far a player got on `day`, counted in days since 1970 UTC. A contract that reached its goal gave its crate.
 export type Daily = { day: number, progress: { [string]: number } }
 
 Contracts.DAY = 24 * 60 * 60
 
--- About what the base of one fight pays. See Rewards.
-local PAY = 400
+-- The cheapest crate. It can't hold a part of grade 7 or higher, so those stay as rare as the design doc wants.
+local GIVES = "Rustbox"
 
 local function contract(name: string, feat: string, goal: number): Contract
-	return { id = `{feat}{goal}`, name = name, feat = feat, goal = goal, scrap = PAY }
+	return { id = `{feat}{goal}`, name = name, feat = feat, goal = goal, crate = GIVES }
 end
 
 -- Starting values. Each day has one from every tier. A decent fight deals 1,400 damage and destroys two mechs.
@@ -66,27 +67,29 @@ function Contracts.progress(daily: Daily, day: number, item: Contract): number
 	return if daily.day == day then math.min(daily.progress[item.id] or 0, item.goal) else 0
 end
 
--- Adds one match to the contracts of `day`. Returns the Scrap it pays and the contracts it finished.
--- Each contract pays once, when it reaches its goal.
-function Contracts.count(daily: Daily, day: number, match: Achievements.Match): (number, { Contract })
+-- Adds one match to the contracts of `day`. Returns the contracts it finished, which each give their crate once.
+function Contracts.count(daily: Daily, day: number, match: Achievements.Match): { Contract }
 	if daily.day ~= day then
 		daily.day = day
 		daily.progress = {}
 	end
 	local did: { [string]: number } = {}
 	Achievements.count(did, match)
-	local scrap = 0
 	local finished: { Contract } = {}
 	for _, item in Contracts.on(day) do
 		local before = Contracts.progress(daily, day, item)
 		local now = math.min(before + (did[item.feat] or 0), item.goal)
 		daily.progress[item.id] = now
 		if before < item.goal and now == item.goal then
-			scrap += item.scrap
 			table.insert(finished, item)
 		end
 	end
-	return scrap, finished
+	return finished
+end
+
+-- What a contract gives, in words.
+function Contracts.describe(item: Contract): string
+	return Crates.list[item.crate].name
 end
 
 -- Finds a contract by ID.

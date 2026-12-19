@@ -177,7 +177,7 @@ local function describe(state: State): { Line }
 		for _, id in earned.contracts do
 			local item = Contracts.get(id)
 			if item then
-				add(lines, `Contract done: {item.name}. {item.scrap} Scrap more`, "Scrap")
+				add(lines, `Contract done: {item.name}. You got a {Contracts.describe(item)}`, "Prize")
 			end
 		end
 		addUnlocked(lines, state.xp, earned.xp)

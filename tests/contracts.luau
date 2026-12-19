@@ -1,15 +1,21 @@
 --!strict
 local Achievements = require("../src/shared/Achievements")
 local Contracts = require("../src/shared/Contracts")
+local Crates = require("../src/shared/Crates")
 
--- Every contract has its own ID and name, counts a real feat and pays.
+-- Every contract has its own ID and name, counts a real feat and gives a free crate without grade 7 or higher.
 local seen: { [string]: boolean } = {}
 for _, tier in Contracts.tiers do
 	for _, item in tier do
 		assert(not seen[item.id] and not seen[item.name], `{item.id} is in the list twice`)
 		seen[item.id], seen[item.name] = true, true
 		assert(Achievements.FEATS[item.feat] and item.goal >= 1 and item.goal % 1 == 0, `{item.id} has a bad goal`)
-		assert(item.scrap > 0 and item.scrap % 1 == 0 and Contracts.get(item.id) == item)
+		local crate = Crates.list[item.crate]
+		assert(crate and not crate.paid and Contracts.describe(item) == crate.name, `{item.id} has a bad crate`)
+		for grade = 7, 12 do
+			assert(not crate.odds[grade], `{item.id} gives a crate that can hold grade {grade}`)
+		end
+		assert(Contracts.get(item.id) == item)
 	end
 end
 assert(Contracts.get("NoSuchThing") == nil)
@@ -61,23 +67,23 @@ local kills3 = assert(Contracts.get("Kills3"))
 local daily: Contracts.Daily = { day = 0, progress = {} }
 
 -- Standing still counts for nothing.
-local scrap, finished = Contracts.count(daily, day, match(0, 0, true))
-assert(scrap == 0 and #finished == 0 and Contracts.progress(daily, day, kills3) == 0)
+local finished = Contracts.count(daily, day, match(0, 0, true))
+assert(#finished == 0 and Contracts.progress(daily, day, kills3) == 0)
 
-scrap, finished = Contracts.count(daily, day, match(500, 2, false))
-assert(scrap == 0 and #finished == 0 and Contracts.progress(daily, day, kills3) == 2)
+finished = Contracts.count(daily, day, match(500, 2, false))
+assert(#finished == 0 and Contracts.progress(daily, day, kills3) == 2)
 
--- Each one pays once, when it reaches its goal, and never again that day.
-scrap, finished = Contracts.count(daily, day, match(500, 5, true))
-assert(scrap == 1200 and #finished == 3, "Three finished contracts didn't pay three times")
+-- Each one gives its crate once, when it reaches its goal, and never again that day.
+finished = Contracts.count(daily, day, match(500, 5, true))
+assert(#finished == 3, "Three finished contracts didn't give three crates")
 assert(Contracts.progress(daily, day, kills3) == 3, "Progress went past the goal")
-scrap, finished = Contracts.count(daily, day, match(500, 5, true))
-assert(scrap == 0 and #finished == 0, "A finished contract paid twice")
+finished = Contracts.count(daily, day, match(500, 5, true))
+assert(#finished == 0, "A finished contract gave its crate twice")
 
 -- The next day starts from nothing and can pay again. Yesterday's progress is gone, with no penalty.
 assert(Contracts.progress(daily, day + 1, kills3) == 0)
-scrap = Contracts.count(daily, day + 1, match(9000, 9, true))
-assert(scrap > 0 and daily.day == day + 1, "A new day didn't pay")
+finished = Contracts.count(daily, day + 1, match(9000, 9, true))
+assert(#finished > 0 and daily.day == day + 1, "A new day gave nothing")
 for _, item in Contracts.on(day) do
 	local isToday = false
 	for _, other in Contracts.on(day + 1) do

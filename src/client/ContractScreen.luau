@@ -59,9 +59,9 @@ function ContractScreen.start()
 				row,
 				item.name,
 				`{UiText.number(count)} of {UiText.number(item.goal)} {Achievements.FEATS[item.feat]}`,
-				if isDone then "PAID" else `{math.floor(UiText.share(count, item.goal) * 100)}%`
+				if isDone then "DONE" else `{math.floor(UiText.share(count, item.goal) * 100)}%`
 			)
-			pays[order].Text = `Pays: {UiText.number(item.scrap)} Scrap`
+			pays[order].Text = `Gives: {Contracts.describe(item)}`
 			row.title.TextColor3 = if isDone then Ui.colors.good else Ui.colors.bone
 			row.value.TextColor3 = if isDone then Ui.colors.good else Ui.colors.dim
 			row.stripe.BackgroundColor3 = if isDone then Ui.colors.good else Ui.colors.line
