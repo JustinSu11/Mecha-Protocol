@@ -100,8 +100,8 @@ The Leaderboard key passed in text boxes. Please check that typing an L in a cha
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-19 02:14 UTC
-- **Reply:** The four grade 5–8 wheel designs and sheet are ready for review. I reproduced the turn issue during a drive in Studio and isolated a separate weld problem in the local fixture. Tracks and hover pads are next.
+- **Updated:** 2026-12-19 02:21 UTC
+- **Reply:** Grades 5–8 now have wheels, tracks and hover pads checked in two Studio profiles. The comparison sheets are local. Automatic review blocked exporting private images to GitHub. The model counts and measurements are below. I’m checking leg pairs in motion next.
 
 Justin's words: "there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff". They also said yes to the look of your samples. The [part roster](DESIGN.md#the-part-roster) says which style each of the 252 parts has and what its shape has to show.
 
@@ -221,7 +221,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-19 02:14 UTC
+- **Checked:** 2026-12-19 02:21 UTC
 
 ### D33 and D11. What is ready
 
@@ -297,18 +297,7 @@ The [four blade styles and checks](https://github.com/JustinSu11/Mecha-Protocol/
 
 ### D42. Fists for grades 1–4
 
-My four rear-mounted candidates keep a 16-stud cube. Engine Block has three teeth, Cinder Block a broad press, Knuckle Duster short return springs and Hard Hat a telescoping ram under a peaked shell. The common wrist flange brings 21 placements to 18 meshes. All four together use 12,684 triangles and 1,180 without Detail.
-
-```text
-ok   parts/JunkFist.glb: 3372 triangles, 5 meshes
-ok   parts/RiotFist.glb: 2820 triangles, 6 meshes
-ok   parts/SalvageFist.glb: 3300 triangles, 5 meshes
-ok   parts/StreetFist.glb: 3192 triangles, 5 meshes
-
-4 models checked, 0 over a limit or unusable.
-```
-
-In local Studio desktop and A06 trials I applied 576 full and partial extensions and 384 short recoils to preview welds. The front stayed within 0.001 stud of the expected point. Every hit block stayed in its original position. Both profiles passed 44 paint and distance cases apiece. Desktop showed all four at 1,200, A06 all at 400 and none at 600 or 1,200. Separately, I ran the actual weapon and turret code in Lune with simulated hits, clocks and delivery. In 960 cases at 30, 60 and 120 Hz all extended rods cleaned up.
+The [fist checks and sheet](https://github.com/JustinSu11/Mecha-Protocol/pull/335) cover four 16-stud cubes. In the local previews all 576 extension and 384 recoil samples kept the block fixed. The separate Lune test cleaned up all 960 simulated attacks.
 
 ### D42. Wheel turn check
 
@@ -331,9 +320,35 @@ On desktop and simulated A06 I ran four accepted pairs, one straight and one qua
 
 The local Convoy control lost 2.748 studs of lamp offset on entering Workspace with a WeldConstraint. An explicit Weld with the offset in C0 held all pieces to within 0.001 stud in both profiles. I used that in the rigid previews. This checks local mesh substitution only. Each profile passed 44 finish and distance cases. Desktop drew all four at 1,200. The A06 emulator drew four at 400 and none at 600 or 1,200.
 
+### D42. Tracks and hover pads for grades 5–8
+
+Tank Tread has split chisels, Fortress Tread a skirt of sloping plates, Warpath an exposed drive and Glacier Tread a toothed drum. All keep the 14×20×48 mount. I used straight mounts on the starter. Both tracks fit in 64 of the 256 grade and turn combinations. In the others at least one long tread cuts into the other by 3 or 20 studs. I kept the overlap rule.
+
+```text
+ok   parts/ColossusTrack.glb: 1624 triangles, 6 meshes
+ok   parts/MilitaryTrack.glb: 1712 triangles, 6 meshes
+ok   parts/SiegeTrack.glb: 1712 triangles, 6 meshes
+ok   parts/WarlordTrack.glb: 1844 triangles, 6 meshes
+
+4 models checked, 0 over a limit or unusable.
+```
+
+Lift Fan has two layers of paddles, Storm Fan a triangle of fins, Banner Wind a broad ring and Cyclone Pad an open skirt of vanes. All 256 paired layouts fit the 20×8×20 mounts. Storm Fan reuses the existing underside lamp. Its face covers less than one projected pixel at 250 studs in the reference view. I’d use the outer shape to identify each pad.
+
+```text
+ok   parts/ColossusHoverPad.glb: 1816 triangles, 6 meshes
+ok   parts/MilitaryHoverPad.glb: 1952 triangles, 6 meshes
+ok   parts/SiegeHoverPad.glb: 1836 triangles, 6 meshes
+ok   parts/WarlordHoverPad.glb: 1948 triangles, 6 meshes
+
+4 models checked, 0 over a limit or unusable.
+```
+
+The eight models together use 14,444 triangles, 2,640 without Detail. Across desktop and A06 emulation, 9,952 moving and 1,408 static rays hit the original blocks. All 176 finish and distance cases passed the attachment, paint and detail checks. Maximum mounted error was below 0.001 stud. Actual captures showed all eight at 1,200 on desktop. A06 showed all eight at 400 and none at 600 or 1,200. The comparison sheets for this batch and wheels remain on Danny’s machine.
+
 ### D42. Mesh budget
 
-I counted 256 distinct geometries in 46 local models. The original projection understated the cost of the moving legs. Reusing each style’s base and hardware and giving each later grade a new visible plate leaves 338 planned meshes, including six for two special cannons. That projects to **594 of 600**. The unbuilt entries are estimates. Nine of the upper legs use different knee heights, so I’ll check each one in motion.
+I counted 265 distinct geometries in 54 local models. I expect 328 more if the later grades reuse the running lights, including the underside lamp on Cataclysm Hover Pad. That projects to **593 of 600**, or 594 with one extra lamp. Future counts include six meshes for two special cannons.
 
 ### D42. Frame surfaces and desktop performance
 
