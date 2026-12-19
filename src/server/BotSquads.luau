@@ -18,8 +18,15 @@ local MechHealth = require(script.Parent.MechHealth)
 local BotSquads = {}
 
 export type Bot = { squad: number, name: string }
--- `size` is how many bots share a squad, and `spacing` how far apart they stand. `claims` says which airlocks players hold.
-export type Hangar = { airlocks: { Model }, claims: { [Model]: number }, size: number, spacing: number }
+-- `size` is how many bots share a squad, and `spacing` how far apart they stand. `claims` says which airlocks players
+-- hold, and `piloted` are the mechs they drive.
+export type Hangar = {
+	airlocks: { Model },
+	claims: { [Model]: number },
+	piloted: { Model },
+	size: number,
+	spacing: number,
+}
 type Member = {
 	mech: Model,
 	name: string,
@@ -61,6 +68,34 @@ local function spotIn(squad: Squad, lane: number, hangar: Hangar): CFrame
 	return platform.CFrame * CFrame.new(across, platform.Size.Y / 2, 0)
 end
 
+-- In front of the door of the airlock, where nothing is in the way to the next one.
+local function outside(squad: Squad, lane: number, hangar: Hangar): Vector3
+	return (spotIn(squad, lane, hangar) * CFrame.new(0, 0, BotPlan.DOOR)).Position
+end
+
+-- Whether a mech still has to come out of the door.
+local function isInside(airlock: Model, mech: Model): boolean
+	local platform = platformOf(airlock)
+	local at = platform.CFrame:PointToObjectSpace(mech:GetPivot().Position)
+	return math.abs(at.X) < platform.Size.X / 2 and at.Z > -platform.Size.Z / 2 and at.Z < BotPlan.DOOR - 15
+end
+
+-- Whether a player drives toward an airlock right now.
+local function isWanted(airlock: Model, hangar: Hangar): boolean
+	local platform = platformOf(airlock)
+	for _, mech in hangar.piloted do
+		local root = mech.PrimaryPart
+		if root then
+			local at = platform.CFrame:PointToObjectSpace(root.Position)
+			local speed = platform.CFrame:VectorToObjectSpace(root.AssemblyLinearVelocity)
+			if BotPlan.isComing(at.X, at.Z, speed.X, speed.Z, platform.Size.X) then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 local function nearestAirlock(from: Vector3, hangar: Hangar): Model?
 	local held: { [Model]: boolean } = {}
 	for _, squad in squads do
@@ -70,7 +105,8 @@ local function nearestAirlock(from: Vector3, hangar: Hangar): Model?
 	local least = math.huge
 	for _, airlock in hangar.airlocks do
 		local distance = (platformOf(airlock).Position - from).Magnitude
-		if not held[airlock] and not hangar.claims[airlock] and distance < least then
+		local isFree = not held[airlock] and not hangar.claims[airlock]
+		if isFree and distance < least and not isWanted(airlock, hangar) then
 			best, least = airlock, distance
 		end
 	end
@@ -169,21 +205,36 @@ local function add(hangar: Hangar, now: number?)
 	table.insert(squads, squad)
 end
 
--- Sends a squad to another airlock when a player has claimed theirs. Without a free one they leave.
+-- Sends a squad to another airlock when a player comes for theirs, while there is still room to get out. If a player
+-- already stands in the door or no other airlock is free, the squad leaves, and another one comes out of the docks.
 local function makeRoom(hangar: Hangar)
 	for _, squad in table.clone(squads) do
-		if not hangar.claims[squad.airlock] then
+		local old = squad.airlock
+		local isClaimed = hangar.claims[old] ~= nil
+		if not isClaimed and not isWanted(old, hangar) then
 			continue
 		end
-		local other = nearestAirlock(platformOf(squad.airlock).Position, hangar)
-		if not other then
+		local exits: { [number]: Vector3 } = {}
+		for lane, member in squad.members do
+			if not member.leaveAt and isInside(old, member.mech) then
+				exits[lane] = outside(squad, lane, hangar)
+			end
+		end
+		local other = nearestAirlock(platformOf(old).Position, hangar)
+		if isClaimed and (not other or next(exits) ~= nil) then
 			disband(squad)
+			continue
+		elseif not other then
 			continue
 		end
 		squad.airlock = other
 		for lane, member in squad.members do
 			if not member.leaveAt then
-				BotWalk.start(member.mech, spotIn(squad, lane, hangar) * member.lift)
+				local via = { outside(squad, lane, hangar) }
+				if exits[lane] then
+					table.insert(via, 1, exits[lane])
+				end
+				BotWalk.start(member.mech, spotIn(squad, lane, hangar) * member.lift, via)
 			end
 		end
 	end
@@ -195,6 +246,14 @@ function BotSquads.gather(wanted: number, hangar: Hangar, now: number)
 		disband(squads[#squads])
 	end
 	makeRoom(hangar)
+	for _, squad in table.clone(squads) do
+		for _, member in squad.members do
+			if BotWalk.isLost(member.mech) then
+				disband(squad)
+				break
+			end
+		end
+	end
 	if #squads < wanted and now >= nextAt then
 		nextAt = now + random:NextNumber(COME_AFTER_MIN, COME_AFTER_MAX)
 		add(hangar, now)

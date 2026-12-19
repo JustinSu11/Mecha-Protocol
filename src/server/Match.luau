@@ -112,9 +112,17 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 	-- Only the levels for squads have it.
 	local spacing = yard:GetAttribute("LaneSpacing")
 	local function hangar(): BotSquads.Hangar
+		local piloted: { Model } = {}
+		for _, player in Players:GetPlayers() do
+			local mech = Docks.piloted(player)
+			if mech then
+				table.insert(piloted, mech)
+			end
+		end
 		return {
 			airlocks = airlocks,
 			claims = claims,
+			piloted = piloted,
 			size = squadSize,
 			spacing = if typeof(spacing) == "number" then spacing else 0,
 		}
@@ -336,9 +344,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			-- Enough bots for one more squad of players, so they are there by the time it gets ready.
 			local squads = math.min(ready + 1, Squads.count())
 			BotSquads.gather(countBots(Players:GetPlayers(), squads, #airlocks), hangar(), os.clock())
-			-- Bots alone never start a match, so the HUD doesn't count them as enough.
-			local arrived = BotSquads.arrived()
-			shown = if ready == 0 then math.min(arrived, needed - 1) else ready + math.max(bots, arrived)
+			shown = BotPlan.shown(ready, bots, BotSquads.arrived(), needed)
 		end
 		local alive = 0
 		local scores, working, hasPlayers = tally()

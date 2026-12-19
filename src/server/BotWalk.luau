@@ -8,6 +8,11 @@ local BotWalk = {}
 
 type Walk = {
 	goal: CFrame,
+	-- Where it goes first, in order.
+	via: { Vector3 },
+	-- The closest it has been to where it is going now, and when that was.
+	closest: number,
+	closestAt: number,
 	-- Seconds since it set off.
 	time: number,
 	-- Where it last got anywhere, and until when it goes around whatever is in its way.
@@ -21,22 +26,29 @@ type Walk = {
 -- It slows down within this many studs of its spot, and is there within this many.
 local SLOW, CLOSE = 60, 5
 local SLOWEST = 0.15
+-- On the way it only has to pass within this many studs of a spot, and doesn't slow down as much.
+local PASS, PASS_SLOWEST = 10, 0.4
 -- A mech that moves less than this many studs in this many seconds is stuck.
 local STUCK_STUDS, STUCK_AFTER = 8, 2
 local GO_AROUND_FOR = 1.5
+-- One that gets less than `STUCK_STUDS` closer in this many seconds won't make it, however much it moves.
+local LOST_AFTER = 8
 -- How long it turns to face the right way before it parks.
 local TURN_TIME = 1.5
 
 local walks: { [Model]: Walk } = {}
 
--- `goal` is where the middle of the mech ends up, and which way it faces.
-function BotWalk.start(mech: Model, goal: CFrame)
+-- `goal` is where the middle of the mech ends up, and which way it faces. It passes the spots in `via` first.
+function BotWalk.start(mech: Model, goal: CFrame, via: { Vector3 }?)
 	local root = mech.PrimaryPart
 	assert(root, "The mech has no root")
 	root.Anchored = false
 	root:SetNetworkOwner(nil)
 	walks[mech] = {
 		goal = goal,
+		via = if via then table.clone(via) else {},
+		closest = math.huge,
+		closestAt = 0,
 		time = 0,
 		movedFrom = root.Position,
 		movedAt = 0,
@@ -58,6 +70,12 @@ function BotWalk.stop(mech: Model)
 	end
 end
 
+-- Whether a mech has been trying for so long that something must block its way.
+function BotWalk.isLost(mech: Model): boolean
+	local walk = walks[mech]
+	return walk ~= nil and walk.time - walk.closestAt > LOST_AFTER
+end
+
 local function step(mech: Model, walk: Walk, seconds: number)
 	local root = mech.PrimaryPart
 	if not root or not mech.Parent then
@@ -67,10 +85,20 @@ local function step(mech: Model, walk: Walk, seconds: number)
 	end
 	walk.time += seconds
 	local now, position = walk.time, root.Position
-	local way = walk.goal.Position - position
+	local passing = walk.via[1]
+	local way = (passing or walk.goal.Position) - position
 	way = Vector3.new(way.X, 0, way.Z)
 	local distance = way.Magnitude
+	if passing and distance < PASS then
+		table.remove(walk.via, 1)
+		walk.closest, walk.closestAt = math.huge, now
+		return
+	end
+	if distance < walk.closest - STUCK_STUDS then
+		walk.closest, walk.closestAt = distance, now
+	end
 	if distance < CLOSE then
+		walk.closestAt = now
 		local since = walk.closeSince or now
 		walk.closeSince = since
 		if now - since >= TURN_TIME then
@@ -90,7 +118,7 @@ local function step(mech: Model, walk: Walk, seconds: number)
 		walk.aroundUntil = now + GO_AROUND_FOR
 		walk.movedFrom, walk.movedAt = position, now
 	end
-	local direction = toward * math.clamp(distance / SLOW, SLOWEST, 1)
+	local direction = toward * math.clamp(distance / SLOW, if passing then PASS_SLOWEST else SLOWEST, 1)
 	if now < walk.aroundUntil then
 		direction = Vector3.new(-toward.Z, 0, toward.X) * walk.side * 0.9 - toward * 0.3
 	end

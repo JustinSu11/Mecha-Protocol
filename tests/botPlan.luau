@@ -23,6 +23,18 @@ assert(BotPlan.count(8, 8, 15, 32) == 0 and BotPlan.count(0, 5, 1, 32) == 0)
 -- Every squad on the server keeps an airlock, also the ones that aren't ready.
 assert(BotPlan.count(10, 20, 1, 32) == 12 and BotPlan.count(16, 16, 1, 16) == 0)
 
+-- The HUD counts who would go up. The spare bots for one more player don't.
+assert(BotPlan.shown(1, 3, 6, 1) == 4, "Spare bots count as ready")
+assert(BotPlan.shown(1, 3, 1, 4) == 4 and BotPlan.shown(0, 0, 3, 4) == 3 and BotPlan.shown(0, 0, 3, 1) == 0)
+
+-- A bot makes room for a mech that heads for its door, not for one that passes by, leaves or stands still.
+local WIDTH = 120
+assert(BotPlan.isComing(0, 400, 0, -60, WIDTH) and BotPlan.isComing(-200, 400, 50, -60, WIDTH))
+assert(BotPlan.isComing(10, 120, 0, -30, WIDTH), "It is already in the door")
+assert(not BotPlan.isComing(0, 400, 60, -20, WIDTH) and not BotPlan.isComing(0, 400, 60, -60, WIDTH))
+assert(not BotPlan.isComing(0, 100, 0, 60, WIDTH) and not BotPlan.isComing(0, 0, 0, 0, WIDTH))
+assert(not BotPlan.isComing(0, 900, 0, -60, WIDTH), "Too far away to tell")
+
 -- Names differ within a match, fit Roblox's length, and have the space that no username can have.
 local taken: { [string]: boolean } = {}
 for number = 1, 32 do
@@ -62,4 +74,4 @@ Fights.record(me, player, 100, "Shot", 500)
 assert(Fights.score(me) == 1400 and Fights.rankedScore(me) == 600)
 Fights.clear()
 assert(Fights.score(me) == 0 and Fights.rankedScore(me) == 0)
-print("ok: the share of bots by level, room for players, names, and bots kept off the leaderboard")
+print("ok: the share of bots by level, ready squads on the HUD, room for players, names, and bots kept off the leaderboard")

@@ -110,4 +110,36 @@ BotWalk.start(mech, goal)
 mech.Parent = nil
 tick(1)
 assert(mech.PrimaryPart.Position == stopped)
+-- Two airlocks side by side have a wall between them, so a bot goes out of one door and in at the other.
+walls = { { Vector3.new(60, 0, -80), Vector3.new(80, 0, 120) } }
+local nextDoor = CFrame.new(140, 0, 0)
+mech = newMech()
+BotWalk.start(mech, nextDoor, { Vector3.new(0, 0, 168), Vector3.new(140, 0, 168) })
+local farthest, seconds = 0, 0
+while not mech.PrimaryPart.Anchored do
+	tick(FRAME)
+	seconds += FRAME
+	farthest = math.max(farthest, mech.PrimaryPart.Position.Z)
+	assert(not BotWalk.isLost(mech) and seconds < 20, "It can't get to the next airlock")
+end
+assert(offBy(mech, nextDoor) < 5 and farthest > 150, "It didn't go around through the doors")
+
+-- One that is shut in moves back and forth, and still counts as lost after a while.
+walls = {
+	{ Vector3.new(-60, 0, -60), Vector3.new(60, 0, -40) },
+	{ Vector3.new(-60, 0, 40), Vector3.new(60, 0, 60) },
+	{ Vector3.new(-60, 0, -60), Vector3.new(-40, 0, 60) },
+	{ Vector3.new(40, 0, -60), Vector3.new(60, 0, 60) },
+}
+mech = newMech()
+BotWalk.start(mech, nextDoor, { Vector3.new(0, 0, 168) })
+seconds = 0
+while not BotWalk.isLost(mech) do
+	tick(FRAME)
+	seconds += FRAME
+	assert(seconds < 12, "Nobody notices a bot that can't get out")
+end
+assert(seconds > 8)
+BotWalk.stop(mech)
+assert(not BotWalk.isLost(mech))
 print("ok: bots walk to their airlock, around what is in the way, and park facing the arena")
