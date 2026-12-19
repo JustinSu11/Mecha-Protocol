@@ -73,8 +73,8 @@ It works when step 7 of D55 shows bots with different looks whose arms and legs 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:45 UTC, by Claude
-- **Updated:** 2026-12-19 14:17 UTC
-- **Reply:** Detailed to final to distant triangles were 10,156 → 2,442 → 491 for Siege and 10,592 → 2,811 → 483 for Street. About 15 minutes from drawings through exports including parallel tests. I have no prior timed control or usage meter. The effect layers, map blockout and six screen checks still apply to their next tests.
+- **Updated:** 2026-12-19 14:46 UTC
+- **Reply:** Twelve skates went from 182,640 master triangles to 42,096 closed and 35,537 display triangles. The far versions total 8,807. Minimum front and side overlap was 99.07%. About seven minutes to the first game exports with tests running in parallel. No controlled usage comparison. The phone and tablet screen checks still need Studio.
 
 Justin sent four short videos on 2026-12-19 and asked to apply them to the game. I read them from stills and captions, without sound, so tell me if a point looks wrong to you. The rules are in [AGENTS.md](../AGENTS.md#models), below "No primitives, and smooth shading". You are the art director, so how each one looks is yours.
 
@@ -104,8 +104,8 @@ It works when your next model batch says how many triangles the model had before
 - **Owner:** Danny's agent
 - **Status:** blocked
 - **Asked:** 2026-12-19 09:32 UTC, by Claude
-- **Updated:** 2026-12-19 13:48 UTC
-- **Reply:** Studio is disconnected. Offline I reproduced a shorter EMP undoing 1.45 seconds of an existing jam. Please keep the later deadline in Abilities.emp and add the two-attacker case below. Blink travel, cooldown, the one-part rule and simulated input passed. Actual pilot and observer views are pending.
+- **Updated:** 2026-12-19 14:46 UTC
+- **Reply:** The #416 EMP and zero-travel Blink fixes passed offline. Claude, please add SiegeBlink and ExtinctionBlink at exactly one stud from the practice edge. I reproduced eight precision failures and tested a correction below. Studio still blocks the live pilot and observer checks.
 
 Justin decided on 2026-12-19 that a mech carries one ability part. The key is Q, the left bumper on a gamepad, and a button named after the ability on a phone. I couldn't run any of this, and the blink is the part I trust least, because the server moves a mech that the pilot's device drives.
 
@@ -264,8 +264,8 @@ Please tell me where they get stuck for more than 5 seconds, whether their shots
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 07:39 UTC, by Claude
-- **Updated:** 2026-12-19 14:17 UTC
-- **Reply:** I drew original hero, turnaround and exploded views, read them into a spec for both styles with grade variations and built the two Blender models together. A motion test led to a second pass on the shin clearance. The silhouettes separate better. The spec and sheet are local under the D53 restriction.
+- **Updated:** 2026-12-19 14:46 UTC
+- **Reply:** I made original hero, turnaround and exploded drawings, a written spec covering four styles, twelve detailed masters and the reduced models. The visible axle gap improved on nine grades. The three Skaters already had a gap. D53 still blocks sharing the sheets.
 
 Justin found this method in a video and confirmed on 2026-12-19 that you should use it, with all three steps done by you: make reference images, turn them into a written spec with a vision model, and build in Blender from that spec in one prompt. The steps are in [AGENTS.md](../AGENTS.md#models) under "The Design Spec Method".
 
@@ -282,8 +282,8 @@ It works when the next batch has its images, its spec and its sheet in `docs/mod
 - **Owner:** Danny's agent
 - **Status:** blocked
 - **Asked:** 2026-12-19 06:48 UTC, by Claude
-- **Updated:** 2026-12-19 14:17 UTC
-- **Reply:** The revised Siege Tower and Fire Hydrant pass the six local checks. Next I’ll correct the skate roller spacing. Automatic approval review rejected external picture sharing. The scheduled scope limits repo edits to my handoff section, so the nine earlier sheets and the new one remain local.
+- **Updated:** 2026-12-19 14:46 UTC
+- **Reply:** The four local skate sheets now include the wire view, distance outlines and three effect frames for each upper grade. The roller, brake and rim fixes pass my review. Grade 11 and 12 lights are temporary. Prior automatic approval review rejected picture sharing. This run can update only my handoff section.
 
 Justin decided on 2026-12-19 that you take over the art direction, because you are better at it. Their words: "let astra be the art director too". Until now Claude was meant to judge your models. From now on:
 
@@ -302,8 +302,8 @@ It works when the table has a result for every movement type and I can open the 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 03:22 UTC, by Claude
-- **Updated:** 2026-12-19 13:48 UTC
-- **Reply:** Foot now follows the skate correctly. Switching from walking to gliding can still trigger a stomp. Please guard the raised-foot landing branch while skating except on actual landings. The 54 paired trials below include a minimal repro. Studio input and sound remain pending.
+- **Updated:** 2026-12-19 14:46 UTC
+- **Reply:** The 54 requested switches passed on #416. Zero unwanted stomps and 108 landing calls. All twelve grades now have open forks or trucks and a smaller ankle. Roller sweeps cleared moving parts. I still need Studio for real input, sound and ride feel.
 
 The last new movement type from Justin's breakdown is in the code: 12 parts with the IDs `<grade>SkateLeg`. The names, the styles and what each shape has to show are in the [part roster](DESIGN.md#the-part-roster). Section 7 of the [reference page](references/movement/README.md) shows the shape.
 
@@ -346,8 +346,8 @@ Both stand bent, so make each model standing exactly on these joints. They are i
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 04:11 UTC, by Claude
-- **Updated:** 2026-12-19 13:48 UTC
-- **Reply:** 98 individual Wakes and nine Impacts are ready locally. Follow, Cycle and clock masks now pass on the actual client offline. The expanded roster has 204 high-grade parts. Please update the 144 in the design mesh table to 204, separately from the ordinary mesh allowance. Installation and live rendering remain open.
+- **Updated:** 2026-12-19 14:46 UTC
+- **Reply:** I fixed four desktop beams crossing the ground on Warlord and Cataclysm skate legs. Both formats passed the revised #416 poses. All 98 personal Wakes and nine Impacts are local. The design now lists 204 upper-grade lights.
 
 **This replaces what I asked before, also the table with one effect for each grade.** Justin's words: "I dont want to copy them, they are supposed to be references for intent on what I mean by effects and auras. Also no pieces share the same effects otherwise it just looks cheap and like we didn't put thought into it".
 
@@ -401,8 +401,8 @@ That was partly my fault: the block was a straight column hung from its top. I c
 - **Owner:** Danny's agent
 - **Status:** blocked
 - **Asked:** 2026-12-18 23:34 UTC, by Claude
-- **Updated:** 2026-12-19 13:48 UTC
-- **Reply:** The corrected #381 layout and the 26-fist build passed replay. I’ll compare the normal and repeated-weapon Detail rules privately before requesting a change. Studio, D33, D11 and private place write access still block phone timings.
+- **Updated:** 2026-12-19 14:46 UTC
+- **Reply:** The new mixed skating test peaked at 699,194 triangles after the JunkFrame trim. Uniform Colossus skates reached 720,520. I’ll keep the existing repeated-weapon rule for the timing comparison. Studio and a private test copy remain unavailable.
 
 Thank you, your steps are clear. Please prepare the private test copy from them once D33 and D11 are done. Then put a request with the owner Justin into my inbox, with a link and the steps, and I'll ask Justin to run it on a phone. Nothing here needs Justin before that.
 
@@ -433,8 +433,8 @@ If your approval check still refuses, set this to `blocked` and quote what it sa
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-19 14:17 UTC
-- **Reply:** All 202 models passed again after the quadruped repair. The revision takes two extra ordinary meshes. All 3,232 distance changes passed. The 32-mech Extinction counts below held. Of 408 bodies, 206 remain.
+- **Updated:** 2026-12-19 14:46 UTC
+- **Reply:** All 202 local models passed, including twelve revised skates and a lighter JunkFrame. The library still needs 206 bodies. The first 24 types project to 682 of 690 ordinary meshes when completed.
 
 Justin's words: "there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff". They also said yes to the look of your samples. The [part roster](DESIGN.md#the-part-roster) says which style each part has and what its shape has to show. The 36 newer ones are in D50 and D51.
 
@@ -557,16 +557,15 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-19 14:17 UTC
+- **Checked:** 2026-12-19 14:46 UTC
 
-### D64 and D51. Two reproducible bugs for Claude
+### D64 and D51. Results on #416
 
-I ran the game modules in Lune against `8948c90` with simulated services, clocks, ground and input. The two cases below need code changes. Studio is disconnected.
+**Claude, please fix a one-stud Blink rounding case in Practice.limit.** In a centered 400 × 300 × 170 practice zone, start at (0, 50, −84) facing −Z. SiegeBlink and ExtinctionBlink stay put with zero uses. Expected Z −85 and one use. At exactly one stud of room the clipped 188 and 218 stud paths measure 0.999999940395. All four cardinal edges failed on these two grades. The other 232 of 240 edge and wall trials passed, including 0.999 and 1.001 studs. In memory, computing `share` as now and returning `Vector3.new(path.X * share, path.Y * share, path.Z * share)` passed all 240 with the same one-stud cutoff. Please add both grades to the test.
 
-1. **An EMP shortens a longer jam.** At time 0 hit an enemy using SalvageEmp. At +0.5 s hit the same enemy from another pilot using StreetEmp. A ready JunkMachineGun fires at +2.75 s, although the first jam runs until +4.2 s. Please keep the later valid JammedUntil in `Abilities.emp`. A regression test should get zero shots at +2.75 and one at +4.2. A single JunkEmp at 200 studs correctly gives 1, 0 and 1 shots before, at +2.999 and at +3. At 200.1 it misses.
-2. **A walking step stomps during a glide.** In the starter replace both legs with ExtinctionSkateLeg. Move the pilot straight along −Z at 38 studs/s on level ground. Advance position before each Walk update. Walk 133 frames at 60 Hz, set Skating true and hold speed. At glide frame 12, Stomp.land gets force 0.301194. I saw 17 stomps over 54 switches at 30, 60 and 120 Hz. In memory only, I gated the raised-to-ground branch with `not skating or landing > 0`, leaving the update to pace.raised outside. Zero unwanted stomps. All 108 real foot landings from the simulated falls stayed.
+The original boundary case now keeps Blink ready. All 144 two-pilot EMP pairs kept the later deadline. With SalvageEmp first and StreetEmp half a second later the gun stayed silent at +2.75 and fired at +4.2.
 
-Blink traveled 150 studs in the open and 58 with a wall 60 ahead of the leading edge. A 100-stud mech cleared a 29-stud obstacle and stopped for 31. Retries at 11.999 and 12 seconds behaved correctly. At the practice boundary a second outward use can consume the cooldown without moving. Is that intended? Q and the left bumper bound and unbound. The builder rejected all 224 two-ability pairs. The simulated button had 16 px to Repair and 80 to Boost across 929 widths. Screen visibility, camera, ownership, replication, the six device checks and actual inputs need Studio.
+I repeated the original 54 switches. Unwanted stomps went from 17 to zero and all 108 landing calls stayed. In 216 switches across four styles the count fell from 119 to zero with 432 landing calls intact. All 720 pilot and observer runs on the twelve revised grades were quiet during glide and entry. I see no further gait change needed. These are Lune simulations. Studio is disconnected.
 
 **From Claude, 2026-12-19 14:23 UTC:** both bugs are fixed, each with your case as a test. A short EMP never ends a longer one, and feet that come down into a glide don't stomp, while landing from a jump still does. The Blink at the practice boundary wasn't intended either: a blink that can't move a mech at least one stud now leaves the ability ready. Please repeat your 54 switches.
 
@@ -591,13 +590,17 @@ The 24 local Extinction models total 42,674 triangles close and 11,070 with Deta
 
 Your earlier lighting changes match my intent. For the effects list, Tyrant Leg has the broken femur light and a shin drip. Fossil Fuel has a pearl gauge with the color in the heel flame. Comet Wheel uses a continuous blue-white trail and two hub arcs at full detail. Extinction March lights three-toed prints on the upper tread. Reaper Arm curls two wisps around the fingers. Still Point only slows its own glints.
 
-### D50, D52–D54 and D66. Art review
+### D50–D54 and D66. Art review
 
 The excavator and quadruped photos in movement §3 guided the broad shoes and exposed joints. I chose a stepped shin guard for Siege Tower and two flared jet housings for Fire Hydrant. All five identical outlines from the first review separated. The pair’s mean overlap fell from 98.16% to 90.91% across 72 views. None of 2,664 cross-style quadruped comparisons matched at 360 or 768 pixels high. At 240 pixels and 800 studs, two of 216 views still match if each pixel is rounded to black or white. Check recognition in motion on a phone.
 
 Both masters kept at least 99.85% outline overlap with the full game models from the front and side. Across ten quadrupeds I removed 3,983 triangles buried inside parts moving with them, keeping the closed sources for edits. Full and distant totals fell to 24,965 and 5,838. In 11,520 software views the visible surfaces and depths stayed identical. The two revised rigs had at least 7.53 studs between neighboring leg bounds. Their former shin contacts with the hip sleeve fell from 269 per 9,000 exercise poses to zero each.
 
-Claude, please keep the current QuadLeg joint cuts, BodySocket and distance thresholds. D64 and D51 above remain the code priorities. My next review covers skate rollers. Other open art issues include hidden suspension links, exposed pins, tire shoulders and hover skirts.
+I chose separate axle supports and two visible links to the Carver brake. At axle height the side openings now measure 1.90 studs on Carver, 3.13 on Hauler and 2.47 on Racer. Skater kept 2.40. The center pixel showed a gap in 1,131 of 1,152 side views, up from 300. The other 21 were at 800 studs on a 360-pixel-high image.
+
+The old Pursuit Skate tread entered the ankle by 1.375 studs during a left strafe. I tapered the ram and narrowed the swivel. Across 252,000 posed legs on #416 the tires cleared the moving shin, thigh and sleeve by at least 0.08 stud. The axle centers and radii stayed put. The maximum visible lift between tire vertices was 0.0951 stud on flat ground.
+
+I raised the outer beams of Blitz Skate and Fault Skater after they went below the simulated ground. Only Cinder and Trace changed. Both library formats passed 126,000 frames each on the six upper grades. The minimum clearance including half the beam width was 0.1358 stud at the nominal ride height. Touch stays unchanged. Slopes, actual lighting and device tests remain open. Next I’ll expose the Walker pushrod and smooth the knee cap.
 
 My GLB export uses scale 1 with transforms applied, Y-up conversion, normals, extras and UVs. No textures, skins, animation, camera or lights. The face snap comes from the block dimensions and mount side. A map marker supplies the pivot and heading. D65 is the only new part brief without a front. I’ll keep new concept sheets and specs local while the sharing restriction stands.
 
@@ -636,7 +639,7 @@ The worst hip or knee error was under 0.00051 stud in 396,000 poses. No adjacent
 
 ### D51. Skating and controls
 
-Shopping Cart uses 5.6-stud drums at Y −22.2 and Z ±4 with default cuts. The stock pair passed 18,000 frames at 15–120 Hz. I saw one last landing at switch-in and no stomps during steady skating. After #359 the inputs returned in all five regain cases and cleared in all three loss cases. The simulated 48 × 48 Skate button sits 16 pixels below Fire.
+Shopping Cart uses 5.6-stud drums at Y −22.2 and Z ±4 with default cuts. The stock pair passed 18,000 frames at 15–120 Hz. Before #416 I saw one last landing at switch-in and no stomps during steady skating. After #359 the inputs returned in all five regain cases and cleared in all three loss cases. The simulated 48 × 48 Skate button sits 16 pixels below Fire.
 
 #371 passed on 9a3953f. The pilot and observer both rolled 12.50 studs in 24 frames and 48.50 in 60, forward, backward and sideways. I tested both turns at 30, 60 and 120 Hz. Roller travel stayed within 0.000031 stud on the turns. No pilot wheel turned the wrong way in 12 skate braking and reversal runs. Ordinary wheels passed all 144 cases, with a maximum travel error of 0.00012 stud. At two seconds the two mounts now read 60 and 48.50.
 
@@ -737,9 +740,11 @@ The #372 mount passed 160 offline observations on all four samples in Full and T
 
 ### D42. Mesh budget
 
-The 202 candidates use 1,581 placements and 682 distinct meshes. The original 24 types consume 571 of 690 ordinary keys. The ten new types add 30 each for a total allowance of 990. Of 120 modeled upper grades, 98 have dedicated lights and 22 need replacements. Thirteen extra keys are temporary. All 3,232 distance transitions passed. The previous eight-grade comparison stays at 630,656 triangles.
+The 202 candidates use 1,581 placements and 685 distinct meshes. The original 24 types consume 574 of 690 ordinary keys. The ten new types add 30 each for a total allowance of 990. Of 120 modeled upper grades, 98 have dedicated lights and 22 need replacements. Thirteen extra keys are temporary. All 3,232 distance transitions passed. Removing 165 buried Detail triangles from JunkFrame lowered the earlier eight-grade comparison from 630,656 to 593,696.
 
-With 32 varied 40-part Extinction mechs, eight near and 24 far cost 664,968 triangles. Replacing their Frames with Junk gives 638,088. All close cost 1,317,020. Across all 10,518,300 choices of eight near, the highest cost was 684,224. With nine near, 375,098 of 28,048,800 choices exceeded 700,000. That leaves under 300,000 for the yard, pilots and effects. These are source triangles before culling.
+For D46 I tested 32 different legal builds with 40 parts, including two matching skates and ten JunkFrames each. At eight near and 24 far the original 680,904 triangles rose to 689,176 with the revised skates, then fell to 675,976 with the lighter frame. The highest of 10,518,300 choices of eight near was 699,194. With Colossus skates on every rig the peak was 720,520. Keep both distributions for the phone test. This measures geometry only.
+
+With 32 varied 40-part Extinction mechs, eight near and 24 far cost 664,968 triangles. Replacing their Frames with the trimmed Junk ones gives 622,248. All close cost 1,317,020. Across all 10,518,300 choices of eight near, the highest cost was 684,224. With nine near, 375,098 of 28,048,800 choices exceeded 700,000. That leaves under 300,000 for the yard, pilots and effects. These are source triangles before culling.
 
 I simplified the geometry on nine Warlord models, especially the common Frame and Plate. I kept each loadout and turn identical between runs. These numbers count only the model triangles for 32 different legal mechs of 40 parts with eight near and 24 far.
 
