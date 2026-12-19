@@ -1066,7 +1066,7 @@ When the crates exist in code, keep the odds in one table and add a test to `lun
 - **A part's page:** a card opens a page with the part turning slowly in a big 3D view, what it does, and a bar for each of its numbers. A bar is measured against the best part in the game for that number, so a longer bar is always better.
 - **Deals:** a Black Market card has a yellow tag with the discount and the old price struck through. A bought one says SOLD.
 - **Crates:** a crate's card shows the best grade it can hold and how many the player has to open. Its page has the crate in 3D, the kind of part to ask for, the buttons to open it, the chance of each grade as bars, then the exact chance of every part, and the button to buy it after all of those.
-- **Placeholders:** the five Robux deals of the Black Market are locked cards that say COMING SOON, and so are the two Robux crates. None of them can be opened or bought, and the Robux crates don't show for players where paid random items are restricted. A part or crate without a model yet shows as a plain block.
+- **Placeholders:** the five Robux deals of the Black Market are locked cards that say COMING SOON, and so are the two Robux crates until their products exist. After that a crate's page sells it in up to three sizes, below all the odds, at the price Roblox reports. The Robux crates don't show for players where paid random items are restricted. A part or crate without a model yet shows as a plain block.
 
 - The button shows in the hangar and the practice arenas. It is hidden during a match, from the moment the hangar door shuts.
 - The player's Scrap shows at the top of every tab.
@@ -1271,7 +1271,7 @@ Power brackets come right after the MVP and before the game opens to the public.
 
 Everything that was left for after the MVP is in the code too: the spectator area, the elevator, the build archive and leaderboard, achievements, the Scrap store, free crates, fusing, finishes and the Black Market with its Scrap deals. The boxes above stay open until a person has playtested each milestone in Studio.
 
-**Still to build:** everything that costs Robux. The cards are there as placeholders, and the game can already hand out a purchase, but the shop doesn't offer one yet. It also needs the prices and the products in the Creator Dashboard. The paid crates come last, once the free economy feels fair, and they ship with the odds screen and the restricted-player check from day one.
+**Still to build:** everything that costs Robux. The cards are there as placeholders, and the code for the two Robux crates is ready, but they have no prices and no products in the Creator Dashboard yet. Selling parts for Robux, the reroll upgrade, boosters and paid-only parts aren't built. The paid crates come last, once the free economy feels fair, and they ship with the odds screen and the restricted-player check from day one.
 
 **Still to do in Studio:** the finished models, effects, sounds and map modules, the Duo and Trio places, a test of real saving, and frame times with 32 mechs on a computer and on a phone. [HANDOFF.md](HANDOFF.md) tracks them.
 

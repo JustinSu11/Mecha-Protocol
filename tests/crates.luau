@@ -78,6 +78,15 @@ end
 local weapons = Crates.chances(Crates.list.Lockbox, "Weapon")
 assert(#weapons == 20 and weapons[1].percent == 0.125 and weapons[20].percent == 9.5)
 
+-- A long streak of bad luck ends with a Forbidden part in the 30th Kingpin Crate, and no other crate changes.
+local function unlucky(): number
+	return 0.999
+end
+local kingpin = Crates.list.Kingpin
+assert(Parts.list[Crates.open(kingpin, "Weapon", unlucky, 28)[1]].grade == 9, "The guarantee came too early")
+assert(Parts.list[Crates.open(kingpin, "Weapon", unlucky, 29)[1]].grade == 12, "The guarantee didn't come")
+assert(Parts.list[Crates.open(Crates.list.Contraband, "Weapon", unlucky, 99)[1]].grade == 8)
+
 -- Doomsday Crates are never sold for Scrap, and neither are the paid ones.
 for id, crate in Crates.list do
 	assert((crate.price ~= nil) == (id == "Rustbox" or id == "Lockbox" or id == "Warden"), `{id} has the wrong price`)

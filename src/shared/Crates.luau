@@ -11,7 +11,14 @@ Crates.OPENING_TIME = 3
 Crates.MOST_AT_ONCE = 10
 
 -- `odds` maps a grade to its chance in percent. `price` is in Scrap, and is missing if Scrap can't buy the crate.
-export type Crate = { name: string, paid: boolean, price: number?, odds: { [number]: number } }
+-- At least every `guarantee`th crate holds the best grade.
+export type Crate = {
+	name: string,
+	paid: boolean,
+	price: number?,
+	guarantee: number?,
+	odds: { [number]: number },
+}
 -- One line of the odds screen.
 export type Chance = { id: string, percent: number }
 
@@ -47,6 +54,7 @@ local list: { [string]: Crate } = {
 	Kingpin = {
 		name = "Kingpin Crate",
 		paid = true,
+		guarantee = 30,
 		odds = { [9] = 40, [10] = 38, [11] = 17, [12] = 5 },
 	},
 }
@@ -142,10 +150,13 @@ local function anyOf(jobs: { string }, grade: number, random: () -> number): str
 end
 
 -- The parts in a crate, with the main one first. `random` returns numbers from 0 up to but not including 1.
-function Crates.open(crate: Crate, choice: string, random: () -> number): { string }
+-- `dry` is how many crates of this kind in a row didn't hold the best grade.
+function Crates.open(crate: Crate, choice: string, random: () -> number, dry: number?): { string }
 	local jobs = mainJobs[choice]
 	assert(jobs, `There is no choice called {choice}`)
-	local parts = { anyOf(jobs, Crates.gradeFor(crate, random()), random) }
+	local isDue = crate.guarantee ~= nil and (dry or 0) >= crate.guarantee - 1
+	-- The lowest roll always gives the best grade.
+	local parts = { anyOf(jobs, Crates.gradeFor(crate, if isDue then 0 else random()), random) }
 	for _ = 1, EXTRAS do
 		table.insert(parts, anyOf(extraJobs, lowestGrade(crate), random))
 	end

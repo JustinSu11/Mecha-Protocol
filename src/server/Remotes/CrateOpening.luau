@@ -37,6 +37,10 @@ function CrateOpening.start()
 		if type(id) ~= "string" or type(choice) ~= "string" or not isFree(player) then
 			return nil
 		end
+		local crate = Crates.list[id]
+		if crate and crate.paid and not RandomItemPolicy.allows(player) then
+			return nil
+		end
 		local parts = PlayerData.openCrates(player, id, choice, many == true)
 		if parts then
 			task.delay(Crates.OPENING_TIME, Alerts.opened, player, id, Crates.best(parts))

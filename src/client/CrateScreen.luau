@@ -8,18 +8,22 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Crates = require(Shared:WaitForChild("Crates"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local Products = require(Shared:WaitForChild("Products"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
+local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
 
 local CrateScreen = {}
 
 local REFRESH_EVERY = 0.2
--- Cheapest first. The last two are the Robux crates, which can't be bought yet and only hold their place.
+-- Cheapest first. The last two are the Robux crates, which only hold their place until they have products.
 local ORDER = { "Rustbox", "Lockbox", "Warden", "Doomsday", "Contraband", "Kingpin" }
 local SMALL_ROW = 32
+-- The most ways to buy one Robux crate, such as 1, 5 or 10 at once.
+local MOST_OFFERS = 3
 -- How tall the picked crate's 3D window is, and how fast it turns, in radians a second.
 local VIEW_HEIGHT, TURN_SPEED = 170, 0.6
 
@@ -58,7 +62,8 @@ function CrateScreen.start()
 	local player = Players.LocalPlayer
 	local open = assert(ReplicatedStorage:WaitForChild("OpenCrate", math.huge))
 	local buy = assert(ReplicatedStorage:WaitForChild("BuyCrate", math.huge))
-	if not open:IsA("RemoteFunction") or not buy:IsA("RemoteFunction") then
+	local buyProduct = assert(ReplicatedStorage:WaitForChild("BuyProduct", math.huge))
+	if not open:IsA("RemoteFunction") or not buy:IsA("RemoteFunction") or not buyProduct:IsA("RemoteFunction") then
 		return
 	end
 
@@ -78,6 +83,10 @@ function CrateScreen.start()
 	local function count(id: string): number
 		local value = player:GetAttribute(`{id}Crates`)
 		return if typeof(value) == "number" then value else 0
+	end
+	-- Whether a crate has a page. A Robux crate that isn't sold yet has none, unless the player already owns one.
+	local function hasPage(id: string): boolean
+		return not Crates.list[id].paid or count(id) > 0 or #Products.offers("Crate", id) > 0
 	end
 	local info = Ui.card(panel, 1)
 	local lootTitle = Ui.section(panel, "You got", 2)
@@ -127,6 +136,15 @@ function CrateScreen.start()
 	local buyButton = Ui.button(panel, "", 1000)
 	buyButton.Size = UDim2.new(1, 0, 0, 48)
 	Ui.tint(buyButton, "Hot")
+	local robuxButtons: { TextButton } = {}
+	for at = 1, MOST_OFFERS do
+		local button = Ui.button(panel, "", 1000 + at)
+		button.Size = UDim2.new(1, 0, 0, 48)
+		Ui.tint(button, "Hot")
+		robuxButtons[at] = button
+	end
+	-- How many of the crate on the screen the player had a moment ago, to notice when a purchase arrives.
+	local hadBefore = 0
 	local oddsItems: { Instance } = {}
 	local oddsShown = ""
 	-- Each chance gets its own row, because one long text gets cut off on phones.
@@ -202,13 +220,17 @@ function CrateScreen.start()
 			end
 			card.stripe.BackgroundColor3 = color
 			card.name.Text = string.upper(crate.name)
-			card.name.TextColor3 = if crate.paid then Ui.colors.dim else color
+			card.button.AutoButtonColor = hasPage(crateId)
+			card.name.TextColor3 = if hasPage(crateId) then color else Ui.colors.dim
 			card.detail.Text = `Up to {Grades.names[bestGrade(crate)]}-Grade`
 			card.tag.Visible = have > 0
 			card.tag.Text = `x{have}`
 			card.tag.BackgroundColor3 = Ui.colors.rust
-			card.price.Text = if crate.paid
-				then UiText.colored("COMING SOON", Ui.colors.dim:ToHex())
+			local offer = Products.offers("Crate", crateId)[1]
+			local robux = offer and RobuxPrices.get(offer.product)
+			card.price.Text = if robux
+				then `{UiText.number(robux)} ROBUX`
+				elseif crate.paid then UiText.colored("COMING SOON", Ui.colors.dim:ToHex())
 				elseif crate.price and canBuy then `{UiText.number(crate.price)} SCRAP`
 				else UiText.colored("FROM FIGHTS", Ui.colors.dim:ToHex())
 		end
@@ -226,6 +248,9 @@ function CrateScreen.start()
 		view.Visible = not isHome
 		kindTitle.Visible = not isHome
 		kindGrid.Visible = not isHome
+		for _, button in robuxButtons do
+			button.Visible = false
+		end
 		if id then
 			local crate = Crates.list[id]
 			local have = count(id)
@@ -237,11 +262,30 @@ function CrateScreen.start()
 			openManyButton.Text = `OPEN {math.min(have, Crates.MOST_AT_ONCE)} AT ONCE`
 			buyButton.Visible = canBuy and crate.price ~= nil
 			buyButton.Text = `BUY FOR {UiText.number(crate.price or 0)} SCRAP`
+			local isSold = buyButton.Visible
+			for at, offer in Products.offers("Crate", id) do
+				local button, robux = robuxButtons[at], RobuxPrices.get(offer.product)
+				if button and robux and canBuy then
+					button.Visible, isSold = true, true
+					button.Text = `BUY {offer.count} FOR {UiText.number(robux)} ROBUX`
+				end
+			end
+			-- The button to open it is at the top.
+			if crate.paid and have > hadBefore then
+				panel.CanvasPosition = Vector2.zero
+			end
+			hadBefore = have
+			local forbiddenWithin = player:GetAttribute("ForbiddenWithin")
 			info.Text = `<font size="24"><b>{UiText.colored(string.upper(crate.name), hex)}</b></font>\n`
 				.. `<b>You have {have} to open.</b> Each one holds 1 {string.lower(choice)} part and 3 structure parts.\n`
+				.. (if crate.guarantee
+					then `At least every {crate.guarantee}th {crate.name} holds a Forbidden part. `
+						.. `Yours comes within the next {forbiddenWithin or crate.guarantee}.\n`
+					else "")
 				.. (
-					if buyButton.Visible
+					if isSold
 						then "Scroll down past the odds to buy one."
+						elseif crate.paid then "This crate isn't for sale right now."
 						elseif crate.price then "This crate comes from fights."
 						else "This crate only comes from fights."
 				)
@@ -302,11 +346,10 @@ function CrateScreen.start()
 		end
 		local card = Ui.item(crateGrid, order)
 		cards[id] = card
-		-- A Robux crate has no page until it can be bought.
-		card.button.AutoButtonColor = not crate.paid
 		card.button.Activated:Connect(function()
-			if not crate.paid then
+			if hasPage(id) then
 				viewing = id
+				hadBefore = count(id)
 				panel.CanvasPosition = Vector2.zero
 				refresh()
 			end
@@ -329,6 +372,21 @@ function CrateScreen.start()
 		panel.CanvasPosition = Vector2.zero
 		refresh()
 	end)
+	for at, button in robuxButtons do
+		button.Activated:Connect(function()
+			local id = viewing
+			local offer = id and Products.offers("Crate", id)[at]
+			if busy or not offer then
+				return
+			end
+			busy = true
+			-- Roblox shows its own window now. The crates appear here once the server has saved them.
+			pcall(function()
+				buyProduct:InvokeServer(offer.product)
+			end)
+			busy = false
+		end)
+	end
 	HangarMenu.addTab(menu, "Crates", function()
 		menu.show()
 		refresh()
