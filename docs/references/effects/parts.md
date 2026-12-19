@@ -15,7 +15,7 @@ So each of the 144 parts of grades 7 to 12 has its own effect here, built from w
 | --- | --- | --- |
 | Conqueror Leg | Three orange slashes down the outside of the shin, like kill marks cut with a torch | Sparks fall out of the slashes in uneven showers |
 | Titan Leg | A furnace door in the thigh with fire behind its bars | Heat shimmer and a puff of soot from the top of the door |
-| Quake Leg | A seismograph line in amber that zigzags around the ankle spring | The line throws off a short flat shock ring at the foot |
+| Quake Leg | A seismograph line in amber that zigzags around the ankle spring | Three low arcs pulse around the boot |
 | Tyrant Leg | Toxic green marrow showing through broken openings in a bone-like shin | Thick drops run down and drip off the heel |
 | Pilgrim of God | Small candle flames in niches up the calf, warm white | Thin straight threads of incense smoke |
 | Worldstrider | The inside of the leg is a night sky with stars, seen through a long slit | Stars slip out of the slit and stay hanging where the leg was |
@@ -102,7 +102,7 @@ So each of the 144 parts of grades 7 to 12 has its own effect here, built from w
 | Part | The glow | The movement |
 | --- | --- | --- |
 | Warcry | An open brass mouth around the muzzle with a glowing throat | Ripples like a shout run forward off the lips |
-| Groundbreaker | Two rows of teal heat vents along the double barrel, like gills | The gills open in turn and breathe out steam |
+| Groundbreaker | Two rows of teal heat vents along the double barrel, like gills | Steam pulses out along the gills in turn |
 | Cataclysm Cannon | The barrel has split open along its top, and magma shows inside | Magma bubbles over the split and drips off the side |
 | Dinosaur Killer | A meteor the size of a fist held in the sight, burning at its front | The meteor sheds a smoke trail backward over the barrel |
 | Wrath | Seven white seals on the drum, each with its own sign | The seal in line with the barrel breaks into light and grows back |
@@ -125,7 +125,7 @@ So each of the 144 parts of grades 7 to 12 has its own effect here, built from w
 | --- | --- | --- |
 | Headhunter | A red notch line near the edge, one notch for each head | A red bead runs along the edge from hilt to tip |
 | Mountain Cleaver | A vein of raw gold-green ore through the thick back | Glints wander through the ore |
-| Faultcutter | Saw teeth that are separate hot shards with gaps between | The shards rattle and jump out of line |
+| Faultcutter | Saw teeth that are separate hot shards with gaps between | Hot light jumps from shard to shard, out of order |
 | Last Harvest | Wheat ears etched through the cutouts, glowing pale straw yellow | Chaff lifts off and blows away in one direction |
 | Divine Verdict | A balance scale set in the blade, one pan bright and one dark | The scale tips, and the bright side sends a clean glint down the edge |
 | Reality Cutter | The edge is a tear with a sky of wrong colors behind it | The tear leaves slits in the air that close again |
@@ -147,7 +147,7 @@ So each of the 144 parts of grades 7 to 12 has its own effect here, built from w
 | --- | --- | --- |
 | Overlord Core | A crown of orange prongs around an open core | Small arcs run around the crown from prong to prong |
 | Titan Mind | Brain-like folds of teal light behind a narrow window | A wave of brightness wanders through the folds |
-| Doom Engine | A countdown of glowing bars on the fins, yellow to red | The bars fill up, vent hot steam and start over |
+| Doom Engine | A countdown of glowing bars on the fins, yellow to red | Four bars count down, then it vents hot steam and starts over |
 | Last Thought | One single weak spark in a big empty cage | The spark goes almost out, then catches again |
 | Oracle | Three golden rings around a calm white eye | The rings turn in different directions, and the eye looks slowly around |
 | The Unthinkable | Impossible angles: a cube that seems inside out, in deep purple | The cube folds through itself without end |
@@ -158,7 +158,7 @@ So each of the 144 parts of grades 7 to 12 has its own effect here, built from w
 | --- | --- | --- |
 | Iron Throne | Swords welded into the truss, their points hot | A dull shine climbs from the grips to the points |
 | Colossus Core | A bolted round hatch with turquoise light around its seal | The seal hisses small jets to all sides |
-| Faultline Frame | One jagged crack across all four sides, lava orange | The crack opens a finger wide and shuts |
+| Faultline Frame | One jagged crack across all four sides, lava orange | Heat widens along the crack and narrows again |
 | Fossil Frame | An ammonite spiral set in stone, glowing mint green | Light runs inward along the spiral |
 | Halo Frame | A thin white-gold hoop floating around the truss | The hoop tilts slowly like a spinning coin |
 | Null Frame | Corners that are missing, with only dotted white lines where they should be | The dots blink off and on, like a broken drawing |
@@ -169,7 +169,7 @@ So each of the 144 parts of grades 7 to 12 has its own effect here, built from w
 | --- | --- | --- |
 | Warpaint | Three-finger stripes of red paint that light up at their wet edges | The stripes run a little, like fresh paint |
 | Mountain Plate | A ridge line with a cold sunrise glow behind the peaks | Thin clouds slide past the peaks |
-| Shatterplate | Broken glass pieces held apart, each with an orange rim | The pieces shiver and settle back |
+| Shatterplate | Broken glass pieces held apart, each with an orange rim | The seams between the pieces shiver with light |
 | Extinct Shell | Growth rings on a turtle-like shell, olive light in the grooves | A slow ripple goes from the center scale to the border |
 | Aegis | A round white boss in the middle with short golden lines around it | Faint hexagons appear for a moment and fade |
 | Event Horizon | A black disc with a tilted ring of orange light around it | The ring streams around, brighter on one side |
@@ -180,7 +180,7 @@ So each of the 144 parts of grades 7 to 12 has its own effect here, built from w
 | --- | --- | --- |
 | Skullcracker | A row of teeth with glowing gums | Sparks jump out between the teeth, as if they were grinding |
 | Avalanche | Snow piled behind the wedge, lit pale cyan from below | Loose snow slides over the top edge |
-| Landslide | Layers of broken slate with ocher light between them | Slates slip down over each other |
+| Landslide | Layers of broken slate with ocher light between them | Bands of light drop along the slate, one layer after the other |
 | Meteor Plow | A blunt nose burned white by re-entry, black behind it | A curved bow wave of plasma stands in front |
 | Judgment | A tall golden keyhole in the middle of the wedge | A fan of light sweeps out of the keyhole from left to right |
 | Continent Splitter | A map of land pieces with glowing sea between them | The land pieces drift apart and the sea gets wider |
@@ -190,7 +190,7 @@ So each of the 144 parts of grades 7 to 12 has its own effect here, built from w
 | Part | The glow | The movement |
 | --- | --- | --- |
 | Warlord's Yoke | Hot chain links wrapped around both end weights | A wisp of smoke rises from each hot link |
-| Atlas Beam | A small teal globe carried in the middle of the truss | The globe turns, with tiny lights on its night side |
+| Atlas Beam | A small teal globe carried in the middle of the truss | Five tiny lights travel around the globe |
 | Faultline Beam | The beam is broken in three places and held by glowing staples | The staples flash when the pieces shift |
 | Spine of the Last | Vertebrae with a pale green cord through them | A nerve signal shoots along the cord |
 | Pillar of Heaven | Fluted marble with light rising in every groove | The light climbs the grooves in slow drops |
@@ -223,7 +223,7 @@ So each of the 144 parts of grades 7 to 12 has its own effect here, built from w
 | Part | The glow | The movement |
 | --- | --- | --- |
 | Conqueror Arm | A laurel wreath of hot metal leaves around the cables | Leaf-shaped embers drop from the wreath |
-| Titan Arm | Muscle-like strands of glowing cable under the armor | The strands tense and brighten one by one |
+| Titan Arm | Muscle-like strands of glowing cable under the armor | Light runs down the cables, one by one |
 | Cataclysm Arm | A cracked pressure pipe along the piston with yellow light in it | Steam whistles out in bursts of different length |
 | Reaper Arm | Long finger bones lit from inside in ghostly green | A ragged sleeve of dark mist trails below the forearm |
 | Hand of God | Fine golden lines like those in a palm, over the whole forearm | The fingertips leave soft white lines in the air |
@@ -235,7 +235,7 @@ So each of the 144 parts of grades 7 to 12 has its own effect here, built from w
 | --- | --- | --- |
 | Warlord's Whip | A thin molten cord that runs out of the last link | The end cracks with a small flash |
 | Leviathan Tail | Deep-sea lights in two rows along the sides | The lights blink in waves toward the fin |
-| Aftershock | Plates that stand up along the back, red between them | The plates clap down one after another |
+| Aftershock | Plates that stand up along the back, red between them | Bands of light run down the plates toward the tip |
 | Meteor Trail | Small burning rocks tied into the cable | Each rock pulls a smoke thread of its own |
 | Serpent of Heaven | Pearl-white scales with a golden line down the back | A bright scale pattern slithers from root to tip |
 | Ouroboros | A snake head at the end that bites a ring of green fire | The ring of fire rolls through its jaws |
@@ -256,7 +256,7 @@ So each of the 144 parts of grades 7 to 12 has its own effect here, built from w
 | Part | The glow | The movement |
 | --- | --- | --- |
 | War Compass | A needle made of a red-hot spearhead over a dark dial | The needle swings wildly, then stops and trembles |
-| Keystone | An arch of stones with teal joints around the ring | The joints dim when the keystone in the middle sinks, and light up as it rises |
+| Keystone | An arch of stones with teal joints around the ring | A light sinks from the top of the arch and rises again |
 | Eye of the Storm | A calm bright pupil with swirling gray-orange cloud around it | The cloud wall turns while the middle stays still |
 | Still Point | One frozen drop of mint light in the middle of two rings | Everything near the drop hangs motionless for a moment |
 | Divine Balance | Two golden weights on a beam over the drum | The weights bob against each other, joined by a thread of light |
@@ -277,12 +277,12 @@ So each of the 144 parts of grades 7 to 12 has its own effect here, built from w
 
 | Part | What a hit leaves |
 | --- | --- |
-| Dinosaur Killer | A mushroom of dust with a burning ring at its base |
-| Wrath | A white beam from above for an instant, then a seal burned into the surface |
+| Dinosaur Killer | Dust billows up with chunks of rock in it |
+| Wrath | A white flash straight out of the surface, then a seal that fades in on it and glows |
 | World-Breaker | A shockwave and glowing cracks, as the design doc describes |
 | Ash Rain | A soft gray puff, then a round hole that smolders at its rim |
-| Thousand Prayers | Gold letters scatter from the spot and go out |
-| Endless Scream | A pale face stretches out of the surface and tears apart |
-| Impact Event | A crater rim rises, and the debris hangs before it falls |
+| Thousand Prayers | Strokes of gold letters scatter from the spot and go out |
+| Endless Scream | A pale mask fades in on the surface and tears apart |
+| Impact Event | Broken rock is thrown out of a low ring of dust |
 | Smite | Lightning branches flat over the surface in white gold |
-| Final Blow | A black flash, then one red ring that beats twice like a heart |
+| Final Blow | One red ring that beats twice like a heart |
