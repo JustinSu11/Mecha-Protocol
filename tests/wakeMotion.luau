@@ -58,17 +58,17 @@ local wake, beams = template("Oracle", {
 })
 local move = WakeMotion.of(wake, all)
 move(math.pi, FRONT)
-near(beams.Outer.Attachment0.Position, 0, 7.91, 0.02, "The start of a ring after a quarter turn")
-near(beams.Outer.Attachment1.Position, -7.91, 0, 0.02, "The end of a ring after a quarter turn")
+near(beams.Outer.Attachment0.CFrame.Position, 0, 7.91, 0.02, "The start of a ring after a quarter turn")
+near(beams.Outer.Attachment1.CFrame.Position, -7.91, 0, 0.02, "The end of a ring after a quarter turn")
 near(
-	beams.Halo.Attachment0.Position,
+	beams.Halo.Attachment0.CFrame.Position,
 	0.74 * math.sin(0.82 * math.pi),
 	0.52 * math.sin(1.37 * math.pi) - 1.42,
 	-0.28,
 	"The eye"
 )
 move(0, FRONT)
-near(beams.Outer.Attachment0.Position, 7.91, 0, 0.02, "A ring at the start")
+near(beams.Outer.Attachment0.CFrame.Position, 7.91, 0, 0.02, "A ring at the start")
 
 -- The clock: Danny's agent measured these spots on the real template. The other side of the wheel mirrors them.
 local clock, quarters = template("Clock", {
@@ -101,11 +101,11 @@ local function cover(beam: any): string
 	return text
 end
 tick(0, FRONT)
-near(quarters.Halo.Attachment0.Position, 4.986, 6.8387604, -1.8324432, "The first hour")
-near(quarters.Halo.Attachment1.Position, 4.986, -1.8324432, -6.8387604, "The third hour")
+near(quarters.Halo.Attachment0.CFrame.Position, 4.986, 6.8387604, -1.8324432, "The first hour")
+near(quarters.Halo.Attachment1.CFrame.Position, 4.986, -1.8324432, -6.8387604, "The third hour")
 assert(cover(quarters.Halo) == "---" and cover(quarters.Dusk) == "---", "Every hour burns at the start")
 tick(0.3, -FRONT)
-near(quarters.Halo.Attachment0.Position, -4.986, 6.8387604, 1.8324432, "The first hour from the other side")
+near(quarters.Halo.Attachment0.CFrame.Position, -4.986, 6.8387604, 1.8324432, "The first hour from the other side")
 assert(cover(quarters.Halo) == "x--" and cover(quarters.Dusk) == "---", "The first hour goes out first")
 tick(2.55, FRONT)
 assert(cover(quarters.Halo) == "xxx" and cover(quarters.Dusk) == "x--", "Ten hours are out")
@@ -120,7 +120,7 @@ local close = WakeMotion.of(hinge, all)
 for step = 0, 5 do
 	close(step * 0.22 + 0.01, FRONT)
 	local scale = 1 + 0.028 * (4 - math.min(step, 4))
-	near(jaws.Halo.Attachment0.Position, 10 * scale, 0, 0, `Step {step} of the ratchet`)
+	near(jaws.Halo.Attachment0.CFrame.Position, 10 * scale, 0, 0, `Step {step} of the ratchet`)
 	assert(math.abs(jaws.Halo.CurveSize1 + 2 * scale) < 1e-3)
 end
 
@@ -130,7 +130,7 @@ local swing = WakeMotion.of(dial, all)
 local early, late = 0, 0
 for frame = 0, 179 do
 	swing(frame / 60, FRONT)
-	local at = needles.Halo.Attachment0.Position
+	local at = needles.Halo.Attachment0.CFrame.Position
 	assert(math.abs(at.Magnitude - math.sqrt(26)) < 1e-3 and math.abs(at.Y - 1) < 1e-3, "The needle left its dial")
 	local angle = math.abs(math.atan2(-at.Z, at.X))
 	if frame < 60 then
