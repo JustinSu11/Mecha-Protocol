@@ -27,6 +27,9 @@ local ROLL = math.rad(25)
 local FLAT_FROM, FLAT_UNTIL = 0.25, 0.7
 -- The most a leg slides out, as a share of its length, to keep a foot planted at the end of a long step.
 local STRETCH = 0.06
+-- The gap that is left between two feet that pass close to each other, in studs, and the shortest steps legs take to
+-- stay clear of each other, as a share of a full one. Shorter ones would look like trembling.
+local SPARE, SHORTEST = 1, 0.4
 -- The furthest a pilot's leg swings from straight down, in radians.
 local SWING = math.rad(24)
 -- Below this speed a pilot's leg swings less, so they come to rest with their feet together.
@@ -47,10 +50,20 @@ function Gait.legAngle(distance: number, speed: number, legLength: number, order
 	return math.sin(phase) * SWING * math.min(speed / FULL_SWING_SPEED, 1)
 end
 
--- How far a leg is through its step, from 0 to 1, after the mech has walked `distance`. Every other leg is half a
--- step behind.
-function Gait.phase(distance: number, legLength: number, order: number): number
-	return (distance / Gait.stride(legLength) + order / 2) % 1
+-- How far a leg is through its step, from 0 to 1, after the mech has walked this many full cycles. Every other leg is
+-- half a step behind.
+function Gait.phase(cycles: number, order: number): number
+	return (cycles + order / 2) % 1
+end
+
+-- The share of a full step that two legs can take without hitting each other while they swing opposite ways. `along` is
+-- how far apart their feet rest in the direction they walk and `aside` how far across it. `long` and `wide` are the
+-- size of a foot in those two directions.
+function Gait.room(along: number, aside: number, long: number, wide: number, legLength: number): number
+	if aside >= wide then
+		return 1
+	end
+	return math.clamp((along - long - SPARE) / 2 / (Gait.STEP * legLength), SHORTEST, 1)
 end
 
 local function ease(share: number): number
