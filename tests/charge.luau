@@ -28,12 +28,13 @@ local pressed, early = Charge.hold(Charge.hold(nil, 20, 0.25, 1), 20.25, 0.25, 2
 assert(pressed.since == 20.25 and not early, "A new press kept the old charge")
 
 -- Three cannons charge, and the World-Breaker is one of them. They fire as often as a plain cannon, charge included.
+-- Missiles charge too, to lock on. `tests/seek.luau` checks those.
 local plain = Parts.list.JunkCannon.gun
 assert(plain)
 local charging = 0
 for id, part in Parts.list do
 	local gun = part.gun
-	if gun and gun.charge then
+	if gun and gun.charge and Parts.jobs[id] ~= "Missile" then
 		charging += 1
 		assert(Parts.jobs[id] == "Cannon" and gun.charge + gun.cooldown == plain.cooldown, `{id} fires too often`)
 		assert(gun.damage > plain.damage and gun.range == plain.range)
