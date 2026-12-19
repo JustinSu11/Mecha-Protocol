@@ -48,11 +48,11 @@ function Cloaks.start()
 		watch(mech)
 	end
 	local leaving = assert(workspace:WaitForChild("Leaving", math.huge))
-	leaving.ChildAdded:Connect(function(copy)
+	leaving.ChildAdded:Connect(function(shell)
 		local gone = 0
-		while gone < 1 and copy.Parent do
+		while gone < 1 and shell.Parent do
 			gone = math.min(gone + RunService.PreRender:Wait() / LEAVE_TIME, 1)
-			Cloaks.fade(copy, gone)
+			Cloaks.fade(shell, gone)
 		end
 	end)
 end

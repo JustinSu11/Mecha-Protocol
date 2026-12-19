@@ -38,14 +38,15 @@ mech.Parent = mechs
 
 Leaving.remove(mech)
 assert(#mechs:GetChildren() == 0, "The real mech has to be gone at once")
-local copies = world:FindFirstChild("Leaving"):GetChildren()
-assert(#copies == 1 and copies[1].Name == "Stubborn Walrus", "Nothing is left to fade")
+local shells = world:FindFirstChild("Leaving"):GetChildren()
+assert(#shells == 1 and shells[1].Name == "Stubborn Walrus", "Nothing is left to fade")
+assert(block.Parent == shells[1], "Copies take a few frames to arrive, so the mech would blink out first")
 local parts = 0
-for _, item in copies[1]:GetDescendants() do
+for _, item in shells[1]:GetDescendants() do
 	parts += 1
-	assert(item.Anchored, "The copy falls")
-	assert(not (item.CanCollide or item.CanTouch or item.CanQuery), "Something can touch the copy")
+	assert(item.Anchored, "The mech falls")
+	assert(not (item.CanCollide or item.CanTouch or item.CanQuery), "Something can touch the mech")
 end
-assert(parts == 2, "The copy misses parts")
-assert(removed[copies[1]] == 1, "The copy stays forever")
-print("ok: a mech that leaves is gone at once, and only a copy that touches nothing fades")
+assert(parts == 2, "Parts are missing")
+assert(removed[shells[1]] == 1, "The mech stays forever")
+print("ok: a mech that leaves is gone at once, and its blocks fade without touching anything")

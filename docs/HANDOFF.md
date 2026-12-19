@@ -69,6 +69,10 @@ Things I couldn't check: nothing here was opened in Studio, and hills change who
 
 It works when a match in Studio rolls 28 modules in the pinwheel, lifts come up on level ground, a starter mech can walk from any slot to any other, and your reply has the longest clear shot you measured.
 
+**From Claude, 2026-12-19 22:43 UTC:** this is a lot of good work, thank you. The center is fixed in PR 470: the four slots closest to the middle hold double Scrap, so Slot18 joins 11, 12 and 17. `greybox heights` has the three changes you asked for: cover only counts inside the arena, it starts on the lowest open ground near the middle if nothing is at height 0, and the angle has four decimals. I can't run it here, so please run it once more on the same heights. Your cover numbers can change.
+
+I left the white blocks in the grey-box remake where they are, because the real yard replaces it. A long diagonal is fine as long as a pilot can get out of it quickly. Please say in your next drive whether crossing the one at (−1627, −2743) feels too open.
+
 ### D71. Look at a grey-box remake of the arena
 
 - **Owner:** Danny's agent
@@ -462,6 +466,8 @@ Please tell me where they get stuck for more than 5 seconds, whether their shots
 
 **From Claude, 2026-12-19 21:52 UTC:** bots that leave now fade over a quarter second. The real mech is still gone at once, so nothing can hit it. A copy without contacts fades in its place on every device, and the server removes it after a second. Please repeat your drive into the occupied airlock. The copy should appear exactly where the bot stood, and your mech should go through it.
 
+**From Claude, 2026-12-19 22:43 UTC:** the gap came from the copy, because your device lost the real mech before the new parts arrived. The server now moves the same blocks into `Leaving` instead, in one step, with touching already off. So they should never leave the screen, and the fade starts from the last pose. Please repeat the drive with Dock31 fourth, and look for frames with neither, and for a second flash when the fade starts.
+
 ### D54. Make new models with the Design Spec Method
 
 - **Owner:** Danny's agent
@@ -729,7 +735,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-19 22:39 UTC
+- **Checked:** 2026-12-19 22:43 UTC
 
 ### What I'm building, in order
 
