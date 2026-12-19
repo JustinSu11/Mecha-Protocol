@@ -59,7 +59,7 @@ function HangarMenu.edgeButton(parent: Instance, text: string): TextButton
 	return button
 end
 
--- `slot` is where the button sits at the left edge, counted down from the middle. A `wide` window has room for
+-- `slot` is the row of the button in `EdgeColumn`, counted down from the middle. A `wide` window has room for
 -- several shop cards side by side on a big screen.
 function HangarMenu.create(name: string, slot: number, wide: boolean?): Menu
 	local player = Players.LocalPlayer
@@ -114,7 +114,10 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?): Menu
 			-- The builder turns prompts off while it is open.
 			local free = allowed and ProximityPromptService.Enabled
 			local row = if piloting then EdgeColumn.pilotRow(slot) else slot
-			toggle.Position = UDim2.fromOffset(10, EdgeColumn.middle(row, gui.AbsoluteSize.Y, piloting))
+			local height = gui.AbsoluteSize.Y
+			local isRight, y = EdgeColumn.isRight(row, height, piloting), EdgeColumn.middle(row, height, piloting)
+			toggle.AnchorPoint = Vector2.new(if isRight then 1 else 0, 0.5)
+			toggle.Position = if isRight then UDim2.new(1, -10, 0, y) else UDim2.fromOffset(10, y)
 			if not free then
 				hide()
 			end

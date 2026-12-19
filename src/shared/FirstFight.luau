@@ -23,7 +23,8 @@ export type View = {
 }
 
 -- How far the middle of the marker stays from the edges of the screen and from what else is on it, in pixels.
-local MARGIN, GAP = 40, 20
+-- The marker is a turned square, so its corners reach almost 20.
+local MARGIN, GAP = 40, 21
 
 -- A part of the screen that the marker stays out of, such as the prompt, a button or the crosshair.
 export type Box = { left: number, right: number, top: number, bottom: number }

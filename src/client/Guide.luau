@@ -91,7 +91,15 @@ local function readBoxes(corner: Vector2): { FirstFight.Box }
 	if covered then
 		table.insert(boxes, covered)
 	end
-	for _, item in CollectionService:GetTagged(Ui.CONTROL) do
+	local items = CollectionService:GetTagged(Ui.CONTROL)
+	-- Roblox's own thumbstick, as big as it looks. The area around it that takes touches is much bigger.
+	local playerGui = Players.LocalPlayer:FindFirstChildWhichIsA("PlayerGui")
+	local touch = playerGui and playerGui:FindFirstChild("TouchGui")
+	local stick = touch and touch:FindFirstChild("ThumbstickStart", true)
+	if stick then
+		table.insert(items, stick)
+	end
+	for _, item in items do
 		if item:IsA("GuiObject") and isShown(item) then
 			local at, size = item.AbsolutePosition - corner, item.AbsoluteSize
 			table.insert(boxes, { left = at.X, right = at.X + size.X, top = at.Y, bottom = at.Y + size.Y })

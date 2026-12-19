@@ -1,24 +1,37 @@
 --!strict
--- Where the buttons at the left edge of the screen go, in pixels from the top to the middle of each.
+-- Where the buttons at the edges of the screen go, in pixels from the top to the middle of each. They are one column at
+-- the left. On foot on a low screen, the last two go below the Leaderboard button at the right instead.
 local EdgeColumn = {}
 
 EdgeColumn.HEIGHT = 44
--- From one button to the next where there is room, and the least room to the edges of the screen.
+-- From one button to the next where there is room, and the least room to the top of the screen.
 local SPACING, EDGE = 50, 2
 -- The rows on foot, counted from the middle of the screen. In a mech there are three: leaving it, Shop and Invite.
 local FIRST, LAST, LAST_PILOTING = -3, 2, 2
--- A pilot steers with the left thumb in this much of the bottom of a phone.
+-- The last row that always stays at the left.
+local LAST_LEFT = 0
+-- The player steers with the left thumb in this much of the bottom of a phone.
 local THUMB = 96
+-- The middle of the first button below Leaderboard, and from there to the next.
+local RIGHT, RIGHT_SPACING = 79, 46
+
+-- Whether a button goes to the right, because the whole column doesn't fit above the thumb.
+function EdgeColumn.isRight(row: number, height: number, isPiloting: boolean): boolean
+	local lowest = height / 2 + LAST * SPACING + EdgeColumn.HEIGHT / 2
+	return not isPiloting and row > LAST_LEFT and lowest > height - THUMB
+end
 
 -- `row` counts down from the middle of the screen. In a mech, row 0 is for leaving it.
 function EdgeColumn.middle(row: number, height: number, isPiloting: boolean): number
-	local half = EdgeColumn.HEIGHT / 2
-	local spacing = math.min(SPACING, (height - EdgeColumn.HEIGHT - 2 * EDGE) / (LAST - FIRST))
-	local y = height / 2 + row * spacing
-	if isPiloting then
-		return y + math.min(0, height - THUMB - half - (height / 2 + LAST_PILOTING * spacing))
+	if EdgeColumn.isRight(row, height, isPiloting) then
+		return RIGHT + (row - LAST_LEFT - 1) * RIGHT_SPACING
 	end
-	return y + math.max(0, EDGE + half - (height / 2 + FIRST * spacing))
+	local half = EdgeColumn.HEIGHT / 2
+	local spacing = math.min(SPACING, (height - THUMB - EdgeColumn.HEIGHT - EDGE) / (LAST_LEFT - FIRST))
+	if isPiloting then
+		return math.min(height / 2 + row * spacing, height - THUMB - half - (LAST_PILOTING - row) * spacing)
+	end
+	return math.max(height / 2 + FIRST * SPACING, EDGE + half) + (row - FIRST) * spacing
 end
 
 -- The row of a button in a mech, where leaving it comes first.

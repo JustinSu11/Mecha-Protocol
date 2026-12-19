@@ -1,25 +1,41 @@
 --!strict
--- Checks that the buttons at the left edge fit on every screen, and stay off a pilot's thumb.
+-- Checks that the buttons at the edges fit on every screen, and stay off the thumb that steers.
 local EdgeColumn = require("../src/shared/EdgeColumn")
 
 local HALF = EdgeColumn.HEIGHT / 2
+-- Where the Leaderboard button ends, at the top right.
+local LEADERBOARD = 50
 
-local function check(rows: { number }, height: number, isPiloting: boolean, lowest: number)
-	local last = -math.huge
+local function check(rows: { number }, height: number, isPiloting: boolean)
+	local lastLeft, lastRight = 0, LEADERBOARD
 	for _, row in rows do
-		local y = EdgeColumn.middle(row, height, isPiloting)
-		assert(y - HALF >= 0 and y + HALF <= lowest, `Row {row} doesn't fit on a screen {height} high`)
-		assert(y - last >= EdgeColumn.HEIGHT, `Row {row} covers the one above on a screen {height} high`)
-		last = y
+		local y, isRight = EdgeColumn.middle(row, height, isPiloting), EdgeColumn.isRight(row, height, isPiloting)
+		local last = if isRight then lastRight else lastLeft
+		assert(y - HALF >= last, `Row {row} covers what is above it on a screen {height} high`)
+		assert(y + HALF <= height - 96, `Row {row} is under the thumb on a screen {height} high`)
+		if isRight then
+			lastRight = y + HALF
+		else
+			lastLeft = y + HALF
+		end
 	end
 end
 
 -- 280 is the Galaxy A06 on its side, the smallest screen measured in Studio.
-for height = 280, 1400, 10 do
-	check({ -3, -2, -1, 0, 1, 2 }, height, false, height)
-	check({ 0, EdgeColumn.pilotRow(0), EdgeColumn.pilotRow(2) }, height, true, height - 96)
+for height = 280, 1400, 2 do
+	check({ -3, -2, -1, 0, 1, 2 }, height, false)
+	check({ 0, EdgeColumn.pilotRow(0), EdgeColumn.pilotRow(2) }, height, true)
 end
 
--- Bigger screens keep the column in the middle.
+-- The places that were tried on that phone.
+local tops = {}
+for row = -3, 2 do
+	table.insert(tops, EdgeColumn.middle(row, 280, false) - HALF)
+end
+assert(table.concat(tops, " ") == "2 48 94 140 57 103", table.concat(tops, " "))
+assert(not EdgeColumn.isRight(0, 280, false) and EdgeColumn.isRight(1, 280, false))
+
+-- Bigger screens keep one column in the middle.
 assert(EdgeColumn.middle(0, 1080, true) == 540 and EdgeColumn.middle(2, 1080, false) == 640)
-print("ok: the buttons at the left edge fit on every screen")
+assert(not EdgeColumn.isRight(2, 1080, false) and not EdgeColumn.isRight(2, 280, true))
+print("ok: the buttons at the edges fit on every screen")
