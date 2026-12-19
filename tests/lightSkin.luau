@@ -46,6 +46,14 @@ end
 local both = LightSkin.keep(pair, 2)
 assert(both[8] and both[9] and not both[10] and not both[11], "A beam lost one of its two grips")
 
+-- The real beam has a pin that is almost as big as its two grips, and that doesn't make three of them.
+local beam: { LightSkin.Piece } = {}
+for _, volume in { 900, 800, 700, 600, 500, 400, 173.2803, 172.5, 172.5, 90 } do
+	table.insert(beam, { volume = volume, neon = false, fine = false })
+end
+local grips = LightSkin.keep(beam, 2)
+assert(grips[8] and grips[9] and not grips[10], "The pin made a beam lose one of its grips")
+
 -- Fine pieces go first, however big they are, and everything else stays until the mech is far away.
 local mixed: { LightSkin.Piece } = {
 	{ volume = 9, neon = false, fine = true },
