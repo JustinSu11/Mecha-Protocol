@@ -759,7 +759,7 @@ Three small jobs a day give players a reason to come back tomorrow. Justin agree
 | Medium | Destroy 3 mechs. Deal 5,000 damage. Deal damage in 4 matches |
 | Hard | Win a match. Destroy a mech by ramming. Destroy 6 mechs |
 
-- **Each gives one Rustbox, once.** A Rustbox can't hold a part of grade 7 or higher, so those stay as rare as [Crates](#crates) wants. Which crate a contract gives is Claude's starting choice. The crate arrives by itself at the end of the match that finishes the contract, and the match results name it.
+- **Each gives one Rustbox, once.** A Rustbox can't hold a part of grade 7 or higher, so those stay as rare as [Crates](#crates) wants. Justin chose the Rustbox on 2026-12-19. The crate arrives by itself at the end of the match that finishes the contract, and the match results name it.
 - These crates come on top of the ones from fights. They don't move the counter toward a guaranteed Doomsday Crate.
 - **Only matches count,** and only ones where the player dealt damage, as for achievements. Practice arenas don't count. Destroying a [bot](#bots) counts like destroying a player.
 - **Nothing carries over and nothing is lost.** Unfinished contracts go away at midnight. There is no streak, no bonus for days in a row and no reminder that a day was missed.
