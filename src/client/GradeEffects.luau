@@ -9,9 +9,11 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Barrel = require(Shared:WaitForChild("Barrel"))
 local Detail = require(Shared:WaitForChild("Detail"))
+local Footprint = require(Shared:WaitForChild("Footprint"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local Shells = require(script.Parent:WaitForChild("Shells"))
+local Stomp = require(script.Parent:WaitForChild("Stomp"))
 local WakeMotion = require(script.Parent:WaitForChild("WakeMotion"))
 
 local GradeEffects = {}
@@ -20,6 +22,7 @@ local CHECK_EVERY = 0.25
 -- All that is left of each effect on phones and for mechs further away.
 local LIGHT_WAKE: { [string]: boolean } = { Ribbon = true, Halo = true }
 local LIGHT_IMPACT: { [string]: boolean } = { Flash = true, Shock = true }
+local LIGHT_STEP: { [string]: boolean } = { Print = true }
 local LIGHT_CHARGE: { [string]: boolean } = { Scrap = true, Pulse = true }
 -- A charging gun needs this much room below it, and the effect sits a little above the ground. Both in studs.
 local CHARGE_ROOM, CHARGE_LIFT = 8, 0.2
@@ -28,6 +31,10 @@ local FARTHEST_GROUND = 300
 local MOST_STEP = 6
 local IMPACT_TIME = 0.8
 local FADE_STEPS = 8
+-- How long a footprint stays, in seconds, and how many there are at once.
+local STEP_TIME, MOST_STEPS = 2, 24
+-- The ground has to be this close above or below the sole, in studs.
+local STEP_REACH = 20
 local FARTHEST_IMPACT = 1500
 -- Seconds until the sound of a hit has certainly finished. It may last longer than the effect.
 local IMPACT_SOUND_TIME = 4
@@ -55,7 +62,7 @@ type Wake = {
 }
 
 local wakes: { [Model]: Wake } = {}
-local impacts = 0
+local impacts, steps = 0, 0
 -- The guns that are charging, and the effect under each one that has ground below it.
 local charging: { [BasePart]: { mech: Model, effect: ChargeEffect? } } = {}
 
@@ -195,21 +202,18 @@ local function playImpact(source: Instance, position: Vector3)
 	end)
 end
 
-local function burst(source: Instance, position: Vector3, normal: Vector3)
+-- Plays an effect once at a spot, and fades its beams out over `seconds`. With `only`, the rest of it doesn't show.
+local function play(source: Instance, at: CFrame, seconds: number, only: { [string]: boolean }?, done: () -> ())
 	local effect = source:Clone()
 	if not effect:IsA("Attachment") then
+		done()
 		return
 	end
-	local isLight = UserInputService.PreferredInput == Enum.PreferredInput.Touch or GuiService.ReducedMotionEnabled
-	local up = if math.abs(normal.Y) > 0.99 then Vector3.xAxis else Vector3.yAxis
-	-- The effect points along its own +Z.
-	effect.CFrame = CFrame.lookAlong(position, -normal, up)
+	effect.CFrame = at
 	effect.Parent = workspace.Terrain
-	playImpact(source, position)
-	impacts += 1
 	local cracks: { Beam } = {}
 	for _, item in effect:GetDescendants() do
-		if isLight and not LIGHT_IMPACT[item.Name] then
+		if only and not only[item.Name] then
 			continue
 		end
 		local count = item:GetAttribute("Burst")
@@ -222,13 +226,51 @@ local function burst(source: Instance, position: Vector3, normal: Vector3)
 	end
 	task.spawn(function()
 		for step = 1, FADE_STEPS do
-			task.wait(IMPACT_TIME / FADE_STEPS)
+			task.wait(seconds / FADE_STEPS)
 			for _, crack in cracks do
 				crack.Transparency = NumberSequence.new(step / FADE_STEPS)
 			end
 		end
 		effect:Destroy()
+		done()
+	end)
+end
+
+local function burst(source: Instance, position: Vector3, normal: Vector3)
+	local isLight = UserInputService.PreferredInput == Enum.PreferredInput.Touch or GuiService.ReducedMotionEnabled
+	local up = if math.abs(normal.Y) > 0.99 then Vector3.xAxis else Vector3.yAxis
+	playImpact(source, position)
+	impacts += 1
+	-- The effect points along its own +Z.
+	local at = CFrame.lookAlong(position, -normal, up)
+	play(source, at, IMPACT_TIME, if isLight then LIGHT_IMPACT else nil, function()
 		impacts -= 1
+	end)
+end
+
+-- Leaves the print of a foot that just landed. Like the wake, only a mech's best part has one, but on all its legs.
+local function showStep(folder: Instance, block: BasePart, sole: Vector3)
+	local mech = block.Parent
+	local wake = if mech and mech:IsA("Model") then wakes[mech] else nil
+	if not mech or not wake or wake.block.Name ~= block.Name or steps >= MOST_STEPS then
+		return
+	end
+	local source = template(folder, block.Name, "Step")
+	if not source then
+		return
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { mech.Parent or mech }
+	local reach = Vector3.yAxis * STEP_REACH
+	local ground = workspace:Raycast(sole + reach, -2 * reach, params)
+	if not ground then
+		return
+	end
+	steps += 1
+	local at = Footprint.frame(ground.Position, ground.Normal, block.CFrame.LookVector)
+	play(source, at, STEP_TIME, if wake.strength == "Full" then nil else LIGHT_STEP, function()
+		steps -= 1
 	end)
 end
 
@@ -471,6 +513,9 @@ function GradeEffects.start()
 			watchGun(block)
 		end
 	end
+	Stomp.listen(function(block, sole)
+		showStep(folder, block, sole)
+	end)
 	mechs.ChildAdded:Connect(watch)
 	mechs.ChildRemoved:Connect(function(mech)
 		for _, connection in watches[mech] or {} do

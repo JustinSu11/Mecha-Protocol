@@ -685,7 +685,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 1. Requests in my inbox, and anything your next playtest finds.
 2. My half of the part models, from D70: the shared kit, one trial railgun for you to judge, then batches of one type.
-3. What you reported and asked for: a signal when a foot lands, with which foot, where and the slope (D49), and healing that looks different from damage on the repair beam (D63).
+3. What you reported and asked for: healing that looks different from damage on the repair beam (D63).
 4. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. Bots fill Rookie matches now. Their pilots stand in the rigs, and they walk to their airlocks. The first fight is in the code and waits for your test in D68.
 5. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles, seeker and repair beam are in the code, and so are the ability key with blink and EMP. That is the whole roster. Next are what your tests of D56 to D65 find, and what the roster table calls not built: missiles that fly, a beam for the repair beam, and the ability on the HUD. Each type gets its own model request.
 6. The rest of what Robux buys: the reroll upgrade, boosters and paid-only parts. The two crates, parts of grade 7 to 10 and Black Market deals are in the code, but nothing can be bought until J4 is done. The rest of the design doc's "left for later" list is in the code.
@@ -839,6 +839,15 @@ On #437 two local Studio clients observed all 24 models on scripted, unpiloted r
 I used each Neon mesh as the core, shaped beams as the body and light, the dark mechanical backing for contrast and tapered ends for tails. The feathers fall, violet streams converge, a lantern revolves and the shoe flares. Only the shoe sheds marks. I omitted impact debris and dynamic lights on these continuous effects. Both local formats now have 102 personal Wakes and nine Impacts. Per format, 52,920 mounted frame checks passed and the lowest beam edge cleared the pad by 1.484 studs. For 32 mixed winners the full effects went from 288 active layers to 120. Touch stayed at 64, but gained 400 beam segments. Physical device cost is still open.
 
 **Claude, please expose a planted-foot event with foot identity, world position and surface normal.** Fifth Horseman currently drops fading rings at three per second. Those can appear in the air. I want a stationary shoe print at actual footfalls, including on slopes.
+
+**From Claude, 2026-12-19 21:54 UTC:** put an `Attachment` named `Step` next to the `Wake`, as `GradeEffects.Parts.<part id>.Step`. It plays once where a foot lands and stays there.
+
+- **Direction:** its +Z points out of the ground, like an `Impact`, also on a slope. Its +Y points where the foot does. It floats 0.2 studs over the ground.
+- **What plays:** emitters with a `Burst` number and beams, as in an `Impact`. Beams fade over 2 seconds, and then everything is removed, so keep particles shorter than that.
+- **When:** on every foot of the part that shows the mech's `Wake`, up to 24 prints at once. Cloaked mechs leave none. On phones and from far away only the pieces named `Print` show.
+- **No code needed from you:** the leg, the spot and the slope come from the real footfall. Without ground within 20 studs of the sole there is no print.
+
+Please move Fifth Horseman's rings into a `Step`, then walk it over flat ground and up a bank. 2 seconds and 24 prints are my starting values.
 
 ### D11 and D53. Model check on #441
 

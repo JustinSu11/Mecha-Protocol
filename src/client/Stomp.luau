@@ -16,6 +16,9 @@ local NEAR = 80
 -- Seconds until a thud has certainly finished.
 local THUD_TIME = 4
 
+-- Hears about every step that is close enough to show.
+local listener: ((block: BasePart, sole: Vector3) -> ())? = nil
+
 local spot: Attachment? = nil
 local dust: ParticleEmitter? = nil
 
@@ -75,8 +78,14 @@ local function thud(position: Vector3, force: number)
 	end)
 end
 
--- Call when a foot lands at `position`. `force` is 1 for a walking step, less for a shuffle and more for a landing.
-function Stomp.land(position: Vector3, force: number)
+-- Calls `run` with the leg and the place of its sole whenever a foot lands.
+function Stomp.listen(run: (block: BasePart, sole: Vector3) -> ())
+	listener = run
+end
+
+-- Call when the foot of the leg `block` lands at `position`. `force` is 1 for a walking step, less for a shuffle and more
+-- for a landing.
+function Stomp.land(position: Vector3, force: number, block: BasePart)
 	local camera = workspace.CurrentCamera
 	if not camera or (position - camera.CFrame.Position).Magnitude > FARTHEST then
 		return
@@ -85,6 +94,9 @@ function Stomp.land(position: Vector3, force: number)
 	at.WorldPosition = position
 	puffs:Emit(math.min(math.round(PUFFS * force), MOST_PUFFS))
 	thud(position, force)
+	if listener then
+		listener(block, position)
+	end
 end
 
 return Stomp

@@ -571,7 +571,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 				pace.leanSpeed += toward.Unit * Gait.kick(Gait.LEAN, heft) * force
 			end
 			if force >= SOFTEST and not isHidden then
-				Stomp.land(where, force)
+				Stomp.land(where, force, block)
 			end
 		end
 		pace.raised[block] = raised or nil
