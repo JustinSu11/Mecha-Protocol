@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Achievements = require(ReplicatedStorage.Shared.Achievements)
+local Contracts = require(ReplicatedStorage.Shared.Contracts)
 local BlackMarket = require(ReplicatedStorage.Shared.BlackMarket)
 local Crates = require(ReplicatedStorage.Shared.Crates)
 local Fusing = require(ReplicatedStorage.Shared.Fusing)
@@ -109,6 +110,13 @@ local function publish(player: Player, save: SaveRecord.Save)
 	for feat in Achievements.FEATS do
 		player:SetAttribute(`Feat{feat}`, save.feats[feat] or 0)
 	end
+	-- The contract screen shows nothing done once the day is over.
+	player:SetAttribute("ContractDay", save.daily.day)
+	for _, tier in Contracts.tiers do
+		for _, item in tier do
+			player:SetAttribute(`Contract{item.id}`, save.daily.progress[item.id] or 0)
+		end
+	end
 	player:SetAttribute("Clone", save.deaths + 1)
 	player:SetAttribute("DoomsdayWithin", CrateDrops.GUARANTEE - save.drops.dry)
 end
@@ -146,6 +154,21 @@ function PlayerData.recordFeats(player: Player, match: Achievements.Match): { st
 	local new = Achievements.claim(save)
 	publish(player, save)
 	return new
+end
+
+-- Counts a finished match toward today's contracts and gives the crates of the ones it finished. Returns their IDs.
+function PlayerData.recordContracts(player: Player, match: Achievements.Match): { string }
+	local save = saves[player]
+	if not save then
+		return {}
+	end
+	local ids: { string } = {}
+	for _, item in Contracts.count(save.daily, os.time() // Contracts.DAY, match) do
+		save.crates[item.crate] = (save.crates[item.crate] or 0) + 1
+		table.insert(ids, item.id)
+	end
+	publish(player, save)
+	return ids
 end
 
 -- Settles one leaderboard week, with a reward if the player earned one. Returns false if it was settled before.

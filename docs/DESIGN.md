@@ -740,6 +740,7 @@ Every type of part can be earned by playing, up to Cataclysm-Grade (9). The top 
 | Account levels | A fixed part at each level, shown ahead of time                                                 | XP from matches   |
 | Match rewards  | Scrap every match, plus the Scrap you looted and still hold at the end, plus a chance at a part | Nothing           |
 | Achievements   | A specific part for a feat, such as 100 ram kills                                               | Nothing           |
+| Daily contracts | A crate for each of three small jobs a day. See [Daily contracts](#daily-contracts) | Nothing |
 | Free crates | Mostly parts up to grade 6. Grade 7 and up is very rare. See [Crates](#crates) | Earned by playing. All but the Doomsday Crate can also be bought with Scrap |
 | Store | A specific part of your choice. See [Store](#store) | Scrap for grades 1 to 6, Robux for grades 7 to 10 |
 | Paid crates | Random parts of grade 8 to 12, including paid-only ones | Robux |
@@ -769,6 +770,26 @@ Every type of part can be earned by playing, up to Cataclysm-Grade (9). The top 
 - **Rarity:** every part has one of 12 grades. See [Part grades](#part-grades).
 - **Duplicates are kept,** because builds need every copy. Players can sell spares for Scrap.
 - **Basic parts are cheap.** Big builds need many plates and frames, so low-grade structure parts cost very little Scrap.
+
+### Daily contracts
+
+Three small jobs a day give players a reason to come back tomorrow. Justin agreed on 2026-12-19 to three contracts a day, with no streaks and no penalty for a missed day, and decided that they give crates, not Scrap. The details below are Claude's choices and starting values.
+
+- **Everyone gets the same three,** and new ones come at 00:00 UTC, when the [Black Market](#store) changes too.
+- **One easy, one medium and one hard.** The three of a day never count the same thing, and the days differ.
+
+| Tier | Contracts |
+| --- | --- |
+| Easy | Deal damage in 2 matches. Deal 2,000 damage |
+| Medium | Destroy 3 mechs. Deal 5,000 damage. Deal damage in 4 matches |
+| Hard | Win a match. Destroy a mech by ramming. Destroy 6 mechs |
+
+- **Each gives one Rustbox, once.** A Rustbox can't hold a part of grade 7 or higher, so those stay as rare as [Crates](#crates) wants. Justin chose the Rustbox on 2026-12-19. The crate arrives by itself at the end of the match that finishes the contract, and the match results name it.
+- These crates come on top of the ones from fights. They don't move the counter toward a guaranteed Doomsday Crate.
+- **Only matches count,** and only ones where the player dealt damage, as for achievements. Practice arenas don't count. Destroying a [bot](#bots) counts like destroying a player.
+- **Nothing carries over and nothing is lost.** Unfinished contracts go away at midnight. There is no streak, no bonus for days in a row and no reminder that a day was missed.
+- Every contract can be done with the starter kit. None needs a certain weapon or a stronger enemy.
+- **The CONTRACTS button** in the hangar opens the list, with a bar for each, the crate it gives and the time until the next three.
 
 ### Passives
 
@@ -1054,6 +1075,7 @@ Each crate holds one main part, rolled from the table, and three structure parts
 - **Every third finished fight gives a crate:** 62% Rustbox, 28% Lockbox, 8% Warden Crate, 2% Doomsday Crate.
 - **The first crate each day is at least a Lockbox.**
 - **15 fights in a week give a Warden Crate.**
+- **Each finished [daily contract](#daily-contracts) gives a Rustbox,** up to three a day.
 - **Hard achievements give a Doomsday Crate.**
 - A fight counts only if the player dealt damage, so nobody earns crates by standing still.
 - XP and Scrap boosters don't speed up crates from fights.
@@ -1077,7 +1099,7 @@ Each crate holds one main part, rolled from the table, and three structure parts
 
 **Choosing a type:** before opening a crate, the player picks weapon, movement, structure or utility, and the main part is of that type. CPUs count as structure, and joints and arms count as utility. Every kind of part within the type is just as likely.
 
-**What free players can expect from crates,** from a simulation of 4,000 players for each row. It leaves out achievements, levels, the Scrap store and crates bought with Scrap:
+**What free players can expect from crates,** from a simulation of 4,000 players for each row. It leaves out achievements, daily contracts, levels, the Scrap store and crates bought with Scrap:
 
 | Fights a day | First part of grade 7 or higher (half of players) | Got a Robux-grade part within a year | Got a Forbidden part within a year |
 | --- | --- | --- | --- |
@@ -1373,7 +1395,7 @@ The 20 MVP parts: 1 CPU, 4 structure, 5 movement (one of each type), 2 joints, 2
 
 Power brackets come right after the MVP and before the game opens to the public.
 
-Everything that was left for after the MVP is in the code too: the spectator area, the elevator, the build archive and leaderboard, achievements, the Scrap store, free crates, fusing, finishes and the Black Market with its Scrap deals. The boxes above stay open until a person has playtested each milestone in Studio.
+Everything that was left for after the MVP is in the code too: the spectator area, the elevator, the build archive and leaderboard, achievements, daily contracts, the Scrap store, free crates, fusing, finishes and the Black Market with its Scrap deals. The boxes above stay open until a person has playtested each milestone in Studio.
 
 **Still to build:** everything that costs Robux. The cards are there as placeholders, and the code for the two Robux crates for parts of grade 7 to 10 and for the Robux deals of the Black Market is ready, but none of them has a price or a product in the Creator Dashboard yet. The reroll upgrade, boosters and paid-only parts aren't built. The paid crates come last, once the free economy feels fair, and they ship with the odds screen and the restricted-player check from day one.
 

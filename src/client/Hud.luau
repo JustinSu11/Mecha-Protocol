@@ -244,11 +244,13 @@ function Hud.start()
 			return nil
 		end
 		local feats = player:GetAttribute("EarnedFeats")
+		local contracts = player:GetAttribute("EarnedContracts")
 		return {
 			scrap = number(player, "EarnedScrap"),
 			xp = number(player, "EarnedXP"),
 			crates = if crates == "" then {} else string.split(crates, " "),
 			feats = if typeof(feats) == "string" and feats ~= "" then string.split(feats, " ") else {},
+			contracts = if typeof(contracts) == "string" and contracts ~= "" then string.split(contracts, " ") else {},
 		}
 	end
 

@@ -1,6 +1,7 @@
 --!strict
 -- What a player's save looks like, and the rules for opening one safely. Only the server opens saves.
 local BuildRules = require("./BuildRules")
+local Contracts = require("./Contracts")
 local Paint = require("./Paint")
 local StarterKit = require("./StarterKit")
 
@@ -33,6 +34,8 @@ export type Save = {
 	receipts: { string },
 	-- How many Kingpin Crates in a row didn't hold a Forbidden part. See the guarantee in Crates.
 	kingpinDry: number,
+	-- How far they are with today's contracts. See Contracts.
+	daily: Contracts.Daily,
 }
 -- What the player bought from the Black Market on `day`, counted in days since 1970 UTC.
 export type Market = { day: number, bought: { [string]: number } }
@@ -47,8 +50,8 @@ export type Record = { save: Save, lock: Lock? }
 -- Version 6 added feats and achieved. Version 7 added market. Version 8 added paidWeek.
 -- Version 9 added schemes. Version 10 added deaths. Version 11 added finish to the parts of a build.
 -- Version 12 added turn to the parts of a build. Version 13 added receipts.
--- Version 14 added kingpinDry.
-local VERSION = 14
+-- Version 14 added kingpinDry. Version 15 added daily.
+local VERSION = 15
 -- Roblox only sends a purchase again until it was confirmed, so old ones can go.
 SaveRecord.MOST_RECEIPTS = 100
 -- A server that crashed never releases its lock. After this many seconds without a refresh, it no longer counts.
@@ -77,6 +80,7 @@ local function fresh(): Save
 		deaths = 0,
 		receipts = {},
 		kingpinDry = 0,
+		daily = { day = 0, progress = {} },
 	}
 end
 
@@ -121,6 +125,18 @@ local function readMarket(raw: unknown): Market?
 		return nil
 	end
 	return { day = day, bought = bought }
+end
+
+local function readDaily(raw: unknown): Contracts.Daily?
+	if type(raw) ~= "table" then
+		return nil
+	end
+	local data = raw :: { [string]: unknown }
+	local day, progress = data.day, readCounts(data.progress)
+	if type(day) ~= "number" or not isCount(day) or not progress then
+		return nil
+	end
+	return { day = day, progress = progress }
 end
 
 local function readReceipts(raw: unknown): { string }?
@@ -169,6 +185,10 @@ local function readSave(raw: unknown): Save?
 	if type(kingpinDry) ~= "number" or not isCount(kingpinDry) then
 		return nil
 	end
+	local daily: Contracts.Daily? = if version < 15 then { day = 0, progress = {} } else readDaily(data.daily)
+	if not daily then
+		return nil
+	end
 	local schemes: { Paint.Coat }? = if version < 9 then {} else Paint.readSchemes(data.schemes)
 	local receipts = if version < 13 then {} else readReceipts(data.receipts)
 	if not feats or not achieved or not market or not schemes or not receipts then
@@ -201,6 +221,7 @@ local function readSave(raw: unknown): Save?
 		deaths = deaths,
 		receipts = receipts,
 		kingpinDry = kingpinDry,
+		daily = daily,
 	}
 	for _, stored in builds :: { [unknown]: unknown } do
 		local build = BuildRules.read(stored)
