@@ -11,7 +11,7 @@ local STEPS = { { from = 250, back = 225 }, { from = 800, back = 700 } }
 -- How many pieces stay on each part besides its biggest glowing one.
 local BIGGEST = 8
 -- Two pieces this close in size, as a share, are a pair, such as the two grips of a beam.
-local TWIN = 0.01
+local TWIN = 0.001
 
 -- How many steps a mech at this distance is simplified. `now` is how it is drawn at the moment, from 0 for complete.
 function LightSkin.level(distance: number, now: number): number
