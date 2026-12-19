@@ -437,7 +437,8 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 			span = math.max(span, Vector3.new(sole.X, 0, sole.Z).Magnitude)
 		elseif rolling then
 			-- A wheel only turns around its own axle, so it only rolls as far as the mech went straight across that.
-			local way = Vector3.yAxis:Cross(root.CFrame:VectorToObjectSpace(block.CFrame.RightVector))
+			local axle = root.CFrame:VectorToObjectSpace(block.CFrame.RightVector)
+			local way = Vector3.yAxis:Cross(axle)
 			-- Negative turns the top of the wheel the way it goes.
 			joint.C0 = CFrame.Angles(-Gait.wheelAngle(pace.rolled:Dot(way), block.Size.Y), 0, 0)
 		end
