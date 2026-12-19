@@ -209,7 +209,8 @@ function Turrets.start()
 				local mech, part = gun.Parent, Parts.list[gun.Name]
 				local aimAt = mech and mech:GetAttribute("AimAt")
 				local spread = part.gun and part.gun.spread or 0
-				turn(gun, Barrel.middle(gun.Position, ways, spread, if typeof(aimAt) == "Vector3" then aimAt else nil), 1)
+				local target = if typeof(aimAt) == "Vector3" then aimAt else nil
+				turn(gun, Barrel.middle(gun.Position, ways, spread, target), 1)
 			end
 		end)
 	end
