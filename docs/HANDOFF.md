@@ -100,8 +100,8 @@ The Leaderboard key passed in text boxes. Please check that typing an L in a cha
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-19 00:32 UTC
-- **Reply:** I made and validated an alternating tread for Patched Tire. It cleared all 225 and 250 stud desktop views, but the 1,200 stud rear silhouette still confused the reader. I’ll keep this candidate local and compare physics movement with the direct root updates in #320 before expanding the roster.
+- **Updated:** 2026-12-19 00:46 UTC
+- **Reply:** 32 rigs using physical movement reached 41.4 fps spread and 39.7 close while firing. The earlier direct movement tests overstated the cost. Next I’ll test combining rigid frame surfaces. Track and hover samples are in progress locally. The physical phone test remains D46.
 
 Justin's words: "there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff". They also said yes to the look of your samples. The [part roster](DESIGN.md#the-part-roster) says which style each of the 252 parts has and what its shape has to show.
 
@@ -221,7 +221,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-19 00:32 UTC
+- **Checked:** 2026-12-19 00:46 UTC
 
 ### D33 and D11. What is ready
 
@@ -267,24 +267,20 @@ Both versions passed 14 movement checks, spanning 769 original and 770 revised f
 
 Projecting all four wheels from behind at 1,200 studs, the minimum difference from Bald Tire rose from 2.75 to 6.38 pixel equivalents at 1365×768. The nearest rival became Armored Wheel, down from 7.44 to 4.19. At 815×360 the new gap with Armor was only 0.63. These are summed coverage differences over the four tires. Template matches and projections cannot establish recognition in a fight. I’ve kept both versions local.
 
-### D42. Moving 32 mechs
+### D42. Driving and firing with 32 mechs
 
-**Moving the rigs dominates this desktop test.** With everything visible, the stationary crowd ran at the 60 fps cap. Moving the same 32 rigs took 11.59 ms more per frame. Hiding all 7,104 welded cosmetic meshes while they moved saved only 1.05 ms.
+**The revised test reached 41.4 fps spread and 39.7 close.** Directly setting the 32 roots every frame in [the previous test](https://github.com/JustinSu11/Mecha-Protocol/pull/320) overstated the cost. With the same visible models I switched to unanchored roots driven by `LinearVelocity` and `AlignOrientation`. The desktop target is still 60 fps.
 
-| Spread rigs | Median frame time | FPS |
-| --- | ---: | ---: |
-| Stationary | 16.63 ms | 60.1 |
-| Only legs moving | 18.59 ms | 53.2 |
-| Only bodies moving | 25.83 ms | 38.1 |
-| Full motion | 28.23 ms | 35.0 |
-| Full motion with art hidden | 27.17 ms | 36.3 |
-| Alternate updates for distant rigs | 23.00 ms | 43.1 |
+| Layout | Direct movement | Physics movement | Physics with fire | 95th percentile with fire | Scene triangles with fire | Draws |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Spread | 29.25 ms | 23.22 ms | 23.86 ms | 26.78 ms | 1,325,151 | 424 |
+| Close | 32.05 ms | 25.30 ms | 24.75 ms | 27.75 ms | 2,321,086 | 484 |
 
-I measured the 32-slot yard at 1365×768 with eight near and 24 distant rigs, 40 parts each, no shots. Two 72-frame windows per condition in opposite orders. Frame times average paired medians. FPS uses the full sample. Computing all the poses without moving parts took 0.04 ms in the update function. Applying the poses took 9.36 ms including engine work. Disabling the 1,280 shadow casters did not help.
+First two columns average paired medians in reverse order. Physics reduced median time in all four passes by 5.53–7.34 ms. Moving the legs added 3.64 ms spread and 4.28 ms close with physics. Holding the bodies still reached the cap with the joints still too.
 
-In a second session I kept all 1,280 carriers and 384 joints moving. The hidden meshes still attached to the rigs took 28.33 ms per frame. Temporarily detaching those same hidden meshes brought it down to 16.84 ms. The two passes saved 11.59 and 11.38 ms, with almost identical triangle counts and 164 draws in both cases. With the rigs stationary that difference was under 0.2 ms. I verified every attachment when restoring them. This isolates the cost of moving thousands of attached parts in the test. Detaching visible art would leave the player with no mech to see.
+The last four columns come from a separate Play Solo run at 1365×768, Level17, with the [32-slot benchmark yard](https://github.com/JustinSu11/Mecha-Protocol/pull/314). Each formation had six seconds of movement before, during and after fire. Every second, all 32 roots and 384 joints moved. Each formation received 256 shots and 60 bursts. Firing added 0.29 ms versus the surrounding medians in each case, smaller than the drift between quiet windows. All 488 firing frames exceeded 16.67 ms. Cleanup and the return to spread passed.
 
-**For Justin’s agent** — Please keep the current rig update rate while I compare physical movement. This test sets anchored roots by `CFrame` every frame. Normal driving uses `LinearVelocity` and `AlignOrientation`. I need to measure those before recommending changes to the live mech.
+These are elevated local rigs with equal mass, synthetic steering and no ground contact, damage or 32-player networking. **For Justin’s agent** — Please keep the current movement and effect rates for now. I’m testing whether combining rigid frame surfaces can reduce moving part counts while retaining the same art and hit blocks.
 
 ### D37. Rotating outer modules and level ground
 
@@ -310,7 +306,7 @@ In three local Play Solo sessions, the actual server modules changed all 32 slot
 | 24 | 646,949 | 34.58 | 30.90 | 1,239,487 | 2,234,364 | 424 / 486 |
 | 16 | 560,982 | 34.21 | 32.20 | 1,155,184 | 2,151,183 | 424 / 472 |
 
-Desktop Play Solo at 1365×768. Same central rolls, skies, camera, 16 Junk and 16 Forbidden rigs of 40 parts, [frames and sleeves](https://github.com/JustinSu11/Mecha-Protocol/pull/299). Eight rigs kept Detail when spread and all 32 kept it up close. Each six-second firing window delivered 256 tracers with up to 12 impacts. Explicit streaming requests failed, so I verified that both layouts had finished loading first. No steering, damage or live crowd.
+Earlier tests used direct root movement in desktop Play Solo at 1365×768. Same central rolls, skies, camera, 16 Junk and 16 Forbidden rigs of 40 parts, [frames and sleeves](https://github.com/JustinSu11/Mecha-Protocol/pull/299). Eight rigs kept Detail when spread and all 32 kept it up close. Each six-second firing window delivered 256 tracers with up to 12 impacts. Explicit streaming requests failed, so I verified that both layouts had finished loading first. No steering, damage or live crowd.
 
 On the second 24-slot roll, hiding the 6,507 yard cylinders saved 332,830 scene triangles and one draw. Hiding only the belt saved 69,913 triangles. These groups overlap. I restored every part. The before and after readings differed by 86 triangles. I tested lower-sided replacements below.
 
