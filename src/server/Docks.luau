@@ -22,9 +22,12 @@ type Bay = {
 }
 
 local bays: { [Player]: Bay } = {}
--- Docks without a player, and the ones among them that hold a bot's pilot.
+-- A dock that a bot uses: where its pilot stands, and the floor under its mech.
+export type Loan = { rig: CFrame, ground: CFrame }
+
+-- Docks without anyone, and the ones that bots use, each with what makes its bot leave.
 local free: { Dock } = {}
-local lent: { [Model]: Dock } = {}
+local lent: { [Loan]: { dock: Dock, leave: () -> () } } = {}
 local mechs: Folder
 
 local function bodyOf(character: Model?): (BasePart?, Humanoid?)
@@ -34,6 +37,15 @@ local function bodyOf(character: Model?): (BasePart?, Humanoid?)
 		return body, humanoid
 	end
 	return nil, nil
+end
+
+-- The rig markers face its cushion, and pilots have their back to it.
+local function rigOf(dock: Dock): CFrame
+	return dock.rig.CFrame * CFrame.Angles(0, math.pi, 0)
+end
+
+local function groundOf(dock: Dock): CFrame
+	return dock.spot.CFrame * CFrame.new(0, dock.spot.Size.Y / 2, 0)
 end
 
 -- Puts a new mech from the player's saved build in their dock.
@@ -47,8 +59,7 @@ local function stand(player: Player, bay: Bay)
 		return
 	end
 	local build = save.builds[save.selected]
-	local ground = bay.dock.spot.CFrame * CFrame.new(0, bay.dock.spot.Size.Y / 2, 0)
-	local mech = MechAssembly.create(build, ground)
+	local mech = MechAssembly.create(build, groundOf(bay.dock))
 	mech.Name = tostring(player.UserId)
 	mech:SetAttribute("Pilot", player.DisplayName)
 	mech:SetAttribute("Squad", Squads.of(player))
@@ -107,28 +118,23 @@ function Docks.dock(player: Player)
 	stand(player, bay)
 end
 
--- The rig markers face its cushion, and pilots have their back to it.
-local function plugInAt(dock: Dock, body: Model)
-	body:PivotTo(dock.rig.CFrame * CFrame.Angles(0, math.pi, 0))
-end
-
--- Stands a bot's pilot at the rig of a free dock. Returns whether there was one.
-function Docks.lend(pilot: Model): boolean
+-- Lends a free dock to a bot, if there is one. `leave` runs when a player needs it, and has to give it back at once.
+function Docks.lend(leave: () -> ()): Loan?
 	local dock = table.remove(free)
 	if not dock then
-		return false
+		return nil
 	end
-	lent[pilot] = dock
-	plugInAt(dock, pilot)
-	return true
+	local loan: Loan = { rig = rigOf(dock), ground = groundOf(dock) }
+	lent[loan] = { dock = dock, leave = leave }
+	return loan
 end
 
--- Frees the dock of a bot's pilot. A player may have it already.
-function Docks.takeBack(pilot: Model)
-	local dock = lent[pilot]
-	if dock then
-		lent[pilot] = nil
-		table.insert(free, dock)
+-- Safe to call twice.
+function Docks.takeBack(loan: Loan)
+	local entry = lent[loan]
+	if entry then
+		lent[loan] = nil
+		table.insert(free, entry.dock)
 	end
 end
 
@@ -137,7 +143,7 @@ function Docks.bringHome(player: Player)
 	local bay = bays[player]
 	local character = player.Character
 	if bay and character then
-		plugInAt(bay.dock, character)
+		character:PivotTo(rigOf(bay.dock))
 	end
 end
 
@@ -259,11 +265,10 @@ function Docks.start(yard: Model)
 	mechs.Parent = workspace
 
 	local function join(player: Player)
-		-- A player always comes before a bot's pilot.
-		local pilot = next(lent)
-		if #free == 0 and pilot then
-			Docks.takeBack(pilot)
-			pilot:Destroy()
+		-- A player always comes before a bot.
+		local _, entry = next(lent)
+		if #free == 0 and entry then
+			entry.leave()
 		end
 		local dock = table.remove(free)
 		if not dock then

@@ -44,10 +44,11 @@ local function countBots(players: { Player }, squads: number, airlocks: number):
 	if workspace:GetAttribute("Bracket") ~= "Rookie" or squads == 0 then
 		return 0
 	end
+	-- Players whose save is still loading don't count, and without anyone there are no bots.
 	local lowest = math.huge
 	for _, player in players do
 		local save = PlayerData.get(player)
-		lowest = math.min(lowest, if save then Levels.at(save.xp) else 1)
+		lowest = math.min(lowest, if save then Levels.at(save.xp) else math.huge)
 	end
 	return BotPlan.count(squads, Squads.count(), lowest, airlocks)
 end
@@ -108,6 +109,16 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 
 	local clock = MatchClock.new()
 	local claims: { [Model]: number } = {}
+	-- Only the levels for squads have it.
+	local spacing = yard:GetAttribute("LaneSpacing")
+	local function hangar(): BotSquads.Hangar
+		return {
+			airlocks = airlocks,
+			claims = claims,
+			size = squadSize,
+			spacing = if typeof(spacing) == "number" then spacing else 0,
+		}
+	end
 	local fighters: { [Player]: Model } = {}
 	-- The squad each fighter launched with.
 	local squadOf: { [Player]: number } = {}
@@ -160,21 +171,12 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		for player in fighters do
 			table.insert(players, player)
 		end
-		local spacing = yard:GetAttribute("LaneSpacing")
-		local bots = countBots(players, #squads, #airlocks)
-		for _, airlock in airlocks do
-			if bots == 0 then
-				break
-			elseif not riders[airlock] then
-				local together: { ArenaLaunch.Rider } = {}
-				for _, mech in
-					BotSquads.board(airlock, bots, squadSize, if typeof(spacing) == "number" then spacing else 0)
-				do
-					table.insert(together, { model = mech })
-				end
-				table.insert(squads, { airlock = airlock, riders = together })
-				bots -= 1
+		for _, squad in BotSquads.board(countBots(players, #squads, #airlocks), hangar()) do
+			local together: { ArenaLaunch.Rider } = {}
+			for _, mech in squad.mechs do
+				table.insert(together, { model = mech })
 			end
+			table.insert(squads, { airlock = squad.airlock, riders = together })
 		end
 		task.spawn(function()
 			local ok, problem = pcall(ArenaLaunch.launch, yard, squads)
@@ -329,6 +331,15 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			isReady[squad] = true
 		end
 		local bots = countBots(waiting, ready, #airlocks)
+		local shown = ready + bots
+		if collecting then
+			-- Enough bots for one more squad of players, so they are there by the time it gets ready.
+			local squads = math.min(ready + 1, Squads.count())
+			BotSquads.gather(countBots(Players:GetPlayers(), squads, #airlocks), hangar(), os.clock())
+			-- Bots alone never start a match, so the HUD doesn't count them as enough.
+			local arrived = BotSquads.arrived()
+			shown = if ready == 0 then math.min(arrived, needed - 1) else ready + math.max(bots, arrived)
+		end
 		local alive = 0
 		local scores, working, hasPlayers = tally()
 		for _ in working do
@@ -369,7 +380,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 
 		published:SetAttribute("Phase", clock.phase)
 		published:SetAttribute("TimeLeft", math.ceil(clock.timeLeft))
-		published:SetAttribute("Ready", ready + bots)
+		published:SetAttribute("Ready", shown)
 		published:SetAttribute("Needed", needed)
 		published:SetAttribute("Alive", alive)
 		for _, player in Players:GetPlayers() do

@@ -2,22 +2,17 @@
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 
-local docks = 2
-local lent: { [any]: boolean } = {}
+local docks = 0
+local function lend()
+	docks -= 1
+	return { rig = "Rig" }
+end
+local returned: { [any]: boolean } = {}
 local Docks = {
-	lend = function(pilot)
-		if docks == 0 then
-			return false
-		end
-		docks -= 1
-		lent[pilot] = true
-		return true
-	end,
-	takeBack = function(pilot)
-		if lent[pilot] then
-			lent[pilot] = nil
-			docks += 1
-		end
+	takeBack = function(loan)
+		assert(not returned[loan], "A dock came back twice")
+		returned[loan] = true
+		docks += 1
 	end,
 }
 
@@ -38,6 +33,9 @@ local function newBody()
 	end
 	function body.FindFirstChildOfClass()
 		return humanoid
+	end
+	function body.PivotTo(self, place)
+		self.place = place
 	end
 	function body.Destroy(self)
 		self.gone = true
@@ -110,13 +108,11 @@ local function seated(): number
 	return count
 end
 
-local first, second, third = { Parent = "Mechs" }, { Parent = "Mechs" }, { Parent = "Mechs" }
-BotPilots.seat(first, "Rusty Otter")
-BotPilots.seat(second, "Loud Goose")
-assert(docks == 0 and seated() == 2 and BotPilots.list()[made[1]] == first)
-assert(made[1].Name == "Rusty Otter" and made[1].humanoid.DisplayName == "Rusty Otter")
-BotPilots.seat(third, "Bent Anvil")
-assert(seated() == 2 and made[3].gone, "A pilot without a dock has to go")
+local first, second: any, any = {}, {}
+BotPilots.seat(first, "Rusty Otter", lend())
+BotPilots.seat(second, "Loud Goose", lend())
+assert(docks == -2 and seated() == 2 and BotPilots.list()[made[1]] == first)
+assert(made[1].Name == "Rusty Otter" and made[1].humanoid.DisplayName == "Rusty Otter" and made[1].place == "Rig")
 
 -- The pilot dies with the mech, and the dock is free again a little later.
 BotPilots.die(first)
@@ -124,16 +120,17 @@ assert(made[1].humanoid.Health == 0 and made[2].humanoid.Health == 100 and not m
 for _, run in later do
 	run()
 end
-assert(made[1].gone and docks == 1 and seated() == 1)
+assert(made[1].gone and docks == -1 and seated() == 1)
+BotPilots.remove(first)
 
-BotPilots.clear()
-assert(made[2].gone and docks == 2 and seated() == 0, "A pilot stayed after the match")
+BotPilots.remove(second)
+assert(made[2].gone and docks == 0 and seated() == 0, "A pilot stayed after the match")
 
--- The mech can be gone before its pilot is ready.
-local late: any = { Parent = "Mechs" }
+-- The bot can leave before its pilot has loaded.
+local late: any = {}
 whileMaking = function()
-	late.Parent = nil
+	BotPilots.remove(late)
 end
-BotPilots.seat(late, "Mad Moose")
-assert(made[4].gone and docks == 2 and seated() == 0, "A pilot came after its mech was gone")
-print("ok: bots' pilots take free docks, die with their mech and leave with it")
+BotPilots.seat(late, "Mad Moose", lend())
+assert(made[3].gone and docks == 0 and seated() == 0, "A pilot came after its bot had left")
+print("ok: bots' pilots stand in their rigs, die with their mech and give the dock back")
