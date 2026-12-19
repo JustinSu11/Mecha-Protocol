@@ -433,6 +433,7 @@ table.clear(stomps)
 run(mech, root, legs, 2, Vector3.zero, 0)
 assert(#stomps == 0 and root.bounce.Transform == CFrame.identity, "A carried mech shouldn't stomp or bounce")
 
+grounded = true
 -- A spider mech with three legs on each side, 20 studs apart. Its hips are 10 studs from the middle and 20 up.
 local arch = LegSkin.ARCH
 local archHip, archKnee = Vector3.new(arch.hip.x, arch.hip.y, 0), Vector3.new(arch.knee.x, arch.knee.y, 0)
