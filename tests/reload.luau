@@ -37,6 +37,10 @@ end
 assert(turning > 0.99 and turning <= 1, `The barrels turn at {turning} of their speed after 2 seconds`)
 assert(Reload.wind(turning, false, 1) < 0.51 and Reload.wind(turning, false, 5) == 0)
 
+-- A gun that was silent and out of view for 5 seconds starts from a stop, and one that keeps firing doesn't slow down.
+assert(Reload.wind(1, false, Reload.silence(5.012, 5.012, 0.4)) == 0)
+assert(Reload.silence(0.1, 0.19, 0.4) == 0 and Reload.silence(0.1, 3, 0.4) == 0.1)
+
 -- Overclock takes 5% off the whole time between two shots, charge included.
 assert(math.abs(Reload.time(2.5, nil, 1, true) - 2.375) < 1e-9)
 assert(math.abs(Reload.time(1, 1.5, 1, true) + 1.5 - 2.375) < 1e-9)
