@@ -278,12 +278,10 @@ function CrateScreen.start()
 			local forbiddenWithin = player:GetAttribute("ForbiddenWithin")
 			info.Text = `<font size="24"><b>{UiText.colored(string.upper(crate.name), hex)}</b></font>\n`
 				.. `<b>You have {have} to open.</b> Each one holds 1 {string.lower(choice)} part and 3 structure parts.\n`
-				.. (
-					if crate.guarantee
-						then `At least every {crate.guarantee}th {crate.name} holds a Forbidden part. `
-							.. `Yours comes within the next {forbiddenWithin or crate.guarantee}.\n`
-						else ""
-				)
+				.. (if crate.guarantee
+					then `At least every {crate.guarantee}th {crate.name} holds a Forbidden part. `
+						.. `Yours comes within the next {forbiddenWithin or crate.guarantee}.\n`
+					else "")
 				.. (
 					if isSold
 						then "Scroll down past the odds to buy one."
