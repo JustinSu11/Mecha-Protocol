@@ -73,6 +73,8 @@ for job, set in Styles.list do
 		-- A wider burst or a shell that lands sooner counts too.
 		isBetter = isBetter or (gun.splash or 0) > (base.splash or 0) or (gun.lob or 0) < (base.lob or 0)
 		isBetter = isBetter or (gun.flak or 0) > (base.flak or 0)
+		-- So do a shot that turns further and a lock that takes less time.
+		isBetter = isBetter or (gun.seek or 0) > (base.seek or 0) or (gun.charge or 0) < (base.charge or 0)
 		assert(isBetter, `{job} {style.name} is worse than the plain one`)
 	end
 end

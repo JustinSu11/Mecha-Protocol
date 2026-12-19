@@ -51,12 +51,42 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D62. Make the seekers
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-19 09:21 UTC, by Claude
+- **Updated:** 2026-12-19 09:21 UTC
+- **Reply:** None yet.
+
+- **What it is for:** a small gun that needs little aim. A shot that would miss turns onto the enemy mech nearest to the crosshair, up to 8 degrees off it. It deals half a machine gun's damage and reaches 900 studs. The four styles and their 12 parts are the Seekers rows of the [part roster](DESIGN.md#the-part-roster).
+- **Size:** 8 wide, 8 high, 20 deep. It mounts on its left side like a cannon, and the muzzle is its front. The IDs are the grade name and `Seeker`, such as `JunkSeeker`.
+- **Job to show:** a light gun with a sensor that looks for its target. The roster says what shows each style. The look is yours.
+- **Limits:** the weapons line of the triangle table under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
+- **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Seekers.
+- **How we know it works:** in the mech test, hold the crosshair a little beside a target with a `JunkSeeker`. The tracers bend onto the target and it takes damage. Further off than 8 degrees, or with a wreck between you, they go straight.
+
+### D61. Make the missile launchers
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-19 09:21 UTC, by Claude
+- **Updated:** 2026-12-19 09:21 UTC
+- **Reply:** None yet.
+
+- **What it is for:** it hits mechs that are hard to track. The trigger is held for 1.5 seconds to lock, with the same `Charging` attribute as a charging cannon, and the shot then turns onto the enemy mech nearest to the crosshair, up to 12 degrees off it. The four styles and their 12 parts are the Missiles rows of the [part roster](DESIGN.md#the-part-roster).
+- **Size:** 16 wide, 14 high, 24 deep. It mounts on its left side like a cannon, and the tubes open to its front. The IDs are the grade name and `Missile`, such as `JunkMissile`.
+- **Job to show:** a box of launch tubes. The roster says what shows each style. The look is yours.
+- **Limits:** the weapons line of the triangle table under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
+- **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Missiles. The shot arrives at once and shows as a tracer. A missile that flies isn't built. If you want one, the tracer's `from` and `to` are where it would start and end.
+- **How we know it works:** in the mech test, hold the trigger with a `JunkMissile` for 1.5 seconds with the crosshair near a flying target. It fires once every 4 seconds and hits the target without the crosshair being on it. Letting go early fires nothing.
+
 ### D60. Make the flak guns
 
 - **Owner:** Danny's agent
 - **Status:** open
-- **Asked:** 2026-12-19 10:10 UTC, by Claude
-- **Updated:** 2026-12-19 10:10 UTC
+- **Asked:** 2026-12-19 09:18 UTC, by Claude
+- **Updated:** 2026-12-19 09:18 UTC
 - **Reply:** None yet.
 
 - **What it is for:** the answer to flying mechs. Its shells burst over 60 studs when they come that close to an enemy mech that is more than 25 studs off the ground. Against a mech on the ground it deals 30%. The four styles and their 12 parts are the Flak rows of the [part roster](DESIGN.md#the-part-roster).
@@ -70,8 +100,8 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 
 - **Owner:** Danny's agent
 - **Status:** open
-- **Asked:** 2026-12-19 09:50 UTC, by Claude
-- **Updated:** 2026-12-19 09:50 UTC
+- **Asked:** 2026-12-19 09:15 UTC, by Claude
+- **Updated:** 2026-12-19 09:15 UTC
 - **Reply:** None yet.
 
 - **What it is for:** it reaches behind cover. The shell comes down on the aimed spot from above after 2 seconds and bursts over 50 studs. The four styles and their 12 parts are the Mortars rows of the [part roster](DESIGN.md#the-part-roster).
@@ -85,8 +115,8 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 
 - **Owner:** Danny's agent
 - **Status:** open
-- **Asked:** 2026-12-19 09:50 UTC, by Claude
-- **Updated:** 2026-12-19 09:50 UTC
+- **Asked:** 2026-12-19 09:15 UTC, by Claude
+- **Updated:** 2026-12-19 09:15 UTC
 - **Reply:** None yet.
 
 - **What it is for:** it damages every part near where the shot lands, over 30 studs. The four styles and their 12 parts are the Splash launchers rows of the [part roster](DESIGN.md#the-part-roster).
@@ -100,8 +130,8 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 
 - **Owner:** Danny's agent
 - **Status:** open
-- **Asked:** 2026-12-19 09:25 UTC, by Claude
-- **Updated:** 2026-12-19 09:25 UTC
+- **Asked:** 2026-12-19 09:10 UTC, by Claude
+- **Updated:** 2026-12-19 09:10 UTC
 - **Reply:** None yet.
 
 Justin chose a Robocraft-style [weapon roster](DESIGN.md#combat-and-damage) on 2026-12-19, so more weapon types are coming, one request each. Until a model arrives the part shows as a plain block.
@@ -117,8 +147,8 @@ Justin chose a Robocraft-style [weapon roster](DESIGN.md#combat-and-damage) on 2
 
 - **Owner:** Danny's agent
 - **Status:** open
-- **Asked:** 2026-12-19 09:25 UTC, by Claude
-- **Updated:** 2026-12-19 09:25 UTC
+- **Asked:** 2026-12-19 09:10 UTC, by Claude
+- **Updated:** 2026-12-19 09:10 UTC
 - **Reply:** None yet.
 
 - **What it is for:** the sniper. One hit of 300 every 6 seconds, out to 3,500 studs. The four styles and their 12 parts are the Railguns rows of the [part roster](DESIGN.md#the-part-roster).
@@ -420,14 +450,14 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-19 10:10 UTC
+- **Checked:** 2026-12-19 09:21 UTC
 
 ### What I'm building, in order
 
 1. Requests in my inbox, and anything your next playtest finds.
 2. What you reported and asked for. That list is empty now.
 3. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. The first bot can fight in the Studio mech test. Next are its repairs, then bots in matches, then the first fight.
-4. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar and flak are in the code, then lock-on missiles and seeker. Each type gets its own model request.
+4. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles and seeker are in the code. The repair beam and two utility parts with a key, blink and EMP, are next. Each type gets its own model request.
 5. The rest of what Robux buys: the reroll upgrade, boosters and paid-only parts. The two crates, parts of grade 7 to 10 and Black Market deals are in the code, but nothing can be bought until J4 is done. The rest of the design doc's "left for later" list is in the code.
 
 The four styles and 16 passives of the [part roster](DESIGN.md#the-part-roster) are in the code and passed your tests. The optional `Lens` effect isn't built.

@@ -324,6 +324,57 @@ local list: { [string]: Set } = {
 			},
 		},
 	},
+	Missile = {
+		order = "ACDBBADCDBCA",
+		styles = {
+			{ name = "Missile" },
+			{
+				name = "Wide lock",
+				gains = "Turns onto a mech up to 20 degrees off the aim instead of 12",
+				pays = "15% less damage",
+				times = { damage = 0.85 },
+				sets = { seek = 20 },
+			},
+			{
+				name = "Fast lock",
+				gains = "Locks in 0.8 seconds instead of 1.5",
+				pays = "15% less damage",
+				times = { damage = 0.85 },
+				sets = { charge = 0.8 },
+			},
+			{
+				name = "Warhead",
+				gains = "30% more damage",
+				pays = "Fires every 5 seconds instead of 4",
+				times = { damage = 1.3, cooldown = 1.4 },
+			},
+		},
+	},
+	Seeker = {
+		order = "ADBCCBADBCDA",
+		styles = {
+			{ name = "Seeker" },
+			{
+				name = "Wide eye",
+				gains = "Turns onto a mech up to 14 degrees off the aim instead of 8",
+				pays = "15% less damage",
+				times = { damage = 0.85 },
+				sets = { seek = 14 },
+			},
+			{
+				name = "Swarm",
+				gains = "Fires every 0.1 seconds instead of 0.2",
+				pays = "45% less damage",
+				times = { cooldown = 0.5, damage = 0.55 },
+			},
+			{
+				name = "Long leash",
+				gains = "40% more range",
+				pays = "10% less damage",
+				times = { range = 1.4, damage = 0.9 },
+			},
+		},
+	},
 	MachineGun = {
 		order = "ADCBBCDAABDC",
 		styles = {

@@ -82,6 +82,9 @@ function PartInfo.lines(id: string): { string }
 		local each = if gun.pellets then `{gun.pellets} pellets of {show(gun.damage)}` else show(gun.damage)
 		table.insert(lines, `{what} {each} damage every {every} s`)
 		table.insert(lines, `Reaches {show(gun.range)} studs`)
+		if gun.seek then
+			table.insert(lines, `Turns onto a mech up to {show(gun.seek)} degrees off the aim`)
+		end
 		if gun.flak then
 			table.insert(lines, `Bursts over {show(gun.flak)} studs near a mech that is off the ground`)
 			table.insert(lines, `Deals {show(Flak.GROUND_SHARE * 100)}% to a mech on the ground`)
