@@ -59,6 +59,27 @@ function BotPlan.count(ready: number, everyone: number, lowestLevel: number, air
 	return 0
 end
 
+-- The number of ready squads on the HUD: the players' and the bots that would come along, not the spare ones. While no
+-- player is ready it shows the bots that have `arrived`, but never enough for a match, because bots alone can't start one.
+function BotPlan.shown(ready: number, bots: number, arrived: number, needed: number): number
+	return if ready == 0 then math.min(arrived, needed - 1) else ready + bots
+end
+
+-- How far the door of an airlock is from the middle of its platform, in studs, with room for a mech to turn.
+BotPlan.DOOR = 168
+-- A mech that is this many seconds from the door, and faster than this many studs a second, is on its way in.
+local COMING_SECONDS, COMING_SPEED = 6, 10
+
+-- Whether a mech is heading for an airlock. Everything is counted from the middle of its platform: `x` to the side and
+-- `z` toward the hangar. `width` is how wide the platform is.
+function BotPlan.isComing(x: number, z: number, speedX: number, speedZ: number, width: number): boolean
+	if z < 0 or speedZ > -COMING_SPEED then
+		return false
+	end
+	local seconds = math.max((z - BotPlan.DOOR) / -speedZ, 0)
+	return seconds <= COMING_SECONDS and math.abs(x + speedX * seconds) <= width / 2
+end
+
 -- A name that isn't in `taken` yet. `roll` goes from 0 up to but not including 1.
 function BotPlan.name(taken: { [string]: boolean }, roll: number): string
 	local total = #FIRST * #LAST
