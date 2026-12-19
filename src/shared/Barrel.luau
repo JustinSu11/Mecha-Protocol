@@ -35,6 +35,20 @@ function Barrel.middle(at: Vector3, ways: { Vector3 }, spread: number, aimAt: Ve
 	return if aimAt and isCurrent then aimAt else at + sum
 end
 
+-- The direction a gun shows when it points along `way`, seen from the gun itself, where -Z is straight ahead. Its mech
+-- can be somewhere else on this device than on the server, so the line to a target can be past what the gun reaches.
+-- Then it stops at its limit, `reach` in degrees.
+function Barrel.shown(way: Vector3, reach: number): Vector3
+	local side = Vector3.new(way.X, way.Y, 0)
+	if math.deg(math.atan2(side.Magnitude, -way.Z)) <= reach then
+		return way
+	end
+	-- Straight behind it, every side is as close.
+	local out = if side.Magnitude < 1e-3 then Vector3.xAxis else side.Unit
+	local angle = math.rad(reach)
+	return out * math.sin(angle) - Vector3.zAxis * math.cos(angle)
+end
+
 -- Whether a shot was a punch, which has no bullet to show.
 function Barrel.isPunch(gun: BasePart?): boolean
 	local part = gun and Parts.list[gun.Name]
