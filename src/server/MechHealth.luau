@@ -36,6 +36,15 @@ local STILL_CHECK = 0.1
 
 local entries: { [Model]: Entry } = {}
 
+-- Every mech that can take damage right now.
+function MechHealth.mechs(): { Model }
+	local mechs = {}
+	for mech in entries do
+		table.insert(mechs, mech)
+	end
+	return mechs
+end
+
 -- Rounded up, so it only shows 0 once the shield is broken.
 local function showShield(mech: Model, state: Damage.State)
 	mech:SetAttribute("Shield", math.ceil(state.shield))

@@ -72,6 +72,7 @@ for job, set in Styles.list do
 		local isBetter = hit > base.damage * 1.01 or rate > base.damage / base.cooldown * 1.01 or gun.range > base.range
 		-- A wider burst or a shell that lands sooner counts too.
 		isBetter = isBetter or (gun.splash or 0) > (base.splash or 0) or (gun.lob or 0) < (base.lob or 0)
+		isBetter = isBetter or (gun.flak or 0) > (base.flak or 0)
 		assert(isBetter, `{job} {style.name} is worse than the plain one`)
 	end
 end

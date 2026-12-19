@@ -2,7 +2,7 @@
 
 Justin's words, 2026-12-19: "no pieces share the same effects otherwise it just looks cheap and like we didn't put thought into it".
 
-So each of the 168 parts of grades 7 to 12 has its own effect here, built from what the part is and what its name says. These are Claude's designs, to change when a better idea comes up while making the part. `tests/effects.luau` fails if a part is missing here or two parts have the same or nearly the same effect.
+So each of the 174 parts of grades 7 to 12 has its own effect here, built from what the part is and what its name says. These are Claude's designs, to change when a better idea comes up while making the part. `tests/effects.luau` fails if a part is missing here or two parts have the same or nearly the same effect.
 
 - **The glow** is part of the model: a mesh of its own, which no other part uses. It always shows, on every copy, also on phones.
 - **The movement** is the part's own `Wake` in `GradeEffects`. Only the best part of each mech shows it.
@@ -162,6 +162,17 @@ So each of the 168 parts of grades 7 to 12 has its own effect here, built from w
 | Sky Burial | A circle of pale feathers of light around the bore | Feathers rise straight up, slowly turning, and fade high above |
 | Hammer of Heaven | A white anvil mark on the base plate, with a hammer head hanging over the bore | The hammer head drops, rings the bore and lifts again |
 | Rain of Ruin | Thin red streaks running down every tube like rain on glass | The streaks pool at the base and seep away into dark cracks |
+
+## Flak
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| Vulture's Bane | A ring of hooked talons around the barrels, each tipped in dull green | Black feathers of smoke peel off the talons and spin away |
+| Cloudbreaker | A wedge of hard white light between the two barrels, like a gap in overcast | Mist gathers above the muzzles and gets split down its middle |
+| Meteor Shower | Four barrel mouths lit teal, each with a short frozen tail behind it | The tails stretch backward and shorten, never together |
+| Empty Sky | A pale grey ring sight with nothing in it, lit along its inner rim | The rim darkens in one spot that crawls around the circle |
+| Wingclipper | A pair of open golden shears engraved across the shell rack | The shears snap closed and drift open again |
+| Icarus | Wax-yellow drips hardened down the barrels, glowing warm from inside | Fresh drips melt off, fall a short way and harden in the air |
 
 ## Blades
 
@@ -342,3 +353,6 @@ So each of the 168 parts of grades 7 to 12 has its own effect here, built from w
 | Sky Burial | A column of pale feathers shoots up from the spot |
 | Hammer of Heaven | A white square stamp, as if struck flat, with a ringing halo |
 | Rain of Ruin | Many small red splashes around the spot, one after another |
+| Empty Sky | A dirty grey puff with a clean round gap in its middle |
+| Wingclipper | Two crossing golden cuts in the air that close like scissors |
+| Icarus | A burst of wax-yellow droplets that harden and fall as crumbs |

@@ -1,0 +1,27 @@
+--!strict
+local Flak = require("../src/shared/Flak")
+local Parts = require("../src/shared/Parts")
+
+-- A hop on a Spring doesn't make a mech a target, and a jump on reverse-joint legs or flying does.
+assert(not Flak.isAirborne(15) and not Flak.isAirborne(Flak.CLEARANCE) and Flak.isAirborne(35))
+
+-- A shell bursts where it comes closest to the mech, and flies past one that is too far to the side.
+assert(Flak.fuse(500, 40, 2500, 60) == 500 and Flak.fuse(500, 61, 2500, 60) == nil)
+-- It also bursts on one just behind a wall it hit, or just behind the gun, but not on one far behind either.
+assert(Flak.fuse(830, 10, 800, 60) == 800 and Flak.fuse(900, 10, 800, 60) == nil)
+assert(Flak.fuse(-30, 10, 800, 60) == 0 and Flak.fuse(-90, 10, 800, 60) == nil)
+
+-- Against a mech on the ground, flak is the weakest gun there is. Its burst is what makes it worth carrying.
+local flak, rivet = Parts.list.JunkFlak.gun, Parts.list.JunkMachineGun.gun
+assert(flak and rivet and flak.flak == 60)
+local grounded = flak.damage * Flak.GROUND_SHARE / flak.cooldown
+for id, part in Parts.list do
+	local gun = part.gun
+	if gun and part.grade == 1 and id ~= "JunkFlak" then
+		assert(grounded < gun.damage * (gun.pellets or 1) / gun.cooldown, `Flak beats {id} on the ground`)
+	end
+end
+assert(flak.range > rivet.range, "Flak has to reach a mech that flies high")
+local wide = Parts.list.SalvageFlak.gun
+assert(wide and wide.flak == 90)
+print("ok: flak bursts near mechs in the air and is weak on the ground")
