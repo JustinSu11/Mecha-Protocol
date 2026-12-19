@@ -100,6 +100,9 @@ local function describeThrust(build: BuildRules.Build): string?
 	if stats.fly > 0 then
 		table.insert(effects, `fly up {math.max(math.round(stats.fly), 1)}`)
 	end
+	if stats.float > 0 then
+		table.insert(effects, `hover {math.round(stats.float)} s in the air`)
+	end
 	if stats.spin ~= 0 then
 		table.insert(effects, `spin {if stats.spin < 0 then "clockwise" else "counterclockwise"}`)
 	end

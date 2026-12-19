@@ -162,7 +162,8 @@ function BuildEdit.mirrorSnap(build: BuildRules.Build, spots: { MechLayout.Spot 
 end
 
 -- How to turn a part on the mirrored snap so it looks like the mirror image of the first one. A part can't be
--- flipped inside out, so one side has to give: its front and back match first, then its top and bottom.
+-- flipped inside out, so one side has to give: its front and back match first, then its top and bottom. Legs on the
+-- side of a mech are the other way around, or the twin would stand on its head.
 function BuildEdit.mirrorTurn(
 	build: BuildRules.Build,
 	spots: { MechLayout.Spot },
@@ -172,10 +173,12 @@ function BuildEdit.mirrorTurn(
 	twin: Snap
 ): number
 	local first = MechLayout.spotFor(build, spots, id, at.parent, at.snap, turn)
+	local part = Parts.list[id]
+	local upFirst = part.kind == "Movement" and part.mount ~= "Top"
 	local best, bestScore = 0, -math.huge
 	for turns = 0, 3 do
 		local spot = MechLayout.spotFor(build, spots, id, twin.parent, twin.snap, turns)
-		local score = 4 * dot(spot.back, mirrored(first.back))
+		local score = (if upFirst then 1 else 4) * dot(spot.back, mirrored(first.back))
 			+ 2 * dot(spot.up, mirrored(first.up))
 			+ dot(spot.right, mirrored(first.right))
 		if score > bestScore then

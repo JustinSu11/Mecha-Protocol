@@ -144,4 +144,39 @@ local unbalanced = MechStats.of(springs, { true, true, true, false })
 local plain = table.clone(springs)
 plain[4] = { id = "JunkBeam", parent = 1, snap = 4 }
 assert(math.abs(springy.turnRate / MechStats.of(plain).turnRate - 1.1) < 1e-6 and unbalanced.turnRate > 0)
+-- Reverse-joint legs jump highest, and lower with other movement parts or too much weight.
+local function onLegs(left: string, right: string, load: number?): MechStats.Stats
+	local legged: BuildRules.Build = {
+		{ id = "JunkCpu" },
+		{ id = "JunkBeam", parent = 1, snap = 2 },
+		{ id = left, parent = 2, snap = 1 },
+		{ id = right, parent = 2, snap = 2 },
+	}
+	for _ = 1, load or 0 do
+		table.insert(legged, { id = "JunkRamPlate", parent = 1, snap = 5 })
+	end
+	return MechStats.of(legged)
+end
+local function high(stats: MechStats.Stats): number
+	return stats.jump ^ 2 / (2 * 196.2)
+end
+local hopper = onLegs("JunkReverseLeg", "JunkReverseLeg")
+assert(math.abs(high(hopper) - 35) < 1e-6 and hopper.fly == 0 and hopper.float == 0)
+assert(math.abs(high(onLegs("RiotReverseLeg", "RiotReverseLeg")) - 49) < 1e-6, "A Leaper jumps 40% higher")
+assert(math.abs(high(onLegs("JunkReverseLeg", "JunkLeg")) - 17.5) < 1e-6, "Half the legs jump half as high")
+assert(high(onLegs("JunkReverseLeg", "JunkReverseLeg", 6)) < 30, "A heavy mech jumps lower")
+assert(onLegs("JunkLeg", "JunkLeg").jump == 0 and onLegs("JunkTrack", "JunkTrack").jump == 0)
+
+-- Quadruped legs hover after a jump and hold their ground, as long as they are at least half of what carries the mech.
+local function standing(...: string): MechStats.Stats
+	local stand: BuildRules.Build = { { id = "JunkCpu" } }
+	for index, id in { ... } do
+		table.insert(stand, { id = id, parent = 1, snap = index + 1 })
+	end
+	return MechStats.of(stand)
+end
+local quads = standing("JunkQuadLeg", "JunkQuadLeg", "JunkQuadLeg", "JunkQuadLeg")
+assert(quads.float == 4 and quads.hold == 1.25 and quads.jump > 0 and quads.jump < hopper.jump)
+assert(standing("StreetQuadLeg", "StreetQuadLeg").float == 8, "A Floater hovers twice as long")
+assert(standing("JunkQuadLeg", "JunkLeg").float == 4 and standing("JunkQuadLeg", "JunkLeg", "JunkLeg").float == 0)
 print("ok: drift, anchor, thrusters, spinning, speed, weight, turning, lost movement parts and the load test mech")

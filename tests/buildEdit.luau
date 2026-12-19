@@ -109,6 +109,15 @@ end
 local noRoom = BuildEdit.plan(full, MechLayout.place(full), "JunkPlate", BuildEdit.freeSnaps(full)[1], 0, false, plenty)
 assert(noRoom[1].blocked == "A mech can have at most 40 parts")
 
+-- A leg on the side of a mech gets a twin that stands the same way up.
+for _, id in { "JunkSpiderLeg", "JunkQuadLeg" } do
+	local steps = BuildEdit.plan(core, MechLayout.place(core), id, { parent = 1, snap = 3 }, 0, true, plenty)
+	local legged = BuildEdit.commit(core, id, steps)
+	local layout = MechLayout.place(legged)
+	assert(#legged == 3 and layout[2].up.y == 1 and layout[3].up.y == 1, `A mirrored {id} stands on its head`)
+	assert(layout[2].position.x == -layout[3].position.x and layout[2].position.y == layout[3].position.y)
+end
+
 -- Thousands of mirrored edits: whenever the other side has a matching snap, the two new parts are mirror images
 -- of each other, and they come off together again.
 local mirroredBuild = core

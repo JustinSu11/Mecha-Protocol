@@ -22,6 +22,8 @@ local LOOK_AHEAD = 6
 local ACCELERATION = 150
 -- How well a flying mech holds its course, like one on hover pads.
 local AIR_HOLD = 0.4
+-- A mech that hovers on its legs slowly rises, so it doesn't sink while the engine catches its weight.
+local FLOAT_RISE = 1
 local LIFT_SPEED = 60
 -- How quickly a mech settles at the right height.
 local LIFT_GAIN = 15
@@ -34,6 +36,8 @@ local spins: { [Model]: number } = {}
 local jumped: { [Model]: boolean } = {}
 -- Mechs on the way up from a jump.
 local rising: { [Model]: boolean } = {}
+-- For how many seconds each mech has hovered on its legs since it last stood on the ground.
+local floated: { [Model]: number } = {}
 
 -- Where each mech last stood, how high the ground was there, and how steep the way up has been.
 type Trail = { position: Vector3, ground: number, slope: number }
@@ -112,6 +116,20 @@ local function jumpStep(mech: Model, root: BasePart, grounded: boolean, boosting
 	return rising[mech] == true
 end
 
+-- Whether the mech's legs keep it in the air now. It gets its time back by landing.
+local function floatStep(mech: Model, isOnGround: boolean, seconds: number, boosting: boolean): boolean
+	if isOnGround then
+		floated[mech] = nil
+		return false
+	end
+	local used = floated[mech] or 0
+	if not boosting or used >= number(mech, "Float") then
+		return false
+	end
+	floated[mech] = used + seconds
+	return true
+end
+
 -- The share of its speed a mech keeps on the ground it is climbing.
 local function climbStep(mech: Model, root: BasePart, below: number?): number
 	if not below then
@@ -135,6 +153,7 @@ function MechDrive.forget(mech: Model)
 	spins[mech] = nil
 	jumped[mech] = nil
 	rising[mech] = nil
+	floated[mech] = nil
 	trails[mech] = nil
 end
 
@@ -167,6 +186,10 @@ function MechDrive.step(mech: Model, direction: Vector3, seconds: number, boosti
 	local push = root.AssemblyMass * ACCELERATION * number(mech, "Hold") / number(mech, "Heft") ^ 2
 	local goingUp = jumpStep(mech, root, ground ~= nil, boosting)
 	local rise = if boosting then number(mech, "Fly") else 0
+	-- The way up from a jump doesn't count against the time it can hover. Thrusters that lift it go first.
+	if rise == 0 and not goingUp and floatStep(mech, ground ~= nil, seconds, boosting) then
+		rise = FLOAT_RISE
+	end
 	if ground and not goingUp and rise == 0 then
 		local lift = math.clamp((height - ground) * LIFT_GAIN, -LIFT_SPEED, LIFT_SPEED)
 		move.VectorVelocity = Vector3.new(velocity.X, lift, velocity.Z)

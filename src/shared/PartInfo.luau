@@ -51,6 +51,15 @@ function PartInfo.lines(id: string): { string }
 	if part.climb then
 		table.insert(lines, `Keeps {show(part.climb * 100)}% of its speed on steep heaps`)
 	end
+	if part.jump then
+		table.insert(lines, `The boost key jumps up to {show(part.jump)} studs high`)
+	end
+	if part.float then
+		table.insert(lines, `Hold boost in the air to hover for {show(part.float)} s`)
+	end
+	if part.firm then
+		table.insert(lines, `Pushed around {show(100 - 100 / part.firm)}% less`)
+	end
 	if part.hover then
 		table.insert(lines, "Glides over the ground, so the mech drifts and spins freely")
 	end

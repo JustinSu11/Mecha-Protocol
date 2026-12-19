@@ -3,12 +3,59 @@
 -- Looks only: the solid block that gets hit stays in one piece.
 local LegSkin = {}
 
-LegSkin.JOBS = { Leg = true, SpiderLeg = true } :: { [string]: boolean }
+LegSkin.JOBS = { Leg = true, SpiderLeg = true, ReverseLeg = true, QuadLeg = true } :: { [string]: boolean }
 
--- The bones of a spider leg, in studs from the middle of its block: out from the body and up. It goes up from the hip on
--- the side of the mech, over a high knee, and down to one sharp tip far outside. Every spider leg model is made
--- standing like this.
-LegSkin.ARCH = { hip = { x = -15, y = 0 }, knee = { x = 3, y = 14 }, tip = { x = 13, y = -20 } }
+type Point = { x: number, y: number, z: number }
+-- The joints of a leg that stands bent, in studs from the middle of its block: right, up and back. Every model of that
+-- type is made standing like this. The knee always bends toward `pole`. Without an ankle, the tip is part of the shin.
+-- `step` is how long its steps are, as a share of a plain leg's as tall as this one, and `width` is how wide its foot is.
+export type Shape = {
+	hip: Point,
+	knee: Point,
+	ankle: Point?,
+	tip: Point,
+	pole: Point,
+	step: number,
+	width: number,
+}
+
+local function point(x: number, y: number, z: number): Point
+	return { x = x, y = y, z = z }
+end
+
+-- A plain leg stands straight, so it isn't in here.
+LegSkin.SHAPES = {
+	-- Goes up from the hip on the side of the mech, over a high knee, and down to one sharp tip far outside.
+	-- Longer steps would cross the next leg.
+	SpiderLeg = {
+		hip = point(-15, 0, 0),
+		knee = point(3, 14, 0),
+		tip = point(13, -20, 0),
+		pole = point(0, 1, 0),
+		step = 0.6,
+		width = 12,
+	},
+	-- Its knee points backward, like a bird's leg.
+	ReverseLeg = {
+		hip = point(0, 25, 0),
+		knee = point(0, 3, 8),
+		ankle = point(0, -17, -4),
+		tip = point(0, -25, 0),
+		pole = point(0, 0, 1),
+		step = 1,
+		width = 12,
+	},
+	-- A thick thigh that goes out almost level from the side of the mech, then a shin like a column on a broad foot.
+	QuadLeg = {
+		hip = point(-13, 11, 0),
+		knee = point(2, 15, 0),
+		ankle = point(7, -14, 0),
+		tip = point(7, -22, 0),
+		pole = point(0, 1, 0),
+		step = 0.6,
+		width = 12,
+	},
+} :: { [string]: Shape }
 
 -- Where the cuts go, as shares of the leg's height above its sole. A model can set its own with the number
 -- attributes `Knee` and `Ankle`.
@@ -16,20 +63,22 @@ local KNEE, ANKLE = 0.5, 0.14
 -- The size of the hidden part that carries a shin or a foot, in studs.
 local CARRIER = 0.05
 
-type Point = { x: number, y: number }
-
 -- How far a point is from the straight line between two joints.
-local function away(x: number, y: number, from: Point, to: Point): number
-	local alongX, alongY = to.x - from.x, to.y - from.y
-	local done = ((x - from.x) * alongX + (y - from.y) * alongY) / (alongX * alongX + alongY * alongY)
+local function away(at: Point, from: Point, to: Point): number
+	local x, y, z = to.x - from.x, to.y - from.y, to.z - from.z
+	local done = ((at.x - from.x) * x + (at.y - from.y) * y + (at.z - from.z) * z) / (x * x + y * y + z * z)
 	done = math.clamp(done, 0, 1)
-	return math.sqrt((x - from.x - alongX * done) ^ 2 + (y - from.y - alongY * done) ^ 2)
+	return math.sqrt((at.x - from.x - x * done) ^ 2 + (at.y - from.y - y * done) ^ 2 + (at.z - from.z - z * done) ^ 2)
 end
 
--- Whether a piece of a spider leg with its middle at this point bends with the shin. If not, it is part of the thigh.
-function LegSkin.onShin(x: number, y: number): boolean
-	local arch = LegSkin.ARCH
-	return away(x, y, arch.knee, arch.tip) < away(x, y, arch.hip, arch.knee)
+-- Which part of a bent leg a piece with its middle at this point belongs to.
+function LegSkin.pieceAt(shape: Shape, x: number, y: number, z: number): "Thigh" | "Shin" | "Foot"
+	local at = point(x, y, z)
+	if shape.ankle and y < shape.ankle.y then
+		return "Foot"
+	end
+	local isShin = away(at, shape.knee, shape.ankle or shape.tip) < away(at, shape.hip, shape.knee)
+	return if isShin then "Shin" else "Thigh"
 end
 
 local function share(skin: Model, name: string, usual: number): number
@@ -59,18 +108,24 @@ end
 
 -- `root` is the part of the model that is joined to the block. Call this before the block goes into the world.
 -- Walk bends the leg by turning the `SkinJoint`, `Knee` and `Ankle` joints of the block. The block's `Knee` and
--- `Ankle` attributes say how high above its middle the cuts are, in studs. A spider leg is cut at the knee of `ARCH`
--- instead, and its tip is part of the shin.
-function LegSkin.split(block: BasePart, skin: Model, root: BasePart, isSpider: boolean)
+-- `Ankle` attributes say how high above its middle the cuts are, in studs. `job` is the leg's type. One with a shape in
+-- `SHAPES` is cut at the joints of that shape instead.
+function LegSkin.split(block: BasePart, skin: Model, root: BasePart, job: string)
+	local shape: Shape? = LegSkin.SHAPES[job]
 	local height = block.Size.Y
 	local knee = (share(skin, "Knee", KNEE) - 0.5) * height
 	local ankle = math.min((share(skin, "Ankle", ANKLE) - 0.5) * height, knee)
+	if shape then
+		knee = shape.knee.y
+		ankle = if shape.ankle then shape.ankle.y else ankle
+	end
 	local thigh: { BasePart }, shin: { BasePart }, foot: { BasePart } = {}, {}, {}
 	for _, item in skin:GetDescendants() do
 		if item:IsA("BasePart") and item ~= root then
 			local at = root.CFrame:PointToObjectSpace(item.Position)
-			if isSpider then
-				table.insert(if LegSkin.onShin(at.X, at.Y) then shin else thigh, item)
+			if shape then
+				local piece = LegSkin.pieceAt(shape, at.X, at.Y, at.Z)
+				table.insert(if piece == "Foot" then foot elseif piece == "Shin" then shin else thigh, item)
 			else
 				table.insert(if at.Y < ankle then foot elseif at.Y < knee then shin else thigh, item)
 			end
@@ -99,7 +154,7 @@ function LegSkin.split(block: BasePart, skin: Model, root: BasePart, isSpider: b
 	end
 	hold(root, thigh)
 	hold(carrier(block, root, "Shin", "Knee"), shin)
-	block:SetAttribute("Knee", if isSpider then LegSkin.ARCH.knee.y else knee)
+	block:SetAttribute("Knee", knee)
 	if #foot > 0 then
 		hold(carrier(block, root, "Foot", "Ankle"), foot)
 		block:SetAttribute("Ankle", ankle)
