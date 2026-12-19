@@ -106,9 +106,9 @@ function Spectator.start()
 				MechCamera.release()
 			end
 		end
-		local pilot = if mech then Players:GetPlayerByUserId(tonumber(mech.Name) or 0) else nil
+		local pilot = mech and mech:GetAttribute("Pilot")
 		-- A long name gets cut off at the end, so what the button does comes first.
-		name.Text = `LEAVE ({if pilot then `WATCHING {string.upper(pilot.DisplayName)}` else "WAITING FOR A FIGHT"})`
+		name.Text = `LEAVE ({if typeof(pilot) == "string" then `WATCHING {string.upper(pilot)}` else "WAITING FOR A FIGHT"})`
 		Ui.tint(name, if pilot then "Hot" else "Plain")
 		task.wait(REFRESH_EVERY)
 	end

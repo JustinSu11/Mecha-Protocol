@@ -349,11 +349,12 @@ Bots are mechs driven by the server. They fill matches so that new players don't
 - **Bots look like players.** Justin, 2026-12-19: "They should look like players like how fortnite does it." A bot has a pilot in a rig, a name, a painted mech and a squad like anyone else. Nothing on screen marks it as a bot.
 - **Only in the Rookie bracket.** Higher brackets have human players only.
 - **Fewer bots as a player levels up.** The share of bots in a match follows the lowest account level among the human players in it. Starting values: up to three quarters of the squads are bots while that level is under 5, up to half under 10, up to a quarter under 15, and none from level 15.
-- **Bots count as ready squads,** so a Rookie match starts when the break ends even if only one human squad is ready. Bots never take a place a human squad wants.
+- **Bots count as ready squads,** so a Rookie match starts when the break ends even if only one human squad is ready. The shares above come first: in Solo, players of level 5 to 9 need two ready squads, and players of level 10 to 14 need three. Bots don't shorten the break. Bots never take a place a human squad wants.
 - **Three settings decide how hard a bot is:** how far its aim is off, how long it takes to react, and how often it stops to repair. Bots in one match differ a little, so they don't all play alike.
 - **A bot never gets more health or damage than its build gives.** It follows every rule a player follows, so losing to one is fair.
 - **Bots drive saved builds** that Claude makes with the builder, 10 to 20 for a start, at Rookie Power and from parts a new player could own. Later the [build archive](#build-archive) can supply more.
 - **Bots don't adjust to one player during a fight.** A bot that eases off a losing player was considered and left out.
+- **The match ends once no player is left in it,** so nobody waits while bots fight on (Claude's choice).
 - The server drives every bot. Bots use no chat, own nothing and are never saved.
 
 **Roblox's rules.** Roblox's [Community Standards](https://about.roblox.com/community-standards) have no rule about computer-driven characters that look like players (checked 2026-12-19). The nearest rules forbid "misleading content" and "impersonating individuals". To stay clear of both:
@@ -371,7 +372,7 @@ Bots are mechs driven by the server. They fill matches so that new players don't
 
 **When:** the first fight and bots come after Power brackets, because bots belong to the Rookie bracket.
 
-**In the code so far:** a bot that finds an enemy, walks up to it, circles it and shoots. When nobody is in sight, it picks up Scrap nearby and stands still to repair. The three settings above are in, and so are ten painted builds from Junk-Grade parts in `src/server/BotBuilds.luau`. It only runs in the Studio mech test. Names, pilots, filling matches and the first fight aren't built yet.
+**In the code so far:** bots fill Rookie matches with a name, a squad and one of ten painted builds in `src/server/BotBuilds.luau`. They walk up to enemies, circle and shoot them, pick up Scrap and repair, with the three settings above. Two things still give them away: they only appear in their airlock at the launch, and nobody sits in a rig for them. Those and the first fight aren't built yet.
 
 ## Pilots and mechs
 

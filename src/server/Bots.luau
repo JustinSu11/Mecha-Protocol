@@ -141,7 +141,8 @@ local function think(mech: Model, bot: Bot, now: number)
 	local position = root.Position
 	local distances: { [Model]: number } = {}
 	for _, other in bot.targets() do
-		if other ~= mech and other.PrimaryPart then
+		-- Players can't see a cloaked mech either.
+		if other ~= mech and other.PrimaryPart and other:GetAttribute("Cloaked") ~= true then
 			distances[other] = (other.PrimaryPart.Position - position).Magnitude
 		end
 	end

@@ -5,7 +5,8 @@ local Clock = {}
 
 export type Phase = "Break" | "Waiting" | "Countdown" | "Launch" | "Fight" | "End"
 export type State = { phase: Phase, timeLeft: number, waited: number, contested: boolean }
-export type Counts = { all: number, ready: number, needed: number, alive: number, launched: boolean }
+-- `all` and `ready` count the squads of players. `bots` are the squads of bots that would join the ready ones.
+export type Counts = { all: number, ready: number, bots: number?, needed: number, alive: number, launched: boolean }
 
 -- Seconds.
 local SHORTEST_BREAK = 10
@@ -45,7 +46,7 @@ end
 
 -- Moves the clock on and returns the new phase if it changed.
 function Clock.step(state: State, seconds: number, counts: Counts): Phase?
-	local enough = counts.ready >= counts.needed
+	local enough = counts.ready + (counts.bots or 0) >= counts.needed
 	local left = state.timeLeft - seconds
 	if state.phase == "Break" then
 		state.waited += seconds

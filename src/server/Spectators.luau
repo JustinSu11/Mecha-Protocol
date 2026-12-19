@@ -2,7 +2,6 @@
 -- Lets players on foot watch the live match from the seats in the hangar.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Docks = require(script.Parent.Docks)
 local WatchList = require(script.Parent.WatchList)
 
 local Spectators = {}
@@ -18,10 +17,10 @@ local headsets: { [Player]: Model } = {}
 local function show(player: Player, step: number)
 	local fighting: { string } = {}
 	local roots: { [string]: BasePart } = {}
-	for _, other in Players:GetPlayers() do
-		local mech = Docks.piloted(other)
-		local root = mech and mech.PrimaryPart
-		if mech and root and mech:GetAttribute("InMatch") == true and mech:GetAttribute("Armed") == true then
+	local mechs = workspace:FindFirstChild("Mechs")
+	for _, mech in if mechs then mechs:GetChildren() else {} do
+		local root = if mech:IsA("Model") then mech.PrimaryPart else nil
+		if root and mech:GetAttribute("InMatch") == true and mech:GetAttribute("Armed") == true then
 			table.insert(fighting, mech.Name)
 			roots[mech.Name] = root
 		end

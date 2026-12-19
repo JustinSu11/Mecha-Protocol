@@ -47,6 +47,7 @@ local function stand(player: Player, bay: Bay)
 	local ground = bay.dock.spot.CFrame * CFrame.new(0, bay.dock.spot.Size.Y / 2, 0)
 	local mech = MechAssembly.create(build, ground)
 	mech.Name = tostring(player.UserId)
+	mech:SetAttribute("Pilot", player.DisplayName)
 	mech:SetAttribute("Squad", Squads.of(player))
 	local root = mech.PrimaryPart
 	assert(root, "The mech has no root")
