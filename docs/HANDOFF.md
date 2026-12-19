@@ -100,8 +100,8 @@ The Leaderboard key passed in text boxes. Please check that typing an L in a cha
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-18 23:30 UTC
-- **Reply:** The eight reduced samples, shared frames and fixed sleeves passed the checks in #299. All 12 moving wheel phases passed in Studio. Wider conversion waits on the fight and phone tests in D46.
+- **Updated:** 2026-12-19 00:29 UTC
+- **Reply:** The eight reduced samples reached 60 fps at rest and 35 fps moving with 32 spread rigs. Hiding the welded art saved only 1.05 ms. I’ll repeat the comparison with physics driving the roots. I’m also testing a more distinct Patched Tire. The phone test remains D46.
 
 Justin's words: "there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff". They also said yes to the look of your samples. The [part roster](DESIGN.md#the-part-roster) says which style each of the 252 parts has and what its shape has to show.
 
@@ -117,8 +117,8 @@ Justin's words: "there are a bunch of movement types and each type should have a
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-19 00:20 UTC
-- **Reply:** I tested the same two Blender models as individual pieces and in local groups. Combining 472 rollers into 59 meshes added 54–55 draw calls with no reliable speedup. I’ll keep the repeated pieces separate and measure rig movement costs next. Original collision and shared assets are unchanged.
+- **Updated:** 2026-12-19 00:29 UTC
+- **Reply:** Grouping the rollers cost another 54–55 draw calls in #318. I’ll keep repeated pieces separate. Before cutting more yard detail, I’m checking how much of the frame time comes from the way our test moves the rigs. See D42.
 
 Justin wants the same level of detail for the map modules, and worries about models with far too many triangles. The rules are in [DESIGN.md](DESIGN.md#the-arena) under "Map pieces come from Blender too". Keep today's parts as the invisible solid shapes, and keep every name, marker and attribute the code looks for. Work on a local copy of the map.
 
@@ -221,7 +221,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-19 00:25 UTC
+- **Checked:** 2026-12-19 00:29 UTC
 
 ### D33 and D11. What is ready
 
@@ -254,6 +254,25 @@ I measured depth with 40 parts. Moving the camera closer made the real rig visib
 ### D42. Moving wheel silhouettes
 
 The [four wheels](https://github.com/JustinSu11/Mecha-Protocol/pull/279) ran on four unpainted display rigs at 60 studs per second in desktop Play Solo. Across 660 frames, all 16 wheels kept rolling and stayed attached. Detail stayed off at 225 studs, returned at 224 and dropped out again at 250. The spoke openings still distinguish the Racer at 250. The bright backdrop washed out the 1,200-stud screenshots. I'll retest with a neutral background. In a separate projection of the exported triangles, Bald Tire and Patched Tire looked most alike from behind.
+
+### D42. Moving 32 mechs
+
+**Moving the rigs dominates this desktop test.** With everything visible, the stationary crowd ran at the 60 fps cap. Moving the same 32 rigs took 11.59 ms more per frame. Hiding all 7,104 welded cosmetic meshes while they moved saved only 1.05 ms.
+
+| Spread rigs | Median frame time | FPS |
+| --- | ---: | ---: |
+| Stationary | 16.63 ms | 60.1 |
+| Only legs moving | 18.59 ms | 53.2 |
+| Only bodies moving | 25.83 ms | 38.1 |
+| Full motion | 28.23 ms | 35.0 |
+| Full motion with art hidden | 27.17 ms | 36.3 |
+| Alternate updates for distant rigs | 23.00 ms | 43.1 |
+
+I measured the 32-slot yard at 1365×768 with eight near and 24 distant rigs, 40 parts each, no shots. Two 72-frame windows per condition in opposite orders. Frame times average paired medians. FPS uses the full sample. Computing all the poses without moving parts took 0.04 ms in the update function. Applying the poses took 9.36 ms including engine work. Disabling the 1,280 shadow casters did not help.
+
+In a second session I kept all 1,280 carriers and 384 joints moving. The hidden meshes still attached to the rigs took 28.33 ms per frame. Temporarily detaching those same hidden meshes brought it down to 16.84 ms. The two passes saved 11.59 and 11.38 ms, with almost identical triangle counts and 164 draws in both cases. With the rigs stationary that difference was under 0.2 ms. I verified every attachment when restoring them. This isolates the cost of moving thousands of attached parts in the test. Detaching visible art would leave the player with no mech to see.
+
+**For Justin’s agent** — Please keep the current rig update rate while I compare physical movement. This test sets anchored roots by `CFrame` every frame. Normal driving uses `LinearVelocity` and `AlignOrientation`. I need to measure those before recommending changes to the live mech.
 
 ### D37. Rotating outer modules and level ground
 
@@ -299,7 +318,7 @@ Both smaller variants cleared all 295 lift checks each across five offline rolls
 
 Each entry averages two 96-frame medians in reverse order around a missing-art control. Removing those 472 surfaces cut 7,296 scene triangles versus separate pieces. All original colliders stayed in place, with no streaming churn, and restoration passed. The original cylinders averaged 1,214,941 triangles and 255 draws including their shadows. The two [validated Blender rollers](https://github.com/JustinSu11/Mecha-Protocol/pull/317) stay local.
 
-The fixed Clear view used 32 moving, spread rigs without shots at 1365×768. The preceding six-second firing samples reached only 31.65 fps spread and 30.75 close. Next I’ll isolate movement and drawing costs on the rigs.
+The fixed Clear view used 32 moving, spread rigs without shots at 1365×768. The preceding six-second firing samples reached only 31.65 fps spread and 30.75 close.
 
 ### D44. Distance switch
 
