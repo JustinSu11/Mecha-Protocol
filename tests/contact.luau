@@ -33,6 +33,13 @@ local second = Contact.between(glancing, SIZE, long, SIZE)
 assert((first - Vector3.new(68, 0, -2)).Magnitude < 0.1, `The edge touches at {first}`)
 assert((first - second).Magnitude < 1e-3, "The order of the two blocks changed where they touch")
 
+-- Another corner is close by here, but only one edge really touches.
+local turned = CFrame.Angles(0, math.rad(-175), 0)
+local edge = turned + (Vector3.new(68, 0, -2) - turned * Vector3.new(2, 0, -22))
+for _, at in { Contact.between(long, SIZE, edge, SIZE), Contact.between(edge, SIZE, long, SIZE) } do
+	assert((at - Vector3.new(68, 0, -2)).Magnitude < 0.1, `A corner close by moved the hit to {at}`)
+end
+
 -- Two blades that cross have no corner there.
 local crossing = CFrame.new(60, 11, 0) * CFrame.Angles(math.rad(90), 0, 0)
 local cross = Contact.between(blade, SIZE, crossing, SIZE)
