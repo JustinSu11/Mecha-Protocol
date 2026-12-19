@@ -15,6 +15,8 @@ export type Kind = "Cpu" | "Structure" | "Movement" | "Joint" | "Arm" | "Weapon"
 -- With `pellets`, every shot is that many hits of `damage` each, up to `spread` degrees off the aim.
 -- With a `splash`, a shot also damages every part within that many studs of where it lands.
 -- With `flak`, it bursts over that many studs as soon as it comes that close to a mech that is off the ground.
+-- With `seek`, a shot that would miss turns onto the enemy mech nearest to the aim, up to that many degrees off it.
+-- With `mend`, it harms nothing: `damage` is the health it gives back to the squadmate it hits.
 -- With a `lob`, it comes down on the aimed spot from above, that many seconds after it was fired.
 export type Gun = {
 	damage: number,
@@ -27,6 +29,8 @@ export type Gun = {
 	splash: number?,
 	lob: number?,
 	flak: number?,
+	seek: number?,
+	mend: boolean?,
 }
 -- How a leg with wheels in its foot moves while it skates. The numbers mean the same as the ones it has for walking.
 export type Skate = { speed: number, hold: number, climb: number }
@@ -414,6 +418,42 @@ local list: { [string]: Part } = {
 		mount = "Left",
 		snaps = {},
 	},
+	JunkMissile = {
+		name = "Roman Candle",
+		kind = "Weapon",
+		grade = 1,
+		power = 100,
+		health = 180,
+		weight = 25,
+		size = { 16, 14, 24 },
+		gun = { damage = 140, cooldown = 2.5, range = 2200, charge = 1.5, seek = 12 },
+		mount = "Left",
+		snaps = {},
+	},
+	JunkSeeker = {
+		name = "Mosquito",
+		kind = "Weapon",
+		grade = 1,
+		power = 80,
+		health = 160,
+		weight = 12,
+		size = { 8, 8, 20 },
+		gun = { damage = 6, cooldown = 0.2, range = 900, seek = 8 },
+		mount = "Left",
+		snaps = {},
+	},
+	JunkRepairBeam = {
+		name = "Duct Tape",
+		kind = "Utility",
+		grade = 1,
+		power = 80,
+		health = 160,
+		weight = 15,
+		size = { 8, 8, 20 },
+		gun = { damage = 8, cooldown = 0.2, range = 600, mend = true },
+		mount = "Left",
+		snaps = {},
+	},
 	JunkThruster = {
 		name = "Water Heater",
 		kind = "Utility",
@@ -493,12 +533,13 @@ local function improve(junk: Part, grade: number, name: string, style: Styles.St
 		gun.damage *= strength * (times.damage or 1)
 		gun.range = math.round(gun.range * (times.range or 1))
 		-- A gun that charges fires as often as one that doesn't, because the charge is part of its reload.
-		gun.charge = sets.charge
+		gun.charge = sets.charge or junk.gun.charge
 		gun.spread = sets.spread or gun.spread
 		gun.splash = sets.splash or gun.splash
 		gun.lob = sets.lob or gun.lob
 		gun.flak = sets.flak or gun.flak
-		gun.cooldown = gun.cooldown * (times.cooldown or 1) - (sets.charge or 0)
+		gun.seek = sets.seek or gun.seek
+		gun.cooldown = gun.cooldown * (times.cooldown or 1) + (junk.gun.charge or 0) - (gun.charge or 0)
 		part.gun = gun
 	end
 	return part

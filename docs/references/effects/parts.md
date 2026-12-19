@@ -2,7 +2,7 @@
 
 Justin's words, 2026-12-19: "no pieces share the same effects otherwise it just looks cheap and like we didn't put thought into it".
 
-So each of the 174 parts of grades 7 to 12 has its own effect here, built from what the part is and what its name says. These are Claude's designs, to change when a better idea comes up while making the part. `tests/effects.luau` fails if a part is missing here or two parts have the same or nearly the same effect.
+So each of the 192 parts of grades 7 to 12 has its own effect here, built from what the part is and what its name says. These are Claude's designs, to change when a better idea comes up while making the part. `tests/effects.luau` fails if a part is missing here or two parts have the same or nearly the same effect.
 
 - **The glow** is part of the model: a mesh of its own, which no other part uses. It always shows, on every copy, also on phones.
 - **The movement** is the part's own `Wake` in `GradeEffects`. Only the best part of each mech shows it.
@@ -173,6 +173,39 @@ So each of the 174 parts of grades 7 to 12 has its own effect here, built from w
 | Empty Sky | A pale grey ring sight with nothing in it, lit along its inner rim | The rim darkens in one spot that crawls around the circle |
 | Wingclipper | A pair of open golden shears engraved across the shell rack | The shears snap closed and drift open again |
 | Icarus | Wax-yellow drips hardened down the barrels, glowing warm from inside | Fresh drips melt off, fall a short way and harden in the air |
+
+## Missiles
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| Ultimatum | A black scroll case bolted on top with a blood-red wax ribbon glowing through its seam | The case cracks open a finger wide, red spills out, and it shuts |
+| Stormchaser | Blue-white radar sweeps drawn on a round glass plate | A bright wedge circles the plate and leaves a fading trail |
+| Doomsayer | An open mouth cut into the tube cover, orange deep in its throat | Smoke drifts out of the mouth in slow words that fall apart |
+| No Escape | A cage of thin green laser bars around the dish | The bars slide closer together and spring back |
+| Seraph's Arrow | Six narrow wings of white gold folded along the tubes | The wings unfold one pair after another and fold again |
+| Inevitable | A plain grey hourglass set in the box, with sand that glows as it falls | The hourglass turns over by itself whenever it runs out |
+
+## Seekers
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| Bounty Hunter | A wanted poster burned into the side plate, its outline still smoldering | Small sparks crawl along the poster's edges like a slow fuse |
+| Long Shadow | A dark streak along the barrel, edged in thin amber | The streak stretches past the muzzle and pulls back |
+| Plague of Locusts | A big lens packed with tiny yellow-green facets | Motes hop off the lens, circle once and land on it again |
+| Carrion Swarm | Rust-red cells of a honeycomb, some of them dark | Dots of red light wander from cell to cell like flies |
+| All-Seeing | One wide-open eye of pale gold on the antenna base, with a square pupil | The pupil widens and narrows and looks around |
+| Fate | A single die of milk-white crystal sunk into the breech, its pips lit violet | The die rolls over inside its socket and always shows the same face |
+
+## Repair beams
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| Lifeline | A braided cord of soft green light coiled along the rod | The cord uncoils toward the nozzle and reels back in |
+| Heart of the Mountain | A rough crystal in the emitter that beats deep rose | With each beat a faint shell of light leaves the crystal and fades |
+| Phoenix Thread | A filament the color of embers strung through the rod, ash-grey at its ends | The grey ends catch fire and burn bright toward the middle |
+| Last Rites | A small lantern with a steady blue-white wick hanging under the coil | The lantern sways, and its light draws a slow arc |
+| Miracle | Clear water held in the round tank, lit from below | A drop rises upward from the surface and hangs there |
+| Lazarus | Bandage-like strips of dim linen-white wrapped around the coil | A strip unwinds, reaches out like a hand and wraps back on |
 
 ## Blades
 
@@ -356,3 +389,12 @@ So each of the 174 parts of grades 7 to 12 has its own effect here, built from w
 | Empty Sky | A dirty grey puff with a clean round gap in its middle |
 | Wingclipper | Two crossing golden cuts in the air that close like scissors |
 | Icarus | A burst of wax-yellow droplets that harden and fall as crumbs |
+| No Escape | Green bars snap shut around the spot and shatter |
+| Seraph's Arrow | A white gold wing shape flares open on the surface and folds away |
+| Inevitable | A little heap of glowing sand that runs out through nothing |
+| Carrion Swarm | Red dots land around the spot and crawl off |
+| All-Seeing | A square pupil opens where it struck, stares for a moment and shuts |
+| Fate | Violet pips appear on the surface in a neat square and wink out |
+| Last Rites | A blue-white wick flame stands on the mended part for a breath |
+| Miracle | A drop of lit water runs upward along the seam it closes |
+| Lazarus | Linen-white strips wrap the mended part and sink into it |

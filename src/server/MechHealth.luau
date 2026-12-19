@@ -160,6 +160,31 @@ function MechHealth.condition(mech: Model): number
 	return if entry then Repair.condition(entry.state) else 0
 end
 
+-- A repair beam hit `target`. It gives health back to a squadmate's mech for free, and does nothing to anyone else.
+function MechHealth.mend(target: Instance, amount: number, healer: Model)
+	local mech = target.Parent
+	local entry = if mech and mech:IsA("Model") then entries[mech] else nil
+	if not mech or not mech:IsA("Model") or not entry or mech == healer or mech:GetAttribute("Armed") ~= true then
+		return
+	end
+	local squad = mech:GetAttribute("Squad")
+	if squad == nil or squad ~= healer:GetAttribute("Squad") then
+		return
+	end
+	if mech:GetAttribute("Practice") ~= healer:GetAttribute("Practice") then
+		return
+	end
+	local state = entry.state
+	local joined = Repair.mend(state, amount)
+	if #joined > 0 then
+		local spots = MechLayout.place(state.build)
+		for _, index in joined do
+			entry.blocks[index] = MechAssembly.attach(mech, state.build, index, spots[index])
+		end
+	end
+	refresh(mech, state)
+end
+
 -- Whether the mech took damage after `time`, as given by os.clock.
 function MechHealth.hitSince(mech: Model, time: number): boolean
 	local entry = entries[mech]

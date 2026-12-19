@@ -1,6 +1,7 @@
 --!strict
 -- Fires a mech's ranged weapons. The server picks what is hit; a player only says where they aim.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Aim = require(ReplicatedStorage.Shared.Aim)
 local Barrel = require(ReplicatedStorage.Shared.Barrel)
 local Charge = require(ReplicatedStorage.Shared.Charge)
 local Flak = require(ReplicatedStorage.Shared.Flak)
@@ -55,15 +56,41 @@ local function isAirborne(mech: Model): boolean
 	return workspace:Raycast(frame.Position, Vector3.yAxis * -reach, params) == nil
 end
 
--- Where a flak shell bursts on its way down `path`: next to the first enemy mech in the air that it comes close to.
-local function fuse(mech: Model, from: Vector3, path: Vector3, radius: number): Vector3?
-	local way, first = path.Unit, nil
+-- The mechs that `mech` can damage.
+local function enemiesOf(mech: Model): { Model }
+	local enemies = {}
 	for _, other in MechHealth.mechs() do
 		local squad = other:GetAttribute("Squad")
 		local isEnemy = other ~= mech and (squad == nil or squad ~= mech:GetAttribute("Squad"))
-		if not isEnemy or other:GetAttribute("Practice") ~= mech:GetAttribute("Practice") then
-			continue
+		if isEnemy and other:GetAttribute("Practice") == mech:GetAttribute("Practice") then
+			table.insert(enemies, other)
 		end
+	end
+	return enemies
+end
+
+-- Turns a shot onto the enemy mech nearest to the aim, if one is within `degrees` of it, in reach and in sight.
+local function seek(mech: Model, from: Vector3, path: Vector3, degrees: number, params: RaycastParams): RaycastResult?
+	local best = -1
+	local bestHit: RaycastResult? = nil
+	for _, other in enemiesOf(mech) do
+		local to = other:GetBoundingBox().Position - from
+		local straightness = to.Unit:Dot(path.Unit)
+		if to.Magnitude <= path.Magnitude and straightness > best and Aim.within(straightness, degrees) then
+			-- Something in the way, or a part of another mech, breaks it.
+			local hit = workspace:Raycast(from, to.Unit * path.Magnitude, params)
+			if hit and hit.Instance.Parent == other then
+				best, bestHit = straightness, hit
+			end
+		end
+	end
+	return bestHit
+end
+
+-- Where a flak shell bursts on its way down `path`: next to the first enemy mech in the air that it comes close to.
+local function fuse(mech: Model, from: Vector3, path: Vector3, radius: number): Vector3?
+	local way, first = path.Unit, nil
+	for _, other in enemiesOf(mech) do
 		local frame, size = other:GetBoundingBox()
 		local along = (frame.Position - from):Dot(way)
 		local spot = from + way * math.clamp(along, 0, path.Magnitude)
@@ -229,8 +256,16 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 		for _ = 1, gun.pellets or 1 do
 			local path = if gun.spread then scatter(ray, gun.spread) else ray
 			local hit = if gun.pellets then workspace:Raycast(from, path, params) else result
+			-- A shot that is already on a mech stays on the part the player aimed at.
+			if gun.seek and not (hit and hit.Instance:GetAttribute("Index")) then
+				hit = seek(mech, from, path, gun.seek, params) or hit
+			end
 			local to = if hit then hit.Position else muzzle + path
-			if gun.lob and gun.splash then
+			if gun.mend then
+				if hit then
+					MechHealth.mend(hit.Instance, damage, mech)
+				end
+			elseif gun.lob and gun.splash then
 				-- It flies over whatever is in the way, to the aimed spot or as far as it reaches.
 				to = from + path.Unit * math.min(path.Magnitude, (target - from).Magnitude)
 				task.delay(gun.lob, land, mech, to, gun.splash, damage)
