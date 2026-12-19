@@ -108,7 +108,8 @@ function Spectator.start()
 		end
 		local pilot = mech and mech:GetAttribute("Pilot")
 		-- A long name gets cut off at the end, so what the button does comes first.
-		name.Text = `LEAVE ({if typeof(pilot) == "string" then `WATCHING {string.upper(pilot)}` else "WAITING FOR A FIGHT"})`
+		name.Text =
+			`LEAVE ({if typeof(pilot) == "string" then `WATCHING {string.upper(pilot)}` else "WAITING FOR A FIGHT"})`
 		Ui.tint(name, if pilot then "Hot" else "Plain")
 		task.wait(REFRESH_EVERY)
 	end

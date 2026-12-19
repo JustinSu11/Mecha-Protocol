@@ -35,13 +35,7 @@ function Fights.begin(mech: Model)
 end
 
 -- `destroyed` is the full Power of the target, if this hit destroyed it.
-function Fights.record(
-	attacker: Model,
-	target: Model,
-	dealt: number,
-	means: Achievements.Means,
-	destroyed: number?
-)
+function Fights.record(attacker: Model, target: Model, dealt: number, means: Achievements.Means, destroyed: number?)
 	local fight = fights[attacker]
 	if not fight then
 		return
