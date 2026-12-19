@@ -156,7 +156,8 @@ local function think(mech: Model, bot: Bot, now: number)
 	if not sees and now >= bot.noLootUntil then
 		goal = Scavenging.nearest(position, LOOT_REACH) or goal
 	end
-	if rest(mech, bot, root, sees, now) or not goal then
+	local isResting = rest(mech, bot, root, sees, now)
+	if not goal or isResting then
 		bot.direction, bot.facing = Vector3.zero, nil
 		bot.movedFrom, bot.movedAt = position, now
 		holdFire(mech, bot)
