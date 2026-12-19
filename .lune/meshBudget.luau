@@ -96,7 +96,8 @@ function MeshBudget.check(path: string, report: Report): { string }
 	local problems = table.clone(report.problems)
 	local limit = MeshBudget.limit(path)
 	if not limit then
-		table.insert(problems, "belongs in parts/<part ID>.glb map/<small, medium or large>/<name>.glb or effects/<effect>.glb")
+		local places = "parts/<part ID>.glb, map/<small, medium or large>/<name>.glb or effects/<effect>.glb"
+		table.insert(problems, `belongs in {places}`)
 		return problems
 	end
 	if report.meshes > limit then
