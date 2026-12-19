@@ -75,6 +75,50 @@ for _ = 1, 200 do
 	end
 	assert(rich == 4, "Only the middle holds more Scrap")
 end
+
+-- The pinwheel of the Solo arena, from docs/maps/pinwheel-layout.md. Its slots don't lie evenly around the middle.
+local PINWHEEL = {
+	{ -1440, -2000 },
+	{ -1840, -1200 },
+	{ -2240, -400 },
+	{ -240, -2400 },
+	{ -640, -1600 },
+	{ -1040, -800 },
+	{ -1440, 0 },
+	{ -1840, 800 },
+	{ 560, -2000 },
+	{ 160, -1200 },
+	{ -240, -400 },
+	{ -640, 400 },
+	{ -1040, 1200 },
+	{ -1440, 2000 },
+	{ 1360, -1600 },
+	{ 960, -800 },
+	{ 560, 0 },
+	{ 160, 800 },
+	{ -240, 1600 },
+	{ -640, 2400 },
+	{ 2160, -1200 },
+	{ 1760, -400 },
+	{ 1360, 400 },
+	{ 960, 1200 },
+	{ 560, 2000 },
+	{ 2560, 0 },
+	{ 2160, 800 },
+	{ 1760, 1600 },
+}
+local pinwheel: { Plan.Place } = {}
+for at, spot in PINWHEEL do
+	pinwheel[at] = { x = spot[1], z = spot[2] }
+end
+local doubled = {}
+for at, slot in Plan.nextLayout(expanded, { "Day", "Night" }, {}, nil, 800, pinwheel).slots do
+	if slot.scrapWeight == 2 then
+		table.insert(doubled, at)
+	end
+end
+assert(table.concat(doubled, " ") == "11 12 17 18", `The wrong slots hold more Scrap: {table.concat(doubled, " ")}`)
+
 -- With as many modules as slots, every module shows up once, also when the last one left was there before.
 local exact: { Plan.Place } = {}
 for at = 1, 24 do
