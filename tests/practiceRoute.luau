@@ -39,7 +39,7 @@ for dock = 1, 32 do
 		assert(walked < 14000, `Dock {dock} never gets there`)
 		local radius = Vector3.new(at.X, 0, at.Z).Magnitude
 		local place = arena:PointToObjectSpace(at)
-		hasReachedRing = hasReachedRing or radius < RING + 60
+		hasReachedRing = hasReachedRing or radius < RING + 61
 		if hasReachedRing and place.Z > -1063 and math.abs(place.X) < 1000 then
 			assert(offHallway(at) <= 51, `Dock {dock} cuts a corner by {offHallway(at)} studs`)
 		elseif hasReachedRing then
