@@ -281,7 +281,8 @@ local function openCells(field: Field): ({ boolean }, { number })
 				height - ground[index - N],
 				height - ground[index + N]
 			)
-			if drop >= HARD then
+			-- Walls outside the arena hide nobody in it.
+			if drop >= HARD and inArena(ix, iz) then
 				table.insert(cover, index)
 			end
 			if drop > MAX_STEP then
@@ -455,6 +456,19 @@ local function check(field: Field, pads: { { x: number, z: number } }, seed: num
 			break
 		end
 	end
+	if start == 0 then
+		-- No ground at height 0, as in a yard that rolls everywhere: the lowest open spot near the middle.
+		local lowest = math.huge
+		for z = -600, 600, CELL do
+			for x = -600, 600, CELL do
+				local index = cellOf(x, z) :: number
+				if open[index] and field.ground[index] < lowest then
+					start, lowest = index, field.ground[index]
+				end
+			end
+		end
+	end
+	assert(start > 0, "No open ground near the middle of the arena")
 	local fromStart = travel(field, open, { start })
 	local walkable: { number } = {}
 	local openCount, highest = 0, 0
@@ -500,8 +514,7 @@ local function check(field: Field, pads: { { x: number, z: number } }, seed: num
 			while at < half * 2 do
 				local run = clearRun(field, x + dx * at, z + dz * at, dx, dz, 69, half * 2 - at)
 				if run > longest then
-					longest, longestAt =
-						run, { math.round(x + dx * at), math.round(z + dz * at), math.round(math.deg(angle)) }
+					longest, longestAt = run, { math.round(x + dx * at), math.round(z + dz * at), math.deg(angle) }
 				end
 				most = math.max(most, run)
 				at += run + CELL
@@ -587,7 +600,10 @@ local function printReport(name: string, report: Report)
 		)} at ({report.coverMaxAt[1]}, {report.coverMaxAt[2]}), {percent(report.coverFar)} of the ground over 300`
 	)
 	print(
-		`  Longest clear shot at 69 studs up: {report.longest} studs, from ({report.longestAt[1]}, {report.longestAt[2]}) at {report.longestAt[3]} degrees`
+		`  Longest clear shot at 69 studs up: {report.longest} studs, from ({report.longestAt[1]}, {report.longestAt[2]}) at {string.format(
+			"%.4f",
+			report.longestAt[3]
+		)} degrees`
 	)
 	print(`  Swept lines with a clear shot over 2,000 studs (cannon range): {percent(report.longLines)}`)
 	print(

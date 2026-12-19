@@ -6,6 +6,26 @@ export type Choice = { module: string, turns: number, x: number, z: number, scra
 export type Place = { x: number, z: number }
 export type Layout = { sky: string, slots: { Choice } }
 
+-- How many slots hold twice as much Scrap.
+local RICH = 4
+
+-- The slots closest to the middle. Two that are just as close go by their number.
+local function middleSlots(places: { Place }): { [number]: boolean }
+	local order: { number } = {}
+	for i in places do
+		order[i] = i
+	end
+	table.sort(order, function(a, b)
+		local one, other = places[a].x ^ 2 + places[a].z ^ 2, places[b].x ^ 2 + places[b].z ^ 2
+		return if one == other then a < b else one < other
+	end)
+	local rich: { [number]: boolean } = {}
+	for at = 1, math.min(RICH, #order) do
+		rich[order[at]] = true
+	end
+	return rich
+end
+
 local function choose(names: { string }, last: string?, uses: { [string]: number }): string
 	local options = {}
 	local fewest = math.huge
@@ -55,6 +75,7 @@ function Plan.nextLayout(
 	assert(#modules >= 2 and #skies >= 2, "The yard needs multiple modules and skies")
 	assert(slotSize > 0 and slotSize < math.huge, "Expected a positive slot width")
 	assert(#places > 0, "The arena has no slots")
+	local rich = middleSlots(places)
 	local slots: { Choice } = {}
 	local used: { [string]: number } = {}
 	for i, place in places do
@@ -76,8 +97,7 @@ function Plan.nextLayout(
 			turns = math.random(0, 3),
 			x = place.x,
 			z = place.z,
-			-- The four slots around the middle hold twice as much Scrap.
-			scrapWeight = if math.abs(place.x) < slotSize and math.abs(place.z) < slotSize then 2 else 1,
+			scrapWeight = if rich[i] then 2 else 1,
 		}
 	end
 	return { sky = choose(skies, lastSky, {}), slots = slots }
