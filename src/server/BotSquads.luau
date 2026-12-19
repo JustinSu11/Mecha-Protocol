@@ -12,6 +12,7 @@ local Bots = require(script.Parent.Bots)
 local Collisions = require(script.Parent.Collisions)
 local Docks = require(script.Parent.Docks)
 local Fights = require(script.Parent.Fights)
+local Leaving = require(script.Parent.Leaving)
 local MechAssembly = require(script.Parent.MechAssembly)
 local MechHealth = require(script.Parent.MechHealth)
 
@@ -169,7 +170,7 @@ local function disband(squad: Squad)
 	end
 	for _, member in squad.members do
 		BotWalk.stop(member.mech)
-		member.mech:Destroy()
+		Leaving.remove(member.mech)
 		BotPilots.remove(member.mech)
 	end
 end

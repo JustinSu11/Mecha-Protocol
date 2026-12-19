@@ -1,10 +1,13 @@
 --!strict
--- Hides cloaked mechs on this player's device. Players can still faintly see their own.
+-- Hides cloaked mechs on this player's device. Players can still faintly see their own. Mechs that leave fade out.
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 
 local Cloaks = {}
 
 local OWN = 0.7
+-- How long a mech that leaves takes to fade, in seconds.
+local LEAVE_TIME = 0.25
 
 local function setHidden(item: Instance, hidden: number)
 	if item:IsA("BasePart") or item:IsA("Decal") then
@@ -44,6 +47,14 @@ function Cloaks.start()
 	for _, mech in mechs:GetChildren() do
 		watch(mech)
 	end
+	local leaving = assert(workspace:WaitForChild("Leaving", math.huge))
+	leaving.ChildAdded:Connect(function(copy)
+		local gone = 0
+		while gone < 1 and copy.Parent do
+			gone = math.min(gone + RunService.PreRender:Wait() / LEAVE_TIME, 1)
+			Cloaks.fade(copy, gone)
+		end
+	end)
 end
 
 return Cloaks
