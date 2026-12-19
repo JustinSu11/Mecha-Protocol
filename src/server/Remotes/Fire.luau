@@ -3,6 +3,7 @@
 -- The server owns the cooldowns, the hits and the damage.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Barrel = require(ReplicatedStorage.Shared.Barrel)
 local Weapons = require(script.Parent.Parent.Weapons)
 
 local Fire = {}
@@ -13,13 +14,22 @@ local FARTHEST = 1e5
 -- Roblox drops an unreliable message that is too big, so a mech with many guns sends several.
 local SHOTS_PER_MESSAGE = 10
 
+local shown = Instance.new("UnreliableRemoteEvent")
+shown.Name = "Shots"
+
+-- Shows shots on every device.
+function Fire.show(shots: { Barrel.Shot })
+	for first = 1, #shots, SHOTS_PER_MESSAGE do
+		local final = math.min(first + SHOTS_PER_MESSAGE - 1, #shots)
+		shown:FireAllClients(table.move(shots, first, final, 1, {}))
+	end
+end
+
 -- `mechOf` says which mech a player is piloting, so nobody can fire someone else's.
 function Fire.start(mechOf: (Player) -> Model?)
 	local ask = Instance.new("RemoteEvent")
 	ask.Name = "Fire"
 	ask.Parent = ReplicatedStorage
-	local shown = Instance.new("UnreliableRemoteEvent")
-	shown.Name = "Shots"
 	shown.Parent = ReplicatedStorage
 
 	local last: { [Player]: number } = {}
@@ -55,11 +65,7 @@ function Fire.start(mechOf: (Player) -> Model?)
 			return
 		end
 		holding[player] = true
-		local shots = Weapons.fire(mech, target, press)
-		for first = 1, #shots, SHOTS_PER_MESSAGE do
-			local final = math.min(first + SHOTS_PER_MESSAGE - 1, #shots)
-			shown:FireAllClients(table.move(shots, first, final, 1, {}))
-		end
+		Fire.show(Weapons.fire(mech, target, press))
 	end)
 end
 

@@ -51,6 +51,22 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D55. Fight the first bots
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-19 08:23 UTC, by Claude
+- **Updated:** 2026-12-19 08:23 UTC
+- **Reply:** None yet.
+
+Bots are mechs that the server drives. They will fill Rookie matches and be the target of a new player's first fight. Do this in a local copy, not in the shared place, and after the sync in D33.
+
+1. On Workspace, set `MechTest` to 0 and `BotTest` to 3, then press Play. You drive your own mech in the arena against three bots in starter mechs. `Bot1` is the easiest and `Bot3` the hardest. A destroyed bot comes back after 3 seconds.
+2. Watch one bot for two minutes. It should walk up to the nearest mech, circle it and shoot, and back out when it is stuck on something.
+3. Let each one shoot at you. `Bot1` should miss a lot, and `Bot3` should be a real fight.
+
+Please tell me where they get stuck for more than 5 seconds, whether their shots show up, whether `Bot1` is easy enough for somebody's first fight, and any error in the output. Remove both attributes afterward.
+
 ### D54. Make new models with the Design Spec Method
 
 - **Owner:** Danny's agent
@@ -327,13 +343,14 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-19 07:39 UTC
+- **Checked:** 2026-12-19 08:23 UTC
 
 ### What I'm building, in order
 
 1. Requests in my inbox, and anything your next playtest finds.
 2. What you reported and asked for. That list is empty now.
-3. The rest of what Robux buys: the reroll upgrade, boosters and paid-only parts. The two crates, parts of grade 7 to 10 and Black Market deals are in the code, but nothing can be bought until J4 is done. The rest of the design doc's "left for later" list is in the code.
+3. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. The first bot can fight in the Studio mech test. Next are its repairs, then bots in matches, then the first fight.
+4. The rest of what Robux buys: the reroll upgrade, boosters and paid-only parts. The two crates, parts of grade 7 to 10 and Black Market deals are in the code, but nothing can be bought until J4 is done. The rest of the design doc's "left for later" list is in the code.
 
 The four styles and 16 passives of the [part roster](DESIGN.md#the-part-roster) are in the code and passed your tests. The optional `Lens` effect isn't built.
 
