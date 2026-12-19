@@ -116,7 +116,14 @@ end
 local function startRotor(block: BasePart)
 	local rotor = rotors[block]
 	if rotor then
-		rotor.shotAt = os.clock()
+		-- They slowed down while the gun was silent, also if nobody saw it.
+		local now = os.clock()
+		local silence = Reload.silence(now - rotor.turnedAt, now - rotor.shotAt, STILL_FIRING)
+		if silence > 0 then
+			rotor.speed = Reload.wind(rotor.speed, false, silence)
+			rotor.turnedAt = now
+		end
+		rotor.shotAt = now
 	elseif block:FindFirstChild("Rotor") then
 		local leaving = block.Destroying:Once(function()
 			rotors[block] = nil
