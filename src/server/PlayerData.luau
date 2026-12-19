@@ -186,6 +186,19 @@ function PlayerData.payWeek(player: Player, week: number, reward: WeeklyRewards.
 	return true
 end
 
+-- Ends the first fight for good, with a free Rustbox if the player finished it. Safe to call twice.
+function PlayerData.finishFirstFight(player: Player, won: boolean)
+	local save = saves[player]
+	if not save or save.firstFightDone then
+		return
+	end
+	save.firstFightDone = true
+	if won then
+		save.crates.Rustbox = (save.crates.Rustbox or 0) + 1
+		publish(player, save)
+	end
+end
+
 -- Maps each part that no saved build needs to how many the player could give up.
 function PlayerData.spares(player: Player): { [string]: number }
 	local found: { [string]: number } = {}

@@ -7,7 +7,8 @@ local MechHealth = require(script.Parent.MechHealth)
 local Scavenging = {}
 
 type Pile = { amount: number, model: Model }
-type Purse = { scrap: number, position: Vector3, repairingSince: number? }
+-- Lent Scrap is only for repairs: the mech doesn't drop it or pick up more.
+type Purse = { scrap: number, position: Vector3, repairingSince: number?, isLent: boolean }
 
 local CHECK_EVERY = 0.1
 -- How close a mech has to get to a pile, measured along the ground.
@@ -64,14 +65,14 @@ local function update(mech: Model, purse: Purse, seconds: number)
 	if not mech.Parent or not root then
 		-- Destroyed: what it held is left for anyone to take.
 		purses[mech] = nil
-		if purse.scrap >= 1 then
+		if purse.scrap >= 1 and not purse.isLent then
 			drop(purse.position, math.floor(purse.scrap))
 		end
 		return
 	end
 	purse.position = root.Position
 	for pile in piles do
-		if flat(pile.model:GetPivot().Position - root.Position) < REACH then
+		if not purse.isLent and flat(pile.model:GetPivot().Position - root.Position) < REACH then
 			piles[pile] = nil
 			pile.model:Destroy()
 			purse.scrap += pile.amount
@@ -102,8 +103,25 @@ end
 
 -- Gives a mech a purse, so it can pick up Scrap and repair.
 function Scavenging.add(mech: Model, scrap: number)
-	purses[mech] = { scrap = scrap, position = mech:GetPivot().Position, repairingSince = nil }
+	purses[mech] = { scrap = scrap, position = mech:GetPivot().Position, repairingSince = nil, isLent = false }
 	mech:SetAttribute("Scrap", scrap)
+end
+
+-- Lets a mech without a purse repair outside of a match. Safe to call again and again.
+function Scavenging.lend(mech: Model, scrap: number)
+	if not purses[mech] then
+		purses[mech] = { scrap = scrap, position = mech:GetPivot().Position, repairingSince = nil, isLent = true }
+	end
+end
+
+-- Ends what `lend` started.
+function Scavenging.takeBack(mech: Model)
+	local purse = purses[mech]
+	if purse and purse.isLent then
+		setRepairing(mech, purse, nil)
+		purses[mech] = nil
+		mech:SetAttribute("Scrap", nil)
+	end
 end
 
 -- Where the nearest pile is, if there is one within `reach` studs along the ground.

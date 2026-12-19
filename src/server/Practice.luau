@@ -70,6 +70,20 @@ function Practice.limit(mech: Model, from: Vector3, path: Vector3): Vector3?
 	return path * Bounds.shareInside(placeIn(zone, from), Bounds.along(list(path), axesOf(zone)), list(zone.Size))
 end
 
+-- The practice arena nearest to a position: the box that fills it, and its name.
+function Practice.nearest(position: Vector3): (BasePart, string)
+	local best: BasePart? = nil
+	local bestName, least = "", math.huge
+	for name, zone in zones do
+		local distance = (zone.Position - position).Magnitude
+		if distance < least then
+			best, bestName, least = zone, name, distance
+		end
+	end
+	assert(best, "The map has no practice arena")
+	return best, bestName
+end
+
 -- `mechOf` says which mech a player is piloting.
 function Practice.start(yard: Model, mechOf: (Player) -> Model?)
 	local ring = yard:FindFirstChild("HangarRing")

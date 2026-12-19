@@ -56,13 +56,18 @@ assert(
 	hired and hired.save.daily.day == 20441 and hired.save.daily.progress.Kills3 == 2,
 	"A contract lost its progress"
 )
+assert(not hired.save.firstFightDone, "A new player has no first fight")
+record.save.firstFightDone = true
+local _, veteran = SaveRecord.open(stored(record), "A", 1000)
+assert(veteran and veteran.save.firstFightDone, "The free Rustbox could be given twice")
 local old = stored(record.save) :: { [string]: unknown }
 old.version, old.scrap, old.xp, old.level = 1, nil, nil, nil
 old.crates, old.drops = nil, nil
 old.feats, old.achieved, old.market, old.paidWeek = nil, nil, nil, nil
 old.schemes, old.deaths, old.receipts, old.kingpinDry, old.daily = nil, nil, nil, nil, nil
+old.firstFightDone = nil
 local oldStatus, upgraded = SaveRecord.open({ save = old }, "A", 1000)
-assert(oldStatus == "ok" and upgraded and upgraded.save.version == 15 and upgraded.save.owned.JunkLeg == 50)
+assert(oldStatus == "ok" and upgraded and upgraded.save.version == 16 and upgraded.save.owned.JunkLeg == 50)
 assert(upgraded.save.scrap == 0 and upgraded.save.xp == 0 and upgraded.save.level == 1)
 assert(next(upgraded.save.crates) == nil and upgraded.save.drops.fights == 0)
 assert(next(upgraded.save.feats) == nil and next(upgraded.save.achieved) == nil)
@@ -70,11 +75,13 @@ assert(upgraded.save.market.day == 0 and next(upgraded.save.market.bought) == ni
 assert(upgraded.save.paidWeek == 0 and #upgraded.save.schemes == 0 and upgraded.save.deaths == 0)
 assert(#upgraded.save.receipts == 0 and upgraded.save.kingpinDry == 0)
 assert(upgraded.save.daily.day == 0 and next(upgraded.save.daily.progress) == nil)
+assert(not upgraded.save.firstFightDone, "Someone who never fought still gets a first fight")
 
 old.version, old.scrap, old.xp = 2, 120, 240
 oldStatus, upgraded = SaveRecord.open({ save = old }, "A", 1000)
-assert(oldStatus == "ok" and upgraded and upgraded.save.version == 15 and upgraded.save.scrap == 120)
+assert(oldStatus == "ok" and upgraded and upgraded.save.version == 16 and upgraded.save.scrap == 120)
 assert(upgraded.save.xp == 240 and upgraded.save.level == 1, "XP from before levels still counts toward them")
+assert(upgraded.save.firstFightDone, "Someone who fought before got a first fight")
 
 -- Damaged saves are refused, never replaced with a new one.
 local function broken(name: string, change: ({ [string]: unknown }) -> ())
@@ -87,7 +94,10 @@ for name, value in { text = "hello", number = 5, empty = {} } do
 	assert(SaveRecord.open(value, "A", 1000) == "broken", `Opened {name} as a save`)
 end
 broken("a newer version", function(data)
-	data.version = 16
+	data.version = 17
+end)
+broken("no word on the first fight", function(data)
+	data.firstFightDone = nil
 end)
 broken("no contracts", function(data)
 	data.daily = nil

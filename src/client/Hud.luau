@@ -6,6 +6,7 @@ local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local AlertBanner = require(script.Parent:WaitForChild("AlertBanner"))
 local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
+local Guide = require(script.Parent:WaitForChild("Guide"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
@@ -22,6 +23,8 @@ local ALERT_GAP, SHORT_ALERT_GAP = 8, 4
 local LINE_MARGIN = 44
 -- How far the plate sits from the left edge of a short screen during a fight.
 local SIDE = 10
+-- The button that skips the first fight, in pixels.
+local SKIP_WIDTH, SKIP_HEIGHT = 220, 40
 -- On phones, the full text would reach the crosshair or the menu.
 local SMALL = AlertLayout.SMALL
 -- How long a weekly reward stays on screen, in seconds. Only time it can really be seen counts.
@@ -237,6 +240,12 @@ function Hud.start()
 	alerts.BackgroundTransparency = 1
 	alerts.Parent = alertGui
 	local updateAlert = AlertBanner.create(alerts)
+	-- During a first fight, this takes the place of the alerts.
+	local skip = Ui.button(gui, "")
+	skip.AnchorPoint = Vector2.new(0.5, 0)
+	skip.Size = UDim2.fromOffset(SKIP_WIDTH, SKIP_HEIGHT)
+	skip.Visible = false
+	skip.Activated:Connect(Guide.skip)
 
 	local function readEarned(): HudText.Earned?
 		local crates = player:GetAttribute("EarnedCrates")
@@ -271,8 +280,9 @@ function Hud.start()
 		local isShort = screen.Y < SMALL
 		local isTight = (isNarrow or isShort) and isPracticing(player)
 		local isOpening = CrateScene.isPlaying()
+		local step, prompt = Guide.read()
 		-- The match results leave no room for an alert above the crosshair.
-		updateAlert(fighter ~= nil, inElevator or isOpening or (isTight and phase == "End"), screen)
+		updateAlert(fighter ~= nil, step ~= nil or inElevator or isOpening or (isTight and phase == "End"), screen)
 		local mates, shownNews = player:GetAttribute("Squadmates"), if isTight then "" else readNews()
 		local winners = if typeof(winner) == "string" then winner else ""
 		local shown: HudText.State = {
@@ -296,6 +306,9 @@ function Hud.start()
 		local hasNews = shownNews ~= "" and string.find(full, shownNews, 1, true) ~= nil
 		local isCompact = isTight or ((isNarrow or isShort) and hasNews)
 		local lines = if isCompact then HudText.compactLines(shown) else HudText.lines(shown)
+		if step then
+			lines = HudText.guideLines(shown, prompt, step == "Airlock")
+		end
 		-- The builder turns prompts off while it is open. The first line has the time. The rest would cover the mech.
 		if (not ProximityPromptService.Enabled or inElevator) and #lines > 1 then
 			lines = { lines[1] }
@@ -317,6 +330,9 @@ function Hud.start()
 		end
 		local gap = if isShort then SHORT_ALERT_GAP else ALERT_GAP
 		local below = if #lines > 0 then plate.frame.AbsoluteSize.Y + gap else 0
+		skip.Visible = step ~= nil and #lines > 0
+		skip.Position = UDim2.new(0.5, 0, 0.02, below)
+		skip.Text = if step == "Crate" or step == "Airlock" then "HIDE" else "SKIP (NO FREE RUSTBOX)"
 		-- Next to the menu on an upright phone.
 		alerts.AnchorPoint = Vector2.new(if isNarrow then 1 else 0.5, 0)
 		alerts.Position = if isNarrow then UDim2.new(1, -10, 0.02, below) else UDim2.new(0.5, 0, 0.02, below)

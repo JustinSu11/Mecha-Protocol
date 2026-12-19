@@ -36,6 +36,8 @@ export type Save = {
 	kingpinDry: number,
 	-- How far they are with today's contracts. See Contracts.
 	daily: Contracts.Daily,
+	-- Whether they finished or skipped their first fight, so neither it nor its free Rustbox comes back.
+	firstFightDone: boolean,
 }
 -- What the player bought from the Black Market on `day`, counted in days since 1970 UTC.
 export type Market = { day: number, bought: { [string]: number } }
@@ -51,7 +53,8 @@ export type Record = { save: Save, lock: Lock? }
 -- Version 9 added schemes. Version 10 added deaths. Version 11 added finish to the parts of a build.
 -- Version 12 added turn to the parts of a build. Version 13 added receipts.
 -- Version 14 added kingpinDry. Version 15 added daily.
-local VERSION = 15
+-- Version 16 added firstFightDone.
+local VERSION = 16
 -- Roblox only sends a purchase again until it was confirmed, so old ones can go.
 SaveRecord.MOST_RECEIPTS = 100
 -- A server that crashed never releases its lock. After this many seconds without a refresh, it no longer counts.
@@ -81,6 +84,7 @@ local function fresh(): Save
 		receipts = {},
 		kingpinDry = 0,
 		daily = { day = 0, progress = {} },
+		firstFightDone = false,
 	}
 end
 
@@ -203,6 +207,11 @@ local function readSave(raw: unknown): Save?
 	if type(level) ~= "number" or not isCount(level) or level < 1 then
 		return nil
 	end
+	-- Only matches give XP, so a player with any has fought before.
+	local firstFightDone = if version < 16 then xp > 0 else data.firstFightDone
+	if type(firstFightDone) ~= "boolean" then
+		return nil
+	end
 	local save: Save = {
 		version = VERSION,
 		owned = owned,
@@ -222,6 +231,7 @@ local function readSave(raw: unknown): Save?
 		receipts = receipts,
 		kingpinDry = kingpinDry,
 		daily = daily,
+		firstFightDone = firstFightDone,
 	}
 	for _, stored in builds :: { [unknown]: unknown } do
 		local build = BuildRules.read(stored)

@@ -194,6 +194,16 @@ function HudText.lines(state: State): { Line }
 	return lines
 end
 
+-- What the HUD says during a new player's first fight: only the prompt, and how long is left if `showsTime`.
+function HudText.guideLines(state: State, prompt: string, showsTime: boolean): { Line }
+	local lines: { Line } = {}
+	if showsTime then
+		table.insert(lines, describe(state)[1])
+	end
+	add(lines, prompt, "Prize")
+	return lines
+end
+
 function HudText.format(state: State): string
 	return join(HudText.lines(state))
 end

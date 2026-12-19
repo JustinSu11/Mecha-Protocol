@@ -160,4 +160,11 @@ assert(#HudText.lines({
 	xp = 0,
 	news = "",
 }) == 0)
+
+-- A first fight shows only its prompt, and the time left on the way to an airlock.
+local guided = HudText.guideLines(small, "Walk", false)
+assert(#guided == 1 and guided[1].text == "Walk")
+small.phase, small.timeLeft = "Break", 155
+guided = HudText.guideLines(small, "Walk", true)
+assert(#guided == 2 and guided[1].text == "Next match in 2:35" and guided[2].text == "Walk")
 print("ok: HUD text for every phase")
