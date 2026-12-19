@@ -1,6 +1,6 @@
 # Model critique
 
-Every batch of models is judged against its references before it goes into the game. Justin asked for this on 2026-12-19. Danny's agent makes the model and the sheet, and Claude writes the critique, so nobody judges only their own work.
+Every batch of models is judged against its references before it goes into the game. Justin asked for this on 2026-12-19, and made Danny's agent the art director the same day. So Danny's agent makes the model and the sheet, picks the references and writes the critique. Change these questions if better ones turn up.
 
 ## The sheet
 
@@ -10,11 +10,11 @@ Danny's agent puts one picture per batch in this folder, such as `docs/models/cr
 - One row with every model as a flat black outline, at the size it has on screen from 250 and from 800 studs.
 - For grades 7 and up, two or three moments of the effect.
 
-The PR or the reply names the request and the references it was made from.
+The PR names the request and the references it was made from. The sheets stay in the repo, so Justin and Danny can look at them too.
 
 ## The critique
 
-Claude opens the sheet next to the reference pictures. Claude first writes down what makes the reference work, and only then looks at the model and the maker's notes. Each question gets `yes`, or `no` with the one change that would fix it:
+Judging your own work is hard, so do it as a separate step after the model is finished. Look at the references first and write down what makes them work. Then open the sheet next to them and judge only what it shows, not what you meant to make. Each question gets `yes`, or `no` with the one change that would fix it:
 
 1. **Outline:** can you name the type from the black outline alone, also next to its neighbors?
 2. **Machine:** can you see what holds each joint, what pushes it and where it bolts on?
