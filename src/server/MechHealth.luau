@@ -117,6 +117,9 @@ end
 
 local function refresh(mech: Model, state: Damage.State)
 	mech:SetAttribute("PowerLeft", Damage.powerLeft(state))
+	-- For the squadmate who heals it. In whole percent, so that it isn't sent more often than anyone can see.
+	local rebuilding = Repair.rebuilding(state)
+	mech:SetAttribute("Rebuilding", if rebuilding then math.floor(rebuilding * 100) / 100 else nil)
 	MechAssembly.setStats(mech, MechStats.of(state.build, state.attached))
 end
 
@@ -174,21 +177,22 @@ function MechHealth.condition(mech: Model): number
 end
 
 -- A repair beam hit `target`. It gives health back to a squadmate's mech for free, and does nothing to anyone else.
-function MechHealth.mend(target: Instance, amount: number, healer: Model)
+-- Returns whether it gave any.
+function MechHealth.mend(target: Instance, amount: number, healer: Model): boolean
 	local mech = target.Parent
 	local entry = if mech and mech:IsA("Model") then entries[mech] else nil
 	if not mech or not mech:IsA("Model") or not entry or mech == healer or mech:GetAttribute("Armed") ~= true then
-		return
+		return false
 	end
 	local squad = mech:GetAttribute("Squad")
 	if squad == nil or squad ~= healer:GetAttribute("Squad") then
-		return
+		return false
 	end
 	if mech:GetAttribute("Practice") ~= healer:GetAttribute("Practice") then
-		return
+		return false
 	end
 	local state = entry.state
-	local joined = Repair.mend(state, amount)
+	local joined, gave = Repair.mend(state, amount)
 	if #joined > 0 then
 		local spots = MechLayout.place(state.build)
 		for _, index in joined do
@@ -196,6 +200,7 @@ function MechHealth.mend(target: Instance, amount: number, healer: Model)
 		end
 	end
 	refresh(mech, state)
+	return gave
 end
 
 -- Whether the mech took damage after `time`, as given by os.clock.

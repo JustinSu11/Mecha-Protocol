@@ -254,9 +254,10 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 				hit = seek(mech, from, path, gun.seek, params) or hit
 			end
 			local to = if hit then hit.Position else muzzle + path
+			local mends: BasePart? = nil
 			if gun.mend then
-				if hit then
-					MechHealth.mend(hit.Instance, damage, mech)
+				if hit and MechHealth.mend(hit.Instance, damage, mech) then
+					mends = hit.Instance
 				end
 			elseif gun.lob and gun.splash then
 				-- It flies over whatever is in the way, to the aimed spot or as far as it reaches.
@@ -275,7 +276,7 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 			elseif hit then
 				MechHealth.hit(hit.Instance, damage, mech, if gun.punch then "Punch" else "Shot")
 			end
-			table.insert(shots, { gun = block, from = muzzle, to = to, lands = gun.lob })
+			table.insert(shots, { gun = block, from = muzzle, to = to, lands = gun.lob, mends = mends })
 		end
 	end
 	if #shots > 0 then

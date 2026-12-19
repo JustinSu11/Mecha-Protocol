@@ -1,10 +1,12 @@
 --!strict
 -- What a fight feels like on the screen: marks around the crosshair and a count of the damage when the player's hits
--- land, a red flash at the edges when their mech is hit, and a slow red pulse while it is close to exploding.
+-- land, what their repair beam does, a red flash at the edges when their mech is hit, and a slow red pulse while it is
+-- close to exploding.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local FightFeel = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("FightFeel"))
+local Menders = require(script.Parent:WaitForChild("Menders"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
 
@@ -81,6 +83,15 @@ function FightFeedback.start()
 	count.TextStrokeTransparency = 0
 	count.TextWrapped = false
 	count.Visible = false
+	local mending = Ui.label(gui, "", 16, Ui.fonts.number)
+	mending.AnchorPoint = Vector2.new(0.5, 0)
+	mending.Size = UDim2.fromOffset(180, 20)
+	mending.TextColor3 = Ui.colors.good
+	mending.TextStrokeColor3 = Ui.colors.ink
+	mending.TextStrokeTransparency = 0
+	mending.TextXAlignment = Enum.TextXAlignment.Center
+	mending.TextWrapped = false
+	mending.Visible = false
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
 	local watched: Instance? = nil
@@ -117,10 +128,17 @@ function FightFeedback.start()
 		end
 		marks.Visible = spot ~= nil and now < markUntil
 		count.Visible = spot ~= nil and counted > 0
+		local squadmate = mech and Menders.target(mech)
+		mending.Visible = spot ~= nil and squadmate ~= nil
 		if spot then
 			marks.Position = UDim2.fromOffset(spot.X, spot.Y)
 			count.Position = UDim2.fromOffset(spot.X + 24, spot.Y - 30)
 			count.Text = `+{counted}`
+			mending.Position = UDim2.fromOffset(spot.X, spot.Y + 34)
+			local rebuilding = squadmate and squadmate:GetAttribute("Rebuilding")
+			mending.Text = if typeof(rebuilding) == "number"
+				then `Rebuilding {math.round(rebuilding * 100)}%`
+				else "Repairing"
 		end
 	end)
 end

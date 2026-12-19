@@ -8,7 +8,8 @@ local Barrel = {}
 
 -- One shot as everyone sees it. `gun` is missing on devices that haven't loaded that mech.
 -- `lands` is how many seconds a lobbed shot takes to come down on `to`.
-export type Shot = { gun: BasePart?, from: Vector3, to: Vector3, lands: number? }
+-- `mends` is the part that a repair beam hit, if it gave its mech health.
+export type Shot = { gun: BasePart?, from: Vector3, to: Vector3, lands: number?, mends: BasePart? }
 
 -- Roblox cuts off anything longer than 2,048 studs. This stays a little under it.
 local LONGEST = 2000

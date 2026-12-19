@@ -93,6 +93,18 @@ Damage.hit(beamed, 8, 1e6)
 assert(not beamed.attached[8])
 local back = Repair.mend(beamed, 1e6)
 assert(beamed.attached[8] and table.find(back, 8), "A beam brings a lost part back")
+-- The healer sees whether the beam works, and how far a lost part is, but only once that part's turn has come.
+local watched = Damage.new(StarterKit.build)
+local _, gave = Repair.mend(watched, 8)
+assert(not gave and Repair.rebuilding(watched) == nil, "Healed a whole mech")
+Damage.hit(watched, 8, 1e6)
+assert(Repair.rebuilding(watched) == 0)
+_, gave = Repair.mend(watched, 50)
+assert(gave and near(Repair.rebuilding(watched) or 0, 0.25), "A lost part doesn't show its progress")
+Damage.hit(watched, 2, 1)
+assert(Repair.rebuilding(watched) == nil, "Damaged parts come first")
+Repair.mend(watched, 1e6)
+assert(Repair.rebuilding(watched) == nil and watched.attached[8])
 -- A repair beam is no weapon: a mech needs something else to deal damage, and it adds no firepower.
 local beam = Parts.list.JunkRepairBeam
 assert(beam.kind == "Utility" and beam.gun and beam.gun.mend and beam.gun.damage / beam.gun.cooldown == 40)
