@@ -2,6 +2,7 @@
 local BuildRules = require("../src/shared/BuildRules")
 local Damage = require("../src/shared/Damage")
 local LoadTestBuild = require("../src/shared/LoadTestBuild")
+local MechLayout = require("../src/shared/MechLayout")
 local Parts = require("../src/shared/Parts")
 local StarterKit = require("../src/shared/StarterKit")
 
@@ -114,6 +115,16 @@ assert(Damage.restoreShield(state), "The last fight used up the second wind")
 
 -- Random fights: the attached parts always form one piece, and a fight ends in exactly one explosion.
 local heavy = LoadTestBuild()
+assert(#heavy == BuildRules.MAX_PARTS, "The load test needs a full mech")
+-- The builder would refuse a part inside another one.
+for index = #StarterKit.build + 1, #heavy do
+	local before = table.move(heavy, 1, index - 1, 1, {})
+	local placed = heavy[index]
+	assert(placed.parent and placed.snap)
+	local spots = MechLayout.place(before)
+	local spot = MechLayout.spotFor(before, spots, placed.id, placed.parent, placed.snap)
+	assert(not MechLayout.overlaps(before, spots, placed.id, spot), `Part {index} of the load test is inside another`)
+end
 for _ = 1, 500 do
 	state = Damage.new(heavy)
 	local explosions = 0
