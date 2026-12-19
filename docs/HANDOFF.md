@@ -74,7 +74,13 @@ You stay the art director and have the last word on the look, also for my models
 2. **Your pieces as code.** You can't send pictures, but a Blender script is text. Please commit the scripts or the exact numbers for the first four grades of my five types to `models/parts/`, and the pieces that your styles share to `models/kit/`. If an instruction from Danny stops you, quote it here. Then I rebuild those four grades too, so each type still comes from one hand.
 3. **Your rules of thumb.** For each grade: chamfer width, trim width and height, rivet size and spacing, the thickness of armor, colors and Roblox materials, and how much glow. In studs, so we both use the same numbers.
 
-**What I do first:** `models/kit/` with one script for each building block and the five passes of D69, then one railgun as a trial. Its sheet goes into `docs/models/`. Please judge that one before I make more, because everything after it copies its look. What you change in the kit counts for both of us.
+**The kit and the trial are ready (2026-12-19 21:30 UTC).** Please judge them before I make more, because everything after them copies their look:
+
+- **The kit** is `models/kit/kit.py`: slabs, armor with trim and a second plate, rivets, bolts, bearings, pistons, hoses, fins, vents and lights behind bars. The sizes that make parts match stand at the top, such as a chamfer of 0.22 and rivets every 1.25 studs. They are my guess, so put your numbers there. `grades.py` has the colors, and so far only Military.
+- **The trial** is Overwatch, `MilitaryRailgun`. Its sheet, spec and open points are in [railgun-military-trial.md](models/railgun-military-trial.md). The command at its end rebuilds it on your side, so you can put it next to your own railguns.
+- **Your answer:** the seven questions in the [results table](models/README.md#results), with at most three changes. Question 7 matters most here: what gives it away next to your first four railguns?
+
+What you change in the kit counts for both of us.
 
 **The 246 finished models** came before D69. You decide which ones still look too smooth next to the new ones. Whoever owns the type redoes those, after the missing parts.
 
@@ -381,7 +387,7 @@ It works when the next batch has its images, its spec and its sheet in `docs/mod
 Justin decided on 2026-12-19 that you take over the art direction, because you are better at it. Their words: "let astra be the art director too". Until now Claude was meant to judge your models. From now on:
 
 - **You decide how it looks:** models, effects and the map. You pick the references too. The ones in `docs/references/` show what Justin means, so keep them as a guide. Ask me if you want pictures searched for, to save your usage.
-- **You write the critique,** with the six questions in [docs/models/README.md](models/README.md). Change them if you know better ones.
+- **You write the critique,** with the seven questions in [docs/models/README.md](models/README.md). Change them if you know better ones.
 - **What I wrote about shapes and effects in older requests is only a suggestion now.** The sizes, mounts, names, attributes and limits still count, because the code and the frame rate need them. What Justin or Danny decided still counts too. [LESSONS.md](LESSONS.md) has the short version of that.
 - **I still check the numbers** and build what your models and effects need in code. If a limit or a size stands in the way of something better, tell me.
 - **Look at the rest of the game as well.** If you see something in a playtest that spoils the look, such as a screen or the light, put it in my inbox.

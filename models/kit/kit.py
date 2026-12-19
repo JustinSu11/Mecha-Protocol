@@ -1,0 +1,317 @@
+"""Building blocks for part models, shared by both agents so that all parts look like one hand made them.
+
+Sizes are in studs. The axes are Blender's: +Y is the front of the part, +X its right side and Z is up.
+A block goes into a channel: Primary, Secondary, Accent, Hardware, Glow or Detail. Each channel becomes one mesh.
+"""
+
+import math
+import random
+
+import bmesh
+import bpy
+from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
+
+CHANNELS = ("Primary", "Secondary", "Accent", "Hardware", "Glow", "Detail")
+
+# The same numbers on every part. Change them here, never in one model.
+CHAMFER = 0.22  # flat edge of an armor slab
+TRIM_WIDTH = 0.42
+TRIM_HEIGHT = 0.16
+TRIM_INSET = 0.18  # from the edge of the slab to the trim
+LAYER_INSET = 1.05  # from the edge of the slab to the second plate
+LAYER_HEIGHT = 0.3
+RIVET = 0.15
+RIVET_SPACING = 1.25
+CREASE = math.radians(32)  # sharper edges stay hard, the rest is shaded smooth
+
+
+def frame(origin, u, v):
+    """A plane to draw on: u is right, v is up, and the piece grows along u x v."""
+    u, v = Vector(u).normalized(), Vector(v).normalized()
+    w = u.cross(v)
+    m = Matrix((u, v, w)).transposed().to_4x4()
+    m.translation = Vector(origin)
+    return m
+
+
+def along(a, b, up=(0, 0, 1)):
+    """A frame at a whose third axis points to b."""
+    w = (Vector(b) - Vector(a)).normalized()
+    ref = Vector(up)
+    if abs(w.dot(ref)) > 0.95:
+        ref = Vector((1, 0, 0))
+    u = ref.cross(w).normalized()
+    return frame(a, u, w.cross(u))
+
+
+def inset(points, d):
+    """Moves every edge of a counterclockwise outline inward by d."""
+    out, n = [], len(points)
+    for i in range(n):
+        p, q, r = Vector(points[i - 1]), Vector(points[i]), Vector(points[(i + 1) % n])
+        a, b = (q - p).normalized(), (r - q).normalized()
+        na, nb = Vector((-a.y, a.x)), Vector((-b.y, b.x))
+        out.append(q + (na + nb) * (d / max(1 + na.dot(nb), 0.35)))
+    return out
+
+
+def bite(points, edge, at, width, depth):
+    """Cuts a slanted notch into one edge, like a chip or a cutout. at goes from 0 to 1 along the edge."""
+    a, b = Vector(points[edge]), Vector(points[(edge + 1) % len(points)])
+    t = (b - a).normalized()
+    n, m = Vector((-t.y, t.x)), a.lerp(b, at)
+    half, slant = width / 2, min(depth, width / 3)
+    cut = [m - t * half, m - t * (half - slant) + n * depth, m + t * (half - slant) + n * depth, m + t * half]
+    return list(points[: edge + 1]) + cut + list(points[edge + 1 :])
+
+
+def box(x0, y0, x1, y1, cut=0.0):
+    """A rectangle with its corners cut off."""
+    if cut <= 0:
+        return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    return [
+        (x0 + cut, y0), (x1 - cut, y0), (x1, y0 + cut), (x1, y1 - cut),
+        (x1 - cut, y1), (x0 + cut, y1), (x0, y1 - cut), (x0, y0 + cut),
+    ]  # fmt: skip
+
+
+class Part:
+    def __init__(self, name, size, seed=1):
+        self.name, self.size = name, size
+        self.mesh = {c: bmesh.new() for c in CHANNELS}
+        self.random = random.Random(seed)
+
+    # The two shapes that everything else is made of.
+
+    def loft(self, channel, place, rings, caps=True):
+        """Joins rings of equally many points. Each ring is a list of (x, y, z) in the frame."""
+        bm = self.mesh[channel]
+        made = [[bm.verts.new(place @ Vector(p)) for p in ring] for ring in rings]
+        n = len(made[0])
+        for low, high in zip(made, made[1:]):
+            for i in range(n):
+                bm.faces.new((low[i], low[(i + 1) % n], high[(i + 1) % n], high[i]))
+        if caps:
+            bm.faces.new(list(reversed(made[0])))
+            bm.faces.new(made[-1])
+        else:
+            for i in range(n):
+                bm.faces.new((made[-1][i], made[-1][(i + 1) % n], made[0][(i + 1) % n], made[0][i]))
+
+    def turned(self, channel, a, b, profile, sides=24):
+        """A lathed piece from a to b. The profile lists (part of the way, radius)."""
+        length = (Vector(b) - Vector(a)).length
+        rings = []
+        for t, r in profile:
+            ring = [2 * math.pi * i / sides for i in range(sides)]
+            rings.append([(math.cos(x) * r, math.sin(x) * r, t * length) for x in ring])
+        self.loft(channel, along(a, b), rings)
+
+    # Armor
+
+    def slab(self, channel, place, outline, depth, chamfer=CHAMFER, both=False):
+        """A thick plate with flat chamfers."""
+        edge, top = [Vector(p) for p in outline], inset(outline, chamfer)
+        rings = [[(p.x, p.y, 0) for p in (top if both else edge)]]
+        if both:
+            rings.append([(p.x, p.y, chamfer) for p in edge])
+        rings.append([(p.x, p.y, depth - chamfer) for p in edge])
+        rings.append([(p.x, p.y, depth) for p in top])
+        self.loft(channel, place, rings)
+
+    def band(self, channel, place, outline, outer, inner, z, height):
+        """A raised band that follows an outline."""
+        c = min(height * 0.5, (inner - outer) * 0.25)
+        steps = [(outer, z - 0.05), (outer, z + height - c), (outer + c, z + height)]
+        steps += [(inner - c, z + height), (inner, z + height - c), (inner, z - 0.05)]
+        self.loft(channel, place, [[(p.x, p.y, h) for p in inset(outline, d)] for d, h in steps], caps=False)
+
+    def armor(self, channel, place, outline, depth, layer=None, trim="Accent", rivets=True):
+        """The armor of every part: a slab, a raised trim with rivets, and a second plate bolted on top."""
+        self.slab(channel, place, outline, depth)
+        start = CHAMFER + TRIM_INSET
+        self.band(trim, place, outline, start, start + TRIM_WIDTH, depth, TRIM_HEIGHT)
+        if rivets:
+            self.rivets(place, inset(outline, start + TRIM_WIDTH / 2), depth + TRIM_HEIGHT)
+        if layer:
+            self.slab(layer, place, inset(outline, LAYER_INSET), depth + LAYER_HEIGHT, 0.14)
+
+    # Fasteners
+
+    def rivet(self, place, x, y, z, r=RIVET):
+        m = place @ Matrix.Translation((x, y, z))
+        rings = []
+        for radius, h in ((1.25, -0.05), (1.25, 0.25), (0.95, 0.4), (0.85, 0.85), (0.4, 1.1)):
+            rings.append([(math.cos(a) * r * radius, math.sin(a) * r * radius, h * r) for a in _angles(8)])
+        self.loft("Detail", m, rings)
+
+    def rivets(self, place, path, z, spacing=RIVET_SPACING):
+        for a, b in zip(path, list(path[1:]) + [path[0]]):
+            count = int((b - a).length // spacing)
+            for i in range(count):
+                p = a.lerp(b, (i + 0.5) / count)
+                self.rivet(place, p.x, p.y, z)
+
+    def bolt(self, place, x, y, z, r=0.34, channel="Detail"):
+        """A hexagon head on a washer."""
+        m = place @ Matrix.Translation((x, y, z)) @ Matrix.Rotation(self.random.random(), 4, "Z")
+        washer = [[(math.cos(a) * r * k, math.sin(a) * r * k, h * r) for a in _angles(12)] for k, h in ((1.35, -0.1), (1.35, 0.2), (1.2, 0.32))]
+        head = [[(math.cos(a) * r * k, math.sin(a) * r * k, h * r) for a in _angles(6)] for k, h in ((1, 0.3), (1, 0.85), (0.78, 1.05))]
+        self.loft(channel, m, washer)
+        self.loft(channel, m, head)
+
+    def ring_of_bolts(self, place, radius, count, z, r=0.34, turn=0.0):
+        for a in _angles(count):
+            self.bolt(place, math.cos(a + turn) * radius, math.sin(a + turn) * radius, z, r)
+
+    # Machinery
+
+    def joint(self, a, b, r, channel="Hardware"):
+        """A heavy bolted bearing: flange, ribs and a stepped cap at b."""
+        d = (Vector(b) - Vector(a)).length
+        f = lambda studs: studs / d
+        steps = [(0, r), (f(0.25), r * 1.06), (f(0.75), r * 1.06), (f(0.95), r * 0.9)]
+        at = 1.1
+        while at < d - 1.0:
+            steps += [(f(at), r * 0.82), (f(at + 0.16), r * 0.94), (f(at + 0.36), r * 0.94), (f(at + 0.5), r * 0.82)]
+            at += 0.62
+        steps += [(f(d - 0.6), r * 0.82), (f(d - 0.5), r * 0.96), (f(d - 0.15), r * 0.96), (1, r * 0.84)]
+        self.turned(channel, a, b, steps, 32)
+
+    def piston(self, a, b, r, out=0.45):
+        """A cylinder with a gland nut, and a thinner rod with an eye. out is how much of the rod shows."""
+        a, b = Vector(a), Vector(b)
+        m = a.lerp(b, 1 - out)
+        self.turned("Hardware", a, m, [(0, r * 0.7), (0.03, r), (0.1, r), (0.12, r * 0.88), (0.82, r * 0.88), (0.84, r * 1.12), (0.95, r * 1.12), (1, r * 0.8)], 16)
+        self.turned("Detail", m, b, [(0, r * 0.5), (0.86, r * 0.5), (0.88, r * 0.85), (0.97, r * 0.85), (1, r * 0.6)], 14)
+
+    def hose(self, points, r=0.22, channel="Detail", sides=8, clamps=True):
+        """A sagging hose through points, with clamps at both ends."""
+        path = _curve([Vector(p) for p in points], 6)
+        rings = []
+        last = None
+        for i, p in enumerate(path):
+            t = (path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]).normalized()
+            u = last if last else Vector((0, 0, 1)) if abs(t.z) < 0.9 else Vector((1, 0, 0))
+            u = (u - t * u.dot(t)).normalized()
+            last, v = u, t.cross(u)
+            rings.append([tuple(p + (u * math.cos(a) + v * math.sin(a)) * r) for a in _angles(sides)])
+        self.loft(channel, Matrix.Identity(4), rings)
+        if clamps:
+            for a, b in ((path[0], path[1]), (path[-1], path[-2])):
+                end = a + (b - a).normalized() * r * 2.4
+                self.turned(channel, a, end, [(0, r * 1.2), (0.15, r * 1.55), (0.7, r * 1.55), (1, r * 1.1)], 10)
+
+    def caged_glow(self, a, b, r, bars=10):
+        """A light behind bars, between two collars. Never use a bare glowing ring: it looks like a toy."""
+        a, b = Vector(a), Vector(b)
+        m, d = along(a, b), (b - a).length
+        self.turned("Glow", a, b, [(0, r * 0.8), (1, r * 0.8)], 16)
+        for x in _angles(bars):
+            at = m @ Matrix.Rotation(x, 4, "Z") @ Matrix.Translation((r * 0.78, 0, 0))
+            self.slab("Hardware", at, box(0, -r * 0.13, r * 0.24, r * 0.13), d, 0.02)
+
+    def fins(self, channel, place, width, height, length, count, thick=0.16):
+        """Cooling fins that stand on a surface, one behind the other along v."""
+        for i in range(count):
+            y = -length / 2 + length * (i + 0.5) / count
+            m = place @ Matrix.Translation((0, y + thick / 2, 0)) @ Matrix.Rotation(math.pi / 2, 4, "X")
+            c = min(width, height) * 0.3
+            shape = [(-width / 2, 0), (width / 2, 0), (width / 2, height - c), (width / 2 - c, height), (-width / 2 + c, height), (-width / 2, height - c)]
+            self.slab(channel, m, shape, thick, 0.04, both=True)
+
+    def vent(self, place, width, height, slats, channel="Hardware"):
+        """A frame with slanted slats."""
+        outline = box(-width / 2, -height / 2, width / 2, height / 2, min(width, height) * 0.12)
+        self.band(channel, place, outline, 0, 0.22, 0, 0.28)
+        step = (height - 0.5) / slats
+        for i in range(slats):
+            y = -height / 2 + 0.25 + step * (i + 0.5)
+            m = place @ Matrix.Translation((0, y, 0.04)) @ Matrix.Rotation(math.radians(35), 4, "X")
+            self.slab("Detail", m, box(-width / 2 + 0.2, -step * 0.42, width / 2 - 0.2, step * 0.42), 0.1, 0.03)
+
+    # Finishing
+
+    def trim_hidden(self, rays=48):
+        """Removes faces nobody can see. Detail never counts as cover, because it goes away at a distance."""
+        self.random.seed(7)
+        solid = [(c, self.mesh[c]) for c in CHANNELS if c != "Detail"]
+        everything = list(self.mesh.items())
+        removed = 0
+        near, far = _tree(everything), _tree(solid)
+        for channel, bm in everything:
+            tree = near if channel == "Detail" else far
+            gone = [f for f in bm.faces if not self._seen(f, tree, rays)]
+            removed += sum(len(f.verts) - 2 for f in gone)
+            bmesh.ops.delete(bm, geom=gone, context="FACES")
+        return removed
+
+    def _seen(self, face, tree, rays):
+        # Big faces get more rays, because often only a strip of them shows.
+        n, mid = face.normal, face.calc_center_median()
+        corners = [v.co for v in face.verts]
+        for i in range(int(rays + face.calc_area() * 40)):
+            a, b = corners[i % len(corners)], corners[(i + 1) % len(corners)]
+            s, t = math.sqrt(self.random.random()) * 0.995, self.random.random()
+            spot = mid + (a.lerp(b, t) - mid) * s
+            d = Vector([self.random.gauss(0, 1) for _ in range(3)]).normalized()
+            d = d if d.dot(n) > 0 else -d
+            if tree.ray_cast(spot + n * 0.004, d)[0] is None:
+                return True
+        return False
+
+    def finish(self):
+        """Turns the channels into objects with normals and UVs, and returns them."""
+        for bm in self.mesh.values():
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+            bm.normal_update()
+        removed = self.trim_hidden()
+        made = []
+        for channel, bm in self.mesh.items():
+            if not bm.faces:
+                continue
+            bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+            uv = bm.loops.layers.uv.new("UVMap")
+            for f in bm.faces:
+                f.smooth = True
+                k = max(range(3), key=lambda i: abs(f.normal[i]))
+                i, j = [x for x in range(3) if x != k]
+                for loop in f.loops:
+                    loop[uv].uv = (loop.vert.co[i] / 8, loop.vert.co[j] / 8)
+            for e in bm.edges:
+                e.smooth = len(e.link_faces) == 2 and e.calc_face_angle(0) < CREASE
+            mesh = bpy.data.meshes.new(channel)
+            bm.to_mesh(mesh)
+            o = bpy.data.objects.new(channel, mesh)
+            bpy.context.scene.collection.objects.link(o)
+            made.append(o)
+        return made, removed
+
+
+def _angles(n):
+    return [2 * math.pi * i / n for i in range(n)]
+
+
+def _tree(meshes):
+    verts, faces = [], []
+    for _, bm in meshes:
+        bm.verts.index_update()
+        start = len(verts)
+        verts += [v.co.copy() for v in bm.verts]
+        faces += [[start + v.index for v in f.verts] for f in bm.faces]
+    return BVHTree.FromPolygons(verts, faces)
+
+
+def _curve(p, steps):
+    """A smooth line through all points."""
+    if len(p) < 3:
+        return p
+    q = [p[0] * 2 - p[1]] + p + [p[-1] * 2 - p[-2]]
+    out = []
+    for i in range(1, len(q) - 2):
+        a, b, c, d = q[i - 1 : i + 3]
+        for s in range(steps):
+            t = s / steps
+            out.append(0.5 * (b * 2 + (c - a) * t + (a * 2 - b * 5 + c * 4 - d) * t * t + (b * 3 - a - c * 3 + d) * t**3))
+    return out + [p[-1]]

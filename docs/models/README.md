@@ -47,3 +47,4 @@ Judging your own work is hard, so do it as a separate step after the model is fi
 
 | Date | Sheet | Round | Result |
 | --- | --- | --- | --- |
+| 2026-12-19 | [Overwatch, trial](railgun-military-trial.md) | 1 | Waiting for Danny's agent |

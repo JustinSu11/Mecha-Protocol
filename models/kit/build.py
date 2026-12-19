@@ -1,0 +1,191 @@
+"""Builds a part and its sheet: blender --background --factory-startup --python models/kit/build.py -- <part ID> <out folder>
+
+Writes <out>/parts/<ID>.glb, a big picture of each view, and the sheet <out>/<ID>.jpg. Only the sheet belongs in the repo,
+in docs/models/. Light, camera and paint are the same for every part, so don't change them for one model.
+"""
+
+import importlib
+import math
+import os
+import sys
+
+import bpy
+import numpy as np
+from mathutils import Vector
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from kit.grades import LOOKS  # noqa: E402
+
+VIEWS = {
+    "quarter": ((1.0, 0.95, 0.55), False),
+    "back": ((1.0, -0.95, 0.45), False),
+    "side": ((1, 0, 0), False),
+    "left": ((-1.0, 0.95, 0.35), False),
+    "front": ((0, 1, 0), False),
+    "wire": ((1.0, 0.95, 0.55), True),
+}
+
+
+WIDE, HIGH = 1400, 800
+# How many pixels a stud is wide at 250 and at 800 studs, on a screen 1080 high with Roblox's usual 70 degree view.
+FAR = {distance: 1080 / (2 * distance * math.tan(math.radians(35))) for distance in (250, 800)}
+
+
+def srgb(code):
+    part = [int(code[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    return [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in part] + [1]
+
+
+def paint(objects, look):
+    for o in objects:
+        color, material = look[o.name]
+        m = bpy.data.materials.new(o.name)
+        m.use_nodes = True
+        node = m.node_tree.nodes["Principled BSDF"]
+        node.inputs["Base Color"].default_value = srgb(color)
+        node.inputs["Metallic"].default_value = 0.0 if material == "Neon" else 0.55
+        node.inputs["Roughness"].default_value = 0.48
+        if material == "Neon":
+            node.inputs["Emission Color"].default_value = srgb(color)
+            node.inputs["Emission Strength"].default_value = 4
+        o.data.materials.append(m)
+        o["channel"], o["material"] = o.name, material
+
+
+def light(direction, strength, size):
+    data = bpy.data.lights.new("sun", "SUN")
+    data.energy, data.angle = strength, size
+    o = bpy.data.objects.new("sun", data)
+    o.rotation_euler = Vector(direction).to_track_quat("Z", "Y").to_euler()
+    bpy.context.scene.collection.objects.link(o)
+
+
+def render(objects, size, name, out):
+    scene = bpy.context.scene
+    scene.render.engine = "CYCLES"
+    scene.cycles.samples, scene.cycles.use_denoising = 48, True
+    scene.render.resolution_x, scene.render.resolution_y = WIDE, HIGH
+    scene.view_settings.view_transform = "Standard"
+    world = bpy.data.worlds.new("world")
+    world.use_nodes = True
+    world.node_tree.nodes["Background"].inputs[0].default_value = (0.32, 0.36, 0.42, 1)
+    world.node_tree.nodes["Background"].inputs[1].default_value = 0.7
+    scene.world = world
+    light((0.7, 0.6, 1), 3.2, 0.1)
+    light((0.8, -1, 0.3), 1.2, 0.3)
+    cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
+    cam.data.type = "ORTHO"
+    scene.collection.objects.link(cam)
+    scene.camera = cam
+    text = bpy.data.objects.new("text", bpy.data.curves.new("text", "FONT"))
+    white = bpy.data.materials.new("text")
+    white.use_nodes = True
+    white.node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value = (1, 1, 1, 1)
+    white.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 1
+    text.data.materials.append(white)
+    scene.collection.objects.link(text)
+    for view, (direction, wire) in VIEWS.items():
+        d = Vector(direction).normalized()
+        turn = d.to_track_quat("Z", "Y")
+        cam.rotation_euler, cam.location = turn.to_euler(), d * 200
+        right, up = turn @ Vector((1, 0, 0)), turn @ Vector((0, 1, 0))
+        half = Vector(size) / 2
+        wide = 2 * sum(abs(right[i]) * half[i] for i in range(3))
+        high = 2 * sum(abs(up[i]) * half[i] for i in range(3))
+        cam.data.ortho_scale = max(wide, high * WIDE / HIGH) * 1.08
+        scale = cam.data.ortho_scale
+        text.data.body, text.data.size = f"{name}  {view}", scale * 0.028
+        text.rotation_euler = turn.to_euler()
+        text.location = d * 100 - right * scale * 0.48 + up * scale * 0.25
+        mods = []
+        if wire:
+            scene.render.engine = "BLENDER_WORKBENCH"
+            shading = scene.display.shading
+            shading.light, shading.color_type = "FLAT", "SINGLE"
+            shading.single_color = (0.9, 0.9, 0.9)
+            for o in objects:
+                mods.append((o, o.modifiers.new("wire", "WIREFRAME")))
+                mods[-1][1].thickness = 0.04
+        scene.render.filepath = os.path.join(out, f"{name}-{view}.png")
+        bpy.ops.render.render(write_still=True)
+        for o, mod in mods:
+            o.modifiers.remove(mod)
+    text.hide_render = True
+    outlines(objects, cam, size, name, out)
+    sheet(name, out)
+
+
+def outlines(objects, cam, size, name, out):
+    """The side of the part as a flat black shape, without Detail, as big as it is on a screen."""
+    scene = bpy.context.scene
+    scene.display.shading.single_color = (0, 0, 0)
+    scene.display.shading.background_type = "VIEWPORT"
+    scene.display.shading.background_color = (1, 1, 1)
+    scene.render.film_transparent = True
+    for o in objects:
+        o.hide_render = o.name == "Detail"
+    cam.rotation_euler, cam.location = Vector((1, 0, 0)).to_track_quat("Z", "Y").to_euler(), (200, 0, 0)
+    for distance, pixels in FAR.items():
+        scene.render.resolution_x = round(size[1] * pixels) + 8
+        scene.render.resolution_y = round(size[2] * pixels) + 8
+        cam.data.ortho_scale = scene.render.resolution_x / pixels
+        scene.render.filepath = os.path.join(out, f"{name}-{distance}.png")
+        bpy.ops.render.render(write_still=True)
+
+
+def pixels(path):
+    image = bpy.data.images.load(path)
+    w, h = image.size
+    data = np.empty(w * h * 4, np.float32)
+    image.pixels.foreach_get(data)
+    return data.reshape(h, w, 4)
+
+
+def sheet(name, out):
+    """Puts all views on one picture, with the outlines from 250 and 800 studs below."""
+    w, h = WIDE // 2, HIGH // 2
+    rows = math.ceil(len(VIEWS) / 2)
+    page = np.ones((rows * h + 60, w * 2, 4), np.float32)
+    for i, view in enumerate(VIEWS):
+        big = pixels(os.path.join(out, f"{name}-{view}.png"))
+        small = (big[::2, ::2] + big[1::2, ::2] + big[::2, 1::2] + big[1::2, 1::2]) / 4
+        y, x = 60 + (rows - 1 - i // 2) * h, (i % 2) * w
+        page[y : y + h, x : x + w] = small
+    x = 40
+    for distance in FAR:
+        shape = pixels(os.path.join(out, f"{name}-{distance}.png"))
+        sh, sw = shape.shape[:2]
+        y = (60 - sh) // 2
+        page[y : y + sh, x : x + sw, :3] = 1 - shape[:, :, 3:4]
+        x += sw + 60
+    page[:, :, 3] = 1
+    image = bpy.data.images.new("sheet", w * 2, rows * h + 60)
+    image.pixels.foreach_set(page.ravel())
+    image.filepath_raw, image.file_format = os.path.join(out, f"{name}.jpg"), "JPEG"
+    image.save()
+
+
+def main():
+    name, out = sys.argv[sys.argv.index("--") + 1 :][:2]
+    out = os.path.abspath(out)
+    os.makedirs(os.path.join(out, "parts"), exist_ok=True)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    module = importlib.import_module(f"parts.{name}")
+    part = module.build()
+    objects, removed = part.finish()
+    paint(objects, LOOKS[module.GRADE])
+    low = [min(v.co[i] for o in objects for v in o.data.vertices) for i in range(3)]
+    high = [max(v.co[i] for o in objects for v in o.data.vertices) for i in range(3)]
+    counts = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objects}
+    print("KIT", name, "triangles", sum(counts.values()), counts, "hidden removed", removed)
+    print("KIT size", part.size, "low", [round(x, 2) for x in low], "high", [round(x, 2) for x in high])
+    for i in range(3):
+        if low[i] < -part.size[i] / 2 - 0.01 or high[i] > part.size[i] / 2 + 0.01:
+            print("KIT FAIL: leaves its block on axis", "XYZ"[i])
+    bpy.ops.export_scene.gltf(
+        filepath=os.path.join(out, "parts", f"{name}.glb"), export_format="GLB", export_yup=True, export_extras=True
+    )
+    render(objects, part.size, name, out)
+
+
+main()
