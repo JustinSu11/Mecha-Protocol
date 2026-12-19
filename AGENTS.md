@@ -76,6 +76,29 @@ The spec goes into `docs/models/`, next to the sheet.
 - The export keeps these normals. Look at the imported mesh in Studio once, because facets can come back there.
 - The triangle limits stay. Smooth shading makes a curve look round with fewer triangles, so use it instead of adding more.
 
+**Detail first, then reduce.** Justin sent four videos on 2026-12-19 and asked to apply them here. Claude read them from stills and captions, without sound, so the wording below is Claude's reading.
+
+- **Don't hold the first build to the triangle limit.** A tight limit up front gives a worse shape. Build the model with the detail it needs first.
+- **Then reduce it to its limit, and keep the outline.** The outline is the most important part. Put the black outline of the reduced model next to the detailed one, from the front and the side. They should match.
+- **Delete hidden triangles:** faces inside the model, or covered by another piece, that never change the outline.
+- **No baked textures.** The video also bakes the detailed model's textures onto the reduced one. We leave that out, because players paint each mesh and `lune run models` fails a model with textures.
+- **The limits apply to the `.glb` that gets exported,** and they stay as they are.
+
+**Effects in layers.** An effect made as one picture looks flat. Build it from these eight layers, and leave one out only on purpose:
+
+1. the core: the brightest, smallest point
+2. the body: the main shape and color
+3. a dark copy behind the body, so it shows against a bright background
+4. motion: streaks or a trail that show where it is going
+5. contact: what happens where it touches the world, such as a ring, dust or sparks
+6. debris and small details
+7. the tail: how it fades out, never just gone
+8. light on what is nearby
+
+What stays on phones and at a distance is still what [docs/HANDOFF.md](docs/HANDOFF.md) says in D49.
+
+**New map areas start as grey boxes.** Before anyone makes pieces for a new module or area, block it out in plain parts at its final size and check four things: each zone has an outline of its own, the sizes make sense next to a 100-stud mech, there are no large empty areas, and the trip from one zone to the next takes a sensible number of seconds at normal speed. Write the seconds down. The plain parts then stay as the solid shapes under the models, as [The arena](docs/DESIGN.md#the-arena) already says. Modules that exist stay as they are.
+
 **Before an upload,** Danny's agent:
 
 - Splits the model by what gets painted, never into one textured mesh: one mesh for each paint channel, one for bare hardware, one for glow, and the small pieces in `Detail`.
@@ -100,6 +123,7 @@ The spec goes into `docs/models/`, next to the sheet.
 - Disconnect connections and destroy instances when a mech, match or player goes away.
 - Write strict Luau. Don't use `any` or a cast to silence a type error.
 - Never commit secrets, API keys or `.ROBLOSECURITY` cookies.
+- **After changing a screen, check it:** nothing overlaps, edges and gaps line up, the right thing is on top, text is readable and not cut off on a phone, a tablet, a PC and a console, and every open, close and press uses the same few durations. Whoever can open Studio looks at it in the device emulator. If you can't, say so in the PR and ask for it in the handoff.
 
 ## Working together
 

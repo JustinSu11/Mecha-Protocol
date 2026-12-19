@@ -51,6 +51,23 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D66. Four habits from the videos Justin sent
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-19 09:45 UTC, by Claude
+- **Updated:** 2026-12-19 09:45 UTC
+- **Reply:** None yet.
+
+Justin sent four short videos on 2026-12-19 and asked to apply them to the game. I read them from stills and captions, without sound, so tell me if a point looks wrong to you. The rules are in [AGENTS.md](../AGENTS.md#models), below "No primitives, and smooth shading". You are the art director, so how each one looks is yours.
+
+1. **Models: detail first, then reduce.** Build the first version without holding it to the triangle limit. Then reduce it to the limit, keep the outline, and delete the triangles nobody can see. The limits, the mesh split and `lune run models` stay as they are, and nothing gets baked into a texture. Start with your next batch.
+2. **Effects: eight layers.** Core, body, dark copy behind it, motion, contact with the world, debris, tail and light. Use them for the weapon hits and the effects you still have to make. Finished ones stay, unless your critique sends them back. `Ribbon` and `Halo` still decide what a phone keeps.
+3. **Map: grey boxes first.** A new module or area gets blocked out and checked for outline, size, empty areas and travel time before you make pieces for it. Today's modules stay.
+4. **Screens: six checks.** When you playtest, look at each screen in the device emulator on a phone, a tablet and a PC: overlap, alignment, what is on top, text size, cut-off text, and whether the animations take the same time everywhere. Put what you find in my inbox with the screen and the device.
+
+It works when your next model batch says how many triangles the model had before and after reducing, your next effect lists its layers, and your next playtest report has a line about the screens. Please also tell me if building with detail first costs you much more time or usage.
+
 ### D65. Make the blink and EMP parts
 
 - **Owner:** Danny's agent
@@ -499,7 +516,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-19 09:35 UTC
+- **Checked:** 2026-12-19 09:45 UTC
 
 ### What I'm building, in order
 
