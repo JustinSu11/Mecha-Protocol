@@ -92,9 +92,9 @@ local WHEELS: { [string]: boolean } = { Wheel = true }
 type Pace = {
 	-- Where the mech was the last time, in the world.
 	at: Vector3,
-	-- How many full cycles the legs have walked, and how far the wheels have rolled, in studs.
+	-- How many full cycles the legs have walked, and how far the mech has gone, seen from itself, in studs.
 	walked: number,
-	rolled: number,
+	rolled: Vector3,
 	-- Which way the ground moves under the mech and how fast it turns, seen from the mech and smoothed.
 	drive: Vector3,
 	turn: number,
@@ -350,7 +350,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 		local new: Pace = {
 			at = root.Position,
 			walked = 0,
-			rolled = 0,
+			rolled = Vector3.zero,
 			drive = Vector3.zero,
 			turn = 0,
 			step = 0,
@@ -392,7 +392,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	local isOwn = mech.Name == tostring(Players.LocalPlayer.UserId)
 	local share = if isOwn then 1 else shareMoved(pace, root, moved, seconds)
 	if rolling then
-		pace.rolled += speed * seconds * share
+		pace.rolled += drive * seconds * share
 	end
 
 	table.clear(legs)
@@ -436,10 +436,10 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 			fastest = math.max(fastest, flow.Magnitude)
 			span = math.max(span, Vector3.new(sole.X, 0, sole.Z).Magnitude)
 		elseif rolling then
-			local right = block.CFrame:VectorToObjectSpace(root.CFrame.RightVector)
-			local up = block.CFrame:VectorToObjectSpace(root.CFrame.UpVector)
-			-- Negative turns the top of the wheel forward.
-			joint.C0 = CFrame.fromAxisAngle(right, -Gait.wheelAngle(pace.rolled, extent(block.Size, up)))
+			-- A wheel only turns around its own axle, so it only rolls as far as the mech went straight across that.
+			local way = Vector3.yAxis:Cross(root.CFrame:VectorToObjectSpace(block.CFrame.RightVector))
+			-- Negative turns the top of the wheel the way it goes.
+			joint.C0 = CFrame.Angles(-Gait.wheelAngle(pace.rolled:Dot(way), block.Size.Y), 0, 0)
 		end
 	end
 	pace.span = span

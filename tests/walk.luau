@@ -680,6 +680,31 @@ for name, way in skateWays do
 	skating = true
 end
 skating = false
+
+-- A wheel turns around its own axle, whichever way it was put on, and only as far as the mech went across that axle.
+-- `turned` is how far it was turned on its mount, in degrees. The last number is how far it rolls for each stud the
+-- mech goes, where negative is toward the wheel's own back.
+local wheelWays = {
+	{ turned = 0, way = Vector3.new(0, 0, -30), rolls = 1 },
+	{ turned = 0, way = Vector3.new(0, 0, 30), rolls = -1 },
+	{ turned = 0, way = Vector3.new(30, 0, 0), rolls = 0 },
+	{ turned = 180, way = Vector3.new(0, 0, -30), rolls = -1 },
+	{ turned = 90, way = Vector3.new(0, 0, -30), rolls = 0 },
+	{ turned = 90, way = Vector3.new(-30, 0, 0), rolls = 1 },
+	{ turned = 270, way = Vector3.new(30, 0, 0), rolls = 1 },
+}
+for _, case in wheelWays do
+	local cart, body, wheels = mechWith(1, { 14 })
+	local wheel = wheels[1]
+	wheel.Name, wheel.Size = "JunkWheel", Vector3.new(10, 24, 24)
+	wheel.offset = CFrame.new(14, 12 - HEIGHT, 0) * CFrame.Angles(0, math.rad(case.turned), 0)
+	-- 3 studs, which is a quarter of a radian on a wheel this big.
+	run(cart, body, wheels, 0.1, case.way, 0)
+	local rolled = wheel.joints.SkinJoint.C0
+	assert((rolled.RightVector - Vector3.xAxis).Magnitude < 1e-3, "A wheel left its axle")
+	local angle = math.atan2(-rolled.UpVector.Z, rolled.UpVector.Y)
+	assert(math.abs(angle - case.rolls * 0.25) < 1e-3, `A wheel turned {case.turned} degrees rolled {angle} radians`)
+end
 print(
-	"ok: skating legs, reverse-joint and quadruped legs, spider legs, planted feet, whole legs, knees, stomps, a bouncing body, starts and stops, turning, shuffling, uncut models, rest and landings"
+	"ok: wheels, skating legs, reverse-joint and quadruped legs, spider legs, planted feet, whole legs, knees, stomps, a bouncing body, starts and stops, turning, shuffling, uncut models, rest and landings"
 )
