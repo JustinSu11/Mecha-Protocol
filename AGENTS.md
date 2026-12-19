@@ -55,6 +55,20 @@ The rules for the models themselves are in [docs/DESIGN.md](docs/DESIGN.md): the
 - **Limits:** which line of the triangle and mesh tables applies.
 - **How we know it works:** what to try in Studio, and what should happen.
 
+**The Design Spec Method.** Justin asked on 2026-12-19 that Danny's agent makes every new model in these three steps:
+
+1. **Make reference images** of our own design: a hero shot, a turnaround (front, side, back and top), and an exploded diagram that shows every piece. The pictures in `docs/references/` show the quality and the idea. Never feed one in to be copied.
+2. **Turn the images into a written spec** with a vision model. It says:
+   - the proportions, as a percentage of the model's size, so they fit the block in the brief
+   - how many there are of each piece, and how each one attaches
+   - the hex color and the paint channel of each piece. The colors are only the look before a player paints it
+   - what glows, and how bright
+   - what moves, and where its pivot is
+   - where the images contradict each other, and which one counts
+3. **Build it in Blender from that spec, in one prompt.** The brief and the limits go into the same prompt, and they win over the images. After that, only fix what the checks below find.
+
+The spec goes into `docs/models/`, next to the sheet.
+
 **Before an upload,** Danny's agent:
 
 - Splits the model by what gets painted, never into one textured mesh: one mesh for each paint channel, one for bare hardware, one for glow, and the small pieces in `Detail`.
