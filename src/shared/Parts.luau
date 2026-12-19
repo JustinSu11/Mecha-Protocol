@@ -14,6 +14,7 @@ export type Kind = "Cpu" | "Structure" | "Movement" | "Joint" | "Arm" | "Weapon"
 -- With a `charge`, the trigger has to be held on a target for that many seconds before each shot.
 -- With `pellets`, every shot is that many hits of `damage` each, up to `spread` degrees off the aim.
 -- With a `splash`, a shot also damages every part within that many studs of where it lands.
+-- With `flak`, it bursts over that many studs as soon as it comes that close to a mech that is off the ground.
 -- With a `lob`, it comes down on the aimed spot from above, that many seconds after it was fired.
 export type Gun = {
 	damage: number,
@@ -25,6 +26,7 @@ export type Gun = {
 	spread: number?,
 	splash: number?,
 	lob: number?,
+	flak: number?,
 }
 -- How a leg with wheels in its foot moves while it skates. The numbers mean the same as the ones it has for walking.
 export type Skate = { speed: number, hold: number, climb: number }
@@ -400,6 +402,18 @@ local list: { [string]: Part } = {
 		mount = "Bottom",
 		snaps = {},
 	},
+	JunkFlak = {
+		name = "Bottle Rocket",
+		kind = "Weapon",
+		grade = 1,
+		power = 90,
+		health = 180,
+		weight = 20,
+		size = { 12, 14, 30 },
+		gun = { damage = 25, cooldown = 0.6, range = 2500, flak = 60 },
+		mount = "Left",
+		snaps = {},
+	},
 	JunkThruster = {
 		name = "Water Heater",
 		kind = "Utility",
@@ -483,6 +497,7 @@ local function improve(junk: Part, grade: number, name: string, style: Styles.St
 		gun.spread = sets.spread or gun.spread
 		gun.splash = sets.splash or gun.splash
 		gun.lob = sets.lob or gun.lob
+		gun.flak = sets.flak or gun.flak
 		gun.cooldown = gun.cooldown * (times.cooldown or 1) - (sets.charge or 0)
 		part.gun = gun
 	end

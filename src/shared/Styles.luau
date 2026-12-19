@@ -299,6 +299,31 @@ local list: { [string]: Set } = {
 			},
 		},
 	},
+	Flak = {
+		order = "ABDCDCBACDAB",
+		styles = {
+			{ name = "Flak" },
+			{
+				name = "Airburst",
+				gains = "The burst reaches 90 studs instead of 60",
+				pays = "20% less damage",
+				times = { damage = 0.8 },
+				sets = { flak = 90 },
+			},
+			{
+				name = "Pom-pom",
+				gains = "Fires every 0.4 seconds instead of 0.6",
+				pays = "30% less damage",
+				times = { cooldown = 2 / 3, damage = 0.7 },
+			},
+			{
+				name = "High angle",
+				gains = "30% more range",
+				pays = "10% less damage",
+				times = { range = 1.3, damage = 0.9 },
+			},
+		},
+	},
 	MachineGun = {
 		order = "ADCBBCDAABDC",
 		styles = {

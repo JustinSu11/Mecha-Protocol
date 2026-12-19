@@ -3,6 +3,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Barrel = require(ReplicatedStorage.Shared.Barrel)
 local Charge = require(ReplicatedStorage.Shared.Charge)
+local Flak = require(ReplicatedStorage.Shared.Flak)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local Passives = require(ReplicatedStorage.Shared.Passives)
 local Reload = require(ReplicatedStorage.Shared.Reload)
@@ -33,6 +34,47 @@ local function scatter(ray: Vector3, degrees: number): Vector3
 	return turned.LookVector * ray.Magnitude
 end
 
+-- How far a point is from a box, and 0 inside it.
+local function distanceTo(frame: CFrame, size: Vector3, point: Vector3): number
+	local inside, half = frame:PointToObjectSpace(point), size / 2
+	local nearest = Vector3.new(
+		math.clamp(inside.X, -half.X, half.X),
+		math.clamp(inside.Y, -half.Y, half.Y),
+		math.clamp(inside.Z, -half.Z, half.Z)
+	)
+	return (inside - nearest).Magnitude
+end
+
+-- Whether nothing is close under a mech: it flies, or it is high up in a jump.
+local function isAirborne(mech: Model): boolean
+	local frame, size = mech:GetBoundingBox()
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { mech }
+	local reach = size.Y / 2 + Flak.CLEARANCE
+	return workspace:Raycast(frame.Position, Vector3.yAxis * -reach, params) == nil
+end
+
+-- Where a flak shell bursts on its way down `path`: next to the first enemy mech in the air that it comes close to.
+local function fuse(mech: Model, from: Vector3, path: Vector3, radius: number): Vector3?
+	local way, first = path.Unit, nil
+	for _, other in MechHealth.mechs() do
+		local squad = other:GetAttribute("Squad")
+		local isEnemy = other ~= mech and (squad == nil or squad ~= mech:GetAttribute("Squad"))
+		if not isEnemy or other:GetAttribute("Practice") ~= mech:GetAttribute("Practice") then
+			continue
+		end
+		local frame, size = other:GetBoundingBox()
+		local along = (frame.Position - from):Dot(way)
+		local spot = from + way * math.clamp(along, 0, path.Magnitude)
+		local at = Flak.fuse(along, distanceTo(frame, size, spot), path.Magnitude, radius)
+		if at and (not first or at < first) and isAirborne(other) then
+			first = at
+		end
+	end
+	return if first then from + way * first else nil
+end
+
 -- Damages every part of other mechs within `radius` of where a shot landed, less toward the edge.
 local function burst(mech: Model, at: Vector3, radius: number, damage: number)
 	-- The mech may have been destroyed while a lobbed shot was in the air.
@@ -45,13 +87,7 @@ local function burst(mech: Model, at: Vector3, radius: number, damage: number)
 	for _, part in workspace:GetPartBoundsInRadius(at, radius, params) do
 		if part:GetAttribute("Index") then
 			-- Measured to the nearest point of the part's box, so a big part that was hit directly gets all of it.
-			local inside, half = part.CFrame:PointToObjectSpace(at), part.Size / 2
-			local nearest = Vector3.new(
-				math.clamp(inside.X, -half.X, half.X),
-				math.clamp(inside.Y, -half.Y, half.Y),
-				math.clamp(inside.Z, -half.Z, half.Z)
-			)
-			local share = Splash.share((inside - nearest).Magnitude, radius)
+			local share = Splash.share(distanceTo(part.CFrame, part.Size, at), radius)
 			if share > 0 then
 				MechHealth.hit(part, damage * share, mech, "Shot")
 			end
@@ -200,6 +236,14 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 				task.delay(gun.lob, land, mech, to, gun.splash, damage)
 			elseif gun.splash then
 				burst(mech, to, gun.splash, damage)
+			elseif gun.flak then
+				local burstAt = fuse(mech, from, to - from, gun.flak)
+				if burstAt then
+					to = burstAt
+					burst(mech, to, gun.flak, damage)
+				elseif hit then
+					MechHealth.hit(hit.Instance, damage * Flak.GROUND_SHARE, mech, "Shot")
+				end
 			elseif hit then
 				MechHealth.hit(hit.Instance, damage, mech, if gun.punch then "Punch" else "Shot")
 			end

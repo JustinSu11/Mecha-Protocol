@@ -673,7 +673,7 @@ Justin chose the full Robocraft-style roster on 2026-12-19, over a smaller set o
 | Scattergun | Burst up close. Useless at range | 8 pellets in a 6 degree cone | 8 times 12 every 1.2 seconds, 500 studs | Built |
 | Splash launcher | Hits every part near where it lands, so it punishes tight builds and groups | Straight, bursts on impact | 50 every 2 seconds, 30 stud burst, 1,500 studs | Built |
 | Mortar | Reaches behind cover. Slow to land, so moving targets walk out of it | Drops from above on the aimed spot after a delay | 160 every 5 seconds, 50 stud burst, lands after 2 seconds, 2,500 studs | Built |
-| Flak | The answer to flyers. Bursts near a mech that is off the ground, weak against one on it | Straight, bursts near airborne mechs | To come | To come |
+| Flak | The answer to flyers. Bursts near a mech that is off the ground, weak against one on it | Straight, bursts near airborne mechs | 25 every 0.6 seconds, 60 stud burst, 2,500 studs | Built |
 | Lock-on missiles | Hits fast and flying mechs that are hard to track, after a lock that the target can break | Needs a lock, then homes | To come | To come |
 | Seeker | Low damage that needs little aim, for chasing light mechs | Homes a little without a lock | To come | To come |
 | Repair beam | Support | Heals instead of harming | To come | Waits for Justin: who it can heal |
@@ -683,6 +683,7 @@ Three utility parts with a key of their own come after the weapons: a **blink** 
 - **A scattergun counts every pellet as its own hit.** Each one takes its own path inside the cone and damages the part it reaches. Up close all eight land on one mech for 80 damage a second, a third more than a machine gun. Past 500 studs it does nothing.
 - **A burst damages every part of other mechs inside it.** A part where the shot lands takes the full damage, and one at the edge of the burst a quarter. It never hurts the mech that fired it, or its squadmates. Walls don't stop a burst.
 - **A mortar shell ignores what is between the gun and the aimed spot.** It comes down from 170 studs above that spot, after its delay, and bursts on the first thing under it: a roof, a flying mech or the ground. Even the slowest mech walks out of the burst in that time if its pilot sees it coming. The shell shows as a straight tracer for now. An arc and a mark where it will land are still to come.
+- **A flak shell bursts when it comes within 60 studs of an enemy mech that is off the ground,** so a near miss still hits, and the burst damages every part inside it. A mech is off the ground when its lowest point is more than 25 studs above whatever is under it. That covers flying and a jump on reverse-joint legs, and leaves out a hop on a Spring. A shell that hits anything without bursting deals 30% of its damage, which makes flak the weakest gun against a mech on the ground. This is the one weapon whose damage depends on what the target is doing. The game needs it because nothing else answers flying.
 - **A railgun deals 50 damage a second,** about as much as a cannon. What it has over a cannon is its reach and the size of one hit: 300 at once, as much as two and a half cannon shots.
 
 **Collision damage**
@@ -810,7 +811,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 
 **Every type comes in four styles.** A racing wheel is fast and weak, and a hauler wheel is slow and carries more. The 12 parts of a type are no longer the same part getting stronger: each has its own model, its own grade and one of the four styles. Justin approved the roster on 2026-12-18 ("Sounds good"). The numbers, the styles and their names are Claude's choices, to tune in playtests. **All of it is in the code,** stats and passives. The models in four styles come next.
 
-- **Every part has its own name.** Justin's words, 2026-12-18: "names change for each rarity, no parts should have the same name". So the three parts of a style have three names, and all parts are named differently, 336 so far. The check fails if two names match, even if only capitals or spaces differ. Style names such as Racer are labels, and more than one type can use them.
+- **Every part has its own name.** Justin's words, 2026-12-18: "names change for each rarity, no parts should have the same name". So the three parts of a style have three names, and all parts are named differently, 348 so far. The check fails if two names match, even if only capitals or spaces differ. Style names such as Racer are labels, and more than one type can use them.
 - **No style is simply worse.** Each beats the plain one at something. A weapon that fires faster with weaker hits deals a little more damage over time. Plain machine guns deal 60 damage a second up to 1,200 studs, and plain cannons 48 a second up to 2,000 studs in much harder hits.
 - **No style is simply better.** Whatever it gains, it pays for with something else. Parts of one type and grade have the same Power whatever their style. The plain style is the middle.
 - **Every style comes in three grades:** one from grade 1 to 4, one from 5 to 8 and one from 9 to 12. So every style can be earned by playing, and none needs Robux. Every Junk-Grade part is the one the starter kit and the first levels teach.
@@ -884,6 +885,10 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 | Mortars | Siege mortar | 30% more damage | Reloads 40% slower | Huge bore, heavy base | Checkpoint (Riot), Howitzer (Military), Hammer of Heaven (God) |
 | Mortars | Quick fuse | Lands after 1.2 seconds instead of 2 | 20% less damage | Slim tube, fins on the shells | Fence Hopper (Street), Wall Hopper (Siege), Hailfire (Cataclysm) |
 | Mortars | Carpet | The burst reaches 75 studs instead of 50 | 20% less damage | Several tubes side by side | Trash Chute (Salvage), Tribute (Warlord), Rain of Ruin (Forbidden) |
+| Flak | Flak | Nothing special | Nothing | Twin barrels that point up, shell rack | Bottle Rocket (Junk), Cloudbreaker (Colossus), Wingclipper (God) |
+| Flak | Airburst | The burst reaches 90 studs instead of 60 | 20% less damage | Fat shells, wide muzzle brake | Fireworks Stand (Salvage), Vulture's Bane (Warlord), Icarus (Forbidden) |
+| Flak | Pom-pom | Fires every 0.4 seconds instead of 0.6 | 30% less damage | Four short barrels | Flare Gun (Riot), Arrow Storm (Siege), Meteor Shower (Cataclysm) |
+| Flak | High angle | 30% more range | 10% less damage | Long thin barrels, ring sight | Pigeon Chaser (Street), Skywatch (Military), Empty Sky (Extinction) |
 | Blades | Blade | Nothing special | Nothing | One clean edge | Sawmill (Junk), Headhunter (Warlord), Reality Cutter (Forbidden) |
 | Blades | Cleaver | 25% more damage | 60% heavier | Broad, thick back | Chop Shop (Street), Mountain Cleaver (Colossus), Divine Verdict (God) |
 | Blades | Razor | 40% lighter | 15% less damage | Thin, with cutouts | Crowd Cutter (Riot), Bayonet (Military), Last Harvest (Extinction) |
