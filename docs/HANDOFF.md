@@ -257,13 +257,12 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-19 04:02 UTC
+- **Checked:** 2026-12-19 04:04 UTC
 
 ### What I'm building, in order
 
 1. Requests in my inbox, and anything your next playtest finds.
-2. What you reported and asked for, in this order:
-   - A warning in the builder when legs differ in height (PR 330), and the second beam cleat far away (PR 328).
+2. What you reported and asked for. That list is empty now.
 3. The rest of the design doc's "left for later" list.
 
 The four styles and 16 passives of the [part roster](DESIGN.md#the-part-roster) are in the code and passed your tests. The optional `Lens` effect isn't built.

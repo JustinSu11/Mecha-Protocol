@@ -125,6 +125,15 @@ assert(
 		MechLayout.spotFor(sideBeam, sideSpots, "JunkBeam", 1, 1, 1)
 	)
 )
+-- A spider leg next to a plain one on the same beam hangs in the air. Hover pads may, and equal legs never do.
+assert(MechLayout.hanging(build, spots) == nil)
+local mixed = table.clone(build)
+mixed[4] = table.clone(build[4])
+mixed[4].id = "JunkSpiderLeg"
+local hangs = MechLayout.hanging(mixed, MechLayout.place(mixed))
+assert(hangs and hangs > 5, "A short leg next to a long one hangs in the air")
+mixed[4].id = "JunkHoverPad"
+assert(MechLayout.hanging(mixed, MechLayout.place(mixed)) == nil)
 assert(MechLayout.grounded(build, spots) and not MechLayout.grounded(sideBeam, sideSpots))
 
 -- A spider leg goes on any side of a mech and reaches out from there, with its tip on the ground.

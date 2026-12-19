@@ -555,7 +555,7 @@ A thruster pushes from the spot it is attached to, so an off-center one turns th
 **How the game treats a build**
 
 - Speed comes from the number of working movement parts against total weight. Turn rate comes from how far apart they sit.
-- Players can mix types. The mech moves at the speed of its slowest type.
+- Players can mix types. The mech moves at the speed of its slowest type. Types can differ in height, so the builder says when a leg, wheel or track hangs more than 2 studs above the ground. The mech can still leave the dock. That note is Claude's choice.
 - Climbing slows a mech down. Starting values for the speed left on a 45 degree slope: wheels 40%, legs, reverse-joint legs and roller-skating legs on foot 70%, tracks and quadruped legs 80%. Hover pads and spider legs lose nothing. A mix climbs like its worst type, unless it has a spider leg.
 - Losing a movement part in a fight lowers speed. Losing all of them leaves the mech stuck but still able to shoot.
 - Arms and turrets on joints aim at the crosshair on their own, within the joint's range of motion. Starting values: a weapon fixed to the body reaches 45 degrees from straight ahead, one behind a hinge 90, and one behind a ball joint 135. The best joint counts, and joints don't add up. Past 45 degrees, a gun doesn't fire while its barrel would end inside another part of its own mech.
