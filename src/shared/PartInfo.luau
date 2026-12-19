@@ -53,7 +53,7 @@ function PartInfo.lines(id: string): { string }
 	end
 	local skate = part.skate
 	if skate then
-		table.insert(lines, `F switches to skating: speed {show(skate.speed)}, with {show(skate.hold * 100)}% of the grip`)
+		table.insert(lines, `F switches to skating: speed {show(skate.speed)}, {show(skate.hold * 100)}% of the grip`)
 	end
 	if part.jump then
 		table.insert(lines, `The boost key jumps up to {show(part.jump)} studs high`)
