@@ -3,6 +3,7 @@
 /proof/
 /.cache/
 /sourcemap.json
+__pycache__/
 
 # Studio places and lock files (the map lives in Team Create, not here)
 *.rbxl
