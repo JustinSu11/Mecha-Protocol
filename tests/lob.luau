@@ -21,4 +21,15 @@ for _, to in { Vector3.new(60, 0, 0), Vector3.new(900, 30, 400), Vector3.new(-24
 	local last = to - Lob.at(from, to, 0.97)
 	assert(-last.Y > 5 * Vector3.new(last.X, 0, last.Z).Magnitude, `It lands at a slant: {last}`)
 end
+
+-- Shells share a mark only if it tells a pilot the same about both.
+local function warning(friendly: boolean, radius: number, x: number, landsAt: number)
+	return { friendly = friendly, radius = radius, to = Vector3.new(x, 0, 0), landsAt = landsAt }
+end
+local first = warning(true, 50, 0, 2)
+assert(Lob.isSame(first, warning(true, 50, 0.01, 2.001)), "One salvo shows one mark")
+assert(not Lob.isSame(first, warning(false, 75, 0, 2.25)), "A friendly shell hides a hostile one that lands later")
+assert(not Lob.isSame(first, warning(false, 50, 0, 2)), "A friendly shell hides a hostile one")
+assert(not Lob.isSame(first, warning(true, 75, 0, 2)), "A small burst hides a wide one")
+assert(not Lob.isSame(first, warning(true, 50, 5, 2)) and not Lob.isSame(first, warning(true, 50, 0, 2.25)))
 print("ok: a lobbed shell leaves its tube, flies over and comes down on its spot from above")

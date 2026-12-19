@@ -23,4 +23,15 @@ function Bounds.shareInside(from: { number }, path: { number }, size: { number }
 	return math.max(share, 0)
 end
 
+-- A vector counted along a turned box's own axes. Roblox's vectors round to about 0.0005 studs this far from the middle
+-- of the map, so this uses plain numbers.
+function Bounds.along(vector: { number }, axes: { { number } }): { number }
+	local result = {}
+	for index, axis in axes do
+		local length = math.sqrt(axis[1] ^ 2 + axis[2] ^ 2 + axis[3] ^ 2)
+		result[index] = (vector[1] * axis[1] + vector[2] * axis[2] + vector[3] * axis[3]) / length
+	end
+	return result
+end
+
 return Bounds

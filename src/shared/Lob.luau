@@ -13,4 +13,18 @@ function Lob.at(from: Vector3, to: Vector3, share: number): Vector3
 	return from * left ^ 3 + (from + up) * (3 * left ^ 2 * share) + (to + up) * (3 * left * share ^ 2) + to * share ^ 3
 end
 
+-- What a landing mark tells a pilot: whose shell it is, how far the burst reaches, where it lands and when.
+export type Warning = { friendly: boolean, radius: number, to: Vector3, landsAt: number }
+
+-- Shells that land this close together, in studs and seconds, come from one salvo.
+local SAME_SPOT, SAME_TIME = 1, 0.05
+
+-- Whether one mark can stand for both shells. It can't when they differ in anything a pilot would act on.
+function Lob.isSame(one: Warning, other: Warning): boolean
+	return one.friendly == other.friendly
+		and one.radius == other.radius
+		and (one.to - other.to).Magnitude < SAME_SPOT
+		and math.abs(one.landsAt - other.landsAt) < SAME_TIME
+end
+
 return Lob

@@ -17,8 +17,19 @@ local function list(vector: Vector3): { number }
 	return { vector.X, vector.Y, vector.Z }
 end
 
+local function axesOf(zone: BasePart): { { number } }
+	local frame = zone.CFrame
+	return { list(frame.RightVector), list(frame.UpVector), list(-frame.LookVector) }
+end
+
+-- Where a point is from the middle of the zone, along the zone's own axes.
+local function placeIn(zone: BasePart, point: Vector3): { number }
+	local middle = zone.Position
+	return Bounds.along({ point.X - middle.X, point.Y - middle.Y, point.Z - middle.Z }, axesOf(zone))
+end
+
 local function contains(zone: BasePart, position: Vector3): boolean
-	return Bounds.contains(list(zone.CFrame:PointToObjectSpace(position)), list(zone.Size))
+	return Bounds.contains(placeIn(zone, position), list(zone.Size))
 end
 
 local function update(mech: Model)
@@ -56,8 +67,7 @@ function Practice.limit(mech: Model, from: Vector3, path: Vector3): Vector3?
 	elseif not contains(zone, from) then
 		return nil
 	end
-	local start, way = zone.CFrame:PointToObjectSpace(from), zone.CFrame:VectorToObjectSpace(path)
-	return path * Bounds.shareInside(list(start), list(way), list(zone.Size))
+	return path * Bounds.shareInside(placeIn(zone, from), Bounds.along(list(path), axesOf(zone)), list(zone.Size))
 end
 
 -- `mechOf` says which mech a player is piloting.
