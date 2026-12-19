@@ -179,7 +179,7 @@ function Tablet.start()
 	local function placeButton()
 		local isNarrow = gui.AbsoluteSize.X < NARROW
 		openButton.AnchorPoint = if isNarrow then Vector2.new(0, 0.5) else Vector2.new(1, 0)
-		openButton.Position = if isNarrow then UDim2.new(0, 10, 0.5, 100) else UDim2.new(1, -10, 0, 10)
+		openButton.Position = if isNarrow then UDim2.new(0, 10, 0.5, 150) else UDim2.new(1, -10, 0, 10)
 		openButton.Size = if isNarrow then UDim2.fromOffset(150, 44) else UDim2.fromOffset(160, 40)
 	end
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeButton)

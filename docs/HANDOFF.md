@@ -166,7 +166,7 @@ It works when a new player gets from joining to the airlock without asking anyon
 - **The marker keeps 20 pixels away from controls now:** the prompt, Leave mech, Shop, Invite, the touch buttons, Jump and the crosshair. It moves to the closest free place. It doesn't know about the thumbstick. Please put the target behind the camera again, and over Fire, Repair and the crosshair. The marker should never be covered.
 - **The rig prompt stays off while a new player loads.** The server looked at them before their body was there, and took that for a pilot who had climbed out. Please start twice as a new player and watch for GET IN YOUR MECH AT THE RIG before the first walk.
 
-Moving Invite and Shop on the A06 comes next.
+**The buttons at the left edge, 2026-12-19 21:36 UTC:** on a low screen, Leave mech, Shop and Invite now sit together above the lowest 96 pixels, where the thumb is. On foot, all six buttons fit between the top and the bottom. By my numbers Contracts ran off the top before. They still reach into the thumb's corner on foot, because six don't fit above it. Please look at both on the A06 on its side. Bigger screens stay as they were, except that Invite moves up one place in a mech.
 
 ### D67. Make the pilot looks for bots
 
