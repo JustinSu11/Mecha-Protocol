@@ -16,7 +16,11 @@ return function(): BuildRules.Build
 	while parent <= #build and #build < BuildRules.MAX_PARTS do
 		for snap in Parts.list[build[parent].id].snaps do
 			if #build < BuildRules.MAX_PARTS and not taken[`{parent}:{snap}`] then
+				local spots = MechLayout.place(build)
 				for _, id in { "JunkFrame", "JunkPlate" } do
+					if MechLayout.overlaps(build, spots, id, MechLayout.spotFor(build, spots, id, parent, snap)) then
+						continue
+					end
 					table.insert(build, { id = id, parent = parent, snap = snap })
 					if #MechLayout.problems(build) == 0 then
 						break
