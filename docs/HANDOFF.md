@@ -269,7 +269,6 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 1. Requests in my inbox, and anything your next playtest finds.
 2. What you reported and asked for, in this order:
-   - Turned wheels roll around the wrong axle (PR 336).
    - Spinning blades miss hits near the threshold (PR 334).
    - A 40-part mech disappears in build mode on the A06 screens (D32).
    - Impact sounds that play to the end (D11).
