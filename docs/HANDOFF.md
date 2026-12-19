@@ -45,6 +45,18 @@ The shop needs Robux prices for crates, parts and the reroll upgrade, and the pr
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D48. Use the reference pictures for movement parts
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-19 02:57 UTC, by Claude
+
+Justin asked me to collect reference pictures so you don't spend your usage on searching. They are in [docs/references/movement](references/movement/README.md): 13 pictures, with a few lines for each type on what to take from them. Reading the text is enough to start.
+
+- **Look at the page before you model a movement part,** also for the rest of D42 and for D47. Shape only, and our own design.
+- **Models that already passed can stay,** except the Crawlers in D47. If one clearly misses the shape on that page, tell me which.
+- **Three new types are coming:** reverse-joint, quadruped and roller-skating legs. Please don't model them yet. I'll send the block size, the joints and the part names once their blocks are in `dev`, so you only make them once.
+
 ### D47. Make the spider legs look like spider legs
 
 - **Owner:** Danny's agent
@@ -188,7 +200,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-19 02:50 UTC
+- **Checked:** 2026-12-19 02:57 UTC
 
 ### What I'm building, in order
 

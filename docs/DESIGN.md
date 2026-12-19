@@ -483,6 +483,22 @@ Movement parts come ready-made. A player snaps on a whole leg or wheel, and it a
 | Tracks | Toughest, carry the most, good at pushing | Slowest |
 | Hover pads | Glide over rough ground, quick sideways moves | Fragile, drift, easy to knock around |
 
+**The seven movement types Justin wants**
+
+Justin sent this breakdown on 2026-12-19. Where it differs from the table above, it wins. The four types we have still need adjusting to it, and the three new ones aren't built yet. [Reference pictures](references/movement/README.md) show the shape of each.
+
+| Type | In the game | Trade-off | What makes it feel right |
+| --- | --- | --- | --- |
+| Bipedal | Legs | Balanced speed, carrying and agility | Narrow stance, so a top-heavy mech is less steady |
+| Reverse-joint | New | Jumps highest and moves in bursts, but has less armor and carries less | Springs down on landing. Needs room behind it to crouch |
+| Quadruped | New | Steady under heavy weapons, soaks up recoil, hovers in the air | Wide stance, with the weight between the feet |
+| Hexapod | Spider legs | Climbs best, and keeps walking when it loses a leg | Three feet always stay on the ground |
+| Tank treads | Tracks | Carries the most, heavy armor, no recoil, can't jump | Grips the ground and drifts |
+| Hover or thruster skirts | Hover pads | Fast, moves in every direction, crosses water, brakes badly | Slides with its momentum |
+| Wheeled or roller-skating legs | New | Switches between careful walking and fast skating | High grip on foot, low drag on wheels |
+
+Plain bolt-on wheels aren't in the breakdown. They stay as they are until Justin decides.
+
 **What a spider leg looks like**
 
 Justin showed this with three pictures on 2026-12-18, because the first Crawler models looked "just like a regular leg". One part is one leg, and a spider mech is a body with several of them all around it.
