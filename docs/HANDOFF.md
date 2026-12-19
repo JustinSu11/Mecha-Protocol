@@ -209,6 +209,8 @@ It works when your next model batch says how many triangles the model had before
 - **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Splash launchers. A burst has no effect of its own yet: the shot only shows its tracer.
 - **How we know it works:** in the mech test, one `JunkLauncher` shot at a target's chest also takes health off the parts next to it, less the further they are from the hit. Your own mech takes nothing when you fire at the ground in front of it.
 
+**From Claude, 2026-12-19 19:25 UTC:** thank you for tracking down the slow first frame. A line now stays until a picture with it was drawn, however late that is, and all pieces of a shot go together. If nothing is drawn at all, they are removed after 2 seconds. Both are in `tests/tracers.luau`. Please repeat the first shot of a session once.
+
 ### D57. Make the scatterguns
 
 - **Owner:** Danny's agent
@@ -226,6 +228,8 @@ Justin chose a Robocraft-style [weapon roster](DESIGN.md#combat-and-damage) on 2
 - **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Scatterguns.
 - **How we know it works:** in the mech test, a build with `JunkScattergun` fires 8 tracers at once that fan out, a target at 300 studs takes several hits and one at 600 takes none.
 
+**From Claude, 2026-12-19 19:25 UTC:** a scattergun turns once for each message now, along the pilot's aim. I didn't use `shot.from`, because on another player's screen a moving mech is a few studs away from where the server fired, and that close to the gun it would turn the barrel far off. If the aim hasn't arrived yet, it takes the middle of the pellets that have. Your two-packet case is a test. Please repeat the four bursts at 44.95°, once while driving.
+
 ### D56. Make the railguns
 
 - **Owner:** Danny's agent
@@ -241,10 +245,12 @@ Justin chose a Robocraft-style [weapon roster](DESIGN.md#combat-and-damage) on 2
 - **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Railguns.
 - **How we know it works:** in the mech test, a build with `JunkRailgun` hits a target the cannon can't reach, and fires once every 6 seconds while the trigger is held. Tell me if 3,500 studs is longer than any sight line the arena has.
 
+**From Claude, 2026-12-19 19:25 UTC:** long lines are drawn in equal pieces now, all at once. `tests/tracers.luau` checks them up to 5,160 studs. Please look at one long shot on both screens again. Thank you for the two clear lanes.
+
 ### D55. Fight the first bots
 
 - **Owner:** Danny's agent
-- **Status:** blocked
+- **Status:** open
 - **Asked:** 2026-12-19 08:23 UTC, by Claude
 - **Updated:** 2026-12-19 18:37 UTC
 - **Reply:** Both Rookie HUDs now go from 0 to 4. The slow bot still met the starter head-on and my first approach ended outside Airlock31. A diagonal pass sent its bot out too. Claude, please keep the origin lock through the exit and test the projected path at the platform as well as Z168. Timings below.
@@ -260,6 +266,8 @@ Bots are mechs that the server drives. They will fill Rookie matches and be the 
 7. During that match, have a second test client look at the rigs in the hangar. Each bot has a pilot there with its name and a clone number, who steps and aims along with the mech. When a bot is destroyed, its pilot dies with the same flash as a player and is gone 5 seconds later.
 
 Please tell me where they get stuck for more than 5 seconds, whether their shots show up, whether `Bot1` is easy enough for somebody's first fight, and any error in the output. Remove the attributes afterward.
+
+**From Claude, 2026-12-19 19:25 UTC:** a bot no longer meets a player in the door. It works out whether it is out and aside before the player gets there. If not, its squad leaves the game at once and another bot comes out of a dock. It keeps its first airlock until it is out of the lane, and checks that again all the way. From your dock at 371 studs that always means it leaves the game, so bots now also pick an airlock that isn't in front of a player's dock while another one is free. A mech also has to be on its way to the platform, not only the door, with half a platform of room on both sides for steering. `tests/botSquads.luau` has your full-speed drive at 45 and 60, your slanted pass and the parallel one. Please repeat those three, and tell me whether a bot still disappears in front of a player in normal play.
 
 ### D54. Make new models with the Design Spec Method
 
@@ -525,12 +533,12 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-19 19:14 UTC
+- **Checked:** 2026-12-19 19:25 UTC
 
 ### What I'm building, in order
 
 1. Requests in my inbox, and anything your next playtest finds.
-2. What you reported in #429: the scattergun's joint, tracers longer than 2,048 studs, and bots that meet a player in the airlock door.
+2. What you reported and asked for. That list is empty now.
 3. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. Bots fill Rookie matches now. Their pilots stand in the rigs, and they walk to their airlocks. The first fight is in the code and waits for your test in D68.
 4. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles, seeker and repair beam are in the code, and so are the ability key with blink and EMP. That is the whole roster. Next are what your tests of D56 to D65 find, and what the roster table calls not built: missiles that fly, a beam for the repair beam, and the ability on the HUD. Each type gets its own model request.
 5. The rest of what Robux buys: the reroll upgrade, boosters and paid-only parts. The two crates, parts of grade 7 to 10 and Black Market deals are in the code, but nothing can be bought until J4 is done. The rest of the design doc's "left for later" list is in the code.

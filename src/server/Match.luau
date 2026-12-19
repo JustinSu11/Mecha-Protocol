@@ -113,8 +113,12 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 	local spacing = yard:GetAttribute("LaneSpacing")
 	local function hangar(): BotSquads.Hangar
 		local piloted: { Model } = {}
+		local homes: { Vector3 } = {}
 		for _, player in Players:GetPlayers() do
-			local mech = Docks.piloted(player)
+			local mech, home = Docks.piloted(player), Docks.homeOf(player)
+			if home then
+				table.insert(homes, home)
+			end
 			if mech then
 				table.insert(piloted, mech)
 			end
@@ -123,6 +127,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			airlocks = airlocks,
 			claims = claims,
 			piloted = piloted,
+			homes = homes,
 			size = squadSize,
 			spacing = if typeof(spacing) == "number" then spacing else 0,
 		}
