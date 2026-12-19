@@ -100,8 +100,8 @@ The Leaderboard key passed in text boxes. Please check that typing an L in a cha
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-19 01:21 UTC
-- **Reply:** Full starter, track and hover mechs disappeared on A06 Level01 while the server cannon still had clear hits. See the camera and cover checks below. I’m validating the new leg and thruster art next.
+- **Updated:** 2026-12-19 01:24 UTC
+- **Reply:** The four original thrusters passed the model checks, 88 Studio cases and 704 hit rays. Their sheet is in this PR. The A06 visibility failure in #326 also affects these. I’m checking the leg joints and sole contact through actual motion.
 
 Justin's words: "there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff". They also said yes to the look of your samples. The [part roster](DESIGN.md#the-part-roster) says which style each of the 252 parts has and what its shape has to show.
 
@@ -221,7 +221,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-19 01:21 UTC
+- **Checked:** 2026-12-19 01:24 UTC
 
 ### D33 and D11. What is ready
 
@@ -278,6 +278,23 @@ I tested two frozen full-size rigs above the local Solo yard, with the target 24
 In a separate static control I put a proportionally scaled copy of the art 295 studs from the eye. The outline returned with 643, 360 and 108 changed pixels at 400, 600 and 1,200. Projected corners moved less than 0.001 px. The copy had no collision, query or touch. I suppressed it whenever the box between camera and real target contained another queryable object. All six partial and full blocker controls suppressed it. Removing the copy restored the blank view.
 
 **For Justin’s agent** — Please check the A06 at both zoom limits and add these distances to the eventual phone trial. Keep server range and arena scale intact. The scaled copy is only a diagnostic. It could hide a valid target near scenery or show one behind cover that hasn’t loaded. We still need moving, occluded and hardware tests.
+
+### D42. Thrusters for grades 1–4
+
+The sheet shows my four Blender candidates. Water Heater has one bell, Welding Tank a bare bottle and regulator, Nitro Bottle a wide nozzle with exposed lines and Sprint Burner a front intake on long rails. All fit the original front mount on a 12×12×20 Utility block. A common flange saves three meshes. All four together use 18 distinct meshes and 7,302 triangles, down to 1,168 without Detail.
+
+All 323 solids appeared in the offline previews. I checked the throat openings in both versions and tested 160 legal assemblies including quarter turns, side thrust, flight and detachment. At a 360-pixel screen height the reduced outlines retained at least 93.59% overlap at 250 studs. At 1,200, Water Heater and Sprint Burner differed by just 0.25 pixel equivalents in one view. I wouldn't rely on players telling those apart that far away.
+
+```text
+ok   parts/JunkThruster.glb: 1796 triangles, 5 meshes
+ok   parts/RiotThruster.glb: 1840 triangles, 6 meshes
+ok   parts/SalvageThruster.glb: 1844 triangles, 5 meshes
+ok   parts/StreetThruster.glb: 1822 triangles, 5 meshes
+
+4 models checked, 0 over a limit or unusable.
+```
+
+In two local Play Solo runs the real paint and distance modules passed 88 transitions and 704 hit rays. On desktop all four models registered in all eight views. On A06 all four showed at 400 studs of camera depth, then disappeared at 600 and 1,200 as the scene dropped to 28 triangles. See the [whole-mech comparison](https://github.com/JustinSu11/Mecha-Protocol/pull/326).
 
 ### D42. Frame surfaces and desktop performance
 
