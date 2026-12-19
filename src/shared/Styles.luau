@@ -90,7 +90,13 @@ local list: { [string]: Set } = {
 				pays = "15% less health",
 				times = { float = 2, health = 0.85 },
 			},
-			{ name = "Bulwark", pays = "15% slower", passive = "Dig in", times = { speed = 0.85 } },
+			{
+				name = "Bulwark",
+				gains = "Pushed around 40% less instead of 20%",
+				pays = "15% slower",
+				times = { speed = 0.85 },
+				sets = { firm = 1 / 0.6 },
+			},
 		},
 	},
 	Wheel = {

@@ -377,6 +377,7 @@ local function improve(junk: Part, grade: number, name: string, style: Styles.St
 	part.climb = sets.climb or junk.climb
 	part.jump = if junk.jump then junk.jump * (times.jump or 1) else nil
 	part.float = if junk.float then junk.float * (times.float or 1) else nil
+	part.firm = sets.firm or junk.firm
 	part.hold = sets.hold or junk.hold
 	part.steady = sets.steady or junk.steady
 	part.reach = sets.reach

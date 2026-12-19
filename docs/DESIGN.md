@@ -719,7 +719,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 | Quadruped legs | Stander | Nothing special | Nothing | Plain column on a round foot | Sawhorse (Junk), Siege Tower (Siege), Fifth Horseman (Forbidden) |
 | Quadruped legs | Hauler | Carries 30% more | 15% slower | Twin pistons along the shin | Scaffold Leg (Salvage), War Elephant (Warlord), Mammoth Leg (Extinction) |
 | Quadruped legs | Floater | Hovers twice as long | 15% less health | Vents or a jet in the foot and shin | Fire Hydrant (Street), Hanging Mountain (Colossus), Floating Temple (God) |
-| Quadruped legs | Bulwark | **Dig in:** 10% less damage taken after standing still for 2 seconds | 15% slower | Armor skirt and spikes around the foot | Roadblock (Riot), Gun Emplacement (Military), Tectonic Leg (Cataclysm) |
+| Quadruped legs | Bulwark | Pushed around 40% less instead of 20% | 15% slower | Armor skirt and spikes around the foot | Roadblock (Riot), Gun Emplacement (Military), Tectonic Leg (Cataclysm) |
 | Spider legs | Climber | **Grip:** no speed loss on steep heaps | Nothing | Hooked claws | Rebar Crawler (Junk), Warband Crawler (Warlord), Seraph Crawler (God) |
 | Spider legs | Skitterer | 20% faster | 25% less health | Needle-thin, sharp tip | Alley Crawler (Street), Recon Crawler (Military), Last Swarm (Extinction) |
 | Spider legs | Carrier | Carries 30% more | 15% slower | Thick joints, short claw | Picket Crawler (Riot), Goliath Crawler (Colossus), Nightmare Crawler (Forbidden) |
