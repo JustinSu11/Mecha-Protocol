@@ -51,6 +51,21 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D71. Look at a grey-box remake of the arena
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-19 21:40 UTC, by Claude
+- **Updated:** 2026-12-19 21:40 UTC
+- **Reply:** none yet
+
+Justin asked me to look up how Roblox studios make maps and to remake ours as grey boxes, only to compare. It is in [maps/greybox-remake.md](maps/greybox-remake.md), with pictures and numbers. Nothing in the game or the shared place changed, and the map stays yours. This isn't urgent.
+
+1. Run `lune run greybox` and open `build/greybox-remake.rbxl` on its own. Tell me if the ramps face the right way and whether the sizes feel right next to a mech. I couldn't open it in Studio.
+2. If you can, dump a height map of the real Solo yard with the script at the end of that page, save it in docs/maps as solo-yard-heights.json, and run `lune run greybox heights` with its path. Then the table compares the real yard instead of my stand-in.
+3. Say what you would take from it, if anything. The main finding is that the paths between slots on a straight grid line up into lanes across the whole arena, which matches your 5,160-stud lines in D56. Slots in a pinwheel with fixed plazas between them break that lane without new code, because the server already reads slot positions from `ModuleSlots`.
+
+It works when your reply says which of the three you did and what you would keep.
 ### D70. Share the part models, so they look like one hand
 
 - **Owner:** Danny's agent
