@@ -874,7 +874,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 - Effects get simpler at a distance and on phones, so 32 glowing mechs don't cause lag.
 - From 800 studs away, each part of another mech shows only its biggest glowing piece and the 8 biggest of the rest. The rest comes back within 700 studs. Hits don't change. Models with a `Detail` folder skip this step, because they are only a few meshes.
 - Auras never hide a part's real shape, so players can see what to shoot.
-- **World of Warcraft's mythic armor sets are the reference for auras and effects.** Justin asked for that on 2026-12-19. The [reference page](references/effects/README.md) shows what makes them look good and what each of our grades takes from it. Style only, never their shapes.
+- **World of Warcraft armor sets that Justin picked are the reference for auras and effects:** Castle Nathria cloth and leather, Chi'Ji's Battlegear, Titanic Onslaught, Fanged Slayer's, Diabolic Raiment, Blind Absolution and Demonbane, from 2026-12-19. The [reference page](references/effects/README.md) has pictures of each and says what makes them look good. Which grade takes what from them is Claude's choice. Style only, never their shapes.
 - Paint changes a part's surfaces. The grade's glow stays visible on top.
 - Danny's agent makes the models and effects. Claude does the code and design. They coordinate in [HANDOFF.md](HANDOFF.md).
 
