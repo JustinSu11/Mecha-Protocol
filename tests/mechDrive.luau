@@ -6,7 +6,7 @@ local Climb = require("../src/shared/Climb")
 local Flight = require("../src/shared/Flight")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
-local GRAVITY, FRAME, HEIGHT = 196.2, 1 / 60, 50
+local GRAVITY, FRAME, TICK, HEIGHT = 196.2, 1 / 60, 1 / 240, 50
 local modules: { [string]: any } = { ["./Climb"] = Climb, ["./Flight"] = Flight }
 local environment = {
 	require = function(name: string)
@@ -81,19 +81,23 @@ local function mechWith(jump: number, float: number)
 end
 
 -- Runs the mech for `seconds` and returns its highest point over where it stands, and for how long it was in the air.
-local function run(mech, root, move, seconds: number, boosting: boolean): (number, number)
+-- Physics runs in small steps between frames.
+local function run(mech, root, move, seconds: number, boosting: boolean, frame: number?): (number, number)
+	local every = frame or FRAME
 	local highest, air = 0, 0
-	for _ = 1, math.round(seconds / FRAME) do
-		MechDrive.step(mech, Vector3.zero, FRAME, boosting)
-		local speed = root.AssemblyLinearVelocity.Y - GRAVITY * FRAME
-		local most = move.MaxAxesForce.Y / root.AssemblyMass * FRAME
-		speed += math.clamp(move.VectorVelocity.Y - speed, -most, most)
-		root.AssemblyLinearVelocity = Vector3.new(0, speed, 0)
-		root.Position += Vector3.new(0, speed * FRAME, 0)
-		root.CFrame = CFrame.new(root.Position)
-		local up = root.Position.Y - HEIGHT - 1
-		highest = math.max(highest, up)
-		air += if up > 6 then FRAME else 0
+	for _ = 1, math.round(seconds / every) do
+		MechDrive.step(mech, Vector3.zero, every, boosting)
+		for _ = 1, math.round(every / TICK) do
+			local speed = root.AssemblyLinearVelocity.Y - GRAVITY * TICK
+			local most = move.MaxAxesForce.Y / root.AssemblyMass * TICK
+			speed += math.clamp(move.VectorVelocity.Y - speed, -most, most)
+			root.AssemblyLinearVelocity = Vector3.new(0, speed, 0)
+			root.Position += Vector3.new(0, speed * TICK, 0)
+			root.CFrame = CFrame.new(root.Position)
+			local up = root.Position.Y - HEIGHT - 1
+			highest = math.max(highest, up)
+			air += if up > 6 then TICK else 0
+		end
 	end
 	return highest, air
 end
@@ -102,6 +106,16 @@ end
 local mech, root, move = mechWith(math.sqrt(2 * GRAVITY * 35), 0)
 local highest, air = run(mech, root, move, 4, true)
 assert(math.abs(highest - 35) < 3 and air < 1.5, `It jumped {highest} studs and stayed up for {air} seconds`)
+
+-- Pressing again in the air doesn't store up another jump for the landing.
+run(mech, root, move, 0.1, false)
+run(mech, root, move, 0.3, true)
+run(mech, root, move, 0.1, false)
+_, air = run(mech, root, move, 4, true)
+assert(air < 1 and root.Position.Y < HEIGHT + 2, `A press in the air jumped after landing, {air} seconds in the air`)
+run(mech, root, move, 0.1, false)
+highest = run(mech, root, move, 1, true)
+assert(highest > 30, "A new press on the ground should jump")
 
 -- Legs that hover hold the mech at the top of its jump for their time, then it falls and can't hover again in the air.
 local hover, hoverRoot, hoverMove = mechWith(math.sqrt(2 * GRAVITY * 18), 4)
@@ -115,6 +129,12 @@ _, air = run(hover, hoverRoot, hoverMove, 2, true)
 assert(air > 1.5, "A mech that landed should jump and hover again")
 _, air = run(hover, hoverRoot, hoverMove, 2, false)
 assert(air < 0.6 and hoverRoot.Position.Y < HEIGHT + 2, "Letting go of boost should drop the mech")
+-- A slow device hovers as long as a fast one.
+for _, frame in { 1 / 30, 1 / 15 } do
+	local slow, slowRoot, slowMove = mechWith(math.sqrt(2 * GRAVITY * 18), 4)
+	_, air = run(slow, slowRoot, slowMove, 8, true, frame)
+	assert(air > 3.9 and air < 5.2, `It stayed up for {air} seconds at {1 / frame} frames a second`)
+end
 -- Skating is faster and grips less, but only with legs that can do it.
 local skater, skaterRoot, skaterMove, skaterStats = mechWith(0, 0)
 local ahead = Vector3.new(0, 0, -1)

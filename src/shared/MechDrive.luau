@@ -22,7 +22,7 @@ local LOOK_AHEAD = 6
 local ACCELERATION = 150
 -- How well a flying mech holds its course, like one on hover pads.
 local AIR_HOLD = 0.4
--- A mech that hovers on its legs slowly rises, so it doesn't sink while the engine catches its weight.
+-- A mech that hovers on its legs slowly rises, so it never sinks to the ground.
 local FLOAT_RISE = 1
 local LIFT_SPEED = 60
 -- How quickly a mech settles at the right height.
@@ -32,7 +32,7 @@ local SPIN_UP = 90000
 
 -- How fast each mech is spinning from its thrusters, in radians per second.
 local spins: { [Model]: number } = {}
--- Mechs that already jumped since the boost key went down.
+-- Mechs that can't jump again until the boost key goes up.
 local jumped: { [Model]: boolean } = {}
 -- Mechs on the way up from a jump.
 local rising: { [Model]: boolean } = {}
@@ -103,17 +103,20 @@ local function spinStep(
 	return true
 end
 
--- Jumps once for each press of the boost key, and only off the ground. Returns true while the jump still rises.
+-- Jumps once for each press of the boost key, and only off the ground. A press in the air doesn't jump later, when the
+-- mech lands. Returns true while the jump still rises.
 local function jumpStep(mech: Model, root: BasePart, grounded: boolean, boosting: boolean): boolean
 	local speed = number(mech, "Jump")
 	if not boosting then
 		jumped[mech] = nil
-	elseif grounded and speed > 0 and not jumped[mech] then
+	elseif not jumped[mech] then
 		jumped[mech] = true
-		rising[mech] = true
-		local velocity = root.AssemblyLinearVelocity
-		root.AssemblyLinearVelocity = Vector3.new(velocity.X, speed, velocity.Z)
-		return true
+		if grounded and speed > 0 and not rising[mech] then
+			rising[mech] = true
+			local velocity = root.AssemblyLinearVelocity
+			root.AssemblyLinearVelocity = Vector3.new(velocity.X, speed, velocity.Z)
+			return true
+		end
 	end
 	if rising[mech] and root.AssemblyLinearVelocity.Y <= 0 then
 		rising[mech] = nil
