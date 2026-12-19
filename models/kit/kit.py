@@ -101,7 +101,7 @@ class Part:
                 bm.faces.new((made[-1][i], made[-1][(i + 1) % n], made[0][(i + 1) % n], made[0][i]))
 
     def turned(self, channel, a, b, profile, sides=24):
-        """A lathed piece from a to b. The profile lists (part of the way, radius)."""
+        """A lathed piece from a to b. The profile lists (part of the way, radius). With fewer than 12 sides it shows facets."""
         length = (Vector(b) - Vector(a)).length
         rings = []
         for t, r in profile:
@@ -129,7 +129,8 @@ class Part:
         self.loft(channel, place, [[(p.x, p.y, h) for p in inset(outline, d)] for d, h in steps], caps=False)
 
     def armor(self, channel, place, outline, depth, layer=None, trim="Accent", rivets=True, chips=0):
-        """The armor of every part: a slab, a raised trim with rivets, and a second plate bolted on top."""
+        """The armor of every part: a slab, a raised trim with rivets, and a second plate bolted on top. Cut the corners of a
+        plate with a second one by at least 0.8, and don't notch it, or the second plate folds over itself."""
         self.slab(channel, place, self.chipped(outline, chips), depth)
         start = CHAMFER + TRIM_INSET
         self.band(trim, place, outline, start, start + TRIM_WIDTH, depth, TRIM_HEIGHT)
@@ -256,7 +257,7 @@ class Part:
         self.turned("Hardware", a, m, [(0, r * 0.7), (0.03, r), (0.1, r), (0.12, r * 0.88), (0.82, r * 0.88), (0.84, r * 1.12), (0.95, r * 1.12), (1, r * 0.8)], 16)
         self.turned("Detail", m, b, [(0, r * 0.5), (0.86, r * 0.5), (0.88, r * 0.85), (0.97, r * 0.85), (1, r * 0.6)], 14)
 
-    def hose(self, points, r=0.22, channel="Detail", sides=8, clamps=True):
+    def hose(self, points, r=0.22, channel="Detail", sides=12, clamps=True):
         """A sagging hose through points, with clamps at both ends."""
         path = _curve([Vector(p) for p in points], 6)
         rings = []
@@ -271,7 +272,7 @@ class Part:
         if clamps:
             for a, b in ((path[0], path[1]), (path[-1], path[-2])):
                 end = a + (b - a).normalized() * r * 2.4
-                self.turned(channel, a, end, [(0, r * 1.2), (0.15, r * 1.55), (0.7, r * 1.55), (1, r * 1.1)], 10)
+                self.turned(channel, a, end, [(0, r * 1.2), (0.15, r * 1.55), (0.7, r * 1.55), (1, r * 1.1)], 12)
 
     def caged_glow(self, a, b, r, bars=10):
         """A light behind bars, between two collars. Never use a bare glowing ring: it looks like a toy."""

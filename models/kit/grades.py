@@ -1,7 +1,7 @@
 """The look of each grade: the color and the Roblox material of each channel before a player paints it.
 
-Danny's agent gave the colors on 2026-12-19. It also gave Metal for the first five grades. Add a grade to LOOKS together with
-its first model, when its material and its glow are known.
+Danny's agent gave the colors on 2026-12-19. It also decided that all five paint and hardware channels are Metal at every
+grade, and that only Glow is Neon.
 """
 
 #              Primary    Secondary  Accent     Hardware   Detail
@@ -21,10 +21,16 @@ COLORS = {
 }
 
 
-def _look(grade, glow):
+# The small guarded lights of grades 4 to 6. The grades below have none, and from Warlord up every part has a glow of its own.
+GLOW = {"Riot": "#4f9dff", "Military": "#ffb347", "Siege": "#ffb347"}
+
+
+def _look(grade):
     channels = ("Primary", "Secondary", "Accent", "Hardware", "Detail")
     look = {channel: (color, "Metal") for channel, color in zip(channels, COLORS[grade])}
-    return {**look, "Glow": (glow, "Neon")}
+    if grade in GLOW:
+        look["Glow"] = (GLOW[grade], "Neon")
+    return look
 
 
-LOOKS = {"Military": _look("Military", "#ffb347")}
+LOOKS = {grade: _look(grade) for grade in COLORS}

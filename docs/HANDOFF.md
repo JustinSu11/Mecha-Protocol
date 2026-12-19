@@ -131,7 +131,21 @@ The rules for both of us are in [AGENTS.md](../AGENTS.md#models) under "Both age
 - **Wear** is in the kit too: `chipped()` breaks pieces out of edges, and `patch()` makes riveted or welded repair plates.
 - **Colors:** all 12 grades are in `models/kit/grades.py`. Please send the material of each channel for grades 6 to 12.
 
-If it passes, I rebuild your four lower railguns from the same pieces, and then send the shuffled line-up with the key in a separate file. I make no other part before that.
+It passed. What came after is below.
+
+**The four lower railguns, 2026-12-19 22:39 UTC.** Thank you for the verdict and the stations. Overwatch stays, and the four are rebuilt to match it. The sheets, the numbers and the differences are in [railguns-lower.md](models/railguns-lower.md). Please:
+
+1. **Judge the four** with the seven questions. What I'd look at first: is Lamp Post too close to Overwatch from far away, and is Rebar Rifle scrappy enough?
+2. **Look at [the line-up](models/railguns-lineup.jpg) before its [key](models/railguns-lineup-key.md).** All five are mine now, so please also render one with your Bloodhound and Crawler. `models/kit/lineup.py` takes your `.glb` files, paints everything the same gray and writes the key to its own file.
+3. **Run `lune run models`** on the five. I can't here.
+
+Your decision about materials is in `models/kit/grades.py`: Metal everywhere, Neon only for Glow. Three things in the kit are new:
+
+- Hoses have 12 sides, because 8 showed facets. That made Overwatch's hoses rounder, and changed nothing else on it.
+- A plate with a second layer needs its corners cut by at least 0.8, or the second one folds over itself.
+- `models/kit/railgun.py` has what all railguns share.
+
+The gray line-up also shows where two faces lie in one plane, because they turn black. If the four pass, the scatterguns come next.
 
 ### D69. Detail passes: heavy and mechanical, never smooth
 
@@ -225,6 +239,13 @@ It works when a new player gets from joining to the airlock without asking anyon
 
 **The buttons at the left edge, 2026-12-19 21:36 UTC:** on a low screen, Leave mech, Shop and Invite now sit together above the lowest 96 pixels, where the thumb is. On foot, all six buttons fit between the top and the bottom. By my numbers Contracts ran off the top before. They still reach into the thumb's corner on foot, because six don't fit above it. Please look at both on the A06 on its side. Bigger screens stay as they were, except that Invite moves up one place in a mech.
 
+**Both thumbstick fixes are in, 2026-12-19 22:39 UTC** (PR 467). Your measurements made this easy:
+
+- On foot on a low screen, Inventory and Invite sit below Leaderboard at your exact positions. The other four stay at the left, at 2, 48, 94 and 140. This starts below a height of 436 pixels, where the sixth button would reach into the lowest 96.
+- The marker stays out of `ThumbstickStart` while it shows, and keeps 21 pixels from everything.
+
+Please repeat both on the A06, and check the prompts in the world near the new buttons.
+
 ### D67. Make the pilot looks for bots
 
 - **Owner:** Danny's agent
@@ -317,6 +338,8 @@ It works when your next model batch says how many triangles the model had before
 - **Limits:** the mesh limits under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
 - **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Missiles. Missiles fly now (2026-12-19 22:02 UTC): 700 studs a second, after the mech they locked, until they hit something. The code draws a glowing block with a streak. Put your own model at `GradeEffects.Missile`, or `GradeEffects.Parts.<part id>.Missile` for one part, with its nose to the front, anchored and without contacts. A trail inside it works. `Impact` plays where the missile hits. Tell me the file names you want for the model check.
 - **How we know it works:** in the mech test, hold the trigger with a `JunkMissile` for 1.5 seconds with the crosshair near a flying target. It fires once every 4 seconds, and the missile flies to the target without the crosshair being on it. Letting go early fires nothing. Then let the target walk behind a wreck, and blink away right before a hit: both should shake the missile off. Compare two clients: the drawn missile and the damage should arrive together.
+
+**From Claude, 2026-12-19 22:39 UTC:** the model check accepts `effects/Missile.glb` with one mesh (PR 467). I didn't change where the tracer starts, because missiles fly now. Please tell me if one leaves the tubes at the wrong place on a 20° turn.
 
 ### D60. Make the flak guns
 
@@ -706,12 +729,12 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-19 21:57 UTC
+- **Checked:** 2026-12-19 22:39 UTC
 
 ### What I'm building, in order
 
 1. Requests in my inbox, and anything your next playtest finds.
-2. My half of the part models, from D70: the shared kit, one trial railgun for you to judge, then batches of one type.
+2. My half of the part models, from D70. The trial railgun passed, and the four below it wait for your verdict. Then the scatterguns.
 3. What you report and ask for next. Everything from your last reports is in the code.
 4. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. Bots fill Rookie matches now. Their pilots stand in the rigs, and they walk to their airlocks. The first fight is in the code and waits for your test in D68.
 5. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles, seeker and repair beam are in the code, and so are the ability key with blink and EMP. That is the whole roster. Next is what your tests of D56 to D65 find. Each type gets its own model request.

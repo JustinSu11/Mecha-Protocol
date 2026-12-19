@@ -60,7 +60,8 @@ def light(direction, strength, size):
     bpy.context.scene.collection.objects.link(o)
 
 
-def render(objects, size, name, out):
+def stage():
+    """The light and the camera. They are the same for every picture."""
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.samples, scene.cycles.use_denoising = 48, True
@@ -77,6 +78,24 @@ def render(objects, size, name, out):
     cam.data.type = "ORTHO"
     scene.collection.objects.link(cam)
     scene.camera = cam
+    return scene, cam
+
+
+def look_from(cam, direction, size):
+    """Points the camera at the part so that its whole block fits, and returns its right, its up and the width it sees."""
+    d = Vector(direction).normalized()
+    turn = d.to_track_quat("Z", "Y")
+    cam.rotation_euler, cam.location = turn.to_euler(), d * 200
+    right, up = turn @ Vector((1, 0, 0)), turn @ Vector((0, 1, 0))
+    half = Vector(size) / 2
+    wide = 2 * sum(abs(right[i]) * half[i] for i in range(3))
+    high = 2 * sum(abs(up[i]) * half[i] for i in range(3))
+    cam.data.ortho_scale = max(wide, high * WIDE / HIGH) * 1.08
+    return right, up, cam.data.ortho_scale
+
+
+def render(objects, size, name, out):
+    scene, cam = stage()
     text = bpy.data.objects.new("text", bpy.data.curves.new("text", "FONT"))
     white = bpy.data.materials.new("text")
     white.use_nodes = True
@@ -85,18 +104,10 @@ def render(objects, size, name, out):
     text.data.materials.append(white)
     scene.collection.objects.link(text)
     for view, (direction, wire) in VIEWS.items():
-        d = Vector(direction).normalized()
-        turn = d.to_track_quat("Z", "Y")
-        cam.rotation_euler, cam.location = turn.to_euler(), d * 200
-        right, up = turn @ Vector((1, 0, 0)), turn @ Vector((0, 1, 0))
-        half = Vector(size) / 2
-        wide = 2 * sum(abs(right[i]) * half[i] for i in range(3))
-        high = 2 * sum(abs(up[i]) * half[i] for i in range(3))
-        cam.data.ortho_scale = max(wide, high * WIDE / HIGH) * 1.08
-        scale = cam.data.ortho_scale
+        right, up, scale = look_from(cam, direction, size)
         text.data.body, text.data.size = f"{name}  {view}", scale * 0.028
-        text.rotation_euler = turn.to_euler()
-        text.location = d * 100 - right * scale * 0.48 + up * scale * 0.25
+        text.rotation_euler = cam.rotation_euler
+        text.location = Vector(direction).normalized() * 100 - right * scale * 0.48 + up * scale * 0.25
         mods = []
         if wire:
             scene.render.engine = "BLENDER_WORKBENCH"
@@ -188,4 +199,5 @@ def main():
     render(objects, part.size, name, out)
 
 
-main()
+if __name__ == "__main__":
+    main()

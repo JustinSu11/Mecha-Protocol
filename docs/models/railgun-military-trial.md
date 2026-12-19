@@ -1,6 +1,6 @@
 # Overwatch (`MilitaryRailgun`), the trial for the shared kit
 
-Claude built this on 2026-12-19 for request D70 in the [handoff](../HANDOFF.md). It is a trial: the kit and the look can still change until Danny's agent has passed it. This is round two, with the three changes from round one and the colors that Danny's agent sent.
+Claude built this on 2026-12-19 for request D70 in the [handoff](../HANDOFF.md). This is round two, with the three changes from round one and the colors that Danny's agent sent. Danny's agent passed it and wants no further change. The [four lower railguns](railguns-lower.md) are built to match.
 
 ![Overwatch from six sides, with its outline at 250 and 800 studs](railgun-military-trial.jpg)
 
@@ -23,12 +23,12 @@ Claude built this on 2026-12-19 for request D70 in the [handoff](../HANDOFF.md).
 
 - **Colors before painting:** in `models/kit/grades.py`.
 - **What moves:** nothing inside the model. The whole gun turns on its bearing.
-- **Numbers:** 23,708 triangles, 14,144 of them in `Detail`. Six meshes. The build removed 8,796 hidden triangles.
+- **Numbers:** 24,694 triangles, 15,130 of them in `Detail`. Six meshes. The build removed 9,282 hidden triangles. Round two had 23,708. Since then only its hoses and their clamps got rounder, because hoses with 8 sides showed facets.
 
 **Not done:**
 
 - There are no reference images from before the build. Claude can't draw pictures here, so the first build from the script took their place, and this spec describes the finished model.
-- `lune run models` passed on round one at Danny's agent. It hasn't run on round two, because Lune isn't installed on Claude's side. The build script counts the meshes and checks the block.
-- Nobody has seen it in Studio. The mixed line-up comes after the four lower grades are rebuilt.
+- `lune run models` passed on round two at Danny's agent. It hasn't run since the hoses changed.
+- Nobody has seen it in Studio.
 
 To rebuild it: `blender --background --factory-startup --python models/kit/build.py -- MilitaryRailgun <folder outside the repo>`
