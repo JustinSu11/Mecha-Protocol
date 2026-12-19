@@ -251,7 +251,8 @@ local function walk(pieces: number, velocity, turn: number, sides: { number }?):
 			local _, _, one = frames(legs[1])
 			local _, _, other = frames(legs[2])
 			local from, to = legs[1].offset * (one * Vector3.zero), legs[2].offset * (other * Vector3.zero)
-			seen.apart = math.min(seen.apart, math.max(math.abs(from.X - to.X) - WIDE * 2, math.abs(from.Z - to.Z) - LONG * 2))
+			local aside, ahead = math.abs(from.X - to.X) - WIDE * 2, math.abs(from.Z - to.Z) - LONG * 2
+			seen.apart = math.min(seen.apart, math.max(aside, ahead))
 		end
 		for index, block in legs do
 			local thigh, shin, foot = frames(block)
