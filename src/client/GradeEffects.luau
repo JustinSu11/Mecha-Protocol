@@ -11,6 +11,7 @@ local Barrel = require(Shared:WaitForChild("Barrel"))
 local Detail = require(Shared:WaitForChild("Detail"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local Shells = require(script.Parent:WaitForChild("Shells"))
 local WakeMotion = require(script.Parent:WaitForChild("WakeMotion"))
 
 local GradeEffects = {}
@@ -290,11 +291,17 @@ local function showImpact(folder: Instance, shot: Barrel.Shot)
 		return
 	end
 	-- The server only sends where the shot ended, so this finds the surface there. A shot into the sky finds nothing.
-	local way = shot.to - gun.Position
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = if gun.Parent then { gun.Parent } else {}
-	local hit = workspace:Raycast(shot.to - way.Unit * 5, way.Unit * 10, params)
+	local ignored: { Instance } = if gun.Parent then { gun.Parent } else {}
+	local hit: RaycastResult? = nil
+	if shot.lands then
+		hit = Shells.under(shot.to, ignored)
+	else
+		local way = shot.to - gun.Position
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		params.FilterDescendantsInstances = ignored
+		hit = workspace:Raycast(shot.to - way.Unit * 5, way.Unit * 10, params)
+	end
 	if not hit then
 		return
 	end
@@ -491,7 +498,11 @@ function GradeEffects.start()
 		if shown:IsA("UnreliableRemoteEvent") then
 			shown.OnClientEvent:Connect(function(shots: { Barrel.Shot })
 				for _, shot in shots do
-					showImpact(folder, shot)
+					if shot.lands then
+						task.delay(shot.lands, showImpact, folder, shot)
+					else
+						showImpact(folder, shot)
+					end
 				end
 			end)
 		end
