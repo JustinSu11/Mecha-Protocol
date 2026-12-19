@@ -1,8 +1,10 @@
 # References for auras and effects on high grades
 
-Justin picked these World of Warcraft armor sets on 2026-12-19 as the references for "auras and effects for higher rarity parts". They replace the sets Claude chose before, which Justin didn't like. Don't add other sets without asking Justin.
+Justin asked on 2026-12-19 for "auras and effects for higher rarity parts" and picked the World of Warcraft armor sets below. About how to use them, they said: "I dont want to copy them, they are supposed to be references for intent on what I mean by effects and auras. Also no pieces share the same effects otherwise it just looks cheap and like we didn't put thought into it".
 
-- **Style only.** Take how the effects are built, not their shapes, symbols or armor. Ours have to be our own.
+- **They show what Justin means by effects and auras,** and how good they have to look. Don't copy a set, and don't give a set to a grade or a part.
+- **Every part of grades 7 to 12 has an effect of its own.** They are all in [parts.md](parts.md).
+- Don't add other sets without asking Justin.
 - **The pictures are Blizzard's,** so they are only linked. Never upload them or use them as textures. Each line says what it shows, so you don't have to open it.
 - A set comes in several versions with different colors, called recolors. The links go to the version Justin named.
 
@@ -30,24 +32,28 @@ Diabolic Raiment and Blind Absolution only have small model pictures there. Thei
 4. **The same idea repeats** at a few spots, large at the shoulders and small at the belt, wrists and knees. The rest stays calm.
 5. **The strongest ones change the outline:** orbs that float free, a ring behind the head, mist above the shoulders.
 
-## What that means for our grades
+## What that means for our parts
 
-Which grade takes which set is Claude's choice, to tune once we see them in the game. The table in [DESIGN.md](../../DESIGN.md#part-grades) stays as it is, and this fills it in. Every grade has its own kind of shape, so you can tell them apart without the color.
+Start from the part: what it does, what its name says, and what could be going on inside it. A thruster called Volcano Vent has a lava lake in its nozzle, and nothing else in the game does. If an effect would fit on any other part as well, it isn't done yet.
 
-| Grade | From | The solid glowing shape, part of the model | The movement on top |
-| --- | --- | --- | --- |
-| 4 to 6, Riot to Siege | | Small lights and hot vents | None |
-| 7, Warlord | Titanic Onslaught | **Holes:** a row of small holes or slots in a thick plate, lit from inside | A few embers and a short trail |
-| 8, Colossus | Fanged Slayer, Diabolic Raiment | **One big core** in a heavy metal ring, with hot metal around it | Short flames that lick up from the core |
-| 9, Cataclysm | Castle Nathria cloth | **A cracked tank** of glowing liquid in a steel cage, with bright lines cut into the plate next to it | Thick mist that rises from the tank, with a few bubbles |
-| 10, Extinction | Castle Nathria leather, Demonbane | **An edge:** nearly black spikes or horns with only a thin line of light along them | Low mist behind the spikes, so they stand out dark against it |
-| 11, God | Blind Absolution | **A ring** of separate pieces that floats behind the part, and pale glowing stones | Sharp shards of light that burst outward to the sides |
-| 12, Forbidden | Chi'Ji's Battlegear | **Orbs:** one large orb held in claws | Three smaller orbs that float around the part, each with its own flame trailing behind |
+### How strong each grade is
+
+The grade decides how much there is to see. These steps are Claude's choice, to tune once we see them in the game.
+
+| Grade | The glow | The movement |
+| --- | --- | --- |
+| 4 to 6, Riot to Siege | Small lights and hot vents, no effect of their own | None |
+| 7, Warlord | One small spot | Faint and close to the part |
+| 8, Colossus | One large spot | Slow, close to the part |
+| 9, Cataclysm | One large spot that looks barely contained | Restless, reaches a little past the part |
+| 10, Extinction | Changes how the whole part looks | Reaches past the part |
+| 11, God | Changes the part's outline, with pieces that float | Reaches past the part, and can be seen from across a fight |
+| 12, Forbidden | Looks as if it shouldn't exist | The most of all, and still leaves the part readable |
 
 Our limits still count:
 
-- **Most of it is the model,** in its one glow mesh, so it costs almost nothing and also shows on a phone. No particles, lights or see-through surfaces inside a part model.
+- **Most of it is the model,** in a glow mesh of its own with at most 400 triangles, so it costs almost nothing and also shows on a phone. No particles, lights or see-through surfaces inside a part model.
 - **The movement goes into `GradeEffects`,** which shows a `Wake` on only one part of each mech, the best one.
 - **The part stays readable.** Glowing shapes stand out from one end or edge, stay inside the part's block, and never cover the barrel, the joints or the whole outline.
-- **Leave room for the blue and red outlines** that tell friends from enemies. A shard or an orb may cross one, but mist must not fill it.
+- **Leave room for the blue and red outlines** that tell friends from enemies. A small piece may cross one, but mist must not fill it.
 - **Movement parts too:** on a leg the glow belongs at the hip or the knee, on a wheel at the hub.
