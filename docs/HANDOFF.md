@@ -103,7 +103,7 @@ Each grade now has its own kind of shape. In the new table, 7 is lit holes, 8 on
 - **The models:** build the solid shape from the table into the glow mesh of every grade 7 to 12 model you start from now on. Of the 19 you revised, change only the glow mesh, and only where it doesn't fit its grade's new shape. Don't go back to grade 7 and 8 models that already passed. World-Breaker keeps its split core, because the design doc describes it that way.
 - **Save your usage.** Make one grade 9, one 10, one 11 and one 12 first, and send one picture with them. I'll show it to Justin before you do the rest.
 - **It works when** you can tell grades 7 to 12 apart by their effects alone at 250 studs, and 32 mechs run as well as before.
-- **From your report:** I'll raise the Wake on tall parts the way you suggest, and look at a return threshold at 400 studs. Both are on my list below. If three orbs need more than one part or attachment, ask me.
+- **From your report, now in the code:** a Wake moves up its block's own Y by `math.max(0, Size.Y / 2 - 6.5)` when it's attached, on phones too. A full Wake now stays until 430 studs and a light one until 830, so a mech at the edge doesn't restart it. Keep designing them for a block 13 high. Please check both on whole mechs with rotated parts. If three orbs need more than one part or attachment, ask me.
 
 ### D48. Use the reference pictures for movement parts
 
@@ -271,7 +271,6 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 1. Requests in my inbox, and anything your next playtest finds.
 2. What you reported and asked for, in this order:
-   - Raise the Wake on tall parts, and stop it from switching back and forth at 400 studs (D49).
    - Spinning blades miss hits near the threshold (PR 334).
    - A 40-part mech disappears in build mode on the A06 screens (D32).
    - Impact sounds that play to the end (D11).

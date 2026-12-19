@@ -14,6 +14,12 @@ local STEPS = {
 -- keeps it from flickering for someone who stands right at the edge.
 local FAR_FROM, NEAR_WITHIN = 500, 450
 
+-- A grade effect is full up to `WAKE_FULL` studs away and light up to `WAKE_LIGHT`. One that already shows stays for
+-- `WAKE_STAYS` studs more, so it doesn't restart over and over for a mech right at the edge.
+local WAKE_FULL, WAKE_LIGHT, WAKE_STAYS = 400, 800, 30
+-- The effects are made for a block this high, in studs from its middle to its top.
+local WAKE_HALF_HEIGHT = 6.5
+
 -- Returns nothing for a mech too far away to animate at all.
 function Detail.interval(distance: number): number?
 	for _, step in STEPS do
@@ -32,12 +38,19 @@ function Detail.isFar(distance: number, wasFar: boolean, farFrom: unknown, nearW
 end
 
 -- How much of a mech's grade effect to show: "Full", "Light" or nothing. `isStill` is for players who asked for less
--- motion.
-function Detail.wake(distance: number, isPhone: boolean, isStill: boolean): string?
-	if isStill or distance >= 800 then
+-- motion, and `shown` is what the mech shows now.
+function Detail.wake(distance: number, isPhone: boolean, isStill: boolean, shown: string?): string?
+	local full = if shown == "Full" then WAKE_FULL + WAKE_STAYS else WAKE_FULL
+	local light = if shown then WAKE_LIGHT + WAKE_STAYS else WAKE_LIGHT
+	if isStill or distance >= light then
 		return nil
 	end
-	return if isPhone or distance >= 400 then "Light" else "Full"
+	return if isPhone or distance >= full then "Light" else "Full"
+end
+
+-- How far up a block its grade effect moves, in studs, so it isn't hidden inside a tall one.
+function Detail.wakeLift(height: number): number
+	return math.max(0, height / 2 - WAKE_HALF_HEIGHT)
 end
 
 return Detail

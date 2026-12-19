@@ -97,11 +97,15 @@ local function strengthOf(mech: Model): string?
 	end
 	local isPhone = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 	local distance = (root.Position - camera.CFrame.Position).Magnitude
-	return Detail.wake(distance, isPhone, GuiService.ReducedMotionEnabled)
+	local wake = wakes[mech]
+	return Detail.wake(distance, isPhone, GuiService.ReducedMotionEnabled, wake and wake.strength)
 end
 
 local function addWake(block: BasePart, source: Instance, strength: string): Wake
 	local effect = source:Clone()
+	if effect:IsA("Attachment") then
+		effect.Position += Vector3.yAxis * Detail.wakeLift(block.Size.Y)
+	end
 	effect.Parent = block
 	for _, item in effect:GetChildren() do
 		switch(item, strength == "Full" or LIGHT_WAKE[item.Name] == true)
