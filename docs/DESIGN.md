@@ -63,11 +63,11 @@ Every match is one open arena where each squad fights every other squad. Squads 
 
 | Level | Squad size | Most squads per match | Fewest squads to start | Players per server | Airlocks | Practice arenas |
 | --- | --- | --- | --- | --- | --- | --- |
-| Solo  | 1          | 32                    | 8                      | 32                 | 32       | 8 |
-| Duo   | 2          | 16                    | 4                      | 32                 | 16       | 4 |
-| Trio  | 3          | 11                    | 3                      | 33                 | 11       | 3 |
+| Solo  | 1          | 32                    | 4                      | 32                 | 32       | 8 |
+| Duo   | 2          | 16                    | 2                      | 32                 | 16       | 4 |
+| Trio  | 3          | 11                    | 2                      | 33                 | 11       | 3 |
 
-The target is about 32 players per server. Trio has 33 so that every squad can be full. A match doesn't need a full server, but it needs the minimum number of ready squads. The minimums are starting guesses, about a quarter of a full match. Keep them as settings that can be changed without touching match code, because they may need to be lower at launch.
+The target is about 32 players per server. Trio has 33 so that every squad can be full. A match doesn't need a full server, but it needs the minimum number of ready squads. The minimums are low for launch, so a quiet server still gets matches. Justin agreed on 2026-12-19 to start Solo at 4 instead of 8. Halving Duo and Trio to 2 as well is Claude's choice. Raise them when servers fill up. They are settings in `GameConfig`, so changing them doesn't touch match code. In the Rookie bracket, [bots](#bots) count toward the minimum.
 
 32 mechs at once is the biggest performance risk in the game, so milestone 1 tests it before anything else is built on it. If it doesn't run well on a mid-range phone, lower the maximum part count first and the player count second.
 
@@ -207,7 +207,7 @@ Match information is on each player's HUD, not on screens in the world, so it is
 
 | When | What the HUD shows |
 | --- | --- |
-| Break | Time left, squads ready and the minimum needed, such as "5 ready, 8 needed", and whether your own squad is ready |
+| Break | Time left, squads ready and the minimum needed, such as "3 ready, 4 needed", and whether your own squad is ready |
 | Launch | Time until the platform reaches the arena |
 | Fight, in the arena | Time left, squads still alive, your squad's score, the Scrap you hold, the damage you have dealt, and how much of your mech's Power is left, such as "62%, explodes at 25%" |
 | Fight, in the hangar or spectating | Time left and squads still alive |
@@ -326,6 +326,45 @@ Skies change the mood, not the fairness. Haze never hides a mech at fighting dis
 - **Size:** all three levels use the same ring. The Solo arena spans 6,400 studs between opposite wall faces. Each of the 32 airlocks has a 136-stud hangar door for a mech up to 120 studs wide. See [Scale](#scale).
 
 Slot and lane sizes are starting guesses to check in milestone 1.
+
+## First session and bots
+
+A new player should be shooting within about a minute and in a real match within one break. Roblox advises reaching the fun ["in 5 minutes or less"](https://create.roblox.com/docs/production/analytics/retention), and without this section a new player could spend the first five minutes waiting for a match. Justin chose the three parts below on 2026-12-19: a guided first fight, lower minimums, and bots. The details are Claude's choices unless they name Justin.
+
+### The first fight
+
+- **A new player starts plugged into their starter mech** at their own dock, not on foot. The starter kit already passes the validity checks.
+- **Short HUD prompts lead them to the nearest practice arena,** one step at a time: walk, aim, fire, then repair. Each prompt goes away as soon as the player does what it says. There are no cutscenes and no text to read before playing.
+- **A target mech waits in that practice arena.** It is a bot on the easiest settings in a Junk-Grade build. The player shoots parts off it until it explodes, then repairs their own mech once. Scrap for that one repair is handed to them, because practice arenas have none.
+- **It ends with a reward:** one free Rustbox, opened at their dock. Roblox advises ending the first session on [a moment of joy](https://create.roblox.com/docs/production/game-design/onboarding). The Rustbox is given once per account and is part of what Justin agreed to.
+- **Then the HUD points to an airlock** and shows the time left in the break.
+- A player can skip the first fight, and it never comes back after it is finished or skipped.
+- The first fight gives no XP, no achievements and nothing besides the Rustbox.
+
+### Bots
+
+Bots are mechs driven by the server. They fill matches so that new players don't wait and don't meet only veterans. Justin wants them to work the way Fortnite's do. Epic wrote about Fortnite's bots that they ["work in conjunction with the new matchmaking system, and as your skill improves, you'll face fewer Bots"](https://www.fortnite.com/news/fortnite-matchmaking-update-battle-royale?lang=en-US).
+
+- **Bots look like players.** Justin, 2026-12-19: "They should look like players like how fortnite does it." A bot has a pilot in a rig, a name, a painted mech and a squad like anyone else. Nothing on screen marks it as a bot.
+- **Only in the Rookie bracket.** Higher brackets have human players only.
+- **Fewer bots as a player levels up.** The share of bots in a match follows the lowest account level among the human players in it. Starting values: up to three quarters of the squads are bots while that level is under 5, up to half under 10, up to a quarter under 15, and none from level 15.
+- **Bots count as ready squads,** so a Rookie match starts when the break ends even if only one human squad is ready. Bots never take a place a human squad wants.
+- **Three settings decide how hard a bot is:** how far its aim is off, how long it takes to react, and how often it stops to repair. Bots in one match differ a little, so they don't all play alike.
+- **A bot never gets more health or damage than its build gives.** It follows every rule a player follows, so losing to one is fair.
+- **Bots drive saved builds** that Claude makes with the builder, 10 to 20 for a start, at Rookie Power and from parts a new player could own. Later the [build archive](#build-archive) can supply more.
+- **Bots don't adjust to one player during a fight.** A bot that eases off a losing player was considered and left out.
+- The server drives every bot. Bots use no chat, own nothing and are never saved.
+
+**Roblox's rules.** Roblox's [Community Standards](https://about.roblox.com/community-standards) have no rule about computer-driven characters that look like players (checked 2026-12-19). The nearest rules forbid "misleading content" and "impersonating individuals". To stay clear of both:
+
+- A bot's name is made up from our own word list. It is never the name of a real Roblox account, and a name that turns out to belong to one is removed from the list.
+- A bot's pilot uses our own pilot looks, never a copy of a real player's avatar.
+- The game's page and ads never count bots as players or promise matches against 32 people.
+- If someone asks, we say the game has bots, as Epic does.
+
+**Still open:** whether destroying a bot counts toward [achievements](#parts-and-progression) and the [weekly leaderboard](#leaderboard-tablet). The suggested default is that it counts for score, XP and Scrap in the match, but not for achievements or the leaderboard, so nobody farms a Doomsday Crate from bots. Until Justin decides, nothing is built on it.
+
+**When:** the first fight and bots come after Power brackets, because bots belong to the Rookie bracket.
 
 ## Pilots and mechs
 
