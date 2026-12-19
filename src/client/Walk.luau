@@ -333,8 +333,11 @@ local function rollWheels(block: BasePart, distance: number)
 	while link and link:IsA("ObjectValue") do
 		local hold = link.Value
 		local rest = hold and hold:GetAttribute("Rest")
-		if hold and hold:IsA("Weld") and hold.Part1 and typeof(rest) == "CFrame" then
-			hold.C0 = rest * CFrame.Angles(-Gait.wheelAngle(distance, hold.Part1.Size.Y), 0, 0)
+		if hold and hold:IsA("Weld") and typeof(rest) == "CFrame" then
+			local wheel = hold.Part1
+			if wheel then
+				hold.C0 = rest * CFrame.Angles(-Gait.wheelAngle(distance, wheel.Size.Y), 0, 0)
+			end
 		end
 		index += 1
 		link = block:FindFirstChild(`Roller{index}`)
