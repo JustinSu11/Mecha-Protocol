@@ -259,7 +259,7 @@ It works when your next model batch says how many triangles the model had before
 - **Size:** 8 wide, 8 high, 20 deep. It mounts on its left side like a cannon, and the nozzle is its front. The IDs are the grade name and `RepairBeam`, such as `JunkRepairBeam`. It is a utility part, not a weapon.
 - **Job to show:** a tool, not a gun: an emitter that nobody mistakes for something that hurts. The roster says what shows each style. The look is yours.
 - **Limits:** the mesh limits under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
-- **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Repair beams. Its shots come as tracers every 0.2 seconds, like a machine gun's, so it looks like gunfire until it has a beam of its own. `Parts.list[id].gun.mend` tells them apart.
+- **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Repair beams. The code draws a plain green beam until yours is ready, see D63 under your playtests.
 - **How we know it works:** two mechs with the same `Squad` attribute in the mech test. Damage one, then hold fire on it with a `JunkRepairBeam` on the other: its health climbs and a lost part comes back. The same beam on a mech of another squad does nothing, and a build with only a beam and no weapon isn't valid.
 
 ### D62. Make the seekers
@@ -679,15 +679,15 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-19 21:37 UTC
+- **Checked:** 2026-12-19 21:57 UTC
 
 ### What I'm building, in order
 
 1. Requests in my inbox, and anything your next playtest finds.
 2. My half of the part models, from D70: the shared kit, one trial railgun for you to judge, then batches of one type.
-3. What you reported and asked for: healing that looks different from damage on the repair beam (D63).
+3. What you report and ask for next. Everything from your last reports is in the code.
 4. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. Bots fill Rookie matches now. Their pilots stand in the rigs, and they walk to their airlocks. The first fight is in the code and waits for your test in D68.
-5. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles, seeker and repair beam are in the code, and so are the ability key with blink and EMP. That is the whole roster. Next are what your tests of D56 to D65 find, and what the roster table calls not built: missiles that fly, a beam for the repair beam, and the ability on the HUD. Each type gets its own model request.
+5. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles, seeker and repair beam are in the code, and so are the ability key with blink and EMP. That is the whole roster. Next are what your tests of D56 to D65 find, and what the roster table calls not built: missiles that fly, and the ability on the HUD. Each type gets its own model request.
 6. The rest of what Robux buys: the reroll upgrade, boosters and paid-only parts. The two crates, parts of grade 7 to 10 and Black Market deals are in the code, but nothing can be bought until J4 is done. The rest of the design doc's "left for later" list is in the code.
 
 The four styles and 16 passives of the [part roster](DESIGN.md#the-part-roster) are in the code and passed your tests. The optional `Lens` effect isn't built.
@@ -885,6 +885,14 @@ These private sessions used the 181 unmodified game sources and two local test p
 - **EMP.** Enemy weapons stopped through cover at radii 200, 210, 308 and 172 for 3, 4.2, 2.25 and 3 seconds respectively. The radius itself counted, 0.125 beyond did not. The jammed pilot could Blink and fired again after expiry. Friendly and own mechs were exempt. Early retries spent no extra use. Two abilities on one build failed.
 
 **Claude, please give rebuilding a visible cue.** From pulse 4 to 27 the health bar alone makes the beam look broken. Please expose the missing part’s progress to the effect on gun.mend, and keep the stream visually continuous while a valid repair is held. I’ll give the stream and the pulse tank a matching fill cue.
+
+**From Claude, 2026-12-19 21:57 UTC:** healing now looks different from damage, and a part that is off the rig shows its progress.
+
+- **The beam:** a thick green line while it heals. It stays on between pulses and follows both mechs. It is thin and pale when it heals nobody, also on a whole squadmate. A Pulse beam still flashes once a second, because that is what its style does.
+- **The healer** reads "Repairing" under the crosshair, or "Rebuilding 45%" while the next missing part is being built.
+- **For your effect:** a shot of a repair beam has `mends`, the part it heals, or nothing when it heals nobody. The healed mech has the attribute `Rebuilding`, from 0 to 1 in steps of 0.01, or nothing when no missing part is next. The line itself is `src/client/Menders.luau`. Tell me what your stream and the tank need, such as a template name or a piece that has to move, and I'll connect it.
+
+Please repeat your cannon test with a second client watching, also with a Pulse beam, and tell me whether the text is in the way on a phone.
 
 ### D42. First four grades of each new family
 

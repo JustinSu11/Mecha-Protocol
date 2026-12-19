@@ -4,7 +4,10 @@ local ContextActionService = game:GetService("ContextActionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
-local Barrel = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Barrel"))
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Barrel = require(Shared:WaitForChild("Barrel"))
+local Parts = require(Shared:WaitForChild("Parts"))
+local Menders = require(script.Parent:WaitForChild("Menders"))
 local Shells = require(script.Parent:WaitForChild("Shells"))
 local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
 local Tracers = require(script.Parent:WaitForChild("Tracers"))
@@ -104,13 +107,17 @@ end
 
 function Trigger.start()
 	Shells.start()
+	Menders.start()
 	local shown = assert(ReplicatedStorage:WaitForChild("Shots", math.huge))
 	if shown:IsA("UnreliableRemoteEvent") then
 		shown.OnClientEvent:Connect(function(shots: { Barrel.Shot })
 			local straight: { Barrel.Shot } = {}
 			for _, shot in shots do
+				local part = shot.gun and Parts.list[shot.gun.Name]
 				if shot.lands then
 					Shells.show(shot, shot.lands)
+				elseif shot.gun and part and part.gun and part.gun.mend then
+					Menders.show(shot.gun, shot)
 				elseif not Barrel.isPunch(shot.gun) then
 					table.insert(straight, shot)
 				end

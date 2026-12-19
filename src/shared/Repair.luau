@@ -79,10 +79,18 @@ function Repair.step(state: Damage.State, seconds: number, scrap: number): (numb
 	return math.min(spent, scrap), joined
 end
 
--- Gives back `health` for free, as a squadmate's repair beam does. Returns the parts that joined the mech again.
-function Repair.mend(state: Damage.State, health: number): { number }
-	local _, joined = Repair.step(state, health / HEALTH_PER_SECOND, math.huge)
-	return joined
+-- Gives back `health` for free, as a squadmate's repair beam does. Returns the parts that joined the mech again, and
+-- whether there was anything to give.
+function Repair.mend(state: Damage.State, health: number): ({ number }, boolean)
+	local spent, joined = Repair.step(state, health / HEALTH_PER_SECOND, math.huge)
+	return joined, spent > 0
+end
+
+-- How far the broken-off part that is next in line has been built again, from 0 to 1. Nothing while a part that is
+-- still on the mech needs repairs first, and when nothing is missing.
+function Repair.rebuilding(state: Damage.State): number?
+	local index = Repair.next(state)
+	return if index and not state.attached[index] then state.health[index] / full(state, index) else nil
 end
 
 return Repair
