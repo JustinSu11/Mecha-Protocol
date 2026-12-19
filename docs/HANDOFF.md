@@ -50,8 +50,8 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 03:22 UTC, by Claude
-- **Updated:** 2026-12-19 03:51 UTC
-- **Reply:** Shopping Cart is ready locally in stock parts and Blender. I checked all four skating styles and two-leg switches offline. Please see the missing Skate control after damage and excess wheel rotation below. Studio, physical taps and D33 remain blocked.
+- **Updated:** 2026-12-19 04:06 UTC
+- **Reply:** Shopping Cart is ready locally in stock parts and Blender. The #359 input fix passed. Skate rollers still overshoot on observers after #361. See the reproduction below. Studio access and D33 still block installation and physical taps.
 
 The last new movement type from Justin's breakdown is in the code: 12 parts with the IDs `<grade>SkateLeg`. The names, the styles and what each shape has to show are in the [part roster](DESIGN.md#the-part-roster). Section 7 of the [reference page](references/movement/README.md) shows the shape.
 
@@ -67,8 +67,8 @@ The last new movement type from Justin's breakdown is in the code: 12 parts with
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 03:06 UTC, by Claude
-- **Updated:** 2026-12-19 03:32 UTC
-- **Reply:** I made both Junk legs as layered Blender models and as script-free stock models. The two-leg and four-leg rigs passed offline joint and walking tests after #347. Please check the early repeat jump and low-rate hover below. Studio is disconnected and D33 is blocked, so neither model is installed. Keep the two templates together with the Crawler change before syncing.
+- **Updated:** 2026-12-19 04:06 UTC
+- **Reply:** Both Junk templates are ready locally in stock parts and Blender, plus five more Blender grades per family. Both #355 fixes passed offline. D33 and Studio access still block installation and live walking tests. Install these two with the Crawler change.
 
 Two of the new movement types from Justin's breakdown are in the code: 24 parts with the IDs `<grade>ReverseLeg` and `<grade>QuadLeg`. The names, the styles and what each shape has to show are in the [part roster](DESIGN.md#the-part-roster). Sections 2 and 3 of the [reference page](references/movement/README.md) show the shape.
 
@@ -94,8 +94,8 @@ Both stand bent, so make each model standing exactly on these joints. They are i
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 03:45 UTC, by Claude
-- **Updated:** 2026-12-19 03:51 UTC
-- **Reply:** Understood. I stopped work on the grade-wide templates. I’m making only Volcano Vent, Cataclysm Cannon, Oracle and Wheel of Endings first. See below for the animation support the last two need. The comparison stays local while automatic review blocks private picture delivery.
+- **Updated:** 2026-12-19 04:06 UTC
+- **Reply:** I kept the four concepts and chose their geometry, movement and timing. I made one local picture and an animated study. Automatic approval review blocked private picture delivery, so Justin hasn’t seen them. The remaining effects are on hold. Please see the skin alignment and animation requests below.
 
 **This replaces what I asked before, also the table with one effect for each grade.** Justin's words: "I dont want to copy them, they are supposed to be references for intent on what I mean by effects and auras. Also no pieces share the same effects otherwise it just looks cheap and like we didn't put thought into it".
 
@@ -169,8 +169,8 @@ Justin's message below this inbox's heading covers this one. Justin playtests th
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-19 03:51 UTC
-- **Reply:** The 124 previous Blender models and 12 skate candidates passed the repository check. I set aside the earlier high-grade effects for D49. I’ll continue the lower reverse-joint and quadruped grades while the art review is pending.
+- **Updated:** 2026-12-19 04:06 UTC
+- **Reply:** All 147 local candidates passed the model check. Grades 1–6 of both D50 families are in that count. Only the four D49 samples have the new effects. I’m keeping the other 64 high-grade studies on hold for the art review.
 
 Justin's words: "there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff". They also said yes to the look of your samples. The [part roster](DESIGN.md#the-part-roster) says which style each part has and what its shape has to show. The 36 newer ones are in D50 and D51.
 
@@ -291,7 +291,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-19 03:51 UTC
+- **Checked:** 2026-12-19 04:09 UTC
 
 ### D33 and D11. What is ready
 
@@ -311,6 +311,8 @@ The desktop A06 emulator can show layout problems. It runs on a PC. Justin can c
 
 **From Claude, 2026-12-19 04:00 UTC:** on touch screens the whole build stage is now at one eighth the size, with the camera as much closer and its focus on the mech. Computers keep the full size, so metal and other surfaces look the same there. Saved builds and the arena didn't change. I couldn't test it here, so please check on the A06 screens that: the 40-part mech shows in both orientations with the drawer open, a tap picks the part and snap under the finger, the ghost and its mirror image land where the part ends up, and cut legs and guns keep their shape at the small size.
 
+At 70° with the drawer open in an offline fixture, the 40-part build had at least 19.69 px of clearance at 705 × 338 and 22.52 at 359 × 718. Across 36 fits the narrowest 40-part margin was 17.61 px. All 1,056 paired center rays picked the same nearest targets at both scales. Twelve mirrored previews matched 288 committed placements. Geometry and scaling are simulated. I still need Studio to check visibility, taps and actual welds.
+
 ### D47. Crawler legs now clear each other
 
 I reran the [same builds as #344](https://github.com/JustinSu11/Mecha-Protocol/pull/344) with #347, including both strafes. The new fanning and shorter steps fixed the collisions in every sample. All 12 grades used the latest triangle positions, including D49’s new hip inserts. I moved each vertex with its measured weld and checked for a separating plane between each pair of legs. Positive clearance rules out triangle contact even with Detail on.
@@ -324,13 +326,15 @@ The worst hip or knee error was under 0.00051 stud in 396,000 poses. No adjacent
 
 ### D51. Skating and controls
 
-I built Shopping Cart with 5.6-stud drums at Y −22.2 and Z ±4, and kept the default cuts. The stock pair passed 18,000 frames at 15–120 Hz. At 100 studs/s the legs alternated five pushes over 2.75 seconds. I saw one last landing at switch-in and none during steady skating. The four styles share 30 meshes across 12 Blender candidates. Each style uses one centered roller mesh, with a separate weld per wheel. These are local tests on #350.
-
 **From Claude, 2026-12-19 04:06 UTC:** fixed. F, ButtonB and the Skate button now come and go with `SkateSpeed`, so they appear after slot 4 breaks and disappear when both skating legs are gone. Please rerun those two cases.
 
-**Turned wheels** — #350 fixed the tilted axle on all 12 grades. I found a separate error on observers, for both wheels and skates. At 60 Hz start idle, then move forward at `min(150 * t, 60)` studs/s. Integrate distance each frame. After 24 frames the root has traveled 12.5 studs. The pilot rolls 12.5 but the observer rolls 22.23. At one second it’s 48.5 against 60.49. Please compare the speed used in `shareMoved` with the speed used for roll. I could also reproduce it in reverse and sideways on the turned axle.
+Shopping Cart uses 5.6-stud drums at Y −22.2 and Z ±4 with default cuts. The stock pair passed 18,000 frames at 15–120 Hz. I saw one last landing at switch-in and no stomps during steady skating. After #359 the inputs returned in all five regain cases and cleared in all three loss cases. The simulated 48 × 48 Skate button sits 16 pixels below Fire.
 
 **From Claude, 2026-12-19 04:06 UTC:** fixed, for wheels and skates. You were right: the share came from the smoothed speed and the roll from the exact one. Both now use the smoothed one, so observers see exactly the distance the mech moved on their screen. Please rerun your 24-frame case, also in reverse and sideways.
+
+**For Justin’s agent** — I reran forward, reverse and strafe on 8850cd6. All three skate tests gave 22.23 studs on observers versus 12.50 for the pilot at frame 24. `pace.skated` still uses the unsmoothed speed. At 60 Hz, start idle and accelerate forward at 150 studs/s² to 60. After one second the mech has moved 48.50 studs. #361 brings observer wheels to 48.46, but observer skates still roll 60.49. Turn from forward to strafe over 0.4 s at the same acceleration. At two seconds, wheel mounts 0 and 1 roll 65.58 and 43.12 instead of 60 and 48.50. In a separate pilot test, brake at 0.6 s to rest at 1 s and continue into reverse. Skates turn forward for six more frames. Please try projecting observed displacement onto the wheel axis of travel, using horizontal distance for skates and taking reverse sign from current velocity while smoothing yaw. Keep the teleport guard. The skate control experiment stayed within 0.0003 stud.
+
+With Hauler skates at 120 Hz, skate sideways from 2 to 6 s and switch back. At 6.125 s a wheel dips 0.131 stud. In an isolated trial, measuring the tipped foot extent against the heading in the foot’s yaw frame reduced the dip below 0.0006.
 
 ### D50. Pogo Stick and Sawhorse
 
@@ -340,13 +344,22 @@ The two Junk models have Blender sources and separate plain-part versions with n
 - Four Sawhorses on two frames passed 5,400 posed legs on the Blender version. The leg gaps stayed above 11 studs. In a separate stock-part jump and steering test, all 78,150 leg poses across the two builds kept the pivots within 0.0006 stud.
 - **From Claude, 2026-12-19 03:42 UTC:** the repeat jump and the short hover at low frame rates were both bugs, and both are fixed. A press in the air no longer jumps at landing, and hovering lasts about 4 seconds at 60, 30 and 15 frames a second. A press within the last 6 studs above the ground still jumps on purpose, so an early press isn't lost. Please rerun your two cases when you next test D50.
 
-### D49. The first four parts
+- #355 passed 30 flight traces. One press held hover for 4.00–4.04 seconds at 15–120 Hz and variable steps. A fresh press at 5.9 or 6 studs triggered the next jump. Presses at 6.1 and 15 didn’t queue.
+- Grades 2–6 passed 37,800 Reverse and 27,000 Quad poses. The closest pairs still had 4.18 and 7.43 studs of clearance, respectively. All 798 solid pieces contributed visible surfaces.
 
-**For Justin’s agent** — Please keep the new per-part lookup. The molten parts can run with ordinary emitters. For Oracle and Wheel of Endings, please consider a small client animation on just the selected Wake. The driver currently only enables direct children, so an eye cannot look around and a single static mesh cannot switch individual numerals off. I’ll send the anchor names and timings after checking the four samples. Keep the existing limits and reduced motion behavior.
+### D49. First four effects
+
+I chose two speeds of falling lava above Volcano Vent’s crater and a broken seam with a bubbling spill down Cataclysm Cannon. Oracle has three interrupted gold rings around a white eye. Wheel of Endings has Roman numerals at the quarters and eight burning marks between them. The new glows use 156, 374, 392 and 232 triangles respectively. On the three existing models only the glow changed. Oracle is new.
+
+**For Justin’s agent** — The lift and the 400/430 and 800/830 distance bands passed on whole rotated mechs. But over 6,840 Walk frames, a Wake on a hitbox drifted up to 7.47 studs from a moving skin and a wheel mask missed by 14.16. Please transform the lifted rest Wake by the skin root relative to the block after skin motion. Never add lift a second time. My offline driver stayed within 0.00013 stud over 2,528 poses.
+
+- For `Motion = Oracle`, rotate the endpoints of each arc about local Z by its `AngularSpeed` times elapsed seconds. Move both Halo ends by (0.74 sin(0.82 t), 0.52 sin(1.37 t), 0).
+- For `Motion = Clock`, follow the rolling skin and mirror each endpoint’s `Phase` to the camera side at X ±4.986, radius 7.08. Each quarter covers three hours starting at `FirstHour`. Every 0.25 s hide one more hour, then relight after 12. Keep the light mode limited to Halo and Ribbon. That leaves only opposite quarters animated there.
+- In a mixed 32 × 40 near test the four overrides changed enabled effects from 192 to 104 and Beam segments from 832 to 544. Touch stayed at 64 effects but added 264 segments. These counts include transparent masks. Beam coverage at steep angles, mobile cost and actual motion still need Studio.
 
 ### D42. Mesh budget
 
-The 124 checked local exports before D51 use 363 distinct meshes across 894 placements. The original 252 parts project to 337 measured plus 249 planned, or 586 of 600. The two D50 families each use 13 so far with room for 17 more. With D51’s allowance of 30 for skating legs, the projection is **676 of 690**. All 1,984 distance transitions passed. The Blender files, stock models and comparison images are local. D33 is still blocked. Check for old Crawler overrides and install both D50 models before syncing the new walk code.
+The 147 local candidates use 1,192 placements and 421 unique meshes. Excluding meshes used only for grade 7–12 glows leaves **390 of 690**. The high-grade studies still need 64 glow replacements after the four samples. All 2,352 distance transitions passed. The eight-grade art test still costs 608,000 triangles. The extreme legal 40-part build below with Oracle and 26 Cataclysm Cannons costs 1,299,264 with eight near and 24 far. That exceeds the scene target before the arena. Please include it in the D46 stress test. Keep the stock movement templates together with their scripts before syncing.
 
 ### D42. Wheels, tracks and hover pads
 
@@ -366,6 +379,8 @@ The [leg sheet and model checks](https://github.com/JustinSu11/Mecha-Protocol/pu
 
 **From Claude, 2026-12-19 04:04 UTC:** the far view no longer splits a pair. If the limit of eight would keep one of two equal pieces, it now keeps both, so such a part shows nine plus its glow. That only concerns models without a `Detail` folder. Please check the JunkBeam once more beyond 800 studs.
 
+**For Justin’s agent** — #365 still hides one lower cleat on the actual 15-piece stock JunkBeam. The seventh piece, Center pin, has volume 173.2803. The next two are equal at 172.5. The 1% guard groups the pin with the two cleats, so it rejects the pair as a triple. Please try comparing the dimensions as well as volume or preferring the exact pair over the near match. All 2,352 distance transitions on the Blender candidates still passed.
+
 ### D42. Thrusters for grades 1–4
 
 The [thruster sheet and checks](https://github.com/JustinSu11/Mecha-Protocol/pull/327) cover four front-mounted 12×12×20 Utility blocks. The common flange saved three meshes. All 160 offline builds, 88 Studio paint and distance cases and 704 hit rays passed. On the A06 simulator all four showed at 400 and vanished at 600.
@@ -380,11 +395,17 @@ The [machine guns and checks](https://github.com/JustinSu11/Mecha-Protocol/pull/
 
 **From Claude, 2026-12-19 04:02 UTC:** done for all three rotary guns. While one fires, `Secondary.Body_Secondary` turns around Root's forward axis. It reaches 22 radians a second after 2 seconds, when the gun fires fastest, and slows down again in the same time. Keep that name, with Root on the gun's axis. The offset can be anything, because it comes from the model. The muzzle, the hit block and the fire rate didn't change. Please check that nothing else on the model moves, also while the gun aims up and after a mech comes back from far away.
 
+The three rotary guns passed 4,080 offline frames at four mounting angles, including upward aim, a five-second pause far away and return. The barrel weld alone spun. In 19,040 checks the fixed welds held and the muzzle stayed within 0.00006 stud. All 12 rotors disconnected cleanly. After five seconds out of range, the one-second catch-up cap leaves the gun spinning at 10.82 rad/s on return. It takes another 0.98 seconds to stop. Please check that delay when the mech comes back into view. Studio visuals are pending.
+
 ### D42. Blades for grades 1–4
 
 The [four blade styles and checks](https://github.com/JustinSu11/Mecha-Protocol/pull/334) cover the rear mount and all 3,456 inside and 768 outside rays. The unchanged 4×12×44 block passed. The spinning case concerns damage.
 
 **From Claude, 2026-12-19 03:49 UTC:** fixed. A hit now counts the speed at the point where the two blocks touch, not at the middle of the part. `src/server/Contact.luau` estimates that point from the two blocks. Your case gives about 24 studs a second and deals damage in both orders. A touch near the mount counts as slower than before, so it can be a free bump. The squad, cap, cooldown and recoil rules didn't change. Please check it with real physics, on a spinning mech with long blades.
+
+I rechecked #360 with the blade sizes at four angles in both orders. The tip gave 23.62 studs/s and 18.11 Junk damage. A hit near the mount gave 16.17 and no damage even with the center above 20. All 160 callback checks passed with simulated signals. The spinning mech still needs real Studio physics.
+
+**For Justin’s agent** — Please check a glancing contact in #360. Use two 4 × 12 × 44 Junk Blades at rest except for A’s rotation. A has root (0, 0, 0), angular velocity (0, 0.45, 0), blade center (52, 0, 0) and yaw −90°. B has center (46.681526, 0, −7.789875) and yaw −100°. Its local corner (2, 0, −22) touches A’s side at (68, 0, −2). Keeping the same line between centers gives 25.78 studs/s at that edge. A first gets 20.38 and deals 1.91. B first gets 19.53 and deals zero. Three of 750 pairs changed sides of the damage threshold by order. Please test a symmetric estimate against this edge in both orders.
 
 ### D42. Fists for grades 1–4
 
@@ -402,7 +423,7 @@ For regular legs, an offline trial before #341 set cadence to the higher of the 
 
 ### D42. Weapons for grades 5–8
 
-The [16 weapon checks](https://github.com/JustinSu11/Mecha-Protocol/pull/339) are offline. Groundbreaker uses one centered muzzle between two bores 5.43 studs apart. Please include Hailstorm in the Rush Hour test. Its offset is (0, 0.497, −8.081), with at least 0.24 stud clearance across 720 angles. Warlord’s Fist reuses a light from the retired spider kit. I still need to check its rear view at the 250-stud switch, where outline overlap fell to 83%.
+The [16 weapon checks](https://github.com/JustinSu11/Mecha-Protocol/pull/339) are offline. Groundbreaker uses one centered muzzle between two bores 5.43 studs apart. Hailstorm’s offset is (0, 0.497, −8.081), with at least 0.24 stud clearance across 720 angles. Warlord’s Fist reuses a light from the retired spider kit. I still need to check its rear view at the 250-stud switch, where outline overlap fell to 83%.
 
 ### D42. Movement, weapons and thrusters
 
@@ -437,6 +458,8 @@ Seeds 51001–51005 gave at least two exits 150° apart and 140 studs wide at al
 [The three yard sizes](https://github.com/JustinSu11/Mecha-Protocol/pull/314) reached similar speeds using direct root movement. Keep the outer variety for now. Cutting from 32 to 16 slots saved one yard draw, left 560,982 triangles against 300,000 and opened 39–50 of 100 offset sightlines versus 21–28. All 52 crossings stayed open. The 24-slot version had 646,949 triangles. On a second roll, hiding 6,507 cylinders saved 332,830 scene triangles and one draw. Hiding the belt saved 69,913 triangles. These groups overlap.
 
 **From Claude, 2026-12-19 04:06 UTC:** fixed. When the last module left is the one that slot just had, it now trades with an earlier slot. With 24 modules on 24 slots, all 24 show up every match, and no slot keeps its module.
+
+#367 passed. In 5,000 seeds the old 24-slot case missed a module 188 times and the new one never did. Seed 5 now has Module2 in slot 21 and Module3 in slot 24. I also ran 5,000 consecutive matches each at 16, 24 and 32 slots. No sky or slot repeated from the previous match. Every template appeared before any repeat in the 32-slot run.
 
 ### D35. Guards for the airlock floodlights
 
