@@ -44,6 +44,7 @@ local most = {
 	["map/large/Crane.glb"] = 12,
 	["effects/Shell.glb"] = 1,
 	["effects/FinnedShell.glb"] = 1,
+	["effects/Missile.glb"] = 1,
 }
 for path, meshes in most do
 	assert(passes(path, glb(100, meshes)), `{path} fails at its limit`)

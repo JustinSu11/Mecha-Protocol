@@ -41,11 +41,12 @@ assert(marker(300, 200, -50) == "960 300" and marker(800, 200, -50) == "40 300",
 -- A phone on its side: the marker keeps out from under the prompt and its button.
 local covered = { left = 240, right = 460, top = 6, bottom = 77 }
 local across, down = Steps.markerAt(350, -300, 50, 705, 280, { covered })
-assert(across == 350 and down == 97, "The marker covers the prompt")
+assert(across == 350 and down == 98, "The marker covers the prompt")
 across, down = Steps.markerAt(600, -300, 50, 705, 280, { covered })
 assert(across == 600 and down == 40)
 
--- The same phone with all a pilot sees there: the prompt, Leave mech, Shop, the crosshair, Fire, Repair and Jump.
+-- The same phone with all a pilot sees there: the prompt, Leave mech, Shop, the crosshair, Fire, Repair,
+-- Jump and the thumbstick.
 local controls: { Steps.Box } = {
 	covered,
 	{ left = 10, right = 160, top = 118, bottom = 162 },
@@ -54,6 +55,7 @@ local controls: { Steps.Box } = {
 	{ left = 607, right = 655, top = 70, bottom = 118 },
 	{ left = 519, right = 567, top = 198, bottom = 246 },
 	{ left = 610, right = 680, top = 190, bottom = 260 },
+	{ left = 29, right = 103, top = 187, bottom = 261 },
 }
 for x = -100, 800, 20 do
 	for y = -100, 380, 20 do
@@ -61,15 +63,15 @@ for x = -100, 800, 20 do
 			across, down = Steps.markerAt(x, y, depth, 705, 280, controls)
 			assert(across >= 40 and across <= 665 and down >= 40 and down <= 240, `Off the screen for {x} {y}`)
 			for _, box in controls do
-				local isBeside = across <= box.left - 20 or across >= box.right + 20
-				assert(isBeside or down <= box.top - 20 or down >= box.bottom + 20, `Under a control for {x} {y}`)
+				local isBeside = across <= box.left - 21 or across >= box.right + 21
+				assert(isBeside or down <= box.top - 21 or down >= box.bottom + 21, `Under a control for {x} {y}`)
 			end
 		end
 	end
 end
 -- A target behind the player used to put it under Leave mech.
 across, down = Steps.markerAt(500, 100, -50, 705, 280, controls)
-assert(across == 40 and down == 98)
+assert(across == 40 and down == 97)
 -- With no room anywhere it stays put.
 across, down = Steps.markerAt(350, 100, 50, 705, 280, { { left = 0, right = 705, top = 0, bottom = 280 } })
 assert(across == 350 and down == 100)

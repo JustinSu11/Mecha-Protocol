@@ -15,8 +15,8 @@ local PART, LEG = 6, 15
 -- Map pieces, by the folder they are in.
 local MAP: { [string]: number } = { small = 2, medium = 4, large = 12 }
 
--- Models that effects move around, such as the shells of mortars.
-local EFFECTS: { [string]: number } = { Shell = 1, FinnedShell = 1 }
+-- Models that effects move around: the shells of mortars, and missiles.
+local EFFECTS: { [string]: number } = { Shell = 1, FinnedShell = 1, Missile = 1 }
 
 -- The most meshes for a file such as `parts/JunkCannon.glb`, `map/small/Barrel.glb` or `effects/Shell.glb`, or nothing
 -- if it fits none of them.
