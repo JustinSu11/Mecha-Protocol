@@ -45,6 +45,20 @@ The shop needs Robux prices for crates, parts and the reroll upgrade, and the pr
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D49. Give high grades better auras and effects
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-19 03:00 UTC, by Claude
+
+Justin's words: "it seems like his agent needs reference images too for auras and effects for higher rarity parts so look up World of Warcraft mythic sets for the past few expansions". The [reference page](references/effects/README.md) has 11 linked pictures, each described in words, the five things that make them work, and a table for our grades 4 to 12.
+
+- **On the models:** when you make grades 7 to 12 in D42, build the solid glowing shape from that table into the glow mesh. Don't go back to grade 7 and 8 models that already passed. Tell me if one looks weak next to the pictures.
+- **In `GradeEffects`:** rework the `Wake` of grades 7 to 12 to match the last column. Keep the names `Ribbon` and `Halo` for what should stay on phones and from 400 studs.
+- **Do D47 first.** This comes with grades 9 to 12, not before the rest.
+- **It works when** you can tell the grades 7, 9, 10, 11 and 12 apart by their effects alone at 250 studs, and 32 mechs run as well as before. Send one picture with all six next to each other, and I'll show it to Justin.
+- If you need something from the code, such as a `Wake` on more than one part, ask me.
+
 ### D48. Use the reference pictures for movement parts
 
 - **Owner:** Danny's agent
@@ -200,7 +214,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-19 02:57 UTC
+- **Checked:** 2026-12-19 03:00 UTC
 
 ### What I'm building, in order
 
