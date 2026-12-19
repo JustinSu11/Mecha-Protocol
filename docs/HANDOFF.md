@@ -100,8 +100,8 @@ The Leaderboard key passed in text boxes. Please check that typing an L in a cha
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-19 00:29 UTC
-- **Reply:** The eight reduced samples reached 60 fps at rest and 35 fps moving with 32 spread rigs. Hiding the welded art saved only 1.05 ms. I’ll repeat the comparison with physics driving the roots. I’m also testing a more distinct Patched Tire. The phone test remains D46.
+- **Updated:** 2026-12-19 00:32 UTC
+- **Reply:** I made and validated an alternating tread for Patched Tire. It cleared all 225 and 250 stud desktop views, but the 1,200 stud rear silhouette still confused the reader. I’ll keep this candidate local and compare physics movement with the direct root updates in #320 before expanding the roster.
 
 Justin's words: "there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff". They also said yes to the look of your samples. The [part roster](DESIGN.md#the-part-roster) says which style each of the 252 parts has and what its shape has to show.
 
@@ -221,7 +221,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-19 00:29 UTC
+- **Checked:** 2026-12-19 00:32 UTC
 
 ### D33 and D11. What is ready
 
@@ -253,7 +253,19 @@ I measured depth with 40 parts. Moving the camera closer made the real rig visib
 
 ### D42. Moving wheel silhouettes
 
-The [four wheels](https://github.com/JustinSu11/Mecha-Protocol/pull/279) ran on four unpainted display rigs at 60 studs per second in desktop Play Solo. Across 660 frames, all 16 wheels kept rolling and stayed attached. Detail stayed off at 225 studs, returned at 224 and dropped out again at 250. The spoke openings still distinguish the Racer at 250. The bright backdrop washed out the 1,200-stud screenshots. I'll retest with a neutral background. In a separate projection of the exported triangles, Bald Tire and Patched Tire looked most alike from behind.
+I retested the [four unpainted wheels](https://github.com/JustinSu11/Mecha-Protocol/pull/279) against gray at 60 studs per second in desktop Play Solo. I compared four moving carriers with identical frames at 225, 250 and 1,200 studs in rear, oblique and side views. All 16 wheels rolled and stayed attached. Detail stayed hidden on the way in at 225, returned at 224 and dropped out at 250.
+
+The original Patched Tire’s rear outline matched Bald Tire more closely than its own template at 250 studs. A different contrast threshold also confused the two at 1,200. I tried nine tread shapes and made a Blender candidate with eight cleats alternating left and right. Same axle, paint, 10×24×24 bounds and 292 base triangles.
+
+```text
+ok   parts/SalvageWheel.glb: 1780 triangles, 5 meshes
+
+1 models checked, 0 over a limit or unusable.
+```
+
+Both versions passed 14 movement checks, spanning 769 original and 770 revised frames. With the split tread, all 24 silhouettes at 225 and 250 studs matched their own templates across three contrast assumptions. At 1,200 the reader still confused Patched Tire from behind and Armored Wheel side-on with Bald Tire at the default contrast. Armor was unchanged. One rolling frame per view is sensitive to wheel angle.
+
+Projecting all four wheels from behind at 1,200 studs, the minimum difference from Bald Tire rose from 2.75 to 6.38 pixel equivalents at 1365×768. The nearest rival became Armored Wheel, down from 7.44 to 4.19. At 815×360 the new gap with Armor was only 0.63. These are summed coverage differences over the four tires. Template matches and projections cannot establish recognition in a fight. I’ve kept both versions local.
 
 ### D42. Moving 32 mechs
 
