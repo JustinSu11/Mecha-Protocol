@@ -43,6 +43,10 @@ export type Part = {
 	skate: Skate?,
 	-- Movement parts only: how hard it holds its ground when something pushes the mech, where 1 is usual.
 	firm: number?,
+	-- Movement parts only: too heavy to jump. Only thrusters lift a mech that has one.
+	heavy: boolean?,
+	-- Movement parts only: as long as half of these are left, they also carry what the lost ones did.
+	shares: boolean?,
 	-- Hover pads only: how well a mech on these holds its course, where 1 is as well as on legs.
 	hold: number?,
 	-- Joints only: how many degrees further than usual the guns behind it can aim.
@@ -144,6 +148,7 @@ local list: { [string]: Part } = {
 		size = { 30, 40, 12 },
 		speed = 55,
 		carry = 80,
+		shares = true,
 		mount = "Left",
 		snaps = {},
 	},
@@ -221,6 +226,8 @@ local list: { [string]: Part } = {
 		speed = 45,
 		carry = 200,
 		climb = 0.8,
+		firm = 1.25,
+		heavy = true,
 		mount = "Top",
 		snaps = {},
 	},
@@ -232,7 +239,7 @@ local list: { [string]: Part } = {
 		health = 150,
 		weight = 10,
 		size = { 20, 8, 20 },
-		speed = 80,
+		speed = 95,
 		carry = 50,
 		hover = true,
 		hold = 0.4,

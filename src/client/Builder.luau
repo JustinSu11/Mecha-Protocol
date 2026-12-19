@@ -109,6 +109,16 @@ local function describeThrust(build: BuildRules.Build): string?
 	return if #effects > 0 then "Boost: " .. table.concat(effects, ", ") else nil
 end
 
+-- Warns about a mech that is too tall for its feet.
+local function describeBalance(build: BuildRules.Build): string?
+	local balance = MechStats.of(build).balance
+	if balance >= 0.995 then
+		return nil
+	end
+	local more = math.round((1 / balance - 1) * 100)
+	return `Top-heavy: pushed around {more}% more. Build lower or put its feet further apart`
+end
+
 -- The player's level and feats, as the server shows them.
 local function readProgress(): ColorLocks.Progress
 	local player = Players.LocalPlayer
@@ -316,6 +326,10 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		local thrust = describeThrust(build)
 		if thrust then
 			table.insert(notes, thrust)
+		end
+		local balance = describeBalance(build)
+		if balance then
+			table.insert(notes, balance)
 		end
 		for _, line in Passives.describe(build) do
 			table.insert(notes, line)

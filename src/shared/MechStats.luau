@@ -21,6 +21,7 @@ local MechStats = {}
 -- Heft is how heavy it is for what carries it: 1 for the starter mech, more with more weight on each leg or wheel.
 -- A mech with more heft starts and stops slower, and its body bounces slower and deeper.
 -- Height is how far the CPU's middle sits above the ground.
+-- Balance is 1 for a mech that stands steady, and less for one that is too tall for how far apart its feet are.
 -- The feet are the box around everything that stands on the ground, from its lowest to its highest corner.
 export type Stats = {
 	speed: number,
@@ -37,6 +38,7 @@ export type Stats = {
 	climb: number,
 	hold: number,
 	heft: number,
+	balance: number,
 	height: number,
 	feetLow: MechLayout.Vec,
 	feetHigh: MechLayout.Vec,
@@ -47,6 +49,9 @@ local SLOWEST_LOAD = 0.3
 local USUAL_LOAD = 165 / 240
 local LEAST_HEFT, MOST_HEFT = 0.85, 1.5
 local MAX_TURN_RATE = 2
+-- The middle of a mech's weight can be this many times as high as its feet stand apart, front to back or side to side,
+-- before it gets top-heavy. A higher one holds its course worse, down to the least balance.
+local TALLEST, LEAST_BALANCE = 5, 0.6
 local MAX_PUSH = 80
 local JUMP_SCALE = 4
 local MAX_JUMP = 140
@@ -77,18 +82,27 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 	local leaps, firm = 0, 0
 	local floats, floaters = 0, 0
 	local climb = 1
+	local canJump = true
+	-- How many parts like spider legs it has, how many of them are left, and what the lost ones carried.
+	local sharing, shared, lostCarry = 0, 0, 0
+	-- All weights times how high they sit.
+	local raised = 0
 	-- The same for skating. Wheels, tracks and hover pads just do what they always do, but a leg without skates can't
 	-- join in.
 	local walkers = 0
 	local skaters, skateSpeed, skateHold, skateClimb = 0, math.huge, 0, 1
 	for index, placed in build do
+		local part = Parts.list[placed.id]
+		sharing += if part.shares then 1 else 0
 		if attached and not attached[index] then
+			lostCarry += if part.shares and part.carry then part.carry else 0
 			continue
 		end
+		shared += if part.shares then 1 else 0
 		table.insert(keptParts, placed)
 		table.insert(keptSpots, spots[index])
-		local part = Parts.list[placed.id]
 		weight += part.weight
+		raised += part.weight * spots[index].position.y
 		if part.thrust then
 			local back, position = spots[index].back, spots[index].position
 			local x, z = -back.x * part.thrust, -back.z * part.thrust
@@ -104,6 +118,7 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 			carry += part.carry
 			climb = math.min(climb, part.climb or 1)
 			moving += 1
+			canJump = canJump and not part.heavy
 			hovering += if part.hover then 1 else 0
 			drift += part.hold or 0
 			leaps += part.jump or 0
@@ -124,6 +139,9 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 			spread = math.max(spread, math.abs(spot.x), math.abs(spot.z))
 		end
 	end
+	if shared > 0 and shared * 2 >= sharing then
+		carry += lostCarry
+	end
 	local low, high = MechLayout.bounds(keptParts, keptSpots)
 	local push = math.sqrt(pushX ^ 2 + pushZ ^ 2) / weight
 	local limit = if push > MAX_PUSH then MAX_PUSH / push else 1
@@ -135,8 +153,12 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 	if moving > 0 and hovering == moving then
 		hold = math.max(drift / hovering, if steady < 1 then STEADIED else 0)
 	end
+	local feetLow, feetHigh, balance = low, high, 1
 	if moving > 0 then
-		hold *= firm / moving
+		feetLow, feetHigh = MechLayout.bounds(feet, feetSpots)
+		local stance = math.min(feetHigh.x - feetLow.x, feetHigh.z - feetLow.z)
+		balance = math.clamp(stance * TALLEST / (raised / weight - low.y), LEAST_BALANCE, 1)
+		hold *= firm / moving * balance
 	end
 	if Passives.count(build, "Anchor", attached) > 0 then
 		hold *= Passives.ANCHOR_HOLD
@@ -156,11 +178,12 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 		climb = if Passives.count(build, "Grip", attached) > 0 then 1 else climb,
 		hold = hold,
 		heft = 1,
+		balance = balance,
 		height = -low.y,
-		feetLow = low,
-		feetHigh = high,
+		feetLow = feetLow,
+		feetHigh = feetHigh,
 	}
-	if Passives.count(build, "Spring", attached) > 0 then
+	if canJump and Passives.count(build, "Spring", attached) > 0 then
 		stats.jump = math.max(stats.jump, Passives.SPRING_JUMP)
 	end
 	if carry > 0 then
@@ -173,14 +196,15 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 				climb = if stats.climb == 1 then 1 else skateClimb,
 			}
 		end
-		-- Parts that can't jump weigh the others down, and so does too much weight.
-		stats.jump = math.max(stats.jump, math.min(math.sqrt(2 * GRAVITY * leaps / moving * load), MAX_JUMP))
+		if canJump then
+			-- Parts that can't jump weigh the others down, and so does too much weight.
+			stats.jump = math.max(stats.jump, math.min(math.sqrt(2 * GRAVITY * leaps / moving * load), MAX_JUMP))
+		end
 		stats.turnRate = math.min(stats.speed / spread, MAX_TURN_RATE)
 		if Passives.count(build, "Balance", attached) > 0 then
 			stats.turnRate *= Passives.BALANCE_TURN
 		end
 		stats.heft = math.clamp(math.sqrt(weight / carry / USUAL_LOAD), LEAST_HEFT, MOST_HEFT)
-		stats.feetLow, stats.feetHigh = MechLayout.bounds(feet, feetSpots)
 	end
 	return stats
 end

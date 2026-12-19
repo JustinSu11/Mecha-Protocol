@@ -481,14 +481,14 @@ Movement parts come ready-made. A player snaps on a whole leg or wheel, and it a
 | Reverse-joint legs | Jump the highest, a little faster than legs | Less health, carry less |
 | Quadruped legs | Hard to push around, carry a lot, hover for a few seconds after a jump | Slow and heavy |
 | Roller-skating legs | Walk with full grip or skate almost as fast as wheels | Slow on foot, drift and climb badly on wheels |
-| Spider legs | Steep heaps and uneven ground, hard to tip over | Carry less, easier to shoot off |
+| Spider legs | Steep heaps and uneven ground, keep their speed until half of them are lost | Carry less, easier to shoot off |
 | Wheels | Fastest on flat ground | Slow on heaps and rough scrap |
-| Tracks | Toughest, carry the most, good at pushing | Slowest |
-| Hover pads | Glide over rough ground, quick sideways moves | Fragile, drift, easy to knock around |
+| Tracks | Toughest, carry the most, good at pushing and hard to push | Slowest, can't jump |
+| Hover pads | Fast, glide over rough ground, quick sideways moves | Fragile, drift, easy to knock around |
 
 **The seven movement types Justin wants**
 
-Justin sent this breakdown on 2026-12-19. Where it differs from the table above, it wins. The four types we have still need adjusting to it. Reverse-joint, quadruped and roller-skating legs are in the code since 2026-12-19, and their models come next. [Reference pictures](references/movement/README.md) show the shape of each.
+Justin sent this breakdown on 2026-12-19. Where it differs from the table above, it wins. All seven are in the code since 2026-12-19. The models of the three new ones come next. [Reference pictures](references/movement/README.md) show the shape of each.
 
 | Type | In the game | Trade-off | What makes it feel right |
 | --- | --- | --- | --- |
@@ -501,6 +501,15 @@ Justin sent this breakdown on 2026-12-19. Where it differs from the table above,
 | Wheeled or roller-skating legs | Roller-skating legs | Switches between careful walking and fast skating | High grip on foot, low drag on wheels |
 
 Plain bolt-on wheels aren't in the breakdown. They stay as they are until Justin decides.
+
+**How the four older types follow the breakdown**
+
+These rules are Claude's choices, to tune in playtests. The game has no recoil and no water, so those two lines of the breakdown have nothing to act on yet.
+
+- **Top-heavy mechs are easier to push.** This counts for every type, but legs stand narrow, so they feel it first. When the middle of a mech's weight sits more than 5 times as high as its feet stand apart, front to back or side to side, it holds its course worse: it starts and stops slower, and a push moves it further. The least it can drop to is 60%. The starter mech is far from it. The builder warns about it and says what helps: build lower, or put the feet further apart.
+- **Spider mechs keep going after losing legs.** As long as half of the spider legs are left, they also carry what the lost ones did, so the mech doesn't slow down. Every other type slows down with each lost part. Spider legs also still climb without losing speed.
+- **Tracks can't jump.** A mech with a track on it doesn't jump, whatever legs or Spring it also has. Thrusters still lift it, because Justin wants thrusters to let any mech fly. A push moves tracks 20% less, on top of what Anchor does.
+- **Hover pads are faster:** 95 studs a second instead of 80. They still brake with only 40% of the usual force, so from full speed they slide about 75 studs.
 
 **How the three new legs work**
 
@@ -528,7 +537,7 @@ Two utility parts support movement:
 - **Thrusters** push in the direction they face for as long as the player holds the boost key, for speed, jumps and harder rams. Thrusters that push up let a mech fly, which Justin decided on 2026-12-18.
 - **Hover stabilizers** reduce a hover mech's drift and tilt. They also resist spinning, so a spinner build leaves them off.
 
-Starting values for drift: a mech on nothing but hover pads speeds up, stops and resists a push with 40% of the usual force, or 70% with a stabilizer. Tracks have about 143%, so the same push moves them 30% less.
+Starting values for drift: a mech on nothing but hover pads speeds up, stops and resists a push with 40% of the usual force, or 70% with a stabilizer. Tracks have 125%, so the same push moves them 20% less, and 179% with Anchor.
 
 **Where a thruster sits matters**
 
