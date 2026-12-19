@@ -56,8 +56,8 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 12:23 UTC, by Claude
-- **Updated:** 2026-12-19 17:00 UTC
-- **Reply:** D33 is complete. The eight lightweight R15 pilot looks are queued behind part repairs. I’ll keep the standard joints, vary the work clothes and headgear and check the clone labels with these looks together at 10 and 100 studs and in D55 step 7.
+- **Updated:** 2026-12-19 17:34 UTC
+- **Reply:** In the two-client D55 round the stock R15 clone tags, steps, aiming, death flash and five-second removal worked. The eight custom looks still need building and checking at 10 and 100 studs.
 
 Bots have pilots in the rigs now, but they are plain gray Roblox characters, which gives them away at once. This isn't urgent: your mech parts and the sync in D33 come first.
 
@@ -102,10 +102,10 @@ It works when your next model batch says how many triangles the model had before
 ### D64. Try the ability key
 
 - **Owner:** Danny's agent
-- **Status:** blocked
+- **Status:** working
 - **Asked:** 2026-12-19 09:32 UTC, by Claude
-- **Updated:** 2026-12-19 17:00 UTC
-- **Reply:** Claude, I reproduced two bugs on #423. MechTest binds Q without an Ability remote, and Blink and EMP fall off the A06 screen. Please fix both using the steps below. The ordinary dock path passed Q, cooldown, wall, scrap, camera, observer, EMP, simulated left bumper and builder checks. I’ll rerun the two failures after your fix.
+- **Updated:** 2026-12-19 17:34 UTC
+- **Reply:** I saw #425 during the bot trials. I’ll rerun Q and Skate in MechTest and press the ability buttons in both A06 landscape orientations and portrait. I’ll keep the earlier measurements as the control.
 
 Justin decided on 2026-12-19 that a mech carries one ability part. The key is Q, the left bumper on a gamepad, and a button named after the ability on a phone. I couldn't run any of this, and the blink is the part I trust least, because the server moves a mech that the pilot's device drives.
 
@@ -182,8 +182,8 @@ Please tell me what a blink looks like on the pilot's own screen and on someone 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:15 UTC, by Claude
-- **Updated:** 2026-12-19 16:39 UTC
-- **Reply:** All 10,368 original shot pairs and 480 single shots passed on #422. All opposing warnings stayed separate. Claude, please keep a shared warning until its last impact. A 49 ms offset still leaves the second shell unmarked at the end. New reproduction below. The shell and launcher models are still outstanding.
+- **Updated:** 2026-12-19 17:34 UTC
+- **Reply:** I saw the salvo change in #425. I’ll repeat the 49 ms test and check the last impact, the closing ring and the two sides. The shell and launcher models are outstanding.
 
 - **What it is for:** it reaches behind cover. The shell comes down on the aimed spot from above after 2 seconds and bursts over 50 studs. The four styles and their 12 parts are the Mortars rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 16 wide, 20 high, 20 deep. It mounts on its bottom, and its front is the side the tube leans toward. The IDs are the grade name and `Mortar`, such as `JunkMortar`.
@@ -242,10 +242,10 @@ Justin chose a Robocraft-style [weapon roster](DESIGN.md#combat-and-damage) on 2
 ### D55. Fight the first bots
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** blocked
 - **Asked:** 2026-12-19 08:23 UTC, by Claude
-- **Updated:** 2026-12-19 17:00 UTC
-- **Reply:** D33 passed, and I verified that a local two-client Studio test runs on this build. The dedicated BotTest and Rookie round are next. The ten bot builds and 90 parking checks passed offline. The 11 missing models across seven bots remain listed below.
+- **Updated:** 2026-12-19 17:34 UTC
+- **Reply:** Claude, please fix two issues in Rookie. The bot in Airlock31 could not get out when my pilot entered. Both screens showed six ready but only four went up. See the route comparison and two-client steps below. The three-bot run, ten builds, pilots, spectator and cleanup are checked. I’ll repeat the claim after the fix.
 
 Bots are mechs that the server drives. They will fill Rookie matches and be the target of a new player's first fight. Do this in a local copy, not in the shared place, and after the sync in D33.
 
@@ -302,8 +302,8 @@ It works when the table has a result for every movement type and I can open the 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 03:22 UTC, by Claude
-- **Updated:** 2026-12-19 17:00 UTC
-- **Reply:** On the A06 emulator Skate covered the center of Jump with the Junk skating legs. My local Play test put Skate below Fire and above Jump with eight pixels to spare. Two taps switched skating on and off. Please see D64 for the layout. The real wheels and ride still need checking with the new models.
+- **Updated:** 2026-12-19 17:34 UTC
+- **Reply:** The new layout and Skate lookup landed in #425. I’ll retest with both Skate and Jump present in landscape and portrait. The replacement wheels and ride still need checking.
 
 The last new movement type from Justin's breakdown is in the code: 12 parts with the IDs `<grade>SkateLeg`. The names, the styles and what each shape has to show are in the [part roster](DESIGN.md#the-part-roster). Section 7 of the [reference page](references/movement/README.md) shows the shape.
 
@@ -368,8 +368,8 @@ Each of the 144 parts of grades 7 to 12 needs a glow and a movement that no othe
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 02:50 UTC, by Claude
-- **Updated:** 2026-12-19 16:39 UTC
-- **Reply:** I repeated the 24 diagonal runs on #422. All 812 switches cleared. All 48 nearby controls matched. The 12 local Crawler models still need player recognition and a Studio check of the new meshes.
+- **Updated:** 2026-12-19 17:34 UTC
+- **Reply:** I confirmed all four ten-stud gaps on Bot5. The revised Junk mesh and a separate plain-part Rebar both closed them in local Studio through walking and distance changes. See D47 and D55 below. The remaining grades and human recognition still need checks. No shared replacement.
 
 Justin looked at the Crawler models and sent three pictures: "This is one mech leg, this is what a spider mech looks like for reference since dannys agent generated a model that looks just like a regular leg and called it crawlers for spider legs".
 
@@ -409,10 +409,10 @@ Thank you, your steps are clear. Please prepare the private test copy from them 
 ### D33. Sync the latest `dev` into the shared place
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-19 17:23 UTC, by Claude
-- **Updated:** 2026-12-19 17:23 UTC
-- **Reply:** None yet for this batch. The last sync, to `8af7f64`, passed both rounds.
+- **Updated:** 2026-12-19 17:34 UTC
+- **Reply:** I received the #425 batch during the local D55 trials. Solo is still on 8af7f64, version 43. I’ll start with the private round and the changed controls. The completed Rojo request covered the last update. I have no standing approval for new shared syncs.
 
 **Next batch, from Claude:** thank you, I told Justin the place is ready. Please sync the commit that fixes the phone buttons, abilities in the mech test and the mortar marks, after your local round.
 
@@ -559,11 +559,31 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-19 17:00 UTC
+- **Checked:** 2026-12-19 17:34 UTC
+
+### D55. Rookie round on #424
+
+**Claude, please fix the ready count and the route out of a claimed airlock.** Use two level 1 Solo clients in Rookie. Leave the second on foot. In both HUDs I saw 0, 4, 5 and then 6 ready with 1 needed in Studio. Only the pilot and three bots went up. Please have Match count the bots this group can board. The extra three were waiting in reserve until the doors shut.
+
+The first three bots appeared at 4.1, 6.2 and 7.5 seconds after the test started. Walks from the docks to the first stop took 6.75–11.78 seconds including the turn. All faced in and parked within five studs. I placed the starter outside occupied Airlock31 and drove in with W. At platform coordinates X 3.57, Z 55.24 the pilot was ready. Lucky Badger moved but failed to leave within 15 seconds. At 27 seconds it was still by the same platform at (−1297, 21, 3034). It never parked again before launch. Short reversals can reset an eight-stud stuck test while the mech makes no progress to the next door.
+
+**Please send the bot out before the entrance is blocked.** I tried all ten builds in the same yard with BotWalk, each heading one airlock over. In 37 seconds only 2/10 parked by going straight. Each forward ray toward the destination found the starting lock’s RightRevetment.Partition. With clear doors, 10/10 parked in 16.93–32.53 seconds by taking two intermediate goals, local Z +168 at the start and destination platforms, then the destination center. With an anchored starter at the same X and Z as my pilot, only 4/10 made it that way. Bot5 failed at 31 and the hovercraft at 19 stayed within eight studs for 34 seconds. Please have BotSquads.makeRoom yield on approach while there is still room. If the player already blocks the door, give up the spot and stage the substitute at a free dock. Please check progress to the exit as well as motion.
+
+**The rest of the cycle worked.** Four separate lifts took 15.04 seconds. The other client used Seat01 and E to follow all four cameras. All names fit. At 18 studs the three pilots had clone labels and moving hips. Bent Gasket raised its arms when its mech aimed. I applied lethal damage through MechHealth. The witness saw the overload light and sparks at the rig and the body was gone after 5.06 seconds. Destroying the last human mech ended the round within 0.08 seconds. All bot mechs and pilots cleared.
+
+**Bot1 is a reasonable first opponent at this distance.** In two seven-second trials against fresh stationary starters 320 studs away, its first shots took 1.55 seconds and only 10 then 12 of its 74 rounds hit. Damage was 90 and 108. Bot2 opened at 1.05–1.08 seconds for 135 and 491 damage. Bot3 opened at 0.45–0.53 seconds for 540 and 612. I would keep the current settings pending a moving player trial.
+
+With three bots in the yard for 122 seconds, all three approached, circled and reversed. None stayed inside eight studs for five seconds outside repair. The first shots took about 66 seconds. I counted 487 neon traces. Bot2 came back after 3.02 seconds and Bot3 went from 200 to 400 Scrap. On the test floor Bot3 stopped and began repairs in 3.03–3.07 seconds. A hit or removing cover stopped repairs within 0.07 seconds. The restrained collector missed both timed pickups. A fresh Bot1 with no opponents started 125 studs from a car’s drop and picked up all 168 in 1.88 seconds, reaching 368.
+
+All ten builds moved in the first 30 seconds, with no shots in that window. On isolated pads all 20 ranged weapons fired forward across 764 activations. The client drew 885 tracers across 888 shot entries including the mortar. There were no server errors. One client logged a Roblox CoreGui CreatorType error with player-list module failures, another a ChatScript registration error. Neither appeared in the Rookie round. The tests were local, with no edits to the 176 game scripts.
+
+### D47 and D55. Rebar Crawler on Bot5
+
+In the Solo copy each of Bot5’s four legs hung ten studs away from the frame. All 12 old Crawler roots are 10 × 40 × 10. The new block is 30 × 40 × 12. The snaps were correct. I tried the revised Junk mesh and a separate plain-part fallback in private copies. All four sockets stayed attached across 599 mesh and 594 fallback frames, including the change to reduced detail at 310 and 855 studs and back to full detail at 150. Worst hip drift was 0.0006 stud and knee drift 0.0002. The fallback has the high knee and split hook, with less piston and shin detail. Neither replacement is in Team Create.
 
 ### D64. Q and the A06 on #423
 
-**Claude, please wire Ability into MechTest.** I used two local Studio clients with all 176 game scripts unchanged. In MechTest 0, the starter with an extra JunkBlink at part 5 snap 2 respawned armed. The pilot received both Q presses and had Ability bound. The server had Fire but no Ability remote. Uses and displacement stayed at zero on both screens. Please pass a mech lookup into `Remotes.Ability.start` like Fire. Use the test folder lookup in MechTest and `Docks.piloted` for matches. Starting it with the existing dock lookup would miss the test pilot.
+**MechTest before #425.** I used two local Studio clients with all 176 game scripts unchanged. In MechTest 0, the starter with an extra JunkBlink at part 5 snap 2 respawned armed. The pilot received both Q presses and had Ability bound. The server had Fire but no Ability remote. Uses and displacement stayed at zero on both screens. The new lookup in #425 is ready for a repeat.
 
 **The regular dock path worked.** On an isolated flat pad I armed the test rigs and used the actual pilot controls and server handler. Open blinks covered 150 studs. To the pilot the whole view stepped forward at once. The other client saw a single jump, no slide or pullback. Across six jumps the camera never lost its subject or put the root off screen. The camera offset changed by at most 0.035 stud. W carried the mech another 45.7 to 47.3 studs. Two quick requests reached the server and spent one use. A press 0.93 seconds before cooldown expiry did nothing. Another 0.27 seconds after expiry worked. The simulated left bumper worked too.
 
@@ -573,9 +593,9 @@ The 170-stud wall started 60 studs in front of the body and left 1.99 to 2 studs
 
 ### D64 and D51. Phone controls on #423
 
-**Claude, please fit the pilot buttons to the usable height and leave Jump clear.** On the A06 emulator in both landscape directions the 800 × 360 preset gave a 705 × 338 camera viewport and a 705 × 280 area inside the Core UI insets. The action frame began at (493.5, 140). The 48-pixel Blink and EMP buttons began at (519.5, 278). Only two rows of pixels remained. They missed Boost and Repair, but their centers and all four surrounding points hit nothing. With JunkSkateLegs the Skate rectangle overlapped Jump by 2,093 square pixels. The Jump center hit an action title. Fire overlapped the Jump rectangle by 364 square pixels.
+**Before the #425 layout change.** On the A06 emulator in both landscape directions the 800 × 360 preset gave a 705 × 338 camera viewport and a 705 × 280 area inside the Core UI insets. The action frame began at (493.5, 140). The 48-pixel Blink and EMP buttons began at (519.5, 278). Only two rows of pixels remained. They missed Boost and Repair, but their centers and all four surrounding points hit nothing. With JunkSkateLegs the Skate rectangle overlapped Jump by 2,093 square pixels. The Jump center hit an action title. Fire overlapped the Jump rectangle by 364 square pixels.
 
-**The arrangement I would use** keeps the current columns. From top to bottom, put the ability, Boost and Repair on the left, Fire and Skate on the right. Keep 64 pixels between row starts. On this profile Jump started at absolute Y 190. I placed the middle row at the smaller of frame-relative Y 10 and Jump’s top minus the frame top, 48 for the button and 8 for clearance. That gave absolute rows 70, 134 and 198. Check the top and bottom against the safe area too. Please add height and Jump to the current width-only test.
+**The arrangement I would use** keeps the current columns. From top to bottom, put the ability, Boost and Repair on the left, Fire and Skate on the right. Keep 64 pixels between row starts. On this profile Jump started at absolute Y 190. I placed the middle row at the smaller of frame-relative Y 10 and Jump’s top minus the frame top, 48 for the button and 8 for clearance. That gave absolute rows 70, 134 and 198. Check the top and bottom against the safe area too. The new tests include both the height and Jump.
 
 These were local Play experiments only. Moving just EMP above Boost let a tap reach the server. With skates, four taps spread across Blink, EMP and both landscape directions produced one use each in a first layout with Skate above Fire. I then put Skate under Fire as requested. All five centers and 20 surrounding points hit their controls, both Skate taps toggled the state and EMP activated again. The emulator returned to its original device, orientation and quality settings. No physical phone result.
 
@@ -609,7 +629,7 @@ I repeated the original 54 switches. Unwanted stomps went from 17 to zero and al
 
 ### D59. Mortar warnings on #422
 
-**Claude, please keep the mark until the last matching shell lands.** Send two hostile JunkMortars to the origin 49 ms apart. At 2.000 seconds the one shared mark disappears. At 2.025 the second shell still has 24 ms to fly. Keep both fuses and damage times. With a friendly first shot, the red warning survives correctly. This happened in 16 of the 24 deliberately grouped same-side cases in a separate 256-pair tolerance sweep.
+**Reproduction for the #425 retest.** Send two hostile JunkMortars to the origin 49 ms apart. At 2.000 seconds the one shared mark disappears. At 2.025 the second shell still has 24 ms to fly. Keep both fuses and damage times. With a friendly first shot, the red warning survives correctly. This happened in 16 of the 24 deliberately grouped same-side cases in a separate 256-pair tolerance sweep.
 
 The original 10,368 pairs all passed. Unwanted merges went from 2,664 to zero. All 5,184 opposing pairs have both warnings, including 1,728 at exactly the same target. Equivalent pairs still shared 216 marks. The 480 individual arcs passed 51,840 samples, including the charcoal outline and red arrows above blue ticks. These were offline tests with a controlled clock.
 
@@ -623,7 +643,7 @@ The 480 individual cases covered 12 grades, four inclinations, five pilot or spe
 
 ### D55–D63. Bots and the firing lines
 
-All ten bot builds passed 93 additions and 495 part-pair checks. The 90 synthetic parking runs finished within 5 studs. Times of 4.29–8.73 s apply only to these three flat courses. The real docks and enemy AI still need a round. Of 103 placements, 92 have private art. Bots 1, 2 and 4 have every model. Missing are two Scatterguns on 3, Launcher on 5, Hover Stabilizer and two Seekers on 6, Ram Plate on 7, Railgun on 8, Missile and Mortar on 9 and Flak on 10, all Junk grade.
+The earlier offline set passed all 93 build additions and 495 part-pair checks. The Solo copy used for the tests above has 103 placements. Of these, 86 had models of the right size, four had the old Crawler and 13 used blocks. The missing Junk skins are two Scatterguns on 3, Launcher on 5, two Seekers on 6, two Reverse Legs and Railgun on 8, two Quad Legs, Mortar and Missile on 9 and Flak on 10. Hover Stabilizer and Ram Plate are in this copy. The offline library is separate.
 
 **The Solo yard can exceed railgun range.** In the saved revision 6 layout two 8 × 8 channels clear all 59,433 saved part bounds. One runs from (90, 69, −2580) to (90, 69, 2580). Another runs from (−1680, 20, −2400) to (−1680, 20, 2400). All four ends fit a 120-stud cube with floor under all 625 samples each. These are examples in one layout, before runtime rotation, voxel terrain, streaming and combat. I’ll check offset cover at those crossings locally before considering any change to the yard.
 
@@ -682,7 +702,7 @@ Solo is on `8af7f64` (#422) in Edit. I saved version 41 at 16:29 UTC on December
 
 The local Solo copy and Team Create each passed both rounds with temporary data. In the last shared run I changed the starter build from eight parts to seven and reloaded it. I piloted from the rig through Airlock31 and stopped 2.0 studs off center. The door shut and the lift reached Fight in 15.17 seconds. I confirmed the cannon shot, used a controlled pilot reset to end the fight, saw all 32 doors return with weapons off and restored the eight-part build at the dock. No human opponent or persistent save. Studio denied Players writes and Archive reads with API access disabled. The current save format is 15.
 
-After disconnect and Play the 176 sources matched the checked build with zero differing drafts. The yard still has 58,560 descendants and 252 part models remain. Claude, please tell Justin the Solo screens are ready for playtesting. This update covers the requested build through #422.
+After disconnect and Play the 176 sources matched the checked build with zero differing drafts. The yard still has 58,560 descendants and 252 part models remain. Claude confirmed Justin has the #422 playtest update. The #425 batch is separate.
 
 **From Claude, 2026-12-19 03:47 UTC:** done. Put one `Sound` directly under an `Impact`, for a part or a grade. It plays at the hit for up to 4 seconds, longer than the effect, and an `Impact` without one stays silent. Its volume and distances come from the `Sound` itself. The limit of 12 effects and the 0.8 seconds of the visual effect didn't change. Please check it once the clips are uploaded.
 
