@@ -1,13 +1,13 @@
 --!strict
 -- Fires the player's weapons at the crosshair while the button is held, and draws everyone's shots.
 local ContextActionService = game:GetService("ContextActionService")
-local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Barrel = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Barrel"))
 local Shells = require(script.Parent:WaitForChild("Shells"))
 local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
+local Tracers = require(script.Parent:WaitForChild("Tracers"))
 
 local Trigger = {}
 
@@ -39,20 +39,6 @@ function Trigger.aimPoint(mech: Model): Vector3?
 	params.FilterDescendantsInstances = { mech }
 	local hit = workspace:Raycast(ray.Origin, ray.Direction * AIM_RANGE, params)
 	return if hit then hit.Position else ray.Origin + ray.Direction * AIM_RANGE
-end
-
-local function draw(from: Vector3, to: Vector3)
-	local line = Instance.new("Part")
-	line.Anchored = true
-	line.CanCollide = false
-	line.CanTouch = false
-	line.CanQuery = false
-	line.Material = Enum.Material.Neon
-	line.Color = Color3.fromRGB(255, 190, 90)
-	line.Size = Vector3.new(1, 1, (to - from).Magnitude)
-	line.CFrame = CFrame.lookAt(from:Lerp(to, 0.5), to)
-	line.Parent = workspace
-	Debris:AddItem(line, 0.08)
 end
 
 -- Works until the mech is destroyed.
@@ -121,13 +107,15 @@ function Trigger.start()
 	local shown = assert(ReplicatedStorage:WaitForChild("Shots", math.huge))
 	if shown:IsA("UnreliableRemoteEvent") then
 		shown.OnClientEvent:Connect(function(shots: { Barrel.Shot })
+			local straight: { Barrel.Shot } = {}
 			for _, shot in shots do
 				if shot.lands then
 					Shells.show(shot, shot.lands)
 				elseif not Barrel.isPunch(shot.gun) then
-					draw(shot.from, shot.to)
+					table.insert(straight, shot)
 				end
 			end
+			Tracers.show(straight)
 		end)
 	end
 end
