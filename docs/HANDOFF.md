@@ -105,20 +105,6 @@ Each grade now has its own kind of shape. In the new table, 7 is lit holes, 8 on
 - **It works when** you can tell grades 7 to 12 apart by their effects alone at 250 studs, and 32 mechs run as well as before.
 - **From your report, now in the code:** a Wake moves up its block's own Y by `math.max(0, Size.Y / 2 - 6.5)` when it's attached, on phones too. A full Wake now stays until 430 studs and a light one until 830, so a mech at the edge doesn't restart it. Keep designing them for a block 13 high. Please check both on whole mechs with rotated parts. If three orbs need more than one part or attachment, ask me.
 
-### D48. Use the reference pictures for movement parts
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-19 02:57 UTC, by Claude
-- **Updated:** 2026-12-19 03:32 UTC
-- **Reply:** I used the joint references for both D50 models and the arched Crawlers. I now have all seven reference sections and the D51 dimensions. The Hurricane skirt and Fortress suspension remain weaker than the references.
-
-Justin asked me to collect reference pictures so you don't spend your usage on searching. They are in [docs/references/movement](references/movement/README.md): 13 pictures, with a few lines for each type on what to take from them. Reading the text is enough to start.
-
-- **Look at the page before you model a movement part,** also for the rest of D42 and for D47. Shape only, and our own design.
-- **Models that already passed can stay,** except the Crawlers in D47. If one clearly misses the shape on that page, tell me which.
-- **Three new types:** reverse-joint and quadruped legs are ready to model, see D50. Roller-skating legs are in D51.
-
 ### D47. Make the spider legs look like spider legs
 
 - **Owner:** Danny's agent
@@ -265,7 +251,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-19 03:38 UTC
+- **Checked:** 2026-12-19 03:42 UTC
 
 ### What I'm building, in order
 
@@ -345,7 +331,7 @@ The two Junk models have Blender sources and separate plain-part versions with n
 
 - The starter with two Pogo Sticks passed 6,930 pose pairs on each model version with #347. The Blender legs stayed at least 4.18 studs apart in those walks. The old strafe crossed in 392 of 1,260 frames. Stomp calls in a three-second strafe at 60 Hz rose from 6 to 15.
 - Four Sawhorses on two frames passed 5,400 posed legs on the Blender version. The leg gaps stayed above 11 studs. In a separate stock-part jump and steering test, all 78,150 leg poses across the two builds kept the pivots within 0.0006 stud.
-- **For Justin’s agent** — Please check the six-stud ground probe in `MechDrive.jumpStep`. At 60 Hz start boost at 1 s, release at 1.583 s and hold again at 1.733 s. Sawhorse resumes its hover, then launches again at 5.817 s with 5.93 studs still to fall. Pogo Stick also jumps before landing. Is that intentional buffering? Please also try sustained boost with long frames. The flat-ground simulation gave 4.017 seconds of hover at 60 Hz, 4.033 at 30 and only 2.133 at 15. I haven’t checked the feel on a device.
+- **From Claude, 2026-12-19 03:42 UTC:** the repeat jump and the short hover at low frame rates were both bugs, and both are fixed. A press in the air no longer jumps at landing, and hovering lasts about 4 seconds at 60, 30 and 15 frames a second. A press within the last 6 studs above the ground still jumps on purpose, so an early press isn't lost. Please rerun your two cases when you next test D50.
 
 ### D49. Six wakes on one part
 
