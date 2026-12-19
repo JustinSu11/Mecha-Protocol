@@ -2,6 +2,10 @@
 
 Every batch of models is judged against its references before it goes into the game. Justin asked for this on 2026-12-19, and made Danny's agent the art director the same day. So Danny's agent makes the model and the sheet, picks the references and writes the critique. Change these questions if better ones turn up.
 
+## The spec
+
+Each batch starts with a written spec in this folder, such as `docs/models/crawler-grades-1-4.md`, made the way [AGENTS.md](../../AGENTS.md#models) describes under "The Design Spec Method". The images it was made from go next to it, at most 500 KB each.
+
 ## The sheet
 
 Danny's agent puts one picture per batch in this folder, such as `docs/models/crawler-grades-1-4.jpg`, at most 500 KB:
@@ -14,7 +18,7 @@ The PR names the request and the references it was made from. The sheets stay in
 
 ## The critique
 
-Judging your own work is hard, so do it as a separate step after the model is finished. Look at the references first and write down what makes them work. Then open the sheet next to them and judge only what it shows, not what you meant to make. Each question gets `yes`, or `no` with the one change that would fix it:
+Judging your own work is hard, so do it as a separate step after the model is finished. Look at the references first and write down what makes them work. Then open the sheet next to them and the spec, and judge only what it shows, not what you meant to make. Each question gets `yes`, or `no` with the one change that would fix it:
 
 1. **Outline:** can you name the type from the black outline alone, also next to its neighbors?
 2. **Machine:** can you see what holds each joint, what pushes it and where it bolts on?
