@@ -97,9 +97,7 @@ function MarketScreen.start()
 			lines[1] = UiText.colored(lines[1], hex)
 			about = `\n<font size="20"><b>{UiText.colored(string.upper(part.name), hex)}</b></font>\n`
 				.. table.concat(lines, "\n")
-			local cost = if offer
-				then `{UiText.number(offer.price)} SCRAP`
-				else `{UiText.number(robux or 0)} ROBUX`
+			local cost = if offer then `{UiText.number(offer.price)} SCRAP` else `{UiText.number(robux or 0)} ROBUX`
 			buyButton.Text = `BUY {string.upper(part.name)} FOR {cost}`
 		end
 		info.Text = `New deals in <b>{time}</b>. You can buy each one once.{message}{about}`
@@ -124,7 +122,7 @@ function MarketScreen.start()
 				isOpen = true
 				show(card, shown.id, price, normal, " ROBUX", shown == deal)
 			else
-				Ui.clearTag(card)
+				card.tag.Visible = false
 				card.name.Text = "LOCKED"
 				card.name.TextColor3 = Ui.colors.dim
 				card.detail.Text = "Grade 7 to 10"
@@ -177,6 +175,7 @@ function MarketScreen.start()
 	end
 	for index = 1, BlackMarket.ROBUX_DEALS do
 		local card = Ui.item(premiumGrid, index)
+		Ui.clearTag(card)
 		premiumCards[index] = card
 		local mark = Ui.label(card.button, "?", 48, Ui.fonts.title)
 		mark.Position = card.view.Position

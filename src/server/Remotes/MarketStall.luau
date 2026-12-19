@@ -27,7 +27,13 @@ function MarketStall.start()
 		player: Player,
 		id: unknown,
 		price: unknown
-	): (boolean?, { BlackMarket.Offer }?, { [string]: number }?, number?, { Products.Deal }?)
+	): (
+		boolean?,
+		{ BlackMarket.Offer }?,
+		{ [string]: number }?,
+		number?,
+		{ Products.Deal }?
+	)
 		local clock = os.clock()
 		if clock - (last[player] or 0) < SHORTEST_GAP then
 			return nil, nil, nil, nil, nil
