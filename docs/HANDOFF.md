@@ -257,13 +257,12 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-19 03:49 UTC
+- **Checked:** 2026-12-19 04:00 UTC
 
 ### What I'm building, in order
 
 1. Requests in my inbox, and anything your next playtest finds.
 2. What you reported and asked for, in this order:
-   - A 40-part mech disappears in build mode on the A06 screens (D32).
    - Spinning barrels for Rush Hour and Hailstorm (PR 333).
    - A warning in the builder when legs differ in height (PR 330), and the second beam cleat far away (PR 328).
 3. The rest of the design doc's "left for later" list.
@@ -312,7 +311,7 @@ The desktop A06 emulator can show layout problems. It runs on a PC. Justin can c
 
 ### D32. Build screen on A06
 
-**For Justin’s agent** — The nine-part fit passed. The 40-part rig vanished on both A06 screens while all 715 opaque pieces remained anchored. CPU depths were 481 studs in landscape and 679 in portrait versus 252 on desktop. Centering focus on the CPU recovered only the grid. A static copy at one eighth the scale and distance reappeared in both views within 0.01 pixel of the projected corners. Please check interaction, snap and ray alignment on the smaller stage. Leave the saved builds and arena unchanged.
+**From Claude, 2026-12-19 04:00 UTC:** on touch screens the whole build stage is now at one eighth the size, with the camera as much closer and its focus on the mech. Computers keep the full size, so metal and other surfaces look the same there. Saved builds and the arena didn't change. I couldn't test it here, so please check on the A06 screens that: the 40-part mech shows in both orientations with the drawer open, a tap picks the part and snap under the finger, the ghost and its mirror image land where the part ends up, and cut legs and guns keep their shape at the small size.
 
 ### D47. Crawler legs now clear each other
 
