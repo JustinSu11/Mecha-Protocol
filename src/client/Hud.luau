@@ -333,6 +333,17 @@ function Hud.start()
 		skip.Visible = step ~= nil and #lines > 0
 		skip.Position = UDim2.new(0.5, 0, 0.02, below)
 		skip.Text = if step == "Crate" or step == "Airlock" then "HIDE" else "SKIP (NO FREE RUSTBOX)"
+		if skip.Visible then
+			local at, size = plate.frame.AbsolutePosition, plate.frame.AbsoluteSize
+			local button = skip.AbsolutePosition
+			Guide.keepClear({
+				left = math.min(at.X, button.X),
+				right = math.max(at.X + size.X, button.X + SKIP_WIDTH),
+				bottom = button.Y + SKIP_HEIGHT,
+			})
+		else
+			Guide.keepClear(nil)
+		end
 		-- Next to the menu on an upright phone.
 		alerts.AnchorPoint = Vector2.new(if isNarrow then 1 else 0.5, 0)
 		alerts.Position = if isNarrow then UDim2.new(1, -10, 0.02, below) else UDim2.new(0.5, 0, 0.02, below)
