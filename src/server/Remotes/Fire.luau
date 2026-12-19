@@ -11,17 +11,14 @@ local Fire = {}
 -- The client sends 10 a second while the trigger is held. Anything much faster is dropped.
 local SHORTEST_GAP = 0.05
 local FARTHEST = 1e5
--- Roblox drops an unreliable message that is too big, so a mech with many guns sends several.
-local SHOTS_PER_MESSAGE = 10
 
 local shown = Instance.new("UnreliableRemoteEvent")
 shown.Name = "Shots"
 
 -- Shows shots on every device.
 function Fire.show(shots: { Barrel.Shot })
-	for first = 1, #shots, SHOTS_PER_MESSAGE do
-		local final = math.min(first + SHOTS_PER_MESSAGE - 1, #shots)
-		shown:FireAllClients(table.move(shots, first, final, 1, {}))
+	for _, message in Barrel.messages(shots) do
+		shown:FireAllClients(message)
 	end
 end
 

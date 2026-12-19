@@ -3,6 +3,7 @@ local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local Aim = require("../src/shared/Aim")
+local Parts = require("../src/shared/Parts")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 
@@ -168,4 +169,34 @@ for _, reach in { 45, 90, 135 } do
 	end
 end
 assert(math.abs(angles(Barrel.shown(Vector3.zAxis, 45)) - 45) < 0.05)
+
+-- Each gun fires this many shots at once. Every gun's shots stay in one message, in order, and no message is too big.
+local function packed(volley: { number }): { number }
+	local shots, sizes = {}, {}
+	for gun, count in volley do
+		for pellet = 1, count do
+			table.insert(shots, { gun = gun, pellet = pellet })
+		end
+	end
+	local at, messageOf = 0, {}
+	for index, message in Barrel.messages(shots) do
+		assert(#message <= Barrel.SHOTS_PER_MESSAGE, "A message is too big to arrive")
+		table.insert(sizes, #message)
+		for _, shot in message do
+			at += 1
+			assert(shot == shots[at], "Shots got lost or mixed up")
+			assert((messageOf[shot.gun] or index) == index, "The pellets of one gun were split")
+			messageOf[shot.gun] = index
+		end
+	end
+	assert(at == #shots, "Shots got lost")
+	return sizes
+end
+assert(table.concat(packed({ 8, 8 }), " ") == "8 8", "Two scatterguns send one message each")
+assert(table.concat(packed({ 1, 8, 1, 8, 1, 1 }), " ") == "10 10", "Other guns share a message with a scattergun")
+assert(table.concat(packed(table.create(25, 1)), " ") == "10 10 5" and #packed({}) == 0)
+for id, part in Parts.list do
+	local count = part.gun and part.gun.pellets or 1
+	assert(count <= Barrel.SHOTS_PER_MESSAGE, `{id} fires too many pellets for one message`)
+end
 print("ok: tracers are whole, show up on slow devices and go away, and scatterguns point along their aim")

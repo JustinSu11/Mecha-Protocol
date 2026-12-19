@@ -11,12 +11,35 @@ export type Shot = { gun: BasePart?, from: Vector3, to: Vector3, lands: number? 
 
 -- Roblox cuts off anything longer than 2,048 studs. This stays a little under it.
 local LONGEST = 2000
+-- Roblox drops an unreliable message that is too big, so a mech with many guns sends several.
+Barrel.SHOTS_PER_MESSAGE = 10
 -- A line shorter than this, in studs, can't be seen.
 local SHORTEST = 0.05
 
 -- How many equally long pieces a line of this length is drawn in. 0 for one that is too short to see.
 function Barrel.sections(length: number): number
 	return if length < SHORTEST then 0 else math.ceil(length / LONGEST)
+end
+
+-- Splits shots into messages. Any message can arrive late or never, so all pellets of one gun go into the same one.
+-- The shots of a gun come one after another in `shots`.
+function Barrel.messages(shots: { Shot }): { { Shot } }
+	local messages: { { Shot } } = {}
+	local message: { Shot } = {}
+	local first = 1
+	while first <= #shots do
+		local last = first
+		while last < #shots and shots[last + 1].gun == shots[first].gun do
+			last += 1
+		end
+		if #message == 0 or #message + last - first + 1 > Barrel.SHOTS_PER_MESSAGE then
+			message = {}
+			table.insert(messages, message)
+		end
+		table.move(shots, first, last, #message + 1, message)
+		first = last + 1
+	end
+	return messages
 end
 
 -- What a gun at `at` points at when its pellets fly `ways`, which are the directions of those that arrived. They are
