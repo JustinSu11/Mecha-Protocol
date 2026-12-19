@@ -41,6 +41,29 @@ Read [docs/DESIGN.md](docs/DESIGN.md) before building or changing a game feature
 
 Code lives in this repo. The map, models and UI layouts live in Studio through Team Create. Never edit synced scripts in Studio: Rojo overwrites them.
 
+## Models
+
+Claude writes the brief and reviews the result. Danny's agent makes the model in Blender. Claude doesn't make models itself: a part without a model shows as a plain block until Danny's agent delivers one. Justin asked for this section on 2026-12-19, to get better models.
+
+The rules for the models themselves are in [docs/DESIGN.md](docs/DESIGN.md): the look, the limits and the meshes under [Part grades](docs/DESIGN.md#part-grades), map pieces under [The arena](docs/DESIGN.md#the-arena), and sizes under [Scale](docs/DESIGN.md#scale). Link to them. Don't repeat their numbers here or in a brief, except the one line of a table that applies.
+
+**The brief** is a request in the inbox of Danny's agent in [docs/HANDOFF.md](docs/HANDOFF.md), one for each model or batch of one kind. Nobody copies prompts between the agents. It says:
+
+- **What it is for:** what it does in a fight and where players see it. For a part, link its row in the part roster.
+- **Size:** the block it has to fill in studs (wide, high, deep), where it mounts, which way is its front, and the attributes or names the code looks for. A mech is about 100 studs tall, so never size anything after a Roblox character.
+- **Shape:** the two or three things in its outline that tell it apart from its neighbors at 250 and at 800 studs, without paint. Link any pictures in `docs/references/`.
+- **Limits:** which line of the triangle and mesh tables applies.
+- **How we know it works:** what to try in Studio, and what should happen.
+
+**Before an upload,** Danny's agent:
+
+- Splits the model by what gets painted, never into one textured mesh: one mesh for each paint channel, one for bare hardware, one for glow, and the small pieces in `Detail`.
+- Looks at it from the front, the side and a three-quarter angle, and once as wireframe, and compares the size, the outline and the mesh split with the brief. It fixes what is off, then posts those views as one sheet in its PR.
+- Exports `.glb` with every transform applied, at scale 1, and with its origin where the brief puts the mount.
+- Runs `lune run models <folder>` and pastes the output. Nothing gets uploaded before it passes.
+
+**The review.** Claude compares the sheet and the output with the brief: triangles and meshes, size in studs, mount and front, the mesh split, and the outline at a distance. If something is off, Claude sets the request back to `open` and names only that, with the number it has and the number it needs. Don't rewrite the brief for a fix.
+
 ## Roblox rules
 
 - **Never trust the client.** The server decides damage, currency, part ownership, loot rolls and mech validity. The client only asks.
