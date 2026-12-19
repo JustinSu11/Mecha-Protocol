@@ -57,8 +57,12 @@ assert(math.abs(middle) < 1e-6 and flat == 0, "Halfway through its time on the g
 local early, late = Gait.step(0.1), Gait.step(0.4)
 local walkedBetween = 0.3 * stride
 assert(math.abs((early - late) * Gait.STEP * LEG - walkedBetween) < 1e-6, "A planted foot slid")
-assert(math.abs(Gait.phase(stride * 3.25, LEG, 2) - 0.25) < 1e-9 and Gait.phase(0, LEG, 1) == 0.5)
-assert(math.abs(Gait.phase(123, LEG, 1) - Gait.phase(123 + stride, LEG, 1)) < 1e-9, "A cycle should repeat")
+assert(math.abs(Gait.phase(3.25, 2) - 0.25) < 1e-9 and Gait.phase(0, 1) == 0.5)
+-- Legs next to each other take full steps. Legs in a line take shorter ones, but never tiny ones.
+assert(Gait.room(0, 28, 16, 12, LEG) == 1 and Gait.room(200, 0, 12, 16, LEG) == 1)
+local close = Gait.room(28, 0, 12, 16, LEG)
+assert(close < 1 and 28 - 2 * close * Gait.STEP * LEG > 12, "Feet in a line should stay clear of each other")
+assert(Gait.room(5, 0, 12, 16, LEG) == 0.4)
 
 -- A leg folds so that its thigh and shin meet at the knee.
 for _, distance in { 10, 25, 39.9 } do

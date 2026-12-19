@@ -9,6 +9,7 @@ type Point = { x: number, y: number, z: number }
 -- The joints of a leg that stands bent, in studs from the middle of its block: right, up and back. Every model of that
 -- type is made standing like this. The knee always bends toward `pole`. Without an ankle, the tip is part of the shin.
 -- `step` is how long its steps are, as a share of a plain leg's as tall as this one, and `width` is how wide its foot is.
+-- `fan` is how far it spreads away from the legs next to it while it walks, as a share of how far along the side it sits.
 export type Shape = {
 	hip: Point,
 	knee: Point,
@@ -17,6 +18,7 @@ export type Shape = {
 	pole: Point,
 	step: number,
 	width: number,
+	fan: number,
 }
 
 local function point(x: number, y: number, z: number): Point
@@ -26,7 +28,7 @@ end
 -- A plain leg stands straight, so it isn't in here.
 LegSkin.SHAPES = {
 	-- Goes up from the hip on the side of the mech, over a high knee, and down to one sharp tip far outside.
-	-- Longer steps would cross the next leg.
+	-- Crawlers fan their legs out when they walk, so the long shins of neighbors stay apart.
 	SpiderLeg = {
 		hip = point(-15, 0, 0),
 		knee = point(3, 14, 0),
@@ -34,6 +36,7 @@ LegSkin.SHAPES = {
 		pole = point(0, 1, 0),
 		step = 0.6,
 		width = 12,
+		fan = 0.4,
 	},
 	-- Its knee points backward, like a bird's leg.
 	ReverseLeg = {
@@ -44,6 +47,7 @@ LegSkin.SHAPES = {
 		pole = point(0, 0, 1),
 		step = 1,
 		width = 12,
+		fan = 0,
 	},
 	-- A thick thigh that goes out almost level from the side of the mech, then a shin like a column on a broad foot.
 	QuadLeg = {
@@ -54,6 +58,7 @@ LegSkin.SHAPES = {
 		pole = point(0, 1, 0),
 		step = 0.6,
 		width = 12,
+		fan = 0,
 	},
 } :: { [string]: Shape }
 

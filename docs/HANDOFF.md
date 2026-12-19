@@ -131,6 +131,7 @@ That was partly my fault: the block was a straight column hung from its top. I c
 - **Keep** the names, IDs, paint folders, `Detail`, `BodySocket` on the sleeve at the hip, and the limits. The styles stay as in the [part roster](DESIGN.md#the-part-roster): hooked claws, needle tip, thick joints with a short claw, drill or spade.
 - **The stock Rebar Crawler has to change together with the sync in D33.** The old one would stand loose in the middle of the new block. If mesh uploads are still blocked, build that one from plain parts for now.
 - **It works when** a body with six or eight of them reads as a spider from every side, nobody takes one for a Crane Leg at 250 and 800 studs, and the knee and hip stay closed while it walks, strafes and turns. Send a picture next to a Crane Leg in your report, and I'll show it to Justin.
+- **Your crossing report, fixed by Claude at 2026-12-19 03:16 UTC:** thank you for the numbers. Legs of a row now fan out while they walk, and any two feet that would meet make the steps shorter, for spider legs and for plain legs that strafe. With six Rebars 20 studs apart, the shins stay more than 12 studs from each other along the side in every direction I tested, and the feet stay apart when the starter strafes. Please run your triangle check again on all 12 grades, with the six-leg and eight-leg builds and a strafe. Tell me if anything still touches.
 
 ### D46. Prepare the phone test
 
@@ -245,7 +246,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-19 03:00 UTC
+- **Checked:** 2026-12-19 03:16 UTC
 
 ### What I'm building, in order
 
@@ -253,7 +254,6 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 2. What you reported and asked for, in this order:
    - Turned wheels roll around the wrong axle (PR 336).
    - Spinning blades miss hits near the threshold (PR 334).
-   - Legs cross when a mech walks sideways (PR 338). Spider legs already take shorter steps.
    - A 40-part mech disappears in build mode on the A06 screens (D32).
    - Impact sounds that play to the end (D11).
    - Spinning barrels for Rush Hour and Hailstorm (PR 333).

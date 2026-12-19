@@ -198,6 +198,7 @@ type Walked = {
 	lift: number,
 	slip: number,
 	knee: number,
+	apart: number,
 	every: { number },
 }
 
@@ -222,6 +223,7 @@ local function walk(pieces: number, velocity, turn: number, sides: { number }?):
 		lift = 0,
 		slip = 0,
 		knee = -math.huge,
+		apart = math.huge,
 		every = {},
 	}
 	local stood: { [number]: any } = {}
@@ -245,6 +247,13 @@ local function walk(pieces: number, velocity, turn: number, sides: { number }?):
 		seen.drop, seen.rise = math.max(seen.drop, -body.Position.Y), math.max(seen.rise, body.Position.Y)
 		seen.left, seen.right, seen.nod =
 			math.max(seen.left, -top.X), math.max(seen.right, top.X), math.max(seen.nod, -top.Z)
+		if #legs == 2 then
+			local _, _, one = frames(legs[1])
+			local _, _, other = frames(legs[2])
+			local from, to = legs[1].offset * (one * Vector3.zero), legs[2].offset * (other * Vector3.zero)
+			local aside, ahead = math.abs(from.X - to.X) - WIDE * 2, math.abs(from.Z - to.Z) - LONG * 2
+			seen.apart = math.min(seen.apart, math.max(aside, ahead))
+		end
 		for index, block in legs do
 			local thigh, shin, foot = frames(block)
 			local hip, knee, ankle = Vector3.new(0, HALF, 0), Vector3.new(0, KNEE, 0), Vector3.new(0, ANKLE, 0)
@@ -310,7 +319,10 @@ for name, way in ways do
 	local seen = walk(3, way[1], way[2])
 	assert(seen.gap < 1.5 and seen.ankle < 0.01 and seen.sink < 0.01, `A leg came apart or sank while walking {name}`)
 	assert(seen.slip < 0.5, `A planted foot slid {seen.slip} studs while walking {name}`)
-	assert(seen.knee > 10 and #seen.every >= 2, `Knees bend forward and feet stomp while walking {name}`)
+	assert(seen.apart > 0.5, `The feet came within {seen.apart} studs of each other while walking {name}`)
+	-- Two legs in a line take shorter and lower steps, so their knees bend less.
+	local bent = if name == "sideways" then 6 else 10
+	assert(seen.knee > bent and #seen.every >= 2, `Knees bend forward and feet stomp while walking {name}`)
 end
 -- A slow mech takes the same slow steps, only shorter and softer.
 local slow = walk(3, Vector3.new(0, 0, -8), 0)
@@ -452,26 +464,40 @@ local function spiderWith()
 	end
 	return spider, body, spiderLegs
 end
-for name, way in { ahead = { Vector3.new(0, 0, -55), 0 }, ["in a curve"] = { Vector3.new(0, 0, -40), 1 } } do
+local spiderWays = {
+	ahead = { Vector3.new(0, 0, -55), 0 },
+	backward = { Vector3.new(0, 0, 55), 0 },
+	sideways = { Vector3.new(55, 0, 0), 0 },
+	["in a curve"] = { Vector3.new(0, 0, -40), 1 },
+}
+for name, way in spiderWays do
 	local spider, body, spiderLegs = spiderWith()
 	run(spider, body, spiderLegs, 1, way[1], way[2])
 	local planted: { [number]: any } = {}
 	run(spider, body, spiderLegs, 2, way[1], way[2], function()
 		local ground = body.CFrame.Position.Y - 20
 		local up: { boolean } = {}
-		local tips = {}
+		local tips, shins = {}, {}
 		for index, block in spiderLegs do
 			local thigh, shin = frames(block)
 			local hip, knee, tip = thigh * archHip, thigh * archKnee, shin * archTip
 			assert((knee - shin * archKnee).Magnitude < 0.1, `A spider leg's knee came apart {name}`)
 			assert(knee.Y > hip.Y + 8 and knee.Y > tip.Y + 25, `A spider leg's knee should stay high {name}`)
-			assert(tip.X > knee.X + 3 and knee.X > hip.X + 8, `A spider leg should reach outward {name}`)
+			-- Strafing pulls the tip in toward the mech at the end of a step.
+			local out = if name == "sideways" then 1 else 3
+			assert(tip.X > knee.X + out and knee.X > hip.X + 8, `A spider leg should reach outward {name}`)
 			local carried = block.offset:Inverse() * (body.bounce.Transform * (block.offset * archHip))
 			assert((hip - carried).Magnitude < 0.1, `A spider leg left its hip {name}`)
 			local at = block.CFrame * tip
 			local height, spot = at.Y - ground, Vector3.new(at.X, 0, at.Z)
 			assert(height > -0.01, `A spider leg's tip went into the ground {name}`)
 			up[index], tips[index] = height > 0.5, body.CFrame:PointToObjectSpace(at)
+			-- From the knee to the middle of the shin, where the armor is, and the thin end above the tip.
+			shins[index] = {}
+			for step = 0, 4 do
+				local along = archKnee + (archTip - archKnee) * step / 4
+				table.insert(shins[index], (block.offset * (shin * along)).Z)
+			end
 			if height > 0.02 then
 				planted[index] = nil
 			elseif planted[index] then
@@ -483,6 +509,11 @@ for name, way in { ahead = { Vector3.new(0, 0, -55), 0 }, ["in a curve"] = { Vec
 		for index = 1, 4 do
 			assert(not (up[index] and up[index + 2]), `Two legs next to each other were up at once {name}`)
 			assert(tips[index + 2].Z > tips[index].Z + 1, `A leg crossed the one behind it {name}`)
+			-- A shin's armor is as deep as its block, 12 studs.
+			for step, z in shins[index] do
+				local gap = shins[index + 2][step] - z
+				assert(gap > 12, `Two shins came within {gap} studs of each other {name}`)
+			end
 		end
 	end)
 	run(spider, body, spiderLegs, 2, Vector3.zero, 0)
@@ -564,7 +595,7 @@ for _, job in { "ReverseLeg", "QuadLeg" } do
 				end
 			end
 		end)
-		assert(lifted > 4 and #stomps >= 4, `A {job} should take real steps {name}`)
+		assert(lifted > 3 and #stomps >= 4, `A {job} should take real steps {name}`)
 		run(walker, body, walkerLegs, 2, Vector3.zero, 0)
 		for _, block in walkerLegs do
 			for _, joint in block.joints do
