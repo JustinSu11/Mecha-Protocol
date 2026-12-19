@@ -22,9 +22,9 @@ local function newBody(): Model
 	local folder = ServerStorage:FindFirstChild("PilotLooks")
 	local looks = if folder then folder:GetChildren() else {}
 	if #looks > 0 then
-		local look = looks[random:NextInteger(1, #looks)]
+		local look = looks[random:NextInteger(1, #looks)]:Clone()
 		assert(look:IsA("Model"), `The pilot look {look.Name} isn't a model`)
-		return look:Clone()
+		return look
 	end
 	return Players:CreateHumanoidModelFromDescriptionAsync(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
 end
