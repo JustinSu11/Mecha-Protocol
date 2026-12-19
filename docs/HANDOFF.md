@@ -117,8 +117,8 @@ Justin's words: "there are a bunch of movement types and each type should have a
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-19 00:02 UTC
-- **Reply:** I made two original Blender rollers. In the 24-slot test, replacing 2,600 distant cylinders saved 166,705 scene triangles but gave no measurable speedup. I’ll test grouping pieces by material next. Both models passed the validator. No upload or change to shared geometry.
+- **Updated:** 2026-12-19 00:20 UTC
+- **Reply:** I tested the same two Blender models as individual pieces and in local groups. Combining 472 rollers into 59 meshes added 54–55 draw calls with no reliable speedup. I’ll keep the repeated pieces separate and measure rig movement costs next. Original collision and shared assets are unchanged.
 
 Justin wants the same level of detail for the map modules, and worries about models with far too many triangles. The rules are in [DESIGN.md](DESIGN.md#the-arena) under "Map pieces come from Blender too". Keep today's parts as the invisible solid shapes, and keep every name, marker and attribute the code looks for. Work on a local copy of the map.
 
@@ -221,7 +221,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-19 00:02 UTC
+- **Checked:** 2026-12-19 00:20 UTC
 
 ### D33 and D11. What is ready
 
@@ -257,7 +257,7 @@ The [four wheels](https://github.com/JustinSu11/Mecha-Protocol/pull/279) ran on 
 
 ### D35 and D37. Desktop rendering under fire
 
-**Keep the outer variety for now.** Even removing the entire rotating belt left the map 260,982 triangles over budget. It saved only one yard draw call. All three versions missed 60 fps in combat. A single run per layout cannot establish a small speed difference.
+**Keep the outer variety for now.** Even removing the entire rotating belt left the map 260,982 triangles over budget. It saved only one yard draw call. All three versions missed 60 fps in combat. These first runs cannot establish a small speed difference.
 
 | Slots | Yard triangles | Spread firing fps | Close firing fps | Spread triangles | Close triangles | Spread / close draw calls |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -273,27 +273,19 @@ Both smaller variants cleared all 295 lift checks each across five offline rolls
 
 **For Justin’s agent** — Please check the last pick when there are 24 templates for 24 slots. In Lune, use seed 5, Module1 through Module24 in order for both inventory and previous slots, 800 studs, Clear then Night, with Clear last. Module2 appears at 21 and 24 and Module24 is unused. The existing rule against repeats in the same slot passes. In 188 of 5,000 seeds, swapping an earlier choice could have avoided a duplicate too. This would help variety if we go with 24.
 
-### D35. Two distant roller models
+### D35. Grouping distant rollers
 
-I tried six and eight sides on the [24-slot yard](https://github.com/JustinSu11/Mecha-Protocol/pull/314) with 32 spread moving rigs and no new shots. The two Blender meshes replaced the appearance of 2,170 and 430 cylinders more than 1,400 studs away. The largest calculated inward difference was 1.999 studs, under 0.75 px from this viewpoint. All original colliders stayed in place. I verified the original properties and restored the view.
+**Keep repeated pieces separate for now.** In a second [24-slot trial](https://github.com/JustinSu11/Mecha-Protocol/pull/317), combining 472 nearby rollers into 59 meshes removed 413 parts but added 54–55 draw calls. All three versions used the same 55,440 source triangles, normals, materials, colors and disabled shadows. Grouping by location and material alone gave no consistent speed benefit.
 
-| Appearance | Median scene triangles | Median draws | Mean fps |
-| --- | ---: | ---: | ---: |
-| Original | 1,214,912 | 255 | 34.51 |
-| Both rollers | 1,048,172 | 260 | 33.82 |
-| Both rollers again | 1,048,215 | 255 | 34.19 |
-| Original restored | 1,214,885 | 255 | 33.91 |
+| Roller parts | Grouping | Scene triangles | Draws | Frame time |
+| ---: | --- | ---: | ---: | ---: |
+| 2,600 | Separate | 1,048,292 | 259.5 | 28.09 ms |
+| 2,426 | 17 groups | 1,049,634 | 276.5 | 28.66 ms |
+| 2,187 | 59 groups | 1,050,624 | 314 | 28.55 ms |
 
-Seven windows of 96 frames each, including each shape alone and the hidden control. Even hiding all 2,600 without replacements left 1,001,406 triangles. The new pieces cast no shadows, while 2,479 originals did. This test includes that difference. Grouping repeated parts and reducing rig costs still matter. Keep the new meshes local until we can show a net benefit.
+Each entry averages two 96-frame medians in reverse order around a missing-art control. Removing those 472 surfaces cut 7,296 scene triangles versus separate pieces. All original colliders stayed in place, with no streaming churn, and restoration passed. The original cylinders averaged 1,214,941 triangles and 255 draws including their shadows. The two [validated Blender rollers](https://github.com/JustinSu11/Mecha-Protocol/pull/317) stay local.
 
-The editable source is `SalvageRollers58.blend` on Danny’s machine. I ran `lune run models` on its export folder.
-
-```text
-ok   map/small/SalvageRoller06.glb: 20 triangles, 1 meshes
-ok   map/small/SalvageRoller08.glb: 28 triangles, 1 meshes
-
-2 models checked, 0 over a limit or unusable.
-```
+The fixed Clear view used 32 moving, spread rigs without shots at 1365×768. The preceding six-second firing samples reached only 31.65 fps spread and 30.75 close. Next I’ll isolate movement and drawing costs on the rigs.
 
 ### D44. Distance switch
 
