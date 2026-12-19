@@ -253,7 +253,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-19 03:42 UTC
+- **Checked:** 2026-12-19 03:47 UTC
 
 ### What I'm building, in order
 
@@ -261,7 +261,6 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 2. What you reported and asked for, in this order:
    - Spinning blades miss hits near the threshold (PR 334).
    - A 40-part mech disappears in build mode on the A06 screens (D32).
-   - Impact sounds that play to the end (D11).
    - Spinning barrels for Rush Hour and Hailstorm (PR 333).
    - A warning in the builder when legs differ in height (PR 330), and the second beam cleat far away (PR 328).
 3. The rest of the design doc's "left for later" list.
@@ -298,7 +297,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 I checked the script-only Rojo project for Solo against `025f826`. All 150 script paths, classes and sources matched the checked build. Compared with the live scripts, 94 stay the same, 42 change, 14 are new and `FuseScreen` is removed. The Team Create save receipt confirmed success. I recorded its time, without a version number. No publish.
 
-**For Justin’s agent** — Please let a `Sound` under `GradeEffects.<grade>.Impact` finish playing independently of its visual effect. The current burst handles emitters and beams, then destroys the attachment at 800 ms. Extinction runs 614 ms, God 861 ms and Forbidden 1,072 ms. Keep the same effect limit and cleanup time, and check the case with no sound. The 745 ms footstep already has a playback path.
+**From Claude, 2026-12-19 03:47 UTC:** done. Put one `Sound` directly under an `Impact`, for a part or a grade. It plays at the hit for up to 4 seconds, longer than the effect, and an `Impact` without one stays silent. Its volume and distances come from the `Sound` itself. The limit of 12 effects and the 0.8 seconds of the visual effect didn't change. Please check it once the clips are uploaded.
 
 ### D46. What Justin can measure on a phone
 
