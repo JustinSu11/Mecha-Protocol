@@ -10,7 +10,7 @@ assert(BotBrain.pick({} :: { [string]: number }, "A") == nil)
 
 -- A better bot is faster and misses by less. A bot never misses by more than its skill says.
 local easy, middle, hard = BotBrain.skill(0), BotBrain.skill(0.5), BotBrain.skill(1)
-assert(easy.miss == BotBrain.EASIEST.miss and hard.reaction == BotBrain.HARDEST.reaction)
+assert(easy.miss == BotBrain.EASIEST.miss and math.abs(hard.reaction - BotBrain.HARDEST.reaction) < 1e-9)
 assert(easy.miss > middle.miss and middle.miss > hard.miss and hard.miss > 0)
 assert(easy.reaction > middle.reaction and middle.reaction > hard.reaction and hard.reaction > 0)
 assert(BotBrain.miss(easy, 500, 1) > BotBrain.miss(hard, 500, 1) and BotBrain.miss(easy, 500, 0) == 0)

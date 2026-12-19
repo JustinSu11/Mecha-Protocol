@@ -2,7 +2,8 @@
 -- What a bot decides: who it fights, how well it aims and where it walks. No Roblox objects, so Lune can test it.
 local BotBrain = {}
 
--- `miss` is how far off a bot's aim can be, in degrees. `reaction` is how long it sees a mech before it fires, in seconds.
+-- `miss` is how far off a bot's aim can be, in degrees. `reaction` is for how many seconds it sees a mech before it
+-- fires.
 export type Skill = { miss: number, reaction: number }
 
 -- Starting values to tune in playtests. The easiest one is for the first fight's target.
