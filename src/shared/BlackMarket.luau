@@ -1,7 +1,8 @@
 --!strict
--- Picks the discounted parts of the day. The five Robux offers join once their prices are set.
+-- Picks the discounted parts of the day.
 local Grades = require("./Grades")
 local PartPrices = require("./PartPrices")
+local Products = require("./Products")
 
 local BlackMarket = {}
 
@@ -10,6 +11,7 @@ export type Offer = { id: string, price: number, normal: number }
 
 BlackMarket.DAY = 86400
 BlackMarket.SCRAP_OFFERS = 5
+BlackMarket.ROBUX_DEALS = 5
 local HIGHEST_SCRAP_GRADE = 6
 -- Percent off.
 local DISCOUNTS = { 20, 25, 30, 35, 40 }
@@ -36,6 +38,19 @@ function BlackMarket.stock(roll: () -> number): { Offer }
 		end
 	end
 	return offers
+end
+
+-- Picks the Robux deals from all that exist, each part at most once. There are fewer if too few exist.
+function BlackMarket.pickDeals(all: { Products.Deal }, roll: () -> number): { Products.Deal }
+	local left = table.clone(all)
+	local deals: { Products.Deal } = {}
+	while #left > 0 and #deals < BlackMarket.ROBUX_DEALS do
+		local deal = table.remove(left, 1 + math.floor(roll() * #left))
+		if deal then
+			table.insert(deals, deal)
+		end
+	end
+	return deals
 end
 
 return BlackMarket
