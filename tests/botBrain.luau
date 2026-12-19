@@ -1,0 +1,32 @@
+--!strict
+local BotBrain = require("../src/server/BotBrain")
+
+-- It fights the nearest mech, and only switches to one that is much closer.
+assert(BotBrain.pick({ A = 300, B = 200 }, nil) == "B")
+assert(BotBrain.pick({ A = 300, B = 200 }, "A") == "A", "A bot left its target for one that is only a bit closer")
+assert(BotBrain.pick({ A = 300, B = 100 }, "A") == "B")
+assert(BotBrain.pick({ B = 900 }, "A") == "B", "A bot kept a target that is gone")
+assert(BotBrain.pick({} :: { [string]: number }, "A") == nil)
+
+-- A better bot is faster and misses by less. A bot never misses by more than its skill says.
+local easy, middle, hard = BotBrain.skill(0), BotBrain.skill(0.5), BotBrain.skill(1)
+assert(easy.miss == BotBrain.EASIEST.miss and math.abs(hard.reaction - BotBrain.HARDEST.reaction) < 1e-9)
+assert(easy.miss > middle.miss and middle.miss > hard.miss and hard.miss > 0)
+assert(easy.reaction > middle.reaction and middle.reaction > hard.reaction and hard.reaction > 0)
+assert(BotBrain.miss(easy, 500, 1) > BotBrain.miss(hard, 500, 1) and BotBrain.miss(easy, 500, 0) == 0)
+assert(math.abs(BotBrain.miss(hard, 500, 1) - 17.46) < 0.01 and BotBrain.miss(hard, 500, -1) < 0)
+
+-- It comes closer, circles at a good distance and backs off when it is too close. It never walks faster than a player.
+for _, side in { -1, 1 } do
+	local ahead, aside = BotBrain.walk(900, 1000, side)
+	assert(ahead == 1 and aside == 0)
+	ahead, aside = BotBrain.walk(600, 1000, side)
+	assert(ahead == 0 and aside == side)
+	ahead, aside = BotBrain.walk(100, 1000, side)
+	assert(ahead < 0 and aside * side > 0)
+	for distance = 0, 1500, 50 do
+		ahead, aside = BotBrain.walk(distance, 1000, side)
+		assert(ahead * ahead + aside * aside <= 1)
+	end
+end
+print("ok: bots pick a target, miss by their skill and keep their distance")

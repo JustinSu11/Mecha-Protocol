@@ -370,6 +370,8 @@ Bots are mechs driven by the server. They fill matches so that new players don't
 
 **When:** the first fight and bots come after Power brackets, because bots belong to the Rookie bracket.
 
+**In the code so far:** a bot that finds an enemy, walks up to it, circles it and shoots, with a setting for its aim and one for its reaction time. It only runs in the Studio mech test. Repairs, names, pilots, saved builds, filling matches and the first fight aren't built yet.
+
 ## Pilots and mechs
 
 ### Piloting

@@ -1,11 +1,14 @@
 --!strict
 -- Studio only. Every player drives and fires their selected mech in the arena.
--- Extra mechs walk in circles as load and targets.
+-- Extra mechs walk in circles as load and targets. The BotTest attribute on Workspace adds bots that fight back.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local LoadTestBuild = require(ReplicatedStorage.Shared.LoadTestBuild)
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
+local StarterKit = require(ReplicatedStorage.Shared.StarterKit)
+local BotBrain = require(script.Parent.BotBrain)
+local Bots = require(script.Parent.Bots)
 local Collisions = require(script.Parent.Collisions)
 local Fire = require(script.Parent.Remotes.Fire)
 local MechAssembly = require(script.Parent.MechAssembly)
@@ -91,6 +94,34 @@ function MechTest.run(yard: Model, extras: number)
 		local mech = folder:FindFirstChild(tostring(player.UserId))
 		return if mech and mech:IsA("Model") then mech else nil
 	end)
+
+	local function mechs(): { Model }
+		local found: { Model } = {}
+		for _, mech in folder:GetChildren() do
+			if mech:IsA("Model") then
+				table.insert(found, mech)
+			end
+		end
+		return found
+	end
+	local function addBot(index: number, skill: BotBrain.Skill)
+		local mech = MechAssembly.create(StarterKit.build, nextGround())
+		mech.Name = `Bot{index}`
+		mech:SetAttribute("Armed", true)
+		MechHealth.add(mech, StarterKit.build, function()
+			task.wait(RESPAWN_TIME)
+			addBot(index, skill)
+		end)
+		Collisions.add(mech)
+		mech.Parent = folder
+		Bots.add(mech, skill, mechs)
+	end
+	local wanted = workspace:GetAttribute("BotTest")
+	local count = if typeof(wanted) == "number" then wanted else 0
+	for index = 1, count do
+		-- From the easiest to the hardest.
+		addBot(index, BotBrain.skill(if count > 1 then (index - 1) / (count - 1) else 0))
+	end
 
 	local walkers: { Model } = {}
 	local load = LoadTestBuild()
