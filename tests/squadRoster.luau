@@ -37,6 +37,22 @@ assert(SquadRoster.join(invited, "A", 0) == 2 and SquadRoster.join(invited, "B",
 SquadRoster.leave(invited, "Z")
 assert(SquadRoster.join(invited, "C", 1, 0, { "A" }) == 2, "An invited friend isn't with their host")
 assert(SquadRoster.join(invited, "D", 2, 0, { "A" }) == 1, "A full squad took an invited friend")
+-- When the host's squad is full, the host and the friend move to a squad with room for both. Nobody else moves.
+local full: SquadRoster.Roster<string> = { size = 2, squadOf = {}, held = {} }
+assert(SquadRoster.join(full, "Host", 0) == 1 and SquadRoster.join(full, "Stranger", 0) == 1)
+assert(SquadRoster.join(full, "Friend", 1, 0, { "Host" }) == 2 and SquadRoster.join(full, "Other", 2) == 2)
+local together = SquadRoster.regroup(full, { "Host", "Friend" }, 3)
+assert(together == 3 and full.squadOf.Host == 3 and full.squadOf.Friend == 3, "Friends weren't brought together")
+assert(full.squadOf.Stranger == 1 and full.squadOf.Other == 2, "Regrouping moved someone else")
+assert(SquadRoster.join(full, "Late", 4) ~= 3, "A stranger joined the friends' full squad")
+-- A friend who waits alone in a squad with room is where the host goes, and earlier friends come along.
+local trios: SquadRoster.Roster<string> =
+	{ size = 3, squadOf = { Host = 1, First = 1, Stranger = 1, Friend = 2 }, held = {} }
+assert(SquadRoster.regroup(trios, { "Host", "Friend", "First" }, 0) == 2)
+assert(
+	trios.squadOf.Host == 2 and trios.squadOf.Friend == 2 and trios.squadOf.First == 2 and trios.squadOf.Stranger == 1
+)
+
 -- An invite carries the user ID of whoever sent it, and nothing else counts.
 assert(SquadRoster.inviter("1234567") == 1234567 and SquadRoster.inviter("0042") == 42)
 for _, fake in { "", "12a", "-5", "1e9", "1234567890123456", " 12" } do

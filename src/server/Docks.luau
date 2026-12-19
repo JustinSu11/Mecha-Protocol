@@ -78,6 +78,14 @@ local function stand(player: Player, bay: Bay)
 	bay.mech = mech
 end
 
+-- Call when a player changed squads, so their mech shows and fights for the new one.
+function Docks.refreshSquad(player: Player)
+	local bay = bays[player]
+	if bay and bay.mech then
+		bay.mech:SetAttribute("Squad", Squads.of(player))
+	end
+end
+
 -- The mech a player is piloting, if it still works.
 function Docks.piloted(player: Player): Model?
 	local bay = bays[player]

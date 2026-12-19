@@ -117,6 +117,19 @@ function SquadRoster.parties<Player>(roster: Roster<Player>, riders: { Player },
 	return parties
 end
 
+-- Moves players who want to fight together into one squad with room for all of them, a new one if need be.
+-- Whoever stays behind keeps their squad. Returns the squad's number. Only call it between matches.
+function SquadRoster.regroup<Player>(roster: Roster<Player>, group: { Player }, now: number): number
+	for _, member in group do
+		roster.squadOf[member] = nil
+	end
+	local squad = SquadRoster.join(roster, group[1], now, #group)
+	for index = 2, #group do
+		SquadRoster.join(roster, group[index], now, #group, { group[1] })
+	end
+	return squad
+end
+
 function SquadRoster.leave<Player>(roster: Roster<Player>, player: Player)
 	roster.squadOf[player] = nil
 end
