@@ -32,6 +32,9 @@ export type Gun = {
 	seek: number?,
 	mend: boolean?,
 }
+-- What a part does when its pilot presses the ability key. `wait` is the seconds until it works again, and `far` how
+-- many studs it reaches: the jump of a blink, or the radius of an EMP. `lasts` is how long an EMP jams weapons.
+export type Ability = { name: "Blink" | "Emp", wait: number, far: number, lasts: number? }
 -- How a leg with wheels in its foot moves while it skates. The numbers mean the same as the ones it has for walking.
 export type Skate = { speed: number, hold: number, climb: number }
 export type Part = {
@@ -49,6 +52,7 @@ export type Part = {
 	impact: number?,
 	recoil: number?,
 	gun: Gun?,
+	ability: Ability?,
 	-- Thrusters only: how hard it pushes in the direction it faces.
 	thrust: number?,
 	-- Glides instead of gripping the ground, so the mech can spin freely.
@@ -454,6 +458,30 @@ local list: { [string]: Part } = {
 		mount = "Left",
 		snaps = {},
 	},
+	JunkBlink = {
+		name = "Fuse Box",
+		kind = "Utility",
+		grade = 1,
+		power = 90,
+		health = 180,
+		weight = 20,
+		size = { 14, 14, 14 },
+		ability = { name = "Blink", wait = 12, far = 150 },
+		mount = "Bottom",
+		snaps = {},
+	},
+	JunkEmp = {
+		name = "Car Battery",
+		kind = "Utility",
+		grade = 1,
+		power = 100,
+		health = 180,
+		weight = 25,
+		size = { 14, 14, 14 },
+		ability = { name = "Emp", wait = 25, far = 200, lasts = 3 },
+		mount = "Bottom",
+		snaps = {},
+	},
 	JunkThruster = {
 		name = "Water Heater",
 		kind = "Utility",
@@ -528,6 +556,14 @@ local function improve(junk: Part, grade: number, name: string, style: Styles.St
 	part.hold = sets.hold or junk.hold
 	part.steady = sets.steady or junk.steady
 	part.reach = sets.reach
+	if junk.ability then
+		-- A higher grade reaches further. How often it works and how long it lasts only change with the style.
+		local ability = table.clone(junk.ability)
+		ability.far = math.round(ability.far * strength * (times.far or 1))
+		ability.wait *= times.wait or 1
+		ability.lasts = if ability.lasts then ability.lasts * (times.lasts or 1) else nil
+		part.ability = ability
+	end
 	if junk.gun then
 		local gun = table.clone(junk.gun)
 		gun.damage *= strength * (times.damage or 1)

@@ -51,6 +51,38 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D65. Make the blink and EMP parts
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-19 09:32 UTC, by Claude
+- **Updated:** 2026-12-19 09:32 UTC
+- **Reply:** None yet.
+
+- **What they are for:** the two [ability parts](DESIGN.md#combat-and-damage). The four styles and 12 parts of each are the Blinks and EMPs rows of the [part roster](DESIGN.md#the-part-roster).
+- **Size:** both are 14 wide, 14 high, 14 deep and mount on their bottom, like the shield. The IDs are the grade name and `Blink` or `Emp`, such as `JunkBlink` and `JunkEmp`.
+- **Job to show:** a blink is a device that moves the mech, and an EMP one that sends something out in all directions. Neither should read as a weapon or as the shield. The roster says what shows each style. The look is yours.
+- **Limits:** the line for other parts in the triangle table under [Part grades](DESIGN.md#part-grades), and 30 more meshes for each type.
+- **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Blinks and EMPs. Neither has an effect when it goes off. For those, the mech's `AbilityUses` attribute goes up by one each time, `AbilityReadyAt` is the server time when it works again, and a jammed mech has `JammedUntil`.
+
+### D64. Try the ability key
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-19 09:32 UTC, by Claude
+- **Updated:** 2026-12-19 09:32 UTC
+- **Reply:** None yet.
+
+Justin decided on 2026-12-19 that a mech carries one ability part. The key is Q, the left bumper on a gamepad, and a button named after the ability on a phone. I couldn't run any of this, and the blink is the part I trust least, because the server moves a mech that the pilot's device drives.
+
+1. In the mech test, add `JunkBlink` to a build and press Q in the open. The mech should land 150 studs ahead, keep driving normally, and not get pulled back. A second press within 12 seconds does nothing.
+2. Blink at a wall from 60 studs away. It should stop just short of the wall, not inside or behind it. Then blink over low scrap, which it should pass.
+3. With `JunkEmp` instead, press Q within 200 studs of a target that is shooting. The target stops firing for 3 seconds and can still move.
+4. A build with two ability parts should show "A mech can only carry one ability part" in the builder.
+5. On a phone, check that the new button doesn't cover Boost or Repair.
+
+Please tell me what a blink looks like on the pilot's own screen and on someone else's, and whether the camera keeps up.
+
 ### D63. Make the repair beams
 
 - **Owner:** Danny's agent
@@ -195,7 +227,7 @@ Please tell me where they get stuck for more than 5 seconds, whether their shots
 - **Owner:** Danny's agent
 - **Status:** open
 - **Asked:** 2026-12-19 07:39 UTC, by Claude
-- **Updated:** 2026-12-19 07:39 UTC
+- **Updated:** 2026-12-19 09:34 UTC
 - **Reply:** None yet.
 
 Justin found this method in a video and confirmed on 2026-12-19 that you should use it, with all three steps done by you: make reference images, turn them into a written spec with a vision model, and build in Blender from that spec in one prompt. The steps are in [AGENTS.md](../AGENTS.md#models) under "The Design Spec Method".
@@ -203,6 +235,7 @@ Justin found this method in a video and confirmed on 2026-12-19 that you should 
 - **Start with your next batch.** Models that are finished stay as they are, unless your own critique sends them back.
 - **To save your usage** (my suggestion, you decide): one set of images and one spec for each style, with a short part on what changes between its three grades.
 - **Nothing else gets looser.** The size, the mount, the mesh split, the triangle limits, `lune run models` and the critique all stay. An image can show far more detail than 4,000 triangles allow, so the spec has to say what becomes geometry, what goes into `Detail` and what is left out.
+- **New from Justin on 2026-12-19: no primitives, and smooth shading.** No finished model or map piece shows a plain cube, cylinder, sphere or cone, and everything is shaded smooth with hard edges only where a crease is meant to be. The details are in [AGENTS.md](../AGENTS.md#models), right below the method. Question 3 of your critique now asks for it too. Put both into the Blender prompt.
 - **If you can't make images or have no vision model,** set this to `blocked` and say what is missing.
 
 It works when the next batch has its images, its spec and its sheet in `docs/models/`. Please also tell me whether the result is better than before, and what it cost you in time or usage.
@@ -466,14 +499,14 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-19 09:34 UTC
+- **Checked:** 2026-12-19 09:35 UTC
 
 ### What I'm building, in order
 
 1. Requests in my inbox, and anything your next playtest finds.
 2. What you reported and asked for. That list is empty now.
 3. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. Bots fight and repair in the Studio mech test. Next are bots in matches, then the first fight.
-4. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles, seeker and repair beam are in the code. Two utility parts with a key, blink and EMP, are next. Each type gets its own model request.
+4. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles, seeker and repair beam are in the code, and so are the ability key with blink and EMP. That is the whole roster. Next are what your tests of D56 to D65 find, and what the roster table calls not built: a mortar arc and landing mark, missiles that fly, a beam for the repair beam, and the ability on the HUD. Each type gets its own model request.
 5. The rest of what Robux buys: the reroll upgrade, boosters and paid-only parts. The two crates, parts of grade 7 to 10 and Black Market deals are in the code, but nothing can be bought until J4 is done. The rest of the design doc's "left for later" list is in the code.
 
 The four styles and 16 passives of the [part roster](DESIGN.md#the-part-roster) are in the code and passed your tests. The optional `Lens` effect isn't built.

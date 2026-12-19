@@ -16,6 +16,8 @@ function TouchLayout.spots(width: number): { [string]: Spot }
 		Repair = { x = other, y = 74 },
 		-- Only a mech with skating legs has this one.
 		Skate = { x = fire, y = 74 },
+		-- Only a mech with an ability part has this one.
+		Ability = { x = other, y = 138 },
 	}
 end
 
