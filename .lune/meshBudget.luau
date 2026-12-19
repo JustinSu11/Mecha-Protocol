@@ -1,4 +1,5 @@
--- Counts the triangles and meshes in an exported model (.glb) and holds them to the limits in docs/DESIGN.md.
+-- Counts the triangles and meshes in an exported model (.glb), and holds the meshes to the limits in docs/DESIGN.md.
+-- Triangles have no limit. Justin decided that on 2026-12-19.
 local serde = require("@lune/serde")
 
 local LegSkin = require("../src/shared/LegSkin")
@@ -7,39 +8,33 @@ local Parts = require("../src/shared/Parts")
 local MeshBudget = {}
 
 export type Report = { triangles: number, meshes: number, problems: { string } }
-export type Limit = { triangles: number, meshes: number }
 
--- Part models, by kind. Legs bend, so they have their own line.
-local HEAVY: Limit = { triangles = 4000, meshes = 6 }
-local LEG: Limit = { triangles = 4000, meshes = 15 }
-local LIGHT: Limit = { triangles = 1000, meshes = 6 }
-local USUAL: Limit = { triangles = 2000, meshes = 6 }
+-- The most meshes in a part model. Legs bend, so they may have more.
+local PART, LEG = 6, 15
 
 -- Map pieces, by the folder they are in.
-local MAP: { [string]: Limit } = {
-	small = { triangles = 300, meshes = 2 },
-	medium = { triangles = 1500, meshes = 4 },
-	large = { triangles = 8000, meshes = 12 },
-}
+local MAP: { [string]: number } = { small = 2, medium = 4, large = 12 }
 
--- The limit for a file such as `parts/JunkCannon.glb` or `map/small/Barrel.glb`, or nothing if it fits neither.
-function MeshBudget.limit(path: string): Limit?
+-- Models that effects move around, such as the shells of mortars.
+local EFFECTS: { [string]: number } = { Shell = 1, FinnedShell = 1 }
+
+-- The most meshes for a file such as `parts/JunkCannon.glb`, `map/small/Barrel.glb` or `effects/Shell.glb`, or nothing
+-- if it fits none of them.
+function MeshBudget.limit(path: string): number?
 	local size = string.match(path, "^map/(%l+)/[^/]+%.glb$")
 	if size then
 		return MAP[size]
+	end
+	local effect = string.match(path, "^effects/([^/]+)%.glb$")
+	if effect then
+		return EFFECTS[effect]
 	end
 	local id = string.match(path, "^parts/([^/]+)%.glb$")
 	local part = id and Parts.list[id]
 	if not part then
 		return nil
-	elseif LegSkin.JOBS[Parts.jobs[id]] then
-		return LEG
-	elseif part.kind == "Weapon" or part.kind == "Cpu" then
-		return HEAVY
-	elseif part.kind == "Structure" then
-		return LIGHT
 	end
-	return USUAL
+	return if LegSkin.JOBS[Parts.jobs[id]] then LEG else PART
 end
 
 -- A .glb is a 12 byte header, then chunks. The first chunk is JSON that describes the whole model.
@@ -101,14 +96,11 @@ function MeshBudget.check(path: string, report: Report): { string }
 	local problems = table.clone(report.problems)
 	local limit = MeshBudget.limit(path)
 	if not limit then
-		table.insert(problems, "belongs in parts/<part ID>.glb or map/<small, medium or large>/<name>.glb")
+		table.insert(problems, "belongs in parts/<part ID>.glb map/<small, medium or large>/<name>.glb or effects/<effect>.glb")
 		return problems
 	end
-	if report.triangles > limit.triangles then
-		table.insert(problems, `has {report.triangles} triangles, and the limit is {limit.triangles}`)
-	end
-	if report.meshes > limit.meshes then
-		table.insert(problems, `has {report.meshes} meshes, and the limit is {limit.meshes}`)
+	if report.meshes > limit then
+		table.insert(problems, `has {report.meshes} meshes, and the limit is {limit}`)
 	end
 	return problems
 end

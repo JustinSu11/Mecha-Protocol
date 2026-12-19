@@ -286,12 +286,10 @@ Justin decided this on 2026-12-18. The map gets the same level of detail as the 
 
 | Limit | Number |
 | --- | --- |
-| Small pieces, such as a barrel, pipe or scrap sheet | At most 300 triangles and 2 meshes |
-| Medium pieces, such as a car wreck, container or lamp mast | At most 1,500 triangles and 4 meshes |
-| Large pieces, such as a crane or a wrecked robot | At most 8,000 triangles and 12 meshes |
-| A whole arena module, with every copy in it | At most 40,000 triangles |
-| One dock, airlock, practice arena or other repeated ring piece | At most 10,000 triangles |
-| The whole map in one view | At most 300,000 triangles, out of the 1,000,000 for everything |
+| Small pieces, such as a barrel, pipe or scrap sheet | At most 2 meshes |
+| Medium pieces, such as a car wreck, container or lamp mast | At most 4 meshes |
+| Large pieces, such as a crane or a wrecked robot | At most 12 meshes |
+| Triangles | No limit. Report the count of each piece, and of the whole map in one view |
 | Custom textures | None. Use Roblox's own materials, such as corroded metal and diamond plate |
 
 Like the limits for parts, these are our own starting numbers, to adjust after the load test.
@@ -302,9 +300,9 @@ Like the limits for parts, these are our own starting numbers, to adjust after t
 - **Split very long things,** such as walls, so Roblox can skip the parts that are out of view.
 - **Small pieces cast no shadow,** and `RenderFidelity` is `Automatic`.
 
-**No bloated models**
+**Checking models**
 
-Models made by AI often have far more triangles than they need. `lune run models <folder>` counts them in the exported `.glb` files and fails for any model over its limit, with textures or with bones. **No model gets uploaded to Roblox before it passes.** It covers part models and single map pieces. Whole modules, ring pieces and the full view are checked in Studio.
+**Models have no triangle limit.** Justin removed it on 2026-12-19. `lune run models <folder>` still counts the triangles in the exported `.glb` files and prints them. It fails for a model with too many meshes, with textures or with bones. **No model gets uploaded to Roblox before it passes.** It covers part models, single map pieces and the models that effects use. Whole modules, ring pieces and the full view are checked in Studio.
 
 **Skies**
 
@@ -1056,16 +1054,12 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 
 | Limit | Number |
 | --- | --- |
-| Triangles, frames and other structure | At most 1,000 per model |
-| Triangles, most other parts | At most 2,000 per model |
-| Triangles, legs, weapons and CPUs | At most 4,000 per model |
-| Triangles, a whole mech of 40 parts | About 60,000 up close. The builder doesn't enforce this, so the load test also uses a mech of the heaviest parts |
-| Triangles, everything in view in a normal big fight | At most 1,000,000, with 8 mechs within 250 studs and 24 farther away |
+| Triangles | No limit. Justin decided this on 2026-12-19. Report the count of each model, of the heaviest mech of 40 parts, and of a normal big fight with 8 mechs within 250 studs and 24 farther away |
 | Meshes in a model | At most 6: one for each paint channel, one for bare hardware, one for glow and one for small detail. Legs may have 15, because they bend |
-| Different meshes in the whole game | At most 600 for the first 252 models, and 30 more for each new type of 12. Parts of one style share a base, and all parts share small pieces such as bolts and vents. The glow of each part of grades 7 to 12 comes on top of that: 204 meshes of at most 400 triangles, which no two parts share |
+| Different meshes in the whole game | At most 600 for the first 252 models, and 30 more for each new type of 12. Parts of one style share a base, and all parts share small pieces such as bolts and vents. The glow of each part of grades 7 to 12 comes on top of that: 204 meshes, which no two parts share |
 | Custom textures | None for now. Color and Roblox's own materials do the work, which also keeps painting simple. A shared detail texture was tested on 2026-12-18 and dropped, because it spoiled the Metal and Glow finishes |
 
-These are our own starting numbers, to adjust after the load test. Roblox gives no fixed budget for a scene. Its example for one game is [under 1,000 draw calls and 1,000,000 triangles](https://create.roblox.com/docs/performance-optimization/design), and the arena, effects and screens need a share of that too. Roblox's hard limit of [20,000 triangles for one mesh](https://create.roblox.com/docs/art/modeling/specifications) is far too high for a part.
+These are our own starting numbers, to adjust after the load test. Roblox gives no fixed budget for a scene. Its example for one game is [under 1,000 draw calls and 1,000,000 triangles](https://create.roblox.com/docs/performance-optimization/design), and the arena, effects and screens need a share of that too. Roblox's hard limit of [20,000 triangles for one mesh](https://create.roblox.com/docs/art/modeling/specifications) still applies, because a mesh over it can't be uploaded as it is.
 
 - **Share meshes.** Roblox says [draw calls matter more than triangles](https://create.roblox.com/docs/performance-optimization/improve), and it draws copies of one mesh together if they also share their material. Upload each mesh once and reuse it, because importing it again makes a new mesh that isn't shared.
 - **Full detail is for close up.** Pistons, cables, bolts and other small pieces go into the small detail mesh. The game hides everything in a model's `Detail` folder on mechs 250 studs away and shows it again within 225, so a fight with 32 mechs only pays for the ones nearby. The player's own mech always keeps it. The outline has to work without it.

@@ -1,4 +1,5 @@
--- Run `lune run models <folder>` on exported models before uploading them. It fails if any of them is over its limit.
+-- Run `lune run models <folder>` on exported models before uploading them. It prints how many triangles each one has, and
+-- fails if any of them has too many meshes or can't be used.
 local fs = require("@lune/fs")
 local process = require("@lune/process")
 
@@ -6,7 +7,7 @@ local MeshBudget = require("./meshBudget")
 
 local root = process.args[1]
 if not root or not fs.isDir(root) then
-	print("Usage: lune run models <folder with parts/ and map/ in it>")
+	print("Usage: lune run models <folder with parts/, map/ or effects/ in it>")
 	process.exit(1)
 end
 

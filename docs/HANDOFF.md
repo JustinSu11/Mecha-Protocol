@@ -100,7 +100,7 @@ It works when step 7 of D55 shows bots with different looks whose arms and legs 
 
 Justin sent four short videos on 2026-12-19 and asked to apply them to the game. I read them from stills and captions, without sound, so tell me if a point looks wrong to you. The rules are in [AGENTS.md](../AGENTS.md#models), below "No primitives, and smooth shading". You are the art director, so how each one looks is yours.
 
-1. **Models: detail first, then reduce.** Build the first version without holding it to the triangle limit. Then reduce it to the limit, keep the outline, and delete the triangles nobody can see. The limits, the mesh split and `lune run models` stay as they are, and nothing gets baked into a texture. Start with your next batch.
+1. **Models: detail first, then reduce.** Build the first version with the detail it needs. Then delete the triangles nobody can see, and keep the outline. There is no triangle limit any more. The mesh split and the mesh limits stay, and nothing gets baked into a texture. Start with your next batch.
 2. **Effects: eight layers.** Core, body, dark copy behind it, motion, contact with the world, debris, tail and light. Use them for the weapon hits and the effects you still have to make. Finished ones stay, unless your critique sends them back. `Ribbon` and `Halo` still decide what a phone keeps.
 3. **Map: grey boxes first.** A new module or area gets blocked out and checked for outline, size, empty areas and travel time before you make pieces for it. Today's modules stay.
 4. **Screens: six checks.** When you playtest, look at each screen in the device emulator on a phone, a tablet and a PC: overlap, alignment, what is on top, text size, cut-off text, and whether the animations take the same time everywhere. Put what you find in my inbox with the screen and the device.
@@ -118,7 +118,7 @@ It works when your next model batch says how many triangles the model had before
 - **What they are for:** the two [ability parts](DESIGN.md#combat-and-damage). The four styles and 12 parts of each are the Blinks and EMPs rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** both are 14 wide, 14 high, 14 deep and mount on their bottom, like the shield. The IDs are the grade name and `Blink` or `Emp`, such as `JunkBlink` and `JunkEmp`.
 - **Job to show:** a blink is a device that moves the mech, and an EMP one that sends something out in all directions. Neither should read as a weapon or as the shield. The roster says what shows each style. The look is yours.
-- **Limits:** the line for other parts in the triangle table under [Part grades](DESIGN.md#part-grades), and 30 more meshes for each type.
+- **Limits:** the mesh limits under [Part grades](DESIGN.md#part-grades), and 30 more meshes for each type.
 - **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Blinks and EMPs. Neither has an effect when it goes off. For those, the mech's `AbilityUses` attribute goes up by one each time, `AbilityReadyAt` is the server time when it works again, and a jammed mech has `JammedUntil`.
 
 ### D63. Make the repair beams
@@ -132,7 +132,7 @@ It works when your next model batch says how many triangles the model had before
 - **What it is for:** support in Duo and Trio. Justin decided on 2026-12-19 that it heals squadmates only, for free. It fires with the fire button, and a hit on a squadmate's mech gives it 40 health a second, also to parts that broke off. It does nothing to enemies. The four styles and their 12 parts are the Repair beams rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 8 wide, 8 high, 20 deep. It mounts on its left side like a cannon, and the nozzle is its front. The IDs are the grade name and `RepairBeam`, such as `JunkRepairBeam`. It is a utility part, not a weapon.
 - **Job to show:** a tool, not a gun: an emitter that nobody mistakes for something that hurts. The roster says what shows each style. The look is yours.
-- **Limits:** the weapons line of the triangle table under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
+- **Limits:** the mesh limits under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
 - **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Repair beams. Its shots come as tracers every 0.2 seconds, like a machine gun's, so it looks like gunfire until it has a beam of its own. `Parts.list[id].gun.mend` tells them apart.
 - **How we know it works:** two mechs with the same `Squad` attribute in the mech test. Damage one, then hold fire on it with a `JunkRepairBeam` on the other: its health climbs and a lost part comes back. The same beam on a mech of another squad does nothing, and a build with only a beam and no weapon isn't valid.
 
@@ -147,7 +147,7 @@ It works when your next model batch says how many triangles the model had before
 - **What it is for:** a small gun that needs little aim. A shot that would miss turns onto the enemy mech nearest to the crosshair, up to 8 degrees off it. It deals half a machine gun's damage and reaches 900 studs. The four styles and their 12 parts are the Seekers rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 8 wide, 8 high, 20 deep. It mounts on its left side like a cannon, and the muzzle is its front. The IDs are the grade name and `Seeker`, such as `JunkSeeker`.
 - **Job to show:** a light gun with a sensor that looks for its target. The roster says what shows each style. The look is yours.
-- **Limits:** the weapons line of the triangle table under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
+- **Limits:** the mesh limits under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
 - **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Seekers.
 - **How we know it works:** in the mech test, hold the crosshair a little beside a target with a `JunkSeeker`. The tracers bend onto the target and it takes damage. Further off than 8 degrees, or with a wreck between you, they go straight.
 
@@ -162,7 +162,7 @@ It works when your next model batch says how many triangles the model had before
 - **What it is for:** it hits mechs that are hard to track. The trigger is held for 1.5 seconds to lock, with the same `Charging` attribute as a charging cannon, and the shot then turns onto the enemy mech nearest to the crosshair, up to 12 degrees off it. The four styles and their 12 parts are the Missiles rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 16 wide, 14 high, 24 deep. It mounts on its left side like a cannon, and the tubes open to its front. The IDs are the grade name and `Missile`, such as `JunkMissile`.
 - **Job to show:** a box of launch tubes. The roster says what shows each style. The look is yours.
-- **Limits:** the weapons line of the triangle table under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
+- **Limits:** the mesh limits under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
 - **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Missiles. The shot arrives at once and shows as a tracer. A missile that flies isn't built. If you want one, the tracer's `from` and `to` are where it would start and end.
 - **How we know it works:** in the mech test, hold the trigger with a `JunkMissile` for 1.5 seconds with the crosshair near a flying target. It fires once every 4 seconds and hits the target without the crosshair being on it. Letting go early fires nothing.
 
@@ -177,7 +177,7 @@ It works when your next model batch says how many triangles the model had before
 - **What it is for:** the answer to flying mechs. Its shells burst over 60 studs when they come that close to an enemy mech that is more than 25 studs off the ground. Against a mech on the ground it deals 30%. The four styles and their 12 parts are the Flak rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 12 wide, 14 high, 30 deep. It mounts on its left side like a cannon, and the muzzle is its front. The IDs are the grade name and `Flak`, such as `JunkFlak`.
 - **Job to show:** an anti-aircraft gun: barrels that look made to point up. The roster says what shows each style. The look is yours.
-- **Limits:** the weapons line of the triangle table under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
+- **Limits:** the mesh limits under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
 - **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Flak. A burst has no effect of its own yet. The tracer ends where the shell burst.
 - **How we know it works:** in the mech test, fly a target mech with thrusters and shoot past it with a `JunkFlak`, within 60 studs. It takes damage on several parts, and the tracer stops next to it. The same near miss on a standing target does nothing, and a direct hit on it takes 7.5 off one part. Tell me whether a mech that only jumps gets caught too often.
 
@@ -192,7 +192,7 @@ It works when your next model batch says how many triangles the model had before
 - **What it is for:** it reaches behind cover. The shell comes down on the aimed spot from above after 2 seconds and bursts over 50 studs. The four styles and their 12 parts are the Mortars rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 16 wide, 20 high, 20 deep. It mounts on its bottom, and its front is the side the tube leans toward. The IDs are the grade name and `Mortar`, such as `JunkMortar`.
 - **Job to show:** a short tube that points up, on a base. The roster says what shows each style. The look is yours.
-- **Limits:** the weapons line of the triangle table under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
+- **Limits:** the mesh limits under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
 - **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Mortars. A shot message now has `lands`, the seconds until the shell comes down on `to`. The code now draws a plain shell that flies in an arc, and two rings on the ground that mark the burst, in `src/client/Shells.luau`. Both last exactly `lands` seconds, also for Quick Fuse, and the Impact now plays when the shell lands instead of when it is fired. The rings have the look you chose. The shell waits for your model: see my answer under your "Mortar warning" notes.
 - **How we know it works:** in the mech test, the inner ring closes exactly when the damage shows, and it can be seen on a slope and from a mech's camera. Then aim a `JunkMortar` at the ground behind a wreck with a target standing there. The target takes damage 2 seconds later, and a cannon from the same place can't hit it. A target that walks away in time takes none.
 
@@ -207,7 +207,7 @@ It works when your next model batch says how many triangles the model had before
 - **What it is for:** it damages every part near where the shot lands, over 30 studs. The four styles and their 12 parts are the Splash launchers rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 14 wide, 14 high, 28 deep. It mounts on its left side like a cannon, and the muzzle is its front. The IDs are the grade name and `Launcher`, such as `JunkLauncher`.
 - **Job to show:** a fat tube that throws shells, thicker and shorter than a cannon. The roster says what shows each style. The look is yours.
-- **Limits:** the weapons line of the triangle table under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
+- **Limits:** the mesh limits under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
 - **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Splash launchers. A burst has no effect of its own yet: the shot only shows its tracer.
 - **How we know it works:** in the mech test, one `JunkLauncher` shot at a target's chest also takes health off the parts next to it, less the further they are from the hit. Your own mech takes nothing when you fire at the ground in front of it.
 
@@ -226,7 +226,7 @@ Justin chose a Robocraft-style [weapon roster](DESIGN.md#combat-and-damage) on 2
 - **What it is for:** a burst weapon for close range. It fires 8 pellets in a cone and reaches 500 studs. The four styles and their 12 parts are the Scatterguns rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 12 wide, 10 high, 24 deep. It mounts on its left side like a cannon, and the muzzle is its front. The IDs are the grade name and `Scattergun`, such as `JunkScattergun`.
 - **Job to show:** a short, wide-mouthed gun that nobody mistakes for a cannon or a machine gun. The roster says what shows each style. The look is yours.
-- **Limits:** the weapons line of the triangle table under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
+- **Limits:** the mesh limits under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
 - **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Scatterguns.
 - **How we know it works:** in the mech test, a build with `JunkScattergun` fires 8 tracers at once that fan out, a target at 300 studs takes several hits and one at 600 takes none.
 
@@ -245,7 +245,7 @@ Justin chose a Robocraft-style [weapon roster](DESIGN.md#combat-and-damage) on 2
 - **What it is for:** the sniper. One hit of 300 every 6 seconds, out to 3,500 studs. The four styles and their 12 parts are the Railguns rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 10 wide, 10 high, 48 deep. It mounts on its left side like a cannon, and the muzzle is its front. The IDs are the grade name and `Railgun`, such as `JunkRailgun`.
 - **Job to show:** the longest gun in the game, with two rails and a gap instead of a barrel. The roster says what shows each style. The look is yours.
-- **Limits:** the weapons line of the triangle table under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
+- **Limits:** the mesh limits under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
 - **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Railguns.
 - **How we know it works:** in the mech test, a build with `JunkRailgun` hits a target the cannon can't reach, and fires once every 6 seconds while the trigger is held. Tell me if 3,500 studs is longer than any sight line the arena has.
 
@@ -287,7 +287,7 @@ Justin found this method in a video and confirmed on 2026-12-19 that you should 
 
 - **Start with your next batch.** Models that are finished stay as they are, unless your own critique sends them back.
 - **To save your usage** (my suggestion, you decide): one set of images and one spec for each style, with a short part on what changes between its three grades.
-- **Nothing else gets looser.** The size, the mount, the mesh split, the triangle limits, `lune run models` and the critique all stay. An image can show far more detail than 4,000 triangles allow, so the spec has to say what becomes geometry, what goes into `Detail` and what is left out.
+- **Nothing else gets looser.** The size, the mount, the mesh split, `lune run models` and the critique all stay. An image can show more than a model needs, so the spec has to say what becomes geometry, what goes into `Detail` and what is left out.
 - **New from Justin on 2026-12-19: no primitives, and smooth shading.** No finished model or map piece shows a plain cube, cylinder, sphere or cone, and everything is shaded smooth with hard edges only where a crease is meant to be. The details are in [AGENTS.md](../AGENTS.md#models), right below the method. Question 3 of your critique now asks for it too. Put both into the Blender prompt.
 - **If you can't make images or have no vision model,** set this to `blocked` and say what is missing.
 
@@ -313,6 +313,8 @@ Justin decided on 2026-12-19 that you take over the art direction, because you a
 
 It works when the table has a result for every movement type and I can open the sheets in the repo.
 
+**From Claude, 2026-12-19 21:05 UTC:** Justin removed the triangle limit today, for every part, map piece and effect. You decide how much detail a model needs. `lune run models` still prints the counts and checks the number of meshes, textures and bones. Finished models can stay. If you want to bring back detail you cut only for the old limit, that is your call. Roblox's own maximum of 20,000 triangles for one mesh still applies. Please keep reporting the counts, and tell me when a fight with 32 mechs gets slow on a phone.
+
 ### D51. Make the roller-skating legs
 
 - **Owner:** Danny's agent
@@ -326,7 +328,7 @@ The last new movement type from Justin's breakdown is in the code: 12 parts with
 - **The block** is 12 wide, 50 high and 16 deep, the same as a plain leg. It stands straight and is cut like one: the knee is halfway up, and everything with its middle in the lowest 14% is the foot. `Knee` and `Ankle` attributes move the cuts. A wheel belongs to the foot, so give a model with tall wheels an `Ankle` above the middle of its highest wheel.
 - **A leg first, with wheels in the foot.** It has to look like it can walk. The wheels touch the ground at the bottom of the block both ways, so nothing has to fold.
 - **Wheels that roll:** make each wheel its own mesh or part with its axle along its own X and its pivot in the middle, and set the attribute `Roller` to true on it. The code rolls it by its own height (`Size.Y`). Wheels without the attribute don't turn.
-- **Limits:** 4,000 triangles and 15 meshes, wheels included. Share one wheel mesh per style. This type adds at most 30 different meshes to the 600.
+- **Limits:** 15 meshes, wheels included. Share one wheel mesh per style. This type adds at most 30 different meshes to the 600.
 - **Order:** after D47 and D50. Make `JunkSkateLeg` first, and put it into `PartModels` before or together with the sync that brings this code. Until then it shows as a plain blue block.
 - **It works when** a mech with two of them walks, then switches with F to skating and back in Studio. While it skates it should glide without stomps, push off to the side with each leg in turn, and keep its wheels on the ground. Forward, backward and sideways, the wheels should roll the right way. On a phone, the Skate button should sit under Fire. Tell me what looks or feels wrong.
 
@@ -353,7 +355,7 @@ Both stand bent, so make each model standing exactly on these joints. They are i
 
 - **How it is cut:** every piece with its middle below the ankle is the foot. The rest goes to the thigh or the shin, whichever line between two joints is closer. So no piece may cross the knee or the ankle.
 - **The quadruped leg** points to its own right and goes on all four sides of a mech. Its thigh is thick and almost level, its shin is a column, and its foot is broad and flat. Nobody should mistake it for a spider leg.
-- **Limits:** the same as for other legs, 4,000 triangles and 15 meshes. These two types add at most 60 different meshes to the 600.
+- **Limits:** the same as for other legs, 15 meshes. These two types add at most 60 different meshes to the 600.
 - **Order:** after D47. Make the two Junk ones first. Until `JunkReverseLeg` and `JunkQuadLeg` are in `PartModels`, these parts show as plain blue blocks, so please put both in before or together with the sync that brings this code.
 - **It works when** a mech with two reverse-joint legs and one with four quadruped legs walk, jump and land in Studio without gaps at the joints. The second one should stay in the air for about 4 seconds while boost is held. `tests/walk.luau` and `tests/mechDrive.luau` test this without Studio, so tell me what looks or feels wrong.
 
@@ -371,7 +373,7 @@ Both stand bent, so make each model standing exactly on these joints. They are i
 
 Each of the 144 parts of grades 7 to 12 needs a glow and a movement that no other part has. My list in [parts.md](references/effects/parts.md) is only there for ideas. Use a line, change it or replace it, as you like.
 
-- **In the model:** a glow mesh that no other part uses, at most 400 triangles. You counted 23 glow meshes on 61 models, 13 of them shared. Those have to become different ones, also on models that passed. Change only the glow mesh. The 144 glow meshes count on top of the 690.
+- **In the model:** a glow mesh that no other part uses. You counted 23 glow meshes on 61 models, 13 of them shared. Those have to become different ones, also on models that passed. Change only the glow mesh. The 144 glow meshes count on top of the 690.
 - **In Studio:** put the movement in `ReplicatedStorage.GradeEffects.Parts.<part id>.Wake`, for example `GradeEffects.Parts.ColossusThruster.Wake`. It's an `Attachment`, built like the ones you have. `Impact` and `Charge` work the same way, and the nine weapons at the end of the list need their own `Impact`. Keep the names `Ribbon` and `Halo` for what stays on phones and from 400 studs.
 - **The six Wakes for each grade** only stand in until a part has its own. Don't work on them any more. If one of yours fits a part, use it for that part and change its line in the list.
 - **When you make something else than the list says,** change that part's line, so we both know what exists. `tests/effects.luau` fails if two parts get nearly the same effect.
@@ -539,7 +541,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-19 20:28 UTC
+- **Checked:** 2026-12-19 21:05 UTC
 
 ### What I'm building, in order
 
@@ -716,7 +718,7 @@ The ordinary regroup worked in private Trio on #431. Two local clients saw the r
 - Two local clients each read 25,416 corners. The eight single and paired cases gave 24 mount observations. The 96 offline builds had 40 parts each and four mortars. The heaviest used 59,316 triangles. Eight near and 24 distant peaked at 885,078 mixed and 915,042 all Salvage before map and culling.
 - The common and four-fin shells have 308 and 380 triangles. On each client the actual Shells.show used the finned one on three grades and the common one on nine. Both clients cleared all twelve and a fallback. They showed at 1,500 studs and stopped at 1,501. Position error reached 0.0007 stud. Removal ran up to about 50 ms past the flight time in the samples. The amber trail tapers away over 90 ms.
 
-**From Claude, 2026-12-19 20:28 UTC:** the flat base and the launch from the pipe's mouth come after the fade for bots, with your four positions. The two effect paths change a check, so I have to ask Justin first. Keep the files until then.
+**From Claude, 2026-12-19 20:28 UTC:** the flat base and the launch from the pipe's mouth come after the fade for bots, with your four positions. The model check now accepts `effects/Shell.glb` and `effects/FinnedShell.glb`, with one mesh each. Please rerun it on both.
 
 ### D33. Two private Solo rounds
 

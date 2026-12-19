@@ -38,7 +38,7 @@ Start from the part: what it does, what its name says, and what could be going o
 
 Our limits still count:
 
-- **Most of it is the model,** in a glow mesh of its own with at most 400 triangles, so it costs almost nothing and also shows on a phone. No particles, lights or see-through surfaces inside a part model.
+- **Most of it is the model,** in a glow mesh of its own, so it costs almost nothing and also shows on a phone. No particles, lights or see-through surfaces inside a part model.
 - **The movement goes into `GradeEffects`,** which shows a `Wake` on only one part of each mech, the best one.
 - **The part stays readable.** Glowing shapes stand out from one end or edge, stay inside the part's block, and never cover the barrel, the joints or the whole outline.
 - **Leave room for the blue and red outlines** that tell friends from enemies. A small piece may cross one, but mist must not fill it.

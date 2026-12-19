@@ -28,18 +28,29 @@ end
 local report = MeshBudget.read(glb(120, 3))
 assert(report.triangles == 360 and report.meshes == 3 and #report.problems == 0, "every copy counts")
 
-assert(passes("parts/JunkFrame.glb", glb(1000, 1)), "a frame at its limit")
-assert(not passes("parts/JunkFrame.glb", glb(1001, 1)), "a frame over its limit")
-assert(passes("parts/ForbiddenCannon.glb", glb(4000, 1)), "weapons may have more")
-assert(not passes("parts/ForbiddenCannon.glb", glb(4001, 1)), "a weapon over its limit")
-assert(passes("parts/JunkWheel.glb", glb(2000, 1)) and not passes("parts/JunkWheel.glb", glb(2001, 1)), "a wheel")
-assert(passes("parts/JunkLeg.glb", glb(100, 15)) and not passes("parts/JunkLeg.glb", glb(100, 16)), "leg meshes")
-assert(passes("parts/JunkWheel.glb", glb(9, 6)) and not passes("parts/JunkWheel.glb", glb(9, 7)), "wheel meshes")
+-- Triangles are counted and never limited, however many there are.
+for _, path in { "parts/JunkFrame.glb", "parts/JunkLeg.glb", "map/small/Barrel.glb", "effects/Shell.glb" } do
+	assert(passes(path, glb(500000, 1)), `{path} is held to a number of triangles`)
+end
 
-assert(passes("map/small/Barrel.glb", glb(300, 1)) and not passes("map/small/Barrel.glb", glb(301, 1)), "small")
-assert(passes("map/medium/Car.glb", glb(1500, 1)) and not passes("map/medium/Car.glb", glb(1501, 1)), "medium")
-assert(passes("map/large/Crane.glb", glb(8000, 1)) and not passes("map/large/Crane.glb", glb(8001, 1)), "large")
+-- The most meshes of each kind of model.
+local most = {
+	["parts/JunkFrame.glb"] = 6,
+	["parts/ForbiddenCannon.glb"] = 6,
+	["parts/JunkWheel.glb"] = 6,
+	["parts/JunkLeg.glb"] = 15,
+	["map/small/Barrel.glb"] = 2,
+	["map/medium/Car.glb"] = 4,
+	["map/large/Crane.glb"] = 12,
+	["effects/Shell.glb"] = 1,
+	["effects/FinnedShell.glb"] = 1,
+}
+for path, meshes in most do
+	assert(passes(path, glb(100, meshes)), `{path} fails at its limit`)
+	assert(not passes(path, glb(100, meshes + 1)), `{path} passes over its limit`)
+end
 
+assert(not passes("effects/NoSuchEffect.glb", glb(1, 1)), "an unknown effect")
 assert(not passes("map/huge/Crane.glb", glb(1, 1)) and not passes("parts/NoSuchPart.glb", glb(1, 1)), "wrong place")
 assert(not passes("parts/JunkFrame.fbx", glb(1, 1)), "only .glb can be counted")
 assert(not passes("parts/JunkFrame.glb", "not a model"), "not a model")
@@ -56,12 +67,12 @@ if fs.isDir(folder) then
 end
 fs.writeDir(`{folder}/map/small`)
 assert(not process.exec("lune", { "run", "models", folder }).ok, "an empty folder isn't a pass")
-fs.writeFile(`{folder}/map/small/Barrel.glb`, glb(300, 1))
+fs.writeFile(`{folder}/map/small/Barrel.glb`, glb(50000, 1))
 local good = process.exec("lune", { "run", "models", folder })
-assert(good.ok, good.stdout .. good.stderr)
-fs.writeFile(`{folder}/map/small/Bloated.glb`, glb(50000, 1))
+assert(good.ok and string.find(good.stdout, "50000 triangles", 1, true), good.stdout .. good.stderr)
+fs.writeFile(`{folder}/map/small/Bloated.glb`, glb(1, 3))
 local bad = process.exec("lune", { "run", "models", folder })
-assert(not bad.ok and string.find(bad.stdout, "has 50000 triangles", 1, true), bad.stdout .. bad.stderr)
+assert(not bad.ok and string.find(bad.stdout, "has 3 meshes", 1, true), bad.stdout .. bad.stderr)
 fs.removeDir(folder)
 
-print("ok: triangle and mesh limits for part models and map pieces")
+print("ok: triangles are counted, and mesh limits for part models, map pieces and effects")
