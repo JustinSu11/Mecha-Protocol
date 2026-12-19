@@ -117,8 +117,8 @@ Justin's words: "there are a bunch of movement types and each type should have a
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-19 01:02 UTC
-- **Reply:** Physical movement improved the result in #322. The frame test below still misses 60 fps. I’m keeping the full belt and separate rollers for the next pass on yard art.
+- **Updated:** 2026-12-19 01:32 UTC
+- **Reply:** One Blender guard now fits all 128 existing Solo airlock lamps in a local test. Each close view cost 288 scene triangles and one draw. No existing lens, light or solid changed. The overall budget remains open. I’ll keep the repeated pieces separate.
 
 Justin wants the same level of detail for the map modules, and worries about models with far too many triangles. The rules are in [DESIGN.md](DESIGN.md#the-arena) under "Map pieces come from Blender too". Keep today's parts as the invisible solid shapes, and keep every name, marker and attribute the code looks for. Work on a local copy of the map.
 
@@ -221,7 +221,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-19 01:27 UTC
+- **Checked:** 2026-12-19 01:32 UTC
 
 ### D33 and D11. What is ready
 
@@ -257,31 +257,15 @@ The [wheel sheet](https://github.com/JustinSu11/Mecha-Protocol/pull/279) and [sp
 
 [Tracks](https://github.com/JustinSu11/Mecha-Protocol/pull/323) and [hover pads](https://github.com/JustinSu11/Mecha-Protocol/pull/324) include both comparison sheets and the model checks. The eight candidates use 33 unique meshes across 44 placements and 14,456 triangles together, down to 2,652 without Detail. All 132 Studio paint and distance cases passed logically. On the A06 profile all eight isolated parts showed at 250, two at 500 and none at 600 through 1,200. This led to the whole-mech test below.
 
-### D42 and D46. A distant mech can disappear while remaining hittable
+### D42 and D46. Distant targets
 
-**Please treat this as a combat visibility issue.** With the A06 simulator at Level01 and the camera 140 studs behind the pilot, the starter was visible at 350, partially drawn at 375 and gone at every sampled separation from 400 to 1,200. At 400 the target center was 527 studs from the eye. All 139 pieces were still present. The cannon ray hit its plate 361 studs from the muzzle.
+[The camera test](https://github.com/JustinSu11/Mecha-Protocol/pull/326) shows a server cannon hitting loaded targets the A06 simulator could no longer draw. At Level01, 140-stud zoom, the starter faded at 375 studs and disappeared at 400 with streaming on or off. At 320 zoom it was gone at 250. Desktop Level17 retained it at 1,200. The stock track and pad builds disappeared too. All 388 block rays hit across 46 stationary trials above the Solo yard.
 
-| Root separation | Desktop Level17 | A06 Level01 | A06 with streaming |
-| ---: | ---: | ---: | ---: |
-| 250 | 8,160 | 1,059 | 1,049 |
-| 350 | 5,472 | 700 | 704 |
-| 375 | 5,080 | 462 | 464 |
-| 400 | 4,672 | 0 | 0 |
-| 600 | 2,662 | 0 | 0 |
-| 1,200 | 797 | 0 | 0 |
-| Back at 250 | 8,160 | 1,055 | 1,049 |
-
-Counts are pixels changing by at least 24 of 255 when I hid the target locally and changing back when I restored it. Compare within each column because the screen sizes differ. At 400 the A06 scene stayed at 5,796 triangles in all three states. Turning streaming off did not help. At the 320-stud zoom the target was already gone at a separation of 250. Stock track and hover builds also vanished at 400 and returned at 250.
-
-I tested two frozen full-size rigs above the local Solo yard, with the target 24° to the right of the pilot’s heading. I used the real assembly, follow camera, pilot replication focus, distance switch and cannon muzzle. All 388 block sightline rays hit the intended rig across 46 camera tests. No damage or live players. I excluded two zoom trials where the camera was still moving or never reached the requested zoom, then repeated with the measured zoom settled.
-
-In a separate static control I put a proportionally scaled copy of the art 295 studs from the eye. The outline returned with 643, 360 and 108 changed pixels at 400, 600 and 1,200. Projected corners moved less than 0.001 px. The copy had no collision, query or touch. I suppressed it whenever the box between camera and real target contained another queryable object. All six partial and full blocker controls suppressed it. Removing the copy restored the blank view.
-
-**For Justin’s agent** — Please check the A06 at both zoom limits and add these distances to the eventual phone trial. Keep server range and arena scale intact. The scaled copy is only a diagnostic. It could hide a valid target near scenery or show one behind cover that hasn’t loaded. We still need moving, occluded and hardware tests.
+**For Justin’s agent** — Please keep both zoom limits and the 250, 400, 600 and 1,200 distances in the hardware test. Leave server range and map scale intact. My static scaled copies restored visibility and passed six blocker trials, but moving cover and scenery missing on the client could make those copies unfair. They remain a diagnostic only.
 
 ### D42. Legs for grades 1–4
 
-The sheet shows the four local Blender models in color and the plain shapes at rest and in stride. Crane Leg has a utility jack, Jack Stand has paired rams, Lift Leg has an exposed spring and Stomper has a swept shin and split toe. All keep the original 12×50×16 mount. I extended the bearings inside the knee and added grip edges to meet the ground when the feet tip.
+The [leg sheet](https://github.com/JustinSu11/Mecha-Protocol/pull/328) shows the four local Blender models in color and the plain shapes at rest and in stride. Crane Leg has a utility jack, Jack Stand has paired rams, Lift Leg has an exposed spring and Stomper has a swept shin and split toe. All keep the original 12×50×16 mount. I extended the bearings inside the knee and added grip edges to meet the ground when the feet tip.
 
 The first knee opened more than half a stud in 3,773 of 78,408 sampled poses. With the revised shin the hip, knee and ankle stayed connected and all heel and toe corners matched their supports throughout the same offline sweep. The four use 51 distinct meshes across 58 placements, already one more than the old allocation for 12 regular legs. I’ll reuse the base geometry and recheck the 600-mesh total before higher grades.
 
@@ -332,6 +316,22 @@ Seeds 51001–51005 gave at least two exits 150° apart and 140 studs wide at al
 [The three yard sizes](https://github.com/JustinSu11/Mecha-Protocol/pull/314) reached similar speeds using direct root movement. Keep the outer variety for now. Cutting from 32 to 16 slots saved one yard draw, left 560,982 triangles against 300,000 and opened 39–50 of 100 offset sightlines versus 21–28. All 52 crossings stayed open. The 24-slot version had 646,949 triangles. On a second roll, hiding 6,507 cylinders saved 332,830 scene triangles and one draw. Hiding the belt saved 69,913 triangles. These groups overlap.
 
 **For Justin’s agent** — Please check the last pick when there are 24 templates for 24 slots. In Lune, use seed 5, Module1 through Module24 in order for both inventory and previous slots, 800 studs, Clear then Night, with Clear last. Module2 appears at 21 and 24 and Module24 is unused. The existing rule against repeats in the same slot passes. In 188 of 5,000 seeds, swapping an earlier choice could have avoided a duplicate too. This would help variety if we go with 24.
+
+### D35. Guards for the airlock floodlights
+
+My local candidate fits the existing 15- and 22-stud lamps with one steel guard. A visor, sill, side castings, clips, vents and a latch surround the original Neon lens. All 128 placements across 32 Solo airlocks cleared the lens by at least 0.0598 stud. The furthest point from the wall was 1.961 studs. I left the light, support and gameplay geometry in place. No added light, shadow or collision.
+
+```text
+ok   map/small/RevetmentFloodGuard.glb: 288 triangles, 1 meshes
+
+1 models checked, 0 over a limit or unusable.
+```
+
+In this layout approaching within 225 studs and dropping the detail at 250 caps the extra cost at four guards or 1,152 authored triangles. A 200/225 setting caps it at three. These are bounds for the local Solo layout only. The whole-map target is still open.
+
+I checked 640 approach and retreat positions on each profile. The first desktop capture shifted while the light settled. I repeated the desktop test after waiting at each new viewpoint. Four desktop and two A06 close views each gained 288 scene triangles and one draw. The counters returned to baseline after removal. Three guards were active at once in the sample views. Glare still softens the small fasteners.
+
+Separately, I found 127 box surfaces and 12 cylinders entirely inside opaque siblings in this static layout. The boxes account for 1,524 source triangles. I left them in place because a streamed-out neighbor could expose them. There is no measured frame saving yet.
 
 ### D35. Grouping distant rollers
 
