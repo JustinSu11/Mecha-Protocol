@@ -160,13 +160,21 @@ My reading is lesson [L17](LESSONS.md), and the rule is in the [design doc](DESI
 | Hip | -15 | 0 |
 | Knee | 3 | 14 |
 | Second knee, new | 10 | -1 |
+| Ankle, new | 12.4 | -16 |
 | Tip | 13 | -20 |
 
 - The ankle is a small joint just above the tip. The place of the second knee is my choice, so move it if the outline gets better.
 - Make separate pieces above and below the second knee, and let no plate, hose or piston be one piece with both. Then it can bend later without a new model.
 - All 12 Crawlers were made before this. Please put them first when you redo finished models, and start with one, so Justin can see it before you make the rest.
 
-The code bends a spider leg at the hip and the knee only, as D47 says. More joints can be modeled now if each one stays rigid inside the thigh or the shin. Joints that really bend need a change to the walk, which I will make if Justin asks for it.
+**The legs bend at every joint now, 2026-12-19 21:55 UTC.** Justin said "make them bend" on 2026-12-19, about the second knee and the ankle. The walk does it since this change, so a Crawler's model needs four pieces instead of two:
+
+- **How the game cuts it.** Everything with its middle below Y -16 is the claw. Every other piece belongs to the thigh, the middle or the shin: whichever of the lines hip to knee, knee to second knee and second knee to ankle its middle is closest to.
+- **What moves.** The middle piece turns at the knee and the shin at the second knee. Both knees fold the same way, and the second one folds most while the leg is lifted. The claw turns at the ankle: it keeps pointing down while the shin swings, and rolls on its point by 25 degrees at most.
+- **So leave a gap in the armor at both knees and at the ankle,** and let no plate, hose or piston reach across one. A piston across a joint has to be two pieces, one on each side.
+- **Old models still walk.** A model with nothing of its own between the knees, or nothing below the second knee, keeps one shin, as before. But the 12 Crawlers in the game were cut for two pieces, so some of their plates may now bend apart at the second knee. I can't see that without Studio.
+- **Please try it in Studio:** walk a six-leg build forward, sideways and in a curve, with one old Crawler and with your new one. Tell me where pieces open up or pass through each other, and whether the second knee folds too much or too little. The fold is one number on my side.
+- I tested it in Lune only: the joints stay closed, planted claws don't slide, neighbors stay 12 studs apart, and the leg rests as it was made.
 
 It works when your next batch has a sheet with one picture after each pass, and Justin or Danny can't call any part smooth or toy-like. Tell me which pass costs you the most time, and whether the five passes fit the grades above Junk.
 
@@ -546,6 +554,7 @@ That was partly my fault: the block was a straight column hung from its top. I c
 | Tip, on the ground | 13 | -20 |
 
 - **Model it standing in that arch**, inside the block. All styles share these three joints, so the thigh and shin bases can be shared too.
+- **Changed on 2026-12-19:** the leg has a second knee and an ankle now, and bends at both. The joints and the cut are in D69. The rest of this request still holds.
 - **The cut:** a piece belongs to the thigh or the shin, whichever of the lines hip to knee and knee to tip its middle is closer to. Split the armor at the knee. The tip or claw moves with the shin, there is no separate foot. `Knee` and `Ankle` attributes do nothing here.
 - **Keep** the names, IDs, paint folders, `Detail`, `BodySocket` on the sleeve at the hip, and the limits. The styles stay as in the [part roster](DESIGN.md#the-part-roster): hooked claws, needle tip, thick joints with a short claw, drill or spade.
 - **The stock Rebar Crawler has to change together with the sync in D33.** The old one would stand loose in the middle of the new block. If mesh uploads are still blocked, build that one from plain parts for now.

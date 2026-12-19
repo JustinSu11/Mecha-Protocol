@@ -49,10 +49,13 @@ local TALL = 100
 local LONGEST_JUMP = 0.25
 -- A change of speed this big within one frame is a mech that was put somewhere else, in studs per second.
 local PLACED = 100
+-- A leg with a second knee never gets shorter below its first knee than this share of its length at rest.
+local FOLDED = 0.5
 -- The joints of the legs that stand bent, at rest and in the space of their block. A plain leg has none.
 type Rest = {
 	hip: Vector3,
 	knee: Vector3,
+	knee2: Vector3?,
 	ankle: Vector3,
 	tip: Vector3,
 	pole: Vector3,
@@ -68,6 +71,7 @@ for job, shape in LegSkin.SHAPES do
 	RESTS[job] = {
 		hip = at(shape.hip),
 		knee = at(shape.knee),
+		knee2 = if shape.knee2 then at(shape.knee2) else nil,
 		ankle = at(shape.ankle or shape.tip),
 		tip = at(shape.tip),
 		pole = at(shape.pole),
@@ -255,7 +259,8 @@ end
 
 -- Puts a leg's foot `shift` from where it rests and `edge` above that, with its toes `roll` radians up from the way
 -- it is `heading`, and turned `yaw` radians to the left. The top of the leg goes `carried` from where it rests, along
--- with the body. Everything is in the block's own space. The knee bends toward `pole`.
+-- with the body. Everything is in the block's own space. The knee bends toward `pole`. A leg with a second knee
+-- bends there too: both knees open and close together, the same way around.
 local function pose(
 	block: BasePart,
 	hipJoint: Weld,
@@ -286,7 +291,9 @@ local function pose(
 	if ankleJoint and typeof(ankleUp) == "number" then
 		-- The foot tips around its lowest edge, which stays on the ground.
 		local along = CFrame.fromAxisAngle(up, -yaw) * heading
-		local tipped = up * (extent(footSize(block), along) / 2 * math.sin(math.abs(roll)))
+		-- A claw under a second knee stands on one point, so it tips around that.
+		local wide = if rest and rest.knee2 then 0 else extent(footSize(block), along)
+		local tipped = up * (wide / 2 * math.sin(math.abs(roll)))
 		footFrame = CFrame.new(target + tipped) * CFrame.fromAxisAngle(heading:Cross(up), roll)
 		footFrame *= CFrame.fromAxisAngle(up, yaw) * CFrame.new(-sole)
 		ankleRest = if rest then rest.ankle else Vector3.yAxis * ankleUp
@@ -295,6 +302,15 @@ local function pose(
 	local thigh, shin = (hipRest - kneeRest).Magnitude, (kneeRest - ankleRest).Magnitude
 	local distance = (target - hip).Magnitude
 	local line = (target - hip).Unit
+	local knee2Joint, knee2Rest = weld(block, "Knee2"), if rest then rest.knee2 else nil
+	local mid, low = 0, 0
+	if knee2Joint and knee2Rest then
+		-- From the first knee down the leg is as long as it has to be, at most with its second knee straight. It
+		-- gets shorter and longer with the whole leg, so the second knee folds when the foot comes closer.
+		mid, low = (kneeRest - knee2Rest).Magnitude, (knee2Rest - ankleRest).Magnitude
+		local reach = shin * distance / (ankleRest - hipRest).Magnitude
+		shin = math.clamp(reach, math.max(math.abs(mid - low), FOLDED * shin), mid + low)
+	end
 	local angle, slide = Gait.bend(distance, thigh, shin)
 	-- What the leg can't reach even when it slides out. The foot comes up by that much.
 	local short = line * math.max(distance - thigh - shin - slide, 0)
@@ -309,8 +325,28 @@ local function pose(
 		* facing(hipRest, (kneeRest - hipRest).Unit, pole, up):Inverse()
 	local shinFrame = facing(below, (target - short - below).Unit, pole, up)
 		* facing(kneeRest, (ankleRest - kneeRest).Unit, pole, up):Inverse()
+	if knee2Joint and knee2Rest then
+		-- These two pieces can hang straight down, where `pole` says nothing about their turn. So they keep the
+		-- side of the leg's own plane to their right instead.
+		local right = line:Cross(side.Unit)
+		local rightRest = (ankleRest - hipRest).Unit:Cross(pole).Unit
+		local function inPlane(at: Vector3, look: Vector3, across: Vector3): CFrame
+			return CFrame.lookAlong(at, look, across:Cross(look))
+		end
+		local foot = target - short
+		local span = (foot - below).Unit
+		local fold = Gait.bend((foot - below).Magnitude, mid, low)
+		local knee2 = below + (span * math.cos(fold) + right:Cross(span) * math.sin(fold)) * mid
+		local midFrame = inPlane(below, (knee2 - below).Unit, right)
+			* inPlane(kneeRest, (knee2Rest - kneeRest).Unit, rightRest):Inverse()
+		shinFrame = inPlane(knee2, (foot - knee2).Unit, right)
+			* inPlane(knee2Rest, (ankleRest - knee2Rest).Unit, rightRest):Inverse()
+		kneeJoint.C0 = thighFrame:Inverse() * midFrame
+		knee2Joint.C0 = thighFrame:Inverse() * shinFrame
+	else
+		kneeJoint.C0 = thighFrame:Inverse() * shinFrame
+	end
 	hipJoint.C0 = thighFrame
-	kneeJoint.C0 = thighFrame:Inverse() * shinFrame
 	if ankleJoint then
 		ankleJoint.C0 = thighFrame:Inverse() * CFrame.new(-short) * footFrame
 	end

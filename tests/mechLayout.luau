@@ -169,7 +169,10 @@ local function pieces(job: string, expected: string, points: { { number } })
 	end
 end
 pieces("SpiderLeg", "Thigh", { { -15, 0, 0 }, { -6, 7, 0 }, { -8, 12, 0 } })
-pieces("SpiderLeg", "Shin", { { 13, -20, 0 }, { 8, -3, 0 }, { 10, 4, 0 } })
+-- A spider leg has a second knee, so it has a piece between its knees, and its claw is its foot.
+pieces("SpiderLeg", "Mid", { { 10, 4, 0 }, { 6, 7, 0 } })
+pieces("SpiderLeg", "Shin", { { 8, -3, 0 }, { 11, -10, 0 } })
+pieces("SpiderLeg", "Foot", { { 13, -20, 0 }, { 12, -18, 0 } })
 pieces("ReverseLeg", "Thigh", { { 0, 24, 0 }, { 3, 12, 5 } })
 pieces("ReverseLeg", "Shin", { { 0, -5, 3 }, { 0, -15, -3 } })
 pieces("ReverseLeg", "Foot", { { 0, -22, -8 }, { 0, -22, 6 } })
@@ -195,8 +198,11 @@ for job, shape in LegSkin.SHAPES do
 	else
 		assert(part.mount == "Top" and near(shape.hip.y, half[2]) and near(shape.hip.x, 0), `{job}'s hip`)
 	end
-	assert(near(shape.tip.y, -half[2]) and shape.tip.x + (if shape.ankle then shape.width / 2 else 0) <= half[1])
-	for _, joint in { shape.hip, shape.knee, shape.ankle or shape.tip, shape.tip } do
+	assert(
+		near(shape.tip.y, -half[2])
+			and shape.tip.x + (if shape.ankle and not shape.knee2 then shape.width / 2 else 0) <= half[1]
+	)
+	for _, joint in { shape.hip, shape.knee, shape.knee2 or shape.knee, shape.ankle or shape.tip, shape.tip } do
 		assert(math.abs(joint.x) <= half[1] and math.abs(joint.y) <= half[2] and math.abs(joint.z) <= half[3])
 	end
 end
