@@ -63,6 +63,11 @@ assert(Gait.room(0, 28, 16, 12, LEG) == 1 and Gait.room(200, 0, 12, 16, LEG) == 
 local close = Gait.room(28, 0, 12, 16, LEG)
 assert(close < 1 and 28 - 2 * close * Gait.STEP * LEG > 12, "Feet in a line should stay clear of each other")
 assert(Gait.room(5, 0, 12, 16, LEG) == 0.4)
+-- Walking on an exact 3:4 diagonal, rounding puts the feet a hair to either side of just passing.
+for _, off in { -1e-6, 0, 1e-6 } do
+	assert(Gait.room(22.4, 16.8 + off, 16.8, 16.8, 24) == 0.4, "The stride changes on a constant heading")
+end
+assert(Gait.room(22.4, 16.79, 16.8, 16.8, 24) == 0.4 and Gait.room(22.4, 16.81, 16.8, 16.8, 24) == 1)
 
 -- A leg folds so that its thigh and shin meet at the knee.
 for _, distance in { 10, 25, 39.9 } do

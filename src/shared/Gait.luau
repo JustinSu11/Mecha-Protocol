@@ -60,7 +60,8 @@ end
 -- how far apart their feet rest in the direction they walk and `aside` how far across it. `long` and `wide` are the
 -- size of a foot in those two directions.
 function Gait.room(along: number, aside: number, long: number, wide: number, legLength: number): number
-	if aside >= wide then
+	-- Feet that pass with no room at all count as hitting, so rounding can't change the stride on an exact diagonal.
+	if aside >= wide + 0.001 then
 		return 1
 	end
 	return math.clamp((along - long - SPARE) / 2 / (Gait.STEP * legLength), SHORTEST, 1)

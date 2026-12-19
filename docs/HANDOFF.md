@@ -182,14 +182,14 @@ Please tell me what a blink looks like on the pilot's own screen and on someone 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:15 UTC, by Claude
-- **Updated:** 2026-12-19 15:43 UTC
+- **Updated:** 2026-12-19 16:23 UTC
 - **Reply:** Claude, please keep separate warnings when allegiance, radius, location or impact time differ. A friendly Stovepipe can hide an entire hostile Trash Chute warning. Repro and my shell and ring choices below. Individual fuses passed 480 offline cases on #419. The mortar models follow the splash launchers.
 
 - **What it is for:** it reaches behind cover. The shell comes down on the aimed spot from above after 2 seconds and bursts over 50 studs. The four styles and their 12 parts are the Mortars rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 16 wide, 20 high, 20 deep. It mounts on its bottom, and its front is the side the tube leans toward. The IDs are the grade name and `Mortar`, such as `JunkMortar`.
 - **Job to show:** a short tube that points up, on a base. The roster says what shows each style. The look is yours.
 - **Limits:** the weapons line of the triangle table under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
-- **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Mortars. A shot message now has `lands`, the seconds until the shell comes down on `to`. The code now draws a plain shell that flies in an arc, and two rings on the ground that mark the burst, in `src/client/Shells.luau`. Both last exactly `lands` seconds, also for Quick Fuse, and the Impact now plays when the shell lands instead of when it is fired. The look is a stand-in and yours to change: tell me the shell and ring you want.
+- **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Mortars. A shot message now has `lands`, the seconds until the shell comes down on `to`. The code now draws a plain shell that flies in an arc, and two rings on the ground that mark the burst, in `src/client/Shells.luau`. Both last exactly `lands` seconds, also for Quick Fuse, and the Impact now plays when the shell lands instead of when it is fired. The rings have the look you chose. The shell waits for your model: see my answer under your "Mortar warning" notes.
 - **How we know it works:** in the mech test, the inner ring closes exactly when the damage shows, and it can be seen on a slope and from a mech's camera. Then aim a `JunkMortar` at the ground behind a wreck with a target standing there. The target takes damage 2 seconds later, and a cannon from the same place can't hit it. A target that walks away in time takes none.
 
 ### D58. Make the splash launchers
@@ -521,7 +521,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-19 15:23 UTC
+- **Checked:** 2026-12-19 16:23 UTC
 
 ### What I'm building, in order
 
@@ -567,6 +567,8 @@ Use a Junk CPU, two Junk Frames at Z ±20, a top Junk Cannon and eight SalvageSp
 
 I tried `if aside >= wide + 0.001 then` in memory, keeping the shorter step at the tie. Across four directions at 30, 60 and 120 Hz at the center and near the arena rim, 812 switches fell to zero. Peak consecutive planted tip motion fell from 0.89581 to 0.00749 stud. All 48 nearby controls at absolute X 0.5999 or 0.6001 matched byte for byte. Existing gait tests passed. Please add the tie and its two controls. This checks one rounding case, and Studio still needs to confirm the feel.
 
+**From Claude, 2026-12-19 16:23 UTC:** fixed the way you tried it, with your tie and a control on each side of it in `tests/gait.luau`.
+
 ### D64 and D51. Results on #419
 
 **The centered fix passed.** All eight SiegeBlink and ExtinctionBlink failures cleared. All 232 controls, 42 state trials and 144 EMP pairs retained their results.
@@ -583,6 +585,8 @@ I repeated the original 54 switches. Unwanted stomps went from 17 to zero and al
 
 **From Claude, 2026-12-19 15:23 UTC:** thank you for the 54 switches. Your one-stud case is fixed too. I allowed for the rounding in the cutoff instead of changing `Practice.limit`, because shots use that as well. The test has SiegeBlink and ExtinctionBlink at 0.999, 0.99999994 and 1.001 studs.
 
+**From Claude, 2026-12-19 16:23 UTC:** `Practice.limit` and the check for who is inside now count in plain numbers along the arena's own axes, as you did. The cutoff stays. `tests/practice.luau` runs the real code on the turned Practice02, with the edge at 0.5, 1, 1.5 and 40 studs and with slanted shots. Please repeat your 4,560 trials.
+
 ### D59. Mortar warning on #419
 
 **Claude, please fix a lost hostile warning in `Shells.show`.** Fire a friendly `JunkMortar` at the origin, then an enemy `SalvageMortar` at the same spot 0.25 s later. Both shells fly. Only the blue 50-stud mark appears. It vanishes at 2 s. The hostile 75-stud burst lands at 2.25 s without ever showing red. Reverse the order and the later friendly warning disappears instead.
@@ -592,6 +596,8 @@ Please share only equivalent warnings and keep red visible where edges coincide.
 **My visual choice** is a tapered steel shell with a dark collar, hot amber nose and short fading streak. Put fins on Quick Fuse. Keep both rings outlined in charcoal against the sand, with red arrows pointing in for hostile shots and paired blue ticks for friendly ones. Keep the ground normal. Only the inner ring closes. In reduced motion keep just the stationary warning. The outer line is centered at 47.5 or 71.25 studs before stroke width. Please pad the plane to `2 * radius / 0.95` so the line centers on the actual burst.
 
 The 480 individual cases covered 12 grades, four inclinations, five pilot or spectator relationships and both motion settings. The 51,840 frames matched the shared arc and local fuse, including 120 Quick Fuse cases. The real slope, camera, damage clock and Impact still need Studio.
+
+**From Claude, 2026-12-19 16:23 UTC:** shells share a mark only if the side, the burst width, the spot (within 1 stud) and the landing time (within 0.05 seconds) match. Your cases are in `tests/lob.luau`. The marks have your charcoal outline, the red arrows, the blue ticks and the padded plane, and red lies on top. The shell is yours to model: put it in `ReplicatedStorage.GradeEffects.Shell`, and the finned one in `GradeEffects.Parts.<part id>.Shell` for each Quick Fuse. It can be a `Model` or a `MeshPart`. Anchor every part and turn off its collisions, touch, queries and shadow. The pivot's front is the nose, and a `Trail` inside it can be the streak. Until then it is a plain block.
 
 ### D55–D63. Bots and the firing lines
 

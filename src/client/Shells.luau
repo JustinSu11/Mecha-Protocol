@@ -14,24 +14,28 @@ local Splash = require(Shared:WaitForChild("Splash"))
 local Shells = {}
 
 type Shell = {
-	body: BasePart,
-	-- The mark on the ground, and the ring in it that closes in. Shells that land together share one mark.
+	body: PVInstance,
+	-- The mark on the ground, and the ring in it that closes in. The shells of one salvo share one mark.
 	mark: BasePart?,
 	ring: Frame?,
 	from: Vector3,
-	to: Vector3,
+	warning: Lob.Warning,
 	firedAt: number,
 	lands: number,
 }
 
 -- The same colors as the outlines of mechs.
 local FRIENDLY, HOSTILE = Color3.fromRGB(70, 150, 255), Color3.fromRGB(255, 60, 50)
+-- Around every line of a mark, so that it shows on sand.
+local OUTLINE = Color3.fromRGB(35, 35, 38)
 local SHELL_COLOR = Color3.fromRGB(255, 190, 90)
 local SHELL_SIZE = Vector3.new(3, 3, 8)
--- How far the mark floats over the ground, and from how far it shows, in studs.
-local LIFT, FARTHEST = 1, 1500
--- Shells this close together in studs and seconds share a mark.
-local SAME_SPOT, SAME_TIME = 10, 0.3
+-- How far a mark floats over the ground, in studs. A hostile one lies on top where two marks meet.
+local FRIENDLY_LIFT, HOSTILE_LIFT = 1, 1.5
+-- From how far a shell and its mark show, in studs.
+local FARTHEST = 1500
+-- How much of the mark's plane the outer ring fills.
+local RING_SHARE = 0.95
 -- The burst of a plain mortar, for a gun that this device hasn't loaded.
 local BURST = 50
 
@@ -60,11 +64,11 @@ local function isFriendly(gun: BasePart?): boolean
 	return mech == own or (squad ~= nil and squad == mech:GetAttribute("Squad"))
 end
 
-local function circle(gui: SurfaceGui, color: Color3, thickness: number): Frame
+local function circle(parent: Instance, color: Color3, thickness: number)
 	local frame = Instance.new("Frame")
 	frame.AnchorPoint = Vector2.new(0.5, 0.5)
 	frame.Position = UDim2.fromScale(0.5, 0.5)
-	frame.Size = UDim2.fromScale(0.95, 0.95)
+	frame.Size = UDim2.fromScale(1, 1)
 	frame.BackgroundTransparency = 1
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0.5, 0)
@@ -73,39 +77,111 @@ local function circle(gui: SurfaceGui, color: Color3, thickness: number): Frame
 	line.Color = color
 	line.Thickness = thickness
 	line.Parent = frame
-	frame.Parent = gui
+	frame.Parent = parent
+end
+
+-- An invisible square in the middle of the mark.
+local function square(parent: Instance, share: number): Frame
+	local frame = Instance.new("Frame")
+	frame.AnchorPoint = Vector2.new(0.5, 0.5)
+	frame.Position = UDim2.fromScale(0.5, 0.5)
+	frame.Size = UDim2.fromScale(share, share)
+	frame.BackgroundTransparency = 1
+	frame.Parent = parent
 	return frame
 end
 
+local function ring(parent: Instance, color: Color3, thickness: number): Frame
+	local frame = square(parent, RING_SHARE)
+	circle(frame, OUTLINE, thickness + 6)
+	circle(frame, color, thickness)
+	return frame
+end
+
+local function bar(parent: Instance, color: Color3, across: number, long: number, turn: number)
+	local frame = Instance.new("Frame")
+	frame.AnchorPoint = Vector2.new(0.5, 0.5)
+	frame.Position = UDim2.fromScale(0.5 + across, 0.12)
+	frame.Size = UDim2.fromScale(0.02, long)
+	frame.Rotation = turn
+	frame.BackgroundColor3 = color
+	frame.BorderSizePixel = 0
+	local line = Instance.new("UIStroke")
+	line.Color = OUTLINE
+	line.Thickness = 3
+	line.Parent = frame
+	frame.Parent = parent
+end
+
+-- On all four sides, arrows that point in for a hostile shell and two ticks for a friendly one, so that nobody has to
+-- tell the colors apart.
+local function addSigns(gui: SurfaceGui, friendly: boolean, color: Color3)
+	for side = 0, 3 do
+		local frame = square(gui, RING_SHARE)
+		frame.Rotation = side * 90
+		if friendly then
+			bar(frame, color, -0.025, 0.08, 0)
+			bar(frame, color, 0.025, 0.08, 0)
+		else
+			bar(frame, color, -0.035, 0.1, -45)
+			bar(frame, color, 0.035, 0.1, 45)
+		end
+	end
+end
+
 -- One ring shows how far the burst reaches, and the other closes in until the shell lands.
-local function addMark(ground: RaycastResult, radius: number, color: Color3): (BasePart, Frame?)
+local function addMark(ground: RaycastResult, warning: Lob.Warning): (BasePart, Frame?)
+	local color = if warning.friendly then FRIENDLY else HOSTILE
+	local lift = if warning.friendly then FRIENDLY_LIFT else HOSTILE_LIFT
 	local part = Instance.new("Part")
 	plain(part)
 	part.Name = "LandingMark"
 	part.Transparency = 1
 	local up = if math.abs(ground.Normal.Y) > 0.99 then Vector3.xAxis else Vector3.yAxis
-	part.CFrame = CFrame.lookAlong(ground.Position + ground.Normal * LIFT, ground.Normal, up)
-	part.Size = Vector3.new(radius * 2, radius * 2, 0.1)
+	part.CFrame = CFrame.lookAlong(ground.Position + ground.Normal * lift, ground.Normal, up)
+	-- A little bigger than the burst, so that the outer ring is exactly as wide as the burst.
+	local width = 2 * warning.radius / RING_SHARE
+	part.Size = Vector3.new(width, width, 0.1)
 	local gui = Instance.new("SurfaceGui")
 	gui.Face = Enum.NormalId.Front
 	gui.CanvasSize = Vector2.new(400, 400)
 	gui.LightInfluence = 0
 	gui.MaxDistance = FARTHEST
 	gui.Parent = part
-	circle(gui, color, 8)
-	local ring = if GuiService.ReducedMotionEnabled then nil else circle(gui, color, 5)
+	ring(gui, color, 8)
+	addSigns(gui, warning.friendly, color)
+	local closing = if GuiService.ReducedMotionEnabled then nil else ring(gui, color, 5)
 	part.Parent = workspace
-	return part, ring
+	return part, closing
 end
 
-local function isMarked(to: Vector3, landsAt: number): boolean
+local function isMarked(warning: Lob.Warning): boolean
 	for shell in shells do
-		local apart = math.abs(shell.firedAt + shell.lands - landsAt)
-		if shell.mark and (shell.to - to).Magnitude < SAME_SPOT and apart < SAME_TIME then
+		if shell.mark and Lob.isSame(shell.warning, warning) then
 			return true
 		end
 	end
 	return false
+end
+
+-- The model of a shell is `GradeEffects.Parts.<part id>.Shell`, or else `GradeEffects.Shell`. Its front is its nose.
+-- Until there is one, the shell is a plain glowing block.
+local function newBody(gun: BasePart?): PVInstance
+	local folder = ReplicatedStorage:FindFirstChild("GradeEffects")
+	local parts = folder and folder:FindFirstChild("Parts")
+	local set = parts and gun and parts:FindFirstChild(gun.Name)
+	local model = (set and set:FindFirstChild("Shell")) or (folder and folder:FindFirstChild("Shell"))
+	local copy = model and model:Clone()
+	if copy and copy:IsA("PVInstance") then
+		return copy
+	end
+	local body = Instance.new("Part")
+	plain(body)
+	body.Name = "Shell"
+	body.Material = Enum.Material.Neon
+	body.Color = SHELL_COLOR
+	body.Size = SHELL_SIZE
+	return body
 end
 
 -- What a lobbed shot lands on at `spot`. The server looks the same way.
@@ -127,26 +203,26 @@ function Shells.show(shot: Barrel.Shot, lands: number)
 	local ground = Shells.under(shot.to, if mechs then { mechs } else {})
 	local to = if ground then ground.Position else shot.to
 	local now = os.clock()
-	local mark: BasePart?, ring: Frame? = nil, nil
-	if ground and not isMarked(to, now + lands) then
-		local part = shot.gun and Parts.list[shot.gun.Name]
-		local radius = if part and part.gun then part.gun.splash or BURST else BURST
-		mark, ring = addMark(ground, radius, if isFriendly(shot.gun) then FRIENDLY else HOSTILE)
+	local part = shot.gun and Parts.list[shot.gun.Name]
+	local warning: Lob.Warning = {
+		friendly = isFriendly(shot.gun),
+		radius = if part and part.gun then part.gun.splash or BURST else BURST,
+		to = to,
+		landsAt = now + lands,
+	}
+	local mark: BasePart?, closing: Frame? = nil, nil
+	if ground and not isMarked(warning) then
+		mark, closing = addMark(ground, warning)
 	end
-	local body = Instance.new("Part")
-	plain(body)
-	body.Name = "Shell"
-	body.Material = Enum.Material.Neon
-	body.Color = SHELL_COLOR
-	body.Size = SHELL_SIZE
-	body.CFrame = CFrame.new(shot.from)
+	local body = newBody(shot.gun)
+	body:PivotTo(CFrame.new(shot.from))
 	body.Parent = workspace
 	local shell: Shell = {
 		body = body,
 		mark = mark,
-		ring = ring,
+		ring = closing,
 		from = shot.from,
-		to = to,
+		warning = warning,
 		firedAt = now,
 		lands = lands,
 	}
@@ -166,13 +242,15 @@ function Shells.start()
 				end
 				continue
 			end
-			local at = Lob.at(shell.from, shell.to, share)
-			local way = Lob.at(shell.from, shell.to, math.min(share + 0.01, 1)) - at
+			local to = shell.warning.to
+			local at = Lob.at(shell.from, to, share)
+			local way = Lob.at(shell.from, to, math.min(share + 0.01, 1)) - at
 			if way.Magnitude > 1e-3 then
-				shell.body.CFrame = CFrame.lookAlong(at, way)
+				shell.body:PivotTo(CFrame.lookAlong(at, way))
 			end
 			if shell.ring then
-				shell.ring.Size = UDim2.fromScale(0.95 * (1 - share), 0.95 * (1 - share))
+				local width = RING_SHARE * (1 - share)
+				shell.ring.Size = UDim2.fromScale(width, width)
 			end
 		end
 	end)
