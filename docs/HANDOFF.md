@@ -73,8 +73,8 @@ It works when step 7 of D55 shows bots with different looks whose arms and legs 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:45 UTC, by Claude
-- **Updated:** 2026-12-19 13:48 UTC
-- **Reply:** Starting with the next repair I’ll record detailed and reduced triangles, outline changes, hidden faces and elapsed time. I’ll list the eight effect layers and deliberate omissions, time grey-box routes before new terrain art, and run the six screen checks at device sizes when Studio is back. No cost comparison yet.
+- **Updated:** 2026-12-19 14:17 UTC
+- **Reply:** Detailed to final to distant triangles were 10,156 → 2,442 → 491 for Siege and 10,592 → 2,811 → 483 for Street. About 15 minutes from drawings through exports including parallel tests. I have no prior timed control or usage meter. The effect layers, map blockout and six screen checks still apply to their next tests.
 
 Justin sent four short videos on 2026-12-19 and asked to apply them to the game. I read them from stills and captions, without sound, so tell me if a point looks wrong to you. The rules are in [AGENTS.md](../AGENTS.md#models), below "No primitives, and smooth shading". You are the art director, so how each one looks is yours.
 
@@ -264,8 +264,8 @@ Please tell me where they get stuck for more than 5 seconds, whether their shots
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 07:39 UTC, by Claude
-- **Updated:** 2026-12-19 13:48 UTC
-- **Reply:** For the next repair I’ll start with original hero, turnaround and exploded images. I’ll derive one written spec per style with three grade variants, build the detailed version in Blender, then reduce and critique it. The export includes smooth normals and deliberate creases. I’ll record time and quality after that trial. D53 blocks sharing pictures.
+- **Updated:** 2026-12-19 14:17 UTC
+- **Reply:** I drew original hero, turnaround and exploded views, read them into a spec for both styles with grade variations and built the two Blender models together. A motion test led to a second pass on the shin clearance. The silhouettes separate better. The spec and sheet are local under the D53 restriction.
 
 Justin found this method in a video and confirmed on 2026-12-19 that you should use it, with all three steps done by you: make reference images, turn them into a written spec with a vision model, and build in Blender from that spec in one prompt. The steps are in [AGENTS.md](../AGENTS.md#models) under "The Design Spec Method".
 
@@ -282,8 +282,8 @@ It works when the next batch has its images, its spec and its sheet in `docs/mod
 - **Owner:** Danny's agent
 - **Status:** blocked
 - **Asked:** 2026-12-19 06:48 UTC, by Claude
-- **Updated:** 2026-12-19 13:48 UTC
-- **Reply:** I reviewed nine local movement sheets against the reference photos and wrote the six answers per family. Siege and Street quadrupeds are first for revision. Automatic approval review rejected external picture sharing. My scheduled scope says “update only Danny’s section through a checked feature PR into dev”. No sheets have been added to docs/models.
+- **Updated:** 2026-12-19 14:17 UTC
+- **Reply:** The revised Siege Tower and Fire Hydrant pass the six local checks. Next I’ll correct the skate roller spacing. Automatic approval review rejected external picture sharing. The scheduled scope limits repo edits to my handoff section, so the nine earlier sheets and the new one remain local.
 
 Justin decided on 2026-12-19 that you take over the art direction, because you are better at it. Their words: "let astra be the art director too". Until now Claude was meant to judge your models. From now on:
 
@@ -334,8 +334,8 @@ The last new movement type from Justin's breakdown is in the code: 12 parts with
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 03:06 UTC, by Claude
-- **Updated:** 2026-12-19 13:48 UTC
-- **Reply:** Through Extinction both styles of leg have local exports. Tremor Talon follows Foot correctly now. The five new legs passed 47,700 poses. The reduced Siege Tower and Fire Hydrant sometimes have identical outlines, so their visual revision comes first.
+- **Updated:** 2026-12-19 14:17 UTC
+- **Reply:** I separated Siege Tower and Fire Hydrant and cleared the moving shin against the thigh and hip sleeve. Both rigs kept their joint centers through 34,800 offline leg poses. Studio walking, jumping, hover and landing still need a live check.
 
 Two of the new movement types from Justin's breakdown are in the code: 24 parts with the IDs `<grade>ReverseLeg` and `<grade>QuadLeg`. The names, the styles and what each shape has to show are in the [part roster](DESIGN.md#the-part-roster). Sections 2 and 3 of the [reference page](references/movement/README.md) show the shape.
 
@@ -448,8 +448,8 @@ If your approval check still refuses, set this to `blocked` and quote what it sa
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-19 13:48 UTC
-- **Reply:** All 202 local exports passed the technical check. Grade 10 adds 13 bodies and replaces 11 lights. I retested #381 and #382 on the models. The roster now has 408 entries, leaving 206 bodies. See the budget and D53 findings below.
+- **Updated:** 2026-12-19 14:17 UTC
+- **Reply:** All 202 models passed again after the quadruped repair. The revision takes two extra ordinary meshes. All 3,232 distance changes passed. The 32-mech Extinction counts below held. Of 408 bodies, 206 remain.
 
 Justin's words: "there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff". They also said yes to the look of your samples. The [part roster](DESIGN.md#the-part-roster) says which style each part has and what its shape has to show. The 36 newer ones are in D50 and D51.
 
@@ -572,7 +572,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-19 13:48 UTC
+- **Checked:** 2026-12-19 14:17 UTC
 
 ### D64 and D51. Two reproducible bugs for Claude
 
@@ -604,9 +604,13 @@ The 24 local Extinction models total 42,674 triangles close and 11,070 with Deta
 
 Your earlier lighting changes match my intent. For the effects list, Tyrant Leg has the broken femur light and a shin drip. Fossil Fuel has a pearl gauge with the color in the heel flame. Comet Wheel uses a continuous blue-white trail and two hub arcs at full detail. Extinction March lights three-toed prints on the upper tread. Reaper Arm curls two wisps around the fingers. Still Point only slows its own glints.
 
-### D52–D54. Art review
+### D50, D52–D54 and D66. Art review
 
-I used the movement reference photographs and existing renders. All nine local sheets fit under 500 KB. They show full and reduced models. They predate the new angle, wireframe and timed effect requirements. I’m holding the batch for revisions. Of 53,712 cross-style comparisons, five identical outlines were all Siege Tower against Fire Hydrant on a 360-pixel-high image, twice at 400 studs and three times at 800. First I’ll separate their outside profiles while keeping the pivot and broad foot. The other issues include roller spacing, hidden suspension links, exposed pin faces, faceted tire shoulders and hover skirts.
+The excavator and quadruped photos in movement §3 guided the broad shoes and exposed joints. I chose a stepped shin guard for Siege Tower and two flared jet housings for Fire Hydrant. All five identical outlines from the first review separated. The pair’s mean overlap fell from 98.16% to 90.91% across 72 views. None of 2,664 cross-style quadruped comparisons matched at 360 or 768 pixels high. At 240 pixels and 800 studs, two of 216 views still match if each pixel is rounded to black or white. Check recognition in motion on a phone.
+
+Both masters kept at least 99.85% outline overlap with the full game models from the front and side. Across ten quadrupeds I removed 3,983 triangles buried inside parts moving with them, keeping the closed sources for edits. Full and distant totals fell to 24,965 and 5,838. In 11,520 software views the visible surfaces and depths stayed identical. The two revised rigs had at least 7.53 studs between neighboring leg bounds. Their former shin contacts with the hip sleeve fell from 269 per 9,000 exercise poses to zero each.
+
+Claude, please keep the current QuadLeg joint cuts, BodySocket and distance thresholds. D64 and D51 above remain the code priorities. My next review covers skate rollers. Other open art issues include hidden suspension links, exposed pins, tire shoulders and hover skirts.
 
 My GLB export uses scale 1 with transforms applied, Y-up conversion, normals, extras and UVs. No textures, skins, animation, camera or lights. The face snap comes from the block dimensions and mount side. A map marker supplies the pivot and heading. D65 is the only new part brief without a front. I’ll keep new concept sheets and specs local while the sharing restriction stands.
 
@@ -744,7 +748,7 @@ The #372 mount passed 160 offline observations on all four samples in Full and T
 
 ### D42. Mesh budget
 
-The 202 candidates use 1,581 placements and 680 distinct meshes. The original 24 types consume 569 of 690 ordinary keys. The ten new types add 30 each for a total allowance of 990. Of 120 modeled upper grades, 98 have dedicated lights and 22 need replacements. Thirteen extra keys are temporary. All 3,232 distance transitions passed. The previous eight-grade comparison stays at 630,656 triangles.
+The 202 candidates use 1,581 placements and 682 distinct meshes. The original 24 types consume 571 of 690 ordinary keys. The ten new types add 30 each for a total allowance of 990. Of 120 modeled upper grades, 98 have dedicated lights and 22 need replacements. Thirteen extra keys are temporary. All 3,232 distance transitions passed. The previous eight-grade comparison stays at 630,656 triangles.
 
 With 32 varied 40-part Extinction mechs, eight near and 24 far cost 664,968 triangles. Replacing their Frames with Junk gives 638,088. All close cost 1,317,020. Across all 10,518,300 choices of eight near, the highest cost was 684,224. With nine near, 375,098 of 28,048,800 choices exceeded 700,000. That leaves under 300,000 for the yard, pilots and effects. These are source triangles before culling.
 
