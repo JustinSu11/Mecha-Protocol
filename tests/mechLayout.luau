@@ -136,7 +136,7 @@ local spiderSpots = MechLayout.place(spider)
 assert(isAt(spiderSpots[3], -25, 0, 0) and isAt(spiderSpots[4], 25, 0, 0))
 assert(isAt(spiderSpots[5], 0, 0, -25) and isAt(spiderSpots[6], 0, 0, 25))
 local legSize = Parts.list.JunkSpiderLeg.size
-local arch = LegSkin.ARCH
+local arch = LegSkin.SHAPES.SpiderLeg
 assert(arch.hip.x == -legSize[1] / 2 and arch.hip.y == 0, "The hip is where the leg is mounted")
 assert(arch.tip.x < legSize[1] / 2 and arch.tip.y == -legSize[2] / 2, "The tip is at the bottom of the block")
 assert(arch.knee.y > 10 and arch.knee.y < legSize[2] / 2, "The knee is higher than the body it is on")
@@ -153,8 +153,44 @@ for id in Parts.list do
 	end
 end
 -- The upper half bends with the thigh, the outer half with the shin.
-assert(not LegSkin.onShin(-15, 0) and not LegSkin.onShin(-6, 7) and not LegSkin.onShin(-8, 12))
-assert(LegSkin.onShin(13, -20) and LegSkin.onShin(8, -3) and LegSkin.onShin(10, 4))
+local function pieces(job: string, expected: string, points: { { number } })
+	for _, at in points do
+		local found = LegSkin.pieceAt(LegSkin.SHAPES[job], at[1], at[2], at[3])
+		assert(found == expected, `{table.concat(at, ", ")} is part of the {found} of a {job}, not the {expected}`)
+	end
+end
+pieces("SpiderLeg", "Thigh", { { -15, 0, 0 }, { -6, 7, 0 }, { -8, 12, 0 } })
+pieces("SpiderLeg", "Shin", { { 13, -20, 0 }, { 8, -3, 0 }, { 10, 4, 0 } })
+pieces("ReverseLeg", "Thigh", { { 0, 24, 0 }, { 3, 12, 5 } })
+pieces("ReverseLeg", "Shin", { { 0, -5, 3 }, { 0, -15, -3 } })
+pieces("ReverseLeg", "Foot", { { 0, -22, -8 }, { 0, -22, 6 } })
+pieces("QuadLeg", "Thigh", { { -13, 11, 0 }, { -5, 16, 4 } })
+pieces("QuadLeg", "Shin", { { 5, 0, 0 }, { 7, -12, 5 } })
+pieces("QuadLeg", "Foot", { { 7, -20, 8 } })
+
+-- A quadruped leg joins the side of the mech at its hip, so the body hangs 33 studs over the ground.
+local quad: BuildRules.Build = { { id = "JunkCpu" } }
+for snap = 3, 6 do
+	table.insert(quad, { id = "JunkQuadLeg", parent = 1, snap = snap })
+end
+local quadSpots = MechLayout.place(quad)
+assert(isAt(quadSpots[2], -23, -11, 0) and isAt(quadSpots[3], 23, -11, 0))
+assert(isAt(quadSpots[4], 0, -11, -23) and isAt(quadSpots[5], 0, -11, 23))
+assert(#MechLayout.problems(quad) == 0 and near(MechLayout.bounds(quad, quadSpots).y, -33))
+-- The joints of every bent leg fit its block: the hip is where it is mounted and the sole is at the bottom.
+for job, shape in LegSkin.SHAPES do
+	local part = Parts.list[`Junk{job}`]
+	local half = { part.size[1] / 2, part.size[2] / 2, part.size[3] / 2 }
+	if part.mount == "Left" then
+		assert(near(shape.hip.x, -half[1]) and near(shape.hip.y, (part.mountHeight or 0) * half[2]), `{job}'s hip`)
+	else
+		assert(part.mount == "Top" and near(shape.hip.y, half[2]) and near(shape.hip.x, 0), `{job}'s hip`)
+	end
+	assert(near(shape.tip.y, -half[2]) and shape.tip.x + (if shape.ankle then shape.width / 2 else 0) <= half[1])
+	for _, joint in { shape.hip, shape.knee, shape.ankle or shape.tip, shape.tip } do
+		assert(math.abs(joint.x) <= half[1] and math.abs(joint.y) <= half[2] and math.abs(joint.z) <= half[3])
+	end
+end
 print(
-	"ok: spider legs, the starter mech's shape, size limit, reaching the ground, turns, overlaps and 2000 random builds"
+	"ok: bent legs, the starter mech's shape, size limit, reaching the ground, turns, overlaps and 2000 random builds"
 )

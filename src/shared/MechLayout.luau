@@ -58,8 +58,8 @@ local function turn(v: Vec, from: Vec, to: Vec): Vec
 	return add(cross(axis, v), axis, dot(axis, v))
 end
 
--- A point on one of the part's faces, in the part's own space.
-local function pointOn(part: Parts.Part, face: Parts.Face, shift: number): Vec
+-- A point on one of the part's faces, in the part's own space. `height` moves it up a side, from -1 to 1.
+local function pointOn(part: Parts.Part, face: Parts.Face, shift: number, height: number?): Vec
 	local out = FACES[face]
 	local half = vec(part.size[1] / 2, part.size[2] / 2, part.size[3] / 2)
 	local point = vec(out.x * half.x, out.y * half.y, out.z * half.z)
@@ -67,6 +67,9 @@ local function pointOn(part: Parts.Part, face: Parts.Face, shift: number): Vec
 		point.x = shift * half.x
 	else
 		point.z = shift * half.z
+	end
+	if out.y == 0 then
+		point.y = (height or 0) * half.y
 	end
 	return point
 end
@@ -114,7 +117,7 @@ function MechLayout.spotFor(
 		back = outward(parentSpot, back),
 	}
 	local joint = MechLayout.snapPoint(build, spots, parent, snap)
-	spot.position = add(joint, outward(spot, pointOn(part, part.mount, 0)), -1)
+	spot.position = add(joint, outward(spot, pointOn(part, part.mount, 0, part.mountHeight)), -1)
 	return spot
 end
 

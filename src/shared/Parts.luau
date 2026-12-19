@@ -34,6 +34,11 @@ export type Part = {
 	hover: boolean?,
 	-- Movement parts only: the share of its speed it keeps on a 45 degree slope. All of it without one.
 	climb: number?,
+	-- Legs only: how high it jumps with the boost key, in studs, and for how many seconds it then hovers.
+	jump: number?,
+	float: number?,
+	-- Movement parts only: how hard it holds its ground when something pushes the mech, where 1 is usual.
+	firm: number?,
 	-- Hover pads only: how well a mech on these holds its course, where 1 is as well as on legs.
 	hold: number?,
 	-- Joints only: how many degrees further than usual the guns behind it can aim.
@@ -43,6 +48,8 @@ export type Part = {
 	-- Shields only: how much damage it soaks up for the whole mech. Only the strongest one on a mech counts.
 	shield: number?,
 	mount: Face?,
+	-- How far up its side a part with a side mount is joined, from -1 (bottom edge) to 1 (top edge).
+	mountHeight: number?,
 	snaps: { Point },
 }
 
@@ -129,11 +136,45 @@ local list: { [string]: Part } = {
 		power = 70,
 		health = 200,
 		weight = 15,
-		-- Reaches out from the side of the mech. See `LegSkin.ARCH` for its hip, knee and tip.
+		-- Reaches out from the side of the mech. See `LegSkin.SHAPES` for its joints.
 		size = { 30, 40, 12 },
 		speed = 55,
 		carry = 80,
 		mount = "Left",
+		snaps = {},
+	},
+	JunkReverseLeg = {
+		name = "Pogo Stick",
+		kind = "Movement",
+		grade = 1,
+		power = 80,
+		health = 250,
+		weight = 20,
+		size = { 12, 50, 20 },
+		speed = 65,
+		carry = 90,
+		climb = 0.7,
+		jump = 35,
+		mount = "Top",
+		snaps = {},
+	},
+	JunkQuadLeg = {
+		name = "Sawhorse",
+		kind = "Movement",
+		grade = 1,
+		power = 100,
+		health = 450,
+		weight = 35,
+		size = { 26, 44, 18 },
+		speed = 50,
+		carry = 160,
+		climb = 0.8,
+		jump = 18,
+		float = 4,
+		firm = 1.25,
+		-- Goes on the side of the mech like a spider leg, with the body hanging between the hips.
+		mount = "Left",
+		mountHeight = 0.5,
 		snaps = {},
 	},
 	JunkWheel = {
@@ -334,6 +375,8 @@ local function improve(junk: Part, grade: number, name: string, style: Styles.St
 	part.thrust = strong(junk.thrust, "thrust")
 	part.shield = strong(junk.shield, "shield")
 	part.climb = sets.climb or junk.climb
+	part.jump = if junk.jump then junk.jump * (times.jump or 1) else nil
+	part.float = if junk.float then junk.float * (times.float or 1) else nil
 	part.hold = sets.hold or junk.hold
 	part.steady = sets.steady or junk.steady
 	part.reach = sets.reach

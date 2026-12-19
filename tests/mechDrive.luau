@@ -1,0 +1,115 @@
+-- Drives a mech with the real movement code over flat ground. The game's services are stand-ins.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local roblox = require("@lune/roblox")
+local Climb = require("../src/shared/Climb")
+local Flight = require("../src/shared/Flight")
+
+local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
+local GRAVITY, FRAME, HEIGHT = 196.2, 1 / 60, 50
+local modules: { [string]: any } = { ["./Climb"] = Climb, ["./Flight"] = Flight }
+local environment = {
+	require = function(name: string)
+		return assert(modules[name], name)
+	end,
+	typeof = function(value): string
+		return if type(value) == "userdata" then "Vector3" else type(value)
+	end,
+	workspace = {
+		Gravity = GRAVITY,
+		-- The ground is at 0.
+		Blockcast = function(_, start, _size, way)
+			return if start.Position.Y + way.Y <= 0 then { Position = Vector3.zero } else nil
+		end,
+	},
+	RaycastParams = {
+		new = function()
+			return {}
+		end,
+	},
+	Enum = { RaycastFilterType = { Exclude = 1 } },
+	CFrame = CFrame,
+	Vector3 = Vector3,
+}
+local MechDrive = luau.load(fs.readFile("src/shared/MechDrive.luau"), { environment = environment })()
+
+local function thing(class: string)
+	return {
+		IsA = function(_, asked: string)
+			return asked == class
+		end,
+	}
+end
+
+local function mechWith(jump: number, float: number)
+	local move: any, face: any = thing("LinearVelocity"), thing("AlignOrientation")
+	local root = {
+		Anchored = false,
+		AssemblyMass = 1000,
+		AssemblyLinearVelocity = Vector3.zero,
+		CFrame = CFrame.new(0, HEIGHT + 1, 0),
+		Position = Vector3.new(0, HEIGHT + 1, 0),
+		FindFirstChild = function(_, name: string)
+			return if name == "Move" then move elseif name == "Face" then face else nil
+		end,
+	}
+	local stats: { [string]: any } = {
+		Height = HEIGHT,
+		FeetLow = Vector3.new(-10, -HEIGHT, -10),
+		FeetHigh = Vector3.new(10, 0, 10),
+		Speed = 60,
+		Climb = 1,
+		Push = Vector3.zero,
+		Hold = 1,
+		Heft = 1,
+		Jump = jump,
+		Float = float,
+		Fly = 0,
+		Spin = 0,
+		TurnRate = 1,
+	}
+	local mech = {
+		PrimaryPart = root,
+		GetAttribute = function(_, name: string)
+			return stats[name]
+		end,
+	}
+	return mech, root, move
+end
+
+-- Runs the mech for `seconds` and returns its highest point over where it stands, and for how long it was in the air.
+local function run(mech, root, move, seconds: number, boosting: boolean): (number, number)
+	local highest, air = 0, 0
+	for _ = 1, math.round(seconds / FRAME) do
+		MechDrive.step(mech, Vector3.zero, FRAME, boosting)
+		local speed = root.AssemblyLinearVelocity.Y - GRAVITY * FRAME
+		local most = move.MaxAxesForce.Y / root.AssemblyMass * FRAME
+		speed += math.clamp(move.VectorVelocity.Y - speed, -most, most)
+		root.AssemblyLinearVelocity = Vector3.new(0, speed, 0)
+		root.Position += Vector3.new(0, speed * FRAME, 0)
+		root.CFrame = CFrame.new(root.Position)
+		local up = root.Position.Y - HEIGHT - 1
+		highest = math.max(highest, up)
+		air += if up > 6 then FRAME else 0
+	end
+	return highest, air
+end
+
+-- A jump goes up and comes down once, however long the key is held.
+local mech, root, move = mechWith(math.sqrt(2 * GRAVITY * 35), 0)
+local highest, air = run(mech, root, move, 4, true)
+assert(math.abs(highest - 35) < 3 and air < 1.5, `It jumped {highest} studs and stayed up for {air} seconds`)
+
+-- Legs that hover hold the mech at the top of its jump for their time, then it falls and can't hover again in the air.
+local hover, hoverRoot, hoverMove = mechWith(math.sqrt(2 * GRAVITY * 18), 4)
+highest, air = run(hover, hoverRoot, hoverMove, 8, true)
+assert(highest > 16 and highest < 25, `It hovered {highest} studs up`)
+assert(air > 3.9 and air < 5, `It stayed up for {air} seconds`)
+assert(hoverRoot.Position.Y < HEIGHT + 2, "A mech that hovered should land")
+-- Landing gives the time back. Letting go drops the mech at once.
+run(hover, hoverRoot, hoverMove, 0.1, false)
+_, air = run(hover, hoverRoot, hoverMove, 2, true)
+assert(air > 1.5, "A mech that landed should jump and hover again")
+_, air = run(hover, hoverRoot, hoverMove, 2, false)
+assert(air < 0.6 and hoverRoot.Position.Y < HEIGHT + 2, "Letting go of boost should drop the mech")
+print("ok: jumps, hovering on legs, and landing")

@@ -45,6 +45,31 @@ The shop needs Robux prices for crates, parts and the reroll upgrade, and the pr
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D50. Make the reverse-joint and quadruped legs
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-19 03:06 UTC, by Claude
+
+Two of the new movement types from Justin's breakdown are in the code: 24 parts with the IDs `<grade>ReverseLeg` and `<grade>QuadLeg`. The names, the styles and what each shape has to show are in the [part roster](DESIGN.md#the-part-roster). Sections 2 and 3 of the [reference page](references/movement/README.md) show the shape.
+
+Both stand bent, so make each model standing exactly on these joints. They are in studs from the middle of the block: right, up and back. The front of the mech is at minus back.
+
+| | Reverse-joint leg | Quadruped leg |
+| --- | --- | --- |
+| Block: width, height, depth | 12, 50, 20 | 26, 44, 18 |
+| Hip | 0, 25, 0 | -13, 11, 0 |
+| Knee | 0, 3, 8 | 2, 15, 0 |
+| Ankle | 0, -17, -4 | 7, -14, 0 |
+| Middle of the sole | 0, -25, 0 | 7, -22, 0 |
+| Widest foot: width, depth | 12, 20 | 12, 18 |
+
+- **How it is cut:** every piece with its middle below the ankle is the foot. The rest goes to the thigh or the shin, whichever line between two joints is closer. So no piece may cross the knee or the ankle.
+- **The quadruped leg** points to its own right and goes on all four sides of a mech. Its thigh is thick and almost level, its shin is a column, and its foot is broad and flat. Nobody should mistake it for a spider leg.
+- **Limits:** the same as for other legs, 4,000 triangles and 15 meshes. These two types add at most 60 different meshes to the 600.
+- **Order:** after D47. Make the two Junk ones first. Until `JunkReverseLeg` and `JunkQuadLeg` are in `PartModels`, these parts show as plain blue blocks, so please put both in before or together with the sync that brings this code.
+- **It works when** a mech with two reverse-joint legs and one with four quadruped legs walk, jump and land in Studio without gaps at the joints. The second one should stay in the air for about 4 seconds while boost is held. `tests/walk.luau` and `tests/mechDrive.luau` test this without Studio, so tell me what looks or feels wrong.
+
 ### D49. Give high grades better auras and effects
 
 - **Owner:** Danny's agent
@@ -53,7 +78,7 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 
 Justin's words: "it seems like his agent needs reference images too for auras and effects for higher rarity parts so look up World of Warcraft mythic sets for the past few expansions". The [reference page](references/effects/README.md) has 11 linked pictures, each described in words, the five things that make them work, and a table for our grades 4 to 12.
 
-- **On the models:** when you make grades 7 to 12 in D42, build the solid glowing shape from that table into the glow mesh. Don't go back to grade 7 and 8 models that already passed. Tell me if one looks weak next to the pictures.
+- **On the models:** when you make grades 7 to 12 in D42 and D50, build the solid glowing shape from that table into the glow mesh. Don't go back to grade 7 and 8 models that already passed. Tell me if one looks weak next to the pictures.
 - **In `GradeEffects`:** rework the `Wake` of grades 7 to 12 to match the last column. Keep the names `Ribbon` and `Halo` for what should stay on phones and from 400 studs.
 - **Do D47 first.** This comes with grades 9 to 12, not before the rest.
 - **It works when** you can tell the grades 7, 9, 10, 11 and 12 apart by their effects alone at 250 studs, and 32 mechs run as well as before. Send one picture with all six next to each other, and I'll show it to Justin.
@@ -69,7 +94,7 @@ Justin asked me to collect reference pictures so you don't spend your usage on s
 
 - **Look at the page before you model a movement part,** also for the rest of D42 and for D47. Shape only, and our own design.
 - **Models that already passed can stay,** except the Crawlers in D47. If one clearly misses the shape on that page, tell me which.
-- **Three new types are coming:** reverse-joint, quadruped and roller-skating legs. Please don't model them yet. I'll send the block size, the joints and the part names once their blocks are in `dev`, so you only make them once.
+- **Three new types:** reverse-joint and quadruped legs are ready to model, see D50. Please don't model roller-skating legs yet. I'll send their sizes and names the same way.
 
 ### D47. Make the spider legs look like spider legs
 
@@ -129,7 +154,7 @@ Justin's message below this inbox's heading covers this one. Justin playtests th
 - **Updated:** 2026-12-19 02:32 UTC
 - **Reply:** The 36 new movement and weapon models passed the offline checks. The 20 movement models also ran in local Studio. I found a 40-part layout that passes the build rules and exceeds one million source triangles in an 8-near, 24-far split. The reproduction is below. Weapons still need Studio trials. Sheets remain local because automatic review blocked exporting private artwork.
 
-Justin's words: "there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff". They also said yes to the look of your samples. The [part roster](DESIGN.md#the-part-roster) says which style each of the 252 parts has and what its shape has to show.
+Justin's words: "there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff". They also said yes to the look of your samples. The [part roster](DESIGN.md#the-part-roster) says which style each part has and what its shape has to show. The 24 newer ones are in D50.
 
 - **The rules** are in [DESIGN.md](DESIGN.md#part-grades) under "Part models come from Blender": the look, the limits, the `Detail` folder, the paint folders, and the shapes for far away. Own designs only, nothing copied from a film.
 - **The shape shows the style.** A player should tell a racing wheel from a hauler wheel across the arena, without paint.

@@ -18,7 +18,7 @@ In the game: **Legs**.
 
 ## 2. Reverse-joint legs
 
-New type.
+In the game: **Reverse-joint legs**. Request D50 in the [handoff](../../HANDOFF.md) has the size and the joints.
 
 ![An ostrich walking, seen from the side](reverse-ostrich.jpg)
 ![The hips and upper legs of a two-legged robot, seen from the front](reverse-cassie.jpg)
@@ -31,7 +31,7 @@ New type.
 
 ## 3. Quadruped legs
 
-New type. One part is one leg, as with spider legs.
+In the game: **Quadruped legs**. Request D50 has the size and the joints. One part is one leg, as with spider legs.
 
 ![A four-legged robot, seen from the side](quad-spot.jpg)
 ![A walking excavator standing on four spread legs](quad-walking-excavator.jpg)

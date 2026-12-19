@@ -11,7 +11,8 @@ local MechStats = {}
 -- Speed is in studs per second and turnRate in radians per second.
 -- Push is the extra speed from firing every thruster, in the mech's own directions. Spin is how fast they turn it,
 -- in radians per second, and negative is clockwise seen from above.
--- Jump is how fast a Spring or thrusters that push up throw the mech off the ground, in studs per second.
+-- Jump is how fast its legs, a Spring or thrusters that push up throw the mech off the ground, in studs per second.
+-- Float is for how many seconds its legs let it hover after that, before it has to land again.
 -- Fly is how fast those thrusters lift it for as long as they fire, in studs per second.
 -- Climb is the share of its speed it keeps on a 45 degree slope.
 -- Hold is how hard it holds its course. At 1 it speeds up, stops and resists a push at the normal rate.
@@ -29,6 +30,7 @@ export type Stats = {
 	spin: number,
 	jump: number,
 	fly: number,
+	float: number,
 	climb: number,
 	hold: number,
 	heft: number,
@@ -45,6 +47,8 @@ local MAX_TURN_RATE = 2
 local MAX_PUSH = 80
 local JUMP_SCALE = 4
 local MAX_JUMP = 140
+-- Roblox's usual gravity, in studs per second squared.
+local GRAVITY = 196.2
 -- Turns thrust times distance, divided by weight, into radians per second.
 local SPIN_SCALE = 0.00225
 local MAX_SPIN = 8
@@ -66,6 +70,9 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 	local moving, hovering, steady = 0, 0, 1
 	-- What all hover pads hold together.
 	local drift = 0
+	-- How high all legs jump and how hard all movement parts hold their ground, added up.
+	local leaps, firm = 0, 0
+	local floats, floaters = 0, 0
 	local climb = 1
 	for index, placed in build do
 		if attached and not attached[index] then
@@ -92,6 +99,12 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 			moving += 1
 			hovering += if part.hover then 1 else 0
 			drift += part.hold or 0
+			leaps += part.jump or 0
+			firm += part.firm or 1
+			if part.float then
+				floats += part.float
+				floaters += 1
+			end
 			table.insert(feet, placed)
 			table.insert(feetSpots, spots[index])
 			local spot = spots[index].position
@@ -109,6 +122,9 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 	if moving > 0 and hovering == moving then
 		hold = math.max(drift / hovering, if steady < 1 then STEADIED else 0)
 	end
+	if moving > 0 then
+		hold *= firm / moving
+	end
 	if Passives.count(build, "Anchor", attached) > 0 then
 		hold *= Passives.ANCHOR_HOLD
 	end
@@ -122,6 +138,8 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 		-- A kick off the ground first, then a steady lift.
 		jump = math.clamp(pushY / weight * JUMP_SCALE, 0, MAX_JUMP),
 		fly = math.clamp(pushY / weight, 0, Flight.MAX_RISE),
+		-- At least half of what carries the mech has to hover.
+		float = if floaters > 0 and floaters * 2 >= moving then floats / floaters else 0,
 		climb = if Passives.count(build, "Grip", attached) > 0 then 1 else climb,
 		hold = hold,
 		heft = 1,
@@ -133,7 +151,10 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 		stats.jump = math.max(stats.jump, Passives.SPRING_JUMP)
 	end
 	if carry > 0 then
-		stats.speed = speed * math.clamp(carry / weight, SLOWEST_LOAD, 1)
+		local load = math.clamp(carry / weight, SLOWEST_LOAD, 1)
+		stats.speed = speed * load
+		-- Parts that can't jump weigh the others down, and so does too much weight.
+		stats.jump = math.max(stats.jump, math.min(math.sqrt(2 * GRAVITY * leaps / moving * load), MAX_JUMP))
 		stats.turnRate = math.min(stats.speed / spread, MAX_TURN_RATE)
 		if Passives.count(build, "Balance", attached) > 0 then
 			stats.turnRate *= Passives.BALANCE_TURN

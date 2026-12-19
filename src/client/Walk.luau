@@ -49,14 +49,23 @@ local TALL = 100
 local LONGEST_JUMP = 0.25
 -- A change of speed this big within one frame is a mech that was put somewhere else, in studs per second.
 local PLACED = 100
-local LEGS: { [string]: boolean } = { Leg = true, SpiderLeg = true }
--- The joints of a spider leg at rest, in the space of its block. It sticks out toward its block's own right.
-local ARCH = LegSkin.ARCH
-local ARCH_HIP = Vector3.new(ARCH.hip.x, ARCH.hip.y, 0)
-local ARCH_KNEE = Vector3.new(ARCH.knee.x, ARCH.knee.y, 0)
-local ARCH_TIP = Vector3.new(ARCH.tip.x, ARCH.tip.y, 0)
--- Spider legs take quick, short steps, as a leg this share of their height would. Longer ones cross the next leg.
-local SPIDER_STEP = 0.6
+-- The joints of the legs that stand bent, at rest and in the space of their block. A plain leg has none.
+type Rest = { hip: Vector3, knee: Vector3, ankle: Vector3, tip: Vector3, pole: Vector3, step: number, width: number }
+local RESTS: { [string]: Rest } = {}
+for job, shape in LegSkin.SHAPES do
+	local function at(point: { x: number, y: number, z: number }): Vector3
+		return Vector3.new(point.x, point.y, point.z)
+	end
+	RESTS[job] = {
+		hip = at(shape.hip),
+		knee = at(shape.knee),
+		ankle = at(shape.ankle or shape.tip),
+		tip = at(shape.tip),
+		pole = at(shape.pole),
+		step = shape.step,
+		width = shape.width,
+	}
+end
 local WHEELS: { [string]: boolean } = { Wheel = true }
 
 type Pace = {
@@ -95,9 +104,8 @@ local angles: { number } = {}
 local soles: { Vector3 } = {}
 local flows: { Vector3 } = {}
 
--- How long a block is along a direction in its own space.
-local function extent(block: BasePart, axis: Vector3): number
-	local size = block.Size
+-- How long something of this size is along a direction in its own space.
+local function extent(size: Vector3, axis: Vector3): number
 	return math.abs(axis.X) * size.X + math.abs(axis.Y) * size.Y + math.abs(axis.Z) * size.Z
 end
 
@@ -117,8 +125,9 @@ end
 
 -- Where a leg's hip and sole are at rest, in the space of its block.
 local function ends(block: BasePart): (Vector3, Vector3)
-	if Parts.jobs[block.Name] == "SpiderLeg" then
-		return ARCH_HIP, ARCH_TIP
+	local rest = RESTS[Parts.jobs[block.Name]]
+	if rest then
+		return rest.hip, rest.tip
 	end
 	local hip = Vector3.yAxis * block.Size.Y / 2
 	return hip, -hip
@@ -210,14 +219,16 @@ local function pose(
 		return
 	end
 	local ankleJoint, ankleUp = weld(block, "Ankle"), block:GetAttribute("Ankle")
-	local kneeRest = if Parts.jobs[block.Name] == "SpiderLeg" then ARCH_KNEE else Vector3.yAxis * kneeUp
+	local rest = RESTS[Parts.jobs[block.Name]]
+	local kneeRest = if rest then rest.knee else Vector3.yAxis * kneeUp
 	local ankleRest, target = sole, sole + shift + up * edge
 	local footFrame = CFrame.identity
 	if ankleJoint and typeof(ankleUp) == "number" then
 		-- The foot tips around its lowest edge, which stays on the ground.
-		local tipped = up * (extent(block, heading) / 2 * math.sin(math.abs(roll)))
+		local size = if rest then Vector3.new(rest.width, block.Size.Y, block.Size.Z) else block.Size
+		local tipped = up * (extent(size, heading) / 2 * math.sin(math.abs(roll)))
 		footFrame = CFrame.new(target + tipped) * CFrame.fromAxisAngle(heading:Cross(up), roll) * CFrame.new(-sole)
-		ankleRest = Vector3.yAxis * ankleUp
+		ankleRest = if rest then rest.ankle else Vector3.yAxis * ankleUp
 		target = footFrame * ankleRest
 	end
 	local thigh, shin = (hipRest - kneeRest).Magnitude, (kneeRest - ankleRest).Magnitude
@@ -305,7 +316,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	local longest, fastest, span, hips = 0, 0, 0, 0
 	for _, block in mech:GetChildren() do
 		local job = Parts.jobs[block.Name]
-		local isLeg = LEGS[job] == true
+		local isLeg = LegSkin.JOBS[job] == true
 		if not job or not block:IsA("BasePart") or not (isLeg or WHEELS[job]) then
 			continue
 		end
@@ -320,7 +331,8 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 			local flow = pace.drive + Vector3.new(pace.turn * sole.Z, 0, -pace.turn * sole.X)
 			table.insert(legs, block)
 			angles[#legs], soles[#legs], flows[#legs] = angleOf(sole), sole, flow
-			local long = block.Size.Y * (if job == "SpiderLeg" then SPIDER_STEP else 1)
+			local rest = RESTS[job]
+			local long = block.Size.Y * (if rest then rest.step else 1)
 			if long > longest then
 				longest, hips = long, root.CFrame:PointToObjectSpace(block.CFrame * top).Y
 			end
@@ -330,7 +342,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 			local right = block.CFrame:VectorToObjectSpace(root.CFrame.RightVector)
 			local up = block.CFrame:VectorToObjectSpace(root.CFrame.UpVector)
 			-- Negative turns the top of the wheel forward.
-			joint.C0 = CFrame.fromAxisAngle(right, -Gait.wheelAngle(pace.rolled, extent(block, up)))
+			joint.C0 = CFrame.fromAxisAngle(right, -Gait.wheelAngle(pace.rolled, extent(block.Size, up)))
 		end
 	end
 	pace.span = span
@@ -391,8 +403,9 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 		local heading = turnTo * (if flow.Magnitude > 1e-3 then flow.Unit else -Vector3.zAxis)
 		local up = turnTo * Vector3.yAxis
 		local hipRest, soleRest = ends(block)
-		-- A leg's knee bends forward. A spider leg's knee stays high above its hip and its tip.
-		local pole = if Parts.jobs[block.Name] == "SpiderLeg" then Vector3.yAxis else turnTo * -Vector3.zAxis
+		-- A plain leg's knee bends toward the mech's front, whichever way the leg is turned.
+		local rest = RESTS[Parts.jobs[block.Name]]
+		local pole = if rest then rest.pole else turnTo * -Vector3.zAxis
 		local stepped = ahead(pace, sole, flow, size * Gait.STEP * longest * reach)
 		local shift = turnTo * stepped
 		local hip = root.CFrame:PointToObjectSpace(block.CFrame * hipRest)

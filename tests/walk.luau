@@ -435,7 +435,7 @@ assert(#stomps == 0 and root.bounce.Transform == CFrame.identity, "A carried mec
 
 grounded = true
 -- A spider mech with three legs on each side, 20 studs apart. Its hips are 10 studs from the middle and 20 up.
-local arch = LegSkin.ARCH
+local arch = LegSkin.SHAPES.SpiderLeg
 local archHip, archKnee = Vector3.new(arch.hip.x, arch.hip.y, 0), Vector3.new(arch.knee.x, arch.knee.y, 0)
 local archTip = Vector3.new(arch.tip.x, arch.tip.y, 0)
 local function spiderWith()
@@ -493,6 +493,87 @@ for name, way in { ahead = { Vector3.new(0, 0, -55), 0 }, ["in a curve"] = { Vec
 		end
 	end
 end
+
+-- Reverse-joint legs under a mech's hips, and four quadruped legs on its sides. Both have a foot.
+local function bentWith(job: string)
+	local shape, isQuad = LegSkin.SHAPES[job], job == "QuadLeg"
+	local size = Parts.list[`Junk{job}`].size
+	local walker, body, walkerLegs = mechWith(3, if isQuad then { 1, 2, 3, 4 } else { 14, -14 })
+	local tall = if isQuad then 33 else HEIGHT
+	walker.GetAttribute = function(_, name: string)
+		return if name == "Height" then tall else nil
+	end
+	for index, block in walkerLegs do
+		block.Name = `Junk{job}`
+		block.Size = Vector3.new(size[1], size[2], size[3])
+		if isQuad then
+			local right, front = index % 2 == 1, index <= 2
+			block.offset = CFrame.new(if right then 23 else -23, size[2] / 2 - tall, if front then -20 else 20)
+				* CFrame.Angles(0, if right then 0 else math.pi, 0)
+		end
+	end
+	return walker, body, walkerLegs, shape, tall
+end
+local function at(point: { x: number, y: number, z: number })
+	return Vector3.new(point.x, point.y, point.z)
+end
+local bentWays = {
+	ahead = { Vector3.new(0, 0, -60), 0 },
+	backward = { Vector3.new(0, 0, 60), 0 },
+	sideways = { Vector3.new(40, 0, 0), 0 },
+	["in a curve"] = { Vector3.new(0, 0, -50), 1 },
+}
+for _, job in { "ReverseLeg", "QuadLeg" } do
+	for name, way in bentWays do
+		local walker, body, walkerLegs, shape, tall = bentWith(job)
+		local hipRest, kneeRest, ankleRest, tip = at(shape.hip), at(shape.knee), at(shape.ankle), at(shape.tip)
+		local bend = at(shape.pole)
+		run(walker, body, walkerLegs, 1.5, way[1], way[2])
+		table.clear(stomps)
+		local planted: { [number]: any } = {}
+		local lifted = 0
+		run(walker, body, walkerLegs, 3, way[1], way[2], function()
+			local ground = body.CFrame.Position.Y - tall
+			for index, block in walkerLegs do
+				local thigh, shin, foot = frames(block)
+				local hip, knee, ankle = thigh * hipRest, thigh * kneeRest, shin * ankleRest
+				local carried = block.offset:Inverse() * (body.bounce.Transform * (block.offset * hipRest))
+				local gap = math.max((hip - carried).Magnitude, (knee - shin * kneeRest).Magnitude)
+				assert(gap < 1.5, `A {job} came {gap} studs apart {name}`)
+				assert((ankle - foot * ankleRest).Magnitude < 0.01, `A {job} lost its foot {name}`)
+				-- The knee stays on its own side of the line from the hip to the ankle.
+				local line = (ankle - hip).Unit
+				local out = (knee - hip) - line * (knee - hip):Dot(line)
+				assert(out:Dot(bend) > -0.01, `The knee of a {job} bent the wrong way {name}`)
+				local low = math.huge
+				for _, x in { -shape.width / 2, shape.width / 2 } do
+					for _, z in { -block.Size.Z / 2, block.Size.Z / 2 } do
+						low = math.min(low, (block.CFrame * (foot * (tip + Vector3.new(x, 0, z)))).Y - ground)
+					end
+				end
+				assert(low > -0.01, `A {job} went {-low} studs into the ground {name}`)
+				lifted = math.max(lifted, low)
+				local middle = block.CFrame * (foot * tip)
+				local spot = Vector3.new(middle.X, 0, middle.Z)
+				if low > 0.02 then
+					planted[index] = nil
+				elseif planted[index] then
+					assert((spot - planted[index]).Magnitude < 0.5, `A planted {job} slid {name}`)
+				else
+					planted[index] = spot
+				end
+			end
+		end)
+		assert(lifted > 4 and #stomps >= 4, `A {job} should take real steps {name}`)
+		run(walker, body, walkerLegs, 2, Vector3.zero, 0)
+		for _, block in walkerLegs do
+			for _, joint in block.joints do
+				local turned = (joint.C0.LookVector + Vector3.zAxis).Magnitude
+				assert(joint.C0.Position.Magnitude < 1e-3 and turned < 1e-3, `A {job} should rest as it was made`)
+			end
+		end
+	end
+end
 print(
-	"ok: spider legs, planted feet, whole legs, knees, stomps, a bouncing body, starts and stops, turning, shuffling, uncut models, rest and landings"
+	"ok: reverse-joint and quadruped legs, spider legs, planted feet, whole legs, knees, stomps, a bouncing body, starts and stops, turning, shuffling, uncut models, rest and landings"
 )

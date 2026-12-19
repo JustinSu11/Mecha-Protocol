@@ -55,6 +55,39 @@ local list: { [string]: Set } = {
 			{ name = "Digger", pays = "10% slower", passive = "Dig in", times = { speed = 0.9 } },
 		},
 	},
+	ReverseLeg = {
+		order = "ADCBCADBDCAB",
+		styles = {
+			{ name = "Hopper" },
+			{
+				name = "Leaper",
+				gains = "Jumps 40% higher",
+				pays = "Carries 20% less",
+				times = { jump = 1.4, carry = 0.8 },
+			},
+			{
+				name = "Strider",
+				gains = "20% faster",
+				pays = "15% less health",
+				times = { speed = 1.2, health = 0.85 },
+			},
+			{ name = "Packer", gains = "Carries 25% more", pays = "15% slower", times = { carry = 1.25, speed = 0.85 } },
+		},
+	},
+	QuadLeg = {
+		order = "ABCDDABCDBCA",
+		styles = {
+			{ name = "Stander" },
+			{ name = "Hauler", gains = "Carries 30% more", pays = "15% slower", times = { carry = 1.3, speed = 0.85 } },
+			{
+				name = "Floater",
+				gains = "Hovers twice as long",
+				pays = "15% less health",
+				times = { float = 2, health = 0.85 },
+			},
+			{ name = "Bulwark", pays = "15% slower", passive = "Dig in", times = { speed = 0.85 } },
+		},
+	},
 	Wheel = {
 		order = "ADBCACBDCBAD",
 		styles = {
