@@ -141,7 +141,7 @@ function Shells.show(shot: Barrel.Shot, lands: number)
 	body.Size = SHELL_SIZE
 	body.CFrame = CFrame.new(shot.from)
 	body.Parent = workspace
-	shells[{
+	local shell: Shell = {
 		body = body,
 		mark = mark,
 		ring = ring,
@@ -149,8 +149,8 @@ function Shells.show(shot: Barrel.Shot, lands: number)
 		to = to,
 		firedAt = now,
 		lands = lands,
-	}] =
-		true
+	}
+	shells[shell] = true
 end
 
 function Shells.start()
