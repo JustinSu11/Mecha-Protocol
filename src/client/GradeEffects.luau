@@ -11,6 +11,7 @@ local Barrel = require(Shared:WaitForChild("Barrel"))
 local Detail = require(Shared:WaitForChild("Detail"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local WakeMotion = require(script.Parent:WaitForChild("WakeMotion"))
 
 local GradeEffects = {}
 
@@ -44,7 +45,13 @@ type ChargeEffect = {
 	spots: { [Attachment]: Vector3 },
 	shown: { [Instance]: boolean },
 }
-type Wake = { block: BasePart, strength: string, effect: Instance }
+type Wake = {
+	block: BasePart,
+	strength: string,
+	effect: Instance,
+	motion: WakeMotion.Motion?,
+	startedAt: number,
+}
 
 local wakes: { [Model]: Wake } = {}
 local impacts = 0
@@ -110,32 +117,59 @@ local function strengthOf(mech: Model): string?
 	return Detail.wake(distance, isPhone, GuiService.ReducedMotionEnabled, wake and wake.strength)
 end
 
+-- What a wake hangs on. The block that gets hit stays put while the model on it walks, aims and rolls, and the effect
+-- belongs to the model. At rest the model's root and the shin are exactly where the block is.
+local function wakeParent(block: BasePart, effect: Instance): BasePart
+	local shin = if effect:GetAttribute("Follow") == "Shin" then block:FindFirstChild("Shin") else nil
+	if shin and shin:IsA("BasePart") then
+		return shin
+	end
+	local skin = block:FindFirstChild("Skin")
+	return if skin and skin:IsA("Model") then skin.PrimaryPart or block else block
+end
+
 local function addWake(block: BasePart, source: Instance, strength: string): Wake
 	local effect = source:Clone()
 	if effect:IsA("Attachment") then
 		effect.Position += Vector3.yAxis * Detail.wakeLift(block.Size.Y)
 	end
-	-- The block that gets hit stays put while the model on it walks, aims and rolls, and the effect belongs to the model.
-	-- At rest the model's root is exactly where the block is.
-	local skin = block:FindFirstChild("Skin")
-	local root = if skin and skin:IsA("Model") then skin.PrimaryPart else nil
-	effect.Parent = root or block
-	for _, item in effect:GetChildren() do
-		switch(item, strength == "Full" or LIGHT_WAKE[item.Name] == true)
+	local function isShown(item: Instance): boolean
+		return strength == "Full" or LIGHT_WAKE[item.Name] == true
 	end
-	return { block = block, strength = strength, effect = effect }
+	for _, item in effect:GetChildren() do
+		switch(item, isShown(item))
+	end
+	local motion = WakeMotion.of(effect, isShown)
+	effect.Parent = wakeParent(block, effect)
+	return { block = block, strength = strength, effect = effect, motion = motion, startedAt = os.clock() }
 end
 
 local function refreshWake(folder: Instance, mech: Model)
 	local strength, root, wake = strengthOf(mech), mech.PrimaryPart, wakes[mech]
 	local block = if strength and root then bestBlock(folder, mech, root) else nil
-	if wake and wake.block == block and wake.strength == strength then
+	-- A model can arrive later than its block, or be replaced together with the effect on it.
+	local isSame = wake ~= nil and wake.block == block and wake.strength == strength
+	if wake and isSame and wake.effect.Parent == wakeParent(wake.block, wake.effect) then
 		return
 	end
 	removeWake(mech)
 	local source = if block then template(folder, block.Name, "Wake") else nil
 	if strength and block and source then
 		wakes[mech] = addWake(block, source, strength)
+	end
+end
+
+local function moveWakes()
+	local camera = workspace.CurrentCamera
+	if not camera then
+		return
+	end
+	for _, wake in wakes do
+		local effect = wake.effect
+		if wake.motion and effect:IsA("Attachment") and effect.Parent then
+			local eye = effect.WorldCFrame:PointToObjectSpace(camera.CFrame.Position)
+			wake.motion(os.clock() - wake.startedAt, eye)
+		end
 	end
 end
 
@@ -444,6 +478,7 @@ function GradeEffects.start()
 	end)
 	RunService.PreRender:Connect(function()
 		moveCharges(folder)
+		moveWakes()
 	end)
 	for _, mech in mechs:GetChildren() do
 		watch(mech)

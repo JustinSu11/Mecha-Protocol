@@ -13,7 +13,7 @@ So each of the 144 parts of grades 7 to 12 has its own effect here, built from w
 
 | Part | The glow | The movement |
 | --- | --- | --- |
-| Conqueror Leg | Three orange slashes down the outside of the shin, like kill marks cut with a torch | Sparks fall out of the slashes on each step |
+| Conqueror Leg | Three orange slashes down the outside of the shin, like kill marks cut with a torch | Sparks fall out of the slashes in uneven showers |
 | Titan Leg | A furnace door in the thigh with fire behind its bars | Heat shimmer and a puff of soot from the top of the door |
 | Quake Leg | A seismograph line in amber that zigzags around the ankle spring | The line throws off a short flat shock ring at the foot |
 | Tyrant Leg | Toxic green marrow showing through broken openings in a bone-like shin | Thick drops run down and drip off the heel |
@@ -178,7 +178,7 @@ So each of the 144 parts of grades 7 to 12 has its own effect here, built from w
 
 | Part | The glow | The movement |
 | --- | --- | --- |
-| Skullcracker | A row of teeth with glowing gums | The teeth grind, and sparks jump where they meet |
+| Skullcracker | A row of teeth with glowing gums | Sparks jump out between the teeth, as if they were grinding |
 | Avalanche | Snow piled behind the wedge, lit pale cyan from below | Loose snow slides over the top edge |
 | Landslide | Layers of broken slate with ocher light between them | Slates slip down over each other |
 | Meteor Plow | A blunt nose burned white by re-entry, black behind it | A curved bow wave of plasma stands in front |
@@ -189,7 +189,7 @@ So each of the 144 parts of grades 7 to 12 has its own effect here, built from w
 
 | Part | The glow | The movement |
 | --- | --- | --- |
-| Warlord's Yoke | Hot chain links wrapped around both end weights | The links tighten and give off a wisp of smoke |
+| Warlord's Yoke | Hot chain links wrapped around both end weights | A wisp of smoke rises from each hot link |
 | Atlas Beam | A small teal globe carried in the middle of the truss | The globe turns, with tiny lights on its night side |
 | Faultline Beam | The beam is broken in three places and held by glowing staples | The staples flash when the pieces shift |
 | Spine of the Last | Vertebrae with a pale green cord through them | A nerve signal shoots along the cord |
@@ -244,7 +244,7 @@ So each of the 144 parts of grades 7 to 12 has its own effect here, built from w
 
 | Part | The glow | The movement |
 | --- | --- | --- |
-| Warhorse | Flared nostrils with orange light, one on each side of the nozzle | Two snorts of smoke, then a steady flame like a mane |
+| Warhorse | Flared nostrils with orange light, one on each side of the nozzle | Two trails of smoke, side by side, like breath in the cold |
 | Volcano Vent | A crater nozzle with a lava lake in it | Blobs of lava are thrown up and fall back |
 | Eruption | Fuel lines swollen with yellow light, about to burst | Flames break out beside the nozzle, never in the same place |
 | Falling Star | A five-pointed intake with cold silver light | A shower of silver needles streams behind |
