@@ -26,7 +26,10 @@ local function newBody(): Model
 		assert(look:IsA("Model"), `The pilot look {look.Name} isn't a model`)
 		return look
 	end
-	return Players:CreateHumanoidModelFromDescriptionAsync(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+	return Players:CreateHumanoidModelFromDescriptionAsync(
+		Instance.new("HumanoidDescription"),
+		Enum.HumanoidRigType.R15
+	)
 end
 
 local function folderOf(): Instance
