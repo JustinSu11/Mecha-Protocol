@@ -28,7 +28,8 @@ local watched: { [BasePart]: true } = {}
 local BACK = 0.01
 
 -- The rotary guns whose barrels are turning. `speed` is a share of the full speed, and `shotAt` is their last shot.
-type Rotor = { speed: number, shotAt: number, leaving: RBXScriptConnection }
+-- `turnedAt` is when they were last turned here, which is long ago for a mech that was far away.
+type Rotor = { speed: number, shotAt: number, turnedAt: number, leaving: RBXScriptConnection }
 local rotors: { [BasePart]: Rotor } = {}
 -- Full speed, in radians a second.
 local ROTOR_SPEED = 22
@@ -120,13 +121,16 @@ local function startRotor(block: BasePart)
 		local leaving = block.Destroying:Once(function()
 			rotors[block] = nil
 		end)
-		rotors[block] = { speed = 0, shotAt = os.clock(), leaving = leaving }
+		rotors[block] = { speed = 0, shotAt = os.clock(), turnedAt = os.clock(), leaving = leaving }
 	end
 end
 
 -- The barrels turn around the line the gun points along, not around their own middle.
-local function turnRotor(block: BasePart, rotor: Rotor, seconds: number)
-	rotor.speed = Reload.wind(rotor.speed, os.clock() - rotor.shotAt < STILL_FIRING, seconds)
+local function turnRotor(block: BasePart, rotor: Rotor)
+	local now = os.clock()
+	local seconds = now - rotor.turnedAt
+	rotor.turnedAt = now
+	rotor.speed = Reload.wind(rotor.speed, now - rotor.shotAt < STILL_FIRING, seconds)
 	if rotor.speed == 0 then
 		rotor.leaving:Disconnect()
 		rotors[block] = nil
@@ -163,7 +167,7 @@ function Turrets.start()
 				turn(block, if aims then target else nil, blend)
 				local rotor = rotors[block]
 				if rotor then
-					turnRotor(block, rotor, seconds)
+					turnRotor(block, rotor)
 				end
 				if armed and block:GetAttribute("Charging") == true then
 					CameraShake.rumble(block.Position)
