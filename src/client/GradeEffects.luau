@@ -49,7 +49,14 @@ local impacts = 0
 -- The guns that are charging, and the effect under each one that has ground below it.
 local charging: { [BasePart]: { mech: Model, effect: ChargeEffect? } } = {}
 
+-- A part's own effect is in `GradeEffects.Parts.<part id>`. Its grade's one only stands in until that exists.
 local function template(folder: Instance, id: string, name: string): Instance?
+	local parts = folder:FindFirstChild("Parts")
+	local set = parts and parts:FindFirstChild(id)
+	local own = set and set:FindFirstChild(name)
+	if own then
+		return own
+	end
 	local grade = folder:FindFirstChild(Grades.names[Parts.list[id].grade])
 	return grade and grade:FindFirstChild(name)
 end

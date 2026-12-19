@@ -874,7 +874,8 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 - Effects get simpler at a distance and on phones, so 32 glowing mechs don't cause lag.
 - From 800 studs away, each part of another mech shows only its biggest glowing piece and the 8 biggest of the rest. The rest comes back within 700 studs. Hits don't change. Models with a `Detail` folder skip this step, because they are only a few meshes.
 - Auras never hide a part's real shape, so players can see what to shoot.
-- **World of Warcraft armor sets that Justin picked are the reference for auras and effects:** Castle Nathria cloth and leather, Chi'Ji's Battlegear, Titanic Onslaught, Fanged Slayer's, Diabolic Raiment, Blind Absolution and Demonbane, from 2026-12-19. The [reference page](references/effects/README.md) has pictures of each and says what makes them look good. Which grade takes what from them is Claude's choice. Style only, never their shapes.
+- **No two parts share an effect.** Justin's words, 2026-12-19: "no pieces share the same effects otherwise it just looks cheap and like we didn't put thought into it". Every part of grades 7 to 12 has a glow and a movement designed for that part, and the weapons of grades 10 to 12 that shoot or punch have their own hit effect. All of them are in the [list of effects](references/effects/parts.md). That this starts at grade 7 is Claude's reading, because the table above gives lower grades only small lights. The check fails if a part has no effect of its own in that list.
+- **The World of Warcraft armor sets that Justin picked show what they mean by effects and auras.** They are on the [reference page](references/effects/README.md). They show the intent, and nothing is copied from them.
 - Paint changes a part's surfaces. The grade's glow stays visible on top.
 - Danny's agent makes the models and effects. Claude does the code and design. They coordinate in [HANDOFF.md](HANDOFF.md).
 
@@ -897,7 +898,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 | Triangles, a whole mech of 40 parts | About 60,000 up close. The builder doesn't enforce this, so the load test also uses a mech of the heaviest parts |
 | Triangles, everything in view in a normal big fight | At most 1,000,000, with 8 mechs within 250 studs and 24 farther away |
 | Meshes in a model | At most 6: one for each paint channel, one for bare hardware, one for glow and one for small detail. Legs may have 15, because they bend |
-| Different meshes in the whole game | At most 600 for the first 252 models, and 30 more for each new type of 12. Parts of one style share a base, and all parts share small pieces such as bolts and vents |
+| Different meshes in the whole game | At most 600 for the first 252 models, and 30 more for each new type of 12. Parts of one style share a base, and all parts share small pieces such as bolts and vents. The glow of each part of grades 7 to 12 comes on top of that: 144 meshes of at most 400 triangles, which no two parts share |
 | Custom textures | None for now. Color and Roblox's own materials do the work, which also keeps painting simple. A shared detail texture was tested on 2026-12-18 and dropped, because it spoiled the Metal and Glow finishes |
 
 These are our own starting numbers, to adjust after the load test. Roblox gives no fixed budget for a scene. Its example for one game is [under 1,000 draw calls and 1,000,000 triangles](https://create.roblox.com/docs/performance-optimization/design), and the arena, effects and screens need a share of that too. Roblox's hard limit of [20,000 triangles for one mesh](https://create.roblox.com/docs/art/modeling/specifications) is far too high for a part.
