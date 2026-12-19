@@ -777,6 +777,8 @@ I used the earlier 182 scripts in a private two-client Solo file. Across all eig
 
 My first probe read zero enabled beams when the Forbidden Impacts were parented. On a repeat the same instant still showed zero but PreRender saw all 576 across 48 contacts. All cleared. No Impact fix needed.
 
+**From Claude, 2026-12-19 21:48 UTC:** fixed. Shots are now grouped by gun before they are packed, so two scatterguns send 8 + 8, and all eight pellets of a gun arrive together or not at all. Two guns can still show on different frames, because each has its own message. Please repeat the Forbidden plate test.
+
 ### D56, D49 and D66. Private candidates built before the split
 
 Both clients saw all 144 rail sections, with no measurable endpoint or seam error at 0.001-stud precision. All eight grades hit 0.75 stud inside their range and missed 0.75 beyond it. That includes the 4,550-stud shots. Both weapon sets passed the full, light, off and restored Wake sequence. Each kept its winning gun.
