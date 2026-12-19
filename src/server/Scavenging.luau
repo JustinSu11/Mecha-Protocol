@@ -100,6 +100,26 @@ function Scavenging.toggleRepair(mech: Model)
 	end
 end
 
+-- Gives a mech a purse, so it can pick up Scrap and repair.
+function Scavenging.add(mech: Model, scrap: number)
+	purses[mech] = { scrap = scrap, position = mech:GetPivot().Position, repairingSince = nil }
+	mech:SetAttribute("Scrap", scrap)
+end
+
+-- Where the nearest pile is, if there is one within `reach` studs along the ground.
+function Scavenging.nearest(position: Vector3, reach: number): Vector3?
+	local best: Vector3? = nil
+	local least = reach
+	for pile in piles do
+		local at = pile.model:GetPivot().Position
+		local distance = flat(at - position)
+		if distance < least then
+			best, least = at, distance
+		end
+	end
+	return best
+end
+
 local function positionOf(marker: Instance): Vector3?
 	if marker:IsA("BasePart") then
 		return marker.Position
@@ -133,8 +153,7 @@ function Scavenging.begin(yard: Model, mechs: { Model })
 		end
 	end
 	for _, mech in mechs do
-		purses[mech] = { scrap = 0, position = mech:GetPivot().Position, repairingSince = nil }
-		mech:SetAttribute("Scrap", 0)
+		Scavenging.add(mech, 0)
 	end
 end
 

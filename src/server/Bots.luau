@@ -1,6 +1,7 @@
 --!strict
--- Drives mechs without a pilot: they walk up to the nearest enemy, circle it and shoot. A bot goes through the same
--- weapons, damage and movement as a player's mech, and only its aim and reactions make it easier or harder.
+-- Drives mechs without a pilot: they walk up to the nearest enemy, circle it and shoot, and pick up Scrap and repair
+-- when nobody is in sight. A bot goes through the same weapons, damage, repairs and movement as a player's mech, and
+-- only its skill makes it easier or harder.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Aim = require(ReplicatedStorage.Shared.Aim)
@@ -8,6 +9,8 @@ local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local BotBrain = require(script.Parent.BotBrain)
 local Fire = require(script.Parent.Remotes.Fire)
+local MechHealth = require(script.Parent.MechHealth)
+local Scavenging = require(script.Parent.Scavenging)
 local Weapons = require(script.Parent.Weapons)
 
 local Bots = {}
@@ -32,6 +35,8 @@ type Bot = {
 	movedFrom: Vector3,
 	movedAt: number,
 	backOutUntil: number,
+	-- Until when it leaves Scrap alone, because it got stuck on the way to some.
+	noLootUntil: number,
 }
 
 -- Seconds between decisions, the same as a player holding the trigger.
@@ -42,6 +47,10 @@ local STUCK_STUDS, STUCK_AFTER = 8, 2
 local BACK_OUT_FOR = 1.5
 -- How close a mech without guns gets, so its blades touch.
 local TOUCHING = 10
+-- How far a bot walks for Scrap, in studs, and for how long it gives up on Scrap it couldn't get to.
+local LOOT_REACH, NO_LOOT_FOR = 500, 10
+-- A repair only starts this long after the last hit, and while the mech stands still, in studs per second.
+local CALM_AFTER, STILL = 3, 3
 
 local bots: { [Model]: Bot } = {}
 local random = Random.new()
@@ -104,6 +113,26 @@ local function shoot(mech: Model, bot: Bot, target: Model, distance: number, now
 	Fire.show(Weapons.fire(mech, part.Position + bot.aimOff, bot.press))
 end
 
+-- Stands still and repairs while that makes sense. Returns whether it does.
+local function rest(mech: Model, bot: Bot, root: BasePart, sees: boolean, now: number): boolean
+	local isRepairing = mech:GetAttribute("Repairing") == true
+	if isRepairing and not sees then
+		return true
+	elseif isRepairing then
+		Scavenging.toggleRepair(mech)
+		return false
+	end
+	local isSafe = not sees and not MechHealth.hitSince(mech, now - CALM_AFTER)
+	if not BotBrain.wantsRepair(bot.skill, MechHealth.condition(mech), Scavenging.held(mech), isSafe) then
+		return false
+	end
+	local velocity = root.AssemblyLinearVelocity
+	if Vector3.new(velocity.X, 0, velocity.Z).Magnitude < STILL then
+		Scavenging.toggleRepair(mech)
+	end
+	return true
+end
+
 local function think(mech: Model, bot: Bot, now: number)
 	local root = mech.PrimaryPart
 	if not root then
@@ -120,19 +149,23 @@ local function think(mech: Model, bot: Bot, now: number)
 	if target ~= bot.target then
 		bot.target, bot.seenAt = target, nil
 	end
-	local goal = target and target.PrimaryPart
-	if not target or not goal then
+	local body = target and target.PrimaryPart
+	local sees = target ~= nil and body ~= nil and canSee(mech, position, target, body.Position)
+	bot.seenAt = if sees then bot.seenAt or now else nil
+	local goal = if body then body.Position else nil
+	if not sees and now >= bot.noLootUntil then
+		goal = Scavenging.nearest(position, LOOT_REACH) or goal
+	end
+	local isResting = rest(mech, bot, root, sees, now)
+	if not goal or isResting then
 		bot.direction, bot.facing = Vector3.zero, nil
 		bot.movedFrom, bot.movedAt = position, now
 		holdFire(mech, bot)
 		return
 	end
 
-	local distance = distances[target]
-	local sees = canSee(mech, position, target, goal.Position)
-	bot.seenAt = if sees then bot.seenAt or now else nil
-
-	local x, z = Aim.toward(goal.Position.X - position.X, goal.Position.Z - position.Z)
+	local distance = (goal - position).Magnitude
+	local x, z = Aim.toward(goal.X - position.X, goal.Z - position.Z)
 	local toward = if x and z then Vector3.new(x, 0, z) else root.CFrame.LookVector
 	bot.facing = if x then toward else nil
 	local ahead, aside = 1, 0
@@ -147,10 +180,11 @@ local function think(mech: Model, bot: Bot, now: number)
 	elseif now - bot.movedAt > STUCK_AFTER then
 		bot.side = -bot.side
 		bot.backOutUntil = now + BACK_OUT_FOR
+		bot.noLootUntil = now + NO_LOOT_FOR
 		bot.movedFrom, bot.movedAt = position, now
 	end
 
-	if bot.seenAt and now - bot.seenAt >= bot.skill.reaction then
+	if target and bot.seenAt and now - bot.seenAt >= bot.skill.reaction then
 		shoot(mech, bot, target, distance, now)
 	else
 		holdFire(mech, bot)
@@ -178,6 +212,7 @@ function Bots.add(mech: Model, skill: BotBrain.Skill, targets: () -> { Model })
 		movedFrom = root.Position,
 		movedAt = os.clock(),
 		backOutUntil = 0,
+		noLootUntil = 0,
 	}
 	mech.Destroying:Once(function()
 		bots[mech] = nil

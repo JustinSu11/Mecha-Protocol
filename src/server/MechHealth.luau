@@ -167,6 +167,12 @@ function MechHealth.repair(mech: Model, seconds: number, scrap: number): number
 	return spent
 end
 
+-- How much of its health a mech has left, from 0 to 1.
+function MechHealth.condition(mech: Model): number
+	local entry = entries[mech]
+	return if entry then Repair.condition(entry.state) else 0
+end
+
 -- A repair beam hit `target`. It gives health back to a squadmate's mech for free, and does nothing to anyone else.
 function MechHealth.mend(target: Instance, amount: number, healer: Model)
 	local mech = target.Parent

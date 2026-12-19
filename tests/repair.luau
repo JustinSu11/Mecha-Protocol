@@ -12,6 +12,7 @@ end
 local state = Damage.new(StarterKit.build)
 local spent, joined = Repair.step(state, 10, 1000)
 assert(spent == 0 and #joined == 0, "A whole mech has nothing to repair")
+assert(Repair.condition(state) == 1)
 
 -- A scratch is quick, and what is restored stays when the repair stops.
 Damage.hit(state, 8, 100)
@@ -28,6 +29,11 @@ assert(near(spent, 8) and near(state.health[8], 120))
 -- A part that broke off costs double, and comes back only once it is whole.
 Damage.hit(state, 8, 1000)
 assert(not state.attached[8])
+local whole = 0
+for _, placed in StarterKit.build do
+	whole += Parts.list[placed.id].health
+end
+assert(near(Repair.condition(state), 1 - Parts.list.JunkCannon.health / whole), "A broken part counts as no health")
 spent, joined = Repair.step(state, 4, 1000)
 assert(#joined == 0 and not state.attached[8] and near(spent, 128))
 spent, joined = Repair.step(state, 1, 1000)

@@ -1,19 +1,21 @@
 --!strict
--- What a bot decides: who it fights, how well it aims and where it walks. No Roblox objects, so Lune can test it.
+-- What a bot decides: who it fights, how well it aims, where it walks and when it repairs. No Roblox objects, so Lune can test it.
 local BotBrain = {}
 
 -- `miss` is how far off a bot's aim can be, in degrees. `reaction` is for how many seconds it sees a mech before it
--- fires.
-export type Skill = { miss: number, reaction: number }
+-- fires. It stops to repair once it has less than `repairsBelow` of its health left, from 0 to 1.
+export type Skill = { miss: number, reaction: number, repairsBelow: number }
 
 -- Starting values to tune in playtests. The easiest one is for the first fight's target.
-BotBrain.EASIEST = { miss = 8, reaction = 1.5 } :: Skill
-BotBrain.HARDEST = { miss = 2, reaction = 0.4 } :: Skill
+BotBrain.EASIEST = { miss = 8, reaction = 1.5, repairsBelow = 0.4 } :: Skill
+BotBrain.HARDEST = { miss = 2, reaction = 0.4, repairsBelow = 0.8 } :: Skill
 
 -- A bot only leaves the mech it is fighting for one that is much closer, so it doesn't switch back and forth.
 local MUCH_CLOSER = 0.6
 -- The shares of its range that a bot stays between.
 local NEAR, FAR = 0.4, 0.8
+-- With less Scrap than this, a repair isn't worth standing still for.
+local LEAST_SCRAP = 20
 
 -- `roll` goes from 0 to 1, so the bots in one match differ a little.
 function BotBrain.skill(roll: number): Skill
@@ -21,6 +23,7 @@ function BotBrain.skill(roll: number): Skill
 	return {
 		miss = easiest.miss + (hardest.miss - easiest.miss) * roll,
 		reaction = easiest.reaction + (hardest.reaction - easiest.reaction) * roll,
+		repairsBelow = easiest.repairsBelow + (hardest.repairsBelow - easiest.repairsBelow) * roll,
 	}
 end
 
@@ -40,6 +43,12 @@ end
 -- How far a shot goes past its target, in studs. `roll` goes from -1 to 1.
 function BotBrain.miss(skill: Skill, distance: number, roll: number): number
 	return math.tan(math.rad(skill.miss)) * distance * roll
+end
+
+-- Whether to stop for a repair. `condition` is how much of its health the mech has left, from 0 to 1. `isSafe` is when
+-- it sees no enemy and wasn't hit for a moment.
+function BotBrain.wantsRepair(skill: Skill, condition: number, scrap: number, isSafe: boolean): boolean
+	return isSafe and scrap >= LEAST_SCRAP and condition < skill.repairsBelow
 end
 
 -- Where to walk, as shares of full speed: toward the target, and sideways around it. `side` is 1 or -1.

@@ -15,6 +15,16 @@ local function full(state: Damage.State, index: number): number
 	return Parts.list[state.build[index].id].health
 end
 
+-- How much of its health a mech has left, from 0 to 1. Parts that broke off count as 0.
+function Repair.condition(state: Damage.State): number
+	local left, whole = 0, 0
+	for index in state.build do
+		whole += full(state, index)
+		left += if state.attached[index] then state.health[index] else 0
+	end
+	return left / whole
+end
+
 -- Damaged parts first, then broken-off ones that can join the mech again. Nothing if the mech is whole.
 function Repair.next(state: Damage.State): number?
 	for index in state.build do
