@@ -23,6 +23,17 @@ local function choose(names: { string }, last: string?, uses: { [string]: number
 	return options[math.random(1, #options)]
 end
 
+-- An earlier slot that can take `module` and give its own to a slot that had `module` last time.
+local function trade(slots: { Choice }, previous: { string }, module: string): Choice?
+	local options: { Choice } = {}
+	for at, slot in slots do
+		if slot.module ~= module and previous[at] ~= module then
+			table.insert(options, slot)
+		end
+	end
+	return if #options > 0 then options[math.random(#options)] else nil
+end
+
 -- The 4 by 4 grid in the middle of the arena, for maps that don't mark their own slots.
 function Plan.grid(slotSize: number): { Place }
 	local places: { Place } = {}
@@ -47,7 +58,18 @@ function Plan.nextLayout(
 	local slots: { Choice } = {}
 	local used: { [string]: number } = {}
 	for i, place in places do
-		local name = choose(modules, previous[i], used)
+		local last = previous[i]
+		local name = choose(modules, last, used)
+		-- The module that is due may be the one this slot can't have again. An earlier slot takes it then, so no module
+		-- shows up twice while another is missing.
+		if last and table.find(modules, last) and (used[last] or 0) < (used[name] or 0) then
+			local other = trade(slots, previous, last)
+			if other then
+				name, other.module = other.module, last
+				used[last] = (used[last] or 0) + 1
+				used[name] -= 1
+			end
+		end
 		used[name] = (used[name] or 0) + 1
 		slots[i] = {
 			module = name,
