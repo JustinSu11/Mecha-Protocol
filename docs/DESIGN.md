@@ -362,7 +362,11 @@ Bots are mechs driven by the server. They fill matches so that new players don't
 - The game's page and ads never count bots as players or promise matches against 32 people.
 - If someone asks, we say the game has bots, as Epic does.
 
-**Still open:** whether destroying a bot counts toward [achievements](#parts-and-progression) and the [weekly leaderboard](#leaderboard-tablet). The suggested default is that it counts for score, XP and Scrap in the match, but not for achievements or the leaderboard, so nobody farms a Doomsday Crate from bots. Until Justin decides, nothing is built on it.
+**Destroying a bot counts like destroying a player.** Justin, 2026-12-19, on how bot kills should count: "However fortnite handles this". Epic has not published a rule for this. What Epic does say is that bots "behave similarly to normal players" and "will not be present in Competitive playlists" ([Epic, 2019](https://www.fortnite.com/news/fortnite-matchmaking-update-battle-royale?lang=en-US)), and players report that bot kills ["contribute to your kill totals and stats"](https://sportskeeda.com/fortnite/how-do-i-know-if-i-killed-a-bot-in-fortnite). How Claude applies that here:
+
+- A destroyed bot gives the same score, XP and Scrap as a player's mech of that Power, and it counts toward [achievements](#parts-and-progression). Nothing tells the player it was a bot.
+- **The [weekly leaderboard](#leaderboard-tablet) leaves bots out.** It is this game's competitive ranking, and Fortnite keeps bots out of its competitive playlists. Score from damaging or destroying bots stays out of a player's weekly score. This part is Claude's reading.
+- Farming stays small, because bots are only in the Rookie bracket and are gone from level 15.
 
 **When:** the first fight and bots come after Power brackets, because bots belong to the Rookie bracket.
 
