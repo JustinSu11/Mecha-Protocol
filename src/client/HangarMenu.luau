@@ -3,6 +3,7 @@
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local EdgeColumn = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EdgeColumn"))
 local UiText = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiText"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
 
@@ -23,8 +24,6 @@ export type Menu = {
 	update: (wanted: boolean, whilePiloting: boolean?) -> (),
 }
 
-local TOGGLE_SPACING = 50
-
 local opened: Frame? = nil
 
 -- The tabs of the shop window, and what opens each one.
@@ -41,7 +40,7 @@ function HangarMenu.edgeButton(parent: Instance, text: string): TextButton
 	local button = Ui.button(parent, text)
 	button:AddTag(Ui.CONTROL)
 	button.AnchorPoint = Vector2.new(0, 0.5)
-	button.Size = UDim2.fromOffset(150, 44)
+	button.Size = UDim2.fromOffset(150, EdgeColumn.HEIGHT)
 	button.TextXAlignment = Enum.TextXAlignment.Left
 	button.TextTruncate = Enum.TextTruncate.AtEnd
 	button.TextWrapped = false
@@ -71,7 +70,6 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?): Menu
 	gui.DisplayOrder = 2
 	gui.ResetOnSpawn = false
 	local toggle = HangarMenu.edgeButton(gui, string.upper(name))
-	toggle.Position = UDim2.new(0, 10, 0.5, slot * TOGGLE_SPACING)
 	local window = Ui.window(gui, name)
 	local frame = window.frame
 	frame.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -115,9 +113,8 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?): Menu
 			local allowed = mech ~= nil and mech:GetAttribute("InMatch") ~= true and (whilePiloting or not piloting)
 			-- The builder turns prompts off while it is open.
 			local free = allowed and ProximityPromptService.Enabled
-			-- The button for leaving the mech sits in the middle.
-			local row = if piloting then slot + 1 else slot
-			toggle.Position = UDim2.new(0, 10, 0.5, row * TOGGLE_SPACING)
+			local row = if piloting then EdgeColumn.pilotRow(slot) else slot
+			toggle.Position = UDim2.fromOffset(10, EdgeColumn.middle(row, gui.AbsoluteSize.Y, piloting))
 			if not free then
 				hide()
 			end

@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Ability = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Ability"))
 local Aim = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Aim"))
+local EdgeColumn = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EdgeColumn"))
 local MechDrive = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MechDrive"))
 
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
@@ -22,9 +23,12 @@ local function addLeaveButton(mech: Model): ScreenGui
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "LeaveMech"
 	gui.ResetOnSpawn = false
-	-- The first of the buttons at the left edge. The hangar's own move down a place while this one shows.
+	-- The first of the buttons at the left edge. The hangar's own make room while this one shows.
 	local button = HangarMenu.edgeButton(gui, "LEAVE MECH (X)")
-	button.Position = UDim2.new(0, 10, 0.5, 0)
+	local function place()
+		button.Position = UDim2.fromOffset(10, EdgeColumn.middle(0, gui.AbsoluteSize.Y, true))
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
 	local function leave()
 		local ask = ReplicatedStorage:FindFirstChild("LeaveMech")
 		if ask and ask:IsA("RemoteEvent") then
@@ -44,6 +48,7 @@ local function addLeaveButton(mech: Model): ScreenGui
 	mech:GetAttributeChangedSignal("InMatch"):Connect(refresh)
 	refresh()
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	place()
 	return gui
 end
 
