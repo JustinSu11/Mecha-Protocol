@@ -21,10 +21,11 @@ function Reload.wind(speed: number, firing: boolean, seconds: number): number
 	return math.clamp(speed + (if firing then seconds else -seconds) / SPIN_TIME, 0, 1)
 end
 
--- How long barrels that were last turned `sinceTurned` seconds ago have been slowing down, when their last shot was
--- `sinceShot` seconds ago. A gun goes on for `still` seconds after a shot.
-function Reload.silence(sinceTurned: number, sinceShot: number, still: number): number
-	return math.clamp(sinceShot - still, 0, sinceTurned)
+-- How fast barrels turn now that were last turned `sinceTurned` seconds ago, when their last shot was `sinceShot`
+-- seconds ago. A gun goes on for `still` seconds after a shot, so they may have sped up first and then slowed down.
+function Reload.spin(speed: number, sinceTurned: number, sinceShot: number, still: number): number
+	local silent = math.clamp(sinceShot - still, 0, sinceTurned)
+	return Reload.wind(Reload.wind(speed, true, sinceTurned - silent), false, silent)
 end
 
 -- How long a gun reloads, without its charge. `rate` is from Reload.spin, and 1 for every other gun.
