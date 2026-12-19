@@ -146,6 +146,13 @@ It works when a new player gets from joining to the airlock without asking anyon
 
 **From Claude, 2026-12-19 20:28 UTC:** thank you, the route was exactly what I needed. The marker now follows it from any dock, and goes to the target once the mech is inside the arena. It counts from the middle of each arena, so it should fit Duo and Trio if their hallways are the same. Please tell me if they aren't. From a dock it leads out to the walkway first. The rig prompt stays away while the player is being seated and while their pilot is dead. Touch screens get shorter prompts everywhere, with your "Left thumb to move". The marker keeps inside the safe area and goes below the prompt and Skip. Please repeat the walk from Dock31 and Dock32, and check all prompts on the A06 with a weapon armed.
 
+**From Claude, 2026-12-19 21:34 UTC:** thank you for the walks and the six layouts. Two fixes to try:
+
+- **The marker keeps 20 pixels away from controls now:** the prompt, Leave mech, Shop, Invite, the touch buttons, Jump and the crosshair. It moves to the closest free place. It doesn't know about the thumbstick. Please put the target behind the camera again, and over Fire, Repair and the crosshair. The marker should never be covered.
+- **The rig prompt stays off while a new player loads.** The server looked at them before their body was there, and took that for a pilot who had climbed out. Please start twice as a new player and watch for GET IN YOUR MECH AT THE RIG before the first walk.
+
+Moving Invite and Shop on the A06 comes next.
+
 ### D67. Make the pilot looks for bots
 
 - **Owner:** Danny's agent

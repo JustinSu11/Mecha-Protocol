@@ -66,6 +66,7 @@ function Crosshair.start()
 	mark.Size = UDim2.fromOffset(SIZE, SIZE)
 	mark.BackgroundTransparency = 1
 	mark.Visible = false
+	mark:AddTag(Ui.CONTROL)
 	mark.Parent = gui
 	local ticks, cross = group(mark), group(mark)
 	local reach = GAP + TICK / 2

@@ -4,6 +4,7 @@ local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Ui = require(script.Parent:WaitForChild("Ui"))
 local TouchLayout = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("TouchLayout"))
 
 local TouchButtons = {}
@@ -23,6 +24,7 @@ local function roomAround(frame: GuiObject, camera: Camera): TouchLayout.Room
 	local jump = gui and gui:FindFirstChild("JumpButton", true)
 	local spot: TouchLayout.Spot? = nil
 	if jump and jump:IsA("GuiObject") and jump.AbsoluteSize.X > 0 then
+		jump:AddTag(Ui.CONTROL)
 		spot = { x = jump.AbsolutePosition.X - corner.X, y = jump.AbsolutePosition.Y - corner.Y }
 	end
 	return {
@@ -50,6 +52,7 @@ local function arrange()
 			continue
 		end
 		local spot = TouchLayout.spots(roomAround(frame, camera))[name]
+		button:AddTag(Ui.CONTROL)
 		button.Size = UDim2.fromOffset(TouchLayout.SIZE, TouchLayout.SIZE)
 		ContextActionService:SetPosition(name, UDim2.fromOffset(spot.x, spot.y))
 		local title = button:FindFirstChildWhichIsA("TextLabel")
