@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Barrel = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Barrel"))
+local Shells = require(script.Parent:WaitForChild("Shells"))
 local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
 
 local Trigger = {}
@@ -116,11 +117,14 @@ function Trigger.arm(mech: Model)
 end
 
 function Trigger.start()
+	Shells.start()
 	local shown = assert(ReplicatedStorage:WaitForChild("Shots", math.huge))
 	if shown:IsA("UnreliableRemoteEvent") then
 		shown.OnClientEvent:Connect(function(shots: { Barrel.Shot })
 			for _, shot in shots do
-				if not Barrel.isPunch(shot.gun) then
+				if shot.lands then
+					Shells.show(shot, shot.lands)
+				elseif not Barrel.isPunch(shot.gun) then
 					draw(shot.from, shot.to)
 				end
 			end

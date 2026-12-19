@@ -110,4 +110,14 @@ for _, stop in { "edge", "wall" } do
 	assert(stuck.pivot.Position.Z == 0)
 	assert(not stuck:GetAttribute("AbilityReadyAt"), `A blink that went nowhere at the {stop} used up the ability`)
 end
+-- Exactly one stud of room is enough, also when Roblox rounds it down a little. These two grades did.
+wall = nil
+for _, id in { "JunkBlink", "SiegeBlink", "ExtinctionBlink" } do
+	for room, moves in { [0.999] = false, [0.999999940395] = true, [1.001] = true } do
+		edge = room
+		local close = mechWith(id)
+		Abilities.use(close)
+		assert((close:GetAttribute("AbilityReadyAt") ~= nil) == moves, `{id} with {room} studs of room`)
+	end
+end
 print("ok: the longer EMP counts, and a blink without room stays ready")

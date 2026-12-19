@@ -9,6 +9,9 @@ local Practice = require(script.Parent.Practice)
 
 local Abilities = {}
 
+-- The shortest blink, in studs. One stud, with room for how Roblox rounds the length of a path.
+local SHORTEST_BLINK = 0.9999
+
 -- The ability part that is still on the mech. One that broke off doesn't work until it is repaired.
 local function carried(mech: Model): Parts.Ability?
 	local ids = {}
@@ -29,7 +32,7 @@ local function blinkWay(mech: Model, far: number): Vector3?
 	end
 	-- A practice arena ends at its edge.
 	local path = Practice.limit(mech, root.Position, way.Unit * far)
-	if not path or path.Magnitude < 1 then
+	if not path or path.Magnitude < SHORTEST_BLINK then
 		return nil
 	end
 	local frame, size = mech:GetBoundingBox()
@@ -40,7 +43,7 @@ local function blinkWay(mech: Model, far: number): Vector3?
 	local lifted = frame + Vector3.yAxis * (size.Y - body.Y) / 2
 	local blocked = workspace:Blockcast(lifted, body, path, params)
 	local jump = Ability.jump(path.Magnitude, if blocked then blocked.Distance else nil)
-	return if jump >= 1 then path.Unit * jump else nil
+	return if jump >= SHORTEST_BLINK then path.Unit * jump else nil
 end
 
 local function blink(mech: Model, way: Vector3)

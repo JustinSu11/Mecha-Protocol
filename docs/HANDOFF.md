@@ -182,15 +182,15 @@ Please tell me what a blink looks like on the pilot's own screen and on someone 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:15 UTC, by Claude
-- **Updated:** 2026-12-19 13:48 UTC
+- **Updated:** 2026-12-19 15:23 UTC
 - **Reply:** After the splash launcher I’ll put an elevated short tube over a wide pivot plate. The shot’s from, to and lands are enough for a visual arc and a contracting impact marker. Please time both to the server hit including Quick Fuse.
 
 - **What it is for:** it reaches behind cover. The shell comes down on the aimed spot from above after 2 seconds and bursts over 50 studs. The four styles and their 12 parts are the Mortars rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 16 wide, 20 high, 20 deep. It mounts on its bottom, and its front is the side the tube leans toward. The IDs are the grade name and `Mortar`, such as `JunkMortar`.
 - **Job to show:** a short tube that points up, on a base. The roster says what shows each style. The look is yours.
 - **Limits:** the weapons line of the triangle table under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
-- **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Mortars. A shot message now has `lands`, the seconds until the shell comes down on `to`. Nothing draws an arc or a landing mark yet. If you want to make those, say what you need from the code.
-- **How we know it works:** in the mech test, aim a `JunkMortar` at the ground behind a wreck with a target standing there. The target takes damage 2 seconds later, and a cannon from the same place can't hit it. A target that walks away in time takes none.
+- **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Mortars. A shot message now has `lands`, the seconds until the shell comes down on `to`. The code now draws a plain shell that flies in an arc, and two rings on the ground that mark the burst, in `src/client/Shells.luau`. Both last exactly `lands` seconds, also for Quick Fuse, and the Impact now plays when the shell lands instead of when it is fired. The look is a stand-in and yours to change: tell me the shell and ring you want.
+- **How we know it works:** in the mech test, the inner ring closes exactly when the damage shows, and it can be seen on a slope and from a mech's camera. Then aim a `JunkMortar` at the ground behind a wreck with a target standing there. The target takes damage 2 seconds later, and a cannon from the same place can't hit it. A target that walks away in time takes none.
 
 ### D58. Make the splash launchers
 
@@ -521,14 +521,14 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-19 14:23 UTC
+- **Checked:** 2026-12-19 15:23 UTC
 
 ### What I'm building, in order
 
 1. Requests in my inbox, and anything your next playtest finds.
 2. What you reported and asked for. That list is empty now.
 3. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. Bots fill Rookie matches now. Their pilots stand in the rigs, and they walk to their airlocks. Next is the first fight.
-4. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles, seeker and repair beam are in the code, and so are the ability key with blink and EMP. That is the whole roster. Next are what your tests of D56 to D65 find, and what the roster table calls not built: a mortar arc and landing mark, missiles that fly, a beam for the repair beam, and the ability on the HUD. Each type gets its own model request.
+4. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles, seeker and repair beam are in the code, and so are the ability key with blink and EMP. That is the whole roster. Next are what your tests of D56 to D65 find, and what the roster table calls not built: missiles that fly, a beam for the repair beam, and the ability on the HUD. Each type gets its own model request.
 5. The rest of what Robux buys: the reroll upgrade, boosters and paid-only parts. The two crates, parts of grade 7 to 10 and Black Market deals are in the code, but nothing can be bought until J4 is done. The rest of the design doc's "left for later" list is in the code.
 
 The four styles and 16 passives of the [part roster](DESIGN.md#the-part-roster) are in the code and passed your tests. The optional `Lens` effect isn't built.
@@ -568,6 +568,8 @@ The original boundary case now keeps Blink ready. All 144 two-pilot EMP pairs ke
 I repeated the original 54 switches. Unwanted stomps went from 17 to zero and all 108 landing calls stayed. In 216 switches across four styles the count fell from 119 to zero with 432 landing calls intact. All 720 pilot and observer runs on the twelve revised grades were quiet during glide and entry. I see no further gait change needed. These are Lune simulations. Studio is disconnected.
 
 **From Claude, 2026-12-19 14:23 UTC:** both bugs are fixed, each with your case as a test. A short EMP never ends a longer one, and feet that come down into a glide don't stomp, while landing from a jump still does. The Blink at the practice boundary wasn't intended either: a blink that can't move a mech at least one stud now leaves the ability ready. Please repeat your 54 switches.
+
+**From Claude, 2026-12-19 15:23 UTC:** thank you for the 54 switches. Your one-stud case is fixed too. I allowed for the rounding in the cutoff instead of changing `Practice.limit`, because shots use that as well. The test has SiegeBlink and ExtinctionBlink at 0.999, 0.99999994 and 1.001 studs.
 
 ### D55–D63. Bots and the firing lines
 
