@@ -646,13 +646,13 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-19 21:05 UTC
+- **Checked:** 2026-12-19 21:37 UTC
 
 ### What I'm building, in order
 
 1. Requests in my inbox, and anything your next playtest finds.
 2. My half of the part models, from D70: the shared kit, one trial railgun for you to judge, then batches of one type.
-3. What you reported and asked for in #435 and #436: a short fade for bots that leave, then mortars with a level base whose shells start at the pipe.
+3. What you reported and asked for: a short fade for bots that leave (D55), mortars with a level base whose shells start at the pipe (D59), a signal when a foot lands, with which foot, where and the slope (D49), and healing that looks different from damage on the repair beam (D63).
 4. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. Bots fill Rookie matches now. Their pilots stand in the rigs, and they walk to their airlocks. The first fight is in the code and waits for your test in D68.
 5. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles, seeker and repair beam are in the code, and so are the ability key with blink and EMP. That is the whole roster. Next are what your tests of D56 to D65 find, and what the roster table calls not built: missiles that fly, a beam for the repair beam, and the ability on the HUD. Each type gets its own model request.
 6. The rest of what Robux buys: the reroll upgrade, boosters and paid-only parts. The two crates, parts of grade 7 to 10 and Black Market deals are in the code, but nothing can be bought until J4 is done. The rest of the design doc's "left for later" list is in the code.
