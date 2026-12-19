@@ -10,6 +10,8 @@ local Crates = require(ReplicatedStorage.Shared.Crates)
 local Fusing = require(ReplicatedStorage.Shared.Fusing)
 local Levels = require(ReplicatedStorage.Shared.Levels)
 local PartPrices = require(ReplicatedStorage.Shared.PartPrices)
+local Products = require(ReplicatedStorage.Shared.Products)
+local Purchases = require(ReplicatedStorage.Shared.Purchases)
 local SaveRecord = require(ReplicatedStorage.Shared.SaveRecord)
 local WeeklyRewards = require(ReplicatedStorage.Shared.WeeklyRewards)
 local CrateDrops = require(script.Parent.CrateDrops)
@@ -23,6 +25,7 @@ local TRY_AGAIN_AFTER = 4
 
 local random = Random.new()
 local saves: { [Player]: SaveRecord.Save } = {}
+local playerStore: DataStore? = nil
 -- Players whose save may be written. In Studio without DataStore access, nobody is on this list.
 local writable: { [Player]: boolean } = {}
 -- JobId is empty in Studio.
@@ -64,14 +67,18 @@ local function load(store: DataStore, player: Player): SaveRecord.Save?
 	return nil
 end
 
-local function write(store: DataStore, player: Player, leaving: boolean)
+-- Returns whether the save was stored.
+local function write(store: DataStore, player: Player, leaving: boolean): boolean
 	local save = saves[player]
 	if not save or not writable[player] then
-		return
+		return false
 	end
+	local stored = false
 	local ok, problem = pcall(function()
 		store:UpdateAsync(keyOf(player), function(raw: unknown)
-			if not SaveRecord.isMine(raw, server) then
+			-- Roblox may call this more than once, so only the last time counts.
+			stored = SaveRecord.isMine(raw, server)
+			if not stored then
 				return nil
 			end
 			local record: SaveRecord.Record =
@@ -82,6 +89,7 @@ local function write(store: DataStore, player: Player, leaving: boolean)
 	if not ok then
 		warn(`Saving {player.UserId} failed: {problem}`)
 	end
+	return ok and stored
 end
 
 -- The player's save, or nothing while it is still loading. Change it in place and it gets saved.
@@ -287,6 +295,23 @@ function PlayerData.openCrates(player: Player, id: string, choice: string, many:
 	return parts
 end
 
+-- Gives the player what they bought with Robux, once for each purchase. Call `store` after it.
+function PlayerData.addPurchase(player: Player, purchase: string, product: Products.Product)
+	local save = saves[player]
+	if save and Purchases.add(save, purchase, product) then
+		publish(player, save)
+	end
+end
+
+-- Saves the player right now. Returns whether it worked.
+function PlayerData.store(player: Player): boolean
+	if RunService:IsStudio() and saves[player] and not writable[player] then
+		-- A temporary save in Studio is never stored, and purchases there are only tests.
+		return true
+	end
+	return playerStore ~= nil and write(playerStore, player, false)
+end
+
 function PlayerData.earn(player: Player, scrap: number, xp: number)
 	local save = saves[player]
 	if save then
@@ -309,6 +334,7 @@ function PlayerData.start()
 	local found, store = pcall(function()
 		return DataStoreService:GetDataStore("Players")
 	end)
+	playerStore = if found then store else nil
 	local function join(player: Player)
 		local save = if found then load(store, player) else nil
 		if not found and RunService:IsStudio() then

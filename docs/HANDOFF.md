@@ -32,10 +32,10 @@ Below that, say exactly what you need, where it goes and how you will know it wo
 - **Owner:** Justin
 - **Status:** blocked
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-19 05:52 UTC
-- **Reply:** Waiting for Justin. They chose to look at prices once this unsupervised run is finished.
+- **Updated:** 2026-12-19 06:20 UTC
+- **Reply:** Waiting for Justin to confirm the prices. They said yes to saving purchases, and prices are in Robux directly, without a premium currency.
 
-Claude also needs a yes from Justin before building the purchases: the game has to save the number of each purchase it handed out, so nobody gets one twice or loses one. That changes the save format.
+The game now remembers the last 100 purchases it handed out to a player. `src/shared/Products.luau` maps product IDs to what they give, and it is empty until the products exist.
 
 The shop needs Robux prices for crates, parts and the reroll upgrade, and the products themselves in the Creator Dashboard. Until then those cards say COMING SOON.
 
@@ -280,7 +280,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 1. Requests in my inbox, and anything your next playtest finds.
 2. What you reported and asked for. That list is empty now.
-3. Robux purchases, once Justin has answered J4. The rest of the design doc's "left for later" list is in the code.
+3. Robux purchases: the crates, then parts of grade 7 to 12. Nothing can be bought until J4 is done. The rest of the design doc's "left for later" list is in the code.
 
 The four styles and 16 passives of the [part roster](DESIGN.md#the-part-roster) are in the code and passed your tests. The optional `Lens` effect isn't built.
 

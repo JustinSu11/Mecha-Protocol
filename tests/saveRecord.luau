@@ -46,22 +46,26 @@ record.save.schemes = { { 4, 3, 7 }, { 0, 0, 1 } }
 local _, painter = SaveRecord.open(stored(record), "A", 1000)
 assert(painter and #painter.save.schemes == 2 and table.concat(painter.save.schemes[1], " ") == "4 3 7")
 assert(painter.save.deaths == 6)
+record.save.receipts = { "first", "second" }
+local _, buyer = SaveRecord.open(stored(record), "A", 1000)
+assert(buyer and table.concat(buyer.save.receipts, " ") == "first second", "A Robux purchase could be given twice")
 local old = stored(record.save) :: { [string]: unknown }
 old.version, old.scrap, old.xp, old.level = 1, nil, nil, nil
 old.crates, old.drops = nil, nil
 old.feats, old.achieved, old.market, old.paidWeek = nil, nil, nil, nil
-old.schemes, old.deaths = nil, nil
+old.schemes, old.deaths, old.receipts = nil, nil, nil
 local oldStatus, upgraded = SaveRecord.open({ save = old }, "A", 1000)
-assert(oldStatus == "ok" and upgraded and upgraded.save.version == 12 and upgraded.save.owned.JunkLeg == 50)
+assert(oldStatus == "ok" and upgraded and upgraded.save.version == 13 and upgraded.save.owned.JunkLeg == 50)
 assert(upgraded.save.scrap == 0 and upgraded.save.xp == 0 and upgraded.save.level == 1)
 assert(next(upgraded.save.crates) == nil and upgraded.save.drops.fights == 0)
 assert(next(upgraded.save.feats) == nil and next(upgraded.save.achieved) == nil)
 assert(upgraded.save.market.day == 0 and next(upgraded.save.market.bought) == nil)
 assert(upgraded.save.paidWeek == 0 and #upgraded.save.schemes == 0 and upgraded.save.deaths == 0)
+assert(#upgraded.save.receipts == 0)
 
 old.version, old.scrap, old.xp = 2, 120, 240
 oldStatus, upgraded = SaveRecord.open({ save = old }, "A", 1000)
-assert(oldStatus == "ok" and upgraded and upgraded.save.version == 12 and upgraded.save.scrap == 120)
+assert(oldStatus == "ok" and upgraded and upgraded.save.version == 13 and upgraded.save.scrap == 120)
 assert(upgraded.save.xp == 240 and upgraded.save.level == 1, "XP from before levels still counts toward them")
 
 -- Damaged saves are refused, never replaced with a new one.
@@ -75,7 +79,13 @@ for name, value in { text = "hello", number = 5, empty = {} } do
 	assert(SaveRecord.open(value, "A", 1000) == "broken", `Opened {name} as a save`)
 end
 broken("a newer version", function(data)
-	data.version = 13
+	data.version = 14
+end)
+broken("no receipts", function(data)
+	data.receipts = nil
+end)
+broken("a receipt that isn't a text", function(data)
+	data.receipts = { 12 }
 end)
 broken("no deaths", function(data)
 	data.deaths = nil

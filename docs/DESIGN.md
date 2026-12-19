@@ -1123,6 +1123,12 @@ The 5% and 55% figures are starting guesses to tune in playtests. When part stat
 | XP or Scrap booster   | Direct purchase | More XP or Scrap from normal match rewards for a set time. It never affects Scrap looted in the arena |
 | Reroll upgrade | Permanent, affects random items | Reroll up to 3 crate openings a day. See [Crates](#crates) |
 
+**No purchase is lost or handed out twice.** Justin agreed on 2026-12-19 to save which purchases were handed out, if that is how games with many players do it. It is: the widely used save library ProfileStore [does the same](https://madstudioroblox.github.io/ProfileStore/devproducts).
+
+- A player's save keeps the numbers of their last 100 purchases, next to what they own.
+- The game confirms a purchase to Roblox only after it was saved. If saving fails or the player leaves first, Roblox sends it again when they come back.
+- Prices are in Robux directly. There is no premium currency (Justin, 2026-12-18).
+
 **Roblox's rules for paid random items**
 
 Roblox allows paid loot boxes if the odds are shown before purchase and the box is switched off for restricted players. Checked against Roblox's [paid random items policy](https://create.roblox.com/docs/production/monetization/paid-random-items) on 2026-12-18.
@@ -1265,7 +1271,7 @@ Power brackets come right after the MVP and before the game opens to the public.
 
 Everything that was left for after the MVP is in the code too: the spectator area, the elevator, the build archive and leaderboard, achievements, the Scrap store, free crates, fusing, finishes and the Black Market with its Scrap deals. The boxes above stay open until a person has playtested each milestone in Studio.
 
-**Still to build:** everything that costs Robux. The cards are there as placeholders, but no code takes a purchase or hands out what was bought. It needs the prices, the products in the Creator Dashboard, and a place in the save for the purchases that were already handed out. The paid crates come last, once the free economy feels fair, and they ship with the odds screen and the restricted-player check from day one.
+**Still to build:** everything that costs Robux. The cards are there as placeholders, and the game can already hand out a purchase, but the shop doesn't offer one yet. It also needs the prices and the products in the Creator Dashboard. The paid crates come last, once the free economy feels fair, and they ship with the odds screen and the restricted-player check from day one.
 
 **Still to do in Studio:** the finished models, effects, sounds and map modules, the Duo and Trio places, a test of real saving, and frame times with 32 mechs on a computer and on a phone. [HANDOFF.md](HANDOFF.md) tracks them.
 

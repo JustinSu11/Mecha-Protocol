@@ -29,6 +29,8 @@ export type Save = {
 	schemes: { Paint.Coat },
 	-- How often they died in a match. It only sets their clone number.
 	deaths: number,
+	-- The numbers of the last Robux purchases that were handed out, oldest first, so none is handed out twice.
+	receipts: { string },
 }
 -- What the player bought from the Black Market on `day`, counted in days since 1970 UTC.
 export type Market = { day: number, bought: { [string]: number } }
@@ -42,8 +44,10 @@ export type Record = { save: Save, lock: Lock? }
 -- Version 4 added level. Version 5 added crates and drops.
 -- Version 6 added feats and achieved. Version 7 added market. Version 8 added paidWeek.
 -- Version 9 added schemes. Version 10 added deaths. Version 11 added finish to the parts of a build.
--- Version 12 added turn to the parts of a build.
-local VERSION = 12
+-- Version 12 added turn to the parts of a build. Version 13 added receipts.
+local VERSION = 13
+-- Roblox only sends a purchase again until it was confirmed, so old ones can go.
+SaveRecord.MOST_RECEIPTS = 100
 -- A server that crashed never releases its lock. After this many seconds without a refresh, it no longer counts.
 local LOCK_EXPIRES = 300
 
@@ -68,6 +72,7 @@ local function fresh(): Save
 		paidWeek = 0,
 		schemes = {},
 		deaths = 0,
+		receipts = {},
 	}
 end
 
@@ -114,6 +119,20 @@ local function readMarket(raw: unknown): Market?
 	return { day = day, bought = bought }
 end
 
+local function readReceipts(raw: unknown): { string }?
+	if type(raw) ~= "table" then
+		return nil
+	end
+	local receipts: { string } = {}
+	for _, purchase in raw :: { [unknown]: unknown } do
+		if type(purchase) ~= "string" then
+			return nil
+		end
+		table.insert(receipts, purchase)
+	end
+	return receipts
+end
+
 -- Reads stored data without trusting it. Returns nothing if any of it is wrong.
 local function readSave(raw: unknown): Save?
 	if type(raw) ~= "table" then
@@ -143,7 +162,8 @@ local function readSave(raw: unknown): Save?
 		return nil
 	end
 	local schemes: { Paint.Coat }? = if version < 9 then {} else Paint.readSchemes(data.schemes)
-	if not feats or not achieved or not market or not schemes then
+	local receipts = if version < 13 then {} else readReceipts(data.receipts)
+	if not feats or not achieved or not market or not schemes or not receipts then
 		return nil
 	end
 	if not owned or not crates or not drops or type(builds) ~= "table" or type(selected) ~= "number" then
@@ -171,6 +191,7 @@ local function readSave(raw: unknown): Save?
 		paidWeek = paidWeek,
 		schemes = schemes,
 		deaths = deaths,
+		receipts = receipts,
 	}
 	for _, stored in builds :: { [unknown]: unknown } do
 		local build = BuildRules.read(stored)

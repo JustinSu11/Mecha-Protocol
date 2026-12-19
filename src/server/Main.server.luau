@@ -4,6 +4,8 @@ local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 print(`{GameConfig.GameName} server started`)
 
 require(script.Parent.PlayerData).start()
+-- In every place and before anything else, because Roblox counts purchases that nothing answers as handed out.
+require(script.Parent.Receipts).start()
 require(script.Parent.Remotes.Hangar).start()
 require(script.Parent.Remotes.Tablet).start()
 require(script.Parent.WeeklyPayout).start()
