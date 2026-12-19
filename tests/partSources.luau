@@ -1,6 +1,7 @@
 --!strict
 local PartSources = require("../src/shared/PartSources")
 local Parts = require("../src/shared/Parts")
+local Products = require("../src/shared/Products")
 local StarterKit = require("../src/shared/StarterKit")
 
 -- Level 2 gives Bald Tires. Once it is reached, the shop is what is left.
@@ -11,6 +12,12 @@ for id, part in Parts.list do
 	local sold = string.find(text, "Scrap", 1, true) ~= nil
 	assert(sold == (part.grade <= 6), `{id} says "{text}"`)
 end
+
+-- A part with a Robux product says so. This product is only for this test.
+assert(not string.find(PartSources.describe("GodCannon", 1), "Robux", 1, true))
+Products.list[901] = { kind = "Part", id = "GodCannon", count = 1 }
+assert(PartSources.describe("GodCannon", 1) == "crates or fusing or Robux in the shop")
+Products.list[901] = nil
 
 -- Only the copies past what the player owns are missing.
 assert(#PartSources.missing(StarterKit.build, StarterKit.owned, 1) == 0)

@@ -9,29 +9,39 @@ local Grades = require(Shared:WaitForChild("Grades"))
 local PartInfo = require(Shared:WaitForChild("PartInfo"))
 local PartPrices = require(Shared:WaitForChild("PartPrices"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local Products = require(Shared:WaitForChild("Products"))
 local StatBars = require(Shared:WaitForChild("StatBars"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
+local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
 
 local StoreScreen = {}
 
 local REFRESH_EVERY = 0.2
-local HIGHEST_GRADE = 6
+local HIGHEST_GRADE = 12
 -- The types the cards can be cut down to. A chip for all of them comes first.
 local KINDS: { Parts.Kind } = { "Cpu", "Structure", "Movement", "Joint", "Arm", "Weapon", "Utility" }
 -- How tall the picked part's 3D window is, and how fast it turns, in radians a second.
 local VIEW_HEIGHT, TURN_SPEED = 190, 0.6
 
-local function price(amount: number?): string
-	return if amount then UiText.number(amount) else "-"
+-- What a part costs, such as "320 SCRAP". Returns nothing for a Robux part that isn't for sale yet.
+local function price(id: string): string?
+	local scrap = PartPrices.buy(id)
+	if scrap then
+		return `{UiText.number(scrap)} SCRAP`
+	end
+	local offer = Products.offers("Part", id)[1]
+	local robux = offer and RobuxPrices.get(offer.product)
+	return if robux then `{UiText.number(robux)} ROBUX` else nil
 end
 
 function StoreScreen.start()
 	local player = Players.LocalPlayer
 	local trade = assert(ReplicatedStorage:WaitForChild("TradePart", math.huge))
-	if not trade:IsA("RemoteFunction") then
+	local buyProduct = assert(ReplicatedStorage:WaitForChild("BuyProduct", math.huge))
+	if not trade:IsA("RemoteFunction") or not buyProduct:IsA("RemoteFunction") then
 		return
 	end
 
@@ -66,7 +76,7 @@ function StoreScreen.start()
 	local sellButton = Ui.button(panel, "", 21)
 	-- The front page.
 	local gradeTitle = Ui.section(panel, "Grade", 30)
-	local gradeGrid = Ui.grid(panel, HIGHEST_GRADE, 3, 31)
+	local gradeGrid = Ui.grid(panel, HIGHEST_GRADE, 4, 31)
 	local gradeButtons: { TextButton } = {}
 	local kindTitle = Ui.section(panel, "Type", 32)
 	local kindGrid = Ui.grid(panel, #KINDS + 1, 4, 33)
@@ -91,8 +101,9 @@ function StoreScreen.start()
 				table.insert(lines, `<b>{UiText.colored(message, Ui.colors.hazard:ToHex())}</b>`)
 			end
 			info.Text = table.concat(lines, "\n")
-			buyButton.Text = `BUY FOR {price(PartPrices.buy(id))} SCRAP`
-			sellButton.Text = `SELL A SPARE FOR {price(PartPrices.sell(id))} SCRAP`
+			local cost = price(id)
+			buyButton.Text = if cost then `BUY FOR {cost}` else "COMING SOON"
+			sellButton.Text = `SELL A SPARE FOR {UiText.number(PartPrices.sell(id) or 0)} SCRAP`
 			PartPreview.part(view, id)
 		end
 		local bars = if id then StatBars.of(id) else {}
@@ -110,7 +121,7 @@ function StoreScreen.start()
 		view.Visible = not isHome
 		infoCard.Visible = not isHome
 		buyButton.Visible = not isHome
-		sellButton.Visible = not isHome and spare > 0
+		sellButton.Visible = id ~= nil and spare > 0 and PartPrices.sell(id) ~= nil
 		for _, item in { gradeTitle, gradeGrid, kindTitle, kindGrid, partsTitle, cardGrid } do
 			item.Visible = isHome
 		end
@@ -137,7 +148,7 @@ function StoreScreen.start()
 			card.name.Text = string.upper(listed.name)
 			-- In capitals, so the CPU reads as "CPU".
 			card.detail.Text = string.upper(`{listed.kind}, Power {listed.power}`)
-			card.price.Text = `{price(PartPrices.buy(cardId))} SCRAP`
+			card.price.Text = price(cardId) or UiText.colored("COMING SOON", Ui.colors.dim:ToHex())
 		end
 		local crates = 0
 		for crate in Crates.list do
@@ -200,8 +211,21 @@ function StoreScreen.start()
 		end)
 	end
 	buyButton.Activated:Connect(function()
+		local id = picked
+		if id and PartPrices.buy(id) then
+			ask("buy", id)
+		elseif id and not busy and price(id) then
+			busy = true
+			-- Roblox shows its own window now. Purchases below changes once the part was handed out.
+			pcall(function()
+				buyProduct:InvokeServer(Products.offers("Part", id)[1].product)
+			end)
+			busy = false
+		end
+	end)
+	player:GetAttributeChangedSignal("Purchases"):Connect(function()
 		if picked then
-			ask("buy", picked)
+			ask("look", picked)
 		end
 	end)
 	sellButton.Activated:Connect(function()

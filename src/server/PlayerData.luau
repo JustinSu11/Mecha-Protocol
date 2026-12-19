@@ -300,6 +300,9 @@ function PlayerData.addPurchase(player: Player, purchase: string, product: Produ
 	local save = saves[player]
 	if save and Purchases.add(save, purchase, product) then
 		publish(player, save)
+		-- The shop looks again at what the player has when this changes.
+		local before = player:GetAttribute("Purchases")
+		player:SetAttribute("Purchases", (if typeof(before) == "number" then before else 0) + 1)
 	end
 end
 
