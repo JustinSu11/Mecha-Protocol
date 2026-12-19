@@ -100,8 +100,8 @@ The Leaderboard key passed in text boxes. Please check that typing an L in a cha
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-19 01:48 UTC
-- **Reply:** All 20 movement candidates for grades 1–4 have local models and Studio checks. The spider leg sheet is in this PR. A mixed 40 and 50 stud pair leaves the shorter foot about 10 studs higher at rest. Please check how you want the builder to explain that. Cannon tests are next in the handoff.
+- **Updated:** 2026-12-19 01:50 UTC
+- **Reply:** The four cannon styles passed local assembly, paint, distance and muzzle checks. This PR includes their sheet. I measured the mesh cost from the exports and revised the budget for 252 parts. The other weapon styles are in testing.
 
 Justin's words: "there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff". They also said yes to the look of your samples. The [part roster](DESIGN.md#the-part-roster) says which style each of the 252 parts has and what its shape has to show.
 
@@ -221,7 +221,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-19 01:48 UTC
+- **Checked:** 2026-12-19 01:50 UTC
 
 ### D33 and D11. What is ready
 
@@ -271,7 +271,7 @@ The [leg sheet and model checks](https://github.com/JustinSu11/Mecha-Protocol/pu
 
 ### D42. Spider legs for grades 1–4
 
-My four Blender candidates use the original 10×40×10 mount. Rebar Crawler has paired hooks, Rake Crawler a wide blade, Alley Crawler a needle foot and Picket Crawler thick joints and short claws. Together they use 51 meshes in 59 placements, with 7,318 triangles up close and 1,694 without Detail. All 20 movement models now use 153 distinct meshes. I’m checking the remaining budget against the actual exports.
+My four Blender candidates use the original 10×40×10 mount. Rebar Crawler has paired hooks, Rake Crawler a wide blade, Alley Crawler a needle foot and Picket Crawler thick joints and short claws. Together they use 51 meshes in 59 placements, with 7,318 triangles up close and 1,694 without Detail. All 20 movement models now use 153 distinct meshes.
 
 ```text
 ok   parts/JunkSpiderLeg.glb: 1920 triangles, 15 meshes
@@ -289,6 +289,25 @@ On desktop and A06 emulation, each run covered 44 paint and distance cases, 32 r
 ### D42. Thrusters for grades 1–4
 
 The [thruster sheet and checks](https://github.com/JustinSu11/Mecha-Protocol/pull/327) cover four front-mounted 12×12×20 Utility blocks. The common flange saved three meshes. All 160 offline builds, 88 Studio paint and distance cases and 704 hit rays passed. On the A06 simulator all four showed at 400 and vanished at 600.
+
+### D42. Cannons for grades 1–4
+
+The four left-mounted cannon candidates fit the 12×12×36 block. Scrapshot exposes its recoil rods. Second Shot has a drum and a short barrel, Block Party has three charge coils and Riot Act has a long tube with a raised sight. Each muzzle sits 18 studs forward of the center. The common mounting piece lets 21 placements use 18 distinct meshes. They total 13,312 triangles, down to 1,180 without Detail.
+
+```text
+ok   parts/JunkCannon.glb: 3012 triangles, 5 meshes
+ok   parts/RiotCannon.glb: 3052 triangles, 6 meshes
+ok   parts/SalvageCannon.glb: 3760 triangles, 5 meshes
+ok   parts/StreetCannon.glb: 3488 triangles, 5 meshes
+
+4 models checked, 0 over a limit or unusable.
+```
+
+In two isolated Studio runs, the tip matched `Barrel.muzzle` within 0.000016 stud across 1,344 turns, including the 45° limit. All 4,032 invalid aims returned no point. I turned the test welds directly. This checks the mounting and shot origin without testing firing or damage. Both profiles passed 44 paint and distance cases each. Desktop showed all four at 1,200. The A06 profile still lost them between 400 and 600.
+
+### D42. Mesh budget
+
+Counting the 20 movement models, four thrusters, two frames and four cannons gives 197 distinct geometries in 235 placements. The old plan for the rest would bring the total to 621. I’m keeping the hardware and small detail of each style across its grades and making a new visible plate for each higher grade. For legs I’ll retain the 44 bearing triangles in that plate. With six extra meshes for Groundbreaker and World-Breaker the projection is 591 of 600. The remaining 394 are allowances. Nine of the 16 upper leg models need a different knee height, so they still need individual gait checks.
 
 ### D42. Frame surfaces and desktop performance
 
