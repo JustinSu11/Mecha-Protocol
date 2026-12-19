@@ -29,6 +29,8 @@ export type Loan = { rig: CFrame, ground: CFrame }
 local free: { Dock } = {}
 local lent: { [Loan]: { dock: Dock, leave: () -> () } } = {}
 local mechs: Folder
+-- A mech this close to the middle of a dock is in the way of another one, in studs.
+local OCCUPIED = 130
 
 local function bodyOf(character: Model?): (BasePart?, Humanoid?)
 	local body = character and character:FindFirstChild("HumanoidRootPart")
@@ -48,12 +50,43 @@ local function groundOf(dock: Dock): CFrame
 	return dock.spot.CFrame * CFrame.new(0, dock.spot.Size.Y / 2, 0)
 end
 
--- Puts a new mech from the player's saved build in their dock.
-local function stand(player: Player, bay: Bay)
+-- Whether a mech stands in a dock, such as one that drives through.
+local function isOccupied(dock: Dock): boolean
+	local ground = groundOf(dock).Position
+	for _, mech in mechs:GetChildren() do
+		if mech:IsA("Model") and ((mech:GetPivot().Position - ground) * Vector3.new(1, 0, 1)).Magnitude < OCCUPIED then
+			return true
+		end
+	end
+	return false
+end
+
+-- Takes a free dock that nobody's mech is in the way of.
+local function takeClear(): Dock?
+	for index = #free, 1, -1 do
+		if not isOccupied(free[index]) then
+			return table.remove(free, index)
+		end
+	end
+	return nil
+end
+
+local function clear(bay: Bay)
 	if bay.mech then
 		bay.mech:Destroy()
 		bay.mech = nil
 	end
+end
+
+-- Puts a new mech from the player's saved build in their dock.
+local function stand(player: Player, bay: Bay)
+	clear(bay)
+	-- This can take a moment. The player can be gone by then, or be in a mech from a faster call.
+	local squad = Squads.of(player)
+	if bays[player] ~= bay or bay.piloting then
+		return
+	end
+	clear(bay)
 	local save = PlayerData.get(player)
 	if not save then
 		return
@@ -62,7 +95,7 @@ local function stand(player: Player, bay: Bay)
 	local mech = MechAssembly.create(build, groundOf(bay.dock))
 	mech.Name = tostring(player.UserId)
 	mech:SetAttribute("Pilot", player.DisplayName)
-	mech:SetAttribute("Squad", Squads.of(player))
+	mech:SetAttribute("Squad", squad)
 	local root = mech.PrimaryPart
 	assert(root, "The mech has no root")
 	root.Anchored = true
@@ -126,9 +159,9 @@ function Docks.dock(player: Player)
 	stand(player, bay)
 end
 
--- Lends a free dock to a bot, if there is one. `leave` runs when a player needs it, and has to give it back at once.
+-- Lends a free dock to a bot, if there is one without a mech in it. `leave` runs when a player needs it, and has to give it back at once.
 function Docks.lend(leave: () -> ()): Loan?
-	local dock = table.remove(free)
+	local dock = takeClear()
 	if not dock then
 		return nil
 	end
@@ -293,7 +326,7 @@ function Docks.start(yard: Model)
 		if #free == 0 and entry then
 			entry.leave()
 		end
-		local dock = table.remove(free)
+		local dock = takeClear() or table.remove(free)
 		if not dock then
 			warn(`No free dock for {player.UserId}`)
 			return

@@ -40,9 +40,10 @@ local function hostOf(player: Player): Player?
 	return if asked and friends then host else nil
 end
 
--- How many took the elevator with this player, counting the player, and those of them who are here already.
+-- How many took the elevator with this player, counting the player, those of them who are here already, and the friend
+-- they came for. Asking Roblox about the friend takes a moment, and anyone can leave meanwhile.
 -- A cheating player could fake this, but it only picks a squad.
-local function partyOf(player: Player): (number, { Player })
+local function partyOf(player: Player): (number, { Player }, Player?)
 	local data: unknown = player:GetJoinData().TeleportData
 	local ids: unknown = if type(data) == "table" then (data :: { [string]: unknown }).party else nil
 	local count = 0
@@ -50,11 +51,10 @@ local function partyOf(player: Player): (number, { Player })
 	local here: { Player } = {}
 	local host = hostOf(player)
 	if host then
-		cameFor[player] = host
 		table.insert(here, host)
 	end
 	if type(ids) ~= "table" then
-		return count, here
+		return count, here, host
 	end
 	for _, id in ids :: { [unknown]: unknown } do
 		count += 1
@@ -63,7 +63,7 @@ local function partyOf(player: Player): (number, { Player })
 			table.insert(here, member)
 		end
 	end
-	return count, here
+	return count, here, host
 end
 
 -- Someone who just left is in no squad, which is 0.
@@ -75,9 +75,17 @@ function Squads.of(player: Player): number
 	if current then
 		return current
 	end
-	local seats, here = partyOf(player)
+	local seats, here, host = partyOf(player)
+	-- They can be gone by now, or have a squad already from another call that was faster.
+	local since = roster.squadOf[player]
+	if since or not player.Parent then
+		return since or 0
+	end
+	if host and not host.Parent then
+		host = nil
+	end
+	cameFor[player] = host
 	local squad = SquadRoster.join(roster, player, os.clock(), seats, here)
-	local host = cameFor[player]
 	if host and roster.size > 1 and roster.squadOf[host] ~= squad then
 		apart[player] = true
 	end
