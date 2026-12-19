@@ -4,6 +4,7 @@ local BuildRules = require("./BuildRules")
 local Levels = require("./Levels")
 local PartPrices = require("./PartPrices")
 local Parts = require("./Parts")
+local Products = require("./Products")
 
 local PartSources = {}
 
@@ -19,6 +20,9 @@ function PartSources.describe(id: string, level: number): string
 	end
 	local price = PartPrices.buy(id)
 	table.insert(ways, if price then `{price} Scrap in the shop` else "crates or fusing")
+	if #Products.offers("Part", id) > 0 then
+		table.insert(ways, "Robux in the shop")
+	end
 	return table.concat(ways, " or ")
 end
 
