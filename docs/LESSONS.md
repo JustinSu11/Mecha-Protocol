@@ -149,10 +149,10 @@ A lesson has a heading with the next free number and these lines:
 
 - **Meant:** Two agents share the modeling. A player should never notice that some parts look different because another agent made them.
 - **Sure:** yes
-- **Do:** Build from the shared kit, keep a type in one hand, and compare every batch with parts of the other agent before it is done. If they differ, Danny's agent decides, judged by the games Justin named.
+- **Do:** Build from the shared kit, keep a type in one hand, and compare every batch with parts of the other agent before it is done. If they differ, Danny's agent decides, judged by the games Justin named. The smoother side gets rebuilt, not the heavier one. Each model keeps an outline of its own, but its joints, clamps and fasteners come from the kit.
 - **From:** Justin, 2026-12-19
 - **Check:** by eye: the [model critique](models/README.md), question 7.
-- **Repeats:** 0
+- **Repeats:** 1. The first four railguns stood out next to the trial because of long smooth castings and flat cheeks
 ### L19. Show a map as shapes, on ground that looks like the place
 
 - **Meant:** A preview of a map in plain boxes on a flat floor doesn't show what the place will be like. Justin wanted to see each piece as what it is, and a scrapyard whose ground is scrap too: rolling, piled up, rutted.

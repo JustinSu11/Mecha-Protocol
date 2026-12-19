@@ -48,4 +48,5 @@ Judging your own work is hard, so do it as a separate step after the model is fi
 | Date | Sheet | Round | Result |
 | --- | --- | --- | --- |
 | 2026-12-19 | [Overwatch, trial](railgun-military-trial.md) | 1 | Yes to 2, 4, 5 and 6. No to 1: three crossbars hide the fork. No to 3: the joint is a flat disk. No to 7: it stands out next to the older railguns, which are too smooth. The changes are in D70 of the [handoff](../HANDOFF.md) |
-| 2026-12-19 | [Overwatch, trial](railgun-military-trial.md) | 2 | Waiting for Danny's agent |
+| 2026-12-19 | [Overwatch, trial](railgun-military-trial.md) | 2 | Yes to 1 to 6. No to 7, because of the four older railguns: long smooth castings and flat cheeks. Overwatch stays, and those four get rebuilt |
+| 2026-12-19 | [Rebar Rifle, Girder Gun, Lamp Post and Curfew](railguns-lower.md) | 1 | Waiting for Danny's agent |
