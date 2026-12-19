@@ -2,7 +2,7 @@
 
 Justin's words, 2026-12-19: "no pieces share the same effects otherwise it just looks cheap and like we didn't put thought into it".
 
-So each of the 144 parts of grades 7 to 12 has its own effect here, built from what the part is and what its name says. These are Claude's designs, to change when a better idea comes up while making the part. `tests/effects.luau` fails if a part is missing here or two parts have the same or nearly the same effect.
+So each of the 156 parts of grades 7 to 12 has its own effect here, built from what the part is and what its name says. These are Claude's designs, to change when a better idea comes up while making the part. `tests/effects.luau` fails if a part is missing here or two parts have the same or nearly the same effect.
 
 - **The glow** is part of the model: a mesh of its own, which no other part uses. It always shows, on every copy, also on phones.
 - **The movement** is the part's own `Wake` in `GradeEffects`. Only the best part of each mech shows it.
@@ -118,6 +118,28 @@ So each of the 144 parts of grades 7 to 12 has its own effect here, built from w
 | Ash Rain | A cold gray barrel, orange only around its vent holes, like a burned log | Large soft ash flakes sink down from it |
 | Thousand Prayers | Rows of tiny gold letters written around the thick barrel | The letters travel along the barrel and fly off the muzzle |
 | Endless Scream | Stretched faces of pale light caught between the turning barrels | A thin wailing wisp winds off each barrel tip |
+
+## Railguns
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| Decree | A wax-red seal stamped on the breech, lit from behind | A ribbon of red light unrolls from the seal and burns away at its end |
+| Spine of the Mountain | Pale blue vertebrae along the top rail, brightest at the joints | A slow wave of light travels from the breech to the muzzle, one vertebra at a time |
+| Stormline | A thin white line between the rails that forks like lightning near the muzzle | Small forks jump from rail to rail and leave the smell of a storm as grey wisps |
+| Last Light | A low orange sun sunk halfway into the breech | Long shadows of the rails sweep slowly around the barrel |
+| Judgment Bolt | A golden scale engraved on each side, both pans glowing | The pans tip to one side and settle level again |
+| Null Lance | The gap between the rails is a strip of nothing, with a violet edge | Light near the muzzle bends into the gap and vanishes |
+
+## Scatterguns
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| Rabble Rouser | A megaphone grille around the muzzle that glows hot yellow | Rings of sound roll off the grille, wobbling |
+| Rockslide | Grey boulders wedged into the barrel shroud, with ember-orange seams between them | Pebbles roll down the barrel and drop off the muzzle |
+| Shrapnel Storm | Red-hot metal splinters stuck in the barrel shroud | Splinters orbit the muzzle fast and fling off sideways |
+| Bone Rain | Chalk-white teeth set around the muzzle rim, faintly lit | Bone dust trickles from between the teeth |
+| Thunderclap | Two cupped hands of pale gold around the bell muzzle | The hands pull apart and clap shut with a ring of air |
+| Zero Hour | A single unblinking red pilot lamp behind a cracked glass dome on the drum | The lamp dims almost to black, then flares so hard the dome rattles |
 
 ## Blades
 
@@ -286,3 +308,9 @@ So each of the 144 parts of grades 7 to 12 has its own effect here, built from w
 | Impact Event | Broken rock is thrown out of a low ring of dust |
 | Smite | Lightning branches flat over the surface in white gold |
 | Final Blow | One red ring that beats twice like a heart |
+| Last Light | A sunset-colored hole with long dark rays around it that fade last |
+| Judgment Bolt | A golden weight mark pressed into the surface, level and sharp |
+| Null Lance | A clean round hole with a violet rim, and nothing behind it for a moment |
+| Bone Rain | A handful of small white chips stuck in the surface, dusting off |
+| Thunderclap | Pale gold ripples across the surface, as from a slap |
+| Zero Hour | Every pellet hole stays dark for a breath, then all of them flare red together |

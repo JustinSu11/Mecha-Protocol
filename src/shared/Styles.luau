@@ -199,6 +199,55 @@ local list: { [string]: Set } = {
 			},
 		},
 	},
+	Railgun = {
+		order = "ABCDCDABDBCA",
+		styles = {
+			{ name = "Railgun" },
+			{
+				name = "Heavy rail",
+				gains = "30% more damage",
+				pays = "Reloads 40% slower",
+				times = { damage = 1.3, cooldown = 1.4 },
+			},
+			{
+				name = "Repeater",
+				gains = "Fires every 3.6 seconds instead of 6",
+				pays = "35% less damage",
+				times = { cooldown = 0.6, damage = 0.65 },
+			},
+			{
+				name = "Long rail",
+				gains = "30% more range",
+				pays = "15% less damage",
+				times = { range = 1.3, damage = 0.85 },
+			},
+		},
+	},
+	Scattergun = {
+		order = "ADBCBACDCADB",
+		styles = {
+			{ name = "Scattergun" },
+			{
+				name = "Choke",
+				gains = "Half the spread, 30% more range",
+				pays = "15% less damage",
+				times = { range = 1.3, damage = 0.85 },
+				sets = { spread = 3 },
+			},
+			{
+				name = "Auto",
+				gains = "Fires every 0.7 seconds instead of 1.2",
+				pays = "35% less damage",
+				times = { cooldown = 0.6, damage = 0.65 },
+			},
+			{
+				name = "Blunderbuss",
+				gains = "30% more damage",
+				pays = "30% less range",
+				times = { damage = 1.3, range = 0.7 },
+			},
+		},
+	},
 	MachineGun = {
 		order = "ADCBBCDAABDC",
 		styles = {

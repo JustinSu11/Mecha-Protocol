@@ -1,5 +1,6 @@
 --!strict
 local Crates = require("../src/shared/Crates")
+local Grades = require("../src/shared/Grades")
 local Parts = require("../src/shared/Parts")
 
 for id, crate in Crates.list do
@@ -75,8 +76,18 @@ for id, crate in Crates.list do
 		end
 	end
 end
+-- A grade's chance is split evenly over the weapon types, however many there are.
+local weaponJobs = 0
+for job in Grades.parts do
+	weaponJobs += if Parts.list[`Junk{job}`].kind == "Weapon" then 1 else 0
+end
 local weapons = Crates.chances(Crates.list.Lockbox, "Weapon")
-assert(#weapons == 20 and weapons[1].percent == 0.125 and weapons[20].percent == 9.5)
+local best, worst = 0, 0
+for index = 1, weaponJobs do
+	best += weapons[index].percent
+	worst += weapons[#weapons + 1 - index].percent
+end
+assert(#weapons == 5 * weaponJobs and math.abs(best - 0.5) < 1e-9 and math.abs(worst - 38) < 1e-9)
 
 -- A long streak of bad luck ends with a Forbidden part in the 30th Kingpin Crate, and no other crate changes.
 local function unlucky(): number

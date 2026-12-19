@@ -12,7 +12,16 @@ export type Point = { face: Face, shift: number }
 export type Kind = "Cpu" | "Structure" | "Movement" | "Joint" | "Arm" | "Weapon" | "Utility"
 -- Damage for each shot, seconds between shots, and range in studs. A `punch` only swings when a mech is in range.
 -- With a `charge`, the trigger has to be held on a target for that many seconds before each shot.
-export type Gun = { damage: number, cooldown: number, range: number, punch: boolean?, charge: number? }
+-- With `pellets`, every shot is that many hits of `damage` each, up to `spread` degrees off the aim.
+export type Gun = {
+	damage: number,
+	cooldown: number,
+	range: number,
+	punch: boolean?,
+	charge: number?,
+	pellets: number?,
+	spread: number?,
+}
 -- How a leg with wheels in its foot moves while it skates. The numbers mean the same as the ones it has for walking.
 export type Skate = { speed: number, hold: number, climb: number }
 export type Part = {
@@ -339,6 +348,30 @@ local list: { [string]: Part } = {
 		mount = "Left",
 		snaps = {},
 	},
+	JunkRailgun = {
+		name = "Rebar Rifle",
+		kind = "Weapon",
+		grade = 1,
+		power = 110,
+		health = 180,
+		weight = 30,
+		size = { 10, 10, 48 },
+		gun = { damage = 300, cooldown = 6, range = 3500 },
+		mount = "Left",
+		snaps = {},
+	},
+	JunkScattergun = {
+		name = "Bucket of Bolts",
+		kind = "Weapon",
+		grade = 1,
+		power = 90,
+		health = 200,
+		weight = 20,
+		size = { 12, 10, 24 },
+		gun = { damage = 12, cooldown = 1.2, range = 500, pellets = 8, spread = 6 },
+		mount = "Left",
+		snaps = {},
+	},
 	JunkThruster = {
 		name = "Water Heater",
 		kind = "Utility",
@@ -419,6 +452,7 @@ local function improve(junk: Part, grade: number, name: string, style: Styles.St
 		gun.range = math.round(gun.range * (times.range or 1))
 		-- A gun that charges fires as often as one that doesn't, because the charge is part of its reload.
 		gun.charge = sets.charge
+		gun.spread = sets.spread or gun.spread
 		gun.cooldown = gun.cooldown * (times.cooldown or 1) - (sets.charge or 0)
 		part.gun = gun
 	end

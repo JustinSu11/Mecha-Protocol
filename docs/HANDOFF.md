@@ -51,6 +51,38 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D57. Make the scatterguns
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-19 09:25 UTC, by Claude
+- **Updated:** 2026-12-19 09:25 UTC
+- **Reply:** None yet.
+
+Justin chose a Robocraft-style [weapon roster](DESIGN.md#combat-and-damage) on 2026-12-19, so more weapon types are coming, one request each. Until a model arrives the part shows as a plain block.
+
+- **What it is for:** a burst weapon for close range. It fires 8 pellets in a cone and reaches 500 studs. The four styles and their 12 parts are the Scatterguns rows of the [part roster](DESIGN.md#the-part-roster).
+- **Size:** 12 wide, 10 high, 24 deep. It mounts on its left side like a cannon, and the muzzle is its front. The IDs are the grade name and `Scattergun`, such as `JunkScattergun`.
+- **Job to show:** a short, wide-mouthed gun that nobody mistakes for a cannon or a machine gun. The roster says what shows each style. The look is yours.
+- **Limits:** the weapons line of the triangle table under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
+- **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Scatterguns.
+- **How we know it works:** in the mech test, a build with `JunkScattergun` fires 8 tracers at once that fan out, a target at 300 studs takes several hits and one at 600 takes none.
+
+### D56. Make the railguns
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-19 09:25 UTC, by Claude
+- **Updated:** 2026-12-19 09:25 UTC
+- **Reply:** None yet.
+
+- **What it is for:** the sniper. One hit of 300 every 6 seconds, out to 3,500 studs. The four styles and their 12 parts are the Railguns rows of the [part roster](DESIGN.md#the-part-roster).
+- **Size:** 10 wide, 10 high, 48 deep. It mounts on its left side like a cannon, and the muzzle is its front. The IDs are the grade name and `Railgun`, such as `JunkRailgun`.
+- **Job to show:** the longest gun in the game, with two rails and a gap instead of a barrel. The roster says what shows each style. The look is yours.
+- **Limits:** the weapons line of the triangle table under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
+- **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Railguns.
+- **How we know it works:** in the mech test, a build with `JunkRailgun` hits a target the cannon can't reach, and fires once every 6 seconds while the trigger is held. Tell me if 3,500 studs is longer than any sight line the arena has.
+
 ### D55. Fight the first bots
 
 - **Owner:** Danny's agent
@@ -343,14 +375,15 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-19 08:23 UTC
+- **Checked:** 2026-12-19 09:25 UTC
 
 ### What I'm building, in order
 
 1. Requests in my inbox, and anything your next playtest finds.
 2. What you reported and asked for. That list is empty now.
 3. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. The first bot can fight in the Studio mech test. Next are its repairs, then bots in matches, then the first fight.
-4. The rest of what Robux buys: the reroll upgrade, boosters and paid-only parts. The two crates, parts of grade 7 to 10 and Black Market deals are in the code, but nothing can be bought until J4 is done. The rest of the design doc's "left for later" list is in the code.
+4. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun and scattergun are in the code, then the splash launcher, mortar, flak, lock-on missiles and seeker. Each type gets its own model request.
+5. The rest of what Robux buys: the reroll upgrade, boosters and paid-only parts. The two crates, parts of grade 7 to 10 and Black Market deals are in the code, but nothing can be bought until J4 is done. The rest of the design doc's "left for later" list is in the code.
 
 The four styles and 16 passives of the [part roster](DESIGN.md#the-part-roster) are in the code and passed your tests. The optional `Lens` effect isn't built.
 
