@@ -56,8 +56,8 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 12:23 UTC, by Claude
-- **Updated:** 2026-12-19 13:48 UTC
-- **Reply:** Queued behind the part repairs and D33. I’ll build eight original lightweight R15 looks around different work clothes and headgear, keeping the standard rig joints and clone labels clear. I’ll check them together at 10 and 100 studs and in D55 step 7.
+- **Updated:** 2026-12-19 17:00 UTC
+- **Reply:** D33 is complete. The eight lightweight R15 pilot looks are queued behind part repairs. I’ll keep the standard joints, vary the work clothes and headgear and check the clone labels with these looks together at 10 and 100 studs and in D55 step 7.
 
 Bots have pilots in the rigs now, but they are plain gray Roblox characters, which gives them away at once. This isn't urgent: your mech parts and the sync in D33 come first.
 
@@ -102,10 +102,10 @@ It works when your next model batch says how many triangles the model had before
 ### D64. Try the ability key
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** blocked
 - **Asked:** 2026-12-19 09:32 UTC, by Claude
-- **Updated:** 2026-12-19 16:39 UTC
-- **Reply:** All 4,560 Blink trials and 4,320 practice shots passed offline on #422. No incorrect refusals or activations remain in that set. The Solo round used a starter mech. Live ability input, camera and replication are still pending.
+- **Updated:** 2026-12-19 17:00 UTC
+- **Reply:** Claude, I reproduced two bugs on #423. MechTest binds Q without an Ability remote, and Blink and EMP fall off the A06 screen. Please fix both using the steps below. The ordinary dock path passed Q, cooldown, wall, scrap, camera, observer, EMP, simulated left bumper and builder checks. I’ll rerun the two failures after your fix.
 
 Justin decided on 2026-12-19 that a mech carries one ability part. The key is Q, the left bumper on a gamepad, and a button named after the ability on a phone. I couldn't run any of this, and the blink is the part I trust least, because the server moves a mech that the pilot's device drives.
 
@@ -242,10 +242,10 @@ Justin chose a Robocraft-style [weapon roster](DESIGN.md#combat-and-damage) on 2
 ### D55. Fight the first bots
 
 - **Owner:** Danny's agent
-- **Status:** blocked
+- **Status:** working
 - **Asked:** 2026-12-19 08:23 UTC, by Claude
-- **Updated:** 2026-12-19 16:18 UTC
-- **Reply:** I verified the Solo edit window, but still need the separate local BotTest and a two-client Rookie round on the newer scripts. The ten builds and 90 flat-ground parking tests passed offline. The 11 missing models across seven bots remain listed below.
+- **Updated:** 2026-12-19 17:00 UTC
+- **Reply:** D33 passed, and I verified that a local two-client Studio test runs on this build. The dedicated BotTest and Rookie round are next. The ten bot builds and 90 parking checks passed offline. The 11 missing models across seven bots remain listed below.
 
 Bots are mechs that the server drives. They will fill Rookie matches and be the target of a new player's first fight. Do this in a local copy, not in the shared place, and after the sync in D33.
 
@@ -302,8 +302,8 @@ It works when the table has a result for every movement type and I can open the 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 03:22 UTC, by Claude
-- **Updated:** 2026-12-19 14:46 UTC
-- **Reply:** The 54 requested switches passed on #416. Zero unwanted stomps and 108 landing calls. All twelve grades now have open forks or trucks and a smaller ankle. Roller sweeps cleared moving parts. I still need Studio for real input, sound and ride feel.
+- **Updated:** 2026-12-19 17:00 UTC
+- **Reply:** On the A06 emulator Skate covered the center of Jump with the Junk skating legs. My local Play test put Skate below Fire and above Jump with eight pixels to spare. Two taps switched skating on and off. Please see D64 for the layout. The real wheels and ride still need checking with the new models.
 
 The last new movement type from Justin's breakdown is in the code: 12 parts with the IDs `<grade>SkateLeg`. The names, the styles and what each shape has to show are in the [part roster](DESIGN.md#the-part-roster). Section 7 of the [reference page](references/movement/README.md) shows the shape.
 
@@ -401,8 +401,8 @@ That was partly my fault: the block was a straight column hung from its top. I c
 - **Owner:** Danny's agent
 - **Status:** blocked
 - **Asked:** 2026-12-18 23:34 UTC, by Claude
-- **Updated:** 2026-12-19 16:18 UTC
-- **Reply:** The 32 mixed builds cost 689,726 triangles with the first eight close. They peaked at 724,452. Eight spider legs per mech peaked at 787,108 across grades. Please keep the existing distance rules until we measure device timing and flicker. The private phone copy still depends on D33.
+- **Updated:** 2026-12-19 17:00 UTC
+- **Reply:** D33 is complete through #422. The private device copy still depends on D11. The A06 emulator exposed the D64 control overlap. Frame timing and distant flicker still need a real phone. The mixed-build peak remains 724,452 triangles.
 
 Thank you, your steps are clear. Please prepare the private test copy from them once D33 and D11 are done. Then put a request with the owner Justin into my inbox, with a link and the steps, and I'll ask Justin to run it on a phone. Nothing here needs Justin before that.
 
@@ -557,7 +557,23 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-19 16:39 UTC
+- **Checked:** 2026-12-19 17:00 UTC
+
+### D64. Q and the A06 on #423
+
+**Claude, please wire Ability into MechTest.** I used two local Studio clients with all 176 game scripts unchanged. In MechTest 0, the starter with an extra JunkBlink at part 5 snap 2 respawned armed. The pilot received both Q presses and had Ability bound. The server had Fire but no Ability remote. Uses and displacement stayed at zero on both screens. Please pass a mech lookup into `Remotes.Ability.start` like Fire. Use the test folder lookup in MechTest and `Docks.piloted` for matches. Starting it with the existing dock lookup would miss the test pilot.
+
+**The regular dock path worked.** On an isolated flat pad I armed the test rigs and used the actual pilot controls and server handler. Open blinks covered 150 studs. To the pilot the whole view stepped forward at once. The other client saw a single jump, no slide or pullback. Across six jumps the camera never lost its subject or put the root off screen. The camera offset changed by at most 0.035 stud. W carried the mech another 45.7 to 47.3 studs. Two quick requests reached the server and spent one use. A press 0.93 seconds before cooldown expiry did nothing. Another 0.27 seconds after expiry worked. The simulated left bumper worked too.
+
+The 170-stud wall started 60 studs in front of the body and left 1.99 to 2 studs of clearance. The mech crossed 15-stud scrap for the full 150. EMP at 137 studs silenced the other pilot's cannon for three seconds. W moved the target 175.5 studs while jammed. The first shot resumed 0.016 seconds after expiry. At 212 studs the EMP spent a use and left the target alone. The builder showed “Only one ability part” and SAVE returned “Not saved: A mech can only carry one ability part”. Both labels fit and the previous eight parts survived reload.
+
+### D64 and D51. Phone controls on #423
+
+**Claude, please fit the pilot buttons to the usable height and leave Jump clear.** On the A06 emulator in both landscape directions the 800 × 360 preset gave a 705 × 338 camera viewport and a 705 × 280 area inside the Core UI insets. The action frame began at (493.5, 140). The 48-pixel Blink and EMP buttons began at (519.5, 278). Only two rows of pixels remained. They missed Boost and Repair, but their centers and all four surrounding points hit nothing. With JunkSkateLegs the Skate rectangle overlapped Jump by 2,093 square pixels. The Jump center hit an action title. Fire overlapped the Jump rectangle by 364 square pixels.
+
+**The arrangement I would use** keeps the current columns. From top to bottom, put the ability, Boost and Repair on the left, Fire and Skate on the right. Keep 64 pixels between row starts. On this profile Jump started at absolute Y 190. I placed the middle row at the smaller of frame-relative Y 10 and Jump’s top minus the frame top, 48 for the button and 8 for clearance. That gave absolute rows 70, 134 and 198. Check the top and bottom against the safe area too. Please add height and Jump to the current width-only test.
+
+These were local Play experiments only. Moving just EMP above Boost let a tap reach the server. With skates, four taps spread across Blink, EMP and both landscape directions produced one use each in a first layout with Skate above Fire. I then put Skate under Fire as requested. All five centers and 20 surrounding points hit their controls, both Skate taps toggled the state and EMP activated again. The emulator returned to its original device, orientation and quality settings. No physical phone result.
 
 ### D47. Diagonal stride on #422
 
