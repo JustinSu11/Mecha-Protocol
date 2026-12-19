@@ -45,4 +45,7 @@ table.insert(doubled, { id = "JunkBlink", parent = 1, snap = 1 })
 table.insert(doubled, { id = "JunkEmp", parent = 1, snap = 2 })
 local parts = BuildSummary.of(doubled, {}).checks[5]
 assert(parts.name == "Parts" and not parts.ok and parts.text == "Only one ability part")
+-- The countdown never says 0 while there is still something to wait for.
+assert(Ability.left(nil, 5) == 0 and Ability.left(4, 5) == 0 and Ability.left(5, 5) == 0)
+assert(Ability.left(5.01, 5) == 1 and Ability.left(17, 5) == 12)
 print("ok: one ability part per mech, blinks stop at walls and an EMP can't jam for good")

@@ -110,7 +110,7 @@ local function bindAbility(mech: Model)
 		end
 		return Enum.ContextActionResult.Sink
 	end, true, Enum.KeyCode.Q, Enum.KeyCode.ButtonL1)
-	ContextActionService:SetTitle("Ability", if ability.name == "Blink" then "Blink" else "EMP")
+	ContextActionService:SetTitle("Ability", Ability.LABELS[ability.name])
 	TouchButtons.arrange()
 end
 

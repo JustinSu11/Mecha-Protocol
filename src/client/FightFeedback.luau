@@ -1,11 +1,13 @@
 --!strict
 -- What a fight feels like on the screen: marks around the crosshair and a count of the damage when the player's hits
--- land, what their repair beam does, a red flash at the edges when their mech is hit, and a slow red pulse while it is
--- close to exploding.
+-- land, what their repair beam does, that an EMP jammed their weapons, a red flash at the edges when their mech is hit,
+-- and a slow red pulse while it is close to exploding.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local FightFeel = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("FightFeel"))
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Ability = require(Shared:WaitForChild("Ability"))
+local FightFeel = require(Shared:WaitForChild("FightFeel"))
 local Menders = require(script.Parent:WaitForChild("Menders"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
@@ -83,15 +85,14 @@ function FightFeedback.start()
 	count.TextStrokeTransparency = 0
 	count.TextWrapped = false
 	count.Visible = false
-	local mending = Ui.label(gui, "", 16, Ui.fonts.number)
-	mending.AnchorPoint = Vector2.new(0.5, 0)
-	mending.Size = UDim2.fromOffset(180, 20)
-	mending.TextColor3 = Ui.colors.good
-	mending.TextStrokeColor3 = Ui.colors.ink
-	mending.TextStrokeTransparency = 0
-	mending.TextXAlignment = Enum.TextXAlignment.Center
-	mending.TextWrapped = false
-	mending.Visible = false
+	local status = Ui.label(gui, "", 16, Ui.fonts.number)
+	status.AnchorPoint = Vector2.new(0.5, 0)
+	status.Size = UDim2.fromOffset(180, 20)
+	status.TextStrokeColor3 = Ui.colors.ink
+	status.TextStrokeTransparency = 0
+	status.TextXAlignment = Enum.TextXAlignment.Center
+	status.TextWrapped = false
+	status.Visible = false
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
 	local watched: Instance? = nil
@@ -129,15 +130,19 @@ function FightFeedback.start()
 		marks.Visible = spot ~= nil and now < markUntil
 		count.Visible = spot ~= nil and counted > 0
 		local squadmate = mech and Menders.target(mech)
-		mending.Visible = spot ~= nil and squadmate ~= nil
+		-- Guns that don't fire matter more than what the beam did a moment ago.
+		local jammed = Ability.left(number(mech, "JammedUntil", 0), workspace:GetServerTimeNow())
+		status.Visible = spot ~= nil and (jammed > 0 or squadmate ~= nil)
+		status.TextColor3 = if jammed > 0 then Ui.colors.bad else Ui.colors.good
 		if spot then
 			marks.Position = UDim2.fromOffset(spot.X, spot.Y)
 			count.Position = UDim2.fromOffset(spot.X + 24, spot.Y - 30)
 			count.Text = `+{counted}`
-			mending.Position = UDim2.fromOffset(spot.X, spot.Y + 34)
+			status.Position = UDim2.fromOffset(spot.X, spot.Y + 34)
 			local rebuilding = squadmate and squadmate:GetAttribute("Rebuilding")
-			mending.Text = if typeof(rebuilding) == "number"
-				then `Rebuilding {math.round(rebuilding * 100)}%`
+			status.Text = if jammed > 0
+				then `Weapons jammed, {jammed} s`
+				elseif typeof(rebuilding) == "number" then `Rebuilding {math.round(rebuilding * 100)}%`
 				else "Repairing"
 		end
 	end)
