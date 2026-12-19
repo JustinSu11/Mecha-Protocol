@@ -89,6 +89,10 @@ local function turn(block: BasePart, target: Vector3?, blend: number, lunge: num
 	local goal = CFrame.identity
 	if target then
 		local toward = block.CFrame:PointToObjectSpace(target)
+		local reach = block:GetAttribute("Reach")
+		if typeof(reach) == "number" then
+			toward = Barrel.shown(toward, reach)
+		end
 		local up = if math.abs(toward.Unit.Y) > 0.99 then Vector3.xAxis else Vector3.yAxis
 		goal = CFrame.lookAlong(Vector3.zero, toward, up)
 	end

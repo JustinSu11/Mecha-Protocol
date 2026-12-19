@@ -151,4 +151,21 @@ assert(off(Barrel.middle(at, { fan[7], fan[8] }, 6, aimAt)) < 0.1, "The last pel
 -- The shot can get here before the new aim does.
 local old = Vector3.new(-300, 40, -290)
 assert(off(Barrel.middle(at, fan, 6, old)) < 0.1 and off(Barrel.middle(at, fan, 6)) < 0.1)
+-- A gun never shows more than it can reach, and turns to the side that the target is on.
+local function angles(seen): (number, number)
+	local ahead = math.deg(math.acos(math.clamp(-seen.Unit.Z, -1, 1)))
+	return ahead, math.deg(math.atan2(seen.Y, seen.X))
+end
+for _, reach in { 45, 90, 135 } do
+	for _, ahead in { 0, 10, 44.9, 47.22, 89, 100, 134, 170 } do
+		for _, around in { -120, 0, 30, 90 } do
+			local tilt, turn = math.rad(ahead), math.rad(around)
+			local seen = Vector3.new(math.sin(tilt) * math.cos(turn), math.sin(tilt) * math.sin(turn), -math.cos(tilt))
+			local shown, side = angles(Barrel.shown(seen * 300, reach))
+			assert(math.abs(shown - math.min(ahead, reach)) < 0.05, `{ahead} shows as {shown} with a reach of {reach}`)
+			assert(ahead == 0 or math.abs(side - around) < 0.05, "The gun turns to the wrong side")
+		end
+	end
+end
+assert(math.abs(angles(Barrel.shown(Vector3.zAxis, 45)) - 45) < 0.05)
 print("ok: tracers are whole, show up on slow devices and go away, and scatterguns point along their aim")
