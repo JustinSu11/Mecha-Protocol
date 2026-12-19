@@ -22,8 +22,11 @@ export type View = {
 	isRepairing: boolean,
 }
 
--- How far the marker stays from the edges of the screen, in pixels.
-local MARGIN = 40
+-- How far the middle of the marker stays from the edges of the screen and from the prompt, in pixels.
+local MARGIN, PROMPT_GAP = 40, 20
+
+-- The part of the screen that the prompt and its button take up, from the top down to `bottom`.
+export type Covered = { left: number, right: number, bottom: number }
 
 -- The step after looking at the facts. Nothing once it is all done.
 function FirstFight.next(stage: Stage, facts: Facts): Stage?
@@ -50,38 +53,58 @@ local function pick(input: Input, keys: string, touch: string, gamepad: string):
 	return if input == "Keys" then keys elseif input == "Touch" then touch else gamepad
 end
 
+-- Phones have little room, so what they show is shorter.
 function FirstFight.prompt(stage: Stage, view: View): string
 	local input = view.input
+	local isTouch = input == "Touch"
 	if stage == "Crate" then
-		return if view.isPiloting
-			then `{pick(input, "Press X", "Tap Leave mech", "Press Y")} to go open your free Rustbox`
-			else "Open your free Rustbox: Shop, then Crates"
+		if view.isPiloting then
+			return if isTouch
+				then "Tap Leave mech for your Rustbox"
+				else `Press {pick(input, "X", "", "Y")} to go open your free Rustbox`
+		end
+		return if isTouch then "Free Rustbox: Shop, then Crates" else "Open your free Rustbox: Shop, then Crates"
 	elseif not view.isPiloting then
 		return "Get in your mech at the rig"
 	elseif stage == "Walk" then
-		return `Walk to the marker with {pick(input, "W A S D", "your left thumb", "the left stick")}`
+		return if isTouch
+			then "Left thumb to move"
+			else `Walk to the marker with {pick(input, "W A S D", "", "the left stick")}`
 	elseif stage == "Aim" then
 		return if view.hasAimed
 			then pick(input, "Hold the left mouse button to fire", "Hold Fire", "Hold RT to fire")
+			elseif isTouch then "Aim at the red mech"
 			else "Put your crosshair on the red mech"
 	elseif stage == "Break" then
-		return "Shoot its parts off until it explodes"
+		return if isTouch then "Shoot it until it explodes" else "Shoot its parts off until it explodes"
 	elseif stage == "Repair" then
 		return if view.isRepairing
 			then "Repairing, stay still"
-			else `Stand still and {pick(input, "press R", "tap Repair", "press X")} to repair`
+			elseif isTouch then "Stand still and tap Repair"
+			else `Stand still and {pick(input, "press R", "", "press X")} to repair`
 	end
-	return "Walk into an airlock for a real match"
+	return if isTouch then "Walk into an airlock" else "Walk into an airlock for a real match"
 end
 
 -- Where the marker goes for a spot that the camera sees at `x` and `y`, in pixels. A negative `depth` is behind it.
--- A spot outside the screen puts the marker at the edge on the side to turn to.
-function FirstFight.markerAt(x: number, y: number, depth: number, width: number, height: number): (number, number)
+-- A spot outside the screen puts the marker at the edge on the side to turn to. Under the prompt it moves down.
+function FirstFight.markerAt(
+	x: number,
+	y: number,
+	depth: number,
+	width: number,
+	height: number,
+	covered: Covered?
+): (number, number)
 	if depth < 0 then
 		-- What is behind the camera comes out mirrored.
 		return if x > width / 2 then MARGIN else width - MARGIN, height / 2
 	end
-	return math.clamp(x, MARGIN, width - MARGIN), math.clamp(y, MARGIN, height - MARGIN)
+	local left, top = math.clamp(x, MARGIN, width - MARGIN), math.clamp(y, MARGIN, height - MARGIN)
+	if covered and left > covered.left - PROMPT_GAP and left < covered.right + PROMPT_GAP then
+		top = math.max(top, covered.bottom + PROMPT_GAP)
+	end
+	return left, top
 end
 
 return FirstFight

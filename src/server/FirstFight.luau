@@ -14,6 +14,7 @@ local MechAssembly = require(script.Parent.MechAssembly)
 local MechHealth = require(script.Parent.MechHealth)
 local PlayerData = require(script.Parent.PlayerData)
 local Practice = require(script.Parent.Practice)
+local PracticeRoute = require(script.Parent.PracticeRoute)
 local Scavenging = require(script.Parent.Scavenging)
 
 local FirstFight = {}
@@ -21,6 +22,8 @@ local FirstFight = {}
 type Visit = {
 	stage: Steps.Stage,
 	target: Model?,
+	-- The practice arena with the target in it.
+	zone: BasePart?,
 	isDestroyed: boolean,
 	-- How many Rustboxes they had right after getting the free one.
 	rustboxes: number,
@@ -88,7 +91,7 @@ local function addTarget(player: Player, visit: Visit, home: Vector3)
 		local own = Docks.piloted(player)
 		return if own and own:GetAttribute("Practice") == arena then { own } else {}
 	end, true)
-	visit.target = mech
+	visit.target, visit.zone = mech, zone
 end
 
 -- The nearest airlock without another player's mech in it.
@@ -165,13 +168,25 @@ local function step(yard: Model, player: Player, visit: Visit): boolean
 	if Steps.isFight(stage) and Docks.isDocked(player) and character ~= visit.seated and Docks.board(player) then
 		visit.seated = character
 	end
+	mech = Docks.piloted(player)
+	local isDocked = Docks.isDocked(player)
+	if Steps.isFight(stage) and not mech and (not isDocked or character ~= visit.seated) then
+		-- They are about to be plugged in, or their mech just exploded. There is nothing for them to do.
+		show(player, nil, nil)
+		return true
+	end
+	player:SetAttribute("GuideOnFoot", isDocked)
 	local at: Vector3? = nil
 	if mech and stage == "Repair" then
 		Scavenging.lend(mech, REPAIR_SCRAP)
 	elseif mech and stage == "Airlock" then
 		at = nearestAirlock(yard, player, mech:GetPivot().Position)
 	elseif mech and target and Steps.isFight(stage) then
-		at = target:GetPivot().Position
+		local zone = visit.zone
+		if zone and stage == "Walk" then
+			at = PracticeRoute.next(mech:GetPivot().Position, zone.CFrame, yard:GetPivot().Position)
+		end
+		at = at or target:GetPivot().Position
 	end
 	show(player, stage, at)
 	return true
@@ -190,7 +205,7 @@ local function run(yard: Model, player: Player)
 	if not home or not player.Parent then
 		return
 	end
-	local visit: Visit = { stage = "Walk", target = nil, isDestroyed = false, rustboxes = 0, seated = nil }
+	local visit: Visit = { stage = "Walk", target = nil, zone = nil, isDestroyed = false, rustboxes = 0, seated = nil }
 	visits[player] = visit
 	addTarget(player, visit, home)
 	while player.Parent and visits[player] == visit and step(yard, player, visit) do

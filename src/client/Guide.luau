@@ -11,12 +11,14 @@ local Ui = require(script.Parent:WaitForChild("Ui"))
 
 local Guide = {}
 
--- The marker's size in pixels, and how far above the spot it floats, in studs.
-local SIZE, ABOVE = 22, 70
+-- The marker's size in pixels, and how far above the spot it floats, in studs. It is lower over the corners of the way,
+-- which are close.
+local SIZE, ABOVE, ABOVE_CORNER = 22, 70, 40
 -- The crosshair is on the target when it points this close to the target's middle, in studs.
 local ON_TARGET = 70
 
 local hasAimed = false
+local covered: FirstFight.Covered? = nil
 
 local function readStage(): FirstFight.Stage?
 	local stage = Players.LocalPlayer:GetAttribute("Guide")
@@ -55,7 +57,6 @@ function Guide.read(): (FirstFight.Stage?, string)
 	end
 	local id = Players.LocalPlayer.UserId
 	local own, target = findMech(tostring(id)), findMech(`Target{id}`)
-	local isPiloting = own ~= nil and own:GetAttribute("Piloted") == true
 	if stage ~= "Aim" then
 		hasAimed = false
 	elseif own and target and not hasAimed then
@@ -65,10 +66,16 @@ function Guide.read(): (FirstFight.Stage?, string)
 	return stage,
 		FirstFight.prompt(stage, {
 			input = readInput(),
-			isPiloting = isPiloting,
+			-- From the server, because the mech itself can get here a moment later.
+			isPiloting = Players.LocalPlayer:GetAttribute("GuideOnFoot") ~= true,
 			hasAimed = hasAimed,
 			isRepairing = own ~= nil and own:GetAttribute("Repairing") == true,
 		})
+end
+
+-- The HUD says which part of the screen the prompt takes up, so the marker stays out of it.
+function Guide.keepClear(area: FirstFight.Covered?)
+	covered = area
 end
 
 function Guide.skip()
@@ -82,7 +89,6 @@ function Guide.start()
 	local player = Players.LocalPlayer
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "GuideMarker"
-	gui.IgnoreGuiInset = true
 	gui.ResetOnSpawn = false
 	local marker = Instance.new("Frame")
 	marker.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -100,9 +106,10 @@ function Guide.start()
 			marker.Visible = false
 			return
 		end
-		local seen = camera:WorldToViewportPoint(at + Vector3.yAxis * ABOVE)
-		local screen = camera.ViewportSize
-		local x, y = FirstFight.markerAt(seen.X, seen.Y, seen.Z, screen.X, screen.Y)
+		local above = if player:GetAttribute("Guide") == "Walk" then ABOVE_CORNER else ABOVE
+		-- Both leave out the bar at the top of the screen.
+		local seen, screen = camera:WorldToScreenPoint(at + Vector3.yAxis * above), gui.AbsoluteSize
+		local x, y = FirstFight.markerAt(seen.X, seen.Y, seen.Z, screen.X, screen.Y, covered)
 		marker.Position = UDim2.fromOffset(x, y)
 		marker.Visible = true
 	end)

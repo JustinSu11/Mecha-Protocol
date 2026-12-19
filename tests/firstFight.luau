@@ -17,7 +17,8 @@ for _, stage in stages do
 		for _, isPiloting in { true, false } do
 			local view = { input = input, isPiloting = isPiloting, hasAimed = true, isRepairing = false }
 			local text = Steps.prompt(stage, view)
-			assert(#text > 0 and #text <= 52 and not string.find(text, "\n"), `Too long: {text}`)
+			local most = if input == "Touch" then 31 else 52
+			assert(#text > 0 and #text <= most and not string.find(text, "\n"), `Too long: {text}`)
 		end
 	end
 end
@@ -36,6 +37,13 @@ local function marker(x: number, y: number, depth: number): string
 end
 assert(marker(300, 200, 50) == "300 200" and marker(-900, 200, 50) == "40 200" and marker(1400, 700, 50) == "960 560")
 assert(marker(300, 200, -50) == "960 300" and marker(800, 200, -50) == "40 300", "Behind the camera it is mirrored")
+
+-- A phone on its side: the marker keeps out from under the prompt and its button.
+local covered = { left = 240, right = 460, bottom = 77 }
+local across, down = Steps.markerAt(350, -300, 50, 705, 280, covered)
+assert(across == 350 and down == 97, "The marker covers the prompt")
+across, down = Steps.markerAt(600, -300, 50, 705, 280, covered)
+assert(across == 600 and down == 40)
 
 local function newThing(name: string, at: any): any
 	local attributes: { [string]: any } = {}
@@ -78,6 +86,11 @@ local function newAirlock(x: number): any
 	return holder({ Platform = platform })
 end
 local yard = holder({ HangarRing = holder({ Airlocks = holder({ near = newAirlock(100), far = newAirlock(900) }) }) })
+function yard.GetPivot()
+	return CFrame.identity
+end
+-- What the stand-in route says comes next.
+local corner: any = Vector3.new(1, 2, 3)
 local zone =
 	{ CFrame = CFrame.new(0, 100, -600), Position = Vector3.new(0, 100, -600), Size = Vector3.new(800, 200, 700) }
 
@@ -136,7 +149,7 @@ local function play(save: any): World
 		Docks = {
 			piloted = pilotedBy,
 			isDocked = function()
-				return world.docked
+				return world.docked and not world.isDead
 			end,
 			board = function()
 				world.docked = false
@@ -182,6 +195,11 @@ local function play(save: any): World
 		Practice = {
 			nearest = function()
 				return zone, "Practice02"
+			end,
+		},
+		PracticeRoute = {
+			next = function()
+				return corner
 			end,
 		},
 		Scavenging = {
@@ -280,7 +298,10 @@ local target = world.targets[1]
 assert(#world.targets == 1 and target.Name == "Target7" and target:GetAttribute("Armed") == true)
 assert((target.at - zone.Position).Magnitude > 110, "The target stands in the scrap")
 assert(#target.enemies() == 0, "The target shoots someone who isn't there yet")
-assert(world.tick() and world.player:GetAttribute("GuideAt") ~= nil, "Nothing shows where to walk")
+assert(world.tick() and world.player:GetAttribute("GuideAt") == corner, "The marker doesn't lead around the walls")
+corner = nil
+assert(world.tick() and world.player:GetAttribute("GuideAt") == target.at)
+corner = Vector3.new(1, 2, 3)
 world.mech:SetAttribute("Practice", "Practice02")
 assert(world.tick() and world.guide() == "Aim" and #target.enemies() == 1)
 world.hit = true
@@ -288,10 +309,15 @@ assert(world.tick() and world.guide() == "Break")
 -- Leaving the mech shows the way back, without putting them in again.
 world.docked = true
 assert(world.tick() and world.guide() == "Walk" and world.boards == 1 and world.docked)
-assert(world.player:GetAttribute("GuideAt") == nil)
+assert(world.player:GetAttribute("GuideAt") == nil and world.player:GetAttribute("GuideOnFoot"))
+-- Between the explosion and waking up there is nothing to do, so nothing tells them to get in.
+world.isDead = true
+assert(world.tick() and world.guide() == nil, "It tells a dead pilot to get in their mech")
+world.isDead = false
 -- Waking up as a new clone does.
 world.player.Character = "body 2"
-assert(world.tick() and world.boards == 2)
+assert(world.tick() and world.boards == 2 and world.guide() == "Walk")
+assert(not world.player:GetAttribute("GuideOnFoot"))
 -- A match in between hides it.
 world.mech:SetAttribute("InMatch", true)
 assert(world.tick() and world.guide() == nil)

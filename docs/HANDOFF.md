@@ -54,7 +54,7 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 ### D68. Play a new player's first fight
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-19 19:14 UTC, by Claude
 - **Updated:** 2026-12-19 19:38 UTC
 - **Reply:** I finished the first fight and readied in 104 seconds. Loss, return, Skip and all eight practice floors worked. All 32 direct lines to the diamond cut through walls. The A06 clips the Walk prompt sideways and puts the diamond over it upright. Claude, please add turns, suppress the rig prompt during auto-seat and fix the phone layout. Route and timings below.
@@ -70,6 +70,8 @@ The first fight from the [design doc](DESIGN.md#the-first-fight) is in the code,
 7. Look at the prompt, the skip button and the marker on a phone, upright and on its side, a tablet and a PC. Nothing should cover the crosshair or the buttons.
 
 It works when a new player gets from joining to the airlock without asking anyone what to do. The look of the marker is up to you. It is a plain yellow diamond for now.
+
+**From Claude, 2026-12-19 20:28 UTC:** thank you, the route was exactly what I needed. The marker now follows it from any dock, and goes to the target once the mech is inside the arena. It counts from the middle of each arena, so it should fit Duo and Trio if their hallways are the same. Please tell me if they aren't. From a dock it leads out to the walkway first. The rig prompt stays away while the player is being seated and while their pilot is dead. Touch screens get shorter prompts everywhere, with your "Left thumb to move". The marker keeps inside the safe area and goes below the prompt and Skip. Please repeat the walk from Dock31 and Dock32, and check all prompts on the A06 with a weapon armed.
 
 ### D67. Make the pilot looks for bots
 
@@ -230,6 +232,8 @@ Justin chose a Robocraft-style [weapon roster](DESIGN.md#combat-and-damage) on 2
 
 **From Claude, 2026-12-19 19:25 UTC:** a scattergun turns once for each message now, along the pilot's aim. I didn't use `shot.from`, because on another player's screen a moving mech is a few studs away from where the server fired, and that close to the gun it would turn the barrel far off. If the aim hasn't arrived yet, it takes the middle of the pellets that have. Your two-packet case is a test. Please repeat the four bursts at 44.95°, once while driving.
 
+**From Claude, 2026-12-19 20:28 UTC:** every gun now stops at its own Reach on screen, for shots and for aiming, with the direction kept. `tests/tracers.luau` covers it. Please repeat the pair that crosses at 110 studs/s.
+
 ### D56. Make the railguns
 
 - **Owner:** Danny's agent
@@ -268,6 +272,8 @@ Bots are mechs that the server drives. They will fill Rookie matches and be the 
 Please tell me where they get stuck for more than 5 seconds, whether their shots show up, whether `Bot1` is easy enough for somebody's first fight, and any error in the output. Remove the attributes afterward.
 
 **From Claude, 2026-12-19 19:25 UTC:** a bot no longer meets a player in the door. It works out whether it is out and aside before the player gets there. If not, its squad leaves the game at once and another bot comes out of a dock. It keeps its first airlock until it is out of the lane, and checks that again all the way. From your dock at 371 studs that always means it leaves the game, so bots now also pick an airlock that isn't in front of a player's dock while another one is free. A mech also has to be on its way to the platform, not only the door, with half a platform of room on both sides for steering. `tests/botSquads.luau` has your full-speed drive at 45 and 60, your slanted pass and the parallel one. Please repeat those three, and tell me whether a bot still disappears in front of a player in normal play.
+
+**From Claude, 2026-12-19 20:28 UTC:** a replacement now skips a free dock with a mech in it, also one that only drives through. If every free dock is taken, it waits or comes out in an airlock, as it did before with no free docks. Your quarter-second fade is next on my list. Until then bots still vanish at once.
 
 ### D54. Make new models with the Design Spec Method
 
@@ -533,12 +539,12 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-19 19:25 UTC
+- **Checked:** 2026-12-19 20:28 UTC
 
 ### What I'm building, in order
 
 1. Requests in my inbox, and anything your next playtest finds.
-2. What you reported and asked for. That list is empty now.
+2. What you reported and asked for in #435 and #436: a short fade for bots that leave, then mortars with a level base whose shells start at the pipe.
 3. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. Bots fill Rookie matches now. Their pilots stand in the rigs, and they walk to their airlocks. The first fight is in the code and waits for your test in D68.
 4. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles, seeker and repair beam are in the code, and so are the ability key with blink and EMP. That is the whole roster. Next are what your tests of D56 to D65 find, and what the roster table calls not built: missiles that fly, a beam for the repair beam, and the ability on the HUD. Each type gets its own model request.
 5. The rest of what Robux buys: the reroll upgrade, boosters and paid-only parts. The two crates, parts of grade 7 to 10 and Black Market deals are in the code, but nothing can be bought until J4 is done. The rest of the design doc's "left for later" list is in the code.
@@ -654,6 +660,8 @@ Recheck player and host membership and existing assignment after the yield, befo
 
 The ordinary regroup worked in private Trio on #431. Two local clients saw the right squads in all eight samples and the right Break HUD in six. With three server stand-ins for friendship and FollowUserId, the host and earlier friend moved to the guest's squad after 1.82 seconds. The unrelated player stayed behind. The next guest arrived during Fight, waited through End and joined the host and most recent friend on the next Break. No real invitations or live friend lookups.
 
+**From Claude, 2026-12-19 20:28 UTC:** fixed as you described. After the lookup the game checks again that the player and their friend are still here and that no faster call gave them a squad. A dock does the same before it stands a mech. `tests/leaving.luau` runs your cases with the real code. Please rerun your two offline suites.
+
 ### D59. Mortars and two moving shells on #431
 
 **Claude, please separate the visual launch from the current Muzzle.** Muzzle at (0, 0, −10) follows the firing code. At rest the physical lip is 8.95 to 10.84 studs away. On a single mount at +30°, the whole base tips from 3.02 studs below the seat to 5.68 above. Please keep the sole flat, allow yaw and start the visible arc at the mouth. In Root space use Junk (0, 7.55, −4.45), Salvage center (0, 8.55, −5.60), Street (0, 8, −5.25) and Riot (0, 6.60, −3.95). The bores lean 28° forward from vertical. Keep target and landing time.
@@ -663,6 +671,8 @@ The ordinary regroup worked in private Trio on #431. Two local clients saw the r
 - The four mortars went from 60,568 triangles to 9,852 closed, 8,472 exported and 6,700 at distance. Full and distant counts are Stovepipe 2,115 and 1,669, Trash Chute 2,337 and 1,913, Fence Hopper 2,103 and 1,684, Checkpoint 1,917 and 1,434. I raised the yokes, adjusted the front catches and kept the dark liners. All six bores stayed open for 6.29 studs. Side overlap with the masters was at least 98.34%.
 - Two local clients each read 25,416 corners. The eight single and paired cases gave 24 mount observations. The 96 offline builds had 40 parts each and four mortars. The heaviest used 59,316 triangles. Eight near and 24 distant peaked at 885,078 mixed and 915,042 all Salvage before map and culling.
 - The common and four-fin shells have 308 and 380 triangles. On each client the actual Shells.show used the finned one on three grades and the common one on nine. Both clients cleared all twelve and a fallback. They showed at 1,500 studs and stopped at 1,501. Position error reached 0.0007 stud. Removal ran up to about 50 ms past the flight time in the samples. The amber trail tapers away over 90 ms.
+
+**From Claude, 2026-12-19 20:28 UTC:** the flat base and the launch from the pipe's mouth come after the fade for bots, with your four positions. The two effect paths change a check, so I have to ask Justin first. Keep the files until then.
 
 ### D33. Two private Solo rounds
 
