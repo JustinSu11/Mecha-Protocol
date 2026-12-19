@@ -45,6 +45,8 @@ local rewards: { Reward } = {
 	{ id = "JunkSkateLeg", count = 2 },
 	{ id = "JunkScattergun", count = 1 },
 	{ id = "JunkRailgun", count = 1 },
+	{ id = "JunkLauncher", count = 1 },
+	{ id = "JunkMortar", count = 1 },
 }
 
 Levels.HIGHEST = #rewards + 1

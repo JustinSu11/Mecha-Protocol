@@ -6,6 +6,7 @@ local Charge = require(ReplicatedStorage.Shared.Charge)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local Passives = require(ReplicatedStorage.Shared.Passives)
 local Reload = require(ReplicatedStorage.Shared.Reload)
+local Splash = require(ReplicatedStorage.Shared.Splash)
 local MechHealth = require(script.Parent.MechHealth)
 local Practice = require(script.Parent.Practice)
 
@@ -30,6 +31,42 @@ local function scatter(ray: Vector3, degrees: number): Vector3
 		* CFrame.Angles(0, 0, spreader:NextNumber() * 2 * math.pi)
 		* CFrame.Angles(off, 0, 0)
 	return turned.LookVector * ray.Magnitude
+end
+
+-- Damages every part of other mechs within `radius` of where a shot landed, less toward the edge.
+local function burst(mech: Model, at: Vector3, radius: number, damage: number)
+	-- The mech may have been destroyed while a lobbed shot was in the air.
+	if not mech.Parent then
+		return
+	end
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { mech }
+	for _, part in workspace:GetPartBoundsInRadius(at, radius, params) do
+		if part:GetAttribute("Index") then
+			-- Measured to the nearest point of the part's box, so a big part that was hit directly gets all of it.
+			local inside, half = part.CFrame:PointToObjectSpace(at), part.Size / 2
+			local nearest = Vector3.new(
+				math.clamp(inside.X, -half.X, half.X),
+				math.clamp(inside.Y, -half.Y, half.Y),
+				math.clamp(inside.Z, -half.Z, half.Z)
+			)
+			local share = Splash.share((inside - nearest).Magnitude, radius)
+			if share > 0 then
+				MechHealth.hit(part, damage * share, mech, "Shot")
+			end
+		end
+	end
+end
+
+-- A lobbed shot comes down on `spot` from above, so it lands on whatever is over it: a roof, or a flying mech.
+local function land(mech: Model, spot: Vector3, radius: number, damage: number)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { mech }
+	local drop = Vector3.yAxis * Splash.DROP
+	local result = workspace:Raycast(spot + drop, -2 * drop, params)
+	burst(mech, if result then result.Position else spot, radius, damage)
 end
 
 local function readyAt(block: BasePart): number
@@ -156,10 +193,17 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 		for _ = 1, gun.pellets or 1 do
 			local path = if gun.spread then scatter(ray, gun.spread) else ray
 			local hit = if gun.pellets then workspace:Raycast(from, path, params) else result
-			table.insert(shots, { gun = block, from = muzzle, to = if hit then hit.Position else muzzle + path })
-			if hit then
+			local to = if hit then hit.Position else muzzle + path
+			if gun.lob and gun.splash then
+				-- It flies over whatever is in the way, to the aimed spot or as far as it reaches.
+				to = from + path.Unit * math.min(path.Magnitude, (target - from).Magnitude)
+				task.delay(gun.lob, land, mech, to, gun.splash, damage)
+			elseif gun.splash then
+				burst(mech, to, gun.splash, damage)
+			elseif hit then
 				MechHealth.hit(hit.Instance, damage, mech, if gun.punch then "Punch" else "Shot")
 			end
+			table.insert(shots, { gun = block, from = muzzle, to = to, lands = gun.lob })
 		end
 	end
 	if #shots > 0 then

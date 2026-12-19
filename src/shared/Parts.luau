@@ -13,6 +13,8 @@ export type Kind = "Cpu" | "Structure" | "Movement" | "Joint" | "Arm" | "Weapon"
 -- Damage for each shot, seconds between shots, and range in studs. A `punch` only swings when a mech is in range.
 -- With a `charge`, the trigger has to be held on a target for that many seconds before each shot.
 -- With `pellets`, every shot is that many hits of `damage` each, up to `spread` degrees off the aim.
+-- With a `splash`, a shot also damages every part within that many studs of where it lands.
+-- With a `lob`, it comes down on the aimed spot from above, that many seconds after it was fired.
 export type Gun = {
 	damage: number,
 	cooldown: number,
@@ -21,6 +23,8 @@ export type Gun = {
 	charge: number?,
 	pellets: number?,
 	spread: number?,
+	splash: number?,
+	lob: number?,
 }
 -- How a leg with wheels in its foot moves while it skates. The numbers mean the same as the ones it has for walking.
 export type Skate = { speed: number, hold: number, climb: number }
@@ -372,6 +376,30 @@ local list: { [string]: Part } = {
 		mount = "Left",
 		snaps = {},
 	},
+	JunkLauncher = {
+		name = "Paint Can",
+		kind = "Weapon",
+		grade = 1,
+		power = 100,
+		health = 200,
+		weight = 25,
+		size = { 14, 14, 28 },
+		gun = { damage = 50, cooldown = 2, range = 1500, splash = 30 },
+		mount = "Left",
+		snaps = {},
+	},
+	JunkMortar = {
+		name = "Stovepipe",
+		kind = "Weapon",
+		grade = 1,
+		power = 110,
+		health = 220,
+		weight = 35,
+		size = { 16, 20, 20 },
+		gun = { damage = 160, cooldown = 5, range = 2500, splash = 50, lob = 2 },
+		mount = "Bottom",
+		snaps = {},
+	},
 	JunkThruster = {
 		name = "Water Heater",
 		kind = "Utility",
@@ -453,6 +481,8 @@ local function improve(junk: Part, grade: number, name: string, style: Styles.St
 		-- A gun that charges fires as often as one that doesn't, because the charge is part of its reload.
 		gun.charge = sets.charge
 		gun.spread = sets.spread or gun.spread
+		gun.splash = sets.splash or gun.splash
+		gun.lob = sets.lob or gun.lob
 		gun.cooldown = gun.cooldown * (times.cooldown or 1) - (sets.charge or 0)
 		part.gun = gun
 	end

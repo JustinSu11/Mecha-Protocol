@@ -2,7 +2,7 @@
 
 Justin's words, 2026-12-19: "no pieces share the same effects otherwise it just looks cheap and like we didn't put thought into it".
 
-So each of the 156 parts of grades 7 to 12 has its own effect here, built from what the part is and what its name says. These are Claude's designs, to change when a better idea comes up while making the part. `tests/effects.luau` fails if a part is missing here or two parts have the same or nearly the same effect.
+So each of the 168 parts of grades 7 to 12 has its own effect here, built from what the part is and what its name says. These are Claude's designs, to change when a better idea comes up while making the part. `tests/effects.luau` fails if a part is missing here or two parts have the same or nearly the same effect.
 
 - **The glow** is part of the model: a mesh of its own, which no other part uses. It always shows, on every copy, also on phones.
 - **The movement** is the part's own `Wake` in `GradeEffects`. Only the best part of each mech shows it.
@@ -140,6 +140,28 @@ So each of the 156 parts of grades 7 to 12 has its own effect here, built from w
 | Bone Rain | Chalk-white teeth set around the muzzle rim, faintly lit | Bone dust trickles from between the teeth |
 | Thunderclap | Two cupped hands of pale gold around the bell muzzle | The hands pull apart and clap shut with a ring of air |
 | Zero Hour | A single unblinking red pilot lamp behind a cracked glass dome on the drum | The lamp dims almost to black, then flares so hard the dome rattles |
+
+## Splash launchers
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| Warlord's Welcome | A wreath of crimson banners painted in light around the tube | The banners flap as if in wind, though nothing else moves |
+| Eruptor | Lava-orange vents down both flanks of the cylinder | Each vent coughs a small smoke ring in turn |
+| Firebloom | Petal-shaped plates around the muzzle, glowing from pink at the root to yellow at the tip | The petals open wide and fold shut like a flower breathing |
+| Ashfall | A dull ember bed under a grate on top | Grey flakes rise from the grate and sink again around the tube |
+| Chorus of Suns | Five small golden suns in the chambers of the cylinder | The suns swell and shrink one after another, like voices taking turns |
+| Singularity Seed | One black bead in a glass shell, ringed by a hair-thin violet halo | Dust spirals inward toward the bead and never arrives |
+
+## Mortars
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| Tribute | Gold coins melted into the base plate, still glowing | A coin of light flips up out of each tube and falls back in |
+| Skyfall | The bore shows a patch of bright daytime sky | Tiny clouds drift up out of the bore and thin out |
+| Hailfire | Burning hailstones frozen inside a clear tube wall | Hailstones tumble down the wall and flare when they reach the base |
+| Sky Burial | A circle of pale feathers of light around the bore | Feathers rise straight up, slowly turning, and fade high above |
+| Hammer of Heaven | A white anvil mark on the base plate, with a hammer head hanging over the bore | The hammer head drops, rings the bore and lifts again |
+| Rain of Ruin | Thin red streaks running down every tube like rain on glass | The streaks pool at the base and seep away into dark cracks |
 
 ## Blades
 
@@ -314,3 +336,9 @@ So each of the 156 parts of grades 7 to 12 has its own effect here, built from w
 | Bone Rain | A handful of small white chips stuck in the surface, dusting off |
 | Thunderclap | Pale gold ripples across the surface, as from a slap |
 | Zero Hour | Every pellet hole stays dark for a breath, then all of them flare red together |
+| Ashfall | A grey bloom that settles as a thick layer of flakes |
+| Chorus of Suns | A golden ball that swells, hums and collapses to a spark |
+| Singularity Seed | Everything nearby leans toward one black point, then a violet snap outward |
+| Sky Burial | A column of pale feathers shoots up from the spot |
+| Hammer of Heaven | A white square stamp, as if struck flat, with a ringing halo |
+| Rain of Ruin | Many small red splashes around the spot, one after another |

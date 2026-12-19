@@ -248,6 +248,57 @@ local list: { [string]: Set } = {
 			},
 		},
 	},
+	Launcher = {
+		order = "ACBDDBACBDCA",
+		styles = {
+			{ name = "Launcher" },
+			{
+				name = "Wide burst",
+				gains = "The burst reaches 45 studs instead of 30",
+				pays = "20% less damage",
+				times = { damage = 0.8 },
+				sets = { splash = 45 },
+			},
+			{
+				name = "Rapid",
+				gains = "Fires every 1.2 seconds instead of 2",
+				pays = "35% less damage",
+				times = { cooldown = 0.6, damage = 0.65 },
+			},
+			{
+				name = "Long tube",
+				gains = "40% more range",
+				pays = "10% less damage",
+				times = { range = 1.4, damage = 0.9 },
+			},
+		},
+	},
+	Mortar = {
+		order = "ADCBBCDACABD",
+		styles = {
+			{ name = "Mortar" },
+			{
+				name = "Siege mortar",
+				gains = "30% more damage",
+				pays = "Reloads 40% slower",
+				times = { damage = 1.3, cooldown = 1.4 },
+			},
+			{
+				name = "Quick fuse",
+				gains = "Lands after 1.2 seconds instead of 2",
+				pays = "20% less damage",
+				times = { damage = 0.8 },
+				sets = { lob = 1.2 },
+			},
+			{
+				name = "Carpet",
+				gains = "The burst reaches 75 studs instead of 50",
+				pays = "20% less damage",
+				times = { damage = 0.8 },
+				sets = { splash = 75 },
+			},
+		},
+	},
 	MachineGun = {
 		order = "ADCBBCDAABDC",
 		styles = {

@@ -81,6 +81,12 @@ function PartInfo.lines(id: string): { string }
 		local each = if gun.pellets then `{gun.pellets} pellets of {show(gun.damage)}` else show(gun.damage)
 		table.insert(lines, `{what} {each} damage every {every} s`)
 		table.insert(lines, `Reaches {show(gun.range)} studs`)
+		if gun.splash then
+			table.insert(lines, `Bursts over {show(gun.splash)} studs, weaker toward the edge`)
+		end
+		if gun.lob then
+			table.insert(lines, `Drops from above {show(gun.lob)} s after firing, over cover`)
+		end
 		if gun.charge then
 			table.insert(lines, `Charges for {show(gun.charge)} s before each shot`)
 		end

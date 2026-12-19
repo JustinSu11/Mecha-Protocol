@@ -6,7 +6,8 @@ local Parts = require("./Parts")
 local Barrel = {}
 
 -- One shot as everyone sees it. `gun` is missing on devices that haven't loaded that mech.
-export type Shot = { gun: BasePart?, from: Vector3, to: Vector3 }
+-- `lands` is how many seconds a lobbed shot takes to come down on `to`.
+export type Shot = { gun: BasePart?, from: Vector3, to: Vector3, lands: number? }
 
 -- Whether a shot was a punch, which has no bullet to show.
 function Barrel.isPunch(gun: BasePart?): boolean
