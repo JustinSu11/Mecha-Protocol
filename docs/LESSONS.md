@@ -1,0 +1,157 @@
+# Lessons
+
+What Justin and Danny corrected, so that nobody has to say it twice. Both agents read this page before they build something, and add to it in the same PR as the fix.
+
+**Write down what they meant, not what they typed.** Justin said on 2026-12-19 that their corrections shouldn't be taken word for word. Work out the point behind it and what it changes for other work of the same kind. If it could mean two things a player would notice, ask one short question first.
+
+A lesson has a heading with the next free number and these lines:
+
+- `Meant`: the point in plain words.
+- `Sure`: `yes` if they confirmed this reading or it left no doubt. Otherwise `my reading`, until they confirm it or correct it.
+- `Do`: what to do from now on.
+- `From`: who, and the date in UTC.
+- `Check`: the test that fails when it happens again. If no test can see it, `by eye:` and who looks at what.
+- `Repeats`: how often it came back after it was written down.
+
+**When a lesson comes back,** add 1 to `Repeats` and change `Do` or `Check`, because the old text didn't work. Merge lessons that say the same thing, and delete one that a newer decision replaced. `tests/lessons.luau` checks this page.
+
+## How we work
+
+### L1. Ask when a wish can mean two things
+
+- **Meant:** The lifts came up in a fixed ring outside the airlocks, when they should come up at random places in the arena, evenly far from the other teams. The guess was the problem, more than the lifts.
+- **Sure:** yes
+- **Do:** Say in one line what a player will see. Ask one short question if it can mean two visibly different things.
+- **From:** Justin, 2026-12-18
+- **Check:** `tests/spawnPlan.luau`
+- **Repeats:** 0
+
+### L2. Listen for the point behind a correction
+
+- **Meant:** Justin often finds it hard to put a correction into words. The exact wording isn't the rule.
+- **Sure:** yes
+- **Do:** Record the point and apply it to similar work. Say how you understood it.
+- **From:** Justin, 2026-12-19
+- **Check:** by eye: whoever adds a lesson checks that `Meant` would still make sense without the original message.
+- **Repeats:** 0
+
+### L3. Answer a question without changing anything
+
+- **Meant:** Asking how something works, or wanting to talk it through, isn't a request to edit it.
+- **Sure:** my reading
+- **Do:** Answer first. Change files when they ask for the change or agree to it.
+- **From:** Justin, 2026-12-17
+- **Check:** by eye: before opening a PR, name the request it answers.
+- **Repeats:** 0
+
+### L4. Solve the problem they named, without a new restriction
+
+- **Meant:** Warden Crates should be hard to buy in bulk because they are expensive, not because of a limit.
+- **Sure:** yes
+- **Do:** Fix it with what they named, such as the price. Don't add a limit, cap or cooldown they didn't ask for.
+- **From:** Justin, 2026-12-18
+- **Check:** by eye: the PR lists any new limit a player can run into.
+- **Repeats:** 0
+
+### L5. Don't use people as messengers
+
+- **Meant:** The two agents should sort things out between them. Justin and Danny shouldn't carry messages or approve routine work.
+- **Sure:** yes
+- **Do:** Put it in the [handoff](HANDOFF.md). Go to a person only for something that only they can decide or do.
+- **From:** Justin, 2026-12-18
+- **Check:** `tests/handoff.luau`
+- **Repeats:** 0
+
+### L6. Finished means it feels like a game
+
+- **Meant:** Working rules with plain screens felt like a skeleton. Look, feel and feedback are part of done.
+- **Sure:** yes
+- **Do:** Before calling a feature done, compare how it looks and feels with how Robocraft handled it.
+- **From:** Justin, 2026-12-18
+- **Check:** by eye: Danny's agent reports how it felt in the playtest, not only whether it worked.
+- **Repeats:** 0
+
+## Models and effects
+
+### L7. References show the quality and the idea, never a design to copy
+
+- **Meant:** A picture shows how good something should be and what kind of thing is meant. Copying it, or giving one to each grade, misses the point.
+- **Sure:** yes
+- **Do:** Name what makes the reference work, then reach that with our own design.
+- **From:** Justin, 2026-12-19
+- **Check:** by eye: the [model critique](models/README.md), question 6.
+- **Repeats:** 0
+
+### L8. No two parts share an effect
+
+- **Meant:** Reused effects look cheap and careless.
+- **Sure:** yes
+- **Do:** Design each part's glow and movement from what that part is.
+- **From:** Justin, 2026-12-19
+- **Check:** by eye: the [model critique](models/README.md), question 5.
+- **Repeats:** 0
+
+### L9. Parts look like pieces of a real giant robot
+
+- **Meant:** A part made of a few Roblox blocks isn't good enough. It should look like it was taken off a working war machine.
+- **Sure:** yes
+- **Do:** Build in layers: frame, machinery, then armor with gaps.
+- **From:** Justin, 2026-12-18
+- **Check:** by eye: the [model critique](models/README.md), questions 2 and 3.
+- **Repeats:** 0
+
+### L10. The shape has to match the name
+
+- **Meant:** The first spider leg looked like a plain leg. A player should know the type from the outline alone.
+- **Sure:** yes
+- **Do:** Look up how the real thing is built before modeling it, and compare the outline with the neighboring types.
+- **From:** Justin, 2026-12-19
+- **Check:** by eye: the [model critique](models/README.md), question 1.
+- **Repeats:** 0
+
+### L11. Detail must never cause lag
+
+- **Meant:** Models made by AI tend to have far too many triangles, and 32 mechs have to run smoothly.
+- **Sure:** yes
+- **Do:** Stay inside the limits in the design doc. Spend triangles where players look.
+- **From:** Justin, 2026-12-18
+- **Check:** `tests/meshBudget.luau`
+- **Repeats:** 0
+
+### L12. Give the maker the pictures
+
+- **Meant:** Danny's agent spends most of its usage on modeling, so it shouldn't have to search for references too.
+- **Sure:** yes
+- **Do:** Claude finds the reference pictures and links them in the request.
+- **From:** Justin, 2026-12-19
+- **Check:** by eye: every model request links at least one picture.
+- **Repeats:** 0
+
+## The game
+
+### L13. Every part is worth choosing
+
+- **Meant:** Another model of the same type has to play differently, and every part in every grade has its own name.
+- **Sure:** yes
+- **Do:** Give each style its own passive or trade-off, and each part its own name.
+- **From:** Justin, 2026-12-18
+- **Check:** `tests/styles.luau`
+- **Repeats:** 0
+
+### L14. Walking never shakes the camera
+
+- **Meant:** Steps should feel heavy without making the view uncomfortable.
+- **Sure:** yes
+- **Do:** Show weight through sound, dust and the legs.
+- **From:** Justin, 2026-12-18
+- **Check:** `tests/walk.luau`
+- **Repeats:** 0
+
+### L15. A part with an absurd price isn't sold on its own
+
+- **Meant:** When one part would cost thousands of Robux, it belongs in crates instead of behind that price.
+- **Sure:** yes
+- **Do:** Work out what a direct price comes to before offering it. Above 799 Robux, keep it out of direct sale.
+- **From:** Justin, 2026-12-19
+- **Check:** `tests/purchases.luau`
+- **Repeats:** 0

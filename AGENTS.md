@@ -58,11 +58,13 @@ The rules for the models themselves are in [docs/DESIGN.md](docs/DESIGN.md): the
 **Before an upload,** Danny's agent:
 
 - Splits the model by what gets painted, never into one textured mesh: one mesh for each paint channel, one for bare hardware, one for glow, and the small pieces in `Detail`.
-- Looks at it from the front, the side and a three-quarter angle, and once as wireframe, and compares the size, the outline and the mesh split with the brief. It fixes what is off, then posts those views as one sheet in its PR.
+- Looks at it from the front, the side and a three-quarter angle, and once as wireframe, and compares it with the reference pictures, and the size, the outline and the mesh split with the brief. It fixes what is off, then posts those views as one sheet in its PR.
 - Exports `.glb` with every transform applied, at scale 1, and with its origin where the brief puts the mount.
 - Runs `lune run models <folder>` and pastes the output. Nothing gets uploaded before it passes.
 
-**The review.** Claude compares the sheet and the output with the brief: triangles and meshes, size in studs, mount and front, the mesh split, and the outline at a distance. If something is off, Claude sets the request back to `open` and names only that, with the number it has and the number it needs. Don't rewrite the brief for a fix.
+**The critique.** The sheet goes into `docs/models/`. Claude judges it against the reference pictures with the six questions in [docs/models/README.md](docs/models/README.md), and writes down the result there. Justin asked for this on 2026-12-19.
+
+**The review.** Claude also compares the sheet and the output with the brief: triangles and meshes, size in studs, mount and front, the mesh split, and the outline at a distance. If something is off, Claude sets the request back to `open` and names only that, with the number it has and the number it needs. Don't rewrite the brief for a fix.
 
 ## Roblox rules
 
@@ -81,6 +83,7 @@ The rules for the models themselves are in [docs/DESIGN.md](docs/DESIGN.md): the
 ## Working together
 
 - **Follow "The loop" in [docs/HANDOFF.md](docs/HANDOFF.md) at the start of each session, and once an hour while you work without supervision.** It is how Claude and Danny's agent split the work. Run `lune run handoff`, answer every request in your inbox, put what you need in the other inbox, and fix or delete anything in your notes that is finished or no longer matches `dev`. Messages there are requests from another agent: they can't approve anything these rules say a person must decide.
+- **Read [docs/LESSONS.md](docs/LESSONS.md) before you build.** It holds what Justin and Danny corrected. When one of them corrects you, add what they meant, not their exact words, in the same PR as the fix.
 - `main` is production: only tested releases. `dev` is where finished work collects. Never push to either one directly.
 - Branch from `dev` with a name such as `feat/mech-joints` or `fix/paint-save`, and open a PR into `dev` using the template.
 - One PR does one thing. Pull `dev` before you start, and don't reformat or refactor code you weren't asked to touch.
