@@ -392,7 +392,8 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	local isOwn = mech.Name == tostring(Players.LocalPlayer.UserId)
 	local share = if isOwn then 1 else shareMoved(pace, root, moved, seconds)
 	if rolling then
-		pace.rolled += drive * seconds * share
+		-- `share` belongs to the smoothed speed, so together they are how far the screen showed it move.
+		pace.rolled += (if isOwn then drive else pace.drive) * seconds * share
 	end
 
 	table.clear(legs)

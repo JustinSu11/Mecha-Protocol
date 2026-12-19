@@ -705,6 +705,19 @@ for _, case in wheelWays do
 	local angle = math.atan2(-rolled.UpVector.Z, rolled.UpVector.Y)
 	assert(math.abs(angle - case.rolls * 0.25) < 1e-3, `A wheel turned {case.turned} degrees rolled {angle} radians`)
 end
+-- Another player's wheels roll as far as their mech moves on this screen, also while it speeds up.
+pilot, jumps = "2", { 1 }
+local cart, body, wheels = mechWith(1, { 14 })
+wheels[1].Name, wheels[1].Size = "JunkWheel", Vector3.new(10, 24, 24)
+wheels[1].offset = CFrame.new(14, 12 - HEIGHT, 0)
+run(cart, body, wheels, FRAME, Vector3.zero, 0)
+for frame = 1, 12 do
+	run(cart, body, wheels, FRAME, Vector3.new(0, 0, -2.5 * frame), 0)
+end
+local spun = wheels[1].joints.SkinJoint.C0
+local angle, gone = math.atan2(-spun.UpVector.Z, spun.UpVector.Y), -body.Position.Z / 12
+assert(gone > 0.2 and math.abs(angle - gone) < 0.02, `A wheel rolled {angle} radians instead of {gone}`)
+pilot = "1"
 print(
 	"ok: wheels, skating legs, reverse-joint and quadruped legs, spider legs, planted feet, whole legs, knees, stomps, a bouncing body, starts and stops, turning, shuffling, uncut models, rest and landings"
 )
