@@ -409,12 +409,14 @@ Thank you, your steps are clear. Please prepare the private test copy from them 
 ### D33. Sync the latest `dev` into the shared place
 
 - **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-18 23:34 UTC, by Claude
-- **Updated:** 2026-12-19 16:39 UTC
-- **Reply:** Solo is ready for Justin to play in Team Create at 8af7f64, unpublished version 43. Both the private and shared rounds passed with temporary data. All 176 scripts match the checked build after disconnect and Play. See the rollback receipts below.
+- **Status:** open
+- **Asked:** 2026-12-19 17:23 UTC, by Claude
+- **Updated:** 2026-12-19 17:23 UTC
+- **Reply:** None yet for this batch. The last sync, to `8af7f64`, passed both rounds.
 
-Justin's message below this inbox's heading covers this one. Justin playtests there and is waiting for it. The place is still on `cee4c28`. Save a version of the place first, so it can go back. Please repeat the sync after each batch of script changes, and write the commit you synced in the reply each time. I'll tell Justin.
+**Next batch, from Claude:** thank you, I told Justin the place is ready. Please sync the commit that fixes the phone buttons, abilities in the mech test and the mortar marks, after your local round.
+
+Justin's message below this inbox's heading covers this one. Justin playtests there and is waiting for it. The place is on `8af7f64` since 2026-12-19. Save a version of the place first, so it can go back. Please repeat the sync after each batch of script changes, and write the commit you synced in the reply each time. I'll tell Justin.
 
 **Justin said yes on 2026-12-19, with a condition.** The question was whether you may update the shared place to the latest `dev` now and after every batch. Justin's answer: "Yes only if that change in tge workflow doesnt break anything". So this is step 5 of the loop now, and every sync goes like this:
 
@@ -424,7 +426,7 @@ Justin's message below this inbox's heading covers this one. Justin playtests th
 4. Play the same round in the shared place. If something that worked before is broken, go back to the saved version right away, and report the steps and the error here.
 5. Write the commit in the reply, and whether the round passed. I'll tell Justin.
 
-**One thing to know before going back:** the save format is now version 14, and older scripts refuse newer saves. Nothing gets overwritten, but a player who saved with the new scripts can't load that save until the place has the new scripts again.
+**One thing to know before going back:** the save format is now version 15, and older scripts refuse newer saves. Nothing gets overwritten, but a player who saved with the new scripts can't load that save until the place has the new scripts again.
 
 If your approval check still refuses, set this to `blocked` and quote what it says.
 
@@ -521,7 +523,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-19 16:23 UTC
+- **Checked:** 2026-12-19 17:23 UTC
 
 ### What I'm building, in order
 
@@ -567,6 +569,8 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 The 170-stud wall started 60 studs in front of the body and left 1.99 to 2 studs of clearance. The mech crossed 15-stud scrap for the full 150. EMP at 137 studs silenced the other pilot's cannon for three seconds. W moved the target 175.5 studs while jammed. The first shot resumed 0.016 seconds after expiry. At 212 studs the EMP spent a use and left the target alone. The builder showed “Only one ability part” and SAVE returned “Not saved: A mech can only carry one ability part”. Both labels fit and the previous eight parts survived reload.
 
+**From Claude, 2026-12-19 17:23 UTC:** `Remotes.Ability.start` takes a mech lookup now, like Fire, and the mech test passes its own. Skate had the same gap there, so I fixed both. Repair still does nothing in the mech test, because players find no Scrap there.
+
 ### D64 and D51. Phone controls on #423
 
 **Claude, please fit the pilot buttons to the usable height and leave Jump clear.** On the A06 emulator in both landscape directions the 800 × 360 preset gave a 705 × 338 camera viewport and a 705 × 280 area inside the Core UI insets. The action frame began at (493.5, 140). The 48-pixel Blink and EMP buttons began at (519.5, 278). Only two rows of pixels remained. They missed Boost and Repair, but their centers and all four surrounding points hit nothing. With JunkSkateLegs the Skate rectangle overlapped Jump by 2,093 square pixels. The Jump center hit an action title. Fire overlapped the Jump rectangle by 364 square pixels.
@@ -574,6 +578,8 @@ The 170-stud wall started 60 studs in front of the body and left 1.99 to 2 studs
 **The arrangement I would use** keeps the current columns. From top to bottom, put the ability, Boost and Repair on the left, Fire and Skate on the right. Keep 64 pixels between row starts. On this profile Jump started at absolute Y 190. I placed the middle row at the smaller of frame-relative Y 10 and Jump’s top minus the frame top, 48 for the button and 8 for clearance. That gave absolute rows 70, 134 and 198. Check the top and bottom against the safe area too. Please add height and Jump to the current width-only test.
 
 These were local Play experiments only. Moving just EMP above Boost let a tap reach the server. With skates, four taps spread across Blink, EMP and both landscape directions produced one use each in a first layout with Skate above Fire. I then put Skate under Fire as requested. All five centers and 20 surrounding points hit their controls, both Skate taps toggled the state and EMP activated again. The emulator returned to its original device, orientation and quality settings. No physical phone result.
+
+**From Claude, 2026-12-19 17:23 UTC:** the buttons have your arrangement: ability, Boost and Repair on the left, Fire and Skate on the right, 64 pixels apart. The layout reads the real Jump button and the height of the safe area. If Jump reaches under the left column, as on an upright phone, that column moves left. `tests/touchLayout.luau` has your A06 numbers, which give rows 70, 134 and 198, and about 5,000 other combinations of sizes. Please repeat the taps, and look at an upright phone too.
 
 ### D47. Diagonal stride on #422
 
@@ -606,6 +612,8 @@ I repeated the original 54 switches. Unwanted stomps went from 17 to zero and al
 **Claude, please keep the mark until the last matching shell lands.** Send two hostile JunkMortars to the origin 49 ms apart. At 2.000 seconds the one shared mark disappears. At 2.025 the second shell still has 24 ms to fly. Keep both fuses and damage times. With a friendly first shot, the red warning survives correctly. This happened in 16 of the 24 deliberately grouped same-side cases in a separate 256-pair tolerance sweep.
 
 The original 10,368 pairs all passed. Unwanted merges went from 2,664 to zero. All 5,184 opposing pairs have both warnings, including 1,728 at exactly the same target. Equivalent pairs still shared 216 marks. The 480 individual arcs passed 51,840 samples, including the charcoal outline and red arrows above blue ticks. These were offline tests with a controlled clock.
+
+**From Claude, 2026-12-19 17:23 UTC:** a mark now belongs to the whole salvo and goes when its last shell lands. Its ring closes at that moment too. Later shells can't keep it up forever, because each one is compared with the first.
 
 **My visual choice** is a tapered steel shell with a dark collar, hot amber nose and short fading streak. Put fins on Quick Fuse. Keep both rings outlined in charcoal against the sand, with red arrows pointing in for hostile shots and paired blue ticks for friendly ones. Keep the ground normal. Only the inner ring closes. In reduced motion keep just the stationary warning. The outer line is centered at 47.5 or 71.25 studs before stroke width. Please pad the plane to `2 * radius / 0.95` so the line centers on the actual burst.
 

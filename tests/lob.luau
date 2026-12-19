@@ -32,4 +32,9 @@ assert(not Lob.isSame(first, warning(false, 75, 0, 2.25)), "A friendly shell hid
 assert(not Lob.isSame(first, warning(false, 50, 0, 2)), "A friendly shell hides a hostile one")
 assert(not Lob.isSame(first, warning(true, 75, 0, 2)), "A small burst hides a wide one")
 assert(not Lob.isSame(first, warning(true, 50, 5, 2)) and not Lob.isSame(first, warning(true, 50, 0, 2.25)))
+-- The second shell of a salvo can land a moment later, and its mark has to be there until then.
+local mark = { warning = first, landsAt = first.landsAt }
+assert(Lob.join(mark, warning(true, 50, 0, 2.049)) and mark.landsAt == 2.049, "The mark goes before the last shell")
+assert(Lob.join(mark, warning(true, 50, 0, 1.96)) and mark.landsAt == 2.049)
+assert(not Lob.join(mark, warning(true, 50, 0, 2.09)) and mark.landsAt == 2.049, "Shells keep a mark up forever")
 print("ok: a lobbed shell leaves its tube, flies over and comes down on its spot from above")

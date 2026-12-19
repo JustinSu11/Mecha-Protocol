@@ -10,12 +10,14 @@ local BotBrain = require(script.Parent.BotBrain)
 local BotBuilds = require(script.Parent.BotBuilds)
 local Bots = require(script.Parent.Bots)
 local Collisions = require(script.Parent.Collisions)
+local Ability = require(script.Parent.Remotes.Ability)
 local Fire = require(script.Parent.Remotes.Fire)
 local MechAssembly = require(script.Parent.MechAssembly)
 local MechHealth = require(script.Parent.MechHealth)
 local MoveGuard = require(script.Parent.MoveGuard)
 local PlayerData = require(script.Parent.PlayerData)
 local Scavenging = require(script.Parent.Scavenging)
+local Skate = require(script.Parent.Remotes.Skate)
 
 local MechTest = {}
 
@@ -93,10 +95,13 @@ function MechTest.run(yard: Model, extras: number)
 		end
 	end)
 
-	Fire.start(function(player)
+	local function mechOf(player: Player): Model?
 		local mech = folder:FindFirstChild(tostring(player.UserId))
 		return if mech and mech:IsA("Model") then mech else nil
-	end)
+	end
+	Fire.start(mechOf)
+	Ability.start(mechOf)
+	Skate.start(mechOf)
 
 	local function mechs(): { Model }
 		local found: { Model } = {}

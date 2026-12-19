@@ -15,13 +15,19 @@ local Shells = {}
 
 type Shell = {
 	body: PVInstance,
-	-- The mark on the ground, and the ring in it that closes in. The shells of one salvo share one mark.
-	mark: BasePart?,
-	ring: Frame?,
 	from: Vector3,
-	warning: Lob.Warning,
+	to: Vector3,
 	firedAt: number,
 	lands: number,
+}
+
+-- The mark on the ground, and the ring in it that closes in. The shells of one salvo share one mark.
+type Mark = {
+	warning: Lob.Warning,
+	landsAt: number,
+	firedAt: number,
+	part: BasePart,
+	ring: Frame?,
 }
 
 -- The same colors as the outlines of mechs.
@@ -40,6 +46,7 @@ local RING_SHARE = 0.95
 local BURST = 50
 
 local shells: { [Shell]: true } = {}
+local marks: { [Mark]: true } = {}
 
 local function plain(part: Part)
 	part.Anchored = true
@@ -156,8 +163,8 @@ local function addMark(ground: RaycastResult, warning: Lob.Warning): (BasePart, 
 end
 
 local function isMarked(warning: Lob.Warning): boolean
-	for shell in shells do
-		if shell.mark and Lob.isSame(shell.warning, warning) then
+	for mark in marks do
+		if Lob.join(mark, warning) then
 			return true
 		end
 	end
@@ -210,22 +217,15 @@ function Shells.show(shot: Barrel.Shot, lands: number)
 		to = to,
 		landsAt = now + lands,
 	}
-	local mark: BasePart?, closing: Frame? = nil, nil
 	if ground and not isMarked(warning) then
-		mark, closing = addMark(ground, warning)
+		local plane, closing = addMark(ground, warning)
+		local mark: Mark = { warning = warning, landsAt = warning.landsAt, firedAt = now, part = plane, ring = closing }
+		marks[mark] = true
 	end
 	local body = newBody(shot.gun)
 	body:PivotTo(CFrame.new(shot.from))
 	body.Parent = workspace
-	local shell: Shell = {
-		body = body,
-		mark = mark,
-		ring = closing,
-		from = shot.from,
-		warning = warning,
-		firedAt = now,
-		lands = lands,
-	}
+	local shell: Shell = { body = body, from = shot.from, to = to, firedAt = now, lands = lands }
 	shells[shell] = true
 end
 
@@ -237,20 +237,21 @@ function Shells.start()
 			if share >= 1 then
 				shells[shell] = nil
 				shell.body:Destroy()
-				if shell.mark then
-					shell.mark:Destroy()
-				end
 				continue
 			end
-			local to = shell.warning.to
-			local at = Lob.at(shell.from, to, share)
-			local way = Lob.at(shell.from, to, math.min(share + 0.01, 1)) - at
+			local at = Lob.at(shell.from, shell.to, share)
+			local way = Lob.at(shell.from, shell.to, math.min(share + 0.01, 1)) - at
 			if way.Magnitude > 1e-3 then
 				shell.body:PivotTo(CFrame.lookAlong(at, way))
 			end
-			if shell.ring then
-				local width = RING_SHARE * (1 - share)
-				shell.ring.Size = UDim2.fromScale(width, width)
+		end
+		for mark in table.clone(marks) do
+			if now >= mark.landsAt then
+				marks[mark] = nil
+				mark.part:Destroy()
+			elseif mark.ring then
+				local width = RING_SHARE * (mark.landsAt - now) / (mark.landsAt - mark.firedAt)
+				mark.ring.Size = UDim2.fromScale(width, width)
 			end
 		end
 	end)

@@ -3,21 +3,35 @@
 local TouchLayout = {}
 
 TouchLayout.SIZE = 48
+-- From the top of one row to the next, and the least room to Roblox's own Jump button.
+local ROW, GAP = 64, 8
 
 export type Spot = { x: number, y: number }
+-- What there is around that frame, counted from its top left like the spots. `width` goes to the right of the screen
+-- and is narrow when a phone is upright. `top` and `bottom` are the edges of the screen that a finger can reach.
+export type Room = { width: number, top: number, bottom: number, jump: Spot? }
 
--- `width` is the room from the left of that frame to the right of the screen. It is narrow when a phone is upright.
-function TouchLayout.spots(width: number): { [string]: Spot }
-	local fire = math.min(114, width - TouchLayout.SIZE - 8)
-	local other = math.min(26, width - 2 * TouchLayout.SIZE - 17)
+-- The ability, Boost and Repair are on the left, and Fire and Skate on the right, above Jump.
+function TouchLayout.spots(room: Room): { [string]: Spot }
+	local size, jump = TouchLayout.SIZE, room.jump
+	local right = math.min(114, room.width - size - 8)
+	local left = math.min(26, room.width - 2 * size - 17)
+	local middle = math.min(10, room.bottom - size - ROW)
+	if jump then
+		left = math.min(left, jump.x - size - GAP)
+		if right + size + GAP > jump.x then
+			middle = math.min(middle, jump.y - size - GAP)
+		end
+	end
+	middle = math.max(middle, room.top + ROW)
 	return {
-		Fire = { x = fire, y = 10 },
-		Boost = { x = other, y = 10 },
-		Repair = { x = other, y = 74 },
-		-- Only a mech with skating legs has this one.
-		Skate = { x = fire, y = 74 },
 		-- Only a mech with an ability part has this one.
-		Ability = { x = other, y = 138 },
+		Ability = { x = left, y = middle - ROW },
+		Boost = { x = left, y = middle },
+		Repair = { x = left, y = middle + ROW },
+		Fire = { x = right, y = middle - ROW },
+		-- Only a mech with skating legs has this one.
+		Skate = { x = right, y = middle },
 	}
 end
 
