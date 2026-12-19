@@ -285,7 +285,8 @@ local function pose(
 	local footFrame = CFrame.identity
 	if ankleJoint and typeof(ankleUp) == "number" then
 		-- The foot tips around its lowest edge, which stays on the ground.
-		local tipped = up * (extent(footSize(block), heading) / 2 * math.sin(math.abs(roll)))
+		local along = CFrame.fromAxisAngle(up, -yaw) * heading
+		local tipped = up * (extent(footSize(block), along) / 2 * math.sin(math.abs(roll)))
 		footFrame = CFrame.new(target + tipped) * CFrame.fromAxisAngle(heading:Cross(up), roll)
 		footFrame *= CFrame.fromAxisAngle(up, yaw) * CFrame.new(-sole)
 		ankleRest = if rest then rest.ankle else Vector3.yAxis * ankleUp
@@ -391,9 +392,14 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	-- The pilot's own device moves the mech itself, so there the speed is exact.
 	local isOwn = mech.Name == tostring(Players.LocalPlayer.UserId)
 	local share = if isOwn then 1 else shareMoved(pace, root, moved, seconds)
+	-- How far it went since the last time, seen from itself. Another player's wheels follow what the screen shows.
+	local gone = drive * seconds
+	local furthest = math.max(speed, pace.drive.Magnitude) * math.max(LONGEST_JUMP, 2 * seconds)
+	if not isOwn and moved.Magnitude <= furthest then
+		gone = root.CFrame:VectorToObjectSpace(moved) * Vector3.new(1, 0, 1)
+	end
 	if rolling then
-		-- `share` belongs to the smoothed speed, so together they are how far the screen showed it move.
-		pace.rolled += (if isOwn then drive else pace.drive) * seconds * share
+		pace.rolled += gone
 	end
 
 	table.clear(legs)
@@ -479,11 +485,12 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 		push = pace.skate * math.min(speed / FULL_PUSH, 1) * (1 - pace.air)
 		-- The feet line up with the way it goes.
 		local way = math.atan2(-pace.drive.X, -pace.drive.Z)
-		local isBack = math.abs(way) > BACKWARD
-		if isBack then
+		if math.abs(way) > BACKWARD then
 			way -= math.sign(way) * math.pi
 		end
-		pace.skated += (if isBack then -speed else speed) * seconds * share
+		-- The feet turn slowly, but the wheels roll the other way as soon as the mech does.
+		local isBack = math.abs(math.atan2(-drive.X, -drive.Z)) > BACKWARD
+		pace.skated += if isBack then -gone.Magnitude else gone.Magnitude
 		yaw = math.clamp(way, -MOST_YAW, MOST_YAW) * push
 	end
 	pace.yaw = approach(pace.yaw, yaw, STEER, seconds)
