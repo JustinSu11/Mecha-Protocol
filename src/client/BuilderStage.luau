@@ -2,10 +2,12 @@
 -- The builder's workshop floor: the mech being built, the see-through part about to be added, the marks that guide
 -- the player, and the camera that flies around it all. It only exists on this player's device.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local BuilderLayout = require(Shared:WaitForChild("BuilderLayout"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
+local Paint = require(Shared:WaitForChild("Paint"))
 local PartBlock = require(Shared:WaitForChild("PartBlock"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
 
@@ -13,6 +15,9 @@ local BuilderStage = {}
 
 -- High above the map, where nothing else is.
 local ORIGIN = Vector3.new(0, 4000, 0)
+-- Phones stop drawing a big mech from as far away as it takes to see all of it. There everything on the stage is this
+-- much smaller and the camera that much closer, which looks the same. Only the stage knows: it gets and gives full studs.
+local SCALE = if UserInputService.TouchEnabled then 1 / 8 else 1
 local BORROWED = Color3.fromRGB(150, 150, 155)
 local SNAP = Color3.fromRGB(90, 230, 255)
 local FLOOR = 480
@@ -50,6 +55,30 @@ local function toVector(v: MechLayout.Vec): Vector3
 	return Vector3.new(v.x, v.y, v.z)
 end
 
+-- Where something this far from the CPU is on the stage.
+local function onStage(from: Vector3): Vector3
+	return ORIGIN + from * SCALE
+end
+
+local function frameOf(spot: MechLayout.Spot): CFrame
+	local frame = PartBlock.frame(spot)
+	return frame.Rotation + onStage(frame.Position)
+end
+
+-- Makes a part at the stage's size. It shrinks around its own middle, so it stays at `frame`.
+local function makeBlock(id: string, index: number, frame: CFrame, coat: Paint.Coat?, finish: number?): BasePart
+	local block = PartBlock.create(id, index, frame, coat, finish)
+	if SCALE ~= 1 then
+		local holder = Instance.new("Model")
+		block.Parent = holder
+		holder.PrimaryPart = block
+		holder:ScaleTo(SCALE)
+		block.Parent = nil
+		holder:Destroy()
+	end
+	return block
+end
+
 local function piecesOf(block: BasePart): { BasePart }
 	local pieces = { block }
 	for _, item in block:GetDescendants() do
@@ -64,7 +93,7 @@ end
 local function makeFloor(parent: Instance): BasePart
 	local floor = Instance.new("Part")
 	floor.Name = "Floor"
-	floor.Size = Vector3.new(FLOOR, 1, FLOOR)
+	floor.Size = Vector3.new(FLOOR, 1, FLOOR) * SCALE
 	floor.Anchored = true
 	floor.CanCollide = false
 	floor.CanQuery = false
@@ -155,10 +184,12 @@ function BuilderStage.new(camera: Camera): Stage
 		view = frame
 		local studs = distance / frame.focal
 		-- Moving the camera left puts the mech on the right of the screen.
-		camera.CFrame = CFrame.new(ORIGIN + focus)
+		-- Phones also leave out things far from the focus.
+		camera.Focus = CFrame.new(onStage(focus))
+		camera.CFrame = camera.Focus
 			* CFrame.Angles(0, yaw, 0)
 			* CFrame.Angles(pitch, 0, 0)
-			* CFrame.new(-frame.right * studs, frame.down * studs, distance)
+			* CFrame.new(Vector3.new(-frame.right * studs, frame.down * studs, distance) * SCALE)
 	end
 
 	-- From how far the whole mech fits between the panels, whichever way it is turned.
@@ -174,10 +205,10 @@ function BuilderStage.new(camera: Camera): Stage
 	end
 
 	local function placeGuides()
-		floor.CFrame = CFrame.new(ORIGIN + Vector3.new(0, low.Y - 0.5, 0))
+		floor.CFrame = CFrame.new(onStage(Vector3.new(0, low.Y - 0.5, 0)))
 		local tall, long = high.Y - low.Y + 40, math.max(high.Z, -low.Z) * 2 + 60
-		wall.Size = Vector3.new(0.4, tall, long)
-		wall.CFrame = CFrame.new(ORIGIN + Vector3.new(0, low.Y + tall / 2, 0))
+		wall.Size = Vector3.new(0.4, tall, long) * SCALE
+		wall.CFrame = CFrame.new(onStage(Vector3.new(0, low.Y + tall / 2, 0)))
 		wall.Parent = if mirrorShown then extras else nil
 	end
 
@@ -193,8 +224,7 @@ function BuilderStage.new(camera: Camera): Stage
 		table.clear(placed)
 		for index, spot in spots do
 			local part = build[index]
-			local spotFrame = CFrame.new(ORIGIN) * PartBlock.frame(spot)
-			local block = PartBlock.create(part.id, index, spotFrame, part.paint, part.finish)
+			local block = makeBlock(part.id, index, frameOf(spot), part.paint, part.finish)
 			block.Anchored = true
 			block.CanCollide = false
 			if borrowed[index] then
@@ -222,8 +252,8 @@ function BuilderStage.new(camera: Camera): Stage
 		for _, mark in wanted do
 			local ball = Instance.new("Part")
 			ball.Shape = Enum.PartType.Ball
-			ball.Size = Vector3.one * 4
-			ball.Position = ORIGIN + toVector(mark.point)
+			ball.Size = Vector3.one * 4 * SCALE
+			ball.Position = onStage(toVector(mark.point))
 			ball.Anchored = true
 			ball.CanCollide = false
 			ball.CanTouch = false
@@ -238,7 +268,7 @@ function BuilderStage.new(camera: Camera): Stage
 	end
 
 	local function makeGhost(id: string): Shown
-		local block = PartBlock.create(id, 0, CFrame.new(ORIGIN))
+		local block = makeBlock(id, 0, CFrame.new(ORIGIN))
 		local pieces = piecesOf(block)
 		local offsets: { CFrame } = {}
 		local colors: { Color3 } = {}
@@ -301,7 +331,7 @@ function BuilderStage.new(camera: Camera): Stage
 			elseif ghost.ok ~= want.ok then
 				tintGhost(ghost, want.ok)
 			end
-			local ghostFrame = CFrame.new(ORIGIN) * PartBlock.frame(want.spot)
+			local ghostFrame = frameOf(want.spot)
 			local frames: { CFrame } = {}
 			for piece, offset in ghost.offsets do
 				frames[piece] = ghostFrame * offset
@@ -345,7 +375,7 @@ function BuilderStage.new(camera: Camera): Stage
 		end
 		local index = hit.Instance:GetAttribute("Index")
 		local parent, snap = hit.Instance:GetAttribute("Parent"), hit.Instance:GetAttribute("Snap")
-		local point = hit.Position - ORIGIN
+		local point = (hit.Position - ORIGIN) / SCALE
 		return {
 			index = if typeof(index) == "number" then index else nil,
 			parent = if typeof(parent) == "number" then parent else nil,
