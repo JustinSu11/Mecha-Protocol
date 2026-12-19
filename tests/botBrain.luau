@@ -16,6 +16,12 @@ assert(easy.reaction > middle.reaction and middle.reaction > hard.reaction and h
 assert(BotBrain.miss(easy, 500, 1) > BotBrain.miss(hard, 500, 1) and BotBrain.miss(easy, 500, 0) == 0)
 assert(math.abs(BotBrain.miss(hard, 500, 1) - 17.46) < 0.01 and BotBrain.miss(hard, 500, -1) < 0)
 
+-- It only stops to repair when it is safe, damaged enough for its skill and has Scrap. A better bot stops earlier.
+assert(BotBrain.wantsRepair(easy, 0.3, 200, true) and not BotBrain.wantsRepair(easy, 0.6, 200, true))
+assert(BotBrain.wantsRepair(hard, 0.6, 200, true) and not BotBrain.wantsRepair(hard, 1, 200, true))
+assert(not BotBrain.wantsRepair(hard, 0.3, 200, false), "A bot stopped to repair in the middle of a fight")
+assert(not BotBrain.wantsRepair(hard, 0.3, 0, true), "A bot stopped to repair without Scrap")
+
 -- It comes closer, circles at a good distance and backs off when it is too close. It never walks faster than a player.
 for _, side in { -1, 1 } do
 	local ahead, aside = BotBrain.walk(900, 1000, side)
@@ -29,4 +35,4 @@ for _, side in { -1, 1 } do
 		assert(ahead * ahead + aside * aside <= 1)
 	end
 end
-print("ok: bots pick a target, miss by their skill and keep their distance")
+print("ok: bots pick a target, miss by their skill, repair when it is safe and keep their distance")

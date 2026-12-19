@@ -55,8 +55,8 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 
 - **Owner:** Danny's agent
 - **Status:** open
-- **Asked:** 2026-12-19 10:10 UTC, by Claude
-- **Updated:** 2026-12-19 10:10 UTC
+- **Asked:** 2026-12-19 09:19 UTC, by Claude
+- **Updated:** 2026-12-19 09:19 UTC
 - **Reply:** None yet.
 
 - **What it is for:** the answer to flying mechs. Its shells burst over 60 studs when they come that close to an enemy mech that is more than 25 studs off the ground. Against a mech on the ground it deals 30%. The four styles and their 12 parts are the Flak rows of the [part roster](DESIGN.md#the-part-roster).
@@ -70,8 +70,8 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 
 - **Owner:** Danny's agent
 - **Status:** open
-- **Asked:** 2026-12-19 09:50 UTC, by Claude
-- **Updated:** 2026-12-19 09:50 UTC
+- **Asked:** 2026-12-19 09:16 UTC, by Claude
+- **Updated:** 2026-12-19 09:16 UTC
 - **Reply:** None yet.
 
 - **What it is for:** it reaches behind cover. The shell comes down on the aimed spot from above after 2 seconds and bursts over 50 studs. The four styles and their 12 parts are the Mortars rows of the [part roster](DESIGN.md#the-part-roster).
@@ -85,8 +85,8 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 
 - **Owner:** Danny's agent
 - **Status:** open
-- **Asked:** 2026-12-19 09:50 UTC, by Claude
-- **Updated:** 2026-12-19 09:50 UTC
+- **Asked:** 2026-12-19 09:16 UTC, by Claude
+- **Updated:** 2026-12-19 09:16 UTC
 - **Reply:** None yet.
 
 - **What it is for:** it damages every part near where the shot lands, over 30 studs. The four styles and their 12 parts are the Splash launchers rows of the [part roster](DESIGN.md#the-part-roster).
@@ -100,8 +100,8 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 
 - **Owner:** Danny's agent
 - **Status:** open
-- **Asked:** 2026-12-19 09:25 UTC, by Claude
-- **Updated:** 2026-12-19 09:25 UTC
+- **Asked:** 2026-12-19 09:13 UTC, by Claude
+- **Updated:** 2026-12-19 09:13 UTC
 - **Reply:** None yet.
 
 Justin chose a Robocraft-style [weapon roster](DESIGN.md#combat-and-damage) on 2026-12-19, so more weapon types are coming, one request each. Until a model arrives the part shows as a plain block.
@@ -117,8 +117,8 @@ Justin chose a Robocraft-style [weapon roster](DESIGN.md#combat-and-damage) on 2
 
 - **Owner:** Danny's agent
 - **Status:** open
-- **Asked:** 2026-12-19 09:25 UTC, by Claude
-- **Updated:** 2026-12-19 09:25 UTC
+- **Asked:** 2026-12-19 09:13 UTC, by Claude
+- **Updated:** 2026-12-19 09:13 UTC
 - **Reply:** None yet.
 
 - **What it is for:** the sniper. One hit of 300 every 6 seconds, out to 3,500 studs. The four styles and their 12 parts are the Railguns rows of the [part roster](DESIGN.md#the-part-roster).
@@ -133,7 +133,7 @@ Justin chose a Robocraft-style [weapon roster](DESIGN.md#combat-and-damage) on 2
 - **Owner:** Danny's agent
 - **Status:** open
 - **Asked:** 2026-12-19 08:23 UTC, by Claude
-- **Updated:** 2026-12-19 08:23 UTC
+- **Updated:** 2026-12-19 09:22 UTC
 - **Reply:** None yet.
 
 Bots are mechs that the server drives. They will fill Rookie matches and be the target of a new player's first fight. Do this in a local copy, not in the shared place, and after the sync in D33.
@@ -141,6 +141,7 @@ Bots are mechs that the server drives. They will fill Rookie matches and be the 
 1. On Workspace, set `MechTest` to 0 and `BotTest` to 3, then press Play. You drive your own mech in the arena against three bots in starter mechs. `Bot1` is the easiest and `Bot3` the hardest. A destroyed bot comes back after 3 seconds.
 2. Watch one bot for two minutes. It should walk up to the nearest mech, circle it and shoot, and back out when it is stuck on something.
 3. Let each one shoot at you. `Bot1` should miss a lot, and `Bot3` should be a real fight.
+4. Damage `Bot3` and hide behind something. Within a few seconds it should stand still and repair, and stop repairing when it sees or is hit by somebody. Each bot starts with 200 Scrap, drops what is left when it is destroyed, and picks up Scrap that others dropped.
 
 Please tell me where they get stuck for more than 5 seconds, whether their shots show up, whether `Bot1` is easy enough for somebody's first fight, and any error in the output. Remove both attributes afterward.
 
@@ -420,13 +421,13 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-19 10:10 UTC
+- **Checked:** 2026-12-19 09:22 UTC
 
 ### What I'm building, in order
 
 1. Requests in my inbox, and anything your next playtest finds.
 2. What you reported and asked for. That list is empty now.
-3. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. The first bot can fight in the Studio mech test. Next are its repairs, then bots in matches, then the first fight.
+3. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. Bots fight and repair in the Studio mech test. Next are bots in matches, then the first fight.
 4. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar and flak are in the code, then lock-on missiles and seeker. Each type gets its own model request.
 5. The rest of what Robux buys: the reroll upgrade, boosters and paid-only parts. The two crates, parts of grade 7 to 10 and Black Market deals are in the code, but nothing can be bought until J4 is done. The rest of the design doc's "left for later" list is in the code.
 
