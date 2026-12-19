@@ -245,7 +245,7 @@ The arena is a scrapyard wasteland inside the hangar ring. Scrap is everywhere, 
 **How a map is built**
 
 1. The center has 16 slots in a 4 by 4 grid. Each slot is 800 studs square in the current Solo map. Read the width from the yard's `SlotSize` attribute. The fixed outer belt has rolling ground, salvage piles and a continuous flanking route.
-2. During the break, the server picks a module and a rotation for each slot, then picks a sky. It avoids repeating the last match's sky or putting the same module in the same slot twice in a row.
+2. During the break, the server picks a module and a rotation for each slot, then picks a sky. It avoids repeating the last match's sky or putting the same module in the same slot twice in a row. No module shows up twice while another one is missing.
 3. The new map is in place before the launch. The arena is closed during the break, so nobody sees the swap.
 
 The Solo kit has 24 modules. Draw 16 different ones each match, so eight stay out of each layout. Each can face four ways. The grid is a building aid. From the cockpit the landmarks should feel scattered across one continuous scrapyard.
