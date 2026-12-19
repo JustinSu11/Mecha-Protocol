@@ -59,10 +59,16 @@ local function bindRepair()
 	TouchButtons.arrange()
 end
 
--- One key switches between walking and skating, on a mech that has the legs for it. Phones get a button.
+-- One key switches between walking and skating, while the mech has the legs for it. Phones get a button.
 local function bindSkate(mech: Model)
 	local speed = mech:GetAttribute("SkateSpeed")
-	if typeof(speed) ~= "number" or speed <= 0 then
+	local canSkate = typeof(speed) == "number" and speed > 0
+	local isBound = ContextActionService:GetAllBoundActionInfo().Skate ~= nil
+	if canSkate == isBound then
+		return
+	end
+	if not canSkate then
+		ContextActionService:UnbindAction("Skate")
 		return
 	end
 	ContextActionService:BindAction("Skate", function(_, state)
@@ -87,6 +93,10 @@ local function pilot(mech: Model)
 	local leaveButton = addLeaveButton(mech)
 	bindRepair()
 	bindSkate(mech)
+	-- Lost and repaired legs change whether it can skate.
+	local skates = mech:GetAttributeChangedSignal("SkateSpeed"):Connect(function()
+		bindSkate(mech)
+	end)
 
 	local boosting = false
 	ContextActionService:BindAction("Boost", function(_, state)
@@ -139,6 +149,7 @@ local function pilot(mech: Model)
 		leaving:Disconnect()
 		stepping:Disconnect()
 		pointing:Disconnect()
+		skates:Disconnect()
 		MechDrive.forget(mech)
 		ContextActionService:UnbindAction("Boost")
 		leaveButton:Destroy()
