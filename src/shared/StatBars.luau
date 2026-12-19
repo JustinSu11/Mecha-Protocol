@@ -9,7 +9,9 @@ local StatBars = {}
 export type Bar = { name: string, value: number, share: number }
 
 local function damage(part: Parts.Part): number?
-	return part.gun and part.gun.damage * (part.gun.pellets or 1)
+	local gun = part.gun
+	-- A repair beam deals none.
+	return if gun and not gun.mend then gun.damage * (gun.pellets or 1) else nil
 end
 local function range(part: Parts.Part): number?
 	return part.gun and part.gun.range

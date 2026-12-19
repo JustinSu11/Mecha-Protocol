@@ -77,4 +77,20 @@ for _ = 1, 300 do
 		assert(Damage.powerLeft(state) == 1 and Repair.next(state) == nil, "A full repair left something broken")
 	end
 end
+-- A squadmate's repair beam gives health back for free, in the same order: damaged parts first, then lost ones.
+local beamed = Damage.new(StarterKit.build)
+Damage.hit(beamed, 8, 100)
+assert(#Repair.mend(beamed, 60) == 0 and near(beamed.health[8], 160))
+Repair.mend(beamed, 1000)
+assert(near(beamed.health[8], 200), "A beam doesn't give more than full health")
+Damage.hit(beamed, 8, 1e6)
+assert(not beamed.attached[8])
+local back = Repair.mend(beamed, 1e6)
+assert(beamed.attached[8] and table.find(back, 8), "A beam brings a lost part back")
+-- A repair beam is no weapon: a mech needs something else to deal damage, and it adds no firepower.
+local beam = Parts.list.JunkRepairBeam
+assert(beam.kind == "Utility" and beam.gun and beam.gun.mend and beam.gun.damage / beam.gun.cooldown == 40)
+for id, part in Parts.list do
+	assert(not (part.gun and part.gun.mend) or part.kind ~= "Weapon", `{id} counts as a weapon`)
+end
 print("ok: partial repairs, costs, broken parts, exploded mechs and 300 random fights")

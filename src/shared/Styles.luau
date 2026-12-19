@@ -375,6 +375,30 @@ local list: { [string]: Set } = {
 			},
 		},
 	},
+	RepairBeam = {
+		order = "ABCDDCBABADC",
+		styles = {
+			{ name = "Repair beam" },
+			{
+				name = "Long beam",
+				gains = "50% more range",
+				pays = "Repairs 15% less",
+				times = { range = 1.5, damage = 0.85 },
+			},
+			{
+				name = "Surge",
+				gains = "Repairs 30% more",
+				pays = "30% less range",
+				times = { damage = 1.3, range = 0.7 },
+			},
+			{
+				name = "Pulse",
+				gains = "Repairs 10% more",
+				pays = "In one pulse a second, so it misses a squadmate who moves out of the aim",
+				times = { damage = 5.5, cooldown = 5 },
+			},
+		},
+	},
 	MachineGun = {
 		order = "ADCBBCDAABDC",
 		styles = {

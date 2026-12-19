@@ -261,7 +261,11 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 				hit = seek(mech, from, path, gun.seek, params) or hit
 			end
 			local to = if hit then hit.Position else muzzle + path
-			if gun.lob and gun.splash then
+			if gun.mend then
+				if hit then
+					MechHealth.mend(hit.Instance, damage, mech)
+				end
+			elseif gun.lob and gun.splash then
 				-- It flies over whatever is in the way, to the aimed spot or as far as it reaches.
 				to = from + path.Unit * math.min(path.Magnitude, (target - from).Magnitude)
 				task.delay(gun.lob, land, mech, to, gun.splash, damage)

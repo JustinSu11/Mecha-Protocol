@@ -16,6 +16,7 @@ export type Kind = "Cpu" | "Structure" | "Movement" | "Joint" | "Arm" | "Weapon"
 -- With a `splash`, a shot also damages every part within that many studs of where it lands.
 -- With `flak`, it bursts over that many studs as soon as it comes that close to a mech that is off the ground.
 -- With `seek`, a shot that would miss turns onto the enemy mech nearest to the aim, up to that many degrees off it.
+-- With `mend`, it harms nothing: `damage` is the health it gives back to the squadmate it hits.
 -- With a `lob`, it comes down on the aimed spot from above, that many seconds after it was fired.
 export type Gun = {
 	damage: number,
@@ -29,6 +30,7 @@ export type Gun = {
 	lob: number?,
 	flak: number?,
 	seek: number?,
+	mend: boolean?,
 }
 -- How a leg with wheels in its foot moves while it skates. The numbers mean the same as the ones it has for walking.
 export type Skate = { speed: number, hold: number, climb: number }
@@ -437,6 +439,18 @@ local list: { [string]: Part } = {
 		weight = 12,
 		size = { 8, 8, 20 },
 		gun = { damage = 6, cooldown = 0.2, range = 900, seek = 8 },
+		mount = "Left",
+		snaps = {},
+	},
+	JunkRepairBeam = {
+		name = "Duct Tape",
+		kind = "Utility",
+		grade = 1,
+		power = 80,
+		health = 160,
+		weight = 15,
+		size = { 8, 8, 20 },
+		gun = { damage = 8, cooldown = 0.2, range = 600, mend = true },
 		mount = "Left",
 		snaps = {},
 	},
