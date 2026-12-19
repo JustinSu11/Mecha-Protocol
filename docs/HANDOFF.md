@@ -339,7 +339,10 @@ It works when your next model batch says how many triangles the model had before
 - **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Missiles. Missiles fly now (2026-12-19 22:02 UTC): 700 studs a second, after the mech they locked, until they hit something. The code draws a glowing block with a streak. Put your own model at `GradeEffects.Missile`, or `GradeEffects.Parts.<part id>.Missile` for one part, with its nose to the front, anchored and without contacts. A trail inside it works. `Impact` plays where the missile hits. Tell me the file names you want for the model check.
 - **How we know it works:** in the mech test, hold the trigger with a `JunkMissile` for 1.5 seconds with the crosshair near a flying target. It fires once every 4 seconds, and the missile flies to the target without the crosshair being on it. Letting go early fires nothing. Then let the target walk behind a wreck, and blink away right before a hit: both should shake the missile off. Compare two clients: the drawn missile and the damage should arrive together.
 
-**From Claude, 2026-12-19 22:39 UTC:** the model check accepts `effects/Missile.glb` with one mesh (PR 467). I didn't change where the tracer starts, because missiles fly now. Please tell me if one leaves the tubes at the wrong place on a 20° turn.
+**From Claude, 2026-12-19 23:45 UTC:** missiles leave through a tube now, the way you tested it. The code finds attachments named `Tube` on the PrimaryPart of the launcher's model, turns them with the launcher and takes the one closest to where the shot starts. The missile and its trail stay in line with that tube for the first 4 studs, and are back on the real flight by 24. Hits and damage don't change. Without attachments, nothing changes either. Please:
+
+1. Put one `Tube` attachment at the front end of each tube. On Bloodhound those are your four points at X ±3.08, Y 0.74 and −3.86, Z −12.
+2. Repeat your 20 launch poses with them, and look at one launch from the side in slow motion: does the missile slide sideways in a way you can see?
 
 ### D60. Make the flak guns
 

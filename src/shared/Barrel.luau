@@ -119,6 +119,27 @@ function Barrel.mouth(block: BasePart, target: Vector3): Vector3?
 	return if mouth then block.CFrame * Barrel.facing(block, target) * mouth else nil
 end
 
+-- The end of the launch tube closest to `from` when a gun aims at `target`. The model marks its tubes with attachments
+-- named `Tube` on its PrimaryPart. Nothing for a model without them.
+function Barrel.tube(block: BasePart, target: Vector3, from: Vector3): Vector3?
+	local skin = block:FindFirstChild("Skin")
+	local root = if skin and skin:IsA("Model") then skin.PrimaryPart else nil
+	if not root then
+		return nil
+	end
+	local stands = block.CFrame * Barrel.facing(block, target)
+	local best: Vector3? = nil
+	for _, item in root:GetChildren() do
+		if item.Name == "Tube" and item:IsA("Attachment") then
+			local at = stands * item.Position
+			if not best or (at - from).Magnitude < (best - from).Magnitude then
+				best = at
+			end
+		end
+	end
+	return best
+end
+
 -- Whether a shot was a punch, which has no bullet to show.
 function Barrel.isPunch(gun: BasePart?): boolean
 	local part = gun and Parts.list[gun.Name]

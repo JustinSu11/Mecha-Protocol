@@ -95,4 +95,36 @@ local cannon = gun("JunkCannon", true)
 local high = stands * Vector3.new(0, 300, -400)
 assert(math.abs(Barrel.facing(cannon, high).LookVector.Y - 0.6) < 1e-3, "A cannon should point up at its target")
 assert(Barrel.mouth(cannon, high) == nil)
+
+-- A missile shows up in the tube closest to where it was fired, turned with the launcher.
+local function tube(name: string, x: number, y: number)
+	return {
+		Name = name,
+		Position = Vector3.new(x, y, -12),
+		IsA = function()
+			return true
+		end,
+	}
+end
+local skin: any = {
+	PrimaryPart = {
+		GetChildren = function()
+			return { tube("Tube", 3, 1), tube("Tube", -3, 1), tube("Tube", 3, -4), tube("Other", 0, 0) }
+		end,
+	},
+	IsA = function()
+		return true
+	end,
+}
+local launcher = gun("MilitaryMissile", true)
+assert(Barrel.tube(gun("MilitaryMissile", false), high, high) == nil, "A plain block has no tubes")
+launcher.FindFirstChild = function()
+	return skin
+end
+for _, away in { Vector3.new(0, 0, -900), Vector3.new(300, 100, -800) } do
+	local target = stands * away
+	local turned = stands * Barrel.facing(launcher, target)
+	local at = assert(Barrel.tube(launcher, target, turned * Vector3.new(-1, 0, -12)), "No tube was found")
+	assert((at - turned * Vector3.new(-3, 1, -12)).Magnitude < 1e-2, `The missile starts at {at}`)
+end
 print("ok: a lobbed shell leaves its tube, flies over and comes down on its spot from above")

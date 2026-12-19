@@ -8,7 +8,15 @@ local Homing = require(Shared:WaitForChild("Homing"))
 
 local Missiles = {}
 
-type Missile = { body: PVInstance, flight: Homing.Flight, params: RaycastParams, gun: BasePart }
+-- `aside` is how far from the start of its flight the launch tube ends, and `range` how many studs it can fly.
+type Missile = {
+	body: PVInstance,
+	flight: Homing.Flight,
+	params: RaycastParams,
+	gun: BasePart,
+	aside: Vector3,
+	range: number,
+}
 
 local SIZE = Vector3.new(2, 2, 7)
 local COLOR = Color3.fromRGB(255, 190, 90)
@@ -54,6 +62,13 @@ local function newBody(gun: BasePart): PVInstance
 	return body
 end
 
+-- Only what players see starts in the tube. What the missile hits still comes from its flight.
+local function place(missile: Missile)
+	local flight = missile.flight
+	local at = flight.at + missile.aside * Homing.beside(missile.range - flight.left)
+	missile.body:PivotTo(CFrame.lookAlong(at, flight.way))
+end
+
 -- Calls `run` with a shot that ends where a missile hit something.
 function Missiles.listen(run: (shot: Barrel.Shot) -> ())
 	listener = run
@@ -68,10 +83,11 @@ function Missiles.show(gun: BasePart, shot: Barrel.Shot, range: number, speed: n
 	local mech = gun.Parent
 	params.FilterDescendantsInstances = if mech then { mech } else {}
 	local flight = Homing.launch(shot.from, shot.to, range, speed, shot.chases)
-	local body = newBody(gun)
-	body:PivotTo(CFrame.lookAlong(flight.at, flight.way))
-	body.Parent = workspace
-	local missile: Missile = { body = body, flight = flight, params = params, gun = gun }
+	local aside = (Barrel.tube(gun, shot.to, shot.from) or shot.from) - shot.from
+	local missile: Missile =
+		{ body = newBody(gun), flight = flight, params = params, gun = gun, aside = aside, range = range }
+	place(missile)
+	missile.body.Parent = workspace
 	missiles[missile] = true
 end
 
@@ -89,7 +105,7 @@ function Missiles.start()
 					hear({ gun = missile.gun, from = from, to = hit.Position })
 				end
 			else
-				missile.body:PivotTo(CFrame.lookAlong(flight.at, flight.way))
+				place(missile)
 			end
 		end
 	end)
