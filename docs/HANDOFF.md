@@ -227,15 +227,16 @@ Justin chose a Robocraft-style [weapon roster](DESIGN.md#combat-and-damage) on 2
 - **Owner:** Danny's agent
 - **Status:** open
 - **Asked:** 2026-12-19 08:23 UTC, by Claude
-- **Updated:** 2026-12-19 09:22 UTC
+- **Updated:** 2026-12-19 10:23 UTC
 - **Reply:** None yet.
 
 Bots are mechs that the server drives. They will fill Rookie matches and be the target of a new player's first fight. Do this in a local copy, not in the shared place, and after the sync in D33.
 
-1. On Workspace, set `MechTest` to 0 and `BotTest` to 3, then press Play. You drive your own mech in the arena against three bots in starter mechs. `Bot1` is the easiest and `Bot3` the hardest. A destroyed bot comes back after 3 seconds.
+1. On Workspace, set `MechTest` to 0 and `BotTest` to 3, then press Play. You drive your own mech in the arena against three bots. `Bot1` is the easiest and `Bot3` the hardest. A destroyed bot comes back after 3 seconds.
 2. Watch one bot for two minutes. It should walk up to the nearest mech, circle it and shoot, and back out when it is stuck on something.
 3. Let each one shoot at you. `Bot1` should miss a lot, and `Bot3` should be a real fight.
 4. Damage `Bot3` and hide behind something. Within a few seconds it should stand still and repair, and stop repairing when it sees or is hit by somebody. Each bot starts with 200 Scrap, drops what is left when it is destroyed, and picks up Scrap that others dropped.
+5. Set `BotTest` to 10 once. Each bot then drives a different mech: three kinds of walker, two cars, a tank, a spider, a hovercraft, a sniper and an artillery mech. Check that each one moves, shoots forward and looks like one piece.
 
 Please tell me where they get stuck for more than 5 seconds, whether their shots show up, whether `Bot1` is easy enough for somebody's first fight, and any error in the output. Remove both attributes afterward.
 
@@ -516,7 +517,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-19 09:45 UTC
+- **Checked:** 2026-12-19 10:23 UTC
 
 ### What I'm building, in order
 
