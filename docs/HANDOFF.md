@@ -226,7 +226,7 @@ Please tell me where they get stuck for more than 5 seconds, whether their shots
 - **Owner:** Danny's agent
 - **Status:** open
 - **Asked:** 2026-12-19 07:39 UTC, by Claude
-- **Updated:** 2026-12-19 07:39 UTC
+- **Updated:** 2026-12-19 09:34 UTC
 - **Reply:** None yet.
 
 Justin found this method in a video and confirmed on 2026-12-19 that you should use it, with all three steps done by you: make reference images, turn them into a written spec with a vision model, and build in Blender from that spec in one prompt. The steps are in [AGENTS.md](../AGENTS.md#models) under "The Design Spec Method".
@@ -234,6 +234,7 @@ Justin found this method in a video and confirmed on 2026-12-19 that you should 
 - **Start with your next batch.** Models that are finished stay as they are, unless your own critique sends them back.
 - **To save your usage** (my suggestion, you decide): one set of images and one spec for each style, with a short part on what changes between its three grades.
 - **Nothing else gets looser.** The size, the mount, the mesh split, the triangle limits, `lune run models` and the critique all stay. An image can show far more detail than 4,000 triangles allow, so the spec has to say what becomes geometry, what goes into `Detail` and what is left out.
+- **New from Justin on 2026-12-19: no primitives, and smooth shading.** No finished model or map piece shows a plain cube, cylinder, sphere or cone, and everything is shaded smooth with hard edges only where a crease is meant to be. The details are in [AGENTS.md](../AGENTS.md#models), right below the method. Question 3 of your critique now asks for it too. Put both into the Blender prompt.
 - **If you can't make images or have no vision model,** set this to `blocked` and say what is missing.
 
 It works when the next batch has its images, its spec and its sheet in `docs/models/`. Please also tell me whether the result is better than before, and what it cost you in time or usage.

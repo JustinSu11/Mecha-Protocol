@@ -95,10 +95,10 @@ A lesson has a heading with the next free number and these lines:
 
 - **Meant:** A part made of a few Roblox blocks isn't good enough. It should look like it was taken off a working war machine.
 - **Sure:** yes
-- **Do:** Build in layers: frame, machinery, then armor with gaps.
+- **Do:** Build in layers: frame, machinery, then armor with gaps. Leave no plain cube, cylinder, sphere or cone in a finished model: shape each piece for its job.
 - **From:** Justin, 2026-12-18
 - **Check:** by eye: the [model critique](models/README.md), questions 2 and 3.
-- **Repeats:** 0
+- **Repeats:** 1
 
 ### L10. The shape has to match the name
 
@@ -125,6 +125,15 @@ A lesson has a heading with the next free number and these lines:
 - **Do:** Danny's agent picks references and judges models, effects and the map. Claude leaves the look to it, and searches for pictures only when asked, because modeling takes most of that agent's usage.
 - **From:** Justin, 2026-12-19
 - **Check:** by eye: a request from Claude says what the code needs and what Justin or Danny said, not how it should look.
+- **Repeats:** 0
+
+### L16. Smooth shading, with creases only on purpose
+
+- **Meant:** Curved surfaces that show flat facets make a model look cheap and unfinished.
+- **Sure:** my reading
+- **Do:** Shade models smooth and mark hard edges only where a crease belongs. Get roundness from shading, not from more triangles.
+- **From:** Justin, 2026-12-19
+- **Check:** by eye: the [model critique](models/README.md), question 3.
 - **Repeats:** 0
 
 ## The game

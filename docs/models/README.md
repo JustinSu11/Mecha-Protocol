@@ -22,7 +22,7 @@ Judging your own work is hard, so do it as a separate step after the model is fi
 
 1. **Outline:** can you name the type from the black outline alone, also next to its neighbors?
 2. **Machine:** can you see what holds each joint, what pushes it and where it bolts on?
-3. **Detail:** is it as rich as the reference, in three sizes with calm areas between, and not just boxes?
+3. **Detail:** is it as rich as the reference, in three sizes with calm areas between? No bare primitives, curves shaded smooth, and creases only where they are meant to be?
 4. **Scale:** does it look like a piece of a 100-stud machine?
 5. **Own character:** do its style, grade and effect set it apart from every other part?
 6. **Our own design:** does it reach the quality of the reference without copying it?
