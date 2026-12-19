@@ -1,7 +1,8 @@
-"""Builds a part and its sheet: blender --background --factory-startup --python models/kit/build.py -- <part ID> <out folder>
+"""Builds a part and its sheet: blender --background --factory-startup --python models/kit/build.py -- <part ID> <out folder> [check]
 
 Writes <out>/parts/<ID>.glb, a big picture of each view, and the sheet <out>/<ID>.jpg. Only the sheet belongs in the repo,
-in docs/models/. Light, camera and paint are the same for every part, so don't change them for one model.
+in docs/models/. With `check` it skips the pictures. It names every piece that touches nothing: fix those, unless floating is
+the idea. Light, camera and paint are the same for every part, so don't change them for one model.
 """
 
 import importlib
@@ -65,6 +66,20 @@ def stage():
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.samples, scene.cycles.use_denoising = 48, True
+    # The graphics card draws the same picture much faster. Without one, the processor does it.
+    cards = bpy.context.preferences.addons["cycles"].preferences
+    for kind in ("OPTIX", "CUDA", "HIP", "METAL"):
+        try:
+            cards.compute_device_type = kind
+        except TypeError:
+            continue
+        cards.refresh_devices()
+        found = [card for card in cards.devices if card.type == kind]
+        if found:
+            for card in cards.devices:
+                card.use = card.type == kind
+            scene.cycles.device = "GPU"
+            break
     scene.render.resolution_x, scene.render.resolution_y = WIDE, HIGH
     scene.view_settings.view_transform = "Standard"
     world = bpy.data.worlds.new("world")
@@ -183,8 +198,15 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     module = importlib.import_module(f"parts.{name}")
     part = module.build()
+    for far in (False, True):
+        loose = part.loose(far)
+        if loose:
+            print("KIT loose pieces", "without Detail:" if far else "in full:", loose)
     objects, removed = part.finish()
-    paint(objects, LOOKS[module.GRADE])
+    look = LOOKS[module.GRADE]
+    if hasattr(module, "GLOW"):
+        look = {**look, "Glow": (module.GLOW, "Neon")}
+    paint(objects, look)
     low = [min(v.co[i] for o in objects for v in o.data.vertices) for i in range(3)]
     high = [max(v.co[i] for o in objects for v in o.data.vertices) for i in range(3)]
     counts = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objects}
@@ -196,7 +218,8 @@ def main():
     bpy.ops.export_scene.gltf(
         filepath=os.path.join(out, "parts", f"{name}.glb"), export_format="GLB", export_yup=True, export_extras=True
     )
-    render(objects, part.size, name, out)
+    if "check" not in sys.argv:
+        render(objects, part.size, name, out)
 
 
 if __name__ == "__main__":

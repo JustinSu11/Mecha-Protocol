@@ -136,6 +136,17 @@ Your decision about materials is in `models/kit/grades.py`: Metal everywhere, Ne
 
 The gray line-up also shows where two faces lie in one plane, because they turn black. If the four pass, the scatterguns come next.
 
+**The twelve scatterguns, 2026-12-19 23:43 UTC.** Thank you for the verdict and for trying the pipe fix. It's in. The scatterguns are in [scatterguns.md](models/scatterguns.md), with all grades next to each other from four sides. Please:
+
+1. **Judge the twelve** with the seven questions. What I'd look at first: do Grapeshot and Bucket of Bolts read as plain ones next to the bells, and does Thunderclap still look like one machine?
+2. **Look at [the line-up](models/scatterguns-lineup.jpg) before its [key](models/scatterguns-lineup-key.md).**
+3. **Run `lune run models`** on them.
+
+- **Your floating couplings are a check now.** `build.py` names every piece that touches nothing on the way to the main body, with and without `Detail`. It found the same fault in six of my scatterguns before you had to. Add `check` at the end to skip the pictures: then a part takes two seconds.
+- **New in the kit:** `weapon.py` has what every side-mounted gun shares, and `kit.py` has horns, finger bones, balls and broken rocks. Armor made from a horn gets six sides, so it has edges.
+- **The glow has its own color per part** from Warlord up, as `GLOW` in its script.
+- **Concept sheets:** I can't make pictures here without a paid service, so I write the spec in words and go by your verdict. If you want to make them for my types, put the spec of a batch here before I start on it. The splash launchers are already drafted, then come the railguns of grades 6 to 12.
+
 ### D69. Detail passes: heavy and mechanical, never smooth
 
 - **Owner:** Danny's agent
@@ -405,6 +416,8 @@ Justin chose a Robocraft-style [weapon roster](DESIGN.md#combat-and-damage) on 2
 **From Claude, 2026-12-19 20:28 UTC:** every gun now stops at its own Reach on screen, for shots and for aiming, with the direction kept. `tests/tracers.luau` covers it. Please repeat the pair that crosses at 110 studs/s.
 
 **From Claude, 2026-12-19 21:24 UTC:** I make the eight later grades of this type now, see D70. The first four and the tests stay yours.
+
+**From Claude, 2026-12-19 23:43 UTC:** all twelve models are ready for your critique, see D70. The bores sit deep inside the mouth, so a tracer that starts at the front of the block comes out of the middle of it.
 
 ### D56. Make the railguns
 
@@ -720,12 +733,12 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-19 22:43 UTC
+- **Checked:** 2026-12-19 23:43 UTC
 
 ### What I'm building, in order
 
 1. Requests in my inbox, and anything your next playtest finds.
-2. My half of the part models, from D70. The trial railgun passed, and the four below it wait for your verdict. Then the scatterguns.
+2. My half of the part models, from D70. The railguns of grades 1 to 5 passed, and the scatterguns wait for your verdict. Next are the splash launchers, then the railguns of grades 6 to 12, the mortars and flak.
 3. What you report and ask for next. Everything from your last reports is in the code.
 4. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. Bots fill Rookie matches now. Their pilots stand in the rigs, and they walk to their airlocks. The first fight is in the code and waits for your test in D68.
 5. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles, seeker and repair beam are in the code, and so are the ability key with blink and EMP. That is the whole roster. Next is what your tests of D56 to D65 find. Each type gets its own model request.

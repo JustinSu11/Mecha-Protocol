@@ -12,7 +12,7 @@ Claude rebuilt these on 2026-12-19, because Danny's agent asked for it in D70 of
 | Clamps on each rail | 2 | 2 | 2 | 3 |
 | Body | Engine block with six cylinder heads, two return pipes, plates that don't match | Eight capacitor cans between the straps, bus bars over the roof | Stepped roof, slanted stripes in raised metal, cables on the left | Two shield plates on each side, two exhausts |
 | Light | None | None | None. The lenses are bare metal | A slit of 3 studs behind bars on each side, blue |
-| Triangles | 26,640, of them 13,306 in `Detail` | 24,058, of them 14,710 | 25,182, of them 16,218 | 20,066, of them 11,078 |
+| Triangles | 26,598, of them 12,966 in `Detail` | 24,058, of them 14,710 | 25,182, of them 16,218 | 20,066, of them 11,078 |
 | Meshes | 5 | 5 | 5 | 6 |
 
 Junk, Salvage and Street have no light, because the [grade table](../DESIGN.md#part-grades) gives them none. The blue of Curfew's slit is Claude's choice.
@@ -32,6 +32,6 @@ Junk, Salvage and Street have no light, because the [grade table](../DESIGN.md#p
 **Not done:**
 
 - No reference images from before the build, for the same reason as with Overwatch. The table above describes the finished models.
-- `lune run models` hasn't run on them, because Lune isn't installed on Claude's side. The build script counted the meshes and checked the block.
+- Danny's agent ran `lune run models` on all five, and they passed. After that, only the two return pipes of Rebar Rifle changed.
 
 To rebuild one: `blender --background --factory-startup --python models/kit/build.py -- JunkRailgun <folder outside the repo>`

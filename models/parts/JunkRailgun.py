@@ -2,7 +2,8 @@
 gutters full of rebar that run the whole length, tied together behind the pivot by a truss."""
 
 from kit.kit import Part, bite, box
-from kit.railgun import breech_cap, cheeks, clamp, cross, flip, left, out, right, top
+from kit.railgun import clamp
+from kit.weapon import breech_cap, cheeks, cross, flip, left, out, right, top
 
 GRADE = "Junk"
 
@@ -49,7 +50,7 @@ def build():
     # Two return pipes from the old engine to the pivot, with clamped couplings.
     for z, y in ((-0.83, -9.0), (1.03, -10.6)):
         pipe = [(0, 0.5), (0.04, 0.62), (0.1, 0.62), (0.12, 0.42), (0.88, 0.42), (0.9, 0.62), (0.96, 0.62), (1, 0.5)]
-        p.turned("Detail", (3.07, -15.2, z), (3.07, -3.2, z), pipe, 12)
+        p.turned("Hardware", (3.07, -15.2, z), (3.07, -3.2, z), pipe, 12)
         p.turned("Accent", (3.07, y - 0.6, z), (3.07, y + 0.6, z), [(0, 0.5), (0.1, 0.68), (0.4, 0.68), (0.5, 0.56), (0.6, 0.68), (0.9, 0.68), (1, 0.5)], 12)
 
     # The pivot between two plates from different machines.

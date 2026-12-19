@@ -63,6 +63,8 @@ def bite(points, edge, at, width, depth):
     t = (b - a).normalized()
     n, m = Vector((-t.y, t.x)), a.lerp(b, at)
     half, slant = width / 2, min(depth, width / 3)
+    if min(at, 1 - at) * (b - a).length < half:
+        raise ValueError(f"A notch of {width} doesn't fit on edge {edge}, which is {(b - a).length:.2f} long")
     cut = [m - t * half, m - t * (half - slant) + n * depth, m + t * (half - slant) + n * depth, m + t * half]
     return list(points[: edge + 1]) + cut + list(points[edge + 1 :])
 
@@ -259,20 +261,50 @@ class Part:
 
     def hose(self, points, r=0.22, channel="Detail", sides=12, clamps=True):
         """A sagging hose through points, with clamps at both ends."""
+        path = self.horn(channel, points, [r], sides)
+        if clamps:
+            for a, b in ((path[0], path[1]), (path[-1], path[-2])):
+                end = a + (b - a).normalized() * r * 2.4
+                self.turned(channel, a, end, [(0, r * 1.2), (0.15, r * 1.55), (0.7, r * 1.55), (1, r * 1.1)], 12)
+
+    def horn(self, channel, points, radii, sides=12, flat=1.0, wide=None):
+        """A curved piece through points that changes its thickness: horns, claws, bones and cables. The radii are spread evenly
+        over its length. `flat` squeezes it, and `wide` is the direction that stays wide. Armor gets 6 sides, so it has edges."""
         path = _curve([Vector(p) for p in points], 6)
         rings = []
         last = None
         for i, p in enumerate(path):
             t = (path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]).normalized()
-            u = last if last else Vector((0, 0, 1)) if abs(t.z) < 0.9 else Vector((1, 0, 0))
+            u = last if last else Vector(wide) if wide else Vector((0, 0, 1)) if abs(t.z) < 0.9 else Vector((1, 0, 0))
             u = (u - t * u.dot(t)).normalized()
             last, v = u, t.cross(u)
-            rings.append([tuple(p + (u * math.cos(a) + v * math.sin(a)) * r) for a in _angles(sides)])
+            at = i / max(len(path) - 1, 1) * (len(radii) - 1)
+            low = min(int(at), len(radii) - 1)
+            r = radii[low] + (radii[min(low + 1, len(radii) - 1)] - radii[low]) * (at - low)
+            rings.append([tuple(p + (u * math.cos(a) + v * math.sin(a) * flat) * r) for a in _angles(sides)])
         self.loft(channel, Matrix.Identity(4), rings)
-        if clamps:
-            for a, b in ((path[0], path[1]), (path[-1], path[-2])):
-                end = a + (b - a).normalized() * r * 2.4
-                self.turned(channel, a, end, [(0, r * 1.2), (0.15, r * 1.55), (0.7, r * 1.55), (1, r * 1.1)], 12)
+        return path
+
+    def bones(self, channel, points, radii, joint="Hardware", flat=0.8, wide=None):
+        """A finger or a spine: an armored piece between each two points, with a dark knuckle that shows in the gaps."""
+        for i in range(len(points) - 1):
+            a, b = Vector(points[i]), Vector(points[i + 1])
+            r, end = radii[i], radii[i + 1]
+            q = [a.lerp(b, t) for t in (0.12, 0.3, 0.75, 0.96)]
+            self.horn(channel, q, [r * 0.8, r * 1.08, r * 0.9, end * 0.85], 6, flat, wide)
+            self.turned(joint, a.lerp(b, -0.06), a.lerp(b, 0.2), [(0, r * 0.5), (0.2, r * 0.72), (0.8, r * 0.72), (1, r * 0.5)], 12)
+
+    def ball(self, channel, center, r, sides=20):
+        c = Vector(center)
+        steps = [math.pi * (i + 0.5) / 12 for i in range(12)]
+        self.turned(channel, c - Vector((0, 0, r)), c + Vector((0, 0, r)), [((1 - math.cos(a)) / 2, math.sin(a) * r) for a in steps], sides)
+
+    def boulder(self, channel, center, size):
+        """A broken rock. Its facets are meant to be there."""
+        place = Matrix.Translation(center) @ Matrix.Rotation(self.random.uniform(0, 6), 4, (0.3, 0.5, 0.8)) @ Matrix.Diagonal((*size, 1))
+        made = bmesh.ops.create_icosphere(self.mesh[channel], subdivisions=2, radius=1)["verts"]
+        for v in made:
+            v.co = place @ (v.co * self.random.uniform(0.8, 1.04))
 
     def caged_glow(self, a, b, r, bars=10):
         """A light behind bars, between two collars. Never use a bare glowing ring: it looks like a toy."""
@@ -332,6 +364,30 @@ class Part:
                 return True
         return False
 
+    def loose(self, without_detail):
+        """Pieces that touch nothing on the way to the biggest one, as (channel, center). Nothing may float by accident, also not
+        when Detail goes away at a distance."""
+        pieces = []
+        for channel, bm in self.mesh.items():
+            if not (without_detail and channel == "Detail"):
+                pieces += [(channel, *piece) for piece in _islands(bm)]
+        group = list(range(len(pieces)))
+
+        def root(i):
+            while group[i] != i:
+                i = group[i]
+            return i
+
+        for i, a in enumerate(pieces):
+            for j in range(i):
+                if root(i) != root(j) and _touch(a, pieces[j]):
+                    group[root(i)] = root(j)
+        area = {}
+        for i, (_, verts, _) in enumerate(pieces):
+            area[root(i)] = area.get(root(i), 0) + len(verts)
+        main = max(area, key=area.get)
+        return [(c, tuple(round(x, 1) for x in sum(v, Vector()) / len(v))) for i, (c, v, _) in enumerate(pieces) if root(i) != main]
+
     def finish(self):
         """Turns the channels into objects with normals and UVs, and returns them."""
         for bm in self.mesh.values():
@@ -372,6 +428,51 @@ def _tree(meshes):
         verts += [v.co.copy() for v in bm.verts]
         faces += [[start + v.index for v in f.verts] for f in bm.faces]
     return BVHTree.FromPolygons(verts, faces)
+
+
+def _islands(bm):
+    """The separate pieces of a channel: their corners and a tree to measure with."""
+    seen, out = set(), []
+    for start in bm.verts:
+        if start in seen:
+            continue
+        seen.add(start)
+        piece, todo = [], [start]
+        while todo:
+            v = todo.pop()
+            piece.append(v)
+            for e in v.link_edges:
+                other = e.other_vert(v)
+                if other not in seen:
+                    seen.add(other)
+                    todo.append(other)
+        index = {v: i for i, v in enumerate(piece)}
+        faces = {f for v in piece for f in v.link_faces}
+        verts = [v.co.copy() for v in piece]
+        out.append((verts, BVHTree.FromPolygons(verts, [[index[v] for v in f.verts] for f in faces])))
+    return out
+
+
+def _touch(a, b, gap=0.03):
+    (_, va, ta), (_, vb, tb) = a, b
+    for i in range(3):
+        if min(v[i] for v in va) > max(v[i] for v in vb) + gap or min(v[i] for v in vb) > max(v[i] for v in va) + gap:
+            return False
+    if ta.overlap(tb):
+        return True
+    for verts, tree in ((va, tb), (vb, ta)):
+        if any(tree.find_nearest(v, gap)[0] for v in verts):
+            return True
+        # One piece can also be inside the other: a ray out of it then hits an odd number of faces.
+        at, way, hits = verts[0], Vector((0.31, 0.52, 0.79)).normalized(), 0
+        while hits < 50:
+            spot = tree.ray_cast(at, way)[0]
+            if not spot:
+                break
+            at, hits = spot + way * 1e-4, hits + 1
+        if hits % 2:
+            return True
+    return False
 
 
 def _curve(p, steps):

@@ -1,7 +1,8 @@
 """Girder Gun: the Salvage railgun. The heavy style, so two thick building girders and a big strapped capacitor pack."""
 
 from kit.kit import Part, box
-from kit.railgun import breech_cap, cheeks, clamp, cross, flip, front, left, out, right
+from kit.railgun import clamp
+from kit.weapon import breech_cap, cheeks, cross, flip, front, left, out, right
 
 GRADE = "Salvage"
 
