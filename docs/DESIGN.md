@@ -1049,6 +1049,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 - **It looks like it works.** You can see what holds a joint, what pushes it and where the part bolts onto the next one.
 - **It looks huge.** Panel lines, rivets, hatches, ladders and warning stripes are small next to the part. Edges are beveled, and armor has thickness.
 - **Detail comes in three sizes:** one strong outline, a few medium shapes, and small detail in groups with calm surfaces between them. Small detail everywhere turns into noise.
+- **Heavy and mechanical, never smooth.** Justin said on 2026-12-19 that large smooth surfaces look like a "low-grade gundam". He wants the weight and layered armor of Warhammer and the exposed machinery of Armored Core. So armor is thick slabs with flat chamfers, trim, a second layer and damaged edges, and pistons, hoses and boosters show between the plates. Those games set the feel only. The list of what that means is Claude's reading.
 - **Grades keep their own look.** Junk is just as detailed, but from scrap: mismatched plates, welds, rust and bare machinery. Higher grades get cleaner, then stranger.
 - **Our own designs only.** Films set the level of detail, never the design. Don't copy a robot, part, logo or marking from one.
 

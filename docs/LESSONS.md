@@ -136,6 +136,15 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** by eye: the [model critique](models/README.md), question 3.
 - **Repeats:** 0
 
+### L17. Heavy and mechanical, never smooth
+
+- **Meant:** Large clean surfaces with rounded edges make a part look like a cheap toy robot. Parts should look heavy, layered and battle-worn, with the machinery showing.
+- **Sure:** my reading
+- **Do:** Give armor flat chamfers, a trim band, a second layer and damaged edges, and show what moves the part between the plates. This is about surface detail. L16 still decides the shading.
+- **From:** Justin, 2026-12-19
+- **Check:** by eye: the [model critique](models/README.md), questions 2 and 3.
+- **Repeats:** 0
+
 ## The game
 
 ### L13. Every part is worth choosing
