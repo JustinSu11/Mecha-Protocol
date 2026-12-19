@@ -38,6 +38,14 @@ end
 local choice = LightSkin.keep(same, 2)
 assert(choice[1] and choice[8] and not choice[9])
 
+-- A pair stays together when the limit would cut between its two pieces.
+local pair: { LightSkin.Piece } = {}
+for _, volume in { 20, 19, 18, 17, 16, 15, 14, 5, 5, 3, 2 } do
+	table.insert(pair, { volume = volume, neon = false, fine = false })
+end
+local both = LightSkin.keep(pair, 2)
+assert(both[8] and both[9] and not both[10] and not both[11], "A beam lost one of its two grips")
+
 -- Fine pieces go first, however big they are, and everything else stays until the mech is far away.
 local mixed: { LightSkin.Piece } = {
 	{ volume = 9, neon = false, fine = true },

@@ -872,7 +872,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 **Rules for models and effects**
 
 - Effects get simpler at a distance and on phones, so 32 glowing mechs don't cause lag.
-- From 800 studs away, each part of another mech shows only its biggest glowing piece and the 8 biggest of the rest. The rest comes back within 700 studs. Hits don't change. Models with a `Detail` folder skip this step, because they are only a few meshes.
+- From 800 studs away, each part of another mech shows only its biggest glowing piece and the 8 biggest of the rest. It shows one more when the limit would split a pair of equal pieces. The rest comes back within 700 studs. Hits don't change. Models with a `Detail` folder skip this step, because they are only a few meshes.
 - Auras never hide a part's real shape, so players can see what to shoot.
 - **No two parts share an effect.** Justin's words, 2026-12-19: "no pieces share the same effects otherwise it just looks cheap and like we didn't put thought into it". Every part of grades 7 to 12 has a glow and a movement designed for that part, and the weapons of grades 10 to 12 that shoot or punch have their own hit effect. All of them are in the [list of effects](references/effects/parts.md). That this starts at grade 7 is Claude's reading, because the table above gives lower grades only small lights. The check fails if a part has no effect of its own in that list.
 - **The World of Warcraft armor sets that Justin picked show what they mean by effects and auras.** They are on the [reference page](references/effects/README.md). They show the intent, and nothing is copied from them.

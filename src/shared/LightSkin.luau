@@ -10,6 +10,8 @@ export type Piece = { volume: number, neon: boolean, fine: boolean }
 local STEPS = { { from = 250, back = 225 }, { from = 800, back = 700 } }
 -- How many pieces stay on each part besides its biggest glowing one.
 local BIGGEST = 8
+-- Two pieces this close in size, as a share, are a pair, such as the two grips of a beam.
+local TWIN = 0.01
 
 -- How many steps a mech at this distance is simplified. `now` is how it is drawn at the moment, from 0 for complete.
 function LightSkin.level(distance: number, now: number): number
@@ -40,15 +42,26 @@ function LightSkin.keep(pieces: { Piece }, level: number): { boolean }
 		local first, second = pieces[a].volume, pieces[b].volume
 		return if first == second then a < b else first > second
 	end)
-	local glowing, others = 0, 0
+	local glowing = 0
+	local others: { number } = {}
 	for _, index in order do
 		if pieces[index].neon and glowing < 1 then
 			glowing += 1
-		elseif others < BIGGEST then
-			others += 1
 		else
-			keep[index] = false
+			table.insert(others, index)
 		end
+	end
+	local function isTwin(a: number?, b: number?): boolean
+		return a ~= nil and b ~= nil and pieces[b].volume >= pieces[a].volume * (1 - TWIN)
+	end
+	-- The limit may not split a pair, or one side of the part would look broken. Longer rows of equal pieces are cut.
+	local last = BIGGEST
+	local splits = isTwin(others[last], others[last + 1])
+	if splits and not isTwin(others[last - 1], others[last]) and not isTwin(others[last + 1], others[last + 2]) then
+		last += 1
+	end
+	for at = last + 1, #others do
+		keep[others[at]] = false
 	end
 	return keep
 end
