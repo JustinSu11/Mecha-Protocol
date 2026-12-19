@@ -37,4 +37,62 @@ local mark = { warning = first, landsAt = first.landsAt }
 assert(Lob.join(mark, warning(true, 50, 0, 2.049)) and mark.landsAt == 2.049, "The mark goes before the last shell")
 assert(Lob.join(mark, warning(true, 50, 0, 1.96)) and mark.landsAt == 2.049)
 assert(not Lob.join(mark, warning(true, 50, 0, 2.09)) and mark.landsAt == 2.049, "Shells keep a mark up forever")
+
+-- A mortar turns on a flat base, and its shell starts at the end of the pipe. Other guns still point up and down.
+local CFrame = roblox.CFrame
+local Parts = require("../src/shared/Parts")
+local modules: { [string]: any } = {
+	["./Aim"] = require("../src/shared/Aim"),
+	["./Parts"] = Parts,
+	["./Styles"] = require("../src/shared/Styles"),
+}
+local Barrel = luau.load(fs.readFile("src/shared/Barrel.luau"), {
+	environment = {
+		Vector3 = Vector3,
+		CFrame = CFrame,
+		require = function(module)
+			return modules[module]
+		end,
+	},
+})()
+local stands = CFrame.new(40, 80, -15) * CFrame.Angles(0, 0.7, 0)
+local function gun(id: string, hasModel: boolean): any
+	return {
+		Name = id,
+		CFrame = stands,
+		GetAttribute = function()
+			return 45
+		end,
+		FindFirstChild = function()
+			return if hasModel then {} else nil
+		end,
+	}
+end
+local mortars = 0
+for id, job in Parts.jobs do
+	if job ~= "Mortar" then
+		continue
+	end
+	mortars += 1
+	local block, size = gun(id, true), Parts.list[id].size
+	for _, away in { Vector3.new(0, 0, -900), Vector3.new(200, 300, -400), Vector3.new(-150, -70, -200) } do
+		local target = stands * away
+		local facing = Barrel.facing(block, target)
+		assert((facing.UpVector - Vector3.yAxis).Magnitude < 1e-4, `The base of {id} tips`)
+		local flat = Vector3.new(away.X, 0, away.Z).Unit
+		assert((facing.LookVector - flat).Magnitude < 1e-3, `{id} doesn't turn toward its target`)
+		local mouth = assert(Barrel.mouth(block, target), `{id} has no mouth`)
+		local at = stands:PointToObjectSpace(mouth)
+		assert(at.Y > 6 and at.Y < size[2] / 2, `The shell of {id} starts {at.Y} studs up`)
+		local out = Vector3.new(at.X, 0, at.Z)
+		assert(out.Magnitude > 3 and out.Unit:Dot(flat) > 0.999, `The shell of {id} starts behind its pipe`)
+	end
+	assert(Barrel.facing(block, stands * Vector3.new(0, 50, 0)) == CFrame.identity, "Nothing to turn to straight above")
+	assert(Barrel.mouth(gun(id, false), Vector3.zero) == nil, "A plain block has no pipe")
+end
+assert(mortars == 12, "Every grade has a mortar")
+local cannon = gun("JunkCannon", true)
+local high = stands * Vector3.new(0, 300, -400)
+assert(math.abs(Barrel.facing(cannon, high).LookVector.Y - 0.6) < 1e-3, "A cannon should point up at its target")
+assert(Barrel.mouth(cannon, high) == nil)
 print("ok: a lobbed shell leaves its tube, flies over and comes down on its spot from above")

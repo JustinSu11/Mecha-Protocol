@@ -86,16 +86,7 @@ local function turn(block: BasePart, target: Vector3?, blend: number, lunge: num
 		return
 	end
 	-- With nothing to aim at, it rests pointing straight ahead.
-	local goal = CFrame.identity
-	if target then
-		local toward = block.CFrame:PointToObjectSpace(target)
-		local reach = block:GetAttribute("Reach")
-		if typeof(reach) == "number" then
-			toward = Barrel.shown(toward, reach)
-		end
-		local up = if math.abs(toward.Unit.Y) > 0.99 then Vector3.xAxis else Vector3.yAxis
-		goal = CFrame.lookAlong(Vector3.zero, toward, up)
-	end
+	local goal = if target then Barrel.facing(block, target) else CFrame.identity
 	-- Moving a joint costs physics time, so a gun that already points the right way is left alone.
 	if not joint.C0:FuzzyEq(goal, 0.001) then
 		joint.C0 = joint.C0:Lerp(goal, blend)
