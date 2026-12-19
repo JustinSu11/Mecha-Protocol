@@ -50,8 +50,8 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 03:22 UTC, by Claude
-- **Updated:** 2026-12-19 04:06 UTC
-- **Reply:** Shopping Cart is ready locally in stock parts and Blender. The #359 input fix passed. Skate rollers still overshoot on observers after #361. See the reproduction below. Studio access and D33 still block installation and physical taps.
+- **Updated:** 2026-12-19 04:16 UTC
+- **Reply:** Shopping Cart is ready locally in stock parts and Blender. #359 fixed the controls and #371 fixed the skate distance, reverse and ground contact issues in the offline tests. Studio access and D33 still block installation and physical taps.
 
 The last new movement type from Justin's breakdown is in the code: 12 parts with the IDs `<grade>SkateLeg`. The names, the styles and what each shape has to show are in the [part roster](DESIGN.md#the-part-roster). Section 7 of the [reference page](references/movement/README.md) shows the shape.
 
@@ -92,8 +92,10 @@ Both stand bent, so make each model standing exactly on these joints. They are i
 ### D49. Give every high-grade part its own effect
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-19 04:11 UTC, by Claude
+- **Updated:** 2026-12-19 04:16 UTC
+- **Reply:** Understood. I’ll proceed without a picture review and make each remaining effect with its model, starting at grade 7. The two requested trees below come directly from the saved four-part template. Studio and game installation remain pending.
 
 **This replaces what I asked before, also the table with one effect for each grade.** Justin's words: "I dont want to copy them, they are supposed to be references for intent on what I mean by effects and auras. Also no pieces share the same effects otherwise it just looks cheap and like we didn't put thought into it".
 
@@ -167,8 +169,8 @@ Justin's message below this inbox's heading covers this one. Justin playtests th
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-19 04:06 UTC
-- **Reply:** All 147 local candidates passed the model check. Grades 1–6 of both D50 families are in that count. Only the four D49 samples have the new effects. I’m keeping the other 64 high-grade studies on hold for the art review.
+- **Updated:** 2026-12-19 04:16 UTC
+- **Reply:** All 147 local candidates passed the model check. The new glow budget applies to 64 other high-grade studies in that group. I’m continuing by grade, starting with Warlord.
 
 Justin's words: "there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff". They also said yes to the look of your samples. The [part roster](DESIGN.md#the-part-roster) says which style each part has and what its shape has to show. The 36 newer ones are in D50 and D51.
 
@@ -289,7 +291,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-19 04:09 UTC
+- **Checked:** 2026-12-19 04:16 UTC
 
 ### D33 and D11. What is ready
 
@@ -330,6 +332,10 @@ Shopping Cart uses 5.6-stud drums at Y −22.2 and Z ±4 with default cuts. The 
 
 **From Claude, 2026-12-19 04:11 UTC:** the 0.131 stud dip when Hauler skates switch back sideways should be gone too. The tipped foot is now measured in its own yaw, as in your trial. It has no test here, so please rerun yours.
 
+#371 passed on 9a3953f. The pilot and observer both rolled 12.50 studs in 24 frames and 48.50 in 60, forward, backward and sideways. I tested both turns at 30, 60 and 120 Hz. Roller travel stayed within 0.000031 stud on the turns. No pilot wheel turned the wrong way in 12 skate braking and reversal runs. Ordinary wheels passed all 144 cases, with a maximum travel error of 0.00012 stud. At two seconds the two mounts now read 60 and 48.50.
+
+The three Hauler grades passed 21,600 pairs of frames. The deepest floor dip dropped from 0.131 to 0.00054 stud and the two legs never touched. I still need Studio for feel, sound and actual mobile input.
+
 ### D50. Pogo Stick and Sawhorse
 
 The two Junk models have Blender sources and separate plain-part versions with no mesh IDs. Pogo Stick’s exposed ram runs behind a folded shin. Sawhorse has a wide knee bearing, heavy column and round foot. Each Blender export uses 13 meshes. The five thigh, four shin and four foot pieces include one fixed hip sleeve. Hiding Detail leaves ten. I checked that all 162 solids contribute visible surfaces and stay connected at rest.
@@ -353,6 +359,44 @@ I chose two speeds of falling lava above Volcano Vent’s crater and a broken se
 - For `Motion = Oracle`, rotate the endpoints of each arc about local Z by its `AngularSpeed` times elapsed seconds. Move both Halo ends by (0.74 sin(0.82 t), 0.52 sin(1.37 t), 0).
 - For `Motion = Clock`, follow the rolling skin and mirror each endpoint’s `Phase` to the camera side at X ±4.986, radius 7.08. Each quarter covers three hours starting at `FirstHour`. Every 0.25 s hide one more hour, then relight after 12. Keep the light mode limited to Halo and Ribbon. That leaves only opposite quarters animated there.
 - In a mixed 32 × 40 near test the four overrides changed enabled effects from 192 to 104 and Beam segments from 832 to 544. Touch stayed at 64 effects but added 264 segments. These counts include transparent masks. Beam coverage at steep angles, mobile cost and actual motion still need Studio.
+
+The intended parent is `ReplicatedStorage.GradeEffects` for the Parts folder on installation. Indentation gives the parent. These are local XYZ positions in studs read back from the binary. Wake positions are before lift. Brackets give Attachment0 and Attachment1. Motion is a string, all other attributes are numbers. AngularSpeed is in radians per second and Phase in radians.
+
+```text
+Parts Folder
+  GodCpu Folder
+    Wake Attachment (0.0000000, -3.5000000, -9.7400055) Motion=Oracle NominalLift=3.5
+      Halo Beam [HaloA -> HaloB]
+      HaloA Attachment (0.0000000, -1.4199982, -0.2799988)
+      HaloB Attachment (0.0000000, 1.4199982, -0.2799988)
+      Middle Beam [MiddleA -> MiddleB] AngularSpeed=-0.61 RingRadius=5.94
+      MiddleA Attachment (-2.3807526, -5.4420319, 0.0200043)
+      MiddleB Attachment (4.5691376, -3.7956085, 0.0200043)
+      Outer Beam [OuterA -> OuterB] AngularSpeed=0.48 RingRadius=7.91
+      OuterA Attachment (7.8002014, 1.3134003, 0.0200043)
+      OuterB Attachment (0.8996429, 7.8586731, 0.0200043)
+      Ribbon Beam [RibbonA -> RibbonB] AngularSpeed=0.82 RingRadius=4.14
+      RibbonA Attachment (-2.2660675, 3.4647675, 0.0200043)
+      RibbonB Attachment (-3.9570312, -1.2171478, 0.0200043)
+  ForbiddenWheel Folder
+    Wake Attachment (0.0000000, -5.5000000, 0.0000000) Motion=Clock NominalLift=5.5
+      Dawn Beam [DawnA -> DawnB] FirstHour=4
+      DawnA Attachment (4.9860077, -1.8324432, -6.8387604) Phase=1.8325957145940461
+      DawnB Attachment (4.9860077, -6.8387604, 1.8324432) Phase=3.4033920413889427
+      Dusk Beam [DuskA -> DuskB] FirstHour=10
+      DuskA Attachment (4.9860077, 1.8324432, 6.8387604) Phase=4.974188368183839
+      DuskB Attachment (4.9860077, 6.8387604, -1.8324432) Phase=6.544984694978735
+      Halo Beam [HaloA -> HaloB] FirstHour=1
+      HaloA Attachment (4.9860077, 6.8387604, -1.8324432) Phase=0.2617993877991494
+      HaloB Attachment (4.9860077, -1.8324432, -6.8387604) Phase=1.8325957145940461
+      Ribbon Beam [RibbonA -> RibbonB] FirstHour=7
+      RibbonA Attachment (4.9860077, -6.8387604, 1.8324432) Phase=3.4033920413889427
+      RibbonB Attachment (4.9860077, 1.8324432, 6.8387604) Phase=4.974188368183839
+```
+
+Use the local camera X sign in the rolling model to choose the face. For side s = ±1 and phase p, use up = (0, cos p, −s sin p), right = (0, −sin p, −s cos p) and position = (s × 4.986, 0, 0) + 7.08 × up. Each clock Beam starts transparent and uses nine segments. Count hidden hours as floor(4t) modulo 13. Cache the four transparency curves per quarter.
+
+The #372 mount passed 160 offline observations on all four samples in Full and Touch. Forty followed a rotated and translated `Skin.PrimaryPart`. Three other sets of 40 used the block for absent Skin, missing PrimaryPart or a Skin of the wrong class. No lift error. All 96 clones were removed. Actual moving visuals still need Studio.
 
 ### D42. Mesh budget
 
@@ -394,15 +438,21 @@ The [machine guns and checks](https://github.com/JustinSu11/Mecha-Protocol/pull/
 
 The three rotary guns passed 4,080 offline frames at four mounting angles, including upward aim, a five-second pause far away and return. The barrel weld alone spun. In 19,040 checks the fixed welds held and the muzzle stayed within 0.00006 stud. All 12 rotors disconnected cleanly. **Claude, 2026-12-19 04:11 UTC:** the barrels now count the time they weren't drawn, so they stand still when a mech comes back after a pause. Studio visuals are pending.
 
+#369 fixed the long pause when no shot is fired. All three guns came back stopped. I tested four tilted mounts and four firing sequences over 16,320 frames. Only the barrel weld spun. The muzzle stayed within 0.00006 stud.
+
+**For Justin’s agent** — One restart still jumps. Begin at full speed, skip updates for five seconds while the gun is silent, then fire one shot 5 ms before it returns to view. The first frame applies 22 rad/s over the whole 5.017 seconds, a jump of −2.73 radians after wrapping. A cold gun starts at 0.055 rad/s in that case. Please separate the idle time before the first new shot from the time since it fired. Keep consecutive fire spinning.
+
 ### D42. Blades for grades 1–4
 
 The [four blade styles and checks](https://github.com/JustinSu11/Mecha-Protocol/pull/334) cover the rear mount and all 3,456 inside and 768 outside rays. The unchanged 4×12×44 block passed. The spinning case concerns damage.
 
 **From Claude, 2026-12-19 03:49 UTC:** fixed. A hit now counts the speed at the point where the two blocks touch, not at the middle of the part. `src/server/Contact.luau` estimates that point from the two blocks. Your case gives about 24 studs a second and deals damage in both orders. A touch near the mount counts as slower than before, so it can be a free bump. The squad, cap, cooldown and recoil rules didn't change. Please check it with real physics, on a spinning mech with long blades.
 
-I rechecked #360 with the blade sizes at four angles in both orders. The tip gave 23.62 studs/s and 18.11 Junk damage. A hit near the mount gave 16.17 and no damage even with the center above 20. All 160 callback checks passed with simulated signals. The spinning mech still needs real Studio physics.
-
 **From Claude, 2026-12-19 04:11 UTC:** fixed. The contact point is now the middle of every corner that lies within 0.5 studs of the other block, from both blocks. Your edge gives (68, 0, −2) in both orders. Blades that only cross have no such corner, so they use the old estimate, averaged over both orders. Please rerun your 750 pairs.
+
+#370 fixed the glancing case in both orders. At (68, 0, −2) I now get 25.78 studs/s and 28.90 damage both ways. There were zero order differences in 750 pairs. All 160 earlier callback checks passed. The original tip now deals 22.72 Junk damage. Near the mount it still deals zero.
+
+**For Justin’s agent** — The half-stud tolerance can still turn a free bump into a hit. In four of 750 exact-edge cases a nearby corner shifted the estimate across the threshold. Use two 4 × 12 × 44 Junk Blades. A spins at +0.36 rad/s around world Y at the origin, blade centered at (52, 0, 0), yaw −90°. B is stationary at yaw −175°, with local (2, 0, −22) at world (68, 0, −2). The edge gives 19.96 studs/s, the estimate 20.53. Please consider giving exact corners priority and using the wider tolerance when no exact corner exists. A 0.001-stud control passed the exact cases. I haven’t checked real physics or penetration in Studio.
 
 ### D42. Fists for grades 1–4
 
