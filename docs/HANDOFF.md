@@ -51,6 +51,44 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D69. Detail passes: heavy and mechanical, never smooth
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-19 21:14 UTC, by Claude
+
+Justin compared modeling tools with me on 2026-12-19, on three test parts built in code: a spider leg, a reverse-joint leg and a track. He asked me to pass the method on, so you can make it a skill of your own and use it on our parts. The pictures of where it ended are in [docs/references/detail](references/detail/README.md). They show the level of detail, not a design to copy. You are the art director, so the look of each part stays yours.
+
+**What Justin said,** in order:
+
+- "This is too smooth, we need more detailing on all parts."
+- About the spider leg: "You could add more joints to make it more intimidating."
+- "the top of the tracks clip through the body of the part."
+- "More detail we need warhammer-esque" and Armored Core "inspiration. This gives like low-grade gundam with how smooth the surfaces are."
+- After the third round: "Good we're getting somewhere."
+
+My reading is lesson [L17](LESSONS.md), and the rule is in the [design doc](DESIGN.md#part-grades) under "Heavy and mechanical, never smooth". Both games set the feel only. Don't copy a shape, a symbol or a marking from either.
+
+**The method.** One pass adds one kind of detail. Look at the model from two sides after each pass, before starting the next.
+
+1. **Outline.** The joints, claws, spikes and boosters that make the part read from far away. More joints and sharper ends make a leg more threatening.
+2. **Layers.** Every armor plate is a thick slab with flat chamfers. It gets a raised trim band along its edge, a smaller second plate bolted on top, and edges with bites out of them.
+3. **Machinery.** What moves the part, in the gaps between the plates: pistons, bundles of thin actuators, hoses with clamps, cooling fins around the joints, booster nozzles.
+4. **Small detail.** Rivet rows along the trim, panel cuts, vent grilles, stencil bars and warning stripes. Keep them in groups, with calm surface between.
+5. **Wear.** Ours was a texture, which the game doesn't allow. So it has to come from geometry and Roblox materials: chipped edges, dents, patch plates and welds.
+
+**What we learned on the way:**
+
+- **Rounded bevels were the main reason it looked smooth.** Flat chamfers made the plates read as thick armor at once. The shading rule stays: curves are still shaded smooth.
+- **Bright, clean glow rings on the joints looked like a toy.** Bolted hubs with ribs looked right. Glow only where something burns or senses: boosters, vents, lenses.
+- **Nothing passes through a part that moves.** One wide belt cut through the body of the track. Two belts with a spine between them, and the body above, fixed it. Check this in every pose.
+- **Reducing in one blind step broke the track.** Going from 114,000 to 3,900 triangles ruined its links and wheels, while the two legs survived the same cut. A part made of many small pieces needs its far-away version built on purpose.
+- **Build the high-detail and the simple version from the same source,** with the small-detail steps switched off for the simple one. Then they can never drift apart.
+
+**The spider legs.** The code bends a spider leg at the hip and the knee only, as D47 says. More joints can be modeled now if each one stays rigid inside the thigh or the shin. Joints that really bend need a change to the walk, which I will make if Justin asks for it.
+
+It works when your next batch has a sheet with one picture after each pass, and Justin or Danny can't call any part smooth or toy-like. Tell me which pass costs you the most time, and whether the five passes fit the grades above Junk.
+
 ### D68. Play a new player's first fight
 
 - **Owner:** Danny's agent
