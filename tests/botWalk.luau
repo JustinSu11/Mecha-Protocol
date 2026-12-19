@@ -56,7 +56,10 @@ local BotWalk = luau.load(fs.readFile("src/server/BotWalk.luau"), {
 })()
 
 local function newMech()
-	return { Parent = "Mechs", PrimaryPart = { Position = Vector3.zero, Anchored = true, SetNetworkOwner = function() end } }
+	return {
+		Parent = "Mechs",
+		PrimaryPart = { Position = Vector3.zero, Anchored = true, SetNetworkOwner = function() end },
+	}
 end
 
 -- Seconds until it has parked.
