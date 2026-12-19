@@ -157,10 +157,10 @@ A lesson has a heading with the next free number and these lines:
 
 - **Meant:** A preview of a map in plain boxes on a flat floor doesn't show what the place will be like. Justin wanted to see each piece as what it is, and a scrapyard whose ground is scrap too: rolling, piled up, rutted.
 - **Sure:** yes
-- **Do:** Check layouts in plain boxes for yourself. What you show Justin has every piece shaped as what it is, in grey, on ground that fits the setting. In the map itself, only lift ground is level.
+- **Do:** Check layouts in plain boxes for yourself. What you show Justin has every piece shaped as what it is, in grey, on ground that fits the setting. Judge the ground from cockpit height, not from the air: rises and dips have to show against the horizon, and loose scrap on a level floor still reads as flat. In the map itself, only lift ground is level.
 - **From:** Justin, 2026-12-19
-- **Check:** by eye: whoever makes a map preview looks at it from cockpit height before sending it.
-- **Repeats:** 0
+- **Check:** by eye: whoever makes a map preview renders two views from cockpit height and looks for rises and dips in both before sending it.
+- **Repeats:** 1
 
 ## The game
 

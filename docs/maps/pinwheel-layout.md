@@ -6,9 +6,11 @@ Justin approved the pinwheel on 2026-12-19, after seeing it as shaped grey model
 
 ![The same yard from low above](pinwheel-low-flight.png)
 
-![The same yard from a cockpit at the edge](pinwheel-cockpit.png)
+![The same yard from a cockpit near the center](pinwheel-cockpit.png)
 
-Justin said on 2026-12-19 that the ground in these three pictures is good. They are the reference for how much the ground rolls and how much scrap lies on it.
+![The same yard from a cockpit on a plaza](pinwheel-cockpit-plaza.png)
+
+Justin said on 2026-12-19 that the ground in these pictures is good. They are the reference for how much the ground rolls and how much scrap lies on it. An earlier version looked right from the air and flat from a cockpit, with only loose scrap lying on it. So judge the ground from a cockpit: mounds, ridges and dips have to show against the horizon for a 100-stud mech. Here the mounds are up to about 40 studs high.
 
 The pictures are a preview from Blender, not the game. Every shape in them is a stand-in, and Danny's agent decides the real look. The orange figures are 100 studs tall.
 
