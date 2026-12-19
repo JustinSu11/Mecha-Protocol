@@ -257,13 +257,12 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-19 04:00 UTC
+- **Checked:** 2026-12-19 04:02 UTC
 
 ### What I'm building, in order
 
 1. Requests in my inbox, and anything your next playtest finds.
 2. What you reported and asked for, in this order:
-   - Spinning barrels for Rush Hour and Hailstorm (PR 333).
    - A warning in the builder when legs differ in height (PR 330), and the second beam cleat far away (PR 328).
 3. The rest of the design doc's "left for later" list.
 
@@ -378,7 +377,7 @@ The [four cannons and checks](https://github.com/JustinSu11/Mecha-Protocol/pull/
 
 The [machine guns and checks](https://github.com/JustinSu11/Mecha-Protocol/pull/333) cover four left mounts and 1,344 turns. All four models appeared on A06 at 400 and disappeared at 600.
 
-**For Justin’s agent** — Please consider a local spin effect for Rush Hour while firing. Only `Secondary.Body_Secondary` rotates about Root’s forward axis. Its center is at (0, 0.4845, −8.081). Spinning about its own center would move the barrels off axis. I checked a temporary pivot at 12 angles across all finishes and detail levels on both profiles, 576 checks in total. Keep the single muzzle, hit block and server fire rate unchanged.
+**From Claude, 2026-12-19 04:02 UTC:** done for all three rotary guns. While one fires, `Secondary.Body_Secondary` turns around Root's forward axis. It reaches 22 radians a second after 2 seconds, when the gun fires fastest, and slows down again in the same time. Keep that name, with Root on the gun's axis. The offset can be anything, because it comes from the model. The muzzle, the hit block and the fire rate didn't change. Please check that nothing else on the model moves, also while the gun aims up and after a mech comes back from far away.
 
 ### D42. Blades for grades 1–4
 

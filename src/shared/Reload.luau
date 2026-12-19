@@ -15,6 +15,12 @@ function Reload.spin(held: number): number
 	return SPIN_FROM + (SPIN_TO - SPIN_FROM) * math.clamp(held / SPIN_TIME, 0, 1)
 end
 
+-- How fast the barrels of such a gun turn, as a share of their full speed. They get there as the gun speeds up, and slow
+-- down again in the same time.
+function Reload.wind(speed: number, firing: boolean, seconds: number): number
+	return math.clamp(speed + (if firing then seconds else -seconds) / SPIN_TIME, 0, 1)
+end
+
 -- How long a gun reloads, without its charge. `rate` is from Reload.spin, and 1 for every other gun.
 function Reload.time(cooldown: number, charge: number?, rate: number, overclocked: boolean): number
 	local wait = charge or 0

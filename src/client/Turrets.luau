@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Barrel = require(Shared:WaitForChild("Barrel"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local Reload = require(Shared:WaitForChild("Reload"))
 local CameraShake = require(script.Parent:WaitForChild("CameraShake"))
 local Nearby = require(script.Parent:WaitForChild("Nearby"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
@@ -25,6 +26,14 @@ local away: { [BasePart]: true } = {}
 local watched: { [BasePart]: true } = {}
 -- Closer to its place than this, in studs, a fist counts as back.
 local BACK = 0.01
+
+-- The rotary guns whose barrels are turning. `speed` is a share of the full speed, and `shotAt` is their last shot.
+type Rotor = { speed: number, shotAt: number, leaving: RBXScriptConnection }
+local rotors: { [BasePart]: Rotor } = {}
+-- Full speed, in radians a second.
+local ROTOR_SPEED = 22
+-- A gun that shot this recently, in seconds, is still firing. Its slowest shots are 0.19 seconds apart.
+local STILL_FIRING = 0.4
 
 -- Draws a rod from where the fist sits to where its model is now.
 local function stretch(block: BasePart, joint: Weld)
@@ -103,13 +112,40 @@ local function turn(block: BasePart, target: Vector3?, blend: number, lunge: num
 	end
 end
 
+local function startRotor(block: BasePart)
+	local rotor = rotors[block]
+	if rotor then
+		rotor.shotAt = os.clock()
+	elseif block:FindFirstChild("Rotor") then
+		local leaving = block.Destroying:Once(function()
+			rotors[block] = nil
+		end)
+		rotors[block] = { speed = 0, shotAt = os.clock(), leaving = leaving }
+	end
+end
+
+-- The barrels turn around the line the gun points along, not around their own middle.
+local function turnRotor(block: BasePart, rotor: Rotor, seconds: number)
+	rotor.speed = Reload.wind(rotor.speed, os.clock() - rotor.shotAt < STILL_FIRING, seconds)
+	if rotor.speed == 0 then
+		rotor.leaving:Disconnect()
+		rotors[block] = nil
+		return
+	end
+	local link = block:FindFirstChild("Rotor")
+	local hold = if link and link:IsA("ObjectValue") then link.Value else nil
+	if hold and hold:IsA("Weld") then
+		hold.C0 = CFrame.Angles(0, 0, -rotor.speed * ROTOR_SPEED * seconds) * hold.C0
+	end
+end
+
 function Turrets.start()
 	local own = tostring(Players.LocalPlayer.UserId)
 	CameraShake.start()
 	Nearby.animate(function(mech, _, seconds)
 		local armed = mech:GetAttribute("Armed") == true
-		-- A fist that had just punched when the fight ended has to come back first.
-		if not armed and next(away) == nil then
+		-- A fist that had just punched when the fight ended has to come back first, and barrels have to stop.
+		if not armed and next(away) == nil and next(rotors) == nil then
 			return
 		end
 		local blend = 1 - math.exp(-TURN_RATE * seconds)
@@ -125,6 +161,10 @@ function Turrets.start()
 			if part and part.gun and block:IsA("BasePart") then
 				local aims = target and Barrel.muzzle(mech, block, target)
 				turn(block, if aims then target else nil, blend)
+				local rotor = rotors[block]
+				if rotor then
+					turnRotor(block, rotor, seconds)
+				end
 				if armed and block:GetAttribute("Charging") == true then
 					CameraShake.rumble(block.Position)
 				end
@@ -139,6 +179,7 @@ function Turrets.start()
 				if shot.gun then
 					local reach = (shot.to - shot.from).Magnitude
 					turn(shot.gun, shot.to, 1, if Barrel.isPunch(shot.gun) then reach else nil)
+					startRotor(shot.gun)
 				end
 			end
 		end)
