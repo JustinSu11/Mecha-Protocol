@@ -64,6 +64,12 @@ function PartInfo.lines(id: string): { string }
 	if part.firm then
 		table.insert(lines, `Pushed around {show(100 - 100 / part.firm)}% less`)
 	end
+	if part.heavy then
+		table.insert(lines, "Too heavy to jump. Only thrusters lift it")
+	end
+	if part.shares then
+		table.insert(lines, "Keeps the mech at full speed until more than half of these legs are lost")
+	end
 	if part.hover then
 		table.insert(lines, "Glides over the ground, so the mech drifts and spins freely")
 	end
