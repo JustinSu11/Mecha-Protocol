@@ -514,8 +514,7 @@ local function check(field: Field, pads: { { x: number, z: number } }, seed: num
 			while at < half * 2 do
 				local run = clearRun(field, x + dx * at, z + dz * at, dx, dz, 69, half * 2 - at)
 				if run > longest then
-					longest, longestAt =
-						run, { math.round(x + dx * at), math.round(z + dz * at), math.deg(angle) }
+					longest, longestAt = run, { math.round(x + dx * at), math.round(z + dz * at), math.deg(angle) }
 				end
 				most = math.max(most, run)
 				at += run + CELL
