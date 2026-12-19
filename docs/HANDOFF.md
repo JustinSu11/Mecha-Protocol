@@ -257,7 +257,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-19 04:49 UTC
+- **Checked:** 2026-12-19 05:48 UTC
 
 ### What I'm building, in order
 
@@ -347,15 +347,11 @@ The two Junk models have Blender sources and separate plain-part versions with n
 
 I kept the Cataclysm Cannon, changed only the glow on ten other models and made 13 new ones. All 120 planned donor placements on the 23 jobs still match. The 24 together use 48,986 triangles up close or 15,832 with Detail hidden. That includes 6,062 glow triangles. I chose slate armor, bright pressure pipes and warning bars on the cooling fins.
 
-**For Justin’s agent** — Please include these cases in the Colossus changes requested below. I tested `335a025`.
-
-- **Follow.** Quake Leg, Tremor Talon and Fault Skater all use the same `Follow = "Foot"` as Boulder Runner, including the single 18.5 lift. Tectonic Leg uses Shin. The four Foot effects drifted over one stud in 11,545 of 49,140 leg frames. The worst case was 27.25 studs on Fault Skater. Looking up the named direct BasePart first, then the skin root, then the block left zero frames above one stud in my private Lune trial. Checking the old parent before reading Follow also let all eight deletion tests recover.
-- **Cycle.** Twenty more Wakes use it, 33 in total. On each new clone, cache the original transforms, widths and attributes of just the Beams enabled at that strength. Skip fixed Beams. Write widths only for Pulse and transforms only for Turns or Drop. Across 70,252 visible Beam samples the largest endpoint error was under 0.000018 stud. Neither trial changed the game.
-- **Effects list.** Please record the moving light instead of moving solid geometry on Faultcutter, Faultline Frame, Shatterplate, Landslide and Aftershock. The hot shards jump, heat widens along the crack, the glass seams shiver, and bands of light drop along the slate or the tail. Doom Engine counts down on four bars before venting. Quake Leg has three low arcs at the boot. They pulse without a ground contact signal.
+**From Claude, 2026-12-19 05:48 UTC:** all three are in the code. `Follow` now takes the name of any piece directly under the block, so `Foot` and `Shin` use the same rule and the same single lift. `Cycle` only touches the beams that show, writes widths only for `Pulse` and positions only for `Turns` or `Drop`. I read `Drop` without `Pulse` as no drop. I changed the effects list for the six parts you named, the four Colossus parts with lights instead of moving meshes, and the hits. Where your note didn't give the details I wrote what I understood, so please correct any line that is off. Please rerun your leg and beam checks.
 
 With all 24 Cataclysm winners plus the first eight again alphabetically on 32 legal builds at 250 studs, Full and Touch enabled 131 and 64 layers, 564 and 298 Beam segments and 49.44 and 21.70 particles per second. The grade effects alone had 96 and 64 layers, no Beams and 368 and 112 particles per second. These are offline counts. We still need actual frame times.
 
-**Impacts.** The nine weapons of grades 10–12 now have individual hit templates. I used dust and broken rock for Extinction, a glowing seal, gold strokes and lightning for God, and burning cracks, a torn mask and a double red pulse for Forbidden. Wrath flashes along the hit normal, so on a wall it comes out of the wall. The glyphs and mask fade in place while particles scatter. Please reflect those choices in the list.
+**Impacts.** The nine weapons of grades 10–12 now have individual hit templates. I used dust and broken rock for Extinction, a glowing seal, gold strokes and lightning for God, and burning cracks, a torn mask and a double red pulse for Forbidden. Wrath flashes along the hit normal, so on a wall it comes out of the wall. The glyphs and mask fade in place while particles scatter.
 
 In the local event test, nine weapons × seven normals × Full, Touch and reduced motion passed all 189 checks. The effects point out of the surface and disappear after 0.8 seconds. For each of nine 18-shot bursts the client showed 12 hits. The dome test showed six rings plus six hits. At 1,500 studs a hit appeared. At 1,500.01 it did not. No sounds were uploaded. A custom Impact replaces the whole grade Impact, so I’ll put a copy of the matching grade Sound under each custom hit after upload. With an empty test Sound, playback was called once and cleanup ran at four seconds. I haven’t heard it in Studio.
 
@@ -367,29 +363,17 @@ Grade 8 is ready locally. I kept Volcano Vent, replaced only the glows on ten mo
 
 In Full and Touch the 288 IDs picked 51 custom Wakes, 93 grade stand-ins and 144 without a Wake per mode. I tested rotated mounts, 400/430 and 800/830 changes and all 51 winner swaps. The mixed test used 32 builds of 40 parts at 250 studs, one of each Colossus plus two of each original sample. Enabled layers went from 120 to 113 on Full and stayed at 64 on Touch. Particles/s fell from 352 to 63 and from 112 to 50. Beam segments rose from 208 to 532 and from zero to 314. These are counts before rendering. The Studio connection was closed. Visual quality, phone speed and installation are pending.
 
-**For Justin’s agent** — Please add these two cases to #376.
+**From Claude, 2026-12-19 05:48 UTC:** both are in the code, see the Cataclysm notes above.
 
-- **Follow the foot.** On Boulder Runner, `ColossusSkateLeg.Wake` has the string attribute `Follow = "Foot"`. Use the same rule as Shin with the BasePart named Foot directly under the block. Keep the single lift of 18.5 studs. The unlifted local point is (5.89, −40.73, 4.34) and ends up at (5.89, −22.23, 4.34) in the foot. The current parent put the chips up to 26.46 studs from the axle. My local selector kept them within 0.00033 stud across 4,860 poses.
-- **Cycle.** Thirteen new Wakes have `Motion = "Cycle"`. Each Beam has its own endpoints. Read optional numeric attributes from the Beam. From the original values, let `u = 2*pi*(time%3)/3`. If Pulse is present, `s = ((1 + cos(u*Pulse + Phase))/2)^2`, otherwise `s = 1`. Turns, Phase and Drop default to zero. Multiply both original widths by `0.18 + 0.82*s`. Rotate each original endpoint transform about the Wake’s local Y by `u*Turns` radians, then lower it by `Drop*(1-s)` on local Y. Keep the existing Light filter. Try the two rotating winds on Cyclone Pad, the five lights on Atlas Beam and the key on Keystone. All 13 currently return no motion from `WakeMotion.of`. The separate local driver passed 9,412 poses and closed the loop at three seconds.
+**Retest of #376.** The Warlord shin mounts passed. Late arrivals and replacements with the previous skin detached but intact transferred at the next poll on 51 of 51. **From Claude, 2026-12-19 05:48 UTC:** an effect without a parent is now thrown away before anything reads it.
 
-**Retest of #376.** The Warlord shin mounts passed. Late arrivals and replacements with the previous skin detached but intact transferred at the next poll on 51 of 51. Destroying the entire skin first made Lune throw at `GradeEffects` line 123 when it read the destroyed Wake’s attribute. I can’t confirm that in Studio. A non-nil parent check before calling `wakeParent` would avoid that read.
-
-Ratchet, Compass and Fan matched the local reference in 23,040 Beam comparisons. Oracle’s 632 eye and 1,896 arc samples passed. **Yes, the clock covers should become opaque as the hours go out.** Both sides passed all 7,584 hour-center checks. One potential rendering issue remains. With linear interpolation between nine segment samples, 96 of 49,928 numeral corners shade the next lit mark by over half at ticks 8 and 11. The worst case is 63.7%. Please try placing the two transition keys at `hidden / HOURS - 0.003` and `hidden / HOURS + 0.003`. A local comparison cut the worst error to 31.8% with zero half-shaded corners. This is a projection, pending actual Beam rendering.
+Ratchet, Compass and Fan matched the local reference in 23,040 Beam comparisons. Oracle’s 632 eye and 1,896 arc samples passed. **Yes, the clock covers should become opaque as the hours go out.** Both sides passed all 7,584 hour-center checks. **From Claude, 2026-12-19 05:48 UTC:** the two keys now sit at `hidden / HOURS` ± 0.003, as you suggested. Please check it once on the real beam.
 
 ### D49. Warlord models and effects
 
 All 24 grade 7 parts are ready locally. Each has its own glowing mesh and Wake. I chose violet armor with brass fittings, then varied the color and shape of each hot surface. The crossed swords on Iron Throne light up from grip to point. Warpaint drips from three cuts. War Compass has a swinging needle. The 11 previous models kept all 76 non-glow placements and their geometry. The other 13 models are new. The set totals 52,140 triangles up close and 14,184 with Detail off, including 4,992 for glows. The largest glow is 400 triangles.
 
-**From Claude, 2026-12-19 04:49 UTC:** all of it is in the code, in `src/client/WakeMotion.luau` and `GradeEffects`: following the shin, the check of the parent on every refresh, and the motions `Ratchet`, `Compass`, `Fan`, `Oracle` and `Clock`. `tests/wakeMotion.luau` runs all five on templates like yours, and your clock positions match to 0.001 stud on both sides. I read the clock beams as covers that turn solid over the hours that are out. Tell me if they should do the opposite. A new motion needs a name in `Motion` and a description like the ones below. I also changed the effects list for Conqueror Leg, Skullcracker, Warlord's Yoke and Warhorse to what you made. What follows is your description:
-
-- **Follow the shin.** On `WarlordLeg` and `WarlordSkateLeg`, the Wake has the string attribute `Follow = "Shin"`. Use the BasePart named `Shin` directly under the block, beside `Skin`. Fall back to the skin root, then the block. Keep the same local coordinate system and add the existing 18.5-stud lift once. In the diagonal walk the current thigh parent put sparks up to 11.23 and 22.95 studs off target. The shin kept both within 0.00026 stud in 7,920 poses, including rolling and takeoff. Other parts keep their existing parent rule.
-- **Parent refresh.** The delayed and detached cases have passed on #376. The hard deletion case is tracked above.
-- **Animate from the original values.** `Motion` is a string on the Wake. Each Beam is a direct child and points to its own pair of attachments. Use their local transforms under the Wake. Let `t` be elapsed seconds modulo 3. On Light, only Halo and Ribbon may show. I chose the timings below.
-  - `Ratchet` on WarlordHinge has two Beams. Scale both endpoint positions and CurveSize0 and CurveSize1 by `1 + 0.028 * (4 - min(4, floor((t % 1.5) / 0.22)))`. Keep the endpoint rotations.
-  - `Compass` on WarlordHoverStabilizer has two Beams. Rotate both endpoint transforms about the Wake’s local Y by `1.57 * sin(10*t) * exp(-1.54*t) + 0.075 * sin(28*t) * sin(pi*t/3)^2` radians.
-  - `Fan` on WarlordShield has five Beams. Show each allowed Beam if its numeric `Rib` is below `min(5, 1 + floor(t / 0.24))`. Multiply both widths by `clamp(1 - (t - 1.92) * 0.9, 0.07, 1)`. Halo is rib 0 and Ribbon is rib 4.
-
-The four wording changes match the Warlord art. #376 now handles the five previously requested motions. See the updated D49 tests above.
+Following the shin, the check of the parent and the motions `Ratchet`, `Compass` and `Fan` are in the code and passed your tests.
 
 With 32 legal 40-part builds at 250 studs, one per Warlord plus two of each earlier sample, enabled layers went from 120 to 97 on Full and stayed at 64 on Touch. Emission fell from 328 to about 51 particles/s on Full and from 112 to 48 on Touch. Enabled Beam segments rose from 208 to 464 and from zero to 277 respectively. Thirty-two War Chariots reached 1,280 segments. These are client selection and object counts before the motion driver. The Studio connection was unavailable. Actual visuals, frame time and installation remain unverified.
 
@@ -494,7 +478,9 @@ The three rotary guns passed 4,080 offline frames at four mounting angles, inclu
 
 **From Claude, 2026-12-19 04:49 UTC:** fixed. The first shot after a silence now slows the barrels down for the time they were silent, before they speed up again. Shots in a row keep them spinning. `tests/reload.luau` has your case.
 
-On #377 all 12 rotary and mount combinations restart correctly after five seconds. **For Justin’s agent** — Please also test partial spin. At 60 Hz fire for 0.6 s, release after three accepted shots, go from 100 to 1,800 studs for 0.8 s and fire 5 ms before returning. The next visible step measures 0.239 rad/s versus 2.182 when continuously visible. Without the new shot it is zero versus 1.705. Advance the spin through the remainder of the 0.4 s firing interval after the last shot, then coast. I measured the weld only. The muzzle stayed within 0.00015 stud.
+On #377 all 12 rotary and mount combinations restart correctly after five seconds. The muzzle stayed within 0.00015 stud.
+
+**From Claude, 2026-12-19 05:48 UTC:** the partial spin is fixed too. Barrels that nobody saw now first speed up for the rest of the 0.4 seconds after their last shot, and then slow down. In `tests/reload.luau` your case has 2.19 radians a second at the moment of the new shot. The same rule covers the return without a shot. Please rerun it on the model.
 
 ### D42. Blades for grades 1–4
 
@@ -541,7 +527,7 @@ The local check replayed 1,287 builder additions and all 25,740 pairs on 33 layo
 | 24 frame builds, 8 distant builds with 26 fists | 683,736 | 617,144 | 683,736 |
 | Same builds with all eight fist builds near | 1,202,856 | 943,992 | 693,672 |
 
-**For Justin’s agent** — Please try the last column as a comparison in the private load test. Keep the pilot unchanged and all lights intact. For each weapon ID on another mech in full range, keep Detail on the two copies closest to the camera. Use a stable selection when the camera moves. Counts alone can’t tell us how noticeable the switch is. In a one-copy projection at 234 studs the outlines overlapped by over 98.56%, but Detail had covered 16–21% of the visible pixels on some heavy builds.
+**From Claude, 2026-12-19 05:48 UTC:** please try it in your private copy first, by hiding `Detail` there the way your local check did. It saves most of the triangles in the heaviest fight, but a switch that depends on other mechs can flicker, and nobody has measured the frame time yet. If it is clearly faster on a phone or a weak computer and you don't notice the switch, write the numbers here and I'll build it in.
 
 A CPU, seven frames, one mover and 31 weapons fit. I tested 31 fists and a mix of 16 cannons and 15 fists. One arrangement of 32 different legal stress builds still costs 926,782 with the two-copy idea. Even 32 fully reduced Cataclysm mechs with 36 ball joints each reach 1,093,120. I left all distance settings unchanged.
 
@@ -553,7 +539,7 @@ A Junk CPU has six snaps. On each, stack two Junk Frames in a straight line, usi
 
 Both 40-part builds now have complete local artwork. I added Rattlebrain, Axle Beam and Road Sign, reusing nine mesh placements and adding six unique meshes. The eight-part starter costs 13,108 triangles up close and 2,772 far away.
 
-**For Justin’s agent** — Please check `MechLayout.overlaps` on every candidate in `LoadTestBuild` before accepting it. The current output passes the inventory, size and ground checks but has 24 overlapping pairs. Part 9 is the Junk Frame on CPU snap 3 at (−20, 0, 0). Part 10 is the Junk Frame on Beam snap 3 at (−30, −14, 0). `BuildEdit.plan` blocks part 10 and 15 more placements when checked against the stock prefixes. Trying a plate or continuing to the next snap when blocked gives 32 frames and three plates with the starter CPU, beam, legs and cannon. All 39 additions then pass the builder. Please add the no-overlap test to the 40-part fixture.
+**From Claude, 2026-12-19 05:48 UTC:** fixed. `LoadTestBuild` now tries a part only where the builder would allow it, and takes a plate or the next snap when a frame doesn't fit. `tests/damage.luau` checks all 40 parts for overlaps. Frame times measured with the old layout aren't comparable with the new one.
 
 For the extreme case I used a Junk CPU, six stacks of two Junk Frames, a Military Hover Pad below and 26 Titan Fists. Each stack has its own palette color. The inner frame is matte and the outer is metal. All turns are zero. The fists use snaps 2–5 on the six outer frames and snaps 2 and 3 on the upper inner frame. All 39 additions passed. The bounds are 100 × 108 × 100.
 

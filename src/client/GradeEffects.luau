@@ -118,11 +118,13 @@ local function strengthOf(mech: Model): string?
 end
 
 -- What a wake hangs on. The block that gets hit stays put while the model on it walks, aims and rolls, and the effect
--- belongs to the model. At rest the model's root and the shin are exactly where the block is.
+-- belongs to the model. A template can name the piece of a leg it follows: `Shin` or `Foot`. At rest the model's root
+-- and those pieces are exactly where the block is.
 local function wakeParent(block: BasePart, effect: Instance): BasePart
-	local shin = if effect:GetAttribute("Follow") == "Shin" then block:FindFirstChild("Shin") else nil
-	if shin and shin:IsA("BasePart") then
-		return shin
+	local name = effect:GetAttribute("Follow")
+	local piece = if typeof(name) == "string" then block:FindFirstChild(name) else nil
+	if piece and piece:IsA("BasePart") then
+		return piece
 	end
 	local skin = block:FindFirstChild("Skin")
 	return if skin and skin:IsA("Model") then skin.PrimaryPart or block else block
@@ -149,7 +151,8 @@ local function refreshWake(folder: Instance, mech: Model)
 	local block = if strength and root then bestBlock(folder, mech, root) else nil
 	-- A model can arrive later than its block, or be replaced together with the effect on it.
 	local isSame = wake ~= nil and wake.block == block and wake.strength == strength
-	if wake and isSame and wake.effect.Parent == wakeParent(wake.block, wake.effect) then
+	local parent = if wake and isSame then wake.effect.Parent else nil
+	if wake and parent and parent == wakeParent(wake.block, wake.effect) then
 		return
 	end
 	removeWake(mech)

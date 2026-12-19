@@ -164,5 +164,28 @@ assert(shown() == 4 and not fan.Two.Enabled and math.abs(fan.Halo.Width1 - 3) < 
 open(2.99, FRONT)
 assert(fan.Halo.Width0 < 0.08 and fan.Halo.Width0 > 0.06, "An open fan fades to thin lines")
 
+-- A cycle: a light that pulses and drops, one that goes around, one that stays, and one this device leaves out.
+local cyclone, lights = template("Cycle", {
+	Halo = { from = Vector3.new(4, 0, 0), to = Vector3.new(0, 0, 4), attributes = { Pulse = 1, Drop = 2 } },
+	Ribbon = { from = Vector3.new(4, 1, 0), to = Vector3.new(0, 1, 4), attributes = { Turns = 1 } },
+	Still = { from = Vector3.new(4, 0, 0), to = Vector3.new(0, 0, 4) },
+	Extra = { from = Vector3.new(4, 0, 0), to = Vector3.new(0, 0, 4), attributes = { Turns = 1 } },
+})
+local loop = WakeMotion.of(cyclone, function(beam)
+	return beam.Name ~= "Extra"
+end)
+loop(0.75, FRONT)
+near(lights.Ribbon.Attachment0.CFrame.Position, 0, 1, -4, "A light after a quarter of its way")
+near(lights.Halo.Attachment0.CFrame.Position, 4, -1.5, 0, "A light halfway through its pulse")
+loop(1.5, FRONT)
+near(lights.Halo.Attachment1.CFrame.Position, 0, -2, 4, "A light at its lowest")
+assert(math.abs(lights.Halo.Width1 - 3 * 0.18) < 1e-3, "A light is thin when it is out")
+loop(3, FRONT)
+near(lights.Halo.Attachment0.CFrame.Position, 4, 0, 0, "A light after one loop")
+near(lights.Ribbon.Attachment0.CFrame.Position, 4, 1, 0, "A light that went all the way around")
+assert(math.abs(lights.Halo.Width1 - 3) < 1e-3)
+near(lights.Still.Attachment0.CFrame.Position, 4, 0, 0, "A light without attributes")
+near(lights.Extra.Attachment0.CFrame.Position, 4, 0, 0, "A light this device leaves out")
+
 assert(WakeMotion.of(template("Nonsense", {}), all) == nil, "An unknown motion leaves the effect alone")
-print("ok: the eye and its rings, the clock on both sides, the ratchet, the compass and the fan")
+print("ok: the eye and its rings, the clock on both sides, the ratchet, the compass, the fan and the cycle")
