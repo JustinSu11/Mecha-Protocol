@@ -46,8 +46,8 @@ type Maker = (strands: { Strand }, isShown: (beam: Beam) -> boolean) -> Motion
 local makers: { [string]: Maker } = {}
 
 -- Oracle: the broken rings turn at their own speeds, and the eye looks around.
-function makers.Oracle(strands)
-	return function(time)
+function makers.Oracle(strands: { Strand }): Motion
+	return function(time: number)
 		local look = CFrame.new(0.74 * math.sin(0.82 * time), 0.52 * math.sin(1.37 * time), 0)
 		for _, strand in strands do
 			local speed = number(strand.beam, "AngularSpeed")
@@ -59,7 +59,7 @@ function makers.Oracle(strands)
 end
 
 -- Wheel of Endings: the hours go out one after the other, on the side of the wheel that faces the camera.
-function makers.Clock(strands)
+function makers.Clock(strands: { Strand }): Motion
 	local function spot(tip: Attachment, side: number): CFrame
 		local phase = number(tip, "Phase")
 		local up = Vector3.new(0, math.cos(phase), -side * math.sin(phase))
@@ -68,7 +68,7 @@ function makers.Clock(strands)
 	end
 	local shownSide = 0
 	local shownHours: { [Strand]: number } = {}
-	return function(time, eye)
+	return function(time: number, eye: Vector3)
 		local side = if eye.X < 0 then -1 else 1
 		local out = math.floor(4 * time) % 13
 		for _, strand in strands do
@@ -87,8 +87,8 @@ function makers.Clock(strands)
 end
 
 -- It closes in steps, like a ratchet, and springs open again.
-function makers.Ratchet(strands)
-	return function(time)
+function makers.Ratchet(strands: { Strand }): Motion
+	return function(time: number)
 		local scale = 1 + 0.028 * (4 - math.min(4, math.floor(time % LOOP % 1.5 / 0.22)))
 		for _, strand in strands do
 			strand.from.CFrame = strand.fromRest.Rotation + strand.fromRest.Position * scale
@@ -99,8 +99,8 @@ function makers.Ratchet(strands)
 end
 
 -- War Compass: the needle swings wildly, then stops and trembles.
-function makers.Compass(strands)
-	return function(time)
+function makers.Compass(strands: { Strand }): Motion
+	return function(time: number)
 		local t = time % LOOP
 		local swing = 1.57 * math.sin(10 * t) * math.exp(-1.54 * t)
 		local tremble = 0.075 * math.sin(28 * t) * math.sin(math.pi * t / LOOP) ^ 2
@@ -113,8 +113,8 @@ function makers.Compass(strands)
 end
 
 -- The ribs open one by one, then all of them fade to thin lines.
-function makers.Fan(strands, isShown)
-	return function(time)
+function makers.Fan(strands: { Strand }, isShown: (beam: Beam) -> boolean): Motion
+	return function(time: number)
 		local t = time % LOOP
 		local open = math.min(5, 1 + math.floor(t / 0.24))
 		local width = math.clamp(1 - (t - 1.92) * 0.9, 0.07, 1)

@@ -50,7 +50,11 @@ local FRONT = Vector3.new(50, 0, 0)
 -- Oracle: a ring keeps its size and turns at its own speed, and the eye looks around without turning.
 local wake, beams = template("Oracle", {
 	Halo = { from = Vector3.new(0, -1.42, -0.28), to = Vector3.new(0, 1.42, -0.28) },
-	Outer = { from = Vector3.new(7.91, 0, 0.02), to = Vector3.new(0, 7.91, 0.02), attributes = { AngularSpeed = 0.5 } },
+	Outer = {
+		from = Vector3.new(7.91, 0, 0.02),
+		to = Vector3.new(0, 7.91, 0.02),
+		attributes = { AngularSpeed = 0.5 },
+	},
 })
 local move = WakeMotion.of(wake, all)
 move(math.pi, FRONT)
