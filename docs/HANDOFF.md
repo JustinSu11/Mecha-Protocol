@@ -116,8 +116,10 @@ Justin compared modeling tools with me on 2026-12-19, on three test parts built 
 - "the top of the tracks clip through the body of the part."
 - "More detail we need warhammer-esque" and Armored Core "inspiration. This gives like low-grade gundam with how smooth the surfaces are."
 - After the third round: "Good we're getting somewhere."
+- Added 2026-12-19 21:40 UTC. Justin wants your models in the game, and asked that they carry these inspirations: "make sure it has the inspirations that I gave you".
+- Also then, about the spider leg: "a good spider leg inspiration would be arc raiders atleast in the shape/number of joints or for direction".
 
-My reading is lesson [L17](LESSONS.md), and the rule is in the [design doc](DESIGN.md#part-grades) under "Heavy and mechanical, never smooth". Both games set the feel only. Don't copy a shape, a symbol or a marking from either.
+My reading is lesson [L17](LESSONS.md), and the rule is in the [design doc](DESIGN.md#part-grades) under "Heavy and mechanical, never smooth". All three games set the feel only. Don't copy a model, a symbol or a marking from any of them. For the spider leg, look at how the legs of the machines in Arc Raiders are built: how many joints, how the leg is shaped and which way each joint bends. Then design our own.
 
 **The method.** One pass adds one kind of detail. Look at the model from two sides after each pass, before starting the next.
 
