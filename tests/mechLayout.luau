@@ -155,4 +155,6 @@ end
 -- The upper half bends with the thigh, the outer half with the shin.
 assert(not LegSkin.onShin(-15, 0) and not LegSkin.onShin(-6, 7) and not LegSkin.onShin(-8, 12))
 assert(LegSkin.onShin(13, -20) and LegSkin.onShin(8, -3) and LegSkin.onShin(10, 4))
-print("ok: spider legs, the starter mech's shape, size limit, reaching the ground, turns, overlaps and 2000 random builds")
+print(
+	"ok: spider legs, the starter mech's shape, size limit, reaching the ground, turns, overlaps and 2000 random builds"
+)
