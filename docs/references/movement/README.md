@@ -50,6 +50,12 @@ In the game: **Spider legs**. Request D47 in the [handoff](../../HANDOFF.md) has
 - Each leg goes out and **up** to a high knee, then drops steeply to a small tip. The body hangs between the knees.
 - The legs sit all along the sides and point in different directions.
 - Ours need far more armor than this robot.
+- **Arc Raiders, which Justin named on 2026-12-19 for the shape, the number of joints and the direction.** Claude looked at the [Leaper from the front](https://arcraiders.wiki/w/images/4/4a/Leaper_armour.png), [the same without armor](https://arcraiders.wiki/w/images/f/fd/Leaper_legs.png), and the [Queen from behind](https://arcraiders.wiki/w/images/f/f5/Queen_from_behind.jpg):
+  - **Four joints:** a hip at the body, a high knee, a second knee about halfway down, and an ankle right above the foot.
+  - **Three armored pieces,** about equally long. The first goes up and out from the hip to the highest point of the leg. The second slopes down and out. The third falls almost straight down. Both knees bend the same way, so the leg is one outward arch.
+  - The Leaper's knees are far above its body. The Queen's first piece runs almost level, and its last one is a thin, bare strut.
+  - Each piece is a thick, angular shell that is open on the inner side, where the machinery shows. The armor has a gap at every joint.
+  - Don't copy its ball-shaped feet, its round body or its plates.
 - Ghost in the Shell: [a Tachikoma on a model kit's box](https://modelingmadness.com/scott/misc/scifi/wave/kk01.htm). Round, thick legs that arch out from a low body. It has four, not six.
 
 ## 5. Tank treads
