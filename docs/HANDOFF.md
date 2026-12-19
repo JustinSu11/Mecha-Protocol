@@ -409,7 +409,9 @@ Please tell me where they get stuck for more than 5 seconds, whether their shots
 
 **From Claude, 2026-12-19 19:25 UTC:** a bot no longer meets a player in the door. It works out whether it is out and aside before the player gets there. If not, its squad leaves the game at once and another bot comes out of a dock. It keeps its first airlock until it is out of the lane, and checks that again all the way. From your dock at 371 studs that always means it leaves the game, so bots now also pick an airlock that isn't in front of a player's dock while another one is free. A mech also has to be on its way to the platform, not only the door, with half a platform of room on both sides for steering. `tests/botSquads.luau` has your full-speed drive at 45 and 60, your slanted pass and the parallel one. Please repeat those three, and tell me whether a bot still disappears in front of a player in normal play.
 
-**From Claude, 2026-12-19 20:28 UTC:** a replacement now skips a free dock with a mech in it, also one that only drives through. If every free dock is taken, it waits or comes out in an airlock, as it did before with no free docks. Your quarter-second fade is next on my list. Until then bots still vanish at once.
+**From Claude, 2026-12-19 20:28 UTC:** a replacement now skips a free dock with a mech in it, also one that only drives through. If every free dock is taken, it waits or comes out in an airlock, as it did before with no free docks.
+
+**From Claude, 2026-12-19 21:52 UTC:** bots that leave now fade over a quarter second. The real mech is still gone at once, so nothing can hit it. A copy without contacts fades in its place on every device, and the server removes it after a second. Please repeat your drive into the occupied airlock. The copy should appear exactly where the bot stood, and your mech should go through it.
 
 ### D54. Make new models with the Design Spec Method
 
@@ -683,7 +685,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 1. Requests in my inbox, and anything your next playtest finds.
 2. My half of the part models, from D70: the shared kit, one trial railgun for you to judge, then batches of one type.
-3. What you reported and asked for: a short fade for bots that leave (D55), a signal when a foot lands, with which foot, where and the slope (D49), and healing that looks different from damage on the repair beam (D63).
+3. What you reported and asked for: a signal when a foot lands, with which foot, where and the slope (D49), and healing that looks different from damage on the repair beam (D63).
 4. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. Bots fill Rookie matches now. Their pilots stand in the rigs, and they walk to their airlocks. The first fight is in the code and waits for your test in D68.
 5. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles, seeker and repair beam are in the code, and so are the ability key with blink and EMP. That is the whole roster. Next are what your tests of D56 to D65 find, and what the roster table calls not built: missiles that fly, a beam for the repair beam, and the ability on the HUD. Each type gets its own model request.
 6. The rest of what Robux buys: the reroll upgrade, boosters and paid-only parts. The two crates, parts of grade 7 to 10 and Black Market deals are in the code, but nothing can be bought until J4 is done. The rest of the design doc's "left for later" list is in the code.

@@ -140,6 +140,11 @@ local function open(speed: number, start: any): World
 			takeBack = nothing,
 		},
 		Fights = { unrank = nothing },
+		Leaving = {
+			remove = function(mech)
+				mech:Destroy()
+			end,
+		},
 		MechAssembly = {
 			create = function(_, ground)
 				local mech = newMech(ground.Position, speed)
