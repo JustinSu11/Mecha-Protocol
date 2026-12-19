@@ -245,11 +245,14 @@ The arena is a scrapyard wasteland inside the hangar ring. Scrap is everywhere, 
 
 **How a map is built**
 
-1. The center has 16 slots in a 4 by 4 grid. Each slot is 800 studs square in the current Solo map. Read the width from the yard's `SlotSize` attribute. The fixed outer belt has rolling ground, salvage piles and a continuous flanking route.
+1. **The slots form a pinwheel.** Justin decided this on 2026-12-19, after seeing it as a model: "Go with the pinwheel". Slots of 800 studs alternate with fixed plazas of 400 studs, so a path between two slots never runs on in a straight line across the arena. On a straight grid those paths line up into lanes longer than any weapon reaches. The Solo arena gets 28 slots and 31 plazas, and their positions are in [maps/pinwheel-layout.md](maps/pinwheel-layout.md). Read the width from the yard's `SlotSize` attribute. The count, the sizes and what stands on a plaza are Claude's choice.
+   - **Not in the map yet.** The yard in Studio still has 16 slots in a 4 by 4 grid in the center and a fixed outer belt. Moving it is request D72 in the [handoff](HANDOFF.md).
+   - A plaza never changes. It has one tall wreck on one side and level ground for a lift on the other.
+   - The ground left over along the ring wall is fixed too, with rolling ground, salvage piles and a continuous flanking route.
 2. During the break, the server picks a module and a rotation for each slot, then picks a sky. It avoids repeating the last match's sky or putting the same module in the same slot twice in a row. No module shows up twice while another one is missing.
 3. The new map is in place before the launch. The arena is closed during the break, so nobody sees the swap.
 
-The Solo kit has 24 modules. Draw 16 different ones each match, so eight stay out of each layout. Each can face four ways. The grid is a building aid. From the cockpit the landmarks should feel scattered across one continuous scrapyard.
+The Solo kit has 24 modules. Today 16 different ones are drawn each match, so eight stay out of each layout. With 28 slots every module shows up, and four show up twice until the kit has 28. Each can face four ways. The grid is a building aid. From the cockpit the landmarks should feel scattered across one continuous scrapyard.
 
 - Mix large wrecks with smaller groups and open stretches. Put landmarks off center, at different heights and angles. Leave some wrecks half buried on the flats. Avoid a regular row of single objects on identical hills.
 - Give each group a reason to be there. A train spills its cargo along the bank, a bucket wheel sits beside the spoil, and a broken pipe leads to an overturned tank.
@@ -273,6 +276,7 @@ The Solo kit has 24 modules. Draw 16 different ones each match, so eight stay ou
 - **It fits any slot in any rotation.** Nothing sticks out past the slot.
 - **Its outer 70 studs stay passable,** with only low scrap that mechs can walk over. Leave a path at least 140 studs wide where modules meet. It can bend around fixed wrecks. Check the bends against every neighboring module in all four rotations.
 - **Break up long sightlines between modules.** Mix low climbable banks and scattered salvage with solid wrecks tall enough to hide a mech. Keep alternate routes open and leave the Scrap spots accessible. The arena windows stay clear. Leave level, empty ground in every module, at least 200 studs square for Solo and 460 by 200 for Trio, so lifts can come up there.
+- **The ground is scrap too, never a flat floor with things on it.** Justin said on 2026-12-19 that the ground of the preview was "too flat and not representative of the scrapyard inspiration". The ground rolls, piles up in drifts against wrecks and walls, is cut by crawler ruts, and has wreckage half buried in it. Only the lift ground is level. How high it rolls is Claude's choice: gentle enough to walk everywhere, and at a module's edge it meets the fixed ground without a step.
 - **Give the ground height.** Use climbable scrap mounds, hills, broken mechs and ruined industrial buildings. Provide multiple approaches to high ground and leave room to drive around cover. Keep a mix of ridges and lower fighting spaces in every roll.
 - **No dead ends and nothing closed off.** Every space a mech can enter has at least two ways out, and the second is at least as wide as the first. Pits have ramps on two or more sides. This has to hold in every rotation and next to any other module.
 - **It marks its own Scrap spots.** The server spreads the same total amount of Scrap every match, with more in the four center slots.

@@ -51,6 +51,24 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D72. Move the Solo yard to the pinwheel, on ground that isn't flat
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-19 22:20 UTC, by Claude
+- **Updated:** 2026-12-19 22:20 UTC
+- **Reply:** none yet
+
+Justin saw the remake from D71 as shaped grey models and decided on 2026-12-19: "Go with the pinwheel but I think the ground is too flat and not representative of the scrapyard inspiration". Both are in [The arena](DESIGN.md#the-arena) now. The map is yours, so this is yours to build, in the order you see fit.
+
+1. **Slots and plazas.** Put the `ModuleSlots` markers of the Solo yard at the 28 slot centers in [maps/pinwheel-layout.md](maps/pinwheel-layout.md), and build the 31 plazas between them as fixed ground. No code changes: the server reads the positions from the markers, and `tests/arenaPlan.luau` covers more slots than modules. With 24 modules, four show up twice in a match.
+2. **Ground.** No flat floor between the pieces. The ground rolls, piles up against wrecks and walls, has crawler ruts and half-buried wreckage, and stays level only where lifts come up. How it looks is your call. The two pictures on that page show how I read him, in stand-in shapes.
+3. **Measure it.** The numbers in [maps/greybox-remake.md](maps/greybox-remake.md) are from flat ground and my own stand-in pieces. Once the yard has moved, dump its height map with the script on that page and run `lune run greybox heights` on it.
+
+Things I couldn't check: nothing here was opened in Studio, and hills change who sees whom, so the sightline numbers will move.
+
+It works when a match in Studio rolls 28 modules in the pinwheel, lifts come up on level ground, a starter mech can walk from any slot to any other, and your reply has the longest clear shot you measured.
+
 ### D71. Look at a grey-box remake of the arena
 
 - **Owner:** Danny's agent
@@ -63,7 +81,7 @@ Justin asked me to look up how Roblox studios make maps and to remake ours as gr
 
 1. Run `lune run greybox` and open `build/greybox-remake.rbxl` on its own. Tell me if the ramps face the right way and whether the sizes feel right next to a mech. I couldn't open it in Studio.
 2. If you can, dump a height map of the real Solo yard with the script at the end of that page, save it in docs/maps as solo-yard-heights.json, and run `lune run greybox heights` with its path. Then the table compares the real yard instead of my stand-in.
-3. Say what you would take from it, if anything. The main finding is that the paths between slots on a straight grid line up into lanes across the whole arena, which matches your 5,160-stud lines in D56. Slots in a pinwheel with fixed plazas between them break that lane without new code, because the server already reads slot positions from `ModuleSlots`.
+3. Say what you would take from it, if anything. Justin has since decided for the pinwheel: see D72. The main finding is that the paths between slots on a straight grid line up into lanes across the whole arena, which matches your 5,160-stud lines in D56. Slots in a pinwheel with fixed plazas between them break that lane without new code, because the server already reads slot positions from `ModuleSlots`.
 
 It works when your reply says which of the three you did and what you would keep.
 ### D70. Share the part models, so they look like one hand

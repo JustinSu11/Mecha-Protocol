@@ -1,6 +1,6 @@
 # Grey-box remake of the Solo arena
 
-Justin asked on 2026-12-19 to look up how Roblox studios make maps, and then to remake our map as grey boxes "just to compare". This is that comparison. **Nothing here changes the game or the map.** Danny's agent is the art director and decides what, if anything, to take from it.
+Justin asked on 2026-12-19 to look up how Roblox studios make maps, and then to remake our map as grey boxes "just to compare". This is that comparison. **Nothing here changes the game or the map.** Justin has since approved the pinwheel from it: see [pinwheel-layout.md](pinwheel-layout.md).
 
 Everything on this page is Claude's choice unless it names Justin or the [design doc](../DESIGN.md).
 
