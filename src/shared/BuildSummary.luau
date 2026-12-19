@@ -47,7 +47,7 @@ function BuildSummary.of(build: BuildRules.Build, owned: { [string]: number }): 
 		shield = math.max(shield, part.shield or 0)
 		local gun = part.gun
 		if gun then
-			firepower += gun.damage / (Reload.time(gun.cooldown, gun.charge, 1, overclocked) + (gun.charge or 0))
+			firepower += gun.damage * (gun.pellets or 1) / (Reload.time(gun.cooldown, gun.charge, 1, overclocked) + (gun.charge or 0))
 		end
 	end
 	local short = 0

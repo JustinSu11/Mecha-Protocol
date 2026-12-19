@@ -80,6 +80,21 @@ assert(rivet and shot and rivet.range < shot.range)
 local lead = (rivet.damage / rivet.cooldown) / (shot.damage / shot.cooldown)
 assert(lead > 1 and lead < 1.5, `A machine gun deals {lead} times as much over time as a cannon`)
 
+-- A railgun hits harder and further than anything else and reloads the slowest.
+local rail, scatter = Parts.list.JunkRailgun.gun, Parts.list.JunkScattergun.gun
+assert(rail and scatter and scatter.pellets and scatter.spread)
+for id, part in Parts.list do
+	local gun = part.gun
+	if gun and part.grade == 1 and id ~= "JunkRailgun" then
+		assert(gun.damage < rail.damage and gun.range < rail.range and gun.cooldown < rail.cooldown, id)
+	end
+end
+-- A scattergun beats a machine gun over time when every pellet lands, and reaches less than half as far.
+local burst = scatter.damage * scatter.pellets / scatter.cooldown / (rivet.damage / rivet.cooldown)
+assert(burst > 1.2 and burst < 1.5 and scatter.range < rivet.range / 2, `A scattergun deals {burst} of a machine gun`)
+local choke = Parts.list.StreetScattergun.gun
+assert(choke and choke.spread == 3 and choke.pellets == 8 and choke.range == 650)
+
 -- Gliders drift less than plain pads, and a mix is in between.
 local function holdOf(left: string, right: string): number
 	return MechStats.of({

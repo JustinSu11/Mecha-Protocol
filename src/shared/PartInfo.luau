@@ -78,7 +78,8 @@ function PartInfo.lines(id: string): { string }
 		local what = if gun.punch then "Punches for" else "Shoots for"
 		-- Machine guns need the second decimal: 0.15 s would read as 0.2.
 		local every = string.format("%g", math.round((gun.cooldown + (gun.charge or 0)) * 100) / 100)
-		table.insert(lines, `{what} {show(gun.damage)} damage every {every} s`)
+		local each = if gun.pellets then `{gun.pellets} pellets of {show(gun.damage)}` else show(gun.damage)
+		table.insert(lines, `{what} {each} damage every {every} s`)
 		table.insert(lines, `Reaches {show(gun.range)} studs`)
 		if gun.charge then
 			table.insert(lines, `Charges for {show(gun.charge)} s before each shot`)

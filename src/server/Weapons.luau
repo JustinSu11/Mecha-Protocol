@@ -21,6 +21,17 @@ local holds: { [Model]: Charge.State } = {}
 -- The guns that are charging right now.
 local charges: { [BasePart]: Charge.State } = {}
 
+local spreader = Random.new()
+
+-- Turns a shot up to `degrees` off its aim, evenly over the circle it can land in.
+local function scatter(ray: Vector3, degrees: number): Vector3
+	local off = math.rad(degrees) * math.sqrt(spreader:NextNumber())
+	local turned = CFrame.lookAt(Vector3.zero, ray)
+		* CFrame.Angles(0, 0, spreader:NextNumber() * 2 * math.pi)
+		* CFrame.Angles(off, 0, 0)
+	return turned.LookVector * ray.Magnitude
+end
+
 local function readyAt(block: BasePart): number
 	local at = block:GetAttribute("ReadyAt")
 	return if typeof(at) == "number" then at else 0
@@ -142,9 +153,13 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 			damage *= firstShot
 			firstShot = 1
 		end
-		table.insert(shots, { gun = block, from = muzzle, to = if result then result.Position else muzzle + ray })
-		if result then
-			MechHealth.hit(result.Instance, damage, mech, if gun.punch then "Punch" else "Shot")
+		for _ = 1, gun.pellets or 1 do
+			local path = if gun.spread then scatter(ray, gun.spread) else ray
+			local hit = if gun.pellets then workspace:Raycast(from, path, params) else result
+			table.insert(shots, { gun = block, from = muzzle, to = if hit then hit.Position else muzzle + path })
+			if hit then
+				MechHealth.hit(hit.Instance, damage, mech, if gun.punch then "Punch" else "Shot")
+			end
 		end
 	end
 	if #shots > 0 then

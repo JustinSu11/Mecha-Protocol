@@ -9,7 +9,7 @@ local StatBars = {}
 export type Bar = { name: string, value: number, share: number }
 
 local function damage(part: Parts.Part): number?
-	return part.gun and part.gun.damage
+	return part.gun and part.gun.damage * (part.gun.pellets or 1)
 end
 local function range(part: Parts.Part): number?
 	return part.gun and part.gun.range

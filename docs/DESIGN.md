@@ -658,7 +658,30 @@ Justin decided on 2026-12-19 to balance the way Robocraft did: "lets do what rob
 - **Every weapon is good at one range or one job.** Out of its range, or against the wrong target, it still works, only worse. A fast mech can close the distance on a long-range one, and a long-range one can pick it apart on the way in.
 - **Speed and flying are part of the balance.** Getting in range, staying out of it and leaving the ground are as much an answer as a weapon is.
 - **A few weapons have a job.** Flying needs something built to punish it, or it becomes the best build.
-- **What the game has so far:** machine guns for sustained fire up close and at mid range, cannons for hard hits further out, blades and fists for contact, and thrusters to fly. Which weapons come on top of these is an open question to Justin. The mapping of today's weapons to these roles is Claude's reading.
+- **What the game had before:** machine guns for sustained fire up close and at mid range, cannons for hard hits further out, blades and fists for contact, and thrusters to fly. That these fill the roles of Robocraft's SMGs, plasma and Tesla blades is Claude's reading.
+
+**The weapon roster**
+
+Justin chose the full Robocraft-style roster on 2026-12-19, over a smaller set of four. The jobs come from Robocraft. The names, the looks, every number and the four styles of each type are Claude's choices, to tune in playtests. Each new type has 12 parts in four styles like every other type.
+
+| Weapon | Job | How it fires | Junk-Grade numbers | State |
+| --- | --- | --- | --- | --- |
+| Machine gun | Sustained fire, close to mid range | Straight, instant | 60 damage a second, 1,200 studs | Built |
+| Cannon | Hard hits at mid to long range | Straight, instant | 120 every 2.5 seconds, 2,000 studs | Built |
+| Blade and fist | Contact | Ramming and punches | See above | Built |
+| Railgun | Sniper. The hardest single hit and the longest reach, and the slowest reload | Straight, instant | 300 every 6 seconds, 3,500 studs | Built |
+| Scattergun | Burst up close. Useless at range | 8 pellets in a 6 degree cone | 8 times 12 every 1.2 seconds, 500 studs | Built |
+| Splash launcher | Hits every part near where it lands, so it punishes tight builds and groups | Straight, bursts on impact | To come | To come |
+| Mortar | Reaches behind cover. Slow to land, so moving targets walk out of it | Drops from above on the aimed spot after a delay | To come | To come |
+| Flak | The answer to flyers. Bursts near a mech that is off the ground, weak against one on it | Straight, bursts near airborne mechs | To come | To come |
+| Lock-on missiles | Hits fast and flying mechs that are hard to track, after a lock that the target can break | Needs a lock, then homes | To come | To come |
+| Seeker | Low damage that needs little aim, for chasing light mechs | Homes a little without a lock | To come | To come |
+| Repair beam | Support | Heals instead of harming | To come | Waits for Justin: who it can heal |
+
+Three utility parts with a key of their own come after the weapons: a **blink** that jumps the mech a short way forward, an **EMP** that switches off the weapons of mechs near it for a moment, and the [shield](#combat-and-damage) the game already has.
+
+- **A scattergun counts every pellet as its own hit.** Each one takes its own path inside the cone and damages the part it reaches. Up close all eight land on one mech for 80 damage a second, a third more than a machine gun. Past 500 studs it does nothing.
+- **A railgun deals 50 damage a second,** about as much as a cannon. What it has over a cannon is its reach and the size of one hit: 300 at once, as much as two and a half cannon shots.
 
 **Collision damage**
 
@@ -764,7 +787,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 
 **Every type comes in four styles.** A racing wheel is fast and weak, and a hauler wheel is slow and carries more. The 12 parts of a type are no longer the same part getting stronger: each has its own model, its own grade and one of the four styles. Justin approved the roster on 2026-12-18 ("Sounds good"). The numbers, the styles and their names are Claude's choices, to tune in playtests. **All of it is in the code,** stats and passives. The models in four styles come next.
 
-- **Every part has its own name.** Justin's words, 2026-12-18: "names change for each rarity, no parts should have the same name". So the three parts of a style have three names, and all 288 parts are named differently. The check fails if two names match, even if only capitals or spaces differ. Style names such as Racer are labels, and more than one type can use them.
+- **Every part has its own name.** Justin's words, 2026-12-18: "names change for each rarity, no parts should have the same name". So the three parts of a style have three names, and all parts are named differently, 312 so far. The check fails if two names match, even if only capitals or spaces differ. Style names such as Racer are labels, and more than one type can use them.
 - **No style is simply worse.** Each beats the plain one at something. A weapon that fires faster with weaker hits deals a little more damage over time. Plain machine guns deal 60 damage a second up to 1,200 studs, and plain cannons 48 a second up to 2,000 studs in much harder hits.
 - **No style is simply better.** Whatever it gains, it pays for with something else. Parts of one type and grade have the same Power whatever their style. The plain style is the middle.
 - **Every style comes in three grades:** one from grade 1 to 4, one from 5 to 8 and one from 9 to 12. So every style can be earned by playing, and none needs Robux. Every Junk-Grade part is the one the starter kit and the first levels teach.
@@ -822,6 +845,14 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 | Machine guns | Long barrel | 40% more range | 15% less damage | Long cooled barrel, sight | Crowd Control (Riot), Field Gun (Military), Ash Rain (Extinction) |
 | Machine guns | Rotary | **Spin-up:** fires up to 25% faster after 2 seconds on the trigger | Starts 20% slower | Several barrels that turn faster as it spins up | Rush Hour (Street), Hailstorm (Siege), Endless Scream (Forbidden) |
 | Machine guns | Slugger | Each shot deals 3 times the damage | Fires at a third of the rate, 20% less range | Thick short barrel, big shells | Nail Gun (Salvage), War Drum (Warlord), Thousand Prayers (God) |
+| Railguns | Railgun | Nothing special | Nothing | Two long rails with a gap between them | Rebar Rifle (Junk), Decree (Warlord), Null Lance (Forbidden) |
+| Railguns | Heavy rail | 30% more damage | Reloads 40% slower | Thick rails, big capacitor block at the back | Girder Gun (Salvage), Spine of the Mountain (Colossus), Last Light (Extinction) |
+| Railguns | Repeater | Fires every 3.6 seconds instead of 6 | 35% less damage | Short rails, a row of capacitors along the side | Lamp Post (Street), Overwatch (Military), Judgment Bolt (God) |
+| Railguns | Long rail | 30% more range | 15% less damage | Very long thin rails, scope on top | Curfew (Riot), Horizon Breach (Siege), Stormline (Cataclysm) |
+| Scatterguns | Scattergun | Nothing special | Nothing | Wide short barrel | Bucket of Bolts (Junk), Grapeshot (Siege), Bone Rain (Extinction) |
+| Scatterguns | Choke | Half the spread, 30% more range | 15% less damage | Barrel narrows toward the muzzle | Street Sweeper (Street), Trench Broom (Military), Zero Hour (Forbidden) |
+| Scatterguns | Auto | Fires every 0.7 seconds instead of 1.2 | 35% less damage | Drum magazine under the barrel | Dispersal Order (Riot), Rabble Rouser (Warlord), Shrapnel Storm (Cataclysm) |
+| Scatterguns | Blunderbuss | 30% more damage | 30% less range | Flared bell muzzle | Hail Mary (Salvage), Rockslide (Colossus), Thunderclap (God) |
 | Blades | Blade | Nothing special | Nothing | One clean edge | Sawmill (Junk), Headhunter (Warlord), Reality Cutter (Forbidden) |
 | Blades | Cleaver | 25% more damage | 60% heavier | Broad, thick back | Chop Shop (Street), Mountain Cleaver (Colossus), Divine Verdict (God) |
 | Blades | Razor | 40% lighter | 15% less damage | Thin, with cutouts | Crowd Cutter (Riot), Bayonet (Military), Last Harvest (Extinction) |
