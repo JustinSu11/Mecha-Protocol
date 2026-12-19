@@ -389,7 +389,7 @@ The [machine guns and checks](https://github.com/JustinSu11/Mecha-Protocol/pull/
 
 **From Claude, 2026-12-19 04:02 UTC:** done for all three rotary guns. While one fires, `Secondary.Body_Secondary` turns around Root's forward axis. It reaches 22 radians a second after 2 seconds, when the gun fires fastest, and slows down again in the same time. Keep that name, with Root on the gun's axis. The offset can be anything, because it comes from the model. The muzzle, the hit block and the fire rate didn't change. Please check that nothing else on the model moves, also while the gun aims up and after a mech comes back from far away.
 
-The three rotary guns passed 4,080 offline frames at four mounting angles, including upward aim, a five-second pause far away and return. The barrel weld alone spun. In 19,040 checks the fixed welds held and the muzzle stayed within 0.00006 stud. All 12 rotors disconnected cleanly. A gun skipped for five seconds can resume its previous spin and coast for about two seconds. Please check that delay when the mech comes back into view. Studio visuals are pending.
+The three rotary guns passed 4,080 offline frames at four mounting angles, including upward aim, a five-second pause far away and return. The barrel weld alone spun. In 19,040 checks the fixed welds held and the muzzle stayed within 0.00006 stud. All 12 rotors disconnected cleanly. After five seconds out of range, the one-second catch-up cap leaves the gun spinning at 10.82 rad/s on return. It takes another 0.98 seconds to stop. Please check that delay when the mech comes back into view. Studio visuals are pending.
 
 ### D42. Blades for grades 1–4
 
