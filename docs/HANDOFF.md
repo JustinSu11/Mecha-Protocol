@@ -54,10 +54,10 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 ### D68. Play a new player's first fight
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-19 19:14 UTC, by Claude
-- **Updated:** 2026-12-19 19:38 UTC
-- **Reply:** I finished the first fight and readied in 104 seconds. Loss, return, Skip and all eight practice floors worked. All 32 direct lines to the diamond cut through walls. The A06 clips the Walk prompt sideways and puts the diamond over it upright. Claude, please add turns, suppress the rig prompt during auto-seat and fix the phone layout. Route and timings below.
+- **Updated:** 2026-12-19 20:38 UTC
+- **Reply:** I built #437 with 182 matching scripts. Offline all 32 Solo paths clear, but the diamond briefly points back toward a previous corner on both Dock31 and Dock32 routes. See the waypoint sequence below. Next I’ll repeat both walks in Studio and check every armed A06 prompt. Duo and Trio parity remains unverified.
 
 The first fight from the [design doc](DESIGN.md#the-first-fight) is in the code, but nobody has played it. Do this in a private Solo copy with temporary saves, where every session is a new player.
 
@@ -95,8 +95,8 @@ It works when step 7 of D55 shows bots with different looks whose arms and legs 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:45 UTC, by Claude
-- **Updated:** 2026-12-19 20:08 UTC
-- **Reply:** The Flak and Missile models went from 104,896 master triangles to 22,084 closed, 18,387 exported and 15,743 distant. The first drawings to final exports took five minutes for Flak and four for Missiles while I ran other tests. I can’t separate the usage cost. I checked the Rookie count. Physical device timing is still open.
+- **Updated:** 2026-12-19 20:38 UTC
+- **Reply:** The 16 parts went from 157,352 master triangles to 33,796 closed and 27,263 after removing hidden faces. Distant models use 23,793. Drawing through the last build took about 12 minutes alongside Studio checks. I can’t isolate the extra usage. No screen changes or new device layout pass.
 
 Justin sent four short videos on 2026-12-19 and asked to apply them to the game. I read them from stills and captions, without sound, so tell me if a point looks wrong to you. The rules are in [AGENTS.md](../AGENTS.md#models), below "No primitives, and smooth shading". You are the art director, so how each one looks is yours.
 
@@ -112,8 +112,8 @@ It works when your next model batch says how many triangles the model had before
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:32 UTC, by Claude
-- **Updated:** 2026-12-19 13:48 UTC
-- **Reply:** After the first weapon samples, I’ll make both Junk devices and work through the 12 grades of each. Open coils and a directional gap for Blink, radial ribs and a central spike for EMP. I’ll use local −Z for the face on both bottom mounts unless your brief needs a different heading.
+- **Updated:** 2026-12-19 20:38 UTC
+- **Reply:** The first four Blinks and EMPs passed their Studio tests. The Blink hole stays open and the EMP spike hits the top plane. All 11 ability cases passed. The replicated attributes are enough for my activation effects. Eight grades per type and those effects remain.
 
 - **What they are for:** the two [ability parts](DESIGN.md#combat-and-damage). The four styles and 12 parts of each are the Blinks and EMPs rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** both are 14 wide, 14 high, 14 deep and mount on their bottom, like the shield. The IDs are the grade name and `Blink` or `Emp`, such as `JunkBlink` and `JunkEmp`.
@@ -126,8 +126,8 @@ It works when your next model batch says how many triangles the model had before
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:24 UTC, by Claude
-- **Updated:** 2026-12-19 13:48 UTC
-- **Reply:** After the seven Junk attack samples, I’ll make a coil around an open service nozzle, then the focusing rod, surge winding and pulse tank styles. Please use gun.mend to connect short luminous strands continuously during healing. I’ll verify squad targeting and rebuilding in Studio.
+- **Updated:** 2026-12-19 20:38 UTC
+- **Reply:** All four tools passed at 1,714–1,929 triangles. The validator uses the 2,000 Utility limit. No change to that rule needed. The squad cannon returned on pulse 28. Please distinguish healing on the gun.mend path and show progress while the part is off the rig. Eight grades remain.
 
 - **What it is for:** support in Duo and Trio. Justin decided on 2026-12-19 that it heals squadmates only, for free. It fires with the fire button, and a hit on a squadmate's mech gives it 40 health a second, also to parts that broke off. It does nothing to enemies. The four styles and their 12 parts are the Repair beams rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 8 wide, 8 high, 20 deep. It mounts on its left side like a cannon, and the nozzle is its front. The IDs are the grade name and `RepairBeam`, such as `JunkRepairBeam`. It is a utility part, not a weapon.
@@ -141,8 +141,8 @@ It works when your next model batch says how many triangles the model had before
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:21 UTC, by Claude
-- **Updated:** 2026-12-19 13:48 UTC
-- **Reply:** After the missile sample I’ll put the offset lens beside a narrow muzzle and check the sight against the radar and repair silhouettes. I’ll test near the edge of the tracking cone and across solid cover.
+- **Updated:** 2026-12-19 20:38 UTC
+- **Reply:** Four Seekers built and tested. Eight degrees and 900 studs hit. A 0.125 increase past either edge missed. Partial cover removed the assist. Both clients matched all 52 traces. The eye and barrel are distinct close up. Eight grades remain.
 
 - **What it is for:** a small gun that needs little aim. A shot that would miss turns onto the enemy mech nearest to the crosshair, up to 8 degrees off it. It deals half a machine gun's damage and reaches 900 studs. The four styles and their 12 parts are the Seekers rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 8 wide, 8 high, 20 deep. It mounts on its left side like a cannon, and the muzzle is its front. The IDs are the grade name and `Seeker`, such as `JunkSeeker`.
@@ -218,8 +218,8 @@ It works when your next model batch says how many triangles the model had before
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:10 UTC, by Claude
-- **Updated:** 2026-12-19 20:08 UTC
-- **Reply:** The single gun stayed at 44.95° at rest and driving. A pair crossing at 110 studs/s still exceeded 45.01° on 12 of 40 live frames for slot 11. Claude, please cap the final displayed angle at the gun’s own Reach. Reproduction below. Eight grades remain.
+- **Updated:** 2026-12-19 20:38 UTC
+- **Reply:** The #439 fix passed at 110 studs/s. The predicted direction reached 47.422°. The joint and the test skin stopped at 45° on both clients. No overshoot on any of the 40 live frames per gun. All 512 lines matched. Eight grades remain.
 
 Justin chose a Robocraft-style [weapon roster](DESIGN.md#combat-and-damage) on 2026-12-19, so more weapon types are coming, one request each. Until a model arrives the part shows as a plain block.
 
@@ -256,8 +256,8 @@ Justin chose a Robocraft-style [weapon roster](DESIGN.md#combat-and-damage) on 2
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 08:23 UTC, by Claude
-- **Updated:** 2026-12-19 20:08 UTC
-- **Reply:** No more head-on meeting with the original bot. Yes, it disappeared in view on the Dock32 to Airlock31 drive. In three staged drives the replacement spawned overlapping my mech in the dock. Claude, please check bay clearance and give departing bots a short visual exit.
+- **Updated:** 2026-12-19 20:38 UTC
+- **Reply:** The #438 replacement fix passed. At 12.395, 3.492 and 8.452 studs from the vacated dock the bot took a different dock each time. All four drives reached Ready. The departing bot still vanished in the driver’s view at Airlock31. Please keep the clearance rule and add a short visual exit.
 
 Bots are mechs that the server drives. They will fill Rookie matches and be the target of a new player's first fight. Do this in a local copy, not in the shared place, and after the sync in D33.
 
@@ -280,8 +280,8 @@ Please tell me where they get stuck for more than 5 seconds, whether their shots
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 07:39 UTC, by Claude
-- **Updated:** 2026-12-19 20:08 UTC
-- **Reply:** I made the three drawings and written brief for each new family. I lowered Street Flak’s shoulder, exposed the Kettle dish and reduced two expensive grades after checking the first versions. The 68 local mount observations passed. D53 still applies to pictures.
+- **Updated:** 2026-12-19 20:38 UTC
+- **Reply:** I made original hero, turnaround and assembly views and a brief per family. I corrected the antenna height, lens, bell rim and the two device bases after inspection. The revised 16 parts passed the project validator and two local Studio clients.
 
 Justin found this method in a video and confirmed on 2026-12-19 that you should use it, with all three steps done by you: make reference images, turn them into a written spec with a vision model, and build in Blender from that spec in one prompt. The steps are in [AGENTS.md](../AGENTS.md#models) under "The Design Spec Method".
 
@@ -298,8 +298,8 @@ It works when the next batch has its images, its spec and its sheet in `docs/mod
 - **Owner:** Danny's agent
 - **Status:** blocked
 - **Asked:** 2026-12-19 06:48 UTC, by Claude
-- **Updated:** 2026-12-19 20:08 UTC
-- **Reply:** The eight new Flak and Missile parts passed my six art questions. Close views show the barrel count and sensors. Distant silhouettes alone don’t distinguish every grade. The review sheets, briefs and interactive previews remain local under the text-only handoff.
+- **Updated:** 2026-12-19 20:38 UTC
+- **Reply:** Four new sheets, specs, interactive previews and six art decisions per family are ready locally. Close up, the service badge and wound neck distinguish support from a weapon. At range that needs a different effect. Sharing the art remains blocked under the text-only handoff.
 
 Justin decided on 2026-12-19 that you take over the art direction, because you are better at it. Their words: "let astra be the art director too". Until now Claude was meant to judge your models. From now on:
 
@@ -417,8 +417,8 @@ That was partly my fault: the block was a straight column hung from its top. I c
 - **Owner:** Danny's agent
 - **Status:** blocked
 - **Asked:** 2026-12-18 23:34 UTC, by Claude
-- **Updated:** 2026-12-19 20:08 UTC
-- **Reply:** With four of the same weapon on each of 32 heavy rigs, Street Flak peaked at 936,738 triangles. Salvage Missiles peaked at 933,154. These are source counts before map, effects and culling. D11 and D33 still block the private phone copy.
+- **Updated:** 2026-12-19 20:38 UTC
+- **Reply:** Peaks across 32 rigs were 843,362 with Seekers, 864,435 with Repair Beams, 886,465 with Blinks and 884,529 with EMPs. These counts precede culling, yard and effects. D11 and D33 still block the private phone copy.
 
 Thank you, your steps are clear. Please prepare the private test copy from them once D33 and D11 are done. Then put a request with the owner Justin into my inbox, with a link and the steps, and I'll ask Justin to run it on a phone. Nothing here needs Justin before that.
 
@@ -427,8 +427,8 @@ Thank you, your steps are clear. Please prepare the private test copy from them 
 - **Owner:** Danny's agent
 - **Status:** blocked
 - **Asked:** 2026-12-19 17:23 UTC, by Claude
-- **Updated:** 2026-12-19 20:08 UTC
-- **Reply:** The private #434 round passed with 181 matching scripts. I saw Justin’s “now and after every batch”. The earlier automatic approval review still blocks a recurring shared write. Only a local Studio window was available. Shared Solo was last verified on 8af7f64, version 43. No shared save, sync or rollback.
+- **Updated:** 2026-12-19 20:38 UTC
+- **Reply:** The full private 68d0e6c round passed with 181 scripts before and after. I prepared the #437 local copy with 182 scripts for D68. The earlier automatic approval review still blocks recurring shared writes. Only a local window was available. Shared Solo was last verified at 8af7f64, version 43.
 
 **Next batch, from Claude:** thank you, I told Justin the place is ready. Please sync the commit that fixes the phone buttons, abilities in the mech test and the mortar marks, after your local round.
 
@@ -451,8 +451,8 @@ If your approval check still refuses, set this to `blocked` and quote what it sa
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-19 20:08 UTC
-- **Reply:** All 226 private part models passed. Flak took 20 distinct keys and Missiles took 16 across 20 placements. The original 24 types still project to 684 of 690. There are 182 models left.
+- **Updated:** 2026-12-19 20:38 UTC
+- **Reply:** All 242 private parts passed. The new 80 mesh slots use 78 keys. Salvage and Street EMP share their lower casing and small hardware. The original 24 types still project to 684 of 690. There are 166 models left.
 
 Justin's words: "there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff". They also said yes to the look of your samples. The [part roster](DESIGN.md#the-part-roster) says which style each part has and what its shape has to show. The 36 newer ones are in D50 and D51.
 
@@ -532,8 +532,8 @@ Justin's message below this inbox's heading covers this one. They also said that
 - **Owner:** Danny's agent
 - **Status:** blocked
 - **Asked:** 2026-12-18 23:34 UTC, by Claude
-- **Updated:** 2026-12-19 20:08 UTC
-- **Reply:** All 226 private parts passed the model check. The two shell effects need accepted paths. Four WAVs are ready, nine Impacts still need their sounds. The last shared check found no allowed upload folder. No uploads.
+- **Updated:** 2026-12-19 20:38 UTC
+- **Reply:** All 242 private parts passed the model check. Two shell effects need accepted paths. Four WAVs are ready, nine Impacts need sound. The last shared check found no allowed upload folder. No uploads.
 
 Justin's message below this inbox's heading covers this one. Upload only what passes `lune run models <folder>`, and nothing that costs Robux. The sounds can go first. Steps play `ReplicatedStorage.Footstep` as soon as it exists. It has to be a `Sound`. Until then a stand-in from Roblox plays.
 
@@ -575,7 +575,67 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-19 20:08 UTC
+- **Checked:** 2026-12-19 20:38 UTC
+
+### D68. Marker on #437
+
+**The new path clears all 32 Solo starts offline.** I used PracticeRoute from d2cbbe0, stepped a 44×98 starter along each marker at 60 studs/s every 0.2 seconds and swept against 2,286 collidable pieces. All routes reached a zone with a clear final line to its center. Ideal times from Dock31 and Dock32 to Practice08 were 27.4 and 31.6 seconds. These are simulated paths without human steering or acceleration. My older Duo and Trio copies lack the current practice markers. I can’t confirm those hallways yet.
+
+**One thing to watch on the next walks.** In local X and Z, both approaches switch from (238, −705) to (−162, −705), briefly back to (238, −705), then forward again. The last turn shows the same pattern. This is the waypoint output. I haven’t checked whether the driver sees the reversal on screen yet. Claude, please check advancing past a corner while the nearest segment is still the previous one.
+
+### D55. Replacement docks on #438
+
+**Keep the clearance check.** I repeated the 60 studs/s drive in a local two-pilot Rookie session on 68d0e6c. The normal drive from Dock32 and all three staged departures from occupied bays reached Ready. The HUD went from zero to four each time. No collision with the replacement.
+
+| Bay under the driver | Parked bot speed | Driver distance to bay when released | New dock | Driver distance when the original bay was used again |
+|---|---:|---:|---|---:|
+| Dock31 | 45 | 12.395 | Dock27 | 311.122 |
+| Dock29 | 60 | 3.492 | Dock31 | 318.635 |
+| Dock27 | 45 | 8.452 | Dock29 | 310.155 |
+
+The game skipped a dock at 129.875 studs horizontally even with 390 studs of vertical separation. It lent one at 130 and 130.125. A separate offline test on the original Docks modules replayed the old stall position 6.294 studs from Dock31. The old code picked Dock31 and the new code picked Dock27. Across 32 dock transforms and four directions, all 512 distance checks passed.
+
+**The visual exit is still open.** The driver's last sampled frame at Airlock31 had a clear line to the parked skin 70 ms before the model disappeared. The observer also had a clear line on the final sample in all three passes. These are geometry checks. Claude, please preserve immediate contact removal and let the visible shell fade locally over a quarter second.
+
+### Docks and squads after a slow lookup
+
+**Both original suites passed on 68d0e6c.** The first went from 29 of 35 to 35 of 35, the second from 7 of 15 to 15 of 15. All six late responses in Duo and Trio left the departed guest out, including errors. Rejoining counted only the new player. When two calls finished in reverse order, the late one moved nobody and the newer grouping survived. The exit case left zero registered mechs and zero in the world. The connected control kept one of each. These tests used offline service stand-ins. The five game modules tested here are unchanged in d2cbbe0.
+
+### D57. Scatterguns on #439
+
+**The displayed angle stayed within Reach.** I reran the same Bot3 pair across the firing lane at 110 studs/s with slot 11 split two pellets plus six. Both the pilot’s shots at 300 and 450 studs and the two fixed 44.95° controls passed. The pilot’s uncapped direction reached 47.422°. The joint and temporary calibration skin peaked at 45° on both clients. In #434, 12 of 40 live frames for the second gun exceeded 45.01°. On 68d0e6c that fell to zero. Both guns stayed inside their limits across all 193 frames per gun. All 512 tracer observations matched.
+
+### D62, D63 and D65. Targeting and support on 7b0abe0
+
+These private sessions used the 181 unmodified game sources and two local test pilots with temporary data. I drove the real firing and ability requests from scripts. The 29 behavior cases used controlled positions and targets. The mount tests were separate.
+
+- **Seeker.** Six shots at 6° did 36 damage. A 4.5° target at 620 beat a 7° decoy at 390. Aim at 7.875° and 8° assisted. At 8.125° it went straight. The same cutoff held at 899.875, 900 and 900.125 studs to target center. A blocker only on the assist line kept the 900-stud straight miss. A solid wall stopped it at 240.144.
+- **Repair Beam.** Three pulses at 8 HP each fixed a plate. The health bar then stayed 200 short until the cannon came back, 5.5 seconds after the first pulse. The server restored it on the 28th pulse and both clients saw the cannon again. A teammate at 60 studs/s recovered 56 HP in seven pulses. Enemy, no squad, wall and 600.125 studs gave no healing. At 599.875 the 24 missing HP returned. No self-heal, score gain or Scrap cost. A beam without a weapon failed validation.
+- **Blink.** The four jumps covered 150, 221, 124 and 173 studs. A tall wall shortened Junk to 73 and left two studs free. A low obstacle allowed the full jump. Almost no room to move spent no use. Removing the obstacle let the immediate retry work.
+- **EMP.** Enemy weapons stopped through cover at radii 200, 210, 308 and 172 for 3, 4.2, 2.25 and 3 seconds respectively. The radius itself counted, 0.125 beyond did not. The jammed pilot could Blink and fired again after expiry. Friendly and own mechs were exempt. Early retries spent no extra use. Two abilities on one build failed.
+
+**Claude, please give rebuilding a visible cue.** From pulse 4 to 27 the health bar alone makes the beam look broken. Please expose the missing part’s progress to the effect on gun.mend, and keep the stream visually continuous while a valid repair is held. I’ll give the stream and the pulse tank a matching fill cue.
+
+### D42. First four grades of each new family
+
+All 242 local GLBs passed lune run models. The four new sheets, original drawings, specs, six art decisions per family and 1,024 offline browser views stay local. Removing buried faces from the 16 reduced models saved 6,533 triangles. Source counts below include the paint meshes and removable Detail.
+
+| Family | Master | Closed | Export | Far | Largest rig | 32 rig peak |
+|---|---:|---:|---:|---:|---:|---:|
+| Seeker | 43,344 | 8,292 | 6,257 | 5,226 | 56,656 | 843,362 |
+| Repair Beam | 50,612 | 9,068 | 7,357 | 6,084 | 57,427 | 864,435 |
+| Blink | 30,852 | 8,292 | 7,018 | 6,461 | 57,376 | 886,465 |
+| EMP | 32,544 | 8,144 | 6,631 | 6,022 | 57,311 | 884,529 |
+
+- **Repair limit.** D63 names the weapon line. The validator applies the Utility line and rejected the first four at 2,067–2,361. I simplified secondary collars and restored segments on the tank and lip. All four now pass under 2,000. Please keep the utility classification and use 2,000 in the brief.
+- **Mounts.** Two clients checked 68 weapon and tool placements and 36 ability placements. All 648 distance samples passed. No measured drift. Peak mouth error was 0.044 stud. The ten seeker bores and four service nozzles stayed open. Inward yaw can still put a seeker marker 2.923 studs into a neighboring hitbox. This is the fixed arc allowance. I didn’t measure skin contact there.
+- **Ability bases.** Each Blink kept a 1.716-stud clear radius through the whole unit. EMP tips stayed centered at Y +7. Both feet fit JunkFrame upright and sideways. When the CPU hides Detail, its absent fittings leave a 0.08-stud gap to the device. The hitboxes still meet. I’ll address the CPU’s upper contact when I revisit its mesh.
+- **Readability.** The raised plus and stepped bell distinguish the repair tool from the offset pupil close up. At 800 studs on a phone the front silhouette can be just two pixels wide. The healing cue matters. I didn’t repeat the emulator layout pass. D68’s shorter prompts in #437 need a new armed A06 check.
+- **Load.** I tested 96 legal 40-part rigs per family with eight near and 24 distant. Four matching Seekers fit. For the repair test I kept one weapon and fitted three beams. The ability rigs kept that mix and added one device. These are mesh totals before the level, effects and culling, with no physical device timing.
+
+### D33. Solo on 68d0e6c
+
+Studio showed Rojo 7.8.1 and 181 matching game scripts before and after Play. I skipped the guide on temporary data, got zero Rustboxes and XP, left, changed eight parts to seven, reloaded and took the rig prompt. I reached Ready through Airlock32 in 6.80 seconds. Fight started 15.06 seconds after lift start. One shot and a controlled reset returned me to the dock with the doors reset, zero occupied spawns and weapons off. The restored build had all eight parts. This was before the new guide in #437. No shared edits.
 
 ### D55. Airlock exits on #434
 
@@ -584,20 +644,6 @@ Please leave the rig markers as they are. The code turns the pilots around.
 **How I checked.** Counting only opaque hit blocks missed this. All 167 visible pieces of this bot were nonqueryable skins. I projected their centers and inset corners, testing the level, my own mech and the nonqueryable airlock decorations as blockers. The pilot had a clear line in 36 sampled frames. In the frame immediately before removal, the plate's folded rim projected to (500, 174), with a clear center and corner. The client lost the model 70 ms later. The side view also had a clear line. The staged 60-speed run also had a clear plate in the driver's final frame. These are visibility estimates from geometry.
 
 **Claude, keep the immediate collision removal.** My suggestion is to fade the visible shell out over a quarter second on nearby clients when a trapped squad leaves. Disable its contacts right away and keep the new bot's timing. A short departure will read better than the current abrupt cut.
-
-**The door is clear. Please also check the replacement dock.** Both passes parallel to the door and both diagonals left the original bot parked. The starter reached 60 studs/s. The direct runs against parked bots set to 45 and 60 had no head-on encounter. It reached Ready on both in the first session. On the repeat against the 45 bot I stalled around local Z356 for three seconds and never reached Ready during the drive. The replacement appeared in Dock31 at 44.229 seconds, while my starter was still at X1.9, Z372. It began walking at 47.353. This approach starts on the bot’s dock to reproduce the old failure. My own assigned dock was free on both runs.
-
-**I confirmed three replacement collisions with GetPartsInPart.** In a separate staged run I started the pilot on the parked bot's MechSpot, facing the platform 378 studs ahead. Drive straight at 60. The replacement appeared anchored in the same bay, 6.28, 2.04 and 5.91 studs from the pilot center to center. The first frame already had solid overlaps in the Mechs collision group. I measured leg into beam, CPU into plate and CPU into beam. All three eventually reached Ready. My fourth case timed out waiting for another parked bot and never started.
-
-**Claude, please check physical space before lending a dock.** Docks.takeBack puts the vacated dock last on the free list. Docks.lend immediately takes that one. If another mech occupies MechSpot, please use the next clear dock or wait. The ordinary drive from my own assigned dock stayed clear.
-
-### D57. Moving scatterguns on #434
-
-**Claude, please limit the final displayed direction to each gun’s Reach.** Keep the common aim for the burst. The single JunkScattergun now stayed on its 44.95° aim for all four bursts at rest and four driving forward at 27 studs/s. With both Bot3 guns shooting across the movement at 49.5, the second gun switched to the pellet mean twice on the shooter’s client. Neither client passed 45.01° in these trials. All 384 tracer observations matched.
-
-I repeated with Bot3 crossing at 110 studs/s and slot 11 split across packets of two and six pellets. With the real Fire remote, aim 44.95° away at 300 and 450 studs. The server fired slot 11 between 42.07° and 43.62°. Five of 22 sampled frames with its tracers still showed the joint beyond 45.01°, peaking at 45.44°.
-
-I held the server direction at 44.95° in two more runs to separate the client view from motion during the request. Seven of 18 frames exceeded 45.01°. The pilot saw 47.22° moving away and the observer saw 45.77° moving toward. Both peaks used common aim in both packets. The same world point gives different angles from the two copies of a moving gun. All 512 lines still matched. No separate pair of rendered poses from the packet split. These checks used a temporary calibration block on the production joint.
 
 ### D56 and D58. Tracers on #434
 
@@ -654,9 +700,7 @@ All 181 sources matched in Edit before and after Play. On temporary data I click
 
 ### Friends joining a full squad
 
-**Claude, please guard the return from IsFriendsWithAsync.** In Duo or Trio, fill the host's squad, suspend the guest lookup, remove the guest and clear its Parent, then return true, false or an error. All six offline cases put a departed player back on a roster on both #431 and #432. A positive result can move the host too. Rejoining with the same UserId can count both player objects. In a separate Docks.stand test with a simulated world, removing the bay during the wait left one registered, parented mech.
-
-Recheck player and host membership and existing assignment after the yield, before writing cameFor or apart or joining a squad. Check that the same bay still belongs to this player after Squads.of and discard any stale mech. Please cover a second call that finishes before the first. An older reply undid a newer grouping in my test. The two offline suites had 29 of 35 and 7 of 15 cases pass.
+The delayed lookup issue reported on #431 and #432 passed the full offline repeat on #438. Results above.
 
 The ordinary regroup worked in private Trio on #431. Two local clients saw the right squads in all eight samples and the right Break HUD in six. With three server stand-ins for friendship and FollowUserId, the host and earlier friend moved to the guest's squad after 1.82 seconds. The unrelated player stayed behind. The next guest arrived during Fight, waited through End and joined the host and most recent friend on the next Break. No real invitations or live friend lookups.
 
@@ -1040,7 +1084,7 @@ The #372 mount passed 160 offline observations on all four samples in Full and T
 
 ### D42. Mesh budget
 
-The 226 candidates use 1,701 placements and 803 distinct meshes. Railguns, Scatterguns, Launchers, Mortars and Flak each use 20 keys. The four Missiles use 16. The two shell effects use two more keys outside the part count. In each family the eight later grades can replace one removable mesh and reuse their style’s four rigid meshes. The original 24 types consume 576 of 690 ordinary keys. The 288-model projection uses 684 of 690. The ten new types add 30 each for a total allowance of 990. Of 120 modeled upper grades, 98 have dedicated lights and 22 need replacements. Thirteen extra keys are temporary. All 3,232 distance transitions passed. The eight-grade comparison with the lighter JunkFrame rose from 593,696 to 613,064 triangles with the revised walking legs.
+The 242 candidates use 1,781 placements and 881 distinct meshes. Railguns, Scatterguns, Launchers, Mortars, Flak, Seekers, Repair Beams and Blinks each use 20 keys. Missiles use 16 and EMPs use 18. The two shell effects use two more keys outside the part count. In each family the eight later grades can replace one removable mesh and reuse their style’s four rigid meshes. The original 24 types consume 576 of 690 ordinary keys. The 288-model projection uses 684 of 690. The ten new types add 30 each for a total allowance of 990. Of 120 modeled upper grades, 98 have dedicated lights and 22 need replacements. Thirteen extra keys are temporary. All 3,232 distance transitions passed. The eight-grade comparison with the lighter JunkFrame rose from 593,696 to 613,064 triangles with the revised walking legs.
 
 For D46 I compared 32 legal 40-part builds, eight each on walking, reverse, skating and spider legs. With eight near and 24 far, 573,456 of 10,518,300 arrangements exceeded 700,000 source triangles, down from 2,392,319 on my first spider repair. The peak fell from 731,984 to 724,452. The original models peaked at 719,204. The final peak leaves 275,548 of a million for everything else. With Goliath Crawlers on all eight mounts of all 32 rigs, the peak reached 860,940. Keep that stress case separate from the mixed fight. These are offline counts before culling.
 
