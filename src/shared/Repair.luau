@@ -69,4 +69,10 @@ function Repair.step(state: Damage.State, seconds: number, scrap: number): (numb
 	return math.min(spent, scrap), joined
 end
 
+-- Gives back `health` for free, as a squadmate's repair beam does. Returns the parts that joined the mech again.
+function Repair.mend(state: Damage.State, health: number): { number }
+	local _, joined = Repair.step(state, health / HEALTH_PER_SECOND, math.huge)
+	return joined
+end
+
 return Repair
