@@ -12,6 +12,14 @@ end
 assert(Detail.wake(0, false, false) == "Full" and Detail.wake(399, false, false) == "Full")
 assert(Detail.wake(400, false, false) == "Light" and Detail.wake(0, true, false) == "Light")
 assert(Detail.wake(800, false, false) == nil and Detail.wake(0, false, true) == nil)
+-- An effect that already shows stays a little longer, so a mech at the edge doesn't restart it all the time.
+assert(Detail.wake(429, false, false, "Full") == "Full" and Detail.wake(430, false, false, "Full") == "Light")
+assert(Detail.wake(401, false, false, "Light") == "Light" and Detail.wake(399, false, false, "Light") == "Full")
+assert(Detail.wake(829, false, false, "Light") == "Light" and Detail.wake(830, false, false, "Light") == nil)
+assert(Detail.wake(0, true, false, "Full") == "Light" and Detail.wake(0, false, true, "Full") == nil)
+
+-- Grade effects rise with tall blocks and stay put on low ones.
+assert(Detail.wakeLift(4) == 0 and Detail.wakeLift(13) == 0 and Detail.wakeLift(50) == 18.5)
 
 -- Map pieces switch at 500 studs and back at 450, or at their own distances.
 assert(not Detail.isFar(499, false, nil, nil) and Detail.isFar(500, false, nil, nil))
