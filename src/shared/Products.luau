@@ -11,4 +11,21 @@ local list: { [number]: Product } = {}
 
 Products.list = list
 
+-- One way to buy something: the product, and how many the player gets.
+export type Offer = { product: number, count: number }
+
+-- Every way to buy a crate or a part for Robux, the smallest first.
+function Products.offers(kind: "Crate" | "Part", id: string): { Offer }
+	local offers: { Offer } = {}
+	for product, gives in Products.list do
+		if gives.kind == kind and gives.id == id then
+			table.insert(offers, { product = product, count = gives.count })
+		end
+	end
+	table.sort(offers, function(a: Offer, b: Offer)
+		return a.count < b.count
+	end)
+	return offers
+end
+
 return Products

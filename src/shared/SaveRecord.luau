@@ -31,6 +31,8 @@ export type Save = {
 	deaths: number,
 	-- The numbers of the last Robux purchases that were handed out, oldest first, so none is handed out twice.
 	receipts: { string },
+	-- How many Kingpin Crates in a row didn't hold a Forbidden part. See the guarantee in Crates.
+	kingpinDry: number,
 }
 -- What the player bought from the Black Market on `day`, counted in days since 1970 UTC.
 export type Market = { day: number, bought: { [string]: number } }
@@ -45,7 +47,8 @@ export type Record = { save: Save, lock: Lock? }
 -- Version 6 added feats and achieved. Version 7 added market. Version 8 added paidWeek.
 -- Version 9 added schemes. Version 10 added deaths. Version 11 added finish to the parts of a build.
 -- Version 12 added turn to the parts of a build. Version 13 added receipts.
-local VERSION = 13
+-- Version 14 added kingpinDry.
+local VERSION = 14
 -- Roblox only sends a purchase again until it was confirmed, so old ones can go.
 SaveRecord.MOST_RECEIPTS = 100
 -- A server that crashed never releases its lock. After this many seconds without a refresh, it no longer counts.
@@ -73,6 +76,7 @@ local function fresh(): Save
 		schemes = {},
 		deaths = 0,
 		receipts = {},
+		kingpinDry = 0,
 	}
 end
 
@@ -161,6 +165,10 @@ local function readSave(raw: unknown): Save?
 	if type(deaths) ~= "number" or not isCount(deaths) then
 		return nil
 	end
+	local kingpinDry = if version < 14 then 0 else data.kingpinDry
+	if type(kingpinDry) ~= "number" or not isCount(kingpinDry) then
+		return nil
+	end
 	local schemes: { Paint.Coat }? = if version < 9 then {} else Paint.readSchemes(data.schemes)
 	local receipts = if version < 13 then {} else readReceipts(data.receipts)
 	if not feats or not achieved or not market or not schemes or not receipts then
@@ -192,6 +200,7 @@ local function readSave(raw: unknown): Save?
 		schemes = schemes,
 		deaths = deaths,
 		receipts = receipts,
+		kingpinDry = kingpinDry,
 	}
 	for _, stored in builds :: { [unknown]: unknown } do
 		local build = BuildRules.read(stored)

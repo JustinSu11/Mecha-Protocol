@@ -10,6 +10,7 @@ local Crates = require(ReplicatedStorage.Shared.Crates)
 local Fusing = require(ReplicatedStorage.Shared.Fusing)
 local Levels = require(ReplicatedStorage.Shared.Levels)
 local PartPrices = require(ReplicatedStorage.Shared.PartPrices)
+local Parts = require(ReplicatedStorage.Shared.Parts)
 local Products = require(ReplicatedStorage.Shared.Products)
 local Purchases = require(ReplicatedStorage.Shared.Purchases)
 local SaveRecord = require(ReplicatedStorage.Shared.SaveRecord)
@@ -101,11 +102,10 @@ end
 local function publish(player: Player, save: SaveRecord.Save)
 	player:SetAttribute("Scrap", save.scrap)
 	player:SetAttribute("XP", save.xp)
-	for id, crate in Crates.list do
-		if not crate.paid then
-			player:SetAttribute(`{id}Crates`, save.crates[id] or 0)
-		end
+	for id in Crates.list do
+		player:SetAttribute(`{id}Crates`, save.crates[id] or 0)
 	end
+	player:SetAttribute("ForbiddenWithin", (Crates.list.Kingpin.guarantee or 1) - save.kingpinDry)
 	for feat in Achievements.FEATS do
 		player:SetAttribute(`Feat{feat}`, save.feats[feat] or 0)
 	end
@@ -279,13 +279,13 @@ function PlayerData.openCrates(player: Player, id: string, choice: string, many:
 	local amount = if many then math.min(count, Crates.MOST_AT_ONCE) else 1
 	local parts: { string } = {}
 	for _ = 1, amount do
-		for _, part in
-			Crates.open(crate, choice, function()
-				return random:NextNumber()
-			end)
-		do
-			table.insert(parts, part)
+		local inside = Crates.open(crate, choice, function()
+			return random:NextNumber()
+		end, if id == "Kingpin" then save.kingpinDry else nil)
+		if id == "Kingpin" then
+			save.kingpinDry = if Parts.list[inside[1]].grade == 12 then 0 else save.kingpinDry + 1
 		end
+		table.move(inside, 1, #inside, #parts + 1, parts)
 	end
 	save.crates[id] = count - amount
 	for _, part in parts do
