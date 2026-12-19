@@ -9,6 +9,8 @@ local TO_RING = 1343
 local CORNERS = { { 238, -1140 }, { 238, -705 }, { -162, -705 }, { -162, -285 } }
 -- The walkway is round, so the way along it has a corner every so many degrees.
 local BEND = math.rad(3)
+-- Docks are next to the first hallway, which ends this far in front of an arena's middle.
+local DOCKS_END = -765
 -- A corner this close counts as reached. Someone farther off the way than `STRAYED` is led back to it first.
 local REACHED, STRAYED = 50, 60
 
@@ -63,7 +65,9 @@ function PracticeRoute.next(position: Vector3, arena: CFrame, center: Vector3): 
 	end
 	local height = Vector3.yAxis * position.Y
 	if least > STRAYED then
-		return best + height
+		-- From a dock, the hallway can be closer than the walkway, but there is a wall in between.
+		local isByDocks = arena:PointToObjectSpace(position).Z < DOCKS_END
+		return (if isByDocks then corners[1] else best) + height
 	end
 	for index = ahead, #corners do
 		if (corners[index] - at).Magnitude > REACHED then
