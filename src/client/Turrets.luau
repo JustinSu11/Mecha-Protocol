@@ -185,12 +185,31 @@ function Turrets.start()
 	local shown = assert(ReplicatedStorage:WaitForChild("Shots", math.huge))
 	if shown:IsA("UnreliableRemoteEvent") then
 		shown.OnClientEvent:Connect(function(shots: { Barrel.Shot })
+			-- The pellets of each scattergun, which turns once and not toward every one of them.
+			local pellets: { [BasePart]: { Vector3 } } = {}
 			for _, shot in shots do
-				if shot.gun then
-					local reach = (shot.to - shot.from).Magnitude
-					turn(shot.gun, shot.to, 1, if Barrel.isPunch(shot.gun) then reach else nil)
-					startRotor(shot.gun)
+				local gun = shot.gun
+				if not gun then
+					continue
 				end
+				local path = shot.to - shot.from
+				local part = Parts.list[gun.Name]
+				if part and part.gun and part.gun.pellets then
+					if path.Magnitude > 0 then
+						local ways = pellets[gun] or {}
+						pellets[gun] = ways
+						table.insert(ways, path.Unit)
+					end
+				else
+					turn(gun, shot.to, 1, if Barrel.isPunch(gun) then path.Magnitude else nil)
+				end
+				startRotor(gun)
+			end
+			for gun, ways in pellets do
+				local mech, part = gun.Parent, Parts.list[gun.Name]
+				local aimAt = mech and mech:GetAttribute("AimAt")
+				local spread = part.gun and part.gun.spread or 0
+				turn(gun, Barrel.middle(gun.Position, ways, spread, if typeof(aimAt) == "Vector3" then aimAt else nil), 1)
 			end
 		end)
 	end

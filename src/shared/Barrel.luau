@@ -9,6 +9,32 @@ local Barrel = {}
 -- `lands` is how many seconds a lobbed shot takes to come down on `to`.
 export type Shot = { gun: BasePart?, from: Vector3, to: Vector3, lands: number? }
 
+-- Roblox cuts off anything longer than 2,048 studs. This stays a little under it.
+local LONGEST = 2000
+-- A line shorter than this, in studs, can't be seen.
+local SHORTEST = 0.05
+
+-- How many equally long pieces a line of this length is drawn in. 0 for one that is too short to see.
+function Barrel.sections(length: number): number
+	return if length < SHORTEST then 0 else math.ceil(length / LONGEST)
+end
+
+-- What a gun at `at` points at when its pellets fly `ways`, which are the directions of those that arrived. They are
+-- scattered up to `spread` degrees around the aim. `aimAt` is what the pilot aims at, as far as this device knows.
+function Barrel.middle(at: Vector3, ways: { Vector3 }, spread: number, aimAt: Vector3?): Vector3
+	local sum = Vector3.zero
+	for _, way in ways do
+		sum += way
+	end
+	local aim = aimAt and (aimAt - at).Unit
+	local isCurrent = aim ~= nil
+	for _, way in ways do
+		-- A pellet too far off means that the aim is from an earlier shot. One degree leaves room for a moving mech.
+		isCurrent = isCurrent and aim ~= nil and Aim.within(way:Dot(aim), spread + 1)
+	end
+	return if aimAt and isCurrent then aimAt else at + sum
+end
+
 -- Whether a shot was a punch, which has no bullet to show.
 function Barrel.isPunch(gun: BasePart?): boolean
 	local part = gun and Parts.list[gun.Name]
