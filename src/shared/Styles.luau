@@ -71,7 +71,12 @@ local list: { [string]: Set } = {
 				pays = "15% less health",
 				times = { speed = 1.2, health = 0.85 },
 			},
-			{ name = "Packer", gains = "Carries 25% more", pays = "15% slower", times = { carry = 1.25, speed = 0.85 } },
+			{
+				name = "Packer",
+				gains = "Carries 25% more",
+				pays = "15% slower",
+				times = { carry = 1.25, speed = 0.85 },
+			},
 		},
 	},
 	QuadLeg = {
