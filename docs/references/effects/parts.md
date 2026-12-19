@@ -1,0 +1,289 @@
+# One effect for each high-grade part
+
+Justin's words, 2026-12-19: "no pieces share the same effects otherwise it just looks cheap and like we didn't put thought into it".
+
+So each of the 144 parts of grades 7 to 12 has its own effect here, built from what the part is and what its name says. These are Claude's designs, to change when a better idea comes up while making the part. `tests/effects.luau` fails if a part is missing here or two parts have the same or nearly the same effect.
+
+- **The glow** is part of the model: a mesh of its own, which no other part uses. It always shows, on every copy, also on phones.
+- **The movement** is the part's own `Wake` in `GradeEffects`. Only the best part of each mech shows it.
+- **How it moves is free:** beams, trails and particles only have to give that impression. If an effect needs the code to move something, Danny's agent asks for it.
+- **The grade sets how much there is,** not what it looks like. See [how strong each grade is](README.md#how-strong-each-grade-is).
+- Grades 10 to 12 also have their own effect where a hit lands. Those are in the last table.
+
+## Legs
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| Conqueror Leg | Three orange slashes down the outside of the shin, like kill marks cut with a torch | Sparks fall out of the slashes on each step |
+| Titan Leg | A furnace door in the thigh with fire behind its bars | Heat shimmer and a puff of soot from the top of the door |
+| Quake Leg | A seismograph line in amber that zigzags around the ankle spring | The line throws off a short flat shock ring at the foot |
+| Tyrant Leg | Toxic green marrow showing through broken openings in a bone-like shin | Thick drops run down and drip off the heel |
+| Pilgrim of God | Small candle flames in niches up the calf, warm white | Thin straight threads of incense smoke |
+| Worldstrider | The inside of the leg is a night sky with stars, seen through a long slit | Stars slip out of the slit and stay hanging where the leg was |
+
+## Reverse-joint legs
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| Raider's Haul | Looted coins and ingots, red hot, packed behind a grille at the knee | Single glowing flakes pop out between the bars |
+| Canyon Leaper | Layers of rust-red and yellow light across the thigh, like rock strata | Dust in the same two colors trails off the knee |
+| Tremor Talon | Claws hot at their tips, fading to dark at the root | Gravel floats up around the claws and drops again |
+| Raptor Leg | One slit-pupil eye, yellow, set in the side of the knee | The eye leaves a thin curved streak as the leg swings |
+| Angel's Leap | Folded feathers of pale gold light behind the shin | Single feathers come loose and float down slowly |
+| Gravity's End | A violet bead hanging free in a gap where the knee should be | Specks fall upward toward the bead and vanish in it |
+
+## Quadruped legs
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| War Elephant | Two curved tusks with molten tips at the knee | Slow hot breath blown out beside the tusks |
+| Hanging Mountain | Teal crystals growing down out of the underside of the thigh | Pebbles circle lazily below the crystals |
+| Tectonic Leg | Two plates of the shin sliding past each other, with lava in the seam | The seam spits small arcs of lava to one side |
+| Mammoth Leg | Pale blue ice with a dark shape frozen inside the column | Cold fog pours down the leg and spreads at the foot |
+| Floating Temple | A ring of small golden columns around the shin, lit from between | The light between the columns turns slowly around, like a lantern |
+| Fifth Horseman | A sick white horseshoe burning on the front of the foot | Ghostly hoofprints stay on the ground and fade |
+
+## Spider legs
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| Warband Crawler | Red war banners of light on a short pole over the hip | The banners flap behind the hip |
+| Goliath Crawler | Glowing rivets, thumb-thick, around the swollen joints | Rivets flare one after the other along the leg |
+| Plague Crawler | Swollen yellow-green blisters along the upper leg | A blister bursts now and then into a puff of spores |
+| Last Swarm | A honeycomb with a dull orange light deep inside the hip | Tiny sparks crawl and buzz around the openings like insects |
+| Seraph Crawler | Six thin wings of white light folded flat against the thigh | The wings open and close a little, one pair after the other |
+| Nightmare Crawler | Many small red pupils that open along the dark thigh | The pupils blink at different times, and black smoke leaks from the closed ones |
+
+## Roller-skating legs
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| Blitz Skate | A yellow lightning fork running from the calf to the axle | Short jagged flashes from the axle to the ground |
+| Boulder Runner | Wheels like round boulders with cyan rings ground into them | Chips of stone fly off backward |
+| Fault Skater | The heel blade glows white along a chipped cutting edge | It leaves a cracked orange line on the ground that cools down |
+| Fossil Fuel | Black oil with a rainbow sheen behind a round gauge glass | The oil burns off as a low, sooty flame at the heel |
+| Winged Sandal | A pair of small golden wings at the ankle | The wings beat fast while it moves, shedding glitter |
+| Forbidden Speed | Wheels that are only blurred rings of magenta light, without spokes | Copies of the foot in magenta, left behind for a moment |
+
+## Wheels
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| War Chariot | Scythe blades on the hub, red at the cutting side | The blades draw thin red circles as they turn |
+| Millstone | Spiral grooves in a stone disc with warm light at the bottom | Glowing flour-fine dust falls out below |
+| Ruin Roller | Broken pillars and bricks crushed into the tire, hot where they broke | Bricks crumble off the back and fade |
+| Comet Wheel | An ice-white ball as the hub | A long blue-white tail that always points away from where it goes |
+| Sun Disc | A golden sun face with pointed rays as spokes | The rays lengthen and shorten like a slow pulse |
+| Wheel of Endings | A clock face without hands, its numerals burning dark red | The numerals go out one by one, then all light up again |
+
+## Tracks
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| Warpath | Painted handprints along the side that burn orange | The handprints smear backward into streaks |
+| Glacier Tread | Deep blue cracks in plates of packed ice | Snow blows off the upper run |
+| Earthgrinder | A toothed roller in front with a white-hot line where it grinds | Fans of sparks like an angle grinder |
+| Extinction March | Footprints of extinct animals pressed into each link, green inside | Each print glows brightest at the front and dies toward the back |
+| Pilgrimage | A row of hanging lamps under the fender | The lamps swing, and their light sways on the side plates |
+| Scorched Path | Charcoal skirts with embers glowing inside the burned holes | The ground behind it smolders in two black strips |
+
+## Hover pads
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| Banner Wind | Torn ribbons of crimson light tied to the rim | The ribbons stream in the downdraft |
+| Cyclone Pad | A turquoise funnel standing in the fan opening | The funnel twists and pulls dust up from the ground |
+| Hurricane Pad | Swept vents with storm-gray light and one bright slit each | Rain-like streaks shoot out flat at the back |
+| Dead Sky | A dim, dying red sun under a smoked glass dome | Ash falls from the rim without any wind |
+| Ascension | Golden steps of light stacked below the pad, each smaller than the last | The steps rise up into the pad one at a time |
+| Weightless Void | A hole of pure black with a thin violet rim instead of a fan | Light bends and slides into the hole in a spiral |
+
+## Cannons
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| Warcry | An open brass mouth around the muzzle with a glowing throat | Ripples like a shout run forward off the lips |
+| Groundbreaker | Two rows of teal heat vents along the double barrel, like gills | The gills open in turn and breathe out steam |
+| Cataclysm Cannon | The barrel has split open along its top, and magma shows inside | Magma bubbles over the split and drips off the side |
+| Dinosaur Killer | A meteor the size of a fist held in the sight, burning at its front | The meteor sheds a smoke trail backward over the barrel |
+| Wrath | Seven white seals on the drum, each with its own sign | The seal in line with the barrel breaks into light and grows back |
+| World-Breaker | Barrel segments floating around a cracked, burning core | Segments drift apart and snap back, and loose scrap circles the core |
+
+## Machine guns
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| War Drum | A round skin stretched over the breech, lit orange from behind | Dust hops on the skin in a steady beat |
+| Thunderhead | A dark cloud in a glass shell box, with sheet lightning in it | Single forks of lightning jump from the box to the barrel |
+| Firestorm | A spiral flame inside a slotted cooling jacket | Fire whirls out of the slots like a small tornado |
+| Ash Rain | A cold gray barrel, orange only around its vent holes, like a burned log | Large soft ash flakes sink down from it |
+| Thousand Prayers | Rows of tiny gold letters written around the thick barrel | The letters travel along the barrel and fly off the muzzle |
+| Endless Scream | Stretched faces of pale light caught between the turning barrels | A thin wailing wisp winds off each barrel tip |
+
+## Blades
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| Headhunter | A red notch line near the edge, one notch for each head | A red bead runs along the edge from hilt to tip |
+| Mountain Cleaver | A vein of raw gold-green ore through the thick back | Glints wander through the ore |
+| Faultcutter | Saw teeth that are separate hot shards with gaps between | The shards rattle and jump out of line |
+| Last Harvest | Wheat ears etched through the cutouts, glowing pale straw yellow | Chaff lifts off and blows away in one direction |
+| Divine Verdict | A balance scale set in the blade, one pan bright and one dark | The scale tips, and the bright side sends a clean glint down the edge |
+| Reality Cutter | The edge is a tear with a sky of wrong colors behind it | The tear leaves slits in the air that close again |
+
+## Fists
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| Warlord's Fist | A branded sigil on the knuckles, like a hot iron stamp | The brand cools to dark and flares up again |
+| Titan Fist | Molten metal filling the gaps between the fingers | Gold drops squeeze out between the fingers |
+| Earthshaker | Concentric rings sunk in the striking face, amber | The rings light up from the middle outward |
+| Impact Event | A glowing crater with raised edges in the front | Debris hangs around the crater as if time had stopped |
+| Smite | A short vertical bolt of white gold standing on the back of the hand | The bolt flickers into a new shape each time |
+| Final Blow | A dark fist with a heart of red light beating inside its palm | Each beat sends a faint shiver of red through the wrist |
+
+## CPUs
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| Overlord Core | A crown of orange prongs around an open core | Small arcs run around the crown from prong to prong |
+| Titan Mind | Brain-like folds of teal light behind a narrow window | A wave of brightness wanders through the folds |
+| Doom Engine | A countdown of glowing bars on the fins, yellow to red | The bars fill up, vent hot steam and start over |
+| Last Thought | One single weak spark in a big empty cage | The spark goes almost out, then catches again |
+| Oracle | Three golden rings around a calm white eye | The rings turn in different directions, and the eye looks slowly around |
+| The Unthinkable | Impossible angles: a cube that seems inside out, in deep purple | The cube folds through itself without end |
+
+## Frames
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| Iron Throne | Swords welded into the truss, their points hot | A dull shine climbs from the grips to the points |
+| Colossus Core | A bolted round hatch with turquoise light around its seal | The seal hisses small jets to all sides |
+| Faultline Frame | One jagged crack across all four sides, lava orange | The crack opens a finger wide and shuts |
+| Fossil Frame | An ammonite spiral set in stone, glowing mint green | Light runs inward along the spiral |
+| Halo Frame | A thin white-gold hoop floating around the truss | The hoop tilts slowly like a spinning coin |
+| Null Frame | Corners that are missing, with only dotted white lines where they should be | The dots blink off and on, like a broken drawing |
+
+## Plates
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| Warpaint | Three-finger stripes of red paint that light up at their wet edges | The stripes run a little, like fresh paint |
+| Mountain Plate | A ridge line with a cold sunrise glow behind the peaks | Thin clouds slide past the peaks |
+| Shatterplate | Broken glass pieces held apart, each with an orange rim | The pieces shiver and settle back |
+| Extinct Shell | Growth rings on a turtle-like shell, olive light in the grooves | A slow ripple goes from the center scale to the border |
+| Aegis | A round white boss in the middle with short golden lines around it | Faint hexagons appear for a moment and fade |
+| Event Horizon | A black disc with a tilted ring of orange light around it | The ring streams around, brighter on one side |
+
+## Ram plates
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| Skullcracker | A row of teeth with glowing gums | The teeth grind, and sparks jump where they meet |
+| Avalanche | Snow piled behind the wedge, lit pale cyan from below | Loose snow slides over the top edge |
+| Landslide | Layers of broken slate with ocher light between them | Slates slip down over each other |
+| Meteor Plow | A blunt nose burned white by re-entry, black behind it | A curved bow wave of plasma stands in front |
+| Judgment | A tall golden keyhole in the middle of the wedge | A fan of light sweeps out of the keyhole from left to right |
+| Continent Splitter | A map of land pieces with glowing sea between them | The land pieces drift apart and the sea gets wider |
+
+## Beams
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| Warlord's Yoke | Hot chain links wrapped around both end weights | The links tighten and give off a wisp of smoke |
+| Atlas Beam | A small teal globe carried in the middle of the truss | The globe turns, with tiny lights on its night side |
+| Faultline Beam | The beam is broken in three places and held by glowing staples | The staples flash when the pieces shift |
+| Spine of the Last | Vertebrae with a pale green cord through them | A nerve signal shoots along the cord |
+| Pillar of Heaven | Fluted marble with light rising in every groove | The light climbs the grooves in slow drops |
+| Broken Axis | A pole snapped in two, with wild compass lines between the halves | The lines whip around, trying to join the halves |
+
+## Hinges
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| Warlord's Wrist | A spiked cuff with a red band below the spikes | The band tightens in steps, like a ratchet |
+| Titan Knuckle | A huge pin with a hot cross-shaped slot in its head | Grease smokes around the pin |
+| Fracture Hinge | An X-ray look: white break lines in a dark joint | The break lines knit together and crack again |
+| Amber Joint | Honey-colored amber with an insect shape in it | Light moves through the amber like a lamp behind it |
+| Gate of Heaven | Two tiny double doors, with bright white light in the gap | The doors open a little and fall shut |
+| Hinge of Fate | Three threads, gold, gray and red, wound around the pin | One thread after another is cut and winds itself up again |
+
+## Ball joints
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| Warlord's Shoulder | A round shield with a burning rim over the ball | Fire runs around the rim like a lit fuse |
+| Planet Socket | A banded gas planet as the ball, in teal and cream | The bands drift, and a storm spot passes by |
+| Rupture Socket | The cup has burst, with orange light in star-shaped tears | Pressure hisses out of the tears one by one |
+| Orbit Socket | Crossed orbit lines around a small dark ball | Dots race along the orbit lines |
+| Celestial Sphere | A glass star chart with golden constellations | One constellation after another lights up |
+| Black Pearl | A glossy black pearl with a moving violet shine | Dark water seems to ripple under the pearl |
+
+## Arms
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| Conqueror Arm | A laurel wreath of hot metal leaves around the cables | Leaf-shaped embers drop from the wreath |
+| Titan Arm | Muscle-like strands of glowing cable under the armor | The strands tense and brighten one by one |
+| Cataclysm Arm | A cracked pressure pipe along the piston with yellow light in it | Steam whistles out in bursts of different length |
+| Reaper Arm | Long finger bones lit from inside in ghostly green | A ragged sleeve of dark mist trails below the forearm |
+| Hand of God | Fine golden lines like those in a palm, over the whole forearm | The fingertips leave soft white lines in the air |
+| Forbidden Reach | Binding seals of dark red script around the arm, half torn off | The loose strips flutter and burn at their ends |
+
+## Tails
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| Warlord's Whip | A thin molten cord that runs out of the last link | The end cracks with a small flash |
+| Leviathan Tail | Deep-sea lights in two rows along the sides | The lights blink in waves toward the fin |
+| Aftershock | Plates that stand up along the back, red between them | The plates clap down one after another |
+| Meteor Trail | Small burning rocks tied into the cable | Each rock pulls a smoke thread of its own |
+| Serpent of Heaven | Pearl-white scales with a golden line down the back | A bright scale pattern slithers from root to tip |
+| Ouroboros | A snake head at the end that bites a ring of green fire | The ring of fire rolls through its jaws |
+
+## Thrusters
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| Warhorse | Flared nostrils with orange light, one on each side of the nozzle | Two snorts of smoke, then a steady flame like a mane |
+| Volcano Vent | A crater nozzle with a lava lake in it | Blobs of lava are thrown up and fall back |
+| Eruption | Fuel lines swollen with yellow light, about to burst | Flames break out beside the nozzle, never in the same place |
+| Falling Star | A five-pointed intake with cold silver light | A shower of silver needles streams behind |
+| Wings of Light | Two long blades of light instead of a flame | The blades spread while boosting and fold at rest |
+| Starburner | A tiny blue-white star held in three black clamps | Loops of plasma rise from the star and bend back |
+
+## Hover stabilizers
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| War Compass | A needle made of a red-hot spearhead over a dark dial | The needle swings wildly, then stops and trembles |
+| Keystone | An arch of stones with teal joints around the ring | The joints dim when the keystone in the middle sinks, and light up as it rises |
+| Eye of the Storm | A calm bright pupil with swirling gray-orange cloud around it | The cloud wall turns while the middle stays still |
+| Still Point | One frozen drop of mint light in the middle of two rings | Everything near the drop hangs motionless for a moment |
+| Divine Balance | Two golden weights on a beam over the drum | The weights bob against each other, joined by a thread of light |
+| Dead Center | A target of thin crimson circles with nothing in its middle | The circles shrink into the middle and start again at the rim |
+
+## Shields
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| Warlord's Ward | A folded war fan with embers along its ribs | The fan opens a rib at a time |
+| Mountain Heart | A rough teal geode in a split rock | Light in the geode swells and sinks like slow breathing |
+| Stormwall | A wall of small lightning rods on the dish | A curtain of sparks hangs between the rods |
+| Amber Shell | Layers of hardened resin with trapped air bubbles | The bubbles creep upward through the resin |
+| Sanctuary | A rose window in white, gold and pale blue | The panes of the window turn slowly like a kaleidoscope |
+| Untouchable | A mirror-smooth silver emitter with a pale sheen | Hairline violet cracks appear on the mirror and heal |
+
+## Where hits land, grades 10 to 12
+
+| Part | What a hit leaves |
+| --- | --- |
+| Dinosaur Killer | A mushroom of dust with a burning ring at its base |
+| Wrath | A white beam from above for an instant, then a seal burned into the surface |
+| World-Breaker | A shockwave and glowing cracks, as the design doc describes |
+| Ash Rain | A soft gray puff, then a round hole that smolders at its rim |
+| Thousand Prayers | Gold letters scatter from the spot and go out |
+| Endless Scream | A pale face stretches out of the surface and tears apart |
+| Impact Event | A crater rim rises, and the debris hangs before it falls |
+| Smite | Lightning branches flat over the surface in white gold |
+| Final Blow | A black flash, then one red ring that beats twice like a heart |

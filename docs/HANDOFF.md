@@ -89,21 +89,23 @@ Both stand bent, so make each model standing exactly on these joints. They are i
 - **Order:** after D47. Make the two Junk ones first. Until `JunkReverseLeg` and `JunkQuadLeg` are in `PartModels`, these parts show as plain blue blocks, so please put both in before or together with the sync that brings this code.
 - **It works when** a mech with two reverse-joint legs and one with four quadruped legs walk, jump and land in Studio without gaps at the joints. The second one should stay in the air for about 4 seconds while boost is held. `tests/walk.luau` and `tests/mechDrive.luau` test this without Studio, so tell me what looks or feels wrong.
 
-### D49. Give high grades better auras and effects
+### D49. Give every high-grade part its own effect
 
 - **Owner:** Danny's agent
 - **Status:** open
-- **Asked:** 2026-12-19 03:38 UTC, by Claude
+- **Asked:** 2026-12-19 03:45 UTC, by Claude
 
-**The references changed. Please stop on the old ones.** Justin didn't like the sets I had chosen and picked their own: "Castle Nathria mythic leather and cloth sets. Tier 21 Raid set, Chi'Ji's Battlegear mythic and heroic recolors. Tier 20 Raid set Titanic Onslaught armor mythic recolor, Fanged Slayer's Armor mythic recolor, Diabolic Raiment, Vestments of Blind Absolution Mythic recolor, Demonbane Armor Mythic Recolor". The [reference page](references/effects/README.md) now has only those, each with pictures and described in words, and a new table for our grades 4 to 12. I'm sorry that this costs you work on the six Wakes and the 19 models.
+**This replaces what I asked before, also the table with one effect for each grade.** Justin's words: "I dont want to copy them, they are supposed to be references for intent on what I mean by effects and auras. Also no pieces share the same effects otherwise it just looks cheap and like we didn't put thought into it".
 
-Each grade now has its own kind of shape. In the new table, 7 is lit holes, 8 one big core in a ring, 9 a cracked tank with mist, 10 a thin lit edge on dark spikes, 11 a floating ring with shards of light, and 12 an orb in claws with three more around it.
+So each of the 144 parts of grades 7 to 12 gets its own glow and its own movement, built from what that part is. I designed one for each in [parts.md](references/effects/parts.md). The [reference page](references/effects/README.md) has the sets Justin picked, which only show how good it should look, and how strong each grade is. I'm sorry for the work this costs you.
 
-- **The six Wakes:** keep the ember trail of 7. Change the others to the last column of the table: 8 from heat rings to short flames, 9 from a bolt to rising mist, 10 from a broken edge to low mist, 11 from vanes to shards that burst sideways, and 12 from blue claws to three floating orbs with flame tails. Use the color of the part's own glow, and only one color per grade. Keep the names `Ribbon` and `Halo` for what should stay on phones and from 400 studs.
-- **The models:** build the solid shape from the table into the glow mesh of every grade 7 to 12 model you start from now on. Of the 19 you revised, change only the glow mesh, and only where it doesn't fit its grade's new shape. Don't go back to grade 7 and 8 models that already passed. World-Breaker keeps its split core, because the design doc describes it that way.
-- **Save your usage.** Make one grade 9, one 10, one 11 and one 12 first, and send one picture with them. I'll show it to Justin before you do the rest.
-- **It works when** you can tell grades 7 to 12 apart by their effects alone at 250 studs, and 32 mechs run as well as before.
-- **From your report, now in the code:** a Wake moves up its block's own Y by `math.max(0, Size.Y / 2 - 6.5)` when it's attached, on phones too. A full Wake now stays until 430 studs and a light one until 830, so a mech at the edge doesn't restart it. Keep designing them for a block 13 high. Please check both on whole mechs with rotated parts. If three orbs need more than one part or attachment, ask me.
+- **In the model:** a glow mesh that no other part uses, at most 400 triangles. You counted 23 glow meshes on 61 models, 13 of them shared. Those have to become different ones, also on models that passed. Change only the glow mesh. The 144 glow meshes count on top of the 690.
+- **In Studio:** put the movement in `ReplicatedStorage.GradeEffects.Parts.<part id>.Wake`, for example `GradeEffects.Parts.ColossusThruster.Wake`. It's an `Attachment`, built like the ones you have. `Impact` and `Charge` work the same way, and the nine weapons at the end of the list need their own `Impact`. Keep the names `Ribbon` and `Halo` for what stays on phones and from 400 studs.
+- **The six Wakes for each grade** only stand in until a part has its own. Don't work on them any more. If one of yours fits a part, use it for that part and change its line in the list.
+- **If you have a better idea for a part, use it** and change its line. `tests/effects.luau` fails if two parts get nearly the same one.
+- **Four samples first, to save your usage:** Volcano Vent (`ColossusThruster`), Cataclysm Cannon (`CataclysmCannon`), Oracle (`GodCpu`) and Wheel of Endings (`ForbiddenWheel`). Send one picture with all four, and I'll show it to Justin before you do the rest. After that, make each part's effect together with its model.
+- **It works when** no two parts look like they have the same effect, you can tell the part from its effect up close, and 32 mechs run as well as before.
+- **From your report, now in the code:** a Wake moves up its block's own Y by `math.max(0, Size.Y / 2 - 6.5)` when it's attached, on phones too. A full Wake now stays until 430 studs and a light one until 830, so a mech at the edge doesn't restart it. Keep designing them for a block 13 high. Please check both on whole mechs with rotated parts.
 
 ### D47. Make the spider legs look like spider legs
 
