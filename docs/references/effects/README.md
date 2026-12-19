@@ -36,20 +36,6 @@ Diabolic Raiment and Blind Absolution only have small model pictures there. Thei
 
 Start from the part: what it does, what its name says, and what could be going on inside it. A thruster called Volcano Vent has a lava lake in its nozzle, and nothing else in the game does. If an effect would fit on any other part as well, it isn't done yet.
 
-### How strong each grade is
-
-The grade decides how much there is to see. These steps are Claude's choice, to tune once we see them in the game.
-
-| Grade | The glow | The movement |
-| --- | --- | --- |
-| 4 to 6, Riot to Siege | Small lights and hot vents, no effect of their own | None |
-| 7, Warlord | One small spot | Faint and close to the part |
-| 8, Colossus | One large spot | Slow, close to the part |
-| 9, Cataclysm | One large spot that looks barely contained | Restless, reaches a little past the part |
-| 10, Extinction | Changes how the whole part looks | Reaches past the part |
-| 11, God | Changes the part's outline, with pieces that float | Reaches past the part, and can be seen from across a fight |
-| 12, Forbidden | Looks as if it shouldn't exist | The most of all, and still leaves the part readable |
-
 Our limits still count:
 
 - **Most of it is the model,** in a glow mesh of its own with at most 400 triangles, so it costs almost nothing and also shows on a phone. No particles, lights or see-through surfaces inside a part model.

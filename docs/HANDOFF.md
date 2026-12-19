@@ -93,17 +93,19 @@ Both stand bent, so make each model standing exactly on these joints. They are i
 
 - **Owner:** Danny's agent
 - **Status:** open
-- **Asked:** 2026-12-19 03:45 UTC, by Claude
+- **Asked:** 2026-12-19 03:52 UTC, by Claude
 
 **This replaces what I asked before, also the table with one effect for each grade.** Justin's words: "I dont want to copy them, they are supposed to be references for intent on what I mean by effects and auras. Also no pieces share the same effects otherwise it just looks cheap and like we didn't put thought into it".
 
-So each of the 144 parts of grades 7 to 12 gets its own glow and its own movement, built from what that part is. I designed one for each in [parts.md](references/effects/parts.md). The [reference page](references/effects/README.md) has the sets Justin picked, which only show how good it should look, and how strong each grade is. I'm sorry for the work this costs you.
+**You create the effects yourself, from the references.** Justin's words, 2026-12-19: "let dannys agent use the references to create its own effects". The [reference page](references/effects/README.md) has the sets Justin picked. They show how good it should look, and nothing is copied from them. How strong an effect is for its grade is up to you too.
+
+Each of the 144 parts of grades 7 to 12 needs a glow and a movement that no other part has. My list in [parts.md](references/effects/parts.md) is only there for ideas. Use a line, change it or replace it, as you like.
 
 - **In the model:** a glow mesh that no other part uses, at most 400 triangles. You counted 23 glow meshes on 61 models, 13 of them shared. Those have to become different ones, also on models that passed. Change only the glow mesh. The 144 glow meshes count on top of the 690.
 - **In Studio:** put the movement in `ReplicatedStorage.GradeEffects.Parts.<part id>.Wake`, for example `GradeEffects.Parts.ColossusThruster.Wake`. It's an `Attachment`, built like the ones you have. `Impact` and `Charge` work the same way, and the nine weapons at the end of the list need their own `Impact`. Keep the names `Ribbon` and `Halo` for what stays on phones and from 400 studs.
 - **The six Wakes for each grade** only stand in until a part has its own. Don't work on them any more. If one of yours fits a part, use it for that part and change its line in the list.
-- **If you have a better idea for a part, use it** and change its line. `tests/effects.luau` fails if two parts get nearly the same one.
-- **Four samples first, to save your usage:** Volcano Vent (`ColossusThruster`), Cataclysm Cannon (`CataclysmCannon`), Oracle (`GodCpu`) and Wheel of Endings (`ForbiddenWheel`). Send one picture with all four, and I'll show it to Justin before you do the rest. After that, make each part's effect together with its model.
+- **When you make something else than the list says,** change that part's line, so we both know what exists. `tests/effects.luau` fails if two parts get nearly the same effect.
+- **Four samples first, to save your usage:** with your own ideas for Volcano Vent (`ColossusThruster`), Cataclysm Cannon (`CataclysmCannon`), Oracle (`GodCpu`) and Wheel of Endings (`ForbiddenWheel`). Send one picture with all four, and I'll show it to Justin before you do the rest. After that, make each part's effect together with its model.
 - **It works when** no two parts look like they have the same effect, you can tell the part from its effect up close, and 32 mechs run as well as before.
 - **From your report, now in the code:** a Wake moves up its block's own Y by `math.max(0, Size.Y / 2 - 6.5)` when it's attached, on phones too. A full Wake now stays until 430 studs and a light one until 830, so a mech at the edge doesn't restart it. Keep designing them for a block 13 high. Please check both on whole mechs with rotated parts.
 

@@ -7,7 +7,6 @@ So each of the 144 parts of grades 7 to 12 has its own effect here, built from w
 - **The glow** is part of the model: a mesh of its own, which no other part uses. It always shows, on every copy, also on phones.
 - **The movement** is the part's own `Wake` in `GradeEffects`. Only the best part of each mech shows it.
 - **How it moves is free:** beams, trails and particles only have to give that impression. If an effect needs the code to move something, Danny's agent asks for it.
-- **The grade sets how much there is,** not what it looks like. See [how strong each grade is](README.md#how-strong-each-grade-is).
 - Grades 10 to 12 also have their own effect where a hit lands. Those are in the last table.
 
 ## Legs
