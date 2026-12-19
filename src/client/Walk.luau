@@ -557,7 +557,9 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 		pose(block, joint, shift, turnTo * (bounced * hip - hip), heading, up, pole, edge, effort * roll, pace.yaw)
 
 		local raised = edge > OFF_GROUND * length
-		if pace.raised[block] and not raised and not root.Anchored and sole.Y < lowest + FOOT_ROOM then
+		-- Feet that come down because the mech starts to skate only roll on. A landing after a jump still counts.
+		local lands = pace.raised[block] and not raised and (not skating or landing > 0)
+		if lands and not root.Anchored and sole.Y < lowest + FOOT_ROOM then
 			local force = math.max(effort, landing)
 			local where = block.CFrame * (soleRest + shift)
 			-- The body drops onto the foot and leans toward it. Two feet that land together count once.

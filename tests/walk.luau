@@ -680,6 +680,22 @@ for name, way in skateWays do
 	skating = true
 end
 skating = false
+-- A mech that starts to skate in the middle of a step doesn't stomp, but one that lands from a jump still does.
+for frames = 120, 150, 3 do
+	local switcher, body, switchLegs = mechWith(3)
+	run(switcher, body, switchLegs, frames * FRAME, Vector3.new(0, 0, -38), 0)
+	skating = true
+	table.clear(stomps)
+	run(switcher, body, switchLegs, 1, Vector3.new(0, 0, -38), 0)
+	assert(#stomps == 0, `It stomped while it started to skate after {frames} frames`)
+	grounded = false
+	run(switcher, body, switchLegs, 0.5, Vector3.new(0, -60, -38), 0)
+	grounded = true
+	body.CFrame = CFrame.new(0, HEIGHT + CLEARANCE, 0)
+	run(switcher, body, switchLegs, 1, Vector3.new(0, 0, -38), 0)
+	assert(#stomps >= 1, "Landing on skates from a jump should stomp")
+	skating = false
+end
 
 -- A wheel turns around its own axle, whichever way it was put on, and only as far as the mech went across that axle.
 -- `turned` is how far it was turned on its mount, in degrees. The last number is how far it rolls for each stud the
