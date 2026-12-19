@@ -34,4 +34,24 @@ for seed = 1, 500 do
 	last = ids
 end
 assert(changes > 490, "The stock barely changes")
+-- Robux deals: five different ones, the same on every server, and all there are when there are fewer.
+local all = {}
+for number = 1, 12 do
+	table.insert(all, { id = `Part{number}`, product = number, normal = 100 + number })
+end
+local picks: { [string]: boolean } = {}
+for seed = 1, 200 do
+	local deals = BlackMarket.pickDeals(all, rolls(seed))
+	local again = BlackMarket.pickDeals(all, rolls(seed))
+	local seen: { [string]: boolean } = {}
+	assert(#deals == BlackMarket.ROBUX_DEALS and #all == 12)
+	for index, deal in deals do
+		assert(not seen[deal.id] and again[index].id == deal.id, "A deal is there twice, or differs between servers")
+		seen[deal.id], picks[deal.id] = true, true
+	end
+end
+for _, deal in all do
+	assert(picks[deal.id], `{deal.id} never comes up`)
+end
+assert(#BlackMarket.pickDeals({ all[1], all[2] }, rolls(1)) == 2 and #BlackMarket.pickDeals({}, rolls(1)) == 0)
 print("ok: five different real discounts, the same on every server")

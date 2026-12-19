@@ -5,11 +5,24 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Products = require(ReplicatedStorage.Shared.Products)
 local Docks = require(script.Parent.Parent.Docks)
+local MarketStock = require(script.Parent.Parent.MarketStock)
+local PlayerData = require(script.Parent.Parent.PlayerData)
 local RandomItemPolicy = require(script.Parent.Parent.RandomItemPolicy)
 
 local RobuxShop = {}
 
 local SHORTEST_GAP = 1
+
+-- Whether a deal is in the Black Market today and the player hasn't bought it yet.
+local function isOnSale(player: Player, product: number): boolean
+	local stock = MarketStock.today()
+	for _, deal in stock.deals do
+		if deal.product == product then
+			return not PlayerData.boughtOffers(player, stock.day)[deal.id]
+		end
+	end
+	return false
+end
 
 function RobuxShop.start()
 	local buy = Instance.new("RemoteFunction")
@@ -31,6 +44,9 @@ function RobuxShop.start()
 			return false
 		end
 		if product.kind == "Crate" and not RandomItemPolicy.allows(player) then
+			return false
+		end
+		if product.deal and not isOnSale(player, id) then
 			return false
 		end
 		local ok, problem = pcall(function()

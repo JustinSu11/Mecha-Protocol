@@ -298,7 +298,7 @@ end
 -- Gives the player what they bought with Robux, once for each purchase. Call `store` after it.
 function PlayerData.addPurchase(player: Player, purchase: string, product: Products.Product)
 	local save = saves[player]
-	if save and Purchases.add(save, purchase, product) then
+	if save and Purchases.add(save, purchase, product, os.time() // BlackMarket.DAY) then
 		publish(player, save)
 		-- The shop looks again at what the player has when this changes.
 		local before = player:GetAttribute("Purchases")

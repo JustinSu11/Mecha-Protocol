@@ -2,8 +2,9 @@
 -- What each Robux product gives. The prices are only on Roblox's side, in the Creator Dashboard.
 local Products = {}
 
--- `id` is a crate or a part, and `count` is how many of it the player gets.
-export type Product = { kind: "Crate" | "Part", id: string, count: number }
+-- `id` is a crate or a part, and `count` is how many of it the player gets. A `deal` is the cheaper product of a part.
+-- It is only sold while the part is in the Black Market.
+export type Product = { kind: "Crate" | "Part", id: string, count: number, deal: boolean? }
 
 -- Maps the product IDs from the Creator Dashboard to what they give. Never remove or change a product that was sold:
 -- a purchase can still arrive weeks later, when the player comes back.
@@ -21,7 +22,7 @@ export type Offer = { product: number, count: number }
 function Products.offers(kind: "Crate" | "Part", id: string): { Offer }
 	local offers: { Offer } = {}
 	for product, gives in Products.list do
-		if gives.kind == kind and gives.id == id then
+		if gives.kind == kind and gives.id == id and not gives.deal then
 			table.insert(offers, { product = product, count = gives.count })
 		end
 	end
@@ -29,6 +30,24 @@ function Products.offers(kind: "Crate" | "Part", id: string): { Offer }
 		return a.count < b.count
 	end)
 	return offers
+end
+
+-- A part the Black Market can sell: its cheaper product, and the one with its normal price.
+export type Deal = { id: string, product: number, normal: number }
+
+-- Every part with both products, in the same order on every server.
+function Products.deals(): { Deal }
+	local deals: { Deal } = {}
+	for product, gives in Products.list do
+		local normal = if gives.deal then Products.offers("Part", gives.id)[1] else nil
+		if normal then
+			table.insert(deals, { id = gives.id, product = product, normal = normal.product })
+		end
+	end
+	table.sort(deals, function(a: Deal, b: Deal)
+		return a.product < b.product
+	end)
+	return deals
 end
 
 return Products

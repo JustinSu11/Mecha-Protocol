@@ -17,6 +17,9 @@ for id, product in Products.list do
 		local part = Parts.list[product.id]
 		assert(part and part.grade >= 7, `Product {id} isn't a part that costs Robux`)
 		assert(part.grade <= Products.HIGHEST_PART_GRADE, `Product {id} sells a part that only comes from crates`)
+		if product.deal then
+			assert(count == 1 and #Products.offers("Part", product.id) > 0, `Deal {id} has no normal product`)
+		end
 	end
 end
 
@@ -28,6 +31,13 @@ local offers = Products.offers("Crate", "Kingpin")
 assert(#offers >= 2 and offers[1].count == 1 and offers[#offers].count == 10)
 assert(#Products.offers("Part", "Kingpin") == 0)
 
+-- A deal needs the normal product of its part, and the Parts tab never sells the deal.
+Products.list[904] = { kind = "Part", id = "ExtinctionCannon", count = 1, deal = true }
+Products.list[905] = { kind = "Part", id = "ExtinctionLeg", count = 1, deal = true }
+local deals = Products.deals()
+assert(#deals == 1 and deals[1].product == 904 and deals[1].normal == 903)
+assert(#Products.offers("Part", "ExtinctionCannon") == 1 and #Products.offers("Part", "ExtinctionLeg") == 0)
+
 local function newSave()
 	local _, record = SaveRecord.open(nil, "A", 1000)
 	assert(record)
@@ -37,12 +47,21 @@ end
 -- The same purchase counts once, and two purchases of the same thing count twice.
 local save = newSave()
 local crates = { kind = "Crate" :: "Crate", id = "Kingpin", count = 5 }
-assert(Purchases.add(save, "one", crates) and not Purchases.add(save, "one", crates))
+local DAY = 20000
+assert(Purchases.add(save, "one", crates, DAY) and not Purchases.add(save, "one", crates, DAY))
 assert(save.crates.Kingpin == 5, "A purchase was handed out twice")
-assert(Purchases.add(save, "two", crates) and save.crates.Kingpin == 10)
-assert(Purchases.add(save, "three", { kind = "Part", id = "GodCannon", count = 1 }) and save.owned.GodCannon == 1)
+assert(Purchases.add(save, "two", crates, DAY) and save.crates.Kingpin == 10)
+local cannon = { kind = "Part" :: "Part", id = "ExtinctionCannon", count = 1 }
+assert(Purchases.add(save, "three", cannon, DAY) and save.owned.ExtinctionCannon == 1)
+-- Only a deal counts as bought from the Black Market, next to what was bought there with Scrap that day.
+save.market = { day = DAY, bought = { JunkLeg = 1 } }
+assert(Purchases.add(save, "four", cannon, DAY) and not save.market.bought.ExtinctionCannon)
+assert(Purchases.add(save, "five", Products.list[904], DAY) and save.owned.ExtinctionCannon == 3)
+assert(save.market.bought.ExtinctionCannon == 1 and save.market.bought.JunkLeg == 1)
+assert(Purchases.add(save, "six", Products.list[904], DAY + 1))
+assert(save.market.day == DAY + 1 and not save.market.bought.JunkLeg)
 for number = 1, 200 do
-	Purchases.add(save, `more {number}`, crates)
+	Purchases.add(save, `more {number}`, crates, DAY)
 end
 assert(#save.receipts == SaveRecord.MOST_RECEIPTS and save.receipts[#save.receipts] == "more 200")
 
