@@ -29,11 +29,17 @@ assert(BotPlan.shown(1, 3, 1, 4) == 4 and BotPlan.shown(0, 0, 3, 4) == 3 and Bot
 
 -- A bot makes room for a mech that heads for its door, not for one that passes by, leaves or stands still.
 local WIDTH = 120
-assert(BotPlan.isComing(0, 400, 0, -60, WIDTH) and BotPlan.isComing(-200, 400, 50, -60, WIDTH))
-assert(BotPlan.isComing(10, 120, 0, -30, WIDTH), "It is already in the door")
-assert(not BotPlan.isComing(0, 400, 60, -20, WIDTH) and not BotPlan.isComing(0, 400, 60, -60, WIDTH))
-assert(not BotPlan.isComing(0, 100, 0, 60, WIDTH) and not BotPlan.isComing(0, 0, 0, 0, WIDTH))
-assert(not BotPlan.isComing(0, 900, 0, -60, WIDTH), "Too far away to tell")
+assert(BotPlan.isComing(0, 400, 0, -60, WIDTH, WIDTH) and BotPlan.isComing(-200, 400, 50, -60, WIDTH, WIDTH))
+assert(BotPlan.isComing(10, 120, 0, -30, WIDTH, WIDTH), "It is already in the door")
+assert(not BotPlan.isComing(0, 400, 60, -20, WIDTH, WIDTH) and not BotPlan.isComing(0, 400, 60, -60, WIDTH, WIDTH))
+assert(not BotPlan.isComing(0, 100, 0, 60, WIDTH, WIDTH) and not BotPlan.isComing(0, 0, 0, 0, WIDTH, WIDTH))
+assert(not BotPlan.isComing(0, 900, 0, -60, WIDTH, WIDTH), "Too far away to tell")
+assert(not BotPlan.isComing(-125, 210, 57, -19, WIDTH, WIDTH), "It crosses the door and drives past the platform")
+
+-- A bot only goes out of the door if it is gone before the player gets there.
+assert(BotPlan.canLeave(0, 0, 60, true, 700, 60) and not BotPlan.canLeave(0, 0, 60, true, 371, 60))
+assert(not BotPlan.canLeave(0, 0, 45, true, 600, 60), "A slow bot needs longer")
+assert(BotPlan.canLeave(110, 168, 45, false, 260, 60) and BotPlan.canLeave(0, 100, 45, false, 60, 60))
 
 -- Names differ within a match, fit Roblox's length, and have the space that no username can have.
 local taken: { [string]: boolean } = {}

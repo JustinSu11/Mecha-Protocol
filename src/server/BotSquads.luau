@@ -19,11 +19,12 @@ local BotSquads = {}
 
 export type Bot = { squad: number, name: string }
 -- `size` is how many bots share a squad, and `spacing` how far apart they stand. `claims` says which airlocks players
--- hold, and `piloted` are the mechs they drive.
+-- hold, `piloted` are the mechs they drive, and `homes` is where the docks of players are.
 export type Hangar = {
 	airlocks: { Model },
 	claims: { [Model]: number },
 	piloted: { Model },
+	homes: { Vector3 },
 	size: number,
 	spacing: number,
 }
@@ -35,13 +36,16 @@ type Member = {
 	-- When it leaves its dock, or nothing once it has.
 	leaveAt: number?,
 }
-type Squad = { number: number, airlock: Model, members: { Member } }
+-- `exit` is an airlock that the squad gave up but isn't out of yet. It keeps that one until then.
+type Squad = { number: number, airlock: Model, exit: Model?, members: { Member } }
 
 -- Squads of players count up from 1, so these never meet.
 local FIRST_SQUAD = 1000
 -- Seconds between two squads that show up, and how long a mech stands in its dock first. Starting values.
 local COME_AFTER_MIN, COME_AFTER_MAX = 1, 4
 local DOCKED_MIN, DOCKED_MAX = 2, 5
+-- The room around the way into an airlock that has to be clear, in studs.
+local LANE_MARGIN = 20
 
 local random = Random.new()
 -- The squads in the hangar, before a match.
@@ -62,15 +66,15 @@ local function platformOf(airlock: Model): BasePart
 end
 
 -- Where a squadmate stands in an airlock.
-local function spotIn(squad: Squad, lane: number, hangar: Hangar): CFrame
-	local platform = platformOf(squad.airlock)
+local function spotIn(airlock: Model, lane: number, hangar: Hangar): CFrame
+	local platform = platformOf(airlock)
 	local across = (lane - (hangar.size + 1) / 2) * hangar.spacing
 	return platform.CFrame * CFrame.new(across, platform.Size.Y / 2, 0)
 end
 
 -- In front of the door of the airlock, where nothing is in the way to the next one.
-local function outside(squad: Squad, lane: number, hangar: Hangar): Vector3
-	return (spotIn(squad, lane, hangar) * CFrame.new(0, 0, BotPlan.DOOR)).Position
+local function outside(airlock: Model, lane: number, hangar: Hangar): Vector3
+	return (spotIn(airlock, lane, hangar) * CFrame.new(0, 0, BotPlan.DOOR)).Position
 end
 
 -- Whether a mech still has to come out of the door.
@@ -80,34 +84,78 @@ local function isInside(airlock: Model, mech: Model): boolean
 	return math.abs(at.X) < platform.Size.X / 2 and at.Z > -platform.Size.Z / 2 and at.Z < BotPlan.DOOR - 15
 end
 
--- Whether a player drives toward an airlock right now.
-local function isWanted(airlock: Model, hangar: Hangar): boolean
+local function speedOf(mech: Model): number
+	local speed = mech:GetAttribute("Speed")
+	return if typeof(speed) == "number" then math.max(speed, 1) else 1
+end
+
+-- Whether a mech is still in the way of one that drives into this airlock.
+local function isInLane(airlock: Model, mech: Model): boolean
 	local platform = platformOf(airlock)
+	local at = platform.CFrame:PointToObjectSpace(mech:GetPivot().Position)
+	return math.abs(at.X) < platform.Size.X / 2 + LANE_MARGIN and at.Z < BotPlan.DOOR + LANE_MARGIN
+end
+
+-- The players' mechs that drive toward an airlock right now.
+local function visitors(airlock: Model, hangar: Hangar): { Model }
+	local platform = platformOf(airlock)
+	local found: { Model } = {}
 	for _, mech in hangar.piloted do
 		local root = mech.PrimaryPart
 		if root then
 			local at = platform.CFrame:PointToObjectSpace(root.Position)
 			local speed = platform.CFrame:VectorToObjectSpace(root.AssemblyLinearVelocity)
-			if BotPlan.isComing(at.X, at.Z, speed.X, speed.Z, platform.Size.X) then
-				return true
+			if BotPlan.isComing(at.X, at.Z, speed.X, speed.Z, platform.Size.X, platform.Size.Z) then
+				table.insert(found, mech)
 			end
+		end
+	end
+	return found
+end
+
+-- Whether a mech in an airlock would run into one of its visitors in the door.
+local function isTrapped(airlock: Model, mech: Model, coming: { Model }): boolean
+	local frame, root = platformOf(airlock).CFrame, mech.PrimaryPart
+	local at = frame:PointToObjectSpace(mech:GetPivot().Position)
+	local isParked = root ~= nil and root.Anchored
+	for _, visitor in coming do
+		local from = frame:PointToObjectSpace(visitor:GetPivot().Position).Z
+		if not BotPlan.canLeave(at.X, at.Z, speedOf(mech), isParked, from, speedOf(visitor)) then
+			return true
 		end
 	end
 	return false
 end
 
+-- Whether an airlock is right in front of a player's dock. That is where they go first.
+local function isAtHome(airlock: Model, hangar: Hangar): boolean
+	for _, home in hangar.homes do
+		if (platformOf(airlock).Position - home).Magnitude < BotPlan.AT_HOME then
+			return true
+		end
+	end
+	return false
+end
+
+-- The nearest free airlock. One in front of a player's dock only if there is no other.
 local function nearestAirlock(from: Vector3, hangar: Hangar): Model?
 	local held: { [Model]: boolean } = {}
 	for _, squad in squads do
 		held[squad.airlock] = true
+		if squad.exit then
+			held[squad.exit] = true
+		end
 	end
 	local best: Model? = nil
-	local least = math.huge
+	local least, bestAtHome = math.huge, true
 	for _, airlock in hangar.airlocks do
-		local distance = (platformOf(airlock).Position - from).Magnitude
-		local isFree = not held[airlock] and not hangar.claims[airlock]
-		if isFree and distance < least and not isWanted(airlock, hangar) then
-			best, least = airlock, distance
+		if held[airlock] or hangar.claims[airlock] then
+			continue
+		end
+		local distance, atHome = (platformOf(airlock).Position - from).Magnitude, isAtHome(airlock, hangar)
+		local isBetter = if atHome == bestAtHome then distance < least else bestAtHome
+		if isBetter and #visitors(airlock, hangar) == 0 then
+			best, least, bestAtHome = airlock, distance, atHome
 		end
 	end
 	return best
@@ -168,14 +216,14 @@ local function add(hangar: Hangar, now: number?)
 		return
 	end
 	lastNumber += 1
-	local squad: Squad = { number = lastNumber, airlock = airlock, members = {} }
+	local squad: Squad = { number = lastNumber, airlock = airlock, exit = nil, members = {} }
 	for lane = 1, hangar.size do
 		local build = BotBuilds.list[random:NextInteger(1, #BotBuilds.list)]
 		local coat = BotBuilds.COATS[random:NextInteger(1, #BotBuilds.COATS)]
 		local painted = BotBuilds.painted(build, coat)
 		local loan = loans[lane]
 		local walks = loan ~= nil and now ~= nil
-		local ground = if loan and now then loan.ground else spotIn(squad, lane, hangar)
+		local ground = if loan and now then loan.ground else spotIn(airlock, lane, hangar)
 		local mech = MechAssembly.create(painted, ground)
 		local root = mech.PrimaryPart
 		assert(root, "The mech has no root")
@@ -205,36 +253,72 @@ local function add(hangar: Hangar, now: number?)
 	table.insert(squads, squad)
 end
 
--- Sends a squad to another airlock when a player comes for theirs, while there is still room to get out. If a player
--- already stands in the door or no other airlock is free, the squad leaves, and another one comes out of the docks.
+-- Whether a squad can't get out of an airlock anymore, because a player is in the door or will be there first.
+local function isShutIn(squad: Squad, airlock: Model, hangar: Hangar): boolean
+	local coming = visitors(airlock, hangar)
+	for _, member in squad.members do
+		local mech = member.mech
+		if member.leaveAt then
+			continue
+		elseif hangar.claims[airlock] and isInside(airlock, mech) then
+			return true
+		elseif isInLane(airlock, mech) and isTrapped(airlock, mech, coming) then
+			return true
+		end
+	end
+	return false
+end
+
+local function hasLeft(squad: Squad, airlock: Model): boolean
+	for _, member in squad.members do
+		if isInLane(airlock, member.mech) then
+			return false
+		end
+	end
+	return true
+end
+
+-- Sends a squad to another airlock when a player comes for theirs, while there is still room to get out. If the two
+-- would meet in the door, the squad leaves the game before that, and another one comes out of the docks.
 local function makeRoom(hangar: Hangar)
 	for _, squad in table.clone(squads) do
-		local old = squad.airlock
-		local isClaimed = hangar.claims[old] ~= nil
-		if not isClaimed and not isWanted(old, hangar) then
+		local exit, old = squad.exit, squad.airlock
+		if exit and hasLeft(squad, exit) then
+			squad.exit, exit = nil, nil
+		end
+		if (exit and isShutIn(squad, exit, hangar)) or isShutIn(squad, old, hangar) then
+			disband(squad)
+			continue
+		elseif not hangar.claims[old] and #visitors(old, hangar) == 0 then
 			continue
 		end
 		local exits: { [number]: Vector3 } = {}
 		for lane, member in squad.members do
-			if not member.leaveAt and isInside(old, member.mech) then
-				exits[lane] = outside(squad, lane, hangar)
+			if not member.leaveAt then
+				if exit and isInside(exit, member.mech) then
+					exits[lane] = outside(exit, lane, hangar)
+				elseif isInside(old, member.mech) then
+					exits[lane] = outside(old, lane, hangar)
+				end
 			end
 		end
 		local other = nearestAirlock(platformOf(old).Position, hangar)
-		if isClaimed and (not other or next(exits) ~= nil) then
-			disband(squad)
-			continue
-		elseif not other then
+		if not other then
+			-- Nowhere to go. With time left, the player may still turn away.
+			if hangar.claims[old] then
+				disband(squad)
+			end
 			continue
 		end
 		squad.airlock = other
+		squad.exit = exit or old
 		for lane, member in squad.members do
 			if not member.leaveAt then
-				local via = { outside(squad, lane, hangar) }
+				local via = { outside(other, lane, hangar) }
 				if exits[lane] then
 					table.insert(via, 1, exits[lane])
 				end
-				BotWalk.start(member.mech, spotIn(squad, lane, hangar) * member.lift, via)
+				BotWalk.start(member.mech, spotIn(other, lane, hangar) * member.lift, via)
 			end
 		end
 	end
@@ -262,7 +346,7 @@ function BotSquads.gather(wanted: number, hangar: Hangar, now: number)
 		for lane, member in squad.members do
 			if member.leaveAt and now >= member.leaveAt then
 				member.leaveAt = nil
-				BotWalk.start(member.mech, spotIn(squad, lane, hangar) * member.lift)
+				BotWalk.start(member.mech, spotIn(squad.airlock, lane, hangar) * member.lift)
 			end
 		end
 	end
@@ -299,7 +383,7 @@ function BotSquads.board(count: number, hangar: Hangar): { { airlock: Model, mec
 			local mech = member.mech
 			BotWalk.stop(mech)
 			if not ArenaLaunch.isAboard(squad.airlock, mech) then
-				mech:PivotTo(spotIn(squad, lane, hangar) * member.lift)
+				mech:PivotTo(spotIn(squad.airlock, lane, hangar) * member.lift)
 			end
 			mech:SetAttribute("InMatch", true)
 			fighting[mech] = { squad = squad.number, name = member.name }

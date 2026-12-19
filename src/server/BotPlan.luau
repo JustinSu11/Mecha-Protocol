@@ -68,16 +68,46 @@ end
 -- How far the door of an airlock is from the middle of its platform, in studs, with room for a mech to turn.
 BotPlan.DOOR = 168
 -- A mech that is this many seconds from the door, and faster than this many studs a second, is on its way in.
-local COMING_SECONDS, COMING_SPEED = 6, 10
+local COMING_SECONDS, COMING_SPEED = 8, 10
+-- How long a parked mech takes to set off, in seconds. Then how much longer its way out is than a straight line, because
+-- it slows down at the door and has to step aside, in studs. A mech that comes in meets it this far in front of the door.
+local SET_OFF, STEP_ASIDE, MEETS_AT = 0.3, 120, 60
+-- A dock closer to an airlock than this, in studs, has its player right in front of it.
+BotPlan.AT_HOME = 450
 
 -- Whether a mech is heading for an airlock. Everything is counted from the middle of its platform: `x` to the side and
--- `z` toward the hangar. `width` is how wide the platform is.
-function BotPlan.isComing(x: number, z: number, speedX: number, speedZ: number, width: number): boolean
+-- `z` toward the hangar. `width` and `depth` are the size of the platform.
+function BotPlan.isComing(x: number, z: number, speedX: number, speedZ: number, width: number, depth: number): boolean
 	if z < 0 or speedZ > -COMING_SPEED then
 		return false
 	end
 	local seconds = math.max((z - BotPlan.DOOR) / -speedZ, 0)
-	return seconds <= COMING_SECONDS and math.abs(x + speedX * seconds) <= width / 2
+	if seconds > COMING_SECONDS or math.abs(x + speedX * seconds) > width / 2 then
+		return false
+	end
+	-- One that drives past at a slant crosses the door, and is far off to the side by the time it would be inside. Pilots
+	-- still steer on the way in, so this leaves half a platform on both sides.
+	local inside = math.max((z - depth / 2) / -speedZ, 0)
+	return math.abs(x + speedX * inside) <= width
+end
+
+-- Whether a bot at `x` and `z` gets out of the door and aside before a mech that comes in from `otherZ` is there. The
+-- speeds are the fastest each of them goes, in studs a second.
+function BotPlan.canLeave(
+	x: number,
+	z: number,
+	speed: number,
+	isParked: boolean,
+	otherZ: number,
+	otherSpeed: number
+): boolean
+	if otherZ < z then
+		-- They are past each other.
+		return true
+	end
+	local way = math.max(BotPlan.DOOR - z, 0) + math.max(STEP_ASIDE - math.abs(x), 0)
+	local needs = (if isParked then SET_OFF else 0) + way / speed
+	return needs <= (otherZ - BotPlan.DOOR - MEETS_AT) / otherSpeed
 end
 
 -- A name that isn't in `taken` yet. `roll` goes from 0 up to but not including 1.
