@@ -95,6 +95,9 @@ function PartInfo.lines(id: string): { string }
 		if gun.seek then
 			table.insert(lines, `Turns onto a mech up to {show(gun.seek)} degrees off the aim`)
 		end
+		if gun.fly then
+			table.insert(lines, `Flies after its mech at {show(gun.fly)} studs/s. Cover stops it`)
+		end
 		if gun.flak then
 			table.insert(lines, `Bursts over {show(gun.flak)} studs near a mech that is off the ground`)
 			table.insert(lines, `Deals {show(Flak.GROUND_SHARE * 100)}% to a mech on the ground`)

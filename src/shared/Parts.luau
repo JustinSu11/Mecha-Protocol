@@ -16,6 +16,7 @@ export type Kind = "Cpu" | "Structure" | "Movement" | "Joint" | "Arm" | "Weapon"
 -- With a `splash`, a shot also damages every part within that many studs of where it lands.
 -- With `flak`, it bursts over that many studs as soon as it comes that close to a mech that is off the ground.
 -- With `seek`, a shot that would miss turns onto the enemy mech nearest to the aim, up to that many degrees off it.
+-- With `fly`, the shot is a missile that takes time to get there, at that many studs a second, and chases its mech.
 -- With `mend`, it harms nothing: `damage` is the health it gives back to the squadmate it hits.
 -- With a `lob`, it comes down on the aimed spot from above, that many seconds after it was fired.
 export type Gun = {
@@ -30,6 +31,7 @@ export type Gun = {
 	lob: number?,
 	flak: number?,
 	seek: number?,
+	fly: number?,
 	mend: boolean?,
 }
 -- What a part does when its pilot presses the ability key. `wait` is the seconds until it works again, and `far` how
@@ -430,7 +432,7 @@ local list: { [string]: Part } = {
 		health = 180,
 		weight = 25,
 		size = { 16, 14, 24 },
-		gun = { damage = 140, cooldown = 2.5, range = 2200, charge = 1.5, seek = 12 },
+		gun = { damage = 140, cooldown = 2.5, range = 2200, charge = 1.5, seek = 12, fly = 700 },
 		mount = "Left",
 		snaps = {},
 	},

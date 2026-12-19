@@ -12,6 +12,7 @@ local Detail = require(Shared:WaitForChild("Detail"))
 local Footprint = require(Shared:WaitForChild("Footprint"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local Missiles = require(script.Parent:WaitForChild("Missiles"))
 local Shells = require(script.Parent:WaitForChild("Shells"))
 local Stomp = require(script.Parent:WaitForChild("Stomp"))
 local WakeMotion = require(script.Parent:WaitForChild("WakeMotion"))
@@ -513,6 +514,9 @@ function GradeEffects.start()
 			watchGun(block)
 		end
 	end
+	Missiles.listen(function(shot)
+		showImpact(folder, shot)
+	end)
 	Stomp.listen(function(block, sole)
 		showStep(folder, block, sole)
 	end)
@@ -543,7 +547,11 @@ function GradeEffects.start()
 		if shown:IsA("UnreliableRemoteEvent") then
 			shown.OnClientEvent:Connect(function(shots: { Barrel.Shot })
 				for _, shot in shots do
-					if shot.lands then
+					local part = shot.gun and Parts.list[shot.gun.Name]
+					if part and part.gun and part.gun.fly then
+						-- It shows its hit when it gets there.
+						continue
+					elseif shot.lands then
 						task.delay(shot.lands, showImpact, folder, shot)
 					else
 						showImpact(folder, shot)

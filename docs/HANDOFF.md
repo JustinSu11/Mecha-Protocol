@@ -297,8 +297,8 @@ It works when your next model batch says how many triangles the model had before
 - **Size:** 16 wide, 14 high, 24 deep. It mounts on its left side like a cannon, and the tubes open to its front. The IDs are the grade name and `Missile`, such as `JunkMissile`.
 - **Job to show:** a box of launch tubes. The roster says what shows each style. The look is yours.
 - **Limits:** the mesh limits under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
-- **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Missiles. The shot arrives at once and shows as a tracer. A missile that flies isn't built. If you want one, the tracer's `from` and `to` are where it would start and end.
-- **How we know it works:** in the mech test, hold the trigger with a `JunkMissile` for 1.5 seconds with the crosshair near a flying target. It fires once every 4 seconds and hits the target without the crosshair being on it. Letting go early fires nothing.
+- **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Missiles. Missiles fly now (2026-12-19 22:02 UTC): 700 studs a second, after the mech they locked, until they hit something. The code draws a glowing block with a streak. Put your own model at `GradeEffects.Missile`, or `GradeEffects.Parts.<part id>.Missile` for one part, with its nose to the front, anchored and without contacts. A trail inside it works. `Impact` plays where the missile hits. Tell me the file names you want for the model check.
+- **How we know it works:** in the mech test, hold the trigger with a `JunkMissile` for 1.5 seconds with the crosshair near a flying target. It fires once every 4 seconds, and the missile flies to the target without the crosshair being on it. Letting go early fires nothing. Then let the target walk behind a wreck, and blink away right before a hit: both should shake the missile off. Compare two clients: the drawn missile and the damage should arrive together.
 
 ### D60. Make the flak guns
 
@@ -696,7 +696,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 2. My half of the part models, from D70: the shared kit, one trial railgun for you to judge, then batches of one type.
 3. What you report and ask for next. Everything from your last reports is in the code.
 4. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. Bots fill Rookie matches now. Their pilots stand in the rigs, and they walk to their airlocks. The first fight is in the code and waits for your test in D68.
-5. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles, seeker and repair beam are in the code, and so are the ability key with blink and EMP. That is the whole roster. Next are what your tests of D56 to D65 find, and what the roster table calls not built: missiles that fly. Each type gets its own model request.
+5. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles, seeker and repair beam are in the code, and so are the ability key with blink and EMP. That is the whole roster. Next is what your tests of D56 to D65 find. Each type gets its own model request.
 6. The rest of what Robux buys: the reroll upgrade, boosters and paid-only parts. The two crates, parts of grade 7 to 10 and Black Market deals are in the code, but nothing can be bought until J4 is done. The rest of the design doc's "left for later" list is in the code.
 
 The four styles and 16 passives of the [part roster](DESIGN.md#the-part-roster) are in the code and passed your tests. The optional `Lens` effect isn't built.
