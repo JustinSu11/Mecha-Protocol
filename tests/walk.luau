@@ -7,7 +7,7 @@ local LegSkin = require("../src/shared/LegSkin")
 local Parts = require("../src/shared/Parts")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
-type Stomp = { position: any, force: number }
+type Stomp = { position: any, force: number, block: any }
 
 local grounded, skating = true, false
 local stomps: { Stomp } = {}
@@ -31,8 +31,8 @@ local modules: { [string]: any } = {
 		end,
 	},
 	Stomp = {
-		land = function(position, force: number)
-			table.insert(stomps, { position = position, force = force })
+		land = function(position, force: number, block)
+			table.insert(stomps, { position = position, force = force, block = block })
 		end,
 	},
 }
@@ -309,6 +309,7 @@ for _, stomp in stomps do
 		math.abs(stomp.force - 1) < 0.01 and math.abs(stomp.position.Y - CLEARANCE) < 0.01,
 		"A step lands on the ground"
 	)
+	assert(stomp.block and stomp.block.Name == "JunkLeg", "A step doesn't say which leg made it")
 end
 
 -- Backward, sideways, turning on the spot and turning while walking: feet still stand where they land.
