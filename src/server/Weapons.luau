@@ -1,11 +1,13 @@
 --!strict
 -- Fires a mech's ranged weapons. The server picks what is hit; a player only says where they aim.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local Ability = require(ReplicatedStorage.Shared.Ability)
 local Aim = require(ReplicatedStorage.Shared.Aim)
 local Barrel = require(ReplicatedStorage.Shared.Barrel)
 local Charge = require(ReplicatedStorage.Shared.Charge)
 local Flak = require(ReplicatedStorage.Shared.Flak)
+local Homing = require(ReplicatedStorage.Shared.Homing)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local Passives = require(ReplicatedStorage.Shared.Passives)
 local Reload = require(ReplicatedStorage.Shared.Reload)
@@ -118,6 +120,20 @@ local function land(mech: Model, spot: Vector3, radius: number, damage: number)
 	local drop = Vector3.yAxis * Splash.DROP
 	local result = workspace:Raycast(spot + drop, -2 * drop, params)
 	burst(mech, if result then result.Position else spot, radius, damage)
+end
+
+-- Flies a missile until it hits something or is out of fuel. What it hits counts for the mech that fired it.
+local function chase(mech: Model, flight: Homing.Flight, damage: number, params: RaycastParams)
+	while true do
+		local isOver, hit = Homing.step(flight, RunService.Heartbeat:Wait(), params)
+		if isOver then
+			-- The mech may have been destroyed in the meantime.
+			if hit and mech.Parent then
+				MechHealth.hit(hit.Instance, damage, mech, "Shot")
+			end
+			return
+		end
+	end
 end
 
 local function readyAt(block: BasePart): number
@@ -254,11 +270,18 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 				hit = seek(mech, from, path, gun.seek, params) or hit
 			end
 			local to = if hit then hit.Position else muzzle + path
-			local mends: BasePart? = nil
+			local mends: BasePart?, chases: BasePart? = nil, nil
 			if gun.mend then
 				if hit and MechHealth.mend(hit.Instance, damage, mech) then
 					mends = hit.Instance
 				end
+			elseif gun.fly then
+				local other = hit and hit.Instance.Parent
+				if hit and other and other:IsA("Model") and table.find(MechHealth.enemiesOf(mech), other) then
+					chases = hit.Instance
+				end
+				local flight = Homing.launch(muzzle, to, path.Magnitude, gun.fly, chases)
+				task.spawn(chase, mech, flight, damage, params)
 			elseif gun.lob and gun.splash then
 				-- It flies over whatever is in the way, to the aimed spot or as far as it reaches.
 				to = from + path.Unit * math.min(path.Magnitude, (target - from).Magnitude)
@@ -276,7 +299,14 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 			elseif hit then
 				MechHealth.hit(hit.Instance, damage, mech, if gun.punch then "Punch" else "Shot")
 			end
-			table.insert(shots, { gun = block, from = muzzle, to = to, lands = gun.lob, mends = mends })
+			table.insert(shots, {
+				gun = block,
+				from = muzzle,
+				to = to,
+				lands = gun.lob,
+				mends = mends,
+				chases = chases,
+			})
 		end
 	end
 	if #shots > 0 then

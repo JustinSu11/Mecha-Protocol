@@ -8,6 +8,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Barrel = require(Shared:WaitForChild("Barrel"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local Menders = require(script.Parent:WaitForChild("Menders"))
+local Missiles = require(script.Parent:WaitForChild("Missiles"))
 local Shells = require(script.Parent:WaitForChild("Shells"))
 local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
 local Tracers = require(script.Parent:WaitForChild("Tracers"))
@@ -108,6 +109,7 @@ end
 function Trigger.start()
 	Shells.start()
 	Menders.start()
+	Missiles.start()
 	local shown = assert(ReplicatedStorage:WaitForChild("Shots", math.huge))
 	if shown:IsA("UnreliableRemoteEvent") then
 		shown.OnClientEvent:Connect(function(shots: { Barrel.Shot })
@@ -118,6 +120,8 @@ function Trigger.start()
 					Shells.show(shot, shot.lands)
 				elseif shot.gun and part and part.gun and part.gun.mend then
 					Menders.show(shot.gun, shot)
+				elseif shot.gun and part and part.gun and part.gun.fly then
+					Missiles.show(shot.gun, shot, part.gun.range, part.gun.fly)
 				elseif not Barrel.isPunch(shot.gun) then
 					table.insert(straight, shot)
 				end
