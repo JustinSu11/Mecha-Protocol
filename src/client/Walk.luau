@@ -358,6 +358,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	table.clear(angles)
 	table.clear(soles)
 	local longest, fastest, span, hips = 0, 0, 0, 0
+	local fanned = pace.step
 	for _, block in mech:GetChildren() do
 		local job = Parts.jobs[block.Name]
 		local isLeg = LegSkin.JOBS[job] == true
@@ -376,7 +377,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 			if rest and rest.fan > 0 then
 				-- Along the side of the mech that the leg is on.
 				local side = root.CFrame:VectorToObjectSpace(block.CFrame.LookVector)
-				fan = side * math.clamp(sole:Dot(side) * rest.fan, -MOST_FAN, MOST_FAN) * pace.step
+				fan = side * math.clamp(sole:Dot(side) * rest.fan, -MOST_FAN, MOST_FAN) * fanned
 				sole += fan
 			end
 			-- A turning mech carries each foot around its middle.
@@ -498,7 +499,9 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 		pace.fall = 0
 	end
 	local bouncing = pace.dip ~= 0 or pace.dipSpeed ~= 0 or pace.lean ~= Vector3.zero or pace.leanSpeed ~= Vector3.zero
-	pace.resting = not walking and pace.step == 0 and pace.air == 0 and grounded and not bouncing
+	-- Legs that were still fanned out in this frame need one more to get back to where they rest.
+	local still = not walking and pace.step == 0 and fanned == 0 and pace.air == 0
+	pace.resting = still and grounded and not bouncing
 end
 
 function Walk.start()
