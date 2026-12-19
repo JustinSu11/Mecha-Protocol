@@ -5,6 +5,15 @@ local SquadRoster = {}
 -- Friends who travel together load at different speeds. Their places in a squad are held this long, in seconds.
 SquadRoster.HOLD_TIME = 60
 
+-- Reads who sent an invite from what the invite carried, which is their user ID. Players can fake it.
+function SquadRoster.inviter(launchData: unknown): number?
+	-- Longer numbers than this lose digits.
+	if type(launchData) ~= "string" or #launchData > 15 or not string.match(launchData, "^%d+$") then
+		return nil
+	end
+	return tonumber(launchData)
+end
+
 type Hold = { seats: number, ends: number }
 -- `squadOf` maps each player to the number of their squad. `held` has the places kept for friends on their way.
 export type Roster<Player> = { size: number, squadOf: { [Player]: number }, held: { [number]: Hold } }
