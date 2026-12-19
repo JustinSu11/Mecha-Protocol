@@ -2,7 +2,7 @@
 
 First written Dec 15, 2026. This file is the working copy: change it in a PR.
 
-**All ten questions under [Decisions needed](#decisions-needed) are settled.** Numbers called proposals or starting guesses can still change in playtests. Robux prices are not set.
+**All questions under [Decisions needed](#decisions-needed) are settled.** Numbers called proposals or starting guesses can still change in playtests. Robux prices are not set.
 
 Players build a giant mech from parts they earn, paint it part by part, and fight other squads of one to three in a free-for-all arena on Roblox. The riskiest piece is making free-form mechs move well, so the build plan tests movement first.
 
@@ -1263,7 +1263,11 @@ The 20 MVP parts: 1 CPU, 4 structure, 5 movement (one of each type), 2 joints, 2
 
 Power brackets come right after the MVP and before the game opens to the public.
 
-Left for later, in this order: the spectator area, the elevator with the Duo and Trio levels, the build archive and leaderboard tablet, achievements, the Scrap store, free crates, fusing, finishes, the Robux store and Black Market, the paid crates. The paid crates come last, once the free economy feels fair, and they ship with the odds screen and the restricted-player check from day one.
+Everything that was left for after the MVP is in the code too: the spectator area, the elevator, the build archive and leaderboard, achievements, the Scrap store, free crates, fusing, finishes and the Black Market with its Scrap deals. The boxes above stay open until a person has playtested each milestone in Studio.
+
+**Still to build:** everything that costs Robux. The cards are there as placeholders, but no code takes a purchase or hands out what was bought. It needs the prices, the products in the Creator Dashboard, and a place in the save for the purchases that were already handed out. The paid crates come last, once the free economy feels fair, and they ship with the odds screen and the restricted-player check from day one.
+
+**Still to do in Studio:** the finished models, effects, sounds and map modules, the Duo and Trio places, a test of real saving, and frame times with 32 mechs on a computer and on a phone. [HANDOFF.md](HANDOFF.md) tracks them.
 
 ## Decisions needed
 
