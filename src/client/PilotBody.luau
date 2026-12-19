@@ -19,7 +19,6 @@ local GUARD = math.rad(100)
 local FLASH_TIME = 0.6
 
 type Body = {
-	character: Model,
 	walked: number,
 	speed: number,
 	rise: number,
@@ -29,7 +28,7 @@ type Body = {
 	overloaded: boolean,
 }
 
-local bodies: { [Player]: Body } = {}
+local bodies: { [Model]: Body } = {}
 
 local function bend(character: Model, limb: string, name: string, transform: CFrame)
 	local part = character:FindFirstChild(limb)
@@ -65,8 +64,7 @@ local function overload(position: Vector3)
 	Debris:AddItem(spot, 2)
 end
 
-local function pose(body: Body, speed: number, seconds: number)
-	local character = body.character
+local function pose(character: Model, body: Body, speed: number, seconds: number)
 	local blend = 1 - math.exp(-FOLLOW_RATE * seconds)
 	body.speed += (speed - body.speed) * blend
 	body.walked += body.speed * seconds
@@ -99,22 +97,20 @@ local function pose(body: Body, speed: number, seconds: number)
 	end
 end
 
-local function update(player: Player, eye: Vector3, seconds: number)
-	local character = player.Character
-	local speed = character and character:GetAttribute("SyncSpeed")
-	if not character or typeof(speed) ~= "number" then
-		bodies[player] = nil
+local function update(character: Model, eye: Vector3, seconds: number)
+	local speed = character:GetAttribute("SyncSpeed")
+	if typeof(speed) ~= "number" then
+		bodies[character] = nil
 		return
 	end
 	local root, humanoid = character:FindFirstChild("HumanoidRootPart"), character:FindFirstChildOfClass("Humanoid")
 	if not root or not root:IsA("BasePart") or not humanoid or (root.Position - eye).Magnitude > VISIBLE then
 		return
 	end
-	local body = bodies[player]
-	if not body or body.character ~= character then
+	local body = bodies[character]
+	if not body then
 		local punches = character:GetAttribute("SyncPunches")
 		body = {
-			character = character,
 			walked = 0,
 			speed = 0,
 			rise = 0,
@@ -124,10 +120,13 @@ local function update(player: Player, eye: Vector3, seconds: number)
 			-- Whoever comes near a pilot that is already dead has missed the flash.
 			overloaded = humanoid.Health <= 0,
 		}
-		bodies[player] = body
+		bodies[character] = body
+		character.Destroying:Once(function()
+			bodies[character] = nil
+		end)
 	end
 	if humanoid.Health > 0 then
-		pose(body, speed, seconds)
+		pose(character, body, speed, seconds)
 	elseif not body.overloaded then
 		body.overloaded = true
 		overload(root.Position)
@@ -135,9 +134,6 @@ local function update(player: Player, eye: Vector3, seconds: number)
 end
 
 function PilotBody.start()
-	Players.PlayerRemoving:Connect(function(player)
-		bodies[player] = nil
-	end)
 	-- This runs after the avatar's own animations, so it wins over them.
 	RunService.PreSimulation:Connect(function(seconds)
 		local camera = workspace.CurrentCamera
@@ -145,7 +141,16 @@ function PilotBody.start()
 			return
 		end
 		for _, player in Players:GetPlayers() do
-			update(player, camera.CFrame.Position, seconds)
+			if player.Character then
+				update(player.Character, camera.CFrame.Position, seconds)
+			end
+		end
+		-- The pilots of bots.
+		local others = workspace:FindFirstChild("Pilots")
+		for _, pilot in if others then others:GetChildren() else {} do
+			if pilot:IsA("Model") then
+				update(pilot, camera.CFrame.Position, seconds)
+			end
 		end
 	end)
 end
