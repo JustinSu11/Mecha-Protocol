@@ -85,7 +85,7 @@ The spec goes into `docs/models/`, next to the sheet.
 - The export keeps these normals. Look at the imported mesh in Studio once, because facets can come back there.
 - Smooth shading makes a curve look round with fewer triangles, so use it before adding more.
 
-**No triangle limit.** Justin removed it on 2026-12-19 for every model and asset. `lune run models` still counts the triangles, and the mesh limits stay. Danny's agent decides how much detail a model needs. 32 mechs still have to run smoothly on a phone, so always report the counts and what the [load test](docs/DESIGN.md#part-grades) shows.
+**No triangle limit.** Justin removed it on 2026-12-19 for every model and asset. `lune run models` still counts the triangles, and the limit on meshes in one model stays. How many different meshes the whole game has is not limited either, since 2026-12-20. Danny's agent decides how much detail a model needs. 32 mechs still have to run smoothly on a phone, so always report the counts and what the [load test](docs/DESIGN.md#part-grades) shows.
 
 **Detail first, then reduce.** Justin sent four videos on 2026-12-19 and asked to apply them here. Claude read them from stills and captions, without sound, so the wording below is Claude's reading.
 

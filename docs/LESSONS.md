@@ -111,9 +111,9 @@ A lesson has a heading with the next free number and these lines:
 
 ### L11. Detail must never cause lag
 
-- **Meant:** 32 mechs have to run smoothly. On 2026-12-19 Justin took away the triangle limits, so a number no longer decides how much detail a model gets.
+- **Meant:** 32 mechs have to run smoothly. Justin took away the triangle limits on 2026-12-19 and the limit on different meshes in the whole game on 2026-12-20. A number we made up doesn't decide how much detail a model gets or how different parts look.
 - **Sure:** yes
-- **Do:** Never fail or send back a model for its triangles. Report the counts, and let the load test show if a fight gets slow.
+- **Do:** Never fail or send back a model for its triangles, and never make parts more alike to save a mesh. Report the counts, and let the load test show if a fight gets slow.
 - **From:** Justin, 2026-12-19
 - **Check:** `tests/meshBudget.luau`
 - **Repeats:** 0
