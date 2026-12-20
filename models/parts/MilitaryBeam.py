@@ -45,6 +45,6 @@ def build():
         for face in (TOP, BOTTOM):
             p.slab("Primary", on(face, 2.0, 0, x), box(-0.9, -3.8, 0.9, 3.8, 0.25), 1.0, 0.2, both=True)
     for s in (1, -1):
-        hook = [(s * 8.6, 0, 2.8), (s * 8.6, 0, 3.3), (s * 9.6, 0, 3.45), (s * 10.6, 0, 3.2), (s * 10.6, 0, 2.6)]
+        hook = [(s * 8.6, 0, 2.8), (s * 8.95, 0, 3.3), (s * 9.6, 0, 3.45), (s * 10.25, 0, 3.2), (s * 10.6, 0, 2.6)]
         p.horn("Accent", [Vector(v) for v in hook], [0.45, 0.4, 0.4, 0.35, 0.2], 10)
     return p
