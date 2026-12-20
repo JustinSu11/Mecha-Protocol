@@ -78,7 +78,7 @@ for index, placed in BuildEdit.finishAll(glowing, 1) do
 end
 local readBack = BuildRules.read(glowing)
 assert(readBack and readBack[3].finish == 3 and readBack[4].finish == nil)
-local badFinishes: { unknown } = { -1, 4, 1.5, "1", {}, true }
+local badFinishes: { unknown } = { -1, 8, 1.5, "1", {}, true }
 for _, bad in badFinishes do
 	assert(BuildRules.read({ { id = "JunkCpu", finish = bad } }) == nil, "Read a build with a bad finish")
 end
