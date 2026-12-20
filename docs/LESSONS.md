@@ -82,12 +82,12 @@ A lesson has a heading with the next free number and these lines:
 
 ### L20. Screens are designed before they are coded
 
-- **Meant:** Screens written straight in code look programmed, not designed. Each one gets designed by hand in Figma first, and the game then follows that design.
+- **Meant:** Screens written straight in code look programmed, not designed. Each one gets designed by hand first, in Figma or with the Claude design skill, and the game then follows that design.
 - **Sure:** yes
-- **Do:** Design or change the screen's frame in Figma before touching its code, and link the frame in the PR. See [AGENTS.md](../AGENTS.md#screens).
+- **Do:** Design or change the screen's frame before touching its code, and link the frame in the PR. A PR that changes how a screen looks and links no frame isn't done. See [AGENTS.md](../AGENTS.md#screens).
 - **From:** Justin, 2026-12-20
-- **Check:** by eye: whoever opens the PR compares the screen in Studio with its Figma frame.
-- **Repeats:** 0
+- **Check:** by eye: whoever opens the PR compares the screen in Studio with its designed frame, and checks that the PR links one.
+- **Repeats:** 1
 
 ### L22. Tests check what was asked for, not what was built
 

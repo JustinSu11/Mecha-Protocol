@@ -232,9 +232,9 @@ Every screen looks like yard equipment: issued by the prison, stamped out of ste
 | Parts | A stripe and name in the color of the part's grade |
 | Text | Tall condensed capitals for headings and buttons, and numbers that keep their width as they change |
 
-- **Every screen is designed in Figma first, then brought into the game.** Justin asked for this on 2026-12-20. The rule is in [AGENTS.md](../AGENTS.md#screens).
-- **Code for the layout, images for the art.** Justin chose this on 2026-12-20. Code builds the layout, the text and the numbers from one shared set of pieces, `src/client/Ui.luau`. The textured plates, frames and icons come out of Figma as images. Until an image is uploaded and approved by Roblox, the plain coded plate shows in its place, so nothing waits for an asset.
-- Either way the screens stay one family: one set of colors, fonts and pieces, in Figma and in the game.
+- **Every screen is designed first, in Figma or with the Claude design skill, then brought into the game.** Justin asked for this on 2026-12-20. The shop's designs: [shop screens](https://claude.ai/artifact/XhfQya2Svvdgy5QmGPfvo6). The rule is in [AGENTS.md](../AGENTS.md#screens).
+- **Code for the layout, images for the art.** Justin chose this on 2026-12-20. Code builds the layout, the text and the numbers from one shared set of pieces, `src/client/Ui.luau`. The textured plates, frames and icons come out of the design as images. Until an image is uploaded and approved by Roblox, the plain coded plate shows in its place, so nothing waits for an asset.
+- Either way the screens stay one family: one set of colors, fonts and pieces, in the design and in the game.
 - Buttons say what they do in plain words. Short lines of text carry the story, such as a clone number, never a wall of it.
 - Everything has to work on a phone, upright and on its side.
 
