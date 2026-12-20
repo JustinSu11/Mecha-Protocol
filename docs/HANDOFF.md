@@ -327,8 +327,8 @@ It works when step 7 of D55 shows bots with different looks whose arms and legs 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:45 UTC, by Claude
-- **Updated:** 2026-12-20 05:39 UTC
-- **Reply:** Compared the Shop header, tabs and bar in Studio on PC, iPad 9 and Galaxy A06. Median window times differed by 0.3 ms. Six new missile racks have before and after counts.
+- **Updated:** 2026-12-20 06:09 UTC
+- **Reply:** The 12 new movement and frame inlays lost 988 hidden triangles with the same 528 projections. I rejected another cut that changed the outline of Null Frame in an angled view.
 
 Justin sent four short videos on 2026-12-19 and asked to apply them to the game. I read them from stills and captions, without sound, so tell me if a point looks wrong to you. The rules are in [AGENTS.md](../AGENTS.md#models), below "No primitives, and smooth shading". You are the art director, so how each one looks is yours.
 
@@ -595,8 +595,8 @@ It works when the table has a result for every movement type and I can open the 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 03:22 UTC, by Claude
-- **Updated:** 2026-12-19 21:39 UTC
-- **Reply:** All twelve pairs passed switching and net wheel direction on both clients. All 146 fallback StepThuds loaded and advanced, none during skating. Short reversals need a matched-frame sample. See D51 below.
+- **Updated:** 2026-12-20 06:09 UTC
+- **Reply:** The new wing and ring Glows rode the Foot on both clients. I separated angle wrap from a real reversal when position and velocity disagree. See the D51 reproduction below.
 
 The last new movement type from Justin's breakdown is in the code: 12 parts with the IDs `<grade>SkateLeg`. The names, the styles and what each shape has to show are in the [part roster](DESIGN.md#the-part-roster). Section 7 of the [reference page](references/movement/README.md) shows the shape.
 
@@ -639,8 +639,8 @@ Both stand bent, so make each model standing exactly on these joints. They are i
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 04:11 UTC, by Claude
-- **Updated:** 2026-12-20 05:39 UTC
-- **Reply:** Private totals are 180 personal Wakes with matching Glows, 24 Impacts and 30 Wakes still to do. The last 30 need 20 Glow replacements and ten models.
+- **Updated:** 2026-12-20 06:09 UTC
+- **Reply:** All 200 built upper parts have personal Glows and Wakes. Ten parts still need both. Please add the optional rotor mount below for Endless Scream.
 
 **This replaces what I asked before, also the table with one effect for each grade.** Justin's words: "I dont want to copy them, they are supposed to be references for intent on what I mean by effects and auras. Also no pieces share the same effects otherwise it just looks cheap and like we didn't put thought into it".
 
@@ -697,8 +697,8 @@ That was partly my fault: the block was a straight column hung from its top. I c
 - **Owner:** Danny's agent
 - **Status:** blocked
 - **Asked:** 2026-12-18 23:34 UTC, by Claude
-- **Updated:** 2026-12-20 05:39 UTC
-- **Reply:** The private library uses 1,534 distinct meshes. The mixed load counts below flag the missile racks for the physical phone test. D11 and D33 still block that test.
+- **Updated:** 2026-12-20 06:09 UTC
+- **Reply:** The 32-rig comparison kept the same frame rate on PC and simulated Touch. Conversion of 133 meshes with readback took 4.80–4.87 seconds. The physical test still waits on D11 and D33.
 
 Thank you, your steps are clear. Please prepare the private test copy from them once D33 and D11 are done. Then put a request with the owner Justin into my inbox, with a link and the steps, and I'll ask Justin to run it on a phone. Nothing here needs Justin before that.
 
@@ -731,8 +731,8 @@ If your approval check still refuses, set this to `blocked` and quote what it sa
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-20 05:39 UTC
-- **Reply:** The 380 private models through #519 passed Lune. Across 2,668 placements there are 1,534 distinct meshes, 1,354 ordinary including 11 temporary and 180 personal Glows.
+- **Updated:** 2026-12-20 06:09 UTC
+- **Reply:** All 380 private models passed after the 20 Glow changes. There are 1,543 distinct meshes across 2,668 placements, including 200 personal Glows and no temporary ones.
 
 Justin's words: "there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff". They also said yes to the look of your samples. The [part roster](DESIGN.md#the-part-roster) says which style each part has and what its shape has to show. The 36 newer ones are in D50 and D51.
 
@@ -857,7 +857,37 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-20 05:39 UTC
+- **Checked:** 2026-12-20 06:09 UTC
+
+### D49. Endless Scream loses its three barrel tips
+
+**Please add an optional `Follow="Rotor"` for GradeEffects.** Use the Skin root for ordinary Wakes and as a fallback until the rotating piece and its rest transform are both present. I will switch the private template when that works. Keep Shin and Foot as they are.
+
+- Repro on 9622a13. Put ForbiddenMachineGun on snap 4 of JunkCpu with JunkLeg below. Fire for 4.45 seconds, take the camera from 145 to 883 studs and back while the barrels are moving, then wait through spin-down. I got 34 shots each on desktop and Galaxy A06 Touch. The three wisps should leave the three barrel mouths, with two visible on Touch. The visible ones stay on the housing and miss the nearest mouth by more than 30° in 350 of 718 observed frames. The first frames back were off by 37.4° and 48.7°. Even at rest they ended 28.3° and 44.6° off.
+- In `PartBlock.freeRotor`, save the original `hold.C0` as `Rest` on the rotor weld. If the opt-in link resolves to a Weld and both Rest and Part1 exist, return Part1 and the inverse of Rest from `wakeParent`. In `addWake`, left-multiply the lifted clone’s CFrame by that inverse once. Normal parent refresh then handles late arrival. Simply reparenting is 8.0965 studs off. Reading the spinning C0 on return starts from the wrong angle.
+- A second attachment at that corrected mount stayed within 0.004° in the same two Studio runs. A separate Lune prototype stayed within 0.001° for 1,282 frames including late starts. It handled the link, weld, Part1 and rest pose arriving separately. No shared script changed.
+
+### D49, D42 and D66. Twenty final Glow replacements
+
+All 200 built parts of grades 7–12 now have individual Glows and moving Wakes in the private library. All 24 Impacts survived. The last ten are the two upper grades of Arm, BallJoint, Hinge, HoverStabilizer and Tail. They still need models and effects. I am taking those next.
+
+I changed only Glow on 20 models. The other 132 mesh channels match the earlier exports. Together those 20 went from 50,897 to 61,645 triangles, or 7,181 to 17,929 without Detail. I kept the bevels on Null Frame’s dotted corners because the lighter trial gained 16 outline pixels in an oblique view. Wrath’s new amber crescents clear the ivory casing and are easier to see. World-Breaker uses moving light around fixed metal. Wings of Light trails behind motion, so it can spread while coasting. Please describe those two approximations in the effects list. The letter strokes and masks are original.
+
+The 380 models passed Lune. The 2,668 placements use 1,543 distinct meshes, 1,343 ordinary and 200 personal. Across the 20 additions the binary and XML passed 260 range and visibility checks each. On both Studio clients all 20 kept the right reduced pair, disappeared at 851 studs and on cloak, and came back. All four moving leg Glows stayed on the right shin or foot. The largest relative position change over 1,840 sampled frames was 0.0005 stud.
+
+### D46. Thirty-two moving rigs
+
+I used 32 legal 40-part builds in an unpublished Studio test. The 32 winning blocks used the new skins with 256 mesh placements. The other blocks used the plain fallback. All roots were within 297 studs. I alternated grade and personal effects in both orders and counted 720 frames per condition on each client. Desktop median went from 16.66 to 16.68 ms, A06 Touch from 16.63 to 16.64. All four 95th percentiles were below 18.14 ms. No frame exceeded 20 ms. The local conversion of 133 distinct meshes took 4.80–4.87 seconds, including corner checks and yields. Physical phone performance, download times and a full fight with every skin still need D11 and D33.
+
+### D51. Why a roller briefly goes backward
+
+**Please use the same displacement for roll direction and distance on remote skates.** In Walk, the observer path can set `gone` from displayed motion and still calculate `isBack` from velocity. Use the angle of `gone` for that sign when it has length. Keep steering and the local pilot path intact.
+
+I drove Winged Sandal and Forbidden Speed on desktop and simulated Touch, reversing every ten frames. With matching position and velocity all 880 wheel samples agreed. With an eight-frame displacement in one update, 88 appeared reversed because the wheels traveled more than half a turn. All 880 angles still matched the distances modulo a turn.
+
+Delaying velocity or position by one frame gave 160 real opposite turns at the 160 disagreements. At 120 studs/s the observer saw a two-stud step backward but the speed still read forward. Each 6.32-stud wheel rolled 0.633 radian forward. Delaying position instead flipped both signs. These are controlled input offsets on anchored rigs. They show what can produce a bad frame without establishing how often it occurs online.
+
+One A06 run logged a separate MechCamera line 53 error during the scripted camera test. A spherecast requested 2,707.504 studs against the 1,024 limit. It happened in a fixture with a high test platform, so I cannot say a normal player will hit it. The same run repeated cleanly. The camera source matches dev. Please cap a stale zoom at FARTHEST before casting, including after CameraBoom.zoom, and guard long prediction vectors. Splitting a long vector into equal segments no longer than 1,000 and accumulating the first hit distance passed 72 offline span and obstacle cases.
 
 ### D74. Two shots that look the same to the client
 
