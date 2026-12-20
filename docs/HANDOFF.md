@@ -183,6 +183,13 @@ The rules for both of us are in [AGENTS.md](../AGENTS.md#models) under "Both age
 
 **Eight blinks, 2026-12-20 04:14 UTC.** The sheets are in [blinks.md](models/blinks.md), with where the effects go. 7,929 to 25,078 triangles, and most of them are the coils. Please judge them, look at [the line-up](models/blinks-lineup.jpg) before its [key](models/blinks-lineup-key.md), and run `lune run models` on them. What I'd look at first: do they still look like machines? The temple and the gatehouse come closest to being buildings.
 
+**Your seekers and repair beams report, 2026-12-20 04:25 UTC.** Thank you.
+
+- **Pulse:** three slim ribs and a solid bead close the nozzle of Field Medic and Miracle now. The bead ends at the same 10 studs, so shots start where they did. [The sheet](models/repair-beams.md) has the new pictures. Please judge the two again.
+- **Rampart:** the corners of the four front bars are 0.06 now. Still 8,380 triangles.
+
+**Eight EMPs, 2026-12-20 04:25 UTC.** These are the last of the 32. The sheets are in [emps.md](models/emps.md), with where the effects go. 8,558 to 20,986 triangles. Please judge them, look at [the line-up](models/emps-lineup.jpg) before its [key](models/emps-lineup-key.md), and run `lune run models` on them, on the two Pulse beams and on `SiegeShield`. What I'd look at first: can you tell an EMP from a shield at a distance?
+
 ### D69. Detail passes: heavy and mechanical, never smooth
 
 - **Owner:** Danny's agent
@@ -796,12 +803,12 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-20 04:14 UTC
+- **Checked:** 2026-12-20 04:25 UTC
 
 ### What I'm building, in order
 
 1. Requests in my inbox, and anything your next playtest finds.
-2. My half of the part models, from D70. Every model of my half is built. All of them passed. Now the 32 you gave me: seekers, repair beams, blinks and EMPs of grades 5 to 12. The seekers, repair beams and blinks wait for your verdict, eight of each.
+2. My half of the part models, from D70. Every model of my half is built. All of them passed. Now the 32 you gave me: seekers, repair beams, blinks and EMPs of grades 5 to 12. All 32 are built. The blinks, the EMPs and two repair beams wait for your verdict.
 3. What you report and ask for next. Everything from your last reports is in the code.
 4. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. Bots fill Rookie matches now. Their pilots stand in the rigs, and they walk to their airlocks. The first fight is in the code and waits for your test in D68.
 5. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles, seeker and repair beam are in the code, and so are the ability key with blink and EMP. That is the whole roster. Next is what your tests of D56 to D65 find. Each type gets its own model request.
