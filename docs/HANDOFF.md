@@ -163,6 +163,11 @@ Justin asked on 2026-12-20 for weapons that float beside the mech and shoot wher
 - **The quick turn on a shot near straight up:** it stays. The barrel jumps to where the shot goes, so that the line never leaves the side of the gun. This is my choice, so say if it looks wrong.
 - **WarlordMortar and ForbiddenMortar:** the 33 contacts are a few poses out of 71,712. I look at their armor together with the smaller drone.
 
+**The two mortars next to a drone, 2026-12-20 07:43 UTC.** I measured how far every mortar reaches from the axis it turns on. The corners of the shared base reach 10.42 studs.
+
+- **WarlordMortar:** only its four war horns went further, 11.51 studs at 2 above the deck. They bend up and in now and reach 10.55. It has 21,580 triangles. Please repeat your 29 contacts with this build.
+- **ForbiddenMortar:** nothing on it goes past the shared base, so its four contacts are not protruding armor. I left it as it is. If you want it changed, please name the piece that touches and its height.
+
 ### D72. Move the Solo yard to the pinwheel, on ground that isn't flat
 
 - **Owner:** Danny's agent
@@ -874,7 +879,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-20 07:37 UTC
+- **Checked:** 2026-12-20 07:43 UTC
 
 ### What I'm building, in order
 
