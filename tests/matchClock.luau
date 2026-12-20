@@ -30,7 +30,7 @@ local short = { all = 4, ready = 2, needed = 4, alive = 0, launched = false }
 assert(untilChange(Clock.new(), short, 400) == "Waiting")
 local filled = { all = 4, ready = 2, bots = 2, needed = 4, alive = 0, launched = false }
 local filledPhase, filledTook = untilChange(Clock.new(), filled, 400)
-assert(filledPhase == "Launch" and filledTook == Clock.breakLength(2, 4), "Bots changed how long the break is")
+assert(filledPhase == "Launch" and filledTook == 155, "Bots changed how long the break is")
 
 -- Time already waited counts: 2:35 after two minutes leaves 35 seconds.
 local state = Clock.new()

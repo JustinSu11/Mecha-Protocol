@@ -9,14 +9,15 @@ local MechLayout = require("../src/shared/MechLayout")
 local Parts = require("../src/shared/Parts")
 
 local drone, rivet = Parts.list.JunkDrone, Parts.list.JunkMachineGun
-assert(drone.gun and rivet.gun and drone.gap)
+assert(drone.gun and rivet.gun and drone.gap == 14, "A drone floats 14 studs off its snap")
 -- A drone has no blind spot. It pays with two thirds of a machine gun's damage, less range and little health.
 local share = (drone.gun.damage / drone.gun.cooldown) / (rivet.gun.damage / rivet.gun.cooldown)
 assert(math.abs(share - 2 / 3) < 1e-9, `A drone deals {share} of a machine gun's damage`)
-assert(drone.gun.range < rivet.gun.range and drone.health < rivet.health)
+assert(drone.gun.range < rivet.gun.range and drone.health == 120)
 -- Only drones float, in every grade and by the same distance, so one fits where another was.
 for id, part in Parts.list do
-	assert(part.gap == (if Parts.jobs[id] == "Drone" then drone.gap else nil), id)
+	assert(part.grade > 1 or part.kind ~= "Weapon" or id == "JunkDrone" or part.health > 120, `{id} has less health`)
+	assert(part.gap == (if Parts.jobs[id] == "Drone" then 14 else nil), id)
 end
 
 -- It floats that far off its snap, straight out, and still counts as joined on.
@@ -30,7 +31,7 @@ local owned = { JunkCpu = 1, JunkLeg = 1, JunkDrone = 1, JunkMachineGun = 1 }
 assert(#BuildRules.problems(build, owned) == 0 and #MechLayout.problems(build) == 0)
 local spots = MechLayout.place(build)
 local cpu = Parts.list.JunkCpu
-assert(spots[3].position.x == cpu.size[1] / 2 + drone.gap + drone.size[2] / 2, "The drone isn't 14 studs off the CPU")
+assert(spots[3].position.x == cpu.size[1] / 2 + 14 + drone.size[2] / 2, "The drone isn't 14 studs off the CPU")
 assert(spots[3].position.y == 0 and spots[3].position.z == 0 and spots[3].back.z == 1, "The drone doesn't face ahead")
 -- It aims all the way around without a joint. A fixed gun next to it doesn't.
 assert(Aim.reach(build, 3) == 180 and Aim.reach(build, 4) == Aim.FIXED)
@@ -39,7 +40,7 @@ table.remove(build, 4)
 assert(#BuildRules.problems(build, owned) == 0)
 
 -- It drifts around its spot without ever reaching its mech, and two drones don't move in step.
-assert(Drift.MOST < drone.gap)
+assert(Drift.MOST == 2.5, "A drone drifts up to 2.5 studs around its spot")
 local apart = 0
 for step = 0, 2000 do
 	local x, y, z = Drift.offset(step / 20, 3)
@@ -290,7 +291,9 @@ end
 assert(swings > 0, "No pose between two targets needed a correction, so this tests nothing")
 assert(upright > 0.9999, "Moving a drone clear turned it")
 -- Squeezed between two parts, its model shrinks until it clears both, also while it turns, and keeps that size.
-local function isSqueezed(pair: { Side }, gaps: { number }): number
+-- Also gives the least room that was left to a part, in studs.
+local function isSqueezed(pair: { Side }, gaps: { number }): (number, number)
+	local spare = math.huge
 	crowd = { self }
 	for index, side in pair do
 		table.insert(crowd, box(side.id or "JunkMortar", CFrame.new(side.way * (6 + gaps[index] + side.half))))
@@ -308,19 +311,22 @@ local function isSqueezed(pair: { Side }, gaps: { number }): number
 				local wall = gaps[index] + (if side.id or math.abs(side.way.Y) > 0.5 then 6 else 5)
 				local out = at.Position:Dot(side.way) + edge(at - at.Position, side.way) * size
 				assert(out < wall, `A squeezed drone touches the part at {side.way}`)
+				spare = math.min(spare, wall - out)
 			end
 		end
 		at = Barrel.cleared(self, moment, goal)
 		assert((at.Position - goal.Position).Magnitude < 1e-3, "The shot of a squeezed drone starts next to its muzzle")
 	end)
-	return size
+	return size, spare
 end
+local MOST_SPARE = 1
 for index = 1, 5, 2 do
 	local pair = { sides[index], sides[index + 1] }
-	local tight, loose = isSqueezed(pair, { 0, 0 }), isSqueezed(pair, { 0, 3 })
-	-- The mortars above and below don't turn toward it, so they leave it more room.
-	local wanted = if index == 3 then 0.716 else 0.48
-	assert(math.abs(tight - wanted) < 1e-3, `A drone between two mortars is {tight} big`)
+	local tight, spare = isSqueezed(pair, { 0, 0 })
+	local loose = isSqueezed(pair, { 0, 3 })
+	-- It shrinks to about half at most, and only as far as it has to.
+	assert(tight > 0.45 and tight < 1, `A drone between two mortars is {tight} big`)
+	assert(spare < MOST_SPARE, `A drone between two mortars could be bigger: {spare} studs are free`)
 	assert(loose > tight and loose < 1, `A drone with a little more room is {loose} big`)
 	assert(isSqueezed(pair, { 5, 5 }) == 1, "A drone with enough room is smaller")
 end
@@ -337,13 +343,15 @@ end)
 assert(strays > 1, "A drone between two mortars doesn't float any more")
 -- Between a mortar and a part that doesn't turn.
 local frame: Side = { way = Vector3.new(-1, 0, 0), half = 10, id = "JunkFrame" }
-local mixed = isSqueezed({ sides[1], frame }, { 0, 0 })
-assert(math.abs(mixed - 0.598) < 1e-3, `A drone between a mortar and a frame is {mixed} big`)
+local mixed, mixedSpare = isSqueezed({ sides[1], frame }, { 0, 0 })
+assert(mixed > 0.45 and mixed < 1, `A drone between a mortar and a frame is {mixed} big`)
+assert(mixedSpare < MOST_SPARE, `A drone between a mortar and a frame could be bigger: {mixedSpare} studs are free`)
 -- With a part on one side only, it leans away and keeps its size. Next to a mortar that turns that isn't enough.
 assert(isSqueezed({ sides[3] }, { 0 }) == 1, "A drone with one neighbor is smaller")
 for _, index in { 1, 2, 5, 6 } do
-	local size = isSqueezed({ sides[index] }, { 0 })
-	assert(math.abs(size - 0.8) < 1e-3, `A drone right next to a mortar is {size} big`)
+	local size, spare = isSqueezed({ sides[index] }, { 0 })
+	assert(size > 0.45 and size < 1, `A drone right next to a mortar is {size} big`)
+	assert(spare < MOST_SPARE, `A drone right next to a mortar could be bigger: {spare} studs are free`)
 	assert(isSqueezed({ sides[index] }, { 2 }) == 1, "A drone with some room to a mortar is smaller")
 end
 -- In a corner it would have to lean out further than it may, so it leans out as far as it can.

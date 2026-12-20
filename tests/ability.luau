@@ -13,16 +13,16 @@ for id, part in Parts.list do
 	assert(not ability or ability.name ~= "Emp" or (ability.lasts or 0) * 4 < ability.wait, `{id} jams too often`)
 	assert(not ability or part.kind == "Utility", `{id} isn't a utility part`)
 end
--- A higher grade reaches further, and a style changes how often it works.
+-- A higher grade reaches further, and a style changes how often it works: 5% for the grade, and 40% for a long jump.
 local long, quick = Parts.list.SalvageBlink.ability, Parts.list.StreetBlink.ability
-assert(long and long.far == math.round(150 * 1.05 * 1.4) and math.abs(long.wait - 15.6) < 1e-9)
+assert(long and math.abs(long.far - 220.5) <= 0.5 and math.abs(long.wait - 15.6) < 1e-9)
 assert(quick and math.abs(quick.wait - 8.4) < 1e-9 and quick.far < blink.far)
 
 assert(Ability.of({ "JunkCpu", "JunkLeg" }) == nil and Ability.of({ "JunkCpu", "JunkEmp", "JunkLeg" }) == emp)
 assert(Ability.isOver(nil, 5) and Ability.isOver(5, 5) and not Ability.isOver(5.1, 5))
 -- A blink goes its whole way in the open, stops short of a wall, and never goes backward.
 assert(Ability.jump(150, nil) == 150 and Ability.jump(150, 400) == 150)
-assert(Ability.jump(150, 60) == 60 - Ability.GAP and Ability.jump(150, 1) == 0)
+assert(Ability.jump(150, 60) == 58 and Ability.jump(150, 1) == 0)
 
 -- One ability part is fine, and two are not, whether they are the same kind or not.
 local function with(extra: { string }): string

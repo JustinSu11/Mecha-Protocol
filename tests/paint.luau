@@ -51,9 +51,9 @@ local schemes = Paint.readSchemes({ { 1, 2, 3 }, { 0, 0, 16 } })
 assert(schemes and #schemes == 2 and schemes[2][3] == 16)
 local none = Paint.readSchemes({})
 assert(none and #none == 0)
-assert(Paint.readSchemes(table.create(Paint.MAX_SCHEMES, { 1, 2, 3 })))
+assert(Paint.readSchemes(table.create(8, { 1, 2, 3 })))
 local wrongSchemes: { unknown } =
-	{ 5, { { 1, 2, 99 } }, { { 1, 2, 3 }, 5 }, { [2] = { 1, 2, 3 } }, table.create(Paint.MAX_SCHEMES + 1, { 1, 2, 3 }) }
+	{ 5, { { 1, 2, 99 } }, { { 1, 2, 3 }, 5 }, { [2] = { 1, 2, 3 } }, table.create(9, { 1, 2, 3 }) }
 for _, bad in wrongSchemes do
 	assert(Paint.readSchemes(bad) == nil, "Read bad schemes")
 end

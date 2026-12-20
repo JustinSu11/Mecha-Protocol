@@ -50,7 +50,7 @@ for _, count in { 2, 3, 5, 8, 11, 16, 24, 32 } do
 		local spots = arena(90, 0.15)
 		local chosen = check(spots, count)
 		local shortest, longest = neighbors(spots, chosen)
-		assert(longest <= shortest * SpawnPlan.EVENNESS + 0.001, `{count} squads aren't evenly spaced`)
+		assert(longest <= shortest * 1.25 + 0.001, `{count} squads aren't evenly spaced`)
 		-- Half of what a perfect grid over the whole arena would give.
 		assert(shortest > 0.95 * RADIUS / math.sqrt(count), `{count} squads are bunched up: {shortest}`)
 		for _, index in chosen do

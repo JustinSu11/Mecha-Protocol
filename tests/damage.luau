@@ -130,7 +130,7 @@ assert(Damage.restoreShield(state), "The last fight used up the second wind")
 
 -- Random fights: the attached parts always form one piece, and a fight ends in exactly one explosion.
 local heavy = LoadTestBuild()
-assert(#heavy == BuildRules.MAX_PARTS, "The load test needs a full mech")
+assert(#heavy == 40, "The load test needs a full mech")
 -- The builder would refuse a part inside another one.
 for index = #StarterKit.build + 1, #heavy do
 	local before = table.move(heavy, 1, index - 1, 1, {})

@@ -54,10 +54,10 @@ for id in Parts.list do
 	table.insert(ids, id)
 end
 table.sort(ids)
-for at = 1, Inventory.SLOTS + 3 do
+for at = 1, 12 do
 	slots = Inventory.remember(slots, ids[at])
 end
-assert(#slots == Inventory.SLOTS and slots[#slots] == ids[Inventory.SLOTS + 3], "A full bar drops its oldest part")
+assert(#slots == 9 and slots[#slots] == ids[12], "A full bar drops its oldest part")
 assert(not table.find(slots, "JunkLeg"))
 
 -- The inventory window lists everything owned, CPUs too, with the best grade first.

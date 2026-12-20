@@ -78,7 +78,7 @@ for _ = 1, 300 do
 		end
 		assert(pieces == 1, "A repair left the mech in two pieces")
 	end
-	if Damage.powerLeft(state) > Damage.EXPLODES_AT then
+	if Damage.powerLeft(state) > 0.25 then
 		Repair.step(state, 1e6, 1e7)
 		assert(Damage.powerLeft(state) == 1 and Repair.next(state) == nil, "A full repair left something broken")
 	end

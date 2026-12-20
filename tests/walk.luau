@@ -291,18 +291,19 @@ local ahead = walk(3, Vector3.new(0, 0, -60), 0)
 assert(ahead.gap < 1.5 and ahead.ankle < 0.01, `A joint came {math.max(ahead.gap, ahead.ankle)} studs apart`)
 assert(ahead.heelFirst, "A foot should land heel first")
 -- The body drops onto every foot that lands, swings back up a little, and leans toward that foot: left, right, forward.
-local dip = Gait.DIP * LEG
+-- The design doc gives these for a leg of 50 studs: a drop of 3.5, a lift of 9 and a cycle of 60.
+local dip = 3.5 / 50 * LEG
 assert(ahead.drop > dip * 0.85 and ahead.drop < dip * 1.25, `The body dropped {ahead.drop} studs`)
 assert(ahead.rise > 0.2 and ahead.rise < dip * 0.3, `The body rose {ahead.rise} studs`)
 assert(ahead.left > 0.5 and ahead.right > 0.5 and ahead.nod > 0.5, "The body should lean toward the foot that landed")
 assert(math.abs(ahead.left - ahead.right) < 0.2, "The body should lean as far to the left as to the right")
 assert(ahead.sink < 0.01, `A foot went {ahead.sink} studs into the ground`)
-assert(math.abs(ahead.lift - Gait.LIFT * LEG) < 0.1, `Feet lifted {ahead.lift} studs`)
+assert(math.abs(ahead.lift - 9 / 50 * LEG) < 0.1, `Feet lifted {ahead.lift} studs`)
 assert(ahead.slip < 0.5, `A planted foot slid {ahead.slip} studs`)
 assert(ahead.knee > 15, "Knees should bend forward")
 assert(#ahead.every >= 5, "A walking mech should stomp")
 for _, wait in ahead.every do
-	assert(math.abs(wait - Gait.stride(LEG) / 2 / 60) < 0.03, `Stomps came {wait} seconds apart`)
+	assert(math.abs(wait - 60 / 50 * LEG / 2 / 60) < 0.03, `Stomps came {wait} seconds apart`)
 end
 for _, stomp in stomps do
 	assert(
@@ -412,7 +413,7 @@ local stopper, stopped, feet = mechWith(3, nil, 1.5)
 run(stopper, stopped, feet, 1, Vector3.new(0, 0, -90), 0)
 run(stopper, stopped, feet, 1, Vector3.zero, 0, function()
 	local up = stopped.bounce.Transform.UpVector
-	assert(math.acos(math.clamp(up.Y, -1, 1)) <= Gait.MOST_LEAN + 1e-4, "The body leaned past its limit")
+	assert(math.acos(math.clamp(up.Y, -1, 1)) <= math.rad(8) + 1e-4, "The body leaned past its limit")
 end)
 -- A mech that is put somewhere else at once, such as by a lift, doesn't sway.
 local placed, placedRoot, placedLegs = mechWith(3)

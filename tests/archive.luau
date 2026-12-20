@@ -38,10 +38,12 @@ assert(#Archive.readUploads(nil) == 0 and #Archive.readUploads("x") == 0)
 -- New uploads take the lowest free slot, up to 10.
 assert(Archive.freeSlot(uploads) == 2)
 local full: { Archive.Upload } = {}
-for slot = 1, Archive.MAX_UPLOADS do
+for slot = 1, 10 do
 	table.insert(full, { slot = slot, id = `id{slot}`, name = "x", build = build, copies = 0 })
 end
 assert(Archive.freeSlot(full) == nil, "A player uploaded more than 10 builds")
+table.remove(full)
+assert(Archive.freeSlot(full) == 10, "A player couldn't upload a 10th build")
 
 -- An old button can't reach a newer upload in the same slot, even with the same name and build.
 assert(Archive.live(uploads, 1, "first") == uploads[1], "The upload the player saw is still there")
