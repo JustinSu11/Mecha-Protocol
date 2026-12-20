@@ -8,18 +8,18 @@ Claude made these on 2026-12-19 for D57 and D70 of the [handoff](../HANDOFF.md).
 
 | Part | Style | What tells it apart | Glow | Triangles | Without `Detail` |
 | --- | --- | --- | --- | --- | --- |
-| Bucket of Bolts, `JunkScattergun` | Plain | A bucket full of bolts on top feeds it. The mouth is a dumper chute | None | 17,628 | 7,942 |
-| Hail Mary, `SalvageScattergun` | Blunderbuss | A hammered bell on four rods, a pressure tank at the back | None | 15,358 | 8,890 |
-| Street Sweeper, `StreetScattergun` | Choke | Three steps to the muzzle, and steel brushes under it | None | 14,842 | 8,758 |
-| Dispersal Order, `RiotScattergun` | Auto | Riot shields on the sides, a square barrel over the drum | A slit of 2.2 studs behind bars on each side, blue | 17,182 | 7,650 |
-| Trench Broom, `MilitaryScattergun` | Choke | A heat shield of ribs, a duckbill, a pump on two rods | A small amber light on the roof | 13,464 | 7,838 |
-| Grapeshot, `SiegeScattergun` | Plain | A thick cast ring, and iron balls in a cage on the roof | Two small amber lights at the back | 21,136 | 13,912 |
-| Rabble Rouser, `WarlordScattergun` | Auto | A war megaphone with a crown of five blades and two horns, and the drum shows below it | The grille around the megaphone, yellow | 21,364 | 13,676 |
-| Rockslide, `ColossusScattergun` | Blunderbuss | Boulders jammed behind a cage of bars | The seams between the boulders, orange | 17,580 | 12,198 |
-| Shrapnel Storm, `CataclysmScattergun` | Auto | The shroud burst open, and the drum has a gap | The splinters in it and the spindle in the drum, red | 19,374 | 13,064 |
-| Bone Rain, `ExtinctionScattergun` | Plain | Two armored jaws, and a neck of vertebrae and ribs | The teeth, chalk white | 20,488 | 15,200 |
-| Thunderclap, `GodScattergun` | Blunderbuss | Two armored hands hold the bell, and a halo in four pieces floats behind it | The palms and the knuckles, pale gold | 30,766 | 26,282 |
-| Zero Hour, `ForbiddenScattergun` | Choke | Black blades close over the barrel, none of the same length | One red lamp in a broken dome | 17,120 | 10,746 |
+| Bucket of Bolts, `JunkScattergun` | Plain | A bucket full of bolts on top feeds it. The mouth is a dumper chute | None | 17,610 | 7,932 |
+| Hail Mary, `SalvageScattergun` | Blunderbuss | A hammered bell on four rods, a pressure tank at the back | None | 15,348 | 8,904 |
+| Street Sweeper, `StreetScattergun` | Choke | Three steps to the muzzle, and steel brushes under it | None | 14,850 | 8,748 |
+| Dispersal Order, `RiotScattergun` | Auto | Riot shields on the sides, a square barrel over the drum | A slit of 2.2 studs behind bars on each side, blue | 17,230 | 7,654 |
+| Trench Broom, `MilitaryScattergun` | Choke | A heat shield of ribs, a duckbill, a pump on two rods | A small amber light on the roof | 13,422 | 7,828 |
+| Grapeshot, `SiegeScattergun` | Plain | A thick cast ring, and iron balls in a cage on the roof | Two small amber lights at the back | 21,138 | 13,918 |
+| Rabble Rouser, `WarlordScattergun` | Auto | A war megaphone with a crown of five blades and two horns, and the drum shows below it | The grille around the megaphone, yellow | 21,352 | 13,646 |
+| Rockslide, `ColossusScattergun` | Blunderbuss | Boulders jammed behind a cage of bars | The seams between the boulders, orange | 17,630 | 12,228 |
+| Shrapnel Storm, `CataclysmScattergun` | Auto | The shroud burst open, and the drum has a gap | The splinters in it and the spindle in the drum, red | 19,336 | 13,046 |
+| Bone Rain, `ExtinctionScattergun` | Plain | Two armored jaws, and a neck of vertebrae and ribs | The teeth, chalk white | 20,476 | 15,184 |
+| Thunderclap, `GodScattergun` | Blunderbuss | Two armored hands hold the bell, and a halo in four pieces floats behind it | The palms and the knuckles, pale gold | 30,716 | 26,252 |
+| Zero Hour, `ForbiddenScattergun` | Choke | Black blades close over the barrel, none of the same length | One red lamp in a broken dome | 17,118 | 10,754 |
 
 The glows of grades 7 to 12 follow [parts.md](../references/effects/parts.md). The exact colors are Claude's choice.
 

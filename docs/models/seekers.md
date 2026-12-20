@@ -15,14 +15,14 @@ Claude made these on 2026-12-20 for D70 of the [handoff](../HANDOFF.md), from th
 
 | Part | Style | What tells it apart | Glow | Triangles | Without `Detail` |
 | --- | --- | --- | --- | --- | --- |
-| Falconer, `SiegeSeeker` | Wide eye | A falcon's hood of five curved plates over the eye, with a crest, a beak and talons that grip the frame | A lamp behind bars | 12,798 | 8,320 |
-| Wolfpack, `MilitarySeeker` | Swarm | The muzzles are between the jaws of a wolf. Drums of rounds sit at the breech | The two eyes of the wolf, behind bars | 13,058 | 8,304 |
-| Bounty Hunter, `WarlordSeeker` | Plain | A wanted poster with a skull on both sides of the breech, a belt of rounds, a hat brim over the eye and a pair of cuffs | The burning edge of the poster, orange | 11,052 | 8,298 |
-| Long Shadow, `ColossusSeeker` | Long leash | Cast blocks with a sundial, and a long blade under the barrel | The edge of the blade and a streak on both sides of it, amber | 9,576 | 6,900 |
-| Plague of Locusts, `CataclysmSeeker` | Wide eye | A locust: folded wings on the roof, jumping legs with thorns on the sides, jaws and feelers | 39 facets of the eye, yellow-green | 11,326 | 9,354 |
-| Carrion Swarm, `ExtinctionSeeker` | Swarm | A spine and bare ribs around the breech, with scraps of hide, and bone fingers that hold the nest | 11 of the 19 cells, rust red. The middle one is dark | 13,010 | 10,444 |
-| All-Seeing, `GodSeeker` | Long leash | A wide-open eye on both sides of the breech, with gold lashes and a folded wing, and a column around the barrel | The eye, pale gold, around a square pupil | 11,044 | 9,092 |
-| Fate, `ForbiddenSeeker` | Plain | A die in a socket of bone fingers, a thread that winds from its spool around the barrel, and open shears | The pips of the die, violet | 11,542 | 8,002 |
+| Falconer, `SiegeSeeker` | Wide eye | A falcon's hood of five curved plates over the eye, with a crest, a beak and talons that grip the frame | A lamp behind bars | 12,814 | 8,332 |
+| Wolfpack, `MilitarySeeker` | Swarm | The muzzles are between the jaws of a wolf. Drums of rounds sit at the breech | The two eyes of the wolf, behind bars | 13,054 | 8,300 |
+| Bounty Hunter, `WarlordSeeker` | Plain | A wanted poster with a skull on both sides of the breech, a belt of rounds, a hat brim over the eye and a pair of cuffs | The burning edge of the poster, orange | 11,046 | 8,304 |
+| Long Shadow, `ColossusSeeker` | Long leash | Cast blocks with a sundial, and a long blade under the barrel | The edge of the blade and a streak on both sides of it, amber | 9,572 | 6,898 |
+| Plague of Locusts, `CataclysmSeeker` | Wide eye | A locust: folded wings on the roof, jumping legs with thorns on the sides, jaws and feelers | 39 facets of the eye, yellow-green | 11,314 | 9,352 |
+| Carrion Swarm, `ExtinctionSeeker` | Swarm | A spine and bare ribs around the breech, with scraps of hide, and bone fingers that hold the nest | 11 of the 19 cells, rust red. The middle one is dark | 13,026 | 10,448 |
+| All-Seeing, `GodSeeker` | Long leash | A wide-open eye on both sides of the breech, with gold lashes and a folded wing, and a column around the barrel | The eye, pale gold, around a square pupil | 11,042 | 9,092 |
+| Fate, `ForbiddenSeeker` | Plain | A die in a socket of bone fingers, a thread that winds from its spool around the barrel, and open shears | The pips of the die, violet | 11,544 | 8,000 |
 
 **Where the personal effects go**, in studs from the pivot (right, up, front):
 

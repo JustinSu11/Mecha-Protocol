@@ -15,18 +15,18 @@ Claude made these on 2026-12-20 for D60 and D70 of the [handoff](../HANDOFF.md),
 
 | Part | Style | What tells it apart | Glow | Triangles | Without `Detail` |
 | --- | --- | --- | --- | --- | --- |
-| Bottle Rocket, `JunkFlak` | Plain | Patched pipes, and two bottle rockets strapped to each side | None | 25,392 | 17,448 |
-| Fireworks Stand, `SalvageFlak` | Airburst | A market stall: a striped awning over a counter of firework tubes | None | 17,056 | 11,090 |
-| Pigeon Chaser, `StreetFlak` | High angle | Bird spikes on the roof and the barrels, and a weather vane | None | 20,062 | 11,010 |
-| Flare Gun, `RiotFlak` | Pom-pom | The barrels go through a riot shield, with a row of flares on each side | Two flares behind bars on each side | 25,352 | 19,560 |
-| Skywatch, `MilitaryFlak` | High angle | A wide rangefinder across the breech, with an eye at each end | A small lamp behind bars on each side | 17,548 | 9,466 |
-| Arrow Storm, `SiegeFlak` | Pom-pom | Arrows strapped to both sides, and a bow that stands between the barrels | A small light behind bars under the breech | 23,846 | 19,210 |
-| Vulture's Bane, `WarlordFlak` | Airburst | A ring of ten talons around the barrels, and a vulture's neck and beak on the roof | The tips of the talons, dull green | 20,638 | 15,810 |
-| Cloudbreaker, `ColossusFlak` | Plain | Cast blocks like cliffs, and a wedge between the barrels | The wedge, hard white | 21,752 | 14,726 |
-| Meteor Shower, `CataclysmFlak` | Pom-pom | Torn plates at the front, and the rocks that tore them stuck in the sides | The four mouths, each with three frozen streaks behind it, teal | 30,549 | 22,523 |
-| Empty Sky, `ExtinctionFlak` | High angle | A spine with ribs around the breech, wing bones along the barrels and a bird's skull below | The inner rim of the ring sight, pale gray | 21,792 | 18,266 |
-| Wingclipper, `GodFlak` | Plain | Folded wings along the barrels, between two arched plates | Open shears on both sides of the rack, gold | 23,454 | 20,264 |
-| Icarus, `ForbiddenFlak` | Airburst | Broken wings of slate, and wax that runs down the barrels | The wax, amber | 24,798 | 18,866 |
+| Bottle Rocket, `JunkFlak` | Plain | Patched pipes, and two bottle rockets strapped to each side | None | 25,362 | 17,456 |
+| Fireworks Stand, `SalvageFlak` | Airburst | A market stall: a striped awning over a counter of firework tubes | None | 17,056 | 11,080 |
+| Pigeon Chaser, `StreetFlak` | High angle | Bird spikes on the roof and the barrels, and a weather vane | None | 20,070 | 11,014 |
+| Flare Gun, `RiotFlak` | Pom-pom | The barrels go through a riot shield, with a row of flares on each side | Two flares behind bars on each side | 25,374 | 19,564 |
+| Skywatch, `MilitaryFlak` | High angle | A wide rangefinder across the breech, with an eye at each end | A small lamp behind bars on each side | 17,600 | 9,454 |
+| Arrow Storm, `SiegeFlak` | Pom-pom | Arrows strapped to both sides, and a bow that stands between the barrels | A small light behind bars under the breech | 23,840 | 19,210 |
+| Vulture's Bane, `WarlordFlak` | Airburst | A ring of ten talons around the barrels, and a vulture's neck and beak on the roof | The tips of the talons, dull green | 20,660 | 15,826 |
+| Cloudbreaker, `ColossusFlak` | Plain | Cast blocks like cliffs, and a wedge between the barrels | The wedge, hard white | 21,754 | 14,740 |
+| Meteor Shower, `CataclysmFlak` | Pom-pom | Torn plates at the front, and the rocks that tore them stuck in the sides | The four mouths, each with three frozen streaks behind it, teal | 30,576 | 22,528 |
+| Empty Sky, `ExtinctionFlak` | High angle | A spine with ribs around the breech, wing bones along the barrels and a bird's skull below | The inner rim of the ring sight, pale gray | 21,786 | 18,266 |
+| Wingclipper, `GodFlak` | Plain | Folded wings along the barrels, between two arched plates | Open shears on both sides of the rack, gold | 23,458 | 20,256 |
+| Icarus, `ForbiddenFlak` | Airburst | Broken wings of slate, and wax that runs down the barrels | The wax, amber | 24,792 | 18,854 |
 
 **Where the personal effects go**, in studs from the pivot (right, front, up):
 

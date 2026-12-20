@@ -12,25 +12,25 @@ Claude made these on 2026-12-20 for D70 of the [handoff](../HANDOFF.md), from th
 
 | Part | Style | What tells it apart | Glow | Triangles | Without `Detail` |
 | --- | --- | --- | --- | --- | --- |
-| Car Door, `SalvagePlate` | Light | A door from a wreck: pressed ribs, drilled holes, a handle and boards over the window | None | 5,234 | 2,340 |
-| Garage Door, `StreetPlate` | Cloaked | Twenty small panels with gaps between them, in two rails | None | 6,318 | 5,458 |
+| Car Door, `SalvagePlate` | Light | A door from a wreck: pressed ribs, drilled holes, a handle and boards over the window | None | 5,242 | 2,342 |
+| Garage Door, `StreetPlate` | Cloaked | Twenty small panels with gaps between them, in two rails | None | 6,320 | 5,460 |
 | Crowd Shield, `RiotPlate` | Thick | Three stacked layers, a barred viewport and stripes | Two lights behind bars | 4,740 | 1,882 |
-| Field Plate, `MilitaryPlate` | Light | A lattice with holes right through it, a spade, a number plate and a lamp | A lamp behind bars | 4,764 | 2,330 |
-| Blast Door, `SiegePlate` | Thick | A vault door in stacked rings, eight locking bolts and a hand wheel | Two lights behind bars | 5,572 | 4,510 |
-| Aegis, `GodPlate` | Plate | A round white boss between two folded wings | The boss and twelve short rays | 6,247 | 6,247 |
+| Field Plate, `MilitaryPlate` | Light | A lattice with holes right through it, a spade, a number plate and a lamp | A lamp behind bars | 4,756 | 2,334 |
+| Blast Door, `SiegePlate` | Thick | A vault door in stacked rings, eight locking bolts and a hand wheel | Two lights behind bars | 5,574 | 4,514 |
+| Aegis, `GodPlate` | Plate | A round white boss between two folded wings | The boss and twelve short rays | 6,235 | 6,235 |
 | Event Horizon, `ForbiddenPlate` | Cloaked | Slate tiles pulled out of line around a black dish | A tilted ring, thicker on one side, and a thin second one | 5,056 | 5,056 |
 
 **The beams**
 
 | Part | Style | What tells it apart | Glow | Triangles | Without `Detail` |
 | --- | --- | --- | --- | --- | --- |
-| Mended Axle, `SalvageBeam` | Light | An open truss, with chain and two sheets over the break | None | 13,128 | 10,536 |
-| Truck Axle, `StreetBeam` | Balanced | A differential in the middle, leaf springs and a finned drum at both ends | None | 11,670 | 8,720 |
-| Barrier Beam, `RiotBeam` | Reinforced | Two closed girders with stripes | Four lights behind bars between the plates | 6,830 | 5,942 |
-| Gun Carriage, `MilitaryBeam` | Beam | A plain girder with pressed holes, a tool box and a shovel | A lamp behind bars | 10,032 | 6,272 |
-| Bridge Girder, `SiegeBeam` | Reinforced | Two girders with crossed straps and gussets | Two lights behind bars | 10,544 | 7,444 |
-| Pillar of Heaven, `GodBeam` | Reinforced | Two fluted marble pillars side by side | Light in the grooves | 17,104 | 17,104 |
-| Broken Axis, `ForbiddenBeam` | Beam | A slate girder snapped in the middle, with claws at the break | Three compass rings and six needles between the halves | 9,772 | 9,772 |
+| Mended Axle, `SalvageBeam` | Light | An open truss, with chain and two sheets over the break | None | 13,134 | 10,544 |
+| Truck Axle, `StreetBeam` | Balanced | A differential in the middle, leaf springs and a finned drum at both ends | None | 11,672 | 8,720 |
+| Barrier Beam, `RiotBeam` | Reinforced | Two closed girders with stripes | Four lights behind bars between the plates | 6,854 | 5,966 |
+| Gun Carriage, `MilitaryBeam` | Beam | A plain girder with pressed holes, a tool box and a shovel | A lamp behind bars | 10,026 | 6,266 |
+| Bridge Girder, `SiegeBeam` | Reinforced | Two girders with crossed straps and gussets | Two lights behind bars | 10,546 | 7,446 |
+| Pillar of Heaven, `GodBeam` | Reinforced | Two fluted marble pillars side by side | Light in the grooves | 17,098 | 17,098 |
+| Broken Axis, `ForbiddenBeam` | Beam | A slate girder snapped in the middle, with claws at the break | Three compass rings and six needles between the halves | 9,770 | 9,770 |
 
 **Where the personal effects go**, in studs from the pivot (right, up, front):
 
