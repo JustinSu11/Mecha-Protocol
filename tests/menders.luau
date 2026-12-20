@@ -7,6 +7,8 @@ local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 local now = 0
 local picture: () -> ()
 local lines: { [any]: true } = {}
+-- How often each effect played where a beam meets a plate.
+local sparks: { [string]: number } = {}
 local shared = {
 	WaitForChild = function()
 		return {}
@@ -37,7 +39,19 @@ local Menders = luau.load(fs.readFile("src/client/Menders.luau"), {
 			return module
 		end,
 		workspace = "Workspace",
-		Enum = { Material = { Neon = 1 } },
+		script = {
+			Parent = {
+				WaitForChild = function()
+					return {
+						play = function(name: string)
+							sparks[name] = (sparks[name] or 0) + 1
+							return true
+						end,
+					}
+				end,
+			},
+		},
+		Enum = { Material = { Neon = 1, SmoothPlastic = 2 } },
 		Color3 = roblox.Color3,
 		CFrame = CFrame,
 		Vector3 = Vector3,
@@ -60,10 +74,21 @@ local Menders = luau.load(fs.readFile("src/client/Menders.luau"), {
 })()
 Menders.start()
 
+-- The beam itself. Its core and its dark sheath are lines of their own that go where it goes.
 local function only(): any
-	local line = next(lines)
-	assert(line and next(lines, line) == nil, "A gun has one beam")
-	return line
+	local beam, count = nil, 0
+	for line in lines do
+		count += 1
+		if line.Name == "RepairBeam" then
+			assert(not beam, "A gun has one beam")
+			beam = line
+		end
+	end
+	assert(beam and count == 3, "A beam is a core, a body and a dark sheath")
+	for line in lines do
+		assert(line.CFrame == beam.CFrame and line.Size.Z == beam.Size.Z, "A layer of the beam left it")
+	end
+	return beam
 end
 local function pass(seconds: number)
 	now += seconds
@@ -89,12 +114,13 @@ for _ = 1, 10 do
 		plate.CFrame *= CFrame.new(-2, 0, 0)
 		pass(0.05)
 		local line = only()
-		assert(line.Transparency == 0, "The beam goes out between two pulses")
+		assert(line.Transparency < 0.5, "The beam goes out between two pulses")
 		assert((tip(line) - plate.CFrame * Vector3.new(4, 2, 4)).Magnitude < 0.01, "The beam leaves the squadmate")
 	end
 end
 assert(Menders.target("healer") == "squadmate" and Menders.target("squadmate") == nil)
 local thick = only().Size.X
+assert(sparks.Mend == 10, "Every pulse that heals sparks where it meets the plate")
 
 -- The slowest beam goes dark between its pulses, but the healer can still read about it.
 pass(0.5)
@@ -105,7 +131,8 @@ assert(next(lines) == nil and Menders.target("healer") == nil, "A beam stays aft
 -- A beam that heals nobody looks different, and doesn't count as healing.
 Menders.show(gun, shot(nil))
 pass(0.05)
-assert(only().Size.X < thick / 2 and only().Transparency > 0 and Menders.target("healer") == nil)
+assert(only().Size.X < thick / 2 and only().Transparency > 0.5 and Menders.target("healer") == nil)
+assert(sparks.Mend == 10, "A beam that heals nobody sparks")
 -- A gun that is gone takes its beam with it.
 gun.Parent = nil
 pass(0.01)

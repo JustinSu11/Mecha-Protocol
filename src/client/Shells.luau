@@ -10,6 +10,8 @@ local Barrel = require(Shared:WaitForChild("Barrel"))
 local Lob = require(Shared:WaitForChild("Lob"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local Splash = require(Shared:WaitForChild("Splash"))
+local Vfx = require(Shared:WaitForChild("Vfx"))
+local Bursts = require(script.Parent:WaitForChild("Bursts"))
 
 local Shells = {}
 
@@ -38,6 +40,8 @@ local FRIENDLY, HOSTILE = Color3.fromRGB(70, 150, 255), Color3.fromRGB(255, 60, 
 local OUTLINE = Color3.fromRGB(35, 35, 38)
 local SHELL_COLOR = Color3.fromRGB(255, 190, 90)
 local SHELL_SIZE = Vector3.new(3, 3, 8)
+-- How long the streak behind a plain shell lasts, in seconds.
+local STREAK = 0.35
 -- A shell for thin pipes is this much thinner.
 local THIN = Vector3.new(0.8, 0.8, 1)
 -- How far a mark floats over the ground, in studs. A hostile one lies on top where two marks meet.
@@ -176,7 +180,7 @@ local function isMarked(warning: Lob.Warning): boolean
 end
 
 -- The model of a shell is `GradeEffects.Parts.<part id>.Shell`, or else `GradeEffects.Shell`. Its front is its nose.
--- Until there is one, the shell is a plain glowing block.
+-- Until there is one, the shell is a plain glowing block with a streak and dark smoke behind it.
 local function newBody(gun: BasePart?): PVInstance
 	local folder = ReplicatedStorage:FindFirstChild("GradeEffects")
 	local parts = folder and folder:FindFirstChild("Parts")
@@ -197,6 +201,19 @@ local function newBody(gun: BasePart?): PVInstance
 	body.Material = Enum.Material.Neon
 	body.Color = SHELL_COLOR
 	body.Size = SHELL_SIZE * thin
+	local above, below = Instance.new("Attachment"), Instance.new("Attachment")
+	above.Position = Vector3.new(0, body.Size.Y / 2, body.Size.Z / 2)
+	below.Position = Vector3.new(0, -body.Size.Y / 2, body.Size.Z / 2)
+	above.Parent, below.Parent = body, body
+	local streak = Instance.new("Trail")
+	streak.Attachment0, streak.Attachment1 = above, below
+	streak.Color = ColorSequence.new(SHELL_COLOR)
+	streak.Transparency = NumberSequence.new(0.2, 1)
+	streak.WidthScale = NumberSequence.new(1, 0)
+	streak.Lifetime = STREAK
+	streak.FaceCamera = true
+	streak.Parent = body
+	Bursts.smoke(body)
 	return body
 end
 
@@ -254,6 +271,9 @@ function Shells.show(shot: Barrel.Shot, lands: number)
 	place(shell, 0)
 	shell.body.Parent = workspace
 	shells[shell] = true
+	if part and part.gun then
+		Bursts.play("Muzzle", shell.body:GetPivot(), Vfx.muzzle(part.gun))
+	end
 end
 
 function Shells.start()
