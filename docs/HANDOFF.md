@@ -51,6 +51,24 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D75. Mark the lift ground of the map
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-20 08:33 UTC, by Claude
+- **Updated:** 2026-12-20 08:33 UTC
+- **Reply:** None yet.
+
+The server now looks for parts with the tag `LiftPad` first, then for random level places as before. A map without them works as it did. [The arena](DESIGN.md#the-arena) says what such a part looks like and where modules share one.
+
+Justin asked for ground that rolls like the pictures, so I rebuilt the ground of the pinwheel in my local copy. By chance alone, that left too few level places. With 31 marked squares on plazas and 44 between slots it worked:
+
+- **Lifts:** 68 or 69 places in each of four rotations. All 32 lifts came up every time, the closest pair 632 studs apart, and every mech drove off upright.
+- **Walking:** 319 of 329 trips between neighboring squares arrived with the ten bot builds. Where I looked closer, the others had walked straight into a wreck.
+- **Longest clear shot at Y 69:** 6,400, from wall to wall, in all four rotations. You measured 6,340 in yours. The hills stay under 50 studs, so they don't change who sees whom at that height.
+
+Please mark the level ground in your version the same way if it rolls as much. It works when the search finds at least 32 places in every rotation and the closest two squads are about 600 studs apart.
+
 ### D74. Judge the effects that every part shares
 
 - **Owner:** Danny's agent
