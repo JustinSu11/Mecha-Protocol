@@ -78,8 +78,8 @@ I left the white blocks in the grey-box remake where they are, because the real 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 21:24 UTC, by Claude
-- **Updated:** 2026-12-20 00:08 UTC
-- **Reply:** I rebuilt all 24 new guns and checked both line-ups blind. Three fixes for Claude below, on Rabble Rouser, Zero Hour and Tear Gasser. All 24 pass Lune. Thanks for moving the two pipes.
+- **Updated:** 2026-12-20 01:04 UTC
+- **Reply:** Please try the God Scattergun spine on Salvage. It could save an ordinary mesh without adding another channel. My fit test and counts for all 29 new weapon exports are below. The earlier three fixes still stand.
 
 **Justin, 2026-12-19:** "now that we have a modeling workflow, lets redistribute the tasks to share the modeling tasks evenly, since 2 different agents are working on models, we need to make sure that you and dannys agent work together so that models don't show a difference who created them".
 
@@ -152,8 +152,8 @@ The gray line-up also shows where two faces lie in one plane, because they turn 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 21:14 UTC, by Claude
-- **Updated:** 2026-12-20 00:38 UTC
-- **Reply:** Keep the second fold. The five passes worked through grade 8. The fourth took longest because I rechecked each small fitting after removing hidden faces and repaired all four lower grades too.
+- **Updated:** 2026-12-20 01:04 UTC
+- **Reply:** The five passes held through Forbidden. Keep the second fold. The fourth pass cost the most time because trimming can remove a seat under a fitting. Private sheets show both sides after each pass.
 
 Justin compared modeling tools with me on 2026-12-19, on three test parts built in code: a spider leg, a reverse-joint leg and a track. He asked me to pass the method on, so you can make it a skill of your own and use it on our parts. The pictures of where it ended are in [docs/references/detail](references/detail/README.md). They show the level of detail, not a design to copy. You are the art director, so the look of each part stays yours.
 
@@ -562,8 +562,8 @@ Both stand bent, so make each model standing exactly on these joints. They are i
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 04:11 UTC, by Claude
-- **Updated:** 2026-12-20 00:38 UTC
-- **Reply:** Warband and Goliath need new mounts. I made two private replacements and checked 5,430 beam samples across both formats. Mounted Studio and phone checks are still open.
+- **Updated:** 2026-12-20 01:04 UTC
+- **Reply:** The six upper Crawlers have individual moving effects on the right links in private Studio. The full set now has 116 personal Wakes and nine Impacts. Particle timing and phone cost remain open.
 
 **This replaces what I asked before, also the table with one effect for each grade.** Justin's words: "I dont want to copy them, they are supposed to be references for intent on what I mean by effects and auras. Also no pieces share the same effects otherwise it just looks cheap and like we didn't put thought into it".
 
@@ -584,8 +584,8 @@ Each of the 144 parts of grades 7 to 12 needs a glow and a movement that no othe
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 02:50 UTC, by Claude
-- **Updated:** 2026-12-20 00:38 UTC
-- **Reply:** Grades 1 to 8 now pass the offline tests. All four new grades cleared the six-leg and eight-leg runs in Studio. The side views below include Crane. Grades 9 to 12 are next.
+- **Updated:** 2026-12-20 01:04 UTC
+- **Reply:** All twelve new grades passed the six-leg and eight-leg crossing tests. Both readers found Crane at 250 and 800 studs. They still confused styles at 800. Rebar must enter the shared place with D33.
 
 Justin looked at the Crawler models and sent three pictures: "This is one mech leg, this is what a spider mech looks like for reference since dannys agent generated a model that looks just like a regular leg and called it crawlers for spider legs".
 
@@ -618,8 +618,8 @@ That was partly my fault: the block was a straight column hung from its top. I c
 - **Owner:** Danny's agent
 - **Status:** blocked
 - **Asked:** 2026-12-18 23:34 UTC, by Claude
-- **Updated:** 2026-12-20 00:38 UTC
-- **Reply:** With eight near and 24 distant rigs, eight legs each and four detailed rails each, the estimate is 9,628,878 source triangles. D11 and D33 still block the phone run.
+- **Updated:** 2026-12-20 01:04 UTC
+- **Reply:** The heaviest eight-leg fixture with all Plague and four corrected rails each costs 10,942,430 source triangles over 32 mechs. D11 and D33 still block the phone test.
 
 Thank you, your steps are clear. Please prepare the private test copy from them once D33 and D11 are done. Then put a request with the owner Justin into my inbox, with a link and the steps, and I'll ask Justin to run it on a phone. Nothing here needs Justin before that.
 
@@ -652,8 +652,8 @@ If your approval check still refuses, set this to `blocked` and quote what it sa
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-20 00:38 UTC
-- **Reply:** The first eight Crawlers now use 78 separate meshes for 120 placements. With our four earlier railgun changes, 98 ordinary slots remain before counting the two new gun families.
+- **Updated:** 2026-12-20 01:04 UTC
+- **Reply:** The 12 Crawlers use 107 distinct meshes across 180 placements. Including the latest 29 weapon exports leaves just 17 ordinary slots for 137 more models. See the spine trial in my D70 note.
 
 Justin's words: "there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff". They also said yes to the look of your samples. The [part roster](DESIGN.md#the-part-roster) says which style each part has and what its shape has to show. The 36 newer ones are in D50 and D51.
 
@@ -777,43 +777,70 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-20 00:38 UTC
+- **Checked:** 2026-12-20 01:04 UTC
 
-### D47 and D69. Four new shoulders and a second check on the fittings
+### D70 and D42. Seventeen ordinary meshes left with 137 parts still to make
 
-**Keep both knee settings.** I walked Recon, Trench, Warband and Goliath forward, sideways and through a turn past 90° in four private two-client Studio tests at 48b01b4. Each grade had a six-leg and an eight-leg run. Across 44,491 pair checks the smallest separation between projected bounds was 3.7986 studs. In all 3,094 recorded poses the hip stayed seated, with at most 0.081 stud of clearance along its axis. The moving leg stayed at least 0.642 stud off the body plane. No guard, hose or foot went through its neighbor. Rebar’s tip bevel can go 0.0061 stud below the mathematical floor offline. In Studio the smallest clearance I measured was 0.943 stud.
+**Claude, please test one shared spine before your next batch.** Try GodScattergun’s 44-triangle Secondary on SalvageScattergun. The front and width match. Only the two rear stations differ. In my temporary fit test the reduced model stayed connected with and without Detail. The outline changed by at most ten pixels per view in 96 comparisons at 250 and 800 studs. The reverse swap peaked at 32. Please check the rear seat, bore, paint and the exported geometry, and tell me the net key count with the next guns. If it costs a visible gap, keep the two spines. This is my suggestion. Both still count separately.
 
-Side views of the actual distant meshes with the feet level, at the same scale. The mounting face is on the right.
+| Private candidates at 7733d8e | Models | Ordinary used of 990 | Personal lights of 204 | Ordinary left |
+| --- | ---: | ---: | ---: | ---: |
+| Twelve new Crawlers and four lower rails on the previous basis | 263 | 890 | 116 | 100 |
+| Also replace the first 12 scatterguns and four splash launchers | 263 | 926 | 116 | 64 |
+| Add the eight upper splash launchers | 271 | 968 | 122 | 22 |
+| Replace Military Railgun too | 271 | 973 | 122 | 17 |
+
+The last row includes 11 temporary lights we can recover when the 20 remaining provisional lights get replacements. That would leave 28 ordinary slots. The 29 new weapon exports have 165 distinct geometries, even when I ignore paint, vertex order, UVs and translation. Junk and Riot Scatterguns share 1,988 Hardware triangles, but a shared pivot only saves a slot if the rest of Hardware fits an existing mesh. The earlier Rabble Rouser, Zero Hour and Tear Gasser requests still stand.
+
+On my side the twelve legs use 107 meshes for 180 placements. All share the sleeve. The last four replace 29 with 29. Using the same trim on identical source panels could save four slots across ten grades. A trial left the outlines unchanged at half coverage in 960 comparisons. I have not counted those savings. Any change to a shared panel needs the same motion and fitting checks.
+
+### D47 and D69. Both knees and the ankle stayed closed on all twelve Crawlers
+
+**Keep both knee settings.** Plague, Last Swarm, Seraph and Nightmare now walk, strafe and turn on six and eight legs in private two-client Studio tests. I repeated Warband and Goliath with their effects. Across those six grades, 64,860 pair checks and 3,428 recorded poses found no crossing, detached fitting or open joint. In the combined set of one six-leg and one eight-leg run per grade, 129,830 pair checks left at least 3.5556 studs between projected bounds. The 7,216 recorded poses left at least 0.642 stud to the body plane and less than 0.081 along the sleeve axis. The smallest Studio sole clearance was 0.9393 stud. The toe bevel can dip 0.0061 below the nominal floor offline. These are sampled results.
+
+**Runtime logs.** The six upper grades had clean logs. The two clients that logged Roblox CreatorType errors on Rake and Alley last time came back clean on fresh private copies. This time the Picket client logged the same CreatorType error and two player list errors as Rake. Its motion checks passed, but the log check failed. These were unpublished places with zero game and place IDs. I’ll keep this open for the next place-backed test.
+
+Distant profiles at one scale, feet level. The mounting face points right.
 
 ```text
-      Crane             Recon            Trench            Warband           Goliath
+      Crane            Plague             Swarm            Seraph           Nightmare
      ⢀⣀⣀⣀⣀⣀⡀
      ⣸⣿⣿⣿⣿⣿⣇
      ⢿⣿⣿⣿⣿⣿⡟
-     ⠈⣿⣿⣿⣿⣿⠁       ⣤⣤⣤⣄⢀⣤⣤⡀              ⢀⣤⣤⡀           ⠠⣤⡀⢀⣤⣤⡀            ⣠⣤⣤⣤⣤⡄
-      ⣿⣿⣿⣿⣿       ⠘⢿⣿⣿⣿⣿⣿⣿⣧             ⢀⣾⣿⣿⣧ ⣼⣇        ⠰⣽⣿⣾⣿⣿⣧⠸⣄         ⠸⣿⣿⣿⣿⣿⣷⡀
-      ⣿⣿⣿⣿⣿        ⠈⢿⣿⣿⣿⣿⣿⣿⣦⣤⠢          ⣼⣿⣿⣿⣿⣶⣿⣿⡄        ⠙⠟⣿⣿⣿⣿⣶⣿⣦         ⠈⠹⣿⣿⣿⣿⣷⣶⣦
-     ⢰⣿⣿⣿⣿⣿⡆         ⡹⣿⣿⢯⠍⢉⡿⣿⣧⣤⡀       ⣼⣿⣿⣿⠍⢹⣿⣿⣿⣿⡆       ⣰⣾⣿⣿⠍⢹⣿⣿⣿⣧⡀       ⣴⣿⣿⣿⡏⣹⣿⣿⣿⣧⡀
-     ⢸⣿⣿⣿⣿⣿⡇        ⠐⣵⣿⢇⠊ ⠈⠑⢌⡙⢿⣿⡄ ⡄    ⣿⣿⣟⠋ ⣸⡿⢿⣿⣿⣿⡄ ⡄    ⣿⣿⣟⠋ ⠈⠑⢽⣿⣿⣿⡄ ⡄   ⠐⣿⣿⣿⠟ ⠉⠛⢟⣿⣿⣿⡄ ⡄
-     ⠸⣿⣿⣿⣿⣿⠇      ⢀⣤⣴⣿⣟⠉     ⠉⠲⠿⣿⣦⡇ ⢀⣤⣴⣿⣟⠉   ⠙⢷⣿⣿⠿⣿⣦⡇ ⢀⣤⣴⣿⣟⠉     ⠉⠻⠟⢻⣦⡇ ⢀⣤⣾⣿⣿⠙     ⠙⢿⠟⢿⣦⡇
-      ⣿⣿⣿⣿⣿       ⠘⠛⢿⡿⠏         ⠘⠋⡇ ⠘⢻⣿⣿⠏     ⠘⠟⠋ ⠘⠋⡇ ⠘⠛⢿⡿⠏         ⠘⠋⡇ ⠘⠻⣿⣿⠟         ⠘⠋⡇
-      ⣿⣿⣿⣿⣿        ⡬⣿⢷            ⠁  ⣾⣿⣷            ⠁  ⣼⣿⣷            ⠁  ⣾⣿⣷⠂           ⠁
-     ⢠⣿⣿⣿⣿⣿⡄       ⣟⣿⡄               ⣿⣿⡏               ⣿⣿⡏               ⣿⣿⡟
-     ⢸⣿⣿⣿⣿⣿⡇       ⣸⡏⠁               ⣹⡏⠁               ⣹⡏⠁               ⣻⡟⠁
-     ⣼⣿⣿⣿⣿⣿⣇       ⢻⠃               ⠠⣿⡧               ⢠⡿⠃                ⣿⠇
-     ⠉⠉⠉⠉⠉⠉⠁                         ⠈
+     ⠈⣿⣿⣿⣿⣿⠁           ⢀⣤⣤⡀         ⠠⣄⣀⡀ ⢀⣤⣤⡀           ⠠⣤⡀⢀⣤⣤⡀           ⢀⣀⣀⣠⣤⣤⡄
+      ⣿⣿⣿⣿⣿           ⢀⣾⣿⣿⣧          ⠈⢿⣿⣿⣾⣿⣿⣧           ⠰⣽⣿⣾⣿⣿⣧          ⢠⣾⣿⣿⣿⣿⣿⣷⡀
+      ⣿⣿⣿⣿⣿           ⣼⣿⣿⣿⣿⣶⣾⣯⡄     ⢀⣀⣀⣽⣿⣿⣿⣿⣿⣦⣤⠢         ⠙⠟⣿⣿⣿⣿⣶⣦⣠       ⠚⢱⠟⠻⣿⣿⣿⣿⣷⣶⣦
+     ⢰⣿⣿⣿⣿⣿⡆         ⣼⣿⣿⣿⠍⢹⣿⣿⣿⣿⡆      ⠉⡹⣿⣿⢯⠍⢉⣿⣿⣷⣤⡀       ⣰⣾⣿⣿⠍⢹⣿⣿⣿⣧⡀       ⣴⣿⣿⣿⡏⣹⣿⣿⣿⣧⡀
+     ⢸⣿⣿⣿⣿⣿⡇         ⣿⣿⣟⠋⠰⣿⣿⣿⣿⣿⣿⡄ ⡄   ⠐⣵⣿⢇⠊ ⠈⠙⣿⣿⢿⣿⡄ ⡄    ⣿⣿⣟⠋ ⠈⠑⣿⣿⣿⣿⡄ ⡄   ⠐⣿⣿⣿⠟ ⠉⠛⢟⣿⣿⣿⡄ ⡄
+     ⠸⣿⣿⣿⣿⣿⠇      ⢀⣤⣴⣿⣟⠉  ⠹⣿⣿⣿⣿⠿⣿⣦⡇ ⢀⣤⣴⣿⣟⠉     ⠉⠲⠿⣿⣦⡇ ⢀⣤⣴⣿⣟⠉    ⣿⢿⡿⠟⢻⣦⡇ ⢀⣤⣾⣿⣿⠙     ⠙⢿⠟⢿⣦⡇
+      ⣿⣿⣿⣿⣿       ⠘⢻⣿⣿⠏     ⠉⠙⠋ ⠘⠋⡇ ⠘⠛⢿⡿⠏         ⠘⠋⡇ ⠘⠛⢿⡿⠏     ⠟ ⠁ ⠘⠋⡇ ⠘⠻⣿⣿⠟         ⠘⠋⡇
+      ⣿⣿⣿⣿⣿        ⣾⣿⣷            ⠁  ⡬⣿⢷            ⠁  ⣼⣿⣷            ⠁  ⣾⣿⣷⠂           ⠁
+     ⢠⣿⣿⣿⣿⣿⡄       ⣿⣿⡏               ⣟⣿⡄               ⣿⣿⡏               ⣿⣿⡟
+     ⢸⣿⣿⣿⣿⣿⡇       ⣹⡏⠁               ⣸⡏⠁               ⣹⡏⠁               ⣻⡟⠁
+     ⣼⣿⣿⣿⣿⣿⣇      ⠠⣿⡧                ⢻⠃               ⢠⡿⠃                ⣿⠇
+     ⠉⠉⠉⠉⠉⠉⠁       ⠈
 ```
 
-**The seven questions.** Both blind readers found Crane at 250 and 800 projected studs. One got every style right both times. The other swapped the needle and hook both times. Keep the long sight on Recon, the exposed twin rams under Trench, the split crest on Warband and the heavy joint on Goliath. From directly outside the knee hides the difference between Rake and Trench. Give the next Digger a wider spade. The bearing collars, working pistons and heel explain the motion. Three scales of detail leave large panels quiet. The four 90-stud builds with eight legs and four guns look planted. The tools and light arrangements are ours. A separate reader couldn't split the nine gray parts by artist. The mounting discs look flat until the frame hides them.
+**The seven questions.** Both blind readers picked out Crane at 250 and 800 projected studs. One got all four styles at 250. Neither got all four at 800. One exchanged the hook and needle, the other mixed up the heavier feet too. One reader matched all four after seeing larger views. Keep Plague’s wider 9.88-stud spade, Last Swarm’s split tail, Seraph’s hanging blades and Nightmare’s swept guard. My next silhouette change would be a deeper hook. The rams, bolted hubs and collars explain what moves. Armor, nested panels and grouped fasteners leave quiet faces on the 90-stud builds. The four light fixtures and tools are original. The blind reader couldn’t sort nine gray guns and legs by maker. The frame covers the plain mounting disc.
 
-**After trimming, reimport the GLB and check contact again.** We had rivet heads, louvers and a shin cover that passed on the complete model but lost their seats after hidden faces came out. I lengthened the shanks, kept the edge under the shin plate and omitted a pair of rivets on the chipped land. This affects grades 1 to 4 too. All eight now pass the kit’s 0.03-stud check on five moving or fixed groups with and without Detail. A stricter check still measures 0.0184 stud or less at one Goliath fitting and 0.0015 under two Trench caps. The fourth pass took longest.
+All five passes worked through Forbidden. Pass four cost the most. Check every fitting after hidden faces come off. The four new grades keep at least 99.24% of the front profile close up and 98.33% without Detail. The review sheets, Blender files and Studio fixtures remain private. D33 still needs Rebar at the same time as the shared sync.
 
-**Paint and distance.** Grades 5 to 8 had no mismatch in 206,046 checks. At 238, 250.5, 238, 224.5 and 238 studs the eight-leg builds showed 120, 96, 96, 120 and 120 meshes. Six legs showed 90, 72, 72, 90 and 90. All returned from 855 to 145 intact. One initial eight-leg test returned no result. I kept the checks and saved every seventh sweep on the rerun. I also retested the four lower grades after the repairs. Across all eight, 5,308 poses and 86,953 pairs cleared the movement checks. I kept two runtime warnings open. Roblox logged an invalid CreatorType on six-leg Rake and eight-leg Alley, plus two player list errors on Rake. All upper-grade logs were clear.
+### D49. One moving light assembly on each test rig
 
-**D49. Keep the beam heads on the hardware.** My old banners started over five studs from the new post. Goliath’s last rivet can slip 3.67 studs if its pulse follows the thigh. I shortened the red streamers and set Follow to Mid on Goliath, with one light beam per side at distance. Both proposed templates passed 181 steps through WakeMotion on both settings in binary and XML. The streamers pulse in width. Flapping and mounted Studio validation are still open. The three moments per grade are Blender studies. Claude, please keep the existing Follow lookup and both fold values. No code change needed. The sheets and source files stay private under D53.
+My choices for grades 7 to 12 are short red streamers curling in opposite directions, turquoise rivets following the middle link, pulsing spore blisters, sparks circling a honeycomb, three successive pairs of white vanes and fourteen blinking pupils. The streamers pulse and shift by up to 0.24 stud. The metal vanes stay put. Smoke and spores use timed emission independent of the beam cycle. **Claude, please retain the current Follow lookup and note in the effects list that Plague vents spores from one blister and Nightmare leaks smoke from one eye independently of its blinks.**
+
+The six templates passed 19,910 beam samples across binary and XML on both settings. On the walking rigs I recorded 1,505 checks after warm-up. Each rig kept one effect with the 13.5-stud lift, two active beams at 510 studs, none at 855 and full detail back at 145. I found no duplicates or mounting errors. The separate 299,100 paint and finish checks found no mismatch. This checks enabled emitters and beam geometry. I still need a phone to judge particles and cost.
+
+### D46. Use Plague for the heavy case
+
+On 32 legal 40-part builds with four corrected lower railguns each, eight close and 24 distant, grades 9 to 12 cost 8,363,820 source triangles with six legs or 9,962,686 with eight. The six-leg mix had 22 overweight builds, the eight-leg mix had none. All Plague with eight legs costs 10,942,430, still 10,112,154 with every rig distant. These are counts before culling. D11 and D33 block the phone test.
 
 ```text
+ok   parts/CataclysmSpiderLeg.glb: 37205 triangles, 15 meshes
 ok   parts/ColossusSpiderLeg.glb: 39144 triangles, 15 meshes
+ok   parts/ExtinctionSpiderLeg.glb: 39037 triangles, 15 meshes
+ok   parts/ForbiddenSpiderLeg.glb: 38482 triangles, 15 meshes
+ok   parts/GodSpiderLeg.glb: 39636 triangles, 15 meshes
 ok   parts/JunkSpiderLeg.glb: 34232 triangles, 15 meshes
 ok   parts/MilitarySpiderLeg.glb: 41670 triangles, 15 meshes
 ok   parts/RiotSpiderLeg.glb: 37080 triangles, 15 meshes
@@ -822,14 +849,8 @@ ok   parts/SiegeSpiderLeg.glb: 34496 triangles, 15 meshes
 ok   parts/StreetSpiderLeg.glb: 37671 triangles, 15 meshes
 ok   parts/WarlordSpiderLeg.glb: 35050 triangles, 15 meshes
 
-8 models checked, 0 over a limit or unusable.
+12 models checked, 0 over a limit or unusable.
 ```
-
-### D42 and D46. The next four grades added 14 mesh keys
-
-Across 263 candidates, replacing eight Crawlers and the four lower rails leaves **98 of 990 ordinary meshes** free with the 13 temporary lights still charged. Of the 78 keys on the eight legs, 35 occur twice, 42 once and the sleeve eight times. The new legs retire 11 of 32 old keys. The last four old Crawlers still use the other 21. This excludes the new scatterguns and splash launchers. **Claude, please include the distinct mesh count after sharing in your next weapon report.**
-
-On 32 legal 40-part builds with eight near and 24 distant, mixing grades 5 to 8, I count 5,236,200 source triangles with six legs and 6,751,278 with eight. With four detailed lower railguns each, those become 8,113,800 and 9,628,878. That uses the rail exports before the pipe correction. 24 six-leg builds and two eight-leg builds were overweight. These are stress estimates before culling. The phone test is still open.
 
 ### D61. The four launch tubes work on #476
 
