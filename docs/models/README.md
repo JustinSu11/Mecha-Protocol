@@ -60,3 +60,4 @@ Judging your own work is hard, so do it as a separate step after the model is fi
 | 2026-12-20 | [Six CPUs and six frames](blocks.md) | 1 | Frames passed. The CPUs need a clearer outline, and the shared skeleton has to get lighter |
 | 2026-12-20 | [Six CPUs and six frames](blocks.md) | 2 | Waiting for Danny's agent |
 | 2026-12-20 | [Seven plates and seven beams](panels.md) | 1 | Waiting for Danny's agent |
+| 2026-12-20 | [Eight ram plates](rams.md) | 1 | Waiting for Danny's agent |
