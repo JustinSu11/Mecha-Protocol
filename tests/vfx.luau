@@ -1,0 +1,129 @@
+-- Checks every effect in `Shared.Vfx` against the eight layers of AGENTS.md, the phone budget and the game's colors,
+-- and that every gun's shot gets the effect that fits what it does.
+local fs = require("@lune/fs")
+local Parts = require("../src/shared/Parts")
+local Vfx = require("../src/shared/Vfx")
+
+local KINDS = { Ball = true, Puffs = true, Ring = true, Line = true, Light = true }
+-- The outlines and landing marks that tell friend from foe. No shape of an effect may look like either.
+local OUTLINES = { friendly = { 70, 150, 255 }, hostile = { 255, 60, 50 } }
+
+local function ends(layer: Vfx.Layer): number
+	return layer.at + layer.lasts
+end
+local function brightness(color: { number }): number
+	return 0.2126 * color[1] + 0.7152 * color[2] + 0.0722 * color[3]
+end
+local function apart(a: { number }, b: { number }): number
+	return math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2 + (a[3] - b[3]) ^ 2)
+end
+
+local count = 0
+for name, effect in Vfx.effects do
+	count += 1
+	local byNumber: { [number]: Vfx.Layer } = {}
+	local last = 0
+	for _, layer in effect.layers do
+		assert(layer.layer > last and layer.layer <= 8, `{name}: its layers are in order, 1 to 8, each once`)
+		last = layer.layer
+		byNumber[layer.layer] = layer
+		assert(KINDS[layer.kind], `{name}: layer {layer.layer} is of no known kind`)
+		assert(layer.at >= 0 and layer.lasts > 0, `{name}: layer {layer.layer} never shows`)
+		assert(#layer.color == 3, `{name}: layer {layer.layer} has no color`)
+		if layer.kind == "Puffs" then
+			local isWhole = (layer.count or 0) > 0 and layer.puff ~= nil and layer.speed ~= nil
+			assert(isWhole, `{name}: the puffs of layer {layer.layer} lack a count, a picture or a speed`)
+		elseif layer.kind == "Ball" or layer.kind == "Ring" or layer.kind == "Line" then
+			for side, color in OUTLINES do
+				local isClear = apart(layer.color, color) > 100
+				assert(isClear, `{name}: layer {layer.layer} could be taken for a {side} outline or mark`)
+			end
+		end
+	end
+	-- A layer is there, or the effect says why not. Never both, and never neither.
+	for number, what in Vfx.LAYERS do
+		local reason = effect.skipped[number]
+		if byNumber[number] then
+			assert(not reason, `{name}: it has a {what} and a reason to leave it out`)
+		else
+			assert(reason and #reason >= 20, `{name}: it has no {what}, and doesn't say why`)
+		end
+	end
+	local core, body, dark, tail, glow = byNumber[1], byNumber[2], byNumber[3], byNumber[7], byNumber[8]
+	assert(core and body and dark and tail, `{name}: every effect has a core, a body, a dark copy and a tail`)
+	-- The core comes first and goes first, and the tail goes last, so the effect fades instead of popping off.
+	for _, layer in effect.layers do
+		assert(core.at <= layer.at and ends(core) <= ends(layer), `{name}: its core outlasts layer {layer.layer}`)
+		assert(ends(tail) >= ends(layer), `{name}: layer {layer.layer} outlasts its tail`)
+	end
+	assert(tail.at >= ends(core), `{name}: its tail starts before the core is gone`)
+	assert(ends(tail) == Vfx.length(effect))
+	assert(brightness(dark.color) < brightness(body.color) / 2, `{name}: its dark copy isn't darker than its body`)
+	assert(core.light, `{name}: nothing of it is left on a phone`)
+	if glow then
+		assert(glow.kind == "Light" and glow.at == core.at, `{name}: its light isn't timed to its core`)
+		assert(glow.to <= 60, `{name}: Roblox lights reach 60 studs`)
+	end
+	assert(Vfx.puffs(effect, false) <= Vfx.MOST_PUFFS, `{name}: too many particles`)
+	assert(Vfx.puffs(effect, true) <= Vfx.MOST_LIGHT_PUFFS, `{name}: too many particles for a phone`)
+	-- One that plays many times a second has no light, because many of them show at once.
+	assert(not (effect.often and glow and name ~= "Jammed" and name ~= "Mend"), `{name}: a light for every shot`)
+end
+assert(count == 11, "An effect was added or removed: update this test and docs/DESIGN.md")
+
+-- Every gun in the game gets an effect that fits what it does.
+local function ring(name: string): Vfx.Layer
+	for _, layer in Vfx.effects[name].layers do
+		if layer.kind == "Ring" then
+			return layer
+		end
+	end
+	error(`{name} has no ring`)
+end
+local guns = 0
+for id, part in Parts.list do
+	local gun, ability = part.gun, part.ability
+	if gun then
+		guns += 1
+		local onSurface, scale = Vfx.hit(gun, false, gun.range / 2)
+		local inAir, airScale = Vfx.hit(gun, true, gun.range / 2)
+		assert(onSurface == nil or Vfx.effects[onSurface], `{id}: no such effect`)
+		assert(inAir == nil or Vfx.effects[inAir], `{id}: no such effect`)
+		if gun.mend then
+			assert(not onSurface and not inAir, `{id}: a repair beam shows no hit`)
+		elseif gun.splash then
+			-- The ring ends exactly where the damage does.
+			assert(onSurface == "Burst" and math.abs(ring("Burst").to * scale - 2 * gun.splash) < 0.01, id)
+			assert(inAir == "AirBurst" and airScale > 0, `{id}: a shell bursts in the air too`)
+		elseif gun.flak then
+			assert(onSurface == "Hit" and inAir == "AirBurst", `{id}: flak bursts in the air only`)
+			assert(Vfx.hit(gun, true, gun.range) == nil, `{id}: flak that found nobody bursts`)
+		else
+			assert(onSurface and not inAir, `{id}: a shot shows where it lands, and nowhere else`)
+			local isHeavy = gun.punch or (gun.cooldown >= 1 and not gun.pellets)
+			assert((onSurface == "Slug") == isHeavy, `{id}: a slow, hard shot hits heavier than a fast one`)
+			assert(scale >= 1 and scale <= 1.6, id)
+		end
+		local flash = Vfx.muzzle(gun)
+		assert(flash >= 0.7 and flash <= 3, `{id}: its flash at the barrel is out of range`)
+	end
+	if ability and ability.name == "Emp" then
+		local reach = ring("Emp").to * ability.far / 200
+		assert(math.abs(reach - 2 * ability.far) < 0.01, `{id}: the ring of its EMP ends where its reach does`)
+	end
+end
+assert(guns > 100, "The guns are gone")
+local junk = Parts.list
+assert(select(2, Vfx.hit(junk.JunkRailgun.gun, false, 100)) > select(2, Vfx.hit(junk.JunkCannon.gun, false, 100)))
+assert(Vfx.muzzle(junk.JunkRailgun.gun) > Vfx.muzzle(junk.JunkCannon.gun))
+assert(Vfx.muzzle(junk.JunkCannon.gun) > Vfx.muzzle(junk.JunkMachineGun.gun))
+assert(Vfx.hit(junk.JunkFist.gun, false, 10) == "Slug" and Vfx.hit(junk.JunkFist.gun, true, 70) == nil)
+
+-- Justin ruled out camera shake. No effect here may move the view.
+for _, file in { "Bursts", "Hits", "AbilityEffects", "Menders", "Shells", "Missiles" } do
+	local source = fs.readFile(`src/client/{file}.luau`)
+	local movesView = string.find(source, "CameraShake", 1, true) or string.find(source, "[Cc]amera%.CFrame%s*[%+%*]?=")
+	assert(not movesView, `{file} moves or shakes the view`)
+end
+
+print(`ok: {count} effects have their layers, fade out, fit a phone, and every one of {guns} guns gets the right one`)

@@ -7,6 +7,8 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Barrel = require(Shared:WaitForChild("Barrel"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local Vfx = require(Shared:WaitForChild("Vfx"))
+local Bursts = require(script.Parent:WaitForChild("Bursts"))
 local Menders = require(script.Parent:WaitForChild("Menders"))
 local Missiles = require(script.Parent:WaitForChild("Missiles"))
 local Shells = require(script.Parent:WaitForChild("Shells"))
@@ -114,6 +116,8 @@ function Trigger.start()
 	if shown:IsA("UnreliableRemoteEvent") then
 		shown.OnClientEvent:Connect(function(shots: { Barrel.Shot })
 			local straight: { Barrel.Shot } = {}
+			-- Where each gun flashes, and how big. A scattergun flashes once for all its pellets.
+			local flashes: { [BasePart]: { at: CFrame, scale: number } } = {}
 			for _, shot in shots do
 				local part = shot.gun and Parts.list[shot.gun.Name]
 				if shot.lands then
@@ -125,11 +129,18 @@ function Trigger.start()
 				elseif shot.gun and not Barrel.isPunch(shot.gun) then
 					local from = Barrel.tip(shot.gun, shot.to, shot.from, os.clock())
 					table.insert(straight, { gun = shot.gun, from = from, to = shot.to })
+					local way = shot.to - from
+					if part and part.gun and way.Magnitude > 0.05 then
+						flashes[shot.gun] = { at = CFrame.lookAlong(from, way), scale = Vfx.muzzle(part.gun) }
+					end
 				elseif not shot.gun then
 					table.insert(straight, shot)
 				end
 			end
 			Tracers.show(straight)
+			for _, flash in flashes do
+				Bursts.play("Muzzle", flash.at, flash.scale)
+			end
 		end)
 	end
 end

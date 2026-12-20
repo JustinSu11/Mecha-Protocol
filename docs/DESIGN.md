@@ -702,7 +702,7 @@ Two utility parts do something when the pilot presses the ability key, Q on a ke
 - **An EMP switches off the weapons of every enemy mech within 200 studs for 3 seconds,** and works again after 25. Jammed mechs can still move, repair and use their own ability. It does nothing to squadmates.
 - **A higher grade reaches further.** How often an ability works and how long an EMP lasts only change with the style.
 - **Like weapons, abilities only work in the arena and the practice arenas.** A part that broke off doesn't work until it is repaired.
-- Every number here, the key, and what a blink passes over are Claude's choices, to tune in playtests. The HUD says "Blink ready" or "Blink in 7 s", and a pilot hit by an EMP reads "Weapons jammed, 3 s" under the crosshair (Claude's choices too). Not built: any effect.
+- Every number here, the key, and what a blink passes over are Claude's choices, to tune in playtests. The HUD says "Blink ready" or "Blink in 7 s", and a pilot hit by an EMP reads "Weapons jammed, 3 s" under the crosshair (Claude's choices too). What both look like when they go off is under [What a fight shows](#what-a-fight-shows).
 
 - **A scattergun counts every pellet as its own hit.** Each one takes its own path inside the cone and damages the part it reaches. Up close all eight land on one mech for 80 damage a second, a third more than a machine gun. Past 500 studs it does nothing.
 - **A burst damages every part of other mechs inside it.** A part where the shot lands takes the full damage, and one at the edge of the burst a quarter. It never hurts the mech that fired it, or its squadmates. Walls don't stop a burst.
@@ -716,7 +716,7 @@ Two utility parts do something when the pilot presses the ability key, Q on a ke
   - **It pays for that:** a Junk-Grade drone deals two thirds of a machine gun's damage, reaches 1,000 studs and has 120 health, the least of any weapon.
   - **A drone can be shot off, and a mech carries as many as its pilot owns.** Justin decided both on 2026-12-20: "Yes it can be shot down, and no special limit". So it is a part like any other: it has its own health, breaks off with the part it was put on, and comes back with a repair.
   - Not built: a drone that trails behind and catches up when the mech moves. Its model only drifts around a fixed spot.
-- **A repair beam heals squadmates only, for free.** Justin decided this on 2026-12-19. It fires with the fire button, and a hit on a squadmate's mech gives that mech health back at 40 a second, the pace of its own repair: damaged parts first, then parts that broke off. It costs no Scrap, works while both mechs move, and does nothing to enemies or to the mech that carries it. So it has no use in Solo. A mech still repairs itself only by [standing still and spending Scrap](#combat-and-damage). The beam is a utility part and doesn't count as a weapon: a mech needs something else to deal damage. That last rule, and that the beam earns no score, are Claude's choices. While it heals, it is a thick green line that follows both mechs, and the healer reads "Repairing" at the crosshair, or "Rebuilding 45%" while a part that broke off is on its way back. A beam that heals nobody is thin and pale (Claude's choices, until Danny's agent has an effect for it).
+- **A repair beam heals squadmates only, for free.** Justin decided this on 2026-12-19. It fires with the fire button, and a hit on a squadmate's mech gives that mech health back at 40 a second, the pace of its own repair: damaged parts first, then parts that broke off. It costs no Scrap, works while both mechs move, and does nothing to enemies or to the mech that carries it. So it has no use in Solo. A mech still repairs itself only by [standing still and spending Scrap](#combat-and-damage). The beam is a utility part and doesn't count as a weapon: a mech needs something else to deal damage. That last rule, and that the beam earns no score, are Claude's choices. While it heals, it is a thick green line that follows both mechs, and the healer reads "Repairing" at the crosshair, or "Rebuilding 45%" while a part that broke off is on its way back. A beam that heals nobody is thin and pale. The beam has a white-hot line inside and a dark sheath around it, swells with every pulse, and throws green sparks where it meets the plate (Claude's choices, for Danny's agent to judge).
 - **A railgun deals 50 damage a second,** about as much as a cannon. What it has over a cannon is its reach and the size of one hit: 300 at once, as much as two and a half cannon shots.
 
 **Collision damage**
@@ -743,6 +743,22 @@ A shield part soaks up damage for the whole mech until it breaks. After that, hi
 - It doesn't refill, and repairs don't restore it. It comes back once, through its passive.
 - Damage to a shield counts toward the attacker's score.
 - The HUD shows how much the player's own shield can still take. Other mechs show a bubble in a fight while their shield holds.
+
+### What a fight shows
+
+Justin asked on 2026-12-20 to start making the effects: "lets start making vfx". These are the ones every part gets, whatever its grade. The code builds them from Roblox's own particle pictures, so nothing has to be uploaded. Each one is built from the [eight layers](../AGENTS.md#models), and `tests/vfx.luau` fails if one has a layer missing without a reason, pops off instead of fading, or throws more particles than a phone can take. How each one looks is Claude's choice, for Danny's agent to judge and change. The recipes are in `src/shared/Vfx.luau`.
+
+- **Three colors, so a pilot knows what happened without reading.** Everything that burns is white-hot metal, dirty orange fire, soot and rust-brown smoke. Abilities are a violet arc, which no outline, landing mark or weapon uses. Repairs are green.
+- **A small shot** (machine gun, pellet, seeker, drone) throws sparks off the surface and a puff of soot. **A heavy shot** (cannon, railgun, missile, a fist that lands) is a white flash, fire, a ring over the surface, glowing fragments that fall, and smoke that hangs for two seconds. A railgun's is half again as big as a cannon's.
+- **A shell that bursts** (splash launcher, mortar) is a fireball with a dust ring on the ground. The ring ends exactly where the damage does, so a pilot learns how far a burst reaches. **Flak in the air** leaves a black cloud that hangs for four seconds. Flak that found nobody in the air shows nothing.
+- **Every gun flashes at its barrel,** more for a slow, hard gun than for a fast one. A plain mortar shell or missile trails a streak and dark smoke.
+- **A blink** cracks white and violet where the mech stood, with a ring on the ground and soot left in the air. A bright line snaps to where the mech is now, where a ball of light closes in on it and dust rings out. So everyone can see where a blinking mech went.
+- **An EMP** is a violet shell that grows from the mech to exactly its reach, with a ring on the ground at the same pace. A mech whose weapons are jammed throws violet arcs until the jam ends.
+- **A part that breaks off** goes with a heavy hit's flash and smoke. **A mech that explodes** goes up in a fireball as tall as it was, with a dust ring 130 studs out, burning fragments and a smoke column that stays for six seconds. Roblox's own small explosion is hidden on every device that shows ours.
+- **Nothing here shakes the view.** Justin ruled camera shake out.
+- **On phones, from 500 studs away, and for players who asked for less motion,** only the flash, the main shape and the rings are left. Past 1,500 studs nothing shows. Fast guns show at most 12 hits and 12 flashes at once.
+- **A part's own effect wins.** Where a gun of grades 10 to 12 has its own hit effect from Danny's agent, that one plays instead on a surface.
+- Not built: a shield that ripples when it is hit, and sparks where blades and rams grind. Nothing here was seen in Studio yet.
 
 ### Scrap and repairs in a match
 
@@ -1056,7 +1072,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 - **No two parts share an effect.** Justin's words, 2026-12-19: "no pieces share the same effects otherwise it just looks cheap and like we didn't put thought into it". Every part of grades 7 to 12 has a glow and a movement designed for that part, and the weapons of grades 10 to 12 that shoot or punch have their own hit effect. All of them are in the [list of effects](references/effects/parts.md). That this starts at grade 7 is Claude's reading, because the table above gives lower grades only small lights. The check fails if a part has no effect of its own in that list.
 - **The World of Warcraft armor sets that Justin picked show what they mean by effects and auras.** They are on the [reference page](references/effects/README.md). They show the intent, and nothing is copied from them.
 - Paint changes a part's surfaces. The grade's glow stays visible on top.
-- Danny's agent is the art director (Justin, 2026-12-19). It decides how models, effects and the map look, makes them and judges them. Claude does the code and the game rules. They coordinate in [HANDOFF.md](HANDOFF.md).
+- Danny's agent is the art director (Justin, 2026-12-19). It decides how models, effects and the map look and judges them, and makes the map and each part's own effect. Claude does the code and the game rules, half of the part models, and since 2026-12-20 the effects every part shares, under [What a fight shows](#what-a-fight-shows). They coordinate in [HANDOFF.md](HANDOFF.md).
 
 **Part models come from Blender, and must never cause lag.** Justin decided this on 2026-12-18. The worst case is 32 mechs of 40 parts in one server, which is 1,280 part models. A model that goes over a limit doesn't go into the game, and [a script checks that](#the-arena) before anything is uploaded.
 

@@ -5,6 +5,9 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Barrel = require(Shared:WaitForChild("Barrel"))
 local Homing = require(Shared:WaitForChild("Homing"))
+local Parts = require(Shared:WaitForChild("Parts"))
+local Vfx = require(Shared:WaitForChild("Vfx"))
+local Bursts = require(script.Parent:WaitForChild("Bursts"))
 
 local Missiles = {}
 
@@ -26,8 +29,8 @@ local COLOR = Color3.fromRGB(255, 190, 90)
 local STREAK = 0.35
 
 local missiles: { [Missile]: true } = {}
--- Hears where every missile hit something.
-local listener: ((shot: Barrel.Shot) -> ())? = nil
+-- Each one hears where every missile hit something.
+local listeners: { (shot: Barrel.Shot) -> () } = {}
 
 -- The model of a missile is `GradeEffects.Parts.<part id>.Missile`, or else `GradeEffects.Missile`. Its front is its
 -- nose. Until there is one, it is a plain glowing block with a streak.
@@ -61,6 +64,7 @@ local function newBody(gun: BasePart): PVInstance
 	streak.Lifetime = STREAK
 	streak.FaceCamera = true
 	streak.Parent = body
+	Bursts.smoke(body)
 	return body
 end
 
@@ -76,7 +80,7 @@ end
 
 -- Calls `run` with a shot that ends where a missile hit something.
 function Missiles.listen(run: (shot: Barrel.Shot) -> ())
-	listener = run
+	table.insert(listeners, run)
 end
 
 function Missiles.show(gun: BasePart, shot: Barrel.Shot, range: number, speed: number)
@@ -100,6 +104,10 @@ function Missiles.show(gun: BasePart, shot: Barrel.Shot, range: number, speed: n
 	place(missile)
 	missile.body.Parent = workspace
 	missiles[missile] = true
+	local part = Parts.list[gun.Name]
+	if part and part.gun then
+		Bursts.play("Muzzle", missile.body:GetPivot(), Vfx.muzzle(part.gun))
+	end
 end
 
 function Missiles.start()
@@ -111,9 +119,10 @@ function Missiles.start()
 			if isOver then
 				missiles[missile] = nil
 				missile.body:Destroy()
-				local hear = listener
-				if hit and hear then
-					hear({ gun = missile.gun, from = from, to = hit.Position })
+				if hit then
+					for _, hear in listeners do
+						hear({ gun = missile.gun, from = from, to = hit.Position })
+					end
 				end
 			else
 				place(missile)
