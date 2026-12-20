@@ -35,7 +35,24 @@ This is Claude's recommendation. Danny's agent decides how it looks.
 3. **Then the wrecks and the hangar ring,** from the pieces of D35 and one wall kit.
 4. **Try it on one module before all 24.** Compare it from the cockpit with today's, and measure it on a phone.
 
-**Open: textures.** [The arena](../DESIGN.md#the-arena) allows no custom textures. The studios get much of their fine detail from shared ones. Claude suggests a few for the map only: one trim sheet for metal and wall pieces, and two or three ground materials. Mech parts stay without, because players paint them. Justin decides this.
+**Textures: decided.** Claude asked whether the map may share a few, and Justin answered on 2026-12-20 to do what the top studios do for their maps. The limit is under [The arena](../DESIGN.md#the-arena). Mech parts stay without, because players paint them.
+
+## The first try
+
+Claude built the HookCrane module this way on 2026-12-20. These are test pictures from Blender. Nothing has been uploaded or tried in the game yet.
+
+![The module today in Studio and with the new pieces in Blender](crane-yard.jpg)
+
+| Piece | What it is | Count |
+| --- | --- | --- |
+| Scrap kit | 10 modeled pieces of 820 to about 5,700 triangles | 577 copies, about 300 of them small new ones |
+| Crane and wrecks | Each plain part turned into a girder, a paneled box or a drum at its real size | about 119,000 triangles |
+| Ground | One smooth surface in 4 meshes, at most 1.2 studs away from today's wedges | about 26,000 triangles |
+| Textures | One metal sheet and one ground | 2 sets, 1024 × 1024 |
+
+The scripts are in `models/map/`: `textures.py` draws the textures, `scrap.py` builds the kit, and `wreck.py` turns plain parts into modeled ones.
+
+Still to do: see it in Studio, check that the scrap and the crane stay within 2 studs of their solid shapes, and measure a full fight on a phone.
 
 [btd]: https://create.roblox.com/docs/resources/beyond-the-dark/building-architecture
 [duvall]: https://create.roblox.com/docs/resources/the-mystery-of-duvall-drive/materialize-the-world

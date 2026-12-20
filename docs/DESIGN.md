@@ -297,11 +297,12 @@ Justin decided this on 2026-12-18. The map gets the same level of detail as the 
 | Medium pieces, such as a car wreck, container or lamp mast | At most 4 meshes |
 | Large pieces, such as a crane or a wrecked robot | At most 12 meshes |
 | Triangles | No limit. Report the count of each piece, and of the whole map in one view |
-| Custom textures | None. Use Roblox's own materials, such as corroded metal and diamond plate |
+| Custom textures | A few shared ones for the whole map: one sheet of metal strips and at most three ground materials. Never one for a single piece. Part models still have none |
 
 Like the limits for parts, these are our own starting numbers, to adjust after the load test.
 
 - **Build a lot from a little.** Make a kit of about 60 pieces and repeat them, turned and scaled. Copies of one mesh in the same material are drawn together, so a heap of 50 equal barrels is cheap and 50 different ones are not.
+- **The map may share a few textures.** On 2026-12-20 Claude asked whether the map can have them, and Justin answered to do what the top studios do for their maps. The numbers in the table are Claude's choice. They are put on in Studio, so the `.glb` files still carry none.
 - **What mechs and shots touch stays as it is.** The plain parts of the current map stay as invisible, solid shapes under the new models. The meshes themselves have no collision. That keeps the tested paths, ramps, cover and sightlines. A model may not stick out of its solid shape by more than about 2 studs, or shots hit air.
 - **Spend detail where players get close:** the docks, rigs and airlocks in the hangar first, then cover in the arena. Things far away only need a good outline.
 - **Split very long things,** such as walls, so Roblox can skip the parts that are out of view.

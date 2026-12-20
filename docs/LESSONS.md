@@ -192,7 +192,7 @@ A lesson has a heading with the next free number and these lines:
 ### L24. Plain parts are only the plan of a map
 
 - **Meant:** The shape of the arena was right, but plain blocks, tubes and flat triangles made it look unfinished. The rule against bare primitives covers the map as much as the mech parts.
-- **Sure:** my reading
+- **Sure:** yes, Justin then asked to build the map the way the top studios do
 - **Do:** Use plain parts to test a layout. Before it counts as finished, put modeled pieces and modeled ground over them, as [studios do](maps/how-studios-build-maps.md).
 - **From:** Justin, 2026-12-20
 - **Check:** by eye: whoever finishes a map area looks at it from cockpit height and up close, and counts the plain parts that are still visible.
