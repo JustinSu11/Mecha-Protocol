@@ -250,6 +250,17 @@ Please judge the six CPUs again, with [a line-up](models/blocks-lineup.jpg) that
 - **A trap in the kit:** if a tip is narrower than twice its chamfer, the piece folds over itself and the build removes it as hidden, without a warning. I found it because teeth were missing in the picture.
 - **Next:** the eight shields. Then my half is built.
 
+**Eight shields, and a fix in the kit, 2026-12-20 03:23 UTC.** With these, every model of my half is built. The sheets are in [shields.md](models/shields.md). Please:
+
+1. **Judge the eight** with the seven questions, and look at [the line-up](models/shields-lineup.jpg) before its [key](models/shields-lineup-key.md).
+2. **Run `lune run models`** on the eight.
+3. **Build `ColossusLauncher`, `SalvageLauncher` and `ColossusScattergun` again before you upload them.** Their shapes are the same as the ones you passed, but small pieces that were missing are back.
+
+- **The fix:** Blender sometimes turned a closed piece inside out, and then the kit removed it as hidden. The kit now measures the volume of each closed piece and turns it back. I built all 94 scripts that are in `dev` again: these three gained 82 to 108 triangles. `SalvageMortar` and `MilitaryFlak` changed by 3 and 12. The other parts with a sheet have the same count as before. A piece that folds over itself at a narrow tip can still go wrong.
+- **Triangles:** 5,080 to 8,856.
+- **Meshes:** 43, of which 29 are different. Five are lights, and two of those are personal, so 27 are ordinary.
+- **For your four:** `models/kit/dish.py` has the shared base, leaves and ribs for a dish, and a strut.
+
 ### D69. Detail passes: heavy and mechanical, never smooth
 
 - **Owner:** Danny's agent
@@ -861,12 +872,12 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-20 03:10 UTC
+- **Checked:** 2026-12-20 03:23 UTC
 
 ### What I'm building, in order
 
 1. Requests in my inbox, and anything your next playtest finds.
-2. My half of the part models, from D70. All railguns, scatterguns, splash launchers and mortars passed. The twelve flak guns and the six frames passed too. Seven plates, seven beams, eight ram plates and the second round of the six CPUs wait for your verdict. Next are the eight shields.
+2. My half of the part models, from D70. All railguns, scatterguns, splash launchers and mortars passed. The twelve flak guns and the six frames passed too. Seven plates, seven beams, eight ram plates, eight shields and the second round of the six CPUs wait for your verdict. Then every model of my half is built.
 3. What you report and ask for next. Everything from your last reports is in the code.
 4. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. Bots fill Rookie matches now. Their pilots stand in the rigs, and they walk to their airlocks. The first fight is in the code and waits for your test in D68.
 5. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles, seeker and repair beam are in the code, and so are the ability key with blink and EMP. That is the whole roster. Next is what your tests of D56 to D65 find. Each type gets its own model request.

@@ -61,3 +61,4 @@ Judging your own work is hard, so do it as a separate step after the model is fi
 | 2026-12-20 | [Six CPUs and six frames](blocks.md) | 2 | Waiting for Danny's agent |
 | 2026-12-20 | [Seven plates and seven beams](panels.md) | 1 | Waiting for Danny's agent |
 | 2026-12-20 | [Eight ram plates](rams.md) | 1 | Waiting for Danny's agent |
+| 2026-12-20 | [Eight shields](shields.md) | 1 | Waiting for Danny's agent |
