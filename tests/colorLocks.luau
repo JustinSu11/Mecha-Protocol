@@ -47,7 +47,7 @@ assert(coat and table.concat(coat, " ") == "4 0 0" and #ColorLocks.problems(stri
 assert(#stripped == #copied and #ColorLocks.problems(copied, new) == 1, "Copying changed the original")
 assert(not ColorLocks.allOpen({ 1, 2, byFeat }, new) and ColorLocks.allOpen({ 1, 2, 0 }, new))
 
--- The shop has 11 palettes of 12 colors. One opens its own 12 and nothing else, and the builder only lists those.
+-- The shop has 12 palettes of 12 colors. One opens its own 12 and nothing else, and the builder only lists those.
 local sold = 0
 for _, pack in Paint.packs do
 	local owner: ColorLocks.Progress = { level = 1, feats = {}, extras = { [`Palette{pack.id}`] = 1 } }
@@ -64,7 +64,7 @@ for _, pack in Paint.packs do
 		assert(opened == 16 + 12, `{pack.name} doesn't have 12 colors`)
 	end
 end
-assert(sold == 11, "The design doc says the shop has 11 palettes")
+assert(sold == 12, "The design doc says the shop has 12 palettes")
 
 -- Matte, Metal and Glow are free. The others have to be bought before a build can use them.
 for finish, name in { "Matte", "Metal", "Glow", "Rust", "Tread", "Foil", "Concrete" } do

@@ -1332,7 +1332,7 @@ Justin agreed on 2026-12-20 to a pass with a free track for everyone and a paid 
 - **Premium track:** palettes, finishes, emotes, kill banners and pilot outfits of the season's theme. The shop never sells them.
 - **No crates on either track.** A level can be bought, so a crate on the track would be a paid random item.
 - **Level skips** come as 1 or 10 levels. A player can't buy more than are left in the season. If a late purchase still brings too many, the rest count in the next season, and so does a pass that arrives after its season.
-- **Season 1 is "Broken Circus",** a wrecked fairground in the junkyard. The theme is Claude's suggestion. Its three palettes are in the code, on levels 1, 15 and 30. The other premium rewards still have to be made, and the pass isn't for sale before that.
+- **The theme of season 1 is a mechyard.** Justin chose it on 2026-12-20 and has no name for it yet, so the code says "Mechyard". Nothing in the season is called rusty, because rusty things don't look like a reward. Claude's reading for its items: reclaimed machines, freshly welded and polished. The first three are palettes called Fresh Weld, Chrome Works and Foreman's Gold, on levels 1, 15 and 30. The other premium rewards still have to be made, and the pass isn't for sale before that.
 - **No season runs until the first day of season 1 is set** (`Season.START`). A person decides that day.
 
 ### Small items
@@ -1423,7 +1423,7 @@ Roblox's page does not name the restricted countries, so the per-player check is
 
 Each part has three color channels (Primary, Secondary, Accent) and one finish. Players pick a color for each channel from palettes they own; there is no freehand painting. It is the same idea as Warframe's color channels.
 
-- **Palettes:** a starter palette of 16 colors for everyone. Levels 5, 12 and 20 each unlock 4 more, and 4 achievements unlock one each. The builder shows locked colors with how to get them. The store sells 11 palettes of 12 more colors each, because Justin wants a lot of them, like Warframe. Season palettes come from the [season pass](#season-pass). The builder only lists those once the player has them. A copied build leaves off colors the player doesn't have.
+- **Palettes:** a starter palette of 16 colors for everyone. Levels 5, 12 and 20 each unlock 4 more, and 4 achievements unlock one each. The builder shows locked colors with how to get them. The store sells 12 palettes of 12 more colors each, because Justin wants a lot of them, like Warframe. Season palettes come from the [season pass](#season-pass). The builder only lists those once the player has them. A copied build leaves off colors the player doesn't have.
 - **Finishes:** Matte, Metal and Glow, free for everyone. The store sells Rust, Tread, Foil and Concrete. A part has one finish for all its paint channels, and without one it keeps its own materials. Bare hardware, such as bolts and lights, is never painted.
 - **Speed tools:** paint every part at once, copy colors from one part to another, and save up to 8 schemes. A scheme is one set of three colors, for single parts or the whole mech.
 - **How parts are made:** each part model keeps its pieces in one folder per channel. Painting sets the color and material of that piece, so no custom textures are needed.

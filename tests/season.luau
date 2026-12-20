@@ -61,12 +61,12 @@ assert(next(save.extras) == nil, "The premium track was free")
 -- Buying the pass late gives everything of the levels already reached.
 save.season.passes = 1
 Season.claim(save)
-assert(save.extras.PaletteBigTop and save.extras.PaletteSideshow and save.extras.PaletteMidway)
+assert(save.extras.PaletteFreshWeld and save.extras.PaletteChromeWorks and save.extras.PaletteForemansGold)
 
 -- A new season starts at zero without a pass, and keeps what the player got.
 Season.earn(save, 600, FIRST + 56)
 assert(save.season.number == 2 and Season.level(save.season) == 1 and save.season.passes == 0)
-assert(save.scrap == 16400 and save.extras.PaletteBigTop and save.owned.SiegeCannon == 1)
+assert(save.scrap == 16400 and save.extras.PaletteFreshWeld and save.owned.SiegeCannon == 1)
 
 -- Bought levels that don't fit count in the next season, and playing on never adds to them.
 local late = newSave()

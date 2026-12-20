@@ -43,12 +43,12 @@ local freeParts: { [number]: Reward } = {
 -- One theme for each season, in order. A season without one only has the free track.
 local themes: { Theme } = {
 	{
-		name = "Broken Circus",
+		name = "Mechyard",
 		isReady = false,
 		premium = {
-			[1] = { extra = "PaletteBigTop" },
-			[15] = { extra = "PaletteSideshow" },
-			[30] = { extra = "PaletteMidway" },
+			[1] = { extra = "PaletteFreshWeld" },
+			[15] = { extra = "PaletteChromeWorks" },
+			[30] = { extra = "PaletteForemansGold" },
 		},
 	},
 }

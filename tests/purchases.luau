@@ -131,7 +131,7 @@ assert(Purchases.isAllowed(racer, pass, NOON))
 Purchases.add(racer, "pass", pass, DAY)
 assert(not Purchases.isAllowed(racer, pass, NOON), "The same season's pass is sold twice")
 Purchases.add(racer, "skips", ten, DAY)
-assert(Season.level(racer.season) == 10 and racer.extras.PaletteBigTop == 1 and racer.owned.MilitaryLeg == 2)
+assert(Season.level(racer.season) == 10 and racer.extras.PaletteFreshWeld == 1 and racer.owned.MilitaryLeg == 2)
 for number = 1, 3 do
 	Purchases.add(racer, `skips {number}`, ten, DAY)
 end

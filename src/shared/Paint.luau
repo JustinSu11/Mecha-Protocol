@@ -258,36 +258,54 @@ local packs: { Pack } = {
 		},
 	},
 	{
-		id = "BigTop",
-		name = "Big Top",
-		season = 1,
+		id = "Circus",
+		name = "Broken Circus",
 		colors = {
 			{ name = "Big Top Red", rgb = { 211, 32, 46 } },
 			{ name = "Ringmaster", rgb = { 122, 15, 31 } },
 			{ name = "Juggler Green", rgb = { 47, 168, 79 } },
 			{ name = "Greasepaint", rgb = { 247, 243, 238 } },
-		},
-	},
-	{
-		id = "Sideshow",
-		name = "Sideshow",
-		season = 1,
-		colors = {
 			{ name = "Popcorn", rgb = { 249, 231, 160 } },
 			{ name = "Balloon", rgb = { 242, 92, 154 } },
 			{ name = "Cage Iron", rgb = { 77, 82, 87 } },
 			{ name = "Tent Stripe", rgb = { 232, 120, 42 } },
-		},
-	},
-	{
-		id = "Midway",
-		name = "Midway",
-		season = 1,
-		colors = {
 			{ name = "Clown Blue", rgb = { 47, 125, 225 } },
 			{ name = "Tightrope", rgb = { 199, 155, 91 } },
 			{ name = "Ticket Stub", rgb = { 242, 193, 78 } },
 			{ name = "Midway Violet", rgb = { 108, 63, 166 } },
+		},
+	},
+	{
+		id = "FreshWeld",
+		name = "Fresh Weld",
+		season = 1,
+		colors = {
+			{ name = "Arc White", rgb = { 242, 248, 255 } },
+			{ name = "Weld Glow", rgb = { 111, 211, 255 } },
+			{ name = "Torch Violet", rgb = { 122, 92, 255 } },
+			{ name = "Heat Tint", rgb = { 217, 139, 74 } },
+		},
+	},
+	{
+		id = "ChromeWorks",
+		name = "Chrome Works",
+		season = 1,
+		colors = {
+			{ name = "Mirror Chrome", rgb = { 214, 221, 228 } },
+			{ name = "Black Chrome", rgb = { 58, 64, 72 } },
+			{ name = "Machine Teal", rgb = { 31, 143, 138 } },
+			{ name = "Polish Cream", rgb = { 241, 232, 210 } },
+		},
+	},
+	{
+		id = "ForemansGold",
+		name = "Foreman's Gold",
+		season = 1,
+		colors = {
+			{ name = "Foreman Gold", rgb = { 229, 178, 43 } },
+			{ name = "Crane Yellow", rgb = { 255, 200, 0 } },
+			{ name = "Deep Enamel", rgb = { 20, 48, 92 } },
+			{ name = "Signal Enamel", rgb = { 200, 16, 46 } },
 		},
 	},
 }
