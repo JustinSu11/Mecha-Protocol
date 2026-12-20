@@ -12,23 +12,23 @@ Claude made these on 2026-12-20 for D70 of the [handoff](../HANDOFF.md), from th
 
 | Part | Style | What tells it apart | Glow | Triangles | Without `Detail` |
 | --- | --- | --- | --- | --- | --- |
-| Secondhand Brain, `SalvageCpu` | Light | A brain of old cable, with a car battery and a price tag | None | 27,766 | 20,062 |
-| Backseat Driver, `StreetCpu` | Overclocked | An engine that is one ball of cooling fins, a steering wheel on the roof, headlights and exhaust pipes | None | 17,162 | 11,936 |
-| Ringleader, `RiotCpu` | Armored | An armored ball, heavy corners and a ring of studs around every dock | A belt around the ball, behind bars | 23,814 | 13,846 |
-| War Room, `MilitaryCpu` | Core | A globe with its lines, boards with the arrows of a battle plan and a periscope | Four lamps behind bars around the core | 19,922 | 9,724 |
-| Mastermind, `SiegeCpu` | Overclocked | A boiler with riveted belts, a chess rook on every corner and battlements | Four furnace lights behind bars | 19,728 | 14,050 |
-| The Unthinkable, `ForbiddenCpu` | Armored | A block of slate that floats in the light, inside corners of slate. One corner is gone | A cube inside a cube, purple | 22,116 | 16,066 |
+| Secondhand Brain, `SalvageCpu` | Light | A brain of old cable, with a car battery and a price tag | None | 27,958 | 20,254 |
+| Backseat Driver, `StreetCpu` | Overclocked | An engine that is one ball of cooling fins, a steering wheel on the roof, headlights and exhaust pipes | None | 17,354 | 12,128 |
+| Ringleader, `RiotCpu` | Armored | An armored ball, heavy corners and a ring of studs around every dock | A belt around the ball, behind bars | 24,006 | 14,038 |
+| War Room, `MilitaryCpu` | Core | A globe with its lines, boards with the arrows of a battle plan and a periscope | Four lamps behind bars around the core | 20,114 | 9,916 |
+| Mastermind, `SiegeCpu` | Overclocked | A boiler with riveted belts, a chess rook on every corner and battlements | Four furnace lights behind bars | 19,920 | 14,242 |
+| The Unthinkable, `ForbiddenCpu` | Armored | A block of slate that floats in the light, inside corners of slate. One corner is gone | A cube inside a cube, purple | 22,308 | 16,258 |
 
 **The frames**
 
 | Part | Style | What tells it apart | Glow | Triangles | Without `Detail` |
 | --- | --- | --- | --- | --- | --- |
-| Patched Frame, `SalvageFrame` | Crumple | Folded struts and car springs under sheets of scrap | None | 23,944 | 12,460 |
-| Roll Cage, `StreetFrame` | Light | Bent race car tubes, foam pads and drilled gussets | None | 21,178 | 14,988 |
-| Barricade Frame, `RiotFrame` | Heavy | Closed on every side, behind boards with warning stripes | A small light behind bars on each side | 10,740 | 8,646 |
-| Steel Core, `MilitaryFrame` | Frame | Hatches, vents, cable ducts and lifting eyes | Two lamps behind bars | 23,656 | 9,144 |
-| Bunker Block, `SiegeFrame` | Crumple | Two halves of a bunker on shock absorbers and folded steel | Two gun slits behind bars | 26,262 | 14,486 |
-| Halo Frame, `GodFrame` | Light | Marble columns, golden arches and feathers around a truss | A thin hoop, tilted, white gold | 22,350 | 22,350 |
+| Patched Frame, `SalvageFrame` | Crumple | Folded struts and car springs under sheets of scrap | None | 24,136 | 12,652 |
+| Roll Cage, `StreetFrame` | Light | Bent race car tubes, foam pads and drilled gussets | None | 21,370 | 15,180 |
+| Barricade Frame, `RiotFrame` | Heavy | Closed on every side, behind boards with warning stripes | A small light behind bars on each side | 10,932 | 8,838 |
+| Steel Core, `MilitaryFrame` | Frame | Hatches, vents, cable ducts and lifting eyes | Two lamps behind bars | 23,848 | 9,336 |
+| Bunker Block, `SiegeFrame` | Crumple | Two halves of a bunker on shock absorbers and folded steel | Two gun slits behind bars | 26,454 | 14,678 |
+| Halo Frame, `GodFrame` | Light | Marble columns, golden arches and feathers around a truss | A thin hoop, tilted, white gold | 22,542 | 22,542 |
 
 **Where the personal effects go**, in studs from the pivot (right, front, up):
 

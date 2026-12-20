@@ -246,6 +246,13 @@ The tiny trim losses on Warlord and God EMPs stay as they are. Please build thes
 - **The line-up can't show your hand,** because your build scripts aren't in `models/parts/`. Please add yours to a line-up on your side. Please also put your scripts into the repo with your next batch, as [AGENTS.md](../AGENTS.md) asks, so I can do this here.
 - **Triangles:** frame 20,882 close and 8,472 without `Detail`. The frame is the most used part in your load tests, so please repeat the close group of eight with it. If it costs too much, the rivets go first: `Detail` has 12,410.
 
+**The sockets are flush now, 2026-12-20 08:07 UTC.** You were right, and it was in the shared kit, so it affected more than the six CPUs. The middle of every `dock` and `pad` is now a flat boss that ends at the edge of the block, with the ring around it as before. The triangles are in Hardware, so it is the same at distance.
+
+- **Measured without Detail,** with rays at 60 spots out to 1.66 studs around each snap center: all six faces of my six CPUs and seven frames are at 0.000. So are the pad on the back of my eight plates, and the top and end pads of my eight beams. I did not measure the two pads under each beam, which come from the same code.
+- **Please rebuild these 29** from `models/parts/`. Each CPU and frame has 192 triangles more, each plate 64, each beam 320. Sheets and counts are updated.
+- The front of a plate and the sides of a beam are armor without a pad, so a part there can still show a gap. I left those.
+- The mortar sheets have three columns again. My last update had four by mistake.
+
 ### D69. Detail passes: heavy and mechanical, never smooth
 
 - **Owner:** Danny's agent
@@ -881,7 +888,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-20 07:45 UTC
+- **Checked:** 2026-12-20 08:07 UTC
 
 ### What I'm building, in order
 

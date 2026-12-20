@@ -43,12 +43,13 @@ def core(p, channel, radius=6.0, slots=(), wide=0.8, sides=28):
 
 
 def dock(p, face, start=3.0):
-    """Where the next part goes: a stem from the middle and a collar that ends at the edge of the block."""
+    """Where the next part goes: a stem from the middle and a collar that ends at the edge of the block. The flat boss in its
+    middle ends there too, because a mount can be narrower than the collar and would float without it."""
     steps = [(start, 1.7), (6.6, 2.3), (7.3, 1.9), (8.0, 1.9), (8.3, 3.1), (8.7, 3.55)]
-    steps += [(9.85, 3.55), (10, 3.4), (10, 2.55), (9.45, 2.4), (9.45, 0.9), (9.7, 0.8)]
+    steps += [(9.85, 3.55), (10, 3.4), (10, 2.55), (9.45, 2.4), (9.45, 1.85), (9.9, 1.85), (10, 1.75)]
     p.turned("Hardware", face @ Vector((0, 0, start)), face @ Vector((0, 0, 10)), [((z - start) / (10 - start), r) for z, r in steps], 16)
     for i in range(6):
-        key = face @ Matrix.Rotation(math.pi * i / 3, 4, "Z") @ Matrix.Translation((1.7, 0, 9.4))
+        key = face @ Matrix.Rotation(math.pi * i / 3, 4, "Z") @ Matrix.Translation((2.15, 0, 9.4))
         p.slab("Hardware", key, [(-0.5, -0.3), (0.5, -0.3), (0.5, 0.3), (-0.5, 0.3)], 0.35, 0.08)
 
 
