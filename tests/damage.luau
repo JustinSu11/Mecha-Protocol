@@ -30,6 +30,18 @@ toRam, toLeg = Damage.clash(ram, leg, 60, -50, 1, 1)
 assert(toRam == 0 and toLeg == 0, "Catching up slowly with a fleeing mech is a free bump")
 toRam, toLeg = Damage.clash(ram, leg, 15, 15, 1, 1)
 assert(toRam == 0 and toLeg == 0, "Two slow mechs bumping")
+-- A spiked tail hits three times as hard as a plain one, whatever its grade and whichever of the two parts it is.
+for _, id in { "StreetTail", "WarlordTail", "CataclysmTail" } do
+	local tail, plain, cpu = Parts.list[id], Parts.list.JunkTail, Parts.list.JunkCpu
+	for _, speed in { 20, 60 } do
+		local back, hit = Damage.clash(tail, cpu, speed, 0, 1, 1)
+		local plainBack, plainHit = Damage.clash(plain, cpu, speed, 0, 1, 1)
+		assert(math.abs(hit - 3 * plainHit) < 1e-6 and math.abs(back - 3 * plainBack) < 1e-6, `{id} deals {hit}`)
+		local otherHit, otherBack = Damage.clash(cpu, tail, 0, speed, 1, 1)
+		assert(otherHit == hit and otherBack == back, `{id} hits differently from the other side`)
+	end
+	assert(math.abs(select(2, Damage.clash(tail, cpu, 60, 0, 1, 1)) - 240) < 1e-6, id)
+end
 toRam, toLeg = Damage.clash(ram, leg, 60, 0, 1.1, 2)
 assert(near(toLeg, 132) and near(toRam, 12), "A mech that deals more doesn't hurt itself more")
 

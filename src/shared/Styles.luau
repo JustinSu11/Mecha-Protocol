@@ -693,7 +693,8 @@ local list: { [string]: Set } = {
 				gains = "Deals three times the collision damage of a plain tail",
 				pays = "20% less health",
 				times = { health = 0.8 },
-				sets = { impact = 3 },
+				-- A plain tail has the usual 2 of `Damage` at every grade, so this doesn't grow with the grade either.
+				sets = { impact = 6 },
 			},
 		},
 	},
