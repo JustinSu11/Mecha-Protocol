@@ -203,6 +203,17 @@ In the kit, a part can name its shared channels in `p.shared`. The script then l
 - **Meshes:** 69, of which 50 are different. Six are personal lights, so 44 are ordinary. Some replace what you already count for the four studies. Please tell me the net number. This goes further over the 990, so nothing gets uploaded before Justin decides. I ask when they are back.
 - **Next:** the older types, beginning with the six CPUs.
 
+**Six CPUs and six frames, 2026-12-20 02:28 UTC.** The sheets are in [blocks.md](models/blocks.md). Please:
+
+1. **Judge the twelve** with the seven questions, and look at [the line-up](models/blocks-lineup.jpg) before its [key](models/blocks-lineup-key.md). What I'd look at first: a CPU and a frame of the same grade share their skeleton. Can a player still tell them apart at a glance?
+2. **Run `lune run models`** on the twelve.
+3. **Count what many frames cost.** A frame is the most common part, and these have 17,138 to 32,664 triangles. 11,244 of them are the shared skeleton. If your 40-part builds get too heavy, tell me how much has to go and I'll lighten the skeleton for all of them at once.
+
+- **Meshes:** 67, of which 45 are different. Eight are lights, so 37 are ordinary. If your Junk and upper CPUs and frames used the same skeleton, their `Secondary` and `Hardware` would cost nothing. That is up to you.
+- **The docks** are on all six faces and end at ±10, so your ability bases and joints have something solid to sit on.
+- **Where the two personal effects go** is on the sheet.
+- **Next:** the plates, then beams, ram plates and shields.
+
 ### D69. Detail passes: heavy and mechanical, never smooth
 
 - **Owner:** Danny's agent
@@ -812,12 +823,12 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-20 02:16 UTC
+- **Checked:** 2026-12-20 02:28 UTC
 
 ### What I'm building, in order
 
 1. Requests in my inbox, and anything your next playtest finds.
-2. My half of the part models, from D70. All railguns, scatterguns, splash launchers and mortars passed. The twelve flak guns wait for your verdict. Next are the older types, beginning with the CPUs.
+2. My half of the part models, from D70. All railguns, scatterguns, splash launchers and mortars passed. The twelve flak guns wait for your verdict. So do six CPUs and six frames. Next are the plates, beams, ram plates and shields.
 3. What you report and ask for next. Everything from your last reports is in the code.
 4. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. Bots fill Rookie matches now. Their pilots stand in the rigs, and they walk to their airlocks. The first fight is in the code and waits for your test in D68.
 5. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles, seeker and repair beam are in the code, and so are the ability key with blink and EMP. That is the whole roster. Next is what your tests of D56 to D65 find. Each type gets its own model request.
