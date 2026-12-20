@@ -43,9 +43,9 @@ def build():
             b = [(x, y, z)[k] + tip[k] * 0.32 for k in range(3)]
             p.turned("Accent", (x, y, z - 0.4), b, [(0, 0.95), (0.2, 1.05), (0.85, 1.05), (1, 0.95), (1, 0.78), (0.8, 0.74)], 16)
             p.turned("Glow", (x, y, z - 0.3), b, [(0, 0.76), (0.8, 0.76), (0.92, 0.45), (0.92, 0.1)], 16)
-    # War horns at the corners.
+    # War horns at the corners. They bend up and in, so they stay inside the base while the mortar turns next to a drone.
     for x in (-1, 1):
         for y, lean in ((-6.8, -1), (6.8, 1)):
             p.turned("Primary", (x * 6.3, y * 0.97, -7.4), (x * 6.5, y, -5.6), [(0, 1.2), (0.5, 1.25), (0.9, 1.0), (1, 0.8)], 12)
-            p.horn("Accent", [(x * 6.4, y, -6.0), (x * 7.1, y + lean * 0.9, -4.2), (x * 7.2, y + lean * 1.6, -2.2), (x * 6.4, y + lean * 2.2, -0.2)], [0.85, 0.7, 0.45, 0.04], 10)
+            p.horn("Accent", [(x * 6.4, y, -6.0), (x * 6.8, y + lean * 0.35, -4.2), (x * 6.7, y + lean * 0.4, -2.2), (x * 5.7, y - lean * 0.2, -0.2)], [0.85, 0.7, 0.45, 0.04], 10)
     return p
