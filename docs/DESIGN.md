@@ -1329,10 +1329,10 @@ Justin agreed on 2026-12-20 to a pass with a free track for everyone and a paid 
 | 45 | 2 Riot frames |
 | 50 | 1 Siege cannon |
 
-- **Premium track:** palettes, finishes, emotes, kill banners and pilot outfits of the season's theme. The shop never sells them. Whether it also gets parts is an open question under [Season themes](#season-themes).
+- **Premium track:** parts, palettes, finishes, emotes, kill banners and pilot outfits of the season's theme. The shop never sells them. Justin decided on 2026-12-20 that the pass includes parts. They are [paid-only parts](#paid-only-parts): each one has a normal version that every player can earn, and is at most 5% better in a stat.
 - **No crates on either track.** A level can be bought, so a crate on the track would be a paid random item.
 - **Level skips** come as 1 or 10 levels. A player can't buy more than are left in the season. If a late purchase still brings too many, the rest count in the next season, and so does a pass that arrives after its season.
-- **Season 1 is called "Welcome to the Mechyard".** Justin chose the name and the mechyard theme on 2026-12-20, because the name gives little away and doesn't force a theme on the items. Nothing in the season is called rusty, because rusty things don't look like a reward. Claude's reading for its items: reclaimed machines, freshly welded and polished. The first three are palettes called Fresh Weld, Chrome Works and Foreman's Gold, on levels 1, 15 and 30. The other premium rewards still have to be made, and the pass isn't for sale before that.
+- **Season 1 is called "Welcome to the Mechyard".** Justin chose the name and the mechyard theme on 2026-12-20, because the name gives little away and doesn't force a theme on the items. Nothing in the season is called rusty, because rusty things don't look like a reward. Claude's reading for its items: reclaimed machines, freshly welded and polished. The first three are palettes called Fresh Weld, Chrome Works and Foreman's Gold, on levels 1, 15 and 30. The other premium rewards, with a few parts among them, still have to be made, and the pass isn't for sale before that.
 - **No season runs until the first day of season 1 is set** (`Season.START`). A person decides that day.
 
 ### Season themes
@@ -1340,7 +1340,7 @@ Justin agreed on 2026-12-20 to a pass with a free track for everyone and a paid 
 Justin decided on 2026-12-20 that a new season comes with a theme that changes the game around the player, not only the pass. Each one brings:
 
 1. **New parts in the theme's style** that players earn through the shop.
-2. **Items that only the season pass has.**
+2. **Parts and other items that only the season pass has.**
 3. **An arena that matches the theme.** In Justin's example it is a whole new arena.
 4. **A hangar that matches the theme,** with its own decorations and textures.
 5. **Everything else that can carry the theme,** such as palettes, pilot costumes, animations and effects. Justin ended this list with "Etc", so it stays open: finishes, emotes, kill banners, sounds and the look of the screens can follow the theme too.
@@ -1352,8 +1352,6 @@ Claude's reading of the details:
 - This starts with season 2. The junkyard arena and the hangar we have already fit season 1.
 - "Earn from the shop" means for Scrap, so every player can get the new parts by playing. They follow the same grades, prices and limits as all other parts.
 - Themed arenas and hangars keep the rules and sizes of [the arena](#the-arena) and [the hangar ring](#the-hangar-ring). Only their pieces and looks change, so nobody has to learn the match again.
-
-**Open, for Justin:** are some of the pass-only items parts too, or only things for looks? If parts are on the premium track, they are [paid-only parts](#paid-only-parts): each one needs a normal version that players can earn, and is at most 5% better in a stat.
 
 **Murim is an example, not a decision.** Justin used it to show what they mean, and it may or may not become season 2. Their picture of it: an arena that feels like misty mountains in Mists of Pandaria, and a hangar of limestone bricks. They also sent a list of materials: timber halls with stacked roof brackets, granite and limestone bases, rammed earth and fired brick walls, glazed clay roof tiles, bamboo, paper doors, and jade or spirit stones for the rare places. Only the mood carries over. Nothing gets copied from that game.
 
