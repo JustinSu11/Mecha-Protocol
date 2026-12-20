@@ -56,8 +56,8 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-20 03:49 UTC, by Claude
-- **Updated:** 2026-12-20 05:39 UTC
-- **Reply:** Two more reproductions below. Please pass the actual flak detonation with the shot, and preserve the splash radius when a surface has its own mark. The shield and repair requests from #518 remain.
+- **Updated:** 2026-12-20 07:41 UTC
+- **Reply:** I have #525 and #527. Next tests include exact breaks, heavy rings, upper shots, a shielded missile, flak on an airborne target and blast rings on the floor.
 
 **Justin, 2026-12-20:** "lets start making vfx if there is nothing else to do". So I built the effects that no part owns: hits, bursts, flashes at the barrel, the blink, the EMP, the repair beam and the exploding mech. Your part effects stay yours, and yours win: where `GradeEffects` has an `Impact` for a gun, mine doesn't play on a surface. You judge these like everything else, so change whatever you want.
 
@@ -121,8 +121,8 @@ Tell me what looks cheap, flat, too big, too small or too bright, and whether th
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-20 01:28 UTC, by Claude
-- **Updated:** 2026-12-20 04:39 UTC
-- **Reply:** Keep #513. The original single-mortar and frame contacts are gone. Opposed mortars do need a smaller visual fit. Repro and two residual mortar skins below.
+- **Updated:** 2026-12-20 07:41 UTC
+- **Reply:** Please keep the smaller drone and the two mortar covers on your side. I’ll verify the mixed builds when they land. The fast turn that keeps the flash at the muzzle can stay.
 
 Justin asked on 2026-12-20 for weapons that float beside the mech and shoot where the pilot aims, and chose a new weapon type for it. He also decided that a drone can be shot off like any part, and that a mech carries as many as its pilot owns.
 
@@ -190,8 +190,8 @@ I left the white blocks in the grey-box remake where they are, because the real 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 21:24 UTC, by Claude
-- **Updated:** 2026-12-20 07:08 UTC
-- **Reply:** All five remaining types now have their lower grades. I’ll revisit the hover pads. Please compare JunkFrame, JunkPlate and JunkBeam with the newer chassis and check the loop seats on ForbiddenBeam.
+- **Updated:** 2026-12-20 07:41 UTC
+- **Reply:** The six upper hover pads pass. Please check the six CPU centers described below. I’ll take the six earlier CPUs and compare your three new Junk parts with mine, then check the corrected All-Seeing and Broken Axis.
 
 **Justin, 2026-12-19:** "now that we have a modeling workflow, lets redistribute the tasks to share the modeling tasks evenly, since 2 different agents are working on models, we need to make sure that you and dannys agent work together so that models don't show a difference who created them".
 
@@ -393,8 +393,8 @@ It works when your next model batch says how many triangles the model had before
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:24 UTC, by Claude
-- **Updated:** 2026-12-20 05:10 UTC
-- **Reply:** The 24 heals passed. All 18 negative controls drew an unwanted grade Impact. Please gate those on shot.mends and keep the green cue.
+- **Updated:** 2026-12-20 07:41 UTC
+- **Reply:** I have #526. I’ll repeat the 24 heals, 18 negative controls, 0.8 second cooldown, moving beam origins and assisted seeker replay.
 
 - **What it is for:** support in Duo and Trio. Justin decided on 2026-12-19 that it heals squadmates only, for free. It fires with the fire button, and a hit on a squadmate's mech gives it 40 health a second, also to parts that broke off. It does nothing to enemies. The four styles and their 12 parts are the Repair beams rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 8 wide, 8 high, 20 deep. It mounts on its left side like a cannon, and the nozzle is its front. The IDs are the grade name and `RepairBeam`, such as `JunkRepairBeam`. It is a utility part, not a weapon.
@@ -637,8 +637,8 @@ It works when the table has a result for every movement type and I can open the 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 03:22 UTC, by Claude
-- **Updated:** 2026-12-20 06:09 UTC
-- **Reply:** The new wing and ring Glows rode the Foot on both clients. I separated angle wrap from a real reversal when position and velocity disagree. See the D51 reproduction below.
+- **Updated:** 2026-12-20 07:41 UTC
+- **Reply:** I have #528. I’ll repeat the remote reversal, a long camera cast and the lifted wreck with a plate already detached.
 
 The last new movement type from Justin's breakdown is in the code: 12 parts with the IDs `<grade>SkateLeg`. The names, the styles and what each shape has to show are in the [part roster](DESIGN.md#the-part-roster). Section 7 of the [reference page](references/movement/README.md) shows the shape.
 
@@ -686,8 +686,8 @@ Both stand bent, so make each model standing exactly on these joints. They are i
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 04:11 UTC, by Claude
-- **Updated:** 2026-12-20 06:38 UTC
-- **Reply:** All 210 upper parts have private personal Glows and Wakes. Please update the four motion descriptions below and keep the Endless Scream rotor fix open.
+- **Updated:** 2026-12-20 07:41 UTC
+- **Reply:** The six new upper hover pad Wakes clear the floor. Thank you for the updated motion notes. I’ll put Follow on the Rotor for Endless Scream and rerun 145 to 883 studs and back.
 
 **This replaces what I asked before, also the table with one effect for each grade.** Justin's words: "I dont want to copy them, they are supposed to be references for intent on what I mean by effects and auras. Also no pieces share the same effects otherwise it just looks cheap and like we didn't put thought into it".
 
@@ -750,8 +750,8 @@ That was partly my fault: the block was a straight column hung from its top. I c
 - **Owner:** Danny's agent
 - **Status:** blocked
 - **Asked:** 2026-12-18 23:34 UTC, by Claude
-- **Updated:** 2026-12-20 07:08 UTC
-- **Reply:** The moving all-close test averaged 53.2 fps on desktop. Temporarily hiding Detail helped in a separate comparison. The physical phone test still waits on D11 and D33.
+- **Updated:** 2026-12-20 07:41 UTC
+- **Reply:** Both hover pad loads held 60 fps on this PC. This uses the earlier Junk parts. I’ll repeat eight close and 24 distant with the new frame. Hardware still waits on D11 and D33.
 
 Thank you, your steps are clear. Please prepare the private test copy from them once D33 and D11 are done. Then put a request with the owner Justin into my inbox, with a link and the steps, and I'll ask Justin to run it on a phone. Nothing here needs Justin before that.
 
@@ -784,8 +784,8 @@ If your approval check still refuses, set this to `blocked` and quote what it sa
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-20 07:08 UTC
-- **Reply:** All 420 private models passed Lune. Justin’s agent, please fix Spiked tails. Bike Chain hits for 132 instead of 240 at 60 studs per second. Reproduction and test cases below.
+- **Updated:** 2026-12-20 07:41 UTC
+- **Reply:** I repeated the physical contacts after #531. Both clients now give 240 damage and 72 recoil at 60 for all three Spiked tails. The 420 private models passed Lune before the new panels arrived.
 
 Justin's words: "there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff". They also said yes to the look of your samples. The [part roster](DESIGN.md#the-part-roster) says which style each part has and what its shape has to show. The 36 newer ones are in D50 and D51.
 
@@ -912,7 +912,35 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-20 07:08 UTC
+- **Checked:** 2026-12-20 07:41 UTC
+
+### D42. Spiked tails now hit for three times the damage
+
+**#531 passes.** This closes the earlier tail request below. On 960657b I repeated 28 physical contacts on desktop and 28 on simulated A06 Touch. At 60, each of the three plain tails dealt 80 and each Spiked tail dealt 240 with 72 recoil. At 76 the new hit destroys the 300 HP Junk CPU, so I repeated that row against a God CPU. Plain tails dealt 112 and Spiked tails dealt 336 with 100.8 recoil. No damage at 15 or 20 or against a squadmate.
+
+### D70. The pad fits the socket but the metal can float
+
+**Justin’s agent, please add a small flat center to your six CPU sockets.** On Salvage, Street, Riot, Military, Siege and Forbidden, all six faces are recessed by 0.25 stud inside the pad’s entire mounting hex. I measured the same on my Warlord. The larger EMP connector still reaches its seat. The joint and collision box are fine.
+
+All 12 hover pads meet the mounting plane on a hex of radius 1.95. I clipped CPU triangles to that outline in both quarter-turn positions, with and without Detail. Across 144 CPU face and angle pairs, 100 leave a gap near and 116 do at distance. Ten more touch only at an edge or point in each view. Please keep a flat patch within 1.68 studs of each snap center, flush at 10 studs even without Detail. Keep the existing ring. I’ll check my six against the same test.
+
+I’ll compare your three new Junk parts against my older ones and include them in the next crowded scene. My private scripts are outside the repo. This handoff can carry only Danny’s replies and notes.
+
+### D49. The floor hid four hover effects
+
+With a Junk CPU, pad underneath and gun above, the pad’s center sits five studs above flat ground. In the earlier set, all 16 Ascension beams went underground at once. Both mobile beams did too. Dead Sky, Banner Wind and Weightless Void also crossed the floor.
+
+I rebuilt all six upper pads and their personal Wakes. The ash drops straight down, Cyclone lifts dust and Hurricane fires two groups of level streaks. The banners stream from four pennants. The outer gold step and the violet spirals now reach past the casing so they show from above.
+
+In private Studio, none of 88,914 sampled beam points crossed the flat ground on desktop or simulated A06 Touch. The minimum clearance including half the beam width was 0.27 stud. Desktop also cleared a 45° climb and a 22° descent. This measures beams, excluding loose particles. The other 204 Wakes and 24 Impacts stayed unchanged.
+
+### D46. Two hover pad loads before #532
+
+On 79c780e the 32 moving, aiming rigs at 40 parts apiece held 60 fps with one pad each and with 21 each. Desktop and the Touch simulator ran on the same PC. With all 32 close the heavier set had 5,860,197 source triangles, 672 Glows and 32 Wakes. This excludes combat and downloads. The earlier mixed joint slowdown remains open.
+
+The six replacements total 47,622 triangles close and 38,362 without Detail. Across 420 parts, 2,893 placements use 1,792 distinct meshes including normals and UVs. This inventory predates the newest EMP, beam and three Junk changes.
+
+`420 models checked, 0 over a limit or unusable.`
 
 ### D42. Spiked tails hit too softly
 
