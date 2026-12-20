@@ -4,8 +4,8 @@ import math
 
 from mathutils import Matrix, Vector
 
-from kit.block import FACES, FRONT, RIGHT, TOP, on, quarter, skeleton
-from kit.kit import Part
+from kit.block import FACES, FRONT, RIGHT, TOP, corner, on, skeleton
+from kit.kit import Part, box
 
 GRADE = "Forbidden"
 GLOW = "#8b3dff"
@@ -14,6 +14,7 @@ GLOW = "#8b3dff"
 def build():
     p = Part("ForbiddenCpu", (20, 20, 20), seed=631)
     skeleton(p)
+    p.shared.add("Glow")
     r = p.random
     # The cube inside a cube: both have the same corners, so the eye can't tell which one is in front.
     corners = [Vector((x, y, z)) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]
@@ -24,19 +25,21 @@ def build():
             if (a - b).length < 2.1:
                 p.turned("Glow", a * 6.5, b * 6.5, [(0, 0.34), (0.5, 0.24), (1, 0.34)], 8)
                 p.turned("Glow", inner @ a * 4.0, inner @ b * 4.0, [(0, 0.3), (0.5, 0.22), (1, 0.3)], 8)
+    # The inner one is solid: a block of slate in the middle of the light.
+    p.slab("Primary", inner.to_4x4() @ Matrix.Translation((0, 0, -3.8)), box(-3.8, -3.8, 3.8, 3.8, 0.5), 7.6, 0.5, both=True)
     # The shell. The corner at the front, the right and the top is gone.
     gone = {(0, 1), (1, 0), (4, 0)}
     for n, face in enumerate(FACES):
         for turn in range(4):
             if (n, turn) in gone:
                 continue
-            low = r.uniform(0.8, 1.2)
-            plate = quarter(low, 8.7, r.uniform(1.2, 2.6), r.uniform(4.7, 5.6))
-            p.slab("Primary", on(face, 7.4, turn), quarter(low - 0.15, 8.4, 1.2, 4.5), 1.1, 0.2, both=True)
+            reach = r.uniform(0.9, 1.9)
+            plate = corner(reach + 0.5, 8.8, r.uniform(1.2, 2.4))
+            p.slab("Primary", on(face, 7.4, turn), corner(reach, 8.5, 1.2), 1.1, 0.2, both=True)
             if (n + turn) % 3:
                 p.slab("Primary", on(face, 8.3, turn), p.chipped(plate, 2), r.uniform(0.9, 1.5), 0.2)
             else:
-                p.armor("Primary", on(face, 8.3, turn), plate, 1.1, layer="Primary")
+                p.armor("Primary", on(face, 8.3, turn), plate, 1.1)
     # Splinters stand around the hole and point into it.
     for face, turn in ((FRONT, 1), (RIGHT, 0), (TOP, 0)):
         at = on(face, 7.9, turn)

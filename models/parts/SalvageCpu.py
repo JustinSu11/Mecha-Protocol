@@ -14,14 +14,14 @@ def build():
     skeleton(p)
     # The brain: two halves of thick folds.
     for s in (1, -1):
-        for k in range(5):
-            tilt = -0.9 + k * 0.45
+        for k in range(6):
+            tilt = -1.05 + k * 0.42
             fold = []
-            for i in range(13):
-                a = -1.35 + i * 2.7 / 12
-                b = tilt + 0.14 * math.sin(i * 1.1 + k * 2)
-                fold.append((s * (0.5 + math.cos(a) * math.cos(b) * 4.1), math.sin(a) * 4.7, math.sin(b) * 4.6 + 0.2))
-            p.horn("Accent", fold, [0.5, 0.82, 0.82, 0.82, 0.5], 12)
+            for i in range(10):
+                a = -1.35 + i * 2.7 / 9
+                b = tilt + 0.14 * math.sin(i * 1.5 + k * 2)
+                fold.append((s * (0.5 + math.cos(a) * math.cos(b) * 5.0), math.sin(a) * 5.6, math.sin(b) * 5.7))
+            p.horn("Accent", fold, [0.7, 1.12, 1.12, 1.12, 0.7], 14)
     # Corner plates from different machines. No two corners got the same.
     for n, (face, turn) in enumerate((f, t) for f in FACES for t in range(4)):
         if n % 5 in (1, 3):

@@ -1,8 +1,10 @@
-"""War Room: the Military CPU. An armored block with a window to the core on every side, a battle plan on its plates and a periscope."""
+"""War Room: the Military CPU. A globe with its lines and four lamps behind bars, over boards with the arrows of a battle plan."""
+
+import math
 
 from mathutils import Vector
 
-from kit.block import BOTTOM, TOP, WALLS, on, quarter, skeleton
+from kit.block import BOTTOM, TOP, WALLS, core, corner, on, skeleton
 from kit.kit import Part, box
 
 GRADE = "Military"
@@ -11,36 +13,33 @@ GRADE = "Military"
 def build():
     p = Part("MilitaryCpu", (20, 20, 20), seed=617)
     skeleton(p)
-    # The core: two rings around the vessel, with four lamps behind bars.
-    for a, b in (((0, 0, -0.45), (0, 0, 0.45)), ((-0.45, 0, 0), (0.45, 0, 0))):
-        p.turned("Accent", a, b, [(0, 4.3), (0.15, 4.75), (0.85, 4.75), (1, 4.3)], 32)
+    # The core: the globe of a war room, with its lines, and four lamps behind bars.
+    core(p, "Primary", 5.8, sides=32)
+    for z in (-3.4, 0, 3.4):
+        r = math.sqrt(5.8**2 - z * z)
+        p.turned("Accent", (0, 0, z - 0.3), (0, 0, z + 0.3), [(0, r - 0.2), (0.2, r + 0.3), (0.8, r + 0.3), (1, r - 0.2)], 32)
+    for a, b in (((-0.3, 0, 0), (0.3, 0, 0)), ((0, -0.3, 0), (0, 0.3, 0))):
+        p.turned("Accent", a, b, [(0, 5.6), (0.2, 6.1), (0.8, 6.1), (1, 5.6)], 32)
     for x in (1, -1):
         for y in (1, -1):
-            p.caged_glow((x * 3.5, y * 3.5, -1.9), (x * 3.5, y * 3.5, 1.9), 0.75, 10, "Accent")
+            p.caged_glow((x * 4.3, y * 4.3, -1.7), (x * 4.3, y * 4.3, 1.7), 0.75, 10, "Accent")
             for z in (1, -1):
-                p.turned("Primary", (x * 3.5, y * 3.5, z * 1.8), (x * 3.5, y * 3.5, z * 3.0), [(0, 1.05), (0.5, 1.05), (1, 0.6)], 14)
+                p.turned("Primary", (x * 4.2, y * 4.2, z * 1.6), (x * 4.0, y * 4.0, z * 3.0), [(0, 1.1), (0.5, 1.1), (1, 0.6)], 14)
     for n, face in enumerate(WALLS):
-        # Armor below, and a frame around the window above.
-        for turn in (2, 3):
-            p.armor("Primary", on(face, 8.4, turn), quarter(0.7), 1.1, layer="Primary" if (n + turn) % 2 else None, chips=1)
-        for s in (1, -1):
-            hole = [(s * x, y) for x, y in ((1.2, 5.1), (5.1, 1.2), (8.5, 1.2), (8.5, 7.2), (7.2, 8.5), (1.2, 8.5))]
-            p.band("Primary", face, hole if s > 0 else hole[::-1], 0, 0.95, 8.2, 1.2)
-            for k in range(3):
-                y = 3.4 + k * 1.75
-                p.slab("Accent", on(face, 8.75), box(min(s * 1.9, s * 7.8), y - 0.2, max(s * 1.9, s * 7.8), y + 0.2, 0.08), 0.4, 0.08, both=True)
-        # The battle plan: an arrow and a cross on one plate.
-        plain = on(face, 9.5, 0, 5.4 if (n + 3) % 2 == 0 else -5.4, -5.2)
-        p.slab("Accent", plain, [(-1.7, -1.1), (-1.3, -1.5), (0.5, 0.1), (1.1, -0.5), (1.5, 1.4), (-0.4, 1.0), (0.1, 0.5)], 0.22, 0.05)
+        for turn in range(4):
+            p.armor("Primary", on(face, 8.4, turn), corner(), 1.1, chips=(n + turn) % 2)
+        # The battle plan: a board below the dock with two arrows.
+        p.slab("Primary", on(face, 8.5), box(-4.6, -8.9, 4.6, -6.3, 0.5), 0.9, 0.2, both=True)
+        for x in (-2.4, 1.6):
+            arrow = [(-1.7, -0.4), (0.2, -0.4), (0.2, -0.9), (1.6, 0), (0.2, 0.9), (0.2, 0.4), (-1.7, 0.4)]
+            p.slab("Accent", on(face, 9.35, 0, x, -7.6), arrow, 0.25, 0.06)
     # Hatches on the roof and the floor.
     for turn in range(4):
-        p.armor("Primary", on(BOTTOM, 8.4, turn), quarter(0.8), 1.0)
-        p.armor("Primary", on(TOP, 8.4, turn), quarter(0.8), 1.0, layer=None, chips=turn % 2)
-    p.vent(on(TOP, 9.35, 0, 6.3, 6.1), 2.6, 2.6, 4, "Accent")
-    p.vent(on(TOP, 9.35, 2, 6.3, 6.1), 2.6, 2.6, 4, "Accent")
+        p.armor("Primary", on(BOTTOM, 8.4, turn), corner(), 1.0)
+        p.armor("Primary", on(TOP, 8.4, turn), corner(3.4), 1.0, chips=turn % 2)
     # The periscope, down at the corner until someone needs it.
-    p.turned("Primary", (-6.3, 6.1, 8.8), (-6.3, 6.1, 9.95), [(0, 1.5), (0.3, 1.5), (0.4, 1.15), (0.9, 1.15), (1, 0.95)], 18)
-    p.turned("Detail", (-6.3, 6.9, 9.55), (-6.3, 7.5, 9.55), [(0, 0.3), (0.7, 0.3), (1, 0.2)], 12)
+    p.turned("Primary", (-6.6, 6.6, 8.8), (-6.6, 6.6, 9.95), [(0, 1.5), (0.3, 1.5), (0.4, 1.15), (0.9, 1.15), (1, 0.95)], 18)
+    p.turned("Detail", (-6.6, 7.4, 9.55), (-6.6, 8.0, 9.55), [(0, 0.3), (0.7, 0.3), (1, 0.2)], 12)
     # Cable trunks up the corners.
     for x in (1, -1):
         for y in (1, -1):

@@ -4,7 +4,7 @@ import math
 
 from mathutils import Matrix, Vector
 
-from kit.kit import box, frame
+from kit.kit import frame
 
 # Each face as a plane through the middle of the cube, with its height going out. The sides have up as up.
 FRONT = frame((0, 0, 0), (-1, 0, 0), (0, 0, 1))
@@ -27,32 +27,45 @@ def quarter(low=0.9, high=8.6, cut=1.6, free=4.9):
     return [(free, low), (high, low), (high, high - cut), (high - cut, high), (low, high), (low, free)]
 
 
+def corner(reach=4.2, high=8.8, cut=1.4):
+    """The armor of a CPU in one corner of a face. The rest of the face stays open, so the core shows around the dock."""
+    return [(high, reach), (high, high - cut), (high - cut, high), (reach, high)]
+
+
+def core(p, channel, radius=6.0, slots=(), wide=0.8, sides=28):
+    """The big ball in the middle that makes a CPU a CPU. It shows on every face. `slots` are the heights of grooves around it."""
+    heights = [-math.cos(math.pi * i / 14) * radius for i in range(15)]
+    heights = [(z, 0) for z in heights if all(abs(z - s) > wide * 0.5 + 0.15 for s in slots)]
+    for s in slots:
+        heights += [(s - wide / 2, 0), (s - wide / 2 + 0.01, 0.55), (s + wide / 2 - 0.01, 0.55), (s + wide / 2, 0)]
+    steps = [((z + radius) / (2 * radius), max(math.sqrt(max(radius**2 - z * z, 0)) - deep, 0.2)) for z, deep in sorted(heights)]
+    p.turned(channel, (0, 0, -radius), (0, 0, radius), steps, sides)
+
+
 def dock(p, face, start=3.0):
     """Where the next part goes: a stem from the middle and a collar that ends at the edge of the block."""
-    steps = [(start, 1.7), (6.4, 1.7), (6.6, 2.3), (7.1, 2.3), (7.3, 1.9), (8.0, 1.9), (8.3, 3.1), (8.7, 3.55), (9.2, 3.55)]
-    steps += [(9.3, 3.35), (9.5, 3.35), (9.6, 3.55), (9.85, 3.55), (10, 3.4), (10, 2.55), (9.45, 2.4), (9.45, 0.9), (9.7, 0.8), (9.7, 0.2)]
-    p.turned("Hardware", face @ Vector((0, 0, start)), face @ Vector((0, 0, 10)), [((z - start) / (10 - start), r) for z, r in steps], 22)
+    steps = [(start, 1.7), (6.6, 2.3), (7.3, 1.9), (8.0, 1.9), (8.3, 3.1), (8.7, 3.55)]
+    steps += [(9.85, 3.55), (10, 3.4), (10, 2.55), (9.45, 2.4), (9.45, 0.9), (9.7, 0.8)]
+    p.turned("Hardware", face @ Vector((0, 0, start)), face @ Vector((0, 0, 10)), [((z - start) / (10 - start), r) for z, r in steps], 16)
     for i in range(6):
         key = face @ Matrix.Rotation(math.pi * i / 3, 4, "Z") @ Matrix.Translation((1.7, 0, 9.4))
-        p.slab("Hardware", key, box(-0.5, -0.3, 0.5, 0.3, 0.1), 0.35, 0.07)
+        p.slab("Hardware", key, [(-0.5, -0.3), (0.5, -0.3), (0.5, 0.3), (-0.5, 0.3)], 0.35, 0.08)
 
 
 def skeleton(p):
     """Six docks on a round vessel, in a cage of twelve beams. It is the same on every CPU and frame, so add nothing
     else to Secondary and Hardware, and call it first."""
     p.shared = {"Secondary", "Hardware"}
-    p.ball("Hardware", (0, 0, 0), 3.5, 18)
+    p.ball("Hardware", (0, 0, 0), 3.5, 12)
     for face in FACES:
         dock(p, face)
         for turn in range(4):
             at = on(face, 0, turn)
-            steps = [(0, 0.46), (0.5, 0.46), (0.53, 0.66), (0.62, 0.66), (0.65, 0.46), (1, 0.46)]
-            p.turned("Secondary", at @ Vector((1.4, 1.4, 7.7)), at @ Vector((7.8, 7.8, 7.9)), steps, 6)
+            p.turned("Secondary", at @ Vector((1.4, 1.4, 7.7)), at @ Vector((7.8, 7.8, 7.9)), [(0, 0.46), (1, 0.46)], 6)
     for turn in range(4):
         for a, b in (((8.2, -8.2, 8.2), (8.2, 8.2, 8.2)), ((8.2, -8.2, -8.2), (8.2, 8.2, -8.2)), ((8.2, 8.2, -8.2), (8.2, 8.2, 8.2))):
             m = Matrix.Rotation(turn * math.pi / 2, 4, "Z")
-            steps = [(0, 0.95), (0.3, 0.95), (0.31, 1.2), (0.34, 1.2), (0.35, 0.95), (0.65, 0.95), (0.66, 1.2), (0.69, 1.2), (0.7, 0.95), (1, 0.95)]
-            p.turned("Secondary", m @ Vector(a), m @ Vector(b), steps, 8)
+            p.turned("Secondary", m @ Vector(a), m @ Vector(b), [(0, 0.95), (1, 0.95)], 8)
         for z in (1, -1):
             x, y = (1, 1, -1, -1)[turn], (1, -1, -1, 1)[turn]
             c = Vector((x, y, z))

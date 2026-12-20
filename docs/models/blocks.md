@@ -6,33 +6,35 @@ Claude made these on 2026-12-20 for D70 of the [handoff](../HANDOFF.md), from th
 
 **Shared meshes:** all twelve have the same `Secondary` and the same `Hardware`: the cage, the six docks and the vessel in the middle. So they need 45 different meshes instead of 67, and eight of the 45 are lights. `skeleton()` in `models/kit/block.py` makes the shared part, so don't add anything else to those two channels.
 
+**How a CPU differs from a frame:** a CPU has a big core, 11 to 13 studs wide, and armor only in its corners, so the core shows on every face. `core()` and `corner()` in the same file make them. A frame has no core, and its armor lies over its faces. This is the second round: the first CPUs had closed shells, and nobody could tell them from the frames of their grade.
+
 **The CPUs**
 
 | Part | Style | What tells it apart | Glow | Triangles | Without `Detail` |
 | --- | --- | --- | --- | --- | --- |
-| Secondhand Brain, `SalvageCpu` | Light | An open cage around a brain of old cable, with a car battery and a price tag | None | 34,672 | 26,886 |
-| Backseat Driver, `StreetCpu` | Overclocked | A steering wheel on the roof, headlights, cooling fins and two exhaust pipes | None | 31,320 | 17,952 |
-| Ringleader, `RiotCpu` | Armored | Two layers of shell with narrow slits, and a ring of studs around every dock | Light behind bars in the slits | 36,666 | 19,788 |
-| War Room, `MilitaryCpu` | Core | Barred windows to the core on every side, arrows of a battle plan and a periscope | Four lamps behind bars around the core | 35,788 | 16,104 |
-| Mastermind, `SiegeCpu` | Overclocked | A chess rook on every corner, battlements, fins and steam pipes | Four furnace lights behind bars | 34,712 | 25,728 |
-| The Unthinkable, `ForbiddenCpu` | Armored | A shell of slate, broken open at one corner, with claws around the docks | A cube inside a cube, purple | 28,432 | 19,800 |
+| Secondhand Brain, `SalvageCpu` | Light | A brain of old cable, with a car battery and a price tag | None | 27,766 | 20,062 |
+| Backseat Driver, `StreetCpu` | Overclocked | An engine that is one ball of cooling fins, a steering wheel on the roof, headlights and exhaust pipes | None | 17,162 | 11,936 |
+| Ringleader, `RiotCpu` | Armored | An armored ball, heavy corners and a ring of studs around every dock | A belt around the ball, behind bars | 23,814 | 13,846 |
+| War Room, `MilitaryCpu` | Core | A globe with its lines, boards with the arrows of a battle plan and a periscope | Four lamps behind bars around the core | 19,922 | 9,724 |
+| Mastermind, `SiegeCpu` | Overclocked | A boiler with riveted belts, a chess rook on every corner and battlements | Four furnace lights behind bars | 19,728 | 14,050 |
+| The Unthinkable, `ForbiddenCpu` | Armored | A block of slate that floats in the light, inside corners of slate. One corner is gone | A cube inside a cube, purple | 22,116 | 16,066 |
 
 **The frames**
 
 | Part | Style | What tells it apart | Glow | Triangles | Without `Detail` |
 | --- | --- | --- | --- | --- | --- |
-| Patched Frame, `SalvageFrame` | Crumple | Folded struts and car springs under sheets of scrap | None | 30,230 | 18,782 |
-| Roll Cage, `StreetFrame` | Light | Bent race car tubes, foam pads and drilled gussets | None | 27,498 | 21,298 |
-| Barricade Frame, `RiotFrame` | Heavy | Closed on every side, behind boards with warning stripes | A small light behind bars on each side | 17,138 | 15,064 |
-| Steel Core, `MilitaryFrame` | Frame | Hatches, vents, cable ducts and lifting eyes | Two lamps behind bars | 30,052 | 15,542 |
-| Bunker Block, `SiegeFrame` | Crumple | Two halves of a bunker on shock absorbers and folded steel | Two gun slits behind bars | 32,664 | 20,868 |
-| Halo Frame, `GodFrame` | Light | Marble columns, golden arches and feathers around a truss | A thin hoop, tilted, white gold | 28,692 | 28,692 |
+| Patched Frame, `SalvageFrame` | Crumple | Folded struts and car springs under sheets of scrap | None | 23,944 | 12,460 |
+| Roll Cage, `StreetFrame` | Light | Bent race car tubes, foam pads and drilled gussets | None | 21,178 | 14,988 |
+| Barricade Frame, `RiotFrame` | Heavy | Closed on every side, behind boards with warning stripes | A small light behind bars on each side | 10,740 | 8,646 |
+| Steel Core, `MilitaryFrame` | Frame | Hatches, vents, cable ducts and lifting eyes | Two lamps behind bars | 23,656 | 9,144 |
+| Bunker Block, `SiegeFrame` | Crumple | Two halves of a bunker on shock absorbers and folded steel | Two gun slits behind bars | 26,262 | 14,486 |
+| Halo Frame, `GodFrame` | Light | Marble columns, golden arches and feathers around a truss | A thin hoop, tilted, white gold | 22,350 | 22,350 |
 
 **Where the personal effects go**, in studs from the pivot (right, front, up):
 
 | Part | Place |
 | --- | --- |
-| The Unthinkable | The outer cube has its corners at ±6.5. The inner one has the same middle and corners at ±4, turned 20° around (1, 1, 0.4). The hole in the shell faces (1, 1, 1) |
+| The Unthinkable | The outer cube has its corners at ±6.5. The inner one has the same middle and corners at ±4, turned 20° around (1, 1, 0.4), with a solid block of 7.6 in it. The missing corner faces (1, 1, 1) |
 | Halo Frame | The middle of the hoop is the pivot, its radius is 9.7, and its axis is (1, 1, 1). It rests on the struts of the truss |
 
 **Checked by machine:** the build script, for the size, the meshes and loose pieces.

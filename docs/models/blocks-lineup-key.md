@@ -2,11 +2,11 @@
 
 Read this only after you have judged [the line-up](blocks-lineup.jpg).
 
-- Row 1: MilitaryCpu
-- Row 2: RiotFlak
-- Row 3: ForbiddenCpu
-- Row 4: GodFrame
-- Row 5: SalvageCpu
-- Row 6: SiegeFrame
-- Row 7: StreetFrame
-- Row 8: JunkMortar
+- Row 1: RiotFrame
+- Row 2: GodFrame
+- Row 3: MilitaryFrame
+- Row 4: MilitaryCpu
+- Row 5: RiotCpu
+- Row 6: SalvageFrame
+- Row 7: SalvageCpu
+- Row 8: SiegeCpu
