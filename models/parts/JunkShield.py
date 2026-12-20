@@ -19,11 +19,11 @@ def build():
     p.slab("Primary", on(FRONT, -4.6), case, 1.0, 0.25, both=True)
     p.band("Primary", FRONT, case, 0, 0.9, -3.7, 6.5)
     p.slab("Primary", on(FRONT, 2.0), box(-6.2, -2.4, -2.9, 3.3, 0.4), 0.9, 0.2, both=True)
-    # The door, with bars where the glass was and two hinges.
-    p.band("Accent", on(FRONT, 2.2), box(-2.9, -2.3, 6.2, 3.2, 0.5), 0, 0.85, 0, 1.0)
-    for i in range(5):
-        x = -1.5 + i * 1.6
-        p.slab("Accent", on(FRONT, 2.45), box(x - 0.16, -1.7, x + 0.16, 2.6, 0.05), 0.35, 0.06, both=True)
+    # The door: a heavy frame in two layers, two bars where the glass was, and two hinges.
+    p.band("Accent", on(FRONT, 2.2), box(-2.9, -2.3, 6.2, 3.2, 0.5), 0, 1.3, 0, 0.95)
+    p.band("Accent", on(FRONT, 2.2), box(-2.9, -2.3, 6.2, 3.2, 0.5), 0.28, 0.95, 0.9, 0.4)
+    for x in (0.65, 2.65):
+        p.slab("Accent", on(FRONT, 2.45), box(x - 0.18, -1.5, x + 0.18, 2.4, 0.05), 0.35, 0.06, both=True)
     for y in (-1.2, 2.1):
         p.turned("Detail", FRONT @ Vector((6.3, y - 0.6, 2.9)), FRONT @ Vector((6.3, y + 0.6, 2.9)), [(0, 0.3), (0.1, 0.42), (0.9, 0.42), (1, 0.3)], 12)
     # The coil in the oven.
