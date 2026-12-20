@@ -217,3 +217,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-19
 - **Check:** `tests/purchases.luau`
 - **Repeats:** 0
+
+### L23. Names make a reward sound worth having
+
+- **Meant:** The season is set in a rusty mechyard, but calling it rusty makes its rewards sound like worn-out junk that nobody wants to unlock.
+- **Sure:** yes
+- **Do:** Name a season and its rewards after the place or the work done there, such as "Welcome to the Mechyard". Leave the theme open, and keep words such as rusty out of what a player earns or buys in the pass.
+- **From:** Justin, 2026-12-20
+- **Check:** by eye: whoever adds a season reads its name and its rewards in `src/shared/Season.luau`
+- **Repeats:** 0
