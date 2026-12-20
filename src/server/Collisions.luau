@@ -23,6 +23,11 @@ local TOP_SPEED = 300
 local before: { [Model]: Motion } = {}
 local lastHit: { [BasePart]: { [BasePart]: number } } = {}
 
+-- Tells every device where two parts hurt each other and how hard, for the sparks. One that gets lost doesn't matter.
+local clashes = Instance.new("UnreliableRemoteEvent")
+clashes.Name = "Clashes"
+clashes.Parent = ReplicatedStorage
+
 RunService.PreSimulation:Connect(function()
 	for mech in before do
 		local root = mech.PrimaryPart
@@ -117,6 +122,10 @@ local function touched(mech: Model, block: BasePart, other: BasePart)
 	-- Both are worked out first, because a hit can destroy a mech.
 	damage *= shareTaken(mech)
 	otherDamage *= shareTaken(otherMech)
+	local hardest = math.max(damage, otherDamage)
+	if hardest > 0 then
+		clashes:FireAllClients(at, hardest)
+	end
 	if damage > 0 then
 		MechHealth.hit(block, damage, otherMech, meansOf(other))
 		if shreds(other) then

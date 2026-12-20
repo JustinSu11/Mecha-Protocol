@@ -53,6 +53,8 @@ Vfx.MOST_PUFFS, Vfx.MOST_LIGHT_PUFFS = 120, 24
 local HOT, FIRE, EMBER = { 255, 236, 200 }, { 255, 140, 50 }, { 255, 90, 30 }
 local SPARK, SOOT, DUST, SMOKE = { 255, 200, 110 }, { 28, 25, 23 }, { 125, 105, 85 }, { 70, 60, 52 }
 local ARC, VIOLET = { 235, 215, 255 }, { 185, 95, 255 }
+-- Paler than the bubble, so that a ripple doesn't look like the blue outline of a friend.
+local SHIELD = { 190, 240, 255 }
 local MEND, MEND_HOT, STEAM = { 116, 214, 124 }, { 225, 255, 225 }, { 150, 185, 150 }
 
 local effects: { [string]: Effect } = {
@@ -387,6 +389,134 @@ local effects: { [string]: Effect } = {
 			{ layer = 8, kind = "Light", at = 0, lasts = 0.3, color = FIRE, from = 8, to = 50 },
 		},
 		skipped = { [5] = "It bursts in the air and touches nothing." },
+	},
+	-- Where a shot goes into a shield: a wave that spreads over the bubble.
+	Ripple = {
+		often = true,
+		layers = {
+			{ layer = 1, kind = "Ball", at = 0, lasts = 0.08, color = SHIELD, from = 3, to = 12, light = true },
+			{ layer = 2, kind = "Ring", at = 0, lasts = 0.35, color = SHIELD, from = 6, to = 44, light = true },
+			{ layer = 3, kind = "Ring", at = 0, lasts = 0.35, color = SOOT, from = 4, to = 38 },
+			{
+				layer = 4,
+				kind = "Puffs",
+				at = 0,
+				lasts = 0.25,
+				color = SHIELD,
+				from = 1,
+				to = 0,
+				count = 6,
+				puff = "Spark",
+				speed = 90,
+				spread = 85,
+				glow = 1,
+				streak = true,
+			},
+			{
+				layer = 7,
+				kind = "Puffs",
+				at = 0.1,
+				lasts = 0.7,
+				color = SHIELD,
+				from = 2,
+				to = 0,
+				count = 4,
+				puff = "Spark",
+				speed = 10,
+				spread = 85,
+				glow = 0.8,
+			},
+		},
+		skipped = {
+			[5] = "The wave itself runs over the bubble it touches.",
+			[6] = "Nothing breaks off a shield that holds.",
+			[8] = "Sixteen of these can show at once, and that many lights are too much for a phone.",
+		},
+	},
+	-- Two parts that hurt each other: blades, rams, fists and kicks. Sparks spray up from where they meet.
+	Grind = {
+		often = true,
+		layers = {
+			{ layer = 1, kind = "Ball", at = 0, lasts = 0.08, color = HOT, from = 3, to = 10, light = true },
+			{
+				layer = 2,
+				kind = "Puffs",
+				at = 0,
+				lasts = 0.5,
+				color = SPARK,
+				from = 1.2,
+				to = 0,
+				light = true,
+				count = 14,
+				puff = "Spark",
+				speed = 110,
+				spread = 75,
+				fall = 160,
+				glow = 1,
+				streak = true,
+			},
+			{
+				layer = 3,
+				kind = "Puffs",
+				at = 0,
+				lasts = 0.9,
+				color = SOOT,
+				from = 5,
+				to = 14,
+				count = 2,
+				puff = "Smoke",
+				speed = 10,
+				spread = 60,
+			},
+			{
+				layer = 4,
+				kind = "Puffs",
+				at = 0,
+				lasts = 0.2,
+				color = HOT,
+				from = 0.8,
+				to = 0,
+				count = 6,
+				puff = "Spark",
+				speed = 220,
+				spread = 85,
+				glow = 1,
+				streak = true,
+			},
+			{
+				layer = 6,
+				kind = "Puffs",
+				at = 0,
+				lasts = 0.9,
+				color = EMBER,
+				from = 1.5,
+				to = 0.5,
+				count = 5,
+				puff = "Spark",
+				speed = 60,
+				spread = 70,
+				fall = 140,
+				glow = 1,
+			},
+			{
+				layer = 7,
+				kind = "Puffs",
+				at = 0.1,
+				lasts = 1.4,
+				color = SMOKE,
+				from = 6,
+				to = 18,
+				count = 1,
+				puff = "Smoke",
+				speed = 5,
+				spread = 30,
+				fall = -5,
+			},
+		},
+		skipped = {
+			[5] = "Two mechs meet above the ground, so there is no surface for a ring or dust.",
+			[8] = "A spinning blade throws several of these at once, and that many lights are too much for a phone.",
+		},
 	},
 	-- The end of a barrel when a gun fires. It points the way the shot goes.
 	Muzzle = {
@@ -933,6 +1063,11 @@ function Vfx.hit(gun: Parts.Gun, inAir: boolean, flew: number): (string?, number
 		return "Slug", math.clamp(math.sqrt(gun.damage / 120), 1, 1.6)
 	end
 	return "Hit", 1
+end
+
+-- How big the sparks are where two parts hit each other. A kick with a plain foot is 1.
+function Vfx.clash(damage: number): number
+	return math.clamp(math.sqrt(damage / 80), 0.6, 2)
 end
 
 -- How big the flash at the barrel is. Slow, hard guns flash more than fast ones, and a scattergun flashes once for

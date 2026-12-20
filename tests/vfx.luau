@@ -1,6 +1,9 @@
 -- Checks every effect in `Shared.Vfx` against the eight layers of AGENTS.md, the phone budget and the game's colors,
 -- and that every gun's shot gets the effect that fits what it does.
 local fs = require("@lune/fs")
+local roblox = require("@lune/roblox")
+local Bubble = require("../src/shared/Bubble")
+local Damage = require("../src/shared/Damage")
 local Parts = require("../src/shared/Parts")
 local Vfx = require("../src/shared/Vfx")
 
@@ -71,7 +74,7 @@ for name, effect in Vfx.effects do
 end
 -- With a shared limit, four jammed mechs each went dark for up to 1.25 seconds.
 assert(not Vfx.effects.Jammed.often, "Every jammed mech shows its arcs, however many there are")
-assert(count == 11, "An effect was added or removed: update this test and docs/DESIGN.md")
+assert(count == 13, "An effect was added or removed: update this test and docs/DESIGN.md")
 
 -- Every gun in the game gets an effect that fits what it does.
 local function ring(name: string): Vfx.Layer
@@ -130,6 +133,32 @@ assert(select(2, Vfx.hit(junk.JunkRailgun.gun, false, 100)) > select(2, Vfx.hit(
 assert(Vfx.muzzle(junk.JunkRailgun.gun) > Vfx.muzzle(junk.JunkCannon.gun))
 assert(Vfx.muzzle(junk.JunkCannon.gun) > Vfx.muzzle(junk.JunkMachineGun.gun))
 assert(Vfx.hit(junk.JunkFist.gun, false, 10) == "Slug" and Vfx.hit(junk.JunkFist.gun, true, 70) == nil)
+
+-- A kick with a plain foot is the usual clash. Harder ones throw more sparks, up to a point.
+local _, kick = Damage.clash(junk.JunkLeg, junk.JunkCpu, 60, 0, 1, 1)
+assert(math.abs(Vfx.clash(kick) - 1) < 0.01, `A kick deals {kick}`)
+assert(Vfx.clash(5) < 1 and Vfx.clash(300) > 1.5 and Vfx.clash(1e4) == 2)
+
+-- A shield ripples on its bubble, between the shooter and the part that was hit.
+local Vector3 = roblox.Vector3
+local middle: any = Vector3.new(10, 50, 0)
+local width = Bubble.width(Vector3.new(40, 100, 60) :: any)
+assert(width == 120)
+local function entry(from: any, to: any): any
+	return Bubble.entry(from, to, middle, width)
+end
+for degrees = 0, 350, 10 do
+	local angle = math.rad(degrees)
+	local from = middle + Vector3.new(math.cos(angle) * 700, 80, math.sin(angle) * 700)
+	local part = middle + Vector3.new(15, -30, 10)
+	local at = entry(from, part)
+	assert(at and math.abs((at - middle).Magnitude - 60) < 1e-2, "The ripple isn't on the bubble")
+	assert((at - from).Magnitude < (part - from).Magnitude, "The ripple is behind the part that was hit")
+	assert((at - from).Unit:Dot((part - from).Unit) > 0.9999, "The ripple isn't on the line of the shot")
+end
+assert(entry(middle + Vector3.new(20, 0, 0), middle) == nil, "A shot from inside the bubble goes through no shield")
+assert(entry(middle + Vector3.new(500, 0, 0), middle + Vector3.new(200, 0, 0)) == nil, "It ended in front of it")
+assert(entry(middle + Vector3.new(500, 61, 0), middle + Vector3.new(-500, 61, 0)) == nil, "It flew over it")
 
 -- Justin ruled out camera shake. No effect here may move the view.
 for _, file in { "Bursts", "Hits", "AbilityEffects", "Menders", "Shells", "Missiles" } do
