@@ -64,6 +64,20 @@ local function watch(mech: Instance)
 		mech:GetAttributeChangedSignal(name):Connect(refresh)
 	end
 	mech:GetPropertyChangedSignal("PrimaryPart"):Connect(refresh)
+	-- A mech can arrive here before its parts do, so it is measured again once they came. They come many at a time.
+	local waiting = false
+	local function measureAgain(block: Instance)
+		if waiting or not block:IsA("BasePart") then
+			return
+		end
+		waiting = true
+		task.defer(function()
+			waiting = false
+			refresh()
+		end)
+	end
+	mech.ChildAdded:Connect(measureAgain)
+	mech.ChildRemoved:Connect(measureAgain)
 	mech.AncestryChanged:Connect(refresh)
 	refresh()
 end
