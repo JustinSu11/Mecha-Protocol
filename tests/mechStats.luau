@@ -12,7 +12,10 @@ for id, part in Parts.list do
 end
 
 local starter = MechStats.of(StarterKit.build)
-assert(starter.speed == 60 and starter.weight == 165 and starter.height == 68, "The starter mech isn't the sum of its parts")
+assert(
+	starter.speed == 60 and starter.weight == 165 and starter.height == 68,
+	"The starter mech isn't the sum of its parts"
+)
 assert(starter.turnRate == 2, "Legs close together turn at the fastest rate")
 
 assert(starter.feetLow.x == -20 and starter.feetHigh.x == 20, "The feet reach as wide as both legs")

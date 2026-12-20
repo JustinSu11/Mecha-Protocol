@@ -67,10 +67,11 @@ for _, crate in Crates.list do
 	crateOf[crate.name] = crate
 end
 local checked = 0
-for _, names in {
+local groups = {
 	{ "Rustbox", "Lockbox", "Warden Crate", "Doomsday Crate" },
 	{ "Contraband Crate", "Kingpin Crate" },
-} do
+}
+for _, names in groups do
 	local rows = tableOf({ "Grade", table.unpack(names) })
 	for index, name in names do
 		checked += 1
