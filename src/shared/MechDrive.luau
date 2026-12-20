@@ -1,6 +1,7 @@
 --!strict
 -- Moves an assembled mech as one object. It runs wherever the mech is simulated: on its pilot's device,
 -- or on the server for mechs without a pilot.
+local Boost = require("./Boost")
 local Climb = require("./Climb")
 local Flight = require("./Flight")
 
@@ -167,8 +168,16 @@ end
 
 -- Call once per physics step. `direction` is where to go, flat and at most 1 long.
 -- `boosting` fires every thruster. `facing` is the flat way its pilot aims, which the mech turns toward while it
--- walks any way it likes. Without it, the mech turns the way it goes.
-function MechDrive.step(mech: Model, direction: Vector3, seconds: number, boosting: boolean, facing: Vector3?)
+-- walks any way it likes. Without it, the mech turns the way it goes. `sprinting` is whether its boost meter makes it
+-- faster now.
+function MechDrive.step(
+	mech: Model,
+	direction: Vector3,
+	seconds: number,
+	boosting: boolean,
+	facing: Vector3?,
+	sprinting: boolean?
+)
 	local root = mech.PrimaryPart
 	local move = root and root:FindFirstChild("Move")
 	local face = root and root:FindFirstChild("Face")
@@ -187,6 +196,9 @@ function MechDrive.step(mech: Model, direction: Vector3, seconds: number, boosti
 
 	local skating = MechDrive.isSkating(mech)
 	local velocity = direction * number(mech, if skating then "SkateSpeed" else "Speed") * climbStep(mech, root, ground)
+	if sprinting then
+		velocity *= Boost.SPEED
+	end
 	if boosting then
 		local thrust = mech:GetAttribute("Push")
 		assert(typeof(thrust) == "Vector3", "Missing mech attribute Push")

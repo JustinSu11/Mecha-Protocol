@@ -1,12 +1,13 @@
 --!strict
 -- Puts a mech back when its pilot's device moves it faster than its parts allow, or out of the arena's dome.
 local RunService = game:GetService("RunService")
+local Boost = require(game:GetService("ReplicatedStorage").Shared.Boost)
 local Dome = require(script.Parent.Dome)
 local SpeedLimit = require(script.Parent.SpeedLimit)
 
 local MoveGuard = {}
 
-type Watch = { allowance: SpeedLimit.Allowance, good: CFrame, sinceCheck: number }
+type Watch = { allowance: SpeedLimit.Allowance, good: CFrame, sinceCheck: number, meter: Boost.Meter }
 
 local CHECK_EVERY = 0.25
 
@@ -31,7 +32,9 @@ RunService.Heartbeat:Connect(function(seconds)
 		local moved = root.Position - watch.good.Position
 		local flat = Vector3.new(moved.X, 0, moved.Z).Magnitude
 		local inside = mech:GetAttribute("InMatch") ~= true or Dome.holds(root.Position)
-		if inside and SpeedLimit.allows(watch.allowance, flat, moved.Y, watch.sinceCheck, topSpeed + boost) then
+		-- Any mech may boost, until its meter runs out.
+		local fastest = Boost.allowed(watch.meter, watch.sinceCheck, flat / watch.sinceCheck, topSpeed, boost)
+		if inside and SpeedLimit.allows(watch.allowance, flat, moved.Y, watch.sinceCheck, fastest) then
 			watch.good = root.CFrame
 		else
 			mech:PivotTo(watch.good)
@@ -49,7 +52,14 @@ end
 -- Call once the mech is in the world and its pilot can move it.
 -- Call it again after the server moves the mech itself.
 function MoveGuard.watch(mech: Model)
-	watched[mech] = { allowance = SpeedLimit.new(), good = mech:GetPivot(), sinceCheck = 0 }
+	-- The meter carries over when the server moves the mech, such as on a lift.
+	local before = watched[mech]
+	watched[mech] = {
+		allowance = SpeedLimit.new(),
+		good = mech:GetPivot(),
+		sinceCheck = 0,
+		meter = if before then before.meter else Boost.new(),
+	}
 end
 
 return MoveGuard

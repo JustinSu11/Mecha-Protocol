@@ -2,12 +2,13 @@
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
+local Boost = require("../src/shared/Boost")
 local Climb = require("../src/shared/Climb")
 local Flight = require("../src/shared/Flight")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 local GRAVITY, FRAME, TICK, HEIGHT = 196.2, 1 / 60, 1 / 240, 50
-local modules: { [string]: any } = { ["./Climb"] = Climb, ["./Flight"] = Flight }
+local modules: { [string]: any } = { ["./Boost"] = Boost, ["./Climb"] = Climb, ["./Flight"] = Flight }
 local environment = {
 	require = function(name: string)
 		return assert(modules[name], name)
@@ -149,4 +150,10 @@ skaterStats.SkateSpeed = 100
 local skateSpeed, skateForce = drive()
 assert(math.abs(walkSpeed - 60) < 1e-6 and math.abs(skateSpeed - 100) < 1e-6, `It skated at {skateSpeed}`)
 assert(math.abs(skateForce / walkForce - 0.5) < 1e-6, "Skating should have half the grip")
-print("ok: skating, jumps, hovering on legs, and landing")
+-- Any mech boosts 40% faster with its meter, also while skating.
+MechDrive.step(skater, ahead, FRAME, false, nil, true)
+assert(math.abs(skaterMove.VectorVelocity.Magnitude - 140) < 1e-6, "A boost should make a skater 40% faster")
+skaterStats.Skating = false
+MechDrive.step(skater, ahead, FRAME, false, nil, true)
+assert(math.abs(skaterMove.VectorVelocity.Magnitude - 84) < 1e-6, "A boost should make legs 40% faster")
+print("ok: skating, jumps, hovering on legs, landing and boosting")
