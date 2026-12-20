@@ -25,7 +25,7 @@ def build():
         p.band("Accent", on(TOP, z), circle(2.1, 28), 0, 0.8, 0, 0.7)
     # Steps on all four sides.
     p.slab("Primary", on(TOP, -5.3), box(-6.5, -6.5, 6.5, 6.5, 1.0), 0.75, 0.2, both=True)
-    p.band("Primary", on(TOP, -4.6), box(-6.0, -6.0, 6.0, 6.0, 0.9), 0, 2.2, 0, 0.7)
+    p.band("Primary", on(TOP, -4.6), box(-6.0, -6.0, 6.0, 6.0, 1.46), 0, 2.2, 0, 0.7)
     # Columns with flutes around the posts, with gold at the foot and leaves at the top.
     for sx in (1, -1):
         for sy in (1, -1):
@@ -40,13 +40,13 @@ def build():
                 p.horn("Accent", [(x + c * 1.35, y + s * 1.35, 2.9), (x + c * 1.6, y + s * 1.6, 3.6), (x + c * 1.95, y + s * 1.95, 3.7)], [0.34, 0.3, 0.06], 6, 0.4, (-s, c, 0))
             p.slab("Primary", on(TOP, 3.6, 0, x, y), box(-1.95, -1.95, 1.95, 1.95, 0.3), 0.6, 0.15, both=True)
     # The beam over the columns, a low roof and the rays.
-    p.band("Primary", on(TOP, 4.1), box(-6.7, -6.7, 6.7, 6.7, 0.8), 0, 2.2, 0, 1.5)
+    p.band("Primary", on(TOP, 4.1), box(-6.7, -6.7, 6.7, 6.7, 1.46), 0, 2.2, 0, 1.5)
     p.band("Accent", on(TOP, 5.5), box(-6.95, -6.95, 6.95, 6.95, 0.9), 0, 1.0, 0, 0.4)
     p.band("Primary", on(TOP, 5.5), circle(4.8), 0, 2.9, 0, 0.7)
     for i in range(16):
         ray = on(TOP, 6.0) @ Matrix.Rotation(math.tau * (i + 0.5) / 16, 4, "Z")
         long = 6.4 if i % 2 else 5.5
-        p.slab("Accent", ray, [(2.0, -0.3), (long, -0.05), (long, 0.05), (2.0, 0.3)], 0.45, 0.08, both=True)
+        p.slab("Accent", ray, [(2.0, -0.3), (long, -0.05), (long, 0.05), (2.0, 0.3)], 0.45, 0.04, both=True)
     # A sun on the beam on every side, and low walls between the columns with a gate of gold.
     for k in range(4):
         at = wall(k * math.pi / 2, 6.55)

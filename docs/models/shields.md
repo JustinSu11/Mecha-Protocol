@@ -8,7 +8,7 @@ Claude made these on 2026-12-20 for D70 of the [handoff](../HANDOFF.md), from th
 
 | Part | Style | What tells it apart | Glow | Triangles | Without `Detail` |
 | --- | --- | --- | --- | --- | --- |
-| Microwave, `JunkShield` | Shield | A microwave oven with a heavy door and a coil behind two bars, and its turntable as an antenna on top | None | 6,798 | 4,190 |
+| Microwave, `JunkShield` | Shield | A microwave oven with a heavy door and a coil behind two bars, and its turntable as an antenna on top | None | 7,042 | 4,346 |
 | Satellite Dish, `SalvageShield` | Light | A small dish of seven leaves with a hole where the eighth was, and a tin can as its feed | None | 7,406 | 6,332 |
 | Subwoofer, `StreetShield` | Second wind | A speaker cabinet with one huge cone, and a second speaker folded flat on its back | None | 7,010 | 4,950 |
 | Riot Screen, `RiotShield` | Big | A curved wall of five riot shields with barred windows, in front of a generator | A round light behind bars | 8,856 | 4,878 |

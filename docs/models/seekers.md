@@ -21,7 +21,7 @@ Claude made these on 2026-12-20 for D70 of the [handoff](../HANDOFF.md), from th
 | Long Shadow, `ColossusSeeker` | Long leash | Cast blocks with a sundial, and a long blade under the barrel | The edge of the blade and a streak on both sides of it, amber | 9,254 | 6,776 |
 | Plague of Locusts, `CataclysmSeeker` | Wide eye | A locust: folded wings on the roof, jumping legs with thorns on the sides, jaws and feelers | 39 facets of the eye, yellow-green | 11,034 | 9,076 |
 | Carrion Swarm, `ExtinctionSeeker` | Swarm | A spine and bare ribs around the breech, with scraps of hide, and bone fingers that hold the nest | 11 of the 19 cells, rust red. The middle one is dark | 12,616 | 10,128 |
-| All-Seeing, `GodSeeker` | Long leash | A wide-open eye on both sides of the breech, with gold lashes and a folded wing, and a column around the barrel | The eye, pale gold, around a square pupil | 10,684 | 8,770 |
+| All-Seeing, `GodSeeker` | Long leash | A wide-open eye on both sides of the breech, with gold lashes and a folded wing, and a column around the barrel | The eye, pale gold, around a square pupil | 10,680 | 8,766 |
 | Fate, `ForbiddenSeeker` | Plain | A die in a socket of bone fingers, a thread that winds from its spool around the barrel, and open shears | The pips of the die, violet | 11,288 | 7,814 |
 
 **Where the personal effects go**, in studs from the pivot (right, up, front):

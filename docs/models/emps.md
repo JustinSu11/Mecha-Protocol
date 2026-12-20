@@ -19,7 +19,7 @@ An EMP goes off in every direction. So each one is round, looks nearly the same 
 | --- | --- | --- | --- | --- | --- |
 | Jammer, `MilitaryEmp` | Wide pulse | A field radio with whip antennas around the dish, dials on the front and a drum of cable on the back | The needles of the two dials | 10,218 | 8,408 |
 | Bell Ringer, `SiegeEmp` | Fast cycle | The dome is a bell in a heavy yoke, with a wheel for the rope and two hammers that are drawn back | Four lamps on the capacitors next to the hammers | 12,224 | 11,162 |
-| Silencer, `WarlordEmp` | Long jam | A quilted sleeve around the tower, strapped shut, with daggers that pin it to the foot | Six seams of the sleeve, indigo | 13,238 | 13,238 |
+| Silencer, `WarlordEmp` | Long jam | A quilted sleeve around the tower, strapped shut and open on two sides, with daggers that pin it to the foot | Six seams of the sleeve, indigo | 13,570 | 13,570 |
 | Thunderstone, `ColossusEmp` | Plain | A circle of standing stones carries the dome, with a wedge of flint under it | One vein on the front and one on the back of the flint, white-blue | 8,558 | 7,982 |
 | Solar Flare, `CataclysmEmp` | Fast cycle | A disc of hot coal with a bright rim, and flares that loop up from it | The disc between the plates of coal, orange | 15,708 | 15,020 |
 | Dead Air, `ExtinctionEmp` | Wide pulse | Claws of bone hold the dish, with the rabbit ears of an old screen on the emitter | The static: loose flakes in the dish, dull gray | 14,504 | 13,128 |

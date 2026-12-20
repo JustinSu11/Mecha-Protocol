@@ -35,7 +35,8 @@ def build():
             a = math.pi * (0.12 + 0.76 * i / 6)
             at = place @ Matrix.Rotation(a, 4, "Z")
             near = math.hypot(math.cos(a) * 2.5, math.sin(a) * 2.2)
-            p.slab("Accent", at, [(near, -0.2), (near + 0.75 + 0.25 * (i % 2), -0.04), (near + 0.75 + 0.25 * (i % 2), 0.04), (near, 0.2)], 1.45, 0.03)
+            far = near + 0.75 + 0.25 * (i % 2)
+            p.slab("Accent", at, [(near + 0.03, -0.2), (far, -0.04), (far, 0.04), (near + 0.03, 0.2)], 1.45, 0.03)
         # A wing folded under the eye, its feathers to the back.
         for k in range(4):
             z = -1.5 - k * 0.52
