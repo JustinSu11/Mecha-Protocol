@@ -161,6 +161,9 @@ function BuilderPaint.new(
 	end
 	-- 0 gives the part its own look back.
 	for at = 0, #Paint.FINISHES do
+		if not ColorLocks.hasFinish(at, progress) then
+			continue
+		end
 		local item = Ui.button(finishes, if at == 0 then "ORIGINAL" else string.upper(Paint.FINISHES[at]), at)
 		item.TextSize = 15
 		finishButtons[at] = item
@@ -199,7 +202,9 @@ function BuilderPaint.new(
 	end
 	addColor(0)
 	for at in Paint.palette do
-		addColor(at)
+		if ColorLocks.isListed(at, progress) then
+			addColor(at)
+		end
 	end
 
 	allButton.Activated:Connect(function()

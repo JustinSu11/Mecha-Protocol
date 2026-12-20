@@ -3,6 +3,7 @@
 local BuildRules = require("./BuildRules")
 local Contracts = require("./Contracts")
 local Paint = require("./Paint")
+local Season = require("./Season")
 local StarterKit = require("./StarterKit")
 
 local SaveRecord = {}
@@ -38,6 +39,12 @@ export type Save = {
 	daily: Contracts.Daily,
 	-- Whether they finished or skipped their first fight, so neither it nor its free Rustbox comes back.
 	firstFightDone: boolean,
+	-- Palettes, finishes and other things they have once, as Products.key names them.
+	extras: { [string]: number },
+	-- Their progress in the running season. See Season.
+	season: Season.State,
+	-- Who gets the next gift of each product, as user IDs. Kept until Roblox confirms the purchase.
+	gifting: { [string]: number },
 }
 -- What the player bought from the Black Market on `day`, counted in days since 1970 UTC.
 export type Market = { day: number, bought: { [string]: number } }
@@ -53,8 +60,8 @@ export type Record = { save: Save, lock: Lock? }
 -- Version 9 added schemes. Version 10 added deaths. Version 11 added finish to the parts of a build.
 -- Version 12 added turn to the parts of a build. Version 13 added receipts.
 -- Version 14 added kingpinDry. Version 15 added daily.
--- Version 16 added firstFightDone.
-local VERSION = 16
+-- Version 16 added firstFightDone. Version 17 added extras, season and gifting.
+local VERSION = 17
 -- Roblox only sends a purchase again until it was confirmed, so old ones can go.
 SaveRecord.MOST_RECEIPTS = 100
 -- A server that crashed never releases its lock. After this many seconds without a refresh, it no longer counts.
@@ -85,6 +92,9 @@ local function fresh(): Save
 		kingpinDry = 0,
 		daily = { day = 0, progress = {} },
 		firstFightDone = false,
+		extras = {},
+		season = Season.fresh(),
+		gifting = {},
 	}
 end
 
@@ -105,6 +115,34 @@ local function readCounts(raw: unknown): { [string]: number }?
 		counts[id] = count
 	end
 	return counts
+end
+
+-- User IDs are too large for readCounts.
+local function readGifting(raw: unknown): { [string]: number }?
+	if type(raw) ~= "table" then
+		return nil
+	end
+	local gifting: { [string]: number } = {}
+	for product, receiver in raw :: { [unknown]: unknown } do
+		if type(product) ~= "string" or type(receiver) ~= "number" or receiver < 1 or receiver % 1 ~= 0 then
+			return nil
+		end
+		gifting[product] = receiver
+	end
+	return gifting
+end
+
+local function readSeason(raw: unknown): Season.State?
+	local counts = readCounts(raw)
+	if not counts then
+		return nil
+	end
+	local number, xp, skips, passes = counts.number, counts.xp, counts.skips, counts.passes
+	local free, premium = counts.free, counts.premium
+	if not (number and xp and skips and passes and free and premium) then
+		return nil
+	end
+	return { number = number, xp = xp, skips = skips, passes = passes, free = free, premium = premium }
 end
 
 local function readDrops(raw: unknown): Drops?
@@ -212,6 +250,12 @@ local function readSave(raw: unknown): Save?
 	if type(firstFightDone) ~= "boolean" then
 		return nil
 	end
+	local extras = if version < 17 then {} else readCounts(data.extras)
+	local season = if version < 17 then Season.fresh() else readSeason(data.season)
+	local gifting = if version < 17 then {} else readGifting(data.gifting)
+	if not extras or not season or not gifting then
+		return nil
+	end
 	local save: Save = {
 		version = VERSION,
 		owned = owned,
@@ -232,6 +276,9 @@ local function readSave(raw: unknown): Save?
 		kingpinDry = kingpinDry,
 		daily = daily,
 		firstFightDone = firstFightDone,
+		extras = extras,
+		season = season,
+		gifting = gifting,
 	}
 	for _, stored in builds :: { [unknown]: unknown } do
 		local build = BuildRules.read(stored)

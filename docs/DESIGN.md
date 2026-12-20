@@ -1203,6 +1203,7 @@ Each crate holds one main part, rolled from the table, and three structure parts
 - The odds screen lists every item with its exact odds, including the structure parts.
 - **Restricted players can't open paid crates.** They can buy parts up to grade 10 directly in the [Store](#store) instead. Grades 11 and 12 only reach them through Doomsday Crates and fusing.
 - There is no limit on how many paid crates a player can buy.
+- **They are sold in bundles of 1, 3 and 10,** with the bigger ones a little cheaper for each crate. Justin agreed to the bundles on 2026-12-20.
 - Robux grades are never sold for Scrap or given on the level track. Besides crates, and the store for grade 10, only fusing reaches them.
 
 **The reroll upgrade**
@@ -1256,7 +1257,8 @@ When the crates exist in code, keep the odds in one table and add a test to `lun
 | Parts | Any specific part the player chooses |
 | Crates | Rustbox, Lockbox and Warden Crates for Scrap, Contraband and Kingpin Crates for Robux, each with an "Odds" button |
 | Black Market | The 10 discounted parts of the day |
-| Extras | Palettes, finishes, boosters and the [reroll upgrade](#crates) |
+| Extras | The [starter pack](#small-items), palettes, finishes, emotes, kill banners, mech slots, boosters and the [reroll upgrade](#crates) |
+| Season | The [season pass](#season-pass), its two tracks and level skips |
 
 **The shop looks like a storefront, not a list.** Justin asked for this on 2026-12-18, with placeholders where something isn't built yet. The details below are Claude's choices.
 
@@ -1306,6 +1308,65 @@ When the crates exist in code, keep the odds in one table and add a test to `lun
 - The server picks the stock and checks every price and purchase.
 - **How a Robux deal works** (Claude's choice): Roblox sets the price on the product, so a part on sale needs a second, cheaper product. Only parts with both can come up. A deal shows up only if Roblox reports a lower price for it than for the normal product, so the discount is always real.
 
+### Season pass
+
+Justin agreed on 2026-12-20 to a pass with a free track for everyone and a paid premium track, seasons of 8 weeks, and paid level skips. They want "season specific stuff like league or fortnite or marvel rivals". Claude's reading: every season has its own theme, and the premium track holds things made only for that season. They change how a player looks, never how strong they are. The numbers and details below are Claude's choices.
+
+- **Levels:** 50 levels of 600 XP each, from the same match XP as account levels. That is about 150 decent fights, or 3 a day. At the end of a season everyone starts again at zero, and what they got stays theirs.
+- **Rewards arrive by themselves** when a level is reached. Buying the pass late gives everything of the levels already reached.
+- **Free track:** parts every fifth level, and 400 Scrap on every other level.
+
+| Season level | Free reward |
+| --- | --- |
+| 5 | 2 Riot plates |
+| 10 | 2 Military legs |
+| 15 | 1 Riot machine gun |
+| 20 | 1 Military railgun |
+| 25 | 2 Riot thrusters |
+| 30 | 1 Military shield |
+| 35 | 2 Riot blades |
+| 40 | 1 Military missile launcher |
+| 45 | 2 Riot frames |
+| 50 | 1 Siege cannon |
+
+- **Premium track:** palettes, finishes, emotes, kill banners and pilot outfits of the season's theme. The shop never sells them.
+- **No crates on either track.** A level can be bought, so a crate on the track would be a paid random item.
+- **Level skips** come as 1 or 10 levels. A player can't buy more than are left in the season. If a late purchase still brings too many, the rest count in the next season, and so does a pass that arrives after its season.
+- **Season 1 is called "Welcome to the Mechyard".** Justin chose the name and the mechyard theme on 2026-12-20, because the name gives little away and doesn't force a theme on the items. Nothing in the season is called rusty, because rusty things don't look like a reward. Claude's reading for its items: reclaimed machines, freshly welded and polished. The first three are palettes called Fresh Weld, Chrome Works and Foreman's Gold, on levels 1, 15 and 30. The other premium rewards still have to be made, and the pass isn't for sale before that.
+- **No season runs until the first day of season 1 is set** (`Season.START`). A person decides that day.
+
+### Small items
+
+Justin agreed on 2026-12-20 to sell these for 100 Robux or less. The prices are suggestions, and Justin sets the real ones.
+
+| Item | Suggested Robux | What the player gets |
+| --- | --- | --- |
+| Starter pack | 49 to 99 | 3 Rustboxes, the Wasteland palette and 3,200 Scrap. Once for each player |
+| Level skip | 99 | 1 level of the season |
+| Palette | 25 to 75 | 12 colors that belong together |
+| Finish | 25 to 75 | Rust, Tread, Foil or Concrete |
+| Emote | 25 to 50 | A move for the pilot on foot |
+| Kill banner | 25 to 50 | A banner that a player sees when you destroy them |
+| Mech slot | 79 to 99 | One more saved mech, starting as a copy of the one they pilot |
+
+- The starter pack holds crates, so its page shows the odds of a Rustbox before the purchase.
+- What emotes and banners look like, and which ones there are, is open. They aren't in the code yet.
+- Camouflage isn't in the list of finishes, because it needs a texture and [part models have none](#part-grades).
+
+### Gifts
+
+Justin agreed on 2026-12-20 that everything in the shop can be bought as a gift. The details are Claude's choices.
+
+- The buyer picks a Roblox friend and pays. The gift goes into the friend's save, not their own. A friend who is offline gets it when they next join, and one on another server within about two minutes.
+- Each gift is a product of its own on Roblox, so the purchase window says that it is one.
+- **Gifts follow the crate rules of both players.** A buyer who may not buy random items can't gift them. A friend who may not have them gets one fixed part for each crate instead: Street-Grade for a Rustbox, Colossus-Grade for a Contraband Crate and Cataclysm-Grade for a Kingpin Crate.
+- A gift of something the friend already has turns into 1,600 Scrap.
+- Black Market deals can't be gifted, because each player can buy one only once a day. Things sold for Scrap can't be gifted either.
+
+### Holiday items
+
+Justin asked on 2026-12-20 for parts and shop items for advent and other holidays. Each one gets a first and a last day in the game's list ahead of time, and the shop shows and hides it by the date in UTC. Nobody has to publish anything on the day. They come on top of the Black Market, which changes every day on its own. A purchase made on the last day still arrives later.
+
 ### Paid-only parts
 
 Paid-only parts have their own look and a small stat advantage. The advantage is capped so that skill and build choices matter more than money.
@@ -1326,6 +1387,10 @@ The 5% and 55% figures are starting guesses to tune in playtests. When part stat
 | Contraband and Kingpin Crates | Random | A part of grade 8 to 12, sometimes its paid-only version, plus structure parts. See [Crates](#crates) |
 | Parts of grade 7 to 10 | Direct purchase | A chosen part, in the store or at a discount in the Black Market. See [Store](#store) |
 | Palettes and finishes | Direct purchase | More colors and materials for painting                                                                |
+| Season pass and level skips | Direct purchase | The premium track of one season, and levels of it. See [Season pass](#season-pass) |
+| Starter pack | Direct purchase with crates in it | 3 Rustboxes, a palette and Scrap, once. Restricted players get 3 fixed parts instead of the crates |
+| Emotes, kill banners and mech slots | Direct purchase | See [Small items](#small-items) |
+| Gifts | Like the item | Any of these for a friend. See [Gifts](#gifts) |
 | XP or Scrap booster   | Direct purchase | More XP or Scrap from normal match rewards for a set time. It never affects Scrap looted in the arena |
 | Reroll upgrade | Permanent, affects random items | Reroll up to 3 crate openings a day. See [Crates](#crates) |
 
@@ -1358,8 +1423,8 @@ Roblox's page does not name the restricted countries, so the per-player check is
 
 Each part has three color channels (Primary, Secondary, Accent) and one finish. Players pick a color for each channel from palettes they own; there is no freehand painting. It is the same idea as Warframe's color channels.
 
-- **Palettes:** a starter palette of 16 colors for everyone. Levels 5, 12 and 20 each unlock 4 more, and 4 achievements unlock one each. The builder shows locked colors with how to get them. More will come from the store. A copied build leaves off colors the player doesn't have.
-- **Finishes:** Matte, Metal and Glow, free for everyone. A part has one finish for all its paint channels, and without one it keeps its own materials. Bare hardware, such as bolts and lights, is never painted.
+- **Palettes:** a starter palette of 16 colors for everyone. Levels 5, 12 and 20 each unlock 4 more, and 4 achievements unlock one each. The builder shows locked colors with how to get them. The store sells 12 palettes of 12 more colors each, because Justin wants a lot of them, like Warframe. Season palettes come from the [season pass](#season-pass). The builder only lists those once the player has them. A copied build leaves off colors the player doesn't have.
+- **Finishes:** Matte, Metal and Glow, free for everyone. The store sells Rust, Tread, Foil and Concrete. A part has one finish for all its paint channels, and without one it keeps its own materials. Bare hardware, such as bolts and lights, is never painted.
 - **Speed tools:** paint every part at once, copy colors from one part to another, and save up to 8 schemes. A scheme is one set of three colors, for single parts or the whole mech.
 - **How parts are made:** each part model keeps its pieces in one folder per channel. Painting sets the color and material of that piece, so no custom textures are needed.
 - **Friend or foe:** paint never shows whose side a mech is on. Highlights do. See [Friendly and hostile mechs](#friendly-and-hostile-mechs).

@@ -15,6 +15,14 @@ function RandomItemPolicy.allows(player: Player): boolean
 	return allowed[player] == true
 end
 
+-- Waits for Roblox's answer. False if it never comes or the player leaves first.
+function RandomItemPolicy.wait(player: Player): boolean
+	while allowed[player] == nil and player.Parent do
+		task.wait(0.1)
+	end
+	return allowed[player] == true
+end
+
 function RandomItemPolicy.start()
 	local function join(player: Player)
 		for try = 1, TRIES do
@@ -35,6 +43,7 @@ function RandomItemPolicy.start()
 				task.wait(TRY_AGAIN_AFTER)
 			end
 		end
+		allowed[player] = false
 	end
 	Players.PlayerAdded:Connect(join)
 	for _, player in Players:GetPlayers() do

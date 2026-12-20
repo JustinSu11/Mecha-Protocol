@@ -12,4 +12,14 @@ function GridFit.columns(width: number, least: number, gap: number): number
 	return math.max(2, math.floor((width + gap) / (least + gap)))
 end
 
+-- The most columns, up to `most`, that fill every line with `count` cells. `most` if only a single column would.
+function GridFit.even(count: number, most: number): number
+	for columns = most, 2, -1 do
+		if count % columns == 0 then
+			return columns
+		end
+	end
+	return most
+end
+
 return GridFit

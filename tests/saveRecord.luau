@@ -60,14 +60,20 @@ assert(not hired.save.firstFightDone, "A new player has no first fight")
 record.save.firstFightDone = true
 local _, veteran = SaveRecord.open(stored(record), "A", 1000)
 assert(veteran and veteran.save.firstFightDone, "The free Rustbox could be given twice")
+-- User IDs are larger than any count in a save.
+record.save.extras, record.save.gifting = { PaletteNeon = 1 }, { ["77"] = 10123456789 }
+record.save.season = { number = 2, xp = 1300, skips = 3, passes = 1, free = 5, premium = 5 }
+local _, seasoned = SaveRecord.open(stored(record), "A", 1000)
+assert(seasoned and seasoned.save.extras.PaletteNeon == 1 and seasoned.save.gifting["77"] == 10123456789)
+assert(seasoned.save.season.xp == 1300 and seasoned.save.season.passes == 1 and seasoned.save.season.premium == 5)
 local old = stored(record.save) :: { [string]: unknown }
 old.version, old.scrap, old.xp, old.level = 1, nil, nil, nil
 old.crates, old.drops = nil, nil
 old.feats, old.achieved, old.market, old.paidWeek = nil, nil, nil, nil
 old.schemes, old.deaths, old.receipts, old.kingpinDry, old.daily = nil, nil, nil, nil, nil
-old.firstFightDone = nil
+old.firstFightDone, old.extras, old.season, old.gifting = nil, nil, nil, nil
 local oldStatus, upgraded = SaveRecord.open({ save = old }, "A", 1000)
-assert(oldStatus == "ok" and upgraded and upgraded.save.version == 16 and upgraded.save.owned.JunkLeg == 50)
+assert(oldStatus == "ok" and upgraded and upgraded.save.version == 17 and upgraded.save.owned.JunkLeg == 50)
 assert(upgraded.save.scrap == 0 and upgraded.save.xp == 0 and upgraded.save.level == 1)
 assert(next(upgraded.save.crates) == nil and upgraded.save.drops.fights == 0)
 assert(next(upgraded.save.feats) == nil and next(upgraded.save.achieved) == nil)
@@ -75,11 +81,12 @@ assert(upgraded.save.market.day == 0 and next(upgraded.save.market.bought) == ni
 assert(upgraded.save.paidWeek == 0 and #upgraded.save.schemes == 0 and upgraded.save.deaths == 0)
 assert(#upgraded.save.receipts == 0 and upgraded.save.kingpinDry == 0)
 assert(upgraded.save.daily.day == 0 and next(upgraded.save.daily.progress) == nil)
+assert(next(upgraded.save.extras) == nil and upgraded.save.season.number == 0 and next(upgraded.save.gifting) == nil)
 assert(not upgraded.save.firstFightDone, "Someone who never fought still gets a first fight")
 
 old.version, old.scrap, old.xp = 2, 120, 240
 oldStatus, upgraded = SaveRecord.open({ save = old }, "A", 1000)
-assert(oldStatus == "ok" and upgraded and upgraded.save.version == 16 and upgraded.save.scrap == 120)
+assert(oldStatus == "ok" and upgraded and upgraded.save.version == 17 and upgraded.save.scrap == 120)
 assert(upgraded.save.xp == 240 and upgraded.save.level == 1, "XP from before levels still counts toward them")
 assert(upgraded.save.firstFightDone, "Someone who fought before got a first fight")
 
@@ -94,7 +101,16 @@ for name, value in { text = "hello", number = 5, empty = {} } do
 	assert(SaveRecord.open(value, "A", 1000) == "broken", `Opened {name} as a save`)
 end
 broken("a newer version", function(data)
-	data.version = 17
+	data.version = 18
+end)
+broken("no extras", function(data)
+	data.extras = nil
+end)
+broken("half of a season", function(data)
+	data.season = { number = 1 }
+end)
+broken("a gift for nobody", function(data)
+	data.gifting = { ["77"] = 0 }
 end)
 broken("no word on the first fight", function(data)
 	data.firstFightDone = nil
@@ -121,7 +137,7 @@ broken("no schemes", function(data)
 	data.schemes = nil
 end)
 broken("a color that doesn't exist", function(data)
-	data.schemes = { { 1, 2, 99 } }
+	data.schemes = { { 1, 2, 999 } }
 end)
 broken("no paid week", function(data)
 	data.paidWeek = nil

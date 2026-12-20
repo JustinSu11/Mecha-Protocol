@@ -1,0 +1,102 @@
+--!strict
+-- The season pass, against the rules in docs/DESIGN.md under "Season pass".
+local Paint = require("../src/shared/Paint")
+local Parts = require("../src/shared/Parts")
+local Season = require("../src/shared/Season")
+
+local FIRST = 21000
+
+local function newSave(): Season.Progress
+	return { season = Season.fresh(), scrap = 0, owned = {}, extras = {} }
+end
+
+-- Nothing runs until a person sets the first day.
+assert(Season.START == nil, "Season 1 started. Update this test together with the day Justin chose")
+local idle = newSave()
+Season.earn(idle, 5000, FIRST)
+assert(Season.on(FIRST) == nil and idle.season.xp == 0 and idle.scrap == 0)
+
+Season.START = FIRST
+-- A season takes 8 weeks.
+assert(Season.on(FIRST - 1) == nil and Season.on(FIRST) == 1 and Season.on(FIRST + 55) == 1)
+assert(Season.on(FIRST + 56) == 2 and Season.on(FIRST + 112) == 3)
+
+-- The free track: parts every fifth level, and 400 Scrap on the 40 others.
+local PARTS = {
+	[5] = { "RiotPlate", 2 },
+	[10] = { "MilitaryLeg", 2 },
+	[15] = { "RiotMachineGun", 1 },
+	[20] = { "MilitaryRailgun", 1 },
+	[25] = { "RiotThruster", 2 },
+	[30] = { "MilitaryShield", 1 },
+	[35] = { "RiotBlade", 2 },
+	[40] = { "MilitaryMissile", 1 },
+	[45] = { "RiotFrame", 2 },
+	[50] = { "SiegeCannon", 1 },
+} :: { [number]: { any } }
+for level = 1, 50 do
+	local reward, wanted = Season.freeReward(level), PARTS[level]
+	if wanted then
+		assert(reward.part == wanted[1] and reward.count == wanted[2] and not reward.scrap, `Season level {level}`)
+		assert(Parts.list[wanted[1]], `There is no {wanted[1]}`)
+	else
+		assert(reward.scrap == 400 and not reward.part, `Season level {level}`)
+	end
+end
+
+-- A level takes 600 XP. Its reward comes once, and 30,000 XP is the end of the track.
+local save = newSave()
+Season.earn(save, 599, FIRST)
+assert(Season.level(save.season) == 0 and save.scrap == 0)
+Season.earn(save, 1, FIRST)
+assert(Season.level(save.season) == 1 and save.scrap == 400)
+Season.claim(save)
+assert(save.scrap == 400, "A reward came twice")
+Season.earn(save, 2400, FIRST + 1)
+assert(Season.level(save.season) == 5 and save.scrap == 1600 and save.owned.RiotPlate == 2)
+Season.earn(save, 1e6, FIRST + 2)
+assert(Season.level(save.season) == 50 and save.scrap == 16000 and save.owned.SiegeCannon == 1)
+assert(next(save.extras) == nil, "The premium track was free")
+
+-- Buying the pass late gives everything of the levels already reached.
+save.season.passes = 1
+Season.claim(save)
+assert(save.extras.PaletteFreshWeld and save.extras.PaletteChromeWorks and save.extras.PaletteForemansGold)
+
+-- A new season starts at zero without a pass, and keeps what the player got.
+Season.earn(save, 600, FIRST + 56)
+assert(save.season.number == 2 and Season.level(save.season) == 1 and save.season.passes == 0)
+assert(save.scrap == 16400 and save.extras.PaletteFreshWeld and save.owned.SiegeCannon == 1)
+
+-- Bought levels that don't fit count in the next season, and playing on never adds to them.
+local late = newSave()
+Season.earn(late, 48 * 600, FIRST)
+late.season.skips += 10
+Season.claim(late)
+Season.earn(late, 60000, FIRST)
+assert(Season.level(late.season) == 50)
+Season.refresh(late.season, FIRST + 56)
+assert(Season.level(late.season) == 8, "Bought levels were lost or doubled")
+local used = newSave()
+Season.earn(used, 0, FIRST)
+used.season.skips = 10
+Season.earn(used, 1e6, FIRST)
+Season.refresh(used.season, FIRST + 56)
+assert(Season.level(used.season) == 0, "Bought levels counted twice")
+
+-- The premium track only holds things for looks, and none of them is sold in the shop.
+local seasonal: { [string]: boolean } = {}
+for _, pack in Paint.packs do
+	if pack.season then
+		seasonal[`Palette{pack.id}`] = true
+	end
+end
+for number, theme in Season.themes do
+	for level, reward in theme.premium do
+		assert(level >= 1 and level <= 50 and not reward.part and not reward.scrap, `Season {number}, level {level}`)
+		local extra = assert(reward.extra)
+		assert(string.sub(extra, 1, 7) ~= "Palette" or seasonal[extra], `{extra} isn't a season palette`)
+	end
+end
+assert(not Season.isSold(FIRST), "The pass is sold before its premium track is finished")
+print("ok: 8 weeks, 50 levels, both tracks, late passes, and bought levels that carry over")

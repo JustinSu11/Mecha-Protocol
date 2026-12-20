@@ -24,6 +24,10 @@ local MATERIALS: { [string]: Enum.Material } = {
 	Matte = Enum.Material.SmoothPlastic,
 	Metal = Enum.Material.Metal,
 	Glow = Enum.Material.Neon,
+	Rust = Enum.Material.CorrodedMetal,
+	Tread = Enum.Material.DiamondPlate,
+	Foil = Enum.Material.Foil,
+	Concrete = Enum.Material.Concrete,
 }
 
 function PartBlock.weld(to: BasePart, part: BasePart)

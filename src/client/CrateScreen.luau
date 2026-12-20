@@ -103,7 +103,7 @@ function CrateScreen.start()
 	Ui.tint(openButton, "Hot")
 	local openManyButton = Ui.button(panel, "", 9)
 	local crateTitle = Ui.section(panel, "Crates", 310)
-	local crateGrid = Ui.cards(panel, 311)
+	local crateGrid = Ui.cards(panel, 311, true)
 
 	-- What the last crates held, one card for each kind of part, right under the message. They stay until the next
 	-- opening.
@@ -261,6 +261,7 @@ function CrateScreen.start()
 			openManyButton.Visible = have > 1
 			openManyButton.Text = `OPEN {math.min(have, Crates.MOST_AT_ONCE)} AT ONCE`
 			buyButton.Visible = canBuy and crate.price ~= nil
+			Ui.tintBuy(buyButton, crate.price)
 			buyButton.Text = `BUY FOR {UiText.number(crate.price or 0)} SCRAP`
 			local isSold = buyButton.Visible
 			for at, offer in Products.offers("Crate", id) do

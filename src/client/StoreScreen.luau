@@ -107,6 +107,7 @@ function StoreScreen.start()
 			end
 			info.Text = table.concat(lines, "\n")
 			local cost = price(id)
+			Ui.tintBuy(buyButton, PartPrices.buy(id))
 			buyButton.Text = if cost then `BUY FOR {cost}` else unsold(id)
 			sellButton.Text = `SELL A SPARE FOR {UiText.number(PartPrices.sell(id) or 0)} SCRAP`
 			PartPreview.part(view, id)

@@ -2,6 +2,7 @@
 -- The look every screen shares: a prison scrapyard. Dark steel plates with hard edges, rust orange for what is picked
 -- or pays out, hazard yellow for warnings, and tall stencil-like type. Screens build from these pieces instead of
 -- styling their own, so they stay one family. Nothing here needs an uploaded image.
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TextService = game:GetService("TextService")
 local TweenService = game:GetService("TweenService")
@@ -152,6 +153,13 @@ function Ui.tint(button: TextButton, look: Look)
 	if stroke then
 		stroke.Color = if look == "Hot" then colors.rust else colors.line
 	end
+end
+
+-- Dims a buy button while the player has less Scrap than `price`. Without a price it costs Robux and stays bright.
+function Ui.tintBuy(button: TextButton, price: number?)
+	local scrap = Players.LocalPlayer:GetAttribute("Scrap")
+	local has = if typeof(scrap) == "number" then scrap else 0
+	Ui.tint(button, if price and has < price then "Off" else "Hot")
 end
 
 -- A button as wide as its parent and 40 pixels tall.
@@ -498,7 +506,8 @@ function Ui.view(parent: Instance): ViewportFrame
 end
 
 -- A grid of shop cards that is as tall as its cards. As many fit on a line as the width allows, and at least two.
-function Ui.cards(parent: Instance, order: number): Frame
+-- With `isEven`, it uses fewer columns if that fills every line.
+function Ui.cards(parent: Instance, order: number, isEven: boolean?): Frame
 	local grid = Instance.new("Frame")
 	grid.Size = UDim2.new(1, 0, 0, ITEM_HEIGHT)
 	grid.BackgroundTransparency = 1
@@ -510,12 +519,27 @@ function Ui.cards(parent: Instance, order: number): Frame
 	local function fit()
 		local width = grid.AbsoluteSize.X
 		local columns = GridFit.columns(width, ITEM_WIDTH, ITEM_GAP)
+		if isEven then
+			local count = 0
+			for _, card in grid:GetChildren() do
+				count += if card:IsA("GuiObject") and card.Visible then 1 else 0
+			end
+			columns = if count > 0 then GridFit.even(count, columns) else columns
+		end
 		layout.CellSize = UDim2.fromOffset(GridFit.cell(width, columns, ITEM_GAP), ITEM_HEIGHT)
 	end
 	grid:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 	layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
 		grid.Size = UDim2.new(1, 0, 0, layout.AbsoluteContentSize.Y)
 	end)
+	if isEven then
+		grid.ChildAdded:Connect(function(card)
+			if card:IsA("GuiObject") then
+				card:GetPropertyChangedSignal("Visible"):Connect(fit)
+				fit()
+			end
+		end)
+	end
 	grid.Parent = parent
 	fit()
 	return grid
