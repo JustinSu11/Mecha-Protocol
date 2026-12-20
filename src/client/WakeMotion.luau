@@ -87,10 +87,16 @@ function makers.Clock(strands: { Strand }): Motion
 end
 
 -- It closes in steps, like a ratchet, and springs open again.
-function makers.Ratchet(strands: { Strand }): Motion
+function makers.Ratchet(strands: { Strand }, isShown: (beam: Beam) -> boolean): Motion
+	-- The step that each strand shows. Between two steps, and while it is hidden, there is nothing to change.
+	local shows: { [Strand]: number } = {}
 	return function(time: number)
 		local scale = 1 + 0.028 * (4 - math.min(4, math.floor(time % LOOP % 1.5 / 0.22)))
 		for _, strand in strands do
+			if shows[strand] == scale or not isShown(strand.beam) then
+				continue
+			end
+			shows[strand] = scale
 			strand.from.CFrame = strand.fromRest.Rotation + strand.fromRest.Position * scale
 			strand.to.CFrame = strand.toRest.Rotation + strand.toRest.Position * scale
 			strand.beam.CurveSize0, strand.beam.CurveSize1 = strand.curve0 * scale, strand.curve1 * scale
