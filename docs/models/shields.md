@@ -13,7 +13,7 @@ Claude made these on 2026-12-20 for D70 of the [handoff](../HANDOFF.md), from th
 | Subwoofer, `StreetShield` | Second wind | A speaker cabinet with one huge cone, and a second speaker folded flat on its back | None | 7,010 | 4,950 |
 | Riot Screen, `RiotShield` | Big | A curved wall of five riot shields with barred windows, in front of a generator | A round light behind bars | 8,856 | 4,878 |
 | Radar Dome, `MilitaryShield` | Light | Half a dome of struts, open at the front, with a small radar inside | A lamp behind bars | 5,080 | 5,026 |
-| Rampart, `SiegeShield` | Big | A dish of eight armored leaves with battlements on its rim, on two buttresses | A furnace behind a grate | 8,014 | 6,234 |
+| Rampart, `SiegeShield` | Big | A dish of eight armored leaves with battlements on its rim, on two buttresses | A furnace behind a grate | 8,380 | 6,550 |
 | Sanctuary, `GodShield` | Shield | A rose window in marble between two pinnacles | Twelve panes and the middle of the rose, pale blue | 8,002 | 8,002 |
 | Untouchable, `ForbiddenShield` | Light | A smooth silver lens, held by claws of bone in a broken ring of slate | The lens | 8,459 | 8,459 |
 
