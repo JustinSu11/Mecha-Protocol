@@ -222,6 +222,8 @@ local function limits(block: BasePart, clock: number, facing: CFrame): ({ number
 	local lows, highs = { -math.huge, -math.huge, -math.huge }, { math.huge, math.huge, math.huge }
 	-- The same with room for mortars that turn.
 	local wideLows, wideHighs = table.clone(lows), table.clone(highs)
+	-- How far the closest mortar is on each side.
+	local behind, ahead = table.clone(highs), table.clone(highs)
 	local list, size = wallsOf(block, clock)
 	for _, wall in list do
 		local axis = wall.axis
@@ -229,6 +231,10 @@ local function limits(block: BasePart, clock: number, facing: CFrame): ({ number
 		local room = wall.far - CLEAR - reach * size
 		-- A smaller drone doesn't get to drift closer to a mortar, or its armor would reach it again.
 		local wide = if wall.turns then wall.far - CLEAR - MORTAR_TURNS - reach else room
+		if wall.turns then
+			local mortars = if wall.side > 0 then ahead else behind
+			mortars[axis] = math.min(mortars[axis], wall.far)
+		end
 		if wall.side > 0 then
 			highs[axis] = math.min(highs[axis], room)
 			wideHighs[axis] = math.min(wideHighs[axis], wide)
@@ -239,7 +245,11 @@ local function limits(block: BasePart, clock: number, facing: CFrame): ({ number
 	end
 	for axis = 1, 3 do
 		local low, high = lows[axis], highs[axis]
-		if low <= high then
+		if low <= high and wideLows[axis] > wideHighs[axis] and math.max(ahead[axis], behind[axis]) < math.huge then
+			-- Two mortars that are this close keep it halfway between them, however it is turned.
+			lows[axis] = math.clamp((ahead[axis] - behind[axis]) / 2, low, high)
+			highs[axis] = lows[axis]
+		elseif low <= high then
 			-- It gives a mortar as much of that room as the part on its other side leaves.
 			lows[axis], highs[axis] = math.min(wideLows[axis], high), math.max(wideHighs[axis], low)
 		end
