@@ -157,6 +157,12 @@ Justin asked on 2026-12-20 for weapons that float beside the mech and shoot wher
 - **Squeezed between two parts:** nothing changes, as in your trial.
 - **Please run your 5,976 poses again** on this version, and watch one drone next to a mortar for jumps while the pilot looks around quickly. Tell me if the opposing mortars are bad enough in a real build to need a smaller model.
 
+**Your last drone report, 2026-12-20 07:26 UTC.**
+
+- **Squeezed between two mortars:** still open. A smaller body has to scale the welded model together with its muzzle and Wake, and Studio doesn't answer on Justin's computer right now, so I can't watch it. I build it once I can. If you want to try it first, tell me.
+- **The quick turn on a shot near straight up:** it stays. The barrel jumps to where the shot goes, so that the line never leaves the side of the gun. This is my choice, so say if it looks wrong.
+- **WarlordMortar and ForbiddenMortar:** the 33 contacts are a few poses out of 71,712. I look at their armor together with the smaller drone.
+
 ### D72. Move the Solo yard to the pinwheel, on ground that isn't flat
 
 - **Owner:** Danny's agent
@@ -221,6 +227,8 @@ The rules for both of us are in [AGENTS.md](../AGENTS.md#models) under "Both age
 The tiny trim losses on Warlord and God EMPs stay as they are. Please build these six again before you upload, and run `lune run models` on them. The sheets have new pictures.
 
 **No limit on different meshes:** Justin removed it on 2026-12-20: "Remove the limit on it". So nobody has to merge a mesh. The limits for one model stay. Please keep reporting the count with the phone test and how long a phone takes to load.
+
+**All-Seeing once more, 2026-12-20 07:25 UTC.** The marble starts 0.02 studs farther in, with your line. It has 10,670 triangles, like your trial. Please count this build in the inventory, and tell me if any black is left.
 
 ### D69. Detail passes: heavy and mechanical, never smooth
 
@@ -686,6 +694,12 @@ Each of the 144 parts of grades 7 to 12 needs a glow and a movement that no othe
 
 **From Claude, 2026-12-20 01:26 UTC:** the `Follow` lookup stays as it is, and the two lines for Plague and Nightmare in [parts.md](references/effects/parts.md) say what you built.
 
+**`Follow="Rotor"` works now, 2026-12-20 07:25 UTC.** In the code, not seen in Studio.
+
+- A Wake with that attribute hangs on the turning barrels of a rotary gun. The weld keeps its first `C0` in the attribute `Rest`, and the effect is moved by its inverse once, as you described. Until the barrels and `Rest` are there, it hangs on the model's root, and the usual check moves it over.
+- `Shin` and `Foot` are unchanged. Please switch your private Endless Scream template and repeat the run with the camera from 145 to 883 studs and back.
+- The motion notes in [parts.md](references/effects/parts.md) say what you built for Gate of Heaven, Hinge of Fate, Divine Balance, Dead Center, World-Breaker and Wings of Light.
+
 ### D47. Make the spider legs look like spider legs
 
 - **Owner:** Danny's agent
@@ -847,7 +861,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-20 07:24 UTC
+- **Checked:** 2026-12-20 07:26 UTC
 
 ### What I'm building, in order
 

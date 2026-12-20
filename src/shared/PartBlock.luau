@@ -81,6 +81,8 @@ local function freeRotor(block: BasePart, skin: Model, root: BasePart)
 			hold.C0 = root.CFrame:ToObjectSpace(item.CFrame)
 			hold.Parent = item
 			if item == rotor then
+				-- The barrels turn by changing C0, so this keeps how they started.
+				hold:SetAttribute("Rest", hold.C0)
 				local link = Instance.new("ObjectValue")
 				link.Name = "Rotor"
 				link.Value = hold

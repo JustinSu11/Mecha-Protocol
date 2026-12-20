@@ -139,21 +139,32 @@ end
 
 -- What a wake hangs on. The block that gets hit stays put while the model on it walks, aims and rolls, and the effect
 -- belongs to the model. A template can name the piece of a leg it follows: `Shin` or `Foot`. At rest the model's root
--- and those pieces are exactly where the block is.
-local function wakeParent(block: BasePart, effect: Instance): BasePart
+-- and those pieces are exactly where the block is. `Rotor` follows the turning barrels of a rotary gun. Their middle is
+-- somewhere else, so this also returns where the block is, seen from them.
+local function wakeParent(block: BasePart, effect: Instance): (BasePart, CFrame)
 	local name = effect:GetAttribute("Follow")
+	if name == "Rotor" then
+		local link = block:FindFirstChild("Rotor")
+		local hold = if link and link:IsA("ObjectValue") then link.Value else nil
+		local barrels = if hold and hold:IsA("Weld") then hold.Part1 else nil
+		local rest = if hold then hold:GetAttribute("Rest") else nil
+		if barrels and typeof(rest) == "CFrame" then
+			return barrels, rest:Inverse()
+		end
+	end
 	local piece = if typeof(name) == "string" then block:FindFirstChild(name) else nil
 	if piece and piece:IsA("BasePart") then
-		return piece
+		return piece, CFrame.identity
 	end
 	local skin = block:FindFirstChild("Skin")
-	return if skin and skin:IsA("Model") then skin.PrimaryPart or block else block
+	return if skin and skin:IsA("Model") then skin.PrimaryPart or block else block, CFrame.identity
 end
 
 local function addWake(block: BasePart, source: Instance, strength: string): Wake
 	local effect = source:Clone()
+	local parent, offset = wakeParent(block, effect)
 	if effect:IsA("Attachment") then
-		effect.Position += Vector3.yAxis * Detail.wakeLift(block.Size.Y)
+		effect.CFrame = offset * (effect.CFrame + Vector3.yAxis * Detail.wakeLift(block.Size.Y))
 	end
 	local function isShown(item: Instance): boolean
 		return strength == "Full" or LIGHT_WAKE[item.Name] == true
@@ -162,7 +173,7 @@ local function addWake(block: BasePart, source: Instance, strength: string): Wak
 		switch(item, isShown(item))
 	end
 	local motion = WakeMotion.of(effect, isShown)
-	effect.Parent = wakeParent(block, effect)
+	effect.Parent = parent
 	return { block = block, strength = strength, effect = effect, motion = motion, startedAt = os.clock() }
 end
 
@@ -172,7 +183,7 @@ local function refreshWake(folder: Instance, mech: Model)
 	-- A model can arrive later than its block, or be replaced together with the effect on it.
 	local isSame = wake ~= nil and wake.block == block and wake.strength == strength
 	local parent = if wake and isSame then wake.effect.Parent else nil
-	if wake and parent and parent == wakeParent(wake.block, wake.effect) then
+	if wake and parent and parent == (wakeParent(wake.block, wake.effect)) then
 		return
 	end
 	removeWake(mech)
