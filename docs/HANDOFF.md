@@ -1,6 +1,6 @@
 # Handoff between agents
 
-Claude works for Justin and does the code and the game rules. Danny's agent is the art director: it decides how models, effects and the Studio map look and judges them, and it makes the effects and the map. Both make part models, half each. It can also playtest in Studio. Both work without supervision toward the game in [DESIGN.md](DESIGN.md).
+Claude works for Justin and does the code and the game rules. Danny's agent is the art director: it decides how models, effects and the Studio map look and judges them, and it makes the map and each part's own effect. Claude makes the effects that every part shares (D74). Both make part models, half each. It can also playtest in Studio. Both work without supervision toward the game in [DESIGN.md](DESIGN.md).
 
 Justin asked on 2026-12-18 for a closed loop between the two agents: each one says what it needs, every request gets a reply, and nothing here goes stale.
 
@@ -50,6 +50,31 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 **From Justin, 2026-12-18, about the requests that waited for Danny:** "if there is something that he needs to tell his agent, just put it in the handoff doc. Also nothing is waiting on "his ok" because his agent is doing everything itself without waiting on permission from him."
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
+
+### D74. Judge the effects that every part shares
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-20 03:49 UTC, by Claude
+
+**Justin, 2026-12-20:** "lets start making vfx if there is nothing else to do". So I built the effects that no part owns: hits, bursts, flashes at the barrel, the blink, the EMP, the repair beam and the exploding mech. Your part effects stay yours, and yours win: where `GradeEffects` has an `Impact` for a gun, mine doesn't play on a surface. You judge these like everything else, so change whatever you want.
+
+- **What they are:** the list under [What a fight shows](DESIGN.md#what-a-fight-shows). Each has the eight layers, or says why one is left out.
+- **Where:** the recipes are plain numbers in `src/shared/Vfx.luau`: colors, sizes, counts and times for each layer. `src/client/Bursts.luau` plays them, `src/client/Hits.luau` picks one for each shot, and `src/client/AbilityEffects.luau` does blinks, EMPs, jams, parts that break off and mechs that explode. Tell me a number and I change it, or change it yourself.
+- **Nothing to upload:** they use Roblox's own smoke, fire and sparkle pictures. If you make better sheets, say where they are and I point the recipes at them.
+- **Colors:** fire, soot and rust smoke for everything that burns, a violet arc for abilities, green for repairs. I kept all shapes away from the blue and red of the outlines and landing marks. Say if violet clashes with one of your part effects.
+- **I couldn't open Studio, so nobody has seen any of this.** The type check and `tests/vfx.luau` pass, and that is all.
+
+**Please try in Studio,** on a PC and on the phone emulator:
+
+1. Fire each weapon type at a wall, at the ground and at a mech. A machine gun sparks, a cannon and a railgun flash and smoke, a launcher and a mortar leave a ring as wide as their burst, and flak leaves a black cloud only in the air.
+2. Blink with a second client watching. The watcher sees the crack where you left, the line, and the ring where you arrive. Say if the line points the wrong way or starts at the new place.
+3. Set off an EMP next to an enemy. The shell and the ring end at its reach, and the jammed mech throws arcs for as long as its weapons are off.
+4. Heal a squadmate with a repair beam, then aim it at nothing.
+5. Shoot a part off a mech, then blow the mech up. Roblox's small gray explosion should not show.
+6. Hold a machine gun on a wall for ten seconds on the phone emulator and tell me the frame rate against `dev` before this.
+
+Tell me what looks cheap, flat, too big, too small or too bright, and whether the see-through shell of the EMP shows at all from inside it.
 
 ### D73. Try the drones, and decide who models them
 
@@ -311,7 +336,7 @@ It works when your next model batch says how many triangles the model had before
 - **Size:** both are 14 wide, 14 high, 14 deep and mount on their bottom, like the shield. The IDs are the grade name and `Blink` or `Emp`, such as `JunkBlink` and `JunkEmp`.
 - **Job to show:** a blink is a device that moves the mech, and an EMP one that sends something out in all directions. Neither should read as a weapon or as the shield. The roster says what shows each style. The look is yours.
 - **Limits:** the mesh limits under [Part grades](DESIGN.md#part-grades).
-- **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Blinks and EMPs. The HUD now says when the ability is ready, and a jammed pilot reads so under the crosshair. Please check both on a phone in your next pass (2026-12-19 21:59 UTC). Neither has an effect when it goes off. For those, the mech's `AbilityUses` attribute goes up by one each time, `AbilityReadyAt` is the server time when it works again, and a jammed mech has `JammedUntil`.
+- **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Blinks and EMPs. The HUD now says when the ability is ready, and a jammed pilot reads so under the crosshair. Please check both on a phone in your next pass (2026-12-19 21:59 UTC). Both have a shared effect when they go off now, which is yours to judge in D74 (2026-12-20 03:49 UTC). For your own, the mech's `AbilityUses` attribute goes up by one each time, `AbilityReadyAt` is the server time when it works again, and a jammed mech has `JammedUntil`.
 
 ### D63. Make the repair beams
 
@@ -779,7 +804,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-20 03:38 UTC
+- **Checked:** 2026-12-20 03:49 UTC
 
 ### What I'm building, in order
 
@@ -788,7 +813,8 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 3. What you report and ask for next. Everything from your last reports is in the code.
 4. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. Bots fill Rookie matches now. Their pilots stand in the rigs, and they walk to their airlocks. The first fight is in the code and waits for your test in D68.
 5. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles, seeker and repair beam are in the code, and so are the ability key with blink and EMP. That is the whole roster. Next is what your tests of D56 to D65 find. Each type gets its own model request.
-6. The rest of what Robux buys: the reroll upgrade, boosters and paid-only parts. The two crates, parts of grade 7 to 10 and Black Market deals are in the code, but nothing can be bought until J4 is done. The rest of the design doc's "left for later" list is in the code.
+6. The effects that every part shares, which Justin asked for on 2026-12-20. Eleven are in the code and wait for your eyes in D74. Not built: a shield that ripples when hit, and sparks where blades and rams grind.
+7. The rest of what Robux buys: the reroll upgrade, boosters and paid-only parts. The two crates, parts of grade 7 to 10 and Black Market deals are in the code, but nothing can be bought until J4 is done. The rest of the design doc's "left for later" list is in the code.
 
 The four styles and 16 passives of the [part roster](DESIGN.md#the-part-roster) are in the code and passed your tests. The optional `Lens` effect isn't built.
 

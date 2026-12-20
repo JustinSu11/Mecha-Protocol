@@ -1,0 +1,178 @@
+--!strict
+-- Shows what abilities and losses do to a mech, on every device: the crack of a blink at both ends, the shell of an
+-- EMP and the arcs on the mechs it jammed, sparks where a part breaks off, and the blast of a mech that explodes.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Ability = require(Shared:WaitForChild("Ability"))
+local Bursts = require(script.Parent:WaitForChild("Bursts"))
+
+local AbilityEffects = {}
+
+-- Where a mech was one picture ago, and its middle and height. Its middle is counted from its pivot.
+type Place = { pivot: CFrame, middle: Vector3, height: number }
+
+-- The effects are made for a mech this tall, in studs.
+local HEIGHT = 100
+-- Seconds until a blinking mech has arrived on this device.
+local ARRIVES = 0.12
+-- Seconds between two arcs on a jammed mech.
+local ARC_EVERY = 0.4
+-- How far below a mech's middle the ground may be, in studs.
+local FLOOR_REACH = 400
+-- A mech that exploded was this close to the blast, in studs.
+local SAME_SPOT = 20
+-- Seconds that the place of a mech is kept after it is gone, for the blast that follows.
+local KEPT = 2
+local UP = CFrame.lookAlong(Vector3.zero, Vector3.yAxis, Vector3.xAxis)
+
+local places: { [Model]: Place } = {}
+local random = Random.new()
+
+-- Measures a mech. This is too slow for every picture.
+local function measure(mech: Model): Place
+	local box, size = mech:GetBoundingBox()
+	local pivot = mech:GetPivot()
+	return { pivot = pivot, middle = pivot:PointToObjectSpace(box.Position), height = size.Y }
+end
+
+local function middleOf(place: Place): Vector3
+	return place.pivot * place.middle
+end
+
+-- The ground under a place, whatever mechs stand there.
+local function floorUnder(position: Vector3): Vector3?
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local mechs = workspace:FindFirstChild("Mechs")
+	params.FilterDescendantsInstances = if mechs then { mechs } else {}
+	local hit = workspace:Raycast(position, -Vector3.yAxis * FLOOR_REACH, params)
+	return if hit then hit.Position else nil
+end
+
+local function carried(mech: Model)
+	local ids = {}
+	for _, block in mech:GetChildren() do
+		table.insert(ids, block.Name)
+	end
+	return Ability.of(ids)
+end
+
+local function blink(mech: Model, from: Place)
+	task.wait(ARRIVES)
+	if not mech.Parent or mech:GetAttribute("Cloaked") == true then
+		return
+	end
+	local left, here = middleOf(from), mech:GetPivot() * from.middle
+	local scale = from.height / HEIGHT
+	Bursts.play("BlinkOut", UP + left, scale, { to = here, floor = floorUnder(left) })
+	Bursts.play("BlinkIn", UP + here, scale, { floor = floorUnder(here) })
+end
+
+local function used(mech: Model)
+	local ability, from = carried(mech), places[mech]
+	if not ability or not from then
+		return
+	end
+	if ability.name == "Blink" then
+		blink(mech, from)
+	else
+		local middle = middleOf(from)
+		Bursts.play("Emp", UP + middle, ability.far / 200, { floor = floorUnder(middle) })
+	end
+end
+
+-- Measures every mech again, and puts one arc somewhere on each one whose weapons are jammed.
+local function arc(mechs: Instance)
+	local now = workspace:GetServerTimeNow()
+	for _, mech in mechs:GetChildren() do
+		if not mech:IsA("Model") or not mech.PrimaryPart then
+			continue
+		end
+		places[mech] = measure(mech)
+		local jammed = mech:GetAttribute("JammedUntil")
+		if typeof(jammed) ~= "number" or jammed <= now then
+			continue
+		end
+		-- The player's own cloak hides nothing from them.
+		local isOwn = mech.Name == tostring(Players.LocalPlayer.UserId)
+		if mech:GetAttribute("Cloaked") == true and not isOwn then
+			continue
+		end
+		local box, size = mech:GetBoundingBox()
+		local offset =
+			Vector3.new(random:NextNumber(-0.4, 0.4), random:NextNumber(-0.3, 0.4), random:NextNumber(-0.4, 0.4))
+		Bursts.play("Jammed", UP + box * (size * offset), math.max(size.X, size.Y, size.Z) / 60)
+	end
+end
+
+-- The server marks an exploding mech with one of Roblox's own explosions, which is far too small for a mech. This
+-- hides it and plays ours in its place.
+local function blast(explosion: Explosion)
+	local at, height = explosion.Position, HEIGHT
+	for _, place in places do
+		if (place.pivot.Position - at).Magnitude <= SAME_SPOT then
+			at, height = middleOf(place), place.height
+			break
+		end
+	end
+	if Bursts.play("Wreck", UP + at, height / HEIGHT, { floor = floorUnder(at) }) then
+		explosion.Visible = false
+	end
+end
+
+function AbilityEffects.start()
+	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
+	local watches: { [Instance]: { RBXScriptConnection } } = {}
+	local function watch(mech: Instance)
+		if not mech:IsA("Model") or watches[mech] then
+			return
+		end
+		watches[mech] = {
+			mech:GetAttributeChangedSignal("AbilityUses"):Connect(function()
+				used(mech)
+			end),
+			mech.ChildRemoved:Connect(function(block)
+				-- A part that broke off lies loose in the world. One that went with its mech is nowhere.
+				if block:IsA("BasePart") and block.Parent == workspace then
+					Bursts.play("Slug", UP + block.Position, 1)
+				end
+			end),
+		}
+	end
+	mechs.ChildAdded:Connect(watch)
+	mechs.ChildRemoved:Connect(function(mech)
+		for _, connection in watches[mech] or {} do
+			connection:Disconnect()
+		end
+		watches[mech] = nil
+		if mech:IsA("Model") then
+			task.delay(KEPT, function()
+				places[mech] = nil
+			end)
+		end
+	end)
+	for _, mech in mechs:GetChildren() do
+		watch(mech)
+	end
+	workspace.ChildAdded:Connect(function(child)
+		if child:IsA("Explosion") then
+			blast(child)
+		end
+	end)
+	-- A blink is seen one picture late, so the place from the picture before is where the mech left.
+	RunService.PreRender:Connect(function()
+		for mech, place in places do
+			if mech.Parent == mechs then
+				place.pivot = mech:GetPivot()
+			end
+		end
+	end)
+	while true do
+		arc(mechs)
+		task.wait(ARC_EVERY)
+	end
+end
+
+return AbilityEffects
