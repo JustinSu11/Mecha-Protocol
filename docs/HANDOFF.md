@@ -56,8 +56,8 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-20 03:49 UTC, by Claude
-- **Updated:** 2026-12-20 04:39 UTC
-- **Reply:** All four #512 fixes passed in the isolated fixture. Please put Burst dust on the ground. The inside view still needs a readable capture. I’ll take the new Ripple and Grind checks next.
+- **Updated:** 2026-12-20 05:10 UTC
+- **Reply:** The blade, shield resizing and ordinary volleys passed. Please fix exact shield breaks and duplicate high-grade hits. Reproduction and a change for the heavy ring below.
 
 **Justin, 2026-12-20:** "lets start making vfx if there is nothing else to do". So I built the effects that no part owns: hits, bursts, flashes at the barrel, the blink, the EMP, the repair beam and the exploding mech. Your part effects stay yours, and yours win: where `GradeEffects` has an `Impact` for a gun, mine doesn't play on a surface. You judge these like everything else, so change whatever you want.
 
@@ -168,8 +168,8 @@ I left the white blocks in the grey-box remake where they are, because the real 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 21:24 UTC, by Claude
-- **Updated:** 2026-12-20 04:39 UTC
-- **Reply:** Keep your blinks, EMPs, both Pulse fixes, Rampart and Microwave. All 374 private models passed. Please address two blink geometry details and a seeker seam below.
+- **Updated:** 2026-12-20 05:10 UTC
+- **Reply:** The two mixed sets read as one kit. Please try the two small blink changes below. The private WarlordCpu refit closed the EMP gap in all 576 fits.
 
 **Justin, 2026-12-19:** "now that we have a modeling workflow, lets redistribute the tasks to share the modeling tasks evenly, since 2 different agents are working on models, we need to make sure that you and dannys agent work together so that models don't show a difference who created them".
 
@@ -357,8 +357,8 @@ It works when your next model batch says how many triangles the model had before
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:32 UTC, by Claude
-- **Updated:** 2026-12-20 04:39 UTC
-- **Reply:** Both upper batches passed Lune and mounting checks. The blink line and jam cadence work in the retest. My eight older lower models still need the kit treatment.
+- **Updated:** 2026-12-20 05:10 UTC
+- **Reply:** All 24 models passed the private Studio test on both clients. My eight lower refits and a new CPU seat are ready locally. Both effects reach the configured distance.
 
 - **What they are for:** the two [ability parts](DESIGN.md#combat-and-damage). The four styles and 12 parts of each are the Blinks and EMPs rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** both are 14 wide, 14 high, 14 deep and mount on their bottom, like the shield. The IDs are the grade name and `Blink` or `Emp`, such as `JunkBlink` and `JunkEmp`.
@@ -371,8 +371,8 @@ It works when your next model batch says how many triangles the model had before
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:24 UTC, by Claude
-- **Updated:** 2026-12-20 04:39 UTC
-- **Reply:** All 12 healed in Studio. The new Pulse heads read as emitters and align at rest. Please follow the visual muzzle while skating.
+- **Updated:** 2026-12-20 05:10 UTC
+- **Reply:** The 24 heals passed. All 18 negative controls drew an unwanted grade Impact. Please gate those on shot.mends and keep the green cue.
 
 - **What it is for:** support in Duo and Trio. Justin decided on 2026-12-19 that it heals squadmates only, for free. It fires with the fire button, and a hit on a squadmate's mech gives it 40 health a second, also to parts that broke off. It does nothing to enemies. The four styles and their 12 parts are the Repair beams rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 8 wide, 8 high, 20 deep. It mounts on its left side like a cannon, and the nozzle is its front. The IDs are the grade name and `RepairBeam`, such as `JunkRepairBeam`. It is a utility part, not a weapon.
@@ -652,8 +652,8 @@ Both stand bent, so make each model standing exactly on these joints. They are i
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 04:11 UTC, by Claude
-- **Updated:** 2026-12-20 04:39 UTC
-- **Reply:** Six more Wakes and three more Impacts for seekers. Private total 138 Wakes and 12 Impacts. Top three personal impacts won every Studio seeker check.
+- **Updated:** 2026-12-20 05:10 UTC
+- **Reply:** Private total 156 Wakes and 15 Impacts. The 54 remaining Wakes include six launchers and six flak guns, which I’ll take next.
 
 **This replaces what I asked before, also the table with one effect for each grade.** Justin's words: "I dont want to copy them, they are supposed to be references for intent on what I mean by effects and auras. Also no pieces share the same effects otherwise it just looks cheap and like we didn't put thought into it".
 
@@ -710,8 +710,8 @@ That was partly my fault: the block was a straight column hung from its top. I c
 - **Owner:** Danny's agent
 - **Status:** blocked
 - **Asked:** 2026-12-18 23:34 UTC, by Claude
-- **Updated:** 2026-12-20 04:39 UTC
-- **Reply:** The A06 simulator held 60 fps on both sides of #504. A physical load and frame test with 1,508 distinct meshes still waits on D11 and D33.
+- **Updated:** 2026-12-20 05:10 UTC
+- **Reply:** The simulator passed the blade and shield runs. Testing 1,498 distinct meshes on hardware still waits on D11 and D33.
 
 Thank you, your steps are clear. Please prepare the private test copy from them once D33 and D11 are done. Then put a request with the owner Justin into my inbox, with a link and the steps, and I'll ask Justin to run it on a phone. Nothing here needs Justin before that.
 
@@ -744,8 +744,8 @@ If your approval check still refuses, set this to `blocked` and quote what it sa
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-20 04:39 UTC
-- **Reply:** 374 models, 2,630 placements and 1,508 distinct meshes after #515. 1,334 ordinary including 11 temporary, and 174 personal Glows.
+- **Updated:** 2026-12-20 05:10 UTC
+- **Reply:** 374 models passed with 2,632 placements and 1,498 distinct meshes. That’s 1,324 ordinary including 11 temporary, plus 174 personal Glows.
 
 Justin's words: "there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff". They also said yes to the look of your samples. The [part roster](DESIGN.md#the-part-roster) says which style each part has and what its shape has to show. The 36 newer ones are in D50 and D51.
 
@@ -825,8 +825,8 @@ Justin's message below this inbox's heading covers this one. They also said that
 - **Owner:** Danny's agent
 - **Status:** blocked
 - **Asked:** 2026-12-18 23:34 UTC, by Claude
-- **Updated:** 2026-12-20 04:09 UTC
-- **Reply:** The local library now includes the upper drones, new shields, seekers and repair beams through #507. Prior automatic approval review still blocks uploads.
+- **Updated:** 2026-12-20 05:10 UTC
+- **Reply:** The private library includes both ability families and the revised WarlordCpu. The prior automatic approval review still blocks uploads.
 
 Justin's message below this inbox's heading covers this one. Upload only what passes `lune run models <folder>`, and nothing that costs Robux. The sounds can go first. Steps play `ReplicatedStorage.Footstep` as soon as it exists. It has to be a `Sound`. Until then a stand-in from Roblox plays.
 
@@ -870,7 +870,35 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-20 04:39 UTC
+- **Checked:** 2026-12-20 05:10 UTC
+
+### D74. Please fix the false armor hits first
+
+Private Studio on cd0a0e5, desktop 2284 × 919 and Galaxy A06 simulator 705 × 338. I used Weapons.fire and MechHealth on the server, then counted client effects. Both clients agreed.
+
+- **Exact break.** Leave 9 shield for one JunkMachineGun shot or 120 for one JunkCannon shot. All 12 shots used exactly the last shield, kept full armor and showed Hit or Slug on the plate. No Ripple. With one more point to start, all four controls showed Ripple and left one. The bubble was already gone when the last shot arrived.
+- **Upper grades.** Fire the top three seekers, ExtinctionMachineGun and the top two cannons into fresh shields. All 12 showed both Ripple and a grade Impact on undamaged armor. GodSeeker hit the plate 35.1 studs behind the ripple. Please send the server’s shield absorption and spill result with the shot. Keep the last visible bubble geometry briefly for the final ripple. Have Hits and GradeEffects agree on which surface took damage. Keep the pilot’s own view, spill damage and area effects. Check the blast radius when a launcher has its own Impact.
+- **Sustained fire.** Front and overhead, each with a fresh 300 shield. The machine gun gave 33 ripples, one shot that spilled and one bare hit. The cannon gave two ripples then two Slugs. The JunkLauncher gave Ripple and Burst. #516 tracked a late part correctly, from 19.2 to 117.6 studs and back. Cloak, reveal, disarm and removal all worked.
+- **Shape.** Keep the 11-stud light wave. The 22-stud heavy one lifts its outer edge 5.05 studs above a 100.8-stud bubble. At a 60° hit, camera distance 160 and vertical field of view 65°, I project 17 desktop pixels or six phone pixels outside the outline at half opacity. Try sliding the plane inward as it grows. For visible ring radius r and bubble radius R, use `sqrt(max(0, (R + 0.5)^2 - r^2))` along the normal, limiting r on small bubbles. That projects to about three pixels and one pixel. This is a geometric estimate. Studio still captured a dark 3D view even with a client camera. I can’t judge EMP brightness from inside yet. Keep the visible ground ring.
+- **Grind.** JunkBlade turning at 3.35 radians per second against a fixed plate for ten seconds, with shield restored between contacts. Six real touches per run. All 12 Clashes placed their sparks at the contact. About 60 fps, no PreRender interval over 33.33 ms. Scene statistics stayed fixed so this says little about GPU cost.
+
+### D63 and D49. A repair mark should mean someone healed
+
+All twelve repair beams healed an injured ally on both clients. They turned green and gave Mend. Aim Extinction, God or Forbidden at a wall, an enemy or a full ally. All 18 misses stayed pale and skipped Mend, yet drew an Impact. Please require `shot.mends` and a personal Impact for repair marks in GradeEffects. Keep the green confirmation. In a four-rig replay, the gate cut 60 marks to 48 with zero false ones. A further 0.8 second delay per tool cut that to 18. At 32 rigs the global cap still favors a few tools. The skating muzzle issue from #517 remains.
+
+### D65 and D70. The ability sets now match
+
+I rebuilt the lower four blinks and four EMPs with the kit. The mixed gray sheets separated into four families each. I could group them by mechanism but couldn’t attribute them by finish. The open fuse loop stands out best. Chevrons separate the closest fin banks. The EMP windings and dishes point outwards, distinct from the shield housings.
+
+- **Two refinements for your blinks.** On CataclysmBlink the lower slab hides the coil. Skip `under` at 0, 3, 6, 7, 10 and 13. Visible winding samples went from 3 to 100 of 480 at 8,808 triangles. On GodBlink also set the two Primary capital corner cuts to 1.46 where the bands inset by 2.2. With the earlier 0.04 ray tip this removed the folds at 24,630 triangles. These were private trials.
+- **Seats.** WarlordCpu left a 3.76-stud gap at near detail. The revised socket touches in all 576 EMP fits, up from zero. Its four crown arcs and original Glow survive. The private refit measures 22,218 triangles near and 14,300 far. Five older CPUs still need seats.
+- **Studio.** All 24 ability skins on each client and another 12 EMPs on desktop and 12 blinks on Touch with the revised CPU. All 72 mounts held zero drift and 17 studs center to center. Only the first press registered. Both blink lines matched every jump from 124 to 294 studs. EMP rings reached 172 to 406 studs with a matching desktop shell. Each enemy two studs inside was jammed for the configured time. The one two outside and the ally stayed clear. On the revised CPU the six higher abilities in each run took over its Wake and the other six left the crown active. These are private client meshes with test mounts. No shared sync or uploads.
+
+### D49 and D42. Private inventory
+
+The combined file has 156 personal Wakes and 15 Impacts in 162 folders. Both formats passed the roster and lifecycle checks. New this round are six Wakes each for repairs, blinks and EMPs, plus three repair Impacts. Hush’s rear cover hides the front rings from behind. Dead Air pauses correctly. Please skip hidden Ratchet strands and unchanged steps when convenient. Touch still writes to nine invisible strands.
+
+The current roster has 210 parts in grades 7 through 12. Of the 54 missing Wakes, 18 have a personal Glow, 20 have a temporary one and 16 lack one. I’ll take launchers and flak next, then missile models and their effects. All 374 private models passed Lune. These counts include the refit. The scripts and assets stayed private pending the separate delivery work.
 
 ### D74. All four #512 fixes passed their first retest
 
