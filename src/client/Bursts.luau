@@ -16,6 +16,8 @@ local FARTHEST, LIGHT_FROM = 1500, 500
 -- How many copies of an effect that plays often show at once. Fast guns would fill the screen otherwise. The rare
 -- ones, such as an EMP or an exploding mech, always play.
 local MOST = 12
+-- Seconds between two looks at how far away a trail of smoke is.
+local SMOKE_EVERY = 0.1
 -- Roblox lets a light reach this far, in studs.
 local LIGHT_REACH = 60
 local RING_LINE = 10
@@ -67,7 +69,8 @@ local function ball(layer: Vfx.Layer, at: CFrame, scale: number)
 end
 
 -- A circle that spreads over the surface the effect sits on.
-local function ring(layer: Vfx.Layer, at: CFrame, scale: number)
+local function ring(layer: Vfx.Layer, at: CFrame, effectScale: number)
+	local scale = if layer.fixed then 1 else effectScale
 	local part = plain("EffectRing")
 	part.Transparency = 1
 	-- Just off the surface, facing away from it.
@@ -231,15 +234,14 @@ function Bursts.play(name: string, at: CFrame, scale: number, places: Places?): 
 	return true
 end
 
--- Leaves dark smoke behind a plain shell or missile while it flies, from its back end. Not on phones.
+-- Leaves dark smoke behind a plain shell or missile while it flies, from its back end. Like the full look of every
+-- other effect, only up close and not on phones. Call it before the body goes into the world.
 function Bursts.smoke(body: BasePart)
-	if UserInputService.PreferredInput == Enum.PreferredInput.Touch or GuiService.ReducedMotionEnabled then
-		return
-	end
 	local back = Instance.new("Attachment")
 	back.Position = Vector3.new(0, 0, body.Size.Z / 2)
 	back.Parent = body
 	local emitter = Instance.new("ParticleEmitter")
+	emitter.Enabled = false
 	emitter.Texture = PICTURES.Smoke
 	emitter.Color = ColorSequence.new(Color3.fromRGB(70, 60, 52), Color3.fromRGB(28, 25, 23))
 	emitter.Transparency = NumberSequence.new({ point(0, 0.4), point(0.6, 0.75), point(1, 1) })
@@ -252,6 +254,13 @@ function Bursts.smoke(body: BasePart)
 	emitter.RotSpeed = NumberRange.new(-30, 30)
 	emitter.ZOffset = -2
 	emitter.Parent = back
+	task.defer(function()
+		while body:IsDescendantOf(workspace) do
+			local _, isLight = seenFrom(body.Position)
+			emitter.Enabled = not isLight
+			task.wait(SMOKE_EVERY)
+		end
+	end)
 end
 
 -- Plays an effect on a surface, pointing away from it.

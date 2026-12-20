@@ -84,6 +84,11 @@ function Abilities.use(mech: Model)
 	end
 	-- Every device can read these, to show when it is ready again and that it went off.
 	mech:SetAttribute("AbilityReadyAt", now + ability.wait)
+	if way then
+		-- A device can see the mech at its new place before it hears of the blink, so it can't tell where it left.
+		-- This has to be set before the count.
+		mech:SetAttribute("BlinkFrom", mech:GetPivot())
+	end
 	local used = mech:GetAttribute("AbilityUses")
 	mech:SetAttribute("AbilityUses", (if typeof(used) == "number" then used else 0) + 1)
 	if way then
