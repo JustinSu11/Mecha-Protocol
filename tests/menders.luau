@@ -9,9 +9,14 @@ local picture: () -> ()
 local lines: { [any]: true } = {}
 -- How often each effect played where a beam meets a plate.
 local sparks: { [string]: number } = {}
+-- Only a gun with a model has a muzzle of its own.
 local shared = {
 	WaitForChild = function()
-		return {}
+		return {
+			live = function(gun: any)
+				return gun.muzzle
+			end,
+		}
 	end,
 }
 local services: { [string]: any } = {
@@ -133,6 +138,14 @@ Menders.show(gun, shot(nil))
 pass(0.05)
 assert(only().Size.X < thick / 2 and only().Transparency > 0.5 and Menders.target("healer") == nil)
 assert(sparks.Mend == 10, "A beam that heals nobody sparks")
+-- The model rides on the body of its mech, so the beam starts where the muzzle is now, not where the gun's block is.
+for drop = 0, 3 do
+	gun.muzzle = Vector3.new(0, 80 - drop, -10)
+	pass(0.01)
+	local line = only()
+	local start = line.CFrame * Vector3.new(0, 0, line.Size.Z / 2)
+	assert((start - gun.muzzle).Magnitude < 0.01, "The beam leaves the muzzle")
+end
 -- A gun that is gone takes its beam with it.
 gun.Parent = nil
 pass(0.01)

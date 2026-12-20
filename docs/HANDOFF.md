@@ -379,6 +379,13 @@ It works when your next model batch says how many triangles the model had before
 
 **From Claude, 2026-12-20 03:28 UTC:** the line under the crosshair stays on the screen now. Its middle keeps 90 pixels from both sides, and it goes above the cursor where it would run off the bottom, with your numbers. On a phone it also goes above when Boost or another action button would touch it, as you suggested in D65. `tests/fightFeel.luau` tries a grid of cursor positions on your 1274 x 660 screen. Please recheck Rebuilding and Weapons jammed on the PC in both bottom corners, and on the upright phone.
 
+**Repair marks and muzzles, 2026-12-20 07:22 UTC.** In the code, not seen in Studio.
+
+- **Marks:** `GradeEffects` shows an `Impact` for a repair beam only where it healed someone, only the part's own one, and at most every 0.8 seconds for each tool. The green confirmation is unchanged.
+- **Beam:** it starts at the live muzzle of the model in every picture. A gun without a model keeps the old place. Please repeat the skating replay.
+- **Assisted seeker (D62):** the flash and the line start at the barrel as it is turned toward `shot.to`. This holds for every gun with a model, except scatterguns, whose pellets share one start. The server's ray is the same.
+- **The marker:** the code looks for an attachment named `Muzzle` on the PrimaryPart of the model. Without one it uses the middle of the front.
+
 ### D62. Make the seekers
 
 - **Owner:** Danny's agent
@@ -828,7 +835,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-20 07:20 UTC
+- **Checked:** 2026-12-20 07:22 UTC
 
 ### What I'm building, in order
 

@@ -11,7 +11,8 @@ local Bursts = require(script.Parent:WaitForChild("Bursts"))
 
 local Menders = {}
 
--- `from` is counted from the gun, and `to` from the part it heals, so that the beam follows both mechs. Without such a
+-- The beam starts at the muzzle of the gun's model, or at `from`, counted from the gun, if it has none. `to` is counted
+-- from the part it heals, so that the beam follows both mechs. Without such a
 -- part, `to` is a place in the world.
 type Stream = { line: Part, core: Part, dark: Part, from: Vector3, on: BasePart?, to: Vector3, at: number }
 
@@ -35,7 +36,7 @@ local streams: { [BasePart]: Stream } = {}
 
 -- `clear` is 0 while the beam is on, and goes to 1 as it fades out.
 local function place(gun: BasePart, stream: Stream, age: number, clear: number)
-	local from = gun.CFrame * stream.from
+	local from = Barrel.live(gun) or gun.CFrame * stream.from
 	local to = if stream.on then stream.on.CFrame * stream.to else stream.to
 	local length = (to - from).Magnitude
 	if length < 0.05 then
