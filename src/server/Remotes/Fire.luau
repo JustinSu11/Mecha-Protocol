@@ -28,6 +28,13 @@ function Fire.start(mechOf: (Player) -> Model?)
 	ask.Name = "Fire"
 	ask.Parent = ReplicatedStorage
 	shown.Parent = ReplicatedStorage
+	-- Where a missile's damage went past a shield, so every device shows the hit on the armor too.
+	local spills = Instance.new("UnreliableRemoteEvent")
+	spills.Name = "Spills"
+	spills.Parent = ReplicatedStorage
+	Weapons.onSpill(function(gun: BasePart, at: Vector3, soaked: number)
+		spills:FireAllClients(gun, at, soaked)
+	end)
 
 	local last: { [Player]: number } = {}
 	-- Who holds the trigger. Letting go only counts once for each time they fired.

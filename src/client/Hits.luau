@@ -34,7 +34,9 @@ local function hasOwn(id: string, grade: number): boolean
 		or (forGrade ~= nil and forGrade:FindFirstChild("Impact") ~= nil)
 end
 
-local function show(shot: Barrel.Shot)
+-- `isSpill` is for a missile whose damage the server says went past the shield. The device already rippled the bubble
+-- when its own missile got there, so this only adds the hit on the armor.
+local function show(shot: Barrel.Shot, isSpill: boolean?)
 	local gun = shot.gun
 	local part = gun and Parts.list[gun.Name]
 	local way = shot.to - shot.from
@@ -61,7 +63,7 @@ local function show(shot: Barrel.Shot)
 		return
 	end
 	local isOnArmor = true
-	if not shot.lands then
+	if not shot.lands and not isSpill then
 		local wave, reaches = Shields.struck(shot, hit)
 		isOnArmor = reaches
 		if wave then
@@ -90,6 +92,16 @@ function Hits.start()
 		if clashes and clashes:IsA("UnreliableRemoteEvent") then
 			clashes.OnClientEvent:Connect(function(at: Vector3, damage: number)
 				Bursts.on("Grind", at, Vector3.yAxis, Vfx.clash(damage))
+			end)
+		end
+	end)
+	task.spawn(function()
+		local spills = ReplicatedStorage:WaitForChild("Spills", math.huge)
+		if spills and spills:IsA("UnreliableRemoteEvent") then
+			spills.OnClientEvent:Connect(function(gun: BasePart?, at: Vector3, soaked: number)
+				if gun then
+					show({ gun = gun, from = gun.Position, to = at, soaked = soaked }, true)
+				end
 			end)
 		end
 	end)

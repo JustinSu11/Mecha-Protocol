@@ -171,10 +171,13 @@ end
 assert(shows(1) == "bubble " and shows(0.4) == "bubble armor" and shows(0) == "armor")
 assert(shows(0.1 + 0.2 + 0.7 - 1e-9) == "bubble ", "The rounding of a blast looks like a hit on the armor")
 assert(shows(nil) == "bubble ", "A shot that does no damage, such as at a squadmate, goes no further than the bubble")
--- A missile is sent when it leaves, so a device guesses when it gets there. The one that breaks the shield hits both.
-assert(shows(Bubble.guess(200, 60, false)) == "bubble ", "A missile into a full shield reaches the armor")
-assert(shows(Bubble.guess(30, 60, false)) == "bubble armor", "A missile that breaks the shield doesn't reach the armor")
-assert(shows(Bubble.guess(0, 60, true)) == "bubble armor", "The missile that just broke the shield shows only one")
+
+-- A missile flies on each device, so the server says when its damage got through a shield. A shield of 300 takes two
+-- missiles of 140 whole, and the third breaks it with 20 left: that one shows on the armor too.
+assert(Bubble.spills(140, 140) == nil, "A missile that the shield took whole showed on the armor")
+assert(shows(Bubble.spills(140, 20)) == "bubble armor", "The missile that broke the shield didn't show on the armor")
+assert(Bubble.spills(140, 0) == nil, "A missile into a mech without a shield needs no word from the server")
+assert(Bubble.spills(0, 0) == nil, "A missile that did no damage showed on the armor")
 
 -- The edge of a wave stays on the bubble while it grows, also on a bubble that is smaller than the wave.
 for _, radius in { 12, 50, 110 } do
