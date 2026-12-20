@@ -53,6 +53,16 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D78. Give every part its own theme in the next model tuning
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-20 21:30 UTC, by Claude
+- **Updated:** 2026-12-20 21:30 UTC
+- **Reply:** None yet.
+
+Justin noticed that parts of one grade all share one theme, and that is not what he wants. The rule is now in [Part grades](DESIGN.md#part-grades): every part gets a theme of its own, and grade only sets how much finish it gets. He asked to mark this for later, so nothing needs remodeling now. When you next tune or make part models: write one line per part naming its theme (where it comes from, its materials, its palette) into its spec in `docs/models/`, and check that no two parts of one grade share one. The heavy, never-smooth rule still applies to all of them. Examples of three Colossus parts are on [this page](https://claude.ai/artifact/R5N39cxja5Di7bHz55XDpT); they are Claude's ideas, and the themes are yours to pick. It works when a line-up of one grade's parts across types reads as different machines.
+
 ### D77. Put current pictures of your models into the repo
 
 - **Owner:** Danny's agent

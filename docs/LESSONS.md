@@ -253,3 +253,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-20
 - **Check:** by eye: whoever adds a season reads its name and its rewards in `src/shared/Season.luau`
 - **Repeats:** 0
+
+### L27. Rarity adds finish, not a shared theme
+
+- **Meant:** Parts of one grade should look like different machines. A higher grade makes a part more polished and adds effects and detail; it doesn't give every part of that grade one common style.
+- **Sure:** yes
+- **Do:** Give each part its own theme in its spec, and use grade only for wear, detail, lights, glow and aura. Before a batch counts as done, compare the parts of one grade side by side.
+- **From:** Justin, 2026-12-20
+- **Check:** by eye: the line-up of one grade's parts across types
+- **Repeats:** 0
