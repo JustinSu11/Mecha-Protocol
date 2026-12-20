@@ -69,6 +69,7 @@ local Barrel = luau.load(fs.readFile("src/shared/Barrel.luau"), {
 })()
 local stands = CFrame.new(44, 80, -15) * CFrame.Angles(0, 0.7, -math.pi / 2)
 local hasModel = true
+local shrunk: number? = nil
 local joint: any = {
 	IsA = function()
 		return true
@@ -78,8 +79,8 @@ local floating: any = {
 	Name = "JunkDrone",
 	CFrame = stands,
 	Size = Vector3.new(12, 12, 12),
-	GetAttribute = function(_, name: string): number
-		return if name == "Reach" then 180 else 3
+	GetAttribute = function(_, name: string): number?
+		return if name == "Reach" then 180 elseif name == "Index" then 3 elseif name == "Shrunk" then shrunk else nil
 	end,
 	FindFirstChild = function(): any
 		return if hasModel then joint else nil
@@ -111,6 +112,11 @@ joint.Part0 = { CFrame = carried }
 local walked = Barrel.tip(floating, ahead, stands.Position, 1)
 assert((walked - carried * rested).Magnitude < 1e-2, "The line leaves the muzzle when the mech walks")
 joint.Part0 = nil
+-- A drone that is half as big has its muzzle half as far out.
+shrunk = 0.5
+local small = stands:PointToObjectSpace(Barrel.tip(floating, ahead, stands.Position, 1))
+assert((rested - small - Vector3.new(0, 0, -3)).Magnitude < 1e-2, "The line of a smaller drone misses its muzzle")
+shrunk = nil
 hasModel = false
 assert(Barrel.tip(floating, Vector3.zero, stands.Position, 1) == stands.Position, "A plain block doesn't drift")
 floating.Name = "JunkCannon"
@@ -276,22 +282,41 @@ for _, side in sides do
 end
 assert(swings > 0, "No pose between two targets needed a correction, so this tests nothing")
 assert(upright > 0.9999, "Moving a drone clear turned it")
--- Squeezed between two parts, it isn't pushed from one into the other.
-crowd = { self }
-for _, way in { Vector3.new(1, 0, 0), Vector3.new(-1, 0, 0) } do
-	table.insert(crowd, box("JunkMortar", CFrame.new(way * (6 + mortarHalf.X))))
+-- Squeezed between two parts, its model shrinks until it clears both, also while it turns, and keeps that size.
+local function isSqueezed(pair: { { way: any, half: number } }, gaps: { number }): number
+	crowd = { self }
+	for index, side in pair do
+		table.insert(crowd, box("JunkMortar", CFrame.new(side.way * (6 + gaps[index] + side.half))))
+	end
+	clock += 5
+	local size, at = Barrel.size(self, clock), nil :: any
+	everyWay(self, function(facing, moment)
+		assert(Barrel.size(self, moment) == size, "A squeezed drone changes its size while it turns")
+		local goal = facing + Barrel.adrift(self, moment, facing)
+		at = at or goal
+		for _ = 1, 4 do
+			at = Barrel.cleared(self, moment, at:Lerp(goal, 0.31))
+			assert(at.Position.Magnitude <= Drift.MOST + 1e-3, "It left its spot while it was squeezed")
+			for index, side in pair do
+				local wall = gaps[index] + (if math.abs(side.way.Y) > 0.5 then 6 else 5)
+				local out = at.Position:Dot(side.way) + edge(at - at.Position, side.way) * size
+				assert(out < wall, `A squeezed drone touches the part at {side.way}`)
+			end
+		end
+		at = Barrel.cleared(self, moment, goal)
+		assert((at.Position - goal.Position).Magnitude < 1e-3, "The shot of a squeezed drone starts next to its muzzle")
+	end)
+	return size
 end
-clock += 5
-local squeezed = CFrame.new(0.3, 0, 0)
-assert(Barrel.cleared(self, clock, squeezed) == squeezed, "A squeezed drone was moved")
--- Boxed in on every side it stays at its spot, off by no more than its own top and bottom differ.
-crowd = { self }
-for _, side in sides do
-	table.insert(crowd, box("JunkMortar", CFrame.new(side.way * (6 + side.half))))
+for index = 1, 5, 2 do
+	local pair = { sides[index], sides[index + 1] }
+	local tight, loose = isSqueezed(pair, { 0, 0 }), isSqueezed(pair, { 0, 3 })
+	assert(tight > 0.59 and tight < 0.75 and loose > tight and loose < 1, `A squeezed drone is {tight} or {loose} big`)
+	assert(isSqueezed(pair, { 5, 5 }) == 1, "A drone with enough room is smaller")
 end
-everyWay(self, function(facing, at)
-	assert(Barrel.adrift(self, at, facing).Magnitude < 1.5, "A drone that is boxed in moves around")
-end)
+assert(isSqueezed(sides, { 0, 0, 0, 0, 0, 0 }) > 0.59, "A drone that is boxed in is too small")
+-- With a part on one side only, it leans away and keeps its size.
+assert(isSqueezed({ sides[3] }, { 0 }) == 1, "A drone with one neighbor is smaller")
 -- In a corner it would have to lean out further than it may, so it leans out as far as it can.
 crowd = { self }
 table.insert(crowd, box("JunkMortar", CFrame.new(6 + mortarHalf.X, 0, 0)))

@@ -36,6 +36,26 @@ local ROTOR_SPEED = 22
 -- A gun that shot this recently, in seconds, is still firing. Its slowest shots are 0.19 seconds apart.
 local STILL_FIRING = 0.4
 
+-- The models of drones that were made smaller: their full scale, and the share of it they have now.
+local shrunk: { [Model]: { full: number, size: number } } = {}
+setmetatable(shrunk, { __mode = "k" })
+
+-- Makes the model of a drone as small as the parts around it need. Its muzzle and the effect on it shrink with it.
+local function shrink(block: BasePart, now: number)
+	local skin = block:FindFirstChild("Skin")
+	if not skin or not skin:IsA("Model") then
+		return
+	end
+	local size, known = Barrel.size(block, now), shrunk[skin]
+	if size == (if known then known.size else 1) then
+		return
+	end
+	local full = if known then known.full else skin:GetScale()
+	shrunk[skin] = { full = full, size = size }
+	skin:ScaleTo(full * size)
+	block:SetAttribute("Shrunk", if size < 1 then size else nil)
+end
+
 -- Draws a rod from where the fist sits to where its model is now.
 local function stretch(block: BasePart, joint: Weld)
 	local piston = pistons[block]
@@ -89,11 +109,14 @@ local function turn(block: BasePart, target: Vector3?, blend: number, lunge: num
 	local ahead = block.CFrame * Vector3.new(0, 0, -100)
 	local facing = Barrel.facing(block, target or ahead)
 	local now = os.clock()
+	local part = Parts.list[block.Name]
+	if part and part.gap then
+		shrink(block, now)
+	end
 	local goal = facing + Barrel.adrift(block, now, facing)
 	-- Moving a joint costs physics time, so a gun that already points the right way is left alone.
 	if not joint.C0:FuzzyEq(goal, 0.001) then
 		local at = joint.C0:Lerp(goal, blend)
-		local part = Parts.list[block.Name]
 		joint.C0 = if part and part.gap then Barrel.cleared(block, now, at) else at
 	end
 	if lunge then

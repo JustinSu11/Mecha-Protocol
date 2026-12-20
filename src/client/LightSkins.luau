@@ -14,7 +14,8 @@ local TICK = 0.1
 -- The most time to spend on changes in one frame, in seconds. A whole mech has over a thousand pieces.
 local BUDGET = 0.008
 
-type Removed = { piece: BasePart, parent: Instance, frame: CFrame }
+-- `scale` is the scale that the model had then. A squeezed drone gets a smaller one.
+type Removed = { piece: BasePart, parent: Instance, frame: CFrame, scale: number }
 
 -- What was taken off each block, parents before their children, and how far it is simplified.
 local removed: { [BasePart]: { Removed } } = {}
@@ -50,7 +51,8 @@ local function trim(block: BasePart, level: number)
 		local piece = pieces[index]
 		local parent = piece.Parent
 		if not stays and parent then
-			table.insert(taken, { piece = piece, parent = parent, frame = root.CFrame:ToObjectSpace(piece.CFrame) })
+			local frame = root.CFrame:ToObjectSpace(piece.CFrame)
+			table.insert(taken, { piece = piece, parent = parent, frame = frame, scale = skin:GetScale() })
 		end
 	end
 	for _, item in taken do
@@ -64,9 +66,15 @@ local function restore(block: BasePart)
 	local taken = removed[block]
 	removed[block] = nil
 	levels[block] = nil
-	local _, root = skinOf(block)
-	if not taken or not root then
+	local skin, root = skinOf(block)
+	if not taken or not skin or not root then
 		return
+	end
+	-- Pieces that were off kept their size, so they come back at the old scale and then change with the rest.
+	local scale = skin:GetScale()
+	local old = if taken[1] then taken[1].scale else scale
+	if old ~= scale then
+		skin:ScaleTo(old)
 	end
 	for _, item in taken do
 		-- The mech moved on since, and the welds keep whatever offset a piece comes back with.
@@ -75,6 +83,9 @@ local function restore(block: BasePart)
 		pcall(function()
 			item.piece.Parent = item.parent
 		end)
+	end
+	if old ~= scale then
+		skin:ScaleTo(scale)
 	end
 end
 
