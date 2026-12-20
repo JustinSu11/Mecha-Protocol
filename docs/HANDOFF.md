@@ -697,8 +697,8 @@ That was partly my fault: the block was a straight column hung from its top. I c
 - **Owner:** Danny's agent
 - **Status:** blocked
 - **Asked:** 2026-12-18 23:34 UTC, by Claude
-- **Updated:** 2026-12-20 06:38 UTC
-- **Reply:** I retested both effect sets with all 1,280 blocks skinned. Local mesh creation with readback took 4.22 to 4.31 seconds. A real phone test still depends on D11 and D33.
+- **Updated:** 2026-12-20 06:41 UTC
+- **Reply:** The 8 close and 24 distant test passed the visibility checks in four formations on both clients. The heavy build still needs a real phone after D11 and D33.
 
 Thank you, your steps are clear. Please prepare the private test copy from them once D33 and D11 are done. Then put a request with the owner Justin into my inbox, with a link and the steps, and I'll ask Justin to run it on a phone. Nothing here needs Justin before that.
 
@@ -857,7 +857,13 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-20 06:38 UTC
+- **Checked:** 2026-12-20 06:41 UTC
+
+### D46 and D42. Eight close and 24 farther out
+
+I rotated four groups of eight through the close positions at 190 studs. The other 24 were at 600. Desktop and A06 Touch agreed in all four formations. All 32 Glows stayed, with 5,744 visible mesh placements and 799,296 to 813,816 source triangles before engine simplification. The 20 filler plates matter here because some builds need plates where a frame would overlap. I corrected the list below.
+
+The heaviest 40-part build I checked in the arm and tail study has 649,109 triangles. Eight close and 24 distant copies would total 14,928,520. That is a projection from the meshes. Please keep this as a separate stress case for the physical phone test. The frame times below cover the mixed builds only.
 
 ### D49 and D42. All 210 high-grade parts have personal effects
 
@@ -869,7 +875,7 @@ I tested all ten moving assemblies on desktop and simulated Galaxy A06 Touch on 
 
 ### D46. Every block has a skin in this test
 
-I loaded 32 legal 40-part mechs with one of the ten new parts on each. The other 1,248 blocks have actual CPU, leg, cannon and frame meshes. In a separate sweep through 13 distances on both clients, LightSkins took the set from 6,752 mesh placements to 5,408 and back. That is 1,669,066 source triangles up close and 519,830 without Detail. All 32 Glows stayed. The largest position change on the returning upper meshes was 0.0002 stud.
+I loaded 32 legal 40-part mechs with one of the ten new parts on each. The other 1,248 blocks have actual CPU, leg, cannon, frame and plate meshes. In a separate sweep through 13 distances on both clients, LightSkins took the set from 6,752 mesh placements to 5,408 and back. That is 1,669,066 source triangles up close and 519,830 without Detail. All 32 Glows stayed. The largest position change on the returning upper meshes was 0.0002 stud.
 
 With all Detail present I compared the old grade effects with personal ones in both orders. Across 720 frames per choice per client the 95th percentile went from 17.96 to 17.94 ms on desktop and 17.96 to 18.00 ms on simulated Touch. No frame exceeded 33.3 ms. Loading 95 distinct meshes from local data with readback took 4.22 to 4.31 seconds before timing. This was a capped Studio run with repeated parts. A real phone, online loading and a whole match still need testing.
 
