@@ -98,6 +98,15 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** `tests/roster.luau`
 - **Repeats:** 0
 
+### L25. Back advice with known principles, not a personal reading
+
+- **Meant:** For questions about game design, marketing or color, Justin wants the established principles that the field uses, stated plainly. A hedged "my reading" with no principle behind it isn't useful to him.
+- **Sure:** yes
+- **Do:** Name the principle (such as Fitts's law, Hick's law, the isolation effect or anchoring), say what it predicts, and show where top games apply it. Say "my reading" only for a guess about what Justin or Danny meant.
+- **From:** Justin, 2026-12-20
+- **Check:** by eye: Justin, when he asks a design question
+- **Repeats:** 0
+
 ## Models and effects
 
 ### L7. References show the quality and the idea, never a design to copy
@@ -225,6 +234,15 @@ A lesson has a heading with the next free number and these lines:
 - **Do:** Work out what a direct price comes to before offering it. Above 799 Robux, keep it out of direct sale.
 - **From:** Justin, 2026-12-19
 - **Check:** `tests/purchases.luau`
+- **Repeats:** 0
+
+### L26. The shop sells like the top games, not like the setting
+
+- **Meant:** The grimdark yard look suits the game, but the shop is where money is made, so it follows what the top-earning Roblox games do: bright, chunky, one clear buy button, loud rarity, tags and timers.
+- **Sure:** yes
+- **Do:** Design shop screens to [The shop's look](DESIGN.md#the-shops-look). Keep the yard look for every other screen.
+- **From:** Justin, 2026-12-20
+- **Check:** by eye: whoever changes a shop screen checks it against the table in The shop's look
 - **Repeats:** 0
 
 ### L23. Names make a reward sound worth having
