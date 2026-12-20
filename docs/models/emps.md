@@ -17,14 +17,14 @@ An EMP goes off in every direction. So each one is round, looks nearly the same 
 
 | Part | Style | What tells it apart | Glow | Triangles | Without `Detail` |
 | --- | --- | --- | --- | --- | --- |
-| Jammer, `MilitaryEmp` | Wide pulse | A field radio with whip antennas around the dish, dials on the front and a drum of cable on the back | The needles of the two dials | 10,218 | 8,408 |
-| Bell Ringer, `SiegeEmp` | Fast cycle | The dome is a bell in a heavy yoke, with a wheel for the rope and two hammers that are drawn back | Four lamps on the capacitors next to the hammers | 12,224 | 11,162 |
-| Silencer, `WarlordEmp` | Long jam | A quilted sleeve around the tower, strapped shut and open on two sides, with daggers that pin it to the foot | Six seams of the sleeve, indigo | 13,570 | 13,570 |
-| Thunderstone, `ColossusEmp` | Plain | A circle of standing stones carries the dome, with a wedge of flint under it | One vein on the front and one on the back of the flint, white-blue | 8,558 | 7,982 |
-| Solar Flare, `CataclysmEmp` | Fast cycle | A disc of hot coal with a bright rim, and flares that loop up from it | The disc between the plates of coal, orange | 15,708 | 15,020 |
-| Dead Air, `ExtinctionEmp` | Wide pulse | Claws of bone hold the dish, with the rabbit ears of an old screen on the emitter | The static: loose flakes in the dish, dull gray | 14,504 | 13,128 |
-| Hush, `GodEmp` | Plain | A closed veil hangs from the dome, open only at the front, where a hand of marble raises one finger | The finger, ivory | 20,986 | 20,986 |
-| Heat Death, `ForbiddenEmp` | Long jam | Charred slabs around the foot, and two broken orbits with dead worlds on them | The gaps between the windings: dull red and wide at the foot, thin halfway up, nothing at the top | 13,478 | 13,478 |
+| Jammer, `MilitaryEmp` | Wide pulse | A field radio with whip antennas around the dish, dials on the front and a drum of cable on the back | The needles of the two dials | 10,706 | 8,616 |
+| Bell Ringer, `SiegeEmp` | Fast cycle | The dome is a bell in a heavy yoke, with a wheel for the rope and two hammers that are drawn back | Four lamps on the capacitors next to the hammers | 12,534 | 11,460 |
+| Silencer, `WarlordEmp` | Long jam | A quilted sleeve around the tower, strapped shut and open on two sides, with daggers that pin it to the foot | Six seams of the sleeve, indigo | 14,316 | 14,316 |
+| Thunderstone, `ColossusEmp` | Plain | A circle of standing stones carries the dome, with a wedge of flint under it | One vein on the front and one on the back of the flint, white-blue | 8,697 | 8,121 |
+| Solar Flare, `CataclysmEmp` | Fast cycle | A disc of hot coal with a bright rim, and flares that loop up from it | The disc between the plates of coal, orange | 15,928 | 15,240 |
+| Dead Air, `ExtinctionEmp` | Wide pulse | Claws of bone hold the dish, with the rabbit ears of an old screen on the emitter | The static: loose flakes in the dish, dull gray | 15,218 | 13,742 |
+| Hush, `GodEmp` | Plain | A closed veil hangs from the dome, open only at the front, where a hand of marble raises one finger | The finger, ivory | 22,650 | 22,650 |
+| Heat Death, `ForbiddenEmp` | Long jam | Charred slabs around the foot, and two broken orbits with dead worlds on them | The gaps between the windings: dull red and wide at the foot, thin halfway up, nothing at the top | 14,004 | 14,004 |
 
 **Where the personal effects go**, in studs from the pivot (right, up, front):
 

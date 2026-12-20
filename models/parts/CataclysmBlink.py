@@ -12,7 +12,6 @@ GLOW = "#ff2fb0"
 
 def build():
     p = Part("CataclysmBlink", (14, 14, 14), seed=1209)
-    p.rays = 1200
     base(p, "Long jump")
     # The rift: a ragged band of light that climbs from the left to the right.
     count = 14

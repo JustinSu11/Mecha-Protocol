@@ -10,14 +10,14 @@ Claude made these on 2026-12-20 for D70 of the [handoff](../HANDOFF.md), from th
 
 | Part | Style | What tells it apart | Glow | Triangles | Without `Detail` |
 | --- | --- | --- | --- | --- | --- |
-| Snowplow, `JunkRamPlate` | Plow | A bent plow blade out of four sheets that don't match, with a road sign over a hole | None | 8,128 | 4,184 |
-| Bull Bar, `SalvageRamPlate` | Braced | Open truck tubes in front of four shock absorbers, with a winch and a hook | None | 15,732 | 14,880 |
-| Road Grader, `StreetRamPlate` | Heavy | A solid steel wedge with thick cheeks, warning stripes and two tilt cylinders | None | 5,476 | 2,724 |
-| Crowd Breaker, `RiotRamPlate` | Spiked | Thirteen forged spikes on riot armor, over a jaw of nine teeth | Two lights behind bars | 8,422 | 4,636 |
-| Mine Plow, `MilitaryRamPlate` | Braced | Two blades with tines that dig, a gap between them, and four shock absorbers | A lamp behind bars | 10,080 | 8,042 |
-| Gate Crusher, `SiegeRamPlate` | Heavy | Four courses of solid steel behind the head of a battering ram, with iron straps | Four furnace slits behind bars | 6,798 | 4,110 |
-| Judgment, `GodRamPlate` | Plow | A marble prow with an arch, and three leaves on each side whose gold lines fan out from the keyhole | A keyhole, 8.1 studs tall | 3,166 | 3,166 |
-| Continent Splitter, `ForbiddenRamPlate` | Braced | Two halves of a map in slate, torn apart by claws of bone, on four shock absorbers | The sea between the land pieces, and the fault in the middle | 10,747 | 10,747 |
+| Snowplow, `JunkRamPlate` | Plow | A bent plow blade out of four sheets that don't match, with a road sign over a hole | None | 8,436 | 4,346 |
+| Bull Bar, `SalvageRamPlate` | Braced | Open truck tubes in front of four shock absorbers, with a winch and a hook | None | 16,376 | 15,486 |
+| Road Grader, `StreetRamPlate` | Heavy | A solid steel wedge with thick cheeks, warning stripes and two tilt cylinders | None | 5,652 | 2,892 |
+| Crowd Breaker, `RiotRamPlate` | Spiked | Thirteen forged spikes on riot armor, over a jaw of nine teeth | Two lights behind bars | 8,778 | 4,884 |
+| Mine Plow, `MilitaryRamPlate` | Braced | Two blades with tines that dig, a gap between them, and four shock absorbers | A lamp behind bars | 10,406 | 8,350 |
+| Gate Crusher, `SiegeRamPlate` | Heavy | Four courses of solid steel behind the head of a battering ram, with iron straps | Four furnace slits behind bars | 7,296 | 4,476 |
+| Judgment, `GodRamPlate` | Plow | A marble prow with an arch, and three leaves on each side whose gold lines fan out from the keyhole | A keyhole, 8.1 studs tall | 3,354 | 3,354 |
+| Continent Splitter, `ForbiddenRamPlate` | Braced | Two halves of a map in slate, torn apart by claws of bone, on four shock absorbers | The sea between the land pieces, and the fault in the middle | 11,384 | 11,384 |
 
 **Where the personal effects go**, in studs from the pivot (right, up, front):
 

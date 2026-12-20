@@ -8,14 +8,14 @@ Claude made these on 2026-12-20 for D70 of the [handoff](../HANDOFF.md), from th
 
 | Part | Style | What tells it apart | Glow | Triangles | Without `Detail` |
 | --- | --- | --- | --- | --- | --- |
-| Microwave, `JunkShield` | Shield | A microwave oven with a heavy door and a coil behind two bars, and its turntable as an antenna on top | None | 7,042 | 4,346 |
-| Satellite Dish, `SalvageShield` | Light | A small dish of seven leaves with a hole where the eighth was, and a tin can as its feed | None | 7,406 | 6,332 |
-| Subwoofer, `StreetShield` | Second wind | A speaker cabinet with one huge cone, and a second speaker folded flat on its back | None | 7,010 | 4,950 |
-| Riot Screen, `RiotShield` | Big | A curved wall of five riot shields with barred windows, in front of a generator | A round light behind bars | 8,856 | 4,878 |
-| Radar Dome, `MilitaryShield` | Light | Half a dome of struts, open at the front, with a small radar inside | A lamp behind bars | 5,080 | 5,026 |
-| Rampart, `SiegeShield` | Big | A dish of eight armored leaves with battlements on its rim, on two buttresses | A furnace behind a grate | 8,380 | 6,550 |
-| Sanctuary, `GodShield` | Shield | A rose window in marble between two pinnacles | Twelve panes and the middle of the rose, pale blue | 8,002 | 8,002 |
-| Untouchable, `ForbiddenShield` | Light | A smooth silver lens, held by claws of bone in a broken ring of slate | The lens | 8,459 | 8,459 |
+| Microwave, `JunkShield` | Shield | A microwave oven with a heavy door and a coil behind two bars, and its turntable as an antenna on top | None | 7,400 | 4,700 |
+| Satellite Dish, `SalvageShield` | Light | A small dish of seven leaves with a hole where the eighth was, and a tin can as its feed | None | 7,826 | 6,672 |
+| Subwoofer, `StreetShield` | Second wind | A speaker cabinet with one huge cone, and a second speaker folded flat on its back | None | 7,622 | 5,426 |
+| Riot Screen, `RiotShield` | Big | A curved wall of five riot shields with barred windows, in front of a generator | A round light behind bars | 9,810 | 5,646 |
+| Radar Dome, `MilitaryShield` | Light | Half a dome of struts, open at the front, with a small radar inside | A lamp behind bars | 5,328 | 5,272 |
+| Rampart, `SiegeShield` | Big | A dish of eight armored leaves with battlements on its rim, on two buttresses | A furnace behind a grate | 8,772 | 6,944 |
+| Sanctuary, `GodShield` | Shield | A rose window in marble between two pinnacles | Twelve panes and the middle of the rose, pale blue | 8,580 | 8,580 |
+| Untouchable, `ForbiddenShield` | Light | A smooth silver lens, held by claws of bone in a broken ring of slate | The lens | 8,806 | 8,806 |
 
 **Where the personal effects go**, in studs from the pivot (right, up, front):
 

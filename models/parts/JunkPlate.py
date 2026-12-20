@@ -11,7 +11,6 @@ GRADE = "Junk"
 
 def build():
     p = Part("JunkPlate", (20, 4, 20), seed=691)
-    p.rays = 1200
     bracket(p)
     # The sign: one sheet with a raised rim. A corner is torn off.
     sign = [(-9.8, -5.2), (-7.4, -6.6), (-5.6, -9.8), (8.0, -9.8), (9.8, -8.0), (9.8, 8.0), (8.0, 9.8), (-8.0, 9.8), (-9.8, 8.0)]

@@ -17,14 +17,14 @@ A blink is a place to go through. Its middle is open or empty, and nothing on it
 
 | Part | Style | What tells it apart | Glow | Triangles | Without `Detail` |
 | --- | --- | --- | --- | --- | --- |
-| Quickstep, `MilitaryBlink` | Quick charge | Arrows up the fins, a stopwatch under the ring and the spikes of a running shoe | The hand of the stopwatch | 16,862 | 14,570 |
-| Sally Port, `SiegeBlink` | Armored | A gatehouse: four towers with battlements, a portcullis on two sides that is half up, barred shutters on the other two | Four lamps at the gates | 25,078 | 21,668 |
-| Ambush, `WarlordBlink` | Plain | Tall grass made of blades around the ring, and a hood over it | Two narrow eyes in the hood, front and back, amber | 16,332 | 15,644 |
-| Seven-League Boot, `ColossusBlink` | Long jump | Cast blocks that get wider to the ground, a toe cap, a heel with a spur, and straps with buckles | The print of a boot in the top plate, turquoise | 7,929 | 6,639 |
-| Rift Jumper, `CataclysmBlink` | Long jump | A casing that is torn open all the way around, with claws that hold the halves | The rift between the teeth, magenta | 8,808 | 8,808 |
-| Vanishing Point, `ExtinctionBlink` | Plain | Square frames that shrink toward the ring from the front and the back, tied with ribs | 16 lines on each side that run to the empty middle, dull silver | 17,552 | 17,552 |
-| Pillar of Light, `GodBlink` | Armored | A small temple with four fluted columns, steps and a roof of rays | A shaft of warm light through the middle and the hole in the roof | 24,630 | 23,942 |
-| Elsewhere, `ForbiddenBlink` | Quick charge | A pointed doorway around the ring with its door left ajar, and fingers on the frame. The same on the back | A pale sky in the ring, with hills, a dead tree and a tower in front of it | 17,364 | 17,364 |
+| Quickstep, `MilitaryBlink` | Quick charge | Arrows up the fins, a stopwatch under the ring and the spikes of a running shoe | The hand of the stopwatch | 16,976 | 14,686 |
+| Sally Port, `SiegeBlink` | Armored | A gatehouse: four towers with battlements, a portcullis on two sides that is half up, barred shutters on the other two | Four lamps at the gates | 25,598 | 22,040 |
+| Ambush, `WarlordBlink` | Plain | Tall grass made of blades around the ring, and a hood over it | Two narrow eyes in the hood, front and back, amber | 16,464 | 15,776 |
+| Seven-League Boot, `ColossusBlink` | Long jump | Cast blocks that get wider to the ground, a toe cap, a heel with a spur, and straps with buckles | The print of a boot in the top plate, turquoise | 8,070 | 6,780 |
+| Rift Jumper, `CataclysmBlink` | Long jump | A casing that is torn open all the way around, with claws that hold the halves | The rift between the teeth, magenta | 8,922 | 8,922 |
+| Vanishing Point, `ExtinctionBlink` | Plain | Square frames that shrink toward the ring from the front and the back, tied with ribs | 16 lines on each side that run to the empty middle, dull silver | 17,820 | 17,820 |
+| Pillar of Light, `GodBlink` | Armored | A small temple with four fluted columns, steps and a roof of rays | A shaft of warm light through the middle and the hole in the roof | 25,820 | 25,132 |
+| Elsewhere, `ForbiddenBlink` | Quick charge | A pointed doorway around the ring with its door left ajar, and fingers on the frame. The same on the back | A pale sky in the ring, with hills, a dead tree and a tower in front of it | 18,198 | 18,198 |
 
 **Where the personal effects go**, in studs from the pivot (right, up, front):
 

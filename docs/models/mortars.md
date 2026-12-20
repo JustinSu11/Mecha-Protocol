@@ -15,18 +15,18 @@ Claude made these on 2026-12-20 for D59 and D70 of the [handoff](../HANDOFF.md),
 
 | Part | Style | What tells it apart | Glow | Triangles | Without `Detail` |
 | --- | --- | --- | --- | --- | --- |
-| Stovepipe, `JunkMortar` | Plain | Stove pipe in sheets that don't match, with a torn rim, a stove in front and a flue at the back | None | 18,319 | 10,515 |
-| Trash Chute, `SalvageMortar` | Carpet | Three pipes in a dumpster with its lid thrown open, held up by two lifting arms | None | 15,168 | 8,374 |
-| Fence Hopper, `StreetMortar` | Quick fuse | A pogo spring around the pipe, behind a picket fence | None | 20,608 | 15,672 |
-| Checkpoint, `RiotMortar` | Siege | Three riot shields and a striped barrier arm in front of a huge bore | Two lights behind bars at the back | 13,938 | 9,104 |
-| Howitzer, `MilitaryMortar` | Siege | Armor in steps around the bore, spades at the front and four shells in a rack | Two small lamps behind bars | 17,046 | 9,908 |
-| Wall Hopper, `SiegeMortar` | Quick fuse | A scaling ladder with hooks up the pipe, behind a ram of two plates | A small light behind bars on each side | 17,842 | 11,616 |
-| Tribute, `WarlordMortar` | Carpet | A crown on each of three pipes, and a war horn at each corner | The coins that are melted into the base, gold | 21,580 | 15,858 |
-| Skyfall, `ColossusMortar` | Plain | A rim of cast blocks like a well, and buttresses like cliffs | Daylight at the bottom of the bore, up to the rim, sky blue | 13,801 | 8,125 |
-| Hailfire, `CataclysmMortar` | Quick fuse | A cage of bent bars around the pipe, and torn roof plates on the base | Burning hailstones in the cage and on the base, orange | 28,296 | 22,084 |
-| Sky Burial, `ExtinctionMortar` | Plain | Vertebrae and ribs around the pipe, claws at the corners and a bird's skull in front | A ring of feathers around the mouth, pale violet | 24,138 | 18,904 |
-| Hammer of Heaven, `GodMortar` | Siege | A rim of leaves, columns, an anvil in front and a hammer cocked behind the mouth | The anvil mark, and a star on both faces of the hammer, white | 17,476 | 13,264 |
-| Rain of Ruin, `ForbiddenMortar` | Carpet | Three pipes between slate blades, with slabs like gravestones around them | Thin lines that run down the pipes, and a crack in the base, red | 19,741 | 12,853 |
+| Stovepipe, `JunkMortar` | Plain | Stove pipe in sheets that don't match, with a torn rim, a stove in front and a flue at the back | None | 19,264 | 10,982 |
+| Trash Chute, `SalvageMortar` | Carpet | Three pipes in a dumpster with its lid thrown open, held up by two lifting arms | None | 15,823 | 8,523 |
+| Fence Hopper, `StreetMortar` | Quick fuse | A pogo spring around the pipe, behind a picket fence | None | 22,186 | 16,918 |
+| Checkpoint, `RiotMortar` | Siege | Three riot shields and a striped barrier arm in front of a huge bore | Two lights behind bars at the back | 14,376 | 9,388 |
+| Howitzer, `MilitaryMortar` | Siege | Armor in steps around the bore, spades at the front and four shells in a rack | Two small lamps behind bars | 17,560 | 10,190 |
+| Wall Hopper, `SiegeMortar` | Quick fuse | A scaling ladder with hooks up the pipe, behind a ram of two plates | A small light behind bars on each side | 18,270 | 11,860 |
+| Tribute, `WarlordMortar` | Carpet | A crown on each of three pipes, and a war horn at each corner | The coins that are melted into the base, gold | 23,650 | 17,704 |
+| Skyfall, `ColossusMortar` | Plain | A rim of cast blocks like a well, and buttresses like cliffs | Daylight at the bottom of the bore, up to the rim, sky blue | 14,485 | 8,473 |
+| Hailfire, `CataclysmMortar` | Quick fuse | A cage of bent bars around the pipe, and torn roof plates on the base | Burning hailstones in the cage and on the base, orange | 29,458 | 23,024 |
+| Sky Burial, `ExtinctionMortar` | Plain | Vertebrae and ribs around the pipe, claws at the corners and a bird's skull in front | A ring of feathers around the mouth, pale violet | 25,028 | 19,650 |
+| Hammer of Heaven, `GodMortar` | Siege | A rim of leaves, columns, an anvil in front and a hammer cocked behind the mouth | The anvil mark, and a star on both faces of the hammer, white | 18,322 | 14,018 |
+| Rain of Ruin, `ForbiddenMortar` | Carpet | Three pipes between slate blades, with slabs like gravestones around them | Thin lines that run down the pipes, and a crack in the base, red | 21,402 | 14,268 |
 
 **Where the personal effects go**, in studs from the pivot (right, front, up):
 
