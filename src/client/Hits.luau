@@ -20,6 +20,8 @@ local Hits = {}
 local NEAR = 5
 -- How big the ripple of a small shot is next to that of a heavy one.
 local SMALL_RIPPLE = 0.5
+-- How far from a wall the floor below a blast is looked for, in studs.
+local OFF_WALL = 2
 
 -- Whether `GradeEffects` shows this gun's hits on a surface.
 local function hasOwn(id: string, grade: number): boolean
@@ -49,11 +51,11 @@ local function show(shot: Barrel.Shot)
 		params.FilterDescendantsInstances = ignored
 		hit = workspace:Raycast(shot.to - way.Unit * NEAR, way.Unit * 2 * NEAR, params)
 	end
-	local name, scale = Vfx.hit(part.gun, hit == nil, way.Magnitude)
+	local name, scale = Vfx.hit(part.gun, hit == nil, shot.bursts)
 	if not name then
 		return
 	end
-	if not hit then
+	if not hit or shot.bursts then
 		Bursts.play(name, CFrame.lookAlong(shot.to, way), scale)
 		return
 	end
@@ -66,8 +68,13 @@ local function show(shot: Barrel.Shot)
 			Bursts.on("Ripple", wave.at, wave.normal, size, { dome = wave.radius })
 		end
 	end
-	-- A blast shows behind a shield that held too, because its ring shows how far it reaches.
-	if (isOnArmor or name == "Burst") and not hasOwn(gun.Name, part.grade) then
+	if name == "Burst" then
+		-- Its dust spreads over the floor, also when it hits a wall or a mech. That shows how far the damage reaches, so
+		-- it stays when the gun has an effect of its own.
+		local floor = Bursts.floor(hit.Position + hit.Normal * OFF_WALL)
+		local only: Vfx.Kind? = if hasOwn(gun.Name, part.grade) then "Ring" else nil
+		Bursts.on(name, hit.Position, hit.Normal, scale, { floor = floor, only = only })
+	elseif isOnArmor and not hasOwn(gun.Name, part.grade) then
 		Bursts.on(name, hit.Position, hit.Normal, scale)
 	end
 end

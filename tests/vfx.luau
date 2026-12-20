@@ -100,8 +100,8 @@ for id, part in Parts.list do
 	local gun, ability = part.gun, part.ability
 	if gun then
 		guns += 1
-		local onSurface, scale = Vfx.hit(gun, false, gun.range / 2)
-		local inAir, airScale = Vfx.hit(gun, true, gun.range / 2)
+		local onSurface, scale = Vfx.hit(gun, false)
+		local inAir, airScale = Vfx.hit(gun, true)
 		assert(onSurface == nil or Vfx.effects[onSurface], `{id}: no such effect`)
 		assert(inAir == nil or Vfx.effects[inAir], `{id}: no such effect`)
 		if gun.mend then
@@ -111,8 +111,11 @@ for id, part in Parts.list do
 			assert(onSurface == "Burst" and math.abs(ring("Burst").to * scale - 2 * gun.splash) < 0.01, id)
 			assert(inAir == "AirBurst" and airScale > 0, `{id}: a shell bursts in the air too`)
 		elseif gun.flak then
-			assert(onSurface == "Hit" and inAir == "AirBurst", `{id}: flak bursts in the air only`)
-			assert(Vfx.hit(gun, true, gun.range) == nil, `{id}: flak that found nobody bursts`)
+			-- A short practice zone can end a shot in the air, so only the server knows whether it went off.
+			assert(onSurface == "Hit" and inAir == nil, `{id}: flak that found nobody bursts`)
+			for _, isClear in { true, false } do
+				assert(Vfx.hit(gun, isClear, true) == "AirBurst", `{id}: flak next to a mech in the air bursts`)
+			end
 		else
 			assert(onSurface and not inAir, `{id}: a shot shows where it lands, and nowhere else`)
 			local isHeavy = gun.punch or (gun.cooldown >= 1 and not gun.pellets)
@@ -129,10 +132,10 @@ for id, part in Parts.list do
 end
 assert(guns > 100, "The guns are gone")
 local junk = Parts.list
-assert(select(2, Vfx.hit(junk.JunkRailgun.gun, false, 100)) > select(2, Vfx.hit(junk.JunkCannon.gun, false, 100)))
+assert(select(2, Vfx.hit(junk.JunkRailgun.gun, false)) > select(2, Vfx.hit(junk.JunkCannon.gun, false)))
 assert(Vfx.muzzle(junk.JunkRailgun.gun) > Vfx.muzzle(junk.JunkCannon.gun))
 assert(Vfx.muzzle(junk.JunkCannon.gun) > Vfx.muzzle(junk.JunkMachineGun.gun))
-assert(Vfx.hit(junk.JunkFist.gun, false, 10) == "Slug" and Vfx.hit(junk.JunkFist.gun, true, 70) == nil)
+assert(Vfx.hit(junk.JunkFist.gun, false) == "Slug" and Vfx.hit(junk.JunkFist.gun, true) == nil)
 
 -- A kick with a plain foot is the usual clash. Harder ones throw more sparks, up to a point.
 local _, kick = Damage.clash(junk.JunkLeg, junk.JunkCpu, 60, 0, 1, 1)

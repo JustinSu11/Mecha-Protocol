@@ -367,6 +367,10 @@ local function showImpact(folder: Instance, shot: Barrel.Shot)
 	if isDome(hit.Instance) then
 		ring(hit.Position, hit.Normal)
 	end
+	-- Flak that went off touched nothing. Its cloud is in `Hits`.
+	if shot.bursts then
+		return
+	end
 	-- The armor shows nothing of a shot that a shield stopped. A blast still shows, like in `Hits`.
 	if not shot.lands and not (part.gun and part.gun.splash) then
 		local _, isOnArmor = Shields.struck(shot, hit)

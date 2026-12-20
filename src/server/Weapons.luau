@@ -282,6 +282,7 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 			-- Looked up now, because the hit can break the part off or destroy the mech.
 			local struck = hit and hit.Instance.Parent
 			local dealt, soaked = 0, 0
+			local bursts = false
 			if gun.mend then
 				if hit and MechHealth.mend(hit.Instance, damage, mech) then
 					mends = hit.Instance
@@ -302,7 +303,7 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 			elseif gun.flak then
 				local burstAt = fuse(mech, from, to - from, gun.flak)
 				if burstAt then
-					to = burstAt
+					to, bursts = burstAt, true
 					burst(mech, to, gun.flak, damage)
 				elseif hit then
 					dealt, soaked = MechHealth.hit(hit.Instance, damage * Flak.GROUND_SHARE, mech, "Shot")
@@ -318,6 +319,7 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 				mends = mends,
 				chases = chases,
 				soaked = if dealt > 0 then soaked / dealt else nil,
+				bursts = if bursts then true else nil,
 			})
 		end
 	end
