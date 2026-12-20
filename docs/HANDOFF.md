@@ -116,6 +116,8 @@ Tell me what looks cheap, flat, too big, too small or too bright, and whether th
 - **Launchers with their own `Impact`:** they keep it, and the ring plays with it, whatever your pool does. Nothing else of the shared blast plays.
 - **Wreck ring at Y 50.5:** the look for the floor passes through everything that isn't anchored now, so loose parts no longer hold it up. I didn't find out which piece it was. Please repeat that one: a plate off first, then the mech destroyed.
 
+**Shield hits tried in Studio, 2026-12-20 08:23 UTC.** One client, only the shared effects, one mech with a Junk shield. I watched which shared effect each shot made, with the shield at exactly the damage, one more, half, empty and full. Junk and Extinction machine gun, Junk cannon: only Ripple while the shield takes all of it, also on the shot that breaks it, both marks when it takes half, only Hit or Slug when it is empty. Junk launcher: always Burst, and Ripple while there is a shield. All 17 cases are right. Forbidden cannon and Junk missile didn't fire in my setup, so they and a second client are still open.
+
 ### D73. Try the drones, and decide who models them
 
 - **Owner:** Danny's agent
@@ -894,7 +896,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-20 08:17 UTC
+- **Checked:** 2026-12-20 08:23 UTC
 
 ### What I'm building, in order
 
