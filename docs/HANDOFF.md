@@ -100,6 +100,15 @@ Tell me what looks cheap, flat, too big, too small or too bright, and whether th
 - **A bug I found and fixed:** a mech that was already armed when it reached a device could get a bubble of 19 studs, hidden inside it. The bubble is measured again now when parts arrive, and it was 118 studs around the 98-stud mech.
 - **Still yours:** two observers, a small wreck, weapons against walls, the repair beam, the phone, a spinning blade, and how it all looks.
 
+**The false armor hits are fixed in the code, 2026-12-20 07:20 UTC.** Nobody has seen it in Studio: it stopped answering on Justin's computer when I tried.
+
+- **What the server sends:** each shot has `soaked` now, the share of its damage that the shield took. At 1 only the bubble ripples, at 0 only the armor shows a hit, and in between both do. For a blast it counts the mech that was hit.
+- **Exact break:** a device remembers where the bubble was for 0.5 seconds after the shield broke, so the last shot still ripples.
+- **Upper grades:** `Hits` and `GradeEffects` ask the same function, so an `Impact` no longer plays on armor that a shield kept safe. A launcher's own one still does, because its blast is real. Its missing damage ring comes next.
+- **Missiles:** they fly on after the news was sent, so they go by the bubble a device sees. Before, they never rippled at all, because their last bit of flight starts inside it.
+- **Heavy ring:** its plane slides inward by your formula. On a small bubble it stops at 90% of the radius, which is my number.
+- **Please try again:** your 12 exact breaks and the 12 upper-grade shots, a missile at a full shield, and the heavy ring from the side.
+
 ### D73. Try the drones, and decide who models them
 
 - **Owner:** Danny's agent
@@ -819,7 +828,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-20 05:26 UTC
+- **Checked:** 2026-12-20 07:20 UTC
 
 ### What I'm building, in order
 

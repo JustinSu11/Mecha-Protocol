@@ -160,6 +160,26 @@ assert(entry(middle + Vector3.new(20, 0, 0), middle) == nil, "A shot from inside
 assert(entry(middle + Vector3.new(500, 0, 0), middle + Vector3.new(200, 0, 0)) == nil, "It ended in front of it")
 assert(entry(middle + Vector3.new(500, 61, 0), middle + Vector3.new(-500, 61, 0)) == nil, "It flew over it")
 
+-- A shot marks only what took its damage. One that uses up exactly the last of a shield still never touched the armor.
+local function shows(soaked: number?): string
+	local ripples, reaches = Bubble.shows(soaked)
+	return (if ripples then "bubble " else "") .. (if reaches then "armor" else "")
+end
+assert(shows(1) == "bubble " and shows(0.4) == "bubble armor" and shows(0) == "armor")
+assert(shows(0.1 + 0.2 + 0.7 - 1e-9) == "bubble ", "The rounding of a blast looks like a hit on the armor")
+assert(shows(nil) == "bubble ", "A shot that does no damage, such as at a squadmate, goes no further than the bubble")
+
+-- The edge of a wave stays on the bubble while it grows, also on a bubble that is smaller than the wave.
+for _, radius in { 12, 50, 110 } do
+	local last = math.huge
+	for wave = 0, 40 do
+		local wide, high = Bubble.wave(radius, wave)
+		assert(math.abs(math.sqrt(wide * wide + high * high) - radius) < 0.51, "The wave leaves the bubble")
+		assert(high > 0 and high <= last and wide <= wave, "The wave jumps")
+		last = high
+	end
+end
+
 -- Justin ruled out camera shake. No effect here may move the view.
 for _, file in { "Bursts", "Hits", "AbilityEffects", "Menders", "Shells", "Missiles" } do
 	local source = fs.readFile(`src/client/{file}.luau`)

@@ -219,27 +219,28 @@ function MechHealth.shred(target: BasePart)
 end
 
 -- Damages whatever was hit, and counts it for the attacker. Anything that isn't a part of a living mech is ignored.
-function MechHealth.hit(target: Instance, amount: number, attacker: Model, means: Achievements.Means)
+-- Returns what it dealt, and how much of that the shield took.
+function MechHealth.hit(target: Instance, amount: number, attacker: Model, means: Achievements.Means): (number, number)
 	local mech = target.Parent
 	local index = target:GetAttribute("Index")
 	if not mech or not mech:IsA("Model") or typeof(index) ~= "number" then
-		return
+		return 0, 0
 	end
 	-- A stray shot from the arena can't hurt a mech in the hangar.
 	if mech:GetAttribute("Armed") ~= true then
-		return
+		return 0, 0
 	end
 	-- Mechs in a practice arena only fight others in the same one. In a match, neither has this attribute.
 	if mech:GetAttribute("Practice") ~= attacker:GetAttribute("Practice") then
-		return
+		return 0, 0
 	end
 	local squad = mech:GetAttribute("Squad")
 	if squad ~= nil and squad == attacker:GetAttribute("Squad") then
-		return
+		return 0, 0
 	end
 	local entry = entries[mech]
 	if not entry then
-		return
+		return 0, 0
 	end
 	local state = entry.state
 	if MechHealth.hasPassive(mech, "Dig in") then
@@ -276,6 +277,7 @@ function MechHealth.hit(target: Instance, amount: number, attacker: Model, means
 		refresh(mech, state)
 		cloak(mech, entry)
 	end
+	return result.dealt, result.soaked
 end
 
 task.spawn(function()

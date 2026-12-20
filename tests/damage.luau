@@ -88,6 +88,9 @@ assert(result.dealt == 250 and state.shield == 50 and state.health[3] == 200 and
 assert(not Damage.restoreShield(state), "A shield that holds can't be restored")
 result = Damage.hit(state, 3, 80)
 assert(result.dealt == 80 and result.shieldBroke and state.shield == 0 and state.health[3] == 170)
+assert(result.soaked == 50, "The shield took the first 50 of it")
+result = Damage.hit(state, 3, 10)
+assert(result.dealt == 10 and result.soaked == 0)
 assert(not Damage.hit(state, 3, 10).shieldBroke, "A shield broke twice")
 
 -- With Second wind, it comes back once at a quarter of its strength, and only while a shield part is attached.

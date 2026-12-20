@@ -14,6 +14,7 @@ local Grades = require(Shared:WaitForChild("Grades"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local Missiles = require(script.Parent:WaitForChild("Missiles"))
 local Shells = require(script.Parent:WaitForChild("Shells"))
+local Shields = require(script.Parent:WaitForChild("Shields"))
 local Stomp = require(script.Parent:WaitForChild("Stomp"))
 local WakeMotion = require(script.Parent:WaitForChild("WakeMotion"))
 
@@ -327,7 +328,8 @@ end
 
 local function showImpact(folder: Instance, shot: Barrel.Shot)
 	local gun, camera = shot.gun, workspace.CurrentCamera
-	if not gun or not Parts.list[gun.Name] or not camera or impacts >= MOST_IMPACTS then
+	local part = gun and Parts.list[gun.Name]
+	if not gun or not part or not camera or impacts >= MOST_IMPACTS then
 		return
 	end
 	if (shot.to - camera.CFrame.Position).Magnitude > FARTHEST_IMPACT then
@@ -350,6 +352,13 @@ local function showImpact(folder: Instance, shot: Barrel.Shot)
 	end
 	if isDome(hit.Instance) then
 		ring(hit.Position, hit.Normal)
+	end
+	-- The armor shows nothing of a shot that a shield stopped. A blast still shows, like in `Hits`.
+	if not shot.lands and not (part.gun and part.gun.splash) then
+		local _, isOnArmor = Shields.struck(shot, hit)
+		if not isOnArmor then
+			return
+		end
 	end
 	-- The ring may have taken the last space.
 	local source = if impacts < MOST_IMPACTS then template(folder, gun.Name, "Impact") else nil
