@@ -143,16 +143,19 @@ local MORTAR_TURNS = 1
 -- The armor of some mortars reaches further out. A drone leans away from it as far as it may, and is made small enough for
 -- the rest. With this number it is 80% next to a mortar that touches its block, which is what Danny's agent found clear.
 local MORTAR_ARMOR = 1.8
+-- The same for a drone with something on its other side, so that it can't lean away. Between two mortars that touch its
+-- block it is 48%, which is what Danny's agent found clear.
+local MORTAR_SQUEEZE = 1.965
 
 -- How big the model of a drone may be, as a share of its full size: smaller between parts on opposite sides, and next to
 -- a mortar that turns. It fits however it is turned, so it keeps that size while it aims. Blocks never overlap, so this
--- never gets below 0.59.
+-- never gets below 0.47.
 local function sizeBetween(list: { Wall }): number
 	local size = 1
 	local before, behind = { math.huge, math.huge, math.huge }, { math.huge, math.huge, math.huge }
 	for _, wall in list do
 		local rooms = if wall.side > 0 then before else behind
-		local room = wall.far - CLEAR - (if wall.turns then MORTAR_TURNS else 0)
+		local room = wall.far - CLEAR - (if wall.turns then MORTAR_SQUEEZE else 0)
 		rooms[wall.axis] = math.min(rooms[wall.axis], room)
 		if wall.turns then
 			size = math.min(size, (wall.far - CLEAR - MORTAR_ARMOR + Drift.MOST) / Drift.WIDEST)
@@ -222,8 +225,10 @@ local function limits(block: BasePart, clock: number, facing: CFrame): ({ number
 	local list, size = wallsOf(block, clock)
 	for _, wall in list do
 		local axis = wall.axis
-		local room = wall.far - CLEAR - Drift.reach(upright[axis] * wall.side) * size
-		local wide = if wall.turns then room - MORTAR_TURNS else room
+		local reach = Drift.reach(upright[axis] * wall.side)
+		local room = wall.far - CLEAR - reach * size
+		-- A smaller drone doesn't get to drift closer to a mortar, or its armor would reach it again.
+		local wide = if wall.turns then wall.far - CLEAR - MORTAR_TURNS - reach else room
 		if wall.side > 0 then
 			highs[axis] = math.min(highs[axis], room)
 			wideHighs[axis] = math.min(wideHighs[axis], wide)
