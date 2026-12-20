@@ -121,7 +121,10 @@ local function isTrapped(airlock: Model, mech: Model, coming: { Model }): boolea
 	local isParked = root ~= nil and root.Anchored
 	for _, visitor in coming do
 		local from = frame:PointToObjectSpace(visitor:GetPivot().Position).Z
-		if not BotPlan.canLeave(at.X, at.Z, speedOf(mech), isParked, from, speedOf(visitor)) then
+		local visitorRoot = visitor.PrimaryPart
+		local speedZ = if visitorRoot then frame:VectorToObjectSpace(visitorRoot.AssemblyLinearVelocity).Z else nil
+		local closing = BotPlan.closing(speedOf(visitor), speedZ)
+		if not BotPlan.canLeave(at.X, at.Z, speedOf(mech), isParked, from, closing) then
 			return true
 		end
 	end

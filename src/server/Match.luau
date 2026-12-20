@@ -170,7 +170,6 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			player:SetAttribute("EarnedCrates", nil)
 			player:SetAttribute("EarnedFeats", nil)
 			player:SetAttribute("EarnedContracts", nil)
-			player:SetAttribute("EarnedMatchRewards", nil)
 			MoveGuard.pause(mech)
 			local together = riders[entry.airlock]
 			if not together then
@@ -264,8 +263,6 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 				player:SetAttribute("EarnedFeats", table.concat(achieved, " "))
 				local contracts = if feats then PlayerData.recordContracts(player, feats) else {}
 				player:SetAttribute("EarnedContracts", table.concat(contracts, " "))
-				local rewards = if feats then PlayerData.recordMatchRewards(player, feats) else {}
-				player:SetAttribute("EarnedMatchRewards", table.concat(rewards, " "))
 				local crates = if Fights.dealtDamage(mech) then PlayerData.finishFight(player) else {}
 				player:SetAttribute("EarnedCrates", table.concat(crates, " "))
 				local score, build = Fights.rankedScore(mech), launchedWith[player]

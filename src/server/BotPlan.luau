@@ -91,6 +91,13 @@ function BotPlan.isComing(x: number, z: number, speedX: number, speedZ: number, 
 	return math.abs(x + speedX * inside) <= width
 end
 
+-- How fast a mech closes in on a door, in studs a second: the faster of its walking speed and how fast it really drives
+-- in. `speedZ` is its speed toward the hangar, so it is negative on the way in. A skating or boosting mech drives faster
+-- than it walks.
+function BotPlan.closing(walk: number, speedZ: number?): number
+	return math.max(walk, -(speedZ or 0))
+end
+
 -- Whether a bot at `x` and `z` gets out of the door and aside before a mech that comes in from `otherZ` is there. The
 -- speeds are the fastest each of them goes, in studs a second.
 function BotPlan.canLeave(

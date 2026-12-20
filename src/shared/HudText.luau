@@ -4,7 +4,6 @@ local Achievements = require("./Achievements")
 local Contracts = require("./Contracts")
 local Crates = require("./Crates")
 local Levels = require("./Levels")
-local MatchRewards = require("./MatchRewards")
 
 local HudText = {}
 
@@ -25,15 +24,7 @@ export type Fighter = {
 	repairing: boolean,
 }
 -- `crates` holds the IDs of new crates, `feats` those of new achievements and `contracts` those of finished contracts.
--- `matchRewards` holds the match counts of the day's match rewards this match earned.
-export type Earned = {
-	scrap: number,
-	xp: number,
-	crates: { string },
-	feats: { string },
-	contracts: { string },
-	matchRewards: { number },
-}
+export type Earned = { scrap: number, xp: number, crates: { string }, feats: { string }, contracts: { string } }
 export type State = {
 	phase: string,
 	timeLeft: number,
@@ -193,12 +184,6 @@ local function describe(state: State): { Line }
 				add(lines, `Contract done: {item.name}. You got a {Contracts.describe(item)}`, "Prize")
 			end
 		end
-		for _, matches in earned.matchRewards do
-			local reward = MatchRewards.at(matches)
-			if reward then
-				add(lines, `Match reward for {matches} today: {MatchRewards.describe(reward)}`, "Prize")
-			end
-		end
 		addUnlocked(lines, state.xp, earned.xp)
 	end
 	return lines
@@ -280,9 +265,6 @@ local function shortResults(state: State): { Line }
 	end
 	if #earned.contracts > 0 then
 		table.insert(extras, count(#earned.contracts, "contract done", "contracts done"))
-	end
-	if #earned.matchRewards > 0 then
-		table.insert(extras, count(#earned.matchRewards, "match reward", "match rewards"))
 	end
 	local levels = Levels.at(state.xp) - Levels.at(state.xp - earned.xp)
 	if levels > 0 then

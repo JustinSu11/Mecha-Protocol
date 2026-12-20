@@ -280,20 +280,12 @@ function Hud.start()
 		end
 		local feats = player:GetAttribute("EarnedFeats")
 		local contracts = player:GetAttribute("EarnedContracts")
-		local rewards = player:GetAttribute("EarnedMatchRewards")
-		local matchRewards: { number } = {}
-		if typeof(rewards) == "string" and rewards ~= "" then
-			for _, text in string.split(rewards, " ") do
-				table.insert(matchRewards, tonumber(text) or 0)
-			end
-		end
 		return {
 			scrap = number(player, "EarnedScrap"),
 			xp = number(player, "EarnedXP"),
 			crates = if crates == "" then {} else string.split(crates, " "),
 			feats = if typeof(feats) == "string" and feats ~= "" then string.split(feats, " ") else {},
 			contracts = if typeof(contracts) == "string" and contracts ~= "" then string.split(contracts, " ") else {},
-			matchRewards = matchRewards,
 		}
 	end
 

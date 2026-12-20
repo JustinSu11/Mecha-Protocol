@@ -15,7 +15,7 @@ local function show(phase: string, timeLeft: number, isReady: boolean, alive: nu
 		fighter = fighter,
 		practiceShield = if alive == 5 then 162 else 0,
 		earned = if isReady
-			then { scrap = 110, xp = 220, crates = { "Warden" }, feats = { "Wins1" }, contracts = {}, matchRewards = {} }
+			then { scrap = 110, xp = 220, crates = { "Warden" }, feats = { "Wins1" }, contracts = {} }
 			else nil,
 		bank = 340,
 		xp = 300,
@@ -86,23 +86,12 @@ assert(HudText.shortWinner("Dana") == "Dana" and HudText.shortWinner("") == "")
 small.phase = "End"
 assert(HudText.compact(small) == "Match over\nNobody won")
 small.winner, small.practiceShield = "Dana", 450
-small.earned = {
-	scrap = 1600,
-	xp = 220,
-	crates = { "Rustbox" },
-	feats = { "Wins1", "Kills1" },
-	contracts = { "Kills3" },
-	matchRewards = { 4 },
-}
-local short = "Match over, shield 450\nDana wins\nYou earned 1600 Scrap and 220 XP\n"
-	.. "New: 1 crate, 2 achievements, 1 contract done, 1 match reward, 1 level"
+small.earned =
+	{ scrap = 1600, xp = 220, crates = { "Rustbox" }, feats = { "Wins1", "Kills1" }, contracts = { "Kills3" } }
+local short =
+	"Match over, shield 450\nDana wins\nYou earned 1600 Scrap and 220 XP\nNew: 1 crate, 2 achievements, 1 contract done, 1 level"
 assert(HudText.compact(small) == short)
-local rewardLine = false
-for _, line in HudText.lines(small) do
-	rewardLine = rewardLine or (line.text == "Match reward for 4 today: 800 Scrap" and line.tone == "Prize")
-end
-assert(rewardLine, "The results name the match reward and what it gave")
-small.earned = { scrap = 800, xp = 0, crates = {}, feats = {}, contracts = {}, matchRewards = {} }
+small.earned = { scrap = 800, xp = 0, crates = {}, feats = {}, contracts = {} }
 assert(HudText.compact(small) == "Match over, shield 450\nDana wins\nYou earned 800 Scrap and 0 XP")
 
 -- The HUD colors each line and draws bars from the same lines, so they have to say how they should look.
