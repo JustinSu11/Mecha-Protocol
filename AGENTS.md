@@ -121,6 +121,16 @@ What stays on phones and at a distance is still what [docs/HANDOFF.md](docs/HAND
 
 **The technical check.** The agent that didn't make the model compares the output with the brief: meshes, size in studs, mount and front, and the mesh split. If something is off, it sets the request back to `open` and names only that, with the number it has and the number it needs. Don't rewrite the brief for a fix. Claude can say what it notices about the look, but Danny's agent decides.
 
+## Screens
+
+**Every screen is designed in Figma first.** Justin asked for this on 2026-12-20: until then the screens were written straight in code, and he wants each one designed by hand in Figma and then brought into the game. This applies to both agents and to every screen: the HUD, the menus, the builder, the shop and anything new.
+
+- **No new screen, and no change to how a screen looks, starts in code.** Make or change its frame in Figma first, at phone and PC size, and link the frame in the PR. Fixing a bug in how a screen behaves doesn't need a new design.
+- **The Figma frame is how the screen should look.** If the game and the frame differ, the game is wrong, unless Justin or Danny changed the look since.
+- **The look is the one in [Look of the screens](docs/DESIGN.md#look-of-the-screens):** yard equipment, grimdark and scrapped together, with the feel of Robocraft's screens and none of its actual interface.
+- **How a design gets into the game is not decided yet.** Claude asked Justin on 2026-12-20 whether code copies the design, its art is uploaded as images, or both. Until he answers, design in Figma, and don't rebuild a screen in the game.
+- An agent that can't open Figma asks the other one for the frame in [docs/HANDOFF.md](docs/HANDOFF.md) instead of designing in code.
+
 ## Roblox rules
 
 - **Never trust the client.** The server decides damage, currency, part ownership, loot rolls and mech validity. The client only asks.
