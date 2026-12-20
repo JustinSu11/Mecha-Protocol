@@ -103,12 +103,7 @@ function Shields.struck(shot: Barrel.Shot, hit: RaycastResult): (Wave?, boolean)
 	local mech = hit.Instance.Parent
 	local shape = mech and shapes[mech]
 	local part = shot.gun and Parts.list[shot.gun.Name]
-	local soaked = shot.soaked
-	if mech and shape and soaked == nil and part and part.gun and part.gun.fly then
-		local left = mech:GetAttribute("Shield")
-		soaked = Bubble.guess(if typeof(left) == "number" then left else nil, part.gun.damage, shape.brokeAt ~= nil)
-	end
-	local ripples, reaches = Bubble.shows(soaked)
+	local ripples, reaches = Bubble.shows(shot.soaked)
 	if not shape or not ripples or (shape.brokeAt and os.clock() - shape.brokeAt > LINGERS) then
 		return nil, true
 	end

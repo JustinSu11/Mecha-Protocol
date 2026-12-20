@@ -43,16 +43,13 @@ function Bubble.shows(soaked: number?): (boolean, boolean)
 	return soaked > 0, soaked < 0.999
 end
 
--- The share of a missile's damage that a shield takes, as a device guesses it when the missile gets there. The server
--- only sends a missile when it leaves. `left` is what the shield has on this device, and `broke` says whether it broke
--- a moment ago, which is likely what this missile did.
-function Bubble.guess(left: number?, damage: number, broke: boolean): number?
-	if broke then
-		return 0.5
-	elseif not left or damage <= 0 then
-		return nil
-	end
-	return math.clamp(left / damage, 0, 1)
+-- The share of a missile's damage that its shield took, if the armor behind took the rest, from what the hit `dealt`
+-- and how much of that the shield `soaked`. A device flies the missile on its own and can't know this, so the server
+-- tells it. Nothing when the shield took all of it or there was none.
+function Bubble.spills(dealt: number, soaked: number): number?
+	local share = if dealt > 0 then soaked / dealt else nil
+	local ripples, reaches = Bubble.shows(share)
+	return if share and ripples and reaches then share else nil
 end
 
 -- A flat ring that spreads over a bubble of this radius: how wide it may be at most, and how far above the middle of
