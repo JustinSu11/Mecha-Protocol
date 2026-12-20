@@ -87,11 +87,9 @@ class Part:
         self.random = random.Random(seed)
         # Channels whose mesh is the same on several parts, so that the game only has to load it once.
         self.shared = set()
-        # How closely hidden faces are looked for. Raise it when a face that shows only in a thin gap goes missing.
-        self.rays = 48
-        # Faces bigger than this many square studs always stay. Set it for open frames: a big underside can show through a
-        # gap so thin that no ray finds it, and there are only a few of them.
-        self.keeps = math.inf
+        # How closely hidden faces are looked for, and how big a face may be to go at all, in square studs. With fewer rays,
+        # faces that show through a thin gap went missing on most parts. A big one can go missing even with this many.
+        self.rays, self.keeps = 1200, 1.0
 
     # The two shapes that everything else is made of.
 

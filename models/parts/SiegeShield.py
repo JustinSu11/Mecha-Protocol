@@ -17,7 +17,6 @@ def bowl(r):
 
 def build():
     p = Part("SiegeShield", (14, 14, 14), seed=906)
-    p.rays = 1200
     base(p)
     at = aim((0, 3.6, 0.75))
     step = math.pi / 4

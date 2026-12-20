@@ -13,7 +13,6 @@ GRADE = "Junk"
 
 def build():
     p = Part("JunkShield", (14, 14, 14), seed=901)
-    p.rays = 1200
     base(p)
     # The case: a thick shell, open at the front.
     case = box(-6.6, -2.7, 6.6, 3.6, 0.6)

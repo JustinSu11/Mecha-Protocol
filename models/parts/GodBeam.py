@@ -42,7 +42,7 @@ def build():
             for z in (1, -1):
                 curl = []
                 for i in range(9):
-                    t, r = i * math.pi / 4, 1.25 - i * 0.125
+                    t, r = i * math.pi / 4, 1.25 - i * 0.095
                     curl.append(Vector((s * (17.2 + math.sin(t) * r), y * 5.6, z * (1.9 + math.cos(t) * r))))
                 p.horn("Accent", curl, [0.38, 0.38, 0.38, 0.36, 0.34, 0.32, 0.3, 0.3, 0.3], 8)
         for x in (-8.2, 8.2):

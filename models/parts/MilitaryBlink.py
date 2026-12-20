@@ -15,7 +15,6 @@ ORIGIN = Vector((0, 0, 0))
 
 def build():
     p = Part("MilitaryBlink", (14, 14, 14), seed=1205)
-    p.rays = 1200
     base(p, "Quick charge")
     for back in (False, True):
         side = TURN if back else Matrix.Identity(4)

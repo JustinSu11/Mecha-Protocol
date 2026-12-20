@@ -12,7 +12,6 @@ GLOW = "#2fd6c8"
 
 def build():
     p = Part("ColossusBlink", (14, 14, 14), seed=1208)
-    p.rays = 1200
     base(p, "Long jump")
     # The top plate with the print of a sole and a heel in it.
     p.slab("Primary", on(TOP, 5.7), box(-4.9, -4.9, 4.9, 4.9, 1.5), 0.75, 0.25, both=True)

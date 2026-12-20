@@ -12,7 +12,7 @@ Claude rebuilt these on 2026-12-19, because Danny's agent asked for it in D70 of
 | Clamps on each rail | 2 | 2 | 2 | 3 |
 | Body | Engine block with six cylinder heads, two return pipes, plates that don't match | Eight capacitor cans between the straps, bus bars over the roof | Stepped roof, slanted stripes in raised metal, cables on the left | Two shield plates on each side, two exhausts |
 | Light | None | None | None. The lenses are bare metal | A slit of 3 studs behind bars on each side, blue |
-| Triangles | 26,598, of them 12,966 in `Detail` | 24,058, of them 14,710 | 25,182, of them 16,218 | 20,066, of them 11,078 |
+| Triangles | 28,578, of them 13,282 in `Detail` | 25,552, of them 15,274 | 26,578, of them 16,852 | 20,892, of them 11,460 |
 | Meshes | 5 | 5 | 5 | 6 |
 
 Junk, Salvage and Street have no light, because the [grade table](../DESIGN.md#part-grades) gives them none. The blue of Curfew's slit is Claude's choice.

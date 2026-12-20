@@ -19,7 +19,7 @@ def build():
             fold = []
             for i in range(10):
                 a = -1.35 + i * 2.7 / 9
-                b = tilt + 0.14 * math.sin(i * 1.5 + k * 2)
+                b = tilt + 0.14 * math.sin(i * 1.0 + k * 2)
                 fold.append((s * (0.5 + math.cos(a) * math.cos(b) * 5.0), math.sin(a) * 5.6, math.sin(b) * 5.7))
             p.horn("Accent", fold, [0.7, 1.12, 1.12, 1.12, 0.7], 14)
     # Corner plates from different machines. No two corners got the same.

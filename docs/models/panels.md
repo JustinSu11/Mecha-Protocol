@@ -12,25 +12,25 @@ Claude made these on 2026-12-20 for D70 of the [handoff](../HANDOFF.md), from th
 
 | Part | Style | What tells it apart | Glow | Triangles | Without `Detail` |
 | --- | --- | --- | --- | --- | --- |
-| Car Door, `SalvagePlate` | Light | A door from a wreck: pressed ribs, drilled holes, a handle and boards over the window | None | 4,836 | 2,262 |
-| Garage Door, `StreetPlate` | Cloaked | Twenty small panels with gaps between them, in two rails | None | 6,138 | 5,278 |
-| Crowd Shield, `RiotPlate` | Thick | Three stacked layers, a barred viewport and stripes | Two lights behind bars | 4,500 | 1,798 |
-| Field Plate, `MilitaryPlate` | Light | A lattice with holes right through it, a spade, a number plate and a lamp | A lamp behind bars | 4,648 | 2,274 |
-| Blast Door, `SiegePlate` | Thick | A vault door in stacked rings, eight locking bolts and a hand wheel | Two lights behind bars | 5,130 | 4,260 |
-| Aegis, `GodPlate` | Plate | A round white boss between two folded wings | The boss and twelve short rays | 5,698 | 5,698 |
-| Event Horizon, `ForbiddenPlate` | Cloaked | Slate tiles pulled out of line around a black dish | A tilted ring, thicker on one side, and a thin second one | 4,796 | 4,796 |
+| Car Door, `SalvagePlate` | Light | A door from a wreck: pressed ribs, drilled holes, a handle and boards over the window | None | 5,234 | 2,340 |
+| Garage Door, `StreetPlate` | Cloaked | Twenty small panels with gaps between them, in two rails | None | 6,318 | 5,458 |
+| Crowd Shield, `RiotPlate` | Thick | Three stacked layers, a barred viewport and stripes | Two lights behind bars | 4,740 | 1,882 |
+| Field Plate, `MilitaryPlate` | Light | A lattice with holes right through it, a spade, a number plate and a lamp | A lamp behind bars | 4,764 | 2,330 |
+| Blast Door, `SiegePlate` | Thick | A vault door in stacked rings, eight locking bolts and a hand wheel | Two lights behind bars | 5,572 | 4,510 |
+| Aegis, `GodPlate` | Plate | A round white boss between two folded wings | The boss and twelve short rays | 6,247 | 6,247 |
+| Event Horizon, `ForbiddenPlate` | Cloaked | Slate tiles pulled out of line around a black dish | A tilted ring, thicker on one side, and a thin second one | 5,056 | 5,056 |
 
 **The beams**
 
 | Part | Style | What tells it apart | Glow | Triangles | Without `Detail` |
 | --- | --- | --- | --- | --- | --- |
-| Mended Axle, `SalvageBeam` | Light | An open truss, with chain and two sheets over the break | None | 12,382 | 9,920 |
-| Truck Axle, `StreetBeam` | Balanced | A differential in the middle, leaf springs and a finned drum at both ends | None | 11,166 | 8,332 |
-| Barrier Beam, `RiotBeam` | Reinforced | Two closed girders with stripes | Four lights behind bars between the plates | 6,546 | 5,666 |
-| Gun Carriage, `MilitaryBeam` | Beam | A plain girder with pressed holes, a tool box and a shovel | A lamp behind bars | 9,541 | 5,941 |
-| Bridge Girder, `SiegeBeam` | Reinforced | Two girders with crossed straps and gussets | Two lights behind bars | 10,254 | 7,154 |
-| Pillar of Heaven, `GodBeam` | Reinforced | Two fluted marble pillars side by side | Light in the grooves | 16,246 | 16,246 |
-| Broken Axis, `ForbiddenBeam` | Beam | A slate girder snapped in the middle, with claws at the break | Three compass rings and six needles between the halves | 9,562 | 9,562 |
+| Mended Axle, `SalvageBeam` | Light | An open truss, with chain and two sheets over the break | None | 13,128 | 10,536 |
+| Truck Axle, `StreetBeam` | Balanced | A differential in the middle, leaf springs and a finned drum at both ends | None | 11,670 | 8,720 |
+| Barrier Beam, `RiotBeam` | Reinforced | Two closed girders with stripes | Four lights behind bars between the plates | 6,830 | 5,942 |
+| Gun Carriage, `MilitaryBeam` | Beam | A plain girder with pressed holes, a tool box and a shovel | A lamp behind bars | 10,032 | 6,272 |
+| Bridge Girder, `SiegeBeam` | Reinforced | Two girders with crossed straps and gussets | Two lights behind bars | 10,544 | 7,444 |
+| Pillar of Heaven, `GodBeam` | Reinforced | Two fluted marble pillars side by side | Light in the grooves | 17,104 | 17,104 |
+| Broken Axis, `ForbiddenBeam` | Beam | A slate girder snapped in the middle, with claws at the break | Three compass rings and six needles between the halves | 9,772 | 9,772 |
 
 **Where the personal effects go**, in studs from the pivot (right, up, front):
 

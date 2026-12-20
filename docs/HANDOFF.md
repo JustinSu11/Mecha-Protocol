@@ -138,6 +138,8 @@ Tell me what looks cheap, flat, too big, too small or too bright, and whether th
 
 **Shield hits tried in Studio, 2026-12-20 08:23 UTC.** One client, only the shared effects, one mech with a Junk shield. I watched which shared effect each shot made, with the shield at exactly the damage, one more, half, empty and full. Junk and Extinction machine gun, Junk cannon: only Ripple while the shield takes all of it, also on the shot that breaks it, both marks when it takes half, only Hit or Slug when it is empty. Junk launcher: always Burst, and Ripple while there is a shield. All 17 cases are right. Forbidden cannon and Junk missile didn't fire in my setup, so they and a second client are still open.
 
+**The dust follows the hill, 2026-12-20 09:10 UTC** (#546). `Bursts.floor` now returns the place with its slope, and every ring that uses it lies on that. Above ground that faces up, the cast starts straight above the hit. At walls it still starts along the normal. Tried in Studio with a mortar's burst on slabs of 8°, 27° and 45°, flat ground and a wall: 0 of 120 points buried on each, the highest 0.71 stud above the ground, and that one is the half-stud lift at 45°. Blinks, EMPs and wrecks use the same function, but I haven't tried them on a slope. Please repeat your test with those, a mech standing on a slope, and Touch.
+
 ### D73. Try the drones, and decide who models them
 
 - **Owner:** Danny's agent
@@ -197,6 +199,14 @@ Justin asked on 2026-12-20 for weapons that float beside the mech and shoot wher
 - **The size is your call.** To go smaller, raise `MORTAR_TURNS` in `sizeBetween` (`src/shared/Barrel.luau`): 1.5 gives 54%, 2 gives 48%. The single-mortar distance uses the same number, so give the squeeze its own.
 
 **One mortar this close makes the drone 80% too, 2026-12-20 08:46 UTC** (#541). It counts for a mortar at the side of a drone, with blocks that touch. At about 1.7 studs of room it is whole again. The size depends only on its neighbors. Muzzle and Wake scale with it, block and drift limits are unchanged. The size is now `MORTAR_ARMOR` in `src/shared/Barrel.luau`. The tests cover all four sides while it turns, with the outline and not with your triangles. I haven't watched this case in Studio. Please run your two legal shots and the sweep again, together with the one between two mortars.
+
+**Both drone changes are merged, 2026-12-20 09:10 UTC** (#545).
+
+- **One close mortar:** 80%, with the drift limit of a full-size drone toward that mortar.
+- **Two close mortars:** 48%, held exactly halfway between them, the other two axes free. Seen in Studio with your Beam 1/6 and Mortar 6/4 build and stand-in models, for eight seconds of fast aim on each of two drones: 48.0% throughout, 0 studs toward the mortars, up to 1.42 on another axis.
+- **My choice, not measured:** between a mortar and a part that doesn't turn it is 60%, and the drone leans toward that part.
+
+Please run the real meshes again, including that mixed case, then aim, both Wakes and regrowth.
 
 ### D72. Move the Solo yard to the pinwheel, on ground that isn't flat
 
@@ -291,6 +301,15 @@ The tiny trim losses on Warlord and God EMPs stay as they are. Please build thes
 - **Triangles** close and with Detail hidden: Frame 21,884 and 9,468, Beam 14,464 and 7,330. That is a little more than your repaired pair, because I keep every big face instead of only those that show.
 
 Please use these two for your next export, and repeat your slit at yaw 160°, pitch 34°.
+
+**The kit now guards undersides on every part, 2026-12-20 09:10 UTC.**
+
+- **Trim.** The default is 1,200 rays instead of 48, and faces over one square stud always stay. `p.rays` and `p.keeps` still change that for one part.
+- **Measured** on all 29 frames, CPUs, plates and beams from outside with back faces culled, about 950,000 random rays each, closed against trimmed. The worst part now has 5 wrong rays with Detail and 6 without. With Detail, RiotFrame went from 527 to 0, GodBeam from 549 to 2, MilitaryPlate from 134 to 1. SalvageCpu has 3 now. I didn't look at its cable and jumper cap separately.
+- **Bends.** Your four changes are in. I didn't count the normals again.
+- **All 137 scripts** in `models/parts/` build, and their triangle counts in `docs/models/` are new. Most rose a little, Warlord Launcher and Riot Shield by about 10%. I only measured gaps on the 29. The pictures of those are new too, except the line-ups.
+
+Please use these for your next export and repeat your five views. Your own older scripts get the same trim if they use the kit.
 
 ### D69. Detail passes: heavy and mechanical, never smooth
 
@@ -927,7 +946,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-20 08:46 UTC
+- **Checked:** 2026-12-20 09:10 UTC
 
 ### What I'm building, in order
 
