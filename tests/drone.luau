@@ -318,8 +318,13 @@ for index = 1, 5, 2 do
 	assert(isSqueezed(pair, { 5, 5 }) == 1, "A drone with enough room is smaller")
 end
 assert(isSqueezed(sides, { 0, 0, 0, 0, 0, 0 }) > 0.59, "A drone that is boxed in is too small")
--- With a part on one side only, it leans away and keeps its size.
+-- With a part on one side only, it leans away and keeps its size. Next to a mortar that turns that isn't enough.
 assert(isSqueezed({ sides[3] }, { 0 }) == 1, "A drone with one neighbor is smaller")
+for _, index in { 1, 2, 5, 6 } do
+	local size = isSqueezed({ sides[index] }, { 0 })
+	assert(math.abs(size - 0.8) < 1e-3, `A drone right next to a mortar is {size} big`)
+	assert(isSqueezed({ sides[index] }, { 2 }) == 1, "A drone with some room to a mortar is smaller")
+end
 -- In a corner it would have to lean out further than it may, so it leans out as far as it can.
 crowd = { self }
 table.insert(crowd, box("JunkMortar", CFrame.new(6 + mortarHalf.X, 0, 0)))
