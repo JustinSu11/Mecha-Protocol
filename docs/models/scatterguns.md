@@ -15,7 +15,7 @@ Claude made these on 2026-12-19 for D57 and D70 of the [handoff](../HANDOFF.md).
 | Trench Broom, `MilitaryScattergun` | Choke | A heat shield of ribs, a duckbill, a pump on two rods | A small amber light on the roof | 12,724 | 7,262 |
 | Grapeshot, `SiegeScattergun` | Plain | A thick cast ring, and iron balls in a cage on the roof | Two small amber lights at the back | 19,798 | 12,764 |
 | Rabble Rouser, `WarlordScattergun` | Auto | A war megaphone with a crown of five blades and two horns, and the drum shows below it | The grille around the megaphone, yellow | 19,830 | 12,552 |
-| Rockslide, `ColossusScattergun` | Blunderbuss | Boulders jammed behind a cage of bars | The seams between the boulders, orange | 16,141 | 10,893 |
+| Rockslide, `ColossusScattergun` | Blunderbuss | Boulders jammed behind a cage of bars | The seams between the boulders, orange | 16,249 | 10,985 |
 | Shrapnel Storm, `CataclysmScattergun` | Auto | The shroud burst open, and the drum has a gap | The splinters in it and the spindle in the drum, red | 17,758 | 11,744 |
 | Bone Rain, `ExtinctionScattergun` | Plain | Two armored jaws, and a neck of vertebrae and ribs | The teeth, chalk white | 18,686 | 13,566 |
 | Thunderclap, `GodScattergun` | Blunderbuss | Two armored hands hold the bell, and a halo in four pieces floats behind it | The palms and the knuckles, pale gold | 29,112 | 24,772 |

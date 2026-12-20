@@ -409,6 +409,7 @@ class Part:
         for bm in self.mesh.values():
             bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
             bm.normal_update()
+            _turn_out(bm)
         removed = self.trim_hidden()
         made = []
         for channel, bm in self.mesh.items():
@@ -444,6 +445,28 @@ def _tree(meshes):
         verts += [v.co.copy() for v in bm.verts]
         faces += [[start + v.index for v in f.verts] for f in bm.faces]
     return BVHTree.FromPolygons(verts, faces)
+
+
+def _turn_out(bm):
+    """Blender sometimes turns a closed piece inside out, and then all of it counts as hidden. Its volume is negative then."""
+    seen = set()
+    for start in bm.faces:
+        if start in seen:
+            continue
+        seen.add(start)
+        piece = [start]
+        for f in piece:
+            for other in (g for e in f.edges for g in e.link_faces):
+                if other not in seen:
+                    seen.add(other)
+                    piece.append(other)
+        if any(len(e.link_faces) != 2 for f in piece for e in f.edges):
+            continue
+        middle = piece[0].verts[0].co
+        volume = sum((f.calc_center_median() - middle).dot(f.normal) * f.calc_area() for f in piece)
+        if volume < 0:
+            bmesh.ops.reverse_faces(bm, faces=piece)
+    bm.normal_update()
 
 
 def _islands(bm):

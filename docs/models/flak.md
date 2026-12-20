@@ -19,7 +19,7 @@ Claude made these on 2026-12-20 for D60 and D70 of the [handoff](../HANDOFF.md),
 | Fireworks Stand, `SalvageFlak` | Airburst | A market stall: a striped awning over a counter of firework tubes | None | 16,394 | 10,754 |
 | Pigeon Chaser, `StreetFlak` | High angle | Bird spikes on the roof and the barrels, and a weather vane | None | 19,418 | 10,796 |
 | Flare Gun, `RiotFlak` | Pom-pom | The barrels go through a riot shield, with a row of flares on each side | Two flares behind bars on each side | 24,924 | 19,280 |
-| Skywatch, `MilitaryFlak` | High angle | A wide rangefinder across the breech, with an eye at each end | A small lamp behind bars on each side | 16,928 | 9,114 |
+| Skywatch, `MilitaryFlak` | High angle | A wide rangefinder across the breech, with an eye at each end | A small lamp behind bars on each side | 16,916 | 9,130 |
 | Arrow Storm, `SiegeFlak` | Pom-pom | Arrows strapped to both sides, and a bow that stands between the barrels | A small light behind bars under the breech | 23,504 | 19,018 |
 | Vulture's Bane, `WarlordFlak` | Airburst | A ring of ten talons around the barrels, and a vulture's neck and beak on the roof | The tips of the talons, dull green | 20,006 | 15,344 |
 | Cloudbreaker, `ColossusFlak` | Plain | Cast blocks like cliffs, and a wedge between the barrels | The wedge, hard white | 21,200 | 14,418 |

@@ -16,7 +16,7 @@ Claude made these on 2026-12-20 for D59 and D70 of the [handoff](../HANDOFF.md),
 | Part | Style | What tells it apart | Glow | Triangles | Without `Detail` |
 | --- | --- | --- | --- | --- | --- |
 | Stovepipe, `JunkMortar` | Plain | Stove pipe in sheets that don't match, with a torn rim, a stove in front and a flue at the back | None | 18,319 | 10,515 |
-| Trash Chute, `SalvageMortar` | Carpet | Three pipes in a dumpster with its lid thrown open, held up by two lifting arms | None | 15,165 | 8,303 |
+| Trash Chute, `SalvageMortar` | Carpet | Three pipes in a dumpster with its lid thrown open, held up by two lifting arms | None | 15,168 | 8,374 |
 | Fence Hopper, `StreetMortar` | Quick fuse | A pogo spring around the pipe, behind a picket fence | None | 20,608 | 15,672 |
 | Checkpoint, `RiotMortar` | Siege | Three riot shields and a striped barrier arm in front of a huge bore | Two lights behind bars at the back | 13,938 | 9,104 |
 | Howitzer, `MilitaryMortar` | Siege | Armor in steps around the bore, spades at the front and four shells in a rack | Two small lamps behind bars | 17,046 | 9,908 |
