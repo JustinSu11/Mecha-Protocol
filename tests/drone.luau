@@ -115,7 +115,18 @@ hasModel = false
 assert(Barrel.tip(floating, Vector3.zero, stands.Position, 1) == stands.Position, "A plain block doesn't drift")
 floating.Name = "JunkCannon"
 hasModel = true
-assert(Barrel.tip(floating, Vector3.zero, stands.Position, 1) == stands.Position, "Only a drone drifts")
+-- A shot that the gun bends toward an enemy leaves the turned barrel, not the line of the aim.
+local from = stands.Position
+for _, off in { 0, 6, 11 } do
+	local way = stands.Rotation * CFrame.Angles(0, math.rad(off), 0) * Vector3.new(0, 0, -1)
+	local tip = Barrel.tip(floating, from + way * 430, from, 1)
+	assert((tip - from - way * 6).Magnitude < 1e-2, "The line doesn't start at the turned barrel")
+	joint.C0 = Barrel.facing(floating, from + way * 430)
+	assert((Barrel.live(floating) - tip).Magnitude < 1e-2, "The model's muzzle is somewhere else")
+end
+floating.Name = "JunkScattergun"
+assert(Barrel.tip(floating, Vector3.zero, from, 1) == from, "The pellets of one gun start apart")
+floating.Name = "JunkCannon"
 assert(Barrel.adrift(floating, 1, CFrame.identity) == Vector3.zero)
 
 -- It holds its fire toward a part that its barrel touches, and fires past it. A mounted gun still fires straight ahead.

@@ -236,14 +236,33 @@ function Barrel.cleared(block: BasePart, clock: number, at: CFrame): CFrame
 	return at + (Vector3.new(Drift.fit({ place.X, place.Y, place.Z }, lows, highs)) - place)
 end
 
--- Where the line of a shot starts: at the muzzle that players see. The model of a drone drifts, but its block doesn't.
+-- Where shots leave the model of a gun, counted from its middle while it points straight ahead. A model can mark the
+-- spot with an attachment named `Muzzle` on its PrimaryPart.
+local function muzzleOf(block: BasePart): Vector3
+	local skin = block:FindFirstChild("Skin")
+	local root = if skin and skin:IsA("Model") then skin.PrimaryPart else nil
+	local mark = if root then root:FindFirstChild("Muzzle") else nil
+	return if mark and mark:IsA("Attachment") then mark.Position else Vector3.new(0, 0, -block.Size.Z / 2)
+end
+
+-- Where the muzzle of a gun's model is right now. Nothing for a gun without a model.
+function Barrel.live(block: BasePart): Vector3?
+	local joint = block:FindFirstChild("SkinJoint")
+	if not joint or not joint:IsA("Weld") then
+		return nil
+	end
+	return hangs(block) * joint.C0 * muzzleOf(block)
+end
+
+-- Where the line of a shot starts: at the muzzle that players see. The model turns toward what the shot hit, which can
+-- be off the aim, and the model of a drone drifts. The pellets of one gun all start at `from`.
 function Barrel.tip(block: BasePart, target: Vector3, from: Vector3, clock: number): Vector3
 	local part = Parts.list[block.Name]
-	if not (part and part.gap and block:FindFirstChild("SkinJoint")) then
+	if not (part and part.gun and not part.gun.pellets and block:FindFirstChild("SkinJoint")) then
 		return from
 	end
 	local facing = Barrel.facing(block, target)
-	return hangs(block) * (facing.LookVector * block.Size.Z / 2 + Barrel.adrift(block, clock, facing))
+	return hangs(block) * (facing * muzzleOf(block) + Barrel.adrift(block, clock, facing))
 end
 
 -- Where a mortar's shell comes out when it is fired at `target`. Nothing for other guns, and for a mortar that has no

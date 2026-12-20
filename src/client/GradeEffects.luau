@@ -42,6 +42,8 @@ local FARTHEST_IMPACT = 1500
 local IMPACT_SOUND_TIME = 4
 -- Fast guns would fill the screen otherwise.
 local MOST_IMPACTS = 12
+-- A repair beam pulses many times a second. It leaves its own mark this often, in seconds, and only where it heals.
+local MEND_EVERY = 0.8
 -- The ring on the dome: how wide it starts and ends, in studs, and how long it grows and fades, in seconds.
 local RING_FROM, RING_TO = 4, 24
 local RING_GROWS, RING_FADES = 0.2, 0.4
@@ -65,14 +67,22 @@ type Wake = {
 
 local wakes: { [Model]: Wake } = {}
 local impacts, steps = 0, 0
+-- When each repair beam last left a mark.
+local mendedAt: { [BasePart]: number } = {}
+setmetatable(mendedAt, { __mode = "k" })
 -- The guns that are charging, and the effect under each one that has ground below it.
 local charging: { [BasePart]: { mech: Model, effect: ChargeEffect? } } = {}
 
--- A part's own effect is in `GradeEffects.Parts.<part id>`. Its grade's one only stands in until that exists.
-local function template(folder: Instance, id: string, name: string): Instance?
+-- A part's own effect is in `GradeEffects.Parts.<part id>`.
+local function ownTemplate(folder: Instance, id: string, name: string): Instance?
 	local parts = folder:FindFirstChild("Parts")
 	local set = parts and parts:FindFirstChild(id)
-	local own = set and set:FindFirstChild(name)
+	return set and set:FindFirstChild(name)
+end
+
+-- The effect of a part's grade only stands in until it has its own.
+local function template(folder: Instance, id: string, name: string): Instance?
+	local own = ownTemplate(folder, id, name)
 	if own then
 		return own
 	end
@@ -332,6 +342,10 @@ local function showImpact(folder: Instance, shot: Barrel.Shot)
 	if not gun or not part or not camera or impacts >= MOST_IMPACTS then
 		return
 	end
+	local isMend = part.gun ~= nil and part.gun.mend == true
+	if isMend and (not shot.mends or os.clock() - (mendedAt[gun] or 0) < MEND_EVERY) then
+		return
+	end
 	if (shot.to - camera.CFrame.Position).Magnitude > FARTHEST_IMPACT then
 		return
 	end
@@ -361,8 +375,12 @@ local function showImpact(folder: Instance, shot: Barrel.Shot)
 		end
 	end
 	-- The ring may have taken the last space.
-	local source = if impacts < MOST_IMPACTS then template(folder, gun.Name, "Impact") else nil
+	local find = if isMend then ownTemplate else template
+	local source = if impacts < MOST_IMPACTS then find(folder, gun.Name, "Impact") else nil
 	if source then
+		if isMend then
+			mendedAt[gun] = os.clock()
+		end
 		burst(source, hit.Position, hit.Normal)
 	end
 end
