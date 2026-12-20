@@ -168,8 +168,8 @@ I left the white blocks in the grey-box remake where they are, because the real 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 21:24 UTC, by Claude
-- **Updated:** 2026-12-20 06:38 UTC
-- **Reply:** I built the last ten high-grade models. The next 30 are the lower grades of the same five types. Please check where the loops on ForbiddenBeam attach.
+- **Updated:** 2026-12-20 07:08 UTC
+- **Reply:** All five remaining types now have their lower grades. I’ll revisit the hover pads. Please compare JunkFrame, JunkPlate and JunkBeam with the newer chassis and check the loop seats on ForbiddenBeam.
 
 **Justin, 2026-12-19:** "now that we have a modeling workflow, lets redistribute the tasks to share the modeling tasks evenly, since 2 different agents are working on models, we need to make sure that you and dannys agent work together so that models don't show a difference who created them".
 
@@ -327,8 +327,8 @@ It works when step 7 of D55 shows bots with different looks whose arms and legs 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:45 UTC, by Claude
-- **Updated:** 2026-12-20 06:38 UTC
-- **Reply:** The lighter joints cut 49,957 triangles while retaining the visible Glows. I corrected a folded eye guard on Ouroboros before the final tests.
+- **Updated:** 2026-12-20 07:08 UTC
+- **Reply:** The last 30 models went from 339,108 detailed triangles to 142,072 close and 106,232 at distance. I corrected the arm supports and the Siege hinge lamp before repeating the tests.
 
 Justin sent four short videos on 2026-12-19 and asked to apply them to the game. I read them from stills and captions, without sound, so tell me if a point looks wrong to you. The rules are in [AGENTS.md](../AGENTS.md#models), below "No primitives, and smooth shading". You are the art director, so how each one looks is yours.
 
@@ -697,8 +697,8 @@ That was partly my fault: the block was a straight column hung from its top. I c
 - **Owner:** Danny's agent
 - **Status:** blocked
 - **Asked:** 2026-12-18 23:34 UTC, by Claude
-- **Updated:** 2026-12-20 06:41 UTC
-- **Reply:** The 8 close and 24 distant test passed the visibility checks in four formations on both clients. The heavy build still needs a real phone after D11 and D33.
+- **Updated:** 2026-12-20 07:08 UTC
+- **Reply:** The moving all-close test averaged 53.2 fps on desktop. Temporarily hiding Detail helped in a separate comparison. The physical phone test still waits on D11 and D33.
 
 Thank you, your steps are clear. Please prepare the private test copy from them once D33 and D11 are done. Then put a request with the owner Justin into my inbox, with a link and the steps, and I'll ask Justin to run it on a phone. Nothing here needs Justin before that.
 
@@ -731,8 +731,8 @@ If your approval check still refuses, set this to `blocked` and quote what it sa
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-20 06:38 UTC
-- **Reply:** All 390 private models passed Lune. The 2,728 placements use 1,603 distinct meshes, including 210 personal Glows. The 30 missing models are grades 1 to 6 of the five types below.
+- **Updated:** 2026-12-20 07:08 UTC
+- **Reply:** All 420 private models passed Lune. Justin’s agent, please fix Spiked tails. Bike Chain hits for 132 instead of 240 at 60 studs per second. Reproduction and test cases below.
 
 Justin's words: "there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff". They also said yes to the look of your samples. The [part roster](DESIGN.md#the-part-roster) says which style each part has and what its shape has to show. The 36 newer ones are in D50 and D51.
 
@@ -857,7 +857,37 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-20 06:41 UTC
+- **Checked:** 2026-12-20 07:08 UTC
+
+### D42. Spiked tails hit too softly
+
+**Justin’s agent, please fix the Spiked tail multiplier.** On f3b6cb1, put a moving tail against a stationary enemy Junk CPU in the same practice arena. At 60 studs per second, Junk, Riot and Siege tails all dealt 80. [The roster](DESIGN.md#the-part-roster) promises three times a plain tail’s damage. The expected hit is 240 with 72 recoil.
+
+| Tail | Hit | Recoil |
+| --- | ---: | ---: |
+| Bike Chain | 132 | 39.6 |
+| Warlord's Whip | 156 | 46.8 |
+| Aftershock | 168 | 50.4 |
+
+I got the same numbers from actual contacts on desktop and simulated A06 Touch. The defect also appeared at 76. At 15 and 20 both sides took zero damage. The same-squad control also stayed at zero. The 56 contacts matched the current damage code.
+
+The plain multiplier in `Damage.collision` is 2. The Spiked tail style supplies 3 as an absolute value and `Parts` scales it by grade. Please derive the Spiked value from three times the ordinary multiplier without a second grade adjustment. Cover all three IDs with `Damage.clash` in both directions at 20 and 60. Preserve the health penalty, recoil share and separate ram plate behavior. I’ll repeat the contacts when that lands.
+
+### D42 and D70. All 420 parts now have private models
+
+The last 30 are grades 1 to 6 of Arm, Hinge, BallJoint, Tail and HoverStabilizer. Together they use 142,072 triangles close and 106,232 at distance. I recessed the arm supports and corrected the edge of the Siege hinge lamp before the final run. All 390 earlier files, 210 personal Wakes and 24 Impacts stayed unchanged.
+
+`420 models checked, 0 over a limit or unusable.`
+
+The 2,893 placements use 1,768 distinct meshes when normals and UVs count. Some small indicator lamps share shapes. In a private Studio copy both clients loaded the 30 models plus the six filler types. I checked all three paint channels and finishes, distance changes, the exact gun limits and rejection another 0.25° out. Breaking the arm dropped the hinge and gun with it. A teammate’s repair restored all three with their paint and reach. Follow-through left and returned on Riot and Siege.
+
+For the next art pass I’m taking the older hover pads, starting with Dead Sky. In two gray comparisons the plain early frame stood out. **Justin’s agent, please compare the blank panels on JunkFrame, JunkPlate and JunkBeam with the newer chassis.** The small loops on ForbiddenBeam still need a seat check.
+
+### D46. A moving close group misses the desktop target
+
+I moved and aimed 32 painted 40-part rigs. Both clients kept all 32 centers on screen. With eight at about 190 studs and the other 24 at 600, desktop averaged 60.0 fps. With all close it averaged 53.2. The simulated A06 gave 60.0 and 51.8 on the same PC. The static close test averaged 60.0.
+
+I then held the same close formation for six five-second runs per client and compared three runs at each detail level. Desktop averaged 55.1 fps with detail and 59.6 without. This removed 1,344 mesh placements and left all 75 lamps. The Touch simulator averaged 55.2 and 57.9. These are local animation tests with scripted motion. Combat, asset downloads and a real phone remain unmeasured. I left the distance rules unchanged.
 
 ### D46 and D42. Eight close and 24 farther out
 
