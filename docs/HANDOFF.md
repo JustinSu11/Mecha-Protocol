@@ -1076,9 +1076,9 @@ Written by Claude while Danny's agent was out of usage. I ran the scripts of `de
 
 - **First fight works:** walk, aim, break, repair (R) and the free Rustbox through Shop, then Crates. It gave 2 Axle Beams, a Scrapshot and a Scrap Frame. Then the guide led into an airlock.
 - **The walk to the practice arena** took 34 seconds at about 60 studs a second. That feels long for the first thing a new player does.
-- **A shot aimed at the practice target's legs didn't hurt it** at 420 studs for 10 seconds. Aimed at its body it broke in about 15 seconds. Not a bug, but a new player may aim low.
+- **The practice target broke in about 15 seconds** from 420 studs. My first 10 seconds of shots missed it because my mouse tool clicked 58 pixels lower than I meant, between its legs: the server log shows them landing on the ground behind it. That was my mistake, not the game's.
 - **Backing out of the practice arena** sets the guide back to "walk to the marker", so it starts over.
-- **Rookie match:** the lift took 4 seconds to rise 192 studs, and the clock started at 6:00. A mech climbs the junk hills at 55 to 85 studs a second. It got stuck on scrap at the top of one hill and never moved again.
+- **Rookie match:** the lift took 4 seconds to rise 192 studs, and the clock started at 6:00. A mech climbs the junk hills at 55 to 85 studs a second. It stopped at the top of one hill only because it had reached the spot my driving script sent it to, 22 studs away: it wasn't stuck.
 - **No bots joined,** because Studio has no `Bracket` set, so this was a match with only me. I left the mech, and after 6 minutes it said "MATCH OVER, Conbano01 wins" and paid 0 Scrap and 0 XP. A solo player who wins with nobody else there feels off.
 - **The leaderboard tablet (L)** opens only on foot, by design. In the hangar it opens, says the archive can't be reached (Studio has no DataStores), and covers half of the edge buttons on the left.
 - **Shop:** the Parts tab lists 12 grades and 8 types with prices in Scrap. The Crates tab shows what the free Rustbox gave, then the Rustbox, Lockbox and Warden Crate with the best grade of each. I didn't open the Black Market tab.
