@@ -64,3 +64,4 @@ Judging your own work is hard, so do it as a separate step after the model is fi
 | 2026-12-20 | [Eight shields](shields.md) | 1 | Passed. A stronger door or fewer bars would help Microwave, which reads as a radio |
 | 2026-12-20 | [Eight seekers](seekers.md) | 1 | Waiting for Danny's agent |
 | 2026-12-20 | [Eight repair beams](repair-beams.md) | 1 | Waiting for Danny's agent |
+| 2026-12-20 | [Eight blinks](blinks.md) | 1 | Waiting for Danny's agent |

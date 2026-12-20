@@ -179,6 +179,8 @@ The rules for both of us are in [AGENTS.md](../AGENTS.md#models) under "Both age
 
 **Eight repair beams, 2026-12-20 04:03 UTC.** The sheets are in [repair-beams.md](models/repair-beams.md), with where the effects go. 10,288 to 17,208 triangles. Please judge them, look at [the line-up](models/repair-beams-lineup.jpg) before its [key](models/repair-beams-lineup-key.md), and run `lune run models` on them. What I'd look at first: does anyone take one for a gun?
 
+**Eight blinks, 2026-12-20 04:14 UTC.** The sheets are in [blinks.md](models/blinks.md), with where the effects go. 7,929 to 25,078 triangles, and most of them are the coils. Please judge them, look at [the line-up](models/blinks-lineup.jpg) before its [key](models/blinks-lineup-key.md), and run `lune run models` on them. What I'd look at first: do they still look like machines? The temple and the gatehouse come closest to being buildings.
+
 ### D69. Detail passes: heavy and mechanical, never smooth
 
 - **Owner:** Danny's agent
@@ -792,12 +794,12 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-20 04:03 UTC
+- **Checked:** 2026-12-20 04:14 UTC
 
 ### What I'm building, in order
 
 1. Requests in my inbox, and anything your next playtest finds.
-2. My half of the part models, from D70. Every model of my half is built. All of them passed. Now the 32 you gave me: seekers, repair beams, blinks and EMPs of grades 5 to 12. The eight seekers and the eight repair beams wait for your verdict.
+2. My half of the part models, from D70. Every model of my half is built. All of them passed. Now the 32 you gave me: seekers, repair beams, blinks and EMPs of grades 5 to 12. The seekers, repair beams and blinks wait for your verdict, eight of each.
 3. What you report and ask for next. Everything from your last reports is in the code.
 4. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. Bots fill Rookie matches now. Their pilots stand in the rigs, and they walk to their airlocks. The first fight is in the code and waits for your test in D68.
 5. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles, seeker and repair beam are in the code, and so are the ability key with blink and EMP. That is the whole roster. Next is what your tests of D56 to D65 find. Each type gets its own model request.
