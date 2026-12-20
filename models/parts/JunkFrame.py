@@ -13,6 +13,7 @@ PLAIN = {(0, 0), (1, 1), (2, 1), (3, 1), (3, 2), (4, 3)}
 def build():
     p = Part("JunkFrame", (20, 20, 20), seed=631)
     p.rays = 1200
+    p.keeps = 1.0
     skeleton(p)
     for n, face in enumerate(FACES):
         for turn in range(4):

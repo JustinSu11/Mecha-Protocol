@@ -14,6 +14,7 @@ GRADE = "Junk"
 def build():
     p = Part("JunkBeam", (40, 12, 8), seed=733)
     p.rays = 1200
+    p.keeps = 1.0
     spine(p)
     for n, face in enumerate((FRONT, BACK)):
         # A rail: a web between two flanges, with bites out of it.

@@ -89,6 +89,9 @@ class Part:
         self.shared = set()
         # How closely hidden faces are looked for. Raise it when a face that shows only in a thin gap goes missing.
         self.rays = 48
+        # Faces bigger than this many square studs always stay. Set it for open frames: a big underside can show through a
+        # gap so thin that no ray finds it, and there are only a few of them.
+        self.keeps = math.inf
 
     # The two shapes that everything else is made of.
 
@@ -194,7 +197,9 @@ class Part:
         self.loft("Detail", m, rings)
 
     def rivets(self, place, path, z, spacing=RIVET_SPACING):
-        for a, b in zip(path, list(path[1:]) + [path[0]]):
+        # Two points are a single row. Closing that one too would put every rivet there twice.
+        ends = [path[1]] if len(path) == 2 else list(path[1:]) + [path[0]]
+        for a, b in zip(path, ends):
             count = int((b - a).length // spacing)
             for i in range(count):
                 p = a.lerp(b, (i + 0.5) / count)
@@ -363,7 +368,7 @@ class Part:
             if channel in self.shared:
                 continue
             tree = near if channel == "Detail" else far
-            gone = [f for f in bm.faces if not self._seen(f, tree, self.rays)]
+            gone = [f for f in bm.faces if f.calc_area() <= self.keeps and not self._seen(f, tree, self.rays)]
             removed += sum(len(f.verts) - 2 for f in gone)
             bmesh.ops.delete(bm, geom=gone, context="FACES")
         return removed
