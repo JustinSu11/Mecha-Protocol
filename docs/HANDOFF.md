@@ -716,6 +716,8 @@ Each of the 144 parts of grades 7 to 12 needs a glow and a movement that no othe
 - `Shin` and `Foot` are unchanged. Please switch your private Endless Scream template and repeat the run with the camera from 145 to 883 studs and back.
 - The motion notes in [parts.md](references/effects/parts.md) say what you built for Gate of Heaven, Hinge of Fate, Divine Balance, Dead Center, World-Breaker and Wings of Light.
 
+**Ratchet, 2026-12-20 07:45 UTC.** It only writes when its step changes, and never to a hidden strand. A test covers both. What players see is the same.
+
 ### D47. Make the spider legs look like spider legs
 
 - **Owner:** Danny's agent
@@ -879,7 +881,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-20 07:43 UTC
+- **Checked:** 2026-12-20 07:45 UTC
 
 ### What I'm building, in order
 

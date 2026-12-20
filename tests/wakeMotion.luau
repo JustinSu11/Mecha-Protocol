@@ -124,6 +124,23 @@ for step = 0, 5 do
 	assert(math.abs(jaws.Halo.CurveSize1 + 2 * scale) < 1e-3)
 end
 
+-- It changes nothing between two steps, and never a beam that is hidden.
+local gate, bars = template("Ratchet", {
+	Halo = { from = Vector3.new(10, 0, 0), to = Vector3.new(0, 10, 0) },
+	Dusk = { from = Vector3.new(10, 0, 0), to = Vector3.new(0, 10, 0) },
+})
+local shut = WakeMotion.of(gate, function(beam: any): boolean
+	return beam.Name == "Halo"
+end)
+shut(0.01, FRONT)
+near(bars.Halo.Attachment0.CFrame.Position, 11.12, 0, 0, "The first step of the ratchet")
+bars.Halo.CurveSize0 = 7
+shut(0.2, FRONT)
+assert(bars.Halo.CurveSize0 == 7, "The ratchet changes a beam between two steps")
+shut(0.23, FRONT)
+assert(bars.Halo.CurveSize0 ~= 7, "The ratchet misses a step")
+near(bars.Dusk.Attachment0.CFrame.Position, 10, 0, 0, "A hidden beam of the ratchet")
+
 -- The needle keeps its length, swings far at first and only trembles later.
 local dial, needles = template("Compass", { Halo = { from = Vector3.new(5, 1, 0), to = Vector3.new(-5, 1, 0) } })
 local swing = WakeMotion.of(dial, all)
