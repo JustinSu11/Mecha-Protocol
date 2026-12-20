@@ -125,14 +125,17 @@ local function hangs(block: BasePart): CFrame
 end
 
 -- A part next to a drone: the axis of the drone's block that it is on, its side there, and how far its face is from the
--- middle of that block.
-type Wall = { axis: number, side: number, far: number }
+-- middle of that block. `turns` is whether its model turns and can stick out past that face.
+type Wall = { axis: number, side: number, far: number, turns: boolean }
 -- The parts next to each drone, and when they were last looked up. Parts break off and come back.
 local walls: { [BasePart]: { at: number, list: { Wall } } } = {}
 setmetatable(walls, { __mode = "k" })
 local LOOK_EVERY = 1
 -- The room that is left to a part, in studs.
 local CLEAR = 0.04
+-- How far the model of a mortar can stick out past the sides of its block while it turns, in studs. Danny's agent
+-- measured that one stud is enough.
+local MORTAR_TURNS = 1
 
 -- All blocks of a mech are turned by quarter turns, so one flat face always separates two of them.
 local function wallsOf(block: BasePart, clock: number): { Wall }
@@ -156,18 +159,52 @@ local function wallsOf(block: BasePart, clock: number): { Wall }
 			math.abs(right.Y) + math.abs(up.Y) + math.abs(back.Y),
 			math.abs(right.Z) + math.abs(up.Z) + math.abs(back.Z),
 		}
-		local best: Wall = { axis = 1, side = 1, far = -math.huge }
+		-- A mortar turns on its base, so nothing sticks out above or below it.
+		local base = { at.UpVector.X, at.UpVector.Y, at.UpVector.Z }
+		local isMortar = part.gun ~= nil and part.gun.lob ~= nil
+		local best: Wall = { axis = 1, side = 1, far = -math.huge, turns = false }
 		for axis, place in places do
 			-- Two drones share the room between them.
 			local far = if part.gap then math.abs(place) / 2 else math.abs(place) - halves[axis]
 			if far > best.far then
-				best = { axis = axis, side = if place < 0 then -1 else 1, far = far }
+				local turns = isMortar and math.abs(base[axis]) < 0.5
+				best = { axis = axis, side = if place < 0 then -1 else 1, far = far, turns = turns }
 			end
 		end
 		table.insert(list, best)
 	end
 	walls[block] = { at = clock, list = list }
 	return list
+end
+
+-- How far the model of a drone may be from the middle of its block along each axis, while it is turned like `facing`.
+-- The low number is above the high one where it is squeezed between two parts.
+local function limits(block: BasePart, clock: number, facing: CFrame): ({ number }, { number })
+	local up = facing.UpVector
+	local upright = { up.X, up.Y, up.Z }
+	local lows, highs = { -math.huge, -math.huge, -math.huge }, { math.huge, math.huge, math.huge }
+	-- The same with room for mortars that turn.
+	local wideLows, wideHighs = table.clone(lows), table.clone(highs)
+	for _, wall in wallsOf(block, clock) do
+		local axis = wall.axis
+		local room = wall.far - CLEAR - Drift.reach(upright[axis] * wall.side)
+		local wide = if wall.turns then room - MORTAR_TURNS else room
+		if wall.side > 0 then
+			highs[axis] = math.min(highs[axis], room)
+			wideHighs[axis] = math.min(wideHighs[axis], wide)
+		else
+			lows[axis] = math.max(lows[axis], -room)
+			wideLows[axis] = math.max(wideLows[axis], -wide)
+		end
+	end
+	for axis = 1, 3 do
+		local low, high = lows[axis], highs[axis]
+		if low <= high then
+			-- It gives a mortar as much of that room as the part on its other side leaves.
+			lows[axis], highs[axis] = math.min(wideLows[axis], high), math.max(wideHighs[axis], low)
+		end
+	end
+	return lows, highs
 end
 
 -- How far the model of a drone is from its block at `clock` seconds, in the space of its block. Nothing for other parts.
@@ -179,19 +216,21 @@ function Barrel.adrift(block: BasePart, clock: number, facing: CFrame): Vector3
 	end
 	local index = block:GetAttribute("Index")
 	local drift = { Drift.offset(clock, if typeof(index) == "number" then index else 0) }
-	local up = facing.UpVector
-	local upright = { up.X, up.Y, up.Z }
-	local lows, highs = { -math.huge, -math.huge, -math.huge }, { math.huge, math.huge, math.huge }
-	for _, wall in wallsOf(block, clock) do
-		local axis = wall.axis
-		local room = wall.far - CLEAR - Drift.reach(upright[axis] * wall.side)
-		if wall.side > 0 then
-			highs[axis] = math.min(highs[axis], room)
-		else
-			lows[axis] = math.max(lows[axis], -room)
+	return Vector3.new(Drift.fit(drift, limits(block, clock, facing)))
+end
+
+-- Moves the model of a drone clear of the parts next to it while it is still turning. `at` is where it is, in the space
+-- of its block. Its first and last pose being clear doesn't make the ones in between clear. A drone that is squeezed
+-- between two parts stays where it is, because moving it off one pushes it into the other.
+function Barrel.cleared(block: BasePart, clock: number, at: CFrame): CFrame
+	local lows, highs = limits(block, clock, at)
+	for axis = 1, 3 do
+		if lows[axis] > highs[axis] then
+			return at
 		end
 	end
-	return Vector3.new(Drift.fit(drift, lows, highs))
+	local place = at.Position
+	return at + (Vector3.new(Drift.fit({ place.X, place.Y, place.Z }, lows, highs)) - place)
 end
 
 -- Where the line of a shot starts: at the muzzle that players see. The model of a drone drifts, but its block doesn't.

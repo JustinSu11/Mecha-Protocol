@@ -237,6 +237,41 @@ for _, side in sides do
 		assert(-other:Dot(side.way) + edge(facing, -side.way) < 6, "The other drone touches it")
 	end)
 end
+-- It also stays clear while it turns from one target to the next, and leaves a mortar a stud to turn in.
+local upright, swings = math.huge, 0
+for _, side in sides do
+	crowd = { self, box("JunkMortar", CFrame.new(side.way * (6 + side.half))) }
+	local wall = if math.abs(side.way.Y) > 0.5 then 6 else 5
+	local at: any = nil
+	everyWay(self, function(facing, moment)
+		local goal = facing + Barrel.adrift(self, moment, facing)
+		at = at or goal
+		for _ = 1, 4 do
+			local before = at:Lerp(goal, 0.31)
+			at = Barrel.cleared(self, moment, before)
+			swings += if (at.Position - before.Position).Magnitude > 1e-3 then 1 else 0
+			upright = math.min(upright, (at - at.Position).LookVector:Dot((before - before.Position).LookVector))
+			assert(at.Position.Magnitude <= Drift.MOST + 1e-3, "It left its spot while turning")
+			-- It leans away as far as it may, which isn't always the whole stud.
+			local sticks = edge(at - at.Position, side.way)
+			local out = at.Position:Dot(side.way) + sticks
+			assert(out < math.max(wall, sticks - Drift.MOST) + 1e-3 and out < 6, `It touches the part at {side.way} while turning`)
+		end
+		-- Once it faces its target, it is where its shots start.
+		local there = Barrel.cleared(self, moment, goal)
+		assert((there.Position - goal.Position).Magnitude < 1e-3, "Its shot starts next to its muzzle")
+	end)
+end
+assert(swings > 0, "No pose between two targets needed a correction, so this tests nothing")
+assert(upright > 0.9999, "Moving a drone clear turned it")
+-- Squeezed between two parts, it isn't pushed from one into the other.
+crowd = { self }
+for _, way in { Vector3.new(1, 0, 0), Vector3.new(-1, 0, 0) } do
+	table.insert(crowd, box("JunkMortar", CFrame.new(way * (6 + mortarHalf.X))))
+end
+clock += 5
+local squeezed = CFrame.new(0.3, 0, 0)
+assert(Barrel.cleared(self, clock, squeezed) == squeezed, "A squeezed drone was moved")
 -- Boxed in on every side it stays at its spot, off by no more than its own top and bottom differ.
 crowd = { self }
 for _, side in sides do
