@@ -826,6 +826,7 @@ Every type of part can be earned by playing, up to Cataclysm-Grade (9). The top 
 | Match rewards  | Scrap every match, plus the Scrap you looted and still hold at the end, plus a chance at a part | Nothing           |
 | Achievements   | A specific part for a feat, such as 100 ram kills                                               | Nothing           |
 | Daily contracts | A crate for each of three small jobs a day. See [Daily contracts](#daily-contracts) | Nothing |
+| Match rewards | Scrap and crates for the 1st, 2nd, 4th, 6th, 8th and 10th match of a day. See [Match rewards](#match-rewards) | Nothing |
 | Free crates | Mostly parts up to grade 6. Grade 7 and up is very rare. See [Crates](#crates) | Earned by playing. All but the Doomsday Crate can also be bought with Scrap |
 | Store | A specific part of your choice. See [Store](#store) | Scrap for grades 1 to 6, Robux for grades 7 to 10 |
 | Paid crates | Random parts of grade 8 to 12, including paid-only ones | Robux |
@@ -875,6 +876,27 @@ Three small jobs a day give players a reason to come back tomorrow. Justin agree
 - **Nothing carries over and nothing is lost.** Unfinished contracts go away at midnight. There is no streak, no bonus for days in a row and no reminder that a day was missed.
 - Every contract can be done with the starter kit. None needs a certain weapon or a stronger enemy.
 - **The CONTRACTS button** in the hangar opens the list, with a bar for each, the crate it gives and the time until the next three.
+
+### Match rewards
+
+A row of rewards for playing more matches in a day, so there is always a reason for one more. Justin asked for it on 2026-12-20 and chose a daily row all year over a December-only calendar. He wants players to see every reward and the match that earns it up front, not hidden behind doors, so they want to reach the next one. The details below are Claude's choices and starting values.
+
+| Match of the day | Gives |
+| --- | --- |
+| 1st | 300 Scrap |
+| 2nd | Rustbox |
+| 4th | 800 Scrap |
+| 6th | Rustbox |
+| 8th | 1,500 Scrap |
+| 10th | Lockbox |
+
+- **Only matches count,** and only ones where the player dealt damage, as for contracts. Nobody earns it by standing still.
+- **Each reward comes by itself** at the end of the match that earns it, and the match results name it.
+- **It starts again at 00:00 UTC,** with the contracts. Missing a day costs nothing, and nothing carries over.
+- These crates don't move the counter toward a guaranteed Doomsday Crate.
+- **On the CONTRACTS screen,** above the contracts: how many matches today, how many more for the next reward, a bar, and all six rewards in a grid with the match count on each. Earned ones get a green check and edge, and the next one an orange edge. The design is in [docs/screens](screens/README.md#match-rewards).
+- References: Roblox's [Engagement Rewards](https://create.roblox.com/docs/resources/feature-packages/engagement-rewards) package, which lists every reward and its state; [daily reward calendars](https://www.gamedeveloper.com/business/the-science-craft-of-designing-daily-rewards-and-why-ftp-games-need-them) such as Cookie Run, which show the whole schedule ahead; and the backlash when [Fortnite's Winterfest](https://www.altchar.com/game-news/fortnite-winterfest-rewards-now-require-daily-logins-to-unlock-everything-aBtl87r0EEIf) made missed days lost, which is why nothing is lost here.
+- Not decided: a holiday part on the last reward in December. See [Holiday items](#holiday-items).
 
 ### Passives
 
