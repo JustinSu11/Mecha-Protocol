@@ -75,6 +75,11 @@ def base(p, style, left_plate, right_plate, chips=(1, 1)):
         p.turned("Hardware", (0, 3.2, 0), (0, 4.4, 0), [(0, 1.3), (0.4, 1.5), (0.8, 1.5), (1, 1.3)], 24)
         steps = [(8.4, 1.0), (8.6, 1.25), (9.2, 1.25), (9.5, 1.05), (9.8, 1.15), (10, 1.05), (10, 0.75), (9.4, 0.3)]
         tube(p, "Hardware", [(a, w, w) for a, w in steps], sides=26)
+        # Three ribs and a solid bead close the nozzle, so that it doesn't read as a muzzle.
+        p.turned("Hardware", (0, 9.2, 0), (0, 10, 0), [(0, 0.26), (0.45, 0.36), (0.8, 0.36), (1, 0.16)], 14)
+        for i in range(3):
+            place = Matrix.Rotation(math.tau * i / 3, 4, "Y") @ right(-0.09)
+            p.slab("Hardware", place, [(9.5, 0.15), (9.88, 0.15), (9.88, 0.95), (9.5, 0.95)], 0.18, 0.03, both=True)
         p.slab("Hardware", top(0.9), box(-0.5, 7.9, 0.5, 9.3, 0.15), 0.8, 0.12)
 
 
