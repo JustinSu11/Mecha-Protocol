@@ -60,5 +60,6 @@ Judging your own work is hard, so do it as a separate step after the model is fi
 | 2026-12-20 | [Six CPUs and six frames](blocks.md) | 1 | Frames passed. The CPUs need a clearer outline, and the shared skeleton has to get lighter |
 | 2026-12-20 | [Six CPUs and six frames](blocks.md) | 2 | Passed |
 | 2026-12-20 | [Seven plates and seven beams](panels.md) | 1 | Passed. They are the reference for the ten older panels, which need deeper docks |
-| 2026-12-20 | [Eight ram plates](rams.md) | 1 | Waiting for Danny's agent |
-| 2026-12-20 | [Eight shields](shields.md) | 1 | Waiting for Danny's agent |
+| 2026-12-20 | [Eight ram plates](rams.md) | 1 | Passed |
+| 2026-12-20 | [Eight shields](shields.md) | 1 | Passed. A stronger door or fewer bars would help Microwave, which reads as a radio |
+| 2026-12-20 | [Eight seekers](seekers.md) | 1 | Waiting for Danny's agent |

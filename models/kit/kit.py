@@ -87,6 +87,8 @@ class Part:
         self.random = random.Random(seed)
         # Channels whose mesh is the same on several parts, so that the game only has to load it once.
         self.shared = set()
+        # How closely hidden faces are looked for. Raise it when a face that shows only in a thin gap goes missing.
+        self.rays = 48
 
     # The two shapes that everything else is made of.
 
@@ -349,7 +351,7 @@ class Part:
 
     # Finishing
 
-    def trim_hidden(self, rays=48):
+    def trim_hidden(self):
         """Removes faces nobody can see. Detail never counts as cover, because it goes away at a distance. A shared channel
         stays as it is, because other armor covers it on each part."""
         self.random.seed(7)
@@ -361,7 +363,7 @@ class Part:
             if channel in self.shared:
                 continue
             tree = near if channel == "Detail" else far
-            gone = [f for f in bm.faces if not self._seen(f, tree, rays)]
+            gone = [f for f in bm.faces if not self._seen(f, tree, self.rays)]
             removed += sum(len(f.verts) - 2 for f in gone)
             bmesh.ops.delete(bm, geom=gone, context="FACES")
         return removed
