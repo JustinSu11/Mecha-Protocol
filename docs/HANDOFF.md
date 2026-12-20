@@ -63,11 +63,13 @@ The server now looks for parts with the tag `LiftPad` first, then for random lev
 
 Justin asked for ground that rolls like the pictures, so I rebuilt the ground of the pinwheel in my local copy. By chance alone, that left too few level places. With 31 marked squares on plazas and 44 between slots it worked:
 
-- **Lifts:** 68 or 69 places in each of four rotations. All 32 lifts came up every time, the closest pair 632 studs apart, and every mech drove off upright.
-- **Walking:** 319 of 329 trips between neighboring squares arrived with the ten bot builds. Where I looked closer, the others had walked straight into a wreck.
-- **Longest clear shot at Y 69:** 6,400, from wall to wall, in all four rotations. You measured 6,340 in yours. The hills stay under 50 studs, so they don't change who sees whom at that height.
+- **Lifts:** 69 to 71 places in each of five rotations with the hills below. All 32 lifts came up every time, the closest pair 632 studs apart, and every mech drove off upright.
+- **Walking:** all 323 trips between neighboring squares arrived with the ten bot builds, 25 of them only after a detour. Most of those had walked straight into a wreck. Six had stopped with none in sight, and all six arrived when I repeated them alone.
+- **Clear shots at Y 69:** low dunes changed nothing, with lines of 6,400 from wall to wall. So I added 67 hills of about 105 to 130 studs in the modules and 46 on the fixed ground. Over ten rotations, the longest line is now 4,451 to 6,045, and about 50 lines in each are longer than 3,500, down from about 2,600. At most two in a rotation pass 5,500.
 
 Please mark the level ground in your version the same way if it rolls as much. It works when the search finds at least 32 places in every rotation and the closest two squads are about 600 studs apart.
+
+The long views are worth breaking up in your version too. Where the hills stand there is your call.
 
 ### D74. Judge the effects that every part shares
 
