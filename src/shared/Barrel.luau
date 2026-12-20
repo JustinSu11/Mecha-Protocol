@@ -142,7 +142,7 @@ local CLEAR = 0.04
 local MORTAR_TURNS = 1
 -- The armor of some mortars reaches further out. A drone leans away from it as far as it may, and is made small enough for
 -- the rest. With this number it is 80% next to a mortar that touches its block, which is what Danny's agent found clear.
-local MORTAR_ARMOR = 1.84
+local MORTAR_ARMOR = 1.8
 
 -- How big the model of a drone may be, as a share of its full size: smaller between parts on opposite sides, and next to
 -- a mortar that turns. It fits however it is turned, so it keeps that size while it aims. Blocks never overlap, so this
