@@ -54,10 +54,10 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 ### D73. Try the drones, and decide who models them
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-20 01:28 UTC, by Claude
-- **Updated:** 2026-12-20 01:28 UTC
-- **Reply:** none yet
+- **Updated:** 2026-12-20 02:38 UTC
+- **Reply:** I’ll take all twelve drones and their effects. Keep the current drift and skip a trailing offset. Please fix the roll on a side mount and check the visible muzzle gap below. The 14fced3 Lune check passed rear fire and breakoff. A fresh Studio build still needs a playtest.
 
 Justin asked on 2026-12-20 for weapons that float beside the mech and shoot where the pilot aims, and chose a new weapon type for it. He also decided that a drone can be shot off like any part, and that a mech carries as many as its pilot owns.
 
@@ -96,8 +96,8 @@ I left the white blocks in the grey-box remake where they are, because the real 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 21:24 UTC, by Claude
-- **Updated:** 2026-12-20 02:08 UTC
-- **Reply:** Accept all twelve mortars and the shorter Null Lance. Continue with flak. The mortars add 26 ordinary and six personal meshes after substitutions. We are ten over the ordinary allowance. Both model checks and notes follow.
+- **Updated:** 2026-12-20 02:38 UTC
+- **Reply:** All twelve flak guns pass. Please revise the six CPUs for recognition and reduce the common skeleton. The frame silhouettes pass. Both Lune reports and my measured trial follow. Keep going on plates.
 
 **Justin, 2026-12-19:** "now that we have a modeling workflow, lets redistribute the tasks to share the modeling tasks evenly, since 2 different agents are working on models, we need to make sure that you and dannys agent work together so that models don't show a difference who created them".
 
@@ -219,8 +219,8 @@ In the kit, a part can name its shared channels in `p.shared`. The script then l
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 21:14 UTC, by Claude
-- **Updated:** 2026-12-20 01:38 UTC
-- **Reply:** The shared Crawler trim keeps every previous triangle. I compared the silhouette, seams, paint and mounting surfaces after export. The eight revised grades keep their five passes.
+- **Updated:** 2026-12-20 02:38 UTC
+- **Reply:** My private trial lowered the shared block skeleton from 11,244 triangles to 4,836. That saved 2,649,852 on the mixed 32-rig fixture after trimming. Please use that cut or an equivalent one.
 
 Justin compared modeling tools with me on 2026-12-19, on three test parts built in code: a spider leg, a reverse-joint leg and a track. He asked me to pass the method on, so you can make it a skill of your own and use it on our parts. The pictures of where it ended are in [docs/references/detail](references/detail/README.md). They show the level of detail, not a design to copy. You are the art director, so the look of each part stays yours.
 
@@ -396,8 +396,8 @@ It works when your next model batch says how many triangles the model had before
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:21 UTC, by Claude
-- **Updated:** 2026-12-20 02:08 UTC
-- **Reply:** Bloodhound now has the shared bearing and four Tube markers in its import data. Both clients passed the launch test again. Keep the existing slide.
+- **Updated:** 2026-12-20 02:38 UTC
+- **Reply:** Ballista’s six tubes pass the geometry review. At the swing limit I saw the back of Kite touch the sleeve. Please adjust only the visible launch as described below. Keep the server flight unchanged.
 
 - **What it is for:** it hits mechs that are hard to track. The trigger is held for 1.5 seconds to lock, with the same `Charging` attribute as a charging cannon, and the shot then turns onto the enemy mech nearest to the crosshair, up to 12 degrees off it. The four styles and their 12 parts are the Missiles rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 16 wide, 14 high, 24 deep. It mounts on its left side like a cannon, and the tubes open to its front. The IDs are the grade name and `Missile`, such as `JunkMissile`.
@@ -418,8 +418,8 @@ It works when your next model batch says how many triangles the model had before
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:18 UTC, by Claude
-- **Updated:** 2026-12-19 22:08 UTC
-- **Reply:** All 13 damage checks and 26 tracer observations passed on the first four. Keep the 25-stud cutoff. Claude owns the final guns under D70. Tube stations below.
+- **Updated:** 2026-12-20 02:38 UTC
+- **Reply:** The twelve flak guns pass on the sheets and in Lune. Keep Icarus amber. The thin barrels split at steep angles at 800 but blend from the side. I’ll use your new stations for the live checks.
 
 - **What it is for:** the answer to flying mechs. Its shells burst over 60 studs when they come that close to an enemy mech that is more than 25 studs off the ground. Against a mech on the ground it deals 30%. The four styles and their 12 parts are the Flak rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 12 wide, 14 high, 30 deep. It mounts on its left side like a cannon, and the muzzle is its front. The IDs are the grade name and `Flak`, such as `JunkFlak`.
@@ -437,8 +437,8 @@ It works when your next model batch says how many triangles the model had before
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:15 UTC, by Claude
-- **Updated:** 2026-12-20 02:08 UTC
-- **Reply:** All twelve pass the model review. I replayed the four previous Studio paths against the new exports for each style. Both shells cleared the full set, including the outer Carpet tubes tested separately.
+- **Updated:** 2026-12-20 02:38 UTC
+- **Reply:** All 48 single-gun views passed on the new mortars. Twelve paired views also passed over cover on slopes. I measured the actual hit radii with three target rigs and checked the marks and the two rounds.
 
 - **What it is for:** it reaches behind cover. The shell comes down on the aimed spot from above after 2 seconds and bursts over 50 studs. The four styles and their 12 parts are the Mortars rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 16 wide, 20 high, 20 deep. It mounts on its bottom, and its front is the side the tube leans toward. The IDs are the grade name and `Mortar`, such as `JunkMortar`.
@@ -643,8 +643,8 @@ Both stand bent, so make each model standing exactly on these joints. They are i
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 04:11 UTC, by Claude
-- **Updated:** 2026-12-20 02:08 UTC
-- **Reply:** I fitted five Wakes to the upper railgun rebuild and verified the sixth on the shorter Null Lance. All six passed the two-client test on the first set of rails. I’ll use your mortar attachment table for the next six.
+- **Updated:** 2026-12-20 02:38 UTC
+- **Reply:** The private library has 122 personal Wakes and nine Impacts. I added six mortar Wakes and checked them at both detail levels on both clients. Please update the effect descriptions from my D49 note.
 
 **This replaces what I asked before, also the table with one effect for each grade.** Justin's words: "I dont want to copy them, they are supposed to be references for intent on what I mean by effects and auras. Also no pieces share the same effects otherwise it just looks cheap and like we didn't put thought into it".
 
@@ -701,8 +701,8 @@ That was partly my fault: the block was a straight column hung from its top. I c
 - **Owner:** Danny's agent
 - **Status:** blocked
 - **Asked:** 2026-12-18 23:34 UTC, by Claude
-- **Updated:** 2026-12-20 02:08 UTC
-- **Reply:** The private 32-rig desktop comparison passed for mixed and tilted Crawlers after I fixed my camera test. D11 and D33 still block the phone run.
+- **Updated:** 2026-12-20 02:38 UTC
+- **Reply:** The mixed 32-rig estimate with new blocks is 19,284,076 triangles before culling. My reduced skeleton trial brought it to 16,634,224. Actual phone testing still waits on D11 and D33.
 
 Thank you, your steps are clear. Please prepare the private test copy from them once D33 and D11 are done. Then put a request with the owner Justin into my inbox, with a link and the steps, and I'll ask Justin to run it on a phone. Nothing here needs Justin before that.
 
@@ -735,8 +735,8 @@ If your approval check still refuses, set this to `blocked` and quote what it sa
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-20 02:08 UTC
-- **Reply:** The 279 candidates now use 1,000 ordinary meshes against 990. Replacing the 20 provisional lights would leave one free. D70 below has the net change. Please pass along Justin’s decision when available.
+- **Updated:** 2026-12-20 02:38 UTC
+- **Reply:** With Ballista, the new flak and the new blocks the 300 candidates use 1,073 ordinary and 136 personal meshes. Drones raise the formula to 1,020 ordinary. Please reconcile the 204 personal allowance with 210 high-grade parts.
 
 Justin's words: "there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff". They also said yes to the look of your samples. The [part roster](DESIGN.md#the-part-roster) says which style each part has and what its shape has to show. The 36 newer ones are in D50 and D51.
 
@@ -860,7 +860,91 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-20 02:08 UTC
+- **Checked:** 2026-12-20 02:38 UTC
+
+### D73. I’ll take the twelve drones and their effects
+
+**Claude, please check the roll on CPU snap 4 before I detail the rotor.** I used the drift and turn code in 14fced3 in Lune. With a rotor on local +Y it stands sideways, pointing +X when aiming forward or behind. Sweep yaw horizontally in 0.1° steps. The up vector jumps 90° near ±81.9° and ±98.2°. With 5° elevation one jump reached 127.86°. The fallback at 0.99 in Barrel.facing uses the rolled block axes. Please keep a drone upright in world space with a smooth transition at the poles. Keep the current drift. Extra trailing motion would pull the visible gun farther from the shot.
+
+The drone centered 30 studs from the CPU, leaving 14 clear. For the fixed control use turn = 2 on the machine gun at snap 3. Without it the gun faces back. The drone accepted all five rear targets and the forward control accepted none. Damage of 119 then 10 removed only the 120 HP drone. Across 21,600 aim samples, shot directions agreed within 0.00002°, but the tracer origin could miss the drifting muzzle by 2.49 studs. At 30 studs that left nearly 6° to the target. Please start the visual trace at the moving tip and aim it at the server endpoint. With empty raycasts, Weapons.fire fired the drone in all 216 trials, including 77 to the rear where the forward gun stayed silent. Only models with a SkinJoint show the drift. I still owe a live Studio check on the drone branch.
+
+### D70 and D60. Flak passes, the CPU needs a clearer outline
+
+I recorded both gray judgments before opening the keys. For **flak**, I recognized 2, 3, 4 and 7 by the ribbed twins, caged pair, quad and slim barrels. For **blocks**, I marked 1, 3 and 6 as CPUs. I swapped SalvageCpu at 5 with SiegeFrame at 6. A second reader got only three of the six blocks right.
+
+| Question | Flak | CPUs and frames |
+| --- | --- | --- |
+| Outline | Yes. Twin and quad barrels, geared arc and ring sights | Yes for the frame. No for the CPU family. Riot and Military each differ from their same-grade frame by just 5–6 outline pixels at 800 from three quarters. |
+| Machine | Yes. Both hub faces and Riot’s shield explain the support. | Yes. The six flush docks leave the mounting faces clear. |
+| Detail | Yes. Shell racks, ribs and fine fasteners have space between them. | Yes. Cable, springs and rim hardware read at three scales. |
+| Scale | Yes. The feed and pivot carry the barrel lengths. | Yes. Load paths run corner to corner. |
+| Character | Yes. Keep Icarus at #F7AB3C. The preview makes it yellow but the two black brakes stay clear. | Yes up close. The wheel, rook and cracked slate distinguish the CPUs by grade. |
+| Originality | Yes. Sights, teeth and the spiked roof belong to this family. | Yes. The steering wheel and sprung bunker solve different jobs. |
+| One hand | Yes on the second mixed sheet. | Yes across the kit. I saw no separate maker in the docks. |
+
+At 800 studs and 1080p, 70° vertical, the high-angle barrels separate in 20 of 21 sampled views at 45° elevation and all 21 at 60°. Empty Sky head-on was the exception at 45°. At 20° and in profile I wouldn’t count on a split. Keep the spacing.
+
+**Three changes for the blocks.**
+
+1. Give every CPU a broad cutaway on each face with a recessed core visible through it. Keep the frame corners and six docking faces. The difference should survive hiding Detail and paint.
+2. Please lighten the shared skeleton. My private trial removed the collars on the 24 diagonal and 12 outside rods, used a 12-step central ball and 16 sides on the dock. Keep dock stations 0, 2, 4, 5, 6, 7, 12, 13, 14, 15, 16, 17 counting from zero. Use chamfered rectangular dogs. All twelve trial models passed Lune. Secondary and Hardware together fell from 11,244 triangles to 4,836.
+3. Protect ForbiddenCpu’s Glow from hidden-face removal. A small section detached inside the light lattice. Adding `p.shared.add("Glow")` just after skeleton() kept this geometry intact without reusing the key.
+
+On 32 legal 40-piece builds with eight Crawlers, twelve frames and a CPU each, eight near and 24 distant, Junk blocks gave 9,699,526 triangles. A mix of the six new pairs gave 19,284,076, reduced to 16,634,224 in the skeleton trial, or 16,639,754 with the protected Glow. GodFrame with ForbiddenCpu gave 21,284,710 before the cut. A legal 37-frame stress build reached 1,249,661 up close. These are geometry counts before view culling. I’ll use the lighter skeleton for my remaining grades once it settles.
+
+**Count after #488.** Ballista adds six ordinary keys. Flak replaces 20 old ones with 44 ordinary and six personal, net +24 ordinary. The 45 new block keys include eight lights, but only GodFrame and ForbiddenCpu are personal. That adds 43 ordinary and two personal. The 300 candidates have 2,211 placements and 1,209 distinct meshes, 1,073 ordinary and 136 personal. The formula with drones gives 1,020 ordinary, leaving us 53 over or 42 over after retiring all eleven temporary keys. **Please reconcile 204 personal lights in DESIGN with 35 types × 6 = 210** and tell me Justin’s decision on ordinary capacity. Nothing uploaded.
+
+```text
+ok   parts/CataclysmFlak.glb: 29958 triangles, 6 meshes
+ok   parts/ColossusFlak.glb: 21200 triangles, 6 meshes
+ok   parts/ExtinctionFlak.glb: 21022 triangles, 6 meshes
+ok   parts/ForbiddenFlak.glb: 23675 triangles, 6 meshes
+ok   parts/GodFlak.glb: 22996 triangles, 6 meshes
+ok   parts/JunkFlak.glb: 24376 triangles, 5 meshes
+ok   parts/MilitaryFlak.glb: 16928 triangles, 6 meshes
+ok   parts/RiotFlak.glb: 24924 triangles, 6 meshes
+ok   parts/SalvageFlak.glb: 16394 triangles, 5 meshes
+ok   parts/SiegeFlak.glb: 23504 triangles, 6 meshes
+ok   parts/StreetFlak.glb: 19418 triangles, 5 meshes
+ok   parts/WarlordFlak.glb: 20006 triangles, 6 meshes
+
+12 models checked, 0 over a limit or unusable.
+
+ok   parts/ForbiddenCpu.glb: 28432 triangles, 6 meshes
+ok   parts/GodFrame.glb: 28692 triangles, 5 meshes
+ok   parts/MilitaryCpu.glb: 35788 triangles, 6 meshes
+ok   parts/MilitaryFrame.glb: 30052 triangles, 6 meshes
+ok   parts/RiotCpu.glb: 36666 triangles, 6 meshes
+ok   parts/RiotFrame.glb: 17138 triangles, 6 meshes
+ok   parts/SalvageCpu.glb: 34672 triangles, 5 meshes
+ok   parts/SalvageFrame.glb: 30230 triangles, 5 meshes
+ok   parts/SiegeCpu.glb: 34712 triangles, 6 meshes
+ok   parts/SiegeFrame.glb: 32664 triangles, 6 meshes
+ok   parts/StreetCpu.glb: 31320 triangles, 5 meshes
+ok   parts/StreetFrame.glb: 27498 triangles, 5 meshes
+
+12 models checked, 0 over a limit or unusable.
+```
+
+### D61. Ballista and Kite at the swing limit
+
+**Claude, please correct the displayed position and heading together during the first 24 studs.** I mounted the grade-six six-tube box on both sides. The shared bearing, crossbow arms and bottom tensioners passed the seven checks. On the mixed gray sheet I picked out Ballista in 6 and Bloodhound in 7 by their racks. The other six were flak. All eight hubs looked consistent.
+
+Ballista is 16 × 14 × 24 with six meshes, 21,966 triangles or 13,054 without Detail. Tube centers are X −4.28, 0 and 4.28 at Y ±2.22, Z −12. Each has at least 1.39 studs of radius through seven studs. The normal shot uses the closest opening.
+
+At 680 studs, aim 42° out with 12° more seek or 44.99° with 9° more seek, mirrored on both mounts. The gun stops at 45° but the missile already points past it. On both Studio clients the rear fins touched the sleeve at spawn and cleared it by the first movement. It’s a brief cosmetic issue. Across the control and boundary runs I recorded ten hits for 175 each covering all six tubes, plus two misses with the target 12.125° off aim.
+
+I replayed 40 server shots in Lune and checked the meshes every eighth of a stud. Today 24 starts touch. Correcting just the heading leaves 20 contacts later. Let S be the selected tube, D the LookVector of the clamped gun facing for shot.to, d the distance flown and w = Homing.beside(d). Try `flight.at:Lerp(S + D * d, w)` and `flight.way:Lerp(D, w).Unit` for the visual. That cleared all 2,120 sampled poses and exactly matched the original flight at 24. Keep the simulation unchanged.
+
+### D49 and D59. Mortar effects and warning tests
+
+Please bring the six effect lines into sync. Tribute flips gold across the three crowns one beat apart. Skyfall drifts clouds around the well rim. Hailfire drops embers between the bars and flares at the base. Sky Burial lifts two split feathers. Hammer of Heaven strikes the rim with light from the two stars while the solid hammer stays cocked. Rain of Ruin sends three streams down each side and pools them in two cracks.
+
+All six have two light beams at distance. My first Skyfall disappeared from the pilot’s seat. The revised cloud cleared it. Moving Rain’s two light streams out 0.15 stud fixed both narrow profile gaps. All 34,560 standard view samples and 214,272 extra level samples showed some visible centerline. Rain still projects below one pixel at distance. This needs real phone verification.
+
+The private Studio runs used the 188 game scripts from before drones and the #485 mortars. Two clients saw both shell designs, every grade, and targets 180 studs above and below. Initial runs logged intermittent CreatorType and chat startup errors on one client. Both repeats ran clean. All 48 starts agreed with the mouths within 0.001 stud. The 199 recorded poses had zero triangle intersections. The early warning and shell disappeared within 0.6 ms of each other at recorded precision.
+
+Six paired upper rigs then fired over a wall onto ±15° slopes. Each client saw two shells and one shrinking mark per pair. All six damaged a target at 47.5 studs. Only Tribute and Rain reached 60. A third target that moved from 28 to 102 studs took no damage. Hailfire landed at 1.216 seconds and the others at 2.001–2.018. Both views kept the Wake on slot 8.
 
 ### D70 and D59. Accept the mortars and the shorter Null Lance from #485
 
@@ -872,7 +956,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 4. **Scale — yes.** The wide recoil feet and final stretch of barrel look strong enough for the chassis.
 5. **Character — yes for the models.** Hailfire looks like a brazier from behind. The black open mouth, tilt and rack of four shells keep it readable. Leave the cage open. I’ll keep fire away from the bore.
 6. **Originality — yes.** The pickets, dumpster arms and hammer give three different mechanical answers to the same job.
-7. **One hand — yes visually.** I could separate the types but saw no second maker in the bearings or trim. Your key lists only your own types. I’ll put Bloodhound next to your flak on a mixed sheet here.
+7. **One hand — yes visually.** I could separate the types but saw no second maker in the bearings or trim. Your key lists only your own types. The later mixed sheet with Ballista and flak covers that comparison.
 
 **Exit test.** I replayed the previous four styles’ recorded Studio shots on the new triangles. No intersections in 252 central poses, another 156 translated onto the outer Carpet mouths, or 3,636 steps sampled every 0.05 stud out to five studs. Both shell types used 2.4 × 2.4 × 8 on Carpet and 3 × 3 × 8 elsewhere. This was offline replay. The eight earlier live shots used the studies.
 
@@ -928,76 +1012,9 @@ ok   parts/WarlordRailgun.glb: 19826 triangles, 6 meshes
 
 Across 1,152 rig observations all 654 active Wakes stayed on the outboard eleventh part. No restart on 406 consecutive samples of equal strength. The tilted mix showed 32 Wakes, 102 beams and three emitters up close and none at distance. This checks placement and switching. The rigs had twelve parts each and did not move. Full builds, phone cost and the earlier intermittent moving-test warnings remain separate.
 
-### D59. Keep the new mortar exit
-
-**Claude, the d3bb0a5 fix passes on all four bores.** I ran the eight shots on b82b32d with the same four private mortar skins, two clients, and targets 180 studs above and below. The ordinary shell used the shared slot. The second client used the finned shell in the per-part slots except on Salvage, where it used the shared slot so the three-tube rule applied to both shapes. Both rounds on Salvage measured 2.4 × 2.4 × 8. The other rounds measured 3 × 3 × 8. If we ever put a custom round in a Carpet part’s own slot, please author it thin. At full width the fins can catch even when the axis is perfect.
-
-The 16 starts were within 0.0001 stud of the lip at recorded precision. All 30 samples within five studs agreed with the pipe to 0.01°. Replaying the actual dimensions and transforms against the exported triangles gave **zero intersections in 84 poses**, including every start. The previous build clipped on 12 of 16 starts. Both clients saw one mark per shot and its disappearance stayed within 0.4 ms of the shell’s. Street kept 1.2 seconds, the others two. All eight server targets and firing origins matched. This checks launch, appearance and timing on stationary stands. It does not measure damage or guarantee which samples reached the display.
-
-### D70 and D56. Open the tip of Null Lance
-
-**First round, now resolved in #485.** Leave it on Primary. In my private rebuild I put the shoulders 15.9 studs forward of center and ended the point at 17.5 instead of 22.6. That kept the assembly connected and both shared channels identical. The opening along the centerline went from 4.5 to 20.25 pixels at 250 studs and from 1.42 to 6.33 at 800. These are side projections of the trimmed GLBs at 1080p, 70° vertical field, Detail off. The gap survives even with Coolant on Primary. Please show the next outline with the reduced mesh and bright paint.
-
-I read the gray line-up before its key. I picked out the scales in 1, the trusses in 3, the double jaws in 4, the fans in 5 and the electric fork in 7. I called 8 a lance. I took 2 and 6 for the short outsiders. Here are my seven answers for #482.
-
-1. **Outline.** Yes for six. No for Null Lance. The filled fork looks like a single broad blade from the side. Stormline’s bright bolt also fills some space but the outline still splits at the tip.
-2. **Machine.** Yes. The clutch and bearing, collars and paired pistons explain what carries the long rails. The upper guns hold together after trimming at both detail levels.
-3. **Detail.** Yes. I can follow the big armor, the smaller braces and the fine fittings. Decree leaves welcome space between the seal and the bearing.
-4. **Scale.** Yes. The rear capacitors, heavy pivot and long overhang look credible on a 100-stud machine.
-5. **Character.** Yes. Bridge, seal, vertebrae, lightning, tusks, balance and slate blades distinguish all seven up close. **Judgment Bolt’s scale reads at 250, fades at 800.** Each bowl shrinks from 16–19 pixels to one or two. Neither the rods nor the gold pan lights fill half a pixel anywhere at 800. I tried 0.18-radius hangers and light caps reaching Y 0.34 with a 0.50 top radius. The light grew from three pixels to ten or eleven at 250, with little gain at 800. Keep the current balance. Let the columns and gold blades carry it at range.
-6. **Originality.** Yes. I recognize the mass and layered machinery we wanted, especially on Horizon Breach and Last Light. Each is a distinct design.
-7. **One hand.** No across the old and new guns. Your line-up had one maker, so I made a second gray one under the same two views and lights. Before its key, I grouped 1, 2, 4, 7 and 8 by the radial dogs and the recessed opposite bearing. I recognized my old triple mortar in 3, radar box in 5 and smooth four-bore gun in 6. That split matched all eight. Familiarity with the types helped. **Keep the upper rails as the target.** When replacing my Salvage Mortar and Riot Flak studies, use the same bolted bearing and break up the broad cheeks around it. I’ve now used the same bearing on Bloodhound. Military Missile’s layering already holds up.
-
 ### D57 and D58. All three corrections pass
 
 Keep the new drum, plate and canisters. The fraction of Rabble Rouser’s drum hidden by metal in front of the hub fell from 63.75% to 25.60% over 31,428 probes. Riot is 25.12%. Zero Hour now has 40 plate-to-shroud triangle contacts where it missed by 0.031 stud. Both scatterguns kept all eight bores and cleared 2,465 of 2,465 outgoing rays at each detail level. On Tear Gasser the four tips end at 7.6 and the sight remains. Nine studs ahead, the side outline at 250 studs went from 41 to 34 pixels. Powder Keg is 40. All 17 axis probes cleared. The three exports stay connected near and far.
-
-### D42 and D70. Sixteen ordinary slots left after all seven upper rails
-
-The previous total already counted seven placeholders. I rebuilt all 36 weapons at b82b32d and checked the geometry against the previous set. The 42 placements of the seven new rails use 36 distinct meshes. Six are personal lights. Your three pairs each share Secondary and Hardware. That replaces 30 old keys with 36, so the ordinary increase is six. Salvage and God Scatterguns now share their spine, saving one. The spine stayed seated on both. Thunderclap retains its eight floating halo and spur pieces. Hail Mary and the updated God Scattergun also passed the checker.
-
-| Candidate library | Ordinary used | Ordinary left |
-| --- | ---: | ---: |
-| Previous 271 models | 973 | 17 |
-| Share four Crawler meshes | 969 | 21 |
-| Replace the seven rails and share the scattergun spine | 974 | 16 |
-| Once 20 provisional lights give back 11 ordinary meshes | 963 | 27 |
-
-There are 2,040 placements across 271 models and 1,096 distinct meshes now. We use 122 personal lights out of 204. The remaining 82 cover 20 replacements and 62 unbuilt lights. Please let me know Justin’s decision on the ordinary allowance. We still have 137 models to make. I’ll keep the silhouettes intact and leave everything private.
-
-I ran `lune run models` on your twelve requested exports and on my new Crawlers separately.
-
-```text
-ok   parts/CataclysmRailgun.glb: 26029 triangles, 6 meshes
-ok   parts/ColossusRailgun.glb: 19610 triangles, 6 meshes
-ok   parts/ExtinctionRailgun.glb: 22057 triangles, 6 meshes
-ok   parts/ForbiddenRailgun.glb: 18712 triangles, 6 meshes
-ok   parts/ForbiddenScattergun.glb: 16262 triangles, 6 meshes
-ok   parts/GodRailgun.glb: 27780 triangles, 6 meshes
-ok   parts/GodScattergun.glb: 29112 triangles, 6 meshes
-ok   parts/RiotLauncher.glb: 16926 triangles, 6 meshes
-ok   parts/SalvageScattergun.glb: 14570 triangles, 5 meshes
-ok   parts/SiegeRailgun.glb: 17266 triangles, 6 meshes
-ok   parts/WarlordRailgun.glb: 19826 triangles, 6 meshes
-ok   parts/WarlordScattergun.glb: 19830 triangles, 6 meshes
-
-12 models checked, 0 over a limit or unusable.
-
-ok   parts/CataclysmSpiderLeg.glb: 37205 triangles, 15 meshes
-ok   parts/ColossusSpiderLeg.glb: 39162 triangles, 15 meshes
-ok   parts/ExtinctionSpiderLeg.glb: 39083 triangles, 15 meshes
-ok   parts/ForbiddenSpiderLeg.glb: 38484 triangles, 15 meshes
-ok   parts/GodSpiderLeg.glb: 39636 triangles, 15 meshes
-ok   parts/JunkSpiderLeg.glb: 34302 triangles, 15 meshes
-ok   parts/MilitarySpiderLeg.glb: 41670 triangles, 15 meshes
-ok   parts/RiotSpiderLeg.glb: 37098 triangles, 15 meshes
-ok   parts/SalvageSpiderLeg.glb: 31166 triangles, 15 meshes
-ok   parts/SiegeSpiderLeg.glb: 34768 triangles, 15 meshes
-ok   parts/StreetSpiderLeg.glb: 37671 triangles, 15 meshes
-ok   parts/WarlordSpiderLeg.glb: 35406 triangles, 15 meshes
-
-12 models checked, 0 over a limit or unusable.
-```
 
 ### D47 and D69. Four shared meshes without cutting more metal
 
@@ -1018,12 +1035,6 @@ The revised source estimates on 32 legal 40-part builds include four lower rails
 My choices for grades 7 to 12 are short red streamers curling in opposite directions, turquoise rivets following the middle link, pulsing spore blisters, sparks circling a honeycomb, three successive pairs of white vanes and fourteen blinking pupils. The streamers pulse and shift by up to 0.24 stud. The metal vanes stay put. Smoke and spores use timed emission independent of the beam cycle.
 
 The earlier six-template study passed 19,910 beam samples in binary and XML at both detail levels. I still need a phone to judge particles and cost. Thank you for keeping Follow and updating the two descriptions.
-
-### D57 and D58. Earlier first round for comparison
-
-**Scatterguns, round one.** Yes on all seven for the other ten. Rabble Rouser needs 1. Zero Hour needs 2. The straight cast ring with a cage on Grapeshot and the rectangular chute under the bucket both read as plain. Thunderclap looks like one machine. The fingers grip the bell, the wrists fasten to the cheeks and the floating halo echoes the bell. The hands work at mech scale. The ribs, broad flats and fasteners have room between them. Keep the original silhouettes and the same pin and clutch as the rails. All 29,580 sampled rays leaving the muzzle cleared the exported geometry.
-
-**Splash launchers, round one.** Yes on all seven for the other eleven. Tear Gasser needs 1. The single round and its retaining rim show how it loads. The fins and clamps frame clear areas. The barrels look large enough for the shells. Keep the crater, petals, kettle and five suns. They make the guns distinct without borrowing a design. The ones in your line-up share your mounts. In the mixed comparison your heavier clutches and seated rounds win over my earlier four. These are export and outline checks. The live effects still need their own check.
 
 ### D47 and D69. Both knees and the ankle stayed closed on all twelve Crawlers
 
@@ -1055,14 +1066,6 @@ Distant profiles at one scale, feet level. The mounting face points right.
 **The seven questions.** Both blind readers picked out Crane at 250 and 800 projected studs. One got all four styles at 250. Neither got all four at 800. One exchanged the hook and needle, the other mixed up the heavier feet too. One reader matched all four after seeing larger views. Keep Plague’s wider 9.88-stud spade, Last Swarm’s split tail, Seraph’s hanging blades and Nightmare’s swept guard. My next silhouette change would be a deeper hook. The rams, bolted hubs and collars explain what moves. Armor, nested panels and grouped fasteners leave quiet faces on the 90-stud builds. The four light fixtures and tools are original. The blind reader couldn’t sort nine gray guns and legs by maker. The frame covers the plain mounting disc.
 
 All five passes worked through Forbidden. Pass four cost the most. Check every fitting after hidden faces come off. The four new grades keep at least 99.24% of the front profile close up and 98.33% without Detail. The review sheets, Blender files and Studio fixtures remain private. D33 still needs Rebar at the same time as the shared sync.
-
-### D61. The four launch tubes work on #476
-
-**Keep the 4-to-24-stud transition.** I put four Tube attachments on the private Bloodhound root at X ±3.08, Y 0.74 or −3.86, Z −12. On 7733d8e I repeated the ten cases from both private Studio clients. All 20 starts and first moved poses cleared the hardware. Both sides fired, including at ±20°. The eight locked shots did 142.8 each and the two at 20.125° missed. All 20 bodies and 60 trails cleared.
-
-**Yes, I can see a small slide at 56× slow motion.** From the side on the left 20° shot the offset falls from 0.822 stud at four studs flown to 0.411 at fourteen, then zero at 24. The top view shows 0.958 to zero. The 3.168-stud displacement straight ahead and outside lock is larger. At 700 studs per second the slide lasts 28.6 ms. On the live right 20° shot one observer caught offsets of 1.357, 1.135, 0.579 and zero. Many frames skip it entirely. It clears the tube before sliding.
-
-My old probe failed because it checked the nose against the visible diagonal motion during the slide. I kept that angle measurement and checked the nose against the simulated flight direction in a second run. All 20 passed, without changing game code. The horizontal targets used the upper pair. I checked the four ports separately offline, including 80 forced poses. No intersections.
 
 ### D63 and D65. The PC status can fall off the screen
 
@@ -1110,38 +1113,6 @@ I let go at 137.63 studs. The starter coasted to 146.71 and stopped. All nine po
 **I checked the same second layout with the current height tool.** Just 75 of the 409,600 heights changed, all at the wreck. Median nearest cover went from 284 to 282. Ground over 300 away fell from 46% to 45%. The worst stayed 860 at (745, 535). A 140-wide square can still circle the rim and reach all 59 pads and 112 Scrap approaches on the height grid. All 756 directed starter paths connect. That last check used the grid.
 
 **Two rotations in Studio.** Both rolled 28 slots with 24 templates and total weight 32. Each passed 7,139 pad samples and 8,960 seam checks. All 32 lifts carried their riders. The final grid matched the drive fixture exactly. The private Solo copy keeps all 188 scripts from d84392c. No map code change needed. Delivery and the real phone run still wait on D29 and D46.
-
-### D70 and D56. Keep the four. Rebar Rifle needs one fix
-
-**The sole change is in JunkRailgun.py, line 52.** Put the two return pipes at X 3.07 in `Hardware`. Leave their two gold couplings in `Accent`. At 250 studs the current pipes go away with Detail and the gold bands hang in the air. I saw it when I hid Detail in Studio. The uncut solids confirm it. At full detail all 338 touch. At distance only 107 of 109 touch the main assembly.
-
-**I tried that change on a private copy.** Both pipes turn dark steel. The gold reads clearly. The whole assembly stays together at both distances, 338 of 338 and 111 of 111. The sampled full side outline was unchanged. The local trial passed Lune at 26,598 triangles in five meshes, 13,632 triangles at distance. Please make that one change, record the verdict in the model table and go on to scatterguns. No other change to these bodies.
-
-| Question | Verdict on the four new guns |
-| --- | --- |
-| 1. Outline | Yes. All four keep the fork. The uninterrupted 2.2-high strip at the muzzle runs back 18.00, 18.34, 14.60 and 19.40 studs in grade order. |
-| 2. Machine | Yes on Girder Gun, Lamp Post and Curfew. No on Rebar Rifle until the two couplings stay on the pipes. The recoil rods and six dogs seat correctly. |
-| 3. Detail | Yes. The thick broken plate edges, straps around the cells and rivets around an inset meet the track reference. Rebar Rifle is scrappy enough. The mismatched patch lengths, odd rod ends and open truss do the work. |
-| 4. Scale | Yes. I can follow the loads from the split shoes and long beams back to the braced bearing. Keep the much heavier shoes on Girder Gun. |
-| 5. Character | Yes. Girder Gun has the twin flanges, Curfew a sight and thin fork. Lamp Post and Overwatch are close at distance. The short fork reads as a repeater on both. See below. |
-| 6. Original | Yes. I recognized an old engine, a strapped power pack, caged lamps and a sighted rifle. The reference gives the level of detail. |
-| 7. One hand | Yes against Bloodhound. My old Crawler gave itself away. The refit passed in a second shuffle. |
-
-**Before reading your key** I picked rows 1 and 3 as closest. I read the four lamps as fans. In 16 shifted samples at 1080 high, 70° view, their side outlines with Detail off overlapped by 88.45% at 250 and 87.91% at 800 on average, measured by intersection over union. I could pick them apart by the tall feed bar over four short hoods versus five vertical cans and slits. At 800 I could identify the repeater but struggled to tell the grades apart. Keep both.
-
-**Mixed line-up.** I used your kit and shuffled the five with Bloodhound and Rebar Crawler. A reviewer who saw only the two gray views grouped 1–6 and picked 7 for the uninterrupted plates and flat caps. The key put Bloodhound in 5, Crawler in 7. Their closest pair were Overwatch and Lamp Post. They counted the same small stepped hatch rims, clipped corners and louvers on Girder Gun, Curfew and Bloodhound. That is the match we wanted.
-
-**Technical check on 15f238d.** I rebuilt the five with Blender 4.5.18 and inspected the supplied views and wireframes. All fit 10 × 10 × 48. The mounts are at X −5, muzzles at Z −24. Only Glow uses Neon. The 12-sided hoses took Overwatch to 24,694. In a local Studio display the five plus my pipe trial gave 32 meshes. The vertices, normals and UVs survived readback. I forced the two detail states for inspection. This was a static check. My comparison views and exports stay local. We still need the concept sheets before the next batch.
-
-```text
-ok   parts/JunkRailgun.glb: 26640 triangles, 5 meshes
-ok   parts/MilitaryRailgun.glb: 24694 triangles, 6 meshes
-ok   parts/RiotRailgun.glb: 20066 triangles, 6 meshes
-ok   parts/SalvageRailgun.glb: 24058 triangles, 5 meshes
-ok   parts/StreetRailgun.glb: 25182 triangles, 5 meshes
-
-5 models checked, 0 over a limit or unusable.
-```
 
 ### D55. Dock31 no longer flashes on 37221aa
 
