@@ -33,7 +33,7 @@ local list: { [string]: Crate } = {
 		name = "Lockbox",
 		paid = false,
 		price = 4800,
-		odds = { [3] = 38, [4] = 31, [5] = 21, [6] = 9.5, [7] = 0.5 },
+		odds = { [3] = 38, [4] = 31, [5] = 21, [6] = 9, [7] = 1 },
 	},
 	Warden = {
 		name = "Warden Crate",
