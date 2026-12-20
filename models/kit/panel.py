@@ -9,13 +9,14 @@ from kit.kit import box
 
 
 def pad(p, place, r=3.3, deep=1.4):
-    """A collar that ends at the edge of the block, with a recess and six keys. Its height goes out of the block."""
+    """A collar that ends at the edge of the block, with a recess, six keys and a flat boss that ends
+    at the edge too, so a narrow mount doesn't float. Its height goes out of the block."""
     steps = [(-deep, r * 0.8), (-deep * 0.6, r * 0.8), (-deep * 0.5, r), (-0.55, r), (-0.45, r * 0.94), (-0.3, r * 0.94), (-0.2, r)]
-    steps += [(0, r * 0.96), (0, r * 0.72), (-0.45, r * 0.68), (-0.45, 0.2)]
+    steps += [(0, r * 0.96), (0, r * 0.72), (-0.45, r * 0.68), (-0.45, 1.85), (-0.1, 1.85), (0, 1.75)]
     p.turned("Hardware", place @ Vector((0, 0, -deep)), place @ Vector((0, 0, 0)), [((z + deep) / deep, w) for z, w in steps], 16)
     a = r * 0.15
     for i in range(6):
-        key = place @ Matrix.Rotation(math.pi * i / 3, 4, "Z") @ Matrix.Translation((r * 0.48, 0, -0.5))
+        key = place @ Matrix.Rotation(math.pi * i / 3, 4, "Z") @ Matrix.Translation((r * 0.34 + 0.92, 0, -0.5))
         p.slab("Hardware", key, [(-a, -0.3), (a, -0.3), (a, 0.3), (-a, 0.3)], 0.34, 0.08)
 
 

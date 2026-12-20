@@ -6,9 +6,9 @@ Claude made these on 2026-12-20 for D70 of the [handoff](../HANDOFF.md), from th
 
 | Part | Style | What tells it apart | Glow | Triangles | Without `Detail` |
 | --- | --- | --- | --- | --- | --- |
-| Scrap Frame, `JunkFrame` | Frame | Cast plates that don't match, with a fuse box, a vent, a pipe and a lifting hook left on | None | 20,882 | 8,472 |
-| Road Sign, `JunkPlate` | Plate | One sheet with a riveted arrow, four shot holes, a torn corner and half of a second sign | None | 3,841 | 1,547 |
-| Axle Beam, `JunkBeam` | Beam | Two truck rails with a wheel hub at the front, one nut missing, and a leaf spring at the back | None | 16,094 | 6,712 |
+| Scrap Frame, `JunkFrame` | Frame | Cast plates that don't match, with a fuse box, a vent, a pipe and a lifting hook left on | None | 21,074 | 8,664 |
+| Road Sign, `JunkPlate` | Plate | One sheet with a riveted arrow, four shot holes, a torn corner and half of a second sign | None | 3,905 | 1,611 |
+| Axle Beam, `JunkBeam` | Beam | Two truck rails with a wheel hub at the front, one nut missing, and a leaf spring at the back | None | 16,414 | 7,032 |
 
 **Checked by machine:** the build script, for the size, the meshes and loose pieces.
 
