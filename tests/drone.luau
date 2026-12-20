@@ -61,6 +61,7 @@ local Barrel = luau.load(fs.readFile("src/shared/Barrel.luau"), {
 	environment = {
 		Vector3 = Vector3,
 		CFrame = CFrame,
+		setmetatable = setmetatable,
 		require = function(module)
 			return modules[module]
 		end,
@@ -98,7 +99,7 @@ for _, elevation in { -60, -5, 0, 5, 60 } do
 		-- Its line starts at the muzzle that the model shows, and only there.
 		local clock = step / 7
 		local tip = Barrel.tip(floating, target, stands.Position, clock)
-		local middle = stands * Barrel.adrift(floating, clock)
+		local middle = stands * Barrel.adrift(floating, clock, Barrel.facing(floating, target))
 		assert((tip - middle - ray * 6).Magnitude < 1e-2, "The line doesn't start at the muzzle")
 	end
 end
@@ -115,7 +116,7 @@ assert(Barrel.tip(floating, Vector3.zero, stands.Position, 1) == stands.Position
 floating.Name = "JunkCannon"
 hasModel = true
 assert(Barrel.tip(floating, Vector3.zero, stands.Position, 1) == stands.Position, "Only a drone drifts")
-assert(Barrel.adrift(floating, 1) == Vector3.zero)
+assert(Barrel.adrift(floating, 1, CFrame.identity) == Vector3.zero)
 
 -- It holds its fire toward a part that its barrel touches, and fires past it. A mounted gun still fires straight ahead.
 local crowded: BuildRules.Build = {
@@ -162,4 +163,100 @@ local fixed = blocks[6]
 assert(Barrel.muzzle(mech, fixed, fixed.Position + fixed.CFrame.LookVector * 250), "A mounted gun is held back")
 table.remove(blocks, 5)
 assert(Barrel.muzzle(mech, pilotDrone, nose + Vector3.new(0, 0, -250)), "Nothing is in the way anymore")
+
+-- The model stays clear of the parts next to it, whichever way it faces, and never leaves its spot by more than MOST.
+local crowd: { any } = {}
+local yard: any = {
+	GetChildren = function()
+		return crowd
+	end,
+}
+local function box(id: string, at: any): any
+	local size = Parts.list[id].size
+	return {
+		Name = id,
+		CFrame = stands * at,
+		Size = Vector3.new(size[1], size[2], size[3]),
+		Parent = yard,
+		IsA = function()
+			return true
+		end,
+		GetAttribute = function(_, name: string): number
+			return if name == "Reach" then 180 else 5
+		end,
+	}
+end
+local OUTLINE = { { -6, 1.28 }, { -5, 4.85 }, { -1.25, 8.18 }, { -0.22, 8.18 }, { 5.82, 5.95 }, { 6, 0.55 } }
+-- How far the turning drone sticks out along `way`, in the space of its block, measured from points on its outline.
+local function edge(facing: any, way: any): number
+	local most = -math.huge
+	for _, corner in OUTLINE do
+		for turn = 0, 35 do
+			local angle = math.rad(turn * 10)
+			local point = facing * Vector3.new(math.cos(angle) * corner[2], corner[1], math.sin(angle) * corner[2])
+			most = math.max(most, point:Dot(way))
+		end
+	end
+	return most
+end
+local mortarHalf = Vector3.new(table.unpack(Parts.list.JunkMortar.size)) / 2
+local sides: { { way: any, half: number } } = {
+	{ way = Vector3.new(1, 0, 0), half = mortarHalf.X },
+	{ way = Vector3.new(-1, 0, 0), half = mortarHalf.X },
+	{ way = Vector3.new(0, 1, 0), half = mortarHalf.Y },
+	{ way = Vector3.new(0, -1, 0), half = mortarHalf.Y },
+	{ way = Vector3.new(0, 0, 1), half = mortarHalf.Z },
+	{ way = Vector3.new(0, 0, -1), half = mortarHalf.Z },
+}
+local clock = 0
+-- Runs `try` with the drone facing many ways, a few seconds apart.
+local function everyWay(drone: any, try: (facing: any, clock: number) -> ())
+	for pitch = -80, 80, 20 do
+		for yaw = 0, 330, 30 do
+			clock += 1.7
+			local turned = CFrame.Angles(0, math.rad(yaw), 0) * CFrame.Angles(math.rad(pitch), 0, 0)
+			local target = stands.Position + turned.LookVector * 700
+			try(Barrel.facing(drone, target), clock)
+		end
+	end
+end
+local self = box("JunkDrone", CFrame.new())
+for _, side in sides do
+	crowd = { self, box("JunkMortar", CFrame.new(side.way * (6 + side.half))) }
+	everyWay(self, function(facing, at)
+		local drift = Barrel.adrift(self, at, facing)
+		assert(drift.Magnitude <= Drift.MOST + 1e-3, "It left its spot")
+		assert(drift:Dot(side.way) + edge(facing, side.way) < 6, `It touches the part at {side.way}`)
+	end)
+	-- Two drones side by side each keep to their half.
+	local twin = box("SalvageDrone", CFrame.new(side.way * 12))
+	crowd = { self, twin }
+	everyWay(self, function(facing, at)
+		local drift, other = Barrel.adrift(self, at, facing), Barrel.adrift(twin, at, facing)
+		assert(drift:Dot(side.way) + edge(facing, side.way) < 6, "It touches the other drone")
+		assert(-other:Dot(side.way) + edge(facing, -side.way) < 6, "The other drone touches it")
+	end)
+end
+-- Boxed in on every side it stays at its spot, off by no more than its own top and bottom differ.
+crowd = { self }
+for _, side in sides do
+	table.insert(crowd, box("JunkMortar", CFrame.new(side.way * (6 + side.half))))
+end
+everyWay(self, function(facing, at)
+	assert(Barrel.adrift(self, at, facing).Magnitude < 1.5, "A drone that is boxed in moves around")
+end)
+-- In a corner it would have to lean out further than it may, so it leans out as far as it can.
+crowd = { self }
+table.insert(crowd, box("JunkMortar", CFrame.new(6 + mortarHalf.X, 0, 0)))
+table.insert(crowd, box("JunkMortar", CFrame.new(0, 0, 6 + mortarHalf.Z)))
+everyWay(self, function(facing, at)
+	local drift = Barrel.adrift(self, at, facing)
+	assert(drift.Magnitude <= Drift.MOST + 1e-3, "It left its spot")
+	assert(drift.X + edge(facing, Vector3.new(1, 0, 0)) < 6.8 and drift.Z + edge(facing, Vector3.new(0, 0, 1)) < 6.8)
+end)
+-- A part that is far enough away changes nothing.
+crowd = { self, box("JunkMortar", CFrame.new(20 + mortarHalf.X, 0, 0)) }
+clock += 5
+local freely = Vector3.new(Drift.offset(clock, 5))
+assert((Barrel.adrift(self, clock, CFrame.new()) - freely).Magnitude < 1e-4, "A distant part held it back")
 print("ok: drones float off their snap, aim all the way around and drift")

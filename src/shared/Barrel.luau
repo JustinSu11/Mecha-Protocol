@@ -124,14 +124,74 @@ local function hangs(block: BasePart): CFrame
 	return if mount then mount.CFrame else block.CFrame
 end
 
+-- A part next to a drone: the axis of the drone's block that it is on, its side there, and how far its face is from the
+-- middle of that block.
+type Wall = { axis: number, side: number, far: number }
+-- The parts next to each drone, and when they were last looked up. Parts break off and come back.
+local walls: { [BasePart]: { at: number, list: { Wall } } } = {}
+setmetatable(walls, { __mode = "k" })
+local LOOK_EVERY = 1
+-- The room that is left to a part, in studs.
+local CLEAR = 0.04
+
+-- All blocks of a mech are turned by quarter turns, so one flat face always separates two of them.
+local function wallsOf(block: BasePart, clock: number): { Wall }
+	local known = walls[block]
+	if known and math.abs(clock - known.at) < LOOK_EVERY then
+		return known.list
+	end
+	local list: { Wall } = {}
+	local mech = block.Parent
+	for _, other in if mech then mech:GetChildren() else {} do
+		local part = Parts.list[other.Name]
+		if not part or other == block or not other:IsA("BasePart") then
+			continue
+		end
+		local at = block.CFrame:ToObjectSpace(other.CFrame)
+		local middle, size = at.Position, other.Size / 2
+		local right, up, back = at.RightVector * size.X, at.UpVector * size.Y, at.LookVector * size.Z
+		local places = { middle.X, middle.Y, middle.Z }
+		local halves = {
+			math.abs(right.X) + math.abs(up.X) + math.abs(back.X),
+			math.abs(right.Y) + math.abs(up.Y) + math.abs(back.Y),
+			math.abs(right.Z) + math.abs(up.Z) + math.abs(back.Z),
+		}
+		local best: Wall = { axis = 1, side = 1, far = -math.huge }
+		for axis, place in places do
+			-- Two drones share the room between them.
+			local far = if part.gap then math.abs(place) / 2 else math.abs(place) - halves[axis]
+			if far > best.far then
+				best = { axis = axis, side = if place < 0 then -1 else 1, far = far }
+			end
+		end
+		table.insert(list, best)
+	end
+	walls[block] = { at = clock, list = list }
+	return list
+end
+
 -- How far the model of a drone is from its block at `clock` seconds, in the space of its block. Nothing for other parts.
-function Barrel.adrift(block: BasePart, clock: number): Vector3
+-- `facing` is how the model is turned. It keeps clear of the parts next to it.
+function Barrel.adrift(block: BasePart, clock: number, facing: CFrame): Vector3
 	local part = Parts.list[block.Name]
 	if not (part and part.gap) then
 		return Vector3.zero
 	end
 	local index = block:GetAttribute("Index")
-	return Vector3.new(Drift.offset(clock, if typeof(index) == "number" then index else 0))
+	local drift = { Drift.offset(clock, if typeof(index) == "number" then index else 0) }
+	local up = facing.UpVector
+	local upright = { up.X, up.Y, up.Z }
+	local lows, highs = { -math.huge, -math.huge, -math.huge }, { math.huge, math.huge, math.huge }
+	for _, wall in wallsOf(block, clock) do
+		local axis = wall.axis
+		local room = wall.far - CLEAR - Drift.reach(upright[axis] * wall.side)
+		if wall.side > 0 then
+			highs[axis] = math.min(highs[axis], room)
+		else
+			lows[axis] = math.max(lows[axis], -room)
+		end
+	end
+	return Vector3.new(Drift.fit(drift, lows, highs))
 end
 
 -- Where the line of a shot starts: at the muzzle that players see. The model of a drone drifts, but its block doesn't.
@@ -140,8 +200,8 @@ function Barrel.tip(block: BasePart, target: Vector3, from: Vector3, clock: numb
 	if not (part and part.gap and block:FindFirstChild("SkinJoint")) then
 		return from
 	end
-	local muzzle = Barrel.facing(block, target).LookVector * block.Size.Z / 2
-	return hangs(block) * (muzzle + Barrel.adrift(block, clock))
+	local facing = Barrel.facing(block, target)
+	return hangs(block) * (facing.LookVector * block.Size.Z / 2 + Barrel.adrift(block, clock, facing))
 end
 
 -- Where a mortar's shell comes out when it is fired at `target`. Nothing for other guns, and for a mortar that has no

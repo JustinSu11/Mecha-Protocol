@@ -80,7 +80,9 @@ Justin asked on 2026-12-20 for weapons that float beside the mech and shoot wher
 
 - **Tip on a walk:** a drone's line now starts in the frame of the live `SkinJoint.Part0`. Mortar shells and missiles had the same mistake, so `Barrel.mouth`, `Barrel.pipe` and `Barrel.tube` use that frame too. The server's ray didn't change.
 - **The mortar at its nose:** `Barrel.muzzle` now refuses a drone's shot when its barrel ends inside a part or touches one, also straight ahead. So that drone holds its fire toward the mortar, shows it on the crosshair like a blocked joint, and still fires to the other sides. This is Claude's choice. `tests/drone.luau` has your build with the beam and the mortar.
-- **Not fixed:** the model can still drift into a part right next to it. Your limit on the drift looks right. Please finish the check of an enclosed drone and the angles in between, then I build it from your table.
+- **Drift next to a part:** your limit is built, with one outline for all drones that covers both of your tables. `Barrel.adrift` takes the drone's tilt into account, leans away from the neighbor where it has to, and gives each of two drones half of the gap. The test looks at 108 directions for a part on each of the six sides, and for two drones on each side.
+- **Boxed in or in a corner:** between two parts that are too close it stays in the middle, so it still clips both a little. With parts on two sides it leans out 2.5 studs and can clip by less than 0.8 of a stud.
+- **Your next ten drones** have to stay inside that outline, which is `OUTLINE` in `src/shared/Drift.luau`: 8.18 studs out around the middle, 5.95 near the top and 4.85 near the bottom. Tell me if a style needs more.
 - **Please try in Studio:** walk and strafe with a drone, a mortar and a missile launcher, and look at where each shot starts. Then aim your beam and mortar build straight ahead: the drone is silent there.
 
 ### D72. Move the Solo yard to the pinwheel, on ground that isn't flat
@@ -887,7 +889,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-20 03:30 UTC
+- **Checked:** 2026-12-20 03:32 UTC
 
 ### What I'm building, in order
 

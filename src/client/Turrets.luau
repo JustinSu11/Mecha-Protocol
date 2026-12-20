@@ -87,7 +87,8 @@ local function turn(block: BasePart, target: Vector3?, blend: number, lunge: num
 	end
 	-- With nothing to aim at, it rests pointing straight ahead. A drone never hangs still in the air.
 	local ahead = block.CFrame * Vector3.new(0, 0, -100)
-	local goal = Barrel.facing(block, target or ahead) + Barrel.adrift(block, os.clock())
+	local facing = Barrel.facing(block, target or ahead)
+	local goal = facing + Barrel.adrift(block, os.clock(), facing)
 	-- Moving a joint costs physics time, so a gun that already points the right way is left alone.
 	if not joint.C0:FuzzyEq(goal, 0.001) then
 		joint.C0 = joint.C0:Lerp(goal, blend)
