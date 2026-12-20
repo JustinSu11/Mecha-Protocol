@@ -95,6 +95,24 @@ for _, layer in Vfx.effects.Emp.layers do
 		assert(isTimed, "The shell of an EMP and its ring arrive together")
 	end
 end
+-- A blink reads as a tear of energy: its line glows violet around the core, and its soot is only a short, thin tail
+-- that is gone before the violet is. On 2026-12-20 two wide brown discs stayed after the violet was gone.
+for _, name in { "BlinkOut", "BlinkIn" } do
+	local byNumber: { [number]: Vfx.Layer } = {}
+	for _, layer in Vfx.effects[name].layers do
+		byNumber[layer.layer] = layer
+	end
+	local body, soot, tail = byNumber[2], byNumber[3], byNumber[7]
+	assert(ends(soot) <= ends(body), `{name}: its soot outlasts the violet`)
+	assert(soot.to <= body.from + body.to, `{name}: its soot is wider than the violet`)
+	assert(tail.to <= soot.to * 1.5 and tail.lasts <= 1, `{name}: its tail is a cloud, not a thin tail`)
+end
+for _, layer in Vfx.effects.BlinkOut.layers do
+	if layer.kind == "Line" then
+		assert(layer.halo and apart(layer.halo, layer.color) > 100, "The line of a blink has no violet glow around it")
+	end
+end
+
 local guns = 0
 for id, part in Parts.list do
 	local gun, ability = part.gun, part.ability

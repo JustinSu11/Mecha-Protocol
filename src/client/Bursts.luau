@@ -11,6 +11,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Bubble = require(Shared:WaitForChild("Bubble"))
 local Vfx = require(Shared:WaitForChild("Vfx"))
+local Round = require(script.Parent:WaitForChild("Round"))
 
 local Bursts = {}
 
@@ -28,6 +29,8 @@ local RING_LINE = 10
 local FLOOR_REACH, MOST_DEBRIS = 400, 12
 -- How much of its plane the circle fills.
 local RING_FILLS = 0.9
+-- The glow around a line: how many times wider and longer it is than the core, and how clear it starts.
+local HALO_WIDE, HALO_STAYS, HALO_CLEAR = 4, 2, 0.35
 local LINEAR = Enum.EasingStyle.Linear
 local PICTURES: { [string]: string } = {
 	Smoke = "rbxasset://textures/particles/smoke_main.dds",
@@ -67,6 +70,10 @@ local function ball(layer: Vfx.Layer, at: CFrame, scale: number)
 	part.Size = Vector3.one * layer.from * scale
 	part.CFrame = at
 	part.Parent = workspace
+	-- A see-through shell and a dull dark copy grow big enough for their flat faces to show at the edge.
+	if layer.look then
+		Round.keep(part, if layer.look == "Smoke" then "Solid" else "Shell")
+	end
 	-- Fast at first, like a blast.
 	TweenService:Create(part, TweenInfo.new(layer.lasts, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 		Size = Vector3.one * layer.to * scale,
@@ -136,27 +143,64 @@ local function ring(layer: Vfx.Layer, at: CFrame, effectScale: number, dome: num
 	Debris:AddItem(part, layer.lasts)
 end
 
--- A bright line from the effect to `to` that thins out, over a dark one that stays a little wider.
+-- Two flat strips that face the camera, from the middle of a line to each of its ends, as wide as `width` in the middle
+-- and pointed at the ends.
+local function strips(from: Attachment, middle: Attachment, to: Attachment, color: Color3, glows: boolean): { Beam }
+	local made = {}
+	for _, finish in { from, to } do
+		local strip = Instance.new("Beam")
+		strip.Attachment0 = middle
+		strip.Attachment1 = finish
+		strip.FaceCamera = true
+		strip.Segments = 1
+		strip.Color = ColorSequence.new(color)
+		strip.LightInfluence = 0
+		-- The core adds its light to what is behind it. The glow around it keeps its color, also against the sky.
+		strip.LightEmission = if glows then 1 else 0
+		strip.Width1 = 0
+		strip.Parent = middle
+		table.insert(made, strip)
+	end
+	return made
+end
+
+-- A line from the effect to `to`, like a tear: a bright core that is widest in its middle and pointed at both ends,
+-- inside a wider glow of `halo` that stays twice as long. Both thin out and fade.
 local function line(layer: Vfx.Layer, from: Vector3, to: Vector3, scale: number)
-	local length = (to - from).Magnitude
-	if length < 0.05 then
+	if (to - from).Magnitude < 0.05 then
 		return
 	end
-	local at = CFrame.lookAt(from:Lerp(to, 0.5), to)
-	for _, isDark in { true, false } do
-		local part = plain("EffectLine")
-		part.Material = if isDark then Enum.Material.SmoothPlastic else Enum.Material.Neon
-		part.Color = if isDark then Color3.fromRGB(28, 25, 23) else colorOf(layer)
-		part.Transparency = if isDark then 0.6 else 0
-		local wide = if isDark then 1.6 else 1
-		part.Size = Vector3.new(layer.from * scale * wide, layer.from * scale * wide, length)
-		part.CFrame = at
-		part.Parent = workspace
-		TweenService:Create(part, TweenInfo.new(layer.lasts, LINEAR), {
-			Size = Vector3.new(layer.to * scale * wide, layer.to * scale * wide, length),
-			Transparency = 1,
-		}):Play()
-		Debris:AddItem(part, layer.lasts)
+	local spots = {}
+	for _, position in { from, from:Lerp(to, 0.5), to } do
+		local spot = Instance.new("Attachment")
+		spot.Name = "EffectLine"
+		-- The terrain sits at the middle of the world, so this is where the spot is in the world too.
+		spot.Position = position
+		spot.Parent = workspace.Terrain
+		table.insert(spots, spot)
+	end
+	local core = strips(spots[1], spots[2], spots[3], colorOf(layer), true)
+	local glow = layer.halo or layer.color
+	local halo = strips(spots[1], spots[2], spots[3], Color3.fromRGB(glow[1], glow[2], glow[3]), false)
+	local stays = layer.lasts * HALO_STAYS
+	local start = os.clock()
+	local age = 0
+	repeat
+		age = (os.clock() - start) / stays
+		local coreAge = math.min(age * HALO_STAYS, 1)
+		local width = (layer.from + (layer.to - layer.from) * coreAge) * scale
+		for _, strip in core do
+			strip.Width0 = width
+			strip.Transparency = NumberSequence.new(coreAge ^ 2)
+		end
+		for _, strip in halo do
+			strip.Width0 = layer.from * scale * HALO_WIDE * (1 - 0.5 * math.min(age, 1))
+			strip.Transparency = NumberSequence.new(HALO_CLEAR + (1 - HALO_CLEAR) * math.min(age, 1))
+		end
+		RunService.PreRender:Wait()
+	until age >= 1
+	for _, spot in spots do
+		spot:Destroy()
 	end
 end
 

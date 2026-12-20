@@ -7,6 +7,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Barrel = require(Shared:WaitForChild("Barrel"))
 local Bubble = require(Shared:WaitForChild("Bubble"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local Round = require(script.Parent:WaitForChild("Round"))
 
 local Shields = {}
 
@@ -72,6 +73,7 @@ local function watch(mech: Instance)
 		joint.Parent = made
 		-- Outside the mech, so its outline keeps the mech's own shape.
 		made.Parent = workspace
+		Round.keep(made, "Shell")
 		bubble = made
 		shapes[mech] = { root = root, offset = root.CFrame:ToObjectSpace(box), width = made.Size.X, brokeAt = nil }
 	end
