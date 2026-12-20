@@ -192,6 +192,12 @@ local yard: any = {
 		return crowd
 	end,
 }
+local showing: number? = nil
+local shownSkin: any = {
+	GetAttribute = function(): number?
+		return showing
+	end,
+}
 local function box(id: string, at: any): any
 	local size = Parts.list[id].size
 	return {
@@ -204,6 +210,10 @@ local function box(id: string, at: any): any
 		end,
 		GetAttribute = function(_, name: string): number
 			return if name == "Reach" then 180 else 5
+		end,
+		-- The model of a drone, with the size it shows on this device.
+		FindFirstChild = function(_, name: string): any
+			return if name == "Skin" and id == "JunkDrone" then shownSkin else nil
 		end,
 	}
 end
@@ -342,6 +352,38 @@ everyWay(self, function(facing, moment)
 	strays = math.max(strays, math.abs(drift.X), math.abs(drift.Y))
 end)
 assert(strays > 1, "A drone between two mortars doesn't float any more")
+-- When one of the two breaks off, the drone grows back and leans away from the other one step by step, without a jump.
+-- The other mortar is at Z 16, so its armor turns up to 5 studs from the middle of the drone's block.
+local kept = box("JunkMortar", CFrame.new(0, 0, 16))
+crowd = { self, kept, box("JunkMortar", CFrame.new(0, 0, -16)) }
+clock += 5
+local small = Barrel.size(self, clock)
+local facing = Barrel.facing(self, stands * Vector3.new(0, 0, -700))
+local pose = Barrel.cleared(self, clock, facing + Barrel.adrift(self, clock, facing))
+showing = small
+crowd = { self, kept }
+clock += 5
+local grown = Barrel.size(self, clock)
+assert(grown > small + 0.2, `A drone next to one mortar is {grown} big, between two {small}`)
+local FRAME, MOST_STEP = 1 / 60, 0.6
+local steps = 0
+for _ = 1, 240 do
+	clock += FRAME
+	local shown = Barrel.grow(showing or 1, grown, FRAME)
+	assert(shown >= (showing or 1) and shown - (showing or 1) < 0.05, "It grows back in one jump")
+	showing = if shown < 1 then shown else nil
+	local goal = facing + Barrel.adrift(self, clock, facing)
+	local next = Barrel.cleared(self, clock, pose:Lerp(goal, 1 - math.exp(-12 * FRAME)))
+	steps = math.max(steps, (next.Position - pose.Position).Magnitude)
+	pose = next
+	local out = pose.Position:Dot(Vector3.new(0, 0, 1)) + edge(pose - pose.Position, Vector3.new(0, 0, 1)) * shown
+	assert(out < 5, `A drone that grows back touches the other mortar: {out}`)
+end
+assert(steps < MOST_STEP, `A drone jumped {steps} studs in one frame when a mortar beside it broke off`)
+assert(showing == grown, `It didn't finish growing back: {showing}`)
+showing = nil
+-- It shrinks at once when a part comes back, so it never touches one.
+assert(Barrel.grow(1, 0.5, FRAME) == 0.5)
 -- Between a mortar and a part that doesn't turn.
 local frame: Side = { way = Vector3.new(-1, 0, 0), half = 10, id = "JunkFrame" }
 local mixed, mixedSpare = isSqueezed({ sides[1], frame }, { 0, 0 })
