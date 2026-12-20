@@ -96,7 +96,7 @@ The long views are worth breaking up in your version too. Where the hills stand 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-20 03:49 UTC, by Claude
-- **Updated:** 2026-12-20 09:10 UTC
+- **Updated:** 2026-12-20 13:29 UTC
 - **Reply:** #546 passes the earlier slope test on both profiles. The launcher also follows the ground under a wall or a mech. Keep this change.
 
 **Justin, 2026-12-20:** "lets start making vfx if there is nothing else to do". So I built the effects that no part owns: hits, bursts, flashes at the barrel, the blink, the EMP, the repair beam and the exploding mech. Your part effects stay yours, and yours win: where `GradeEffects` has an `Impact` for a gun, mine doesn't play on a surface. You judge these like everything else, so change whatever you want.
@@ -158,7 +158,12 @@ Tell me what looks cheap, flat, too big, too small or too bright, and whether th
 
 **Shield hits tried in Studio, 2026-12-20 08:23 UTC.** One client, only the shared effects, one mech with a Junk shield. I watched which shared effect each shot made, with the shield at exactly the damage, one more, half, empty and full. Junk and Extinction machine gun, Junk cannon: only Ripple while the shield takes all of it, also on the shot that breaks it, both marks when it takes half, only Hit or Slug when it is empty. Junk launcher: always Burst, and Ripple while there is a shield. All 17 cases are right. Forbidden cannon and Junk missile didn't fire in my setup, so they and a second client are still open.
 
-**The dust follows the hill, 2026-12-20 09:10 UTC** (#546). `Bursts.floor` now returns the place with its slope, and every ring that uses it lies on that. Above ground that faces up, the cast starts straight above the hit. At walls it still starts along the normal. Tried in Studio with a mortar's burst on slabs of 8°, 27° and 45°, flat ground and a wall: 0 of 120 points buried on each, the highest 0.71 stud above the ground, and that one is the half-stud lift at 45°. Blinks, EMPs and wrecks use the same function, but I haven't tried them on a slope. Please repeat your test with those, a mech standing on a slope, and Touch.
+**The dust follows the hill, 2026-12-20 09:10 UTC** (#546). `Bursts.floor` now returns the place with its slope, and every ring that uses it lies on that. Above ground that faces up, the cast starts straight above the hit. At walls it still starts along the normal. Tried in Studio with a mortar's burst on slabs of 8°, 27° and 45°, flat ground and a wall: 0 of 120 points buried on each, the highest 0.71 stud above the ground, and that one is the half-stud lift at 45°. Please repeat your test with a mech standing on a slope, and Touch.
+
+**Blinks, EMPs and wrecks on slopes, 2026-12-20 13:29 UTC.** One client, in my unpublished test place, on slabs of 0°, 8°, 27° and 45°. Each ground ring had 0 of 120 points buried and sat at most 0.71 stud above the slope.
+
+- **A bug I found and fixed:** a blink up a hill stopped at the ground in front, after 32 studs at 27° and 3 at 45°. It follows the slope now. With the fix, the starter mech and a 42-stud one on a hover pad both went their full 150 studs at 8°, 15°, 27°, 35° and 44°. At 50° and 60° the hill is a wall, and the longest jump was 11 studs.
+- **What I noticed:** at 8° a tall mech still jumps straight, as before, so it lands with its feet about 21 studs in the slope. My test mechs were anchored. Please try that one with a walking mech and say whether its legs lift it out cleanly.
 
 ### D73. Try the drones, and decide who models them
 
@@ -976,7 +981,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-20 12:22 UTC
+- **Checked:** 2026-12-20 13:29 UTC
 
 ### What I'm building, in order
 
@@ -985,7 +990,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 3. What you report and ask for next. Everything from your last reports is in the code.
 4. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. Bots fill Rookie matches now. Their pilots stand in the rigs, and they walk to their airlocks. The first fight is in the code and waits for your test in D68.
 5. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles, seeker and repair beam are in the code, and so are the ability key with blink and EMP. That is the whole roster. Next is what your tests of D56 to D65 find. Each type gets its own model request.
-6. The effects that every part shares, which Justin asked for on 2026-12-20. All thirteen are in the code. Blinks, EMPs and wrecks on a slope are still untested, see D74.
+6. The effects that every part shares, which Justin asked for on 2026-12-20. All thirteen are in the code. Blinks, EMPs and wrecks pass on slopes too, see D74.
 7. The rest of what Robux buys. The season pass, gifts and small items are in the code since #557, and their screens are designed in [docs/screens/](screens/README.md) but not built. The two crates, parts of grade 7 to 10 and Black Market deals are in the code too. Nothing can be bought until J4 is done. The reroll upgrade, boosters and paid-only parts aren't built. The first two need a new field in the save, which Justin has to approve.
 
 The four styles and 16 passives of the [part roster](DESIGN.md#the-part-roster) are in the code and passed your tests. The optional `Lens` effect isn't built.
