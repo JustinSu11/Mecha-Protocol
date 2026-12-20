@@ -524,8 +524,10 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 		if math.abs(way) > BACKWARD then
 			way -= math.sign(way) * math.pi
 		end
-		-- The feet turn slowly, but the wheels roll the other way as soon as the mech does.
-		local isBack = math.abs(math.atan2(-drive.X, -drive.Z)) > BACKWARD
+		-- The feet turn slowly, but the wheels roll the other way as soon as the mech does. On other devices its speed can
+		-- arrive before or after its place, so the wheels go by the way it really went here.
+		local went = if gone.Magnitude > 1e-3 then gone else drive
+		local isBack = math.abs(math.atan2(-went.X, -went.Z)) > BACKWARD
 		pace.skated += if isBack then -gone.Magnitude else gone.Magnitude
 		yaw = math.clamp(way, -MOST_YAW, MOST_YAW) * push
 	end

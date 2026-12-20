@@ -630,6 +630,11 @@ The last new movement type from Justin's breakdown is in the code: 12 parts with
 - **Order:** after D47 and D50. Make `JunkSkateLeg` first, and put it into `PartModels` before or together with the sync that brings this code. Until then it shows as a plain blue block.
 - **It works when** a mech with two of them walks, then switches with F to skating and back in Studio. While it skates it should glide without stomps, push off to the side with each leg in turn, and keep its wheels on the ground. Forward, backward and sideways, the wheels should roll the right way. On a phone, the Skate button should sit under Fire. Tell me what looks or feels wrong.
 
+**Skates and the camera, 2026-12-20 07:24 UTC.** In the code, not seen in Studio.
+
+- **Rolling backward:** on other players' mechs, the direction of the wheels comes from the same movement as their distance now. Steering and the pilot's own skates are as they were. The Lune test steps a mech back while its speed reads forward, and the wheels follow.
+- **The camera error from the same report:** the zoom never goes past 320 studs, and no look for walls is longer than 1,000. For a very fast mech it only looks for walls that far ahead, which is shorter than your split into segments but simpler.
+
 ### D50. Make the reverse-joint and quadruped legs
 
 - **Owner:** Danny's agent
@@ -842,7 +847,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-20 07:22 UTC
+- **Checked:** 2026-12-20 07:24 UTC
 
 ### What I'm building, in order
 

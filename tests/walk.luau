@@ -851,6 +851,16 @@ for _, who in { "1", "2" } do
 		local off = apart(rolledBy(holds[1]), (from - body.Position.Z) / 4)
 		assert(off < 0.02, `The skates of player {who} are {off} radians off after {frame} frames`)
 	end
+	-- The place and the speed of another player's mech arrive apart, so it can step back while it reads as going ahead.
+	if who == "2" then
+		jumps = { -0.5 }
+		for _ = 1, 10 do
+			run(skater, body, skateLegs, FRAME, Vector3.new(0, 0, -60), 0)
+			local off = apart(rolledBy(holds[1]), (from - body.Position.Z) / 4)
+			assert(off < 0.02, `The skates roll against the way they go, {off} radians off`)
+		end
+		jumps = { 1 }
+	end
 end
 skating = false
 pilot = "1"
