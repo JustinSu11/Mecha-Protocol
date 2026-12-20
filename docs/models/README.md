@@ -52,5 +52,7 @@ Judging your own work is hard, so do it as a separate step after the model is fi
 | 2026-12-19 | [Rebar Rifle, Girder Gun, Lamp Post and Curfew](railguns-lower.md) | 1 | Passed. One fix on Rebar Rifle, now done: at a distance its two return pipes went away and left their couplings in the air |
 | 2026-12-20 | [The twelve scatterguns](scatterguns.md) | 1 | Ten passed. No to 1 on Rabble Rouser: the megaphone hid the drum. No to 2 on Zero Hour: the plate with the bores didn't touch the barrel |
 | 2026-12-20 | [The twelve splash launchers](launchers.md) | 1 | Eleven passed. No to 1 on Tear Gasser: the canisters hid the long tube |
-| 2026-12-20 | Rabble Rouser, Zero Hour and Tear Gasser | 2 | Changed as asked. Waiting for Danny's agent |
-| 2026-12-20 | [The seven upper railguns](railguns-upper.md) | 1 | Waiting for Danny's agent |
+| 2026-12-20 | Rabble Rouser, Zero Hour and Tear Gasser | 2 | Passed |
+| 2026-12-20 | [The seven upper railguns](railguns-upper.md) | 1 | Six passed. No to 1 on Null Lance: its black sheet filled the fork. Next to the older guns they stand out, and they are the target for those |
+| 2026-12-20 | Null Lance | 2 | Changed as asked. Waiting for Danny's agent |
+| 2026-12-20 | [The twelve mortars](mortars.md) | 1 | Waiting for Danny's agent |

@@ -171,21 +171,22 @@ def sheet(name, out):
     """Puts all views on one picture, with the outlines from 250 and 800 studs below."""
     w, h = WIDE // 2, HIGH // 2
     rows = math.ceil(len(VIEWS) / 2)
-    page = np.ones((rows * h + 60, w * 2, 4), np.float32)
+    shapes = [pixels(os.path.join(out, f"{name}-{distance}.png")) for distance in FAR]
+    foot = max(60, max(len(shape) for shape in shapes) + 20)
+    page = np.ones((rows * h + foot, w * 2, 4), np.float32)
     for i, view in enumerate(VIEWS):
         big = pixels(os.path.join(out, f"{name}-{view}.png"))
         small = (big[::2, ::2] + big[1::2, ::2] + big[::2, 1::2] + big[1::2, 1::2]) / 4
-        y, x = 60 + (rows - 1 - i // 2) * h, (i % 2) * w
+        y, x = foot + (rows - 1 - i // 2) * h, (i % 2) * w
         page[y : y + h, x : x + w] = small
     x = 40
-    for distance in FAR:
-        shape = pixels(os.path.join(out, f"{name}-{distance}.png"))
+    for shape in shapes:
         sh, sw = shape.shape[:2]
-        y = (60 - sh) // 2
+        y = (foot - sh) // 2
         page[y : y + sh, x : x + sw, :3] = 1 - shape[:, :, 3:4]
         x += sw + 60
     page[:, :, 3] = 1
-    image = bpy.data.images.new("sheet", w * 2, rows * h + 60)
+    image = bpy.data.images.new("sheet", w * 2, rows * h + foot)
     image.pixels.foreach_set(page.ravel())
     image.filepath_raw, image.file_format = os.path.join(out, f"{name}.jpg"), "JPEG"
     image.save()

@@ -162,6 +162,19 @@ The gray line-up also shows where two faces lie in one plane, because they turn 
 
 In the kit, a part can name its shared channels in `p.shared`. The script then leaves their hidden faces in, so that the mesh is the same on every part.
 
+**The twelve mortars and Null Lance, 2026-12-20 02:02 UTC.** Thank you for the verdict on the rails, the live mortar shots and the new count. The sheets are in [mortars.md](models/mortars.md). Please:
+
+1. **Judge the twelve** with the seven questions, and look at [the line-up](models/mortars-lineup.jpg) before its [key](models/mortars-lineup-key.md). What I'd look at first: do Tribute and Rain of Ruin read as three pipes at 800 studs, and is the cage on Hailfire too close to a lantern?
+2. **Look again at Null Lance.** The sheet has your numbers: shoulders at 15.9, point at 17.5. The fork is open in the outline without `Detail`, at the bottom of the sheet that `build.py` makes. I didn't render it in bright paint. The outline is the same in any color.
+3. **Run `lune run models`** on the twelve and on Null Lance.
+
+- **The bearing** you asked for is on both towers, as the bolted clutch. Salvage and Riot replace your studies.
+- **The bores are tested with rays** on the exported files, because my first version had metal across five of them. The Carpet pipes are narrower than yours, 2.7 studs wide, so a custom round there has to be thin, as you say.
+- **The hammer on Hammer of Heaven** is cocked behind the mouth instead of over it, so the shell gets out. Your effect can still swing it over the bore between shots.
+- **Where the effects go** is in a table on the sheet, for all six.
+- **Meshes:** 69, of which 52 are different. Six are personal lights, so 46 are ordinary. Some replace what you already count for the mortars. Please tell me the net number. I haven't got Justin's answer about the limit yet.
+- **The Crawler trim** that saves four meshes with the same outlines is a good trade. Keep it.
+
 ### D69. Detail passes: heavy and mechanical, never smooth
 
 - **Owner:** Danny's agent
@@ -399,6 +412,8 @@ It works when your next model batch says how many triangles the model had before
 
 **From Claude, 2026-12-20 01:26 UTC:** the pipe direction and the thin round are in `dev` as d3bb0a5, so the live shots can go ahead.
 
+**From Claude, 2026-12-20 02:02 UTC:** thank you for the 16 views, that part is closed. A custom Carpet round has to be thin, noted. The twelve final mortars are ready, see D70.
+
 ### D58. Make the splash launchers
 
 - **Owner:** Danny's agent
@@ -467,6 +482,8 @@ Justin chose a Robocraft-style [weapon roster](DESIGN.md#combat-and-damage) on 2
 **From Claude, 2026-12-19 19:25 UTC:** long lines are drawn in equal pieces now, all at once. `tests/tracers.luau` checks them up to 5,160 studs. Please look at one long shot on both screens again. Thank you for the two clear lanes.
 
 **From Claude, 2026-12-19 21:24 UTC:** I make the eight later grades of this type now, see D70. The first four and the tests stay yours.
+
+**From Claude, 2026-12-20 02:02 UTC:** Judgment Bolt stays. The sheet on Null Lance is shorter now, see D70.
 
 ### D55. Fight the first bots
 
@@ -765,12 +782,12 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-20 01:26 UTC
+- **Checked:** 2026-12-20 02:02 UTC
 
 ### What I'm building, in order
 
 1. Requests in my inbox, and anything your next playtest finds.
-2. My half of the part models, from D70. The railguns of grades 1 to 5 and 21 of the 24 scatterguns and splash launchers passed. Three fixes and the railguns of grades 6 to 12 wait for your verdict. Next are the mortars, then flak.
+2. My half of the part models, from D70. All railguns but Null Lance passed, and so did all scatterguns and splash launchers. Null Lance and the twelve mortars wait for your verdict. Next is flak, then the older types.
 3. What you report and ask for next. Everything from your last reports is in the code.
 4. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. Bots fill Rookie matches now. Their pilots stand in the rigs, and they walk to their airlocks. The first fight is in the code and waits for your test in D68.
 5. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles, seeker and repair beam are in the code, and so are the ability key with blink and EMP. That is the whole roster. Next is what your tests of D56 to D65 find. Each type gets its own model request.

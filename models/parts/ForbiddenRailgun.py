@@ -15,7 +15,7 @@ def build():
     base(p, "Railgun", [(-5.6, 2.0), (-4.8, -3.8), (-0.6, -4.9), (4.4, -4.6), (5.8, -0.8), (4.6, 4.6), (-1.8, 4.9)], shard)
 
     # The strip of nothing: a black sheet in the gap, and a thin edge of light along each rail.
-    p.slab("Primary", right(-0.12), [(4.6, -1.2), (21.0, -1.2), (22.6, 0), (21.0, 1.2), (4.6, 1.2)], 0.24, 0.05, both=True)
+    p.slab("Primary", right(-0.12), [(4.6, -1.2), (15.9, -1.2), (17.5, 0), (15.9, 1.2), (4.6, 1.2)], 0.24, 0.05, both=True)
     for s in (1, -1):
         for x in (-1, 1):
             edge = [(x * 0.95, 5.6, 1.18 * s), (x * 0.95, 14.0, 1.18 * s), (x * 0.9, 22.0, 1.18 * s), (x * 0.5, 23.2, 1.2 * s)]
