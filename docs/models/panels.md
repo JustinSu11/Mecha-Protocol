@@ -30,7 +30,7 @@ Claude made these on 2026-12-20 for D70 of the [handoff](../HANDOFF.md), from th
 | Gun Carriage, `MilitaryBeam` | Beam | A plain girder with pressed holes, a tool box and a shovel | A lamp behind bars | 9,221 | 5,621 |
 | Bridge Girder, `SiegeBeam` | Reinforced | Two girders with crossed straps and gussets | Two lights behind bars | 9,934 | 6,834 |
 | Pillar of Heaven, `GodBeam` | Reinforced | Two fluted marble pillars side by side | Light in the grooves | 15,926 | 15,926 |
-| Broken Axis, `ForbiddenBeam` | Beam | A slate girder snapped in the middle, with claws at the break | Three compass rings and six needles between the halves | 9,138 | 9,138 |
+| Broken Axis, `ForbiddenBeam` | Beam | A slate girder snapped in the middle, with claws at the break | Three compass rings and six needles between the halves | 9,242 | 9,242 |
 
 **Where the personal effects go**, in studs from the pivot (right, up, front):
 

@@ -29,10 +29,10 @@ def build():
             cover = [(x - 5.4, -2.0), (x - 4.4, -2.8), (x + 4.6, -2.8), (x + 5.6, -1.6), (x + 5.6, 1.6), (x + 4.6, 2.8), (x - 4.4, 2.8), (x - 5.4, 2.0)]
             p.slab("Primary", twist @ on(face, 4.6), p.chipped(cover, 2), 0.7, 0.25)
             p.band("Accent", twist @ face, [(v.x, v.y) for v in inset(cover, 0.5)], 0, 0.3, 5.2, 0.15)
-            # Claws reach for the other half.
+            # Claws reach for the other half. They come out from under the cover, so no cut end shows.
             for y in (2.6, 0.2, -2.6):
-                q = [(s * flip * 7.6, y, 4.8), (s * flip * 5.4, y * 1.05, 5.5), (s * flip * 3.2, y * 0.9, 5.2), (s * flip * 2.0, y * 0.7, 4.3)]
-                p.horn("Accent", [twist @ face @ Vector(v) for v in q], [0.42, 0.42, 0.28, 0.05], 8, 0.8)
+                q = [(s * flip * 8.9, y * 0.82, 4.7), (s * flip * 7.4, y * 0.94, 4.85), (s * flip * 5.4, y * 1.05, 5.5), (s * flip * 3.2, y * 0.9, 5.2), (s * flip * 2.0, y * 0.7, 4.3)]
+                p.horn("Accent", [twist @ face @ Vector(v) for v in q], [0.42, 0.42, 0.42, 0.28, 0.05], 8, 0.8)
         for face in (TOP, BOTTOM):
             for x in (7.6, 18.0) if face is BOTTOM else (7.6, 12.8, 18.0):
                 p.slab("Primary", twist @ on(face, 1.9, 0, s * x), [(-1.1, -3.9), (1.1, -3.9), (1.1, 3.9), (-1.1, 3.9)], 1.3, 0.25, both=True)
