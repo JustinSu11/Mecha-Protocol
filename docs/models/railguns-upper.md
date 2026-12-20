@@ -14,7 +14,7 @@ Claude made these on 2026-12-20 for D56 and D70 of the [handoff](../HANDOFF.md),
 | Stormline, `CataclysmRailgun` | Long rail | Cracked plates, insulators, and a bolt that stays between the rails | The bolt, white. It forks near the muzzle | 26,029 | 15,823 |
 | Last Light, `ExtinctionRailgun` | Heavy rail | Rails like jaws with four tusks, and ribs over the breech | A low sun, half sunk into the breech, orange | 22,057 | 16,503 |
 | Judgment Bolt, `GodRailgun` | Repeater | Capacitors behind columns, gold blades, and a scale on each side | Both pans of the scales, gold | 27,780 | 19,090 |
-| Null Lance, `ForbiddenRailgun` | Plain | Slate blades of different lengths, and a black sheet between the rails | A violet edge along each rail | 18,712 | 9,352 |
+| Null Lance, `ForbiddenRailgun` | Plain | Slate blades of different lengths, and a black sheet in the rear of the gap | A violet edge along each rail | 18,758 | 9,404 |
 
 Checked by the build script: the size, the meshes and loose pieces. Not checked: `lune run models`, and how they look in Studio.
 
