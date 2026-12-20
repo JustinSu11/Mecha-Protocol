@@ -84,6 +84,8 @@ class Part:
         self.name, self.size = name, size
         self.mesh = {c: bmesh.new() for c in CHANNELS}
         self.random = random.Random(seed)
+        # Channels whose mesh is the same on several parts, so that the game only has to load it once.
+        self.shared = set()
 
     # The two shapes that everything else is made of.
 
@@ -337,13 +339,16 @@ class Part:
     # Finishing
 
     def trim_hidden(self, rays=48):
-        """Removes faces nobody can see. Detail never counts as cover, because it goes away at a distance."""
+        """Removes faces nobody can see. Detail never counts as cover, because it goes away at a distance. A shared channel
+        stays as it is, because other armor covers it on each part."""
         self.random.seed(7)
         solid = [(c, self.mesh[c]) for c in CHANNELS if c != "Detail"]
         everything = list(self.mesh.items())
         removed = 0
         near, far = _tree(everything), _tree(solid)
         for channel, bm in everything:
+            if channel in self.shared:
+                continue
             tree = near if channel == "Detail" else far
             gone = [f for f in bm.faces if not self._seen(f, tree, rays)]
             removed += sum(len(f.verts) - 2 for f in gone)

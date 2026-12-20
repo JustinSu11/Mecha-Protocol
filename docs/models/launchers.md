@@ -4,14 +4,14 @@ All twelve, built by Claude from the shared kit for D58 and D70. The scripts are
 
 - **Size:** 14 wide, 14 high, 28 deep. They mount on the left, and the muzzle is the front.
 - **Checked by the build script:** the size, the meshes and loose pieces. The halo, the bead and the wings of grades 11 and 12 float on purpose.
-- **Not checked:** `lune run models`, and how they look in Studio.
+- **Not checked:** how they look in Studio.
 
 | Part | Style | What shows it | Glow | Triangles | Without `Detail` |
 |---|---|---|---|---|---|
 | Paint Can, `JunkLauncher` | Launcher | Three paint drums welded together, with dried paint over the rim and more cans in a rack | None | 20,978 | 12,332 |
 | Popcorn Maker, `SalvageLauncher` | Rapid | A revolving cylinder in a frame, and an open kettle on top | None | 15,430 | 9,888 |
 | Party Popper, `StreetLauncher` | Wide burst | A striped cone that opens over the whole block, streamers, and a pull ring at the back | None | 21,380 | 15,120 |
-| Tear Gasser, `RiotLauncher` | Long tube | A slim tube in a slotted jacket, a sight, gas canisters and two filters | A slit behind bars on each side | 16,998 | 9,114 |
+| Tear Gasser, `RiotLauncher` | Long tube | A slim tube in a slotted jacket, a sight, gas canisters and two filters | A slit behind bars on each side | 16,926 | 9,028 |
 | Grenadier, `MilitaryLauncher` | Long tube | A ladder sight, a finned jacket and a bandolier of round shells | A small light at the back | 21,520 | 15,396 |
 | Powder Keg, `SiegeLauncher` | Wide burst | The tube is a giant keg, and two small kegs ride on it | A small light on each side | 21,418 | 11,706 |
 | Warlord's Welcome, `WarlordLauncher` | Launcher | Banners hang in a wreath around the tube, with horns and a shell rack behind | The banners, crimson | 18,500 | 10,548 |
