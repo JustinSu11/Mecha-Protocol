@@ -89,6 +89,9 @@ local MOUTHS: { [string]: Vector3 } = {
 	Carpet = Vector3.new(0, 8.55, -5.6),
 }
 
+-- The pipe of every mortar leans this far to the front, in degrees from straight up.
+local LEAN = math.rad(28)
+
 -- How the model of a gun turns toward `target`, in the space of its block. A mortar only turns on its base, which stays
 -- flat, because its shells go up and over anyway.
 function Barrel.facing(block: BasePart, target: Vector3): CFrame
@@ -117,6 +120,18 @@ function Barrel.mouth(block: BasePart, target: Vector3): Vector3?
 	end
 	local mouth = MOUTHS[Styles.of(Parts.jobs[block.Name], part.grade).name]
 	return if mouth then block.CFrame * Barrel.facing(block, target) * mouth else nil
+end
+
+-- Which way a mortar's pipe points when it is fired at `target`.
+function Barrel.pipe(block: BasePart, target: Vector3): Vector3
+	local out = Vector3.new(0, math.cos(LEAN), -math.sin(LEAN))
+	return (block.CFrame * Barrel.facing(block, target)):VectorToWorldSpace(out)
+end
+
+-- Whether a mortar has three thin pipes instead of one wide one.
+function Barrel.isThin(id: string): boolean
+	local part = Parts.list[id]
+	return part ~= nil and Parts.jobs[id] == "Mortar" and Styles.of(Parts.jobs[id], part.grade).name == "Carpet"
 end
 
 -- The end of the launch tube closest to `from` when a gun aims at `target`. The model marks its tubes with attachments

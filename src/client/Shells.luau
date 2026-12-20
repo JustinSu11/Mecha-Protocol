@@ -19,6 +19,8 @@ type Shell = {
 	to: Vector3,
 	firedAt: number,
 	lands: number,
+	-- Which way its tube points, if it came out of one.
+	pipe: Vector3?,
 }
 
 -- The mark on the ground, and the ring in it that closes in. The shells of one salvo share one mark.
@@ -36,6 +38,8 @@ local FRIENDLY, HOSTILE = Color3.fromRGB(70, 150, 255), Color3.fromRGB(255, 60, 
 local OUTLINE = Color3.fromRGB(35, 35, 38)
 local SHELL_COLOR = Color3.fromRGB(255, 190, 90)
 local SHELL_SIZE = Vector3.new(3, 3, 8)
+-- A shell for thin pipes is this much thinner.
+local THIN = Vector3.new(0.8, 0.8, 1)
 -- How far a mark floats over the ground, in studs. A hostile one lies on top where two marks meet.
 local FRIENDLY_LIFT, HOSTILE_LIFT = 1, 1.5
 -- From how far a shell and its mark show, in studs.
@@ -177,9 +181,14 @@ local function newBody(gun: BasePart?): PVInstance
 	local folder = ReplicatedStorage:FindFirstChild("GradeEffects")
 	local parts = folder and folder:FindFirstChild("Parts")
 	local set = parts and gun and parts:FindFirstChild(gun.Name)
-	local model = (set and set:FindFirstChild("Shell")) or (folder and folder:FindFirstChild("Shell"))
+	local own = set and set:FindFirstChild("Shell")
+	local model = own or (folder and folder:FindFirstChild("Shell"))
+	local thin = if gun and not own and Barrel.isThin(gun.Name) then THIN else Vector3.one
 	local copy = model and model:Clone()
 	if copy and copy:IsA("PVInstance") then
+		if copy:IsA("BasePart") then
+			copy.Size *= thin
+		end
 		return copy
 	end
 	local body = Instance.new("Part")
@@ -187,8 +196,17 @@ local function newBody(gun: BasePart?): PVInstance
 	body.Name = "Shell"
 	body.Material = Enum.Material.Neon
 	body.Color = SHELL_COLOR
-	body.Size = SHELL_SIZE
+	body.Size = SHELL_SIZE * thin
 	return body
+end
+
+local function place(shell: Shell, share: number)
+	local at, way = Lob.show(shell.from, shell.to, share, shell.pipe or Vector3.yAxis)
+	-- It flies almost straight up and down, so its roll follows its side instead of the sky.
+	local ahead = shell.to - shell.from
+	local side = Vector3.new(-ahead.Z, 0, ahead.X)
+	local up = if side.Magnitude > 1e-3 then side:Cross(way) else Vector3.zAxis
+	shell.body:PivotTo(CFrame.lookAlong(at, way, up))
 end
 
 -- What a lobbed shot lands on at `spot`. The server looks the same way.
@@ -223,11 +241,18 @@ function Shells.show(shot: Barrel.Shot, lands: number)
 		marks[mark] = true
 	end
 	-- Only for looks: the server measures from the front of the block.
-	local from = shot.gun and Barrel.mouth(shot.gun, shot.to) or shot.from
-	local body = newBody(shot.gun)
-	body:PivotTo(CFrame.new(from))
-	body.Parent = workspace
-	local shell: Shell = { body = body, from = from, to = to, firedAt = now, lands = lands }
+	local gun = shot.gun
+	local mouth = gun and Barrel.mouth(gun, shot.to)
+	local shell: Shell = {
+		body = newBody(gun),
+		from = mouth or shot.from,
+		to = to,
+		firedAt = now,
+		lands = lands,
+		pipe = if gun and mouth then Barrel.pipe(gun, shot.to) else nil,
+	}
+	place(shell, 0)
+	shell.body.Parent = workspace
 	shells[shell] = true
 end
 
@@ -241,11 +266,7 @@ function Shells.start()
 				shell.body:Destroy()
 				continue
 			end
-			local at = Lob.at(shell.from, shell.to, share)
-			local way = Lob.at(shell.from, shell.to, math.min(share + 0.01, 1)) - at
-			if way.Magnitude > 1e-3 then
-				shell.body:PivotTo(CFrame.lookAlong(at, way))
-			end
+			place(shell, share)
 		end
 		for mark in table.clone(marks) do
 			if now >= mark.landsAt then
