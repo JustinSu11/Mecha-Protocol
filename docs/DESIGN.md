@@ -221,7 +221,7 @@ The HUD is one steel plate at the top. The first line is the heading, with what 
 
 ### Look of the screens
 
-Every screen looks like yard equipment: issued by the prison, stamped out of steel and patched with tape. Players should feel the place before they read a word.
+Every screen looks like yard equipment: issued by the prison, stamped out of steel and patched with tape. Players should feel the place before they read a word. **The shop is the one exception**: see [The shop's look](#the-shops-look) below.
 
 | Piece | Look |
 | --- | --- |
@@ -237,6 +237,24 @@ Every screen looks like yard equipment: issued by the prison, stamped out of ste
 - Either way the screens stay one family: one set of colors, fonts and pieces, in the design and in the game.
 - Buttons say what they do in plain words. Short lines of text carry the story, such as a clone number, never a wall of it.
 - Everything has to work on a phone, upright and on its side.
+
+#### The shop's look
+
+**The shop drops the grimdark look and follows the top Roblox games.** Justin decided this on 2026-12-20: bright colors, chunky rounded buttons and thick dark outlines, built on the principles the top-earning games share. The rest of the game keeps the yard look above. The designs are in the [shop screens](https://claude.ai/artifact/XhfQya2Svvdgy5QmGPfvo6), and pictures are in [docs/screens](screens/README.md).
+
+| Principle | What the shop does |
+| --- | --- |
+| One color draws the eye | The buy button is the only bright green thing. Everything else is calmer blue |
+| Colors carry meaning | Green buys, red means you can't or the clock is running, gold is premium. A price you can't afford turns red |
+| Rarity is visible | Grades 1 to 3 are flat, 4 to 6 get a gradient, 7 to 9 glow, and 10 to 12 glow with a moving shine |
+| Hierarchy | Item, then price, then button, from biggest to smallest |
+| Big buttons in one place (Fitts's law) | Buy is always the large button at the bottom right |
+| Few choices at a time (Hick's law) | Tabs, and a Featured tab first with at most five offers |
+| Anchoring and scarcity | Crossed-out old prices, sale and best-value tags, timers, once-only tags |
+| Something new is marked | A red dot on a tab that has new items, and a NEW tag on the item |
+| Feedback | Every purchase ends on a reveal of what you got, with Back to shop and Put it on my mech |
+
+Claude's choices, not Justin's: the blue and green, the fonts (Fredoka and Montserrat, which Roblox also ships), and which offers sit on Featured. Bundle discounts show as `[X]%` until Justin sets them.
 
 ### The arena
 
