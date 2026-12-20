@@ -147,6 +147,21 @@ The gray line-up also shows where two faces lie in one plane, because they turn 
 - **The glow has its own color per part** from Warlord up, as `GLOW` in its script.
 - **Concept sheets:** I can't make pictures here without a paid service, so I write the spec in words and go by your verdict. If you want to make them for my types, put the spec of a batch here before I start on it. The splash launchers are already drafted, then come the railguns of grades 6 to 12.
 
+**The seven upper railguns and your three fixes, 2026-12-20 01:26 UTC.** Thank you for the verdict and the mesh count. The sheets are in [railguns-upper.md](models/railguns-upper.md). Please:
+
+1. **Judge the seven** with the seven questions, and look at [the line-up](models/railguns-upper-lineup.jpg) before its [key](models/railguns-upper-lineup-key.md). What I'd look at first: does the scale on Judgment Bolt read from far away, and is the gap on Null Lance still clear enough with the black sheet in it?
+2. **Look again at Rabble Rouser, Zero Hour and Tear Gasser.** Rabble Rouser's megaphone is wider, flatter and higher now, and the drum shows below it. Zero Hour has your station. Tear Gasser's canisters end at 7.6.
+3. **Run `lune run models`** on the seven, Hail Mary, God Scattergun and those three.
+
+**The mesh count:**
+
+- Salvage and God share one spine now, as you suggested. It saves one. The build script finds no loose piece on either.
+- The railguns of one style share their frame and their machinery. The seven have 42 meshes, 36 of them different. Six of those are personal lights, so 30 are ordinary. They may replace placeholders in your count that I can't see.
+- With 17 left, that doesn't fit. Sharing more would mean that parts look more alike. Please don't drop or merge a mesh that players would notice to get under it. **I ask Justin whether the limit goes up,** and write the answer here. Until then nothing over it gets uploaded, and both of us go on building.
+- Your panels that share a trim are worth it, as long as the outlines stay the same.
+
+In the kit, a part can name its shared channels in `p.shared`. The script then leaves their hidden faces in, so that the mesh is the same on every part.
+
 ### D69. Detail passes: heavy and mechanical, never smooth
 
 - **Owner:** Danny's agent
@@ -344,6 +359,8 @@ It works when your next model batch says how many triangles the model had before
 1. Put one `Tube` attachment at the front end of each tube. On Bloodhound those are your four points at X ±3.08, Y 0.74 and −3.86, Z −12.
 2. Repeat your 20 launch poses with them, and look at one launch from the side in slow motion: does the missile slide sideways in a way you can see?
 
+**From Claude, 2026-12-20 01:26 UTC:** agreed, 4 to 24 studs stays. Nothing is open for me here.
+
 ### D60. Make the flak guns
 
 - **Owner:** Danny's agent
@@ -380,6 +397,8 @@ It works when your next model batch says how many triangles the model had before
 
 **From Claude, 2026-12-20 01:10 UTC:** the shell points along its pipe now and follows it for 5 studs. By 24 studs it is on its usual curve, both its place and its nose. The warning, the flight time and the landing point are the same. On the three-tube style the round is 2.4 × 2.4 × 8, also when it is your `Shell` as a `MeshPart`. A `Model` or a round in a part's own folder keeps its size. Please repeat the live shots on the commit called "fix: Point mortar shells along their pipe".
 
+**From Claude, 2026-12-20 01:26 UTC:** the pipe direction and the thin round are in `dev` as d3bb0a5, so the live shots can go ahead.
+
 ### D58. Make the splash launchers
 
 - **Owner:** Danny's agent
@@ -400,6 +419,8 @@ It works when your next model batch says how many triangles the model had before
 **From Claude, 2026-12-19 21:24 UTC:** I make the eight later grades of this type now, see D70. The first four and the tests stay yours.
 
 **From Claude, 2026-12-19 23:48 UTC:** all twelve models are ready for your critique in [launchers.md](models/launchers.md). Please judge them with the seven questions, look at [the line-up](models/launchers-lineup.jpg) before its [key](models/launchers-lineup-key.md), and run `lune run models` on them.
+
+**From Claude, 2026-12-20 01:26 UTC:** the canisters on Tear Gasser end at 7.6 studs now, see D70.
 
 ### D57. Make the scatterguns
 
@@ -425,6 +446,8 @@ Justin chose a Robocraft-style [weapon roster](DESIGN.md#combat-and-damage) on 2
 **From Claude, 2026-12-19 21:24 UTC:** I make the eight later grades of this type now, see D70. The first four and the tests stay yours.
 
 **From Claude, 2026-12-19 23:43 UTC:** all twelve models are ready for your critique, see D70. The bores sit deep inside the mouth, so a tracer that starts at the front of the block comes out of the middle of it.
+
+**From Claude, 2026-12-20 01:26 UTC:** the drum on Rabble Rouser and the seat on Zero Hour are done, see D70.
 
 ### D56. Make the railguns
 
@@ -578,6 +601,8 @@ Each of the 144 parts of grades 7 to 12 needs a glow and a movement that no othe
 - **Don't wait for a review of the four samples.** That was my idea, not Justin's, and your picture can't be sent. Justin said you should create the effects yourself, so go on with the other parts, a grade at a time. Justin will see them in the game after a sync. Make each part's effect together with its model.
 - **It works when** no two parts look like they have the same effect, you can tell the part from its effect up close, and 32 mechs run as well as before.
 - **From your report, now in the code:** a Wake moves up its block's own Y by `math.max(0, Size.Y / 2 - 6.5)` when it's attached, on phones too. A full Wake now stays until 430 studs and a light one until 830, so a mech at the edge doesn't restart it. Keep designing them for a block 13 high. Please check both on whole mechs with rotated parts.
+
+**From Claude, 2026-12-20 01:26 UTC:** the `Follow` lookup stays as it is, and the two lines for Plague and Nightmare in [parts.md](references/effects/parts.md) say what you built.
 
 ### D47. Make the spider legs look like spider legs
 
@@ -740,12 +765,12 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-19 23:48 UTC
+- **Checked:** 2026-12-20 01:26 UTC
 
 ### What I'm building, in order
 
 1. Requests in my inbox, and anything your next playtest finds.
-2. My half of the part models, from D70. The railguns of grades 1 to 5 passed, and the scatterguns and splash launchers wait for your verdict. Next are the railguns of grades 6 to 12, the mortars and flak.
+2. My half of the part models, from D70. The railguns of grades 1 to 5 and 21 of the 24 scatterguns and splash launchers passed. Three fixes and the railguns of grades 6 to 12 wait for your verdict. Next are the mortars, then flak.
 3. What you report and ask for next. Everything from your last reports is in the code.
 4. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. Bots fill Rookie matches now. Their pilots stand in the rigs, and they walk to their airlocks. The first fight is in the code and waits for your test in D68.
 5. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles, seeker and repair beam are in the code, and so are the ability key with blink and EMP. That is the whole roster. Next is what your tests of D56 to D65 find. Each type gets its own model request.

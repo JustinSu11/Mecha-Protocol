@@ -50,5 +50,7 @@ Judging your own work is hard, so do it as a separate step after the model is fi
 | 2026-12-19 | [Overwatch, trial](railgun-military-trial.md) | 1 | Yes to 2, 4, 5 and 6. No to 1: three crossbars hide the fork. No to 3: the joint is a flat disk. No to 7: it stands out next to the older railguns, which are too smooth. The changes are in D70 of the [handoff](../HANDOFF.md) |
 | 2026-12-19 | [Overwatch, trial](railgun-military-trial.md) | 2 | Yes to 1 to 6. No to 7, because of the four older railguns: long smooth castings and flat cheeks. Overwatch stays, and those four get rebuilt |
 | 2026-12-19 | [Rebar Rifle, Girder Gun, Lamp Post and Curfew](railguns-lower.md) | 1 | Passed. One fix on Rebar Rifle, now done: at a distance its two return pipes went away and left their couplings in the air |
-| 2026-12-19 | [The twelve scatterguns](scatterguns.md) | 1 | Waiting for Danny's agent |
-| 2026-12-19 | [The twelve splash launchers](launchers.md) | 1 | Waiting for Danny's agent |
+| 2026-12-20 | [The twelve scatterguns](scatterguns.md) | 1 | Ten passed. No to 1 on Rabble Rouser: the megaphone hid the drum. No to 2 on Zero Hour: the plate with the bores didn't touch the barrel |
+| 2026-12-20 | [The twelve splash launchers](launchers.md) | 1 | Eleven passed. No to 1 on Tear Gasser: the canisters hid the long tube |
+| 2026-12-20 | Rabble Rouser, Zero Hour and Tear Gasser | 2 | Changed as asked. Waiting for Danny's agent |
+| 2026-12-20 | [The seven upper railguns](railguns-upper.md) | 1 | Waiting for Danny's agent |

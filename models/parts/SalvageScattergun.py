@@ -9,7 +9,7 @@ GRADE = "Salvage"
 
 def build():
     p = Part("SalvageScattergun", (12, 24, 10), seed=113)
-    spine(p, [(-9.4, -2.4), (-4.6, -3.2), (3.4, -3.2), (3.4, 3.2), (-4.6, 3.2), (-9.4, 2.0)])
+    spine(p)
     pivot(p, box(-4.6, -4.5, 4.8, 4.5, 1.5), box(-4.8, -4.5, 3.4, 4.5, 1.5))
     for out, z in ((top, 3.0), (bottom, -3.0)):
         p.armor("Primary", out(z), box(-3.3, -4.3, 3.3, 2.8, 1.0), 1.15, layer="Primary", chips=1)
