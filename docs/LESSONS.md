@@ -71,6 +71,15 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** by eye: Danny's agent reports how it felt in the playtest, not only whether it worked.
 - **Repeats:** 0
 
+### L21. Fix what falls short before reporting it
+
+- **Meant:** A report that says "this part is still weaker" hands Justin a problem that the agent already knew about and could have solved.
+- **Sure:** yes
+- **Do:** Compare the work with what was asked before reporting. If something falls short and it is yours to fix, fix it and measure again. Report only what is left because it needs a person, and say what you need.
+- **From:** Justin, 2026-12-20
+- **Check:** by eye: before sending a report, look for "weaker", "still" and "not yet", and fix what they describe.
+- **Repeats:** 0
+
 ### L20. Screens are designed before they are coded
 
 - **Meant:** Screens written straight in code look programmed, not designed. Each one gets designed by hand in Figma first, and the game then follows that design.

@@ -1,5 +1,6 @@
 --!strict
 -- Finds every place in the arena where a lift can come up: level ground with nothing on it or above it.
+local CollectionService = game:GetService("CollectionService")
 local RunService = game:GetService("RunService")
 
 local LiftSites = {}
@@ -17,6 +18,8 @@ local FEEL = 30
 local SKY = 900
 -- A lift faces the middle of the arena, give or take this many radians.
 local TURN = 0.8
+-- The map marks level ground it keeps free for a lift with parts that have this tag.
+local PAD = "LiftPad"
 -- How long to work in one frame, in seconds.
 local BUDGET = 0.003
 
@@ -76,22 +79,36 @@ function LiftSites.find(yard: Model, half: Vector3): { CFrame }
 	local random = Random.new()
 	local sites: { CFrame } = {}
 	local started = os.clock()
+	local function try(x: number, z: number, turn: number)
+		if os.clock() - started > BUDGET then
+			RunService.Heartbeat:Wait()
+			started = os.clock()
+		end
+		local frame = middle * CFrame.new(x, 0, z) * CFrame.Angles(0, turn, 0)
+		local high = level(frame, room, rays)
+		if high and isClear(frame, room, high, boxes) then
+			table.insert(sites, frame * CFrame.new(0, high, 0))
+		end
+	end
+	-- Most of the ground rolls, so a random place is rarely level. The marked ones are only just big enough for a lift
+	-- that stands square on them.
+	for _, pad in CollectionService:GetTagged(PAD) do
+		if pad:IsA("BasePart") and pad:IsDescendantOf(arena) then
+			local offset = middle:ToObjectSpace(pad.CFrame)
+			if offset.X ^ 2 + offset.Z ^ 2 <= reach * reach then
+				local yaw = math.atan2(-offset.LookVector.X, -offset.LookVector.Z)
+				local quarters = math.round((math.atan2(offset.X, offset.Z) - yaw) / (math.pi / 2))
+				try(offset.X, offset.Z, yaw + quarters * math.pi / 2)
+			end
+		end
+	end
 	for column = -reach, reach, STEP do
 		for row = -reach, reach, STEP do
 			local x, z = column + random:NextNumber(0, STEP), row + random:NextNumber(0, STEP)
 			if x * x + z * z > reach * reach then
 				continue
 			end
-			if os.clock() - started > BUDGET then
-				RunService.Heartbeat:Wait()
-				started = os.clock()
-			end
-			local turn = math.atan2(x, z) + random:NextNumber(-TURN, TURN)
-			local frame = middle * CFrame.new(x, 0, z) * CFrame.Angles(0, turn, 0)
-			local high = level(frame, room, rays)
-			if high and isClear(frame, room, high, boxes) then
-				table.insert(sites, frame * CFrame.new(0, high, 0))
-			end
+			try(x, z, math.atan2(x, z) + random:NextNumber(-TURN, TURN))
 		end
 	end
 	return sites
