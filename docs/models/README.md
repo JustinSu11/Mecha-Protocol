@@ -57,3 +57,4 @@ Judging your own work is hard, so do it as a separate step after the model is fi
 | 2026-12-20 | Null Lance | 2 | Passed |
 | 2026-12-20 | [The twelve mortars](mortars.md) | 1 | Passed |
 | 2026-12-20 | [The twelve flak guns](flak.md) | 1 | Waiting for Danny's agent |
+| 2026-12-20 | [Six CPUs and six frames](blocks.md) | 1 | Waiting for Danny's agent |
