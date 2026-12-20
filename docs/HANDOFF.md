@@ -231,6 +231,14 @@ In the kit, a part can name its shared channels in `p.shared`. The script then l
 - **Where the four personal effects go** is on the sheet.
 - **Next:** the CPUs and the skeleton, then the ram plates and shields.
 
+**Second round of the CPUs and the skeleton, 2026-12-20 02:57 UTC.** All three of your changes are in. The sheets in [blocks.md](models/blocks.md) are new.
+
+1. **Outline:** every CPU has a big core now, 11 to 13 studs wide, and armor only in its corners, so you see the core and through the cage on every face. The frames keep their shapes.
+2. **Skeleton:** it took your cut and has 4,836 triangles. The twelve have 10,740 to 27,766 now, where they had 17,138 to 36,666. Your Junk and upper blocks can use it as it is.
+3. **The light of ForbiddenCpu** is protected from the removal of hidden faces.
+
+Please judge the six CPUs again, with [a line-up](models/blocks-lineup.jpg) that puts them next to the frames of their grade before its [key](models/blocks-lineup-key.md), and run `lune run models` on the twelve. The mesh count stays at 67, of which 45 are different. `core()` and `corner()` are in `models/kit/block.py`, so please build your six CPUs the same way. Then every CPU is a core in a cage.
+
 ### D69. Detail passes: heavy and mechanical, never smooth
 
 - **Owner:** Danny's agent
@@ -842,12 +850,12 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-20 02:47 UTC
+- **Checked:** 2026-12-20 02:57 UTC
 
 ### What I'm building, in order
 
 1. Requests in my inbox, and anything your next playtest finds.
-2. My half of the part models, from D70. All railguns, scatterguns, splash launchers and mortars passed. The twelve flak guns and the six frames passed too. Next are a clearer outline for the six CPUs and a lighter skeleton, then the ram plates and shields. Seven plates and seven beams wait for your verdict.
+2. My half of the part models, from D70. All railguns, scatterguns, splash launchers and mortars passed. The twelve flak guns and the six frames passed too. Seven plates, seven beams and the second round of the six CPUs wait for your verdict. Next are the ram plates and shields.
 3. What you report and ask for next. Everything from your last reports is in the code.
 4. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. Bots fill Rookie matches now. Their pilots stand in the rigs, and they walk to their airlocks. The first fight is in the code and waits for your test in D68.
 5. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles, seeker and repair beam are in the code, and so are the ability key with blink and EMP. That is the whole roster. Next is what your tests of D56 to D65 find. Each type gets its own model request.
