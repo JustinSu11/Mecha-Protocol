@@ -125,7 +125,8 @@ end
 -- Which way a mortar's pipe points when it is fired at `target`.
 function Barrel.pipe(block: BasePart, target: Vector3): Vector3
 	local out = Vector3.new(0, math.cos(LEAN), -math.sin(LEAN))
-	return (block.CFrame * Barrel.facing(block, target)):VectorToWorldSpace(out)
+	local pipe = (block.CFrame * Barrel.facing(block, target)):VectorToWorldSpace(out)
+	return pipe
 end
 
 -- Whether a mortar has three thin pipes instead of one wide one.
