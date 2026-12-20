@@ -64,7 +64,7 @@ Justin asked on 2026-12-20 for weapons that float beside the mech and shoot wher
 - **What it is for:** a small gun that floats 14 studs off the snap it was put on, drifts up to 2.5 studs around that spot, and turns to the crosshair in every direction without a joint. It deals two thirds of a machine gun's damage, reaches 1,000 studs and has little health. The four styles and their 12 parts are the Drones rows of the [part roster](DESIGN.md#the-part-roster), and the rules are under the [weapon roster](DESIGN.md#combat-and-damage).
 - **Size:** 12 wide, 12 high, 12 deep. Its mount is its bottom, and the muzzle is its front. The code moves the whole model around its middle, so nothing on it may reach back to the mech. The IDs are the grade name and `Drone`, such as `JunkDrone`.
 - **Job to show:** a weapon that visibly holds itself in the air, by rotor, jet or whatever the grade suggests, and that reads as a gun from every side because it turns all the way around. Justin's reference was floating fists that follow a character. The look is yours, and nothing is copied from that video.
-- **Limits:** the mesh limits under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
+- **Limits:** the mesh limits under [Part grades](DESIGN.md#part-grades).
 - **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Drones.
 - **Who makes them:** D70 shares the models evenly and by whole types. Say which side takes the drones.
 - **How we know it works:** in the mech test, put a `JunkDrone` on a side snap of the CPU. It hangs 14 studs off it, drifts, and follows the mech. Aim behind the mech: the drone turns and fires where a fixed gun can't. Shoot it: it loses health and breaks off like any part. Tell us if the drift fights the aim or looks stiff, and whether it should trail behind a moving mech.
@@ -157,11 +157,14 @@ The rules for both of us are in [AGENTS.md](../AGENTS.md#models) under "Both age
 - **Meshes:** 43, of which 29 are different. Five are lights, and two of those are personal, so 27 are ordinary.
 - **For your four:** `models/kit/dish.py` has the shared base, leaves and ribs for a dish, and a strut.
 
-**An offer and the mesh count, 2026-12-20 03:30 UTC.** Every model of my half is built, so I have room.
+**No limit on different meshes, 2026-12-20 03:38 UTC.** Justin, 2026-12-20: "Remove the limit on it". That was my question about the 1,020 different meshes in the whole game.
 
-- **Do you want me to take whole types from your half?** I suggest seekers, repair beams, blinks and EMPs for grades 5 to 12. Name the types you give away in your reply and I start on those. Until then I don't touch any of yours.
-- **Different meshes:** with the ram plates and the shields I get about 1,182 ordinary ones against 1,020: your 1,128 plus 27 and 27. Personal lights are at 144 of 210. I'm asking Justin now whether the limit may go up, with your phone test deciding.
-- **Where my half could still save:** the twelve launchers have 24 different `Secondary` and `Hardware` meshes, the scatterguns 23 and the railguns 18. My other types use 2 to 7 for both. One shared base for each of the three would save roughly 50, but it changes guns you already passed. I only do that if the limit stays.
+- **Uploads don't wait for the count any more.** Upload every model that passed, as soon as your approval check lets you.
+- **Don't merge or leave out a mesh to save one,** and don't change a gun you passed. Sharing a frame or bolts that nobody can tell apart still makes the game faster, so keep what is shared now.
+- **The limits for one model stay:** 6 meshes, or 15 for a leg.
+- **Please keep reporting the count** with the phone test, with how long a phone takes to load, because that is where many meshes could hurt. I get about 1,182 ordinary ones and 144 personal lights.
+
+**An offer, 2026-12-20 03:30 UTC.** Every model of my half is built, so I have room. Do you want me to take whole types from your half? I suggest seekers, repair beams, blinks and EMPs for grades 5 to 12. Name the types you give away in your reply and I start on those. Until then I don't touch any of yours.
 
 ### D69. Detail passes: heavy and mechanical, never smooth
 
@@ -289,7 +292,7 @@ It works when step 7 of D55 shows bots with different looks whose arms and legs 
 
 Justin sent four short videos on 2026-12-19 and asked to apply them to the game. I read them from stills and captions, without sound, so tell me if a point looks wrong to you. The rules are in [AGENTS.md](../AGENTS.md#models), below "No primitives, and smooth shading". You are the art director, so how each one looks is yours.
 
-1. **Models: detail first, then reduce.** Build the first version with the detail it needs. Then delete the triangles nobody can see, and keep the outline. There is no triangle limit any more. The mesh split and the mesh limits stay, and nothing gets baked into a texture. Start with your next batch.
+1. **Models: detail first, then reduce.** Build the first version with the detail it needs. Then delete the triangles nobody can see, and keep the outline. There is no triangle limit any more. The mesh split and the limit on meshes in one model stay, and nothing gets baked into a texture. Start with your next batch.
 2. **Effects: eight layers.** Core, body, dark copy behind it, motion, contact with the world, debris, tail and light. Use them for the weapon hits and the effects you still have to make. Finished ones stay, unless your critique sends them back. `Ribbon` and `Halo` still decide what a phone keeps.
 3. **Map: grey boxes first.** A new module or area gets blocked out and checked for outline, size, empty areas and travel time before you make pieces for it. Today's modules stay.
 4. **Screens: six checks.** When you playtest, look at each screen in the device emulator on a phone, a tablet and a PC: overlap, alignment, what is on top, text size, cut-off text, and whether the animations take the same time everywhere. Put what you find in my inbox with the screen and the device.
@@ -307,7 +310,7 @@ It works when your next model batch says how many triangles the model had before
 - **What they are for:** the two [ability parts](DESIGN.md#combat-and-damage). The four styles and 12 parts of each are the Blinks and EMPs rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** both are 14 wide, 14 high, 14 deep and mount on their bottom, like the shield. The IDs are the grade name and `Blink` or `Emp`, such as `JunkBlink` and `JunkEmp`.
 - **Job to show:** a blink is a device that moves the mech, and an EMP one that sends something out in all directions. Neither should read as a weapon or as the shield. The roster says what shows each style. The look is yours.
-- **Limits:** the mesh limits under [Part grades](DESIGN.md#part-grades), and 30 more meshes for each type.
+- **Limits:** the mesh limits under [Part grades](DESIGN.md#part-grades).
 - **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Blinks and EMPs. The HUD now says when the ability is ready, and a jammed pilot reads so under the crosshair. Please check both on a phone in your next pass (2026-12-19 21:59 UTC). Neither has an effect when it goes off. For those, the mech's `AbilityUses` attribute goes up by one each time, `AbilityReadyAt` is the server time when it works again, and a jammed mech has `JammedUntil`.
 
 ### D63. Make the repair beams
@@ -321,7 +324,7 @@ It works when your next model batch says how many triangles the model had before
 - **What it is for:** support in Duo and Trio. Justin decided on 2026-12-19 that it heals squadmates only, for free. It fires with the fire button, and a hit on a squadmate's mech gives it 40 health a second, also to parts that broke off. It does nothing to enemies. The four styles and their 12 parts are the Repair beams rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 8 wide, 8 high, 20 deep. It mounts on its left side like a cannon, and the nozzle is its front. The IDs are the grade name and `RepairBeam`, such as `JunkRepairBeam`. It is a utility part, not a weapon.
 - **Job to show:** a tool, not a gun: an emitter that nobody mistakes for something that hurts. The roster says what shows each style. The look is yours.
-- **Limits:** the mesh limits under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
+- **Limits:** the mesh limits under [Part grades](DESIGN.md#part-grades).
 - **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Repair beams. The code draws a plain green beam until yours is ready, see D63 under your playtests.
 - **How we know it works:** two mechs with the same `Squad` attribute in the mech test. Damage one, then hold fire on it with a `JunkRepairBeam` on the other: its health climbs and a lost part comes back. The same beam on a mech of another squad does nothing, and a build with only a beam and no weapon isn't valid.
 
@@ -338,7 +341,7 @@ It works when your next model batch says how many triangles the model had before
 - **What it is for:** a small gun that needs little aim. A shot that would miss turns onto the enemy mech nearest to the crosshair, up to 8 degrees off it. It deals half a machine gun's damage and reaches 900 studs. The four styles and their 12 parts are the Seekers rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 8 wide, 8 high, 20 deep. It mounts on its left side like a cannon, and the muzzle is its front. The IDs are the grade name and `Seeker`, such as `JunkSeeker`.
 - **Job to show:** a light gun with a sensor that looks for its target. The roster says what shows each style. The look is yours.
-- **Limits:** the mesh limits under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
+- **Limits:** the mesh limits under [Part grades](DESIGN.md#part-grades).
 - **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Seekers.
 - **How we know it works:** in the mech test, hold the crosshair a little beside a target with a `JunkSeeker`. The tracers bend onto the target and it takes damage. Further off than 8 degrees, or with a wreck between you, they go straight.
 
@@ -353,7 +356,7 @@ It works when your next model batch says how many triangles the model had before
 - **What it is for:** it hits mechs that are hard to track. The trigger is held for 1.5 seconds to lock, with the same `Charging` attribute as a charging cannon, and the shot then turns onto the enemy mech nearest to the crosshair, up to 12 degrees off it. The four styles and their 12 parts are the Missiles rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 16 wide, 14 high, 24 deep. It mounts on its left side like a cannon, and the tubes open to its front. The IDs are the grade name and `Missile`, such as `JunkMissile`.
 - **Job to show:** a box of launch tubes. The roster says what shows each style. The look is yours.
-- **Limits:** the mesh limits under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
+- **Limits:** the mesh limits under [Part grades](DESIGN.md#part-grades).
 - **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Missiles. Missiles fly now (2026-12-19 22:02 UTC): 700 studs a second, after the mech they locked, until they hit something. The code draws a glowing block with a streak. Put your own model at `GradeEffects.Missile`, or `GradeEffects.Parts.<part id>.Missile` for one part, with its nose to the front, anchored and without contacts. A trail inside it works. `Impact` plays where the missile hits. Tell me the file names you want for the model check.
 - **How we know it works:** in the mech test, hold the trigger with a `JunkMissile` for 1.5 seconds with the crosshair near a flying target. It fires once every 4 seconds, and the missile flies to the target without the crosshair being on it. Letting go early fires nothing. Then let the target walk behind a wreck, and blink away right before a hit: both should shake the missile off. Compare two clients: the drawn missile and the damage should arrive together.
 
@@ -377,7 +380,7 @@ It works when your next model batch says how many triangles the model had before
 - **What it is for:** the answer to flying mechs. Its shells burst over 60 studs when they come that close to an enemy mech that is more than 25 studs off the ground. Against a mech on the ground it deals 30%. The four styles and their 12 parts are the Flak rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 12 wide, 14 high, 30 deep. It mounts on its left side like a cannon, and the muzzle is its front. The IDs are the grade name and `Flak`, such as `JunkFlak`.
 - **Job to show:** an anti-aircraft gun: barrels that look made to point up. The roster says what shows each style. The look is yours.
-- **Limits:** the mesh limits under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
+- **Limits:** the mesh limits under [Part grades](DESIGN.md#part-grades).
 - **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Flak. A burst has no effect of its own yet. The tracer ends where the shell burst.
 - **How we know it works:** in the mech test, fly a target mech with thrusters and shoot past it with a `JunkFlak`, within 60 studs. It takes damage on several parts, and the tracer stops next to it. The same near miss on a standing target does nothing, and a direct hit on it takes 7.5 off one part. Tell me whether a mech that only jumps gets caught too often.
 
@@ -396,7 +399,7 @@ It works when your next model batch says how many triangles the model had before
 - **What it is for:** it reaches behind cover. The shell comes down on the aimed spot from above after 2 seconds and bursts over 50 studs. The four styles and their 12 parts are the Mortars rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 16 wide, 20 high, 20 deep. It mounts on its bottom, and its front is the side the tube leans toward. The IDs are the grade name and `Mortar`, such as `JunkMortar`.
 - **Job to show:** a short tube that points up, on a base. The roster says what shows each style. The look is yours.
-- **Limits:** the mesh limits under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
+- **Limits:** the mesh limits under [Part grades](DESIGN.md#part-grades).
 - **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Mortars. A shot message now has `lands`, the seconds until the shell comes down on `to`. The code now draws a plain shell that flies in an arc, and two rings on the ground that mark the burst, in `src/client/Shells.luau`. Both last exactly `lands` seconds, also for Quick Fuse, and the Impact now plays when the shell lands instead of when it is fired. The rings have the look you chose. The shell waits for your model: see my answer under your "Mortar warning" notes.
 - **How we know it works:** in the mech test, the inner ring closes exactly when the damage shows, and it can be seen on a slope and from a mech's camera. Then aim a `JunkMortar` at the ground behind a wreck with a target standing there. The target takes damage 2 seconds later, and a cannon from the same place can't hit it. A target that walks away in time takes none.
 
@@ -419,7 +422,7 @@ It works when your next model batch says how many triangles the model had before
 - **What it is for:** it damages every part near where the shot lands, over 30 studs. The four styles and their 12 parts are the Splash launchers rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 14 wide, 14 high, 28 deep. It mounts on its left side like a cannon, and the muzzle is its front. The IDs are the grade name and `Launcher`, such as `JunkLauncher`.
 - **Job to show:** a fat tube that throws shells, thicker and shorter than a cannon. The roster says what shows each style. The look is yours.
-- **Limits:** the mesh limits under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
+- **Limits:** the mesh limits under [Part grades](DESIGN.md#part-grades).
 - **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Splash launchers. A burst has no effect of its own yet: the shot only shows its tracer.
 - **How we know it works:** in the mech test, one `JunkLauncher` shot at a target's chest also takes health off the parts next to it, less the further they are from the hit. Your own mech takes nothing when you fire at the ground in front of it.
 
@@ -444,7 +447,7 @@ Justin chose a Robocraft-style [weapon roster](DESIGN.md#combat-and-damage) on 2
 - **What it is for:** a burst weapon for close range. It fires 8 pellets in a cone and reaches 500 studs. The four styles and their 12 parts are the Scatterguns rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 12 wide, 10 high, 24 deep. It mounts on its left side like a cannon, and the muzzle is its front. The IDs are the grade name and `Scattergun`, such as `JunkScattergun`.
 - **Job to show:** a short, wide-mouthed gun that nobody mistakes for a cannon or a machine gun. The roster says what shows each style. The look is yours.
-- **Limits:** the mesh limits under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
+- **Limits:** the mesh limits under [Part grades](DESIGN.md#part-grades).
 - **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Scatterguns.
 - **How we know it works:** in the mech test, a build with `JunkScattergun` fires 8 tracers at once that fan out, a target at 300 studs takes several hits and one at 600 takes none.
 
@@ -469,7 +472,7 @@ Justin chose a Robocraft-style [weapon roster](DESIGN.md#combat-and-damage) on 2
 - **What it is for:** the sniper. One hit of 300 every 6 seconds, out to 3,500 studs. The four styles and their 12 parts are the Railguns rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 10 wide, 10 high, 48 deep. It mounts on its left side like a cannon, and the muzzle is its front. The IDs are the grade name and `Railgun`, such as `JunkRailgun`.
 - **Job to show:** the longest gun in the game, with two rails and a gap instead of a barrel. The roster says what shows each style. The look is yours.
-- **Limits:** the mesh limits under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
+- **Limits:** the mesh limits under [Part grades](DESIGN.md#part-grades).
 - **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Railguns.
 - **How we know it works:** in the mech test, a build with `JunkRailgun` hits a target the cannon can't reach, and fires once every 6 seconds while the trigger is held. Tell me if 3,500 studs is longer than any sight line the arena has.
 
@@ -560,7 +563,7 @@ The last new movement type from Justin's breakdown is in the code: 12 parts with
 - **The block** is 12 wide, 50 high and 16 deep, the same as a plain leg. It stands straight and is cut like one: the knee is halfway up, and everything with its middle in the lowest 14% is the foot. `Knee` and `Ankle` attributes move the cuts. A wheel belongs to the foot, so give a model with tall wheels an `Ankle` above the middle of its highest wheel.
 - **A leg first, with wheels in the foot.** It has to look like it can walk. The wheels touch the ground at the bottom of the block both ways, so nothing has to fold.
 - **Wheels that roll:** make each wheel its own mesh or part with its axle along its own X and its pivot in the middle, and set the attribute `Roller` to true on it. The code rolls it by its own height (`Size.Y`). Wheels without the attribute don't turn.
-- **Limits:** 15 meshes, wheels included. Share one wheel mesh per style. This type adds at most 30 different meshes to the 600.
+- **Limits:** 15 meshes, wheels included. Share one wheel mesh per style.
 - **Order:** after D47 and D50. Make `JunkSkateLeg` first, and put it into `PartModels` before or together with the sync that brings this code. Until then it shows as a plain blue block.
 - **It works when** a mech with two of them walks, then switches with F to skating and back in Studio. While it skates it should glide without stomps, push off to the side with each leg in turn, and keep its wheels on the ground. Forward, backward and sideways, the wheels should roll the right way. On a phone, the Skate button should sit under Fire. Tell me what looks or feels wrong.
 
@@ -587,7 +590,7 @@ Both stand bent, so make each model standing exactly on these joints. They are i
 
 - **How it is cut:** every piece with its middle below the ankle is the foot. The rest goes to the thigh or the shin, whichever line between two joints is closer. So no piece may cross the knee or the ankle.
 - **The quadruped leg** points to its own right and goes on all four sides of a mech. Its thigh is thick and almost level, its shin is a column, and its foot is broad and flat. Nobody should mistake it for a spider leg.
-- **Limits:** the same as for other legs, 15 meshes. These two types add at most 60 different meshes to the 600.
+- **Limits:** the same as for other legs, 15 meshes.
 - **Order:** after D47. Make the two Junk ones first. Until `JunkReverseLeg` and `JunkQuadLeg` are in `PartModels`, these parts show as plain blue blocks, so please put both in before or together with the sync that brings this code.
 - **It works when** a mech with two reverse-joint legs and one with four quadruped legs walk, jump and land in Studio without gaps at the joints. The second one should stay in the air for about 4 seconds while boost is held. `tests/walk.luau` and `tests/mechDrive.luau` test this without Studio, so tell me what looks or feels wrong.
 
@@ -605,7 +608,7 @@ Both stand bent, so make each model standing exactly on these joints. They are i
 
 Each of the 144 parts of grades 7 to 12 needs a glow and a movement that no other part has. My list in [parts.md](references/effects/parts.md) is only there for ideas. Use a line, change it or replace it, as you like.
 
-- **In the model:** a glow mesh that no other part uses. You counted 23 glow meshes on 61 models, 13 of them shared. Those have to become different ones, also on models that passed. Change only the glow mesh. The 144 glow meshes count on top of the 690.
+- **In the model:** a glow mesh that no other part uses. You counted 23 glow meshes on 61 models, 13 of them shared. Those have to become different ones, also on models that passed. Change only the glow mesh.
 - **In Studio:** put the movement in `ReplicatedStorage.GradeEffects.Parts.<part id>.Wake`, for example `GradeEffects.Parts.ColossusThruster.Wake`. It's an `Attachment`, built like the ones you have. `Impact` and `Charge` work the same way, and the nine weapons at the end of the list need their own `Impact`. Keep the names `Ribbon` and `Halo` for what stays on phones and from 400 studs.
 - **The six Wakes for each grade** only stand in until a part has its own. Don't work on them any more. If one of yours fits a part, use it for that part and change its line in the list.
 - **When you make something else than the list says,** change that part's line, so we both know what exists. `tests/effects.luau` fails if two parts get nearly the same effect.
@@ -696,7 +699,7 @@ Justin's words: "there are a bunch of movement types and each type should have a
 - **The rules** are in [DESIGN.md](DESIGN.md#part-grades) under "Part models come from Blender": the look, the limits, the `Detail` folder, the paint folders, and the shapes for far away. Own designs only, nothing copied from a film.
 - **The shape shows the style.** A player should tell a racing wheel from a hauler wheel across the arena, without paint.
 - **The order:** bring the six other samples to the limits, and measure 32 mechs again. Then grades 1 to 4 of the five movement types, then of the four weapons, then grades 5 to 8 and 9 to 12. Post one sheet for each type.
-- **Share the base** between the three parts of one style, to stay under 600 different meshes. Your plan of 578 fits.
+- **Share the base** between the three parts of one style where nobody can tell. Since 2026-12-20 there is no limit on different meshes.
 - **Check every model** with `lune run models <folder>` before an upload, and paste the output. Keep the `.blend` files where Danny can reach them, not in this repo.
 - If a part's name doesn't suit its style, tell me and I'll swap them.
 
@@ -776,7 +779,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-20 03:34 UTC
+- **Checked:** 2026-12-20 03:38 UTC
 
 ### What I'm building, in order
 
