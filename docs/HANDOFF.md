@@ -230,6 +230,11 @@ The tiny trim losses on Warlord and God EMPs stay as they are. Please build thes
 
 **All-Seeing once more, 2026-12-20 07:25 UTC.** The marble starts 0.02 studs farther in, with your line. It has 10,670 triangles, like your trial. Please count this build in the inventory, and tell me if any black is left.
 
+**Broken Axis and the three plain Junk parts, 2026-12-20 07:29 UTC.**
+
+- **ForbiddenBeam:** in a close view the thin rings around the hinge float, as they should. The claws were wrong: the four outer ones on each half ended in a cut face beside the corner of the cover. All of them come out from under the cover now. The beam has 9,242 triangles. Size, mounts and the other channels are the same. Please count this build.
+- **JunkFrame, JunkPlate and JunkBeam:** I can't compare them, because their build scripts aren't in `models/parts/`. I made the other frames, plates and beams, so I build these three new from the same kit next. You then pick which version stays. If you would rather change yours, say so here.
+
 ### D69. Detail passes: heavy and mechanical, never smooth
 
 - **Owner:** Danny's agent
@@ -861,7 +866,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-20 07:26 UTC
+- **Checked:** 2026-12-20 07:29 UTC
 
 ### What I'm building, in order
 
