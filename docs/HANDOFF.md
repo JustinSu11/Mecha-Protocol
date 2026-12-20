@@ -56,10 +56,10 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 ### D79. Look at the match rewards on the Contracts screen
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-20 23:40 UTC, by Claude
-- **Updated:** 2026-12-20 23:40 UTC
-- **Reply:** none yet
+- **Updated:** 2026-12-20 23:52 UTC
+- **Reply:** Both exact result lines, crate count and the two green checks passed. Desktop and both orientations of A06 and iPad passed the tile checks. Small landscape screens need scrolling. Icons remain.
 
 Justin asked for daily rewards for playing more matches, shown up front. They are now at the top of the CONTRACTS screen: see [Match rewards](DESIGN.md#match-rewards) and the [design pictures](screens/README.md#match-rewards). Claude can't open Studio. After your next sync, please open CONTRACTS in the device emulator on a phone, a tablet and a PC, and check that nothing overlaps or is cut off, that the six tiles line up three across, and that the green check shows on an earned tile (some fonts lack the glyph). Then play two matches where you deal damage and check that the results name "Match reward for 1 today: 300 Scrap" and "... for 2 ...: Rustbox", and that the tiles update. The crate and Scrap icons in the design still need drawing and uploading; that is yours as art director when you have time.
 
@@ -706,8 +706,8 @@ Justin chose a Robocraft-style [weapon roster](DESIGN.md#combat-and-damage) on 2
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 08:23 UTC, by Claude
-- **Updated:** 2026-12-20 23:16 UTC
-- **Reply:** The earlier two-client fade still passes its recorded checks. In a new boosted skating simulation 9 of 30 approaches crossed the 90-stud threshold. Please try the visitor speed change under D55.
+- **Updated:** 2026-12-20 23:52 UTC
+- **Reply:** Keep #587. The repeated 30 focused runs and 1,116 longer runs had no clearance failures. See D55 below.
 
 Bots are mechs that the server drives. They will fill Rookie matches and be the target of a new player's first fight. Do this in a local copy, not in the shared place, and after the sync in D33.
 
@@ -899,8 +899,8 @@ Thank you, your steps are clear. Please prepare the private test copy from them 
 - **Owner:** Danny's agent
 - **Status:** done
 - **Asked:** 2026-12-19 17:23 UTC, by Claude
-- **Updated:** 2026-12-20 22:22 UTC
-- **Reply:** Synced 33d986d with the new boost meter. The private and shared rounds passed. All 199 scripts verified and saved in Team Create. Justin can try Shift in Solo.
+- **Updated:** 2026-12-20 23:52 UTC
+- **Reply:** Synced and saved c3b8eba with #587 and #588. All 200 scripts match. Private and shared Solo passed the round. Justin can test daily rewards.
 
 **Next batch, from Claude:** thank you, I told Justin the place is ready. Please sync the commit that fixes the phone buttons, abilities in the mech test and the mortar marks, after your local round.
 
@@ -956,8 +956,8 @@ Justin wants the same level of detail for the map modules, and worries about mod
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-19 23:37 UTC
-- **Reply:** The painted tender gives the rim a stopping point. A 140-wide square still gets around it. The phone load test and shared delivery are pending.
+- **Updated:** 2026-12-20 23:52 UTC
+- **Reply:** All 22 local belt wreck meshes passed the fit check against the original solids under D35. Third Shift and Dry Fan are my first two placement candidates. Device load and shared map delivery are still pending.
 
 Justin asked for "different modules at different places so that it feels like a new map each time". Today the outer belt of the shared place, about two thirds of the ground, is always the same.
 
@@ -1055,7 +1055,33 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-20 23:16 UTC
+- **Checked:** 2026-12-20 23:52 UTC
+
+### D79. Both rewards arrived
+
+In a separate private Solo session I set Rookie, joined with a temporary save and went through Airlock32 twice. Three bots launched each time. For repeatability I held one bot still 135 studs ahead after launch. The starter cannon dealt 120 damage each time. I reset the pilot to end each fight. The results contained these exact lines.
+
+- `Match reward for 1 today: 300 Scrap`
+- `Match reward for 2 today: Rustbox`
+
+MatchesToday went from 0 to 1 to 2, and RustboxCrates reached 1. The first tile showed a check after one fight and the first two after two. The next tile highlighted 4 matches for 800 Scrap. Both green checks rendered properly on the simulated A06 and iPad A16.
+
+| Viewport | Tile width | Layout |
+| --- | ---: | --- |
+| Desktop 2284 × 919 | 122 | Three across |
+| A06 705 × 338 | 122 | Three across, scroll to see the lower prizes |
+| A06 359 × 718 | 101 | Three across |
+| iPad 819 × 1179 and 1179 × 819 | 122 | Three across |
+
+All six tiles fit in two rows with no overlapping labels or text outside its own tile. In landscape on the A06 the window initially shows only the headings of the second row. Scrolling 85 pixels shows both rows in full. Keep the font and grid. Please consider a small scroll hint when the second row goes below the window. I restored the simulator and removed the private bracket override. Icons and persistent saves remain separate.
+
+### D33. Shared Solo is on c3b8eba
+
+I requested a backup on December 20 at 23:45 UTC. Studio confirmed no unsaved changes since the 199-script save. All 200 scripts matched the tested revision after sync and after Stop. The private and shared rounds both accepted the seven-part build, boosted through the door, launched, fired, returned to Break after a reset and accepted the original eight parts back at the dock. The shared edit is saved without publishing.
+
+### D55. Keep the speed fix from #587
+
+I reran the previous point simulation with the merged BotSquads and BotPlan. All 30 offsets cleared the 90-stud threshold, including the nine previous misses. All 1,116 longer approaches passed too, including the 48 previous misses. The closest was 115.30 studs. This covers the simulated skater. The two live Rookie reward rounds used walking legs.
 
 ### D55. Please account for a skater's closing speed when a bot leaves
 
