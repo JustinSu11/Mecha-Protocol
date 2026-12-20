@@ -129,7 +129,7 @@ local list: { [string]: Set } = {
 				pays = "Carries 25% less, 10% less health",
 				times = { speed = 1.2, carry = 0.75, health = 0.9 },
 			},
-			{ name = "Hauler", gains = "Carries 40% more", pays = "20% slower", times = { carry = 1.4, speed = 0.8 } },
+			{ name = "Hauler", gains = "Carries 40% more", pays = "20% slower", times = { carry = 1.4, speed = 0.85 } },
 			{
 				name = "Off-roader",
 				gains = "Keeps 80% of its speed on a steep slope instead of 40%",
@@ -163,7 +163,7 @@ local list: { [string]: Set } = {
 		styles = {
 			{ name = "Floater" },
 			{ name = "Racer", gains = "20% faster", pays = "30% less health", times = { speed = 1.2, health = 0.7 } },
-			{ name = "Lifter", gains = "Carries 40% more", pays = "20% slower", times = { carry = 1.4, speed = 0.8 } },
+			{ name = "Lifter", gains = "Carries 40% more", pays = "20% slower", times = { carry = 1.4, speed = 0.85 } },
 			{
 				name = "Glider",
 				gains = "Drifts about half as much",
@@ -563,7 +563,7 @@ local list: { [string]: Set } = {
 				pays = "25% less health",
 				times = { weight = 0.65, health = 0.75 },
 			},
-			{ name = "Crumple", pays = "10% less health", passive = "Crumple zone", times = { health = 0.9 } },
+			{ name = "Crumple", pays = "10% less health", passive = "Crumple zone", times = { health = 0.9, weight = 1.2 } },
 		},
 	},
 	Plate = {
