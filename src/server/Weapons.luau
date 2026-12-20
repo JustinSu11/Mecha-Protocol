@@ -5,6 +5,7 @@ local RunService = game:GetService("RunService")
 local Ability = require(ReplicatedStorage.Shared.Ability)
 local Aim = require(ReplicatedStorage.Shared.Aim)
 local Barrel = require(ReplicatedStorage.Shared.Barrel)
+local Bubble = require(ReplicatedStorage.Shared.Bubble)
 local Charge = require(ReplicatedStorage.Shared.Charge)
 local Flak = require(ReplicatedStorage.Shared.Flak)
 local Homing = require(ReplicatedStorage.Shared.Homing)
@@ -28,6 +29,8 @@ local holds: { [Model]: Charge.State } = {}
 local charges: { [BasePart]: Charge.State } = {}
 
 local spreader = Random.new()
+-- Hears where a missile from `gun` hit a mech whose shield took only `soaked` of its damage, and the armor the rest.
+local spilled: ((gun: BasePart, at: Vector3, soaked: number) -> ())? = nil
 
 -- Turns a shot up to `degrees` off its aim, evenly over the circle it can land in.
 local function scatter(ray: Vector3, degrees: number): Vector3
@@ -131,13 +134,18 @@ local function land(mech: Model, spot: Vector3, radius: number, damage: number)
 end
 
 -- Flies a missile until it hits something or is out of fuel. What it hits counts for the mech that fired it.
-local function chase(mech: Model, flight: Homing.Flight, damage: number, params: RaycastParams)
+-- Devices fly the missile on their own and can't know what the shield took, so they hear it when it was only a part.
+local function chase(mech: Model, gun: BasePart, flight: Homing.Flight, damage: number, params: RaycastParams)
 	while true do
 		local isOver, hit = Homing.step(flight, RunService.Heartbeat:Wait(), params)
 		if isOver then
 			-- The mech may have been destroyed in the meantime.
 			if hit and mech.Parent then
-				MechHealth.hit(hit.Instance, damage, mech, "Shot")
+				local share = Bubble.spills(MechHealth.hit(hit.Instance, damage, mech, "Shot"))
+				local hear = spilled
+				if share and hear then
+					hear(gun, hit.Position, share)
+				end
 			end
 			return
 		end
@@ -293,7 +301,7 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 					chases = hit.Instance
 				end
 				local flight = Homing.launch(muzzle, to, path.Magnitude, gun.fly, chases)
-				task.spawn(chase, mech, flight, damage, params)
+				task.spawn(chase, mech, block, flight, damage, params)
 			elseif gun.lob and gun.splash then
 				-- It flies over whatever is in the way, to the aimed spot or as far as it reaches.
 				to = from + path.Unit * math.min(path.Magnitude, (target - from).Magnitude)
@@ -327,6 +335,11 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 		firedAt[mech] = now
 	end
 	return shots
+end
+
+-- `run` hears where a missile hit a mech whose shield took only a part of its damage.
+function Weapons.onSpill(run: (gun: BasePart, at: Vector3, soaked: number) -> ())
+	spilled = run
 end
 
 return Weapons

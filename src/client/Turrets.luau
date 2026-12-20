@@ -36,6 +36,10 @@ local ROTOR_SPEED = 22
 -- A gun that shot this recently, in seconds, is still firing. Its slowest shots are 0.19 seconds apart.
 local STILL_FIRING = 0.4
 
+-- When each drone's model last changed its size, so that it grows back at the same speed on every device.
+local grownAt: { [BasePart]: number } = {}
+setmetatable(grownAt, { __mode = "k" })
+
 -- Makes the model of a drone as small as the parts around it need. Its muzzle and the effect on it shrink with it. Both
 -- sizes are kept on the model: a table with weak keys forgets a model that is still there, and it would shrink again.
 local function shrink(block: BasePart, now: number)
@@ -43,8 +47,12 @@ local function shrink(block: BasePart, now: number)
 	if not skin or not skin:IsA("Model") then
 		return
 	end
-	local size = Barrel.size(block, now)
-	if size == (skin:GetAttribute("Shrunk") or 1) then
+	local mark = skin:GetAttribute("Shrunk")
+	local shown = if typeof(mark) == "number" then mark else 1
+	local seconds = now - (grownAt[block] or now)
+	grownAt[block] = now
+	local size = Barrel.grow(shown, Barrel.size(block, now), seconds)
+	if size == shown then
 		return
 	end
 	local known = skin:GetAttribute("FullScale")

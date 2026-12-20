@@ -102,13 +102,13 @@ end
 function Shields.struck(shot: Barrel.Shot, hit: RaycastResult): (Wave?, boolean)
 	local mech = hit.Instance.Parent
 	local shape = mech and shapes[mech]
+	local part = shot.gun and Parts.list[shot.gun.Name]
 	local ripples, reaches = Bubble.shows(shot.soaked)
 	if not shape or not ripples or (shape.brokeAt and os.clock() - shape.brokeAt > LINGERS) then
 		return nil, true
 	end
 	local middle, radius = (shape.root.CFrame * shape.offset).Position, shape.width / 2
 	local from = shot.from
-	local part = shot.gun and Parts.list[shot.gun.Name]
 	if shot.gun and part and part.gun and part.gun.fly then
 		-- A missile only tells the last bit of its flight, which is already inside the bubble.
 		if (shot.gun.Position - middle).Magnitude <= radius then
