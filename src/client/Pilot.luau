@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Ability = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Ability"))
 local Aim = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Aim"))
+local Boost = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Boost"))
 local EdgeColumn = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EdgeColumn"))
 local MechDrive = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MechDrive"))
 
@@ -139,6 +140,7 @@ local function pilot(mech: Model)
 	end)
 
 	local boosting = false
+	local meter = Boost.new()
 	ContextActionService:BindAction("Boost", function(_, state)
 		-- A finger that moves a little still holds the button.
 		if state ~= Enum.UserInputState.Change then
@@ -179,7 +181,10 @@ local function pilot(mech: Model)
 				aimed = Vector3.new(x, 0, z)
 			end
 		end
-		MechDrive.step(mech, direction, seconds, boosting, aimed)
+		local sprinting = Boost.step(meter, seconds, boosting, direction.Magnitude > 0.1)
+		-- Only this device reads it, for the HUD.
+		mech:SetAttribute("BoostLeft", meter.left)
+		MechDrive.step(mech, direction, seconds, boosting, aimed, sprinting)
 	end)
 	local leaving: RBXScriptConnection
 	leaving = mech.AncestryChanged:Connect(function()

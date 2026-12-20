@@ -634,6 +634,17 @@ A thruster pushes from the spot it is attached to, so an off-center one turns th
 - **Jumps:** thrusters that push up throw the mech off the ground once each time the boost key is pressed. Lighter mechs jump higher, up to about 50 studs. Thrusters that push down do nothing.
 - **Flying:** as long as the boost key is held, the same thrusters keep lifting the mech. Letting go drops it, and pressing again catches it. These details are Claude's choice, to tune in playtests: there is no fuel, any thruster that pushes up is enough, and the lift is its thrust divided by the mech's weight, up to 60 studs a second. One Junk-Grade thruster lifts the starter mech at close to 30. In the air a mech steers at its normal speed but drifts like one on hover pads. It never falls faster than 200 studs a second.
 
+**Boost**
+
+Justin asked on 2026-12-20 for a boost that works like a sprint for every mech, whatever it moves on, and chose a meter that drains while the key is held. Holding the boost key makes any mech go faster until the meter runs out. Thrusters, jumping legs and Spring still do what they do on top of it. The numbers are Claude's choice, to tune in playtests:
+
+- **40% faster** than its movement parts carry it, also while skating.
+- **A full meter lasts 5 seconds.** It only drains while the mech moves. An empty one fills again once the key is let go.
+- **It fills 1 second after the key goes up,** from empty to full in 5 seconds.
+- **The HUD shows the meter** as a line with a bar, only while it isn't full. It reads "Boost empty" when it ran out.
+- **The server keeps its own meter** from how fast the mech goes, a quarter larger for lag, because it can't see the key. A mech that stays fast after that is put back, like any other mech that is too fast.
+- Bots don't boost yet. Ramjet counts while boosting, since the mech is then faster than its parts carry it.
+
 **How the game treats a build**
 
 - Speed comes from the number of working movement parts against total weight. Turn rate comes from how far apart they sit.

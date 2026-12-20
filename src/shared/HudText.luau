@@ -51,6 +51,8 @@ export type State = {
 	xp: number,
 	-- A weekly leaderboard reward they just got. Empty without one.
 	news: string,
+	-- How full the boost meter of their mech is, from 0 to 1. Nothing while they don't pilot one.
+	boost: number?,
 }
 
 local function clock(seconds: number): string
@@ -187,6 +189,19 @@ local function describe(state: State): { Line }
 	return lines
 end
 
+-- The boost meter shows only while it isn't full, so it stays out of the way until it matters.
+local function addBoost(lines: { Line }, state: State)
+	local left = state.boost
+	if left and left < 0.999 then
+		local tone: Tone = if left > 0 then "Plain" else "Warn"
+		table.insert(lines, {
+			text = if left > 0 then `Boost {math.floor(left * 100)}%` else "Boost empty",
+			tone = tone,
+			bar = left,
+		})
+	end
+end
+
 local function addAbility(lines: { Line }, state: State)
 	local ability = state.ability
 	if ability and ability.wait > 0 then
@@ -203,6 +218,7 @@ function HudText.lines(state: State): { Line }
 		add(lines, `Shield {state.practiceShield}`, "Shield")
 	end
 	addAbility(lines, state)
+	addBoost(lines, state)
 	return lines
 end
 
@@ -285,6 +301,7 @@ function HudText.compactLines(state: State): { Line }
 		add(lines, `Shield {state.practiceShield}`, "Shield")
 	end
 	addAbility(lines, state)
+	addBoost(lines, state)
 	return lines
 end
 
