@@ -3,14 +3,25 @@
 -- The player's own shield is on their HUD, so the bubble never blocks their view.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Bubble = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Bubble"))
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Barrel = require(Shared:WaitForChild("Barrel"))
+local Bubble = require(Shared:WaitForChild("Bubble"))
+local Parts = require(Shared:WaitForChild("Parts"))
 
 local Shields = {}
 
 local COLOR = Color3.fromRGB(120, 200, 255)
 
--- The bubbles that show right now, by their mech.
-local bubbles: { [Instance]: Part } = {}
+-- The news that a shield broke can arrive before the shot that broke it. For this many seconds, that shot still finds
+-- where the bubble was.
+local LINGERS = 0.5
+
+-- Where a mech's bubble is, counted from its root, and how wide it is. `brokeAt` is when its shield broke, if it did.
+type Shape = { root: BasePart, offset: CFrame, width: number, brokeAt: number? }
+-- Where a shot went into a bubble, which way the bubble faces there, and the radius of the bubble.
+export type Wave = { at: Vector3, normal: Vector3, radius: number }
+
+local shapes: { [Instance]: Shape } = {}
 
 local function makeBubble(): Part
 	local bubble = Instance.new("Part")
@@ -34,17 +45,21 @@ local function watch(mech: Instance)
 	local function refresh()
 		local left, root = mech:GetAttribute("Shield"), mech.PrimaryPart
 		-- Weapons are only armed in fights, so the hangar stays free of bubbles.
-		local shown = mech.Parent ~= nil
+		local canShow = mech.Parent ~= nil
 			and mech:GetAttribute("Armed") == true
 			and mech:GetAttribute("Cloaked") ~= true
-			and typeof(left) == "number"
-			and left > 0
+		local shown = canShow and typeof(left) == "number" and left > 0
 		if bubble then
 			bubble:Destroy()
 			bubble = nil
-			bubbles[mech] = nil
 		end
 		if not shown or not root then
+			local shape = shapes[mech]
+			if shape and canShow then
+				shape.brokeAt = shape.brokeAt or os.clock()
+			else
+				shapes[mech] = nil
+			end
 			return
 		end
 		local box, size = mech:GetBoundingBox()
@@ -58,7 +73,7 @@ local function watch(mech: Instance)
 		-- Outside the mech, so its outline keeps the mech's own shape.
 		made.Parent = workspace
 		bubble = made
-		bubbles[mech] = made
+		shapes[mech] = { root = root, offset = root.CFrame:ToObjectSpace(box), width = made.Size.X, brokeAt = nil }
 	end
 	for _, name in { "Shield", "Armed", "Cloaked" } do
 		mech:GetAttributeChangedSignal(name):Connect(refresh)
@@ -82,15 +97,30 @@ local function watch(mech: Instance)
 	refresh()
 end
 
--- Where a shot that hit a part of `mech` went into its bubble, and which way the bubble faces there. Nothing if no
--- bubble shows around that mech.
-function Shields.struck(mech: Instance?, from: Vector3, to: Vector3): (Vector3?, Vector3?)
-	local bubble = mech and bubbles[mech]
-	local at = if bubble then Bubble.entry(from, to, bubble.Position, bubble.Size.X) else nil
-	if not bubble or not at then
-		return nil, nil
+-- What a shot that ended on `hit` shows: where it ripples the bubble, if it does, and whether the armor shows a hit.
+-- Everything that marks hits asks here, so that the bubble and the armor never both show a hit that only one took.
+function Shields.struck(shot: Barrel.Shot, hit: RaycastResult): (Wave?, boolean)
+	local mech = hit.Instance.Parent
+	local shape = mech and shapes[mech]
+	local ripples, reaches = Bubble.shows(shot.soaked)
+	if not shape or not ripples or (shape.brokeAt and os.clock() - shape.brokeAt > LINGERS) then
+		return nil, true
 	end
-	return at, (at - bubble.Position).Unit
+	local middle, radius = (shape.root.CFrame * shape.offset).Position, shape.width / 2
+	local from = shot.from
+	local part = shot.gun and Parts.list[shot.gun.Name]
+	if shot.gun and part and part.gun and part.gun.fly then
+		-- A missile only tells the last bit of its flight, which is already inside the bubble.
+		if (shot.gun.Position - middle).Magnitude <= radius then
+			return nil, true
+		end
+		from = hit.Position - (shot.to - shot.from).Unit * 2 * shape.width
+	end
+	local at = Bubble.entry(from, hit.Position, middle, shape.width)
+	if not at then
+		return nil, true
+	end
+	return { at = at, normal = (at - middle).Unit, radius = radius }, reaches
 end
 
 function Shields.start()

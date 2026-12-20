@@ -5,9 +5,12 @@
 local Debris = game:GetService("Debris")
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
-local Vfx = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Vfx"))
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Bubble = require(Shared:WaitForChild("Bubble"))
+local Vfx = require(Shared:WaitForChild("Vfx"))
 
 local Bursts = {}
 
@@ -21,6 +24,8 @@ local SMOKE_EVERY = 0.1
 -- Roblox lets a light reach this far, in studs.
 local LIGHT_REACH = 60
 local RING_LINE = 10
+-- How much of its plane the circle fills.
+local RING_FILLS = 0.9
 local LINEAR = Enum.EasingStyle.Linear
 local PICTURES: { [string]: string } = {
 	Smoke = "rbxasset://textures/particles/smoke_main.dds",
@@ -68,8 +73,26 @@ local function ball(layer: Vfx.Layer, at: CFrame, scale: number)
 	Debris:AddItem(part, layer.lasts)
 end
 
--- A circle that spreads over the surface the effect sits on.
-local function ring(layer: Vfx.Layer, at: CFrame, effectScale: number)
+-- Spreads the plane of a ring over a bubble of the radius `dome`. Its circle goes from one radius to the other.
+local function spread(part: Part, at: CFrame, dome: number, from: number, to: number, lasts: number)
+	local middle = at.Position - at.LookVector * dome
+	local start = os.clock()
+	local age = 0
+	repeat
+		age = math.min((os.clock() - start) / lasts, 1)
+		local share = if GuiService.ReducedMotionEnabled
+			then 1
+			else TweenService:GetValue(age, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		local wide, high = Bubble.wave(dome, from + (to - from) * share)
+		part.Size = Vector3.new(wide * 2 / RING_FILLS, wide * 2 / RING_FILLS, 0.1)
+		part.CFrame = at.Rotation + middle + at.LookVector * high
+		RunService.PreRender:Wait()
+	until age >= 1
+end
+
+-- A circle that spreads over the surface the effect sits on. `dome` is the radius of the bubble it runs over, if that
+-- surface is one.
+local function ring(layer: Vfx.Layer, at: CFrame, effectScale: number, dome: number?)
 	local scale = if layer.fixed then 1 else effectScale
 	local part = plain("EffectRing")
 	part.Transparency = 1
@@ -85,7 +108,7 @@ local function ring(layer: Vfx.Layer, at: CFrame, effectScale: number)
 	local circle = Instance.new("Frame")
 	circle.AnchorPoint = Vector2.new(0.5, 0.5)
 	circle.Position = UDim2.fromScale(0.5, 0.5)
-	circle.Size = UDim2.fromScale(0.9, 0.9)
+	circle.Size = UDim2.fromScale(RING_FILLS, RING_FILLS)
 	circle.BackgroundTransparency = 1
 	circle.Parent = gui
 	local corner = Instance.new("UICorner")
@@ -96,9 +119,11 @@ local function ring(layer: Vfx.Layer, at: CFrame, effectScale: number)
 	line.Thickness = RING_LINE
 	line.Parent = circle
 	part.Parent = workspace
-	-- The circle fills nine tenths of its plane, so the plane is that much wider than the ring.
-	local width = layer.to * scale / 0.9
-	if GuiService.ReducedMotionEnabled then
+	-- The plane is wider than the ring.
+	local width = layer.to * scale / RING_FILLS
+	if dome then
+		task.spawn(spread, part, at, dome, layer.from * scale / 2, layer.to * scale / 2, layer.lasts)
+	elseif GuiService.ReducedMotionEnabled then
 		part.Size = Vector3.new(width, width, 0.1)
 	else
 		TweenService:Create(part, TweenInfo.new(layer.lasts, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
@@ -188,8 +213,8 @@ local function seenFrom(position: Vector3): (boolean, boolean)
 end
 
 -- Where the parts of an effect go that aren't at its middle: `to` is where its line ends, and `floor` is the ground
--- that its ring spreads over.
-export type Places = { to: Vector3?, floor: Vector3? }
+-- that its ring spreads over. `dome` is the radius of the bubble it sits on.
+export type Places = { to: Vector3?, floor: Vector3?, dome: number? }
 
 -- Plays the effect `name` at `at`, which looks away from the surface it sits on, or the way it flies. Returns whether
 -- it played.
@@ -214,7 +239,8 @@ function Bursts.play(name: string, at: CFrame, scale: number, places: Places?): 
 				ball(layer, at, scale)
 			elseif layer.kind == "Ring" then
 				local floor = places and places.floor
-				ring(layer, if floor then CFrame.lookAlong(floor, Vector3.yAxis, Vector3.xAxis) else at, scale)
+				local flat = if floor then CFrame.lookAlong(floor, Vector3.yAxis, Vector3.xAxis) else at
+				ring(layer, flat, scale, places and places.dome)
 			elseif layer.kind == "Line" then
 				local to = places and places.to
 				if to then
@@ -264,9 +290,9 @@ function Bursts.smoke(body: BasePart)
 end
 
 -- Plays an effect on a surface, pointing away from it.
-function Bursts.on(name: string, position: Vector3, normal: Vector3, scale: number): boolean
+function Bursts.on(name: string, position: Vector3, normal: Vector3, scale: number, places: Places?): boolean
 	local up = if math.abs(normal.Y) > 0.99 then Vector3.xAxis else Vector3.yAxis
-	return Bursts.play(name, CFrame.lookAlong(position, normal, up), scale)
+	return Bursts.play(name, CFrame.lookAlong(position, normal, up), scale, places)
 end
 
 return Bursts

@@ -9,6 +9,7 @@ local Damage = {}
 -- Health and attached follow the order of the build. `lost` in a result lists the parts that just came off.
 -- `shield` is the damage the mech's shield can still soak up, and `secondWind` whether it can still come back.
 -- `dealt` is what the shield and the part really lost, so a big hit on a nearly broken part doesn't score extra.
+-- `soaked` is how much of that the shield lost.
 export type State = {
 	build: BuildRules.Build,
 	health: { number },
@@ -17,7 +18,7 @@ export type State = {
 	shield: number,
 	secondWind: boolean,
 }
-export type Result = { lost: { number }, exploded: boolean, dealt: number, shieldBroke: boolean }
+export type Result = { lost: { number }, exploded: boolean, dealt: number, soaked: number, shieldBroke: boolean }
 
 -- A mech explodes with this share of its Power left, or less.
 Damage.EXPLODES_AT = 0.25
@@ -88,7 +89,7 @@ end
 function Damage.hit(state: State, index: number, amount: number): Result
 	assert(amount >= 0, "Damage can't be negative")
 	if not state.attached[index] or Damage.powerLeft(state) <= Damage.EXPLODES_AT then
-		return { lost = {}, exploded = false, dealt = 0, shieldBroke = false }
+		return { lost = {}, exploded = false, dealt = 0, soaked = 0, shieldBroke = false }
 	end
 	local soaked = math.min(state.shield, amount)
 	state.shield -= soaked
@@ -97,7 +98,7 @@ function Damage.hit(state: State, index: number, amount: number): Result
 	state.health[index] -= hurt
 	local dealt = soaked + hurt
 	if state.health[index] > 0 then
-		return { lost = {}, exploded = false, dealt = dealt, shieldBroke = shieldBroke }
+		return { lost = {}, exploded = false, dealt = dealt, soaked = soaked, shieldBroke = shieldBroke }
 	end
 
 	state.attached[index] = false
@@ -131,6 +132,7 @@ function Damage.hit(state: State, index: number, amount: number): Result
 		lost = lost,
 		exploded = Damage.powerLeft(state) <= Damage.EXPLODES_AT,
 		dealt = dealt,
+		soaked = soaked,
 		shieldBroke = shieldBroke,
 	}
 end

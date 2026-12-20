@@ -10,6 +10,8 @@ local Barrel = {}
 -- One shot as everyone sees it. `gun` is missing on devices that haven't loaded that mech.
 -- `lands` is how many seconds a lobbed shot takes to come down on `to`.
 -- `mends` is the part that a repair beam hit, if it gave its mech health. `chases` is the part a missile flies after.
+-- `soaked` is the share of its damage to the mech it hit that the shield took, from 0 to 1. It is missing for a shot
+-- that did no damage, or none yet.
 export type Shot = {
 	gun: BasePart?,
 	from: Vector3,
@@ -17,6 +19,7 @@ export type Shot = {
 	lands: number?,
 	mends: BasePart?,
 	chases: BasePart?,
+	soaked: number?,
 }
 
 -- Roblox cuts off anything longer than 2,048 studs. This stays a little under it.

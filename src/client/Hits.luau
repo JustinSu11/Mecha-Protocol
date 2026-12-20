@@ -53,19 +53,21 @@ local function show(shot: Barrel.Shot)
 	if not name then
 		return
 	end
-	-- A shield takes the shot before it reaches the armor. A shell still bursts, because its ring shows how far.
-	if hit and not shot.lands then
-		local at, normal = Shields.struck(hit.Instance.Parent, shot.from, hit.Position)
-		if at and normal then
-			Bursts.on("Ripple", at, normal, if name == "Hit" then SMALL_RIPPLE else scale)
-			if name ~= "Burst" then
-				return
-			end
-		end
-	end
 	if not hit then
 		Bursts.play(name, CFrame.lookAlong(shot.to, way), scale)
-	elseif not hasOwn(gun.Name, part.grade) then
+		return
+	end
+	local isOnArmor = true
+	if not shot.lands then
+		local wave, reaches = Shields.struck(shot, hit)
+		isOnArmor = reaches
+		if wave then
+			local size = if name == "Hit" then SMALL_RIPPLE else scale
+			Bursts.on("Ripple", wave.at, wave.normal, size, { dome = wave.radius })
+		end
+	end
+	-- A blast shows behind a shield that held too, because its ring shows how far it reaches.
+	if (isOnArmor or name == "Burst") and not hasOwn(gun.Name, part.grade) then
 		Bursts.on(name, hit.Position, hit.Normal, scale)
 	end
 end

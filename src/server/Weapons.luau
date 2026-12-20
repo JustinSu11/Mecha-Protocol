@@ -92,12 +92,14 @@ local function fuse(mech: Model, from: Vector3, path: Vector3, radius: number): 
 	return if first then from + way * first else nil
 end
 
--- Damages every part of other mechs within `radius` of where a shot landed, less toward the edge.
-local function burst(mech: Model, at: Vector3, radius: number, damage: number)
+-- Damages every part of other mechs within `radius` of where a shot landed, less toward the edge. Returns what it dealt
+-- to `struck`, and how much of that the shield took.
+local function burst(mech: Model, at: Vector3, radius: number, damage: number, struck: Instance?): (number, number)
 	-- The mech may have been destroyed while a lobbed shot was in the air.
 	if not mech.Parent then
-		return
+		return 0, 0
 	end
+	local dealt, soaked = 0, 0
 	local params = OverlapParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { mech }
@@ -106,10 +108,16 @@ local function burst(mech: Model, at: Vector3, radius: number, damage: number)
 			-- Measured to the nearest point of the part's box, so a big part that was hit directly gets all of it.
 			local share = Splash.share(distanceTo(part.CFrame, part.Size, at), radius)
 			if share > 0 then
-				MechHealth.hit(part, damage * share, mech, "Shot")
+				local isStruck = part.Parent == struck
+				local lost, held = MechHealth.hit(part, damage * share, mech, "Shot")
+				if isStruck then
+					dealt += lost
+					soaked += held
+				end
 			end
 		end
 	end
+	return dealt, soaked
 end
 
 -- A lobbed shot comes down on `spot` from above, so it lands on whatever is over it: a roof, or a flying mech.
@@ -271,6 +279,9 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 			end
 			local to = if hit then hit.Position else muzzle + path
 			local mends: BasePart?, chases: BasePart? = nil, nil
+			-- Looked up now, because the hit can break the part off or destroy the mech.
+			local struck = hit and hit.Instance.Parent
+			local dealt, soaked = 0, 0
 			if gun.mend then
 				if hit and MechHealth.mend(hit.Instance, damage, mech) then
 					mends = hit.Instance
@@ -287,17 +298,17 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 				to = from + path.Unit * math.min(path.Magnitude, (target - from).Magnitude)
 				task.delay(gun.lob, land, mech, to, gun.splash, damage)
 			elseif gun.splash then
-				burst(mech, to, gun.splash, damage)
+				dealt, soaked = burst(mech, to, gun.splash, damage, struck)
 			elseif gun.flak then
 				local burstAt = fuse(mech, from, to - from, gun.flak)
 				if burstAt then
 					to = burstAt
 					burst(mech, to, gun.flak, damage)
 				elseif hit then
-					MechHealth.hit(hit.Instance, damage * Flak.GROUND_SHARE, mech, "Shot")
+					dealt, soaked = MechHealth.hit(hit.Instance, damage * Flak.GROUND_SHARE, mech, "Shot")
 				end
 			elseif hit then
-				MechHealth.hit(hit.Instance, damage, mech, if gun.punch then "Punch" else "Shot")
+				dealt, soaked = MechHealth.hit(hit.Instance, damage, mech, if gun.punch then "Punch" else "Shot")
 			end
 			table.insert(shots, {
 				gun = block,
@@ -306,6 +317,7 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 				lands = gun.lob,
 				mends = mends,
 				chases = chases,
+				soaked = if dealt > 0 then soaked / dealt else nil,
 			})
 		end
 	end
