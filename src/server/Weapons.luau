@@ -142,8 +142,9 @@ local function chase(mech: Model, gun: BasePart, flight: Homing.Flight, damage: 
 			-- The mech may have been destroyed in the meantime.
 			if hit and mech.Parent then
 				local share = Bubble.spills(MechHealth.hit(hit.Instance, damage, mech, "Shot"))
-				if share and spilled then
-					spilled(gun, hit.Position, share)
+				local hear = spilled
+				if share and hear then
+					hear(gun, hit.Position, share)
 				end
 			end
 			return

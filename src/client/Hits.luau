@@ -36,7 +36,7 @@ end
 
 -- `isSpill` is for a missile whose damage the server says went past the shield. The device already rippled the bubble
 -- when its own missile got there, so this only adds the hit on the armor.
-local function show(shot: Barrel.Shot, isSpill: boolean?)
+local function draw(shot: Barrel.Shot, isSpill: boolean)
 	local gun = shot.gun
 	local part = gun and Parts.list[gun.Name]
 	local way = shot.to - shot.from
@@ -84,6 +84,10 @@ local function show(shot: Barrel.Shot, isSpill: boolean?)
 	end
 end
 
+local function show(shot: Barrel.Shot)
+	draw(shot, false)
+end
+
 function Hits.start()
 	-- A missile shows its hit when it gets there.
 	Missiles.listen(show)
@@ -100,7 +104,7 @@ function Hits.start()
 		if spills and spills:IsA("UnreliableRemoteEvent") then
 			spills.OnClientEvent:Connect(function(gun: BasePart?, at: Vector3, soaked: number)
 				if gun then
-					show({ gun = gun, from = gun.Position, to = at, soaked = soaked }, true)
+					draw({ gun = gun, from = gun.Position, to = at, soaked = soaked }, true)
 				end
 			end)
 		end
