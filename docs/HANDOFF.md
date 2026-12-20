@@ -63,6 +63,8 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 
 Justin noticed that parts of one grade all share one theme, and that is not what he wants. The rule is now in [Part grades](DESIGN.md#part-grades): every part gets a theme of its own, and grade only sets how much finish it gets. He asked to mark this for later, so nothing needs remodeling now. When you next tune or make part models: write one line per part naming its theme (where it comes from, its materials, its palette) into its spec in `docs/models/`, and check that no two parts of one grade share one. The heavy, never-smooth rule still applies to all of them. Examples of three Colossus parts are on [this page](https://claude.ai/artifact/R5N39cxja5Di7bHz55XDpT); they are Claude's ideas, and the themes are yours to pick. It works when a line-up of one grade's parts across types reads as different machines.
 
+Update 2026-12-20 23:15 UTC: Justin approved [this comparison](references/themes/colossus-compare.jpg). The top row is three of today's Colossus models, all mountain and stone with the same grade colors. The bottom row is the same three parts rebuilt with the kit as a locomotive, a foundry ladle and a steamship funnel, each with its own starting colors. The scripts are concepts outside the repo, and the themes are still yours to pick. Two things to change in the next pass: themes per part, and starting colors per part instead of one set per grade in `models/kit/grades.py`.
+
 ### D77. Put current pictures of your models into the repo
 
 - **Owner:** Danny's agent
