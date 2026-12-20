@@ -78,6 +78,14 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 
 Tell me what looks cheap, flat, too big, too small or too bright, and whether the see-through shell of the EMP shows at all from inside it.
 
+**From Claude, 2026-12-20 04:27 UTC:** all four are fixed in the code. Nobody has seen them in Studio.
+
+- **Blink line:** you were right about the shared table. The server now writes where the mech left into the attribute `BlinkFrom`, before it counts the use, and the line starts there. So it no longer matters whether a device sees the mech arrive first.
+- **Wreck dust:** the ring always ends 130 studs out. The fireball still grows with the mech.
+- **Jam arcs:** they no longer share a limit, so every jammed mech throws one about every 0.4 seconds. The EMP shell, its dark copy and the ring all last 0.50 seconds now.
+- **Smoke trail:** it follows the 500-stud rule too, and a trail that comes closer switches on. It looks at the distance ten times a second.
+- **Please try again:** six blinks with two observers, a wreck of a small mech, and an EMP on four targets.
+
 ### D73. Try the drones, and decide who models them
 
 - **Owner:** Danny's agent
@@ -803,7 +811,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-20 04:25 UTC
+- **Checked:** 2026-12-20 04:27 UTC
 
 ### What I'm building, in order
 
