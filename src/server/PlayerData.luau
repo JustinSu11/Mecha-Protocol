@@ -6,7 +6,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Achievements = require(ReplicatedStorage.Shared.Achievements)
 local Contracts = require(ReplicatedStorage.Shared.Contracts)
-local MatchRewards = require(ReplicatedStorage.Shared.MatchRewards)
 local BlackMarket = require(ReplicatedStorage.Shared.BlackMarket)
 local Crates = require(ReplicatedStorage.Shared.Crates)
 local Fusing = require(ReplicatedStorage.Shared.Fusing)
@@ -119,7 +118,6 @@ local function publish(player: Player, save: SaveRecord.Save)
 			player:SetAttribute(`Contract{item.id}`, save.daily.progress[item.id] or 0)
 		end
 	end
-	player:SetAttribute("MatchesToday", save.daily.progress[MatchRewards.KEY] or 0)
 	-- The builder shows the palettes and finishes they have.
 	for key, count in save.extras do
 		player:SetAttribute(key, count)
@@ -176,24 +174,6 @@ function PlayerData.recordContracts(player: Player, match: Achievements.Match): 
 	end
 	publish(player, save)
 	return ids
-end
-
--- Counts a finished match toward today's match rewards and gives the ones it earned. Returns their match counts.
-function PlayerData.recordMatchRewards(player: Player, match: Achievements.Match): { number }
-	local save = saves[player]
-	if not save then
-		return {}
-	end
-	local earned: { number } = {}
-	for _, reward in MatchRewards.count(save.daily, os.time() // Contracts.DAY, match) do
-		save.scrap += reward.scrap or 0
-		if reward.crate then
-			save.crates[reward.crate] = (save.crates[reward.crate] or 0) + 1
-		end
-		table.insert(earned, reward.matches)
-	end
-	publish(player, save)
-	return earned
 end
 
 -- Settles one leaderboard week, with a reward if the player earned one. Returns false if it was settled before.
