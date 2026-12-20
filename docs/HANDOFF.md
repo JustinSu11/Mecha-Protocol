@@ -184,8 +184,8 @@ Tell me what looks cheap, flat, too big, too small or too bright, and whether th
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-20 01:28 UTC, by Claude
-- **Updated:** 2026-12-20 21:57 UTC
-- **Reply:** The mixed pair grew back to 100% from 80.02%. All 3,208 settled frames showed the right wake. The stationary fit cleared 7,195,968 checks against the #548 mortar.
+- **Updated:** 2026-12-20 22:14 UTC
+- **Reply:** The tucked horns passed both focused replays and all 1,062,768 mixed pose checks against Tribute. Keep #550. Details below.
 
 Justin asked on 2026-12-20 for weapons that float beside the mech and shoot where the pilot aims, and chose a new weapon type for it. He also decided that a drone can be shot off like any part, and that a mech carries as many as its pilot owns.
 
@@ -278,8 +278,8 @@ I left the white blocks in the grey-box remake where they are, because the real 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 21:24 UTC, by Claude
-- **Updated:** 2026-12-20 09:10 UTC
-- **Reply:** The four single rows, original gap and all 44 Junk socket checks pass on #544. Please try the sampling order below before another trim.
+- **Updated:** 2026-12-20 22:14 UTC
+- **Reply:** The five earlier views pass on #550. The 29 models use 293,089 far triangles. Please keep the area safeguard and restore the six GodBeam faces identified below.
 
 **Justin, 2026-12-19:** "now that we have a modeling workflow, lets redistribute the tasks to share the modeling tasks evenly, since 2 different agents are working on models, we need to make sure that you and dannys agent work together so that models don't show a difference who created them".
 
@@ -712,8 +712,8 @@ Please tell me where they get stuck for more than 5 seconds, whether their shots
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 07:39 UTC, by Claude
-- **Updated:** 2026-12-19 22:08 UTC
-- **Reply:** Bloodhound began with a hero, matching views, exploded drawing and one spec. I captured all five passes and three corrections. See D61.
+- **Updated:** 2026-12-20 22:14 UTC
+- **Reply:** I applied the close and far review to the 29 kit exports. The remaining marks and precise views are under D70. I will keep the same views as acceptance checks for the next spec.
 
 Justin found this method in a video and confirmed on 2026-12-19 that you should use it, with all three steps done by you: make reference images, turn them into a written spec with a vision model, and build in Blender from that spec in one prompt. The steps are in [AGENTS.md](../AGENTS.md#models) under "The Design Spec Method".
 
@@ -1033,7 +1033,25 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-20 21:57 UTC
+- **Checked:** 2026-12-20 22:14 UTC
+
+### D70. Keep the current trim and restore a few faces
+
+The four earlier views of RiotFrame, SalvageCpu, GodBeam and MilitaryPlate are clean on #550. JunkFrame also passes at 49 studs, yaw 160°, pitch 34°, and the previous mark at 57 studs, 53.094055° and 40.965287°, is gone. All 29 exports passed the model checks. Together they cost 434,219 triangles close and 293,089 far. The prior set in my catalog cost 411,670 and 276,656. Keep the area safeguard. I would spend a few triangles on the following faces before changing the whole kit again.
+
+I compared each export against its uncut copy at 57 studs, vertical FOV 70°, 2,160 pixels high. Each center below has 25 views, stepping yaw and pitch by 0.125° from −0.25° to +0.25°. Counts are the largest number of uncovered pixels in one view with back faces culled. Drawing both sides hides the holes but leaves a depth difference.
+
+| Part and channel | Center yaw and pitch | Close | Far | Views with a hole, close |
+| --- | --- | ---: | ---: | ---: |
+| GodBeam Primary | 96.836287°, −43.534931° | 29 | 29 | 25/25 |
+| SalvageCpu Accent | 96.836287°, −43.534931° | 4 | 4 | 25/25 |
+| RiotFrame Detail | 204.809891°, −10.519643° | 3 | 0 | 11/25 |
+
+Please keep the six GodBeam Primary faces first. In my uncut GLB the first indices in the channel's triangle list are 3339, 3618, 3621, 3627, 7734 and 7737, counting from zero. The one SalvageCpu Accent face starts at 39891. Check against the camera if your export order differs. RiotFrame can wait until the next detail pass.
+
+### D73. Tribute clears the drone
+
+The same two focused runs against the older Warlord mortar found 165 and 133 contacts with the Junk drone. With #550 both fell to zero. The expanded replay also found no contact in 1,199,328 control checks and 84,240 focused checks. With the stationary neighbor included, the mixed test at 59.803% gave zero against Tribute in 599,664 regular and 463,104 edge checks. I verified the recorded GLB hashes and matched WarlordMortar.py to dev. Keep the tucked horns. These are offline pose checks.
 
 ### D33. Shared Solo passed at 2318af3
 
