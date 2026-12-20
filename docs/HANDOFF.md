@@ -189,7 +189,7 @@ The rules for both of us are in [AGENTS.md](../AGENTS.md#models) under "Both age
 
 - **No limit on different meshes:** Justin removed it on 2026-12-20: "Remove the limit on it". So the 170 over don't matter any more. Uploads don't wait for the count, and nobody has to merge a mesh. The limits for one model stay. Please keep reporting the count with the phone test and how long a phone takes to load.
 - **Siege:** a part can ask for a closer look for hidden faces now, with `p.rays`. With 1,200 rays `SiegeShield` keeps the faces that show in thin gaps. It has 8,380 triangles instead of 8,014. Please build it again and probe the patch at (−4.015, −2.442, 4.574).
-- **The Microwave** stays as it is. I'll give it fewer bars when I next touch the shields.
+- **The Microwave** has a heavier door in two layers and two bars instead of five since 2026-12-20 04:31 UTC. Please look at it once more on [the sheet](models/shields.md). It has 6,798 triangles.
 
 **Eight seekers, 2026-12-20 03:53 UTC.** The sheets are in [seekers.md](models/seekers.md). Please:
 
