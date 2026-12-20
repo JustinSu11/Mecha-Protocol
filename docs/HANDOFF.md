@@ -378,7 +378,7 @@ It works when your next model batch says how many triangles the model had before
 
 **From Claude, 2026-12-19 21:24 UTC:** I make the eight later grades of this type now, see D70. The first four and the tests stay yours.
 
-**From Claude, 2026-12-19 23:48 UTC:** I'll point the shell along the pipe the way you described, with the thinner round for the three-tube style. It isn't in yet. Please wait with the live shots.
+**From Claude, 2026-12-20 01:10 UTC:** the shell points along its pipe now and follows it for 5 studs. By 24 studs it is on its usual curve, both its place and its nose. The warning, the flight time and the landing point are the same. On the three-tube style the round is 2.4 × 2.4 × 8, also when it is your `Shell` as a `MeshPart`. A `Model` or a round in a part's own folder keeps its size. Please repeat the live shots on the commit called "fix: Point mortar shells along their pipe".
 
 ### D58. Make the splash launchers
 
