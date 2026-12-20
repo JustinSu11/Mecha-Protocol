@@ -37,10 +37,12 @@ for _ = 1, 5000 do
 		local point = MechLayout.snapPoint(build, spots, at.parent, at.snap)
 		build = BuildEdit.add(build, ids[math.random(#ids)], at, math.random(0, 3))
 		-- The new part has to touch the ball the player tapped.
+		-- A drone floats that far off the ball, and nothing else does.
+		local off = (Parts.list[build[#build].id].gap or 0) + 1e-6
 		local low, high = MechLayout.bounds({ build[#build] }, { MechLayout.place(build)[#build] })
-		assert(point.x >= low.x - 1e-6 and point.x <= high.x + 1e-6, "A part landed away from its snap")
-		assert(point.y >= low.y - 1e-6 and point.y <= high.y + 1e-6, "A part landed away from its snap")
-		assert(point.z >= low.z - 1e-6 and point.z <= high.z + 1e-6, "A part landed away from its snap")
+		assert(point.x >= low.x - off and point.x <= high.x + off, "A part landed away from its snap")
+		assert(point.y >= low.y - off and point.y <= high.y + off, "A part landed away from its snap")
+		assert(point.z >= low.z - off and point.z <= high.z + off, "A part landed away from its snap")
 	else
 		build = BuildEdit.remove(build, math.random(#build))
 	end

@@ -83,6 +83,8 @@ export type Part = {
 	mount: Face?,
 	-- How far up its side a part with a side mount is joined, from -1 (bottom edge) to 1 (top edge).
 	mountHeight: number?,
+	-- Drones only: it floats this many studs off the snap it is on, and aims all the way around.
+	gap: number?,
 	snaps: { Point },
 }
 
@@ -446,6 +448,19 @@ local list: { [string]: Part } = {
 		size = { 8, 8, 20 },
 		gun = { damage = 6, cooldown = 0.2, range = 900, seek = 8 },
 		mount = "Left",
+		snaps = {},
+	},
+	JunkDrone = {
+		name = "Toy Chopper",
+		kind = "Weapon",
+		grade = 1,
+		power = 90,
+		health = 120,
+		weight = 10,
+		size = { 12, 12, 12 },
+		gun = { damage = 8, cooldown = 0.2, range = 1000 },
+		gap = 14,
+		mount = "Bottom",
 		snaps = {},
 	},
 	JunkRepairBeam = {
