@@ -49,9 +49,10 @@ function Aim.within(straightness: number, reach: number): boolean
 	return straightness >= math.cos(math.rad(reach)) - 1e-4
 end
 
--- Whether a point measured from the middle of a block is inside it. Touching the surface doesn't count.
-function Aim.inside(x: number, y: number, z: number, size: { number }): boolean
-	return math.abs(x) < size[1] / 2 - 0.1 and math.abs(y) < size[2] / 2 - 0.1 and math.abs(z) < size[3] / 2 - 0.1
+-- Whether a point measured from the middle of a block is inside it. Touching the surface only counts with `touching`.
+function Aim.inside(x: number, y: number, z: number, size: { number }, touching: boolean?): boolean
+	local more = if touching then 0.1 else -0.1
+	return math.abs(x) < size[1] / 2 + more and math.abs(y) < size[2] / 2 + more and math.abs(z) < size[3] / 2 + more
 end
 
 return Aim

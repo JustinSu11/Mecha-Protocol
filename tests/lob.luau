@@ -79,6 +79,11 @@ local Barrel = luau.load(fs.readFile("src/shared/Barrel.luau"), {
 	},
 })()
 local stands = CFrame.new(40, 80, -15) * CFrame.Angles(0, 0.7, 0)
+local joint: any = {
+	IsA = function()
+		return true
+	end,
+}
 local function gun(id: string, hasModel: boolean): any
 	return {
 		Name = id,
@@ -87,7 +92,7 @@ local function gun(id: string, hasModel: boolean): any
 			return 45
 		end,
 		FindFirstChild = function()
-			return if hasModel then {} else nil
+			return if hasModel then joint else nil
 		end,
 	}
 end
@@ -116,6 +121,13 @@ for id, job in Parts.jobs do
 	assert(Barrel.mouth(gun(id, false), Vector3.zero) == nil, "A plain block has no pipe")
 end
 assert(mortars == 12, "Every grade has a mortar")
+-- The model bounces with the mech's steps, so the shell comes out of the pipe where the model is.
+local walking, spot = gun("JunkMortar", true), stands * Vector3.new(0, 0, -900)
+local standing = assert(Barrel.mouth(walking, spot))
+joint.Part0 = { CFrame = CFrame.new(0, 3, 0) * stands }
+local bounced = assert(Barrel.mouth(walking, spot))
+assert((bounced - standing - Vector3.new(0, 3, 0)).Magnitude < 1e-2, "The shell starts beside its pipe on a walk")
+joint.Part0 = nil
 assert(Barrel.isThin("SalvageMortar") and not Barrel.isThin("JunkMortar") and not Barrel.isThin("JunkCannon"))
 local cannon = gun("JunkCannon", true)
 local high = stands * Vector3.new(0, 300, -400)
