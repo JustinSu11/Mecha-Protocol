@@ -164,7 +164,8 @@ end
 
 -- The share of its full size that the model of a part has. A drone that is squeezed between two parts is smaller.
 local function sizeOf(block: BasePart): number
-	local shrunk = block:GetAttribute("Shrunk")
+	local skin = block:FindFirstChild("Skin")
+	local shrunk = skin and skin:GetAttribute("Shrunk")
 	return if typeof(shrunk) == "number" then shrunk else 1
 end
 

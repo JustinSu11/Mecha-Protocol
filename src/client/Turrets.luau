@@ -36,24 +36,22 @@ local ROTOR_SPEED = 22
 -- A gun that shot this recently, in seconds, is still firing. Its slowest shots are 0.19 seconds apart.
 local STILL_FIRING = 0.4
 
--- The models of drones that were made smaller: their full scale, and the share of it they have now.
-local shrunk: { [Model]: { full: number, size: number } } = {}
-setmetatable(shrunk, { __mode = "k" })
-
--- Makes the model of a drone as small as the parts around it need. Its muzzle and the effect on it shrink with it.
+-- Makes the model of a drone as small as the parts around it need. Its muzzle and the effect on it shrink with it. Both
+-- sizes are kept on the model: a table with weak keys forgets a model that is still there, and it would shrink again.
 local function shrink(block: BasePart, now: number)
 	local skin = block:FindFirstChild("Skin")
 	if not skin or not skin:IsA("Model") then
 		return
 	end
-	local size, known = Barrel.size(block, now), shrunk[skin]
-	if size == (if known then known.size else 1) then
+	local size = Barrel.size(block, now)
+	if size == (skin:GetAttribute("Shrunk") or 1) then
 		return
 	end
-	local full = if known then known.full else skin:GetScale()
-	shrunk[skin] = { full = full, size = size }
+	local known = skin:GetAttribute("FullScale")
+	local full = if typeof(known) == "number" then known else skin:GetScale()
+	skin:SetAttribute("FullScale", full)
+	skin:SetAttribute("Shrunk", if size < 1 then size else nil)
 	skin:ScaleTo(full * size)
-	block:SetAttribute("Shrunk", if size < 1 then size else nil)
 end
 
 -- Draws a rod from where the fist sits to where its model is now.

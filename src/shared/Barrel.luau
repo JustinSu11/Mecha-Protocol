@@ -256,8 +256,8 @@ function Barrel.cleared(block: BasePart, clock: number, at: CFrame): CFrame
 end
 
 -- Where shots leave the model of a gun, counted from its middle while it points straight ahead. A model can mark the
--- spot with an attachment named `Muzzle` on its PrimaryPart, which shrinks with the model. `Shrunk` is the share of its
--- full size that the model of a drone has on this device.
+-- spot with an attachment named `Muzzle` on its PrimaryPart, which shrinks with the model. Its `Shrunk` is the
+-- share of its full size that the model of a drone has on this device.
 local function muzzleOf(block: BasePart): Vector3
 	local skin = block:FindFirstChild("Skin")
 	local root = if skin and skin:IsA("Model") then skin.PrimaryPart else nil
@@ -265,7 +265,7 @@ local function muzzleOf(block: BasePart): Vector3
 	if mark and mark:IsA("Attachment") then
 		return mark.Position
 	end
-	local shrunk = block:GetAttribute("Shrunk")
+	local shrunk = skin and skin:GetAttribute("Shrunk")
 	return Vector3.new(0, 0, -block.Size.Z / 2 * (if typeof(shrunk) == "number" then shrunk else 1))
 end
 
