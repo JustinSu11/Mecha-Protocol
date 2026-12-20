@@ -11,19 +11,19 @@ None of them has a barrel, so that nobody takes one for a gun:
 | Plain | A coil and a fork of three prongs, with a core between them |
 | Long beam | A long rod through three rings that get smaller to the front |
 | Surge | Three thick windings and a wide trumpet with a grate in it |
-| Pulse | A round tank in hoops, with a short nozzle |
+| Pulse | A round tank in hoops, with a short nozzle that three ribs and a bead close |
 
 **Shared meshes:** the two of one style have the same `Secondary` and the same `Hardware`. `models/kit/mender.py` has the four styles.
 
 | Part | Style | What tells it apart | Glow | Triangles | Without `Detail` |
 | --- | --- | --- | --- | --- | --- |
-| Field Medic, `MilitaryRepairBeam` | Pulse | Bottles in a rack on both sides with hoses to the tank, and a rolled stretcher on the roof | A lamp behind bars, under the tank | 13,274 | 9,528 |
+| Field Medic, `MilitaryRepairBeam` | Pulse | Bottles in a rack on both sides with hoses to the tank, and a rolled stretcher on the roof | A lamp behind bars, under the tank | 13,466 | 9,720 |
 | Blacksmith, `SiegeRepairBeam` | Surge | An anvil on the roof and a hammer on both sides | The fire in the throat of the trumpet and under the coil | 11,156 | 6,880 |
 | Lifeline, `WarlordRepairBeam` | Long beam | A winch on the roof, spikes around the breech and a grappling hook under the rod | The cord, soft green: on the winch and in five turns around the rod | 15,686 | 12,456 |
 | Heart of the Mountain, `ColossusRepairBeam` | Plain | Cliffs of cast blocks in steps, tied with bands | A rough crystal in the fork and smaller ones on the roof, deep rose | 10,288 | 7,824 |
 | Phoenix Thread, `CataclysmRepairBeam` | Long beam | Burnt feathers in a fan behind, with the head of the bird on the roof and three claws below | Nine threads between the rings, and the eyes, ember orange | 12,766 | 11,046 |
 | Last Rites, `ExtinctionRepairBeam` | Plain | A coffin for a breech with a figure on the lid, candles, a closed bud of bone in the fork | The wick of the lantern under the coil, blue-white | 15,650 | 12,480 |
-| Miracle, `GodRepairBeam` | Pulse | Two hands of marble that carry the tank, below a halo | The water in the lower two thirds of the tank, with a drop that rises from it | 17,208 | 13,696 |
+| Miracle, `GodRepairBeam` | Pulse | Two hands of marble that carry the tank, below a halo | The water in the lower two thirds of the tank, with a drop that rises from it | 17,400 | 13,888 |
 | Lazarus, `ForbiddenRepairBeam` | Surge | Strips of linen around the coil, bone hands that hold the rim from inside, and a tomb with its stone rolled away | The seams of the linen, a dim off-white | 14,840 | 12,982 |
 
 **Where the personal effects go**, in studs from the pivot (right, up, front):

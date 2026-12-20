@@ -44,7 +44,7 @@ def build():
     p.turned("Glow", v(0.5), v(1.7), [(0, 1.55), (1, 1.4)], 24)
     p.turned("Accent", v(1.4), v(2.0), [(0, 2.15), (0.6, 2.15), (1, 1.95), (1, 1.5), (0, 1.5)], 28)
     for x in (-0.9, -0.3, 0.3, 0.9):
-        p.slab("Accent", at @ Matrix.Translation((x, 0, 1.45)), box(-0.13, -1.6, 0.13, 1.6, 0.03), 0.45, 0.06, both=True)
+        p.slab("Accent", at @ Matrix.Translation((x, 0, 1.45)), box(-0.13, -1.6, 0.13, 1.6, 0.06), 0.45, 0.06, both=True)
     for i in range(6):
         a = math.pi * i / 3
         p.horn("Accent", [at @ spot(2.4, a, -2.2), at @ spot(3.6, a, -1.8), at @ spot(4.4, a, 0.2)], [0.5], 12)
