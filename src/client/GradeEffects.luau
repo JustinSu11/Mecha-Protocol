@@ -69,9 +69,6 @@ type Wake = {
 
 local wakes: { [Model]: Wake } = {}
 local impacts, steps = 0, 0
--- When each repair beam last left a mark.
-local mendedAt: { [BasePart]: number } = {}
-setmetatable(mendedAt, { __mode = "k" })
 -- The guns that are charging, and the effect under each one that has ground below it.
 local charging: { [BasePart]: { mech: Model, effect: ChargeEffect? } } = {}
 
@@ -373,7 +370,9 @@ local function showImpact(folder: Instance, shot: Barrel.Shot)
 		return
 	end
 	local isMend = part.gun ~= nil and part.gun.mend == true
-	if isMend and (not shot.mends or os.clock() - (mendedAt[gun] or 0) < MEND_EVERY) then
+	-- When it last left a mark is kept on the gun. A table with weak keys forgets guns that are still there.
+	local markedAt = gun:GetAttribute("MarkedAt")
+	if isMend and (not shot.mends or (typeof(markedAt) == "number" and os.clock() - markedAt < MEND_EVERY)) then
 		return
 	end
 	if (shot.to - camera.CFrame.Position).Magnitude > FARTHEST_IMPACT then
@@ -413,7 +412,7 @@ local function showImpact(folder: Instance, shot: Barrel.Shot)
 	local source = if impacts < MOST_IMPACTS then find(folder, gun.Name, "Impact") else nil
 	if source then
 		if isMend then
-			mendedAt[gun] = os.clock()
+			gun:SetAttribute("MarkedAt", os.clock())
 		end
 		burst(source, hit.Position, hit.Normal)
 	end
