@@ -1066,7 +1066,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 
 ### Part grades
 
-| # | Grade | Materials and shape | Effects |
+| # | Grade | Finish | Effects |
 | --- | --- | --- | --- |
 | 1 | Junk-Grade | Rust, pipes, car parts, bolted plates | None, or a loose spark |
 | 2 | Salvage-Grade | Same family, better kept | None, or a loose spark |
@@ -1081,6 +1081,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 | 11 | God-Grade | Shapes that don't look human-made, floating pieces | Full aura, warped air, its own sounds and hit effects |
 | 12 | Forbidden-Grade | Looks like it could end the world | Full aura, warped air, its own sounds and hit effects |
 
+- **Every part has its own theme, and grade only sets its finish.** Justin's words, 2026-12-20: the models "follow a same theme as the other parts in the same rarity which is not the intent. Think like Valorant's and other games' rarities and how all their items look unique". So each part comes from a world of its own, such as a mining rig, a war shrine or an icebreaker's hull, with its own materials and palette. Grade decides how much finish it gets: wear, detail, lights, glow, moving and floating pieces, aura. The Finish column above is that dial, never a look that a grade's parts share. No two parts of one grade share a theme. This is for the next round of model tuning; models that exist stay until then. The examples and the reference games are on [this page](https://claude.ai/artifact/R5N39cxja5Di7bHz55XDpT): Valorant ties features to the tier and themes to the collection, and Destiny 2 Exotics each look distinct. The example themes are Claude's.
 - **One grade per part.** A part never comes in a second grade. A Junk cannon and a God cannon are different cannons with their own names, models and stats. No part is a recolor of another.
 - **Higher grades look cooler.** Low grades look like everyday mech parts. Lights, effects and auras get more impressive with each step up.
 - **A part's job is clear at a glance, at every grade.** A cannon always has a barrel, a body and a mount. A Junk cannon is a real cannon pieced together from scrap, not a pipe.
@@ -1118,7 +1119,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 - **It looks huge.** Panel lines, rivets, hatches, ladders and warning stripes are small next to the part. Edges are beveled, and armor has thickness.
 - **Detail comes in three sizes:** one strong outline, a few medium shapes, and small detail in groups with calm surfaces between them. Small detail everywhere turns into noise.
 - **Heavy and mechanical, never smooth.** Justin said on 2026-12-19 that large smooth surfaces look like a "low-grade gundam". He wants the weight and layered armor of Warhammer and the exposed machinery of Armored Core. So armor is thick slabs with flat chamfers, trim, a second layer and damaged edges, and pistons, hoses and boosters show between the plates. For spider legs he named Arc Raiders on the same day, for the shape of the leg, the number of joints and the direction. Those games set the feel only. The list of what that means is Claude's reading.
-- **Grades keep their own look.** Junk is just as detailed, but from scrap: mismatched plates, welds, rust and bare machinery. Higher grades get cleaner, then stranger.
+- **Grades keep their own finish, never a shared theme.** Junk is just as detailed, but pieced together from scrap: mismatched plates, welds, rust and bare machinery. Each Junk part is scrap from something different, such as a trawler winch or a fairground ride. Higher grades get cleaner, then stranger, each in the theme of its own part.
 - **Our own designs only.** Films set the level of detail, never the design. Don't copy a robot, part, logo or marking from one.
 
 | Limit | Number |
