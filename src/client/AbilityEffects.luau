@@ -19,8 +19,6 @@ local HEIGHT = 100
 local ARRIVES = 0.12
 -- Seconds between two arcs on a jammed mech.
 local ARC_EVERY = 0.4
--- How far below a mech's middle the ground may be, in studs.
-local FLOOR_REACH = 400
 -- A mech that exploded was this close to the blast, in studs.
 local SAME_SPOT = 20
 -- Seconds that the place of a mech is kept after it is gone, for the blast that follows.
@@ -41,16 +39,6 @@ local function middleOf(place: Place): Vector3
 	return place.pivot * place.middle
 end
 
--- The ground under a place, whatever mechs stand there.
-local function floorUnder(position: Vector3): Vector3?
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	local mechs = workspace:FindFirstChild("Mechs")
-	params.FilterDescendantsInstances = if mechs then { mechs } else {}
-	local hit = workspace:Raycast(position, -Vector3.yAxis * FLOOR_REACH, params)
-	return if hit then hit.Position else nil
-end
-
 local function carried(mech: Model)
 	local ids = {}
 	for _, block in mech:GetChildren() do
@@ -67,8 +55,8 @@ local function blink(mech: Model, from: CFrame, middle: Vector3, height: number)
 	end
 	local left, here = from * middle, mech:GetPivot() * middle
 	local scale = height / HEIGHT
-	Bursts.play("BlinkOut", UP + left, scale, { to = here, floor = floorUnder(left) })
-	Bursts.play("BlinkIn", UP + here, scale, { floor = floorUnder(here) })
+	Bursts.play("BlinkOut", UP + left, scale, { to = here, floor = Bursts.floor(left) })
+	Bursts.play("BlinkIn", UP + here, scale, { floor = Bursts.floor(here) })
 end
 
 local function used(mech: Model)
@@ -83,7 +71,7 @@ local function used(mech: Model)
 		end
 	else
 		local middle = middleOf(place)
-		Bursts.play("Emp", UP + middle, ability.far / 200, { floor = floorUnder(middle) })
+		Bursts.play("Emp", UP + middle, ability.far / 200, { floor = Bursts.floor(middle) })
 	end
 end
 
@@ -121,7 +109,7 @@ local function blast(explosion: Explosion)
 			break
 		end
 	end
-	if Bursts.play("Wreck", UP + at, height / HEIGHT, { floor = floorUnder(at) }) then
+	if Bursts.play("Wreck", UP + at, height / HEIGHT, { floor = Bursts.floor(at) }) then
 		explosion.Visible = false
 	end
 end

@@ -109,6 +109,13 @@ Tell me what looks cheap, flat, too big, too small or too bright, and whether th
 - **Heavy ring:** its plane slides inward by your formula. On a small bubble it stops at 90% of the radius, which is my number.
 - **Please try again:** your 12 exact breaks and the 12 upper-grade shots, a missile at a full shield, and the heavy ring from the side.
 
+**Flak clouds and blast rings, 2026-12-20 07:22 UTC.** In the code, not seen in Studio.
+
+- **Flak:** a shot carries `bursts` when its fuse really went off. Only then is there a cloud, also when the shell ends on the armor of a mech in the air, and `GradeEffects` leaves no mark there. A shot that ends at the edge of a practice zone shows nothing. A hit on the ground or a grounded mech is the weak hit, as before.
+- **Dust ring of a blast:** it lies on the floor below the blast now, for launchers and mortars. The look down starts 2 studs out from the wall. The flash stays where the shell hit. With no floor within 400 studs, the ring stays on the surface.
+- **Launchers with their own `Impact`:** they keep it, and the ring plays with it, whatever your pool does. Nothing else of the shared blast plays.
+- **Wreck ring at Y 50.5:** the look for the floor passes through everything that isn't anchored now, so loose parts no longer hold it up. I didn't find out which piece it was. Please repeat that one: a plate off first, then the mech destroyed.
+
 ### D73. Try the drones, and decide who models them
 
 - **Owner:** Danny's agent

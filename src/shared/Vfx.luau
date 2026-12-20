@@ -1039,21 +1039,21 @@ function Vfx.puffs(effect: Effect, isLight: boolean): number
 end
 
 -- Which effect a gun's shot leaves where it ends, and at what scale. `inAir` is for a shot that ended on nothing, and
--- `flew` is how many studs it went. Nothing for a shot that shows no hit: a repair beam, which has its own, and a
--- shot that ended in the sky.
-function Vfx.hit(gun: Parts.Gun, inAir: boolean, flew: number): (string?, number)
+-- `bursts` for a flak shell that went off. Nothing for a shot that shows no hit: a repair beam, which has its own, and
+-- a shot that ended in the sky.
+function Vfx.hit(gun: Parts.Gun, inAir: boolean, bursts: boolean?): (string?, number)
 	if gun.mend then
 		return nil, 1
 	elseif gun.punch then
 		-- A fist that lands is a heavy hit. One that swings at air shows nothing.
 		return if inAir then nil else "Slug", 1
 	elseif gun.flak then
-		if not inAir then
-			-- On a surface it didn't burst, so it is only a weak hit.
-			return "Hit", 1
+		if bursts then
+			-- Next to a mech in the air, also when it hits that mech.
+			return "AirBurst", gun.flak / 60
 		end
-		-- One that flew as far as it reaches found no mech in the air, and bursts nowhere.
-		return if flew < gun.range - 1 then "AirBurst" else nil, gun.flak / 60
+		-- One that didn't go off is only a weak hit. One that found nothing at all shows nothing.
+		return if inAir then nil else "Hit", 1
 	elseif gun.splash then
 		return if inAir then "AirBurst" else "Burst", gun.splash / (if inAir then 60 else 50)
 	elseif inAir then

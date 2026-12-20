@@ -24,6 +24,8 @@ local SMOKE_EVERY = 0.1
 -- Roblox lets a light reach this far, in studs.
 local LIGHT_REACH = 60
 local RING_LINE = 10
+-- How far below an effect the ground may be, in studs, and how many loose things on it are looked through.
+local FLOOR_REACH, MOST_DEBRIS = 400, 12
 -- How much of its plane the circle fills.
 local RING_FILLS = 0.9
 local LINEAR = Enum.EasingStyle.Linear
@@ -213,8 +215,8 @@ local function seenFrom(position: Vector3): (boolean, boolean)
 end
 
 -- Where the parts of an effect go that aren't at its middle: `to` is where its line ends, and `floor` is the ground
--- that its ring spreads over. `dome` is the radius of the bubble it sits on.
-export type Places = { to: Vector3?, floor: Vector3?, dome: number? }
+-- that its ring spreads over. `dome` is the radius of the bubble it sits on. With `only`, just that kind of layer shows.
+export type Places = { to: Vector3?, floor: Vector3?, dome: number?, only: Vfx.Kind? }
 
 -- Plays the effect `name` at `at`, which looks away from the surface it sits on, or the way it flies. Returns whether
 -- it played.
@@ -232,6 +234,9 @@ function Bursts.play(name: string, at: CFrame, scale: number, places: Places?): 
 	spot.Parent = workspace.Terrain
 	for _, layer in effect.layers do
 		if isLight and not layer.light then
+			continue
+		end
+		if places and places.only and places.only ~= layer.kind then
 			continue
 		end
 		task.delay(layer.at, function()
@@ -258,6 +263,26 @@ function Bursts.play(name: string, at: CFrame, scale: number, places: Places?): 
 		playing[name] -= 1
 	end)
 	return true
+end
+
+-- The ground under a place, whatever stands or lies there. The arena never moves, so anything loose is a mech, a part
+-- that broke off or other debris.
+function Bursts.floor(position: Vector3): Vector3?
+	local mechs = workspace:FindFirstChild("Mechs")
+	local ignored: { Instance } = if mechs then { mechs } else {}
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	for _ = 1, MOST_DEBRIS do
+		params.FilterDescendantsInstances = ignored
+		local hit = workspace:Raycast(position, -Vector3.yAxis * FLOOR_REACH, params)
+		if not hit then
+			return nil
+		elseif hit.Instance:IsA("Terrain") or hit.Instance.Anchored then
+			return hit.Position
+		end
+		table.insert(ignored, hit.Instance)
+	end
+	return nil
 end
 
 -- Leaves dark smoke behind a plain shell or missile while it flies, from its back end. Like the full look of every
