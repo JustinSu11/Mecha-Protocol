@@ -3,6 +3,7 @@ local Gait = require("../src/shared/Gait")
 
 local LEG = 48
 local stride = Gait.stride(LEG)
+assert(math.abs(Gait.stride(50) - 60) < 0.5, "A leg of 50 studs covers 60 studs in a full cycle")
 local widest = 0
 for step = 0, 1000 do
 	local distance = stride * step / 1000

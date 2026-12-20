@@ -15,7 +15,7 @@ local last = ""
 local changes = 0
 for seed = 1, 500 do
 	local offers = BlackMarket.stock(rolls(seed))
-	assert(#offers == BlackMarket.SCRAP_OFFERS, "The market has empty slots")
+	assert(#offers == 5, "The market has empty slots")
 	local seen: { [string]: boolean } = {}
 	local ids = ""
 	for index, offer in offers do
@@ -23,8 +23,8 @@ for seed = 1, 500 do
 		seen[offer.id] = true
 		ids ..= offer.id .. " "
 		assert(Parts.list[offer.id].grade <= 6 and offer.normal == PartPrices.buy(offer.id))
-		local share = offer.price / offer.normal
-		assert(share >= 0.59 and share <= 0.8, `{offer.id} has a discount outside 20% to 40%`)
+		local least, most = math.floor(offer.normal * 0.6), offer.normal * 0.8
+		assert(offer.price >= least and offer.price <= most, `{offer.id} has a discount outside 20% to 40%`)
 		assert(offer.price > (PartPrices.sell(offer.id) or 0), "Reselling an offer makes Scrap")
 		assert(BlackMarket.stock(rolls(seed))[index].id == offer.id, "Two servers would show different offers")
 	end
@@ -44,7 +44,7 @@ for seed = 1, 200 do
 	local deals = BlackMarket.pickDeals(all, rolls(seed))
 	local again = BlackMarket.pickDeals(all, rolls(seed))
 	local seen: { [string]: boolean } = {}
-	assert(#deals == BlackMarket.ROBUX_DEALS and #all == 12)
+	assert(#deals == 5 and #all == 12)
 	for index, deal in deals do
 		assert(not seen[deal.id] and again[index].id == deal.id, "A deal is there twice, or differs between servers")
 		seen[deal.id], picks[deal.id] = true, true

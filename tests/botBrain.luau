@@ -14,7 +14,9 @@ assert(easy.miss == BotBrain.EASIEST.miss and math.abs(hard.reaction - BotBrain.
 assert(easy.miss > middle.miss and middle.miss > hard.miss and hard.miss > 0)
 assert(easy.reaction > middle.reaction and middle.reaction > hard.reaction and hard.reaction > 0)
 assert(BotBrain.miss(easy, 500, 1) > BotBrain.miss(hard, 500, 1) and BotBrain.miss(easy, 500, 0) == 0)
-assert(math.abs(BotBrain.miss(hard, 500, 1) - 17.46) < 0.01 and BotBrain.miss(hard, 500, -1) < 0)
+-- It is off by an angle, so it misses by twice as much at twice the distance, to either side.
+assert(math.abs(BotBrain.miss(hard, 1000, 1) - 2 * BotBrain.miss(hard, 500, 1)) < 1e-9)
+assert(BotBrain.miss(hard, 500, -1) == -BotBrain.miss(hard, 500, 1))
 
 -- It only stops to repair when it is safe, damaged enough for its skill and has Scrap. A better bot stops earlier.
 assert(BotBrain.wantsRepair(easy, 0.3, 200, true) and not BotBrain.wantsRepair(easy, 0.6, 200, true))

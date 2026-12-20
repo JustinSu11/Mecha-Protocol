@@ -9,10 +9,9 @@ local function given(place: number): string
 	return if reward then `{reward.count} {reward.crate}` else "nothing"
 end
 assert(given(1) == "1 Doomsday" and given(3) == "1 Doomsday" and given(4) == "2 Warden" and given(10) == "2 Warden")
-assert(
-	given(11) == "1 Warden" and given(Archive.BOARD_SIZE) == "1 Warden" and given(Archive.BOARD_SIZE + 1) == "nothing"
-)
-for place = 1, Archive.BOARD_SIZE do
+assert(given(11) == "1 Warden" and given(50) == "1 Warden" and given(51) == "nothing")
+assert(Archive.BOARD_SIZE == 50, "The board doesn't show everyone who gets a reward")
+for place = 1, 50 do
 	local reward = assert(WeeklyRewards.forPlace(place))
 	assert(Crates.list[reward.crate] and not Crates.list[reward.crate].paid)
 end

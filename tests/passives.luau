@@ -38,4 +38,13 @@ assert(Passives.overpressure(nil) == 1.15 and Passives.overpressure(5) == 1.15 a
 -- Only thrusters get a mech past its own speed, and digging in takes 2 seconds without moving.
 assert(Passives.ramjet(90, 60) == 1.1 and Passives.ramjet(60, 60) == 1 and Passives.ramjet(0, 60) == 1)
 assert(Passives.digIn(2) == 0.9 and Passives.digIn(1.9) == 1)
+-- The rest of the numbers in the roster of the design doc. The server uses these as they are.
+assert(Passives.CLOAK_TIME == 2 and Passives.BALANCE_TURN == 1.1)
+assert(math.abs(Passives.ANCHOR_HOLD - 1 / 0.7) < 1e-9, "Anchor is pushed around 30% less")
+assert(Passives.SECOND_WIND_AFTER == 10 and Passives.SECOND_WIND_SHARE == 0.25)
+assert(Passives.CRUSH_SHARE == 1.1 and Passives.CRUMPLE_SHARE == 0.9 and Passives.FOLLOW_THROUGH_SHARE == 1.1)
+assert(Passives.SHRED_SHARE == 1.1 and Passives.SHRED_TIME == 3)
+-- Roblox pulls things down at 196.2 studs per second squared.
+local hop = Passives.SPRING_JUMP ^ 2 / (2 * 196.2)
+assert(math.abs(hop - 15) < 0.5, `A Spring hops {hop} studs, not about 15`)
 print("ok: one passive per part, no stacking, cloak, brace and overpressure")

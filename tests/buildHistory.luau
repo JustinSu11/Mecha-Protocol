@@ -30,12 +30,12 @@ assert(BuildHistory.undo(history) and history.now == second)
 
 -- Only the latest steps are kept.
 local long = BuildHistory.new(first)
-for _ = 1, BuildHistory.LIMIT + 20 do
+for _ = 1, 120 do
 	BuildHistory.push(long, table.clone(first))
 end
 local steps = 0
 while BuildHistory.undo(long) do
 	steps += 1
 end
-assert(steps == BuildHistory.LIMIT and long.now ~= first, "The oldest steps are forgotten")
+assert(steps == 100 and long.now ~= first, "The oldest steps are forgotten")
 print("ok: undo, redo, edits after an undo and the step limit")

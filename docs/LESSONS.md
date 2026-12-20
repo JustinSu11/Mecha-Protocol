@@ -89,6 +89,15 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** by eye: whoever opens the PR compares the screen in Studio with its Figma frame.
 - **Repeats:** 0
 
+### L22. Tests check what was asked for, not what was built
+
+- **Meant:** A test that repeats the code passes even when the code is wrong. It has to hold the code to what the game is supposed to do.
+- **Sure:** yes
+- **Do:** Take the expected result from the design doc or the request and write it out. Before trusting a test, ask whether it would fail if the feature did the wrong thing.
+- **From:** Justin, 2026-12-20
+- **Check:** `tests/roster.luau`
+- **Repeats:** 0
+
 ## Models and effects
 
 ### L7. References show the quality and the idea, never a design to copy

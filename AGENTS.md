@@ -12,6 +12,7 @@ Assume every change is broken until a machine proves otherwise.
 - The check does not run the game. If a change affects gameplay, playtest it in Studio. If you can't, say so in the PR.
 - Report what you actually ran and saw. Never claim a check or playtest you didn't do.
 - When you fix a bug, add a test that fails without the fix, if it can be tested outside Studio.
+- **A test says what the game should do, not what the code does now.** Take expected numbers from the design doc or the request, never from the code, its constants or its output. If such a test fails, fix the code.
 
 ## The game
 

@@ -2,7 +2,7 @@
 local Parts = require("../src/shared/Parts")
 local Splash = require("../src/shared/Splash")
 
-assert(Splash.share(0, 30) == 1 and Splash.share(30, 30) == Splash.EDGE and Splash.share(30.1, 30) == 0)
+assert(Splash.share(0, 30) == 1 and Splash.share(30, 30) == 0.25 and Splash.share(30.1, 30) == 0)
 assert(math.abs(Splash.share(15, 30) - 0.625) < 1e-9)
 
 -- A launcher hits one part less hard than a cannon, and makes up for it on the parts around it.
