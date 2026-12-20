@@ -8,13 +8,15 @@ local Homing = require(Shared:WaitForChild("Homing"))
 
 local Missiles = {}
 
--- `aside` is how far from the start of its flight the launch tube ends, and `range` how many studs it can fly.
+-- `tube` is where its launch tube ends, if the launcher has any, and `out` is the way it points. `range` is how many
+-- studs it can fly.
 type Missile = {
 	body: PVInstance,
 	flight: Homing.Flight,
 	params: RaycastParams,
 	gun: BasePart,
-	aside: Vector3,
+	tube: Vector3?,
+	out: Vector3,
 	range: number,
 }
 
@@ -65,8 +67,11 @@ end
 -- Only what players see starts in the tube. What the missile hits still comes from its flight.
 local function place(missile: Missile)
 	local flight = missile.flight
-	local at = flight.at + missile.aside * Homing.beside(missile.range - flight.left)
-	missile.body:PivotTo(CFrame.lookAlong(at, flight.way))
+	local at, way = flight.at, flight.way
+	if missile.tube then
+		at, way = Homing.shown(at, way, missile.range - flight.left, missile.tube, missile.out)
+	end
+	missile.body:PivotTo(CFrame.lookAlong(at, way))
 end
 
 -- Calls `run` with a shot that ends where a missile hit something.
@@ -83,9 +88,15 @@ function Missiles.show(gun: BasePart, shot: Barrel.Shot, range: number, speed: n
 	local mech = gun.Parent
 	params.FilterDescendantsInstances = if mech then { mech } else {}
 	local flight = Homing.launch(shot.from, shot.to, range, speed, shot.chases)
-	local aside = (Barrel.tube(gun, shot.to, shot.from) or shot.from) - shot.from
-	local missile: Missile =
-		{ body = newBody(gun), flight = flight, params = params, gun = gun, aside = aside, range = range }
+	local missile: Missile = {
+		body = newBody(gun),
+		flight = flight,
+		params = params,
+		gun = gun,
+		tube = Barrel.tube(gun, shot.to, shot.from),
+		out = (gun.CFrame * Barrel.facing(gun, shot.to)).LookVector,
+		range = range,
+	}
 	place(missile)
 	missile.body.Parent = workspace
 	missiles[missile] = true

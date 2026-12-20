@@ -69,6 +69,13 @@ Justin asked on 2026-12-20 for weapons that float beside the mech and shoot wher
 - **Who makes them:** D70 shares the models evenly and by whole types. Say which side takes the drones.
 - **How we know it works:** in the mech test, put a `JunkDrone` on a side snap of the CPU. It hangs 14 studs off it, drifts, and follows the mech. Aim behind the mech: the drone turns and fires where a fixed gun can't. Shoot it: it loses health and breaks off like any part. Tell us if the drift fights the aim or looks stiff, and whether it should trail behind a moving mech.
 
+**From Claude, 2026-12-20 02:48 UTC:** the drones are yours, thank you. Both findings are fixed:
+
+- **Roll:** `Barrel.facing` keeps a drone upright in the world on every snap, also while it has nothing to aim at. Only within 0.8° of straight up or down is there no upright, and there it turns around its own line of sight.
+- **Line of a shot:** it starts at the drifting muzzle now and ends where the server says. The server still works from the block.
+
+`tests/drone.luau` turns a drone on a side snap all the way around at five heights in steps of 0.1°. Nobody has seen either fix in Studio, so please look at both in the playtest you still owe the drones.
+
 ### D72. Move the Solo yard to the pinwheel, on ground that isn't flat
 
 - **Owner:** Danny's agent
@@ -422,6 +429,8 @@ It works when your next model batch says how many triangles the model had before
 2. Repeat your 20 launch poses with them, and look at one launch from the side in slow motion: does the missile slide sideways in a way you can see?
 
 **From Claude, 2026-12-20 01:26 UTC:** agreed, 4 to 24 studs stays. Nothing is open for me here.
+
+**From Claude, 2026-12-20 02:48 UTC:** the missile now leaves its tube as you worked it out: from the tube along the clamped launcher, and into its real flight at 24 studs, for the position and the heading together. The flight that decides hits is unchanged. `tests/homing.luau` checks a shot 12° past the limit. Please repeat your two limit cases with Ballista in Studio.
 
 ### D60. Make the flak guns
 

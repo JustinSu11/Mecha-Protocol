@@ -122,7 +122,10 @@ function Trigger.start()
 					Menders.show(shot.gun, shot)
 				elseif shot.gun and part and part.gun and part.gun.fly then
 					Missiles.show(shot.gun, shot, part.gun.range, part.gun.fly)
-				elseif not Barrel.isPunch(shot.gun) then
+				elseif shot.gun and not Barrel.isPunch(shot.gun) then
+					local from = Barrel.tip(shot.gun, shot.to, shot.from, os.clock())
+					table.insert(straight, { gun = shot.gun, from = from, to = shot.to })
+				elseif not shot.gun then
 					table.insert(straight, shot)
 				end
 			end
