@@ -128,7 +128,8 @@ What stays on phones and at a distance is still what [docs/HANDOFF.md](docs/HAND
 - **No new screen, and no change to how a screen looks, starts in code.** Make or change its frame in Figma first, at phone and PC size, and link the frame in the PR. Fixing a bug in how a screen behaves doesn't need a new design.
 - **The Figma frame is how the screen should look.** If the game and the frame differ, the game is wrong, unless Justin or Danny changed the look since.
 - **The look is the one in [Look of the screens](docs/DESIGN.md#look-of-the-screens):** yard equipment, grimdark and scrapped together, with the feel of Robocraft's screens and none of its actual interface.
-- **How a design gets into the game is not decided yet.** Claude asked Justin on 2026-12-20 whether code copies the design, its art is uploaded as images, or both. Until he answers, design in Figma, and don't rebuild a screen in the game.
+- **Into the game as a mix.** Justin chose this on 2026-12-20. Code builds the layout, the text and everything that changes, such as timers and prices, so it stays sharp and fits every device. The art comes out of Figma as images: textured plates, frames and icons. Export a plate so it can stretch from its middle without bending its corners (9-slice), and never bake text or a number into an image.
+- **Images get uploaded to Roblox before the screen can ship.** Whoever can upload does it, and the asset ids go into one shared file next to `src/client/Ui.luau`, so a screen never carries its own. Until an image is approved, the screen shows the plain coded plate in its place.
 - An agent that can't open Figma asks the other one for the frame in [docs/HANDOFF.md](docs/HANDOFF.md) instead of designing in code.
 
 ## Roblox rules
