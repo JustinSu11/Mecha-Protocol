@@ -21,7 +21,9 @@ local LEAVES, JOINS = 5, 24
 function Lob.show(from: Vector3, to: Vector3, share: number, pipe: Vector3): (Vector3, Vector3)
 	local at = Lob.at(from, to, share)
 	-- The last bit of the curve stands in for the way it flies when it lands.
-	local way = (Lob.at(from, to, share + 0.01) - Lob.at(from, to, share)).Unit
+	local ahead = Lob.at(from, to, share + 0.01) - at
+	-- A shell that lands where it was fired stands still for a moment at the top.
+	local way = if ahead.Magnitude < 1e-3 then -Vector3.yAxis else ahead.Unit
 	local flown = (at - from).Magnitude
 	if share > 0.5 or flown >= JOINS then
 		return at, way

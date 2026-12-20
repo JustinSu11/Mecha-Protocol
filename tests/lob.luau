@@ -32,7 +32,9 @@ for _, to in { Vector3.new(60, 0, 0), Vector3.new(900, 30, 400), Vector3.new(-24
 		local at, way = Lob.show(from, to, share, pipe)
 		local real = Lob.at(from, to, share)
 		local flown = (real - from).Magnitude
-		assert(math.abs(way.Magnitude - 1) < 1e-3 and way:Dot(heading) > 0.98, "A shell turns at once")
+		assert(math.abs(way.Magnitude - 1) < 1e-3, "A shell points nowhere")
+		-- One that lands where it was fired goes straight up and has to turn over at the top.
+		assert(to == from or way:Dot(heading) > 0.98, "A shell turns at once")
 		assert((at - before).Magnitude < 5, "A shell jumps")
 		if share < 0.5 and flown < 5 then
 			assert((at - from - pipe * flown).Magnitude < 1e-2 and way:Dot(pipe) > 0.9999, "A shell hits its pipe")
