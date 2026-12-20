@@ -220,7 +220,9 @@ local function edge(facing: any, way: any): number
 	return most
 end
 local mortarHalf = Vector3.new(table.unpack(Parts.list.JunkMortar.size)) / 2
-local sides: { { way: any, half: number } } = {
+-- A part next to the drone. It is a mortar unless it has an `id`.
+type Side = { way: any, half: number, id: string? }
+local sides: { Side } = {
 	{ way = Vector3.new(1, 0, 0), half = mortarHalf.X },
 	{ way = Vector3.new(-1, 0, 0), half = mortarHalf.X },
 	{ way = Vector3.new(0, 1, 0), half = mortarHalf.Y },
@@ -273,8 +275,12 @@ for _, side in sides do
 			swings += if (at.Position - before.Position).Magnitude > 1e-3 then 1 else 0
 			upright = math.min(upright, (at - at.Position).LookVector:Dot((before - before.Position).LookVector))
 			assert(at.Position.Magnitude <= Drift.MOST + 1e-3, "It left its spot while turning")
-			local out = at.Position:Dot(side.way) + edge(at - at.Position, side.way) * Barrel.size(self, moment)
+			local sticks = edge(at - at.Position, side.way)
+			local out = at.Position:Dot(side.way) + sticks * Barrel.size(self, moment)
 			assert(out < wall, `It touches the part at {side.way} while turning`)
+			-- It leans away from a mortar as far as at its full size. Being smaller doesn't let it drift closer.
+			local full = at.Position:Dot(side.way) + sticks
+			assert(full < math.max(wall, sticks - Drift.MOST) + 1e-3, `It drifts too close to the part at {side.way}`)
 		end
 		-- Once it faces its target, it is where its shots start.
 		local there = Barrel.cleared(self, moment, goal)
@@ -284,10 +290,10 @@ end
 assert(swings > 0, "No pose between two targets needed a correction, so this tests nothing")
 assert(upright > 0.9999, "Moving a drone clear turned it")
 -- Squeezed between two parts, its model shrinks until it clears both, also while it turns, and keeps that size.
-local function isSqueezed(pair: { { way: any, half: number } }, gaps: { number }): number
+local function isSqueezed(pair: { Side }, gaps: { number }): number
 	crowd = { self }
 	for index, side in pair do
-		table.insert(crowd, box("JunkMortar", CFrame.new(side.way * (6 + gaps[index] + side.half))))
+		table.insert(crowd, box(side.id or "JunkMortar", CFrame.new(side.way * (6 + gaps[index] + side.half))))
 	end
 	clock += 5
 	local size, at = Barrel.size(self, clock), nil :: any
@@ -299,7 +305,7 @@ local function isSqueezed(pair: { { way: any, half: number } }, gaps: { number }
 			at = Barrel.cleared(self, moment, at:Lerp(goal, 0.31))
 			assert(at.Position.Magnitude <= Drift.MOST + 1e-3, "It left its spot while it was squeezed")
 			for index, side in pair do
-				local wall = gaps[index] + (if math.abs(side.way.Y) > 0.5 then 6 else 5)
+				local wall = gaps[index] + (if side.id or math.abs(side.way.Y) > 0.5 then 6 else 5)
 				local out = at.Position:Dot(side.way) + edge(at - at.Position, side.way) * size
 				assert(out < wall, `A squeezed drone touches the part at {side.way}`)
 			end
@@ -312,10 +318,27 @@ end
 for index = 1, 5, 2 do
 	local pair = { sides[index], sides[index + 1] }
 	local tight, loose = isSqueezed(pair, { 0, 0 }), isSqueezed(pair, { 0, 3 })
-	assert(tight > 0.59 and tight < 0.75 and loose > tight and loose < 1, `A squeezed drone is {tight} or {loose} big`)
+	-- The mortars above and below don't turn toward it, so they leave it more room.
+	local wanted = if index == 3 then 0.716 else 0.48
+	assert(math.abs(tight - wanted) < 1e-3, `A drone between two mortars is {tight} big`)
+	assert(loose > tight and loose < 1, `A drone with a little more room is {loose} big`)
 	assert(isSqueezed(pair, { 5, 5 }) == 1, "A drone with enough room is smaller")
 end
-assert(isSqueezed(sides, { 0, 0, 0, 0, 0, 0 }) > 0.59, "A drone that is boxed in is too small")
+assert(isSqueezed(sides, { 0, 0, 0, 0, 0, 0 }) > 0.47, "A drone that is boxed in is too small")
+-- Between two mortars it stays in the middle, but only on that axis.
+crowd = { self, box("JunkMortar", CFrame.new(0, 0, 16)), box("JunkMortar", CFrame.new(0, 0, -16)) }
+clock += 5
+local strays = 0
+everyWay(self, function(facing, moment)
+	local drift = Barrel.adrift(self, moment, facing)
+	assert(math.abs(drift.Z) < 1e-3, "A drone between two mortars drifts toward one of them")
+	strays = math.max(strays, math.abs(drift.X), math.abs(drift.Y))
+end)
+assert(strays > 1, "A drone between two mortars doesn't float any more")
+-- Between a mortar and a part that doesn't turn.
+local frame: Side = { way = Vector3.new(-1, 0, 0), half = 10, id = "JunkFrame" }
+local mixed = isSqueezed({ sides[1], frame }, { 0, 0 })
+assert(math.abs(mixed - 0.598) < 1e-3, `A drone between a mortar and a frame is {mixed} big`)
 -- With a part on one side only, it leans away and keeps its size. Next to a mortar that turns that isn't enough.
 assert(isSqueezed({ sides[3] }, { 0 }) == 1, "A drone with one neighbor is smaller")
 for _, index in { 1, 2, 5, 6 } do
