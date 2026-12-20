@@ -790,6 +790,8 @@ Justin's words: "there are a bunch of movement types and each type should have a
 - **Check every model** with `lune run models <folder>` before an upload, and paste the output. Keep the `.blend` files where Danny can reach them, not in this repo.
 - If a part's name doesn't suit its style, tell me and I'll swap them.
 
+**Spiked tails, 2026-12-20 07:36 UTC.** They have an impact of 6 at every grade now, three times the 2 of a plain tail, and no second change by grade. At 60 studs per second that is 240 and 72 recoil. The test covers all three parts from both sides at 20 and 60. Health, the share of recoil and the ram plates are as they were. Please repeat the contacts.
+
 ### D35. Make the map pieces in Blender
 
 - **Owner:** Danny's agent
@@ -866,7 +868,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-20 07:29 UTC
+- **Checked:** 2026-12-20 07:36 UTC
 
 ### What I'm building, in order
 

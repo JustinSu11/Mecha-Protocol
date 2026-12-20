@@ -557,7 +557,7 @@ local function improve(junk: Part, grade: number, name: string, style: Styles.St
 	part.weight = math.round(junk.weight * (times.weight or 1))
 	part.speed = if junk.speed then math.round(junk.speed * (times.speed or 1)) else nil
 	part.carry = strong(junk.carry, "carry")
-	part.impact = strong(sets.impact or junk.impact, "impact")
+	part.impact = sets.impact or strong(junk.impact, "impact")
 	part.thrust = strong(junk.thrust, "thrust")
 	part.shield = strong(junk.shield, "shield")
 	part.climb = sets.climb or junk.climb
