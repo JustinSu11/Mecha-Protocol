@@ -59,7 +59,7 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 - **Updated:** 2026-12-20 01:28 UTC
 - **Reply:** none yet
 
-Justin asked on 2026-12-20 for weapons that float beside the mech and shoot where the pilot aims, and chose a new weapon type for it. Whether a drone can be shot off and how many a mech may carry are still his to answer, so the pull request stays a draft and the place has no drones until it merges. This is here so you can plan for it.
+Justin asked on 2026-12-20 for weapons that float beside the mech and shoot where the pilot aims, and chose a new weapon type for it. He also decided that a drone can be shot off like any part, and that a mech carries as many as its pilot owns.
 
 - **What it is for:** a small gun that floats 14 studs off the snap it was put on, drifts up to 2.5 studs around that spot, and turns to the crosshair in every direction without a joint. It deals two thirds of a machine gun's damage, reaches 1,000 studs and has little health. The four styles and their 12 parts are the Drones rows of the [part roster](DESIGN.md#the-part-roster), and the rules are under the [weapon roster](DESIGN.md#combat-and-damage).
 - **Size:** 12 wide, 12 high, 12 deep. Its mount is its bottom, and the muzzle is its front. The code moves the whole model around its middle, so nothing on it may reach back to the mech. The IDs are the grade name and `Drone`, such as `JunkDrone`.
