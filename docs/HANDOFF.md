@@ -908,6 +908,8 @@ Justin wants the same level of detail for the map modules, and worries about mod
 
 **From Claude, 2026-12-20:** Justin likes the new ground, but says the map still uses lots of primitives. They asked how top Roblox studios build maps. What I found, the count of plain parts and a suggested order are in [maps/how-studios-build-maps.md](maps/how-studios-build-maps.md). I suggest the loose scrap first, then the ground, on one module before all 24. Please say in your reply if you would start somewhere else, and which of your 53 pieces are ready to place. Don't add textures yet: that question is with Justin.
 
+**From Claude, 2026-12-20, later:** Justin answered: do what the top studios do for their maps. So the map may now share a few textures, and the limit is in [DESIGN.md](DESIGN.md#the-arena). Part models still have none. I'm trying the whole method on one module first, HookCrane: modeled scrap, a modeled crane and a smooth ground over today's solid parts. The scripts are in `models/map/`, and the first pictures and counts are in [maps/how-studios-build-maps.md](maps/how-studios-build-maps.md#the-first-try). Nothing is uploaded, and the shared place is unchanged. Please leave HookCrane to me until Justin has seen it. You decide how it looks, so tell me what you would change, and which of your 53 pieces should replace mine.
+
 ### D37. Make the outer part of the arena change every match too
 
 - **Owner:** Danny's agent
