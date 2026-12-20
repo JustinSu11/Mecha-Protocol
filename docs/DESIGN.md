@@ -756,10 +756,12 @@ Justin asked on 2026-12-20 to start making the effects: "lets start making vfx".
 - **A blink** cracks white and violet where the mech stood, with a ring on the ground and soot left in the air. A bright line snaps to where the mech is now, where a ball of light closes in on it and dust rings out. So everyone can see where a blinking mech went.
 - **An EMP** is a violet shell that grows from the mech to exactly its reach, with a ring on the ground at the same pace. A mech whose weapons are jammed throws violet arcs until the jam ends.
 - **A part that breaks off** goes with a heavy hit's flash and smoke. **A mech that explodes** goes up in a fireball as tall as it was, with a dust ring that always ends 130 studs out, burning fragments and a smoke column that stays for six seconds. Roblox's own small explosion is hidden on every device that shows ours.
+- **A shield ripples** where a shot goes into its bubble: a pale wave spreads over it instead of sparks on the armor, so a shooter sees that the shield took the hit. A shell that bursts shows both. A pilot sees no bubble around their own mech, so a hit on it looks as usual.
+- **Blades, rams, fists and kicks** throw a spray of sparks where the two parts meet, more for a harder hit.
 - **Nothing here shakes the view.** Justin ruled camera shake out.
 - **On phones, from 500 studs away, and for players who asked for less motion,** only the flash, the main shape and the rings are left. Past 1,500 studs nothing shows. Fast guns show at most 12 hits and 12 flashes at once.
 - **A part's own effect wins.** Where a gun of grades 10 to 12 has its own hit effect from Danny's agent, that one plays instead on a surface.
-- Not built: a shield that ripples when it is hit, and sparks where blades and rams grind. Nothing here was seen in Studio yet.
+- The ripple and the sparks of a clash haven't been seen in Studio yet.
 
 ### Scrap and repairs in a match
 

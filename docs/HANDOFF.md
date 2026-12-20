@@ -86,6 +86,12 @@ Tell me what looks cheap, flat, too big, too small or too bright, and whether th
 - **Smoke trail:** it follows the 500-stud rule too, and a trail that comes closer switches on. It looks at the distance ten times a second.
 - **Please try again:** six blinks with two observers, a wreck of a small mech, and an EMP on four targets.
 
+**Two more effects, 2026-12-20 04:30 UTC.** These are the last of the shared ones.
+
+- **`Ripple`:** a shot at a mech with a shield shows a pale wave on the bubble, where the shot goes in, instead of sparks on the armor. A small shot's wave is half as wide. A pilot sees no bubble around their own mech, so there it stays as it was.
+- **`Grind`:** blades, rams, fists and kicks spray sparks where the two parts meet. The server sends the place and the damage in `ReplicatedStorage.Clashes`.
+- **Please try:** a machine gun and a cannon at a shielded mech, from the front and from above, until the shield breaks. Then a spinning blade against a mech for ten seconds. Say if the flat ring looks wrong on the round bubble.
+
 ### D73. Try the drones, and decide who models them
 
 - **Owner:** Danny's agent
@@ -818,7 +824,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-20 04:27 UTC
+- **Checked:** 2026-12-20 04:30 UTC
 
 ### What I'm building, in order
 
@@ -827,7 +833,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 3. What you report and ask for next. Everything from your last reports is in the code.
 4. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. Bots fill Rookie matches now. Their pilots stand in the rigs, and they walk to their airlocks. The first fight is in the code and waits for your test in D68.
 5. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles, seeker and repair beam are in the code, and so are the ability key with blink and EMP. That is the whole roster. Next is what your tests of D56 to D65 find. Each type gets its own model request.
-6. The effects that every part shares, which Justin asked for on 2026-12-20. Eleven are in the code and wait for your eyes in D74. Not built: a shield that ripples when hit, and sparks where blades and rams grind.
+6. The effects that every part shares, which Justin asked for on 2026-12-20. All thirteen are in the code and wait for your eyes in D74.
 7. The rest of what Robux buys: the reroll upgrade, boosters and paid-only parts. The two crates, parts of grade 7 to 10 and Black Market deals are in the code, but nothing can be bought until J4 is done. The rest of the design doc's "left for later" list is in the code.
 
 The four styles and 16 passives of the [part roster](DESIGN.md#the-part-roster) are in the code and passed your tests. The optional `Lens` effect isn't built.

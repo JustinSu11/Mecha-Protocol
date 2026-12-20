@@ -2,10 +2,15 @@
 -- A plain bubble around every other mech in a fight while its shield holds, until the real effect is made.
 -- The player's own shield is on their HUD, so the bubble never blocks their view.
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Bubble = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Bubble"))
 
 local Shields = {}
 
 local COLOR = Color3.fromRGB(120, 200, 255)
+
+-- The bubbles that show right now, by their mech.
+local bubbles: { [Instance]: Part } = {}
 
 local function makeBubble(): Part
 	local bubble = Instance.new("Part")
@@ -37,13 +42,14 @@ local function watch(mech: Instance)
 		if bubble then
 			bubble:Destroy()
 			bubble = nil
+			bubbles[mech] = nil
 		end
 		if not shown or not root then
 			return
 		end
 		local box, size = mech:GetBoundingBox()
 		local made = makeBubble()
-		made.Size = Vector3.one * math.max(size.X, size.Y, size.Z) * 1.2
+		made.Size = Vector3.one * Bubble.width(size)
 		made.CFrame = box
 		local joint = Instance.new("WeldConstraint")
 		joint.Part0 = root
@@ -52,6 +58,7 @@ local function watch(mech: Instance)
 		-- Outside the mech, so its outline keeps the mech's own shape.
 		made.Parent = workspace
 		bubble = made
+		bubbles[mech] = made
 	end
 	for _, name in { "Shield", "Armed", "Cloaked" } do
 		mech:GetAttributeChangedSignal(name):Connect(refresh)
@@ -59,6 +66,17 @@ local function watch(mech: Instance)
 	mech:GetPropertyChangedSignal("PrimaryPart"):Connect(refresh)
 	mech.AncestryChanged:Connect(refresh)
 	refresh()
+end
+
+-- Where a shot that hit a part of `mech` went into its bubble, and which way the bubble faces there. Nothing if no
+-- bubble shows around that mech.
+function Shields.struck(mech: Instance?, from: Vector3, to: Vector3): (Vector3?, Vector3?)
+	local bubble = mech and bubbles[mech]
+	local at = if bubble then Bubble.entry(from, to, bubble.Position, bubble.Size.X) else nil
+	if not bubble or not at then
+		return nil, nil
+	end
+	return at, (at - bubble.Position).Unit
 end
 
 function Shields.start()

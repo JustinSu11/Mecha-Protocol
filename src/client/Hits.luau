@@ -1,6 +1,7 @@
 --!strict
 -- Shows where every shot ends: sparks for a small one, a blast for a heavy one, a burst with a ring as wide as its
--- damage for a shell, and a black cloud for flak in the air. A gun whose grade has an effect of its own in
+-- damage for a shell, and a black cloud for flak in the air. A shield ripples where a shot goes into it, and parts that
+-- hit each other throw sparks. A gun whose grade has an effect of its own in
 -- `ReplicatedStorage.GradeEffects` keeps that one.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -11,11 +12,14 @@ local Vfx = require(Shared:WaitForChild("Vfx"))
 local Bursts = require(script.Parent:WaitForChild("Bursts"))
 local Missiles = require(script.Parent:WaitForChild("Missiles"))
 local Shells = require(script.Parent:WaitForChild("Shells"))
+local Shields = require(script.Parent:WaitForChild("Shields"))
 
 local Hits = {}
 
 -- How far around the end of a shot its surface is looked for, in studs.
 local NEAR = 5
+-- How big the ripple of a small shot is next to that of a heavy one.
+local SMALL_RIPPLE = 0.5
 
 -- Whether `GradeEffects` shows this gun's hits on a surface.
 local function hasOwn(id: string, grade: number): boolean
@@ -49,6 +53,16 @@ local function show(shot: Barrel.Shot)
 	if not name then
 		return
 	end
+	-- A shield takes the shot before it reaches the armor. A shell still bursts, because its ring shows how far.
+	if hit and not shot.lands then
+		local at, normal = Shields.struck(hit.Instance.Parent, shot.from, hit.Position)
+		if at and normal then
+			Bursts.on("Ripple", at, normal, if name == "Hit" then SMALL_RIPPLE else scale)
+			if name ~= "Burst" then
+				return
+			end
+		end
+	end
 	if not hit then
 		Bursts.play(name, CFrame.lookAlong(shot.to, way), scale)
 	elseif not hasOwn(gun.Name, part.grade) then
@@ -59,6 +73,14 @@ end
 function Hits.start()
 	-- A missile shows its hit when it gets there.
 	Missiles.listen(show)
+	task.spawn(function()
+		local clashes = ReplicatedStorage:WaitForChild("Clashes", math.huge)
+		if clashes and clashes:IsA("UnreliableRemoteEvent") then
+			clashes.OnClientEvent:Connect(function(at: Vector3, damage: number)
+				Bursts.on("Grind", at, Vector3.yAxis, Vfx.clash(damage))
+			end)
+		end
+	end)
 	local shown = assert(ReplicatedStorage:WaitForChild("Shots", math.huge))
 	if shown:IsA("UnreliableRemoteEvent") then
 		shown.OnClientEvent:Connect(function(shots: { Barrel.Shot })
