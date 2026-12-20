@@ -30,11 +30,11 @@ def build():
     # The gas canisters hang in a row under the tube.
     can = [(0, 0.8), (0.04, 1.05), (0.12, 1.05), (0.15, 0.95), (0.75, 0.95), (0.85, 0.7), (0.87, 0.45), (0.94, 0.5), (1, 0.35)]
     for x in (-3.4, -1.15, 1.15, 3.4):
-        p.turned("Hardware" if abs(x) > 2 else "Accent", (x, 4.2, -5.3), (x, 11.2, -5.3), can, 20)
-    for y in (5.6, 8.6):
-        p.slab("Primary", cross(y + 0.4, 0, -5.3), box(-4.7, -1.25, 4.7, 1.25, 0.6), 0.8, 0.14, both=True)
+        p.turned("Hardware" if abs(x) > 2 else "Accent", (x, 3.9, -5.3), (x, 7.6, -5.3), can, 20)
+    for y in (4.7, 5.9):
+        p.slab("Primary", cross(y + 0.4, 0, -5.3), box(-4.7, -1.25, 4.7, 1.25, 0.6), 0.55, 0.14, both=True)
     for x in (-2.3, 2.3):
-        p.slab("Hardware", right(x - 0.35), [(5.2, -4.4), (9.0, -4.4), (8.4, -2.6), (5.8, -2.6)], 0.7, 0.12, both=True)
+        p.slab("Hardware", right(x - 0.35), [(4.4, -4.4), (6.8, -4.4), (6.4, -2.6), (4.8, -2.6)], 0.7, 0.12, both=True)
 
     # The sight on its rail.
     p.slab("Hardware", top(4.2), box(-0.8, 3.0, 0.8, 11.8, 0.3), 0.7, 0.14)

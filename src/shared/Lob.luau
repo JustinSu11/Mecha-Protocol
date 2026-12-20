@@ -13,6 +13,26 @@ function Lob.at(from: Vector3, to: Vector3, share: number): Vector3
 	return from * left ^ 3 + (from + up) * (3 * left ^ 2 * share) + (to + up) * (3 * left * share ^ 2) + to * share ^ 3
 end
 
+-- A shell follows its tube for this many studs, and is on its curve after this many.
+local LEAVES, JOINS = 5, 24
+
+-- Where a shell shows and which way its nose points. It leaves along `pipe`, the direction of the tube, and then bends
+-- into its curve.
+function Lob.show(from: Vector3, to: Vector3, share: number, pipe: Vector3): (Vector3, Vector3)
+	local at = Lob.at(from, to, share)
+	-- The last bit of the curve stands in for the way it flies when it lands.
+	local ahead = Lob.at(from, to, share + 0.01) - at
+	-- A shell that lands where it was fired stands still for a moment at the top.
+	local way = if ahead.Magnitude < 1e-3 then -Vector3.yAxis else ahead.Unit
+	local flown = (at - from).Magnitude
+	if share > 0.5 or flown >= JOINS then
+		return at, way
+	end
+	local turned = math.clamp((flown - LEAVES) / (JOINS - LEAVES), 0, 1)
+	turned = turned * turned * (3 - 2 * turned)
+	return (from + pipe * flown):Lerp(at, turned), pipe:Lerp(way, turned).Unit
+end
+
 -- What a landing mark tells a pilot: whose shell it is, how far the burst reaches, where it lands and when.
 export type Warning = { friendly: boolean, radius: number, to: Vector3, landsAt: number }
 

@@ -6,6 +6,7 @@ A block goes into a channel: Primary, Secondary, Accent, Hardware, Glow or Detai
 
 import math
 import random
+from contextlib import contextmanager
 
 import bmesh
 import bpy
@@ -84,6 +85,8 @@ class Part:
         self.name, self.size = name, size
         self.mesh = {c: bmesh.new() for c in CHANNELS}
         self.random = random.Random(seed)
+        # Channels whose mesh is the same on several parts, so that the game only has to load it once.
+        self.shared = set()
 
     # The two shapes that everything else is made of.
 
@@ -101,6 +104,16 @@ class Part:
         else:
             for i in range(n):
                 bm.faces.new((made[-1][i], made[-1][(i + 1) % n], made[0][(i + 1) % n], made[0][i]))
+
+    @contextmanager
+    def placed(self, place):
+        """Moves everything that is built inside the `with` block, such as a whole barrel that was drawn lying flat."""
+        start = {channel: len(bm.verts) for channel, bm in self.mesh.items()}
+        yield
+        for channel, bm in self.mesh.items():
+            bm.verts.ensure_lookup_table()
+            for v in bm.verts[start[channel] :]:
+                v.co = place @ v.co
 
     def turned(self, channel, a, b, profile, sides=24):
         """A lathed piece from a to b. The profile lists (part of the way, radius). With fewer than 12 sides it shows facets."""
@@ -306,14 +319,14 @@ class Part:
         for v in made:
             v.co = place @ (v.co * self.random.uniform(0.8, 1.04))
 
-    def caged_glow(self, a, b, r, bars=10):
+    def caged_glow(self, a, b, r, bars=10, cage="Hardware"):
         """A light behind bars, between two collars. Never use a bare glowing ring: it looks like a toy."""
         a, b = Vector(a), Vector(b)
         m, d = along(a, b), (b - a).length
         self.turned("Glow", a, b, [(0, r * 0.8), (1, r * 0.8)], 16)
         for x in _angles(bars):
             at = m @ Matrix.Rotation(x, 4, "Z") @ Matrix.Translation((r * 0.78, 0, 0))
-            self.slab("Hardware", at, box(0, -r * 0.13, r * 0.24, r * 0.13), d, 0.02)
+            self.slab(cage, at, box(0, -r * 0.13, r * 0.24, r * 0.13), d, 0.02)
 
     def fins(self, channel, place, width, height, length, count, thick=0.16):
         """Cooling fins that stand on a surface, one behind the other along v."""
@@ -337,13 +350,16 @@ class Part:
     # Finishing
 
     def trim_hidden(self, rays=48):
-        """Removes faces nobody can see. Detail never counts as cover, because it goes away at a distance."""
+        """Removes faces nobody can see. Detail never counts as cover, because it goes away at a distance. A shared channel
+        stays as it is, because other armor covers it on each part."""
         self.random.seed(7)
         solid = [(c, self.mesh[c]) for c in CHANNELS if c != "Detail"]
         everything = list(self.mesh.items())
         removed = 0
         near, far = _tree(everything), _tree(solid)
         for channel, bm in everything:
+            if channel in self.shared:
+                continue
             tree = near if channel == "Detail" else far
             gone = [f for f in bm.faces if not self._seen(f, tree, rays)]
             removed += sum(len(f.verts) - 2 for f in gone)

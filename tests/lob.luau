@@ -22,6 +22,29 @@ for _, to in { Vector3.new(60, 0, 0), Vector3.new(900, 30, 400), Vector3.new(-24
 	assert(-last.Y > 5 * Vector3.new(last.X, 0, last.Z).Magnitude, `It lands at a slant: {last}`)
 end
 
+-- It leaves along its pipe, and bends into the curve without a jump.
+local pipe = Vector3.new(0, math.cos(math.rad(28)), -math.sin(math.rad(28)))
+for _, to in { Vector3.new(60, 0, 0), Vector3.new(900, 30, 400), Vector3.new(-2400, 120, 500), from } do
+	local before, heading = Lob.show(from, to, 0, pipe)
+	assert((before - from).Magnitude < 1e-2 and heading:Dot(pipe) > 0.9999, "A shell starts sideways in its pipe")
+	for step = 1, 2000 do
+		local share = step / 2000
+		local at, way = Lob.show(from, to, share, pipe)
+		local real = Lob.at(from, to, share)
+		local flown = (real - from).Magnitude
+		assert(math.abs(way.Magnitude - 1) < 1e-3, "A shell points nowhere")
+		-- One that lands where it was fired goes straight up and has to turn over at the top.
+		assert(to == from or way:Dot(heading) > 0.98, "A shell turns at once")
+		assert((at - before).Magnitude < 5, "A shell jumps")
+		if share < 0.5 and flown < 5 then
+			assert((at - from - pipe * flown).Magnitude < 1e-2 and way:Dot(pipe) > 0.9999, "A shell hits its pipe")
+		elseif flown >= 24 or share > 0.5 then
+			assert((at - real).Magnitude < 1e-2, "A shell never joins its curve")
+		end
+		before, heading = at, way
+	end
+end
+
 -- Shells share a mark only if it tells a pilot the same about both.
 local function warning(friendly: boolean, radius: number, x: number, landsAt: number)
 	return { friendly = friendly, radius = radius, to = Vector3.new(x, 0, 0), landsAt = landsAt }
@@ -85,12 +108,15 @@ for id, job in Parts.jobs do
 		local at = stands:PointToObjectSpace(mouth)
 		assert(at.Y > 6 and at.Y < size[2] / 2, `The shell of {id} starts {at.Y} studs up`)
 		local out = Vector3.new(at.X, 0, at.Z)
+		local way = stands:VectorToObjectSpace(Barrel.pipe(block, target))
+		assert((way - flat * math.sin(math.rad(28)) - Vector3.yAxis * math.cos(math.rad(28))).Magnitude < 1e-3)
 		assert(out.Magnitude > 3 and out.Unit:Dot(flat) > 0.999, `The shell of {id} starts behind its pipe`)
 	end
 	assert(Barrel.facing(block, stands * Vector3.new(0, 50, 0)) == CFrame.identity, "Nothing to turn to straight above")
 	assert(Barrel.mouth(gun(id, false), Vector3.zero) == nil, "A plain block has no pipe")
 end
 assert(mortars == 12, "Every grade has a mortar")
+assert(Barrel.isThin("SalvageMortar") and not Barrel.isThin("JunkMortar") and not Barrel.isThin("JunkCannon"))
 local cannon = gun("JunkCannon", true)
 local high = stands * Vector3.new(0, 300, -400)
 assert(math.abs(Barrel.facing(cannon, high).LookVector.Y - 0.6) < 1e-3, "A cannon should point up at its target")

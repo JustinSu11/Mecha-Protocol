@@ -12,9 +12,13 @@ def pivot(p, left_plate, right_plate, chips=(2, 1)):
     cheeks(p, left_plate, right_plate, chips, SIDE, INNER)
 
 
-def spine(p, profile):
+def spine(p, profile=None):
     """The inner frame. It shows in the gaps between the armor. The profile is (y, z)."""
-    p.slab("Secondary", right(-INNER + 0.3), profile, 2 * INNER - 0.6, 0.3, both=True)
+    p.slab("Secondary", right(-INNER + 0.3), profile or SPINE, 2 * INNER - 0.6, 0.3, both=True)
+
+
+# The frame of most scatterguns. Those that use it share one mesh.
+SPINE = [(-8.6, -2.2), (-4.4, -3.2), (3.4, -3.2), (3.4, 3.2), (-4.4, 3.2), (-8.6, 2.2)]
 
 
 def bores(p, y, w, h, z=0.0, channel="Accent"):

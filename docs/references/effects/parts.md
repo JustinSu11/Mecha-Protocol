@@ -48,10 +48,10 @@ So each of the 210 parts of grades 7 to 12 has its own effect here, built from w
 | --- | --- | --- |
 | Warband Crawler | Red war banners of light on a short pole over the hip | The banners flap behind the hip |
 | Goliath Crawler | Glowing rivets, thumb-thick, around the swollen joints | Rivets flare one after the other along the leg |
-| Plague Crawler | Swollen yellow-green blisters along the upper leg | A blister bursts now and then into a puff of spores |
+| Plague Crawler | Swollen yellow-green blisters along the upper leg | One blister vents spores, on its own time |
 | Last Swarm | A honeycomb with a dull orange light deep inside the hip | Tiny sparks crawl and buzz around the openings like insects |
 | Seraph Crawler | Six thin wings of white light folded flat against the thigh | The wings open and close a little, one pair after the other |
-| Nightmare Crawler | Many small red pupils that open along the dark thigh | The pupils blink at different times, and black smoke leaks from the closed ones |
+| Nightmare Crawler | Many small red pupils that open along the dark thigh | The pupils blink at different times. Black smoke leaks from one eye, also while it is open |
 
 ## Roller-skating legs
 
