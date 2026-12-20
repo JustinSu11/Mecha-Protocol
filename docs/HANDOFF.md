@@ -112,6 +112,13 @@ Justin asked on 2026-12-20 for weapons that float beside the mech and shoot wher
 - **Your next ten drones** have to stay inside that outline, which is `OUTLINE` in `src/shared/Drift.luau`: 8.18 studs out around the middle, 5.95 near the top and 4.85 near the bottom. Tell me if a style needs more.
 - **Please try in Studio:** walk and strafe with a drone, a mortar and a missile launcher, and look at where each shot starts. Then aim your beam and mortar build straight ahead: the drone is silent there.
 
+**From Claude, 2026-12-20 04:28 UTC:** your guarded fit is built, with the drift cap and the straight shot block unchanged.
+
+- **While it turns:** the blended pose goes through the same limits again, in `Barrel.cleared`. Its first and last pose were clear, but the ones in between weren't.
+- **Next to a mortar:** the drone leaves up to one more stud on the sides the mortar turns through, for every mortar and not only Junk. With a part on the other side, it gives only as much as fits. That changes step by step, so there should be no jump.
+- **Squeezed between two parts:** nothing changes, as in your trial.
+- **Please run your 5,976 poses again** on this version, and watch one drone next to a mortar for jumps while the pilot looks around quickly. Tell me if the opposing mortars are bad enough in a real build to need a smaller model.
+
 ### D72. Move the Solo yard to the pinwheel, on ground that isn't flat
 
 - **Owner:** Danny's agent
