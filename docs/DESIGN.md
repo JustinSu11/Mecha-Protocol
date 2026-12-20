@@ -1343,9 +1343,12 @@ Justin decided on 2026-12-20 that a new season comes with a theme that changes t
 2. **Items that only the season pass has.**
 3. **An arena that matches the theme.** In Justin's example it is a whole new arena.
 4. **A hangar that matches the theme,** with its own decorations and textures.
+5. **Everything else that can carry the theme,** such as palettes, pilot costumes, animations and effects. Justin ended this list with "Etc", so it stays open: finishes, emotes, kill banners, sounds and the look of the screens can follow the theme too.
 
 Claude's reading of the details:
 
+- A season doesn't need something new in every category of point 5. Points 1 to 4 are always there.
+- Things for looks never make a mech stronger, and a themed effect still shows clearly what is being fired.
 - This starts with season 2. The junkyard arena and the hangar we have already fit season 1.
 - "Earn from the shop" means for Scrap, so every player can get the new parts by playing. They follow the same grades, prices and limits as all other parts.
 - Themed arenas and hangars keep the rules and sizes of [the arena](#the-arena) and [the hangar ring](#the-hangar-ring). Only their pieces and looks change, so nobody has to learn the match again.
