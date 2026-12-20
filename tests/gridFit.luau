@@ -19,4 +19,8 @@ for width = 300, 900 do
 	local columns = GridFit.columns(width, 140, 8)
 	assert(columns == 2 or GridFit.cell(width, columns, 8) >= 140, `{columns} cards in {width} pixels are too narrow`)
 end
-print("ok: every cell of a button grid fits on its line")
+
+-- The shop's six crates never leave one alone on the second line. Restricted players see four.
+assert(GridFit.even(6, 5) == 3 and GridFit.even(6, 2) == 2 and GridFit.even(6, 7) == 6)
+assert(GridFit.even(4, 5) == 4 and GridFit.even(4, 3) == 2 and GridFit.even(5, 4) == 4)
+print("ok: every cell of a button grid fits on its line, and crates fill every line")

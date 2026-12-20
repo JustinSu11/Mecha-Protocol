@@ -98,6 +98,7 @@ function MarketScreen.start()
 			about = `\n<font size="20"><b>{UiText.colored(string.upper(part.name), hex)}</b></font>\n`
 				.. table.concat(lines, "\n")
 			local cost = if offer then `{UiText.number(offer.price)} SCRAP` else `{UiText.number(robux or 0)} ROBUX`
+			Ui.tintBuy(buyButton, offer and offer.price)
 			buyButton.Text = `BUY {string.upper(part.name)} FOR {cost}`
 		end
 		info.Text = `New deals in <b>{time}</b>. You can buy each one once.{message}{about}`
@@ -106,7 +107,7 @@ function MarketScreen.start()
 			local shown = offers[index]
 			card.button.Visible = shown ~= nil
 			if shown then
-				show(card, shown.id, shown.price, shown.normal, "", shown == offer)
+				show(card, shown.id, shown.price, shown.normal, " SCRAP", shown == offer)
 			end
 		end
 		local isOpen = false
