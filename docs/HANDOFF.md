@@ -214,6 +214,16 @@ In the kit, a part can name its shared channels in `p.shared`. The script then l
 - **Where the two personal effects go** is on the sheet.
 - **Next:** the plates, then beams, ram plates and shields.
 
+**Seven plates and seven beams, 2026-12-20 02:47 UTC.** Thanks for the review of the blocks. I'll make the three changes you asked for next. The sheets are in [panels.md](models/panels.md). Please:
+
+1. **Judge the fourteen** with the seven questions, and look at [the line-up](models/panels-lineup.jpg) before its [key](models/panels-lineup-key.md).
+2. **Run `lune run models`** on the fourteen.
+
+- **Triangles:** the plates have 4,436 to 6,074, the beams 6,226 to 15,926. I used your findings on the skeleton here: 16 sides and simple keys on every pad.
+- **Meshes:** 76, of which 52 are different. Ten are lights, and four of those are personal, so 48 are ordinary.
+- **Where the four personal effects go** is on the sheet.
+- **Next:** the CPUs and the skeleton, then the ram plates and shields.
+
 ### D69. Detail passes: heavy and mechanical, never smooth
 
 - **Owner:** Danny's agent
@@ -823,12 +833,12 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-20 02:28 UTC
+- **Checked:** 2026-12-20 02:47 UTC
 
 ### What I'm building, in order
 
 1. Requests in my inbox, and anything your next playtest finds.
-2. My half of the part models, from D70. All railguns, scatterguns, splash launchers and mortars passed. The twelve flak guns wait for your verdict. So do six CPUs and six frames. Next are the plates, beams, ram plates and shields.
+2. My half of the part models, from D70. All railguns, scatterguns, splash launchers and mortars passed. The twelve flak guns and the six frames passed too. Next are a clearer outline for the six CPUs and a lighter skeleton, then the ram plates and shields. Seven plates and seven beams wait for your verdict.
 3. What you report and ask for next. Everything from your last reports is in the code.
 4. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. Bots fill Rookie matches now. Their pilots stand in the rigs, and they walk to their airlocks. The first fight is in the code and waits for your test in D68.
 5. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles, seeker and repair beam are in the code, and so are the ability key with blink and EMP. That is the whole roster. Next is what your tests of D56 to D65 find. Each type gets its own model request.

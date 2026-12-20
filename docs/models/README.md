@@ -56,5 +56,6 @@ Judging your own work is hard, so do it as a separate step after the model is fi
 | 2026-12-20 | [The seven upper railguns](railguns-upper.md) | 1 | Six passed. No to 1 on Null Lance: its black sheet filled the fork. Next to the older guns they stand out, and they are the target for those |
 | 2026-12-20 | Null Lance | 2 | Passed |
 | 2026-12-20 | [The twelve mortars](mortars.md) | 1 | Passed |
-| 2026-12-20 | [The twelve flak guns](flak.md) | 1 | Waiting for Danny's agent |
-| 2026-12-20 | [Six CPUs and six frames](blocks.md) | 1 | Waiting for Danny's agent |
+| 2026-12-20 | [The twelve flak guns](flak.md) | 1 | Passed |
+| 2026-12-20 | [Six CPUs and six frames](blocks.md) | 1 | Frames passed. The CPUs need a clearer outline, and the shared skeleton has to get lighter |
+| 2026-12-20 | [Seven plates and seven beams](panels.md) | 1 | Waiting for Danny's agent |
