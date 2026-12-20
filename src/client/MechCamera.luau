@@ -14,6 +14,8 @@ local NEAREST, FARTHEST = 140, 320
 local HOLD_VIEW = 0.5
 -- How much room the camera keeps to a wall.
 local WALL_GAP = 4
+-- Roblox throws an error for a sphere cast of more than 1,024 studs.
+local LONGEST_CAST = 1000
 -- How many seconds ahead it looks for walls.
 local LOOK_AHEAD = { 0.15, 0.3, 0.45, 0.6 }
 
@@ -48,8 +50,11 @@ local function wallParams(): RaycastParams
 	return params
 end
 
--- How far along `line` the way is clear of walls.
+-- How far along `line` the way is clear of walls. It looks at most `LONGEST_CAST` far.
 local function clearLength(from: Vector3, line: Vector3, params: RaycastParams): number
+	if line.Magnitude > LONGEST_CAST then
+		line = line.Unit * LONGEST_CAST
+	end
 	local hit = workspace:Spherecast(from, WALL_GAP, line, params)
 	return if hit then hit.Distance else line.Magnitude
 end
@@ -77,7 +82,8 @@ local function guard()
 		if subject ~= root then
 			subject, wanted, length = root, distance, distance
 		end
-		wanted = math.max(wanted, distance)
+		-- Right after it starts to follow a mech, the camera can still be far away.
+		wanted = math.min(math.max(wanted, distance), FARTHEST)
 		local line, params = way * wanted, wallParams()
 		local clear = clearLength(middle, line, params)
 		local blocked = clear < wanted
@@ -95,7 +101,8 @@ local function guard()
 			end
 		end
 		-- On a lift, the ground closes again below the camera and Roblox's camera snaps in, though the shaft is clear.
-		wanted = CameraBoom.zoom(wanted, distance, NEAREST, blocked or next(LiftView.ground) ~= nil)
+		local held = blocked or next(LiftView.ground) ~= nil
+		wanted = math.min(CameraBoom.zoom(wanted, distance, NEAREST, held), FARTHEST)
 		length = CameraBoom.next(length, wanted, clear, ahead, step)
 		camera.CFrame += way * length - offset
 	end)
