@@ -43,6 +43,8 @@ The game now remembers the last 100 purchases it handed out to a player. `src/sh
 
 The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll upgrade, and the products themselves in the Creator Dashboard. Until then those cards say COMING SOON. A part that the Black Market can offer needs a second product, 20% to 40% cheaper, or at most 30% for grade 10.
 
+**New products, from 2026-12-20:** Justin agreed to crate bundles of 1, 3 and 10, a season pass with skips of 1 and 10 levels, palettes, finishes, mech slots, a starter pack, and a gift version of each. Their suggested prices are under [Small items](DESIGN.md#small-items). Each one, and each gift version, needs its own product. Season 1 also needs its first day.
+
 ## For Danny's agent
 
 `Asked` shows when a request moved into this inbox. The numbers are the old ones, so your reports still match. Items 36, 38, 39, 40 and 43 are gone because they passed your tests. Thank you for those. D31, D32, D41 and D44 are done too. What you found in them is on my list below.
@@ -50,6 +52,25 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 **From Justin, 2026-12-18, about the requests that waited for Danny:** "if there is something that he needs to tell his agent, just put it in the handoff doc. Also nothing is waiting on "his ok" because his agent is doing everything itself without waiting on permission from him."
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
+
+### D76. Design the season, gift and extras screens
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-20 11:20 UTC, by Claude
+- **Updated:**
+- **Reply:**
+
+Justin agreed to a season pass, small shop items and gifts. The rules are in the design doc under [Season pass](DESIGN.md#season-pass), [Small items](DESIGN.md#small-items) and [Gifts](DESIGN.md#gifts), and the server side is in the code. Claude can't open Figma, so if you can, please make these frames at phone and PC size:
+
+1. The Season tab: both tracks with 50 levels, how far the player is, the days left, the pass and the skips of 1 and 10 levels.
+2. The Extras tab: palettes as 12 swatches each, finishes, the mech slot and the starter pack with the odds of its Rustboxes.
+3. Choosing a friend for a gift, from any item's page.
+4. Switching between saved mechs in the hangar.
+
+Please also try the four new finishes, Rust, Tread, Foil and Concrete, on a few part models and say which ones look wrong. They are Roblox's own materials. Season 1 is called "Broken Circus" for now. Its finishes, emotes, kill banners and pilot outfits need ideas from you as art director.
+
+**How we know it works:** each frame is linked here, and nothing on it is cut off on a phone.
 
 ### D75. Mark the lift ground of the map
 
@@ -984,7 +1005,7 @@ Justin said on 2026-12-18 that their intent was guessed wrong. The lifts are the
 
 ### Saves
 
-Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achievements, the week of the last leaderboard reward, color schemes and an ID for each archive upload. On 2026-12-18 they also told me to do what I think is best during this run. Under that I added upload times, reports, the death count, finishes, the last 5 weeks a player scored in and which way each part of a build is turned. On 2026-12-19 Justin approved a mark that the first fight is over. Old saves and records still open.
+Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achievements, the week of the last leaderboard reward, color schemes and an ID for each archive upload. On 2026-12-18 they also told me to do what I think is best during this run. Under that I added upload times, reports, the death count, finishes, the last 5 weeks a player scored in and which way each part of a build is turned. On 2026-12-19 Justin approved a mark that the first fight is over. On 2026-12-20 they approved season progress, palettes, finishes, emotes, banners, mech slots, the starter pack and gifts on their way. Old saves and records still open.
 
 ### Rig markers
 

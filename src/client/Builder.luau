@@ -130,7 +130,14 @@ local function readProgress(): ColorLocks.Progress
 	for feat in Achievements.FEATS do
 		feats[feat] = count(`Feat{feat}`)
 	end
-	return { level = Levels.at(count("XP")), feats = feats }
+	local extras: { [string]: number } = {}
+	for _, pack in Paint.packs do
+		extras[`Palette{pack.id}`] = count(`Palette{pack.id}`)
+	end
+	for _, finish in Paint.FINISHES do
+		extras[`Finish{finish}`] = count(`Finish{finish}`)
+	end
+	return { level = Levels.at(count("XP")), feats = feats, extras = extras }
 end
 
 local function sameSnap(a: BuildEdit.Snap?, b: BuildEdit.Snap?): boolean

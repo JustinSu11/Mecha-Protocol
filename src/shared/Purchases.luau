@@ -1,30 +1,124 @@
 --!strict
 -- Puts what a player bought with Robux into their save, together with the number of the purchase. Both are in the same
 -- save, so one is never stored without the other.
+local Grades = require("./Grades")
 local Products = require("./Products")
 local SaveRecord = require("./SaveRecord")
+local Season = require("./Season")
 
 local Purchases = {}
 
+Purchases.STARTER_RUSTBOXES = 3
+Purchases.STARTER_SCRAP = 3200
+Purchases.STARTER_PALETTE = "PaletteWasteland"
+-- A gift of something the player already has turns into this much Scrap.
+Purchases.SCRAP_FOR_DOUBLE = 1600
+
+-- Who can't have paid random items gets one fixed part for each crate instead: this grade, and the types in this order.
+local SWAP_GRADES: { [string]: number } = { Rustbox = 3, Contraband = 8, Kingpin = 9 }
+local SWAP_JOBS = { "Cannon", "Leg", "Plate", "MachineGun", "Leg", "Frame", "Blade", "Thruster", "Railgun", "Shield" }
+
+local function giveCrates(save: SaveRecord.Save, id: string, count: number, isRestricted: boolean)
+	if not isRestricted then
+		save.crates[id] = (save.crates[id] or 0) + count
+		return
+	end
+	for number = 1, count do
+		local part = Grades.names[SWAP_GRADES[id]] .. SWAP_JOBS[(number - 1) % #SWAP_JOBS + 1]
+		save.owned[part] = (save.owned[part] or 0) + 1
+	end
+end
+
+local function giveOnce(save: SaveRecord.Save, key: string)
+	if save.extras[key] then
+		save.scrap += Purchases.SCRAP_FOR_DOUBLE
+	else
+		save.extras[key] = 1
+	end
+end
+
+local function give(save: SaveRecord.Save, product: Products.Product, day: number, isRestricted: boolean)
+	local kind, count = product.kind, product.count
+	if kind == "Crate" then
+		giveCrates(save, product.id, count, isRestricted)
+	elseif kind == "Part" then
+		save.owned[product.id] = (save.owned[product.id] or 0) + count
+	elseif kind == "Palette" or kind == "Finish" then
+		giveOnce(save, Products.key(product))
+	elseif kind == "MechSlot" then
+		for _ = 1, count do
+			-- A copy of the mech they pilot, because a slot is never empty.
+			table.insert(save.builds, table.clone(save.builds[save.selected]))
+		end
+	elseif kind == "StarterPack" then
+		save.extras[Products.key(product)] = 1
+		save.scrap += Purchases.STARTER_SCRAP
+		giveCrates(save, "Rustbox", Purchases.STARTER_RUSTBOXES, isRestricted)
+		giveOnce(save, Purchases.STARTER_PALETTE)
+	else
+		Season.refresh(save.season, day)
+		if kind == "SeasonPass" then
+			save.season.passes += count
+		else
+			save.season.skips += count
+		end
+		Season.claim(save)
+	end
+end
+
+-- Notes that a purchase was handled, whoever got it.
+function Purchases.note(save: SaveRecord.Save, purchase: string)
+	table.insert(save.receipts, purchase)
+	if #save.receipts > SaveRecord.MOST_RECEIPTS then
+		table.remove(save.receipts, 1)
+	end
+end
+
 -- Adds a purchase to a save, unless it is already in there. Returns whether it was new. `day` is today, in days since
--- 1970, because a player can buy each Black Market deal once a day.
-function Purchases.add(save: SaveRecord.Save, purchase: string, product: Products.Product, day: number): boolean
+-- 1970, because a player can buy each Black Market deal once a day. A player with `isRestricted` gets no crates.
+function Purchases.add(
+	save: SaveRecord.Save,
+	purchase: string,
+	product: Products.Product,
+	day: number,
+	isRestricted: boolean?
+): boolean
 	if table.find(save.receipts, purchase) then
 		return false
 	end
-	local counts = if product.kind == "Crate" then save.crates else save.owned
-	counts[product.id] = (counts[product.id] or 0) + product.count
+	give(save, product, day, isRestricted == true)
 	if product.deal then
 		if save.market.day ~= day then
 			save.market = { day = day, bought = {} }
 		end
 		save.market.bought[product.id] = 1
 	end
-	table.insert(save.receipts, purchase)
-	if #save.receipts > SaveRecord.MOST_RECEIPTS then
-		table.remove(save.receipts, 1)
-	end
+	Purchases.note(save, purchase)
 	return true
+end
+
+-- Whether a player may buy a product now. What a friend already has isn't known, so gifts skip those checks.
+-- `now` is in seconds, as given by os.time.
+function Purchases.isAllowed(save: SaveRecord.Save, product: Products.Product, now: number): boolean
+	local day = now // 86400
+	if not Products.isInSeason(product, now) then
+		return false
+	end
+	if product.kind == "SeasonPass" or product.kind == "SeasonSkip" then
+		if not Season.isSold(day) then
+			return false
+		end
+		if product.gift then
+			return true
+		end
+		local state = table.clone(save.season)
+		Season.refresh(state, day)
+		if product.kind == "SeasonPass" then
+			return state.passes == 0
+		end
+		return Season.level(state) + product.count <= Season.LEVELS
+	end
+	return product.gift == true or not save.extras[Products.key(product)]
 end
 
 return Purchases

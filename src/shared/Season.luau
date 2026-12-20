@@ -1,0 +1,137 @@
+--!strict
+-- The season pass: how far a player is in the running season, and what each level of its two tracks gives.
+local Season = {}
+
+-- `number` is the season this progress belongs to, and 0 before the first one. `skips` counts bought levels, and
+-- `passes` the premium passes the player holds, one for each season. `free` and `premium` are the last levels whose
+-- rewards were given on each track.
+export type State = { number: number, xp: number, skips: number, passes: number, free: number, premium: number }
+-- `extra` is something for looks, as Products.key names it.
+export type Reward = { scrap: number?, part: string?, count: number?, extra: string? }
+-- `isReady` turns true once everything on the premium track exists. Nobody can buy the pass before that.
+export type Theme = { name: string, isReady: boolean, premium: { [number]: Reward } }
+-- The part of a save that a season changes.
+export type Progress = {
+	season: State,
+	scrap: number,
+	owned: { [string]: number },
+	extras: { [string]: number },
+}
+
+Season.DAYS = 56
+Season.LEVELS = 50
+-- Three decent fights a level, so a player gets to the end with about 150 of them.
+Season.XP_PER_LEVEL = 600
+-- The first day of season 1, in days since 1970 UTC. Without it, no season runs. Never change it once one did.
+Season.START = nil :: number?
+
+local FREE_SCRAP = 400
+-- Every fifth level of the free track gives parts, and every other level gives Scrap.
+local freeParts: { [number]: Reward } = {
+	[5] = { part = "RiotPlate", count = 2 },
+	[10] = { part = "MilitaryLeg", count = 2 },
+	[15] = { part = "RiotMachineGun", count = 1 },
+	[20] = { part = "MilitaryRailgun", count = 1 },
+	[25] = { part = "RiotThruster", count = 2 },
+	[30] = { part = "MilitaryShield", count = 1 },
+	[35] = { part = "RiotBlade", count = 2 },
+	[40] = { part = "MilitaryMissile", count = 1 },
+	[45] = { part = "RiotFrame", count = 2 },
+	[50] = { part = "SiegeCannon", count = 1 },
+}
+
+-- One theme for each season, in order. A season without one only has the free track.
+local themes: { Theme } = {
+	{
+		name = "Broken Circus",
+		isReady = false,
+		premium = {
+			[1] = { extra = "PaletteBigTop" },
+			[15] = { extra = "PaletteSideshow" },
+			[30] = { extra = "PaletteMidway" },
+		},
+	},
+}
+
+Season.themes = themes
+
+function Season.fresh(): State
+	return { number = 0, xp = 0, skips = 0, passes = 0, free = 0, premium = 0 }
+end
+
+-- The season that runs on `day`, counted in days since 1970 UTC. Nothing before the first one.
+function Season.on(day: number): number?
+	local start = Season.START
+	return if start and day >= start then (day - start) // Season.DAYS + 1 else nil
+end
+
+function Season.freeReward(level: number): Reward
+	return freeParts[level] or { scrap = FREE_SCRAP }
+end
+
+function Season.level(state: State): number
+	return math.min(Season.LEVELS, state.xp // Season.XP_PER_LEVEL + state.skips)
+end
+
+-- Starts the season of `day` if the player was last here in another one. Bought levels that didn't fit and passes that
+-- weren't used carry over, because the player paid for them.
+function Season.refresh(state: State, day: number)
+	local number = Season.on(day)
+	if not number or number == state.number then
+		return
+	end
+	if state.number > 0 then
+		state.skips = math.max(0, state.xp // Season.XP_PER_LEVEL + state.skips - Season.LEVELS)
+		state.passes = math.max(0, state.passes - 1)
+	end
+	state.number, state.xp, state.free, state.premium = number, 0, 0, 0
+end
+
+local function give(save: Progress, reward: Reward)
+	save.scrap += reward.scrap or 0
+	if reward.part then
+		save.owned[reward.part] = (save.owned[reward.part] or 0) + (reward.count or 1)
+	end
+	if reward.extra then
+		save.extras[reward.extra] = 1
+	end
+end
+
+-- Gives every reward the player has reached and not had yet. Safe to run any number of times.
+function Season.claim(save: Progress)
+	local state = save.season
+	local theme = themes[state.number]
+	local level = Season.level(state)
+	while state.number > 0 and state.free < level do
+		state.free += 1
+		give(save, Season.freeReward(state.free))
+	end
+	while theme and state.passes > 0 and state.premium < level do
+		state.premium += 1
+		local reward = theme.premium[state.premium]
+		if reward then
+			give(save, reward)
+		end
+	end
+end
+
+-- Adds the XP of a match. It stops counting at the last level, so it never pushes bought levels into the next season.
+function Season.earn(save: Progress, xp: number, day: number)
+	local state = save.season
+	Season.refresh(state, day)
+	if not Season.on(day) then
+		return
+	end
+	local most = math.max(state.xp, (Season.LEVELS - state.skips) * Season.XP_PER_LEVEL)
+	state.xp = math.min(state.xp + xp, most)
+	Season.claim(save)
+end
+
+-- Whether the pass and level skips are for sale on `day`.
+function Season.isSold(day: number): boolean
+	local number = Season.on(day)
+	local theme = number and themes[number]
+	return theme ~= nil and theme.isReady
+end
+
+return Season

@@ -8,12 +8,17 @@ local ColorLocks = require(ReplicatedStorage.Shared.ColorLocks)
 local Levels = require(ReplicatedStorage.Shared.Levels)
 local MechLayout = require(ReplicatedStorage.Shared.MechLayout)
 local Paint = require(ReplicatedStorage.Shared.Paint)
+local SaveRecord = require(ReplicatedStorage.Shared.SaveRecord)
 local Docks = require(script.Parent.Parent.Docks)
 local PlayerData = require(script.Parent.Parent.PlayerData)
 
 local Hangar = {}
 
 local SHORTEST_GAP = 0.5
+
+local function progressOf(data: SaveRecord.Save): ColorLocks.Progress
+	return { level = Levels.at(data.xp), feats = data.feats, extras = data.extras }
+end
 
 function Hangar.start()
 	local load = Instance.new("RemoteFunction")
@@ -25,6 +30,9 @@ function Hangar.start()
 	local saveSchemes = Instance.new("RemoteFunction")
 	saveSchemes.Name = "SaveSchemes"
 	saveSchemes.Parent = ReplicatedStorage
+	local selectMech = Instance.new("RemoteFunction")
+	selectMech.Name = "SelectMech"
+	selectMech.Parent = ReplicatedStorage
 
 	load.OnServerInvoke = function(player: Player): ({ [string]: number }?, BuildRules.Build?, { Paint.Coat }?)
 		local data = PlayerData.wait(player)
@@ -61,13 +69,28 @@ function Hangar.start()
 			problems = MechLayout.problems(build)
 		end
 		if #problems == 0 then
-			problems = ColorLocks.problems(build, { level = Levels.at(data.xp), feats = data.feats })
+			problems = ColorLocks.problems(build, progressOf(data))
 		end
 		if #problems == 0 then
 			data.builds[data.selected] = build
 			Docks.dock(player)
 		end
 		return problems
+	end
+	-- Switches to another saved mech. Returns whether it worked.
+	selectMech.OnServerInvoke = function(player: Player, index: unknown): boolean
+		local now = os.clock()
+		local data = PlayerData.get(player)
+		if not data or type(index) ~= "number" or not data.builds[index] then
+			return false
+		end
+		if now - (last[player] or 0) < SHORTEST_GAP or not Docks.isDocked(player) then
+			return false
+		end
+		last[player] = now
+		data.selected = index
+		Docks.dock(player)
+		return true
 	end
 	-- Replaces all of the player's color schemes. Returns whether it worked.
 	saveSchemes.OnServerInvoke = function(player: Player, raw: unknown): boolean
@@ -82,7 +105,7 @@ function Hangar.start()
 			return false
 		end
 		for _, coat in schemes do
-			if not ColorLocks.allOpen(coat, { level = Levels.at(data.xp), feats = data.feats }) then
+			if not ColorLocks.allOpen(coat, progressOf(data)) then
 				return false
 			end
 		end

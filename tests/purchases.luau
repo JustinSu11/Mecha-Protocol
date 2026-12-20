@@ -1,11 +1,19 @@
 -- Robux purchases: each one is handed out once, and Roblox only hears about it after it was saved.
 local Crates = require("../src/shared/Crates")
+local Paint = require("../src/shared/Paint")
 local Parts = require("../src/shared/Parts")
 local Products = require("../src/shared/Products")
 local Purchases = require("../src/shared/Purchases")
 local SaveRecord = require("../src/shared/SaveRecord")
+local Season = require("../src/shared/Season")
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
+
+local shopPalettes: { [string]: boolean } = {}
+for _, pack in Paint.packs do
+	shopPalettes[pack.id] = pack.season == nil
+end
+local SOLD_FINISHES = { Rust = true, Tread = true, Foil = true, Concrete = true }
 
 -- Every product gives something that is sold for Robux.
 for id, product in Products.list do
@@ -13,11 +21,21 @@ for id, product in Products.list do
 	assert(id > 0 and id % 1 == 0 and count >= 1 and count % 1 == 0, `Product {id} has a bad number`)
 	if product.kind == "Crate" then
 		assert(Crates.list[product.id] and Crates.list[product.id].paid, `Product {id} isn't a Robux crate`)
+		assert(count == 1 or count == 3 or count == 10, `Product {id} isn't a bundle of 1, 3 or 10`)
+	elseif product.kind == "Palette" then
+		assert(shopPalettes[product.id] and count == 1, `Product {id} isn't a palette from the shop`)
+	elseif product.kind == "Finish" then
+		assert(SOLD_FINISHES[product.id] and count == 1, `Product {id} isn't a finish from the shop`)
+	elseif product.kind == "SeasonSkip" then
+		assert(count == 1 or count == 10, `Product {id} doesn't skip 1 or 10 levels`)
+	elseif product.kind ~= "Part" then
+		assert(product.id == "" and count == 1, `Product {id} isn't one of its kind`)
 	else
 		local part = Parts.list[product.id]
 		assert(part and part.grade >= 7, `Product {id} isn't a part that costs Robux`)
 		assert(part.grade <= Products.HIGHEST_PART_GRADE, `Product {id} sells a part that only comes from crates`)
 		if product.deal then
+			assert(not product.gift, `Deal {id} can be gifted`)
 			assert(count == 1 and #Products.offers("Part", product.id) > 0, `Deal {id} has no normal product`)
 		end
 	end
@@ -65,6 +83,81 @@ for number = 1, 200 do
 end
 assert(#save.receipts == SaveRecord.MOST_RECEIPTS and save.receipts[#save.receipts] == "more 200")
 
+-- The small items. The numbers are the ones in docs/DESIGN.md.
+local function product(kind: Products.Kind, id: string, count: number?): Products.Product
+	return { kind = kind, id = id, count = count or 1 }
+end
+local NOON = DAY * 86400 + 43200
+local starter = newSave()
+assert(Purchases.isAllowed(starter, product("StarterPack", ""), NOON))
+Purchases.add(starter, "pack", product("StarterPack", ""), DAY)
+assert(starter.crates.Rustbox == 3 and starter.scrap == 3200 and starter.extras.PaletteWasteland == 1)
+assert(not Purchases.isAllowed(starter, product("StarterPack", ""), NOON), "The starter pack is sold twice")
+assert(not Purchases.isAllowed(starter, product("Palette", "Wasteland"), NOON), "A palette is sold twice")
+Purchases.add(starter, "rust", product("Finish", "Rust"), DAY)
+assert(starter.extras.FinishRust == 1 and Purchases.isAllowed(starter, product("Finish", "Foil"), NOON))
+-- A palette they already have, from a friend, turns into 1,600 Scrap.
+Purchases.add(starter, "again", product("Palette", "Wasteland"), DAY)
+assert(starter.scrap == 4800 and starter.extras.PaletteWasteland == 1)
+-- A new slot starts as a copy of the mech they pilot, and changing one leaves the other alone.
+Purchases.add(starter, "slot", product("MechSlot", ""), DAY)
+assert(#starter.builds == 2 and #starter.builds[2] == #starter.builds[1] and starter.builds[2] ~= starter.builds[1])
+
+-- Who can't have random items gets one fixed part for each crate, of the grade in the design doc.
+for id, grade in { Contraband = 8, Kingpin = 9 } do
+	local limited = newSave()
+	local before = table.clone(limited.owned)
+	Purchases.add(limited, "gift", product("Crate", id, 10), DAY, true)
+	local parts = 0
+	for part, has in limited.owned do
+		local more = has - (before[part] or 0)
+		parts += more
+		assert(more == 0 or Parts.list[part].grade == grade, `{part} came instead of a {id}`)
+	end
+	assert(parts == 10 and next(limited.crates) == nil, "A restricted player got a crate")
+end
+local limitedPack = newSave()
+Purchases.add(limitedPack, "pack", product("StarterPack", ""), DAY, true)
+assert(next(limitedPack.crates) == nil and limitedPack.scrap == 3200 and limitedPack.owned.StreetCannon == 1)
+
+-- The pass and skips need a running season whose premium track is finished.
+local pass, skip, ten = product("SeasonPass", ""), product("SeasonSkip", "", 1), product("SeasonSkip", "", 10)
+local racer = newSave()
+assert(not Purchases.isAllowed(racer, pass, NOON) and not Purchases.isAllowed(racer, skip, NOON))
+Season.START = DAY
+assert(not Purchases.isAllowed(racer, pass, NOON), "The pass is sold without its rewards")
+Season.themes[1].isReady = true
+assert(Purchases.isAllowed(racer, pass, NOON))
+Purchases.add(racer, "pass", pass, DAY)
+assert(not Purchases.isAllowed(racer, pass, NOON), "The same season's pass is sold twice")
+Purchases.add(racer, "skips", ten, DAY)
+assert(Season.level(racer.season) == 10 and racer.extras.PaletteBigTop == 1 and racer.owned.MilitaryLeg == 2)
+for number = 1, 3 do
+	Purchases.add(racer, `skips {number}`, ten, DAY)
+end
+Purchases.add(racer, "one", skip, DAY)
+assert(Season.level(racer.season) == 41 and not Purchases.isAllowed(racer, ten, NOON), "Too many levels are sold")
+assert(Purchases.isAllowed(racer, skip, NOON))
+assert(Purchases.isAllowed(racer, { kind = "SeasonPass", id = "", count = 1, gift = true }, NOON))
+
+-- Holiday items are sold from the first day to the last one in UTC. 1796083200 is 2026-12-01 00:00 UTC.
+local FIRST_OF_DECEMBER = 1796083200
+local advent: Products.Product =
+	{ kind = "Palette", id = "Frostbite", count = 1, from = "2026-12-01", to = "2026-12-24" }
+for _, case in
+	{
+		{ FIRST_OF_DECEMBER - 1, false },
+		{ FIRST_OF_DECEMBER, true },
+		{ FIRST_OF_DECEMBER + 24 * 86400 - 1, true },
+		{ FIRST_OF_DECEMBER + 24 * 86400, false },
+	} :: { { any } }
+do
+	assert(Purchases.isAllowed(newSave(), advent, case[1]) == case[2], `Advent at {case[1]}`)
+end
+Products.list[906] = { kind = "Finish", id = "Foil", count = 1, to = "2020-01-01" }
+Products.list[907] = { kind = "Finish", id = "Foil", count = 1, gift = true }
+assert(#Products.offers("Finish", "Foil") == 0, "The shop offers an old item, or a gift as the player's own")
+
 -- The real answer to Roblox, with a pretend player and pretend saving.
 local service: { [string]: any } = {}
 local player = { Parent = true :: any }
@@ -73,7 +166,10 @@ local stored: { [string]: boolean } = {}
 local given: { string } = {}
 local failures, waits = 0, 0
 local leaveAfter = math.huge
-local KNOWN = { [7] = crates }
+local KNOWN = { [7] = crates, [9] = { kind = "Crate", id = "Kingpin", count = 1, gift = true } }
+local friend: number? = 42
+local sent: { string } = {}
+local canSend = true
 local data = {
 	wait = function()
 		return player.Parent and {} or nil
@@ -82,6 +178,15 @@ local data = {
 		if not table.find(given, purchase) then
 			table.insert(given, purchase)
 		end
+	end,
+	receiverOf = function()
+		return friend
+	end,
+	hasPurchase = function(_, purchase: string)
+		return table.find(given, purchase) ~= nil
+	end,
+	noteGift = function(_, purchase: string)
+		table.insert(given, purchase)
 	end,
 	store = function(): boolean
 		if failures > 0 then
@@ -109,7 +214,24 @@ local environment = {
 			return (services :: any)[name]
 		end,
 	},
-	script = { Parent = { PlayerData = data } },
+	script = {
+		Parent = {
+			PlayerData = data,
+			Gifts = {
+				send = function(receiver: number, gift: any): boolean
+					if canSend then
+						table.insert(sent, `{gift.id} to {receiver}`)
+					end
+					return canSend
+				end,
+			},
+			RandomItemPolicy = {
+				wait = function()
+					return true
+				end,
+			},
+		},
+	},
 	require = function(module: any)
 		return module
 	end,
@@ -132,6 +254,13 @@ end
 assert(buy("a", 7) == "granted" and stored.a, "A purchase wasn't handed out")
 assert(buy("a", 7) == "granted" and #given == 1, "Roblox asked twice, and it was given twice")
 assert(buy("b", 8) == "later" and #given == 1, "An unknown product was confirmed")
+-- A gift goes to the friend, once, and only counts once it is in their box.
+canSend = false
+assert(buy("g", 9) == "later" and not table.find(given, "g"), "A gift that wasn't sent was confirmed")
+canSend = true
+assert(buy("g", 9) == "granted" and buy("g", 9) == "granted" and #sent == 1 and sent[1] == "g to 42")
+friend = nil
+assert(buy("h", 9) == "granted" and stored.h and #sent == 1, "A gift without a receiver was lost")
 failures = 3
 assert(buy("c", 7) == "granted" and stored.c and waits == 3, "A purchase was confirmed before it was saved")
 failures, leaveAfter = 100, waits + 2

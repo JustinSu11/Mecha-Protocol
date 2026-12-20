@@ -2,9 +2,20 @@
 -- What each Robux product gives. The prices are only on Roblox's side, in the Creator Dashboard.
 local Products = {}
 
--- `id` is a crate or a part, and `count` is how many of it the player gets. A `deal` is the cheaper product of a part.
--- It is only sold while the part is in the Black Market.
-export type Product = { kind: "Crate" | "Part", id: string, count: number, deal: boolean? }
+export type Kind = "Crate" | "Part" | "Palette" | "Finish" | "MechSlot" | "StarterPack" | "SeasonPass" | "SeasonSkip"
+-- `id` is the crate, part, palette or finish, and empty for the other kinds. `count` is how many the player gets, such
+-- as the levels of a season skip. A `deal` is the cheaper product of a part. It is only sold while the part is in the
+-- Black Market. A `gift` goes to a friend of the buyer. `from` and `to` are the first and last day it is sold in UTC,
+-- such as "2026-12-01", for holiday items.
+export type Product = {
+	kind: Kind,
+	id: string,
+	count: number,
+	deal: boolean?,
+	gift: boolean?,
+	from: string?,
+	to: string?,
+}
 
 -- Maps the product IDs from the Creator Dashboard to what they give. Never remove or change a product that was sold:
 -- a purchase can still arrive weeks later, when the player comes back.
@@ -18,11 +29,24 @@ Products.HIGHEST_PART_GRADE = 10
 -- One way to buy something: the product, and how many the player gets.
 export type Offer = { product: number, count: number }
 
--- Every way to buy a crate or a part for Robux, the smallest first.
-function Products.offers(kind: "Crate" | "Part", id: string): { Offer }
+-- What a save calls something the player can have only once, such as "PaletteFrostbite".
+function Products.key(product: Product): string
+	return product.kind .. product.id
+end
+
+-- Whether today is one of the days a product is sold on. `now` is in seconds, as given by os.time.
+function Products.isInSeason(product: Product, now: number): boolean
+	-- Written this way, an earlier day is also an earlier text.
+	local today = os.date("!%Y-%m-%d", now) :: string
+	return (product.from == nil or today >= product.from) and (product.to == nil or today <= product.to)
+end
+
+-- Every way a player can buy something for themselves today, the smallest first.
+function Products.offers(kind: Kind, id: string): { Offer }
 	local offers: { Offer } = {}
 	for product, gives in Products.list do
-		if gives.kind == kind and gives.id == id and not gives.deal then
+		local isNormal = not gives.deal and not gives.gift
+		if gives.kind == kind and gives.id == id and isNormal and Products.isInSeason(gives, os.time()) then
 			table.insert(offers, { product = product, count = gives.count })
 		end
 	end

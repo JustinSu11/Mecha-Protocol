@@ -5,7 +5,9 @@ local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Products = require(ReplicatedStorage.Shared.Products)
+local Gifts = require(script.Parent.Gifts)
 local PlayerData = require(script.Parent.PlayerData)
+local RandomItemPolicy = require(script.Parent.RandomItemPolicy)
 
 local Receipts = {}
 
@@ -24,7 +26,17 @@ local function process(receipt: Receipt): Enum.ProductPurchaseDecision
 	if not player or not PlayerData.wait(player) then
 		return later
 	end
-	PlayerData.addPurchase(player, receipt.PurchaseId, product)
+	local id, productId = receipt.PurchaseId, receipt.ProductId
+	local receiver = if product.gift then PlayerData.receiverOf(player, productId) else nil
+	if receiver and not PlayerData.hasPurchase(player, id) then
+		if not Gifts.send(receiver, { id = id, product = productId, from = receipt.PlayerId }) then
+			return later
+		end
+		PlayerData.noteGift(player, id, productId)
+	else
+		-- A gift whose receiver isn't known stays with the buyer, so it is never lost.
+		PlayerData.addPurchase(player, id, product, not RandomItemPolicy.wait(player))
+	end
 	while player.Parent do
 		if PlayerData.store(player) then
 			return Enum.ProductPurchaseDecision.PurchaseGranted

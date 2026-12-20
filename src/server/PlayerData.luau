@@ -15,6 +15,7 @@ local Parts = require(ReplicatedStorage.Shared.Parts)
 local Products = require(ReplicatedStorage.Shared.Products)
 local Purchases = require(ReplicatedStorage.Shared.Purchases)
 local SaveRecord = require(ReplicatedStorage.Shared.SaveRecord)
+local Season = require(ReplicatedStorage.Shared.Season)
 local WeeklyRewards = require(ReplicatedStorage.Shared.WeeklyRewards)
 local CrateDrops = require(script.Parent.CrateDrops)
 
@@ -116,6 +117,10 @@ local function publish(player: Player, save: SaveRecord.Save)
 		for _, item in tier do
 			player:SetAttribute(`Contract{item.id}`, save.daily.progress[item.id] or 0)
 		end
+	end
+	-- The builder shows the palettes and finishes they have.
+	for key, count in save.extras do
+		player:SetAttribute(key, count)
 	end
 	player:SetAttribute("Clone", save.deaths + 1)
 	player:SetAttribute("DoomsdayWithin", CrateDrops.GUARANTEE - save.drops.dry)
@@ -331,10 +336,43 @@ function PlayerData.openCrates(player: Player, id: string, choice: string, many:
 	return parts
 end
 
--- Gives the player what they bought with Robux, once for each purchase. Call `store` after it.
-function PlayerData.addPurchase(player: Player, purchase: string, product: Products.Product)
+-- Whether the player may buy a product right now.
+function PlayerData.canBuy(player: Player, product: Products.Product): boolean
 	local save = saves[player]
-	if save and Purchases.add(save, purchase, product, os.time() // BlackMarket.DAY) then
+	return save ~= nil and Purchases.isAllowed(save, product, os.time())
+end
+
+-- Remembers who a gift is for, because Roblox only names the product when it reports the purchase. Call `store` after it.
+function PlayerData.planGift(player: Player, product: number, receiver: number)
+	local save = saves[player]
+	if save then
+		save.gifting[tostring(product)] = receiver
+	end
+end
+
+function PlayerData.receiverOf(player: Player, product: number): number?
+	local save = saves[player]
+	return save and save.gifting[tostring(product)]
+end
+
+function PlayerData.hasPurchase(player: Player, purchase: string): boolean
+	local save = saves[player]
+	return save ~= nil and table.find(save.receipts, purchase) ~= nil
+end
+
+-- Notes that a gift was sent, so the buyer's purchase counts as handed out. Call `store` after it.
+function PlayerData.noteGift(player: Player, purchase: string, product: number)
+	local save = saves[player]
+	if save then
+		save.gifting[tostring(product)] = nil
+		Purchases.note(save, purchase)
+	end
+end
+
+-- Gives the player what they or a friend bought with Robux, once for each purchase. Call `store` after it.
+function PlayerData.addPurchase(player: Player, purchase: string, product: Products.Product, isRestricted: boolean)
+	local save = saves[player]
+	if save and Purchases.add(save, purchase, product, os.time() // BlackMarket.DAY, isRestricted) then
 		publish(player, save)
 		-- The shop looks again at what the player has when this changes.
 		local before = player:GetAttribute("Purchases")
@@ -357,6 +395,7 @@ function PlayerData.earn(player: Player, scrap: number, xp: number)
 		save.scrap += scrap
 		save.xp += xp
 		Levels.claim(save)
+		Season.earn(save, xp, os.time() // BlackMarket.DAY)
 		publish(player, save)
 	end
 end

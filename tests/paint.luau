@@ -15,7 +15,7 @@ end
 
 local coat = Paint.read({ 0, 16, 3 })
 assert(coat and coat[1] == 0 and coat[2] == 16 and coat[3] == 3)
-local wrong: { unknown } = { 5, {}, { 1, 2 }, { 1, 2, 99 }, { 1, 2, -1 }, { 1, 2, 1.5 }, { 1, 2, "3" }, { 1, 2, 3, 4 } }
+local wrong: { unknown } = { 5, {}, { 1, 2 }, { 1, 2, 999 }, { 1, 2, -1 }, { 1, 2, 1.5 }, { 1, 2, "3" }, { 1, 2, 3, 4 } }
 for _, bad in wrong do
 	assert(Paint.read(bad) == nil, "Read a bad coat")
 	assert(BuildRules.read({ { id = "JunkCpu", paint = bad } }) == nil, "Read a build with a bad coat")
@@ -53,7 +53,7 @@ local none = Paint.readSchemes({})
 assert(none and #none == 0)
 assert(Paint.readSchemes(table.create(8, { 1, 2, 3 })))
 local wrongSchemes: { unknown } =
-	{ 5, { { 1, 2, 99 } }, { { 1, 2, 3 }, 5 }, { [2] = { 1, 2, 3 } }, table.create(9, { 1, 2, 3 }) }
+	{ 5, { { 1, 2, 999 } }, { { 1, 2, 3 }, 5 }, { [2] = { 1, 2, 3 } }, table.create(9, { 1, 2, 3 }) }
 for _, bad in wrongSchemes do
 	assert(Paint.readSchemes(bad) == nil, "Read bad schemes")
 end
