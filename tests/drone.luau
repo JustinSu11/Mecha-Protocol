@@ -255,7 +255,8 @@ for _, side in sides do
 			-- It leans away as far as it may, which isn't always the whole stud.
 			local sticks = edge(at - at.Position, side.way)
 			local out = at.Position:Dot(side.way) + sticks
-			assert(out < math.max(wall, sticks - Drift.MOST) + 1e-3 and out < 6, `It touches the part at {side.way} while turning`)
+			local isClear = out < math.max(wall, sticks - Drift.MOST) + 1e-3 and out < 6
+			assert(isClear, `It touches the part at {side.way} while turning`)
 		end
 		-- Once it faces its target, it is where its shots start.
 		local there = Barrel.cleared(self, moment, goal)
