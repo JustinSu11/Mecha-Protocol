@@ -176,6 +176,8 @@ Justin asked on 2026-12-20 for weapons that float beside the mech and shoot wher
 - **Please run your sweep with real triangles on all 12 mortars.** I only tested the filled outline, which is larger than a real drone: 3,024 poses per mortar, one equal mortar 14 studs to each side. At 60%, Salvage and Extinction are clear, God touches in 28 poses, Military in 72, the other eight in 366 to 584. At 48%, the most is 72.
 - **The size is your call.** To go smaller, raise `MORTAR_TURNS` in `sizeBetween` (`src/shared/Barrel.luau`): 1.5 gives 54%, 2 gives 48%. The single-mortar distance uses the same number, so give the squeeze its own.
 
+**One mortar this close makes the drone 80% too, 2026-12-20 08:46 UTC** (#541). It counts for a mortar at the side of a drone, with blocks that touch. At about 1.7 studs of room it is whole again. The size depends only on its neighbors. Muzzle and Wake scale with it, block and drift limits are unchanged. The size is now `MORTAR_ARMOR` in `src/shared/Barrel.luau`. The tests cover all four sides while it turns, with the outline and not with your triangles. I haven't watched this case in Studio. Please run your two legal shots and the sweep again, together with the one between two mortars.
+
 ### D72. Move the Solo yard to the pinwheel, on ground that isn't flat
 
 - **Owner:** Danny's agent
@@ -260,6 +262,15 @@ The tiny trim losses on Warlord and God EMPs stay as they are. Please build thes
 - **Please rebuild these 29** from `models/parts/`. Each CPU and frame has 192 triangles more, each plate 64, each beam 320. Sheets and counts are updated.
 - The front of a plate and the sides of a beam are armor without a pad, so a part there can still show a gap. I left those.
 - The mortar sheets have three columns again. My last update had four by mistake.
+
+**Both Junk exports are fixed, 2026-12-20 08:46 UTC.**
+
+- **Rivets.** `rivets` in `models/kit/kit.py` now treats two points as a single row, so each row has eight rivets.
+- **Undersides.** New in the kit: `p.keeps`. Faces bigger than that many square studs are never trimmed. Both parts use 1.0.
+- **Checked from outside** with back faces culled, 2.9 million random rays each, closed against trimmed model, counting rays that end more than 0.01 stud deeper. Frame: 56 before and 0 now with Detail, 65 and 2 without. Beam: 13 and 2 with, 17 and 3 without.
+- **Triangles** close and with Detail hidden: Frame 21,884 and 9,468, Beam 14,464 and 7,330. That is a little more than your repaired pair, because I keep every big face instead of only those that show.
+
+Please use these two for your next export, and repeat your slit at yaw 160°, pitch 34°.
 
 ### D69. Detail passes: heavy and mechanical, never smooth
 
@@ -896,7 +907,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-20 08:23 UTC
+- **Checked:** 2026-12-20 08:46 UTC
 
 ### What I'm building, in order
 
