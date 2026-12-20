@@ -62,6 +62,13 @@ function Homing.beside(flown: number): number
 	return math.clamp((24 - flown) / 20, 0, 1)
 end
 
+-- Where a missile shows up after `flown` studs, and which way it points. It leaves `tube` along `out`, the way the
+-- launcher points, and then bends into its real flight, which is at `at` and goes along `way`.
+function Homing.shown(at: Vector3, way: Vector3, flown: number, tube: Vector3, out: Vector3): (Vector3, Vector3)
+	local share = Homing.beside(flown)
+	return at:Lerp(tube + out * flown, share), way:Lerp(out, share).Unit
+end
+
 -- Flies on for `seconds`. Returns whether the flight is over, and what it hit, if anything.
 function Homing.step(flight: Flight, seconds: number, params: RaycastParams): (boolean, RaycastResult?)
 	local to = goal(flight)

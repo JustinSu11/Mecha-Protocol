@@ -156,12 +156,12 @@ So each of the 210 parts of grades 7 to 12 has its own effect here, built from w
 
 | Part | The glow | The movement |
 | --- | --- | --- |
-| Tribute | Gold coins melted into the base plate, still glowing | A coin of light flips up out of each tube and falls back in |
-| Skyfall | The bore shows a patch of bright daytime sky | Tiny clouds drift up out of the bore and thin out |
-| Hailfire | Burning hailstones frozen inside a clear tube wall | Hailstones tumble down the wall and flare when they reach the base |
-| Sky Burial | A circle of pale feathers of light around the bore | Feathers rise straight up, slowly turning, and fade high above |
-| Hammer of Heaven | A white anvil mark on the base plate, with a hammer head hanging over the bore | The hammer head drops, rings the bore and lifts again |
-| Rain of Ruin | Thin red streaks running down every tube like rain on glass | The streaks pool at the base and seep away into dark cracks |
+| Tribute | Gold coins melted into the base plate, still glowing | A gold coin flips up across the three crowns, one beat apart |
+| Skyfall | The bore shows a patch of bright daytime sky | Small clouds drift around the rim of the bore |
+| Hailfire | Burning hailstones frozen inside a clear tube wall | Embers drop between the bars and flare at the base |
+| Sky Burial | A circle of pale feathers of light around the bore | Two split feathers rise from the bore |
+| Hammer of Heaven | Two stars on the hammer, which stays cocked over the bore | Light from the two stars strikes the rim |
+| Rain of Ruin | Two dark cracks at the base that catch the streaks | Three streams run down each side and pool in the two cracks |
 
 ## Flak
 

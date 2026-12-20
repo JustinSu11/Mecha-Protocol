@@ -1,4 +1,7 @@
 --!strict
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local roblox = require("@lune/roblox")
 local Aim = require("../src/shared/Aim")
 local BuildRules = require("../src/shared/BuildRules")
 local Drift = require("../src/shared/Drift")
@@ -45,4 +48,59 @@ for step = 0, 2000 do
 	apart = math.max(apart, math.abs(x - otherX) + math.abs(y - otherY) + math.abs(z - otherZ))
 end
 assert(apart > 1, "Two drones move in step")
+
+-- It stays upright on a snap that is turned on its side, and never flips while the pilot looks around.
+local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
+local modules: { [string]: any } = {
+	["./Aim"] = Aim,
+	["./Drift"] = Drift,
+	["./Parts"] = Parts,
+	["./Styles"] = require("../src/shared/Styles"),
+}
+local Barrel = luau.load(fs.readFile("src/shared/Barrel.luau"), {
+	environment = {
+		Vector3 = Vector3,
+		CFrame = CFrame,
+		require = function(module)
+			return modules[module]
+		end,
+	},
+})()
+local stands = CFrame.new(44, 80, -15) * CFrame.Angles(0, 0.7, -math.pi / 2)
+local hasModel = true
+local floating: any = {
+	Name = "JunkDrone",
+	CFrame = stands,
+	Size = Vector3.new(12, 12, 12),
+	GetAttribute = function(_, name: string): number
+		return if name == "Reach" then 180 else 3
+	end,
+	FindFirstChild = function(): any
+		return if hasModel then {} else nil
+	end,
+}
+for _, elevation in { -60, -5, 0, 5, 60 } do
+	local last: any = nil
+	for step = 0, 3600 do
+		local yaw, rise = math.rad(step / 10), math.rad(elevation)
+		local ray = Vector3.new(math.sin(yaw) * math.cos(rise), math.sin(rise), -math.cos(yaw) * math.cos(rise))
+		local target = stands.Position + ray * 700
+		local shown = stands * Barrel.facing(floating, target)
+		assert(shown.LookVector:Dot(ray) > 0.9999, "A drone looks past its target")
+		assert(shown.RightVector.Y < 1e-3 and shown.RightVector.Y > -1e-3 and shown.UpVector.Y > 0, "A drone tips over")
+		assert(last == nil or shown.UpVector:Dot(last) > 0.9999, "A drone flips")
+		last = shown.UpVector
+		-- Its line starts at the muzzle that the model shows, and only there.
+		local clock = step / 7
+		local tip = Barrel.tip(floating, target, stands.Position, clock)
+		local middle = stands * Barrel.adrift(floating, clock)
+		assert((tip - middle - ray * 6).Magnitude < 1e-2, "The line doesn't start at the muzzle")
+	end
+end
+hasModel = false
+assert(Barrel.tip(floating, Vector3.zero, stands.Position, 1) == stands.Position, "A plain block doesn't drift")
+floating.Name = "JunkCannon"
+hasModel = true
+assert(Barrel.tip(floating, Vector3.zero, stands.Position, 1) == stands.Position, "Only a drone drifts")
+assert(Barrel.adrift(floating, 1) == Vector3.zero)
 print("ok: drones float off their snap, aim all the way around and drift")

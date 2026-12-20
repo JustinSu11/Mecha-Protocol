@@ -98,4 +98,20 @@ for id, part in Parts.list do
 end
 assert(Homing.beside(0) == 1 and Homing.beside(4) == 1, "A missile moves sideways while it is in its tube")
 assert(Homing.beside(14) == 0.5 and Homing.beside(24) == 0 and Homing.beside(900) == 0)
+-- The launcher stops at its limit, but the missile already aims past it. It still leaves its tube straight.
+local out, way = Vector3.new(0, 0, -1), Vector3.new(-math.sin(0.21), 0, -math.cos(0.21))
+local tube = Vector3.new(4, 2, -12)
+local before: any = nil
+for step = 0, 240 do
+	local flown = step / 8
+	local at = Vector3.new(0, 0, -12) + way * flown
+	local shown, heading = Homing.shown(at, way, flown, tube, out)
+	if flown <= 4 then
+		assert((shown - tube - out * flown).Magnitude < 1e-3 and heading:Dot(out) > 0.99999, "A missile hits its tube")
+	elseif flown >= 24 then
+		assert((shown - at).Magnitude < 1e-3 and heading:Dot(way) > 0.99999, "A missile never joins its flight")
+	end
+	assert(before == nil or (shown - before).Magnitude < 0.5, "A missile jumps")
+	before = shown
+end
 print("ok: missiles catch moving mechs, and cover, a blink or a long run shakes them off")

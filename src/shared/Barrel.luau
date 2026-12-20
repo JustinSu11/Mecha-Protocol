@@ -1,6 +1,7 @@
 --!strict
 -- Where a gun's barrel ends when it aims at something. Shots and the models that turn both use this, so they agree.
 local Aim = require("./Aim")
+local Drift = require("./Drift")
 local Parts = require("./Parts")
 local Styles = require("./Styles")
 
@@ -108,7 +109,32 @@ function Barrel.facing(block: BasePart, target: Vector3): CFrame
 		toward = Barrel.shown(toward, reach)
 	end
 	local up = if math.abs(toward.Unit.Y) > 0.99 then Vector3.xAxis else Vector3.yAxis
+	-- A drone floats, so it stays upright however its snap is turned. Straight up and down have no upright.
+	if part and part.gap then
+		local sky = block.CFrame:VectorToObjectSpace(Vector3.yAxis)
+		up = if math.abs(toward.Unit:Dot(sky)) < 0.9999 then sky else block.CFrame:VectorToObjectSpace(Vector3.zAxis)
+	end
 	return CFrame.lookAt(Vector3.zero, toward, up)
+end
+
+-- How far the model of a drone is from its block at `clock` seconds, in the space of its block. Nothing for other parts.
+function Barrel.adrift(block: BasePart, clock: number): Vector3
+	local part = Parts.list[block.Name]
+	if not (part and part.gap) then
+		return Vector3.zero
+	end
+	local index = block:GetAttribute("Index")
+	return Vector3.new(Drift.offset(clock, if typeof(index) == "number" then index else 0))
+end
+
+-- Where the line of a shot starts: at the muzzle that players see. The model of a drone drifts, but its block doesn't.
+function Barrel.tip(block: BasePart, target: Vector3, from: Vector3, clock: number): Vector3
+	local part = Parts.list[block.Name]
+	if not (part and part.gap and block:FindFirstChild("SkinJoint")) then
+		return from
+	end
+	local muzzle = Barrel.facing(block, target).LookVector * block.Size.Z / 2
+	return block.CFrame * (muzzle + Barrel.adrift(block, clock))
 end
 
 -- Where a mortar's shell comes out when it is fired at `target`. Nothing for other guns, and for a mortar that has no
