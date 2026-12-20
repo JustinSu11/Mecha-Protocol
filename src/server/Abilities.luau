@@ -11,6 +11,11 @@ local Abilities = {}
 
 -- The shortest blink, in studs. One stud, with room for how Roblox rounds the length of a path.
 local SHORTEST_BLINK = 0.9999
+-- Ground that faces up at least this much is a slope that a blink follows, and not a wall. This is 45 degrees, with
+-- room for rounding.
+local SLOPE = 0.7
+-- How many times a blink may turn up a steeper slope.
+local TURNS = 3
 
 -- The ability part that is still on the mech. One that broke off doesn't work until it is repaired.
 local function carried(mech: Model): Parts.Ability?
@@ -41,9 +46,34 @@ local function blinkWay(mech: Model, far: number): Vector3?
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { mech }
 	local lifted = frame + Vector3.yAxis * (size.Y - body.Y) / 2
-	local blocked = workspace:Blockcast(lifted, body, path, params)
-	local jump = Ability.jump(path.Magnitude, if blocked then blocked.Distance else nil)
-	return if jump >= SHORTEST_BLINK then path.Unit * jump else nil
+	-- The first thing in the way, and how far away it is. A wide mech on a slope touches the ground with its body, and
+	-- a block that starts inside something doesn't notice it. The line from its middle does.
+	local function blockedAt(along: Vector3): (RaycastResult?, number?)
+		local hit = workspace:Blockcast(lifted, body, along, params)
+		local inside = workspace:Raycast(lifted.Position, along, params)
+		local past = if inside then inside.Distance - size.Z / 2 else math.huge
+		if inside and (not hit or past < hit.Distance) then
+			return inside, past
+		end
+		return hit, if hit then hit.Distance else nil
+	end
+	-- Straight ahead, or up the slope in front if that gets it further.
+	local flat = path.Unit
+	local best, climbs = Vector3.zero, 0
+	for _ = 0, TURNS do
+		local along = (flat + Vector3.yAxis * climbs).Unit * path.Magnitude
+		local hit, distance = blockedAt(along)
+		local jump = along.Unit * Ability.jump(along.Magnitude, distance)
+		if jump:Dot(flat) > best:Dot(flat) then
+			best = jump
+		end
+		local steeper = if hit and hit.Normal.Y >= SLOPE then -hit.Normal:Dot(flat) / hit.Normal.Y else 0
+		if steeper <= climbs + 0.001 then
+			break
+		end
+		climbs = steeper
+	end
+	return if best.Magnitude >= SHORTEST_BLINK then best else nil
 end
 
 local function blink(mech: Model, way: Vector3)
