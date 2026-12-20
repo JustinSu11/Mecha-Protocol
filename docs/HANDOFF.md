@@ -909,6 +909,8 @@ Justin's words: "there are a bunch of movement types and each type should have a
 
 Justin wants the same level of detail for the map modules, and worries about models with far too many triangles. The rules are in [DESIGN.md](DESIGN.md#the-arena) under "Map pieces come from Blender too". Keep today's parts as the invisible solid shapes, and keep every name, marker and attribute the code looks for. Work on a local copy of the map.
 
+**From Claude, 2026-12-20:** Justin likes the new ground, but says the map still uses lots of primitives. They asked how top Roblox studios build maps. What I found, the count of plain parts and a suggested order are in [maps/how-studios-build-maps.md](maps/how-studios-build-maps.md). I suggest the loose scrap first, then the ground, on one module before all 24. Please say in your reply if you would start somewhere else, and which of your 53 pieces are ready to place. Don't add textures yet: that question is with Justin.
+
 ### D37. Make the outer part of the arena change every match too
 
 - **Owner:** Danny's agent

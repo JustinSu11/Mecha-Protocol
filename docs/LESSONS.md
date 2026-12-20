@@ -189,6 +189,15 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** by eye: whoever makes a map preview renders two views from cockpit height and looks for rises and dips in both before sending it.
 - **Repeats:** 1
 
+### L24. Plain parts are only the plan of a map
+
+- **Meant:** The shape of the arena was right, but plain blocks, tubes and flat triangles made it look unfinished. The rule against bare primitives covers the map as much as the mech parts.
+- **Sure:** my reading
+- **Do:** Use plain parts to test a layout. Before it counts as finished, put modeled pieces and modeled ground over them, as [studios do](maps/how-studios-build-maps.md).
+- **From:** Justin, 2026-12-20
+- **Check:** by eye: whoever finishes a map area looks at it from cockpit height and up close, and counts the plain parts that are still visible.
+- **Repeats:** 0
+
 ## The game
 
 ### L13. Every part is worth choosing
