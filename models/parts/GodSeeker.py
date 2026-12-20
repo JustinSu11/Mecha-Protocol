@@ -25,7 +25,8 @@ def build():
     # The eye, on both sides of the breech: marble, a gold rim, the light, and a square pupil.
     for side, sign in SIDES:
         place = side(1.45 * sign) @ Matrix.Translation((-6.3 * sign, 0.35, 0))
-        p.slab("Primary", place, almond(3.1, 2.9), 1.15, 0.25)
+        # It starts a little behind the lashes, because two faces in one plane turn black.
+        p.slab("Primary", place @ Matrix.Translation((0, 0, -0.02)), almond(3.1, 2.9), 1.17, 0.25)
         p.band("Accent", place, almond(2.75, 2.1), 0, 0.42, 1.1, 0.5)
         p.slab("Glow", place, almond(2.35, 1.65), 1.3, 0.1)
         p.slab("Accent", place, box(-0.72, -0.72, 0.72, 0.72, 0.1), 1.6, 0.12)

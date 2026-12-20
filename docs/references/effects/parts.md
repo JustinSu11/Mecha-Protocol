@@ -106,7 +106,7 @@ So each of the 210 parts of grades 7 to 12 has its own effect here, built from w
 | Cataclysm Cannon | The barrel has split open along its top, and magma shows inside | Magma bubbles over the split and drips off the side |
 | Dinosaur Killer | A meteor the size of a fist held in the sight, burning at its front | The meteor sheds a smoke trail backward over the barrel |
 | Wrath | Seven white seals on the drum, each with its own sign | The seal in line with the barrel breaks into light and grows back |
-| World-Breaker | Barrel segments floating around a cracked, burning core | Segments drift apart and snap back, and loose scrap circles the core |
+| World-Breaker | Barrel segments floating around a cracked, burning core | Light drifts apart and snaps back around the segments, which stay where they are |
 
 ## Machine guns
 
@@ -117,7 +117,7 @@ So each of the 210 parts of grades 7 to 12 has its own effect here, built from w
 | Firestorm | A spiral flame inside a slotted cooling jacket | Fire whirls out of the slots like a small tornado |
 | Ash Rain | A cold gray barrel, orange only around its vent holes, like a burned log | Large soft ash flakes sink down from it |
 | Thousand Prayers | Rows of tiny gold letters written around the thick barrel | The letters travel along the barrel and fly off the muzzle |
-| Endless Scream | Stretched faces of pale light caught between the turning barrels | A thin wailing wisp winds off each barrel tip |
+| Endless Scream | Stretched faces of pale light caught between the turning barrels | A thin wailing wisp winds off each barrel tip, and turns with the barrels |
 
 ## Railguns
 
@@ -303,8 +303,8 @@ So each of the 210 parts of grades 7 to 12 has its own effect here, built from w
 | Titan Knuckle | A huge pin with a hot cross-shaped slot in its head | Grease smokes around the pin |
 | Fracture Hinge | An X-ray look: white break lines in a dark joint | The break lines knit together and crack again |
 | Amber Joint | Honey-colored amber with an insect shape in it | Light moves through the amber like a lamp behind it |
-| Gate of Heaven | Two tiny double doors, with bright white light in the gap | The doors open a little and fall shut |
-| Hinge of Fate | Three threads, gold, gray and red, wound around the pin | One thread after another is cut and winds itself up again |
+| Gate of Heaven | Two tiny double doors, with bright white light in the gap | Gates of light move over the doors, which stay where they are |
+| Hinge of Fate | Three threads, gold, gray and red, wound around the pin | The three threads wind in alternating directions, and a break travels around each one |
 
 ## Ball joints
 
@@ -369,7 +369,7 @@ So each of the 210 parts of grades 7 to 12 has its own effect here, built from w
 | Volcano Vent | A crater nozzle with a lava lake in it | Blobs of lava are thrown up and fall back |
 | Eruption | Fuel lines swollen with yellow light, about to burst | Flames break out beside the nozzle, never in the same place |
 | Falling Star | A five-pointed intake with cold silver light | A shower of silver needles streams behind |
-| Wings of Light | Two long blades of light instead of a flame | The blades spread while boosting and fold at rest |
+| Wings of Light | Two long blades of light instead of a flame | The blades trail behind the mech and spread with its speed, so also while it coasts |
 | Starburner | A tiny blue-white star held in three black clamps | Loops of plasma rise from the star and bend back |
 
 ## Hover stabilizers
@@ -380,8 +380,8 @@ So each of the 210 parts of grades 7 to 12 has its own effect here, built from w
 | Keystone | An arch of stones with teal joints around the ring | A light sinks from the top of the arch and rises again |
 | Eye of the Storm | A calm bright pupil with swirling gray-orange cloud around it | The cloud wall turns while the middle stays still |
 | Still Point | One frozen drop of mint light in the middle of two rings | Everything near the drop hangs motionless for a moment |
-| Divine Balance | Two golden weights on a beam over the drum | The weights bob against each other, joined by a thread of light |
-| Dead Center | A target of thin crimson circles with nothing in its middle | The circles shrink into the middle and start again at the rim |
+| Divine Balance | Two golden weights on a beam over the drum | Two light rings mark the weights and move against each other |
+| Dead Center | A target of thin crimson circles with nothing in its middle | Five rings pulse one after another, from the rim to the middle |
 
 ## Shields
 
