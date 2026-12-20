@@ -43,7 +43,7 @@ local freeParts: { [number]: Reward } = {
 -- One theme for each season, in order. A season without one only has the free track.
 local themes: { Theme } = {
 	{
-		name = "Mechyard",
+		name = "Welcome to the Mechyard",
 		isReady = false,
 		premium = {
 			[1] = { extra = "PaletteFreshWeld" },

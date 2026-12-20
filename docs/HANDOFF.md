@@ -68,7 +68,7 @@ Justin agreed to a season pass, small shop items and gifts. The rules are in the
 3. Choosing a friend for a gift, from any item's page.
 4. Switching between saved mechs in the hangar.
 
-Please also try the four new finishes, Rust, Tread, Foil and Concrete, on a few part models and say which ones look wrong. They are Roblox's own materials. Season 1's theme is a mechyard. Justin has no name for it yet and wants no "rusty" wording, because its items have to look enticing: think freshly welded and polished. Its finishes, emotes, kill banners and pilot outfits need ideas from you as art director.
+Please also try the four new finishes, Rust, Tread, Foil and Concrete, on a few part models and say which ones look wrong. They are Roblox's own materials. Justin named season 1 "Welcome to the Mechyard". It is a mechyard, and they want no "rusty" wording, because its items have to look enticing: think freshly welded and polished. Its finishes, emotes, kill banners and pilot outfits need ideas from you as art director.
 
 **How we know it works:** each frame is linked here, and nothing on it is cut off on a phone.
 
