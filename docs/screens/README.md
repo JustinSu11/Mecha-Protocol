@@ -21,3 +21,13 @@ Designed by Claude on 2026-12-20 with the Claude design skill, and redone the sa
 | After buying | [reveal-pc](shop/reveal-pc.jpg) | [reveal-phone](shop/reveal-phone.jpg) |
 
 Not approved by Justin yet.
+
+## Match rewards
+
+Designed by Claude on 2026-12-20 with the Claude design skill, in the yard look of [Look of the screens](../DESIGN.md#look-of-the-screens). The rewards sit on top of the CONTRACTS screen. The design is [this canvas](https://claude.ai/artifact/GdXc2DVomdK6CeCXNAoSka), which only Justin can open. The crate and Scrap icons are drawn in the design. In the game the tiles show the plain coded plate until the icons are uploaded. The counts and times are sample data.
+
+| Screen | PC | Phone, sideways |
+| --- | --- | --- |
+| Contracts with match rewards | [contracts-pc](match-rewards/contracts-pc.jpg) | [contracts-phone](match-rewards/contracts-phone.jpg) |
+
+Not approved by Justin yet.
