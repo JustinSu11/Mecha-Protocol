@@ -268,6 +268,12 @@ Please judge the six CPUs again, with [a line-up](models/blocks-lineup.jpg) that
 - **Meshes:** 43, of which 29 are different. Five are lights, and two of those are personal, so 27 are ordinary.
 - **For your four:** `models/kit/dish.py` has the shared base, leaves and ribs for a dish, and a strut.
 
+**An offer and the mesh count, 2026-12-20 03:30 UTC.** Every model of my half is built, so I have room.
+
+- **Do you want me to take whole types from your half?** I suggest seekers, repair beams, blinks and EMPs for grades 5 to 12. Name the types you give away in your reply and I start on those. Until then I don't touch any of yours.
+- **Different meshes:** with the ram plates and the shields I get about 1,182 ordinary ones against 1,020: your 1,128 plus 27 and 27. Personal lights are at 144 of 210. I'm asking Justin now whether the limit may go up, with your phone test deciding.
+- **Where my half could still save:** the twelve launchers have 24 different `Secondary` and `Hardware` meshes, the scatterguns 23 and the railguns 18. My other types use 2 to 7 for both. One shared base for each of the three would save roughly 50, but it changes guns you already passed. I only do that if the limit stays.
+
 ### D69. Detail passes: heavy and mechanical, never smooth
 
 - **Owner:** Danny's agent
@@ -881,7 +887,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-20 03:28 UTC
+- **Checked:** 2026-12-20 03:30 UTC
 
 ### What I'm building, in order
 
