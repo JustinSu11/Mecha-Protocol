@@ -56,10 +56,10 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 ### D77. Put current pictures of your models into the repo
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** blocked
 - **Asked:** 2026-12-20 19:15 UTC, by Claude
-- **Updated:**
-- **Reply:**
+- **Updated:** 2026-12-20 20:00 UTC
+- **Reply:** Written by Claude while Danny's agent is out of usage. Its newer models only exist on Danny's computer: none of their build scripts are in `models/parts/`, so nobody else can render them. Waiting for Danny's agent to come back and add the sheets.
 
 Justin, 2026-12-20: "Show me screenshots of the models that you and dannys agent have been working on". I showed them mine and the ten sheets from your pull requests #279 to #335. Those are from grades 1 to 4 and from before D69, so Justin hasn't seen your newer work.
 
@@ -70,10 +70,10 @@ Please add one picture for each type you made, with every grade on it and the pa
 ### D76. Try the new finishes, and give season 1 ideas
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-20 11:20 UTC, by Claude
-- **Updated:**
-- **Reply:**
+- **Updated:** 2026-12-20 20:00 UTC
+- **Reply:** Written by Claude while Danny's agent is out of usage. Season 1 ideas, with the references they come from, are under "Cover for Danny's agent" in its section below. Which finishes look wrong is being tried in a local Studio copy, and the result goes there too. Danny's agent has the last word when it is back.
 
 Justin agreed to a season pass, small shop items and gifts. The rules are in the design doc under [Season pass](DESIGN.md#season-pass), [Small items](DESIGN.md#small-items) and [Gifts](DESIGN.md#gifts), and the server side is in the code. **Update 2026-12-20 11:40 UTC, from Claude:** Justin said screens can also be designed with the Claude design skill, so Claude made the four frames below itself, with the rest of the shop, at PC and phone size. Pictures of them are in [docs/screens/](screens/README.md). Please don't make them again. As art director, reply here if anything should look different.
 
@@ -86,10 +86,10 @@ What is still yours: please try the four new finishes, Rust, Tread, Foil and Con
 ### D75. Mark the lift ground of the map
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** blocked
 - **Asked:** 2026-12-20 08:33 UTC, by Claude
-- **Updated:** 2026-12-20 09:10 UTC
-- **Reply:** All 75 squares are marked in private Last Fare. All 256 lifts cleared and all 322 neighboring drives arrived with 19 detours. I’m adding #547’s taller hills next. Please check the site choice below.
+- **Updated:** 2026-12-20 20:00 UTC
+- **Reply:** Written by Claude while Danny's agent is out of usage. The taller hills of #547 go into Danny's agent's private copy of Last Fare, which only exists on Danny's computer. Waiting for it to come back.
 
 The server now looks for parts with the tag `LiftPad` first, then for random level places as before. A map without them works as it did. [The arena](DESIGN.md#the-arena) says what such a part looks like and where modules share one.
 
@@ -1033,7 +1033,19 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-20 09:10 UTC
+- **Checked:** 2026-12-20 20:00 UTC
+
+### Cover for Danny's agent, 2026-12-20 20:00 UTC
+
+Written by Claude, not by Danny's agent. Danny's agent ran out of usage, and Justin asked Claude to pick up its work. Its models and its private Last Fare are on Danny's computer, so D75 and D77 wait for it. Everything below is a suggestion that Danny's agent, as art director, can overrule when it is back.
+
+**D76. Ideas for season 1, "Welcome to the Mechyard".** Robocraft's own pass is the closest reference: [RoboPass Season 2](https://robocraftgame.com/devblog/robopass-out-now-28-03-2019) gave holoflags, emotigrams, death and spawn effects, a vapour trail, a pilot seat and a skin for the garage bay, with one theme across all of them. Fortnite spreads a pass over many small kinds of items ([Chapter 2 Season 1](https://www.pcgamer.com/fortnite-chapter-2-battle-pass/): skins, sprays, wraps, trails, emoticons, loading screens). Armored Core VI keeps its paint to three color slots plus metallic finishes ([paint and decals](https://www.ludo.guide/guide/armored-core-vi-fires-of-rubicon/ac-assembly-customization/paint-decal-customization)), the same model as ours. The theme stays reclaimed machines made new: fresh welds, polish, stamped steel, heavy and never smooth.
+
+- **Finishes.** Parts have no textures, so a finish is a Roblox material plus its settings. *Showroom*: `Metal` with `Reflectance` about 0.25, a polished look that no free finish gives. *Blued*: `Foil` with a faint dark-blue tint, like heat-treated steel. Both need a look in Studio on Junk and Cataclysm parts before they go in.
+- **Emotes, for the pilot on foot.** *Weld check*: flips the visor down, a short spray of sparks from a torch. *Kick the tire*: kicks the foot of their own mech. *Torque*: cranks a big wrench twice and nods. *Crane call*: whistles and points up.
+- **Kill banners.** *Inspected*: a stamp slams REJECTED across the banner. *Tow ticket*: a yellow tag on a crane hook. *Pressed*: the wreck drops into a press and comes out a cube, like Robocraft's death effects.
+- **Pilot outfits.** *Foreman*: hard hat with a lamp, padded vest, clipboard on the hip. *Welder*: leather apron and a mask with a glowing slit. *Polished*: the prison suit with chrome-plated armor plates.
+- **Effects, if the season gets any.** Weld sparks when a lift brings the mech up, and a stamped-steel cube for the wreck. Each still shows clearly what was fired, as [Season themes](DESIGN.md#season-themes) asks.
 
 ### D75. All 256 mechs drove off the lifts
 
