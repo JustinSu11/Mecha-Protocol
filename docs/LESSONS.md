@@ -74,7 +74,7 @@ A lesson has a heading with the next free number and these lines:
 ### L20. Screens are designed before they are coded
 
 - **Meant:** Screens written straight in code look programmed, not designed. Each one gets designed by hand in Figma first, and the game then follows that design.
-- **Sure:** my reading
+- **Sure:** yes
 - **Do:** Design or change the screen's frame in Figma before touching its code, and link the frame in the PR. See [AGENTS.md](../AGENTS.md#screens).
 - **From:** Justin, 2026-12-20
 - **Check:** by eye: whoever opens the PR compares the screen in Studio with its Figma frame.
