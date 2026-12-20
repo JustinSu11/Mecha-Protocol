@@ -246,7 +246,8 @@ for _, side in sides do
 	everyWay(self, function(facing, at)
 		local drift = Barrel.adrift(self, at, facing)
 		assert(drift.Magnitude <= Drift.MOST + 1e-3, "It left its spot")
-		assert(drift:Dot(side.way) + edge(facing, side.way) < 6, `It touches the part at {side.way}`)
+		local sticks = edge(facing, side.way) * Barrel.size(self, at)
+		assert(drift:Dot(side.way) + sticks < 6, `It touches the part at {side.way}`)
 	end)
 	-- Two drones side by side each keep to their half.
 	local twin = box("SalvageDrone", CFrame.new(side.way * 12))
@@ -272,11 +273,8 @@ for _, side in sides do
 			swings += if (at.Position - before.Position).Magnitude > 1e-3 then 1 else 0
 			upright = math.min(upright, (at - at.Position).LookVector:Dot((before - before.Position).LookVector))
 			assert(at.Position.Magnitude <= Drift.MOST + 1e-3, "It left its spot while turning")
-			-- It leans away as far as it may, which isn't always the whole stud.
-			local sticks = edge(at - at.Position, side.way)
-			local out = at.Position:Dot(side.way) + sticks
-			local isClear = out < math.max(wall, sticks - Drift.MOST) + 1e-3 and out < 6
-			assert(isClear, `It touches the part at {side.way} while turning`)
+			local out = at.Position:Dot(side.way) + edge(at - at.Position, side.way) * Barrel.size(self, moment)
+			assert(out < wall, `It touches the part at {side.way} while turning`)
 		end
 		-- Once it faces its target, it is where its shots start.
 		local there = Barrel.cleared(self, moment, goal)
@@ -318,8 +316,13 @@ for index = 1, 5, 2 do
 	assert(isSqueezed(pair, { 5, 5 }) == 1, "A drone with enough room is smaller")
 end
 assert(isSqueezed(sides, { 0, 0, 0, 0, 0, 0 }) > 0.59, "A drone that is boxed in is too small")
--- With a part on one side only, it leans away and keeps its size.
+-- With a part on one side only, it leans away and keeps its size. Next to a mortar that turns that isn't enough.
 assert(isSqueezed({ sides[3] }, { 0 }) == 1, "A drone with one neighbor is smaller")
+for _, index in { 1, 2, 5, 6 } do
+	local size = isSqueezed({ sides[index] }, { 0 })
+	assert(math.abs(size - 0.8) < 1e-3, `A drone right next to a mortar is {size} big`)
+	assert(isSqueezed({ sides[index] }, { 2 }) == 1, "A drone with some room to a mortar is smaller")
+end
 -- In a corner it would have to lean out further than it may, so it leans out as far as it can.
 crowd = { self }
 table.insert(crowd, box("JunkMortar", CFrame.new(6 + mortarHalf.X, 0, 0)))

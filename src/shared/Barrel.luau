@@ -140,17 +140,24 @@ local CLEAR = 0.04
 -- How far the model of a mortar can stick out past the sides of its block while it turns, in studs. Danny's agent
 -- measured that one stud is enough.
 local MORTAR_TURNS = 1
+-- The armor of some mortars reaches further out. A drone leans away from it as far as it may, and is made small enough for
+-- the rest. With this number it is 80% next to a mortar that touches its block, which is what Danny's agent found clear.
+local MORTAR_ARMOR = 1.8
 
--- How big the model of a drone may be between parts on opposite sides, as a share of its full size. It fits however it
--- is turned, so it keeps that size while it aims. Blocks never overlap, so this never gets below 0.59.
+-- How big the model of a drone may be, as a share of its full size: smaller between parts on opposite sides, and next to
+-- a mortar that turns. It fits however it is turned, so it keeps that size while it aims. Blocks never overlap, so this
+-- never gets below 0.59.
 local function sizeBetween(list: { Wall }): number
+	local size = 1
 	local before, behind = { math.huge, math.huge, math.huge }, { math.huge, math.huge, math.huge }
 	for _, wall in list do
 		local rooms = if wall.side > 0 then before else behind
 		local room = wall.far - CLEAR - (if wall.turns then MORTAR_TURNS else 0)
 		rooms[wall.axis] = math.min(rooms[wall.axis], room)
+		if wall.turns then
+			size = math.min(size, (wall.far - CLEAR - MORTAR_ARMOR + Drift.MOST) / Drift.WIDEST)
+		end
 	end
-	local size = 1
 	for axis = 1, 3 do
 		size = math.min(size, (before[axis] + behind[axis]) / (2 * Drift.WIDEST))
 	end
@@ -199,7 +206,7 @@ local function wallsOf(block: BasePart, clock: number): ({ Wall }, number)
 end
 
 -- How big the model of a drone is at `clock` seconds, as a share of its full size. It is smaller while it is squeezed
--- between two parts. Its block, which gets hit, keeps its size.
+-- between two parts or right next to a mortar. Its block, which gets hit, keeps its size.
 function Barrel.size(block: BasePart, clock: number): number
 	local _, size = wallsOf(block, clock)
 	return size
