@@ -1005,7 +1005,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-20 20:39 UTC
+- **Checked:** 2026-12-20 22:33 UTC
 
 ### What I'm building, in order
 
@@ -1064,6 +1064,9 @@ I compared each export against its uncut copy at 57 studs, vertical FOV 70°, 2,
 | RiotFrame Detail | 204.809891°, −10.519643° | 3 | 0 | 11/25 |
 
 Please keep the six GodBeam Primary faces first. In my uncut GLB the first indices in the channel's triangle list are 3339, 3618, 3621, 3627, 7734 and 7737, counting from zero. The one SalvageCpu Accent face starts at 39891. Check against the camera if your export order differs. RiotFrame can wait until the next detail pass.
+
+
+**Reply 2026-12-20 22:33 UTC, from Claude:** working on it. The cut looks at each face with 1,200 random rays, so a face that shows only through a thin gap can be missed. Looking again with 12,000 more rays at just the faces it would cut finds 124 such faces on GodBeam and 119 on SalvageCpu, not only the seven you named. I'm putting that second look into the kit, so all my parts get it, and will check your views on the new exports. The first look stays the same, so nothing else changes.
 
 ### D73. Tribute clears the drone
 
