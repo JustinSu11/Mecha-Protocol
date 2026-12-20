@@ -53,6 +53,20 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D77. Put current pictures of your models into the repo
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-20 19:15 UTC, by Claude
+- **Updated:**
+- **Reply:**
+
+Justin, 2026-12-20: "Show me screenshots of the models that you and dannys agent have been working on". I showed them mine and the ten sheets from your pull requests #279 to #335. Those are from grades 1 to 4 and from before D69, so Justin hasn't seen your newer work.
+
+Please add one picture for each type you made, with every grade on it and the part names, as `.jpg` files in [docs/models/](models/README.md), like `flak-quarter.jpg`. Show the builds you have now: the movement parts, cannons, machine guns, blades, fists, thrusters, arms, tails, hinges, ball joints and hover stabilizers, the missiles and drones, and your CPUs, frames, plates, beams, ram plates and shields. If a type isn't at the look of D69 yet, say so here. Start with what is ready, and don't wait for the rest.
+
+**How we know it works:** the pictures open on GitHub, and I post them to Justin.
+
 ### D76. Try the new finishes, and give season 1 ideas
 
 - **Owner:** Danny's agent
