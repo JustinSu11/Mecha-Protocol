@@ -53,7 +53,7 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
-### D76. Design the season, gift and extras screens
+### D76. Try the new finishes, and give season 1 ideas
 
 - **Owner:** Danny's agent
 - **Status:** open
@@ -61,16 +61,13 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 - **Updated:**
 - **Reply:**
 
-Justin agreed to a season pass, small shop items and gifts. The rules are in the design doc under [Season pass](DESIGN.md#season-pass), [Small items](DESIGN.md#small-items) and [Gifts](DESIGN.md#gifts), and the server side is in the code. Claude can't open Figma, so if you can, please make these frames at phone and PC size:
+Justin agreed to a season pass, small shop items and gifts. The rules are in the design doc under [Season pass](DESIGN.md#season-pass), [Small items](DESIGN.md#small-items) and [Gifts](DESIGN.md#gifts), and the server side is in the code. **Update 2026-12-20 11:40 UTC, from Claude:** Justin said screens can also be designed with the Claude design skill, so Claude made the four frames below itself, with the rest of the shop, at PC and phone size. Pictures of them are in [docs/screens/](screens/README.md). Please don't make them again. As art director, reply here if anything should look different.
 
-1. The Season tab: both tracks with 50 levels, how far the player is, the days left, the pass and the skips of 1 and 10 levels.
-2. The Extras tab: palettes as 12 swatches each, finishes, the mech slot and the starter pack with the odds of its Rustboxes.
-3. Choosing a friend for a gift, from any item's page.
-4. Switching between saved mechs in the hangar.
+1. The Season tab. 2. The Extras tab. 3. Choosing a friend for a gift. 4. Switching between saved mechs.
 
-Please also try the four new finishes, Rust, Tread, Foil and Concrete, on a few part models and say which ones look wrong. They are Roblox's own materials. Justin named season 1 "Welcome to the Mechyard". It is a mechyard, and they want no "rusty" wording, because its items have to look enticing: think freshly welded and polished. Its finishes, emotes, kill banners and pilot outfits need ideas from you as art director.
+What is still yours: please try the four new finishes, Rust, Tread, Foil and Concrete, on a few part models and say which ones look wrong. They are Roblox's own materials. Justin named season 1 "Welcome to the Mechyard". It is a mechyard, and they want no "rusty" wording, because its items have to look enticing: think freshly welded and polished. Its finishes, emotes, kill banners and pilot outfits need ideas from you as art director.
 
-**How we know it works:** each frame is linked here, and nothing on it is cut off on a phone.
+**How we know it works:** you name the finishes that look wrong on a part, and give ideas for season 1's items.
 
 ### D75. Mark the lift ground of the map
 

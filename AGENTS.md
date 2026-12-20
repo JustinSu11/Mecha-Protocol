@@ -124,14 +124,14 @@ What stays on phones and at a distance is still what [docs/HANDOFF.md](docs/HAND
 
 ## Screens
 
-**Every screen is designed in Figma first.** Justin asked for this on 2026-12-20: until then the screens were written straight in code, and he wants each one designed by hand in Figma and then brought into the game. This applies to both agents and to every screen: the HUD, the menus, the builder, the shop and anything new.
+**Every screen is designed first, then built.** Justin asked for this on 2026-12-20: until then the screens were written straight in code, and he wants each one designed by hand and then brought into the game. He named two places to design in: Figma, or a canvas made with the Claude design skill (the Design artifact type). Put a picture of each frame in [docs/screens/](docs/screens/README.md), so the other agent can see it too. This applies to both agents and to every screen: the HUD, the menus, the builder, the shop and anything new.
 
-- **No new screen, and no change to how a screen looks, starts in code.** Make or change its frame in Figma first, at phone and PC size, and link the frame in the PR. Fixing a bug in how a screen behaves doesn't need a new design.
-- **The Figma frame is how the screen should look.** If the game and the frame differ, the game is wrong, unless Justin or Danny changed the look since.
+- **No new screen, and no change to how a screen looks, starts in code.** Make or change its frame in the design first, at phone and PC size, and link the frame in the PR. Fixing a bug in how a screen behaves doesn't need a new design.
+- **The designed frame is how the screen should look.** If the game and the frame differ, the game is wrong, unless Justin or Danny changed the look since.
 - **The look is the one in [Look of the screens](docs/DESIGN.md#look-of-the-screens):** yard equipment, grimdark and scrapped together, with the feel of Robocraft's screens and none of its actual interface.
-- **Into the game as a mix.** Justin chose this on 2026-12-20. Code builds the layout, the text and everything that changes, such as timers and prices, so it stays sharp and fits every device. The art comes out of Figma as images: textured plates, frames and icons. Export a plate so it can stretch from its middle without bending its corners (9-slice), and never bake text or a number into an image.
+- **Into the game as a mix.** Justin chose this on 2026-12-20. Code builds the layout, the text and everything that changes, such as timers and prices, so it stays sharp and fits every device. The art comes out of the design as images: textured plates, frames and icons. Export a plate so it can stretch from its middle without bending its corners (9-slice), and never bake text or a number into an image.
 - **Images get uploaded to Roblox before the screen can ship.** Whoever can upload does it, and the asset ids go into one shared file next to `src/client/Ui.luau`, so a screen never carries its own. Until an image is approved, the screen shows the plain coded plate in its place.
-- An agent that can't open Figma asks the other one for the frame in [docs/HANDOFF.md](docs/HANDOFF.md) instead of designing in code.
+- An agent that can't open Figma or the design skill asks the other one for the frame in [docs/HANDOFF.md](docs/HANDOFF.md) instead of designing in code.
 
 ## Roblox rules
 
