@@ -59,26 +59,30 @@ local function carried(mech: Model)
 	return Ability.of(ids)
 end
 
-local function blink(mech: Model, from: Place)
+-- `from` is where its pivot was before the jump.
+local function blink(mech: Model, from: CFrame, middle: Vector3, height: number)
 	task.wait(ARRIVES)
 	if not mech.Parent or mech:GetAttribute("Cloaked") == true then
 		return
 	end
-	local left, here = middleOf(from), mech:GetPivot() * from.middle
-	local scale = from.height / HEIGHT
+	local left, here = from * middle, mech:GetPivot() * middle
+	local scale = height / HEIGHT
 	Bursts.play("BlinkOut", UP + left, scale, { to = here, floor = floorUnder(left) })
 	Bursts.play("BlinkIn", UP + here, scale, { floor = floorUnder(here) })
 end
 
 local function used(mech: Model)
-	local ability, from = carried(mech), places[mech]
-	if not ability or not from then
+	local ability, place = carried(mech), places[mech]
+	if not ability or not place then
 		return
 	end
 	if ability.name == "Blink" then
-		blink(mech, from)
+		local from = mech:GetAttribute("BlinkFrom")
+		if typeof(from) == "CFrame" then
+			blink(mech, from, place.middle, place.height)
+		end
 	else
-		local middle = middleOf(from)
+		local middle = middleOf(place)
 		Bursts.play("Emp", UP + middle, ability.far / 200, { floor = floorUnder(middle) })
 	end
 end
@@ -161,7 +165,7 @@ function AbilityEffects.start()
 			blast(child)
 		end
 	end)
-	-- A blink is seen one picture late, so the place from the picture before is where the mech left.
+	-- A mech is gone when its blast is seen, so this keeps where it last was.
 	RunService.PreRender:Connect(function()
 		for mech, place in places do
 			if mech.Parent == mechs then

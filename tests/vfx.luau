@@ -67,8 +67,10 @@ for name, effect in Vfx.effects do
 	assert(Vfx.puffs(effect, false) <= Vfx.MOST_PUFFS, `{name}: too many particles`)
 	assert(Vfx.puffs(effect, true) <= Vfx.MOST_LIGHT_PUFFS, `{name}: too many particles for a phone`)
 	-- One that plays many times a second has no light, because many of them show at once.
-	assert(not (effect.often and glow and name ~= "Jammed" and name ~= "Mend"), `{name}: a light for every shot`)
+	assert(not (effect.often and glow and name ~= "Mend"), `{name}: a light for every shot`)
 end
+-- With a shared limit, four jammed mechs each went dark for up to 1.25 seconds.
+assert(not Vfx.effects.Jammed.often, "Every jammed mech shows its arcs, however many there are")
 assert(count == 11, "An effect was added or removed: update this test and docs/DESIGN.md")
 
 -- Every gun in the game gets an effect that fits what it does.
@@ -79,6 +81,16 @@ local function ring(name: string): Vfx.Layer
 		end
 	end
 	error(`{name} has no ring`)
+end
+-- A small mech's dust spreads as far as a big one's.
+assert(ring("Wreck").fixed and ring("Wreck").to == 2 * 130, "The dust of a wreck always ends 130 studs out")
+-- A ring that shows a reach grows with the effect.
+assert(not ring("Burst").fixed and not ring("Emp").fixed)
+for _, layer in Vfx.effects.Emp.layers do
+	if layer.layer == 2 or layer.layer == 3 then
+		local isTimed = layer.at == ring("Emp").at and layer.lasts == ring("Emp").lasts
+		assert(isTimed, "The shell of an EMP and its ring arrive together")
+	end
 end
 local guns = 0
 for id, part in Parts.list do

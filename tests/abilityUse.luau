@@ -98,7 +98,17 @@ assert(target:GetAttribute("JammedUntil") == now + short.lasts, "An EMP that is 
 
 -- A blink that can go somewhere uses the ability up.
 local blinker = mechWith("JunkBlink")
+-- Every device draws a line from where it left, and may see it arrive first. So the place is there before the count.
+local setAttribute = blinker.SetAttribute
+local leftFrom: any = nil
+function blinker.SetAttribute(self, name: string, value)
+	setAttribute(self, name, value)
+	if name == "AbilityUses" then
+		leftFrom = self:GetAttribute("BlinkFrom")
+	end
+end
 Abilities.use(blinker)
+assert(leftFrom and leftFrom.Position == Vector3.new(0, 50, 0), "A blink doesn't say where it left")
 assert(math.abs(blinker.pivot.Position.Z + 150) < 1e-3 and blinker:GetAttribute("AbilityReadyAt") == now + 12)
 Abilities.use(blinker)
 assert(math.abs(blinker.pivot.Position.Z + 150) < 1e-3, "It blinked again before it was ready")

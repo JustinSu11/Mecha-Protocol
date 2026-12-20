@@ -22,6 +22,8 @@ export type Layer = {
 	-- How wide it starts and ends. For puffs, the size of one. For a light, how bright and how far.
 	from: number,
 	to: number,
+	-- For a ring: it stays this size whatever scale the effect plays at.
+	fixed: boolean?,
 	-- All that is left of the effect on phones, far away, and for players who asked for less motion.
 	light: boolean?,
 	-- For a ball: "Neon" glows, "ForceField" is a see-through shell, "Smoke" is dull.
@@ -602,7 +604,7 @@ local effects: { [string]: Effect } = {
 				to = 400,
 				look = "ForceField",
 			},
-			{ layer = 3, kind = "Ball", at = 0.03, lasts = 0.55, color = SOOT, from = 20, to = 380, look = "Smoke" },
+			{ layer = 3, kind = "Ball", at = 0, lasts = 0.5, color = SOOT, from = 20, to = 380, look = "Smoke" },
 			{
 				layer = 4,
 				kind = "Puffs",
@@ -618,7 +620,7 @@ local effects: { [string]: Effect } = {
 				glow = 1,
 				streak = true,
 			},
-			{ layer = 5, kind = "Ring", at = 0, lasts = 0.55, color = VIOLET, from = 20, to = 400, light = true },
+			{ layer = 5, kind = "Ring", at = 0, lasts = 0.5, color = VIOLET, from = 20, to = 400, light = true },
 			{
 				layer = 6,
 				kind = "Puffs",
@@ -652,9 +654,9 @@ local effects: { [string]: Effect } = {
 		},
 		skipped = {},
 	},
-	-- Arcs that jump off a mech while its weapons are jammed. It plays again and again until the jam ends.
+	-- Arcs that jump off a mech while its weapons are jammed. It plays again and again until the jam ends. It isn't
+	-- `often`, because each jammed mech has to show it, however many there are.
 	Jammed = {
-		often = true,
 		layers = {
 			{ layer = 1, kind = "Ball", at = 0, lasts = 0.06, color = ARC, from = 3, to = 9, light = true },
 			{
@@ -839,7 +841,17 @@ local effects: { [string]: Effect } = {
 				glow = 1,
 				streak = true,
 			},
-			{ layer = 5, kind = "Ring", at = 0, lasts = 0.6, color = DUST, from = 30, to = 260, light = true },
+			{
+				layer = 5,
+				kind = "Ring",
+				at = 0,
+				lasts = 0.6,
+				color = DUST,
+				from = 30,
+				to = 260,
+				fixed = true,
+				light = true,
+			},
 			{
 				layer = 6,
 				kind = "Puffs",
