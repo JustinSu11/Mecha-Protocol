@@ -117,6 +117,13 @@ function Barrel.facing(block: BasePart, target: Vector3): CFrame
 	return CFrame.lookAt(Vector3.zero, toward, up)
 end
 
+-- Where the model of a part hangs. It rides on the mech's body, which bounces with every step, but its block doesn't.
+local function hangs(block: BasePart): CFrame
+	local joint = block:FindFirstChild("SkinJoint")
+	local mount = if joint and joint:IsA("Weld") then joint.Part0 else nil
+	return if mount then mount.CFrame else block.CFrame
+end
+
 -- How far the model of a drone is from its block at `clock` seconds, in the space of its block. Nothing for other parts.
 function Barrel.adrift(block: BasePart, clock: number): Vector3
 	local part = Parts.list[block.Name]
@@ -134,7 +141,7 @@ function Barrel.tip(block: BasePart, target: Vector3, from: Vector3, clock: numb
 		return from
 	end
 	local muzzle = Barrel.facing(block, target).LookVector * block.Size.Z / 2
-	return block.CFrame * (muzzle + Barrel.adrift(block, clock))
+	return hangs(block) * (muzzle + Barrel.adrift(block, clock))
 end
 
 -- Where a mortar's shell comes out when it is fired at `target`. Nothing for other guns, and for a mortar that has no
@@ -145,13 +152,13 @@ function Barrel.mouth(block: BasePart, target: Vector3): Vector3?
 		return nil
 	end
 	local mouth = MOUTHS[Styles.of(Parts.jobs[block.Name], part.grade).name]
-	return if mouth then block.CFrame * Barrel.facing(block, target) * mouth else nil
+	return if mouth then hangs(block) * Barrel.facing(block, target) * mouth else nil
 end
 
 -- Which way a mortar's pipe points when it is fired at `target`.
 function Barrel.pipe(block: BasePart, target: Vector3): Vector3
 	local out = Vector3.new(0, math.cos(LEAN), -math.sin(LEAN))
-	local pipe = (block.CFrame * Barrel.facing(block, target)):VectorToWorldSpace(out)
+	local pipe = (hangs(block) * Barrel.facing(block, target)):VectorToWorldSpace(out)
 	return pipe
 end
 
@@ -169,7 +176,7 @@ function Barrel.tube(block: BasePart, target: Vector3, from: Vector3): Vector3?
 	if not root then
 		return nil
 	end
-	local stands = block.CFrame * Barrel.facing(block, target)
+	local stands = hangs(block) * Barrel.facing(block, target)
 	local best: Vector3? = nil
 	for _, item in root:GetChildren() do
 		if item.Name == "Tube" and item:IsA("Attachment") then
@@ -189,6 +196,7 @@ function Barrel.isPunch(gun: BasePart?): boolean
 end
 
 -- Returns nothing if the gun can't turn that far, or if a joint would turn its barrel into another part of the mech.
+-- A drone also holds its fire while its barrel touches a part, because it can float right next to one.
 function Barrel.muzzle(mech: Model, gun: BasePart, target: Vector3): Vector3?
 	local reach = gun:GetAttribute("Reach")
 	local path = target - gun.Position
@@ -200,15 +208,17 @@ function Barrel.muzzle(mech: Model, gun: BasePart, target: Vector3): Vector3?
 		return nil
 	end
 	local muzzle = gun.Position + path.Unit * gun.Size.Z / 2
-	-- The reach every gun has always works, even if the model clips a little.
-	if Aim.within(straightness, Aim.FIXED) then
+	local own = Parts.list[gun.Name]
+	local floats = own ~= nil and own.gap ~= nil
+	-- The reach every mounted gun has always works, even if the model clips a little.
+	if not floats and Aim.within(straightness, Aim.FIXED) then
 		return muzzle
 	end
 	for _, block in mech:GetChildren() do
 		local part = Parts.list[block.Name]
 		if part and block ~= gun and block:IsA("BasePart") then
 			local at = block.CFrame:PointToObjectSpace(muzzle)
-			if Aim.inside(at.X, at.Y, at.Z, part.size) then
+			if Aim.inside(at.X, at.Y, at.Z, part.size, floats) then
 				return nil
 			end
 		end

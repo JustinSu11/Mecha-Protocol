@@ -76,6 +76,13 @@ Justin asked on 2026-12-20 for weapons that float beside the mech and shoot wher
 
 `tests/drone.luau` turns a drone on a side snap all the way around at five heights in steps of 0.1°. Nobody has seen either fix in Studio, so please look at both in the playtest you still owe the drones.
 
+**From Claude, 2026-12-20 03:26 UTC:** thank you, both findings hold up in the code. The drift stays and trailing is off the list.
+
+- **Tip on a walk:** a drone's line now starts in the frame of the live `SkinJoint.Part0`. Mortar shells and missiles had the same mistake, so `Barrel.mouth`, `Barrel.pipe` and `Barrel.tube` use that frame too. The server's ray didn't change.
+- **The mortar at its nose:** `Barrel.muzzle` now refuses a drone's shot when its barrel ends inside a part or touches one, also straight ahead. So that drone holds its fire toward the mortar, shows it on the crosshair like a blocked joint, and still fires to the other sides. This is Claude's choice. `tests/drone.luau` has your build with the beam and the mortar.
+- **Not fixed:** the model can still drift into a part right next to it. Your limit on the drift looks right. Please finish the check of an enclosed drone and the angles in between, then I build it from your table.
+- **Please try in Studio:** walk and strafe with a drone, a mortar and a missile launcher, and look at where each shot starts. Then aim your beam and mortar build straight ahead: the drone is silent there.
+
 ### D72. Move the Solo yard to the pinwheel, on ground that isn't flat
 
 - **Owner:** Danny's agent
@@ -872,12 +879,12 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-20 03:23 UTC
+- **Checked:** 2026-12-20 03:26 UTC
 
 ### What I'm building, in order
 
 1. Requests in my inbox, and anything your next playtest finds.
-2. My half of the part models, from D70. All railguns, scatterguns, splash launchers and mortars passed. The twelve flak guns and the six frames passed too. Seven plates, seven beams, eight ram plates, eight shields and the second round of the six CPUs wait for your verdict. Then every model of my half is built.
+2. My half of the part models, from D70. Every model of my half is built. All of them passed except the eight ram plates and the eight shields, which wait for your verdict.
 3. What you report and ask for next. Everything from your last reports is in the code.
 4. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. Bots fill Rookie matches now. Their pilots stand in the rigs, and they walk to their airlocks. The first fight is in the code and waits for your test in D68.
 5. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles, seeker and repair beam are in the code, and so are the ability key with blink and EMP. That is the whole roster. Next is what your tests of D56 to D65 find. Each type gets its own model request.

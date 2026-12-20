@@ -68,6 +68,11 @@ local Barrel = luau.load(fs.readFile("src/shared/Barrel.luau"), {
 })()
 local stands = CFrame.new(44, 80, -15) * CFrame.Angles(0, 0.7, -math.pi / 2)
 local hasModel = true
+local joint: any = {
+	IsA = function()
+		return true
+	end,
+}
 local floating: any = {
 	Name = "JunkDrone",
 	CFrame = stands,
@@ -76,7 +81,7 @@ local floating: any = {
 		return if name == "Reach" then 180 else 3
 	end,
 	FindFirstChild = function(): any
-		return if hasModel then {} else nil
+		return if hasModel then joint else nil
 	end,
 }
 for _, elevation in { -60, -5, 0, 5, 60 } do
@@ -97,10 +102,64 @@ for _, elevation in { -60, -5, 0, 5, 60 } do
 		assert((tip - middle - ray * 6).Magnitude < 1e-2, "The line doesn't start at the muzzle")
 	end
 end
+-- The model rides on the mech's body, so on a walk the line starts where the body has carried the muzzle.
+local ahead = stands * Vector3.new(0, 0, -700)
+local rested = stands:PointToObjectSpace(Barrel.tip(floating, ahead, stands.Position, 1))
+local carried = CFrame.new(0, 3, 1) * stands * CFrame.Angles(0.05, 0, 0.1)
+joint.Part0 = { CFrame = carried }
+local walked = Barrel.tip(floating, ahead, stands.Position, 1)
+assert((walked - carried * rested).Magnitude < 1e-2, "The line leaves the muzzle when the mech walks")
+joint.Part0 = nil
 hasModel = false
 assert(Barrel.tip(floating, Vector3.zero, stands.Position, 1) == stands.Position, "A plain block doesn't drift")
 floating.Name = "JunkCannon"
 hasModel = true
 assert(Barrel.tip(floating, Vector3.zero, stands.Position, 1) == stands.Position, "Only a drone drifts")
 assert(Barrel.adrift(floating, 1) == Vector3.zero)
+
+-- It holds its fire toward a part that its barrel touches, and fires past it. A mounted gun still fires straight ahead.
+local crowded: BuildRules.Build = {
+	{ id = "JunkCpu" },
+	{ id = "JunkLeg", parent = 1, snap = 2 },
+	{ id = "JunkDrone", parent = 1, snap = 4 },
+	{ id = "JunkBeam", parent = 1, snap = 5 },
+	{ id = "JunkMortar", parent = 4, snap = 4 },
+	{ id = "JunkMachineGun", parent = 1, snap = 3 },
+}
+local blocks: { any } = {}
+for index, spot in MechLayout.place(crowded) do
+	local id, p, r, u, b = crowded[index].id, spot.position, spot.right, spot.up, spot.back
+	local size = Parts.list[id].size
+	blocks[index] = {
+		Name = id,
+		Position = Vector3.new(p.x, p.y, p.z),
+		CFrame = CFrame.new(p.x, p.y, p.z, r.x, u.x, b.x, r.y, u.y, b.y, r.z, u.z, b.z),
+		Size = Vector3.new(size[1], size[2], size[3]),
+		GetAttribute = function()
+			return Aim.reach(crowded, index)
+		end,
+		IsA = function()
+			return true
+		end,
+	}
+end
+local mech: any = {
+	GetChildren = function()
+		return blocks
+	end,
+}
+local pilotDrone = blocks[3]
+local nose = pilotDrone.Position + Vector3.new(0, 0, -6)
+local mortar = blocks[5]
+local touched = mortar.CFrame:PointToObjectSpace(nose)
+local mortarSize = Parts.list.JunkMortar.size
+assert(Aim.inside(touched.X, touched.Y, touched.Z, mortarSize, true), "The mortar isn't at the nose")
+assert(Barrel.muzzle(mech, pilotDrone, nose + Vector3.new(0, 0, -250)) == nil, "A drone fires into the mortar")
+for _, way in { Vector3.new(250, 0, 0), Vector3.new(0, 250, 0), Vector3.new(0, 0, 250) } do
+	assert(Barrel.muzzle(mech, pilotDrone, pilotDrone.Position + way), "A drone should fire past the mortar")
+end
+local fixed = blocks[6]
+assert(Barrel.muzzle(mech, fixed, fixed.Position + fixed.CFrame.LookVector * 250), "A mounted gun is held back")
+table.remove(blocks, 5)
+assert(Barrel.muzzle(mech, pilotDrone, nose + Vector3.new(0, 0, -250)), "Nothing is in the way anymore")
 print("ok: drones float off their snap, aim all the way around and drift")

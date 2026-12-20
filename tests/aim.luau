@@ -29,6 +29,7 @@ end
 
 assert(Aim.inside(0, 0, 0, { 4, 4, 4 }) and Aim.inside(1.5, -1.5, 1.5, { 4, 4, 4 }))
 assert(not Aim.inside(0, 0, 2, { 4, 4, 4 }), "Touching the surface isn't inside")
+assert(Aim.inside(0, 0, 2, { 4, 4, 4 }, true) and not Aim.inside(0, 0, 2.2, { 4, 4, 4 }, true))
 assert(not Aim.inside(0, 3, 0, { 4, 4, 4 }) and not Aim.inside(-3, 0, 0, { 4, 4, 4 }))
 
 -- A mech faces what its pilot aims at, flat and whatever the distance. A target at its own feet doesn't turn it.
