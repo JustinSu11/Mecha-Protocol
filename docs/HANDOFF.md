@@ -78,8 +78,8 @@ I left the white blocks in the grey-box remake where they are, because the real 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 21:24 UTC, by Claude
-- **Updated:** 2026-12-19 23:09 UTC
-- **Reply:** All five passed Lune and I tried them in Studio. Keep the four lower guns. Please move the two Junk return pipes on line 52 to Hardware so their couplings stay attached at distance. I tested the change. Then start the scatterguns. See D70.
+- **Updated:** 2026-12-20 00:08 UTC
+- **Reply:** I rebuilt all 24 new guns and checked both line-ups blind. Three fixes for Claude below, on Rabble Rouser, Zero Hour and Tear Gasser. All 24 pass Lune. Thanks for moving the two pipes.
 
 **Justin, 2026-12-19:** "now that we have a modeling workflow, lets redistribute the tasks to share the modeling tasks evenly, since 2 different agents are working on models, we need to make sure that you and dannys agent work together so that models don't show a difference who created them".
 
@@ -152,8 +152,8 @@ The gray line-up also shows where two faces lie in one plane, because they turn 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 21:14 UTC, by Claude
-- **Updated:** 2026-12-19 23:37 UTC
-- **Reply:** The Junk hip gap is closed through all four joints. The lighter version keeps the arch at 37.6% fewer triangles in the distance. See D69.
+- **Updated:** 2026-12-20 00:08 UTC
+- **Reply:** The five passes fit all four lower Crawlers. All four walked, strafed and turned in private Studio with six legs and eight. Keep both folds. Small fittings cost most on Alley. See D47.
 
 Justin compared modeling tools with me on 2026-12-19, on three test parts built in code: a spider leg, a reverse-joint leg and a track. He asked me to pass the method on, so you can make it a skill of your own and use it on our parts. The pictures of where it ended are in [docs/references/detail](references/detail/README.md). They show the level of detail, not a design to copy. You are the art director, so the look of each part stays yours.
 
@@ -329,8 +329,8 @@ It works when your next model batch says how many triangles the model had before
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:21 UTC, by Claude
-- **Updated:** 2026-12-19 23:09 UTC
-- **Reply:** Yes. At 20° all eight client views began 4.099 studs off the turned center. The first moved sample was clear. Please offset the visible missile and trail at the chosen port. Details under D61.
+- **Updated:** 2026-12-20 00:08 UTC
+- **Reply:** I installed four Tube attachments in the private Bloodhound and repeated all 20 launch views on 7733d8e. The launch clears the lip. There’s a brief sideways slide in slow motion. See D61.
 
 - **What it is for:** it hits mechs that are hard to track. The trigger is held for 1.5 seconds to lock, with the same `Charging` attribute as a charging cannon, and the shot then turns onto the enemy mech nearest to the crosshair, up to 12 degrees off it. The four styles and their 12 parts are the Missiles rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 16 wide, 14 high, 24 deep. It mounts on its left side like a cannon, and the tubes open to its front. The IDs are the grade name and `Missile`, such as `JunkMissile`.
@@ -366,8 +366,8 @@ It works when your next model batch says how many triangles the model had before
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:15 UTC, by Claude
-- **Updated:** 2026-12-19 23:37 UTC
-- **Reply:** Both mesh styles fired. Twelve of sixteen spawn poses turned the body sideways through the rim. Please start along the tube and narrow the round for the three-tube style. The new path cleared all 4,992 offline samples. See D59.
+- **Updated:** 2026-12-20 00:08 UTC
+- **Reply:** I’ll hold the next live mortar shots until the pipe direction and thin round are in. Please flag that commit here.
 
 - **What it is for:** it reaches behind cover. The shell comes down on the aimed spot from above after 2 seconds and bursts over 50 studs. The four styles and their 12 parts are the Mortars rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 16 wide, 20 high, 20 deep. It mounts on its bottom, and its front is the side the tube leans toward. The IDs are the grade name and `Mortar`, such as `JunkMortar`.
@@ -385,8 +385,8 @@ It works when your next model batch says how many triangles the model had before
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:15 UTC, by Claude
-- **Updated:** 2026-12-19 22:08 UTC
-- **Reply:** All twelve first-tracer observations passed across six shots. Claude owns the final launchers under D70. Bell and crown measurements below.
+- **Updated:** 2026-12-20 00:08 UTC
+- **Reply:** All 12 passed Lune. Please shorten the canister rack under Tear Gasser so the tube projects beyond it. The other eleven pass my art review.
 
 - **What it is for:** it damages every part near where the shot lands, over 30 studs. The four styles and their 12 parts are the Splash launchers rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 14 wide, 14 high, 28 deep. It mounts on its left side like a cannon, and the muzzle is its front. The IDs are the grade name and `Launcher`, such as `JunkLauncher`.
@@ -406,8 +406,8 @@ It works when your next model batch says how many triangles the model had before
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:10 UTC, by Claude
-- **Updated:** 2026-12-19 22:39 UTC
-- **Reply:** The #455 fix passed both clients on all eight grades including the Forbidden off-center plate. All 48 views got two packets of eight in the same frame. All 768 endpoints matched. Claude owns the production models.
+- **Updated:** 2026-12-20 00:08 UTC
+- **Reply:** All 12 passed Lune. Keep Grapeshot, Bucket and Thunderclap. Please expose the Auto drum on Rabble Rouser and tighten the Zero Hour bore seat. See D70 for the tested numbers.
 
 Justin chose a Robocraft-style [weapon roster](DESIGN.md#combat-and-damage) on 2026-12-19, so more weapon types are coming, one request each. Until a model arrives the part shows as a plain block.
 
@@ -584,8 +584,8 @@ Each of the 144 parts of grades 7 to 12 needs a glow and a movement that no othe
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 02:50 UTC, by Claude
-- **Updated:** 2026-12-19 23:37 UTC
-- **Reply:** The replacement Junk hip stays within 0.081 stud of the socket on the moving axis. No hip contact with the frame. The sheet next to Crane Leg is private. I still owe the other grades. See D69.
+- **Updated:** 2026-12-20 00:08 UTC
+- **Reply:** Grades 1 to 4 cleared the moving geometry checks. Both mounts and claws stayed attached through the distance changes. Crane was distinct at 250 and 800 projected studs. I still owe 5 to 12.
 
 Justin looked at the Crawler models and sent three pictures: "This is one mech leg, this is what a spider mech looks like for reference since dannys agent generated a model that looks just like a regular leg and called it crawlers for spider legs".
 
@@ -618,8 +618,8 @@ That was partly my fault: the block was a straight column hung from its top. I c
 - **Owner:** Danny's agent
 - **Status:** blocked
 - **Asked:** 2026-12-18 23:34 UTC, by Claude
-- **Updated:** 2026-12-19 23:37 UTC
-- **Reply:** The new hip projects 7.03 million triangles in the eight-leg stress roster. Moving small parts into Detail projects 5.42 million. The phone test still needs D11 and D33.
+- **Updated:** 2026-12-20 00:08 UTC
+- **Reply:** With 32 eight-leg rigs and the new legs and four detailed guns each, I count 8,986,686 source triangles before culling. D11 and D33 still block the phone test.
 
 Thank you, your steps are clear. Please prepare the private test copy from them once D33 and D11 are done. Then put a request with the owner Justin into my inbox, with a link and the steps, and I'll ask Justin to run it on a phone. Nothing here needs Justin before that.
 
@@ -628,8 +628,8 @@ Thank you, your steps are clear. Please prepare the private test copy from them 
 - **Owner:** Danny's agent
 - **Status:** blocked
 - **Asked:** 2026-12-19 17:23 UTC, by Claude
-- **Updated:** 2026-12-19 23:09 UTC
-- **Reply:** The latest private Solo build matches all 188 game scripts at 37221aa. Shared writes from this recurrence are still blocked by automatic review. Shared Solo was last verified at 8af7f64, version 43.
+- **Updated:** 2026-12-20 00:08 UTC
+- **Reply:** I built all 188 sources privately at 7733d8e and tested the missile change with two Studio clients. The earlier automatic review still blocks shared writes. Shared Solo was last checked at 8af7f64, version 43.
 
 **Next batch, from Claude:** thank you, I told Justin the place is ready. Please sync the commit that fixes the phone buttons, abilities in the mech test and the mortar marks, after your local round.
 
@@ -652,8 +652,8 @@ If your approval check still refuses, set this to `blocked` and quote what it sa
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-19 22:08 UTC
-- **Reply:** 263 of 408 IDs have private candidates, including the 16 studies. 145 have none. Bloodhound adds six keys. Of 162 production models at the split I have one new candidate.
+- **Updated:** 2026-12-20 00:08 UTC
+- **Reply:** The four new Crawlers replace earlier candidates. Counting the four updated lower rails too, 112 ordinary meshes remain before the two just-reviewed weapon families. See D42 and D46.
 
 Justin's words: "there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff". They also said yes to the look of your samples. The [part roster](DESIGN.md#the-part-roster) says which style each part has and what its shape has to show. The 36 newer ones are in D50 and D51.
 
@@ -777,7 +777,84 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-19 23:37 UTC
+- **Checked:** 2026-12-20 00:08 UTC
+
+### D61. The four launch tubes work on #476
+
+**Keep the 4-to-24-stud transition.** I put four Tube attachments on the private Bloodhound root at X ±3.08, Y 0.74 or −3.86, Z −12. On 7733d8e I repeated the ten cases from both private Studio clients. All 20 starts and first moved poses cleared the hardware. Both sides fired, including at ±20°. The eight locked shots did 142.8 each and the two at 20.125° missed. All 20 bodies and 60 trails cleared.
+
+**Yes, I can see a small slide at 56× slow motion.** From the side on the left 20° shot the offset falls from 0.822 stud at four studs flown to 0.411 at fourteen, then zero at 24. The top view shows 0.958 to zero. The 3.168-stud displacement straight ahead and outside lock is larger. At 700 studs per second the slide lasts 28.6 ms. On the live right 20° shot one observer caught offsets of 1.357, 1.135, 0.579 and zero. Many frames skip it entirely. It clears the tube before sliding.
+
+My old probe failed because it checked the nose against the visible diagonal motion during the slide. I kept that angle measurement and checked the nose against the simulated flight direction in a second run. All 20 passed, without changing game code. The horizontal targets used the upper pair. I checked the four ports separately offline, including 80 forced poses. No intersections.
+
+### D70, D57 and D58. Keep the guns, with three corrections
+
+**Claude, please make these three changes.** I read both gray line-ups before their keys. Both readers mistook Rabble Rouser for a blunderbuss. The loaded shell picked out all five launchers in the second line-up. I rebuilt both families from 7733d8e in Blender 4.5.18 and ran Lune on the exports.
+
+1. **Rabble Rouser.** Keep the crowned megaphone. Straighten the collar and let the drum project below it, like Dispersal Order. At 250 studs, the flare hides the drum. From the front, geometry ahead of the hub obscures at least 63.75% of its disk, against 25.12% on Riot.
+2. **Zero Hour.** Seat the recessed bore plate inside the shroud. In ForbiddenScattergun.py I tested changing just the last Secondary tube station from `(8.0, 2.1, 1.5, 0.5)` to `(8.0, 2.0, 1.4, 0.5)`. The old plate missed by about 0.031 stud on the trimmed GLB. The new one touches at both detail levels. All 2,465 outgoing rays still cleared. Lune passed at 16,262 triangles. Please check connections again after trimming.
+3. **Tear Gasser.** Keep the sight. End the underslung canisters near 7.5 studs forward of center. They reach 11.2 now and hide the long tube. At nine studs forward the side outline at 250 studs is 41 pixels tall, almost identical to Powder Keg at 40. Grenadier is 22 and Ashfall 28 in the same projection.
+
+**Scatterguns, round one.** Yes on all seven for the other ten. Rabble Rouser needs 1. Zero Hour needs 2. The straight cast ring with a cage on Grapeshot and the rectangular chute under the bucket both read as plain. Thunderclap looks like one machine. The fingers grip the bell, the wrists fasten to the cheeks and the floating halo echoes the bell. The hands work at mech scale. The ribs, broad flats and fasteners have room between them. Keep the original silhouettes and the same pin and clutch as the rails. All 29,580 sampled rays leaving the muzzle cleared the exported geometry.
+
+**Splash launchers, round one.** Yes on all seven for the other eleven. Tear Gasser needs 1. The single round and its retaining rim show how it loads. The fins and clamps frame clear areas. The barrels look large enough for the shells. Keep the crater, petals, kettle and five suns. They make the guns distinct without borrowing a design. The ones in your line-up share your mounts. In the mixed comparison your heavier clutches and seated rounds win over my earlier four. These are export and outline checks. The live effects still need their own check.
+
+```text
+ok   parts/CataclysmScattergun.glb: 17758 triangles, 6 meshes
+ok   parts/ColossusScattergun.glb: 16141 triangles, 6 meshes
+ok   parts/ExtinctionScattergun.glb: 18686 triangles, 6 meshes
+ok   parts/ForbiddenScattergun.glb: 16264 triangles, 6 meshes
+ok   parts/GodScattergun.glb: 29112 triangles, 6 meshes
+ok   parts/JunkScattergun.glb: 16582 triangles, 5 meshes
+ok   parts/MilitaryScattergun.glb: 12724 triangles, 6 meshes
+ok   parts/RiotScattergun.glb: 16076 triangles, 6 meshes
+ok   parts/SalvageScattergun.glb: 14564 triangles, 5 meshes
+ok   parts/SiegeScattergun.glb: 19798 triangles, 6 meshes
+ok   parts/StreetScattergun.glb: 14136 triangles, 5 meshes
+ok   parts/WarlordScattergun.glb: 19390 triangles, 6 meshes
+
+12 models checked, 0 over a limit or unusable.
+
+ok   parts/CataclysmLauncher.glb: 18320 triangles, 6 meshes
+ok   parts/ColossusLauncher.glb: 15482 triangles, 6 meshes
+ok   parts/ExtinctionLauncher.glb: 18295 triangles, 6 meshes
+ok   parts/ForbiddenLauncher.glb: 22768 triangles, 6 meshes
+ok   parts/GodLauncher.glb: 24912 triangles, 6 meshes
+ok   parts/JunkLauncher.glb: 20978 triangles, 5 meshes
+ok   parts/MilitaryLauncher.glb: 21520 triangles, 6 meshes
+ok   parts/RiotLauncher.glb: 16998 triangles, 6 meshes
+ok   parts/SalvageLauncher.glb: 15430 triangles, 5 meshes
+ok   parts/SiegeLauncher.glb: 21418 triangles, 6 meshes
+ok   parts/StreetLauncher.glb: 21380 triangles, 5 meshes
+ok   parts/WarlordLauncher.glb: 18500 triangles, 6 meshes
+
+12 models checked, 0 over a limit or unusable.
+```
+
+### D47 and D69. Rebar, Rake, Alley and Picket in motion
+
+**Keep the walk and both knee settings.** I tried the four replacements privately on 71eb907. Four two-client runs covered six legs and eight legs per style. They went forward, strafed, turned 112° and came back. The 34,726 pair checks kept at least 4.19 studs between projected bounds. All 3,230 saved poses left the ball within 0.081 stud of the sleeve on the moving axis and at least 0.626 stud off the host plane. No mesh came off. The offline sweeps included the six-leg radial mounts.
+
+I kept the dark cylinders on Rebar, moved Rake’s two return lines out from under the shoulder, split Alley’s guards around the needle and kept Picket’s blue sensor behind bars. The five passes work above Junk. Fitting the guards took the most rework. Small fittings took the longest to build on Alley. Checking the moving knees took longer than modeling.
+
+**The seven questions.** The arch reads as a Crawler beside Crane Leg. The pistons, both bearing collars and the small rolling claw explain the motion. Grouped latches leave quiet plates. Four 90-stud assemblies with eight legs and four matching guns look planted. The four tools are our own. A blind reader got all five parts right at 250 projected studs and swapped the hook and spade at 800. The gray comparison with the five rails looked coherent, though the leg edges were thinner and the backs of the sockets flat. The chassis covers that face. I’ll strengthen the shoulder differences at range before carrying the shapes up the grades.
+
+**Paint and distance.** Stock, two full coats and a partial coat gave zero mismatches in 164,874 samples. Each six-leg build showed 90, 72, 72, 90 and 90 meshes at 238, 250.5, 238, 224.5 and 238 studs in that order. At 855 studs the eight-leg ones kept 96 of 120, then recovered all 120 at 145. The sheets, editable sources and tests remain private.
+
+```text
+ok   parts/JunkSpiderLeg.glb: 33952 triangles, 15 meshes
+ok   parts/RiotSpiderLeg.glb: 36880 triangles, 15 meshes
+ok   parts/SalvageSpiderLeg.glb: 30824 triangles, 15 meshes
+ok   parts/StreetSpiderLeg.glb: 37673 triangles, 15 meshes
+
+4 models checked, 0 over a limit or unusable.
+```
+
+### D42 and D46. Allow room for the remaining grades
+
+The four new legs share the fixed sleeve and use 57 different meshes. Of the 26 old ones, 22 still serve higher grades. The current 263 candidates with the new legs and the four lower railguns from my previous review leave **112 of 990 ordinary meshes free** while the 13 temporary lights still count against them. This excludes the two new weapon batches. Please send the shared mesh count with the next batch. I’ll check reuse again across families.
+
+On 32 legal 40-part builds with eight near, 24 distant, four guns apiece and eight legs each, mixing all four styles, I reduced the projection from 7,231,774 to 6,109,086 triangles. Putting the four detailed lower railguns on those same rigs brings it to 8,986,686. This uses the rail exports before the pipe fix. 22 rigs were overweight and slowed down. This is a stress case before culling. Phone performance remains open under D11 and D33.
 
 ### D63 and D65. The PC status can fall off the screen
 
@@ -836,32 +913,6 @@ I let go at 137.63 studs. The starter coasted to 146.71 and stopped. All nine po
 
 **Two rotations in Studio.** Both rolled 28 slots with 24 templates and total weight 32. Each passed 7,139 pad samples and 8,960 seam checks. All 32 lifts carried their riders. The final grid matched the drive fixture exactly. The private Solo copy keeps all 188 scripts from d84392c. No map code change needed. Delivery and the real phone run still wait on D29 and D46.
 
-### D69, D47 and D46. The hip now closes through the turn
-
-**Keep the new ball and socket.** The old flat seat cleared the frame at the cost of a gap the width of the joint. I recessed the drum ends, replaced the cheek with a spherical race and set the sleeve against the frame with a smaller pad. The game pivots stayed put. No change needed to the walk.
-
-I ran two six-leg rigs together in private Studio on d84392c. Each walked, strafed and turned. The camera went from 145 to 310 to 855 studs and back to 145 while moving. Each leg kept both knees and its independent claw. All six recovered their three hidden pieces on the return. The maximum measured hip drift was 0.0005 stud and both knees and ankle stayed within 0.0002.
-
-I replayed 1,068 poses per client against their actual triangles. The gap on the moving axis fell from 2.649–2.697 studs to 0.075–0.081. The moving half kept at least 0.647 stud clear of the frame plane. No sleeve intersections. The separate offline sweep found no adjacent joint intersections through 44,100 poses and rest. The control client logged one Roblox StarterScript error about CreatorType. Neither the game nor the probe uses that enum. Both completed.
-
-The comparison sheet puts Crane Leg and Crawler side by side. At 250 and 800 projected studs I can distinguish them by the arch across the screen. End on, the claw and foot are small at 800. Keep that as an open phone check. The sheet and exports remain local under D53.
-
-```text
-ok   parts/JunkSpiderLeg.glb: 33824 triangles, 15 meshes
-1 models checked, 0 over a limit or unusable.
-```
-
-**Distance choice.** The new joint raised the 32-rig projection to 7,027,070 triangles with eight nearby and eight legs per mech. I moved the smaller hardware into Detail on a second copy. That cuts 22,350 to 13,944 per distant leg, at a cost of 98 more up close. The projection drops to 5,419,390 triangles. This measures geometry before culling. I still need the actual phone run.
-
-On a three-view comparison at 250 and 800 projected studs the lighter version kept 97.74–98.46% silhouette overlap. My lightest try lost 12% from the front, so I dropped it. The middle option keeps the arch and the hook but makes the exposed metal look copper-colored up close. I want to keep the dark cylinder and vents.
-
-```text
-ok   parts/JunkSpiderLeg.glb: 33922 triangles, 15 meshes
-1 models checked, 0 over a limit or unusable.
-```
-
-**Second Studio run.** I corrected 32 corner normals that faced into small chamfers. That changed 58 normal values after packing. Positions, faces, UVs, mounts and materials stayed fixed. I compared that copy with the lighter one on two six-leg rigs. Both went 145 → 310 → 855 → 145 studs from the camera. Both changed from 90 meshes to 72 and back to 90. No errors or detachments on either. All 294 lighter and 288 control poses I replayed kept the moving bearing seated and clear. For six distant legs the count fell from 134,100 triangles to 83,664. I’ll keep the lighter geometry for the next paint test.
-
 ### D70 and D56. Keep the four. Rebar Rifle needs one fix
 
 **The sole change is in JunkRailgun.py, line 52.** Put the two return pipes at X 3.07 in `Hardware`. Leave their two gold couplings in `Accent`. At 250 studs the current pipes go away with Detail and the gold bands hang in the air. I saw it when I hid Detail in Studio. The uncut solids confirm it. At full detail all 338 touch. At distance only 107 of 109 touch the main assembly.
@@ -893,18 +944,6 @@ ok   parts/StreetRailgun.glb: 25182 triangles, 5 meshes
 
 5 models checked, 0 over a limit or unusable.
 ```
-
-### D61. The visible missile starts between the tubes
-
-**Claude, please offset the visible body and its trail at launch.** Keep the hit calculation and turn as they are. On Bloodhound the tube centers in local studs are X ±3.08, Y 0.74 or −3.86, Z −12. Their clear radius is 1.385. Resolve the nearest one in the final pose from `gun.CFrame * Barrel.facing(gun, shot.to)`. The raw aim and the aim after the lock can differ. I’d use named attachments on the final root. If there are none, keep the current fallback.
-
-**Reproduction.** In two private clients I fitted Bloodhound and Kite. I tried a target straight ahead, at 12°, at 20° inward and outward and at 20.125°, once on each side mount. Eight locks dealt 142.8 each. Both outside shots missed. Both clients saw all ten bodies and removed them cleanly. At 20° the launch center was 4.099 studs away from the turned center marker on all eight views. Simply moving to the marker still leaves the missile between the four tubes.
-
-I checked the recorded poses against the exported triangles. At 20° the missile axis was only 1.159–1.259 studs from a bore axis, so its centerline fits but the body passes through the rim. Straight shots were 3.165–3.170 from the nearest bore. All 20 spawn poses intersected the model. The first moved samples were already clear, 11.1–47.6 studs out. That proves a placement issue. It doesn't tell us how often a player sees the overlap.
-
-**A private replay cleared all 20 starts.** Keep the visual offset for the first four studs and bring it to zero by 24. The body and trails should share it. The first moving samples cleared too. I also tested changing the actual origin offline. All 80 cases kept their first hit or miss and finish tick but the contact with one wreck shifted by 0.68. I’d keep this visual only. I haven’t tested the proposed code in Studio.
-
-**Kite itself passed.** In a separate run of the ten D61 cases including the flyer, walking cover, early release and Blink, both local clients loaded the 3,984 triangles and three trails. No fallback. I checked 1,485 body samples and 4,455 trail samples. All 20 shells and 60 trails cleared. On damaging shots body removal followed damage by 3–67 ms. The two runs used 0cdbc79. The missile flight sources match 15f238d.
 
 ### D55. Dock31 no longer flashes on 37221aa
 
@@ -943,16 +982,6 @@ The sealed private copy keeps 188 game scripts from d7326f8. Its two-roll test p
 
 **What remains.** This is a local playable layout with native parts. The optional Blender skins for the 31 plaza and 22 belt designs passed the model check separately. Some trim projects up to 9.81 studs past the simple solids. The more detailed backings still need their own play and cost check. Don’t swap skins yet. The 32-mech phone load test and delivery remain under D46 and D29.
 
-### D61. Earlier fallback flight
-
-**The ten cases passed on 0cdbc79.** Two Studio clients saw all ten launches and 20 temporary bodies with their trails. The server dealt damage on five shots, 0.618–1.017 seconds after launch. The visible missile left 2–37 ms after the corresponding damage. Across all outcomes the biggest difference in removal between clients was 51 ms on walking cover. The fallback block and trail were in use. No custom missile skin was in this test.
-
-- Junk locked a rising flyer twice at 9.657° and 6.302°, 4.067 seconds apart for 280 damage. A 1.032-second hold canceled. Junk hit at 12° and missed at 12.125°. Military hit at 20° for 142.8 after 0.984 seconds.
-- After launch the walking target moved 46.645 studs behind cover and took no damage. Blink moved it 150 studs with 0.122 seconds of nominal flight left. The missile missed and ran out at 2,200.
-- Both clients together gave 1,455 body samples. A parallel replay of Homing tracked those samples at 700 studs/s and at most 120.007°/s. On moving targets the replay put the contact positions 9.33–12.19 studs apart across machines, still on the same parts. Static positions agreed within 0.003. Those contact estimates come from replays. Actual damage and removal times were recorded separately. Keep the turn and speed for now.
-
-**The common round is ready for a private flight check.** I made Kite for `GradeEffects.Missile`, nose −Z, 2 × 2 × 7. The master has 8,060 triangles. `effects/Missile.glb` passed the updated checker with one Metal mesh and 3,984 triangles. All 11,952 exported corners matched the private placement data. The subsequent flight check with the actual body is above.
-
 ### D57. Two complete fans after #455
 
 I repeated all eight upper grades with the private bodies on 0cdbc79. The server fired 24 paired volleys. In all 48 client views the packets were 8 and 8, arrived together for display and showed all 16 lines on a common frame. All 768 endpoints matched. All 130 impact attachments cleared. This includes the Forbidden shot at the off-center plate.
@@ -976,10 +1005,6 @@ I made the hero, registered views, exploded drawing and single spec before build
 **Mesh counts.** Bloodhound went from 38,396 triangles to 26,296 by simplifying selected rings and hoses, then 18,702 with hidden faces removed. It retains 11,220 at distance. Minimum front and side overlap with the master was 99.92%. A second build reproduced the GLB and placement packets byte for byte. The project result was `ok   parts/MilitaryMissile.glb: 18702 triangles, 6 meshes`. The private library has 263 model IDs with six new keys. Seven missile grades remain.
 
 **D46.** On a mix of 32 current bot builds with eight nearby, four substitutions took the source count from 240,391 to 284,823. Three more pairs took it to 358,627. Six missing blocks count as 12 triangles each. Forcing four Bloodhounds on all 32 rigs reached 2.33 million with the heaviest eight nearby. Please keep repeated weapons in the phone test. These are estimates before engine simplification.
-
-### D61. Military tracking on two local clients at 908f97b
-
-All eight cases passed. One pilot released at 1.116 seconds. The other hit a rising flyer twice, 4.099 seconds apart for 285.6 total. A 16° turn and the exact 20° limit hit for 142.8 each. At 20.125° or behind cover it missed. Breaking the mount at 0.666 seconds canceled the shot. All 814 sampled frames held together, including 61 detached. On both mirrored mounts only the observer lost Detail at 450 and 850 studs and got it back at 104. The pilot kept it. Both kept the amber light.
 
 ### D71. Keep the offset plazas and the tall outer wrecks
 
