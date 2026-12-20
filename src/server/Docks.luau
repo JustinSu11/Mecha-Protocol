@@ -249,10 +249,22 @@ function Docks.unplug(player: Player)
 	Docks.dock(player)
 end
 
-local function prompt(parent: Instance, name: string, action: string, owner: Player): ProximityPrompt
+-- Each prompt of a dock has its own key and both always show, or the closer one hides the other: Pilot stands next
+-- to Build, and both used E.
+local function prompt(
+	parent: Instance,
+	name: string,
+	action: string,
+	owner: Player,
+	key: Enum.KeyCode,
+	pad: Enum.KeyCode
+): ProximityPrompt
 	local made = Instance.new("ProximityPrompt")
 	made.Name = name
 	made.ActionText = action
+	made.KeyboardKeyCode = key
+	made.GamepadKeyCode = pad
+	made.Exclusivity = Enum.ProximityPromptExclusivity.AlwaysShow
 	made.ObjectText = `{owner.DisplayName}'s mech`
 	made.MaxActivationDistance = 10
 	made.RequiresLineOfSight = false
@@ -333,8 +345,8 @@ function Docks.start(yard: Model)
 		end
 		bays[player] = {
 			dock = dock,
-			pilotPrompt = prompt(dock.rig, "PilotPrompt", "Pilot", player),
-			buildPrompt = prompt(dock.controls, "BuildPrompt", "Build", player),
+			pilotPrompt = prompt(dock.rig, "PilotPrompt", "Pilot", player, Enum.KeyCode.E, Enum.KeyCode.ButtonX),
+			buildPrompt = prompt(dock.controls, "BuildPrompt", "Build", player, Enum.KeyCode.B, Enum.KeyCode.ButtonY),
 			mech = nil,
 			piloting = false,
 		}
