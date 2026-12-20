@@ -2,8 +2,14 @@
 -- How strongly the screen reacts in a fight: a red flash when the player's mech is hit, and a slow pulse while it is
 -- close to exploding. Strengths go from 0, nothing, to 1, solid red, and never get close to solid.
 local Damage = require("./Damage")
+local FirstFight = require("./FirstFight")
 
 local FightFeel = {}
+
+-- How big the line under the crosshair is, in pixels.
+FightFeel.STATUS = { width = 180, height = 20 }
+-- From the aim spot to that line.
+local STATUS_AT = 34
 
 -- The pulse starts when this share of the mech's Power is left.
 FightFeel.DANGER = 0.4
@@ -35,6 +41,27 @@ function FightFeel.pulse(powerLeft: number, seconds: number): number
 	end
 	local wave = 0.5 + 0.5 * math.sin(seconds * PULSE_RATE * 2 * math.pi)
 	return PULSE + PULSE_SWING * wave
+end
+
+-- Where the line under the crosshair goes: the middle of its top edge, in pixels. `x` and `y` are the aim spot on a
+-- screen of `width` by `height`. It stays on the screen, and goes above the crosshair when the bottom of the screen or
+-- one of `buttons` is in the way.
+function FightFeel.statusSpot(
+	x: number,
+	y: number,
+	width: number,
+	height: number,
+	buttons: { FirstFight.Box }
+): (number, number)
+	local half, tall = FightFeel.STATUS.width / 2, FightFeel.STATUS.height
+	local middle = math.max(half, math.min(x, width - half))
+	local below, above = y + STATUS_AT, y - STATUS_AT - tall
+	local blocked = below + tall > height
+	for _, box in buttons do
+		local beside = box.right <= middle - half or box.left >= middle + half
+		blocked = blocked or not (beside or box.bottom <= below or box.top >= below + tall)
+	end
+	return middle, if blocked and above >= 0 then above else math.max(0, math.min(below, height - tall))
 end
 
 return FightFeel

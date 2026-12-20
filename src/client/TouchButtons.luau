@@ -5,7 +5,9 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Ui = require(script.Parent:WaitForChild("Ui"))
-local TouchLayout = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("TouchLayout"))
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local FirstFight = require(Shared:WaitForChild("FirstFight"))
+local TouchLayout = require(Shared:WaitForChild("TouchLayout"))
 
 local TouchButtons = {}
 
@@ -72,6 +74,20 @@ local function arrangeSoon()
 		RunService.PreRender:Wait()
 	end
 	arrange()
+end
+
+-- Where the buttons are now, in pixels from `corner`. Empty without a touch screen.
+function TouchButtons.boxes(corner: Vector2): { FirstFight.Box }
+	local boxes: { FirstFight.Box } = {}
+	local bound = ContextActionService:GetAllBoundActionInfo()
+	for _, name in ACTIONS do
+		local button = if bound[name] then ContextActionService:GetButton(name) else nil
+		if button and button:IsA("GuiObject") and button.Visible then
+			local at, size = button.AbsolutePosition - corner, button.AbsoluteSize
+			table.insert(boxes, { left = at.X, right = at.X + size.X, top = at.Y, bottom = at.Y + size.Y })
+		end
+	end
+	return boxes
 end
 
 -- Call after binding an action that has a button.

@@ -21,4 +21,24 @@ for step = 0, 40 do
 end
 assert(FightFeel.pulse(0.4, 0) > 0, "The pulse starts at the danger line")
 assert(FightFeel.pulse(0.3, 0) ~= FightFeel.pulse(0.3, 0.3), "The pulse has to move")
-print("ok: hit flashes fade and the low Power pulse stays in range")
+
+-- The line under the crosshair stays on the screen at every cursor position, and only moves when it has to.
+local width, height = 1274, 660
+for x = 0, width, 7 do
+	for y = 0, height, 3 do
+		local middle, top = FightFeel.statusSpot(x, y, width, height, {})
+		local fits = middle >= 90 and middle <= width - 90 and top >= 0 and top <= height - 20
+		assert(fits, `It leaves the screen at {x}, {y}`)
+		assert(top >= y + 34 or top + 20 <= y - 34, `It covers the crosshair at {x}, {y}`)
+		if x >= 90 and x <= width - 90 and y + 54 <= height then
+			assert(middle == x and top == y + 34, "It moved without a reason")
+		end
+	end
+end
+-- On an upright phone, Boost is where the line would be. A button beside it doesn't matter.
+local boost = { left = 208, right = 256, top = 366, bottom = 414 }
+local _, top = FightFeel.statusSpot(179.5, 327, 359, 718, { boost })
+assert(top == 273, "The line has to go above the crosshair")
+_, top = FightFeel.statusSpot(179.5, 327, 359, 718, { { left = 300, right = 348, top = 366, bottom = 414 } })
+assert(top == 361, "A button beside the line moved it")
+print("ok: the line under the crosshair stays on the screen, hit flashes fade and the low Power pulse stays in range")

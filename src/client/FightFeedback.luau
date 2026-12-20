@@ -9,6 +9,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Ability = require(Shared:WaitForChild("Ability"))
 local FightFeel = require(Shared:WaitForChild("FightFeel"))
 local Menders = require(script.Parent:WaitForChild("Menders"))
+local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
 
@@ -87,7 +88,7 @@ function FightFeedback.start()
 	count.Visible = false
 	local status = Ui.label(gui, "", 16, Ui.fonts.number)
 	status.AnchorPoint = Vector2.new(0.5, 0)
-	status.Size = UDim2.fromOffset(180, 20)
+	status.Size = UDim2.fromOffset(FightFeel.STATUS.width, FightFeel.STATUS.height)
 	status.TextStrokeColor3 = Ui.colors.ink
 	status.TextStrokeTransparency = 0
 	status.TextXAlignment = Enum.TextXAlignment.Center
@@ -138,12 +139,16 @@ function FightFeedback.start()
 			marks.Position = UDim2.fromOffset(spot.X, spot.Y)
 			count.Position = UDim2.fromOffset(spot.X + 24, spot.Y - 30)
 			count.Text = `+{counted}`
-			status.Position = UDim2.fromOffset(spot.X, spot.Y + 34)
 			local rebuilding = squadmate and squadmate:GetAttribute("Rebuilding")
 			status.Text = if jammed > 0
 				then `Weapons jammed, {jammed} s`
 				elseif typeof(rebuilding) == "number" then `Rebuilding {math.round(rebuilding * 100)}%`
 				else "Repairing"
+		end
+		if spot and status.Visible then
+			local screen = gui.AbsoluteSize
+			local buttons = TouchButtons.boxes(gui.AbsolutePosition)
+			status.Position = UDim2.fromOffset(FightFeel.statusSpot(spot.X, spot.Y, screen.X, screen.Y, buttons))
 		end
 	end)
 end

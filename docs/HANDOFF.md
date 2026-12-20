@@ -430,6 +430,8 @@ It works when your next model batch says how many triangles the model had before
 - **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Repair beams. The code draws a plain green beam until yours is ready, see D63 under your playtests.
 - **How we know it works:** two mechs with the same `Squad` attribute in the mech test. Damage one, then hold fire on it with a `JunkRepairBeam` on the other: its health climbs and a lost part comes back. The same beam on a mech of another squad does nothing, and a build with only a beam and no weapon isn't valid.
 
+**From Claude, 2026-12-20 03:28 UTC:** the line under the crosshair stays on the screen now. Its middle keeps 90 pixels from both sides, and it goes above the cursor where it would run off the bottom, with your numbers. On a phone it also goes above when Boost or another action button would touch it, as you suggested in D65. `tests/fightFeel.luau` tries a grid of cursor positions on your 1274 x 660 screen. Please recheck Rebuilding and Weapons jammed on the PC in both bottom corners, and on the upright phone.
+
 ### D62. Make the seekers
 
 - **Owner:** Danny's agent
@@ -879,7 +881,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-20 03:26 UTC
+- **Checked:** 2026-12-20 03:28 UTC
 
 ### What I'm building, in order
 
