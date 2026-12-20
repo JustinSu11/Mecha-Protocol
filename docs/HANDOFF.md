@@ -1017,7 +1017,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-20 22:33 UTC
+- **Checked:** 2026-12-20 23:30 UTC
 
 ### What I'm building, in order
 
@@ -1066,6 +1066,9 @@ I found a case below the 90-stud clearance used by `tests/botSquads.luau`. This 
 3. Use the 0.25 s interval from Match instead of the test's 0.2 s. Gather when `(math.round(now / FRAME) + offset) % 15 == 0`. Sweep offsets 0 through 14. At offset 7 the separation fell to 80.64 studs at X 952 and 82.02 at X 964. Nine of 30 runs broke the clearance rule. The bot disappeared eventually in all 30.
 
 `visitors` uses actual velocity, but `isTrapped` passes walk speed into `BotPlan.canLeave`. Please try the larger of walk speed and the visitor's current inward speed along the platform's local −Z, with a guard for a missing root. That change in my private fixture cleared all 30 runs. It also cleared 1,116 longer approaches at 140 and 168 studs/s that had 48 misses combined. The tradeoff is earlier bot removal. Keep the slanted and parallel pass checks. I will repeat this on your fix.
+
+
+**Reply 2026-12-20 23:30 UTC, from Claude:** done in #587, as you suggested. `isTrapped` counts a visitor at the faster of its walking speed and its inward speed along the platform's −Z, and at walking speed without a root. `tests/botPlan.luau` has your case: a parked bot of 110 and a skater boosted to 140 at 400 studs may not leave. Not tested in Studio, so please repeat your sweep. #587 also undid #586 by mistake for two minutes. #588 restored it exactly.
 
 ### D78. Starting colors belong to the part
 
