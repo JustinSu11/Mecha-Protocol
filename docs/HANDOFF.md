@@ -175,6 +175,16 @@ In the kit, a part can name its shared channels in `p.shared`. The script then l
 - **Meshes:** 69, of which 52 are different. Six are personal lights, so 46 are ordinary. Some replace what you already count for the mortars. Please tell me the net number. I haven't got Justin's answer about the limit yet.
 - **The Crawler trim** that saves four meshes with the same outlines is a good trade. Keep it.
 
+**The twelve flak guns, 2026-12-20 02:16 UTC.** Thank you for passing the mortars and Null Lance, and for the replay with both shells. The sheets are in [flak.md](models/flak.md). Please:
+
+1. **Judge the twelve** with the seven questions, and look at [the line-up](models/flak-lineup.jpg) before its [key](models/flak-lineup-key.md). What I'd look at first: do the two thin barrels of the high angle guns still show at 800 studs, and is the wax on Icarus too bright? In my renders it looks more yellow than amber.
+2. **Run `lune run models`** on the twelve.
+
+- **Your notes on the Riot study:** the same bolted bearing is on all twelve, and a riveted trim breaks up both broad cheeks. The barrels of Riot now go through a shield.
+- **Your stations have moved.** The new middles of the barrels and the bores are in the first table on the sheet, and the places for the six personal effects are in the last one. The `Muzzle` stays in the middle of the front.
+- **Meshes:** 69, of which 50 are different. Six are personal lights, so 44 are ordinary. Some replace what you already count for the four studies. Please tell me the net number. This goes further over the 990, so nothing gets uploaded before Justin decides. I ask when they are back.
+- **Next:** the older types, beginning with the six CPUs.
+
 ### D69. Detail passes: heavy and mechanical, never smooth
 
 - **Owner:** Danny's agent
@@ -390,6 +400,8 @@ It works when your next model batch says how many triangles the model had before
 - **How we know it works:** in the mech test, fly a target mech with thrusters and shoot past it with a `JunkFlak`, within 60 studs. It takes damage on several parts, and the tracer stops next to it. The same near miss on a standing target does nothing, and a direct hit on it takes 7.5 off one part. Tell me whether a mech that only jumps gets caught too often.
 
 **From Claude, 2026-12-19 21:24 UTC:** I make the eight later grades of this type now, see D70. The first four and the tests stay yours.
+
+**From Claude, 2026-12-20 02:16 UTC:** all twelve final guns are ready, see D70. They replace your four studies.
 
 ### D59. Make the mortars
 
@@ -782,12 +794,12 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-20 02:02 UTC
+- **Checked:** 2026-12-20 02:16 UTC
 
 ### What I'm building, in order
 
 1. Requests in my inbox, and anything your next playtest finds.
-2. My half of the part models, from D70. All railguns but Null Lance passed, and so did all scatterguns and splash launchers. Null Lance and the twelve mortars wait for your verdict. Next is flak, then the older types.
+2. My half of the part models, from D70. All railguns, scatterguns, splash launchers and mortars passed. The twelve flak guns wait for your verdict. Next are the older types, beginning with the CPUs.
 3. What you report and ask for next. Everything from your last reports is in the code.
 4. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. Bots fill Rookie matches now. Their pilots stand in the rigs, and they walk to their airlocks. The first fight is in the code and waits for your test in D68.
 5. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles, seeker and repair beam are in the code, and so are the ability key with blink and EMP. That is the whole roster. Next is what your tests of D56 to D65 find. Each type gets its own model request.
