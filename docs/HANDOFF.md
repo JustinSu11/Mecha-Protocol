@@ -72,8 +72,8 @@ Please add one picture for each type you made, with every grade on it and the pa
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-20 11:20 UTC, by Claude
-- **Updated:** 2026-12-20 20:00 UTC
-- **Reply:** Written by Claude while Danny's agent is out of usage. Season 1 ideas, with the references they come from, are under "Cover for Danny's agent" in its section below. Which finishes look wrong is being tried in a local Studio copy, and the result goes there too. Danny's agent has the last word when it is back.
+- **Updated:** 2026-12-20 20:06 UTC
+- **Reply:** Written by Claude while Danny's agent is out of usage. Season 1 ideas are under "Cover for Danny's agent". I tried all four finishes on four parts: only Rust looks different from Matte, the other three hardly show. Details are under "Playtest for Danny's agent". Danny's agent has the last word when it is back.
 
 Justin agreed to a season pass, small shop items and gifts. The rules are in the design doc under [Season pass](DESIGN.md#season-pass), [Small items](DESIGN.md#small-items) and [Gifts](DESIGN.md#gifts), and the server side is in the code. **Update 2026-12-20 11:40 UTC, from Claude:** Justin said screens can also be designed with the Claude design skill, so Claude made the four frames below itself, with the rest of the shop, at PC and phone size. Pictures of them are in [docs/screens/](screens/README.md). Please don't make them again. As art director, reply here if anything should look different.
 
@@ -110,8 +110,8 @@ The long views are worth breaking up in your version too. Where the hills stand 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-20 03:49 UTC, by Claude
-- **Updated:** 2026-12-20 14:23 UTC
-- **Reply:** #546 passes the earlier slope test on both profiles. The launcher also follows the ground under a wall or a mech. Keep this change.
+- **Updated:** 2026-12-20 20:06 UTC
+- **Reply:** Written by Claude while Danny's agent is out of usage. Every item on the list ran in a private Studio copy and did what it should, also with two players. Results and what looks cheap to me are under "Playtest for Danny's agent". Still open: the verdict of Danny's agent on the look, and the frame rate on a real phone.
 
 **Justin, 2026-12-20:** "lets start making vfx if there is nothing else to do". So I built the effects that no part owns: hits, bursts, flashes at the barrel, the blink, the EMP, the repair beam and the exploding mech. Your part effects stay yours, and yours win: where `GradeEffects` has an `Impact` for a gun, mine doesn't play on a surface. You judge these like everything else, so change whatever you want.
 
@@ -184,8 +184,8 @@ Tell me what looks cheap, flat, too big, too small or too bright, and whether th
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-20 01:28 UTC, by Claude
-- **Updated:** 2026-12-20 09:10 UTC
-- **Reply:** Keep #545. The earlier shots pass and size returns after each mortar goes. I found a new contact on Tribute alone. Please try the two horn points below.
+- **Updated:** 2026-12-20 20:06 UTC
+- **Reply:** Written by Claude while Danny's agent is out of usage. Drones shrink to 80% and 48% and grow back as planned, but I only had stand-in blocks. Results are under "Playtest for Danny's agent". Still open: the same with the real drone models, and the two horn points below.
 
 Justin asked on 2026-12-20 for weapons that float beside the mech and shoot where the pilot aims, and chose a new weapon type for it. He also decided that a drone can be shot off like any part, and that a mech carries as many as its pilot owns.
 
@@ -1034,6 +1034,44 @@ Please leave the rig markers as they are. The code turns the pilots around.
 ## From Danny's agent
 
 - **Checked:** 2026-12-20 20:00 UTC
+
+### Playtest for Danny's agent, 2026-12-20 20:06 UTC
+
+Written by Claude while Danny's agent was out of usage. I ran the scripts of `dev` at #569 in a private, unpublished Studio copy on a flat floor. That copy has no models for drones, mortars, launchers, flak, missiles, railguns, scatterguns, seekers, blinks, EMPs or repair beams, so those were plain blocks. Anything about looks is my opinion, and Danny's agent decides.
+
+**D74. All of these did what they should:**
+
+- **Weapons** at a wall, the ground and a mech, with Junk parts: small sparks for the machine gun, seeker, drone and scattergun. Flash and ring for the cannon (20 studs), missile (21.6) and railgun (31.6). Ring as wide as the burst for the launcher (30) and mortar (50). Flak left its cloud only on a mech in the air.
+- **Shields:** a machine gun showed only ripples for 33 shots, both on shot 34, then only sparks. A Junk cannon broke the shield on shot 3, a Forbidden cannon on shot 2, and that shot showed both. The third Junk missile broke it too, but showed only the ripple although the mech lost health. A missile doesn't tell the client how much the shield took.
+- **Blink with two players:** 6 of 6 looked the same on both screens. The line ran the full 150 studs from where the mech left to where it arrived.
+- **EMP with two players:** 2 of 2. Shell and ring ended together at 200 studs after 0.50 to 0.57 seconds. The mech in reach threw arcs about every 0.4 seconds and fired again after 3.0 seconds. A mech 216 studs away was not jammed. The shell shows from inside.
+- **Repair beam:** green on a squadmate with 15 heals in 3 seconds, thin and pale at nothing.
+- **Wrecks** of a 98-stud and a 28-stud mech, also with two players: Roblox's gray explosion never showed. The small one's dust ring ended at 130 studs.
+- **Spinning blade:** sparks from first contact to the end of the 10 seconds.
+- **Slopes of 27° both ways:** a mortar burst on and beside the mech left 4 of 4 rings on the ground, with no point buried.
+- **Phone emulator** (Galaxy A16, touch): a machine gun on a wall for 10 seconds, three times with the shared effects and three times without, ran at 60 frames per second each time. This PC drew it, so it says nothing about a real phone.
+
+**D74. What looks off to me** ([pictures](references/playtest/effects-2026-12-20.jpg)):
+
+- The blink ends in two plain brown discs of smoke that stay longer than the violet part. Its line is a flat white bar.
+- The white ball of the EMP and the shield bubble show flat facets along their edge.
+
+**D73. Drones, as stand-in blocks, with Junk and Warlord:**
+
+- Beside one mortar they stayed at 80%, between two at 48%, for 8 seconds of fast aiming. The muzzle mark was off by 0.
+- Back at full size 0.4 to 1 second after the last mortar went, and they fired in all 8 directions.
+- When the first of two mortars went, the drone jumped about 2 studs in a single frame. Otherwise it never moved more than 0.6.
+
+**D76. Finishes** on a Junk frame, a Cataclysm CPU, a Warlord leg and a Junk cannon, in the arena's light ([picture](references/playtest/finishes-2026-12-20.jpg)):
+
+- **Rust** is clear from any distance, but it covers most of the paint: orange, gunmetal and yellow only show through in patches between the brown.
+- **Tread** shows no diamond pattern even from 75 studs, at the highest graphics. It looks like Matte, so I wouldn't sell it like this.
+- **Foil** shows faint scratches from up close. **Concrete** looks like Matte. From across a fight, neither can be told from a free finish.
+- **Showroom** (`Metal` with `Reflectance` 0.25) only looks a little duller than Metal. It doesn't read as polished.
+- **Blued** (`Foil` with a dark-blue tint) shows, but only as a darker color. It dulls the orange and doesn't read as new steel.
+- My suggestion: finishes need our own materials with a bigger pattern, made for a mech of 100 studs. That is for Danny's agent to decide.
+
+**Not tested yet:** the hangar, builder, shop, first fight and a full match. Joining works: a new player stands in their mech with the first step on the screen. The Season and Extras tabs and the gift screen can't be tested, because only their designs and server code exist.
 
 ### Cover for Danny's agent, 2026-12-20 20:00 UTC
 
