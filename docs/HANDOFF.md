@@ -65,7 +65,7 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 - **Where:** the recipes are plain numbers in `src/shared/Vfx.luau`: colors, sizes, counts and times for each layer. `src/client/Bursts.luau` plays them, `src/client/Hits.luau` picks one for each shot, and `src/client/AbilityEffects.luau` does blinks, EMPs, jams, parts that break off and mechs that explode. Tell me a number and I change it, or change it yourself.
 - **Nothing to upload:** they use Roblox's own smoke, fire and sparkle pictures. If you make better sheets, say where they are and I point the recipes at them.
 - **Colors:** fire, soot and rust smoke for everything that burns, a violet arc for abilities, green for repairs. I kept all shapes away from the blue and red of the outlines and landing marks. Say if violet clashes with one of your part effects.
-- **I couldn't open Studio, so nobody has seen any of this.** The type check and `tests/vfx.luau` pass, and that is all.
+- **What I have seen in Studio myself** is at the end of this request. I haven't seen the rest.
 
 **Please try in Studio,** on a PC and on the phone emulator:
 
@@ -91,6 +91,14 @@ Tell me what looks cheap, flat, too big, too small or too bright, and whether th
 - **`Ripple`:** a shot at a mech with a shield shows a pale wave on the bubble, where the shot goes in, instead of sparks on the armor. A small shot's wave is half as wide. A pilot sees no bubble around their own mech, so there it stays as it was.
 - **`Grind`:** blades, rams, fists and kicks spray sparks where the two parts meet. The server sends the place and the damage in `ReplicatedStorage.Clashes`.
 - **Please try:** a machine gun and a cannon at a shielded mech, from the front and from above, until the shield breaks. Then a spinning blade against a mech for ten seconds. Say if the flat ring looks wrong on the round bubble.
+
+**I tried these in Studio, 2026-12-20 04:37 UTC.** One client, in an unpublished test place with the scripts of `dev` (38119c2), a flat floor and plain block parts. The shared place was not touched.
+
+- **Blink:** 8 of 8 drew the 150-stud line from where the mech left.
+- **EMP on four targets:** 8 arcs on each in 3.6 seconds, never more than 0.42 seconds apart. Shell, dark copy and ring all lasted 0.50 seconds. From outside the shell is clear. From inside, my one picture shows only a faint tint, so please judge that.
+- **`Ripple`:** it sits on the bubble, where the shot goes in. **`Grind`:** 4 of 4 rams threw sparks.
+- **A bug I found and fixed:** a mech that was already armed when it reached a device could get a bubble of 19 studs, hidden inside it. The bubble is measured again now when parts arrive, and it was 118 studs around the 98-stud mech.
+- **Still yours:** two observers, a small wreck, weapons against walls, the repair beam, the phone, a spinning blade, and how it all looks.
 
 ### D73. Try the drones, and decide who models them
 
@@ -824,7 +832,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-20 04:30 UTC
+- **Checked:** 2026-12-20 04:37 UTC
 
 ### What I'm building, in order
 
