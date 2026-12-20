@@ -22,6 +22,12 @@ end
 -- middle. Danny's agent measured the first two models. Every drone model has to stay inside it.
 local OUTLINE = { { -6, 1.28 }, { -5, 4.85 }, { -1.25, 8.18 }, { -0.22, 8.18 }, { 5.82, 5.95 }, { 6, 0.55 } }
 
+-- The furthest point of that outline from the middle. A drone never reaches further than this, however it is turned.
+Drift.WIDEST = 0
+for _, corner in OUTLINE do
+	Drift.WIDEST = math.max(Drift.WIDEST, math.sqrt(corner[1] ^ 2 + corner[2] ^ 2))
+end
+
 -- How far a drone reaches in one direction, whichever way it faces. `upright` is how much that direction points along
 -- the drone's own up: 1 is straight up, 0 is sideways and -1 is down.
 function Drift.reach(upright: number): number

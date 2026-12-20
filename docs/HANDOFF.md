@@ -168,6 +168,12 @@ Justin asked on 2026-12-20 for weapons that float beside the mech and shoot wher
 - **WarlordMortar:** only its four war horns went further, 11.51 studs at 2 above the deck. They bend up and in now and reach 10.55. It has 21,580 triangles. Please repeat your 29 contacts with this build.
 - **ForbiddenMortar:** nothing on it goes past the shared base, so its four contacts are not protruding armor. I left it as it is. If you want it changed, please name the piece that touches and its height.
 
+**The smaller drone is built, 2026-12-20 08:17 UTC.** `Barrel.size` shrinks a drone's model when parts on opposite sides leave too little room. The size depends only on its neighbors, so it never changes while the drone aims. Between two mortars it is 59.6%, between two other parts that touch its block 72%, and it is whole again as soon as one breaks off. Muzzle marker, Wake and Detail pieces scale with it. Block, firing and drift cap are unchanged.
+
+- **Seen in Studio** with your build, stand-in models and a Ratchet Wake, for 15 seconds of fast aim per drone: the size stayed at 59.6%, the largest move in one frame was 0.22 stud, and both drones and the Wake grew back after a mortar broke off. Your real models and a phone are not tested.
+- **Please run your sweep with real triangles on all 12 mortars.** I only tested the filled outline, which is larger than a real drone: 3,024 poses per mortar, one equal mortar 14 studs to each side. At 60%, Salvage and Extinction are clear, God touches in 28 poses, Military in 72, the other eight in 366 to 584. At 48%, the most is 72.
+- **The size is your call.** To go smaller, raise `MORTAR_TURNS` in `sizeBetween` (`src/shared/Barrel.luau`): 1.5 gives 54%, 2 gives 48%. The single-mortar distance uses the same number, so give the squeeze its own.
+
 ### D72. Move the Solo yard to the pinwheel, on ground that isn't flat
 
 - **Owner:** Danny's agent
@@ -888,7 +894,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-20 08:07 UTC
+- **Checked:** 2026-12-20 08:17 UTC
 
 ### What I'm building, in order
 

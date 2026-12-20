@@ -132,7 +132,7 @@ end
 -- middle of that block. `turns` is whether its model turns and can stick out past that face.
 type Wall = { axis: number, side: number, far: number, turns: boolean }
 -- The parts next to each drone, and when they were last looked up. Parts break off and come back.
-local walls: { [BasePart]: { at: number, list: { Wall } } } = {}
+local walls: { [BasePart]: { at: number, list: { Wall }, size: number } } = {}
 setmetatable(walls, { __mode = "k" })
 local LOOK_EVERY = 1
 -- The room that is left to a part, in studs.
@@ -141,11 +141,27 @@ local CLEAR = 0.04
 -- measured that one stud is enough.
 local MORTAR_TURNS = 1
 
+-- How big the model of a drone may be between parts on opposite sides, as a share of its full size. It fits however it
+-- is turned, so it keeps that size while it aims. Blocks never overlap, so this never gets below 0.59.
+local function sizeBetween(list: { Wall }): number
+	local before, behind = { math.huge, math.huge, math.huge }, { math.huge, math.huge, math.huge }
+	for _, wall in list do
+		local rooms = if wall.side > 0 then before else behind
+		local room = wall.far - CLEAR - (if wall.turns then MORTAR_TURNS else 0)
+		rooms[wall.axis] = math.min(rooms[wall.axis], room)
+	end
+	local size = 1
+	for axis = 1, 3 do
+		size = math.min(size, (before[axis] + behind[axis]) / (2 * Drift.WIDEST))
+	end
+	return size
+end
+
 -- All blocks of a mech are turned by quarter turns, so one flat face always separates two of them.
-local function wallsOf(block: BasePart, clock: number): { Wall }
+local function wallsOf(block: BasePart, clock: number): ({ Wall }, number)
 	local known = walls[block]
 	if known and math.abs(clock - known.at) < LOOK_EVERY then
-		return known.list
+		return known.list, known.size
 	end
 	local list: { Wall } = {}
 	local mech = block.Parent
@@ -177,21 +193,29 @@ local function wallsOf(block: BasePart, clock: number): { Wall }
 		end
 		table.insert(list, best)
 	end
-	walls[block] = { at = clock, list = list }
-	return list
+	local size = sizeBetween(list)
+	walls[block] = { at = clock, list = list, size = size }
+	return list, size
+end
+
+-- How big the model of a drone is at `clock` seconds, as a share of its full size. It is smaller while it is squeezed
+-- between two parts. Its block, which gets hit, keeps its size.
+function Barrel.size(block: BasePart, clock: number): number
+	local _, size = wallsOf(block, clock)
+	return size
 end
 
 -- How far the model of a drone may be from the middle of its block along each axis, while it is turned like `facing`.
--- The low number is above the high one where it is squeezed between two parts.
 local function limits(block: BasePart, clock: number, facing: CFrame): ({ number }, { number })
 	local up = facing.UpVector
 	local upright = { up.X, up.Y, up.Z }
 	local lows, highs = { -math.huge, -math.huge, -math.huge }, { math.huge, math.huge, math.huge }
 	-- The same with room for mortars that turn.
 	local wideLows, wideHighs = table.clone(lows), table.clone(highs)
-	for _, wall in wallsOf(block, clock) do
+	local list, size = wallsOf(block, clock)
+	for _, wall in list do
 		local axis = wall.axis
-		local room = wall.far - CLEAR - Drift.reach(upright[axis] * wall.side)
+		local room = wall.far - CLEAR - Drift.reach(upright[axis] * wall.side) * size
 		local wide = if wall.turns then room - MORTAR_TURNS else room
 		if wall.side > 0 then
 			highs[axis] = math.min(highs[axis], room)
@@ -224,26 +248,25 @@ function Barrel.adrift(block: BasePart, clock: number, facing: CFrame): Vector3
 end
 
 -- Moves the model of a drone clear of the parts next to it while it is still turning. `at` is where it is, in the space
--- of its block. Its first and last pose being clear doesn't make the ones in between clear. A drone that is squeezed
--- between two parts stays where it is, because moving it off one pushes it into the other.
+-- of its block. Its first and last pose being clear doesn't make the ones in between clear.
 function Barrel.cleared(block: BasePart, clock: number, at: CFrame): CFrame
 	local lows, highs = limits(block, clock, at)
-	for axis = 1, 3 do
-		if lows[axis] > highs[axis] then
-			return at
-		end
-	end
 	local place = at.Position
 	return at + (Vector3.new(Drift.fit({ place.X, place.Y, place.Z }, lows, highs)) - place)
 end
 
 -- Where shots leave the model of a gun, counted from its middle while it points straight ahead. A model can mark the
--- spot with an attachment named `Muzzle` on its PrimaryPart.
+-- spot with an attachment named `Muzzle` on its PrimaryPart, which shrinks with the model. Its `Shrunk` is the
+-- share of its full size that the model of a drone has on this device.
 local function muzzleOf(block: BasePart): Vector3
 	local skin = block:FindFirstChild("Skin")
 	local root = if skin and skin:IsA("Model") then skin.PrimaryPart else nil
 	local mark = if root then root:FindFirstChild("Muzzle") else nil
-	return if mark and mark:IsA("Attachment") then mark.Position else Vector3.new(0, 0, -block.Size.Z / 2)
+	if mark and mark:IsA("Attachment") then
+		return mark.Position
+	end
+	local shrunk = skin and skin:GetAttribute("Shrunk")
+	return Vector3.new(0, 0, -block.Size.Z / 2 * (if typeof(shrunk) == "number" then shrunk else 1))
 end
 
 -- Where the muzzle of a gun's model is right now. Nothing for a gun without a model.

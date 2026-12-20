@@ -63,6 +63,8 @@ type Wake = {
 	effect: Instance,
 	motion: WakeMotion.Motion?,
 	startedAt: number,
+	-- The share of its full size that it was made for.
+	size: number,
 }
 
 local wakes: { [Model]: Wake } = {}
@@ -160,11 +162,27 @@ local function wakeParent(block: BasePart, effect: Instance): (BasePart, CFrame)
 	return if skin and skin:IsA("Model") then skin.PrimaryPart or block else block, CFrame.identity
 end
 
+-- The share of its full size that the model of a part has. A drone that is squeezed between two parts is smaller.
+local function sizeOf(block: BasePart): number
+	local skin = block:FindFirstChild("Skin")
+	local shrunk = skin and skin:GetAttribute("Shrunk")
+	return if typeof(shrunk) == "number" then shrunk else 1
+end
+
 local function addWake(block: BasePart, source: Instance, strength: string): Wake
 	local effect = source:Clone()
 	local parent, offset = wakeParent(block, effect)
 	if effect:IsA("Attachment") then
 		effect.CFrame = offset * (effect.CFrame + Vector3.yAxis * Detail.wakeLift(block.Size.Y))
+	end
+	local size = sizeOf(block)
+	if size < 1 then
+		-- Only a model can be scaled, with everything in it.
+		local box = Instance.new("Model")
+		effect.Parent = box
+		box:ScaleTo(size)
+		effect.Parent = nil
+		box:Destroy()
 	end
 	local function isShown(item: Instance): boolean
 		return strength == "Full" or LIGHT_WAKE[item.Name] == true
@@ -174,14 +192,15 @@ local function addWake(block: BasePart, source: Instance, strength: string): Wak
 	end
 	local motion = WakeMotion.of(effect, isShown)
 	effect.Parent = parent
-	return { block = block, strength = strength, effect = effect, motion = motion, startedAt = os.clock() }
+	return { block = block, strength = strength, effect = effect, motion = motion, startedAt = os.clock(), size = size }
 end
 
 local function refreshWake(folder: Instance, mech: Model)
 	local strength, root, wake = strengthOf(mech), mech.PrimaryPart, wakes[mech]
 	local block = if strength and root then bestBlock(folder, mech, root) else nil
 	-- A model can arrive later than its block, or be replaced together with the effect on it.
-	local isSame = wake ~= nil and wake.block == block and wake.strength == strength
+	-- Its motion starts from its size, so a drone that shrinks or grows needs a new one.
+	local isSame = wake ~= nil and wake.block == block and wake.strength == strength and wake.size == sizeOf(wake.block)
 	local parent = if wake and isSame then wake.effect.Parent else nil
 	if wake and parent and parent == (wakeParent(wake.block, wake.effect)) then
 		return
