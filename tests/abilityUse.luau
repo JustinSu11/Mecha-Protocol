@@ -11,6 +11,23 @@ local now = 100
 local wall: number? = nil
 local edge = math.huge
 local enemies: { any } = {}
+-- How much the ground in front rises for each stud, and whether the mech's body already touches it.
+local hill: number? = nil
+local touches = false
+-- What a line or a block that starts 30 studs above the ground runs into.
+local function meets(path: any): any
+	if wall then
+		return if wall <= path.Magnitude then { Distance = wall, Normal = Vector3.new(0, 0, 1) } else nil
+	elseif hill then
+		local flat = math.sqrt(path.X ^ 2 + path.Z ^ 2)
+		local closing = hill - path.Y / flat
+		if closing * flat > 30 then
+			local normal = Vector3.new(0, 1, hill).Unit
+			return { Distance = 30 / closing / flat * path.Magnitude, Normal = normal }
+		end
+	end
+	return nil
+end
 
 local Abilities = luau.load(fs.readFile("src/server/Abilities.luau"), {
 	environment = {
@@ -43,7 +60,10 @@ local Abilities = luau.load(fs.readFile("src/server/Abilities.luau"), {
 				return now
 			end,
 			Blockcast = function(_, _, _, path)
-				return if wall and wall <= path.Magnitude then { Distance = wall } else nil
+				return if touches then nil else meets(path)
+			end,
+			Raycast = function(_, _, path)
+				return meets(path)
 			end,
 		},
 		RaycastParams = {
@@ -130,4 +150,22 @@ for _, id in { "JunkBlink", "SiegeBlink", "ExtinctionBlink" } do
 		assert((close:GetAttribute("AbilityReadyAt") ~= nil) == moves, `{id} with {room} studs of room`)
 	end
 end
+-- A blink goes its 150 studs up a slope too, along the ground, also when a wide mech already touches it.
+edge = math.huge
+for _, angle in { 8, 27, 44 } do
+	for _, isWide in { false, true } do
+		hill, touches = math.tan(math.rad(angle)), isWide
+		local climber = mechWith("JunkBlink")
+		Abilities.use(climber)
+		local moved = climber.pivot.Position - Vector3.new(0, 50, 0)
+		assert(math.abs(moved.Magnitude - 150) < 1e-2, `A blink up {angle} degrees went {moved.Magnitude} studs`)
+		assert(moved.Y >= -moved.Z * hill - 30, `A blink up {angle} degrees ended inside the hill`)
+	end
+end
+-- A cliff is a wall: it stops short of it and never goes up.
+hill, touches = math.tan(math.rad(70)), false
+local halted = mechWith("JunkBlink")
+Abilities.use(halted)
+assert(halted.pivot.Position.Y == 50 and halted.pivot.Position.Z > -30 / hill, "A blink went up a cliff")
+hill = nil
 print("ok: the longer EMP counts, and a blink without room stays ready")
