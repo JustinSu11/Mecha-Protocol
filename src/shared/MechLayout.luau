@@ -116,7 +116,8 @@ function MechLayout.spotFor(
 		up = outward(parentSpot, up),
 		back = outward(parentSpot, back),
 	}
-	local joint = MechLayout.snapPoint(build, spots, parent, snap)
+	-- A drone floats off its snap.
+	local joint = add(MechLayout.snapPoint(build, spots, parent, snap), outward(parentSpot, out), part.gap or 0)
 	spot.position = add(joint, outward(spot, pointOn(part, part.mount, 0, part.mountHeight)), -1)
 	return spot
 end

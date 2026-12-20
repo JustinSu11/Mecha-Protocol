@@ -19,6 +19,10 @@ end
 
 -- The best joint counts. Joints never add up, so a stack of them can't shoot backward.
 function Aim.reach(build: BuildRules.Build, index: number): number
+	-- A drone turns freely in the air.
+	if Parts.list[build[index].id].gap then
+		return 180
+	end
 	local reach = Aim.FIXED
 	local at: number? = index
 	while at do

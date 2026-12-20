@@ -124,6 +124,9 @@ function PartInfo.lines(id: string): { string }
 	if part.shield then
 		table.insert(lines, `Soaks up {show(part.shield)} damage for the whole mech`)
 	end
+	if part.gap then
+		table.insert(lines, `Floats {show(part.gap)} studs off the mech and aims all the way around`)
+	end
 	local reach = Aim.joint(id)
 	if reach then
 		table.insert(lines, `Weapons past it aim up to {reach} degrees to the side`)

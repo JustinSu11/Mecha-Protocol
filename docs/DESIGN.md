@@ -428,12 +428,12 @@ The builder is free-form: parts snap together at attachment points, with no body
 | Movement | Moves the mech. Comes ready-made, so there is nothing to assemble | Leg, reverse-joint leg, quadruped leg, roller-skating leg, spider leg, wheel, track, hover pad |
 | Joint | Connects two parts and lets one of them move | Hinge, ball joint, piston |
 | Arm | Sits on the far side of a joint and holds weapons or hits things | Arm, tail |
-| Weapon    | Deals damage on purpose                      | Cannon, blade, fist                 |
+| Weapon    | Deals damage on purpose                      | Cannon, blade, fist, drone          |
 | Utility | Everything else | Thruster, hover stabilizer, shield, power core |
 
 **The three checks**
 
-1. **CPU:** exactly one, and every other part connects back to it. No floating parts.
+1. **CPU:** exactly one, and every other part connects back to it. No loose parts. A [drone](#combat-and-damage) floats beside the mech, but it still belongs to the snap it was put on.
 2. **Movement:** at least one movement part, placed so it can reach the ground. Thrusters and stabilizers only support movement, so they don't count on their own.
 3. **Damage:** at least one weapon part. Ramming alone does not count.
 
@@ -690,6 +690,7 @@ Justin chose the full Robocraft-style roster on 2026-12-19, over a smaller set o
 | Flak | The answer to flyers. Bursts near a mech that is off the ground, weak against one on it | Straight, bursts near airborne mechs | 25 every 0.6 seconds, 60 stud burst, 2,500 studs | Built |
 | Lock-on missiles | Hits fast and flying mechs that are hard to track, after a lock that the target can break | Needs a lock, then flies after the mech | 140 every 4 seconds with a 1.5 second lock, 2,200 studs | Built |
 | Seeker | Low damage that needs little aim, for chasing light mechs | Turns onto the mech without a lock | 30 damage a second, 900 studs | Built |
+| Drone | Floats beside the mech and aims all the way around, so it has no blind spot. Weak and easy to shoot off | Straight, instant | 40 damage a second, 1,000 studs | Built, not playtested |
 | Repair beam | Support in Duo and Trio. Does nothing in Solo | Straight, instant. Heals a squadmate instead of harming | 40 health a second, 600 studs | Built |
 
 **Ability parts**
@@ -709,6 +710,12 @@ Two utility parts do something when the pilot presses the ability key, Q on a ke
 - **A flak shell bursts when it comes within 60 studs of an enemy mech that is off the ground,** so a near miss still hits, and the burst damages every part inside it. A mech is off the ground when its lowest point is more than 25 studs above whatever is under it. That covers flying and a jump on reverse-joint legs, and leaves out a hop on a Spring. A shell that hits anything without bursting deals 30% of its damage, which makes flak the weakest gun against a mech on the ground. This is the one weapon whose damage depends on what the target is doing. The game needs it because nothing else answers flying.
 - **A shot from a missile or a seeker turns onto a mech.** If the aim isn't on a mech already, the shot goes to the enemy mech nearest to the crosshair, as long as it is within a few degrees of it, in reach and in plain sight. A missile turns up to 12 degrees and a seeker 8. Cover between the gun and the mech breaks it, and so does another mech in the way. A shot that is already on a mech goes for the part the player aimed at.
 - **A missile has to lock first.** The trigger stays held for 1.5 seconds before each shot, and everyone sees the launcher charge, like a charging cannon. The lock doesn't need a target yet: what counts is where the crosshair is when the missile leaves. Then it flies at 700 studs a second and chases the mech it locked, turning up to 120 degrees a second. It damages the first thing in its way, so a pilot shakes it off behind cover, with a blink at the last moment, or by running when it is almost out of reach. It flies as far as its range and then goes out. Without a mech to chase, it flies straight. The speed, the turn and that nothing can shoot it down are Claude's choices.
+- **A drone is a weapon that floats beside the mech.** Justin asked for it on 2026-12-20: "weapons that can float around and follow the player's mech ... and shoot where the player aims". He chose a new weapon type with its own gun, over a mount that makes any gun float. Everything else here is Claude's choice, to tune in playtests.
+  - **In the builder** it goes on a snap like any other part and then hangs 14 studs off it, in the hangar too. That space counts toward the size limit. Nothing attaches to a drone.
+  - **In a fight** it stays at that spot beside the mech, drifts up to 2.5 studs around it, and fires with the fire button like every other gun. It turns to the crosshair in every direction without a joint. Like a gun behind a joint, it doesn't fire while its barrel would end inside another part of its own mech.
+  - **It pays for that:** a Junk-Grade drone deals two thirds of a machine gun's damage, reaches 1,000 studs and has 120 health, the least of any weapon.
+  - **A drone can be shot off, and a mech carries as many as its pilot owns.** Justin decided both on 2026-12-20: "Yes it can be shot down, and no special limit". So it is a part like any other: it has its own health, breaks off with the part it was put on, and comes back with a repair.
+  - Not built: a drone that trails behind and catches up when the mech moves. Its model only drifts around a fixed spot.
 - **A repair beam heals squadmates only, for free.** Justin decided this on 2026-12-19. It fires with the fire button, and a hit on a squadmate's mech gives that mech health back at 40 a second, the pace of its own repair: damaged parts first, then parts that broke off. It costs no Scrap, works while both mechs move, and does nothing to enemies or to the mech that carries it. So it has no use in Solo. A mech still repairs itself only by [standing still and spending Scrap](#combat-and-damage). The beam is a utility part and doesn't count as a weapon: a mech needs something else to deal damage. That last rule, and that the beam earns no score, are Claude's choices. While it heals, it is a thick green line that follows both mechs, and the healer reads "Repairing" at the crosshair, or "Rebuilding 45%" while a part that broke off is on its way back. A beam that heals nobody is thin and pale (Claude's choices, until Danny's agent has an effect for it).
 - **A railgun deals 50 damage a second,** about as much as a cannon. What it has over a cannon is its reach and the size of one hit: 300 at once, as much as two and a half cannon shots.
 
@@ -837,7 +844,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 
 **Every type comes in four styles.** A racing wheel is fast and weak, and a hauler wheel is slow and carries more. The 12 parts of a type are no longer the same part getting stronger: each has its own model, its own grade and one of the four styles. Justin approved the roster on 2026-12-18 ("Sounds good"). The numbers, the styles and their names are Claude's choices, to tune in playtests. **All of it is in the code,** stats and passives. The models in four styles come next.
 
-- **Every part has its own name.** Justin's words, 2026-12-18: "names change for each rarity, no parts should have the same name". So the three parts of a style have three names, and all parts are named differently, 408 so far. The check fails if two names match, even if only capitals or spaces differ. Style names such as Racer are labels, and more than one type can use them.
+- **Every part has its own name.** Justin's words, 2026-12-18: "names change for each rarity, no parts should have the same name". So the three parts of a style have three names, and all parts are named differently, 420 so far. The check fails if two names match, even if only capitals or spaces differ. Style names such as Racer are labels, and more than one type can use them.
 - **No style is simply worse.** Each beats the plain one at something. A weapon that fires faster with weaker hits deals a little more damage over time. Plain machine guns deal 60 damage a second up to 1,200 studs, and plain cannons 48 a second up to 2,000 studs in much harder hits.
 - **No style is simply better.** Whatever it gains, it pays for with something else. Parts of one type and grade have the same Power whatever their style. The plain style is the middle.
 - **Every style comes in three grades:** one from grade 1 to 4, one from 5 to 8 and one from 9 to 12. So every style can be earned by playing, and none needs Robux. Every Junk-Grade part is the one the starter kit and the first levels teach.
@@ -923,6 +930,10 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 | Seekers | Wide eye | Turns onto a mech up to 14 degrees off the aim instead of 8 | 15% less damage | Big round lens | Nosy Neighbor (Street), Falconer (Siege), Plague of Locusts (Cataclysm) |
 | Seekers | Swarm | Fires every 0.1 seconds instead of 0.2 | 45% less damage | Honeycomb of small muzzles | Hornet Nest (Riot), Wolfpack (Military), Carrion Swarm (Extinction) |
 | Seekers | Long leash | 40% more range | 10% less damage | Long barrel, antenna | Stray Dog (Salvage), Long Shadow (Colossus), All-Seeing (God) |
+| Drones | Drone | Nothing special | Nothing | Small gun pod under one rotor | Toy Chopper (Junk), War Hawk (Warlord), Familiar (Forbidden) |
+| Drones | Gunship | 35% more damage | 30% less health | Two barrels, stub wings | Ceiling Fan (Salvage), Thunderbird (Colossus), Guardian Angel (God) |
+| Drones | Lookout | 40% more range | 15% less damage | Long barrel under a big lens | Pigeon (Street), Kestrel (Siege), Evil Eye (Cataclysm) |
+| Drones | Buzzer | Fires every 0.1 seconds instead of 0.2, for 20% more damage over time | Each hit is 40% weaker, 20% less health | Ring of small muzzles around the hull | News Chopper (Riot), Wingman (Military), Last Witness (Extinction) |
 | Repair beams | Repair beam | Nothing special | Nothing | Emitter with a coil and a nozzle, no barrel | Duct Tape (Junk), Heart of the Mountain (Colossus), Last Rites (Extinction) |
 | Repair beams | Long beam | 50% more range | Repairs 15% less | Long focusing rod | Extension Cord (Salvage), Lifeline (Warlord), Phoenix Thread (Cataclysm) |
 | Repair beams | Surge | Repairs 30% more | 30% less range | Thick coil, wide nozzle | Body Shop (Street), Blacksmith (Siege), Lazarus (Forbidden) |

@@ -79,7 +79,12 @@ for _ = 1, 2000 do
 			gap = math.max(gap, lowA.x - highB.x, lowB.x - highA.x)
 			gap = math.max(gap, lowA.y - highB.y, lowB.y - highA.y)
 			gap = math.max(gap, lowA.z - highB.z, lowB.z - highA.z)
-			assert(gap < 1e-6, `{random[index].id} floats {gap} studs away from {random[parent].id}`)
+			-- Only a drone floats, and exactly as far as it says.
+			local floats = Parts.list[random[index].id].gap or 0
+			assert(
+				math.abs(gap - floats) < 1e-6 or (floats == 0 and gap < 1e-6),
+				`{random[index].id} floats {gap} studs away from {random[parent].id}`
+			)
 		end
 	end
 end

@@ -2,7 +2,7 @@
 
 Justin's words, 2026-12-19: "no pieces share the same effects otherwise it just looks cheap and like we didn't put thought into it".
 
-So each of the 204 parts of grades 7 to 12 has its own effect here, built from what the part is and what its name says. These are Claude's designs, to change when a better idea comes up while making the part. `tests/effects.luau` fails if a part is missing here or two parts have the same or nearly the same effect.
+So each of the 210 parts of grades 7 to 12 has its own effect here, built from what the part is and what its name says. These are Claude's designs, to change when a better idea comes up while making the part. `tests/effects.luau` fails if a part is missing here or two parts have the same or nearly the same effect.
 
 - **The glow** is part of the model: a mesh of its own, which no other part uses. It always shows, on every copy, also on phones.
 - **The movement** is the part's own `Wake` in `GradeEffects`. Only the best part of each mech shows it.
@@ -195,6 +195,17 @@ So each of the 204 parts of grades 7 to 12 has its own effect here, built from w
 | Carrion Swarm | Rust-red cells of a honeycomb, some of them dark | Dots of red light wander from cell to cell like flies |
 | All-Seeing | One wide-open eye of pale gold on the antenna base, with a square pupil | The pupil widens and narrows and looks around |
 | Fate | A single die of milk-white crystal sunk into the breech, its pips lit violet | The die rolls over inside its socket and always shows the same face |
+
+## Drones
+
+| Part | The glow | The movement |
+| --- | --- | --- |
+| War Hawk | Two hooded amber lamps under a ragged crest of banner cloth | The cloth snaps as if in a dive, and the lamps narrow to slits |
+| Thunderbird | Storm-blue feathers of sheet metal with white veins between them | A vein flashes from wingtip to wingtip, and the feathers ruffle after it |
+| Evil Eye | A blue glass bead with rings of white, pale blue and black at its middle | The rings drift off-center toward whoever is nearest and settle again |
+| Last Witness | A cracked camera lens with a small red recording lamp beside it | The lamp blinks, and a thin strip of film spools out and back in |
+| Guardian Angel | A thin halo of warm gold that hangs above the hull without touching it | The halo tilts slowly, and two faint wings of haze open under it |
+| Familiar | A pair of slit pupils, sickly green, in a hull as black as soot | The pupils blink one after the other, and smoke curls off like a tail |
 
 ## Repair beams
 
@@ -417,6 +428,9 @@ So each of the 204 parts of grades 7 to 12 has its own effect here, built from w
 | Carrion Swarm | Red dots land around the spot and crawl off |
 | All-Seeing | A square pupil opens where it struck, stares for a moment and shuts |
 | Fate | Violet pips appear on the surface in a neat square and wink out |
+| Last Witness | A frame of white corners snaps around the spot like a photograph and burns away |
+| Guardian Angel | A small gold feather drifts down onto the surface and melts into it |
+| Familiar | Green paw prints of smoke walk a few steps from the spot and vanish |
 | Last Rites | A blue-white wick flame stands on the mended part for a breath |
 | Miracle | A drop of lit water runs upward along the seam it closes |
 | Lazarus | Linen-white strips wrap the mended part and sink into it |

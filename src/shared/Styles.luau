@@ -350,6 +350,30 @@ local list: { [string]: Set } = {
 			},
 		},
 	},
+	Drone = {
+		order = "ABCDDCABCDBA",
+		styles = {
+			{ name = "Drone" },
+			{
+				name = "Gunship",
+				gains = "35% more damage",
+				pays = "30% less health",
+				times = { damage = 1.35, health = 0.7 },
+			},
+			{
+				name = "Lookout",
+				gains = "40% more range",
+				pays = "15% less damage",
+				times = { range = 1.4, damage = 0.85 },
+			},
+			{
+				name = "Buzzer",
+				gains = "Fires every 0.1 seconds instead of 0.2, for 20% more damage over time",
+				pays = "Each hit is 40% weaker, 20% less health",
+				times = { cooldown = 0.5, damage = 0.6, health = 0.8 },
+			},
+		},
+	},
 	Seeker = {
 		order = "ADBCCBADBCDA",
 		styles = {

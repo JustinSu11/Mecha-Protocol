@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Barrel = require(Shared:WaitForChild("Barrel"))
+local Drift = require(Shared:WaitForChild("Drift"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local Reload = require(Shared:WaitForChild("Reload"))
 local CameraShake = require(script.Parent:WaitForChild("CameraShake"))
@@ -87,6 +88,12 @@ local function turn(block: BasePart, target: Vector3?, blend: number, lunge: num
 	end
 	-- With nothing to aim at, it rests pointing straight ahead.
 	local goal = if target then Barrel.facing(block, target) else CFrame.identity
+	-- A drone never hangs still in the air.
+	local part = Parts.list[block.Name]
+	if part and part.gap then
+		local index = block:GetAttribute("Index")
+		goal += Vector3.new(Drift.offset(os.clock(), if typeof(index) == "number" then index else 0))
+	end
 	-- Moving a joint costs physics time, so a gun that already points the right way is left alone.
 	if not joint.C0:FuzzyEq(goal, 0.001) then
 		joint.C0 = joint.C0:Lerp(goal, blend)

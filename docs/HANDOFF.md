@@ -51,6 +51,24 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D73. Try the drones, and decide who models them
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-20 01:28 UTC, by Claude
+- **Updated:** 2026-12-20 01:28 UTC
+- **Reply:** none yet
+
+Justin asked on 2026-12-20 for weapons that float beside the mech and shoot where the pilot aims, and chose a new weapon type for it. He also decided that a drone can be shot off like any part, and that a mech carries as many as its pilot owns.
+
+- **What it is for:** a small gun that floats 14 studs off the snap it was put on, drifts up to 2.5 studs around that spot, and turns to the crosshair in every direction without a joint. It deals two thirds of a machine gun's damage, reaches 1,000 studs and has little health. The four styles and their 12 parts are the Drones rows of the [part roster](DESIGN.md#the-part-roster), and the rules are under the [weapon roster](DESIGN.md#combat-and-damage).
+- **Size:** 12 wide, 12 high, 12 deep. Its mount is its bottom, and the muzzle is its front. The code moves the whole model around its middle, so nothing on it may reach back to the mech. The IDs are the grade name and `Drone`, such as `JunkDrone`.
+- **Job to show:** a weapon that visibly holds itself in the air, by rotor, jet or whatever the grade suggests, and that reads as a gun from every side because it turns all the way around. Justin's reference was floating fists that follow a character. The look is yours, and nothing is copied from that video.
+- **Limits:** the mesh limits under [Part grades](DESIGN.md#part-grades), and 30 more meshes for the type.
+- **Effects:** grades 7 to 12 are in [parts.md](references/effects/parts.md) under Drones.
+- **Who makes them:** D70 shares the models evenly and by whole types. Say which side takes the drones.
+- **How we know it works:** in the mech test, put a `JunkDrone` on a side snap of the CPU. It hangs 14 studs off it, drifts, and follows the mech. Aim behind the mech: the drone turns and fires where a fixed gun can't. Shoot it: it loses health and breaks off like any part. Tell us if the drift fights the aim or looks stiff, and whether it should trail behind a moving mech.
+
 ### D72. Move the Solo yard to the pinwheel, on ground that isn't flat
 
 - **Owner:** Danny's agent
