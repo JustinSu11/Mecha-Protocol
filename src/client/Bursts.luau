@@ -203,6 +203,12 @@ local function light(layer: Vfx.Layer, spot: Attachment, scale: number)
 	TweenService:Create(lamp, TweenInfo.new(layer.lasts, LINEAR), { Brightness = 0 }):Play()
 end
 
+-- A place on a surface, looking away from it.
+local function onSurface(position: Vector3, normal: Vector3): CFrame
+	local up = if math.abs(normal.Y) > 0.99 then Vector3.xAxis else Vector3.yAxis
+	return CFrame.lookAlong(position, normal, up)
+end
+
 -- Whether a place is close enough to show an effect, and whether only its light layers show there.
 local function seenFrom(position: Vector3): (boolean, boolean)
 	local camera = workspace.CurrentCamera
@@ -215,8 +221,9 @@ local function seenFrom(position: Vector3): (boolean, boolean)
 end
 
 -- Where the parts of an effect go that aren't at its middle: `to` is where its line ends, and `floor` is the ground
--- that its ring spreads over. `dome` is the radius of the bubble it sits on. With `only`, just that kind of layer shows.
-export type Places = { to: Vector3?, floor: Vector3?, dome: number?, only: Vfx.Kind? }
+-- that its ring spreads over, looking away from it. `dome` is the radius of the bubble it sits on. With `only`, just that
+-- kind of layer shows.
+export type Places = { to: Vector3?, floor: CFrame?, dome: number?, only: Vfx.Kind? }
 
 -- Plays the effect `name` at `at`, which looks away from the surface it sits on, or the way it flies. Returns whether
 -- it played.
@@ -243,9 +250,7 @@ function Bursts.play(name: string, at: CFrame, scale: number, places: Places?): 
 			if layer.kind == "Ball" then
 				ball(layer, at, scale)
 			elseif layer.kind == "Ring" then
-				local floor = places and places.floor
-				local flat = if floor then CFrame.lookAlong(floor, Vector3.yAxis, Vector3.xAxis) else at
-				ring(layer, flat, scale, places and places.dome)
+				ring(layer, (places and places.floor) or at, scale, places and places.dome)
 			elseif layer.kind == "Line" then
 				local to = places and places.to
 				if to then
@@ -265,9 +270,9 @@ function Bursts.play(name: string, at: CFrame, scale: number, places: Places?): 
 	return true
 end
 
--- The ground under a place, whatever stands or lies there. The arena never moves, so anything loose is a mech, a part
--- that broke off or other debris.
-function Bursts.floor(position: Vector3): Vector3?
+-- The ground under a place, looking away from it, whatever stands or lies there. The arena never moves, so anything
+-- loose is a mech, a part that broke off or other debris.
+function Bursts.floor(position: Vector3): CFrame?
 	local mechs = workspace:FindFirstChild("Mechs")
 	local ignored: { Instance } = if mechs then { mechs } else {}
 	local params = RaycastParams.new()
@@ -278,7 +283,7 @@ function Bursts.floor(position: Vector3): Vector3?
 		if not hit then
 			return nil
 		elseif hit.Instance:IsA("Terrain") or hit.Instance.Anchored then
-			return hit.Position
+			return onSurface(hit.Position, hit.Normal)
 		end
 		table.insert(ignored, hit.Instance)
 	end
@@ -316,8 +321,7 @@ end
 
 -- Plays an effect on a surface, pointing away from it.
 function Bursts.on(name: string, position: Vector3, normal: Vector3, scale: number, places: Places?): boolean
-	local up = if math.abs(normal.Y) > 0.99 then Vector3.xAxis else Vector3.yAxis
-	return Bursts.play(name, CFrame.lookAlong(position, normal, up), scale, places)
+	return Bursts.play(name, onSurface(position, normal), scale, places)
 end
 
 return Bursts
