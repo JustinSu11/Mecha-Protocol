@@ -319,7 +319,8 @@ local function isSqueezed(pair: { Side }, gaps: { number }): (number, number)
 	end)
 	return size, spare
 end
-local MOST_SPARE = 1
+-- In studs. The poses tried above only come close to the tightest one.
+local MOST_SPARE = 1.5
 for index = 1, 5, 2 do
 	local pair = { sides[index], sides[index + 1] }
 	local tight, spare = isSqueezed(pair, { 0, 0 })
