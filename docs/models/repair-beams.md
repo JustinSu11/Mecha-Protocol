@@ -17,14 +17,14 @@ None of them has a barrel, so that nobody takes one for a gun:
 
 | Part | Style | What tells it apart | Glow | Triangles | Without `Detail` |
 | --- | --- | --- | --- | --- | --- |
-| Field Medic, `MilitaryRepairBeam` | Pulse | Bottles in a rack on both sides with hoses to the tank, and a rolled stretcher on the roof | A lamp behind bars, under the tank | 13,800 | 9,934 |
-| Blacksmith, `SiegeRepairBeam` | Surge | An anvil on the roof and a hammer on both sides | The fire in the throat of the trumpet and under the coil | 11,524 | 7,028 |
-| Lifeline, `WarlordRepairBeam` | Long beam | A winch on the roof, spikes around the breech and a grappling hook under the rod | The cord, soft green: on the winch and in five turns around the rod | 16,154 | 12,834 |
-| Heart of the Mountain, `ColossusRepairBeam` | Plain | Cliffs of cast blocks in steps, tied with bands | A rough crystal in the fork and smaller ones on the roof, deep rose | 10,588 | 7,998 |
-| Phoenix Thread, `CataclysmRepairBeam` | Long beam | Burnt feathers in a fan behind, with the head of the bird on the roof and three claws below | Nine threads between the rings, and the eyes, ember orange | 13,256 | 11,536 |
-| Last Rites, `ExtinctionRepairBeam` | Plain | A coffin for a breech with a figure on the lid, candles, a closed bud of bone in the fork | The wick of the lantern under the coil, blue-white | 16,218 | 12,946 |
-| Miracle, `GodRepairBeam` | Pulse | Two hands of marble that carry the tank, below a halo | The water in the lower two thirds of the tank, with a drop that rises from it | 18,012 | 14,388 |
-| Lazarus, `ForbiddenRepairBeam` | Surge | Strips of linen around the coil, bone hands that hold the rim from inside, and a tomb with its stone rolled away | The seams of the linen, a dim off-white | 15,312 | 13,414 |
+| Field Medic, `MilitaryRepairBeam` | Pulse | Bottles in a rack on both sides with hoses to the tank, and a rolled stretcher on the roof | A lamp behind bars, under the tank | 13,798 | 9,938 |
+| Blacksmith, `SiegeRepairBeam` | Surge | An anvil on the roof and a hammer on both sides | The fire in the throat of the trumpet and under the coil | 11,528 | 7,028 |
+| Lifeline, `WarlordRepairBeam` | Long beam | A winch on the roof, spikes around the breech and a grappling hook under the rod | The cord, soft green: on the winch and in five turns around the rod | 16,170 | 12,854 |
+| Heart of the Mountain, `ColossusRepairBeam` | Plain | Cliffs of cast blocks in steps, tied with bands | A rough crystal in the fork and smaller ones on the roof, deep rose | 10,588 | 8,000 |
+| Phoenix Thread, `CataclysmRepairBeam` | Long beam | Burnt feathers in a fan behind, with the head of the bird on the roof and three claws below | Nine threads between the rings, and the eyes, ember orange | 13,258 | 11,538 |
+| Last Rites, `ExtinctionRepairBeam` | Plain | A coffin for a breech with a figure on the lid, candles, a closed bud of bone in the fork | The wick of the lantern under the coil, blue-white | 16,244 | 12,952 |
+| Miracle, `GodRepairBeam` | Pulse | Two hands of marble that carry the tank, below a halo | The water in the lower two thirds of the tank, with a drop that rises from it | 18,008 | 14,378 |
+| Lazarus, `ForbiddenRepairBeam` | Surge | Strips of linen around the coil, bone hands that hold the rim from inside, and a tomb with its stone rolled away | The seams of the linen, a dim off-white | 15,302 | 13,406 |
 
 **Where the personal effects go**, in studs from the pivot (right, up, front):
 

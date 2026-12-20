@@ -366,7 +366,8 @@ class Part:
             if channel in self.shared:
                 continue
             tree = near if channel == "Detail" else far
-            gone = [f for f in bm.faces if f.calc_area() <= self.keeps and not self._seen(f, tree, self.rays)]
+            # It looks at the big faces too, so that keeping them doesn't change the random rays of all the others.
+            gone = [f for f in bm.faces if not self._seen(f, tree, self.rays) and f.calc_area() <= self.keeps]
             removed += sum(len(f.verts) - 2 for f in gone)
             bmesh.ops.delete(bm, geom=gone, context="FACES")
         return removed

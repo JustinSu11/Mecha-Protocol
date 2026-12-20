@@ -8,18 +8,18 @@ All twelve, built by Claude from the shared kit for D58 and D70. The scripts are
 
 | Part | Style | What shows it | Glow | Triangles | Without `Detail` |
 |---|---|---|---|---|---|
-| Paint Can, `JunkLauncher` | Launcher | Three paint drums welded together, with dried paint over the rim and more cans in a rack | None | 22,254 | 13,222 |
-| Popcorn Maker, `SalvageLauncher` | Rapid | A revolving cylinder in a frame, and an open kettle on top | None | 16,509 | 10,799 |
-| Party Popper, `StreetLauncher` | Wide burst | A striped cone that opens over the whole block, streamers, and a pull ring at the back | None | 22,914 | 16,394 |
-| Tear Gasser, `RiotLauncher` | Long tube | A slim tube in a slotted jacket, a sight, gas canisters and two filters | A slit behind bars on each side | 17,972 | 9,804 |
-| Grenadier, `MilitaryLauncher` | Long tube | A ladder sight, a finned jacket and a bandolier of round shells | A small light at the back | 23,280 | 16,932 |
-| Powder Keg, `SiegeLauncher` | Wide burst | The tube is a giant keg, and two small kegs ride on it | A small light on each side | 22,968 | 13,012 |
-| Warlord's Welcome, `WarlordLauncher` | Launcher | Banners hang in a wreath around the tube, with horns and a shell rack behind | The banners, crimson | 20,090 | 11,878 |
-| Eruptor, `ColossusLauncher` | Rapid | A heavy cylinder, a crater for a muzzle and two stacks | The flutes of the cylinder, lava orange | 16,837 | 11,025 |
-| Firebloom, `CataclysmLauncher` | Wide burst | Two rows of scorched petals on hinges, and a cracked tank | The spines of the petals and the cracks, hot pink | 19,888 | 13,982 |
-| Ashfall, `ExtinctionLauncher` | Long tube | A neck of plated rings with a beak, and ribs over an ember bed | The embers, orange | 19,699 | 15,157 |
-| Chorus of Suns, `GodLauncher` | Rapid | Five suns in an open cylinder, with organ pipes and wings behind | The suns, gold | 26,464 | 20,714 |
-| Singularity Seed, `ForbiddenLauncher` | Launcher | Slate blades around a red tube, and claws around a black bead | A thin violet halo around the bead | 23,700 | 16,316 |
+| Paint Can, `JunkLauncher` | Launcher | Three paint drums welded together, with dried paint over the rim and more cans in a rack | None | 22,228 | 13,208 |
+| Popcorn Maker, `SalvageLauncher` | Rapid | A revolving cylinder in a frame, and an open kettle on top | None | 16,546 | 10,810 |
+| Party Popper, `StreetLauncher` | Wide burst | A striped cone that opens over the whole block, streamers, and a pull ring at the back | None | 22,914 | 16,404 |
+| Tear Gasser, `RiotLauncher` | Long tube | A slim tube in a slotted jacket, a sight, gas canisters and two filters | A slit behind bars on each side | 17,944 | 9,810 |
+| Grenadier, `MilitaryLauncher` | Long tube | A ladder sight, a finned jacket and a bandolier of round shells | A small light at the back | 23,272 | 16,922 |
+| Powder Keg, `SiegeLauncher` | Wide burst | The tube is a giant keg, and two small kegs ride on it | A small light on each side | 22,954 | 13,004 |
+| Warlord's Welcome, `WarlordLauncher` | Launcher | Banners hang in a wreath around the tube, with horns and a shell rack behind | The banners, crimson | 20,102 | 11,864 |
+| Eruptor, `ColossusLauncher` | Rapid | A heavy cylinder, a crater for a muzzle and two stacks | The flutes of the cylinder, lava orange | 16,829 | 11,015 |
+| Firebloom, `CataclysmLauncher` | Wide burst | Two rows of scorched petals on hinges, and a cracked tank | The spines of the petals and the cracks, hot pink | 19,884 | 13,974 |
+| Ashfall, `ExtinctionLauncher` | Long tube | A neck of plated rings with a beak, and ribs over an ember bed | The embers, orange | 19,720 | 15,158 |
+| Chorus of Suns, `GodLauncher` | Rapid | Five suns in an open cylinder, with organ pipes and wings behind | The suns, gold | 26,472 | 20,714 |
+| Singularity Seed, `ForbiddenLauncher` | Launcher | Slate blades around a red tube, and claws around a black bead | A thin violet halo around the bead | 23,684 | 16,318 |
 
 ![All twelve from the front right](launchers-quarter.jpg)
 
