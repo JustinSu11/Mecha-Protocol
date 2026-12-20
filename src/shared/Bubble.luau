@@ -43,6 +43,18 @@ function Bubble.shows(soaked: number?): (boolean, boolean)
 	return soaked > 0, soaked < 0.999
 end
 
+-- The share of a missile's damage that a shield takes, as a device guesses it when the missile gets there. The server
+-- only sends a missile when it leaves. `left` is what the shield has on this device, and `broke` says whether it broke
+-- a moment ago, which is likely what this missile did.
+function Bubble.guess(left: number?, damage: number, broke: boolean): number?
+	if broke then
+		return 0.5
+	elseif not left or damage <= 0 then
+		return nil
+	end
+	return math.clamp(left / damage, 0, 1)
+end
+
 -- A flat ring that spreads over a bubble of this radius: how wide it may be at most, and how far above the middle of
 -- the bubble its plane is while the ring has the radius `ring`. The plane slides inward as the ring grows, so that the
 -- ring's edge stays on the bubble.

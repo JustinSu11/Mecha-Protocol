@@ -132,7 +132,8 @@ end
 -- middle of that block. `turns` is whether its model turns and can stick out past that face.
 type Wall = { axis: number, side: number, far: number, turns: boolean }
 -- The parts next to each drone, and when they were last looked up. Parts break off and come back.
-local walls: { [BasePart]: { at: number, list: { Wall }, size: number } } = {}
+-- `was` is the size before the last change, which a model that grows back starts from.
+local walls: { [BasePart]: { at: number, list: { Wall }, size: number, was: number } } = {}
 setmetatable(walls, { __mode = "k" })
 local LOOK_EVERY = 1
 -- The room that is left to a part, in studs.
@@ -168,10 +169,10 @@ local function sizeBetween(list: { Wall }): number
 end
 
 -- All blocks of a mech are turned by quarter turns, so one flat face always separates two of them.
-local function wallsOf(block: BasePart, clock: number): ({ Wall }, number)
+local function wallsOf(block: BasePart, clock: number): ({ Wall }, number, number)
 	local known = walls[block]
 	if known and math.abs(clock - known.at) < LOOK_EVERY then
-		return known.list, known.size
+		return known.list, known.size, known.was
 	end
 	local list: { Wall } = {}
 	local mech = block.Parent
@@ -204,8 +205,9 @@ local function wallsOf(block: BasePart, clock: number): ({ Wall }, number)
 		table.insert(list, best)
 	end
 	local size = sizeBetween(list)
-	walls[block] = { at = clock, list = list, size = size }
-	return list, size
+	local was = if not known then size elseif known.size ~= size then known.size else known.was
+	walls[block] = { at = clock, list = list, size = size, was = was }
+	return list, size, was
 end
 
 -- How big the model of a drone is at `clock` seconds, as a share of its full size. It is smaller while it is squeezed
@@ -213,6 +215,14 @@ end
 function Barrel.size(block: BasePart, clock: number): number
 	local _, size = wallsOf(block, clock)
 	return size
+end
+
+-- Seconds a drone's model takes to grow from nothing to its full size. It shrinks at once, so it never touches a part.
+local GROWS_IN = 1.5
+
+-- The size a drone's model shows after `seconds`, from `shown` toward `size`, both shares of its full size.
+function Barrel.grow(shown: number, size: number, seconds: number): number
+	return if size <= shown then size else math.min(size, shown + seconds / GROWS_IN)
 end
 
 -- How far the model of a drone may be from the middle of its block along each axis, while it is turned like `facing`.
@@ -224,13 +234,25 @@ local function limits(block: BasePart, clock: number, facing: CFrame): ({ number
 	local wideLows, wideHighs = table.clone(lows), table.clone(highs)
 	-- How far the closest mortar is on each side.
 	local behind, ahead = table.clone(highs), table.clone(highs)
-	local list, size = wallsOf(block, clock)
+	local list, size, was = wallsOf(block, clock)
+	-- A model that is still growing back, such as after a mortar beside it broke off, is smaller than `size` for a moment.
+	local skin = block:FindFirstChild("Skin")
+	local mark = skin and skin:GetAttribute("Shrunk")
+	local shown = if typeof(mark) == "number" then math.min(mark, size) else size
 	for _, wall in list do
 		local axis = wall.axis
 		local reach = Drift.reach(upright[axis] * wall.side)
 		local room = wall.far - CLEAR - reach * size
 		-- A smaller drone doesn't get to drift closer to a mortar, or its armor would reach it again.
 		local wide = if wall.turns then wall.far - CLEAR - MORTAR_TURNS - reach else room
+		if wall.turns and shown < size and was < size then
+			-- While it grows, it may stay where it was clear at its smaller size, and leans away step by step until it
+			-- keeps the distance of its new size.
+			local grown = math.clamp((shown - was) / (size - was), 0, 1)
+			local small = wall.far - CLEAR - MORTAR_SQUEEZE - reach * shown
+			local gap = math.max(0, wall.far - CLEAR - MORTAR_SQUEEZE - reach * size - wide)
+			wide = math.max(wide, small - gap * grown)
+		end
 		if wall.turns then
 			local mortars = if wall.side > 0 then ahead else behind
 			mortars[axis] = math.min(mortars[axis], wall.far)
