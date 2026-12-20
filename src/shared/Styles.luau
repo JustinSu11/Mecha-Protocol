@@ -52,7 +52,7 @@ local list: { [string]: Set } = {
 				pays = "15% slower",
 				times = { carry = 1.3, speed = 0.85 },
 			},
-			{ name = "Digger", pays = "10% slower", passive = "Dig in", times = { speed = 0.9 } },
+			{ name = "Digger", pays = "10% slower", passive = "Dig in", times = { carry = 0.9 } },
 		},
 	},
 	ReverseLeg = {
