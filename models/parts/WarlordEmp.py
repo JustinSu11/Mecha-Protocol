@@ -22,6 +22,9 @@ def build():
         for k, (z, high, r) in enumerate(((-2.85, 1.3, 3.05), (-0.1, 1.25, 2.85), (2.5, 1.2, 2.6))):
             w0, w1 = (r + 0.35) * 0.53, (r + 0.15) * 0.53
             at = wall(a, r - 0.1, z)
+            # Two sides stay open between the seams, so the windings of the tower show.
+            if i in (1, 4):
+                continue
             p.slab("Primary", at, [(-w0, -high), (w0, -high), (w1, high), (-w1, high)], 0.95, 0.32, both=True)
             # Quilting: a button in the middle and two creases.
             p.turned("Accent", at @ Vector((0, 0, 0.8)), at @ Vector((0, 0, 1.15)), [(0, 0.3), (0.5, 0.3), (1, 0.16)], 10)

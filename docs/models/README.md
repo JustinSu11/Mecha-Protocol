@@ -64,6 +64,6 @@ Judging your own work is hard, so do it as a separate step after the model is fi
 | 2026-12-20 | [Eight shields](shields.md) | 1 | Passed. A stronger door or fewer bars would help Microwave, which reads as a radio |
 | 2026-12-20 | [Eight seekers](seekers.md) | 1 | Passed. Danny's agent rebuilds its first four to match |
 | 2026-12-20 | [Eight repair beams](repair-beams.md) | 1 | Six passed. No to 1 on Field Medic and Miracle: the open nozzle looked like a gun |
-| 2026-12-20 | [Eight blinks](blinks.md) | 1 | Waiting for Danny's agent |
-| 2026-12-20 | [Eight EMPs](emps.md) | 1 | Waiting for Danny's agent |
-| 2026-12-20 | Field Medic and Miracle | 2 | Waiting for Danny's agent |
+| 2026-12-20 | [Eight blinks](blinks.md) | 1 | Passed, with small fixes that are in |
+| 2026-12-20 | [Eight EMPs](emps.md) | 1 | Passed, with small fixes that are in |
+| 2026-12-20 | Field Medic and Miracle | 2 | Passed |

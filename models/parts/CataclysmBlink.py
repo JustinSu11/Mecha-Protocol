@@ -28,7 +28,9 @@ def build():
         sink = p.random.uniform(0.2, 0.9)
         under = [(-1.3, -4.8), (1.3, -4.8), (1.2, high - 0.6), (tooth, (low + high) / 2 + sink), (-1.2, low - 0.6)]
         over = [(-1.2, low + 2.0), (-tooth, (low + high) / 2 + 1.4 - sink * 0.6), (1.2, high + 2.0), (1.25, 5.0), (-1.25, 5.0)]
-        p.slab("Primary", wall(a, 4.75 + 0.2 * (i % 2)), under, 0.75, 0.18, both=True)
+        # Six of the lower plates are gone, so the windings of the stack show.
+        if i not in (0, 3, 6, 7, 10, 13):
+            p.slab("Primary", wall(a, 4.75 + 0.2 * (i % 2)), under, 0.75, 0.18, both=True)
         p.slab("Primary", wall(a, 4.75 + 0.2 * ((i + 1) % 2)), over, 0.75, 0.18, both=True)
     # Claws that hold the halves together across the rift.
     for i in range(4):
