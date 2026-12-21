@@ -44,6 +44,7 @@ function MechAssembly.setStats(mech: Model, stats: MechStats.Stats)
 	mech:SetAttribute("SkateHold", if skate then skate.hold else 0)
 	mech:SetAttribute("SkateClimb", if skate then skate.climb else 0)
 	mech:SetAttribute("Height", stats.height)
+	mech:SetAttribute("HoverGap", stats.hoverGap)
 	mech:SetAttribute("FeetLow", toVector(stats.feetLow))
 	mech:SetAttribute("FeetHigh", toVector(stats.feetHigh))
 end
