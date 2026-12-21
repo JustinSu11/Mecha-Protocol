@@ -49,7 +49,7 @@ local SIDE_SHARE, SHOP_SIDE_SHARE = 0.42, 0.6
 -- Room in the shop's heading for its name, and at the right for the Scrap and the close button.
 local SHOP_NAME, SHOP_RIGHT = 74, 212
 -- How see-through the dark layer between the hangar and the shop's cards is.
-local SHOP_FADE = 0.55
+local SHOP_FADE = 0.75
 -- The room inside the shop's list and around the panel of a page.
 local SHOP_INSET, PAGE_GAP = 14, 10
 

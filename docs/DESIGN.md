@@ -227,12 +227,13 @@ The HUD is one plate at the top. The first line is the heading, with what is hap
 
 | Piece | Look |
 | --- | --- |
-| Windows | Dark panels, 84% solid, with thin grey lines and almost square corners. The name is orange, over a thin orange line |
+| Windows | Slate blue panels, 88% solid, with thin lighter lines and almost square corners. The name is orange, over a thin orange line |
 | Buying | Green, and nothing else is green except bars and texts that mean "good", so the buy button always stands out |
 | The main action that costs nothing | Orange with black text, such as Save, Fuse, Claim and Collect |
 | Leaving, sales and what you can't afford | Red |
 | Picked tabs, chips and rows | Orange |
-| Every other button | Dark grey with a darker bottom edge |
+| Every other button | Lighter slate with a darker bottom edge |
+| Brightness | Never near-black. Justin found the first version too dark on 2026-12-21. A frame should be at least as bright on average as [Robocraft's Robot Shop](https://steamcommunity.com/app/301520), about 30 of 100, with almost nothing below 12. The numbers are Claude's |
 | Scrap | Gold, wherever a price or a balance shows |
 | Parts | A strip in the grade's color with its name in black, over a picture tinted in that color |
 | Text | Oswald in capitals for headings and buttons, Titillium Web for the rest. Roblox ships both |
@@ -250,7 +251,7 @@ The HUD is one plate at the top. The first line is the heading, with what is hap
 
 | Principle | What the shop does |
 | --- | --- |
-| One color draws the eye | The buy button is the only bright green thing. Everything else is dark |
+| One color draws the eye | The buy button is the only bright green thing on a slate blue screen |
 | Colors carry meaning | Green buys, red means you can't or the clock is running, gold is Scrap. A price you can't afford turns red |
 | Rarity is visible | Every grade has its own strip and picture color. The color gets stronger with the grade, 7 to 9 also get an edge in it, and 10 to 12 a moving shine |
 | Every card moves | Justin asked on 2026-12-21 for every shop item to move. The light behind the model swells and shrinks, weapons lie on a diagonal and fill the picture, and the top grades shine. The turning rays and sparkles of the bright look are gone, because the approved frames don't have them (Claude's reading) |

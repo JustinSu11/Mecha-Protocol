@@ -99,7 +99,9 @@ local function make(): Screen
 		name.TextXAlignment = Enum.TextXAlignment.Center
 		name.TextWrapped = false
 		name.TextTruncate = Enum.TextTruncate.AtEnd
-		Ui.outline(name)
+		-- The hangar behind it is bright, so the name gets a plate.
+		name.BackgroundColor3 = Ui.colors.steel
+		name.BackgroundTransparency = Ui.PANEL_FADE
 		pads[at] = { frame = frame, view = view, name = name }
 	end
 

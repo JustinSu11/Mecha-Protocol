@@ -307,3 +307,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-21
 - **Check:** `tests/pilotTagText.luau`
 - **Repeats:** 0
+
+### L33. A screen is never near-black
+
+- **Meant:** The shop and the garage looked too dark. Grimdark is for the world and the models. Screens follow the brightness of Robocraft's and the top Roblox games' shops.
+- **Sure:** yes
+- **Do:** Take panel colors from `ShopUi.colors`, and compare the average brightness of a new frame with the reference pictures before showing it.
+- **From:** Justin, 2026-12-21
+- **Check:** by eye: the frame next to its references
+- **Repeats:** 0
