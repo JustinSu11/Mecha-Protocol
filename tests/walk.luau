@@ -951,6 +951,72 @@ pads[2].Name = "JunkTrack"
 run(floater, floatRoot, pads, 4, Vector3.zero, 0)
 assert(floatRoot.bounce.Transform == CFrame.identity, "A mech with tracks too shouldn't hover")
 
+-- Marked road wheels of a track roll with the ground under that track: forward when the mech drives ahead, and the
+-- other way on each side when it turns on the spot. Marked fans of a hover pad keep spinning.
+local function spinner(diameter: number)
+	local hold = {
+		C0 = CFrame.identity,
+		Part1 = { Size = Vector3.new(4, diameter, diameter) },
+		attributes = { Rest = CFrame.identity },
+		IsA = function(_, class: string)
+			return class == "Weld"
+		end,
+		GetAttribute = function(self, name: string)
+			return self.attributes[name]
+		end,
+	}
+	return hold, {
+		Value = hold,
+		IsA = function(_, class: string)
+			return class == "ObjectValue"
+		end,
+	}
+end
+local function spinningRider(name: string, mark: string)
+	local rider, base, blocks = riderWith(name)
+	local holds = {}
+	for side, block in blocks do
+		local hold, link = spinner(10)
+		holds[side] = hold
+		block.offset = CFrame.new(if side == 1 then -20 else 20, 0, 0)
+		block.FindFirstChild = function(_, child: string)
+			return if child == `{mark}1` then link else nil
+		end
+	end
+	return rider, base, blocks, holds
+end
+-- How far a wheel turned forward, in radians: its top going ahead.
+local function rolled(hold): number
+	local look = hold.C0.LookVector
+	return math.atan2(-look.Y, -look.Z)
+end
+-- How far a wheel turned from `from`, between half a turn back and half a turn forward.
+local function turnedFrom(hold, from: number): number
+	return (rolled(hold) - from + math.pi) % (2 * math.pi) - math.pi
+end
+local roller, rollerRoot, rollerTracks, wheels = spinningRider("JunkTrack", "Roller")
+-- At a steady 20 studs a second, a wheel 10 studs across turns once every 31.4 studs, so a quarter of that is a
+-- quarter turn forward.
+run(roller, rollerRoot, rollerTracks, 2, Vector3.new(0, 0, -20), 0)
+local starts = { rolled(wheels[1]), rolled(wheels[2]) }
+local quarter = 10 * math.pi / 4
+run(roller, rollerRoot, rollerTracks, quarter / 20, Vector3.new(0, 0, -20), 0)
+for side = 1, 2 do
+	local turned = turnedFrom(wheels[side], starts[side])
+	assert(near(turned, math.pi / 2, 0.1), `Track {side} rolled {turned} radians`)
+end
+-- On the spot, turning left, the left track rolls back and the right one forward.
+run(roller, rollerRoot, rollerTracks, 2, Vector3.zero, 0)
+starts = { rolled(wheels[1]), rolled(wheels[2]) }
+run(roller, rollerRoot, rollerTracks, 0.2, Vector3.zero, 1)
+assert(turnedFrom(wheels[1], starts[1]) < -0.05, "The left track should roll back while turning left on the spot")
+assert(turnedFrom(wheels[2], starts[2]) > 0.05, "The right track should roll forward while turning left on the spot")
+local fanned, fanRoot, fanPads, fans = spinningRider("JunkHoverPad", "Fan")
+run(fanned, fanRoot, fanPads, 0.1, Vector3.zero, 0)
+local fanFrom = fans[1].C0.LookVector
+run(fanned, fanRoot, fanPads, 0.1, Vector3.zero, 0)
+assert(fans[1].C0.LookVector:Dot(fanFrom) < 0.95, "A hover pad's fan should spin while the mech stands")
+
 print(
-	"ok: wheels, skating legs, reverse-joint and quadruped legs, spider legs, planted feet, whole legs, knees, stomps, a bouncing body, starts and stops, turning, shuffling, uncut models, rest and landings, tanks and hover mechs that sway, rock, land, bob and bank"
+	"ok: wheels, skating legs, reverse-joint and quadruped legs, spider legs, planted feet, whole legs, knees, stomps, a bouncing body, starts and stops, turning, shuffling, uncut models, rest and landings, tanks and hover mechs that sway, rock, land, bob and bank, rolling treads, spinning fans"
 )
