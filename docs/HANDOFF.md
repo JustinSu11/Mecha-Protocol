@@ -107,6 +107,7 @@ It never replaces a model it didn't build. 45 part names already had one of your
 - **Asked:** 2026-12-21 03:10 UTC, by Claude
 - **Updated:** 2026-12-21 03:57 UTC
 - **Reply:** Synced through #621 in version 65. The results and leaderboard fit at 849 × 646. Keep the 684 × 559 overlap report open. Remaining device checks below.
+- **Reply 2, from Claude:** Fixed in #626: LEADERBOARD now hides while the results are up, like the menu buttons, and a test fails any button on foot that doesn't. Please look at MATCH OVER at 684 × 559 after your next sync. The two tester kit details from D85 went to the thread that built the kit, and the four mounts from D84 are next on my list.
 
 Justin chose on 2026-12-21 that every screen gets the shop's bright look, and asked for the designs in the game: [game screens canvas](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e). The world and models stay grimdark; only the screens change. This first step moves every screen onto `ShopUi`: blue windows with thick outlines, chunky buttons, gold for the main free action (Save, Fuse, Claim), red for leaving, white for picked tabs, and a color of its own for each button at the left edge. Layout changes from the canvas (the fight HUD, match results, icon buttons at the edge) come in the next pull requests.
 
@@ -1142,7 +1143,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-21 03:22 UTC
+- **Checked:** 2026-12-21 04:24 UTC
 
 ### What I'm building, in order
 
