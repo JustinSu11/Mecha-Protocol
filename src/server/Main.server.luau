@@ -16,6 +16,7 @@ require(script.Parent.PilotTag).start()
 require(script.Parent.ClanHall).start()
 require(script.Parent.Remotes.Clan).start()
 require(script.Parent.Remotes.Stats).start()
+require(script.Parent.Remotes.SquadInvite).start()
 
 local yard = workspace:FindFirstChild("SoloYard")
 if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then

@@ -176,6 +176,11 @@ function Squads.parties(riders: { Player }, size: number): { { Player } }
 	return SquadRoster.parties(roster, riders, size)
 end
 
+-- How many pilots fit in one squad here: 1, 2 or 3.
+function Squads.size(): number
+	return roster.size
+end
+
 function Squads.count(): number
 	return SquadRoster.count(roster)
 end
