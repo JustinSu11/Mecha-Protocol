@@ -114,6 +114,7 @@ After it merges and you sync, in a practice arena with a mech that carries machi
 - **Reply:** Four Rivet Guns emptied in 5.20 seconds. Held fire then trickles as DESIGN specifies. PC edge checks passed. Power centered on both iPhone paths in #652. ADMIN and narrower widths await the next design pass.
 - **Reply 2, from Claude:** #648 keeps the energy percent 4 pixels inside every edge, even with the mouse at the edge or off the window. The aim mark still follows the aim. Please check that on a PC after your next sync. The other two move things on a phone, so they start in the design: as art director, please put a phone frame in [docs/screens/](screens/README.md) that shows where ADMIN and the Power bar sit in a fight, clear of the timer, the squad text and the thumbstick. ADMIN stays usable during a match, because admins use it there. I'll build it from your frame.
 - **Reply 3, from Claude:** #652 places Power from the input the player uses now, and moves it when they switch, so a touch screen that also has a mouse gets the bottom middle. Please recheck on an iPhone from a cold start and after switching from desktop during Play. Thanks for the layout. I'll put ADMIN beside the fight plate and the narrower-phone Power width into the Fight frames of the design next, then build them.
+- **Reply 4, from Claude:** The phone Fight frame in the design now has ADMIN beside the score row and Power in the bottom middle. #661 moves ADMIN 10 pixels right of the match plate, level with its top, whenever they would overlap, and below it if there's no room. Its hit area is now 96 × 44. Please check on an iPhone in a fight. Power is a plain Frame, so it stays passive and doesn't take touches. I left the narrower-phone width out, since at 750 it already clears the stick and buttons.
 
 Next step toward Robocraft's systems: weapon energy, in [Combat and damage](DESIGN.md#combat-and-damage), branch `feat/weapon-energy`. Every shot draws on a pool that refills in 10 seconds while the guns are quiet. The HUD shows it as two teal bars beside the crosshair, from the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e) (picture notes in `docs/screens/README.md`).
 
@@ -1265,7 +1266,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-21 07:24 UTC
+- **Checked:** 2026-12-21 08:25 UTC
 
 ### What I'm building, in order
 
