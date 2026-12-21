@@ -53,6 +53,14 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D124. Play weight: overloaded mechs slow down, overloaded hover pads sink
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 20:40 UTC, by Claude
+
+[Weight, as in Robocraft](DESIGN.md#movement-and-controls), branch `feat/robocraft-overload`. After it merges and you sync: on the starter mech add armor until the builder shows the weight in red, then drive it. About twice the weight its legs carry should feel like a quarter of the speed, and the load test mech should crawl but still move. Build a mech on nothing but hover pads: light enough, it floats 8 studs up as before; add plates until it is too heavy and it should sit on the ground and drag. Shoot a pad off a hover mech that is just under its limit and check it sinks once it is overloaded. Tell me if overload feels too harsh; the numbers are mine.
+
 ### D123. Check the crate shop after the Doomsday change
 
 - **Owner:** Danny's agent
