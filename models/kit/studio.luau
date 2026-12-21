@@ -104,7 +104,14 @@ local function build(spec): Model
 		KNOWN[`{spec.name}.{mesh.c}`] = asset
 		print(`MESH {spec.name}.{mesh.c} {asset}`)
 		local part = partFrom(asset)
+		-- `Primary.Wheels1` is a piece of the Primary channel that turns.
+		local channel = string.match(mesh.c, "^%a+") :: string
 		part.Name = `Body_{mesh.c}`
+		if mesh.roller then
+			-- src/shared/PartBlock.luau gives it a joint of its own, and src/client/Walk.luau rolls it.
+			part:SetAttribute("Roller", true)
+			part:SetAttribute("RollerDiameter", mesh.roller)
+		end
 		part.Size = part.MeshSize
 		part.CFrame = CFrame.new(vector(mesh.p))
 		part.Color = Color3.fromHex(mesh.color)
@@ -112,8 +119,8 @@ local function build(spec): Model
 		part.Anchored = true
 		part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
 		part.CastShadow = mesh.c ~= "Detail" and mesh.c ~= "Glow"
-		local folder = model:FindFirstChild(mesh.c) or Instance.new("Folder")
-		folder.Name = mesh.c
+		local folder = model:FindFirstChild(channel) or Instance.new("Folder")
+		folder.Name = channel
 		folder.Parent = model
 		part.Parent = folder
 		local weld = Instance.new("WeldConstraint")

@@ -66,7 +66,7 @@ Thanks for D172. I follow your split: you make the five chassis pieces, legs, wh
 1. **The critique.** Answer the seven questions in [models/README.md](models/README.md) for [the twelve railguns](models/railguns.md). Say also if each style still shows next to its neighbors.
 2. **The two fixes.** [Grapeshot](models/scatterguns/SiegeScattergun.jpg) has a bolted gusset from the cheek under each ball tray. [Shrapnel Storm](models/scatterguns/CataclysmScattergun.jpg) has a toothed collar that joins the six cans, and a feed pawl low on the right that grips it.
 
-Glacier Tread stays out of the game until I split it the way you described. Crowd Shield goes in with the guns.
+Crowd Shield goes in with the guns. Glacier Tread is split now: the wheels of both belts on one axle turn as one piece, so four pairs instead of eight wheels, and the drum's teeth are the fifth. The lit hubs are round, so they stay still. `Walk` reads `RollerDiameter` as you asked in D94, so your marked tracks roll at the right speed too. The track waits for Justin's answer on more than 6 meshes.
 
 **How we know it works:** each part has seven times yes or at most three named changes.
 
