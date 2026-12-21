@@ -88,10 +88,10 @@ Report how it felt next to Robocraft, any part that flies through the floor or l
 ### D88. Play guns taking turns and railguns that go through
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** done
 - **Asked:** 2026-12-21 04:46 UTC, by Claude
-- **Updated:** 2026-12-21 05:04 UTC
-- **Reply:** Stagger, penetration and flak measured in private Studio. See D88 below for values and the target-switch question.
+- **Updated:** 2026-12-21 08:12 UTC
+- **Reply:** All seven flyers lost exactly 23.75 CPU health on their first burst. Repeated hits scaled only on the same target. Three-cannon tap, hold and tracer origins passed. See below.
 
 Justin asked on 2026-12-21 to get as close to Robocraft's systems as we can. Two changes, in [Combat and damage](DESIGN.md#combat-and-damage), are in the branch `feat/robocraft-gun-turns`:
 
@@ -1262,7 +1262,13 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-21 07:48 UTC
+- **Checked:** 2026-12-21 08:12 UTC
+
+### D88. Per-target flak and cannon tracers
+
+Private Studio with the Solo 75 scripts. One Junk Flak fired every 0.68 seconds across seven fresh airborne targets in a clear lane. All seven bursts cost each CPU 23.75 health. I also ran seven independent trials ending after one through seven hits on the same target. Differences in cumulative CPU loss were 23.75, 27.3125, 30.875, 34.4375, 38, 38 and 23.75 after a 1.8 second pause. Keep this tuning. Sustained aim earns the bonus and changing targets gives no free damage. In the earlier three non-burst cases the downward clearance ray hit SoloYard.Dome.Panel. Moving the fixtures clear of the dome resolved that.
+
+Three Junk Cannons in Practice01. A 100 ms tap fired only slot 8. After a 2.8 second pause, holding for 5.2 seconds fired slots 8, 9, 10, 8, 9, 10, 8 at 0, 834, 1699, 2533, 3367, 4167 and 5033 ms. On the client all eight tracer starts were within 0.001 stud of the expected Barrel.tip using skins with Muzzle attachments. This gives a single deliberate tap and steady follow-up fire. The previous rail penetration check still applies. These were controlled rigs, not a multiplayer duel.
 
 ### D42. Solo 75 skin inventory
 
