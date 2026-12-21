@@ -1,0 +1,40 @@
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local roblox = require("@lune/roblox")
+
+local environment = setmetatable({ Color3 = roblox.Color3 }, { __index = getfenv() })
+local IndoorLight = luau.load(fs.readFile("src/shared/IndoorLight.luau"), { environment = environment })()
+local Vector3 = roblox.Vector3
+
+-- The skies and their order from bright to dark are the ones DESIGN.md lists under Skies.
+local last
+for _, sky in { "Clear", "Cloudy", "Rust sunset", "Floodlit night" } do
+	local stops = IndoorLight.stops(sky)
+	assert(stops ~= 0, `{sky} has no brightness for the hangar`)
+	assert(not last or stops > last, `{sky} is darker than the sky before it, so the hangar needs more light`)
+	last = stops
+end
+assert(IndoorLight.stops("Toxic pall") > IndoorLight.stops("Clear"), "Toxic pall is darker than a clear sky")
+assert(IndoorLight.stops("ToxicPall") == IndoorLight.stops("Toxic pall"), "Spacing in the name doesn't matter")
+assert(IndoorLight.stops("Murim mist") == 0, "A sky nobody measured leaves the light alone")
+
+-- The Solo arena spans 6,400 studs between opposite walls, and the docks stand behind the wall.
+assert(not IndoorLight.isInside(Vector3.new(0, 60, 0), 3200), "The middle of the arena is outside")
+assert(not IndoorLight.isInside(Vector3.new(3100, 60, 0), 3200), "A mech just past its airlock is outside")
+assert(IndoorLight.isInside(Vector3.new(3500, 6, 0), 3200), "A pilot at a dock is inside")
+assert(IndoorLight.isInside(Vector3.new(0, 100, -3500), 3200), "A mech at a dock is inside")
+assert(not IndoorLight.isInside(Vector3.new(3500, 600, 0), 3200), "High above the roof is outside")
+
+-- Walking out through an airlock fades the light. It never jumps, and it always arrives.
+local blend = 1
+for _ = 1, 6 do
+	local after = IndoorLight.step(blend, false, 1 / 60)
+	assert(after < blend and blend - after < 0.1, "The light fades without a jump")
+	blend = after
+end
+for _ = 1, 60 do
+	blend = IndoorLight.step(blend, false, 1 / 60)
+end
+assert(blend == 0, "Outside, the sky's own light is back")
+assert(IndoorLight.step(0.99, true, 1) == 1, "A slow frame doesn't overshoot")
+print("ok: the hangar keeps its light on every sky")
