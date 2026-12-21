@@ -5,11 +5,13 @@ local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 local List = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Emotes"))
 local EmoteFigure = require(script.Parent:WaitForChild("EmoteFigure"))
 local EmoteScreen = require(script.Parent:WaitForChild("EmoteScreen"))
 local SquadSigns = require(script.Parent:WaitForChild("SquadSigns"))
 local StatsLink = require(script.Parent:WaitForChild("StatsLink"))
+local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
 local Track = require(script.Parent:WaitForChild("Track"))
 local Wheel = require(script.Parent:WaitForChild("Wheel"))
 
@@ -115,6 +117,13 @@ function Emotes.start()
 	end
 
 	local bound = false
+	-- Roblox only makes the button if there is a touch screen at that moment.
+	UserInputService:GetPropertyChangedSignal("TouchEnabled"):Connect(function()
+		if bound then
+			bound = false
+			ContextActionService:UnbindAction(ACTION)
+		end
+	end)
 	RunService.Heartbeat:Connect(function()
 		-- On foot in the hangar with no window open.
 		local isFree = StatsLink.canOpen
@@ -122,6 +131,7 @@ function Emotes.start()
 			bound = true
 			ContextActionService:BindAction(ACTION, onPress, true, KEY, PAD)
 			ContextActionService:SetTitle(ACTION, "Emote")
+			TouchButtons.arrange()
 		elseif bound and not isFree then
 			bound = false
 			ContextActionService:UnbindAction(ACTION)

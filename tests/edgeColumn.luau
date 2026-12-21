@@ -45,4 +45,12 @@ assert(EdgeColumn.hasLevel(1280, 720) and EdgeColumn.topRight(1280, 720) == 50)
 for _, screen in { { 844, 390 }, { 390, 844 }, { 768, 1024 }, { 1024, 500 } } do
 	assert(not EdgeColumn.hasLevel(screen[1], screen[2]) and EdgeColumn.topRight(screen[1], screen[2]) == 10)
 end
+-- The clock never touches STATS, which starts 280 from the right edge, and never leaves the screen. A playtest found
+-- STATS over the clock at 684 wide (HANDOFF D146). The plate is about 270 wide, and 175 on a phone.
+for width = 500, 2000 do
+	local plate = if width < 600 then 175 else 270
+	local middle = EdgeColumn.clock(width, plate)
+	assert(middle + plate / 2 < width - 280 and middle - plate / 2 >= 0, `The clock on a screen {width} wide`)
+end
+assert(EdgeColumn.clock(1280, 270) == 640 and EdgeColumn.clock(390, 175) == 195)
 print("ok: the buttons at the edges fit on every screen")

@@ -1,13 +1,14 @@
 --!strict
 -- The green buy button Justin approved on 2026-12-21: a thick glossy plate with the price as its biggest text, which
 -- drops onto its lower edge when pressed. It covers a plain button, so a screen still only sets the button's Text.
--- The design slants it. Roblox can't slant a plate without an image, so it is straight until one is uploaded.
+-- Roblox can't slant a frame, so the plate is a white image that Danny's agent made, tinted for each layer.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BuyText = require(Shared:WaitForChild("BuyText"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
+local UiImages = require(script.Parent:WaitForChild("UiImages"))
 
 local BuyButton = {}
 
@@ -25,10 +26,14 @@ local GREY = ColorSequence.new(Color3.fromHex("#5a6c80"), Color3.fromHex("#46586
 BuyButton.RIM = Color3.fromHex("#072a0c")
 local LIP_COLOR = Color3.fromHex("#0a5216")
 local GREY_RIM, GREY_LIP = Color3.fromHex("#17212d"), Color3.fromHex("#263444")
+-- The thin light line inside the rim.
+local LINE, GREY_LINE = Color3.fromHex("#c4f59a"), Color3.fromHex("#8394a6")
+-- The image of the plate: how tall it is, and its middle, which stretches. Its slanted ends keep their shape.
+local IMAGE_TALL, IMAGE_MIDDLE = 128, Rect.new(16, 0, 240, 128)
 local SHORT = Color3.fromHex("#ff7a7d")
 local FONT = Font.new(Font.fromEnum(Enum.Font.TitilliumWeb).Family, Enum.FontWeight.Heavy)
--- How far it drops when pressed, and the roundness of its corners, in pixels.
-local LIP, CORNER = 6, 7
+-- How far it drops when pressed, and how thick the rim and the light line are, in pixels.
+local LIP, RIM, LINE_THICK = 6, 2, 2
 -- How much it grows under the pointer, and how long that takes in seconds.
 local GROW, GROW_TIME = 1.05, 0.09
 -- From this height, the price gets a line of its own under the words.
@@ -76,15 +81,33 @@ end
 
 type Plate = {
 	frame: Frame,
-	lip: Frame,
-	face: Frame,
-	rim: UIStroke,
+	lip: ImageLabel,
+	rims: { ImageLabel },
+	line: ImageLabel,
 	gradient: UIGradient,
 	words: TextLabel,
 	price: TextLabel,
 	show: (mode: Mode) -> (),
 }
 local plates: { [TextButton]: Plate } = {}
+
+-- One slanted layer that reaches `out` pixels past its parent on every side.
+local function layer(parent: Instance, out: number): ImageLabel
+	local image = Instance.new("ImageLabel")
+	image.BackgroundTransparency = 1
+	image.Image = UiImages.icon("BuyPlate") or ""
+	image.ScaleType = Enum.ScaleType.Slice
+	image.SliceCenter = IMAGE_MIDDLE
+	image.Position = UDim2.fromOffset(-out, -out)
+	image.Size = UDim2.new(1, 2 * out, 1, 2 * out)
+	local function fit()
+		image.SliceScale = math.max(image.AbsoluteSize.Y, 1) / IMAGE_TALL
+	end
+	image:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	image.Parent = parent
+	fit()
+	return image
+end
 
 local function make(button: TextButton): Plate
 	local frame = Instance.new("Frame")
@@ -95,26 +118,22 @@ local function make(button: TextButton): Plate
 	frame.BackgroundTransparency = 1
 	local grow = Instance.new("UIScale")
 	grow.Parent = frame
-	local lip = Instance.new("Frame")
-	lip.Position = UDim2.fromOffset(0, LIP)
-	lip.Size = UDim2.new(1, 0, 1, -LIP)
-	lip.BorderSizePixel = 0
-	BuyButton.corner(lip, CORNER)
-	lip.Parent = frame
+	-- The lower edge stays, and the face drops onto it.
+	local base = Instance.new("Frame")
+	base.Position = UDim2.fromOffset(0, LIP)
+	base.Size = UDim2.new(1, 0, 1, -LIP)
+	base.BackgroundTransparency = 1
+	base.Parent = frame
+	local baseRim, lip = layer(base, RIM), layer(base, 0)
 	local face = Instance.new("Frame")
 	face.Size = UDim2.new(1, 0, 1, -LIP)
-	face.BorderSizePixel = 0
-	BuyButton.corner(face, CORNER)
-	local gradient = BuyButton.gloss(face, BuyButton.GLOSS)
-	local rim = Ui.stroke(face, BuyButton.RIM, 2)
+	face.BackgroundTransparency = 1
 	face.Parent = frame
-	local line = Instance.new("Frame")
-	line.Position = UDim2.fromOffset(2, 2)
-	line.Size = UDim2.new(1, -4, 1, -4)
-	line.BackgroundTransparency = 1
-	BuyButton.corner(line, CORNER - 2)
-	Ui.stroke(line, Color3.new(1, 1, 1), 1).Transparency = 0.45
-	line.Parent = face
+	local faceRim, line = layer(face, RIM), layer(face, 0)
+	local gradient = Instance.new("UIGradient")
+	gradient.Rotation = 90
+	gradient.Color = BuyButton.GLOSS
+	gradient.Parent = layer(face, -LINE_THICK)
 	local words = BuyButton.letters(face, 16, BuyButton.RIM)
 	words.TextTruncate = Enum.TextTruncate.AtEnd
 	local price = BuyButton.letters(face, 24, BuyButton.RIM)
@@ -125,10 +144,10 @@ local function make(button: TextButton): Plate
 		local isTall = button.AbsoluteSize.Y >= TWO_LINES and offer ~= nil
 		local small, big = math.round(button.TextSize * WORDS), math.round(button.TextSize * PRICE)
 		words.Visible = isTall
-		words.Size, words.Position = UDim2.new(1, -12, 0.4, 0), UDim2.fromOffset(6, 3)
+		words.Size, words.Position = UDim2.new(1, -20, 0.4, 0), UDim2.fromOffset(10, 3)
 		words.TextSize = small
-		price.Size = if isTall then UDim2.new(1, -8, 0.6, -2) else UDim2.new(1, -8, 1, 0)
-		price.Position = if isTall then UDim2.new(0, 4, 0.4, 0) else UDim2.fromOffset(4, 0)
+		price.Size = if isTall then UDim2.new(1, -20, 0.6, -2) else UDim2.new(1, -20, 1, 0)
+		price.Position = if isTall then UDim2.new(0, 10, 0.4, 0) else UDim2.fromOffset(10, 0)
 		price.TextSize = if isTall then big else button.TextSize
 		price.TextColor3 = if current == "Short" then SHORT else Color3.new(1, 1, 1)
 		if not offer then
@@ -175,8 +194,8 @@ local function make(button: TextButton): Plate
 	return {
 		frame = frame,
 		lip = lip,
-		face = face,
-		rim = rim,
+		rims = { baseRim, faceRim },
+		line = line,
 		gradient = gradient,
 		words = words,
 		price = price,
@@ -223,8 +242,11 @@ function BuyButton.wear(button: TextButton, mode: Mode?)
 	end
 	local can = mode == "Can"
 	plate.gradient.Color = if can then BuyButton.GLOSS else GREY
-	plate.rim.Color = if can then BuyButton.RIM else GREY_RIM
-	plate.lip.BackgroundColor3 = if can then LIP_COLOR else GREY_LIP
+	for _, rim in plate.rims do
+		rim.ImageColor3 = if can then BuyButton.RIM else GREY_RIM
+	end
+	plate.line.ImageColor3 = if can then LINE else GREY_LINE
+	plate.lip.ImageColor3 = if can then LIP_COLOR else GREY_LIP
 	plate.show(mode)
 	dress(button, true)
 end
