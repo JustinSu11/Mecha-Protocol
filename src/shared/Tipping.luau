@@ -38,6 +38,19 @@ function Tipping.push(state: State, way: Vector3, share: number, balance: number
 	state.speed += flat.Unit * Tipping.KICK * share / math.max(balance, 0.05) ^ 2
 end
 
+-- How hard turning leans a mech out of the turn, for each g of sideways pull. A steady car in its hardest turn at full
+-- speed leans about 25 degrees, and the most top-heavy one rolls over.
+Tipping.SWAY = 3.6
+
+-- While it turns, the pull toward the middle of the turn, `pull` in studs per second squared, leans it outward over
+-- `seconds`, as Robocraft's fast wheels are prone to tipping over. `gravity` is in studs per second squared.
+function Tipping.sway(state: State, pull: Vector3, seconds: number, gravity: number, balance: number)
+	if Tipping.isDown(state) then
+		return
+	end
+	state.speed -= pull * Vector3.new(1, 0, 1) * Tipping.SWAY / gravity * seconds / math.max(balance, 0.05) ^ 2
+end
+
 -- Whether it lies on its side or gets up, so it can't drive, turn or fire its thrusters.
 function Tipping.isDown(state: State): boolean
 	return state.lying ~= nil or state.righting

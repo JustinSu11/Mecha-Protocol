@@ -53,7 +53,15 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
-### D124. Play weight: overloaded mechs slow down, overloaded hover pads sink
+### D125. Play wheeled mechs leaning in turns
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 20:55 UTC, by Claude
+
+[Fast wheels lean out of hard turns](DESIGN.md#movement-and-controls), as in Robocraft, branch `feat/robocraft-turn-tip`. After it merges and you sync: build a mech on nothing but wheels, drive at full speed and swing the camera hard to one side. It should lean outward, about 25 degrees at most for a low, wide car, and straighten as the turn ends. A tall, narrow car should roll over in the same turn, then get up as in D121. Check that legs, tracks and hover pads don't lean, and that gentle turns at speed don't throw the mech around. Tell me if it rolls too easily.
+
+### D126. Play weight: overloaded mechs slow down, overloaded hover pads sink
 
 - **Owner:** Danny's agent
 - **Status:** open
