@@ -126,10 +126,9 @@ local function cablesOf(pilotRig: Instance, harness: Vector3): { Cable }
 	return cables
 end
 
-local function add(model: Instance)
-	if docks[model] then
-		return
-	end
+-- Reads the dock's pieces, again whenever more of them stream in. A clamp or cable it already knew keeps its entry, so
+-- the material and the resting place it saved before anything moved stay right.
+local function refresh(model: Instance)
 	local rig, spot = model:FindFirstChild("Rig"), model:FindFirstChild("MechSpot")
 	local pilotRig = model:FindFirstChild("PilotRig", true)
 	if not rig or not rig:IsA("BasePart") or not spot or not spot:IsA("BasePart") then
@@ -138,19 +137,73 @@ local function add(model: Instance)
 	local harness = rig.Position + Vector3.yAxis * HARNESS_UP
 	local emitter = pilotRig and pilotRig:FindFirstChild("Emitter", true)
 	local glow = emitter and emitter:FindFirstChild("Illumination")
+	local pairsNow = pairsOf(model, spot)
+	local cables = if pilotRig then cablesOf(pilotRig, harness) else {}
+	local dock = docks[model]
+	if dock then
+		local clamps: { [BasePart]: Clamp } = {}
+		for _, pair in dock.pairs do
+			for _, clamp in pair do
+				clamps[clamp.part] = clamp
+			end
+		end
+		for _, pair in pairsNow do
+			for at, clamp in pair do
+				pair[at] = clamps[clamp.part] or clamp
+			end
+		end
+		local known: { [BasePart]: Cable } = {}
+		for _, cable in dock.cables do
+			known[cable.part] = cable
+		end
+		for at, cable in cables do
+			cables[at] = known[cable.part] or cable
+		end
+		dock.rig, dock.spot, dock.pairs, dock.cables = rig, spot, pairsNow, cables
+		dock.glow = if glow and glow:IsA("Light") then glow else dock.glow
+		return
+	end
 	docks[model] = {
 		model = model,
 		rig = rig,
 		spot = spot,
-		pairs = pairsOf(model, spot),
-		cables = if pilotRig then cablesOf(pilotRig, harness) else {},
+		pairs = pairsNow,
+		cables = cables,
 		glow = if glow and glow:IsA("Light") then glow else nil,
 		piloted = false,
 		away = false,
 		start = nil,
 		turn = 0,
 	}
+end
+
+local watched: { [Instance]: boolean } = {}
+
+-- With streaming on, a dock's Rig, MechSpot and lights can arrive after the dock itself, in any order. So every dock is
+-- read again a moment after each piece that arrives, however late.
+local function watch(model: Instance)
+	if watched[model] then
+		return
+	end
+	watched[model] = true
+	local waiting = false
+	local function soon()
+		if waiting then
+			return
+		end
+		waiting = true
+		task.delay(0.5, function()
+			waiting = false
+			if model.Parent then
+				refresh(model)
+			end
+		end)
+	end
+	soon()
+	local arriving = model.DescendantAdded:Connect(soon)
 	model.Destroying:Once(function()
+		arriving:Disconnect()
+		watched[model] = nil
 		docks[model] = nil
 	end)
 end
@@ -242,8 +295,7 @@ end
 function DockMotion.start()
 	local function found(item: Instance)
 		if item.Parent and item.Parent.Name == "Docks" then
-			-- Its pieces may stream in after the model itself.
-			task.delay(1, add, item)
+			watch(item)
 		end
 	end
 	for _, item in workspace:GetDescendants() do
