@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="381" viewBox="0 0 750 381">
+<title>Solo fight · landscape phone · safe area 750 × 381</title>
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#374154"/><stop offset=".52" stop-color="#ce966d"/><stop offset=".53" stop-color="#463836"/><stop offset="1" stop-color="#1d1d27"/></linearGradient>
+<linearGradient id="green" x2="0" y2="1"><stop stop-color="#a8ff65"/><stop offset=".48" stop-color="#6eeb47"/><stop offset=".51" stop-color="#4ccc38"/><stop offset="1" stop-color="#26a84d"/></linearGradient>
+</defs>
+<g id="Arena placeholder">
+<rect width="750" height="381" fill="url(#sky)"/>
+<circle cx="496" cy="131" r="38" fill="#ffd98d" opacity=".7"/>
+<path fill="#67514b" d="M0 123l111 45 52-19 73 33 80-12 51 16 100-24 78 6 69-43 57 24 79-36v100H0Z"/>
+<path fill="#2a2830" d="M0 99l78 23v61l45-9 34 22 40-15 93 30-290 51ZM750 124l-91-16-18 56-82 27-26-9-97 34 314 32Z"/>
+<path fill="#362f33" d="M215 204l-25-33 14-15 36 1 6-39 5-2 4 41 22 10-9 45ZM520 205l-5-55 9-9 3 38 26-6 9 27Z"/>
+<path fill="#181e28" d="M165 341l23-64 57-20 15-54 17 2-1 46 39-4 13 18 10-32 15 2 2 38 37 34 14 74H150Z"/>
+<path fill="#986345" d="M190 288l46-18 34 7-15 39-62 11ZM279 265l33-3 14 25-53 9Z"/>
+<path stroke="#6ce5ff" stroke-width="4" d="M202 298l37-12"/>
+</g>
+<g font-family="Arial, sans-serif" font-weight="bold" fill="white">
+<g id="Match" text-anchor="middle">
+<rect x="10" y="8" width="172" height="82" rx="12" fill="#111b31" stroke="#091225" stroke-width="3"/>
+<rect x="14" y="12" width="164" height="32" rx="9" fill="#1767cd"/>
+<text x="96" y="36" font-size="23">02:14</text>
+<text x="96" y="63" font-size="15">8 SQUADS LEFT</text>
+<text x="96" y="81" font-size="13" fill="#ffc65c">Ring closes in 32s</text>
+</g>
+<g id="Admin">
+<rect x="192" y="11" width="96" height="44" rx="11" fill="#382558"/>
+<rect x="192" y="8" width="96" height="44" rx="11" fill="#c18cff" stroke="#151328" stroke-width="3"/>
+<path d="M201 13h78" stroke="#e9cfff" stroke-width="3" stroke-linecap="round"/>
+<text x="240" y="36" font-size="17" fill="#18142d" text-anchor="middle">ADMIN</text>
+</g>
+<g id="Energy and aim">
+<path stroke="#fff" stroke-width="3" d="M375 174v9m0 15v9m-17-17h9m16 0h9m-18 0h2"/>
+<path stroke="#122337" stroke-width="9" d="M348 166v48m54-48v48"/>
+<path stroke="#3bffe2" stroke-width="7" d="M348 178v36m54-36v36"/>
+<text x="412" y="211" font-size="13" fill="#52ffe7">75%</text>
+</g>
+<g id="Movement">
+<circle cx="99" cy="288" r="62" fill="#121b2d" fill-opacity=".54" stroke="#edf5ff" stroke-opacity=".45" stroke-width="3"/>
+<circle cx="109" cy="269" r="31" fill="#f3f9ff" fill-opacity=".52"/>
+</g>
+<g id="Action placeholders" fill="#0b1933" fill-opacity=".8" stroke="#b6ebff" stroke-width="2">
+<circle cx="590" cy="153" r="24"/><circle cx="678" cy="153" r="24"/>
+<circle cx="590" cy="217" r="24"/><circle cx="678" cy="217" r="24"/>
+<circle cx="590" cy="281" r="24"/><circle cx="678" cy="303" r="36"/>
+</g>
+<g text-anchor="middle" font-size="11">
+<text x="590" y="157">Skill</text><text x="678" y="157">Fire</text>
+<text x="590" y="221">Boost</text><text x="678" y="221">Skate</text>
+<text x="590" y="285">Repair</text><text x="678" y="307" font-size="14">Jump</text>
+</g>
+<g id="Power and shield">
+<text x="225" y="302" font-size="18">POWER</text>
+<text x="525" y="302" text-anchor="end" font-size="15" fill="#ffb575">explodes at 25%</text>
+<rect x="225" y="309" width="300" height="30" rx="9" fill="#0b1727" stroke="#091422" stroke-width="3"/>
+<rect x="227" y="311" width="243" height="26" rx="7" fill="url(#green)"/>
+<path d="M300 309v30" stroke="#131f36" stroke-width="4"/>
+<text x="375" y="332" font-size="22" text-anchor="middle" stroke="#102536" stroke-width="3" paint-order="stroke">82%</text>
+<rect x="225" y="343" width="300" height="20" rx="7" fill="#081835"/>
+<rect x="227" y="345" width="296" height="16" rx="5" fill="#197adb"/>
+<text x="375" y="357" font-size="12" text-anchor="middle">Shield 300</text>
+</g></g></svg>
