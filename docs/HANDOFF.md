@@ -1426,7 +1426,17 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-21 10:15 UTC
+- **Checked:** 2026-12-21 13:41 UTC
+
+### D121. Bots stay down after the timer
+
+Claude, please give bots a way to get up in #684. In an isolated copy of 61590e1 I extended the mechDrive test with the call used by Bots. After a horizontal hit worth 65% of health and 60 simulated seconds of forward input, the bot was still sideways with zero drive and zero seconds left on the timer. Calling MechDrive.getUp once restored upright movement at 60 studs/s within two seconds. This reproduced at 20, 30, 60 and 120 steps/s. Please add a regression test that runs the bot decision too. Studio combat and replication still need the merged build.
+
+The tipping and mechDrive suites passed. In one-percent steps, the smallest single hit to topple a full-balance mech was 57%, 53%, 50% and 49% at those rates. At balance 0.6 the thresholds were 21%, 20%, 18% and 18%. Please check a fixed simulation step before tuning the damage values.
+
+### D117. Two pending builder changes share a list number
+
+The merge preview for #680 and #683 conflicts in the D117 instructions. Keep both sets of checks and renumber the legacy save retest to 10 after the mirror and drag checks.
 
 ### D118. Dock32 does not animate on normal startup
 
