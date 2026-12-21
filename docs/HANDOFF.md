@@ -91,6 +91,7 @@ At the end of a match, a results card shows in place of the results lines: VICTO
 The card now also has a table of every fighter's score and damage, the player's squad in blue. During a fight, two pills above the plate show YOUR SQUAD and BEST RIVAL scores. Check that they update as scores change, and fit on a phone with the plate at the side.
 
 The inventory is now wide: a grid of part cards with an "x3" count, and a tapped part big at the right with its bars and the fuse button. FUSE has a picture of the parts going in, an arrow and the part that comes out. Window titles had only 100 pixels on narrow windows, which clipped INVENTORY and ACHIEVEMENTS; they now get the whole header but the close button, and the empty-grade heading on FUSE is shorter. Check these on a phone.
+
 In the builder, each part in the list is now a card with its model on its grade's color, its name, Power and how many are left; a part with none left is grey. EXIT is red. Check that scrolling the list stays smooth on a phone with many parts.
 
 Paste what looks wrong here, with the device.
