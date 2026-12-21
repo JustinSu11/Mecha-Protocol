@@ -5,7 +5,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local MechCamera = require(script.Parent:WaitForChild("MechCamera"))
-local Ui = require(script.Parent:WaitForChild("Ui"))
+local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local Spectator = {}
 
@@ -110,7 +110,7 @@ function Spectator.start()
 		-- A long name gets cut off at the end, so what the button does comes first.
 		name.Text =
 			`LEAVE ({if typeof(pilot) == "string" then `WATCHING {string.upper(pilot)}` else "WAITING FOR A FIGHT"})`
-		Ui.tint(name, if pilot then "Hot" else "Plain")
+		Ui.tint(name, if pilot then "Picked" else "Plain")
 		task.wait(REFRESH_EVERY)
 	end
 end

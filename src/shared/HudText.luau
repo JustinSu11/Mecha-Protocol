@@ -62,6 +62,23 @@ export type State = {
 	news: string,
 	-- How full the boost meter of their mech is, from 0 to 1. Nothing while they don't pilot one.
 	boost: number?,
+	-- Whether their squad won the match that just ended.
+	won: boolean?,
+}
+
+-- The card at the end of a match: a big title, who won, what the player took home and their level.
+export type Results = {
+	title: string,
+	won: boolean,
+	winner: string,
+	scrap: number,
+	xp: number,
+	-- Crates, achievements, contracts, match rewards and levels, counted. Empty without any.
+	extras: string,
+	level: number,
+	-- How far to the next level, from 0 to 1, and the XP as text. Nothing at the highest level.
+	levelShare: number?,
+	levelText: string,
 }
 
 local function clock(seconds: number): string
@@ -135,6 +152,12 @@ local function powerTone(powerLeft: number): Tone
 	return if powerLeft > 0.6 then "Good" elseif powerLeft > 0.4 then "Warn" else "Bad"
 end
 
+-- The Power left as a whole percent, rounded up so it never shows the limit while the mech still works, and how
+-- worried the player should be.
+function HudText.power(powerLeft: number): (number, Tone)
+	return math.ceil(powerLeft * 100 - 1e-6), powerTone(powerLeft)
+end
+
 local function describe(state: State): { Line }
 	local lines: { Line } = {}
 	local time = clock(state.timeLeft)
@@ -156,12 +179,11 @@ local function describe(state: State): { Line }
 		add(lines, `{state.alive} {if state.alive == 1 then "squad" else "squads"} alive`)
 		local fighter = state.fighter
 		if fighter then
-			-- Rounded up, so it never shows the limit while the mech still works.
-			local power = math.ceil(fighter.powerLeft * 100 - 1e-6)
+			local power, tone = HudText.power(fighter.powerLeft)
 			add(lines, `Score {fighter.score}, damage {fighter.dealt}`)
 			table.insert(lines, {
 				text = `Power {power}%, explodes at 25%`,
-				tone = powerTone(fighter.powerLeft),
+				tone = tone,
 				bar = fighter.powerLeft,
 				mark = 0.25,
 			})
@@ -260,6 +282,8 @@ local function count(amount: number, one: string, many: string): string
 	return `{amount} {if amount == 1 then one else many}`
 end
 
+local newThings: (state: State, earned: Earned) -> string
+
 -- The match results in four lines. The crates, achievements, contracts and levels are only counted.
 local function shortResults(state: State): { Line }
 	local lines: { Line } = {}
@@ -271,6 +295,15 @@ local function shortResults(state: State): { Line }
 		return lines
 	end
 	add(lines, `You earned {earned.scrap} Scrap and {earned.xp} XP`, "Scrap")
+	local extras = newThings(state, earned)
+	if extras ~= "" then
+		add(lines, `New: {extras}`, "Good")
+	end
+	return lines
+end
+
+-- What the match brought besides Scrap and XP, counted, such as "1 crate, 2 levels". Empty without any.
+newThings = function(state: State, earned: Earned): string
 	local extras: { string } = {}
 	if #earned.crates > 0 then
 		table.insert(extras, count(#earned.crates, "crate", "crates"))
@@ -288,10 +321,33 @@ local function shortResults(state: State): { Line }
 	if levels > 0 then
 		table.insert(extras, count(levels, "level", "levels"))
 	end
-	if #extras > 0 then
-		add(lines, `New: {table.concat(extras, ", ")}`, "Good")
+	return table.concat(extras, ", ")
+end
+
+-- The results card, once a match the player was in is over. Nothing otherwise.
+function HudText.results(state: State): Results?
+	local earned = state.earned
+	if state.phase ~= "End" or not earned then
+		return nil
 	end
-	return lines
+	local won = state.won == true
+	local level = Levels.at(state.xp)
+	local share: number?, text = nil, `Level {level}`
+	if level < Levels.HIGHEST then
+		local start, goal = Levels.xpFor(level), Levels.xpFor(level + 1)
+		share, text = (state.xp - start) / (goal - start), `{state.xp - start} / {goal - start} XP`
+	end
+	return {
+		title = if won then "VICTORY!" elseif state.winner == "" then "MATCH OVER" else "DEFEAT",
+		won = won,
+		winner = if state.winner == "" then "Nobody won" else `{state.winner} wins`,
+		scrap = earned.scrap,
+		xp = earned.xp,
+		extras = newThings(state, earned),
+		level = level,
+		levelShare = share,
+		levelText = text,
+	}
 end
 
 -- The winners of a squad match take too much room on a phone, so this only names the first.

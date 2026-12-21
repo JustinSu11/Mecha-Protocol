@@ -16,7 +16,7 @@ local UiText = require(Shared:WaitForChild("UiText"))
 local Draft = require(script.Parent:WaitForChild("Draft"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local Track = require(script.Parent:WaitForChild("Track"))
-local Ui = require(script.Parent:WaitForChild("Ui"))
+local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local Tablet = {}
 
@@ -230,7 +230,7 @@ function Tablet.start()
 	-- What the tablet says about the picked build. It reads tags, so players' own words are made safe first.
 	local status = Ui.card(side, 2)
 	local action = Ui.button(side, "", 3)
-	Ui.tint(action, "Hot")
+	Ui.tint(action, "Main")
 	local reportButton = Ui.button(side, "", 6)
 	reportButton.TextSize = 15
 	local nameBox = Instance.new("TextBox")
@@ -404,7 +404,7 @@ function Tablet.start()
 		-- The other lists are the archive, also when the builder opened them.
 		window.title.Text = if name == "board" then "LEADERBOARD" else "BUILD ARCHIVE"
 		for other, item in tabButtons do
-			Ui.tint(item, if other == name then "Hot" else "Plain")
+			Ui.tint(item, if other == name then "Picked" else "Plain")
 		end
 		showFilter(name == "copies" or name == "newest")
 		nameBox.Visible = name == "mine"

@@ -12,7 +12,7 @@ local Inventory = require(Shared:WaitForChild("Inventory"))
 local PartInfo = require(Shared:WaitForChild("PartInfo"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local UiText = require(Shared:WaitForChild("UiText"))
-local Ui = require(script.Parent:WaitForChild("Ui"))
+local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local BuilderUi = {}
 
@@ -525,14 +525,14 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		end
 
 		for tool, button in toolButtons do
-			Ui.tint(button, if tool == view.tool then "Hot" else "Plain")
+			Ui.tint(button, if tool == view.tool then "Picked" else "Plain")
 		end
-		Ui.tint(mirrorButton, if view.mirror then "Hot" else "Plain")
+		Ui.tint(mirrorButton, if view.mirror then "Picked" else "Plain")
 		Ui.tint(rotateButton, if view.tool == "Build" and view.picked then "Plain" else "Off")
 		Ui.tint(undoButton, if view.canUndo then "Plain" else "Off")
 		Ui.tint(redoButton, if view.canRedo then "Plain" else "Off")
 		saveButton.Text = if view.saving then "SAVING" elseif view.unsaved then "SAVE" else "SAVED"
-		Ui.tint(saveButton, if view.saving or not view.unsaved then "Off" else "Hot")
+		Ui.tint(saveButton, if view.saving or not view.unsaved then "Off" else "Main")
 
 		local fixes = 0
 		for _, check in summary.checks do
@@ -592,7 +592,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		notesText.Text = table.concat(notes, "\n")
 
 		for at, tab in TABS do
-			Ui.tint(tabButtons[at], if tab.kind == view.kind then "Hot" else "Plain")
+			Ui.tint(tabButtons[at], if tab.kind == view.kind then "Picked" else "Plain")
 		end
 		local listed: { [string]: boolean } = {}
 		for at, entry in view.entries do
