@@ -3,7 +3,6 @@
 -- the day's matches and what comes next. Built to the "Reward at match end" frames in docs/screens/daily/.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local MatchRewards = require(Shared:WaitForChild("MatchRewards"))
@@ -12,9 +11,6 @@ local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 local MatchRewardPopup = {}
 
 local colors = ShopUi.colors
-local RAYS = 12
--- Turns a second, in degrees.
-local RAY_SPEED = 25
 -- The pop-in, the same Back easing as the shop's reveal.
 local POP_TIME = 0.45
 
@@ -29,12 +25,7 @@ function MatchRewardPopup.start()
 	card.AnchorPoint = Vector2.new(0.5, 0.5)
 	card.Position = UDim2.fromScale(0.5, 0.56)
 	card.Size = UDim2.fromOffset(440, 330)
-	card.BackgroundColor3 = colors.steel
 	card.ClipsDescendants = true
-	local edge = card:FindFirstChildOfClass("UIStroke")
-	if edge then
-		edge.Thickness = 4
-	end
 	local fit = Instance.new("UISizeConstraint")
 	fit.MaxSize = Vector2.new(440, 330)
 	fit.Parent = card
@@ -43,26 +34,6 @@ function MatchRewardPopup.start()
 	aspect.Parent = card
 	local scale = Instance.new("UIScale")
 	scale.Parent = card
-
-	-- Light rays behind everything, turning slowly.
-	local rays = Instance.new("Frame")
-	rays.AnchorPoint = Vector2.new(0.5, 0.5)
-	rays.Position = UDim2.fromScale(0.5, 0.42)
-	rays.Size = UDim2.fromScale(1.6, 1.6)
-	rays.SizeConstraint = Enum.SizeConstraint.RelativeXX
-	rays.BackgroundTransparency = 1
-	rays.Parent = card
-	for index = 1, RAYS do
-		local ray = Instance.new("Frame")
-		ray.AnchorPoint = Vector2.new(0.5, 0.5)
-		ray.Position = UDim2.fromScale(0.5, 0.5)
-		ray.Size = UDim2.fromScale(0.07, 1)
-		ray.Rotation = index * 180 / RAYS
-		ray.BackgroundColor3 = Color3.new(1, 1, 1)
-		ray.BackgroundTransparency = 0.88
-		ray.BorderSizePixel = 0
-		ray.Parent = rays
-	end
 
 	local function line(text: string, size: number, y: number, font: Font?): TextLabel
 		local label = ShopUi.label(card, text, size, font or ShopUi.fonts.title)
@@ -97,13 +68,8 @@ function MatchRewardPopup.start()
 	nice.Size = UDim2.new(1, -32, 0, 46)
 	gui.Parent = player:WaitForChild("PlayerGui")
 
-	local spin: RBXScriptConnection? = nil
 	local function hide()
 		gui.Enabled = false
-		if spin then
-			spin:Disconnect()
-			spin = nil
-		end
 	end
 	local function show(matches: number)
 		local reward = MatchRewards.at(matches)
@@ -115,13 +81,13 @@ function MatchRewardPopup.start()
 		gave.Text = if reward.scrap then `+{MatchRewards.describe(reward)}` else `+1 {MatchRewards.describe(reward)}`
 		gave.TextColor3 = if reward.scrap then colors.scrap else colors.bone
 		coin.BackgroundColor3 = if reward.scrap then colors.scrap else Color3.fromHex("#d9a066")
-		coinCorner.CornerRadius = UDim.new(if reward.scrap then 1 else 0, if reward.scrap then 0 else 8)
+		coinCorner.CornerRadius = UDim.new(if reward.scrap then 1 else 0, if reward.scrap then 0 else 2)
 		bar.set(math.min(matches, last) / last, colors.rust)
 		local nextOne = MatchRewards.nextOne(matches)
 		if nextOne then
 			local more = nextOne.matches - matches
 			nextLine.Text = `Next: <b>{MatchRewards.describe(nextOne)}</b> after `
-				.. `<font color="#ffcf2e"><b>{more} more {if more == 1 then "match" else "matches"}</b></font>`
+				.. `<font color="#f7941d"><b>{more} more {if more == 1 then "match" else "matches"}</b></font>`
 		else
 			nextLine.Text = "That's every reward today. New ones at midnight UTC."
 		end
@@ -130,11 +96,6 @@ function MatchRewardPopup.start()
 		TweenService
 			:Create(scale, TweenInfo.new(POP_TIME, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 })
 			:Play()
-		if not spin then
-			spin = RunService.PreRender:Connect(function(step: number)
-				rays.Rotation = (rays.Rotation + RAY_SPEED * step) % 360
-			end)
-		end
 	end
 	nice.Activated:Connect(hide)
 

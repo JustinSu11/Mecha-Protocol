@@ -30,21 +30,12 @@ local RELOAD_EVERY = 2
 -- How long a switch takes to slide, the same as the window's pop.
 local SLIDE = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 
-local CARD_TOP, CARD_BOTTOM = Color3.fromHex("#34509f"), Color3.fromHex("#2a428a")
 local PURPLE = Color3.fromHex("#c18cff")
-local SWITCH_OFF, SWITCH_ON = Color3.fromHex("#566081"), Color3.fromHex("#33d14a")
+local SWITCH_OFF, SWITCH_ON = Color3.fromHex("#3a414d"), Color3.fromHex("#f7941d")
 -- The colors of the round letters in front of names, picked by the name.
 local FACES = { "#ff8a3d", "#3d7bff", "#33d14a", "#b45cff", "#ff5c8a", "#2ec4d6" }
 local TABS = { "Players", "Match & me", "Bans" }
 local BAN_NAMES = { "1 day", "7 days", "Forever" }
-
-local function gradient(item: GuiObject, top: Color3, bottom: Color3)
-	local fade = Instance.new("UIGradient")
-	fade.Rotation = 90
-	fade.Color = ColorSequence.new(top, bottom)
-	fade.Parent = item
-	item.BackgroundColor3 = Color3.new(1, 1, 1)
-end
 
 local function flex(item: GuiObject)
 	local grow = Instance.new("UIFlexItem")
@@ -100,9 +91,9 @@ local function card(parent: Instance, title: string, order: number): Frame
 	frame.Size = UDim2.fromScale(1, 0)
 	frame.AutomaticSize = Enum.AutomaticSize.Y
 	frame.LayoutOrder = order
-	gradient(frame, CARD_TOP, CARD_BOTTOM)
+	frame.BackgroundColor3 = Ui.colors.plate
 	Ui.corner(frame, 14)
-	Ui.stroke(frame, Ui.colors.ink, 3)
+	Ui.stroke(frame)
 	Ui.pad(frame, 18, 14)
 	Ui.list(frame, 8)
 	frame.Parent = parent
@@ -136,7 +127,7 @@ local function input(parent: Instance, hint: string, order: number): TextBox
 	box.TextTruncate = Enum.TextTruncate.AtEnd
 	box.LayoutOrder = order
 	Ui.corner(box, 10)
-	Ui.stroke(box, Ui.colors.ink, 2)
+	Ui.stroke(box)
 	Ui.pad(box, 14, 0)
 	box.Parent = parent
 	return box
@@ -155,8 +146,7 @@ local function face(parent: Instance, name: string, size: number, order: number,
 	letter.TextXAlignment = Enum.TextXAlignment.Center
 	letter.LayoutOrder = order
 	Ui.corner(letter, 999)
-	Ui.stroke(letter, Ui.colors.ink, 2)
-	Ui.outline(letter)
+	Ui.stroke(letter)
 	return letter
 end
 
@@ -175,7 +165,7 @@ local function switch(parent: Instance, text: string, order: number, changed: (o
 	track.BorderSizePixel = 0
 	track.LayoutOrder = 2
 	Ui.corner(track, 999)
-	Ui.stroke(track, Ui.colors.ink, 2)
+	Ui.stroke(track)
 	track.Parent = row
 	local knob = Instance.new("Frame")
 	knob.AnchorPoint = Vector2.new(0, 0.5)
@@ -223,21 +213,12 @@ local function stepper(parent: Instance, start: number, low: number, high: numbe
 	end
 end
 
--- Marks the picked one of a row of buttons. The others keep white, outlined text, so they read on the blue.
-local function pickOne(made: TextButton, picked: boolean)
-	Ui.pickTab(made, picked)
-	if not picked then
-		made.TextColor3 = Color3.new(1, 1, 1)
-		made.TextStrokeTransparency = 0
-	end
-end
-
 -- Buttons of which one is picked, such as how long a ban lasts. Returns a function that reads the picked one's index.
 local function choice(parent: Instance, names: { string }, picked: number, order: number): () -> number
 	local buttons: { TextButton } = {}
 	local function show()
 		for index, made in buttons do
-			pickOne(made, index == picked)
+			Ui.pickTab(made, index == picked)
 		end
 	end
 	for index, name in names do
@@ -356,9 +337,9 @@ local function startBanner(player: Player)
 	label.BackgroundTransparency = 0
 	label.TextXAlignment = Enum.TextXAlignment.Center
 	label.Visible = false
-	gradient(label, Color3.fromHex("#2c4bb3"), Color3.fromHex("#203a93"))
+	label.BackgroundColor3 = Ui.colors.plate
 	Ui.corner(label, 14)
-	Ui.stroke(label, Ui.colors.ink, 3)
+	Ui.stroke(label)
 	Ui.pad(label, 18, 12)
 	local limit = Instance.new("UISizeConstraint")
 	limit.MaxSize = Vector2.new(760, math.huge)
@@ -409,7 +390,6 @@ function AdminScreen.start()
 	Ui.flat(open)
 	open.BackgroundColor3 = PURPLE
 	open.TextColor3 = Ui.colors.ink
-	open.TextStrokeTransparency = 1
 
 	local stage = Instance.new("Frame")
 	stage.BackgroundTransparency = 1
@@ -447,8 +427,8 @@ function AdminScreen.start()
 	only.TextColor3 = Ui.colors.ink
 	only.TextWrapped = false
 	Ui.pad(only, 12, 0)
-	Ui.corner(only, 999)
-	Ui.stroke(only, Ui.colors.ink, 2)
+	Ui.corner(only, 2)
+	Ui.stroke(only)
 	local tabRow, tabLayout = holder(window.header, 0, true)
 	tabRow.AutomaticSize = Enum.AutomaticSize.None
 	tabRow.AnchorPoint = Vector2.new(1, 0.5)
@@ -483,8 +463,8 @@ function AdminScreen.start()
 	toast.ZIndex = 5
 	toast.Visible = false
 	Ui.pad(toast, 14, 0)
-	Ui.corner(toast, 999)
-	local toastEdge = Ui.stroke(toast, Ui.colors.ink, 2)
+	Ui.corner(toast, 2)
+	local toastEdge = Ui.stroke(toast)
 	local toastAt = 0
 	local function say(ok: boolean, message: string)
 		if message == "" then
@@ -539,7 +519,7 @@ function AdminScreen.start()
 	coverCard.Position = UDim2.fromScale(0.5, 0.5)
 	coverCard.Size = UDim2.fromScale(0.9, 0.86)
 	coverCard.Active = true
-	Ui.stroke(coverCard, Ui.colors.ink, 3)
+	Ui.stroke(coverCard)
 	local coverLimit = Instance.new("UISizeConstraint")
 	coverLimit.MaxSize = Vector2.new(560, 520)
 	coverLimit.Parent = coverCard
@@ -547,7 +527,7 @@ function AdminScreen.start()
 		cover.Visible = false
 		coverCard:ClearAllChildren()
 		Ui.corner(coverCard, 14)
-		Ui.stroke(coverCard, Ui.colors.ink, 3)
+		Ui.stroke(coverCard)
 	end
 	cover.Activated:Connect(closeCover)
 
@@ -607,7 +587,7 @@ function AdminScreen.start()
 				row.TextWrapped = false
 				row.TextTruncate = Enum.TextTruncate.AtEnd
 				Ui.pad(row, 12, 0)
-				pickOne(row, option == picked)
+				Ui.pickTab(row, option == picked)
 				rows[row] = option
 				row.Activated:Connect(function()
 					picked = option
@@ -667,8 +647,8 @@ function AdminScreen.start()
 	whoAdmin.BackgroundTransparency = 0
 	whoAdmin.BackgroundColor3 = PURPLE
 	whoAdmin.TextColor3 = Ui.colors.ink
-	Ui.corner(whoAdmin, 999)
-	Ui.stroke(whoAdmin, Ui.colors.ink, 2)
+	Ui.corner(whoAdmin, 2)
+	Ui.stroke(whoAdmin)
 
 	local pair, pairLayout = holder(detail, 2, true, 14)
 	pairLayout.VerticalAlignment = Enum.VerticalAlignment.Top
@@ -899,11 +879,11 @@ function AdminScreen.start()
 				row.Size = UDim2.new(1, -4, 0, 58)
 				row.LayoutOrder = index + (if entry.left then 1000 else 0)
 				Ui.corner(row, 12)
-				Ui.stroke(row, Ui.colors.ink, 3)
+				Ui.stroke(row)
 				if picked then
-					row.BackgroundColor3 = Color3.new(1, 1, 1)
+					row.BackgroundColor3 = Ui.colors.rust
 				else
-					gradient(row, CARD_TOP, CARD_BOTTOM)
+					row.BackgroundColor3 = Ui.colors.plate
 				end
 				if entry.left then
 					row.BackgroundTransparency = 0.4
@@ -933,7 +913,7 @@ function AdminScreen.start()
 				status.LayoutOrder = 2
 				local dark = Ui.colors.ink
 				name.TextColor3 = if picked then dark else Ui.colors.bone
-				status.TextColor3 = if picked then Color3.fromHex("#3a4a7a") else Ui.colors.dim
+				status.TextColor3 = if picked then dark else Ui.colors.dim
 				row.Activated:Connect(function()
 					target = entry
 					showTarget()
@@ -1141,9 +1121,9 @@ function AdminScreen.start()
 				row.Name = "Ban"
 				row.Size = UDim2.new(1, 0, 0, 58)
 				row.LayoutOrder = index
-				gradient(row, CARD_TOP, CARD_BOTTOM)
+				row.BackgroundColor3 = Ui.colors.plate
 				Ui.corner(row, 12)
-				Ui.stroke(row, Ui.colors.ink, 3)
+				Ui.stroke(row)
 				Ui.pad(row, 12, 0)
 				Ui.list(row, 12, true).VerticalAlignment = Enum.VerticalAlignment.Center
 				row.Parent = banned
@@ -1202,7 +1182,7 @@ function AdminScreen.start()
 	local function pick(name: string)
 		current = name
 		for other, tab in tabs do
-			pickOne(tab, other == name)
+			Ui.pickTab(tab, other == name)
 			pages[other].Visible = other == name
 		end
 		closeCover()

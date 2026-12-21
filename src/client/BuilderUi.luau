@@ -512,13 +512,13 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		button.Text = ""
 		button.ClipsDescendants = true
 		Ui.corner(button, 12)
-		Ui.stroke(button, nil, 3)
+		Ui.stroke(button)
 		local art = Instance.new("Frame")
 		art.Size = UDim2.new(1, 0, 0, CARD_ART)
 		art.BorderSizePixel = 0
 		art.Parent = button
 		Ui.art(art)
-		Ui.paintArt(art, Ui.gradeColor(part.grade), Ui.tier(part.grade), false)
+		Ui.paintArt(art, Ui.gradeColor(part.grade), Ui.tier(part.grade))
 		local view = Ui.view(art)
 		view.Size = UDim2.fromScale(1, 1)
 		view.ZIndex = 3
@@ -582,7 +582,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		powerLabel.Text = UiText.number(summary.power)
 		bracketLabel.Text = string.upper(summary.bracket)
 		readyLabel.Text = if summary.ready then "READY" else "NOT READY"
-		readyLabel.TextColor3 = if summary.ready then colors.good else colors.bad
+		readyLabel.TextColor3 = if summary.ready then colors.good else colors.short
 		for at, check in summary.checks do
 			local row = checkRows[at] or checkRow(at)
 			checkRows[at] = row
@@ -604,7 +604,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 			label.Text = numbers[at]
 		end
 		-- A mech that weighs more than it carries is slower than its parts.
-		numberLabels[WEIGHT].TextColor3 = if summary.weight > summary.carry then colors.bad else colors.bone
+		numberLabels[WEIGHT].TextColor3 = if summary.weight > summary.carry then colors.short else colors.bone
 
 		local picked = view.picked
 		pickedTitle.Visible, pickedCard.Visible = picked ~= nil, picked ~= nil
@@ -619,7 +619,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		end
 		local notes: { string } = {}
 		for _, problem in summary.problems do
-			table.insert(notes, UiText.colored(UiText.escape(problem), colors.bad:ToHex()))
+			table.insert(notes, UiText.colored(UiText.escape(problem), colors.short:ToHex()))
 		end
 		for _, note in view.notes do
 			table.insert(notes, UiText.escape(note))
@@ -647,19 +647,18 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 				Ui.paintArt(
 					made.art,
 					if isLeft then Ui.gradeColor(grade) else colors.dim,
-					if isLeft then Ui.tier(grade) else 0,
-					isLeft
+					if isLeft then Ui.tier(grade) else 0
 				)
 			end
 			-- Only listed cards build their 3D windows. A window that already shows this part is left alone.
 			PartPreview.part(made.view, entry.id)
-			made.button.BackgroundColor3 = if isPicked then Color3.fromHex("#3a5bc4") else colors.plate
-			made.count.TextColor3 = if isLeft then colors.bone else colors.bad
+			made.button.BackgroundColor3 = if isPicked then colors.picked else colors.plate
+			made.count.TextColor3 = if isLeft then colors.bone else colors.short
 			made.name.TextColor3 = if isLeft then colors.bone else colors.dim
 			local stroke = made.button:FindFirstChildOfClass("UIStroke")
 			if stroke then
-				stroke.Color = if isPicked then colors.rust else colors.ink
-				stroke.Thickness = if isPicked then 4 else 3
+				stroke.Color = if isPicked then colors.rust else colors.line
+				stroke.Thickness = if isPicked then 2 else 1
 			end
 		end
 		for id, made in cards do
@@ -681,9 +680,9 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 			slot.name.TextColor3 = if part then Ui.gradeColor(part.grade) else colors.dim
 			local left = if id then view.left[id] or 0 else 0
 			slot.count.Text = if not id then "" elseif left == math.huge then "FREE" else `x{left}`
-			slot.count.TextColor3 = if id and (view.left[id] or 0) > 0 then colors.bone else colors.bad
+			slot.count.TextColor3 = if id and (view.left[id] or 0) > 0 then colors.bone else colors.short
 			slot.stripe.BackgroundColor3 = if part then Ui.gradeColor(part.grade) else colors.steel
-			slot.button.BackgroundColor3 = if id and id == picked then Color3.fromRGB(84, 52, 30) else colors.steel
+			slot.button.BackgroundColor3 = if id and id == picked then colors.picked else colors.steel
 			local stroke = slot.button:FindFirstChildOfClass("UIStroke")
 			if stroke then
 				stroke.Color = if id and id == picked then colors.rust else colors.line

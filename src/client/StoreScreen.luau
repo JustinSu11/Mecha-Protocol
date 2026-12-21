@@ -24,8 +24,6 @@ local REFRESH_EVERY = 0.2
 local HIGHEST_GRADE = 12
 -- The types the cards can be cut down to. A chip for all of them comes first.
 local KINDS: { Parts.Kind } = { "Cpu", "Structure", "Movement", "Joint", "Arm", "Weapon", "Utility" }
--- How fast the picked part turns, in radians a second.
-local TURN_SPEED = 0.6
 
 -- What a part costs, such as "320 SCRAP". Returns nothing for a Robux part that isn't for sale yet.
 local function price(id: string): string?
@@ -68,13 +66,8 @@ function StoreScreen.start()
 	local waiting: string? = nil
 	local message = ""
 	local busy = false
-	-- The picked part's page: the part big in the column at the left, and the rest in the list.
-	local stage = Ui.panel(menu.side)
-	stage.Position = UDim2.fromOffset(14, 12)
-	stage.Size = UDim2.new(1, -14, 1, -26)
-	stage.ClipsDescendants = true
-	local view = Ui.view(stage)
-	view.Size = UDim2.fromScale(1, 1)
+	-- The picked part's page: the part standing in the hangar at the left, and the rest in the panel at the right.
+	local stand = Ui.stand(menu.side)
 	local info, infoCard = Ui.card(panel, 2)
 	local stats: { Ui.Stat } = {}
 	for at = 1, StatBars.MOST do
@@ -116,9 +109,8 @@ function StoreScreen.start()
 			Ui.tintBuy(buyButton, PartPrices.buy(id))
 			buyButton.Text = if cost then `BUY FOR {cost}` else unsold(id)
 			sellButton.Text = `SELL A SPARE FOR {UiText.number(PartPrices.sell(id) or 0)} SCRAP`
-			PartPreview.part(view, id)
-			stage.BackgroundColor3 = Ui.gradeColor(part.grade)
-			stage.BackgroundTransparency = if Ui.tier(part.grade) == 0 then 0.75 else 0.35
+			PartPreview.part(stand.view, id)
+			stand.paint(Ui.gradeColor(part.grade))
 		end
 		local bars = if id then StatBars.of(id) else {}
 		for at, stat in stats do
@@ -145,7 +137,6 @@ function StoreScreen.start()
 			local isPicked = at == grade
 			chip.BackgroundColor3 = if isPicked then color else Ui.colors.plate
 			chip.TextColor3 = if isPicked then Ui.colors.ink else color
-			chip.TextStrokeTransparency = if isPicked then 1 else 0
 		end
 		for name, chip in kindChips do
 			Ui.tint(chip, if name == (kind or "All") then "Picked" else "Plain")
@@ -194,7 +185,7 @@ function StoreScreen.start()
 			message = if action == "buy" then "Bought one." elseif action == "sell" then "Sold one." else ""
 			if arrived then
 				waiting = nil
-				RevealScreen.show(id)
+				RevealScreen.show({ id })
 			end
 		else
 			message = "That didn't work. Check your Scrap and try again."
@@ -278,12 +269,9 @@ function StoreScreen.start()
 		end
 		refresh()
 	end)
-	-- The picked part turns slowly so every side can be seen.
-	local turn = PartPreview.TURN
 	RunService.PreRender:Connect(function(step)
 		if picked and menu.isShown() then
-			turn += step * TURN_SPEED
-			PartPreview.aim(view, turn)
+			stand.turn(step)
 		end
 	end)
 	while true do

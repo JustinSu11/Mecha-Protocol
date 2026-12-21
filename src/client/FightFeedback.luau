@@ -134,7 +134,7 @@ function FightFeedback.start()
 		-- Guns that don't fire matter more than what the beam did a moment ago.
 		local jammed = Ability.left(number(mech, "JammedUntil", 0), workspace:GetServerTimeNow())
 		status.Visible = spot ~= nil and (jammed > 0 or squadmate ~= nil)
-		status.TextColor3 = if jammed > 0 then Ui.colors.bad else Ui.colors.good
+		status.TextColor3 = if jammed > 0 then Ui.colors.short else Ui.colors.good
 		if spot then
 			marks.Position = UDim2.fromOffset(spot.X, spot.Y)
 			count.Position = UDim2.fromOffset(spot.X + 24, spot.Y - 30)

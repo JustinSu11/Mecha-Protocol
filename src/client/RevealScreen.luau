@@ -1,7 +1,7 @@
 --!strict
--- The moment after a purchase: the part big in the middle of the screen with light behind it, its name and grade,
--- and a way back to the shop or straight to the builder. Feedback makes buying feel like getting something, as
--- "The shop's look" in docs/DESIGN.md asks. Crates have their own opening scene instead.
+-- The moment after getting something: the parts rise on lit hexagon pads in front of the hangar, which stays visible,
+-- with their names, a list at the right and the buttons at the bottom. After Robocraft's crate opening, as Justin
+-- asked on 2026-12-21. A bought part shows alone. A crate shows its three best parts and lists the rest.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -9,6 +9,7 @@ local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Grades = require(Shared:WaitForChild("Grades"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local PartCount = require(Shared:WaitForChild("PartCount"))
 local Builder = require(script.Parent:WaitForChild("Builder"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
@@ -16,192 +17,237 @@ local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local RevealScreen = {}
 
--- How many beams of light turn behind the part, and how fast, in degrees a second.
-local BEAMS, BEAM_SPEED = 9, 25
--- How fast the part turns, in radians a second, and how long it takes to pop in, in seconds.
-local TURN_SPEED, POP_TIME = 0.8, 0.45
+-- Where the pads stand, as shares of the screen: the middle of each, and how big. The best part gets the middle.
+local PADS = {
+	{ x = 0.5, y = 0.42, size = 0.52 },
+	{ x = 0.24, y = 0.54, size = 0.38 },
+	{ x = 0.76, y = 0.54, size = 0.38 },
+}
+-- How fast the parts turn, in radians a second. Each pad rises this long, this much after the one before, in seconds,
+-- and from this far below, as a share of the screen.
+local TURN_SPEED, RISE_TIME, RISE_AFTER, RISE_FROM = 0.8, 0.45, 0.12, 0.06
+local LIST_WIDTH, LIST_ROW = 230, 26
 
+type Pad = { frame: Frame, view: ViewportFrame, name: TextLabel }
 type Screen = {
 	gui: ScreenGui,
-	glow: Frame,
-	beams: { Frame },
-	view: ViewportFrame,
-	grow: UIScale,
-	name: TextLabel,
-	grade: TextLabel,
+	banner: TextLabel,
+	pads: { Pad },
+	list: Frame,
+	heading: TextLabel,
+	rows: ScrollingFrame,
+	again: TextButton,
 	build: TextButton,
+	done: TextButton,
 }
 
 local screen: Screen? = nil
+-- Brings the window back that was open before, and what "Open another" does.
+local restore: (() -> ())? = nil
+local another: (() -> ())? = nil
+
+local function close()
+	if screen then
+		screen.gui.Enabled = false
+	end
+	local back = restore
+	restore = nil
+	if back then
+		back()
+	end
+end
 
 local function make(): Screen
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "Reveal"
 	-- Above the shop window.
 	gui.DisplayOrder = 10
-	gui.IgnoreGuiInset = true
 	gui.ResetOnSpawn = false
 	gui.Enabled = false
+	-- Taps must not reach the game behind it. The hangar stays visible.
 	local back = Instance.new("Frame")
 	back.Size = UDim2.fromScale(1, 1)
-	back.BackgroundColor3 = Color3.fromHex("#0a0f2e")
-	back.BorderSizePixel = 0
-	-- Taps must not reach the game behind it.
+	back.BackgroundTransparency = 1
 	back.Active = true
 	back.Parent = gui
-	-- A disc of the grade's color behind the part, darkening toward its edge.
-	local glow = Instance.new("Frame")
-	glow.AnchorPoint = Vector2.new(0.5, 0.5)
-	glow.Position = UDim2.fromScale(0.5, 0.42)
-	glow.Size = UDim2.fromScale(0.9, 0.9)
-	glow.SizeConstraint = Enum.SizeConstraint.RelativeYY
-	glow.BorderSizePixel = 0
-	glow.BackgroundTransparency = 0.35
-	Ui.corner(glow, 9999)
-	local fade = Instance.new("UIGradient")
-	fade.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 1),
-		NumberSequenceKeypoint.new(0.5, 0),
-		NumberSequenceKeypoint.new(1, 1),
-	})
-	fade.Parent = glow
-	glow.Parent = back
-	local beams: { Frame } = {}
-	for at = 1, BEAMS do
-		local beam = Instance.new("Frame")
-		beam.AnchorPoint = Vector2.new(0.5, 0.5)
-		beam.Position = UDim2.fromScale(0.5, 0.42)
-		beam.Size = UDim2.new(0, 46, 1.6, 0)
-		beam.SizeConstraint = Enum.SizeConstraint.RelativeYY
-		beam.BackgroundColor3 = Color3.new(1, 1, 1)
-		beam.BackgroundTransparency = 0.88
-		beam.BorderSizePixel = 0
-		beam.Rotation = at * 180 / BEAMS
-		-- Fades toward its ends, so the light comes from the middle.
-		local ends = Instance.new("UIGradient")
-		ends.Rotation = 90
-		ends.Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 1),
-			NumberSequenceKeypoint.new(0.5, 0),
-			NumberSequenceKeypoint.new(1, 1),
-		})
-		ends.Parent = beam
-		beam.Parent = back
-		beams[at] = beam
+
+	local banner = Ui.label(back, "", 22, Ui.fonts.title)
+	banner.AnchorPoint = Vector2.new(0.5, 0)
+	banner.Position = UDim2.new(0.5, 0, 0, 12)
+	banner.AutomaticSize = Enum.AutomaticSize.X
+	banner.Size = UDim2.fromOffset(0, 36)
+	banner.BackgroundTransparency = 0
+	banner.TextColor3 = Ui.colors.ink
+	banner.TextWrapped = false
+	Ui.pad(banner, 18, 0)
+
+	local pads: { Pad } = {}
+	for at, place in PADS do
+		local frame = Instance.new("Frame")
+		frame.AnchorPoint = Vector2.new(0.5, 0.5)
+		frame.Position = UDim2.fromScale(place.x, place.y)
+		frame.Size = UDim2.fromScale(place.size, place.size)
+		frame.SizeConstraint = Enum.SizeConstraint.RelativeYY
+		frame.BackgroundTransparency = 1
+		frame.Parent = back
+		local view = Ui.view(frame)
+		view.Size = UDim2.new(1, 0, 1, -28)
+		local name = Ui.label(frame, "", if at == 1 then 22 else 17, Ui.fonts.title)
+		name.AnchorPoint = Vector2.new(0.5, 1)
+		name.Position = UDim2.fromScale(0.5, 1)
+		name.Size = UDim2.new(1, 40, 0, 28)
+		name.TextXAlignment = Enum.TextXAlignment.Center
+		name.TextWrapped = false
+		name.TextTruncate = Enum.TextTruncate.AtEnd
+		Ui.outline(name)
+		pads[at] = { frame = frame, view = view, name = name }
 	end
-	local column = Instance.new("Frame")
-	column.AnchorPoint = Vector2.new(0.5, 0.5)
-	column.Position = UDim2.fromScale(0.5, 0.5)
-	column.Size = UDim2.new(1, -24, 1, -24)
-	column.BackgroundTransparency = 1
-	column.Parent = back
-	local layout = Ui.list(column, 8)
-	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	layout.VerticalAlignment = Enum.VerticalAlignment.Center
-	local got = Ui.label(column, "YOU GOT", 32, Ui.fonts.title)
-	got.Size = UDim2.new(1, 0, 0, 38)
-	got.TextColor3 = Color3.fromHex("#ffcf2e")
-	got.TextXAlignment = Enum.TextXAlignment.Center
-	got.LayoutOrder = 1
-	Ui.outline(got)
-	local view = Ui.view(column)
-	view.Size = UDim2.fromScale(0.6, 0.42)
-	view.LayoutOrder = 2
-	local grow = Instance.new("UIScale")
-	grow.Parent = view
-	local name = Ui.label(column, "", 52, Ui.fonts.title)
-	name.Size = UDim2.new(1, 0, 0, 56)
-	name.TextScaled = true
-	name.TextXAlignment = Enum.TextXAlignment.Center
-	name.LayoutOrder = 3
-	Ui.outline(name)
-	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = 56
-	limit.Parent = name
-	local grade = Ui.label(column, "", 18, Ui.fonts.title)
-	grade.AutomaticSize = Enum.AutomaticSize.X
-	grade.Size = UDim2.fromOffset(0, 26)
-	grade.BackgroundTransparency = 0
-	grade.TextColor3 = Ui.colors.ink
-	grade.TextWrapped = false
-	grade.LayoutOrder = 4
-	Ui.pad(grade, 10, 0)
-	Ui.corner(grade, 9)
-	Ui.stroke(grade, nil, 2)
+
+	local list = Ui.panel(back)
+	list.AnchorPoint = Vector2.new(1, 0)
+	list.Position = UDim2.new(1, -12, 0, 12)
+	local heading = Ui.label(list, "", 16, Ui.fonts.title)
+	heading.Size = UDim2.new(1, 0, 0, LIST_ROW)
+	heading.BackgroundTransparency = 0
+	heading.BackgroundColor3 = Ui.colors.rust
+	heading.TextColor3 = Ui.colors.ink
+	heading.TextWrapped = false
+	heading.TextTruncate = Enum.TextTruncate.AtEnd
+	Ui.pad(heading, 8, 0)
+	local rows = Ui.scroll(list, 0, 0)
+	rows.Position = UDim2.fromOffset(0, LIST_ROW)
+	rows.Size = UDim2.new(1, 0, 1, -LIST_ROW)
+
 	local buttons = Instance.new("Frame")
-	buttons.Size = UDim2.fromOffset(520, 64)
+	buttons.AnchorPoint = Vector2.new(0.5, 1)
+	buttons.Position = UDim2.new(0.5, 0, 1, -16)
+	buttons.Size = UDim2.new(1, -24, 0, 48)
 	buttons.BackgroundTransparency = 1
-	buttons.LayoutOrder = 5
-	buttons.Parent = column
-	local limitWidth = Instance.new("UISizeConstraint")
-	limitWidth.MaxSize = Vector2.new(520, 64)
-	limitWidth.Parent = buttons
-	local row = Ui.list(buttons, 14, true)
-	row.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	row.VerticalAlignment = Enum.VerticalAlignment.Bottom
-	local done = Ui.button(buttons, "Back to shop", 1)
-	done.Size = UDim2.new(0.5, -7, 0, 56)
-	done.TextSize = 20
-	local build = Ui.button(buttons, "Put it on my mech", 2)
-	build.Size = UDim2.new(0.5, -7, 0, 56)
-	build.TextSize = 20
-	Ui.tint(build, "Hot")
+	buttons.Parent = back
+	local line = Ui.list(buttons, 8, true)
+	line.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	local function button(text: string, order: number): TextButton
+		local made = Ui.button(buttons, text, order)
+		made.Size = UDim2.fromOffset(210, 48)
+		return made
+	end
+	local again = button("Open another", 1)
+	local build = button("Put it on my mech", 2)
+	local done = button("Collect", 3)
+	Ui.tint(done, "Main")
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-	local made: Screen = {
-		gui = gui,
-		glow = glow,
-		beams = beams,
-		view = view,
-		grow = grow,
-		name = name,
-		grade = grade,
-		build = build,
-	}
-	done.Activated:Connect(function()
-		gui.Enabled = false
-	end)
+
+	done.Activated:Connect(close)
 	build.Activated:Connect(function()
-		gui.Enabled = false
+		close()
 		HangarMenu.close()
 		Builder.open()
 	end)
-	local turn = PartPreview.TURN
-	RunService.PreRender:Connect(function(step)
-		if not gui.Enabled then
-			return
-		end
-		turn += step * TURN_SPEED
-		PartPreview.aim(view, turn)
-		for _, beam in beams do
-			beam.Rotation = (beam.Rotation + step * BEAM_SPEED) % 360
+	again.Activated:Connect(function()
+		local open = another
+		close()
+		if open then
+			open()
 		end
 	end)
-	return made
+	local turn = PartPreview.TURN
+	RunService.PreRender:Connect(function(step)
+		if gui.Enabled then
+			turn += step * TURN_SPEED
+			for _, pad in pads do
+				if pad.frame.Visible then
+					PartPreview.aim(pad.view, turn)
+				end
+			end
+		end
+	end)
+	return {
+		gui = gui,
+		banner = banner,
+		pads = pads,
+		list = list,
+		heading = heading,
+		rows = rows,
+		again = again,
+		build = build,
+		done = done,
+	}
 end
 
--- Shows the part the player just got.
-function RevealScreen.show(id: string)
-	local part = Parts.list[id]
-	if not part then
+-- Shows the parts the player just got. `from` names the crate they came out of, and `openAnother` runs when the player
+-- wants the next one. Without it there is no button for that.
+function RevealScreen.show(ids: { string }, from: string?, openAnother: (() -> ())?)
+	local kinds, counts = PartCount.kinds(ids)
+	if #kinds == 0 then
 		return
 	end
 	local shown = screen or make()
 	screen = shown
-	local color = Ui.gradeColor(part.grade)
-	shown.glow.BackgroundColor3 = color
-	shown.name.Text = part.name
-	shown.grade.Text = Grades.names[part.grade]
-	shown.grade.BackgroundColor3 = color
-	PartPreview.part(shown.view, id)
+	local best = Parts.list[kinds[1]]
+	local color = Ui.gradeColor(best.grade)
+	shown.banner.Text = string.upper(`{Grades.names[best.grade]} {if from then "drop" else "part"}!`)
+	shown.banner.BackgroundColor3 = color
+	for at, pad in shown.pads do
+		local id = kinds[at]
+		pad.frame.Visible = id ~= nil
+		if id then
+			local part = Parts.list[id]
+			local tint = Ui.gradeColor(part.grade)
+			PartPreview.part(pad.view, id)
+			PartPreview.pad(pad.view, tint)
+			pad.name.Text = string.upper(part.name)
+			pad.name.TextColor3 = tint
+			local place = PADS[at]
+			pad.frame.Position = UDim2.fromScale(place.x, place.y + RISE_FROM)
+			local rise = TweenInfo.new(
+				RISE_TIME,
+				Enum.EasingStyle.Back,
+				Enum.EasingDirection.Out,
+				0,
+				false,
+				(at - 1) * RISE_AFTER
+			)
+			TweenService:Create(pad.frame, rise, { Position = UDim2.fromScale(place.x, place.y) }):Play()
+		end
+	end
+	shown.list.Visible = from ~= nil
+	if from then
+		shown.heading.Text = string.upper(from)
+		for _, row in shown.rows:GetChildren() do
+			if row:IsA("TextLabel") then
+				row:Destroy()
+			end
+		end
+		for order, id in kinds do
+			local part = Parts.list[id]
+			local row = Ui.label(shown.rows, `{part.name} x{counts[id]}`, 14, Ui.fonts.body)
+			row.Size = UDim2.new(1, 0, 0, LIST_ROW)
+			row.TextColor3 = Ui.gradeColor(part.grade)
+			row.TextWrapped = false
+			row.TextTruncate = Enum.TextTruncate.AtEnd
+			row.LayoutOrder = order
+			Ui.pad(row, 8, 0)
+		end
+		-- As tall as its rows, but never into the right pad.
+		shown.list.Size = UDim2.fromOffset(LIST_WIDTH, LIST_ROW * (#kinds + 1))
+		local limit = shown.list:FindFirstChildOfClass("UISizeConstraint") or Instance.new("UISizeConstraint")
+		limit.MaxSize = Vector2.new(LIST_WIDTH, math.max(shown.gui.AbsoluteSize.Y * 0.3, 3 * LIST_ROW))
+		limit.Parent = shown.list
+	end
+	another = openAnother
+	shown.again.Visible = openAnother ~= nil
 	-- The builder only opens while the mech stands docked in the hangar.
 	local mechs = workspace:FindFirstChild("Mechs")
 	local mech = mechs and mechs:FindFirstChild(tostring(Players.LocalPlayer.UserId))
-	shown.build.Visible = mech ~= nil and mech:GetAttribute("Piloted") ~= true and mech:GetAttribute("InMatch") ~= true
+	shown.build.Visible = openAnother == nil
+		and mech ~= nil
+		and mech:GetAttribute("Piloted") ~= true
+		and mech:GetAttribute("InMatch") ~= true
+	shown.done.Text = if #ids > 1 then "Collect items" else "Collect"
+	if not restore then
+		restore = HangarMenu.tuck()
+	end
 	shown.gui.Enabled = true
-	shown.grow.Scale = 0.4
-	TweenService:Create(shown.grow, TweenInfo.new(POP_TIME, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-		Scale = 1,
-	}):Play()
 end
 
 return RevealScreen

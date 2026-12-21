@@ -72,11 +72,11 @@ function WeaponBar.start()
 		count.Position = UDim2.new(0.5, 0, 1, -4)
 		count.Size = UDim2.new(1, 0, 0, 14)
 		local badge = Ui.label(button, tostring(at), 13, Ui.fonts.title)
-		badge.Position = UDim2.fromOffset(-10, -10)
-		badge.Size = UDim2.fromOffset(24, 24)
+		badge.Position = UDim2.fromOffset(-6, -6)
+		badge.Size = UDim2.fromOffset(20, 20)
 		badge.BackgroundTransparency = 0
 		badge.BackgroundColor3 = Ui.colors.bone
-		badge.TextColor3 = Color3.fromHex("#13235e")
+		badge.TextColor3 = Ui.colors.ink
 		Ui.corner(badge, 8)
 		Ui.stroke(badge)
 		button.Activated:Connect(function()

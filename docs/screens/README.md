@@ -4,7 +4,7 @@ Every screen is designed before it is built. See [Screens](../../AGENTS.md#scree
 
 ## Shop, Robocraft look
 
-Drafted by Claude on 2026-12-21, after Justin asked for screens more like Robocraft's that still sell like the top Roblox games. Not approved by Justin yet. The design is [this canvas](https://claude.ai/artifact/WSzwGWp2JAQuozyn6vQKUw), which only Justin can open. The line icons stand where the game shows its own models. Prices in [PRICE] are not set in the design, and the other numbers are sample data.
+Drafted by Claude on 2026-12-21, after Justin asked for screens more like Robocraft's that still sell like the top Roblox games. Approved by Justin on 2026-12-21. The design is [this canvas](https://claude.ai/artifact/WSzwGWp2JAQuozyn6vQKUw), which only Justin can open. The line icons stand where the game shows its own models. Prices in [PRICE] are not set in the design, and the other numbers are sample data.
 
 - **From Robocraft** ([its garage](https://www.indiedb.com/games/robocraft), the Robot Shop, and [crate opening](https://www.youtube.com/watch?v=e1kUM8eFnn8)): dark see-through panels, an orange tab bar with key hints, colored strips on cards, the item standing in the hangar, one panel at the side, corner ribbons, and crate items on hex pads.
 - **From the top Roblox games:** one green for spending, louder colors for higher grades, red prices you can't afford, sale and best-value tags, timers, and red dots on tabs with new items.
@@ -17,6 +17,7 @@ Drafted by Claude on 2026-12-21, after Justin asked for screens more like Robocr
 | Crates tab | [crates](shop-robocraft/crates.jpg) |
 | A crate's page | [crate-page](shop-robocraft/crate-page.jpg) |
 | Black Market tab | [black-market](shop-robocraft/black-market.jpg) |
+| Season tab | [season](shop-robocraft/season.jpg) |
 | After opening crates | [reveal](shop-robocraft/reveal.jpg) |
 | A small alert | [alert](shop-robocraft/alert.jpg) |
 | Colors, type and buttons | [style](shop-robocraft/style.jpg) |

@@ -10,6 +10,8 @@ local PartPreview = {}
 -- A narrow lens keeps a part's shape from bending at the edges.
 local FIELD = 30
 local TILT = math.rad(-18)
+-- The hexagon under a part: how wide and how thick it is for the part's own width.
+local PAD_WIDE, PAD_THICK = 1.3, 0.05
 -- Hover pads are flat, and their blades only show from higher up.
 local PAD_TILT = math.rad(-50)
 -- Where a still preview looks from, in radians around the thing.
@@ -32,7 +34,7 @@ end
 -- Takes out whatever the window shows. Its outline and labels stay.
 function PartPreview.clear(view: ViewportFrame)
 	for _, child in view:GetChildren() do
-		if child:IsA("Model") or child:IsA("Camera") or child.Name == "CrateAura" then
+		if child:IsA("Model") or child:IsA("Camera") or child.Name == "CrateAura" or child.Name == "Pad" then
 			child:Destroy()
 		end
 	end
@@ -61,6 +63,37 @@ function PartPreview.part(view: ViewportFrame, id: string)
 	block.Anchored = true
 	block.Parent = model
 	fill(view, id, model)
+end
+
+-- Puts a lit hexagon in `color` under the part the window shows. Three bars across each other make the hexagon.
+function PartPreview.pad(view: ViewportFrame, color: Color3)
+	local model, old = view:FindFirstChildOfClass("Model"), view:FindFirstChild("Pad")
+	if old then
+		old:Destroy()
+	end
+	if not model then
+		return
+	end
+	local frame, size = model:GetBoundingBox()
+	local wide = math.max(size.X, size.Z) * PAD_WIDE
+	local thick = wide * PAD_THICK
+	local pad = Instance.new("Folder")
+	pad.Name = "Pad"
+	local top = frame.Position - Vector3.yAxis * (size.Y / 2 + thick)
+	-- A dark plate on a bigger glowing one, so the color shows as a rim.
+	for layer, look in { { share = 1, color = color }, { share = 0.84, color = color:Lerp(Color3.new(), 0.75) } } do
+		for at = 0, 2 do
+			local bar = Instance.new("Part")
+			bar.Anchored = true
+			bar.Material = Enum.Material.Neon
+			bar.Color = look.color
+			bar.Size = Vector3.new(wide / math.sqrt(3), thick, wide) * Vector3.new(look.share, 1, look.share)
+			bar.CFrame = CFrame.new(top + Vector3.yAxis * thick * 0.4 * (layer - 1))
+				* CFrame.Angles(0, at * math.pi / 3, 0)
+			bar.Parent = pad
+		end
+	end
+	pad.Parent = view
 end
 
 -- The shop and reward cards use the very same geometry as the opening scene.

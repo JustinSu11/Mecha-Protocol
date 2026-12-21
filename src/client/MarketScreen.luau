@@ -192,13 +192,13 @@ function MarketScreen.start()
 				then `\n<b>You bought 1 {UiText.escape(Parts.list[offer.id].name)}.</b>`
 				else "\n<b>That didn't work. Check your Scrap and try again.</b>"
 			if sent and worked == true then
-				RevealScreen.show(offer.id)
+				RevealScreen.show({ offer.id })
 			end
 		end
 		local paid = waiting
 		if paid and bought[paid] then
 			waiting = nil
-			RevealScreen.show(paid)
+			RevealScreen.show({ paid })
 		end
 		refresh()
 	end
@@ -224,7 +224,7 @@ function MarketScreen.start()
 		local mark = Ui.label(card.stripe, "?", 56, Ui.fonts.title)
 		mark.Size = UDim2.fromScale(1, 1)
 		mark.ZIndex = 5
-		Ui.outline(mark)
+		mark.TextColor3 = Ui.colors.dim
 		mark.TextXAlignment = Enum.TextXAlignment.Center
 		marks[index] = mark
 		card.button.Activated:Connect(function()

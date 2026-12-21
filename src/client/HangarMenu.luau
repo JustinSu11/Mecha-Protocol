@@ -3,6 +3,7 @@
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 local EdgeColumn = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EdgeColumn"))
 local UiText = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiText"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
@@ -32,15 +33,25 @@ export type Menu = {
 
 local opened: Frame? = nil
 local hideOpened: (() -> ())? = nil
+-- Whether the open window is the shop, which fills the whole screen.
+local isShopOpen = false
 
 -- The tabs of the shop window, and what opens each one. The shop opens on the first.
-local TABS = { "Featured", "Parts", "Crates", "Black Market" }
+local TABS = { "Featured", "Parts", "Crates", "Black Market", "Season" }
 local openTab: { [string]: () -> () } = {}
 -- Every window's row of tabs, to put the red dots on all of them.
 local tabRows: { { open: string, tabs: { [string]: TextButton } } } = {}
 local news: { [string]: boolean } = {}
--- How much of a split window the 3D column takes.
-local SIDE_SHARE = 0.42
+-- The keys that open the shop's tabs while the shop is open, in the order of TABS.
+local TAB_KEYS = { Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three, Enum.KeyCode.Four, Enum.KeyCode.Five }
+-- How much of a split window the 3D column takes. In the shop the thing stands in the hangar, with more room.
+local SIDE_SHARE, SHOP_SIDE_SHARE = 0.42, 0.6
+-- Room in the shop's heading for its name, and at the right for the Scrap and the close button.
+local SHOP_NAME, SHOP_RIGHT = 74, 212
+-- How see-through the dark layer between the hangar and the shop's cards is.
+local SHOP_FADE = 0.55
+-- The room inside the shop's list and around the panel of a page.
+local SHOP_INSET, PAGE_GAP = 14, 10
 
 -- Closes whichever window is open.
 function HangarMenu.close()
@@ -59,6 +70,11 @@ end
 
 function HangarMenu.isOpen(): boolean
 	return opened ~= nil
+end
+
+-- Whether the shop is open. Its panels are see-through, so texts behind it should hide.
+function HangarMenu.isShop(): boolean
+	return opened ~= nil and isShopOpen
 end
 
 -- The color of each button at the left edge, so a player finds one by its color (the top games' menus do the same).
@@ -125,7 +141,6 @@ function HangarMenu.edgeButton(parent: Instance, text: string): TextButton
 		button.BackgroundColor3 = color
 		if DARK_TEXT[text] then
 			button.TextColor3 = ShopUi.colors.ink
-			button.TextStrokeTransparency = 1
 		end
 	end
 	local image = UiImages.icon(text)
@@ -178,21 +193,38 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?, shop: boo
 	local frame = window.frame
 	frame.AnchorPoint = Vector2.new(0.5, 0.5)
 	frame.Position = UDim2.fromScale(0.5, 0.5)
-	frame.Size = if shop then UDim2.new(1, -12, 1, -12) else UDim2.new(1, -20, 1, -20)
+	frame.Size = if shop then UDim2.fromScale(1, 1) else UDim2.new(1, -20, 1, -20)
 	frame.Visible = false
-	local limit = Instance.new("UISizeConstraint")
-	limit.MaxSize = if shop then Vector2.new(1224, 664) elseif wide then Vector2.new(780, 560) else Vector2.new(400, 560)
-	limit.Parent = frame
-	local panel = if shop then ShopUi.scroll(window.body, 12, 14) else ShopUi.scroll(window.body, 8, 10)
+	if shop then
+		-- The shop is a bar across the top with its cards over the hangar, not a box.
+		frame.BackgroundTransparency = SHOP_FADE
+		local edge = frame:FindFirstChildOfClass("UIStroke")
+		if edge then
+			edge:Destroy()
+		end
+	else
+		local limit = Instance.new("UISizeConstraint")
+		limit.MaxSize = if wide then Vector2.new(780, 560) else Vector2.new(400, 560)
+		limit.Parent = frame
+	end
+	local panel = if shop then ShopUi.scroll(window.body, 10, SHOP_INSET) else ShopUi.scroll(window.body, 8, 10)
 	panel.Size = UDim2.fromScale(1, 1)
+	panel.BackgroundColor3 = ShopUi.colors.steel
+	local sideShare = if shop then SHOP_SIDE_SHARE else SIDE_SHARE
+	-- A page's panel is only as tall as what is in it.
+	local fit = Instance.new("UISizeConstraint")
+	fit.Parent = panel
+	local rows = panel:FindFirstChildOfClass("UIListLayout")
 	local side = Instance.new("Frame")
 	side.Name = "Side"
 	side.BackgroundTransparency = 1
-	side.Size = UDim2.fromScale(SIDE_SHARE, 1)
+	side.Size = UDim2.fromScale(sideShare, 1)
 	side.Visible = false
 	side.Parent = window.body
 	-- Taps between its buttons must not fire the mech's weapons.
 	panel.Active = true
+	-- Where the list starts: a screen may put its own tabs above it before the first split.
+	local firstTop: number? = nil
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	local function hide()
@@ -208,12 +240,24 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?, shop: boo
 		close = window.close,
 		side = side,
 		split = function(on: boolean, onRight: boolean?)
-			local top = panel.Position.Y.Offset
+			local top = firstTop or panel.Position.Y.Offset
+			firstTop = top
 			side.Visible = on
-			side.Position = UDim2.new(if onRight then 1 - SIDE_SHARE else 0, 0, 0, top)
-			side.Size = UDim2.new(SIDE_SHARE, 0, 1, -top)
-			panel.Position = UDim2.new(if on and not onRight then SIDE_SHARE else 0, 0, 0, top)
-			panel.Size = UDim2.new(if on then 1 - SIDE_SHARE else 1, 0, 1, -top)
+			side.Position = UDim2.new(if onRight then 1 - sideShare else 0, 0, 0, top)
+			side.Size = UDim2.new(sideShare, 0, 1, -top)
+			panel.Position = UDim2.new(if on and not onRight then sideShare else 0, 0, 0, top)
+			panel.Size = UDim2.new(if on then 1 - sideShare else 1, 0, 1, -top)
+			if shop then
+				-- A page is one panel at the right, and the hangar behind the picked thing stays clear.
+				panel.BackgroundTransparency = if on then ShopUi.PANEL_FADE else 1
+				frame.BackgroundTransparency = if on then 1 else SHOP_FADE
+				local tall = if rows then rows.AbsoluteContentSize.Y + 2 * SHOP_INSET else math.huge
+				fit.MaxSize = Vector2.new(math.huge, if on then tall else math.huge)
+				if on then
+					panel.Position += UDim2.fromOffset(0, PAGE_GAP)
+					panel.Size -= UDim2.fromOffset(PAGE_GAP, 2 * PAGE_GAP)
+				end
+			end
 		end,
 		hide = hide,
 		isShown = function()
@@ -221,7 +265,7 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?, shop: boo
 		end,
 		show = function()
 			if not opened then
-				opened, hideOpened = frame, hide
+				opened, hideOpened, isShopOpen = frame, hide, shop == true
 				frame.Visible = true
 				Ui.pop(frame)
 				Track.screen(name)
@@ -247,40 +291,85 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?, shop: boo
 	}
 end
 
--- Makes a window one of the shop's tabs: the player's Scrap goes in the heading and a pill for every tab below it.
+-- Hides the open window for a moment, for a scene in front of the hangar. Call what it returns to bring it back.
+function HangarMenu.tuck(): () -> ()
+	local frame = opened
+	if frame then
+		frame.Visible = false
+	end
+	return function()
+		if frame and opened == frame then
+			frame.Visible = true
+		end
+	end
+end
+
+-- Makes a window one of the shop's tabs: the tabs and the player's Scrap go in the heading.
 -- The window must be made with `shop`.
 function HangarMenu.addTab(menu: Menu, name: string, open: () -> ())
 	local player = Players.LocalPlayer
 	openTab[name] = open
 	menu.window.title.Text = "Shop"
-	menu.window.title.Size = UDim2.new(1, -300, 1, -4)
+	menu.window.title.Size = UDim2.new(0, SHOP_NAME, 1, -2)
 	local scrap = ShopUi.scrapPill(menu.window.header)
 	scrap.AnchorPoint = Vector2.new(1, 0.5)
-	scrap.Position = UDim2.new(1, -66, 0.5, -2)
-	scrap.Size = UDim2.fromOffset(0, 40)
-	-- The close button grows into "BACK" on a second page.
-	menu.close:GetPropertyChangedSignal("Size"):Connect(function()
-		scrap.Position = UDim2.new(1, -22 - menu.close.Size.X.Offset, 0.5, -2)
+	scrap.Position = UDim2.new(1, -60, 0.5, -1)
+	scrap.Size = UDim2.fromOffset(0, 30)
+	-- On a page, "BACK" sits at the bottom left and an X in the heading closes the whole shop.
+	local close, header = menu.close, menu.window.header
+	local place = close.Position
+	local leave = ShopUi.button(header, "X")
+	leave.AnchorPoint, leave.Position = close.AnchorPoint, place
+	leave.Size, leave.TextSize = close.Size, close.TextSize
+	leave.Visible = false
+	leave.Activated:Connect(function()
+		menu.hide()
 	end)
+	local function placeBack()
+		local isBack = close.Text == "BACK"
+		leave.Visible = isBack
+		close.Parent = if isBack then menu.window.body else header
+		close.AnchorPoint = if isBack then Vector2.new(0, 1) else leave.AnchorPoint
+		close.Position = if isBack then UDim2.new(0, 14, 1, -12) else place
+	end
+	close:GetPropertyChangedSignal("Text"):Connect(placeBack)
+	placeBack()
 	local function showScrap()
 		local held = player:GetAttribute("Scrap")
 		scrap.Text = `SCRAP {UiText.number(if typeof(held) == "number" then held else 0)}`
 	end
 	player:GetAttributeChangedSignal("Scrap"):Connect(showScrap)
 	showScrap()
-	menu.panel.Position = UDim2.fromOffset(0, ShopUi.TABS_HEIGHT)
-	menu.panel.Size = UDim2.new(1, 0, 1, -ShopUi.TABS_HEIGHT)
-	local tabs = ShopUi.tabs(menu.window.body, TABS)
+	local tabs = ShopUi.tabs(header, TABS)
+	local row = header:FindFirstChild("Tabs")
+	if row and row:IsA("ScrollingFrame") then
+		row.Position = UDim2.fromOffset(SHOP_NAME, 0)
+		row.Size = UDim2.new(1, -SHOP_NAME - SHOP_RIGHT, 1, -2)
+	end
 	table.insert(tabRows, { open = name, tabs = tabs })
+	local function go(other: string)
+		local show = openTab[other]
+		if other ~= name and show then
+			menu.hide()
+			show()
+		end
+	end
+	UserInputService.InputBegan:Connect(function(input, taken)
+		local at = table.find(TAB_KEYS, input.KeyCode)
+		if at and not taken and menu.isShown() then
+			-- After every window has seen this key, or the next one would answer it too.
+			task.defer(go, TABS[at])
+		end
+	end)
 	for other, tab in tabs do
 		ShopUi.pickTab(tab, other == name)
 		ShopUi.markNew(tab, other ~= name and news[other] == true)
+		if UserInputService.KeyboardEnabled then
+			tab.Text = `{other} [{table.find(TABS, other)}]`
+			tab.Size += UDim2.fromOffset(22, 0)
+		end
 		tab.Activated:Connect(function()
-			local show = openTab[other]
-			if other ~= name and show then
-				menu.hide()
-				show()
-			end
+			go(other)
 		end)
 	end
 end
