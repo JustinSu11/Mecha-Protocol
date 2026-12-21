@@ -12,6 +12,7 @@ local Inventory = require(Shared:WaitForChild("Inventory"))
 local PartInfo = require(Shared:WaitForChild("PartInfo"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local UiText = require(Shared:WaitForChild("UiText"))
+local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local BuilderUi = {}
@@ -60,7 +61,7 @@ export type Screen = {
 	destroy: () -> (),
 }
 
-type Card = { button: TextButton, stripe: Frame, name: TextLabel, count: TextLabel, power: TextLabel }
+type Card = { button: TextButton, art: Frame, view: ViewportFrame, name: TextLabel, count: TextLabel, power: TextLabel }
 type Slot = { button: TextButton, stripe: Frame, name: TextLabel, count: TextLabel }
 type CheckRow = { stripe: Frame, name: TextLabel, text: TextLabel }
 
@@ -75,7 +76,8 @@ local TABS: { { name: string, kind: Parts.Kind? } } = {
 }
 -- Two lines of tabs.
 local TABS_HEIGHT = 60
-local CARD_HEIGHT = 62
+-- A part card: its picture in the grade's color with the model on it, then its name and Power.
+local CARD_HEIGHT, CARD_ART = 112, 60
 -- Between the tiles of a grid, and around the tools.
 local CELL_GAP = 4
 local NUMBERS = { "HEALTH", "SHIELD", "WEIGHT", "CARRIES", "SPEED", "TURNING", "FIREPOWER" }
@@ -483,26 +485,33 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		button.BackgroundColor3 = Ui.colors.plate
 		button.BorderSizePixel = 0
 		button.Text = ""
-		Ui.stroke(button)
-		local stripe = Instance.new("Frame")
-		stripe.Size = UDim2.new(0, 4, 1, 0)
-		stripe.BackgroundColor3 = Ui.gradeColor(part.grade)
-		stripe.BorderSizePixel = 0
-		stripe.Parent = button
-		local name = Ui.label(button, part.name, 14, Ui.fonts.strong)
-		name.Position = UDim2.fromOffset(9, 3)
-		name.Size = UDim2.new(1, -40, 0, 36)
-		name.TextColor3 = Ui.gradeColor(part.grade)
-		name.TextYAlignment = Enum.TextYAlignment.Top
-		name.TextTruncate = Enum.TextTruncate.AtEnd
-		local count = Ui.label(button, "", 14, Ui.fonts.number)
+		button.ClipsDescendants = true
+		Ui.corner(button, 12)
+		Ui.stroke(button, nil, 3)
+		local art = Instance.new("Frame")
+		art.Size = UDim2.new(1, 0, 0, CARD_ART)
+		art.BorderSizePixel = 0
+		art.Parent = button
+		Ui.art(art)
+		Ui.paintArt(art, Ui.gradeColor(part.grade), Ui.tier(part.grade), false)
+		local view = Ui.view(art)
+		view.Size = UDim2.fromScale(1, 1)
+		view.ZIndex = 3
+		local count = Ui.label(art, "", 15, Ui.fonts.number)
 		count.AnchorPoint = Vector2.new(1, 0)
-		count.Position = UDim2.new(1, -5, 0, 3)
-		count.Size = UDim2.fromOffset(30, 16)
+		count.Position = UDim2.new(1, -6, 0, 3)
+		count.Size = UDim2.fromOffset(40, 18)
 		count.TextXAlignment = Enum.TextXAlignment.Right
+		count.ZIndex = 4
+		Ui.outline(count)
+		local name = Ui.label(button, part.name, 14, Ui.fonts.title)
+		name.Position = UDim2.fromOffset(8, CARD_ART + 4)
+		name.Size = UDim2.new(1, -14, 0, 18)
+		name.TextWrapped = false
+		name.TextTruncate = Enum.TextTruncate.AtEnd
 		local power = Ui.label(button, `POWER {UiText.number(part.power)}`, 12)
 		power.AnchorPoint = Vector2.new(0, 1)
-		power.Position = UDim2.new(0, 9, 1, -3)
+		power.Position = UDim2.new(0, 8, 1, -6)
 		power.Size = UDim2.new(1, -14, 0, 14)
 		power.TextColor3 = Ui.colors.dim
 		power.TextWrapped = false
@@ -510,7 +519,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		button.Activated:Connect(function()
 			calls.pick(id)
 		end)
-		return { button = button, stripe = stripe, name = name, count = count, power = power }
+		return { button = button, art = art, view = view, name = name, count = count, power = power }
 	end
 
 	function screen.render(view: View)
@@ -533,6 +542,8 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		Ui.tint(redoButton, if view.canRedo then "Plain" else "Off")
 		saveButton.Text = if view.saving then "SAVING" elseif view.unsaved then "SAVE" else "SAVED"
 		Ui.tint(saveButton, if view.saving or not view.unsaved then "Off" else "Main")
+		-- Leaving is red, like every way out.
+		Ui.tint(exitButton, "Danger")
 
 		local fixes = 0
 		for _, check in summary.checks do
@@ -604,13 +615,26 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 			made.count.Text = `x{entry.left}`
 			local isPicked = entry.id == picked
 			-- A part with no copies left is faded, but can still be picked to see what it does.
-			made.button.BackgroundColor3 = if isPicked then Color3.fromRGB(84, 52, 30) else colors.plate
-			made.button.BackgroundTransparency = if entry.left > 0 or isPicked then 0 else 0.5
-			made.count.TextColor3 = if entry.left > 0 then colors.bone else colors.bad
+			local grade = Parts.list[entry.id].grade
+			local isLeft = entry.left > 0
+			if made.art:GetAttribute("Left") ~= isLeft then
+				made.art:SetAttribute("Left", isLeft)
+				Ui.paintArt(
+					made.art,
+					if isLeft then Ui.gradeColor(grade) else colors.dim,
+					if isLeft then Ui.tier(grade) else 0,
+					isLeft
+				)
+			end
+			-- Only listed cards build their 3D windows. A window that already shows this part is left alone.
+			PartPreview.part(made.view, entry.id)
+			made.button.BackgroundColor3 = if isPicked then Color3.fromHex("#3a5bc4") else colors.plate
+			made.count.TextColor3 = if isLeft then colors.bone else colors.bad
+			made.name.TextColor3 = if isLeft then colors.bone else colors.dim
 			local stroke = made.button:FindFirstChildOfClass("UIStroke")
 			if stroke then
-				stroke.Color = if isPicked then colors.rust else colors.line
-				stroke.Thickness = if isPicked then 2 else 1
+				stroke.Color = if isPicked then colors.rust else colors.ink
+				stroke.Thickness = if isPicked then 4 else 3
 			end
 		end
 		for id, made in cards do
