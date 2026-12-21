@@ -485,14 +485,14 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 				end
 			end
 		end
-		for _, step in steps do
-			if step.blocked then
+		for _, planned in steps do
+			if planned.blocked then
 				return
 			end
 		end
 		local placed: { MechLayout.Vec } = {}
-		for _, step in steps do
-			table.insert(placed, step.spot.position)
+		for _, planned in steps do
+			table.insert(placed, planned.spot.position)
 		end
 		swept = placed
 		change(BuildEdit.commit(build, id, steps))
@@ -748,8 +748,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 						-- What the click adds counts as swept already.
 						point(center)
 						swept = {}
-						for _, step in steps do
-							table.insert(swept, step.spot.position)
+						for _, planned in steps do
+							table.insert(swept, planned.spot.position)
 						end
 						holding = true
 						act(center, false)
