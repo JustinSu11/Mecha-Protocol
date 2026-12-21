@@ -7,6 +7,7 @@ local EdgeColumn = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild
 local UiText = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiText"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 local Track = require(script.Parent:WaitForChild("Track"))
+local UiImages = require(script.Parent:WaitForChild("UiImages"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
 
 local HangarMenu = {}
@@ -65,6 +66,8 @@ local EDGE_COLORS: { [string]: Color3 } = {
 	INVITE = Color3.fromHex("#ff6fb5"),
 	["LEAVE MECH (X)"] = Color3.fromHex("#ff4a4a"),
 }
+-- An edge button's icon, and the room it leaves for the name, in pixels.
+local ICON_SIZE, ICON_ROOM = 34, 44
 -- Dark text reads better than white on these.
 local DARK_TEXT: { [string]: boolean } = { DAILY = true }
 
@@ -87,10 +90,23 @@ function HangarMenu.edgeButton(parent: Instance, text: string): TextButton
 			button.TextStrokeTransparency = 1
 		end
 	end
+	-- Its icon, once the image is uploaded, sits at the left and the name moves over.
+	local image = UiImages.icon(text)
 	local padding = Instance.new("UIPadding")
-	padding.PaddingLeft = UDim.new(0, 14)
+	padding.PaddingLeft = UDim.new(0, if image then ICON_ROOM else 14)
 	padding.PaddingRight = UDim.new(0, 6)
 	padding.Parent = button
+	if image then
+		local icon = Instance.new("ImageLabel")
+		icon.Name = "Icon"
+		icon.BackgroundTransparency = 1
+		icon.Image = image
+		icon.AnchorPoint = Vector2.new(0, 0.5)
+		-- The padding moves children too, so this goes back out to the edge.
+		icon.Position = UDim2.new(0, 6 - ICON_ROOM, 0.5, 0)
+		icon.Size = UDim2.fromOffset(ICON_SIZE, ICON_SIZE)
+		icon.Parent = button
+	end
 	return button
 end
 
