@@ -1,55 +1,86 @@
-"""Last Light: the Extinction railgun. A heavy one with tusks for rails, and the last sun sinks into its breech."""
+"""Last Light: the Extinction railgun. A giant ammonite, black with gold in its seams, is the capacitor, and the last light is
+still in its middle. Two straight shells of its older cousins are the rails."""
 
 import math
 
-from kit.kit import Part
-from kit.railgun import RAILS, base, mantlet, shoe
-from kit.weapon import bottom, cross, flank_slab, top
+from mathutils import Vector
+
+from kit.blend import FLAT, core, shells, side_mount, slots
+from kit.kit import Part, box
+from kit.railgun import conductor
+from kit.weapon import flip, right
 
 GRADE = "Extinction"
-GLOW = "#ff8a2b"
+MUZZLE = (0, 22.0, 0)
+GLOW = "#ffb21a"
+#         fossil black, dull gold, bleached shell, black, gray stone
+COLORS = ("#33302d", "#a8812e", "#b3a68a", "#161617", "#77716a")
+
+C = Vector((0, -19.03, 0.55))
+TURNS = 3.0
+
+
+def spiral(t):
+    """The middle of the shell's tube at t from 0 (the eye) to 1 (the mouth), and its radius."""
+    grow = 0.62 ** (TURNS * (1 - t))
+    a = math.tau * TURNS * (t - 1) - 0.5 * math.pi
+    r = 4.17 * grow
+    return C + Vector((0, math.cos(a) * r, math.sin(a) * r)), 1.3 * grow, Vector((0, math.cos(a), math.sin(a)))
+
+
+def ring(t, fat=1.0, wide=2.05, sides=14):
+    q, r, d = spiral(t)
+    r *= fat
+    return [tuple(q + d * math.cos(math.tau * i / sides) * r + Vector((math.sin(math.tau * i / sides) * r * wide, 0, 0))) for i in range(sides)]
+
+
+def straight_shell(p, s):
+    """A shell like a long horn, with a gold seam between its chambers."""
+    y, z = 3.0, 2.95 * s
+    n = 9
+    for k in range(n):
+        a, b = y + 2.32 * k, y + 2.32 * (k + 1)
+        r0, r1 = 1.72 - 0.115 * k, 1.72 - 0.115 * (k + 1)
+        p.turned("Primary", (0, a, z), (0, b, z), [(0, r0 * 0.9), (0.08, r0), (0.5, (r0 + r1) / 2 + 0.06), (0.88, r1), (0.94, r1 * 0.9), (1, r1 * 0.9)], 20)
+        if k:
+            p.turned("Secondary", (0, a - 0.2, z), (0, a + 0.2, z), [(0, r0 * 0.88), (0.3, r0 * 1.03), (0.7, r0 * 1.03), (1, r0 * 0.88)], 20)
+    p.turned("Accent", (0, y + 2.32 * n - 0.3, z), (0, 24, z), [(0, 0.6), (0.25, 0.72), (0.8, 0.3), (1, 0.08)], 16)
 
 
 def build():
-    p = Part("ExtinctionRailgun", (10, 48, 10), seed=331)
-    half, _ = RAILS["Heavy rail"]
-    hull = [(-6.2, -1.6), (-4.4, -4.6), (1.4, -4.9), (4.9, -3.4), (6.4, 0.0), (4.9, 3.4), (1.4, 4.9), (-4.4, 4.6), (-6.2, 1.6)]
-    base(p, "Heavy rail", [(-a, b) for a, b in reversed(hull)], hull, chips=(0, 0))
-
-    # The sun, half sunk behind a cracked horizon. Ribs close over it from both sides and don't meet.
-    p.ball("Glow", (0, -14.4, 2.4), 2.3, 32)
-    turns = [math.pi * 2 * i / 20 for i in range(20)]
-    p.band("Primary", top(2.0), [(math.cos(a) * 3.4, -14.4 + math.sin(a) * 4.6) for a in turns], 0, 0.95, 0, 1.1)
-    for i in range(6):
-        y = -18.4 + i * 1.65
-        tip = 1.5 - abs(i - 2.5) * 0.2
-        for x in (-1, 1):
-            rib = [(x * 4.2, y, -1.2), (x * 4.45, y - 0.1, 1.4), (x * 4.0, y - 0.2, 3.6), (x * tip, y - 0.35, 4.85)]
-            p.horn("Accent", rib, [0.5, 0.6, 0.45, 0.05], 6, 0.6, (0, 1, 0))
-    for x in (-1, 1):
-        beam = [(x * 4.2, -20.4, -1.2), (x * 4.45, -17.0, -1.9), (x * 4.45, -11.0, -1.9), (x * 4.0, -6.4, -1.0)]
-        p.horn("Primary", beam, [0.7, 1.0, 1.0, 0.7], 6, 0.5, (0, 0, 1))
-    belly = [(-3.6, -19.4), (3.6, -19.4), (4.2, -14.0), (3.2, -7.4), (-3.2, -7.4), (-4.2, -14.0)]
-    p.armor("Primary", bottom(-3.8), belly, 0.8)
-    p.slab("Primary", cross(-19.8), [(-3.6, -3.6), (3.6, -3.6), (4.2, -1.0), (2.6, 3.1), (-2.6, 3.1), (-4.2, -1.0)], 1.8, 0.4, both=True)
-    p.slab("Primary", cross(-6.6), [(-3.4, -4.2), (3.4, -4.2), (4.2, 0), (3.2, 4.0), (-3.2, 4.0), (-4.2, 0)], 1.5, 0.4, both=True)
-    for i in range(4):
-        y = -5.6 + i * 2.6
-        p.horn("Accent", [(0, y, 2.0), (0, y - 0.5, 3.8), (0, y - 1.8, 4.9)], [1.0, 0.7, 0.05], 6, 0.4, (0, 1, 0))
-
-    mantlet(p, [(-2.8, -4.9), (2.8, -4.9), (4.4, -1.8), (4.0, 1.8), (2.6, 4.9), (-2.6, 4.9), (-4.0, 1.8), (-4.4, -1.8)], 6.8, 2.6)
-    # Each rail is a jaw without flesh: overlapping plates, and a tusk that curves over the muzzle.
-    for s in (1, -1):
-        for k in range(4):
-            y = 6.6 + k * 3.1
-            shoe(p, s, half, [(y, 1.4), (y + 3.0, 1.4), (y + 3.9, 2.8), (y + 2.6, 3.7), (y + 0.2, 4.75 - k * 0.12)], 1.2 - k * 0.18)
-            p.horn("Accent", [(0, y + 0.4, 3.9 * s), (0, y + 1.8, 4.5 * s), (0, y + 3.2, 4.85 * s)], [1.5, 0.95, 0.05], 6, 0.35, (1, 0, 0))
-        for x in (-1, 1):
-            tusk = [(x * 2.5, 17.8, 3.4 * s), (x * 3.5, 19.8, 3.6 * s), (x * 3.4, 22.0, 2.9 * s), (x * 2.3, 23.9, 1.7 * s)]
-            p.horn("Accent", tusk, [0.8, 0.8, 0.55, 0.04], 8)
-            p.turned("Primary", (x * 2.1, 17.0, 3.2 * s), (x * 2.9, 18.6, 3.5 * s), [(0, 0.9), (0.3, 1.15), (0.75, 1.15), (1, 0.95)], 10)
-    flank_slab(p, "Primary", 2.9, [(-7.4, -1.6), (-5.6, -1.6), (-5.6, 1.6), (-7.4, 1.6)], 1.4)
-    for x in (-1, 1):
-        for z in (-2.2, 2.0):
-            p.hose([(x * 3.2, -6.8, z), (x * 4.4, -6.0, z * 1.2), (x * 4.2, -4.4, z * 1.4), (x * 2.8, -3.4, z * 1.4)], 0.28)
+    p = Part("ExtinctionRailgun", (10, 48, 10), seed=263)
+    with p.group("Black core with the light strip"):
+        core(p, -16.0, 6.4, 1.95)
+    with p.group("Upper and lower shell"):
+        shells(p, [(-12.6, 2.0, 2.4), (-11.4, 2.25, 3.6), (4.2, 2.25, 4.2), (5.6, 2.0, 3.6)], "Accent")
+        slots(p, 4.1, (1.0, 2.3), 1.0)
+    with p.group("Shared weapon mount"):
+        side_mount(p, "Accent", side=5.0, inner=2.35)
+    with p.group("Two straight shells"):
+        for s in (1, -1):
+            straight_shell(p, s)
+            conductor(p, s, 1.3, 0.72, y1=18.0)
+            p.slab("Hardware", right(-0.42), flip(box(5.0, 1.4, 18.0, 2.6), s), 0.84, 0.05, both=True)
+    with p.group("Ammonite shell"):
+        n = 110
+        p.loft("Primary", FLAT, [ring(i / n) for i in range(n + 1)])
+        p.loft("Hardware", FLAT, [ring(1 - 0.002, 0.8), ring(1.004, 0.72)])
+    with p.group("Gold ribs"):
+        t = 0.99
+        while t > 0.3:
+            step = 0.0028 / (0.25 + t * 0.75)
+            p.loft("Secondary", FLAT, [ring(t - step, 1.0), ring(t - step * 0.5, 1.075), ring(t + step * 0.5, 1.075), ring(t + step, 1.0)])
+            t -= 0.0175
+    with p.group("Last light in the eye"):
+        for s in (1, -1):
+            p.turned("Glow", C + Vector((s * 0.2, 0, 0)), C + Vector((s * 1.6, 0, 0)), [(0, 0.95), (0.7, 0.95), (1, 0.5)], 20)
+            for k in range(3):
+                a = math.tau * k / 3 + 0.4
+                d = Vector((0, math.cos(a), math.sin(a)))
+                p.horn("Secondary", [C + d * 0.15 + Vector((s * 1.7, 0, 0)), C + d * 0.8 + Vector((s * 1.55, 0, 0)), C + d * 1.55 + Vector((s * 1.05, 0, 0))], [0.12, 0.2, 0.2], 8)
+    with p.group("Stone it broke out of"):
+        for y, z, r in ((-14.2, -3.0, 1.7), (-12.4, -2.4, 1.4), (-15.4, -4.0, 1.1)):
+            p.boulder("Detail", (0.3, y, z), (r * 1.7, r, r * 0.75))
+        for y, z, r in ((-14.0, 2.7, 1.4), (-12.4, 3.1, 1.1)):
+            p.boulder("Detail", (-0.2, y, z), (r * 1.7, r, r * 0.75))
     return p

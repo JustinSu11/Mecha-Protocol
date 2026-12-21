@@ -1,80 +1,87 @@
-"""Girder Gun: the Salvage railgun. The heavy style, so two thick building girders and a big strapped capacitor pack."""
+"""Girder Gun: the Salvage railgun. Two girders of a harbor crane are the rails. The machine house with its cab and the
+counterweights sit at the back, and the hook still hangs underneath."""
 
+from mathutils import Vector
+
+from kit.blend import core, scars, side_mount, slots
 from kit.kit import Part, box
-from kit.railgun import clamp
-from kit.weapon import breech_cap, cheeks, cross, flip, front, left, out, right
+from kit.railgun import conductor
+from kit.weapon import SIDES, cross, flip, left, out, right, top
 
 GRADE = "Salvage"
+MUZZLE = (0, 23.5, 0)
+#         crane orange, faded sea blue, gray steel, black, wire rope
+COLORS = ("#b14a22", "#2f5276", "#85888a", "#1b1b1c", "#6d6a62")
+
+
+def girder(p, s):
+    """An I-beam that lies flat: two flanges, a web and ribs."""
+    low, high = 1.3, 4.3
+    p.slab("Primary", right(-2.2), flip([(3, low), (23.2, low), (24, low + 0.55), (3, low + 0.55)], s), 4.4, 0.1, both=True)
+    p.slab("Primary", right(-2.2), flip([(3, high - 0.55), (22.4, high - 0.55), (21.6, high), (3, high)], s), 4.4, 0.1, both=True)
+    p.slab("Primary", right(-0.5), flip([(3, low + 0.3), (23.4, low + 0.3), (22.2, high - 0.3), (3, high - 0.3)], s), 1.0, 0.1, both=True)
+    for y in (6.4, 9.8, 13.2, 16.6, 20.0):
+        for x in (-2.0, 0.4):
+            p.slab("Primary", right(x), flip(box(y - 0.22, low + 0.4, y + 0.22, high - 0.4), s), 1.6, 0.05, both=True)
 
 
 def build():
-    p = Part("SalvageRailgun", (10, 48, 10), seed=23)
-
-    # Two I-beams with stiffeners, bolted joint plates and a thick shoe at the muzzle.
-    beam = [(-2.3, 1.15), (2.3, 1.15), (2.3, 1.7), (0.5, 1.9), (0.5, 3.35), (2.3, 3.55), (2.3, 4.1)]
-    beam += [(-2.3, 4.1), (-2.3, 3.55), (-0.5, 3.35), (-0.5, 1.9), (-2.3, 1.7)]
-    for s in (1, -1):
-        p.slab("Secondary", cross(22.6), flip(beam, s), 18.4, 0.1, both=True)
-        for i in range(5):
-            y = 7.0 + i * 3.05
-            for side, sign in ((right, 1), (left, -1)):
-                rib = [(y * sign - 0.2, 1.6), (y * sign + 0.2, 1.6), (y * sign + 0.2, 3.65), (y * sign - 0.2, 3.65)]
-                p.slab("Secondary", side(0.45 * sign), flip(rib, s), 1.7, 0.06)
-        for y in (9.6, 18.4):
-            for side, sign in ((right, 1), (left, -1)):
-                f = y * sign
-                plate = flip([(f - 1.2, 1.85), (f + 1.2, 1.85), (f + 1.2, 3.4), (f - 1.2, 3.4)], s)
-                p.slab("Accent", side(0.48 * sign), plate, 0.45, 0.12)
-                for k in (-0.75, 0.75):
-                    p.bolt(side(0.48 * sign), f + k, 2.62 * s, 0.45, 0.26)
-        for y in (12.9, 20.9):
-            clamp(p, s, y, 2.3, 1.15, 3.9, 0.95)
-        shoe = [(21.9, 1.12), (23.3, 1.12), (24, 1.7), (24, 2.9), (22.9, 4.2), (21.9, 4.2)]
-        for x in (-1.9, 0.6):
-            p.slab("Primary", right(x), flip(shoe, s), 1.3, 0.16, both=True)
-        p.slab("Hardware", right(-0.7), flip([(21.9, 1.3), (23.4, 1.3), (23.4, 3.6), (21.9, 3.6)], s), 1.4, 0.1, both=True)
-        p.armor("Primary", out(s)(3.9 * s), box(-2.5, 5.2, 2.5, 11.6, 0.9), 0.7, layer="Secondary", chips=2)
-
-    # The frame, and a wide block that the girders are bolted into.
-    p.slab("Secondary", right(-2.0), box(-13.5, -3.2, 5.2, 3.2, 0.8), 4.0, 0.3, both=True)
-    p.slab("Primary", cross(5.4), p.chipped(box(-3.7, -4.6, 3.7, 4.6, 1.3), 2), 1.5, 0.28, both=True)
-    p.ring_of_bolts(front(5.4), 3.7, 8, 0, 0.3, turn=0.4)
-    cheeks(p, box(-4.6, -4.5, 9.6, 4.5, 1.6), box(-9.6, -4.5, 4.6, 4.5, 1.4))
-    for y0, y1 in ((-9.8, -4.4), (-4.0, 3.9)):
+    p = Part("SalvageRailgun", (10, 48, 10), seed=223)
+    with p.group("Black core"):
+        core(p, -14.0, 5.0, 1.95, strip="Accent")
+    with p.group("Shared weapon mount"):
+        side_mount(p, "Accent", side=5.0, inner=2.35)
+    with p.group("Two crane girders"):
         for s in (1, -1):
-            p.armor("Primary", out(s)(3.1 * s), box(-2.9, y0, 2.9, y1, 0.8), 1.1, layer="Primary", chips=1)
-    # A second layer on both cheeks, behind the pivot.
-    p.armor("Primary", right(2.95), [(-9.2, -3.6), (-4.6, -3.6), (-3.5, -2.2), (-3.5, 2.2), (-4.6, 3.6), (-9.2, 3.6)], 0.75, chips=1)
-    p.vent(right(3.7, -6.5), 2.6, 4.2, 6)
-    p.armor("Primary", left(-2.95), [(5.0, -3.6), (9.2, -3.6), (9.2, 3.6), (5.0, 3.6), (4.3, 2.2), (4.3, -2.2)], 0.6, chips=1)
-    p.patch("Secondary", left(-3.55), 6.9, 0.5, 2.2, 2.6, 0.06)
-
-    # The capacitor pack: a steel core with three straps, and a can on every side between them.
-    core = box(-3.7, -3.7, 3.7, 3.7, 0.9)
-    p.slab("Primary", cross(-12.2), core, 10.4, 0.3, both=True)
-    for y in (-13.83, -17.34, -20.85):
-        p.band("Accent", cross(y + 0.6), box(-4.2, -4.2, 4.2, 4.2, 1.1), -0.38, 0.75, 0, 1.2)
-        for z in (-2.2, 2.2):
-            p.bolt(right(4.55, y, z), 0, 0, 0, 0.36)
-            p.bolt(left(-4.55, y, z), 0, 0, 0, 0.36)
-        # The turnbuckle that pulls the strap tight.
-        p.turned("Detail", (4.6, y, -1.5), (4.6, y, 1.5), [(0, 0.2), (0.2, 0.2), (0.22, 0.36), (0.45, 0.36), (0.5, 0.26), (0.55, 0.36), (0.78, 0.36), (0.8, 0.2), (1, 0.2)], 12)
-    can = [(0, 1.1), (0.1, 1.25), (0.35, 1.25), (0.4, 1.05), (0.5, 1.05), (0.55, 1.25), (0.8, 1.25), (0.85, 1.0), (1, 0.85)]
-    for y in (-15.58, -19.1):
-        for z in (-1.75, 1.75):
-            p.turned("Hardware", (3.5, y, z), (4.6, y, z), can, 18)
-            p.turned("Hardware", (-3.5, y, z), (-4.6, y, z), can, 18)
-            p.bolt(right(4.6, y, z), 0, 0, 0, 0.3)
-            p.bolt(left(-4.6, y, z), 0, 0, 0, 0.3)
+            girder(p, s)
+            conductor(p, s, 1.3, 1.5, "Accent", 5.0, 22.4)
+            scars(p, out(s)(4.3 * s, 13.0), 1.3, 7.0, 8, "Accent")
+    with p.group("Splice plates"):
         for s in (1, -1):
-            p.fins("Hardware", out(s)(3.6 * s, y), 5.0, 0.95, 1.9, 4)
-    breech_cap(p, -22.5, 2.5, 3.2, 8)
-    # Thick bus bars from the pack to the girders, over the roof.
-    for x in (-1.5, 1.5):
-        p.hose([(x, -12.6, 3.4), (x, -11.2, 4.5), (x, -10.2, 4.4), (x, -9.4, 3.8)], 0.34)
-        p.hose([(x, -12.6, -3.4), (x, -11.2, -4.5), (x, -10.2, -4.4), (x, -9.4, -3.8)], 0.34)
-    # Recoil cylinders between the block and the first clamps.
-    for x in (-3.2, 3.2):
+            for side, sign in SIDES:
+                y = 14.9 * sign
+                p.slab("Secondary", side(1.9 * sign), flip(box(y - 1.35, 1.75, y + 1.35, 3.85, 0.3), s), 0.62, 0.12)
+                for a in (-0.75, 0.75):
+                    p.bolt(side(2.52 * sign), y + a, 2.8 * s, 0, 0.3)
+    with p.group("Muzzle buffers"):
         for s in (1, -1):
-            p.piston((x, 5.2, 2.5 * s), (x, 12.2, 2.5 * s), 0.62)
+            shoe = [(20.6, 1.5), (23.3, 1.5), (23.3, 3.2), (22.4, 4.55), (20.6, 4.55)]
+            for x in (-2.75, 1.65):
+                p.slab("Secondary", right(x), flip(shoe, s), 1.1, 0.16, both=True)
+            stripe = [(-1.6, -0.5), (-0.7, -0.5), (0.3, 0.6), (-0.6, 0.6)]
+            for x in (-0.5, 1.2):
+                p.slab("Accent", out(s)(4.28 * s, 19.2, 0), [(a + x, b) for a, b in stripe], 0.12, 0.03)
+    with p.group("Machine house"):
+        p.slab("Primary", right(-2.9), [(-17.6, -3.6), (-5.2, -3.6), (-4.6, -3.0), (-4.6, 3.4), (-5.8, 4.4), (-17.6, 4.4)], 5.8, 0.3, both=True)
+        slots(p, 4.4, (-7.4, -8.8), 1.5, under=False)
+        for y in (-12.4, -14.4, -16.4):
+            p.slab("Hardware", top(4.4, y), box(-2.0, -0.3, 2.0, 0.3, 0.1), 0.35, 0.06)
+        scars(p, right(2.9, -11.0, -1.9), 4.4, 1.1, 8, "Accent")
+        scars(p, left(-2.9, -11.0, 0.8), 4.4, 2.0, 8, "Accent")
+        for a in range(3):
+            p.slab("Hardware", left(-2.88, -7.4 - a * 1.3, 0.6), box(-0.42, -1.9, 0.42, 1.9, 0.2), 0.14, 0.04)
+    with p.group("Crane cab"):
+        cab = [(-15.6, 0.0), (-8.0, 0.0), (-7.0, 1.0), (-7.8, 3.7), (-15.6, 3.7)]
+        p.slab("Secondary", right(2.7), cab, 2.0, 0.24)
+        for y0, y1, tilt in ((-15.0, -12.7, 0), (-12.2, -9.9, 0), (-9.4, -7.8, 0.5)):
+            p.slab("Hardware", right(4.68), [(y0, 1.1), (y1, 1.1), (y1 - tilt, 3.1), (y0, 3.1)], 0.12, 0.04)
+        p.slab("Accent", right(2.7), [(-15.9, 3.65), (-7.4, 3.65), (-7.4, 4.0), (-15.9, 4.0)], 2.2, 0.08)
+    with p.group("Counterweights"):
+        for k in range(4):
+            y = -17.4 - 1.65 * k
+            p.slab("Secondary" if k % 2 else "Accent", cross(y), p.chipped(box(-4.3, -4.5, 4.3, 4.6, 1.1), 2), 1.45, 0.24, both=True)
+        p.slab("Hardware", cross(-17.0), box(-2.4, -2.6, 2.4, 2.6, 0.4), 6.6, 0.1)
+        for x in (-2.6, 2.6):
+            for z in (-2.8, 2.9):
+                p.turned("Hardware", (x, -17.2, z), (x, -24.0, z), [(0, 0.45), (0.94, 0.45), (0.94, 0.75), (1, 0.75)], 6)
+    with p.group("Hook block"):
+        c = Vector((0, -10.6, -3.25))
+        p.slab("Accent", right(-1.0, c.y, c.z), box(-1.5, -0.9, 1.5, 0.3, 0.4), 2.0, 0.14, both=True)
+        hook = [c + Vector((0, a, b)) for a, b in ((-0.1, -0.5), (0.0, -0.95), (0.9, -1.2), (2.0, -1.15), (2.5, -0.55), (2.0, 0.0))]
+        p.horn("Hardware", hook, [0.42, 0.42, 0.42, 0.36, 0.14], 10)
+    with p.group("Boom stays"):
+        for x in (-1.5, 1.5):
+            p.turned("Accent", (x, -5.0, 4.05), (x, -5.0, 4.85), [(0, 0.5), (0.8, 0.5), (1, 0.35)], 12)
+            p.turned("Accent", (x, 11.4, 4.2), (x, 11.4, 4.9), [(0, 0.5), (0.8, 0.5), (1, 0.35)], 12)
+            p.horn("Hardware", [(x, -5.0, 4.66), (x, 3.0, 4.6), (x, 11.4, 4.68)], [0.17], 8)
     return p

@@ -1,64 +1,86 @@
-"""Judgment Bolt: the God railgun. A repeater with a golden scale on each side. Both pans glow."""
+"""Judgment Bolt: the God railgun. A church organ: rows of gold pipes that rise to the middle are the capacitors, and four long
+trumpet pipes in two pairs are the rails."""
 
 import math
 
+from mathutils import Vector
+
+from kit.blend import core, scars, shells, side_mount
 from kit.kit import Part, box
-from kit.railgun import RAILS, base, mantlet, shoe
-from kit.weapon import SIDES, bottom, cross, flip, out, right, top
+from kit.railgun import conductor
+from kit.weapon import SIDES, cross, flip, left, out, right, top
 
 GRADE = "God"
-GLOW = "#ffd257"
+MUZZLE = (0, 23.0, 0)
+GLOW = "#ffe9b0"
+#         old white marble, tarnished gold, walnut, black, brass
+COLORS = ("#cbc5b6", "#b08a3c", "#5a3a26", "#1a1a1c", "#8f7440")
+
+# How high each pipe reaches, from the front to the back.
+PIPES = (2.3, 3.0, 3.7, 4.4, 3.7, 3.0, 2.3)
+
+
+def pipe(p, x, y, height, s):
+    """A standing pipe with its foot, its mouth and the flat lip above that."""
+    r = 0.95
+    p.turned("Secondary", (x, y, -4.0), (x, y, height), [(0, 0.3), (0.14 * 5 / (height + 4), 0.62), (1.9 / (height + 4), r), (0.985, r), (0.985, r * 1.12), (1, r * 1.12), (1, r * 0.8), (0.95, r * 0.78)], 18)
+    face = right(x + 0.86) if s > 0 else left(x - 0.86)
+    at = y * s
+    p.slab("Hardware", face, box(at - 0.42, -1.95, at + 0.42, -1.4, 0.06), 0.14, 0.03)
+    p.slab("Detail", face, [(at - 0.55, -1.4), (at + 0.55, -1.4), (at + 0.5, -0.9), (at, 0.1), (at - 0.5, -0.9)], 0.17, 0.04)
+    for a in (-0.62, 0.5):
+        p.slab("Detail", face, box(at + a, -2.1, at + a + 0.12, -1.2), 0.42, 0.03)
 
 
 def build():
-    p = Part("GodRailgun", (10, 48, 10), seed=337)
-    half, _ = RAILS["Repeater"]
-    leaf = [(-6.0, 0.0), (-4.6, -3.4), (-1.6, -4.8), (2.6, -4.6), (5.2, -2.0), (5.2, 2.0), (2.6, 4.6), (-1.6, 4.8), (-4.6, 3.4)]
-    base(p, "Repeater", [(-a, b) for a, b in reversed(leaf)], leaf, chips=(0, 0))
-
-    # The capacitors stand in an arcade: a beam above and below, and a slim column between each two.
-    for x in (-1, 1):
+    p = Part("GodRailgun", (10, 48, 10), seed=269)
+    with p.group("Black core with the light strip"):
+        core(p, -21.0, 6.4, 1.95)
+    with p.group("Upper and lower shell"):
+        shells(p, [(-4.6, 2.25, 3.9), (-4.2, 2.25, 4.3), (4.0, 2.25, 4.3), (6.0, 2.1, 3.7)])
+        star = []
+        for i in range(16):
+            a, r = math.tau * i / 16, (1.35 if i % 4 == 0 else 0.95 if i % 2 == 0 else 0.42)
+            star.append((math.cos(a) * r, math.sin(a) * r))
+        p.slab("Secondary", top(4.28, 0.4), star, 0.22, 0.04)
+        scars(p, top(4.3), 1.0, 3.4, 5, "Hardware")
+    with p.group("Shared weapon mount"):
+        side_mount(p, "Hardware", side=5.0, inner=2.35)
+    with p.group("Four trumpet pipes"):
         for s in (1, -1):
-            beam = [(-20.6, 3.0), (-5.0, 3.0), (-5.0, 3.9), (-20.6, 3.9)]
-            p.slab("Primary", right(1.9) if x > 0 else right(-4.6), flip(beam, s), 2.7, 0.2, both=True)
-        for i in range(6):
-            y = -20.3 + i * 3.0
-            column = [(0, 0.5), (0.06, 0.5), (0.09, 0.28), (0.5, 0.34), (0.91, 0.28), (0.94, 0.5), (1, 0.5)]
-            p.turned("Accent", (x * 4.0, y, -3.1), (x * 4.0, y, 3.1), column, 12)
-    arch = [(-2.0, -20.4), (2.0, -20.4), (2.6, -17.0), (2.6, -8.0), (1.4, -5.2), (-1.4, -5.2), (-2.6, -8.0), (-2.6, -17.0)]
-    for side, z in ((top, 2.1), (bottom, -2.1)):
-        p.armor("Primary", side(z), arch, 1.9, layer="Primary")
-        p.armor("Primary", side(z), box(-2.2, -4.4, 2.2, 3.4, 1.0), 1.5)
-    p.slab("Primary", cross(-19.9), box(-3.4, -3.6, 3.4, 3.6, 1.4), 1.7, 0.35, both=True)
-    # A fan of blades behind the breech.
-    for i in range(9):
-        a = math.pi * 2 * i / 9 + math.pi / 2
-        c, s = math.cos(a), math.sin(a)
-        p.horn("Accent" if i % 2 else "Primary", [(c * 2.4, -20.8, s * 2.4), (c * 3.3, -21.9, s * 3.3), (c * 4.4, -23.8, s * 4.4)], [0.7, 0.8, 0.04], 6, 0.3, (-s, 0, c))
-
-    mantlet(p, [(-2.4, -4.7), (2.4, -4.7), (3.9, -2.2), (3.9, 2.2), (2.4, 4.7), (-2.4, 4.7), (-3.9, 2.2), (-3.9, -2.2)], 6.4, 2.4)
-    # Fluted sleeves over the first half of the rails, so the open part is short.
-    for s in (1, -1):
-        sleeve = [(-2.0, 6.2), (2.0, 6.2), (2.0, 13.2), (0.8, 15.4), (-0.8, 15.4), (-2.0, 13.2)]
-        p.armor("Primary", out(s)(3.1 * s), sleeve, 0.9, layer="Primary")
-        shoe(p, s, half, [(6.2, 1.5), (14.4, 1.5), (15.6, 2.2), (14.4, 3.2), (6.2, 3.2)], 0.4)
-        for k in range(3):
-            y = 16.4 + k * 1.9
-            for x in (-1, 1):
-                feather = [(x * 1.5, y, 2.4 * s), (x * 2.2, y + 0.8, 3.0 * s), (x * (2.6 - k * 0.2), y + 2.6, (3.9 - k * 0.2) * s)]
-                p.horn("Accent", feather, [0.6, 0.55, 0.04], 6, 0.35, (0, 1, 0))
-        shoe(p, s, half, [(21.6, 1.5), (23.2, 1.5), (23.9, 2.1), (23.0, 3.4), (21.6, 3.4)], 0.45, "Accent")
-
-    # The scale stands in front of the cheek. A post, a beam, and a pan of light on two rods at each end.
-    for side, sign in SIDES:
-        x, mid = 3.75 * sign, 10.2
-        p.slab("Accent", side(2.0 * sign), box(mid * sign - 0.6, -2.9, mid * sign + 0.6, 3.4, 0.3), 1.6, 0.16)
-        p.turned("Accent", (2.6 * sign, mid, 2.2), (4.4 * sign, mid, 2.2), [(0, 0.8), (0.7, 0.8), (0.75, 0.6), (1, 0.5)], 18)
-        beam = [(x, mid - 3.3, 1.75), (x, mid - 1.6, 2.5), (x, mid, 2.25), (x, mid + 1.6, 2.5), (x, mid + 3.3, 1.75)]
-        p.horn("Accent", beam, [0.2, 0.36, 0.45, 0.36, 0.2], 8)
-        for y in (mid - 3.2, mid + 3.2):
-            for lean in (-0.95, 0.95):
-                p.turned("Accent", (x, y, 1.8), (x, y + lean, -0.45), [(0, 0.09), (1, 0.09)], 8)
-            p.turned("Accent", (x, y, -1.35), (x, y, -0.4), [(0, 0.25), (0.2, 0.6), (0.6, 1.0), (1, 1.15), (1, 1.0)], 20)
-            p.turned("Glow", (x, y, -0.75), (x, y, -0.1), [(0, 0.8), (0.3, 1.02), (0.6, 0.9), (1, 0.3)], 20)
+            for x in (-1.05, 1.05):
+                p.turned("Secondary", (x, 4.4, 2.45 * s), (x * 1.25, 23.97, 2.62 * s), [(0, 0.78), (0.7, 0.86), (0.72, 1.02), (0.76, 1.02), (0.78, 0.86), (0.9, 0.98), (0.97, 1.28), (1, 1.36), (1, 1.12), (0.9, 0.7)], 20)
+            conductor(p, s, 1.35, 0.8, y1=20.0)
+            p.slab("Hardware", right(-0.5), flip(box(5.0, 1.45, 20.0, 2.6), s), 1.0, 0.05, both=True)
+    with p.group("Marble bands"):
+        for s in (1, -1):
+            for y in (8.2, 14.0):
+                hoop = [(-2.0, 1.55), (-2.05, 2.9), (-1.5, 3.55), (1.5, 3.55), (2.05, 2.9), (2.0, 1.55)]
+                p.bent("Primary", [Vector((a, y, b * s)) for a, b in hoop], [1.5] * 6, 0.4, (0, 1, 0), 0.12)
+                p.slab("Hardware", right(-1.7), flip(box(y - 0.4, 2.3, y + 0.4, 3.4), s), 3.4, 0.05, both=True)
+                p.slab("Secondary", out(s)(3.72 * s, y), [(-0.7, 0), (0, -0.5), (0.7, 0), (0, 0.5)], 0.18, 0.04)
+    with p.group("Rows of organ pipes"):
+        for s in (1, -1):
+            for i, h in enumerate(PIPES):
+                pipe(p, s * 3.45, -6.1 - 2.12 * i, h, s)
+    with p.group("Walnut case"):
+        roof = [(-20.6, 1.6), (-4.8, 1.6), (-4.8, 2.5), (-7.6, 3.4), (-10.2, 4.3), (-12.5, 4.85), (-14.8, 4.3), (-17.4, 3.4), (-20.6, 2.5)]
+        p.slab("Accent", right(-1.9), roof, 3.8, 0.25, both=True)
+        p.slab("Accent", right(-3.6), box(-20.6, -4.6, -4.8, -3.7, 0.2), 7.2, 0.18, both=True)
+        p.slab("Accent", right(-1.9), box(-20.6, -4.0, -4.8, -1.6), 3.8, 0.1, both=True)
+        for x in (-3.55, 2.35):
+            p.slab("Primary", right(x), box(-20.8, 0.5, -4.7, 1.05, 0.1), 1.2, 0.1, both=True)
+        for side, s in SIDES:
+            p.slab("Glow", side(1.88 * s), [(a * s, b) for a, b in box(-19.6, -3.2, -5.6, -2.2)][:: s], 0.12, 0.03)
+    with p.group("Marble end with the rose window"):
+        o = box(-4.6, -4.7, 4.6, 4.7, 1.6)
+        p.slab("Primary", cross(-20.6), o, 2.4, 0.35, both=True)
+        p.band("Secondary", cross(-20.6), o, 0.45, 0.85, 2.4, 0.14)
+        p.turned("Glow", (0, -22.9, 0), (0, -23.15, 0), [(0, 2.7), (1, 2.7)], 28)
+        p.turned("Secondary", (0, -22.9, 0), (0, -23.7, 0), [(0, 3.2), (0.6, 3.2), (1, 3.0), (1, 2.6), (0.2, 2.6)], 32)
+        for i in range(8):
+            a = math.tau * i / 8
+            d = Vector((math.cos(a), 0, math.sin(a)))
+            p.turned("Secondary", d * 0.5 + Vector((0, -23.25, 0)), d * 2.8 + Vector((0, -23.25, 0)), [(0, 0.2), (1, 0.2)], 8)
+        p.turned("Secondary", (0, -22.9, 0), (0, -24, 0), [(0, 0.85), (0.6, 0.85), (1, 0.5)], 16)
     return p

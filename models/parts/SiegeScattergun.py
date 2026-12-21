@@ -5,7 +5,7 @@ import math
 from kit.blend import FLAT, core, round_face, scars, scars_on, shells, side_mount, slots
 from kit.kit import Part, box
 from kit.scattergun import round_bores
-from kit.weapon import collar, top, tube
+from kit.weapon import collar, left, right, top, tube
 
 GRADE = "Siege"
 MUZZLE = (0, 12, 0)
@@ -53,6 +53,12 @@ def build():
             p.bent("Secondary", [(s * 5.65, -10.8, -3.0), (s * 5.65, -8.2, -2.3), (s * 5.65, -4.7, -0.5)], [0.5] * 3, 0.24, (0, 0, 1), 0.05)
             for y, z in ((-10.6, -2.95), (-4.8, -0.6)):
                 p.turned("Secondary", (s * 4.0, y, z), (s * 5.7, y, z), [(0, 0.24), (1, 0.24)], 8)
+            # The gusset that carries the tray, bolted to the cheek.
+            place = right(3.85) if s > 0 else left(-3.85)
+            brace = [(-10.4, -4.75), (-4.7, -4.75), (-2.7, -3.7), (-3.3, -2.4), (-4.9, -2.5), (-10.4, -3.7)]
+            p.slab("Primary", place, [(a * s, b) for a, b in brace][:: s], 0.85, 0.16)
+            for y, z in ((-3.6, -3.2), (-5.4, -3.6), (-7.4, -4.1), (-9.4, -4.25)):
+                p.bolt(place, y * s, z, 0.85, 0.26)
         for y in (-10.2, -5.2):
             p.turned("Hardware", (-4.2, y, -4.0), (4.2, y, -4.0), [(0, 0.55), (1, 0.55)], 12)
         p.slab("Hardware", top(-4.6, -7.5), box(-1.2, -2.6, 1.2, 2.6, 0.3), 1.4, 0.15)
