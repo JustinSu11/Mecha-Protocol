@@ -1,44 +1,47 @@
-# The twelve scatterguns
+# The twelve scatterguns, as a Robocraft blend
 
-Claude made these on 2026-12-19 for D57 and D70 of the [handoff](../HANDOFF.md). They replace the first four from Danny's agent. Nobody has seen them in Studio.
+Claude rebuilt these on 2026-12-21 with Claude Opus 5.6. Justin chose the look from [this comparison](part-remakes.jpg) the same day ("Looks good"). They replace the twelve that Claude made on 2026-12-19 and keep the part ID, size, style and stats. The themes are Claude's choice.
 
-**All twelve:** 12 wide, 10 high, 24 deep, with the pivot in the middle and the muzzle at the front. The bearing is on the left and the clutch on the right, as on the railguns. Every mouth shows eight open bores, one for each pellet. Nothing moves inside the model. The shared pieces are in `models/kit/scattergun.py`.
+![Today's twelve and the new twelve](scatterguns-old-new.jpg)
 
-**The four styles from across the arena:** a plain one has a wide mouth, a choke gets narrower toward the muzzle, an auto has a drum under the barrel, and a blunderbuss ends in a round bell.
+**What they share:** 12 wide, 10 high, 24 deep, with the pivot in the middle and the muzzle at the front. A black core with one light strip, two plain shells over it, and the mount from `models/kit/blend.py`. The bearing is on the left and the clutch on the right, as before. Grades 1 to 3 have no light, so their strip is bare metal. Nothing moves inside the model.
 
-| Part | Style | What tells it apart | Glow | Triangles | Without `Detail` |
-| --- | --- | --- | --- | --- | --- |
-| Bucket of Bolts, `JunkScattergun` | Plain | A bucket full of bolts on top feeds it. The mouth is a dumper chute | None | 17,610 | 7,932 |
-| Hail Mary, `SalvageScattergun` | Blunderbuss | A hammered bell on four rods, a pressure tank at the back | None | 15,348 | 8,904 |
-| Street Sweeper, `StreetScattergun` | Choke | Three steps to the muzzle, and steel brushes under it | None | 14,850 | 8,748 |
-| Dispersal Order, `RiotScattergun` | Auto | Riot shields on the sides, a square barrel over the drum | A slit of 2.2 studs behind bars on each side, blue | 17,230 | 7,654 |
-| Trench Broom, `MilitaryScattergun` | Choke | A heat shield of ribs, a duckbill, a pump on two rods | A small amber light on the roof | 13,422 | 7,828 |
-| Grapeshot, `SiegeScattergun` | Plain | A thick cast ring, and iron balls in a cage on the roof | Two small amber lights at the back | 21,138 | 13,918 |
-| Rabble Rouser, `WarlordScattergun` | Auto | A war megaphone with a crown of five blades and two horns, and the drum shows below it | The grille around the megaphone, yellow | 21,352 | 13,646 |
-| Rockslide, `ColossusScattergun` | Blunderbuss | Boulders jammed behind a cage of bars | The seams between the boulders, orange | 17,630 | 12,228 |
-| Shrapnel Storm, `CataclysmScattergun` | Auto | The shroud burst open, and the drum has a gap | The splinters in it and the spindle in the drum, red | 19,336 | 13,046 |
-| Bone Rain, `ExtinctionScattergun` | Plain | Two armored jaws, and a neck of vertebrae and ribs | The teeth, chalk white | 20,476 | 15,184 |
-| Thunderclap, `GodScattergun` | Blunderbuss | Two armored hands hold the bell, and a halo in four pieces floats behind it | The palms and the knuckles, pale gold | 30,716 | 26,252 |
-| Zero Hour, `ForbiddenScattergun` | Choke | Black blades close over the barrel, none of the same length | One red lamp in a broken dome | 17,118 | 10,754 |
+**Each one has a world of its own.** Every photo is CC BY. None of the references comes from our own build code.
 
-The glows of grades 7 to 12 follow [parts.md](../references/effects/parts.md). The exact colors are Claude's choice.
+| Part, with its sheet | Style | Theme | Reference | Glow | Triangles | Before |
+| --- | --- | --- | --- | --- | --- | --- |
+| [Bucket of Bolts](scatterguns/JunkScattergun.jpg), `JunkScattergun` | Plain | A rusted tank with hoops and brace rods, fed by a bin of loose bolts | [Rustbucket in afternoon sun](https://www.flickr.com/photos/danbri/62425217/) | None | 12,114 | 17,610 |
+| [Hail Mary](scatterguns/SalvageScattergun.jpg), `SalvageScattergun` | Blunderbuss | A cracked church bell on its side, held by its old timber yoke | [The Liberty Bell](https://www.flickr.com/photos/sfslim/5414143156) | None | 10,628 | 15,348 |
+| [Street Sweeper](scatterguns/StreetScattergun.jpg), `StreetScattergun` | Choke | A road sweeping truck: a nozzle, a water tank and a roller brush | [Elgin Street Sweeper on Hastings](https://www.flickr.com/photos/sillygwailo/190525205) | None | 10,456 | 14,850 |
+| [Dispersal Order](scatterguns/RiotScattergun.jpg), `RiotScattergun` | Auto | A fire hydrant, with a hose reel as the drum under the barrel | [Old school fire hydrant](https://www.flickr.com/photos/joerobb/7170268898) | Strip, lamp | 12,768 | 17,230 |
+| [Trench Broom](scatterguns/MilitaryScattergun.jpg), `MilitaryScattergun` | Choke | A trench: a slotted jacket in barbed wire, timber planks and sandbags | [Barbed wire](https://www.flickr.com/photos/andy1120willis/19360582776) | Strip, rear lamp | 12,825 | 13,422 |
+| [Grapeshot](scatterguns/SiegeScattergun.jpg), `SiegeScattergun` | Plain | An old bronze fortress gun on an iron carriage | [John Paul Jones Park Cannon](https://www.flickr.com/photos/squirrel02/12958002364) | Strip, fuse | 13,384 | 21,138 |
+| [Rabble Rouser](scatterguns/WarlordScattergun.jpg), `WarlordScattergun` | Auto | A war drum laced with rope, as the drum magazine under the mouth | [Taiko drumming!](https://www.flickr.com/photos/vickimoore/4246471128) | Strip, 3 marks on the rear skin | 14,314 | 21,352 |
+| [Rockslide](scatterguns/ColossusScattergun.jpg), `ColossusScattergun` | Blunderbuss | The bucket of a giant dragline excavator, and the winch that hauls it | [Rebecca & Caitlin in Big Muskie's Bucket](https://www.flickr.com/photos/bontempscharly/7716921394) | Strip, inside the winch | 10,554 | 17,630 |
+| [Shrapnel Storm](scatterguns/CataclysmScattergun.jpg), `CataclysmScattergun` | Auto | An early jet engine that burst and still runs | [Whittle engine in Leicester](https://www.flickr.com/photos/tim_uk/7943457388) | Strip, burst can, behind the bores | 10,040 | 19,336 |
+| [Bone Rain](scatterguns/ExtinctionScattergun.jpg), `ExtinctionScattergun` | Plain | The skull and ribs of a hunter that died long ago | [Skull](https://www.flickr.com/photos/cliche/2546957266) | Core, eyes | 14,654 | 20,476 |
+| [Thunderclap](scatterguns/GodScattergun.jpg), `GodScattergun` | Blunderbuss | Glass insulators of a power line, stacked into a bell | [Glass disc insulators in a 110 kv power line](https://www.flickr.com/photos/vesa_linja-aho/8641208904) | Core, behind the glass | 13,554 | 30,716 |
+| [Zero Hour](scatterguns/ForbiddenScattergun.jpg), `ForbiddenScattergun` | Choke | The bare movement of a watch that stopped at twelve | [Cartier Grand Complication Skeleton pocket watch](https://www.flickr.com/photos/70857601@N00/8932679903) | Strip, hand, twelve, balance wheel, behind the bores | 13,462 | 17,118 |
 
-![All twelve from the front right](scatterguns-quarter.jpg)
+Together 148,753 triangles instead of 226,226.
 
-![All twelve from the front left](scatterguns-left.jpg)
+**Counts and joints:**
 
-![All twelve from the front](scatterguns-front.jpg)
+- **Bucket of Bolts:** 3 hoops, 16 brace rods, 17 loose bolts, 8 bores. The barrel sits over the core, the bin behind the mount.
+- **Hail Mary:** 1 bell with 2 cracks, 1 clapper, 2 timbers, 2 iron straps, 8 bores. The bell sits over the core, the yoke is the breech.
+- **Street Sweeper:** 16 rows of bristles, 2 arms, 1 water tank, 8 bores. The brush turns on two arms at the back.
+- **Dispersal Order:** 1 reel with 6 turns of hose, 2 side caps, 8 bonnet bolts, 1 lamp, 8 bores. The reel hangs on two arms under the barrel.
+- **Trench Broom:** 12 slats, 3 turns of wire with 15 barbs, 8 planks, 4 sandbags, 8 bores. The jacket sits over the barrel, the planks and bags behind the mount.
+- **Grapeshot:** 3 rings, 2 loops, 6 cannonballs, 1 breech knob, 8 bores. The balls lie on a rail on each side of the breech.
+- **Rabble Rouser:** 1 big drum with 36 tacks, 1 small drum at the back, 2 horns, 8 bores. The big drum hangs under the barrel.
+- **Rockslide:** 5 teeth, 1 broken. 1 arch. 1 winch with 8 turns of wire rope, 8 bores. The bucket is the mouth, the winch the breech.
+- **Shrapnel Storm:** 6 cans, 1 burst. 9 fan blades: 1 gone, 1 snapped. 5 bores. The cans sit around the barrel as its drum.
+- **Bone Rain:** 8 upper teeth, 6 lower teeth, 2 front teeth, 7 ribs, 4 vertebrae, 8 bores. The skull closes over the core, the ribs around its back.
+- **Thunderclap:** 4 glass discs, 4 gold prongs, 1 ring in 3 pieces, 7 turns of copper, 8 bores. The prongs and the ring float.
+- **Zero Hour:** 4 wheels that get smaller, 2 driving wheels, 12 hour marks, 2 hands, 8 bores. The dial faces back, to the player.
 
-![All twelve from behind](scatterguns-back.jpg)
+Shrapnel Storm shows five bores, because the approved sample did. The other eleven show all eight, one for each pellet.
 
-**The line-up:** [eight guns in the same gray](scatterguns-lineup.jpg), two of them railguns. The [key](scatterguns-lineup-key.md) is in its own file.
+**Checked:** `lune run models` passes all twelve. Every piece touches the gun with and without `Detail`, and only the prongs and the ring of Thunderclap float, on purpose. Every label on the sheets points at a spot that a ray from the camera hits on that piece.
 
-**Checked by the build script:** the block, the number of meshes, and that every piece touches the gun, with and without `Detail`. Only the halo of Thunderclap floats, on purpose.
-
-**Not done:**
-
-- `lune run models` hasn't run on them, because Lune isn't installed on Claude's side.
-- No concept images from before the build. Claude can't make pictures on this computer without a paid service, so the table above and the build scripts are the spec.
-- The wireframes aren't here. The build script makes one for each part.
-
-To rebuild one: `blender --background --factory-startup --python models/kit/build.py -- JunkScattergun <folder outside the repo>`
+**Not done:** nobody has seen them in Studio or on a phone yet.
