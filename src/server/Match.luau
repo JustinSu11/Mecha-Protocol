@@ -10,6 +10,7 @@ local ArenaLaunch = require(script.Parent.ArenaLaunch)
 local ArenaRotation = require(script.Parent.ArenaRotation)
 local BotPlan = require(script.Parent.BotPlan)
 local BotSquads = require(script.Parent.BotSquads)
+local ClanHall = require(script.Parent.ClanHall)
 local Docks = require(script.Parent.Docks)
 local Fights = require(script.Parent.Fights)
 local Funnels = require(script.Parent.Funnels)
@@ -303,6 +304,10 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 						local ok, problem = pcall(Showcase.record, player, score, build)
 						if not ok then
 							warn(`The leaderboard missed {player.UserId}'s score: {problem}`)
+						end
+						ok, problem = pcall(ClanHall.addScore, player, score)
+						if not ok then
+							warn(`The clan board missed {player.UserId}'s score: {problem}`)
 						end
 					end)
 				end

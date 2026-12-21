@@ -65,6 +65,13 @@ function RobuxShop.start()
 		if not Docks.isOutOfMatch(player) or not PlayerData.canBuy(player, product) then
 			return false
 		end
+		-- A pilot in a clan, or with a clan paid for and not started yet, doesn't need another.
+		local credits = player:GetAttribute("ClanCredits")
+		if
+			product.kind == "Clan" and (player:GetAttribute("ClanId") or (typeof(credits) == "number" and credits > 0))
+		then
+			return false
+		end
 		if isRandom(product) and not RandomItemPolicy.allows(player) then
 			return false
 		end

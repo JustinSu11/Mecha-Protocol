@@ -264,7 +264,44 @@ end
 -- Whether a part holds whatever is put on it: the CPU, frames and anything else built to carry parts. Guns, legs and
 -- plates don't, like Robocraft's weapons and wheels.
 function MechLayout.holds(id: string): boolean
-	return #Parts.list[id].snaps > 0
+	local part = Parts.list[id]
+	return #part.snaps > 0 or part.shape ~= nil
+end
+
+-- Whether part `index` holds what is on its side that points `toward`. Only the square sides of a shaped cube hold, as
+-- in Robocraft: its mount and its snaps. Every other part that holds things holds on every side.
+function MechLayout.holdsToward(build: BuildRules.Build, index: number, toward: Vec): boolean
+	local placed = build[index]
+	local part = Parts.list[placed.id]
+	if not part.shape then
+		return #part.snaps > 0
+	end
+	local cell, face = placed.cell, placed.face
+	if not cell or not face or not part.mount then
+		return false
+	end
+	local spot = MechLayout.gridSpot(placed.id, cell, face, placed.turn)
+	local sides: { [Parts.Face]: Vec } = {
+		Top = spot.up,
+		Bottom = vec(-spot.up.x, -spot.up.y, -spot.up.z),
+		Right = spot.right,
+		Left = vec(-spot.right.x, -spot.right.y, -spot.right.z),
+		Back = spot.back,
+		Front = vec(-spot.back.x, -spot.back.y, -spot.back.z),
+	}
+	local function along(side: Parts.Face): boolean
+		local v = sides[side]
+		return math.abs(v.x - toward.x) + math.abs(v.y - toward.y) + math.abs(v.z - toward.z) < 1e-6
+	end
+	if along(part.mount) then
+		return true
+	end
+	for _, snap in part.snaps do
+		if along(snap.face) then
+			return true
+		end
+	end
+	return false
 end
 
 -- The cells of every part of a grid build, and which part is in each cell.
@@ -321,7 +358,7 @@ function MechLayout.links(build: BuildRules.Build): { { number } }
 			local inward = MechLayout.faceOut(placed.face :: number)
 			for _, c in each[index] do
 				local below = taken[cellKey(shifted(c, vec(-inward.x, -inward.y, -inward.z)))]
-				if below and MechLayout.holds(build[below].id) then
+				if below and below ~= index and MechLayout.holdsToward(build, below, inward) then
 					join(index, below)
 				end
 			end
@@ -330,7 +367,12 @@ function MechLayout.links(build: BuildRules.Build): { { number } }
 			for _, c in each[index] do
 				for _, by in NEIGHBORS do
 					local other = taken[cellKey(shifted(c, by))]
-					if other and MechLayout.holds(build[other].id) then
+					if
+						other
+						and other ~= index
+						and MechLayout.holdsToward(build, index, by)
+						and MechLayout.holdsToward(build, other, vec(-by.x, -by.y, -by.z))
+					then
 						join(index, other)
 					end
 				end
