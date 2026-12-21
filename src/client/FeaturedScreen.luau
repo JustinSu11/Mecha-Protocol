@@ -67,7 +67,7 @@ function FeaturedScreen.start()
 	local heroView = Ui.view(hero)
 	heroView.AnchorPoint = Vector2.new(1, 0)
 	heroView.Position = UDim2.new(1, -10, 0, 10)
-	heroView.Size = UDim2.new(0.55, 0, 0.62, 0)
+	heroView.Size = UDim2.fromScale(0.55, 0.62)
 	local heroTag = Ui.label(hero, "", 18, Ui.fonts.title)
 	heroTag.Position = UDim2.fromOffset(16, 14)
 	heroTag.AutomaticSize = Enum.AutomaticSize.X

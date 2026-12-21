@@ -105,7 +105,7 @@ local function make(): Screen
 	got.LayoutOrder = 1
 	Ui.outline(got)
 	local view = Ui.view(column)
-	view.Size = UDim2.new(0.6, 0, 0.42, 0)
+	view.Size = UDim2.fromScale(0.6, 0.42)
 	view.LayoutOrder = 2
 	local grow = Instance.new("UIScale")
 	grow.Parent = view

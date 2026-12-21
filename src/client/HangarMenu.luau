@@ -103,7 +103,7 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?, shop: boo
 	local side = Instance.new("Frame")
 	side.Name = "Side"
 	side.BackgroundTransparency = 1
-	side.Size = UDim2.new(SIDE_SHARE, 0, 1, 0)
+	side.Size = UDim2.fromScale(SIDE_SHARE, 1)
 	side.Visible = false
 	side.Parent = window.body
 	-- Taps between its buttons must not fire the mech's weapons.
