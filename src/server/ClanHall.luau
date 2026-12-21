@@ -92,6 +92,8 @@ local function updateClan(id: string, change: (Clans.Clan) -> string?): (string?
 	local problem: string? = nil
 	local stored: Clans.Clan? = nil
 	reach().clans:UpdateAsync(id, function(raw: unknown)
+		-- Roblox runs this again when another server saved first, so nothing may stay from the earlier try.
+		problem, stored = nil, nil
 		if not Clans.isClan(raw) then
 			problem = "That clan is gone"
 			return nil
@@ -146,6 +148,14 @@ local function refreshHere(id: string)
 	end
 end
 
+-- The clan a pilot is really in, and what their record points at. A removed pilot's record can still point at the
+-- clan. Reads the stores, because the player's attributes are empty when their clan couldn't be loaded.
+local function clanOf(user: number): (Clans.Clan?, Record)
+	local record = readRecord(reach().pilots:GetAsync(keyOf(user)))
+	local clan = if record.clan then readClan(record.clan, true) else nil
+	return if clan and Clans.roleOf(clan, user) then clan else nil, record
+end
+
 local function filtered(text: string, user: number): string?
 	local result = TextService:FilterStringAsync(text, user)
 	local shown = result:GetNonChatStringForBroadcastAsync()
@@ -172,6 +182,7 @@ end
 function ClanHall.credit(user: number, purchase: string): (boolean, boolean)
 	local isNew = false
 	updateRecord(user, function(record)
+		isNew = false
 		if table.find(record.credits, purchase) or table.find(record.spent, purchase) then
 			return nil
 		end
@@ -201,10 +212,18 @@ function ClanHall.found(player: Player, rawName: string, rawTag: string): string
 	elseif not filtered(tag, player.UserId) then
 		return "That tag can't be used"
 	end
+	-- Read here, because nothing inside UpdateAsync may wait for another store.
+	local current, before = clanOf(player.UserId)
+	if current then
+		return "Leave your clan first"
+	elseif #before.credits == 0 then
+		return "NeedsPurchase"
+	end
 	local s = reach()
 	local id = HttpService:GenerateGUID(false)
 	local claimed = false
 	s.tags:UpdateAsync(tag, function(old: unknown)
+		claimed = false
 		if old ~= nil then
 			return nil
 		end
@@ -216,10 +235,12 @@ function ClanHall.found(player: Player, rawName: string, rawTag: string): string
 	end
 	local clan = Clans.new(id, name, tag, player.UserId, os.time())
 	local problem: string? = nil
+	local left = 0
 	local ok, failure = pcall(function()
 		s.clans:SetAsync(id, clan)
 		updateRecord(player.UserId, function(record)
-			if record.clan and readClan(record.clan) then
+			problem = nil
+			if record.clan ~= before.clan then
 				problem = "Leave your clan first"
 				return nil
 			elseif #record.credits == 0 then
@@ -231,7 +252,7 @@ function ClanHall.found(player: Player, rawName: string, rawTag: string): string
 				table.remove(record.spent, 1)
 			end
 			record.clan = id
-			player:SetAttribute("ClanCredits", #record.credits)
+			left = #record.credits
 			return record
 		end)
 	end)
@@ -245,6 +266,7 @@ function ClanHall.found(player: Player, rawName: string, rawTag: string): string
 		return problem
 	end
 	cache[id] = { time = os.clock(), clan = clan }
+	player:SetAttribute("ClanCredits", left)
 	wear(player, clan)
 	return nil
 end
@@ -302,7 +324,7 @@ function ClanHall.answer(player: Player, id: string, accept: boolean): string?
 	open[id] = nil
 	if not accept then
 		return nil
-	elseif player:GetAttribute("ClanId") then
+	elseif player:GetAttribute("ClanId") or clanOf(player.UserId) then
 		return "Leave your clan first"
 	end
 	local problem, clan = updateClan(id, function(stored)
