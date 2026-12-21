@@ -1,6 +1,7 @@
 --!strict
 -- Connects the damage rules to mechs in the world: parts fall off, the mech slows down, and it explodes.
 local Debris = game:GetService("Debris")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Achievements = require(ReplicatedStorage.Shared.Achievements)
 local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
@@ -254,6 +255,12 @@ function MechHealth.hit(target: Instance, amount: number, attacker: Model, means
 	end
 	-- A stray shot from the arena can't hurt a mech in the hangar.
 	if mech:GetAttribute("Armed") ~= true then
+		return 0, 0
+	end
+	-- An admin turned on god mode for its pilot. A player's mech is named after their user ID.
+	local pilot = tonumber(mech.Name)
+	local owner = if pilot then Players:GetPlayerByUserId(pilot) else nil
+	if owner and owner:GetAttribute("AdminGod") == true then
 		return 0, 0
 	end
 	-- Mechs in a practice arena only fight others in the same one. In a match, neither has this attribute.

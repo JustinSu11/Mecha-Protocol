@@ -27,6 +27,8 @@ local triggeredAt: { [Model]: number } = {}
 local ARMS_UP_FOR = 2
 -- Since when each mech's trigger has been held, for guns that spin up.
 local holds: { [Model]: Charge.State } = {}
+-- How far each mech's flak has stacked up.
+local flakStacks: { [Model]: Flak.Stack } = {}
 -- The guns that are charging right now.
 local charges: { [BasePart]: Charge.State } = {}
 
@@ -98,13 +100,19 @@ local function fuse(mech: Model, from: Vector3, path: Vector3, radius: number): 
 end
 
 -- Damages every part of other mechs within `radius` of where a shot landed, less toward the edge. Returns what it dealt
--- to `struck`, and how much of that the shield took.
-local function burst(mech: Model, at: Vector3, radius: number, damage: number, struck: Instance?): (number, number)
+-- to `struck`, how much of that the shield took, and what it dealt to every mech.
+local function burst(
+	mech: Model,
+	at: Vector3,
+	radius: number,
+	damage: number,
+	struck: Instance?
+): (number, number, number)
 	-- The mech may have been destroyed while a lobbed shot was in the air.
 	if not mech.Parent then
-		return 0, 0
+		return 0, 0, 0
 	end
-	local dealt, soaked = 0, 0
+	local dealt, soaked, total = 0, 0, 0
 	local params = OverlapParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { mech }
@@ -115,6 +123,7 @@ local function burst(mech: Model, at: Vector3, radius: number, damage: number, s
 			if share > 0 then
 				local isStruck = part.Parent == struck
 				local lost, held = MechHealth.hit(part, damage * share, mech, "Shot")
+				total += lost
 				if isStruck then
 					dealt += lost
 					soaked += held
@@ -122,7 +131,7 @@ local function burst(mech: Model, at: Vector3, radius: number, damage: number, s
 			end
 		end
 	end
-	return dealt, soaked
+	return dealt, soaked, total
 end
 
 -- A lobbed shot comes down on `spot` from above, so it lands on whatever is over it: a roof, or a flying mech.
@@ -301,7 +310,7 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 	mech:SetAttribute("AimAt", target)
 	if not triggeredAt[mech] then
 		mech.Destroying:Once(function()
-			firedAt[mech], triggeredAt[mech], holds[mech] = nil, nil, nil
+			firedAt[mech], triggeredAt[mech], holds[mech], flakStacks[mech] = nil, nil, nil, nil
 		end)
 	end
 	triggeredAt[mech] = now
@@ -398,7 +407,11 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 				local burstAt = fuse(mech, from, to - from, gun.flak)
 				if burstAt then
 					to, bursts = burstAt, true
-					burst(mech, to, gun.flak, damage)
+					local stacked = damage * Flak.boost(Flak.steps(flakStacks[mech], now))
+					local _, _, total = burst(mech, to, gun.flak, stacked)
+					if total > 0 then
+						flakStacks[mech] = Flak.landed(flakStacks[mech], now)
+					end
 				elseif hit then
 					dealt, soaked = MechHealth.hit(hit.Instance, damage * Flak.GROUND_SHARE, mech, "Shot")
 				end

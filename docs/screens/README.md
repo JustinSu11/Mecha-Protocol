@@ -32,6 +32,16 @@ Redesigned by Claude on 2026-12-21 with the roblox-ui-creation skill, in the sho
 | Contracts tab | [contracts](daily/contracts.jpg) |
 | Reward at match end (PC left, phone right) | [reward-at-match-end](daily/reward-at-match-end.jpg) |
 
+## Admin panel
+
+Designed by Claude on 2026-12-21 with the roblox-ui-creation skill, in the shop's look, from what HD Admin and Adonis offer. Justin approved it the same day. The design is at the bottom of [the game screens canvas](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e). Names and numbers are sample data. In the game, the Bots card has no bracket list: bots follow the match's bracket.
+
+| Screen | PC | Phone, sideways |
+| --- | --- | --- |
+| Players | [players-pc](admin/AdminPlayers.jpg) | [players-phone](admin/AdminPlayersPhone.jpg) |
+| Match & me | [match-pc](admin/AdminMatch.jpg) | [match-phone](admin/AdminMatchPhone.jpg) |
+| Bans | [bans-pc](admin/AdminBans.jpg) | [bans-phone](admin/AdminBansPhone.jpg) |
+
 ## Icons
 
 `icons/` holds the menu icons from the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e): white with a dark outline on a transparent 256 × 256 picture, so the button's own color shows behind them. Once uploaded to Roblox, their ids go in `src/client/UiImages.luau`.

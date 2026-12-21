@@ -21,4 +21,27 @@ function Flak.fuse(along: number, off: number, length: number, radius: number): 
 	return math.clamp(along, 0, length)
 end
 
+-- Flak that keeps hitting hits harder, as Robocraft's did: each burst that damages a mech within STACK_WINDOW seconds
+-- of the last one adds STACK_STEP to the next, up to STACK_MOST steps. A pause longer than that starts again from one.
+Flak.STACK_STEP = 0.15
+Flak.STACK_MOST = 4
+Flak.STACK_WINDOW = 1.5
+
+export type Stack = { count: number, at: number }
+
+-- How many steps a burst at `now` gets, after the bursts in `stack`.
+function Flak.steps(stack: Stack?, now: number): number
+	return if stack and now - stack.at <= Flak.STACK_WINDOW then stack.count else 0
+end
+
+-- What a burst at `now` that damaged a mech leaves for the next one.
+function Flak.landed(stack: Stack?, now: number): Stack
+	return { count = math.min(Flak.steps(stack, now) + 1, Flak.STACK_MOST), at = now }
+end
+
+-- How many times its usual damage a burst with `steps` deals.
+function Flak.boost(steps: number): number
+	return 1 + Flak.STACK_STEP * steps
+end
+
 return Flak
