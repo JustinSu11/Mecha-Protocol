@@ -14,6 +14,10 @@ local ONLY: { string }? = nil
 -- True uploads the meshes and prints their IDs without adding anything to the place, for a place that must not change,
 -- such as a Team Create place. Then build the models from the IDs in a local copy.
 local UPLOAD_ONLY = false
+-- Meshes uploaded before, as "<model>.<channel>" to asset ID. Uploads in this run are added to it.
+local KNOWN: { [string]: number } = {}
+-- Called after each job, such as to save KNOWN.
+local AFTER_JOB: (() -> ())? = nil
 
 local AssetService = game:GetService("AssetService")
 local HttpService = game:GetService("HttpService")
@@ -89,7 +93,8 @@ local function build(spec): Model
 	root.Parent = model
 	model.PrimaryPart = root
 	for _, mesh in spec.meshes do
-		local asset = mesh.asset or upload(`{spec.name}.{mesh.c}`, mesh)
+		local asset = mesh.asset or KNOWN[`{spec.name}.{mesh.c}`] or upload(`{spec.name}.{mesh.c}`, mesh)
+		KNOWN[`{spec.name}.{mesh.c}`] = asset
 		print(`MESH {spec.name}.{mesh.c} {asset}`)
 		local part = partFrom(asset)
 		part.Name = `Body_{mesh.c}`
@@ -133,7 +138,13 @@ end
 local function run(job)
 	if UPLOAD_ONLY then
 		for _, spec in if job.part then { job.part } else { job.crate.body, job.crate.lid } do
-			build(spec):Destroy()
+			for _, mesh in spec.meshes do
+				local key = `{spec.name}.{mesh.c}`
+				if not mesh.asset and not KNOWN[key] then
+					KNOWN[key] = upload(key, mesh)
+					print(`MESH {key} {KNOWN[key]}`)
+				end
+			end
 		end
 		return
 	end
@@ -175,12 +186,15 @@ for _, name in names do
 	local crate = string.match(name, "^(%a+)Crate$") or (if name == "Rustbox" or name == "Lockbox" then name else nil)
 	local holder = ReplicatedStorage:FindFirstChild(if crate then "CrateModels" else "PartModels")
 	local there = holder and holder:FindFirstChild(crate or name)
-	if there and there:GetAttribute("FromKit") and not ONLY then
+	if there and there:GetAttribute("FromKit") and not ONLY and not UPLOAD_ONLY then
 		continue
 	end
 	local ok, problem = pcall(function()
 		run(fetch(name))
 	end)
+	if AFTER_JOB then
+		AFTER_JOB()
+	end
 	if ok then
 		done += 1
 		print(`DONE {name}`)
