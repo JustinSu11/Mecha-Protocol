@@ -134,7 +134,6 @@ function InventoryScreen.start()
 	arrow.Size = UDim2.fromOffset(48, FUSE_ART)
 	arrow.TextColor3 = Ui.colors.rust
 	arrow.TextXAlignment = Enum.TextXAlignment.Center
-	Ui.outline(arrow)
 	local toArt, toView, toMark = fuseArt(3)
 	local info = Ui.card(panel, 2)
 	local progress = Ui.bar(panel, Ui.colors.rust)
@@ -176,8 +175,8 @@ function InventoryScreen.start()
 		local full = total == Fusing.COUNT
 		local from, to = Grades.names[grade], Grades.names[grade + 1]
 		local fromColor, toColor = Ui.gradeColor(grade), Ui.gradeColor(grade + 1)
-		Ui.paintArt(fromArt, fromColor, Ui.tier(grade), total > 0)
-		Ui.paintArt(toArt, toColor, Ui.tier(grade + 1), target ~= nil)
+		Ui.paintArt(fromArt, fromColor, Ui.tier(grade))
+		Ui.paintArt(toArt, toColor, Ui.tier(grade + 1))
 		-- The first part added stands for the rest, under how many of the ten are in.
 		local first: string? = nil
 		for id, count in used do
@@ -265,7 +264,7 @@ function InventoryScreen.start()
 		if pick then
 			local part = Parts.list[pick]
 			local color = Ui.gradeColor(part.grade)
-			Ui.paintArt(stage, color, Ui.tier(part.grade), true)
+			Ui.paintArt(stage, color, Ui.tier(part.grade))
 			if menu.isShown() then
 				PartPreview.part(stageView, pick)
 			end

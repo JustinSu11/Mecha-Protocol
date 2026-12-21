@@ -26,8 +26,8 @@ function TipPrompt.start()
 	gui.ResetOnSpawn = false
 	local panel = Instance.new("Frame")
 	panel.AnchorPoint = Vector2.new(0.5, 0)
-	panel.BackgroundColor3 = Ui.colors.ink
-	panel.BackgroundTransparency = 0.22
+	panel.BackgroundColor3 = Ui.colors.steel
+	panel.BackgroundTransparency = Ui.PANEL_FADE
 	panel.Visible = false
 	panel.Parent = gui
 	Ui.corner(panel, 18)
@@ -40,24 +40,24 @@ function TipPrompt.start()
 	waiting.Position = UDim2.fromScale(0.3, 0.45)
 	waiting.Size = UDim2.fromScale(0.6, 0.45)
 	waiting.TextXAlignment = Enum.TextXAlignment.Left
-	-- The seconds left, in a gold ring.
+	-- The seconds left, in an orange box.
 	local count = Ui.label(panel, "", 20, Ui.fonts.number)
 	count.AnchorPoint = Vector2.new(1, 0.5)
 	count.Position = UDim2.fromScale(0.27, 0.675)
 	count.BackgroundTransparency = 0
 	count.BackgroundColor3 = Ui.colors.well
-	Ui.corner(count, 999)
-	Ui.stroke(count, Ui.colors.rust, 4)
+	Ui.corner(count, 2)
+	Ui.stroke(count, Ui.colors.rust, 2)
 	local up = Ui.button(panel, "GET UP")
 	up.AnchorPoint = Vector2.new(0.5, 0)
 	up.Position = UDim2.fromScale(0.5, 0.45)
 	Ui.tint(up, "Main")
 	local key = Ui.label(up, "Space", 14, Ui.fonts.title)
 	key.AnchorPoint = Vector2.new(1, 1)
-	key.Position = UDim2.new(1, 10, 1, 10)
+	key.Position = UDim2.new(1, 6, 1, 6)
 	key.BackgroundTransparency = 0
 	key.BackgroundColor3 = Ui.colors.bone
-	key.TextColor3 = Color3.fromHex("#13235e")
+	key.TextColor3 = Ui.colors.ink
 	Ui.corner(key, 8)
 	Ui.stroke(key)
 	gui.Parent = player:WaitForChild("PlayerGui")

@@ -50,12 +50,12 @@ local PILL_HEIGHT, PILL_GAP = 34, 6
 local RESULTS_WIDTH, TITLE_SIZE, SMALL_TITLE_SIZE = 560, 64, 36
 local TILE_WIDTH, TILE_HEIGHT, SMALL_TILE_HEIGHT, LEVEL_WIDTH = 150, 110, 76, 90
 -- Scrap is gold, XP blue and anything new purple, like the shop's rarity colors.
-local TILE_SCRAP, TILE_XP, TILE_NEW = Color3.fromHex("#b8860b"), Color3.fromHex("#2f7bff"), Color3.fromHex("#8a3fd1")
+local TILE_SCRAP, TILE_XP, TILE_NEW = Color3.fromHex("#b8860b"), Color3.fromHex("#1f8fe0"), Color3.fromHex("#8a3fd1")
 local TONES: { [HudText.Tone]: Color3 } = {
 	Plain = Ui.colors.bone,
 	Good = Ui.colors.good,
 	Warn = Ui.colors.hazard,
-	Bad = Ui.colors.bad,
+	Bad = Ui.colors.short,
 	Scrap = Ui.colors.scrap,
 	Quiet = Ui.colors.dim,
 	Prize = Ui.colors.rust,
@@ -536,7 +536,7 @@ local function createPills(parent: Instance): Pills
 		Ui.outline(label)
 		return label
 	end
-	local mine = pill(Color3.fromHex("#2f7bff"), 1)
+	local mine = pill(Color3.fromHex("#1f8fe0"), 1)
 	local theirs = pill(Ui.colors.bad, 2)
 	return {
 		frame = frame,
@@ -678,7 +678,7 @@ function Hud.start()
 		end
 		-- A window fills a phone. On bigger screens the first line fits above it.
 		if HangarMenu.isOpen() or Tablet.isOpen() then
-			lines = if isNarrow or isShort then {} else { lines[1] }
+			lines = if isNarrow or isShort or HangarMenu.isShop() then {} else { lines[1] }
 		end
 		if isOpening then
 			lines = {}
