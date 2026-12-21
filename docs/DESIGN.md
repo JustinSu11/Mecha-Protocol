@@ -464,7 +464,7 @@ The builder is free-form: parts snap together at attachment points, with no body
 **The three checks**
 
 1. **CPU:** exactly one, and every other part connects back to it. No loose parts. A [drone](#combat-and-damage) floats beside the mech, but it still belongs to the snap it was put on.
-2. **Movement:** at least one movement part, placed so it can reach the ground. Thrusters and stabilizers only support movement, so they don't count on their own.
+2. **Movement:** at least one movement part, placed so it can reach the ground. Hover pads count wherever they sit, because they float on air (Justin, 2026-12-21). Thrusters and stabilizers only support movement, so they don't count on their own.
 3. **Damage:** at least one weapon part. Ramming alone does not count.
 
 **Power is a measure, not a limit**
