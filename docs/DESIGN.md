@@ -197,6 +197,7 @@ Claude chose these details, so they can change:
 - `SoloYard.Arena.ModuleSlots` holds one anchored, invisible part in the middle of each slot that gets a new module every match. Their names set their order. Without this folder, only the 4 by 4 grid in the middle changes.
 - A lift's `Platform` is at least as wide and as long as an airlock's. Both face the way the squad should look.
 - `SoloYard.HangarRing.Docks` holds one model per dock, with two anchored parts: `Rig`, where the pilot stands, and `MechSpot`, the floor under the mech. `BuilderControls.BuildHere` is where the pilot opens the builder.
+- **A dock never hides an entrance.** Justin asked for this on 2026-12-21. A dock next to a practice arena stands at least 150 studs beside its doorway, and the doorway can be seen from 480 studs away on the walkway (the numbers are Claude's choice). `tests/entrances.luau` checks this against [the exported layout](maps/hangar-layout.json), so export it again with `models/map/layout.luau` after moving anything on the ring.
 - `SoloYard.HangarRing.PracticeArenas` holds one model per practice arena. Each has an invisible part named `Zone` that fills the space where weapons work. Shots stop at its edge.
 - `SoloYard.HangarRing.SpectatorSeats` holds the `Seat`s for spectating.
 - `SoloYard.HangarRing.TravelStops` holds one flat, anchored part per quick travel stop. Its name is what players see in the Travel menu.
