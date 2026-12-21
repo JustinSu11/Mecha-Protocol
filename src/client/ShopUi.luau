@@ -5,10 +5,12 @@
 -- keeps the scrapyard look.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Grades = require(Shared:WaitForChild("Grades"))
 local GridFit = require(Shared:WaitForChild("GridFit"))
+local Parts = require(Shared:WaitForChild("Parts"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
 
 local ShopUi = {}
@@ -69,6 +71,32 @@ local OUTLINE = 3
 local ITEM_HEIGHT, ITEM_WIDTH, ITEM_GAP, ITEM_ART = 206, 150, 12, 116
 -- How long the shine takes to cross a card of the top grades, in seconds.
 local SHINE_TIME = 2.6
+-- A card's picture, from the top-played games' shops (Justin asked on 2026-12-21 for "more pizazz" there, and for
+-- every card to move): the grade's color fills it, dark at the top and bright at the bottom, with turning rays,
+-- a light behind the model, a shadow under it and twinkling sparkles. Each list is by tier, from 0 to 3.
+-- How many seconds the rays take to go around once. Higher grades turn faster.
+local RAY_TURN = { 30, 22, 14, 9 }
+-- How see-through the rays are, and the light behind the model.
+local RAY_FADE = { 0.86, 0.8, 0.72, 0.68 }
+local SPOT_FADE = { 0.8, 0.67, 0.35, 0.2 }
+-- The dark color at the top of the picture.
+local ART_TOP = { "#1d2f73", "#16245c", "#120f3a", "#120a2a" }
+-- How many sparkles twinkle, and where, as shares of the picture.
+local SPARKLES = { 1, 2, 3, 5 }
+local SPARKLE_SPOTS = {
+	Vector2.new(0.14, 0.18),
+	Vector2.new(0.8, 0.24),
+	Vector2.new(0.7, 0.7),
+	Vector2.new(0.24, 0.64),
+	Vector2.new(0.5, 0.12),
+}
+local SPARKLE_SIZE, SPARKLE_TIME = 14, 0.9
+-- How many beams cross the middle. Each one makes two rays.
+local BEAMS = 8
+-- Weapons lie on a diagonal, as on the RIVALS and Blade Ball cards, in degrees.
+local WEAPON_TILT = -22
+-- How much bigger than the picture the 3D window is, so the model fills it.
+local VIEW_GROW = 0.24
 
 -- Top to bottom colors of each kind of button, and its text color.
 local LOOKS: { [Look]: { top: Color3, bottom: Color3, text: Color3 } } = {
@@ -455,6 +483,179 @@ local function tag(parent: Instance): TextLabel
 	return label
 end
 
+-- Every picture with rays, so one loop turns them all.
+local turning: { [Frame]: number } = {}
+local turner: RBXScriptConnection? = nil
+
+-- Whether a picture can be seen: it and every frame around it are shown.
+local function isShown(item: GuiObject): boolean
+	local at: Instance? = item
+	while at and at:IsA("GuiObject") do
+		if not at.Visible then
+			return false
+		end
+		at = at.Parent
+	end
+	return at ~= nil and at:IsA("ScreenGui") and at.Enabled
+end
+
+-- A soft oval: bright in the middle and gone at its edges.
+local function oval(parent: Instance, name: string): Frame
+	local frame = Instance.new("Frame")
+	frame.Name = name
+	frame.AnchorPoint = Vector2.new(0.5, 0.5)
+	frame.BorderSizePixel = 0
+	ShopUi.corner(frame, 9999)
+	local soft = Instance.new("UIGradient")
+	soft.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.5, 0),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	soft.Parent = frame
+	frame.Parent = parent
+	return frame
+end
+
+-- Puts the layers into a card's picture, back to front: rays, the light behind the model, the shadow under it,
+-- sparkles and the inner edge. `paintArt` colors them. The 3D window goes on top of these.
+function ShopUi.art(art: Frame)
+	art.ClipsDescendants = true
+	local rays = Instance.new("Frame")
+	rays.Name = "Rays"
+	rays.AnchorPoint = Vector2.new(0.5, 0.5)
+	rays.Position = UDim2.fromScale(0.5, 0.58)
+	rays.Size = UDim2.fromScale(1, 1)
+	rays.BackgroundTransparency = 1
+	rays.Parent = art
+	for at = 1, BEAMS do
+		local beam = Instance.new("Frame")
+		beam.AnchorPoint = Vector2.new(0.5, 0.5)
+		beam.Position = UDim2.fromScale(0.5, 0.5)
+		beam.Size = UDim2.new(0, 16, 2.6, 0)
+		beam.SizeConstraint = Enum.SizeConstraint.RelativeXX
+		beam.BackgroundColor3 = Color3.new(1, 1, 1)
+		beam.BorderSizePixel = 0
+		beam.Rotation = (at - 1) * 180 / BEAMS
+		-- Fades toward its ends, so the rays come from the middle.
+		local ends = Instance.new("UIGradient")
+		ends.Rotation = 90
+		ends.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.5, 0),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		ends.Parent = beam
+		beam.Parent = rays
+	end
+	local spot = oval(art, "Spot")
+	spot.Position = UDim2.fromScale(0.5, 0.58)
+	spot.Size = UDim2.fromScale(1.1, 1)
+	spot.BackgroundColor3 = Color3.new(1, 1, 1)
+	local floor = oval(art, "Floor")
+	floor.Position = UDim2.fromScale(0.5, 0.88)
+	floor.Size = UDim2.fromScale(0.62, 0.11)
+	floor.BackgroundColor3 = ShopUi.colors.ink
+	floor.BackgroundTransparency = 0.45
+	for at, place in SPARKLE_SPOTS do
+		local sparkle = Instance.new("Frame")
+		sparkle.Name = `Sparkle{at}`
+		sparkle.AnchorPoint = Vector2.new(0.5, 0.5)
+		sparkle.Position = UDim2.fromScale(place.X, place.Y)
+		sparkle.Size = UDim2.fromOffset(SPARKLE_SIZE, SPARKLE_SIZE)
+		sparkle.BackgroundTransparency = 1
+		sparkle.ZIndex = 4
+		sparkle.Visible = false
+		-- A four-pointed star: two thin bars across each other.
+		for _, turn in { 0, 90 } do
+			local bar = Instance.new("Frame")
+			bar.AnchorPoint = Vector2.new(0.5, 0.5)
+			bar.Position = UDim2.fromScale(0.5, 0.5)
+			bar.Size = UDim2.fromScale(0.22, 1)
+			bar.Rotation = turn
+			bar.BackgroundColor3 = Color3.new(1, 1, 1)
+			bar.BorderSizePixel = 0
+			ShopUi.corner(bar, 9999)
+			bar.Parent = sparkle
+		end
+		local size = Instance.new("UIScale")
+		size.Scale = 0.3
+		size.Parent = sparkle
+		sparkle.Parent = art
+		-- Each one twinkles on its own beat.
+		task.delay((at - 1) * 0.35, function()
+			TweenService:Create(
+				size,
+				TweenInfo.new(SPARKLE_TIME, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+				{ Scale = 1 }
+			):Play()
+		end)
+	end
+	-- The inner edge in the grade's color, 3 pixels in, so the card's own edge doesn't cut it off.
+	local edge = Instance.new("Frame")
+	edge.Name = "Edge"
+	edge.Position = UDim2.fromOffset(OUTLINE, OUTLINE)
+	edge.Size = UDim2.new(1, -2 * OUTLINE, 1, -2 * OUTLINE)
+	edge.BackgroundTransparency = 1
+	edge.ZIndex = 4
+	edge.Visible = false
+	ShopUi.stroke(edge, nil, OUTLINE)
+	edge.Parent = art
+	turning[rays] = 0
+	if not turner then
+		turner = RunService.PreRender:Connect(function(step)
+			for frame, speed in turning do
+				if not frame.Parent then
+					turning[frame] = nil
+				elseif speed > 0 and isShown(frame) then
+					frame.Rotation = (frame.Rotation + step * speed) % 360
+				end
+			end
+		end)
+	end
+end
+
+-- Colors a picture made with `art` in `color`, louder for a higher `tier` (see `tier`). Without `lively`, nothing
+-- moves, for a card that can't be had.
+function ShopUi.paintArt(art: Frame, color: Color3, tier: number, lively: boolean)
+	local step = tier + 1
+	art.BackgroundTransparency = 0
+	fade(art, Color3.fromHex(ART_TOP[step]), color)
+	local found = art:FindFirstChild("Fade")
+	if found and found:IsA("UIGradient") then
+		-- Grades 1 to 3 stay a little calmer at the bottom.
+		found.Transparency = NumberSequence.new(0, if tier == 0 then 0.4 else 0)
+	end
+	local rays = art:FindFirstChild("Rays")
+	if rays and rays:IsA("Frame") then
+		for _, beam in rays:GetChildren() do
+			if beam:IsA("Frame") then
+				beam.BackgroundTransparency = RAY_FADE[step]
+			end
+		end
+		turning[rays] = if lively then 360 / RAY_TURN[step] else 0
+	end
+	local spot = art:FindFirstChild("Spot")
+	if spot and spot:IsA("Frame") then
+		spot.BackgroundTransparency = SPOT_FADE[step]
+	end
+	for at = 1, #SPARKLE_SPOTS do
+		local sparkle = art:FindFirstChild(`Sparkle{at}`)
+		if sparkle and sparkle:IsA("Frame") then
+			sparkle.Visible = lively and at <= SPARKLES[step]
+		end
+	end
+	local edge = art:FindFirstChild("Edge")
+	if edge and edge:IsA("Frame") then
+		-- From grade 4, the picture has an edge in the grade's color.
+		edge.Visible = tier >= 1
+		local stroke = edge:FindFirstChildOfClass("UIStroke")
+		if stroke then
+			stroke.Color = color
+		end
+	end
+end
+
 -- One card for a grid from ShopUi.cards: a picture with the grade's color behind it, a name, the grade and a line,
 -- and the price at the bottom. Color it with `grade`.
 function ShopUi.item(parent: Instance, order: number): Item
@@ -479,10 +680,18 @@ function ShopUi.item(parent: Instance, order: number): Item
 	rule.BackgroundColor3 = ShopUi.colors.ink
 	rule.BorderSizePixel = 0
 	rule.Parent = button
-	local view = ShopUi.view(button)
-	view.Position = UDim2.fromOffset(6, 6)
-	view.Size = UDim2.new(1, -12, 0, ITEM_ART - 12)
-	view.ZIndex = 2
+	ShopUi.art(stripe)
+	-- Bigger than the picture, so the model fills it. The card cuts off what sticks out.
+	local view = ShopUi.view(stripe)
+	view.AnchorPoint = Vector2.new(0.5, 0.5)
+	view.Position = UDim2.fromScale(0.5, 0.5)
+	view.Size = UDim2.fromScale(1 + VIEW_GROW, 1 + VIEW_GROW)
+	view.ZIndex = 3
+	view:GetAttributeChangedSignal("Shows"):Connect(function()
+		local shows = view:GetAttribute("Shows")
+		local part = typeof(shows) == "string" and Parts.list[shows]
+		view.Rotation = if part and part.kind == "Weapon" then WEAPON_TILT else 0
+	end)
 	local corner = tag(button)
 	local name = ShopUi.label(button, "", 18, ShopUi.fonts.title)
 	name.Position = UDim2.fromOffset(10, ITEM_ART + 8)
@@ -534,31 +743,7 @@ function ShopUi.grade(item: Item, grade: number, muted: boolean?)
 	local color = if muted then ShopUi.colors.dim else ShopUi.gradeColor(grade)
 	local tier = if muted then 0 else ShopUi.tier(grade)
 	local art = item.stripe
-	art.BackgroundColor3 = color
-	art.BackgroundTransparency = if tier == 0 then 0.75 else 0
-	local found = art:FindFirstChild("Fade")
-	if tier == 0 then
-		if found then
-			found:Destroy()
-		end
-	else
-		local gradient = if found and found:IsA("UIGradient") then found else Instance.new("UIGradient")
-		gradient.Name = "Fade"
-		gradient.Parent = art
-		if tier == 1 then
-			-- Bright at the top left, fading to the card.
-			gradient.Rotation = 70
-			gradient.Transparency = NumberSequence.new(0.33, 0.8)
-		else
-			-- Brightest in the middle, like a light behind the part.
-			gradient.Rotation = 0
-			gradient.Transparency = NumberSequence.new({
-				NumberSequenceKeypoint.new(0, 0.6),
-				NumberSequenceKeypoint.new(0.5, 0),
-				NumberSequenceKeypoint.new(1, 0.6),
-			})
-		end
-	end
+	ShopUi.paintArt(art, color, tier, not muted)
 	-- From grade 7, the edge of the card glows in its color.
 	local edge = item.button:FindFirstChildOfClass("UIStroke")
 	if edge then
@@ -579,7 +764,8 @@ function ShopUi.grade(item: Item, grade: number, muted: boolean?)
 		band.Size = UDim2.fromScale(1, 1)
 		band.BackgroundColor3 = Color3.new(1, 1, 1)
 		band.BorderSizePixel = 0
-		band.ZIndex = 2
+		-- Over the model too, like light crossing glass.
+		band.ZIndex = 4
 		local light = Instance.new("UIGradient")
 		light.Rotation = 25
 		light.Transparency = NumberSequence.new({

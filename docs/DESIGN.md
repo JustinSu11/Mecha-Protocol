@@ -246,7 +246,8 @@ Every screen looks like yard equipment: issued by the prison, stamped out of ste
 | --- | --- |
 | One color draws the eye | The buy button is the only bright green thing. Everything else is calmer blue |
 | Colors carry meaning | Green buys, red means you can't or the clock is running, gold is premium. A price you can't afford turns red |
-| Rarity is visible | Grades 1 to 3 are flat, 4 to 6 get a gradient, 7 to 9 glow, and 10 to 12 glow with a moving shine |
+| Rarity is visible | Grades 1 to 3 are calmest, 4 to 6 get an inner edge in the grade's color, 7 to 9 glow, and 10 to 12 glow with a moving shine |
+| Every card moves | Justin asked on 2026-12-21 for "more pizazz" in the card pictures, from the top-played games, and for every shop item to move. Like RIVALS and Blade Ball, the grade's color fills the picture, dark at the top and bright at the bottom, and weapons lie on a diagonal and fill it. Like Pet Simulator 99, rays turn behind the model with a light behind it. A shadow sits under it and sparkles twinkle. Higher grades turn faster and have more sparkles (1 to 5). Claude chose the speeds and counts |
 | Hierarchy | Item, then price, then button, from biggest to smallest |
 | Big buttons in one place (Fitts's law) | Buy is always the large button at the bottom right |
 | Few choices at a time (Hick's law) | Tabs, and a Featured tab first with at most five offers |
