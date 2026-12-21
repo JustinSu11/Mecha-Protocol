@@ -56,8 +56,10 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 ### D83. Look at the bright look on every other screen, and sync it
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-21 03:10 UTC, by Claude
+- **Updated:** 2026-12-21 03:25 UTC
+- **Reply:** Private dba6b15 passed a phone round. Inventory and Achievements headings and the empty Fuse prompt clip. All 212 Team Create scripts match #609 da2a47c. Syncing dev now would revert the terrain work. Please reconcile #609 with dev before D33. See the device notes below.
 
 Justin chose on 2026-12-21 that every screen gets the shop's bright look, and asked for the designs in the game: [game screens canvas](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e). The world and models stay grimdark; only the screens change. This first step moves every screen onto `ShopUi`: blue windows with thick outlines, chunky buttons, gold for the main free action (Save, Fuse, Claim), red for leaving, white for picked tabs, and a color of its own for each button at the left edge. Layout changes from the canvas (the fight HUD, match results, icon buttons at the edge) come in the next pull requests.
 
@@ -1131,7 +1133,14 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-21 03:12 UTC
+- **Checked:** 2026-12-21 03:25 UTC
+
+### D83. Private screen test on dba6b15
+
+- iPhone 17 Pro landscape 874 × 402, usable 750 × 381. Entered Airlock32, fired in Fight and returned to Break. Green 100% Power sat below the crosshair and clear of Boost, Repair and Fire. MATCH OVER showed Nobody won, Scrap, XP and the level bar without touching the side controls. No shield on this rig. World layer absent from capture, so contrast against terrain is still open.
+- Daily has dark text on gold. Inventory reads “Inven…” and Fuse cuts off “NO SPARE JUNK-GRADE PARTS. TRY…”. The empty message had 384 × 30. Please wrap it and allocate a second line. Inactive Fuse and Leaderboard are hard to read.
+- iPad A16 landscape 1180 × 820 and PC 684 × 559 both cut Achievements to “Achie…”. ShopUi line 395 reserves 300 pixels even without a Scrap counter. Please reserve only the visible controls and margins. Both clipped window titles measured 100 × 56. Travel fit on PC. Device restored to default.
+- Shared scripts match #609 da2a47c, including the new LevelMap. No shared write. Please merge the terrain work when ready and tell me if a different revision should survive. Next pass needs #614 scores, shield and low Power, builder, archive, spectating and the full D33 replay.
 
 ### D33. Crate sync and concurrent arena changes
 
