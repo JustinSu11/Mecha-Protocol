@@ -4,6 +4,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local PartBlock = require(Shared:WaitForChild("PartBlock"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local BuildRules = require(Shared:WaitForChild("BuildRules"))
+local MechLayout = require(Shared:WaitForChild("MechLayout"))
 
 local PartPreview = {}
 
@@ -63,6 +65,22 @@ function PartPreview.part(view: ViewportFrame, id: string)
 	block.Anchored = true
 	block.Parent = model
 	fill(view, id, model)
+end
+
+-- Shows a whole mech. Only call it with a build that has no MechLayout.problems. `shows` names it, so the same mech isn't
+-- built twice.
+function PartPreview.build(view: ViewportFrame, shows: string, build: BuildRules.Build)
+	if view:GetAttribute("Shows") == shows then
+		return
+	end
+	local model = Instance.new("Model")
+	for index, spot in MechLayout.place(build) do
+		local placed = build[index]
+		local block = PartBlock.create(placed.id, index, PartBlock.frame(spot), placed.paint, placed.finish)
+		block.Anchored = true
+		block.Parent = model
+	end
+	fill(view, shows, model)
 end
 
 -- Puts a lit hexagon in `color` under the part the window shows. Three bars across each other make the hexagon.

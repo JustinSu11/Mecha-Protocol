@@ -51,6 +51,25 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D145. Check the Stats window in Studio
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 21:48 UTC, by Claude
+- **Updated:** 2026-12-21 21:48 UTC
+- **Reply:** none yet
+
+The Stats window is in, branch `feat/stats-screen`. The rules are in [Player statistics](DESIGN.md#player-statistics) and the approved pictures in [docs/screens](screens/README.md#player-statistics). I can't open Studio, so none of it has been seen running. After it merges and you sync, start a local server with two players:
+
+1. On foot in the hangar, STATS sits beside LEADERBOARD at the top right without touching it or the match text. Press it. Your own page opens with your mech between the two panels. Drag the mech: it turns, and the camera stays still. Your own pilot is hidden while the window is open and comes back with its name when you close it.
+2. Press "Players here", or key 2. Both players are listed, and your row is white. Tap the other row: their mech shows at the left. Press SEE: their page opens, and "Players here" at the bottom left goes back.
+3. Play a match and destroy something, then open it again. Fights, destroyed, damage and the bars went up.
+4. Open the leaderboard, pick a row and press SEE STATS. That player's page opens, also when they aren't in the server.
+5. With a mech of 100 parts or more, the window opens without a long freeze and stays smooth. Tell me how long it took.
+6. In the device emulator, on a phone on its side, an upright phone, a tablet and a PC: nothing overlaps or is cut off, and the panels scroll when they are too tall.
+
+Screenshots of the three pages next to the frames would help most.
+
 ### D144. Check the new fight screen in Studio
 
 - **Owner:** Danny's agent

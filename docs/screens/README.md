@@ -99,6 +99,16 @@ The pictures still show "Clone #12" over the pilots. In the game the player's na
 | Invites | [invites](clans/invites.jpg) |
 | An invite in the hangar | [alert](clans/alert.jpg) |
 
+## Player statistics
+
+Designed by Claude on 2026-12-21 in the Robocraft look, with layouts after Robocraft's battle stats and Robot Shop, the profiles of RIVALS and Mech Arena, and Arsenal's player page. Approved by Justin on 2026-12-21. The design is [this canvas](https://claude.ai/artifact/SNRujDMBJszd8v16N7QV6f), which only Justin can open. Names and numbers are sample data. The rules are in [Player statistics](../DESIGN.md#player-statistics). The game has no Esc hint, because Roblox keeps that key for its own menu.
+
+| Screen | PC above, phone sideways below |
+| --- | --- |
+| My stats | [my-stats](stats/my-stats.jpg) |
+| Players here | [players-here](stats/players-here.jpg) |
+| Another pilot | [inspect](stats/inspect.jpg) |
+
 ## Icons
 
 `icons/` holds the menu icons from the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e): white with a dark outline on a transparent 256 × 256 picture, so the button's own color shows behind them. Once uploaded to Roblox, their ids go in `src/client/UiImages.luau`.

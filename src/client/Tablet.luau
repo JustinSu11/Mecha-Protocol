@@ -15,6 +15,7 @@ local Parts = require(Shared:WaitForChild("Parts"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local Draft = require(script.Parent:WaitForChild("Draft"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local StatsLink = require(script.Parent:WaitForChild("StatsLink"))
 local Track = require(script.Parent:WaitForChild("Track"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
@@ -231,6 +232,7 @@ function Tablet.start()
 	local status = Ui.card(side, 2)
 	local action = Ui.button(side, "", 3)
 	Ui.tint(action, "Main")
+	local statsButton = Ui.button(side, "SEE STATS", 4)
 	local reportButton = Ui.button(side, "", 6)
 	reportButton.TextSize = 15
 	local nameBox = Instance.new("TextBox")
@@ -291,6 +293,8 @@ function Tablet.start()
 		picked = item
 		model = show(view, item and item.build)
 		action.Visible = false
+		-- The Stats window belongs to the hangar, so not while the builder is behind this.
+		statsButton.Visible = item ~= nil and item.fromBoard and giveBuilder == nil
 		reportButton.Visible = item ~= nil and item.slot ~= nil and not item.fromBoard and item.owner ~= player.UserId
 		reportButton.Text = REPORT
 		Ui.tint(reportButton, "Plain")
@@ -475,6 +479,13 @@ function Tablet.start()
 				Ui.tint(other, "Plain")
 			end
 			load("uploads", item.owner)
+		end
+	end)
+	statsButton.Activated:Connect(function()
+		local item = picked
+		if item then
+			close()
+			StatsLink.see(item.owner)
 		end
 	end)
 	reportButton.Activated:Connect(function()
