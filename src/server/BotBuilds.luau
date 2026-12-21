@@ -133,7 +133,8 @@ BotBuilds.list = {
 		{ id = "JunkRailgun", parent = 4, cell = { x = 1, y = 2, z = 0 }, face = 4 },
 		{ id = "JunkMachineGun", parent = 4, cell = { x = -2, y = 2, z = 0 }, face = 3, turn = 2 },
 	},
-	-- A low artillery mech on quadruped legs.
+	-- A low artillery mech on quadruped legs. Its machine gun and missile sit on towers of cubes behind the legs, so they
+	-- fire forward over them.
 	{
 		{ id = "JunkCpu", grid = 10 },
 		{ id = "JunkQuadLeg", parent = 1, cell = { x = 1, y = -1, z = 0 }, face = 4 },
@@ -143,6 +144,14 @@ BotBuilds.list = {
 		{ id = "JunkPlate", parent = 1, cell = { x = 0, y = -1, z = 1 }, face = 6 },
 		{ id = "JunkMortar", parent = 4, cell = { x = -1, y = 3, z = 0 }, face = 1 },
 		{ id = "JunkFrame", parent = 4, cell = { x = -1, y = 1, z = 1 }, face = 6 },
+		{ id = "JunkCube", parent = 8, cell = { x = 1, y = 1, z = 1 }, face = 4 },
+		{ id = "JunkCube", parent = 8, cell = { x = -2, y = 1, z = 1 }, face = 3 },
+		{ id = "JunkCube", parent = 8, cell = { x = 1, y = 2, z = 1 }, face = 1 },
+		{ id = "JunkCube", parent = 8, cell = { x = -2, y = 2, z = 1 }, face = 1 },
+		{ id = "JunkCube", parent = 11, cell = { x = 1, y = 3, z = 1 }, face = 1 },
+		{ id = "JunkCube", parent = 12, cell = { x = -2, y = 3, z = 1 }, face = 1 },
+		{ id = "JunkMachineGun", parent = 13, cell = { x = 2, y = 3, z = 1 }, face = 4 },
+		{ id = "JunkMissile", parent = 14, cell = { x = -3, y = 3, z = 1 }, face = 3, turn = 2 },
 	},
 	-- A walker that guards against flying mechs.
 	{

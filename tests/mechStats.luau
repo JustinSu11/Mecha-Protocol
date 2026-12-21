@@ -56,9 +56,11 @@ end
 assert(#heavy == BuildRules.MAX_PARTS, `The load test mech has {#heavy} parts`)
 assert(#BuildRules.problems(heavy, plenty) == 0 and #MechLayout.problems(heavy) == 0)
 -- Weight, as in Robocraft: free up to what the movement parts carry, then speed falls with the square of how far over,
--- down to a tenth. The load test mech is over six times as heavy as its legs carry, so it crawls at a tenth.
+-- down to a tenth. Past about 3.2 times what its legs carry, the square of the share drops under a tenth, and the load
+-- test mech is heavier than that, so it crawls at a tenth.
 local loaded = MechStats.of(heavy)
-assert(loaded.weight > 6 * loaded.carry and loaded.speed == 60 * 0.1, "Weight never stops a mech completely")
+assert(loaded.weight > math.sqrt(10) * loaded.carry, "The load test mech is lighter than this test needs")
+assert(loaded.speed == 60 * 0.1, "Weight never stops a mech completely")
 
 -- Thrusters. One on the back of the CPU pushes forward without turning the mech.
 assert(starter.push.x == 0 and starter.push.z == 0 and starter.spin == 0)
