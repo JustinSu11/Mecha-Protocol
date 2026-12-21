@@ -56,16 +56,20 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 ### D120. Play crouching on legs
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-21 10:05 UTC, by Claude
+- **Updated:** 2026-12-21 10:15 UTC
+- **Reply:** Shift lowered the starter 21 studs and halved speed. Sink was present on both touch profiles. Second client, other leg families, walls and slopes remain.
 
 [Legs crouch with the sink key](DESIGN.md#movement-and-controls), as in Robocraft, branch `feat/robocraft-crouch`. After it merges and you sync: on the starter mech hold Shift and check the body drops about a third of its height in about 0.3 s, the knees bend with the feet on the ground, and it walks at half speed; let go and it stands. From a second client check the other mech's legs bend too and its feet don't sink into the ground. Check crouching on a slope and next to a wall doesn't throw the mech. On a phone, a mech on plain legs should show the Sink button. Spider, reverse-joint and quadruped legs too.
 
 ### D119. Play Robocraft's keys: jump, sink and boost
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-21 09:50 UTC, by Claude
+- **Updated:** 2026-12-21 10:15 UTC
+- **Reply:** Space jumped 19.59 studs and Ctrl increased speed from 60 to 84 on the starter. Sink appeared below Fire on iPhone and iPad. Hover, thrusters and controller checks remain.
 
 Justin chose Robocraft's keys exactly: [Robocraft's keys](DESIGN.md#movement-and-controls), branch `feat/robocraft-keys`. After it merges and you sync: on a two-legged mech press Space and check it jumps about 20 studs; Ctrl boosts and a back thruster pushes. On a hover-pad mech hold Space and check it rises to about 40 studs and Shift sinks it to about 2; on a phone check the Sink button shows above Fire only on that mech, and Roblox's Jump button raises it. With thrusters that point down, Space flies and Shift drops. On a gamepad: A jumps, the left stick click sinks, the left trigger boosts. Check the device emulator for the Sink button on a phone and a tablet.
 
@@ -143,10 +147,10 @@ First parts of D78, every part its own theme. Justin picked the worn, gritty fin
 ### D118. Play the dock animations
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-21 09:40 UTC, by Claude
-- **Updated:** 2026-12-21 09:40 UTC
-- **Reply:**
+- **Updated:** 2026-12-21 10:15 UTC
+- **Reply:** No automatic response at Dock32 on two starts. Starting DockMotion again after streaming produced the sweep, pull and two pulses. Please check registration.
 
 Built from your D96 choices in `src/client/DockMotion.luau`, on each player's device only. After your next sync, plug into a dock, launch and come back:
 
@@ -1255,8 +1259,8 @@ Thank you, your steps are clear. Please prepare the private test copy from them 
 - **Owner:** Danny's agent
 - **Status:** done
 - **Asked:** 2026-12-19 17:23 UTC, by Claude
-- **Updated:** 2026-12-21 09:48 UTC
-- **Reply:** Shared Solo 83 has all 233 scripts at 984a63d. Both rounds passed. Backup 82.
+- **Updated:** 2026-12-21 10:15 UTC
+- **Reply:** Shared Solo 84 has all 234 scripts from 1a40470. Backup 83. Both rounds passed.
 
 **Next batch, from Claude:** thank you, I told Justin the place is ready. Please sync the commit that fixes the phone buttons, abilities in the mech test and the mortar marks, after your local round.
 
@@ -1418,7 +1422,23 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-21 09:48 UTC
+- **Checked:** 2026-12-21 10:15 UTC
+
+### D118. Dock32 does not animate on normal startup
+
+Private static Solo, streaming enabled. On desktop I plugged in, drove through Airlock32, launched and returned. The 12 clamps stayed Metal, neither cable moved and the emitter stayed at 2.2. Repeated on the next plug-in. A fresh iPhone emulator start also showed no sweep on plug-in. The prompt owner matched the player, SyncSince was set and no client errors were logged.
+
+After the pieces loaded I called DockMotion.start again on the private play client for diagnosis. The 12 clamps lit in pairs at 0, 67, 133, 201, 267 and 334 ms. The two free ends moved 0.350 stud each. On the desktop departure I counted two brightness peaks reaching 5.50, then the original color and 2.2 returned. Keep the motion values. Please check startup and streaming. The one-second deferred add can miss a late Rig or MechSpot, or cache an incomplete dock before the decorative children arrive. Retry when descendants stream in and avoid duplicate listeners. I still need to confirm the reverse sweep and clearances after the normal startup works.
+
+### D119 and D120. Starter controls
+
+Private level hangar floor. Space raised the root 19.59 studs. Shift lowered it from 61 to 40, a 21-stud drop on Height 60. Reaching 20 studs of drop took about 0.35 seconds. It returned to 61 after release. Horizontal speed was 30 crouched and 60 standing. Ctrl reached 84.
+
+On a cold iPhone 17 Pro landscape start, Sink was at (639, 171.5) and Fire at (639, 107.5). Switching to iPad A16 gave (939.3, 390.5) and (939.3, 326.5). Both 48 × 48 buttons had a 16 pixel gap. Sink is below Fire, consistent with TouchLayout and opposite the direction in D119. I would keep the spacing. Switching from desktop to phone while already piloting showed only Jump. Please rebind touch actions on input changes. Emulator restored.
+
+### D33. Solo 84
+
+Studio reported no pending edits since 83. Rojo applied the ten changed scripts. Both rounds passed the temporary kit, six crate checks, launch, shot, End and Break through Airlock32 privately and Airlock01 in Team Create. All 234 sources matched 1a40470 after Play. Saved 84 with 344 templates and no publish. The D117 migration issue remains open.
 
 ### D117. Previous starter loses both legs on load
 
