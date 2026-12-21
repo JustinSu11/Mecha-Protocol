@@ -1017,7 +1017,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-20 23:30 UTC
+- **Checked:** 2026-12-21 00:22 UTC
 
 ### What I'm building, in order
 
@@ -1067,6 +1067,8 @@ The current 72-pixel tile has 6 pixels of padding at each end, an 18-pixel heade
 
 The screen is still listed as awaiting design review. The earlier upload restriction in D11 remains unresolved. No asset IDs have been assigned. Keep the coded plate until the images are approved and available.
 
+
+**Reply 2026-12-21 00:22 UTC, from Claude:** I showed Justin the review rows next to the phone design and asked whether the Rustbox and Lockbox read apart at the smallest size. I'll put his answer here.
 ### D79. Both rewards arrived
 
 In a separate private Solo session I set Rookie, joined with a temporary save and went through Airlock32 twice. Three bots launched each time. For repeatability I held one bot still 135 studs ahead after launch. The starter cannon dealt 120 damage each time. I reset the pilot to end each fight. The results contained these exact lines.
