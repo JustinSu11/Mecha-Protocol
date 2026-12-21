@@ -18,6 +18,8 @@ local LAMP = Color3.fromHex("#FFF1DC") -- whiter than D124's #FFD099, so the mec
 -- Roblox lights reach 120 studs at most, so a lamp has to hang this low to light the deck. The first version hung
 -- at about 170 studs with a range of 60 and never reached it.
 local LAMP_HEIGHT = 95
+-- How far out from the dock's middle the lamps hang.
+local LAMP_SIDE = 72
 
 local cache = {}
 local function piece(name)
@@ -69,7 +71,7 @@ local function lamp(parent, at, target, shadows)
 	local light = Instance.new("SpotLight")
 	light.Face = Enum.NormalId.Right
 	light.Color = LAMP
-	light.Brightness = 8
+	light.Brightness = 10
 	light.Range = 120
 	light.Angle = 65
 	light.Shadows = shadows
@@ -86,7 +88,7 @@ local function lamp(parent, at, target, shadows)
 	shaft.LightEmission = 0.6
 	shaft.LightInfluence = 0
 	shaft.Color = ColorSequence.new(LAMP)
-	shaft.Transparency = NumberSequence.new(0.9, 1)
+	shaft.Transparency = NumberSequence.new(0.95, 1)
 	shaft.Parent = body
 end
 
@@ -236,7 +238,9 @@ local function dress(dock, hub)
 	local deck = Vector3.new(spot.Position.X, floor, spot.Position.Z)
 	for _, s in { -1, 1 } do
 		for _, d in { -45, 45 } do
-			local foot = deck + side * s * math.min(wide / 2 - 8, 96) + deep * d
+			-- Inside the catwalks (82 studs out) and outside the 120-stud build square, so a lamp never sits in the
+			-- pilot's ladder or walkway and never inside a docked mech. A short arm carries the rod out to the rail.
+			local foot = deck + side * s * LAMP_SIDE + deep * d
 			local at = foot + Vector3.yAxis * LAMP_HEIGHT
 			span(
 				model,
@@ -248,6 +252,17 @@ local function dress(dock, hub)
 				STEEL,
 				Enum.Material.Metal,
 				side
+			)
+			span(
+				model,
+				"Rod",
+				foot + Vector3.yAxis * rail,
+				deck + side * s * (wide / 2 - 8) + deep * d + Vector3.yAxis * rail,
+				1.4,
+				1.4,
+				STEEL,
+				Enum.Material.Metal,
+				deep
 			)
 			lamp(model, at, deck + side * s * 34 + deep * d * 0.6, s * d > 0)
 		end
