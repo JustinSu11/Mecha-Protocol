@@ -117,6 +117,7 @@ function Trigger.start()
 			local straight: { Barrel.Shot } = {}
 			-- Where each gun flashes, and how big. A scattergun flashes once for all its pellets.
 			local flashes: { [BasePart]: { at: CFrame, scale: number } } = {}
+			local aims = Barrel.aims(shots)
 			for _, shot in shots do
 				local part = shot.gun and Parts.list[shot.gun.Name]
 				if shot.lands then
@@ -126,9 +127,10 @@ function Trigger.start()
 				elseif shot.gun and part and part.gun and part.gun.fly then
 					Missiles.show(shot.gun, shot, part.gun.range, part.gun.fly)
 				elseif shot.gun and not Barrel.isPunch(shot.gun) then
-					local from = Barrel.tip(shot.gun, shot.to, shot.from, os.clock())
+					local aim = aims[shot.gun] or shot.to
+					local from = Barrel.tip(shot.gun, aim, shot.from, os.clock())
 					table.insert(straight, { gun = shot.gun, from = from, to = shot.to })
-					local way = shot.to - from
+					local way = aim - from
 					if part and part.gun and way.Magnitude > 0.05 then
 						flashes[shot.gun] = { at = CFrame.lookAlong(from, way), scale = Vfx.muzzle(part.gun) }
 					end
