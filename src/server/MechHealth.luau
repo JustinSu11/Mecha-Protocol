@@ -289,6 +289,9 @@ function MechHealth.hit(target: Instance, amount: number, attacker: Model, means
 	local result = Damage.hit(state, index, amount)
 	if result.dealt > 0 then
 		entry.hitAt = os.clock()
+		-- Counts the hits, so its pilot flinches in the rig. Looks only.
+		local hits = mech:GetAttribute("Hits")
+		mech:SetAttribute("Hits", (if typeof(hits) == "number" then hits else 0) + 1)
 	end
 	showShield(mech, state)
 	if result.shieldBroke and not result.exploded then

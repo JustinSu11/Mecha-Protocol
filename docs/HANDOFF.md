@@ -53,6 +53,16 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D95. Pick what moves in the hangar docks
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 08:24 UTC, by Claude
+
+Justin asked on 2026-12-21 for pilot and hangar animations. The pilots are done in code: they brace into the rig with a flash when they plug in, flinch when their mech is hit, and lean into a boost ([Piloting](DESIGN.md#piloting)). Please play that after your next sync.
+
+The hangar docks live only in Studio, so as art director please pick what should move there and how, and name each moving piece in the dock model. Ideas I can code once the pieces exist: clamps that let go when a mech leaves its dock and close when it comes back, cables from the rig to the pilot that tighten on plug-in, and warning lights that turn while a mech moves in or out. Reply with the piece names and what each does, and I build it.
+
 ### D94. Mark the wheels of the tracks and the fans of the hover pads
 
 - **Owner:** Danny's agent
