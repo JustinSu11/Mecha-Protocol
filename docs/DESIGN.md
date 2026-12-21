@@ -217,6 +217,8 @@ The server owns the timers and counts. The HUD only displays them, and it has to
 
 The HUD is one plate at the top. The first line is the heading, with what is happening and the time. Lines are colored by what they mean: green for good news, yellow for a warning, red for danger, brass for Scrap and blue for the shield. The Power line has a bar with a mark at 25%, where the mech explodes, and the level line has a bar for the XP to the next level. The crosshair is four ticks around a dot, and turns into a red cross when no weapon can reach the target.
 
+**The end of a match gets its own card,** like the top games' results: VICTORY! in gold, DEFEAT, or MATCH OVER when nobody won, in big letters, who won, a tile each for the Scrap, the XP and anything new, such as crates and levels, and the level bar. It takes the place of the results lines in the plate.
+
 **A fight answers back.** Hits that land put four slanted marks around the crosshair and add up next to it, such as "+120". A hit on the player's own mech flashes the edges of the screen red, harder for bigger hits. Under 40% Power the edges pulse slowly, until the mech is repaired or explodes. These are visual only and starting values.
 
 ### Look of the screens

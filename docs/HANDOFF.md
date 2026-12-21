@@ -67,6 +67,8 @@ Please sync `dev` into the shared place the D33 way, so Justin can play it, then
 - Inventory, fusing, Achievements, Travel, the builder with paint, the build archive tablet and spectating: nothing overlaps or is cut off, and text is readable.
 - The buttons at the left edge each show their own color, and Daily has dark text.
 
+At the end of a match, a results card shows in place of the results lines: VICTORY!, DEFEAT or MATCH OVER in big letters, who won, a tile each for Scrap, XP and anything new, and the level bar. Check it on a phone on its side, where it must not reach the crosshair or hide alerts.
+
 Paste what looks wrong here, with the device.
 
 ### D82. Look at the new shop on every device
