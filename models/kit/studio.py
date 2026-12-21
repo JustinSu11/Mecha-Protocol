@@ -1,0 +1,175 @@
+"""Writes what Studio needs to put the built models into the game: python models/kit/studio.py <out folder> <jobs folder>
+
+Build the models first (build.py for each part, case.py for the crates) into the same out folder. This writes one
+<Name>.json for each part and each crate, and index.json with all their names. Then, in a local copy of the place (never the
+shared Team Create place), serve the jobs folder on this computer (python -m http.server 8790 in it) and run
+models/kit/studio.luau in Studio, through the Studio MCP or the command bar. No API key is needed: Studio uploads each mesh
+from the account that is signed in. studio.luau says what it builds.
+
+Every mesh it uploads prints `MESH <model>.<channel> <asset ID>`. Put those into models/assets.json. A mesh with an ID there
+is written without its points, and studio.luau reuses the upload, so anyone can rebuild the models in another copy of the
+place without uploading again.
+"""
+
+import json
+import os
+import struct
+import sys
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+CRATES = {
+    "Rustbox": "Rustbox",
+    "Lockbox": "Lockbox",
+    "Warden": "WardenCrate",
+    "Doomsday": "DoomsdayCrate",
+    "Contraband": "ContrabandCrate",
+    "Kingpin": "KingpinCrate",
+}
+TYPES = {5126: "f", 5125: "I", 5123: "H", 5121: "B"}
+WIDTH = {"SCALAR": 1, "VEC2": 2, "VEC3": 3}
+
+
+def read(path):
+    with open(path, "rb") as f:
+        data = f.read()
+    length = struct.unpack("<I", data[12:16])[0]
+    gltf = json.loads(data[20 : 20 + length])
+    binary = data[20 + length + 8 :]
+
+    def accessor(index):
+        a = gltf["accessors"][index]
+        view = gltf["bufferViews"][a["bufferView"]]
+        kind, width = TYPES[a["componentType"]], WIDTH[a["type"]]
+        start = view.get("byteOffset", 0) + a.get("byteOffset", 0)
+        count = a["count"] * width
+        values = struct.unpack_from(f"<{count}{kind}", binary, start)
+        return [values[i : i + width] for i in range(0, count, width)]
+
+    return gltf, accessor
+
+
+def srgb_hex(linear):
+    out = []
+    for c in linear[:3]:
+        c = c * 12.92 if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
+        out.append(round(max(0, min(1, c)) * 255))
+    return "%02x%02x%02x" % tuple(out)
+
+
+def meshes_of(path):
+    """Each mesh of a .glb, with its points moved so its middle is at 0, and where that middle is."""
+    gltf, accessor = read(path)
+    found = []
+    for node in gltf["nodes"]:
+        if "mesh" not in node:
+            continue
+        move = node.get("translation", [0, 0, 0])
+        points, normals, faces = [], [], []
+        material = None
+        for primitive in gltf["meshes"][node["mesh"]]["primitives"]:
+            start = len(points)
+            points += [[p[i] + move[i] for i in range(3)] for p in accessor(primitive["attributes"]["POSITION"])]
+            normals += accessor(primitive["attributes"]["NORMAL"])
+            faces += [start + i[0] for i in accessor(primitive["indices"])]
+            material = primitive.get("material", material)
+        low = [min(p[i] for p in points) for i in range(3)]
+        high = [max(p[i] for p in points) for i in range(3)]
+        middle = [(a + b) / 2 for a, b in zip(low, high)]
+        extras = node.get("extras", {})
+        if len(faces) // 3 > 20000:
+            raise SystemExit(f"{path}: a mesh is over Roblox's limit of 20,000 triangles")
+        # Corners that share a point or a normal share one entry, which keeps the files small.
+        point_ids, normal_ids, unique_points, unique_normals, corners = {}, {}, [], [], []
+        for i in faces:
+            p = tuple(round(points[i][k] - middle[k], 3) for k in range(3))
+            n = tuple(round(normals[i][k], 3) for k in range(3))
+            if p not in point_ids:
+                point_ids[p] = len(unique_points)
+                unique_points.append(p)
+            if n not in normal_ids:
+                normal_ids[n] = len(unique_normals)
+                unique_normals.append(n)
+            corners += [point_ids[p], normal_ids[n]]
+        found.append(
+            {
+                "c": extras.get("channel", node["name"].split(".")[-1]),
+                "m": extras.get("material", "Metal"),
+                "color": srgb_hex(gltf["materials"][material]["pbrMetallicRoughness"].get("baseColorFactor", [1, 1, 1, 1])),
+                "p": [round(x, 4) for x in middle],
+                "v": [x for p in unique_points for x in p],
+                "n": [x for n in unique_normals for x in n],
+                "f": corners,
+            }
+        )
+    return found
+
+
+def to_gltf(v):
+    """A position or direction from Blender (Z up) in the coordinates of the .glb and of Roblox (Y up, front -Z)."""
+    return [v[0], v[2], -v[1]]
+
+
+def model(name, meshes, assets):
+    for mesh in meshes:
+        known = assets.get(f"{name}.{mesh['c']}")
+        if known:
+            mesh["asset"] = known
+            del mesh["v"], mesh["n"], mesh["f"]
+    return {"name": name, "meshes": meshes}
+
+
+def constants(file):
+    """SIZE and OPEN from a crate's script, read without Blender."""
+    import ast
+
+    tree = ast.parse(open(os.path.join(HERE, "parts", f"{file}.py")).read())
+    found = {}
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name) and node.targets[0].id in ("SIZE", "OPEN"):
+            found[node.targets[0].id] = ast.literal_eval(node.value)
+    return found["SIZE"], found["OPEN"]
+
+
+def write(folder, name, job):
+    with open(os.path.join(folder, f"{name}.json"), "w") as f:
+        json.dump(job, f, separators=(",", ":"))
+
+
+def main():
+    out, jobs = sys.argv[1:3]
+    os.makedirs(jobs, exist_ok=True)
+    path = os.path.join(HERE, "assets.json")
+    assets = json.load(open(path)) if os.path.exists(path) else {}
+    folder = os.path.join(out, "parts")
+    crate_files = set(CRATES.values()) | {f"{f}Lid" for f in CRATES.values()}
+    names = []
+    for file in sorted(os.listdir(folder)):
+        name = file[:-4]
+        if file.endswith(".glb") and name not in crate_files:
+            write(jobs, name, {"part": model(name, meshes_of(os.path.join(folder, file)), assets)})
+            names.append(name)
+    for crate, file in CRATES.items():
+        body, lid = os.path.join(folder, f"{file}.glb"), os.path.join(folder, f"{file}Lid.glb")
+        if not os.path.exists(body) or not os.path.exists(lid):
+            continue
+        size, opening = constants(file)
+        bottom = [0, 0, -size[2] / 2]
+        kind, *how = opening
+        job = {"name": crate}
+        if kind == "turn":
+            job["hinge"] = to_gltf([h - b for h, b in zip(how[0], bottom)])
+            job["axis"], job["angle"] = to_gltf(how[1]), how[2]
+        else:
+            job["hinge"], job["slide"] = [0, 0, 0], to_gltf(how[0])
+        job["body"] = model(file, meshes_of(body), assets)
+        job["lid"] = model(f"{file}Lid", meshes_of(lid), assets)
+        write(jobs, file, {"crate": job})
+        names.append(file)
+    with open(os.path.join(jobs, "index.json"), "w") as f:
+        json.dump(names, f)
+    print(f"wrote {len(names)} jobs to {jobs}")
+
+
+if __name__ == "__main__":
+    main()
