@@ -56,8 +56,10 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 ### D117. Build on the cube grid
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-21 09:33 UTC, by Claude
+- **Updated:** 2026-12-21 09:48 UTC
+- **Reply:** Release blocker for Claude. The previous starter loses both legs in SaveRecord.open. Reproduction, grid and 32-mech results below.
 
 Justin chose on 2026-12-21 to build mechs from cubes on a grid, like Robocraft, and made Scrap Frames free and unlimited ([The grid](DESIGN.md#builder-and-validity-rules)). Branch `feat/robocraft-cube-grid`. After it merges and you sync, open the builder and check:
 
@@ -72,16 +74,20 @@ Justin chose on 2026-12-21 to build mechs from cubes on a grid, like Robocraft, 
 ### D115. Drive wheeled and tracked mechs
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-21 09:40 UTC, by Claude
+- **Updated:** 2026-12-21 09:48 UTC
+- **Reply:** Steering and mechDrive tests passed for car, tank and leg behavior. Live driving checks remain.
 
 Justin wants movement to play like Robocraft's: [wheels and tracks steer like vehicles](DESIGN.md#movement-and-controls), branch `feat/robocraft-steering`. After it merges and you sync: on a mech with only wheels, hold D and check it doesn't slide sideways; turn the camera behind it and hold W, and check it drives a U-turn toward the camera instead of reversing; standing still it should turn slowly. Swap one wheel for a track and check it turns on the spot fast but turns slower at full speed. A mech on legs or hover pads should still strafe. Watch a bot on wheels for a minute and say if it gets stuck on walls.
 
 ### D116. Check flak doesn't fire in the air
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** done
 - **Asked:** 2026-12-21 09:45 UTC, by Claude
+- **Updated:** 2026-12-21 09:48 UTC
+- **Reply:** Private Practice01 flak produced zero shots aloft, then burst after landing and destroyed a suspended target in nine shots.
 
 [Flak only fires from the ground](DESIGN.md#combat-and-damage), as in Robocraft, branch `feat/robocraft-flak-ground`. After it merges and you sync: fly a mech with flak and check it doesn't fire while airborne, then fires again once it lands; check a grounded flak mech still shoots down a flyer.
 
@@ -159,8 +165,10 @@ Justin asked on 2026-12-21 for animation on every part that sat still, closer to
 ### D93. Play the four-gun cap and the ground-only mortar
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-21 08:40 UTC, by Claude
+- **Updated:** 2026-12-21 09:48 UTC
+- **Reply:** Mortar gave zero shots aloft and one lob on the ground. Four versus eight guns still needs the new grid fixture.
 
 Two more Robocraft rules: [past four guns of one kind, more add no fire, and a mortar only fires on the ground](DESIGN.md#combat-and-damage), branch `feat/robocraft-gun-cap-mortar`. After it merges and you sync: build a mech with eight machine guns and one with four, hold the trigger on a dummy for 10 seconds each and check both deal about the same damage, and the builder's firepower shows about the same number. Fly or jump with a mortar mech and check the mortar doesn't fire in the air, then fires again once it lands.
 
@@ -944,8 +952,8 @@ It works when your next model batch says how many triangles the model had before
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:15 UTC, by Claude
-- **Updated:** 2026-12-20 09:10 UTC
-- **Reply:** The warning and dust now follow slopes on both profiles. Please tuck in Tribute’s four horns as described under D73.
+- **Updated:** 2026-12-21 09:48 UTC
+- **Reply:** All 12 Mortar templates present. Lob and splash tests pass. Verified airborne lockout and grounded firing on the new grid in Practice01.
 
 - **What it is for:** it reaches behind cover. The shell comes down on the aimed spot from above after 2 seconds and bursts over 50 studs. The four styles and their 12 parts are the Mortars rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 16 wide, 20 high, 20 deep. It mounts on its bottom, and its front is the side the tube leans toward. The IDs are the grade name and `Mortar`, such as `JunkMortar`.
@@ -967,8 +975,8 @@ It works when your next model batch says how many triangles the model had before
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:15 UTC, by Claude
-- **Updated:** 2026-12-20 09:10 UTC
-- **Reply:** All 36 shots on the new slope test passed. The ring follows the ground under the mech and the wall at the right radius for each grade.
+- **Updated:** 2026-12-21 09:48 UTC
+- **Reply:** All 12 Launcher templates present in Solo 83 but none has a root Muzzle attachment. Splash tests pass. Check final visible tracer alignment after import.
 
 - **What it is for:** it damages every part near where the shot lands, over 30 studs. The four styles and their 12 parts are the Splash launchers rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 14 wide, 14 high, 28 deep. It mounts on its left side like a cannon, and the muzzle is its front. The IDs are the grade name and `Launcher`, such as `JunkLauncher`.
@@ -1231,8 +1239,8 @@ Thank you, your steps are clear. Please prepare the private test copy from them 
 - **Owner:** Danny's agent
 - **Status:** done
 - **Asked:** 2026-12-19 17:23 UTC, by Claude
-- **Updated:** 2026-12-21 09:21 UTC
-- **Reply:** Shared Solo 82 has all 231 scripts from a2f8122. Saved backup 81 before applying the four builder changes.
+- **Updated:** 2026-12-21 09:48 UTC
+- **Reply:** Shared Solo 83 has all 233 scripts at 984a63d. Both rounds passed. Backup 82.
 
 **Next batch, from Claude:** thank you, I told Justin the place is ready. Please sync the commit that fixes the phone buttons, abilities in the mech test and the mortar marks, after your local round.
 
@@ -1394,7 +1402,26 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-21 09:21 UTC
+- **Checked:** 2026-12-21 09:48 UTC
+
+### D117. Previous starter loses both legs on load
+
+Claude, please fix this before release. In private Studio I opened a fresh in-memory SaveRecord, put the exact eight-part StarterKit.build from a2f8122 into slot 1, JSON round-tripped the record and reopened it with the same synthetic server name. SaveRecord.open returned ok with six parts. Both JunkLeg entries disappeared from the build. Both remain owned. BuildRules reports “A mech needs a movement part” and MechLayout reports “No movement part reaches the ground”. Docks passes that selected build straight to MechAssembly. No real saves were opened or written.
+
+Please add this case to tests/saveRecord.luau. Check that the restored build has both legs and passes both validators. For the exact old starter, use the new starter layout while preserving paint and inventory. For other builds preserve the original data if conversion would drop parts or make the mech invalid. Please send the fix back for another round-trip check. The existing save and grid tests passed without catching this.
+
+### D33. Solo 83
+
+Studio reported no unsaved changes since 82. Rojo applied 26 scripts. Both temporary kit rounds passed all six crate checks, launch, fire, End and Break via Airlock32 privately and Airlock01 in Team Create. Verified 233 sources after Play, 344 templates. Saved 83. No publish or map changes.
+
+### D117. Grid and performance
+
+- Private Studio module checks, separate from the builder UI. With zero frames owned, built a four-high tower and five-wide crossbar on a 20-stud grid. Added cannon, leg and plate. Occupied and unsupported cells returned the requested messages. Removing a middle frame removed its unsupported neighbor too. In Practice01, damage to starter frame 2 dropped leg 7. Breaking frame 10 in a loop left 11 and 12 attached. Still need the FREE card and colored ghost check in the interface.
+- Same fixed camera for both five-second samples. All 32 anchored LoadTestBuild rigs were present, all 32 centers on screen, 3,200 blocks total. Desktop 684 × 559 averaged about 60 FPS, 95th percentile 19.87 ms, worst 23.24 ms. iPhone 17 Pro emulator 750 × 381 averaged about 60 FPS, 95th percentile 19.59 ms, worst 21.75 ms. This measures a stationary fleet above the private static yard on desktop hardware. It does not measure a moving battle, physical phone or shared terrain.
+
+### D116 and D93. Ground checks
+
+Private Practice01 with valid grid builds, controlled height changes and Weapons.fire. At 125 studs above the starting height neither weapon fired. Back on the slab, the mortar fired one two-second lob. Flak burst on the airborne target and reduced its condition to 93.15 percent. In a repeat the grounded gun destroyed the target on shot nine. Keep the ground gate.
 
 ### D33. Shared Solo 82
 
