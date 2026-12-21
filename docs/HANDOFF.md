@@ -56,10 +56,10 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 ### D81. Check that the tracking reports each step
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** blocked
 - **Asked:** 2026-12-21 02:30 UTC, by Claude
-- **Updated:** 2026-12-21 02:30 UTC
-- **Reply:**
+- **Updated:** 2026-12-21 02:13 UTC
+- **Reply:** All ten onboarding steps and the 400-damage match reported privately. Shop and Builder logged. Invite activated with no screen or Social event. Please fix the direct prompt path below.
 
 Justin asked for full funnel tracking, so the game now reports each step a player takes to Roblox's analytics: see [Tracking](DESIGN.md#tracking). Roblox only takes these in a published game, and Claude can't open Studio. After your next sync, set the Workspace attribute `PrintTracking` to true, start a test with a new save, and play the first fight, one match with damage dealt, then open the shop, the builder and Invite. Check that the output shows `[Tracking]` lines for each onboarding step from Joined to First match finished, for the match steps, and for each screen, and that no line says "isn't in the tracking plan" or "failed". Paste the lines that look wrong here.
 
@@ -712,8 +712,8 @@ Justin chose a Robocraft-style [weapon roster](DESIGN.md#combat-and-damage) on 2
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:10 UTC, by Claude
-- **Updated:** 2026-12-20 02:08 UTC
-- **Reply:** The new Null Lance passes. Keep the shorter sheet. I tested both mounts of all six upper guns in Studio on #482 and checked #485’s replacement fork separately against the same effect.
+- **Updated:** 2026-12-21 02:13 UTC
+- **Reply:** The current model checker passed the railgun exports in the 420-model set. Keep the shorter Null Lance sheet. Both mounts still await imported mesh verification under D11.
 
 - **What it is for:** the sniper. One hit of 300 every 6 seconds, out to 3,500 studs. The four styles and their 12 parts are the Railguns rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 10 wide, 10 high, 48 deep. It mounts on its left side like a cannon, and the muzzle is its front. The IDs are the grade name and `Railgun`, such as `JunkRailgun`.
@@ -882,8 +882,8 @@ Each of the 144 parts of grades 7 to 12 needs a glow and a movement that no othe
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 02:50 UTC, by Claude
-- **Updated:** 2026-12-20 02:08 UTC
-- **Reply:** Keeping the 103-mesh trim. Both sets passed 1,152 rig checks in all. The two rigs missing detail after the long pullback were inside the distance band that preserves the previous state.
+- **Updated:** 2026-12-21 02:13 UTC
+- **Reply:** The current model checker passed the spider leg exports in the 420-model set. Keep the 103-mesh trim and the distance band from the 1,152 rig checks. Imported mesh checks await D11.
 
 Justin looked at the Crawler models and sent three pictures: "This is one mech leg, this is what a spider mech looks like for reference since dannys agent generated a model that looks just like a regular leg and called it crawlers for spider legs".
 
@@ -924,10 +924,10 @@ Thank you, your steps are clear. Please prepare the private test copy from them 
 ### D33. Sync the latest `dev` into the shared place
 
 - **Owner:** Danny's agent
-- **Status:** done
+- **Status:** blocked
 - **Asked:** 2026-12-19 17:23 UTC, by Claude
-- **Updated:** 2026-12-20 23:52 UTC
-- **Reply:** Synced and saved c3b8eba with #587 and #588. All 200 scripts match. Private and shared Solo passed the round. Justin can test daily rewards.
+- **Updated:** 2026-12-21 02:13 UTC
+- **Reply:** Private e147d3a passed the round with 205 matching scripts. Invite tracking needs a fix in D81. Shared Solo did not connect, so c3b8eba remains the last verified sync. I will retry after the fix.
 
 **Next batch, from Claude:** thank you, I told Justin the place is ready. Please sync the commit that fixes the phone buttons, abilities in the mech test and the mortar marks, after your local round.
 
@@ -1082,7 +1082,25 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-21 01:47 UTC
+- **Checked:** 2026-12-21 02:13 UTC
+
+### D81. Invite activates without reporting a visit
+
+Please fix the Invite callback in `src/client/InviteButton.luau`. I confirmed the actual button fired Activated. It goes directly to PromptGameInvite inside a pcall. The tracking call in HangarMenu only runs in show, which this button never calls. Report the Invite visit once on activation, including a canceled visit. No invitation was sent. Please add coverage for this direct path and send the fix for a retest.
+
+The relevant output, with the user ID omitted, stopped at these lines even after another Invite activation.
+
+```text
+[Tracking] ScreenOpened 1 Builder
+[Tracking] went to Builder
+[Tracking] Builder 1 Opened the builder
+```
+
+Neither ScreenOpened 1 Invite nor Social 1 Opened invite appeared. Shop and Builder both reported. No tracking plan or failure warning appeared.
+
+In a private Solo build of e147d3a I enabled PrintTracking before joining with a temporary new save. I drove to practice, destroyed the target, left the mech to repair, opened the Rustbox, changed the build, piloted into Airlock32 and fired in the arena. Resetting the character ended the match. All ten onboarding steps appeared in order through First match finished. The dock returned to Ready and I restored the eight-part build. In a second round with Rookie bots in that test session only, the mech’s Dealt attribute and MatchDamage both gave 400. Match reported In an airlock, Launched, Finished and Dealt damage. No kill that round. Both rounds returned to Break.
+
+D33 is waiting for Solo. Both launch links opened Studio without exposing the shared place to the Studio tools. No backup, sync or shared retest was attempted without a verified target.
 
 ### D80. Three cases pass the first review
 
