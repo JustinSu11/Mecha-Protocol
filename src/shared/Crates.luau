@@ -96,6 +96,23 @@ function Crates.deservesAlert(crate: Crate, grade: number): boolean
 	return grade >= (if crate.paid then 11 else 7)
 end
 
+-- A part this good from a crate is announced in every server, not only the one it was pulled in.
+Crates.EVERY_SERVER_FROM = 12
+
+function Crates.goesToEveryServer(grade: number): boolean
+	return grade >= Crates.EVERY_SERVER_FROM
+end
+
+-- The chance of a grade from a crate as players read it, such as "0.25%" or "12%".
+function Crates.oddsText(crate: Crate, grade: number): string?
+	local percent = crate.odds[grade]
+	if not percent then
+		return nil
+	end
+	local text = string.format("%.3f", percent):gsub("0+$", ""):gsub("%.$", "")
+	return `{text}%`
+end
+
 -- What a player can choose between before opening a crate, and which kinds of part each choice can give.
 Crates.CHOICES = { "Weapon", "Movement", "Structure", "Utility" }
 local choiceOf: { [Parts.Kind]: string } = {
