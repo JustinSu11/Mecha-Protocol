@@ -325,7 +325,7 @@ for line in string.gmatch(fs.readFile("docs/DESIGN.md"), "[^\r\n]+") do
 		-- The store and the builder tell players the same thing as the roster.
 		if style.gains then
 			check(style.gains == ownGains, `{title}: players read "{style.gains}", not "{ownGains}"`)
-		elseif style ~= Styles.list[job].styles[1] then
+		elseif Styles.list[job] and style ~= Styles.list[job].styles[1] then
 			check(ownGains == "", `{title}: players don't read "{ownGains}"`)
 		end
 		check((style.pays or "Nothing") == pays, `{title}: players read "{style.pays}", not "{pays}"`)

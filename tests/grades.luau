@@ -1,9 +1,11 @@
 --!strict
 local Aim = require("../src/shared/Aim")
+local BuildRules = require("../src/shared/BuildRules")
 local Grades = require("../src/shared/Grades")
 local Parts = require("../src/shared/Parts")
 
--- Every job has one part in every grade, and no two parts share a name.
+-- Every job has one part in every grade, and no two parts share a name. Chassis cubes are the exception: like
+-- Robocraft's health cubes they are free, so they come in Junk grade only.
 local names: { [string]: boolean } = {}
 local counts: { [string]: number } = {}
 for id, part in Parts.list do
@@ -16,7 +18,8 @@ for id, part in Parts.list do
 	counts[job] = (counts[job] or 0) + 1
 end
 for job, count in counts do
-	assert(count == #Grades.names, `{job} has {count} grades`)
+	local chassis = Grades.parts[job] == nil and BuildRules.FREE[`Junk{job}`] == true
+	assert(count == (if chassis then 1 else #Grades.names), `{job} has {count} grades`)
 end
 
 -- Each step adds 5% of the Junk value to Power and to what the part is good at. Both cannons have the plain style.

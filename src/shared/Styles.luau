@@ -757,9 +757,16 @@ local list: { [string]: Set } = {
 
 Styles.list = list
 
+-- Chassis cubes come in Junk grade only, like Robocraft's free health cubes, so they have one plain style and no set
+-- (Claude's choice).
+local CHASSIS: Style = { name = "Plain" }
+
 -- The style of a type's part in a grade.
 function Styles.of(job: string, grade: number): Style
 	local set = list[job]
+	if not set then
+		return CHASSIS
+	end
 	return set.styles[string.byte(set.order, grade) - string.byte("A") + 1]
 end
 

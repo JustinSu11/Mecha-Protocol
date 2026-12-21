@@ -135,6 +135,21 @@ Justin asked on 2026-12-21 to fix up the hangar, and after playing version 79 of
 
 Justin chose Robocraft's keys exactly: [Robocraft's keys](DESIGN.md#movement-and-controls), branch `feat/robocraft-keys`. After it merges and you sync: on a two-legged mech press Space and check it jumps about 20 studs; Ctrl boosts and a back thruster pushes. On a hover-pad mech hold Space and check it rises to about 40 studs and Shift sinks it to about 2; on a phone check the Sink button shows above Fire only on that mech, and Roblox's Jump button raises it. With thrusters that point down, Space flies and Shift drops. On a gamepad: A jumps, the left stick click sinks, the left trigger boosts. Check the device emulator for the Sink button on a phone and a tablet.
 
+### D127. Build on 10-stud cells, and load test 32 mechs of 400 parts
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 20:58 UTC, by Claude
+- **Updated:** 2026-12-21 20:58 UTC
+
+Justin chose on 2026-12-21 to shrink the grid cells from 20 studs to 10 and raise the part limit to 400 ([The grid](DESIGN.md#builder-and-validity-rules)). Branch `feat/grid-10-stud-cells`. The new free Scrap Cube is one cell, and shows as a plain block until its model comes: I'll send its brief with the shaped cubes. After it merges and you sync:
+
+1. The builder floor has a line every 10 studs. The starter mech looks as before, but its legs stand 5 studs further out, under the outer half of each side frame.
+2. Pick Scrap Cube: its count says FREE. Build a wall 6 cubes wide and a tower 8 high from the CPU. Each cube fills one square of the floor grid.
+3. Turn the mirror on and put a cannon, a quadruped leg and a ram plate on one side, also turned with the scroll wheel. Each twin should land exactly opposite, turned the same way. Move the mirror with [ ] and repeat once.
+4. Load a build saved before this change: it should look the same, with no parts missing. Say which, if any, moved or went missing.
+5. **Load test:** 32 mechs of 400 parts, from `LoadTestBuild`, moving, once spread out like a normal big fight and once all close together. Report the frames per second on a desktop and a mid-range phone, the triangle count, and whether 400 parts per mech holds 60 and 30 ([Part grades](DESIGN.md#part-grades)). If it doesn't, tell me what number does.
+
 ### D122. Play our builder next to Robocraft's garage and list what differs
 
 - **Owner:** Danny's agent

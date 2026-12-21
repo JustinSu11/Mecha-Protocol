@@ -28,8 +28,8 @@ for id, part in Parts.list do
 end
 -- The Junk-Grade parts: the 20 MVP ones in the design doc, the shield, the three newer kinds of legs, and the
 -- railgun, scattergun, splash launcher, mortar, flak, missile and seeker, the repair beam, the two ability
--- parts, and the drone.
-for kind, count in { Cpu = 1, Structure = 4, Movement = 8, Joint = 2, Arm = 2, Weapon = 12, Utility = 6 } do
+-- parts, the drone, and the free Scrap Cube chassis block.
+for kind, count in { Cpu = 1, Structure = 5, Movement = 8, Joint = 2, Arm = 2, Weapon = 12, Utility = 6 } do
 	assert(kinds[kind] == count, `Expected {count} {kind} parts, got {kinds[kind]}`)
 end
 
@@ -94,10 +94,10 @@ rejects("Too many parts", function(build)
 end)
 -- On the grid every part needs its own cells and something to hold it, like Robocraft's cubes.
 rejects("isn't held by anything", function(build)
-	-- Two parts in one cell.
-	build[find("JunkCannon")].cell = { x = 0, y = 2, z = 0 }
+	-- Two parts in one cell, on top of the frame on the CPU.
+	build[find("JunkCannon")].cell = { x = 0, y = 3, z = 0 }
 	build[find("JunkCannon")].face = 1
-	table.insert(build, { id = "JunkPlate", cell = { x = 0, y = 2, z = 0 }, face = 1 })
+	table.insert(build, { id = "JunkPlate", cell = { x = 0, y = 3, z = 0 }, face = 1 })
 end)
 rejects("isn't held by anything", function(build)
 	-- Floating away from the mech.
@@ -105,7 +105,7 @@ rejects("isn't held by anything", function(build)
 end)
 rejects("isn't held by anything", function(build)
 	-- On a plate, which holds nothing.
-	build[find("JunkCannon")].cell = { x = 0, y = 0, z = -2 }
+	build[find("JunkCannon")].cell = { x = 0, y = 0, z = -3 }
 	build[find("JunkCannon")].face = 5
 end)
 rejects("isn't attached", function(build)
@@ -128,7 +128,7 @@ do
 	end
 	assert(BuildRules.read(raw) == nil, "A bad cell or side was read as a build")
 end
--- Players own every copy they use, except the free Scrap Frame.
+-- Players own every copy they use, except the free Scrap Cube and Scrap Frame.
 rejects("uses 2, you own 1", function(_) end, { JunkCpu = 1, JunkLeg = 1, JunkPlate = 2, JunkCannon = 1 })
 assert(problems(StarterKit.build, { JunkCpu = 1, JunkLeg = 2, JunkPlate = 2, JunkCannon = 1 }) == "")
 
@@ -153,9 +153,10 @@ for index, placed in moved do
 		end
 	end
 	local a, b = before[was].position, after[index].position
-	-- Snapping onto the grid moves a part by at most half a cell each way.
+	-- Snapping onto the grid moves a part by at most 10 studs each way: half of a frame, the cube that older builds
+	-- were made of.
 	local most = math.max(math.abs(a.x - b.x), math.abs(a.y - b.y), math.abs(a.z - b.z))
-	assert(most <= MechLayout.CELL / 2 + 1e-6, `{placed.id} moved {most} studs onto the grid`)
+	assert(most <= 10 + 1e-6, `{placed.id} moved {most} studs onto the grid`)
 end
 
 -- Legs under a beam, the way mechs stood before the grid, keep both legs and stay valid.

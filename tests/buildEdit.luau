@@ -1,6 +1,7 @@
 --!strict
 local BuildEdit = require("../src/shared/BuildEdit")
 local BuildRules = require("../src/shared/BuildRules")
+local LoadTestBuild = require("../src/shared/LoadTestBuild")
 local MechLayout = require("../src/shared/MechLayout")
 local Parts = require("../src/shared/Parts")
 local StarterKit = require("../src/shared/StarterKit")
@@ -35,7 +36,7 @@ assert(BuildRules.onGrid(starter) and #starter == 9)
 local rightFrame = assert(find(starter, "JunkFrame", 1, 0, 0))
 local oneLeg = BuildEdit.remove(starter, rightFrame)
 assert(#oneLeg == 7 and #starter == 9, "The leg under the frame should go with it")
-assert(find(oneLeg, "JunkLeg", -1, -1, 0) and not find(oneLeg, "JunkLeg", 1, -1, 0))
+assert(find(oneLeg, "JunkLeg", -3, -2, 0) and not find(oneLeg, "JunkLeg", 1, -2, 0))
 assert(#BuildEdit.remove(starter, 1) == 9, "The CPU can't be removed")
 -- Every part still leads back to the CPU through its parent, which comes first.
 for index, placed in oneLeg do
@@ -44,16 +45,16 @@ end
 
 -- Putting the same parts back makes it valid again.
 local rebuilt = BuildEdit.add(oneLeg, "JunkFrame", { cell = cell(1, 0, 0), face = 4 })
-rebuilt = BuildEdit.add(rebuilt, "JunkLeg", { cell = cell(1, -1, 0), face = 2 })
+rebuilt = BuildEdit.add(rebuilt, "JunkLeg", { cell = cell(1, -2, 0), face = 2 })
 assert(#BuildRules.problems(rebuilt, StarterKit.owned) == 0 and #MechLayout.problems(rebuilt) == 0)
 
--- A frame between two others holds on, like a cube in Robocraft: a part only falls off once nothing holds it.
+-- A cube between two others holds on, like a cube in Robocraft: a part only falls off once nothing holds it.
 local bridge: BuildRules.Build = { { id = "JunkCpu" } }
 for _, at in { { 1, 0, 0, 4 }, { 2, 0, 0, 4 }, { 2, 0, 1, 6 }, { 1, 0, 1, 3 }, { 0, 0, 1, 3 } } do
-	bridge = BuildEdit.add(bridge, "JunkFrame", { cell = cell(at[1], at[2], at[3]), face = at[4] })
+	bridge = BuildEdit.add(bridge, "JunkCube", { cell = cell(at[1], at[2], at[3]), face = at[4] })
 end
-assert(#bridge == 6, "A ring of frames should all go on")
-local cut = BuildEdit.remove(bridge, assert(find(bridge, "JunkFrame", 1, 0, 0)))
+assert(#bridge == 6, "A ring of cubes should all go on")
+local cut = BuildEdit.remove(bridge, assert(find(bridge, "JunkCube", 1, 0, 0)))
 assert(#cut == 5, "The ring is still held from the other end")
 
 -- A full turn is no turn, so it isn't stored.
@@ -66,20 +67,20 @@ assert(BuildEdit.add(core, "JunkCannon", onRight, 5)[2].turn == 1)
 local onCpu = BuildEdit.targetAt(core, 1, { x = 10, y = 3, z = 2 }, { x = 1, y = 0, z = 0 })
 assert(onCpu and onCpu.face == 4 and onCpu.cell.x == 1 and onCpu.cell.y == 0 and onCpu.cell.z == 0)
 local onTop = BuildEdit.targetAt(core, 1, { x = 2, y = 10, z = -5 }, { x = 0, y = 1, z = 0 })
-assert(onTop and onTop.face == 1 and onTop.cell.y == 1)
+assert(onTop and onTop.face == 1 and onTop.cell.y == 1 and onTop.cell.z == -1, "The CPU fills cells -1 and 0")
 -- A plate fills only the front of its cell. Pointing at it gives the cell past it, and nothing holds a part there.
-local plate = assert(find(starter, "JunkPlate", 0, 0, -1))
+local plate = assert(find(starter, "JunkPlate", -1, -1, -2))
 local spots = MechLayout.place(starter)
 local front = spots[plate].position.z - 2
 local pastPlate = BuildEdit.targetAt(starter, plate, { x = 3, y = 2, z = front }, { x = 0, y = 0, z = -1 })
-assert(pastPlate and pastPlate.face == 5 and pastPlate.cell.z == -2)
+assert(pastPlate and pastPlate.face == 5 and pastPlate.cell.z == -3)
 local onPlate = BuildEdit.plan(starter, spots, "JunkFrame", pastPlate, 0, false, plenty)
 assert(onPlate[1].blocked == "Nothing holds it there. Put it on a frame or the CPU")
 
 -- With the mirror on, a part on one side comes with its twin on the other.
 local coreSpots = MechLayout.place(core)
 local pair = BuildEdit.plan(core, coreSpots, "JunkCannon", onRight, 0, true, plenty)
-assert(#pair == 2 and pair[2].at.face == 3 and pair[2].at.cell.x == -1 and not pair[1].blocked and not pair[2].blocked)
+assert(#pair == 2 and pair[2].at.face == 3 and pair[2].at.cell.x == -2 and not pair[1].blocked and not pair[2].blocked)
 -- Both barrels point forward, so one of the two cannons hangs upside down.
 assert(pair[1].spot.back.z == 1 and pair[2].spot.back.z == 1)
 assert(math.abs(pair[1].spot.position.x + pair[2].spot.position.x) < 1e-6)
@@ -90,26 +91,31 @@ assert(BuildEdit.twin(armed, armedSpots, 2) == 3 and BuildEdit.twin(armed, armed
 assert(BuildEdit.twin(armed, armedSpots, 1) == nil, "The CPU sits in the middle")
 assert(#BuildEdit.remove(armed, 2, 3) == 1, "A part and its twin come off together")
 -- A spot in the middle is its own mirror image, and without the mirror there is never a twin.
-local middle: BuildEdit.Snap = { cell = cell(0, 1, 0), face = 1 }
+local middle: BuildEdit.Snap = { cell = cell(-1, 1, 0), face = 1 }
 assert(#BuildEdit.plan(core, coreSpots, "JunkFrame", middle, 0, true, plenty) == 1)
 assert(#BuildEdit.plan(core, coreSpots, "JunkCannon", onRight, 0, false, plenty) == 1)
-assert(BuildEdit.mirrorSnap({ cell = cell(0, 0, -1), face = 5 }) == nil)
--- The mirror line moves in half cells. One step right puts it on the side between the CPU and the cell beside it.
+-- The mirror runs between cells -1 and 0, so a cube is never its own mirror image there.
+local nextTo = BuildEdit.mirrorSnap({ cell = cell(0, 0, -3), face = 5 })
+assert(nextTo and nextTo.cell.x == -1, "Cell 0 mirrors cell -1")
+-- The mirror line moves in half cells. One step right puts it through the middle of cell 0.
+assert(
+	BuildEdit.mirrorSnap({ cell = cell(0, 0, -3), face = 5 }, 1) == nil,
+	"A cell on the moved line is its own mirror"
+)
 local moved = BuildEdit.mirrorSnap({ cell = cell(3, 0, 0), face = 4 }, 1)
-assert(moved and moved.cell.x == -2 and moved.face == 3, "One half cell right, the cell three over mirrors two over")
-assert(BuildEdit.mirrorSnap({ cell = cell(1, 1, 0), face = 1 }, 2) == nil, "A cell on the moved line is its own mirror")
+assert(moved and moved.cell.x == -3 and moved.face == 3, "One half cell right, cell 3 mirrors cell -3")
 local wide: BuildRules.Build = {
 	{ id = "JunkCpu" },
-	{ id = "JunkFrame", cell = cell(1, 0, 0), face = 4 },
-	{ id = "JunkFrame", cell = cell(2, 0, 0), face = 4 },
-	{ id = "JunkFrame", cell = cell(-1, 0, 0), face = 3 },
+	{ id = "JunkCube", cell = cell(1, 0, 0), face = 4 },
+	{ id = "JunkCube", cell = cell(2, 0, 0), face = 4 },
+	{ id = "JunkCube", cell = cell(-2, 0, 0), face = 3 },
 }
 local wideSpots = MechLayout.place(wide)
 assert(
 	BuildEdit.twin(wide, wideSpots, 3, 1) == 4 and BuildEdit.twin(wide, wideSpots, 2, 1) == nil,
-	"A frame mirrors a frame only"
+	"A cube mirrors a cube only"
 )
-assert(BuildEdit.twin(wide, wideSpots, 3) == nil, "Without the moved line, the far frame has no twin")
+assert(BuildEdit.twin(wide, wideSpots, 3) == nil, "Without the moved line, the far cube has no twin")
 
 -- What stops a part: no copies left, something in the way, the size limit and the part limit.
 local oneCannon = BuildEdit.plan(core, coreSpots, "JunkCannon", onRight, 0, true, { JunkCannon = 1 })
@@ -121,33 +127,34 @@ local topped = BuildEdit.add(core, "JunkFrame", middle)
 local inTheWay = BuildEdit.plan(topped, MechLayout.place(topped), "JunkFrame", middle, 0, false, plenty)
 assert(inTheWay[1].blocked == "Another part is in the way")
 assert(BuildEdit.commit(topped, "JunkFrame", inTheWay) == topped, "A blocked part changes nothing")
+-- Cubes on top of the 20-stud CPU, 10 studs each: ten of them make a mech 120 studs tall.
 local tower = core
-for height = 1, 5 do
-	tower = BuildEdit.add(tower, "JunkFrame", { cell = cell(0, height, 0), face = 1 })
+for height = 1, 10 do
+	tower = BuildEdit.add(tower, "JunkCube", { cell = cell(0, height, 0), face = 1 })
 end
-assert(#tower == 6, "Six cubes make a mech 120 studs tall")
+assert(#tower == 11, "Ten cubes on the CPU make a mech 120 studs tall")
 local tooTall =
-	BuildEdit.plan(tower, MechLayout.place(tower), "JunkFrame", { cell = cell(0, 6, 0), face = 1 }, 0, false, plenty)
+	BuildEdit.plan(tower, MechLayout.place(tower), "JunkCube", { cell = cell(0, 11, 0), face = 1 }, 0, false, plenty)
 assert(tooTall[1].blocked == "That makes the mech bigger than 120 studs")
-local full = core
-local free = 0
-while #full < BuildRules.MAX_PARTS do
-	free += 1
-	local x, z = (free - 1) % 5 - 2, (free - 1) // 5 % 5 - 2
-	local y = (free - 1) // 25
-	if x == 0 and y == 0 and z == 0 then
-		continue
-	end
-	local below = if y > 0 then { cell = cell(x, y, z), face = 1 } else nil
-	full = BuildEdit.add(full, "JunkFrame", below or { cell = cell(x, y, z), face = if z < 0 then 5 else 6 })
-	if free > 200 then
-		break
+local full = LoadTestBuild()
+assert(#full == BuildRules.MAX_PARTS, `Only {#full} parts fit`)
+local fullSpots = MechLayout.place(full)
+local _, fullTaken = MechLayout.cells(full)
+local room: BuildEdit.Snap? = nil
+for index, placed in full do
+	if not room and MechLayout.holds(placed.id) then
+		local c = (MechLayout.cells(full))[index][1]
+		for face = 1, 6 do
+			local out = MechLayout.faceOut(face)
+			local next = cell(c.x + out.x, c.y + out.y, c.z + out.z)
+			if not room and not fullTaken[MechLayout.cellKey(next)] then
+				room = { cell = next, face = face }
+			end
+		end
 	end
 end
-assert(#full == BuildRules.MAX_PARTS, `Only {#full} frames fit`)
-local noRoom =
-	BuildEdit.plan(full, MechLayout.place(full), "JunkPlate", { cell = cell(3, 0, 0), face = 4 }, 0, false, plenty)
-assert(noRoom[1].blocked == "A mech can have at most 100 parts")
+local noRoom = BuildEdit.plan(full, fullSpots, "JunkCube", assert(room), 0, false, plenty)
+assert(noRoom[1].blocked == "A mech can have at most 400 parts", noRoom[1].blocked)
 
 -- A leg on the side of a mech gets a twin that stands the same way up.
 for _, id in { "JunkSpiderLeg", "JunkQuadLeg" } do
@@ -236,7 +243,7 @@ for turnNumber = 1, 3000 do
 			assert(b, `{id} didn't land opposite its twin`)
 			local low, high = MechLayout.bounds({ mirroredBuild[a] }, { layout[a] })
 			local twinLow, twinHigh = MechLayout.bounds({ mirroredBuild[b] }, { layout[b] })
-			local mirrorX = 2 * 10 * line
+			local mirrorX = MechLayout.CELL * line
 			assert(
 				math.abs(low.x + twinHigh.x - mirrorX) < 1e-6 and math.abs(high.x + twinLow.x - mirrorX) < 1e-6,
 				"A twin is out of line"

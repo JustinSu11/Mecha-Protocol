@@ -98,7 +98,7 @@ local function distance(a: MechLayout.Vec, b: MechLayout.Vec): number
 end
 
 -- The mirror runs from front to back. `line` moves it sideways in half cells, as [ and ] do in Robocraft: 0 is the
--- middle of the CPU, 1 the side between the CPU and the cell to its right.
+-- middle of the CPU, 1 the middle of the cell to the right of it, 2 the side of that cell.
 local HALF = MechLayout.CELL / 2
 
 -- The same direction on the other side of the mirror.
@@ -133,8 +133,7 @@ function BuildEdit.targetAt(
 		-- The point is on the part, but its middle may lie in a cell of the part next to it. Take the nearest one.
 		local best, bestDistance = nil, math.huge
 		for _, c in each[index] or {} do
-			local size = MechLayout.CELL
-			local away = distance({ x = c.x * size, y = c.y * size, z = c.z * size }, point)
+			local away = distance(MechLayout.cellMiddle(c), point)
 			if away < bestDistance then
 				best, bestDistance = c, away
 			end
@@ -157,7 +156,8 @@ end
 
 -- The spot on the other side of the mirror that mirrors `at`. Nothing for one on the mirror, which is its own image.
 function BuildEdit.mirrorSnap(at: Snap, line: number?): Snap?
-	local x = (line or 0) - at.cell.x
+	-- Cell k reaches from k to k + 1 cells, so its mirror image is the cell `line` - k - 1.
+	local x = (line or 0) - at.cell.x - 1
 	if x == at.cell.x and at.face ~= 3 and at.face ~= 4 then
 		return nil
 	end
@@ -165,26 +165,40 @@ function BuildEdit.mirrorSnap(at: Snap, line: number?): Snap?
 	return { cell = { x = x, y = at.cell.y, z = at.cell.z }, face = face }
 end
 
--- How to turn a part on the mirrored spot so it looks like the mirror image of the first one. A part can't be
--- flipped inside out, so one side has to give: its front and back match first, then its top and bottom. Legs on the
--- side of a mech are the other way around, or the twin would stand on its head.
-function BuildEdit.mirrorTurn(id: string, at: Snap, turn: number, twin: Snap, line: number?): number
+-- How to turn a part on the mirrored spot so it looks like the mirror image of the first one, and the spot it goes
+-- on. A part can't be flipped inside out, so one side has to give: its front and back match first, then its top and
+-- bottom. Legs on the side of a mech are the other way around, or the twin would stand on its head. A part wider than
+-- one cell grows toward its own right, top or front, which the twin can't mirror, so the twin moves across the side it
+-- sits on until it covers the mirror image of the first part's cells.
+function BuildEdit.mirrorTurn(id: string, at: Snap, turn: number, twin: Snap, line: number?): (number, Snap)
 	local first = MechLayout.gridSpot(id, at.cell, at.face, turn)
+	local target = across(first.position, line)
 	local part = Parts.list[id]
 	local upFirst = part.kind == "Movement" and part.mount ~= "Top"
-	local best, bestScore = 0, -math.huge
+	local best, bestAt, bestScore = 0, twin, -math.huge
 	for turns = 0, 3 do
 		local spot = MechLayout.gridSpot(id, twin.cell, twin.face, turns)
+		local at2 = twin
+		local function shift(axis: number): number
+			return math.floor(axis / MechLayout.CELL + 0.5)
+		end
+		local dx = shift(target.x - spot.position.x)
+		local dy = shift(target.y - spot.position.y)
+		local dz = shift(target.z - spot.position.z)
+		if dx ~= 0 or dy ~= 0 or dz ~= 0 then
+			at2 = { cell = { x = twin.cell.x + dx, y = twin.cell.y + dy, z = twin.cell.z + dz }, face = twin.face }
+			spot = MechLayout.gridSpot(id, at2.cell, at2.face, turns)
+		end
 		local score = (if upFirst then 1 else 4) * dot(spot.back, mirrored(first.back))
 			+ 2 * dot(spot.up, mirrored(first.up))
 			+ dot(spot.right, mirrored(first.right))
 			-- A turn that also lands it on the mirrored spot wins over one that only looks right.
-			+ (if distance(spot.position, across(first.position, line)) < SAME then 16 else 0)
+			+ (if distance(spot.position, target) < SAME then 16 else 0)
 		if score > bestScore then
-			best, bestScore = turns, score
+			best, bestAt, bestScore = turns, at2, score
 		end
 	end
-	return best
+	return best, bestAt
 end
 
 -- The part that mirrors part `index`: the same kind of part at the same place on the other side. Nothing for a part
@@ -265,7 +279,8 @@ function BuildEdit.plan(
 	if not twin then
 		return { first }
 	end
-	local twinTurn = BuildEdit.mirrorTurn(id, at, turn, twin, line)
+	local twinTurn, twinAt = BuildEdit.mirrorTurn(id, at, turn, twin, line)
+	twin = twinAt
 	local twinSpot = MechLayout.gridSpot(id, twin.cell, twin.face, twinTurn)
 	-- A part in the middle that reaches across it is its own mirror image.
 	if distance(twinSpot.position, spot.position) < SAME then

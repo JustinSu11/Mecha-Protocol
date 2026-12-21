@@ -18,7 +18,7 @@ assert(
 )
 assert(starter.turnRate == 2, "Legs close together turn at the fastest rate")
 
-assert(starter.feetLow.x == -26 and starter.feetHigh.x == 26, "The feet reach as wide as both legs")
+assert(starter.feetLow.x == -31 and starter.feetHigh.x == 31, "The feet reach as wide as both legs")
 assert(starter.feetLow.z == -8 and starter.feetHigh.z == 8, "The feet don't include the plates")
 
 local function with(change: (BuildRules.Build) -> ()): MechStats.Stats

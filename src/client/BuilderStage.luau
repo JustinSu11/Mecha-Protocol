@@ -21,8 +21,8 @@ local SCALE = if UserInputService.TouchEnabled then 1 / 8 else 1
 local BORROWED = Color3.fromRGB(150, 150, 155)
 local SNAP = Color3.fromRGB(90, 230, 255)
 local FLOOR = 480
--- The floor's lines are this far apart, in studs. A frame is one square.
-local SQUARE = 20
+-- The floor's lines are this far apart, in studs: one grid cell, the size of a Scrap Cube.
+local SQUARE = MechLayout.CELL
 local NEAREST, FURTHEST = 60, 520
 -- How far the camera's target may wander from the CPU, in studs.
 local ROAM = 160

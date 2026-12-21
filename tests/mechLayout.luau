@@ -13,18 +13,18 @@ local function isAt(spot: MechLayout.Spot, x: number, y: number, z: number): boo
 	return near(spot.position.x, x) and near(spot.position.y, y) and near(spot.position.z, z)
 end
 
--- The starter mech on the 20-stud grid: frames left, right and on top of the CPU, plates front and back, a leg under
--- each side frame and a cannon on the right of the top frame, reaching forward past it.
+-- The starter mech on the 10-stud grid: frames left, right and on top of the CPU, plates front and back, a leg under
+-- the outer half of each side frame and a cannon high on the right of the top frame, reaching forward past it.
 local build = StarterKit.build
 local spots = MechLayout.place(build)
 assert(isAt(spots[2], 20, 0, 0) and isAt(spots[3], -20, 0, 0), "The side frames fill the cells beside the CPU")
 assert(isAt(spots[4], 0, 20, 0), "The top frame sits on the CPU")
 assert(isAt(spots[5], 0, 0, -12) and isAt(spots[6], 0, 0, 12), "Plates cover the front and the back")
 assert(spots[6].back.z == -1 and spots[6].up.y == 1, "The back plate faces backward and stays upright")
-assert(isAt(spots[7], 20, -35, 0) and isAt(spots[8], -20, -35, 0), "The legs hang under the side frames")
-assert(isAt(spots[9], 16, 20, -10) and spots[9].back.z == 1, "The cannon points forward and reaches past its frame")
+assert(isAt(spots[7], 25, -35, 0) and isAt(spots[8], -25, -35, 0), "The legs hang under the side frames")
+assert(isAt(spots[9], 16, 25, -10) and spots[9].back.z == 1, "The cannon points forward and reaches past its frame")
 local low, high = MechLayout.bounds(build, spots)
-assert(near(high.y - low.y, 90) and near(low.y, -60), "The starter mech is 90 studs tall")
+assert(near(high.y - low.y, 91) and near(low.y, -60), "The starter mech is 91 studs tall")
 assert(#MechLayout.problems(build) == 0)
 
 local function expect(words: string, wrong: BuildRules.Build)
@@ -126,9 +126,9 @@ local lifted = MechLayout.place({ { id = "JunkCpu" }, { id = "JunkThruster", par
 assert(isAt(lifted[2], 0, 0, 20), "A part on the back snap stays there when turned")
 
 -- A part shown before it is added sits exactly where it ends up.
-local shown = MechLayout.gridSpot("JunkFrame", { x = 0, y = 2, z = 0 }, 1, 3)
+local shown = MechLayout.gridSpot("JunkFrame", { x = -1, y = 3, z = -1 }, 1, 3)
 local added = table.clone(build)
-table.insert(added, { id = "JunkFrame", cell = { x = 0, y = 2, z = 0 }, face = 1, turn = 3 })
+table.insert(added, { id = "JunkFrame", cell = { x = -1, y = 3, z = -1 }, face = 1, turn = 3 })
 local landed = MechLayout.place(added)[#added]
 assert(isAt(shown, landed.position.x, landed.position.y, landed.position.z) and isAt(shown, 0, 40, 0))
 assert(shown.back.x == landed.back.x and shown.up.z == landed.up.z)
@@ -136,9 +136,9 @@ assert(shown.back.x == landed.back.x and shown.up.z == landed.up.z)
 -- Each cell holds one part: the cells the starter mech fills are taken, the one above its top frame is free.
 local _, taken = MechLayout.cells(build)
 assert(taken["1,0,0"] == 2 and taken["0,1,0"] == 4 and taken["0,0,0"] == 1, "The frames and the CPU fill their cells")
-assert(taken["0,2,0"] == nil, "The cell above the top frame is free")
+assert(taken["0,2,0"] == 4 and taken["0,3,0"] == nil, "The cell above the top frame is free")
 local _, cannonCells = MechLayout.gridSpot("JunkCannon", { x = 1, y = 1, z = 0 }, 4)
-assert(#cannonCells == 2, "A 36-stud cannon takes two cells")
+assert(#cannonCells == 4, "A 36-stud cannon takes four 10-stud cells")
 
 -- A beam on the CPU's left side stands upright, so a beam lying across the top runs into it. Turned, it clears.
 local sideBeam: BuildRules.Build = { { id = "JunkCpu" }, { id = "JunkBeam", parent = 1, snap = 3 } }
