@@ -17,6 +17,7 @@ Drafted by Claude on 2026-12-21, after Justin asked for screens more like Robocr
 | Crates tab | [crates](shop-robocraft/crates.jpg) |
 | A crate's page | [crate-page](shop-robocraft/crate-page.jpg) |
 | Black Market tab | [black-market](shop-robocraft/black-market.jpg) |
+| Season tab | [season](shop-robocraft/season.jpg) |
 | After opening crates | [reveal](shop-robocraft/reveal.jpg) |
 | A small alert | [alert](shop-robocraft/alert.jpg) |
 | Colors, type and buttons | [style](shop-robocraft/style.jpg) |

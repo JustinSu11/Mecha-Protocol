@@ -19,6 +19,9 @@ assert(Season.on(FIRST) == nil and idle.season.xp == 0 and idle.scrap == 0)
 Season.START = FIRST
 -- A season takes 8 weeks.
 assert(Season.on(FIRST - 1) == nil and Season.on(FIRST) == 1 and Season.on(FIRST + 55) == 1)
+-- The first second has the whole 8 weeks left, the last second one, and before the first season there is no clock.
+assert(Season.secondsLeft(FIRST * 86400) == 56 * 86400 and Season.secondsLeft((FIRST + 56) * 86400 - 1) == 1)
+assert(Season.secondsLeft(FIRST * 86400 - 1) == nil)
 assert(Season.on(FIRST + 56) == 2 and Season.on(FIRST + 112) == 3)
 
 -- The free track: parts every fifth level, and 400 Scrap on the 40 others.

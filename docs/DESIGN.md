@@ -246,7 +246,7 @@ The HUD is one plate at the top. The first line is the heading, with what is hap
 
 #### The shop's look
 
-**The shop looks like Robocraft's Robot Shop and sells like the top Roblox games.** A bar across the top holds the tabs, the Scrap and the way out, and the cards lie over the hangar. A picked part or crate stands in the hangar itself, with one panel at the right. On a keyboard, 1 to 4 switch the tabs. The selling principles from 2026-12-20 stay:
+**The shop looks like Robocraft's Robot Shop and sells like the top Roblox games.** A bar across the top holds the tabs, the Scrap and the way out, and the cards lie over the hangar. A picked part or crate stands in the hangar itself, with one panel at the right. On a keyboard, 1 to 5 switch the tabs. The selling principles from 2026-12-20 stay:
 
 | Principle | What the shop does |
 | --- | --- |
@@ -1577,6 +1577,7 @@ Justin agreed on 2026-12-20 to a pass with a free track for everyone and a paid 
 - **Level skips** come as 1 or 10 levels. A player can't buy more than are left in the season. If a late purchase still brings too many, the rest count in the next season, and so does a pass that arrives after its season.
 - **Season 1 is called "Welcome to the Mechyard".** Justin chose the name and the mechyard theme on 2026-12-20, because the name gives little away and doesn't force a theme on the items. Nothing in the season is called rusty, because rusty things don't look like a reward. Claude's reading for its items: reclaimed machines, freshly welded and polished. The first three are palettes called Fresh Weld, Chrome Works and Foreman's Gold, on levels 1, 15 and 30. The premium track also gives four [titles](#titles), on levels 5, 20, 45 and 50. The other premium rewards, with a few parts among them, still have to be made, and the pass isn't for sale before that.
 - **No season runs until the first day of season 1 is set** (`Season.START`). A person decides that day.
+- **The shop's Season tab** shows the level, the time left and both tracks side by side by level, with the pass and the level skips under them. It opens near the player's own level. Before season 1 it shows what is coming, and its button says "coming soon" (Claude's choice).
 
 ### Titles
 
