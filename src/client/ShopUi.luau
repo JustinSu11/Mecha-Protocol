@@ -85,6 +85,8 @@ local TAB_HEIGHT, TAB_ROOM, TAB_LETTER = 34, 26, 8.5
 local RULE, LIP = 2, 3
 -- Every corner is this round at most. Dots, coins and switches ask for ROUND or more and stay circles.
 local CORNER, ROUND = 2, 900
+-- On a phone, a line has at most this many cards, so the model and the price stay big.
+local NARROW, NARROW_COLUMNS = 860, 3
 -- A card: how tall, how wide at least, the gap between two, the strip with its grade, and how tall its picture is.
 local ITEM_HEIGHT, ITEM_WIDTH, ITEM_GAP, ITEM_STRIP, ITEM_ART = 206, 150, 10, 20, 112
 -- How long the shine takes to cross a card of the top grades, in seconds.
@@ -486,6 +488,9 @@ function ShopUi.cards(parent: Instance, order: number, isEven: boolean?): Frame
 	local function fit()
 		local width = grid.AbsoluteSize.X
 		local columns = GridFit.columns(width, ITEM_WIDTH, ITEM_GAP)
+		if width < NARROW then
+			columns = math.min(columns, NARROW_COLUMNS)
+		end
 		if isEven then
 			local count = 0
 			for _, card in grid:GetChildren() do

@@ -13,6 +13,7 @@ local Crates = require(Shared:WaitForChild("Crates"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local ScreenFit = require(Shared:WaitForChild("ScreenFit"))
 local UiText = require(Shared:WaitForChild("UiText"))
+local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local AdminScreen = {}
@@ -392,8 +393,9 @@ function AdminScreen.start()
 	open.BackgroundColor3 = PURPLE
 	open.TextColor3 = Ui.colors.ink
 	-- The builder and the crate scene turn prompts off while they are up, and the button would cover the builder's bar.
-	ProximityPromptService:GetPropertyChangedSignal("Enabled"):Connect(function()
-		open.Visible = ProximityPromptService.Enabled
+	-- It would also cover the heading of a hangar window.
+	RunService.PreRender:Connect(function()
+		open.Visible = ProximityPromptService.Enabled and not HangarMenu.isOpen()
 	end)
 
 	local stage = Instance.new("Frame")
@@ -1204,20 +1206,24 @@ function AdminScreen.start()
 			pick(name)
 		end)
 	end
-	-- On a phone held sideways the match plate moves to the top left during a fight. ADMIN then sits beside it, as in
-	-- the Fight frames of the game screens design, so it never covers the time or the squads left.
+	-- During a fight the match lines move to the top left and the squads and the clock take the top. ADMIN goes below
+	-- whatever is in its way.
 	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 	local home: ScreenFit.Box = { x = 12, y = 12, width = 96, height = 44 }
 	RunService.PreRender:Connect(function()
 		local hud = playerGui:FindFirstChild("MatchHud")
-		local plate = hud and hud:FindFirstChild("MatchPlate", true)
-		local blocker: ScreenFit.Box? = nil
-		if plate and plate:IsA("GuiObject") and plate.Visible and plate.AbsoluteSize.X > 0 then
-			local at = plate.AbsolutePosition - gui.AbsolutePosition
-			blocker = { x = at.X, y = at.Y, width = plate.AbsoluteSize.X, height = plate.AbsoluteSize.Y }
+		local blockers: { ScreenFit.Box } = {}
+		for _, name in { "MatchPlate", "SquadScores" } do
+			local piece = hud and hud:FindFirstChild(name, true)
+			if piece and piece:IsA("GuiObject") and piece.Visible and piece.AbsoluteSize.X > 0 then
+				local at = piece.AbsolutePosition - gui.AbsolutePosition
+				table.insert(
+					blockers,
+					{ x = at.X, y = at.Y, width = piece.AbsoluteSize.X, height = piece.AbsoluteSize.Y }
+				)
+			end
 		end
-		local x, y = ScreenFit.clearOf(home, blocker, gui.AbsoluteSize.X - 4, 10)
-		open.Position = UDim2.fromOffset(x, y)
+		open.Position = UDim2.fromOffset(home.x, ScreenFit.below(home, blockers, 10))
 	end)
 	open.Activated:Connect(function()
 		frame.Visible = not frame.Visible

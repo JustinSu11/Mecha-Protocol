@@ -3,13 +3,16 @@
 -- with their names, a list at the right and the buttons at the bottom. After Robocraft's crate opening, as Justin
 -- asked on 2026-12-21. A bought part shows alone. A crate shows its three best parts and lists the rest.
 local Players = game:GetService("Players")
+local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Grades = require(Shared:WaitForChild("Grades"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local PartCount = require(Shared:WaitForChild("PartCount"))
+local RevealLayout = require(Shared:WaitForChild("RevealLayout"))
 local Builder = require(script.Parent:WaitForChild("Builder"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
@@ -17,21 +20,18 @@ local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local RevealScreen = {}
 
--- Where the pads stand, as shares of the screen: the middle of each, and how big. The best part gets the middle.
-local PADS = {
-	{ x = 0.5, y = 0.42, size = 0.52 },
-	{ x = 0.24, y = 0.54, size = 0.38 },
-	{ x = 0.76, y = 0.54, size = 0.38 },
-}
+local PADS = 3
 -- How fast the parts turn, in radians a second. Each pad rises this long, this much after the one before, in seconds,
 -- and from this far below, as a share of the screen.
 local TURN_SPEED, RISE_TIME, RISE_AFTER, RISE_FROM = 0.8, 0.45, 0.12, 0.06
-local LIST_WIDTH, LIST_ROW = 230, 26
+local LIST_ROW = RevealLayout.ROW
 
 type Pad = { frame: Frame, view: ViewportFrame, name: TextLabel }
 type Screen = {
 	gui: ScreenGui,
 	banner: TextLabel,
+	-- Puts everything in its place for the size of the screen and `rows` lines in the list.
+	place: (rows: number) -> RevealLayout.Layout,
 	pads: { Pad },
 	list: Frame,
 	heading: TextLabel,
@@ -49,6 +49,9 @@ local another: (() -> ())? = nil
 local function close()
 	if screen then
 		screen.gui.Enabled = false
+		if GuiService.SelectedObject == screen.done then
+			GuiService.SelectedObject = nil
+		end
 	end
 	local back = restore
 	restore = nil
@@ -73,21 +76,15 @@ local function make(): Screen
 
 	local banner = Ui.label(back, "", 22, Ui.fonts.title)
 	banner.AnchorPoint = Vector2.new(0.5, 0)
-	banner.Position = UDim2.new(0.5, 0, 0, 12)
 	banner.AutomaticSize = Enum.AutomaticSize.X
-	banner.Size = UDim2.fromOffset(0, 36)
 	banner.BackgroundTransparency = 0
 	banner.TextColor3 = Ui.colors.ink
 	banner.TextWrapped = false
 	Ui.pad(banner, 18, 0)
 
 	local pads: { Pad } = {}
-	for at, place in PADS do
+	for at = 1, PADS do
 		local frame = Instance.new("Frame")
-		frame.AnchorPoint = Vector2.new(0.5, 0.5)
-		frame.Position = UDim2.fromScale(place.x, place.y)
-		frame.Size = UDim2.fromScale(place.size, place.size)
-		frame.SizeConstraint = Enum.SizeConstraint.RelativeYY
 		frame.BackgroundTransparency = 1
 		frame.Parent = back
 		local view = Ui.view(frame)
@@ -95,7 +92,7 @@ local function make(): Screen
 		local name = Ui.label(frame, "", if at == 1 then 22 else 17, Ui.fonts.title)
 		name.AnchorPoint = Vector2.new(0.5, 1)
 		name.Position = UDim2.fromScale(0.5, 1)
-		name.Size = UDim2.new(1, 40, 0, 28)
+		name.Size = UDim2.new(1, 0, 0, 28)
 		name.TextXAlignment = Enum.TextXAlignment.Center
 		name.TextWrapped = false
 		name.TextTruncate = Enum.TextTruncate.AtEnd
@@ -106,8 +103,6 @@ local function make(): Screen
 	end
 
 	local list = Ui.panel(back)
-	list.AnchorPoint = Vector2.new(1, 0)
-	list.Position = UDim2.new(1, -12, 0, 12)
 	local heading = Ui.label(list, "", 16, Ui.fonts.title)
 	heading.Size = UDim2.new(1, 0, 0, LIST_ROW)
 	heading.BackgroundTransparency = 0
@@ -122,21 +117,45 @@ local function make(): Screen
 
 	local buttons = Instance.new("Frame")
 	buttons.AnchorPoint = Vector2.new(0.5, 1)
-	buttons.Position = UDim2.new(0.5, 0, 1, -16)
-	buttons.Size = UDim2.new(1, -24, 0, 48)
 	buttons.BackgroundTransparency = 1
 	buttons.Parent = back
 	local line = Ui.list(buttons, 8, true)
 	line.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	local function button(text: string, order: number): TextButton
-		local made = Ui.button(buttons, text, order)
-		made.Size = UDim2.fromOffset(210, 48)
-		return made
+		return Ui.button(buttons, text, order)
 	end
 	local again = button("Open another", 1)
 	local build = button("Put it on my mech", 2)
 	local done = button("Collect", 3)
 	Ui.tint(done, "Main")
+
+	local lines = 0
+	local function place(rowCount: number): RevealLayout.Layout
+		lines = rowCount
+		local layout = RevealLayout.of(gui.AbsoluteSize.X, gui.AbsoluteSize.Y, rowCount)
+		banner.Position = UDim2.fromOffset(layout.banner.x, layout.banner.y)
+		banner.Size = UDim2.fromOffset(0, layout.banner.h)
+		banner.TextSize = if layout.isCompact then 17 else 22
+		for at, pad in pads do
+			local spot = layout.pads[at]
+			pad.frame.Position = UDim2.fromOffset(spot.x, spot.y)
+			pad.frame.Size = UDim2.fromOffset(spot.w, spot.h)
+			pad.name.TextSize = if layout.isCompact then 14 elseif at == 1 then 22 else 17
+		end
+		list.Position = UDim2.fromOffset(layout.list.x, layout.list.y)
+		list.Size = UDim2.fromOffset(layout.list.w, layout.list.h)
+		buttons.Position = UDim2.new(0.5, 0, 1, -layout.buttonBottom)
+		buttons.Size = UDim2.new(1, 0, 0, layout.button.h)
+		line.Padding = UDim.new(0, layout.buttonGap)
+		for _, each in { again, build, done } do
+			each.Size = UDim2.fromOffset(layout.button.w, layout.button.h)
+			each.TextSize = if layout.isCompact or layout.button.w < 200 then 15 else 18
+		end
+		return layout
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		place(lines)
+	end)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
 	done.Activated:Connect(close)
@@ -166,6 +185,7 @@ local function make(): Screen
 	return {
 		gui = gui,
 		banner = banner,
+		place = place,
 		pads = pads,
 		list = list,
 		heading = heading,
@@ -177,8 +197,8 @@ local function make(): Screen
 end
 
 -- Shows the parts the player just got. `from` names the crate they came out of, and `openAnother` runs when the player
--- wants the next one. Without it there is no button for that.
-function RevealScreen.show(ids: { string }, from: string?, openAnother: (() -> ())?)
+-- wants the next one, on a button that says `anotherText`. Without it there is no button for that.
+function RevealScreen.show(ids: { string }, from: string?, openAnother: (() -> ())?, anotherText: string?)
 	local kinds, counts = PartCount.kinds(ids)
 	if #kinds == 0 then
 		return
@@ -189,6 +209,9 @@ function RevealScreen.show(ids: { string }, from: string?, openAnother: (() -> (
 	local color = Ui.gradeColor(best.grade)
 	shown.banner.Text = string.upper(`{Grades.names[best.grade]} {if from then "drop" else "part"}!`)
 	shown.banner.BackgroundColor3 = color
+	-- Its size is only known while it shows.
+	shown.gui.Enabled = true
+	local layout = shown.place(if from then #kinds else 0)
 	for at, pad in shown.pads do
 		local id = kinds[at]
 		pad.frame.Visible = id ~= nil
@@ -199,8 +222,8 @@ function RevealScreen.show(ids: { string }, from: string?, openAnother: (() -> (
 			PartPreview.pad(pad.view, tint)
 			pad.name.Text = string.upper(part.name)
 			pad.name.TextColor3 = tint
-			local place = PADS[at]
-			pad.frame.Position = UDim2.fromScale(place.x, place.y + RISE_FROM)
+			local spot = layout.pads[at]
+			pad.frame.Position = UDim2.new(0, spot.x, RISE_FROM, spot.y)
 			local rise = TweenInfo.new(
 				RISE_TIME,
 				Enum.EasingStyle.Back,
@@ -209,7 +232,7 @@ function RevealScreen.show(ids: { string }, from: string?, openAnother: (() -> (
 				false,
 				(at - 1) * RISE_AFTER
 			)
-			TweenService:Create(pad.frame, rise, { Position = UDim2.fromScale(place.x, place.y) }):Play()
+			TweenService:Create(pad.frame, rise, { Position = UDim2.fromOffset(spot.x, spot.y) }):Play()
 		end
 	end
 	shown.list.Visible = from ~= nil
@@ -230,14 +253,10 @@ function RevealScreen.show(ids: { string }, from: string?, openAnother: (() -> (
 			row.LayoutOrder = order
 			Ui.pad(row, 8, 0)
 		end
-		-- As tall as its rows, but never into the right pad.
-		shown.list.Size = UDim2.fromOffset(LIST_WIDTH, LIST_ROW * (#kinds + 1))
-		local limit = shown.list:FindFirstChildOfClass("UISizeConstraint") or Instance.new("UISizeConstraint")
-		limit.MaxSize = Vector2.new(LIST_WIDTH, math.max(shown.gui.AbsoluteSize.Y * 0.3, 3 * LIST_ROW))
-		limit.Parent = shown.list
 	end
 	another = openAnother
 	shown.again.Visible = openAnother ~= nil
+	shown.again.Text = anotherText or "Open another"
 	-- The builder only opens while the mech stands docked in the hangar.
 	local mechs = workspace:FindFirstChild("Mechs")
 	local mech = mechs and mechs:FindFirstChild(tostring(Players.LocalPlayer.UserId))
@@ -249,7 +268,10 @@ function RevealScreen.show(ids: { string }, from: string?, openAnother: (() -> (
 	if not restore then
 		restore = HangarMenu.tuck()
 	end
-	shown.gui.Enabled = true
+	-- A gamepad starts on Collect, never on the button that opens more.
+	if string.find(UserInputService:GetLastInputType().Name, "Gamepad") then
+		GuiService.SelectedObject = shown.done
+	end
 end
 
 return RevealScreen

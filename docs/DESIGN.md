@@ -264,7 +264,7 @@ In the hangar, an orange plate at the top says what is happening and the time, w
 | Few choices at a time (Hick's law) | Tabs, and a Featured tab first with at most five offers |
 | Anchoring and scarcity | Crossed-out old prices, sale and best-value tags, timers, once-only tags |
 | Something new is marked | A red dot on a tab that has new items, and a NEW tag on the item |
-| Feedback | Every purchase ends on a reveal of what you got: parts rise on lit hexagon pads with the hangar behind them, as in Robocraft. A crate shows its three best parts and lists the rest. Before that, every Robux purchase is thanked for: the pad in the player's dock bursts with light, sized to a part's grade. A purchase without a grade gets the smallest show, in gold. In the builder, in a match and for a new clan only a few words appear at the top (Claude's choice) |
+| Feedback | Every purchase ends on a reveal of what you got: parts rise on lit hexagon pads with the hangar behind them, as in Robocraft. A crate shows its three best parts and lists the rest. The best part stands in front and is the biggest. After opening several crates at once, the button to go on says how many it opens. Before that, every Robux purchase is thanked for: the pad in the player's dock bursts with light, sized to a part's grade. A purchase without a grade gets the smallest show, in gold. In the builder, in a match and for a new clan only a few words appear at the top (Claude's choice) |
 
 Claude's choices, not Justin's: which offers sit on Featured, and that tags such as "-30%" sit flat in the corner instead of as a diagonal ribbon, because Roblox can't cut a turned label off at the card's edge. A ribbon needs an uploaded image. Bundle discounts show as `[X]%` until Justin sets them.
 
@@ -955,7 +955,7 @@ Every type of part can be earned by playing, up to Cataclysm-Grade (9). The top 
 
 Justin asked on 2026-12-21 to test the published game too, while it is private. The accounts in `src/server/Admins.luau` (Justin's Conbano01 and Danny's GummyChamp7) get the same kit in their real save each time they join: it tops up what they used and never takes away what they have more of.
 
-**The admin panel.** Justin asked on 2026-12-21 for an admin panel for him and Danny, with tester tools and moderation, and approved [its design](screens/README.md#admin-panel). Only the accounts in `src/server/Admins.luau`, and anyone in a Studio playtest, see the purple ADMIN button at the top left, and the server checks every press again. It has three tabs:
+**The admin panel.** Justin asked on 2026-12-21 for an admin panel for him and Danny, with tester tools and moderation, and approved [its design](screens/README.md#admin-panel). Only the accounts in `src/server/Admins.luau`, and anyone in a Studio playtest, see the purple ADMIN button at the top left, which moves below the match lines in a fight and hides while a window or the builder is open, and the server checks every press again. It has three tabs:
 
 - **Players:** give parts, crates, Scrap and XP; go to, bring, heal, god mode and freeze; kick, ban for 1 day, 7 days or forever, and wipe a save. Kick, ban and wipe ask once more first. A ban covers every server and the player's other accounts.
 - **Match & me:** start the fight now, skip the break, end the fight with the normal pay; set how many squads of bots join each match, or none; announce to this server or every server; shut down the server; god mode and hiding for yourself; refill your kit, or start over as a new player once.
