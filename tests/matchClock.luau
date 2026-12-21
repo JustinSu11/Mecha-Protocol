@@ -89,3 +89,17 @@ state = { phase = "Launch", timeLeft = 3, waited = 0, contested = false }
 Clock.restart(state)
 assert(state.phase == "Break" and state.timeLeft == 300)
 print("ok: break lengths, 10-second floor, waiting, countdown, launch, fight and end")
+
+-- Justin asked on 2026-12-21 for admin buttons to skip the break and to end a fight.
+local skipped = Clock.new()
+assert(Clock.skip(skipped), "There was a break to skip")
+assert(Clock.step(skipped, 0.25, counts(8)) == "Launch", "With enough squads ready, a skipped break launches")
+local alone = Clock.new()
+Clock.skip(alone)
+assert(Clock.step(alone, 0.25, counts(0)) == "Waiting", "Without enough squads, a skipped break waits")
+assert(not Clock.skip(skipped), "There is no break to skip during a launch")
+assert(not Clock.finish(skipped), "There is no fight to end during a launch")
+Clock.step(skipped, 0.25, counts(8, 8, true))
+assert(skipped.phase == "Fight")
+assert(Clock.finish(skipped), "There was a fight to end")
+assert(Clock.step(skipped, 0.25, counts(8, 8)) == "End", "An admin ends the fight, with its scores and pay")
