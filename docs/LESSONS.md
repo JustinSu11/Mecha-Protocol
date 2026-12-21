@@ -353,7 +353,7 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** by eye: Claude, with the table on [the hangar page](maps/hangar.md#how-bright-it-is) on all five skies
 - **Repeats:** 0
 
-### L37. A mech that fits through a door isn't a level that makes sense
+### L38. A mech that fits through a door isn't a level that makes sense
 
 - **Meant:** Docks stood in front of practice entrances for three days. Every check passed, because they only tried whether a mech fits and whether the marker leads there. Nobody looked at the hangar the way a player walks through it.
 - **Sure:** yes
