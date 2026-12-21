@@ -690,6 +690,15 @@ Legs take quick, springy steps with the weight of a giant machine behind them. T
 - **The model:** the game cuts each leg's model into a thigh, a shin and a foot at 50% and 14% of its height. A model can move the cuts with the number attributes `Knee` and `Ankle`, as shares of its height above the sole. One piece of the thigh can have the attribute `BodySocket`: it hangs on the mech's body, so it hides the gap above the thigh when the body bounces. A model that is all one piece can't bend, so it steps as a whole.
 - **A spider leg's model** is made standing, as an arch. The game cuts it into a thigh, a middle piece, a shin and a claw. Everything below the ankle is the claw. Every other piece belongs to the line it is closest to: hip to knee, knee to second knee, or second knee to ankle. A model with nothing between the knees, or nothing below the second knee, keeps one shin from the knee down. The joints are the same for every style and are in `LegSkin.SHAPES`, so `Knee` and `Ankle` don't work on these. Reverse-joint and quadruped legs have one knee and are cut the same way, and everything below their ankle is the foot.
 
+**How wheels, tracks and hover pads ride**
+
+Justin asked for animation on everything that moves on 2026-12-21, after Robocraft. A mech without legs used to sit rigid on its wheels, tracks or pads. Now its body rides on them the same way it rides on legs. These are looks only, and the numbers are Claude's choice, to tune in playtests.
+
+- **The body sways on springs,** as with legs: it tips back on a start, nods forward on a stop, leans out of a turn and rocks when it is shoved or hit. It tips about the ground under the mech.
+- **A landing drops the body,** half as far as a walking step would on legs half the mech's height, and further after a faster fall.
+- **A mech on nothing but hover pads floats on an air cushion.** It bobs 0.8 studs up and down every 2.6 seconds and rolls 0.8 degrees from side to side, more slowly, so it never stands perfectly still. It banks into its turns like a hovercraft, up to 6 degrees. With any other movement part in the mix it doesn't bob.
+- Only the models move, never the camera or the blocks that take hits.
+
 Roblox has the pieces for arms and turrets: a [HingeConstraint](https://create.roblox.com/docs/physics/mechanical-constraints) can run as a motor or servo. Legs use a small solver of their own instead of [IKControl](https://create.roblox.com/docs/animation/inverse-kinematics), which is built for character rigs.
 
 ## Combat and damage
@@ -706,6 +715,15 @@ Damage is per part: each part has its own HP, and a destroyed part breaks off al
 - **Fists punch.** The fire button also throws punches. A fist only swings when an enemy or squadmate is within 70 studs of it and within its aim, so it never wastes a punch on thin air. A Junk-Grade punch deals 120 damage, once a second. That is more than any gun of the same grade, because it has to get so close. Joints let a fist reach further around, as they do for guns.
 - The same two parts can only trade collision damage once every 0.5 seconds, so grinding against someone is not a damage beam.
 - The server decides every hit, so a cheating player cannot fake damage.
+
+**How guns and hits look**
+
+Justin asked on 2026-12-21 for animation on the parts that sat still, and for hit and death reactions. Robocraft is the reference for the feel. These are looks only: aim, damage and movement don't change, and the camera never shakes for them. The numbers are Claude's choice, to tune in playtests.
+
+- **A gun kicks back when it fires.** Its model slides back along its barrel and its muzzle tips up, then it springs back into place as it turns. A heavy shot such as a Junk-Grade Rebar Rifle's (300 damage) slides it back 15% of its length and tips it up about 5 degrees. Lighter shots kick less, but always at least 3% of the length, and no gun kicks further than 15%. All pellets of a scattergun count as one shot. Fists punch instead, and repair beams don't kick.
+- **A heavy shot rocks its own mech back,** 1.5 degrees for a 300-damage shot.
+- **A mech that a shot hits rocks away from it,** 2.5 degrees for a 300-damage hit. Lighter hits rock it less, a mech with more heft rocks less, and nothing rocks further than 4 degrees. Repair beams don't rock anyone.
+- **An exploding mech blows apart into its parts,** like a robot in Robocraft. Every part it still has flies away from its middle and up, at up to 45 studs a second outward and 55 up, tumbling, and lies on the ground for 6 seconds like a part that broke off. The blast and the pilot's death in the rig stay as they are.
 
 **Balance: soft counters**
 

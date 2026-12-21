@@ -9,6 +9,7 @@ local Damage = require(ReplicatedStorage.Shared.Damage)
 local MechLayout = require(ReplicatedStorage.Shared.MechLayout)
 local MechStats = require(ReplicatedStorage.Shared.MechStats)
 local Passives = require(ReplicatedStorage.Shared.Passives)
+local Recoil = require(ReplicatedStorage.Shared.Recoil)
 local Repair = require(ReplicatedStorage.Shared.Repair)
 local Fights = require(script.Parent.Fights)
 local MechAssembly = require(script.Parent.MechAssembly)
@@ -114,6 +115,29 @@ local function breakOff(block: BasePart)
 	block:SetAttribute("Index", nil)
 	block.Parent = workspace
 	Debris:AddItem(block, WRECK_TIME)
+end
+
+-- An exploding mech blows apart: every part it still had flies off and lies on the ground for a while, like a part
+-- that broke off.
+local function blowApart(mech: Model, entry: Entry)
+	local root = mech.PrimaryPart
+	local middle = mech:GetPivot().Position
+	local carried = if root then root.AssemblyLinearVelocity else Vector3.zero
+	local random = Random.new()
+	for index, block in entry.blocks do
+		if not entry.state.attached[index] or not block.Parent then
+			continue
+		end
+		local from = block.Position - middle
+		local x, y, z = Recoil.scatter(from.X, from.Z, random:NextNumber())
+		breakOff(block)
+		-- The server throws it, so the throw shows the same on every screen.
+		if block:CanSetNetworkOwnership() then
+			block:SetNetworkOwner(nil)
+		end
+		block.AssemblyLinearVelocity = carried + Vector3.new(x, y, z)
+		block.AssemblyAngularVelocity = random:NextUnitVector() * Recoil.SCATTER_SPIN * random:NextNumber()
+	end
 end
 
 local function refresh(mech: Model, state: Damage.State)
@@ -277,6 +301,7 @@ function MechHealth.hit(target: Instance, amount: number, attacker: Model, means
 		blast.BlastPressure = 0
 		blast.DestroyJointRadiusPercent = 0
 		blast.Parent = workspace
+		blowApart(mech, entry)
 		mech:Destroy()
 		-- It may wait, and the shot that did this still has work to do.
 		task.spawn(entry.exploded)
