@@ -26,6 +26,8 @@ local SQUARE = 20
 local NEAREST, FURTHEST = 60, 520
 -- How far the camera's target may wander from the CPU, in studs.
 local ROAM = 160
+-- How fast the camera flies while it looks through the crosshair, in studs a second.
+local FLY_SPEED = 140
 
 -- What the pointer is on: a placed part, or the mark of a free snap. `point` is where, measured from the CPU.
 export type Hit = { index: number?, parent: number?, snap: number?, point: MechLayout.Vec }
@@ -44,6 +46,7 @@ export type Stage = {
 	reach: () -> number,
 	setReach: (distance: number) -> (),
 	fly: (right: number, up: number, forward: number, seconds: number) -> (),
+	look: (on: boolean) -> (),
 	center: () -> (),
 	frame: (free: BuilderLayout.Rect) -> (),
 	destroy: () -> (),
@@ -179,7 +182,17 @@ function BuilderStage.new(camera: Camera): Stage
 	-- The view when the camera was last placed. After a phone is turned, this still says how the mech filled it before.
 	local view = seen()
 
+	-- Where the camera is while it looks through the crosshair, measured from the CPU. Missing while it circles the mech.
+	local eye: Vector3? = nil
+
 	local function aim()
+		local at = eye
+		if at then
+			-- Robocraft's garage: the camera is the builder's own eyes, and it turns where the mouse goes.
+			camera.CFrame = CFrame.new(onStage(at)) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
+			camera.Focus = camera.CFrame
+			return
+		end
 		local frame = seen()
 		view = frame
 		local studs = distance / frame.focal
@@ -408,8 +421,23 @@ function BuilderStage.new(camera: Camera): Stage
 	end
 
 	-- Moves the camera's target, as seen from the camera: 1 is full speed. Further out it moves faster.
+	-- Looking through the crosshair, it moves the camera itself: forward is where it looks, up is always straight up.
 	function stage.fly(right: number, up: number, forward: number, seconds: number)
 		follows = false
+		local at = eye
+		if at then
+			local facing = CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
+			local step = (facing * Vector3.new(right, 0, -forward) + Vector3.new(0, up, 0)) * FLY_SPEED * seconds
+			local moved = at + step
+			local reach = ROAM + FURTHEST
+			eye = Vector3.new(
+				math.clamp(moved.X, -reach, reach),
+				math.clamp(moved.Y, low.Y - 0.5 + 2, reach),
+				math.clamp(moved.Z, -reach, reach)
+			)
+			aim()
+			return
+		end
 		local step = CFrame.Angles(0, yaw, 0) * Vector3.new(right, up, -forward) * distance * 0.9 * seconds
 		local moved = focus + step
 		focus = Vector3.new(
@@ -420,12 +448,36 @@ function BuilderStage.new(camera: Camera): Stage
 		aim()
 	end
 
+	-- Switches between looking through the crosshair and circling the mech, without moving the view.
+	function stage.look(on: boolean)
+		if on == (eye ~= nil) then
+			return
+		end
+		if on then
+			-- From here the player steers, so a growing mech doesn't pull the camera back.
+			follows = false
+			eye = (camera.CFrame.Position - ORIGIN) / SCALE
+		else
+			local at = eye :: Vector3
+			eye = nil
+			follows = false
+			local facing = CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
+			focus = at + facing.LookVector * distance
+		end
+		aim()
+	end
+
 	-- Looks at the whole mech again.
 	function stage.center()
+		local looking = eye ~= nil
+		eye = nil
 		follows, framed = true, (high - low).Magnitude / 2
 		focus = (low + high) / 2
 		distance = fitting(seen())
 		aim()
+		if looking then
+			stage.look(true)
+		end
 	end
 
 	-- The room the panels leave, as a place on the screen. The mech keeps filling as much of it as it did before.

@@ -1,6 +1,7 @@
 --!strict
 -- The mech builder. Point at the mech to see where the picked part would go, click to add it, and turn, mirror,
--- undo, remove or paint from there. BuilderStage draws the workshop and BuilderUi the panels. The server checks
+-- undo, remove or paint from there. On a computer it builds the way Robocraft's garage did: the mouse steers the
+-- camera, the part goes where the crosshair points, and Q brings out the parts and tools. BuilderStage draws the workshop and BuilderUi the panels. The server checks
 -- every build again when it is saved.
 local ContextActionService = game:GetService("ContextActionService")
 local GuiService = game:GetService("GuiService")
@@ -40,14 +41,15 @@ local Builder = {}
 local TAP_SLOP = 10
 local COPIED = "Copied from the archive. Gray parts are ones you don't own yet: get them or remove them, then save. "
 	.. "Colors you don't have yet are left off. Exit without saving to keep your old build."
+-- How far the camera turns for each pixel the mouse moves while it looks through the crosshair, compared with a drag.
+local LOOK_SPEED = 0.4
 local FLY_KEYS = {
 	Enum.KeyCode.W,
 	Enum.KeyCode.A,
 	Enum.KeyCode.S,
 	Enum.KeyCode.D,
-	Enum.KeyCode.Q,
-	Enum.KeyCode.E,
 	Enum.KeyCode.Space,
+	Enum.KeyCode.LeftShift,
 	Enum.KeyCode.Up,
 	Enum.KeyCode.Left,
 	Enum.KeyCode.Down,
@@ -62,6 +64,8 @@ local TOOL_KEYS = {
 	Enum.KeyCode.X,
 	Enum.KeyCode.P,
 	Enum.KeyCode.F,
+	Enum.KeyCode.H,
+	Enum.KeyCode.Q,
 }
 local NUMBER_KEYS = {
 	Enum.KeyCode.One,
@@ -174,13 +178,16 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	local picked: string? = nil
 	local turn = 0
 	local search = ""
-	-- Phones show one drawer at a time, and start with the parts.
-	local drawer: BuilderLayout.Drawer? = "Parts"
+	-- Where the mouse is, or where the last tap was. A phone has no pointer between taps.
+	local byTouch = UserInputService.TouchEnabled and not UserInputService.MouseEnabled
+	-- Phones show one drawer at a time, and start with the parts. A computer starts with the panels put away and the
+	-- crosshair out, like Robocraft's garage, and Q brings them out.
+	local drawer: BuilderLayout.Drawer? = if byTouch then "Parts" else nil
+	-- Whether the mouse steers the camera and the crosshair points, because the panels are put away.
+	local looking = false
 	local message, isWarning = if copied then COPIED else "", false
 
-	-- Where the mouse is, or where the last tap was. A phone has no pointer between taps.
 	local pointer: Vector2? = nil
-	local byTouch = UserInputService.TouchEnabled and not UserInputService.MouseEnabled
 	-- The snap the picked part would go on, and what adding it there would do.
 	local target: BuildEdit.Snap? = nil
 	local steps: { BuildEdit.Step } = {}
@@ -210,10 +217,15 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			return if byTouch
 				then "Tap a part to take it off, with everything it holds."
 				else "Click a part to take it off, with everything it holds."
+		elseif looking then
+			return if picked
+				then "Click to add it. Scroll or R turns it, right-click takes a part off, F picks one up. "
+					.. "Q: parts and tools. W A S D, Space and Shift fly."
+				else "Press Q to pick a part, or F on a part to pick up one like it. W A S D, Space and Shift fly."
 		elseif not picked then
 			return if byTouch
 				then "Pick a part under PARTS. Drag to look around, pinch to zoom."
-				else "Pick a part on the left. Drag to look around, scroll to zoom, W A S D to fly."
+				else "Pick a part on the left. Drag to look around, scroll to zoom. Q puts the panels away to build."
 		elseif byTouch then
 			return if armed
 				then "Tap the same spot again to add it. ROTATE turns it first."
@@ -292,9 +304,16 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		showTarget()
 	end
 
+	-- The middle of the screen, where the crosshair is, measured like input positions.
+	local function crosshair(): Vector2
+		return camera.ViewportSize / 2 - GuiService:GetGuiInset()
+	end
+
 	-- Looks again at whatever is under the mouse, after the mech or the camera moved.
 	local function repoint()
-		if byTouch then
+		if looking then
+			point(crosshair())
+		elseif byTouch then
 			-- A phone has no pointer, but a part waiting for its second tap stays where it is.
 			pointer, hovered, target = nil, nil, armed
 			showTarget()
@@ -305,7 +324,9 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 
 	local function arrange()
 		local layout = BuilderLayout.of(gui.AbsoluteSize.X, gui.AbsoluteSize.Y, drawer)
+		looking = layout.look
 		screen.arrange(layout)
+		stage.look(looking)
 		local corner, free = gui.AbsolutePosition, layout.free
 		stage.frame({ x = corner.X + free.x, y = corner.Y + free.y, w = free.w, h = free.h })
 	end
@@ -480,7 +501,10 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		local hit = hitAt(at)
 		-- The light on a free snap belongs to the part it sits on.
 		local index = hit and (hit.index or hit.parent)
-		if index and tool ~= "Paint" then
+		if tool == "Paint" then
+			-- Robocraft's paint tool colored the whole robot with the other button.
+			change(painter.applyAll(build))
+		elseif index then
 			removeAt(index)
 		end
 	end
@@ -510,6 +534,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		ContextActionService:UnbindAction("BuilderPointer")
 		ContextActionService:UnbindAction("BuilderKeys")
 		RunService:UnbindFromRenderStep("BuilderFly")
+		UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+		UserInputService.MouseIconEnabled = true
 		for _, connection in connections do
 			connection:Disconnect()
 		end
@@ -666,6 +692,29 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		function(_, state, input)
 			local kind = input.UserInputType
 			local at = Vector2.new(input.Position.X, input.Position.Y)
+			if looking and kind ~= Enum.UserInputType.Touch then
+				-- Robocraft's garage: the mouse looks around, and the buttons act where the crosshair points at once.
+				local center = crosshair()
+				if kind == Enum.UserInputType.MouseMovement then
+					stage.turn(input.Delta.X * LOOK_SPEED, input.Delta.Y * LOOK_SPEED)
+					repoint()
+				elseif kind == Enum.UserInputType.MouseWheel then
+					if tool == "Build" and picked then
+						turn = (turn + (if input.Position.Z > 0 then 1 else 3)) % 4
+						showTarget()
+					end
+				elseif state == Enum.UserInputState.Begin then
+					byTouch = false
+					if kind == Enum.UserInputType.MouseButton2 then
+						strike(center)
+					elseif kind == Enum.UserInputType.MouseButton3 then
+						sample(center)
+					else
+						act(center, false)
+					end
+				end
+				return Enum.ContextActionResult.Sink
+			end
 			if kind == Enum.UserInputType.MouseWheel then
 				stage.zoom(input.Position.Z)
 				repoint()
@@ -745,8 +794,19 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		elseif key == Enum.KeyCode.P then
 			setTool(if tool == "Paint" then "Build" else "Paint")
 		elseif key == Enum.KeyCode.F then
+			-- Picks up the kind of part under the crosshair or the mouse, like the middle button.
+			local at = if looking then crosshair() else pointer
+			if at then
+				sample(at)
+			end
+		elseif key == Enum.KeyCode.H then
 			stage.center()
 			repoint()
+		elseif key == Enum.KeyCode.Q and not byTouch then
+			-- Brings out the parts and tools, or puts them away to build through the crosshair.
+			drawer = if drawer then nil else "Parts"
+			arrange()
+			refresh()
 		end
 		return Enum.ContextActionResult.Sink
 	end
@@ -771,7 +831,11 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		end
 		local right = pull(Enum.KeyCode.D, Enum.KeyCode.Right) - pull(Enum.KeyCode.A, Enum.KeyCode.Left)
 		local forward = pull(Enum.KeyCode.W, Enum.KeyCode.Up) - pull(Enum.KeyCode.S, Enum.KeyCode.Down)
-		local up = pull(Enum.KeyCode.E, Enum.KeyCode.Space) - pull(Enum.KeyCode.Q)
+		local up = pull(Enum.KeyCode.Space) - pull(Enum.KeyCode.LeftShift)
+		-- The mouse stays in the middle while it steers. Roblox's own camera script can let it go, so this holds it.
+		local free = not looking or screen.asking()
+		UserInputService.MouseBehavior = if free then Enum.MouseBehavior.Default else Enum.MouseBehavior.LockCenter
+		UserInputService.MouseIconEnabled = free
 		if right ~= 0 or forward ~= 0 or up ~= 0 then
 			stage.fly(right, up, forward, seconds)
 			repoint()
