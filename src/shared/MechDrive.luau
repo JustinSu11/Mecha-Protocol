@@ -203,11 +203,11 @@ function MechDrive.step(
 
 	-- Wheels and tracks only drive the way the body points. In the air nothing grips, so they keep what they had.
 	local wish = direction
-	local steer = mech:GetAttribute("Steer")
-	if ground and typeof(steer) == "string" then
+	local steering = mech:GetAttribute("Steer")
+	if ground and typeof(steering) == "string" then
 		local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
 		if look.Magnitude > 1e-3 then
-			direction = Steering.drive(steer, direction, look.Unit, facing)
+			direction = Steering.drive(steering, direction, look.Unit, facing)
 		end
 	end
 	local skating = MechDrive.isSkating(mech)
