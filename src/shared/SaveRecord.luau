@@ -1,6 +1,7 @@
 --!strict
 -- What a player's save looks like, and the rules for opening one safely. Only the server opens saves.
 local BuildRules = require("./BuildRules")
+local MechLayout = require("./MechLayout")
 local Contracts = require("./Contracts")
 local Paint = require("./Paint")
 local Season = require("./Season")
@@ -281,7 +282,7 @@ local function readSave(raw: unknown): Save?
 		gifting = gifting,
 	}
 	for _, stored in builds :: { [unknown]: unknown } do
-		local build = BuildRules.read(stored)
+		local build = MechLayout.read(stored)
 		if not build then
 			return nil
 		end

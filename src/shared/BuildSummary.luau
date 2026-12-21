@@ -69,7 +69,7 @@ function BuildSummary.of(build: BuildRules.Build, owned: { [string]: number }): 
 	end
 	local short = 0
 	for id, count in used do
-		short += math.max(0, count - (owned[id] or 0))
+		short += math.max(0, count - BuildRules.have(owned, id))
 	end
 
 	local size = { math.ceil(high.x - low.x), math.ceil(high.y - low.y), math.ceil(high.z - low.z) }

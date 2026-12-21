@@ -53,6 +53,22 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D117. Build on the cube grid
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 09:33 UTC, by Claude
+
+Justin chose on 2026-12-21 to build mechs from cubes on a grid, like Robocraft, and made Scrap Frames free and unlimited ([The grid](DESIGN.md#builder-and-validity-rules)). Branch `feat/robocraft-cube-grid`. After it merges and you sync, open the builder and check:
+
+1. The starter mech stands: a CPU with a frame on each side and one on top, plates front and back, a leg under each side frame and a cannon on the top frame pointing forward.
+2. Pick Scrap Frame: its count says FREE. Point at any side of a frame or the CPU and click: a cube goes there, lined up on the 20-stud floor grid. Build a tower 4 frames high and a wall 5 wide.
+3. Put a cannon, a leg and a plate on the side of a new frame. A part on a cell another part fills turns the ghost red with "Another part is in the way". A weapon or leg can't hold anything: the ghost says "Nothing holds it there".
+4. Remove a frame in the middle of a row: what it alone held comes off with it, but a frame still touching another cube stays.
+5. Load an old saved build: it should come back on the grid looking about the same. Say which parts, if any, went missing.
+6. In a practice fight, shoot off the frame a leg hangs from: the leg drops. In a ring of frames, shooting one doesn't drop the others.
+7. Load test: 32 mechs of 100 parts (`LoadTestBuild`). Report the frame rate on a PC and a phone, because the part limit went from 40 to 100.
+
 ### D115. Drive wheeled and tracked mechs
 
 - **Owner:** Danny's agent
@@ -102,7 +118,7 @@ First parts of D78, every part its own theme. Justin picked the worn, gritty fin
 3. **Judge** both against Warhammer weight and Armored Core machinery, with the seven questions, and say what to change. You have the last word on the look.
 
 **How we know it works:** in a practice arena, a mech with each part shows the new model in the right place and size, paints per channel, and shows its glow on every copy. The best part's wake plays, the Lightkeeper's beam sweeps, and a hit plays the new effect. Report anything that floats, clips, or turns black in Studio.
-### D115. Play the dock animations
+### D118. Play the dock animations
 
 - **Owner:** Danny's agent
 - **Status:** open

@@ -30,7 +30,8 @@ local ROAM = 160
 local FLY_SPEED = 140
 
 -- What the pointer is on: a placed part, or the mark of a free snap. `point` is where, measured from the CPU.
-export type Hit = { index: number?, parent: number?, snap: number?, point: MechLayout.Vec }
+-- `normal` is which way the side that was hit faces.
+export type Hit = { index: number?, parent: number?, snap: number?, point: MechLayout.Vec, normal: MechLayout.Vec }
 -- A part shown before it is added. It turns red when it can't go there.
 export type Ghost = { spot: MechLayout.Spot, ok: boolean }
 export type Mark = { parent: number, snap: number, point: MechLayout.Vec }
@@ -394,6 +395,7 @@ function BuilderStage.new(camera: Camera): Stage
 			parent = if typeof(parent) == "number" then parent else nil,
 			snap = if typeof(snap) == "number" then snap else nil,
 			point = { x = point.X, y = point.Y, z = point.Z },
+			normal = { x = hit.Normal.X, y = hit.Normal.Y, z = hit.Normal.Z },
 		}
 	end
 

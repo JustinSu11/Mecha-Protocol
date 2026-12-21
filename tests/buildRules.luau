@@ -1,5 +1,6 @@
 --!strict
 local BuildRules = require("../src/shared/BuildRules")
+local MechLayout = require("../src/shared/MechLayout")
 local Parts = require("../src/shared/Parts")
 local StarterKit = require("../src/shared/StarterKit")
 
@@ -37,7 +38,7 @@ local function problems(build: BuildRules.Build, owned: { [string]: number }?): 
 end
 
 assert(problems(StarterKit.build, StarterKit.owned) == "", "The starter mech has to be valid")
-assert(BuildRules.power(StarterKit.build) == 520)
+assert(BuildRules.onGrid(StarterKit.build), "The starter mech is built on the grid")
 
 local function starterWith(change: (BuildRules.Build) -> ()): BuildRules.Build
 	local copy: BuildRules.Build = {}
@@ -48,58 +49,115 @@ local function starterWith(change: (BuildRules.Build) -> ()): BuildRules.Build
 	return copy
 end
 
+-- The server checks the rules and then the shape, as it does when a player saves.
 local function rejects(words: string, change: (BuildRules.Build) -> (), owned: { [string]: number }?)
-	local found = problems(starterWith(change), owned)
+	local build = starterWith(change)
+	local found = problems(build, owned)
+	if found == "" then
+		found = table.concat(MechLayout.problems(build), "\n")
+	end
 	assert(string.find(found, words, 1, true), `Expected "{words}", got "{found}"`)
+end
+local function find(id: string): number
+	for index, placed in StarterKit.build do
+		if placed.id == id then
+			return index
+		end
+	end
+	error(`The starter mech has no {id}`)
 end
 
 assert(string.find(problems({}), "exactly one CPU", 1, true), "An empty build is not a mech")
 rejects("needs a weapon", function(build)
-	table.remove(build, 8)
+	table.remove(build, find("JunkCannon"))
 end)
 rejects("needs a movement part", function(build)
-	table.remove(build, 4)
-	table.remove(build, 3)
-	for index = 3, #build do
-		build[index].parent = 1
+	for index = #build, 1, -1 do
+		if build[index].id == "JunkLeg" then
+			table.remove(build, index)
+		end
 	end
 end)
 rejects("exactly one CPU", function(build)
-	table.insert(build, { id = "JunkCpu", parent = 5, snap = 1 })
+	table.insert(build, { id = "JunkCpu", cell = { x = 0, y = 2, z = 0 }, face = 1 })
 end)
 rejects("start from a CPU", function(build)
 	build[1], build[2] = build[2], build[1]
-end)
-rejects("same spot", function(build)
-	build[4].snap = 1
 end)
 rejects("doesn't exist", function(build)
 	build[4].id = "Nope"
 end)
 rejects("Too many parts", function(build)
-	for _ = 1, 40 do
-		table.insert(build, { id = "JunkPlate", parent = 5, snap = 1 })
+	for _ = 1, BuildRules.MAX_PARTS do
+		table.insert(build, { id = "JunkPlate", cell = { x = 0, y = 2, z = 0 }, face = 1 })
 	end
 end)
--- Bad links a cheating client could send: itself, a later part, nothing, a fraction, or a snap that isn't there.
-for _, parent in { 4, 5, 0, -1, 1.5, 0 / 0, math.huge } do
-	rejects("isn't attached", function(build)
-		build[4].parent = parent
-	end)
+-- On the grid every part needs its own cells and something to hold it, like Robocraft's cubes.
+rejects("isn't held by anything", function(build)
+	-- Two parts in one cell.
+	build[find("JunkCannon")].cell = { x = 0, y = 2, z = 0 }
+	build[find("JunkCannon")].face = 1
+	table.insert(build, { id = "JunkPlate", cell = { x = 0, y = 2, z = 0 }, face = 1 })
+end)
+rejects("isn't held by anything", function(build)
+	-- Floating away from the mech.
+	build[find("JunkCannon")].cell = { x = 4, y = 4, z = 4 }
+end)
+rejects("isn't held by anything", function(build)
+	-- On a plate, which holds nothing.
+	build[find("JunkCannon")].cell = { x = 0, y = 0, z = -2 }
+	build[find("JunkCannon")].face = 5
+end)
+rejects("isn't attached", function(build)
+	build[find("JunkCannon")].face = nil
+end)
+-- Bad cells and sides a cheating client could send are not a build at all.
+for _, bad in
+	{
+		{ cell = { x = 0.5, y = 0, z = 0 } },
+		{ cell = { x = 99, y = 0, z = 0 } },
+		{ cell = 5 },
+		{ face = 7 },
+		{ face = 0 },
+		{ face = 1.5 },
+	}
+do
+	local raw = starterWith(function() end) :: { any }
+	for key, value in bad do
+		raw[3][key] = value
+	end
+	assert(BuildRules.read(raw) == nil, "A bad cell or side was read as a build")
 end
-for _, snap in { 0, 5, 1.5, 0 / 0 } do
-	rejects("isn't attached", function(build)
-		build[4].snap = snap
-	end)
+-- Players own every copy they use, except the free Scrap Frame.
+rejects("uses 2, you own 1", function(_) end, { JunkCpu = 1, JunkLeg = 1, JunkPlate = 2, JunkCannon = 1 })
+assert(problems(StarterKit.build, { JunkCpu = 1, JunkLeg = 2, JunkPlate = 2, JunkCannon = 1 }) == "")
+
+-- Older builds hang from snaps. They still read, and move onto the grid when they load.
+local older: BuildRules.Build = {
+	{ id = "JunkCpu" },
+	{ id = "JunkFrame", parent = 1, snap = 1 },
+	{ id = "JunkLeg", parent = 1, snap = 2 },
+	{ id = "JunkCannon", parent = 1, snap = 4 },
+	{ id = "JunkPlate", parent = 2, snap = 5 },
+}
+assert(problems(older) == "", "An older build still follows the rules")
+local moved = assert(MechLayout.read(older))
+assert(BuildRules.onGrid(moved) and #moved == 5, "An older build lost parts moving onto the grid")
+assert(problems(moved) == "" and #MechLayout.problems(moved) == 0, "An older build broke moving onto the grid")
+local before, after = MechLayout.place(older), MechLayout.place(moved)
+for index, placed in moved do
+	local was = 0
+	for old, part in older do
+		if part.id == placed.id then
+			was = old
+		end
+	end
+	local a, b = before[was].position, after[index].position
+	-- Snapping onto the grid moves a part by at most half a cell each way.
+	local most = math.max(math.abs(a.x - b.x), math.abs(a.y - b.y), math.abs(a.z - b.z))
+	assert(most <= MechLayout.CELL / 2 + 1e-6, `{placed.id} moved {most} studs onto the grid`)
 end
-rejects("uses 2, you own 1", function(_) end, {
-	JunkCpu = 1,
-	JunkBeam = 1,
-	JunkLeg = 1,
-	JunkFrame = 1,
-	JunkPlate = 2,
-	JunkCannon = 1,
-})
+
 -- A part can be spun by 1 to 3 quarter turns. No turn at all is stored as nothing.
 local function withTurn(turn: unknown): BuildRules.Build?
 	return BuildRules.read({ { id = "JunkCpu" }, { id = "JunkFrame", parent = 1, snap = 1, turn = turn } })
@@ -113,4 +171,4 @@ assert(unturned and unturned[2].turn == nil, "No turn is stored as nothing")
 for _, turn in { 4, -1, 1.5, 0 / 0, math.huge, "1", true, {} } do
 	assert(withTurn(turn) == nil, "A turn that isn't 0 to 3 is not a build")
 end
-print("ok: the Junk parts, the starter mech, every validity rule, bad links and turns")
+print("ok: the Junk parts, the starter mech, every validity rule on the grid, bad cells, older builds and turns")

@@ -169,9 +169,12 @@ assert(next(ghosts) == nil, "The starter build should have no ghosts for a new p
 local oneLeg = table.clone(StarterKit.owned)
 oneLeg.JunkLeg = 1
 ghosts = Archive.ghosts(build, oneLeg)
-assert(ghosts[4] and not ghosts[3], "Only the second leg is a ghost")
+assert(build[7].id == "JunkLeg" and build[8].id == "JunkLeg")
+assert(ghosts[8] and not ghosts[7], "Only the second leg is a ghost")
 ghosts = Archive.ghosts(build, {})
-assert(#build == 8 and ghosts[1] and ghosts[8], "With nothing owned, every part is a ghost")
+assert(ghosts[1] and ghosts[#build], "With nothing owned, every part is a ghost")
+-- Except the Scrap Frames bodies are built from, which every player has as many of as they like.
+assert(build[2].id == "JunkFrame" and not ghosts[2], "A free frame is a ghost")
 -- A build with ghosts can't be saved.
 assert(#BuildRules.problems(build, oneLeg) > 0)
 
@@ -186,18 +189,44 @@ for id, part in Parts.list do
 end
 
 -- The leaderboard only offers a copy of the exact build, paint included.
-local painted = table.clone(build)
-painted[2] = { id = build[2].id, parent = build[2].parent, snap = build[2].snap, paint = { 3, 0, 0 } }
-assert(Archive.same(build, table.clone(build)) and not Archive.same(build, painted))
-local unpainted = table.clone(build)
-unpainted[2] = { id = build[2].id, parent = build[2].parent, snap = build[2].snap, paint = { 0, 0, 0 } }
-assert(Archive.same(build, unpainted), "No paint and paint set to nothing are the same")
-local glowing = table.clone(build)
-glowing[2] = { id = build[2].id, parent = build[2].parent, snap = build[2].snap, finish = 3 }
-assert(not Archive.same(build, glowing), "A different finish is a different build")
-local turned = table.clone(build)
-turned[2] = { id = build[2].id, parent = build[2].parent, snap = build[2].snap, turn = 1 }
-assert(not Archive.same(build, turned), "A part turned another way is a different build")
+local function changed(change: (BuildRules.Placed) -> ()): BuildRules.Build
+	local copy = table.clone(build)
+	local part = table.clone(build[2])
+	change(part)
+	copy[2] = part
+	return copy
+end
+local function paint(coat: { number }): BuildRules.Build
+	return changed(function(part)
+		part.paint = coat
+	end)
+end
+assert(Archive.same(build, table.clone(build)) and not Archive.same(build, paint({ 3, 0, 0 })))
+assert(Archive.same(build, paint({ 0, 0, 0 })), "No paint and paint set to nothing are the same")
+assert(not Archive.same(
+	build,
+	changed(function(part)
+		part.finish = 3
+	end)
+), "A different finish is a different build")
+assert(not Archive.same(
+	build,
+	changed(function(part)
+		part.turn = 1
+	end)
+), "A part turned another way is a different build")
+assert(not Archive.same(
+	build,
+	changed(function(part)
+		part.cell = { x = 2, y = 0, z = 0 }
+	end)
+), "A part in another cell is a different build")
+assert(not Archive.same(
+	build,
+	changed(function(part)
+		part.face = 1
+	end)
+), "A part on another side is a different build")
 local shorter = table.clone(build)
 table.remove(shorter)
 assert(not Archive.same(build, shorter))

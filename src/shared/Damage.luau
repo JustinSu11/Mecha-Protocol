@@ -1,6 +1,7 @@
 --!strict
 -- Damage rules from docs/DESIGN.md, without any Roblox objects. Only the server changes a mech's damage.
 local BuildRules = require("./BuildRules")
+local MechLayout = require("./MechLayout")
 local Parts = require("./Parts")
 local Passives = require("./Passives")
 
@@ -14,6 +15,8 @@ export type State = {
 	build: BuildRules.Build,
 	health: { number },
 	attached: { boolean },
+	-- Which parts hold each other, as MechLayout.links gives it.
+	links: { { number } },
 	power: number,
 	shield: number,
 	secondWind: boolean,
@@ -50,6 +53,7 @@ function Damage.new(build: BuildRules.Build): State
 		build = build,
 		health = health,
 		attached = attached,
+		links = MechLayout.links(build),
 		power = BuildRules.power(build),
 		shield = strongestShield(build, attached),
 		secondWind = true,
@@ -102,15 +106,28 @@ function Damage.hit(state: State, index: number, amount: number): Result
 	end
 
 	state.attached[index] = false
-	-- Parents come first in a build, so one pass finds the top part of the piece each part belongs to.
+	-- The pieces the mech is in now: parts still joined to each other through parts that are still on, the way
+	-- Robocraft's cubes held together. Each piece is named after its first part.
 	local top: { [number]: number } = {}
 	local power: { [number]: number } = {}
 	local best = 0
 	for at, placed in state.build do
+		if state.attached[at] and not top[at] then
+			top[at] = at
+			local queue = { at }
+			local next = 1
+			while queue[next] do
+				for _, other in state.links[queue[next]] do
+					if state.attached[other] and not top[other] then
+						top[other] = at
+						table.insert(queue, other)
+					end
+				end
+				next += 1
+			end
+		end
 		if state.attached[at] then
-			local parent = placed.parent
-			local piece = if parent and state.attached[parent] then top[parent] else at
-			top[at] = piece
+			local piece = top[at]
 			power[piece] = (power[piece] or 0) + Parts.list[placed.id].power
 		end
 	end

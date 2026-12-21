@@ -1,6 +1,7 @@
 --!strict
 -- The rules of the build archive and the weekly leaderboard that both the server and the tablet use.
 local BuildRules = require("./BuildRules")
+local MechLayout = require("./MechLayout")
 local Parts = require("./Parts")
 
 local Archive = {}
@@ -101,7 +102,7 @@ function Archive.readUploads(raw: unknown): { Upload }
 			continue
 		end
 		local data = item :: { [string]: unknown }
-		local slot, name, build = data.slot, Archive.readName(data.name), BuildRules.read(data.build)
+		local slot, name, build = data.slot, Archive.readName(data.name), MechLayout.read(data.build)
 		local copies = if type(data.copies) == "number" and data.copies >= 0 then math.floor(data.copies) else 0
 		if type(slot) == "number" and slot % 1 == 0 and slot >= 1 and slot <= Archive.MAX_UPLOADS then
 			if name and build and not taken[slot] then
@@ -188,7 +189,7 @@ function Archive.ghosts(build: BuildRules.Build, owned: { [string]: number }): {
 	local used: { [string]: number } = {}
 	for index, placed in build do
 		used[placed.id] = (used[placed.id] or 0) + 1
-		if used[placed.id] > (owned[placed.id] or 0) then
+		if used[placed.id] > BuildRules.have(owned, placed.id) then
 			ghosts[index] = true
 		end
 	end
@@ -217,6 +218,13 @@ function Archive.same(a: BuildRules.Build, b: BuildRules.Build): boolean
 	for index, placed in a do
 		local other = b[index]
 		if placed.id ~= other.id or placed.parent ~= other.parent or placed.snap ~= other.snap then
+			return false
+		end
+		local cell, otherCell = placed.cell, other.cell
+		if placed.face ~= other.face or (cell == nil) ~= (otherCell == nil) then
+			return false
+		end
+		if cell and otherCell and (cell.x ~= otherCell.x or cell.y ~= otherCell.y or cell.z ~= otherCell.z) then
 			return false
 		end
 		if (placed.finish or 0) ~= (other.finish or 0) or (placed.turn or 0) ~= (other.turn or 0) then

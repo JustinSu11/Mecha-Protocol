@@ -13,12 +13,12 @@ end
 
 local starter = MechStats.of(StarterKit.build)
 assert(
-	starter.speed == 60 and starter.weight == 165 and starter.height == 68,
+	starter.speed == 60 and starter.weight == 180 and starter.height == 60,
 	"The starter mech isn't the sum of its parts"
 )
 assert(starter.turnRate == 2, "Legs close together turn at the fastest rate")
 
-assert(starter.feetLow.x == -20 and starter.feetHigh.x == 20, "The feet reach as wide as both legs")
+assert(starter.feetLow.x == -26 and starter.feetHigh.x == 26, "The feet reach as wide as both legs")
 assert(starter.feetLow.z == -8 and starter.feetHigh.z == 8, "The feet don't include the plates")
 
 local function with(change: (BuildRules.Build) -> ()): MechStats.Stats
@@ -29,19 +29,19 @@ end
 
 -- Losing a leg overloads the other one.
 local limping = with(function(build)
-	table.remove(build, 4)
+	table.remove(build, 8)
 end)
 assert(limping.speed < starter.speed and limping.speed > 0, "Losing a movement part slows the mech")
 local attached: { boolean } = {}
 for index in StarterKit.build do
-	attached[index] = index < 2 or index > 4
+	attached[index] = index < 7 or index > 8
 end
 local legless = MechStats.of(StarterKit.build, attached)
 assert(legless.speed == 0 and legless.height == 10, "A mech that lost its hips is stuck on the ground")
 assert(legless.feetLow.y == -10, "Without feet it rests on its lowest part")
 -- A mix moves at the speed of its slowest type.
 local mixed = with(function(build)
-	build[4] = { id = "JunkTrack", parent = 2, snap = 2 }
+	build[8] = { id = "JunkTrack", parent = 3, cell = { x = -1, y = -1, z = 0 }, face = 2 }
 end)
 assert(mixed.speed == 45)
 -- No movement parts left: stuck.
@@ -53,7 +53,7 @@ local plenty: { [string]: number } = {}
 for id in Parts.list do
 	plenty[id] = 100
 end
-assert(#heavy == 40, `The load test mech has {#heavy} parts`)
+assert(#heavy == BuildRules.MAX_PARTS, `The load test mech has {#heavy} parts`)
 assert(#BuildRules.problems(heavy, plenty) == 0 and #MechLayout.problems(heavy) == 0)
 assert(MechStats.of(heavy).speed >= 60 * 0.3, "Weight never stops a mech completely")
 
@@ -80,10 +80,10 @@ assert(pressed.jump == 0, "Pushing down isn't a jump")
 assert(starter.fly == 0 and math.abs(boosted.fly) < 1e-6 and pressed.fly == 0)
 assert(jumper.fly == 60, "A light mech rises at the limit")
 local flyer = with(function(build)
-	for snap = 1, 6 do
-		table.insert(build, { id = "JunkFrame", parent = 1, snap = snap })
+	for _, at in { { 2, 0, 0, 4 }, { -2, 0, 0, 3 }, { 0, 2, 0, 1 }, { -1, 1, 0, 3 }, { 0, 1, 1, 6 }, { 0, 1, -1, 5 } } do
+		table.insert(build, { id = "JunkFrame", cell = { x = at[1], y = at[2], z = at[3] }, face = at[4] })
 	end
-	table.insert(build, { id = "JunkThruster", parent = 1, snap = 2 })
+	table.insert(build, { id = "JunkThruster", cell = { x = 0, y = -1, z = 0 }, face = 2 })
 end)
 assert(flyer.fly > 0 and flyer.fly < 60, "Any thruster that pushes up lifts a mech")
 
@@ -254,7 +254,7 @@ local padsOnTop = MechStats.of({
 assert(padsOnTop.hoverGap == 8, `Pads on top hold the mech {padsOnTop.hoverGap} studs up`)
 assert(starter.hoverGap == 0, "Legs stand on the ground")
 local mixed = with(function(build)
-	build[4] = { id = "JunkHoverPad", parent = build[4].parent, snap = build[4].snap }
+	build[8] = { id = "JunkHoverPad", parent = 3, cell = build[8].cell, face = build[8].face }
 end)
 assert(mixed.hoverGap == 0, "Legs mixed with pads still stand on the ground")
 
@@ -262,13 +262,13 @@ assert(mixed.hoverGap == 0, "Legs mixed with pads still stand on the ground")
 assert(starter.steer == "strafe", "Legs walk any way")
 assert(mixed.steer == "strafe", "A leg in the mix still walks any way")
 local car = with(function(build)
-	build[3] = { id = "JunkWheel", parent = build[3].parent, snap = build[3].snap }
-	build[4] = { id = "JunkWheel", parent = build[4].parent, snap = build[4].snap }
+	build[7] = { id = "JunkWheel", parent = 2, cell = build[7].cell, face = build[7].face }
+	build[8] = { id = "JunkWheel", parent = 3, cell = build[8].cell, face = build[8].face }
 end)
 assert(car.steer == "car", "Nothing but wheels drives like a car")
 local tank = with(function(build)
-	build[3] = { id = "JunkWheel", parent = build[3].parent, snap = build[3].snap }
-	build[4] = { id = "JunkTrack", parent = build[4].parent, snap = build[4].snap }
+	build[7] = { id = "JunkWheel", parent = 2, cell = build[7].cell, face = build[7].face }
+	build[8] = { id = "JunkTrack", parent = 3, cell = build[8].cell, face = build[8].face }
 end)
 assert(tank.steer == "tank", "Tracks turn like a tank")
 assert(stuck.steer == "strafe")

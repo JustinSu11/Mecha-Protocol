@@ -15,38 +15,48 @@ local function check(summary: BuildSummary.Summary, name: string): BuildSummary.
 	error(`No check named {name}`)
 end
 
--- The starter mech: 8 parts, one cannon, ready to fight.
+-- The starter mech on the grid: the CPU with a frame on each side and one on top, a leg under each side frame, a
+-- plate in front and behind, and the cannon beside the top frame. 9 parts, ready to fight.
 local starter = BuildSummary.of(StarterKit.build, StarterKit.owned)
 assert(starter.ready and #starter.problems == 0)
-assert(starter.power == 520 and starter.bracket == "Rookie" and starter.parts == 8)
-assert(starter.health == 300 + 300 + 350 * 2 + 250 + 400 * 2 + 200)
-assert(starter.weight == 165 and starter.carry == 240 and starter.speed == 60)
+assert(starter.power == 100 + 40 * 3 + 40 * 2 + 80 * 2 + 100 and starter.bracket == "Rookie" and starter.parts == 9)
+assert(starter.health == 300 + 250 * 3 + 400 * 2 + 350 * 2 + 200)
+assert(starter.weight == 20 + 15 * 3 + 20 * 2 + 25 * 2 + 25 and starter.carry == 240 and starter.speed == 60)
 assert(math.abs(starter.firepower - 120 / 2.5) < 1e-9 and starter.shield == 0)
-assert(starter.size[1] == 42 and starter.size[2] == 98 and starter.size[3] == 36)
+-- Three cells wide, from the leg tips 60 below the CPU's middle to the top frame 30 above it, and from the front plate
+-- to the back of the cannon, which reaches two cells back from its own.
+assert(starter.size[1] == 60 and starter.size[2] == 90 and starter.size[3] == 42, table.concat(starter.size, " x "))
 for _, item in starter.checks do
 	assert(item.ok, `{item.name} should pass on the starter mech`)
 end
 assert(check(starter, "Movement").text == "Reaches the ground" and check(starter, "Weapon").text == "1 weapon")
-assert(check(starter, "Parts").text == "8 of 40" and check(starter, "Size").text == "42 x 98 x 36 studs")
+assert(check(starter, "Parts").text == "9 of 100" and check(starter, "Size").text == "60 x 90 x 42 studs")
 
 -- Without legs it can't leave the dock, and the check says what to add.
-local legless = BuildSummary.of(BuildEdit.remove(StarterKit.build, 2), StarterKit.owned)
+local function without(id: string): BuildRules.Build
+	local build = StarterKit.build
+	for index = #build, 1, -1 do
+		if build[index].id == id then
+			build = BuildEdit.remove(build, index)
+		end
+	end
+	return build
+end
+local legless = BuildSummary.of(without("JunkLeg"), StarterKit.owned)
 assert(not legless.ready and not check(legless, "Movement").ok and check(legless, "Weapon").ok)
 assert(check(legless, "Movement").text == "Add legs, wheels, treads or a hover pad")
 assert(legless.speed == 0)
 
--- A leg that sticks out sideways doesn't touch the ground: the beam's own end is lower than the leg on it.
-local sideways: BuildRules.Build = {
-	{ id = "JunkCpu" },
-	{ id = "JunkBeam", parent = 1, snap = 3 },
-	{ id = "JunkLeg", parent = 1, snap = 1 },
-	{ id = "JunkCannon", parent = 1, snap = 4 },
-}
-local floating = BuildSummary.of(sideways, { JunkCpu = 1, JunkBeam = 1, JunkLeg = 1, JunkCannon = 1 })
+-- A leg on top of a tower of frames doesn't touch the ground: the bottom frame is lower than the leg.
+local sideways: BuildRules.Build = { { id = "JunkCpu" } }
+sideways = BuildEdit.add(sideways, "JunkFrame", { cell = { x = 0, y = -1, z = 0 }, face = 2 })
+sideways = BuildEdit.add(sideways, "JunkLeg", { cell = { x = 1, y = 0, z = 0 }, face = 4 })
+sideways = BuildEdit.add(sideways, "JunkCannon", { cell = { x = -1, y = 0, z = 0 }, face = 3 })
+local floating = BuildSummary.of(sideways, { JunkCpu = 1, JunkLeg = 1, JunkCannon = 1 })
 assert(not floating.ready and check(floating, "Movement").text == "No movement part reaches the ground")
 
 -- Parts the player doesn't own, a missing weapon and a shield.
-local unarmed = BuildEdit.add(BuildEdit.remove(StarterKit.build, 8), "JunkShield", { parent = 1, snap = 4 })
+local unarmed = BuildEdit.add(without("JunkCannon"), "JunkShield", { cell = { x = 0, y = 2, z = 0 }, face = 1 })
 local borrowed = BuildSummary.of(unarmed, StarterKit.owned)
 assert(not borrowed.ready and borrowed.shield == 300 and borrowed.firepower == 0)
 assert(check(borrowed, "Weapon").text == "Add a weapon" and check(borrowed, "Owned").text == "1 part you don't own")
@@ -54,7 +64,8 @@ assert(check(borrowed, "Weapon").text == "Add a weapon" and check(borrowed, "Own
 -- A fist counts toward firepower, and the World-Breaker's charge counts toward its reload.
 local breaker = Parts.list.ForbiddenCannon.gun
 assert(breaker and breaker.charge)
-local heavy: BuildRules.Build = { { id = "JunkCpu" }, { id = "ForbiddenCannon", parent = 1, snap = 4 } }
+local heavy: BuildRules.Build =
+	{ { id = "JunkCpu" }, { id = "ForbiddenCannon", cell = { x = 1, y = 0, z = 0 }, face = 4 } }
 local expected = breaker.damage / (breaker.cooldown + breaker.charge)
 assert(math.abs(BuildSummary.of(heavy, {}).firepower - expected) < 1e-9)
 heavy[1] = { id = "StreetCpu" }
@@ -62,10 +73,10 @@ assert(math.abs(BuildSummary.of(heavy, {}).firepower - expected / 0.95) < 1e-9, 
 
 -- Too tall: the size check fails and names the limit.
 local tower: BuildRules.Build = { { id = "JunkCpu" } }
-for _ = 1, 6 do
-	tower = BuildEdit.add(tower, "JunkFrame", { parent = #tower, snap = 1 })
+for height = 1, 6 do
+	table.insert(tower, { id = "JunkFrame", cell = { x = 0, y = height, z = 0 }, face = 1 })
 end
-local tall = BuildSummary.of(tower, { JunkCpu = 1, JunkFrame = 6 })
+local tall = BuildSummary.of(tower, { JunkCpu = 1 })
 assert(not check(tall, "Size").ok and check(tall, "Size").text == "20 x 140 x 20 studs, the limit is 120")
 
 -- Whatever a player builds, the checks agree with the rules the server uses.
@@ -78,12 +89,41 @@ for id, part in Parts.list do
 	end
 end
 table.sort(ids)
+-- Every free side next to a part that holds things, as a builder would point at it.
+local function freeSides(build: BuildRules.Build): { BuildEdit.Snap }
+	local each, taken = MechLayout.cells(build)
+	local sides: { BuildEdit.Snap } = {}
+	for index, placed in build do
+		if MechLayout.holds(placed.id) then
+			for _, c in each[index] do
+				for face = 1, 6 do
+					local out = MechLayout.faceOut(face)
+					local next = { x = c.x + out.x, y = c.y + out.y, z = c.z + out.z }
+					if not taken[MechLayout.cellKey(next)] then
+						table.insert(sides, { cell = next, face = face })
+					end
+				end
+			end
+		end
+	end
+	return sides
+end
 local build = StarterKit.build
 local readyOnes = 0
 for _ = 1, 3000 do
-	local free = BuildEdit.freeSnaps(build)
+	local free = freeSides(build)
 	if #free > 0 and #build < BuildRules.MAX_PARTS and math.random() < 0.6 then
-		build = BuildEdit.add(build, ids[math.random(#ids)], free[math.random(#free)], math.random(0, 3))
+		local id = ids[math.random(#ids)]
+		local steps = BuildEdit.plan(
+			build,
+			MechLayout.place(build),
+			id,
+			free[math.random(#free)],
+			math.random(0, 3),
+			false,
+			plenty
+		)
+		build = BuildEdit.commit(build, id, steps)
 	else
 		build = BuildEdit.remove(build, math.random(#build))
 	end

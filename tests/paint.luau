@@ -61,9 +61,13 @@ end
 
 -- Paint follows a part when others are removed, and survives being read back.
 local fewer = BuildEdit.remove(painted, 4)
-assert(fewer[3].id == "JunkLeg" and fewer[3].paint and fewer[3].paint[2] == 7)
-local moved = BuildEdit.remove(BuildEdit.paint(StarterKit.build, 8, 1, 9), 2)
-assert(moved[5].id == "JunkCannon" and moved[5].paint and moved[5].paint[1] == 9)
+assert(#fewer < #painted and fewer[3].id == "JunkFrame" and fewer[3].paint and fewer[3].paint[2] == 7)
+-- When parts move up the list, their paint moves with them.
+local CANNON = 9
+assert(StarterKit.build[CANNON].id == "JunkCannon")
+local moved = BuildEdit.remove(BuildEdit.paint(StarterKit.build, CANNON, 1, 9), 2)
+local cannon = moved[#moved]
+assert(#moved < CANNON and cannon.id == "JunkCannon" and cannon.paint and cannon.paint[1] == 9)
 local read = BuildRules.read(all)
 assert(read and read[3].paint and table.concat(read[3].paint, " ") == "0 7 5")
 assert(#BuildRules.problems(all, StarterKit.owned) == 0, "Paint never makes a mech invalid")

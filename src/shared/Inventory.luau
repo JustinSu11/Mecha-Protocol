@@ -33,11 +33,16 @@ function Inventory.entries(
 		used[placed.id] = (used[placed.id] or 0) + 1
 	end
 	local entries: { Entry } = {}
-	for id, count in owned do
+	-- Free parts are always in the list, with no end to them.
+	local all = table.clone(owned)
+	for id in BuildRules.FREE do
+		all[id] = math.huge
+	end
+	for id, count in all do
 		local part = Parts.list[id]
 		if part and count > 0 and part.kind ~= "Cpu" and (not kind or part.kind == kind) then
 			if not search or search == "" or matches(id, search) then
-				table.insert(entries, { id = id, left = math.max(0, count - (used[id] or 0)) })
+				table.insert(entries, { id = id, left = math.max(0, BuildRules.have(owned, id) - (used[id] or 0)) })
 			end
 		end
 	end

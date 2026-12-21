@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TextService = game:GetService("TextService")
 local Archive = require(ReplicatedStorage.Shared.Archive)
 local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
+local MechLayout = require(ReplicatedStorage.Shared.MechLayout)
 local WeeklyRewards = require(ReplicatedStorage.Shared.WeeklyRewards)
 
 local Showcase = {}
@@ -74,7 +75,7 @@ local function readPerson(raw: unknown): Person
 	local week = if type(data.week) == "number" then data.week else nil
 	return {
 		uploads = Archive.readUploads(data.uploads),
-		shown = BuildRules.read(data.shown),
+		shown = MechLayout.read(data.shown),
 		week = week,
 		weeks = WeeklyRewards.readWeeks(data.weeks, week),
 	}

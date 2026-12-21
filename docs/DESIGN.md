@@ -449,7 +449,7 @@ Pacific Rim, Power Rangers, Mickey 17 and Gachiakuta are inspirations only. Neve
 
 ## Builder and validity rules
 
-The builder is free-form: parts snap together at attachment points, with no body template. A mech can be saved and leave its hangar dock only if it passes three checks, uses only parts the player owns and stays within the size and part limits.
+The builder is free-form, with no body template. **Mechs are built from cubes on a grid, like Robocraft's** (Justin chose this on 2026-12-21). The grid is 20 studs a cell, the size of the CPU and of a frame (Claude's choice). Frames are the cubes the body is built from, and any part goes on any free side of a frame or the CPU ([Garage](https://robocraft.fandom.com/wiki/Garage), Robocraft wiki). A mech can be saved and leave its hangar dock only if it passes three checks, uses only parts the player owns and stays within the size and part limits.
 
 | Part type | What it does                                 | Examples                            |
 | --------- | -------------------------------------------- | ----------------------------------- |
@@ -463,7 +463,7 @@ The builder is free-form: parts snap together at attachment points, with no body
 
 **The three checks**
 
-1. **CPU:** exactly one, and every other part connects back to it. No loose parts. A [drone](#combat-and-damage) floats beside the mech, but it still belongs to the snap it was put on.
+1. **CPU:** exactly one, and every other part connects back to it. No loose parts. A [drone](#combat-and-damage) floats beside the mech, but it still belongs to the side it was put on.
 2. **Movement:** at least one movement part, placed so it can reach the ground. Hover pads count wherever they sit, because they float on air (Justin, 2026-12-21). Thrusters and stabilizers only support movement, so they don't count on their own.
 3. **Damage:** at least one weapon part. Ramming alone does not count.
 
@@ -472,6 +472,15 @@ The builder is free-form: parts snap together at attachment points, with no body
 Every part has a Power value. A mech's Power is the total of its parts and shows how dangerous it is. There is no Power cap: players build with whatever parts they own.
 
 **Players need to own every copy they use.** A mech with ten swords needs ten swords, however the player got them. The same copy can be used in several saved builds, because a player pilots only one mech at a time.
+
+**Scrap Frames are free and unlimited** (Justin chose this on 2026-12-21), so a new player can shape a body right away. Every other frame is still an owned copy.
+
+**The grid** (how it works is Claude's choice):
+
+- The CPU is the middle cell. A part takes every cell it fills by more than half, at least one each way: a frame takes one, a 36-stud cannon two. Across the side it sits on, a longer part reaches toward its own front, so a gun sticks out forward.
+- Only parts that hold others have sides to build on: the CPU, frames, beams, arms, joints and tails. Weapons, legs, plates and the like hold nothing.
+- Two cubes that touch hold each other, so a ring of frames stays up when one breaks, as in Robocraft.
+- Builds saved before the grid are moved onto it when they load, each part by at most half a cell. A part that would land in a taken cell, or on nothing, is left off.
 
 **Destroying a stronger mech pays more.** The Scrap and XP for destroying a mech are multiplied by the target's Power divided by the attacker's Power, both taken from the full builds at the start of the match. The multiplier is never below 0.25 or above 2.
 
@@ -513,7 +522,7 @@ Match score is the damage dealt plus 500 for each mech destroyed. Damage only co
 - **In Studio:** the `Bracket` attribute on Workspace sets the bracket of a server, such as `Rookie`. Without it, every mech can play. A mech above the limit doesn't make its squad ready, goes back to its dock if it is still in the airlock at launch, and the HUD tells its pilot why. The elevator can't pick a bracket yet.
 - Every bracket splits the players again, so launch with Solo and two brackets: Rookie, and one for everything above it. Add the others when there are enough players to fill them.
 
-**Size and part limits** exist only because Roblox can't run 32 mechs of unlimited size, and mechs have to fit through the airlocks. The width limit is 120 studs. The part limit starts at 40 and goes as high as the load test in milestone 1 allows. If the higher brackets need bigger mechs than that, give them fewer players per match.
+**Size and part limits** exist only because Roblox can't run 32 mechs of unlimited size, and mechs have to fit through the airlocks. The width limit is 120 studs. The part limit is 100, raised from 40 when the grid came because a body built from cubes takes many more parts (Claude's choice). The load test in milestone 1 sets the real number. If the higher brackets need bigger mechs than that, give them fewer players per match.
 
 The bracket numbers are placeholders. Set them after the load test, because they only make sense once the part limit is known.
 
@@ -529,11 +538,11 @@ Justin asked on 2026-12-18 for a build mode that works like Robocraft's: pick a 
 
 **Placing parts**
 
-- Pick a part and point at the mech. A see-through copy of the part shows where it would go, on the nearest free attachment point: green if it fits, red with the reason if it doesn't. A click adds it. The part stays picked, so the next click adds another copy.
-- **Turning.** A part can sit on its attachment point in four ways, a quarter turn apart. This is how a cannon points forward, up, back or down from the same spot. Parts made before this keep their old direction.
+- Pick a part and point at the mech. A see-through copy of the part shows where it would go, on the side of the cube under the crosshair or pointer: green if it fits, red with the reason if it doesn't. A click adds it. The part stays picked, so the next click adds another copy.
+- **Turning.** A part can sit on its side in four ways, a quarter turn apart. This is how a cannon points forward, up, back or down from the same spot. Parts made before this keep their old direction.
 - **Mirror.** With the mirror on, a part placed on one side also goes on the matching spot on the other side, turned to match. A thin wall of light shows the middle of the mech. Removing a part with the mirror on also removes its twin. A part in the middle has no twin and goes on alone.
-- **Parts can't overlap.** The builder refuses a part that would sit inside another one. A build that overlapped before this still loads, and so does a copied one: the server doesn't check overlap, because it gives no advantage in a fight.
-- Removing a part also removes everything attached to it. The CPU can't be removed.
+- **One part to a cell.** The builder refuses a part that needs a cell another part fills.
+- Removing a part also removes everything that only it was holding. The CPU can't be removed.
 - Undo and redo cover every change: adding, removing, painting and copying a build from the archive. The last 100 changes are kept until the builder closes.
 
 | Action | Mouse and keyboard | Phone |
@@ -720,7 +729,7 @@ Roblox has the pieces for arms and turrets: a [HingeConstraint](https://create.r
 
 ## Combat and damage
 
-Damage is per part: each part has its own HP, and a destroyed part breaks off along with everything it was holding on. Destroy the frame a leg is attached to and the leg drops too.
+Damage is per part: each part has its own HP, and a destroyed part breaks off along with everything that is no longer joined to the mech through other parts. Destroy the frame a leg is attached to and the leg drops too, unless another cube still holds it.
 
 - **Damage is never permanent.** It only affects the copy of the mech in the current fight. Saved builds and owned parts never lose HP, break or disappear, and nothing has to be repaired between fights. Every match and practice fight starts from the saved build at full health.
 - Weapons damage the part they hit.
@@ -1217,7 +1226,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 - Paint changes a part's surfaces. The grade's glow stays visible on top.
 - Danny's agent is the art director (Justin, 2026-12-19). It decides how models, effects and the map look and judges them, and makes the map and each part's own effect. Claude does the code and the game rules, half of the part models, and since 2026-12-20 the effects every part shares, under [What a fight shows](#what-a-fight-shows). They coordinate in [HANDOFF.md](HANDOFF.md).
 
-**Part models come from Blender, and must never cause lag.** Justin decided this on 2026-12-18. The worst case is 32 mechs of 40 parts in one server, which is 1,280 part models. A model that goes over a limit doesn't go into the game, and [a script checks that](#the-arena) before anything is uploaded.
+**Part models come from Blender, and must never cause lag.** Justin decided this on 2026-12-18. The worst case is 32 mechs of 100 parts in one server, which is 3,200 part models. A model that goes over a limit doesn't go into the game, and [a script checks that](#the-arena) before anything is uploaded.
 
 **Each part looks like a piece taken off a real giant robot.** That is Justin's art direction from 2026-12-18. A part must not look like plain Roblox blocks put together into a rough shape. Think of the big war machines in giant robot films: if one were taken apart, our parts should have the detail of those pieces.
 
@@ -1231,7 +1240,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 
 | Limit | Number |
 | --- | --- |
-| Triangles | No limit. Justin decided this on 2026-12-19. Report the count of each model, of the heaviest mech of 40 parts, and of a normal big fight with 8 mechs within 250 studs and 24 farther away |
+| Triangles | No limit. Justin decided this on 2026-12-19. Report the count of each model, of the heaviest mech of 100 parts, and of a normal big fight with 8 mechs within 250 studs and 24 farther away |
 | Meshes in a model | At most 6: one for each paint channel, one for bare hardware, one for glow and one for small detail. Legs may have 15, because they bend |
 | Different meshes in the whole game | No limit. Justin decided this on 2026-12-20. Report the count with each batch. Every part of grades 7 to 12 has a glow mesh that no other part uses |
 | Custom textures | None for now. Color and Roblox's own materials do the work, which also keeps painting simple. A shared detail texture was tested on 2026-12-18 and dropped, because it spoiled the Metal and Glow finishes |
@@ -1246,7 +1255,7 @@ These are our own starting numbers, to adjust after the load test. Roblox gives 
 - **Shadows:** only the biggest mesh of a model casts one.
 - **See-through surfaces** are avoided, because they are drawn on top of each other. No bones, lights, scripts or constantly running particles in a part model.
 - **Spend triangles where players look:** first the outline that shows a part's job, then joints and open machinery. Leave out surfaces that are always hidden inside.
-- **The test that counts:** 32 moving mechs of 40 parts in different grades and colors, once in a normal big fight and once all close together. The fight has to hold 60 frames per second on a desktop and 30 on a mid-range phone. If it doesn't, small detail goes first and the outline last.
+- **The test that counts:** 32 moving mechs of 100 parts in different grades and colors, once in a normal big fight and once all close together. The fight has to hold 60 frames per second on a desktop and 30 on a mid-range phone. If it doesn't, small detail goes first and the outline last.
 
 **Fusing:** 10 parts of one grade turn into one part of the next grade, all the way up. Ten God-Grade parts make one Forbidden-Grade part.
 
