@@ -51,6 +51,14 @@ Approved by Justin on 2026-12-21. The moving version is on [this canvas](https:/
 
 The same show without a crate thanks for every Robux purchase: "THANK YOU!" with the name of what was bought, in the color of the part's grade, or in gold if it has none.
 
+## Titles
+
+Approved by Justin on 2026-12-21, after the name tags of Roblox BedWars. In the game the player's real pilot stands beside the list.
+
+| What | PC | Phone |
+| --- | --- | --- |
+| Picking a title | [pc](titles/pc.jpg) | [phone](titles/phone.jpg) |
+
 ## The other screens, Robocraft look
 
 Designed by Claude on 2026-12-21, in the look Justin approved the same day for every screen. They haven't said anything about these layouts yet. They are on the same [canvas](https://claude.ai/artifact/WSzwGWp2JAQuozyn6vQKUw), below the shop. Names and numbers are sample data.

@@ -68,4 +68,27 @@ assert(shownId(extras, false) == "YardBoss", "Kept a weekly title after losing i
 assert(Titles.wear(extras, "", false))
 assert(shownId(extras, false) == "YardBoss")
 
+-- The menu says how to earn each title, with the levels from docs/DESIGN.md.
+for id, source in
+	{
+		YardHand = "Free season track, level 8",
+		CraneJockey = "Free season track, level 24",
+		MechyardRegular = "Free season track, level 48",
+		HotWelder = "Season 1 premium, level 5",
+		ChromePolisher = "Season 1 premium, level 20",
+		Foreman = "Season 1 premium, level 45",
+		YardBoss = "Season 1 premium, level 50",
+		TopOfTheHeap = "Weekly top 3",
+	}
+do
+	assert(Titles.source(id) == source, `{id} says "{Titles.source(id)}"`)
+end
+for _, title in Titles.list do
+	assert(Titles.source(title.id) ~= "", `{title.id} doesn't say how to earn it`)
+end
+-- The player's own titles come first, and nothing is left out.
+local menu = Titles.sorted({ TitleYardHand = 1, TitleHotWelder = 1 }, false)
+assert(#menu == #Titles.list and menu[1].id == "HotWelder" and menu[2].id == "YardHand" and menu[3].id == "YardBoss")
+assert(Titles.sorted({}, true)[1].id == "TopOfTheHeap")
+
 print("titles: ok")
