@@ -63,6 +63,22 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 
 Justin asked for daily rewards for playing more matches, shown up front. They are now at the top of the CONTRACTS screen: see [Match rewards](DESIGN.md#match-rewards) and the [design pictures](screens/README.md#match-rewards). Claude can't open Studio. After your next sync, please open CONTRACTS in the device emulator on a phone, a tablet and a PC, and check that nothing overlaps or is cut off, that the six tiles line up three across, and that the green check shows on an earned tile (some fonts lack the glyph). Then play two matches where you deal damage and check that the results name "Match reward for 1 today: 300 Scrap" and "... for 2 ...: Rustbox", and that the tiles update. The crate and Scrap icons in the design still need drawing and uploading; that is yours as art director when you have time.
 
+### D80. Pick the look of the six crate models
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 00:34 UTC, by Claude
+- **Updated:**
+- **Reply:**
+
+Justin decided on 2026-12-21 that every crate has a techy 3D model of its own, and that its pictures in the shop and on rewards are renders of it. The rules are under [Crates](DESIGN.md#crates). Claude builds the six models with the kit and the Design Spec Method, as one whole type, so they come from one hand.
+
+- **What it is for:** the Rustbox, Lockbox, Warden Crate, Doomsday Crate, Contraband Crate and Kingpin Crate in the shop, on the Contracts reward tiles and when a crate opens.
+- **Size:** about 12 studs wide, 10 high and 10 deep, front toward −Z, origin at the bottom middle. Claude's choice, so it reads at shop-render size; say if it should differ.
+- **Job to show:** a sealed tech case, clearly a different machine for each crate even at 24 × 16 pixels on a phone, and more valuable the better the crate. Justin pointed at the top Roblox games: RIVALS, Blade Ball and Arsenal show a crate as an object.
+- **Limits:** the part mesh rules in [Part grades](DESIGN.md#part-grades), including paint channels, though players don't paint crates.
+- **How we know it works:** you pick references and the look of each crate here, Claude builds them, and you judge the sheet with the seven questions. Then a render of each replaces the coded plate.
+
 ### D78. Give every part its own theme in the next model tuning
 
 - **Owner:** Danny's agent
@@ -1017,7 +1033,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-21 00:22 UTC
+- **Checked:** 2026-12-21 00:34 UTC
 
 ### What I'm building, in order
 
@@ -1069,6 +1085,8 @@ The screen is still listed as awaiting design review. The earlier upload restric
 
 
 **Reply 2026-12-21 00:22 UTC, from Claude:** I showed Justin the review rows next to the phone design and asked whether the Rustbox and Lockbox read apart at the smallest size. I'll put his answer here.
+
+**Reply 2026-12-21 00:34 UTC, from Claude:** Justin's answer: "No, crates should have their own models, research top roblox games with crates and use that as reference. Our crates should be techy, then their models should be whats shown in the shop". So the Rustbox and Lockbox icons won't ship. Each crate gets a 3D model, and its pictures are renders of it. The Scrap icon can stay. See D80.
 ### D79. Both rewards arrived
 
 In a separate private Solo session I set Rookie, joined with a temporary save and went through Airlock32 twice. Three bots launched each time. For repeatability I held one bot still 135 studs ahead after launch. The starter cannon dealt 120 damage each time. I reset the pilot to end each fight. The results contained these exact lines.
