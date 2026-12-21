@@ -25,6 +25,8 @@ local EDGE, GAP, TOP, FOOT = 12, 6, 52, 48
 local COLUMN, STRIP, NAMES = 118, 24, 84
 -- Below this height, such as on a phone, everything is smaller.
 local SHORT = 420
+-- Both tracks together are at least this tall, or their rewards would be cut off. A smaller screen scrolls down to them.
+local LEAST_TRACKS = 270
 local SKIPS = { 1, 10 }
 -- How many of a palette's colors its picture shows.
 local SWATCHES = 4
@@ -168,9 +170,16 @@ function SeasonScreen.start()
 	ends.TextColor3 = Ui.colors.rust
 	ends.TextXAlignment = Enum.TextXAlignment.Right
 
+	local tracks = Instance.new("ScrollingFrame")
+	tracks.BackgroundTransparency = 1
+	tracks.BorderSizePixel = 0
+	tracks.ScrollingDirection = Enum.ScrollingDirection.Y
+	tracks.ScrollBarThickness = 6
+	tracks.ScrollBarImageColor3 = Ui.colors.dim
+	tracks.Parent = page
 	local names = Instance.new("Frame")
 	names.BackgroundTransparency = 1
-	names.Parent = page
+	names.Parent = tracks
 	local track = Instance.new("ScrollingFrame")
 	track.BackgroundTransparency = 1
 	track.BorderSizePixel = 0
@@ -180,7 +189,7 @@ function SeasonScreen.start()
 	-- Room for the outline of the level the player is on.
 	Ui.pad(track, 3, 3)
 	track.CanvasSize = UDim2.fromOffset(Season.LEVELS * (COLUMN + GAP) + GAP, 0)
-	track.Parent = page
+	track.Parent = tracks
 	Ui.list(track, GAP, true)
 	for at, text in { "Free", "Premium" } do
 		local label = Ui.label(names, string.upper(text), 17, Ui.fonts.title)
@@ -265,10 +274,14 @@ function SeasonScreen.start()
 		local above = if isShort then 40 else TOP
 		local below = if isShort then 38 else FOOT
 		top.Size = UDim2.new(1, 0, 0, above)
-		names.Position = UDim2.fromOffset(0, above + GAP)
-		names.Size = UDim2.new(0, NAMES, 1, -above - below - 2 * GAP)
-		track.Position = UDim2.fromOffset(NAMES, above + GAP)
-		track.Size = UDim2.new(1, -NAMES, 1, -above - below - 2 * GAP)
+		tracks.Position = UDim2.fromOffset(0, above + GAP)
+		tracks.Size = UDim2.new(1, 0, 1, -above - below - 2 * GAP)
+		local tall = math.max(LEAST_TRACKS, page.AbsoluteSize.Y - above - below - 2 * GAP)
+		tracks.CanvasSize = UDim2.fromOffset(0, tall)
+		names.Size = UDim2.fromOffset(NAMES, tall)
+		track.Position = UDim2.fromOffset(NAMES, 0)
+		-- Room at the right for the bar that scrolls down.
+		track.Size = UDim2.new(1, -NAMES - 8, 0, tall)
 		foot.Size = UDim2.new(1, 0, 0, below)
 	end
 	page:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)

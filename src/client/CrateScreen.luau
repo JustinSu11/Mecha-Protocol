@@ -331,6 +331,8 @@ function CrateScreen.start()
 			end
 			panel.CanvasPosition = Vector2.zero
 			local name = Crates.list[id].name
+			-- The button says how many it opens, so nobody opens ten by mistake.
+			local more = math.min(count(id), Crates.MOST_AT_ONCE)
 			RevealScreen.show(
 				parts,
 				name,
@@ -338,7 +340,8 @@ function CrateScreen.start()
 					then function()
 						openCrates(many)
 					end
-					else nil
+					else nil,
+				if many and more > 1 then `Open {more} more` else "Open another"
 			)
 		else
 			message = "That didn't open. Try again."

@@ -311,6 +311,9 @@ local function createPanel(parent: Instance): Panel
 	local limit = text(head, "explodes at 25%", 13, Ui.fonts.strong, Ui.colors.short)
 	limit.Position = UDim2.fromOffset(0, -4)
 	limit.TextXAlignment = Enum.TextXAlignment.Right
+	-- Red alone disappears over the yellow stripes of the launch pads.
+	limit.TextStrokeTransparency = 0
+	Ui.stroke(limit, Ui.colors.ink, 1.5).ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
 
 	local power = row(POWER_HEIGHT, 2)
 	local cells: { Frame } = {}
@@ -329,6 +332,7 @@ local function createPanel(parent: Instance): Panel
 	mark.BackgroundColor3 = Ui.colors.short
 	mark.BorderSizePixel = 0
 	mark.ZIndex = 2
+	Ui.stroke(mark, Ui.colors.ink, 1)
 	mark.Parent = power
 
 	local shieldRow = row(SHIELD_HEIGHT, 3)
@@ -381,6 +385,7 @@ type Side = { frame: Frame, name: TextLabel, score: TextLabel, fill: Frame }
 
 local function createTeams(parent: Instance): Teams
 	local frame = Instance.new("Frame")
+	-- The ADMIN button finds it by this name to keep clear of it.
 	frame.Name = "SquadScores"
 	frame.AnchorPoint = Vector2.new(0.5, 0)
 	frame.Position = UDim2.new(0.5, 0, 0, TEAM_TOP)

@@ -266,7 +266,6 @@ end
 -- The window must be made with `shop`.
 function HangarMenu.addTab(menu: Menu, name: string, open: () -> ())
 	local player = Players.LocalPlayer
-	openTab[name] = open
 	menu.window.title.Text = "Shop"
 	menu.window.title.Size = UDim2.new(0, SHOP_NAME, 1, -2)
 	local scrap = ShopUi.scrapPill(menu.window.header)
@@ -305,6 +304,16 @@ function HangarMenu.addTab(menu: Menu, name: string, open: () -> ())
 		row.Size = UDim2.new(1, -SHOP_NAME - SHOP_RIGHT, 1, -2)
 	end
 	table.insert(tabRows, { open = name, tabs = tabs })
+	openTab[name] = function()
+		open()
+		-- On a phone the row is wider than its room, so it scrolls to the open tab.
+		local tab = tabs[name]
+		if row and row:IsA("ScrollingFrame") and tab then
+			local left = tab.AbsolutePosition.X - row.AbsolutePosition.X + row.CanvasPosition.X
+			local middle = left + tab.AbsoluteSize.X / 2 - row.AbsoluteSize.X / 2
+			row.CanvasPosition = Vector2.new(math.max(0, middle), 0)
+		end
+	end
 	local function go(other: string)
 		local show = openTab[other]
 		if other ~= name and show then
