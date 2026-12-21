@@ -33,6 +33,8 @@ export type Gun = {
 	seek: number?,
 	fly: number?,
 	mend: boolean?,
+	-- Railguns only: how many more parts a shot goes through after it breaks one, with the damage it has left.
+	pierce: number?,
 }
 -- What a part does when its pilot presses the ability key. `wait` is the seconds until it works again, and `far` how
 -- many studs it reaches: the jump of a blink, or the radius of an EMP. `lasts` is how long an EMP jams weapons.
@@ -374,7 +376,7 @@ local list: { [string]: Part } = {
 		health = 180,
 		weight = 30,
 		size = { 10, 10, 48 },
-		gun = { damage = 300, cooldown = 6, range = 3500 },
+		gun = { damage = 300, cooldown = 6, range = 3500, pierce = 2 },
 		mount = "Left",
 		snaps = {},
 	},
