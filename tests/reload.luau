@@ -59,3 +59,12 @@ assert(Reload.turn(1, 3, 2.5) == 0, "The first gun fires at once")
 assert(near(Reload.turn(2, 3, 2.5), 2.5 / 3), "The second a third of a reload later")
 assert(near(Reload.turn(3, 3, 2.5), 2.5 * 2 / 3), "The third two thirds later")
 assert(Reload.turn(1, 1, 6) == 0, "A gun alone fires at once")
+
+-- As in Robocraft, guns of one kind stop adding fire past 4: eight machine guns fire as often as four.
+assert(Reload.crowd(1) == 1 and Reload.crowd(4) == 1, "Up to four, each gun keeps its own reload")
+assert(Reload.crowd(8) == 2, "Eight guns each reload twice as long")
+local four = 4 / Reload.time(0.15, nil, 1 / Reload.crowd(4), false)
+local eight = 8 / Reload.time(0.15, nil, 1 / Reload.crowd(8), false)
+assert(near(four, eight), "Eight machine guns fire as many shots a second as four")
+-- With a charge, the whole cycle stretches: eight launchers with a 1.5 s lock and 4 s between shots fire every 8 s each.
+assert(near(Reload.time(2.5, 1.5, 1 / Reload.crowd(8), false) + 1.5, 8), "The lock counts in the stretched cycle")

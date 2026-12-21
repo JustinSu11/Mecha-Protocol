@@ -31,6 +31,15 @@ function Reload.turning(speed: number, sinceTurned: number, sinceShot: number, s
 		return (turn - 1) * length / count
 	end
 
+	-- As in Robocraft, guns of one kind stop adding fire past this many: more of them only spread the same shots out, and
+	-- are spares for the ones that get shot off.
+	Reload.MOST_USEFUL = 4
+
+	-- How many times as long each of `count` guns of one kind reloads, so together they fire no faster than MOST_USEFUL.
+	function Reload.crowd(count: number): number
+		return math.max(1, count / Reload.MOST_USEFUL)
+	end
+
 	return Reload.wind(Reload.wind(speed, true, sinceTurned - silent), false, silent)
 end
 
@@ -50,6 +59,15 @@ end
 -- line up: the `turn`-th of `count` guns of that kind waits this many seconds of a `length` second reload.
 function Reload.turn(turn: number, count: number, length: number): number
 	return (turn - 1) * length / count
+end
+
+-- As in Robocraft, guns of one kind stop adding fire past this many: more of them only spread the same shots out, and
+-- are spares for the ones that get shot off.
+Reload.MOST_USEFUL = 4
+
+-- How many times as long each of `count` guns of one kind reloads, so together they fire no faster than MOST_USEFUL.
+function Reload.crowd(count: number): number
+	return math.max(1, count / Reload.MOST_USEFUL)
 end
 
 return Reload
