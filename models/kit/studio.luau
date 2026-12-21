@@ -11,6 +11,9 @@
 -- A model this script already built is skipped, so a run that stopped can start again. Set ONLY to redo some by name.
 local BASE = "http://localhost:8790/"
 local ONLY: { string }? = nil
+-- True uploads the meshes and prints their IDs without adding anything to the place, for a place that must not change,
+-- such as a Team Create place. Then build the models from the IDs in a local copy.
+local UPLOAD_ONLY = false
 
 local AssetService = game:GetService("AssetService")
 local HttpService = game:GetService("HttpService")
@@ -128,6 +131,12 @@ local function replace(parent: Instance, model: Model)
 end
 
 local function run(job)
+	if UPLOAD_ONLY then
+		for _, spec in if job.part then { job.part } else { job.crate.body, job.crate.lid } do
+			build(spec):Destroy()
+		end
+		return
+	end
 	if job.part then
 		replace(folder("PartModels"), build(job.part))
 		return
@@ -164,9 +173,8 @@ local names = ONLY or fetch("index")
 local done, failed = 0, {}
 for _, name in names do
 	local crate = string.match(name, "^(%a+)Crate$") or (if name == "Rustbox" or name == "Lockbox" then name else nil)
-	local there = if crate
-		then folder("CrateModels"):FindFirstChild(crate)
-		else folder("PartModels"):FindFirstChild(name)
+	local holder = ReplicatedStorage:FindFirstChild(if crate then "CrateModels" else "PartModels")
+	local there = holder and holder:FindFirstChild(crate or name)
 	if there and there:GetAttribute("FromKit") and not ONLY then
 		continue
 	end
