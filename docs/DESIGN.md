@@ -365,6 +365,8 @@ Skies change the mood, not the fairness. Haze never hides a mech at fighting dis
 
 The values live in the presets under `ServerStorage.ScrapyardKit.Skies`. The earlier ones are kept in `ServerStorage.LightingBefore20261221` to roll back to. The values are Claude's choice, for Danny's agent to judge.
 
+**The hangar is equally bright on every sky.** Justin said on 2026-12-21 that the hangar's lighting needs work too, and that the garage is too dark overall. The skies light the whole place at once, so while a player's camera is inside the ring, their own device evens the light out. It fades when they leave through an airlock, and the arena keeps the light of its sky. White light on the mech in its dock makes it the brightest thing in view, as in Robocraft's early garage. The numbers are Claude's choice: see [the hangar page](maps/hangar.md#how-bright-it-is).
+
 **Always the same**
 
 - **The hangar ring** walls in the arena, with guard towers and floodlights on top. Each airlock keeps its forcefield on the arena side as a window, so players in the hangar can watch the fight without a spectator headset. It is see-through but solid: no mech, shot or pilot gets through it in either direction.
