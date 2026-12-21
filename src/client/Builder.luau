@@ -786,6 +786,15 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	stage.center()
 end
 
+-- Opens the builder without the prompt at the rig, such as from the shop. Does nothing before it has started.
+local openNow: (() -> ())? = nil
+function Builder.open()
+	local start = openNow
+	if start then
+		start()
+	end
+end
+
 function Builder.start()
 	local load = assert(ReplicatedStorage:WaitForChild("LoadBuild", math.huge))
 	local save = assert(ReplicatedStorage:WaitForChild("SaveBuild", math.huge))
@@ -799,8 +808,9 @@ function Builder.start()
 	gui.ResetOnSpawn = false
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-	ProximityPromptService.PromptTriggered:Connect(function(prompt)
-		if prompt.Name ~= "BuildPrompt" or prompt:GetAttribute("Owner") ~= Players.LocalPlayer.UserId then
+	openNow = function()
+		-- Prompts are off while the builder is open, so it never opens twice.
+		if not ProximityPromptService.Enabled then
 			return
 		end
 		-- Hides every prompt, so nobody plugs in with the builder open.
@@ -808,6 +818,13 @@ function Builder.start()
 		open(gui, remotes, function()
 			ProximityPromptService.Enabled = true
 		end)
+	end
+	ProximityPromptService.PromptTriggered:Connect(function(prompt)
+		local start = openNow
+		if prompt.Name ~= "BuildPrompt" or prompt:GetAttribute("Owner") ~= Players.LocalPlayer.UserId or not start then
+			return
+		end
+		start()
 	end)
 end
 

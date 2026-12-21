@@ -102,6 +102,7 @@ TrackingPlan.screens = {
 	"Shop",
 	"Crates",
 	"Black Market",
+	"Featured",
 	"Inventory",
 	"Achievements",
 	"Contracts",
