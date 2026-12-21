@@ -78,8 +78,8 @@ for id in require("../src/shared/Crates").list do
 	checkCrate(id)
 
 	-- With one, the front faces the player and nothing else of the template comes along.
-	local models = storage:FindFirstChild("CrateModels") or rb.Instance.new("Folder")
-	models.Name = "CrateModels"
+	local models = storage:FindFirstChild("CrateCases") or rb.Instance.new("Folder")
+	models.Name = "CrateCases"
 	models.Parent = storage
 	local template = rb.Instance.new("Model")
 	template.Name = id

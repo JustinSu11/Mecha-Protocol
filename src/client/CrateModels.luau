@@ -1,5 +1,5 @@
 --!strict
--- Display copies of the crates, from the models in ReplicatedStorage.CrateModels. They are built by the scripts in models/parts
+-- Display copies of the crates, from the models in ReplicatedStorage.CrateCases. They are built by the scripts in models/parts
 -- and put into the place by models/kit/studio.luau. Coordinates are in studs, with the front toward +Z and Y=0 at the deck.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -54,7 +54,7 @@ function Cases.create(id: string): (Model, Model)
 	local body, lid = Instance.new("Model"), Instance.new("Model")
 	body.Name, lid.Name = "Body", "Lid"
 	body.Parent, lid.Parent = model, model
-	local models = ReplicatedStorage:FindFirstChild("CrateModels")
+	local models = ReplicatedStorage:FindFirstChild("CrateCases")
 	local template = models and models:FindFirstChild(id)
 	for _, group in { body, lid } do
 		local source = template and template:FindFirstChild(group.Name)
