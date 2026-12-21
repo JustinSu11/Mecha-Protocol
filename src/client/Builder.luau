@@ -31,6 +31,8 @@ local BuilderPaint = require(script.Parent:WaitForChild("BuilderPaint"))
 local BuilderStage = require(script.Parent:WaitForChild("BuilderStage"))
 local BuilderUi = require(script.Parent:WaitForChild("BuilderUi"))
 local Draft = require(script.Parent:WaitForChild("Draft"))
+local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local MissingPanel = require(script.Parent:WaitForChild("MissingPanel"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Track = require(script.Parent:WaitForChild("Track"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
@@ -39,7 +41,7 @@ local Builder = {}
 
 -- Moving further than this while pressing turns the camera instead of clicking, in pixels.
 local TAP_SLOP = 10
-local COPIED = "Copied from the archive. Gray parts are ones you don't own yet: get them or remove them, then save. "
+local COPIED = "Copied from the archive. Get the gray parts from the list at the right or remove them, then save. "
 	.. "Colors you don't have yet are left off. Exit without saving to keep your old build."
 -- How far the camera turns for each pixel the mouse moves while it looks through the crosshair, compared with a drag.
 local LOOK_SPEED = 0.4
@@ -228,6 +230,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	local connections: { RBXScriptConnection } = {}
 	local screen: BuilderUi.Screen
 	local painter: BuilderPaint.Painter
+	local missing: MissingPanel.Panel
 	local refresh: () -> ()
 
 	local function defaultHint(): string
@@ -302,7 +305,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	end
 
 	local function hitAt(at: Vector2): BuilderStage.Hit?
-		if screen.covers(at) then
+		if screen.covers(at) or missing.covers(at) then
 			return nil
 		end
 		-- Input positions leave out the top bar, and the camera's don't.
@@ -349,6 +352,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			holding, swept = false, {}
 		end
 		screen.arrange(layout)
+		missing.arrange(layout)
 		stage.look(looking)
 		local corner, free = gui.AbsolutePosition, layout.free
 		stage.frame({ x = corner.X + free.x, y = corner.Y + free.y, w = free.w, h = free.h })
@@ -365,10 +369,11 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			left[entry.id] = entry.left
 		end
 		local notes: { string } = {}
-		local missing = PartSources.missing(build, owned, progress.level)
-		if #missing > 0 then
+		missing.show(build, owned)
+		local sources = PartSources.missing(build, owned, progress.level)
+		if #sources > 0 then
 			table.insert(notes, "Where to get the gray parts:")
-			table.move(missing, 1, #missing, #notes + 1, notes)
+			table.move(sources, 1, #sources, #notes + 1, notes)
 		end
 		-- Such a mech may still fight, so this is only a note.
 		local hangs = MechLayout.hanging(build, spots)
@@ -594,6 +599,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		camera.CameraType = Enum.CameraType.Custom
 		stage.destroy()
 		screen.destroy()
+		missing.destroy()
 		GuiService.TouchControlsEnabled = true
 		closed()
 	end
@@ -646,6 +652,13 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		})
 	end
 
+	-- Brings out what a copied build still needs. The panels come out too, which frees the mouse.
+	local function showMissing()
+		drawer = if byTouch then nil else "Parts"
+		missing.open()
+		arrange()
+	end
+
 	screen = BuilderUi.new(gui, {
 		tool = setTool,
 		mirror = setMirror,
@@ -664,6 +677,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			Tablet.browse(function(found)
 				picked = nil
 				change(ColorLocks.strip(found, progress))
+				showMissing()
 				stage.center()
 				say(COPIED)
 			end)
@@ -696,6 +710,15 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		end,
 		say = say,
 	})
+	missing = MissingPanel.new(gui, function(id: string, count: number)
+		owned[id] = count
+		refresh()
+	end, function()
+		-- The copied build is the goal, so it waits for the player to come back.
+		Draft.set(build)
+		leave()
+		HangarMenu.open("Crates")
+	end)
 	table.insert(connections, gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange))
 
 	local press: Press? = nil
@@ -914,6 +937,9 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	GuiService.TouchControlsEnabled = false
 	arrange()
 	refresh()
+	if copied then
+		showMissing()
+	end
 	stage.center()
 end
 

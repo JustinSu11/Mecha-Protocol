@@ -22,6 +22,14 @@ Drafted by Claude on 2026-12-21, after Justin asked for screens more like Robocr
 | A small alert | [alert](shop-robocraft/alert.jpg) |
 | Colors, type and buttons | [style](shop-robocraft/style.jpg) |
 
+## Missing parts of a copied build
+
+Approved by Justin on 2026-12-21, after [Robocraft's Robot Shop](https://robocraft.fandom.com/wiki/Robot_Shop), which sold a robot together with the parts it needs.
+
+| What | PC above, phone sideways below |
+| --- | --- |
+| What a copied build still needs | [missing-parts](builder/missing-parts.jpg) |
+
 ## A crate opening
 
 Approved by Justin on 2026-12-21. The moving version is on [this canvas](https://claude.ai/artifact/6Q5p35kyWc9UtjFLJQKbJU), which only Justin can open. It was drawn in a browser with our crate models, so the game version is close, not identical. The beam and the light that grow with rarity come from Overwatch's loot boxes, and the shaking crate from Pet Simulator 99.
