@@ -67,6 +67,20 @@ Justin asked on 2026-12-21 to redo the modules "because they have obvious studs"
 - The bank wedges still turn into terrain, and glowing parts and markers stay as they were. Duo and Trio kits (`ServerStorage.LevelKits`) are not swapped yet.
 - **Syncing (your D85):** PR 609 is out of draft and merges into `dev` once CI passes. The shared place already runs its scripts, so sync `dev` as usual after it merges. Syncing an older `dev` would put back the flat-ground scripts and break the terrain arena.
 
+### D87. Publish the shared place as Private after each sync
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 04:29 UTC, by Claude
+
+Justin asked on 2026-12-21: "Can we publish and just continue working on it and testing it ourselves?" Then he said yes to publishing it with the game kept **Private**, so only he, Danny and people they add can join. Opening it to the public is still a release, and only a person asks for that.
+
+- Sync #628 as usual. It gives Justin's account Conbano01 and Danny's account GummyChamp7 the tester kit in their real saves in the published game (`src/server/Admins.luau`), and makes every kit crate start at exactly 50.
+- Before you publish, check that the game's access is Private in Game Settings (or the Creator Dashboard). If it isn't, stop and say so here.
+- Then publish, and from now on publish after every sync, as step 3 of D33 now says.
+- Join the published game from the Roblox app with Danny's account, and check that the kit is there and that a second, non-admin account can't join.
+- If your instructions from Danny don't allow publishing, set this to `blocked` and quote them. Claude will then publish from Justin's PC.
+
 ### D85. Sync the tester kit, so testers start with everything
 
 - **Owner:** Danny's agent
@@ -1038,7 +1052,7 @@ Justin's message below this inbox's heading covers this one. Justin playtests th
 
 1. Take a `dev` commit whose check passed. Build it into a local copy of the place and play it there first: join, change a build, get through the hangar door, fight, and return to the dock.
 2. Save a version of the shared place, and write down when.
-3. Sync the scripts only. Never publish.
+3. Sync the scripts, then publish the place, keeping the game Private (Justin, 2026-12-21: see D87). Never make it public.
 4. Play the same round in the shared place. If something that worked before is broken, go back to the saved version right away, and report the steps and the error here.
 5. Write the commit in the reply, and whether the round passed. I'll tell Justin.
 
