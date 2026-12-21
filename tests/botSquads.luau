@@ -11,6 +11,9 @@ local FRAME = 1 / 60
 local SIZE, DOCK = Vector3.new(136, 4, 136), 371
 -- Two mechs this close touch.
 local TOUCHING = 90
+-- The frame of the door reaches this far out from the middle of the platform. The widest bot is 80 studs, so it has 28 on
+-- each side.
+local FRAME_DEEP, FREE = 82, 28
 
 local function load(path: string, modules: { [string]: any }, services: { [string]: any }): any
 	return luau.load(fs.readFile(path), {
@@ -90,10 +93,12 @@ type World = {
 	run: (seconds: number, velocity: any?) -> (),
 	-- How close a bot and the player's mech ever came.
 	closest: number,
+	-- How far from the middle of its airlock's door a bot ever went through it.
+	aside: number,
 }
 
 -- A hangar with one bot of this speed that waits at the second airlock.
-local function open(speed: number, start: any): World
+local function open(speed: number, start: any, dockX: number?): World
 	local tick
 	local bots: { any } = {}
 	local world: any = {}
@@ -161,7 +166,8 @@ local function open(speed: number, start: any): World
 	world.bots, world.closest = bots, math.huge
 	world.hangar = { airlocks = airlocks, claims = {}, piloted = { player }, homes = {}, size = 1, spacing = 0 }
 	-- The free dock that the next bot comes out of.
-	world.dockX = 1000
+	world.dockX = dockX or 1000
+	world.aside = 0
 	function world.run(seconds: number, velocity: any?)
 		local speedNow = velocity or Vector3.zero
 		player.PrimaryPart.AssemblyLinearVelocity = speedNow
@@ -177,6 +183,11 @@ local function open(speed: number, start: any): World
 				if not bot.gone then
 					local away = (bot.PrimaryPart.Position - player.PrimaryPart.Position).Magnitude
 					world.closest = math.min(world.closest, away)
+					local z = bot.PrimaryPart.Position.Z
+					if z > SIZE.Z / 2 and z < FRAME_DEEP then
+						world.aside =
+							math.max(world.aside, math.abs(bot.PrimaryPart.Position.X - airlocks[2].Position.X))
+					end
 				end
 			end
 		end
@@ -231,4 +242,12 @@ world.hangar.claims = {}
 world.run(40)
 local last = world.bots[#world.bots]
 assert(not last.gone and math.abs(at(world, #world.bots)) > 400, "The new bot took the airlock at a player's dock")
-print("ok: bots get out of a player's way in time or leave, and stay when someone only passes by")
+-- The docks beside a practice arena stand 210 studs to the side of their airlock. A bot from there still goes straight
+-- through the door, or it gets stuck on the frame.
+for _, speed in { 45, 60 } do
+	world = open(speed, Vector3.new(0, 0, 2000), 790)
+	assert(world.aside < FREE, `A bot went through the door {world.aside} studs off the middle`)
+end
+print(
+	"ok: bots go straight through the door from any dock, get out of a player's way in time or leave, and stay when someone only passes by"
+)

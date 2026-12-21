@@ -197,6 +197,7 @@ Claude chose these details, so they can change:
 - `SoloYard.Arena.ModuleSlots` holds one anchored, invisible part in the middle of each slot that gets a new module every match. Their names set their order. Without this folder, only the 4 by 4 grid in the middle changes.
 - A lift's `Platform` is at least as wide and as long as an airlock's. Both face the way the squad should look.
 - `SoloYard.HangarRing.Docks` holds one model per dock, with two anchored parts: `Rig`, where the pilot stands, and `MechSpot`, the floor under the mech. `BuilderControls.BuildHere` is where the pilot opens the builder.
+- **A dock never hides an entrance.** Justin asked for this on 2026-12-21. A dock next to a practice arena stands at least 150 studs beside its doorway, and the doorway can be seen from 480 studs away on the walkway (the numbers are Claude's choice). `tests/entrances.luau` checks this against [the exported layout](maps/hangar-layout.json), so export it again with `models/map/layout.luau` after moving anything on the ring.
 - `SoloYard.HangarRing.PracticeArenas` holds one model per practice arena. Each has an invisible part named `Zone` that fills the space where weapons work. Shots stop at its edge.
 - `SoloYard.HangarRing.SpectatorSeats` holds the `Seat`s for spectating.
 - `SoloYard.HangarRing.TravelStops` holds one flat, anchored part per quick travel stop. Its name is what players see in the Travel menu.
@@ -233,7 +234,7 @@ In the hangar, an orange plate at the top says what is happening and the time, w
 | --- | --- |
 | Windows | Slate blue panels, 88% solid, with thin lighter lines and almost square corners. The name is orange, over a thin orange line |
 | Buying | A thick, glossy green plate with the price as its biggest text. It grows under the pointer and drops onto its edge when pressed. Without enough Scrap it is grey with a red price. Nothing else is green except bars and texts that mean "good" |
-| Offers, such as crates for Robux | The whole card is the button: a big picture of what you get, a name, and the price on a green foot. A red star says what a bundle really saves, and the one that saves most says BEST. Justin approved [both](screens/shop-robocraft/buy-buttons.jpg) on 2026-12-21. The slant of the plate and the sun rays behind the picture wait for uploaded images |
+| Offers, such as crates for Robux | The whole card is the button: a big picture of what you get, a name, and the price on a green foot. A red star says what a bundle really saves, and the one that saves most says BEST. Justin approved [both](screens/shop-robocraft/buy-buttons.jpg) on 2026-12-21. The plate is slanted by 7 degrees, and slow sun rays turn behind the picture |
 | The main action that costs nothing | Orange with black text, such as Save, Fuse, Claim and Collect |
 | Leaving, sales and what you can't afford | Red |
 | Picked tabs, chips and rows | Orange |
@@ -968,7 +969,7 @@ Every type of part can be earned by playing, up to Cataclysm-Grade (9). The top 
 
 Justin asked on 2026-12-21 to test the published game too, while it is private. The accounts in `src/server/Admins.luau` (Justin's Conbano01 and Danny's GummyChamp7) get the same kit in their real save each time they join: it tops up what they used and never takes away what they have more of.
 
-**The admin panel.** Justin asked on 2026-12-21 for an admin panel for him and Danny, with tester tools and moderation, and approved [its design](screens/README.md#admin-panel). Only the accounts in `src/server/Admins.luau`, and anyone in a Studio playtest, see the purple ADMIN button at the top left, which moves below the match lines in a fight and hides while a window or the builder is open, and the server checks every press again. It has three tabs:
+**The admin panel.** Justin asked on 2026-12-21 for an admin panel for him and Danny, with tester tools and moderation, and approved [its design](screens/README.md#admin-panel). Only the accounts in `src/server/Admins.luau`, and anyone in a Studio playtest, see the purple ADMIN button at the top left, which moves out of the way of the match lines and the other buttons, and hides while a window or the builder is open, and the server checks every press again. It has three tabs:
 
 - **Players:** give parts, crates, Scrap and XP; go to, bring, heal, god mode and freeze; kick, ban for 1 day, 7 days or forever, and wipe a save. Kick, ban and wipe ask once more first. A ban covers every server and the player's other accounts.
 - **Match & me:** start the fight now, skip the break, end the fight with the normal pay; set how many squads of bots join each match, or none; announce to this server or every server; shut down the server; god mode and hiding for yourself; refill your kit, or start over as a new player once.

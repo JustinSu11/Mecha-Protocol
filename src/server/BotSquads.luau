@@ -350,7 +350,9 @@ function BotSquads.gather(wanted: number, hangar: Hangar, now: number)
 		for lane, member in squad.members do
 			if member.leaveAt and now >= member.leaveAt then
 				member.leaveAt = nil
-				BotWalk.start(member.mech, spotIn(squad.airlock, lane, hangar) * member.lift)
+				-- Some docks stand beside their airlock, and a mech that comes in at a slant gets stuck on the door.
+				local via = { outside(squad.airlock, lane, hangar) }
+				BotWalk.start(member.mech, spotIn(squad.airlock, lane, hangar) * member.lift, via)
 			end
 		end
 	end

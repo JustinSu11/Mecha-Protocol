@@ -4,6 +4,7 @@ local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local FirstFight = require(Shared:WaitForChild("FirstFight"))
@@ -12,9 +13,16 @@ local TouchLayout = require(Shared:WaitForChild("TouchLayout"))
 local TouchButtons = {}
 
 -- The buttons this places, by the name of their action.
-local ACTIONS = { "Ability", "Boost", "Repair", "Fire", "Skate", "Sink" }
+local ACTIONS = { "Ability", "Boost", "Repair", "Fire", "Skate", "Sink", "Emote" }
 
 local watching = false
+
+export type Handler = (string, Enum.UserInputState, InputObject) -> Enum.ContextActionResult?
+type Binding = { title: string, withButton: boolean, handler: Handler, inputs: { Enum.KeyCode | Enum.UserInputType } }
+
+-- Every action bound through `bind`, so it can be bound again when the player switches input.
+local bindings: { [string]: Binding } = {}
+local following = false
 
 -- What there is around Roblox's frame for the buttons.
 local function roomAround(frame: GuiObject, camera: Camera): TouchLayout.Room
@@ -88,6 +96,40 @@ function TouchButtons.boxes(corner: Vector2): { FirstFight.Box }
 		end
 	end
 	return boxes
+end
+
+-- Roblox only makes an action's touch button if the player is on touch when it is bound. A player who switches to
+-- touch while piloting, such as a tablet with a keyboard, gets the buttons by binding everything again.
+local function bindAgain()
+	local bound = ContextActionService:GetAllBoundActionInfo()
+	for name, binding in bindings do
+		if not bound[name] then
+			bindings[name] = nil
+			continue
+		end
+		ContextActionService:UnbindAction(name)
+		ContextActionService:BindAction(name, binding.handler, binding.withButton, table.unpack(binding.inputs))
+		ContextActionService:SetTitle(name, binding.title)
+	end
+	task.spawn(arrangeSoon)
+end
+
+-- Binds an action with its touch button and the button's title, and places the button.
+function TouchButtons.bind(
+	name: string,
+	title: string,
+	withButton: boolean,
+	handler: Handler,
+	...: Enum.KeyCode | Enum.UserInputType
+)
+	bindings[name] = { title = title, withButton = withButton, handler = handler, inputs = { ... } }
+	ContextActionService:BindAction(name, handler, withButton, ...)
+	ContextActionService:SetTitle(name, title)
+	if not following then
+		following = true
+		UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(bindAgain)
+	end
+	TouchButtons.arrange()
 end
 
 -- Call after binding an action that has a button.

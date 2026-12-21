@@ -58,8 +58,10 @@ local PHONE_HEIGHT = 500
 local GAP, EDGE_LINE, SCREEN_GAP = 5, 2, 8
 -- The line with the keys at the bottom.
 local HINT_BOTTOM, HINT_HEIGHT = 24, 26
--- A path can be at most 100 pixels thick, so a wedge is a few arcs, one outside the other. They overlap by a pixel.
-local ARCS, ARC_POINTS, OVERLAP = 4, 5, 1
+-- A path can be at most 100 pixels thick, so a wedge is a few arcs, one outside the other, and a straight strip along
+-- each side. The strips are this thick, or this share of the wedge's depth on a big screen.
+local ARC_POINTS, OVERLAP = 5, 6
+local STRIP, STRIP_SHARE = 16, 0.1
 -- How far below the head the middle of a pilot is, and how far away the pilot can be, in studs.
 local CHEST, REACH = 2, 24
 -- The buttons in the corners, in pixels.
@@ -101,12 +103,22 @@ function Wheel.wedge(
 	option: Option,
 	isPhone: boolean
 ): Wedge
-	local arcs: { Path2D } = {}
-	local wide = (outer - inner) / ARCS
-	for layer = 1, ARCS do
-		local radius = inner + (layer - 0.5) * wide
-		local from, to = WheelShape.span(index, count, radius, GAP)
-		table.insert(arcs, arc(ring, outer, radius, from, to, wide + OVERLAP))
+	local fills: { Path2D } = {}
+	local strip = math.max(STRIP, (outer - inner) * STRIP_SHARE)
+	for _, layer in WheelShape.rings(inner, outer, OVERLAP) do
+		-- Ends under the middle of the strips, which hide its slanted ends.
+		local from, to = WheelShape.span(index, count, layer.radius, GAP + strip)
+		table.insert(fills, arc(ring, outer, layer.radius, from, to, layer.thickness))
+	end
+	for _, side in WheelShape.sides(index, count, inner, outer, GAP, strip) do
+		local path = Instance.new("Path2D")
+		path.Thickness = strip
+		path:SetControlPoints({
+			Path2DControlPoint.new(UDim2.fromOffset(outer + side.fromX, outer + side.fromY)),
+			Path2DControlPoint.new(UDim2.fromOffset(outer + side.toX, outer + side.toY)),
+		})
+		path.Parent = ring
+		table.insert(fills, path)
 	end
 	local from, to = WheelShape.span(index, count, outer, GAP)
 	local edge = arc(ring, outer, outer, from, to, EDGE_LINE)
@@ -158,7 +170,7 @@ function Wheel.wedge(
 		picture = picture,
 		option = option,
 		paint = function(fill, line)
-			for _, path in arcs do
+			for _, path in fills do
 				path.Color3 = fill
 			end
 			edge.Color3 = line

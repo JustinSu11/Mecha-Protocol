@@ -361,3 +361,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-21
 - **Check:** by eye: Claude, with the table on [the hangar page](maps/hangar.md#how-bright-it-is) on all five skies
 - **Repeats:** 0
+
+### L38. A mech that fits through a door isn't a level that makes sense
+
+- **Meant:** Docks stood in front of practice entrances for three days. Every check passed, because they only tried whether a mech fits and whether the marker leads there. Nobody looked at the hangar the way a player walks through it.
+- **Sure:** yes
+- **Do:** Before adding something to a place that already has things in it, look at the whole plan from above and walk it on foot and in a mech. Move what is in the way instead of squeezing in beside it. Take out what the new thing replaces.
+- **From:** Justin, 2026-12-21
+- **Check:** `tests/entrances.luau`
+- **Repeats:** 0
