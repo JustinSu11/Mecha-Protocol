@@ -7,6 +7,7 @@ local Aim = require(ReplicatedStorage.Shared.Aim)
 local Barrel = require(ReplicatedStorage.Shared.Barrel)
 local Bubble = require(ReplicatedStorage.Shared.Bubble)
 local Charge = require(ReplicatedStorage.Shared.Charge)
+local Damage = require(ReplicatedStorage.Shared.Damage)
 local Flak = require(ReplicatedStorage.Shared.Flak)
 local Homing = require(ReplicatedStorage.Shared.Homing)
 local Parts = require(ReplicatedStorage.Shared.Parts)
@@ -196,6 +197,76 @@ local function charge(mech: Model, block: BasePart, length: number, now: number,
 	return false
 end
 
+local function indexOf(block: BasePart): number
+	local index = block:GetAttribute("Index")
+	return if typeof(index) == "number" then index else 0
+end
+
+-- When the trigger goes down, the ready guns of each kind line up and fire one after another, as in Robocraft, instead
+-- of all at once. A held trigger keeps them apart, because each keeps its own reload. Fists swing at whatever is near
+-- each of them, so they don't take turns.
+local function takeTurns(mech: Model, now: number, overclocked: boolean)
+	local kinds: { [string]: { { block: BasePart, gun: Parts.Gun } } } = {}
+	for _, block in mech:GetChildren() do
+		local part = Parts.list[block.Name]
+		local gun = part and part.gun
+		local job = Parts.jobs[block.Name]
+		if gun and job and not gun.punch and block:IsA("BasePart") then
+			kinds[job] = kinds[job] or {}
+			table.insert(kinds[job], { block = block, gun = gun })
+		end
+	end
+	for _, guns in kinds do
+		table.sort(guns, function(a, b)
+			return indexOf(a.block) < indexOf(b.block)
+		end)
+		local turn = 0
+		for _, entry in guns do
+			if readyAt(entry.block) <= now then
+				turn += 1
+				local length = Reload.time(entry.gun.cooldown, entry.gun.charge, 1, overclocked)
+				entry.block:SetAttribute("ReadyAt", now + Reload.turn(turn, #guns, length))
+			end
+		end
+	end
+end
+
+-- A railgun shot goes on through each part it breaks, with the damage it has left, up to `times` more parts. `left` is
+-- that damage, and `reach` how many studs of its range are left. Returns where it stopped, if it hit something more.
+local function pierce(
+	mech: Model,
+	hit: RaycastResult,
+	along: Vector3,
+	reach: number,
+	left: number,
+	times: number
+): Vector3?
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local skip: { Instance } = { mech, hit.Instance }
+	local at, stop = hit.Position, nil
+	for _ = 1, times do
+		if left <= 0 or reach <= 0 then
+			break
+		end
+		params.FilterDescendantsInstances = skip
+		local nextHit = workspace:Raycast(at, along * reach, params)
+		if not nextHit then
+			break
+		end
+		stop = nextHit.Position
+		if not nextHit.Instance:GetAttribute("Index") then
+			break
+		end
+		local dealt, soaked = MechHealth.hit(nextHit.Instance, left, mech, "Shot")
+		left = Damage.pierces(left, dealt, soaked)
+		reach -= nextHit.Distance
+		at = nextHit.Position
+		table.insert(skip, nextHit.Instance)
+	end
+	return stop
+end
+
 -- Ends every charge of a mech at once, and lets its guns spin down, when its pilot lets go of the trigger.
 function Weapons.release(mech: Model)
 	holds[mech] = nil
@@ -237,6 +308,9 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 	holds[mech] = held
 	local spin = Reload.spin(now - held.since)
 	local overclocked = MechHealth.hasPassive(mech, "Overclock")
+	if held.since == now then
+		takeTurns(mech, now, overclocked)
+	end
 	local punch = if MechHealth.hasPassive(mech, "Follow-through") then Passives.FOLLOW_THROUGH_SHARE else 1
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
@@ -318,6 +392,10 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 				end
 			elseif hit then
 				dealt, soaked = MechHealth.hit(hit.Instance, damage, mech, if gun.punch then "Punch" else "Shot")
+				local left = if gun.pierce then Damage.pierces(damage, dealt, soaked) else 0
+				if gun.pierce and left > 0 then
+					to = pierce(mech, hit, path.Unit, path.Magnitude - hit.Distance, left, gun.pierce) or to
+				end
 			end
 			table.insert(shots, {
 				gun = block,

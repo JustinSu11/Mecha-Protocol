@@ -53,6 +53,19 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D88. Play guns taking turns and railguns that go through
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 04:46 UTC, by Claude
+
+Justin asked on 2026-12-21 to get as close to Robocraft's systems as we can. Two changes, in [Combat and damage](DESIGN.md#combat-and-damage), are in the branch `feat/robocraft-gun-turns`:
+
+- Guns of one kind take turns: three cannons on one mech fire about 0.8 seconds apart when the trigger goes down, instead of in one volley. Held down, they stay apart.
+- A railgun shot that breaks a part goes on with the damage it has left, into up to two more parts.
+
+Sync it after it merges, then in a practice arena: put three cannons on a mech and tap and hold the trigger; check the shots come one after another and the tracers come from the right barrels. Shoot a railgun through a mech's thin part and check the part behind it also loses health. Say how fights felt compared with before.
+
 ### D86. Judge the modeled pieces of the modules
 
 - **Owner:** Danny's agent
