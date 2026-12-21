@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BlackMarket = require(Shared:WaitForChild("BlackMarket"))
 local Crates = require(Shared:WaitForChild("Crates"))
+local Grades = require(Shared:WaitForChild("Grades"))
 local PartInfo = require(Shared:WaitForChild("PartInfo"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local UiText = require(Shared:WaitForChild("UiText"))
@@ -25,7 +26,7 @@ local SIDE_CARDS = 4
 local SIDE_BY_SIDE = 720
 -- The big card's share of the width side by side, and its height when stacked.
 local HERO_SHARE, HERO_HEIGHT = 0.54, 300
-local CARD_HEIGHT, GAP = 206, 14
+local CARD_HEIGHT, GAP = 206, 10
 -- How fast the big card's part turns, in radians a second.
 local TURN_SPEED = 0.5
 -- The crate shown when the player has none to open: the cheapest one Scrap can buy.
@@ -48,38 +49,22 @@ function FeaturedScreen.start()
 	top.LayoutOrder = 1
 	top.Parent = panel
 
-	-- The big card: orange, with the part turning at its right.
-	local hero = Instance.new("Frame")
-	hero.BorderSizePixel = 0
+	-- The big card: a see-through panel, with the part turning in the hangar's light.
+	local hero = Ui.panel(top)
 	hero.ClipsDescendants = true
-	Ui.corner(hero, 18)
-	Ui.stroke(hero)
-	local heroFade = Instance.new("UIGradient")
-	heroFade.Rotation = 35
-	heroFade.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromHex("#ffb020")),
-		ColorSequenceKeypoint.new(0.55, Color3.fromHex("#ff6a00")),
-		ColorSequenceKeypoint.new(1, Color3.fromHex("#c2410c")),
-	})
-	heroFade.Parent = hero
-	hero.BackgroundColor3 = Color3.new(1, 1, 1)
-	hero.Parent = top
 	local heroView = Ui.view(hero)
 	heroView.AnchorPoint = Vector2.new(1, 0)
-	heroView.Position = UDim2.new(1, -10, 0, 10)
-	heroView.Size = UDim2.fromScale(0.55, 0.62)
+	heroView.Position = UDim2.new(1, -10, 0, 30)
+	heroView.Size = UDim2.new(1, -20, 0.6, -30)
 	local heroTag = Ui.label(hero, "", 18, Ui.fonts.title)
-	heroTag.Position = UDim2.fromOffset(16, 14)
+	heroTag.Position = UDim2.fromOffset(0, 0)
 	heroTag.AutomaticSize = Enum.AutomaticSize.X
 	heroTag.Size = UDim2.fromOffset(0, 28)
 	heroTag.BackgroundTransparency = 0
 	heroTag.BackgroundColor3 = Ui.colors.hazard
 	heroTag.TextColor3 = Ui.colors.ink
 	heroTag.TextWrapped = false
-	heroTag.Rotation = -3
-	Ui.pad(heroTag, 10, 0)
-	Ui.corner(heroTag, 10)
-	Ui.stroke(heroTag, nil, 2)
+	Ui.pad(heroTag, 14, 0)
 	-- The words and the button, from the bottom up.
 	local words = Instance.new("Frame")
 	words.AnchorPoint = Vector2.new(0, 1)
@@ -93,7 +78,6 @@ function FeaturedScreen.start()
 	heroName.Size = UDim2.new(1, 0, 0, 44)
 	heroName.TextScaled = true
 	heroName.LayoutOrder = 1
-	Ui.outline(heroName)
 	local nameLimit = Instance.new("UITextSizeConstraint")
 	nameLimit.MaxTextSize = 44
 	nameLimit.Parent = heroName
@@ -107,7 +91,6 @@ function FeaturedScreen.start()
 	heroPrice.RichText = true
 	heroPrice.TextWrapped = false
 	heroPrice.LayoutOrder = 3
-	Ui.outline(heroPrice)
 	local actions = Instance.new("Frame")
 	actions.Size = UDim2.new(1, 0, 0, 56)
 	actions.BackgroundTransparency = 1
@@ -126,13 +109,12 @@ function FeaturedScreen.start()
 	timer.AutomaticSize = Enum.AutomaticSize.X
 	timer.Size = UDim2.fromOffset(0, 40)
 	timer.BackgroundTransparency = 0
-	timer.BackgroundColor3 = Color3.fromHex("#3b2a00")
-	timer.TextColor3 = Color3.fromHex("#ffcf2e")
+	timer.BackgroundColor3 = Ui.colors.well
+	timer.TextColor3 = Ui.colors.rust
 	timer.TextWrapped = false
 	timer.RichText = true
 	timer.LayoutOrder = 2
 	Ui.pad(timer, 14, 0)
-	Ui.corner(timer, 999)
 	Ui.stroke(timer)
 
 	-- The small cards: a grid two wide.
@@ -211,7 +193,7 @@ function FeaturedScreen.start()
 			heroPrice.Text = `<s>{UiText.number(deal.normal)}</s>  {UiText.number(deal.price)} SCRAP`
 			heroButton.Text = "Buy"
 			Ui.tintBuy(heroButton, deal.price)
-			timer.Text = `Ends in <font color="#ffffff">{clock}</font>`
+			timer.Text = `Ends in <font color="#eef1f5">{clock}</font>`
 			heroView.Visible = true
 			if shows then
 				PartPreview.part(heroView, deal.id)
@@ -223,7 +205,7 @@ function FeaturedScreen.start()
 			heroPrice.Text = ""
 			heroButton.Text = "See crates"
 			Ui.tint(heroButton, "Plain")
-			timer.Text = `New stock in <font color="#ffffff">{clock}</font>`
+			timer.Text = `New stock in <font color="#eef1f5">{clock}</font>`
 			heroView.Visible = false
 		end
 		-- The next deals, then crates.
@@ -263,7 +245,7 @@ function FeaturedScreen.start()
 					card.tag.BackgroundColor3 = Ui.colors.hazard
 					card.tag.TextColor3 = Ui.colors.ink
 					card.name.Text = if crates > 0 then "Open your crates" else crate.name
-					card.detail.Text = "Usually"
+					card.detail.Text = `Usually {Grades.names[Crates.usualGrade(crate)]}`
 					local canBuy = player:GetAttribute("CanBuyCrates") == true and crate.price ~= nil
 					Ui.setPrice(
 						card,

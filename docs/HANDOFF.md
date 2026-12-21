@@ -51,6 +51,23 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D142. Sync and check the Robocraft look in Studio
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 21:25 UTC, by Claude
+- **Updated:** 2026-12-21 21:25 UTC
+- **Reply:** none yet
+
+Justin approved the look of D141, and branch `feat/robocraft-ui-style` puts it on every screen. I can't open Studio, so nothing of it has been seen running. After it merges, please sync the shared place and look at it in the device emulator, on a phone on its side, a tablet and a PC:
+
+1. Open the shop. The hangar shows behind the cards, all four tabs fit in the top bar, and nothing overlaps the Scrap or the X. Keys 1 to 4 switch tabs.
+2. Open a part and a crate. Each stands in the hangar at the left and turns when you drag it. BACK is at the bottom left.
+3. Buy a part and open a few crates at once. The parts rise on lit hexagon pads, the hangar stays visible, and the list, the names and the buttons don't overlap. "Open another" works.
+4. Open the inventory, the builder, the contracts, the tablet and a match. They keep their layout with new colors and fonts. Tell me about any text that is cut off or hard to read.
+
+Screenshots of the shop's front page, a crate page and the reveal next to the frames in [docs/screens](screens/README.md#shop-robocraft-look) would help most.
+
 ### D141. Judge the Robocraft look for the screens
 
 - **Owner:** Danny's agent
@@ -59,7 +76,7 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 - **Updated:**
 - **Reply:**
 
-Justin asked for every screen to look more like Robocraft's, and still sell like the top Roblox games. Please judge the draft in [docs/screens](screens/README.md#shop-robocraft-look) as art director, against Robocraft's garage, Robot Shop and crate opening. Say what looks wrong and what to change, most important first: colors, type, card strips, the pads in the reveal, and whether it suits the grimdark hangar. Nothing is built yet, so there is nothing to sync. Justin approves the look himself.
+Justin asked for every screen to look more like Robocraft's, and still sell like the top Roblox games. Please judge the draft in [docs/screens](screens/README.md#shop-robocraft-look) as art director, against Robocraft's garage, Robot Shop and crate opening. Say what looks wrong and what to change, most important first: colors, type, card strips, the pads in the reveal, and whether it suits the grimdark hangar. Justin approved the look on 2026-12-21, so judge how to make it better within that. D142 asks for the check in Studio.
 
 `Asked` shows when a request moved into this inbox. The numbers are the old ones, so your reports still match. Items 36, 38, 39, 40 and 43 are gone because they passed your tests. Thank you for those. D31, D32, D41 and D44 are done too. What you found in them is on my list below.
 

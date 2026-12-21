@@ -19,8 +19,8 @@ local TABS = { "Match rewards", "Contracts" }
 local colors = ShopUi.colors
 -- The 10th reward is the last of the day, so it is bigger, purple and glows (rarity that gets louder).
 local BEST_FILL = { Color3.fromHex("#7a4dff"), Color3.fromHex("#3f1fa8") }
-local CARD_FILL = { Color3.fromHex("#2f4aa2"), Color3.fromHex("#243c88") }
-local EARNED_FILL = { Color3.fromHex("#22377d"), Color3.fromHex("#1a2c6e") }
+local CARD_FILL = { Color3.fromHex("#262c35"), Color3.fromHex("#171b22") }
+local EARNED_FILL = { Color3.fromHex("#171b22"), Color3.fromHex("#0c0e12") }
 local TOP_HEIGHT, LABEL_HEIGHT, RULE_HEIGHT, FOOT_HEIGHT = 56, 26, 22, 30
 -- The widest a reward card gets, its height for its width, and how much bigger the best one is.
 local CARD_MOST, CARD_TALL, BEST_SCALE = 104, 1.92, 1.17
@@ -35,7 +35,7 @@ local function fill(item: GuiObject, pair: { Color3 })
 	item.BackgroundColor3 = Color3.new(1, 1, 1)
 end
 
--- A pill of text with a dark outline, such as "1 MORE!" or a contract's tier.
+-- A flat tag of text, such as "1 MORE!" or a contract's tier.
 local function pill(parent: Instance, text: string, background: Color3, textColor: Color3, size: number): TextLabel
 	local label = ShopUi.label(parent, text, size, ShopUi.fonts.title)
 	label.BackgroundTransparency = 0
@@ -46,8 +46,7 @@ local function pill(parent: Instance, text: string, background: Color3, textColo
 	label.AutomaticSize = Enum.AutomaticSize.X
 	label.Size = UDim2.fromOffset(0, size + 8)
 	ShopUi.pad(label, 9, 0)
-	ShopUi.corner(label, 999)
-	ShopUi.stroke(label, nil, 2)
+	ShopUi.corner(label, 2)
 	return label
 end
 
@@ -65,7 +64,7 @@ local function tick(parent: Instance): Frame
 	local mark = ShopUi.label(disc, "✓", 18, ShopUi.fonts.title)
 	mark.Size = UDim2.fromScale(1, 1)
 	mark.TextXAlignment = Enum.TextXAlignment.Center
-	mark.TextColor3 = Color3.fromHex("#1fa832")
+	mark.TextColor3 = colors.good
 	mark.ZIndex = 3
 	disc.Parent = parent
 	return disc
@@ -150,14 +149,12 @@ local function rewardCard(parent: Instance, reward: MatchRewards.Reward, isBest:
 	local more = pill(card, "", colors.hazard, colors.ink, 13)
 	more.AnchorPoint = Vector2.new(0.5, 0.5)
 	more.Position = UDim2.fromScale(0.5, 0)
-	more.Rotation = -3
 	more.ZIndex = 3
 	local best: TextLabel? = nil
 	if isBest then
 		local tag = pill(card, "FINAL", Color3.fromHex("#b45cff"), Color3.new(1, 1, 1), 13)
 		tag.AnchorPoint = Vector2.new(0.5, 0.5)
 		tag.Position = UDim2.fromScale(0.5, 0)
-		tag.Rotation = 3
 		tag.ZIndex = 3
 		best = tag
 	end
@@ -187,13 +184,12 @@ local function topLine(parent: Instance): (TextLabel, TextLabel, Frame, TextLabe
 	local count = ShopUi.label(top, "0", 44, ShopUi.fonts.number)
 	count.Size = UDim2.fromOffset(60, TOP_HEIGHT)
 	count.TextWrapped = false
-	ShopUi.outline(count)
 	local words = ShopUi.label(top, "", 18, ShopUi.fonts.title)
 	words.Position = UDim2.fromOffset(52, 6)
 	words.Size = UDim2.fromOffset(200, TOP_HEIGHT - 6)
 	words.TextColor3 = colors.dim
 	words.TextWrapped = false
-	local timer = pill(top, "", Color3.fromHex("#3b2a00"), colors.rust, 16)
+	local timer = pill(top, "", colors.well, colors.rust, 16)
 	timer.AnchorPoint = Vector2.new(1, 0.5)
 	timer.Position = UDim2.fromScale(1, 0.5)
 	timer.RichText = true
@@ -406,15 +402,15 @@ function ContractScreen.start()
 			end
 			-- The best one glows gold until it is earned, as the top grades do in the shop.
 			local glows = isNext or (item.best ~= nil and not isEarned)
-			item.stroke.Color = if glows then colors.rust else colors.ink
+			item.stroke.Color = if glows then colors.rust else colors.line
 			item.stroke.Thickness = if isNext then 5 elseif glows then 4 else 3
 			item.match.TextColor3 = if isNext then colors.rust elseif isEarned then colors.good else colors.dim
 		end
 		if nextOne then
 			local more = nextOne.matches - count
 			local unit = if more == 1 then "match" else "matches"
-			nextLine.Text = `Next: <b><font color="#ffd257">{MatchRewards.describe(nextOne)}</font></b> after `
-				.. `<b><font color="#ffcf2e">{more} more {unit}</font></b>`
+			nextLine.Text = `Next: <b><font color="#ffc93c">{MatchRewards.describe(nextOne)}</font></b> after `
+				.. `<b><font color="#f7941d">{more} more {unit}</font></b>`
 		else
 			nextLine.Text = "All of today's rewards earned. New ones at midnight UTC."
 		end
@@ -429,7 +425,7 @@ function ContractScreen.start()
 			card.name.Text = item.name
 			card.bar.set(UiText.share(have, item.goal), colors.rust)
 			card.count.Text =
-				`{UiText.number(have)} / {UiText.number(item.goal)}  <font color="#b8c6f0">{Achievements.FEATS[item.feat]}</font>`
+				`{UiText.number(have)} / {UiText.number(item.goal)}  <font color="#a7b0bc">{Achievements.FEATS[item.feat]}</font>`
 			card.tick.Visible = isDone
 		end
 		done.Text = tostring(finished)

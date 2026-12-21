@@ -5,7 +5,6 @@ local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AlertLayout = require(Shared:WaitForChild("AlertLayout"))
 local Crates = require(Shared:WaitForChild("Crates"))
@@ -23,9 +22,7 @@ local Cases = require(script.Parent:WaitForChild("CrateModels"))
 -- How far below the mech to look for the dock's deck.
 local DECK_BELOW = 20
 -- The dark bars at the top and bottom of the screen, in pixels, and the tape along their inner edges.
-local BAR, TAPE = 46, 5
--- How long the flash of the grade's color takes to fade, in seconds.
-local FLASH = 0.5
+local BAR, TAPE = 46, 2
 -- On a short screen the camera stands this much farther back and looks down by this angle, in radians. That keeps the
 -- crate above the name of the part.
 local SHORT_BACK, SHORT_DOWN = 1.2, 0.16
@@ -38,7 +35,8 @@ local function addBar(parent: Instance, atTop: boolean, words: string, size: num
 	bar.AnchorPoint = Vector2.new(0, if atTop then 0 else 1)
 	bar.Position = UDim2.fromScale(0, if atTop then 0 else 1)
 	bar.Size = UDim2.new(1, 0, 0, BAR)
-	bar.BackgroundColor3 = Ui.colors.ink
+	bar.BackgroundColor3 = Ui.colors.steel
+	bar.BackgroundTransparency = Ui.PANEL_FADE
 	bar.BorderSizePixel = 0
 	bar.Parent = parent
 	local tape = Ui.tape(bar, TAPE)
@@ -138,12 +136,6 @@ function CrateScene.play(id: string, best: string)
 	local gradeName = addWords(skip, 0.7, 22, Ui.colors.bone)
 	gradeName.Position = UDim2.new(0.5, 0, 0.7, 36)
 	gradeName.Text = string.upper(`{Grades.names[grade]}-Grade`)
-	local flash = Instance.new("Frame")
-	flash.Size = UDim2.fromScale(1, 1)
-	flash.BackgroundColor3 = color
-	flash.BackgroundTransparency = 1
-	flash.BorderSizePixel = 0
-	flash.Parent = skip
 	local revealed = false
 	local skipped = false
 	skip.Activated:Connect(function()
@@ -184,8 +176,6 @@ function CrateScene.play(id: string, best: string)
 		if open > 0 and not revealed then
 			revealed = true
 			partName.Visible, gradeName.Visible = true, true
-			flash.BackgroundTransparency = 0.5
-			TweenService:Create(flash, TweenInfo.new(FLASH), { BackgroundTransparency = 1 }):Play()
 		end
 		if open > 0 then
 			-- Fast at first, then slower.

@@ -223,46 +223,45 @@ The HUD is one plate at the top. The first line is the heading, with what is hap
 
 ### Look of the screens
 
-**Changing now: Robocraft's look, with the selling patterns of the top Roblox games.** Justin asked for this on 2026-12-21, for every screen and the shop. The game world stays visible behind a screen, and alerts block as little as possible. Claude's draft is in [docs/screens](screens/README.md#shop-robocraft-look), and its details are Claude's choices until Justin approves it. Until then the look below is what the game has.
-
-**Every screen follows the top Roblox games.** Justin decided on 2026-12-21 that the bright look the shop got on 2026-12-20 goes on every screen: the HUD, the menus, the builder and the match screens. Only the screens changed. The world, the hangar and the models stay grimdark. The designs are in the [game screens](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e) and the [shop screens](https://claude.ai/artifact/XhfQya2Svvdgy5QmGPfvo6). The game builds them from `src/client/ShopUi.luau`.
+**Every screen looks like Robocraft's, and sells like the top Roblox games.** Justin asked for this on 2026-12-21, for the shop and every other screen, and approved the look the same day. The game world stays visible behind a screen, and alerts block as little as possible. It replaces the bright blue look. The world, the hangar and the models stay grimdark. The design is the [shop in Robocraft's look](https://claude.ai/artifact/WSzwGWp2JAQuozyn6vQKUw), with pictures in [docs/screens](screens/README.md#shop-robocraft-look). The game builds every screen from `src/client/ShopUi.luau`. The shop follows its new frames. The other screens have the new colors, fonts and pieces but keep their old layout until their own frames are designed.
 
 | Piece | Look |
 | --- | --- |
-| Windows, buttons and rows | Blue panels with round corners and a thick dark outline. Buttons are chunky, with a light top edge |
-| Buying | Green, and nothing else is green, so the buy button always stands out |
-| The main action that costs nothing | Gold, such as Save, Fuse, Claim and GO (Claude's choice) |
-| Leaving and removing | Red (Claude's choice) |
-| Picked tabs and chips | White with dark text |
+| Windows | Dark panels, 84% solid, with thin grey lines and almost square corners. The name is orange, over a thin orange line |
+| Buying | Green, and nothing else is green except bars and texts that mean "good", so the buy button always stands out |
+| The main action that costs nothing | Orange with black text, such as Save, Fuse, Claim and Collect |
+| Leaving, sales and what you can't afford | Red |
+| Picked tabs, chips and rows | Orange |
+| Every other button | Dark grey with a darker bottom edge |
 | Scrap | Gold, wherever a price or a balance shows |
-| Parts | The grade's color fills the picture, louder for higher grades |
-| Text | A round heavy font for headings and buttons, and numbers that keep their width as they change |
-| The buttons at the left edge | Colored squares with a white icon and a short name beside them, each its own color, so a player finds one by its color and shape (Claude's choice of colors). The name sits beside the square, not under it as in the canvas, so the column still fits the smallest phone (Claude's choice) |
+| Parts | A strip in the grade's color with its name in black, over a picture tinted in that color |
+| Text | Oswald in capitals for headings and buttons, Titillium Web for the rest. Roblox ships both |
+| The buttons at the left edge | Colored squares with a white icon and a short name beside them. Their colors are from the old look until the hangar screen is designed |
 
-- **Every screen is designed first, in Figma or with the Claude design skill, then brought into the game.** Justin asked for this on 2026-12-20. The shop's designs: [shop screens](https://claude.ai/artifact/XhfQya2Svvdgy5QmGPfvo6). The rule is in [AGENTS.md](../AGENTS.md#screens).
-- **Code for the layout, images for the art.** Justin chose this on 2026-12-20. Code builds the layout, the text and the numbers from one shared set of pieces, `src/client/Ui.luau`. The textured plates, frames and icons come out of the design as images. Until an image is uploaded and approved by Roblox, the plain coded plate shows in its place, so nothing waits for an asset.
+- **Every screen is designed first, in Figma or with the Claude design skill, then brought into the game.** Justin asked for this on 2026-12-20. The rule is in [AGENTS.md](../AGENTS.md#screens).
+- **Code for the layout, images for the art.** Justin chose this on 2026-12-20. Code builds the layout, the text and the numbers from one shared set of pieces, `src/client/ShopUi.luau`. The textured plates, frames and icons come out of the design as images. Until an image is uploaded and approved by Roblox, the plain coded plate shows in its place, so nothing waits for an asset.
 - Either way the screens stay one family: one set of colors, fonts and pieces, in the design and in the game.
 - Buttons say what they do in plain words. Short lines of text carry the story, such as a clone number, never a wall of it.
 - Everything has to work on a phone, upright and on its side.
 
 #### The shop's look
 
-**The shop follows the top Roblox games.** Justin decided this on 2026-12-20: bright colors, chunky rounded buttons and thick dark outlines, built on the principles the top-earning games share. Since 2026-12-21 the rest of the game has this look too. The designs are in the [shop screens](https://claude.ai/artifact/XhfQya2Svvdgy5QmGPfvo6), and pictures are in [docs/screens](screens/README.md).
+**The shop looks like Robocraft's Robot Shop and sells like the top Roblox games.** A bar across the top holds the tabs, the Scrap and the way out, and the cards lie over the hangar. A picked part or crate stands in the hangar itself, with one panel at the right. On a keyboard, 1 to 4 switch the tabs. The selling principles from 2026-12-20 stay:
 
 | Principle | What the shop does |
 | --- | --- |
-| One color draws the eye | The buy button is the only bright green thing. Everything else is calmer blue |
-| Colors carry meaning | Green buys, red means you can't or the clock is running, gold is premium. A price you can't afford turns red |
-| Rarity is visible | Grades 1 to 3 are calmest, 4 to 6 get an inner edge in the grade's color, 7 to 9 glow, and 10 to 12 glow with a moving shine |
-| Every card moves | Justin asked on 2026-12-21 for "more pizazz" in the card pictures, from the top-played games, and for every shop item to move. Like RIVALS and Blade Ball, the grade's color fills the picture, dark at the top and bright at the bottom, and weapons lie on a diagonal and fill it. Like Pet Simulator 99, rays turn behind the model with a light behind it. A shadow sits under it and sparkles twinkle. Higher grades turn faster and have more sparkles (1 to 5). Claude chose the speeds and counts |
+| One color draws the eye | The buy button is the only bright green thing. Everything else is dark |
+| Colors carry meaning | Green buys, red means you can't or the clock is running, gold is Scrap. A price you can't afford turns red |
+| Rarity is visible | Every grade has its own strip and picture color. The color gets stronger with the grade, 7 to 9 also get an edge in it, and 10 to 12 a moving shine |
+| Every card moves | Justin asked on 2026-12-21 for every shop item to move. The light behind the model swells and shrinks, weapons lie on a diagonal and fill the picture, and the top grades shine. The turning rays and sparkles of the bright look are gone, because the approved frames don't have them (Claude's reading) |
 | Hierarchy | Item, then price, then button, from biggest to smallest |
 | Big buttons in one place (Fitts's law) | Buy is always the large button at the bottom right |
 | Few choices at a time (Hick's law) | Tabs, and a Featured tab first with at most five offers |
 | Anchoring and scarcity | Crossed-out old prices, sale and best-value tags, timers, once-only tags |
 | Something new is marked | A red dot on a tab that has new items, and a NEW tag on the item |
-| Feedback | Every purchase ends on a reveal of what you got, with Back to shop and Put it on my mech |
+| Feedback | Every purchase ends on a reveal of what you got: parts rise on lit hexagon pads with the hangar behind them, as in Robocraft. A crate shows its three best parts and lists the rest |
 
-Claude's choices, not Justin's: the blue and green, the fonts (Fredoka and Montserrat, which Roblox also ships), and which offers sit on Featured. Bundle discounts show as `[X]%` until Justin sets them.
+Claude's choices, not Justin's: which offers sit on Featured, and that tags such as "-30%" sit flat in the corner instead of as a diagonal ribbon, because Roblox can't cut a turned label off at the card's edge. A ribbon needs an uploaded image. Bundle discounts show as `[X]%` until Justin sets them.
 
 ### The arena
 
