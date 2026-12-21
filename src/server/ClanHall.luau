@@ -305,8 +305,8 @@ function ClanHall.answer(player: Player, id: string, accept: boolean): string?
 	elseif player:GetAttribute("ClanId") then
 		return "Leave your clan first"
 	end
-	local problem, clan = updateClan(id, function(clan)
-		return Clans.join(clan, player.UserId)
+	local problem, clan = updateClan(id, function(stored)
+		return Clans.join(stored, player.UserId)
 	end)
 	if problem or not clan then
 		return problem
@@ -348,8 +348,8 @@ function ClanHall.leave(player: Player): string?
 	if not id then
 		return "You're not in a clan"
 	end
-	local problem, clan = updateClan(id, function(clan)
-		return Clans.leave(clan, player.UserId)
+	local problem, clan = updateClan(id, function(stored)
+		return Clans.leave(stored, player.UserId)
 	end)
 	if problem then
 		return problem
