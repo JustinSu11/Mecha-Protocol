@@ -3,7 +3,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
-local Ui = require(script.Parent:WaitForChild("Ui"))
+local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local TravelScreen = {}
 

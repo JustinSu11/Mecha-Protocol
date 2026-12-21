@@ -1,8 +1,8 @@
 --!strict
 -- The shop's own look, which follows the top Roblox games instead of the scrapyard: a blue backdrop, chunky rounded
 -- buttons with thick dark outlines, one green buy button and loud rarity colors. See "The shop's look" in
--- docs/DESIGN.md. It has the same pieces as Ui, so the shop's screens build the same way, and the rest of the game
--- keeps the scrapyard look.
+-- docs/DESIGN.md. Since 2026-12-21 every screen has this look. It has the same pieces as Ui, so a screen moves over by
+-- requiring this module in its place.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -15,7 +15,9 @@ local Ui = require(script.Parent:WaitForChild("Ui"))
 
 local ShopUi = {}
 
-export type Look = "Plain" | "Hot" | "Danger" | "Off" | "Picked"
+-- Hot is the green buy button and is kept for spending. Main is the gold button for the main thing to do on a
+-- screen that costs nothing, such as Save, Fuse or Claim (DESIGN.md, Look of the screens).
+export type Look = "Plain" | "Hot" | "Main" | "Danger" | "Off" | "Picked"
 export type Bar = Ui.Bar
 export type Row = Ui.Row
 export type Window = Ui.Window
@@ -101,6 +103,7 @@ local VIEW_GROW = 0.24
 -- Top to bottom colors of each kind of button, and its text color.
 local LOOKS: { [Look]: { top: Color3, bottom: Color3, text: Color3 } } = {
 	Hot = { top = Color3.fromHex("#4fe864"), bottom = Color3.fromHex("#1fa832"), text = Color3.new(1, 1, 1) },
+	Main = { top = Color3.fromHex("#ffe46b"), bottom = Color3.fromHex("#f0a800"), text = Color3.fromHex("#3a2400") },
 	Plain = { top = Color3.fromHex("#5874cc"), bottom = Color3.fromHex("#3a529f"), text = Color3.new(1, 1, 1) },
 	Danger = { top = Color3.fromHex("#ff6a6a"), bottom = Color3.fromHex("#e03131"), text = Color3.new(1, 1, 1) },
 	Off = { top = Color3.fromHex("#7c87a8"), bottom = Color3.fromHex("#566081"), text = Color3.fromHex("#dfe4f2") },
@@ -161,7 +164,7 @@ function ShopUi.tint(button: TextButton, look: Look)
 	local colors = LOOKS[look]
 	fade(button, colors.top, colors.bottom)
 	button.TextColor3 = colors.text
-	button.TextStrokeTransparency = if look == "Picked" or look == "Off" then 1 else 0
+	button.TextStrokeTransparency = if look == "Picked" or look == "Off" or look == "Main" then 1 else 0
 end
 
 -- A buy button. It turns grey with a red price while the player has less Scrap than `price`. Without a price it
@@ -265,6 +268,26 @@ function ShopUi.row(parent: Instance, order: number, valueWidth: number?): Row
 	row.value.FontFace = ShopUi.fonts.number
 	row.value.TextColor3 = ShopUi.colors.scrap
 	return row
+end
+
+-- Shows a row as picked, with a gold outline, or back to normal.
+function ShopUi.pickRow(row: Row, picked: boolean)
+	row.button.BackgroundColor3 = if picked then Color3.fromHex("#3a5bc4") else ShopUi.colors.plate
+	local stroke = row.button:FindFirstChildOfClass("UIStroke")
+	if stroke then
+		stroke.Color = if picked then ShopUi.colors.rust else ShopUi.colors.ink
+		stroke.Thickness = if picked then OUTLINE else 2
+	end
+end
+
+-- A gold strip as wide as its parent, where the scrapyard look had hazard tape.
+function ShopUi.tape(parent: Instance, height: number): Frame
+	local tape = Instance.new("Frame")
+	tape.Size = UDim2.new(1, 0, 0, height)
+	tape.BackgroundColor3 = ShopUi.colors.rust
+	tape.BorderSizePixel = 0
+	tape.Parent = parent
+	return tape
 end
 
 -- A box of text that is as tall as its words. The text reads color and bold tags, so run anything a player wrote

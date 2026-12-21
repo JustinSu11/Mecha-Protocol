@@ -7,7 +7,7 @@ local BuildEdit = require(Shared:WaitForChild("BuildEdit"))
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local ColorLocks = require(Shared:WaitForChild("ColorLocks"))
 local Paint = require(Shared:WaitForChild("Paint"))
-local Ui = require(script.Parent:WaitForChild("Ui"))
+local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local BuilderPaint = {}
 
@@ -108,10 +108,10 @@ function BuilderPaint.new(
 
 	local function redraw()
 		for at, item in channelButtons do
-			Ui.tint(item, if at == channel and not finishing and not copying then "Hot" else "Plain")
+			Ui.tint(item, if at == channel and not finishing and not copying then "Picked" else "Plain")
 		end
 		for at, item in finishButtons do
-			Ui.tint(item, if at == finishing then "Hot" else "Plain")
+			Ui.tint(item, if at == finishing then "Picked" else "Plain")
 		end
 		for at, item in colorButtons do
 			local stroke = item:FindFirstChildOfClass("UIStroke")
@@ -122,7 +122,7 @@ function BuilderPaint.new(
 			end
 		end
 		colorName.Text = if finishing or copying then "" else nameOf(color)
-		Ui.tint(copyButton, if copying then "Hot" else "Plain")
+		Ui.tint(copyButton, if copying then "Picked" else "Plain")
 		copyButton.Text = if not copying
 			then "COPY A PART'S COLORS"
 			elseif brush then "NOW PAINT PARTS WITH THEM"
