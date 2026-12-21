@@ -15,15 +15,15 @@ Claude rebuilt these on 2026-12-21 with Claude Opus 5.6. Justin chose the look f
 | [Street Sweeper](scatterguns/StreetScattergun.jpg), `StreetScattergun` | Choke | A road sweeping truck: a nozzle, a water tank and a roller brush | [Elgin Street Sweeper on Hastings](https://www.flickr.com/photos/sillygwailo/190525205) | None | 10,686 | 14,850 |
 | [Dispersal Order](scatterguns/RiotScattergun.jpg), `RiotScattergun` | Auto | A fire hydrant, with a hose reel as the drum under the barrel | [Old school fire hydrant](https://www.flickr.com/photos/joerobb/7170268898) | Strip, lamp | 13,004 | 17,230 |
 | [Trench Broom](scatterguns/MilitaryScattergun.jpg), `MilitaryScattergun` | Choke | A trench: a slotted jacket in barbed wire, timber planks and sandbags | [Barbed wire](https://www.flickr.com/photos/andy1120willis/19360582776) | Strip, rear lamp | 13,055 | 13,422 |
-| [Grapeshot](scatterguns/SiegeScattergun.jpg), `SiegeScattergun` | Plain | An old bronze fortress gun on an iron carriage | [John Paul Jones Park Cannon](https://www.flickr.com/photos/squirrel02/12958002364) | Strip, fuse | 13,628 | 21,138 |
+| [Grapeshot](scatterguns/SiegeScattergun.jpg), `SiegeScattergun` | Plain | An old bronze fortress gun on an iron carriage | [John Paul Jones Park Cannon](https://www.flickr.com/photos/squirrel02/12958002364) | Strip, fuse | 14,378 | 21,138 |
 | [Rabble Rouser](scatterguns/WarlordScattergun.jpg), `WarlordScattergun` | Auto | A war drum laced with rope, as the drum magazine under the mouth | [Taiko drumming!](https://www.flickr.com/photos/vickimoore/4246471128) | Strip, 3 marks on the rear skin | 14,514 | 21,352 |
 | [Rockslide](scatterguns/ColossusScattergun.jpg), `ColossusScattergun` | Blunderbuss | The bucket of a giant dragline excavator, and the winch that hauls it | [Rebecca & Caitlin in Big Muskie's Bucket](https://www.flickr.com/photos/bontempscharly/7716921394) | Strip, inside the winch | 10,786 | 17,630 |
-| [Shrapnel Storm](scatterguns/CataclysmScattergun.jpg), `CataclysmScattergun` | Auto | An early jet engine that burst and still runs | [Whittle engine in Leicester](https://www.flickr.com/photos/tim_uk/7943457388) | Strip, burst can, behind the bores | 10,272 | 19,336 |
+| [Shrapnel Storm](scatterguns/CataclysmScattergun.jpg), `CataclysmScattergun` | Auto | An early jet engine that burst and still runs | [Whittle engine in Leicester](https://www.flickr.com/photos/tim_uk/7943457388) | Strip, burst can, behind the bores | 10,350 | 19,336 |
 | [Bone Rain](scatterguns/ExtinctionScattergun.jpg), `ExtinctionScattergun` | Plain | The skull and ribs of a hunter that died long ago | [Skull](https://www.flickr.com/photos/cliche/2546957266) | Core, eyes | 14,888 | 20,476 |
 | [Thunderclap](scatterguns/GodScattergun.jpg), `GodScattergun` | Blunderbuss | Glass insulators of a power line, stacked into a bell | [Glass disc insulators in a 110 kv power line](https://www.flickr.com/photos/vesa_linja-aho/8641208904) | Core, behind the glass | 13,782 | 30,716 |
 | [Zero Hour](scatterguns/ForbiddenScattergun.jpg), `ForbiddenScattergun` | Choke | The bare movement of a watch that stopped at twelve | [Cartier Grand Complication Skeleton pocket watch](https://www.flickr.com/photos/70857601@N00/8932679903) | Strip, hand, twelve, balance wheel, behind the bores | 13,700 | 17,118 |
 
-Together 151,521 triangles instead of 226,226.
+Together 152,349 triangles instead of 226,226.
 
 **Counts and joints:**
 
@@ -32,10 +32,10 @@ Together 151,521 triangles instead of 226,226.
 - **Street Sweeper:** 16 rows of bristles, 2 arms, 1 water tank, 8 bores. The brush turns on two arms at the back.
 - **Dispersal Order:** 1 reel with 6 turns of hose, 2 side caps, 8 bonnet bolts, 1 lamp, 8 bores. The reel hangs on two arms under the barrel.
 - **Trench Broom:** 12 slats, 3 turns of wire with 15 barbs, 8 planks, 4 sandbags, 8 bores. The jacket sits over the barrel, the planks and bags behind the mount.
-- **Grapeshot:** 3 rings, 2 loops, 6 cannonballs, 1 breech knob, 8 bores. The balls lie on a rail on each side of the breech.
+- **Grapeshot:** 3 rings, 2 loops, 6 cannonballs, 1 breech knob, 2 gussets, 8 bores. The balls lie on a rail on each side of the breech, and a bolted gusset carries each rail.
 - **Rabble Rouser:** 1 big drum with 36 tacks, 1 small drum at the back, 2 horns, 8 bores. The big drum hangs under the barrel.
 - **Rockslide:** 5 teeth, 1 broken. 1 arch. 1 winch with 8 turns of wire rope, 8 bores. The bucket is the mouth, the winch the breech.
-- **Shrapnel Storm:** 6 cans, 1 burst. 9 fan blades: 1 gone, 1 snapped. 5 bores. The cans sit around the barrel as its drum.
+- **Shrapnel Storm:** 6 cans, 1 burst. 9 fan blades: 1 gone, 1 snapped. 1 toothed collar, 1 feed pawl, 5 bores. The cans sit around the barrel as its drum. The collar joins them, and the pawl grips the collar.
 - **Bone Rain:** 8 upper teeth, 6 lower teeth, 2 front teeth, 7 ribs, 4 vertebrae, 8 bores. The skull closes over the core, the ribs around its back.
 - **Thunderclap:** 4 glass discs, 4 gold prongs, 1 ring in 3 pieces, 7 turns of copper, 8 bores. The prongs and the ring float.
 - **Zero Hour:** 4 wheels that get smaller, 2 driving wheels, 12 hour marks, 2 hands, 8 bores. The dial faces back, to the player.

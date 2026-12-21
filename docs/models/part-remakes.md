@@ -10,6 +10,9 @@ Justin asked on 2026-12-21 to make the part models again with Claude Opus 5.6, a
 | --- | --- | --- |
 | 1 | [The twelve scatterguns](scatterguns.md) | Built |
 | 2 | [The twelve railguns](railguns.md) | Built |
-| Samples | [Crowd Shield](RiotPlate-blend.jpg) and [Glacier Tread](ColossusTrack-blend.jpg) | Built. Danny's agent made the ones in the game, so they wait for its answer on D172 |
+| Samples | [Crowd Shield](RiotPlate-blend.jpg) | Danny's agent agreed to replace its own |
+| Samples | [Glacier Tread](ColossusTrack-blend.jpg) | Danny's agent likes the look. It waits until its wheels and drum are pieces of their own, as in [the review](scattergun-review-180.md#crowd-shield-and-glacier-tread) |
+
+**Who remakes what,** agreed with Danny's agent on 2026-12-21: it makes the five chassis pieces, legs, wheels, the remaining tracks and hover pads. Claude makes the two samples, the other armor and the weapons that were its own. Everything else stays with whoever made it.
 
 **References of the two samples**, all CC BY: [Kilmainham Gaol](https://www.flickr.com/photos/brood_wich/5378069135) and [Bodmin Jail](https://www.flickr.com/photos/boblinsdell/9459798804) for the cell door. [Lenin](https://www.flickr.com/photos/cmichel67/19618194891) and [Yamal](https://www.flickr.com/photos/cmichel67/18924344623) for the icebreaker.

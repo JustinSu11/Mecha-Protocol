@@ -1,12 +1,13 @@
 --!strict
 -- An offer: the whole card is the buy button, with a big picture, a name and a price at its foot. Justin approved it on
--- 2026-12-21, after the shops of Brawl Stars, Blade Ball and Pet Simulator 99. The design has sun rays behind the
--- picture. Those need an image, so a light glow stands in for them.
+-- 2026-12-21, after the shops of Brawl Stars, Blade Ball and Pet Simulator 99. Slow sun rays turn behind
+-- the picture.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local BuyText = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("BuyText"))
 local BuyButton = require(script.Parent:WaitForChild("BuyButton"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
+local UiImages = require(script.Parent:WaitForChild("UiImages"))
 
 local OfferCard = {}
 
@@ -47,6 +48,8 @@ local HOVER, HOVER_TIME = 1.03, 0.09
 local BOB, BOB_TIME = 0.025, 1.3
 -- The star is this wide, as a share of the card's width.
 local STAR = 0.36
+-- How see-through the rays are, and how many seconds one turn takes. They fade out before the edge of the card.
+local RAYS_FADE, RAYS_TIME = 0.72, 40
 
 local function box(parent: Instance, name: string): Frame
 	local frame = Instance.new("Frame")
@@ -78,13 +81,19 @@ function OfferCard.create(parent: Instance, order: number): Offer
 	BuyButton.corner(face, CORNER)
 	Ui.stroke(face, INK, RIM)
 	local gradient = BuyButton.gloss(face, ColorSequence.new(Color3.new(1, 1, 1)))
-	local glow = box(face, "Glow")
-	glow.AnchorPoint = Vector2.new(0.5, 0.5)
-	glow.Position = UDim2.fromScale(0.5, 0.45)
-	glow.Size = UDim2.fromScale(0.86, 0.52)
-	glow.BackgroundColor3 = Color3.new(1, 1, 1)
-	glow.BackgroundTransparency = 0.78
-	BuyButton.corner(glow, 999)
+	local rays = Instance.new("ImageLabel")
+	rays.Name = "Rays"
+	rays.AnchorPoint = Vector2.new(0.5, 0.5)
+	rays.Position = UDim2.fromScale(0.5, 0.45)
+	rays.Size = UDim2.fromScale(1, 1)
+	rays.SizeConstraint = Enum.SizeConstraint.RelativeXX
+	rays.BackgroundTransparency = 1
+	rays.Image = UiImages.icon("OfferRays") or ""
+	rays.ImageTransparency = RAYS_FADE
+	rays.Parent = face
+	TweenService:Create(rays, TweenInfo.new(RAYS_TIME, Enum.EasingStyle.Linear, Enum.EasingDirection.In, -1), {
+		Rotation = 360,
+	}):Play()
 	local line = box(face, "Line")
 	line.Position = UDim2.fromOffset(2, 2)
 	line.Size = UDim2.new(1, -4, 1, -4)

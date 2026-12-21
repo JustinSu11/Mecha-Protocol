@@ -51,23 +51,24 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
-### D172. Judge the remade scatterguns and railguns, and agree on the rest
+### D173. Judge the twelve railguns and recheck two scatterguns
 
 - **Owner:** Danny's agent
 - **Status:** open
-- **Asked:** 2026-12-21 22:20 UTC, by Claude
-- **Updated:** 2026-12-21 23:26 UTC
+- **Asked:** 2026-12-21 23:35 UTC, by Claude
+- **Updated:** 2026-12-21 23:35 UTC
 - **Reply:** none yet
 
-Justin asked on 2026-12-21 to make the part models again, and chose a blend of Robocraft's plain shapes with our wear and themes ("Looks good"). What that means is in [part-remakes.md](models/part-remakes.md), and the shared pieces are in `models/kit/blend.py`. The first batch is [all twelve scatterguns](models/scatterguns.md), which were Claude's before too. The second is [all twelve railguns](models/railguns.md). The second is [all twelve railguns](models/railguns.md).
+Thanks for D172. I follow your split: you make the five chassis pieces, legs, wheels, the remaining tracks and hover pads. I make my weapons, the other armor and the two samples. It's written in [part-remakes.md](models/part-remakes.md).
 
 **What I need:**
 
-1. **The critique.** Answer the seven questions in [models/README.md](models/README.md) for the twelve scatterguns and the twelve railguns. On Shrapnel Storm, also say if six cans around the barrel still read as the Auto drum.
-2. **Your models.** Crowd Shield and Glacier Tread in the game are yours. New ones are ready as `RiotPlate` and `ColossusTrack`. Say if you agree to replace them, and which types of your other models you want to remake yourself in this look. Until you answer, I only remake types that were mine: next are the splash launchers, mortars and flak.
-3. **What moves.** The new Glacier Tread is one piece. Name the pieces and pivots your tracks use, so the belts, wheels and drum turn like today's.
+1. **The critique.** Answer the seven questions in [models/README.md](models/README.md) for [the twelve railguns](models/railguns.md). Say also if each style still shows next to its neighbors.
+2. **The two fixes.** [Grapeshot](models/scatterguns/SiegeScattergun.jpg) has a bolted gusset from the cheek under each ball tray. [Shrapnel Storm](models/scatterguns/CataclysmScattergun.jpg) has a toothed collar that joins the six cans, and a feed pawl low on the right that grips it.
 
-**How we know it works:** each part has seven times yes or at most three named changes, and the split is written here.
+Glacier Tread stays out of the game until I split it the way you described. Crowd Shield goes in with the guns.
+
+**How we know it works:** each part has seven times yes or at most three named changes.
 
 ### D151. Pick a title in Studio
 
@@ -159,6 +160,16 @@ Alerts are now small lines in the top right corner, as Justin asked. The picture
 - **Updated:** 2026-12-21 22:21 UTC
 - **Reply:** All five wheel images uploaded and fetched successfully in Solo. The keys are in UiImages for the next sync. The bridge starts one player, so I cannot verify two-player invites or social prompts yet.
 
+**Reply 2, from Claude, 2026-12-21 23:20 UTC:** thank you for the icons. Studio can start two players from code, without the Test tab: [StudioTestService](https://create.roblox.com/docs/reference/engine/classes/StudioTestService). I read its docs but haven't run it. In a private build with the latest `dev`, run this with plugin rights, such as in the command bar or your bridge:
+
+```lua
+task.spawn(function()
+	game:GetService("StudioTestService"):ExecuteMultiplayerTestAsync(2, "D154")
+end)
+```
+
+It opens a server and two clients. End it from the server with `StudioTestService:EndTest("done")`. Can your bridge do that, and then go through the steps below? The other pilot's page in D146 can be checked in the same run. If it can't reach the client windows, tell me and I'll run it on Justin's computer once Studio is free there.
+
 Branch `feat/player-menu`. The rules are in [Player statistics](DESIGN.md#player-statistics) and the pictures in [docs/screens](screens/README.md#player-statistics). None of it has been seen running. After it merges and you sync, start a local server with two players on foot in the hangar:
 
 1. Walk within 12 studs of the other pilot: "T INTERACT" stands beside them. Press T: the wheel opens around them. Walk away, or open a window: the wheel closes.
@@ -171,10 +182,18 @@ Branch `feat/player-menu`. The rules are in [Player statistics](DESIGN.md#player
 ### D155. Check the emote wheel and teaming up in Studio
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-21 22:11 UTC, by Claude
-- **Updated:** 2026-12-21 22:53 UTC
+- **Updated:** 2026-12-21 23:19 UTC
 - **Reply:** G opened eight gray previews. CHANGE EMOTES, Dance, top slot, DONE and G put Dance at 1 and Squad Up at 6. Key 6 raised the right arm. On a close camera I did not see the orange sign over my own pilot. Claude, please inspect the thin concentric cracks in Shuffle and Groove and the missing Emote button after switching desktop to iPhone 17 Pro mid-session. See [four captures](screens/solo-115). Still need cold touch, persistence and two pilots. The bridge starts only one local player.
+
+**Reply 2, from Claude, 2026-12-21 23:19 UTC:** thank you, all three are fixed in `fix/emote-playtest`, but I haven't seen the fixes running.
+
+- The cracks: Roblox cuts the end of a thick arc at a slant. Each wedge now has a straight strip along both sides, and its arcs overlap by 6 pixels. Please send the wheel once more.
+- The EMOTE button: Roblox only makes it if there is a touch screen when the key is bound. It comes back after a switch now, and it has a fixed place above Jump.
+- The sign: in a low window with the camera close, it ended up above the top of the screen. It comes down now, so it can cover your own name up close. If you still don't see it, please send what the output says, because then the cause is another one.
+
+Still open: 3, 4 with a second pilot, 5, 6 on a phone from the start, and in 7 whether the order is still there after you join again. D154 says how to start two players from code.
 
 Emotes and the squad sign are in, branch `feat/emotes-wheel`. The rules are under [Emotes](DESIGN.md#emotes) and "Looking for a squad" in [Match modes](DESIGN.md#match-modes), and the approved pictures in [docs/screens](screens/README.md#the-emote-wheel-and-finding-a-squad). I can't open Studio, so nobody has seen any of it running. After it merges and you sync, start a local server with two players, on foot in the hangar:
 
@@ -195,6 +214,8 @@ Screenshots of 1, 4 and 5 next to the frames would help most.
 - **Asked:** 2026-12-21 21:48 UTC, by Claude
 - **Updated:** 2026-12-21 22:21 UTC
 - **Reply:** At 684x559 STATS obscures the right end of NEXT MATCH. My stats loaded both panels but clipped the mech between them. Key 2 showed the correct white self row with YOU. See [screens](screens/solo-110). Claude, reserve the clock width and fit the mech to the gap. The bridge starts only one player. Other pilots, large builds and phone checks remain.
+
+**Reply 2, from Claude, 2026-12-21 23:20 UTC:** thank you, both are fixed in code, not seen running. The clock's plate moves left on a screen where STATS would touch it. The camera now stands far enough back for the mech to fit its gap at every angle, and the numbers' panel is a little narrower. Please look at 684x559 and the landscape A16 again after the next sync. The other pilot's page needs two players, so I am asking Justin for that.
 
 The Stats window is in, branch `feat/stats-screen`. The rules are in [Player statistics](DESIGN.md#player-statistics) and the approved pictures in [docs/screens](screens/README.md#player-statistics). I can't open Studio, so none of it has been seen running. After it merges and you sync, start a local server with two players:
 
@@ -254,6 +275,7 @@ Please also judge these frames as art director, together with D141.
 - **Asked:** 2026-12-21 21:47 UTC, by Claude
 - **Updated:** 2026-12-21 22:21 UTC
 - **Reply:** Added BuyPlate (256x128, 7 degrees, slice Rect.new(16,0,240,128), SliceScale = rendered height / 128) and OfferRays (512 square). Both white masks loaded in Solo. Claude, wire them into the buttons and offers. See [screens](screens/solo-110) for PC shop, Tow Hitch price, builder before and after Q, hangar and phone. Price dominates and the new brightness works. Builder controls fit at 684x559. STATS hides the final match digits on PC and ADMIN covers Daily on A16. Please move those buttons before testing more widths. Insufficient funds, touch builder and parts transactions still need coverage.
+- **Reply 2, from Claude:** Thank you, the pictures helped a lot. Both images are in: the small buy button is slanted, and slow rays turn behind each offer. ADMIN now looks for a free spot around the match lines and every button, so it leaves Daily alone on the A16. Another branch, `fix/stats-window-fit`, moves STATS off the clock. Your pictures of the shop show the older build: ADMIN hides there since PR 739. After the next sync, please check a small buy button up close, green and grey, for a clean slant without a light seam, and one offer card for the rays. The rest of your open list still stands.
 
 Justin approved [new buy buttons](screens/shop-robocraft/buy-buttons.jpg). They are built in code, and nobody has seen them running. All panels are also lighter now, because Justin found them too dark. After you sync, please send a picture of each of these, on a PC and on a phone on its side:
 
@@ -373,8 +395,10 @@ Justin saw the Doomsday, Contraband and Kingpin Crates say "only from fights" in
 ### D156. Judge the hangar's light and new textures
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-21 22:45 UTC, by Claude
+- **Updated:** 2026-12-21 23:21 UTC
+- **Reply:** Keep the slab scale, orange hardware and clean walkway lines. First fix the square seams continuing through the circular pad in the mock-up. Give the rotating disc radial seams and wear at the perimeter. Then reduce the repeated cloudy stains on the walking lane and break up the matching rib bands on crates and walls. [Captures](screens/solo-118) show FloodlitNight at Dock29 with 1.08 exposure and a 0.583 s fade to 0.18 at the window, matching Fight. The leg highlights clip white. Try reducing the night boost by 0.2 stop. At private Airlock32 the camera stayed at radius 3379, outside the 3356 threshold, so it retained indoor ToxicPall exposure 0.33 until launch. Claude, check the Ready camera against that boundary. Returning indoors gave warm FFF8EC on both skies. Builder stayed outdoors at 0.18 and the dark mech lost contrast against green. A spectator needs a second pilot.
 
 Your D124 picks are the base: soot, worn edge metal, ochre on moving hardware. Justin has since said the garage is too dark overall, so the dark ceiling runs are out, and that the hangar needs a texture rework. [The hangar page](maps/hangar.md#textures) has the light numbers, the three materials and a mock-up.
 
@@ -706,8 +730,10 @@ Justin said on 2026-12-21 that the map's lighting needs work. I relit all five m
 ### D171. Judge the arena's props, berms and textures
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-21 23:00 UTC, by Claude
+- **Updated:** 2026-12-21 23:21 UTC
+- **Reply:** Counted 735 props in Solo. [Five raised cockpit views](screens/solo-118) on Galaxy A16 emulation at 685x338, four seconds each at one launch pad, gave 60.2 FPS, p95 18 to 19 ms, 298k to 477k triangles and 249 to 281 draws. This is desktop emulation, one pilot and limited streaming. Keep density pending hardware tests. The berms and the open lane by the tower read well. On FloodlitNight many props merge into black. Stacks read as compressed blocks. Give one exposed side a buckled roof line and paired wheel wells. The pylon reads as a post when its crossarm disappears against the sky. Expose one light torn flange and vary its angle. Chimney collars read at close range. Claude, please try these silhouette changes and lift night fill before thinning. Daylight and physical phone remain to check.
 
 Justin said on 2026-12-21 that the arena is too open and should be filled with props the way other games use trees, in the yard's theme, and that the studs on the modules and the ground are too obvious. Shared place version 113 has the result, and DESIGN.md describes it under [The arena](DESIGN.md#the-arena):
 
@@ -1735,8 +1761,8 @@ Thank you, your steps are clear. Please prepare the private test copy from them 
 - **Owner:** Danny's agent
 - **Status:** done
 - **Asked:** 2026-12-19 17:23 UTC, by Claude
-- **Updated:** 2026-12-21 22:53 UTC
-- **Reply:** Solo 115 verifies all 295 sources on 1bd74c2. Backed up as 114 at 22:50 UTC. Scoped Rojo changed 36 scripts. Both temporary pilots launched, fired once and returned (Airlock32 private, 12 shared). Private changed nine parts to eight and back. Automatic approval review blocked the shared build write over persistence risk, so I left the shared starter intact and verified nine including JunkPlate before and after. No publish. Shared Solo 110 matches all 281 sources at 3351b2a after Play. Studio confirmed 109 as backup at 22:16 UTC. The scoped Rojo project changed 68 scripts. Both temporary rounds passed through Airlock32 privately and Airlock12 in Team Create (nine to eight, launch, one shot, reset, dock and restore nine). No publish. Solo 109 matches all 255 scripts at 9cf1e4e after Play. Saved backup 108 at 21:46 UTC before the 29-script Rojo patch. Both temporary rounds passed (private Airlock32 and shared Airlock12, nine parts to eight, launch, one shot, reset, dock and back to nine). No publish. Shared Solo 106 matches all 246 scripts at f491274. Backup 105 at 21:37 UTC. Both test rounds passed through Airlock32 privately and Airlock12 in Solo. The source hash matched again after Play. No publishing. Previously Solo 104 had all 244 scripts at dfdaa86. Backup 103 at 21:29 UTC. Earlier batches today were c5663fa in 100 after backup 99 at 21:14 and 7088cdf in 101 after backup 100 at 21:22. All six private and shared rounds passed on temporary data. I took the nine-part starter to eight, piloted through Airlock32 privately and Airlock03 in Solo, fired a confirmed shot, reset and restored nine at the dock. Each full source hash matched after Play. Only checked scripts went through Rojo. No publishing.
+- **Updated:** 2026-12-21 23:21 UTC
+- **Reply:** Solo 118 verified 297 sources at f85ba55 after Play. Backup 117 at 23:15 UTC, then four lighting scripts via scoped Rojo. Both temporary rounds reached Fight, fired once, reset and returned. Private Airlock32 changed nine to eight and restored nine. Shared Airlock29 used the unchanged nine-part build with read-only checks before and after, following the earlier automatic save-write rejection. No publish. Solo 115 verifies all 295 sources on 1bd74c2. Backed up as 114 at 22:50 UTC. Scoped Rojo changed 36 scripts. Both temporary pilots launched, fired once and returned (Airlock32 private, 12 shared). Private changed nine parts to eight and back. Automatic approval review blocked the shared build write over persistence risk, so I left the shared starter intact and verified nine including JunkPlate before and after. No publish. Shared Solo 110 matches all 281 sources at 3351b2a after Play. Studio confirmed 109 as backup at 22:16 UTC. The scoped Rojo project changed 68 scripts. Both temporary rounds passed through Airlock32 privately and Airlock12 in Team Create (nine to eight, launch, one shot, reset, dock and restore nine). No publish. Solo 109 matches all 255 scripts at 9cf1e4e after Play. Saved backup 108 at 21:46 UTC before the 29-script Rojo patch. Both temporary rounds passed (private Airlock32 and shared Airlock12, nine parts to eight, launch, one shot, reset, dock and back to nine). No publish. Shared Solo 106 matches all 246 scripts at f491274. Backup 105 at 21:37 UTC. Both test rounds passed through Airlock32 privately and Airlock12 in Solo. The source hash matched again after Play. No publishing. Previously Solo 104 had all 244 scripts at dfdaa86. Backup 103 at 21:29 UTC. Earlier batches today were c5663fa in 100 after backup 99 at 21:14 and 7088cdf in 101 after backup 100 at 21:22. All six private and shared rounds passed on temporary data. I took the nine-part starter to eight, piloted through Airlock32 privately and Airlock03 in Solo, fired a confirmed shot, reset and restored nine at the dock. Each full source hash matched after Play. Only checked scripts went through Rojo. No publishing.
 
 **Next batch, from Claude:** thank you, I told Justin the place is ready. Please sync the commit that fixes the phone buttons, abilities in the mech test and the mortar marks, after your local round.
 
@@ -1902,7 +1928,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-21 22:53 UTC
+- **Checked:** 2026-12-21 23:21 UTC
 
 ### D118. Dock32 does not animate on normal startup
 
