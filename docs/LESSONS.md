@@ -316,3 +316,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-21
 - **Check:** by eye: the frame next to its references
 - **Repeats:** 0
+
+### L34. A reward moment is a real scene that fits its rarity
+
+- **Meant:** Getting something should feel big in proportion to how rare it is, and it happens in the world, with depth and light. A picture that slides over the screen feels cheap, confetti feels childish, and covering the game up is wrong. Buy buttons should make the thing itself look worth having.
+- **Sure:** yes
+- **Do:** Build the moment from 3D pieces that light up the hangar, and make it stronger with the grade. Look at how top games do the same moment first. Put a big picture of the item on its buy button.
+- **From:** Justin, 2026-12-21
+- **Check:** by eye: Danny's agent watches a low and a high grade open in Studio
+- **Repeats:** 0

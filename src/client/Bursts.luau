@@ -269,18 +269,12 @@ end
 -- kind of layer shows.
 export type Places = { to: Vector3?, floor: CFrame?, dome: number?, only: Vfx.Kind? }
 
--- Plays the effect `name` at `at`, which looks away from the surface it sits on, or the way it flies. Returns whether
--- it played.
-function Bursts.play(name: string, at: CFrame, scale: number, places: Places?): boolean
-	local effect = Vfx.effects[name]
-	local isSeen, isLight = seenFrom(at.Position)
-	local count = playing[name] or 0
-	if not effect or not isSeen or (effect.often and count >= MOST) then
-		return false
-	end
-	playing[name] = count + 1
+-- Plays an effect that isn't in `Vfx.effects`, such as one in the color of a grade. `at` looks away from the surface it
+-- sits on, or the way it flies.
+function Bursts.show(effect: Vfx.Effect, at: CFrame, scale: number, places: Places?)
+	local _, isLight = seenFrom(at.Position)
 	local spot = Instance.new("Attachment")
-	spot.Name = name
+	spot.Name = "Burst"
 	spot.CFrame = at
 	spot.Parent = workspace.Terrain
 	for _, layer in effect.layers do
@@ -309,6 +303,19 @@ function Bursts.play(name: string, at: CFrame, scale: number, places: Places?): 
 	end
 	task.delay(Vfx.length(effect), function()
 		spot:Destroy()
+	end)
+end
+
+-- Plays the effect `name`. Returns whether it played.
+function Bursts.play(name: string, at: CFrame, scale: number, places: Places?): boolean
+	local effect = Vfx.effects[name]
+	local count = playing[name] or 0
+	if not effect or not seenFrom(at.Position) or (effect.often and count >= MOST) then
+		return false
+	end
+	playing[name] = count + 1
+	Bursts.show(effect, at, scale, places)
+	task.delay(Vfx.length(effect), function()
 		playing[name] -= 1
 	end)
 	return true
