@@ -70,23 +70,3 @@ def wheel(p, x, wide, y, z, r, rim="Hardware", disk="Primary", bolts=8, gap=0.9)
         for i in range(bolts):
             t = math.tau * i / bolts
             p.rivet(face, math.cos(t) * r * 0.52, math.sin(t) * r * 0.52, 0, 0.15, plain=True)
-
-
-def sprocket(p, x, wide, y, z, r, teeth, channel="Primary", hub="Accent"):
-    """The drive wheel: two toothed rings on a ribbed drum."""
-    for s in (1, -1):
-        face = frame((x + s * wide * 0.3, y, z), (0, s, 0), (0, 0, 1))
-        a, b = Vector((x + s * wide * 0.28, y, z)), Vector((x + s * wide * 0.46, y, z))
-        p.turned(channel, a, b, [(0, r * 0.9), (0.2, r * 0.94), (0.8, r * 0.94), (1, r * 0.88), (1, r * 0.76), (0.7, r * 0.72), (0.7, 0.05)], 36)
-        for i in range(teeth):
-            t = face @ Matrix.Rotation(math.tau * i / teeth, 4, "Z")
-            w = r * math.pi / teeth
-            p.slab(channel, t, [(r * 0.86, -w * 0.62), (r * 1.06, -w * 0.3), (r * 1.06, w * 0.3), (r * 0.86, w * 0.62)], wide * 0.11, 0.06)
-        for i in range(6):
-            t = face @ Matrix.Rotation(math.tau * i / 6, 4, "Z") @ Matrix.Translation((0, 0, wide * 0.1))
-            p.slab(channel, t, [(r * 0.24, -r * 0.13), (r * 0.8, -r * 0.09), (r * 0.8, r * 0.09), (r * 0.24, r * 0.13)], 0.35, 0.08)
-            if s * x > 0:
-                p.bolt(t, r * 0.6, 0, 0.35, 0.16)
-        out = Vector((x + s * (wide / 2 + 0.05), y, z))
-        p.turned(hub, a, out, [(0, r * 0.36), (0.6, r * 0.36), (0.68, r * 0.3), (0.9, r * 0.3), (1, r * 0.2)], 24)
-    p.turned("Hardware", (x - wide * 0.3, y, z), (x + wide * 0.3, y, z), [(0, r * 0.62), (0.4, r * 0.62), (0.42, r * 0.7), (0.58, r * 0.7), (0.6, r * 0.62), (1, r * 0.62)], 20)

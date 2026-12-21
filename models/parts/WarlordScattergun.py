@@ -1,55 +1,71 @@
-"""Rabble Rouser: the Warlord scattergun. An auto with a drum, and a war megaphone for a muzzle: its grille glows yellow."""
+"""Rabble Rouser: the Warlord scattergun. A great war drum laced with purple rope is the drum magazine under a wide mouth."""
 
 import math
 
+from mathutils import Vector
+
+from kit.blend import core, scars, shells, side_mount, slots, spot, turn
 from kit.kit import Part, box
-from kit.scattergun import drum, pivot, round_bores, spine
-from kit.weapon import bottom, breech_cap, collar, cross, flank, flank_slab, front, top, tube
+from kit.scattergun import bores
+from kit.weapon import collar, top, tube
 
 GRADE = "Warlord"
-GLOW = "#ffd21f"
+GLOW = "#c27bff"
+#         oxblood lacquer, drum skin, brass, black, purple rope
+COLORS = ("#5e221c", "#cfc09a", "#a5803f", "#1a181b", "#5f2f73")
+
+
+def drum(p, y0, y1, z, r):
+    """A barrel-shaped drum with a skin and a row of tacks at both ends, and rope laced from end to end."""
+    long = y1 - y0
+    fat = lambda t: r * (0.88 + 0.12 * math.sin(math.pi * t))
+    p.turned("Primary", (0, y0, z), (0, y1, z), [(t / 8, fat(t / 8)) for t in range(9)], 32)
+    for a, b in ((y0 + 0.9, y0 - 0.25), (y1 - 0.9, y1 + 0.25)):
+        p.turned("Secondary", (0, a, z), (0, b, z), [(0, r * 0.93), (0.1, r * 0.97), (0.8, r * 0.95), (0.95, r * 0.9), (1, r * 0.8)], 32)
+        for i in range(18):
+            c = spot(turn(i, 18), r * 0.96, a + (b - a) * 0.35, z)
+            p.turned("Hardware", c, c + (c - Vector((0, c.y, z))).normalized() * 0.16, [(0, 0.17), (1, 0.1)], 6)
+    n = 9
+    for i in range(n):
+        ends = turn(i, n), turn(i + 0.5, n), turn(i + 1, n)
+        for a, b, ya, yb in ((ends[0], ends[1], y0 + 0.9, y1 - 0.9), (ends[1], ends[2], y1 - 0.9, y0 + 0.9)):
+            points = [spot(a + (b - a) * k / 4, fat(((ya + (yb - ya) * k / 4) - y0) / long) + 0.1, ya + (yb - ya) * k / 4, z) for k in range(5)]
+            p.horn("Detail", points, [0.17] * 3, 6)
+    p.turned("Detail", (0, (y0 + y1) / 2 - 0.3, z), (0, (y0 + y1) / 2 + 0.3, z), [(0, r), (0.2, r + 0.2), (0.8, r + 0.2), (1, r)], 32)
 
 
 def build():
-    p = Part("WarlordScattergun", (12, 24, 10), seed=151)
-    z = 1.35
-    spine(p, [(-9.6, -2.4), (-4.0, -3.2), (3.4, -3.2), (3.4, 3.2), (-6.8, 3.2), (-9.6, 2.0)])
-    p_left = [(-4.4, -2.6), (-2.6, -4.6), (3.4, -4.6), (5.2, -1.4), (5.2, 1.4), (3.4, 4.6), (-2.6, 4.6), (-4.4, 2.6)]
-    pivot(p, p_left, [(-a, b) for a, b in reversed(p_left)], chips=(1, 1))
-    p.armor("Primary", top(3.0), [(-3.2, -4.4), (3.2, -4.4), (3.2, 1.2), (1.2, 3.8), (-1.2, 3.8), (-3.2, 1.2)], 1.1, layer="Primary")
-    p.armor("Primary", bottom(-3.0), box(-3.2, -4.2, 3.2, 2.0, 1.0), 1.1)
-
-    # The megaphone. It is wide and flat, so that the drum shows under it.
-    tube(p, "Primary", [(3.0, 2.2, 2.2), (6.8, 2.2, 2.2), (8.4, 2.9, 2.35), (10.4, 4.3, 2.7), (11.6, 5.15, 2.95), (12, 5.05, 2.85), (12, 4.75, 2.5), (9.4, 3.2, 2.1), (7.6, 1.95, 1.95)], z, sides=40)
-    round_bores(p, 8.0, 1.9, z)
-    collar(p, "Accent", 11.0, 11.8, 4.9, 2.85, 0.3, z=z, sides=40)
-    collar(p, "Accent", 7.3, 8.1, 2.5, 2.25, 0.4, z=z, sides=40)
-    # The grille: light under bars that follow the flare.
-    tube(p, "Glow", [(8.3, 2.75, 2.25), (8.3, 2.98, 2.42), (9.4, 3.78, 2.63), (11.0, 4.9, 2.92), (11.0, 4.6, 2.7), (9.4, 3.4, 2.4)], z, 40, caps=False)
-    for i in range(24):
-        a = math.pi * 2 * i / 24
-        path = [(math.cos(a) * r, y, math.sin(a) * h + z) for y, r, h in ((8.1, 2.95, 2.45), (9.4, 3.88, 2.72), (11.1, 5.0, 2.98))]
-        p.horn("Hardware", path, [0.13, 0.15, 0.15], 8)
-
-    # Five blades stand on the collar like a crown. The middle one is the tallest.
-    for i, tall in enumerate((0.8, 1.2, 1.5, 1.2, 0.8)):
-        a = math.pi / 2 + (i - 2) * 0.42
-        c, s = math.cos(a), math.sin(a)
-        p.horn("Accent", [(c * 2.1, 6.7, s * 2.1 + z), (c * 2.9, 6.1, s * 2.75 + z), (c * (2.7 + tall), 4.9, s * (2.1 + tall) + z)], [0.75, 0.6, 0.05], 6, 0.45, (-s, 0, c))
-
-    drum(p, 3.7, 8.0, -2.45, 2.4)
-    p.ring_of_bolts(front(7.75, 0, -2.45), 1.8, 8, 0, 0.22)
-    p.turned("Accent", (0, 7.8, -2.45), (0, 9.0, -2.45), [(0, 1.2), (0.3, 1.2), (0.4, 0.8), (0.7, 0.8), (1, 0.15)], 20)
-    flank_slab(p, "Accent", 2.2, [(4.8, -3.2), (6.9, -3.2), (7.3, -1.6), (6.4, 0.6), (5.0, 0.6)], 0.8)
-
-    # Shoulder plates swept back into horns.
-    sweep = [(-11.0, 1.0), (-9.4, -2.6), (-4.9, -3.2), (-4.9, 3.2), (-9.0, 3.2)]
-    p.slab("Primary", cross(-4.8), box(-3.3, -3.1, 3.3, 3.1, 1.1), 4.9, 0.32, both=True)
-    flank(p, 3.2, sweep, 1.2, layer="Secondary")
-    for x in (-1, 1):
-        p.horn("Accent", [(x * 4.2, -6.6, 1.6), (x * 5.2, -8.4, 2.6), (x * 5.3, -10.4, 3.8), (x * 4.5, -11.7, 4.8)], [0.95, 0.8, 0.5, 0.05], 8)
-        p.turned("Hardware", (x * 4.1, -6.2, 1.35), (x * 4.75, -7.4, 2.0), [(0, 0.8), (0.3, 1.1), (0.7, 1.1), (1, 0.9)], 16)
-        p.hose([(x * 2.6, -5.0, -3.0), (x * 3.0, -2.4, -4.5), (x * 2.6, 2.4, -4.3), (x * 1.8, 4.2, -3.6)], 0.22)
-    p.vent(top(3.1, -7.2), 3.4, 3.0, 5)
-    breech_cap(p, -9.6, 1.9, 2.5, 8, -12)
+    p = Part("WarlordScattergun", (12, 24, 10), seed=149)
+    with p.group("Black core with the light strip"):
+        core(p, -10.0, 4.6)
+    with p.group("Upper and lower shell"):
+        shells(p, [(-9.8, 2.6, 3.4), (-9.2, 3.2, 4.1), (-5.2, 3.2, 4.3), (-4.8, 2.75, 4.3), (2.4, 2.75, 4.3), (3.4, 2.7, 3.7)])
+        slots(p, 4.28, (-2.9, -1.6))
+        for y in (-0.2, 1.2):
+            p.slab("Detail", top(4.28), box(-1.52, y - 0.35, 1.52, y + 0.35, 0.05), 0.16, 0.05)
+        scars(p, top(4.2, -7.2), 1.4, 1.4, 6, "Accent")
+    with p.group("Shared weapon mount"):
+        side_mount(p, "Accent")
+    with p.group("Wide mouth over the drum"):
+        tube(p, "Hardware", [(3.0, 3.2, 1.5, 0.7), (3.6, 3.9, 1.7, 0.8), (9.6, 4.2, 1.7, 0.8), (9.6, 3.6, 1.2, 0.6), (8.8, 3.6, 1.2, 0.6)], z=3.15)
+        collar(p, "Accent", 9.2, 11.6, 3.95, 1.5, 0.34, 0.8, z=3.15)
+        collar(p, "Detail", 6.6, 7.6, 4.05, 1.66, 0.16, 0.8, z=3.15)
+        # Two gilded horns that rise from the sides of the mouth.
+        for s in (-1, 1):
+            p.horn("Accent", [(s * 3.7, 6.0, 2.6), (s * 5.1, 7.6, 2.5), (s * 5.45, 9.4, 3.1), (s * 4.95, 11.4, 4.6)], [0.75, 0.62, 0.42, 0.06], 8)
+    with p.group("Eight bores"):
+        bores(p, 9.2, 3.5, 1.2, z=3.15, channel="Secondary")
+    with p.group("War drum as the magazine"):
+        drum(p, 4.3, 11.3, -1.6, 3.12)
+    with p.group("Smaller drum at the back"):
+        p.turned("Primary", (0, -9.6, 0), (0, -11.4, 0), [(0, 3.3), (0.4, 3.6), (1, 3.3)], 32)
+        p.turned("Secondary", (0, -10.9, 0), (0, -11.8, 0), [(0, 3.4), (0.15, 3.5), (0.8, 3.4), (1, 3.0)], 32)
+        for i in range(16):
+            c = spot(turn(i, 16), 3.4, -11.2)
+            p.turned("Hardware", c, c + spot(turn(i, 16), 0.24, 0), [(0, 0.19), (1, 0.11)], 6)
+        # Three commas on the skin, turning around each other. They glow when it beats.
+        for i in range(3):
+            a = turn(i, 3, 0.4)
+            points = [spot(a, 1.0, -11.8), spot(a + 0.75, 1.55, -11.8), spot(a + 1.45, 1.95, -11.8)]
+            p.bent("Glow", points, [1.1, 0.7, 0.12], 0.24, [spot(a, 1, 0), spot(a + 0.5, 1, 0), spot(a + 1.0, 1, 0)], 0.05)
     return p
