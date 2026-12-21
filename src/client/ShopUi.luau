@@ -1,5 +1,5 @@
 --!strict
--- The look of every screen: dark see-through panels with the world visible behind them, thin lines, flat square
+-- The look of every screen: slate see-through panels with the world visible behind them, thin lines, flat square
 -- buttons and orange for the picked thing, after Robocraft's screens, with the selling patterns of the top Roblox
 -- games: one green buy button and loud grade colors. Justin approved it on 2026-12-21. See "Look of the screens" in
 -- docs/DESIGN.md. It has the same pieces as Ui, so a screen moves over by requiring this module in its place.
@@ -30,32 +30,34 @@ export type Stand = {
 	turn: (step: number) -> (),
 }
 
+-- Slate blue, not black: Justin found the first version too dark on 2026-12-21. The Robocraft screens and shops of the
+-- top Roblox games it follows are about twice as bright.
 -- The same names as Ui.colors, so a screen can move between the two looks.
 ShopUi.colors = {
 	-- Text on orange and on grade colors, and the edge of letters that float over the world.
 	ink = Color3.fromHex("#0a0b0d"),
 	-- Panels. See PANEL_FADE.
-	steel = Color3.fromHex("#0c0e12"),
+	steel = Color3.fromHex("#263444"),
 	-- Cards, rows and plain buttons.
-	plate = Color3.fromHex("#171b22"),
+	plate = Color3.fromHex("#364759"),
 	-- A row, a cell or a card while it is picked.
-	picked = Color3.fromHex("#3a2a16"),
-	line = Color3.fromHex("#2c323c"),
+	picked = Color3.fromHex("#6b4a1f"),
+	line = Color3.fromHex("#52667c"),
 	-- Orange: picked things, headings and counts.
 	rust = Color3.fromHex("#f7941d"),
 	-- Tags and warnings.
 	hazard = Color3.fromHex("#f7941d"),
 	bone = Color3.fromHex("#eef1f5"),
-	dim = Color3.fromHex("#a7b0bc"),
+	dim = Color3.fromHex("#cdd6e0"),
 	good = Color3.fromHex("#2fb54a"),
 	-- Behind white text, and for bars. Red letters use `short`, which reads better on dark.
 	bad = Color3.fromHex("#e0262b"),
 	shield = Ui.colors.shield,
 	scrap = Color3.fromHex("#ffc93c"),
 	-- Red letters, such as a price the player can't pay yet.
-	short = Color3.fromHex("#ff5a5e"),
+	short = Color3.fromHex("#ff7a7d"),
 	-- Behind prices, timers and bars.
-	well = Color3.fromHex("#0b0d11"),
+	well = Color3.fromHex("#17212d"),
 }
 
 local function face(font: Enum.Font, weight: Enum.FontWeight): Font
@@ -74,7 +76,7 @@ ShopUi.fonts = {
 ShopUi.TABS_HEIGHT = 46
 ShopUi.CONTROL = Ui.CONTROL
 -- How see-through a panel is, so the world stays visible behind it.
-ShopUi.PANEL_FADE = 0.16
+ShopUi.PANEL_FADE = 0.12
 ShopUi.HEADER_HEIGHT = 52
 -- A tab's height, and its width: room for its name at about this many pixels a letter.
 local TAB_HEIGHT, TAB_ROOM, TAB_LETTER = 34, 26, 8.5
@@ -88,8 +90,8 @@ local ITEM_HEIGHT, ITEM_WIDTH, ITEM_GAP, ITEM_STRIP, ITEM_ART = 206, 150, 10, 20
 local SHINE_TIME = 2.8
 -- A card's picture: dark at the top, turning into the grade's color, with a light of that color behind the model.
 -- Each list is by tier, from 0 to 3: how much of the color the bottom has, and how see-through the light is.
-local ART_TOP = Color3.fromHex("#14181f")
-local ART_COLOR = { 0.13, 0.27, 0.4, 0.53 }
+local ART_TOP = Color3.fromHex("#3a4c60")
+local ART_COLOR = { 0.47, 0.6, 0.73, 0.87 }
 local SPOT_FADE = { 0.8, 0.67, 0.47, 0.33 }
 -- The smallest and biggest that light gets, and how many seconds it takes from one to the other.
 local SWELL_FROM, SWELL_TO, SWELL_TIME = 0.8, 1.15, 1.6
@@ -104,13 +106,13 @@ local STAND_TURN, DRAG_TURN = 0.6, 0.01
 local LOOKS: { [Look]: { color: Color3, lip: Color3, text: Color3 } } = {
 	Hot = { color = Color3.fromHex("#2fb54a"), lip = Color3.fromHex("#1f8a35"), text = Color3.new(1, 1, 1) },
 	Main = { color = Color3.fromHex("#f7941d"), lip = Color3.fromHex("#c86f0a"), text = Color3.fromHex("#111111") },
-	Plain = { color = Color3.fromHex("#262c35"), lip = Color3.fromHex("#1b2027"), text = Color3.fromHex("#eef1f5") },
+	Plain = { color = Color3.fromHex("#46586c"), lip = Color3.fromHex("#324153"), text = Color3.fromHex("#eef1f5") },
 	Danger = { color = Color3.fromHex("#e0262b"), lip = Color3.fromHex("#a3171b"), text = Color3.new(1, 1, 1) },
-	Off = { color = Color3.fromHex("#262c35"), lip = Color3.fromHex("#1b2027"), text = Color3.fromHex("#7c8693") },
+	Off = { color = Color3.fromHex("#46586c"), lip = Color3.fromHex("#324153"), text = Color3.fromHex("#a9b5c2") },
 	Picked = { color = Color3.fromHex("#f7941d"), lip = Color3.fromHex("#c86f0a"), text = Color3.fromHex("#111111") },
 }
 -- The thin line around raised pieces, such as buttons.
-local RAISED_LINE = Color3.fromHex("#3a414d")
+local RAISED_LINE = Color3.fromHex("#6b8199")
 
 ShopUi.gradeColor = Ui.gradeColor
 ShopUi.list = Ui.list
@@ -288,10 +290,12 @@ function ShopUi.section(parent: Instance, text: string, order: number): TextLabe
 	label.TextColor3 = ShopUi.colors.rust
 	capitals(label)
 	label.Size = UDim2.new(1, 0, 0, 28)
-	label.TextYAlignment = Enum.TextYAlignment.Bottom
 	label.TextTruncate = Enum.TextTruncate.AtEnd
 	label.LayoutOrder = order
-	ShopUi.outline(label)
+	-- Some headings float over the hangar, where orange letters need a plate behind them. Inside a panel it blends in.
+	label.BackgroundColor3 = ShopUi.colors.steel
+	label.BackgroundTransparency = ShopUi.PANEL_FADE
+	Ui.pad(label, 8, 0)
 	return label
 end
 

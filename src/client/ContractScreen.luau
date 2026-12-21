@@ -19,8 +19,8 @@ local TABS = { "Match rewards", "Contracts" }
 local colors = ShopUi.colors
 -- The 10th reward is the last of the day, so it is bigger, purple and glows (rarity that gets louder).
 local BEST_FILL = { Color3.fromHex("#7a4dff"), Color3.fromHex("#3f1fa8") }
-local CARD_FILL = { Color3.fromHex("#262c35"), Color3.fromHex("#171b22") }
-local EARNED_FILL = { Color3.fromHex("#171b22"), Color3.fromHex("#0c0e12") }
+local CARD_FILL = { Color3.fromHex("#46586c"), Color3.fromHex("#364759") }
+local EARNED_FILL = { Color3.fromHex("#364759"), Color3.fromHex("#263444") }
 local TOP_HEIGHT, LABEL_HEIGHT, RULE_HEIGHT, FOOT_HEIGHT = 56, 26, 22, 30
 -- The widest a reward card gets, its height for its width, and how much bigger the best one is.
 local CARD_MOST, CARD_TALL, BEST_SCALE = 104, 1.92, 1.17
