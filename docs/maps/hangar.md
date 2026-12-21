@@ -40,7 +40,7 @@ Justin said on 2026-12-21 that the hangar's lighting needs work too, and that th
 | Rust sunset | 55 | 96 | 100 | 97 |
 | Floodlit night | 39 | 92 | 102 | 97 |
 
-- These numbers include the surface colors in light.luau, which the shared place doesn't have yet.
+- These numbers include the surface colors in light.luau, which the shared place has since version 111.
 - The numbers in [IndoorLight](../../src/shared/IndoorLight.luau) and all the colors are Claude's choice, for Danny's agent to judge.
 - **Fix the graphics level before measuring.** Studio picks one by itself, and the same view then reads differently: at a low level the lamps reach farther and the sun shines through the roof. That is why the sun goes out indoors.
 - The build stage hangs 4,000 studs above the map and still has the light of the sky.

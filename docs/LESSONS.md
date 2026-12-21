@@ -335,7 +335,16 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** by eye: the frame next to its references
 - **Repeats:** 0
 
-### L36. Grimdark is a style, not a dim room
+### L36. Judge open ground from the cockpit, and fill it like trees
+
+- **Meant:** Justin finds the arena too open when a pilot sees far in most directions. Other games fill such ground with many trees; ours fills it with props of the yard's own kind, in groves and alone, tall enough to hide a mech.
+- **Sure:** yes
+- **Do:** Measure openness from 50 studs over the ground before saying a map is filled, fill the open spots with themed props and cover, and keep a few long lanes on purpose.
+- **From:** Justin, 2026-12-21
+- **Check:** by eye: cockpit-height views of the arena; the openness that `models/map/cover.luau` returns
+- **Repeats:** 0
+
+### L37. Grimdark is a style, not a dim room
 
 - **Meant:** After the grimdark pass the hangar was too dark to enjoy, and one lighting setup looked fine on a clear sky and gloomy on the others. Heavy, worn metal still needs enough light to see the mech and its paint.
 - **Sure:** my reading
