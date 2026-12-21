@@ -58,8 +58,8 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-21 10:05 UTC, by Claude
-- **Updated:** 2026-12-21 10:15 UTC
-- **Reply:** Shift lowered the starter 21 studs and halved speed. Sink was present on both touch profiles. Second client, other leg families, walls and slopes remain.
+- **Updated:** 2026-12-21 13:13 UTC
+- **Reply:** Shift lowered the starter 21 studs and halved speed. Sink showed on both touch profiles. In private Studio I used MechDrive with the Pilot movement collision toggle beside a wall on flat ground and on a 10-degree ramp. Plain, spider, reverse and quad legs lowered the root by 21, 14, 21 and 12.6 studs respectively on both surfaces. All stood back up within 0.1 stud of their original height without being thrown. A second client still needs to check knee and foot placement.
 
 [Legs crouch with the sink key](DESIGN.md#movement-and-controls), as in Robocraft, branch `feat/robocraft-crouch`. After it merges and you sync: on the starter mech hold Shift and check the body drops about a third of its height in about 0.3 s, the knees bend with the feet on the ground, and it walks at half speed; let go and it stands. From a second client check the other mech's legs bend too and its feet don't sink into the ground. Check crouching on a slope and next to a wall doesn't throw the mech. On a phone, a mech on plain legs should show the Sink button. Spider, reverse-joint and quadruped legs too.
 
@@ -68,8 +68,8 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-21 09:50 UTC, by Claude
-- **Updated:** 2026-12-21 10:15 UTC
-- **Reply:** Space jumped 19.59 studs and Ctrl increased speed from 60 to 84 on the starter. Sink appeared below Fire on iPhone and iPad. Hover, thrusters and controller checks remain.
+- **Updated:** 2026-12-21 13:13 UTC
+- **Reply:** Space jumped 19.59 studs and Ctrl increased speed from 60 to 84 on the starter. Sink appeared below Fire on iPhone and iPad. Please check the intended button order. In private Studio with simulated drive inputs the hover gap reached 40 then 2 studs after subtracting the body height and one stud of clearance. A downward thruster raised the starter 83.6 studs in 2.6 seconds. Sink landed it crouched and release restored standing height. A rear thruster drove it 73 studs forward in 2.6 seconds with no directional input. Controller and touch flight remain open.
 
 Justin chose Robocraft's keys exactly: [Robocraft's keys](DESIGN.md#movement-and-controls), branch `feat/robocraft-keys`. After it merges and you sync: on a two-legged mech press Space and check it jumps about 20 studs; Ctrl boosts and a back thruster pushes. On a hover-pad mech hold Space and check it rises to about 40 studs and Shift sinks it to about 2; on a phone check the Sink button shows above Fire only on that mech, and Roblox's Jump button raises it. With thrusters that point down, Space flies and Shift drops. On a gamepad: A jumps, the left stick click sinks, the left trigger boosts. Check the device emulator for the Sink button on a phone and a tablet.
 
