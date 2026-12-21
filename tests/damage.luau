@@ -159,3 +159,16 @@ for _ = 1, 500 do
 	assert(explosions == 1, `A long fight had {explosions} explosions`)
 end
 print("ok: collisions, broken parts, losing the CPU, the 25% rule, shields and 500 random fights")
+
+-- A railgun shot goes on through a part it breaks, with what it has left. A shield or a part that holds stops it.
+assert(Damage.pierces(300, 180, 0) == 120, "300 through a part with 180 health goes on with 120")
+assert(Damage.pierces(300, 300, 0) == 0, "A part that takes it all stops the shot")
+assert(Damage.pierces(300, 100, 100) == 0, "A shield stops the shot")
+assert(Damage.pierces(300, 0, 0) == 0, "A shot that did nothing, such as on a squadmate, goes no further")
+assert(Parts.list.JunkRailgun.gun and Parts.list.JunkRailgun.gun.pierce == 2, "A railgun goes through two more parts")
+assert(Parts.list.ForbiddenRailgun.gun and Parts.list.ForbiddenRailgun.gun.pierce == 2, "At every grade")
+for id, part in Parts.list do
+	if part.gun and part.gun.pierce then
+		assert(Parts.jobs[id] == "Railgun", `{id} pierces, but only railguns do`)
+	end
+end

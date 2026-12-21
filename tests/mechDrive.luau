@@ -56,6 +56,7 @@ local function mechWith(jump: number, float: number)
 	}
 	local stats: { [string]: any } = {
 		Height = HEIGHT,
+		HoverGap = 0,
 		FeetLow = Vector3.new(-10, -HEIGHT, -10),
 		FeetHigh = Vector3.new(10, 0, 10),
 		Speed = 60,
@@ -156,4 +157,11 @@ assert(math.abs(skaterMove.VectorVelocity.Magnitude - 140) < 1e-6, "A boost shou
 skaterStats.Skating = false
 MechDrive.step(skater, ahead, FRAME, false, nil, true)
 assert(math.abs(skaterMove.VectorVelocity.Magnitude - 84) < 1e-6, "A boost should make legs 40% faster")
-print("ok: skating, jumps, hovering on legs, landing and boosting")
+-- A mech on hover pads floats 8 studs over the ground and stays there (Justin, 2026-12-21: the gap is Claude's
+-- choice), wherever its pads sit, so its lowest part never drags.
+local floater, floaterRoot, floaterMove, floaterStats = mechWith(0, 0)
+floaterStats.HoverGap = 8
+run(floater, floaterRoot, floaterMove, 3, false)
+local gap = floaterRoot.Position.Y - HEIGHT
+assert(gap > 8.5 and gap < 9.5, `A hover mech's lowest part floats {gap} studs up, not 8 plus the usual 1`)
+print("ok: skating, jumps, hovering on legs and pads, landing and boosting")

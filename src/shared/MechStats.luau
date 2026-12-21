@@ -40,6 +40,8 @@ export type Stats = {
 	heft: number,
 	balance: number,
 	height: number,
+	-- How far a mech on nothing but hover pads floats above the ground, wherever the pads sit. 0 for anything else.
+	hoverGap: number,
 	feetLow: MechLayout.Vec,
 	feetHigh: MechLayout.Vec,
 }
@@ -52,6 +54,8 @@ local MAX_TURN_RATE = 2
 -- The middle of a mech's weight can be this many times as high as its feet stand apart, front to back or side to side,
 -- before it gets top-heavy. A higher one holds its course worse, down to the least balance.
 local TALLEST, LEAST_BALANCE = 5, 0.6
+-- Studs of air under a mech on hover pads.
+MechStats.HOVER_GAP = 8
 local MAX_PUSH = 80
 local JUMP_SCALE = 4
 local MAX_JUMP = 140
@@ -180,6 +184,7 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 		heft = 1,
 		balance = balance,
 		height = -low.y,
+		hoverGap = if moving > 0 and hovering == moving then MechStats.HOVER_GAP else 0,
 		feetLow = feetLow,
 		feetHigh = feetHigh,
 	}
