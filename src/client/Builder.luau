@@ -66,6 +66,8 @@ local TOOL_KEYS = {
 	Enum.KeyCode.F,
 	Enum.KeyCode.H,
 	Enum.KeyCode.Q,
+	Enum.KeyCode.LeftBracket,
+	Enum.KeyCode.RightBracket,
 }
 local NUMBER_KEYS = {
 	Enum.KeyCode.One,
@@ -81,6 +83,8 @@ local NUMBER_KEYS = {
 
 -- What the builder keeps between visits: the mirror, the quick slots and the open tab.
 local mirror = false
+-- Where the mirror runs, in half cells right of the CPU's middle. [ and ] move it, as in Robocraft.
+local mirrorLine = 0
 local slots: { string } = {}
 local tab: Parts.Kind? = nil
 
@@ -244,7 +248,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 				then "Tap the same spot again to add it. ROTATE turns it first."
 				else "Tap the mech where the part should go."
 		end
-		return "Click to add it. R turns it, M mirrors, right-click takes a part off, middle-click picks one up."
+		return "Click to add it, or hold and sweep to add a row. R turns it, M mirrors, [ and ] move the mirror."
 	end
 
 	-- A blocked part says why. Otherwise the last message stays until the next change, and help fills the gaps.
@@ -270,7 +274,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	local function showTarget()
 		local id = picked
 		if tool == "Build" and id and target then
-			steps = BuildEdit.plan(build, spots, id, target, turn, mirror, owned)
+			steps = BuildEdit.plan(build, spots, id, target, turn, mirror, owned, mirrorLine)
 			local ghosts: { BuilderStage.Ghost } = {}
 			for _, step in steps do
 				table.insert(ghosts, { spot = step.spot, ok = step.blocked == nil })
@@ -283,7 +287,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			local outlined: { number } = {}
 			if hovered and tool ~= "Build" then
 				table.insert(outlined, hovered)
-				local twin = if mirror then BuildEdit.twin(build, spots, hovered) else nil
+				local twin = if mirror then BuildEdit.twin(build, spots, hovered, mirrorLine) else nil
 				if twin then
 					table.insert(outlined, twin)
 				end
@@ -343,7 +347,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 
 	function refresh()
 		stage.show(build, spots, Archive.ghosts(build, owned))
-		stage.mirror(mirror)
+		stage.mirror(mirror, mirrorLine * MechLayout.CELL / 2)
 		-- Every side of a frame or the CPU takes a part, so no side needs a light.
 		stage.mark({})
 
@@ -417,7 +421,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			say("The CPU stays. Every other part hangs from it.", true)
 			return
 		end
-		change(BuildEdit.remove(build, index, if mirror then BuildEdit.twin(build, spots, index) else nil))
+		change(BuildEdit.remove(build, index, if mirror then BuildEdit.twin(build, spots, index, mirrorLine) else nil))
 	end
 
 	local function setTool(wanted: BuilderUi.Tool)
@@ -458,14 +462,53 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		refresh()
 	end
 
+	-- Moves the mirror half a cell left or right, and turns it on.
+	local function moveMirror(by: number)
+		local limit = 2 * BuildRules.MAX_CELL
+		mirrorLine = math.clamp(mirrorLine + by, -limit, limit)
+		mirror = true
+		say(if mirrorLine == 0 then "The mirror runs through the middle of the CPU." else "The mirror moved.")
+		refresh()
+	end
+
 	local function paintAt(index: number)
 		if painter.wantsSample() then
 			painter.sample(build[index].paint)
 			return
 		end
 		local painted = painter.apply(build, index)
-		local twin = if mirror then BuildEdit.twin(build, spots, index) else nil
+		local twin = if mirror then BuildEdit.twin(build, spots, index, mirrorLine) else nil
 		change(if twin then painter.apply(painted, twin) else painted)
+	end
+
+	-- Holding the button down while looking through the crosshair adds a part on every new side it sweeps over, as in
+	-- Robocraft. `swept` is where the last ones went, so a part never grows off the one it just added.
+	local holding = false
+	local swept: { MechLayout.Vec } = {}
+	local function sweep()
+		local id = picked
+		if not (holding and looking and tool == "Build" and id and target and #steps > 0) then
+			return
+		end
+		if hovered then
+			for _, at in swept do
+				local here = spots[hovered].position
+				if here.x == at.x and here.y == at.y and here.z == at.z then
+					return
+				end
+			end
+		end
+		for _, planned in steps do
+			if planned.blocked then
+				return
+			end
+		end
+		local placed: { MechLayout.Vec } = {}
+		for _, planned in steps do
+			table.insert(placed, planned.spot.position)
+		end
+		swept = placed
+		change(BuildEdit.commit(build, id, steps))
 	end
 
 	-- The main click or tap.
@@ -702,6 +745,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 				if kind == Enum.UserInputType.MouseMovement then
 					stage.turn(input.Delta.X * LOOK_SPEED, input.Delta.Y * LOOK_SPEED)
 					repoint()
+					sweep()
 				elseif kind == Enum.UserInputType.MouseWheel then
 					if tool == "Build" and picked then
 						turn = (turn + (if input.Position.Z > 0 then 1 else 3)) % 4
@@ -714,8 +758,17 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 					elseif kind == Enum.UserInputType.MouseButton3 then
 						sample(center)
 					else
+						-- What the click adds counts as swept already.
+						point(center)
+						swept = {}
+						for _, planned in steps do
+							table.insert(swept, planned.spot.position)
+						end
+						holding = true
 						act(center, false)
 					end
+				elseif kind == Enum.UserInputType.MouseButton1 then
+					holding = false
 				end
 				return Enum.ContextActionResult.Sink
 			end
@@ -786,6 +839,10 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			rotate()
 		elseif key == Enum.KeyCode.M then
 			setMirror()
+		elseif key == Enum.KeyCode.LeftBracket then
+			moveMirror(-1)
+		elseif key == Enum.KeyCode.RightBracket then
+			moveMirror(1)
 		elseif key == Enum.KeyCode.Z then
 			-- With Shift it goes forward again.
 			step(not UserInputService:IsKeyDown(Enum.KeyCode.LeftShift))
@@ -843,6 +900,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		if right ~= 0 or forward ~= 0 or up ~= 0 then
 			stage.fly(right, up, forward, seconds)
 			repoint()
+			sweep()
 		end
 	end)
 

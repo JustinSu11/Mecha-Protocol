@@ -96,6 +96,8 @@ Justin chose on 2026-12-21 to build mechs from cubes on a grid, like Robocraft, 
 6. In a practice fight, shoot off the frame a leg hangs from: the leg drops. In a ring of frames, shooting one doesn't drop the others.
 7. Load test: 32 mechs of 100 parts (`LoadTestBuild`). Report the frame rate on a PC and a phone, because the part limit went from 40 to 100.
 8. **Fixed: the old starter losing its legs,** branch `fix/legacy-build-conversion`. Please run your SaveRecord round-trip again. The old eight-part starter now opens as today's nine-part starter with both legs, the beam's paint on the side frames, and the rest of its paint and finishes. Other old builds now move each part to the nearest free side, so legs under a beam keep their place. A build that would still lose a part, or fail a check it passed before, stays exactly as it was saved. The builder moves that one when it opens, says how many parts didn't fit, and only saves it if the player saves.
+9. Branch `feat/builder-mirror-nudge-drag`, on a PC: press ] twice. The mirror wall moves one cell right and turns on. A frame added two cells right of it gets a twin two cells left of it. [ brings it back.
+10. Hold the left button with Scrap Frame picked and sweep the crosshair across the front of the mech: a frame goes on each side it passes over. Holding still adds nothing more.
 
 ### D115. Drive wheeled and tracked mechs
 

@@ -94,6 +94,22 @@ local middle: BuildEdit.Snap = { cell = cell(0, 1, 0), face = 1 }
 assert(#BuildEdit.plan(core, coreSpots, "JunkFrame", middle, 0, true, plenty) == 1)
 assert(#BuildEdit.plan(core, coreSpots, "JunkCannon", onRight, 0, false, plenty) == 1)
 assert(BuildEdit.mirrorSnap({ cell = cell(0, 0, -1), face = 5 }) == nil)
+-- The mirror line moves in half cells. One step right puts it on the side between the CPU and the cell beside it.
+local moved = BuildEdit.mirrorSnap({ cell = cell(3, 0, 0), face = 4 }, 1)
+assert(moved and moved.cell.x == -2 and moved.face == 3, "One half cell right, the cell three over mirrors two over")
+assert(BuildEdit.mirrorSnap({ cell = cell(1, 1, 0), face = 1 }, 2) == nil, "A cell on the moved line is its own mirror")
+local wide: BuildRules.Build = {
+	{ id = "JunkCpu" },
+	{ id = "JunkFrame", cell = cell(1, 0, 0), face = 4 },
+	{ id = "JunkFrame", cell = cell(2, 0, 0), face = 4 },
+	{ id = "JunkFrame", cell = cell(-1, 0, 0), face = 3 },
+}
+local wideSpots = MechLayout.place(wide)
+assert(
+	BuildEdit.twin(wide, wideSpots, 3, 1) == 4 and BuildEdit.twin(wide, wideSpots, 2, 1) == nil,
+	"A frame mirrors a frame only"
+)
+assert(BuildEdit.twin(wide, wideSpots, 3) == nil, "Without the moved line, the far frame has no twin")
 
 -- What stops a part: no copies left, something in the way, the size limit and the part limit.
 local oneCannon = BuildEdit.plan(core, coreSpots, "JunkCannon", onRight, 0, true, { JunkCannon = 1 })
@@ -189,13 +205,15 @@ end
 -- Thousands of mirrored edits: the two new parts are mirror images of each other, and they come off together.
 local mirroredBuild = core
 local pairsMade = 0
-for _ = 1, 3000 do
+for turnNumber = 1, 3000 do
+	-- The mirror line moves in half cells, as [ and ] do: it stays put for a while, then steps.
+	local line = math.floor(turnNumber / 600) - 2
 	local sides = freeSides(mirroredBuild)
 	local layout = MechLayout.place(mirroredBuild)
 	if #sides > 0 and math.random() < 0.7 then
 		local id = ids[math.random(#ids)]
 		local steps =
-			BuildEdit.plan(mirroredBuild, layout, id, sides[math.random(#sides)], math.random(0, 3), true, plenty)
+			BuildEdit.plan(mirroredBuild, layout, id, sides[math.random(#sides)], math.random(0, 3), true, plenty, line)
 		local fits = true
 		for _, step in steps do
 			fits = fits and not step.blocked
@@ -214,16 +232,20 @@ for _ = 1, 3000 do
 				end
 			end
 			assert(a, `{id} didn't go on`)
-			b = BuildEdit.twin(mirroredBuild, layout, a)
+			b = BuildEdit.twin(mirroredBuild, layout, a, line)
 			assert(b, `{id} didn't land opposite its twin`)
 			local low, high = MechLayout.bounds({ mirroredBuild[a] }, { layout[a] })
 			local twinLow, twinHigh = MechLayout.bounds({ mirroredBuild[b] }, { layout[b] })
-			assert(math.abs(low.x + twinHigh.x) < 1e-6 and math.abs(high.x + twinLow.x) < 1e-6, "A twin is out of line")
+			local mirrorX = 2 * 10 * line
+			assert(
+				math.abs(low.x + twinHigh.x - mirrorX) < 1e-6 and math.abs(high.x + twinLow.x - mirrorX) < 1e-6,
+				"A twin is out of line"
+			)
 			assert(math.abs(low.y - twinLow.y) < 1e-6 and math.abs(high.y - twinHigh.y) < 1e-6, "A twin is out of line")
 		end
 	else
 		local index = math.random(#mirroredBuild)
-		local twin = BuildEdit.twin(mirroredBuild, layout, index)
+		local twin = BuildEdit.twin(mirroredBuild, layout, index, line)
 		local before = #mirroredBuild
 		mirroredBuild = BuildEdit.remove(mirroredBuild, index, twin)
 		assert(index == 1 or #mirroredBuild <= before - (if twin then 2 else 1))
@@ -232,5 +254,6 @@ for _ = 1, 3000 do
 	local _, dropped = MechLayout.tidy(mirroredBuild)
 	assert(dropped == 0, "A mirrored edit left a loose part")
 end
-assert(pairsMade > 100, `The mirror hardly ever found the other side: {pairsMade}`)
+-- With the line off the middle, many twins land in taken cells: 80 runs made 80 to 170 pairs.
+assert(pairsMade > 40, `The mirror hardly ever found the other side: {pairsMade}`)
 print("ok: grid edits, what falls off, turns, pointing at sides, mirroring, blocked parts and 6000 random edits")
