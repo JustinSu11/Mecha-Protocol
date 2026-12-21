@@ -663,7 +663,7 @@ function StatsScreen.start()
 			end
 		elseif file then
 			local mechWide = if isUpright then size.X - 2 * margin else pick(270, 196)
-			local statsWide = if isUpright then size.X - 2 * margin else math.min(pick(450, 390), size.X * 0.5)
+			local statsWide = if isUpright then size.X - 2 * margin else math.min(pick(450, 390), size.X * 0.45)
 			local mechTall, statsTall = drawMech(file.build), drawStats(file)
 			mechBox.CanvasSize, statsBox.CanvasSize = UDim2.fromOffset(0, mechTall), UDim2.fromOffset(0, statsTall)
 			local statsRoom = if isUpright then size.Y * STATS_SHARE else room

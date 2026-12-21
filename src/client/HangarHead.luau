@@ -1,6 +1,8 @@
 --!strict
 -- The top of the screen in the hangar, as in the Hangar frame: an orange plate with what happens next in the middle,
 -- and the player's level and Scrap at the right.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local EdgeColumn = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EdgeColumn"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local HangarHead = {}
@@ -38,15 +40,14 @@ local function slantedEnd(parent: Instance, isRight: boolean): (Frame, UIGradien
 end
 
 -- The orange plate with one line, such as "NEXT MATCH IN 0:42".
-function HangarHead.tag(parent: Instance): Tag
+function HangarHead.tag(gui: ScreenGui): Tag
 	local frame = Instance.new("Frame")
 	frame.Name = "NextMatch"
 	frame.AnchorPoint = Vector2.new(0.5, 0)
-	frame.Position = UDim2.fromScale(0.5, 0)
 	frame.BackgroundColor3 = Ui.colors.rust
 	frame.BorderSizePixel = 0
 	frame.Visible = false
-	frame.Parent = parent
+	frame.Parent = gui
 	local label = Ui.label(frame, "", BIG.text, Ui.fonts.title)
 	label.Size = UDim2.fromScale(1, 1)
 	label.TextColor3 = Ui.colors.ink
@@ -74,6 +75,8 @@ function HangarHead.tag(parent: Instance): Tag
 				wide = Ui.textWidth(steady, label.FontFace, fit.text) or #steady * fit.text * 0.5
 			end
 			frame.Size = UDim2.fromOffset(math.ceil(wide) + 2 * fit.room, fit.height)
+			local whole = frame.Size.X.Offset + 2 * fit.slant
+			frame.Position = UDim2.fromOffset(EdgeColumn.clock(gui.AbsoluteSize.X, whole), 0)
 			left.Size, right.Size = UDim2.new(0, fit.slant, 1, 0), UDim2.new(0, fit.slant, 1, 0)
 			-- The plate is wide at the top and narrow at the bottom.
 			local angle = math.deg(math.atan2(fit.slant, fit.height))

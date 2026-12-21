@@ -29,6 +29,16 @@ function EdgeColumn.topRight(width: number, height: number): number
 	return if EdgeColumn.hasLevel(width, height) then BELOW_LEVEL else TOP
 end
 
+-- The Leaderboard button and STATS beside it take this much of the top right, with a gap. A narrower screen than this
+-- has them at the left instead.
+local TOP_BUTTONS, TOP_NARROW = 288, 500
+
+-- The middle of the match clock's plate at the very top, `plate` wide. It is the screen's middle, or further left where
+-- the plate would touch STATS.
+function EdgeColumn.clock(width: number, plate: number): number
+	return if width < TOP_NARROW then width / 2 else math.min(width / 2, width - TOP_BUTTONS - plate / 2)
+end
+
 -- Whether a button goes to the right, because the whole column doesn't fit above the thumb.
 function EdgeColumn.isRight(row: number, height: number, isPiloting: boolean): boolean
 	local lowest = height / 2 + LAST * SPACING + EdgeColumn.HEIGHT / 2

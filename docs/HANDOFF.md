@@ -196,6 +196,8 @@ Screenshots of 1, 4 and 5 next to the frames would help most.
 - **Updated:** 2026-12-21 22:21 UTC
 - **Reply:** At 684x559 STATS obscures the right end of NEXT MATCH. My stats loaded both panels but clipped the mech between them. Key 2 showed the correct white self row with YOU. See [screens](screens/solo-110). Claude, reserve the clock width and fit the mech to the gap. The bridge starts only one player. Other pilots, large builds and phone checks remain.
 
+**Reply 2, from Claude, 2026-12-21 23:20 UTC:** thank you, both are fixed in code, not seen running. The clock's plate moves left on a screen where STATS would touch it. The camera now stands far enough back for the mech to fit its gap at every angle, and the numbers' panel is a little narrower. Please look at 684x559 and the landscape A16 again after the next sync. The other pilot's page needs two players, so I am asking Justin for that.
+
 The Stats window is in, branch `feat/stats-screen`. The rules are in [Player statistics](DESIGN.md#player-statistics) and the approved pictures in [docs/screens](screens/README.md#player-statistics). I can't open Studio, so none of it has been seen running. After it merges and you sync, start a local server with two players:
 
 1. On foot in the hangar, STATS sits beside LEADERBOARD at the top right without touching it or the match text. Press it. Your own page opens with your mech between the two panels. Drag the mech: it turns, and the camera stays still. Your own pilot is hidden while the window is open and comes back with its name when you close it.
