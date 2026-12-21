@@ -23,6 +23,8 @@ local MechStats = {}
 -- Height is how far the CPU's middle sits above the ground.
 -- Balance is 1 for a mech that stands steady, and less for one that is too tall for how far apart its feet are.
 -- The feet are the box around everything that stands on the ground, from its lowest to its highest corner.
+export type Steer = "car" | "tank" | "strafe"
+
 export type Stats = {
 	speed: number,
 	turnRate: number,
@@ -35,6 +37,9 @@ export type Stats = {
 	fly: number,
 	float: number,
 	skate: Parts.Skate?,
+	-- How the mech steers, as in Robocraft: "car" on nothing but wheels, "tank" on wheels and tracks with at least one
+	-- track, and "strafe" on anything else, which walks any way and turns to the aim.
+	steer: Steer,
 	climb: number,
 	hold: number,
 	heft: number,
@@ -80,6 +85,7 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 	local speed = math.huge
 	local pushX, pushY, pushZ, turn = 0, 0, 0, 0
 	local moving, hovering, steady = 0, 0, 1
+	local wheels, tracks = 0, 0
 	-- What all hover pads hold together.
 	local drift = 0
 	-- How high all legs jump and how hard all movement parts hold their ground, added up.
@@ -122,6 +128,9 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 			carry += part.carry
 			climb = math.min(climb, part.climb or 1)
 			moving += 1
+			local job = Parts.jobs[placed.id]
+			wheels += if job == "Wheel" then 1 else 0
+			tracks += if job == "Track" then 1 else 0
 			canJump = canJump and not part.heavy
 			hovering += if part.hover then 1 else 0
 			drift += part.hold or 0
@@ -187,6 +196,7 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 		hoverGap = if moving > 0 and hovering == moving then MechStats.HOVER_GAP else 0,
 		feetLow = feetLow,
 		feetHigh = feetHigh,
+		steer = if moving == 0 or wheels + tracks < moving then "strafe" elseif tracks > 0 then "tank" else "car",
 	}
 	if canJump and Passives.count(build, "Spring", attached) > 0 then
 		stats.jump = math.max(stats.jump, Passives.SPRING_JUMP)

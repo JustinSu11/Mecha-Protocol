@@ -5,10 +5,12 @@ local roblox = require("@lune/roblox")
 local Boost = require("../src/shared/Boost")
 local Climb = require("../src/shared/Climb")
 local Flight = require("../src/shared/Flight")
+local Steering = require("../src/shared/Steering")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 local GRAVITY, FRAME, TICK, HEIGHT = 196.2, 1 / 60, 1 / 240, 50
-local modules: { [string]: any } = { ["./Boost"] = Boost, ["./Climb"] = Climb, ["./Flight"] = Flight }
+local modules: { [string]: any } =
+	{ ["./Boost"] = Boost, ["./Climb"] = Climb, ["./Flight"] = Flight, ["./Steering"] = Steering }
 local environment = {
 	require = function(name: string)
 		return assert(modules[name], name)
@@ -164,4 +166,18 @@ floaterStats.HoverGap = 8
 run(floater, floaterRoot, floaterMove, 3, false)
 local gap = floaterRoot.Position.Y - HEIGHT
 assert(gap > 8.5 and gap < 9.5, `A hover mech's lowest part floats {gap} studs up, not 8 plus the usual 1`)
+-- Wheels drive like a car, as in Robocraft: only the way the body points, and they need speed to turn.
+local car, carRoot, carMove, carStats = mechWith(0, 0)
+carStats.Steer = "car"
+local north, east = Vector3.new(0, 0, -1), Vector3.new(1, 0, 0)
+MechDrive.step(car, east, FRAME, false, north)
+assert(carMove.VectorVelocity.X == 0 and carMove.VectorVelocity.Z == 0, "A car can't slide sideways")
+MechDrive.step(car, north, FRAME, false, north)
+assert(math.abs(carMove.VectorVelocity.Z + 60) < 1e-6, "A car drives forward at its speed")
+local carFace = carRoot:FindFirstChild("Face")
+assert(math.abs(carFace.MaxAngularVelocity - 0.25) < 1e-6, "A car standing still turns at a quarter of its rate")
+carRoot.AssemblyLinearVelocity = north * 60
+MechDrive.step(car, north, FRAME, false, north)
+assert(math.abs(carFace.MaxAngularVelocity - 1) < 1e-6, "A car at full speed turns at its full rate")
+
 print("ok: skating, jumps, hovering on legs and pads, landing and boosting")

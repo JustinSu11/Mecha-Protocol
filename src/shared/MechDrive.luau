@@ -4,6 +4,7 @@
 local Boost = require("./Boost")
 local Climb = require("./Climb")
 local Flight = require("./Flight")
+local Steering = require("./Steering")
 
 local MechDrive = {}
 
@@ -90,7 +91,13 @@ local function spinStep(
 	spin += math.clamp(goal - spin, -change, change)
 	if spin == 0 then
 		spins[mech] = nil
-		face.MaxAngularVelocity = math.max(number(mech, "TurnRate"), 0.1)
+		-- A car turns faster the faster it goes, a tank slower.
+		local steer = mech:GetAttribute("Steer")
+		local flat = root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)
+		local share = flat.Magnitude / math.max(number(mech, "Speed"), 1)
+		local turn = number(mech, "TurnRate")
+			* Steering.turn(if typeof(steer) == "string" then steer else "strafe", share)
+		face.MaxAngularVelocity = math.max(turn, 0.1)
 		return false
 	end
 	if not spins[mech] then
@@ -194,6 +201,15 @@ function MechDrive.step(
 	local height = number(mech, "Height") + CLEARANCE + number(mech, "HoverGap")
 	local ground = groundBelow(mech, root, height)
 
+	-- Wheels and tracks only drive the way the body points. In the air nothing grips, so they keep what they had.
+	local wish = direction
+	local steer = mech:GetAttribute("Steer")
+	if ground and typeof(steer) == "string" then
+		local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
+		if look.Magnitude > 1e-3 then
+			direction = Steering.drive(steer, direction, look.Unit, facing)
+		end
+	end
 	local skating = MechDrive.isSkating(mech)
 	local velocity = direction * number(mech, if skating then "SkateSpeed" else "Speed") * climbStep(mech, root, ground)
 	if sprinting then
@@ -223,7 +239,7 @@ function MechDrive.step(
 		move.VectorVelocity = Vector3.new(velocity.X, upward, velocity.Z)
 		move.MaxAxesForce = Vector3.new(steer, root.AssemblyMass * pull, steer)
 	end
-	local toward = facing or (if direction.Magnitude > 0.1 then direction else nil)
+	local toward = facing or (if wish.Magnitude > 0.1 then wish else nil)
 	if not spinStep(mech, root, face, seconds, boosting) and toward then
 		face.CFrame = CFrame.lookAlong(Vector3.zero, toward)
 	end

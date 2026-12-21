@@ -258,4 +258,21 @@ local mixed = with(function(build)
 end)
 assert(mixed.hoverGap == 0, "Legs mixed with pads still stand on the ground")
 
-print("ok: drift, anchor, thrusters, spinning, speed, weight, turning, lost movement parts and the load test mech")
+-- Steering, as in Robocraft: wheels drive like a car, tracks like a tank, legs and hover pads strafe.
+assert(starter.steer == "strafe", "Legs walk any way")
+assert(mixed.steer == "strafe", "A leg in the mix still walks any way")
+local car = with(function(build)
+	build[3] = { id = "JunkWheel", parent = build[3].parent, snap = build[3].snap }
+	build[4] = { id = "JunkWheel", parent = build[4].parent, snap = build[4].snap }
+end)
+assert(car.steer == "car", "Nothing but wheels drives like a car")
+local tank = with(function(build)
+	build[3] = { id = "JunkWheel", parent = build[3].parent, snap = build[3].snap }
+	build[4] = { id = "JunkTrack", parent = build[4].parent, snap = build[4].snap }
+end)
+assert(tank.steer == "tank", "Tracks turn like a tank")
+assert(stuck.steer == "strafe")
+
+print(
+	"ok: steering, drift, anchor, thrusters, spinning, speed, weight, turning, lost movement parts and the load test mech"
+)

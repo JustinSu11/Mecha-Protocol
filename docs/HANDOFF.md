@@ -53,6 +53,14 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D115. Drive wheeled and tracked mechs
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 09:40 UTC, by Claude
+
+Justin wants movement to play like Robocraft's: [wheels and tracks steer like vehicles](DESIGN.md#movement-and-controls), branch `feat/robocraft-steering`. After it merges and you sync: on a mech with only wheels, hold D and check it doesn't slide sideways; turn the camera behind it and hold W, and check it drives a U-turn toward the camera instead of reversing; standing still it should turn slowly. Swap one wheel for a track and check it turns on the spot fast but turns slower at full speed. A mech on legs or hover pads should still strafe. Watch a bot on wheels for a minute and say if it gets stuck on walls.
+
 ### D114. Play the Robocraft build controls on a PC
 
 - **Owner:** Danny's agent

@@ -565,7 +565,7 @@ Justin asked on 2026-12-18 for a build mode that works like Robocraft's: pick a 
 
 ## Movement and controls
 
-Movement parts come ready-made. A player snaps on a whole leg or wheel, and it animates itself. The game moves the mech's body as one object, so any shape drives well with the same controls.
+Movement parts come ready-made. A player snaps on a whole leg or wheel, and it animates itself. The game moves the mech's body as one object, so any shape drives with the same controls. Wheels and tracks steer like vehicles, as in Robocraft (see below).
 
 | Part | Good at | Weak at |
 | --- | --- | --- |
@@ -646,6 +646,17 @@ A thruster pushes from the spot it is attached to, so an off-center one turns th
 - **Starting values:** one Junk-Grade thruster adds about 30 studs per second to the starter mech, and all thrusters together add at most 80. Spins stop at 8 radians per second, a little over one turn a second. Anything but hover pads keeps 15% of a spin, and a hover stabilizer keeps 25%.
 - **Jumps:** thrusters that push up throw the mech off the ground once each time the boost key is pressed. Lighter mechs jump higher, up to about 50 studs. Thrusters that push down do nothing.
 - **Flying:** as long as the boost key is held, the same thrusters keep lifting the mech. Letting go drops it, and pressing again catches it. These details are Claude's choice, to tune in playtests: there is no fuel, any thruster that pushes up is enough, and the lift is its thrust divided by the mech's weight, up to 60 studs a second. One Junk-Grade thruster lifts the starter mech at close to 30. In the air a mech steers at its normal speed but drifts like one on hover pads. It never falls faster than 200 studs a second.
+
+**Wheels and tracks steer like vehicles**
+
+Justin asked on 2026-12-21 for movement to play like Robocraft's, as a true spiritual successor. Robocraft's default steering turns a robot toward where its pilot aims, but wheels steer like a car and tracks turn like a tank, while legs and hovers strafe ([Robocraft's Manual on Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=1144519684), [Tank Tracks](https://robocraft.fandom.com/wiki/Tank_Tracks)). So:
+
+- **A mech on nothing but wheels drives like a car.** It only goes the way its body points: forward pushes it ahead, back reverses, and it never slides sideways. It still turns toward the crosshair, faster the faster it goes. Standing still it turns at a quarter of its rate.
+- **A mech on wheels and tracks, with at least one track, turns like a tank:** also only along its body, but at its full turn rate standing still and at half of it at full speed.
+- **Everything else strafes,** as before: legs of every kind, hover pads, and any mix with one of them.
+- In the air nothing grips, so this only applies on the ground. Thrusters still push the way they face.
+- Bots follow the same rules. A bot on wheels drives at what it aims at.
+- The quarter, the half and how the mix is sorted are Claude's choices, to tune in playtests.
 
 **Boost**
 
