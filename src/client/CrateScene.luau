@@ -1,6 +1,6 @@
 --!strict
 -- Drops a crate into the player's dock and breaks it open. The server has already decided what is inside, and the
--- light in the cracks always shows the true grade. The best part's name appears when the crate splits.
+-- light in the cracks always shows the true grade. The best part's name appears when the lid opens.
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -18,8 +18,7 @@ local CrateScene = {}
 -- Seconds for each step. What is left of Crates.OPENING_TIME shows the open crate.
 local FALL, WAIT, SPLIT = 0.6, 0.9, 0.6
 local FALL_FROM = 120
--- How far each shell moves to the side, in studs.
-local SPREAD = 16
+local Cases = require(script.Parent:WaitForChild("CrateModels"))
 -- How far below the mech to look for the dock's deck.
 local DECK_BELOW = 20
 -- The dark bars at the top and bottom of the screen, in pixels, and the tape along their inner edges.
@@ -67,15 +66,6 @@ local function addWords(parent: Instance, height: number, size: number, color: C
 	return label
 end
 
--- The three pieces of a crate, or nothing if the model isn't complete.
-local function shellsOf(crate: Model): (Model?, Model?)
-	local left, right = crate:FindFirstChild("Left"), crate:FindFirstChild("Right")
-	if left and left:IsA("Model") and right and right:IsA("Model") then
-		return left, right
-	end
-	return nil, nil
-end
-
 local function hide(mech: Model, hidden: boolean)
 	for _, piece in mech:GetDescendants() do
 		if piece:IsA("BasePart") then
@@ -90,27 +80,21 @@ function CrateScene.isPlaying(): boolean
 end
 
 -- Plays the opening and returns when it is over, skipped or interrupted. `best` is the ID of the best part inside.
--- Shows nothing if the mech isn't in its dock or the crate's model isn't there.
+-- Shows nothing if the mech isn't in its dock or the crate ID is unknown.
 function CrateScene.play(id: string, best: string)
 	local grade = Parts.list[best].grade
 	local player, camera = Players.LocalPlayer, workspace.CurrentCamera
-	local mechs, models = workspace:FindFirstChild("Mechs"), ReplicatedStorage:FindFirstChild("CrateModels")
+	local mechs = workspace:FindFirstChild("Mechs")
 	local mech = mechs and mechs:FindFirstChild(tostring(player.UserId))
-	local source = models and models:FindFirstChild(id)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if not camera or not mech or not mech:IsA("Model") or not source or not source:IsA("Model") then
+	if not camera or not mech or not mech:IsA("Model") or not Crates.list[id] then
 		return
 	end
 	if not character or not humanoid or mech:GetAttribute("Piloted") == true then
 		return
 	end
-	local crate = source:Clone()
-	local left, right = shellsOf(crate)
-	if not left or not right then
-		crate:Destroy()
-		return
-	end
+	local crate, lid = Cases.create(id)
 	local color = Ui.gradeColor(grade)
 	for _, piece in crate:GetDescendants() do
 		if piece:IsA("BasePart") then
@@ -131,9 +115,7 @@ function CrateScene.play(id: string, best: string)
 	local floor = if deck then deck.Position else box.Position - Vector3.yAxis * size.Y / 2
 	local toPlayer = (character:GetPivot().Position - floor) * Vector3.new(1, 0, 1)
 	local front = if toPlayer.Magnitude > 1 then toPlayer.Unit else Vector3.zAxis
-	local landed = CFrame.lookAlong(floor, front)
-	local leftOffset = crate:GetPivot():ToObjectSpace(left:GetPivot())
-	local rightOffset = crate:GetPivot():ToObjectSpace(right:GetPivot())
+	local landed = CFrame.lookAlong(floor, -front)
 	local crateSize = crate:GetExtentsSize()
 	local middle = floor + Vector3.yAxis * crateSize.Y / 2
 
@@ -170,7 +152,7 @@ function CrateScene.play(id: string, best: string)
 	-- This also closes the hangar windows, and keeps the builder and the rig from taking the camera.
 	ProximityPromptService.Enabled = false
 	camera.CameraType = Enum.CameraType.Scriptable
-	local away = front * (crateSize.Magnitude + SPREAD) + Vector3.yAxis * crateSize.Y * 0.4
+	local away = front * (crateSize.Magnitude * 1.12) + Vector3.yAxis * crateSize.Y * 0.72 + landed.RightVector * 3.5
 	if camera.ViewportSize.Y < AlertLayout.SMALL then
 		local from = CFrame.lookAt(middle + away * SHORT_BACK, middle)
 		camera.CFrame = from * CFrame.Angles(-SHORT_DOWN, 0, 0)
@@ -200,9 +182,7 @@ function CrateScene.play(id: string, best: string)
 		end
 		if open > 0 then
 			-- Fast at first, then slower.
-			local side = SPREAD * (1 - (1 - open) ^ 3)
-			left:PivotTo(landed * CFrame.new(-side, 0, 0) * leftOffset)
-			right:PivotTo(landed * CFrame.new(side, 0, 0) * rightOffset)
+			lid:PivotTo(landed * Cases.motion(id, 1 - (1 - open) ^ 3))
 		end
 		RunService.PreRender:Wait()
 	end

@@ -11,6 +11,7 @@ local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
 
+local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local ContractScreen = {}
 
 local REFRESH_EVERY = 0.2
@@ -46,6 +47,17 @@ local function tile(parent: Instance, reward: MatchRewards.Reward, order: number
 	gives.Size = UDim2.new(1, 0, 0, 22)
 	gives.TextXAlignment = Enum.TextXAlignment.Center
 	gives.TextColor3 = if reward.crate then Ui.colors.bone else Ui.colors.scrap
+	if reward.crate then
+		local icon = Instance.new("ViewportFrame")
+		icon.Name = "RewardCrate"
+		icon.BackgroundTransparency = 1
+		icon.Position = UDim2.new(0, 0, 1, -26)
+		icon.Size = UDim2.fromOffset(28, 26)
+		icon.Parent = frame
+		PartPreview.crate(icon, reward.crate)
+		gives.Position = UDim2.new(0, 30, 1, 0)
+		gives.Size = UDim2.new(1, -30, 0, 22)
+	end
 	Ui.fitText(gives)
 	return { frame = frame, matches = matches, gives = gives, check = check, stroke = stroke }
 end
