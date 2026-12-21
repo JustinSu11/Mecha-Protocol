@@ -104,7 +104,7 @@ Purchases.add(starter, "slot", product("MechSlot", ""), DAY)
 assert(#starter.builds == 2 and #starter.builds[2] == #starter.builds[1] and starter.builds[2] ~= starter.builds[1])
 
 -- Who can't have random items gets one fixed part for each crate, of the grade in the design doc.
-for id, grade in { Contraband = 8, Kingpin = 9 } do
+for id, grade in { Rustbox = 3, Lockbox = 4, Warden = 5, Doomsday = 6, Contraband = 8, Kingpin = 9 } do
 	local limited = newSave()
 	local before = table.clone(limited.owned)
 	Purchases.add(limited, "gift", product("Crate", id, 10), DAY, true)

@@ -273,7 +273,7 @@ function FeaturedScreen.start()
 						card,
 						if canBuy
 							then `{UiText.number(crate.price or 0)} SCRAP`
-							else UiText.colored("FROM FIGHTS", Ui.colors.dim:ToHex()),
+							else UiText.colored("FROM PLAYING", Ui.colors.dim:ToHex()),
 						not canBuy or Ui.scrap() >= (crate.price or 0)
 					)
 					if shows then
