@@ -24,7 +24,14 @@ Claude's reading of the shots above, to be judged in D124:
 2. **Empty.** No tools, cables, scrap or signs of work around the docks.
 3. **Odd materials.** Some pillars and drums show a pink stone-like texture.
 
+## How bright it is
+
+Justin said on 2026-12-21 that the hangar's lighting needs work too, and that the garage is too dark overall. That wins over the dark ceilings Danny's agent asked for in D124.
+
+[Robocraft's early garage](https://www.indiedb.com/games/robocraft/images/the-garage-save-as-many-robots-as-you-like) is the reference: white light on the robot, grey surroundings, orange bay markings with a big bay number on the floor. On a scale from 0 to 255, that picture averages 75, and 90 around the robot. Our shots of version 79 averaged 42 to 74. The goal for a dock with a mech in it is an average of at least 90 on every sky, with the mech as the brightest thing in view (the number is Claude's choice). [light.luau](../../models/map/light.luau) and the lamps in [dress.luau](../../models/map/dress.luau) do the lighting.
+
 ## References
+
 
 - **Pacific Rim's Shatterdome:** artists added scaffolding, cranes and welders "for a very active site", lit it in sections to "feel the space", and dirtied a first version that was "too clean" ([CGW, Go Large](https://www.cgw.com/Publications/CGW/2013/Volume-36-Issue-5-July-August-2013-/Go-Large.aspx)).
 - **Mech hangar kits** list what a bay holds: gantry bay, repair cradle, overhead crane, catwalks and stairs, blast door, weapon racks, missile trolleys, tool carts and chests, welding gear ([LP Architects Mech Hangar](https://forums.unrealengine.com/t/lp-architects-mech-hangar-full-modular-500-assets/2876653)).

@@ -13,7 +13,7 @@ local AssetService = game:GetService("AssetService")
 local RUST = Color3.fromHex("#242628")
 local STEEL = Color3.fromHex("#565451")
 local HAZARD = Color3.fromHex("#B77B30")
-local LAMP = Color3.fromHex("#FFD099")
+local LAMP = Color3.fromHex("#FFF1DC") -- whiter than D124's #FFD099, so the mech's paint reads true
 
 -- Roblox lights reach 120 studs at most, so a lamp has to hang this low to light the deck. The first version hung
 -- at about 170 studs with a range of 60 and never reached it.
