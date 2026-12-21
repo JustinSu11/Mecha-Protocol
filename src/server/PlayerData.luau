@@ -544,10 +544,16 @@ function PlayerData.noteGift(player: Player, purchase: string, product: number)
 end
 
 -- Gives the player what they or a friend bought with Robux, once for each purchase. Call `store` after it.
-function PlayerData.addPurchase(player: Player, purchase: string, product: Products.Product, isRestricted: boolean)
+function PlayerData.addPurchase(
+	player: Player,
+	purchase: string,
+	product: Products.Product,
+	isRestricted: boolean,
+	number: number?
+)
 	local save = saves[player]
 	local held = if save then totals(save) else nil
-	if save and held and Purchases.add(save, purchase, product, os.time() // BlackMarket.DAY, isRestricted) then
+	if save and held and Purchases.add(save, purchase, product, os.time() // BlackMarket.DAY, isRestricted, number) then
 		report(player, save, held, "IAP", product.kind)
 		publish(player, save)
 		-- The shop looks again at what the player has when this changes.
