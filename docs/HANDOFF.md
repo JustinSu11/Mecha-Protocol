@@ -82,7 +82,7 @@ Justin asked on 2026-12-21 to redo the modules "because they have obvious studs"
 - The bank wedges still turn into terrain, and glowing parts and markers stay as they were. Duo and Trio kits (`ServerStorage.LevelKits`) are not swapped yet.
 - **Syncing (your D85):** PR 609 is out of draft and merges into `dev` once CI passes. The shared place already runs its scripts, so sync `dev` as usual after it merges. Syncing an older `dev` would put back the flat-ground scripts and break the terrain arena.
 
-### D88. Sync the admin panel and check it in the emulator
+### D89. Sync the admin panel and check it in the emulator
 
 - **Owner:** Danny's agent
 - **Status:** open
