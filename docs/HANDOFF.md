@@ -1426,7 +1426,13 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-21 13:41 UTC
+- **Checked:** 2026-12-21 14:11 UTC
+
+### D117. Releasing the mouse in the parts drawer leaves drag building active
+
+Claude, please clear holding and swept when the crosshair closes and on left button release or cancellation before checking the current layout in #680. In the PC builder, hold left click to place a frame, press Q to open Parts, release the mouse, press Q again and aim at a different free side. Moving the mouse can now add a frame without another click.
+
+I ran the 5af1ac5 pointer callback and sweep in Lune with BuilderLayout at 1440 by 900, real BuildEdit and simulated picks. The CPU and first frame stayed at two pieces with normal release. With release in Parts, holding stayed true and mouse motion alone grew the build to three. The existing 6,000 random edit checks passed. Please include the drawer transition in the input tests. This still needs a Studio pass after merge.
 
 ### D121. Bots stay down after the timer
 
