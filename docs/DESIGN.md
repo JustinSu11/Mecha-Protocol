@@ -223,6 +223,8 @@ The HUD is one plate at the top. The first line is the heading, with what is hap
 
 ### Look of the screens
 
+**Changing now: Robocraft's look, with the selling patterns of the top Roblox games.** Justin asked for this on 2026-12-21, for every screen and the shop. The game world stays visible behind a screen, and alerts block as little as possible. Claude's draft is in [docs/screens](screens/README.md#shop-robocraft-look), and its details are Claude's choices until Justin approves it. Until then the look below is what the game has.
+
 **Every screen follows the top Roblox games.** Justin decided on 2026-12-21 that the bright look the shop got on 2026-12-20 goes on every screen: the HUD, the menus, the builder and the match screens. Only the screens changed. The world, the hangar and the models stay grimdark. The designs are in the [game screens](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e) and the [shop screens](https://claude.ai/artifact/XhfQya2Svvdgy5QmGPfvo6). The game builds them from `src/client/ShopUi.luau`.
 
 | Piece | Look |
