@@ -12,6 +12,7 @@ local UiText = require(Shared:WaitForChild("UiText"))
 local StatBars = require(Shared:WaitForChild("StatBars"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
+local TitlesScreen = require(script.Parent:WaitForChild("TitlesScreen"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local InventoryScreen = {}
@@ -34,6 +35,13 @@ function InventoryScreen.start()
 	-- Wide, so the parts sit in a grid of cards with the picked one beside them.
 	local menu = HangarMenu.create("Inventory", 1, true)
 	local tabButtons = Ui.tabs(menu.window.body, TABS)
+	-- Titles are something the player has too, so their window opens from here.
+	local titles = Ui.button(menu.window.header, "Titles")
+	titles.AnchorPoint = Vector2.new(1, 0.5)
+	titles.Position = UDim2.new(1, -60, 0.5, -1)
+	titles.Size = UDim2.fromOffset(84, 36)
+	titles.TextSize = 16
+	menu.window.title.Size -= UDim2.fromOffset(92, 0)
 	local list = menu.panel
 	local panel = Ui.scroll(menu.window.body, 6, 8)
 	-- Taps between its buttons must not fire the mech's weapons.
@@ -464,12 +472,17 @@ function InventoryScreen.start()
 		busy = false
 		refresh()
 	end)
-	menu.toggle.Activated:Connect(function()
+	local function open()
 		tab, picked, message = "Parts", nil, ""
 		clear()
 		menu.show()
 		refresh()
 		load()
+	end
+	menu.toggle.Activated:Connect(open)
+	titles.Activated:Connect(function()
+		menu.hide()
+		TitlesScreen.open(open)
 	end)
 	menu.close.Activated:Connect(function()
 		menu.hide()

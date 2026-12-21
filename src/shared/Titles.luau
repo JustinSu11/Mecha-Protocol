@@ -2,6 +2,9 @@
 -- Titles: words a player wears over their pilot's head. Justin decided on 2026-12-21 that the tag over a pilot is a
 -- title earned as a cosmetic, and that the free and premium season tracks give different ones. See "Titles" in
 -- docs/DESIGN.md. A player owns a title when their save's extras hold its key, and wears one at a time.
+local Season = require("./Season")
+local WeeklyRewards = require("./WeeklyRewards")
+
 local Titles = {}
 
 -- `number` is stored in the save to say which title is worn, so it never changes once a title exists. `weekly` titles
@@ -44,6 +47,41 @@ function Titles.owns(extras: { [string]: number }, id: string, hasWeekly: boolea
 		return false
 	end
 	return if title.weekly then hasWeekly else extras[Titles.key(id)] ~= nil
+end
+
+-- How a player earns a title, such as "Season 1 premium, level 50".
+function Titles.source(id: string): string
+	local title = byId[id]
+	if title and title.weekly then
+		return `Weekly top {WeeklyRewards.TITLE_PLACES}`
+	end
+	local key = Titles.key(id)
+	for level = 1, Season.LEVELS do
+		if Season.freeReward(level).extra == key then
+			return `Free season track, level {level}`
+		end
+	end
+	for number, theme in Season.themes do
+		for level, reward in theme.premium do
+			if reward.extra == key then
+				return `Season {number} premium, level {level}`
+			end
+		end
+	end
+	return ""
+end
+
+-- Every title for the menu: the ones the player has first, and the rarest first in both groups.
+function Titles.sorted(extras: { [string]: number }, hasWeekly: boolean): { Title }
+	local sorted: { Title } = {}
+	for _, wanted in { true, false } do
+		for at = #list, 1, -1 do
+			if Titles.owns(extras, list[at].id, hasWeekly) == wanted then
+				table.insert(sorted, list[at])
+			end
+		end
+	end
+	return sorted
 end
 
 -- Every title the player may wear, in the list's order.
