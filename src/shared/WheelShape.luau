@@ -5,6 +5,8 @@
 local WheelShape = {}
 
 local TOP = -math.pi / 2
+-- Roblox draws a line at most 100 pixels thick. This leaves room for the overlap.
+local LEAST_RINGS, THICKEST = 4, 85
 
 -- How big the ring is on a screen this tall, as its outer and inner radius. Around a pilot it leaves more room in the
 -- middle, so they stay visible.
@@ -32,6 +34,53 @@ function WheelShape.span(index: number, count: number, radius: number, gap: numb
 	local middle = TOP + (index - 1) * step
 	local trim = gap / 2 / radius
 	return middle - step / 2 + trim, middle + step / 2 - trim
+end
+
+export type Ring = { radius: number, thickness: number }
+
+-- The arcs that fill the wheel from its hole to its edge, from the inside out. Two neighbors overlap by this many
+-- pixels, so no line shows between them. None is thicker than Roblox can draw.
+function WheelShape.rings(inner: number, outer: number, overlap: number): { Ring }
+	local deep = outer - inner
+	local count = math.max(LEAST_RINGS, math.ceil(deep / THICKEST))
+	local thickness = (deep + (count - 1) * overlap) / count
+	local rings: { Ring } = {}
+	for index = 1, count do
+		rings[index] = { radius = inner + thickness / 2 + (index - 1) * (thickness - overlap), thickness = thickness }
+	end
+	return rings
+end
+
+export type Line = { fromX: number, fromY: number, toX: number, toY: number }
+
+-- The two straight strips along the sides of a wedge, as the line in the middle of each. They give the wedge clean
+-- sides, because Roblox cuts the end of a thick arc at a slant.
+function WheelShape.sides(
+	index: number,
+	count: number,
+	inner: number,
+	outer: number,
+	gap: number,
+	thickness: number
+): { Line }
+	local step = 2 * math.pi / count
+	local middle = TOP + (index - 1) * step
+	local off = (gap + thickness) / 2
+	local near, far = math.sqrt(math.max(inner * inner - off * off, 0)), math.sqrt(outer * outer - off * off)
+	local lines: { Line } = {}
+	for place, inward in { 1, -1 } do
+		local angle = middle - inward * step / 2
+		local x, y = math.cos(angle), math.sin(angle)
+		-- Square to the side, into the wedge.
+		local acrossX, acrossY = -y * inward * off, x * inward * off
+		lines[place] = {
+			fromX = x * near + acrossX,
+			fromY = y * near + acrossY,
+			toX = x * far + acrossX,
+			toY = y * far + acrossY,
+		}
+	end
+	return lines
 end
 
 -- The point in the middle of a wedge.
