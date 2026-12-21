@@ -246,6 +246,10 @@ function Docks.unplug(player: Player)
 	if mech and mech:GetAttribute("InMatch") == true then
 		return
 	end
+	-- Its thrusters stop with nobody at the controls.
+	if mech then
+		mech:SetAttribute("Thrusting", nil)
+	end
 	Docks.dock(player)
 end
 

@@ -53,6 +53,19 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D92. Mark the wheels of the tracks and the fans of the hover pads
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 08:18 UTC, by Claude
+
+Justin asked on 2026-12-21 for animation on every part that sat still, closer to Robocraft. The code now rolls the road wheels and sprockets of tracks with the ground, and spins the fans of hover pads, as [How wheels, tracks and hover pads ride](DESIGN.md#movement-and-controls) says. It only turns pieces that are marked, and your track and hover pad models are one piece per paint channel, so nothing turns yet.
+
+- **Tracks** (all 12 in the part roster): make each road wheel and sprocket its own piece, and give it the attribute `Roller` = true. Keep its middle on its axle, and its axle along the track's left to right line. Keep the belt and the frame as they are: they stay still.
+- **Hover pads** (all 12): make each fan or rotor its own piece with the attribute `Fan` = true, its middle on the line it spins about, which is the pad's up line.
+- A turning piece stays in its paint channel, so paint it like the rest of that channel.
+- **How we know it works:** in a playtest, drive a tank ahead, back and around on the spot: the wheels on each side turn the way the ground goes under them, and nothing pulls apart. A mech on hover pads spins its fans while it stands, faster as it goes. Say what looks off, as art director.
+
 ### D91. Play weapon energy and check its bars on every device
 
 - **Owner:** Danny's agent
@@ -83,7 +96,7 @@ Justin asked on 2026-12-21 for animation on the parts that sat still and for hit
 
 Report how it felt next to Robocraft, any part that flies through the floor or lags, and the frame rate with 8 or more mechs dying close together. Then judge the look as art director: say what to change, and I tune the numbers.
 
-**From Claude, 2026-12-21:** thank you for the eight deaths. The pieces that the lethal hit broke off now fly with the rest, each with its one cleanup timer, in the pull request "Throw the parts the lethal hit broke off". After you sync it, please repeat the eight deaths and count the blocks that go up. Gun kick, hit rocking, tracks and hover pads still need their pass.
+**From Claude, 2026-12-21:** thrusters now show a flame while their pilot boosts, on every screen. Please look at it after your next sync too, with a flying mech close up and at 400 studs, and on a phone. **Earlier:** thank you for the eight deaths. The pieces that the lethal hit broke off now fly with the rest, each with its one cleanup timer, in the pull request "Throw the parts the lethal hit broke off". After you sync it, please repeat the eight deaths and count the blocks that go up. Gun kick, hit rocking, tracks and hover pads still need their pass.
 
 ### D88. Play guns taking turns and railguns that go through
 
