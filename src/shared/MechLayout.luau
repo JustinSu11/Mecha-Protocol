@@ -362,42 +362,140 @@ function MechLayout.tidy(build: BuildRules.Build): (BuildRules.Build, number)
 	return tidy, #build - #tidy
 end
 
--- Moves an older build, which hangs from snaps, onto the grid: every part goes in the cell its snap is in, turned as
--- close as it can to how it was. Parts that end up in a taken cell or held by nothing are left out.
+-- The starter mech from before the grid. A player who still has it gets today's starter mech, built from the same
+-- parts with a frame on each side in place of the beam, so nothing is lost and its paint stays on.
+local OLD_STARTER = {
+	{ "JunkCpu" },
+	{ "JunkBeam", 1, 2 },
+	{ "JunkLeg", 2, 1 },
+	{ "JunkLeg", 2, 2 },
+	{ "JunkFrame", 1, 1 },
+	{ "JunkPlate", 1, 5 },
+	{ "JunkPlate", 1, 6 },
+	{ "JunkCannon", 1, 4 },
+}
+-- For each part of today's starter mech, the old part whose paint and finish it takes.
+local OLD_STARTER_PAINT = { 1, 2, 2, 5, 6, 7, 4, 3, 8 }
+
+local function oldStarter(build: BuildRules.Build): BuildRules.Build?
+	if #build ~= #OLD_STARTER then
+		return nil
+	end
+	for index, wanted in OLD_STARTER do
+		local placed = build[index]
+		if placed.id ~= wanted[1] or placed.parent ~= wanted[2] or placed.snap ~= wanted[3] then
+			return nil
+		end
+		if (placed.turn or 0) ~= 0 then
+			return nil
+		end
+	end
+	local starter: BuildRules.Build = {
+		{ id = "JunkCpu" },
+		{ id = "JunkFrame", parent = 1, cell = { x = 1, y = 0, z = 0 }, face = 4 },
+		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 0, z = 0 }, face = 3 },
+		{ id = "JunkFrame", parent = 1, cell = { x = 0, y = 1, z = 0 }, face = 1 },
+		{ id = "JunkPlate", parent = 1, cell = { x = 0, y = 0, z = -1 }, face = 5 },
+		{ id = "JunkPlate", parent = 1, cell = { x = 0, y = 0, z = 1 }, face = 6 },
+		{ id = "JunkLeg", parent = 2, cell = { x = 1, y = -1, z = 0 }, face = 2 },
+		{ id = "JunkLeg", parent = 3, cell = { x = -1, y = -1, z = 0 }, face = 2 },
+		{ id = "JunkCannon", parent = 4, cell = { x = 1, y = 1, z = 0 }, face = 4 },
+	}
+	for index, from in OLD_STARTER_PAINT do
+		local old = build[from]
+		starter[index].paint = if old.paint then table.clone(old.paint) else nil
+		starter[index].finish = old.finish
+	end
+	return starter
+end
+
+-- How far a converted part may be from where it was, in cells. Farther ones are left out.
+local SEARCH = 2
+
+-- Moves an older build, which hangs from snaps, onto the grid. Each part, in order, goes on the free side of a part
+-- already on the grid that puts it nearest to where it was, preferring the part it hung from and the way it faced.
+-- Parts with no such side within reach are left out.
 -- Returns the build on the grid and how many parts were left out.
 function MechLayout.toGrid(build: BuildRules.Build): (BuildRules.Build, number)
 	if #build < 2 or BuildRules.onGrid(build) then
 		return build, 0
 	end
+	local starter = oldStarter(build)
+	if starter then
+		return starter, 0
+	end
 	local spots = MechLayout.place(build)
 	local moved: BuildRules.Build = { table.clone(build[1]) }
 	moved[1].parent, moved[1].snap = nil, nil
+	local movedFrom: { [number]: number } = { [1] = 1 }
+	local cellsOf: { { Cell } } = { { vec(0, 0, 0) } }
+	local taken: { [string]: boolean } = { [cellKey(vec(0, 0, 0))] = true }
+	local size = MechLayout.CELL
 	for index = 2, #build do
-		local placed = build[index]
-		local out = MechLayout.snapOut(build, spots, placed.parent :: number, placed.snap :: number)
-		local face = MechLayout.faceAlong(out)
-		local point = MechLayout.snapPoint(build, spots, placed.parent :: number, placed.snap :: number)
-		local size = MechLayout.CELL / 2
-		local cell = MechLayout.cellAt(add(point, MechLayout.faceOut(face), size))
-		local old = spots[index]
-		local best, bestScore = 0, -math.huge
-		for turns = 0, 3 do
-			local spot = MechLayout.gridSpot(placed.id, cell, face, turns)
-			local score = dot(spot.right, old.right) + dot(spot.up, old.up) + dot(spot.back, old.back)
-			if score > bestScore then
-				best, bestScore = turns, score
+		local placed, old = build[index], spots[index]
+		local best: { cell: Cell, face: number, turn: number }? = nil
+		local bestScore = -math.huge
+		local bestCells: { Cell } = {}
+		for holder, cells in cellsOf do
+			if MechLayout.holds(moved[holder].id) then
+				-- The part it hung from wins over a nearer one.
+				local own = if movedFrom[holder] == placed.parent then size else 0
+				for _, under in cells do
+					local away = math.max(
+						math.abs(under.x * size - old.position.x),
+						math.abs(under.y * size - old.position.y),
+						math.abs(under.z * size - old.position.z)
+					)
+					if away <= (SEARCH + 1) * size then
+						for face = 1, 6 do
+							local out = MechLayout.faceOut(face)
+							local cell = shifted(under, out)
+							if not taken[cellKey(cell)] then
+								for turns = 0, 3 do
+									local spot, need = MechLayout.gridSpot(placed.id, cell, face, turns)
+									local free = true
+									for _, c in need do
+										free = free and not taken[cellKey(c)]
+									end
+									local moves = math.sqrt(
+										(spot.position.x - old.position.x) ^ 2
+											+ (spot.position.y - old.position.y) ^ 2
+											+ (spot.position.z - old.position.z) ^ 2
+									)
+									local looks = dot(spot.right, old.right)
+										+ dot(spot.up, old.up)
+										+ dot(spot.back, old.back)
+									local score = own - moves + looks * size / 4
+									if free and moves <= SEARCH * size and score > bestScore then
+										best, bestScore, bestCells =
+											{ cell = cell, face = face, turn = turns }, score, need
+									end
+								end
+							end
+						end
+					end
+				end
 			end
 		end
-		local copy = table.clone(placed)
-		copy.parent, copy.snap = nil, nil
-		copy.cell, copy.face, copy.turn = cell, face, if best ~= 0 then best else nil
-		table.insert(moved, copy)
+		if best then
+			local copy = table.clone(placed)
+			copy.parent, copy.snap = nil, nil
+			copy.cell, copy.face, copy.turn = best.cell, best.face, if best.turn ~= 0 then best.turn else nil
+			table.insert(moved, copy)
+			movedFrom[#moved] = index
+			cellsOf[#moved] = bestCells
+			for _, c in bestCells do
+				taken[cellKey(c)] = true
+			end
+		end
 	end
 	local tidy = MechLayout.tidy(moved)
 	return tidy, #build - #tidy
 end
 
--- Reads a build like BuildRules.read, and moves an older one onto the grid.
+-- Reads a build like BuildRules.read, and moves an older one onto the grid. An older build that would lose a part
+-- or stop passing its checks on the grid stays as it was, so its data is never lost. The builder moves that one when
+-- the player edits it.
 function MechLayout.read(raw: unknown): BuildRules.Build?
 	local build = BuildRules.read(raw)
 	if not build then
@@ -406,18 +504,29 @@ function MechLayout.read(raw: unknown): BuildRules.Build?
 	if BuildRules.onGrid(build) then
 		return (MechLayout.tidy(build))
 	end
-	-- An older build that isn't attached properly can't be laid out, so it stays as it is and fails its checks.
+	if not MechLayout.laidOut(build) then
+		return build
+	end
+	local moved, dropped = MechLayout.toGrid(build)
+	if dropped > 0 or #MechLayout.problems(moved) > #MechLayout.problems(build) then
+		return build
+	end
+	return moved
+end
+
+-- Whether an older build hangs together properly enough to be laid out from its snaps.
+function MechLayout.laidOut(build: BuildRules.Build): boolean
 	for index = 2, #build do
 		local placed = build[index]
 		local parent = placed.parent and build[placed.parent]
 		if not parent or (placed.parent :: number) >= index or not placed.snap or not Parts.list[parent.id] then
-			return build
+			return false
 		end
 		if not Parts.list[parent.id].snaps[placed.snap] or not Parts.list[placed.id] then
-			return build
+			return false
 		end
 	end
-	return (MechLayout.toGrid(build))
+	return true
 end
 
 -- Only call this with a build that BuildRules accepts.
