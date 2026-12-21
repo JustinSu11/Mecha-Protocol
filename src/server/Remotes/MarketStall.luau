@@ -6,6 +6,7 @@ local BlackMarket = require(ReplicatedStorage.Shared.BlackMarket)
 local Products = require(ReplicatedStorage.Shared.Products)
 local Docks = require(script.Parent.Parent.Docks)
 local MarketStock = require(script.Parent.Parent.MarketStock)
+local Funnels = require(script.Parent.Parent.Funnels)
 local PlayerData = require(script.Parent.Parent.PlayerData)
 
 local MarketStall = {}
@@ -45,6 +46,7 @@ function MarketStall.start()
 			for _, offer in stock.offers do
 				if offer.id == id and offer.price == price then
 					worked = PlayerData.buyOffer(player, offer, stock.day)
+					Funnels.shopping(player, worked)
 				end
 			end
 		end

@@ -1578,6 +1578,50 @@ The board pays each player once a week, even if they rejoin or switch servers. T
 - The archive and leaderboard are shared across all servers. The archive goes in a data store with an ordered data store for the copy count, and the weekly board uses an ordered data store keyed by week. All calls are wrapped in `pcall`, and the tablet shows a "try again" message on failure.
 - A leaderboard build is saved with the player's score at the end of each match, so the board shows the build that earned the score.
 
+## Tracking
+
+**Justin, 2026-12-20: "we need extensive funnel tracking so we know where we are lacking to improve this game and future games."** The game reports each step a player takes to Roblox's own analytics, so the Creator Hub shows where players stop. Research behind it: [Roblox player funnels](https://claude.ai/artifact/PZoG8ut4mrDsxTN1qiVFCc). Which steps, events and names are tracked is Claude's choice.
+
+Roblox only takes these events from the server and in a published game, so nothing shows from Studio. Set the Workspace attribute `PrintTracking` to true in Studio to see every event in the output instead. Roblox allows 10 funnels, 100 custom events, 5 currencies and 20 kinds of transaction per game. This plan uses 8, 16, 3 and 8, leaving room.
+
+**For future games:** `src/server/Tracking.luau` knows nothing about this game. A new game copies it with `src/shared/TrackingPlan.luau`, writes its own plan, and calls it from its own code. `src/server/Funnels.luau` is this game's part.
+
+### Funnels
+
+A funnel is a row of steps in order. Roblox counts how many players reach each step. If a later step comes first, Roblox counts the steps before it as done, so each row only has steps that always come in that order. A funnel marked "once" counts each player once. The others count again for each match, visit or day.
+
+| Funnel | Counts | Steps |
+|---|---|---|
+| Onboarding | once, new players only | Joined, In mech, Reached practice arena, Hit the target, Destroyed the target, Repaired, Opened the Rustbox, Ready in an airlock, First match launched, First match finished, Reached level 2 |
+| Match | each match | In an airlock, Launched, Finished, Dealt damage, Destroyed a mech |
+| Shop | each time a shop tab opens | Opened the shop, Asked to buy, Bought |
+| RobuxPurchase | each purchase window | Purchase window opened, Paid |
+| Builder | each time the builder opens | Opened the builder, Saved a build, Took it into a match |
+| Daily | each day | Played today, First match today, First contract done, All contracts done |
+| Social | each time the Invite window opens | Opened invite, Friend joined, Played a match together |
+| Season | each season | Earned season XP, Season level 5, Season level 20, Last season level |
+
+- A new player is one with no XP who hasn't done the first fight. Players who skip the first fight still reach the match steps.
+- "First match today" counts matches with damage dealt, like the [match rewards](#match-rewards).
+- The Shop funnel's first step names the tab (Parts, Crates or Black Market), so each tab's sales can be compared.
+
+### Economy
+
+Every change to Scrap, crates and parts is reported with what caused it, so the Creator Hub's economy page shows where they come from and go.
+
+| Currency | Comes from | Goes to |
+|---|---|---|
+| Scrap | match pay, match rewards, the season pass, selling parts, Robux purchases | parts, Black Market offers, crates |
+| Crates | match drops, contracts, match rewards, weekly rewards, the first fight, Scrap, Robux | opening them |
+| Parts | crates, levels, achievements, the season pass, the store, fusing | selling, fusing |
+
+### Events and the player's path
+
+- **Custom events:** dying, damage, kills and Scrap per match, won or lost, leaving during a match, seconds from joining to the first match, skipping the first fight, each screen opened, crates opened, parts fused, gifts sent, Robux spent, friends who joined, and finishing the day's match rewards.
+- **Levels:** each account level reached.
+- **The player's path:** where each player goes next (hangar, a screen, the builder, a practice arena, an airlock, a match, leaving the game). Roblox draws it as a flow chart.
+- Every event carries the player's level group (1-4, 5-9, 10-14, 15-24, 25+) and the place (Solo, Duo or Trio), so any chart can be split by them.
+
 ## Lessons from similar games
 
 Robocraft, the main inspiration, tried loot crates as its part source and removed them. That is the strongest reason to make fixed unlocks the main path here.

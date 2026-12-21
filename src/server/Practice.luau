@@ -3,6 +3,7 @@
 -- Practice gives no rewards, because Fights only counts mechs in a match.
 local Players = game:GetService("Players")
 local Bounds = require(script.Parent.Bounds)
+local Funnels = require(script.Parent.Funnels)
 local MechHealth = require(script.Parent.MechHealth)
 
 local Practice = {}
@@ -32,7 +33,7 @@ local function contains(zone: BasePart, position: Vector3): boolean
 	return Bounds.contains(placeIn(zone, position), list(zone.Size))
 end
 
-local function update(mech: Model)
+local function update(player: Player, mech: Model)
 	-- The match decides about weapons once a mech is in it.
 	if mech:GetAttribute("InMatch") == true then
 		return
@@ -50,6 +51,7 @@ local function update(mech: Model)
 	end
 	mech:SetAttribute("Practice", inside)
 	mech:SetAttribute("Armed", inside ~= nil)
+	Funnels.went(player, if inside then "Practice arena" else "Hangar")
 	if not inside then
 		-- More than enough of both to restore any mech at once.
 		MechHealth.repair(mech, 1e5, 1e6)
@@ -100,7 +102,7 @@ function Practice.start(yard: Model, mechOf: (Player) -> Model?)
 			for _, player in Players:GetPlayers() do
 				local mech = mechOf(player)
 				if mech then
-					update(mech)
+					update(player, mech)
 				end
 			end
 		end

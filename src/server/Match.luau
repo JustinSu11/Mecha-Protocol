@@ -11,6 +11,7 @@ local BotPlan = require(script.Parent.BotPlan)
 local BotSquads = require(script.Parent.BotSquads)
 local Docks = require(script.Parent.Docks)
 local Fights = require(script.Parent.Fights)
+local Funnels = require(script.Parent.Funnels)
 local MatchClock = require(script.Parent.MatchClock)
 local MechHealth = require(script.Parent.MechHealth)
 local MoveGuard = require(script.Parent.MoveGuard)
@@ -146,6 +147,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		table.clear(launchedWith)
 		BotSquads.clear()
 		Fights.clear()
+		Funnels.newRound()
 		ArenaRotation.prepareBreak(yard)
 	end
 
@@ -181,6 +183,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			table.insert(together, { model = mech, player = player })
 		end
 		clearOnFoot(airlocks)
+		Funnels.launched(squadOf)
 		local players: { Player } = {}
 		for player in fighters do
 			table.insert(players, player)
@@ -266,6 +269,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 				player:SetAttribute("EarnedContracts", table.concat(contracts, " "))
 				local rewards = if feats then PlayerData.recordMatchRewards(player, feats) else {}
 				player:SetAttribute("EarnedMatchRewards", table.concat(rewards, " "))
+				Funnels.finished(player, feats, squadOf[player] == winner, scrap)
 				local crates = if Fights.dealtDamage(mech) then PlayerData.finishFight(player) else {}
 				player:SetAttribute("EarnedCrates", table.concat(crates, " "))
 				local score, build = Fights.rankedScore(mech), launchedWith[player]
@@ -326,6 +330,12 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		return winner
 	end
 
+	Players.PlayerRemoving:Connect(function(player)
+		if fighters[player] then
+			Funnels.leftMatch(player, clock.phase)
+		end
+	end)
+
 	startBreak()
 	while true do
 		local seconds = task.wait(TICK)
@@ -336,6 +346,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			if not isTooStrong(entry.mech, limit) then
 				table.insert(standing, { airlock = entry.airlock, squad = entry.squad })
 				table.insert(waiting, entry.player)
+				Funnels.inAirlock(entry.player)
 			end
 		end
 		claims = ReadyCheck.update(claims, standing)

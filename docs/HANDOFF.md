@@ -53,6 +53,16 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D81. Check that the tracking reports each step
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 02:30 UTC, by Claude
+- **Updated:** 2026-12-21 02:30 UTC
+- **Reply:**
+
+Justin asked for full funnel tracking, so the game now reports each step a player takes to Roblox's analytics: see [Tracking](DESIGN.md#tracking). Roblox only takes these in a published game, and Claude can't open Studio. After your next sync, set the Workspace attribute `PrintTracking` to true, start a test with a new save, and play the first fight, one match with damage dealt, then open the shop, the builder and Invite. Check that the output shows `[Tracking]` lines for each onboarding step from Joined to First match finished, for the match steps, and for each screen, and that no line says "isn't in the tracking plan" or "failed". Paste the lines that look wrong here.
+
 ### D79. Look at the match rewards on the Contracts screen
 
 - **Owner:** Danny's agent

@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Products = require(ReplicatedStorage.Shared.Products)
 local Docks = require(script.Parent.Parent.Docks)
 local MarketStock = require(script.Parent.Parent.MarketStock)
+local Funnels = require(script.Parent.Parent.Funnels)
 local PlayerData = require(script.Parent.Parent.PlayerData)
 local RandomItemPolicy = require(script.Parent.Parent.RandomItemPolicy)
 
@@ -76,7 +77,9 @@ function RobuxShop.start()
 		local ok, problem = pcall(function()
 			MarketplaceService:PromptProductPurchase(player, id)
 		end)
-		if not ok then
+		if ok then
+			Funnels.prompted(player, id, product.kind)
+		else
 			warn(`The purchase window for product {id} didn't open: {problem}`)
 		end
 		return ok

@@ -5,6 +5,7 @@ local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Products = require(ReplicatedStorage.Shared.Products)
+local Funnels = require(script.Parent.Funnels)
 local Gifts = require(script.Parent.Gifts)
 local PlayerData = require(script.Parent.PlayerData)
 local RandomItemPolicy = require(script.Parent.RandomItemPolicy)
@@ -13,7 +14,7 @@ local Receipts = {}
 
 local SAVE_AGAIN_AFTER = 10
 
-type Receipt = { PlayerId: number, ProductId: number, PurchaseId: string }
+type Receipt = { PlayerId: number, ProductId: number, PurchaseId: string, CurrencySpent: number? }
 
 local function process(receipt: Receipt): Enum.ProductPurchaseDecision
 	local later = Enum.ProductPurchaseDecision.NotProcessedYet
@@ -28,6 +29,13 @@ local function process(receipt: Receipt): Enum.ProductPurchaseDecision
 	end
 	local id, productId = receipt.PurchaseId, receipt.ProductId
 	local receiver = if product.gift then PlayerData.receiverOf(player, productId) else nil
+	-- Roblox can send a purchase again, and only the first time is tracked.
+	if not PlayerData.hasPurchase(player, id) then
+		Funnels.paid(player, productId, product.kind, receipt.CurrencySpent)
+		if receiver then
+			Funnels.giftSent(player, product.kind)
+		end
+	end
 	if receiver and not PlayerData.hasPurchase(player, id) then
 		if not Gifts.send(receiver, { id = id, product = productId, from = receipt.PlayerId }) then
 			return later

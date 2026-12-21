@@ -15,6 +15,7 @@ local Parts = require(Shared:WaitForChild("Parts"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local Draft = require(script.Parent:WaitForChild("Draft"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local Track = require(script.Parent:WaitForChild("Track"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
 
 local Tablet = {}
@@ -519,6 +520,7 @@ function Tablet.start()
 	local function open()
 		panel.Visible = true
 		Ui.pop(panel)
+		Track.screen("Tablet")
 		openTab("board")
 	end
 	openButton.Activated:Connect(open)

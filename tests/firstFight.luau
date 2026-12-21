@@ -158,7 +158,14 @@ local function play(save: any, isLoading: boolean?): World
 		docked = true,
 		boards = 0,
 		lent = false,
+		-- The steps the tracking heard about, each once, in the order they first came.
+		reported = {},
 	}
+	local function report(step: string)
+		if not table.find(world.reported, step) then
+			table.insert(world.reported, step)
+		end
+	end
 	local function pilotedBy(who)
 		if who == other then
 			return world.other
@@ -177,6 +184,14 @@ local function play(save: any, isLoading: boolean?): World
 			end,
 		},
 		Collisions = { add = function() end },
+		Funnels = {
+			firstFight = function(_, stage, inMech)
+				report(if stage then `{stage}{if inMech then "" else " on foot"}` else "Done")
+			end,
+			skippedFirstFight = function(_, stage)
+				report(`Skipped at {stage}`)
+			end,
+		},
 		Docks = {
 			piloted = pilotedBy,
 			isDocked = function()
@@ -374,6 +389,15 @@ world.other = newThing("8", Vector3.new(110, 0, 500))
 assert(world.tick() and world.player:GetAttribute("GuideAt").X == 900, "It leads to someone else's airlock")
 world.player:SetAttribute("Ready", true)
 assert(not world.tick() and world.guide() == nil and target.gone, "The first fight left something behind")
+-- The onboarding funnel hears every step in the order the design doc gives, and that the player was in their mech.
+local inMech: { string } = {}
+for _, step in world.reported do
+	if not string.find(step, "on foot") then
+		table.insert(inMech, step)
+	end
+end
+local order = table.concat(inMech, ", ")
+assert(order == "Walk, Aim, Break, Repair, Crate, Airlock, Done", `The tracking heard {order}`)
 
 -- A player whose body is still loading isn't told to get in their mech.
 world = play(newSave(), true)
@@ -386,6 +410,7 @@ assert(not world.player:GetAttribute("GuideOnFoot"))
 world = play(newSave())
 world.skip()
 assert(not world.tick() and world.guide() == nil and world.targets[1].gone)
+assert(table.find(world.reported, "Skipped at Walk"), "Skipping wasn't tracked")
 assert(world.save.firstFightDone and (world.save.crates.Rustbox or 0) == 0)
 -- Skipping at the end keeps the Rustbox.
 world = play(newSave())

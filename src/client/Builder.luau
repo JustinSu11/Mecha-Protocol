@@ -31,6 +31,7 @@ local BuilderStage = require(script.Parent:WaitForChild("BuilderStage"))
 local BuilderUi = require(script.Parent:WaitForChild("BuilderUi"))
 local Draft = require(script.Parent:WaitForChild("Draft"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
+local Track = require(script.Parent:WaitForChild("Track"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
 
 local Builder = {}
@@ -154,6 +155,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		closed()
 		return
 	end
+	Track.screen("Builder")
 	local copied = Draft.take()
 	local progress = readProgress()
 	local owned: { [string]: number } = rawOwned

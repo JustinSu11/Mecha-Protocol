@@ -5,6 +5,7 @@ local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local EdgeColumn = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EdgeColumn"))
 local UiText = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiText"))
+local Track = require(script.Parent:WaitForChild("Track"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
 
 local HangarMenu = {}
@@ -105,6 +106,7 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?): Menu
 				opened = frame
 				frame.Visible = true
 				Ui.pop(frame)
+				Track.screen(name)
 			end
 		end,
 		update = function(wanted: boolean, whilePiloting: boolean?)
