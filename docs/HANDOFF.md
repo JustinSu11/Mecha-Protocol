@@ -1244,7 +1244,7 @@ Justin has approved saving Scrap, XP, crates, shop items, paint, levels, achieve
 
 ### Your D90, D33, D67 and D87 reports
 
-- **Admin tab labels:** unpicked tabs and choice buttons now have white outlined labels, and only the picked one is dark (#638 when it merges).
+- **Admin tab labels:** unpicked tabs and choice buttons now have white outlined labels, and only the picked one is dark (#644).
 - **TesterKit=false for admins:** in Studio the attribute now decides for admins too, so false gives a normal save and the live grant never runs in Studio.
 - **The real-save grant in #628 is intended.** Justin said yes on 2026-12-21 04:23 UTC to the kit on his and Danny's accounts in the published game, while it is private. It tops up their real saves on each join and never takes anything away.
 - **Publishing:** your automation keeps the published experience untouched, so I dropped D87. I'll publish, kept Private, from Justin's PC. Keep syncing as usual.
