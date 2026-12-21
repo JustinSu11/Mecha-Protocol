@@ -414,7 +414,7 @@ local function createResults(parent: Instance): ResultsCard
 
 	-- Every fighter's score, the highest first, with the player's squad in blue and the others in red.
 	local tableBox = Ui.panel(frame)
-	tableBox.Size = UDim2.new(1, 0, 0, 0)
+	tableBox.Size = UDim2.fromScale(1, 0)
 	tableBox.AutomaticSize = Enum.AutomaticSize.Y
 	tableBox.LayoutOrder = 5
 	Ui.pad(tableBox, 12, 6)
@@ -460,15 +460,15 @@ local function createResults(parent: Instance): ResultsCard
 			for at = 1, math.max(#lines, math.min(#rows, most)) do
 				local made = lines[at] or line(at)
 				lines[at] = made
-				local row = rows[at]
-				made.frame.Visible = row ~= nil and at <= most
-				if row and at <= most then
-					local mine = row.squad == own
-					made.cells[1].Text = row.name
+				local fighter = rows[at]
+				made.frame.Visible = fighter ~= nil and at <= most
+				if fighter and at <= most then
+					local mine = fighter.squad == own
+					made.cells[1].Text = fighter.name
 					made.cells[1].TextColor3 = if mine then Ui.colors.shield else Ui.colors.short
-					made.cells[2].Text = UiText.number(row.score)
-					made.cells[3].Text = UiText.number(row.dealt)
-					made.frame.BackgroundTransparency = if row.id == Players.LocalPlayer.UserId then 0.75 else 1
+					made.cells[2].Text = UiText.number(fighter.score)
+					made.cells[3].Text = UiText.number(fighter.dealt)
+					made.frame.BackgroundTransparency = if fighter.id == Players.LocalPlayer.UserId then 0.75 else 1
 				end
 			end
 			title.Text = results.title
