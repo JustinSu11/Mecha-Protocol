@@ -144,6 +144,11 @@ local function think(mech: Model, bot: Bot, now: number)
 		return
 	end
 	local position = root.Position
+	if MechDrive.tipWait(mech) then
+		-- It lies on its side. It gets up as soon as a player could, and hasn't walked into a dead end meanwhile.
+		MechDrive.getUp(mech)
+		bot.movedFrom, bot.movedAt = position, now
+	end
 	local distances: { [Model]: number } = {}
 	for _, other in bot.targets() do
 		-- Players can't see a cloaked mech either.

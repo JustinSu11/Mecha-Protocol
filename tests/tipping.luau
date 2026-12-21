@@ -89,4 +89,19 @@ local away = Tipping.new()
 Tipping.sway(away, Vector3.new(-220, 0, 0), FRAME, GRAVITY, 1)
 assert(away.speed.X > 0, "It leans away from the middle of the turn")
 
+-- Half its health in one hit knocks a steady mech over and 40% doesn't, however many frames a second the game runs at.
+for _, rate in { 20, 30, 60, 120 } do
+	for share, falls in { [0.4] = false, [0.5] = true } do
+		local hit = Tipping.new()
+		Tipping.push(hit, Vector3.xAxis, share, 1)
+		for _ = 1, 2 * rate do
+			Tipping.step(hit, 1 / rate, false)
+		end
+		assert(
+			Tipping.isDown(hit) == falls,
+			`At {rate} steps a second, a hit of {share} should {if falls then "" else "not "}tip it`
+		)
+	end
+end
+
 print("ok: tipping")

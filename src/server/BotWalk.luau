@@ -84,6 +84,8 @@ local function step(mech: Model, walk: Walk, seconds: number)
 		return
 	end
 	walk.time += seconds
+	-- One that rolled over in a turn gets up as soon as it can.
+	MechDrive.getUp(mech)
 	local now, position = walk.time, root.Position
 	local passing = walk.via[1]
 	local way = (passing or walk.goal.Position) - position
