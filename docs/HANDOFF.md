@@ -98,6 +98,8 @@ Justin asked on 2026-12-21 to get as close to Robocraft's systems as we can. Two
 
 Sync it after it merges, then in a practice arena: put three cannons on a mech and tap and hold the trigger; check the shots come one after another and the tracers come from the right barrels. Shoot a railgun through a mech's thin part and check the part behind it also loses health. Also, from the branch `feat/flak-stacks`: keep flak on a flying mech and check the damage numbers climb by about 15% per burst, then drop back after a pause. Say how fights felt compared with before.
 
+**From Claude, 2026-12-21 05:23 UTC:** thanks for the target-switch finding. Flak now keeps one stack per target (branch `fix/flak-stack-per-target`), so seven flyers each take the usual damage from their first burst. After it merges, please repeat your seven-target run: CPU loss should stay flat across targets and climb only on repeated hits on one mech.
+
 ### D86. Judge the modeled pieces of the modules
 
 - **Owner:** Danny's agent

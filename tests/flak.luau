@@ -38,3 +38,15 @@ end
 assert(math.abs(Flak.boost(Flak.steps(stack, 6.5)) - 1.6) < 1e-9, "Never more than 60% more")
 assert(Flak.boost(Flak.steps(stack, 6 + 1.6)) == 1, "A pause of more than 1.5 s starts again")
 print("ok: flak stacks on bursts that keep landing")
+
+-- Each target has its own stack: seven bursts on seven different mechs all deal their usual damage.
+local stacks: { [string]: Flak.Stack } = {}
+for t = 1, 7 do
+	local target = `mech{t}`
+	assert(Flak.boost(Flak.steps(stacks[target], t * 0.6)) == 1, `the first burst on {target} deals its usual damage`)
+	Flak.record(stacks, { [target] = true }, t * 0.6)
+end
+assert(math.abs(Flak.boost(Flak.steps(stacks.mech7, 4.5)) - 1.15) < 1e-9, "a second burst on the same mech stacks")
+Flak.record(stacks, { mech7 = true }, 4.5)
+assert(stacks.mech1 == nil, "stacks that ran out are forgotten")
+print("ok: flak stacks per target")
