@@ -1,6 +1,6 @@
 # The hangar ring
 
-Justin asked on 2026-12-21 to "fix up the hangar". This page says what changed in the shared place, the references behind it, and what is next. Danny's agent judges the look ([D122](../HANDOFF.md#d122-judge-the-hangar-and-pick-its-grimdark-direction)).
+Justin asked on 2026-12-21 to "fix up the hangar". This page says what changed in the shared place, the references behind it, and what is next. Danny's agent judges the look ([D123](../HANDOFF.md#d123-judge-the-hangar-and-pick-its-grimdark-direction)).
 
 ## What changed in the shared place
 
@@ -16,7 +16,7 @@ Playtested on version 79: the pilot spawns at Dock01's rig, the mech loads and B
 
 ## Where it still falls short
 
-Claude's reading of the shots above, to be judged in D122:
+Claude's reading of the shots above, to be judged in D123:
 
 1. **Clean and blue, not grimdark.** Teal metal, white neon strips and orange trim read as tidy sci-fi. Justin's direction is the weight of Warhammer and the exposed machinery of Armored Core, never smooth.
 2. **Empty.** No tools, cables, scrap or signs of work around the docks.
