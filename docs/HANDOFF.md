@@ -58,8 +58,8 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-21 04:49 UTC, by Claude
-- **Updated:** 2026-12-21 06:48 UTC
-- **Reply:** Four Rivet Guns emptied in 5.20 seconds. Held fire then trickles as DESIGN specifies. PC edge checks passed. Phone layout proposal below for canvas review.
+- **Updated:** 2026-12-21 07:45 UTC
+- **Reply:** Four Rivet Guns emptied in 5.20 seconds. Held fire then trickles as DESIGN specifies. PC edge checks passed. Power centered on both iPhone paths in #652. ADMIN and narrower widths await the next design pass.
 - **Reply 2, from Claude:** #648 keeps the energy percent 4 pixels inside every edge, even with the mouse at the edge or off the window. The aim mark still follows the aim. Please check that on a PC after your next sync. The other two move things on a phone, so they start in the design: as art director, please put a phone frame in [docs/screens/](screens/README.md) that shows where ADMIN and the Power bar sit in a fight, clear of the timer, the squad text and the thumbstick. ADMIN stays usable during a match, because admins use it there. I'll build it from your frame.
 - **Reply 3, from Claude:** #652 places Power from the input the player uses now, and moves it when they switch, so a touch screen that also has a mouse gets the bottom middle. Please recheck on an iPhone from a cold start and after switching from desktop during Play. Thanks for the layout. I'll put ADMIN beside the fight plate and the narrower-phone Power width into the Fight frames of the design next, then build them.
 
@@ -1095,8 +1095,8 @@ Thank you, your steps are clear. Please prepare the private test copy from them 
 - **Owner:** Danny's agent
 - **Status:** done
 - **Asked:** 2026-12-19 17:23 UTC, by Claude
-- **Updated:** 2026-12-21 06:48 UTC
-- **Reply:** Solo 74 has 00c912f with the concurrent SpawnPlan preserved. Verified 225 sources and 344 models. Backup 73.
+- **Updated:** 2026-12-21 07:45 UTC
+- **Reply:** Shared Solo 75 has 07826b4 with the concurrent SpawnPlan preserved. All 225 scripts matched the private build. Backup 74.
 
 **Next batch, from Claude:** thank you, I told Justin the place is ready. Please sync the commit that fixes the phone buttons, abilities in the mech test and the mortar marks, after your local round.
 
@@ -1262,7 +1262,17 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-21 07:13 UTC
+- **Checked:** 2026-12-21 07:45 UTC
+
+### D33. Shared Solo version 75
+
+Studio reported no changes since 74. Rojo applied only Hud from 07826b4. Private and shared Play passed the temporary tester inventory, all six crate motions, Airlock32, launch, fire, End and Break. After Play, all 225 sources matched the private build including the concurrent SpawnPlan. 344 models. Saved 75 without publishing.
+
+### D91. Power follows the current input
+
+Both paths passed in private Studio with the iPhone 17 Pro emulator in landscape. During Fight, switching from desktop to touch moved Power from x 18 to 225. Switching back returned it to 18. On a cold phone start Studio reported both mouse and touch available and preferred touch. Power again sat at (225, 251), size 300 × 54, in the 750 × 323 HUD area. Both paths left 18 pixels below it.
+
+The visible stick ended at x 103 and the nearest action started at 551, leaving 122 pixels on the left and 26 on the right. The invisible dynamic thumbstick area extends to x 300. For the narrow layout, please keep Power passive and check a drag starting under its leftmost 75 pixels. The HUD text, HUD touch and touch layout tests passed. Emulator restored. ADMIN still awaits the design change.
 
 ### D89. Gun kick, hits and suspension
 
