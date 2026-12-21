@@ -343,3 +343,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-21
 - **Check:** by eye: cockpit-height views of the arena; the openness that `models/map/cover.luau` returns
 - **Repeats:** 0
+
+### L37. Grimdark is a style, not a dim room
+
+- **Meant:** After the grimdark pass the hangar was too dark to enjoy, and one lighting setup looked fine on a clear sky and gloomy on the others. Heavy, worn metal still needs enough light to see the mech and its paint.
+- **Sure:** my reading
+- **Do:** Get the grim look from shapes, wear and muted colors, not from low light. Measure the average brightness of a place against its reference, on every sky, before calling it done.
+- **From:** Justin, 2026-12-21
+- **Check:** by eye: Claude, with the table on [the hangar page](maps/hangar.md#how-bright-it-is) on all five skies
+- **Repeats:** 0

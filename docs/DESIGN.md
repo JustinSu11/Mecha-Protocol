@@ -331,7 +331,7 @@ Justin decided this on 2026-12-18. The map gets the same level of detail as the 
 | Medium pieces, such as a car wreck, container or lamp mast | At most 4 meshes |
 | Large pieces, such as a crane or a wrecked robot | At most 12 meshes |
 | Triangles | No limit. Report the count of each piece, and of the whole map in one view |
-| Custom textures | A few shared ones for the whole map: one sheet of metal strips and at most three ground materials. Never one for a single piece. Part models still have none |
+| Custom textures | A few shared ones for the whole map: one sheet of metal strips and at most three ground materials. The hangar has three of its own: floor, wall and steel (Claude's choice, 2026-12-21). Never one for a single piece. Part models still have none |
 
 Like the limits for parts, these are our own starting numbers, to adjust after the load test.
 
@@ -370,6 +370,8 @@ Skies change the mood, not the fairness. Haze never hides a mech at fighting dis
 - the sky is Roblox's own sky, drawn from the haze and the time of day, instead of a fixed picture, so a sunset sky is orange and a night sky is dark
 
 The values live in the presets under `ServerStorage.ScrapyardKit.Skies`. The earlier ones are kept in `ServerStorage.LightingBefore20261221` to roll back to. The values are Claude's choice, for Danny's agent to judge.
+
+**The hangar is equally bright on every sky.** Justin said on 2026-12-21 that the hangar's lighting needs work too, and that the garage is too dark overall. The skies light the whole place at once, so while a player's camera is inside the ring, their own device evens the light out. It fades when they leave through an airlock, and the arena keeps the light of its sky. White light on the mech in its dock makes it the brightest thing in view, as in Robocraft's early garage. The numbers are Claude's choice: see [the hangar page](maps/hangar.md#how-bright-it-is).
 
 **Always the same**
 
