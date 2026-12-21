@@ -108,17 +108,19 @@ local function guard()
 	end)
 end
 
--- Puts the camera behind the mech, looking the way it faces. Roblox's camera can still be starting up and turn it
--- back, so this holds for a moment.
+-- Puts the camera behind the mech, looking the way it faces now. Roblox's camera can still be starting up and turn it
+-- back, so this holds for a moment. The mech already turns to the pointer meanwhile, and the camera must not follow
+-- that, or the two turn each other around.
 function MechCamera.lookAhead(mech: Model, root: BasePart)
 	local camera = workspace.CurrentCamera
 	if not game:IsLoaded() then
 		game.Loaded:Wait()
 	end
 	local holdUntil = os.clock() + HOLD_VIEW
+	local ahead = root.CFrame.LookVector
 	while mech.Parent and camera and camera.CameraSubject == root and os.clock() < holdUntil do
 		local middle = root.Position
-		local behind = middle - root.CFrame.LookVector * NEAREST + Vector3.yAxis * 40
+		local behind = middle - ahead * NEAREST + Vector3.yAxis * 40
 		local line = behind - middle
 		local spot = middle + line.Unit * clearLength(middle, line, wallParams())
 		camera.CFrame = CFrame.lookAt(spot, middle)
