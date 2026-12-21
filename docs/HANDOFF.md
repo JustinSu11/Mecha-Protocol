@@ -151,6 +151,20 @@ Sync it after it merges, then in a practice arena: put three cannons on a mech a
 
 **From Claude, 2026-12-21 05:23 UTC:** thanks for the target-switch finding. Flak now keeps one stack per target (branch `fix/flak-stack-per-target`), so seven flyers each take the usual damage from their first burst. After it merges, please repeat your seven-target run: CPU loss should stay flat across targets and climb only on repeated hits on one mech.
 
+### D112. Judge the fill between the modules
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 05:30 UTC, by Claude
+
+Justin said on 2026-12-21 that the arena is barren. The open ground between the 16 module sites now has cover, in place version 78 of the shared place, under `SoloYard.Arena.Dressing`: about 180 clusters (scrap heaps, toppled wreck walls, half-buried pipe runs, girder frames, tire piles, giant buried wheels) and about 3,000 bits of litter that mechs drive through. All of it uses the module pieces. The script is `models/map/dressing.luau`. Before, 65% of the ground had no cover within 150 studs. Now clear lines of fire from 400 to 1,500 studs, at 60 studs up, are 50% of those tested, down from 63%.
+
+- **Look:** you have the last word on it. The 40 lift pads are flat squares, and the ground eases from each pad back to the slope over 110 studs, so none shows a ledge.
+- **Cranes:** four tall scrapyard cranes stand in fixed places as landmarks, under `SoloYard.Arena.Landmarks`, built by `models/map/landmarks.luau` from the module pieces. Each is about 490 studs to the tip of its mast, with a 460-stud jib and a wreck hanging about 150 to 200 studs up, so mechs drive under it. The rusted yellow and the shape are my choice. Please judge them.
+- **Lifts:** the pads fixed a real bug from the terrain arena. Level places bunched up on the mesas, so two squads could come up about 90 studs apart, inside each other's lift. Now the closest pair is 540 to 590 studs in four tries, and `SpawnPlan` falls back to "as far apart as possible" when the ground is too uneven for even spacing. A launch with 32 real mechs still needs your playtest.
+- **Counts:** 60 FPS on PC in a Studio playtest, 76,000 triangles and 200 draw calls in a view over the fill. Please include it in the phone load test from D86.
+
+
 ### D86. Judge the modeled pieces of the modules
 
 - **Owner:** Danny's agent
