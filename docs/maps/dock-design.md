@@ -29,6 +29,8 @@ Claude's choices, not Justin's: the bridge stands open, so the mech is in full v
 
 The pieces come from [dock.py](../../models/map/dock.py), [dock.luau](../../models/map/dock.luau) puts them into a dock, and [DockPlan.luau](../../src/shared/DockPlan.luau) has the numbers that the bridge and the lift share with them.
 
+While the bridge is away, a gate closes each end of the upper walkway, so nobody walks off it. Anyone still on the bridge swings aside with it and waits there until the mech has left.
+
 ## What stays
 
 - The mech's spot, 120 by 120 by 120 studs, stays free. The walkways and the closed bridge start 64 studs from its middle.
