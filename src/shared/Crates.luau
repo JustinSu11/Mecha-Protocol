@@ -6,7 +6,7 @@ local Parts = require("./Parts")
 local Crates = {}
 
 -- Seconds the opening animation takes. Server alerts wait for it, so they never spoil the result.
-Crates.OPENING_TIME = 3
+Crates.OPENING_TIME = 5
 -- The most crates a player can open at once, so the results still fit on the screen.
 Crates.MOST_AT_ONCE = 10
 

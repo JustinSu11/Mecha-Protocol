@@ -1427,10 +1427,16 @@ Players can buy a permanent account upgrade for Robux that lets them reroll up t
 
 **Opening a crate**
 
-- Crates drop into the player's dock at mech scale and break open. Light leaking through the cracks hints at the grade, and each grade has its own color and sound.
+- Crates drop into the player's dock at mech scale, rattle on a lit pad and burst open. Light leaking through the cracks hints at the grade, and each grade has its own color and sound.
+- **The show matches the rarity, and the hangar stays visible behind it.** Justin decided both on 2026-12-21, wants no confetti because it looks childish, and approved [the design](screens/README.md#a-crate-opening). It is a real scene in the hangar that lights it up, never a picture over the screen. The grade of the best part sets the strength. The four groups are Claude's choice:
+  - Junk to Street: dust and a few sparks.
+  - Riot to Siege: a short beam, more sparks and flying scrap.
+  - Warlord to Cataclysm: a tall beam, two shockwaves and embers.
+  - Extinction to Forbidden: a beam to the roof, lightning and three shockwaves.
+- The opening takes 5 seconds, and the crate bursts after 2.
 - The server rolls the result before the animation starts. The animation never fakes a near miss.
 - Players can skip it, and can open several crates at once.
-- When the crate splits, the screen flashes in the grade's color and shows the name and grade of the best part in big letters. Until then, only the light in the cracks gives the grade away.
+- When the crate bursts, the grade of the best part shows in big letters with its name below. Until then, only the light in the cracks gives the grade away.
 
 **Server alerts**
 

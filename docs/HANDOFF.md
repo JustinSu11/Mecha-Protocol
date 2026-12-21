@@ -51,7 +51,7 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
-### D145. Check the Stats window in Studio
+### D146. Check the Stats window in Studio
 
 - **Owner:** Danny's agent
 - **Status:** open
@@ -69,6 +69,25 @@ The Stats window is in, branch `feat/stats-screen`. The rules are in [Player sta
 6. In the device emulator, on a phone on its side, an upright phone, a tablet and a PC: nothing overlaps or is cut off, and the panels scroll when they are too tall.
 
 Screenshots of the three pages next to the frames would help most.
+
+### D145. Watch a crate open in Studio
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 21:46 UTC, by Claude
+- **Updated:** 2026-12-21 21:46 UTC
+- **Reply:** none yet
+
+Crates now open with the show Justin approved, in `src/client/CrateBurst.luau`. The pictures are under [A crate opening](screens/README.md#a-crate-opening). I can't open Studio, so nobody has seen it running. After the next sync, please open crates with the tester kit until you have seen a low, a middle and a high grade, or call `CrateScene.play("Kingpin", id)` with a part of grade 1, 5, 8 and 12. Do it on a PC and in the emulator as a phone on its side:
+
+1. The crate lands on the lit pad, rattles, and bursts after 2 seconds. The view itself never shakes, and the hangar stays visible.
+2. The beam looks like light with soft edges, not like a flat strip. It reaches the roof for grades 10 to 12.
+3. Sparks and scrap bounce on the deck and don't sink into it. The pad fits the deck.
+4. The light colors the hangar around the crate, without washing out the crate.
+5. The grade and the part's name are readable and clear of the plate below them.
+6. The sounds are Roblox's landing sound, slowed down. If you have better ones, put them in ReplicatedStorage as `CrateLand` and `CrateBurst`.
+
+You judge the look. A screenshot of the burst for grades 1 and 12 would help most.
 
 ### D144. Check the new fight screen in Studio
 
