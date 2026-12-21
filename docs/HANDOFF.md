@@ -53,6 +53,21 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D85. Sync the tester kit, so testers start with everything
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 03:58 UTC, by Claude
+
+Justin asked on 2026-12-21 how he and Danny get everything when they test, because a Studio playtest only had the starter mech. Now every player in a Studio playtest gets a temporary save with 40 of every part, 50 of every crate, every palette and finish, the last level and 10 million Scrap, and goes straight to the hangar. Their real save is neither read nor written. See [Parts and progression](DESIGN.md#parts-and-progression). It is in `src/shared/TesterKit.luau` and `src/server/PlayerData.luau`.
+
+Please include it in your next D33 sync of the shared place, then start a test and check that:
+
+- the output shows the line that starts with `Studio tester kit`
+- the inventory lists every part, the crate screen shows 50 of each crate, and opening ten at once works
+- the builder shows the shop palettes and all seven finishes
+- with the Workspace attribute `TesterKit` set to false, a test starts with the starter mech and the first fight again
+
 ### D84. Pick between your models and ours where both exist
 
 - **Owner:** Danny's agent
