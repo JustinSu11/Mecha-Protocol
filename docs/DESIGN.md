@@ -1771,6 +1771,16 @@ The board pays each player once a week, even if they rejoin or switch servers. T
 - The archive and leaderboard are shared across all servers. The archive goes in a data store with an ordered data store for the copy count, and the weekly board uses an ordered data store keyed by week. All calls are wrapped in `pcall`, and the tablet shows a "try again" message on failure.
 - A leaderboard build is saved with the player's score at the end of each match, so the board shows the build that earned the score.
 
+### Player statistics
+
+Justin asked on 2026-12-21 for a statistics page, and for a way to inspect other players' statistics and see their current mech build. How it works is Claude's choice, and the screens wait for Justin's OK on [their design](https://claude.ai/artifact/SNRujDMBJszd8v16N7QV6f). Until then only the server side is in the game.
+
+- **What it shows:** level, fights, wins, mechs destroyed (by guns, ramming, blades and fists, and how many had at least twice the pilot's Power), deaths, K/D and damage dealt. These are the totals that [achievements](#parts-and-progression) already count, so everyone starts with their real history, and nothing new is saved.
+- **What counts:** the same as for achievements. A match counts as a fight once the player has dealt damage in it, and practice never counts.
+- **K/D** is mechs destroyed divided by deaths. Someone who never died counts as having died once.
+- **Whose:** anyone can look at anyone. That is everyone in the same server, and any player on the leaderboard, even when they aren't online. Someone in another server may show numbers that are a few minutes old.
+- **Their mech:** the build they have selected now, to look at only. It can't be copied from here, like on the leaderboard.
+
 ## Clans
 
 **Justin, 2026-12-21:** "you can pay to start like a clan or something in the game and clan members would get a tag for the clan. So there will be clans with clan tags and then the cosmetics would be titles." He chose a tag, a roster and a weekly clan board, without clan wars. The rest below is Claude's choice, told to Justin on 2026-12-21, taken from Blade Ball (400 Robux, invite only), Mini War (499 Robux, 20 to 50 pilots, clan board) and Pet Simulator 99 (clan ticket, leader and officers invite and kick).
