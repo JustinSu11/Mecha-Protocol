@@ -2,6 +2,7 @@
 -- The admin panel, for Justin's and Danny's accounts only. Its button shows only for players the server marked as
 -- admins, and the server checks every press again. Built from the design in docs/screens/admin/.
 -- Everyone runs the announcement banner, because announcements reach every player.
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -26,6 +27,8 @@ type Option = { id: string, name: string }
 local COMPACT_BELOW, COMPACT_SCALE = 560, 0.75
 -- How wide the list of players is, and how wide the Give and Move cards must be together to sit side by side.
 local LIST_WIDTH, SIDE_BY_SIDE = 300, 640
+-- The left thumb steers in this much of the bottom of a phone.
+local THUMB = 96
 local TOAST_FOR, BANNER_FOR = 4, 8
 -- Seconds between two reloads of the player list while it shows.
 local RELOAD_EVERY = 2
@@ -38,6 +41,18 @@ local SWITCH_OFF, SWITCH_ON = Color3.fromHex("#3a414d"), Color3.fromHex("#f7941d
 local FACES = { "#ff8a3d", "#3d7bff", "#33d14a", "#b45cff", "#ff5c8a", "#2ec4d6" }
 local TABS = { "Players", "Match & me", "Bans" }
 local BAN_NAMES = { "1 day", "7 days", "Forever" }
+
+-- Whether nothing around it hides it.
+local function isShown(item: GuiObject): boolean
+	local at: Instance? = item
+	while at and not at:IsA("LayerCollector") do
+		if at:IsA("GuiObject") and not at.Visible then
+			return false
+		end
+		at = at.Parent
+	end
+	return at ~= nil and at:IsA("LayerCollector") and at.Enabled
+end
 
 local function flex(item: GuiObject)
 	local grow = Instance.new("UIFlexItem")
@@ -1206,16 +1221,16 @@ function AdminScreen.start()
 			pick(name)
 		end)
 	end
-	-- During a fight the match lines move to the top left and the squads and the clock take the top. ADMIN goes below
-	-- whatever is in its way.
+	-- ADMIN keeps clear of the match lines, the squads and the other buttons, wherever they are on this screen.
 	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 	local home: ScreenFit.Box = { x = 12, y = 12, width = 96, height = 44 }
 	RunService.PreRender:Connect(function()
-		local hud = playerGui:FindFirstChild("MatchHud")
+		if not open.Visible then
+			return
+		end
 		local blockers: { ScreenFit.Box } = {}
-		for _, name in { "MatchPlate", "SquadScores" } do
-			local piece = hud and hud:FindFirstChild(name, true)
-			if piece and piece:IsA("GuiObject") and piece.Visible and piece.AbsoluteSize.X > 0 then
+		local function avoid(piece: Instance?)
+			if piece and piece ~= open and piece:IsA("GuiObject") and isShown(piece) and piece.AbsoluteSize.X > 0 then
 				local at = piece.AbsolutePosition - gui.AbsolutePosition
 				table.insert(
 					blockers,
@@ -1223,7 +1238,14 @@ function AdminScreen.start()
 				)
 			end
 		end
-		open.Position = UDim2.fromOffset(home.x, ScreenFit.below(home, blockers, 10))
+		local hud = playerGui:FindFirstChild("MatchHud")
+		for _, name in { "MatchPlate", "SquadScores", "NextMatch" } do
+			avoid(hud and hud:FindFirstChild(name, true))
+		end
+		for _, control in CollectionService:GetTagged(Ui.CONTROL) do
+			avoid(control)
+		end
+		open.Position = UDim2.fromOffset(ScreenFit.free(home, blockers, gui.AbsoluteSize.Y - THUMB, 8))
 	end)
 	open.Activated:Connect(function()
 		frame.Visible = not frame.Visible
