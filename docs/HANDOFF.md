@@ -693,6 +693,22 @@ Justin said on 2026-12-21 that the map's lighting needs work. I relit all five m
 - **Hangar:** the skies also set `Ambient`, which lights the hangar's indoor spaces. I lowered it on the day skies. Please check the hangar too.
 - **Counts:** 60 FPS on PC in a Studio playtest on Floodlit night, with the slowest frame at 21 ms.
 
+### D171. Judge the arena's props, berms and textures
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 23:00 UTC, by Claude
+
+Justin said on 2026-12-21 that the arena is too open and should be filled with props the way other games use trees, in the yard's theme, and that the studs on the modules and the ground are too obvious. Shared place version 113 has the result, and DESIGN.md describes it under [The arena](DESIGN.md#the-arena):
+
+- `Arena.Cover.Props`: about 735 props, built by `models/map/cover.luau` from the module pieces: car stacks, girder pylons and chimneys.
+- `Arena.Cover`: 48 berms of terrain with scrap pushed into them.
+- Textures from `models/map/arena_textures.py`, put on by `models/map/arena_materials.luau`.
+
+- **Look:** you have the last word. Please judge it from the cockpit: whether the stacks read as crushed cars, whether the pylons look like posts, and whether the groves feel like a junkyard. If a prop reads as a primitive, say which.
+- **Counts:** a PC Studio playtest held 60 FPS in five views, with the slowest frame at 37 ms. The scene now has 0.7 to 2.5 million triangles and 450 to 630 draw calls, up from 0.4 to 1.1 million and 210 to 410. Please run the phone load test. If it falls short, the pylons and stacks are the first to thin out.
+- **Fairness:** the lift pads stay clear, and three lanes between modules stay open on purpose.
+
 ### D112. Judge the fill between the modules
 
 - **Owner:** Danny's agent
