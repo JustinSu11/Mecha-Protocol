@@ -16,7 +16,15 @@ local AdminTools = {}
 
 export type Result = { ok: boolean, message: string, data: unknown? }
 export type Ban = { userId: number, name: string, reason: string, by: string, ends: number }
-export type Seen = { userId: number, name: string, level: number, status: string, left: number? }
+export type Seen = {
+	userId: number,
+	name: string,
+	level: number,
+	scrap: number,
+	clone: number,
+	status: string,
+	left: number?,
+}
 
 -- Players who left are still listed this long, in seconds, so they can be banned from the panel.
 local REMEMBER_LEFT = 3600
@@ -83,7 +91,9 @@ local function seen(player: Player): Seen
 		userId = player.UserId,
 		name = player.Name,
 		level = if save then Levels.at(save.xp) else 0,
-		status = statusOf(player),
+		scrap = if save then save.scrap else 0,
+		clone = if save then save.deaths + 1 else 0,
+		status = if save and not save.firstFightDone then "First fight" else statusOf(player),
 	}
 end
 
@@ -352,8 +362,11 @@ function AdminTools.match(step: "start" | "skip" | "end"): Result
 end
 
 function AdminTools.bots(squads: number): Result
-	Match.setBots(if squads > 0 then squads else nil)
-	return result(true, `{squads} bot squads join each match`)
+	Match.setBots(squads)
+	return result(
+		true,
+		if squads > 0 then `{squads} squads of bots join each match` else "No bots join the next matches"
+	)
 end
 
 function AdminTools.shutdown(): Result
