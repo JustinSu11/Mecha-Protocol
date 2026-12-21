@@ -9,6 +9,9 @@ local Parts = {}
 export type Face = "Top" | "Bottom" | "Left" | "Right" | "Front" | "Back"
 -- `shift` moves the point sideways from the middle of the face, from -1 (left edge) to 1 (right edge).
 export type Point = { face: Face, shift: number }
+-- A slope rises from its front to its back. An inner corner is a slope that also rises to its right, and a corner one
+-- that rises only where its back and right meet. A pyramid rises from every side to a point in the middle.
+export type Shape = "Slope" | "Corner" | "InnerCorner" | "Pyramid"
 export type Kind = "Cpu" | "Structure" | "Movement" | "Joint" | "Arm" | "Weapon" | "Utility"
 -- Damage for each shot, seconds between shots, and range in studs. A `punch` only swings when a mech is in range.
 -- With a `charge`, the trigger has to be held on a target for that many seconds before each shot.
@@ -78,6 +81,9 @@ export type Part = {
 	hold: number?,
 	-- Joints only: how many degrees further than usual the guns behind it can aim.
 	reach: number?,
+	-- Shaped chassis cubes only, like Robocraft's: which shape it has. Only its square sides hold other parts: its
+	-- mount and its snaps.
+	shape: Shape?,
 	-- The share of a spin that is left with this part on. Only one counts.
 	steady: number?,
 	-- Shields only: how much damage it soaks up for the whole mech. Only the strongest one on a mech counts.
@@ -129,6 +135,56 @@ local list: { [string]: Part } = {
 		size = { 10, 10, 10 },
 		mount = "Bottom",
 		snaps = { at("Top"), at("Left"), at("Right"), at("Front"), at("Back") },
+	},
+	-- Shaped cubes, like Robocraft's corners, inners and pyramids, so a body can have slopes and points. They cost the
+	-- same as a Scrap Cube (Claude's choice).
+	JunkSlope = {
+		name = "Scrap Slope",
+		kind = "Structure",
+		grade = 1,
+		power = 5,
+		health = 32,
+		weight = 2,
+		size = { 10, 10, 10 },
+		mount = "Bottom",
+		shape = "Slope",
+		snaps = { at("Back") },
+	},
+	JunkCorner = {
+		name = "Scrap Corner",
+		kind = "Structure",
+		grade = 1,
+		power = 5,
+		health = 32,
+		weight = 2,
+		size = { 10, 10, 10 },
+		mount = "Bottom",
+		shape = "Corner",
+		snaps = {},
+	},
+	JunkInnerCorner = {
+		name = "Scrap Inner Corner",
+		kind = "Structure",
+		grade = 1,
+		power = 5,
+		health = 32,
+		weight = 2,
+		size = { 10, 10, 10 },
+		mount = "Bottom",
+		shape = "InnerCorner",
+		snaps = { at("Back"), at("Right") },
+	},
+	JunkPyramid = {
+		name = "Scrap Pyramid",
+		kind = "Structure",
+		grade = 1,
+		power = 5,
+		health = 32,
+		weight = 2,
+		size = { 10, 10, 10 },
+		mount = "Bottom",
+		shape = "Pyramid",
+		snaps = {},
 	},
 	JunkPlate = {
 		name = "Road Sign",
@@ -626,8 +682,12 @@ for job, names in Grades.parts do
 	end
 end
 
--- The Scrap Cube has no higher grades.
+-- The chassis cubes have no higher grades.
 jobs.JunkCube = "Cube"
+jobs.JunkSlope = "Slope"
+jobs.JunkCorner = "Corner"
+jobs.JunkInnerCorner = "InnerCorner"
+jobs.JunkPyramid = "Pyramid"
 
 Parts.list = list
 Parts.jobs = jobs

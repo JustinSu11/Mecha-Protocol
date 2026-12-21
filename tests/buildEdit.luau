@@ -75,7 +75,7 @@ local front = spots[plate].position.z - 2
 local pastPlate = BuildEdit.targetAt(starter, plate, { x = 3, y = 2, z = front }, { x = 0, y = 0, z = -1 })
 assert(pastPlate and pastPlate.face == 5 and pastPlate.cell.z == -3)
 local onPlate = BuildEdit.plan(starter, spots, "JunkFrame", pastPlate, 0, false, plenty)
-assert(onPlate[1].blocked == "Nothing holds it there. Put it on a frame or the CPU")
+assert(onPlate[1].blocked == "Nothing holds it there. Put it on a square side of a cube, a frame or the CPU")
 
 -- With the mirror on, a part on one side comes with its twin on the other.
 local coreSpots = MechLayout.place(core)
@@ -263,4 +263,39 @@ for turnNumber = 1, 3000 do
 end
 -- With the line off the middle, many twins land in taken cells: 80 runs made 80 to 170 pairs.
 assert(pairsMade > 40, `The mirror hardly ever found the other side: {pairsMade}`)
-print("ok: grid edits, what falls off, turns, pointing at sides, mirroring, blocked parts and 6000 random edits")
+-- Shaped cubes hold other parts only on their square sides, as in Robocraft: a slope on its back and bottom, an inner
+-- corner also on its right, and a corner or pyramid only on its bottom.
+local function blockedOn(build: BuildRules.Build, id: string, x: number, y: number, z: number, face: number): string?
+	return BuildEdit.plan(build, MechLayout.place(build), id, { cell = cell(x, y, z), face = face }, 0, false, plenty)[1].blocked
+end
+local slope = BuildEdit.add({ { id = "JunkCpu" } }, "JunkSlope", { cell = cell(0, 1, 0), face = 1 })
+assert(#slope == 2, "A slope goes on the CPU")
+assert(blockedOn(slope, "JunkCube", 0, 1, 1, 6) == nil, "A slope holds a cube on its back")
+assert(blockedOn(slope, "JunkCube", 0, 2, 0, 1) ~= nil, "A slope holds nothing on its slanted top")
+assert(blockedOn(slope, "JunkCube", 1, 1, 0, 4) ~= nil, "A slope holds nothing on its triangle sides")
+local turned = BuildEdit.add({ { id = "JunkCpu" } }, "JunkSlope", { cell = cell(0, 1, 0), face = 1 }, 1)
+local turnedBack = MechLayout.place(turned)[2].back
+local behind = cell(turnedBack.x, 1 + turnedBack.y, turnedBack.z)
+assert(blockedOn(turned, "JunkCube", behind.x, behind.y, behind.z, MechLayout.faceAlong(turnedBack)) == nil)
+assert(turnedBack.z ~= 1, "A quarter turn turns the slope's back")
+assert(blockedOn(turned, "JunkCube", 0, 1, 1, 6) ~= nil, "A turned slope no longer holds where its back was")
+local inner = BuildEdit.add({ { id = "JunkCpu" } }, "JunkInnerCorner", { cell = cell(0, 1, 0), face = 1 })
+assert(blockedOn(inner, "JunkCube", 0, 1, 1, 6) == nil and blockedOn(inner, "JunkCube", 1, 1, 0, 4) == nil)
+assert(blockedOn(inner, "JunkCube", 0, 2, 0, 1) ~= nil and blockedOn(inner, "JunkCube", 0, 1, -1, 5) ~= nil)
+for _, id in { "JunkCorner", "JunkPyramid" } do
+	local pointed = BuildEdit.add({ { id = "JunkCpu" } }, id, { cell = cell(0, 1, 0), face = 1 })
+	for _, side in { { 0, 2, 0, 1 }, { 1, 1, 0, 4 }, { -1, 1, 0, 3 }, { 0, 1, 1, 6 }, { 0, 1, -1, 5 } } do
+		assert(
+			blockedOn(pointed, "JunkCube", side[1], side[2], side[3], side[4]) ~= nil,
+			`{id} holds a cube on a slant`
+		)
+	end
+end
+-- A cube that touches a slope's slanted side isn't joined to it, so breaking the CPU under it doesn't hold it up.
+local touching = BuildEdit.add(slope, "JunkCube", { cell = cell(0, 1, -1), face = 1 })
+local links = MechLayout.links(touching)
+assert(not table.find(links[2], 3) and table.find(links[3], 1), "A cube was joined to a slanted side")
+
+print(
+	"ok: grid edits, what falls off, turns, pointing at sides, mirroring, blocked parts, shaped cubes and 6000 random edits"
+)
