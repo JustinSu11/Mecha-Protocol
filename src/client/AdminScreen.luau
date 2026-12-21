@@ -221,12 +221,21 @@ local function stepper(parent: Instance, start: number, low: number, high: numbe
 	end
 end
 
+-- Marks the picked one of a row of buttons. The others keep white, outlined text, so they read on the blue.
+local function pickOne(made: TextButton, picked: boolean)
+	Ui.pickTab(made, picked)
+	if not picked then
+		made.TextColor3 = Color3.new(1, 1, 1)
+		made.TextStrokeTransparency = 0
+	end
+end
+
 -- Buttons of which one is picked, such as how long a ban lasts. Returns a function that reads the picked one's index.
 local function choice(parent: Instance, names: { string }, picked: number, order: number): () -> number
 	local buttons: { TextButton } = {}
 	local function show()
 		for index, made in buttons do
-			Ui.pickTab(made, index == picked)
+			pickOne(made, index == picked)
 		end
 	end
 	for index, name in names do
@@ -596,7 +605,7 @@ function AdminScreen.start()
 				row.TextWrapped = false
 				row.TextTruncate = Enum.TextTruncate.AtEnd
 				Ui.pad(row, 12, 0)
-				Ui.pickTab(row, option == picked)
+				pickOne(row, option == picked)
 				rows[row] = option
 				row.Activated:Connect(function()
 					picked = option
@@ -1191,7 +1200,7 @@ function AdminScreen.start()
 	local function pick(name: string)
 		current = name
 		for other, tab in tabs do
-			Ui.pickTab(tab, other == name)
+			pickOne(tab, other == name)
 			pages[other].Visible = other == name
 		end
 		closeCover()
