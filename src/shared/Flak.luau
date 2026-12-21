@@ -39,6 +39,19 @@ function Flak.landed(stack: Stack?, now: number): Stack
 	return { count = math.min(Flak.steps(stack, now) + 1, Flak.STACK_MOST), at = now }
 end
 
+-- Each target has its own stack, as in Robocraft: bursts on one mech don't make the next one on another hit harder.
+-- Records a burst at `now` that damaged the mechs in `hurt`, and forgets stacks that ran out.
+function Flak.record<T>(stacks: { [T]: Stack }, hurt: { [T]: boolean }, now: number)
+	for target, stack in stacks do
+		if now - stack.at > Flak.STACK_WINDOW then
+			stacks[target] = nil
+		end
+	end
+	for target in hurt do
+		stacks[target] = Flak.landed(stacks[target], now)
+	end
+end
+
 -- How many times its usual damage a burst with `steps` deals.
 function Flak.boost(steps: number): number
 	return 1 + Flak.STACK_STEP * steps
