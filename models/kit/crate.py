@@ -1,4 +1,4 @@
-"""What the six crates share: a plane on the front, outlines that always turn the same way, and feet to stand on."""
+"""What the six crates share: planes to build on, hollow bodies and lids, and the armor, latches and hinges of a crate."""
 
 import math
 
@@ -23,18 +23,6 @@ def ccw(points):
     return list(points) if area > 0 else list(reversed(points))
 
 
-def mirrored(points):
-    """An outline drawn in the crate's own x, for a front plane, whose u runs the other way."""
-    return ccw([(-x, z) for x, z in points])
-
-
-def feet(p, width, depth, z, height=0.5):
-    """Two skids under the crate, so it stands on something and isn't a box on the floor."""
-    for s in (1, -1):
-        p.slab("Hardware", flat(0, s * (depth / 2 - 0.7), z), box(-width / 2, -0.55, width / 2, 0.55, 0.25), height, 0.14)
-
-
-
 def back(y, x=0.0, z=0.0):
     """A plane facing the back of the crate at depth y. Its u goes to the crate's right."""
     return frame((x, y, z), (1, 0, 0), (0, 0, 1))
@@ -43,12 +31,6 @@ def back(y, x=0.0, z=0.0):
 def side(x, y=0.0, z=0.0):
     """A plane facing out of the crate's right or left side at x."""
     return frame((x, y, z), (0, 1 if x > 0 else -1, 0), (0, 0, 1))
-
-
-def corner(x, y, z=0.0):
-    """A plane facing out of a cut corner, diagonally away from the middle."""
-    a, b = (1 if x > 0 else -1), (1 if y > 0 else -1)
-    return frame((x, y, z), (-b, a, 0), (0, 0, 1))
 
 
 def eight(x, y, cut):
@@ -133,36 +115,6 @@ def pins(p, z, y, spans, r=0.36):
     """Hinge knuckles along x at the back, one for each (from, to)."""
     for a, b in spans:
         p.turned("Hardware", (a, y, z), (b, y, z), [(0, r * 0.8), (0.08, r), (0.44, r), (0.47, r * 0.82), (0.53, r * 0.82), (0.56, r), (0.92, r), (1, r * 0.8)], 14)
-
-
-def octagon(p, channel, y0, y1, r, hole, floor):
-    """An octagonal block along y, `r` studs from the middle to each side. `hole` is the radius of the round hole that goes into
-    its front down to y0 + floor, or right through it when floor is None. Without a hole the block is solid."""
-    def rim(k, y):
-        out = []
-        for i in range(48):
-            a = math.pi / 24 * i
-            off = (a + math.pi / 8) % (math.pi / 4) - math.pi / 8
-            d = k / math.cos(off)
-            out.append((-math.cos(a) * d, math.sin(a) * d, y))
-        return out
-
-    def ring(k, y):
-        return [(-math.cos(math.pi / 24 * i) * k, math.sin(math.pi / 24 * i) * k, y) for i in range(48)]
-
-    c = 0.22
-    outside = [rim(r, y1 - c), rim(r, y0 + c), rim(r - c, y0)]
-    rings = [rim(r - c, y1)] + outside
-    if hole:
-        rings = [ring(hole, y0 if floor is None else y0 + floor), ring(hole, y1)] + rings
-    p.loft(channel, frame((0, 0, 0), (1, 0, 0), (0, 0, 1)) @ Matrix.Diagonal((1, 1, -1, 1)), rings, caps=floor is not None)
-
-
-def panel(p, place, wide, high, fill, trim, cut=0.35, chips=0):
-    """A small framed plate. A full `armor` plate is too coarse for anything under three studs."""
-    outline = box(-wide / 2, -high / 2, wide / 2, high / 2, cut)
-    p.slab(fill, place, p.chipped(outline, chips, 0.45), 0.22, 0.07)
-    p.band(trim, place, outline, 0.1, 0.36, 0.22, 0.14)
 
 
 def guards(p, channel, x, y, low, high, reach=1.3, out=0.3, bolts=True):

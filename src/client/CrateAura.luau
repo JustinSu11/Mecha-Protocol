@@ -2,11 +2,12 @@
 -- White primitives, tinted here. The shop can show these even without particles or bloom.
 local Aura = {}
 local V = Vector3.new
+-- `core` is what glows at the crate's front: the Warden's cell, the clock, the customs seal and the stone.
 local grades: { [string]: { level: number, color: string, core: Vector3 } } = {
-	Warden = { level = 1, color = "ffb128", core = V(0, 4.1, 4.55) },
-	Doomsday = { level = 2, color = "ff421b", core = V(0, 5, 4.9) },
-	Contraband = { level = 3, color = "00ffbd", core = V(0, 4.08, 4.55) },
-	Kingpin = { level = 4, color = "bf31ff", core = V(0, 4.86, 4.56) },
+	Warden = { level = 1, color = "ffb128", core = V(0, 3.2, 4.15) },
+	Doomsday = { level = 2, color = "ff421b", core = V(0, 3.6, 4.85) },
+	Contraband = { level = 3, color = "00ffbd", core = V(0, 3.45, 4.3) },
+	Kingpin = { level = 4, color = "bf31ff", core = V(0, 2.55, 4.85) },
 }
 type Update = (CFrame, number, number, number) -> ()
 function Aura.build(parent: Instance, id: string, world: boolean): Update?
@@ -84,7 +85,7 @@ function Aura.build(parent: Instance, id: string, world: boolean): Update?
 			local side = if i % 2 == 0 then 1 else -1
 			local x = side * (2.4 + (i * 1.37) % 3.1 + f * 0.8)
 			local y = 2 + f * (4 + n * 1.15) + open * f * 2
-			local z = 4.78 - 0.32 * (i % 3)
+			local z = center.Z + 0.6 - 0.32 * (i % 3)
 			local size = 0.08 + n * 0.04
 			local a = math.sin(math.pi * f) * (1 - open)
 			p.Size = V(size, size, 0.08)
@@ -99,19 +100,19 @@ function Aura.build(parent: Instance, id: string, world: boolean): Update?
 				tail.Transparency = 1 - a * 0.58
 			end
 		end
-		-- Mint chevrons climb the lock. The crown conducts two jagged arcs between its three tips.
+		-- Mint chevrons climb from the seal. Two jagged arcs run from the Kingpin's gold corners to its knuckles.
 		local k = 0
 		for _, side in { -1, 1 } do
-			local last = if n == 4 then V(side * 4.62, 8.62, 3.88) else V(side * 1.7, 4.08, 4.61)
+			local last = if n == 4 then V(side * 5.3, 7.45, 4.5) else center + V(side * 1.7, 0, 0.06)
 			for j = 1, (if n == 4 then 6 elseif n == 3 then 2 else 0) do
 				local point
 				if n == 4 then
 					local jitter = math.sin(j * 13 + side * 4 + math.floor(t * 9) * 1.77)
 					point = if j == 6
-						then V(0, 9.91, 3.88)
-						else V(side * (4.62 - j * 0.77), 8.6 + j * 0.22 + 0.5 * (j % 2) + 0.36 * jitter, 3.91)
+						then V(0, 10.1, 4.5)
+						else V(side * (5.3 - j * 0.88), 7.45 + j * 0.4 + 0.5 * (j % 2) + 0.36 * jitter, 4.5)
 				else
-					point = V(side * (1.7 + j * 1.66), 4.08 + (j % 2) * (0.55 + pulse * 0.35), 4.61)
+					point = center + V(side * (1.7 + j * 1.66), (j % 2) * (0.55 + pulse * 0.35), 0.06)
 				end
 				local line = root * CFrame.lookAt((last + point) * 0.5, point)
 				for layer, width in { 0.38, 0.24, 0.085 } do

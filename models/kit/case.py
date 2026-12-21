@@ -24,16 +24,9 @@ SPACING = 16
 
 
 def colors(look):
-    """A crate's own colors: Primary, Secondary, Accent and Glow come from its script, the rest is the kit's dark hardware."""
-    dark = "#191f26"
-    return {
-        "Primary": (look[0], "Metal"),
-        "Secondary": (look[1], "Metal"),
-        "Accent": (look[2], "Metal"),
-        "Glow": (look[3], "Neon"),
-        "Hardware": (dark, "Metal"),
-        "Detail": (dark, "Metal"),
-    }
+    """A crate's own colors, in the order of its LOOK."""
+    names = ("Primary", "Secondary", "Accent", "Glow", "Hardware", "Detail")
+    return {n: (color, "Neon" if n == "Glow" else "Metal") for n, color in zip(names, look)}
 
 
 def opened(module):
@@ -87,6 +80,8 @@ def main():
         for i in range(3):
             if low[i] < -module.SIZE[i] / 2 - 0.01 or high[i] > module.SIZE[i] / 2 + 0.01:
                 print("CASE FAIL:", name, "leaves its block on axis", "XYZ"[i])
+        if abs(low[2] + module.SIZE[2] / 2) > 0.05:
+            print("CASE FAIL:", name, "doesn't stand on the bottom of its block")
         bottom = (0, 0, -module.SIZE[2] / 2)
         # The files are named by the crate's ID in the game, which the model checker knows: Warden, not WardenCrate.
         crate = name.removesuffix("Crate")
@@ -105,7 +100,6 @@ def main():
             o.hide_render = True
         size = Vector(module.SIZE) * 1.04
         look_from(cam, QUARTER, size)
-        cam.location += Vector((0, 0, 0))
         scene.render.resolution_x, scene.render.resolution_y = 720, 480
         scene.render.filepath = os.path.join(out, f"{name}-closed.png")
         bpy.ops.render.render(write_still=True)

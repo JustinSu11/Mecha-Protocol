@@ -8,7 +8,7 @@ from mathutils import Matrix, Vector
 from kit.crate import cap, eight, flat, front, guards, latch, pins, side, stripes, tub
 from kit.kit import Part, box, frame
 
-SIZE = (14.0, 10.4, 10.6)
+SIZE = (14.0, 10.1, 10.7)
 LOOK = ("#e06a24", "#343a42", "#efe2c4", "#ff3018", "#1a1d22", "#9aa1a6")
 OPEN = ("turn", (0, -3.95, 1.4), (1, 0, 0), 70)
 X, Y = 4.5, 3.8

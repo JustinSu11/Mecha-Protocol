@@ -7,7 +7,7 @@
 -- - ReplicatedStorage.PartModels.<part ID>: an invisible `Root` at the part's middle as the PrimaryPart, and one folder for
 --   each paint channel with its mesh, named `Body_<channel>` and welded to the root. src/shared/PartBlock.luau reads this.
 -- - ReplicatedStorage.CrateModels.<crate ID>: a `Body` and a `Lid` model, each with such a root, and how the lid opens as
---   attributes. The game builds its crates in code now (src/client/CrateModels.luau), so nothing reads these yet.
+--   attributes. src/client/CrateModels.luau shows these.
 -- A model this script already built is skipped, so a run that stopped can start again. Set ONLY to redo some by name.
 local BASE = "http://localhost:8790/"
 local ONLY: { string }? = nil
