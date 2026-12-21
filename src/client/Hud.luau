@@ -4,6 +4,7 @@
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 local AlertBanner = require(script.Parent:WaitForChild("AlertBanner"))
 local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
 local Guide = require(script.Parent:WaitForChild("Guide"))
@@ -35,6 +36,8 @@ local HEAD_SIZE, SMALL_HEAD_SIZE, BODY_SIZE = 24, 19, 17
 -- The plate is at least this wide, in pixels.
 local WIDTH, SMALL_WIDTH = 220, 150
 local BAR_HEIGHT = 6
+-- The Power panel: its width, how far it sits from the screen's edges, and how tall its two bars are, in pixels.
+local PANEL_WIDTH, PANEL_EDGE, POWER_HEIGHT, SHIELD_HEIGHT = 300, 18, 30, 20
 local TONES: { [HudText.Tone]: Color3 } = {
 	Plain = Ui.colors.bone,
 	Good = Ui.colors.good,
@@ -232,6 +235,88 @@ local function createPlate(parent: Instance): Plate
 	}
 end
 
+-- The Power and shield bars of the player's own mech during a fight, big and at the bottom left where the top games
+-- put health, so they read at a glance (game screens canvas, 2026-12-21). On a touch screen the thumbstick has the
+-- bottom left, so they sit at the bottom middle there.
+type Panel = { show: (fighter: HudText.Fighter?) -> () }
+
+local function createPanel(parent: Instance): Panel
+	local frame = Instance.new("Frame")
+	frame.Name = "PowerPanel"
+	frame.BackgroundTransparency = 1
+	frame.Size = UDim2.fromOffset(PANEL_WIDTH, 0)
+	frame.AutomaticSize = Enum.AutomaticSize.Y
+	local onTouch = UserInputService.TouchEnabled and not UserInputService.MouseEnabled
+	frame.AnchorPoint = Vector2.new(if onTouch then 0.5 else 0, 1)
+	frame.Position = if onTouch then UDim2.new(0.5, 0, 1, -PANEL_EDGE) else UDim2.new(0, PANEL_EDGE, 1, -PANEL_EDGE)
+	frame.Visible = false
+	Ui.list(frame, 4)
+	local head = Instance.new("Frame")
+	head.BackgroundTransparency = 1
+	head.Size = UDim2.new(1, 0, 0, 20)
+	head.LayoutOrder = 1
+	head.Parent = frame
+	local name = Ui.label(head, "POWER", 18, Ui.fonts.title)
+	name.Size = UDim2.fromScale(0.5, 1)
+	local limit = Ui.label(head, "explodes at 25%", 15, Ui.fonts.title)
+	limit.AnchorPoint = Vector2.new(1, 0)
+	limit.Position = UDim2.fromScale(1, 0)
+	limit.Size = UDim2.fromScale(0.5, 1)
+	limit.TextXAlignment = Enum.TextXAlignment.Right
+	limit.TextColor3 = Ui.colors.rust
+	for _, label in { name, limit } do
+		label.TextStrokeColor3 = Ui.colors.ink
+		label.TextStrokeTransparency = 0
+	end
+
+	local function meter(height: number, color: Color3, order: number): (Ui.Bar, TextLabel)
+		local bar = Ui.bar(frame, color)
+		bar.frame.Size = UDim2.new(1, 0, 0, height)
+		bar.frame.LayoutOrder = order
+		local text = Ui.label(bar.frame, "", height - 8, Ui.fonts.number)
+		text.Size = UDim2.fromScale(1, 1)
+		text.TextXAlignment = Enum.TextXAlignment.Center
+		text.TextStrokeColor3 = Ui.colors.ink
+		text.TextStrokeTransparency = 0
+		text.ZIndex = 3
+		return bar, text
+	end
+	local power, powerText = meter(POWER_HEIGHT, Ui.colors.good, 2)
+	local mark = Instance.new("Frame")
+	mark.AnchorPoint = Vector2.new(0.5, 0.5)
+	mark.Position = UDim2.fromScale(0.25, 0.5)
+	mark.Size = UDim2.new(0, 3, 1, 0)
+	mark.BackgroundColor3 = Ui.colors.ink
+	mark.BorderSizePixel = 0
+	mark.ZIndex = 2
+	mark.Parent = power.frame
+	local shield, shieldText = meter(SHIELD_HEIGHT, Ui.colors.shield, 3)
+	-- A shield starts the fight full, so the most it held this fight fills its bar.
+	local fullShield = 0
+
+	return {
+		show = function(fighter: HudText.Fighter?)
+			frame.Visible = fighter ~= nil
+			if not fighter then
+				fullShield = 0
+				return
+			end
+			fullShield = math.max(fullShield, fighter.shield)
+			local percent, tone = HudText.power(fighter.powerLeft)
+			power.set(fighter.powerLeft, TONES[tone])
+			powerText.Text = `{percent}%`
+			shield.frame.Visible = fighter.shield > 0
+			shield.set(if fullShield > 0 then fighter.shield / fullShield else 0, Ui.colors.shield)
+			shieldText.Text = `Shield {fighter.shield}`
+		end,
+	}
+end
+
+-- Whether a line is one the Power panel shows instead.
+local function isPanelLine(line: HudText.Line): boolean
+	return line.mark ~= nil or line.tone == "Shield"
+end
+
 local function join(lines: { HudText.Line }): string
 	local texts: { string } = {}
 	for at, line in lines do
@@ -255,6 +340,7 @@ function Hud.start()
 	top.BackgroundTransparency = 1
 	top.Parent = gui
 	local plate = createPlate(top)
+	local panel = createPanel(gui)
 	-- Alerts go in front of the hangar windows, right below the match text, however many lines that has.
 	local alertGui = Instance.new("ScreenGui")
 	alertGui.Name = "Alerts"
@@ -355,6 +441,17 @@ function Hud.start()
 		end
 		if isOpening then
 			lines = {}
+		end
+		local hasPanel = fighter ~= nil and step == nil and not isOpening
+		panel.show(if hasPanel then fighter else nil)
+		if hasPanel then
+			local kept: { HudText.Line } = {}
+			for _, line in lines do
+				if not isPanelLine(line) then
+					table.insert(kept, line)
+				end
+			end
+			lines = kept
 		end
 		plate.show(lines, isNarrow or isShort, if isNarrow then screen.X - LINE_MARGIN else math.huge)
 		-- A whole fight's worth of lines would reach the crosshair of a phone on its side.
