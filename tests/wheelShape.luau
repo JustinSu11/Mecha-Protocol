@@ -40,4 +40,39 @@ for _, screen in { { 390, true }, { 720, false }, { 1080, false } } do
 		assert(outer * 2 < height * 0.9 and inner > 0 and inner < outer, `The wheel doesn't fit {height} pixels`)
 	end
 end
+
+-- The playtest of 2026-12-21 showed ragged sides and thin lines inside the wedges. The arcs overlap and reach from the
+-- hole to the edge on any screen, up to 4K.
+for _, height in { 280, 390, 559, 720, 1080, 1440, 2160 } do
+	for _, isAround in { false, true } do
+		local outer, inner = WheelShape.radii(height, height < 500, isAround)
+		local rings = WheelShape.rings(inner, outer, 6)
+		assert(math.abs(rings[1].radius - rings[1].thickness / 2 - inner) < 0.01, "The first arc misses the hole")
+		local last = rings[#rings]
+		assert(math.abs(last.radius + last.thickness / 2 - outer) < 0.01, "The last arc misses the edge")
+		for index, ring in rings do
+			assert(ring.thickness <= 100, `Roblox can't draw an arc that thick at {height}`)
+			local next = rings[index + 1]
+			if next then
+				local shared = (ring.radius + ring.thickness / 2) - (next.radius - next.thickness / 2)
+				assert(math.abs(shared - 6) < 0.01, `Two arcs don't overlap at {height}`)
+			end
+		end
+
+		-- The gap between two wedges is equally wide all the way, and the strips stay inside the wheel.
+		for count = 2, 8 do
+			for index = 1, count do
+				local mine = WheelShape.sides(index, count, inner, outer, 5, 16)[2]
+				local theirs = WheelShape.sides(index % count + 1, count, inner, outer, 5, 16)[1]
+				local near = math.sqrt((mine.fromX - theirs.fromX) ^ 2 + (mine.fromY - theirs.fromY) ^ 2)
+				local far = math.sqrt((mine.toX - theirs.toX) ^ 2 + (mine.toY - theirs.toY) ^ 2)
+				assert(math.abs(near - 21) < 0.01 and math.abs(far - 21) < 0.01, `The gap changes at {height}`)
+				assert(math.abs(math.sqrt(mine.toX ^ 2 + mine.toY ^ 2) - outer) < 0.01)
+				assert(math.abs(math.sqrt(mine.fromX ^ 2 + mine.fromY ^ 2) - inner) < 0.01)
+				local x, y = (mine.fromX + mine.toX) / 2, (mine.fromY + mine.toY) / 2
+				assert(WheelShape.at(x, y, count, inner) == index, "A strip lies in another wedge")
+			end
+		end
+	end
+end
 print("ok: which option a point picks, the gaps between wedges and the size of the wheel")

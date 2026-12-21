@@ -4,8 +4,10 @@
 -- Built to frames 2, 3 and 5 in docs/screens/emotes.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GuiService = game:GetService("GuiService")
 local RunService = game:GetService("RunService")
 local Emotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Emotes"))
+local SignPlace = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SignPlace"))
 local PlayerMenu = require(script.Parent:WaitForChild("PlayerMenu"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
@@ -13,9 +15,9 @@ local SquadSigns = {}
 
 -- Screens lower than this get the phone's sizes, in pixels.
 local PHONE_HEIGHT = 500
--- The sign, in pixels on a PC and on a phone, and how far it stays above the spot where the name tag starts.
+-- The sign, in pixels on a PC and on a phone, and how many studs over the head its spot is, like the name tag's.
 local PC_SIGN, PHONE_SIGN = Vector2.new(270, 74), Vector2.new(172, 50)
-local ABOVE_TAG = 106
+local OVER_HEAD = 3
 -- How far away the sign can be read, in studs. The name tag stops at 100.
 local FAR = 160
 -- Seconds a message stays, such as why a ride was called off.
@@ -92,9 +94,8 @@ local function makeSign(have: number, places: number, isPhone: boolean): Billboa
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "SquadSign"
 	gui.Size = UDim2.fromOffset(size.X, size.Y)
-	-- Starts at the same spot as the name tag and sits on top of it. See PilotTag.
-	gui.StudsOffset = Vector3.new(0, 3, 0)
-	gui.SizeOffset = Vector2.new(0, ABOVE_TAG / size.Y + 0.5)
+	-- Starts at the same spot as the name tag and sits on top of it. See PilotTag and SignPlace.
+	gui.StudsOffset = Vector3.yAxis * OVER_HEAD
 	gui.MaxDistance = FAR
 	gui.LightInfluence = 0
 	gui.ResetOnSpawn = false
@@ -268,7 +269,8 @@ function SquadSigns.start()
 			local head = character and character:FindFirstChild("Head")
 			local have, places = other:GetAttribute("SquadHave"), other:GetAttribute("SquadSize")
 			local isLooking = other:GetAttribute("LookingForGroup") == true
-			if not isLooking or not character or not head or type(have) ~= "number" or type(places) ~= "number" then
+			local isReady = isLooking and type(have) == "number" and type(places) == "number"
+			if not isReady or not camera or not character or not head or not head:IsA("BasePart") then
 				clear(other)
 				continue
 			end
@@ -284,6 +286,10 @@ function SquadSigns.start()
 			end
 			-- Roblox swaps the head when the avatar loads.
 			sign.gui.Adornee = head
+			local spot = camera:WorldToViewportPoint(head.Position + camera.CFrame.UpVector * OVER_HEAD)
+			local height = sign.gui.Size.Y.Offset
+			local above = SignPlace.above(spot.Y, GuiService:GetGuiInset().Y, height)
+			sign.gui.SizeOffset = Vector2.new(0, above / height + 0.5)
 		end
 	end)
 end
