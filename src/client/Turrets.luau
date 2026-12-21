@@ -1,14 +1,18 @@
 --!strict
 -- Turns gun models toward what they aim at, on this player's device. The solid blocks that get hit stay put.
+-- A gun that fires kicks back along its barrel with its muzzle tipping up, and springs back while it turns. A heavy
+-- shot also rocks its mech's body back.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Barrel = require(Shared:WaitForChild("Barrel"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local Recoil = require(Shared:WaitForChild("Recoil"))
 local Reload = require(Shared:WaitForChild("Reload"))
 local CameraShake = require(script.Parent:WaitForChild("CameraShake"))
 local Nearby = require(script.Parent:WaitForChild("Nearby"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
+local Walk = require(script.Parent:WaitForChild("Walk"))
 
 local Turrets = {}
 
@@ -134,11 +138,37 @@ local function turn(block: BasePart, target: Vector3?, blend: number, lunge: num
 			end)
 		end
 		joint.C0 *= CFrame.new(0, 0, if lunge < CLOSE then CLOSE else -lunge)
-	elseif joint.C0.Position.Magnitude < BACK then
+	elseif joint.C0.Position.Magnitude < BACK or joint.C0:FuzzyEq(goal, BACK) then
 		away[block] = nil
 	end
 	if Barrel.isPunch(block) then
 		stretch(block, joint)
+	end
+end
+
+-- Kicks a gun's model back along its barrel after it fired `way`, a direction in the world. Later turns pull it back,
+-- the same way they pull back a fist.
+local function kick(block: BasePart, way: Vector3)
+	local part = Parts.list[block.Name]
+	local joint = block:FindFirstChild("SkinJoint")
+	if not part or not part.gun or not joint or not joint:IsA("Weld") then
+		return
+	end
+	local back, climb = Recoil.kick(part.gun, block.Size.Z)
+	if back <= 0 then
+		return
+	end
+	away[block] = true
+	if not watched[block] then
+		watched[block] = true
+		block.Destroying:Once(function()
+			away[block], watched[block] = nil, nil
+		end)
+	end
+	joint.C0 *= CFrame.new(0, 0, back) * CFrame.Angles(climb, 0, 0)
+	local mech = block.Parent
+	if mech and mech:IsA("Model") and way.Magnitude > 0 then
+		Walk.rock(mech, -way.Unit, Recoil.shotDamage(part.gun), Recoil.FIRE_ROCK)
 	end
 end
 
@@ -230,7 +260,11 @@ function Turrets.start()
 						table.insert(ways, path.Unit)
 					end
 				else
-					turn(gun, shot.to, 1, if Barrel.isPunch(gun) then path.Magnitude else nil)
+					local isPunch = Barrel.isPunch(gun)
+					turn(gun, shot.to, 1, if isPunch then path.Magnitude else nil)
+					if not isPunch then
+						kick(gun, path)
+					end
 				end
 				startRotor(gun)
 			end
@@ -239,7 +273,9 @@ function Turrets.start()
 				local aimAt = mech and mech:GetAttribute("AimAt")
 				local spread = part.gun and part.gun.spread or 0
 				local target = if typeof(aimAt) == "Vector3" then aimAt else nil
-				turn(gun, Barrel.middle(gun.Position, ways, spread, target), 1)
+				local middle = Barrel.middle(gun.Position, ways, spread, target)
+				turn(gun, middle, 1)
+				kick(gun, middle - gun.Position)
 			end
 		end)
 	end
