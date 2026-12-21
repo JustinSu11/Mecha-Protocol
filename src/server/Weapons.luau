@@ -8,6 +8,7 @@ local Barrel = require(ReplicatedStorage.Shared.Barrel)
 local Bubble = require(ReplicatedStorage.Shared.Bubble)
 local Charge = require(ReplicatedStorage.Shared.Charge)
 local Damage = require(ReplicatedStorage.Shared.Damage)
+local Bloom = require(ReplicatedStorage.Shared.Bloom)
 local Energy = require(ReplicatedStorage.Shared.Energy)
 local Flak = require(ReplicatedStorage.Shared.Flak)
 local Homing = require(ReplicatedStorage.Shared.Homing)
@@ -354,6 +355,8 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 	local spent = false
 	-- Only the picked kind of weapon fires, as in Robocraft.
 	local firing = WeaponPick.firing(WeaponPick.kinds(WeaponPick.ids(mech)), mech:GetAttribute("Weapon"))
+	-- How far machine-gun shots spread now, from how long they have been firing.
+	local spray = Bloom.of(mech, clock)
 	for _, block in mech:GetChildren() do
 		local part = Parts.list[block.Name]
 		local gun = part and part.gun
@@ -379,12 +382,19 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 		if gun.charge and not charge(mech, block, gun.charge, now, press) then
 			continue
 		end
+		local sprays = Parts.jobs[block.Name] == Bloom.JOB
+		if sprays and spray > 0 then
+			ray = scatter(ray, spray)
+		end
 		local result = workspace:Raycast(from, ray, params)
 		if gun.punch and not (result and result.Instance:GetAttribute("Index")) then
 			continue
 		end
 		energy -= cost
 		spent = true
+		if sprays then
+			Bloom.fired(mech, clock)
+		end
 		local passive = Passives.of(block.Name)
 		local rate = if passive and passive.name == "Spin-up" then spin else 1
 		local crowd = if gun.punch then 1 else Reload.crowd(counts[Parts.jobs[block.Name]] or 1)

@@ -53,7 +53,7 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
-### D95. Pick what moves in the hangar docks
+### D96. Pick what moves in the hangar docks
 
 - **Owner:** Danny's agent
 - **Status:** open
@@ -63,6 +63,13 @@ Justin asked on 2026-12-21 for pilot and hangar animations. The pilots are done 
 
 The hangar docks live only in Studio, so as art director please pick what should move there and how, and name each moving piece in the dock model. Ideas I can code once the pieces exist: clamps that let go when a mech leaves its dock and close when it comes back, cables from the rig to the pilot that tighten on plug-in, and warning lights that turn while a mech moves in or out. Reply with the piece names and what each does, and I build it.
 
+### D95. Play machine-gun spread and check the crosshair on every device
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 08:45 UTC, by Claude
+
+[Machine guns spread while held](DESIGN.md#combat-and-damage), branch `feat/robocraft-bloom`. The crosshair comes from the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e). After it merges and you sync: hold the trigger with machine guns on a dummy 300 studs away and check the first shots land on the aim, the ticks slide out over about 1.5 seconds, and the hits scatter to match the ticks. Let go for a second and check the ticks come back. Tap-fire and check the ticks stay in. Switch to cannons and check they don't spread. In the device emulator, check the ticks never cover the energy bars on a phone, a tablet, a PC and a console.
 ### D94. Mark the wheels of the tracks and the fans of the hover pads
 
 - **Owner:** Danny's agent
