@@ -276,12 +276,12 @@ local function doomsday(b: Model, l: Model)
 end
 
 local function kingpin(b: Model, l: Model)
-	local gold, violet = "ffbf39", "763db1"
+	local gold, violet = "ffac28", "53168e"
 	runners(b, 4.38, 7.42)
 	plate(b, steel, 0, 2.72, -0.28, 11.52, 4.42, 7.26, 0.72)
 	plate(b, violet, 0, 2.84, -0.23, 11.93, 3.51, 6.76, 0.62)
 	bar(b, gold, 0, 1.1, 0, 11.41, 0.31, 7.11)
-	bar(b, "fff2ae", 0, 4.99, -0.22, 10.39, 0.15, 6.71, nil, true)
+	bar(b, "d941ff", 0, 4.99, -0.22, 10.39, 0.15, 6.71, nil, true)
 	plate(l, violet, 0, 5.97, -0.28, 11.46, 1.6, 7.19, 0.52)
 	bar(l, gold, 0, 5.48, -0.28, 11.57, 0.33, 7.24)
 	hinge(b, l, 5.12, -4.2)
@@ -290,8 +290,8 @@ local function kingpin(b: Model, l: Model)
 	-- Three separate jaws leave two valleys in the silhouette.
 	for i = -1, 1 do
 		local x = 4.62 * i
-		local top = if i == 0 then 9.95 else 8.53
-		local w = if i == 0 then 5.44 else 2.72
+		local top = if i == 0 then 9.95 else 8.82
+		local w = if i == 0 then 4.18 else 2.72
 		local h = top - 4.85
 		bar(b, gold, x, 4.85 + h * 0.25, 3.67, w, h * 0.51, 0.48)
 		for _, s in sides do
@@ -309,9 +309,19 @@ local function kingpin(b: Model, l: Model)
 			pin(b, gold, x, 2.44, 4.16, 0.36, 0.24)
 		end
 	end
-	for i, col in { gold, violet, ink, "fff5bd" } do
+	-- Blackened blade faces with violet cutting edges and two fangs below the eye.
+	for _, s in sides do
+		bar(b, ink, s * 4.62, 6.42, 4.15, 1.32, 2.44, 0.12, rotation(0, 0, -s * 0.29))
+		bar(b, "e04cff", s * 4.65, 6.56, 4.25, 0.21, 2.25, 0.12, rotation(0, 0, -s * 0.29), true)
+		bar(b, violet, s * 2.74, 3.25, 4.13, 1.15, 3.55, 0.14, rotation(0, 0, -s * 0.45))
+		bar(b, "fa67ff", s * 2.75, 3.24, 4.23, 0.24, 3.25, 0.12, rotation(0, 0, -s * 0.45), true)
+		bar(b, gold, s * 2.82, 5.16, 4.31, 3.3, 0.34, 0.15, rotation(0, 0, s * 0.34))
+	end
+	bar(b, ink, 0, 7.51, 3.98, 1.36, 2.71, 0.13)
+	bar(b, "d53cff", 0, 7.58, 4.1, 0.32, 2.52, 0.11, nil, true)
+	for i, col in { ink, "af22ff", ink, "ffcfff" } do
 		local w = 5.01 - i * 0.86
-		bar(b, col, 0, 4.86, 4.03 + i * 0.1, w, w, 0.116, diamond, i == 4)
+		bar(b, col, 0, 4.86, 4.03 + i * 0.1, w, w, 0.116, diamond, i == 2 or i == 4)
 	end
 end
 

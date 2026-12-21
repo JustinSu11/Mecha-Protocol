@@ -69,3 +69,36 @@ for id in require("../src/shared/Crates").list do
 end
 assert(count == 6)
 print("All six crate shells, grade lights and opening paths passed.")
+local aura = luau.load(fs.readFile("src/client/CrateAura.luau"), {
+	environment = {
+		Instance = rb.Instance,
+		Color3 = rb.Color3,
+		Vector3 = rb.Vector3,
+		CFrame = rb.CFrame,
+		Enum = rb.Enum,
+	},
+	injectGlobals = true,
+})()
+
+local previous = 0
+for tier, id in { "Rustbox", "Lockbox", "Warden", "Doomsday", "Contraband", "Kingpin" } do
+	local parent = rb.Instance.new("Folder")
+	local update = aura.build(parent, id, false)
+	if tier < 3 then
+		assert(not update and #parent:GetChildren() == 0)
+	else
+		assert(update)
+		update(rb.CFrame.identity, 0, 0.5, 0)
+		local first = parent.CrateAura.Glint.Size
+		update(rb.CFrame.identity, 0.37, 1, 0)
+		assert(first ~= parent.CrateAura.Glint.Size)
+		local parts = parent:GetDescendants()
+		assert(#parts > previous and #parts <= 65)
+		previous = #parts
+		for _, p in parts do
+			if p:IsA("BasePart") then
+				assert(p.Anchored and not p.CanCollide and not p.CanQuery and not p.CanTouch)
+			end
+		end
+	end
+end

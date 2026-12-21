@@ -32,7 +32,7 @@ end
 -- Takes out whatever the window shows. Its outline and labels stay.
 function PartPreview.clear(view: ViewportFrame)
 	for _, child in view:GetChildren() do
-		if child:IsA("Model") or child:IsA("Camera") then
+		if child:IsA("Model") or child:IsA("Camera") or child.Name == "CrateAura" then
 			child:Destroy()
 		end
 	end
@@ -64,6 +64,7 @@ function PartPreview.part(view: ViewportFrame, id: string)
 end
 
 -- The shop and reward cards use the very same geometry as the opening scene.
+local Aura = require(script.Parent:WaitForChild("CrateAura"))
 local Cases = require(script.Parent:WaitForChild("CrateModels"))
 function PartPreview.crate(view: ViewportFrame, id: string)
 	if view:GetAttribute("Shows") == id then
@@ -71,5 +72,6 @@ function PartPreview.crate(view: ViewportFrame, id: string)
 	end
 	local model = Cases.create(id)
 	fill(view, id, model)
+	Aura.preview(view, id)
 end
 return PartPreview
