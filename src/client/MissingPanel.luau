@@ -14,6 +14,7 @@ local UiText = require(Shared:WaitForChild("UiText"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local MissingPanel = {}
 
@@ -83,6 +84,9 @@ function MissingPanel.new(parent: Instance, changed: (id: string, count: number)
 			return false
 		end
 		changed(id, have)
+		if action == "buy" then
+			UiSounds.play("Success")
+		end
 		return true
 	end
 
@@ -94,6 +98,7 @@ function MissingPanel.new(parent: Instance, changed: (id: string, count: number)
 		busy, problem = true, nil
 		update()
 		if not work() then
+			UiSounds.play("Failure")
 			problem = "THAT DIDN'T WORK. TRY AGAIN"
 		end
 		busy = false

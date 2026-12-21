@@ -18,6 +18,7 @@ local ClanPodium = require(script.Parent:WaitForChild("ClanPodium"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
+local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local ClanScreen = {}
 
@@ -151,6 +152,7 @@ function ClanScreen.start()
 	local function say(problem: unknown)
 		note = if type(problem) == "string" then problem else "That didn't work. Try again in a minute."
 		noteUntil = os.clock() + NOTE_TIME
+		UiSounds.play("Failure")
 	end
 
 	-- Reads the clan and the board again if they are old, or right away with `isForced`.
@@ -188,7 +190,9 @@ function ClanScreen.start()
 		render()
 		local ok, answer = ClanLink.ask(action, user)
 		isBusy = false
-		if not ok then
+		if ok then
+			UiSounds.play("Success")
+		else
 			say(answer)
 		end
 		load(true)
@@ -242,6 +246,7 @@ function ClanScreen.start()
 		end
 		isBusy = false
 		if ok then
+			UiSounds.play("Success")
 			typedName, typedTag = "", ""
 		end
 		load(ok)
@@ -808,6 +813,7 @@ function ClanScreen.start()
 					ClanLink.drop(invite.clan)
 					say(problem)
 				elseif accept then
+					UiSounds.play("Success")
 					tab, isInviting = TABS[1], false
 				end
 				load(accept)

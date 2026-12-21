@@ -18,6 +18,7 @@ local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local CrateScreen = {}
 
@@ -344,6 +345,7 @@ function CrateScreen.start()
 				if many and more > 1 then `Open {more} more` else "Open another"
 			)
 		else
+			UiSounds.play("Failure")
 			message = "That didn't open. Try again."
 			viewing = nil
 		end
@@ -382,6 +384,7 @@ function CrateScreen.start()
 			return buy:InvokeServer(id)
 		end)
 		busy = false
+		UiSounds.result(sent and bought == true)
 		local name = Crates.list[id].name
 		message = if sent and bought == true then `You bought a {name}.` else `You can't buy a {name} right now.`
 		viewing = nil

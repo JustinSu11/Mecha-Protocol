@@ -8,6 +8,7 @@ local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local InviteAlert = require(script.Parent:WaitForChild("InviteAlert"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
+local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local SquadAlert = {}
 
@@ -84,6 +85,7 @@ function SquadAlert.start()
 		isAnswering = false
 		if accept then
 			isProblem = not (sent and worked)
+			UiSounds.result(not isProblem)
 			note = if not isProblem
 				then "You fight together from the next match"
 				elseif sent and type(problem) == "string" then problem

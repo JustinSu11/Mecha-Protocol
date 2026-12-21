@@ -10,6 +10,7 @@ local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 local Track = require(script.Parent:WaitForChild("Track"))
 local UiImages = require(script.Parent:WaitForChild("UiImages"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
+local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local HangarMenu = {}
 
@@ -184,6 +185,9 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?, shop: boo
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	local function hide()
+		if frame.Visible then
+			UiSounds.play("Close")
+		end
 		frame.Visible = false
 		if opened == frame then
 			opened, hideOpened = nil, nil
@@ -224,6 +228,7 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?, shop: boo
 				opened, hideOpened, isShopOpen = frame, hide, shop == true
 				frame.Visible = true
 				Ui.pop(frame)
+				UiSounds.play("Open")
 				Track.screen(name)
 			end
 		end,

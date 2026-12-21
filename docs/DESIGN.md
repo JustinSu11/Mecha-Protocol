@@ -270,6 +270,24 @@ In the hangar, an orange plate at the top says what is happening and the time, w
 
 Claude's choices, not Justin's: which offers sit on Featured, and that tags such as "-30%" sit flat in the corner instead of as a diagonal ribbon, because Roblox can't cut a turned label off at the card's edge. A ribbon needs an uploaded image. Bundle discounts show as `[X]%` until Justin sets them.
 
+#### The sounds of the screens
+
+**With your eyes closed you should still know what happened.** Justin sent a [video](https://www.tiktok.com/@oddblockstudios) on 2026-12-21 and asked to use it for this game. It asks for a sound on everything you can press, one palette that fits the theme, no overlapping sounds, respect for the volume setting, and a reward sound only after the result is confirmed. The sounds themselves and the numbers are Claude's choices.
+
+| Sound | When | What it is |
+| --- | --- | --- |
+| Hover | A pointer or a gamepad reaches a button. Never on touch | One tiny tick, by far the quietest |
+| Press | Any button, and changing a tab | One short clunk |
+| Open | A window, a wheel or the builder opens | Air rushes in and climbs into a latch |
+| Close | It closes | A latch lets go and sinks into a thud |
+| Success | The server confirmed a purchase, a sale, a fuse, a save, an upload or an invite | Two ringing hits on steel, the second one higher |
+| Failure | The server refused, or a warning shows | Two dead knocks, the second one lower. Nothing rings |
+
+- **The palette is scrap steel.** Every sound is the same struck plate over a low knock. `sounds/make.py` builds them from nothing, so they are our own. The references are the heavy metal, mechanical movement and analog feel of the interface in [Warhammer 40,000: Rogue Trader](https://www.audiokinetic.com/wh40k-rogue-trader), and the rule that rising sounds mean opening and success and falling ones mean closing and failure, from [Audiokinetic's guide to interface sound](https://www.audiokinetic.com/en/approaching-ui-audio-ui-design-perspective-2).
+- **One at a time.** Everything that asks in the same frame becomes one sound, and the most important one wins: `src/shared/UiSound.luau`. A hover never cuts another sound off.
+- **Buttons get their sounds by themselves,** new ones too. A screen only says when a window opens or closes and what the server answered, through `src/client/UiSounds.luau`.
+- They follow the volume in Roblox's own menu. The alerts for the whole server stay silent.
+
 ### The arena
 
 The arena is a scrapyard wasteland inside the hangar ring. Scrap is everywhere, from ground litter that mechs stomp through to heaps taller than they are. It is rebuilt from modules for every match, so a small set of pieces gives a huge number of maps.

@@ -12,6 +12,7 @@ local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local UiImages = require(script.Parent:WaitForChild("UiImages"))
+local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local Wheel = {}
 
@@ -306,6 +307,7 @@ function Wheel.create(setup: {
 			return
 		end
 		catcher.Visible = false
+		UiSounds.play("Close")
 		ContextActionService:UnbindAction(keyAction)
 		ContextActionService:UnbindAction(padAction)
 		if following then
@@ -497,6 +499,7 @@ function Wheel.create(setup: {
 				return
 			end
 			catcher.Visible = true
+			UiSounds.play("Open")
 			ContextActionService:BindActionAtPriority(keyAction, onKey, false, PRIORITY, table.unpack(KEYS))
 			ContextActionService:BindActionAtPriority(
 				padAction,
