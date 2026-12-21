@@ -625,7 +625,7 @@ Justin showed this with three pictures on 2026-12-18, because the first Crawler 
 
 Two utility parts support movement:
 
-- **Thrusters** push in the direction they face for as long as the player holds the boost key, for speed, jumps and harder rams. Thrusters that push up let a mech fly, which Justin decided on 2026-12-18.
+- **Thrusters** push in the direction they face for as long as the player holds the boost key, for speed, jumps and harder rams. While they push, every player sees a flame out of the back of each one: a white-hot core, an orange flame with a dark edge, streaks, embers, smoke and a glow on what is nearby. A wider thruster has a bigger flame, phones show only the core, the flame and the glow, and a cloak hides it from other players. Claude's choice, after Justin asked for animation on everything that moves on 2026-12-21. Thrusters that push up let a mech fly, which Justin decided on 2026-12-18.
 - **Hover stabilizers** reduce a hover mech's drift and tilt. They also resist spinning, so a spinner build leaves them off.
 
 Starting values for drift: a mech on nothing but hover pads speeds up, stops and resists a push with 40% of the usual force, or 70% with a stabilizer. Tracks have 125%, so the same push moves them 20% less, and 179% with Anchor.
@@ -697,6 +697,8 @@ Justin asked for animation on everything that moves on 2026-12-21, after Robocra
 - **The body sways on springs,** as with legs: it tips back on a start, nods forward on a stop, leans out of a turn and rocks when it is shoved or hit. It tips about the ground under the mech.
 - **A landing drops the body,** half as far as a walking step would on legs half the mech's height, and further after a faster fall.
 - **A mech on nothing but hover pads floats on an air cushion.** It bobs 0.8 studs up and down every 2.6 seconds and rolls 0.8 degrees from side to side, more slowly, so it never stands perfectly still. It banks into its turns like a hovercraft, up to 6 degrees. With any other movement part in the mix it doesn't bob.
+- **Tracks roll.** The road wheels and sprockets of a track turn as far as the ground under that track goes, so a tank that turns on the spot rolls one track forward and the other back. Only the pieces of a model marked with the attribute `Roller` turn, each about its own middle and the track's left to right line, and a model needs them as separate pieces. A model without marked pieces stays still.
+- **Hover pads spin their fans.** Pieces marked `Fan` spin about the pad's up line, 12 radians a second while the mech stands and faster as it goes.
 - Only the models move, never the camera or the blocks that take hits.
 
 Roblox has the pieces for arms and turrets: a [HingeConstraint](https://create.roblox.com/docs/physics/mechanical-constraints) can run as a motor or servo. Legs use a small solver of their own instead of [IKControl](https://create.roblox.com/docs/animation/inverse-kinematics), which is built for character rigs.

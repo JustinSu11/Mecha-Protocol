@@ -98,6 +98,11 @@ local WHEELS: { [string]: boolean } = { Wheel = true }
 -- A mech on nothing but hover pads bobs on its air cushion: how far up and down, in studs, and how long one bob takes,
 -- in seconds. It also rolls a little from side to side, more slowly. Claude's picks.
 local HOVER_BOB, HOVER_BOB_TIME, HOVER_ROLL, HOVER_ROLL_TIME = 0.8, 2.6, math.rad(0.8), 3.4
+-- How fast the fan of a hover pad spins, in radians per second: when the mech stands, and how much faster for each
+-- stud per second it goes. Claude's picks.
+local FAN_IDLE, FAN_PER_SPEED = 12, 0.15
+-- A mech that turns slower than this, in radians per second, counts as not turning, so its treads can rest.
+local STILL_TURN = 0.05
 -- How far it banks into a turn for each stud per second squared it is pushed sideways, and the most, in radians.
 local HOVER_BANK, MOST_BANK = 0.002, math.rad(6)
 -- A mech without legs that lands this fast, in studs per second, drops its body as far as a walking step would on legs
@@ -139,6 +144,10 @@ type Pace = {
 	resting: boolean,
 	-- How long it has hovered, in seconds, for its bob.
 	hum: number,
+	-- How far the ground under each track has gone along it, in studs, and how far the fans of hover pads turned, in
+	-- radians.
+	treads: { [BasePart]: number },
+	whirl: number,
 	raised: { [BasePart]: boolean },
 }
 
@@ -394,6 +403,44 @@ local function rollWheels(block: BasePart, distance: number)
 	end
 end
 
+-- Rolls the marked wheels of a track as far as the ground under it went along it, and spins the marked fans of a
+-- hover pad by `whirl` radians. The joints are made by `PartBlock`, and a model without marked pieces has none.
+local function spin(pace: Pace, root: BasePart, block: BasePart, job: string, seconds: number)
+	local isTrack = job == "Track"
+	local name = if isTrack then "Roller" else "Fan"
+	local link = block:FindFirstChild(`{name}1`)
+	if not link then
+		return
+	end
+	local gone = 0
+	if isTrack then
+		-- A turning mech carries each track around its middle, so on the spot one rolls forward and the other back.
+		local at = root.CFrame:PointToObjectSpace(block.CFrame.Position)
+		local flow = pace.drive + Vector3.new(pace.turn * at.Z, 0, -pace.turn * at.X)
+		local axle = root.CFrame:VectorToObjectSpace(block.CFrame.RightVector)
+		gone = (pace.treads[block] or 0) + flow:Dot(Vector3.new(axle.Z, 0, -axle.X)) * seconds
+		pace.treads[block] = gone
+	end
+	local index = 1
+	while link and link:IsA("ObjectValue") do
+		local hold = link.Value
+		local rest = hold and hold:GetAttribute("Rest")
+		local piece = hold and hold:IsA("Weld") and hold.Part1
+		if hold and hold:IsA("Weld") and piece and typeof(rest) == "CFrame" then
+			if isTrack then
+				-- Its widest side is across the wheel, whichever way it was turned in the model. Negative turns the top
+				-- of the wheel the way it goes.
+				local size = piece.Size
+				hold.C0 = rest * CFrame.Angles(-Gait.wheelAngle(gone, math.max(size.X, size.Y, size.Z)), 0, 0)
+			else
+				hold.C0 = rest * CFrame.Angles(0, pace.whirl, 0)
+			end
+		end
+		index += 1
+		link = block:FindFirstChild(`{name}{index}`)
+	end
+end
+
 -- How far the body is from where it rests on a mech without legs: it sways like a load on springs, drops when the mech
 -- lands, and a mech on hover pads bobs and banks into its turns. The body turns about the ground under it.
 local function ride(mech: Model, root: BasePart, pace: Pace, body: Motor6D?, seconds: number, isHover: boolean)
@@ -440,7 +487,12 @@ local function ride(mech: Model, root: BasePart, pace: Pace, body: Motor6D?, sec
 	if body.Transform ~= placed then
 		body.Transform = placed
 	end
-	pace.resting = grounded and not isHover and not bouncing and went.Magnitude < STILL
+	-- Treads roll while it turns on the spot.
+	pace.resting = grounded
+		and not isHover
+		and not bouncing
+		and went.Magnitude < STILL
+		and math.abs(pace.turn) < STILL_TURN
 end
 
 local function animate(mech: Model, root: BasePart, seconds: number)
@@ -467,6 +519,8 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 			went = Vector3.new(root.AssemblyLinearVelocity.X, 0, root.AssemblyLinearVelocity.Z),
 			resting = false,
 			hum = 0,
+			treads = {},
+			whirl = 0,
 			raised = {},
 		}
 		paces[mech] = new
@@ -506,6 +560,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	table.clear(soles)
 	local longest, fastest, span, hips = 0, 0, 0, 0
 	local fanned = pace.step
+	pace.whirl = (pace.whirl + (FAN_IDLE + speed * FAN_PER_SPEED) * seconds) % (2 * math.pi)
 	-- A mech floats on its air cushion only while every one of its movement parts is a hover pad.
 	local movers, hovers = 0, 0
 	for _, block in mech:GetChildren() do
@@ -515,6 +570,12 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 		if part and part.kind == "Movement" then
 			movers += 1
 			hovers += if part.hover then 1 else 0
+		end
+		if (job == "Track" or job == "HoverPad") and block:IsA("BasePart") then
+			spin(pace, root, block, job, seconds)
+			-- A mech that starts to turn on the spot wakes up its treads.
+			local at = root.CFrame:PointToObjectSpace(block.CFrame.Position)
+			span = math.max(span, Vector3.new(at.X, 0, at.Z).Magnitude)
 		end
 		if not job or not block:IsA("BasePart") or not (isLeg or WHEELS[job]) then
 			continue
