@@ -83,13 +83,14 @@ Please sync `dev` into the shared place the D33 way, so Justin can play it, then
 
 - The match HUD, the crosshair and the hit marks still read against the arena.
 - Inventory, fusing, Achievements, Travel, the builder with paint, the build archive tablet and spectating: nothing overlaps or is cut off, and text is readable.
-- The buttons at the left edge each show their own color, and Daily has dark text. Each also shows its icon at the left (uploaded 2026-12-21, ids in `src/client/UiImages.luau`); if one shows blank, it may still be in Roblox moderation.
+- The buttons at the left edge are now colored squares, 44 pixels, with their white icon in the middle and a short name beside them in outlined text (Daily, Travel, Awards, Shop, Parts, Invite, Leave). On a low phone the last two sit at the right under Leaderboard, with the name on their left. Check that no name covers another button or the match text. A blank square may mean its icon is still in Roblox moderation (ids in `src/client/UiImages.luau`).
 - In a fight, Power and the shield show as two big bars at the bottom left (bottom middle on a phone), the Power bar turns yellow then red as it drops, and they no longer show in the plate at the top. On a phone they must not cover the touch buttons.
 
 At the end of a match, a results card shows in place of the results lines: VICTORY!, DEFEAT or MATCH OVER in big letters, who won, a tile each for Scrap, XP and anything new, and the level bar. Check it on a phone on its side, where it must not reach the crosshair or hide alerts.
 
 The card now also has a table of every fighter's score and damage, the player's squad in blue. During a fight, two pills above the plate show YOUR SQUAD and BEST RIVAL scores. Check that they update as scores change, and fit on a phone with the plate at the side.
 
+The inventory is now wide: a grid of part cards with an "x3" count, and a tapped part big at the right with its bars and the fuse button. FUSE has a picture of the parts going in, an arrow and the part that comes out. Window titles had only 100 pixels on narrow windows, which clipped INVENTORY and ACHIEVEMENTS; they now get the whole header but the close button, and the empty-grade heading on FUSE is shorter. Check these on a phone.
 In the builder, each part in the list is now a card with its model on its grade's color, its name, Power and how many are left; a part with none left is grey. EXIT is red. Check that scrolling the list stays smooth on a phone with many parts.
 
 Paste what looks wrong here, with the device.
