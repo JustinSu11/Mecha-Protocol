@@ -625,8 +625,9 @@ function PlayerData.start()
 		if save.extras[NEW_PLAYER] then
 			-- An admin asked to play once as a new player. Their kit comes back the time after.
 			save.extras[NEW_PLAYER] = nil
-		elseif not isTester and Admins.isAdmin(player.UserId) then
-			-- Admins test the live game, so their real save gets everything too.
+		elseif not RunService:IsStudio() and Admins.isAdmin(player.UserId) then
+			-- Admins test the live game, so their real save gets everything too. Not in Studio: there the TesterKit
+			-- attribute decides, and false gives an admin a normal save too.
 			TesterKit.fill(save)
 		end
 		-- Levels added since they last played may have rewards waiting.
