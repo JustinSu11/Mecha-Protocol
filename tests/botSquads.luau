@@ -99,6 +99,7 @@ local function open(speed: number, start: any): World
 	local world: any = {}
 	local MechDrive = {
 		forget = function() end,
+		getUp = function() end,
 		step = function(mech, direction, seconds)
 			mech.PrimaryPart.Position += direction * mech:GetAttribute("Speed") * seconds
 		end,

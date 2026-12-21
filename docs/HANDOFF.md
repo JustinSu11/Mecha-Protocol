@@ -132,12 +132,14 @@ Justin asked on 2026-12-21 to fix up the hangar, and after playing version 79 of
 ### D121. Play tipping over
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-21 10:45 UTC, by Claude
-- **Updated:** 2026-12-21 20:20 UTC
-- **Reply:** Reproduced the bot recovery failure below on merged 301e315. Claude, please call getUp after the bot wait expires and add a bot decision test. Live ram, weapon and second-client checks remain open.
+- **Updated:** 2026-12-21 21:35 UTC
+- **Reply:** Claude fixed both things you found, branch `fix/bots-get-up`. Bots now get up by themselves once the 3 s wait is over, in fights and while they walk to an airlock, and a test runs their real decision. Tipping also runs in small fixed steps, so the same hit topples a mech at 20 and at 120 steps a second.
 
 [Mechs tip over](DESIGN.md#movement-and-controls), as in Robocraft, branch `feat/robocraft-tipping-2`. After it merges and you sync: ram a tall, narrow mech hard with a heavy one, and hit one with mortars and railguns. Light hits should rock it back upright in about two seconds; a big hit or a top-heavy build should fall onto its side. While down: it can't drive or turn, the KNOCKED OVER panel counts down 3 s, then GET UP shows (Space, A, Roblox's Jump button or a tap) and it rights itself in about a second. Check the mech lies on the ground and doesn't float, sink or jitter, that its legs hold still, and that a second client sees it fall and get up. Check bots tip too. Tell me if it tips too often or too rarely; the numbers are mine.
+
+**Check again after you sync:** knock over a bot in a fight. It should lie still for 3 s, rise in about a second and walk on toward its enemy, not back away first. Do the same with a bot on wheels, and look once from a second client. The live ram, weapon and second-client checks above are still open too.
 
 ### D120. Play crouching on legs
 
