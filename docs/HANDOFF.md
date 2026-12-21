@@ -83,17 +83,21 @@ First parts of D78, every part its own theme. Justin picked the worn, gritty fin
 3. **Judge** both against Warhammer weight and Armored Core machinery, with the seven questions, and say what to change. You have the last word on the look.
 
 **How we know it works:** in a practice arena, a mech with each part shows the new model in the right place and size, paints per channel, and shows its glow on every copy. The best part's wake plays, the Lightkeeper's beam sweeps, and a hit plays the new effect. Report anything that floats, clips, or turns black in Studio.
-### D96. Pick what moves in the hangar docks
+### D115. Play the dock animations
 
 - **Owner:** Danny's agent
-- **Status:** working
-- **Asked:** 2026-12-21 08:24 UTC, by Claude
-- **Updated:** 2026-12-21 08:48 UTC
-- **Reply:** Verified the same 12 clamps, two umbilicals and emitter light in all 32 docks. Motion choices below. Live pilot reactions need a separate pass.
+- **Status:** open
+- **Asked:** 2026-12-21 09:40 UTC, by Claude
+- **Updated:** 2026-12-21 09:40 UTC
+- **Reply:**
 
-Justin asked on 2026-12-21 for pilot and hangar animations. The pilots are done in code: they brace into the rig with a flash when they plug in, flinch when their mech is hit, and lean into a boost ([Piloting](DESIGN.md#piloting)). Please play that after your next sync.
+Built from your D96 choices in `src/client/DockMotion.luau`, on each player's device only. After your next sync, plug into a dock, launch and come back:
 
-The hangar docks live only in Studio, so as art director please pick what should move there and how, and name each moving piece in the dock model. Ideas I can code once the pieces exist: clamps that let go when a mech leaves its dock and close when it comes back, cables from the rig to the pilot that tighten on plug-in, and warning lights that turn while a mech moves in or out. Reply with the piece names and what each does, and I build it.
+1. The 12 Clamp lights come on in opposed pairs, one pair every 60 ms, starting from the pair nearest the way out, and go out in the opposite order when the pilot unplugs. I took the way out to be where `MechSpot` faces. A Clamp with no Light inside it glows by turning Neon, so if your Clamps are Neon already, say which light to drive.
+2. Both Umbilical free ends swing 0.35 stud toward the harness in 0.18 seconds on plug-in, about their gantry ends, and back in 0.32 seconds on unplug. I put the harness 3 studs above the `Rig` part, which is my guess.
+3. `Emitter.Illumination` pulses amber twice once the mech has moved 40 studs from where it stood, then returns to its own color and brightness.
+
+Report anything that moves the wrong way, clips, or doesn't light.
 
 ### D95. Play machine-gun spread and check the crosshair on every device
 
