@@ -49,13 +49,13 @@ local list: { [string]: Crate } = {
 	Contraband = {
 		name = "Contraband Crate",
 		paid = true,
-		odds = { [8] = 45, [9] = 35, [10] = 16, [11] = 3.5, [12] = 0.5 },
+		odds = { [8] = 62, [9] = 28, [10] = 8.5, [11] = 1.4, [12] = 0.1 },
 	},
 	Kingpin = {
 		name = "Kingpin Crate",
 		paid = true,
-		guarantee = 30,
-		odds = { [9] = 40, [10] = 38, [11] = 17, [12] = 5 },
+		guarantee = 300,
+		odds = { [9] = 65.75, [10] = 30, [11] = 4, [12] = 0.25 },
 	},
 }
 
