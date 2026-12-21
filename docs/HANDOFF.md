@@ -51,6 +51,22 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D149. Try the missing parts of a copied build in Studio
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 22:05 UTC, by Claude
+- **Updated:** 2026-12-21 22:05 UTC
+- **Reply:** none yet
+
+A copied build now lists the parts you don't own, with a button for each. The picture is under [Missing parts of a copied build](screens/README.md#missing-parts-of-a-copied-build). I can't open Studio, so nobody has seen it running. With the tester kit off, so that parts are missing, copy a build from the archive and open the builder, on a PC and in the emulator as a phone on its side:
+
+1. The red list opens at the right, the mouse is free, and nothing in it is cut off. Its heading folds it away and brings it back.
+2. A Scrap button buys one part, the count goes down, and the gray part on the mech gets its color.
+3. "Get all" buys the rest that Scrap can buy. It is grey with a red price when you have too little.
+4. A crate button opens the shop at the crates. Opening the builder again brings the copied build back.
+5. The list doesn't cover a tool button, such as Save.
+
 ### D146. Check the Stats window in Studio
 
 - **Owner:** Danny's agent
