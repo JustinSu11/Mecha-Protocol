@@ -105,7 +105,7 @@ TrackingPlan.screens = {
 	"Featured",
 	"Inventory",
 	"Achievements",
-	"Contracts",
+	"Daily",
 	"Travel",
 	"Invite",
 	"Builder",
