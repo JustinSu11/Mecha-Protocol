@@ -137,6 +137,15 @@ function Damage.hit(state: State, index: number, amount: number): Result
 	}
 end
 
+-- What a railgun shot still carries after a hit that `dealt` of its `amount`: a part that broke lets the rest go on,
+-- and a shield stops the whole shot.
+function Damage.pierces(amount: number, dealt: number, soaked: number): number
+	if soaked > 0 or dealt <= 0 then
+		return 0
+	end
+	return math.max(amount - dealt, 0)
+end
+
 -- What a collision does to the part that was struck and to the part that struck it.
 function Damage.collision(striker: Parts.Part, closingSpeed: number): (number, number)
 	local struck = math.max(closingSpeed - SAFE_SPEED, 0) * (striker.impact or USUAL_IMPACT)

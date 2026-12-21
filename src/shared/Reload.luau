@@ -25,6 +25,12 @@ end
 -- seconds ago. A gun goes on for `still` seconds after a shot, so they may have sped up first and then slowed down.
 function Reload.turning(speed: number, sinceTurned: number, sinceShot: number, still: number): number
 	local silent = math.clamp(sinceShot - still, 0, sinceTurned)
+	-- Guns of one kind take turns, as in Robocraft, instead of firing all at once. When the trigger goes down, the ready ones
+	-- line up: the `turn`-th of `count` guns of that kind waits this many seconds of a `length` second reload.
+	function Reload.turn(turn: number, count: number, length: number): number
+		return (turn - 1) * length / count
+	end
+
 	return Reload.wind(Reload.wind(speed, true, sinceTurned - silent), false, silent)
 end
 
@@ -38,6 +44,12 @@ end
 -- not when the message came. Otherwise every reload would be rounded up to the next message.
 function Reload.next(readyAt: number, now: number, length: number): number
 	return (if now - readyAt < LATE then readyAt else now) + length
+end
+
+-- Guns of one kind take turns, as in Robocraft, instead of firing all at once. When the trigger goes down, the ready ones
+-- line up: the `turn`-th of `count` guns of that kind waits this many seconds of a `length` second reload.
+function Reload.turn(turn: number, count: number, length: number): number
+	return (turn - 1) * length / count
 end
 
 return Reload
