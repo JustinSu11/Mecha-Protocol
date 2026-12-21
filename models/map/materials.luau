@@ -11,10 +11,10 @@ local MaterialService = game:GetService("MaterialService")
 
 local KINDS = {
 	deck = { name = "HangarDeck", base = Enum.Material.Concrete, studs = 64 },
-	wall = { name = "HangarWall", base = Enum.Material.Metal, studs = 48 },
-	steel = { name = "HangarSteel", base = Enum.Material.Metal, studs = 24 },
-	-- The same pictures, finer: on a barrel or a railing the big rivets look like buttons.
-	small = { name = "HangarSteelSmall", base = Enum.Material.Metal, studs = 8, ids = "steel" },
+	wall = { name = "HangarWall", base = Enum.Material.Metal, studs = 96 },
+	steel = { name = "HangarSteel", base = Enum.Material.Metal, studs = 48 },
+	-- The same pictures, finer: on a barrel or a railing the big scratches look like cracks.
+	small = { name = "HangarSteelSmall", base = Enum.Material.Metal, studs = 16, ids = "steel" },
 }
 -- These glow, shine or are seen through, so they stay.
 local KEEP = {
