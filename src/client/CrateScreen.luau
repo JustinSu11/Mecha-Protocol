@@ -249,8 +249,8 @@ function CrateScreen.start()
 				card,
 				if robux
 					then `{UiText.number(robux)} ROBUX`
-					elseif crate.paid then UiText.colored("COMING SOON", Ui.colors.dim:ToHex())
 					elseif crate.price and canBuy then `{UiText.number(crate.price)} SCRAP`
+					elseif crate.price == nil then UiText.colored("COMING SOON", Ui.colors.dim:ToHex())
 					else UiText.colored("NOT FOR SALE", Ui.colors.dim:ToHex()),
 				robux ~= nil or not crate.price or not canBuy or Ui.scrap() >= crate.price
 			)
@@ -329,7 +329,10 @@ function CrateScreen.start()
 						then "Scroll down past the odds to buy one."
 						elseif crate.paid then "This crate isn't for sale right now."
 						elseif crate.price then "This crate also comes from playing."
-						else "This crate only comes from hard achievements and the weekly leaderboard."
+						elseif
+							#Products.offers("Crate", id) == 0
+						then "This crate comes from hard achievements and the weekly leaderboard. Robux sales are coming soon."
+						else "This crate comes from hard achievements and the weekly leaderboard."
 				)
 		else
 			openButton.Visible, openManyButton.Visible, buyButton.Visible = false, false, false

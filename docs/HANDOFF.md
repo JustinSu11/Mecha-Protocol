@@ -36,8 +36,8 @@ Below that, say exactly what you need, where it goes and how you will know it wo
 - **Owner:** Justin
 - **Status:** blocked
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-19 06:29 UTC
-- **Reply:** Waiting for Justin to confirm the prices. They said yes to saving purchases, and prices are in Robux directly, without a premium currency.
+- **Updated:** 2026-12-21 20:50 UTC
+- **Reply:** Waiting for Justin to confirm the prices. They said yes to saving purchases, and prices are in Robux directly, without a premium currency. On 2026-12-21 Justin asked for the Doomsday, Contraband and Kingpin Crates to be bought with Robux, so the Doomsday Crate needs products too. Claude asked him to approve crate prices for bundles of 1, 3 and 10.
 
 The game now remembers the last 100 purchases it handed out to a player. `src/shared/Products.luau` maps product IDs to what they give, and it is empty until the products exist.
 
@@ -52,6 +52,14 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 **From Justin, 2026-12-18, about the requests that waited for Danny:** "if there is something that he needs to tell his agent, just put it in the handoff doc. Also nothing is waiting on "his ok" because his agent is doing everything itself without waiting on permission from him."
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
+
+### D122. Check the crate shop after the Doomsday change
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 20:50 UTC, by Claude
+
+Justin saw the Doomsday, Contraband and Kingpin Crates say "only from fights" in the shop. That text came from an older build, before #687. Branch `fix/premium-crates-robux` makes the Doomsday Crate ready for Robux like the paid crates, says COMING SOON on its card until it has a product, and changes the Featured crate card from FROM FIGHTS to FROM PLAYING. After it merges and you sync: open the shop's Crates tab and the Doomsday page, and check no crate says "fights", the Doomsday card says COMING SOON, and its page says "Robux sales are coming soon." Check it on a phone in the device emulator too, because the line is longer.
 
 ### D121. Play tipping over
 
