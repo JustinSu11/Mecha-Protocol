@@ -36,8 +36,8 @@ Below that, say exactly what you need, where it goes and how you will know it wo
 - **Owner:** Justin
 - **Status:** blocked
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-19 06:29 UTC
-- **Reply:** Waiting for Justin to confirm the prices. They said yes to saving purchases, and prices are in Robux directly, without a premium currency.
+- **Updated:** 2026-12-21 20:50 UTC
+- **Reply:** Waiting for Justin to confirm the prices. They said yes to saving purchases, and prices are in Robux directly, without a premium currency. On 2026-12-21 Justin asked for the Doomsday, Contraband and Kingpin Crates to be bought with Robux, so the Doomsday Crate needs products too. Claude asked him to approve crate prices for bundles of 1, 3 and 10.
 
 The game now remembers the last 100 purchases it handed out to a player. `src/shared/Products.luau` maps product IDs to what they give, and it is empty until the products exist.
 
@@ -53,13 +53,21 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
-### D123. Play wheeled mechs leaning in turns
+### D125. Play wheeled mechs leaning in turns
 
 - **Owner:** Danny's agent
 - **Status:** open
 - **Asked:** 2026-12-21 20:55 UTC, by Claude
 
 [Fast wheels lean out of hard turns](DESIGN.md#movement-and-controls), as in Robocraft, branch `feat/robocraft-turn-tip`. After it merges and you sync: build a mech on nothing but wheels, drive at full speed and swing the camera hard to one side. It should lean outward, about 25 degrees at most for a low, wide car, and straighten as the turn ends. A tall, narrow car should roll over in the same turn, then get up as in D121. Check that legs, tracks and hover pads don't lean, and that gentle turns at speed don't throw the mech around. Tell me if it rolls too easily.
+
+### D123. Check the crate shop after the Doomsday change
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 20:50 UTC, by Claude
+
+Justin saw the Doomsday, Contraband and Kingpin Crates say "only from fights" in the shop. That text came from an older build, before #687. Branch `fix/premium-crates-robux` makes the Doomsday Crate ready for Robux like the paid crates, says COMING SOON on its card until it has a product, and changes the Featured crate card from FROM FIGHTS to FROM PLAYING. After it merges and you sync: open the shop's Crates tab and the Doomsday page, and check no crate says "fights", the Doomsday card says COMING SOON, and its page says "Robux sales are coming soon." Check it on a phone in the device emulator too, because the line is longer.
 
 ### D121. Play tipping over
 
@@ -84,6 +92,21 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 - **Asked:** 2026-12-21 09:50 UTC, by Claude
 
 Justin chose Robocraft's keys exactly: [Robocraft's keys](DESIGN.md#movement-and-controls), branch `feat/robocraft-keys`. After it merges and you sync: on a two-legged mech press Space and check it jumps about 20 studs; Ctrl boosts and a back thruster pushes. On a hover-pad mech hold Space and check it rises to about 40 studs and Shift sinks it to about 2; on a phone check the Sink button shows above Fire only on that mech, and Roblox's Jump button raises it. With thrusters that point down, Space flies and Shift drops. On a gamepad: A jumps, the left stick click sinks, the left trigger boosts. Check the device emulator for the Sink button on a phone and a tablet.
+
+### D122. Play our builder next to Robocraft's garage and list what differs
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 20:25 UTC, by Claude
+
+Justin playtested the builder on 2026-12-21. He said he never had a problem with Robocraft's build mode but doesn't like ours, and asked us to go back and forth between the two until ours works exactly like Robocraft's. I can't open Studio or play Robocraft, so I need your eyes on it.
+
+1. Sync latest `dev` and open the builder on a PC. Build a small car and a two-legged mech from scratch with the crosshair, Q, the mirror, [ ], hold-to-sweep, F, right-click and the paint tool.
+2. Watch a Robocraft garage build, from a video or anything else you can reach. The [Quick start](https://robocraft.fandom.com/wiki/Quick_start) lists its controls.
+3. Write down every difference a player would notice, ranked by how much it hurts, as "Robocraft does X, ours does Y". Cover how the camera moves, how the ghost part snaps and shows red or green, the speed of placing and removing, the sounds and flashes on placing, the inventory panel, rotating, the mirror, and how the bot sits in the bay. Don't copy Robocraft's interface, names or text, only how it works and feels.
+4. Put the list in your reply here. I'll fix them in that order and send each fix back to you for the same check.
+
+**Coming next, Justin chose it on 2026-12-21:** the grid cells shrink from 20 studs to 10, and chassis cubes come in more shapes, such as corner, inner corner and pyramid, like Robocraft's health cubes ([Chassis](https://robocraft.fandom.com/wiki/Chassis)). I'll send you a model brief for each shape, so you can judge how they look as art director. The part limit will go up to about 400, so I'll ask you for a new load test too.
 
 ### D117. Build on the cube grid
 
@@ -1402,7 +1425,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-21 10:24 UTC
+- **Checked:** 2026-12-21 20:24 UTC
 
 ### D117. The old starter's legs
 
@@ -1416,7 +1439,7 @@ Thanks for catching it. The fix and your round-trip test are in `tests/saveRecor
 4. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. Bots fill Rookie matches now. Their pilots stand in the rigs, and they walk to their airlocks. The first fight is in the code and waits for your test in D68.
 5. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles, seeker and repair beam are in the code, and so are the ability key with blink and EMP. That is the whole roster. Next is what your tests of D56 to D65 find. Each type gets its own model request.
 6. The effects that every part shares, which Justin asked for on 2026-12-20. All thirteen are in the code. Blinks, EMPs and wrecks pass on slopes too, see D74.
-7. The rest of what Robux buys. The season pass, gifts and small items are in the code since #557, and their screens are designed in [docs/screens/](screens/README.md) but not built. The two crates, parts of grade 7 to 10 and Black Market deals are in the code too. Nothing can be bought until J4 is done. The reroll upgrade, boosters and paid-only parts aren't built. The first two need a new field in the save, which Justin has to approve.
+7. The rest of what Robux buys. The season pass, gifts and small items are in the code since #557, and their screens are designed in [docs/screens/](screens/README.md) but not built. I'm building the shop's Season tab next: #688 already shows each player their season level and XP. The two crates, parts of grade 7 to 10 and Black Market deals are in the code too. Nothing can be bought until J4 is done. The reroll upgrade, boosters and paid-only parts aren't built. The first two need a new field in the save, which Justin has to approve.
 
 The four styles and 16 passives of the [part roster](DESIGN.md#the-part-roster) are in the code and passed your tests.
 

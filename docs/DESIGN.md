@@ -951,7 +951,7 @@ Claude's choices: the button's place, the amounts the panel can give at once (10
 | Achievements   | A specific part for a feat, such as 100 ram kills                                               | Nothing           |
 | Daily contracts | A crate for each of three small jobs a day. See [Daily contracts](#daily-contracts) | Nothing |
 | Match rewards | Scrap and crates for the 1st, 2nd, 4th, 6th, 8th and 10th match of a day. See [Match rewards](#match-rewards) | Nothing |
-| Free crates | Mostly parts up to grade 6. Grade 7 and up is very rare. See [Crates](#crates) | Earned by playing. All but the Doomsday Crate can also be bought with Scrap |
+| Free crates | Mostly parts up to grade 6. Grade 7 and up is very rare. See [Crates](#crates) | Earned by playing. All but the Doomsday Crate can also be bought with Scrap. The Doomsday Crate is sold for Robux instead |
 | Store | A specific part of your choice. See [Store](#store) | Scrap for grades 1 to 6, Robux for grades 7 to 10 |
 | Paid crates | Random parts of grade 8 to 12, including paid-only ones | Robux |
 
@@ -1350,7 +1350,7 @@ Each crate holds one main part, rolled from the table, and three structure parts
 | Warden Crate | About 12 fights: 19,200 |
 | Doomsday Crate | Never sold for Scrap |
 
-- **Doomsday Crates can't be bought with Scrap at any price.** They only come from hard achievements and a top 3 place on a weekly leaderboard.
+- **Doomsday Crates can't be bought with Scrap at any price.** They come from hard achievements, a top 3 place on a weekly leaderboard, and Robux. Justin asked on 2026-12-21 for the Doomsday, Contraband and Kingpin Crates to be bought with Robux. Like the paid crates, the Doomsday Crate doesn't show a Robux price to players where paid random items are restricted. Its Robux price isn't decided yet, and the shop says COMING SOON until its product exists.
 - **There is no limit on how many a player can buy. The price is the limit.** At 5 fights a day, one Warden Crate costs 2 to 3 days of Scrap and ten cost 3 to 4 weeks, so buying a lot of them takes a fortune that a player saved up.
 - Selling everything from a crate always gives back much less Scrap than the crate cost.
 - The prices are starting values. A decent fight pays about 1,600 Scrap, and the least is 400.
@@ -1443,7 +1443,7 @@ When the crates exist in code, keep the odds in one table and add a test to `lun
 | Tab | What it sells |
 | --- | --- |
 | Parts | Any specific part the player chooses |
-| Crates | Rustbox, Lockbox and Warden Crates for Scrap, Contraband and Kingpin Crates for Robux, each with an "Odds" button |
+| Crates | Rustbox, Lockbox and Warden Crates for Scrap, Doomsday, Contraband and Kingpin Crates for Robux, each with an "Odds" button |
 | Black Market | The 10 discounted parts of the day |
 | Extras | The [starter pack](#small-items), palettes, finishes, emotes, kill banners, mech slots, boosters and the [reroll upgrade](#crates) |
 | Season | The [season pass](#season-pass), its two tracks and level skips |
@@ -1567,7 +1567,7 @@ Justin agreed on 2026-12-20 that everything in the shop can be bought as a gift.
 
 - The buyer picks a Roblox friend and pays. The gift goes into the friend's save, not their own. A friend who is offline gets it when they next join, and one on another server within about two minutes.
 - Each gift is a product of its own on Roblox, so the purchase window says that it is one.
-- **Gifts follow the crate rules of both players.** A buyer who may not buy random items can't gift them. A friend who may not have them gets one fixed part for each crate instead: Street-Grade for a Rustbox, Colossus-Grade for a Contraband Crate and Cataclysm-Grade for a Kingpin Crate.
+- **Gifts follow the crate rules of both players.** A buyer who may not buy random items can't gift them. A friend who may not have them gets one fixed part for each crate instead: Street-Grade for a Rustbox, Riot-Grade for a Lockbox, Military-Grade for a Warden Crate, Siege-Grade for a Doomsday Crate, Colossus-Grade for a Contraband Crate and Cataclysm-Grade for a Kingpin Crate. The Lockbox, Warden and Doomsday grades are Claude's choice, one step up each.
 - A gift of something the friend already has turns into 1,600 Scrap.
 - Black Market deals can't be gifted, because each player can buy one only once a day. Things sold for Scrap can't be gifted either.
 
