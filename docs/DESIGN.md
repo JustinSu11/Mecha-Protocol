@@ -675,6 +675,17 @@ Justin chose on 2026-12-21 to use Robocraft's keys exactly ([Robocraft's Manual 
 - **Legs crouch,** as Robocraft's mech legs do: while a mech on nothing but legs holds the sink key, its body drops 35% of its height in 0.3 seconds and it walks at half speed, so less of it shows over cover. Its knees bend so the feet stay on the ground, every player sees it, and its legs stop colliding until it stands up. The numbers are Claude's choice, to tune in playtests.
 - The phone's Sink button takes the Skate button's place, since a mech that has it never has skating legs. A flyer on a phone sinks by letting go of Jump.
 
+**Mechs tip over**
+
+Justin chose on 2026-12-21 that mechs can tip over and get back up on a timer, as Robocraft's robots do ([Robocraft's Manual on Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=1144519684)).
+
+- **Every hit pushes the mech away from whoever dealt it,** as hard as the share of its whole health the hit took. Rams, blasts and shots all count. A light hit rocks it, and it rocks back upright in about two seconds. Hits from opposite sides cancel out.
+- **A top-heavy mech tips more easily:** the push grows with one over the square of its Balance stat, so the most top-heavy build (Balance 0.6) goes over almost three times as easily as a steady one.
+- **Past 45 degrees it falls onto its side.** Lying there it can't drive, turn, jump or boost, and nothing holds it up. Its guns still fire. Its legs stop stepping and hold their pose.
+- **After 3 seconds its pilot can get up** with the jump key: Space, the gamepad's A or Roblox's Jump button, or a tap on the GET UP button. It rights itself in a second. The prompt is the "Knocked over" frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e).
+- The pilot's own device moves its mech, so the server tells that device about each push. Bots tip on the server.
+- Steep ground doesn't tip a mech yet. The numbers (a hit of a tenth of its health leans a steady mech about 10 degrees, half its health knocks it over, the 3 second wait, 1 second to get up) are Claude's choice, to tune in playtests.
+
 **Wheels and tracks steer like vehicles**
 
 Justin asked on 2026-12-21 for movement to play like Robocraft's, as a true spiritual successor. Robocraft's default steering turns a robot toward where its pilot aims, but wheels steer like a car and tracks turn like a tank, while legs and hovers strafe ([Robocraft's Manual on Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=1144519684), [Tank Tracks](https://robocraft.fandom.com/wiki/Tank_Tracks)). So:

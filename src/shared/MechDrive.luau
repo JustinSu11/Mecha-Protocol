@@ -5,6 +5,7 @@ local Boost = require("./Boost")
 local Climb = require("./Climb")
 local Flight = require("./Flight")
 local Steering = require("./Steering")
+local Tipping = require("./Tipping")
 
 local MechDrive = {}
 
@@ -61,6 +62,9 @@ local floated: { [Model]: number } = {}
 -- Where each mech last stood, how high the ground was there, and how steep the way up has been.
 type Trail = { position: Vector3, ground: number, slope: number }
 local trails: { [Model]: Trail } = {}
+-- How far each mech leans or lies, and the way it faces without that.
+local tips: { [Model]: Tipping.State } = {}
+local headings: { [Model]: CFrame } = {}
 
 local function number(mech: Model, name: string): number
 	local value = mech:GetAttribute(name)
@@ -151,8 +155,9 @@ local function spinStep(
 		return false
 	end
 	if not spins[mech] then
-		-- Start from how it stands now, not from where it was told to face.
-		face.CFrame = root.CFrame.Rotation
+		-- Start from the way it points now, not from where it was told to face, and without any lean.
+		local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
+		face.CFrame = if look.Magnitude > 1e-3 then CFrame.lookAlong(Vector3.zero, look) else root.CFrame.Rotation
 	end
 	spins[mech] = spin
 	face.CFrame = CFrame.Angles(0, spin * seconds, 0) * face.CFrame
@@ -223,6 +228,34 @@ function MechDrive.forget(mech: Model)
 	trails[mech] = nil
 	lifts[mech] = nil
 	crouches[mech] = nil
+	tips[mech] = nil
+	headings[mech] = nil
+end
+
+-- A hit pushed the mech `way`, and took `share` of its whole health. Call it where the mech is simulated: on its
+-- pilot's device, or on the server for a bot.
+function MechDrive.tip(mech: Model, way: Vector3, share: number)
+	local balance = mech:GetAttribute("Balance")
+	local state = tips[mech] or Tipping.new()
+	Tipping.push(state, way, share, if typeof(balance) == "number" then balance else 1)
+	if not Tipping.isSettled(state) then
+		tips[mech] = state
+	end
+end
+
+-- While it lies on its side: seconds until its pilot can right it, 0 once they can. Nil otherwise.
+function MechDrive.tipWait(mech: Model): number?
+	local state = tips[mech]
+	local lying = state and not state.righting and state.lying
+	return if lying then math.max(0, Tipping.WAIT - lying) else nil
+end
+
+-- Rights it, if it lies there long enough. The jump key does the same.
+function MechDrive.getUp(mech: Model)
+	local state = tips[mech]
+	if state and Tipping.canRight(state) then
+		state.righting = true
+	end
 end
 
 -- Call once per physics step. `direction` is where to go, flat and at most 1 long.
@@ -252,6 +285,28 @@ function MechDrive.step(
 		-- The server is moving it, such as on a lift. Come off facing the way it was put, whatever keys are held.
 		face.CFrame = root.CFrame.Rotation
 		trails[mech] = nil
+		tips[mech] = nil
+		headings[mech] = nil
+		return
+	end
+	-- The lean is put on top of the way it faces at the end of each step, so take it off first.
+	local heading = headings[mech]
+	if heading then
+		face.CFrame = heading
+	end
+	local tip = tips[mech]
+	if tip then
+		Tipping.step(tip, seconds, up)
+		if Tipping.isDown(tip) then
+			-- Lying on its side or getting up, it can't drive, turn, jump or fire thrusters.
+			direction, facing, boosting, up, down, sprinting = Vector3.zero, nil, false, false, false, false
+		end
+	end
+	if tip and tip.lying and not tip.righting then
+		-- It lies where it fell. Nothing holds it up, so it rests on its blocks.
+		move.VectorVelocity, move.MaxAxesForce = Vector3.zero, Vector3.zero
+		headings[mech] = face.CFrame
+		face.CFrame = Tipping.rotation(tip.lean) * face.CFrame
 		return
 	end
 
@@ -304,6 +359,12 @@ function MechDrive.step(
 	local toward = facing or (if wish.Magnitude > 0.1 then wish else nil)
 	if not spinStep(mech, root, face, seconds, boosting) and toward then
 		face.CFrame = CFrame.lookAlong(Vector3.zero, toward)
+	end
+	if tip and Tipping.isSettled(tip) then
+		tips[mech], headings[mech] = nil, nil
+	elseif tip then
+		headings[mech] = face.CFrame
+		face.CFrame = Tipping.rotation(tip.lean) * face.CFrame
 	end
 end
 

@@ -10,6 +10,7 @@ local Energy = require(ReplicatedStorage.Shared.Energy)
 local MechLayout = require(ReplicatedStorage.Shared.MechLayout)
 local MechStats = require(ReplicatedStorage.Shared.MechStats)
 local Passives = require(ReplicatedStorage.Shared.Passives)
+local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
 local Recoil = require(ReplicatedStorage.Shared.Recoil)
 local Repair = require(ReplicatedStorage.Shared.Repair)
 local Fights = require(script.Parent.Fights)
@@ -29,6 +30,8 @@ type Entry = {
 	shreddedUntil: { [number]: number },
 	-- Goes up with every new fight, so a shield that broke in the last one doesn't come back in this one.
 	fight: number,
+	-- Health of all its parts when none is hurt, for how hard a hit tips it.
+	wholeHealth: number,
 }
 
 -- Seconds that broken parts stay on the ground.
@@ -38,6 +41,28 @@ local STILL_SPEED = 3
 local STILL_CHECK = 0.1
 
 local entries: { [Model]: Entry } = {}
+
+-- Tells a pilot's device that a hit pushed its mech, because the device moves it. Bots tip on the server.
+local tips = Instance.new("RemoteEvent")
+tips.Name = "Tips"
+tips.Parent = ReplicatedStorage
+
+-- Pushes the mech away from whoever hit it, as hard as the share of its whole health the hit took.
+local function push(mech: Model, target: BasePart, attacker: Model, dealt: number, whole: number, owner: Player?)
+	local from = attacker.PrimaryPart
+	if not from or whole <= 0 then
+		return
+	end
+	local way = (target.Position - from.Position) * Vector3.new(1, 0, 1)
+	if way.Magnitude < 1e-3 then
+		return
+	end
+	if owner then
+		tips:FireClient(owner, way.Unit, dealt / whole)
+	else
+		MechDrive.tip(mech, way.Unit, dealt / whole)
+	end
+end
 
 -- Every mech that can take damage right now.
 function MechHealth.mechs(): { Model }
@@ -85,6 +110,7 @@ function MechHealth.add(mech: Model, build: BuildRules.Build, exploded: () -> ()
 		movedAt = os.clock(),
 		shreddedUntil = {},
 		fight = 0,
+		wholeHealth = Damage.wholeHealth(state),
 	}
 	mech:SetAttribute("Power", state.power)
 	mech:SetAttribute("PowerLeft", 1)
@@ -292,6 +318,9 @@ function MechHealth.hit(target: Instance, amount: number, attacker: Model, means
 		-- Counts the hits, so its pilot flinches in the rig. Looks only.
 		local hits = mech:GetAttribute("Hits")
 		mech:SetAttribute("Hits", (if typeof(hits) == "number" then hits else 0) + 1)
+		if not result.exploded and target:IsA("BasePart") then
+			push(mech, target, attacker, result.dealt, entry.wholeHealth, owner)
+		end
 	end
 	showShield(mech, state)
 	if result.shieldBroke and not result.exploded then

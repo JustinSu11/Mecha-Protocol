@@ -167,9 +167,17 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	local copied = Draft.take()
 	local progress = readProgress()
 	local owned: { [string]: number } = rawOwned
-	local history = BuildHistory.new(firstBuild)
+	-- A build from before the grid that couldn't move onto it whole is kept as it was. The builder moves it, and the
+	-- player sees what changed before saving.
+	local lostOnGrid = 0
+	local function gridded(raw: BuildRules.Build): BuildRules.Build
+		local moved, dropped = MechLayout.toGrid(raw)
+		lostOnGrid += dropped
+		return moved
+	end
+	local history = BuildHistory.new(gridded(firstBuild))
 	if copied then
-		BuildHistory.push(history, ColorLocks.strip(copied, progress))
+		BuildHistory.push(history, ColorLocks.strip(gridded(copied), progress))
 	end
 	local build = history.now
 	local spots = MechLayout.place(build)
@@ -190,6 +198,11 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	-- Whether the mouse steers the camera and the crosshair points, because the panels are put away.
 	local looking = false
 	local message, isWarning = if copied then COPIED else "", false
+	if lostOnGrid > 0 then
+		message, isWarning =
+			`{lostOnGrid} part{if lostOnGrid == 1 then "" else "s"} didn't fit the new grid. Save to keep it this way.`,
+			true
+	end
 
 	local pointer: Vector2? = nil
 	-- The snap the picked part would go on, and what adding it there would do.

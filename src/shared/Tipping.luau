@@ -1,0 +1,101 @@
+--!strict
+-- How a mech tips over, as robots do in Robocraft: hard hits rock it, and one that leans too far falls onto its side.
+-- After a short wait its pilot can right it. A top-heavy, narrow mech tips more easily, a low, wide one less.
+-- Pure, so it runs the same on the pilot's device, on the server for bots and in tests.
+local Tipping = {}
+
+-- How hard a mech pulls itself back upright, and how quickly that settles. It rocks back in about two seconds.
+local SPRING = 9
+local DAMPING = 3.6
+-- How fast a hit that takes this mech's whole health would start it leaning, in radians per second, at full balance.
+Tipping.KICK = 10
+-- A mech that leans further than this falls over.
+Tipping.FALL = math.rad(45)
+-- Where it ends up: on its side.
+Tipping.LIE = math.rad(90)
+-- How fast it falls the rest of the way, in radians per second.
+local FALL_SPEED = 2.5
+-- How long it has to lie before its pilot can right it, and how long righting takes, in seconds.
+Tipping.WAIT = 3
+Tipping.RIGHT_TIME = 1
+
+-- `lean` points the way the top of the mech tips, flat, and is as long as the angle in radians.
+export type State = { lean: Vector3, speed: Vector3, lying: number?, righting: boolean }
+
+local FLAT = Vector3.new(1, 0, 1)
+
+function Tipping.new(): State
+	return { lean = Vector3.zero, speed = Vector3.zero, lying = nil, righting = false }
+end
+
+-- A hit pushes the mech `way`, flat. `share` is how much of the mech's whole health it took, and `balance` its Balance
+-- stat, from 0.6 for a top-heavy mech to 1. Its square counts, so a top-heavy mech goes over almost three times as easily. A mech that already lies there doesn't move.
+function Tipping.push(state: State, way: Vector3, share: number, balance: number)
+	local flat = way * FLAT
+	if state.lying or state.righting or flat.Magnitude < 1e-3 or share <= 0 then
+		return
+	end
+	state.speed += flat.Unit * Tipping.KICK * share / math.max(balance, 0.05) ^ 2
+end
+
+-- Whether it lies on its side or gets up, so it can't drive, turn or fire its thrusters.
+function Tipping.isDown(state: State): boolean
+	return state.lying ~= nil or state.righting
+end
+
+-- Whether its pilot can right it now.
+function Tipping.canRight(state: State): boolean
+	return state.lying ~= nil and state.lying >= Tipping.WAIT and not state.righting
+end
+
+-- Whether it stands upright and still, so the state can be dropped.
+function Tipping.isSettled(state: State): boolean
+	return not Tipping.isDown(state) and state.lean.Magnitude < 1e-3 and state.speed.Magnitude < 1e-3
+end
+
+-- Call once per physics step. `right` is whether its pilot asks to get up.
+function Tipping.step(state: State, seconds: number, right: boolean)
+	local angle = state.lean.Magnitude
+	local way = if angle > 1e-6 then state.lean.Unit else Vector3.xAxis
+	if state.righting then
+		angle -= seconds * Tipping.LIE / Tipping.RIGHT_TIME
+		if angle <= 0 then
+			state.lean, state.speed, state.lying, state.righting = Vector3.zero, Vector3.zero, nil, false
+		else
+			state.lean = way * angle
+		end
+		return
+	end
+	local lying = state.lying
+	if lying then
+		-- Vector3 keeps single precision, so it never lands exactly on the angle.
+		if angle < Tipping.LIE - 1e-3 then
+			state.lean = way * math.min(Tipping.LIE, angle + FALL_SPEED * seconds)
+		else
+			lying += seconds
+			state.lying = lying
+			if right and lying >= Tipping.WAIT then
+				state.righting = true
+			end
+		end
+		return
+	end
+	state.speed += (-SPRING * state.lean - DAMPING * state.speed) * seconds
+	state.lean += state.speed * seconds
+	if state.lean.Magnitude > Tipping.FALL then
+		state.lying, state.speed = 0, Vector3.zero
+	end
+end
+
+-- How the lean turns the mech, to put in front of the way it faces.
+function Tipping.rotation(lean: Vector3): CFrame
+	local angle = lean.Magnitude
+	if angle < 1e-4 then
+		return CFrame.identity
+	end
+	-- Turning about up × lean moves the top toward `lean`.
+	local way = lean.Unit
+	return CFrame.fromAxisAngle(Vector3.new(way.Z, 0, -way.X), angle)
+end
+
+return Tipping
