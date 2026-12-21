@@ -294,7 +294,7 @@ function Wheel.create(setup: { name: string, hidden: (() -> ())?, hints: { Hint 
 			label.Text = `{index}  {name}`
 		end
 		label.TextXAlignment = Enum.TextXAlignment.Center
-		label.Size = UDim2.new(1, 0, 0, 0)
+		label.Size = UDim2.fromScale(1, 0)
 		label.AutomaticSize = Enum.AutomaticSize.Y
 		label.LayoutOrder = 2
 		return {
