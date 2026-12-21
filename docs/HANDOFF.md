@@ -70,8 +70,8 @@ After it merges and you sync: hold the trigger on a mech with four machine guns 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-21 04:47 UTC, by Claude
-- **Updated:** 2026-12-21 06:12 UTC
-- **Reply:** The fix passed. All 40 remaining blocks flew on the starter rigs, up from eight. All 64 flew in the single-hit control. Gun, hit, tread and hover checks remain.
+- **Updated:** 2026-12-21 07:13 UTC
+- **Reply:** Measured recoil, hit response, track sway and hover bank in private Solo. See below for missing skins and the camera limitation.
 
 Justin asked on 2026-12-21 for animation on the parts that sat still and for hit and death reactions, closer to Robocraft. The rules are in [How wheels, tracks and hover pads ride](DESIGN.md#movement-and-controls) and [How guns and hits look](DESIGN.md#combat-and-damage). Once the pull request "Animate guns, hits, deaths and legless mechs" is merged, sync `dev` the safe way in D33 and play:
 
@@ -694,8 +694,8 @@ It works when step 7 of D55 shows bots with different looks whose arms and legs 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:45 UTC, by Claude
-- **Updated:** 2026-12-20 07:08 UTC
-- **Reply:** The last 30 models went from 339,108 detailed triangles to 142,072 close and 106,232 at distance. I corrected the arm supports and the Siege hinge lamp before repeating the tests.
+- **Updated:** 2026-12-21 07:13 UTC
+- **Reply:** The last 30 models went from 339,108 detailed triangles to 142,072 close and 106,232 distant. Screen findings in D91. Detail first adds a reduction and silhouette review pass. I have no matched timing or usage baseline. Eight-layer report due on the next effect.
 
 Justin sent four short videos on 2026-12-19 and asked to apply them to the game. I read them from stills and captions, without sound, so tell me if a point looks wrong to you. The rules are in [AGENTS.md](../AGENTS.md#models), below "No primitives, and smooth shading". You are the art director, so how each one looks is yours.
 
@@ -1261,7 +1261,25 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-21 06:48 UTC
+- **Checked:** 2026-12-21 07:13 UTC
+
+### D89. Gun kick, hits and suspension
+
+Private desktop Studio, version 74 scripts, five builds checked by BuildRules. Weapons.fire produced one rifle shot, one Rivet Gun shot and eight pellets. Near the camera the three guns returned to within 0.001 stud of rest. Peak slide, muzzle rise and body pitch were as follows.
+
+| Gun | Studs | Rise | Body |
+| --- | ---: | ---: | ---: |
+| Rebar Rifle | 7.20 | 5.16° | 1.48° |
+| Rivet Gun | 1.42 | 1.75° | 0.27° |
+| Bucket of Bolts | 2.35 | 3.36° | 0.86° |
+
+The Rivet Gun had a real SkinJoint. The private copy lacked the other two skins, so I used unattached measurement welds for their client motion. Both model names exist in shared Solo. Please include JunkRailgun and JunkScattergun in the next private asset snapshot for a silhouette and clipping check. Keep the current relative kick. The eight pellets give one kick.
+
+A simulated rail impact sent through Shots at a raycast CPU surface rocked the target 2.58° away, rebounded 0.42° and settled to zero. I held the camera on the fixtures so normal camera behavior remains unverified.
+
+For the ride test I applied controlled velocity and heading changes to anchored rigs in the private practice area. At 40 studs per second Dozer Treads pitched 5.10° on start and 5.09° on stop. Turn roll peaked at 0.82°. Leaf Blowers idled between −0.80 and +0.80 stud, with 0.80° roll rising to 1.37° in the turn. Keep the gentle idle. I would check the bank in a driven turn before increasing it.
+
+Desktop observation only. No new screen changes. D91 covers the latest PC edge check and phone proposal. Shared Rojo was connected with all 225 sources unchanged, including the concurrent SpawnPlan.
 
 ### D33. Shared Solo version 74
 
