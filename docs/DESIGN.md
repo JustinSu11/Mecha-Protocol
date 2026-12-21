@@ -875,7 +875,7 @@ Three small jobs a day give players a reason to come back tomorrow. Justin agree
 - **Only matches count,** and only ones where the player dealt damage, as for achievements. Practice arenas don't count. Destroying a [bot](#bots) counts like destroying a player.
 - **Nothing carries over and nothing is lost.** Unfinished contracts go away at midnight. There is no streak, no bonus for days in a row and no reminder that a day was missed.
 - Every contract can be done with the starter kit. None needs a certain weapon or a stronger enemy.
-- **The CONTRACTS button** in the hangar opens the list, with a bar for each, the crate it gives and the time until the next three.
+- **The DAILY button** in the hangar opens them on the Contracts tab of the [DAILY window](#match-rewards), with a bar for each, the crate it gives and the time until the next three.
 
 ### Match rewards
 
@@ -894,7 +894,8 @@ A row of rewards for playing more matches in a day, so there is always a reason 
 - **Each reward comes by itself** at the end of the match that earns it, and the match results name it.
 - **It starts again at 00:00 UTC,** with the contracts. Missing a day costs nothing, and nothing carries over.
 - These crates don't move the counter toward a guaranteed Doomsday Crate.
-- **On the CONTRACTS screen,** above the contracts: how many matches today, how many more for the next reward, a bar, and all six rewards in a grid with the match count on each. Earned ones get a green check and edge, and the next one an orange edge. The design is in [docs/screens](screens/README.md#match-rewards).
+- **The DAILY window** has two tabs, Match rewards and Contracts, in the shop's look. Match rewards shows today's count out of 10 with a bar, the time until the reset, and all six rewards as cards in one row, each with its match underneath. Earned ones get a tick. The next one gets a gold ring and a "1 MORE!" tag, because people push harder the closer the next reward looks (goal-gradient effect). The 10th is bigger, purple and glowing, with a BEST tag. Green stays for buying only. The Contracts tab shows the three contracts as cards, and has a red dot until the player has looked at the day's three. The design is in [docs/screens](screens/README.md#daily-match-rewards-and-contracts).
+- **At the end of a match that earns one,** a card pops in over the results with light rays behind it: "MATCH 4 REWARD!", what it gave, the bar and what comes next.
 - References: Roblox's [Engagement Rewards](https://create.roblox.com/docs/resources/feature-packages/engagement-rewards) package, which lists every reward and its state; [daily reward calendars](https://www.gamedeveloper.com/business/the-science-craft-of-designing-daily-rewards-and-why-ftp-games-need-them) such as Cookie Run, which show the whole schedule ahead; and the backlash when [Fortnite's Winterfest](https://www.altchar.com/game-news/fortnite-winterfest-rewards-now-require-daily-logins-to-unlock-everything-aBtl87r0EEIf) made missed days lost, which is why nothing is lost here.
 - Not decided: a holiday part on the last reward in December. See [Holiday items](#holiday-items).
 

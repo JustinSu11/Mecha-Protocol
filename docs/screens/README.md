@@ -22,12 +22,12 @@ Designed by Claude on 2026-12-20 with the Claude design skill, and redone the sa
 
 Not approved by Justin yet.
 
-## Match rewards
+## Daily: match rewards and contracts
 
-Designed by Claude on 2026-12-20 with the Claude design skill, in the yard look of [Look of the screens](../DESIGN.md#look-of-the-screens). The rewards sit on top of the CONTRACTS screen. The design is [this canvas](https://claude.ai/artifact/GdXc2DVomdK6CeCXNAoSka), which only Justin can open. The crate and Scrap icons are drawn in the design. In the game the tiles show the plain coded plate until the icons are uploaded. The counts and times are sample data.
+Redesigned by Claude on 2026-12-21 with the roblox-ui-creation skill, in the shop's look, which Justin chose for every screen. Justin OK'd it the same day. The design is [this canvas](https://claude.ai/artifact/GdXc2DVomdK6CeCXNAoSka), which only Justin can open. One window, DAILY, with two tabs, plus a card that pops up at the end of a match that earned a reward. The coin and crate icons are coded stand-ins until their images are uploaded. Counts and times are sample data.
 
-| Screen | PC | Phone, sideways |
-| --- | --- | --- |
-| Contracts with match rewards | [contracts-pc](match-rewards/contracts-pc.jpg) | [contracts-phone](match-rewards/contracts-phone.jpg) |
-
-Not approved by Justin yet.
+| Screen | PC above, phone sideways below |
+| --- | --- |
+| Match rewards tab | [match-rewards](daily/match-rewards.jpg) |
+| Contracts tab | [contracts](daily/contracts.jpg) |
+| Reward at match end (PC left, phone right) | [reward-at-match-end](daily/reward-at-match-end.jpg) |
