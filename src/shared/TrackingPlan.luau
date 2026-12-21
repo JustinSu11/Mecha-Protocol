@@ -110,6 +110,7 @@ TrackingPlan.screens = {
 	"Daily",
 	"Travel",
 	"Invite",
+	"Emotes",
 	"Clan",
 	"Stats",
 	"PlayerMenu",

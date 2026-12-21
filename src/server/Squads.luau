@@ -132,6 +132,16 @@ local function companyOf(player: Player): { Player }
 	return group
 end
 
+-- How many fight together with this player by choice, counting the player.
+function Squads.chosen(player: Player): number
+	return 1 + #companyOf(player)
+end
+
+-- Whether someone can still team up with this player.
+function Squads.hasRoom(player: Player): boolean
+	return SquadRoster.canHost(roster, player, companyOf(player), os.clock())
+end
+
 -- The guest joins the host's squad, once the caller knows that both want it. It happens at once between matches, and at
 -- the next break during one. Returns whether it worked, and what to tell the guest if it didn't.
 function Squads.team(host: Player, guest: Player): (boolean, string?)
@@ -142,7 +152,7 @@ function Squads.team(host: Player, guest: Player): (boolean, string?)
 		return false, "Solo has no squads"
 	elseif squad == roster.squadOf[guest] or apart[guest] == host or apart[host] == guest then
 		return false, "You are in the same squad already"
-	elseif not SquadRoster.canHost(roster, host, companyOf(host), os.clock()) then
+	elseif not Squads.hasRoom(host) then
 		return false, "That squad is full"
 	end
 	-- The guest leaves whoever they fought with before.

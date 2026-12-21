@@ -150,6 +150,25 @@ Branch `feat/player-menu`. The rules are in [Player statistics](DESIGN.md#player
 5. Please upload the five `docs/screens/icons/wheel-*.png` pictures like the other menu icons, and put their ids at `Invite`, `Stats`, `Friend`, `Clan` and `Block` in `src/client/UiImages.luau`. Until then the slices show only their words.
 6. In the device emulator, on a phone on its side, an upright phone, a tablet and a PC: tapping the prompt opens the wheel, and the squad alert never overlaps the buttons at the edge or is cut off.
 
+### D155. Check the emote wheel and teaming up in Studio
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 22:11 UTC, by Claude
+- **Updated:** 2026-12-21 22:11 UTC
+- **Reply:** none yet
+
+Emotes and the squad sign are in, branch `feat/emotes-wheel`. The rules are under [Emotes](DESIGN.md#emotes) and "Looking for a squad" in [Match modes](DESIGN.md#match-modes), and the approved pictures in [docs/screens](screens/README.md#the-emote-wheel-and-finding-a-squad). I can't open Studio, so nobody has seen any of it running. After it merges and you sync, start a local server with two players, on foot in the hangar:
+
+1. Hold G. A ring of eight wedges opens. Each wedge is one clean shape: no cracks between its arcs, and even gaps to its neighbors. If they are broken, send a screenshot first, because the wheel around a pilot uses them too.
+2. Each wedge shows a gray figure that does its emote. Squad up has its right arm up. No figure is cut off, black or standing still.
+3. Point at Dance and let go of G. The pilot dances, and the other player sees it. One step ends it. Then tap G, and pick Wave with a click and with the key 2.
+4. Pick Squad up. One arm goes up, and the orange sign floats above the name without covering it. The other player sees both. Walk away: arm and sign go.
+5. Put the sign up again and walk to it with the other player. T, then Team up. Studio runs as Solo, so both get "Going to Duo" with a countdown of 10. STAY calls it off for both. If nobody stays, a message says that Duo couldn't be reached, because there is no Duo in Studio.
+6. In the device emulator, on a phone on its side and an upright one: the EMOTE button doesn't cover the jump button, the wheel fits, a tap picks, and a tap beside it closes it.
+
+Screenshots of 1, 4 and 5 next to the frames would help most.
+
 ### D146. Check the Stats window in Studio
 
 - **Owner:** Danny's agent
