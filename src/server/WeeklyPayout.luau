@@ -34,7 +34,8 @@ local function check(player: Player)
 		end
 	end
 	local place = Showcase.placeIn(last, player.UserId)
-	player:SetAttribute("Title", if place and WeeklyRewards.hasTitle(place) then WeeklyRewards.TITLE else nil)
+	player:SetAttribute("WeeklyTitle", (place and WeeklyRewards.hasTitle(place)) or nil)
+	PlayerData.showTitle(player)
 end
 
 local function tryCheck(player: Player)

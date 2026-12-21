@@ -51,6 +51,7 @@ if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
 		require(script.Parent.Remotes.FuseParts).start()
 		require(script.Parent.Remotes.PartStore).start()
 		require(script.Parent.Remotes.MarketStall).start()
+		require(script.Parent.Remotes.WearTitle).start()
 		require(script.Parent.Remotes.RobuxShop).start()
 		require(script.Parent.Remotes.Rig).start()
 		require(script.Parent.Remotes.Mend).start()
