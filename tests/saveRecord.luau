@@ -103,14 +103,18 @@ record.save.season = { number = 2, xp = 1300, skips = 3, passes = 1, free = 5, p
 local _, seasoned = SaveRecord.open(stored(record), "A", 1000)
 assert(seasoned and seasoned.save.extras.PaletteNeon == 1 and seasoned.save.gifting["77"] == 10123456789)
 assert(seasoned.save.season.xp == 1300 and seasoned.save.season.passes == 1 and seasoned.save.season.premium == 5)
+assert(#seasoned.save.emotes == 0, "Nobody has changed their wheel yet")
+record.save.emotes = { "Wave", "SquadUp" }
+local _, waver = SaveRecord.open(stored(record), "A", 1000)
+assert(waver and table.concat(waver.save.emotes, " ") == "Wave SquadUp", "The order of the emote wheel got lost")
 local old = stored(record.save) :: { [string]: unknown }
 old.version, old.scrap, old.xp, old.level = 1, nil, nil, nil
 old.crates, old.drops = nil, nil
 old.feats, old.achieved, old.market, old.paidWeek = nil, nil, nil, nil
 old.schemes, old.deaths, old.receipts, old.kingpinDry, old.daily = nil, nil, nil, nil, nil
-old.firstFightDone, old.extras, old.season, old.gifting = nil, nil, nil, nil
+old.firstFightDone, old.extras, old.season, old.gifting, old.emotes = nil, nil, nil, nil, nil
 local oldStatus, upgraded = SaveRecord.open({ save = old }, "A", 1000)
-assert(oldStatus == "ok" and upgraded and upgraded.save.version == 17 and upgraded.save.owned.JunkLeg == 50)
+assert(oldStatus == "ok" and upgraded and upgraded.save.version == 18 and upgraded.save.owned.JunkLeg == 50)
 assert(upgraded.save.scrap == 0 and upgraded.save.xp == 0 and upgraded.save.level == 1)
 assert(next(upgraded.save.crates) == nil and upgraded.save.drops.fights == 0)
 assert(next(upgraded.save.feats) == nil and next(upgraded.save.achieved) == nil)
@@ -119,11 +123,12 @@ assert(upgraded.save.paidWeek == 0 and #upgraded.save.schemes == 0 and upgraded.
 assert(#upgraded.save.receipts == 0 and upgraded.save.kingpinDry == 0)
 assert(upgraded.save.daily.day == 0 and next(upgraded.save.daily.progress) == nil)
 assert(next(upgraded.save.extras) == nil and upgraded.save.season.number == 0 and next(upgraded.save.gifting) == nil)
+assert(#upgraded.save.emotes == 0, "An old save starts with the standard wheel")
 assert(not upgraded.save.firstFightDone, "Someone who never fought still gets a first fight")
 
 old.version, old.scrap, old.xp = 2, 120, 240
 oldStatus, upgraded = SaveRecord.open({ save = old }, "A", 1000)
-assert(oldStatus == "ok" and upgraded and upgraded.save.version == 17 and upgraded.save.scrap == 120)
+assert(oldStatus == "ok" and upgraded and upgraded.save.version == 18 and upgraded.save.scrap == 120)
 assert(upgraded.save.xp == 240 and upgraded.save.level == 1, "XP from before levels still counts toward them")
 assert(upgraded.save.firstFightDone, "Someone who fought before got a first fight")
 
@@ -138,7 +143,13 @@ for name, value in { text = "hello", number = 5, empty = {} } do
 	assert(SaveRecord.open(value, "A", 1000) == "broken", `Opened {name} as a save`)
 end
 broken("a newer version", function(data)
-	data.version = 18
+	data.version = 19
+end)
+broken("no emote order", function(data)
+	data.emotes = nil
+end)
+broken("an emote that isn't a text", function(data)
+	data.emotes = { 4 }
 end)
 broken("no extras", function(data)
 	data.extras = nil

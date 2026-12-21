@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local List = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Emotes"))
 local EmoteFigure = require(script.Parent:WaitForChild("EmoteFigure"))
+local EmoteScreen = require(script.Parent:WaitForChild("EmoteScreen"))
 local SquadSigns = require(script.Parent:WaitForChild("SquadSigns"))
 local StatsLink = require(script.Parent:WaitForChild("StatsLink"))
 local Track = require(script.Parent:WaitForChild("Track"))
@@ -71,10 +72,11 @@ function Emotes.start()
 	local wheel = Wheel.create({
 		name = "EmoteWheel",
 		hints = { { key = "G", text = "Hold, point, let go" }, { key = "1-8", text = "Quick pick" } },
+		more = { text = "Change emotes", act = EmoteScreen.open },
 	})
 	local function open()
 		local options: { Wheel.Option } = {}
-		for _, emote in List.list do
+		for _, emote in EmoteScreen.order() do
 			local isOff = emote.id == List.SQUAD_UP and ReplicatedStorage:GetAttribute("SquadUpOpen") ~= true
 			table.insert(options, {
 				label = emote.label,
