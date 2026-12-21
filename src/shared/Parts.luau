@@ -117,6 +117,19 @@ local list: { [string]: Part } = {
 		mount = "Bottom",
 		snaps = { at("Top"), at("Left"), at("Right"), at("Front"), at("Back") },
 	},
+	-- One grid cell of chassis, like Robocraft's free health cubes. Justin chose 10-stud cells on 2026-12-21; its
+	-- numbers are an eighth of a Scrap Frame's, which is eight of them (Claude's choice).
+	JunkCube = {
+		name = "Scrap Cube",
+		kind = "Structure",
+		grade = 1,
+		power = 5,
+		health = 32,
+		weight = 2,
+		size = { 10, 10, 10 },
+		mount = "Bottom",
+		snaps = { at("Top"), at("Left"), at("Right"), at("Front"), at("Back") },
+	},
 	JunkPlate = {
 		name = "Road Sign",
 		kind = "Structure",
@@ -612,6 +625,9 @@ for job, names in Grades.parts do
 		jobs[id] = job
 	end
 end
+
+-- The Scrap Cube has no higher grades.
+jobs.JunkCube = "Cube"
 
 Parts.list = list
 Parts.jobs = jobs

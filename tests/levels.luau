@@ -1,4 +1,5 @@
 --!strict
+local BuildRules = require("../src/shared/BuildRules")
 local Levels = require("../src/shared/Levels")
 local Parts = require("../src/shared/Parts")
 local StarterKit = require("../src/shared/StarterKit")
@@ -10,11 +11,11 @@ for level = 2, Levels.HIGHEST do
 	assert(Levels.at(Levels.xpFor(level)) == level and Levels.at(Levels.xpFor(level) - 1) == level - 1)
 end
 
--- Playing alone unlocks every kind of part.
+-- Playing alone unlocks every kind of part. Free parts need no level.
 local all: Levels.Progress = { xp = Levels.xpFor(Levels.HIGHEST), level = 1, owned = table.clone(StarterKit.owned) }
 Levels.claim(all)
 for id, part in Parts.list do
-	assert(part.grade > 1 or (all.owned[id] or 0) > 0, `No level gives {id}`)
+	assert(part.grade > 1 or BuildRules.FREE[id] or (all.owned[id] or 0) > 0, `No level gives {id}`)
 end
 for level = 2, Levels.HIGHEST do
 	local reward = Levels.reward(level)

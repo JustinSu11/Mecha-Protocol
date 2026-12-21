@@ -1,14 +1,15 @@
 --!strict
+local BuildRules = require("../src/shared/BuildRules")
 local Inventory = require("../src/shared/Inventory")
 local Parts = require("../src/shared/Parts")
 local StarterKit = require("../src/shared/StarterKit")
 
 -- Every starter part is on the starter mech, and the CPU is never listed.
--- The spare beam is left over, and Scrap Frames never run out.
+-- The spare beam is left over, and free Scrap Cubes and Scrap Frames never run out.
 local starter = Inventory.entries(StarterKit.owned, StarterKit.build)
-assert(#starter == 5, "Five kinds of starter part besides the CPU")
+assert(#starter == 6, "Five kinds of starter part besides the CPU, and the free Scrap Cube")
 for _, entry in starter do
-	local expected = if entry.id == "JunkBeam" then 1 elseif entry.id == "JunkFrame" then math.huge else 0
+	local expected = if entry.id == "JunkBeam" then 1 elseif BuildRules.FREE[entry.id] then math.huge else 0
 	assert(entry.left == expected and Parts.list[entry.id].kind ~= "Cpu", `{entry.id} has {entry.left} left`)
 end
 local spare = Inventory.entries(StarterKit.owned, {
@@ -18,13 +19,13 @@ local spare = Inventory.entries(StarterKit.owned, {
 for _, entry in spare do
 	local expected = if entry.id == "JunkLeg"
 		then 1
-		elseif entry.id == "JunkFrame" then math.huge
+		elseif BuildRules.FREE[entry.id] then math.huge
 		else StarterKit.owned[entry.id]
 	assert(entry.left == expected, `{entry.id} should have {expected} left`)
 end
--- A player who owns no frames still has them.
+-- A player who owns no cubes or frames still has them.
 local frames = Inventory.entries({}, { { id = "JunkCpu" } })
-assert(#frames == 1 and frames[1].id == "JunkFrame" and frames[1].left == math.huge)
+assert(#frames == 2 and frames[1].id == "JunkCube" and frames[2].id == "JunkFrame" and frames[2].left == math.huge)
 
 -- Tabs go in order, types stay together, and the best grade of a type comes first.
 local owned =
@@ -35,9 +36,9 @@ local order: { string } = {}
 for _, entry in sorted do
 	table.insert(order, entry.id)
 end
--- The free Scrap Frame is in the Structure tab, which comes first.
+-- The free Scrap Cube and Scrap Frame are in the Structure tab, which comes first.
 assert(
-	table.concat(order, " ") == "JunkFrame GodLeg JunkLeg ForbiddenCannon RiotCannon JunkCannon",
+	table.concat(order, " ") == "JunkCube JunkFrame GodLeg JunkLeg ForbiddenCannon RiotCannon JunkCannon",
 	table.concat(order, " ")
 )
 
@@ -54,7 +55,7 @@ local function found(search: string): string
 	return table.concat(ids, " ")
 end
 assert(found("world") == "ForbiddenCannon", "World-Breaker by name")
-assert(found("LEG") == "GodLeg JunkLeg" and found("junk") == "JunkFrame JunkLeg JunkCannon")
+assert(found("LEG") == "GodLeg JunkLeg" and found("junk") == "JunkCube JunkFrame JunkLeg JunkCannon")
 assert(found("weapon") == "ForbiddenCannon RiotCannon JunkCannon" and found("zzz") == "")
 assert(found("") == table.concat(order, " "), "An empty search shows everything")
 

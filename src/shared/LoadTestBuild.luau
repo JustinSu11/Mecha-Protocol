@@ -1,42 +1,42 @@
 --!strict
 -- A valid mech with as many parts as the rules allow, for measuring how many mechs a server can run.
-local BuildEdit = require("./BuildEdit")
 local BuildRules = require("./BuildRules")
 local MechLayout = require("./MechLayout")
 local StarterKit = require("./StarterKit")
 
--- Tries part `id` on every free side of every part that holds things, once around. Returns whether one went on.
-local function grow(build: BuildRules.Build, id: string): (BuildRules.Build, boolean)
-	local owned = { [id] = math.huge }
-	local each = MechLayout.cells(build)
-	for holder, placed in build do
-		if MechLayout.holds(placed.id) then
-			for _, c in each[holder] do
-				for face = 1, 6 do
-					local out = MechLayout.faceOut(face)
-					local at = { cell = { x = c.x + out.x, y = c.y + out.y, z = c.z + out.z }, face = face }
-					local steps = BuildEdit.plan(build, MechLayout.place(build), id, at, 0, false, owned)
-					if not steps[1].blocked then
-						local grown = BuildEdit.commit(build, id, steps)
-						if #MechLayout.problems(grown) == 0 then
-							return grown, true
-						end
-					end
-				end
-			end
-		end
-	end
-	return build, false
+-- The box the cubes fill, in cells: as wide and deep as the size limit allows, from just above the starter mech's
+-- legs upward.
+local LOW = { x = -6, y = -1, z = -6 }
+local HIGH = { x = 5, y = 5, z = 5 }
+
+local function inside(c: MechLayout.Cell): boolean
+	return c.x >= LOW.x and c.x <= HIGH.x and c.y >= LOW.y and c.y <= HIGH.y and c.z >= LOW.z and c.z <= HIGH.z
 end
 
--- Grows the starter mech outward on the grid with frames, then plates where frames no longer fit.
+-- Grows the starter mech outward with Scrap Cubes, one on every free side of a cube or frame, until the part limit.
 return function(): BuildRules.Build
 	local build = table.clone(StarterKit.build)
-	for _, id in { "JunkFrame", "JunkPlate" } do
-		local grew = true
-		while grew and #build < BuildRules.MAX_PARTS do
-			build, grew = grow(build, id)
+	local each, owner = MechLayout.cells(build)
+	local queue: { MechLayout.Cell } = {}
+	for index, placed in build do
+		if MechLayout.holds(placed.id) then
+			table.move(each[index], 1, #each[index], #queue + 1, queue)
 		end
 	end
-	return build
+	local at = 1
+	while queue[at] and #build < BuildRules.MAX_PARTS do
+		local c = queue[at]
+		for face = 1, 6 do
+			local out = MechLayout.faceOut(face)
+			local cell = { x = c.x + out.x, y = c.y + out.y, z = c.z + out.z }
+			local key = MechLayout.cellKey(cell)
+			if #build < BuildRules.MAX_PARTS and inside(cell) and not owner[key] then
+				table.insert(build, { id = "JunkCube", cell = cell, face = face })
+				owner[key] = #build
+				table.insert(queue, cell)
+			end
+		end
+		at += 1
+	end
+	return (MechLayout.tidy(build))
 end

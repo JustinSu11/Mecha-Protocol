@@ -22,19 +22,23 @@ export type Placed = {
 	turn: number?,
 	paint: Paint.Coat?,
 	finish: number?,
+	-- On the CPU only: how many studs a grid cell is. Builds from before 10-stud cells have none.
+	grid: number?,
 }
 export type Build = { Placed }
 
 -- The load test in milestone 1 sets the real limit. A body built from cubes takes many more parts than one built on
--- snaps did, so this went up from 40 when the grid came (Claude's choice).
-BuildRules.MAX_PARTS = 100
+-- snaps did: 100 with 20-stud cells, and 400 since Justin chose 10-stud cells on 2026-12-21 (the numbers are Claude's).
+BuildRules.MAX_PARTS = 400
 -- How far a cell may be from the CPU's on each axis. The size limit keeps real builds well inside it.
-BuildRules.MAX_CELL = 12
+BuildRules.MAX_CELL = 24
+-- How many studs a grid cell is, as the CPU of a build says it. Justin chose 10 on 2026-12-21, down from 20.
+BuildRules.GRID = 10
 -- The six sides of a grid cell, in the order `face` counts them: which way each points out of the part below.
 BuildRules.FACES = { "Top", "Bottom", "Left", "Right", "Front", "Back" }
--- Parts every player has as many of as they like: the plain cube that bodies are built from. Justin chose this on
--- 2026-12-21.
-BuildRules.FREE = { JunkFrame = true } :: { [string]: boolean }
+-- Parts every player has as many of as they like: the plain cubes that bodies are built from. Justin chose this for
+-- the Scrap Frame on 2026-12-21, and the Scrap Cube is its one-cell size (Claude's reading).
+BuildRules.FREE = { JunkFrame = true, JunkCube = true } :: { [string]: boolean }
 
 -- How many copies of a part a player can use.
 function BuildRules.have(owned: { [string]: number }, id: string): number
@@ -101,6 +105,10 @@ function BuildRules.read(raw: unknown): Build?
 		if (parent ~= nil and type(parent) ~= "number") or (snap ~= nil and type(snap) ~= "number") then
 			return nil
 		end
+		local grid = data.grid
+		if grid ~= nil and (grid ~= BuildRules.GRID or index ~= 1) then
+			return nil
+		end
 		local paint = Paint.read(data.paint)
 		local finish = Paint.readFinish(data.finish)
 		if (data.paint ~= nil and not paint) or (data.finish ~= nil and not finish) then
@@ -115,6 +123,7 @@ function BuildRules.read(raw: unknown): Build?
 			turn = if type(turn) == "number" and turn ~= 0 then turn else nil,
 			paint = paint,
 			finish = finish,
+			grid = if grid ~= nil then BuildRules.GRID else nil,
 		}
 	end
 	-- Anything else in the table means it wasn't a plain list, or it was too long.
