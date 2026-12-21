@@ -34,7 +34,7 @@ function TipPrompt.start()
 	Ui.stroke(panel)
 	local title = Ui.label(panel, "KNOCKED OVER", 26, Ui.fonts.title)
 	title.TextColor3 = Ui.colors.short
-	title.Size = UDim2.new(1, 0, 0.42, 0)
+	title.Size = UDim2.fromScale(1, 0.42)
 	local waiting = Ui.label(panel, "", 18, Ui.fonts.title)
 	waiting.TextColor3 = Ui.colors.dim
 	waiting.Position = UDim2.fromScale(0.3, 0.45)

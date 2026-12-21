@@ -93,8 +93,9 @@ function Tipping.rotation(lean: Vector3): CFrame
 	if angle < 1e-4 then
 		return CFrame.identity
 	end
-	-- Turning about this axis moves the top toward `lean`.
-	return CFrame.fromAxisAngle(Vector3.yAxis:Cross(lean.Unit), angle)
+	-- Turning about up × lean moves the top toward `lean`.
+	local way = lean.Unit
+	return CFrame.fromAxisAngle(Vector3.new(way.Z, 0, -way.X), angle)
 end
 
 return Tipping
