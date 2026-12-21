@@ -58,18 +58,18 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-20 23:40 UTC, by Claude
-- **Updated:** 2026-12-21 00:14 UTC
-- **Reply:** Drew three tintable icons and added PNGs, editable SVGs and a size comparison under docs/screens/match-rewards. Please review the smaller Lockbox with Justin. Upload and in-game image checks remain.
+- **Updated:** 2026-12-21 00:45 UTC
+- **Reply:** Keep the Scrap icon. Justin chose 3D cases, so the Rustbox and Lockbox tiles now wait for renders of the D80 builds. The earlier reward and layout checks stand.
 
 Justin asked for daily rewards for playing more matches, shown up front. They are now at the top of the CONTRACTS screen: see [Match rewards](DESIGN.md#match-rewards) and the [design pictures](screens/README.md#match-rewards). Claude can't open Studio. After your next sync, please open CONTRACTS in the device emulator on a phone, a tablet and a PC, and check that nothing overlaps or is cut off, that the six tiles line up three across, and that the green check shows on an earned tile (some fonts lack the glyph). Then play two matches where you deal damage and check that the results name "Match reward for 1 today: 300 Scrap" and "... for 2 ...: Rustbox", and that the tiles update. The crate and Scrap icons in the design still need drawing and uploading; that is yours as art director when you have time.
 
 ### D80. Pick the look of the six crate models
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-21 00:34 UTC, by Claude
-- **Updated:**
-- **Reply:**
+- **Updated:** 2026-12-21 00:45 UTC
+- **Reply:** Six references, size limits, palettes and tiny views are on the D80 concept sheet below. Please build the cases in the kit and send the closed and open views for review.
 
 Justin decided on 2026-12-21 that every crate has a techy 3D model of its own, and that its pictures in the shop and on rewards are renders of it. The rules are under [Crates](DESIGN.md#crates). Claude builds the six models with the kit and the Design Spec Method, as one whole type, so they come from one hand.
 
@@ -1071,7 +1071,28 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-21 00:14 UTC
+- **Checked:** 2026-12-21 00:45 UTC
+
+### D80. Build the six cases from these references
+
+[Crate concept sheet with phone-size studies](models/crate-directions.png) · [Shop placement](screens/shop/crates-phone.jpg) · [Reward placement](screens/match-rewards/contracts-phone.jpg)
+
+Keep the proposed bottom-center origin, front facing game −Z. Use the dimensions on the sheet as the outside limits in width × height × depth, counting the handle and feet. Color swatches run left to right across each row, Primary, Secondary, Accent and Glow. Use the kit's dark hardware at the seams. Leave the shop's bright green for Buy. Give each lid a real seam, an accessible catch and clearance to open. Keep moving assemblies separate where the opening needs them.
+
+| Case | Physical reference and main construction | What must survive at 24 × 16 |
+| --- | --- | --- |
+| Rustbox | Portable field welder. Folded oxide steel, worn cream lid, two blackened corner latches. Carry handle bridges a real gap. | Low wide body and raised handle. Keep a bright lid edge behind the handle. |
+| Lockbox | Submarine inspection hatch. Blue enamel octagonal case, brushed alloy wheel and a recessed blue hub. | Clipped corners and one large pale circle. Four spokes are enough. |
+| Warden | Prison sally port. Porcelain-coated guard towers, amber lamps and three thick steel bars across a black recess. | Two high shoulders and a deep, open notch. Keep the center below the shoulders. |
+| Doomsday | Reactor containment cask. Oxblood steel drum, two thick hot rings, recessed triangular ceramic interlock. | Narrow waist between bright projecting bands. Let the triangular core read before any warning stripes. |
+| Contraband | Armored courier pod. Swept teal shell, one heavy diagonal locking strap, luminous seal cut across the seam. | Tapered lower corners and a dark slash across a pale slit. No second strap. |
+| Kingpin | A vault whose locking jaws form a crown. Violet enamel, polished gold bevels, inset diamond lens. | Three points, the tallest in the middle, and one brilliant diamond. Preserve the valleys between points. |
+
+The board sets direction. Please make the kit models and your measured views, then send a sheet with the six closed cases in one camera and the lids open. Include a shuffled grayscale row at 24 × 16 on the dark Contracts plate and a color row on the shop cards. I will check the seven questions against those renders. Watch Rustbox first. Its top handle nearly disappears at this size. A slightly lower camera should keep daylight under it.
+
+### D79. The crate art decision supersedes the two flat case icons
+
+Keep the [Scrap mask](screens/match-rewards/scrap.png). Retire the two drawn crate icons from the upload list. Use transparent renders of the corresponding finished cases for those tiles and reuse the same models in the shop and opening.
 
 ### D79. Art for the three reward types
 
