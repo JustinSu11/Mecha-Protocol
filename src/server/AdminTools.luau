@@ -166,7 +166,7 @@ function AdminTools.meet(admin: Player, userId: number, bring: boolean): Result
 	return result(true, if bring then `Brought {player.Name}` else `Went to {player.Name}`)
 end
 
-function AdminTools.kick(admin: Player, userId: number, reason: string): Result
+function AdminTools.kick(userId: number, reason: string): Result
 	local player = find(userId)
 	if not player then
 		return result(false, "That player isn't here")
@@ -312,6 +312,24 @@ function AdminTools.refill(admin: Player): Result
 		else result(false, "Your save hasn't loaded")
 end
 
+-- How see-through a part or a decal is. Both have Transparency, but Luau needs to know which one it is.
+local function seeThrough(item: Instance): number
+	if item:IsA("BasePart") then
+		return item.Transparency
+	end
+	return if item:IsA("Decal") then item.Transparency else 0
+end
+
+local function setSeeThrough(item: Instance, value: number)
+	if item:IsA("BasePart") then
+		item.Transparency = value
+		return
+	end
+	if item:IsA("Decal") then
+		item.Transparency = value
+	end
+end
+
 function AdminTools.hide(admin: Player, on: boolean): Result
 	local parts: { Instance } = {}
 	for _, model in { admin.Character :: Instance?, Docks.piloted(admin) :: Instance? } do
@@ -322,7 +340,7 @@ function AdminTools.hide(admin: Player, on: boolean): Result
 		end
 	end
 	for _, item in parts do
-		local was = if item:IsA("BasePart") then item.Transparency elseif item:IsA("Decal") then item.Transparency else 0
+		local was = seeThrough(item)
 		local now: number? = nil
 		if on and hidden[item] == nil then
 			hidden[item] = was
@@ -331,10 +349,8 @@ function AdminTools.hide(admin: Player, on: boolean): Result
 			now = hidden[item]
 			hidden[item] = nil
 		end
-		if now and item:IsA("BasePart") then
-			item.Transparency = now
-		elseif now and item:IsA("Decal") then
-			item.Transparency = now
+		if now then
+			setSeeThrough(item, now)
 		end
 	end
 	admin:SetAttribute("AdminHidden", if on then true else nil)

@@ -25,7 +25,7 @@ local function run(player: Player, request: AdminActions.Request): AdminTools.Re
 	elseif request.action == "freeze" then
 		return AdminTools.freeze(request.target, request.on)
 	elseif request.action == "kick" then
-		return AdminTools.kick(player, request.target, request.reason)
+		return AdminTools.kick(request.target, request.reason)
 	elseif request.action == "ban" then
 		return AdminTools.ban(player, request.target, request.days, request.reason)
 	elseif request.action == "unban" then
