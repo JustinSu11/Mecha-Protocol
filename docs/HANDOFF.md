@@ -115,9 +115,9 @@ Branch `feat/player-menu`. The rules are in [Player statistics](DESIGN.md#player
 1. Walk within 12 studs of the other pilot: "T INTERACT" stands beside them. Press T: the wheel opens around them. Walk away, or open a window: the wheel closes.
 2. Pick "Invite to squad": the prompt says so, and the other player gets the alert at the top right. Join squad: both are in one squad in the next match. Try No as well: a second invite is refused.
 3. With a clan invite open at the same time, the squad alert stands below it, and the fight alerts below both.
-4. "See stats" opens their page. "Add friend" and "Block" open Roblox's own windows. "Report" shows the card with the three steps, and its Block and Close buttons work.
-5. Please upload the six `docs/screens/icons/wheel-*.png` pictures like the other menu icons, and put their ids at `Invite`, `Stats`, `Friend`, `Clan`, `Block` and `Report` in `src/client/UiImages.luau`. Until then the slices show only their words.
-6. In the device emulator, on a phone on its side, an upright phone, a tablet and a PC: tapping the prompt opens the wheel, and no card overlaps the buttons at the edge or is cut off.
+4. "See stats" opens their page. "Add friend" and "Block" open Roblox's own windows.
+5. Please upload the five `docs/screens/icons/wheel-*.png` pictures like the other menu icons, and put their ids at `Invite`, `Stats`, `Friend`, `Clan` and `Block` in `src/client/UiImages.luau`. Until then the slices show only their words.
+6. In the device emulator, on a phone on its side, an upright phone, a tablet and a PC: tapping the prompt opens the wheel, and the squad alert never overlaps the buttons at the edge or is cut off.
 
 ### D146. Check the Stats window in Studio
 

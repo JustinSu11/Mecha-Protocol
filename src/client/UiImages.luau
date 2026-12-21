@@ -20,7 +20,6 @@ UiImages.icons = {
 	Friend = "",
 	Clan = "",
 	Block = "",
-	Report = "",
 } :: { [string]: string }
 
 -- The image of `name`, ready for an ImageLabel, or nothing while it isn't uploaded.

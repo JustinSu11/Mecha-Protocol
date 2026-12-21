@@ -8,7 +8,6 @@ local StarterGui = game:GetService("StarterGui")
 local UserInputService = game:GetService("UserInputService")
 local ClanLink = require(script.Parent:WaitForChild("ClanLink"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
-local ReportCard = require(script.Parent:WaitForChild("ReportCard"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 local StatsLink = require(script.Parent:WaitForChild("StatsLink"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
@@ -51,10 +50,6 @@ local function openRoblox(window: string, target: Player): string?
 		StarterGui:SetCore(window :: any, target)
 	end)
 	return if ok then nil else FAILED
-end
-
-local function block(target: Player): string?
-	return openRoblox("PromptBlockPlayer", target)
 end
 
 local function addOwn()
@@ -148,21 +143,8 @@ local function addOwn()
 		wanted = function()
 			return true
 		end,
-		act = block,
-	})
-	PlayerMenu.add({
-		name = "Report",
-		label = "Report",
-		icon = "Report",
-		order = 60,
-		wanted = function()
-			return true
-		end,
 		act = function(target)
-			ReportCard.show(target, function()
-				block(target)
-			end)
-			return nil
+			return openRoblox("PromptBlockPlayer", target)
 		end,
 	})
 end
@@ -332,7 +314,6 @@ function PlayerMenu.start()
 			if target then
 				return
 			end
-			ReportCard.hide()
 			target, shownSlices, openedAt = other, "", os.clock()
 			Track.screen("PlayerMenu")
 			fill()
