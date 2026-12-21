@@ -1626,6 +1626,16 @@ Justin agreed on 2026-12-20 to sell these for 100 Robux or less. The prices are 
 - What emotes and banners look like, and which ones there are, is open. They aren't in the code yet.
 - Camouflage isn't in the list of finishes, because it needs a texture and [part models have none](#part-grades).
 
+### Limited palettes
+
+Justin agreed to numbered limited palettes on 2026-12-21. The details are Claude's choices.
+
+- Each limited palette has 500 copies, and a player can have one of them. Copies are numbered in the order they are paid for, and the number shows on the player's copy.
+- A sold-out palette never comes back. A new one comes out each week. One that isn't sold out stays on sale.
+- They cost 199 Robux, set from RIVALS, which sells single skins for 299 to 599. Normal palettes are planned at 25 to 75.
+- All servers share one count. A copy is set aside while the purchase window is open, for an hour at most, so nobody pays for one that is gone. Only a payment that arrives later than that can go past 500, because the game can't give Robux back.
+- They can't be gifted.
+
 ### Gifts
 
 Justin agreed on 2026-12-20 that everything in the shop can be bought as a gift. The details are Claude's choices.

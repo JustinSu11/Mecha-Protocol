@@ -5,6 +5,7 @@ print(`{GameConfig.GameName} server started`)
 
 require(script.Parent.PlayerData).start()
 -- In every place and before anything else, because Roblox counts purchases that nothing answers as handed out.
+require(script.Parent.LimitedShop).start()
 require(script.Parent.Receipts).start()
 require(script.Parent.RandomItemPolicy).start()
 require(script.Parent.Gifts).start()
