@@ -392,7 +392,8 @@ function ShopUi.window(parent: Instance, name: string): Window
 	rule.Parent = header
 	local title = ShopUi.label(header, name, 32, ShopUi.fonts.title)
 	title.Position = UDim2.fromOffset(20, 0)
-	title.Size = UDim2.new(1, -300, 1, -4)
+	-- Room for the close button. The shop makes more for its Scrap.
+	title.Size = UDim2.new(1, -84, 1, -4)
 	title.TextWrapped = false
 	title.TextTruncate = Enum.TextTruncate.AtEnd
 	ShopUi.outline(title)

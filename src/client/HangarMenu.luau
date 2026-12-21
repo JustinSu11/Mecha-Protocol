@@ -21,7 +21,7 @@ export type Menu = {
 	close: TextButton,
 	-- A column at the left for a big 3D view, shown only while `split` is on. The list then takes the rest.
 	side: Frame,
-	split: (on: boolean) -> (),
+	split: (on: boolean, onRight: boolean?) -> (),
 	isShown: () -> boolean,
 	show: () -> (),
 	hide: () -> (),
@@ -154,12 +154,12 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?, shop: boo
 		panel = panel,
 		close = window.close,
 		side = side,
-		split = function(on: boolean)
+		split = function(on: boolean, onRight: boolean?)
 			local top = panel.Position.Y.Offset
 			side.Visible = on
-			side.Position = UDim2.fromOffset(0, top)
+			side.Position = UDim2.new(if onRight then 1 - SIDE_SHARE else 0, 0, 0, top)
 			side.Size = UDim2.new(SIDE_SHARE, 0, 1, -top)
-			panel.Position = UDim2.new(if on then SIDE_SHARE else 0, 0, 0, top)
+			panel.Position = UDim2.new(if on and not onRight then SIDE_SHARE else 0, 0, 0, top)
 			panel.Size = UDim2.new(if on then 1 - SIDE_SHARE else 1, 0, 1, -top)
 		end,
 		hide = hide,
@@ -202,6 +202,7 @@ function HangarMenu.addTab(menu: Menu, name: string, open: () -> ())
 	local player = Players.LocalPlayer
 	openTab[name] = open
 	menu.window.title.Text = "Shop"
+	menu.window.title.Size = UDim2.new(1, -300, 1, -4)
 	local scrap = ShopUi.scrapPill(menu.window.header)
 	scrap.AnchorPoint = Vector2.new(1, 0.5)
 	scrap.Position = UDim2.new(1, -66, 0.5, -2)
