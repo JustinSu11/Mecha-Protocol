@@ -215,7 +215,7 @@ Match information is on each player's HUD, not on screens in the world, so it is
 
 The server owns the timers and counts. The HUD only displays them, and it has to stay readable on a phone.
 
-The HUD is one plate at the top. The first line is the heading, with what is happening and the time. Lines are colored by what they mean: green for good news, yellow for a warning, red for danger, brass for Scrap and blue for the shield. In a fight, Power and the shield leave the plate for two big bars at the bottom left, where the top games show health, or at the bottom middle on a touch screen, where the thumbstick has the left. The Power bar has a mark at 25%, where the mech explodes, and turns from green to yellow to red, and the level line has a bar for the XP to the next level. The crosshair is four ticks around a dot, and turns into a red cross when no weapon can reach the target.
+The HUD is one plate at the top. The first line is the heading, with what is happening and the time. Lines are colored by what they mean: green for good news, yellow for a warning, red for danger, brass for Scrap and blue for the shield. In a fight the plate goes away, as in Robocraft, so the arena shows. The squads' scores are two thin bars at the top with the clock between them, and the other lines float in the top left corner. Power is a big percent over a row of white cells at the bottom left, or at the bottom middle on a touch screen, where the thumbstick has the left. A red line marks 25%, where the mech explodes, and the cells turn yellow and then red. The shield is a thin blue bar below. On a keyboard or gamepad, round dials at the bottom right show the boost, the ability and the repair with their keys. The end of a match is a dark band across the arena. The level line has a bar for the XP to the next level. The crosshair is four ticks around a dot, and turns into a red cross when no weapon can reach the target.
 
 **The end of a match gets its own card,** like the top games' results: VICTORY! in gold, DEFEAT, or MATCH OVER when nobody won, in big letters, who won, a tile each for the Scrap, the XP and anything new, such as crates and levels, and the level bar. Under them, a table lists every fighter by score, with their damage: the player's squad in blue, the others in red, and the player's own row lit. It takes the place of the results lines in the plate. During a fight, two pills above the plate show the player's squad's score and the best other squad's, like the team scores of the top games.
 
@@ -223,7 +223,7 @@ The HUD is one plate at the top. The first line is the heading, with what is hap
 
 ### Look of the screens
 
-**Every screen looks like Robocraft's, and sells like the top Roblox games.** Justin asked for this on 2026-12-21, for the shop and every other screen, and approved the look the same day. The game world stays visible behind a screen, and alerts block as little as possible. It replaces the bright blue look. The world, the hangar and the models stay grimdark. The design is the [shop in Robocraft's look](https://claude.ai/artifact/WSzwGWp2JAQuozyn6vQKUw), with pictures in [docs/screens](screens/README.md#shop-robocraft-look). The game builds every screen from `src/client/ShopUi.luau`. The shop follows its new frames. The other screens have the new colors, fonts and pieces but keep their old layout until their own frames are designed.
+**Every screen looks like Robocraft's, and sells like the top Roblox games.** Justin asked for this on 2026-12-21, for the shop and every other screen, and approved the look the same day. The game world stays visible behind a screen, and alerts block as little as possible. It replaces the bright blue look. The world, the hangar and the models stay grimdark. The design is the [shop in Robocraft's look](https://claude.ai/artifact/WSzwGWp2JAQuozyn6vQKUw), with pictures in [docs/screens](screens/README.md#shop-robocraft-look). The game builds every screen from `src/client/ShopUi.luau`. The shop, the fight, the match results and the spectator view follow their new frames. The hangar, the inventory and the builder have [frames too](screens/README.md#the-other-screens-robocraft-look), but keep their old layout in the game until they are built. The remaining windows have the new colors, fonts and pieces in their old layout.
 
 | Piece | Look |
 | --- | --- |
@@ -865,7 +865,7 @@ Only one kind of weapon fires at a time, as in Robocraft. Justin chose this on 2
 - **The HUD** shows a tile for each kind, with its name, how many the mech carries and its key: a row at the bottom middle on a PC, and at the top right on a phone held sideways, away from the fire button. The picked kind is gold and raised, the others dark. It only shows with two kinds or more. See the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e).
 - **A mech that loses every gun of its picked kind** fires its first kind left.
 - **Fists, blades and repair beams:** fists and repair beams are kinds like any gun. Blades and rams always work, since they hit by touch.
-- The crosshair and the energy bars only count the picked kind. Bots pick the first kind that reaches their target.
+- The crosshair and the energy arcs only count the picked kind. Bots pick the first kind that reaches their target.
 
 **Weapon energy**
 
@@ -875,7 +875,7 @@ Every shot draws on one pool of weapon energy that each mech has, as in Robocraf
 - **It refills from empty to full in 10 seconds,** starting 0.3 seconds after the last shot. Fists and repair beams draw on it too.
 - **A gun that can't pay for its shot stays loaded** and fires once there is enough. A missile's lock starts again.
 - **Each fight starts full,** in a match or a practice arena.
-- **The HUD** shows it as two upright teal bars beside the crosshair, with its share in numbers under the right one, as in the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e). Teal, because blue is the shield and violet the abilities. They blink red while no gun left can pay for a shot.
+- **The HUD** shows it as two teal arcs around the crosshair, as in Robocraft, with its share in numbers beside the right one, as in the [Fight frames](screens/README.md#the-other-screens-robocraft-look). Teal, because blue is the shield and violet the abilities. They blink red while no gun left can pay for a shot.
 - The server keeps the pool. Bots use it like players.
 
 **Collision damage**

@@ -5,10 +5,12 @@ local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
+local AbilityDials = require(script.Parent:WaitForChild("AbilityDials"))
 local AlertBanner = require(script.Parent:WaitForChild("AlertBanner"))
 local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
 local Guide = require(script.Parent:WaitForChild("Guide"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local ResultsBand = require(script.Parent:WaitForChild("ResultsBand"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -38,19 +40,13 @@ local HEAD_SIZE, SMALL_HEAD_SIZE, BODY_SIZE = 24, 19, 17
 -- The plate is at least this wide, in pixels.
 local WIDTH, SMALL_WIDTH = 220, 150
 local BAR_HEIGHT = 6
--- The Power panel: its width, how far it sits from the screen's edges, and how tall its two bars are, in pixels.
-local PANEL_WIDTH, PANEL_EDGE, POWER_HEIGHT, SHIELD_HEIGHT = 300, 18, 30, 20
--- The results table: how many fighters it lists on a big screen and on a small one, and a row's height. Its columns,
--- as shares of its width: the name, the score and the damage.
-local TABLE_ROWS, SMALL_TABLE_ROWS, ROW_HEIGHT = 8, 3, 20
-local COLUMNS = { { at = 0, width = 0.55 }, { at = 0.55, width = 0.2 }, { at = 0.75, width = 0.25 } }
--- The squads' scores at the top during a fight: a pill's height and the gap under the row.
-local PILL_HEIGHT, PILL_GAP = 34, 6
--- The results card: its widest, the title's text size, the reward tiles and the room for "Level 12", in pixels.
-local RESULTS_WIDTH, TITLE_SIZE, SMALL_TITLE_SIZE = 560, 64, 36
-local TILE_WIDTH, TILE_HEIGHT, SMALL_TILE_HEIGHT, LEVEL_WIDTH = 150, 110, 76, 90
--- Scrap is gold, XP blue and anything new purple, like the shop's rarity colors.
-local TILE_SCRAP, TILE_XP, TILE_NEW = Color3.fromHex("#b8860b"), Color3.fromHex("#1f8fe0"), Color3.fromHex("#8a3fd1")
+-- The Power panel: its width, how far it sits from the screen's edges, the rows for Power and shield, how many cells
+-- the Power has, and the room for its percent and for "Shield 1,200", in pixels.
+local PANEL_WIDTH, PANEL_EDGE, POWER_HEIGHT, SHIELD_HEIGHT = 300, 20, 14, 16
+local CELLS, PERCENT_WIDTH, SHIELD_TEXT = 20, 78, 90
+-- The squads' scores: how far from the top, how tall, how thick the bars are, how wide a side is, on a phone too, the
+-- room for the clock, and the gap below.
+local TEAM_TOP, TEAM_HEIGHT, TEAM_BAR, TEAM_WIDTH, SMALL_TEAM_WIDTH, CLOCK_WIDTH, TEAM_GAP = 8, 34, 8, 190, 108, 84, 6
 local TONES: { [HudText.Tone]: Color3 } = {
 	Plain = Ui.colors.bone,
 	Good = Ui.colors.good,
@@ -142,13 +138,15 @@ type Slot = { label: TextLabel, bar: Ui.Bar, mark: Frame, measured: string, widt
 type Plate = {
 	frame: Frame,
 	-- Shows these lines. With `isSmall`, for phones, everything is a little tighter. Lines wider than `most` wrap.
-	show: (lines: { HudText.Line }, isSmall: boolean, most: number) -> (),
+	-- With `isBare`, for a fight, the lines float over the arena without a plate.
+	show: (lines: { HudText.Line }, isSmall: boolean, most: number, isBare: boolean) -> (),
 }
 
 local function createPlate(parent: Instance): Plate
 	local frame = Ui.panel(parent)
 	frame.AutomaticSize = Enum.AutomaticSize.XY
 	frame.BackgroundTransparency = 0.15
+	local edge = assert(frame:FindFirstChildOfClass("UIStroke"))
 	Ui.list(frame, 1)
 	local padding = Instance.new("UIPadding")
 	padding.PaddingLeft = UDim.new(0, 14)
@@ -181,6 +179,7 @@ local function createPlate(parent: Instance): Plate
 		label.AutomaticSize = Enum.AutomaticSize.XY
 		label.LayoutOrder = at * 2
 		label.TextWrapped = false
+		label.TextStrokeColor3 = Ui.colors.ink
 		local bar = Ui.bar(frame, Ui.colors.rust)
 		bar.frame.LayoutOrder = at * 2 + 1
 		local mark = Instance.new("Frame")
@@ -197,7 +196,10 @@ local function createPlate(parent: Instance): Plate
 
 	return {
 		frame = frame,
-		show = function(lines: { HudText.Line }, isSmall: boolean, most: number)
+		show = function(lines: { HudText.Line }, isSmall: boolean, most: number, isBare: boolean)
+			frame.BackgroundTransparency = if isBare then 1 else 0.15
+			edge.Enabled = not isBare
+			block.BackgroundTransparency = if isBare then 1 else 0
 			padding.PaddingTop = UDim.new(0, if isSmall then 2 else 6)
 			padding.PaddingBottom = UDim.new(0, if isSmall then 3 else 7)
 			-- The bars are as wide as the widest line was a moment ago. They can't follow the plate itself, because
@@ -213,11 +215,15 @@ local function createPlate(parent: Instance): Plate
 			for at, line in lines do
 				local made = slot(at)
 				local color = TONES[line.tone]
-				made.label.Text = if at == 1 then string.upper(line.text) else line.text
+				made.label.TextStrokeTransparency = if isBare then 0.3 else 1
+				made.label.Text = if at == 1 and not isBare then string.upper(line.text) else line.text
 				made.label.TextColor3 = color
-				made.label.TextSize = if at > 1 then BODY_SIZE elseif isSmall then SMALL_HEAD_SIZE else HEAD_SIZE
+				made.label.TextSize = if at > 1 or isBare
+					then BODY_SIZE
+					elseif isSmall then SMALL_HEAD_SIZE
+					else HEAD_SIZE
 				-- The heading's own type is tall, and a phone on its side has no height to spare.
-				made.label.FontFace = if at == 1 and not isSmall then Ui.fonts.title else Ui.fonts.strong
+				made.label.FontFace = if at == 1 and not isSmall and not isBare then Ui.fonts.title else Ui.fonts.strong
 				made.label.Visible = true
 				if most < math.huge and made.measured ~= made.label.Text then
 					local text = made.label.Text
@@ -248,9 +254,9 @@ local function createPlate(parent: Instance): Plate
 	}
 end
 
--- The Power and shield bars of the player's own mech during a fight, big and at the bottom left where the top games
--- put health, so they read at a glance (game screens canvas, 2026-12-21). On a touch screen the thumbstick has the
--- bottom left, so they sit at the bottom middle there.
+-- The Power and shield of the player's own mech during a fight, at the bottom left as in Robocraft: a big percent over
+-- a row of white cells, with a red line where the mech explodes. No box around it, so the arena shows. On a touch
+-- screen the thumbstick has the bottom left, so it sits at the bottom middle there.
 type Panel = { show: (fighter: HudText.Fighter?) -> () }
 
 local function createPanel(parent: Instance): Panel
@@ -271,46 +277,57 @@ local function createPanel(parent: Instance): Panel
 	frame.Visible = false
 	frame.Parent = parent
 	Ui.list(frame, 4)
-	local head = Instance.new("Frame")
-	head.BackgroundTransparency = 1
-	head.Size = UDim2.new(1, 0, 0, 20)
-	head.LayoutOrder = 1
-	head.Parent = frame
-	local name = Ui.label(head, "POWER", 18, Ui.fonts.title)
-	name.Size = UDim2.fromScale(0.5, 1)
-	local limit = Ui.label(head, "explodes at 25%", 15, Ui.fonts.title)
-	limit.AnchorPoint = Vector2.new(1, 0)
-	limit.Position = UDim2.fromScale(1, 0)
-	limit.Size = UDim2.fromScale(0.5, 1)
+	local function row(height: number, order: number): Frame
+		local made = Instance.new("Frame")
+		made.BackgroundTransparency = 1
+		made.Size = UDim2.new(1, 0, 0, height)
+		made.LayoutOrder = order
+		made.Parent = frame
+		return made
+	end
+	local function text(holder: Instance, words: string, size: number, font: Font, color: Color3): TextLabel
+		local label = Ui.label(holder, words, size, font)
+		label.Size = UDim2.fromScale(1, 1)
+		label.TextColor3 = color
+		label.TextWrapped = false
+		label.TextYAlignment = Enum.TextYAlignment.Bottom
+		Ui.outline(label)
+		return label
+	end
+	local head = row(30, 1)
+	local percentText = text(head, "", 30, Ui.fonts.number, Ui.colors.bone)
+	local name = text(head, "POWER", 14, Ui.fonts.title, Ui.colors.bone)
+	name.Position = UDim2.fromOffset(PERCENT_WIDTH, -4)
+	local limit = text(head, "explodes at 25%", 13, Ui.fonts.strong, Ui.colors.short)
+	limit.Position = UDim2.fromOffset(0, -4)
 	limit.TextXAlignment = Enum.TextXAlignment.Right
-	limit.TextColor3 = Ui.colors.rust
-	for _, label in { name, limit } do
-		label.TextStrokeColor3 = Ui.colors.ink
-		label.TextStrokeTransparency = 0
-	end
 
-	local function meter(height: number, color: Color3, order: number): (Ui.Bar, TextLabel)
-		local bar = Ui.bar(frame, color)
-		bar.frame.Size = UDim2.new(1, 0, 0, height)
-		bar.frame.LayoutOrder = order
-		local text = Ui.label(bar.frame, "", height - 8, Ui.fonts.number)
-		text.Size = UDim2.fromScale(1, 1)
-		text.TextXAlignment = Enum.TextXAlignment.Center
-		text.TextStrokeColor3 = Ui.colors.ink
-		text.TextStrokeTransparency = 0
-		text.ZIndex = 3
-		return bar, text
+	local power = row(POWER_HEIGHT, 2)
+	local cells: { Frame } = {}
+	for at = 1, CELLS do
+		local cell = Instance.new("Frame")
+		cell.BorderSizePixel = 0
+		cell.Position = UDim2.fromScale((at - 1) / CELLS, 0)
+		cell.Size = UDim2.new(1 / CELLS, -2, 1, 0)
+		cell.Parent = power
+		cells[at] = cell
 	end
-	local power, powerText = meter(POWER_HEIGHT, Ui.colors.good, 2)
 	local mark = Instance.new("Frame")
 	mark.AnchorPoint = Vector2.new(0.5, 0.5)
-	mark.Position = UDim2.fromScale(0.25, 0.5)
-	mark.Size = UDim2.new(0, 3, 1, 0)
-	mark.BackgroundColor3 = Ui.colors.ink
+	mark.Position = UDim2.new(0.25, -1, 0.5, 0)
+	mark.Size = UDim2.new(0, 2, 1, 6)
+	mark.BackgroundColor3 = Ui.colors.short
 	mark.BorderSizePixel = 0
 	mark.ZIndex = 2
-	mark.Parent = power.frame
-	local shield, shieldText = meter(SHIELD_HEIGHT, Ui.colors.shield, 3)
+	mark.Parent = power
+
+	local shieldRow = row(SHIELD_HEIGHT, 3)
+	local shield = Ui.bar(shieldRow, Ui.colors.shield)
+	shield.frame.AnchorPoint = Vector2.new(0, 0.5)
+	shield.frame.Position = UDim2.fromScale(0, 0.5)
+	shield.frame.Size = UDim2.new(1, -SHIELD_TEXT, 0, 5)
+	local shieldText = text(shieldRow, "", 13, Ui.fonts.number, Ui.colors.shield)
+	shieldText.TextXAlignment = Enum.TextXAlignment.Right
 	-- A shield starts the fight full, so the most it held this fight fills its bar.
 	local fullShield = 0
 
@@ -323,180 +340,18 @@ local function createPanel(parent: Instance): Panel
 			end
 			fullShield = math.max(fullShield, fighter.shield)
 			local percent, tone = HudText.power(fighter.powerLeft)
-			power.set(fighter.powerLeft, TONES[tone])
-			powerText.Text = `{percent}%`
-			shield.frame.Visible = fighter.shield > 0
+			percentText.Text = `{percent}%`
+			-- White while all is well, then the color of how worried the player should be.
+			local color = if tone == "Good" then Ui.colors.bone else TONES[tone]
+			percentText.TextColor3 = color
+			local full = math.ceil(fighter.powerLeft * CELLS - 1e-6)
+			for at, cell in cells do
+				cell.BackgroundColor3 = if at <= full then color else Ui.colors.ink
+				cell.BackgroundTransparency = if at <= full then 0 else 0.45
+			end
+			shieldRow.Visible = fighter.shield > 0
 			shield.set(if fullShield > 0 then fighter.shield / fullShield else 0, Ui.colors.shield)
 			shieldText.Text = `Shield {fighter.shield}`
-		end,
-	}
-end
-
--- The card at the end of a match, from the game screens design (2026-12-21): a big title, who won, a tile for each
--- thing the player took home and their level bar. Rewards get their own moment, like the top games' results.
-type ResultsCard = {
-	frame: Frame,
-	show: (results: HudText.Results?, isSmall: boolean, board: { Scoreboard.Row }, own: number?) -> (),
-}
-
-local function createResults(parent: Instance): ResultsCard
-	local frame = Instance.new("Frame")
-	frame.Name = "Results"
-	frame.AnchorPoint = Vector2.new(0.5, 0)
-	frame.Position = UDim2.fromScale(0.5, 0.03)
-	frame.Size = UDim2.new(1, -20, 0, 0)
-	frame.AutomaticSize = Enum.AutomaticSize.Y
-	frame.BackgroundTransparency = 1
-	frame.Visible = false
-	frame.Parent = parent
-	local limit = Instance.new("UISizeConstraint")
-	limit.MaxSize = Vector2.new(RESULTS_WIDTH, math.huge)
-	limit.Parent = frame
-	local layout = Ui.list(frame, 6)
-	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-
-	local function centered(size: number, font: Font, order: number): TextLabel
-		local label = Ui.label(frame, "", size, font)
-		label.Size = UDim2.new(1, 0, 0, size + 6)
-		label.TextXAlignment = Enum.TextXAlignment.Center
-		label.LayoutOrder = order
-		Ui.outline(label)
-		return label
-	end
-	local title = centered(TITLE_SIZE, Ui.fonts.title, 1)
-	local winner = centered(18, Ui.fonts.title, 2)
-
-	local row = Instance.new("Frame")
-	row.BackgroundTransparency = 1
-	row.Size = UDim2.new(1, 0, 0, TILE_HEIGHT)
-	row.LayoutOrder = 3
-	row.Parent = frame
-	local rowLayout = Ui.list(row, 10, true)
-	rowLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	type Tile = { frame: Frame, big: TextLabel, small: TextLabel }
-	local function tile(color: Color3, order: number): Tile
-		local box = Ui.panel(row)
-		box.BackgroundColor3 = color
-		box.LayoutOrder = order
-		local big = Ui.label(box, "", 26, Ui.fonts.title)
-		big.AnchorPoint = Vector2.new(0.5, 0.5)
-		big.Position = UDim2.fromScale(0.5, 0.42)
-		big.Size = UDim2.new(1, -12, 0.5, 0)
-		big.TextXAlignment = Enum.TextXAlignment.Center
-		big.TextScaled = true
-		Ui.outline(big)
-		local small = Ui.label(box, "", 14, Ui.fonts.title)
-		small.AnchorPoint = Vector2.new(0.5, 1)
-		small.Position = UDim2.new(0.5, 0, 1, -6)
-		small.Size = UDim2.new(1, -8, 0, 18)
-		small.TextXAlignment = Enum.TextXAlignment.Center
-		Ui.outline(small)
-		return { frame = box, big = big, small = small }
-	end
-	local scrap = tile(TILE_SCRAP, 1)
-	scrap.small.Text = "Scrap"
-	local xp = tile(TILE_XP, 2)
-	xp.small.Text = "XP"
-	local extras = tile(TILE_NEW, 3)
-	extras.small.Text = "New!"
-
-	local levelRow = Instance.new("Frame")
-	levelRow.BackgroundTransparency = 1
-	levelRow.Size = UDim2.new(1, 0, 0, 26)
-	levelRow.LayoutOrder = 4
-	levelRow.Parent = frame
-	local level = Ui.label(levelRow, "", 18, Ui.fonts.title)
-	level.Size = UDim2.new(0, LEVEL_WIDTH, 1, 0)
-	Ui.outline(level)
-	local bar = Ui.bar(levelRow, Ui.colors.shield)
-	bar.frame.AnchorPoint = Vector2.new(1, 0.5)
-	bar.frame.Position = UDim2.fromScale(1, 0.5)
-	bar.frame.Size = UDim2.new(1, -LEVEL_WIDTH, 0, 22)
-	local barText = Ui.label(bar.frame, "", 14, Ui.fonts.number)
-	barText.Size = UDim2.fromScale(1, 1)
-	barText.TextXAlignment = Enum.TextXAlignment.Center
-	barText.ZIndex = 3
-	Ui.outline(barText)
-
-	-- Every fighter's score, the highest first, with the player's squad in blue and the others in red.
-	local tableBox = Ui.panel(frame)
-	tableBox.Size = UDim2.fromScale(1, 0)
-	tableBox.AutomaticSize = Enum.AutomaticSize.Y
-	tableBox.LayoutOrder = 5
-	Ui.pad(tableBox, 12, 6)
-	Ui.list(tableBox, 2)
-	type Line = { frame: Frame, cells: { TextLabel } }
-	local function line(order: number): Line
-		local holder = Instance.new("Frame")
-		holder.BackgroundColor3 = Ui.colors.shield
-		holder.BackgroundTransparency = 1
-		holder.Size = UDim2.new(1, 0, 0, ROW_HEIGHT)
-		holder.LayoutOrder = order
-		holder.Parent = tableBox
-		Ui.corner(holder, 8)
-		local cells: { TextLabel } = {}
-		for at, share in COLUMNS do
-			local cell = Ui.label(holder, "", 15, if at == 1 then Ui.fonts.title else Ui.fonts.number)
-			cell.Position = UDim2.new(share.at, if at == 1 then 8 else 0, 0, 0)
-			cell.Size = UDim2.new(share.width, if at == 1 then -8 else 0, 1, 0)
-			cell.TextTruncate = Enum.TextTruncate.AtEnd
-			cell.TextWrapped = false
-			cells[at] = cell
-		end
-		return { frame = holder, cells = cells }
-	end
-	local header = line(0)
-	for at, text in { "PLAYER", "SCORE", "DAMAGE" } do
-		header.cells[at].Text = text
-		header.cells[at].TextColor3 = Ui.colors.dim
-		header.cells[at].FontFace = Ui.fonts.title
-	end
-	local lines: { Line } = {}
-
-	return {
-		frame = frame,
-		show = function(results: HudText.Results?, isSmall: boolean, board: { Scoreboard.Row }, own: number?)
-			frame.Visible = results ~= nil
-			if not results then
-				return
-			end
-			local rows = Scoreboard.sorted(board)
-			local most = if isSmall then SMALL_TABLE_ROWS else TABLE_ROWS
-			tableBox.Visible = #rows > 0
-			for at = 1, math.max(#lines, math.min(#rows, most)) do
-				local made = lines[at] or line(at)
-				lines[at] = made
-				local fighter = rows[at]
-				made.frame.Visible = fighter ~= nil and at <= most
-				if fighter and at <= most then
-					local mine = fighter.squad == own
-					made.cells[1].Text = fighter.name
-					made.cells[1].TextColor3 = if mine then Ui.colors.shield else Ui.colors.short
-					made.cells[2].Text = UiText.number(fighter.score)
-					made.cells[3].Text = UiText.number(fighter.dealt)
-					made.frame.BackgroundTransparency = if fighter.id == Players.LocalPlayer.UserId then 0.75 else 1
-				end
-			end
-			title.Text = results.title
-			title.TextColor3 = if results.won then Ui.colors.rust else Ui.colors.bone
-			title.TextSize = if isSmall then SMALL_TITLE_SIZE else TITLE_SIZE
-			title.Size = UDim2.new(1, 0, 0, title.TextSize + 6)
-			winner.Text = results.winner
-			local height = if isSmall then SMALL_TILE_HEIGHT else TILE_HEIGHT
-			row.Size = UDim2.new(1, 0, 0, height)
-			local hasExtras = results.extras ~= ""
-			local width = if hasExtras then TILE_WIDTH else TILE_WIDTH + TILE_WIDTH // 2
-			for _, each in { scrap, xp, extras } do
-				each.frame.Size = UDim2.fromOffset(width, height)
-			end
-			scrap.big.Text = `+{UiText.number(results.scrap)}`
-			xp.big.Text = `+{UiText.number(results.xp)}`
-			extras.frame.Visible = hasExtras
-			extras.big.Text = results.extras
-			level.Text = `Level {results.level}`
-			bar.frame.Visible = results.levelShare ~= nil
-			bar.set(results.levelShare or 1, Ui.colors.shield)
-			barText.Text = results.levelText
 		end,
 	}
 end
@@ -506,48 +361,87 @@ local function isPanelLine(line: HudText.Line): boolean
 	return line.mark ~= nil or line.tone == "Shield"
 end
 
--- The squads' scores at the top during a fight, like the top games' team scores: the player's squad in blue and the
--- best other squad in red.
-type Pills = { frame: Frame, show: (own: Scoreboard.Squad?, rival: Scoreboard.Squad?) -> () }
+-- The squads' scores at the top during a fight, as in Robocraft: the player's squad in blue at the left, the best other
+-- squad in red at the right, and the time left between them. The bars share out the points the two have together.
+type Teams = {
+	frame: Frame,
+	show: (own: Scoreboard.Squad?, rival: Scoreboard.Squad?, time: string, isSmall: boolean) -> (),
+}
+type Side = { frame: Frame, name: TextLabel, score: TextLabel, fill: Frame }
 
-local function createPills(parent: Instance): Pills
+local function createTeams(parent: Instance): Teams
 	local frame = Instance.new("Frame")
 	frame.Name = "SquadScores"
 	frame.AnchorPoint = Vector2.new(0.5, 0)
-	frame.Position = UDim2.fromScale(0.5, 0.02)
-	frame.Size = UDim2.fromOffset(0, PILL_HEIGHT)
-	frame.AutomaticSize = Enum.AutomaticSize.X
+	frame.Position = UDim2.new(0.5, 0, 0, TEAM_TOP)
 	frame.BackgroundTransparency = 1
 	frame.Visible = false
 	frame.Parent = parent
-	local layout = Ui.list(frame, 8, true)
-	layout.VerticalAlignment = Enum.VerticalAlignment.Center
-	local function pill(color: Color3, order: number): TextLabel
-		local label = Ui.label(frame, "", 20, Ui.fonts.title)
-		label.BackgroundColor3 = color
-		label.BackgroundTransparency = 0
-		label.AutomaticSize = Enum.AutomaticSize.X
-		label.Size = UDim2.fromOffset(0, PILL_HEIGHT)
-		label.TextWrapped = false
-		label.LayoutOrder = order
-		Ui.corner(label, 10)
-		Ui.stroke(label)
-		Ui.pad(label, 12, 0)
-		Ui.outline(label)
-		return label
+	local clock = Ui.label(frame, "", 26, Ui.fonts.number)
+	clock.Size = UDim2.fromScale(1, 1)
+	clock.TextXAlignment = Enum.TextXAlignment.Center
+	clock.TextWrapped = false
+	Ui.outline(clock)
+	-- `right` is 1 for the side right of the clock and 0 for the left one. The scores and the fills start at the clock.
+	local function side(right: number, color: Color3): Side
+		local holder = Instance.new("Frame")
+		holder.AnchorPoint = Vector2.new(right, 0)
+		holder.Position = UDim2.fromScale(right, 0)
+		holder.BackgroundTransparency = 1
+		holder.Parent = frame
+		local function label(size: number, font: Font, atRight: boolean): TextLabel
+			local made = Ui.label(holder, "", size, font)
+			made.Size = UDim2.new(1, 0, 1, -TEAM_BAR)
+			made.TextXAlignment = if atRight then Enum.TextXAlignment.Right else Enum.TextXAlignment.Left
+			made.TextWrapped = false
+			Ui.outline(made)
+			return made
+		end
+		local name = label(15, Ui.fonts.title, right == 1)
+		name.TextColor3 = color
+		local score = label(20, Ui.fonts.number, right == 0)
+		local track = Instance.new("Frame")
+		track.AnchorPoint = Vector2.new(0, 1)
+		track.Position = UDim2.fromScale(0, 1)
+		track.Size = UDim2.new(1, 0, 0, TEAM_BAR)
+		track.BackgroundColor3 = Ui.colors.ink
+		track.BackgroundTransparency = 0.45
+		track.BorderSizePixel = 0
+		track.Parent = holder
+		local fill = Instance.new("Frame")
+		fill.AnchorPoint = Vector2.new(1 - right, 0)
+		fill.Position = UDim2.fromScale(1 - right, 0)
+		fill.BackgroundColor3 = color
+		fill.BorderSizePixel = 0
+		fill.Parent = track
+		return { frame = holder, name = name, score = score, fill = fill }
 	end
-	local mine = pill(Color3.fromHex("#1f8fe0"), 1)
-	local theirs = pill(Ui.colors.bad, 2)
+	local mine, theirs = side(0, Ui.colors.shield), side(1, Ui.colors.short)
+	mine.name.Text = "YOUR SQUAD"
 	return {
 		frame = frame,
-		show = function(own: Scoreboard.Squad?, rival: Scoreboard.Squad?)
+		show = function(own: Scoreboard.Squad?, rival: Scoreboard.Squad?, time: string, isSmall: boolean)
 			frame.Visible = own ~= nil
-			if own then
-				mine.Text = `YOUR SQUAD  {UiText.number(own.score)}`
+			if not own then
+				return
 			end
-			theirs.Visible = rival ~= nil
+			local width = if isSmall then SMALL_TEAM_WIDTH else TEAM_WIDTH
+			frame.Size = UDim2.fromOffset(2 * width + CLOCK_WIDTH, TEAM_HEIGHT)
+			clock.Text = time
+			clock.TextSize = if isSmall then 18 else 26
+			for _, each in { mine, theirs } do
+				each.frame.Size = UDim2.new(0, width, 1, 0)
+				each.name.TextSize = if isSmall then 12 else 15
+				each.score.TextSize = if isSmall then 15 else 20
+			end
+			local all = own.score + (if rival then rival.score else 0)
+			mine.score.Text = UiText.number(own.score)
+			mine.fill.Size = UDim2.fromScale(if all > 0 then own.score / all else 0, 1)
+			theirs.frame.Visible = rival ~= nil
 			if rival then
-				theirs.Text = `{if rival.alive then "BEST RIVAL" else "OUT"}  {UiText.number(rival.score)}`
+				theirs.name.Text = if rival.alive then "BEST RIVAL" else "OUT"
+				theirs.score.Text = UiText.number(rival.score)
+				theirs.fill.Size = UDim2.fromScale(if all > 0 then rival.score / all else 0, 1)
 			end
 		end,
 	}
@@ -579,8 +473,8 @@ function Hud.start()
 	-- The ADMIN button finds it by this name to keep clear of it.
 	plate.frame.Name = "MatchPlate"
 	local panel = createPanel(gui)
-	local resultsCard = createResults(gui)
-	local pills = createPills(gui)
+	local resultsBand = ResultsBand.create(gui)
+	local teams = createTeams(gui)
 	-- Alerts go in front of the hangar windows, right below the match text, however many lines that has.
 	local alertGui = Instance.new("ScreenGui")
 	alertGui.Name = "Alerts"
@@ -645,6 +539,8 @@ function Hud.start()
 		updateAlert(fighter ~= nil, step ~= nil or inElevator or isOpening or (isTight and phase == "End"), screen)
 		local mates, shownNews = player:GetAttribute("Squadmates"), if isTight then "" else readNews()
 		local winners = if typeof(winner) == "string" then winner else ""
+		-- With keys, the dials show the ability and the boost.
+		local hasDials = AbilityDials.isUsed()
 		local shown: HudText.State = {
 			phase = if typeof(phase) == "string" then phase else "",
 			timeLeft = number(state, "TimeLeft"),
@@ -657,12 +553,12 @@ function Hud.start()
 			winner = if isNarrow or isShort then HudText.shortWinner(winners) else winners,
 			fighter = fighter,
 			practiceShield = readPracticeShield(player),
-			ability = readAbility(player),
+			ability = if hasDials then nil else readAbility(player),
 			earned = readEarned(),
 			bank = number(player, "Scrap"),
 			xp = number(player, "XP"),
 			news = shownNews,
-			boost = readBoost(player),
+			boost = if hasDials then nil else readBoost(player),
 			won = player:GetAttribute("Won") == true,
 		}
 		local full = HudText.format(shown)
@@ -694,13 +590,13 @@ function Hud.start()
 			end
 			lines = kept
 		end
-		-- The card takes the place of the results lines. Windows and crate openings cover it, like the plate.
+		-- The band takes the place of the results lines. Windows and crate openings cover it, like the plate.
 		local results = HudText.results(shown)
 		local hasCard = results ~= nil and step == nil and not isOpening and #lines > 0
 		local scoreText = state:GetAttribute("Scoreboard")
 		local board = Scoreboard.decode(if typeof(scoreText) == "string" then scoreText else "")
 		local ownSquad = Scoreboard.squadOf(board, player.UserId)
-		resultsCard.show(if hasCard then results else nil, isNarrow or isShort, board, ownSquad)
+		resultsBand.show(if hasCard then results else nil, screen, board, ownSquad, shown.timeLeft)
 		-- The squads' scores show during the player's own fight, above the plate.
 		local ownScore: Scoreboard.Squad? = nil
 		if hasPanel and ownSquad then
@@ -710,23 +606,30 @@ function Hud.start()
 				end
 			end
 		end
-		pills.show(ownScore, if ownScore and ownSquad then Scoreboard.rival(board, ownSquad) else nil)
-		local pillRoom = if pills.frame.Visible then PILL_HEIGHT + PILL_GAP else 0
+		local rival = if ownScore and ownSquad then Scoreboard.rival(board, ownSquad) else nil
+		teams.show(ownScore, rival, HudText.clock(shown.timeLeft), isNarrow or isShort)
+		local teamRoom = if ownScore then TEAM_HEIGHT + TEAM_GAP else 0
+		-- The clock between the squads says the time, so the plate's first line would say it twice.
+		if ownScore and #lines > 0 then
+			table.remove(lines, 1)
+		end
 		if hasCard then
 			lines = {}
 		end
-		plate.show(lines, isNarrow or isShort, if isNarrow then screen.X - LINE_MARGIN else math.huge)
-		-- A whole fight's worth of lines would reach the crosshair of a phone on its side.
-		local isAside = isShort and fighter ~= nil
+		plate.show(lines, isNarrow or isShort, if isNarrow then screen.X - LINE_MARGIN else math.huge, ownScore ~= nil)
+		-- In a fight the lines go to the corner, out of the way of the arena.
+		local isAside = fighter ~= nil and (isShort or (ownScore ~= nil and not isNarrow))
 		top.AnchorPoint = Vector2.new(if isAside then 0 else 0.5, 0)
-		top.Position = if isAside then UDim2.new(0, SIDE, 0.02, 0) else UDim2.new(0.5, 0, 0.02, pillRoom)
+		top.Position = if isAside then UDim2.new(0, SIDE, 0.02, 0) else UDim2.new(0.5, 0, 0.02, teamRoom)
 		if shownNews ~= "" and string.find(join(lines), shownNews, 1, true) then
 			newsSeen += REFRESH_EVERY
 		end
 		local gap = if isShort then SHORT_ALERT_GAP else ALERT_GAP
-		local below = pillRoom + (if #lines > 0 then plate.frame.AbsoluteSize.Y + gap else 0)
+		local isOver = #lines > 0 and not (isAside and ownScore ~= nil)
+		local below = teamRoom + (if isOver then plate.frame.AbsoluteSize.Y + gap else 0)
 		if hasCard then
-			below = resultsCard.frame.AbsoluteSize.Y + gap
+			local band = resultsBand.frame
+			below = band.AbsolutePosition.Y - alertGui.AbsolutePosition.Y + band.AbsoluteSize.Y + gap
 		end
 		skip.Visible = step ~= nil and #lines > 0
 		skip.Position = UDim2.new(0.5, 0, 0.02, below)
