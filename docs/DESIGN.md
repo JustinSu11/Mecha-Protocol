@@ -1449,6 +1449,8 @@ When a player gets something good, an alert appears at the top of the screen for
 - It sits below the match timer.
 - If a player opens several crates at once, the server sends one alert for the best part.
 - The server sends the alert. A client can't trigger one.
+- **It shows the odds** of the grade from that crate, such as "0.25% chance". Justin approved rare-drop alerts with their odds on 2026-12-21, after Sol's RNG, whose server messages say "CHANCE OF 1 IN N". Fusing has no odds, so its alert has none.
+- **A Forbidden part from a crate goes to every server,** through MessagingService, and says so. Lower grades stay in their own server. Claude's choice: one Forbidden pull is rare enough that every player hears of it.
 
 The grades in the table are a proposal.
 
@@ -1533,6 +1535,20 @@ Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and lef
 - Players can't pay to refresh the stock. Roblox counts a paid shop refresh as a paid random item.
 - The server picks the stock and checks every price and purchase.
 - **How a Robux deal works** (Claude's choice): Roblox sets the price on the product, so a part on sale needs a second, cheaper product. Only parts with both can come up. A deal shows up only if Roblox reports a lower price for it than for the normal product, so the discount is always real.
+
+### Server boosts
+
+Justin approved on 2026-12-21 boosts that one player buys for everyone in the server: double Scrap and double XP. The details are Claude's choices, from what top Roblox games sell on 2026-12-21: Shinobi Origins sells a server 2x for 15 minutes at 199 to 249 Robux, Steal a Brainrot a server 2x luck at 249, Roll a Username a 2x for 15 minutes at 49.
+
+| Boost | Lasts | Price |
+| --- | --- | --- |
+| 2x Scrap for the whole server | 30 minutes | 149 Robux |
+| 2x XP for the whole server | 30 minutes | 99 Robux |
+
+- **Buying it again adds 30 minutes,** whoever buys it. Each boost has its own timer.
+- **It doubles only the match reward:** the Scrap and XP a fight pays. Looted Scrap is never doubled, so a boost can't buy a win (pillar 3).
+- Everyone in the server sees who bought it, and the time left.
+- It ends with the server. It is never a gift, since everyone already gets it.
 
 ### Season pass
 

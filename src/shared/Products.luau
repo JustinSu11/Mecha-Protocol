@@ -12,8 +12,10 @@ export type Kind =
 	| "SeasonPass"
 	| "SeasonSkip"
 	| "Clan"
--- `id` is the crate, part, palette or finish, and empty for the other kinds. `count` is how many the player gets, such
--- as the levels of a season skip. A "Clan" product lets the buyer start one clan, and is never a gift. A `deal` is the cheaper product of a part. It is only sold while the part is in the
+	| "ServerBoost"
+-- `id` is the crate, part, palette or finish, "Scrap" or "XP" for a server boost, and empty for the other kinds.
+-- `count` is how many the player gets, such as the levels of a season skip. A "Clan" product lets the buyer start one
+-- clan. Neither a clan nor a server boost is ever a gift. A `deal` is the cheaper product of a part. It is only sold while the part is in the
 -- Black Market. A `gift` goes to a friend of the buyer. `from` and `to` are the first and last day it is sold in UTC,
 -- such as "2026-12-01", for holiday items.
 export type Product = {

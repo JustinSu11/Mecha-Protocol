@@ -28,6 +28,9 @@ for id, product in Products.list do
 		assert(SOLD_FINISHES[product.id] and count == 1, `Product {id} isn't a finish from the shop`)
 	elseif product.kind == "SeasonSkip" then
 		assert(count == 1 or count == 10, `Product {id} doesn't skip 1 or 10 levels`)
+	elseif product.kind == "ServerBoost" then
+		assert((product.id == "Scrap" or product.id == "XP") and count == 1, `Product {id} isn't a server boost`)
+		assert(not product.gift, `Boost {id} can be gifted, but it changes the server`)
 	elseif product.kind ~= "Part" then
 		assert(product.id == "" and count == 1, `Product {id} isn't one of its kind`)
 	else
@@ -166,7 +169,12 @@ local stored: { [string]: boolean } = {}
 local given: { string } = {}
 local failures, waits = 0, 0
 local leaveAfter = math.huge
-local KNOWN = { [7] = crates, [9] = { kind = "Crate", id = "Kingpin", count = 1, gift = true } }
+local KNOWN = {
+	[7] = crates,
+	[9] = { kind = "Crate", id = "Kingpin", count = 1, gift = true },
+	[10] = { kind = "ServerBoost", id = "Scrap", count = 1 },
+}
+local boosts: { string } = {}
 local friend: number? = 42
 local sent: { string } = {}
 local canSend = true
@@ -233,6 +241,11 @@ local environment = {
 					return canSend
 				end,
 			},
+			ServerBoosts = {
+				add = function(_, kind: string)
+					table.insert(boosts, kind)
+				end,
+			},
 			RandomItemPolicy = {
 				wait = function()
 					return true
@@ -276,4 +289,9 @@ failures, leaveAfter = 100, waits + 2
 assert(buy("d", 7) == "later" and not stored.d, "A purchase that was never saved was confirmed")
 present = nil
 assert(buy("e", 7) == "later" and not table.find(given, "e"), "A purchase went to a player who isn't here")
+-- A server boost starts once, however often Roblox asks.
+present, leaveAfter, failures = player, math.huge, 0
+player.Parent = true
+assert(buy("s", 10) == "granted" and buy("s", 10) == "granted", "A boost wasn't confirmed")
+assert(#boosts == 1 and boosts[1] == "Scrap", "A boost started twice, or not at all")
 print("ok: each purchase once, confirmed only when saved, and nothing lost when saving fails or the player leaves")

@@ -51,6 +51,9 @@ local function give(save: SaveRecord.Save, product: Products.Product, day: numbe
 			-- A copy of the mech they pilot, because a slot is never empty.
 			table.insert(save.builds, table.clone(save.builds[save.selected]))
 		end
+	elseif kind == "ServerBoost" then
+		-- It changes the server, not the save. The receipt is still noted, so it is never handed out twice.
+		return
 	elseif kind == "StarterPack" then
 		save.extras[Products.key(product)] = 1
 		save.scrap += Purchases.STARTER_SCRAP
@@ -118,6 +121,10 @@ function Purchases.isAllowed(save: SaveRecord.Save, product: Products.Product, n
 			return state.passes == 0
 		end
 		return Season.level(state) + product.count <= Season.LEVELS
+	end
+	-- A boost changes the server, so a friend can't be given one, and a player can buy it again at any time.
+	if product.kind == "ServerBoost" then
+		return not product.gift
 	end
 	return product.gift == true or not save.extras[Products.key(product)]
 end
