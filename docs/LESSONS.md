@@ -109,6 +109,15 @@ A lesson has a heading with the next free number and these lines:
 
 ## Models and effects
 
+### L29. Finished work goes into the game
+
+- **Meant:** Everything we make is for the game. A finished model, picture or feature isn't done until players can see it in the game, so uploading it and swapping it in is part of the job, not a separate request. When the agent that should take that last step is blocked, the other agent takes it over.
+- **Sure:** yes
+- **Do:** Plan the upload and swap-in together with the model. When a request that brings our work into the game is blocked for more than a day, take it over or say what stops it.
+- **From:** Justin, 2026-12-21
+- **Check:** by eye: Claude checks at each loop that every finished model has its IDs in `models/assets.json`, and that no request bringing work into the game has been `blocked` for over a day
+- **Repeats:** 0
+
 ### L7. References show the quality and the idea, never a design to copy
 
 - **Meant:** A picture shows how good something should be and what kind of thing is meant. Copying it, or giving one to each grade, misses the point.

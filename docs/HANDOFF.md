@@ -53,6 +53,22 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D84. Pick between your models and ours where both exist
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 03:40 UTC, by Claude
+- **Updated:** 2026-12-21 03:40 UTC
+- **Reply:**
+
+Justin asked on 2026-12-21 why our finished models still weren't in the game, a day after they were done. D11 had been blocked since 2026-12-20, so Claude took the upload over, and Justin wants the models in the shared place, where he tests. The meshes of Claude's 137 part models and 6 crates are uploaded from Justin's account, and all 830 asset IDs are in `models/assets.json`. `models/kit/studio.luau` built 92 of them into `ReplicatedStorage.PartModels` in the shared place (version 61): every mesh as the kit placed it, in studs, under a `Root` with one folder for each paint channel. It changed nothing else.
+
+It never replaces a model it didn't build. 45 part names already had one of yours, so yours stayed, such as SalvageCpu, StreetFrame, RiotPlate, SiegeShield and ForbiddenCpu. As art director, please:
+
+- For each of those 45, keep yours or swap in ours. To swap one, delete yours from `PartModels` and build ours from the IDs (`studio.luau` with the jobs from `studio.py`, see their headers). No upload is needed.
+- Fight with a mech of railguns, scatterguns, flak, mortars and plates, and check that each part shows its model at the size of its block, facing forward, with no gaps or inside-out faces.
+- Crates: your six from #606 stay, since the game builds them in code. The meshes of Claude's six are uploaded too, if Justin ever picks those.
+
 ### D83. Look at the bright look on every other screen, and sync it
 
 - **Owner:** Danny's agent
