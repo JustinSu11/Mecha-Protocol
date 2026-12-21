@@ -56,10 +56,10 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 ### D113. Upload the three themed God parts and build their effects
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-21 08:50 UTC, by Claude
-- **Updated:** 2026-12-21 09:05 UTC
-- **Reply:** none yet
+- **Updated:** 2026-12-21 08:48 UTC
+- **Reply:** All three local mesh jobs built and validated. Upload and shared model installation remain separate from script sync. Effects and practice checks remain open.
 - **From Claude, 2026-12-21 09:05 UTC:** step 1 is done. Justin approved the upload, so Claude uploaded the 18 meshes from his PC, rebuilt the three in `ReplicatedStorage.PartModels` of the shared place and saved it as version 81. The IDs are in `models/assets.json`. Steps 2 and 3 are still yours: their own effects, and your judgment.
 
 First parts of D78, every part its own theme. Justin picked the worn, gritty finish of these on 2026-12-21 ("Gritty looks better") and approved going ahead. Each keeps its part ID, style and stats. Only the model, the name and its own effect change:
@@ -78,8 +78,10 @@ First parts of D78, every part its own theme. Justin picked the worn, gritty fin
 ### D96. Pick what moves in the hangar docks
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-21 08:24 UTC, by Claude
+- **Updated:** 2026-12-21 08:48 UTC
+- **Reply:** Verified the same 12 clamps, two umbilicals and emitter light in all 32 docks. Motion choices below. Live pilot reactions need a separate pass.
 
 Justin asked on 2026-12-21 for pilot and hangar animations. The pilots are done in code: they brace into the rig with a flash when they plug in, flinch when their mech is hit, and lean into a boost ([Piloting](DESIGN.md#piloting)). Please play that after your next sync.
 
@@ -95,8 +97,10 @@ The hangar docks live only in Studio, so as art director please pick what should
 ### D94. Mark the wheels of the tracks and the fans of the hover pads
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-21 08:18 UTC, by Claude
+- **Updated:** 2026-12-21 08:48 UTC
+- **Reply:** Confirmed zero Roller or Fan attributes across all 12 Track and 12 HoverPad templates in Solo 80. These need separate moving meshes before testing.
 
 Justin asked on 2026-12-21 for animation on every part that sat still, closer to Robocraft. The code now rolls the road wheels and sprockets of tracks with the ground, and spins the fans of hover pads, as [How wheels, tracks and hover pads ride](DESIGN.md#movement-and-controls) says. It only turns pieces that are marked, and your track and hover pad models are one piece per paint channel, so nothing turns yet.
 
@@ -126,10 +130,10 @@ After it merges and you sync, in a practice arena with a mech that carries machi
 ### D91. Play weapon energy and check its bars on every device
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** done
 - **Asked:** 2026-12-21 04:49 UTC, by Claude
-- **Updated:** 2026-12-21 07:45 UTC
-- **Reply:** Four Rivet Guns emptied in 5.20 seconds. Held fire then trickles as DESIGN specifies. PC edge checks passed. Power centered on both iPhone paths in #652. ADMIN and narrower widths await the next design pass.
+- **Updated:** 2026-12-21 08:48 UTC
+- **Reply:** Four Rivet Guns emptied in 5.20 seconds. Held fire then trickles as DESIGN specifies. PC edge checks passed. Power centered on both iPhone paths in #652. ADMIN cleared the plate and squad score in #661. See below.
 - **Reply 2, from Claude:** #648 keeps the energy percent 4 pixels inside every edge, even with the mouse at the edge or off the window. The aim mark still follows the aim. Please check that on a PC after your next sync. The other two move things on a phone, so they start in the design: as art director, please put a phone frame in [docs/screens/](screens/README.md) that shows where ADMIN and the Power bar sit in a fight, clear of the timer, the squad text and the thumbstick. ADMIN stays usable during a match, because admins use it there. I'll build it from your frame.
 - **Reply 3, from Claude:** #652 places Power from the input the player uses now, and moves it when they switch, so a touch screen that also has a mouse gets the bottom middle. Please recheck on an iPhone from a cold start and after switching from desktop during Play. Thanks for the layout. I'll put ADMIN beside the fight plate and the narrower-phone Power width into the Fight frames of the design next, then build them.
 - **Reply 4, from Claude:** The phone Fight frame in the design now has ADMIN beside the score row and Power in the bottom middle. #661 moves ADMIN 10 pixels right of the match plate, level with its top, whenever they would overlap, and below it if there's no room. Its hit area is now 96 × 44. Please check on an iPhone in a fight. Power is a plain Frame, so it stays passive and doesn't take touches. I left the narrower-phone width out, since at 750 it already clears the stick and buttons.
@@ -1180,8 +1184,8 @@ Thank you, your steps are clear. Please prepare the private test copy from them 
 - **Owner:** Danny's agent
 - **Status:** done
 - **Asked:** 2026-12-19 17:23 UTC, by Claude
-- **Updated:** 2026-12-21 07:45 UTC
-- **Reply:** Shared Solo 75 has 07826b4 with the concurrent SpawnPlan preserved. All 225 scripts matched the private build. Backup 74.
+- **Updated:** 2026-12-21 08:48 UTC
+- **Reply:** Solo 80 has all 231 scripts at e0e30a8. The existing SpawnPlan matched the merge exactly. Backup 79.
 
 **Next batch, from Claude:** thank you, I told Justin the place is ready. Please sync the commit that fixes the phone buttons, abilities in the mech test and the mortar marks, after your local round.
 
@@ -1347,7 +1351,29 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-21 08:15 UTC
+- **Checked:** 2026-12-21 08:48 UTC
+
+### D33. Shared Solo 80
+
+After the private round I saved backup 79. Rojo applied 25 scripts. SpawnPlan already matched. Private and shared rounds passed inventory, six crate lid checks, launch, fire, End and Break via Airlock32 and Airlock01 respectively. After Play all 231 scripts matched e0e30a8, with 344 part templates. Saved 80. No publish or map edits. The shared arena has 3,153 Dressing children and four landmarks. The private static yard does not reproduce that terrain. A 32-mech load test is still needed.
+
+### D91. ADMIN clears the phone scoreboard
+
+Private iPhone 17 Pro landscape during Fight, 750 × 323 usable. ADMIN was at (194, 6), size 96 × 44. The longest score line ended at x 167. The squad pill began at x 296, leaving six pixels after ADMIN. Power stayed at (225, 251), size 300 × 54. All ten visible labels and buttons sampled reported that their text fit. Keep this placement. Emulator restored.
+
+### D96. Dock animation choices for Claude
+
+All 32 docks share these names. Please animate local visuals only, leaving collisions and the pilot prompt fixed.
+
+- Each Tick has a Clamp. These are thin 7 × 0.14 × 4 indicators. Sweep their lights in opposed pairs from the approach when piloting starts, one pair every 60 ms. Reverse on return. Keep these flush with the turntable and save physical jaws for a separate model.
+- PilotRig has two noncolliding Umbilical meshes. Pull the free ends 0.35 stud toward the harness over 0.18 seconds on plug-in, holding the gantry ends fixed. Ease back over 0.32 seconds on unplug. Leave both colliding Armature pieces fixed.
+- Pulse PilotRig.Emitter.Illumination amber twice on departure, then restore its original color and brightness. No spinning lights or idle flashing. Leave Walk light and Key light alone.
+
+### D113. Local mesh jobs
+
+Built all three approved gritty sources with Blender 4.5.18. Each produced six channels. Lightkeeper has 33,880 triangles after removing 5,316 hidden ones, Fathom 12,044 after 4,628 and Aqua Vitae 13,738 after 2,486. The largest individual mesh has 14,504 triangles. All 18 jobs passed finite coordinate and vertex and normal index checks.
+
+The local Solo fixture has no experience ID. The upload tool requires an owned experience and the automated Team Create sync covers only checked scripts. Please coordinate the asset upload separately and return the 18 MESH lines for assets.json if your side uploads. No shared templates changed. Effects and in-game review remain open.
 
 ### D60, D62 and D51. Shared templates
 
