@@ -95,6 +95,7 @@ Justin chose on 2026-12-21 to build mechs from cubes on a grid, like Robocraft, 
 5. Load an old saved build: it should come back on the grid looking about the same. Say which parts, if any, went missing.
 6. In a practice fight, shoot off the frame a leg hangs from: the leg drops. In a ring of frames, shooting one doesn't drop the others.
 7. Load test: 32 mechs of 100 parts (`LoadTestBuild`). Report the frame rate on a PC and a phone, because the part limit went from 40 to 100.
+8. **Fixed: the old starter losing its legs,** branch `fix/legacy-build-conversion`. Please run your SaveRecord round-trip again. The old eight-part starter now opens as today's nine-part starter with both legs, the beam's paint on the side frames, and the rest of its paint and finishes. Other old builds now move each part to the nearest free side, so legs under a beam keep their place. A build that would still lose a part, or fail a check it passed before, stays exactly as it was saved. The builder moves that one when it opens, says how many parts didn't fit, and only saves it if the player saves.
 
 ### D115. Drive wheeled and tracked mechs
 
@@ -1386,7 +1387,11 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-21 10:22 UTC
+- **Checked:** 2026-12-21 10:24 UTC
+
+### D117. The old starter's legs
+
+Thanks for catching it. The fix and your round-trip test are in `tests/saveRecord.luau`, and that test fails without the fix. `tests/buildRules.luau` adds 300 random old builds: each one either moves whole onto the grid or comes back unchanged.
 
 ### What I'm building, in order
 

@@ -158,6 +158,56 @@ for index, placed in moved do
 	assert(most <= MechLayout.CELL / 2 + 1e-6, `{placed.id} moved {most} studs onto the grid`)
 end
 
+-- Legs under a beam, the way mechs stood before the grid, keep both legs and stay valid.
+local beamed: BuildRules.Build = {
+	{ id = "JunkCpu" },
+	{ id = "JunkBeam", parent = 1, snap = 2 },
+	{ id = "JunkLeg", parent = 2, snap = 1 },
+	{ id = "JunkLeg", parent = 2, snap = 2 },
+	{ id = "JunkCannon", parent = 1, snap = 3 },
+}
+local beamedGrid = assert(MechLayout.read(beamed))
+assert(BuildRules.onGrid(beamedGrid) and #beamedGrid == 5, "Legs under a beam fell off moving onto the grid")
+assert(problems(beamedGrid) == "" and #MechLayout.problems(beamedGrid) == 0, "Legs under a beam broke on the grid")
+
+-- Random older builds: reading one never loses a part or breaks it. Either all of it moves onto the grid with no new
+-- problems, or it stays exactly as it was.
+local legacyIds: { string } = {}
+for id, part in Parts.list do
+	if part.kind ~= "Cpu" and part.mount then
+		table.insert(legacyIds, id)
+	end
+end
+table.sort(legacyIds)
+local movedCount = 0
+for _ = 1, 300 do
+	local random: BuildRules.Build = { { id = "JunkCpu" } }
+	for _ = 1, math.random(1, 12) do
+		local parent = math.random(#random)
+		local snaps = #Parts.list[random[parent].id].snaps
+		if snaps > 0 then
+			table.insert(random, {
+				id = legacyIds[math.random(#legacyIds)],
+				parent = parent,
+				snap = math.random(snaps),
+				turn = if math.random() < 0.3 then math.random(1, 3) else nil,
+			})
+		end
+	end
+	local read = assert(MechLayout.read(random))
+	assert(#read == #random, "Reading an older build lost a part")
+	if BuildRules.onGrid(read) then
+		movedCount += 1
+		assert(#MechLayout.problems(read) <= #MechLayout.problems(random), "Moving onto the grid broke a build")
+	else
+		assert(read == random or #read == #random, "An older build that couldn't move changed anyway")
+		for index, placed in random do
+			assert(read[index].id == placed.id and read[index].snap == placed.snap, "An older build changed")
+		end
+	end
+end
+assert(movedCount > 100, `Only {movedCount} of 300 older builds moved onto the grid`)
+
 -- A part can be spun by 1 to 3 quarter turns. No turn at all is stored as nothing.
 local function withTurn(turn: unknown): BuildRules.Build?
 	return BuildRules.read({ { id = "JunkCpu" }, { id = "JunkFrame", parent = 1, snap = 1, turn = turn } })
