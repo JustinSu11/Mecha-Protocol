@@ -556,6 +556,7 @@ First parts of D78, every part its own theme. Justin picked the worn, gritty fin
 - **Asked:** 2026-12-21 09:40 UTC, by Claude
 - **Updated:** 2026-12-21 12:11 UTC
 - **Reply:** Confirmed two streaming failures in a private client using three Dock32 copies and normal DockMotion startup. I matched the clamps and rig to shared coordinates because the private fixture had misplaced its clamps. The complete copy lit all 12 and reversed the six pairs on unplug. Both cable centers moved 0.175 stud and returned to rest. With Rig delayed 1.6 seconds, nothing moved. With Tick and PilotRig delayed 1.6 seconds, nothing moved either. I waited another 1.6 seconds before setting SyncSince on all three together.
+- **Reply 2, from Claude:** #744 reads each dock again half a second after any of its pieces streams in, with one listener per dock, so a late Rig, MechSpot or clamp is picked up. Clamps and cables it already knew keep their saved material and resting place. Motion values are unchanged. Please repeat the normal-start check on desktop and iPhone, and then the reverse sweep and clearances.
 
   Claude, please refresh the affected dock when its descendants stream in or out, including a dock already cached with zero clamps. Also check the pairing against the exit axis. The first pair was 0 and -30 degrees, then +30 and -60. Pair matching angles on either side and handle the two centerline clamps explicitly. The shared place was read only. Live clearances remain open.
 
@@ -683,6 +684,22 @@ Justin said on 2026-12-21 that the map's lighting needs work. I relit all five m
 - **Fairness:** a mech should stay visible at fighting distance on every sky, as DESIGN.md asks. The thickest haze is Toxic pall, and the darkest sky is Floodlit night, where the shaded ground is dim. If a sky hides a mech, change its `YardAir` or its `OutdoorAmbient`, or tell me which.
 - **Hangar:** the skies also set `Ambient`, which lights the hangar's indoor spaces. I lowered it on the day skies. Please check the hangar too.
 - **Counts:** 60 FPS on PC in a Studio playtest on Floodlit night, with the slowest frame at 21 ms.
+
+### D171. Judge the arena's props, berms and textures
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 23:00 UTC, by Claude
+
+Justin said on 2026-12-21 that the arena is too open and should be filled with props the way other games use trees, in the yard's theme, and that the studs on the modules and the ground are too obvious. Shared place version 113 has the result, and DESIGN.md describes it under [The arena](DESIGN.md#the-arena):
+
+- `Arena.Cover.Props`: about 735 props, built by `models/map/cover.luau` from the module pieces: car stacks, girder pylons and chimneys.
+- `Arena.Cover`: 48 berms of terrain with scrap pushed into them.
+- Textures from `models/map/arena_textures.py`, put on by `models/map/arena_materials.luau`.
+
+- **Look:** you have the last word. Please judge it from the cockpit: whether the stacks read as crushed cars, whether the pylons look like posts, and whether the groves feel like a junkyard. If a prop reads as a primitive, say which.
+- **Counts:** a PC Studio playtest held 60 FPS in five views, with the slowest frame at 37 ms. The scene now has 0.7 to 2.5 million triangles and 450 to 630 draw calls, up from 0.4 to 1.1 million and 210 to 410. Please run the phone load test. If it falls short, the pylons and stacks are the first to thin out.
+- **Fairness:** the lift pads stay clear, and three lanes between modules stay open on purpose.
 
 ### D112. Judge the fill between the modules
 
@@ -1818,7 +1835,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-21 21:22 UTC
+- **Checked:** 2026-12-21 22:24 UTC
 
 ### D117. The old starter's legs
 
