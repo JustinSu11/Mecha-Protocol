@@ -1473,8 +1473,8 @@ Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and lef
 | Contraband Crate | 39 | 99 | 299 |
 | Kingpin Crate | 59 | 149 | 449 |
 
-- **One crate is an impulse buy; the best part is a long chase.** A Kingpin Crate costs about 75 cents, while a Forbidden part costs about 9,500 Robux on average and never more than about 13,500, because of the guarantee. A God part costs about 1,100.
-- **The references, read on 2026-12-21:** Murder Mystery 2 sells a key for 100 Robux and a Knife Box gives a Godly 0.2% of the time ([odds](https://rblxguide.com/games/murder-mystery-2/crates/knife-box-2)), so a Godly costs 31,000 to 50,000 Robux. RIVALS sells a case for 249 Robux with each Legendary at about 3% ([odds](https://www.u7buy.com/blog/roblox-rivals-skin-cases-guide/)), so a chosen Legendary costs about 8,500. Genshin Impact's guaranteed pull keeps bad luck from making players quit ([pity](https://library.keqingmains.com/evidence/general-mechanics/gacha)).
+- **One crate is an impulse buy; the best part is a long chase.** A Kingpin Crate costs about 75 cents, while a Forbidden part costs about 9,500 Robux on average in bundles of 10 and about 12,500 one crate at a time. The guarantee caps it at 13,470 in bundles of 10 and 17,700 one at a time. A God part costs about 1,100 in bundles of 10. These are for any Forbidden or God part of the chosen type, not one specific part.
+- **The references, read on 2026-12-21:** Murder Mystery 2 sells a key for 100 Robux and a Knife Box gives a Godly 0.2% of the time ([odds](https://rblxguide.com/games/murder-mystery-2/crates/knife-box-2)), so a Godly bought only with keys costs 31,000 to 50,000 Robux. The same box also opens for coins earned in play. RIVALS sells a case for 249 Robux with each Legendary at about 3% ([odds](https://www.u7buy.com/blog/roblox-rivals-skin-cases-guide/)), so a chosen Legendary costs about 8,500. Genshin Impact raises the odds after a long unlucky streak ([pity](https://library.keqingmains.com/evidence/general-mechanics/gacha)). That such a guarantee keeps players from quitting is Claude's assumption.
 - **Bundles are 15 to 24% cheaper for each crate,** as Toilet Tower Defense sells 149 / 379 / 1,129 and Blade Ball 10 spins for 300.
 - Contraband is the worse way to chase the top grades (a Forbidden part costs about 30,000 Robux), so players who chase them move up to Kingpin.
 - The four free crates keep their odds. Buying them with Robux only skips the grind, so they stay cheaper than either paid crate.
@@ -1507,7 +1507,7 @@ Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and lef
 
 **A part that would cost more than 799 Robux is never sold on its own.** Justin said so on 2026-12-19, about a Forbidden part at about 3,000 Robux: "If thats the case than it should only be available from crates". How Claude applies it, at a suggested 149 Robux for a Kingpin Crate:
 
-- A Forbidden part costs about 9,500 Robux from Kingpin Crates and a God part about 1,100, so both grades only come from crates. If Kingpin prices or odds change so that a God part costs under 799, this needs another look.
+- A Forbidden part costs about 9,500 Robux from Kingpin Crates in bundles of 10 and a God part about 1,100, so both grades only come from crates. If Kingpin prices or odds change so that a God part costs under 799, this needs another look.
 - Fusing still reaches both, because it isn't a sale.
 - The Black Market doesn't sell them either, not even at a discount.
 

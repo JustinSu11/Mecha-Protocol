@@ -36,8 +36,8 @@ Below that, say exactly what you need, where it goes and how you will know it wo
 - **Owner:** Justin
 - **Status:** blocked
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-21 20:50 UTC
-- **Reply:** Waiting for Justin to confirm the prices. They said yes to saving purchases, and prices are in Robux directly, without a premium currency. On 2026-12-21 Justin asked for the Doomsday, Contraband and Kingpin Crates to be bought with Robux, so the Doomsday Crate needs products too. Claude asked him to approve crate prices for bundles of 1, 3 and 10.
+- **Updated:** 2026-12-21 21:20 UTC
+- **Reply:** Crate prices are set, see [Crate prices in Robux](DESIGN.md#crate-prices-in-robux). Justin left the numbers to Claude's research. Creating the crate, server boost and clan products waits for Justin to give access. The [Studio MCP server](https://create.roblox.com/docs/studio/mcp-open-cloud) can create them without an API key once he turns on its Money & monetization permission. The prices of parts, season items and small items are still open.
 
 The game now remembers the last 100 purchases it handed out to a player. `src/shared/Products.luau` maps product IDs to what they give, and it is empty until the products exist.
 
