@@ -333,6 +333,7 @@ A lesson has a heading with the next free number and these lines:
 - **Do:** Put a live 3D model in the button for emotes, parts, crates and mechs. Keep flat icons for actions without a shape, such as Block.
 - **From:** Justin, 2026-12-21
 - **Check:** by eye: the frame next to its references
+- **Repeats:** 0
 
 ### L36. Grimdark is a style, not a dim room
 

@@ -1,6 +1,6 @@
 # The hangar ring
 
-Justin asked on 2026-12-21 to "fix up the hangar". This page says what changed in the shared place, the references behind it, and what is next. Danny's agent judges the look ([D124](../HANDOFF.md#d124-judge-the-hangar-and-pick-its-grimdark-direction)).
+Justin asked on 2026-12-21 to "fix up the hangar". This page says what changed in the shared place, the references behind it, and what is next. Danny's agent judges the look ([D156](../HANDOFF.md#d156-judge-the-hangars-light-and-new-textures)).
 
 ## What changed in the shared place
 
@@ -16,9 +16,9 @@ Playtested on versions 79, 90 and 92: the pilot spawns at the rig, the mech load
 
 ![Hangar on version 79](hangar-v79.jpg)
 
-## Where it still falls short
+## Where version 79 fell short
 
-Claude's reading of the shots above, to be judged in D124:
+Claude's reading of the shots above:
 
 1. **Clean and blue, not grimdark.** Teal metal, white neon strips and orange trim read as tidy sci-fi. Justin's direction is the weight of Warhammer and the exposed machinery of Armored Core, never smooth.
 2. **Empty.** No tools, cables, scrap or signs of work around the docks.
@@ -45,6 +45,14 @@ Justin said on 2026-12-21 that the hangar's lighting needs work too, and that th
 - **Fix the graphics level before measuring.** Studio picks one by itself, and the same view then reads differently: at a low level the lamps reach farther and the sun shines through the roof. That is why the sun goes out indoors.
 - The build stage hangs 4,000 studs above the map and still has the light of the sky.
 - Several wall pieces have cut corners, and the sky shows through where two of them meet. light.luau puts a plain plate behind those spots: above each practice arena's exit and above the test track's gate.
+
+## Props still to build
+
+Danny's agent picked these on 2026-12-21:
+
+- a waist-high tool chest beside the rig, a hose reel with its cable in a service socket, and opposite them a scuffed spare ankle on a low pallet. The service side alternates between bays
+- stepped steel brackets for the crane rails, a visible hoist drum with paired cables, and one hanging socket
+- bay numbers twice as high, one on each outer upright
 
 ## Textures
 
