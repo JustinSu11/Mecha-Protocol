@@ -473,7 +473,7 @@ Every part has a Power value. A mech's Power is the total of its parts and shows
 
 **Players need to own every copy they use.** A mech with ten swords needs ten swords, however the player got them. The same copy can be used in several saved builds, because a player pilots only one mech at a time.
 
-**Scrap Frames are free and unlimited** (Justin chose this on 2026-12-21), so a new player can shape a body right away. Every other frame is still an owned copy. **The Scrap Cube**, one cell big, is free and unlimited too, like Robocraft's health cubes ([Chassis](https://robocraft.fandom.com/wiki/Chassis), Robocraft wiki). It comes in Junk grade only, never drops and is never a level reward. Its numbers are an eighth of a Scrap Frame's, since it is an eighth of its size: 5 Power, 32 health and 2 weight. The cube being free and its numbers are Claude's reading of Justin's choice. Shaped cubes, such as corners, inner corners and pyramids, come next.
+**Scrap Frames are free and unlimited** (Justin chose this on 2026-12-21), so a new player can shape a body right away. Every other frame is still an owned copy. **The Scrap Cube**, one cell big, is free and unlimited too, like Robocraft's health cubes ([Chassis](https://robocraft.fandom.com/wiki/Chassis), Robocraft wiki). It comes in Junk grade only, never drops and is never a level reward. Its numbers are an eighth of a Scrap Frame's, since it is an eighth of its size: 5 Power, 32 health and 2 weight. The cube being free and its numbers are Claude's reading of Justin's choice. **Shaped cubes** come with it, as Justin chose on 2026-12-21, like Robocraft's corners, inners and pyramids: the Scrap Slope, Scrap Corner, Scrap Inner Corner and Scrap Pyramid. They are free and unlimited, Junk grade only, and cost the same as a Scrap Cube (Claude's choice). As in Robocraft, only their square sides hold other parts: a slope its back and bottom, an inner corner also its right, a corner and a pyramid only their bottom. The scroll wheel turns them like any part. Each still takes hits as a whole cell (Claude's choice). Until their models come, the game shows them with Roblox's wedge shapes.
 
 **The grid** (how it works is Claude's choice):
 
@@ -1160,6 +1160,10 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 | CPUs | Light | 40% lighter | 25% less health | Open cage around the core | Secondhand Brain (Salvage), Overlord Core (Warlord), Last Thought (Extinction) |
 | CPUs | Overclocked | **Overclock:** all weapons reload 5% faster | 25% less health | Cooling fins and pipes | Backseat Driver (Street), Mastermind (Siege), Doom Engine (Cataclysm) |
 | Cubes | Cube | Nothing special | Nothing | Small plain block | Scrap Cube (Junk) |
+| Slopes | Slope | Nothing special | Nothing | A cube cut on the slant from its back to its front | Scrap Slope (Junk) |
+| Corners | Corner | Nothing special | Nothing | A cube cut down to one tall edge at its back right | Scrap Corner (Junk) |
+| Inner corners | Inner corner | Nothing special | Nothing | A slope that also rises to its right | Scrap Inner Corner (Junk) |
+| Pyramids | Pyramid | Nothing special | Nothing | Rises from every side to a point | Scrap Pyramid (Junk) |
 | Frames | Frame | Nothing special | Nothing | Plain machine block | Scrap Frame (Junk), Steel Core (Military), Null Frame (Forbidden) |
 | Frames | Heavy | 30% more health | 40% heavier | Solid plates on every side | Barricade Frame (Riot), Colossus Core (Colossus), Fossil Frame (Extinction) |
 | Frames | Light | 35% lighter | 25% less health | Open truss | Roll Cage (Street), Iron Throne (Warlord), Halo Frame (God) |

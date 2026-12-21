@@ -28,8 +28,8 @@ for id, part in Parts.list do
 end
 -- The Junk-Grade parts: the 20 MVP ones in the design doc, the shield, the three newer kinds of legs, and the
 -- railgun, scattergun, splash launcher, mortar, flak, missile and seeker, the repair beam, the two ability
--- parts, the drone, and the free Scrap Cube chassis block.
-for kind, count in { Cpu = 1, Structure = 5, Movement = 8, Joint = 2, Arm = 2, Weapon = 12, Utility = 6 } do
+-- parts, the drone, and the free Scrap Cube with its four shapes.
+for kind, count in { Cpu = 1, Structure = 9, Movement = 8, Joint = 2, Arm = 2, Weapon = 12, Utility = 6 } do
 	assert(kinds[kind] == count, `Expected {count} {kind} parts, got {kinds[kind]}`)
 end
 

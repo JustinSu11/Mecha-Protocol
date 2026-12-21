@@ -246,10 +246,10 @@ local function blocked(
 			return "Another part is in the way"
 		end
 		local below = taken[MechLayout.cellKey({ x = c.x - out.x, y = c.y - out.y, z = c.z - out.z })]
-		held = held or (below ~= nil and MechLayout.holds(build[below].id))
+		held = held or (below ~= nil and MechLayout.holdsToward(build, below, out))
 	end
 	if not held then
-		return "Nothing holds it there. Put it on a frame or the CPU"
+		return "Nothing holds it there. Put it on a square side of a cube, a frame or the CPU"
 	end
 	local bigger, biggerSpots = table.clone(build), table.clone(spots)
 	table.insert(bigger, { id = id })
