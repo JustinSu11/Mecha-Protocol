@@ -15,6 +15,7 @@ local Parts = require(ReplicatedStorage.Shared.Parts)
 local Passives = require(ReplicatedStorage.Shared.Passives)
 local Reload = require(ReplicatedStorage.Shared.Reload)
 local Splash = require(ReplicatedStorage.Shared.Splash)
+local WeaponPick = require(ReplicatedStorage.Shared.WeaponPick)
 local MechHealth = require(script.Parent.MechHealth)
 local Practice = require(script.Parent.Practice)
 
@@ -340,10 +341,12 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 	local clock = workspace:GetServerTimeNow()
 	local energy = Energy.of(mech, clock)
 	local spent = false
+	-- Only the picked kind of weapon fires, as in Robocraft.
+	local firing = WeaponPick.firing(WeaponPick.kinds(WeaponPick.ids(mech)), mech:GetAttribute("Weapon"))
 	for _, block in mech:GetChildren() do
 		local part = Parts.list[block.Name]
 		local gun = part and part.gun
-		if not gun or not block:IsA("BasePart") or now < readyAt(block) then
+		if not gun or not block:IsA("BasePart") or now < readyAt(block) or Parts.jobs[block.Name] ~= firing then
 			continue
 		end
 		local muzzle = Barrel.muzzle(mech, block, target)

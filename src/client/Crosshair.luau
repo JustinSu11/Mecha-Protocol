@@ -8,6 +8,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Barrel = require(Shared:WaitForChild("Barrel"))
 local Energy = require(Shared:WaitForChild("Energy"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local WeaponPick = require(Shared:WaitForChild("WeaponPick"))
 local ScreenFit = require(Shared:WaitForChild("ScreenFit"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
@@ -63,12 +64,18 @@ local function meter(parent: Instance): Meter
 	return { frame = frame, fill = fill }
 end
 
--- What the cheapest shot of the mech's guns costs, or nothing when it has no gun left.
+-- The kind of weapon that fires now. Only that kind counts for the mark and the energy.
+local function firingKind(mech: Model): string?
+	return WeaponPick.firing(WeaponPick.kinds(WeaponPick.ids(mech)), mech:GetAttribute("Weapon"))
+end
+
+-- What the cheapest shot of the mech's firing guns costs, or nothing when it has no gun left.
 local function cheapest(mech: Model): number?
 	local least: number? = nil
+	local kind = firingKind(mech)
 	for _, block in mech:GetChildren() do
 		local part = Parts.list[block.Name]
-		if part and part.gun and block:IsA("BasePart") then
+		if part and part.gun and block:IsA("BasePart") and Parts.jobs[block.Name] == kind then
 			local cost = Energy.cost(part.gun)
 			least = if least then math.min(least, cost) else cost
 		end
@@ -76,13 +83,14 @@ local function cheapest(mech: Model): number?
 	return least
 end
 
--- Whether the mech has a gun or fist left, and whether any of them can reach the target.
+-- Whether the mech has a gun or fist of the picked kind left, and whether any of them can reach the target.
 local function check(mech: Model, target: Vector3): (boolean, boolean)
 	local armed = false
+	local kind = firingKind(mech)
 	for _, block in mech:GetChildren() do
 		local part = Parts.list[block.Name]
 		local gun = part and part.gun
-		if gun and block:IsA("BasePart") then
+		if gun and block:IsA("BasePart") and Parts.jobs[block.Name] == kind then
 			armed = true
 			local near = not gun.punch or (target - block.Position).Magnitude <= gun.range
 			if near and Barrel.muzzle(mech, block, target) then
