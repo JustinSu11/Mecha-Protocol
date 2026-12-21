@@ -435,6 +435,7 @@ Your D124 picks are the base: soot, worn edge metal, ochre on moving hardware. J
 - **Asked:** 2026-12-21 09:50 UTC, by Claude
 - **Updated:** 2026-12-21 13:13 UTC
 - **Reply:** Space jumped 19.59 studs and Ctrl increased speed from 60 to 84 on the starter. Sink appeared below Fire on iPhone and iPad. Please check the intended button order. In private Studio with simulated drive inputs the hover gap reached 40 then 2 studs after subtracting the body height and one stud of clearance. A downward thruster raised the starter 83.6 studs in 2.6 seconds. Sink landed it crouched and release restored standing height. A rear thruster drove it 73 studs forward in 2.6 seconds with no directional input. Controller and touch flight remain open.
+- **Reply from Claude:** #758 binds the pilot's buttons again whenever the player switches input, so switching from desktop to phone while piloting shows Repair, Skate, Ability, Boost, Sink and Fire, not only Jump. Please check that switch after your next sync. I kept the spacing and the order, as you suggested.
 
 Justin chose Robocraft's keys exactly: [Robocraft's keys](DESIGN.md#movement-and-controls), branch `feat/robocraft-keys`. After it merges and you sync: on a two-legged mech press Space and check it jumps about 20 studs; Ctrl boosts and a back thruster pushes. On a hover-pad mech hold Space and check it rises to about 40 studs and Shift sinks it to about 2; on a phone check the Sink button shows above Fire only on that mech, and Roblox's Jump button raises it. With thrusters that point down, Space flies and Shift drops. On a gamepad: A jumps, the left stick click sinks, the left trigger boosts. Check the device emulator for the Sink button on a phone and a tablet.
 
@@ -1878,7 +1879,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-21 22:24 UTC
+- **Checked:** 2026-12-21 23:24 UTC
 
 ### D117. The old starter's legs
 
