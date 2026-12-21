@@ -1,9 +1,9 @@
 """Builds the crates and their review pictures: blender --background --factory-startup --python models/kit/case.py -- <out folder> [check]
 
 Every crate is a script in models/parts with a body and a lid that moves when it opens. This writes for each one
-<out>/parts/<Name>.glb, with its origin at the bottom middle, and <out>/parts/<Name>Lid.glb, with its origin at its hinge.
-Without `check` it also renders all crates closed and open in one camera, and each crate alone on a clear background, which
-is the picture of it that the shop and the rewards show. models/kit/case_sheet.py puts those on one review sheet.
+<out>/crates/<Name>.glb, with its origin at the bottom middle, and <out>/crates/<Name>Lid.glb, with its origin at its hinge.
+Without `check` it also renders all crates closed and open in one camera, each crate alone on a clear background, which is
+the picture of it that the shop and the rewards show, and each crate open from its side, to see that the lid clears.
 """
 
 import importlib
@@ -71,7 +71,7 @@ def export(objects, path, shift):
 def main():
     args = sys.argv[sys.argv.index("--") + 1 :]
     out = os.path.abspath(args[0])
-    os.makedirs(os.path.join(out, "parts"), exist_ok=True)
+    os.makedirs(os.path.join(out, "crates"), exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     built = []
     for n, name in enumerate(CRATES):
@@ -88,9 +88,9 @@ def main():
             if low[i] < -module.SIZE[i] / 2 - 0.01 or high[i] > module.SIZE[i] / 2 + 0.01:
                 print("CASE FAIL:", name, "leaves its block on axis", "XYZ"[i])
         bottom = (0, 0, -module.SIZE[2] / 2)
-        export(body, os.path.join(out, "parts", f"{name}.glb"), bottom)
+        export(body, os.path.join(out, "crates", f"{name}.glb"), bottom)
         hinge = module.OPEN[1] if module.OPEN[0] == "turn" else bottom
-        export(lid, os.path.join(out, "parts", f"{name}Lid.glb"), hinge)
+        export(lid, os.path.join(out, "crates", f"{name}Lid.glb"), hinge)
         built.append((name, module, body, lid, n))
     if "check" in args:
         return
@@ -124,6 +124,16 @@ def main():
             o.matrix_world = Matrix.Translation(((n - 2.5) * SPACING, 0, 0)) @ opened(module)
     scene.render.filepath = os.path.join(out, "crates-open.png")
     bpy.ops.render.render(write_still=True)
+    # Each one open from its right side, alone.
+    for name, module, body, lid, n in built:
+        for other in built:
+            for o in other[2] + other[3]:
+                o.hide_render = other[0] != name
+        look_from(cam, (1, 0, 0.12), Vector(module.SIZE) * 1.9)
+        cam.location += Matrix.Translation(((n - 2.5) * SPACING, 0, 0)).translation
+        scene.render.resolution_x, scene.render.resolution_y = 720, 480
+        scene.render.filepath = os.path.join(out, f"{name}-open-side.png")
+        bpy.ops.render.render(write_still=True)
 
 
 if __name__ == "__main__":
