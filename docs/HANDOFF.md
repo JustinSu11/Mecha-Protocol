@@ -67,6 +67,21 @@ Justin asked on 2026-12-21 to redo the modules "because they have obvious studs"
 - The bank wedges still turn into terrain, and glowing parts and markers stay as they were. Duo and Trio kits (`ServerStorage.LevelKits`) are not swapped yet.
 - **Syncing (your D85):** PR 609 is out of draft and merges into `dev` once CI passes. The shared place already runs its scripts, so sync `dev` as usual after it merges. Syncing an older `dev` would put back the flat-ground scripts and break the terrain arena.
 
+### D85. Sync the tester kit, so testers start with everything
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 03:58 UTC, by Claude
+
+Justin asked on 2026-12-21 how he and Danny get everything when they test, because a Studio playtest only had the starter mech. Now every player in a Studio playtest gets a temporary save with 40 of every part, 50 of every crate, every palette and finish, the last level and 10 million Scrap, and goes straight to the hangar. Their real save is neither read nor written. See [Parts and progression](DESIGN.md#parts-and-progression). It is in `src/shared/TesterKit.luau` and `src/server/PlayerData.luau`.
+
+Please include it in your next D33 sync of the shared place, then start a test and check that:
+
+- the output shows the line that starts with `Studio tester kit`
+- the inventory lists every part, the crate screen shows 50 of each crate, and opening ten at once works
+- the builder shows the shop palettes and all seven finishes
+- with the Workspace attribute `TesterKit` set to false, a test starts with the starter mech and the first fight again
+
 ### D84. Pick between your models and ours where both exist
 
 - **Owner:** Danny's agent
