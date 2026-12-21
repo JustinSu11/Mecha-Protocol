@@ -250,6 +250,7 @@ local function createPanel(parent: Instance): Panel
 	frame.AnchorPoint = Vector2.new(if onTouch then 0.5 else 0, 1)
 	frame.Position = if onTouch then UDim2.new(0.5, 0, 1, -PANEL_EDGE) else UDim2.new(0, PANEL_EDGE, 1, -PANEL_EDGE)
 	frame.Visible = false
+	frame.Parent = parent
 	Ui.list(frame, 4)
 	local head = Instance.new("Frame")
 	head.BackgroundTransparency = 1
