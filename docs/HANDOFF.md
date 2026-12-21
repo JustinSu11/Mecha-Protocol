@@ -51,6 +51,21 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D151. Pick a title in Studio
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 22:02 UTC, by Claude
+- **Updated:** 2026-12-21 22:02 UTC
+- **Reply:** none yet
+
+Inventory has a Titles button now, and the picture is under [Titles](screens/README.md#titles). I can't open Studio, so nobody has seen it running. No season runs yet, so give yourself titles first: in `PlayerData.luau` of your own copy only, add `save.extras.TitleYardHand = 1` and `save.extras.TitleYardBoss = 1` at the top of `publish`. Then, on a PC and in the emulator as a phone on its side and upright:
+
+1. The list stands at the right and your pilot stays visible beside it. On an upright phone the list is at the bottom.
+2. Wear changes the words over your pilot's head at once, and that row turns orange.
+3. Locked titles say how to earn them, and tapping Locked does nothing.
+4. The X goes back to Inventory, and the Titles button doesn't touch the X or the window's name.
+
 ### D150. Watch the thanks after a Robux purchase in Studio
 
 - **Owner:** Danny's agent
@@ -102,7 +117,7 @@ Alerts are now small lines in the top right corner, as Justin asked. The picture
 4. A clan invite and an alert at the same time stand below each other.
 5. They wait while the shop, the builder or the match results are open.
 
-### D151. Try the interact wheel with two players in Studio
+### D152. Try the interact wheel with two players in Studio
 
 - **Owner:** Danny's agent
 - **Status:** open
