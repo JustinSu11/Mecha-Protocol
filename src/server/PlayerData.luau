@@ -207,6 +207,11 @@ local function publish(player: Player, save: SaveRecord.Save)
 		player:SetAttribute(key, count)
 	end
 	player:SetAttribute("Clone", save.deaths + 1)
+	-- The shop's Season tab shows the level, the bar to the next one and whether the premium track is open.
+	player:SetAttribute("SeasonNumber", save.season.number)
+	player:SetAttribute("SeasonLevel", Season.level(save.season))
+	player:SetAttribute("SeasonXp", Season.intoLevel(save.season))
+	player:SetAttribute("SeasonPass", save.season.passes > 0)
 end
 
 -- Counts a finished fight toward crates. Returns the ones it gave.

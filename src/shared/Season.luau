@@ -73,6 +73,14 @@ function Season.level(state: State): number
 	return math.min(Season.LEVELS, state.xp // Season.XP_PER_LEVEL + state.skips)
 end
 
+-- How far into their current level the player is, in XP, out of XP_PER_LEVEL. Full at the last level.
+function Season.intoLevel(state: State): number
+	if Season.level(state) >= Season.LEVELS then
+		return Season.XP_PER_LEVEL
+	end
+	return state.xp % Season.XP_PER_LEVEL
+end
+
 -- Starts the season of `day` if the player was last here in another one. Bought levels that didn't fit and passes that
 -- weren't used carry over, because the player paid for them.
 function Season.refresh(state: State, day: number)
