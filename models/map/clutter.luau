@@ -2,7 +2,7 @@
 -- Puts signs of work around every hangar dock, so it reads as a busy prison yard and not an empty showroom: fuel
 -- drums, stacked scrap, cable runs and crates on both sides of the turntable, and welding sparks under the crane hook.
 -- After the Shatterdome in Pacific Rim, whose bays were dirtied because the first version was "too clean"
--- (docs/maps/hangar.md). Which props and where are Claude's choices, for Danny's agent to judge (D123).
+-- (docs/maps/hangar.md). Which props and where are Claude's choices, for Danny's agent to judge (D124).
 --
 -- Run it in Studio after dress.luau: `require(clutter)(workspace.SoloYard.HangarRing.Docks)`. Everything goes in a
 -- `Clutter` model in each dock, so running it again replaces it. A prop that would overlap anything is left out.
