@@ -65,7 +65,7 @@ def lid():
     p = Part("KingpinCrateLid", SIZE, seed=62)
     cap(p, "Primary", [(-0.25, RIM), (0.95, RIM), (2.0, eight(4.6, 3.0, 1.2)), (2.7, eight(3.4, 1.9, 0.8))], 0.75, 1.0)
     # The crown: a heavy band around the lid, with points that lean out.
-    p.band("Accent", flat(), RIM, -0.42, 0.5, -0.2, 0.42)
+    p.band("Accent", flat(), RIM, -0.42, 0.82, -0.27, 0.49)
     p.band("Secondary", flat(), RIM, -0.24, 0.5, 0.2, 0.75)
     p.band("Accent", flat(), RIM, -0.46, 0.5, 0.9, 0.36)
 
