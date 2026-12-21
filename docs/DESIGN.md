@@ -228,7 +228,8 @@ The HUD is one plate at the top. The first line is the heading, with what is hap
 | Piece | Look |
 | --- | --- |
 | Windows | Slate blue panels, 88% solid, with thin lighter lines and almost square corners. The name is orange, over a thin orange line |
-| Buying | Green, and nothing else is green except bars and texts that mean "good", so the buy button always stands out |
+| Buying | A thick, glossy green plate with the price as its biggest text. It grows under the pointer and drops onto its edge when pressed. Without enough Scrap it is grey with a red price. Nothing else is green except bars and texts that mean "good" |
+| Offers, such as crates for Robux | The whole card is the button: a big picture of what you get, a name, and the price on a green foot. A red star says what a bundle really saves, and the one that saves most says BEST. Justin approved [both](screens/shop-robocraft/buy-buttons.jpg) on 2026-12-21. The slant of the plate and the sun rays behind the picture wait for uploaded images |
 | The main action that costs nothing | Orange with black text, such as Save, Fuse, Claim and Collect |
 | Leaving, sales and what you can't afford | Red |
 | Picked tabs, chips and rows | Orange |

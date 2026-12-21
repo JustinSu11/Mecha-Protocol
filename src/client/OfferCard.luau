@@ -1,0 +1,226 @@
+--!strict
+-- An offer: the whole card is the buy button, with a big picture, a name and a price at its foot. Justin approved it on
+-- 2026-12-21, after the shops of Brawl Stars, Blade Ball and Pet Simulator 99. The design has sun rays behind the
+-- picture. Those need an image, so a light glow stands in for them.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local BuyText = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("BuyText"))
+local BuyButton = require(script.Parent:WaitForChild("BuyButton"))
+local Ui = require(script.Parent:WaitForChild("Ui"))
+
+local OfferCard = {}
+
+export type Tint = "Steel" | "Blue" | "Gold" | "Teal" | "Red"
+export type Offer = {
+	button: TextButton,
+	-- PartPreview fills it.
+	view: ViewportFrame,
+	name: TextLabel,
+	paint: (tint: Tint) -> (),
+	setPrice: (price: string, currency: BuyText.Currency) -> (),
+	-- The red star, such as "SAVE" and "24%". Nothing hides it. Only true numbers go on it.
+	setSticker: (small: string?, big: string?) -> (),
+	-- The one best offer on a screen: a red ribbon on top, and the picture bobs.
+	setBest: (isBest: boolean) -> (),
+}
+
+local TINTS: { [Tint]: { top: Color3, bottom: Color3, lip: Color3 } } = {
+	Steel = { top = Color3.fromHex("#7d8ea6"), bottom = Color3.fromHex("#3c4858"), lip = Color3.fromHex("#232b36") },
+	Blue = { top = Color3.fromHex("#35b4ff"), bottom = Color3.fromHex("#1256c9"), lip = Color3.fromHex("#0a2f78") },
+	Gold = { top = Color3.fromHex("#ffd84a"), bottom = Color3.fromHex("#f07a10"), lip = Color3.fromHex("#8a3d02") },
+	Teal = { top = Color3.fromHex("#36e6cf"), bottom = Color3.fromHex("#0b7c86"), lip = Color3.fromHex("#064148") },
+	Red = { top = Color3.fromHex("#ff6a4d"), bottom = Color3.fromHex("#b3161f"), lip = Color3.fromHex("#5d0709") },
+}
+local INK = Color3.fromHex("#07090c")
+local STICKER, STICKER_EDGE = Color3.fromHex("#ff2f3a"), Color3.fromHex("#5d0709")
+local LIP, CORNER, RIM = 8, 10, 3
+-- The price at the foot takes this much of the card's height.
+local FOOT = 0.235
+local HOVER, HOVER_TIME = 1.03, 0.09
+-- The best offer's picture moves this far up and down, as a share of the card, in this many seconds.
+local BOB, BOB_TIME = 0.025, 1.3
+-- The star is this wide, as a share of the card's width.
+local STAR = 0.36
+
+local function box(parent: Instance, name: string): Frame
+	local frame = Instance.new("Frame")
+	frame.Name = name
+	frame.BorderSizePixel = 0
+	frame.Parent = parent
+	return frame
+end
+
+function OfferCard.create(parent: Instance, order: number): Offer
+	local button = Instance.new("TextButton")
+	button.BackgroundTransparency = 1
+	button.Text = ""
+	button.LayoutOrder = order
+	local plate = box(button, "Offer")
+	plate.AnchorPoint = Vector2.new(0.5, 0.5)
+	plate.Position = UDim2.fromScale(0.5, 0.5)
+	plate.Size = UDim2.fromScale(1, 1)
+	plate.BackgroundTransparency = 1
+	local grow = Instance.new("UIScale")
+	grow.Parent = plate
+	local lip = box(plate, "Edge")
+	lip.Position = UDim2.fromOffset(0, LIP)
+	lip.Size = UDim2.new(1, 0, 1, -LIP)
+	BuyButton.corner(lip, CORNER)
+	Ui.stroke(lip, INK, RIM)
+	local face = box(plate, "Face")
+	face.Size = UDim2.new(1, 0, 1, -LIP)
+	BuyButton.corner(face, CORNER)
+	Ui.stroke(face, INK, RIM)
+	local gradient = BuyButton.gloss(face, ColorSequence.new(Color3.new(1, 1, 1)))
+	local glow = box(face, "Glow")
+	glow.AnchorPoint = Vector2.new(0.5, 0.5)
+	glow.Position = UDim2.fromScale(0.5, 0.45)
+	glow.Size = UDim2.fromScale(0.86, 0.52)
+	glow.BackgroundColor3 = Color3.new(1, 1, 1)
+	glow.BackgroundTransparency = 0.78
+	BuyButton.corner(glow, 999)
+	local line = box(face, "Line")
+	line.Position = UDim2.fromOffset(2, 2)
+	line.Size = UDim2.new(1, -4, 1, -4)
+	line.BackgroundTransparency = 1
+	BuyButton.corner(line, CORNER - 2)
+	Ui.stroke(line, Color3.new(1, 1, 1), 2).Transparency = 0.62
+
+	local view = Instance.new("ViewportFrame")
+	view.BackgroundTransparency = 1
+	view.AnchorPoint = Vector2.new(0.5, 0)
+	view.Position = UDim2.fromScale(0.5, 0.17)
+	view.Size = UDim2.new(1, -4, 1 - FOOT - 0.17, 0)
+	view.Ambient = Color3.fromHex("#c8d2dc")
+	view.LightColor = Color3.new(1, 1, 1)
+	view.Parent = face
+	local name = BuyButton.letters(face, 20, INK)
+	name.FontFace = Font.new(Font.fromEnum(Enum.Font.Oswald).Family, Enum.FontWeight.Bold)
+	name.Position = UDim2.fromScale(0, 0.04)
+	name.Size = UDim2.fromScale(1, 0.15)
+
+	local foot = box(face, "Foot")
+	foot.AnchorPoint = Vector2.new(0, 1)
+	foot.Position = UDim2.fromScale(0, 1)
+	foot.Size = UDim2.fromScale(1, FOOT)
+	BuyButton.gloss(foot, BuyButton.GLOSS)
+	BuyButton.corner(foot, CORNER)
+	Ui.stroke(foot, BuyButton.RIM, 2)
+	local price = BuyButton.letters(foot, 24, BuyButton.RIM)
+	price.Size = UDim2.fromScale(1, 1)
+
+	-- Three squares turned against each other make a star with twelve points.
+	local star = box(plate, "Star")
+	star.AnchorPoint = Vector2.new(0.5, 0.5)
+	star.Position = UDim2.fromScale(0.9, 0.33)
+	star.Size = UDim2.fromScale(STAR, STAR)
+	star.SizeConstraint = Enum.SizeConstraint.RelativeXX
+	star.BackgroundTransparency = 1
+	star.Visible = false
+	for _, layer in { { share = 0.82, color = STICKER_EDGE }, { share = 0.72, color = STICKER } } do
+		for turn = 0, 60, 30 do
+			local square = box(star, "Point")
+			square.AnchorPoint = Vector2.new(0.5, 0.5)
+			square.Position = UDim2.fromScale(0.5, 0.5)
+			square.Size = UDim2.fromScale(layer.share, layer.share)
+			square.Rotation = turn + 9
+			square.BackgroundColor3 = layer.color
+		end
+	end
+	local said = BuyButton.letters(star, 14, STICKER_EDGE)
+	said.Size = UDim2.fromScale(1, 1)
+	said.Rotation = 9
+
+	local ribbon = box(plate, "Ribbon")
+	ribbon.Position = UDim2.new(0, -6, -0.05, 0)
+	ribbon.Size = UDim2.new(1, 12, 0.1, 0)
+	BuyButton.gloss(ribbon, ColorSequence.new(Color3.fromHex("#ff5a4d"), Color3.fromHex("#d11f26")))
+	BuyButton.corner(ribbon, 4)
+	Ui.stroke(ribbon, Color3.fromHex("#3d0508"), 2)
+	ribbon.Visible = false
+	local best = BuyButton.letters(ribbon, 14, Color3.fromHex("#3d0508"))
+	best.Size = UDim2.fromScale(1, 1)
+	best.Text = "BEST"
+
+	-- Every text grows with the card.
+	local cost, currency: BuyText.Currency = "", "Robux"
+	local small, big: string? = nil, nil
+	local function fit()
+		local size = button.AbsoluteSize
+		name.TextSize = math.max(math.floor(math.min(size.X * 0.15, size.Y * 0.12)), 12)
+		price.TextSize = math.max(math.floor(math.min(size.Y * FOOT * 0.62, size.X * 0.2)), 14)
+		price.Text = BuyButton.price(cost, currency, price.TextSize)
+		best.TextSize = math.max(math.floor(size.Y * 0.06), 11)
+		local wide = size.X * STAR
+		said.Text = `<font size="{math.max(math.floor(wide * 0.18), 9)}">{small or ""}</font>\n`
+			.. `<font size="{math.max(math.floor(wide * 0.28), 12)}">{big or ""}</font>`
+	end
+	button:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	name:GetPropertyChangedSignal("Text"):Connect(fit)
+
+	local function drop(isDown: boolean)
+		face.Position = UDim2.fromOffset(0, if isDown then LIP else 0)
+	end
+	local function hover(isOver: boolean)
+		TweenService:Create(grow, TweenInfo.new(HOVER_TIME), { Scale = if isOver then HOVER else 1 }):Play()
+	end
+	button.MouseButton1Down:Connect(function()
+		drop(true)
+	end)
+	button.MouseButton1Up:Connect(function()
+		drop(false)
+	end)
+	button.MouseEnter:Connect(function()
+		hover(true)
+	end)
+	button.MouseLeave:Connect(function()
+		drop(false)
+		hover(false)
+	end)
+	button.SelectionGained:Connect(function()
+		hover(true)
+	end)
+	button.SelectionLost:Connect(function()
+		hover(false)
+	end)
+	button.Parent = parent
+
+	local bobbing: Tween? = nil
+	return {
+		button = button,
+		view = view,
+		name = name,
+		paint = function(tint: Tint)
+			local colors = TINTS[tint]
+			gradient.Color = ColorSequence.new(colors.top, colors.bottom)
+			lip.BackgroundColor3 = colors.lip
+		end,
+		setPrice = function(text: string, kind: BuyText.Currency)
+			cost, currency = text, kind
+			fit()
+		end,
+		setSticker = function(first: string?, second: string?)
+			small, big = first, second
+			star.Visible = second ~= nil
+			fit()
+		end,
+		setBest = function(isBest: boolean)
+			ribbon.Visible = isBest
+			if isBest and not bobbing then
+				local tween = TweenService:Create(
+					view,
+					TweenInfo.new(BOB_TIME, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+					{ Position = UDim2.fromScale(0.5, 0.17 - BOB) }
+				)
+				tween:Play()
+				bobbing = tween
+			elseif not isBest and bobbing then
+				bobbing:Cancel()
+				bobbing = nil
+				view.Position = UDim2.fromScale(0.5, 0.17)
+			end
+		end,
+	}
+end
+
+return OfferCard

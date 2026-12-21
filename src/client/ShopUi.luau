@@ -11,6 +11,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Grades = require(Shared:WaitForChild("Grades"))
 local GridFit = require(Shared:WaitForChild("GridFit"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local BuyButton = require(script.Parent:WaitForChild("BuyButton"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
 
@@ -197,6 +198,7 @@ function ShopUi.key(parent: Instance, text: string, height: number): TextLabel
 end
 
 function ShopUi.tint(button: TextButton, look: Look)
+	BuyButton.wear(button, if look == "Hot" then "Can" else nil)
 	local colors = LOOKS[look]
 	button.BackgroundColor3 = colors.color
 	button.TextColor3 = colors.text
@@ -210,10 +212,7 @@ end
 -- costs Robux and stays green.
 function ShopUi.tintBuy(button: TextButton, price: number?)
 	local short = price ~= nil and ShopUi.scrap() < price
-	ShopUi.tint(button, if short then "Off" else "Hot")
-	if short then
-		button.TextColor3 = ShopUi.colors.short
-	end
+	BuyButton.wear(button, if short then "Short" else "Can")
 end
 
 -- Takes a button's darker bottom edge off, so it shows one color of its own, such as a grade's.

@@ -117,6 +117,33 @@ end
 -- The shop and reward cards use the very same geometry as the opening scene.
 local Aura = require(script.Parent:WaitForChild("CrateAura"))
 local Cases = require(script.Parent:WaitForChild("CrateModels"))
+
+-- Shows `count` crates as a pile: one on two on three, and so on. A row that isn't full is the top one.
+function PartPreview.crates(view: ViewportFrame, id: string, count: number)
+	local shows = `{id} x{count}`
+	if view:GetAttribute("Shows") == shows then
+		return
+	end
+	local pile = Instance.new("Model")
+	local wide = 1
+	while wide * (wide + 1) / 2 < count do
+		wide += 1
+	end
+	local left, height = count, 0
+	for row = wide, 1, -1 do
+		local inRow = math.min(row, left)
+		for at = 1, inRow do
+			local crate = Cases.create(id)
+			local size = crate:GetExtentsSize()
+			crate:PivotTo(crate:GetPivot() + Vector3.new((at - (inRow + 1) / 2) * size.X * 1.04, height * size.Y, 0))
+			crate.Parent = pile
+		end
+		left -= inRow
+		height += 1
+	end
+	fill(view, shows, pile)
+end
+
 function PartPreview.crate(view: ViewportFrame, id: string)
 	if view:GetAttribute("Shows") == id then
 		return
