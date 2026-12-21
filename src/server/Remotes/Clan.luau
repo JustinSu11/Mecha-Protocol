@@ -8,13 +8,10 @@ local ClanHall = require(script.Parent.Parent.ClanHall)
 
 local Clan = {}
 
--- Seconds between two requests, and between two of the same kind.
-local SHORTEST_GAP = 0.5
-local WAIT: { [string]: number } = { found = 5, invite = 2, board = 5 }
 local TRY_AGAIN = "Clans can't be reached right now. Try again in a minute."
 local LONGEST_TEXT = 40
 
-local MANAGE: { [string]: "kick" | "officer" | "member" | "handover" } =
+local MANAGE: { [string]: Clans.Action } =
 	{ kick = "kick", officer = "officer", member = "member", handover = "handover" }
 
 local function isUserId(value: unknown): boolean
@@ -47,8 +44,8 @@ function Clan.start()
 		last[player] = times
 		if
 			busy[player]
-			or now - (times.any or 0) < SHORTEST_GAP
-			or now - (times[action] or 0) < (WAIT[action] or 0)
+			or now - (times.any or 0) < Clans.REQUEST_GAP
+			or now - (times[action] or 0) < (Clans.REQUEST_WAIT[action] or 0)
 		then
 			return false, "Please wait a moment"
 		end
@@ -59,13 +56,9 @@ function Clan.start()
 		local ok, failure = pcall(function()
 			if action == "info" then
 				local clan, pilots, score = ClanHall.roster(player)
-				answer = {
-					clan = clan,
-					pilots = pilots,
-					score = score,
-					invites = ClanHall.invitesOf(player),
-					max = Clans.MAX_MEMBERS,
-				}
+				local info: Clans.Info =
+					{ clan = clan, pilots = pilots, score = score, invites = ClanHall.invitesOf(player) }
+				answer = info
 			elseif action == "board" then
 				answer = ClanHall.board()
 			elseif action == "found" and isText(a) and isText(b) then

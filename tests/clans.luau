@@ -91,6 +91,16 @@ assert(Clans.weekScore(scoring, 7) == 180, "The clan keeps the points of a pilot
 assert(Clans.weekScore(scoring, 8) == 0 and Clans.scoreOf(scoring, 1, 8) == 0, "A new week starts from nothing")
 assert(Clans.addScore(scoring, 1, 20, 8) == nil and Clans.weekScore(scoring, 8) == 20, "Last week is not carried over")
 
+-- The buttons a pilot gets match what the rules let them do.
+local function offers(mine: any, theirs: any): string
+	return table.concat(Clans.actions(mine, theirs), " ")
+end
+assert(offers("Leader", "Member") == "officer handover kick", "The leader manages members")
+assert(offers("Leader", "Officer") == "member handover kick", "The leader manages officers")
+assert(offers("Officer", "Member") == "kick", "Officers only remove members")
+assert(offers("Officer", "Officer") == "" and offers("Officer", "Leader") == "", "Officers can't touch the staff")
+assert(offers("Member", "Member") == "" and offers("Leader", "Leader") == "", "Nothing for members or on yourself")
+
 -- Records from a data store.
 assert(Clans.isClan(Clans.new("c5", "Okay Name", "OK", 1, 0)), "A clan record")
 assert(not Clans.isClan({ id = "x", name = "y", tag = "z", founded = 0, roles = { a = "King" } }), "Bad role")

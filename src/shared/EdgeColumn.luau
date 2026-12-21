@@ -1,19 +1,20 @@
 --!strict
 -- Where the buttons at the edges of the screen go, in pixels from the top to the middle of each. They are one column at
--- the left. On foot on a low screen, the last two go below the Leaderboard button at the right instead.
+-- the left. On foot on a low screen, the last three go below the Leaderboard button at the right instead.
 local EdgeColumn = {}
 
 EdgeColumn.HEIGHT = 44
 -- From one button to the next where there is room, and the least room to the top of the screen.
 local SPACING, EDGE = 50, 2
 -- The rows on foot, counted from the middle of the screen. In a mech there are three: leaving it, Shop and Invite.
-local FIRST, LAST, LAST_PILOTING = -3, 2, 2
+local FIRST, LAST, LAST_PILOTING = -3, 3, 2
 -- The last row that always stays at the left.
 local LAST_LEFT = 0
 -- The player steers with the left thumb in this much of the bottom of a phone.
 local THUMB = 96
--- The middle of the first button below Leaderboard, and from there to the next.
-local RIGHT, RIGHT_SPACING = 79, 46
+-- Where the Leaderboard button ends at the right, the gap under it where there is room, and from one button there to
+-- the next.
+local RIGHT_TOP, RIGHT_GAP, RIGHT_SPACING = 50, 7, 46
 
 -- Whether a button goes to the right, because the whole column doesn't fit above the thumb.
 function EdgeColumn.isRight(row: number, height: number, isPiloting: boolean): boolean
@@ -24,7 +25,11 @@ end
 -- `row` counts down from the middle of the screen. In a mech, row 0 is for leaving it.
 function EdgeColumn.middle(row: number, height: number, isPiloting: boolean): number
 	if EdgeColumn.isRight(row, height, isPiloting) then
-		return RIGHT + (row - LAST_LEFT - 1) * RIGHT_SPACING
+		local room = height - THUMB - RIGHT_TOP - EdgeColumn.HEIGHT
+		local steps = LAST - LAST_LEFT - 1
+		local apart = math.min(RIGHT_SPACING, room // steps)
+		local gap = math.min(RIGHT_GAP, room - steps * apart)
+		return RIGHT_TOP + gap + EdgeColumn.HEIGHT / 2 + (row - LAST_LEFT - 1) * apart
 	end
 	local half = EdgeColumn.HEIGHT / 2
 	local spacing = math.min(SPACING, (height - THUMB - EdgeColumn.HEIGHT - EDGE) / (LAST_LEFT - FIRST))

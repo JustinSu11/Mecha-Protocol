@@ -11,8 +11,13 @@ Clans.TAG_LENGTH = { min = 2, max = 4 }
 Clans.NAME_LENGTH = { min = 3, max = 20 }
 -- Seconds an invite stays open.
 Clans.INVITE_SECONDS = 120
+-- Seconds the server wants between two requests of a player, and between two of the same kind.
+Clans.REQUEST_GAP = 0.5
+Clans.REQUEST_WAIT = { found = 5, invite = 2, board = 5 } :: { [string]: number }
 
 export type Role = "Leader" | "Officer" | "Member"
+-- What a pilot can do to another pilot in their clan.
+export type Action = "officer" | "member" | "handover" | "kick"
 
 export type Clan = {
 	id: string,
@@ -25,6 +30,26 @@ export type Clan = {
 	-- keeps them on the weekly board.
 	scores: { week: number, points: { [string]: number } }?,
 }
+
+-- What the clan window shows of one pilot. `online` is whether they are in the asking player's server, and `score` is
+-- what they scored for the clan this week.
+export type Pilot = { user: number, name: string, role: Role, online: boolean, score: number }
+-- One row of the weekly clan board. `leader` is a user ID, for the picture of the top clans.
+export type BoardRow = {
+	rank: number,
+	id: string,
+	name: string,
+	tag: string,
+	score: number,
+	size: number,
+	leader: number?,
+}
+export type Invite = { clan: string, name: string, tag: string, from: string, size: number, expires: number }
+-- The server's answer to "info". Without a clan, `pilots` is empty.
+export type Info = { clan: Clan?, pilots: { Pilot }, score: number, invites: { Invite } }
+
+Clans.NAME_RULE = `Names are {Clans.NAME_LENGTH.min} to {Clans.NAME_LENGTH.max} letters, digits and spaces`
+Clans.TAG_RULE = `Tags are {Clans.TAG_LENGTH.min} to {Clans.TAG_LENGTH.max} letters or digits`
 
 -- The tag in capitals, or nothing if it isn't 2 to 4 letters and digits.
 function Clans.cleanTag(raw: string): string?
@@ -190,6 +215,16 @@ function Clans.weekScore(clan: Clan, week: number): number
 		end
 	end
 	return total
+end
+
+-- What a pilot with the role `mine` can do to one with the role `theirs`, in the order the buttons go.
+function Clans.actions(mine: Role?, theirs: Role): { Action }
+	if mine == "Leader" and theirs ~= "Leader" then
+		return { if theirs == "Officer" then "member" else "officer", "handover", "kick" }
+	elseif mine == "Officer" and theirs == "Member" then
+		return { "kick" }
+	end
+	return {}
 end
 
 -- Only the leader can close the clan for good.

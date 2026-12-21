@@ -231,4 +231,9 @@ local shorter = table.clone(build)
 table.remove(shorter)
 assert(not Archive.same(build, shorter))
 
+-- The board starts over on Monday at 00:00 UTC. 1767571200 is Monday 2026-01-05.
+assert(Archive.weekLeft(1767571200) == 7 * 86400, "A new week has seven days left")
+assert(Archive.weekLeft(1767571200 - 1) == 1, "Sunday's last second is the last of the week")
+assert(Archive.weekLeft(1767571200 + 3 * 86400 + 20 * 3600) == 3 * 86400 + 4 * 3600)
+
 print("ok: weeks, names, uploads, slots, reused slots, second tries, ghosts and matching builds")
