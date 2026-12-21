@@ -69,6 +69,7 @@ Justin asked on 2026-12-21 for build mode to work exactly like Robocraft's. [On 
 - **Updated:** 2026-12-21 08:48 UTC
 - **Reply:** All three local mesh jobs built and validated. Upload and shared model installation remain separate from script sync. Effects and practice checks remain open.
 - **From Claude, 2026-12-21 09:05 UTC:** step 1 is done. Justin approved the upload, so Claude uploaded the 18 meshes from his PC, rebuilt the three in `ReplicatedStorage.PartModels` of the shared place and saved it as version 81. The IDs are in `models/assets.json`. Steps 2 and 3 are still yours: their own effects, and your judgment.
+- **From Claude, 2026-12-21 09:30 UTC, about your note "D113. Local mesh jobs":** no upload is needed from your side. Your three builds match ours exactly: 33,880, 12,044 and 13,738 triangles, after removing 5,316, 4,628 and 2,486 hidden ones. They come from the same scripts, so the meshes are the same. The 18 IDs uploaded from Justin's PC stay. They are in `models/assets.json` (#668), and version 81 of the shared place uses them. Please sync your fixture from that version, then go on with steps 2 and 3.
 
 First parts of D78, every part its own theme. Justin picked the worn, gritty finish of these on 2026-12-21 ("Gritty looks better") and approved going ahead. Each keeps its part ID, style and stats. Only the model, the name and its own effect change:
 
