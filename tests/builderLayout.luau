@@ -25,7 +25,11 @@ for _, screen in screens do
 	for _, drawer in drawers do
 		local layout = BuilderLayout.of(width, height, drawer or nil)
 		local name = `{width} x {height} with {drawer or "no"} drawer`
-		local shown: { Rect } = { layout.toolbar, layout.hint }
+		-- With the panels put away on a big screen, the tools hide too.
+		local shown: { Rect } = { layout.hint }
+		if not layout.look then
+			table.insert(shown, layout.toolbar)
+		end
 		for _, rect in { layout.chip, layout.inventory, layout.stats, layout.hotbar } do
 			table.insert(shown, rect)
 		end
@@ -83,6 +87,7 @@ for _, screen in screens do
 		-- It also fills the room one way, so it isn't smaller than it has to be.
 		assert(right - left > free.w * 0.75 or bottom - top > free.h * 0.75, `{name}: the mech could be bigger`)
 
+		assert(not (layout.look and layout.compact), `{name}: phones keep their tools`)
 		if layout.compact then
 			assert(layout.chip and not layout.hotbar, `{name}: phones show the summary line, not the quick slots`)
 			assert(not (layout.inventory and layout.stats), `{name}: phones show one drawer at a time`)
@@ -92,10 +97,22 @@ for _, screen in screens do
 				assert(sheet.w * sheet.h <= width * height * 0.45, `{name}: the drawer hides too much of the mech`)
 				assert(sheet.w >= 280 and sheet.h >= 190, `{name}: the drawer is too small to use`)
 			end
-		else
+		elseif drawer then
+			-- Q brings out every panel at once, like Robocraft's inventory.
+			assert(not layout.look, `{name}: an open drawer shows the panels`)
 			assert(layout.inventory and layout.stats and layout.hotbar, `{name}: big screens show every panel`)
 			assert(layout.slot >= 40, `{name}: the quick slots are too small to tap`)
 			assert(layout.hotbar.w == 9 * layout.slot + 8 * 4)
+		else
+			-- Put away, only the summary, the help and the quick slots stay, and the mech gets almost the whole screen.
+			assert(layout.look and not layout.inventory and not layout.stats, `{name}: the panels are put away`)
+			assert(layout.chip and layout.hotbar, `{name}: the summary and the quick slots stay`)
+			assert(free.w >= width * 0.9, `{name}: the mech gets the whole width`)
+			-- The crosshair in the middle of the screen is never under a panel.
+			local middle = { x = width / 2 - 20, y = height / 2 - 20, w = 40, h = 40 }
+			for _, rect in shown do
+				assert(not overlap(rect, middle), `{name}: a panel covers the crosshair`)
+			end
 		end
 	end
 end

@@ -1,14 +1,17 @@
 --!strict
--- Where the builder's panels go for a screen size, in pixels. Big screens show everything at once. Phones show the
--- tools and one drawer at a time, so the mech always stays in view.
+-- Where the builder's panels go for a screen size, in pixels. Big screens build the way Robocraft did: with every
+-- panel put away, only a crosshair, the summary, the help and the quick slots show, and Q brings out every panel at
+-- once. Phones show the tools and one drawer at a time, so the mech always stays in view.
 local BuilderLayout = {}
 
 export type Rect = { x: number, y: number, w: number, h: number }
 -- `chip` is the one-line summary that phones show instead of the stats panel. `inventory`, `stats` and `hotbar`
 -- are missing while hidden. `free` is the room no panel takes, where the mech goes.
 -- `toolRows` is how many lines the tool buttons take, so each stays wide enough to press.
+-- `look` is a big screen with its panels put away: the tools hide too, and the mouse steers the camera.
 export type Layout = {
 	compact: boolean,
+	look: boolean,
 	toolbar: Rect,
 	toolRows: number,
 	chip: Rect?,
@@ -45,7 +48,7 @@ local function rowsFor(width: number, tools: number): number
 	return if width / tools >= TOOL then 1 else 2
 end
 
--- `drawer` is the drawer a phone has open. Big screens ignore it.
+-- `drawer` is the drawer a phone has open. On a big screen any drawer brings out every panel, and none puts them away.
 function BuilderLayout.of(width: number, height: number, drawer: Drawer?): Layout
 	-- The match timer keeps its line at the top of the screen, in the middle.
 	local under = math.ceil(height * 0.02)
@@ -60,14 +63,34 @@ function BuilderLayout.of(width: number, height: number, drawer: Drawer?): Layou
 		-- On a very wide screen the buttons stay together instead of stretching.
 		local toolWidth = math.min(room, BuilderLayout.TOOLS * 96)
 		local top, bottom = timer + rows * bar + GAP, height - GAP - slot - 32
+		local toolbar = { x = left + (room - toolWidth) // 2, y = timer, w = toolWidth, h = rows * bar }
+		local hotbar = { x = left + (room - barWidth) // 2, y = height - GAP - slot, w = barWidth, h = slot }
+		if not drawer then
+			-- The summary takes the tools' place, and the mech gets the whole width.
+			local chip = { x = toolbar.x, y = timer, w = toolbar.w, h = 32 }
+			local below = chip.y + chip.h + GAP
+			return {
+				compact = false,
+				look = true,
+				toolbar = toolbar,
+				toolRows = rows,
+				chip = chip,
+				hint = { x = GAP, y = bottom, w = width - 2 * GAP, h = 24 },
+				hotbar = hotbar,
+				slot = slot,
+				columns = columnsFor(SIDE),
+				free = { x = GAP, y = below, w = width - 2 * GAP, h = bottom - GAP - below },
+			}
+		end
 		return {
 			compact = false,
-			toolbar = { x = left + (room - toolWidth) // 2, y = timer, w = toolWidth, h = rows * bar },
+			look = false,
+			toolbar = toolbar,
 			toolRows = rows,
 			hint = { x = left, y = bottom, w = room, h = 24 },
 			inventory = inventory,
 			stats = stats,
-			hotbar = { x = left + (room - barWidth) // 2, y = height - GAP - slot, w = barWidth, h = slot },
+			hotbar = hotbar,
 			slot = slot,
 			columns = columnsFor(SIDE),
 			free = { x = left, y = top, w = room, h = bottom - GAP - top },
@@ -86,6 +109,7 @@ function BuilderLayout.of(width: number, height: number, drawer: Drawer?): Layou
 	local top = chip.y + chip.h + GAP
 	local layout: Layout = {
 		compact = true,
+		look = false,
 		toolbar = { x = GAP, y = timer, w = tools, h = rows * bar },
 		toolRows = rows,
 		chip = chip,

@@ -57,6 +57,8 @@ export type Screen = {
 	render: (view: View) -> (),
 	hint: (text: string, isWarning: boolean) -> (),
 	covers: (at: Vector2) -> boolean,
+	-- Whether a question is waiting for an answer, so the mouse must be free to give one.
+	asking: () -> boolean,
 	confirm: (question: string, choices: { Choice }) -> (),
 	destroy: () -> (),
 }
@@ -80,6 +82,8 @@ local TABS_HEIGHT = 60
 local CARD_HEIGHT, CARD_ART = 112, 60
 -- Between the tiles of a grid, and around the tools.
 local CELL_GAP = 4
+-- How wide the builder's crosshair is, in pixels.
+local CROSS = 26
 local NUMBERS = { "HEALTH", "SHIELD", "WEIGHT", "CARRIES", "SPEED", "TURNING", "FIREPOWER" }
 -- Which of them is the weight.
 local WEIGHT = 3
@@ -135,6 +139,26 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	root.Size = UDim2.fromScale(1, 1)
 	root.BackgroundTransparency = 1
 	root.Parent = gui
+
+	-- With the panels put away, the part goes where this points, the way Robocraft built.
+	local crosshair = Instance.new("Frame")
+	crosshair.Name = "Crosshair"
+	crosshair.AnchorPoint = Vector2.new(0.5, 0.5)
+	crosshair.Position = UDim2.fromScale(0.5, 0.5)
+	crosshair.Size = UDim2.fromOffset(CROSS, CROSS)
+	crosshair.BackgroundTransparency = 1
+	crosshair.Visible = false
+	crosshair.Parent = root
+	for _, arm in { { 0.5, 0, 2, 9 }, { 0.5, 1, 2, 9 }, { 0, 0.5, 9, 2 }, { 1, 0.5, 9, 2 }, { 0.5, 0.5, 3, 3 } } do
+		local tick = Instance.new("Frame")
+		tick.AnchorPoint = Vector2.new(arm[1], arm[2])
+		tick.Position = UDim2.fromScale(arm[1], arm[2])
+		tick.Size = UDim2.fromOffset(arm[3], arm[4])
+		tick.BackgroundColor3 = Ui.colors.bone
+		tick.BorderSizePixel = 0
+		tick.Parent = crosshair
+		Ui.stroke(tick, Color3.new(0, 0, 0), 1)
+	end
 
 	-- The tools.
 	local toolbar = Ui.panel(root)
@@ -442,7 +466,8 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		shownLayout = layout
 		compact = layout.compact
 		columns = layout.columns
-		place(toolbar, layout.toolbar)
+		place(toolbar, if layout.look then nil else layout.toolbar)
+		crosshair.Visible = layout.look
 		place(summaryButton, layout.chip)
 		place(hintHolder, layout.hint)
 		-- On big screens the help sits above the quick slots and grows upward. On phones it hangs below the tools.
@@ -682,6 +707,10 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 			end
 		end
 		return false
+	end
+
+	function screen.asking(): boolean
+		return shade.Visible
 	end
 
 	function screen.confirm(question: string, choices: { Choice })
