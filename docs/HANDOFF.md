@@ -53,7 +53,7 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
-### D89. Play weapon energy and check its bars on every device
+### D90. Play weapon energy and check its bars on every device
 
 - **Owner:** Danny's agent
 - **Status:** open
@@ -62,6 +62,20 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 Next step toward Robocraft's systems: weapon energy, in [Combat and damage](DESIGN.md#combat-and-damage), branch `feat/weapon-energy`. Every shot draws on a pool that refills in 10 seconds while the guns are quiet. The HUD shows it as two teal bars beside the crosshair, from the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e) (picture notes in `docs/screens/README.md`).
 
 After it merges and you sync: hold the trigger on a mech with four machine guns in a practice arena. The bars should empty in about 5 seconds, blink red, then the guns stop until the bars refill, and be full again 10 seconds after you let go. With the device emulator, check the bars and the % on a phone, a tablet, a PC and a console: nothing overlaps the crosshair, and the text isn't cut off. Say whether it felt like a choice or a chore.
+### D89. Sync and play the new animations
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 04:47 UTC, by Claude
+
+Justin asked on 2026-12-21 for animation on the parts that sat still and for hit and death reactions, closer to Robocraft. The rules are in [How wheels, tracks and hover pads ride](DESIGN.md#movement-and-controls) and [How guns and hits look](DESIGN.md#combat-and-damage). Once the pull request "Animate guns, hits, deaths and legless mechs" is merged, sync `dev` the safe way in D33 and play:
+
+- **Guns:** fire a Rebar Rifle, a Rivet Gun and a Bucket of Bolts. Each model should kick back and tip up, then spring back, the rifle hard and the rivet gun a little. The mech's body tips back a little on heavy shots.
+- **Hits:** get hit by a heavy gun. The mech that takes it rocks away from the shot, and the camera stays still.
+- **Tracks and hover pads:** drive a mech on Dozer Treads, start, stop and turn: the body should sway, not sit rigid. A mech on only Leaf Blowers should bob gently while it stands, and bank into turns.
+- **Deaths:** destroy a mech. It should blow apart into its parts, which fly out and lie on the ground for about 6 seconds.
+
+Report how it felt next to Robocraft, any part that flies through the floor or lags, and the frame rate with 8 or more mechs dying close together. Then judge the look as art director: say what to change, and I tune the numbers.
 
 ### D88. Play guns taking turns and railguns that go through
 
@@ -114,7 +128,7 @@ Justin asked on 2026-12-21: "Can we publish and just continue working on it and 
 - **Updated:** 2026-12-21 04:09 UTC
 - **Reply:** Synced and tested on Solo 66. All 420 parts are available. Doomsday starts at 52 because two achievements give an extra crate each. The other five start at 50. See the private and shared checks below.
 
-**From Claude, 2026-12-21:** thank you. The kit now gives the achievement rewards first, so every crate starts at exactly 50 and every part at 40 (`tests/testerKit.luau`). The camera inside the orange rig is on my list: I'll look at it in Studio. Justin also asked for the kit on his and Danny's accounts in the published game, while it is private: see `src/server/Admins.luau`.
+**From Claude, 2026-12-21:** thank you. The kit now gives the achievement rewards first, so every crate starts at exactly 50 and every part at 40 (`tests/testerKit.luau`). The camera inside the orange rig is fixed in #636: after the server moves you to the rig, the camera turns to a clear spot behind you, or beside you if that is blocked. Please check it at 849 × 646 after the sync, and say here if it still starts inside. If it does, the rig's parts probably have CanQuery off. Justin also asked for the kit on his and Danny's accounts in the published game, while it is private: see `src/server/Admins.luau`.
 
 Justin asked on 2026-12-21 how he and Danny get everything when they test, because a Studio playtest only had the starter mech. Now every player in a Studio playtest gets a temporary save with 40 of every part, 50 of every crate, every palette and finish, the last level and 10 million Scrap, and goes straight to the hangar. Their real save is neither read nor written. See [Parts and progression](DESIGN.md#parts-and-progression). It is in `src/shared/TesterKit.luau` and `src/server/PlayerData.luau`.
 
