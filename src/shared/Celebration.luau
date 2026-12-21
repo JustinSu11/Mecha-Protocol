@@ -122,7 +122,7 @@ function Celebration.burst(grade: number, color: { number }): Vfx.Effect
 	local look = Celebration.look(grade)
 	local size = 1 + 0.35 * (math.ceil(grade / 3) - 1)
 	local layers: { Vfx.Layer } = {
-		{ layer = 1, kind = "Ball", at = 0, lasts = 0.25, color = WHITE, from = 2, to = 5 * size, light = true },
+		{ layer = 1, kind = "Ball", at = 0, lasts = 0.25, color = WHITE, from = 1.5, to = 3.5 * size, light = true },
 		{
 			layer = 2,
 			kind = "Puffs",
@@ -136,6 +136,8 @@ function Celebration.burst(grade: number, color: { number }): Vfx.Effect
 			spread = 60,
 			drag = 3,
 			glow = 1,
+			-- Eight glowing puffs add up, and the open lid has to show through them.
+			clear = 0.65,
 			light = true,
 		},
 		{
