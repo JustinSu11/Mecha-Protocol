@@ -165,7 +165,7 @@ function StoreScreen.start()
 			local count = player:GetAttribute(`{crate}Crates`)
 			crates += if typeof(count) == "number" then count else 0
 		end
-		HangarMenu.setEdgeText(menu.toggle, if crates > 0 then `Shop ({crates})` else "Shop")
+		menu.toggle.Text = if crates > 0 then `Shop ({crates})` else "Shop"
 		menu.update(true, true)
 	end
 

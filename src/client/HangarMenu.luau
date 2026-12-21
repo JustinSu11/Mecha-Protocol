@@ -77,21 +77,7 @@ function HangarMenu.isShop(): boolean
 	return opened ~= nil and isShopOpen
 end
 
--- The color of each button at the left edge, so a player finds one by its color (the top games' menus do the same).
--- Buttons not listed are blue.
-local EDGE_COLORS: { [string]: Color3 } = {
-	DAILY = Color3.fromHex("#ffcf2e"),
-	TRAVEL = Color3.fromHex("#38bdf8"),
-	ACHIEVEMENTS = Color3.fromHex("#b45cff"),
-	SHOP = Color3.fromHex("#33d14a"),
-	INVENTORY = Color3.fromHex("#ff7a45"),
-	INVITE = Color3.fromHex("#ff6fb5"),
-	CLAN = Color3.fromHex("#f7941d"),
-	["LEAVE MECH (X)"] = Color3.fromHex("#ff4a4a"),
-}
--- Dark text reads better than white on these.
-local DARK_TEXT: { [string]: boolean } = { DAILY = true, CLAN = true }
--- The short names under the square buttons, from the design. The rest keep the text they were made with.
+-- The short names on the buttons at the left edge, from the design. The rest keep the text they were made with.
 local SHORT_NAMES: { [string]: string } = {
 	DAILY = "Daily",
 	TRAVEL = "Travel",
@@ -102,81 +88,40 @@ local SHORT_NAMES: { [string]: string } = {
 	CLAN = "Clan",
 	["LEAVE MECH (X)"] = "Leave (X)",
 }
--- The icon in a square button, and the gap from the square to its name, in pixels.
-local ICON_SIZE, NAME_GAP = 32, 6
-
--- Puts a square button's name on the side away from the edge of the screen.
-function HangarMenu.placeEdgeName(button: TextButton, isRight: boolean)
-	local name = button:FindFirstChild("EdgeName")
-	if name and name:IsA("TextLabel") then
-		name.AnchorPoint = Vector2.new(if isRight then 1 else 0, 0.5)
-		name.Position = if isRight then UDim2.new(0, -NAME_GAP, 0.5, 0) else UDim2.new(1, NAME_GAP, 0.5, 0)
-		name.TextXAlignment = if isRight then Enum.TextXAlignment.Right else Enum.TextXAlignment.Left
-	end
-end
-
--- Changes what an edge button says: the name beside a square button, or the text on a wide one.
-function HangarMenu.setEdgeText(button: TextButton, text: string)
-	local name = button:FindFirstChild("EdgeName")
-	if name and name:IsA("TextLabel") then
-		name.Text = text
-	else
-		button.Text = text
-	end
-end
+-- The icon on a button, and where the name starts with one and without one, in pixels.
+local ICON_SIZE, ICON_LEFT, NAME_LEFT, PLAIN_LEFT = 24, 12, 44, 14
 
 -- One of the buttons at the left edge of the screen. Other screens use it for theirs, so the edge stays one column.
--- A button with an uploaded icon is a colored square with its name beside it, like the top games' side menus.
--- One without an icon stays a wide button with its text on it.
+-- They are see-through tabs with an orange icon and name, like the kinds in Robocraft's inventory.
 function HangarMenu.edgeButton(parent: Instance, text: string): TextButton
-	local button = ShopUi.button(parent, text)
+	local button = ShopUi.button(parent, SHORT_NAMES[text] or text)
 	button:AddTag(ShopUi.CONTROL)
+	ShopUi.flat(button)
 	button.AnchorPoint = Vector2.new(0, 0.5)
 	button.Size = UDim2.fromOffset(150, EdgeColumn.HEIGHT)
-	button.TextSize = 17
 	button.TextXAlignment = Enum.TextXAlignment.Left
 	button.TextTruncate = Enum.TextTruncate.AtEnd
 	button.TextWrapped = false
-	local color = EDGE_COLORS[text]
-	if color then
-		ShopUi.flat(button)
-		button.BackgroundColor3 = color
-		if DARK_TEXT[text] then
-			button.TextColor3 = ShopUi.colors.ink
-		end
-	end
+	button.BackgroundColor3 = ShopUi.colors.steel
+	button.BackgroundTransparency = ShopUi.PANEL_FADE
+	-- Leaving is red on every screen.
+	local color = if text == "LEAVE MECH (X)" then ShopUi.colors.short else ShopUi.colors.rust
+	button.TextColor3 = color
 	local image = UiImages.icon(text)
-	if not image then
-		local padding = Instance.new("UIPadding")
-		padding.PaddingLeft = UDim.new(0, 14)
-		padding.PaddingRight = UDim.new(0, 6)
-		padding.Parent = button
-		return button
+	local padding = Instance.new("UIPadding")
+	padding.PaddingLeft = UDim.new(0, if image then NAME_LEFT else PLAIN_LEFT)
+	padding.Parent = button
+	if image then
+		local icon = Instance.new("ImageLabel")
+		icon.Name = "Icon"
+		icon.BackgroundTransparency = 1
+		icon.Image = image
+		icon.ImageColor3 = color
+		icon.AnchorPoint = Vector2.new(0, 0.5)
+		icon.Position = UDim2.new(0, ICON_LEFT - NAME_LEFT, 0.5, 0)
+		icon.Size = UDim2.fromOffset(ICON_SIZE, ICON_SIZE)
+		icon.Parent = button
 	end
-	button.Size = UDim2.fromOffset(EdgeColumn.HEIGHT, EdgeColumn.HEIGHT)
-	button.Text = ""
-	local icon = Instance.new("ImageLabel")
-	icon.Name = "Icon"
-	icon.BackgroundTransparency = 1
-	icon.Image = image
-	icon.AnchorPoint = Vector2.new(0.5, 0.5)
-	icon.Position = UDim2.fromScale(0.5, 0.5)
-	icon.Size = UDim2.fromOffset(ICON_SIZE, ICON_SIZE)
-	icon.Parent = button
-	-- The name sits outside the square, in outlined text so it reads over the hangar.
-	local name = Instance.new("TextLabel")
-	name.Name = "EdgeName"
-	name.BackgroundTransparency = 1
-	name.AutomaticSize = Enum.AutomaticSize.X
-	name.Size = UDim2.fromOffset(0, EdgeColumn.HEIGHT)
-	name.Font = button.Font
-	name.TextSize = 18
-	name.TextColor3 = Color3.new(1, 1, 1)
-	name.TextStrokeColor3 = ShopUi.colors.ink
-	name.TextStrokeTransparency = 0
-	name.Text = SHORT_NAMES[text] or text
-	name.Parent = button
-	HangarMenu.placeEdgeName(button, false)
 	return button
 end
 
@@ -284,7 +229,6 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?, shop: boo
 			local isRight, y = EdgeColumn.isRight(row, height, piloting), EdgeColumn.middle(row, height, piloting)
 			toggle.AnchorPoint = Vector2.new(if isRight then 1 else 0, 0.5)
 			toggle.Position = if isRight then UDim2.new(1, -10, 0, y) else UDim2.fromOffset(10, y)
-			HangarMenu.placeEdgeName(toggle, isRight)
 			if not free then
 				hide()
 			end

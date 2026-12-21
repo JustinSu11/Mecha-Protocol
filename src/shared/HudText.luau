@@ -64,6 +64,8 @@ export type State = {
 	boost: number?,
 	-- Whether their squad won the match that just ended.
 	won: boolean?,
+	-- Whether the screen shows the level and the Scrap somewhere else, so the lines leave them out.
+	showsLevel: boolean?,
 }
 
 -- The card at the end of a match: a big title, who won, what the player took home and their level.
@@ -104,10 +106,12 @@ local function join(lines: { Line }): string
 end
 
 -- The player's level and what the next one gives.
-local function addProgress(lines: { Line }, xp: number)
+local function addProgress(lines: { Line }, xp: number, isShown: boolean)
 	local level = Levels.at(xp)
 	if level == Levels.HIGHEST then
-		add(lines, `Level {level}`)
+		if not isShown then
+			add(lines, `Level {level}`)
+		end
 		return
 	end
 	local start, goal = Levels.xpFor(level), Levels.xpFor(level + 1)
@@ -116,7 +120,9 @@ local function addProgress(lines: { Line }, xp: number)
 		tone = "Plain",
 		bar = (xp - start) / (goal - start),
 	}
-	table.insert(lines, line)
+	if not isShown then
+		table.insert(lines, line)
+	end
 	add(lines, `Next: {Levels.describe(level + 1)}`, "Quiet")
 end
 
@@ -166,8 +172,10 @@ local function describe(state: State): { Line }
 	if state.phase == "Break" then
 		add(lines, `Next match in {time}`)
 		addSquads(lines, state)
-		add(lines, `Your Scrap: {state.bank}`, "Scrap")
-		addProgress(lines, state.xp)
+		if not state.showsLevel then
+			add(lines, `Your Scrap: {state.bank}`, "Scrap")
+		end
+		addProgress(lines, state.xp, state.showsLevel == true)
 	elseif state.phase == "Waiting" then
 		add(lines, "Waiting for more squads")
 		addSquads(lines, state)
@@ -324,6 +332,16 @@ newThings = function(state: State, earned: Earned): string
 		table.insert(extras, count(levels, "level", "levels"))
 	end
 	return table.concat(extras, ", ")
+end
+
+-- The player's level, how far to the next one from 0 to 1, and the XP as text. No share at the highest level.
+function HudText.level(xp: number): (number, number?, string)
+	local level = Levels.at(xp)
+	if level == Levels.HIGHEST then
+		return level, nil, "MAX"
+	end
+	local start, goal = Levels.xpFor(level), Levels.xpFor(level + 1)
+	return level, (xp - start) / (goal - start), `{xp - start} / {goal - start} XP`
 end
 
 -- The results card, once a match the player was in is over. Nothing otherwise.

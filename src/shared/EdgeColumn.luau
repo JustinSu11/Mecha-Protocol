@@ -16,6 +16,19 @@ local THUMB = 96
 -- the next.
 local RIGHT_TOP, RIGHT_GAP, RIGHT_SPACING = 50, 7, 46
 
+-- The player's level and Scrap sit at the top right where the screen has room beside the next match and no menu button
+-- is at the right. That takes this width. Everything else there starts below them: the top edge, and below that row.
+local LEVEL_NEEDS, TOP, BELOW_LEVEL = 900, 10, 50
+
+function EdgeColumn.hasLevel(width: number, height: number): boolean
+	return width >= LEVEL_NEEDS and not EdgeColumn.isRight(LAST, height, false)
+end
+
+-- Where the Leaderboard button starts at the top right.
+function EdgeColumn.topRight(width: number, height: number): number
+	return if EdgeColumn.hasLevel(width, height) then BELOW_LEVEL else TOP
+end
+
 -- Whether a button goes to the right, because the whole column doesn't fit above the thumb.
 function EdgeColumn.isRight(row: number, height: number, isPiloting: boolean): boolean
 	local lowest = height / 2 + LAST * SPACING + EdgeColumn.HEIGHT / 2
