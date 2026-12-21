@@ -55,7 +55,10 @@ for id in Parts.list do
 end
 assert(#heavy == BuildRules.MAX_PARTS, `The load test mech has {#heavy} parts`)
 assert(#BuildRules.problems(heavy, plenty) == 0 and #MechLayout.problems(heavy) == 0)
-assert(MechStats.of(heavy).speed >= 60 * 0.3, "Weight never stops a mech completely")
+-- Weight, as in Robocraft: free up to what the movement parts carry, then speed falls with the square of how far over,
+-- down to a tenth. The load test mech is over six times as heavy as its legs carry, so it crawls at a tenth.
+local loaded = MechStats.of(heavy)
+assert(loaded.weight > 6 * loaded.carry and loaded.speed == 60 * 0.1, "Weight never stops a mech completely")
 
 -- Thrusters. One on the back of the CPU pushes forward without turning the mech.
 assert(starter.push.x == 0 and starter.push.z == 0 and starter.spin == 0)
@@ -254,9 +257,24 @@ local padsOnTop = MechStats.of({
 	{ id = "JunkBeam", parent = 1, snap = 2 },
 	{ id = "JunkFrame", parent = 1, snap = 1 },
 	{ id = "JunkHoverPad", parent = 3, snap = 1 },
+	{ id = "JunkHoverPad", parent = 2, snap = 1 },
 	{ id = "JunkCannon", parent = 1, snap = 4 },
 })
+assert(padsOnTop.weight <= padsOnTop.carry, "Two pads carry this mech")
 assert(padsOnTop.hoverGap == 8, `Pads on top hold the mech {padsOnTop.hoverGap} studs up`)
+-- Pads that carry less than the mech weighs sink to the ground, as Robocraft's hover blades stop hovering when overloaded.
+local sunk = {
+	{ id = "JunkCpu" },
+	{ id = "JunkBeam", parent = 1, snap = 2 },
+	{ id = "JunkFrame", parent = 1, snap = 1 },
+	{ id = "JunkHoverPad", parent = 3, snap = 1 },
+	{ id = "JunkCannon", parent = 1, snap = 4 },
+}
+for _ = 1, 12 do
+	table.insert(sunk, { id = "JunkRamPlate", parent = 1, snap = 5 })
+end
+local overloaded = MechStats.of(sunk)
+assert(overloaded.weight > overloaded.carry and overloaded.hoverGap == 0, "Overloaded pads sit on the ground")
 assert(starter.hoverGap == 0, "Legs stand on the ground")
 local mixed = with(function(build)
 	build[8] = { id = "JunkHoverPad", parent = 3, cell = build[8].cell, face = build[8].face }
