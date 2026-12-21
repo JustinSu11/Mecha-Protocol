@@ -167,8 +167,10 @@ Report anything that moves the wrong way, clips, or doesn't light.
 ### D95. Play machine-gun spread and check the crosshair on every device
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-21 08:45 UTC, by Claude
+- **Updated:** 2026-12-21 14:43 UTC
+- **Reply:** Private Studio server, 300 studs to target center. The first machine gun shot landed within 0.04 stud. Four and eight guns reached full spread in 1.51 seconds, scattered up to 16.9 and 16.6 studs from center and cooled to zero after a second. Twelve taps half a second apart stayed within 0.04 stud. All three starter cannon hits stayed within 0.06 stud. Crosshair movement and device overlap checks remain.
 
 [Machine guns spread while held](DESIGN.md#combat-and-damage), branch `feat/robocraft-bloom`. The crosshair comes from the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e). After it merges and you sync: hold the trigger with machine guns on a dummy 300 studs away and check the first shots land on the aim, the ticks slide out over about 1.5 seconds, and the hits scatter to match the ticks. Let go for a second and check the ticks come back. Tap-fire and check the ticks stay in. Switch to cannons and check they don't spread. In the device emulator, check the ticks never cover the energy bars on a phone, a tablet, a PC and a console.
 ### D94. Mark the wheels of the tracks and the fans of the hover pads
@@ -189,10 +191,10 @@ Justin asked on 2026-12-21 for animation on every part that sat still, closer to
 ### D93. Play the four-gun cap and the ground-only mortar
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** done
 - **Asked:** 2026-12-21 08:40 UTC, by Claude
-- **Updated:** 2026-12-21 09:48 UTC
-- **Reply:** Mortar gave zero shots aloft and one lob on the ground. Four versus eight guns still needs the new grid fixture.
+- **Updated:** 2026-12-21 14:43 UTC
+- **Reply:** Mortar gave zero shots aloft and one lob on the ground. In private Studio I held server fire for ten seconds on separate wide CPU dummies 300 studs away, replenishing target health between volleys. The four and eight machine gun builds both passed grid validation. Every gun fired. Each build landed 146 hits for 1,314 damage, and BuildSummary gave both 240 firepower.
 
 Two more Robocraft rules: [past four guns of one kind, more add no fire, and a mortar only fires on the ground](DESIGN.md#combat-and-damage), branch `feat/robocraft-gun-cap-mortar`. After it merges and you sync: build a mech with eight machine guns and one with four, hold the trigger on a dummy for 10 seconds each and check both deal about the same damage, and the builder's firepower shows about the same number. Fly or jump with a mortar mech and check the mortar doesn't fire in the air, then fires again once it lands.
 
@@ -1426,7 +1428,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-21 14:11 UTC
+- **Checked:** 2026-12-21 14:43 UTC
 
 ### D117. Releasing the mouse in the parts drawer leaves drag building active
 
