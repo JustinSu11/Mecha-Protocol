@@ -152,6 +152,12 @@ local function powerTone(powerLeft: number): Tone
 	return if powerLeft > 0.6 then "Good" elseif powerLeft > 0.4 then "Warn" else "Bad"
 end
 
+-- The Power left as a whole percent, rounded up so it never shows the limit while the mech still works, and how
+-- worried the player should be.
+function HudText.power(powerLeft: number): (number, Tone)
+	return math.ceil(powerLeft * 100 - 1e-6), powerTone(powerLeft)
+end
+
 local function describe(state: State): { Line }
 	local lines: { Line } = {}
 	local time = clock(state.timeLeft)
@@ -173,12 +179,11 @@ local function describe(state: State): { Line }
 		add(lines, `{state.alive} {if state.alive == 1 then "squad" else "squads"} alive`)
 		local fighter = state.fighter
 		if fighter then
-			-- Rounded up, so it never shows the limit while the mech still works.
-			local power = math.ceil(fighter.powerLeft * 100 - 1e-6)
+			local power, tone = HudText.power(fighter.powerLeft)
 			add(lines, `Score {fighter.score}, damage {fighter.dealt}`)
 			table.insert(lines, {
 				text = `Power {power}%, explodes at 25%`,
-				tone = powerTone(fighter.powerLeft),
+				tone = tone,
 				bar = fighter.powerLeft,
 				mark = 0.25,
 			})

@@ -66,6 +66,7 @@ Please sync `dev` into the shared place the D33 way, so Justin can play it, then
 - The match HUD, the crosshair and the hit marks still read against the arena.
 - Inventory, fusing, Achievements, Travel, the builder with paint, the build archive tablet and spectating: nothing overlaps or is cut off, and text is readable.
 - The buttons at the left edge each show their own color, and Daily has dark text.
+- In a fight, Power and the shield show as two big bars at the bottom left (bottom middle on a phone), the Power bar turns yellow then red as it drops, and they no longer show in the plate at the top. On a phone they must not cover the touch buttons.
 
 At the end of a match, a results card shows in place of the results lines: VICTORY!, DEFEAT or MATCH OVER in big letters, who won, a tile each for Scrap, XP and anything new, and the level bar. Check it on a phone on its side, where it must not reach the crosshair or hide alerts.
 

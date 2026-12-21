@@ -189,6 +189,11 @@ assert(#guided == 1 and guided[1].text == "Walk")
 small.phase, small.timeLeft = "Break", 155
 guided = HudText.guideLines(small, "Walk", true)
 assert(#guided == 2 and guided[1].text == "Next match in 2:35" and guided[2].text == "Walk")
+-- The Power panel never shows the 25% limit while the mech still runs: a hair above it shows 26%.
+assert(select(1, HudText.power(0.2501)) == 26, "Power just above the limit rounds up")
+assert(select(1, HudText.power(1)) == 100 and select(1, HudText.power(0.5)) == 50)
+-- Lots of Power left is good news, and little is danger, like the Power line.
+assert(select(2, HudText.power(0.9)) == "Good" and select(2, HudText.power(0.3)) == "Bad")
 -- The results card: a win says so in big letters, and a loss names the winner.
 do
 	local base: HudText.State = {
