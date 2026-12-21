@@ -555,7 +555,8 @@ function Tablet.start()
 	while true do
 		local step = task.wait(0.05)
 		local onFoot = isOnFoot()
-		openButton.Visible = onFoot and not panel.Visible and not HangarMenu.isOpen()
+		-- It sat on top of MATCH OVER on a small window, so it hides while the results are up, like the menu buttons.
+		openButton.Visible = onFoot and not panel.Visible and not HangarMenu.isOpen() and not HangarMenu.showsResults()
 		if panel.Visible and not onFoot and not giveBuilder then
 			close()
 		end

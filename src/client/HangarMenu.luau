@@ -51,6 +51,12 @@ function HangarMenu.close()
 end
 
 -- Whether one of the windows is open.
+-- Whether the match results are up. They need the room, so the buttons on foot hide meanwhile.
+function HangarMenu.showsResults(): boolean
+	local state = ReplicatedStorage:FindFirstChild("MatchState")
+	return state ~= nil and state:GetAttribute("Phase") == "End"
+end
+
 function HangarMenu.isOpen(): boolean
 	return opened ~= nil
 end
@@ -236,10 +242,7 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?, shop: boo
 			if not free then
 				hide()
 			end
-			-- The match results need the room on small phones.
-			local state = ReplicatedStorage:FindFirstChild("MatchState")
-			local showsResults = state ~= nil and state:GetAttribute("Phase") == "End"
-			toggle.Visible = free and wanted and not opened and not showsResults
+			toggle.Visible = free and wanted and not opened and not HangarMenu.showsResults()
 		end,
 	}
 end
