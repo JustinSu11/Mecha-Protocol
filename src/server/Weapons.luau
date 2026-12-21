@@ -371,7 +371,8 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 			stopCharge(block)
 			continue
 		end
-		if gun.lob and not grounded then
+		-- Mortars and flak only fire from the ground, as in Robocraft.
+		if (gun.lob or gun.flak) and not grounded then
 			continue
 		end
 		local cost = Energy.cost(gun)
