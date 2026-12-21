@@ -53,6 +53,33 @@ assert(
 	trios.squadOf.Host == 2 and trios.squadOf.Friend == 2 and trios.squadOf.First == 2 and trios.squadOf.Stranger == 1
 )
 
+-- Teaming up in the hangar: the guest moves to the host, and nobody else moves.
+local hangar: SquadRoster.Roster<string> = { size = 3, squadOf = { Host = 1, Pal = 1, Guest = 2, Left = 2 }, held = {} }
+assert(table.concat(SquadRoster.bring(hangar, "Host", "Guest", { "Pal" }, 0)) == "Guest", "More than the guest moved")
+assert(hangar.squadOf.Guest == 1 and hangar.squadOf.Host == 1 and hangar.squadOf.Pal == 1 and hangar.squadOf.Left == 2)
+assert(#SquadRoster.bring(hangar, "Host", "Guest", {}, 0) == 0, "Squadmates moved again")
+assert(#SquadRoster.bring(hangar, "Gone", "Left", {}, 0) == 0 and hangar.squadOf.Left == 2)
+-- Strangers fill the host's squad: host, guest and the pilot the host chose earlier move, and the stranger stays.
+local crowd: SquadRoster.Roster<string> =
+	{ size = 3, squadOf = { Host = 1, Pal = 1, Stranger = 1, Guest = 2, Left = 2, Third = 2 }, held = {} }
+assert(#SquadRoster.bring(crowd, "Host", "Guest", { "Pal" }, 0) == 3)
+local new = crowd.squadOf.Host
+assert(crowd.squadOf.Guest == new and crowd.squadOf.Pal == new, "The host lost a pilot they chose")
+assert(crowd.squadOf.Stranger == 1 and crowd.squadOf.Left == 2 and crowd.squadOf.Third == 2 and new ~= 1 and new ~= 2)
+-- A squad is full once the host chose everyone in it. Friends who are still loading count until a minute is over.
+local function canHost(size: number, company: { string }, seats: number?, now: number?): boolean
+	local roster: SquadRoster.Roster<string> = { size = size, squadOf = {}, held = {} }
+	SquadRoster.join(roster, "Host", 0, seats)
+	for _, name in company do
+		roster.squadOf[name] = 1
+	end
+	return SquadRoster.canHost(roster, "Host", company, now or 0)
+end
+assert(canHost(2, {}) and not canHost(2, { "Pal" }))
+assert(canHost(3, { "Pal" }) and not canHost(3, { "Pal", "Third" }))
+assert(not canHost(2, {}, 2, 1) and canHost(2, {}, 2, 60), "A guest can take the place of a friend who is loading")
+assert(not canHost(1, {}), "Solo has no squads")
+
 -- An invite carries the user ID of whoever sent it, and nothing else counts.
 assert(SquadRoster.inviter("1234567") == 1234567 and SquadRoster.inviter("0042") == 42)
 for _, fake in { "", "12a", "-5", "1e9", "1234567890123456", " 12" } do
