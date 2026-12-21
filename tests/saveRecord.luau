@@ -1,5 +1,6 @@
 --!strict
 local BuildRules = require("../src/shared/BuildRules")
+local MechLayout = require("../src/shared/MechLayout")
 local SaveRecord = require("../src/shared/SaveRecord")
 local StarterKit = require("../src/shared/StarterKit")
 local serde = require("@lune/serde")
@@ -14,6 +15,42 @@ assert(status == "ok" and record, "A new player gets a save")
 assert(#BuildRules.problems(record.save.builds[record.save.selected], record.save.owned) == 0)
 record.save.owned.JunkLeg = 50
 assert(StarterKit.owned.JunkLeg == 2, "One player's parts changed the starter kit")
+
+-- A save from before the grid with the old starter mech: it opens as today's starter mech, with both legs, its paint
+-- and its parts.
+local oldStarter: BuildRules.Build = {
+	{ id = "JunkCpu", paint = { 2, 0, 0 } },
+	{ id = "JunkBeam", parent = 1, snap = 2, paint = { 3, 0, 0 } },
+	{ id = "JunkLeg", parent = 2, snap = 1, paint = { 4, 0, 0 } },
+	{ id = "JunkLeg", parent = 2, snap = 2, paint = { 5, 0, 0 } },
+	{ id = "JunkFrame", parent = 1, snap = 1 },
+	{ id = "JunkPlate", parent = 1, snap = 5 },
+	{ id = "JunkPlate", parent = 1, snap = 6, finish = 2 },
+	{ id = "JunkCannon", parent = 1, snap = 4, paint = { 6, 0, 0 } },
+}
+local oldOwned = { JunkCpu = 1, JunkBeam = 1, JunkLeg = 2, JunkFrame = 1, JunkPlate = 2, JunkCannon = 1 }
+local _, before = SaveRecord.open(nil, "A", 1000)
+local oldRecord = assert(before)
+oldRecord.save.builds[1] = oldStarter
+oldRecord.save.owned = oldOwned
+oldRecord.lock = nil
+local _, reopened = SaveRecord.open(stored(oldRecord), "A", 1000)
+local oldMech = assert(reopened).save.builds[1]
+local legs = 0
+for _, placed in oldMech do
+	legs += if placed.id == "JunkLeg" then 1 else 0
+end
+assert(legs == 2 and #oldMech == #StarterKit.build, `The old starter came back with {legs} legs and {#oldMech} parts`)
+assert(#BuildRules.problems(oldMech, assert(reopened).save.owned) == 0, "The old starter breaks the build rules")
+assert(#MechLayout.problems(oldMech) == 0, "The old starter can't stand")
+for index, placed in oldMech do
+	assert(placed.id == StarterKit.build[index].id, "The old starter isn't today's starter mech")
+end
+assert(oldMech[1].paint and oldMech[1].paint[1] == 2, "The CPU lost its paint")
+assert(oldMech[2].paint and oldMech[2].paint[1] == 3, "The frames don't take the beam's paint")
+assert(oldMech[9].paint and oldMech[9].paint[1] == 6, "The cannon lost its paint")
+assert(oldMech[6].finish == 2, "The back plate lost its finish")
+assert(assert(reopened).save.owned.JunkBeam == 1, "The beam is still owned")
 
 -- It survives being stored, and only its own server may open or write it while the lock is fresh.
 local raw = stored(record)

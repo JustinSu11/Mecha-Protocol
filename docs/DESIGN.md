@@ -540,7 +540,9 @@ Justin asked on 2026-12-18 for a build mode that works like Robocraft's: pick a 
 
 - Pick a part and point at the mech. A see-through copy of the part shows where it would go, on the side of the cube under the crosshair or pointer: green if it fits, red with the reason if it doesn't. A click adds it. The part stays picked, so the next click adds another copy.
 - **Turning.** A part can sit on its side in four ways, a quarter turn apart. This is how a cannon points forward, up, back or down from the same spot. Parts made before this keep their old direction.
-- **Mirror.** With the mirror on, a part placed on one side also goes on the matching spot on the other side, turned to match. A thin wall of light shows the middle of the mech. Removing a part with the mirror on also removes its twin. A part in the middle has no twin and goes on alone.
+- **Mirror.** With the mirror on, a part placed on one side also goes on the matching spot on the other side, turned to match. A thin wall of light shows the middle of the mech. Removing a part with the mirror on also removes its twin. A part in the middle has no twin and goes on alone. On a computer, [ and ] move the mirror half a cell left or right and turn it on, as in Robocraft, so a mech that isn't centered on its CPU can still be built evenly. Phones keep the mirror through the CPU (Claude's choice, to keep their buttons as they are).
+- **Sweeping a row.** On a computer, holding the button down while looking through the crosshair adds the picked part on every new side the crosshair sweeps over, as Robocraft did. It never adds a part on top of the one it just added, so holding still doesn't stack parts toward the camera (Claude's choice).
+- **No nudge for the whole mech.** Robocraft's arrow keys moved the whole robot because its garage bay had fixed walls. Our grid grows from the CPU with no walls, so nothing needs room made (Claude's reading). The arrow keys fly the camera instead.
 - **One part to a cell.** The builder refuses a part that needs a cell another part fills.
 - Removing a part also removes everything that only it was holding. The CPU can't be removed.
 - Undo and redo cover every change: adding, removing, painting and copying a build from the archive. The last 100 changes are kept until the builder closes.
@@ -548,9 +550,11 @@ Justin asked on 2026-12-18 for a build mode that works like Robocraft's: pick a 
 | Action | Mouse and keyboard | Phone |
 | --- | --- | --- |
 | Add the picked part | Click | Tap to see it, tap the same spot again to add it |
+| Add a row | Hold the button and sweep the crosshair | Not on phones |
 | Parts and tools out, or away | Q | Always out |
 | Turn the part | Scroll or R | ROTATE |
 | Mirror on or off | M | MIRROR |
+| Move the mirror half a cell | [ and ] | Not on phones |
 | Remove a part | Right-click, or X and click | REMOVE, then tap |
 | Pick up the kind of part under the pointer | F or middle-click | Pick it under PARTS |
 | Paint the whole mech | Right-click with PAINT | The button for every part under PAINT |
@@ -670,6 +674,17 @@ Justin chose on 2026-12-21 to use Robocraft's keys exactly ([Robocraft's Manual 
 - **Hover pads change height,** as Robocraft's hovers do: they start at 8 studs, as Justin chose, and rise or sink 20 studs a second between 2 and 40 studs over the ground. Above 25 studs the mech counts as off the ground, so flak bursts on it. These numbers are Claude's choice.
 - **Legs crouch,** as Robocraft's mech legs do: while a mech on nothing but legs holds the sink key, its body drops 35% of its height in 0.3 seconds and it walks at half speed, so less of it shows over cover. Its knees bend so the feet stay on the ground, every player sees it, and its legs stop colliding until it stands up. The numbers are Claude's choice, to tune in playtests.
 - The phone's Sink button takes the Skate button's place, since a mech that has it never has skating legs. A flyer on a phone sinks by letting go of Jump.
+
+**Mechs tip over**
+
+Justin chose on 2026-12-21 that mechs can tip over and get back up on a timer, as Robocraft's robots do ([Robocraft's Manual on Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=1144519684)).
+
+- **Every hit pushes the mech away from whoever dealt it,** as hard as the share of its whole health the hit took. Rams, blasts and shots all count. A light hit rocks it, and it rocks back upright in about two seconds. Hits from opposite sides cancel out.
+- **A top-heavy mech tips more easily:** the push grows with one over the square of its Balance stat, so the most top-heavy build (Balance 0.6) goes over almost three times as easily as a steady one.
+- **Past 45 degrees it falls onto its side.** Lying there it can't drive, turn, jump or boost, and nothing holds it up. Its guns still fire. Its legs stop stepping and hold their pose.
+- **After 3 seconds its pilot can get up** with the jump key: Space, the gamepad's A or Roblox's Jump button, or a tap on the GET UP button. It rights itself in a second. The prompt is the "Knocked over" frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e).
+- The pilot's own device moves its mech, so the server tells that device about each push. Bots tip on the server.
+- Steep ground doesn't tip a mech yet. The numbers (a hit of a tenth of its health leans a steady mech about 10 degrees, half its health knocks it over, the 3 second wait, 1 second to get up) are Claude's choice, to tune in playtests.
 
 **Wheels and tracks steer like vehicles**
 

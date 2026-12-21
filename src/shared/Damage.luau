@@ -60,6 +60,15 @@ function Damage.new(build: BuildRules.Build): State
 	}
 end
 
+-- How much health all its parts have together when none is hurt.
+function Damage.wholeHealth(state: State): number
+	local whole = 0
+	for _, placed in state.build do
+		whole += Parts.list[placed.id].health
+	end
+	return whole
+end
+
 -- How much of the mech's Power is still attached, from 0 to 1.
 function Damage.powerLeft(state: State): number
 	local left = 0
