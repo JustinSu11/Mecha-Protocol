@@ -107,10 +107,23 @@ local function dress(dock, hub)
 	local model = Instance.new("Model")
 	model.Name = "Dressing"
 
+	-- Most docks already sit under the Concourse canopy. Look straight up from the deck: if anything covers it, keep
+	-- that roof and hang the crane under it instead.
+	local params = RaycastParams.new()
+	params.FilterDescendantsInstances = { dock }
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local cover
+	for _, o in { Vector3.zero, side * 60 + deep * 60, side * 60 - deep * 60, -side * 60 + deep * 60, -side * 60 - deep * 60 } do
+		local hit = workspace:Raycast(spot.Position + Vector3.yAxis + o, Vector3.yAxis * 400, params)
+		if hit then
+			cover = math.min(cover or math.huge, hit.Position.Y - floor)
+		end
+	end
+
 	-- Roof: girders across the bay every ~60 studs, plates between them, and a dark gap every third bay as a
 	-- smoke vent so the roof never reads as one flat lid.
 	local girders = math.max(math.floor(long / 60), 2)
-	for i = 0, girders do
+	for i = 0, if cover then -1 else girders do
 		local z = -long / 2 + long * i / girders
 		local a = center + deep * z - side * wide / 2
 		local b = center + deep * z + side * wide / 2
@@ -133,7 +146,7 @@ local function dress(dock, hub)
 	end
 
 	-- Overhead crane: two rails along the bay, a bridge across it over the turntable, a trolley and a hook block.
-	local rail = top - floor - 18
+	local rail = if cover then math.min(top - floor - 18, cover - 17) else top - floor - 18
 	for _, s in { -1, 1 } do
 		local off = side * s * (wide / 2 - 8)
 		span(model, "Beam", center + off - deep * long / 2 + Vector3.yAxis * rail, center + off + deep * long / 2 + Vector3.yAxis * rail, 5, 9, RUST, Enum.Material.CorrodedMetal)
