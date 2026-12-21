@@ -374,7 +374,7 @@ local parts: { [string]: { string } } = {
 		"Cloudbreaker",
 		"Meteor Shower",
 		"Empty Sky",
-		"Wingclipper",
+		"Lightkeeper",
 		"Icarus",
 	},
 	Missile = {
@@ -400,7 +400,7 @@ local parts: { [string]: { string } } = {
 		"Long Shadow",
 		"Plague of Locusts",
 		"Carrion Swarm",
-		"All-Seeing",
+		"Fathom",
 		"Fate",
 	},
 	Drone = {
@@ -426,7 +426,7 @@ local parts: { [string]: { string } } = {
 		"Heart of the Mountain",
 		"Phoenix Thread",
 		"Last Rites",
-		"Miracle",
+		"Aqua Vitae",
 		"Lazarus",
 	},
 	Blink = {

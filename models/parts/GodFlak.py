@@ -1,54 +1,77 @@
-"""Wingclipper: the God flak gun. Wings folded along a temple, with golden shears open across both sides of the rack."""
+"""Last Light: the God flak gun. A lighthouse lantern room on the gun's back, with a Fresnel lens that burns, a red cone roof and a railed gallery, on worn and patched armor."""
 
 import math
-
-from kit.flak import at, base
+from mathutils import Matrix, Vector
 from kit.kit import Part, box
-from kit.weapon import SIDES, collar, cross, flank, front, right, top
+from kit.flak import at, base
+from kit.weapon import SIDES, collar, top, right, left, flank, cross
 
 GRADE = "God"
-GLOW = "#ffd766"
+GLOW = "#f7c97a"
+SIZE = (12, 30, 14)
+
+Y = -2.2
+
+
+def ring(r, n, rot=0.0):
+    return [(math.cos(rot + math.tau * i / n) * r, math.sin(rot + math.tau * i / n) * r) for i in range(n)]
 
 
 def build():
-    p = Part("GodFlak", (12, 30, 14), seed=569)
-    arch = [(-4.9, -5.0), (4.9, -5.0), (4.9, 3.0), (3.4, 4.7), (0, 5.6), (-3.4, 4.7), (-4.9, 3.0)]
-    base(p, "Flak", arch, arch, (0, 0))
-    # The shears: two crossed blades with ring handles on a white panel.
-    flank(p, 3.0, box(-13.2, -3.6, -5.2, 6.4, 1.2), 1.1, rivets=False, layer=None)
-    for side, sign in SIDES:
-        place = side(4.15 * sign)
-        for s in (1, -1):
-            u, v = math.cos(0.5 * s), math.sin(0.5 * s)
-            blade = [(-0.4, -0.35), (3.0, -0.28), (3.7, 0.1), (3.0, 0.34), (-0.4, 0.35), (-2.4, 0.2), (-2.4, -0.2)]
-            def turn(points, u=u, v=v):
-                return [(sign * (-9.0 + a * u - b * v), 1.3 + a * v + b * u) for a, b in (points if sign > 0 else reversed(points))]
-            p.slab("Glow", place, turn(blade), 0.32 + 0.08 * s, 0.07)
-            loop = [(-3.25 + math.cos(a) * 1.0, math.sin(a) * 1.0) for a in (math.pi * 2 * i / 14 for i in range(14))]
-            p.band("Glow", place, turn(loop), 0, 0.26, 0, 0.36)
-        p.bolt(place, sign * -9.0, 1.3, 0.38, 0.34)
-    # Wings: feathers in two rows along the barrels.
+    p = Part("GodFlak", SIZE, seed=4401)
+    plate = ring(5.3, 8, math.pi / 8)
+    base(p, "Flak", plate, plate, (3, 2))
+    # Gallery deck with red band.
+    p.slab("Accent", top(4.1, Y), p.chipped(ring(3.3, 8, math.pi / 8), 2, 0.5), 0.45, 0.12)
+    p.slab("Primary", top(4.55, Y), ring(3.0, 8, math.pi / 8), 0.2, 0.06)
+    p.rivets(top(4.1, Y), [Vector(v) for v in ring(3.05, 8, math.pi / 8)], 0.45)
+    # Gallery railing: 16 posts, 2 rails.
+    for i, (x, y) in enumerate(ring(3.05, 16)):
+        h = 5.2 if i == 5 else 5.55
+        p.turned("Detail", (x, Y + y, 4.75), (x, Y + y, h), [(0, 0.1), (0.1, 0.08), (0.9, 0.08), (1, 0.11)], 6)
+    for z in (5.15, 5.55):
+        p.band("Detail", top(z, Y), ring(3.12, 24), 0, 0.1, 0, 0.07)
+    # Lens drum: Fresnel grooves, glowing.
+    prof = []
+    for k in range(7):
+        t = k / 6
+        prof += [(min(t, 1), 1.85 - abs(t - 0.5) * 0.3), (min(t + 0.06, 1), 1.72 - abs(t - 0.5) * 0.3)]
+    p.turned("Glow", (0, Y, 4.75), (0, Y, 6.05), prof[:-1] + [(1, 1.7)], 24)
+    # Glazing frame: 8 bars, 2 rings.
+    for x, y in ring(2.05, 8, math.pi / 8):
+        p.turned("Detail", (x, Y + y, 4.75), (x, Y + y, 6.1), [(0, 0.1), (1, 0.1)], 6)
+    for z in (5.2, 5.6):
+        p.band("Detail", top(z, Y), ring(2.12, 16, math.pi / 16), 0, 0.12, 0, 0.08)
+    # Cone roof: 8 ribs, vent ball, rod.
+    p.turned("Accent", (0, Y, 6.05), (0, Y, 6.7), [(0, 2.35), (0.15, 2.25), (0.3, 2.0), (0.75, 0.85), (1, 0.3)], 24)
+    for x, y in ring(1.0, 8):
+        p.horn("Accent", [(x * 2.2, Y + y * 2.2, 6.1), (x * 1.3, Y + y * 1.3, 6.5), (x * 0.4, Y + y * 0.4, 6.72)], [0.09, 0.08, 0.06], 6)
+    p.ball("Detail", (0, Y, 6.72), 0.2, 12)
+    p.turned("Detail", (0.35, Y - 0.35, 6.4), (0.35, Y - 0.35, 6.98), [(0, 0.05), (1, 0.03)], 6)
+    # Lantern struts and pistons.
     for s in (1, -1):
-        for row, (count, z, long) in enumerate(((5, 2.4, 6.2), (4, 1.3, 4.6))):
-            for i in range(count):
-                tip = 6.0 + long - i * 0.75
-                drop = i * 0.75
-                f = [(s * (4.0 + row * 0.5), 4.6, z - drop * 0.6), (s * (4.5 + row * 0.45), (4.6 + tip) / 2, z + 0.5 - drop), (s * (4.3 + row * 0.35), tip, z + 0.7 - drop * 1.25)]
-                p.horn("Primary" if row == 0 else "Accent", f, [0.62, 0.66, 0.05], 6, 0.3, (0, 0, 1))
-        p.slab("Primary", right(s * 3.9 - 0.8), [(3.4, -3.2), (5.6, -2.4), (5.9, 3.0), (3.4, 3.8)], 1.6, 0.3, both=True)
-        with p.placed(at(s * 2.3)):
-            collar(p, "Primary", 4.2, 6.0, 1.2, 1.2, 0.6, sides=30, chamfer=0.2)
-            collar(p, "Accent", 10.2, 10.7, 1.2, 1.2, 0.5, sides=30)
-            for k in range(8):
-                a = math.pi * (k + 0.5) / 4
-                c, t = math.cos(a), math.sin(a)
-                p.horn("Accent", [(c * 1.4, 10.5, t * 1.4), (c * 1.75, 11.1, t * 1.75), (c * 1.8, 11.9, t * 1.8)], [0.4, 0.42, 0.04], 6, 0.35, (-t, 0, c))
-    p.armor("Primary", top(4.0), [(-2.9, -3.8), (2.9, -3.8), (2.9, 3.0), (0, 4.8), (-2.9, 3.0)], 0.9, rivets=False)
-    p.slab("Accent", top(4.8), [(0, -2.4), (0.45, -0.45), (2.0, 0), (0.45, 0.45), (0, 2.4), (-0.45, 0.45), (-2.0, 0), (-0.45, -0.45)], 0.35, 0.08)
-    p.slab("Primary", front(5.2), [(-3.0, 1.6), (3.0, 1.6), (3.0, 2.8), (0, 4.4), (-3.0, 2.8)], 1.0, 0.25)
-    p.slab("Primary", cross(-11.9), box(-3.2, -3.4, 3.2, 3.6, 1.1), 1.2, 0.32, both=True)
-    for x in (-1, 1):
-        column = [(0, 0.75), (0.08, 0.75), (0.12, 0.48), (0.5, 0.54), (0.86, 0.46), (0.9, 0.75), (1, 0.75)]
-        p.turned("Primary", (x * 2.4, -13.6, -3.4), (x * 2.4, -13.6, 3.4), column, 18)
-        p.ball("Accent", (x * 2.4, -13.6, 3.9), 0.65, 16)
+        p.turned("Hardware", (s * 2.2, Y - 2.6, 4.1), (s * 2.2, Y - 2.6, 4.55), [(0, 0.35), (0.5, 0.42), (1, 0.32)], 10)
+        p.piston((s * 2.6, Y - 4.6, 4.15), (s * 2.3, Y - 2.5, 4.5), 0.22, 0.4)
+    # Barrel bands, red and white.
+    for x in (-2.3, 2.3):
+        with p.placed(at(x)):
+            for k in range(4):
+                collar(p, "Accent" if k % 2 == 0 else "Primary", 6.0 + k * 1.7, 7.4 + k * 1.7, 1.25, 1.25, 0.3, sides=26)
+                p.ring_of_bolts(cross(6.0 + k * 1.7), 1.45, 6, 0, 0.12)
+    # Worn armor: chipped plates, welded patches, hoses.
+    outline = [(-12.2, -2.4), (-10.4, -3.8), (-5.6, -3.8), (-5.6, 3.8), (-10.4, 3.8), (-12.2, 2.4)]
+    flank(p, 3.1, outline, 0.6, "Primary", layer="Accent", chips=5)
+    p.patch("Primary", right(3.86), -8.4, 1.9, 1.8, 1.4, 0.25, welded=True)
+    p.patch("Accent", left(-3.86), 8.6, -1.6, 1.6, 1.2, -0.2, welded=False)
+    p.patch("Primary", left(-3.86), 10.8, 1.5, 1.2, 1.0, 0.3, welded=True)
+    p.vent(right(3.86) @ Matrix.Translation((-10.5, -1.4, 0)), 1.6, 1.8, 4)
+    # Roof armor behind the lantern, layered, with cooling fins.
+    p.armor("Primary", top(4.1), [(-2.9, -11.8), (2.9, -11.8), (2.9, -6.6), (2.2, -5.8), (-2.2, -5.8), (-2.9, -6.6)], 0.5, layer="Accent", chips=3)
+    p.fins("Hardware", top(4.85, -8.6), 2.6, 0.7, 2.6, 6)
+    # Recoil buffers under each barrel, bare.
+    for x in (-2.3, 2.3):
+        p.piston((x, 1.2, -1.9), (x, 6.4, -1.5), 0.32, 0.45)
+    for s in (1, -1):
+        p.hose([(s * 3.0, -11.4, 3.6), (s * 3.7, -9.0, 4.4), (s * 3.2, Y - 3.0, 4.6)], 0.2, "Detail")
     return p
+

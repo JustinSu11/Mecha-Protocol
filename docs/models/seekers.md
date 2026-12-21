@@ -21,7 +21,7 @@ Claude made these on 2026-12-20 for D70 of the [handoff](../HANDOFF.md), from th
 | Long Shadow, `ColossusSeeker` | Long leash | Cast blocks with a sundial, and a long blade under the barrel | The edge of the blade and a streak on both sides of it, amber | 9,572 | 6,898 |
 | Plague of Locusts, `CataclysmSeeker` | Wide eye | A locust: folded wings on the roof, jumping legs with thorns on the sides, jaws and feelers | 39 facets of the eye, yellow-green | 11,314 | 9,352 |
 | Carrion Swarm, `ExtinctionSeeker` | Swarm | A spine and bare ribs around the breech, with scraps of hide, and bone fingers that hold the nest | 11 of the 19 cells, rust red. The middle one is dark | 13,026 | 10,448 |
-| All-Seeing, `GodSeeker` | Long leash | A wide-open eye on both sides of the breech, with gold lashes and a folded wing, and a column around the barrel | The eye, pale gold, around a square pupil | 11,042 | 9,092 |
+| Fathom, `GodSeeker` | Long leash | A brass diving helmet on the back: porthole faceplate, side ports, bolted corselet and an air hose. Worn: chipped plates, a welded patch, bare actuators under the barrel | The porthole and the three ports, sea teal | 12,044 | 7,500 |
 | Fate, `ForbiddenSeeker` | Plain | A die in a socket of bone fingers, a thread that winds from its spool around the barrel, and open shears | The pips of the die, violet | 11,544 | 8,000 |
 
 **Where the personal effects go**, in studs from the pivot (right, up, front):
@@ -32,7 +32,7 @@ Claude made these on 2026-12-20 for D70 of the [handoff](../HANDOFF.md), from th
 | Long Shadow | The streaks run from (±0.5, −1.2, 4.9) to (±0.5, −1.0, 9.2) |
 | Plague of Locusts | The middle of the eye at (0, 0, 7.2), with a radius of 2.6 |
 | Carrion Swarm | The cells end at 9.65 in front, and lie within 3.7 studs of the middle |
-| All-Seeing | The pupils at (±3.2, 0.35, −6.3), facing out. The square is in `Accent` and `Primary`, not in the glow mesh |
+| Fathom | The porthole at (0, 0.9, −3.6), facing front, with a radius of 0.9. The side ports at (±2.6, 1.1, −5.9), facing out, and the top port at (0, 3.8, −5.9) |
 | Fate | The middle of the die at (0, 1.75, −6.2). It is 3.2 studs wide. Its pips are one mesh and its body is in `Accent`, so a rolling die has to be an effect on top |
 
 **Checked by machine:** the build script, for the size, the meshes and loose pieces. 81 rays from inside each middle barrel to 60 studs past it: nothing is in the way, and each bore is open for at least 2.3 studs.

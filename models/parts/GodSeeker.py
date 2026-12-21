@@ -1,60 +1,62 @@
-"""All-Seeing: the God seeker. One wide-open eye at the foot of the antenna, under lids of marble, with a wing folded behind it."""
+"""Fathom: the God seeker. A brass diving helmet with a porthole eye at the front, side ports and an air hose, on worn and patched armor."""
 
 import math
-
-from mathutils import Matrix
-
+from mathutils import Matrix, Vector
 from kit.kit import Part, box
 from kit.seeker import base
 from kit.small import PLATE
-from kit.weapon import SIDES, bottom, collar, cross, flank, top
+from kit.weapon import cross, front, top, right, left, flank
 
 GRADE = "God"
-GLOW = "#ffe08a"
+GLOW = "#7fe6ee"
+SIZE = (8, 20, 8)
 
-
-def almond(w, h, steps=7):
-    """The outline of an eye."""
-    upper = [(w * math.cos(math.pi * i / steps), h * math.sin(math.pi * i / steps) ** 1.2) for i in range(steps + 1)]
-    return upper + [(x, -y * 0.85) for x, y in reversed(upper[1:-1])]
+HY, HZ, HR = -5.9, 0.9, 2.55
 
 
 def build():
-    p = Part("GodSeeker", (8, 20, 8), seed=1011)
-    base(p, "Long leash", PLATE, [(math.cos(math.tau * (i + 0.5) / 16) * 3.98, math.sin(math.tau * (i + 0.5) / 16) * 3.98) for i in range(16)], (0, 0))
-    # The eye, on both sides of the breech: marble, a gold rim, the light, and a square pupil.
-    for side, sign in SIDES:
-        place = side(1.45 * sign) @ Matrix.Translation((-6.3 * sign, 0.35, 0))
-        # It starts a little behind the lashes, because two faces in one plane turn black.
-        p.slab("Primary", place @ Matrix.Translation((0, 0, -0.02)), almond(3.1, 2.9), 1.17, 0.25)
-        p.band("Accent", place, almond(2.75, 2.1), 0, 0.42, 1.1, 0.5)
-        p.slab("Glow", place, almond(2.35, 1.65), 1.3, 0.1)
-        p.slab("Accent", place, box(-0.72, -0.72, 0.72, 0.72, 0.1), 1.6, 0.12)
-        p.slab("Primary", place, box(-0.42, -0.42, 0.42, 0.42, 0.06), 1.72, 0.08)
-        # Lashes, like the rays of a sun.
-        for i in range(7):
-            a = math.pi * (0.12 + 0.76 * i / 6)
-            at = place @ Matrix.Rotation(a, 4, "Z")
-            near = math.hypot(math.cos(a) * 2.5, math.sin(a) * 2.2)
-            far = near + 0.75 + 0.25 * (i % 2)
-            p.slab("Accent", at, [(near + 0.03, -0.2), (far, -0.04), (far, 0.04), (near + 0.03, 0.2)], 1.45, 0.03)
-        # A wing folded under the eye, its feathers to the back.
-        for k in range(4):
-            z = -1.5 - k * 0.52
-            path = [(sign * 2.6, -3.2 + k * 0.3, z), (sign * (3.1 - k * 0.2), -5.8, z - 0.25), (sign * (2.6 - k * 0.2), -9.4 + k * 0.6, z + 0.1)]
-            p.horn("Primary", path, [0.5, 0.48, 0.07], 6, 0.5, (0, 0, 1))
-    # The roof and the belly, as slim marble with gold edges.
-    p.armor("Primary", top(2.5), [(-1.6, -3.4), (1.6, -3.4), (1.6, 0.4), (0.7, 1.7), (-0.7, 1.7), (-1.6, 0.4)], 0.45, rivets=False)
-    p.armor("Primary", bottom(-2.5), [(-1.5, -8.2), (1.5, -8.2), (1.5, 0.2), (0.6, 1.6), (-0.6, 1.6), (-1.5, 0.2)], 0.7, rivets=False)
-    # A column for a barrel jacket: flutes between two gold rings.
-    p.turned("Primary", (0, 3.0, 0), (0, 4.2, 0), [(0, 1.5), (0.3, 1.85), (0.7, 1.85), (1, 1.5)], 28)
-    for i in range(10):
-        a = math.tau * i / 10
-        p.turned("Primary", (math.cos(a) * 1.05, 4.0, math.sin(a) * 1.05), (math.cos(a) * 0.95, 7.2, math.sin(a) * 0.95), [(0, 0.26), (1, 0.22)], 10)
-    for y in (4.05, 6.9):
-        collar(p, "Accent", y, y + 0.5, 1.05, 1.05, 0.4, sides=28, chamfer=0.12)
+    p = Part("GodSeeker", SIZE, seed=5501)
+    disc = [(math.cos(math.tau * (i + 0.5) / 12) * 3.95, math.sin(math.tau * (i + 0.5) / 12) * 3.95) for i in range(12)]
+    base(p, "Long leash", PLATE, disc, (2, 0))
+    # Helmet bonnet with seam band.
+    prof = [(0, 0.3), (0.08, 0.9)] + [(0.5 + 0.5 * -math.cos(math.pi * t / 10), math.sin(math.pi * t / 10) * HR) for t in range(1, 10)] + [(1, 0.3)]
+    p.turned("Primary", (0, HY, HZ - HR), (0, HY, HZ + HR), [(t, max(r, 0.3)) for t, r in prof], 28)
+    p.turned("Accent", (0, HY, HZ - 0.12), (0, HY, HZ + 0.12), [(0, HR + 0.02), (0.5, HR + 0.1), (1, HR + 0.02)], 28)
+    p.patch("Primary", top(HZ + 2.33, HY, -0.95), 0, 0, 0.9, 0.8, 0.3, welded=True)
+    # Corselet flange with 12 bolts.
+    z0 = HZ - HR * 0.8
+    p.turned("Accent", (0, HY, z0), (0, HY, z0 + 0.6), [(0, 2.2), (0.5, 2.35), (1, 2.1)], 28)
+    for i in range(12):
+        a = math.tau * i / 12
+        if i == 7:
+            continue
+        p.bolt(top(z0 + 0.6, HY + math.sin(a) * 1.9, math.cos(a) * 1.9), 0, 0, 0, 0.14)
+    # Side ports (2): brass rims, glass.
     for s in (1, -1):
-        p.horn("Accent", [(s * 1.4, 3.6, -0.9), (s * 2.5, 5.6, -1.5), (s * 2.1, 8.6, -0.7)], [0.42, 0.4, 0.05], 6, 0.5, (0, 0, 1))
-    flank(p, 1.45, [(0.5, -0.8), (3.2, -0.6), (3.2, 0.6), (0.5, 0.8)], 0.3, rivets=False, trim="Primary")
-    p.slab("Primary", cross(2.9), box(-1.9, -1.5, 1.9, 1.5, 0.6), 1.2, 0.25, both=True)
+        p.turned("Accent", (s * (HR * 0.86), HY, HZ + 0.2), (s * (HR + 0.08), HY, HZ + 0.2), [(0, 0.85), (0.6, 0.9), (1, 0.78)], 20)
+        p.turned("Glow", (s * (HR + 0.05), HY, HZ + 0.2), (s * (HR + 0.11), HY, HZ + 0.2), [(0, 0.55), (1, 0.55)], 20)
+        for k in range(4):
+            a = math.tau * k / 4 + 0.4
+            p.bolt(right(s * (HR + 0.08), HY, HZ + 0.2) if s > 0 else left(s * (HR + 0.08), HY, HZ + 0.2), math.cos(a) * 0.72 * s, math.sin(a) * 0.72, 0, 0.08)
+    # Top port.
+    p.turned("Accent", (0, HY, HZ + HR - 0.15), (0, HY, HZ + HR + 0.3), [(0, 0.6), (0.6, 0.62), (1, 0.45)], 18)
+    p.turned("Glow", (0, HY, HZ + HR + 0.29), (0, HY, HZ + HR + 0.34), [(0, 0.36), (1, 0.36)], 18)
+    # Air hose with clamps.
+    p.hose([(0, HY - HR * 0.7, HZ + 1.2), (0, -9.4, HZ + 0.2), (0, -9.3, -1.8), (0, -8.2, -2.4)], 0.35, "Detail")
+    p.hose([(1.2, HY - 1.0, HZ - 1.6), (2.0, -4.0, -2.4), (1.7, -1.0, -2.6)], 0.16, "Detail")
+    # Faceplate eye: a porthole on the front of the helmet, glass, 3 guard bars.
+    fy = HY + HR * 0.93
+    circle = [(math.cos(math.tau * i / 26) * 1.25, math.sin(math.tau * i / 26) * 1.25) for i in range(26)]
+    p.band("Accent", cross(fy + 0.3, 0, HZ), circle, 0, 0.42, 0, 0.6)
+    p.turned("Glow", (0, fy - 0.2, HZ), (0, fy + 0.05, HZ), [(0, 0.9), (1, 0.9)], 26)
+    p.ring_of_bolts(front(fy + 0.3, 0, HZ), 1.05, 8, 0, 0.09)
+    for k in (-0.45, 0, 0.45):
+        p.turned("Accent", (-1.05, fy + 0.45, HZ + k), (1.05, fy + 0.45, HZ + k), [(0, 0.07), (0.05, 0.1), (0.95, 0.1), (1, 0.07)], 8)
+    # A bracket that ties the right side plate to the frame, so it holds when Detail is hidden far away.
+    p.slab("Primary", right(0.8), box(-1.4, -2.4, 1.4, -1.5, 0.1), 1.45, 0.1)
+    # Worn armor: chipped plates, welded patch, actuators.
+    flank(p, 1.5, [(-8.4, -2.6), (-7.4, -2.8), (-3.9, -2.8), (-3.9, -0.6), (-7.4, -0.6), (-8.4, -1.2)], 0.4, "Primary", layer="Accent", chips=2)
+    p.armor("Primary", top(2.8), [(-1.4, 0.2), (1.4, 0.2), (1.4, 3.4), (-1.4, 3.4)], 0.4, chips=2)
+    for s in (1, -1):
+        p.piston((s * 0.9, 1.0, -2.2), (s * 0.3, 7.6, -0.45), 0.18, 0.4)
     return p

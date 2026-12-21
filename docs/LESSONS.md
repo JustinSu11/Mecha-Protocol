@@ -280,3 +280,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-20
 - **Check:** by eye: the line-up of one grade's parts across types
 - **Repeats:** 0
+
+### L30. A themed part is still one of our weapons
+
+- **Meant:** A part's own theme sits on the game's shared weapon body. Built as a whole antique on its own, it stops matching the art style. The worn, gritty finish reads best, and its effects are built layer by layer, not as one picture.
+- **Sure:** yes
+- **Do:** Build the theme with the kit's `base()` for the part's own style, and show the theme in added pieces. Use the worn finish of D69. Make effects with the eight layers, one at a time, with a look after each, and check them on a bright background too.
+- **From:** Justin, 2026-12-21
+- **Check:** by eye: the part next to today's parts of its type; `lune run models` for the shared meshes
+- **Repeats:** 0
