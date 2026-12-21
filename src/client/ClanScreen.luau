@@ -280,7 +280,7 @@ function ClanScreen.start()
 		local label = text(bar, string.upper(words), pick(15, 12), fonts.title)
 		label.TextColor3 = colors.ink
 		label.Position = UDim2.fromOffset(pick(14, 9), 0)
-		label.Size = UDim2.new(0.7, 0, 1, 0)
+		label.Size = UDim2.fromScale(0.7, 1)
 		return bar, tall
 	end
 	-- Two lines of text in a row: a name and something quieter under it.
@@ -704,9 +704,9 @@ function ClanScreen.start()
 			isListed = isListed or (own ~= nil and row.id == own.id)
 		end
 		local function put(parent: Instance, y: number, row: Clans.BoardRow, rank: string)
-			local line = line(parent, y, tall, own ~= nil and row.id == own.id)
+			local holder = line(parent, y, tall, own ~= nil and row.id == own.id)
 			local size = pick(34, 26)
-			local badge = text(line, rank, pick(18, 13), fonts.title)
+			local badge = text(holder, rank, pick(18, 13), fonts.title)
 			badge.AnchorPoint = Vector2.new(0, 0.5)
 			badge.Position, badge.Size = UDim2.new(0, pad, 0.5, 0), UDim2.fromOffset(size, size)
 			badge.BackgroundTransparency = 0
@@ -718,13 +718,13 @@ function ClanScreen.start()
 			badge.TextColor3 = if row.rank >= 1 and row.rank <= 3 then colors.ink else colors.bone
 			badge.TextXAlignment = Enum.TextXAlignment.Center
 			words(
-				line,
+				holder,
 				pick(60, 43),
 				pick(150, 110),
 				`{UiText.escape(row.name)} {tagText(row.tag)}`,
 				`{row.size}/{Clans.MAX_MEMBERS} pilots`
 			)
-			local points = text(line, UiText.number(row.score), pick(18, 14), fonts.number)
+			local points = text(holder, UiText.number(row.score), pick(18, 14), fonts.number)
 			points.AnchorPoint = Vector2.new(1, 0)
 			points.Position, points.Size = UDim2.new(1, -pad, 0, 0), UDim2.new(0, 140, 1, 0)
 			points.TextXAlignment = Enum.TextXAlignment.Right
