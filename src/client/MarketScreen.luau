@@ -220,10 +220,10 @@ function MarketScreen.start()
 	for index = 1, BlackMarket.ROBUX_DEALS do
 		local card = Ui.item(premiumGrid, index)
 		premiumCards[index] = card
-		local mark = Ui.label(card.button, "?", 56, Ui.fonts.title)
-		mark.Position = card.view.Position
-		mark.Size = card.view.Size
-		mark.ZIndex = 2
+		-- Over the whole picture, where the model would be.
+		local mark = Ui.label(card.stripe, "?", 56, Ui.fonts.title)
+		mark.Size = UDim2.fromScale(1, 1)
+		mark.ZIndex = 5
 		Ui.outline(mark)
 		mark.TextXAlignment = Enum.TextXAlignment.Center
 		marks[index] = mark
