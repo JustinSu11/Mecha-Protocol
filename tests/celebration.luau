@@ -52,6 +52,8 @@ for grade = 1, 12 do
 	assert(Vfx.puffs(burst, true) <= Vfx.MOST_LIGHT_PUFFS, "too many particles for a phone")
 	local layers: { [number]: boolean } = {}
 	for _, layer in burst.layers do
+		-- Danny's agent, 2026-12-21: at grade 8 the glow hid the open lid.
+		assert(layer.layer ~= 2 or (layer.clear or 0) >= 0.5, "the open lid shows through the glow")
 		layers[layer.layer] = true
 	end
 	for number = 1, #Vfx.LAYERS do

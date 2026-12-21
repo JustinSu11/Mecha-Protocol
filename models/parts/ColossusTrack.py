@@ -26,13 +26,17 @@ def build():
     with p.group("Wheels with lit hubs"):
         for s in (1, -1):
             for y, z, r in wheels:
-                a, b = s * 2.0, s * 6.25
-                p.turned("Primary", (a, y, z), (b, y, z), [(0, r * 0.95), (0.05, r), (0.95, r), (1, r * 0.9), (1, r * 0.66), (0.9, r * 0.6), (0.9, 0.05)], 24)
                 p.turned("Glow", (s * 5.7, y, z), (s * 6.1, y, z), [(0, r * 0.5), (1, r * 0.5)], 20)
                 p.turned("Hardware", (s * 5.7, y, z), (s * 6.5, y, z), [(0, r * 0.36), (0.8, r * 0.36), (1, r * 0.26)], 16)
-                face = frame((s * 5.9, y, z), (0, s, 0), (0, 0, 1))
-                for k in range(3):
-                    p.slab("Primary", face @ Matrix.Rotation(math.tau * k / 3 + 0.4, 4, "Z"), [(r * 0.28, -r * 0.26), (r * 0.72, -r * 0.34), (r * 0.72, r * 0.34), (r * 0.28, r * 0.26)], 0.5, 0.12)
+        # Each axle turns as one piece with the wheels of both belts. The round hubs look the same turned, so they stay.
+        for i, (y, z, r) in enumerate(wheels):
+            with p.turns(f"Wheels{i + 1}", "Primary"):
+                for s in (1, -1):
+                    a, b = s * 2.0, s * 6.25
+                    p.turned("Primary", (a, y, z), (b, y, z), [(0, r * 0.95), (0.05, r), (0.95, r), (1, r * 0.9), (1, r * 0.66), (0.9, r * 0.6), (0.9, 0.05)], 24)
+                    face = frame((s * 5.9, y, z), (0, s, 0), (0, 0, 1))
+                    for k in range(3):
+                        p.slab("Primary", face @ Matrix.Rotation(math.tau * k / 3 + 0.4, 4, "Z"), [(r * 0.28, -r * 0.26), (r * 0.72, -r * 0.34), (r * 0.72, r * 0.34), (r * 0.28, r * 0.26)], 0.5, 0.12)
     with p.group("Black core with the light strip"):
         p.slab("Hardware", right(-2.0), [(-20.5, -5.5), (-17, -7.5), (6, -7.5), (9.5, -4), (10.5, 1), (20, 5.0), (19, 6.0), (-20.5, 6.0)], 4.0, 0.3, both=True)
         for s in (1, -1):
@@ -65,12 +69,14 @@ def build():
         dy, dz, dr = 16.2, -4.5, 3.2
         p.turned("Hardware", (-4.6, dy, dz), (4.6, dy, dz), [(0, dr * 0.9), (0.03, dr), (0.97, dr), (1, dr * 0.9)], 24)
         p.turned("Hardware", (-6.0, dy, dz), (6.0, dy, dz), [(0, 0.8), (1, 0.8)], 12)
-        for row in range(3):
-            for i in range(8):
-                a = math.tau * (i + row * 0.33) / 8
-                out, ahead = Vector((0, math.cos(a), math.sin(a))), Vector((0, -math.sin(a), math.cos(a)))
-                m = frame(Vector((-3.0 + row * 3.0, dy, dz)) - Vector((1.2, 0, 0)), ahead, out)
-                p.slab("Secondary", m if (m.to_3x3() @ Vector((0, 0, 1))).x > 0 else frame(Vector((-3.0 + row * 3.0 + 1.2, dy, dz)), ahead, out), [(-1.3, dr - 0.3), (1.0, dr - 0.3), (1.35, dr + 1.85), (0.6, dr + 1.1)], 2.4, 0.3, both=True)
+        # Evenly spaced all around, so the middle of the teeth is on the axle.
+        with p.turns("Teeth", "Secondary"):
+            for row in range(3):
+                for i in range(8):
+                    a = math.tau * (i + row / 3) / 8
+                    out, ahead = Vector((0, math.cos(a), math.sin(a))), Vector((0, -math.sin(a), math.cos(a)))
+                    m = frame(Vector((-3.0 + row * 3.0, dy, dz)) - Vector((1.2, 0, 0)), ahead, out)
+                    p.slab("Secondary", m if (m.to_3x3() @ Vector((0, 0, 1))).x > 0 else frame(Vector((-3.0 + row * 3.0 + 1.2, dy, dz)), ahead, out), [(-1.3, dr - 0.3), (1.0, dr - 0.3), (1.35, dr + 1.85), (0.6, dr + 1.1)], 2.4, 0.3, both=True)
         for s, side in ((1, right), (-1, left)):
             arm = [(9.0, 1.0), (9.6, -1.4), (13.8, -6.0), (17.0, -6.6), (18.4, -4.6), (17.6, -2.4), (13.4, 1.8)]
             arm = arm if s > 0 else [(-a, b) for a, b in reversed(arm)]

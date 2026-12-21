@@ -135,7 +135,32 @@ for _, off in { 0, 6, 11 } do
 	assert((Barrel.live(floating) - tip).Magnitude < 1e-2, "The model's muzzle is somewhere else")
 end
 floating.Name = "JunkScattergun"
-assert(Barrel.tip(floating, Vector3.zero, from, 1) == from, "The pellets of one gun start apart")
+-- All pellets of a scattergun leave the muzzle its model marks, also when that isn't in the middle of the block, such as
+-- the Riot one's, 2.7 studs above it. They fan out up to 6 degrees around the aim.
+local mark = {
+	Position = Vector3.new(0, 2.7, -6),
+	IsA = function()
+		return true
+	end,
+}
+joint.PrimaryPart = {
+	FindFirstChild = function()
+		return mark
+	end,
+}
+floating.Position = from
+local volley = {}
+for index = 1, 8 do
+	local fan = CFrame.Angles(0, 0, index * math.pi / 4) * CFrame.Angles(math.rad(6), 0, 0) * Vector3.new(0, 0, -300)
+	volley[index] = { gun = floating, from = from, to = stands * fan }
+end
+local aim = Barrel.aims(volley)[floating]
+local seen = stands * mark.Position
+assert(
+	(Barrel.tip(floating, aim, from, 1) - seen).Magnitude < 0.02,
+	"The pellets don't leave the barrel that players see"
+)
+joint.PrimaryPart = nil
 floating.Name = "JunkCannon"
 assert(Barrel.adrift(floating, 1, CFrame.identity) == Vector3.zero)
 

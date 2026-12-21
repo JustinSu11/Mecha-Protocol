@@ -1317,7 +1317,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 | Limit | Number |
 | --- | --- |
 | Triangles | No limit. Justin decided this on 2026-12-19. Report the count of each model, of the heaviest mech of 400 parts, and of a normal big fight with 8 mechs within 250 studs and 24 farther away |
-| Meshes in a model | At most 6: one for each paint channel, one for bare hardware, one for glow and one for small detail. Legs may have 15, because they bend |
+| Meshes in a model | At most 6: one for each paint channel, one for bare hardware, one for glow and one for small detail. Legs may have 15, because they bend. Tracks may have 12, because each axle turns on its own. Justin decided that on 2026-12-21 |
 | Different meshes in the whole game | No limit. Justin decided this on 2026-12-20. Report the count with each batch. Every part of grades 7 to 12 has a glow mesh that no other part uses |
 | Custom textures | None for now. Color and Roblox's own materials do the work, which also keeps painting simple. A shared detail texture was tested on 2026-12-18 and dropped, because it spoiled the Metal and Glow finishes |
 
@@ -1402,10 +1402,11 @@ There is no Doomsday guarantee for free crates since 2026-12-21: it counted the 
 
 **Each crate has a 3D model of its own,** and that model is what players see of it: in the shop, on a reward and when it opens. Justin decided this on 2026-12-21, after flat icons for the Rustbox and Lockbox were drawn. The top Roblox games show their crates this way: [RIVALS](https://robloxrivals.fandom.com/wiki/Standard_Weapon_Crate), [Blade Ball](https://bladeball.fandom.com/wiki/Crates) and [Arsenal](https://robloxarsenal.fandom.com/wiki/Cases) all show a crate or case as an object, not a symbol.
 
-- **Techy.** The crates are machines: sealed tech cases with locks, panels and lights, not wooden chests. They follow the part models' rules (no bare primitives, smooth shading, made from the kit in `models/kit/`) and the shop's bright look where they sit in the shop.
+- **They look like crates.** Justin asked for this on 2026-12-21: a box with corner armor, latches and a lid comes first, and the idea from the crate's name and odds is built into it. They follow the part models' rules (no bare primitives, smooth shading, made from the kit in `models/kit/`).
+- **The six ideas,** which Justin approved on 2026-12-21: the Rustbox is welded from a wrecked car, the Lockbox hangs on a huge padlock, the Warden has a helm for a lid and a barred cell in front, the Doomsday Crate carries two rockets and a clock whose lit hours are the grades it can hold, the Contraband Crate has a cut customs seal and a false bottom, and a hand with a ring on every finger holds the Kingpin Crate shut. The details are in [the spec](models/crates.md). They replace the Split Seal cases Danny had chosen earlier that day.
 - **One model for each of the six crates:** Rustbox, Lockbox, Warden Crate, Doomsday Crate, Contraband Crate and Kingpin Crate. Each one looks clearly different from the others, also small on a phone, by its shape and not only its color. A better crate looks more valuable.
 - **Pictures of a crate come from its model.** Where the screen needs an image, it is a render of the model, not a separate drawing. Scrap isn't a crate and keeps its icon.
-- Claude's choices, not Justin's: the word "sealed tech case", that a better crate looks more valuable, and that the opening shows the model.
+- Claude's choices, not Justin's: that a better crate looks more valuable, and that the opening shows the model.
 
 **Choosing a type:** before opening a crate, the player picks weapon, movement, structure or utility, and the main part is of that type. CPUs count as structure, and joints and arms count as utility. Every kind of part within the type is just as likely.
 

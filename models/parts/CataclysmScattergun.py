@@ -5,9 +5,9 @@ import math
 
 from mathutils import Vector
 
-from kit.blend import core, scars, shells, side_mount, slots, spot, tangent
+from kit.blend import cog, core, scars, shells, side_mount, slots, spot, tangent
 from kit.kit import Part, box
-from kit.weapon import bottom, collar, top, tube
+from kit.weapon import bottom, collar, right, top, tube
 
 GRADE = "Cataclysm"
 MUZZLE = (0, 11.75, 0)
@@ -60,6 +60,12 @@ def build():
                 p.turned("Primary", at(3.3), at(7.7), [(0, 1.3), (0.06, 1.42), (0.94, 1.42), (1, 1.3)], 18)
                 p.turned("Secondary", at(5.0), at(6.0), [(0, 1.42), (0.12, 1.55), (0.88, 1.55), (1, 1.42)], 18)
             p.turned("Hardware", at(7.6), at(8.7), [(0, 1.42), (0.3, 1.36), (0.7, 1.0), (1, 0.35)], 18)
+    with p.group("Feed collar and pawl"):
+        # The collar joins the six cans, and the pawl steps it on by one can for each shot.
+        cog(p, "Secondary", 2.9, 4.3, 4.85, 12, 0.5)
+        pawl = [(0.9, -4.45), (2.4, -4.6), (4.5, -3.7), (4.4, -2.5), (3.6, -2.0), (3.2, -2.9), (0.9, -3.4)]
+        p.slab("Accent", right(3.9), pawl, 0.85, 0.16)
+        p.turned("Hardware", (4.6, 1.7, -3.9), (5.1, 1.7, -3.9), [(0, 0.5), (0.7, 0.5), (1, 0.32)], 12)
     with p.group("Muzzle with five bores"):
         tube(p, "Secondary", [(8.3, 2.9, 2.9), (9.0, 3.25, 3.25), (11.4, 3.25, 3.25), (11.75, 3.0, 3.0), (11.4, 2.65, 2.65), (9.2, 2.6, 2.6)], 0, sides=8)
         collar(p, "Accent", 9.6, 10.5, 3.2, 3.2, 0.22, sides=8)

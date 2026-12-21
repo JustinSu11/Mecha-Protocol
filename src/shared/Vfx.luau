@@ -40,6 +40,8 @@ export type Layer = {
 	fall: number?,
 	drag: number?,
 	glow: number?,
+	-- How see-through the puffs start, from 0 to 1.
+	clear: number?,
 	streak: boolean?,
 }
 -- `skipped` says why a layer is left out, by its number. An effect that plays `often`, many times a second, only

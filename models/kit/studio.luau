@@ -6,8 +6,8 @@
 -- It builds, for every job:
 -- - ReplicatedStorage.PartModels.<part ID>: an invisible `Root` at the part's middle as the PrimaryPart, and one folder for
 --   each paint channel with its mesh, named `Body_<channel>` and welded to the root. src/shared/PartBlock.luau reads this.
--- - ReplicatedStorage.CrateModels.<crate ID>: a `Body` and a `Lid` model, each with such a root, and how the lid opens as
---   attributes. The game builds its crates in code now (src/client/CrateModels.luau), so nothing reads these yet.
+-- - ReplicatedStorage.CrateCases.<crate ID>: a `Body` and a `Lid` model, each with such a root, and how the lid opens as
+--   attributes. src/client/CrateModels.luau shows these.
 -- A model this script already built is skipped, so a run that stopped can start again. Set ONLY to redo some by name.
 local BASE = "http://localhost:8790/"
 local ONLY: { string }? = nil
@@ -104,7 +104,14 @@ local function build(spec): Model
 		KNOWN[`{spec.name}.{mesh.c}`] = asset
 		print(`MESH {spec.name}.{mesh.c} {asset}`)
 		local part = partFrom(asset)
+		-- `Primary.Wheels1` is a piece of the Primary channel that turns.
+		local channel = string.match(mesh.c, "^%a+") :: string
 		part.Name = `Body_{mesh.c}`
+		if mesh.roller then
+			-- src/shared/PartBlock.luau gives it a joint of its own, and src/client/Walk.luau rolls it.
+			part:SetAttribute("Roller", true)
+			part:SetAttribute("RollerDiameter", mesh.roller)
+		end
 		part.Size = part.MeshSize
 		part.CFrame = CFrame.new(vector(mesh.p))
 		part.Color = Color3.fromHex(mesh.color)
@@ -112,8 +119,8 @@ local function build(spec): Model
 		part.Anchored = true
 		part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
 		part.CastShadow = mesh.c ~= "Detail" and mesh.c ~= "Glow"
-		local folder = model:FindFirstChild(mesh.c) or Instance.new("Folder")
-		folder.Name = mesh.c
+		local folder = model:FindFirstChild(channel) or Instance.new("Folder")
+		folder.Name = channel
 		folder.Parent = model
 		part.Parent = folder
 		local weld = Instance.new("WeldConstraint")
@@ -180,7 +187,7 @@ local function run(job)
 	else
 		model:SetAttribute("OpenSlide", vector(spec.slide))
 	end
-	replace(folder("CrateModels"), model)
+	replace(folder("CrateCases"), model)
 end
 
 -- The jobs come from ServerStorage.ModelJobs when Rojo synced the jobs folder there (each .json becomes a ModuleScript),
@@ -197,7 +204,7 @@ local names = ONLY or fetch("index")
 local done, failed = 0, {}
 for _, name in names do
 	local crate = string.match(name, "^(%a+)Crate$") or (if name == "Rustbox" or name == "Lockbox" then name else nil)
-	local holder = ReplicatedStorage:FindFirstChild(if crate then "CrateModels" else "PartModels")
+	local holder = ReplicatedStorage:FindFirstChild(if crate then "CrateCases" else "PartModels")
 	local there = holder and holder:FindFirstChild(crate or name)
 	if there and there:GetAttribute("FromKit") and not ONLY and not UPLOAD_ONLY then
 		continue

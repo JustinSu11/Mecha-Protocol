@@ -39,6 +39,7 @@ local most = {
 	["parts/ForbiddenCannon.glb"] = 6,
 	["parts/JunkWheel.glb"] = 6,
 	["parts/JunkLeg.glb"] = 15,
+	["parts/ColossusTrack.glb"] = 12,
 	["map/small/Barrel.glb"] = 2,
 	["map/medium/Car.glb"] = 4,
 	["map/large/Crane.glb"] = 12,

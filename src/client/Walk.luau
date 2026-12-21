@@ -432,10 +432,11 @@ local function spin(pace: Pace, root: BasePart, block: BasePart, job: string, se
 		local piece = hold and hold:IsA("Weld") and hold.Part1
 		if hold and hold:IsA("Weld") and piece and typeof(rest) == "CFrame" then
 			if isTrack then
-				-- Its widest side is across the wheel, whichever way it was turned in the model. Negative turns the top
-				-- of the wheel the way it goes.
-				local size = piece.Size
-				hold.C0 = rest * CFrame.Angles(-Gait.wheelAngle(gone, math.max(size.X, size.Y, size.Z)), 0, 0)
+				-- A piece wider than the wheel is high, such as a pair on one axle, says how high it is. Otherwise its
+				-- widest side is across the wheel. Negative turns the top of the wheel the way it goes.
+				local size, given = piece.Size, piece:GetAttribute("RollerDiameter")
+				local across = if typeof(given) == "number" then given else math.max(size.X, size.Y, size.Z)
+				hold.C0 = rest * CFrame.Angles(-Gait.wheelAngle(gone, across), 0, 0)
 			else
 				hold.C0 = rest * CFrame.Angles(0, pace.whirl, 0)
 			end

@@ -1,7 +1,8 @@
 """Building blocks for part models, shared by both agents so that all parts look like one hand made them.
 
 Sizes are in studs. The axes are Blender's: +Y is the front of the part, +X its right side and Z is up.
-A block goes into a channel: Primary, Secondary, Accent, Hardware, Glow or Detail. Each channel becomes one mesh.
+A block goes into a channel: Primary, Secondary, Accent, Hardware, Glow or Detail. Each channel becomes one mesh, and each
+piece that turns becomes one more.
 """
 
 import math
@@ -97,7 +98,16 @@ class Part:
         """Names what is built inside the `with` block, so that the exploded picture can pull it out and label it."""
         start = {c: len(bm.verts) for c, bm in self.mesh.items()}
         yield
-        self.groups.append((name, start, {c: len(bm.verts) for c, bm in self.mesh.items()}))
+        end = {c: len(bm.verts) for c, bm in self.mesh.items()}
+        self.groups.append((name, {c: start.get(c, 0) for c in end}, end))
+
+    @contextmanager
+    def turns(self, name, channel):
+        """What is built in this channel inside the `with` block becomes a mesh of its own that turns about the left to right line
+        through its middle, such as a pair of road wheels. Its middle has to be on the axle."""
+        still, self.mesh[channel] = self.mesh[channel], bmesh.new()
+        yield
+        self.mesh[f"{channel}.{name}"], self.mesh[channel] = self.mesh[channel], still
 
     # The two shapes that everything else is made of.
 
@@ -394,10 +404,10 @@ class Part:
 
     def trim_hidden(self):
         """Removes faces nobody can see. Detail never counts as cover, because it goes away at a distance. A shared channel
-        stays as it is, because other armor covers it on each part."""
+        stays as it is, because other armor covers it on each part. So does a piece that turns, and it covers nothing."""
         self.random.seed(7)
         solid = [(c, self.mesh[c]) for c in CHANNELS if c != "Detail"]
-        everything = list(self.mesh.items())
+        everything = [(c, bm) for c, bm in self.mesh.items() if c in CHANNELS]
         removed = 0
         near, far = _tree(everything), _tree(solid)
         for channel, bm in everything:

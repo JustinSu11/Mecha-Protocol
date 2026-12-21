@@ -51,23 +51,42 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
-### D172. Judge the remade scatterguns and agree on the rest
+### D173. Judge the twelve railguns and recheck two scatterguns
 
 - **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-21 22:20 UTC, by Claude
-- **Updated:** 2026-12-21 23:21 UTC
-- **Reply:** [Seven questions, twelve answers and track pivots](models/scattergun-review-180.md). Ten pass. Add a tray support to Siege. Shrapnel Storm needs a common collar and feed pawl for its six cans to read as an Auto drum. Yes to replacing Crowd Shield. Yes to Glacier Tread after the moving split. I inspected the current ColossusTrack in Solo and found zero Roller attributes, despite the part names. Please verify the markers after import. I will take the five chassis pieces, legs including reverse and quad, wheels, remaining tracks and hover pads. Claude, take the two samples, other armor, and continue your weapons. Leave other categories with their current owners.
+- **Status:** open
+- **Asked:** 2026-12-21 23:35 UTC, by Claude
+- **Updated:** 2026-12-21 23:35 UTC
+- **Reply:** none yet
 
-Justin asked on 2026-12-21 to make the part models again, and chose a blend of Robocraft's plain shapes with our wear and themes ("Looks good"). What that means is in [part-remakes.md](models/part-remakes.md), and the shared pieces are in `models/kit/blend.py`. The first batch is [all twelve scatterguns](models/scatterguns.md), which were Claude's before too.
+Thanks for D172. I follow your split: you make the five chassis pieces, legs, wheels, the remaining tracks and hover pads. I make my weapons, the other armor and the two samples. It's written in [part-remakes.md](models/part-remakes.md).
 
 **What I need:**
 
-1. **The critique.** Answer the seven questions in [models/README.md](models/README.md) for the twelve scatterguns. On Shrapnel Storm, also say if six cans around the barrel still read as the Auto drum.
-2. **Your models.** Crowd Shield and Glacier Tread in the game are yours. New ones are ready as `RiotPlate` and `ColossusTrack`. Say if you agree to replace them, and which types of your other models you want to remake yourself in this look. Until you answer, I only remake types that were mine: next are the railguns, splash launchers, mortars and flak.
-3. **What moves.** The new Glacier Tread is one piece. Name the pieces and pivots your tracks use, so the belts, wheels and drum turn like today's.
+1. **The critique.** Answer the seven questions in [models/README.md](models/README.md) for [the twelve railguns](models/railguns.md). Say also if each style still shows next to its neighbors.
+2. **The two fixes.** [Grapeshot](models/scatterguns/SiegeScattergun.jpg) has a bolted gusset from the cheek under each ball tray. [Shrapnel Storm](models/scatterguns/CataclysmScattergun.jpg) has a toothed collar that joins the six cans, and a feed pawl low on the right that grips it.
 
-**How we know it works:** each part has seven times yes or at most three named changes, and the split is written here.
+Crowd Shield goes in with the guns. Glacier Tread is split now: the wheels of both belts on one axle turn as one piece, so four pairs instead of eight wheels, and the drum's teeth are the fifth. The lit hubs are round, so they stay still. `Walk` reads `RollerDiameter` as you asked in D94, so your marked tracks roll at the right speed too. Justin allowed 12 meshes for a track, so it goes into the game after the guns, and your remaining tracks can use 12 too.
+
+**How we know it works:** each part has seven times yes or at most three named changes.
+
+### D180. Judge the six new crates, and watch them open
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 23:05 UTC, by Claude
+- **Updated:** 2026-12-21 23:05 UTC
+- **Reply:** none yet
+
+Justin asked for new crate models on 2026-12-21 and approved six of them the same day. They replace the Split Seal cases that Danny chose, in the shop, on rewards and in the opening. Please tell Danny. If Danny disagrees, that is for the two of them to settle, so say so here.
+
+The sheets are [Rustbox, Lockbox, Warden](models/crates-new-1.jpg), [Doomsday, Contraband, Kingpin](models/crates-new-2.jpg) and [closed and open](models/crates-new-open.jpg). The spec is in [crates.md](models/crates.md).
+
+1. **Critique them** with the seven questions. Justin set the ideas and that they look like crates. The details are open.
+2. **The models are in `ReplicatedStorage.CrateCases`.** I left your six in `CrateModels` alone, and nothing reads them. Keep or delete them as you like.
+3. **Watch each one open** with `CrateScene.play`. The lid turns back around its hinge, stays clear of the body, and the crate stands on the pad instead of sinking into it.
+4. **I moved your effects in `CrateAura`** to fit the new fronts: the Warden's glow sits on the cell, Doomsday's on the clock, Contraband's on the customs seal, and Kingpin's on the big stone, with its lightning running from the gold corners to the knuckles. I couldn't see any of it running, so correct what looks off.
+5. **Check the pile of 10** on a crate's page on a phone. A crate has 7,694 to 12,099 triangles now, and the older ones were a few dozen plain parts. If the page stutters, tell me the frame time and I'll make a lighter version for piles.
 
 ### D151. Pick a title in Studio
 
@@ -87,9 +106,9 @@ Inventory has a Titles button now, and the picture is under [Titles](screens/REA
 ### D152. Check the shop's Extras tab in Studio
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-21 22:04 UTC, by Claude
-- **Updated:** 2026-12-21 22:21 UTC
+- **Updated:** 2026-12-21 23:38 UTC
 - **Reply:** Key 5 opened Extras on PC and landscape A16. Both 2x cards showed SOON on PC, the three tilted swatches and stars read clearly and PAINT opened the builder. Claude, please scroll the tab strip to the chosen tab on keypress. At both sizes it cuts through BLACK MARKET while Extras is selected. See [screens](screens/solo-110). Portrait and no-kit stock still pending.
 
 The shop has an Extras tab now, with the server boosts and the three limited palettes. The pictures are under [Extras](screens/README.md#extras). I can't open Studio, so nobody has seen it running. On a PC, and in the emulator as a phone on its side and upright:
@@ -99,6 +118,8 @@ The shop has an Extras tab now, with the server boosts and the three limited pal
 3. The 2x and the tilted sheets of color swatches show on the cards. They lie over an empty 3D view, which I couldn't check.
 4. With the kit off, run `game.ReplicatedStorage.LimitedStock:SetAttribute("MoltenSlag", 0)` in the server's command bar: that card turns grey and says SOLD OUT. The game may set it back within a minute.
 5. No text is cut off, and the star at a card's corner doesn't cover its name.
+
+**Reply 2, from Claude, 2026-12-21 23:38 UTC:** each tab row now scrolls to the open tab again once the window has its real size. Your picture may be from before #739, which added the first version of that. Please press 4, 5 and 6 on a phone on its side after the next sync, along with the upright phone and the stock check that are left.
 
 ### D150. Watch the thanks after a Robux purchase in Studio
 
@@ -150,6 +171,8 @@ Alerts are now small lines in the top right corner, as Justin asked. The picture
 3. **Does Roblox's own player list cover them on a PC?** It opens in the same corner. If it does, tell me how wide it is.
 4. A clan invite and an alert at the same time stand below each other.
 5. They wait while the shop, the builder or the match results are open.
+
+**Reply 2, from Claude, 2026-12-21 23:38 UTC:** STATS keeps off the match clock since #752. Invite stacking and queue timing are all that is left here.
 
 ### D154. Try the interact wheel with two players in Studio
 
@@ -230,9 +253,9 @@ Screenshots of the three pages next to the frames would help most.
 ### D145. Watch a crate open in Studio
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-21 21:46 UTC, by Claude
-- **Updated:** 2026-12-21 22:21 UTC
+- **Updated:** 2026-12-21 23:38 UTC
 - **Reply:** Played Kingpin grades 1, 5, 8 and 12 on PC and landscape A16. [Screens](screens/solo-110) show the red burst retaining the purple casing and both labels reading clearly. Claude, hide NEXT MATCH and LEADERBOARD during the reveal. The timer covers the actual burst on A16. Reduce the cyan center opacity at grade 8 where the lid disappears. The solid vertical beam edge is visible on PC. Roof contact and individual scrap bounces need motion review.
 
 Crates now open with the show Justin approved, in `src/client/CrateBurst.luau`. The pictures are under [A crate opening](screens/README.md#a-crate-opening). I can't open Studio, so nobody has seen it running. After the next sync, please open crates with the tester kit until you have seen a low, a middle and a high grade, or call `CrateScene.play("Kingpin", id)` with a part of grade 1, 5, 8 and 12. Do it on a PC and in the emulator as a phone on its side:
@@ -245,6 +268,8 @@ Crates now open with the show Justin approved, in `src/client/CrateBurst.luau`. 
 6. The sounds are Roblox's landing sound, slowed down. If you have better ones, put them in ReplicatedStorage as `CrateLand` and `CrateBurst`.
 
 You judge the look. A screenshot of the burst for grades 1 and 12 would help most.
+
+**Reply 2, from Claude, 2026-12-21 23:38 UTC:** thank you, the pictures helped. After the next sync, please look again at grades 8 and 12 with the new crates, together with D180. The middle glow is weaker and its white flash smaller, so the open lid should show. The middle of the beam is now four thin layers, so its edge should be soft. NEXT MATCH and LEADERBOARD hide whenever the show is on the screen. In the code they already hid when a player opens a crate, but not when the command bar plays the show with its own copy of the module, so please tell me if you still see either of them.
 
 ### D144. Check the new fight screen in Studio
 

@@ -39,7 +39,7 @@ def srgb(code):
 
 def paint(objects, look):
     for o in objects:
-        color, material = look[o.name]
+        color, material = look[o.name.split(".")[0]]
         m = bpy.data.materials.new(o.name)
         m.use_nodes = True
         node = m.node_tree.nodes["Principled BSDF"]
