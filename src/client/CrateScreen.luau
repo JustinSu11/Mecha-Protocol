@@ -251,13 +251,15 @@ function CrateScreen.start()
 					then `{UiText.number(robux)} ROBUX`
 					elseif crate.paid then UiText.colored("COMING SOON", Ui.colors.dim:ToHex())
 					elseif crate.price and canBuy then `{UiText.number(crate.price)} SCRAP`
-					else UiText.colored("FROM FIGHTS", Ui.colors.dim:ToHex()),
+					else UiText.colored("NOT FOR SALE", Ui.colors.dim:ToHex()),
 				robux ~= nil or not crate.price or not canBuy or Ui.scrap() >= crate.price
 			)
 		end
 		menu.close.Text = if isHome then "CLOSE" else "BACK"
 		crateTitle.Visible = isHome
-		crateTitle.Text = if total > 0 then "Crates" else "Crates: none to open yet. Win them in fights."
+		crateTitle.Text = if total > 0
+			then "Crates"
+			else "Crates: none to open yet. Earn them with daily match rewards."
 		HangarMenu.markNew("Crates", total > 0)
 		crateGrid.Visible = isHome
 		lootTitle.Visible = isHome and #lootCards > 0
@@ -265,7 +267,6 @@ function CrateScreen.start()
 		for name, item in choices do
 			Ui.tint(item, if name == choice then "Picked" else "Plain")
 		end
-		local within = player:GetAttribute("DoomsdayWithin")
 		showOdds(id)
 		menu.split(not isHome)
 		kindTitle.Visible = not isHome
@@ -327,16 +328,12 @@ function CrateScreen.start()
 					if isSold
 						then "Scroll down past the odds to buy one."
 						elseif crate.paid then "This crate isn't for sale right now."
-						elseif crate.price then "This crate comes from fights."
-						else "This crate only comes from fights."
+						elseif crate.price then "This crate also comes from playing."
+						else "This crate only comes from hard achievements and the weekly leaderboard."
 				)
 		else
 			openButton.Visible, openManyButton.Visible, buyButton.Visible = false, false, false
-			info.Text = `<b>{message}</b>\n`
-				.. UiText.colored(
-					`A Doomsday Crate is guaranteed within {within or "?"} crates from fights.`,
-					Ui.colors.dim:ToHex()
-				)
+			info.Text = `<b>{message}</b>`
 		end
 		menu.update(true, true)
 	end

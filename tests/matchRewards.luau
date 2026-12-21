@@ -4,13 +4,17 @@ local Contracts = require("../src/shared/Contracts")
 local Crates = require("../src/shared/Crates")
 local MatchRewards = require("../src/shared/MatchRewards")
 
--- Six rewards at 1, 2, 4, 6, 8 and 10 matches, each shown with what it gives.
+-- A reward for each of the first 10 matches, each shown with what it gives.
 local expected = {
 	{ 1, "300 Scrap" },
 	{ 2, "Rustbox" },
-	{ 4, "800 Scrap" },
-	{ 6, "Rustbox" },
+	{ 3, "500 Scrap" },
+	{ 4, "Rustbox" },
+	{ 5, "800 Scrap" },
+	{ 6, "Lockbox" },
+	{ 7, "Rustbox" },
 	{ 8, "1,500 Scrap" },
+	{ 9, "Rustbox" },
 	{ 10, "Lockbox" },
 }
 assert(#MatchRewards.list == #expected)
@@ -21,7 +25,7 @@ for index, row in expected do
 	-- Only free crates, so the rewards never hand out paid-only parts.
 	assert(not reward.crate or not Crates.list[reward.crate].paid)
 end
-assert(MatchRewards.at(3) == nil)
+assert(MatchRewards.at(11) == nil)
 
 local fight = { power = 1000, damage = 1400, kills = {}, won = false }
 local idle = { power = 1000, damage = 0, kills = {}, won = false }
@@ -40,8 +44,12 @@ for match = 1, 12 do
 	end
 	assert(MatchRewards.played(daily, day) == match)
 end
-assert(table.concat(got, " ") == "1 2 4 6 8 10")
-assert(MatchRewards.nextOne(3) == MatchRewards.at(4) and MatchRewards.nextOne(10) == nil)
+assert(table.concat(got, " ") == "1 2 3 4 5 6 7 8 9 10")
+assert(
+	MatchRewards.nextOne(3) == MatchRewards.at(4)
+		and MatchRewards.nextOne(9) == MatchRewards.at(10)
+		and MatchRewards.nextOne(10) == nil
+)
 
 -- It shares the day with the contracts and doesn't disturb their progress.
 local shared: Contracts.Daily = { day = 0, progress = {} }
