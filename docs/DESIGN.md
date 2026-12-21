@@ -1382,15 +1382,15 @@ There is no Doomsday guarantee for free crates since 2026-12-21: it counted the 
 
 | Grade | Contraband Crate | Kingpin Crate |
 | --- | --- | --- |
-| 8 Colossus | 45% | |
-| 9 Cataclysm | 35% | 40% |
-| 10 Extinction | 16% | 38% |
-| 11 God | 3.5% | 17% |
-| 12 Forbidden | 0.5% | 5% |
+| 8 Colossus | 62% | |
+| 9 Cataclysm | 28% | 65.75% |
+| 10 Extinction | 8.5% | 30% |
+| 11 God | 1.4% | 4% |
+| 12 Forbidden | 0.1% | 0.25% |
 
-- The Contraband Crate is the cheaper one. The Kingpin Crate costs more. Prices are not decided.
+- The Contraband Crate is the cheaper one. The Kingpin Crate costs more. See [Crate prices in Robux](#crate-prices-in-robux).
 - When the rolled part has a paid-only version, there is a 50% chance to get that version.
-- **Guarantee:** at least every 30th Kingpin Crate holds a Forbidden part. The odds stay the same until then, and the crate screen shows the counter and the rule before purchase.
+- **Guarantee:** at least every 300th Kingpin Crate holds a Forbidden part. The odds stay the same until then, and the crate screen shows the counter and the rule before purchase.
 - The odds screen lists every item with its exact odds, including the structure parts.
 - **Restricted players can't open paid crates.** They can buy parts up to grade 10 directly in the [Store](#store) instead. Grades 11 and 12 only reach them through Doomsday Crates and fusing.
 - There is no limit on how many paid crates a player can buy.
@@ -1441,6 +1441,26 @@ When the crates exist in code, keep the odds in one table and add a test to `lun
 
 ### Store
 
+#### Crate prices in Robux
+
+Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and left the numbers to Claude's research. The prices and the paid crates' odds above are Claude's choice, shown to Justin before they were built.
+
+| Crate | 1 | 3 | 10 |
+| --- | --- | --- | --- |
+| Rustbox | 9 | 24 | 69 |
+| Lockbox | 15 | 39 | 119 |
+| Warden Crate | 19 | 49 | 149 |
+| Doomsday Crate | 29 | 75 | 229 |
+| Contraband Crate | 39 | 99 | 299 |
+| Kingpin Crate | 59 | 149 | 449 |
+
+- **One crate is an impulse buy; the best part is a long chase.** A Kingpin Crate costs about 75 cents, while a Forbidden part costs about 9,500 Robux on average and never more than about 13,500, because of the guarantee. A God part costs about 1,100.
+- **The references, read on 2026-12-21:** Murder Mystery 2 sells a key for 100 Robux and a Knife Box gives a Godly 0.2% of the time ([odds](https://rblxguide.com/games/murder-mystery-2/crates/knife-box-2)), so a Godly costs 31,000 to 50,000 Robux. RIVALS sells a case for 249 Robux with each Legendary at about 3% ([odds](https://www.u7buy.com/blog/roblox-rivals-skin-cases-guide/)), so a chosen Legendary costs about 8,500. Genshin Impact's guaranteed pull keeps bad luck from making players quit ([pity](https://library.keqingmains.com/evidence/general-mechanics/gacha)).
+- **Bundles are 15 to 24% cheaper for each crate,** as Toilet Tower Defense sells 149 / 379 / 1,129 and Blade Ball 10 spins for 300.
+- Contraband is the worse way to chase the top grades (a Forbidden part costs about 30,000 Robux), so players who chase them move up to Kingpin.
+- The four free crates keep their odds. Buying them with Robux only skips the grind, so they stay cheaper than either paid crate.
+- Every crate and bundle also has a gift version at the same price.
+
 **The shop is a button on the screen, not a place in the hangar.** It opens one window with these tabs:
 
 | Tab | What it sells |
@@ -1468,7 +1488,7 @@ When the crates exist in code, keep the odds in one table and add a test to `lun
 
 **A part that would cost more than 799 Robux is never sold on its own.** Justin said so on 2026-12-19, about a Forbidden part at about 3,000 Robux: "If thats the case than it should only be available from crates". How Claude applies it, at a suggested 149 Robux for a Kingpin Crate:
 
-- A Forbidden part would cost about 2,980 Robux and a God part about 880, so both grades only come from crates. If the Kingpin Crate ends up cheaper than about 135, a God part falls under 799 and this needs another look.
+- A Forbidden part costs about 9,500 Robux from Kingpin Crates and a God part about 1,100, so both grades only come from crates. If Kingpin prices or odds change so that a God part costs under 799, this needs another look.
 - Fusing still reaches both, because it isn't a sale.
 - The Black Market doesn't sell them either, not even at a discount.
 

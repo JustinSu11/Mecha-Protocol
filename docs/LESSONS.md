@@ -289,3 +289,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-21
 - **Check:** by eye: the part next to today's parts of its type; `lune run models` for the shared meshes
 - **Repeats:** 0
+
+### L31. Prices come from research, not from Justin
+
+- **Meant:** Justin doesn't pick prices or odds. He wants them set from how top Roblox games price things: one buy feels small, while the best item is a long, expensive chase. Claude tells him the plan before building it.
+- **Sure:** yes
+- **Do:** Read live prices and published odds of top earners, work out what their best item costs in total, set ours against that, and post the plan with sources before changing prices or odds.
+- **From:** Justin, 2026-12-21
+- **Check:** by eye: the cost of the best item in [Crate prices in Robux](DESIGN.md#crate-prices-in-robux) against the references there
+- **Repeats:** 0

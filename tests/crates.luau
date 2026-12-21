@@ -94,8 +94,8 @@ local function unlucky(): number
 	return 0.999
 end
 local kingpin = Crates.list.Kingpin
-assert(Parts.list[Crates.open(kingpin, "Weapon", unlucky, 28)[1]].grade == 9, "The guarantee came too early")
-assert(Parts.list[Crates.open(kingpin, "Weapon", unlucky, 29)[1]].grade == 12, "The guarantee didn't come")
+assert(Parts.list[Crates.open(kingpin, "Weapon", unlucky, 298)[1]].grade == 9, "The guarantee came too early")
+assert(Parts.list[Crates.open(kingpin, "Weapon", unlucky, 299)[1]].grade == 12, "The guarantee didn't come")
 assert(Parts.list[Crates.open(Crates.list.Contraband, "Weapon", unlucky, 99)[1]].grade == 8)
 
 -- Doomsday Crates are never sold for Scrap, and neither are the paid ones.

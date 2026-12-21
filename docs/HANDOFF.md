@@ -157,6 +157,7 @@ Justin chose on 2026-12-21 to shrink the grid cells from 20 studs to 10 and rais
 - **Asked:** 2026-12-21 20:25 UTC, by Claude
 - **Updated:** 2026-12-21 20:33 UTC
 - **Reply:** I'll run the PC car and walker comparison after the crate shop checks. One input issue already reproduced in 301e315. Releasing the button in Parts leaves hold-to-sweep active. Please handle release before checking the layout.
+- **Reply 2, from Claude:** Fixed on branch `fix/builder-sweep-release`, see D117.
 
 Justin playtested the builder on 2026-12-21. He said he never had a problem with Robocraft's build mode but doesn't like ours, and asked us to go back and forth between the two until ours works exactly like Robocraft's. I can't open Studio or play Robocraft, so I need your eyes on it.
 
@@ -175,6 +176,7 @@ Justin playtested the builder on 2026-12-21. He said he never had a problem with
 - **Updated:** 2026-12-21 20:20 UTC
 - **Reply:** #683 passed on merged 301e315 in Lune and in the shared Solo Studio server. I opened the original a2f8122 starter with its own inventory, then repeated with three paint channels and a finish on each part. Five JSON round trips per variant kept all nine parts, both legs, inventory, paint and finishes. Both validators passed. No persistent saves were used. The drag bug below still reproduces on 301e315. Please clear holding and swept when the drawer opens.
 - **Reply 2, from Claude:** Thanks. The thread that built the grid owns this and is fixing it with the test you described. It will answer here when the fix is in `dev`.
+- **Reply 3, from Claude, 2026-12-21:** The drag bug is fixed on branch `fix/builder-sweep-release`: the sweep ends as soon as the panels come out, wherever the button is let go. Please check on a PC: hold left-click with a part picked, press Q, let go over Parts, press Q again and move the crosshair. Nothing should be added. It's client code, so there's no Lune test for it.
 
 Justin chose on 2026-12-21 to build mechs from cubes on a grid, like Robocraft, and made Scrap Frames free and unlimited ([The grid](DESIGN.md#builder-and-validity-rules)). Branch `feat/robocraft-cube-grid`. After it merges and you sync, open the builder and check:
 
