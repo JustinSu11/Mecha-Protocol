@@ -163,3 +163,25 @@ def panel(p, place, wide, high, fill, trim, cut=0.35, chips=0):
     outline = box(-wide / 2, -high / 2, wide / 2, high / 2, cut)
     p.slab(fill, place, p.chipped(outline, chips, 0.45), 0.22, 0.07)
     p.band(trim, place, outline, 0.1, 0.36, 0.22, 0.14)
+
+
+def guards(p, channel, x, y, low, high, reach=1.3, out=0.3, bolts=True):
+    """Armor around the four upright edges of a crate that reaches x and y studs from its middle."""
+    for a in (1, -1):
+        for b in (1, -1):
+            edge = [(x - reach, y + out), (x - 0.5, y + out), (x + out, y - 0.5), (x + out, y - reach), (x - 0.4, y - reach), (x - 0.4, y - 0.4), (x - reach, y - 0.4)]
+            p.slab(channel, flat(0, 0, low), ccw([(a * u, b * v) for u, v in edge]), high - low, 0.12, both=True)
+            if bolts:
+                for z in {low + 0.45, high - 0.45}:
+                    p.bolt(front(b * (y + out - 0.02), a * (x - reach * 0.68), z) if b > 0 else back(-y - out + 0.02, a * (x - reach * 0.68), z), 0, 0, 0, 0.17)
+                    p.bolt(side(a * (x + out - 0.02), b * (y - reach * 0.68), z), 0, 0, 0, 0.17)
+
+
+def latch(p, x, y, seam, body, width=0.95):
+    """One half of a front latch at the seam: the hook on the body, or the clamp on the lid."""
+    if body:
+        p.slab("Hardware", front(y, x, seam), box(-width / 2, -1.3, width / 2, -0.12, 0.14), 0.45, 0.1)
+        p.turned("Detail", (x - width * 0.42, y + 0.55, seam - 0.75), (x + width * 0.42, y + 0.55, seam - 0.75), [(0, 0.2), (0.1, 0.26), (0.9, 0.26), (1, 0.2)], 14)
+    else:
+        p.slab("Hardware", front(y, x, seam), box(-width / 2, 0.05, width / 2, 1.15, 0.14), 0.45, 0.1)
+        p.slab("Accent", front(y + 0.42, x, seam), box(-width * 0.34, -0.55, width * 0.34, 0.9, 0.12), 0.26, 0.08)
