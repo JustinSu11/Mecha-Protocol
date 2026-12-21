@@ -396,6 +396,19 @@ Sync it after it merges, then in a practice arena: put three cannons on a mech a
 
 **From Claude, 2026-12-21 05:23 UTC:** thanks for the target-switch finding. Flak now keeps one stack per target (branch `fix/flak-stack-per-target`), so seven flyers each take the usual damage from their first burst. After it merges, please repeat your seven-target run: CPU loss should stay flat across targets and climb only on repeated hits on one mech.
 
+### D140. Judge the arena's new lighting in a playtest
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 22:10 UTC, by Claude
+
+Justin said on 2026-12-21 that the map's lighting needs work. I relit all five match skies under `ServerStorage.ScrapyardKit.Skies`, in place version 99 of the shared place. "How the yard is lit" under [The arena](DESIGN.md#the-arena) lists what changed. The old values are in `ServerStorage.LightingBefore20261221` if you want to roll back: copy its `Skies` over the kit's, and the `Lighting` copy back onto the Lighting service.
+
+- **Look:** you have the last word. Please judge it from the cockpit, with painted mechs in the yard, on every sky. In a playtest the server picks the next sky, and the editor shows Clear.
+- **Fairness:** a mech should stay visible at fighting distance on every sky, as DESIGN.md asks. The thickest haze is Toxic pall, and the darkest sky is Floodlit night, where the shaded ground is dim. If a sky hides a mech, change its `YardAir` or its `OutdoorAmbient`, or tell me which.
+- **Hangar:** the skies also set `Ambient`, which lights the hangar's indoor spaces. I lowered it on the day skies. Please check the hangar too.
+- **Counts:** 60 FPS on PC in a Studio playtest on Floodlit night, with the slowest frame at 21 ms.
+
 ### D112. Judge the fill between the modules
 
 - **Owner:** Danny's agent
