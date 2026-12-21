@@ -73,7 +73,12 @@ function ClanAlert.start(tagColor: string, onJoined: () -> ())
 		local height = gui.AbsoluteSize.Y
 		-- On a phone, the last menu buttons are at the right edge, and the alert stays beside them.
 		local isCrowded = EdgeColumn.isRight(LAST_ROW, height, false)
-		card.Position = UDim2.new(1, -(if isCrowded then RIGHT_COLUMN else 16), 0, if isShort then 8 else 62)
+		card.Position = UDim2.new(
+			1,
+			-(if isCrowded then RIGHT_COLUMN else 16),
+			0,
+			if isShort then 8 else EdgeColumn.topRight(gui.AbsoluteSize.X, height) + 52
+		)
 		card.Size = UDim2.fromOffset(width, if isShort then 90 else 116)
 		from.TextSize, name.TextSize = if isShort then 12 else 14, if isShort then 15 else 19
 		from.Position, from.Size = UDim2.fromOffset(pad, 6), UDim2.new(1, -2 * pad, 0, if isShort then 14 else 18)

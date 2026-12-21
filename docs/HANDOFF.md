@@ -138,6 +138,7 @@ Justin approved [new buy buttons](screens/shop-robocraft/buy-buttons.jpg). They 
 1. A part's page in the shop, with enough Scrap and without. The price is the biggest text, no letters are cut off, and the button drops when you press it.
 2. The page of a crate that sells for Robux, if it has products by then. The cards sit side by side, and neither the star nor the ribbon is cut off.
 3. The Parts tab and the hangar menu, to judge the new brightness next to the [frames](screens/README.md#shop-robocraft-look).
+4. The hangar on foot: the slanted ends of the orange plate are clean diagonals, and the level, the Scrap, STATS and the Leaderboard button don't touch it or each other. Also try an upright phone, a tablet and a window about 900 wide.
 
 Two things need an image, because Roblox can't draw them in code: a white plate slanted by 7 degrees for the button, which stretches from its middle, and white sun rays for behind an offer's picture. Can you make and upload both, and put the ids in `src/client/UiImages.luau`?
 

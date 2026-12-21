@@ -51,7 +51,7 @@ Designed by Claude on 2026-12-21, in the look Justin approved the same day for e
 
 | Screen | PC above, phone sideways below | In the game |
 | --- | --- | --- |
-| Hangar, on foot | [hangar](robocraft/hangar.jpg) | not yet |
+| Hangar, on foot | [hangar](robocraft/hangar.jpg) | yes |
 | Fight | [fight](robocraft/fight.jpg) | yes |
 | End of a match | [results](robocraft/results.jpg) | yes |
 | Your parts | [parts](robocraft/parts.jpg) | not yet |
@@ -59,7 +59,7 @@ Designed by Claude on 2026-12-21, in the look Justin approved the same day for e
 | Builder, parts open | [builder-parts](robocraft/builder-parts.jpg) | not yet |
 | Watching a fight | [watching](robocraft/watching.jpg) | yes |
 
-What the game does differently in a fight: there is no list of who destroyed whom yet, and the score and the damage sit in the top left corner with the other lines.
+In the hangar, the Leaderboard button stays, below the level, and the first steps of a new player keep their own box at the top middle. What the game does differently in a fight: there is no list of who destroyed whom yet, and the score and the damage sit in the top left corner with the other lines.
 
 ## Shop
 

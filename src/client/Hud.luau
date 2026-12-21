@@ -9,6 +9,7 @@ local AbilityDials = require(script.Parent:WaitForChild("AbilityDials"))
 local AlertBanner = require(script.Parent:WaitForChild("AlertBanner"))
 local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
 local Guide = require(script.Parent:WaitForChild("Guide"))
+local HangarHead = require(script.Parent:WaitForChild("HangarHead"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local ResultsBand = require(script.Parent:WaitForChild("ResultsBand"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
@@ -16,6 +17,7 @@ local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Ability = require(Shared:WaitForChild("Ability"))
 local AlertLayout = require(Shared:WaitForChild("AlertLayout"))
+local EdgeColumn = require(Shared:WaitForChild("EdgeColumn"))
 local HudText = require(Shared:WaitForChild("HudText"))
 local Scoreboard = require(Shared:WaitForChild("Scoreboard"))
 local UiText = require(Shared:WaitForChild("UiText"))
@@ -27,6 +29,10 @@ local REFRESH_EVERY = 0.2
 local ALERT_GAP, SHORT_ALERT_GAP = 8, 4
 -- The room a line can't use on a narrow screen: the plate's own padding and a gap at both sides.
 local LINE_MARGIN = 44
+-- From the orange plate in the hangar to the lines below it, in pixels.
+local HEAD_GAP = 6
+-- When the level and the Scrap show at the top right: between matches.
+local LEVEL_PHASES = { Break = true, Waiting = true, Countdown = true }
 -- How far the plate sits from the left edge of a short screen during a fight.
 local SIDE = 10
 -- The button that skips the first fight, in pixels.
@@ -134,12 +140,14 @@ end
 
 -- The plate at the top of the screen: one label for every line, and a bar under the lines that have one.
 -- `measured` is the text that `width` belongs to.
+type PlateLook = "Full" | "Lines" | "Bare"
 type Slot = { label: TextLabel, bar: Ui.Bar, mark: Frame, measured: string, width: number }
 type Plate = {
 	frame: Frame,
 	-- Shows these lines. With `isSmall`, for phones, everything is a little tighter. Lines wider than `most` wrap.
-	-- With `isBare`, for a fight, the lines float over the arena without a plate.
-	show: (lines: { HudText.Line }, isSmall: boolean, most: number, isBare: boolean) -> (),
+	-- "Bare", for a fight, floats the lines over the arena without a plate. "Lines" has no heading, because the orange
+	-- plate above it says what happens next.
+	show: (lines: { HudText.Line }, isSmall: boolean, most: number, look: PlateLook) -> (),
 }
 
 local function createPlate(parent: Instance): Plate
@@ -196,10 +204,11 @@ local function createPlate(parent: Instance): Plate
 
 	return {
 		frame = frame,
-		show = function(lines: { HudText.Line }, isSmall: boolean, most: number, isBare: boolean)
+		show = function(lines: { HudText.Line }, isSmall: boolean, most: number, look: PlateLook)
+			local isBare, hasHeading = look == "Bare", look == "Full"
 			frame.BackgroundTransparency = if isBare then 1 else 0.15
 			edge.Enabled = not isBare
-			block.BackgroundTransparency = if isBare then 1 else 0
+			block.BackgroundTransparency = if hasHeading then 0 else 1
 			padding.PaddingTop = UDim.new(0, if isSmall then 2 else 6)
 			padding.PaddingBottom = UDim.new(0, if isSmall then 3 else 7)
 			-- The bars are as wide as the widest line was a moment ago. They can't follow the plate itself, because
@@ -216,14 +225,14 @@ local function createPlate(parent: Instance): Plate
 				local made = slot(at)
 				local color = TONES[line.tone]
 				made.label.TextStrokeTransparency = if isBare then 0.3 else 1
-				made.label.Text = if at == 1 and not isBare then string.upper(line.text) else line.text
+				made.label.Text = if at == 1 and hasHeading then string.upper(line.text) else line.text
 				made.label.TextColor3 = color
-				made.label.TextSize = if at > 1 or isBare
+				made.label.TextSize = if at > 1 or not hasHeading
 					then BODY_SIZE
 					elseif isSmall then SMALL_HEAD_SIZE
 					else HEAD_SIZE
 				-- The heading's own type is tall, and a phone on its side has no height to spare.
-				made.label.FontFace = if at == 1 and not isSmall and not isBare then Ui.fonts.title else Ui.fonts.strong
+				made.label.FontFace = if at == 1 and not isSmall and hasHeading then Ui.fonts.title else Ui.fonts.strong
 				made.label.Visible = true
 				if most < math.huge and made.measured ~= made.label.Text then
 					local text = made.label.Text
@@ -473,6 +482,8 @@ function Hud.start()
 	-- The ADMIN button finds it by this name to keep clear of it.
 	plate.frame.Name = "MatchPlate"
 	local panel = createPanel(gui)
+	local nextMatch = HangarHead.tag(gui)
+	local levelRow = HangarHead.level(gui)
 	local resultsBand = ResultsBand.create(gui)
 	local teams = createTeams(gui)
 	-- Alerts go in front of the hangar windows, right below the match text, however many lines that has.
@@ -541,6 +552,12 @@ function Hud.start()
 		local winners = if typeof(winner) == "string" then winner else ""
 		-- With keys, the dials show the ability and the boost.
 		local hasDials = AbilityDials.isUsed()
+		-- The level and the Scrap have a place of their own in the hangar, where there is room for it.
+		local showsLevel = fighter == nil
+			and step == nil
+			and typeof(phase) == "string"
+			and LEVEL_PHASES[phase] == true
+			and EdgeColumn.hasLevel(screen.X, screen.Y)
 		local shown: HudText.State = {
 			phase = if typeof(phase) == "string" then phase else "",
 			timeLeft = number(state, "TimeLeft"),
@@ -560,6 +577,7 @@ function Hud.start()
 			news = shownNews,
 			boost = if hasDials then nil else readBoost(player),
 			won = player:GetAttribute("Won") == true,
+			showsLevel = showsLevel,
 		}
 		local full = HudText.format(shown)
 		local hasNews = shownNews ~= "" and string.find(full, shownNews, 1, true) ~= nil
@@ -578,6 +596,13 @@ function Hud.start()
 		end
 		if isOpening then
 			lines = {}
+		end
+		local isFree = ProximityPromptService.Enabled and not HangarMenu.isOpen() and not Tablet.isOpen()
+		if showsLevel and isFree and not inElevator and not isOpening then
+			local level, share, words = HudText.level(shown.xp)
+			levelRow.show(level, share, words, UiText.number(shown.bank))
+		else
+			levelRow.hide()
 		end
 		local hasPanel = fighter ~= nil and step == nil and not isOpening
 		panel.show(if hasPanel then fighter else nil)
@@ -616,7 +641,16 @@ function Hud.start()
 		if hasCard then
 			lines = {}
 		end
-		plate.show(lines, isNarrow or isShort, if isNarrow then screen.X - LINE_MARGIN else math.huge, ownScore ~= nil)
+		-- Outside of a fight, the first line is the orange plate at the top.
+		local head = if fighter == nil and step == nil then lines[1] else nil
+		nextMatch.show(if head then head.text else nil, isNarrow or isShort)
+		if head then
+			table.remove(lines, 1)
+			-- The lines start 2% down the screen, and the orange plate at its very top.
+			teamRoom = nextMatch.frame.Size.Y.Offset + HEAD_GAP - 0.02 * screen.Y
+		end
+		local look: PlateLook = if ownScore then "Bare" elseif head then "Lines" else "Full"
+		plate.show(lines, isNarrow or isShort, if isNarrow then screen.X - LINE_MARGIN else math.huge, look)
 		-- In a fight the lines go to the corner, out of the way of the arena.
 		local isAside = fighter ~= nil and (isShort or (ownScore ~= nil and not isNarrow))
 		top.AnchorPoint = Vector2.new(if isAside then 0 else 0.5, 0)

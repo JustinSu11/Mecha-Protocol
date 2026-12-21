@@ -10,6 +10,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local BuildSummary = require(Shared:WaitForChild("BuildSummary"))
 local Brackets = require(Shared:WaitForChild("Brackets"))
+local EdgeColumn = require(Shared:WaitForChild("EdgeColumn"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
 local PartInfo = require(Shared:WaitForChild("PartInfo"))
 local PilotStats = require(Shared:WaitForChild("PilotStats"))
@@ -754,16 +755,18 @@ function StatsScreen.start()
 		end
 	end)
 
+	local gui = menu.toggle:FindFirstAncestorOfClass("ScreenGui")
 	while true do
 		menu.update(true)
 		StatsLink.canOpen = menu.toggle.Visible
 		menu.toggle.Visible = menu.toggle.Visible and not Tablet.isOpen()
 		-- Beside the Leaderboard button. See Tablet.
 		local isNarrow = body.AbsoluteSize.X < BOARD_NARROW
+		local size = if gui then gui.AbsoluteSize else Vector2.zero
 		menu.toggle.AnchorPoint = if isNarrow then Vector2.new(0, 0.5) else Vector2.new(1, 0)
 		menu.toggle.Position = if isNarrow
 			then UDim2.new(0, 16 + BOARD_WIDTH_NARROW, 0.5, 200)
-			else UDim2.new(1, -16 - BOARD_WIDTH, 0, 10)
+			else UDim2.new(1, -16 - BOARD_WIDTH, 0, EdgeColumn.topRight(size.X, size.Y))
 		menu.toggle.Size = UDim2.fromOffset(BUTTON_WIDTH, if isNarrow then 44 else 40)
 		if menu.isShown() then
 			-- Asks again once what is on the screen is old.

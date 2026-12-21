@@ -9,6 +9,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Archive = require(Shared:WaitForChild("Archive"))
 local Brackets = require(Shared:WaitForChild("Brackets"))
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
+local EdgeColumn = require(Shared:WaitForChild("EdgeColumn"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
 local PartBlock = require(Shared:WaitForChild("PartBlock"))
 local Parts = require(Shared:WaitForChild("Parts"))
@@ -181,7 +182,9 @@ function Tablet.start()
 	local function placeButton()
 		local isNarrow = gui.AbsoluteSize.X < NARROW
 		openButton.AnchorPoint = if isNarrow then Vector2.new(0, 0.5) else Vector2.new(1, 0)
-		openButton.Position = if isNarrow then UDim2.new(0, 10, 0.5, 200) else UDim2.new(1, -10, 0, 10)
+		openButton.Position = if isNarrow
+			then UDim2.new(0, 10, 0.5, 200)
+			else UDim2.new(1, -10, 0, EdgeColumn.topRight(gui.AbsoluteSize.X, gui.AbsoluteSize.Y))
 		openButton.Size = if isNarrow then UDim2.fromOffset(150, 44) else UDim2.fromOffset(160, 40)
 	end
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeButton)
