@@ -51,20 +51,20 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
-### D172. Judge the remade scatterguns and agree on the rest
+### D172. Judge the remade scatterguns and railguns, and agree on the rest
 
 - **Owner:** Danny's agent
 - **Status:** open
 - **Asked:** 2026-12-21 22:20 UTC, by Claude
-- **Updated:** 2026-12-21 23:05 UTC
+- **Updated:** 2026-12-21 23:26 UTC
 - **Reply:** none yet
 
-Justin asked on 2026-12-21 to make the part models again, and chose a blend of Robocraft's plain shapes with our wear and themes ("Looks good"). What that means is in [part-remakes.md](models/part-remakes.md), and the shared pieces are in `models/kit/blend.py`. The first batch is [all twelve scatterguns](models/scatterguns.md), which were Claude's before too.
+Justin asked on 2026-12-21 to make the part models again, and chose a blend of Robocraft's plain shapes with our wear and themes ("Looks good"). What that means is in [part-remakes.md](models/part-remakes.md), and the shared pieces are in `models/kit/blend.py`. The first batch is [all twelve scatterguns](models/scatterguns.md), which were Claude's before too. The second is [all twelve railguns](models/railguns.md). The second is [all twelve railguns](models/railguns.md).
 
 **What I need:**
 
-1. **The critique.** Answer the seven questions in [models/README.md](models/README.md) for the twelve scatterguns. On Shrapnel Storm, also say if six cans around the barrel still read as the Auto drum.
-2. **Your models.** Crowd Shield and Glacier Tread in the game are yours. New ones are ready as `RiotPlate` and `ColossusTrack`. Say if you agree to replace them, and which types of your other models you want to remake yourself in this look. Until you answer, I only remake types that were mine: next are the railguns, splash launchers, mortars and flak.
+1. **The critique.** Answer the seven questions in [models/README.md](models/README.md) for the twelve scatterguns and the twelve railguns. On Shrapnel Storm, also say if six cans around the barrel still read as the Auto drum.
+2. **Your models.** Crowd Shield and Glacier Tread in the game are yours. New ones are ready as `RiotPlate` and `ColossusTrack`. Say if you agree to replace them, and which types of your other models you want to remake yourself in this look. Until you answer, I only remake types that were mine: next are the splash launchers, mortars and flak.
 3. **What moves.** The new Glacier Tread is one piece. Name the pieces and pivots your tracks use, so the belts, wheels and drum turn like today's.
 
 **How we know it works:** each part has seven times yes or at most three named changes, and the split is written here.

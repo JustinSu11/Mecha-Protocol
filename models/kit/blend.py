@@ -7,9 +7,9 @@ import math
 
 from mathutils import Matrix, Vector
 
-from kit.kit import box
-from kit.scattergun import pivot
-from kit.weapon import SIDES, bottom, left, right, top
+from kit.kit import box, frame
+from kit.scattergun import INNER, SIDE
+from kit.weapon import SIDES, bottom, cheeks, left, right, top
 
 FLAT = Matrix.Identity(4)
 
@@ -49,9 +49,9 @@ def shells(p, stations, channel="Primary", low=0.6):
         shell(p, channel, stations, up, low)
 
 
-def slots(p, z, ys, half=1.3):
-    """Dark slots across the flat top and bottom."""
-    for place in (top(z), bottom(-z)):
+def slots(p, z, ys, half=1.3, under=True):
+    """Dark slots across the flat top, and across the bottom too."""
+    for place in (top(z), bottom(-z))[: 1 + under]:
         for y in ys:
             p.slab("Hardware", place, box(-half, y - 0.42, half, y + 0.42, 0.15), 0.12, 0.03)
 
@@ -90,15 +90,17 @@ def round_face(steps):
     return at
 
 
-def side_mount(p, scratch="Secondary"):
-    """The mount of every side-mounted gun, with two bent bands on the cheek that players see."""
+def side_mount(p, scratch="Secondary", side=SIDE, inner=INNER):
+    """The mount of every side-mounted gun, with two bent bands on the cheek that players see. `side` and `inner` are the
+    same as in `cheeks`."""
     plate = [(-4.4, -3.0), (-2.9, -4.4), (1.8, -4.4), (3.0, -3.2), (3.0, 3.2), (1.8, 4.4), (-2.9, 4.4), (-4.4, 3.0)]
-    pivot(p, box(-4.7, -4.4, 4.7, 4.4, 1.5), plate, chips=(2, 2))
-    for place in (right(2.0), left(-2.0)):
+    cheeks(p, box(-4.7, -4.4, 4.7, 4.4, 1.5), plate, (2, 2), side, inner)
+    for place in (right(inner - 1.3), left(1.3 - inner)):
         p.slab("Hardware", place, box(-2, -2, 2, 2), 2.0, 0.1)
-    for points, wide in (([(-4.1, 1.6), (-4.1, 2.8), (-2.8, 4.1), (-1.4, 4.1)], (0, -0.7, 0.7)), ([(2.7, -1.6), (2.7, -3.1), (1.6, -4.1), (0.2, -4.1)], (0, 0.7, -0.7))):
-        p.bent("Accent", [right(3.75) @ Vector((a * 0.93, b * 0.93, 0)) for a, b in points], [0.5] * 4, 0.4, wide, 0.1)
-    scars(p, right(3.78), 0.5, 3.2, 5, scratch)
+    face = inner + 0.67
+    for points, wide in (([(-4.0, 1.6), (-4.0, 2.8), (-2.8, 4.0), (-1.4, 4.0)], (0, -0.7, 0.7)), ([(2.6, -1.6), (2.6, -3.0), (1.6, -4.0), (0.2, -4.0)], (0, 0.7, -0.7))):
+        p.bent("Accent", [right(face + 0.02) @ Vector((a * 0.93, b * 0.93, 0)) for a, b in points], [0.5] * 4, 0.3, wide, 0.1)
+    scars(p, frame((face, -3.7, -0.7), (0, 0, 1), (0, -1, 0)), 1.5, 0.15, 5, scratch)
 
 
 def cog(p, channel, y0, y1, r, teeth, depth=0.5, z=0.0):
