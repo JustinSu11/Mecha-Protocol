@@ -70,6 +70,8 @@ Please sync `dev` into the shared place the D33 way, so Justin can play it, then
 
 At the end of a match, a results card shows in place of the results lines: VICTORY!, DEFEAT or MATCH OVER in big letters, who won, a tile each for Scrap, XP and anything new, and the level bar. Check it on a phone on its side, where it must not reach the crosshair or hide alerts.
 
+The card now also has a table of every fighter's score and damage, the player's squad in blue. During a fight, two pills above the plate show YOUR SQUAD and BEST RIVAL scores. Check that they update as scores change, and fit on a phone with the plate at the side.
+
 Paste what looks wrong here, with the device.
 
 ### D82. Look at the new shop on every device

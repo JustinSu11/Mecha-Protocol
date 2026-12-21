@@ -15,6 +15,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Ability = require(Shared:WaitForChild("Ability"))
 local AlertLayout = require(Shared:WaitForChild("AlertLayout"))
 local HudText = require(Shared:WaitForChild("HudText"))
+local Scoreboard = require(Shared:WaitForChild("Scoreboard"))
 local UiText = require(Shared:WaitForChild("UiText"))
 
 local Hud = {}
@@ -39,6 +40,12 @@ local WIDTH, SMALL_WIDTH = 220, 150
 local BAR_HEIGHT = 6
 -- The Power panel: its width, how far it sits from the screen's edges, and how tall its two bars are, in pixels.
 local PANEL_WIDTH, PANEL_EDGE, POWER_HEIGHT, SHIELD_HEIGHT = 300, 18, 30, 20
+-- The results table: how many fighters it lists on a big screen and on a small one, and a row's height. Its columns,
+-- as shares of its width: the name, the score and the damage.
+local TABLE_ROWS, SMALL_TABLE_ROWS, ROW_HEIGHT = 8, 3, 20
+local COLUMNS = { { at = 0, width = 0.55 }, { at = 0.55, width = 0.2 }, { at = 0.75, width = 0.25 } }
+-- The squads' scores at the top during a fight: a pill's height and the gap under the row.
+local PILL_HEIGHT, PILL_GAP = 34, 6
 -- The results card: its widest, the title's text size, the reward tiles and the room for "Level 12", in pixels.
 local RESULTS_WIDTH, TITLE_SIZE, SMALL_TITLE_SIZE = 560, 64, 36
 local TILE_WIDTH, TILE_HEIGHT, SMALL_TILE_HEIGHT, LEVEL_WIDTH = 150, 110, 76, 90
@@ -321,7 +328,10 @@ end
 
 -- The card at the end of a match, from the game screens design (2026-12-21): a big title, who won, a tile for each
 -- thing the player took home and their level bar. Rewards get their own moment, like the top games' results.
-type ResultsCard = { frame: Frame, show: (results: HudText.Results?, isSmall: boolean) -> () }
+type ResultsCard = {
+	frame: Frame,
+	show: (results: HudText.Results?, isSmall: boolean, board: { Scoreboard.Row }, own: number?) -> (),
+}
 
 local function createResults(parent: Instance): ResultsCard
 	local frame = Instance.new("Frame")
@@ -402,12 +412,64 @@ local function createResults(parent: Instance): ResultsCard
 	barText.ZIndex = 3
 	Ui.outline(barText)
 
+	-- Every fighter's score, the highest first, with the player's squad in blue and the others in red.
+	local tableBox = Ui.panel(frame)
+	tableBox.Size = UDim2.new(1, 0, 0, 0)
+	tableBox.AutomaticSize = Enum.AutomaticSize.Y
+	tableBox.LayoutOrder = 5
+	Ui.pad(tableBox, 12, 6)
+	Ui.list(tableBox, 2)
+	type Line = { frame: Frame, cells: { TextLabel } }
+	local function line(order: number): Line
+		local holder = Instance.new("Frame")
+		holder.BackgroundColor3 = Ui.colors.shield
+		holder.BackgroundTransparency = 1
+		holder.Size = UDim2.new(1, 0, 0, ROW_HEIGHT)
+		holder.LayoutOrder = order
+		holder.Parent = tableBox
+		Ui.corner(holder, 8)
+		local cells: { TextLabel } = {}
+		for at, share in COLUMNS do
+			local cell = Ui.label(holder, "", 15, if at == 1 then Ui.fonts.title else Ui.fonts.number)
+			cell.Position = UDim2.new(share.at, if at == 1 then 8 else 0, 0, 0)
+			cell.Size = UDim2.new(share.width, if at == 1 then -8 else 0, 1, 0)
+			cell.TextTruncate = Enum.TextTruncate.AtEnd
+			cell.TextWrapped = false
+			cells[at] = cell
+		end
+		return { frame = holder, cells = cells }
+	end
+	local header = line(0)
+	for at, text in { "PLAYER", "SCORE", "DAMAGE" } do
+		header.cells[at].Text = text
+		header.cells[at].TextColor3 = Ui.colors.dim
+		header.cells[at].FontFace = Ui.fonts.title
+	end
+	local lines: { Line } = {}
+
 	return {
 		frame = frame,
-		show = function(results: HudText.Results?, isSmall: boolean)
+		show = function(results: HudText.Results?, isSmall: boolean, board: { Scoreboard.Row }, own: number?)
 			frame.Visible = results ~= nil
 			if not results then
 				return
+			end
+			local rows = Scoreboard.sorted(board)
+			local most = if isSmall then SMALL_TABLE_ROWS else TABLE_ROWS
+			tableBox.Visible = #rows > 0
+			for at = 1, math.max(#lines, math.min(#rows, most)) do
+				local made = lines[at] or line(at)
+				lines[at] = made
+				local row = rows[at]
+				made.frame.Visible = row ~= nil and at <= most
+				if row and at <= most then
+					local mine = row.squad == own
+					made.cells[1].Text = row.name
+					made.cells[1].TextColor3 = if mine then Ui.colors.shield else Ui.colors.short
+					made.cells[2].Text = UiText.number(row.score)
+					made.cells[3].Text = UiText.number(row.dealt)
+					made.frame.BackgroundTransparency = if row.id == Players.LocalPlayer.UserId then 0.75 else 1
+				end
 			end
 			title.Text = results.title
 			title.TextColor3 = if results.won then Ui.colors.rust else Ui.colors.bone
@@ -438,6 +500,53 @@ local function isPanelLine(line: HudText.Line): boolean
 	return line.mark ~= nil or line.tone == "Shield"
 end
 
+-- The squads' scores at the top during a fight, like the top games' team scores: the player's squad in blue and the
+-- best other squad in red.
+type Pills = { frame: Frame, show: (own: Scoreboard.Squad?, rival: Scoreboard.Squad?) -> () }
+
+local function createPills(parent: Instance): Pills
+	local frame = Instance.new("Frame")
+	frame.Name = "SquadScores"
+	frame.AnchorPoint = Vector2.new(0.5, 0)
+	frame.Position = UDim2.fromScale(0.5, 0.02)
+	frame.Size = UDim2.fromOffset(0, PILL_HEIGHT)
+	frame.AutomaticSize = Enum.AutomaticSize.X
+	frame.BackgroundTransparency = 1
+	frame.Visible = false
+	frame.Parent = parent
+	local layout = Ui.list(frame, 8, true)
+	layout.VerticalAlignment = Enum.VerticalAlignment.Center
+	local function pill(color: Color3, order: number): TextLabel
+		local label = Ui.label(frame, "", 20, Ui.fonts.title)
+		label.BackgroundColor3 = color
+		label.BackgroundTransparency = 0
+		label.AutomaticSize = Enum.AutomaticSize.X
+		label.Size = UDim2.fromOffset(0, PILL_HEIGHT)
+		label.TextWrapped = false
+		label.LayoutOrder = order
+		Ui.corner(label, 10)
+		Ui.stroke(label)
+		Ui.pad(label, 12, 0)
+		Ui.outline(label)
+		return label
+	end
+	local mine = pill(Color3.fromHex("#2f7bff"), 1)
+	local theirs = pill(Ui.colors.bad, 2)
+	return {
+		frame = frame,
+		show = function(own: Scoreboard.Squad?, rival: Scoreboard.Squad?)
+			frame.Visible = own ~= nil
+			if own then
+				mine.Text = `YOUR SQUAD  {UiText.number(own.score)}`
+			end
+			theirs.Visible = rival ~= nil
+			if rival then
+				theirs.Text = `{if rival.alive then "BEST RIVAL" else "OUT"}  {UiText.number(rival.score)}`
+			end
+		end,
+	}
+end
+
 local function join(lines: { HudText.Line }): string
 	local texts: { string } = {}
 	for at, line in lines do
@@ -463,6 +572,7 @@ function Hud.start()
 	local plate = createPlate(top)
 	local panel = createPanel(gui)
 	local resultsCard = createResults(gui)
+	local pills = createPills(gui)
 	-- Alerts go in front of the hangar windows, right below the match text, however many lines that has.
 	local alertGui = Instance.new("ScreenGui")
 	alertGui.Name = "Alerts"
@@ -579,7 +689,21 @@ function Hud.start()
 		-- The card takes the place of the results lines. Windows and crate openings cover it, like the plate.
 		local results = HudText.results(shown)
 		local hasCard = results ~= nil and step == nil and not isOpening and #lines > 0
-		resultsCard.show(if hasCard then results else nil, isNarrow or isShort)
+		local scoreText = state:GetAttribute("Scoreboard")
+		local board = Scoreboard.decode(if typeof(scoreText) == "string" then scoreText else "")
+		local ownSquad = Scoreboard.squadOf(board, player.UserId)
+		resultsCard.show(if hasCard then results else nil, isNarrow or isShort, board, ownSquad)
+		-- The squads' scores show during the player's own fight, above the plate.
+		local ownScore: Scoreboard.Squad? = nil
+		if hasPanel and ownSquad then
+			for _, squad in Scoreboard.squads(board) do
+				if squad.squad == ownSquad then
+					ownScore = squad
+				end
+			end
+		end
+		pills.show(ownScore, if ownScore and ownSquad then Scoreboard.rival(board, ownSquad) else nil)
+		local pillRoom = if pills.frame.Visible then PILL_HEIGHT + PILL_GAP else 0
 		if hasCard then
 			lines = {}
 		end
@@ -587,12 +711,12 @@ function Hud.start()
 		-- A whole fight's worth of lines would reach the crosshair of a phone on its side.
 		local isAside = isShort and fighter ~= nil
 		top.AnchorPoint = Vector2.new(if isAside then 0 else 0.5, 0)
-		top.Position = if isAside then UDim2.new(0, SIDE, 0.02, 0) else UDim2.fromScale(0.5, 0.02)
+		top.Position = if isAside then UDim2.new(0, SIDE, 0.02, 0) else UDim2.new(0.5, 0, 0.02, pillRoom)
 		if shownNews ~= "" and string.find(join(lines), shownNews, 1, true) then
 			newsSeen += REFRESH_EVERY
 		end
 		local gap = if isShort then SHORT_ALERT_GAP else ALERT_GAP
-		local below = if #lines > 0 then plate.frame.AbsoluteSize.Y + gap else 0
+		local below = pillRoom + (if #lines > 0 then plate.frame.AbsoluteSize.Y + gap else 0)
 		if hasCard then
 			below = resultsCard.frame.AbsoluteSize.Y + gap
 		end

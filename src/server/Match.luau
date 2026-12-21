@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Brackets = require(ReplicatedStorage.Shared.Brackets)
 local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
 local Levels = require(ReplicatedStorage.Shared.Levels)
+local Scoreboard = require(ReplicatedStorage.Shared.Scoreboard)
 local ArenaLaunch = require(script.Parent.ArenaLaunch)
 local ArenaRotation = require(script.Parent.ArenaRotation)
 local BotPlan = require(script.Parent.BotPlan)
@@ -149,6 +150,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		Fights.clear()
 		Funnels.newRound()
 		ArenaRotation.prepareBreak(yard)
+		published:SetAttribute("Scoreboard", "")
 	end
 
 	local function startLaunch()
@@ -310,6 +312,36 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		return scores, alive, hasPlayers
 	end
 
+	-- Every fighter's score for the HUD. It shows only what the players' mechs already show to their pilots.
+	local function board(): { Scoreboard.Row }
+		local rows: { Scoreboard.Row } = {}
+		local function dealt(mech: Model): number
+			local value = mech:GetAttribute("Dealt")
+			return if typeof(value) == "number" then value else 0
+		end
+		for player, mech in fighters do
+			table.insert(rows, {
+				squad = squadOf[player],
+				id = player.UserId,
+				score = Fights.score(mech),
+				dealt = dealt(mech),
+				alive = Docks.piloted(player) == mech,
+				name = player.DisplayName,
+			})
+		end
+		for mech, bot in BotSquads.list() do
+			table.insert(rows, {
+				squad = bot.squad,
+				id = 0,
+				score = Fights.score(mech),
+				dealt = dealt(mech),
+				alive = mech.Parent ~= nil,
+				name = bot.name,
+			})
+		end
+		return rows
+	end
+
 	local function announceWinner(): number?
 		local survivors: { { squad: number, score: number } } = {}
 		local scores, alive = tally()
@@ -376,6 +408,9 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		for player, mech in fighters do
 			mech:SetAttribute("SquadScore", scores[squadOf[player]])
 		end
+		if clock.phase == "Fight" then
+			published:SetAttribute("Scoreboard", Scoreboard.encode(board()))
+		end
 
 		if failed then
 			failed = false
@@ -398,6 +433,8 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 				launched = false
 				startFight()
 			elseif entered == "End" then
+				-- The final scores, for the results table.
+				published:SetAttribute("Scoreboard", Scoreboard.encode(board()))
 				payEveryone(announceWinner())
 				Scavenging.finish()
 				returnFighters()
