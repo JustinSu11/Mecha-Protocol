@@ -66,6 +66,14 @@ Justin said on 2026-12-21 that the arena is barren. The open ground between the 
 - **Lifts:** the pads fixed a real bug from the terrain arena. Level places bunched up on the mesas, so two squads could come up about 90 studs apart, inside each other's lift. Now the closest pair is 540 to 590 studs in four tries, and `SpawnPlan` falls back to "as far apart as possible" when the ground is too uneven for even spacing. A launch with 32 real mechs still needs your playtest.
 - **Counts:** 60 FPS on PC in a Studio playtest, 76,000 triangles and 200 draw calls in a view over the fill. Please include it in the phone load test from D86.
 
+### D93. Play the four-gun cap and the ground-only mortar
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 08:40 UTC, by Claude
+
+Two more Robocraft rules: [past four guns of one kind, more add no fire, and a mortar only fires on the ground](DESIGN.md#combat-and-damage), branch `feat/robocraft-gun-cap-mortar`. After it merges and you sync: build a mech with eight machine guns and one with four, hold the trigger on a dummy for 10 seconds each and check both deal about the same damage, and the builder's firepower shows about the same number. Fly or jump with a mortar mech and check the mortar doesn't fire in the air, then fires again once it lands.
+
 ### D92. Play weapon switching and check its tiles on every device
 
 - **Owner:** Danny's agent
