@@ -9,8 +9,15 @@ local Steering = require("../src/shared/Steering")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 local GRAVITY, FRAME, TICK, HEIGHT = 196.2, 1 / 60, 1 / 240, 50
-local modules: { [string]: any } =
-	{ ["./Boost"] = Boost, ["./Climb"] = Climb, ["./Flight"] = Flight, ["./Steering"] = Steering }
+local Tipping =
+	luau.load(fs.readFile("src/shared/Tipping.luau"), { environment = { Vector3 = Vector3, CFrame = CFrame } })()
+local modules: { [string]: any } = {
+	["./Boost"] = Boost,
+	["./Climb"] = Climb,
+	["./Flight"] = Flight,
+	["./Steering"] = Steering,
+	["./Tipping"] = Tipping,
+}
 local environment = {
 	require = function(name: string)
 		return assert(modules[name], name)
@@ -42,6 +49,10 @@ local function thing(class: string)
 			return asked == class
 		end,
 	}
+end
+
+local function fallFace(mech): any
+	return mech.PrimaryPart:FindFirstChild("Face").CFrame
 end
 
 local function mechWith(jump: number, float: number)
@@ -219,5 +230,32 @@ for _ = 1, 30 do
 	MechDrive.step(car, north, FRAME, false, north, nil, false, true)
 end
 assert(MechDrive.crouchDepth(car) == 0, "Wheels don't crouch")
+
+-- A mech knocked onto its side lies there: it can't drive, and nothing holds it up. After 3 seconds the jump key rights
+-- it, as Robocraft's flip-back timer does, and then it drives again.
+local faller, fallRoot, fallMove = mechWith(0, 0)
+MechDrive.tip(faller, Vector3.xAxis, 1)
+for _ = 1, 60 do
+	MechDrive.step(faller, north, FRAME, false, north, nil, true)
+end
+assert(MechDrive.tipWait(faller) ~= nil, "A hit that takes its whole health knocks it over")
+assert(fallMove.MaxAxesForce == Vector3.zero, "Nothing holds a mech up while it lies on its side")
+assert(
+	fallRoot.Position.Y == HEIGHT + 1 and (fallMove.VectorVelocity * Vector3.new(1, 0, 1)).Magnitude == 0,
+	"It can't drive"
+)
+MechDrive.getUp(faller)
+assert(MechDrive.tipWait(faller) ~= nil, "It can't get up before the wait is over")
+for _ = 1, 180 do
+	MechDrive.step(faller, Vector3.zero, FRAME, false, nil, nil, false)
+end
+assert(MechDrive.tipWait(faller) == 0, "It can get up 3 seconds after it fell")
+for _ = 1, 75 do
+	MechDrive.step(faller, Vector3.zero, FRAME, false, nil, nil, true)
+end
+assert(MechDrive.tipWait(faller) == nil, "The jump key rights it in about a second")
+MechDrive.step(faller, north, FRAME, false, north)
+assert(math.abs(fallMove.VectorVelocity.Z + 60) < 1e-6, "Once up, it drives again")
+assert(fallFace(faller).UpVector.Y > 0.999, "Once up, it stands straight")
 
 print("ok: skating, jumps, hovering on legs and pads, landing and boosting")

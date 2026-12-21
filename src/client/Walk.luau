@@ -153,6 +153,8 @@ type Pace = {
 	raised: { [BasePart]: boolean },
 }
 
+-- Below this, the up of its body points too far sideways for its legs to step: about 45 degrees.
+local TIPPED = 0.7
 local paces: { [Model]: Pace } = {}
 -- The furthest a leg fans out while it walks, in studs.
 local MOST_FAN = 16
@@ -528,6 +530,11 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 		}
 		paces[mech] = new
 		pace = new
+	end
+	-- A mech that tipped far over stops stepping, and its legs hold their pose until it stands again.
+	if root.CFrame.UpVector.Y < TIPPED then
+		pace.at = root.Position
+		return
 	end
 	local moved = (root.Position - pace.at) * Vector3.new(1, 0, 1)
 	pace.at = root.Position

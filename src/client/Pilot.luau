@@ -259,6 +259,15 @@ local function pilot(mech: Model)
 	-- The flat way from the mech to what the crosshair last pointed at. The mech turns to face it.
 	local aimed: Vector3? = nil
 
+	-- The server says when a hit pushed this mech, since this device moves it.
+	local tips = ReplicatedStorage:WaitForChild("Tips")
+	assert(tips:IsA("RemoteEvent"), "Tips is a RemoteEvent")
+	local tipping = tips.OnClientEvent:Connect(function(way: unknown, share: unknown)
+		if typeof(way) == "Vector3" and typeof(share) == "number" then
+			MechDrive.tip(mech, way, share)
+		end
+	end)
+
 	local facing = root.CFrame.LookVector
 	local stepping = RunService.PreSimulation:Connect(function(seconds)
 		-- The lift turns the mech when it moves it to its spawn point, so the camera turns with it.
@@ -288,6 +297,8 @@ local function pilot(mech: Model)
 		-- Only this device reads it, for the HUD.
 		mech:SetAttribute("BoostLeft", meter.left)
 		MechDrive.step(mech, direction, seconds, boosting, aimed, sprinting, jumping, sinking)
+		-- Only this device reads it, for the prompt to get up.
+		mech:SetAttribute("TipWait", MechDrive.tipWait(mech))
 		local standing = MechDrive.crouchDepth(mech) < 1
 		if standing ~= legsCollide then
 			setLegsCollide(standing)
@@ -300,6 +311,7 @@ local function pilot(mech: Model)
 		end
 		leaving:Disconnect()
 		stepping:Disconnect()
+		tipping:Disconnect()
 		pointing:Disconnect()
 		skates:Disconnect()
 		gained:Disconnect()

@@ -53,6 +53,14 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D121. Play tipping over
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 10:45 UTC, by Claude
+
+[Mechs tip over](DESIGN.md#movement-and-controls), as in Robocraft, branch `feat/robocraft-tipping-2`. After it merges and you sync: ram a tall, narrow mech hard with a heavy one, and hit one with mortars and railguns. Light hits should rock it back upright in about two seconds; a big hit or a top-heavy build should fall onto its side. While down: it can't drive or turn, the KNOCKED OVER panel counts down 3 s, then GET UP shows (Space, A, Roblox's Jump button or a tap) and it rights itself in about a second. Check the mech lies on the ground and doesn't float, sink or jitter, that its legs hold still, and that a second client sees it fall and get up. Check bots tip too. Tell me if it tips too often or too rarely; the numbers are mine.
+
 ### D120. Play crouching on legs
 
 - **Owner:** Danny's agent
