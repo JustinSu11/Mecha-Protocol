@@ -90,7 +90,7 @@ Justin playtested the builder on 2026-12-21. He said he never had a problem with
 3. Write down every difference a player would notice, ranked by how much it hurts, as "Robocraft does X, ours does Y". Cover how the camera moves, how the ghost part snaps and shows red or green, the speed of placing and removing, the sounds and flashes on placing, the inventory panel, rotating, the mirror, and how the bot sits in the bay. Don't copy Robocraft's interface, names or text, only how it works and feels.
 4. Put the list in your reply here. I'll fix them in that order and send each fix back to you for the same check.
 
-**Coming next, waiting on Justin's card:** chassis cubes in more shapes, such as corner, inner corner and pyramid, like Robocraft's health cubes ([Chassis](https://robocraft.fandom.com/wiki/Chassis)). If he says yes, I'll send you a model brief for each shape, so you can judge how they look as art director.
+**Coming next, Justin chose it on 2026-12-21:** the grid cells shrink from 20 studs to 10, and chassis cubes come in more shapes, such as corner, inner corner and pyramid, like Robocraft's health cubes ([Chassis](https://robocraft.fandom.com/wiki/Chassis)). I'll send you a model brief for each shape, so you can judge how they look as art director. The part limit will go up to about 400, so I'll ask you for a new load test too.
 
 ### D117. Build on the cube grid
 
