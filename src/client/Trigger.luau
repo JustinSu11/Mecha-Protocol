@@ -82,7 +82,7 @@ function Trigger.arm(mech: Model)
 		end
 	end
 
-	ContextActionService:BindAction("Fire", function(_, state)
+	TouchButtons.bind("Fire", "Fire", true, function(_, state)
 		-- A finger that moves a little still holds the button.
 		if state == Enum.UserInputState.Change then
 			return Enum.ContextActionResult.Sink
@@ -96,8 +96,7 @@ function Trigger.arm(mech: Model)
 			ask:FireServer()
 		end
 		return Enum.ContextActionResult.Sink
-	end, true, Enum.UserInputType.MouseButton1, Enum.KeyCode.ButtonR2)
-	ContextActionService:SetTitle("Fire", "Fire")
+	end, Enum.UserInputType.MouseButton1, Enum.KeyCode.ButtonR2)
 	TouchButtons.arrange()
 
 	task.spawn(function()
