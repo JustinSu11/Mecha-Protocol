@@ -259,9 +259,15 @@ local function createPanel(parent: Instance): Panel
 	frame.BackgroundTransparency = 1
 	frame.Size = UDim2.fromOffset(PANEL_WIDTH, 0)
 	frame.AutomaticSize = Enum.AutomaticSize.Y
-	local onTouch = UserInputService.TouchEnabled and not UserInputService.MouseEnabled
-	frame.AnchorPoint = Vector2.new(if onTouch then 0.5 else 0, 1)
-	frame.Position = if onTouch then UDim2.new(0.5, 0, 1, -PANEL_EDGE) else UDim2.new(0, PANEL_EDGE, 1, -PANEL_EDGE)
+	-- Follows the input the player uses now, so it moves when they switch, and a touch screen that also has a mouse
+	-- still counts as touch.
+	local function place()
+		local onTouch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+		frame.AnchorPoint = Vector2.new(if onTouch then 0.5 else 0, 1)
+		frame.Position = if onTouch then UDim2.new(0.5, 0, 1, -PANEL_EDGE) else UDim2.new(0, PANEL_EDGE, 1, -PANEL_EDGE)
+	end
+	place()
+	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(place)
 	frame.Visible = false
 	frame.Parent = parent
 	Ui.list(frame, 4)
