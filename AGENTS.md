@@ -39,6 +39,7 @@ Read [docs/DESIGN.md](docs/DESIGN.md) before building or changing a game feature
 | `src/client/` | `StarterPlayerScripts.Client` | Input, camera, UI code, effects |
 | `src/shared/` | `ReplicatedStorage.Shared` | Constants, types and pure functions. Clients can read all of it, so no secrets |
 | `tests/` | not synced | Tests that run in Lune |
+| `sounds/` | not synced | The script that makes the interface sounds, and the files to upload |
 | `models/` | not synced | Blender scripts that build the part models: the shared kit and one script for each part |
 
 Code lives in this repo. The map, models and UI layouts live in Studio through Team Create. Never edit synced scripts in Studio: Rojo overwrites them.
