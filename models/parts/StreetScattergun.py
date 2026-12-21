@@ -11,6 +11,7 @@ from kit.scattergun import bores
 from kit.weapon import SIDES, collar, flank_slab, right, top, tube
 
 GRADE = "Street"
+MUZZLE = (0, 12, 0)
 #         dirty white, teal stripe, amber beacon paint, tar, bristles
 COLORS = ("#c4c2b6", "#2c6e6c", "#c98a1e", "#1c1d1f", "#4a4438")
 

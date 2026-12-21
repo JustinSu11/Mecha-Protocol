@@ -11,6 +11,7 @@ from kit.scattergun import bores
 from kit.weapon import top, tube
 
 GRADE = "Colossus"
+MUZZLE = (0, 10.4, 0)
 GLOW = "#ffd23f"
 #         worn machine yellow, ground steel, dark rust, black, wire rope
 COLORS = ("#a87a26", "#8d8f8d", "#54301f", "#1a1a1b", "#6f6a60")

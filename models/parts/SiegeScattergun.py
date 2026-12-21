@@ -8,6 +8,7 @@ from kit.scattergun import round_bores
 from kit.weapon import collar, top, tube
 
 GRADE = "Siege"
+MUZZLE = (0, 12, 0)
 GLOW = "#ffb347"
 #         green bronze, rubbed bright bronze, fortress brick, black iron, rope
 COLORS = ("#4c7566", "#a98a55", "#7c3a2c", "#1b1c1e", "#8f7f5f")

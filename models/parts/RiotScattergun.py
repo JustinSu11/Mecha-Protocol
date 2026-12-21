@@ -10,6 +10,7 @@ from kit.scattergun import bores
 from kit.weapon import collar, right, top, tube
 
 GRADE = "Riot"
+MUZZLE = (0, 12, 2.7)
 GLOW = "#ff3b30"
 #         hydrant red, brushed steel, faded yellow, black, canvas hose
 COLORS = ("#7e231e", "#8f9596", "#a9853a", "#1b1b1d", "#b5a884")

@@ -10,6 +10,7 @@ from kit.kit import Part, box
 from kit.weapon import collar, cross, right, top, tube
 
 GRADE = "Salvage"
+MUZZLE = (0, 12, 0)
 #         dark bronze, worn bright bronze, weathered timber, black iron, brass
 COLORS = ("#6a4a2c", "#b58145", "#54483d", "#1c1a1a", "#8d8f8c")
 

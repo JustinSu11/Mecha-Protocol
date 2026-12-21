@@ -10,6 +10,7 @@ from kit.kit import Part
 from kit.weapon import collar, top, tube
 
 GRADE = "Forbidden"
+MUZZLE = (0, 12, 0)
 GLOW = "#ff2f55"
 #         blued black steel, watch silver, brass, black, dark crimson
 COLORS = ("#2f2c3a", "#a7a6ab", "#9a7a40", "#141316", "#6f1424")

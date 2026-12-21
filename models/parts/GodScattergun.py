@@ -9,6 +9,7 @@ from kit.scattergun import round_bores
 from kit.weapon import collar, top, tube
 
 GRADE = "God"
+MUZZLE = (0, 12, 0)
 GLOW = "#9fe8ff"
 #         pale porcelain, sea-green glass, gold, black, copper
 COLORS = ("#d6d0c0", "#5fa79b", "#b48a35", "#1b1d22", "#a4623a")

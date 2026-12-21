@@ -11,6 +11,7 @@ from kit.scattergun import round_bores
 from kit.weapon import collar, cross, left, right, top, tube
 
 GRADE = "Junk"
+MUZZLE = (0, 12, 0)
 #         rust, galvanized steel, faded blue paint, oily black, old bolts
 COLORS = ("#8a4a2b", "#83888a", "#3f5f70", "#1d1b1a", "#a08a66")
 

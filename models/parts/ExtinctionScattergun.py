@@ -9,6 +9,7 @@ from kit.scattergun import bores
 from kit.weapon import SIDES
 
 GRADE = "Extinction"
+MUZZLE = (0, 11.8, -0.6)
 GLOW = "#a6ff4d"
 #         bone, dark stained bone, tar, black, old ivory
 COLORS = ("#b3a37d", "#6a573c", "#33291f", "#151514", "#d8cba6")

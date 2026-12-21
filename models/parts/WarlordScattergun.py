@@ -10,6 +10,7 @@ from kit.scattergun import bores
 from kit.weapon import collar, top, tube
 
 GRADE = "Warlord"
+MUZZLE = (0, 11.6, 3.15)
 GLOW = "#c27bff"
 #         oxblood lacquer, drum skin, brass, black, purple rope
 COLORS = ("#5e221c", "#cfc09a", "#a5803f", "#1a181b", "#5f2f73")

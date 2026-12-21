@@ -8,6 +8,7 @@ from kit.kit import Part, box
 from kit.weapon import collar, cross, front, top, tube
 
 GRADE = "Military"
+MUZZLE = (0, 12, 0)
 GLOW = "#ffe3a0"
 #         olive drab, timber, sandbag canvas, black, bare steel
 COLORS = ("#4f5638", "#6d4b30", "#a3936c", "#1a1b19", "#8a8d8b")

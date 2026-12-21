@@ -10,6 +10,7 @@ from kit.kit import Part, box
 from kit.weapon import bottom, collar, top, tube
 
 GRADE = "Cataclysm"
+MUZZLE = (0, 11.75, 0)
 GLOW = "#ff6a24"
 #         heat-stained casing, bare nickel, red cowling, soot, copper
 COLORS = ("#7a6250", "#8b9296", "#962d20", "#19181b", "#b07c48")
