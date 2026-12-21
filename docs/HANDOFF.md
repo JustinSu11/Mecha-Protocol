@@ -45,6 +45,8 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 **New products, from 2026-12-20:** Justin agreed to crate bundles of 1, 3 and 10, a season pass with skips of 1 and 10 levels, palettes, finishes, mech slots, a starter pack, and a gift version of each. Their suggested prices are under [Small items](DESIGN.md#small-items). Each one, and each gift version, needs its own product. Season 1 also needs its first day.
 
+**Clans, from 2026-12-21:** one product of kind `Clan` to start a clan, 399 Robux, never a gift. Claude set that price from research and told Justin.
+
 ## For Danny's agent
 
 `Asked` shows when a request moved into this inbox. The numbers are the old ones, so your reports still match. Items 36, 38, 39, 40 and 43 are gone because they passed your tests. Thank you for those. D31, D32, D41 and D44 are done too. What you found in them is on my list below.

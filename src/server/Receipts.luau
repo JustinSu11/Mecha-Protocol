@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Products = require(ReplicatedStorage.Shared.Products)
 local Funnels = require(script.Parent.Funnels)
+local ClanHall = require(script.Parent.ClanHall)
 local Gifts = require(script.Parent.Gifts)
 local PlayerData = require(script.Parent.PlayerData)
 local RandomItemPolicy = require(script.Parent.RandomItemPolicy)
@@ -22,6 +23,18 @@ local function process(receipt: Receipt): Enum.ProductPurchaseDecision
 	if not product then
 		warn(`Product {receipt.ProductId} was bought, but the game doesn't know what it gives`)
 		return later
+	end
+	-- A new clan is kept in the clan records, so it works even when the buyer has left.
+	if product.kind == "Clan" then
+		local ok, stored, isNew = pcall(ClanHall.credit, receipt.PlayerId, receipt.PurchaseId)
+		if not ok or not stored then
+			return later
+		end
+		local buyer = Players:GetPlayerByUserId(receipt.PlayerId)
+		if buyer and isNew then
+			Funnels.paid(buyer, receipt.ProductId, product.kind, receipt.CurrencySpent)
+		end
+		return Enum.ProductPurchaseDecision.PurchaseGranted
 	end
 	local player = Players:GetPlayerByUserId(receipt.PlayerId)
 	if not player or not PlayerData.wait(player) then
