@@ -25,7 +25,7 @@ Claude made these on 2026-12-20 for D60 and D70 of the [handoff](../HANDOFF.md),
 | Cloudbreaker, `ColossusFlak` | Plain | Cast blocks like cliffs, and a wedge between the barrels | The wedge, hard white | 21,754 | 14,740 |
 | Meteor Shower, `CataclysmFlak` | Pom-pom | Torn plates at the front, and the rocks that tore them stuck in the sides | The four mouths, each with three frozen streaks behind it, teal | 30,576 | 22,528 |
 | Empty Sky, `ExtinctionFlak` | High angle | A spine with ribs around the breech, wing bones along the barrels and a bird's skull below | The inner rim of the ring sight, pale gray | 21,786 | 18,266 |
-| Wingclipper, `GodFlak` | Plain | Folded wings along the barrels, between two arched plates | Open shears on both sides of the rack, gold | 23,458 | 20,256 |
+| Lightkeeper, `GodFlak` | Plain | A lighthouse lantern room on the back: railed gallery, Fresnel lens, red cone roof. Worn: chipped layered plates, welded patches, bare recoil pistons and hoses | The lens, warm gold | 33,880 | 19,376 |
 | Icarus, `ForbiddenFlak` | Airburst | Broken wings of slate, and wax that runs down the barrels | The wax, amber | 24,792 | 18,854 |
 
 **Where the personal effects go**, in studs from the pivot (right, front, up):
@@ -36,7 +36,7 @@ Claude made these on 2026-12-20 for D60 and D70 of the [handoff](../HANDOFF.md),
 | Cloudbreaker | The wedge from (0, 5.2, 0) to its point at (0, 14.2, 0), up to 3 studs above and below |
 | Meteor Shower | The four mouths at (±2.1, 14.5, ±2.15). The streaks run back for up to 6.4 studs |
 | Empty Sky | The middle of the ring at (0, −3, 5.4), with a radius of 1 |
-| Wingclipper | The pin of the shears at (±4.15, −9, 1.3), facing out |
+| Lightkeeper | The middle of the lens at (0, −2.2, 5.4), with a radius of 1.85 |
 | Icarus | Along the top of each barrel, from (±2.65, 7.2, 1.7) to (±2.65, 14.3, 2.3) |
 
 **Checked by machine:**

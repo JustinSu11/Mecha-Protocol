@@ -1060,7 +1060,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 | Mortars | Siege mortar | 30% more damage | Reloads 40% slower | Huge bore, heavy base | Checkpoint (Riot), Howitzer (Military), Hammer of Heaven (God) |
 | Mortars | Quick fuse | Lands after 1.2 seconds instead of 2 | 20% less damage | Slim tube, fins on the shells | Fence Hopper (Street), Wall Hopper (Siege), Hailfire (Cataclysm) |
 | Mortars | Carpet | The burst reaches 75 studs instead of 50 | 20% less damage | Several tubes side by side | Trash Chute (Salvage), Tribute (Warlord), Rain of Ruin (Forbidden) |
-| Flak | Flak | Nothing special | Nothing | Twin barrels that point up, shell rack | Bottle Rocket (Junk), Cloudbreaker (Colossus), Wingclipper (God) |
+| Flak | Flak | Nothing special | Nothing | Twin barrels that point up, shell rack | Bottle Rocket (Junk), Cloudbreaker (Colossus), Lightkeeper (God) |
 | Flak | Airburst | The burst reaches 90 studs instead of 60 | 20% less damage | Fat shells, wide muzzle brake | Fireworks Stand (Salvage), Vulture's Bane (Warlord), Icarus (Forbidden) |
 | Flak | Pom-pom | Fires every 0.4 seconds instead of 0.6 | 30% less damage | Four short barrels | Flare Gun (Riot), Arrow Storm (Siege), Meteor Shower (Cataclysm) |
 | Flak | High angle | 30% more range | 10% less damage | Long thin barrels, ring sight | Pigeon Chaser (Street), Skywatch (Military), Empty Sky (Extinction) |
@@ -1071,7 +1071,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 | Seekers | Seeker | Nothing special | Nothing | Small gun with one sensor eye beside the barrel | Mosquito (Junk), Bounty Hunter (Warlord), Fate (Forbidden) |
 | Seekers | Wide eye | Turns onto a mech up to 14 degrees off the aim instead of 8 | 15% less damage | Big round lens | Nosy Neighbor (Street), Falconer (Siege), Plague of Locusts (Cataclysm) |
 | Seekers | Swarm | Fires every 0.1 seconds instead of 0.2 | 45% less damage | Honeycomb of small muzzles | Hornet Nest (Riot), Wolfpack (Military), Carrion Swarm (Extinction) |
-| Seekers | Long leash | 40% more range | 10% less damage | Long barrel, antenna | Stray Dog (Salvage), Long Shadow (Colossus), All-Seeing (God) |
+| Seekers | Long leash | 40% more range | 10% less damage | Long barrel, antenna | Stray Dog (Salvage), Long Shadow (Colossus), Fathom (God) |
 | Drones | Drone | Nothing special | Nothing | Small gun pod under one rotor | Toy Chopper (Junk), War Hawk (Warlord), Familiar (Forbidden) |
 | Drones | Gunship | 35% more damage | 30% less health | Two barrels, stub wings | Ceiling Fan (Salvage), Thunderbird (Colossus), Guardian Angel (God) |
 | Drones | Lookout | 40% more range | 15% less damage | Long barrel under a big lens | Pigeon (Street), Kestrel (Siege), Evil Eye (Cataclysm) |
@@ -1079,7 +1079,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 | Repair beams | Repair beam | Nothing special | Nothing | Emitter with a coil and a nozzle, no barrel | Duct Tape (Junk), Heart of the Mountain (Colossus), Last Rites (Extinction) |
 | Repair beams | Long beam | 50% more range | Repairs 15% less | Long focusing rod | Extension Cord (Salvage), Lifeline (Warlord), Phoenix Thread (Cataclysm) |
 | Repair beams | Surge | Repairs 30% more | 30% less range | Thick coil, wide nozzle | Body Shop (Street), Blacksmith (Siege), Lazarus (Forbidden) |
-| Repair beams | Pulse | Repairs 10% more | In one pulse a second, so it misses a squadmate who moves out of the aim | Round tank that fills and empties | First Responder (Riot), Field Medic (Military), Miracle (God) |
+| Repair beams | Pulse | Repairs 10% more | In one pulse a second, so it misses a squadmate who moves out of the aim | Round tank that fills and empties | First Responder (Riot), Field Medic (Military), Aqua Vitae (God) |
 | Blades | Blade | Nothing special | Nothing | One clean edge | Sawmill (Junk), Headhunter (Warlord), Reality Cutter (Forbidden) |
 | Blades | Cleaver | 25% more damage | 60% heavier | Broad, thick back | Chop Shop (Street), Mountain Cleaver (Colossus), Divine Verdict (God) |
 | Blades | Razor | 40% lighter | 15% less damage | Thin, with cutouts | Crowd Cutter (Riot), Bayonet (Military), Last Harvest (Extinction) |

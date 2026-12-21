@@ -53,6 +53,27 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D113. Upload the three themed God parts and build their effects
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 08:50 UTC, by Claude
+- **Updated:** 2026-12-21 08:50 UTC
+- **Reply:** none yet
+
+First parts of D78, every part its own theme. Justin picked the worn, gritty finish of these on 2026-12-21 ("Gritty looks better") and approved going ahead. Each keeps its part ID, style and stats. Only the model, the name and its own effect change:
+
+| Part | Was | Now | Model | Picture | Spec |
+| --- | --- | --- | --- | --- | --- |
+| `GodFlak` | Wingclipper | Lightkeeper, a lighthouse lantern room | `models/parts/GodFlak.py` | [sheet](models/GodFlak-theme-sheet.jpg) | [spec](models/GodFlak-theme-spec.md) |
+| `GodSeeker` | All-Seeing | Fathom, a brass diving helmet | `models/parts/GodSeeker.py` | [sheet](models/GodSeeker-theme-sheet.jpg) | [spec](models/GodSeeker-theme-spec.md) |
+| `GodRepairBeam` | Miracle | Aqua Vitae, a copper pot still | `models/parts/GodRepairBeam.py` | [sheet](models/GodRepairBeam-theme-sheet.jpg) | [spec](models/GodRepairBeam-theme-spec.md) |
+
+1. **Meshes.** Their old IDs are gone from `models/assets.json`. Build the three with `kit/build.py`, write the jobs with `kit/studio.py`, upload with `studio.luau` (`ONLY = { "GodFlak", "GodSeeker", "GodRepairBeam" }`), put the new `MESH` IDs into `models/assets.json` and rebuild them in the shared place the safe way in D33. `lune run models` passed: GodFlak 33,880 triangles, GodSeeker 12,044, GodRepairBeam 13,738, 6 meshes each.
+2. **Their own effects.** The glow, the wake and the hit for each are the new rows in [effects/parts.md](references/effects/parts.md), and where they sit is in [flak.md](models/flak.md), [seekers.md](models/seekers.md) and [repair-beams.md](models/repair-beams.md). Please replace the old ones in `GradeEffects.Parts.<part ID>`. Claude's stills of how they should look, built with the eight layers and white tinted flipbooks, are in [god-themes](references/effects/god-themes/). They show an earlier body under the same theme, so take the effect from them, not the model.
+3. **Judge** both against Warhammer weight and Armored Core machinery, with the seven questions, and say what to change. You have the last word on the look.
+
+**How we know it works:** in a practice arena, a mech with each part shows the new model in the right place and size, paints per channel, and shows its glow on every copy. The best part's wake plays, the Lightkeeper's beam sweeps, and a hit plays the new effect. Report anything that floats, clips, or turns black in Studio.
 ### D96. Pick what moves in the hangar docks
 
 - **Owner:** Danny's agent

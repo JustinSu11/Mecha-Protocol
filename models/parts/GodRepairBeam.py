@@ -1,52 +1,52 @@
-"""Miracle: the God repair beam. Clear water in a round tank that two hands of marble carry, below a halo."""
+"""Aqua Vitae: the God repair beam. A copper pot still: an onion pot over a brick firebox, a swan neck into the worm tub where the spirit glows, and a glowing spirit safe below."""
 
 import math
-
-from mathutils import Vector
-
+from mathutils import Matrix, Vector
 from kit.kit import Part, box
 from kit.mender import TANK, ball, base
 from kit.small import PLATE
-from kit.weapon import SIDES, bottom, collar, flank, top
+from kit.weapon import top, bottom, right, left, flank, cross
 
 GRADE = "God"
-GLOW = "#8fe8ff"
+GLOW = "#86e6a8"
+SIZE = (8, 20, 8)
+
+OY, OR = -6.3, 2.35
 
 
 def build():
-    p = Part("GodRepairBeam", (8, 20, 8), seed=1111)
-    round_plate = [(math.cos(math.tau * (i + 0.5) / 16) * 3.98, math.sin(math.tau * (i + 0.5) / 16) * 3.98) for i in range(16)]
-    base(p, "Pulse", PLATE, round_plate, (0, 0))
-    # The water fills two thirds of the tank, and a drop rises from it.
-    middle, r = TANK
-    ball(p, "Glow", r - 0.15, 0.0, 0.66)
-    ball(p, "Primary", r, 0.86, 1.0)
-    p.turned("Glow", (0, middle, 0.7), (0, middle, 1.95), [(0, 0.6), (0.2, 0.16), (0.35, 0.14), (0.55, 0.34), (0.7, 0.32), (0.88, 0.14), (1, 0.03)], 14)
-    # The hands: a palm behind the tank, with four fingers and a thumb around it.
+    p = Part("GodRepairBeam", SIZE, seed=6601)
+    disc = [(math.cos(math.tau * (i + 0.5) / 12) * 3.95, math.sin(math.tau * (i + 0.5) / 12) * 3.95) for i in range(12)]
+    base(p, "Pulse", PLATE, disc, (2, 2))
+    # Brick firebox: 10 bricks round the pot, none past the sides of the frame.
+    for i in range(12):
+        if i % 6 == 0:
+            continue
+        a = math.tau * i / 12
+        r = OR - 0.1
+        p.slab("Detail", top(-2.35, OY + math.sin(a) * r, math.cos(a) * r), box(-0.5, -0.24, 0.5, 0.24, 0.05), 0.3 if i == 4 else 0.55, 0.05)
+    # Onion pot with riveted seam.
+    p.turned("Primary", (0, OY, -0.6), (0, OY, 3.6), [(0, 1.6), (0.12, 2.05), (0.35, OR), (0.58, 2.1), (0.75, 1.3), (0.88, 0.62), (1, 0.5)], 30)
+    p.turned("Accent", (0, OY, 0.45), (0, OY, 0.75), [(0, OR + 0.02), (0.5, OR + 0.1), (1, OR + 0.0)], 30)
+    for i in range(16):
+        a = math.tau * i / 16
+        p.rivet(top(0.6, OY + math.sin(a) * (OR + 0.05), math.cos(a) * (OR + 0.05)) @ Matrix.Rotation(math.pi / 2, 4, 'Y'), 0, 0, 0, 0.09)
+    p.turned("Accent", (0, OY, 3.5), (0, OY, 3.85), [(0, 0.55), (0.5, 0.62), (1, 0.45)], 18)
+    p.patch("Primary", right(1.95, OY, -0.6), 0, 0, 1.2, 1.0, 0.25, welded=True)
+    # Swan neck over the mount.
+    p.hose([(0, OY + 0.3, 3.45), (0, OY + 2.0, 3.45), (0, 1.0, 3.35), (0, 3.4, 2.6), (0, 4.6, 2.05)], 0.3, "Primary")
+    # Worm tub: the style's round tank holds the spirit, two thirds full, with a copper lid.
+    ball(p, "Glow", TANK[1] - 0.15, 0.0, 0.66)
+    ball(p, "Primary", TANK[1], 0.86, 1.0)
+    # Spirit safe: glass box, brass corner posts.
+    p.slab("Glow", bottom(-3.0, 1.2), box(-0.95, -0.85, 0.95, 0.85, 0.08), 0.8, 0.04)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            p.turned("Accent", (sx * 1.0, 1.2 + sy * 0.9, -2.85), (sx * 1.0, 1.2 + sy * 0.9, -3.92), [(0, 0.09), (1, 0.09)], 6)
+    p.band("Accent", bottom(-3.75, 1.2), box(-1.05, -0.95, 1.05, 0.95, 0.08), 0, 0.14, 0, 0.12)
+    p.turned("Accent", (0, 1.2, -2.8), (0, 1.2, -3.02), [(0, 0.3), (1, 0.3)], 10)
+    # Worn armor: chipped plates, patches, pressure pistons.
+    p.armor("Primary", top(2.8), [(-1.4, -3.6), (1.4, -3.6), (1.4, 2.4), (0.8, 3.2), (-0.8, 3.2), (-1.4, 2.4)], 0.35, layer="Accent", chips=2)
     for s in (1, -1):
-        p.horn("Primary", [(s * 1.6, 2.6, -2.6), (s * 2.2, 4.0, -2.5), (s * 2.35, 5.8, -2.4), (s * 2.2, 7.4, -2.3)], [0.8, 0.9, 0.85, 0.5], 8, 0.6, (0, 0, 1))
-        for k in range(4):
-            y, long = 4.5 + k * 0.95, (1.0, 1.15, 1.1, 0.9)[k]
-            low = Vector((s * (2.2 + 0.1 * (k % 2)), y - 0.2, -2.3 + 0.1 * k))
-            path = [low, Vector((s * 3.2, y + 0.1, -1.5)), Vector((s * 3.45, y + 0.2, -0.3)), Vector((s * 3.0, y + 0.2, 0.2 + long * 0.9))]
-            p.horn("Primary", path, [0.46, 0.46, 0.42, 0.28], 10, 0.9)
-            p.turned("Accent", path[2] - Vector((0, 0, 0.16)), path[2] + Vector((0, 0, 0.16)), [(0, 0.38), (0.3, 0.44), (0.7, 0.44), (1, 0.38)], 12)
-    # The halo over the tank, on two thin arms.
-    halo = [(math.cos(math.tau * i / 28) * 1.9, middle - 0.1 + math.sin(math.tau * i / 28) * 1.9) for i in range(28)]
-    p.band("Accent", top(3.6), halo, 0, 0.4, 0, 0.3)
-    for s in (1, -1):
-        p.horn("Accent", [(s * 1.0, 2.2, 2.6), (s * 1.5, 3.6, 3.4), (s * 1.4, 4.9, 3.65)], [0.26, 0.2, 0.14], 8)
-    # Wide marble on the breech, with a vase of gold lines on each side.
-    flank(p, 1.45, [(-9.2, -1.2), (-8.0, -3.0), (-4.2, -3.3), (-4.2, 3.3), (-8.0, 3.0), (-9.2, 1.2)], 1.2)
-    for side, sign in SIDES:
-        c = -6.5 * sign
-        vase = [(c - 0.7, -1.7), (c + 0.7, -1.7), (c + 0.55, -1.3), (c + 1.15, -0.1), (c + 0.9, 0.7), (c + 0.4, 1.1), (c + 0.75, 1.7)]
-        vase += [(c - 0.75, 1.7), (c - 0.4, 1.1), (c - 0.9, 0.7), (c - 1.15, -0.1), (c - 0.55, -1.3)]
-        p.slab("Accent", side(2.65 * sign), vase, 0.4, 0.1)
-        p.slab("Primary", side(2.65 * sign), box(c - 0.7, -0.25, c + 0.7, 0.2, 0.08), 0.52, 0.06)
-        for k in range(4):
-            p.horn("Primary", [(sign * 1.5, -3.0 - k * 1.5, 2.6), (sign * 2.4, -4.2 - k * 1.5, 3.2), (sign * 2.6, -5.6 - k * 1.35, 3.5)], [0.45, 0.4, 0.05], 6, 0.5, (0, 0, 1))
-    p.armor("Primary", top(2.8), [(-1.6, -8.4), (1.6, -8.4), (1.6, 0.8), (0.6, 2.1), (-0.6, 2.1), (-1.6, 0.8)], 0.5, rivets=False)
-    p.armor("Primary", bottom(-2.8), [(-1.6, -8.4), (1.6, -8.4), (1.6, 0.4), (0.6, 1.7), (-0.6, 1.7), (-1.6, 0.4)], 0.6, rivets=False)
-    collar(p, "Accent", 8.55, 8.95, 1.2, 1.2, 0.32, sides=26, chamfer=0.1)
+        p.piston((s * 1.3, -3.0, -2.6), (s * 1.6, 4.6, -1.6), 0.2, 0.35)
     return p

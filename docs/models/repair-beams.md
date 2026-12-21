@@ -23,7 +23,7 @@ None of them has a barrel, so that nobody takes one for a gun:
 | Heart of the Mountain, `ColossusRepairBeam` | Plain | Cliffs of cast blocks in steps, tied with bands | A rough crystal in the fork and smaller ones on the roof, deep rose | 10,588 | 8,000 |
 | Phoenix Thread, `CataclysmRepairBeam` | Long beam | Burnt feathers in a fan behind, with the head of the bird on the roof and three claws below | Nine threads between the rings, and the eyes, ember orange | 13,258 | 11,538 |
 | Last Rites, `ExtinctionRepairBeam` | Plain | A coffin for a breech with a figure on the lid, candles, a closed bud of bone in the fork | The wick of the lantern under the coil, blue-white | 16,244 | 12,952 |
-| Miracle, `GodRepairBeam` | Pulse | Two hands of marble that carry the tank, below a halo | The water in the lower two thirds of the tank, with a drop that rises from it | 18,008 | 14,378 |
+| Aqua Vitae, `GodRepairBeam` | Pulse | A copper pot still: onion pot over a brick firebox on the back, a swan neck into the tank, and a glass spirit safe below. Worn: chipped plates, a welded patch, bare pistons | The spirit in the lower two thirds of the tank, and the spirit safe, mint green | 13,738 | 9,620 |
 | Lazarus, `ForbiddenRepairBeam` | Surge | Strips of linen around the coil, bone hands that hold the rim from inside, and a tomb with its stone rolled away | The seams of the linen, a dim off-white | 15,302 | 13,406 |
 
 **Where the personal effects go**, in studs from the pivot (right, up, front):
@@ -34,7 +34,7 @@ None of them has a barrel, so that nobody takes one for a gun:
 | Heart of the Mountain | The middle of the crystal at (0, 0, 8.4), with a radius of 1.2 |
 | Phoenix Thread | The threads lie between 4.1 and 9.75 in front, with a radius of 2.0 that shrinks to 0.35 |
 | Last Rites | The wick at (0, −3.2, 5.2) |
-| Miracle | The middle of the tank at (0, 0, 6.3), with a radius of 2.6. The water ends 0.8 above the middle |
+| Aqua Vitae | The middle of the tank at (0, 0, 6.3), with a radius of 2.6. The spirit ends 0.8 above the middle. The spirit safe at (0, −3.4, 1.2). Steam leaves the top of the pot at (0, 3.9, −6.3) |
 | Lazarus | The linen lies around the coil from 4 to 6.6 in front, with a radius of 3.0 |
 
 **Checked by machine:** the build script, for the size, the meshes and loose pieces.

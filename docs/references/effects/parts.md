@@ -171,7 +171,7 @@ So each of the 210 parts of grades 7 to 12 has its own effect here, built from w
 | Cloudbreaker | A wedge of hard white light between the two barrels, like a gap in overcast | Mist gathers above the muzzles and gets split down its middle |
 | Meteor Shower | Four barrel mouths lit teal, each with a short frozen tail behind it | The tails stretch backward and shorten, never together |
 | Empty Sky | A pale grey ring sight with nothing in it, lit along its inner rim | The rim darkens in one spot that crawls around the circle |
-| Wingclipper | A pair of open golden shears engraved across the shell rack | The shears snap closed and drift open again |
+| Lightkeeper | The Fresnel lens in the lantern room, warm gold behind its glazing bars | A beam sweeps slowly round from the lens, and gold motes drift up past the roof |
 | Icarus | Wax-yellow drips hardened down the barrels, glowing warm from inside | Fresh drips melt off, fall a short way and harden in the air |
 
 ## Missiles
@@ -193,7 +193,7 @@ So each of the 210 parts of grades 7 to 12 has its own effect here, built from w
 | Long Shadow | A dark streak along the barrel, edged in thin amber | The streak stretches past the muzzle and pulls back |
 | Plague of Locusts | A big lens packed with tiny yellow-green facets | Motes hop off the lens, circle once and land on it again |
 | Carrion Swarm | Rust-red cells of a honeycomb, some of them dark | Dots of red light wander from cell to cell like flies |
-| All-Seeing | One wide-open eye of pale gold on the antenna base, with a square pupil | The pupil widens and narrows and looks around |
+| Fathom | The porthole of the diving helmet and its side ports, sea teal | Bubbles leave the air valve, rise past the bonnet and pop |
 | Fate | A single die of milk-white crystal sunk into the breech, its pips lit violet | The die rolls over inside its socket and always shows the same face |
 
 ## Drones
@@ -215,7 +215,7 @@ So each of the 210 parts of grades 7 to 12 has its own effect here, built from w
 | Heart of the Mountain | A rough crystal in the emitter that beats deep rose | With each beat a faint shell of light leaves the crystal and fades |
 | Phoenix Thread | A filament the color of embers strung through the rod, ash-grey at its ends | The grey ends catch fire and burn bright toward the middle |
 | Last Rites | A small lantern with a steady blue-white wick hanging under the coil | The lantern sways, and its light draws a slow arc |
-| Miracle | Clear water held in the round tank, lit from below | A drop rises upward from the surface and hangs there |
+| Aqua Vitae | Mint spirit in the lower two thirds of the tank, and in the glass spirit safe below | Steam curls off the pot, and a glowing drop falls into the spirit safe |
 | Lazarus | Bandage-like strips of dim linen-white wrapped around the coil | A strip unwinds, reaches out like a hand and wraps back on |
 
 ## Blades
@@ -420,17 +420,17 @@ So each of the 210 parts of grades 7 to 12 has its own effect here, built from w
 | Hammer of Heaven | A white square stamp, as if struck flat, with a ringing halo |
 | Rain of Ruin | Many small red splashes around the spot, one after another |
 | Empty Sky | A dirty grey puff with a clean round gap in its middle |
-| Wingclipper | Two crossing golden cuts in the air that close like scissors |
+| Lightkeeper | A white flash, then one gold beam sweeps once around the burst and goes out |
 | Icarus | A burst of wax-yellow droplets that harden and fall as crumbs |
 | No Escape | Green bars snap shut around the spot and shatter |
 | Seraph's Arrow | A white gold wing shape flares open on the surface and folds away |
 | Inevitable | A little heap of glowing sand that runs out through nothing |
 | Carrion Swarm | Red dots land around the spot and crawl off |
-| All-Seeing | A square pupil opens where it struck, stares for a moment and shuts |
+| Fathom | A ring of bubbles bursts out from the spot and rises |
 | Fate | Violet pips appear on the surface in a neat square and wink out |
 | Last Witness | A frame of white corners snaps around the spot like a photograph and burns away |
 | Guardian Angel | A small gold feather drifts down onto the surface and melts into it |
 | Familiar | Green paw prints of smoke walk a few steps from the spot and vanish |
 | Last Rites | A blue-white wick flame stands on the mended part for a breath |
-| Miracle | A drop of lit water runs upward along the seam it closes |
+| Aqua Vitae | Mint rings rise around the mended seam in a puff of steam |
 | Lazarus | Linen-white strips wrap the mended part and sink into it |
