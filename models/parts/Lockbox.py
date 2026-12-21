@@ -1,110 +1,103 @@
-"""Lockbox: a bank vault cut out of its wall. A steel octagon with a round door, eight locking bolts and a five-spoke wheel."""
+"""Lockbox: one huge padlock. Stacked steel plates, a lit keyhole, and a shackle that pops up to open it."""
 
 import math
 
-from mathutils import Matrix, Vector
+from kit.crate import eight, flat, front, side, tub
+from kit.kit import Part, box
 
-from kit.crate import back, flat, front, octagon, side
-from kit.kit import Part, along, box, frame
-
-SIZE = (12.4, 9.8, 10)
-LOOK = ("#2b5f9e", "#16283f", "#c9d3da", "#a9e4ff", "#1b222b", "#9aa3ab")
-# The door swings to the player's left on the crane hinge.
-OPEN = ("turn", (4.75, 3.05, 0), (0, 0, 1), -104)
-move = Matrix.Translation
-
-
-def spin(a):
-    return Matrix.Rotation(a, 4, "Z")
+SIZE = (11.0, 7.4, 11.0)
+LOOK = ("#2fa07a", "#33454f", "#ffd84f", "#c9ffe6", "#1b262c", "#aab6ba")
+OPEN = ("slide", (0, 0, 2.5))
+X, Y = 5.0, 3.0
 
 
 def body():
     p = Part("Lockbox", SIZE, seed=21)
-    # The block: a dark core with a hole for the door, and thick blue armor on the eight sides.
-    octagon(p, "Secondary", -4.3, 2.3, 4.35, 3.3, 2.5)
-    octagon(p, "Hardware", 1.35, 2.75, 4.85, 3.55, None)
-    octagon(p, "Hardware", -4.45, -3.5, 4.75, 0, 0)
-    octagon(p, "Primary", 2.0, 3.0, 4.6, 3.75, None)
-    for i in range(8):
-        a = math.pi / 4 * i
-        out = Vector((math.cos(a), 0, math.sin(a)))
-        place = frame(out * 4.3 + Vector((0, -1.1, 0)), Vector((0, 1, 0)), Vector((0, 1, 0)).cross(out) * -1)
-        if i == 6:
-            continue
-        p.armor("Primary", place, box(-2.2, -1.5, 2.2, 1.5, 0.45), 0.45, None, "Accent" if i % 2 else "Secondary", chips=1)
-        if i in (1, 3):
-            p.fins("Hardware", place @ move((0, 0, 0.4)) @ spin(math.pi / 2), 1.5, 0.45, 2.4, 5)
-        if i in (0, 4):
-            p.vent(place @ move((0, 0, 0.45)) @ spin(math.pi / 2), 1.7, 2.6, 5)
-    # The light: the back of the vault, and a ring behind the rim of the door.
-    p.turned("Glow", (0, -1.0, 0), (0, -0.7, 0), [(0, 3.3), (1, 3.3)], 40)
-    circle = [(math.cos(math.pi / 24 * i) * 3.6, math.sin(math.pi / 24 * i) * 3.6) for i in range(48)]
-    p.band("Glow", front(2.1), circle, 0, 0.28, 0, 0.5)
-    # Shelves for the loot, so the open vault is deep and not a white disk.
-    for z in (-1.15, 1.15):
-        p.slab("Secondary", flat(0, 0.6, z), box(-3.05, -1.4, 3.05, 1.0, 0.1), 0.3, 0.08)
-    p.turned("Hardware", (0, -0.75, 0), (0, -0.4, 0), [(0, 1.3), (0.6, 1.3), (1, 1.0)], 24)
-    for i in range(3):
-        a = math.pi / 3 * i
-        p.slab("Hardware", front(-0.75) @ spin(a), box(-3.3, -0.16, 3.3, 0.16), 0.2, 0.05)
-    # Bolt heads around the frame, and the strike plates that the eight bolts slide out of.
-    f = front(3.0)
+    # The plates, pressed together with a groove between each two.
+    rings, z = [], -4.1
+    for _ in range(8):
+        rings += [(z, eight(X - 0.16, Y - 0.16, 1.1)), (z + 0.08, eight(X, Y, 1.15)), (z + 0.5, eight(X, Y, 1.15)), (z + 0.58, eight(X - 0.16, Y - 0.16, 1.1))]
+        z += 0.62
+    tub(p, "Detail", rings, 0.85, -0.6)
+    p.slab("Glow", flat(0, 0, -0.65), eight(X - 1.15, Y - 1.15, 0.6), 1.1, 0.2)
+    # The rubber bumper it stands on.
+    p.slab("Secondary", flat(0, 0, -5.2), eight(X + 0.3, Y + 0.3, 1.3), 1.5, 0.3, both=True)
+    for x in (-3, 0, 3):
+        for s in (1, -1):
+            p.slab("Hardware", flat(x, s * (Y - 0.2), -5.35), box(-0.8, -0.65, 0.8, 0.65, 0.2), 0.7, 0.12)
+    # The lock on the front: a shield with the keyhole in a turning ring.
+    f = front(Y - 0.05, 0, -1.55)
+    shield = [(-2.1, -2.0), (2.1, -2.0), (3.0, -1.1), (3.0, 1.5), (2.3, 2.2), (-2.3, 2.2), (-3.0, 1.5), (-3.0, -1.1)]
+    p.armor("Primary", f, shield, 0.6)
+    p.turned("Hardware", f @ _v(0, 0.1, 0.5), f @ _v(0, 0.1, 1.05), [(0, 1.75), (0.7, 1.75), (1, 1.55)], 40)
+    p.turned("Accent", f @ _v(0, 0.1, 0.95), f @ _v(0, 0.1, 1.4), [(0, 1.4), (0.6, 1.4), (1, 1.2)], 40)
+    p.turned("Hardware", f @ _v(0, 0.1, 1.3), f @ _v(0, 0.1, 1.5), [(0, 1.05), (1, 1.0)], 32)
+    p.turned("Glow", f @ _v(0, 0.38, 1.4), f @ _v(0, 0.38, 1.6), [(0, 0.4), (1, 0.36)], 24)
+    p.slab("Glow", f, [(-0.38, -0.65), (0.38, -0.65), (0.2, 0.4), (-0.2, 0.4)], 1.6, 0.04)
     for i in range(8):
         a = math.pi / 4 * i + math.pi / 8
-        at = f @ spin(a) @ move((4.35, 0, 0))
-        p.slab("Hardware", at, [(-0.55, -0.62), (0.5, -0.8), (0.5, 0.8), (-0.55, 0.62)], 0.42, 0.1)
-        p.bolt(at, 0.1, 0, 0.42, 0.26)
-    # The crane hinge on the frame.
-    for z in (-1.75, 1.75):
-        p.slab("Hardware", front(2.6, 4.7, z), box(-0.75, -0.62, 0.7, 0.62, 0.18), 0.6, 0.12)
-        p.turned("Detail", (4.75, 3.3, z - 0.72), (4.75, 3.3, z + 0.72), [(0, 0.3), (0.1, 0.4), (0.9, 0.4), (1, 0.3)], 16)
-    # Feet that cradle the octagon.
-    for x in (-3.1, 3.1):
-        s = 1 if x > 0 else -1
-        shape = [(-1.5, 0), (1.5, 0), (1.5, 0.5), (0.9, 2.2), (0.35, 2.2), (-1.5, 0.75)]
-        shape = shape if s > 0 else [(-a, b) for a, b in reversed(shape)]
-        for y in (0.1, 5.4):
-            p.slab("Hardware", frame((x, -3.9 + y + 1.1, -5.0), (-1, 0, 0), (0, 0, 1)), [(-a, b) for a, b in reversed(shape)], 1.1, 0.14, both=True)
-    # Coolant lines over the right shoulder.
-    for k in (0, 0.55):
-        p.hose([(-3.9 - k * 0.3, 2.4, 2.9 + k), (-4.6, 0.9, 3.6 + k), (-4.6, -2.0, 3.6 + k), (-3.8, -3.8, 2.6 + k)], 0.2, "Hardware")
-    b = back(-4.45)
-    p.vent(b, 3.6, 3.0, 6)
+        p.bolt(f, math.cos(a) * 1.58, 0.1 + math.sin(a) * 1.58, 0.98, 0.13)
+    # Sides: a bolted green cheek with a vent, held by the rods that run through all plates.
+    for s in (1, -1):
+        c = side(s * (X - 0.05), 0, -1.7)
+        p.slab("Primary", c, box(-1.5, -1.6, 1.5, 1.7, 0.45), 0.45, 0.14)
+        p.band("Accent", c, box(-1.5, -1.6, 1.5, 1.7, 0.45), 0.12, 0.38, 0.45, 0.12)
+        p.vent(c @ _m(0, 0.05, 0.42), 1.8, 2.0, 5)
+        for y in (1, -1):
+            p.turned("Hardware", (s * (X - 0.75), y * (Y - 0.75), 0.55), (s * (X - 0.75), y * (Y - 0.75), 0.98), [(0, 0.42), (0.7, 0.42), (1, 0.3)], 16)
+    # Dents and repairs: this one has been hit before.
+    p.patch("Hardware", f, -3.75, 1.35, 1.0, 1.3, 0.12)
+    p.patch("Hardware", f, 3.8, -1.5, 1.0, 1.1, -0.1, welded=True)
+    b = front(-Y + 0.05, 0, -1.6) @ _turn()
+    p.slab("Primary", b, box(-3, -1.8, 3, 1.8, 0.6), 0.4, 0.14)
+    p.vent(b @ _m(0, 0, 0.36), 4.2, 2.2, 6)
     return p
+
+
+def _v(x, y, z):
+    from mathutils import Vector
+
+    return Vector((x, y, z))
+
+
+def _m(x, y, z):
+    from mathutils import Matrix
+
+    return Matrix.Translation((x, y, z))
+
+
+def _turn():
+    from mathutils import Matrix
+
+    return Matrix.Rotation(math.pi, 4, "Y")
 
 
 def lid():
     p = Part("LockboxLid", SIZE, seed=22)
-    # A stepped plug: each step is what makes a vault door look thick.
-    steps = [(0, 2.7), (0.1, 2.85), (0.38, 2.85), (0.4, 3.2), (0.52, 3.2), (0.54, 3.42), (0.6, 3.48), (0.84, 3.48), (0.9, 3.36), (0.9, 2.95), (0.86, 2.9), (0.86, 1.0)]
-    p.turned("Accent", (0, 1.7, 0), (0, 4.2, 0), steps, 48)
-    f = front(3.8)
-    p.turned("Secondary", (0, 3.75, 0), (0, 3.92, 0), [(0, 2.62), (0.7, 2.62), (1, 2.52)], 48)
-    p.turned("Primary", (0, 3.8, 0), (0, 4.02, 0), [(0, 2.0), (0.7, 2.0), (1, 1.9)], 48)
-    # Eight bolts reach over the rim into the frame.
-    for i in range(8):
-        at = f @ spin(math.pi / 4 * i + math.pi / 8)
-        a, b = at @ Vector((1.7, 0, 0.42)), at @ Vector((3.68, 0, 0.42))
-        p.turned("Detail", a, b, [(0, 0.2), (0.05, 0.27), (0.94, 0.27), (1, 0.2)], 14)
-        p.slab("Hardware", at, box(2.15, -0.42, 2.85, 0.42, 0.12), 0.8, 0.1)
-    for i in range(16):
-        at = f @ spin(math.pi / 8 * i)
-        if i % 2 == 0:
-            p.bolt(at, 3.18, 0, 0.12, 0.17)
-    # The wheel.
-    c = Vector((0, 4.0, 0))
-    p.turned("Hardware", c, c + Vector((0, 0.55, 0)), [(0, 1.75), (0.3, 1.75), (0.45, 1.55), (0.8, 1.55), (1, 1.35)], 32)
-    p.turned("Accent", c + Vector((0, 0.35, 0)), c + Vector((0, 0.9, 0)), [(0, 0.95), (0.5, 0.95), (0.6, 0.85), (1, 0.75)], 24)
-    p.turned("Glow", c + Vector((0, 0.8, 0)), c + Vector((0, 0.93, 0)), [(0, 0.5), (0.6, 0.5), (1, 0.4)], 6)
-    for i in range(5):
-        a = 2 * math.pi * i / 5 + math.pi / 2
-        way = Vector((math.cos(a), 0, math.sin(a)))
-        tip = c + Vector((0, 0.62, 0)) + way * 2.55
-        p.horn("Accent", [c + Vector((0, 0.6, 0)) + way * 0.7, c + Vector((0, 0.72, 0)) + way * 1.6, tip], [0.3, 0.2, 0.2], 10)
-        p.turned("Hardware", tip - way * 0.35, tip + way * 0.42, [(0, 0.2), (0.12, 0.33), (0.4, 0.27), (0.7, 0.36), (0.92, 0.33), (1, 0.18)], 14)
-    # Two arms to the crane hinge.
-    for z in (-1.75, 1.75):
-        p.slab("Secondary", front(4.1, 0, z * 0.9), [(-5.2, -0.5), (-2.2, -0.42), (-1.9, 0), (-2.2, 0.42), (-5.2, 0.5), (-5.45, 0.2), (-5.45, -0.2)], 0.34, 0.1)
-        p.bolt(front(4.44, 2.75, z * 0.9), 0, 0, 0, 0.26)
-        p.turned("Hardware", (4.75, 3.9, z * 0.9 - 0.5), (4.75, 3.9, z * 0.9 + 0.5), [(0, 0.4), (0.12, 0.5), (0.88, 0.5), (1, 0.4)], 16)
+    # The top plate, with a collar for each leg of the shackle.
+    p.slab("Primary", flat(0, 0, 1.02), eight(X + 0.15, Y + 0.15, 1.2), 1.0, 0.25, both=True)
+    p.band("Accent", flat(), eight(X + 0.15, Y + 0.15, 1.2), 0.4, 0.75, 2.02, 0.14)
+    p.slab("Secondary", flat(0, 0, 2.0), eight(X - 1.0, Y - 1.0, 0.7), 0.35, 0.14)
+    for x in (-X + 1.05, X - 1.05):
+        for y in (-Y + 0.95, Y - 0.95):
+            p.bolt(flat(x, y, 2.0), 0, 0, 0, 0.26)
+    leg = 2.75
+    for s in (1, -1):
+        p.turned("Hardware", (s * leg, 0, 1.9), (s * leg, 0, 2.95), [(0, 1.5), (0.45, 1.5), (0.55, 1.32), (0.9, 1.32), (1, 1.15)], 28)
+        p.turned("Accent", (s * leg, 0, 2.9), (s * leg, 0, 3.15), [(0, 1.14), (0.6, 1.14), (1, 1.0)], 28)
+        # What the plate pulls out: the end of the leg, notched for the bolt.
+        p.turned("Detail", (s * leg, 0, 1.2), (s * leg, 0, 0.35), [(0, 0.82), (0.35, 0.82), (0.42, 0.58), (0.7, 0.58), (0.77, 0.82), (0.95, 0.82), (1, 0.7)], 24)
+    crown = 3.35
+    arc = [(-leg, 0, 2.6), (-leg, 0, crown)]
+    arc += [(-math.cos(math.pi / 6 * i) * leg, 0, crown + math.sin(math.pi / 6 * i) * 2.35) for i in range(1, 6)]
+    arc += [(leg, 0, crown), (leg, 0, 2.6)]
+    p.horn("Detail", arc, [0.86], 24)
+    # An armored sleeve around the top of the shackle.
+    top = [(-math.cos(a) * leg, 0, crown + math.sin(a) * 2.35) for a in (math.pi * k for k in (0.3, 0.4, 0.5, 0.6, 0.7))]
+    p.horn("Primary", top, [1.08, 1.12, 1.12, 1.12, 1.08], 24)
+    for k in (0.3, 0.7):
+        a = math.pi * k
+        d = 0.05 if k < 0.5 else -0.05
+        q = [(-math.cos(a + e) * leg, 0, crown + math.sin(a + e) * 2.35) for e in (-0.06 - d, 0.06 - d)]
+        p.turned("Accent", q[0], q[1], [(0, 1.14), (0.15, 1.24), (0.85, 1.24), (1, 1.14)], 24)
     return p

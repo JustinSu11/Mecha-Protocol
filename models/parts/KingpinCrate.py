@@ -1,113 +1,89 @@
-"""Kingpin Crate: a crown on a strongbox. Violet armor between gold buttresses, and the whole crown lifts with the lid."""
+"""Kingpin Crate: the boss's own fist, gold rings on every finger, closed around something hot. It opens its hand for you."""
 
 import math
 
 from mathutils import Matrix, Vector
 
-from kit.crate import cap, corner, eight, flat, front, panel, pins, side, strap, tub
+from kit.crate import flat, front
 from kit.kit import Part, box, frame
 
-SIZE = (13.4, 10.6, 11.4)
-LOOK = ("#55278c", "#1b1530", "#e8ae38", "#fff0b0", "#17151f", "#ffd97a")
-OPEN = ("turn", (0, -4.1, -0.35), (1, 0, 0), 72)
+SIZE = (12.0, 9.6, 11.8)
+LOOK = ("#474b5c", "#7a1526", "#f0b93a", "#ff3b5c", "#17171d", "#e9dfc8")
+OPEN = ("turn", (0, -0.9, 3.4), (1, 0, 0), 80)
 move = Matrix.Translation
+# Each finger: the middle of it, how wide it is, and how far it stands out.
+FINGERS = [(2.85, 1.7, 0.0), (0.95, 1.78, 0.3), (-0.95, 1.72, 0.15), (-2.78, 1.55, -0.25)]
 
-RIM = eight(5.5, 3.9, 1.5)
 
-
-def gem(p, place, w, h, d):
-    """A cut stone: a flat table with a girdle of sloped facets."""
-    def ring(k, z):
-        return [(x * k, y * k, z) for x, y in [(0, -h), (w * 0.6, -h * 0.55), (w, 0), (w * 0.6, h * 0.55), (0, h), (-w * 0.6, h * 0.55), (-w, 0), (-w * 0.6, -h * 0.55)]]
-    p.loft("Glow", place, [ring(1, 0), ring(1, d * 0.25), ring(0.62, d)])
+def across(x):
+    """A plane through the hand from back to front, growing to the right."""
+    return frame((x, 0, 0), (0, 1, 0), (0, 0, 1))
 
 
 def body():
     p = Part("KingpinCrate", SIZE, seed=61)
-    tub(p, "Primary", [(-4.3, eight(4.9, 3.4, 1.4)), (-3.2, RIM), (-0.75, RIM)], 0.75, -2.2)
-    p.slab("Hardware", flat(0, 0, -4.9), eight(5.2, 3.7, 1.4), 0.75, 0.2)
-    # A gold sill under the seam, and the light in it.
-    p.band("Accent", flat(), RIM, -0.32, 0.8, -1.15, 0.62)
-    p.band("Glow", flat(), RIM, 0.25, 0.6, -0.55, 0.24)
-    p.slab("Glow", flat(0, 0, -2.25), eight(4.6, 3.0, 1.1), 0.35, 0.05)
-    for x in (-2.9, 0, 2.9):
-        p.slab("Accent", flat(x, 0, -2.0), box(-0.2, -3.1, 0.2, 3.1), 0.35, 0.08)
-    # Gold buttresses on the corners that end in clawed feet.
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            c = corner(sx * 4.75, sy * 3.15, 0)
-            u = c.to_3x3() @ Vector((1, 0, 0))
-            w = c.to_3x3() @ Vector((0, 0, 1))
-            shape = [(-0.3, -5.5), (1.1, -5.5), (1.45, -5.1), (1.3, -4.6), (0.8, -4.1), (0.7, -1.9), (1.05, -1.2), (1.05, -0.6), (-0.3, -0.6)]
-            # `frame` grows along u x v, so the plate is centered on the corner by hand.
-            p.slab("Accent", frame(c.translation + u * 0.62, w, (0, 0, 1)), shape, 1.24, 0.16, both=True)
-            p.slab("Secondary", frame(c.translation + w * 0.72 + Vector((0, 0, -3.0)), u, (0, 0, 1)), box(-0.34, -0.95, 0.34, 0.95, 0.12), 0.14, 0.05)
-            for z in (-3.6, -2.4):
-                p.bolt(frame(c.translation + w * 0.86 + Vector((0, 0, z)), u, (0, 0, 1)), 0, 0, 0, 0.17)
-    # Front and side panels: dark plates with gold trim.
-    for x in (-2.85, 2.85):
-        q = front(3.9, x, -2.35)
-        panel(p, q, 2.5, 2.1, "Secondary", "Accent")
-        for i in range(3):
-            p.slab("Accent", q @ move((0, 0.42 - i * 0.42, 0.2)), [(-0.62, 0.14), (0, -0.14), (0.62, 0.14), (0.62, 0.32), (0, 0.04), (-0.62, 0.32)], 0.14, 0.03)
-    for s in (-1, 1):
-        q = side(s * 5.5, 0, -2.35)
-        panel(p, q, 3.9, 2.1, "Secondary", "Accent")
-        p.vent(q @ move((0, 0, 0.2)), 2.6, 1.2, 4)
-    panel(p, frame((0, -3.9, -2.6), (1, 0, 0), (0, 0, 1)), 6.0, 1.9, "Secondary", "Accent")
-    # The keeper under the lock.
-    p.slab("Accent", front(3.9, 0, -2.6), [(-0.75, -1.5), (0.75, -1.5), (1.35, 0.2), (1.35, 1.2), (-1.35, 1.2), (-1.35, 0.2)], 0.42, 0.14)
-    pins(p, -0.35, -4.1, [(-3.8, -2.0), (2.0, 3.8)])
+    # The sleeve and the shirt cuff.
+    p.turned("Secondary", (0, -0.4, -5.7), (0, -0.4, -3.9), [(0, 4.1), (0.08, 4.4), (0.8, 4.2), (0.9, 4.2), (1, 3.9)], 40)
+    p.turned("Accent", (0, -0.4, -5.5), (0, -0.4, -5.1), [(0, 4.4), (0.2, 4.56), (0.8, 4.54), (1, 4.36)], 40)
+    p.turned("Detail", (0, -0.4, -4.0), (0, -0.4, -3.3), [(0, 3.75), (0.15, 3.85), (0.85, 3.75), (1, 3.55)], 40)
+    for i in range(20):
+        m = flat(0, -0.4, 0) @ Matrix.Rotation(math.pi / 10 * i, 4, "Z")
+        p.slab("Accent", frame(m @ Vector((4.18, -0.05, -5.0)), m.to_3x3() @ Vector((0, 1, 0)), (0, 0, 1)), box(0, 0, 0.1, 0.95, 0.02), 0.14, 0.02)
+    q = front(3.35, 0, -3.65)
+    p.turned("Accent", q @ Vector((0, 0, -0.3)), q @ Vector((0, 0, 0.4)), [(0, 0.62), (0.7, 0.62), (1, 0.48)], 24)
+    p.turned("Glow", q @ Vector((0, 0, 0.3)), q @ Vector((0, 0, 0.55)), [(0, 0.4), (0.5, 0.36), (1, 0.15)], 8)
+    # The heel of the hand, the palm and its hot middle.
+    p.turned("Hardware", (0, -0.5, -4.1), (0, -0.5, -2.3), [(0, 3.1), (0.5, 3.3), (0.55, 3.0), (0.6, 3.0), (0.75, 3.3), (1, 3.0)], 32)
+    heel = [(-3.4, -2.5), (2.4, -2.5), (3.0, -2.0), (3.0, -1.35), (2.5, -1.0), (-3.4, -1.0)]
+    p.slab("Primary", across(-3.8), heel, 7.6, 0.35, both=True)
+    palm = [(-3.5, -1.8), (-0.9, -1.8), (-0.9, 1.9), (-1.3, 2.3), (-2.7, 2.3), (-3.5, 1.5)]
+    p.slab("Primary", across(-3.75), palm, 7.5, 0.3, both=True)
+    p.caged_glow((-3.2, 0.75, 1.15), (3.2, 0.75, 1.15), 1.4, 10)
+    for x in (-3.45, 2.95):
+        p.turned("Hardware", (x, 0.75, 1.15), (x + 0.5, 0.75, 1.15), [(0, 1.3), (0.2, 1.5), (0.8, 1.5), (1, 1.3)], 28)
+        p.slab("Hardware", across(x), box(-1.2, 0.5, 0.4, 1.8, 0.2), 0.5, 0.1, both=True)
+    p.slab("Glow", front(-0.95, 0, 0.5), box(-3.2, -1.3, 3.2, 1.9, 0.4), 0.35, 0.1)
+    # The back of the hand: gold tendons over an armor plate.
+    b = front(-3.45, 0, 0.3) @ Matrix.Rotation(math.pi, 4, "Y")
+    p.armor("Primary", b, box(-3.3, -2.0, 3.3, 2.2, 0.9), 0.5, layer="Secondary")
+    for x, _, _ in FINGERS:
+        p.piston((x, -3.0, -0.4), (x, -2.2, 2.3), 0.36)
+    # Knuckles, on the pin that the fingers turn on.
+    for x in (-4.05, 3.78):
+        p.slab("Hardware", across(x), [(-2.5, 1.2), (-0.95, 1.2), (-0.1, 3.0), (-0.2, 3.9), (-0.9, 4.2), (-1.6, 3.9), (-1.9, 3.0)], 0.36, 0.1, both=True)
+    p.turned("Hardware", (-3.9, -0.9, 3.4), (3.95, -0.9, 3.4), [(0, 0.5), (0.02, 0.62), (0.98, 0.62), (1, 0.5)], 24)
+    # The thumb folds across the front, under the fingers.
+    p.turned("Hardware", (3.3, -0.6, -1.75), (4.7, -0.6, -1.75), [(0, 1.0), (0.8, 1.0), (1, 0.8)], 28)
+    p.bones("Primary", [(4.3, -0.7, -1.75), (4.35, 2.2, -1.75), (2.9, 4.0, -1.75), (0.2, 4.35, -1.85)], [1.05, 1.05, 0.98, 0.72], "Hardware", 0.92)
+    t, way = Vector((2.15, 4.1, -1.77)), Vector((-1.0, 0.12, -0.03)).normalized()
+    p.turned("Accent", t - way * 0.34, t + way * 0.34, [(0, 1.02), (0.15, 1.2), (0.85, 1.2), (1, 1.02)], 24)
     return p
 
 
 def lid():
     p = Part("KingpinCrateLid", SIZE, seed=62)
-    cap(p, "Primary", [(-0.25, RIM), (0.95, RIM), (2.0, eight(4.6, 3.0, 1.2)), (2.7, eight(3.4, 1.9, 0.8))], 0.75, 1.0)
-    # The crown: a heavy band around the lid, with points that lean out.
-    p.band("Accent", flat(), RIM, -0.42, 0.82, -0.27, 0.49)
-    p.band("Secondary", flat(), RIM, -0.24, 0.5, 0.2, 0.75)
-    p.band("Accent", flat(), RIM, -0.46, 0.5, 0.9, 0.36)
-
-    def point(place, w, h):
-        shape = [(-w, 0), (w, 0), (w * 0.62, h * 0.38), (w * 0.3, h * 0.62), (0, h), (-w * 0.3, h * 0.62), (-w * 0.62, h * 0.38)]
-        p.slab("Accent", place, shape, 0.5, 0.15, both=True)
-        p.slab("Secondary", place @ move((0, h * 0.06, 0.42)), [(x * 0.55, y * 0.55 + 0.1) for x, y in shape], 0.14, 0.04)
-        gem(p, place @ move((0, h * 0.27, 0.54)), w * 0.26, h * 0.13, 0.2)
-        tip = place @ Vector((0, h, 0.25))
-        up = place.to_3x3() @ Vector((0, 1, 0))
-        # A spear head on a collar.
-        p.turned("Accent", tip - up * 0.35, tip + up * 0.1, [(0, 0.2), (0.2, 0.36), (0.8, 0.36), (1, 0.2)], 12)
-        p.turned("Detail", tip, tip + up * 1.0, [(0, 0.12), (0.3, 0.3), (0.45, 0.26), (1, 0.02)], 4)
-
-    lean = 0.28
-    for x, h, w in ((0, 3.5, 1.7), (-3.05, 2.3, 1.3), (3.05, 2.3, 1.3)):
-        point(frame((x, 3.75, 1.1), (-1, 0, 0), (0, lean, 1)), w, h)
-        point(frame((x, -4.0, 1.1), (1, 0, 0), (0, -lean * 0.3, 1)), w, h * 0.72) if x else None
-    for sx in (-1, 1):
-        point(frame((sx * 5.35, 0, 1.1), (0, sx, 0), (sx * lean, 0, 1)), 1.5, 2.3)
-        for sy in (-1, 1):
-            c = corner(sx * 4.72, sy * 3.12, 1.1)
-            w = c.to_3x3() @ Vector((0, 0, 1))
-            point(frame(c.translation - w * 0.1, c.to_3x3() @ Vector((1, 0, 0)), w * lean + Vector((0, 0, 1))), 0.9, 1.5)
-    # Studs along the dark band.
-    for s in (-1, 1):
-        for x in (1.9, 3.1, 4.0):
-            p.rivet(front(4.14, s * x, 0.56), 0, 0, 0, 0.2)
-    # Gold ribs over the dome, and a boss on top.
-    path = [(3.4, 1.4), (2.95, 2.05), (1.85, 2.72), (-1.85, 2.72), (-2.95, 2.05), (-3.4, 1.4)]
-    for x in (-1.9, 1.9):
-        strap(p, "Accent", x, 0.5, path, 0.2, 0.08)
-    p.slab("Accent", flat(0, 0, 2.55), eight(1.7, 1.1, 0.5), 0.45, 0.15)
-    p.turned("Hardware", (0, 0, 2.9), (0, 0, 3.35), [(0, 0.9), (0.5, 0.9), (1, 0.7)], 20)
-    # The lock: a great stone in a gold setting, hanging over the seam.
-    k = front(3.95, 0, -0.35)
-    p.slab("Accent", k, [(0, -2.3), (1.0, -1.35), (1.75, 0.0), (1.55, 1.15), (0.8, 1.6), (-0.8, 1.6), (-1.55, 1.15), (-1.75, 0.0), (-1.0, -1.35)], 0.75, 0.2)
-    p.slab("Hardware", k, [(0, -1.75), (0.75, -1.05), (1.3, 0.0), (1.1, 0.85), (0.6, 1.15), (-0.6, 1.15), (-1.1, 0.85), (-1.3, 0.0), (-0.75, -1.05)], 0.85, 0.08)
-    gem(p, k @ move((0, -0.2, 0.8)), 0.92, 1.2, 0.55)
-    for a in (0.55, 2.6, 3.9, 5.5):
-        q = k @ Matrix.Rotation(a, 4, "Z")
-        p.slab("Accent", k @ move((math.cos(a) * 0.95, math.sin(a) * 1.05 - 0.2, 0.8)) @ Matrix.Rotation(a, 4, "Z"), [(-0.4, -0.13), (0.25, -0.2), (0.25, 0.2), (-0.4, 0.13)], 0.42, 0.06)
-    pins(p, -0.35, -4.1, [(-1.8, 1.8)])
-    p.slab("Hardware", frame((0, -3.85, 0.2), (1, 0, 0), (0, 0, 1)), box(-1.6, -0.5, 1.6, 0.4, 0.15), 0.4, 0.1)
+    for i, (x, w, out) in enumerate(FINGERS):
+        m = across(x - w / 2)
+        thin = across(x - w / 2 + 0.16)
+        o = out
+        # Three links, each a thick plate over a dark bone, with a pin between them.
+        p.slab("Hardware", thin, [(-1.2, 2.8), (2.9 + o, 2.85), (3.3 + o, 0.2), (3.75 + o, 0.2), (3.75 + o, 3.5), (3.0 + o, 3.95), (-1.2, 4.0)], w - 0.32, 0.12, both=True)
+        p.slab("Primary", m, [(-0.35, 3.0), (2.0 + o, 3.0), (2.25 + o, 3.3), (2.15 + o, 4.15), (1.7 + o, 4.5), (0.0, 4.5), (-0.45, 4.1)], w, 0.2, both=True)
+        p.slab("Primary", m, [(3.0 + o, 0.75), (3.75 + o, 0.65), (4.2 + o, 1.0), (4.25 + o, 2.4), (3.9 + o, 2.75), (3.05 + o, 2.7)], w, 0.2, both=True)
+        p.slab("Primary", m, [(2.5 + o, -0.75), (3.35 + o, -0.8), (3.95 + o, -0.3), (3.95 + o, 0.3), (3.6 + o, 0.5), (2.6 + o, 0.35), (2.3 + o, -0.1)], w, 0.2, both=True)
+        # Gold caps on the knuckles.
+        p.slab("Accent", across(x - w / 2 - 0.05), [(-1.55, 3.5), (-0.55, 3.3), (-0.3, 4.2), (-0.55, 4.75), (-1.2, 4.7), (-1.65, 4.2)], w + 0.1, 0.2, both=True)
+        p.slab("Accent", across(x - w / 2 + 0.05), [(2.35 + o, 3.35), (3.1 + o, 2.95), (4.25 + o, 2.95), (4.35 + o, 3.5), (3.7 + o, 4.35), (2.6 + o, 4.6), (2.3 + o, 4.2)], w - 0.1, 0.24, both=True)
+        # A ring on every finger, each with its own stone.
+        r = front(4.22 + o, x, 1.55)
+        p.slab("Accent", flat(x, 0, 1.2), box(-w / 2 - 0.09, 2.85 + o, w / 2 + 0.09, 4.42 + o, 0.3), 0.7, 0.14, both=True)
+        k = w / 2 - 0.22
+        stones = [
+            [(-k, -0.35), (0, -0.75), (k, -0.35), (k, 0.35), (0, 0.75), (-k, 0.35)],
+            [(-k - 0.1, 0), (0, -0.95), (k + 0.1, 0), (0, 0.95)],
+            box(-k, -0.6, k, 0.6, 0.2),
+            box(-k, -0.45, k, 0.45, 0.35),
+        ]
+        p.slab("Accent", r, stones[i], 0.42, 0.1)
+        p.slab("Glow", r, [(a * 0.68, b * 0.68) for a, b in stones[i]], 0.62, 0.14)
     return p
