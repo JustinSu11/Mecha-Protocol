@@ -22,6 +22,8 @@ end
 
 -- The parts a player owns, best grade first within each type of part. `kind` keeps one tab, and `search` keeps the
 -- parts whose name, type or grade has that text in it.
+local CHASSIS = { "JunkCube", "JunkSlope", "JunkCorner", "JunkInnerCorner", "JunkPyramid", "JunkFrame" }
+
 function Inventory.entries(
 	owned: { [string]: number },
 	build: BuildRules.Build,
@@ -51,6 +53,11 @@ function Inventory.entries(
 		local kindA, kindB = table.find(Inventory.KINDS, partA.kind) or 0, table.find(Inventory.KINDS, partB.kind) or 0
 		if kindA ~= kindB then
 			return kindA < kindB
+		end
+		-- The free chassis pieces come first, the plain cube before its shapes, as players reach for them most.
+		local chassisA, chassisB = table.find(CHASSIS, a.id) or math.huge, table.find(CHASSIS, b.id) or math.huge
+		if chassisA ~= chassisB then
+			return chassisA < chassisB
 		end
 		if Parts.jobs[a.id] ~= Parts.jobs[b.id] then
 			return Parts.jobs[a.id] < Parts.jobs[b.id]

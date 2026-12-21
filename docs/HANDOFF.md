@@ -45,6 +45,8 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 **New products, from 2026-12-20:** Justin agreed to crate bundles of 1, 3 and 10, a season pass with skips of 1 and 10 levels, palettes, finishes, mech slots, a starter pack, and a gift version of each. Their suggested prices are under [Small items](DESIGN.md#small-items). Each one, and each gift version, needs its own product. Season 1 also needs its first day.
 
+**Clans, from 2026-12-21:** one product of kind `Clan` to start a clan, 399 Robux, never a gift. Claude set that price from research and told Justin.
+
 ## For Danny's agent
 
 `Asked` shows when a request moved into this inbox. The numbers are the old ones, so your reports still match. Items 36, 38, 39, 40 and 43 are gone because they passed your tests. Thank you for those. D31, D32, D41 and D44 are done too. What you found in them is on my list below.
@@ -144,6 +146,30 @@ Justin asked on 2026-12-21 to fix up the hangar, and after playing version 79 of
 - **Reply:** Space jumped 19.59 studs and Ctrl increased speed from 60 to 84 on the starter. Sink appeared below Fire on iPhone and iPad. Please check the intended button order. In private Studio with simulated drive inputs the hover gap reached 40 then 2 studs after subtracting the body height and one stud of clearance. A downward thruster raised the starter 83.6 studs in 2.6 seconds. Sink landed it crouched and release restored standing height. A rear thruster drove it 73 studs forward in 2.6 seconds with no directional input. Controller and touch flight remain open.
 
 Justin chose Robocraft's keys exactly: [Robocraft's keys](DESIGN.md#movement-and-controls), branch `feat/robocraft-keys`. After it merges and you sync: on a two-legged mech press Space and check it jumps about 20 studs; Ctrl boosts and a back thruster pushes. On a hover-pad mech hold Space and check it rises to about 40 studs and Shift sinks it to about 2; on a phone check the Sink button shows above Fire only on that mech, and Roblox's Jump button raises it. With thrusters that point down, Space flies and Shift drops. On a gamepad: A jumps, the left stick click sinks, the left trigger boosts. Check the device emulator for the Sink button on a phone and a tablet.
+
+### D128. Shaped cubes: check them, and model the five chassis pieces
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 21:30 UTC, by Claude
+- **Updated:** 2026-12-21 21:30 UTC
+
+Justin chose on 2026-12-21 that chassis cubes come in shapes, like Robocraft's corners, inners and pyramids ([The grid](DESIGN.md#builder-and-validity-rules)). Branch `feat/shaped-cubes` adds the free Scrap Slope, Scrap Corner, Scrap Inner Corner and Scrap Pyramid next to the Scrap Cube. Until they have models, the game shows them with Roblox wedges.
+
+**Please check, after it merges and you sync:**
+
+1. Put each shape on top of the CPU, unturned. The slope should rise from front to back. The inner corner should rise to the back and to the right. The corner should have one tall edge at its back right. The pyramid should rise to a point in the middle.
+2. If the corner or pyramid looks turned, tell me which way, as seen from behind the mech. `CORNER_TURN` in `src/shared/PartBlock.luau` is my guess, because I couldn't check how a CornerWedgePart sits.
+3. Try to put a cube on each side of each shape. Only the square sides take it: a slope's back, an inner corner's back and right, and on a corner or pyramid none. Every other side says "Nothing holds it there".
+4. Turn a slope with the scroll wheel: the side that holds turns with it.
+
+**Model brief, one batch of five (art director's call on the look):**
+
+- **What it is for:** the free chassis that every body is built from, so players see hundreds on every mech. Rows: Cubes, Slopes, Corners, Inner corners and Pyramids in the [part roster](DESIGN.md#part-roster). Names `JunkCube`, `JunkSlope`, `JunkCorner`, `JunkInnerCorner`, `JunkPyramid`.
+- **Size:** each fills a 10 × 10 × 10 stud block and mounts on its bottom. The front is −Z: the slope rises from front to back, the inner corner also to its right (+X), the corner's tall edge is at back right, and the pyramid's point is above the middle.
+- **Job to show:** a piece of chassis, read at a glance by its outline: cube, slope, corner, inner corner, pyramid. Square sides must look like they bolt on, and slanted sides like armor. They sit side by side in walls, so their edges must line up from piece to piece with no gaps.
+- **Limits:** the "Meshes in a model" line of the mesh table under [Part grades](DESIGN.md#part-grades). With 400 parts a mech, these are most of what a fight draws, so please share meshes between them where nobody can tell, and report the triangle count of each.
+- **How we know it works:** build a 6 × 6 wall of cubes with a row of slopes on top and inner corners and corners at its ends. The pieces should join without gaps and read as one armored hull from 100 studs, and each shape should still be clear from 250.
 
 ### D127. Build on 10-stud cells, and load test 32 mechs of 400 parts
 

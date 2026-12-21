@@ -5,9 +5,9 @@ local Parts = require("../src/shared/Parts")
 local StarterKit = require("../src/shared/StarterKit")
 
 -- Every starter part is on the starter mech, and the CPU is never listed.
--- The spare beam is left over, and free Scrap Cubes and Scrap Frames never run out.
+-- The spare beam is left over, and the free cubes, shaped cubes and Scrap Frames never run out.
 local starter = Inventory.entries(StarterKit.owned, StarterKit.build)
-assert(#starter == 6, "Five kinds of starter part besides the CPU, and the free Scrap Cube")
+assert(#starter == 10, "Five kinds of starter part besides the CPU, the free Scrap Cube and its four shapes")
 for _, entry in starter do
 	local expected = if entry.id == "JunkBeam" then 1 elseif BuildRules.FREE[entry.id] then math.huge else 0
 	assert(entry.left == expected and Parts.list[entry.id].kind ~= "Cpu", `{entry.id} has {entry.left} left`)
@@ -23,9 +23,17 @@ for _, entry in spare do
 		else StarterKit.owned[entry.id]
 	assert(entry.left == expected, `{entry.id} should have {expected} left`)
 end
--- A player who owns no cubes or frames still has them.
+-- A player who owns no cubes or frames still has them, the plain cube first and the frame after the shapes.
 local frames = Inventory.entries({}, { { id = "JunkCpu" } })
-assert(#frames == 2 and frames[1].id == "JunkCube" and frames[2].id == "JunkFrame" and frames[2].left == math.huge)
+local free: { string } = {}
+for _, entry in frames do
+	assert(entry.left == math.huge, `{entry.id} runs out`)
+	table.insert(free, entry.id)
+end
+assert(
+	table.concat(free, " ") == "JunkCube JunkSlope JunkCorner JunkInnerCorner JunkPyramid JunkFrame",
+	table.concat(free, " ")
+)
 
 -- Tabs go in order, types stay together, and the best grade of a type comes first.
 local owned =
@@ -36,9 +44,10 @@ local order: { string } = {}
 for _, entry in sorted do
 	table.insert(order, entry.id)
 end
--- The free Scrap Cube and Scrap Frame are in the Structure tab, which comes first.
+-- The free chassis pieces are in the Structure tab, which comes first.
 assert(
-	table.concat(order, " ") == "JunkCube JunkFrame GodLeg JunkLeg ForbiddenCannon RiotCannon JunkCannon",
+	table.concat(order, " ")
+		== "JunkCube JunkSlope JunkCorner JunkInnerCorner JunkPyramid JunkFrame GodLeg JunkLeg ForbiddenCannon RiotCannon JunkCannon",
 	table.concat(order, " ")
 )
 
@@ -55,7 +64,11 @@ local function found(search: string): string
 	return table.concat(ids, " ")
 end
 assert(found("world") == "ForbiddenCannon", "World-Breaker by name")
-assert(found("LEG") == "GodLeg JunkLeg" and found("junk") == "JunkCube JunkFrame JunkLeg JunkCannon")
+assert(
+	found("LEG") == "GodLeg JunkLeg"
+		and found("junk")
+			== "JunkCube JunkSlope JunkCorner JunkInnerCorner JunkPyramid JunkFrame JunkLeg JunkCannon"
+)
 assert(found("weapon") == "ForbiddenCannon RiotCannon JunkCannon" and found("zzz") == "")
 assert(found("") == table.concat(order, " "), "An empty search shows everything")
 

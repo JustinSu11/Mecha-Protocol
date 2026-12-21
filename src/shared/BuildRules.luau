@@ -38,7 +38,14 @@ BuildRules.GRID = 10
 BuildRules.FACES = { "Top", "Bottom", "Left", "Right", "Front", "Back" }
 -- Parts every player has as many of as they like: the plain cubes that bodies are built from. Justin chose this for
 -- the Scrap Frame on 2026-12-21, and the Scrap Cube is its one-cell size (Claude's reading).
-BuildRules.FREE = { JunkFrame = true, JunkCube = true } :: { [string]: boolean }
+BuildRules.FREE = {
+	JunkFrame = true,
+	JunkCube = true,
+	JunkSlope = true,
+	JunkCorner = true,
+	JunkInnerCorner = true,
+	JunkPyramid = true,
+} :: { [string]: boolean }
 
 -- How many copies of a part a player can use.
 function BuildRules.have(owned: { [string]: number }, id: string): number

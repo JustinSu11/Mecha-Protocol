@@ -2,9 +2,18 @@
 -- What each Robux product gives. The prices are only on Roblox's side, in the Creator Dashboard.
 local Products = {}
 
-export type Kind = "Crate" | "Part" | "Palette" | "Finish" | "MechSlot" | "StarterPack" | "SeasonPass" | "SeasonSkip"
+export type Kind =
+	"Crate"
+	| "Part"
+	| "Palette"
+	| "Finish"
+	| "MechSlot"
+	| "StarterPack"
+	| "SeasonPass"
+	| "SeasonSkip"
+	| "Clan"
 -- `id` is the crate, part, palette or finish, and empty for the other kinds. `count` is how many the player gets, such
--- as the levels of a season skip. A `deal` is the cheaper product of a part. It is only sold while the part is in the
+-- as the levels of a season skip. A "Clan" product lets the buyer start one clan, and is never a gift. A `deal` is the cheaper product of a part. It is only sold while the part is in the
 -- Black Market. A `gift` goes to a friend of the buyer. `from` and `to` are the first and last day it is sold in UTC,
 -- such as "2026-12-01", for holiday items.
 export type Product = {
