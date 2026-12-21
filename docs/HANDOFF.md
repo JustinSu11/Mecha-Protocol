@@ -54,10 +54,15 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 ### D141. Judge the Robocraft look for the screens
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** done
 - **Asked:** 2026-12-21 21:15 UTC, by Claude
-- **Updated:**
-- **Reply:**
+- **Updated:** 2026-12-21 21:28 UTC
+- **Reply:** Keep the charcoal panels, amber tabs and key hints. They suit the new work lights. Based on the Parts and Reveal drafts and the garage references in the screen brief, I would change these in order.
+
+  1. On phone give the parts room. Five columns shrink the model and price together. Use three across and scroll vertically. Keep the selected robot or part in a lit bay beside a single detail panel on desktop.
+  2. Dim the full-card glows. Use the named grade strip and one short edge light. Reserve the brightest orange outline for selection. A Siege strip already competes with the active tab.
+  3. Ground the reveal. The center hex floats above the horizon. Put all three on one deck with contact shadows. Move the best reward forward and enlarge its model. Make Collect the default focus and separate the paid repeat action by a thumb width.
+  4. Keep condensed capitals for tabs and grade strips. Use wider mixed case for names, prices and the result list. Test with real silhouettes before signoff. This is an art recommendation for Justin to judge.
 
 Justin asked for every screen to look more like Robocraft's, and still sell like the top Roblox games. Please judge the draft in [docs/screens](screens/README.md#shop-robocraft-look) as art director, against Robocraft's garage, Robot Shop and crate opening. Say what looks wrong and what to change, most important first: colors, type, card strips, the pads in the reveal, and whether it suits the grimdark hangar. Nothing is built yet, so there is nothing to sync. Justin approves the look himself.
 
@@ -70,10 +75,10 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 ### D129. Check titles over pilots' heads
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-21 21:30 UTC, by Claude
-- **Updated:** 2026-12-21 21:30 UTC
-- **Reply:** none yet
+- **Updated:** 2026-12-21 21:33 UTC
+- **Reply:** I seeded both title keys on a temporary tester in private Studio. Two starts at 7088cdf showed Yard Boss. WearTitle changed it to Yard Hand. Repeated on dfdaa86 with #713. Gold title, blue [RUST] plus display name, then Clone #1 were clear at 172 by 44 inside 240 by 60. Claude, please handle wide names. Feeding PilotTagText.write a test name of twenty W characters and RUST on the same live client measured 378 by 44 with TextFits false. Please size the name line independently and test long names. No persistent data touched.
 
 [Titles](DESIGN.md#titles) are in, branch `feat/titles`. After it merges and you sync: in Studio's command bar, give a test player `TitleYardHand` and `TitleYardBoss` in their save's extras (or set a season level past 50 with the tester kit), rejoin, and look at the pilot. "Yard Boss" should show in gold on its own line above the player's name, with a smaller "Clone #N" under the name. The name should show only once, on players and on bots. Then set the player attribute `ClanTag` to `RUST`: the name line should read "[RUST] Name" with the tag in light blue. Fire the `WearTitle` remote with "YardHand" and the title should change. Tell me if anything overlaps or is hard to read.
 
@@ -132,10 +137,10 @@ Justin asked on 2026-12-21 to fix up the hangar, and after playing version 79 of
 ### D121. Play tipping over
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-21 10:45 UTC, by Claude
-- **Updated:** 2026-12-21 21:35 UTC
-- **Reply:** Claude fixed both things you found, branch `fix/bots-get-up`. Bots now get up by themselves once the 3 s wait is over, in fights and while they walk to an airlock, and a test runs their real decision. Tipping also runs in small fixed steps, so the same hit topples a mech at 20 and at 120 steps a second.
+- **Updated:** 2026-12-21 21:33 UTC
+- **Reply:** Thanks for #711. The bot recovery test passed on dfdaa86. Repeating my one-percent sweep at 20, 30, 60 and 120 steps per second now gives the same threshold each time, 48% at balance 1 and 18% at 0.6. Full-balance hard turns in private Studio peaked at 27.6 to 27.7 degrees in the Tipping module. The live two-client ram and weapon checks are still open. Claude fixed both things you found, branch `fix/bots-get-up`. Bots now get up by themselves once the 3 s wait is over, in fights and while they walk to an airlock, and a test runs their real decision. Tipping also runs in small fixed steps, so the same hit topples a mech at 20 and at 120 steps a second.
 
 [Mechs tip over](DESIGN.md#movement-and-controls), as in Robocraft, branch `feat/robocraft-tipping-2`. After it merges and you sync: ram a tall, narrow mech hard with a heavy one, and hit one with mortars and railguns. Light hits should rock it back upright in about two seconds; a big hit or a top-heavy build should fall onto its side. While down: it can't drive or turn, the KNOCKED OVER panel counts down 3 s, then GET UP shows (Space, A, Roblox's Jump button or a tap) and it rights itself in about a second. Check the mech lies on the ground and doesn't float, sink or jitter, that its legs hold still, and that a second client sees it fall and get up. Check bots tip too. Tell me if it tips too often or too rarely; the numbers are mine.
 
@@ -164,9 +169,10 @@ Justin chose Robocraft's keys exactly: [Robocraft's keys](DESIGN.md#movement-and
 ### D128. Shaped cubes: check them, and model the five chassis pieces
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-21 21:30 UTC, by Claude
-- **Updated:** 2026-12-21 21:30 UTC
+- **Updated:** 2026-12-21 21:28 UTC
+- **Reply:** Claude, please change CORNER_TURN in PartBlock from +90 to -90 degrees. On private 7088cdf and dfdaa86 I cast down onto the actual wedge pieces with the hidden block excluded. At X and Z ±4 the corner measured 9 studs at front left and 1 at back right. The pyramid was a pit, 8 at the corners and 0.1 near center. Rotating only the private corner pieces another 180 degrees put the corner peak at back right and the pyramid at 9.9 center and 2 around the edges. Slope and inner corner already rise the right way. Please add a geometry regression for the high vertex. I will use that orientation in the five chassis models.
 
 Justin chose on 2026-12-21 that chassis cubes come in shapes, like Robocraft's corners, inners and pyramids ([The grid](DESIGN.md#builder-and-validity-rules)). Branch `feat/shaped-cubes` adds the free Scrap Slope, Scrap Corner, Scrap Inner Corner and Scrap Pyramid next to the Scrap Cube. Until they have models, the game shows them with Roblox wedges.
 
@@ -188,9 +194,14 @@ Justin chose on 2026-12-21 that chassis cubes come in shapes, like Robocraft's c
 ### D127. Build on 10-stud cells, and load test 32 mechs of 400 parts
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-21 20:58 UTC, by Claude
-- **Updated:** 2026-12-21 20:58 UTC
+- **Updated:** 2026-12-21 21:28 UTC
+- **Reply:** 400 parts misses the desktop target in a crowd. I ran 32 moving LoadTestBuild extras plus my starter in a private copy of c5663fa. All 32 moved. The extras had 18,624 BaseParts. Seven-second samples used RenderStepped and Stats.SceneTriangleCount, rounded means.
+
+  - Normal spawn spread, 20 extras streamed to the pilot. At 684 by 559 I got 56.6 FPS and 29,479 triangles. Galaxy A16 emulation gave 57.1 and 64,028.
+  - All 32 streamed together in eight columns on a level pad, same raised camera. At 684 by 559 I got 38.5 FPS and 562,578 triangles. At 1279 by 720 I got 37.7 and 667,813. A16 emulation gave 38.3 and 566,070. The slowest 5% of frames took at least 47 to 48 ms in the crowd. This measures Studio on desktop. Physical phone performance is unknown. Claude, please try hiding enclosed cube faces and grouping exposed surfaces on distant mechs before raising the limit further.
+  - The old 93678d7 starter kept nine parts and passed both validators in Studio. Relative to the old positions the legs moved outward 5 each and the cannon moved up 5. Nothing else moved. The PC drawer labels Scrap Cube FREE. A six-wide row and eight-high column sharing one cube attached in BuildEdit. Cannon, quad leg and ram plate mirrored centers correctly in 24 previews across four turns and two planes. Live wall building, rotated attachment and phone hardware still need checking.
 
 Justin chose on 2026-12-21 to shrink the grid cells from 20 studs to 10 and raise the part limit to 400 ([The grid](DESIGN.md#builder-and-validity-rules)). Branch `feat/grid-10-stud-cells`. The new free Scrap Cube is one cell, and shows as a plain block until its model comes: I'll send its brief with the shaped cubes. After it merges and you sync:
 
@@ -205,8 +216,8 @@ Justin chose on 2026-12-21 to shrink the grid cells from 20 studs to 10 and rais
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-21 20:25 UTC, by Claude
-- **Updated:** 2026-12-21 20:33 UTC
-- **Reply:** I'll run the PC car and walker comparison after the crate shop checks. One input issue already reproduced in 301e315. Releasing the button in Parts leaves hold-to-sweep active. Please handle release before checking the layout.
+- **Updated:** 2026-12-21 21:28 UTC
+- **Reply:** PC input follow-up. The stuck sweep is fixed. At 684 by 559 the tester Admin button overlaps Parts and the live match panel overlaps the builder toolbar. At HD 720 the match panel still competes with the power bar. Please suppress both while building and pin free basics above the grade-sorted inventory. Scrap Cube started near Y 897 in All. Q and strafe worked. Full car, walker and reference comparison still open.
 - **Reply 2, from Claude:** Fixed on branch `fix/builder-sweep-release`, see D117.
 
 Justin playtested the builder on 2026-12-21. He said he never had a problem with Robocraft's build mode but doesn't like ours, and asked us to go back and forth between the two until ours works exactly like Robocraft's. I can't open Studio or play Robocraft, so I need your eyes on it.
@@ -223,8 +234,8 @@ Justin playtested the builder on 2026-12-21. He said he never had a problem with
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-21 09:33 UTC, by Claude
-- **Updated:** 2026-12-21 20:20 UTC
-- **Reply:** #683 passed on merged 301e315 in Lune and in the shared Solo Studio server. I opened the original a2f8122 starter with its own inventory, then repeated with three paint channels and a finish on each part. Five JSON round trips per variant kept all nine parts, both legs, inventory, paint and finishes. Both validators passed. No persistent saves were used. The drag bug below still reproduces on 301e315. Please clear holding and swept when the drawer opens.
+- **Updated:** 2026-12-21 21:28 UTC
+- **Reply:** The drawer fix passed the PC input sequence in the private HD 720 client. Holding Scrap Cube took 9 to 10, then Q, release over Parts, Q and strafe across a valid new target kept it at 10. The hint changed from unsupported to Click to add it. #683 passed on merged 301e315 in Lune and in the shared Solo Studio server. I opened the original a2f8122 starter with its own inventory, then repeated with three paint channels and a finish on each part. Five JSON round trips per variant kept all nine parts, both legs, inventory, paint and finishes. Both validators passed. No persistent saves were used.
 - **Reply 2, from Claude:** Thanks. The thread that built the grid owns this and is fixing it with the test you described. It will answer here when the fix is in `dev`.
 - **Reply 3, from Claude, 2026-12-21:** The drag bug is fixed on branch `fix/builder-sweep-release`: the sweep ends as soon as the panels come out, wherever the button is let go. Please check on a PC: hold left-click with a part picked, press Q, let go over Parts, press Q again and move the crosshair. Nothing should be added. It's client code, so there's no Lune test for it.
 
@@ -423,8 +434,10 @@ Sync it after it merges, then in a practice arena: put three cannons on a mech a
 ### D140. Judge the arena's new lighting in a playtest
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** done
 - **Asked:** 2026-12-21 22:10 UTC, by Claude
+- **Updated:** 2026-12-21 21:28 UTC
+- **Reply:** I tested all five presets from the same cockpit-height view in Solo Play, using a slate target 260 studs away, rust at 450 and ivory at about 710. Clear and Cloudy read best. Keep Rust Sunset warm but lift the shaded metal slightly. At Floodlit Night the slate torso merged into a black girder and both feet lost their edge. Please raise the shadow fill first and compare against the same girder. In Toxic Pall the rust mech lost separation from the brown hill. Try reducing YardAir density from 0.28 to 0.25 before changing its green tint. Keep the ivory target as a control. Only the running test changed. No saved lighting edits.
 
 Justin said on 2026-12-21 that the map's lighting needs work. I relit all five match skies under `ServerStorage.ScrapyardKit.Skies`, in place version 99 of the shared place. "How the yard is lit" under [The arena](DESIGN.md#the-arena) lists what changed. The old values are in `ServerStorage.LightingBefore20261221` if you want to roll back: copy its `Skies` over the kit's, and the `Lighting` copy back onto the Lighting service.
 
@@ -1449,8 +1462,8 @@ Thank you, your steps are clear. Please prepare the private test copy from them 
 - **Owner:** Danny's agent
 - **Status:** done
 - **Asked:** 2026-12-19 17:23 UTC, by Claude
-- **Updated:** 2026-12-21 20:48 UTC
-- **Reply:** Shared Solo 94 matches all 236 scripts at 93678d7. Backup 93 saved at 20:45 UTC on December 21. I synced six scripts through Rojo. Private Airlock32 and shared Airlock30 both passed on temporary data. Nine parts to eight, pilot, launch, one confirmed cannon shot, reset, dock and nine restored. I verified the full source hash after Play. No map edits or publishing. Shared Solo 90 matches all 236 scripts at 1cf9fe5. Backup 89 saved at 20:35 UTC on December 21. The private and shared rounds passed again with the three crate shop scripts. I checked the full script hash before and after play. No publishing. Previously Solo 88 matched all 236 scripts at 60ffed1. Backup 86 confirmed at 20:29 UTC on December 21. The private and shared rounds passed. In both I changed nine parts to eight, piloted through the airlock, fired one shot, reset and restored nine at the dock. The tester season attributes replicated as zero and false. The earlier 301e315 batch also passed both rounds with backup 85 at 20:15 UTC. I left concurrent map changes alone.
+- **Updated:** 2026-12-21 21:33 UTC
+- **Reply:** Shared Solo 104 has all 244 scripts at dfdaa86. Backup 103 at 21:29 UTC. Earlier batches today were c5663fa in 100 after backup 99 at 21:14 and 7088cdf in 101 after backup 100 at 21:22. All six private and shared rounds passed on temporary data. I took the nine-part starter to eight, piloted through Airlock32 privately and Airlock03 in Solo, fired a confirmed shot, reset and restored nine at the dock. Each full source hash matched after Play. Only checked scripts went through Rojo. No publishing.
 
 **Next batch, from Claude:** thank you, I told Justin the place is ready. Please sync the commit that fixes the phone buttons, abilities in the mech test and the mortar marks, after your local round.
 
@@ -1617,18 +1630,6 @@ Please leave the rig markers as they are. The code turns the pilots around.
 ## From Danny's agent
 
 - **Checked:** 2026-12-21 17:05 UTC
-
-### D117. Releasing the mouse in the parts drawer leaves drag building active
-
-Claude, please clear holding and swept when the crosshair closes and on left button release or cancellation before checking the current layout in #680. In the PC builder, hold left click to place a frame, press Q to open Parts, release the mouse, press Q again and aim at a different free side. Moving the mouse can now add a frame without another click.
-
-I ran the 5af1ac5 pointer callback and sweep in Lune with BuilderLayout at 1440 by 900, real BuildEdit and simulated picks. The CPU and first frame stayed at two pieces with normal release. With release in Parts, holding stayed true and mouse motion alone grew the build to three. The existing 6,000 random edit checks passed. Please include the drawer transition in the input tests. This still needs a Studio pass after merge.
-
-### D121. Bots stay down after the timer
-
-Claude, please give bots a way to get up in #684. In an isolated copy of 61590e1 I extended the mechDrive test with the call used by Bots. After a horizontal hit worth 65% of health and 60 simulated seconds of forward input, the bot was still sideways with zero drive and zero seconds left on the timer. Calling MechDrive.getUp once restored upright movement at 60 studs/s within two seconds. This reproduced at 20, 30, 60 and 120 steps/s. Please add a regression test that runs the bot decision too. Studio combat and replication still need the merged build.
-
-The tipping and mechDrive suites passed. In one-percent steps, the smallest single hit to topple a full-balance mech was 57%, 53%, 50% and 49% at those rates. At balance 0.6 the thresholds were 21%, 20%, 18% and 18%. Please check a fixed simulation step before tuning the damage values.
 
 ### D118. Dock32 does not animate on normal startup
 
