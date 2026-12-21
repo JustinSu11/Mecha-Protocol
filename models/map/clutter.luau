@@ -60,7 +60,7 @@ local function drums(model, ignore, base, r)
 		local a = i * 1.15 + r:NextNumber(0, 0.4)
 		local radius = if i == 5 then 0 else 7
 		local c = base * CFrame.new(math.cos(a) * radius, 4.5, math.sin(a) * radius)
-		if free(c * CFrame.new(0, -4.5, 0), Vector3.new(7, 9, 7), ignore) then
+		if free(c, Vector3.new(7, 9, 7), ignore) then
 			-- Barrel pieces lie along their X axis, so stand them up.
 			local p = piece("Barrel")
 			p.Size = Vector3.new(9, 6.5, 6.5)
@@ -84,7 +84,7 @@ local function scrap(model, ignore, base, r)
 		p.Color = if i % 3 == 0 then GRIME else RUST
 		p.Material = Enum.Material.CorrodedMetal
 		p.CanCollide = true
-		if not free(p.CFrame * CFrame.new(0, -size.Y / 2, 0), size, ignore) and i == 1 then
+		if i == 1 and not free(p.CFrame, size, ignore) then
 			p:Destroy()
 			return
 		end
@@ -94,8 +94,11 @@ local function scrap(model, ignore, base, r)
 end
 
 local function crates(model, ignore, base)
-	put(model, ignore, "Chunk", base, Vector3.new(14, 10, 10), OLIVE)
-	put(model, ignore, "Chunk", base * CFrame.new(15, 0, 1) * CFrame.Angles(0, 0.1, 0), Vector3.new(12, 9, 10), GRIME)
+	local a = put(model, ignore, "Chunk", base, Vector3.new(14, 10, 10), OLIVE)
+	local b = put(model, ignore, "Chunk", base * CFrame.new(15, 0, 1) * CFrame.Angles(0, 0.1, 0), Vector3.new(12, 9, 10), GRIME)
+	if not (a and b) then
+		return
+	end
 	local top = piece("Chunk")
 	top.Size = Vector3.new(12, 8, 9)
 	top.CFrame = base * CFrame.new(5, 14, 0) * CFrame.Angles(0, -0.2, 0)
@@ -125,25 +128,36 @@ local function cable(model, from, to, r)
 end
 
 local function sparks(at, parent)
+	-- An Attachment only works under a BasePart, so hang it from a hidden anchor.
+	local anchor = Instance.new("Part")
+	anchor.Name = "SparkAnchor"
+	anchor.Size = Vector3.one
+	anchor.Transparency = 1
+	anchor.Anchored = true
+	anchor.CanCollide = false
+	anchor.CanQuery = false
+	anchor.CanTouch = false
+	anchor.CastShadow = false
+	anchor.Position = at
+	anchor.Parent = parent
 	local a = Instance.new("Attachment")
 	a.Name = "Sparks"
-	a.WorldPosition = at
-	a.Parent = parent
+	a.Parent = anchor
 	local e = Instance.new("ParticleEmitter")
 	e.Texture = "rbxasset://textures/particles/sparkles_main.dds"
 	e.Color = ColorSequence.new(Color3.fromRGB(255, 210, 120), Color3.fromRGB(255, 120, 40))
 	e.LightEmission = 1
-	e.Size = NumberSequence.new(0.6, 0)
-	e.Lifetime = NumberRange.new(0.4, 0.9)
-	e.Speed = NumberRange.new(12, 24)
+	e.Size = NumberSequence.new(1.6, 0)
+	e.Lifetime = NumberRange.new(0.5, 1.1)
+	e.Speed = NumberRange.new(18, 36)
 	e.SpreadAngle = Vector2.new(70, 70)
 	e.Acceleration = Vector3.new(0, -60, 0)
-	e.Rate = 14
+	e.Rate = 35
 	e.Parent = a
 	local light = Instance.new("PointLight")
 	light.Color = Color3.fromRGB(255, 170, 90)
-	light.Range = 18
-	light.Brightness = 1.5
+	light.Range = 30
+	light.Brightness = 2.5
 	light.Parent = a
 end
 
@@ -175,8 +189,14 @@ local function clutter(dock, hub)
 		local foot = Vector3.new(rig.Position.X, floor, rig.Position.Z)
 		cable(model, foot, center + side * 130 + deep * (foot - center):Dot(deep), r)
 	end
-	local hook = dock:FindFirstChild("Dressing") and dock.Dressing:FindFirstChild("Drum")
-	sparks(if hook then hook.Position - Vector3.yAxis * 6 else center + Vector3.yAxis * 100, model)
+	-- The hook block is the lowest piece of the crane dressing.
+	local hook
+	for _, p in (dock:FindFirstChild("Dressing") or model):GetChildren() do
+		if p:IsA("BasePart") and (not hook or p.Position.Y < hook.Position.Y) then
+			hook = p
+		end
+	end
+	sparks(if hook then hook.Position - Vector3.yAxis * (hook.Size.Y / 2 + 1) else center + Vector3.yAxis * 100, model)
 	return #model:GetChildren()
 end
 
