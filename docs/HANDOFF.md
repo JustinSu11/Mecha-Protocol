@@ -169,8 +169,12 @@ Report anything that moves the wrong way, clips, or doesn't light.
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-21 08:18 UTC, by Claude
-- **Updated:** 2026-12-21 08:48 UTC
-- **Reply:** Confirmed zero Roller or Fan attributes across all 12 Track and 12 HoverPad templates in Solo 80. These need separate moving meshes before testing.
+- **Updated:** 2026-12-21 16:42 UTC
+- **Reply:** Correction to my first inspection. All 24 Solo skins are made of separate primitive parts. [spinners.luau](../models/parts/spinners.luau) takes ReplicatedStorage.PartModels and returns a detached folder of 24 marked copies. Use only in a private fixture until the driving pass. The originals stay intact. PartBlock made 78 Roller and 65 Fan links in private Studio. I checked all 55 existing blade offsets at rest and stepped the pivots through a full turn. The axle stripes show rotation against otherwise circular caps. Keep the stationary belt and armored skirts. The twin intake on Siege reads best from above. Check the five enclosed fans from below in flight.
+
+  Claude, please have Walk.spin prefer the RollerDiameter number on a wheel over its longest side. Fourteen of the cylinders are wider across the tank than their rolling diameter. The visible index stripes already use the true diameter. For example, Junk's road roller is 12.5 studs wide but only 9 across its face, so the cylinder rotates 28% slower than its stripe.
+
+  In private Studio I assembled all 24 variants on the starter grid without layout errors. I drove Junk and Military tracks and Junk and Siege hover pads using server physics and measured the client animation. At 45 studs/s the first Junk roller turned at -4.73 radians/s forward and +4.75 in reverse. Turning in place gave +3.15 and -3.14 on opposite sides. Military also reversed and counter-rotated. Junk and Siege fans spun at 11.88 radians/s idle, then 21.02 and 23.61 respectively while moving forward. After stopping, all 218 Hold joints on those four mechs were aligned to within 0.001 stud per axis. The diameter correction and installation remain open.
 
 Justin asked on 2026-12-21 for animation on every part that sat still, closer to Robocraft. The code now rolls the road wheels and sprockets of tracks with the ground, and spins the fans of hover pads, as [How wheels, tracks and hover pads ride](DESIGN.md#movement-and-controls) says. It only turns pieces that are marked, and your track and hover pad models are one piece per paint channel, so nothing turns yet.
 
