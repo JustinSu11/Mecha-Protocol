@@ -272,7 +272,7 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** by eye: the crate pictures in the shop and on rewards match the crate models
 - **Repeats:** 0
 
-### L38. A new crate looks like a crate, with an idea of its own
+### L39. A new crate looks like a crate, with an idea of its own
 
 - **Meant:** Asked for better crates, Claude first restyled the old ones, then made objects that weren't crates at all, such as a padlock and a fist. Justin wanted new ideas taken from each crate's name and odds, in something a player still reads as a crate.
 - **Sure:** yes
