@@ -104,6 +104,7 @@ function ClanAlert.start(tagColor: string, onJoined: () -> ())
 		local wanted = invite ~= nil and not inMatch and not HangarMenu.isOpen() and not HangarMenu.showsResults()
 		if not invite or not wanted then
 			card.Visible = false
+			gui:SetAttribute("Bottom", 0)
 			return
 		end
 		if shown ~= invite.clan then
@@ -113,6 +114,8 @@ function ClanAlert.start(tagColor: string, onJoined: () -> ())
 			card.Visible = true
 			ShopUi.pop(card)
 		end
+		-- The alerts of the server stand below it. See Hud.
+		gui:SetAttribute("Bottom", card.Position.Y.Offset + card.Size.Y.Offset)
 		from.Text = problem or `{invite.from} invited you to`
 		from.TextColor3 = if problem then ShopUi.colors.short else ShopUi.colors.dim
 		name.Text = `{UiText.escape(string.upper(invite.name))} {UiText.colored(`[{invite.tag}]`, tagColor)}`

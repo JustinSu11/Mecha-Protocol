@@ -1,105 +1,220 @@
 --!strict
--- Shows the server's alerts one at a time, such as someone pulling a rare part. They make no sound.
+-- The small alerts in the top right corner of the hangar: someone pulled or fused a rare part, or paid for a boost for
+-- the whole server. Above them stand the boosts that are on, with the time left. They make no sound. Built to the
+-- "Hangar" frames under "Alerts and boosts" in docs/screens.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AlertLayout = require(Shared:WaitForChild("AlertLayout"))
 local Crates = require(Shared:WaitForChild("Crates"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local ServerBoost = require(Shared:WaitForChild("ServerBoost"))
+local UiText = require(Shared:WaitForChild("UiText"))
+local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local AlertBanner = {}
 
-local SHOWN_FOR = 6
+-- Seconds an alert stays. One about the highest grade stays longer.
+local SHOWN_FOR, HIGHEST_SHOWN_FOR = 6, 10
+-- How many show at once, and how many more may wait. Older ones are dropped.
+local MOST, MOST_WAITING = 2, 5
+-- Where the Leaderboard and Stats buttons at the top right end, in pixels.
+local BUTTONS_END = 50
+local GAP, SLIDE_TIME, STRIPE = 6, 0.25, 4
+local XP_COLOR = Color3.fromHex("5cc8ff")
+local BOOST_COLORS: { [ServerBoost.Kind]: Color3 } = { Scrap = Ui.colors.scrap, XP = XP_COLOR }
 
-type Alert = { text: string, grade: number }
+-- `part` is shown as a small picture. Without one, `mark` stands there in big letters.
+type Alert = { text: string, detail: string, color: Color3, part: string?, mark: string, lasts: number }
+type Shown = { frame: Frame, hideAt: number }
 
 -- Returns a function to call often. It takes whether the player is in a match, where alerts never show, whether alerts
--- have to wait, and the size of the screen.
-function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2) -> ()
-	local label = Instance.new("TextLabel")
-	label.Name = "Alert"
-	label.BackgroundColor3 = Ui.colors.ink
-	label.BackgroundTransparency = 0.1
-	label.BorderSizePixel = 0
-	label.FontFace = Ui.fonts.strong
-	label.TextWrapped = true
-	label.Visible = false
-	label.Parent = parent
-	-- The edge takes the grade's color too. It is drawn outside the label, so the text keeps all of its room.
-	local edge = Ui.stroke(label, nil, 2)
-	local limit = Instance.new("UISizeConstraint")
-	limit.Parent = label
+-- have to wait, the size of the screen, and how far down the match text and other alerts in the corner reach.
+function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, number, number) -> ()
+	local corner = Instance.new("Frame")
+	corner.Name = "Alerts"
+	corner.AnchorPoint = Vector2.new(1, 0)
+	corner.BackgroundTransparency = 1
+	corner.Parent = parent
+	local column = Ui.list(corner, GAP)
+	column.HorizontalAlignment = Enum.HorizontalAlignment.Right
 
-	local waiting: { Alert } = {}
-	local current: Alert? = nil
-	local hideAt = 0
-	task.spawn(function()
-		local event = ReplicatedStorage:WaitForChild("Alert", math.huge)
-		if not event or not event:IsA("RemoteEvent") then
-			return
-		end
-		event.OnClientEvent:Connect(function(name: string, partId: string, crateId: string?, everywhere: boolean?)
-			local part = Parts.list[partId]
-			local crate = if crateId then Crates.list[crateId] else nil
-			if not part or (crateId and not crate) then
-				return
-			end
-			local what = `{part.name} ({Grades.names[part.grade]}-Grade)`
-			local text = `{name} fused 10 parts into {what}!`
-			if crate then
-				-- The odds are the ones on the crate's odds screen, so everyone sees how rare it was.
-				local odds = Crates.oddsText(crate, part.grade)
-				local how = if odds then `{odds} chance` else ""
-				if everywhere then
-					how = if odds then `{how} · every server sees this` else "Every server sees this"
-				end
-				text = `{name} pulled {what} from a {crate.name}!` .. (if how ~= "" then `\n{how}` else "")
-			end
-			table.insert(waiting, { text = text, grade = part.grade })
-		end)
-	end)
-
-	-- Also fits an alert that is already up, because the player can turn the phone.
-	local function fit(screen: Vector2)
-		local layout = AlertLayout.of(screen.X, screen.Y, current ~= nil and current.grade == #Grades.names)
-		limit.MaxSize = Vector2.new(layout.width, math.huge)
-		label.Size = UDim2.fromOffset(if layout.fills then layout.width else 0, 0)
-		label.AutomaticSize = if layout.fills then Enum.AutomaticSize.Y else Enum.AutomaticSize.XY
-		label.TextSize = layout.textSize
+	local chips = Instance.new("Frame")
+	chips.BackgroundTransparency = 1
+	chips.AutomaticSize = Enum.AutomaticSize.XY
+	chips.Size = UDim2.new()
+	chips.Parent = corner
+	Ui.list(chips, GAP, true)
+	local timers: { [ServerBoost.Kind]: TextLabel } = {}
+	for order, kind in ServerBoost.KINDS do
+		local chip = Ui.label(chips, "", 14, Ui.fonts.number)
+		chip.AutomaticSize = Enum.AutomaticSize.X
+		chip.Size = UDim2.fromOffset(0, 28)
+		chip.BackgroundColor3 = Ui.colors.steel
+		chip.BackgroundTransparency = Ui.PANEL_FADE
+		chip.RichText = true
+		chip.TextWrapped = false
+		chip.LayoutOrder = order
+		chip.Visible = false
+		Ui.stroke(chip, BOOST_COLORS[kind], 1)
+		Ui.pad(chip, 8, 0)
+		timers[kind] = chip
 	end
 
-	return function(inMatch: boolean, mustWait: boolean, screen: Vector2)
+	local waiting: { Alert } = {}
+	local shown: { Shown } = {}
+	local added, lastCall = 0, os.clock()
+	local function add(alert: Alert)
+		table.insert(waiting, alert)
+		if #waiting > MOST_WAITING then
+			table.remove(waiting, 1)
+		end
+	end
+
+	local function show(alert: Alert, layout: AlertLayout.Layout, now: number)
+		-- The list places the slot, and the panel slides into it.
+		local slot = Instance.new("Frame")
+		slot.BackgroundTransparency = 1
+		slot.Size = UDim2.fromOffset(layout.width, layout.height)
+		added += 1
+		slot.LayoutOrder = added
+		slot.Parent = corner
+		local panel = Ui.panel(slot)
+		panel.Size = UDim2.fromScale(1, 1)
+		panel.ClipsDescendants = true
+		local stripe = Instance.new("Frame")
+		stripe.Size = UDim2.new(0, STRIPE, 1, 0)
+		stripe.BackgroundColor3 = alert.color
+		stripe.BorderSizePixel = 0
+		stripe.Parent = panel
+		local art = Instance.new("Frame")
+		art.Position = UDim2.fromOffset(STRIPE, 0)
+		art.Size = UDim2.new(0, layout.height, 1, 0)
+		art.BackgroundColor3 = alert.color:Lerp(Ui.colors.well, 0.6)
+		art.BorderSizePixel = 0
+		art.Parent = panel
+		if alert.part then
+			local view = Ui.view(art)
+			view.Size = UDim2.fromScale(1, 1)
+			PartPreview.part(view, alert.part)
+		else
+			local mark = Ui.label(art, alert.mark, layout.text + 4, Ui.fonts.title)
+			mark.Size = UDim2.fromScale(1, 1)
+			mark.TextColor3 = alert.color
+			mark.TextXAlignment = Enum.TextXAlignment.Center
+		end
+		local left = STRIPE + layout.height + 8
+		for line, words in { alert.text, alert.detail } do
+			local label = Ui.label(panel, words, if line == 1 then layout.text else layout.small, Ui.fonts.strong)
+			label.Position = UDim2.new(0, left, (line - 1) * 0.5, if line == 1 then 2 else -2)
+			label.Size = UDim2.new(1, -left - 6, 0.5, 0)
+			label.RichText = true
+			label.TextWrapped = false
+			label.TextTruncate = Enum.TextTruncate.AtEnd
+			label.TextColor3 = if line == 1 then Ui.colors.bone else Ui.colors.dim
+		end
+		panel.Position = UDim2.fromOffset(layout.width + layout.right, 0)
+		TweenService:Create(panel, TweenInfo.new(SLIDE_TIME, Enum.EasingStyle.Quad), { Position = UDim2.new() }):Play()
+		table.insert(shown, { frame = slot, hideAt = now + alert.lasts })
+	end
+
+	local function listen(name: string, heard: (...any) -> ())
+		task.spawn(function()
+			local event = ReplicatedStorage:WaitForChild(name, math.huge)
+			if event and event:IsA("RemoteEvent") then
+				event.OnClientEvent:Connect(heard)
+			end
+		end)
+	end
+	listen("Alert", function(name: string, partId: string, crateId: string?, everywhere: boolean?)
+		local part = Parts.list[partId]
+		local crate = if crateId then Crates.list[crateId] else nil
+		if not part or (crateId and not crate) then
+			return
+		end
+		local detail = "fused from 10 parts"
+		if crate then
+			-- The odds are the ones on the crate's odds screen, so everyone sees how rare it was.
+			local odds = Crates.oddsText(crate, part.grade)
+			detail = if odds then `{odds} chance` else crate.name
+			if everywhere then
+				detail ..= " · all servers"
+			end
+		end
+		local color = Ui.gradeColor(part.grade)
+		add({
+			text = `{UiText.escape(name)} {if crate then "pulled" else "made"} {UiText.colored(
+				part.name,
+				color:ToHex()
+			)}`,
+			detail = `{Grades.names[part.grade]} · {detail}`,
+			color = color,
+			part = partId,
+			mark = "",
+			lasts = if part.grade == #Grades.names then HIGHEST_SHOWN_FOR else SHOWN_FOR,
+		})
+	end)
+	listen("ServerBoosted", function(name: string, kind: ServerBoost.Kind)
+		add({
+			text = `{UiText.escape(name)} boosted the server`,
+			detail = `{ServerBoost.MULTIPLIER}x {kind} for everyone · {ServerBoost.LASTS // 60} min`,
+			color = BOOST_COLORS[kind],
+			mark = `{ServerBoost.MULTIPLIER}x`,
+			lasts = SHOWN_FOR,
+		})
+	end)
+
+	return function(inMatch: boolean, mustWait: boolean, screen: Vector2, textEnds: number, cornerEnds: number)
+		local now = os.clock()
+		local passed = now - lastCall
+		lastCall = now
+		corner.Visible = not inMatch and not mustWait
 		if inMatch then
 			-- Missed alerts aren't shown later.
 			table.clear(waiting)
-			label.Visible = false
-			current, hideAt = nil, 0
-			return
-		end
-		if mustWait then
-			-- The one on screen starts over later.
-			if current then
-				table.insert(waiting, 1, current)
+			for _, one in shown do
+				one.frame:Destroy()
 			end
-			label.Visible = false
-			current, hideAt = nil, 0
+			table.clear(shown)
+			return
+		elseif mustWait then
+			-- Time stands still for the ones that were on screen.
+			for _, one in shown do
+				one.hideAt += passed
+			end
 			return
 		end
-		local now = os.clock()
-		if now < hideAt then
-			fit(screen)
-			return
+		local layout = AlertLayout.of(screen.X, screen.Y)
+		local top = math.max(BUTTONS_END, if layout.isBelow then textEnds else 0, cornerEnds)
+		corner.Position = UDim2.new(1, -layout.right, 0, top + GAP * 2)
+		corner.Size = UDim2.fromOffset(layout.width, 0)
+		local isAnyOn = false
+		for kind, chip in timers do
+			local endsAt = ReplicatedStorage:GetAttribute(ServerBoost.attribute(kind))
+			local left = ServerBoost.left(if type(endsAt) == "number" then endsAt else nil, os.time())
+			chip.Visible = left > 0
+			isAnyOn = isAnyOn or left > 0
+			chip.TextSize = layout.small
+			chip.Text =
+				`{UiText.colored(`{ServerBoost.MULTIPLIER}x {kind}`, BOOST_COLORS[kind]:ToHex())}  {UiText.clock(left)}`
 		end
-		local alert = table.remove(waiting, 1)
-		current = alert
-		label.Visible = alert ~= nil
-		if alert then
-			hideAt = now + SHOWN_FOR
-			label.Text = alert.text
-			label.TextColor3 = Ui.gradeColor(alert.grade)
-			edge.Color = Ui.gradeColor(alert.grade)
-			fit(screen)
+		chips.Visible = isAnyOn
+		for at = #shown, 1, -1 do
+			if now >= shown[at].hideAt then
+				shown[at].frame:Destroy()
+				table.remove(shown, at)
+			else
+				-- The player can turn the phone.
+				shown[at].frame.Size = UDim2.fromOffset(layout.width, layout.height)
+			end
+		end
+		while #shown < MOST and #waiting > 0 do
+			local alert = table.remove(waiting, 1)
+			if alert then
+				show(alert, layout, now)
+			end
 		end
 	end
 end
