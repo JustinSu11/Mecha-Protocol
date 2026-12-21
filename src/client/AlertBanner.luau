@@ -156,6 +156,15 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 			lasts = if part.grade == #Grades.names then HIGHEST_SHOWN_FOR else SHOWN_FOR,
 		})
 	end)
+	listen("SquadJoined", function(name: string, isHost: boolean)
+		add({
+			text = if isHost then `{UiText.escape(name)} joined your squad` else "You joined the squad",
+			detail = `{UiText.escape(name)} is your squadmate now`,
+			color = Ui.colors.rust,
+			mark = string.upper(string.sub(name, 1, (utf8.offset(name, 2) or #name + 1) - 1)),
+			lasts = SHOWN_FOR,
+		})
+	end)
 	listen("ServerBoosted", function(name: string, kind: ServerBoost.Kind)
 		add({
 			text = `{UiText.escape(name)} boosted the server`,

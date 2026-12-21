@@ -48,6 +48,7 @@ if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
 		require(script.Parent.Remotes.QuickTravel).start(yard)
 		require(script.Parent.Remotes.ElevatorPanel).start()
 		require(script.Parent.Remotes.Watch).start()
+		require(script.Parent.Remotes.SquadSign).start()
 		require(script.Parent.Remotes.Admin).start()
 		require(script.Parent.Remotes.CrateOpening).start()
 		require(script.Parent.Alerts).start()
