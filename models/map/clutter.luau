@@ -81,7 +81,9 @@ local function scrap(model, ignore, base, r)
 		local size = Vector3.new(r:NextNumber(14, 26), r:NextNumber(2, 5), r:NextNumber(8, 14))
 		local p = piece(name)
 		p.Size = size
-		p.CFrame = base * CFrame.new(r:NextNumber(-4, 4), y + size.Y / 2, r:NextNumber(-4, 4)) * CFrame.Angles(r:NextNumber(-0.15, 0.15), r:NextNumber(0, 6.28), r:NextNumber(-0.2, 0.2))
+		p.CFrame = base
+			* CFrame.new(r:NextNumber(-4, 4), y + size.Y / 2, r:NextNumber(-4, 4))
+			* CFrame.Angles(r:NextNumber(-0.15, 0.15), r:NextNumber(0, 6.28), r:NextNumber(-0.2, 0.2))
 		p.Color = if i % 3 == 0 then GRIME else RUST
 		p.Material = Enum.Material.Metal
 		p.CanCollide = true
@@ -96,7 +98,14 @@ end
 
 local function crates(model, ignore, base)
 	local a = put(model, ignore, "Chunk", base, Vector3.new(14, 10, 10), OLIVE)
-	local b = put(model, ignore, "Chunk", base * CFrame.new(15, 0, 1) * CFrame.Angles(0, 0.1, 0), Vector3.new(12, 9, 10), GRIME)
+	local b = put(
+		model,
+		ignore,
+		"Chunk",
+		base * CFrame.new(15, 0, 1) * CFrame.Angles(0, 0.1, 0),
+		Vector3.new(12, 9, 10),
+		GRIME
+	)
 	if not (a and b) then
 		return
 	end
@@ -119,7 +128,8 @@ local function cable(model, from, to, r)
 		local d = nxt - last
 		local p = piece("Pipe")
 		p.Size = Vector3.new(d.Magnitude + 1.5, 2.2, 2.2)
-		p.CFrame = CFrame.lookAt((last + nxt) / 2 + Vector3.yAxis * 1.1, nxt + Vector3.yAxis * 1.1) * CFrame.Angles(0, math.pi / 2, 0)
+		p.CFrame = CFrame.lookAt((last + nxt) / 2 + Vector3.yAxis * 1.1, nxt + Vector3.yAxis * 1.1)
+			* CFrame.Angles(0, math.pi / 2, 0)
 		p.Color = Color3.fromRGB(26, 26, 26)
 		p.Material = Enum.Material.Rubber
 		p.CanCollide = false
