@@ -32,7 +32,7 @@ local BuilderUi = require(script.Parent:WaitForChild("BuilderUi"))
 local Draft = require(script.Parent:WaitForChild("Draft"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Track = require(script.Parent:WaitForChild("Track"))
-local Ui = require(script.Parent:WaitForChild("Ui"))
+local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local Builder = {}
 
@@ -556,7 +556,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		screen.confirm("Leave without saving? The changes to this mech will be lost.", {
 			{
 				text = "SAVE AND LEAVE",
-				look = "Hot",
+				look = "Main",
 				run = function()
 					if save() then
 						leave()

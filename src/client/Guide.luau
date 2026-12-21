@@ -8,7 +8,7 @@ local UserInputService = game:GetService("UserInputService")
 local FirstFight = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("FirstFight"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
-local Ui = require(script.Parent:WaitForChild("Ui"))
+local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local Guide = {}
 

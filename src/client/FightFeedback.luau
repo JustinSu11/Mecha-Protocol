@@ -11,7 +11,7 @@ local FightFeel = require(Shared:WaitForChild("FightFeel"))
 local Menders = require(script.Parent:WaitForChild("Menders"))
 local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
-local Ui = require(script.Parent:WaitForChild("Ui"))
+local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local FightFeedback = {}
 

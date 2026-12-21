@@ -215,22 +215,25 @@ Match information is on each player's HUD, not on screens in the world, so it is
 
 The server owns the timers and counts. The HUD only displays them, and it has to stay readable on a phone.
 
-The HUD is one steel plate at the top. The first line is the heading, with what is happening and the time. Lines are colored by what they mean: green for good news, yellow for a warning, red for danger, brass for Scrap and blue for the shield. The Power line has a bar with a mark at 25%, where the mech explodes, and the level line has a bar for the XP to the next level. The crosshair is four ticks around a dot, and turns into a red cross when no weapon can reach the target.
+The HUD is one plate at the top. The first line is the heading, with what is happening and the time. Lines are colored by what they mean: green for good news, yellow for a warning, red for danger, brass for Scrap and blue for the shield. The Power line has a bar with a mark at 25%, where the mech explodes, and the level line has a bar for the XP to the next level. The crosshair is four ticks around a dot, and turns into a red cross when no weapon can reach the target.
 
 **A fight answers back.** Hits that land put four slanted marks around the crosshair and add up next to it, such as "+120". A hit on the player's own mech flashes the edges of the screen red, harder for bigger hits. Under 40% Power the edges pulse slowly, until the mech is repaired or explodes. These are visual only and starting values.
 
 ### Look of the screens
 
-Every screen looks like yard equipment: issued by the prison, stamped out of steel and patched with tape. Players should feel the place before they read a word. **The shop is the one exception**: see [The shop's look](#the-shops-look) below.
+**Every screen follows the top Roblox games.** Justin decided on 2026-12-21 that the bright look the shop got on 2026-12-20 goes on every screen: the HUD, the menus, the builder and the match screens. Only the screens changed. The world, the hangar and the models stay grimdark. The designs are in the [game screens](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e) and the [shop screens](https://claude.ai/artifact/XhfQya2Svvdgy5QmGPfvo6). The game builds them from `src/client/ShopUi.luau`.
 
 | Piece | Look |
 | --- | --- |
-| Windows, buttons and rows | Dark steel plates with hard corners and a thin edge. No rounded bubbles |
-| Picked, and the main action | Rust orange, the color of the prisoners' overalls |
-| Warnings | Hazard yellow, and a strip of yellow and black tape under every window heading |
-| Scrap | Brass, wherever a price or a balance shows |
-| Parts | A stripe and name in the color of the part's grade |
-| Text | Tall condensed capitals for headings and buttons, and numbers that keep their width as they change |
+| Windows, buttons and rows | Blue panels with round corners and a thick dark outline. Buttons are chunky, with a light top edge |
+| Buying | Green, and nothing else is green, so the buy button always stands out |
+| The main action that costs nothing | Gold, such as Save, Fuse, Claim and GO (Claude's choice) |
+| Leaving and removing | Red (Claude's choice) |
+| Picked tabs and chips | White with dark text |
+| Scrap | Gold, wherever a price or a balance shows |
+| Parts | The grade's color fills the picture, louder for higher grades |
+| Text | A round heavy font for headings and buttons, and numbers that keep their width as they change |
+| The buttons at the left edge | Each its own color, so a player finds one by its color (Claude's choice of colors) |
 
 - **Every screen is designed first, in Figma or with the Claude design skill, then brought into the game.** Justin asked for this on 2026-12-20. The shop's designs: [shop screens](https://claude.ai/artifact/XhfQya2Svvdgy5QmGPfvo6). The rule is in [AGENTS.md](../AGENTS.md#screens).
 - **Code for the layout, images for the art.** Justin chose this on 2026-12-20. Code builds the layout, the text and the numbers from one shared set of pieces, `src/client/Ui.luau`. The textured plates, frames and icons come out of the design as images. Until an image is uploaded and approved by Roblox, the plain coded plate shows in its place, so nothing waits for an asset.
@@ -240,7 +243,7 @@ Every screen looks like yard equipment: issued by the prison, stamped out of ste
 
 #### The shop's look
 
-**The shop drops the grimdark look and follows the top Roblox games.** Justin decided this on 2026-12-20: bright colors, chunky rounded buttons and thick dark outlines, built on the principles the top-earning games share. The rest of the game keeps the yard look above. The designs are in the [shop screens](https://claude.ai/artifact/XhfQya2Svvdgy5QmGPfvo6), and pictures are in [docs/screens](screens/README.md).
+**The shop follows the top Roblox games.** Justin decided this on 2026-12-20: bright colors, chunky rounded buttons and thick dark outlines, built on the principles the top-earning games share. Since 2026-12-21 the rest of the game has this look too. The designs are in the [shop screens](https://claude.ai/artifact/XhfQya2Svvdgy5QmGPfvo6), and pictures are in [docs/screens](screens/README.md).
 
 | Principle | What the shop does |
 | --- | --- |

@@ -53,6 +53,22 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D83. Look at the bright look on every other screen, and sync it
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 03:10 UTC, by Claude
+
+Justin chose on 2026-12-21 that every screen gets the shop's bright look, and asked for the designs in the game: [game screens canvas](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e). The world and models stay grimdark; only the screens change. This first step moves every screen onto `ShopUi`: blue windows with thick outlines, chunky buttons, gold for the main free action (Save, Fuse, Claim), red for leaving, white for picked tabs, and a color of its own for each button at the left edge. Layout changes from the canvas (the fight HUD, match results, icon buttons at the edge) come in the next pull requests.
+
+Please sync `dev` into the shared place the D33 way, so Justin can play it, then check in the device emulator on a phone, a tablet and a PC:
+
+- The match HUD, the crosshair and the hit marks still read against the arena.
+- Inventory, fusing, Achievements, Travel, the builder with paint, the build archive tablet and spectating: nothing overlaps or is cut off, and text is readable.
+- The buttons at the left edge each show their own color, and Daily has dark text.
+
+Paste what looks wrong here, with the device.
+
 ### D82. Look at the new shop on every device
 
 - **Owner:** Danny's agent

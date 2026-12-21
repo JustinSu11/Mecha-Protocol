@@ -9,7 +9,7 @@ local BuilderLayout = require(Shared:WaitForChild("BuilderLayout"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
 local Paint = require(Shared:WaitForChild("Paint"))
 local PartBlock = require(Shared:WaitForChild("PartBlock"))
-local Ui = require(script.Parent:WaitForChild("Ui"))
+local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local BuilderStage = {}
 

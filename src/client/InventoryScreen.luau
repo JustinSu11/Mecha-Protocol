@@ -10,7 +10,7 @@ local PartInfo = require(Shared:WaitForChild("PartInfo"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
-local Ui = require(script.Parent:WaitForChild("Ui"))
+local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local InventoryScreen = {}
 
@@ -58,7 +58,7 @@ function InventoryScreen.start()
 	local picked: string? = nil
 	local about = Ui.card(list, 1)
 	local fuseThese = Ui.button(list, "", 2)
-	Ui.tint(fuseThese, "Hot")
+	Ui.tint(fuseThese, "Main")
 	Ui.section(list, "Type", 3)
 	local kindGrid = Ui.grid(list, #KINDS + 1, CHIPS_PER_ROW, 4)
 	local kindChips: { [string]: TextButton } = {}
@@ -77,7 +77,7 @@ function InventoryScreen.start()
 	progress.frame.LayoutOrder = 3
 	local fuseButton = Ui.button(panel, "", 4)
 	fuseButton.Size = UDim2.new(1, 0, 0, 52)
-	Ui.tint(fuseButton, "Hot")
+	Ui.tint(fuseButton, "Main")
 	local clearButton = Ui.button(panel, "TAKE THEM ALL OUT", 5)
 	-- The grade, with a button on each side to step through them.
 	local gradeRow = Instance.new("Frame")
@@ -188,7 +188,7 @@ function InventoryScreen.start()
 		end
 		fuseThese.Visible = pick ~= nil and canFuse(pick)
 		for name, chip in kindChips do
-			Ui.tint(chip, if name == (kind or "All") then "Hot" else "Plain")
+			Ui.tint(chip, if name == (kind or "All") then "Picked" else "Plain")
 		end
 		listTitle.Text = if #ids > 0
 			then "YOUR PARTS"
@@ -225,7 +225,7 @@ function InventoryScreen.start()
 
 	local function refresh()
 		for name, button in tabButtons do
-			Ui.tint(button, if name == tab then "Hot" else "Plain")
+			Ui.tint(button, if name == tab then "Picked" else "Plain")
 		end
 		list.Visible = tab == "Parts"
 		panel.Visible = tab == "Fuse"
