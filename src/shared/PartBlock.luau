@@ -6,6 +6,7 @@ local MechLayout = require("./MechLayout")
 local Paint = require("./Paint")
 local Parts = require("./Parts")
 local Passives = require("./Passives")
+local ShapePieces = require("./ShapePieces")
 
 local PartBlock = {}
 
@@ -148,23 +149,20 @@ local function freeSpinners(block: BasePart, skin: Model, root: BasePart)
 	end
 end
 
--- How a CornerWedgePart is turned so its tall edge stands where the part's back and right meet. A guess until it has
--- been seen in Studio (HANDOFF D128).
-local CORNER_TURN = CFrame.Angles(0, math.rad(90), 0)
-
 -- A shaped cube without its own model yet is shown with Roblox's wedges in its shape, so players can see which shape
 -- they placed. The block stays what gets hit.
 local function addShape(block: BasePart, shape: Parts.Shape)
 	local skin = Instance.new("Model")
 	skin.Name = "Skin"
 	local size = block.Size
-	local function piece(isCorner: boolean, pieceSize: Vector3, at: CFrame)
-		local item: BasePart = if isCorner then Instance.new("CornerWedgePart") else Instance.new("WedgePart")
-		item.Size = pieceSize
+	for _, piece in ShapePieces.of(shape) do
+		local item: BasePart = if piece.corner then Instance.new("CornerWedgePart") else Instance.new("WedgePart")
+		local at = CFrame.new(Vector3.new(piece.at[1], piece.at[2], piece.at[3]) * size)
+			* CFrame.Angles(0, math.rad(piece.yaw), 0)
+		item.Size = Vector3.new(piece.size[1], piece.size[2], piece.size[3]) * size
 		item.CFrame = block.CFrame * at
 		item.Color = block.Color
 		item.Material = block.Material
-		item.Anchored = false
 		item.Massless = true
 		item.CanCollide = false
 		item.CanTouch = false
@@ -175,24 +173,6 @@ local function addShape(block: BasePart, shape: Parts.Shape)
 		hold.C0 = at
 		hold.Parent = item
 		item.Parent = skin
-	end
-	-- A wedge rises toward its back. A quarter turn makes it rise toward its right.
-	local toRight = CFrame.Angles(0, math.rad(90), 0)
-	if shape == "Slope" then
-		piece(false, size, CFrame.identity)
-	elseif shape == "InnerCorner" then
-		piece(false, size, CFrame.identity)
-		piece(false, Vector3.new(size.Z, size.Y, size.X), toRight)
-	elseif shape == "Corner" then
-		piece(true, size, CORNER_TURN)
-	else
-		-- Four corners, each in a quarter of the base with its tall edge in the middle.
-		local quarter = Vector3.new(size.X / 2, size.Y, size.Z / 2)
-		for _, side in { { 1, 1, 180 }, { 1, -1, -90 }, { -1, 1, 90 }, { -1, -1, 0 } } do
-			local at = CFrame.new(side[1] * size.X / 4, 0, side[2] * size.Z / 4)
-				* CFrame.Angles(0, math.rad(side[3]), 0)
-			piece(true, quarter, at * CORNER_TURN)
-		end
 	end
 	skin.Parent = block
 	block.Transparency = 1
