@@ -251,7 +251,7 @@ In the hangar, an orange plate at the top says what is happening and the time, w
 
 #### The shop's look
 
-**The shop looks like Robocraft's Robot Shop and sells like the top Roblox games.** A bar across the top holds the tabs, the Scrap and the way out, and the cards lie over the hangar. A picked part or crate stands in the hangar itself, with one panel at the right. On a keyboard, 1 to 5 switch the tabs. The selling principles from 2026-12-20 stay:
+**The shop looks like Robocraft's Robot Shop and sells like the top Roblox games.** A bar across the top holds the tabs, the Scrap and the way out, and the cards lie over the hangar. A picked part or crate stands in the hangar itself, with one panel at the right. On a keyboard, 1 to 6 switch the tabs. The selling principles from 2026-12-20 stay:
 
 | Principle | What the shop does |
 | --- | --- |
@@ -1562,6 +1562,7 @@ Justin approved on 2026-12-21 boosts that one player buys for everyone in the se
 - **It doubles only the match reward:** the Scrap and XP a fight pays. Looted Scrap is never doubled, so a boost can't buy a win (pillar 3).
 - Everyone in the server sees who bought it, and the time left.
 - It ends with the server. It is never a gift, since everyone already gets it.
+- Both are in the shop's Extras tab.
 
 ### Season pass
 
@@ -1647,6 +1648,8 @@ Justin agreed to numbered limited palettes on 2026-12-21. The details are Claude
 - They cost 199 Robux, set from RIVALS, which sells single skins for 299 to 599. Normal palettes are planned at 25 to 75.
 - All servers share one count. A copy is set aside while the purchase window is open, for an hour at most, so nobody pays for one that is gone. Only a payment that arrives later than that can go past 500, because the game can't give Robux back.
 - They can't be gifted.
+- The first three are Molten Slag (furnace orange), Coolant Leak (glowing teal) and Gilded Wreck (worn gold), 12 colors each.
+- The shop's Extras tab shows them with how many copies are left. Under 50 the card turns red. A sold-out one stays there in grey.
 
 ### Gifts
 

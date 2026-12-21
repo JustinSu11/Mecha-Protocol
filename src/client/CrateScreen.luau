@@ -27,6 +27,8 @@ local ORDER = { "Rustbox", "Lockbox", "Warden", "Doomsday", "Contraband", "Kingp
 local SMALL_ROW = 32
 -- The most ways to buy one Robux crate, such as 1, 5 or 10 at once.
 local MOST_OFFERS = 3
+-- The names of the smaller sizes. The biggest has the red BEST ribbon and says how many it holds.
+local OFFER_NAMES = { "GOOD", "BETTER" }
 -- The offers' colors from the smallest to the best, and how tall one is for its width.
 local OFFER_TINTS: { OfferCard.Tint } = { "Steel", "Blue", "Gold" }
 local OFFER_GAP, OFFER_TALL, OFFER_MOST = 14, 1.42, 230
@@ -241,7 +243,10 @@ function CrateScreen.start()
 					shown += 1
 					isSold = true
 					card.paint(OFFER_TINTS[at])
-					card.name.Text = if offer.count == 1 then "1 CRATE" else `{offer.count} CRATES`
+					local holds = if offer.count == 1 then "1 crate" else `{offer.count} crates`
+					local isLast = at == #sold
+					card.name.Text = if isLast then string.upper(holds) else OFFER_NAMES[at] or string.upper(holds)
+					card.setDetail(if isLast then "" else holds)
 					card.setPrice(UiText.number(robux), "Robux")
 					if menu.isShown() then
 						PartPreview.crates(card.view, id, offer.count)
