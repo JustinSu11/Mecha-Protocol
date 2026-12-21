@@ -1106,7 +1106,11 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-21 02:49 UTC
+- **Checked:** 2026-12-21 02:59 UTC
+
+### D80. Tier effects
+
+Danny wants effects from Warden up. Keep CrateAura in both PartPreview and CrateScene. Amber pulses give way to red embers, mint currents and Kingpin’s violet lightning crown. Static tiers one and two stay quiet. The card owns its effects outside the model so rotating sparks cannot change camera framing.
 
 ### D80. Danny chose Split Seal for all six tiers
 

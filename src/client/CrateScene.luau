@@ -18,6 +18,7 @@ local CrateScene = {}
 -- Seconds for each step. What is left of Crates.OPENING_TIME shows the open crate.
 local FALL, WAIT, SPLIT = 0.6, 0.9, 0.6
 local FALL_FROM = 120
+local Aura = require(script.Parent:WaitForChild("CrateAura"))
 local Cases = require(script.Parent:WaitForChild("CrateModels"))
 -- How far below the mech to look for the dock's deck.
 local DECK_BELOW = 20
@@ -162,6 +163,8 @@ function CrateScene.play(id: string, best: string)
 	hide(mech, true)
 	crate:PivotTo(landed + Vector3.yAxis * FALL_FROM)
 	crate.Parent = workspace
+	local aura = Aura.build(crate, id, true)
+	local motion = game:GetService("GuiService")
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	playing = true
@@ -174,6 +177,10 @@ function CrateScene.play(id: string, best: string)
 		local fallen = math.min(now / FALL, 1)
 		crate:PivotTo(landed + Vector3.yAxis * FALL_FROM * (1 - fallen * fallen))
 		local open = math.clamp((now - FALL - WAIT) / SPLIT, 0, 1)
+		if aura then
+			local contact = if now < FALL then 0 else math.max(0.4, 1 - (now - FALL) * 2)
+			aura(crate:GetPivot(), if motion.ReducedMotionEnabled then 0 else now, contact, open)
+		end
 		if open > 0 and not revealed then
 			revealed = true
 			partName.Visible, gradeName.Visible = true, true
