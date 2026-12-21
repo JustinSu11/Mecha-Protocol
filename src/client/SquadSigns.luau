@@ -263,14 +263,17 @@ function SquadSigns.start()
 	-- This runs after the avatar's own animations, so the arm wins over them.
 	RunService.PreSimulation:Connect(function()
 		local camera = workspace.CurrentCamera
-		local isPhone = camera ~= nil and camera.ViewportSize.Y < PHONE_HEIGHT
+		if not camera then
+			return
+		end
+		local isPhone = camera.ViewportSize.Y < PHONE_HEIGHT
 		for _, other in Players:GetPlayers() do
 			local character = other.Character
-			local head = character and character:FindFirstChild("Head")
+			local found = character and character:FindFirstChild("Head")
+			local head = if found and found:IsA("BasePart") then found else nil
 			local have, places = other:GetAttribute("SquadHave"), other:GetAttribute("SquadSize")
 			local isLooking = other:GetAttribute("LookingForGroup") == true
-			local isReady = isLooking and type(have) == "number" and type(places) == "number"
-			if not isReady or not camera or not character or not head or not head:IsA("BasePart") then
+			if not isLooking or not character or not head or type(have) ~= "number" or type(places) ~= "number" then
 				clear(other)
 				continue
 			end
