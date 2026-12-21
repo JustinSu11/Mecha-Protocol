@@ -254,5 +254,6 @@ for turnNumber = 1, 3000 do
 	local _, dropped = MechLayout.tidy(mirroredBuild)
 	assert(dropped == 0, "A mirrored edit left a loose part")
 end
-assert(pairsMade > 100, `The mirror hardly ever found the other side: {pairsMade}`)
+-- With the line off the middle, many twins land in taken cells: 80 runs made 80 to 170 pairs.
+assert(pairsMade > 40, `The mirror hardly ever found the other side: {pairsMade}`)
 print("ok: grid edits, what falls off, turns, pointing at sides, mirroring, blocked parts and 6000 random edits")
