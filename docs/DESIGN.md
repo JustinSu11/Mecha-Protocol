@@ -215,7 +215,7 @@ Match information is on each player's HUD, not on screens in the world, so it is
 
 The server owns the timers and counts. The HUD only displays them, and it has to stay readable on a phone.
 
-The HUD is one plate at the top. The first line is the heading, with what is happening and the time. Lines are colored by what they mean: green for good news, yellow for a warning, red for danger, brass for Scrap and blue for the shield. In a fight, Power and the shield leave the plate for two big bars at the bottom left, where the top games show health, or at the bottom middle on a touch screen, where the thumbstick has the left. The Power bar has a mark at 25%, where the mech explodes, and turns from green to yellow to red, and the level line has a bar for the XP to the next level. The crosshair is four ticks around a dot, and turns into a red cross when no weapon can reach the target.
+The HUD is one plate at the top. The first line is the heading, with what is happening and the time. Lines are colored by what they mean: green for good news, yellow for a warning, red for danger, brass for Scrap and blue for the shield. In a fight the plate goes away, as in Robocraft, so the arena shows. The squads' scores are two thin bars at the top with the clock between them, and the other lines float in the top left corner. Power is a big percent over a row of white cells at the bottom left, or at the bottom middle on a touch screen, where the thumbstick has the left. A red line marks 25%, where the mech explodes, and the cells turn yellow and then red. The shield is a thin blue bar below. On a keyboard or gamepad, round dials at the bottom right show the boost, the ability and the repair with their keys. The end of a match is a dark band across the arena. The level line has a bar for the XP to the next level. The crosshair is four ticks around a dot, and turns into a red cross when no weapon can reach the target.
 
 **The end of a match gets its own card,** like the top games' results: VICTORY! in gold, DEFEAT, or MATCH OVER when nobody won, in big letters, who won, a tile each for the Scrap, the XP and anything new, such as crates and levels, and the level bar. Under them, a table lists every fighter by score, with their damage: the player's squad in blue, the others in red, and the player's own row lit. It takes the place of the results lines in the plate. During a fight, two pills above the plate show the player's squad's score and the best other squad's, like the team scores of the top games.
 
@@ -223,44 +223,46 @@ The HUD is one plate at the top. The first line is the heading, with what is hap
 
 ### Look of the screens
 
-**Every screen follows the top Roblox games.** Justin decided on 2026-12-21 that the bright look the shop got on 2026-12-20 goes on every screen: the HUD, the menus, the builder and the match screens. Only the screens changed. The world, the hangar and the models stay grimdark. The designs are in the [game screens](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e) and the [shop screens](https://claude.ai/artifact/XhfQya2Svvdgy5QmGPfvo6). The game builds them from `src/client/ShopUi.luau`.
+**Every screen looks like Robocraft's, and sells like the top Roblox games.** Justin asked for this on 2026-12-21, for the shop and every other screen, and approved the look the same day. The game world stays visible behind a screen, and alerts block as little as possible. It replaces the bright blue look. The world, the hangar and the models stay grimdark. The design is the [shop in Robocraft's look](https://claude.ai/artifact/WSzwGWp2JAQuozyn6vQKUw), with pictures in [docs/screens](screens/README.md#shop-robocraft-look). The game builds every screen from `src/client/ShopUi.luau`. The shop, the fight, the match results and the spectator view follow their new frames. The hangar, the inventory and the builder have [frames too](screens/README.md#the-other-screens-robocraft-look), but keep their old layout in the game until they are built. The remaining windows have the new colors, fonts and pieces in their old layout.
 
 | Piece | Look |
 | --- | --- |
-| Windows, buttons and rows | Blue panels with round corners and a thick dark outline. Buttons are chunky, with a light top edge |
-| Buying | Green, and nothing else is green, so the buy button always stands out |
-| The main action that costs nothing | Gold, such as Save, Fuse, Claim and GO (Claude's choice) |
-| Leaving and removing | Red (Claude's choice) |
-| Picked tabs and chips | White with dark text |
+| Windows | Slate blue panels, 88% solid, with thin lighter lines and almost square corners. The name is orange, over a thin orange line |
+| Buying | Green, and nothing else is green except bars and texts that mean "good", so the buy button always stands out |
+| The main action that costs nothing | Orange with black text, such as Save, Fuse, Claim and Collect |
+| Leaving, sales and what you can't afford | Red |
+| Picked tabs, chips and rows | Orange |
+| Every other button | Lighter slate with a darker bottom edge |
+| Brightness | Never near-black. Justin found the first version too dark on 2026-12-21. A frame should be at least as bright on average as [Robocraft's Robot Shop](https://steamcommunity.com/app/301520), about 30 of 100, with almost nothing below 12. The numbers are Claude's |
 | Scrap | Gold, wherever a price or a balance shows |
-| Parts | The grade's color fills the picture, louder for higher grades |
-| Text | A round heavy font for headings and buttons, and numbers that keep their width as they change |
-| The buttons at the left edge | Colored squares with a white icon and a short name beside them, each its own color, so a player finds one by its color and shape (Claude's choice of colors). The name sits beside the square, not under it as in the canvas, so the column still fits the smallest phone (Claude's choice) |
+| Parts | A strip in the grade's color with its name in black, over a picture tinted in that color |
+| Text | Oswald in capitals for headings and buttons, Titillium Web for the rest. Roblox ships both |
+| The buttons at the left edge | Colored squares with a white icon and a short name beside them. Their colors are from the old look until the hangar screen is designed |
 
-- **Every screen is designed first, in Figma or with the Claude design skill, then brought into the game.** Justin asked for this on 2026-12-20. The shop's designs: [shop screens](https://claude.ai/artifact/XhfQya2Svvdgy5QmGPfvo6). The rule is in [AGENTS.md](../AGENTS.md#screens).
-- **Code for the layout, images for the art.** Justin chose this on 2026-12-20. Code builds the layout, the text and the numbers from one shared set of pieces, `src/client/Ui.luau`. The textured plates, frames and icons come out of the design as images. Until an image is uploaded and approved by Roblox, the plain coded plate shows in its place, so nothing waits for an asset.
+- **Every screen is designed first, in Figma or with the Claude design skill, then brought into the game.** Justin asked for this on 2026-12-20. The rule is in [AGENTS.md](../AGENTS.md#screens).
+- **Code for the layout, images for the art.** Justin chose this on 2026-12-20. Code builds the layout, the text and the numbers from one shared set of pieces, `src/client/ShopUi.luau`. The textured plates, frames and icons come out of the design as images. Until an image is uploaded and approved by Roblox, the plain coded plate shows in its place, so nothing waits for an asset.
 - Either way the screens stay one family: one set of colors, fonts and pieces, in the design and in the game.
 - Buttons say what they do in plain words. Short lines of text carry the story, such as a clone number, never a wall of it.
 - Everything has to work on a phone, upright and on its side.
 
 #### The shop's look
 
-**The shop follows the top Roblox games.** Justin decided this on 2026-12-20: bright colors, chunky rounded buttons and thick dark outlines, built on the principles the top-earning games share. Since 2026-12-21 the rest of the game has this look too. The designs are in the [shop screens](https://claude.ai/artifact/XhfQya2Svvdgy5QmGPfvo6), and pictures are in [docs/screens](screens/README.md).
+**The shop looks like Robocraft's Robot Shop and sells like the top Roblox games.** A bar across the top holds the tabs, the Scrap and the way out, and the cards lie over the hangar. A picked part or crate stands in the hangar itself, with one panel at the right. On a keyboard, 1 to 5 switch the tabs. The selling principles from 2026-12-20 stay:
 
 | Principle | What the shop does |
 | --- | --- |
-| One color draws the eye | The buy button is the only bright green thing. Everything else is calmer blue |
-| Colors carry meaning | Green buys, red means you can't or the clock is running, gold is premium. A price you can't afford turns red |
-| Rarity is visible | Grades 1 to 3 are calmest, 4 to 6 get an inner edge in the grade's color, 7 to 9 glow, and 10 to 12 glow with a moving shine |
-| Every card moves | Justin asked on 2026-12-21 for "more pizazz" in the card pictures, from the top-played games, and for every shop item to move. Like RIVALS and Blade Ball, the grade's color fills the picture, dark at the top and bright at the bottom, and weapons lie on a diagonal and fill it. Like Pet Simulator 99, rays turn behind the model with a light behind it. A shadow sits under it and sparkles twinkle. Higher grades turn faster and have more sparkles (1 to 5). Claude chose the speeds and counts |
+| One color draws the eye | The buy button is the only bright green thing on a slate blue screen |
+| Colors carry meaning | Green buys, red means you can't or the clock is running, gold is Scrap. A price you can't afford turns red |
+| Rarity is visible | Every grade has its own strip and picture color. The color gets stronger with the grade, 7 to 9 also get an edge in it, and 10 to 12 a moving shine |
+| Every card moves | Justin asked on 2026-12-21 for every shop item to move. The light behind the model swells and shrinks, weapons lie on a diagonal and fill the picture, and the top grades shine. The turning rays and sparkles of the bright look are gone, because the approved frames don't have them (Claude's reading) |
 | Hierarchy | Item, then price, then button, from biggest to smallest |
 | Big buttons in one place (Fitts's law) | Buy is always the large button at the bottom right |
 | Few choices at a time (Hick's law) | Tabs, and a Featured tab first with at most five offers |
 | Anchoring and scarcity | Crossed-out old prices, sale and best-value tags, timers, once-only tags |
 | Something new is marked | A red dot on a tab that has new items, and a NEW tag on the item |
-| Feedback | Every purchase ends on a reveal of what you got, with Back to shop and Put it on my mech |
+| Feedback | Every purchase ends on a reveal of what you got: parts rise on lit hexagon pads with the hangar behind them, as in Robocraft. A crate shows its three best parts and lists the rest |
 
-Claude's choices, not Justin's: the blue and green, the fonts (Fredoka and Montserrat, which Roblox also ships), and which offers sit on Featured. Bundle discounts show as `[X]%` until Justin sets them.
+Claude's choices, not Justin's: which offers sit on Featured, and that tags such as "-30%" sit flat in the corner instead of as a diagonal ribbon, because Roblox can't cut a turned label off at the card's edge. A ribbon needs an uploaded image. Bundle discounts show as `[X]%` until Justin sets them.
 
 ### The arena
 
@@ -442,7 +444,7 @@ Pilots don't sit inside their mech. Each hangar dock has a piloting rig: the pil
 - The new clone wakes up in the hangar a few seconds after the death, so the player can spectate, practice or build right away.
 - Clones keep everything: parts, builds, Scrap, level and looks. Death never costs progress.
 - Pilots who survive a match stay the same clone.
-- Each pilot shows a clone number that goes up with every death in a match. It is only for show. Deaths in the practice arena don't count.
+- Each pilot shows their name with a clone number under it. The number never takes the name's place (Justin, 2026-12-21). It goes up with every death in a match. It is only for show. Deaths in the practice arena don't count.
 
 ### Scale
 
@@ -697,7 +699,7 @@ Justin chose on 2026-12-21 that mechs can tip over and get back up on a timer, a
 - **Fast wheels lean out of hard turns,** as Robocraft's wheels are "prone to tipping over" at their high speeds. A mech that drives like a car, on nothing but wheels, leans away from the middle of a turn as hard as the turn pulls it sideways: a steady one leans about 25 degrees in its hardest turn at full speed and stays up, and the most top-heavy one rolls over. Legs, tracks and hover pads don't. The amount is Claude's choice.
 - **Past 45 degrees it falls onto its side.** Lying there it can't drive, turn, jump or boost, and nothing holds it up. Its guns still fire. Its legs stop stepping and hold their pose.
 - **After 3 seconds its pilot can get up** with the jump key: Space, the gamepad's A or Roblox's Jump button, or a tap on the GET UP button. It rights itself in a second. The prompt is the "Knocked over" frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e).
-- The pilot's own device moves its mech, so the server tells that device about each push. Bots tip on the server.
+- The pilot's own device moves its mech, so the server tells that device about each push. Bots tip on the server, and get up as soon as the 3 seconds are over.
 - Steep ground doesn't tip a mech yet. The numbers (a hit of a tenth of its health leans a steady mech about 10 degrees, half its health knocks it over, the 3 second wait, 1 second to get up) are Claude's choice, to tune in playtests.
 
 **Wheels and tracks steer like vehicles**
@@ -864,7 +866,7 @@ Only one kind of weapon fires at a time, as in Robocraft. Justin chose this on 2
 - **The HUD** shows a tile for each kind, with its name, how many the mech carries and its key: a row at the bottom middle on a PC, and at the top right on a phone held sideways, away from the fire button. The picked kind is gold and raised, the others dark. It only shows with two kinds or more. See the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e).
 - **A mech that loses every gun of its picked kind** fires its first kind left.
 - **Fists, blades and repair beams:** fists and repair beams are kinds like any gun. Blades and rams always work, since they hit by touch.
-- The crosshair and the energy bars only count the picked kind. Bots pick the first kind that reaches their target.
+- The crosshair and the energy arcs only count the picked kind. Bots pick the first kind that reaches their target.
 
 **Weapon energy**
 
@@ -874,7 +876,7 @@ Every shot draws on one pool of weapon energy that each mech has, as in Robocraf
 - **It refills from empty to full in 10 seconds,** starting 0.3 seconds after the last shot. Fists and repair beams draw on it too.
 - **A gun that can't pay for its shot stays loaded** and fires once there is enough. A missile's lock starts again.
 - **Each fight starts full,** in a match or a practice arena.
-- **The HUD** shows it as two upright teal bars beside the crosshair, with its share in numbers under the right one, as in the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e). Teal, because blue is the shield and violet the abilities. They blink red while no gun left can pay for a shot.
+- **The HUD** shows it as two teal arcs around the crosshair, as in Robocraft, with its share in numbers beside the right one, as in the [Fight frames](screens/README.md#the-other-screens-robocraft-look). Teal, because blue is the shield and violet the abilities. They blink red while no gun left can pay for a shot.
 - The server keeps the pool. Bots use it like players.
 
 **Collision damage**
@@ -1425,10 +1427,16 @@ Players can buy a permanent account upgrade for Robux that lets them reroll up t
 
 **Opening a crate**
 
-- Crates drop into the player's dock at mech scale and break open. Light leaking through the cracks hints at the grade, and each grade has its own color and sound.
+- Crates drop into the player's dock at mech scale, rattle on a lit pad and burst open. Light leaking through the cracks hints at the grade, and each grade has its own color and sound.
+- **The show matches the rarity, and the hangar stays visible behind it.** Justin decided both on 2026-12-21, wants no confetti because it looks childish, and approved [the design](screens/README.md#a-crate-opening). It is a real scene in the hangar that lights it up, never a picture over the screen. The grade of the best part sets the strength. The four groups are Claude's choice:
+  - Junk to Street: dust and a few sparks.
+  - Riot to Siege: a short beam, more sparks and flying scrap.
+  - Warlord to Cataclysm: a tall beam, two shockwaves and embers.
+  - Extinction to Forbidden: a beam to the roof, lightning and three shockwaves.
+- The opening takes 5 seconds, and the crate bursts after 2.
 - The server rolls the result before the animation starts. The animation never fakes a near miss.
 - Players can skip it, and can open several crates at once.
-- When the crate splits, the screen flashes in the grade's color and shows the name and grade of the best part in big letters. Until then, only the light in the cracks gives the grade away.
+- When the crate bursts, the grade of the best part shows in big letters with its name below. Until then, only the light in the cracks gives the grade away.
 
 **Server alerts**
 
@@ -1471,8 +1479,8 @@ Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and lef
 | Contraband Crate | 39 | 99 | 299 |
 | Kingpin Crate | 59 | 149 | 449 |
 
-- **One crate is an impulse buy; the best part is a long chase.** A Kingpin Crate costs about 75 cents, while a Forbidden part costs about 9,500 Robux on average and never more than about 13,500, because of the guarantee. A God part costs about 1,100.
-- **The references, read on 2026-12-21:** Murder Mystery 2 sells a key for 100 Robux and a Knife Box gives a Godly 0.2% of the time ([odds](https://rblxguide.com/games/murder-mystery-2/crates/knife-box-2)), so a Godly costs 31,000 to 50,000 Robux. RIVALS sells a case for 249 Robux with each Legendary at about 3% ([odds](https://www.u7buy.com/blog/roblox-rivals-skin-cases-guide/)), so a chosen Legendary costs about 8,500. Genshin Impact's guaranteed pull keeps bad luck from making players quit ([pity](https://library.keqingmains.com/evidence/general-mechanics/gacha)).
+- **One crate is an impulse buy; the best part is a long chase.** A Kingpin Crate costs about 75 cents, while a Forbidden part costs about 9,500 Robux on average in bundles of 10 and about 12,500 one crate at a time. The guarantee caps it at 13,470 in bundles of 10 and 17,700 one at a time. A God part costs about 1,100 in bundles of 10. These are for any Forbidden or God part of the chosen type, not one specific part.
+- **The references, read on 2026-12-21:** Murder Mystery 2 sells a key for 100 Robux and a Knife Box gives a Godly 0.2% of the time ([odds](https://rblxguide.com/games/murder-mystery-2/crates/knife-box-2)), so a Godly bought only with keys costs 31,000 to 50,000 Robux. The same box also opens for coins earned in play. RIVALS sells a case for 249 Robux with each Legendary at about 3% ([odds](https://www.u7buy.com/blog/roblox-rivals-skin-cases-guide/)), so a chosen Legendary costs about 8,500. Genshin Impact raises the odds after a long unlucky streak ([pity](https://library.keqingmains.com/evidence/general-mechanics/gacha)). That such a guarantee keeps players from quitting is Claude's assumption.
 - **Bundles are 15 to 24% cheaper for each crate,** as Toilet Tower Defense sells 149 / 379 / 1,129 and Blade Ball 10 spins for 300.
 - Contraband is the worse way to chase the top grades (a Forbidden part costs about 30,000 Robux), so players who chase them move up to Kingpin.
 - The four free crates keep their odds. Buying them with Robux only skips the grind, so they stay cheaper than either paid crate.
@@ -1505,7 +1513,7 @@ Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and lef
 
 **A part that would cost more than 799 Robux is never sold on its own.** Justin said so on 2026-12-19, about a Forbidden part at about 3,000 Robux: "If thats the case than it should only be available from crates". How Claude applies it, at a suggested 149 Robux for a Kingpin Crate:
 
-- A Forbidden part costs about 9,500 Robux from Kingpin Crates and a God part about 1,100, so both grades only come from crates. If Kingpin prices or odds change so that a God part costs under 799, this needs another look.
+- A Forbidden part costs about 9,500 Robux from Kingpin Crates in bundles of 10 and a God part about 1,100, so both grades only come from crates. If Kingpin prices or odds change so that a God part costs under 799, this needs another look.
 - Fusing still reaches both, because it isn't a sale.
 - The Black Market doesn't sell them either, not even at a discount.
 
@@ -1576,10 +1584,11 @@ Justin agreed on 2026-12-20 to a pass with a free track for everyone and a paid 
 - **Level skips** come as 1 or 10 levels. A player can't buy more than are left in the season. If a late purchase still brings too many, the rest count in the next season, and so does a pass that arrives after its season.
 - **Season 1 is called "Welcome to the Mechyard".** Justin chose the name and the mechyard theme on 2026-12-20, because the name gives little away and doesn't force a theme on the items. Nothing in the season is called rusty, because rusty things don't look like a reward. Claude's reading for its items: reclaimed machines, freshly welded and polished. The first three are palettes called Fresh Weld, Chrome Works and Foreman's Gold, on levels 1, 15 and 30. The premium track also gives four [titles](#titles), on levels 5, 20, 45 and 50. The other premium rewards, with a few parts among them, still have to be made, and the pass isn't for sale before that.
 - **No season runs until the first day of season 1 is set** (`Season.START`). A person decides that day.
+- **The shop's Season tab** shows the level, the time left and both tracks side by side by level, with the pass and the level skips under them. It opens near the player's own level. Before season 1 it shows what is coming, and its button says "coming soon" (Claude's choice).
 
 ### Titles
 
-Justin decided on 2026-12-21 that the words over a pilot's head are titles, earned as cosmetics, and that the free and premium tracks give different ones. There is no supporter tag. A clan's tag shows in brackets before the name, as BedWars does: the title on its own line above "[TAG] Clone #212".
+Justin decided on 2026-12-21 that the words over a pilot's head are titles, earned as cosmetics, and that the free and premium tracks give different ones. There is no supporter tag. A clan's tag shows in brackets before the name, as BedWars does: the title on its own line above "[TAG] Name". The clone number is a smaller line under the name.
 
 - A player owns every title they earned and wears one at a time. They pick it, or the game shows the rarest one they have.
 - "Top of the Heap" comes from the [weekly leaderboard](#leaderboard-tablet) and lasts while the player holds it.
@@ -1623,6 +1632,16 @@ Justin agreed on 2026-12-20 to sell these for 100 Robux or less. The prices are 
 - The starter pack holds crates, so its page shows the odds of a Rustbox before the purchase.
 - What emotes and banners look like, and which ones there are, is open. They aren't in the code yet.
 - Camouflage isn't in the list of finishes, because it needs a texture and [part models have none](#part-grades).
+
+### Limited palettes
+
+Justin agreed to numbered limited palettes on 2026-12-21. The details are Claude's choices.
+
+- Each limited palette has 500 copies, and a player can have one of them. Copies are numbered in the order they are paid for, and the number shows on the player's copy.
+- A sold-out palette never comes back. A new one comes out each week. One that isn't sold out stays on sale.
+- They cost 199 Robux, set from RIVALS, which sells single skins for 299 to 599. Normal palettes are planned at 25 to 75.
+- All servers share one count. A copy is set aside while the purchase window is open, for an hour at most, so nobody pays for one that is gone. Only a payment that arrives later than that can go past 500, because the game can't give Robux back.
+- They can't be gifted.
 
 ### Gifts
 
@@ -1769,15 +1788,27 @@ The board pays each player once a week, even if they rejoin or switch servers. T
 - The archive and leaderboard are shared across all servers. The archive goes in a data store with an ordered data store for the copy count, and the weekly board uses an ordered data store keyed by week. All calls are wrapped in `pcall`, and the tablet shows a "try again" message on failure.
 - A leaderboard build is saved with the player's score at the end of each match, so the board shows the build that earned the score.
 
+### Player statistics
+
+Justin asked on 2026-12-21 for a statistics page, and for a way to inspect other players' statistics and see their current mech build. How it works is Claude's choice, and the screens wait for Justin's OK on [their design](https://claude.ai/artifact/SNRujDMBJszd8v16N7QV6f). Until then only the server side is in the game.
+
+- **What it shows:** level, fights, wins, mechs destroyed (by guns, ramming, blades and fists, and how many had at least twice the pilot's Power), deaths, K/D and damage dealt. These are the totals that [achievements](#parts-and-progression) already count, so everyone starts with their real history, and nothing new is saved.
+- **What counts:** the same as for achievements. A match counts as a fight once the player has dealt damage in it, and practice never counts.
+- **K/D** is mechs destroyed divided by deaths. Someone who never died counts as having died once.
+- **Whose:** anyone can look at anyone. That is everyone in the same server, and any player on the leaderboard, even when they aren't online. Someone in another server may show numbers that are a few minutes old.
+- **Their mech:** the build they have selected now, to look at only. It can't be copied from here, like on the leaderboard.
+
 ## Clans
 
 **Justin, 2026-12-21:** "you can pay to start like a clan or something in the game and clan members would get a tag for the clan. So there will be clans with clan tags and then the cosmetics would be titles." He chose a tag, a roster and a weekly clan board, without clan wars. The rest below is Claude's choice, told to Justin on 2026-12-21, taken from Blade Ball (400 Robux, invite only), Mini War (499 Robux, 20 to 50 pilots, clan board) and Pet Simulator 99 (clan ticket, leader and officers invite and kick).
 
 - **Starting a clan costs 399 Robux,** once, for the leader. Joining is free. The purchase is kept until the leader picks a name and tag that are free, so it is never lost.
 - **Name and tag:** the name is 3 to 20 letters, digits and spaces. The tag is 2 to 4 letters or digits, in capitals, and no two clans share one. Roblox's text filter checks both.
-- **Over the pilot:** members wear `[TAG]` in front of their title over the pilot's head.
+- **Over the pilot:** members wear `[TAG]` in front of their name over the pilot's head, under their [title](#titles).
 - **Roles:** one leader, up to 3 officers, and members, at most 30 pilots in all. The leader and officers invite players who are in the same server, and the player accepts from a popup within 2 minutes. The leader removes anyone, officers only members. The leader names officers, hands the clan to another pilot (and becomes an officer), or closes the clan. A leader can only leave by handing it over, unless they are its last pilot.
-- **Weekly clan board:** each member's [weekly leaderboard](#leaderboard-tablet) score also counts for their clan, on a CLANS list of the leaderboard tablet. It resets with the player board. Bots don't add to it.
+- **Weekly clan board:** each member's [weekly leaderboard](#leaderboard-tablet) score also counts for their clan, on the Top clans tab of the clan window. It resets with the player board. Bots don't add to it. The roster shows what each pilot scored for the clan this week. Points stay with the clan when a pilot leaves.
+- **The clan window:** the CLAN button in the hangar opens it, with the tabs My clan, Top clans and Invites. Justin approved [its design](screens/README.md#clans) on 2026-12-21. The hangar stays visible beside the panel, and an invite shows as a small alert in the top right corner, never in a match. While a leader types a new tag, only they see it over their own pilot.
+- **Details of the window that Claude chose:** the dot beside a pilot means they are in this server. The leader's button says Close clan instead of Leave clan while others are in the clan. Handing over, removing, leaving and closing need a second tap within 3 seconds. A clan that isn't in the top 50 shows a dash for its place. The view moves sideways so the player's pilot stands beside the panel. A taken tag is refused before the player pays.
 - **Server rules:** clans live in their own data stores, not in the player's save. A clan's record says who is in it. Other servers hear about changes through a message, so a removed pilot loses the tag at once.
 
 ## Tracking

@@ -99,6 +99,14 @@ assert(not Purchases.isAllowed(starter, product("StarterPack", ""), NOON), "The 
 assert(not Purchases.isAllowed(starter, product("Palette", "Wasteland"), NOON), "A palette is sold twice")
 Purchases.add(starter, "rust", product("Finish", "Rust"), DAY)
 assert(starter.extras.FinishRust == 1 and Purchases.isAllowed(starter, product("Finish", "Foil"), NOON))
+-- A limited palette keeps the number of the copy, and can't be bought twice or as a gift.
+local collector = newSave()
+local numbered: Products.Product = { kind = "Palette", id = "Limited", count = 1, limited = true }
+assert(Purchases.isAllowed(collector, numbered, NOON))
+assert(Purchases.add(collector, "copy", numbered, DAY, false, 37) and collector.extras.PaletteLimited == 37)
+assert(not Purchases.isAllowed(collector, numbered, NOON), "A limited palette is sold twice")
+local wrapped: Products.Product = { kind = "Palette", id = "Limited", count = 1, limited = true, gift = true }
+assert(not Purchases.isAllowed(newSave(), wrapped, NOON), "A limited palette is sold as a gift")
 -- A palette they already have, from a friend, turns into 1,600 Scrap.
 Purchases.add(starter, "again", product("Palette", "Wasteland"), DAY)
 assert(starter.scrap == 4800 and starter.extras.PaletteWasteland == 1)
@@ -173,7 +181,11 @@ local KNOWN = {
 	[7] = crates,
 	[9] = { kind = "Crate", id = "Kingpin", count = 1, gift = true },
 	[10] = { kind = "ServerBoost", id = "Scrap", count = 1 },
+	[11] = { kind = "Palette", id = "Limited", count = 1, limited = true },
 }
+-- The number LimitedShop gives the copy, or nothing while the count can't be stored.
+local copy: number? = nil
+local numbers: { [string]: number } = {}
 local boosts: { string } = {}
 local friend: number? = 42
 local sent: { string } = {}
@@ -182,7 +194,10 @@ local data = {
 	wait = function()
 		return player.Parent and {} or nil
 	end,
-	addPurchase = function(_, purchase: string)
+	addPurchase = function(_, purchase: string, _, _, number: number?)
+		if number then
+			numbers[purchase] = number
+		end
 		if not table.find(given, purchase) then
 			table.insert(given, purchase)
 		end
@@ -246,6 +261,11 @@ local environment = {
 					table.insert(boosts, kind)
 				end,
 			},
+			LimitedShop = {
+				sell = function()
+					return copy
+				end,
+			},
 			RandomItemPolicy = {
 				wait = function()
 					return true
@@ -294,4 +314,8 @@ present, leaveAfter, failures = player, math.huge, 0
 player.Parent = true
 assert(buy("s", 10) == "granted" and buy("s", 10) == "granted", "A boost wasn't confirmed")
 assert(#boosts == 1 and boosts[1] == "Scrap", "A boost started twice, or not at all")
+-- A limited palette waits until its copy is counted, and is handed out with that number.
+assert(buy("n", 11) == "later" and not table.find(given, "n"), "A copy without a number was handed out")
+copy = 37
+assert(buy("n", 11) == "granted" and numbers.n == 37, "A copy lost its number")
 print("ok: each purchase once, confirmed only when saved, and nothing lost when saving fails or the player leaves")

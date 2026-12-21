@@ -315,6 +315,11 @@ function SaveRecord.open(raw: unknown, server: string, now: number): ("ok" | "bu
 	return "ok", { save = save, lock = lock }
 end
 
+-- Reads a stored save only to look at it, whoever holds the lock. Never write the result back.
+function SaveRecord.peek(raw: unknown): Save?
+	return if type(raw) == "table" then readSave((raw :: { [string]: unknown }).save) else nil
+end
+
 -- Whether `server` still has the lock. If not, another server took over and this one must not write.
 function SaveRecord.isMine(raw: unknown, server: string): boolean
 	local lock = if type(raw) == "table" then (raw :: { [string]: unknown }).lock else nil

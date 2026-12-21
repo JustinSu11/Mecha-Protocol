@@ -16,6 +16,9 @@ assert(UiText.clock(59.2) == "1:00", "A started second counts, like the match ti
 assert(UiText.clock(3599) == "59:59")
 assert(UiText.clock(7265) == "2:01:05")
 assert(UiText.clock(-3) == "0:00")
+assert(UiText.days(3 * 86400 + 4 * 3600 + 59) == "3d 4h", "Long waits count days and hours")
+assert(UiText.days(86400) == "1d 0h")
+assert(UiText.days(7265) == "2:01:05", "The last day counts down like a clock")
 
 -- A player name or build name must never be read as a tag.
 assert(UiText.escape("<b>Tom & 'Jerry'</b>") == "&lt;b&gt;Tom &amp; &apos;Jerry&apos;&lt;/b&gt;")

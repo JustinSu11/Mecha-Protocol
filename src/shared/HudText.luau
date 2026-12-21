@@ -81,9 +81,11 @@ export type Results = {
 	levelText: string,
 }
 
+-- Seconds as minutes and seconds, such as 2:05.
 local function clock(seconds: number): string
 	return string.format("%d:%02d", seconds // 60, seconds % 60)
 end
+HudText.clock = clock
 
 -- Adds text as lines. Text with line breaks in it becomes one line each.
 local function add(lines: { Line }, text: string, tone: Tone?)

@@ -7,6 +7,8 @@ local Tipping = {}
 -- How hard a mech pulls itself back upright, and how quickly that settles. It rocks back in about two seconds.
 local SPRING = 9
 local DAMPING = 3.6
+-- The longest step it takes at once, in seconds.
+local LONGEST = 1 / 240
 -- How fast a hit that takes this mech's whole health would start it leaning, in radians per second, at full balance.
 Tipping.KICK = 10
 -- A mech that leans further than this falls over.
@@ -93,10 +95,16 @@ function Tipping.step(state: State, seconds: number, right: boolean)
 		end
 		return
 	end
-	state.speed += (-SPRING * state.lean - DAMPING * state.speed) * seconds
-	state.lean += state.speed * seconds
-	if state.lean.Magnitude > Tipping.FALL then
-		state.lying, state.speed = 0, Vector3.zero
+	-- In small steps, so the same hit tips a mech over on a slow device and on a fast one.
+	local steps = math.max(1, math.ceil(seconds / LONGEST))
+	local small = seconds / steps
+	for _ = 1, steps do
+		state.speed += (-SPRING * state.lean - DAMPING * state.speed) * small
+		state.lean += state.speed * small
+		if state.lean.Magnitude > Tipping.FALL then
+			state.lying, state.speed = 0, Vector3.zero
+			return
+		end
 	end
 end
 

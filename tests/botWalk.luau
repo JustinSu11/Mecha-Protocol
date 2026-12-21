@@ -21,6 +21,7 @@ end
 local facing
 local MechDrive = {
 	forget = function() end,
+	getUp = function() end,
 	step = function(mech, direction, seconds, _boosting, toward)
 		assert(direction.Magnitude < 1.01, "Faster than the mech can go")
 		facing = toward

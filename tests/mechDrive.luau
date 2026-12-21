@@ -279,4 +279,105 @@ for _ = 1, 30 do
 end
 assert(MechDrive.tipWait(walker) == nil and fallFace(walker).UpVector.Y > 0.999, "Legs don't lean in a turn")
 
-print("ok: skating, jumps, hovering on legs and pads, landing and boosting")
+-- A bot decides for itself to get up. This runs the real decisions of Bots and BotBrain with the real movement: it walks
+-- toward an enemy, a hit knocks it over, and once the 3 second wait is over it rights itself and walks on.
+local clock, tickBots = 0, nil
+local function none() end
+local function never(): boolean
+	return false
+end
+local Bots = luau.load(fs.readFile("src/server/Bots.luau"), {
+	environment = {
+		game = {
+			GetService = function(_, name: string)
+				return if name == "RunService"
+					then {
+						PreSimulation = {
+							Connect = function(_, each)
+								tickBots = each
+							end,
+						},
+					}
+					else {
+						Shared = {
+							Aim = require("../src/shared/Aim"),
+							MechDrive = MechDrive,
+							Parts = { list = {} },
+							WeaponPick = {},
+						},
+					}
+			end,
+		},
+		script = {
+			Parent = {
+				BotBrain = require("../src/server/BotBrain"),
+				Remotes = { Fire = {} },
+				MechHealth = {
+					hitSince = never,
+					condition = function()
+						return 1
+					end,
+				},
+				Scavenging = {
+					nearest = none,
+					held = function()
+						return 0
+					end,
+				},
+				Weapons = { release = none },
+			},
+		},
+		require = function(module)
+			return module
+		end,
+		os = {
+			clock = function()
+				return clock
+			end,
+		},
+		workspace = { Raycast = none },
+		RaycastParams = environment.RaycastParams,
+		Enum = environment.Enum,
+		Random = {
+			new = function()
+				return {
+					NextNumber = function()
+						return 0
+					end,
+				}
+			end,
+		},
+		Vector3 = Vector3,
+	},
+})()
+local function noParts()
+	return {}
+end
+local bot: any, botRoot, botMove = mechWith(0, 0)
+local function watch(seconds: number)
+	for _ = 1, math.round(seconds / FRAME) do
+		clock += FRAME
+		tickBots(FRAME)
+		botRoot.Position += botMove.VectorVelocity * Vector3.new(1, 0, 1) * FRAME
+		botRoot.CFrame = CFrame.new(botRoot.Position)
+	end
+end
+local enemy: any, enemyRoot = mechWith(0, 0)
+enemyRoot.Position += Vector3.new(0, 0, -1000)
+botRoot.SetNetworkOwner = none
+bot.GetChildren, enemy.GetChildren = noParts, noParts
+bot.Destroying = { Once = none }
+Bots.add(bot, { miss = 0, reaction = 0, repairsBelow = 0 }, function()
+	return { bot, enemy }
+end)
+watch(1)
+assert(math.abs(botMove.VectorVelocity.Z + 60) < 1e-3, "The bot walks toward the enemy")
+MechDrive.tip(bot, Vector3.xAxis, 0.65)
+watch(2.5)
+assert(MechDrive.tipWait(bot) ~= nil, "The hit knocks the bot over, and it can't get up before a player could")
+assert(botMove.VectorVelocity == Vector3.zero, "It can't walk while it lies there")
+watch(4)
+assert(MechDrive.tipWait(bot) == nil, "A bot gets up by itself once the wait is over")
+assert(math.abs(botMove.VectorVelocity.Z + 60) < 1e-3, "It walks on toward the enemy, not backward as if it were stuck")
+
+print("ok: bots that get up, skating, jumps, hovering on legs and pads, landing and boosting")

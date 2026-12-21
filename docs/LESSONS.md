@@ -298,3 +298,30 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-21
 - **Check:** by eye: the cost of the best item in [Crate prices in Robux](DESIGN.md#crate-prices-in-robux) against the references there
 - **Repeats:** 0
+
+### L32. Extra words never replace the player's name
+
+- **Meant:** Players want to be known by their own name. A clone number, title or clan tag is a nice extra next to it, never a stand-in for it.
+- **Sure:** yes
+- **Do:** Wherever a player is shown, their name comes first and is the biggest text. Flavor goes on a smaller line.
+- **From:** Justin, 2026-12-21
+- **Check:** `tests/pilotTagText.luau`
+- **Repeats:** 0
+
+### L33. A screen is never near-black
+
+- **Meant:** The shop and the garage looked too dark. Grimdark is for the world and the models. Screens follow the brightness of Robocraft's and the top Roblox games' shops.
+- **Sure:** yes
+- **Do:** Take panel colors from `ShopUi.colors`, and compare the average brightness of a new frame with the reference pictures before showing it.
+- **From:** Justin, 2026-12-21
+- **Check:** by eye: the frame next to its references
+- **Repeats:** 0
+
+### L34. A reward moment is a real scene that fits its rarity
+
+- **Meant:** Getting something should feel big in proportion to how rare it is, and it happens in the world, with depth and light. A picture that slides over the screen feels cheap, confetti feels childish, and covering the game up is wrong. Buy buttons should make the thing itself look worth having.
+- **Sure:** yes
+- **Do:** Build the moment from 3D pieces that light up the hangar, and make it stronger with the grade. Look at how top games do the same moment first. Put a big picture of the item on its buy button.
+- **From:** Justin, 2026-12-21
+- **Check:** by eye: Danny's agent watches a low and a high grade open in Studio
+- **Repeats:** 0

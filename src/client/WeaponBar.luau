@@ -1,14 +1,15 @@
 --!strict
--- Weapon switching, as in Robocraft: one tile for each kind of weapon the mech carries, from the Fight frames of the
--- game screens design. The picked kind is gold and fires; the others stay dark. Keys 1 to 9 pick a kind, the D-pad goes
--- left and right, and a tap or click on a tile picks it. Shown only while the mech is armed and carries two kinds or
--- more, since one kind leaves nothing to pick.
+-- Weapon switching, as in Robocraft: one round picture for each kind of weapon the mech carries, from the Fight frames
+-- in docs/screens/robocraft. The picked kind has an orange ring and fires; the others have a white one. Keys 1 to 9
+-- pick a kind, the D-pad goes left and right, and a tap or click on a picture picks it. Shown only while the mech is
+-- armed and carries two kinds or more, since one kind leaves nothing to pick.
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local WeaponPick = require(Shared:WaitForChild("WeaponPick"))
+local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local WeaponBar = {}
@@ -24,16 +25,24 @@ local KEYS = {
 	Enum.KeyCode.Eight,
 	Enum.KeyCode.Nine,
 }
--- In pixels, as in the design: a tile on a PC and on a phone held sideways, the gap between tiles, how far the picked
--- one rises, and how far the row sits from the edge.
-local PC_TILE, PHONE_TILE = Vector2.new(118, 56), Vector2.new(74, 40)
-local PC_GAP, PHONE_GAP = 12, 8
-local LIFT = 6
-local PC_BOTTOM, PHONE_TOP, PHONE_RIGHT = 22, 78, 10
+-- In pixels, as in the design: the circle on a PC and on a phone held sideways, how wide a kind is with its name, the
+-- room below the circle for the name, the ring, the plate with the key, and how far the row sits from the edge.
+local PC_CIRCLE, PHONE_CIRCLE = 56, 42
+local PC_WIDTH, PHONE_WIDTH = 104, 78
+local PC_NAME, PHONE_NAME = 28, 18
+local RING, PICKED_RING, KEY_HEIGHT = 2, 3, 20
+local PC_BOTTOM, PHONE_TOP, PHONE_RIGHT = 14, 62, 10
 -- Below this screen height the phone layout is used.
 local PHONE_HEIGHT = 500
 
-type Tile = { button: TextButton, count: TextLabel, badge: TextLabel }
+type Tile = {
+	button: TextButton,
+	circle: Frame,
+	ring: UIStroke,
+	view: ViewportFrame,
+	name: TextLabel,
+	badge: TextLabel,
+}
 
 function WeaponBar.start()
 	local player = Players.LocalPlayer
@@ -65,24 +74,36 @@ function WeaponBar.start()
 	end
 
 	local function tile(at: number): Tile
-		local button = Ui.button(row, "", at)
-		button.TextSize = 16
-		local count = Ui.label(button, "", 13, Ui.fonts.number)
-		count.AnchorPoint = Vector2.new(0.5, 1)
-		count.Position = UDim2.new(0.5, 0, 1, -4)
-		count.Size = UDim2.new(1, 0, 0, 14)
-		local badge = Ui.label(button, tostring(at), 13, Ui.fonts.title)
-		badge.Position = UDim2.fromOffset(-10, -10)
-		badge.Size = UDim2.fromOffset(24, 24)
-		badge.BackgroundTransparency = 0
-		badge.BackgroundColor3 = Ui.colors.bone
-		badge.TextColor3 = Color3.fromHex("#13235e")
-		Ui.corner(badge, 8)
-		Ui.stroke(badge)
+		-- The button covers the picture and the name, so a thumb has more to hit.
+		local button = Instance.new("TextButton")
+		button.BackgroundTransparency = 1
+		button.Text = ""
+		button.Parent = row
+		local circle = Instance.new("Frame")
+		circle.AnchorPoint = Vector2.new(0.5, 0)
+		circle.Position = UDim2.new(0.5, 0, 0, PICKED_RING)
+		circle.BackgroundTransparency = 0.4
+		Ui.corner(circle, 999)
+		circle.Parent = button
+		local ring = Ui.stroke(circle, Ui.colors.bone, RING)
+		local view = Ui.view(circle)
+		view.AnchorPoint = Vector2.new(0.5, 0.5)
+		view.Position = UDim2.fromScale(0.5, 0.5)
+		view.Size = UDim2.fromScale(0.8, 0.8)
+		local name = Ui.label(button, "", 13, Ui.fonts.title)
+		name.AnchorPoint = Vector2.new(0, 1)
+		name.Position = UDim2.fromScale(0, 1)
+		name.Size = UDim2.new(1, 0, 0, 16)
+		name.TextXAlignment = Enum.TextXAlignment.Center
+		name.TextWrapped = false
+		Ui.outline(name)
+		local badge = Ui.key(circle, tostring(at), KEY_HEIGHT)
+		badge.AnchorPoint = Vector2.new(0.5, 0.5)
+		badge.Position = UDim2.fromScale(0.5, 1)
 		button.Activated:Connect(function()
 			pick(kinds[at])
 		end)
-		return { button = button, count = count, badge = badge }
+		return { button = button, circle = circle, ring = ring, view = view, name = name, badge = badge }
 	end
 
 	local function bind(on: boolean)
@@ -135,13 +156,12 @@ function WeaponBar.start()
 		end
 		local firing = WeaponPick.firing(kinds, wanted or mech:GetAttribute("Weapon"))
 		local small = gui.AbsoluteSize.Y < PHONE_HEIGHT
-		local size = if small then PHONE_TILE else PC_TILE
-		local gap = if small then PHONE_GAP else PC_GAP
-		local width = #kinds * size.X + (#kinds - 1) * gap
-		row.Size = UDim2.fromOffset(width, size.Y + LIFT)
+		local circle, wide = if small then PHONE_CIRCLE else PC_CIRCLE, if small then PHONE_WIDTH else PC_WIDTH
+		local tall = PICKED_RING + circle + (if small then PHONE_NAME else PC_NAME)
+		row.Size = UDim2.fromOffset(#kinds * wide, tall)
 		if small then
 			row.AnchorPoint = Vector2.new(1, 0)
-			row.Position = UDim2.new(1, -PHONE_RIGHT, 0, PHONE_TOP - LIFT)
+			row.Position = UDim2.new(1, -PHONE_RIGHT, 0, PHONE_TOP)
 		else
 			row.AnchorPoint = Vector2.new(0.5, 1)
 			row.Position = UDim2.new(0.5, 0, 1, -PC_BOTTOM)
@@ -149,29 +169,27 @@ function WeaponBar.start()
 		for at, kind in kinds do
 			local made = tiles[at] or tile(at)
 			tiles[at] = made
-			local count = 0
+			local count, shownPart = 0, ""
 			for _, id in ids do
 				if WeaponPick.kindOf(id) == kind then
 					count += 1
+					-- The first by name, so the picture stays the same from one frame to the next.
+					shownPart = if shownPart == "" or id < shownPart then id else shownPart
 				end
 			end
 			local picked = kind == firing
 			made.button.Visible = true
-			made.button.Size = UDim2.fromOffset(size.X, size.Y)
-			made.button.Position = UDim2.fromOffset((at - 1) * (size.X + gap), if picked then 0 else LIFT)
-			made.button.TextSize = if small then 11 else 16
-			made.button.Text = WeaponPick.label(kind) .. "\n "
-			made.count.Text = `×{count}`
-			made.count.TextSize = if small then 9 else 13
+			made.button.Size = UDim2.fromOffset(wide, tall)
+			made.button.Position = UDim2.fromOffset((at - 1) * wide, 0)
+			made.circle.Size = UDim2.fromOffset(circle, circle)
+			made.circle.BackgroundColor3 = if picked then Ui.colors.picked else Ui.colors.steel
+			PartPreview.part(made.view, shownPart)
+			made.ring.Color = if picked then Ui.colors.rust else Ui.colors.bone
+			made.ring.Thickness = if picked then PICKED_RING else RING
+			made.name.Text = `{string.upper(WeaponPick.label(kind))} ×{count}`
+			made.name.TextSize = if small then 11 else 13
+			made.name.TextColor3 = if picked then Ui.colors.rust else Ui.colors.bone
 			made.badge.Visible = not small and at <= #KEYS
-			if picked then
-				Ui.tint(made.button, "Main")
-			else
-				Ui.flat(made.button)
-				made.button.BackgroundColor3 = Ui.colors.well
-				made.button.TextColor3 = Ui.colors.bone
-			end
-			made.count.TextColor3 = made.button.TextColor3
 		end
 		for at = #kinds + 1, #tiles do
 			tiles[at].button.Visible = false

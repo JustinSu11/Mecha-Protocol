@@ -8,6 +8,7 @@ local Products = require(ReplicatedStorage.Shared.Products)
 local Funnels = require(script.Parent.Funnels)
 local ClanHall = require(script.Parent.ClanHall)
 local Gifts = require(script.Parent.Gifts)
+local LimitedShop = require(script.Parent.LimitedShop)
 local PlayerData = require(script.Parent.PlayerData)
 local RandomItemPolicy = require(script.Parent.RandomItemPolicy)
 local ServerBoosts = require(script.Parent.ServerBoosts)
@@ -42,6 +43,11 @@ local function process(receipt: Receipt): Enum.ProductPurchaseDecision
 		return later
 	end
 	local id, productId = receipt.PurchaseId, receipt.ProductId
+	-- The copy is counted before it is handed out. Counting it again gives the same number.
+	local number = if product.limited then LimitedShop.sell(receipt.PlayerId, product.id) else nil
+	if product.limited and not number then
+		return later
+	end
 	local receiver = if product.gift then PlayerData.receiverOf(player, productId) else nil
 	-- Roblox can send a purchase again, and only the first time is tracked.
 	local isNew = not PlayerData.hasPurchase(player, id)
@@ -58,7 +64,7 @@ local function process(receipt: Receipt): Enum.ProductPurchaseDecision
 		PlayerData.noteGift(player, id, productId)
 	else
 		-- A gift whose receiver isn't known stays with the buyer, so it is never lost.
-		PlayerData.addPurchase(player, id, product, not RandomItemPolicy.wait(player))
+		PlayerData.addPurchase(player, id, product, not RandomItemPolicy.wait(player), number)
 		-- A boost is for the server the buyer is on now. Only the first time counts, so it never runs twice here.
 		if isNew and product.kind == "ServerBoost" then
 			ServerBoosts.add(player, product.id)

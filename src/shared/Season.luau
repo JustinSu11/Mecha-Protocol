@@ -74,6 +74,12 @@ function Season.on(day: number): number?
 	return if start and day >= start then (day - start) // Season.DAYS + 1 else nil
 end
 
+-- How many seconds the season that runs at `now` has left. `now` is in seconds, as given by os.time.
+function Season.secondsLeft(now: number): number?
+	local start, number = Season.START, Season.on(now // 86400)
+	return if start and number then (start + number * Season.DAYS) * 86400 - now else nil
+end
+
 function Season.freeReward(level: number): Reward
 	return freeParts[level] or { scrap = FREE_SCRAP, extra = freeTitles[level] }
 end

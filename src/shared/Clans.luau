@@ -11,8 +11,13 @@ Clans.TAG_LENGTH = { min = 2, max = 4 }
 Clans.NAME_LENGTH = { min = 3, max = 20 }
 -- Seconds an invite stays open.
 Clans.INVITE_SECONDS = 120
+-- Seconds the server wants between two requests of a player, and between two of the same kind.
+Clans.REQUEST_GAP = 0.5
+Clans.REQUEST_WAIT = { found = 5, invite = 2, board = 5 } :: { [string]: number }
 
 export type Role = "Leader" | "Officer" | "Member"
+-- What a pilot can do to another pilot in their clan.
+export type Action = "officer" | "member" | "handover" | "kick"
 
 export type Clan = {
 	id: string,
@@ -21,7 +26,30 @@ export type Clan = {
 	-- os.time when it was started.
 	founded: number,
 	roles: { [string]: Role },
+	-- What each pilot scored for the clan in one week. Someone who leaves keeps their points here, because the clan
+	-- keeps them on the weekly board.
+	scores: { week: number, points: { [string]: number } }?,
 }
+
+-- What the clan window shows of one pilot. `online` is whether they are in the asking player's server, and `score` is
+-- what they scored for the clan this week.
+export type Pilot = { user: number, name: string, role: Role, online: boolean, score: number }
+-- One row of the weekly clan board. `leader` is a user ID, for the picture of the top clans.
+export type BoardRow = {
+	rank: number,
+	id: string,
+	name: string,
+	tag: string,
+	score: number,
+	size: number,
+	leader: number?,
+}
+export type Invite = { clan: string, name: string, tag: string, from: string, size: number, expires: number }
+-- The server's answer to "info". Without a clan, `pilots` is empty.
+export type Info = { clan: Clan?, pilots: { Pilot }, score: number, invites: { Invite } }
+
+Clans.NAME_RULE = `Names are {Clans.NAME_LENGTH.min} to {Clans.NAME_LENGTH.max} letters, digits and spaces`
+Clans.TAG_RULE = `Tags are {Clans.TAG_LENGTH.min} to {Clans.TAG_LENGTH.max} letters or digits`
 
 -- The tag in capitals, or nothing if it isn't 2 to 4 letters and digits.
 function Clans.cleanTag(raw: string): string?
@@ -156,6 +184,47 @@ function Clans.handOver(clan: Clan, by: number, user: number): string?
 	local officers = countOf(clan, "Officer")
 	clan.roles[tostring(by)] = if officers < Clans.MAX_OFFICERS then "Officer" else "Member"
 	return nil
+end
+
+-- Adds a fight's score by a pilot. A new week starts from nothing. Returns a problem, or nothing if it counted.
+function Clans.addScore(clan: Clan, user: number, score: number, week: number): string?
+	if not Clans.roleOf(clan, user) then
+		return "Not in this clan"
+	end
+	local before = clan.scores
+	local scores = if before and before.week == week then before else { week = week, points = {} }
+	clan.scores = scores
+	local key = tostring(user)
+	scores.points[key] = (scores.points[key] or 0) + score
+	return nil
+end
+
+-- What one pilot scored for the clan in a week.
+function Clans.scoreOf(clan: Clan, user: number, week: number): number
+	local scores = clan.scores
+	return if scores and scores.week == week then scores.points[tostring(user)] or 0 else 0
+end
+
+-- What the whole clan scored in a week.
+function Clans.weekScore(clan: Clan, week: number): number
+	local total = 0
+	local scores = clan.scores
+	if scores and scores.week == week then
+		for _, points in scores.points do
+			total += points
+		end
+	end
+	return total
+end
+
+-- What a pilot with the role `mine` can do to one with the role `theirs`, in the order the buttons go.
+function Clans.actions(mine: Role?, theirs: Role): { Action }
+	if mine == "Leader" and theirs ~= "Leader" then
+		return { if theirs == "Officer" then "member" else "officer", "handover", "kick" }
+	elseif mine == "Officer" and theirs == "Member" then
+		return { "kick" }
+	end
+	return {}
 end
 
 -- Only the leader can close the clan for good.

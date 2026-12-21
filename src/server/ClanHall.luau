@@ -14,12 +14,6 @@ local Clans = require(ReplicatedStorage.Shared.Clans)
 
 local ClanHall = {}
 
--- What the clan window shows of one pilot.
-export type Pilot = { user: number, name: string, role: Clans.Role, online: boolean }
--- One row of the weekly clan board.
-export type BoardRow = { rank: number, id: string, name: string, tag: string, score: number, size: number }
-export type Invite = { clan: string, name: string, tag: string, from: string, expires: number }
-
 -- A pilot's own record. `credits` are purchases of a new clan not used yet, `spent` the latest used ones.
 type Record = { clan: string?, credits: { string }, spent: { string } }
 
@@ -31,10 +25,10 @@ local KEEP_SPENT = 20
 
 local stores: { clans: DataStore, tags: DataStore, pilots: DataStore }? = nil
 local cache: { [string]: { time: number, clan: Clans.Clan? } } = {}
-local boards: { [number]: { time: number, rows: { BoardRow } } } = {}
+local boards: { [number]: { time: number, rows: { Clans.BoardRow } } } = {}
 local names: { [number]: string } = {}
 -- Open invites, by the invited player.
-local invites: { [Player]: { [string]: Invite } } = {}
+local invites: { [Player]: { [string]: Clans.Invite } } = {}
 
 local inviteEvent = Instance.new("RemoteEvent")
 inviteEvent.Name = "ClanInvite"
@@ -202,15 +196,19 @@ end
 function ClanHall.found(player: Player, rawName: string, rawTag: string): string?
 	local name, tag = Clans.cleanName(rawName), Clans.cleanTag(rawTag)
 	if not name then
-		return `Names are {Clans.NAME_LENGTH.min} to {Clans.NAME_LENGTH.max} letters, digits and spaces`
+		return Clans.NAME_RULE
 	elseif not tag then
-		return `Tags are {Clans.TAG_LENGTH.min} to {Clans.TAG_LENGTH.max} letters or digits`
+		return Clans.TAG_RULE
 	elseif player:GetAttribute("ClanId") then
 		return "Leave your clan first"
 	elseif not filtered(name, player.UserId) then
 		return "That name can't be used"
 	elseif not filtered(tag, player.UserId) then
 		return "That tag can't be used"
+	end
+	-- Before the purchase, so nobody pays for a tag they can't have.
+	if reach().tags:GetAsync(tag) ~= nil then
+		return "That tag is taken"
 	end
 	-- Read here, because nothing inside UpdateAsync may wait for another store.
 	local current, before = clanOf(player.UserId)
@@ -289,11 +287,12 @@ function ClanHall.invite(player: Player, target: Player): string?
 	if problem then
 		return problem
 	end
-	local invite: Invite = {
+	local invite: Clans.Invite = {
 		clan = id,
 		name = clan.name,
 		tag = clan.tag,
 		from = player.DisplayName,
+		size = Clans.size(clan),
 		expires = os.time() + Clans.INVITE_SECONDS,
 	}
 	local open = invites[target] or {}
@@ -304,8 +303,8 @@ function ClanHall.invite(player: Player, target: Player): string?
 end
 
 -- The invites a player can still answer.
-function ClanHall.invitesOf(player: Player): { Invite }
-	local list: { Invite } = {}
+function ClanHall.invitesOf(player: Player): { Clans.Invite }
+	local list: { Clans.Invite } = {}
 	for _, invite in invites[player] or {} do
 		if invite.expires > os.time() then
 			table.insert(list, invite)
@@ -388,7 +387,7 @@ function ClanHall.leave(player: Player): string?
 end
 
 -- Kick, role change or hand-over by a player on someone in their clan.
-function ClanHall.manage(player: Player, action: "kick" | "officer" | "member" | "handover", user: number): string?
+function ClanHall.manage(player: Player, action: Clans.Action, user: number): string?
 	local id = clanIdOf(player)
 	if not id then
 		return "You're not in a clan"
@@ -442,50 +441,60 @@ function ClanHall.disband(player: Player): string?
 	return nil
 end
 
--- The player's clan and everyone in it, or nothing if they aren't in one.
-function ClanHall.roster(player: Player): (Clans.Clan?, { Pilot })
+-- The player's clan, everyone in it and the clan's score this week, or no clan if they aren't in one.
+function ClanHall.roster(player: Player): (Clans.Clan?, { Clans.Pilot }, number)
 	local id = clanIdOf(player)
 	local clan = if id then readClan(id) else nil
-	local pilots: { Pilot } = {}
+	local pilots: { Clans.Pilot } = {}
 	if not clan then
-		return nil, pilots
+		return nil, pilots, 0
 	end
+	local week = Archive.week(os.time())
 	for user, role in clan.roles do
 		local number = tonumber(user)
 		if number then
 			local online = Players:GetPlayerByUserId(number) ~= nil
-			table.insert(pilots, { user = number, name = nameOf(number), role = role, online = online })
+			local score = Clans.scoreOf(clan, number, week)
+			table.insert(pilots, { user = number, name = nameOf(number), role = role, online = online, score = score })
 		end
 	end
 	local order: { [string]: number } = { Leader = 1, Officer = 2, Member = 3 }
-	table.sort(pilots, function(a: Pilot, b: Pilot)
+	table.sort(pilots, function(a: Clans.Pilot, b: Clans.Pilot)
 		if a.role ~= b.role then
 			return order[a.role] < order[b.role]
+		elseif a.score ~= b.score then
+			return a.score > b.score
 		end
 		return a.name < b.name
 	end)
-	return clan, pilots
+	return clan, pilots, Clans.weekScore(clan, week)
 end
 
--- Adds a fight's score to the player's clan on this week's clan board.
+-- Adds a fight's score to the player's clan: on its record for the roster, and on this week's clan board.
 function ClanHall.addScore(player: Player, score: number)
 	local id = clanIdOf(player)
 	if not id or player.UserId <= 0 or score <= 0 then
 		return
 	end
-	local week = Archive.week(os.time())
-	DataStoreService:GetOrderedDataStore(`ClanBoard_{week}`):IncrementAsync(id, math.floor(score))
+	local week, points = Archive.week(os.time()), math.floor(score)
+	-- The record goes first: it knows whether the pilot was removed on another server.
+	local problem = updateClan(id, function(clan)
+		return Clans.addScore(clan, player.UserId, points, week)
+	end)
+	if not problem then
+		DataStoreService:GetOrderedDataStore(`ClanBoard_{week}`):IncrementAsync(id, points)
+	end
 end
 
 -- This week's top clans. Throws when the data store can't be reached.
-function ClanHall.board(): { BoardRow }
+function ClanHall.board(): { Clans.BoardRow }
 	local week = Archive.week(os.time())
 	local cached = boards[week]
 	if cached and os.clock() - cached.time < KEEP_FOR then
 		return cached.rows
 	end
 	local page = DataStoreService:GetOrderedDataStore(`ClanBoard_{week}`):GetSortedAsync(false, BOARD_SIZE)
-	local rows: { BoardRow } = {}
+	local rows: { Clans.BoardRow } = {}
 	for _, item in page:GetCurrentPage() do
 		local data = item :: { [string]: unknown }
 		local id, score = data.key, data.value
@@ -495,11 +504,15 @@ function ClanHall.board(): { BoardRow }
 		-- A closed clan leaves the board.
 		local ok, clan = pcall(readClan, id, false)
 		if ok and clan then
-			local size = Clans.size(clan)
-			table.insert(
-				rows,
-				{ rank = #rows + 1, id = id, name = clan.name, tag = clan.tag, score = score, size = size }
-			)
+			table.insert(rows, {
+				rank = #rows + 1,
+				id = id,
+				name = clan.name,
+				tag = clan.tag,
+				score = score,
+				size = Clans.size(clan),
+				leader = Clans.leader(clan),
+			})
 		end
 	end
 	boards[week] = { time = os.clock(), rows = rows }

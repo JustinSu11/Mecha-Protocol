@@ -103,11 +103,13 @@ TrackingPlan.screens = {
 	"Crates",
 	"Black Market",
 	"Featured",
+	"Season",
 	"Inventory",
 	"Achievements",
 	"Daily",
 	"Travel",
 	"Invite",
+	"Clan",
 	"Builder",
 	"Tablet",
 }

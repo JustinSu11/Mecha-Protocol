@@ -13,6 +13,7 @@ local UiText = require(Shared:WaitForChild("UiText"))
 local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
+local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
@@ -24,25 +25,6 @@ local ORDER = { "Rustbox", "Lockbox", "Warden", "Doomsday", "Contraband", "Kingp
 local SMALL_ROW = 32
 -- The most ways to buy one Robux crate, such as 1, 5 or 10 at once.
 local MOST_OFFERS = 3
--- How fast the picked crate turns, in radians a second.
-local TURN_SPEED = 0.6
-
--- One line for each kind of part, the best grade first.
-local function countParts(parts: { string }): ({ string }, { [string]: number })
-	local counts: { [string]: number } = {}
-	local kinds: { string } = {}
-	for _, id in parts do
-		if not counts[id] then
-			table.insert(kinds, id)
-		end
-		counts[id] = (counts[id] or 0) + 1
-	end
-	table.sort(kinds, function(a: string, b: string)
-		local gradeA, gradeB = Parts.list[a].grade, Parts.list[b].grade
-		return if gradeA == gradeB then a < b else gradeA > gradeB
-	end)
-	return kinds, counts
-end
 
 -- Whole numbers stay short, and small chances keep every digit.
 local function percent(value: number): string
@@ -80,48 +62,18 @@ function CrateScreen.start()
 		return not Crates.list[id].paid or count(id) > 0 or #Products.offers("Crate", id) > 0
 	end
 	local info = Ui.card(panel, 1)
-	local lootTitle = Ui.section(panel, "You got", 2)
-	local lootGrid = Ui.cards(panel, 3)
-	-- The picked crate's page: the crate big in the column at the left, and the rest in the list.
-	local stage = Ui.panel(menu.side)
-	stage.Position = UDim2.fromOffset(14, 12)
-	stage.Size = UDim2.new(1, -14, 1, -26)
-	stage.ClipsDescendants = true
-	local view = Ui.view(stage)
-	view.Size = UDim2.fromScale(1, 1)
+	-- The picked crate's page: the crate standing in the hangar at the left, and the rest in the panel at the right.
+	local stand = Ui.stand(menu.side)
 	local kindTitle = Ui.section(panel, "Kind of part you want", 6)
 	local kindGrid = Ui.grid(panel, #Crates.CHOICES, #Crates.CHOICES, 7)
 	local openButton = Ui.button(panel, "", 8)
 	openButton.Size = UDim2.new(1, 0, 0, 60)
 	openButton.TextSize = 24
-	Ui.tint(openButton, "Hot")
+	-- The crate is already theirs, so opening it costs nothing.
+	Ui.tint(openButton, "Main")
 	local openManyButton = Ui.button(panel, "", 9)
 	local crateTitle = Ui.section(panel, "Crates", 310)
 	local crateGrid = Ui.cards(panel, 311, true)
-
-	-- What the last crates held, one card for each kind of part, right under the message. They stay until the next
-	-- opening.
-	local lootCards: { Ui.Item } = {}
-	local function showLoot(parts: { string })
-		for _, card in lootCards do
-			card.button:Destroy()
-		end
-		table.clear(lootCards)
-		local kinds, counts = countParts(parts)
-		for order, id in kinds do
-			local part = Parts.list[id]
-			local card = Ui.item(lootGrid, order)
-			card.button.AutoButtonColor = false
-			Ui.grade(card, part.grade)
-			card.name.Text = part.name
-			card.detail.Text = if part.kind == "Cpu" then "CPU" else part.kind
-			card.tag.Visible = true
-			card.tag.Text = `x{counts[id]}`
-			card.tag.BackgroundColor3 = Ui.colors.rust
-			PartPreview.part(card.view, id)
-			table.insert(lootCards, card)
-		end
-	end
 
 	-- The last thing on a crate's page, so players scroll past every chance before they can buy.
 	local buyButton = Ui.button(panel, "", 1000)
@@ -141,16 +93,12 @@ function CrateScreen.start()
 		tag.AnchorPoint = Vector2.new(1, 0.5)
 		tag.Position = UDim2.new(1, -10, 0.5, 0)
 		tag.AutomaticSize = Enum.AutomaticSize.X
-		tag.Size = UDim2.fromOffset(0, 26)
+		tag.Size = UDim2.fromOffset(0, 24)
 		tag.BackgroundTransparency = 0
-		tag.BackgroundColor3 = Ui.colors.hazard
-		tag.TextColor3 = Ui.colors.ink
+		tag.BackgroundColor3 = Ui.colors.bad
 		tag.TextWrapped = false
-		tag.Rotation = 4
 		tag.Visible = false
 		Ui.pad(tag, 8, 0)
-		Ui.corner(tag, 9)
-		Ui.stroke(tag, nil, 2)
 		bestValue[at] = tag
 	end
 	-- How many of the crate on the screen the player had a moment ago, to notice when a purchase arrives.
@@ -230,7 +178,7 @@ function CrateScreen.start()
 			Ui.grade(card, Crates.usualGrade(crate), not hasPage(crateId))
 			card.name.Text = crate.name
 			card.button.AutoButtonColor = hasPage(crateId)
-			card.detail.Text = "Usually"
+			card.detail.Text = `Usually {Grades.names[Crates.usualGrade(crate)]}`
 			card.tag.Visible = have > 0
 			card.tag.Text = `x{have}`
 			card.tag.BackgroundColor3 = Ui.colors.rust
@@ -253,8 +201,6 @@ function CrateScreen.start()
 			else "Crates: none to open yet. Earn them with daily match rewards."
 		HangarMenu.markNew("Crates", total > 0)
 		crateGrid.Visible = isHome
-		lootTitle.Visible = isHome and #lootCards > 0
-		lootGrid.Visible = isHome and #lootCards > 0
 		for name, item in choices do
 			Ui.tint(item, if name == choice then "Picked" else "Plain")
 		end
@@ -270,9 +216,8 @@ function CrateScreen.start()
 			local crate = Crates.list[id]
 			local have = count(id)
 			local hex = Ui.gradeColor(Crates.usualGrade(crate)):ToHex()
-			PartPreview.crate(view, id)
-			stage.BackgroundColor3 = Ui.gradeColor(Crates.usualGrade(crate))
-			stage.BackgroundTransparency = if Ui.tier(Crates.usualGrade(crate)) == 0 then 0.75 else 0.35
+			PartPreview.crate(stand.view, id)
+			stand.paint(Ui.gradeColor(Crates.usualGrade(crate)))
 			openButton.Visible = have > 0
 			openButton.Text = string.upper(`Open 1 for a {choice} part`)
 			openManyButton.Visible = have > 1
@@ -341,7 +286,7 @@ function CrateScreen.start()
 			refresh()
 		end)
 	end
-	local function openCrates(many: boolean)
+	local function openCrates(many: boolean): ()
 		local id = viewing
 		if busy or not id then
 			return
@@ -354,10 +299,22 @@ function CrateScreen.start()
 			menu.hide()
 			CrateScene.play(id, Crates.best(parts))
 			menu.show()
-			message = "You got:"
-			viewing = nil
-			showLoot(parts)
+			message = "Pick a crate to see what is inside."
+			-- The page stays if there is another one to open.
+			if count(id) == 0 then
+				viewing = nil
+			end
 			panel.CanvasPosition = Vector2.zero
+			local name = Crates.list[id].name
+			RevealScreen.show(
+				parts,
+				name,
+				if viewing
+					then function()
+						openCrates(many)
+					end
+					else nil
+			)
 		else
 			message = "That didn't open. Try again."
 			viewing = nil
@@ -400,7 +357,6 @@ function CrateScreen.start()
 		local name = Crates.list[id].name
 		message = if sent and bought == true then `You bought a {name}.` else `You can't buy a {name} right now.`
 		viewing = nil
-		showLoot({})
 		panel.CanvasPosition = Vector2.zero
 		refresh()
 	end)
@@ -431,12 +387,9 @@ function CrateScreen.start()
 		end
 		refresh()
 	end)
-	-- The picked crate turns slowly so every side can be seen.
-	local turn = PartPreview.TURN
 	RunService.PreRender:Connect(function(step)
 		if viewing and menu.isShown() then
-			turn += step * TURN_SPEED
-			PartPreview.aim(view, turn)
+			stand.turn(step)
 		end
 	end)
 	while true do

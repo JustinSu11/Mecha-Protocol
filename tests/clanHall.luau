@@ -74,6 +74,15 @@ local services = {
 		GetDataStore = function(_, name: string)
 			return store(name)
 		end,
+		GetOrderedDataStore = function(_, name: string)
+			return {
+				IncrementAsync = function(_, key: string, by: number)
+					local board = stores[name] or {}
+					stores[name] = board
+					board[key] = (board[key] or 0) + by
+				end,
+			}
+		end,
 	},
 	HttpService = {
 		GenerateGUID = function()
@@ -92,7 +101,11 @@ local services = {
 			return players[user]
 		end,
 	},
-	ReplicatedStorage = { Shared = { Clans = Clans, Archive = {} } },
+	ReplicatedStorage = { Shared = { Clans = Clans, Archive = {
+		week = function()
+			return 7
+		end,
+	} } },
 	TextService = {
 		FilterStringAsync = function(_, text: string)
 			return {
@@ -138,6 +151,8 @@ local second = join(2)
 ClanHall.credit(2, "b")
 rivals.ClanTags = "someone else"
 assert(ClanHall.found(second, "Grim Reapers", "GRIM") == "That tag is taken", "Two clans got the same tag")
+local poor = join(5)
+assert(ClanHall.found(poor, "Late Comers", "GRIM") == "That tag is taken", "A pilot was asked to pay for a taken tag")
 assert(stores.ClanTags.GRIM == "someone else", "The other clan lost its tag")
 assert(ClanHall.found(second, "Bolt Brigade", "BOLT") == nil, "The purchase was lost with the taken tag")
 
@@ -157,5 +172,23 @@ assert(stores.Clans[id].roles["1"] == nil, "The second clan lists a pilot of ano
 local member = join(4)
 assert(ClanHall.invite(second, member) == nil and ClanHall.answer(member, id, true) == nil, "Joining failed")
 assert(member:GetAttribute("ClanTag") == "BOLT", "The new member has no tag")
+
+-- A fight counts for the pilot in the roster and for the clan on the board, and both agree.
+ClanHall.addScore(second, 120)
+ClanHall.addScore(member, 80)
+ClanHall.addScore(member, 40)
+local _, pilots, total = ClanHall.roster(second)
+local scores: { [number]: number } = {}
+for _, pilot in pilots do
+	scores[pilot.user] = pilot.score
+end
+assert(scores[2] == 120 and scores[4] == 120, "The roster has the wrong scores")
+assert(pilots[1].role == "Leader", "The leader isn't on top of the roster")
+assert(total == 240 and stores.ClanBoard_7[id] == 240, "The board and the roster disagree")
+
+-- A pilot removed on another server no longer scores for the clan, even before this server hears about it.
+stores.Clans[id].roles["4"] = nil
+ClanHall.addScore(member, 1000)
+assert(stores.ClanBoard_7[id] == 240, "A removed pilot scored for the clan")
 
 print("clanHall: ok")

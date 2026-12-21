@@ -1,0 +1,307 @@
+--!strict
+-- The show around a crate that opens: a lit pad, a beam, lightning, sparks and scrap that bounce, and embers. All of it
+-- stands in the real hangar, so the hangar takes its light. `Shared.Celebration` has the timing and the strengths.
+local GuiService = game:GetService("GuiService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Celebration = require(Shared:WaitForChild("Celebration"))
+local Bursts = require(script.Parent:WaitForChild("Bursts"))
+
+local CrateBurst = {}
+
+-- The pad, in studs. The crate stands on it.
+CrateBurst.PAD_HIGH = 1
+local PAD_WIDE, RIM = 21, 0.3
+-- Sparks and scrap: what pulls them down, and how much speed each bounce leaves them, up and along.
+local PULL, SPARK_KEEPS, SCRAP_KEEPS, SLIDES = 36, 0.42, 0.35, 0.58
+-- A bolt has this many pieces and jumps to a new path this often, in seconds.
+local BOLT_PIECES, BOLT_EVERY = 9, 0.1
+-- Phones and players who want less motion get this share of the sparks, scrap and lightning.
+local LIGHT_SHARE = 0.4
+local SMOKE_PICTURE = "rbxasset://textures/particles/smoke_main.dds"
+local SPARK_PICTURE = "rbxasset://textures/particles/sparkles_main.dds"
+local SCRAP = { Color3.fromHex("59616c"), Color3.fromHex("2d333b"), Color3.fromHex("8a6a34") }
+-- Roblox's own landing sound plays until `ReplicatedStorage.CrateLand` and `CrateBurst` exist. Slower is deeper.
+local STAND_IN = "rbxasset://sounds/action_jump_land.mp3"
+
+type Thrown = { part: Part, born: number, lasts: number, height: number, up: number, along: Vector3, spin: Vector3 }
+type Bolt = { pieces: { Part }, at: number }
+export type Burst = { update: (now: number) -> (), destroy: () -> () }
+
+-- `root` is the deck under the crate, with +Z toward the player. `mouth` is how high above it the crate opens.
+function CrateBurst.build(root: CFrame, mouth: number, grade: number, color: Color3): Burst
+	local look = Celebration.look(grade)
+	local strength = math.ceil(grade / 3)
+	local isStill = GuiService.ReducedMotionEnabled
+	local isLight = isStill or UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	local pale = color:Lerp(Color3.new(1, 1, 1), 0.5)
+	local random = Random.new()
+	local folder = Instance.new("Folder")
+	folder.Name = "CrateBurst"
+	folder.Parent = workspace
+
+	local function make(material: Enum.Material, tint: Color3): Part
+		local part = Instance.new("Part")
+		part.Anchored = true
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CanTouch = false
+		part.CastShadow = false
+		part.Material = material
+		part.Color = tint
+		part.Parent = folder
+		return part
+	end
+	local function spotAt(height: number): Attachment
+		local spot = Instance.new("Attachment")
+		spot.Name = "CrateBurst"
+		-- The terrain sits at the middle of the world, so this is also where it is in the world. It looks up.
+		spot.CFrame = CFrame.lookAlong(root.Position + Vector3.yAxis * height, Vector3.yAxis, Vector3.zAxis)
+		spot.Parent = workspace.Terrain
+		return spot
+	end
+	local function count(full: number): number
+		return if isLight then math.ceil(full * LIGHT_SHARE) else full
+	end
+
+	-- Three bars turned by 60 degrees make a hexagon. A lit strip runs along each of its edges.
+	local rim: { Part } = {}
+	local side = PAD_WIDE / math.sqrt(3)
+	for at = 0, 5 do
+		local turned = root * CFrame.Angles(0, at * math.pi / 3, 0)
+		if at < 3 then
+			local bar = make(Enum.Material.DiamondPlate, Color3.fromHex("39434f"))
+			bar.Size = Vector3.new(side, CrateBurst.PAD_HIGH, PAD_WIDE)
+			bar.CFrame = turned * CFrame.new(0, CrateBurst.PAD_HIGH / 2, 0)
+		end
+		local strip = make(Enum.Material.Neon, color)
+		strip.Size = Vector3.new(side, RIM, RIM)
+		strip.CFrame = turned * CFrame.new(0, CrateBurst.PAD_HIGH, PAD_WIDE / 2 - RIM / 2)
+		table.insert(rim, strip)
+	end
+
+	local top, beamTop = spotAt(mouth), spotAt(mouth)
+	local lamp = Instance.new("PointLight")
+	lamp.Color = color
+	lamp.Range = 60
+	lamp.Brightness = 0
+	lamp.Shadows = not isLight
+	lamp.Parent = top
+
+	-- A thin bright core inside two wider layers of moving light.
+	local beams: { Beam } = {}
+	if look.beam > 0 then
+		for layer, share in { 0.3, 1, 2.1 } do
+			local beam = Instance.new("Beam")
+			beam.Attachment0, beam.Attachment1 = top, beamTop
+			beam.FaceCamera = true
+			beam.Segments = 1
+			beam.LightEmission = 1
+			beam.LightInfluence = 0
+			beam.Color = ColorSequence.new(if layer == 1 then pale:Lerp(Color3.new(1, 1, 1), 0.6) else color)
+			beam.ZOffset = if layer == 1 then 0.5 else 0
+			beam.Width0 = look.beamWidth * share
+			beam.Width1 = look.beamWidth * share * 1.25
+			if layer > 1 then
+				beam.Texture = SMOKE_PICTURE
+				beam.TextureMode = Enum.TextureMode.Wrap
+				beam.TextureLength = look.beamWidth * share * 2
+				beam.TextureSpeed = if isStill then 0 else 2.4 / layer
+			end
+			beam.Enabled = false
+			beam.Parent = top
+			table.insert(beams, beam)
+		end
+	end
+
+	local embers: ParticleEmitter? = nil
+	if look.embers > 0 then
+		local emitter = Instance.new("ParticleEmitter")
+		emitter.Enabled = false
+		emitter.Texture = SPARK_PICTURE
+		emitter.Color = ColorSequence.new(pale)
+		emitter.LightEmission = 1
+		emitter.Size = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0),
+			NumberSequenceKeypoint.new(0.3, 0.7),
+			NumberSequenceKeypoint.new(1, 0),
+		})
+		emitter.Lifetime = NumberRange.new(1, 2.2)
+		emitter.Rate = count(look.embers)
+		emitter.Speed = NumberRange.new(3, 8)
+		emitter.SpreadAngle = Vector2.new(70, 70)
+		emitter.Acceleration = Vector3.yAxis * 3
+		emitter.EmissionDirection = Enum.NormalId.Front
+		emitter.Parent = top
+		embers = emitter
+	end
+
+	local thrown: { Thrown } = {}
+	local function throw(part: Part, speed: number, up: number, lasts: number, born: number)
+		part.Transparency = 1
+		local angle = random:NextNumber(0, 2 * math.pi)
+		table.insert(thrown, {
+			part = part,
+			born = born,
+			lasts = lasts,
+			height = mouth,
+			up = up,
+			along = Vector3.new(math.cos(angle), 0, math.sin(angle)) * speed,
+			spin = random:NextUnitVector() * random:NextNumber(3, 9),
+		})
+	end
+	local force = 0.7 + strength * 0.22
+	for at = 1, count(look.sparks) do
+		local spark = make(Enum.Material.Neon, if at % 3 == 0 then pale else color)
+		spark.Name = "Spark"
+		-- Most fly at once, and the rest spit out after.
+		local born = Celebration.BURST + (if at % 4 == 0 then random:NextNumber(0.1, 1.4) else 0)
+		local up = random:NextNumber(10, 32) * force
+		throw(spark, random:NextNumber(4, 24) * force, up, random:NextNumber(0.9, 1.9), born)
+	end
+	for at = 1, count(look.chunks) do
+		local chunk = make(Enum.Material.CorrodedMetal, SCRAP[at % #SCRAP + 1])
+		if at % 2 == 0 then
+			chunk.Shape = Enum.PartType.Wedge
+		end
+		chunk.Size = Vector3.new(random:NextNumber(0.4, 1.5), random:NextNumber(0.2, 0.7), random:NextNumber(0.4, 1.1))
+		throw(chunk, random:NextNumber(5, 13) * force, random:NextNumber(12, 22), math.huge, Celebration.BURST)
+	end
+
+	local bolts: { Bolt } = {}
+	for _ = 1, if isStill then 0 else count(look.bolts) do
+		local bolt: Bolt = { pieces = {}, at = -1 }
+		for at = 1, BOLT_PIECES * 2 do
+			-- A white core and a wider glow around it.
+			local isCore = at <= BOLT_PIECES
+			local piece = make(Enum.Material.Neon, if isCore then Color3.new(1, 1, 1) else color)
+			piece.Transparency = 1
+			table.insert(bolt.pieces, piece)
+		end
+		table.insert(bolts, bolt)
+	end
+	-- Runs from the open crate to somewhere on the deck or in the air.
+	local function strike(bolt: Bolt, reach: number)
+		local angle = random:NextNumber(0, 2 * math.pi)
+		local height = if random:NextNumber() < 0.55 then 0.2 else random:NextNumber(8, 22)
+		local from = root * Vector3.new(0, mouth, 0)
+		local to = root * Vector3.new(math.cos(angle) * reach, height, math.sin(angle) * reach * 0.7)
+		local last = from
+		for at = 1, BOLT_PIECES do
+			local share = at / BOLT_PIECES
+			local point = from:Lerp(to, share) + random:NextUnitVector() * 2.4 * math.sin(math.pi * share)
+			local long = (point - last).Magnitude
+			local pose = CFrame.lookAt((last + point) / 2, point)
+			for layer, width in { 0.14, 0.5 } do
+				local piece = bolt.pieces[at + (layer - 1) * BOLT_PIECES]
+				piece.Size = Vector3.new(width, width, long + width / 2)
+				piece.CFrame = pose
+			end
+			last = point
+		end
+	end
+
+	local function play(name: string, volume: number, speed: number)
+		local own = ReplicatedStorage:FindFirstChild(name)
+		local sound = if own and own:IsA("Sound") then own:Clone() else Instance.new("Sound")
+		if sound.SoundId == "" then
+			sound.SoundId = STAND_IN
+			sound.PlaybackSpeed = speed
+		end
+		sound.Volume = volume
+		sound.Parent = top
+		sound:Play()
+	end
+
+	local floor = CFrame.lookAlong(root.Position + Vector3.yAxis * 0.2, Vector3.yAxis, Vector3.zAxis)
+	local hasLanded, hasBurst = false, false
+	local function update(now: number)
+		if now >= Celebration.LAND and not hasLanded then
+			hasLanded = true
+			Bursts.show(Celebration.landing, floor, 1, nil)
+			play("CrateLand", 0.8, 0.45)
+		end
+		local since = now - Celebration.BURST
+		if since >= 0 and not hasBurst then
+			hasBurst = true
+			local tint = { color.R * 255, color.G * 255, color.B * 255 }
+			Bursts.show(Celebration.burst(grade, tint), top.CFrame, 1, { floor = floor })
+			-- A rarer part sounds deeper and louder.
+			play("CrateBurst", 0.8 + 0.3 * strength, 0.45 - 0.07 * strength)
+		end
+		local charge, glow = Celebration.charge(now), Celebration.glow(now)
+		local flicker = if isStill then 1 else 0.88 + 0.12 * math.sin(now * 37) * math.sin(now * 23)
+		lamp.Brightness = look.light * (if since < 0 then charge * 0.3 else glow) * flicker
+		for _, strip in rim do
+			strip.Color = color:Lerp(Color3.new(), 0.6 * (1 - math.max(charge, glow)))
+		end
+
+		for layer, beam in beams do
+			beam.Enabled = since >= 0 and glow > 0
+			-- The tallest beam reaches the roof. The others thin out on the way up.
+			local clear = 1 - ({ 0.85, 0.75, 0.4 })[layer] * glow * flicker
+			local high = if strength == #Celebration.looks then clear else 1
+			beam.Transparency = NumberSequence.new(math.clamp(clear, 0, 1), math.clamp(high, 0, 1))
+		end
+		if since >= 0 then
+			local grown = if isStill then 1 else math.min(1, since * 7)
+			beamTop.CFrame = floor.Rotation + root.Position + Vector3.yAxis * (mouth + look.beam * grown)
+		end
+		if embers then
+			embers.Enabled = since >= 0 and now < Celebration.ENDS - 2
+		end
+
+		local moved: { BasePart }, poses: { CFrame } = {}, {}
+		for _, piece in thrown do
+			local age = now - piece.born
+			local isSpark = piece.lasts < math.huge
+			if age < 0 or age > piece.lasts then
+				piece.part.Transparency = 1
+				continue
+			end
+			local keep = if isSpark then SPARK_KEEPS else SCRAP_KEEPS
+			local height, up, along = Celebration.thrown(piece.height, piece.up, PULL, keep, SLIDES, age)
+			local place = root.Position + piece.along * along + Vector3.yAxis * (height + 0.2)
+			if isSpark then
+				-- Stretched along its flight, and thinner as it cools.
+				local left = 1 - age / piece.lasts
+				local flight = piece.along + Vector3.yAxis * up
+				piece.part.Size = Vector3.new(0.14 * left + 0.03, 0.14 * left + 0.03, 0.3 + flight.Magnitude * 0.045)
+				table.insert(poses, CFrame.lookAlong(place, flight))
+				piece.part.Transparency = 1 - math.min(1, left * 2)
+			else
+				-- It stops turning once it lies still.
+				local turned = math.min(age, 1.6)
+				table.insert(
+					poses,
+					CFrame.new(place) * CFrame.fromAxisAngle(piece.spin.Unit, piece.spin.Magnitude * turned)
+				)
+				piece.part.Transparency = 0
+			end
+			table.insert(moved, piece.part)
+		end
+		workspace:BulkMoveTo(moved, poses, Enum.BulkMoveMode.FireCFrameChanged)
+
+		for at, bolt in bolts do
+			local beat = now + at * 0.17
+			local isOn = (charge > 0.55 and at <= 2 and beat % 0.53 < 0.13)
+				or (since > 0 and since < 2.1 and beat % 0.43 < 0.2)
+			if isOn and now - bolt.at >= BOLT_EVERY then
+				bolt.at = now
+				strike(bolt, if since > 0 then random:NextNumber(12, 21) else random:NextNumber(7, 10))
+			end
+			for number, piece in bolt.pieces do
+				piece.Transparency = if not isOn then 1 elseif number <= BOLT_PIECES then 0 else 0.6
+			end
+		end
+	end
+	local function destroy()
+		folder:Destroy()
+		top:Destroy()
+		beamTop:Destroy()
+	end
+	return { update = update, destroy = destroy }
+end
+
+return CrateBurst

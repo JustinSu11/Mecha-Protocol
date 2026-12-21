@@ -118,8 +118,12 @@ function PlayerData.setPlace(name: string)
 	place = name
 end
 
+local function keyFor(userId: number): string
+	return `player_{userId}`
+end
+
 local function keyOf(player: Player): string
-	return `player_{player.UserId}`
+	return keyFor(player.UserId)
 end
 
 local function load(store: DataStore, player: Player): SaveRecord.Save?
@@ -182,6 +186,17 @@ end
 -- The player's save, or nothing while it is still loading. Change it in place and it gets saved.
 function PlayerData.get(player: Player): SaveRecord.Save?
 	return saves[player]
+end
+
+-- The save of any player, only to look at. Someone who isn't in this server gets read from the store, so it may be a few
+-- minutes old, and that throws if the store can't be reached. Nothing if they never played.
+function PlayerData.peek(userId: number): SaveRecord.Save?
+	local player = Players:GetPlayerByUserId(userId)
+	if player then
+		return saves[player]
+	end
+	local store = assert(playerStore, "The saves can't be reached")
+	return SaveRecord.peek((store:GetAsync(keyFor(userId))))
 end
 
 -- Puts the title the player wears into "Title", which the tag over their head shows. "WeeklyTitle" says whether they
@@ -529,10 +544,16 @@ function PlayerData.noteGift(player: Player, purchase: string, product: number)
 end
 
 -- Gives the player what they or a friend bought with Robux, once for each purchase. Call `store` after it.
-function PlayerData.addPurchase(player: Player, purchase: string, product: Products.Product, isRestricted: boolean)
+function PlayerData.addPurchase(
+	player: Player,
+	purchase: string,
+	product: Products.Product,
+	isRestricted: boolean,
+	number: number?
+)
 	local save = saves[player]
 	local held = if save then totals(save) else nil
-	if save and held and Purchases.add(save, purchase, product, os.time() // BlackMarket.DAY, isRestricted) then
+	if save and held and Purchases.add(save, purchase, product, os.time() // BlackMarket.DAY, isRestricted, number) then
 		report(player, save, held, "IAP", product.kind)
 		publish(player, save)
 		-- The shop looks again at what the player has when this changes.

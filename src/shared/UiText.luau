@@ -19,6 +19,12 @@ function UiText.clock(seconds: number): string
 	return string.format("%d:%02d", left // 60, left % 60)
 end
 
+-- A long wait as "3d 4h", and from the last day on as a clock.
+function UiText.days(seconds: number): string
+	local hours = math.max(0, seconds) // 3600
+	return if hours >= 24 then string.format("%dd %dh", hours // 24, hours % 24) else UiText.clock(seconds)
+end
+
 local ESCAPES = { ["&"] = "&amp;", ["<"] = "&lt;", [">"] = "&gt;", ['"'] = "&quot;", ["'"] = "&apos;" }
 
 -- Makes text a player wrote safe to show in a label that reads tags, such as a name with a < in it.

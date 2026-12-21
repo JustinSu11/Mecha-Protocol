@@ -1,5 +1,6 @@
 --!strict
--- What a player sees from a spectator seat: the mech the server picked, its pilot's name, and buttons to switch.
+-- What a player sees from a spectator seat: the mech the server picked, its pilot's name between two buttons to switch,
+-- and a way back at the top right. From the Watching frames in docs/screens/robocraft.
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -11,11 +12,13 @@ local Spectator = {}
 
 local REFRESH_EVERY = 0.1
 
+-- In pixels: how tall the row is, how wide the plate with the name is, and how far things sit from the edges.
+local HEIGHT, NAME_WIDTH, EDGE = 48, 240, 14
+
 local function button(parent: Instance, text: string, width: number, pressed: () -> ()): TextButton
 	local made = Ui.button(parent, text)
-	made.Size = UDim2.fromOffset(width, 44)
+	made.Size = UDim2.fromOffset(width, HEIGHT)
 	made.TextWrapped = false
-	made.TextTruncate = Enum.TextTruncate.AtEnd
 	made.Activated:Connect(function()
 		pressed()
 	end)
@@ -52,7 +55,7 @@ function Spectator.start()
 	gui.Enabled = false
 	local row = Instance.new("Frame")
 	row.AnchorPoint = Vector2.new(0.5, 1)
-	row.Position = UDim2.new(0.5, 0, 1, -10)
+	row.Position = UDim2.new(0.5, 0, 1, -EDGE)
 	row.AutomaticSize = Enum.AutomaticSize.XY
 	row.BackgroundTransparency = 1
 	row.Parent = gui
@@ -61,17 +64,33 @@ function Spectator.start()
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Padding = UDim.new(0, 6)
 	layout.Parent = row
-	local previous = button(row, "<", 44, function()
+	local previous = button(row, "<", HEIGHT, function()
 		ask(-1)
 	end)
-	-- Pressing the name takes the headset off.
-	local name = button(row, "", 220, function()
+	local plate = Ui.panel(row)
+	plate.Size = UDim2.fromOffset(NAME_WIDTH, HEIGHT)
+	local function line(size: number, font: Font, from: number, height: number): TextLabel
+		local label = Ui.label(plate, "", size, font)
+		label.Position = UDim2.fromOffset(6, from)
+		label.Size = UDim2.new(1, -12, 0, height)
+		label.TextXAlignment = Enum.TextXAlignment.Center
+		label.TextWrapped = false
+		label.TextTruncate = Enum.TextTruncate.AtEnd
+		return label
+	end
+	local what = line(13, Ui.fonts.body, 4, 16)
+	what.TextColor3 = Ui.colors.dim
+	local name = line(20, Ui.fonts.title, 20, 24)
+	-- Takes the headset off.
+	local back = button(gui, "BACK TO HANGAR", 160, function()
 		ask(0)
 	end)
-	local following = button(row, ">", 44, function()
+	back.AnchorPoint = Vector2.new(1, 0)
+	back.Position = UDim2.new(1, -EDGE, 0, EDGE)
+	local following = button(row, ">", HEIGHT, function()
 		ask(1)
 	end)
-	for order, item in { previous, name, following } do
+	for order, item in { previous, plate, following } :: { GuiObject } do
 		item.LayoutOrder = order
 	end
 	gui.Parent = player:WaitForChild("PlayerGui")
@@ -107,10 +126,8 @@ function Spectator.start()
 			end
 		end
 		local pilot = mech and mech:GetAttribute("Pilot")
-		-- A long name gets cut off at the end, so what the button does comes first.
-		name.Text =
-			`LEAVE ({if typeof(pilot) == "string" then `WATCHING {string.upper(pilot)}` else "WAITING FOR A FIGHT"})`
-		Ui.tint(name, if pilot then "Picked" else "Plain")
+		what.Text = if typeof(pilot) == "string" then "Watching" else ""
+		name.Text = if typeof(pilot) == "string" then string.upper(pilot) else "WAITING FOR A FIGHT"
 		task.wait(REFRESH_EVERY)
 	end
 end

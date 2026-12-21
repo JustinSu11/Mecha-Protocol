@@ -5,6 +5,7 @@ print(`{GameConfig.GameName} server started`)
 
 require(script.Parent.PlayerData).start()
 -- In every place and before anything else, because Roblox counts purchases that nothing answers as handed out.
+require(script.Parent.LimitedShop).start()
 require(script.Parent.Receipts).start()
 require(script.Parent.RandomItemPolicy).start()
 require(script.Parent.Gifts).start()
@@ -14,6 +15,7 @@ require(script.Parent.WeeklyPayout).start()
 require(script.Parent.PilotTag).start()
 require(script.Parent.ClanHall).start()
 require(script.Parent.Remotes.Clan).start()
+require(script.Parent.Remotes.Stats).start()
 
 local yard = workspace:FindFirstChild("SoloYard")
 if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then

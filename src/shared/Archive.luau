@@ -37,6 +37,11 @@ function Archive.week(now: number): number
 	return math.floor((now - FIRST_MONDAY) / WEEK)
 end
 
+-- Seconds until the leaderboard starts over.
+function Archive.weekLeft(now: number): number
+	return WEEK - (now - FIRST_MONDAY) % WEEK
+end
+
 -- A name a player typed, with spaces trimmed. Returns nothing if it is empty or too long.
 function Archive.readName(raw: unknown): string?
 	if type(raw) ~= "string" then

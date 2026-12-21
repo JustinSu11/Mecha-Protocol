@@ -1,0 +1,370 @@
+--!strict
+-- The shop's Season tab: the player's level in the season, both reward tracks level by level, and the buttons for the
+-- pass and for more levels. The server gives the rewards by itself when a level is reached. Built to the Season frames
+-- in docs/screens/shop-robocraft.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Paint = require(Shared:WaitForChild("Paint"))
+local Parts = require(Shared:WaitForChild("Parts"))
+local Products = require(Shared:WaitForChild("Products"))
+local Season = require(Shared:WaitForChild("Season"))
+local Titles = require(Shared:WaitForChild("Titles"))
+local UiText = require(Shared:WaitForChild("UiText"))
+local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
+local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
+local Ui = require(script.Parent:WaitForChild("ShopUi"))
+
+local SeasonScreen = {}
+
+local REFRESH_EVERY = 0.2
+-- The room around the tab and between its pieces, and how tall the level bar and the buttons are.
+local EDGE, GAP, TOP, FOOT = 12, 6, 52, 48
+-- A level's column: how wide, and how tall the strip with its number is. The names of the tracks stand to the left.
+local COLUMN, STRIP, NAMES = 118, 24, 84
+-- Below this height, such as on a phone, everything is smaller.
+local SHORT = 420
+local SKIPS = { 1, 10 }
+-- How many of a palette's colors its picture shows.
+local SWATCHES = 4
+
+type Column = { frame: Frame, number: TextLabel, edge: UIStroke, freeTick: TextLabel, premiumMark: TextLabel }
+
+-- What the player holds of the season, as PlayerData sends it. Before season 1 all of it is 0.
+local function held(name: string): number
+	local value = Players.LocalPlayer:GetAttribute(name)
+	return if typeof(value) == "number" then value else 0
+end
+
+local function centered(parent: Instance, text: string, size: number, height: number, order: number): TextLabel
+	local label = Ui.label(parent, text, size)
+	label.Size = UDim2.new(1, 0, 0, height)
+	label.TextXAlignment = Enum.TextXAlignment.Center
+	label.LayoutOrder = order
+	return label
+end
+
+-- A palette's first colors as a row of squares.
+local function swatches(parent: Instance, pack: Paint.Pack)
+	local row = Instance.new("Frame")
+	row.BackgroundTransparency = 1
+	row.Size = UDim2.new(1, 0, 0, 20)
+	row.LayoutOrder = 1
+	row.Parent = parent
+	Ui.list(row, 2, true).HorizontalAlignment = Enum.HorizontalAlignment.Center
+	for at = 1, SWATCHES do
+		local color = pack.colors[at]
+		if color then
+			local square = Instance.new("Frame")
+			square.Size = UDim2.fromOffset(20, 20)
+			square.BackgroundColor3 = Color3.fromRGB(color.rgb[1], color.rgb[2], color.rgb[3])
+			square.BorderSizePixel = 0
+			square.LayoutOrder = at
+			square.Parent = row
+		end
+	end
+end
+
+-- Fills a cell with what a level gives. Returns the text for its corner, a tick or a lock.
+local function cell(column: Frame, reward: Season.Reward?, isPremium: boolean): TextLabel
+	local box = Ui.panel(column)
+	box.Size = UDim2.new(1, 0, 0.5, -(STRIP / 2 + GAP))
+	box.Position = if isPremium then UDim2.new(0, 0, 0.5, STRIP / 2 + GAP) else UDim2.fromOffset(0, STRIP + GAP)
+	if isPremium and reward then
+		box.BackgroundColor3 = Ui.colors.picked
+	end
+	local inside = Instance.new("Frame")
+	inside.BackgroundTransparency = 1
+	inside.Size = UDim2.new(1, -8, 1, 0)
+	inside.Position = UDim2.fromOffset(4, 0)
+	inside.Parent = box
+	local list = Ui.list(inside, 2)
+	list.VerticalAlignment = Enum.VerticalAlignment.Center
+	list.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	if reward and reward.part then
+		local part = Parts.list[reward.part]
+		local view = Ui.view(inside)
+		view.Size = UDim2.new(1, 0, 1, -44)
+		view.LayoutOrder = 1
+		PartPreview.part(view, reward.part)
+		local count = reward.count or 1
+		local name = centered(inside, if count > 1 then `{count} x {part.name}` else part.name, 13, 32, 2)
+		name.TextColor3 = Ui.gradeColor(part.grade)
+	end
+	if reward and reward.scrap then
+		local amount = centered(inside, UiText.number(reward.scrap), 20, 24, 1)
+		amount.FontFace = Ui.fonts.number
+		amount.TextColor3 = Ui.colors.scrap
+		centered(inside, "Scrap", 13, 16, 2).TextColor3 = Ui.colors.dim
+	end
+	local extra = reward and reward.extra
+	if extra then
+		for _, title in Titles.list do
+			if Titles.key(title.id) == extra then
+				centered(inside, "Title", 13, 16, 3).TextColor3 = Ui.colors.dim
+				centered(inside, title.name, 14, 34, 4).TextColor3 = Ui.colors.rust
+			end
+		end
+		for _, pack in Paint.packs do
+			if `Palette{pack.id}` == extra then
+				swatches(inside, pack)
+				centered(inside, "Palette", 13, 16, 3).TextColor3 = Ui.colors.dim
+				centered(inside, pack.name, 14, 34, 4)
+			end
+		end
+	end
+	if not reward then
+		centered(inside, "—", 14, 20, 1).TextColor3 = Ui.colors.dim
+	end
+	local mark = Ui.label(box, "", 14, Ui.fonts.number)
+	mark.AnchorPoint = Vector2.new(1, 0)
+	mark.Position = UDim2.new(1, -5, 0, 2)
+	mark.Size = UDim2.fromOffset(20, 20)
+	mark.TextXAlignment = Enum.TextXAlignment.Right
+	return mark
+end
+
+function SeasonScreen.start()
+	local buyProduct = assert(ReplicatedStorage:WaitForChild("BuyProduct", math.huge))
+	if not buyProduct:IsA("RemoteFunction") then
+		return
+	end
+	local menu = HangarMenu.create("Season", 0, true, true)
+	-- The Shop button opens this window instead.
+	menu.toggle:Destroy()
+	menu.panel.Visible = false
+	local page = Instance.new("Frame")
+	page.BackgroundTransparency = 1
+	page.Position = UDim2.fromOffset(EDGE, EDGE)
+	page.Size = UDim2.new(1, -2 * EDGE, 1, -2 * EDGE)
+	page.Parent = menu.window.body
+
+	local top = Ui.panel(page)
+	local level = Ui.label(top, "", 26, Ui.fonts.title)
+	level.Position = UDim2.fromOffset(12, 0)
+	level.Size = UDim2.new(0, 110, 1, 0)
+	level.TextWrapped = false
+	local name = Ui.label(top, "", 14)
+	name.Position = UDim2.fromOffset(126, 4)
+	name.Size = UDim2.new(1, -370, 0, 20)
+	name.TextColor3 = Ui.colors.dim
+	name.TextWrapped = false
+	name.TextTruncate = Enum.TextTruncate.AtEnd
+	local xp = Ui.label(top, "", 14, Ui.fonts.number)
+	xp.AnchorPoint = Vector2.new(1, 0)
+	xp.Position = UDim2.new(1, -140, 0, 4)
+	xp.Size = UDim2.fromOffset(110, 20)
+	xp.TextXAlignment = Enum.TextXAlignment.Right
+	xp.TextWrapped = false
+	local bar = Ui.bar(top, Ui.colors.rust)
+	bar.frame.AnchorPoint = Vector2.new(0, 1)
+	bar.frame.Position = UDim2.new(0, 126, 1, -8)
+	bar.frame.Size = UDim2.new(1, -266, 0, 8)
+	local ends = Ui.label(top, "", 14, Ui.fonts.number)
+	ends.AnchorPoint = Vector2.new(1, 0)
+	ends.Position = UDim2.new(1, -12, 0, 0)
+	ends.Size = UDim2.new(0, 120, 1, 0)
+	ends.TextColor3 = Ui.colors.rust
+	ends.TextXAlignment = Enum.TextXAlignment.Right
+
+	local names = Instance.new("Frame")
+	names.BackgroundTransparency = 1
+	names.Parent = page
+	local track = Instance.new("ScrollingFrame")
+	track.BackgroundTransparency = 1
+	track.BorderSizePixel = 0
+	track.ScrollingDirection = Enum.ScrollingDirection.X
+	track.ScrollBarThickness = 6
+	track.ScrollBarImageColor3 = Ui.colors.dim
+	-- Room for the outline of the level the player is on.
+	Ui.pad(track, 3, 3)
+	track.CanvasSize = UDim2.fromOffset(Season.LEVELS * (COLUMN + GAP) + GAP, 0)
+	track.Parent = page
+	Ui.list(track, GAP, true)
+	for at, text in { "Free", "Premium" } do
+		local label = Ui.label(names, string.upper(text), 17, Ui.fonts.title)
+		label.Position = UDim2.new(0, 0, (at - 1) / 2, if at == 1 then STRIP else STRIP / 2)
+		label.Size = UDim2.new(1, 0, 0.5, -STRIP / 2)
+		label.TextColor3 = if at == 1 then Ui.colors.bone else Ui.colors.rust
+	end
+
+	local columns: { Column } = {}
+	-- Made the first time the tab opens, because its 3D windows take a moment. `number` is the season they are for.
+	local madeFor = 0
+	local function build(number: number)
+		if madeFor == number then
+			return
+		end
+		madeFor = number
+		for _, column in columns do
+			column.frame:Destroy()
+		end
+		table.clear(columns)
+		local theme = Season.themes[number]
+		for at = 1, Season.LEVELS do
+			local frame = Instance.new("Frame")
+			frame.BackgroundTransparency = 1
+			frame.Size = UDim2.new(0, COLUMN, 1, 0)
+			frame.LayoutOrder = at
+			frame.Parent = track
+			local strip = Ui.label(frame, tostring(at), 15, Ui.fonts.title)
+			strip.Size = UDim2.new(1, 0, 0, STRIP)
+			strip.BackgroundTransparency = 0
+			strip.TextXAlignment = Enum.TextXAlignment.Center
+			local edge = Ui.stroke(frame, Ui.colors.rust, 2)
+			edge.Enabled = false
+			columns[at] = {
+				frame = frame,
+				number = strip,
+				edge = edge,
+				freeTick = cell(frame, Season.freeReward(at), false),
+				premiumMark = cell(frame, theme and theme.premium[at], true),
+			}
+		end
+	end
+
+	local foot = Instance.new("Frame")
+	foot.AnchorPoint = Vector2.new(0, 1)
+	foot.Position = UDim2.fromScale(0, 1)
+	foot.BackgroundTransparency = 1
+	foot.Parent = page
+	local note = Ui.label(foot, "", 14)
+	note.Size = UDim2.fromScale(0.36, 1)
+	note.TextColor3 = Ui.colors.dim
+	local buttons = Instance.new("Frame")
+	buttons.AnchorPoint = Vector2.new(1, 0)
+	buttons.Position = UDim2.fromScale(1, 0)
+	buttons.Size = UDim2.fromScale(0.62, 1)
+	buttons.BackgroundTransparency = 1
+	buttons.Parent = foot
+	Ui.list(buttons, 8, true).HorizontalAlignment = Enum.HorizontalAlignment.Right
+	local function button(order: number, share: number): TextButton
+		local made = Ui.button(buttons, "", order)
+		made.Size = UDim2.new(share, -6, 1, 0)
+		return made
+	end
+	local skips: { TextButton } = {}
+	for at in SKIPS do
+		skips[at] = button(at, 0.25)
+	end
+	local pass = button(#SKIPS + 1, 0.5)
+
+	-- The product of a pass, or of `count` levels, once Roblox has told its price.
+	local function offer(kind: Products.Kind, count: number): (number?, number?)
+		for _, found in Products.offers(kind, "") do
+			if kind == "SeasonPass" or found.count == count then
+				return found.product, RobuxPrices.get(found.product)
+			end
+		end
+		return nil, nil
+	end
+
+	local function place()
+		local isShort = page.AbsoluteSize.Y < SHORT
+		local above = if isShort then 40 else TOP
+		local below = if isShort then 38 else FOOT
+		top.Size = UDim2.new(1, 0, 0, above)
+		names.Position = UDim2.fromOffset(0, above + GAP)
+		names.Size = UDim2.new(0, NAMES, 1, -above - below - 2 * GAP)
+		track.Position = UDim2.fromOffset(NAMES, above + GAP)
+		track.Size = UDim2.new(1, -NAMES, 1, -above - below - 2 * GAP)
+		foot.Size = UDim2.new(1, 0, 0, below)
+	end
+	page:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
+	place()
+
+	local function refresh()
+		menu.update(true, true)
+		if not menu.isShown() then
+			return
+		end
+		local now = os.time()
+		local running = Season.on(now // 86400)
+		-- Before the first season, the tab shows what is coming.
+		local number = running or 1
+		build(number)
+		local theme = Season.themes[number]
+		-- The save still has the last season's numbers until the player's first fight of a new one.
+		local isCurrent = held("SeasonNumber") == running
+		local at = if isCurrent then held("SeasonLevel") else 0
+		local hasPass = isCurrent and Players.LocalPlayer:GetAttribute("SeasonPass") == true
+		local into = if isCurrent then held("SeasonXp") else 0
+		level.Text = `LEVEL {at}`
+		name.Text = `Season {number}{if theme then `: {theme.name}` else ""}`
+		xp.Text = `{into} / {Season.XP_PER_LEVEL} XP`
+		bar.set(into / Season.XP_PER_LEVEL)
+		local left = Season.secondsLeft(now)
+		ends.Text = if left then `ENDS IN {left // 86400}d {left % 86400 // 3600}h` else "STARTS SOON"
+		for index, column in columns do
+			local isHere = index == at
+			column.edge.Enabled = isHere
+			column.number.BackgroundColor3 = if isHere then Ui.colors.rust else Ui.colors.plate
+			column.number.TextColor3 = if isHere then Ui.colors.ink else Ui.colors.bone
+			column.freeTick.Text = if index <= at then "✓" else ""
+			column.freeTick.TextColor3 = Ui.colors.good
+			local gives = theme ~= nil and theme.premium[index] ~= nil
+			column.premiumMark.Text = if not gives
+				then ""
+				elseif not hasPass then "🔒"
+				elseif index <= at then "✓"
+				else ""
+			column.premiumMark.TextColor3 = if hasPass then Ui.colors.good else Ui.colors.rust
+		end
+		local isSold = Season.isSold(now // 86400)
+		local _, passPrice = offer("SeasonPass", 1)
+		local canPass = isSold and passPrice ~= nil and not hasPass
+		Ui.tint(pass, if canPass then "Hot" else "Off")
+		pass.Text = if hasPass
+			then "You have the pass"
+			elseif canPass then `Get premium pass  {UiText.number(passPrice or 0)} Robux`
+			else "Premium pass: coming soon"
+		for index, count in SKIPS do
+			local _, price = offer("SeasonSkip", count)
+			local canSkip = isSold and price ~= nil and at + count <= Season.LEVELS
+			skips[index].Visible = isSold and price ~= nil
+			Ui.tint(skips[index], if canSkip then "Hot" else "Off")
+			skips[index].Text = `+{count} {if count == 1 then "level" else "levels"}  {UiText.number(price or 0)} Robux`
+		end
+		note.Text = if hasPass
+			then "Rewards arrive by themselves when you reach a level."
+			else "The pass also gives every premium reward you already passed."
+	end
+
+	local busy = false
+	local function buy(kind: Products.Kind, count: number)
+		local product, price = offer(kind, count)
+		if busy or not product or not price then
+			return
+		end
+		busy = true
+		-- Roblox shows its own window now. The server checks everything again.
+		pcall(function()
+			buyProduct:InvokeServer(product)
+		end)
+		busy = false
+	end
+	pass.Activated:Connect(function()
+		buy("SeasonPass", 1)
+	end)
+	for index, count in SKIPS do
+		skips[index].Activated:Connect(function()
+			buy("SeasonSkip", count)
+		end)
+	end
+	HangarMenu.addTab(menu, "Season", function()
+		menu.show()
+		refresh()
+		-- Starts a little before the level the player is on.
+		track.CanvasPosition = Vector2.new(math.max(0, held("SeasonLevel") - 3) * (COLUMN + GAP), 0)
+	end)
+	menu.close.Activated:Connect(function()
+		menu.hide()
+	end)
+	while true do
+		refresh()
+		task.wait(REFRESH_EVERY)
+	end
+end
+
+return SeasonScreen

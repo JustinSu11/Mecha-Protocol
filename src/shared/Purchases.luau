@@ -30,22 +30,29 @@ local function giveCrates(save: SaveRecord.Save, id: string, count: number, isRe
 	end
 end
 
-local function giveOnce(save: SaveRecord.Save, key: string)
+-- `number` is the number of a limited copy.
+local function giveOnce(save: SaveRecord.Save, key: string, number: number?)
 	if save.extras[key] then
 		save.scrap += Purchases.SCRAP_FOR_DOUBLE
 	else
-		save.extras[key] = 1
+		save.extras[key] = number or 1
 	end
 end
 
-local function give(save: SaveRecord.Save, product: Products.Product, day: number, isRestricted: boolean)
+local function give(
+	save: SaveRecord.Save,
+	product: Products.Product,
+	day: number,
+	isRestricted: boolean,
+	number: number?
+)
 	local kind, count = product.kind, product.count
 	if kind == "Crate" then
 		giveCrates(save, product.id, count, isRestricted)
 	elseif kind == "Part" then
 		save.owned[product.id] = (save.owned[product.id] or 0) + count
 	elseif kind == "Palette" or kind == "Finish" then
-		giveOnce(save, Products.key(product))
+		giveOnce(save, Products.key(product), number)
 	elseif kind == "MechSlot" then
 		for _ = 1, count do
 			-- A copy of the mech they pilot, because a slot is never empty.
@@ -79,18 +86,20 @@ function Purchases.note(save: SaveRecord.Save, purchase: string)
 end
 
 -- Adds a purchase to a save, unless it is already in there. Returns whether it was new. `day` is today, in days since
--- 1970, because a player can buy each Black Market deal once a day. A player with `isRestricted` gets no crates.
+-- 1970, because a player can buy each Black Market deal once a day. A player with `isRestricted` gets no crates. `number` is
+-- the number of a limited copy.
 function Purchases.add(
 	save: SaveRecord.Save,
 	purchase: string,
 	product: Products.Product,
 	day: number,
-	isRestricted: boolean?
+	isRestricted: boolean?,
+	number: number?
 ): boolean
 	if table.find(save.receipts, purchase) then
 		return false
 	end
-	give(save, product, day, isRestricted == true)
+	give(save, product, day, isRestricted == true, number)
 	if product.deal then
 		if save.market.day ~= day then
 			save.market = { day = day, bought = {} }
@@ -121,6 +130,10 @@ function Purchases.isAllowed(save: SaveRecord.Save, product: Products.Product, n
 			return state.passes == 0
 		end
 		return Season.level(state) + product.count <= Season.LEVELS
+	end
+	-- Each player can have one numbered copy, so there are none as gifts.
+	if product.limited and product.gift then
+		return false
 	end
 	-- A boost changes the server, so a friend can't be given one, and a player can buy it again at any time.
 	if product.kind == "ServerBoost" then

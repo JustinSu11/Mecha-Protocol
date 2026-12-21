@@ -2,6 +2,56 @@
 
 Every screen is designed before it is built. See [Screens](../../AGENTS.md#screens). This folder holds a picture of each designed frame, so both agents can see it without opening the design itself.
 
+## Shop, Robocraft look
+
+Drafted by Claude on 2026-12-21, after Justin asked for screens more like Robocraft's that still sell like the top Roblox games. Approved by Justin on 2026-12-21. The design is [this canvas](https://claude.ai/artifact/WSzwGWp2JAQuozyn6vQKUw), which only Justin can open. The line icons stand where the game shows its own models. Prices in [PRICE] are not set in the design, and the other numbers are sample data.
+
+- **From Robocraft** ([its garage](https://www.indiedb.com/games/robocraft), the Robot Shop, and [crate opening](https://www.youtube.com/watch?v=e1kUM8eFnn8)): slate blue see-through panels (lighter since Justin found them too dark on 2026-12-21), an orange tab bar with key hints, colored strips on cards, the item standing in the hangar, one panel at the side, corner ribbons, and crate items on hex pads.
+- **From the top Roblox games:** one green for spending, louder colors for higher grades, red prices you can't afford, sale and best-value tags, timers, and red dots on tabs with new items.
+
+| Screen | PC above, phone sideways below |
+| --- | --- |
+| Featured | [featured](shop-robocraft/featured.jpg) |
+| Parts tab | [parts](shop-robocraft/parts.jpg) |
+| A part's page | [part-page](shop-robocraft/part-page.jpg) |
+| Crates tab | [crates](shop-robocraft/crates.jpg) |
+| A crate's page | [crate-page](shop-robocraft/crate-page.jpg) |
+| Black Market tab | [black-market](shop-robocraft/black-market.jpg) |
+| Season tab | [season](shop-robocraft/season.jpg) |
+| After opening crates | [reveal](shop-robocraft/reveal.jpg) |
+| A small alert | [alert](shop-robocraft/alert.jpg) |
+| Colors, type and buttons | [style](shop-robocraft/style.jpg) |
+
+## A crate opening
+
+Approved by Justin on 2026-12-21. The moving version is on [this canvas](https://claude.ai/artifact/6Q5p35kyWc9UtjFLJQKbJU), which only Justin can open. It was drawn in a browser with our crate models, so the game version is close, not identical. The beam and the light that grow with rarity come from Overwatch's loot boxes, and the shaking crate from Pet Simulator 99.
+
+| What | Picture |
+| --- | --- |
+| The burst of a Forbidden part | [forbidden](celebration/forbidden.jpg) |
+| The four strengths, from Junk to Forbidden | [strengths](celebration/strengths.jpg) |
+
+## The other screens, Robocraft look
+
+Designed by Claude on 2026-12-21, in the look Justin approved the same day for every screen. They haven't said anything about these layouts yet. They are on the same [canvas](https://claude.ai/artifact/WSzwGWp2JAQuozyn6vQKUw), below the shop. Names and numbers are sample data.
+
+- **The fight, from [Robocraft's battles](https://www.youtube.com/watch?v=NhKYDGbT2F4):** no boxes, two thin squad bars with the clock between them, energy as arcs around the crosshair, a big percent over a row of white cells, and round weapon pictures with their keys below.
+- **The results, from [Robocraft's end of battle](https://www.reddit.com/r/Robocraft/comments/34n11d/i_for_one_welcome_our_new_meta_overlords/) and [scoreboard](https://www.reddit.com/r/Robocraft/comments/5garrc/how_did_he_get_top_score/):** a dark band across the arena with a green title, rows in the squad's color and an orange strip.
+- **Parts and the builder, from [Robocraft's inventory](https://robocraft.fandom.com/wiki/Inventory):** kinds in a column at the left with the picked one white, the count in a card's corner, and cards filled with the grade's color.
+- **From the top Roblox games:** what a player earned gets its own colored tiles, and red dots mark what is new.
+
+| Screen | PC above, phone sideways below | In the game |
+| --- | --- | --- |
+| Hangar, on foot | [hangar](robocraft/hangar.jpg) | not yet |
+| Fight | [fight](robocraft/fight.jpg) | yes |
+| End of a match | [results](robocraft/results.jpg) | yes |
+| Your parts | [parts](robocraft/parts.jpg) | not yet |
+| Builder, flying | [builder](robocraft/builder.jpg) | not yet |
+| Builder, parts open | [builder-parts](robocraft/builder-parts.jpg) | not yet |
+| Watching a fight | [watching](robocraft/watching.jpg) | yes |
+
+What the game does differently in a fight: there is no list of who destroyed whom yet, and the score and the damage sit in the top left corner with the other lines.
+
 ## Shop
 
 Designed by Claude on 2026-12-20 with the Claude design skill, and redone the same day in the look of the top Roblox games, as Justin asked. The rules are in [The shop's look](../DESIGN.md#the-shops-look). The design is [this canvas](https://claude.ai/artifact/XhfQya2Svvdgy5QmGPfvo6), which only Justin can open. Plates, buttons and tags are drawn in the design. In the game they become uploaded images, and text and numbers stay in code. Prices in [PRICE] and discounts in [X]% are not set yet, and part numbers, friends and mechs are sample data.
@@ -41,6 +91,22 @@ Designed by Claude on 2026-12-21 with the roblox-ui-creation skill, in the shop'
 | Players | [players-pc](admin/AdminPlayers.jpg) | [players-phone](admin/AdminPlayersPhone.jpg) |
 | Match & me | [match-pc](admin/AdminMatch.jpg) | [match-phone](admin/AdminMatchPhone.jpg) |
 | Bans | [bans-pc](admin/AdminBans.jpg) | [bans-phone](admin/AdminBansPhone.jpg) |
+
+## Clans
+
+Designed by Claude on 2026-12-21 in the Robocraft look, with layouts after the clan screens of Mini War and Blade Ball. Approved by Justin on 2026-12-21. The design is [this canvas](https://claude.ai/artifact/JSigqX1JaEoxXFqS12feSb), which only Justin can open. Names and numbers are sample data. The rules are in [Clans](../DESIGN.md#clans).
+
+The pictures still show "Clone #12" over the pilots. In the game the player's name stands there, with the clone number under it, as Justin asked the same day. The game also has no Esc hint, because Roblox keeps that key for its own menu.
+
+| Screen | PC above, phone sideways below |
+| --- | --- |
+| My clan | [my-clan](clans/my-clan.jpg) |
+| Managing a pilot | [manage](clans/manage.jpg) |
+| Inviting pilots in this server | [invite](clans/invite.jpg) |
+| Starting a clan | [start](clans/start.jpg) |
+| Top clans this week | [top-clans](clans/top-clans.jpg) |
+| Invites | [invites](clans/invites.jpg) |
+| An invite in the hangar | [alert](clans/alert.jpg) |
 
 ## Icons
 
