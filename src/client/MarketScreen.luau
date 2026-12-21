@@ -54,8 +54,6 @@ function MarketScreen.start()
 	local pickedDeal: Products.Deal? = nil
 	local message = ""
 	local busy = false
-	-- The Robux deal the player is buying, until it arrives.
-	local waiting: string? = nil
 	-- Today's stock as one text, and the stock the player last saw, for the tab's red dot.
 	local stock, seen = "", ""
 	local info = Ui.card(menu.panel, 2)
@@ -195,11 +193,6 @@ function MarketScreen.start()
 				RevealScreen.show({ offer.id })
 			end
 		end
-		local paid = waiting
-		if paid and bought[paid] then
-			waiting = nil
-			RevealScreen.show({ paid })
-		end
 		refresh()
 	end
 
@@ -243,7 +236,6 @@ function MarketScreen.start()
 			load(picked)
 		elseif deal and not busy then
 			busy = true
-			waiting = deal.id
 			-- Roblox shows its own window now. Purchases below changes once the part was handed out.
 			pcall(function()
 				buyProduct:InvokeServer(deal.product)

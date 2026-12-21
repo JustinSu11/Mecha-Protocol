@@ -50,6 +50,9 @@ function ColorLocks.describe(color: number): string?
 	end
 	for _, pack in Paint.packs do
 		if entry and entry.pack == pack.id then
+			if pack.limited then
+				return `Limited: {pack.name}`
+			end
 			return if pack.season then `Season {pack.season}: {pack.name}` else `Shop: {pack.name}`
 		end
 	end

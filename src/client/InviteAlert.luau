@@ -1,0 +1,116 @@
+--!strict
+-- The small card at the top right that asks the player to join something: who asks, what for, the time left, No and a
+-- yes. The clan and the squad invites use it, so both look the same. Built to the frames in docs/screens/clans.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local EdgeColumn = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EdgeColumn"))
+local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
+
+local InviteAlert = {}
+
+-- `place` takes how far down another alert above this one reaches, in pixels, or 0.
+export type Alert = {
+	gui: ScreenGui,
+	card: Frame,
+	from: TextLabel,
+	name: TextLabel,
+	fill: Frame,
+	no: TextButton,
+	join: TextButton,
+	place: (above: number) -> (),
+}
+
+-- Screens lower than this get the phone's sizes, in pixels.
+local SHORT = 500
+-- The room the buttons at the right edge need on a phone, names included.
+local RIGHT_COLUMN = 170
+-- The last button of the edge column. When it is at the right, so are the ones the alert would cover.
+local LAST_ROW = 3
+-- Between two alerts.
+local GAP = 6
+
+-- The screen's name, the color of its stripe and what the yes button says.
+function InviteAlert.create(guiName: string, color: Color3, yes: string): Alert
+	local gui = Instance.new("ScreenGui")
+	gui.Name = guiName
+	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 2
+	local card = ShopUi.panel(gui)
+	card.AnchorPoint = Vector2.new(1, 0)
+	card.Active = true
+	card.Visible = false
+	local stripe = Instance.new("Frame")
+	stripe.Size = UDim2.new(0, 4, 1, 0)
+	stripe.BackgroundColor3 = color
+	stripe.BorderSizePixel = 0
+	stripe.Parent = card
+	local from = ShopUi.label(card, "", 13)
+	from.TextColor3 = ShopUi.colors.dim
+	from.TextWrapped = false
+	from.TextTruncate = Enum.TextTruncate.AtEnd
+	local name = ShopUi.label(card, "", 18, ShopUi.fonts.title)
+	name.RichText = true
+	name.TextWrapped = false
+	name.TextTruncate = Enum.TextTruncate.AtEnd
+	local left = Instance.new("Frame")
+	left.BackgroundColor3 = ShopUi.colors.line
+	left.BorderSizePixel = 0
+	left.Parent = card
+	local fill = Instance.new("Frame")
+	fill.BackgroundColor3 = ShopUi.colors.rust
+	fill.BorderSizePixel = 0
+	fill.Parent = left
+	local no, join = ShopUi.button(card, "No"), ShopUi.button(card, yes)
+	ShopUi.tint(join, "Main")
+	for _, button in { no, join } do
+		button:AddTag(ShopUi.CONTROL)
+	end
+	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+	local above = 0
+	local function place()
+		local isShort = gui.AbsoluteSize.Y < SHORT
+		local width, pad = if isShort then 230 else 320, if isShort then 9 else 14
+		local height = gui.AbsoluteSize.Y
+		-- On a phone, the last menu buttons are at the right edge, and the alert stays beside them.
+		local isCrowded = EdgeColumn.isRight(LAST_ROW, height, false)
+		card.Position = UDim2.new(
+			1,
+			-(if isCrowded then RIGHT_COLUMN else 16),
+			0,
+			math.max(EdgeColumn.topRight(gui.AbsoluteSize.X, height) + (if isShort then 46 else 52), above + GAP)
+		)
+		card.Size = UDim2.fromOffset(width, if isShort then 90 else 116)
+		from.TextSize, name.TextSize = if isShort then 12 else 14, if isShort then 15 else 19
+		from.Position, from.Size = UDim2.fromOffset(pad, 6), UDim2.new(1, -2 * pad, 0, if isShort then 14 else 18)
+		name.Position = UDim2.fromOffset(pad, if isShort then 20 else 25)
+		name.Size = UDim2.new(1, -2 * pad, 0, if isShort then 20 else 26)
+		left.Position, left.Size = UDim2.fromOffset(pad, if isShort then 44 else 58), UDim2.new(1, -2 * pad, 0, 3)
+		local tall = if isShort then 32 else 36
+		for _, button in { no, join } do
+			button.AnchorPoint = Vector2.new(0, 1)
+			button.TextSize = if isShort then 14 else 16
+		end
+		no.Position, no.Size = UDim2.new(0, pad, 1, -8), UDim2.new(1 / 3, -pad, 0, tall)
+		join.Position, join.Size = UDim2.new(1 / 3, 6, 1, -8), UDim2.new(2 / 3, -pad - 6, 0, tall)
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
+	place()
+	return {
+		gui = gui,
+		card = card,
+		from = from,
+		name = name,
+		fill = fill,
+		no = no,
+		join = join,
+		place = function(reach: number)
+			if reach ~= above then
+				above = reach
+				place()
+			end
+		end,
+	}
+end
+
+return InviteAlert

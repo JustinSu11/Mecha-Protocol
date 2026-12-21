@@ -57,7 +57,7 @@ local function moveDoors(doors: { Door }, open: boolean)
 end
 
 -- Sends each party to one server together. Returns whether Roblox accepted at least one of them.
-local function depart(placeId: number, squadSize: number, aboard: { Player }): boolean
+function Elevator.send(placeId: number, squadSize: number, aboard: { Player }): boolean
 	local accepted = false
 	for _, party in Squads.parties(aboard, squadSize) do
 		local ids: { number } = {}
@@ -98,7 +98,7 @@ function Elevator.ride(player: Player, name: string)
 	local aboard = riders(current.zone)
 	if #aboard > 0 then
 		-- Studio has no place to go to, so a ride there always ends in the message below.
-		if depart(level.placeId or 0, level.squadSize, aboard) then
+		if Elevator.send(level.placeId or 0, level.squadSize, aboard) then
 			task.wait(TRAVEL_TIME)
 		end
 	end

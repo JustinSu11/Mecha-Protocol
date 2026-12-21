@@ -62,8 +62,6 @@ function StoreScreen.start()
 	local kind: Parts.Kind? = nil
 	local picked: string? = nil
 	local have, spare = 0, 0
-	-- The Robux part the player is buying, until it arrives.
-	local waiting: string? = nil
 	local message = ""
 	local busy = false
 	-- The picked part's page: the part standing in the hangar at the left, and the rest in the panel at the right.
@@ -165,7 +163,7 @@ function StoreScreen.start()
 			local count = player:GetAttribute(`{crate}Crates`)
 			crates += if typeof(count) == "number" then count else 0
 		end
-		HangarMenu.setEdgeText(menu.toggle, if crates > 0 then `Shop ({crates})` else "Shop")
+		menu.toggle.Text = if crates > 0 then `Shop ({crates})` else "Shop"
 		menu.update(true, true)
 	end
 
@@ -179,12 +177,10 @@ function StoreScreen.start()
 		end)
 		busy = false
 		if sent and worked == true and type(nowHave) == "number" and type(nowSpare) == "number" then
-			-- A Robux part arrives through Purchases, which asks again with "look".
-			local arrived = action == "buy" or (action == "look" and nowHave > have and waiting == id)
 			have, spare = nowHave, nowSpare
 			message = if action == "buy" then "Bought one." elseif action == "sell" then "Sold one." else ""
-			if arrived then
-				waiting = nil
+			-- PurchaseShow shows a part bought with Robux.
+			if action == "buy" then
 				RevealScreen.show({ id })
 			end
 		else
@@ -234,7 +230,6 @@ function StoreScreen.start()
 			ask("buy", id)
 		elseif id and not busy and price(id) then
 			busy = true
-			waiting = id
 			-- Roblox shows its own window now. Purchases below changes once the part was handed out.
 			pcall(function()
 				buyProduct:InvokeServer(Products.offers("Part", id)[1].product)

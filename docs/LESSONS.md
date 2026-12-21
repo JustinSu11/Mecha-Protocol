@@ -307,3 +307,30 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-21
 - **Check:** `tests/pilotTagText.luau`
 - **Repeats:** 0
+
+### L33. A screen is never near-black
+
+- **Meant:** The shop and the garage looked too dark. Grimdark is for the world and the models. Screens follow the brightness of Robocraft's and the top Roblox games' shops.
+- **Sure:** yes
+- **Do:** Take panel colors from `ShopUi.colors`, and compare the average brightness of a new frame with the reference pictures before showing it.
+- **From:** Justin, 2026-12-21
+- **Check:** by eye: the frame next to its references
+- **Repeats:** 0
+
+### L34. A reward moment is a real scene that fits its rarity
+
+- **Meant:** Getting something should feel big in proportion to how rare it is, and it happens in the world, with depth and light. A picture that slides over the screen feels cheap, confetti feels childish, and covering the game up is wrong. Buy buttons should make the thing itself look worth having.
+- **Sure:** yes
+- **Do:** Build the moment from 3D pieces that light up the hangar, and make it stronger with the grade. Look at how top games do the same moment first. Put a big picture of the item on its buy button.
+- **From:** Justin, 2026-12-21
+- **Check:** by eye: Danny's agent watches a low and a high grade open in Studio
+- **Repeats:** 0
+
+### L35. Show the real thing instead of a flat icon
+
+- **Meant:** Where a choice is something you can see in the game, such as an emote, players should see the model itself, as in RIVALS. A flat icon of it looks cheaper than the games Justin compares us with.
+- **Sure:** my reading
+- **Do:** Put a live 3D model in the button for emotes, parts, crates and mechs. Keep flat icons for actions without a shape, such as Block.
+- **From:** Justin, 2026-12-21
+- **Check:** by eye: the frame next to its references
+- **Repeats:** 0

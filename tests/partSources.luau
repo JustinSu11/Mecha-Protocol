@@ -25,4 +25,22 @@ local oneLeg = table.clone(StarterKit.owned)
 oneLeg.JunkLeg = 1
 local lines = PartSources.missing(StarterKit.build, oneLeg, 99)
 assert(#lines == 1 and lines[1] == "1 x Crane Leg: 320 Scrap in the shop", lines[1])
-print("ok: levels, shop, crates and missing copies")
+-- Justin asked for a button that gets each missing part: Scrap where it is sold, else Robux, else its best crate.
+local function never(_: number): boolean
+	return false
+end
+local cheap = PartSources.way("JunkWheel", never)
+assert(cheap.kind == "Scrap" and cheap.price == 320)
+-- Kingpin has 0.25% for a Forbidden part, and Contraband 0.1%.
+local rare = PartSources.way("ForbiddenCannon", never)
+assert(rare.kind == "Crate" and rare.crate == "Kingpin")
+Products.list[901] = { kind = "Part", id = "ExtinctionCannon", count = 1 }
+assert(PartSources.way("ExtinctionCannon", never).kind == "Crate", "a product without a price can't be bought")
+local sold = PartSources.way("ExtinctionCannon", function(product)
+	return product == 901
+end)
+assert(sold.kind == "Robux" and sold.product == 901)
+Products.list[901] = nil
+local shorts = PartSources.short(StarterKit.build, oneLeg)
+assert(#shorts == 1 and shorts[1].id == "JunkLeg" and shorts[1].count == 1)
+print("ok: buttons, levels, shop, crates and missing copies")

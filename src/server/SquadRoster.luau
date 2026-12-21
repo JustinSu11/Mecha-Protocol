@@ -130,6 +130,46 @@ function SquadRoster.regroup<Player>(roster: Roster<Player>, group: { Player }, 
 	return squad
 end
 
+-- Places held in a squad for friends who are still loading.
+local function heldSeats<Player>(roster: Roster<Player>, squad: number, now: number): number
+	local hold = roster.held[squad]
+	return if hold and now < hold.ends then math.max(hold.seats, 0) else 0
+end
+
+-- Whether a host still has a place to give away. `company` is who the host fights together with by choice. Strangers
+-- in the squad don't count, because the host can leave them behind. Friends who are still loading do.
+function SquadRoster.canHost<Player>(roster: Roster<Player>, host: Player, company: { Player }, now: number): boolean
+	local squad = roster.squadOf[host]
+	return squad ~= nil and 1 + #company + heldSeats(roster, squad, now) < roster.size
+end
+
+-- Brings a guest to their host: into the host's squad if it has room, or else both move to a squad with room, along
+-- with as many of the host's `company` as fit. Returns everyone who changed squads. Only call it between matches.
+function SquadRoster.bring<Player>(
+	roster: Roster<Player>,
+	host: Player,
+	guest: Player,
+	company: { Player },
+	now: number
+): { Player }
+	local squad = roster.squadOf[host]
+	if not squad or not roster.squadOf[guest] or squad == roster.squadOf[guest] then
+		return {}
+	end
+	if counts(roster)[squad] + heldSeats(roster, squad, now) < roster.size then
+		roster.squadOf[guest] = squad
+		return { guest }
+	end
+	local group = { host, guest }
+	for _, member in company do
+		if member ~= guest and roster.squadOf[member] == squad and #group < roster.size then
+			table.insert(group, member)
+		end
+	end
+	SquadRoster.regroup(roster, group, now)
+	return group
+end
+
 function SquadRoster.leave<Player>(roster: Roster<Player>, player: Player)
 	roster.squadOf[player] = nil
 end

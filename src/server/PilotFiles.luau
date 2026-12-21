@@ -8,23 +8,12 @@ local PlayerData = require(script.Parent.PlayerData)
 
 local PilotFiles = {}
 
--- `clone`, `title` and `clan` are what shows over their head, so only pilots in this server have a title or a clan here.
-export type File = {
-	id: number,
-	name: string,
-	clone: number,
-	title: string?,
-	clan: string?,
-	sheet: PilotStats.Sheet,
-	build: BuildRules.Build,
-}
-
 -- A pilot who isn't in this server is read again after this many seconds, to stay inside Roblox's data store limits.
 local KEEP_FOR = 300
 -- The most files of pilots elsewhere that are kept at once.
 local MOST_KEPT = 100
 
-local kept: { [number]: { time: number, file: File? } } = {}
+local kept: { [number]: { time: number, file: PilotStats.File? } } = {}
 local keptCount = 0
 
 local function text(player: Player, name: string): string?
@@ -51,7 +40,7 @@ function PilotFiles.here(): { PilotStats.Line }
 	return lines
 end
 
-local function readElsewhere(id: number): File?
+local function readElsewhere(id: number): PilotStats.File?
 	local save = PlayerData.peek(id)
 	if not save then
 		return nil
@@ -66,7 +55,7 @@ local function readElsewhere(id: number): File?
 end
 
 -- One pilot, here or anywhere else. Nothing if they never played. Throws if the data store can't be reached.
-function PilotFiles.of(id: number): File?
+function PilotFiles.of(id: number): PilotStats.File?
 	local player = Players:GetPlayerByUserId(id)
 	if player then
 		local save = PlayerData.get(player)

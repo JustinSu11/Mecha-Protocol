@@ -12,8 +12,14 @@ UiImages.icons = {
 	SHOP = "88758369250753",
 	INVENTORY = "72521299383507",
 	INVITE = "76454720394100",
-	CLAN = "",
+	CLAN = "125032994008752",
 	["LEAVE MECH (X)"] = "98393607494297",
+	-- The slices of the wheel on a pilot nearby, from the wheel-*.png pictures.
+	Invite = "",
+	Stats = "",
+	Friend = "",
+	Clan = "",
+	Block = "",
 } :: { [string]: string }
 
 -- The image of `name`, ready for an ImageLabel, or nothing while it isn't uploaded.

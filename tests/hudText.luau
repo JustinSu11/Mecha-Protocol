@@ -122,6 +122,16 @@ assert(find(waiting, "Your squad is not").tone == "Warn" and find(waiting, "Abov
 assert(find(waiting, "You finished").tone == "Prize" and find(waiting, "You got a Warden").tone == "Prize")
 assert(find(waiting, "Your Scrap").tone == "Scrap" and find(waiting, "Next:").tone == "Quiet")
 assert(find(waiting, "Level 2").bar == 0.4, "100 of 250 XP is two fifths of the bar")
+-- Where the level and the Scrap have their own place at the top right, the lines leave them out, but not what comes next.
+small.showsLevel = true
+local beside = HudText.lines(small)
+assert(#beside == #waiting - 2 and find(beside, "Next:").tone == "Quiet")
+for _, line in beside do
+	assert(not string.find(line.text, "Your Scrap", 1, true) and not string.find(line.text, "Level", 1, true))
+end
+small.showsLevel = nil
+local level, share, words = HudText.level(small.xp)
+assert(level == 2 and share == 0.4 and words == "100 / 250 XP")
 small.isReady = true
 assert(find(HudText.lines(small), "Your squad is").tone == "Good")
 for _, line in waiting do

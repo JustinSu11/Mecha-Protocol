@@ -8,7 +8,7 @@ local WeeklyRewards = {}
 export type Reward = { crate: string, count: number }
 
 WeeklyRewards.TITLE = "Top of the Heap"
-local TITLE_PLACES = 3
+WeeklyRewards.TITLE_PLACES = 3
 -- A match that ends right at the reset can still add its score a little later, and servers keep a board for 5 minutes.
 local SETTLES_IN = 600
 
@@ -94,7 +94,7 @@ function WeeklyRewards.forPlace(place: number): Reward?
 end
 
 function WeeklyRewards.hasTitle(place: number): boolean
-	return place <= TITLE_PLACES
+	return place <= WeeklyRewards.TITLE_PLACES
 end
 
 function WeeklyRewards.describe(place: number, reward: Reward): string

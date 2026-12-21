@@ -1,5 +1,5 @@
 --!strict
--- Measure the actual display geometry and sample every lid on its way to the fully open pose.
+-- Measure the actual display geometry and sample every lid on its way to the fully open pose, and the little it swings past it.
 local rb = require("@lune/roblox")
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
@@ -52,7 +52,7 @@ for id in require("../src/shared/Crates").list do
 						`{id} outside block at {v}`
 					)
 					if o.Parent == lid then
-						for step = 0, 20 do
+						for step = 0, 23 do
 							local q = cases.motion(id, step / 20) * v
 							assert(q.Y >= -0.001, `{id} below deck at {step}`)
 							if step == 0 then

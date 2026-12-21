@@ -480,8 +480,8 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			end
 		end
 
-		if clock.phase == "Break" then
-			-- Friends whose squad was full when one of them arrived get a squad together, now that nobody fights.
+		if clock.phase == "Break" or clock.phase == "Waiting" then
+			-- Players who teamed up, or whose friend's squad was full, get a squad together, now that nobody fights.
 			for _, player in Squads.regroup() do
 				Docks.refreshSquad(player)
 			end

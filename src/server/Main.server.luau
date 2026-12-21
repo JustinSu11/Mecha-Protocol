@@ -5,6 +5,7 @@ print(`{GameConfig.GameName} server started`)
 
 require(script.Parent.PlayerData).start()
 -- In every place and before anything else, because Roblox counts purchases that nothing answers as handed out.
+require(script.Parent.LimitedShop).start()
 require(script.Parent.Receipts).start()
 require(script.Parent.RandomItemPolicy).start()
 require(script.Parent.Gifts).start()
@@ -15,6 +16,7 @@ require(script.Parent.PilotTag).start()
 require(script.Parent.ClanHall).start()
 require(script.Parent.Remotes.Clan).start()
 require(script.Parent.Remotes.Stats).start()
+require(script.Parent.Remotes.SquadInvite).start()
 
 local yard = workspace:FindFirstChild("SoloYard")
 if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
@@ -46,6 +48,7 @@ if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
 		require(script.Parent.Remotes.QuickTravel).start(yard)
 		require(script.Parent.Remotes.ElevatorPanel).start()
 		require(script.Parent.Remotes.Watch).start()
+		require(script.Parent.Remotes.SquadSign).start()
 		require(script.Parent.Remotes.Admin).start()
 		require(script.Parent.Remotes.CrateOpening).start()
 		require(script.Parent.Alerts).start()

@@ -8,8 +8,11 @@ local Squads = {}
 local roster: SquadRoster.Roster<Player> = { size = 1, squadOf = {}, held = {} }
 -- The friend each player came for, by invite or through Roblox's friends list.
 local cameFor: { [Player]: Player } = {}
--- Those of them whose friend's squad was full when they arrived. They regroup at the next break.
-local apart: { [Player]: boolean } = {}
+-- Who each player teamed up with in the hangar.
+local teamedWith: { [Player]: Player } = {}
+-- Who still has to be brought to whom: friends whose host's squad was full when they arrived, and players who just
+-- teamed up. They move when nobody is in a match.
+local apart: { [Player]: Player } = {}
 
 -- Call before anyone gets a mech.
 function Squads.start(size: number)
@@ -22,7 +25,14 @@ function Squads.start(size: number)
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		SquadRoster.leave(roster, player)
-		cameFor[player], apart[player] = nil, nil
+		cameFor[player], teamedWith[player], apart[player] = nil, nil, nil
+		for _, hosts in { cameFor, teamedWith, apart } do
+			for guest, host in hosts do
+				if host == player then
+					hosts[guest] = nil
+				end
+			end
+		end
 	end)
 end
 
@@ -87,7 +97,7 @@ function Squads.of(player: Player): number
 	cameFor[player] = host
 	local squad = SquadRoster.join(roster, player, os.clock(), seats, here)
 	if host and roster.size > 1 and roster.squadOf[host] ~= squad then
-		apart[player] = true
+		apart[player] = host
 	end
 	return squad
 end
@@ -97,34 +107,88 @@ function Squads.cameFor(player: Player): Player?
 	return cameFor[player]
 end
 
--- Brings friends together whose squad was full when one of them arrived: both move to a squad with room, and
--- friends who came for the same player earlier come along while there is room. Returns everyone who changed squads.
--- Only call it during a break, when nobody is in a match.
-function Squads.regroup(): { Player }
-	local moved: { Player } = {}
-	for friend in apart do
-		apart[friend] = nil
-		local host = cameFor[friend]
-		local squad = host and roster.squadOf[host]
-		if not host or not squad or squad == roster.squadOf[friend] then
-			continue
-		end
-		local group = { host, friend }
-		for other, theirs in roster.squadOf do
-			local together = cameFor[other] == host or cameFor[host] == other
-			if theirs == squad and other ~= host and together and #group < roster.size then
+-- Whether one of the two came for the other or teamed up with them, and they still fight together or are about to.
+local function chose(a: Player, b: Player): boolean
+	local waits = apart[a] == b or apart[b] == a
+	local linked = waits or cameFor[a] == b or cameFor[b] == a or teamedWith[a] == b or teamedWith[b] == a
+	return linked and (waits or roster.squadOf[a] == roster.squadOf[b])
+end
+
+-- Everyone who fights together with this player by choice, directly or through each other, not because the server put
+-- them in one squad.
+local function companyOf(player: Player): { Player }
+	local group = { player }
+	-- The group grows while the loop walks along it.
+	local index = 1
+	while index <= #group do
+		for other in roster.squadOf do
+			if not table.find(group, other) and chose(group[index], other) then
 				table.insert(group, other)
 			end
 		end
-		SquadRoster.regroup(roster, group, os.clock())
+		index += 1
+	end
+	table.remove(group, 1)
+	return group
+end
+
+-- How many fight together with this player by choice, counting the player.
+function Squads.chosen(player: Player): number
+	return 1 + #companyOf(player)
+end
+
+-- Whether someone can still team up with this player.
+function Squads.hasRoom(player: Player): boolean
+	return SquadRoster.canHost(roster, player, companyOf(player), os.clock())
+end
+
+-- The guest joins the host's squad, once the caller knows that both want it. It happens at once between matches, and at
+-- the next break during one. Returns whether it worked, and what to tell the guest if it didn't.
+function Squads.team(host: Player, guest: Player): (boolean, string?)
+	local squad = roster.squadOf[host]
+	if host == guest or not squad or not roster.squadOf[guest] then
+		return false, "That pilot is gone"
+	elseif roster.size == 1 then
+		return false, "Solo has no squads"
+	elseif squad == roster.squadOf[guest] or apart[guest] == host or apart[host] == guest then
+		return false, "You are in the same squad already"
+	elseif not Squads.hasRoom(host) then
+		return false, "That squad is full"
+	end
+	-- The guest leaves whoever they fought with before.
+	cameFor[guest], teamedWith[guest], apart[guest] = nil, nil, nil
+	for _, hosts in { cameFor, teamedWith, apart } do
+		for other, theirs in hosts do
+			if theirs == guest then
+				hosts[other] = nil
+			end
+		end
+	end
+	teamedWith[guest] = host
+	apart[guest] = host
+	return true, nil
+end
+
+-- Brings everyone together who waits for it. Returns everyone who changed squads.
+-- Only call it when nobody is in a match.
+function Squads.regroup(): { Player }
+	local moved: { Player } = {}
+	for guest, host in table.clone(apart) do
+		local group = SquadRoster.bring(roster, host, guest, companyOf(host), os.clock())
 		table.move(group, 1, #group, #moved + 1, moved)
 	end
+	table.clear(apart)
 	return moved
 end
 
 -- Splits players who travel together into parties for a level with squads of `size`.
 function Squads.parties(riders: { Player }, size: number): { { Player } }
 	return SquadRoster.parties(roster, riders, size)
+end
+
+-- How many pilots fit in one squad here: 1, 2 or 3.
+function Squads.size(): number
+	return roster.size
 end
 
 function Squads.count(): number

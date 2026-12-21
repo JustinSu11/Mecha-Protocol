@@ -33,11 +33,11 @@ local function addLabel(head: Instance): TextLabel
 end
 
 -- Writes the tag over a head. Roblox's own name label is turned off, or the name would show twice.
-function PilotTag.show(head: Instance, name: string, clone: number?, title: string?, clan: string?)
+function PilotTag.show(head: Instance, name: string, clone: number?, title: string?, clan: string?, about: string?)
 	local tag = head:FindFirstChild(TAG)
 	local found = tag and tag:FindFirstChild("Label")
 	local label = if found and found:IsA("TextLabel") then found else addLabel(head)
-	label.Text = PilotTagText.write(name, clone, title, clan)
+	label.Text = PilotTagText.write(name, clone, title, clan, about)
 	local humanoid = head.Parent and head.Parent:FindFirstChildOfClass("Humanoid")
 	if humanoid then
 		humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
@@ -52,13 +52,15 @@ local function refresh(player: Player)
 	if not head then
 		return
 	end
+	local about = player:GetAttribute("LookingAbout")
 	PilotTag.show(
 		head,
 		player.DisplayName,
 		-- It arrives with the player's save.
 		if typeof(clone) == "number" then clone else nil,
 		if typeof(title) == "string" then title else nil,
-		if typeof(clan) == "string" and clan ~= "" then clan else nil
+		if typeof(clan) == "string" and clan ~= "" then clan else nil,
+		if typeof(about) == "string" then about else nil
 	)
 end
 
@@ -79,7 +81,7 @@ function PilotTag.start()
 		player:GetAttributeChangedSignal("Clone"):Connect(function()
 			refresh(player)
 		end)
-		for _, name in { "Title", "ClanTag" } do
+		for _, name in { "Title", "ClanTag", "LookingAbout" } do
 			player:GetAttributeChangedSignal(name):Connect(function()
 				refresh(player)
 			end)

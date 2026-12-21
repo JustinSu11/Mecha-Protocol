@@ -76,6 +76,10 @@ The target is about 32 players per server. Trio has 33 so that every squad can b
 - **Squadmates:** no damage between them, from weapons or collisions.
 - **Forming squads:** a player who joins a server fills an open spot in a squad, the fullest one first, and squads stay together until someone leaves. The HUD lists your squadmates between matches. Players who take the elevator together end up in the same squad if they fit, so friends can pick each other. The first to arrive holds the places of the others for a minute, because not every device loads equally fast (Claude's choice). This is a starting rule, not a final one.
 - **Inviting friends:** an INVITE button in the hangar opens Roblox's own list of friends to invite. A friend who accepts joins the same server and lands in the squad of whoever invited them, if it has room. Justin agreed to this on 2026-12-19, because playing with friends is what brings players back most. The rest is Claude's choice: a friend who joins through Roblox's friends list is treated the same, it only works between Roblox friends, and the button doesn't show for players Roblox doesn't let send invites. **When that squad is already full,** the two friends regroup: both move to a squad with room for them, a new one if need be, and whoever shared the old squad stays in it. Justin chose this on 2026-12-19. Claude's choices: it happens during the next break, never during a fight, and friends who came for the same player earlier move along while there is room.
+- **Teaming up in the hangar:** Justin asked on 2026-12-21 that players can walk up to a pilot who looks for a group and team up with them, and invite any pilot they meet. The guest moves to the host's squad at once, or at the next break if a match is running. Claude's choices: if strangers fill the host's squad, the two move to a squad with room, like invited friends do, and whoever the host already chose to fight with comes along. A squad is only full for new guests when the host chose everyone in it. The guest leaves their old squad. Solo has no squads.
+- **Inviting a pilot nearby:** the invited pilot has 60 seconds to say yes or no. After a no, that host can't ask them again for 5 minutes. The two have to stand within 40 studs when the invite goes out. Claude chose these numbers. The host asks from the interact wheel, and the guest gets a small alert at the top right, like a clan invite.
+- **Looking for a squad:** the Squad up [emote](#emotes) puts a sign over the pilot, like a seller's in Warframe's bazaar. Justin asked for it on 2026-12-21 and approved [how it looks](screens/README.md#the-emote-wheel-and-finding-a-squad). The pilot raises an arm under "Looking for squad" with the places in their squad, and their level and Power stand under their name. Anyone who walks up gets Team up on the wheel around them and joins at once, because the sign is the host's yes. The sign goes away when its pilot walks 3 studs, gets into the rig or has a full squad.
+- **Teaming up in Solo:** Solo has no squads, so the two ride to Duo together after a countdown of 10 seconds, and either can stay. Justin approved this on 2026-12-21. The ride needs Duo's place. Until it exists, Squad up is grey in Solo.
 - **Squads that aren't full** can fight too. Score and pay are personal, and everyone in the winning squad gets the win bonus, even if their own mech was destroyed.
 - **Teaming in solo:** only one player can win, and only damage you deal scores, so two players who refuse to fight each other fall behind if time runs out.
 - **Arena:** a wide scrapyard in the center of the ring with a new layout every match. Squads rise into it at random places all over the arena, evenly spaced from each other. Measure first contact with actual mechs during playtests. See [The arena](#the-arena).
@@ -215,7 +219,7 @@ Match information is on each player's HUD, not on screens in the world, so it is
 
 The server owns the timers and counts. The HUD only displays them, and it has to stay readable on a phone.
 
-The HUD is one plate at the top. The first line is the heading, with what is happening and the time. Lines are colored by what they mean: green for good news, yellow for a warning, red for danger, brass for Scrap and blue for the shield. In a fight the plate goes away, as in Robocraft, so the arena shows. The squads' scores are two thin bars at the top with the clock between them, and the other lines float in the top left corner. Power is a big percent over a row of white cells at the bottom left, or at the bottom middle on a touch screen, where the thumbstick has the left. A red line marks 25%, where the mech explodes, and the cells turn yellow and then red. The shield is a thin blue bar below. On a keyboard or gamepad, round dials at the bottom right show the boost, the ability and the repair with their keys. The end of a match is a dark band across the arena. The level line has a bar for the XP to the next level. The crosshair is four ticks around a dot, and turns into a red cross when no weapon can reach the target.
+In the hangar, an orange plate at the top says what is happening and the time, with the other lines on a plate below it. Lines are colored by what they mean: green for good news, yellow for a warning, red for danger, brass for Scrap and blue for the shield. In a fight the plate goes away, as in Robocraft, so the arena shows. The squads' scores are two thin bars at the top with the clock between them, and the other lines float in the top left corner. Power is a big percent over a row of white cells at the bottom left, or at the bottom middle on a touch screen, where the thumbstick has the left. A red line marks 25%, where the mech explodes, and the cells turn yellow and then red. The shield is a thin blue bar below. On a keyboard or gamepad, round dials at the bottom right show the boost, the ability and the repair with their keys. The end of a match is a dark band across the arena. The level line has a bar for the XP to the next level. The crosshair is four ticks around a dot, and turns into a red cross when no weapon can reach the target.
 
 **The end of a match gets its own card,** like the top games' results: VICTORY! in gold, DEFEAT, or MATCH OVER when nobody won, in big letters, who won, a tile each for the Scrap, the XP and anything new, such as crates and levels, and the level bar. Under them, a table lists every fighter by score, with their damage: the player's squad in blue, the others in red, and the player's own row lit. It takes the place of the results lines in the plate. During a fight, two pills above the plate show the player's squad's score and the best other squad's, like the team scores of the top games.
 
@@ -223,20 +227,23 @@ The HUD is one plate at the top. The first line is the heading, with what is hap
 
 ### Look of the screens
 
-**Every screen looks like Robocraft's, and sells like the top Roblox games.** Justin asked for this on 2026-12-21, for the shop and every other screen, and approved the look the same day. The game world stays visible behind a screen, and alerts block as little as possible. It replaces the bright blue look. The world, the hangar and the models stay grimdark. The design is the [shop in Robocraft's look](https://claude.ai/artifact/WSzwGWp2JAQuozyn6vQKUw), with pictures in [docs/screens](screens/README.md#shop-robocraft-look). The game builds every screen from `src/client/ShopUi.luau`. The shop, the fight, the match results and the spectator view follow their new frames. The hangar, the inventory and the builder have [frames too](screens/README.md#the-other-screens-robocraft-look), but keep their old layout in the game until they are built. The remaining windows have the new colors, fonts and pieces in their old layout.
+**Every screen looks like Robocraft's, and sells like the top Roblox games.** Justin asked for this on 2026-12-21, for the shop and every other screen, and approved the look the same day. The game world stays visible behind a screen, and alerts block as little as possible. It replaces the bright blue look. The world, the hangar and the models stay grimdark. The design is the [shop in Robocraft's look](https://claude.ai/artifact/WSzwGWp2JAQuozyn6vQKUw), with pictures in [docs/screens](screens/README.md#shop-robocraft-look). The game builds every screen from `src/client/ShopUi.luau`. The shop, the hangar, the parts window, the builder, the fight, the match results and the spectator view follow [their new frames](screens/README.md#the-other-screens-robocraft-look). The remaining windows have the new colors, fonts and pieces in their old layout.
 
 | Piece | Look |
 | --- | --- |
-| Windows | Dark panels, 84% solid, with thin grey lines and almost square corners. The name is orange, over a thin orange line |
-| Buying | Green, and nothing else is green except bars and texts that mean "good", so the buy button always stands out |
+| Windows | Slate blue panels, 88% solid, with thin lighter lines and almost square corners. The name is orange, over a thin orange line |
+| Buying | A thick, glossy green plate with the price as its biggest text. It grows under the pointer and drops onto its edge when pressed. Without enough Scrap it is grey with a red price. Nothing else is green except bars and texts that mean "good" |
+| Offers, such as crates for Robux | The whole card is the button: a big picture of what you get, a name, and the price on a green foot. A red star says what a bundle really saves, and the one that saves most says BEST. Justin approved [both](screens/shop-robocraft/buy-buttons.jpg) on 2026-12-21. The slant of the plate and the sun rays behind the picture wait for uploaded images |
 | The main action that costs nothing | Orange with black text, such as Save, Fuse, Claim and Collect |
 | Leaving, sales and what you can't afford | Red |
 | Picked tabs, chips and rows | Orange |
-| Every other button | Dark grey with a darker bottom edge |
+| Every other button | Lighter slate with a darker bottom edge |
+| Brightness | Never near-black. Justin found the first version too dark on 2026-12-21. A frame should be at least as bright on average as [Robocraft's Robot Shop](https://steamcommunity.com/app/301520), about 30 of 100, with almost nothing below 12. The numbers are Claude's |
 | Scrap | Gold, wherever a price or a balance shows |
 | Parts | A strip in the grade's color with its name in black, over a picture tinted in that color |
 | Text | Oswald in capitals for headings and buttons, Titillium Web for the rest. Roblox ships both |
-| The buttons at the left edge | Colored squares with a white icon and a short name beside them. Their colors are from the old look until the hangar screen is designed |
+| The buttons at the left edge | See-through tabs with an orange icon and name, like the kinds in Robocraft's inventory. Leaving the mech is red |
+| The top of the hangar | An orange plate in the middle says what happens next, such as the next match. The level and the Scrap sit at the top right, with the Leaderboard button below. On a phone there is no room for them there, so they are lines under the orange plate |
 
 - **Every screen is designed first, in Figma or with the Claude design skill, then brought into the game.** Justin asked for this on 2026-12-20. The rule is in [AGENTS.md](../AGENTS.md#screens).
 - **Code for the layout, images for the art.** Justin chose this on 2026-12-20. Code builds the layout, the text and the numbers from one shared set of pieces, `src/client/ShopUi.luau`. The textured plates, frames and icons come out of the design as images. Until an image is uploaded and approved by Roblox, the plain coded plate shows in its place, so nothing waits for an asset.
@@ -246,11 +253,11 @@ The HUD is one plate at the top. The first line is the heading, with what is hap
 
 #### The shop's look
 
-**The shop looks like Robocraft's Robot Shop and sells like the top Roblox games.** A bar across the top holds the tabs, the Scrap and the way out, and the cards lie over the hangar. A picked part or crate stands in the hangar itself, with one panel at the right. On a keyboard, 1 to 5 switch the tabs. The selling principles from 2026-12-20 stay:
+**The shop looks like Robocraft's Robot Shop and sells like the top Roblox games.** A bar across the top holds the tabs, the Scrap and the way out, and the cards lie over the hangar. A picked part or crate stands in the hangar itself, with one panel at the right. On a keyboard, 1 to 6 switch the tabs. The selling principles from 2026-12-20 stay:
 
 | Principle | What the shop does |
 | --- | --- |
-| One color draws the eye | The buy button is the only bright green thing. Everything else is dark |
+| One color draws the eye | The buy button is the only bright green thing on a slate blue screen |
 | Colors carry meaning | Green buys, red means you can't or the clock is running, gold is Scrap. A price you can't afford turns red |
 | Rarity is visible | Every grade has its own strip and picture color. The color gets stronger with the grade, 7 to 9 also get an edge in it, and 10 to 12 a moving shine |
 | Every card moves | Justin asked on 2026-12-21 for every shop item to move. The light behind the model swells and shrinks, weapons lie on a diagonal and fill the picture, and the top grades shine. The turning rays and sparkles of the bright look are gone, because the approved frames don't have them (Claude's reading) |
@@ -259,7 +266,7 @@ The HUD is one plate at the top. The first line is the heading, with what is hap
 | Few choices at a time (Hick's law) | Tabs, and a Featured tab first with at most five offers |
 | Anchoring and scarcity | Crossed-out old prices, sale and best-value tags, timers, once-only tags |
 | Something new is marked | A red dot on a tab that has new items, and a NEW tag on the item |
-| Feedback | Every purchase ends on a reveal of what you got: parts rise on lit hexagon pads with the hangar behind them, as in Robocraft. A crate shows its three best parts and lists the rest |
+| Feedback | Every purchase ends on a reveal of what you got: parts rise on lit hexagon pads with the hangar behind them, as in Robocraft. A crate shows its three best parts and lists the rest. The best part stands in front and is the biggest. After opening several crates at once, the button to go on says how many it opens. Before that, every Robux purchase is thanked for: the pad in the player's dock bursts with light, sized to a part's grade. A purchase without a grade gets the smallest show, in gold. In the builder, in a match and for a new clan only a few words appear at the top (Claude's choice) |
 
 Claude's choices, not Justin's: which offers sit on Featured, and that tags such as "-30%" sit flat in the corner instead of as a diagonal ribbon, because Roblox can't cut a turned label off at the card's edge. A ribbon needs an uploaded image. Bundle discounts show as `[X]%` until Justin sets them.
 
@@ -438,6 +445,15 @@ Pilots don't sit inside their mech. Each hangar dock has a piloting rig: the pil
 - **Unplugging:** outside a match, a pilot can unplug at any time. The mech goes back to its dock. During a match they can't unplug.
 - **Dying:** when the mech explodes, the rig overloads and kills the pilot. Keep it quick and bloodless, with sparks and a flash, so the game suits Roblox's younger players.
 
+### Emotes
+
+Pilots on foot in the hangar can wave, point, cheer, laugh, dance in three ways, and look for a squad. Justin asked on 2026-12-21 for emotes on a wheel, and that each one shows a 3D figure doing it, like in RIVALS.
+
+- **The wheel:** hold G, point and let go, or tap G and click. The numbers 1 to 8 pick right away. A controller uses the D-pad down, the left stick and A. Phones have an EMOTE button.
+- **All eight are free.** The moves are the ones every Roblox avatar has, except the raised arm of Squad up. The names Groove and Shuffle, and which emotes there are, are Claude's choice.
+- Any step ends an emote. In the mech, the builder or a window, the wheel doesn't open.
+- **Not built yet:** choosing which emote sits where on the wheel, as in the approved Change emotes frame.
+
 ### Clones
 
 - The new clone wakes up in the hangar a few seconds after the death, so the player can spectate, practice or build right away.
@@ -547,7 +563,7 @@ Justin asked on 2026-12-18 for a build mode that works like Robocraft's: pick a 
 
 **The stage.** Opening the builder at the dock moves the camera to a build bay: the mech stands on a floor with a 10-stud grid, one line for each cell, and the camera flies around it freely. The mech in the dock is rebuilt when the player saves.
 
-**On a computer it builds like Robocraft's garage.** Justin asked on 2026-12-21 for build mode to work exactly like Robocraft's. In Robocraft the camera is the builder's own eyes: W A S D fly, Space goes up, Shift goes down, the part goes where the crosshair points, Q opens the inventory, the scroll wheel turns a block, F or the middle button picks up the block under the crosshair, and the paint tool colors the whole robot with the other mouse button ([Quick start](https://robocraft.fandom.com/wiki/Quick_start) and [Controls](https://robocraft.fandom.com/wiki/Controls), Robocraft wiki). So the builder opens with every panel put away: the mouse turns the camera, a crosshair sits in the middle of the screen, and only the summary line, the help line and the quick slots stay. Q brings out the parts, the tools and the mech's numbers, and frees the mouse to use them. Q again puts them away. Phones keep the drag and tap controls below, since Robocraft had no phone version. The size of the crosshair and the turn speed are Claude's choices.
+**On a computer it builds like Robocraft's garage.** Justin asked on 2026-12-21 for build mode to work exactly like Robocraft's. In Robocraft the camera is the builder's own eyes: W A S D fly, Space goes up, Shift goes down, the part goes where the crosshair points, Q opens the inventory, the scroll wheel turns a block, F or the middle button picks up the block under the crosshair, and the paint tool colors the whole robot with the other mouse button ([Quick start](https://robocraft.fandom.com/wiki/Quick_start) and [Controls](https://robocraft.fandom.com/wiki/Controls), Robocraft wiki). So the builder opens with every panel put away: the mouse turns the camera, a crosshair sits in the middle of the screen, and only the bar at the top, the mech's numbers, the list of keys and the quick slots stay. Q brings out the parts, the tools and the mech's numbers, and frees the mouse to use them. Q again puts them away. Phones open with the parts put away too, but keep the drag and tap controls below, since Robocraft had no phone version. The size of the crosshair and the turn speed are Claude's choices.
 
 **Placing parts**
 
@@ -564,12 +580,12 @@ Justin asked on 2026-12-18 for a build mode that works like Robocraft's: pick a 
 | --- | --- | --- |
 | Add the picked part | Click | Tap to see it, tap the same spot again to add it |
 | Add a row | Hold the button and sweep the crosshair | Not on phones |
-| Parts and tools out, or away | Q | Always out |
+| Parts out, or away | Q | PARTS |
 | Turn the part | Scroll or R | ROTATE |
 | Mirror on or off | M | MIRROR |
 | Move the mirror half a cell | [ and ] | Not on phones |
 | Remove a part | Right-click, or X and click | REMOVE, then tap |
-| Pick up the kind of part under the pointer | F or middle-click | Pick it under PARTS |
+| Pick up the kind of part under the pointer | F or middle-click | Pick it in the list of parts |
 | Paint the whole mech | Right-click with PAINT | The button for every part under PAINT |
 | Undo and redo | Z and Y | UNDO and REDO |
 | Build, remove and paint tools | B, X and P | BUILD, REMOVE and PAINT |
@@ -581,11 +597,12 @@ Justin asked on 2026-12-18 for a build mode that works like Robocraft's: pick a 
 
 **The screen**
 
-- **Parts** on the left: tabs for each part type, a search box, and a card for each part the player owns with its grade color and how many copies are left. Picking a part shows its numbers and passive in plain words.
+- It follows [its frames](screens/README.md#the-other-screens-robocraft-look), in Robocraft's look.
+- **Parts** are put away until PARTS or Q brings them out: a column with the kinds of parts, a search box, and a card for each part the player owns, filled with its grade's color, with how many copies are left. The free cubes come first. The picked part shows its picture, numbers and passive in plain words.
 - **Quick slots** along the bottom hold the last nine parts picked.
-- **The mech** on the right: Power and bracket, READY or NOT READY, six checks (CPU, movement, weapon, size, parts and owned copies) and the mech's health, shield, weight, how much its movement parts carry, speed, turning and firepower. The weight turns red when it is more than they carry, because the mech is slower then (Claude's choice). Everything updates with each change, and a failed check says exactly what is missing.
-- **Tools** along the top: build, remove, paint, mirror, rotate, undo, redo, center, archive, save and exit.
-- On a phone, the parts and the mech's numbers are drawers that slide away. The camera keeps the whole mech in the room the panels leave, so it stays in view. Every tool is a button.
+- **The mech** on the right: a small panel says READY or NOT READY with its main numbers. Clicking it opens all of them: six checks (CPU, movement, weapon, size, parts and owned copies) and the mech's health, shield, weight, how much its movement parts carry, speed, turning and firepower. The weight turns red when it is more than they carry, because the mech is slower then (Claude's choice). Everything updates with each change, and a failed check says exactly what is missing.
+- **The bar** along the top: build, parts, paint, mirror, undo, how much Power the mech uses out of its bracket's limit, the time left in the match, exit and save. Remove, rotate, redo, center and archive have smaller buttons next to it. The match's other lines stay hidden while building.
+- On a phone, the parts and the mech's numbers open over the build and close again. The camera keeps the whole mech in the room the panels leave, so it stays in view. Every tool is a button.
 - Leaving with unsaved changes asks first: save and leave, leave without saving, or keep building.
 - Painting works as before, inside the same screen: pick a piece, a color and a finish, then click parts, or paint every part at once.
 
@@ -949,7 +966,7 @@ Every type of part can be earned by playing, up to Cataclysm-Grade (9). The top 
 
 Justin asked on 2026-12-21 to test the published game too, while it is private. The accounts in `src/server/Admins.luau` (Justin's Conbano01 and Danny's GummyChamp7) get the same kit in their real save each time they join: it tops up what they used and never takes away what they have more of.
 
-**The admin panel.** Justin asked on 2026-12-21 for an admin panel for him and Danny, with tester tools and moderation, and approved [its design](screens/README.md#admin-panel). Only the accounts in `src/server/Admins.luau`, and anyone in a Studio playtest, see the purple ADMIN button at the top left, and the server checks every press again. It has three tabs:
+**The admin panel.** Justin asked on 2026-12-21 for an admin panel for him and Danny, with tester tools and moderation, and approved [its design](screens/README.md#admin-panel). Only the accounts in `src/server/Admins.luau`, and anyone in a Studio playtest, see the purple ADMIN button at the top left, which moves below the match lines in a fight and hides while a window or the builder is open, and the server checks every press again. It has three tabs:
 
 - **Players:** give parts, crates, Scrap and XP; go to, bring, heal, god mode and freeze; kick, ban for 1 day, 7 days or forever, and wipe a save. Kick, ban and wipe ask once more first. A ban covers every server and the player's other accounts.
 - **Match & me:** start the fight now, skip the break, end the fight with the normal pay; set how many squads of bots join each match, or none; announce to this server or every server; shut down the server; god mode and hiding for yourself; refill your kit, or start over as a new player once.
@@ -1315,7 +1332,7 @@ These are our own starting numbers, to adjust after the load test. Roblox gives 
 
 - Any 10 parts of the same grade work, and the player chooses which part of the next grade they get. The choice is always the normal version, never a paid-only one.
 - It is never random, because Roblox treats random fusing as a paid random item when paid parts go in.
-- **Where it lives:** Justin asked for fusing to be part of the inventory. The hangar's INVENTORY button opens a window with two tabs. PARTS lists every part the player owns with the best grade first, how many are spare, and what a tapped part does. FUSE is the fusing page. A tapped part with a spare copy has a button that opens FUSE on its grade. Justin chose on 2026-12-18 that the inventory is its own window in the hangar, not the builder's part list. What the PARTS tab shows is Claude's choice. Since 2026-12-21 it follows the [game screens canvas](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e) Justin had built: a grid of shop-style cards with the part's model, its grade's color and an "x3" count, and a tapped part big at the right with its numbers and the fuse button. FUSE shows the parts going in, an arrow and the part that comes out above the lists. The canvas draws three slots; the game keeps the ten parts the rules need, so one picture with "4/10" stands for them (Claude's choice).
+- **Where it lives:** Justin asked for fusing to be part of the inventory. The hangar's INVENTORY button opens a window with two tabs. PARTS lists every part the player owns with the best grade first, how many are spare, and what a tapped part does. FUSE is the fusing page. A tapped part with a spare copy has a button that opens FUSE on its grade. Justin chose on 2026-12-18 that the inventory is its own window in the hangar, not the builder's part list. The PARTS tab follows its [Robocraft-look frame](screens/README.md#the-other-screens-robocraft-look) since 2026-12-21: the kinds in a column at the left, cards filled with the grade's color and how many the player owns, and the picked part at the right with its numbers. Its panel can also sell a spare one, for the same Scrap as the shop. FUSE shows the parts going in, an arrow and the part that comes out above the lists. The canvas draws three slots; the game keeps the ten parts the rules need, so one picture with "4/10" stands for them (Claude's choice).
 - It can't flood the game with rare parts. A free player doing 5 fights a day who fuses every crate part gets about 15 parts of grade 7 a year instead of about 6, and a Forbidden part would take them decades. Parts bought with Scrap can be fused too, on purpose, and ten Siege-Grade parts make one Warlord-Grade part. Price Siege-Grade parts high enough that this stays a long grind.
 
 ## Loot boxes and store
@@ -1426,14 +1443,20 @@ Players can buy a permanent account upgrade for Robux that lets them reroll up t
 
 **Opening a crate**
 
-- Crates drop into the player's dock at mech scale and break open. Light leaking through the cracks hints at the grade, and each grade has its own color and sound.
+- Crates drop into the player's dock at mech scale, rattle on a lit pad and burst open. Light leaking through the cracks hints at the grade, and each grade has its own color and sound.
+- **The show matches the rarity, and the hangar stays visible behind it.** Justin decided both on 2026-12-21, wants no confetti because it looks childish, and approved [the design](screens/README.md#a-crate-opening). It is a real scene in the hangar that lights it up, never a picture over the screen. The grade of the best part sets the strength. The four groups are Claude's choice:
+  - Junk to Street: dust and a few sparks.
+  - Riot to Siege: a short beam, more sparks and flying scrap.
+  - Warlord to Cataclysm: a tall beam, two shockwaves and embers.
+  - Extinction to Forbidden: a beam to the roof, lightning and three shockwaves.
+- The opening takes 5 seconds, and the crate bursts after 2.
 - The server rolls the result before the animation starts. The animation never fakes a near miss.
 - Players can skip it, and can open several crates at once.
-- When the crate splits, the screen flashes in the grade's color and shows the name and grade of the best part in big letters. Until then, only the light in the cracks gives the grade away.
+- When the crate bursts, the grade of the best part shows in big letters with its name below. Until then, only the light in the cracks gives the grade away.
 
 **Server alerts**
 
-When a player gets something good, an alert appears at the top of the screen for everyone in that server who is in the hangar or a practice arena, such as "Dana pulled a Forbidden Railgun from a Doomsday Crate!"
+When a player gets something good, a small alert slides into the top right corner for everyone in that server who is in the hangar or a practice arena, such as "Dana pulled a Forbidden Railgun from a Doomsday Crate!"
 
 | How they got it | Grades that trigger an alert |
 | --- | --- |
@@ -1443,11 +1466,12 @@ When a player gets something good, an alert appears at the top of the screen for
 
 - Paid crates need a higher grade, because every one holds at least grade 8 and alerts for all of them would become noise.
 - Parts bought directly in the store or the Black Market don't trigger an alert, because there was no luck or work involved.
-- The alert uses the grade's color. Forbidden gets a bigger alert.
+- The alert uses the grade's color and shows a small picture of the part. Forbidden stays 10 seconds and the others 6. Two show at once, and the rest wait.
+- **Alerts stay out of the way.** Justin found the first ones too obstructing on 2026-12-21. They never reach the middle of the screen, and wait while a window, the builder or the match results are open. The sizes and times are Claude's choices, after the small message lines of Sol's RNG.
 - Alerts are visual only. They play no sound.
 - It appears after the crate's opening animation ends, so it doesn't spoil the result.
 - **Players in a match never see alerts,** from the moment the hangar door shuts until they are back in the hangar. Alerts they missed are not shown later.
-- It sits below the match timer.
+- Boosts for the whole server show above the alerts with the time left, and buying one shows an alert too. See [Server boosts](#server-boosts).
 - If a player opens several crates at once, the server sends one alert for the best part.
 - The server sends the alert. A client can't trigger one.
 - **It shows the odds** of the grade from that crate, such as "0.25% chance". Justin approved rare-drop alerts with their odds on 2026-12-21, after Sol's RNG, whose server messages say "CHANCE OF 1 IN N". Fusing has no odds, so its alert has none.
@@ -1550,6 +1574,7 @@ Justin approved on 2026-12-21 boosts that one player buys for everyone in the se
 - **It doubles only the match reward:** the Scrap and XP a fight pays. Looted Scrap is never doubled, so a boost can't buy a win (pillar 3).
 - Everyone in the server sees who bought it, and the time left.
 - It ends with the server. It is never a gift, since everyone already gets it.
+- Both are in the shop's Extras tab.
 
 ### Season pass
 
@@ -1586,7 +1611,7 @@ Justin decided on 2026-12-21 that the words over a pilot's head are titles, earn
 - A player owns every title they earned and wears one at a time. They pick it, or the game shows the rarest one they have.
 - "Top of the Heap" comes from the [weekly leaderboard](#leaderboard-tablet) and lasts while the player holds it.
 - Season 1's titles, Claude's names after the mechyard theme: free track Yard Hand (level 8), Crane Jockey (24) and Mechyard Regular (48); premium track Hot Welder (5), Chrome Polisher (20), Foreman (45) and Yard Boss (50).
-- The menu to pick a title isn't built yet.
+- The Titles button in Inventory opens the menu to pick one. It lists every title with how to earn it, the player's own first, and their pilot stands beside it. Where the button is, is Claude's choice.
 
 ### Season themes
 
@@ -1625,6 +1650,18 @@ Justin agreed on 2026-12-20 to sell these for 100 Robux or less. The prices are 
 - The starter pack holds crates, so its page shows the odds of a Rustbox before the purchase.
 - What emotes and banners look like, and which ones there are, is open. They aren't in the code yet.
 - Camouflage isn't in the list of finishes, because it needs a texture and [part models have none](#part-grades).
+
+### Limited palettes
+
+Justin agreed to numbered limited palettes on 2026-12-21. The details are Claude's choices.
+
+- Each limited palette has 500 copies, and a player can have one of them. Copies are numbered in the order they are paid for, and the number shows on the player's copy.
+- A sold-out palette never comes back. A new one comes out each week. One that isn't sold out stays on sale.
+- They cost 199 Robux, set from RIVALS, which sells single skins for 299 to 599. Normal palettes are planned at 25 to 75.
+- All servers share one count. A copy is set aside while the purchase window is open, for an hour at most, so nobody pays for one that is gone. Only a payment that arrives later than that can go past 500, because the game can't give Robux back.
+- They can't be gifted.
+- The first three are Molten Slag (furnace orange), Coolant Leak (glowing teal) and Gilded Wreck (worn gold), 12 colors each.
+- The shop's Extras tab shows them with how many copies are left. Under 50 the card turns red. A sold-out one stays there in grey.
 
 ### Gifts
 
@@ -1725,6 +1762,7 @@ The archive is a public library of builds that players chose to share.
 - **What is shared:** the parts, their positions and the paint. The upload is a snapshot, so later changes to the player's own build don't change it. To change it, the player uploads again and removes the old one.
 - **Limit:** 10 uploads per player. They can remove their own uploads at any time.
 - **Names:** every upload has a name of up to 30 characters. It is filtered with `TextService` like all player text, and other players see only the filtered version.
+- **Getting what is missing:** a copied build lists the parts the player doesn't own, each with a button that gets it, and one button that buys every part sold for Scrap. Justin approved this on 2026-12-21. A part sold for Scrap or Robux is bought right in the builder. Any other opens the shop at its crates, and the copied build waits until the player opens the builder again. The button names the crate with the best chance of the part's grade (Claude's choice).
 - **Browsing:** players open the archive from the builder or the leaderboard tablet. They can sort by most copied or newest, and filter by movement type. Each entry shows a 3D preview, its Power and bracket, the part count, the uploader's name and how many times it was copied.
 - **Copying:** copying opens the build, with its paint, in the builder. On foot, it waits until the player opens the builder at their dock. Saving it replaces their current build. Copying someone else's upload raises its copy count.
 - **Reporting:** players can report an upload for its name or for an offensive shape. An upload is hidden once 3 different players reported it, so nobody can hide a build alone. Its owner still sees it, marked as hidden, but nobody can copy it. A player who reports an upload stops seeing it right away. A developer reviews it and can show it again with `Showcase.restore`.
@@ -1773,7 +1811,11 @@ The board pays each player once a week, even if they rejoin or switch servers. T
 
 ### Player statistics
 
-Justin asked on 2026-12-21 for a statistics page, and for a way to inspect other players' statistics and see their current mech build. How it works is Claude's choice, and the screens wait for Justin's OK on [their design](https://claude.ai/artifact/SNRujDMBJszd8v16N7QV6f). Until then only the server side is in the game.
+Justin asked on 2026-12-21 for a statistics page, and for a way to inspect other players' statistics and see their current mech build. He approved [the design of the screens](screens/README.md#player-statistics) the same day. The details below are Claude's choice.
+
+- **The Stats window:** a STATS button beside LEADERBOARD opens it on foot in the hangar. "My stats" shows the player's own page, and "Players here" lists everyone in the server. A pilot's page has their totals at the right, their mech's numbers and parts at the left, and the mech itself between them, which turns when dragged.
+- **From the leaderboard:** each row has a SEE STATS button that opens that player's page.
+- **From a pilot in the hangar:** Justin asked on 2026-12-21 for a button to interact with a nearby pilot, with a wheel of things to do such as invite, inspect and report. He asked for the wheel to sit on the pilot, and approved its look the same day. T, or a tap on a phone, opens it within 12 studs. It holds: invite to squad, see stats, add friend, invite to clan (only for a clan's Leader and Officers, on a pilot without a clan) and block. There is no Report: Roblox only takes reports through its own menu, and Justin decided on 2026-12-21 to leave it out then. The key, the distance and the list are Claude's choices.
 
 - **What it shows:** level, fights, wins, mechs destroyed (by guns, ramming, blades and fists, and how many had at least twice the pilot's Power), deaths, K/D and damage dealt. These are the totals that [achievements](#parts-and-progression) already count, so everyone starts with their real history, and nothing new is saved.
 - **What counts:** the same as for achievements. A match counts as a fight once the player has dealt damage in it, and practice never counts.
