@@ -19,12 +19,19 @@ local function publish(character: Model, mech: Model?)
 		character:SetAttribute("SyncSpeed", nil)
 		character:SetAttribute("SyncAim", nil)
 		character:SetAttribute("SyncPunches", nil)
+		character:SetAttribute("SyncHits", nil)
+		character:SetAttribute("SyncThrust", nil)
+		character:SetAttribute("SyncSince", nil)
 		return
 	end
 	-- Rounded, because only values that change are sent.
 	local velocity = root.AssemblyLinearVelocity
 	local speed = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
 	character:SetAttribute("SyncSpeed", roundTo(speed, 5))
+	-- When they plugged in, so devices only show them bracing into the rig right then.
+	if character:GetAttribute("SyncSince") == nil then
+		character:SetAttribute("SyncSince", workspace:GetServerTimeNow())
+	end
 	local target = Weapons.aimOf(mech)
 	local aim: Vector3? = nil
 	if target then
@@ -36,6 +43,8 @@ local function publish(character: Model, mech: Model?)
 	end
 	character:SetAttribute("SyncAim", aim)
 	character:SetAttribute("SyncPunches", mech:GetAttribute("Punches"))
+	character:SetAttribute("SyncHits", mech:GetAttribute("Hits"))
+	character:SetAttribute("SyncThrust", mech:GetAttribute("Thrusting"))
 end
 
 -- A dead pilot keeps the last values, which tell devices that the rig killed them.
