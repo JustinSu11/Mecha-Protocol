@@ -6,6 +6,7 @@ local PartBlock = require(Shared:WaitForChild("PartBlock"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
+local ViewFit = require(Shared:WaitForChild("ViewFit"))
 
 local PartPreview = {}
 
@@ -26,7 +27,12 @@ function PartPreview.aim(view: ViewportFrame, turn: number)
 		return
 	end
 	local frame, size = model:GetBoundingBox()
-	local distance = size.Magnitude / 2 / math.tan(math.rad(FIELD / 2)) * 1.05
+	local room = view.AbsoluteSize
+	local distance = if view:GetAttribute("IsMech")
+			and room.X > 0
+			and room.Y > 0
+		then ViewFit.distance(size, TILT, math.rad(FIELD), room.X / room.Y)
+		else size.Magnitude / 2 / math.tan(math.rad(FIELD / 2)) * 1.05
 	local shows = view:GetAttribute("Shows")
 	local isPad = typeof(shows) == "string" and Parts.jobs[shows] == "HoverPad"
 	local around = CFrame.Angles(0, turn, 0) * CFrame.Angles(if isPad then PAD_TILT else TILT, 0, 0)
@@ -41,6 +47,7 @@ function PartPreview.clear(view: ViewportFrame)
 		end
 	end
 	view:SetAttribute("Shows", nil)
+	view:SetAttribute("IsMech", nil)
 end
 
 -- `shows` is remembered, so asking for the same thing again costs nothing.
@@ -81,6 +88,9 @@ function PartPreview.build(view: ViewportFrame, shows: string, build: BuildRules
 		block.Parent = model
 	end
 	fill(view, shows, model)
+	-- Its room can be much narrower than a part's, between two panels.
+	view:SetAttribute("IsMech", true)
+	PartPreview.aim(view, PartPreview.TURN)
 end
 
 -- Puts a lit hexagon in `color` under the part the window shows. Three bars across each other make the hexagon.

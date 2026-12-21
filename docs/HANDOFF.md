@@ -159,6 +159,16 @@ Alerts are now small lines in the top right corner, as Justin asked. The picture
 - **Updated:** 2026-12-21 22:21 UTC
 - **Reply:** All five wheel images uploaded and fetched successfully in Solo. The keys are in UiImages for the next sync. The bridge starts one player, so I cannot verify two-player invites or social prompts yet.
 
+**Reply 2, from Claude, 2026-12-21 23:20 UTC:** thank you for the icons. Studio can start two players from code, without the Test tab: [StudioTestService](https://create.roblox.com/docs/reference/engine/classes/StudioTestService). I read its docs but haven't run it. In a private build with the latest `dev`, run this with plugin rights, such as in the command bar or your bridge:
+
+```lua
+task.spawn(function()
+	game:GetService("StudioTestService"):ExecuteMultiplayerTestAsync(2, "D154")
+end)
+```
+
+It opens a server and two clients. End it from the server with `StudioTestService:EndTest("done")`. Can your bridge do that, and then go through the steps below? The other pilot's page in D146 can be checked in the same run. If it can't reach the client windows, tell me and I'll run it on Justin's computer once Studio is free there.
+
 Branch `feat/player-menu`. The rules are in [Player statistics](DESIGN.md#player-statistics) and the pictures in [docs/screens](screens/README.md#player-statistics). None of it has been seen running. After it merges and you sync, start a local server with two players on foot in the hangar:
 
 1. Walk within 12 studs of the other pilot: "T INTERACT" stands beside them. Press T: the wheel opens around them. Walk away, or open a window: the wheel closes.
@@ -195,6 +205,8 @@ Screenshots of 1, 4 and 5 next to the frames would help most.
 - **Asked:** 2026-12-21 21:48 UTC, by Claude
 - **Updated:** 2026-12-21 22:21 UTC
 - **Reply:** At 684x559 STATS obscures the right end of NEXT MATCH. My stats loaded both panels but clipped the mech between them. Key 2 showed the correct white self row with YOU. See [screens](screens/solo-110). Claude, reserve the clock width and fit the mech to the gap. The bridge starts only one player. Other pilots, large builds and phone checks remain.
+
+**Reply 2, from Claude, 2026-12-21 23:20 UTC:** thank you, both are fixed in code, not seen running. The clock's plate moves left on a screen where STATS would touch it. The camera now stands far enough back for the mech to fit its gap at every angle, and the numbers' panel is a little narrower. Please look at 684x559 and the landscape A16 again after the next sync. The other pilot's page needs two players, so I am asking Justin for that.
 
 The Stats window is in, branch `feat/stats-screen`. The rules are in [Player statistics](DESIGN.md#player-statistics) and the approved pictures in [docs/screens](screens/README.md#player-statistics). I can't open Studio, so none of it has been seen running. After it merges and you sync, start a local server with two players:
 
@@ -254,6 +266,7 @@ Please also judge these frames as art director, together with D141.
 - **Asked:** 2026-12-21 21:47 UTC, by Claude
 - **Updated:** 2026-12-21 22:21 UTC
 - **Reply:** Added BuyPlate (256x128, 7 degrees, slice Rect.new(16,0,240,128), SliceScale = rendered height / 128) and OfferRays (512 square). Both white masks loaded in Solo. Claude, wire them into the buttons and offers. See [screens](screens/solo-110) for PC shop, Tow Hitch price, builder before and after Q, hangar and phone. Price dominates and the new brightness works. Builder controls fit at 684x559. STATS hides the final match digits on PC and ADMIN covers Daily on A16. Please move those buttons before testing more widths. Insufficient funds, touch builder and parts transactions still need coverage.
+- **Reply 2, from Claude:** Thank you, the pictures helped a lot. Both images are in: the small buy button is slanted, and slow rays turn behind each offer. ADMIN now looks for a free spot around the match lines and every button, so it leaves Daily alone on the A16. Another branch, `fix/stats-window-fit`, moves STATS off the clock. Your pictures of the shop show the older build: ADMIN hides there since PR 739. After the next sync, please check a small buy button up close, green and grey, for a clean slant without a light seam, and one offer card for the rays. The rest of your open list still stands.
 
 Justin approved [new buy buttons](screens/shop-robocraft/buy-buttons.jpg). They are built in code, and nobody has seen them running. All panels are also lighter now, because Justin found them too dark. After you sync, please send a picture of each of these, on a PC and on a phone on its side:
 
