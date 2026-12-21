@@ -14,6 +14,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Ability = require(Shared:WaitForChild("Ability"))
 local AlertLayout = require(Shared:WaitForChild("AlertLayout"))
 local HudText = require(Shared:WaitForChild("HudText"))
+local UiText = require(Shared:WaitForChild("UiText"))
 
 local Hud = {}
 
@@ -35,6 +36,11 @@ local HEAD_SIZE, SMALL_HEAD_SIZE, BODY_SIZE = 24, 19, 17
 -- The plate is at least this wide, in pixels.
 local WIDTH, SMALL_WIDTH = 220, 150
 local BAR_HEIGHT = 6
+-- The results card: its widest, the title's text size, the reward tiles and the room for "Level 12", in pixels.
+local RESULTS_WIDTH, TITLE_SIZE, SMALL_TITLE_SIZE = 560, 64, 36
+local TILE_WIDTH, TILE_HEIGHT, SMALL_TILE_HEIGHT, LEVEL_WIDTH = 150, 110, 76, 90
+-- Scrap is gold, XP blue and anything new purple, like the shop's rarity colors.
+local TILE_SCRAP, TILE_XP, TILE_NEW = Color3.fromHex("#b8860b"), Color3.fromHex("#2f7bff"), Color3.fromHex("#8a3fd1")
 local TONES: { [HudText.Tone]: Color3 } = {
 	Plain = Ui.colors.bone,
 	Good = Ui.colors.good,
@@ -232,6 +238,120 @@ local function createPlate(parent: Instance): Plate
 	}
 end
 
+-- The card at the end of a match, from the game screens design (2026-12-21): a big title, who won, a tile for each
+-- thing the player took home and their level bar. Rewards get their own moment, like the top games' results.
+type ResultsCard = { frame: Frame, show: (results: HudText.Results?, isSmall: boolean) -> () }
+
+local function createResults(parent: Instance): ResultsCard
+	local frame = Instance.new("Frame")
+	frame.Name = "Results"
+	frame.AnchorPoint = Vector2.new(0.5, 0)
+	frame.Position = UDim2.fromScale(0.5, 0.03)
+	frame.Size = UDim2.new(1, -20, 0, 0)
+	frame.AutomaticSize = Enum.AutomaticSize.Y
+	frame.BackgroundTransparency = 1
+	frame.Visible = false
+	frame.Parent = parent
+	local limit = Instance.new("UISizeConstraint")
+	limit.MaxSize = Vector2.new(RESULTS_WIDTH, math.huge)
+	limit.Parent = frame
+	local layout = Ui.list(frame, 6)
+	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+	local function centered(size: number, font: Font, order: number): TextLabel
+		local label = Ui.label(frame, "", size, font)
+		label.Size = UDim2.new(1, 0, 0, size + 6)
+		label.TextXAlignment = Enum.TextXAlignment.Center
+		label.LayoutOrder = order
+		Ui.outline(label)
+		return label
+	end
+	local title = centered(TITLE_SIZE, Ui.fonts.title, 1)
+	local winner = centered(18, Ui.fonts.title, 2)
+
+	local row = Instance.new("Frame")
+	row.BackgroundTransparency = 1
+	row.Size = UDim2.new(1, 0, 0, TILE_HEIGHT)
+	row.LayoutOrder = 3
+	row.Parent = frame
+	local rowLayout = Ui.list(row, 10, true)
+	rowLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	type Tile = { frame: Frame, big: TextLabel, small: TextLabel }
+	local function tile(color: Color3, order: number): Tile
+		local box = Ui.panel(row)
+		box.BackgroundColor3 = color
+		box.LayoutOrder = order
+		local big = Ui.label(box, "", 26, Ui.fonts.title)
+		big.AnchorPoint = Vector2.new(0.5, 0.5)
+		big.Position = UDim2.fromScale(0.5, 0.42)
+		big.Size = UDim2.new(1, -12, 0.5, 0)
+		big.TextXAlignment = Enum.TextXAlignment.Center
+		big.TextScaled = true
+		Ui.outline(big)
+		local small = Ui.label(box, "", 14, Ui.fonts.title)
+		small.AnchorPoint = Vector2.new(0.5, 1)
+		small.Position = UDim2.new(0.5, 0, 1, -6)
+		small.Size = UDim2.new(1, -8, 0, 18)
+		small.TextXAlignment = Enum.TextXAlignment.Center
+		Ui.outline(small)
+		return { frame = box, big = big, small = small }
+	end
+	local scrap = tile(TILE_SCRAP, 1)
+	scrap.small.Text = "Scrap"
+	local xp = tile(TILE_XP, 2)
+	xp.small.Text = "XP"
+	local extras = tile(TILE_NEW, 3)
+	extras.small.Text = "New!"
+
+	local levelRow = Instance.new("Frame")
+	levelRow.BackgroundTransparency = 1
+	levelRow.Size = UDim2.new(1, 0, 0, 26)
+	levelRow.LayoutOrder = 4
+	levelRow.Parent = frame
+	local level = Ui.label(levelRow, "", 18, Ui.fonts.title)
+	level.Size = UDim2.new(0, LEVEL_WIDTH, 1, 0)
+	Ui.outline(level)
+	local bar = Ui.bar(levelRow, Ui.colors.shield)
+	bar.frame.AnchorPoint = Vector2.new(1, 0.5)
+	bar.frame.Position = UDim2.fromScale(1, 0.5)
+	bar.frame.Size = UDim2.new(1, -LEVEL_WIDTH, 0, 22)
+	local barText = Ui.label(bar.frame, "", 14, Ui.fonts.number)
+	barText.Size = UDim2.fromScale(1, 1)
+	barText.TextXAlignment = Enum.TextXAlignment.Center
+	barText.ZIndex = 3
+	Ui.outline(barText)
+
+	return {
+		frame = frame,
+		show = function(results: HudText.Results?, isSmall: boolean)
+			frame.Visible = results ~= nil
+			if not results then
+				return
+			end
+			title.Text = results.title
+			title.TextColor3 = if results.won then Ui.colors.rust else Ui.colors.bone
+			title.TextSize = if isSmall then SMALL_TITLE_SIZE else TITLE_SIZE
+			title.Size = UDim2.new(1, 0, 0, title.TextSize + 6)
+			winner.Text = results.winner
+			local height = if isSmall then SMALL_TILE_HEIGHT else TILE_HEIGHT
+			row.Size = UDim2.new(1, 0, 0, height)
+			local hasExtras = results.extras ~= ""
+			local width = if hasExtras then TILE_WIDTH else TILE_WIDTH + TILE_WIDTH // 2
+			for _, each in { scrap, xp, extras } do
+				each.frame.Size = UDim2.fromOffset(width, height)
+			end
+			scrap.big.Text = `+{UiText.number(results.scrap)}`
+			xp.big.Text = `+{UiText.number(results.xp)}`
+			extras.frame.Visible = hasExtras
+			extras.big.Text = results.extras
+			level.Text = `Level {results.level}`
+			bar.frame.Visible = results.levelShare ~= nil
+			bar.set(results.levelShare or 1, Ui.colors.shield)
+			barText.Text = results.levelText
+		end,
+	}
+end
+
 local function join(lines: { HudText.Line }): string
 	local texts: { string } = {}
 	for at, line in lines do
@@ -255,6 +375,7 @@ function Hud.start()
 	top.BackgroundTransparency = 1
 	top.Parent = gui
 	local plate = createPlate(top)
+	local resultsCard = createResults(gui)
 	-- Alerts go in front of the hangar windows, right below the match text, however many lines that has.
 	local alertGui = Instance.new("ScreenGui")
 	alertGui.Name = "Alerts"
@@ -337,6 +458,7 @@ function Hud.start()
 			xp = number(player, "XP"),
 			news = shownNews,
 			boost = readBoost(player),
+			won = player:GetAttribute("Won") == true,
 		}
 		local full = HudText.format(shown)
 		local hasNews = shownNews ~= "" and string.find(full, shownNews, 1, true) ~= nil
@@ -356,6 +478,13 @@ function Hud.start()
 		if isOpening then
 			lines = {}
 		end
+		-- The card takes the place of the results lines. Windows and crate openings cover it, like the plate.
+		local results = HudText.results(shown)
+		local hasCard = results ~= nil and step == nil and not isOpening and #lines > 0
+		resultsCard.show(if hasCard then results else nil, isNarrow or isShort)
+		if hasCard then
+			lines = {}
+		end
 		plate.show(lines, isNarrow or isShort, if isNarrow then screen.X - LINE_MARGIN else math.huge)
 		-- A whole fight's worth of lines would reach the crosshair of a phone on its side.
 		local isAside = isShort and fighter ~= nil
@@ -366,6 +495,9 @@ function Hud.start()
 		end
 		local gap = if isShort then SHORT_ALERT_GAP else ALERT_GAP
 		local below = if #lines > 0 then plate.frame.AbsoluteSize.Y + gap else 0
+		if hasCard then
+			below = resultsCard.frame.AbsoluteSize.Y + gap
+		end
 		skip.Visible = step ~= nil and #lines > 0
 		skip.Position = UDim2.new(0.5, 0, 0.02, below)
 		skip.Text = if step == "Crate" or step == "Airlock" then "HIDE" else "SKIP (NO FREE RUSTBOX)"
