@@ -9,7 +9,9 @@ local Inventory = require(Shared:WaitForChild("Inventory"))
 local PartInfo = require(Shared:WaitForChild("PartInfo"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local UiText = require(Shared:WaitForChild("UiText"))
+local StatBars = require(Shared:WaitForChild("StatBars"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local InventoryScreen = {}
@@ -20,8 +22,8 @@ local TABS = { "Parts", "Fuse" }
 -- The types the list can be cut down to. A chip for all of them comes first.
 local KINDS: { Parts.Kind } = { "Cpu", "Structure", "Movement", "Joint", "Arm", "Weapon", "Utility" }
 local CHIPS_PER_ROW = 4
--- How much of a row is for "x3". The rest is for the part's name and its grade.
-local COUNT_WIDTH = 56
+-- The big picture of the picked part, and the two pictures on the fusing page, in pixels.
+local STAGE_HEIGHT, FUSE_ART = 150, 96
 
 function InventoryScreen.start()
 	local askSpares = assert(ReplicatedStorage:WaitForChild("SpareParts", math.huge))
@@ -29,7 +31,8 @@ function InventoryScreen.start()
 	if not askSpares:IsA("RemoteFunction") or not askFuse:IsA("RemoteFunction") then
 		return
 	end
-	local menu = HangarMenu.create("Inventory", 1)
+	-- Wide, so the parts sit in a grid of cards with the picked one beside them.
+	local menu = HangarMenu.create("Inventory", 1, true)
 	local tabButtons = Ui.tabs(menu.window.body, TABS)
 	local list = menu.panel
 	local panel = Ui.scroll(menu.window.body, 6, 8)
@@ -53,17 +56,38 @@ function InventoryScreen.start()
 	local spares: { [string]: number } = {}
 	local message = ""
 
-	-- The list of parts.
+	-- The grid of parts, a card each with how many the player owns.
 	local kind: Parts.Kind? = nil
 	local picked: string? = nil
-	local about = Ui.card(list, 1)
-	local fuseThese = Ui.button(list, "", 2)
-	Ui.tint(fuseThese, "Main")
+	local about, aboutCard = Ui.card(list, 1)
 	Ui.section(list, "Type", 3)
 	local kindGrid = Ui.grid(list, #KINDS + 1, CHIPS_PER_ROW, 4)
 	local kindChips: { [string]: TextButton } = {}
 	local listTitle = Ui.section(list, "Your parts", 5)
-	local rows: { [string]: Ui.Row } = {}
+	local cardGrid = Ui.cards(list, 6)
+	local cards: { [string]: Ui.Item } = {}
+	-- The picked part, beside the grid: big, with its numbers and the way to fuse it.
+	local side = Ui.scroll(menu.side, 8, 10)
+	side.Active = true
+	local stage = Instance.new("Frame")
+	stage.Size = UDim2.new(1, 0, 0, STAGE_HEIGHT)
+	stage.LayoutOrder = 1
+	stage.BorderSizePixel = 0
+	Ui.corner(stage, 14)
+	Ui.stroke(stage)
+	Ui.art(stage)
+	stage.Parent = side
+	local stageView = Ui.view(stage)
+	stageView.Size = UDim2.fromScale(1, 1)
+	stageView.ZIndex = 3
+	local detail = Ui.card(side, 2)
+	local stats: { Ui.Stat } = {}
+	for at = 1, StatBars.MOST do
+		stats[at] = Ui.stat(side, 2 + at)
+	end
+	local fuseThese = Ui.button(side, "", 20)
+	fuseThese.Size = UDim2.new(1, 0, 0, 52)
+	Ui.tint(fuseThese, "Main")
 
 	-- The fusing page.
 	local grade = 1
@@ -71,6 +95,47 @@ function InventoryScreen.start()
 	local total = 0
 	local target: string? = nil
 	local busy = false
+	-- The parts going in, an arrow, and the part that comes out.
+	local fuseRow = Instance.new("Frame")
+	fuseRow.Size = UDim2.new(1, 0, 0, FUSE_ART)
+	fuseRow.BackgroundTransparency = 1
+	fuseRow.LayoutOrder = 1
+	fuseRow.Parent = panel
+	local rowLayout = Instance.new("UIListLayout")
+	rowLayout.FillDirection = Enum.FillDirection.Horizontal
+	rowLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	rowLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+	rowLayout.Padding = UDim.new(0, 12)
+	rowLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	rowLayout.Parent = fuseRow
+	local function fuseArt(order: number): (Frame, ViewportFrame, TextLabel)
+		local art = Instance.new("Frame")
+		art.Size = UDim2.fromOffset(FUSE_ART, FUSE_ART)
+		art.LayoutOrder = order
+		art.BorderSizePixel = 0
+		Ui.corner(art, 16)
+		Ui.stroke(art)
+		Ui.art(art)
+		art.Parent = fuseRow
+		local view = Ui.view(art)
+		view.Size = UDim2.fromScale(1, 1)
+		view.ZIndex = 3
+		-- A count or a "?" over the picture, for when there is no part to show yet.
+		local mark = Ui.label(art, "", 28, Ui.fonts.title)
+		mark.Size = UDim2.fromScale(1, 1)
+		mark.TextXAlignment = Enum.TextXAlignment.Center
+		mark.ZIndex = 4
+		Ui.outline(mark)
+		return art, view, mark
+	end
+	local fromArt, fromView, fromMark = fuseArt(1)
+	local arrow = Ui.label(fuseRow, "→", 44, Ui.fonts.title)
+	arrow.LayoutOrder = 2
+	arrow.Size = UDim2.fromOffset(48, FUSE_ART)
+	arrow.TextColor3 = Ui.colors.rust
+	arrow.TextXAlignment = Enum.TextXAlignment.Center
+	Ui.outline(arrow)
+	local toArt, toView, toMark = fuseArt(3)
 	local info = Ui.card(panel, 2)
 	local progress = Ui.bar(panel, Ui.colors.rust)
 	progress.frame.Size = UDim2.new(1, 0, 0, 10)
@@ -111,11 +176,36 @@ function InventoryScreen.start()
 		local full = total == Fusing.COUNT
 		local from, to = Grades.names[grade], Grades.names[grade + 1]
 		local fromColor, toColor = Ui.gradeColor(grade), Ui.gradeColor(grade + 1)
+		Ui.paintArt(fromArt, fromColor, Ui.tier(grade), total > 0)
+		Ui.paintArt(toArt, toColor, Ui.tier(grade + 1), target ~= nil)
+		-- The first part added stands for the rest, under how many of the ten are in.
+		local first: string? = nil
+		for id, count in used do
+			if count > 0 and (not first or id < first) then
+				first = id
+			end
+		end
+		if first and menu.isShown() then
+			PartPreview.part(fromView, first)
+		end
+		fromView.Visible = first ~= nil
+		fromMark.Text = `{total}/{Fusing.COUNT}`
+		local made = target
+		if made and menu.isShown() then
+			PartPreview.part(toView, made)
+		end
+		toView.Visible = made ~= nil
+		toMark.Text = if made then "" else "?"
+		local available = 0
+		for _, job in jobs do
+			available += spares[from .. job] or 0
+		end
 		info.Text = `{message}<b>{total} of {Fusing.COUNT}</b> {UiText.colored(`{from}-Grade`, fromColor:ToHex())} parts `
 			.. `added.\n`
 			.. (
 				if full
 					then `Pick the {UiText.colored(`{to}-Grade`, toColor:ToHex())} part to make.`
+					elseif available == 0 then "Try another grade with the arrows below."
 					else "Parts on your saved builds aren't listed."
 			)
 		progress.set(total / Fusing.COUNT, if full then Ui.colors.good else Ui.colors.rust)
@@ -128,19 +218,15 @@ function InventoryScreen.start()
 		gradeRow.Visible = total == 0
 		gradeName.Text = string.upper(`{from}-Grade`)
 		gradeName.TextColor3 = fromColor
-		local available = 0
 		for job, row in sources do
 			local id = from .. job
 			local have = spares[id] or 0
-			available += have
 			row.button.Visible = not full and have > 0
 			row.stripe.BackgroundColor3 = fromColor
 			Ui.fillRow(row, Parts.list[id].name, `{used[id] or 0} of {have} added`, "+1")
 		end
 		sourceTitle.Visible = not full
-		sourceTitle.Text = if available > 0
-			then "YOUR SPARE PARTS"
-			else string.upper(`No spare {from}-Grade parts. Try another grade.`)
+		sourceTitle.Text = if available > 0 then "YOUR SPARE PARTS" else string.upper(`No spare {from}-Grade parts`)
 		fillButton.Visible = not full and available > total
 		targetTitle.Visible = full
 		for job, row in targets do
@@ -171,20 +257,35 @@ function InventoryScreen.start()
 				kinds += 1
 			end
 		end
+		about.Text = `{message}<b>{UiText.number(count)} parts</b> of {kinds} kinds. Tap one to see what it does.\n`
+			.. `A spare part is one no saved build needs. {Fusing.COUNT} spares of one grade fuse into `
+			.. `1 part of the next.`
+		aboutCard.Visible = pick == nil or message ~= ""
+		menu.split(pick ~= nil, true)
 		if pick then
 			local part = Parts.list[pick]
-			local color = Ui.gradeColor(part.grade):ToHex()
+			local color = Ui.gradeColor(part.grade)
+			Ui.paintArt(stage, color, Ui.tier(part.grade), true)
+			if menu.isShown() then
+				PartPreview.part(stageView, pick)
+			end
 			local lines = PartInfo.lines(pick)
-			lines[1] = UiText.colored(lines[1], color)
+			lines[1] = UiText.colored(lines[1], color:ToHex())
 			local have, spare = owned[pick] or 0, spares[pick] or 0
-			about.Text = `<font size="19"><b>{UiText.colored(string.upper(part.name), color)}</b></font>\n`
+			detail.Text = `<font size="22"><b>{UiText.colored(UiText.escape(part.name), color:ToHex())}</b></font>\n`
 				.. table.concat(lines, "\n")
 				.. `\n<b>You own {have}.</b> {spare} spare, {have - spare} on your saved builds.`
 			fuseThese.Text = string.upper(`Fuse {Grades.names[part.grade]}-Grade parts`)
-		else
-			about.Text = `{message}<b>{UiText.number(count)} parts</b> of {kinds} kinds. Tap one to see what it does.\n`
-				.. `A spare part is one no saved build needs. {Fusing.COUNT} spares of one grade fuse into `
-				.. `1 part of the next.`
+		end
+		local bars = if pick then StatBars.of(pick) else {}
+		for at, stat in stats do
+			local bar = bars[at]
+			stat.frame.Visible = bar ~= nil
+			if bar and pick then
+				stat.name.Text = string.upper(bar.name)
+				stat.value.Text = PartInfo.number(bar.value)
+				stat.bar.set(bar.share, Ui.gradeColor(Parts.list[pick].grade))
+			end
 		end
 		fuseThese.Visible = pick ~= nil and canFuse(pick)
 		for name, chip in kindChips do
@@ -194,32 +295,37 @@ function InventoryScreen.start()
 			then "YOUR PARTS"
 			elseif kind then "YOU OWN NO PARTS OF THIS TYPE"
 			else "YOUR PARTS HAVEN'T LOADED YET"
-		for _, row in rows do
-			row.button.Visible = false
+		for _, card in cards do
+			card.button.Visible = false
 		end
 		for at, id in ids do
-			local row = rows[id]
-			if not row then
-				local made = Ui.row(list, 0, COUNT_WIDTH)
-				made.value.TextColor3 = Ui.colors.bone
+			local card = cards[id]
+			if not card then
+				local made = Ui.item(cardGrid, 0)
+				made.tag.Visible = true
 				made.button.Activated:Connect(function()
 					picked = if picked == id then nil else id
 					message = ""
-					list.CanvasPosition = Vector2.zero
 					refreshList()
 				end)
-				rows[id] = made
-				row = made
+				cards[id] = made
+				card = made
 			end
 			local part = Parts.list[id]
-			local color = Ui.gradeColor(part.grade)
+			card.button.LayoutOrder = at
+			card.button.Visible = true
+			-- A hidden page doesn't build its 3D windows.
+			if menu.isShown() then
+				PartPreview.part(card.view, id)
+			end
+			Ui.grade(card, part.grade)
+			card.name.Text = part.name
+			card.detail.Text = PartInfo.short(id)
+			card.tag.Text = `x{owned[id]}`
 			local spare = spares[id] or 0
-			row.button.LayoutOrder = 10 + at
-			row.button.Visible = true
-			row.stripe.BackgroundColor3 = color
-			row.title.TextColor3 = color
-			Ui.fillRow(row, part.name, `{PartInfo.short(id)}, {spare} spare`, `x{owned[id]}`)
-			Ui.pickRow(row, id == pick)
+			card.price.Text = `{spare} spare`
+			card.price.TextColor3 = Ui.colors.dim
+			Ui.pickItem(card, id == pick)
 		end
 	end
 
@@ -232,6 +338,7 @@ function InventoryScreen.start()
 		if tab == "Parts" then
 			refreshList()
 		else
+			menu.split(false)
 			refreshFuse()
 		end
 	end
