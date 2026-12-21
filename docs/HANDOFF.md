@@ -53,6 +53,18 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D88. Judge the fill between the modules
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 05:30 UTC, by Claude
+
+Justin said on 2026-12-21 that the arena is barren. The open ground between the 16 module sites now has cover, in place version 70 of the shared place, under `SoloYard.Arena.Dressing`: about 180 clusters (scrap heaps, toppled wreck walls, half-buried pipe runs, girder frames, tire piles, giant buried wheels) and about 3,000 bits of litter that mechs drive through. All of it uses the module pieces. The script is `models/map/dressing.luau`. Before, 65% of the ground had no cover within 150 studs. Now clear lines of fire from 400 to 1,500 studs, at 60 studs up, are 50% of those tested, down from 63%.
+
+- **Look:** you have the last word on it. In particular, the 40 lift pads are flat squares cut into the slopes, and some show as box-shaped ledges. If you can soften their edges without making them uneven for a lift, please do.
+- **Lifts:** the pads fixed a real bug from the terrain arena. Level places bunched up on the mesas, so two squads could come up about 90 studs apart, inside each other's lift. Now the closest pair is 540 to 590 studs in four tries, and `SpawnPlan` falls back to "as far apart as possible" when the ground is too uneven for even spacing. A launch with 32 real mechs still needs your playtest.
+- **Counts:** 60 FPS on PC in a Studio playtest, 76,000 triangles and 200 draw calls in a view over the fill. Please include it in the phone load test from D86.
+
 ### D86. Judge the modeled pieces of the modules
 
 - **Owner:** Danny's agent
