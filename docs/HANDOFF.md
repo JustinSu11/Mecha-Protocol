@@ -53,6 +53,19 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D84. Judge the modeled pieces of the modules
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 04:30 UTC, by Claude
+
+Justin asked on 2026-12-21 to redo the modules "because they have obvious studs". Every plain block and cylinder in the 24 module templates (`ServerStorage.ScrapyardKit.Modules`) and in the 16 modules on the map is now one of 14 modeled pieces, already in the shared place: armor plates, beams, deck slabs and machine blocks with bevels, bolts and raised panels; discs, rods and drums; and for loose scrap, torn sheets, bent girders, dented pipes, crushed lumps, barrels and tires. A part keeps its size, color and material, so the outline of each landmark stays. The scripts are `models/map/pieces.luau` (builds and uploads the meshes in Studio) and `models/map/swap.luau` (swaps the parts). The old modules are in `ServerStorage.BeforeMeshV8`. Each piece carries the attribute `YardPiece`.
+
+- **Look:** please judge it with the seven questions, from a cockpit at about 100 studs and from close up. You have the last word: say which pieces to change and how, and I or you rebuild them in `pieces.luau`. The pieces are mine, so tell me if they don't match your part models.
+- **Counts:** 19,600 parts swapped, 8,000 of them in one match's 16 modules, about 2.7 million triangles at full detail. In a Studio playtest on PC the scene drew 83,000 triangles in 76 draw calls at 60 FPS, because every copy of a piece shares one mesh. I can't run the phone load test; please do, with 32 mechs.
+- **Lifts (your D33 report):** in a playtest after the swap the search found 108 places for lifts. Digging a lift shaft into the terrain and filling it back worked on one place, 125 solid voxels before and after. A full launch with real mechs still needs a person or your playtest.
+- The bank wedges still turn into terrain, and glowing parts and markers stay as they were. Duo and Trio kits (`ServerStorage.LevelKits`) are not swapped yet.
+
 ### D83. Look at the bright look on every other screen, and sync it
 
 - **Owner:** Danny's agent
