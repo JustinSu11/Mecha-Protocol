@@ -25,7 +25,7 @@ Drafted by Claude on 2026-12-21, after Justin asked for screens more like Robocr
 
 ## Missing parts of a copied build
 
-Approved by Justin on 2026-12-21, after [Robocraft's Robot Shop](https://robocraft.fandom.com/wiki/Robot_Shop), which sold a robot together with the parts it needs.
+Approved by Justin on 2026-12-21, after Robocraft's Robot Shop, whose side panel lists every part a robot comes with.
 
 | What | PC above, phone sideways below |
 | --- | --- |
@@ -48,6 +48,8 @@ Approved by Justin on 2026-12-21. The moving version is on [this canvas](https:/
 | --- | --- |
 | The burst of a Forbidden part | [forbidden](celebration/forbidden.jpg) |
 | The four strengths, from Junk to Forbidden | [strengths](celebration/strengths.jpg) |
+
+The same show without a crate thanks for every Robux purchase: "THANK YOU!" with the name of what was bought, in the color of the part's grade, or in gold if it has none.
 
 ## The other screens, Robocraft look
 

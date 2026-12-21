@@ -187,6 +187,8 @@ local KNOWN = {
 local copy: number? = nil
 local numbers: { [string]: number } = {}
 local boosts: { string } = {}
+-- Each thanks the buyer's game heard: the product, and whether it was a gift.
+local thanks: { string } = {}
 local friend: number? = 42
 local sent: { string } = {}
 local canSend = true
@@ -256,6 +258,11 @@ local environment = {
 					return canSend
 				end,
 			},
+			PurchaseThanks = {
+				send = function(_, id: number, isGift: boolean)
+					table.insert(thanks, `{id} {isGift}`)
+				end,
+			},
 			ServerBoosts = {
 				add = function(_, kind: string)
 					table.insert(boosts, kind)
@@ -295,12 +302,14 @@ end
 assert(buy("a", 7) == "granted" and stored.a, "A purchase wasn't handed out")
 assert(buy("a", 7) == "granted" and #given == 1, "Roblox asked twice, and it was given twice")
 assert(#paid == 1 and paid[1] == 7, "Roblox asked twice, and the tracking counted the purchase twice")
+assert(#thanks == 1 and thanks[1] == "7 false", "The buyer wasn't thanked exactly once")
 assert(buy("b", 8) == "later" and #given == 1, "An unknown product was confirmed")
 -- A gift goes to the friend, once, and only counts once it is in their box.
 canSend = false
 assert(buy("g", 9) == "later" and not table.find(given, "g"), "A gift that wasn't sent was confirmed")
 canSend = true
 assert(buy("g", 9) == "granted" and buy("g", 9) == "granted" and #sent == 1 and sent[1] == "g to 42")
+assert(#thanks == 2 and thanks[2] == "9 true", "A gift that wasn't sent was thanked for, or one that was wasn't")
 friend = nil
 assert(buy("h", 9) == "granted" and stored.h and #sent == 1, "A gift without a receiver was lost")
 failures = 3

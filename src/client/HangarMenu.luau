@@ -32,6 +32,8 @@ export type Menu = {
 }
 
 local opened: Frame? = nil
+-- The open window while a scene hides it.
+local tucked: Frame? = nil
 local hideOpened: (() -> ())? = nil
 -- Whether the open window is the shop, which fills the whole screen.
 local isShopOpen = false
@@ -229,7 +231,8 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?, shop: boo
 			local isRight, y = EdgeColumn.isRight(row, height, piloting), EdgeColumn.middle(row, height, piloting)
 			toggle.AnchorPoint = Vector2.new(if isRight then 1 else 0, 0.5)
 			toggle.Position = if isRight then UDim2.new(1, -10, 0, y) else UDim2.fromOffset(10, y)
-			if not free then
+			-- A tucked window waits for the scene in front of it, which also turns prompts off.
+			if not free and tucked ~= frame then
 				hide()
 			end
 			toggle.Visible = free and wanted and not opened and not HangarMenu.showsResults()
@@ -243,7 +246,9 @@ function HangarMenu.tuck(): () -> ()
 	if frame then
 		frame.Visible = false
 	end
+	tucked = frame
 	return function()
+		tucked = nil
 		if frame and opened == frame then
 			frame.Visible = true
 		end
