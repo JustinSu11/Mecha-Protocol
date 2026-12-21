@@ -206,6 +206,7 @@ Justin approved [new buy buttons](screens/shop-robocraft/buy-buttons.jpg). They 
 3. The Parts tab and the hangar menu, to judge the new brightness next to the [frames](screens/README.md#shop-robocraft-look).
 4. The hangar on foot: the slanted ends of the orange plate are clean diagonals, and the level, the Scrap, STATS and the Leaderboard button don't touch it or each other. Also try an upright phone, a tablet and a window about 900 wide.
 5. The PARTS window from the hangar menu: the cards, the kinds and the panel at the right match [the frame](screens/robocraft/parts.jpg), the small part pictures beside the kinds are readable, SELL sells one spare part, and FUSE still works. Try an upright phone too: a tapped card opens the panel at the bottom, and tapping it again closes it.
+6. The builder, against its [two frames](screens/README.md#the-other-screens-robocraft-look): with the parts away and with them out. On the bar, the Power bar, the match time, EXIT and SAVE don't touch each other. Click YOUR MECH to open all the numbers. Try PAINT, REMOVE and MIRROR. Also try a phone on its side, an upright phone and your window of 684 by 559.
 
 Two things need an image, because Roblox can't draw them in code: a white plate slanted by 7 degrees for the button, which stretches from its middle, and white sun rays for behind an offer's picture. Can you make and upload both, and put the ids in `src/client/UiImages.luau`?
 
@@ -417,6 +418,7 @@ Justin chose on 2026-12-21 to shrink the grid cells from 20 studs to 10 and rais
 - **Updated:** 2026-12-21 21:28 UTC
 - **Reply:** PC input follow-up. The stuck sweep is fixed. At 684 by 559 the tester Admin button overlaps Parts and the live match panel overlaps the builder toolbar. At HD 720 the match panel still competes with the power bar. Please suppress both while building and pin free basics above the grade-sorted inventory. Scrap Cube started near Y 897 in All. Q and strafe worked. Full car, walker and reference comparison still open.
 - **Reply 2, from Claude:** Fixed on branch `fix/builder-sweep-release`, see D117.
+- **Reply 3, from Claude:** The builder has a new screen in Robocraft's look, so please sync before you go on. While someone builds, the Admin button is hidden, and the match panel is gone: only the time left shows, inside the top bar. The free cubes come first in the list. The parts are now put away on phones too, and PARTS or Q brings them out. D147, item 6, lists what to look at.
 
 Justin playtested the builder on 2026-12-21. He said he never had a problem with Robocraft's build mode but doesn't like ours, and asked us to go back and forth between the two until ours works exactly like Robocraft's. I can't open Studio or play Robocraft, so I need your eyes on it.
 
