@@ -9,7 +9,7 @@ local grades: { [string]: { level: number, color: string, core: Vector3 } } = {
 	Contraband = { level = 3, color = "00ffbd", core = V(0, 3.45, 4.3) },
 	Kingpin = { level = 4, color = "bf31ff", core = V(0, 2.55, 4.85) },
 }
-type Update = (CFrame, number, number, number) -> ()
+type Update = (CFrame, number, number, number, CFrame?) -> ()
 function Aura.build(parent: Instance, id: string, world: boolean): Update?
 	local spec = grades[id]
 	if not spec then
@@ -63,7 +63,7 @@ function Aura.build(parent: Instance, id: string, world: boolean): Update?
 			table.insert(ribbons, make("Filament", hot))
 		end
 	end
-	return function(root: CFrame, t: number, land: number, open: number)
+	return function(root: CFrame, t: number, land: number, open: number, lid: CFrame?)
 		local pulse = 0.5 + 0.5 * math.sin(t * (1.6 + 0.55 * n))
 		local fade = if n == 4 then open * 0.75 else math.min(1, open * 4)
 		local power = (0.65 + 0.35 * pulse) * (1 - fade)
@@ -101,6 +101,7 @@ function Aura.build(parent: Instance, id: string, world: boolean): Update?
 			end
 		end
 		-- Mint chevrons climb from the seal. Two jagged arcs run from the Kingpin's gold corners to its knuckles.
+		local anchor = if n == 4 and lid then lid else root
 		local k = 0
 		for _, side in { -1, 1 } do
 			local last = if n == 4 then V(side * 5.3, 7.45, 4.5) else center + V(side * 1.7, 0, 0.06)
@@ -114,12 +115,12 @@ function Aura.build(parent: Instance, id: string, world: boolean): Update?
 				else
 					point = center + V(side * (1.7 + j * 1.66), (j % 2) * (0.55 + pulse * 0.35), 0.06)
 				end
-				local line = root * CFrame.lookAt((last + point) * 0.5, point)
+				local line = anchor * CFrame.lookAt((last + point) * 0.5, point)
 				for layer, width in { 0.38, 0.24, 0.085 } do
 					k += 1
 					local p = ribbons[k]
 					p.Size = V(0.055, width, (last - point).Magnitude + width * 0.35)
-					p.CFrame = line + root.ZVector * (layer * 0.065)
+					p.CFrame = line + anchor.ZVector * (layer * 0.065)
 					p.Transparency = 1 - power * (if layer == 1 then 0.68 else 1)
 				end
 				last = point

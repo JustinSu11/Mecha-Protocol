@@ -142,3 +142,25 @@ for tier, id in { "Rustbox", "Lockbox", "Warden", "Doomsday", "Contraband", "Kin
 		end
 	end
 end
+-- The King's arcs turn with the lid. The stone stays fixed on the body.
+local parent = rb.Instance.new("Folder")
+local update = assert(aura.build(parent, "Kingpin", false))
+local root = rb.CFrame.new(4, 2, 8) * rb.CFrame.Angles(0, 0.8, 0)
+update(root, 1, 1, 0)
+local fx = parent.CrateAura
+local glint = fx.Glint.CFrame.Position
+local closed = {}
+for _, part in fx:GetChildren() do
+	if part.Name == "Filament" then
+		closed[part] = root:PointToObjectSpace(part.CFrame.Position)
+	end
+end
+assert(next(closed))
+for _, fraction in { 0.5, 1 } do
+	local lid = root * cases.motion("Kingpin", fraction)
+	update(root, 1, 1, fraction, lid)
+	for part, point in closed do
+		assert((lid:PointToObjectSpace(part.CFrame.Position) - point).Magnitude < 0.001, "arc detached from lid")
+	end
+	assert((fx.Glint.CFrame.Position - glint).Magnitude < 0.001, "stone moved with lid")
+end
