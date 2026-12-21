@@ -576,6 +576,8 @@ function Hud.start()
 	top.BackgroundTransparency = 1
 	top.Parent = gui
 	local plate = createPlate(top)
+	-- The ADMIN button finds it by this name to keep clear of it.
+	plate.frame.Name = "MatchPlate"
 	local panel = createPanel(gui)
 	local resultsCard = createResults(gui)
 	local pills = createPills(gui)

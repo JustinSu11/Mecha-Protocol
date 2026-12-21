@@ -53,3 +53,7 @@ Added by Claude on 2026-12-21 to the Fight frames of the [game screens design](h
 ## Fight HUD: weapon switching
 
 Added by Claude on 2026-12-21 to the same Fight frames: a tile for each kind of weapon, the picked one gold and raised. Bottom middle on a PC, top right on a phone. See [Weapon switching](../DESIGN.md#combat-and-damage). Not approved by Justin yet. Pictures, with the energy bars too: [PC](hud/fight-pc.jpg), [phone](hud/fight-phone.jpg).
+
+## Fight HUD: machine-gun spread
+
+Added by Claude on 2026-12-21 to the same Fight frames: the crosshair is now drawn as in the game, a dot and four ticks, shown mid-spray. While machine guns fire, the ticks slide out to the edge of where their shots can land, as Robocraft's reticle grows while fire is held, and the energy bars move out when the ticks would reach them. See [Machine guns spread while held](../DESIGN.md#combat-and-damage). Not approved by Justin yet. Same pictures as above.

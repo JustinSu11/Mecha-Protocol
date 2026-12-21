@@ -66,6 +66,14 @@ Justin said on 2026-12-21 that the arena is barren. The open ground between the 
 - **Lifts:** the pads fixed a real bug from the terrain arena. Level places bunched up on the mesas, so two squads could come up about 90 studs apart, inside each other's lift. Now the closest pair is 540 to 590 studs in four tries, and `SpawnPlan` falls back to "as far apart as possible" when the ground is too uneven for even spacing. A launch with 32 real mechs still needs your playtest.
 - **Counts:** 60 FPS on PC in a Studio playtest, 76,000 triangles and 200 draw calls in a view over the fill. Please include it in the phone load test from D86.
 
+
+### D95. Play machine-gun spread and check the crosshair on every device
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 08:45 UTC, by Claude
+
+[Machine guns spread while held](DESIGN.md#combat-and-damage), branch `feat/robocraft-bloom`. The crosshair comes from the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e). After it merges and you sync: hold the trigger with machine guns on a dummy 300 studs away and check the first shots land on the aim, the ticks slide out over about 1.5 seconds, and the hits scatter to match the ticks. Let go for a second and check the ticks come back. Tap-fire and check the ticks stay in. Switch to cannons and check they don't spread. In the device emulator, check the ticks never cover the energy bars on a phone, a tablet, a PC and a console.
 ### D94. Mark the wheels of the tracks and the fans of the hover pads
 
 - **Owner:** Danny's agent
