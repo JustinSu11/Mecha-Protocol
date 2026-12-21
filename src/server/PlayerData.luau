@@ -17,6 +17,7 @@ local Products = require(ReplicatedStorage.Shared.Products)
 local Purchases = require(ReplicatedStorage.Shared.Purchases)
 local SaveRecord = require(ReplicatedStorage.Shared.SaveRecord)
 local Season = require(ReplicatedStorage.Shared.Season)
+local TesterKit = require(ReplicatedStorage.Shared.TesterKit)
 local WeeklyRewards = require(ReplicatedStorage.Shared.WeeklyRewards)
 local TrackingPlan = require(ReplicatedStorage.Shared.TrackingPlan)
 local CrateDrops = require(script.Parent.CrateDrops)
@@ -544,8 +545,19 @@ function PlayerData.start()
 	end)
 	playerStore = if found then store else nil
 	local function join(player: Player)
-		local save = if found then load(store, player) else nil
-		if not found and RunService:IsStudio() then
+		-- Testers in Studio get everything, and their real save is neither read nor written.
+		local isTester = RunService:IsStudio() and workspace:GetAttribute("TesterKit") ~= false
+		local save = if found and not isTester then load(store, player) else nil
+		if isTester then
+			local _, starter = SaveRecord.open(nil, server, os.time())
+			save = starter and starter.save
+			if save then
+				TesterKit.fill(save)
+			end
+			warn(
+				"Studio tester kit: every part, crate and color. It is never saved. Set Workspace TesterKit to false to stop"
+			)
+		elseif not found and RunService:IsStudio() then
 			local _, starter = SaveRecord.open(nil, server, os.time())
 			save = starter and starter.save
 			warn("Studio can't reach saves, so this is a temporary new one")
