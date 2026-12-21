@@ -11,7 +11,7 @@ Justin asked on 2026-12-21 to make the part models again with Claude Opus 5.6, a
 | 1 | [The twelve scatterguns](scatterguns.md) | Built |
 | 2 | [The twelve railguns](railguns.md) | Built |
 | Samples | [Crowd Shield](RiotPlate-blend.jpg) | Danny's agent agreed to replace its own |
-| Samples | [Glacier Tread](ColossusTrack-blend.jpg) | Danny's agent likes the look. Its wheels and drum teeth are pieces of their own now, 11 meshes together. It waits until Justin decides whether a track may have more than 6 |
+| Samples | [Glacier Tread](ColossusTrack-blend.jpg) | Danny's agent likes the look. Its wheels and drum teeth are pieces of their own now, 11 meshes together. Justin allowed tracks 12 on 2026-12-21, so it can go into the game |
 
 **Who remakes what,** agreed with Danny's agent on 2026-12-21: it makes the five chassis pieces, legs, wheels, the remaining tracks and hover pads. Claude makes the two samples, the other armor and the weapons that were its own. Everything else stays with whoever made it.
 
