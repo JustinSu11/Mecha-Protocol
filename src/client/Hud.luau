@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local AbilityDials = require(script.Parent:WaitForChild("AbilityDials"))
 local AlertBanner = require(script.Parent:WaitForChild("AlertBanner"))
+local Builder = require(script.Parent:WaitForChild("Builder"))
 local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
 local Guide = require(script.Parent:WaitForChild("Guide"))
 local HangarHead = require(script.Parent:WaitForChild("HangarHead"))
@@ -580,9 +581,13 @@ function Hud.start()
 		if step then
 			lines = HudText.guideLines(shown, prompt, step == "Airlock")
 		end
-		-- The builder turns prompts off while it is open. The first line has the time. The rest would cover the mech.
+		-- Prompts are off in scenes and the builder. The first line has the time. The rest would be in the way.
 		if (not ProximityPromptService.Enabled or inElevator) and #lines > 1 then
 			lines = { lines[1] }
+		end
+		-- The builder has a place for that line on its own bar.
+		if Builder.showClock(if lines[1] then lines[1].text else "") then
+			lines = {}
 		end
 		-- A window fills a phone. On bigger screens the first line fits above it.
 		if HangarMenu.isOpen() or Tablet.isOpen() then

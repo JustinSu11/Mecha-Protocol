@@ -225,7 +225,7 @@ In the hangar, an orange plate at the top says what is happening and the time, w
 
 ### Look of the screens
 
-**Every screen looks like Robocraft's, and sells like the top Roblox games.** Justin asked for this on 2026-12-21, for the shop and every other screen, and approved the look the same day. The game world stays visible behind a screen, and alerts block as little as possible. It replaces the bright blue look. The world, the hangar and the models stay grimdark. The design is the [shop in Robocraft's look](https://claude.ai/artifact/WSzwGWp2JAQuozyn6vQKUw), with pictures in [docs/screens](screens/README.md#shop-robocraft-look). The game builds every screen from `src/client/ShopUi.luau`. The shop, the hangar, the parts window, the fight, the match results and the spectator view follow their new frames. The builder has [frames too](screens/README.md#the-other-screens-robocraft-look), but keeps its old layout in the game until it is built. The remaining windows have the new colors, fonts and pieces in their old layout.
+**Every screen looks like Robocraft's, and sells like the top Roblox games.** Justin asked for this on 2026-12-21, for the shop and every other screen, and approved the look the same day. The game world stays visible behind a screen, and alerts block as little as possible. It replaces the bright blue look. The world, the hangar and the models stay grimdark. The design is the [shop in Robocraft's look](https://claude.ai/artifact/WSzwGWp2JAQuozyn6vQKUw), with pictures in [docs/screens](screens/README.md#shop-robocraft-look). The game builds every screen from `src/client/ShopUi.luau`. The shop, the hangar, the parts window, the builder, the fight, the match results and the spectator view follow [their new frames](screens/README.md#the-other-screens-robocraft-look). The remaining windows have the new colors, fonts and pieces in their old layout.
 
 | Piece | Look |
 | --- | --- |
@@ -552,7 +552,7 @@ Justin asked on 2026-12-18 for a build mode that works like Robocraft's: pick a 
 
 **The stage.** Opening the builder at the dock moves the camera to a build bay: the mech stands on a floor with a 10-stud grid, one line for each cell, and the camera flies around it freely. The mech in the dock is rebuilt when the player saves.
 
-**On a computer it builds like Robocraft's garage.** Justin asked on 2026-12-21 for build mode to work exactly like Robocraft's. In Robocraft the camera is the builder's own eyes: W A S D fly, Space goes up, Shift goes down, the part goes where the crosshair points, Q opens the inventory, the scroll wheel turns a block, F or the middle button picks up the block under the crosshair, and the paint tool colors the whole robot with the other mouse button ([Quick start](https://robocraft.fandom.com/wiki/Quick_start) and [Controls](https://robocraft.fandom.com/wiki/Controls), Robocraft wiki). So the builder opens with every panel put away: the mouse turns the camera, a crosshair sits in the middle of the screen, and only the summary line, the help line and the quick slots stay. Q brings out the parts, the tools and the mech's numbers, and frees the mouse to use them. Q again puts them away. Phones keep the drag and tap controls below, since Robocraft had no phone version. The size of the crosshair and the turn speed are Claude's choices.
+**On a computer it builds like Robocraft's garage.** Justin asked on 2026-12-21 for build mode to work exactly like Robocraft's. In Robocraft the camera is the builder's own eyes: W A S D fly, Space goes up, Shift goes down, the part goes where the crosshair points, Q opens the inventory, the scroll wheel turns a block, F or the middle button picks up the block under the crosshair, and the paint tool colors the whole robot with the other mouse button ([Quick start](https://robocraft.fandom.com/wiki/Quick_start) and [Controls](https://robocraft.fandom.com/wiki/Controls), Robocraft wiki). So the builder opens with every panel put away: the mouse turns the camera, a crosshair sits in the middle of the screen, and only the bar at the top, the mech's numbers, the list of keys and the quick slots stay. Q brings out the parts, the tools and the mech's numbers, and frees the mouse to use them. Q again puts them away. Phones open with the parts put away too, but keep the drag and tap controls below, since Robocraft had no phone version. The size of the crosshair and the turn speed are Claude's choices.
 
 **Placing parts**
 
@@ -569,12 +569,12 @@ Justin asked on 2026-12-18 for a build mode that works like Robocraft's: pick a 
 | --- | --- | --- |
 | Add the picked part | Click | Tap to see it, tap the same spot again to add it |
 | Add a row | Hold the button and sweep the crosshair | Not on phones |
-| Parts and tools out, or away | Q | Always out |
+| Parts out, or away | Q | PARTS |
 | Turn the part | Scroll or R | ROTATE |
 | Mirror on or off | M | MIRROR |
 | Move the mirror half a cell | [ and ] | Not on phones |
 | Remove a part | Right-click, or X and click | REMOVE, then tap |
-| Pick up the kind of part under the pointer | F or middle-click | Pick it under PARTS |
+| Pick up the kind of part under the pointer | F or middle-click | Pick it in the list of parts |
 | Paint the whole mech | Right-click with PAINT | The button for every part under PAINT |
 | Undo and redo | Z and Y | UNDO and REDO |
 | Build, remove and paint tools | B, X and P | BUILD, REMOVE and PAINT |
@@ -586,11 +586,12 @@ Justin asked on 2026-12-18 for a build mode that works like Robocraft's: pick a 
 
 **The screen**
 
-- **Parts** on the left: tabs for each part type, a search box, and a card for each part the player owns with its grade color and how many copies are left. Picking a part shows its numbers and passive in plain words.
+- It follows [its frames](screens/README.md#the-other-screens-robocraft-look), in Robocraft's look.
+- **Parts** are put away until PARTS or Q brings them out: a column with the kinds of parts, a search box, and a card for each part the player owns, filled with its grade's color, with how many copies are left. The free cubes come first. The picked part shows its picture, numbers and passive in plain words.
 - **Quick slots** along the bottom hold the last nine parts picked.
-- **The mech** on the right: Power and bracket, READY or NOT READY, six checks (CPU, movement, weapon, size, parts and owned copies) and the mech's health, shield, weight, how much its movement parts carry, speed, turning and firepower. The weight turns red when it is more than they carry, because the mech is slower then (Claude's choice). Everything updates with each change, and a failed check says exactly what is missing.
-- **Tools** along the top: build, remove, paint, mirror, rotate, undo, redo, center, archive, save and exit.
-- On a phone, the parts and the mech's numbers are drawers that slide away. The camera keeps the whole mech in the room the panels leave, so it stays in view. Every tool is a button.
+- **The mech** on the right: a small panel says READY or NOT READY with its main numbers. Clicking it opens all of them: six checks (CPU, movement, weapon, size, parts and owned copies) and the mech's health, shield, weight, how much its movement parts carry, speed, turning and firepower. The weight turns red when it is more than they carry, because the mech is slower then (Claude's choice). Everything updates with each change, and a failed check says exactly what is missing.
+- **The bar** along the top: build, parts, paint, mirror, undo, how much Power the mech uses out of its bracket's limit, the time left in the match, exit and save. Remove, rotate, redo, center and archive have smaller buttons next to it. The match's other lines stay hidden while building.
+- On a phone, the parts and the mech's numbers open over the build and close again. The camera keeps the whole mech in the room the panels leave, so it stays in view. Every tool is a button.
 - Leaving with unsaved changes asks first: save and leave, leave without saving, or keep building.
 - Painting works as before, inside the same screen: pick a piece, a color and a finish, then click parts, or paint every part at once.
 

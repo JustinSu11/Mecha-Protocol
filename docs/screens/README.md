@@ -100,11 +100,13 @@ Designed by Claude on 2026-12-21, in the look Justin approved the same day for e
 | Fight | [fight](robocraft/fight.jpg) | yes |
 | End of a match | [results](robocraft/results.jpg) | yes |
 | Your parts | [parts](robocraft/parts.jpg) | yes |
-| Builder, flying | [builder](robocraft/builder.jpg) | not yet |
-| Builder, parts open | [builder-parts](robocraft/builder-parts.jpg) | not yet |
+| Builder, flying | [builder](robocraft/builder.jpg) | yes |
+| Builder, parts open | [builder-parts](robocraft/builder-parts.jpg) | yes |
 | Watching a fight | [watching](robocraft/watching.jpg) | yes |
 
 In the hangar, the Leaderboard button stays, below the level, and the first steps of a new player keep their own box at the top middle. What the game does differently in the parts window: the icons of the kinds are small pictures of our own parts, JOINTS and ARMS have their own rows, SELL shows its price, and there is no red dot yet, because the game doesn't keep track of which parts are new.
+
+What the game does differently in the builder: REMOVE, ROTATE, REDO, CENTER and ARCHIVE have buttons of their own, so phones can reach them. The time left in the match sits on the bar. The kinds use the same small part pictures as the parts window, and there is no red dot. An upright phone has no quick slots.
 
 What the game does differently in a fight: there is no list of who destroyed whom yet, and the score and the damage sit in the top left corner with the other lines.
 

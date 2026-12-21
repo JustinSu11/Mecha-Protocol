@@ -3,6 +3,7 @@
 -- admins, and the server checks every press again. Built from the design in docs/screens/admin/.
 -- Everyone runs the announcement banner, because announcements reach every player.
 local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -390,6 +391,10 @@ function AdminScreen.start()
 	Ui.flat(open)
 	open.BackgroundColor3 = PURPLE
 	open.TextColor3 = Ui.colors.ink
+	-- The builder and the crate scene turn prompts off while they are up, and the button would cover the builder's bar.
+	ProximityPromptService:GetPropertyChangedSignal("Enabled"):Connect(function()
+		open.Visible = ProximityPromptService.Enabled
+	end)
 
 	local stage = Instance.new("Frame")
 	stage.BackgroundTransparency = 1
