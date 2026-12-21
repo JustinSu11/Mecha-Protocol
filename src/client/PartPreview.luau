@@ -63,26 +63,13 @@ function PartPreview.part(view: ViewportFrame, id: string)
 	fill(view, id, model)
 end
 
--- Shows one crate. A crate without a model yet gets a plain steel box in its place.
+-- The shop and reward cards use the very same geometry as the opening scene.
+local Cases = require(script.Parent:WaitForChild("CrateModels"))
 function PartPreview.crate(view: ViewportFrame, id: string)
 	if view:GetAttribute("Shows") == id then
 		return
 	end
-	local models = ReplicatedStorage:FindFirstChild("CrateModels")
-	local source = models and models:FindFirstChild(id)
-	local model: Model
-	if source and source:IsA("Model") then
-		model = source:Clone()
-	else
-		model = Instance.new("Model")
-		local box = Instance.new("Part")
-		box.Size = Vector3.new(6, 4, 4)
-		box.Color = Color3.fromRGB(104, 84, 64)
-		box.Material = Enum.Material.DiamondPlate
-		box.Anchored = true
-		box.Parent = model
-	end
+	local model = Cases.create(id)
 	fill(view, id, model)
 end
-
 return PartPreview

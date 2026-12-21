@@ -11,6 +11,7 @@ local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 
+local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local ContractScreen = {}
 
 local REFRESH_EVERY = 0.2
@@ -20,7 +21,6 @@ local colors = ShopUi.colors
 local BEST_FILL = { Color3.fromHex("#7a4dff"), Color3.fromHex("#3f1fa8") }
 local CARD_FILL = { Color3.fromHex("#2f4aa2"), Color3.fromHex("#243c88") }
 local EARNED_FILL = { Color3.fromHex("#22377d"), Color3.fromHex("#1a2c6e") }
-local CRATE_COLOR = Color3.fromHex("#d9a066")
 local TOP_HEIGHT, LABEL_HEIGHT, RULE_HEIGHT, FOOT_HEIGHT = 56, 26, 22, 30
 -- The widest a reward card gets, its height for its width, and how much bigger the best one is.
 local CARD_MOST, CARD_TALL, BEST_SCALE = 158, 1.52, 1.1
@@ -71,8 +71,19 @@ local function tick(parent: Instance): Frame
 	return disc
 end
 
--- A coded stand-in for the icon art: a gold coin for Scrap, a box for a crate.
-local function icon(parent: Instance, reward: MatchRewards.Reward): Frame
+-- The three crate rewards share their model with the opening scene.
+local function icon(parent: Instance, reward: MatchRewards.Reward)
+	if reward.crate then
+		local view = Instance.new("ViewportFrame")
+		view.Name = "RewardCrate"
+		view.BackgroundTransparency = 1
+		view.AnchorPoint = Vector2.new(0.5, 0.5)
+		view.Position = UDim2.fromScale(0.5, 0.4)
+		view.Size = UDim2.fromScale(0.87, 0.58)
+		view.Parent = parent
+		PartPreview.crate(view, reward.crate)
+		return
+	end
 	local shape = Instance.new("Frame")
 	shape.AnchorPoint = Vector2.new(0.5, 0.5)
 	shape.Position = UDim2.fromScale(0.5, 0.4)
@@ -80,31 +91,16 @@ local function icon(parent: Instance, reward: MatchRewards.Reward): Frame
 	shape.SizeConstraint = Enum.SizeConstraint.RelativeXX
 	shape.Parent = parent
 	ShopUi.stroke(shape)
-	if reward.crate then
-		shape.BackgroundColor3 = if reward.matches == MatchRewards.list[#MatchRewards.list].matches
-			then colors.rust
-			else CRATE_COLOR
-		ShopUi.corner(shape, 8)
-		local band = Instance.new("Frame")
-		band.AnchorPoint = Vector2.new(0, 0.5)
-		band.Position = UDim2.fromScale(0, 0.4)
-		band.Size = UDim2.new(1, 0, 0, 4)
-		band.BackgroundColor3 = colors.ink
-		band.BorderSizePixel = 0
-		band.Parent = shape
-	else
-		shape.BackgroundColor3 = colors.scrap
-		ShopUi.corner(shape, 999)
-		local hole = Instance.new("Frame")
-		hole.AnchorPoint = Vector2.new(0.5, 0.5)
-		hole.Position = UDim2.fromScale(0.5, 0.5)
-		hole.Size = UDim2.fromScale(0.36, 0.36)
-		hole.BackgroundColor3 = Color3.fromHex("#b8860b")
-		ShopUi.corner(hole, 999)
-		ShopUi.stroke(hole, nil, 2)
-		hole.Parent = shape
-	end
-	return shape
+	shape.BackgroundColor3 = colors.scrap
+	ShopUi.corner(shape, 999)
+	local hole = Instance.new("Frame")
+	hole.AnchorPoint = Vector2.new(0.5, 0.5)
+	hole.Position = UDim2.fromScale(0.5, 0.5)
+	hole.Size = UDim2.fromScale(0.36, 0.36)
+	hole.BackgroundColor3 = Color3.fromHex("#b8860b")
+	ShopUi.corner(hole, 999)
+	ShopUi.stroke(hole, nil, 2)
+	hole.Parent = shape
 end
 
 type Card = {
