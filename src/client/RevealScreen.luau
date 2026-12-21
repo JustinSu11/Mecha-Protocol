@@ -229,7 +229,7 @@ function RevealScreen.show(ids: { string }, from: string?, openAnother: (() -> (
 			Ui.pad(row, 8, 0)
 		end
 		-- As tall as its rows, but never into the right pad.
-		shown.list.Size = UDim2.new(0, LIST_WIDTH, 0, LIST_ROW * (#kinds + 1))
+		shown.list.Size = UDim2.fromOffset(LIST_WIDTH, LIST_ROW * (#kinds + 1))
 		local limit = shown.list:FindFirstChildOfClass("UISizeConstraint") or Instance.new("UISizeConstraint")
 		limit.MaxSize = Vector2.new(LIST_WIDTH, math.max(shown.gui.AbsoluteSize.Y * 0.3, 3 * LIST_ROW))
 		limit.Parent = shown.list
