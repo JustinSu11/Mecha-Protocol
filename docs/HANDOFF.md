@@ -53,6 +53,14 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D120. Play crouching on legs
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 10:05 UTC, by Claude
+
+[Legs crouch with the sink key](DESIGN.md#movement-and-controls), as in Robocraft, branch `feat/robocraft-crouch`. After it merges and you sync: on the starter mech hold Shift and check the body drops about a third of its height in about 0.3 s, the knees bend with the feet on the ground, and it walks at half speed; let go and it stands. From a second client check the other mech's legs bend too and its feet don't sink into the ground. Check crouching on a slope and next to a wall doesn't throw the mech. On a phone, a mech on plain legs should show the Sink button. Spider, reverse-joint and quadruped legs too.
+
 ### D119. Play Robocraft's keys: jump, sink and boost
 
 - **Owner:** Danny's agent

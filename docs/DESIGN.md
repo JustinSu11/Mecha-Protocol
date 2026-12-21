@@ -663,13 +663,13 @@ Justin chose on 2026-12-21 to use Robocraft's keys exactly ([Robocraft's Manual 
 | Key | Computer | Gamepad | Phone | What it does |
 | --- | --- | --- | --- | --- |
 | Jump | Space | A | Roblox's own Jump button | Legs jump, quadruped legs hover after the jump, thrusters that push up lift the mech, and hover pads rise |
-| Sink | Shift | Left stick click | A Sink button, only on a mech on nothing but hover pads | Hover pads sink, and flying thrusters let go |
+| Sink | Shift | Left stick click | A Sink button, on a mech on nothing but hover pads or on legs without skates | Hover pads sink, flying thrusters let go, and legs crouch |
 | Boost | Ctrl | Left trigger | The Boost button | The sprint meter, and thrusters that push along or spin the mech |
 
 - **Every leg jumps,** as Robocraft's mech legs do: plain legs about 20 studs, spider legs 15, skating legs 12, on top of the reverse-joint legs' 35 and quadruped legs' 18. Mixed with wheels or hover pads the jump gets lower, and tracks still stop it. A Spring now only matters to a mech without jumping legs. The heights are Claude's choice.
 - **Hover pads change height,** as Robocraft's hovers do: they start at 8 studs, as Justin chose, and rise or sink 20 studs a second between 2 and 40 studs over the ground. Above 25 studs the mech counts as off the ground, so flak bursts on it. These numbers are Claude's choice.
-- Robocraft's crouch for legs isn't built: Shift does nothing for a mech without hover pads or lifting thrusters.
-- The phone's Sink button takes the Skate button's place, since a mech on nothing but hover pads never has skating legs. A flyer on a phone sinks by letting go of Jump.
+- **Legs crouch,** as Robocraft's mech legs do: while a mech on nothing but legs holds the sink key, its body drops 35% of its height in 0.3 seconds and it walks at half speed, so less of it shows over cover. Its knees bend so the feet stay on the ground, every player sees it, and its legs stop colliding until it stands up. The numbers are Claude's choice, to tune in playtests.
+- The phone's Sink button takes the Skate button's place, since a mech that has it never has skating legs. A flyer on a phone sinks by letting go of Jump.
 
 **Wheels and tracks steer like vehicles**
 

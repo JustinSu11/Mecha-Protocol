@@ -38,6 +38,15 @@ MechDrive.HOVER_LEAST = 2
 MechDrive.HOVER_MOST = 40
 MechDrive.HOVER_RATE = 20
 
+-- A mech on nothing but legs crouches with the sink key, as Robocraft's mech legs do: its body drops this share of its
+-- height, so less of it shows over cover, and it walks at this share of its speed. It gets all the way down in
+-- CROUCH_TIME seconds. Claude's choice, to tune in playtests.
+MechDrive.CROUCH_SHARE = 0.35
+MechDrive.CROUCH_SPEED = 0.5
+MechDrive.CROUCH_TIME = 0.3
+
+-- How far each mech's body has dropped from crouching, in studs.
+local crouches: { [Model]: number } = {}
 -- How high over the ground each hover mech floats now, when its pilot has moved it.
 local lifts: { [Model]: number } = {}
 -- How fast each mech is spinning from its thrusters, in radians per second.
@@ -84,6 +93,21 @@ end
 function MechDrive.hoverGap(mech: Model): number
 	local gap = number(mech, "HoverGap")
 	return if gap > 0 then lifts[mech] or gap else 0
+end
+
+-- How far a mech's body has dropped from crouching, in studs. 0 for a mech standing up.
+function MechDrive.crouchDepth(mech: Model): number
+	return crouches[mech] or 0
+end
+
+-- Lowers or raises a mech on legs toward where its pilot wants it.
+local function crouchStep(mech: Model, seconds: number, sinking: boolean)
+	local full = if mech:GetAttribute("CanCrouch") == true then number(mech, "Height") * MechDrive.CROUCH_SHARE else 0
+	local goal = if sinking then full else 0
+	local depth = crouches[mech] or 0
+	local change = full / MechDrive.CROUCH_TIME * seconds
+	depth += math.clamp(goal - depth, -change, change)
+	crouches[mech] = if depth > 0 then depth else nil
 end
 
 -- Raises or lowers a hover mech while its pilot holds jump or sink.
@@ -198,6 +222,7 @@ function MechDrive.forget(mech: Model)
 	floated[mech] = nil
 	trails[mech] = nil
 	lifts[mech] = nil
+	crouches[mech] = nil
 end
 
 -- Call once per physics step. `direction` is where to go, flat and at most 1 long.
@@ -231,7 +256,8 @@ function MechDrive.step(
 	end
 
 	liftStep(mech, seconds, up, down)
-	local height = number(mech, "Height") + CLEARANCE + MechDrive.hoverGap(mech)
+	crouchStep(mech, seconds, down)
+	local height = number(mech, "Height") + CLEARANCE + MechDrive.hoverGap(mech) - MechDrive.crouchDepth(mech)
 	local ground = groundBelow(mech, root, height)
 
 	-- Wheels and tracks only drive the way the body points. In the air nothing grips, so they keep what they had.
@@ -247,6 +273,9 @@ function MechDrive.step(
 	local velocity = direction * number(mech, if skating then "SkateSpeed" else "Speed") * climbStep(mech, root, ground)
 	if sprinting then
 		velocity *= Boost.SPEED
+	end
+	if down and mech:GetAttribute("CanCrouch") == true then
+		velocity *= MechDrive.CROUCH_SPEED
 	end
 	if boosting then
 		local thrust = mech:GetAttribute("Push")

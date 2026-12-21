@@ -126,6 +126,8 @@ type Pace = {
 	-- How much it skates instead of walks, from 0 to 1, how far it has skated, in studs, and how far its feet are
 	-- turned to the left of its front, in radians.
 	skate: number,
+	-- How far down it crouches, from 0 to 1, as other players see it.
+	crouch: number,
 	skated: number,
 	yaw: number,
 	-- The fastest it fell since it left the ground, in studs per second.
@@ -508,6 +510,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 			air = 0,
 			short = 1,
 			skate = 0,
+			crouch = 0,
 			skated = 0,
 			yaw = 0,
 			fall = 0,
@@ -533,6 +536,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	local speed = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
 	local skating = MechDrive.isSkating(mech)
 	local isSettled = pace.resting and pace.skate == (if skating then 1 else 0)
+	isSettled = isSettled and pace.crouch == (if mech:GetAttribute("Crouching") == true then 1 else 0)
 	if isSettled and speed + math.abs(turning) * pace.span < STILL and math.abs(velocity.Y) < STILL_FALL then
 		return
 	end
@@ -643,6 +647,13 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	end
 	pace.step = approach(pace.step, if walking and not skating then 1 else 0, EASE, seconds)
 	pace.skate = approach(pace.skate, if skating then 1 else 0, SWITCH, seconds)
+	-- A crouching mech's body drops with its root, so its feet reach up by as much to stay on the ground.
+	local crouching = mech:GetAttribute("Crouching") == true
+	pace.crouch = approach(pace.crouch, if crouching then 1 else 0, 1 / MechDrive.CROUCH_TIME, seconds)
+	local tall = mech:GetAttribute("Height")
+	local sunk = if isOwn
+		then MechDrive.crouchDepth(mech)
+		else pace.crouch * MechDrive.CROUCH_SHARE * (if typeof(tall) == "number" then tall else 0)
 	local push, yaw = 0, 0
 	if pace.skate > 0 and rolling then
 		push = pace.skate * math.min(speed / FULL_PUSH, 1) * (1 - pace.air)
@@ -705,7 +716,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 		-- A plain leg's knee bends toward the mech's front, whichever way the leg is turned.
 		local rest = RESTS[Parts.jobs[block.Name]]
 		local pole = if rest then rest.pole else turnTo * -Vector3.zAxis
-		local stepped = fans[index] + ahead(pace, sole, flow, size * full * reach)
+		local stepped = fans[index] + ahead(pace, sole, flow, size * full * reach) + Vector3.yAxis * sunk
 		if push > 0 then
 			-- One half of the legs pushes off while the other half glides.
 			local pushing = (1 + (if orders[index] % 2 == 1 then stroke else -stroke)) / 2
@@ -747,7 +758,9 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	local bouncing = pace.dip ~= 0 or pace.dipSpeed ~= 0 or pace.lean ~= Vector3.zero or pace.leanSpeed ~= Vector3.zero
 	-- Legs that were still fanned out in this frame need one more to get back to where they rest.
 	local still = not walking and pace.step == 0 and fanned == 0 and pace.air == 0 and pace.yaw == 0
-	still = still and pace.skate == (if skating then 1 else 0)
+	still = still and pace.skate == (if skating then 1 else 0) and pace.crouch == (if crouching then 1 else 0)
+	still = still
+		and (not isOwn or sunk == 0 or sunk == MechDrive.CROUCH_SHARE * (if typeof(tall) == "number" then tall else 0))
 	pace.resting = still and grounded and not bouncing
 end
 

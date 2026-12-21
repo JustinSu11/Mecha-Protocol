@@ -277,6 +277,8 @@ local tank = with(function(build)
 end)
 assert(tank.steer == "tank", "Tracks turn like a tank")
 assert(stuck.steer == "strafe")
+-- Only a mech on nothing but legs crouches.
+assert(starter.crouch and not mixed.crouch and not car.crouch and not stuck.crouch)
 
 print(
 	"ok: steering, drift, anchor, thrusters, spinning, speed, weight, turning, lost movement parts and the load test mech"

@@ -11,6 +11,7 @@ local Aim = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Aim")
 local Boost = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Boost"))
 local EdgeColumn = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EdgeColumn"))
 local MechDrive = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MechDrive"))
+local Parts = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Parts"))
 
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local MechCamera = require(script.Parent:WaitForChild("MechCamera"))
@@ -178,17 +179,42 @@ local function pilot(mech: Model)
 		end
 		return Enum.ContextActionResult.Sink
 	end, false, Enum.KeyCode.Space, Enum.KeyCode.ButtonA)
-	-- Only a mech on nothing but hover pads gets a Sink button on a touch screen. A flyer sinks by letting go of Jump.
-	local gap = mech:GetAttribute("HoverGap")
+	-- A mech on nothing but hover pads, or on legs without skates, gets a Sink button on a touch screen, in the Skate
+	-- button's place. A flyer sinks by letting go of Jump.
+	local gap, skate = mech:GetAttribute("HoverGap"), mech:GetAttribute("SkateSpeed")
 	local floats = typeof(gap) == "number" and gap > 0
+	local kneels = mech:GetAttribute("CanCrouch") == true and not (typeof(skate) == "number" and skate > 0)
+	-- Legs crouch with the same key. Every player sees it.
+	local crouching = false
+	local function tellCrouch()
+		local now = sinking and mech:GetAttribute("CanCrouch") == true
+		local tell = ReplicatedStorage:FindFirstChild("Crouch")
+		if now ~= crouching and tell and tell:IsA("RemoteEvent") then
+			crouching = now
+			mech:SetAttribute("Crouching", now or nil)
+			tell:FireServer(now)
+		end
+	end
 	ContextActionService:BindAction("Sink", function(_, state)
 		local now = held(state)
 		if now ~= nil then
 			sinking = now
 			tellThrust()
+			tellCrouch()
 		end
 		return Enum.ContextActionResult.Sink
-	end, floats, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL3)
+	end, floats or kneels, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL3)
+	-- While it crouches its legs reach below the ground, so they stop colliding until it stands up again.
+	local legsCollide = true
+	local function setLegsCollide(on: boolean)
+		legsCollide = on
+		for _, block in mech:GetChildren() do
+			local part = Parts.list[block.Name]
+			if part and part.kind == "Movement" and block:IsA("BasePart") then
+				block.CanCollide = on
+			end
+		end
+	end
 	ContextActionService:SetTitle("Sink", "Sink")
 	TouchButtons.arrange()
 	-- On a touch screen, Roblox's own Jump button jumps the mech. It only shows on touch screens.
@@ -262,6 +288,10 @@ local function pilot(mech: Model)
 		-- Only this device reads it, for the HUD.
 		mech:SetAttribute("BoostLeft", meter.left)
 		MechDrive.step(mech, direction, seconds, boosting, aimed, sprinting, jumping, sinking)
+		local standing = MechDrive.crouchDepth(mech) < 1
+		if standing ~= legsCollide then
+			setLegsCollide(standing)
+		end
 	end)
 	local leaving: RBXScriptConnection
 	leaving = mech.AncestryChanged:Connect(function()
