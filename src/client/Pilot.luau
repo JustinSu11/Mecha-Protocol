@@ -139,24 +139,89 @@ local function pilot(mech: Model)
 		bindAbility(mech)
 	end)
 
-	local boosting = false
+	-- Robocraft's keys, as Justin chose on 2026-12-21: Space jumps or rises, Shift sinks, and boost is on Ctrl.
+	local boosting, jumping, sinking = false, false, false
+	local thrusting = false
 	local meter = Boost.new()
+	-- Every player sees the thrusters fire, also while they lift the mech. This device shows them at once.
+	local function tellThrust()
+		local fly = mech:GetAttribute("Fly")
+		local now = boosting or (jumping and not sinking and typeof(fly) == "number" and fly > 0)
+		local tell = ReplicatedStorage:FindFirstChild("Thrust")
+		if now ~= thrusting and tell and tell:IsA("RemoteEvent") then
+			thrusting = now
+			mech:SetAttribute("Thrusting", now or nil)
+			tell:FireServer(now)
+		end
+	end
+	-- A finger that moves a little still holds the button.
+	local function held(state: Enum.UserInputState): boolean?
+		if state == Enum.UserInputState.Change then
+			return nil
+		end
+		return state == Enum.UserInputState.Begin
+	end
 	ContextActionService:BindAction("Boost", function(_, state)
-		-- A finger that moves a little still holds the button.
-		if state ~= Enum.UserInputState.Change then
-			local was = boosting
-			boosting = state == Enum.UserInputState.Begin
-			-- Every player sees the thrusters fire. This device shows them at once.
-			local tell = ReplicatedStorage:FindFirstChild("Thrust")
-			if boosting ~= was and tell and tell:IsA("RemoteEvent") then
-				mech:SetAttribute("Thrusting", boosting or nil)
-				tell:FireServer(boosting)
-			end
+		local now = held(state)
+		if now ~= nil then
+			boosting = now
+			tellThrust()
 		end
 		return Enum.ContextActionResult.Sink
-	end, true, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL2)
+	end, true, Enum.KeyCode.LeftControl, Enum.KeyCode.ButtonL2)
 	ContextActionService:SetTitle("Boost", "Boost")
+	ContextActionService:BindAction("MechJump", function(_, state)
+		local now = held(state)
+		if now ~= nil then
+			jumping = now
+			tellThrust()
+		end
+		return Enum.ContextActionResult.Sink
+	end, false, Enum.KeyCode.Space, Enum.KeyCode.ButtonA)
+	-- Only a mech on nothing but hover pads gets a Sink button on a touch screen. A flyer sinks by letting go of Jump.
+	local gap = mech:GetAttribute("HoverGap")
+	local floats = typeof(gap) == "number" and gap > 0
+	ContextActionService:BindAction("Sink", function(_, state)
+		local now = held(state)
+		if now ~= nil then
+			sinking = now
+			tellThrust()
+		end
+		return Enum.ContextActionResult.Sink
+	end, floats, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL3)
+	ContextActionService:SetTitle("Sink", "Sink")
 	TouchButtons.arrange()
+	-- On a touch screen, Roblox's own Jump button jumps the mech. It only shows on touch screens.
+	local touchJump: { RBXScriptConnection } = {}
+	local function hookTouchJump()
+		if #touchJump > 0 then
+			return
+		end
+		local gui = player:FindFirstChildOfClass("PlayerGui")
+		local button = gui and gui:FindFirstChild("JumpButton", true)
+		if not button or not button:IsA("GuiButton") then
+			return
+		end
+		table.insert(
+			touchJump,
+			button.InputBegan:Connect(function(input)
+				if input.UserInputType == Enum.UserInputType.Touch then
+					jumping = true
+					tellThrust()
+				end
+			end)
+		)
+		table.insert(
+			touchJump,
+			button.InputEnded:Connect(function(input)
+				if input.UserInputType == Enum.UserInputType.Touch then
+					jumping = false
+					tellThrust()
+				end
+			end)
+		)
+	end
+	local lookedForJump = 0
 
 	-- A mouse on a button or a menu doesn't point at anything in the arena.
 	local onMenu = false
@@ -188,10 +253,15 @@ local function pilot(mech: Model)
 				aimed = Vector3.new(x, 0, z)
 			end
 		end
+		lookedForJump += seconds
+		if lookedForJump > 1 and UserInputService.TouchEnabled then
+			lookedForJump = 0
+			hookTouchJump()
+		end
 		local sprinting = Boost.step(meter, seconds, boosting, direction.Magnitude > 0.1)
 		-- Only this device reads it, for the HUD.
 		mech:SetAttribute("BoostLeft", meter.left)
-		MechDrive.step(mech, direction, seconds, boosting, aimed, sprinting)
+		MechDrive.step(mech, direction, seconds, boosting, aimed, sprinting, jumping, sinking)
 	end)
 	local leaving: RBXScriptConnection
 	leaving = mech.AncestryChanged:Connect(function()
@@ -207,6 +277,11 @@ local function pilot(mech: Model)
 		ContextActionService:UnbindAction("Ability")
 		MechDrive.forget(mech)
 		ContextActionService:UnbindAction("Boost")
+		ContextActionService:UnbindAction("MechJump")
+		ContextActionService:UnbindAction("Sink")
+		for _, connection in touchJump do
+			connection:Disconnect()
+		end
 		leaveButton:Destroy()
 		ContextActionService:UnbindAction("LeaveMech")
 		ContextActionService:UnbindAction("Repair")

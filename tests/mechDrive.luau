@@ -86,11 +86,11 @@ end
 
 -- Runs the mech for `seconds` and returns its highest point over where it stands, and for how long it was in the air.
 -- Physics runs in small steps between frames.
-local function run(mech, root, move, seconds: number, boosting: boolean, frame: number?): (number, number)
+local function run(mech, root, move, seconds: number, jumping: boolean, frame: number?): (number, number)
 	local every = frame or FRAME
 	local highest, air = 0, 0
 	for _ = 1, math.round(seconds / every) do
-		MechDrive.step(mech, Vector3.zero, every, boosting)
+		MechDrive.step(mech, Vector3.zero, every, false, nil, nil, jumping)
 		for _ = 1, math.round(every / TICK) do
 			local speed = root.AssemblyLinearVelocity.Y - GRAVITY * TICK
 			local most = move.MaxAxesForce.Y / root.AssemblyMass * TICK
@@ -179,5 +179,23 @@ assert(math.abs(carFace.MaxAngularVelocity - 0.25) < 1e-6, "A car standing still
 carRoot.AssemblyLinearVelocity = north * 60
 MechDrive.step(car, north, FRAME, false, north)
 assert(math.abs(carFace.MaxAngularVelocity - 1) < 1e-6, "A car at full speed turns at its full rate")
+
+-- Hover pads rise with the jump key and sink with the crouch key, as Robocraft's hovers do, between 2 and 40 studs.
+local pad, _padRoot, _padMove, padStats = mechWith(0, 0)
+padStats.HoverGap = 8
+assert(MechDrive.hoverGap(pad) == 8, "A hover mech starts at its usual height")
+for _ = 1, 60 do
+	MechDrive.step(pad, Vector3.zero, FRAME, false, nil, nil, true)
+end
+assert(math.abs(MechDrive.hoverGap(pad) - 28) < 1e-6, "A second of jump raises it 20 studs")
+for _ = 1, 120 do
+	MechDrive.step(pad, Vector3.zero, FRAME, false, nil, nil, true)
+end
+assert(MechDrive.hoverGap(pad) == 40, "It never floats higher than 40 studs")
+for _ = 1, 180 do
+	MechDrive.step(pad, Vector3.zero, FRAME, false, nil, nil, false, true)
+end
+assert(MechDrive.hoverGap(pad) == 2, "Sinking stops 2 studs over the ground")
+assert(MechDrive.hoverGap(car) == 0, "Only hover mechs float")
 
 print("ok: skating, jumps, hovering on legs and pads, landing and boosting")

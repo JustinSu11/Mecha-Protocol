@@ -12,7 +12,7 @@ local TouchLayout = require(Shared:WaitForChild("TouchLayout"))
 local TouchButtons = {}
 
 -- The buttons this places, by the name of their action.
-local ACTIONS = { "Ability", "Boost", "Repair", "Fire", "Skate" }
+local ACTIONS = { "Ability", "Boost", "Repair", "Fire", "Skate", "Sink" }
 
 local watching = false
 

@@ -57,3 +57,7 @@ Added by Claude on 2026-12-21 to the same Fight frames: a tile for each kind of 
 ## Fight HUD: machine-gun spread
 
 Added by Claude on 2026-12-21 to the same Fight frames: the crosshair is now drawn as in the game, a dot and four ticks, shown mid-spray. While machine guns fire, the ticks slide out to the edge of where their shots can land, as Robocraft's reticle grows while fire is held, and the energy bars move out when the ticks would reach them. See [Machine guns spread while held](../DESIGN.md#combat-and-damage). Not approved by Justin yet. Same pictures as above.
+
+## Fight HUD: Robocraft's keys
+
+Added by Claude on 2026-12-21 to the same Fight frames, after Justin chose Robocraft's keys: the Boost button's key reads Ctrl, and on a phone a mech on nothing but hover pads gets a blue SINK button above FIRE. In the game it sits in the Skate button's place. Jump uses Roblox's own button. See [Robocraft's keys](../DESIGN.md#movement-and-controls). Same pictures as above.

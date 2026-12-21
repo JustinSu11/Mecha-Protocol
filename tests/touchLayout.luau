@@ -11,7 +11,9 @@ local function check(room: TouchLayout.Room, jumpSize: number, label: string)
 		assert(spot.y >= room.top and spot.y + SIZE <= room.bottom, `{name} runs off the top or bottom on {label}`)
 		for other, at in spots do
 			local apart = math.abs(at.x - spot.x) >= SIZE or math.abs(at.y - spot.y) >= SIZE
-			assert(name == other or apart, `{name} covers {other} on {label}`)
+			-- A mech that can sink floats on hover pads alone, so it never has skating legs.
+			local never = (name == "Sink" and other == "Skate") or (name == "Skate" and other == "Sink")
+			assert(name == other or never or apart, `{name} covers {other} on {label}`)
 		end
 		if jump then
 			local apart = spot.x + SIZE <= jump.x

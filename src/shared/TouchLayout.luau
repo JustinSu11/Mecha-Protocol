@@ -11,7 +11,7 @@ export type Spot = { x: number, y: number }
 -- and is narrow when a phone is upright. `top` and `bottom` are the edges of the screen that a finger can reach.
 export type Room = { width: number, top: number, bottom: number, jump: Spot? }
 
--- The ability, Boost and Repair are on the left, and Fire and Skate on the right, above Jump.
+-- The ability, Boost and Repair are on the left, and Fire and Skate or Sink on the right, above Jump.
 function TouchLayout.spots(room: Room): { [string]: Spot }
 	local size, jump = TouchLayout.SIZE, room.jump
 	local right = math.min(114, room.width - size - 8)
@@ -32,6 +32,8 @@ function TouchLayout.spots(room: Room): { [string]: Spot }
 		Fire = { x = right, y = middle - ROW },
 		-- Only a mech with skating legs has this one.
 		Skate = { x = right, y = middle },
+		-- Only a mech on nothing but hover pads has this one, and it never has skating legs, so it takes Skate's place.
+		Sink = { x = right, y = middle },
 	}
 end
 
