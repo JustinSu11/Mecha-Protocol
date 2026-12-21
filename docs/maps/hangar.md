@@ -9,8 +9,10 @@ Justin asked on 2026-12-21 to "fix up the hangar". This page says what changed i
 | 76 | The 12 floor ticks of every dock (384 in all) were 1,200 studs off, out in the yard. They now ring each turntable at 72 studs. |
 | 78 | 10,620 plain parts became the arena's modeled pieces with [hangar.luau](../../models/map/hangar.luau). Parts the code finds, welds or moves, glowing parts, signs and lights stay plain. The elevator and travel stops are untouched. |
 | 79 | [rounds.luau](../../models/map/rounds.luau) turned 416 wide discs (turntables, decks) back into round cylinders. [dress.luau](../../models/map/dress.luau) hung a crane (rails, yellow bridge, trolley, hook) and four work lights over every dock, under the Concourse canopy that already roofs them. |
+| 90 | [clutter.luau](../../models/map/clutter.luau) put 1,044 props around the docks: fuel drums, scrap piles, crates, a power cable from each rig, and welding sparks under each crane hook. None stands in the mech's way off the turntable. |
+| 92 | [palette.luau](../../models/map/palette.luau) muted 12,974 parts toward gunmetal and rust, turned big CorrodedMetal parts (the pink stone look) into Metal, and turned 1,212 white and cyan neon strips and 562 lights to sodium amber. Hazard yellow and red stay as the only accents. |
 
-Playtested on version 79: the pilot spawns at Dock01's rig, the mech loads and Build opens the builder, with no errors.
+Playtested on versions 79, 90 and 92: the pilot spawns at the rig, the mech loads, walks off the turntable to its airlock, and Build opens the builder, with no errors.
 
 ![Hangar on version 79](hangar-v79.jpg)
 
