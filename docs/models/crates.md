@@ -11,8 +11,8 @@ blender --background --factory-startup --python models/kit/case.py -- <out folde
 ```
 
 Add `check` at the end to only build and export. Each crate writes two models, because its lid moves when it opens:
-`crates/<Name>.glb` is the body, with its origin at the bottom middle, and `crates/<Name>Lid.glb` is the lid, with its origin
-at its hinge.
+`crates/<ID>.glb` is the body, with its origin at the bottom middle, and `crates/<ID>Lid.glb` is the lid, with its origin at
+its hinge. The ID is the crate's in the game, such as `Warden`.
 The front faces game −Z, like every part.
 
 [Review sheet](crates-sheet.jpg): the six closed in one camera, the same six open, a shuffled 24 × 16 grayscale row on the dark
@@ -44,5 +44,5 @@ skids, the glowing floors, the Lockbox's back bolts, the Contraband's ribs and t
 Triangles for body and lid together: Rustbox 3,174, Lockbox 1,688, Warden 2,462, Doomsday 1,926, Contraband 1,284, Kingpin 958.
 Each model has at most six meshes, one for each channel it uses.
 
-`lune run models` has no route for `crates/` yet, so it rejects these files as unknown. Adding one means editing a check, which
-needs Justin's yes first. Until then, nothing here gets uploaded.
+`lune run models <out folder>` checks them like parts: at most six meshes each, and only the six crates' IDs and their lids.
+Justin gave his yes to this route on 2026-12-21.
