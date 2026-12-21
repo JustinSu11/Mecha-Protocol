@@ -146,7 +146,7 @@ local function readProgress(): ColorLocks.Progress
 end
 
 local function sameSnap(a: BuildEdit.Snap?, b: BuildEdit.Snap?): boolean
-	return a ~= nil and b ~= nil and a.parent == b.parent and a.snap == b.snap
+	return a ~= nil and b ~= nil and a.face == b.face and MechLayout.cellKey(a.cell) == MechLayout.cellKey(b.cell)
 end
 
 local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
@@ -154,7 +154,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	local ok, rawOwned, rawBuild, rawSchemes = pcall(function()
 		return remotes.load:InvokeServer()
 	end)
-	local firstBuild = if ok then BuildRules.read(rawBuild) else nil
+	local firstBuild = if ok then MechLayout.read(rawBuild) else nil
 	if not camera or not firstBuild or type(rawOwned) ~= "table" then
 		closed()
 		return
@@ -293,12 +293,9 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		pointer = at
 		local hit = if at then hitAt(at) else nil
 		target = nil
-		if hit and tool == "Build" and picked then
-			if hit.parent and hit.snap then
-				target = { parent = hit.parent, snap = hit.snap }
-			elseif hit.index then
-				target = BuildEdit.nearestSnap(build, spots, hit.index, hit.point)
-			end
+		if hit and tool == "Build" and picked and hit.index then
+			-- Like a cube in Robocraft, the part goes in the cell next to the side that is pointed at.
+			target = BuildEdit.targetAt(build, hit.index, hit.point, hit.normal)
 		end
 		hovered = if hit then hit.index else nil
 		showTarget()
@@ -334,14 +331,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	function refresh()
 		stage.show(build, spots, Archive.ghosts(build, owned))
 		stage.mirror(mirror)
-		local marks: { BuilderStage.Mark } = {}
-		if tool == "Build" and picked then
-			for _, free in BuildEdit.freeSnaps(build) do
-				local at = MechLayout.snapPoint(build, spots, free.parent, free.snap)
-				table.insert(marks, { parent = free.parent, snap = free.snap, point = at })
-			end
-		end
-		stage.mark(marks)
+		-- Every side of a frame or the CPU takes a part, so no side needs a light.
+		stage.mark({})
 
 		local left: { [string]: number } = {}
 		for _, entry in Inventory.entries(owned, build) do

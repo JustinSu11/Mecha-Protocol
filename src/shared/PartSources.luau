@@ -34,7 +34,7 @@ function PartSources.missing(build: BuildRules.Build, owned: { [string]: number 
 	end
 	local lines: { string } = {}
 	for id, count in used do
-		local short = count - (owned[id] or 0)
+		local short = count - BuildRules.have(owned, id)
 		if short > 0 then
 			table.insert(lines, `{short} x {Parts.list[id].name}: {PartSources.describe(id, level)}`)
 		end

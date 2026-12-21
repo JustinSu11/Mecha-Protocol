@@ -13,17 +13,18 @@ local function isAt(spot: MechLayout.Spot, x: number, y: number, z: number): boo
 	return near(spot.position.x, x) and near(spot.position.y, y) and near(spot.position.z, z)
 end
 
--- The starter mech: hips under the CPU, two legs under the hips, a frame on top and plates front and back.
+-- The starter mech on the 20-stud grid: frames left, right and on top of the CPU, plates front and back, a leg under
+-- each side frame and a cannon on the right of the top frame, reaching forward past it.
 local build = StarterKit.build
 local spots = MechLayout.place(build)
-assert(isAt(spots[2], 0, -14, 0), "The beam hangs under the CPU")
-assert(isAt(spots[3], -14, -43, 0) and isAt(spots[4], 14, -43, 0), "The legs stand left and right")
-assert(isAt(spots[5], 0, 20, 0), "The frame sits on the CPU")
-assert(isAt(spots[6], 0, 0, -12) and isAt(spots[7], 0, 0, 12), "Plates cover the front and the back")
-assert(spots[7].back.z == -1 and spots[7].up.y == 1, "The back plate faces backward and stays upright")
-assert(isAt(spots[8], 16, 0, 0) and spots[8].back.z == 1, "The cannon on the right points forward")
+assert(isAt(spots[2], 20, 0, 0) and isAt(spots[3], -20, 0, 0), "The side frames fill the cells beside the CPU")
+assert(isAt(spots[4], 0, 20, 0), "The top frame sits on the CPU")
+assert(isAt(spots[5], 0, 0, -12) and isAt(spots[6], 0, 0, 12), "Plates cover the front and the back")
+assert(spots[6].back.z == -1 and spots[6].up.y == 1, "The back plate faces backward and stays upright")
+assert(isAt(spots[7], 20, -35, 0) and isAt(spots[8], -20, -35, 0), "The legs hang under the side frames")
+assert(isAt(spots[9], 16, 20, -10) and spots[9].back.z == 1, "The cannon points forward and reaches past its frame")
 local low, high = MechLayout.bounds(build, spots)
-assert(near(high.y - low.y, 98) and near(low.y, -68), "The starter mech is 98 studs tall")
+assert(near(high.y - low.y, 90) and near(low.y, -60), "The starter mech is 90 studs tall")
 assert(#MechLayout.problems(build) == 0)
 
 local function expect(words: string, wrong: BuildRules.Build)
@@ -125,17 +126,20 @@ local lifted = MechLayout.place({ { id = "JunkCpu" }, { id = "JunkThruster", par
 assert(isAt(lifted[2], 0, 0, 20), "A part on the back snap stays there when turned")
 
 -- A part shown before it is added sits exactly where it ends up.
-local shown = MechLayout.spotFor(build, spots, "JunkFrame", 5, 1, 3)
+local shown = MechLayout.gridSpot("JunkFrame", { x = 0, y = 2, z = 0 }, 1, 3)
 local added = table.clone(build)
-table.insert(added, { id = "JunkFrame", parent = 5, snap = 1, turn = 3 })
+table.insert(added, { id = "JunkFrame", cell = { x = 0, y = 2, z = 0 }, face = 1, turn = 3 })
 local landed = MechLayout.place(added)[#added]
-assert(isAt(shown, landed.position.x, landed.position.y, landed.position.z))
+assert(isAt(shown, landed.position.x, landed.position.y, landed.position.z) and isAt(shown, 0, 40, 0))
 assert(shown.back.x == landed.back.x and shown.up.z == landed.up.z)
 
--- Parts may touch but not sit inside each other.
-assert(MechLayout.overlaps(build, spots, "JunkFrame", spots[5]), "A frame inside the frame overlaps")
-assert(not MechLayout.overlaps(build, spots, "JunkFrame", shown), "A frame on top of the frame only touches")
-assert(not MechLayout.overlaps(build, spots, "JunkFrame", MechLayout.spotFor(build, spots, "JunkFrame", 1, 3)))
+-- Each cell holds one part: the cells the starter mech fills are taken, the one above its top frame is free.
+local _, taken = MechLayout.cells(build)
+assert(taken["1,0,0"] == 2 and taken["0,1,0"] == 4 and taken["0,0,0"] == 1, "The frames and the CPU fill their cells")
+assert(taken["0,2,0"] == nil, "The cell above the top frame is free")
+local _, cannonCells = MechLayout.gridSpot("JunkCannon", { x = 1, y = 1, z = 0 }, 4)
+assert(#cannonCells == 2, "A 36-stud cannon takes two cells")
+
 -- A beam on the CPU's left side stands upright, so a beam lying across the top runs into it. Turned, it clears.
 local sideBeam: BuildRules.Build = { { id = "JunkCpu" }, { id = "JunkBeam", parent = 1, snap = 3 } }
 local sideSpots = MechLayout.place(sideBeam)
@@ -151,11 +155,11 @@ assert(
 -- A spider leg next to a plain one on the same beam hangs in the air. Hover pads may, and equal legs never do.
 assert(MechLayout.hanging(build, spots) == nil)
 local mixed = table.clone(build)
-mixed[4] = table.clone(build[4])
-mixed[4].id = "JunkSpiderLeg"
+mixed[8] = table.clone(build[8])
+mixed[8].id = "JunkWheel"
 local hangs = MechLayout.hanging(mixed, MechLayout.place(mixed))
-assert(hangs and hangs > 5, "A short leg next to a long one hangs in the air")
-mixed[4].id = "JunkHoverPad"
+assert(hangs and hangs > 5, "A wheel next to a long leg hangs in the air")
+mixed[8].id = "JunkHoverPad"
 assert(MechLayout.hanging(mixed, MechLayout.place(mixed)) == nil)
 assert(MechLayout.grounded(build, spots) and not MechLayout.grounded(sideBeam, sideSpots))
 

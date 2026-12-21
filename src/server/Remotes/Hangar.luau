@@ -60,7 +60,7 @@ function Hangar.start()
 		if not Docks.isDocked(player) then
 			return { "Your mech has to be in its dock" }
 		end
-		local build = BuildRules.read(raw)
+		local build = MechLayout.read(raw)
 		if not build then
 			return { "That isn't a build" }
 		end

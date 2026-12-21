@@ -28,8 +28,11 @@ assert(Ability.jump(150, 60) == 58 and Ability.jump(150, 1) == 0)
 local function with(extra: { string }): string
 	local build = table.clone(StarterKit.build)
 	local owned = table.clone(StarterKit.owned)
-	for snap, id in extra do
-		table.insert(build, { id = id, parent = 3, snap = snap })
+	-- Free sides of the starter mech's top frame: its top, front and back.
+	local free = { { 0, 2, 0, 1 }, { 0, 1, -1, 5 }, { 0, 1, 1, 6 } }
+	for at, id in extra do
+		local spot = free[at]
+		table.insert(build, { id = id, cell = { x = spot[1], y = spot[2], z = spot[3] }, face = spot[4] })
 		owned[id] = (owned[id] or 0) + 1
 	end
 	return table.concat(BuildRules.problems(build, owned), "\n")
@@ -41,8 +44,8 @@ assert(string.find(with({ "JunkBlink", "JunkBlink" }), RULE, 1, true), "Two blin
 -- The builder says so in its Parts check, so its six checks still agree with the rules.
 local BuildSummary = require("../src/shared/BuildSummary")
 local doubled = table.clone(StarterKit.build)
-table.insert(doubled, { id = "JunkBlink", parent = 1, snap = 1 })
-table.insert(doubled, { id = "JunkEmp", parent = 1, snap = 2 })
+table.insert(doubled, { id = "JunkBlink", cell = { x = 0, y = 2, z = 0 }, face = 1 })
+table.insert(doubled, { id = "JunkEmp", cell = { x = 0, y = 1, z = -1 }, face = 5 })
 local parts = BuildSummary.of(doubled, {}).checks[5]
 assert(parts.name == "Parts" and not parts.ok and parts.text == "Only one ability part")
 -- The countdown never says 0 while there is still something to wait for.

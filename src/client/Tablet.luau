@@ -106,7 +106,7 @@ local function readItems(raw: unknown, fromBoard: boolean): { Item }
 			id = text(entry, "id"),
 			owner = field(entry, "owner"),
 			ownerName = ownerName,
-			build = BuildRules.read(entry.build),
+			build = MechLayout.read(entry.build),
 			slot = if type(slot) == "number" then slot else nil,
 			uploads = field(entry, "uploads"),
 			fromBoard = fromBoard,
@@ -448,7 +448,7 @@ function Tablet.start()
 		elseif item.slot then
 			local give, asked = giveBuilder, session
 			local worked, answer = ask("copy", item.owner, item.slot, item.id)
-			local build = if worked then BuildRules.read(answer) else nil
+			local build = if worked then MechLayout.read(answer) else nil
 			if asked ~= session then
 				return
 			end

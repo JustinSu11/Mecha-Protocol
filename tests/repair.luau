@@ -15,35 +15,35 @@ assert(spent == 0 and #joined == 0, "A whole mech has nothing to repair")
 assert(Repair.condition(state) == 1)
 
 -- A scratch is quick, and what is restored stays when the repair stops.
-Damage.hit(state, 8, 100)
+Damage.hit(state, 9, 100)
 spent = Repair.step(state, 1, 1000)
-assert(near(state.health[8], 140) and near(spent, 16))
+assert(near(state.health[9], 140) and near(spent, 16))
 spent = Repair.step(state, 100, 1000)
-assert(near(state.health[8], 200) and near(spent, 24), "It only costs what it restores")
+assert(near(state.health[9], 200) and near(spent, 24), "It only costs what it restores")
 
 -- It stops when the Scrap runs out.
-Damage.hit(state, 8, 100)
+Damage.hit(state, 9, 100)
 spent = Repair.step(state, 100, 8)
-assert(near(spent, 8) and near(state.health[8], 120))
+assert(near(spent, 8) and near(state.health[9], 120))
 
 -- A part that broke off costs double, and comes back only once it is whole.
-Damage.hit(state, 8, 1000)
-assert(not state.attached[8])
+Damage.hit(state, 9, 1000)
+assert(not state.attached[9])
 local whole = 0
 for _, placed in StarterKit.build do
 	whole += Parts.list[placed.id].health
 end
 assert(near(Repair.condition(state), 1 - Parts.list.JunkCannon.health / whole), "A broken part counts as no health")
 spent, joined = Repair.step(state, 4, 1000)
-assert(#joined == 0 and not state.attached[8] and near(spent, 128))
+assert(#joined == 0 and not state.attached[9] and near(spent, 128))
 spent, joined = Repair.step(state, 1, 1000)
-assert(#joined == 1 and joined[1] == 8 and state.attached[8] and near(spent, 32))
+assert(#joined == 1 and joined[1] == 9 and state.attached[9] and near(spent, 32))
 
--- Legs that fell with the beam come back after it, and the beam first.
+-- A leg that fell with its frame comes back after it, and the frame first.
 Damage.hit(state, 2, 10000)
-assert(state.health[3] == 0 and state.health[4] == 0, "Parts that fell off have to be built again")
+assert(state.health[7] == 0 and not state.attached[7], "Parts that fell off have to be built again")
 spent, joined = Repair.step(state, 1000, 1000)
-assert(table.concat(joined, " ") == "2 3 4" and Damage.powerLeft(state) == 1)
+assert(table.concat(joined, " ") == "2 7" and Damage.powerLeft(state) == 1)
 
 -- An exploded mech can't be repaired.
 state = Damage.new({
@@ -68,15 +68,26 @@ for _ = 1, 300 do
 		local purse = math.random() * 160
 		spent = Repair.step(state, math.random() * 5, purse)
 		assert(spent >= 0 and spent <= purse, "Spent more Scrap than the player had")
-		local pieces = 0
-		for index, placed in heavy do
-			local parent = placed.parent
-			assert(state.health[index] <= Parts.list[placed.id].health, "Repaired past full health")
-			if state.attached[index] and not (parent and state.attached[parent]) then
-				pieces += 1
-			end
+		-- Every attached part reaches every other one through attached parts: one piece.
+		local first = 1
+		while not state.attached[first] do
+			first += 1
 		end
-		assert(pieces == 1, "A repair left the mech in two pieces")
+		local seen, queue = { [first] = true }, { first }
+		local head = 1
+		while queue[head] do
+			for _, other in state.links[queue[head]] do
+				if state.attached[other] and not seen[other] then
+					seen[other] = true
+					table.insert(queue, other)
+				end
+			end
+			head += 1
+		end
+		for index, placed in heavy do
+			assert(state.health[index] <= Parts.list[placed.id].health, "Repaired past full health")
+			assert((seen[index] == true) == state.attached[index], "A repair left the mech in two pieces")
+		end
 	end
 	if Damage.powerLeft(state) > 0.25 then
 		Repair.step(state, 1e6, 1e7)
@@ -85,26 +96,26 @@ for _ = 1, 300 do
 end
 -- A squadmate's repair beam gives health back for free, in the same order: damaged parts first, then lost ones.
 local beamed = Damage.new(StarterKit.build)
-Damage.hit(beamed, 8, 100)
-assert(#Repair.mend(beamed, 60) == 0 and near(beamed.health[8], 160))
+Damage.hit(beamed, 9, 100)
+assert(#Repair.mend(beamed, 60) == 0 and near(beamed.health[9], 160))
 Repair.mend(beamed, 1000)
-assert(near(beamed.health[8], 200), "A beam doesn't give more than full health")
-Damage.hit(beamed, 8, 1e6)
-assert(not beamed.attached[8])
+assert(near(beamed.health[9], 200), "A beam doesn't give more than full health")
+Damage.hit(beamed, 9, 1e6)
+assert(not beamed.attached[9])
 local back = Repair.mend(beamed, 1e6)
-assert(beamed.attached[8] and table.find(back, 8), "A beam brings a lost part back")
+assert(beamed.attached[9] and table.find(back, 9), "A beam brings a lost part back")
 -- The healer sees whether the beam works, and how far a lost part is, but only once that part's turn has come.
 local watched = Damage.new(StarterKit.build)
 local _, gave = Repair.mend(watched, 8)
 assert(not gave and Repair.rebuilding(watched) == nil, "Healed a whole mech")
-Damage.hit(watched, 8, 1e6)
+Damage.hit(watched, 9, 1e6)
 assert(Repair.rebuilding(watched) == 0)
 _, gave = Repair.mend(watched, 50)
 assert(gave and near(Repair.rebuilding(watched) or 0, 0.25), "A lost part doesn't show its progress")
 Damage.hit(watched, 2, 1)
 assert(Repair.rebuilding(watched) == nil, "Damaged parts come first")
 Repair.mend(watched, 1e6)
-assert(Repair.rebuilding(watched) == nil and watched.attached[8])
+assert(Repair.rebuilding(watched) == nil and watched.attached[9])
 -- A repair beam is no weapon: a mech needs something else to deal damage, and it adds no firepower.
 local beam = Parts.list.JunkRepairBeam
 assert(beam.kind == "Utility" and beam.gun and beam.gun.mend and beam.gun.damage / beam.gun.cooldown == 40)

@@ -4,16 +4,27 @@ local Parts = require("../src/shared/Parts")
 local StarterKit = require("../src/shared/StarterKit")
 
 -- Every starter part is on the starter mech, and the CPU is never listed.
+-- The spare beam is left over, and Scrap Frames never run out.
 local starter = Inventory.entries(StarterKit.owned, StarterKit.build)
 assert(#starter == 5, "Five kinds of starter part besides the CPU")
 for _, entry in starter do
-	assert(entry.left == 0 and Parts.list[entry.id].kind ~= "Cpu")
+	local expected = if entry.id == "JunkBeam" then 1 elseif entry.id == "JunkFrame" then math.huge else 0
+	assert(entry.left == expected and Parts.list[entry.id].kind ~= "Cpu", `{entry.id} has {entry.left} left`)
 end
-local spare = Inventory.entries(StarterKit.owned, { { id = "JunkCpu" }, { id = "JunkLeg", parent = 1, snap = 2 } })
+local spare = Inventory.entries(StarterKit.owned, {
+	{ id = "JunkCpu" },
+	{ id = "JunkLeg", cell = { x = 0, y = -1, z = 0 }, face = 2 },
+})
 for _, entry in spare do
-	local expected = if entry.id == "JunkLeg" then 1 else StarterKit.owned[entry.id]
+	local expected = if entry.id == "JunkLeg"
+		then 1
+		elseif entry.id == "JunkFrame" then math.huge
+		else StarterKit.owned[entry.id]
 	assert(entry.left == expected, `{entry.id} should have {expected} left`)
 end
+-- A player who owns no frames still has them.
+local frames = Inventory.entries({}, { { id = "JunkCpu" } })
+assert(#frames == 1 and frames[1].id == "JunkFrame" and frames[1].left == math.huge)
 
 -- Tabs go in order, types stay together, and the best grade of a type comes first.
 local owned =
@@ -24,7 +35,11 @@ local order: { string } = {}
 for _, entry in sorted do
 	table.insert(order, entry.id)
 end
-assert(table.concat(order, " ") == "GodLeg JunkLeg ForbiddenCannon RiotCannon JunkCannon", table.concat(order, " "))
+-- The free Scrap Frame is in the Structure tab, which comes first.
+assert(
+	table.concat(order, " ") == "JunkFrame GodLeg JunkLeg ForbiddenCannon RiotCannon JunkCannon",
+	table.concat(order, " ")
+)
 
 local weapons = Inventory.entries(owned, { { id = "JunkCpu" } }, "Weapon")
 assert(#weapons == 3 and weapons[1].id == "ForbiddenCannon")
@@ -39,7 +54,7 @@ local function found(search: string): string
 	return table.concat(ids, " ")
 end
 assert(found("world") == "ForbiddenCannon", "World-Breaker by name")
-assert(found("LEG") == "GodLeg JunkLeg" and found("junk") == "JunkLeg JunkCannon")
+assert(found("LEG") == "GodLeg JunkLeg" and found("junk") == "JunkFrame JunkLeg JunkCannon")
 assert(found("weapon") == "ForbiddenCannon RiotCannon JunkCannon" and found("zzz") == "")
 assert(found("") == table.concat(order, " "), "An empty search shows everything")
 

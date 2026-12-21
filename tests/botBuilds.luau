@@ -28,13 +28,16 @@ for number, build in BotBuilds.list do
 	for _, problem in MechLayout.problems(build) do
 		report(problem)
 	end
-	local before: BuildRules.Build = {}
+	-- Bots are built on the grid, like players' mechs, and every part has cells of its own.
+	if not BuildRules.onGrid(build) then
+		report("it isn't on the grid")
+	end
+	local _, dropped = MechLayout.tidy(build)
+	if dropped > 0 then
+		report(`{dropped} parts share a cell or hang from nothing`)
+	end
 	local spots = MechLayout.place(build)
 	for index, placed in build do
-		if MechLayout.overlaps(before, spots, placed.id, spots[index]) then
-			report(`part {index}, {placed.id}, is inside another part`)
-		end
-		before[index] = placed
 		local part = Parts.list[placed.id]
 		-- The front of a mech is at minus z.
 		if part.kind == "Weapon" and spots[index].back.z < 0.99 then

@@ -637,7 +637,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 			listed[entry.id] = true
 			made.button.LayoutOrder = at
 			made.button.Visible = true
-			made.count.Text = `x{entry.left}`
+			made.count.Text = if entry.left == math.huge then "FREE" else `x{entry.left}`
 			local isPicked = entry.id == picked
 			-- A part with no copies left is faded, but can still be picked to see what it does.
 			local grade = Parts.list[entry.id].grade
@@ -679,7 +679,8 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 			slotIds[at] = id
 			slot.name.Text = if part then part.name else ""
 			slot.name.TextColor3 = if part then Ui.gradeColor(part.grade) else colors.dim
-			slot.count.Text = if id then `x{view.left[id] or 0}` else ""
+			local left = if id then view.left[id] or 0 else 0
+			slot.count.Text = if not id then "" elseif left == math.huge then "FREE" else `x{left}`
 			slot.count.TextColor3 = if id and (view.left[id] or 0) > 0 then colors.bone else colors.bad
 			slot.stripe.BackgroundColor3 = if part then Ui.gradeColor(part.grade) else colors.steel
 			slot.button.BackgroundColor3 = if id and id == picked then Color3.fromRGB(84, 52, 30) else colors.steel

@@ -32,15 +32,14 @@ function Repair.next(state: Damage.State): number?
 			return index
 		end
 	end
-	for index, placed in state.build do
-		local parent = placed.parent
-		if state.attached[index] then
-			-- The part that held this one may be the one that broke.
-			if parent and not state.attached[parent] then
-				return parent
+	-- A broken-off part can come back once a part it was joined to is on the mech again.
+	for index in state.build do
+		if not state.attached[index] then
+			for _, other in state.links[index] do
+				if state.attached[other] then
+					return index
+				end
 			end
-		elseif parent and state.attached[parent] then
-			return index
 		end
 	end
 	return nil

@@ -6,52 +6,35 @@ local Parts = require("./Parts")
 
 local BuildEdit = {}
 
-export type Snap = { parent: number, snap: number }
+-- Where a part goes on the grid: a cell, and the side of the part that sits on what is below it.
+export type Snap = MechLayout.Target
 
--- Every spot where another part can still go.
-function BuildEdit.freeSnaps(build: BuildRules.Build): { Snap }
-	local taken: { [string]: boolean } = {}
-	for _, placed in build do
-		taken[`{placed.parent}:{placed.snap}`] = true
-	end
-	local free: { Snap } = {}
-	for parent, placed in build do
-		for snap in Parts.list[placed.id].snaps do
-			if not taken[`{parent}:{snap}`] then
-				table.insert(free, { parent = parent, snap = snap })
-			end
-		end
-	end
-	return free
-end
-
--- `turn` spins the part around its snap, in quarter turns.
+-- Adds part `id` at `at`, spun `turn` quarter turns around the side it sits on.
 function BuildEdit.add(build: BuildRules.Build, id: string, at: Snap, turn: number?): BuildRules.Build
 	local changed = table.clone(build)
 	local turns = (turn or 0) % 4
-	table.insert(changed, { id = id, parent = at.parent, snap = at.snap, turn = if turns ~= 0 then turns else nil })
-	return changed
+	table.insert(changed, {
+		id = id,
+		cell = table.clone(at.cell),
+		face = at.face,
+		turn = if turns ~= 0 then turns else nil,
+	})
+	return (MechLayout.tidy(changed))
 end
 
--- Removes a part and everything it was holding. The CPU stays, because every build starts from it.
+-- Removes a part, and every part that nothing holds any more. The CPU stays, because every build starts from it.
 -- `also` is a second part to take off at the same time, such as its mirror image.
 function BuildEdit.remove(build: BuildRules.Build, index: number, also: number?): BuildRules.Build
 	if index == 1 then
 		return build
 	end
 	local changed: BuildRules.Build = {}
-	-- Where each kept part ended up. Parents come first, so theirs is always known already.
-	local movedTo: { [number]: number } = {}
 	for old, placed in build do
-		local parent = if placed.parent then movedTo[placed.parent] else nil
-		if old == 1 or (old ~= index and old ~= also and parent) then
-			local kept = table.clone(placed)
-			kept.parent = parent
-			table.insert(changed, kept)
-			movedTo[old] = #changed
+		if old ~= index and old ~= also then
+			table.insert(changed, placed)
 		end
 	end
-	return changed
+	return (MechLayout.tidy(changed))
 end
 
 -- Colors one channel of one part.
@@ -107,8 +90,6 @@ function BuildEdit.finishAll(build: BuildRules.Build, finish: number): BuildRule
 	return changed
 end
 
--- How far a pointer may be from a snap of another part and still pick it, in studs.
-local REACH = 15
 -- Two points closer than this are the same point.
 local SAME = 0.01
 
@@ -125,62 +106,70 @@ local function dot(a: MechLayout.Vec, b: MechLayout.Vec): number
 	return a.x * b.x + a.y * b.y + a.z * b.z
 end
 
--- The free snap a player means when they point at `point` on part `index`. A snap of that part wins. A part with
--- no free snap, such as a plate or a leg, gives the nearest free snap of another part if it is close.
-function BuildEdit.nearestSnap(
+-- Where a part goes when the player points at `point` on part `index`, on the side whose outward direction is
+-- `normal`: the cell next to that side, like a new cube in Robocraft. A thin part such as a plate fills only part of
+-- its cell, so the new part goes past the whole cell, never into it. Nothing for the CPU's own cell or off the grid.
+function BuildEdit.targetAt(
 	build: BuildRules.Build,
-	spots: { MechLayout.Spot },
 	index: number,
-	point: MechLayout.Vec
+	point: MechLayout.Vec,
+	normal: MechLayout.Vec
 ): Snap?
-	local best: Snap?, bestDistance, bestOwn = nil, math.huge, false
-	for _, at in BuildEdit.freeSnaps(build) do
-		local away = distance(MechLayout.snapPoint(build, spots, at.parent, at.snap), point)
-		local own = at.parent == index
-		if (own and not bestOwn) or (own == bestOwn and away < bestDistance and (own or away <= REACH)) then
-			best, bestDistance, bestOwn = at, away, own
-		end
-	end
-	return best
-end
-
--- The free snap on the other side of the mech that mirrors `at`. Nothing for a snap in the middle, which is its own
--- mirror image, or when the other side has no such snap.
-function BuildEdit.mirrorSnap(build: BuildRules.Build, spots: { MechLayout.Spot }, at: Snap): Snap?
-	local point = mirrored(MechLayout.snapPoint(build, spots, at.parent, at.snap))
-	local out = mirrored(MechLayout.snapOut(build, spots, at.parent, at.snap))
-	for _, other in BuildEdit.freeSnaps(build) do
-		if other.parent ~= at.parent or other.snap ~= at.snap then
-			local there = MechLayout.snapPoint(build, spots, other.parent, other.snap)
-			local facing = MechLayout.snapOut(build, spots, other.parent, other.snap)
-			if distance(there, point) < SAME and distance(facing, out) < SAME then
-				return other
+	local face = MechLayout.faceAlong(normal)
+	local out = MechLayout.faceOut(face)
+	local each, taken = MechLayout.cells(build)
+	-- The cell of the part just inside the side that was pointed at.
+	local inside = MechLayout.cellAt({ x = point.x - out.x, y = point.y - out.y, z = point.z - out.z })
+	if taken[MechLayout.cellKey(inside)] ~= index then
+		-- The point is on the part, but its middle may lie in a cell of the part next to it. Take the nearest one.
+		local best, bestDistance = nil, math.huge
+		for _, c in each[index] or {} do
+			local size = MechLayout.CELL
+			local away = distance({ x = c.x * size, y = c.y * size, z = c.z * size }, point)
+			if away < bestDistance then
+				best, bestDistance = c, away
 			end
 		end
+		if not best then
+			return nil
+		end
+		inside = best
 	end
-	return nil
+	local cell = { x = inside.x + out.x, y = inside.y + out.y, z = inside.z + out.z }
+	while taken[MechLayout.cellKey(cell)] == index do
+		cell = { x = cell.x + out.x, y = cell.y + out.y, z = cell.z + out.z }
+	end
+	local limit = BuildRules.MAX_CELL
+	if math.abs(cell.x) > limit or math.abs(cell.y) > limit or math.abs(cell.z) > limit then
+		return nil
+	end
+	return { cell = cell, face = face }
 end
 
--- How to turn a part on the mirrored snap so it looks like the mirror image of the first one. A part can't be
+-- The spot on the other side of the mech that mirrors `at`. Nothing for one in the middle, which is its own mirror.
+function BuildEdit.mirrorSnap(at: Snap): Snap?
+	if at.cell.x == 0 and at.face ~= 3 and at.face ~= 4 then
+		return nil
+	end
+	local face = if at.face == 3 then 4 elseif at.face == 4 then 3 else at.face
+	return { cell = { x = -at.cell.x, y = at.cell.y, z = at.cell.z }, face = face }
+end
+
+-- How to turn a part on the mirrored spot so it looks like the mirror image of the first one. A part can't be
 -- flipped inside out, so one side has to give: its front and back match first, then its top and bottom. Legs on the
 -- side of a mech are the other way around, or the twin would stand on its head.
-function BuildEdit.mirrorTurn(
-	build: BuildRules.Build,
-	spots: { MechLayout.Spot },
-	id: string,
-	at: Snap,
-	turn: number,
-	twin: Snap
-): number
-	local first = MechLayout.spotFor(build, spots, id, at.parent, at.snap, turn)
+function BuildEdit.mirrorTurn(id: string, at: Snap, turn: number, twin: Snap): number
+	local first = MechLayout.gridSpot(id, at.cell, at.face, turn)
 	local part = Parts.list[id]
 	local upFirst = part.kind == "Movement" and part.mount ~= "Top"
 	local best, bestScore = 0, -math.huge
 	for turns = 0, 3 do
-		local spot = MechLayout.spotFor(build, spots, id, twin.parent, twin.snap, turns)
+		local spot = MechLayout.gridSpot(id, twin.cell, twin.face, turns)
 		local score = (if upFirst then 1 else 4) * dot(spot.back, mirrored(first.back))
 			+ 2 * dot(spot.up, mirrored(first.up))
 			+ dot(spot.right, mirrored(first.right))
+			-- A turn that also lands it on the mirrored spot wins over one that only looks right.
+			+ (if distance(spot.position, mirrored(first.position)) < SAME then 16 else 0)
 		if score > bestScore then
 			best, bestScore = turns, score
 		end
@@ -210,7 +199,8 @@ local function blocked(
 	build: BuildRules.Build,
 	spots: { MechLayout.Spot },
 	id: string,
-	spot: MechLayout.Spot,
+	at: Snap,
+	turn: number,
 	owned: { [string]: number }
 ): string?
 	if #build >= BuildRules.MAX_PARTS then
@@ -220,11 +210,22 @@ local function blocked(
 	for _, placed in build do
 		used += if placed.id == id then 1 else 0
 	end
-	if used >= (owned[id] or 0) then
+	if used >= BuildRules.have(owned, id) then
 		return `No {Parts.list[id].name} left`
 	end
-	if MechLayout.overlaps(build, spots, id, spot) then
-		return "Another part is in the way"
+	local spot, cells = MechLayout.gridSpot(id, at.cell, at.face, turn)
+	local _, taken = MechLayout.cells(build)
+	local out = MechLayout.faceOut(at.face)
+	local held = false
+	for _, c in cells do
+		if taken[MechLayout.cellKey(c)] then
+			return "Another part is in the way"
+		end
+		local below = taken[MechLayout.cellKey({ x = c.x - out.x, y = c.y - out.y, z = c.z - out.z })]
+		held = held or (below ~= nil and MechLayout.holds(build[below].id))
+	end
+	if not held then
+		return "Nothing holds it there. Put it on a frame or the CPU"
 	end
 	local bigger, biggerSpots = table.clone(build), table.clone(spots)
 	table.insert(bigger, { id = id })
@@ -236,7 +237,7 @@ local function blocked(
 	return nil
 end
 
--- What adding part `id` at `at` would do: one step, or two with the mirror on and a matching snap on the other side.
+-- What adding part `id` at `at` would do: one step, or two with the mirror on and a free spot on the other side.
 -- The second step is checked against the mech with the first part already on it.
 function BuildEdit.plan(
 	build: BuildRules.Build,
@@ -247,22 +248,31 @@ function BuildEdit.plan(
 	mirror: boolean,
 	owned: { [string]: number }
 ): { Step }
-	local spot = MechLayout.spotFor(build, spots, id, at.parent, at.snap, turn)
-	local first: Step = { at = at, turn = turn, spot = spot, blocked = blocked(build, spots, id, spot, owned) }
-	local twin = if mirror then BuildEdit.mirrorSnap(build, spots, at) else nil
+	local spot = MechLayout.gridSpot(id, at.cell, at.face, turn)
+	local first: Step = { at = at, turn = turn, spot = spot, blocked = blocked(build, spots, id, at, turn, owned) }
+	local twin = if mirror then BuildEdit.mirrorSnap(at) else nil
 	if not twin then
 		return { first }
 	end
-	local twinTurn = BuildEdit.mirrorTurn(build, spots, id, at, turn, twin)
-	local twinSpot = MechLayout.spotFor(build, spots, id, twin.parent, twin.snap, twinTurn)
+	local twinTurn = BuildEdit.mirrorTurn(id, at, turn, twin)
+	local twinSpot = MechLayout.gridSpot(id, twin.cell, twin.face, twinTurn)
+	-- A part in the middle that reaches across it is its own mirror image.
+	if distance(twinSpot.position, spot.position) < SAME then
+		return { first }
+	end
 	local after, afterSpots = build, spots
 	if not first.blocked then
-		after, afterSpots = BuildEdit.add(build, id, at, turn), table.clone(spots)
-		table.insert(afterSpots, spot)
+		after = BuildEdit.add(build, id, at, turn)
+		afterSpots = MechLayout.place(after)
 	end
 	return {
 		first,
-		{ at = twin, turn = twinTurn, spot = twinSpot, blocked = blocked(after, afterSpots, id, twinSpot, owned) },
+		{
+			at = twin,
+			turn = twinTurn,
+			spot = twinSpot,
+			blocked = blocked(after, afterSpots, id, twin, twinTurn, owned),
+		},
 	}
 end
 

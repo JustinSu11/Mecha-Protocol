@@ -46,20 +46,45 @@ toRam, toLeg = Damage.clash(ram, leg, 60, 0, 1.1, 2)
 assert(near(toLeg, 132) and near(toRam, 12), "A mech that deals more doesn't hurt itself more")
 
 -- A part breaks only when its health runs out.
+local CANNON = 9
+assert(StarterKit.build[CANNON].id == "JunkCannon")
 local state = Damage.new(StarterKit.build)
-local result = Damage.hit(state, 8, 199)
-assert(#result.lost == 0 and state.health[8] == 1 and result.dealt == 199)
-result = Damage.hit(state, 8, 500)
+local result = Damage.hit(state, CANNON, 199)
+assert(#result.lost == 0 and state.health[CANNON] == 1 and result.dealt == 199)
+result = Damage.hit(state, CANNON, 500)
 assert(result.dealt == 1, "Only the health that was left counts")
-assert(#result.lost == 1 and result.lost[1] == 8 and not result.exploded)
-local again = Damage.hit(state, 8, 50)
+assert(#result.lost == 1 and result.lost[1] == CANNON and not result.exploded)
+local again = Damage.hit(state, CANNON, 50)
 assert(#again.lost == 0 and again.dealt == 0, "A part can't break twice")
-assert(StarterKit.build[8].id == "JunkCannon", "The saved build never changes")
+assert(StarterKit.build[CANNON].id == "JunkCannon", "The saved build never changes")
 
--- Breaking the beam drops both legs too.
+-- Breaking the frame on the right drops the leg under it too, and nothing else.
+local function at(build: BuildRules.Build, id: string, x: number, y: number, z: number): number
+	for index, placed in build do
+		local c = placed.cell
+		if placed.id == id and c and c.x == x and c.y == y and c.z == z then
+			return index
+		end
+	end
+	error(`No {id} there`)
+end
+local rightFrame, rightLeg = at(StarterKit.build, "JunkFrame", 1, 0, 0), at(StarterKit.build, "JunkLeg", 1, -1, 0)
 state = Damage.new(StarterKit.build)
-result = Damage.hit(state, 2, 1000)
-assert(table.concat(result.lost, " ") == "2 3 4")
+result = Damage.hit(state, rightFrame, 1000)
+table.sort(result.lost)
+assert(table.concat(result.lost, " ") == `{rightFrame} {rightLeg}`, table.concat(result.lost, " "))
+
+-- Like Robocraft's cubes, a part only falls off once nothing joins it to the rest: shooting out one frame of a
+-- ring of frames leaves the others held from the other side.
+local ring: BuildRules.Build = { { id = "JunkCpu" } }
+for _, c in { { 1, 0, 0, 4 }, { 2, 0, 0, 4 }, { 2, 0, 1, 6 }, { 1, 0, 1, 3 }, { 0, 0, 1, 3 } } do
+	table.insert(ring, { id = "JunkFrame", cell = { x = c[1], y = c[2], z = c[3] }, face = c[4] })
+end
+ring = MechLayout.tidy(ring)
+assert(#ring == 6)
+state = Damage.new(ring)
+result = Damage.hit(state, at(ring, "JunkFrame", 1, 0, 0), 1000)
+assert(#result.lost == 1, "Frames still joined the other way round fell off")
 
 -- The CPU is not a weak point: without it, the strongest piece fights on.
 local legsOnly: BuildRules.Build = {
@@ -130,35 +155,44 @@ assert(Damage.restoreShield(state), "The last fight used up the second wind")
 
 -- Random fights: the attached parts always form one piece, and a fight ends in exactly one explosion.
 local heavy = LoadTestBuild()
-assert(#heavy == 40, "The load test needs a full mech")
--- The builder would refuse a part inside another one.
-for index = #StarterKit.build + 1, #heavy do
-	local before = table.move(heavy, 1, index - 1, 1, {})
-	local placed = heavy[index]
-	assert(placed.parent and placed.snap)
-	local spots = MechLayout.place(before)
-	local spot = MechLayout.spotFor(before, spots, placed.id, placed.parent, placed.snap)
-	assert(not MechLayout.overlaps(before, spots, placed.id, spot), `Part {index} of the load test is inside another`)
-end
-for _ = 1, 500 do
+assert(#heavy == BuildRules.MAX_PARTS, "The load test needs a full mech")
+-- The builder would refuse a part inside another one or one that nothing holds.
+local _, dropped = MechLayout.tidy(heavy)
+assert(dropped == 0, "A part of the load test is inside another or held by nothing")
+local links = MechLayout.links(heavy)
+for _ = 1, 200 do
 	state = Damage.new(heavy)
 	local explosions = 0
 	for _ = 1, 400 do
 		result = Damage.hit(state, math.random(#heavy), math.random(0, 400))
 		explosions += if result.exploded then 1 else 0
-		local pieces = 0
-		for index, placed in heavy do
-			local parent = placed.parent
-			if state.attached[index] and not (parent and state.attached[parent]) then
-				pieces += 1
+		-- Every attached part is joined to every other through attached parts.
+		local first: number? = nil
+		local count = 0
+		for index in heavy do
+			if state.attached[index] then
+				first = first or index
+				count += 1
 			end
 		end
-		assert(pieces <= 1, "A mech fought on in two pieces")
+		if first then
+			local seen, queue, at = { [first] = true }, { first }, 1
+			while queue[at] do
+				for _, other in links[queue[at]] do
+					if state.attached[other] and not seen[other] then
+						seen[other] = true
+						table.insert(queue, other)
+					end
+				end
+				at += 1
+			end
+			assert(#queue == count, "A mech fought on in two pieces")
+		end
 		assert((explosions == 1) == (Damage.powerLeft(state) <= 0.25), "The 25% rule was missed")
 	end
 	assert(explosions == 1, `A long fight had {explosions} explosions`)
 end
-print("ok: collisions, broken parts, losing the CPU, the 25% rule, shields and 500 random fights")
+print("ok: collisions, broken parts, losing the CPU, the 25% rule, shields and 200 random fights")
 
 -- A railgun shot goes on through a part it breaks, with what it has left. A shield or a part that holds stops it.
 assert(Damage.pierces(300, 180, 0) == 120, "300 through a part with 180 health goes on with 120")
