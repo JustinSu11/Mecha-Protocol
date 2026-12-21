@@ -61,3 +61,7 @@ Added by Claude on 2026-12-21 to the same Fight frames: the crosshair is now dra
 ## Fight HUD: Robocraft's keys
 
 Added by Claude on 2026-12-21 to the same Fight frames, after Justin chose Robocraft's keys: the Boost button's key reads Ctrl, and on a phone a mech on nothing but hover pads gets a blue SINK button above FIRE. In the game it sits in the Skate button's place. Jump uses Roblox's own button. See [Robocraft's keys](../DESIGN.md#movement-and-controls). Same pictures as above.
+
+## Fight HUD: knocked over
+
+Added by Claude on 2026-12-21 as the "Knocked over" frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e), after Justin chose that mechs can tip over: a dark panel with KNOCKED OVER in red, then a ring that counts down "Get up in 2", then a gold GET UP button with its key (Space, A on a gamepad, JUMP on a phone). Below the crosshair on a PC, above it on a phone, clear of FIRE. See [Mechs tip over](../DESIGN.md#movement-and-controls). Not approved by Justin yet. Pictures: [PC, ready to get up](hud/knocked-over-pc.jpg), [phone, waiting](hud/knocked-over-phone.jpg).
