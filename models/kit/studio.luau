@@ -1,5 +1,7 @@
 -- Puts the models that models/kit/studio.py wrote into the place. Run it in Studio, in a local copy of the place, never in
--- the shared Team Create place, while the jobs folder is served on this computer. Not synced by Rojo.
+-- the shared Team Create place, while the jobs folder is served on this computer or synced by Rojo (see fetch below).
+-- Studio only uploads from a place of an experience the signed-in account owns. Upload there, collect the MESH lines into
+-- models/assets.json, write the jobs again (they then carry only asset IDs) and run this in the local copy of the game.
 --
 -- It builds, for every job:
 -- - ReplicatedStorage.PartModels.<part ID>: an invisible `Root` at the part's middle as the PrimaryPart, and one folder for
@@ -13,6 +15,7 @@ local ONLY: { string }? = nil
 local AssetService = game:GetService("AssetService")
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
 local StudioService = game:GetService("StudioService")
 
 local function vector(list: { number }): Vector3
@@ -147,7 +150,17 @@ local function run(job)
 	replace(folder("CrateModels"), model)
 end
 
-local names = ONLY or HttpService:JSONDecode(HttpService:GetAsync(BASE .. "index.json"))
+-- The jobs come from ServerStorage.ModelJobs when Rojo synced the jobs folder there (each .json becomes a ModuleScript),
+-- and otherwise from the folder served on BASE.
+local synced = ServerStorage:FindFirstChild("ModelJobs")
+local function fetch(name: string)
+	if synced then
+		return require(synced:FindFirstChild(name) :: ModuleScript)
+	end
+	return HttpService:JSONDecode(HttpService:GetAsync(`{BASE}{name}.json`))
+end
+
+local names = ONLY or fetch("index")
 local done, failed = 0, {}
 for _, name in names do
 	local crate = string.match(name, "^(%a+)Crate$") or (if name == "Rustbox" or name == "Lockbox" then name else nil)
@@ -158,7 +171,7 @@ for _, name in names do
 		continue
 	end
 	local ok, problem = pcall(function()
-		run(HttpService:JSONDecode(HttpService:GetAsync(`{BASE}{name}.json`)))
+		run(fetch(name))
 	end)
 	if ok then
 		done += 1
