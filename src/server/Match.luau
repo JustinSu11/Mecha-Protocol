@@ -41,8 +41,16 @@ local function readLimit(): number
 	return limit
 end
 
--- How many squads of bots join these players. Only the Rookie bracket has any.
+-- What an admin asked for from the panel, done on the next update.
+local pending: MatchClock.Step? = nil
+-- How many squads of bots an admin wants in each match. Nothing leaves it to the bracket.
+local adminBots: number? = nil
+
+-- How many squads of bots join these players. Only the Rookie bracket has any, unless an admin asked for some.
 local function countBots(players: { Player }, squads: number, airlocks: number): number
+	if adminBots and squads > 0 then
+		return math.clamp(airlocks - math.max(Squads.count(), squads), 0, adminBots)
+	end
 	if workspace:GetAttribute("Bracket") ~= "Rookie" or squads == 0 then
 		return 0
 	end
@@ -92,6 +100,16 @@ local function clearOnFoot(airlocks: { Model })
 end
 
 -- Runs forever. `needed` is the fewest ready squads that can start a match, and `squadSize` how many bots share one.
+-- An admin starts the match now, skips the break, or ends the fight.
+function Match.command(step: MatchClock.Step)
+	pending = step
+end
+
+-- An admin sets how many squads of bots join each match, or nothing to leave it to the bracket.
+function Match.setBots(squads: number?)
+	adminBots = squads
+end
+
 function Match.run(yard: Model, needed: number, squadSize: number)
 	local ring = yard:FindFirstChild("HangarRing")
 	local folder = ring and ring:FindFirstChild("Airlocks")
@@ -372,8 +390,17 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 	end)
 
 	startBreak()
+	-- An admin pressed Start now, so this break launches with the squads that are ready, however few.
+	local forced = false
 	while true do
 		local seconds = task.wait(TICK)
+		if pending == "start" or pending == "skip" then
+			MatchClock.skip(clock)
+			forced = forced or pending == "start"
+		elseif pending == "end" then
+			MatchClock.finish(clock)
+		end
+		pending = nil
 		local collecting = clock.phase == "Break" or clock.phase == "Waiting" or clock.phase == "Countdown"
 		local standing: { { airlock: Model, squad: number } } = {}
 		local waiting: { Player } = {}
@@ -422,11 +449,14 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 				all = Squads.count(),
 				ready = ready,
 				bots = bots,
-				needed = needed,
+				needed = if forced then math.min(needed, math.max(ready, 1)) else needed,
 				-- Nobody has to wait for bots that fight on among themselves.
 				alive = if hasPlayers then alive else 0,
 				launched = launched,
 			})
+			if entered == "Launch" or entered == "Break" then
+				forced = false
+			end
 			if entered == "Launch" then
 				startLaunch()
 			elseif entered == "Fight" then

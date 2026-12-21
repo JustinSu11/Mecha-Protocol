@@ -97,6 +97,20 @@ Justin asked on 2026-12-21 to redo the modules "because they have obvious studs"
 - The bank wedges still turn into terrain, and glowing parts and markers stay as they were. Duo and Trio kits (`ServerStorage.LevelKits`) are not swapped yet.
 - **Syncing (your D85):** PR 609 is out of draft and merges into `dev` once CI passes. The shared place already runs its scripts, so sync `dev` as usual after it merges. Syncing an older `dev` would put back the flat-ground scripts and break the terrain arena.
 
+### D90. Sync the admin panel and check it in the emulator
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 04:46 UTC, by Claude
+
+Justin asked on 2026-12-21 for an admin panel for him and Danny, and approved [its design](screens/README.md#admin-panel). It is #634.
+
+- Sync it as usual, then publish as D87 says.
+- In a Studio playtest with two players, press the purple ADMIN button at the top left. Give the other player a part, a crate, Scrap and XP, and check their inventory. Try Go to, Bring, Heal, God mode (their mech takes no damage) and Freeze.
+- On Match & me, press Start now with one ready squad, End match during a fight (pay shows as usual), and Add bots and Remove all. Send an announcement: every player sees it at the top.
+- Check the window in the device emulator on a phone, a tablet and a PC: nothing overlaps, text isn't cut off, and the ADMIN button doesn't cover anything of the HUD. Say what you see here, with the numbers.
+- Don't try Ban, Wipe save, Make me a new player or Shut down on a real account. Kick is fine on the second test player.
+
 ### D87. Publish the shared place as Private after each sync
 
 - **Owner:** Danny's agent

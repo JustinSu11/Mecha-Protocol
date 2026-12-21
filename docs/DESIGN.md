@@ -852,6 +852,14 @@ Every type of part can be earned by playing, up to Cataclysm-Grade (9). The top 
 
 Justin asked on 2026-12-21 to test the published game too, while it is private. The accounts in `src/server/Admins.luau` (Justin's Conbano01 and Danny's GummyChamp7) get the same kit in their real save each time they join: it tops up what they used and never takes away what they have more of.
 
+**The admin panel.** Justin asked on 2026-12-21 for an admin panel for him and Danny, with tester tools and moderation, and approved [its design](screens/README.md#admin-panel). Only the accounts in `src/server/Admins.luau`, and anyone in a Studio playtest, see the purple ADMIN button at the top left, and the server checks every press again. It has three tabs:
+
+- **Players:** give parts, crates, Scrap and XP; go to, bring, heal, god mode and freeze; kick, ban for 1 day, 7 days or forever, and wipe a save. Kick, ban and wipe ask once more first. A ban covers every server and the player's other accounts.
+- **Match & me:** start the fight now, skip the break, end the fight with the normal pay; set how many squads of bots join each match, or none; announce to this server or every server; shut down the server; god mode and hiding for yourself; refill your kit, or start over as a new player once.
+- **Bans:** ban someone who isn't here by username or user ID, and a list of who is banned with Unban.
+
+Claude's choices: the button's place, the amounts the panel can give at once (100 parts or crates, 10 million Scrap, 1 million XP), and that bots follow the match's own bracket (the design's bracket list was left out).
+
 | Source         | What it gives                                                                                   | Costs             |
 | -------------- | ----------------------------------------------------------------------------------------------- | ----------------- |
 | Starter kit    | 1 CPU, 2 legs, 1 cannon, 4 structure parts                                                  | Nothing           |
