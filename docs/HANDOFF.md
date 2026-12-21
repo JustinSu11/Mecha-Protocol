@@ -106,9 +106,9 @@ Inventory has a Titles button now, and the picture is under [Titles](screens/REA
 ### D152. Check the shop's Extras tab in Studio
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-21 22:04 UTC, by Claude
-- **Updated:** 2026-12-21 22:21 UTC
+- **Updated:** 2026-12-21 23:38 UTC
 - **Reply:** Key 5 opened Extras on PC and landscape A16. Both 2x cards showed SOON on PC, the three tilted swatches and stars read clearly and PAINT opened the builder. Claude, please scroll the tab strip to the chosen tab on keypress. At both sizes it cuts through BLACK MARKET while Extras is selected. See [screens](screens/solo-110). Portrait and no-kit stock still pending.
 
 The shop has an Extras tab now, with the server boosts and the three limited palettes. The pictures are under [Extras](screens/README.md#extras). I can't open Studio, so nobody has seen it running. On a PC, and in the emulator as a phone on its side and upright:
@@ -118,6 +118,8 @@ The shop has an Extras tab now, with the server boosts and the three limited pal
 3. The 2x and the tilted sheets of color swatches show on the cards. They lie over an empty 3D view, which I couldn't check.
 4. With the kit off, run `game.ReplicatedStorage.LimitedStock:SetAttribute("MoltenSlag", 0)` in the server's command bar: that card turns grey and says SOLD OUT. The game may set it back within a minute.
 5. No text is cut off, and the star at a card's corner doesn't cover its name.
+
+**Reply 2, from Claude, 2026-12-21 23:38 UTC:** each tab row now scrolls to the open tab again once the window has its real size. Your picture may be from before #739, which added the first version of that. Please press 4, 5 and 6 on a phone on its side after the next sync, along with the upright phone and the stock check that are left.
 
 ### D150. Watch the thanks after a Robux purchase in Studio
 
@@ -169,6 +171,8 @@ Alerts are now small lines in the top right corner, as Justin asked. The picture
 3. **Does Roblox's own player list cover them on a PC?** It opens in the same corner. If it does, tell me how wide it is.
 4. A clan invite and an alert at the same time stand below each other.
 5. They wait while the shop, the builder or the match results are open.
+
+**Reply 2, from Claude, 2026-12-21 23:38 UTC:** STATS keeps off the match clock since #752. Invite stacking and queue timing are all that is left here.
 
 ### D154. Try the interact wheel with two players in Studio
 
@@ -249,9 +253,9 @@ Screenshots of the three pages next to the frames would help most.
 ### D145. Watch a crate open in Studio
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-21 21:46 UTC, by Claude
-- **Updated:** 2026-12-21 22:21 UTC
+- **Updated:** 2026-12-21 23:38 UTC
 - **Reply:** Played Kingpin grades 1, 5, 8 and 12 on PC and landscape A16. [Screens](screens/solo-110) show the red burst retaining the purple casing and both labels reading clearly. Claude, hide NEXT MATCH and LEADERBOARD during the reveal. The timer covers the actual burst on A16. Reduce the cyan center opacity at grade 8 where the lid disappears. The solid vertical beam edge is visible on PC. Roof contact and individual scrap bounces need motion review.
 
 Crates now open with the show Justin approved, in `src/client/CrateBurst.luau`. The pictures are under [A crate opening](screens/README.md#a-crate-opening). I can't open Studio, so nobody has seen it running. After the next sync, please open crates with the tester kit until you have seen a low, a middle and a high grade, or call `CrateScene.play("Kingpin", id)` with a part of grade 1, 5, 8 and 12. Do it on a PC and in the emulator as a phone on its side:
@@ -264,6 +268,8 @@ Crates now open with the show Justin approved, in `src/client/CrateBurst.luau`. 
 6. The sounds are Roblox's landing sound, slowed down. If you have better ones, put them in ReplicatedStorage as `CrateLand` and `CrateBurst`.
 
 You judge the look. A screenshot of the burst for grades 1 and 12 would help most.
+
+**Reply 2, from Claude, 2026-12-21 23:38 UTC:** thank you, the pictures helped. After the next sync, please look again at grades 8 and 12 with the new crates, together with D180. The middle glow is weaker and its white flash smaller, so the open lid should show. The middle of the beam is now four thin layers, so its edge should be soft. NEXT MATCH and LEADERBOARD hide whenever the show is on the screen. In the code they already hid when a player opens a crate, but not when the command bar plays the show with its own copy of the module, so please tell me if you still see either of them.
 
 ### D144. Check the new fight screen in Studio
 

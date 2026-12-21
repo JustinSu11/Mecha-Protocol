@@ -74,9 +74,11 @@ local function hide(mech: Model, hidden: boolean)
 	end
 end
 
--- Whether a crate is being opened right now. Nothing else should be on the screen then.
+-- Whether a crate is being opened right now. Nothing else should be on the screen then. It looks for the show itself, so
+-- it is also right when Studio's command bar plays one, which has its own copy of this module.
 function CrateScene.isPlaying(): boolean
-	return playing
+	local screens = Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
+	return screens ~= nil and screens:FindFirstChild("CrateScene") ~= nil
 end
 
 -- What the show says, and which crate it opens. Without a crate only the pad bursts, for thanking a buyer.

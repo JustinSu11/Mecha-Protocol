@@ -215,8 +215,9 @@ local function puffs(layer: Vfx.Layer, spot: Attachment, scale: number)
 	emitter.Color = ColorSequence.new(colorOf(layer))
 	local glow = layer.glow or 0
 	emitter.LightEmission = glow
-	-- Smoke starts half clear. Anything that glows starts solid.
-	emitter.Transparency = NumberSequence.new({ point(0, if glow > 0 then 0 else 0.45), point(0.7, 0.75), point(1, 1) })
+	-- Smoke starts half clear. Anything that glows starts solid, unless the layer says otherwise.
+	local clear = layer.clear or (if glow > 0 then 0 else 0.45)
+	emitter.Transparency = NumberSequence.new({ point(0, clear), point(0.7, math.max(clear, 0.75)), point(1, 1) })
 	emitter.Size = NumberSequence.new(layer.from * scale, layer.to * scale)
 	emitter.Lifetime = NumberRange.new(layer.lasts * 0.6, layer.lasts)
 	local speed = (layer.speed or 0) * scale
