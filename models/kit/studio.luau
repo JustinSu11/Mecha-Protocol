@@ -127,8 +127,14 @@ local function folder(name: string): Instance
 	return made
 end
 
+-- Never replaces a model this script didn't build, such as one of Danny's agent's: that one stays, and this one is dropped.
 local function replace(parent: Instance, model: Model)
 	local old = parent:FindFirstChild(model.Name)
+	if old and not old:GetAttribute("FromKit") then
+		warn(`KEPT {model.Name}: a model of that name is already there`)
+		model:Destroy()
+		return
+	end
 	if old then
 		old:Destroy()
 	end

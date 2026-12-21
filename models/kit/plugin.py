@@ -6,8 +6,8 @@ models/kit/studio.luau on the jobs inside it:
 
 - In the game's Team Create place it uploads every mesh once, from the account that is signed in, and adds nothing to the
   place. It prints `MESH <model>.<channel> <asset ID>` and keeps the IDs in its settings, so a run that stopped goes on.
-- In any other place it does nothing until Workspace gets the attribute BuildKitModels = true. Then it builds the models
-  from the kept IDs, as studio.luau says, and clears the attribute. Do that only in a local copy of the place.
+- In any place, it does nothing else until Workspace gets the attribute BuildKitModels = true. Then it builds the models
+  from the kept IDs, as studio.luau says, and clears the attribute. It never replaces a model it didn't build.
 """
 
 import os
@@ -24,15 +24,13 @@ end
 
 task.defer(function()
 	if game.PlaceId == %d then
-		if plugin:GetSetting("MechaModelsUploaded") then
-			return
+		if not plugin:GetSetting("MechaModelsUploaded") then
+			print("Mecha models: uploading the meshes. Nothing in this place changes.")
+			if main(true) == 0 then
+				plugin:SetSetting("MechaModelsUploaded", true)
+				print("Mecha models: every mesh is uploaded.")
+			end
 		end
-		print("Mecha models: uploading the meshes. Nothing in this place changes.")
-		if main(true) == 0 then
-			plugin:SetSetting("MechaModelsUploaded", true)
-			print("Mecha models: every mesh is uploaded.")
-		end
-		return
 	end
 	local function check()
 		if workspace:GetAttribute("BuildKitModels") == true then
