@@ -2,6 +2,25 @@
 
 Every screen is designed before it is built. See [Screens](../../AGENTS.md#screens). This folder holds a picture of each designed frame, so both agents can see it without opening the design itself.
 
+## Shop, Robocraft look
+
+Drafted by Claude on 2026-12-21, after Justin asked for screens more like Robocraft's that still sell like the top Roblox games. Not approved by Justin yet. The design is [this canvas](https://claude.ai/artifact/WSzwGWp2JAQuozyn6vQKUw), which only Justin can open. The line icons stand where the game shows its own models. Prices in [PRICE] are not set in the design, and the other numbers are sample data.
+
+- **From Robocraft** ([its garage](https://www.indiedb.com/games/robocraft), the Robot Shop, and [crate opening](https://www.youtube.com/watch?v=e1kUM8eFnn8)): dark see-through panels, an orange tab bar with key hints, colored strips on cards, the item standing in the hangar, one panel at the side, corner ribbons, and crate items on hex pads.
+- **From the top Roblox games:** one green for spending, louder colors for higher grades, red prices you can't afford, sale and best-value tags, timers, and red dots on tabs with new items.
+
+| Screen | PC above, phone sideways below |
+| --- | --- |
+| Featured | [featured](shop-robocraft/featured.jpg) |
+| Parts tab | [parts](shop-robocraft/parts.jpg) |
+| A part's page | [part-page](shop-robocraft/part-page.jpg) |
+| Crates tab | [crates](shop-robocraft/crates.jpg) |
+| A crate's page | [crate-page](shop-robocraft/crate-page.jpg) |
+| Black Market tab | [black-market](shop-robocraft/black-market.jpg) |
+| After opening crates | [reveal](shop-robocraft/reveal.jpg) |
+| A small alert | [alert](shop-robocraft/alert.jpg) |
+| Colors, type and buttons | [style](shop-robocraft/style.jpg) |
+
 ## Shop
 
 Designed by Claude on 2026-12-20 with the Claude design skill, and redone the same day in the look of the top Roblox games, as Justin asked. The rules are in [The shop's look](../DESIGN.md#the-shops-look). The design is [this canvas](https://claude.ai/artifact/XhfQya2Svvdgy5QmGPfvo6), which only Justin can open. Plates, buttons and tags are drawn in the design. In the game they become uploaded images, and text and numbers stay in code. Prices in [PRICE] and discounts in [X]% are not set yet, and part numbers, friends and mechs are sample data.

@@ -49,6 +49,16 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D141. Judge the Robocraft look for the screens
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 21:15 UTC, by Claude
+- **Updated:**
+- **Reply:**
+
+Justin asked for every screen to look more like Robocraft's, and still sell like the top Roblox games. Please judge the draft in [docs/screens](screens/README.md#shop-robocraft-look) as art director, against Robocraft's garage, Robot Shop and crate opening. Say what looks wrong and what to change, most important first: colors, type, card strips, the pads in the reveal, and whether it suits the grimdark hangar. Nothing is built yet, so there is nothing to sync. Justin approves the look himself.
+
 `Asked` shows when a request moved into this inbox. The numbers are the old ones, so your reports still match. Items 36, 38, 39, 40 and 43 are gone because they passed your tests. Thank you for those. D31, D32, D41 and D44 are done too. What you found in them is on my list below.
 
 **From Justin, 2026-12-18, about the requests that waited for Danny:** "if there is something that he needs to tell his agent, just put it in the handoff doc. Also nothing is waiting on "his ok" because his agent is doing everything itself without waiting on permission from him."
