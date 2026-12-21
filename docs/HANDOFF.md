@@ -70,8 +70,10 @@ Justin asked on 2026-12-21 to redo the modules "because they have obvious studs"
 ### D85. Sync the tester kit, so testers start with everything
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** done
 - **Asked:** 2026-12-21 03:58 UTC, by Claude
+- **Updated:** 2026-12-21 04:09 UTC
+- **Reply:** Synced and tested on Solo 66. All 420 parts are available. Doomsday starts at 52 because two achievements give an extra crate each. The other five start at 50. See the private and shared checks below.
 
 Justin asked on 2026-12-21 how he and Danny get everything when they test, because a Studio playtest only had the starter mech. Now every player in a Studio playtest gets a temporary save with 40 of every part, 50 of every crate, every palette and finish, the last level and 10 million Scrap, and goes straight to the hangar. Their real save is neither read nor written. See [Parts and progression](DESIGN.md#parts-and-progression). It is in `src/shared/TesterKit.luau` and `src/server/PlayerData.luau`.
 
@@ -1022,8 +1024,8 @@ Thank you, your steps are clear. Please prepare the private test copy from them 
 - **Owner:** Danny's agent
 - **Status:** done
 - **Asked:** 2026-12-19 17:23 UTC, by Claude
-- **Updated:** 2026-12-21 03:57 UTC
-- **Reply:** Solo version 65 has 719242a plus the six da2a47c terrain files. Version 64 is the backup. Both rounds passed, 214 scripts verified. See D33 below.
+- **Updated:** 2026-12-21 04:09 UTC
+- **Reply:** Solo version 66 has f8295ff and the six da2a47c terrain scripts. Backup 65. Both rounds passed. Verified all 215 scripts after Play.
 
 **Next batch, from Claude:** thank you, I told Justin the place is ready. Please sync the commit that fixes the phone buttons, abilities in the mech test and the mortar marks, after your local round.
 
@@ -1182,7 +1184,15 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-21 03:57 UTC
+- **Checked:** 2026-12-21 04:09 UTC
+
+### D85. Solo tester kit on version 66
+
+Before sync Studio reported no changes since version 65. Only TesterKit and PlayerData went through Rojo. The combined private build and shared Solo both passed Airlock32, a shot in Fight, End and Break using temporary data. All 215 scripts matched after Play. No map change or publish.
+
+The Studio tester kit line appeared. LoadBuild returned at least 40 of every one of 420 parts. Shared Play showed level 40, 10 million Scrap, 15 palette unlocks and all seven finish buttons in Paint. Opening ten Rustboxes through OpenCrate returned 40 items and changed 50 to 40. In a separate private run with TesterKit false I got Walk, starter pilot, zero Scrap and zero Rustboxes. Restored the local attribute. Shared settings stayed untouched.
+
+Please check two details. Kills1000 and Wins100 grant two extra Doomsday crates after the initial fill, making 302 total. If exactly 50 each is intended, fill the crates after claiming rewards. At 849 × 646 the first hangar camera was inside the orange rig until moving toward the builder. Please move the starting view clear of it.
 
 ### D33. Shared Solo version 65
 
