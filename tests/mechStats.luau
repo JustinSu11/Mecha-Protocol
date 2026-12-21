@@ -69,8 +69,10 @@ assert(
 	"It should push straight forward"
 )
 
--- Only thrusters that push up make it jump. One on top pushes down.
-assert(starter.jump == 0 and math.abs(boosted.jump) < 1e-6)
+-- Legs jump with the jump key, as Robocraft's mech legs do: a plain leg about 20 studs up.
+assert(math.abs(starter.jump - math.sqrt(2 * 196.2 * 20)) < 1e-6, "The starter mech's legs jump 20 studs")
+assert(boosted.jump > 0, "A thruster on the back doesn't stop the legs jumping")
+-- Without legs, only thrusters that push up make it jump. One on top pushes down.
 local jumper = MechStats.of({ { id = "JunkCpu" }, { id = "JunkThruster", parent = 1, snap = 2 } })
 assert(jumper.jump == 140 and math.abs(jumper.push.z) < 1e-6, "A light mech jumps at the limit")
 local pressed = MechStats.of({ { id = "JunkCpu" }, { id = "JunkThruster", parent = 1, snap = 1 } })
@@ -132,7 +134,7 @@ assert(math.abs(1 / MechStats.of(tracks).hold - 0.56) < 1e-6)
 assert(MechStats.of(tracks, { true, true, false }).hold == MechStats.of(tracks).hold)
 assert(MechStats.of(tracks, { true, false, false }).hold == 1)
 
--- A spring hops about 15 studs without thrusters, but doesn't fly. It goes away with its leg.
+-- A spring hops about 15 studs without thrusters, but doesn't fly.
 local springs: BuildRules.Build = {
 	{ id = "JunkCpu" },
 	{ id = "StreetLeg", parent = 1, snap = 2 },
@@ -140,8 +142,10 @@ local springs: BuildRules.Build = {
 	{ id = "StreetBeam", parent = 1, snap = 4 },
 }
 local springy = MechStats.of(springs)
-assert(math.abs(springy.jump ^ 2 / (2 * 196.2) - 15) < 0.5 and springy.fly == 0)
-assert(MechStats.of(springs, { true, false, true, true }).jump == 0, "A lost spring still hops")
+-- Legs now jump 20 studs on their own, as Robocraft's do, which is higher than a Spring's hop.
+assert(math.abs(springy.jump ^ 2 / (2 * 196.2) - 20) < 0.5 and springy.fly == 0)
+local lost = MechStats.of(springs, { true, false, true, true }).jump
+assert(math.abs(lost ^ 2 / (2 * 196.2) - 20) < 0.5, "The leg that is left still jumps")
 
 -- A balanced beam turns the mech 10% faster while it is on.
 local unbalanced = MechStats.of(springs, { true, true, true, false })
@@ -167,9 +171,10 @@ end
 local hopper = onLegs("JunkReverseLeg", "JunkReverseLeg")
 assert(math.abs(high(hopper) - 35) < 1e-6 and hopper.fly == 0 and hopper.float == 0)
 assert(math.abs(high(onLegs("RiotReverseLeg", "RiotReverseLeg")) - 49) < 1e-6, "A Leaper jumps 40% higher")
-assert(math.abs(high(onLegs("JunkReverseLeg", "JunkLeg")) - 17.5) < 1e-6, "Half the legs jump half as high")
+assert(math.abs(high(onLegs("JunkReverseLeg", "JunkLeg")) - 27.5) < 1e-6, "A mix jumps halfway between its legs")
 assert(high(onLegs("JunkReverseLeg", "JunkReverseLeg", 6)) < 30, "A heavy mech jumps lower")
-assert(onLegs("JunkLeg", "JunkLeg").jump == 0 and onLegs("JunkTrack", "JunkTrack").jump == 0)
+assert(math.abs(high(onLegs("JunkLeg", "JunkLeg")) - 20) < 1e-6, "Plain legs jump 20 studs")
+assert(onLegs("JunkTrack", "JunkTrack").jump == 0 and onLegs("JunkWheel", "JunkWheel").jump == 0)
 
 -- Quadruped legs hover after a jump and hold their ground, as long as they are at least half of what carries the mech.
 local function standing(...: string): MechStats.Stats

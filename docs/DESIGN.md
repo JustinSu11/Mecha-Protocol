@@ -617,8 +617,8 @@ These rules are Claude's choices, to tune in playtests. The game has no recoil a
 
 Justin's breakdown says what they are for. The numbers below are Claude's choices, to tune in playtests.
 
-- **Reverse-joint legs** stand under the mech like plain legs, with a knee that points backward. The boost key makes the mech jump about 35 studs high without any thrusters, more than twice as high as a Spring. A thruster on the back turns that into a leap.
-- **Quadruped legs** go on the sides like spider legs, but the thigh runs out almost level to a thick column with a broad foot, and the body hangs higher. The boost key makes the mech jump about 18 studs. Holding the key then keeps it in the air for 4 seconds, where it can still steer and shoot. It gets that time back by landing. Pressing the key again in the air continues the hover, and doesn't make the mech jump by itself when it lands.
+- **Reverse-joint legs** stand under the mech like plain legs, with a knee that points backward. The jump key makes the mech jump about 35 studs high without any thrusters, more than twice as high as a Spring. A thruster on the back turns that into a leap.
+- **Quadruped legs** go on the sides like spider legs, but the thigh runs out almost level to a thick column with a broad foot, and the body hangs higher. The jump key makes the mech jump about 18 studs. Holding it then keeps it in the air for 4 seconds, where it can still steer and shoot. It gets that time back by landing. Pressing the key again in the air continues the hover, and doesn't make the mech jump by itself when it lands.
 - A push moves a mech on quadruped legs 20% less. Guns have no recoil in this game, so that is what "steady" means here.
 - **Roller-skating legs** stand under the mech like plain legs and have wheels in their feet. The F key, ButtonB on a gamepad or a Skate button on phones switches between walking and skating. On foot the mech is slow, at 45 studs a second, but has full grip and stands firm. Skating takes it to 100, with half the grip, so it drifts through turns, brakes late and is easier to push. Skating up a steep heap leaves 30% of its speed, and walking 70%.
 - **How skating looks:** the mech crouches a little and glides. The legs push off to the side in turn, the wheels roll and the feet point where the mech goes. There are no stomps.
@@ -638,7 +638,7 @@ Justin showed this with three pictures on 2026-12-18, because the first Crawler 
 
 Two utility parts support movement:
 
-- **Thrusters** push in the direction they face for as long as the player holds the boost key, for speed, jumps and harder rams. While they push, every player sees a flame out of the back of each one: a white-hot core, an orange flame with a dark edge, streaks, embers, smoke and a glow on what is nearby. A wider thruster has a bigger flame, phones show only the core, the flame and the glow, and a cloak hides it from other players. Claude's choice, after Justin asked for animation on everything that moves on 2026-12-21. Thrusters that push up let a mech fly, which Justin decided on 2026-12-18.
+- **Thrusters** push in the direction they face for as long as the player holds the boost key, for speed and harder rams. Thrusters that push up answer the jump key instead, as Robocraft's VTOL does. While they push, every player sees a flame out of the back of each one: a white-hot core, an orange flame with a dark edge, streaks, embers, smoke and a glow on what is nearby. A wider thruster has a bigger flame, phones show only the core, the flame and the glow, and a cloak hides it from other players. Claude's choice, after Justin asked for animation on everything that moves on 2026-12-21. Thrusters that push up let a mech fly, which Justin decided on 2026-12-18.
 - **Hover stabilizers** reduce a hover mech's drift and tilt. They also resist spinning, so a spinner build leaves them off.
 
 Starting values for drift: a mech on nothing but hover pads speeds up, stops and resists a push with 40% of the usual force, or 70% with a stabilizer. Tracks have 125%, so the same push moves them 20% less, and 179% with Anchor.
@@ -653,8 +653,23 @@ A thruster pushes from the spot it is attached to, so an off-center one turns th
 - The builder shows which way the thrusters will push and turn the mech, so nobody spins by accident.
 - The game adds up all thruster pushes into one force and one turn on the mech's body. It doesn't simulate each part.
 - **Starting values:** one Junk-Grade thruster adds about 30 studs per second to the starter mech, and all thrusters together add at most 80. Spins stop at 8 radians per second, a little over one turn a second. Anything but hover pads keeps 15% of a spin, and a hover stabilizer keeps 25%.
-- **Jumps:** thrusters that push up throw the mech off the ground once each time the boost key is pressed. Lighter mechs jump higher, up to about 50 studs. Thrusters that push down do nothing.
-- **Flying:** as long as the boost key is held, the same thrusters keep lifting the mech. Letting go drops it, and pressing again catches it. These details are Claude's choice, to tune in playtests: there is no fuel, any thruster that pushes up is enough, and the lift is its thrust divided by the mech's weight, up to 60 studs a second. One Junk-Grade thruster lifts the starter mech at close to 30. In the air a mech steers at its normal speed but drifts like one on hover pads. It never falls faster than 200 studs a second.
+- **Jumps:** thrusters that push up throw the mech off the ground once each time the jump key is pressed. Lighter mechs jump higher, up to about 50 studs. Thrusters that push down do nothing.
+- **Flying:** as long as the jump key is held, the same thrusters keep lifting the mech, and the sink key makes them let go. Letting go drops it, and pressing again catches it. These details are Claude's choice, to tune in playtests: there is no fuel, any thruster that pushes up is enough, and the lift is its thrust divided by the mech's weight, up to 60 studs a second. One Junk-Grade thruster lifts the starter mech at close to 30. In the air a mech steers at its normal speed but drifts like one on hover pads. It never falls faster than 200 studs a second.
+
+**Robocraft's keys**
+
+Justin chose on 2026-12-21 to use Robocraft's keys exactly ([Robocraft's Manual on Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=1144519684), [Mech Legs](https://robocraft.fandom.com/wiki/Mech_Legs)):
+
+| Key | Computer | Gamepad | Phone | What it does |
+| --- | --- | --- | --- | --- |
+| Jump | Space | A | Roblox's own Jump button | Legs jump, quadruped legs hover after the jump, thrusters that push up lift the mech, and hover pads rise |
+| Sink | Shift | Left stick click | A Sink button, only on a mech on nothing but hover pads | Hover pads sink, and flying thrusters let go |
+| Boost | Ctrl | Left trigger | The Boost button | The sprint meter, and thrusters that push along or spin the mech |
+
+- **Every leg jumps,** as Robocraft's mech legs do: plain legs about 20 studs, spider legs 15, skating legs 12, on top of the reverse-joint legs' 35 and quadruped legs' 18. Mixed with wheels or hover pads the jump gets lower, and tracks still stop it. A Spring now only matters to a mech without jumping legs. The heights are Claude's choice.
+- **Hover pads change height,** as Robocraft's hovers do: they start at 8 studs, as Justin chose, and rise or sink 20 studs a second between 2 and 40 studs over the ground. Above 25 studs the mech counts as off the ground, so flak bursts on it. These numbers are Claude's choice.
+- Robocraft's crouch for legs isn't built: Shift does nothing for a mech without hover pads or lifting thrusters.
+- The phone's Sink button takes the Skate button's place, since a mech on nothing but hover pads never has skating legs. A flyer on a phone sinks by letting go of Jump.
 
 **Wheels and tracks steer like vehicles**
 
@@ -1027,7 +1042,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 | Legs | Walker | Nothing special | Nothing | Even proportions | Crane Leg (Junk), Marching Leg (Military), Pilgrim of God (God) |
 | Legs | Sprinter | 25% faster | Carries 25% less, 15% less health | Thin shin, bent back, light foot | Stomper (Riot), Conqueror Leg (Warlord), Worldstrider (Forbidden) |
 | Legs | Hauler | Carries 35% more, 15% more health | 20% slower | Thick thigh, double pistons, wide foot | Jack Stand (Salvage), Titan Leg (Colossus), Tyrant Leg (Extinction) |
-| Legs | Springer | **Spring:** the boost key makes the mech hop about 15 studs, even without thrusters | 15% less health | Big coil or piston at the ankle | Lift Leg (Street), Pile Driver (Siege), Quake Leg (Cataclysm) |
+| Legs | Springer | **Spring:** the jump key makes the mech hop about 15 studs, even without thrusters | 15% less health | Big coil or piston at the ankle | Lift Leg (Street), Pile Driver (Siege), Quake Leg (Cataclysm) |
 | Reverse-joint legs | Hopper | Nothing special | Nothing | Bare spring or piston behind the shin | Pogo Stick (Junk), Trench Hopper (Siege), Angel's Leap (God) |
 | Reverse-joint legs | Leaper | Jumps 40% higher | Carries 20% less | Two long springs, light foot | Barricade Jumper (Riot), Canyon Leaper (Colossus), Gravity's End (Forbidden) |
 | Reverse-joint legs | Strider | 20% faster | 15% less health | Thin shin, narrow foot with two toes | Curb Hopper (Street), Recon Strider (Military), Raptor Leg (Extinction) |

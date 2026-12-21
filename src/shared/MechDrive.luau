@@ -32,6 +32,14 @@ local LIFT_GAIN = 15
 -- Divided by the mech's mass, this is how fast a spin builds up and dies down. Heavier mechs take longer.
 local SPIN_UP = 90000
 
+-- Hover pads rise and sink between these heights over the ground, at this many studs a second, as Robocraft's hovers
+-- change height with the jump and crouch keys. Claude's choice, to tune in playtests.
+MechDrive.HOVER_LEAST = 2
+MechDrive.HOVER_MOST = 40
+MechDrive.HOVER_RATE = 20
+
+-- How high over the ground each hover mech floats now, when its pilot has moved it.
+local lifts: { [Model]: number } = {}
 -- How fast each mech is spinning from its thrusters, in radians per second.
 local spins: { [Model]: number } = {}
 -- Mechs that can't jump again until the boost key goes up.
@@ -69,7 +77,25 @@ end
 
 -- Whether a mech has ground under its feet. Its legs use this to know when to step and when it lands.
 function MechDrive.grounded(mech: Model, root: BasePart): boolean
-	return groundBelow(mech, root, number(mech, "Height") + CLEARANCE + number(mech, "HoverGap")) ~= nil
+	return groundBelow(mech, root, number(mech, "Height") + CLEARANCE + MechDrive.hoverGap(mech)) ~= nil
+end
+
+-- How high a mech on nothing but hover pads floats over the ground now. 0 for anything else.
+function MechDrive.hoverGap(mech: Model): number
+	local gap = number(mech, "HoverGap")
+	return if gap > 0 then lifts[mech] or gap else 0
+end
+
+-- Raises or lowers a hover mech while its pilot holds jump or sink.
+local function liftStep(mech: Model, seconds: number, jumping: boolean, sinking: boolean)
+	local gap = number(mech, "HoverGap")
+	if gap <= 0 then
+		lifts[mech] = nil
+		return
+	end
+	local way = (if jumping then 1 else 0) - (if sinking then 1 else 0)
+	local lift = (lifts[mech] or gap) + way * MechDrive.HOVER_RATE * seconds
+	lifts[mech] = math.clamp(lift, MechDrive.HOVER_LEAST, MechDrive.HOVER_MOST)
 end
 
 -- Whether a mech skates now. Its pilot switches with a key, and it walks again when it loses its skating legs.
@@ -111,11 +137,11 @@ local function spinStep(
 	return true
 end
 
--- Jumps once for each press of the boost key, and only off the ground. A press in the air doesn't jump later, when the
+-- Jumps once for each press of the jump key, and only off the ground. A press in the air doesn't jump later, when the
 -- mech lands. Returns true while the jump still rises.
-local function jumpStep(mech: Model, root: BasePart, grounded: boolean, boosting: boolean): boolean
+local function jumpStep(mech: Model, root: BasePart, grounded: boolean, pressed: boolean): boolean
 	local speed = number(mech, "Jump")
-	if not boosting then
+	if not pressed then
 		jumped[mech] = nil
 	elseif not jumped[mech] then
 		jumped[mech] = true
@@ -133,13 +159,13 @@ local function jumpStep(mech: Model, root: BasePart, grounded: boolean, boosting
 end
 
 -- Whether the mech's legs keep it in the air now. It gets its time back by landing.
-local function floatStep(mech: Model, isOnGround: boolean, seconds: number, boosting: boolean): boolean
+local function floatStep(mech: Model, isOnGround: boolean, seconds: number, pressed: boolean): boolean
 	if isOnGround then
 		floated[mech] = nil
 		return false
 	end
 	local used = floated[mech] or 0
-	if not boosting or used >= number(mech, "Float") then
+	if not pressed or used >= number(mech, "Float") then
 		return false
 	end
 	floated[mech] = used + seconds
@@ -171,10 +197,13 @@ function MechDrive.forget(mech: Model)
 	rising[mech] = nil
 	floated[mech] = nil
 	trails[mech] = nil
+	lifts[mech] = nil
 end
 
 -- Call once per physics step. `direction` is where to go, flat and at most 1 long.
--- `boosting` fires every thruster. `facing` is the flat way its pilot aims, which the mech turns toward while it
+-- `boosting` fires the thrusters that push the mech along or spin it. `jumping` makes legs jump, quadruped legs hover,
+-- thrusters that push up lift it and hover pads rise, and `sinking` lowers hover pads, as Robocraft's jump and crouch
+-- keys do. `facing` is the flat way its pilot aims, which the mech turns toward while it
 -- walks any way it likes. Without it, the mech turns the way it goes. `sprinting` is whether its boost meter makes it
 -- faster now.
 function MechDrive.step(
@@ -183,8 +212,11 @@ function MechDrive.step(
 	seconds: number,
 	boosting: boolean,
 	facing: Vector3?,
-	sprinting: boolean?
+	sprinting: boolean?,
+	jumping: boolean?,
+	sinking: boolean?
 )
+	local up, down = jumping == true, sinking == true
 	local root = mech.PrimaryPart
 	local move = root and root:FindFirstChild("Move")
 	local face = root and root:FindFirstChild("Face")
@@ -198,7 +230,8 @@ function MechDrive.step(
 		return
 	end
 
-	local height = number(mech, "Height") + CLEARANCE + number(mech, "HoverGap")
+	liftStep(mech, seconds, up, down)
+	local height = number(mech, "Height") + CLEARANCE + MechDrive.hoverGap(mech)
 	local ground = groundBelow(mech, root, height)
 
 	-- Wheels and tracks only drive the way the body points. In the air nothing grips, so they keep what they had.
@@ -222,10 +255,10 @@ function MechDrive.step(
 	end
 	local hold = number(mech, if skating then "SkateHold" else "Hold")
 	local push = root.AssemblyMass * ACCELERATION * hold / number(mech, "Heft") ^ 2
-	local goingUp = jumpStep(mech, root, ground ~= nil, boosting)
-	local rise = if boosting then number(mech, "Fly") else 0
+	local goingUp = jumpStep(mech, root, ground ~= nil, up)
+	local rise = if up and not down then number(mech, "Fly") else 0
 	-- The way up from a jump doesn't count against the time it can hover. Thrusters that lift it go first.
-	if rise == 0 and not goingUp and floatStep(mech, ground ~= nil, seconds, boosting) then
+	if rise == 0 and not goingUp and floatStep(mech, ground ~= nil, seconds, up) then
 		rise = FLOAT_RISE
 	end
 	if ground and not goingUp and rise == 0 then

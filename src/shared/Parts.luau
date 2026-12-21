@@ -63,7 +63,7 @@ export type Part = {
 	hover: boolean?,
 	-- Movement parts only: the share of its speed it keeps on a 45 degree slope. All of it without one.
 	climb: number?,
-	-- Legs only: how high it jumps with the boost key, in studs, and for how many seconds it then hovers.
+	-- Legs only: how high it jumps with the jump key, in studs, and for how many seconds it then hovers.
 	jump: number?,
 	float: number?,
 	-- Legs only: what changes while they skate.
@@ -163,6 +163,7 @@ local list: { [string]: Part } = {
 		speed = 60,
 		carry = 120,
 		climb = 0.7,
+		jump = 20,
 		mount = "Top",
 		snaps = {},
 	},
@@ -177,6 +178,7 @@ local list: { [string]: Part } = {
 		size = { 30, 40, 12 },
 		speed = 55,
 		carry = 80,
+		jump = 15,
 		shares = true,
 		mount = "Left",
 		snaps = {},
@@ -227,6 +229,7 @@ local list: { [string]: Part } = {
 		carry = 100,
 		climb = 0.7,
 		skate = { speed = 100, hold = 0.5, climb = 0.3 },
+		jump = 12,
 		mount = "Top",
 		snaps = {},
 	},
