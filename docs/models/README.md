@@ -67,3 +67,6 @@ Judging your own work is hard, so do it as a separate step after the model is fi
 | 2026-12-20 | [Eight blinks](blinks.md) | 1 | Passed, with small fixes that are in |
 | 2026-12-20 | [Eight EMPs](emps.md) | 1 | Passed, with small fixes that are in |
 | 2026-12-20 | Field Medic and Miracle | 2 | Passed |
+| 2026-12-21 | [Rustbox, Lockbox and Warden](crates-sheet.jpg) | 1 | Yes to all seven. The handle clears the roof, the wheel fills the clipped hatch and the two towers frame the sliding bars. All three read at reward size. |
+| 2026-12-21 | [Contraband](crates-sheet.jpg) | 1 | No to 5, yes to the other six. The lock hides most of the short strap at 24 × 16. Carry the dark diagonal across both halves as in the [study](crate-directions.png). |
+| 2026-12-21 | [Doomsday and Kingpin](crates-sheet.jpg) | 1 | No to 2, yes to the other six. The drum blocks the middle of the open hatch. The crown reads well but the rear edge of its lid turns into the vault. See D80 for the opening checks. |
