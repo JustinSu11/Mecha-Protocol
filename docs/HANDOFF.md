@@ -53,6 +53,14 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D114. Play the Robocraft build controls on a PC
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 09:40 UTC, by Claude
+
+Justin asked on 2026-12-21 for build mode to work exactly like Robocraft's. [On a computer it now builds like Robocraft's garage](DESIGN.md#build-mode), branch `feat/robocraft-build-controls`. After it merges and you sync, open the builder on a PC and check: it opens with the panels put away, a crosshair in the middle and the mouse hidden. Moving the mouse turns the camera, W A S D fly where it looks, Space goes up and Shift down. Press Q: the parts, tools and numbers come out and the mouse is free; Q again puts them away. Pick a part, press Q, and check the see-through part follows the crosshair, a click adds it, the scroll wheel turns it, right-click takes a part off, and F on a part picks up that kind. With PAINT, right-click colors the whole mech. Then check the mouse comes back after EXIT, and that a phone in the emulator still works by drag and tap. Say if Roblox's own camera lets the mouse go while it should be held.
+
 ### D113. Upload the three themed God parts and build their effects
 
 - **Owner:** Danny's agent
