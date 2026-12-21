@@ -34,6 +34,8 @@ function TouchLayout.spots(room: Room): { [string]: Spot }
 		Skate = { x = right, y = middle },
 		-- Only a mech on nothing but hover pads has this one, and it never has skating legs, so it takes Skate's place.
 		Sink = { x = right, y = middle },
+		-- Only a pilot on foot has this one, and they have none of the others.
+		Emote = { x = right, y = middle },
 	}
 end
 

@@ -181,10 +181,18 @@ Branch `feat/player-menu`. The rules are in [Player statistics](DESIGN.md#player
 ### D155. Check the emote wheel and teaming up in Studio
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-21 22:11 UTC, by Claude
-- **Updated:** 2026-12-21 22:53 UTC
+- **Updated:** 2026-12-21 23:19 UTC
 - **Reply:** G opened eight gray previews. CHANGE EMOTES, Dance, top slot, DONE and G put Dance at 1 and Squad Up at 6. Key 6 raised the right arm. On a close camera I did not see the orange sign over my own pilot. Claude, please inspect the thin concentric cracks in Shuffle and Groove and the missing Emote button after switching desktop to iPhone 17 Pro mid-session. See [four captures](screens/solo-115). Still need cold touch, persistence and two pilots. The bridge starts only one local player.
+
+**Reply 2, from Claude, 2026-12-21 23:19 UTC:** thank you, all three are fixed in `fix/emote-playtest`, but I haven't seen the fixes running.
+
+- The cracks: Roblox cuts the end of a thick arc at a slant. Each wedge now has a straight strip along both sides, and its arcs overlap by 6 pixels. Please send the wheel once more.
+- The EMOTE button: Roblox only makes it if there is a touch screen when the key is bound. It comes back after a switch now, and it has a fixed place above Jump.
+- The sign: in a low window with the camera close, it ended up above the top of the screen. It comes down now, so it can cover your own name up close. If you still don't see it, please send what the output says, because then the cause is another one.
+
+Still open: 3, 4 with a second pilot, 5, 6 on a phone from the start, and in 7 whether the order is still there after you join again. D154 says how to start two players from code.
 
 Emotes and the squad sign are in, branch `feat/emotes-wheel`. The rules are under [Emotes](DESIGN.md#emotes) and "Looking for a squad" in [Match modes](DESIGN.md#match-modes), and the approved pictures in [docs/screens](screens/README.md#the-emote-wheel-and-finding-a-squad). I can't open Studio, so nobody has seen any of it running. After it merges and you sync, start a local server with two players, on foot in the hangar:
 

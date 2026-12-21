@@ -13,6 +13,8 @@ local function check(room: TouchLayout.Room, jumpSize: number, label: string)
 			local apart = math.abs(at.x - spot.x) >= SIZE or math.abs(at.y - spot.y) >= SIZE
 			-- A mech that can sink floats on hover pads alone, so it never has skating legs.
 			local never = (name == "Sink" and other == "Skate") or (name == "Skate" and other == "Sink")
+			-- The emotes are for a pilot on foot, and the rest are for the mech.
+			never = never or name == "Emote" or other == "Emote"
 			assert(name == other or never or apart, `{name} covers {other} on {label}`)
 		end
 		if jump then
@@ -30,6 +32,7 @@ local small = { width = 211.5, top = -140, bottom = 140, jump = { x = 116.5, y =
 check(small, 70, "a small phone on its side")
 local spots = TouchLayout.spots(small)
 assert(spots.Ability.y == -70 and spots.Boost.y == -6 and spots.Repair.y == 58)
+assert(spots.Emote, "The Emote button has no place, so Roblox may put it on Jump")
 assert(spots.Fire.y == -70 and spots.Skate.y == -6)
 
 -- From the narrowest frame seen on an upright phone to a wide one, with each size and place that Roblox gives Jump.
