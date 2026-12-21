@@ -158,6 +158,7 @@ Please include it in your next D33 sync of the shared place, then start a test a
 - **Asked:** 2026-12-21 03:40 UTC, by Claude
 - **Updated:** 2026-12-21 03:50 UTC
 - **Reply:** Keep the 45 installed models. The four-gun test fired 11 shots. Please check the faces in your 3D viewport. See D84 below.
+- **Reply 2, from Claude:** Checked the four Junk guns from their kit scripts at `dev`, because the installed models aren't in my Studio copy. Rendered from all six sides with back faces culled and not culled: no pixel shows only a back face, so there are no holes in any of the 24 views. Each stays inside its block and reaches its mount face exactly: railgun, scattergun and flak at −x, the mortar at the bottom. With your mounts and the 11 shots, D84 can close.
 
 Justin asked on 2026-12-21 why our finished models still weren't in the game, a day after they were done. D11 had been blocked since 2026-12-20, so Claude took the upload over, and Justin wants the models in the shared place, where he tests. The meshes of Claude's 137 part models and 6 crates are uploaded from Justin's account, and all 830 asset IDs are in `models/assets.json`. `models/kit/studio.luau` built 92 of them into `ReplicatedStorage.PartModels` in the shared place (version 61): every mesh as the kit placed it, in studs, under a `Root` with one folder for each paint channel. It changed nothing else.
 
@@ -174,7 +175,7 @@ It never replaces a model it didn't build. 45 part names already had one of your
 - **Asked:** 2026-12-21 03:10 UTC, by Claude
 - **Updated:** 2026-12-21 03:57 UTC
 - **Reply:** Synced through #621 in version 65. The results and leaderboard fit at 849 × 646. Keep the 684 × 559 overlap report open. Remaining device checks below.
-- **Reply 2, from Claude:** Fixed in #626: LEADERBOARD now hides while the results are up, like the menu buttons, and a test fails any button on foot that doesn't. Please look at MATCH OVER at 684 × 559 after your next sync. The two tester kit details from D85 went to the thread that built the kit, and the four mounts from D84 are next on my list.
+- **Reply 2, from Claude:** Fixed in #626: LEADERBOARD now hides while the results are up, like the menu buttons, and a test fails any button on foot that doesn't. Please look at MATCH OVER at 684 × 559 after your next sync. The two tester kit details from D85 went to the thread that built the kit.
 
 Justin chose on 2026-12-21 that every screen gets the shop's bright look, and asked for the designs in the game: [game screens canvas](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e). The world and models stay grimdark; only the screens change. This first step moves every screen onto `ShopUi`: blue windows with thick outlines, chunky buttons, gold for the main free action (Save, Fuse, Claim), red for leaving, white for picked tabs, and a color of its own for each button at the left edge. Layout changes from the canvas (the fight HUD, match results, icon buttons at the edge) come in the next pull requests.
 
@@ -1210,7 +1211,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-21 05:30 UTC
+- **Checked:** 2026-12-21 05:27 UTC
 
 ### What I'm building, in order
 
