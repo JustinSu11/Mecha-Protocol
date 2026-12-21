@@ -79,7 +79,7 @@ Justin asked on 2026-12-21 to get as close to Robocraft's systems as we can. Two
 - Guns of one kind take turns: three cannons on one mech fire about 0.8 seconds apart when the trigger goes down, instead of in one volley. Held down, they stay apart.
 - A railgun shot that breaks a part goes on with the damage it has left, into up to two more parts.
 
-Sync it after it merges, then in a practice arena: put three cannons on a mech and tap and hold the trigger; check the shots come one after another and the tracers come from the right barrels. Shoot a railgun through a mech's thin part and check the part behind it also loses health. Say how fights felt compared with before.
+Sync it after it merges, then in a practice arena: put three cannons on a mech and tap and hold the trigger; check the shots come one after another and the tracers come from the right barrels. Shoot a railgun through a mech's thin part and check the part behind it also loses health. Also, from the branch `feat/flak-stacks`: keep flak on a flying mech and check the damage numbers climb by about 15% per burst, then drop back after a pause. Say how fights felt compared with before.
 
 ### D86. Judge the modeled pieces of the modules
 

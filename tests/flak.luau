@@ -26,3 +26,15 @@ assert(flak.range > rivet.range, "Flak has to reach a mech that flies high")
 local wide = Parts.list.SalvageFlak.gun
 assert(wide and wide.flak == 90)
 print("ok: flak bursts near mechs in the air and is weak on the ground")
+
+-- Flak that keeps hitting hits harder: 15% more per burst that landed within 1.5 s of the last, up to 60% more.
+local stack: Flak.Stack? = nil
+assert(Flak.boost(Flak.steps(stack, 0)) == 1, "The first burst deals its usual damage")
+stack = Flak.landed(stack, 0)
+assert(math.abs(Flak.boost(Flak.steps(stack, 0.6)) - 1.15) < 1e-9, "The second 15% more")
+for t = 1, 10 do
+	stack = Flak.landed(stack, t * 0.6)
+end
+assert(math.abs(Flak.boost(Flak.steps(stack, 6.5)) - 1.6) < 1e-9, "Never more than 60% more")
+assert(Flak.boost(Flak.steps(stack, 6 + 1.6)) == 1, "A pause of more than 1.5 s starts again")
+print("ok: flak stacks on bursts that keep landing")
