@@ -197,6 +197,10 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	local drawer: BuilderLayout.Drawer? = if byTouch then "Parts" else nil
 	-- Whether the mouse steers the camera and the crosshair points, because the panels are put away.
 	local looking = false
+	-- Holding the button down while looking through the crosshair adds a part on every new side it sweeps over, as in
+	-- Robocraft. `swept` is where the last ones went, so a part never grows off the one it just added.
+	local holding = false
+	local swept: { MechLayout.Vec } = {}
 	local message, isWarning = if copied then COPIED else "", false
 	if lostOnGrid > 0 then
 		message, isWarning =
@@ -339,6 +343,11 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	local function arrange()
 		local layout = BuilderLayout.of(gui.AbsoluteSize.X, gui.AbsoluteSize.Y, drawer)
 		looking = layout.look
+		-- The button may come up while the panels are out, where the crosshair doesn't see it, so a sweep ends as
+		-- soon as they come out.
+		if not looking then
+			holding, swept = false, {}
+		end
 		screen.arrange(layout)
 		stage.look(looking)
 		local corner, free = gui.AbsolutePosition, layout.free
@@ -481,10 +490,6 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		change(if twin then painter.apply(painted, twin) else painted)
 	end
 
-	-- Holding the button down while looking through the crosshair adds a part on every new side it sweeps over, as in
-	-- Robocraft. `swept` is where the last ones went, so a part never grows off the one it just added.
-	local holding = false
-	local swept: { MechLayout.Vec } = {}
 	local function sweep()
 		local id = picked
 		if not (holding and looking and tool == "Build" and id and target and #steps > 0) then
