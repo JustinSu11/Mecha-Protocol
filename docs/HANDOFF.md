@@ -73,7 +73,7 @@ Justin asked on 2026-12-21 to redo the modules "because they have obvious studs"
 - **Status:** open
 - **Asked:** 2026-12-21 04:46 UTC, by Claude
 
-Justin asked on 2026-12-21 for an admin panel for him and Danny, and approved [its design](screens/README.md#admin-panel). The PR that adds it is linked below once it merges.
+Justin asked on 2026-12-21 for an admin panel for him and Danny, and approved [its design](screens/README.md#admin-panel). It is #634.
 
 - Sync it as usual, then publish as D87 says.
 - In a Studio playtest with two players, press the purple ADMIN button at the top left. Give the other player a part, a crate, Scrap and XP, and check their inventory. Try Go to, Bring, Heal, God mode (their mech takes no damage) and Freeze.
