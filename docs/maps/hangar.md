@@ -1,0 +1,35 @@
+# The hangar ring
+
+Justin asked on 2026-12-21 to "fix up the hangar". This page says what changed in the shared place, the references behind it, and what is next. Danny's agent judges the look ([D122](../HANDOFF.md#d122-judge-the-hangar-and-pick-its-grimdark-direction)).
+
+## What changed in the shared place
+
+| Version | Change |
+| --- | --- |
+| 76 | The 12 floor ticks of every dock (384 in all) were 1,200 studs off, out in the yard. They now ring each turntable at 72 studs. |
+| 78 | 10,620 plain parts became the arena's modeled pieces with [hangar.luau](../../models/map/hangar.luau). Parts the code finds, welds or moves, glowing parts, signs and lights stay plain. The elevator and travel stops are untouched. |
+| 79 | [rounds.luau](../../models/map/rounds.luau) turned 416 wide discs (turntables, decks) back into round cylinders. [dress.luau](../../models/map/dress.luau) hung a crane (rails, yellow bridge, trolley, hook) and four work lights over every dock, under the Concourse canopy that already roofs them. |
+
+Playtested on version 79: the pilot spawns at Dock01's rig, the mech loads and Build opens the builder, with no errors.
+
+![Hangar on version 79](hangar-v79.jpg)
+
+## Where it still falls short
+
+Claude's reading of the shots above, to be judged in D122:
+
+1. **Clean and blue, not grimdark.** Teal metal, white neon strips and orange trim read as tidy sci-fi. Justin's direction is the weight of Warhammer and the exposed machinery of Armored Core, never smooth.
+2. **Empty.** No tools, cables, scrap or signs of work around the docks.
+3. **Odd materials.** Some pillars and drums show a pink stone-like texture.
+
+## References
+
+- **Pacific Rim's Shatterdome:** artists added scaffolding, cranes and welders "for a very active site", lit it in sections to "feel the space", and dirtied a first version that was "too clean" ([CGW, Go Large](https://www.cgw.com/Publications/CGW/2013/Volume-36-Issue-5-July-August-2013-/Go-Large.aspx)).
+- **Mech hangar kits** list what a bay holds: gantry bay, repair cradle, overhead crane, catwalks and stairs, blast door, weapon racks, missile trolleys, tool carts and chests, welding gear ([LP Architects Mech Hangar](https://forums.unrealengine.com/t/lp-architects-mech-hangar-full-modular-500-assets/2876653)).
+- **Hangar environment breakdowns:** two light groups (working lamps and lights that show shape), haze for depth, oil and puddle decals, steam from pipes, one strong accent color on neutral metal ([Betancur](https://gamesartist.co.uk/hangar-environment-breakdown-leonardo-betancur/), [80.lv industrial tips](https://80.lv/articles/industrial-scene-in-ue4-quick-production-tips/)).
+- **Armored Core:** concrete, steel girders, rust, broken pipelines and heavy machinery in muted gray and rust, with warning stripes as the accent and tall vertical scale ([overview](https://erickimphotography.com/armored-core-aesthetic-overview/)).
+- **Warhammer's Titan docks:** the Adeptus Mechanicus readying a giant war machine in its bay ([Warhammer Fest display](https://spikeybits.com/titan-hanger-bay-display-warhammer-fest/), [Mechanicus art](https://www.warhammer-community.com/articles/vluhyona/warhammer-art-through-the-years-adeptus-mechanicus)).
+
+## Running the scripts again
+
+In Studio, with the pieces uploaded by `pieces.luau`: `require(hangar)(require(swap), { workspace.SoloYard.HangarRing })`, then `require(rounds)(workspace.SoloYard.HangarRing)`, then `require(dress)(workspace.SoloYard.HangarRing.Docks)`. Each can run again. Save a place version afterwards.

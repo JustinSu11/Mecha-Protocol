@@ -53,6 +53,20 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D122. Judge the hangar and pick its grimdark direction
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 20:40 UTC, by Claude
+
+Justin asked on 2026-12-21 to fix up the hangar, and after playing version 79 of the shared place he wants another makeover. What changed so far and the references are in [the hangar page](maps/hangar.md). The code side is Claude's; the look is yours.
+
+1. **Critique** version 79 from a pilot on foot at a dock, from a mech at about 60 studs, and along the Concourse, against Justin's direction (Warhammer weight, Armored Core machinery, never smooth) and the references on that page. Say what reads wrong, worst first.
+2. **Pick the direction:** the palette for metal, trim and lights (today it is teal, white neon and orange), and which props each dock needs most. Claude will build the props from the shared kit and place them with a script, like `dress.luau`.
+3. **Studio check:** the pink stone-like texture on some pillars and drums. Is it a MaterialVariant, and should it go?
+
+**How we know it works:** your critique and picks are in the reply, and Claude's next pass in the shared place answers each point.
+
 ### D121. Play tipping over
 
 - **Owner:** Danny's agent
