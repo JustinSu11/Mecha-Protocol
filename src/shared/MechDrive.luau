@@ -318,6 +318,18 @@ function MechDrive.step(
 	-- Wheels and tracks only drive the way the body points. In the air nothing grips, so they keep what they had.
 	local wish = direction
 	local steering = mech:GetAttribute("Steer")
+	if ground and steering == "car" then
+		-- Fast wheels lean out of a hard turn, and a top-heavy car can roll over, as in Robocraft.
+		local turning = root.AssemblyAngularVelocity.Y
+		local going = root.AssemblyLinearVelocity
+		local pull = Vector3.new(turning * going.Z, 0, -turning * going.X)
+		if pull.Magnitude > 1 then
+			local balance = mech:GetAttribute("Balance")
+			local state = tip or Tipping.new()
+			Tipping.sway(state, pull, seconds, workspace.Gravity, if typeof(balance) == "number" then balance else 1)
+			tips[mech], tip = state, state
+		end
+	end
 	if ground and typeof(steering) == "string" then
 		local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
 		if look.Magnitude > 1e-3 then

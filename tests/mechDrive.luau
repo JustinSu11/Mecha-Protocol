@@ -57,10 +57,12 @@ end
 
 local function mechWith(jump: number, float: number)
 	local move: any, face: any = thing("LinearVelocity"), thing("AlignOrientation")
+	face.CFrame = CFrame.new()
 	local root = {
 		Anchored = false,
 		AssemblyMass = 1000,
 		AssemblyLinearVelocity = Vector3.zero,
+		AssemblyAngularVelocity = Vector3.zero,
 		CFrame = CFrame.new(0, HEIGHT + 1, 0),
 		Position = Vector3.new(0, HEIGHT + 1, 0),
 		FindFirstChild = function(_, name: string)
@@ -257,5 +259,24 @@ assert(MechDrive.tipWait(faller) == nil, "The jump key rights it in about a seco
 MechDrive.step(faller, north, FRAME, false, north)
 assert(math.abs(fallMove.VectorVelocity.Z + 60) < 1e-6, "Once up, it drives again")
 assert(fallFace(faller).UpVector.Y > 0.999, "Once up, it stands straight")
+
+-- A fast car in a hard turn leans out of it, as Robocraft's fast wheels tip. Legs in the same turn don't.
+local racer, racerRoot, _, racerStats = mechWith(0, 0)
+racerStats.Steer = "car"
+racerRoot.AssemblyLinearVelocity = Vector3.new(0, 0, -110)
+racerRoot.AssemblyAngularVelocity = Vector3.new(0, 2, 0)
+for _ = 1, 30 do
+	MechDrive.step(racer, Vector3.zero, FRAME, false)
+end
+local leaned = fallFace(racer).UpVector
+-- Turning left (counterclockwise from above) while going north, the middle of the turn is to the west: it leans east.
+assert(leaned.X > 0.1, `A fast car leans out of a hard turn, up is {leaned}`)
+local walker, walkerRoot = mechWith(0, 0)
+walkerRoot.AssemblyLinearVelocity = Vector3.new(0, 0, -110)
+walkerRoot.AssemblyAngularVelocity = Vector3.new(0, 2, 0)
+for _ = 1, 30 do
+	MechDrive.step(walker, Vector3.zero, FRAME, false)
+end
+assert(MechDrive.tipWait(walker) == nil and fallFace(walker).UpVector.Y > 0.999, "Legs don't lean in a turn")
 
 print("ok: skating, jumps, hovering on legs and pads, landing and boosting")
