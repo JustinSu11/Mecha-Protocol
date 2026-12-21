@@ -53,6 +53,24 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D82. Look at the new shop on every device
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 02:26 UTC, by Claude
+- **Updated:** 2026-12-21 02:26 UTC
+- **Reply:**
+
+Justin approved the shop designs in the [shop canvas](https://claude.ai/artifact/XhfQya2Svvdgy5QmGPfvo6) and asked for them in the game. The shop now has the look in [The shop's look](DESIGN.md#the-shops-look): blue windows, chunky outlined buttons, one green buy button, rarity colors that get louder by grade, a Featured tab it opens on, and a "You got" screen after buying a part. Claude can't open Studio. After your next sync, open SHOP in the device emulator on a phone, a tablet and a PC, and check against the [pictures](screens/README.md):
+
+- Featured: the big orange card shows today's best Black Market deal with its timer, and Buy works with enough Scrap. Four smaller cards sit beside it on a PC and below it on a phone.
+- Tabs: no tab is cut off, and the red dot shows on Crates while you have crates to open.
+- Parts, Crates and Black Market: cards line up, grade 7 and up have a colored edge, grade 10 and up have a moving shine, and a price you can't pay is red. A part's or crate's page shows the 3D view at the left.
+- Buy a part for Scrap: the "You got" screen shows the part turning in light; "Put it on my mech" opens the builder.
+- The Montserrat font loads (it is set by family name, since its Enum.Font is retired).
+
+Paste what looks wrong or overlaps here, with the device.
+
 ### D81. Check that the tracking reports each step
 
 - **Owner:** Danny's agent

@@ -14,7 +14,7 @@ local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
-local Ui = require(script.Parent:WaitForChild("Ui"))
+local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local CrateScreen = {}
 
@@ -24,8 +24,8 @@ local ORDER = { "Rustbox", "Lockbox", "Warden", "Doomsday", "Contraband", "Kingp
 local SMALL_ROW = 32
 -- The most ways to buy one Robux crate, such as 1, 5 or 10 at once.
 local MOST_OFFERS = 3
--- How tall the picked crate's 3D window is, and how fast it turns, in radians a second.
-local VIEW_HEIGHT, TURN_SPEED = 170, 0.6
+-- How fast the picked crate turns, in radians a second.
+local TURN_SPEED = 0.6
 
 -- The best grade a crate can hold.
 local function bestGrade(crate: Crates.Crate): number
@@ -67,7 +67,7 @@ function CrateScreen.start()
 		return
 	end
 
-	local menu = HangarMenu.create("Crates", 0, true)
+	local menu = HangarMenu.create("Crates", 0, true, true)
 	-- The Shop button opens this window instead.
 	menu.toggle:Destroy()
 	local panel = menu.panel
@@ -91,15 +91,18 @@ function CrateScreen.start()
 	local info = Ui.card(panel, 1)
 	local lootTitle = Ui.section(panel, "You got", 2)
 	local lootGrid = Ui.cards(panel, 3)
-	-- The picked crate's page.
-	local view = Ui.view(panel)
-	view.Size = UDim2.new(1, 0, 0, VIEW_HEIGHT)
-	view.LayoutOrder = 5
-	Ui.stroke(view)
+	-- The picked crate's page: the crate big in the column at the left, and the rest in the list.
+	local stage = Ui.panel(menu.side)
+	stage.Position = UDim2.fromOffset(14, 12)
+	stage.Size = UDim2.new(1, -14, 1, -26)
+	stage.ClipsDescendants = true
+	local view = Ui.view(stage)
+	view.Size = UDim2.fromScale(1, 1)
 	local kindTitle = Ui.section(panel, "Kind of part you want", 6)
 	local kindGrid = Ui.grid(panel, #Crates.CHOICES, #Crates.CHOICES, 7)
 	local openButton = Ui.button(panel, "", 8)
-	openButton.Size = UDim2.new(1, 0, 0, 48)
+	openButton.Size = UDim2.new(1, 0, 0, 60)
+	openButton.TextSize = 24
 	Ui.tint(openButton, "Hot")
 	local openManyButton = Ui.button(panel, "", 9)
 	local crateTitle = Ui.section(panel, "Crates", 310)
@@ -116,14 +119,11 @@ function CrateScreen.start()
 		local kinds, counts = countParts(parts)
 		for order, id in kinds do
 			local part = Parts.list[id]
-			local color = Ui.gradeColor(part.grade)
 			local card = Ui.item(lootGrid, order)
 			card.button.AutoButtonColor = false
-			card.stripe.BackgroundColor3 = color
-			card.name.Text = string.upper(part.name)
-			card.name.TextColor3 = color
-			card.detail.Text = part.kind
-			card.price.Text = UiText.colored(string.upper(`{Grades.names[part.grade]}-Grade`), color:ToHex())
+			Ui.grade(card, part.grade)
+			card.name.Text = part.name
+			card.detail.Text = if part.kind == "Cpu" then "CPU" else part.kind
 			card.tag.Visible = true
 			card.tag.Text = `x{counts[id]}`
 			card.tag.BackgroundColor3 = Ui.colors.rust
@@ -134,14 +134,33 @@ function CrateScreen.start()
 
 	-- The last thing on a crate's page, so players scroll past every chance before they can buy.
 	local buyButton = Ui.button(panel, "", 1000)
-	buyButton.Size = UDim2.new(1, 0, 0, 48)
+	buyButton.Size = UDim2.new(1, 0, 0, 60)
+	buyButton.TextSize = 22
 	Ui.tint(buyButton, "Hot")
 	local robuxButtons: { TextButton } = {}
+	-- The tag on the bundle that gives the most crates.
+	local bestValue: { TextLabel } = {}
 	for at = 1, MOST_OFFERS do
 		local button = Ui.button(panel, "", 1000 + at)
-		button.Size = UDim2.new(1, 0, 0, 48)
+		button.Size = UDim2.new(1, 0, 0, 60)
+		button.TextSize = 22
 		Ui.tint(button, "Hot")
 		robuxButtons[at] = button
+		local tag = Ui.label(button, "BEST VALUE", 15, Ui.fonts.title)
+		tag.AnchorPoint = Vector2.new(1, 0.5)
+		tag.Position = UDim2.new(1, -10, 0.5, 0)
+		tag.AutomaticSize = Enum.AutomaticSize.X
+		tag.Size = UDim2.fromOffset(0, 26)
+		tag.BackgroundTransparency = 0
+		tag.BackgroundColor3 = Ui.colors.hazard
+		tag.TextColor3 = Ui.colors.ink
+		tag.TextWrapped = false
+		tag.Rotation = 4
+		tag.Visible = false
+		Ui.pad(tag, 8, 0)
+		Ui.corner(tag, 9)
+		Ui.stroke(tag, nil, 2)
+		bestValue[at] = tag
 	end
 	-- How many of the crate on the screen the player had a moment ago, to notice when a purchase arrives.
 	local hadBefore = 0
@@ -211,51 +230,57 @@ function CrateScreen.start()
 		for crateId, card in cards do
 			local crate = Crates.list[crateId]
 			local have = count(crateId)
-			local color = Ui.gradeColor(bestGrade(crate))
 			total += have
 			-- The Robux crates only show where paid random items are allowed.
 			card.button.Visible = isHome and (canBuy or not crate.paid)
 			if card.button.Visible and menu.isShown() then
 				PartPreview.crate(card.view, crateId)
 			end
-			card.stripe.BackgroundColor3 = color
-			card.name.Text = string.upper(crate.name)
+			Ui.grade(card, bestGrade(crate), not hasPage(crateId))
+			card.name.Text = crate.name
 			card.button.AutoButtonColor = hasPage(crateId)
-			card.name.TextColor3 = if hasPage(crateId) then color else Ui.colors.dim
-			card.detail.Text = `Up to {Grades.names[bestGrade(crate)]}-Grade`
+			card.detail.Text = "Best grade"
 			card.tag.Visible = have > 0
 			card.tag.Text = `x{have}`
 			card.tag.BackgroundColor3 = Ui.colors.rust
 			local offer = Products.offers("Crate", crateId)[1]
 			local robux = offer and RobuxPrices.get(offer.product)
-			card.price.Text = if robux
-				then `{UiText.number(robux)} ROBUX`
-				elseif crate.paid then UiText.colored("COMING SOON", Ui.colors.dim:ToHex())
-				elseif crate.price and canBuy then `{UiText.number(crate.price)} SCRAP`
-				else UiText.colored("FROM FIGHTS", Ui.colors.dim:ToHex())
+			Ui.setPrice(
+				card,
+				if robux
+					then `{UiText.number(robux)} ROBUX`
+					elseif crate.paid then UiText.colored("COMING SOON", Ui.colors.dim:ToHex())
+					elseif crate.price and canBuy then `{UiText.number(crate.price)} SCRAP`
+					else UiText.colored("FROM FIGHTS", Ui.colors.dim:ToHex()),
+				robux ~= nil or not crate.price or not canBuy or Ui.scrap() >= crate.price
+			)
 		end
 		menu.close.Text = if isHome then "CLOSE" else "BACK"
 		crateTitle.Visible = isHome
-		crateTitle.Text = if total > 0 then "CRATES" else "CRATES: NONE TO OPEN YET. WIN THEM IN FIGHTS."
+		crateTitle.Text = if total > 0 then "Crates" else "Crates: none to open yet. Win them in fights."
+		HangarMenu.markNew("Crates", total > 0)
 		crateGrid.Visible = isHome
 		lootTitle.Visible = isHome and #lootCards > 0
 		lootGrid.Visible = isHome and #lootCards > 0
 		for name, item in choices do
-			Ui.tint(item, if name == choice then "Hot" else "Plain")
+			Ui.tint(item, if name == choice then "Picked" else "Plain")
 		end
 		local within = player:GetAttribute("DoomsdayWithin")
 		showOdds(id)
-		view.Visible = not isHome
+		menu.split(not isHome)
 		kindTitle.Visible = not isHome
 		kindGrid.Visible = not isHome
-		for _, button in robuxButtons do
+		for at, button in robuxButtons do
 			button.Visible = false
+			bestValue[at].Visible = false
 		end
 		if id then
 			local crate = Crates.list[id]
 			local have = count(id)
 			local hex = Ui.gradeColor(bestGrade(crate)):ToHex()
 			PartPreview.crate(view, id)
+			stage.BackgroundColor3 = Ui.gradeColor(bestGrade(crate))
+			stage.BackgroundTransparency = if Ui.tier(bestGrade(crate)) == 0 then 0.75 else 0.35
 			openButton.Visible = have > 0
 			openButton.Text = string.upper(`Open 1 for a {choice} part`)
 			openManyButton.Visible = have > 1
@@ -264,24 +289,39 @@ function CrateScreen.start()
 			Ui.tintBuy(buyButton, crate.price)
 			buyButton.Text = `BUY FOR {UiText.number(crate.price or 0)} SCRAP`
 			local isSold = buyButton.Visible
+			local most, mostAt = 1, 0
 			for at, offer in Products.offers("Crate", id) do
 				local button, robux = robuxButtons[at], RobuxPrices.get(offer.product)
 				if button and robux and canBuy then
 					button.Visible, isSold = true, true
 					button.Text = `BUY {offer.count} FOR {UiText.number(robux)} ROBUX`
+					if offer.count > most then
+						most, mostAt = offer.count, at
+					end
 				end
 			end
+			-- Anchoring: the biggest bundle is marked as the best deal.
+			if bestValue[mostAt] then
+				bestValue[mostAt].Visible = true
+			end
+			local short = if buyButton.Visible and crate.price then crate.price - Ui.scrap() else 0
 			-- The button to open it is at the top.
 			if crate.paid and have > hadBefore then
 				panel.CanvasPosition = Vector2.zero
 			end
 			hadBefore = have
 			local forbiddenWithin = player:GetAttribute("ForbiddenWithin")
-			info.Text = `<font size="24"><b>{UiText.colored(string.upper(crate.name), hex)}</b></font>\n`
+			info.Text = `<font size="24"><b>{UiText.colored(crate.name, hex)}</b></font>\n`
 				.. `<b>You have {have} to open.</b> Each one holds 1 {string.lower(choice)} part and 3 structure parts.\n`
 				.. (if crate.guarantee
 					then `At least every {crate.guarantee}th {crate.name} holds a Forbidden part. `
 						.. `Yours comes within the next {forbiddenWithin or crate.guarantee}.\n`
+					else "")
+				.. (if short > 0
+					then UiText.colored(
+						`You need {UiText.number(short)} more Scrap for one.\n`,
+						Ui.colors.short:ToHex()
+					)
 					else "")
 				.. (
 					if isSold
