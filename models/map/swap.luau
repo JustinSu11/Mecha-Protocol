@@ -5,7 +5,8 @@
 -- to swap, such as ServerStorage.ScrapyardKit.Modules and the modules already standing in the arena. Each new
 -- MeshPart keeps the old part's name, color, material, collision, attributes, tags and children, and stands where it
 -- stood, with the attribute `YardPiece` naming its piece (not `Piece`, which MapPieces reads). Glowing parts,
--- invisible markers and the bank wedges (which turn into terrain) stay as they are.
+-- invisible markers and the bank wedges (which turn into terrain) stay as they are. An optional `skip(part)` keeps
+-- the parts it returns true for (hangar.luau uses it).
 
 local AssetService = game:GetService("AssetService")
 local CollectionService = game:GetService("CollectionService")
@@ -119,7 +120,7 @@ local function plan(part, rough)
 	return name, CFrame.fromMatrix(cf.Position, x[2], y[2], zv), Vector3.new(x[1], y[1], z[1])
 end
 
-return function(roots)
+return function(roots, skip)
 	local folder = game:GetService("ServerStorage").ModulePieces
 	local cache = {}
 	local count, kinds = 0, {}
@@ -132,6 +133,7 @@ return function(roots)
 				and d.Material ~= Enum.Material.Neon
 				and d.Transparency < 1
 				and d.Name ~= "Pivot"
+				and not (skip and skip(d))
 			then
 				table.insert(parts, d)
 			end
