@@ -958,10 +958,16 @@ assert(floatRoot.bounce.Transform == CFrame.identity, "A mech with tracks too sh
 
 -- Marked road wheels of a track roll with the ground under that track: forward when the mech drives ahead, and the
 -- other way on each side when it turns on the spot. Marked fans of a hover pad keep spinning.
-local function spinner(diameter: number)
+local function spinner(diameter: number, width: number)
 	local hold = {
 		C0 = CFrame.identity,
-		Part1 = { Size = Vector3.new(4, diameter, diameter) },
+		-- A pair of wheels on one axle is wider than it is high, and says how high.
+		Part1 = {
+			Size = Vector3.new(width, diameter, diameter),
+			GetAttribute = function(_, name: string)
+				return if name == "RollerDiameter" and width > diameter then diameter else nil
+			end,
+		},
 		attributes = { Rest = CFrame.identity },
 		IsA = function(_, class: string)
 			return class == "Weld"
@@ -981,7 +987,7 @@ local function spinningRider(name: string, mark: string)
 	local rider, base, blocks = riderWith(name)
 	local holds = {}
 	for side, block in blocks do
-		local hold, link = spinner(10)
+		local hold, link = spinner(10, if side == 1 then 4 else 25)
 		holds[side] = hold
 		block.offset = CFrame.new(if side == 1 then -20 else 20, 0, 0)
 		block.FindFirstChild = function(_, child: string)

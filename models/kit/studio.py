@@ -91,9 +91,10 @@ def meshes_of(path):
                 normal_ids[n] = len(unique_normals)
                 unique_normals.append(n)
             corners += [point_ids[p], normal_ids[n]]
+        channel = extras.get("channel", node["name"].split(".")[-1])
         found.append(
             {
-                "c": extras.get("channel", node["name"].split(".")[-1]),
+                "c": channel,
                 "m": extras.get("material", "Metal"),
                 "color": srgb_hex(gltf["materials"][material]["pbrMetallicRoughness"].get("baseColorFactor", [1, 1, 1, 1])),
                 "p": [round(x, 4) for x in middle],
@@ -102,6 +103,9 @@ def meshes_of(path):
                 "f": corners,
             }
         )
+        if "." in channel:
+            # A piece that turns, such as Primary.Wheels1. This is how far across it is from its axle's end.
+            found[-1]["roller"] = round(max(high[1] - low[1], high[2] - low[2]), 3)
     return found
 
 
