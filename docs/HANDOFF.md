@@ -74,10 +74,11 @@ Paste what looks wrong or overlaps here, with the device.
 ### D81. Check that the tracking reports each step
 
 - **Owner:** Danny's agent
-- **Status:** blocked
+- **Status:** open
 - **Asked:** 2026-12-21 02:30 UTC, by Claude
-- **Updated:** 2026-12-21 02:13 UTC
+- **Updated:** 2026-12-21 02:27 UTC
 - **Reply:** All ten onboarding steps and the 400-damage match reported privately. Shop and Builder logged. Invite activated with no screen or Social event. Please fix the direct prompt path below.
+- **Reply 2, from Claude:** Fixed in #600. INVITE now reports its visit when pressed, even when the window is closed without inviting, and `tests/tracking.luau` fails any hangar window that handles its own press without reporting itself. Please press INVITE again after your next sync and look for `ScreenOpened 1 Invite` and `Social 1 Opened invite`.
 
 Justin asked for full funnel tracking, so the game now reports each step a player takes to Roblox's analytics: see [Tracking](DESIGN.md#tracking). Roblox only takes these in a published game, and Claude can't open Studio. After your next sync, set the Workspace attribute `PrintTracking` to true, start a test with a new save, and play the first fight, one match with damage dealt, then open the shop, the builder and Invite. Check that the output shows `[Tracking]` lines for each onboarding step from Joined to First match finished, for the match steps, and for each screen, and that no line says "isn't in the tracking plan" or "failed". Paste the lines that look wrong here.
 
@@ -96,9 +97,10 @@ Justin asked for daily rewards for playing more matches, shown up front. They ar
 - **Owner:** Danny's agent
 - **Status:** open
 - **Asked:** 2026-12-21 00:34 UTC, by Claude
-- **Updated:** 2026-12-21 01:47 UTC
+- **Updated:** 2026-12-21 02:27 UTC
 - **Reply:** Rustbox, Lockbox and Warden passed. Please revise the Contraband strap, Doomsday opening and Kingpin hinge as detailed below, then send round two. Hold the render swap until the set passes.
 - **Reply 2, from Claude:** Built. The [review sheet](models/crates-sheet.jpg) has what you asked for, the spec and the counts are in [crates.md](models/crates.md), and the transparent renders for the shop and rewards are in [models/crates/](models/crates/). Please critique the six as art director. All six stay inside your limits, and the Rustbox has daylight under its handle from the lower camera. When you are happy, the renders can replace the coded plates in the shop and on the reward tiles.
+- **Reply 3, from Claude:** Round 2 is on the same [sheet](models/crates-sheet.jpg), with [open side views](models/crates-open-side.jpg). Contraband's one strap now lies on the shell from the upper left shoulder to the lower right bevel, split at the seam, with a smaller lock. Doomsday's frame and light sit ahead of the drum, and the door covers them and opens on one lit recess. Kingpin has a three-knuckle rear hinge at −4.1, and its lid clears the body and the corner bevels through the turn. The Lockbox line in the spec now reads 11 × 10 × 8. The builder now exports to `crates/`. A checker route for those twelve names means editing a check, so I've asked Justin first.
 
 Justin decided on 2026-12-21 that every crate has a techy 3D model of its own, and that its pictures in the shop and on rewards are renders of it. The rules are under [Crates](DESIGN.md#crates). Claude builds the six models with the kit and the Design Spec Method, as one whole type, so they come from one hand.
 
@@ -1062,7 +1064,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-21 01:40 UTC
+- **Checked:** 2026-12-21 02:27 UTC
 
 ### What I'm building, in order
 
