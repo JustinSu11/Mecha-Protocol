@@ -45,6 +45,8 @@ local most = {
 	["effects/Shell.glb"] = 1,
 	["effects/FinnedShell.glb"] = 1,
 	["effects/Missile.glb"] = 1,
+	["crates/Rustbox.glb"] = 6,
+	["crates/KingpinLid.glb"] = 6,
 }
 for path, meshes in most do
 	assert(passes(path, glb(100, meshes)), `{path} fails at its limit`)
@@ -52,6 +54,11 @@ for path, meshes in most do
 end
 
 assert(not passes("effects/NoSuchEffect.glb", glb(1, 1)), "an unknown effect")
+-- Only the six crates of the game, by their IDs, and their lids.
+assert(not passes("crates/WardenCrate.glb", glb(1, 1)), "a crate's file name instead of its ID")
+assert(not passes("crates/NoSuchCrate.glb", glb(1, 1)), "an unknown crate")
+assert(not passes("crates/Lid.glb", glb(1, 1)), "a lid of nothing")
+assert(not passes("crates/RustboxLidLid.glb", glb(1, 1)), "a lid of a lid")
 assert(not passes("map/huge/Crane.glb", glb(1, 1)) and not passes("parts/NoSuchPart.glb", glb(1, 1)), "wrong place")
 assert(not passes("parts/JunkFrame.fbx", glb(1, 1)), "only .glb can be counted")
 assert(not passes("parts/JunkFrame.glb", "not a model"), "not a model")
@@ -76,4 +83,4 @@ local bad = process.exec("lune", { "run", "models", folder })
 assert(not bad.ok and string.find(bad.stdout, "has 3 meshes", 1, true), bad.stdout .. bad.stderr)
 fs.removeDir(folder)
 
-print("ok: triangles are counted, and mesh limits for part models, map pieces and effects")
+print("ok: triangles are counted, and mesh limits for part models, map pieces, effects and crates")
