@@ -23,16 +23,16 @@ end
 
 -- 280 is the Galaxy A06 on its side, the smallest screen measured in Studio.
 for height = 280, 1400, 2 do
-	check({ -3, -2, -1, 0, 1, 2 }, height, false)
+	check({ -3, -2, -1, 0, 1, 2, 3 }, height, false)
 	check({ 0, EdgeColumn.pilotRow(0), EdgeColumn.pilotRow(2) }, height, true)
 end
 
--- The places that were tried on that phone.
+-- The left column as it was tried on that phone. The right one is as tight as three buttons fit.
 local tops = {}
-for row = -3, 2 do
+for row = -3, 3 do
 	table.insert(tops, EdgeColumn.middle(row, 280, false) - HALF)
 end
-assert(table.concat(tops, " ") == "2 48 94 140 57 103", table.concat(tops, " "))
+assert(table.concat(tops, " ") == "2 48 94 140 50 95 140", table.concat(tops, " "))
 assert(not EdgeColumn.isRight(0, 280, false) and EdgeColumn.isRight(1, 280, false))
 
 -- Bigger screens keep one column in the middle.

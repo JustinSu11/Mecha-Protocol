@@ -151,6 +151,8 @@ local second = join(2)
 ClanHall.credit(2, "b")
 rivals.ClanTags = "someone else"
 assert(ClanHall.found(second, "Grim Reapers", "GRIM") == "That tag is taken", "Two clans got the same tag")
+local poor = join(5)
+assert(ClanHall.found(poor, "Late Comers", "GRIM") == "That tag is taken", "A pilot was asked to pay for a taken tag")
 assert(stores.ClanTags.GRIM == "someone else", "The other clan lost its tag")
 assert(ClanHall.found(second, "Bolt Brigade", "BOLT") == nil, "The purchase was lost with the taken tag")
 
@@ -181,6 +183,7 @@ for _, pilot in pilots do
 	scores[pilot.user] = pilot.score
 end
 assert(scores[2] == 120 and scores[4] == 120, "The roster has the wrong scores")
+assert(pilots[1].role == "Leader", "The leader isn't on top of the roster")
 assert(total == 240 and stores.ClanBoard_7[id] == 240, "The board and the roster disagree")
 
 -- A pilot removed on another server no longer scores for the clan, even before this server hears about it.

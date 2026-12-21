@@ -12,6 +12,7 @@ UiImages.icons = {
 	SHOP = "88758369250753",
 	INVENTORY = "72521299383507",
 	INVITE = "76454720394100",
+	CLAN = "",
 	["LEAVE MECH (X)"] = "98393607494297",
 } :: { [string]: string }
 

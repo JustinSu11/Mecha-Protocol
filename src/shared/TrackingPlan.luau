@@ -109,6 +109,7 @@ TrackingPlan.screens = {
 	"Daily",
 	"Travel",
 	"Invite",
+	"Clan",
 	"Builder",
 	"Tablet",
 }

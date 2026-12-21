@@ -86,10 +86,11 @@ local EDGE_COLORS: { [string]: Color3 } = {
 	SHOP = Color3.fromHex("#33d14a"),
 	INVENTORY = Color3.fromHex("#ff7a45"),
 	INVITE = Color3.fromHex("#ff6fb5"),
+	CLAN = Color3.fromHex("#f7941d"),
 	["LEAVE MECH (X)"] = Color3.fromHex("#ff4a4a"),
 }
 -- Dark text reads better than white on these.
-local DARK_TEXT: { [string]: boolean } = { DAILY = true }
+local DARK_TEXT: { [string]: boolean } = { DAILY = true, CLAN = true }
 -- The short names under the square buttons, from the design. The rest keep the text they were made with.
 local SHORT_NAMES: { [string]: string } = {
 	DAILY = "Daily",
@@ -98,6 +99,7 @@ local SHORT_NAMES: { [string]: string } = {
 	SHOP = "Shop",
 	INVENTORY = "Parts",
 	INVITE = "Invite",
+	CLAN = "Clan",
 	["LEAVE MECH (X)"] = "Leave (X)",
 }
 -- The icon in a square button, and the gap from the square to its name, in pixels.

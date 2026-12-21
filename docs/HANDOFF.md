@@ -51,6 +51,24 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D143. Playtest clans and upload the clan icon
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 21:36 UTC, by Claude
+- **Updated:** 2026-12-21 21:36 UTC
+- **Reply:** none yet
+
+The clan window is in, branch `feat/clan-window`. The rules are in [Clans](DESIGN.md#clans) and the approved pictures in [docs/screens](screens/README.md#clans). I can't open Studio, so none of it has been seen running. After it merges and you sync, start a local server with two players and data store access on:
+
+1. The product doesn't exist yet, so give player 1 a paid clan from the server's command bar: `require(game.ServerScriptService.Server.ClanHall).credit(<user id>, "studio-test-1")`. Use a new text for each clan.
+2. Press CLAN in the hangar and type a name and a tag. The tag shows over your own pilot as you type, and your name stays. Start the clan. Player 2 should then see `[TAG]` too.
+3. Invite player 2. A small alert shows at the top right with a 2-minute bar. Join from it. Then make them an officer, hand the clan over and back, and remove them. Their tag should go at once.
+4. Finish a match. The score shows in the roster, and the clan shows on Top clans within a minute or two, with its leader on the podium.
+5. In the device emulator, on a phone on its side, an upright phone, a tablet and a PC: nothing overlaps or is cut off, the CLAN button fits with the other edge buttons, and the hangar view slides over so your pilot stands beside the panel without going through a wall.
+
+Please also upload `docs/screens/icons/clan.png` like the other menu icons and put its id at `CLAN` in `src/client/UiImages.luau`. Until then the button only shows the word. Screenshots of My clan, Top clans and the alert next to the frames would help most.
+
 ### D142. Sync and check the Robocraft look in Studio
 
 - **Owner:** Danny's agent
