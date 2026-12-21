@@ -62,12 +62,15 @@ local HINT_BOTTOM, HINT_HEIGHT = 24, 26
 local ARCS, ARC_POINTS, OVERLAP = 4, 5, 1
 -- How far below the head the middle of a pilot is, and how far away the pilot can be, in studs.
 local CHEST, REACH = 2, 24
+-- The buttons in the corners, in pixels.
+local CORNER_GAP, CORNER_HEIGHT, MORE_WIDTH = 16, 42, 146
 -- How far the stick has to be pushed to point.
 local STICK_PUSH = 0.5
 -- Above the weapon bar and the other things that use the number keys.
 local PRIORITY = Enum.ContextActionPriority.High.Value + 1
 
-type Wedge = { paint: (fill: Color3, line: Color3) -> (), label: TextLabel, picture: ImageLabel?, option: Option }
+export type Wedge =
+	{ paint: (fill: Color3, line: Color3) -> (), label: TextLabel, picture: ImageLabel?, option: Option }
 
 -- An arc around the middle of `parent`, which is `outer` away from its corner.
 local function arc(parent: Instance, outer: number, radius: number, from: number, to: number, thickness: number): Path2D
@@ -88,9 +91,129 @@ local function arc(parent: Instance, outer: number, radius: number, from: number
 	return path
 end
 
+-- Draws one option in `ring`, a frame of twice the outer radius. Another screen may draw a wheel of its own with it.
+function Wheel.wedge(
+	ring: GuiObject,
+	outer: number,
+	inner: number,
+	index: number,
+	count: number,
+	option: Option,
+	isPhone: boolean
+): Wedge
+	local arcs: { Path2D } = {}
+	local wide = (outer - inner) / ARCS
+	for layer = 1, ARCS do
+		local radius = inner + (layer - 0.5) * wide
+		local from, to = WheelShape.span(index, count, radius, GAP)
+		table.insert(arcs, arc(ring, outer, radius, from, to, wide + OVERLAP))
+	end
+	local from, to = WheelShape.span(index, count, outer, GAP)
+	local edge = arc(ring, outer, outer, from, to, EDGE_LINE)
+	edge.ZIndex = 2
+
+	local x, y = WheelShape.middle(index, count, (outer + inner) / 2)
+	local box = Instance.new("Frame")
+	box.BackgroundTransparency = 1
+	box.AnchorPoint = Vector2.new(0.5, 0.5)
+	box.Position = UDim2.fromOffset(outer + x, outer + y)
+	-- As wide as the wedge is there, and a little shorter than it is deep.
+	local width = math.min(2 * math.pi / count, 1.2) * (outer + inner) / 2 - GAP
+	box.Size = UDim2.fromOffset(width, (outer - inner) * 0.86)
+	box.ZIndex = 3
+	box.Parent = ring
+	local layout = Ui.list(box, if isPhone then 1 else 3)
+	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	layout.VerticalAlignment = Enum.VerticalAlignment.Center
+
+	local textSize = if isPhone then 12 else 15
+	local picture: ImageLabel? = nil
+	local image = option.icon and UiImages.icon(option.icon)
+	if option.draw then
+		local slot = Instance.new("Frame")
+		slot.BackgroundTransparency = 1
+		slot.Size = UDim2.new(1, 0, 1, -(textSize + 6))
+		slot.Parent = box
+		option.draw(slot)
+	elseif image then
+		local made = Instance.new("ImageLabel")
+		made.BackgroundTransparency = 1
+		made.Image = image
+		made.ScaleType = Enum.ScaleType.Fit
+		made.Size = UDim2.fromOffset(if isPhone then 24 else 36, if isPhone then 24 else 36)
+		made.Parent = box
+		picture = made
+	end
+	local name = string.upper(option.label)
+	local label = Ui.label(box, name, textSize, Ui.fonts.title)
+	if not isPhone and UserInputService.KeyboardEnabled then
+		label.Text = `{index}  {name}`
+	end
+	label.TextXAlignment = Enum.TextXAlignment.Center
+	label.Size = UDim2.fromScale(1, 0)
+	label.AutomaticSize = Enum.AutomaticSize.Y
+	label.LayoutOrder = 2
+	return {
+		label = label,
+		picture = picture,
+		option = option,
+		paint = function(fill, line)
+			for _, path in arcs do
+				path.Color3 = fill
+			end
+			edge.Color3 = line
+		end,
+	}
+end
+
+-- Colors a wedge: orange, or red for leaving, while it is lit.
+function Wheel.light(wedge: Wedge, isLit: boolean)
+	local option = wedge.option
+	if not isLit or option.isOff then
+		wedge.paint(Ui.colors.steel, Ui.colors.line)
+		wedge.label.TextColor3 = if option.isOff then Ui.colors.line else Ui.colors.bone
+	elseif option.look == "Leave" then
+		wedge.paint(Ui.colors.bad, Ui.colors.bad)
+		wedge.label.TextColor3 = Color3.new(1, 1, 1)
+	else
+		wedge.paint(Ui.colors.rust, Ui.colors.rust)
+		wedge.label.TextColor3 = Ui.colors.ink
+	end
+	if wedge.picture then
+		wedge.picture.ImageColor3 = wedge.label.TextColor3
+	end
+end
+
+-- The two lines in the middle of the ring: a name, and a few words below it.
+function Wheel.middle(ring: GuiObject, inner: number, isPhone: boolean): (TextLabel, TextLabel)
+	local face = Instance.new("Frame")
+	face.BackgroundTransparency = 1
+	face.AnchorPoint = Vector2.new(0.5, 0.5)
+	face.Position = UDim2.fromScale(0.5, 0.5)
+	face.Size = UDim2.fromOffset(inner * 1.7, inner)
+	face.ZIndex = 3
+	face.Parent = ring
+	Ui.list(face, 0).VerticalAlignment = Enum.VerticalAlignment.Center
+	local function line(size: number, font: Font, order: number): TextLabel
+		local label = Ui.label(face, "", size, font)
+		label.TextXAlignment = Enum.TextXAlignment.Center
+		label.Size = UDim2.fromScale(1, 0)
+		label.AutomaticSize = Enum.AutomaticSize.Y
+		label.LayoutOrder = order
+		Ui.outline(label)
+		return label
+	end
+	return line(if isPhone then 16 else 26, Ui.fonts.title, 1), line(if isPhone then 12 else 14, Ui.fonts.body, 2)
+end
+
 -- `hidden` runs each time the wheel closes, for whatever reason. The hints are a line at the bottom of the screen for
--- players with a keyboard.
-function Wheel.create(setup: { name: string, hidden: (() -> ())?, hints: { Hint }? }): Wheel
+-- players with a keyboard. `more` is a button at the bottom right that closes the wheel and does something else.
+function Wheel.create(setup: {
+	name: string,
+	hidden: (() -> ())?,
+	hints: { Hint }?,
+	more: { text: string, act: () -> () }?,
+}): Wheel
 	local gui = Instance.new("ScreenGui")
 	gui.Name = setup.name
 	gui.ResetOnSpawn = false
@@ -127,6 +250,20 @@ function Wheel.create(setup: { name: string, hidden: (() -> ())?, hints: { Hint 
 		text.LayoutOrder = index * 2
 		Ui.outline(text)
 	end
+	local corners: { TextButton } = {}
+	local function cornerButton(text: string, isTop: boolean, width: number): TextButton
+		local button = Ui.button(catcher, text)
+		button.AnchorPoint = Vector2.new(1, if isTop then 0 else 1)
+		button.Position = UDim2.new(1, -CORNER_GAP, if isTop then 0 else 1, if isTop then CORNER_GAP else -CORNER_GAP)
+		button.Size = UDim2.fromOffset(width, CORNER_HEIGHT)
+		button.TextSize = 16
+		-- The controller points with the stick instead.
+		button.Selectable = false
+		table.insert(corners, button)
+		return button
+	end
+	local close = cornerButton("X", true, CORNER_HEIGHT)
+	local more = setup.more and cornerButton(setup.more.text, false, MORE_WIDTH)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
 	local wedges: { Wedge } = {}
@@ -148,22 +285,7 @@ function Wheel.create(setup: { name: string, hidden: (() -> ())?, hints: { Hint 
 			end
 		end
 		for index, wedge in wedges do
-			local option = wedge.option
-			if index ~= lit or option.isOff then
-				wedge.paint(Ui.colors.steel, Ui.colors.line)
-				wedge.label.TextColor3 = if option.isOff then Ui.colors.line else Ui.colors.bone
-			elseif option.look == "Leave" then
-				wedge.paint(Ui.colors.bad, Ui.colors.bad)
-				wedge.label.TextColor3 = Color3.new(1, 1, 1)
-			else
-				wedge.paint(Ui.colors.rust, Ui.colors.rust)
-				wedge.label.TextColor3 = Ui.colors.ink
-			end
-		end
-		for _, wedge in wedges do
-			if wedge.picture then
-				wedge.picture.ImageColor3 = wedge.label.TextColor3
-			end
+			Wheel.light(wedge, index == lit)
 		end
 		local shown = lit and wedges[lit]
 		if faceName and faceNote then
@@ -197,6 +319,30 @@ function Wheel.create(setup: { name: string, hidden: (() -> ())?, hints: { Hint 
 		if setup.hidden then
 			setup.hidden()
 		end
+	end
+
+	local function doMore()
+		if setup.more then
+			hide()
+			setup.more.act()
+		end
+	end
+
+	close.Activated:Connect(hide)
+	if more then
+		more.Activated:Connect(doMore)
+	end
+
+	-- Whether a click or tap is meant for a button in a corner.
+	local function isCorner(position: Vector3): boolean
+		for _, button in corners do
+			local at, size = button.AbsolutePosition, button.AbsoluteSize
+			local x, y = position.X - at.X, position.Y - at.Y
+			if button.Visible and x >= 0 and y >= 0 and x <= size.X and y <= size.Y then
+				return true
+			end
+		end
+		return false
 	end
 
 	-- Closes first, so an option can open something else.
@@ -244,102 +390,20 @@ function Wheel.create(setup: { name: string, hidden: (() -> ())?, hints: { Hint 
 		return true
 	end
 
-	local function wedge(index: number, count: number, option: Option, isPhone: boolean): Wedge
-		local arcs: { Path2D } = {}
-		local wide = (outer - inner) / ARCS
-		for layer = 1, ARCS do
-			local radius = inner + (layer - 0.5) * wide
-			local from, to = WheelShape.span(index, count, radius, GAP)
-			table.insert(arcs, arc(ring, outer, radius, from, to, wide + OVERLAP))
-		end
-		local from, to = WheelShape.span(index, count, outer, GAP)
-		local edge = arc(ring, outer, outer, from, to, EDGE_LINE)
-		edge.ZIndex = 2
-
-		local x, y = WheelShape.middle(index, count, (outer + inner) / 2)
-		local box = Instance.new("Frame")
-		box.BackgroundTransparency = 1
-		box.AnchorPoint = Vector2.new(0.5, 0.5)
-		box.Position = UDim2.fromOffset(outer + x, outer + y)
-		-- As wide as the wedge is there, and a little shorter than it is deep.
-		local width = math.min(2 * math.pi / count, 1.2) * (outer + inner) / 2 - GAP
-		box.Size = UDim2.fromOffset(width, (outer - inner) * 0.86)
-		box.ZIndex = 3
-		box.Parent = ring
-		local layout = Ui.list(box, if isPhone then 1 else 3)
-		layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-		layout.VerticalAlignment = Enum.VerticalAlignment.Center
-
-		local textSize = if isPhone then 12 else 15
-		local picture: ImageLabel? = nil
-		local image = option.icon and UiImages.icon(option.icon)
-		if option.draw then
-			local slot = Instance.new("Frame")
-			slot.BackgroundTransparency = 1
-			slot.Size = UDim2.new(1, 0, 1, -(textSize + 6))
-			slot.Parent = box
-			option.draw(slot)
-		elseif image then
-			local made = Instance.new("ImageLabel")
-			made.BackgroundTransparency = 1
-			made.Image = image
-			made.ScaleType = Enum.ScaleType.Fit
-			made.Size = UDim2.fromOffset(if isPhone then 24 else 36, if isPhone then 24 else 36)
-			made.Parent = box
-			picture = made
-		end
-		local name = string.upper(option.label)
-		local label = Ui.label(box, name, textSize, Ui.fonts.title)
-		if not isPhone and UserInputService.KeyboardEnabled then
-			label.Text = `{index}  {name}`
-		end
-		label.TextXAlignment = Enum.TextXAlignment.Center
-		label.Size = UDim2.fromScale(1, 0)
-		label.AutomaticSize = Enum.AutomaticSize.Y
-		label.LayoutOrder = 2
-		return {
-			label = label,
-			picture = picture,
-			option = option,
-			paint = function(fill, line)
-				for _, path in arcs do
-					path.Color3 = fill
-				end
-				edge.Color3 = line
-			end,
-		}
-	end
-
 	local function build(options: { Option })
 		ring:ClearAllChildren()
 		wedges, faceName, faceNote = {}, nil, nil
 		local isPhone = catcher.AbsoluteSize.Y < PHONE_HEIGHT
 		hints.Visible = UserInputService.KeyboardEnabled and not isPhone
+		-- Everyone else has a key to close it.
+		close.Visible = isPhone and anchor == nil
 		outer, inner = WheelShape.radii(catcher.AbsoluteSize.Y, isPhone, anchor ~= nil)
 		ring.Size = UDim2.fromOffset(outer * 2, outer * 2)
 		for index, option in options do
-			table.insert(wedges, wedge(index, #options, option, isPhone))
+			table.insert(wedges, Wheel.wedge(ring, outer, inner, index, #options, option, isPhone))
 		end
 		if not anchor then
-			local face = Instance.new("Frame")
-			face.BackgroundTransparency = 1
-			face.AnchorPoint = Vector2.new(0.5, 0.5)
-			face.Position = UDim2.fromScale(0.5, 0.5)
-			face.Size = UDim2.fromOffset(inner * 1.7, inner)
-			face.ZIndex = 3
-			face.Parent = ring
-			Ui.list(face, 0).VerticalAlignment = Enum.VerticalAlignment.Center
-			local function line(size: number, font: Font, order: number): TextLabel
-				local label = Ui.label(face, "", size, font)
-				label.TextXAlignment = Enum.TextXAlignment.Center
-				label.Size = UDim2.fromScale(1, 0)
-				label.AutomaticSize = Enum.AutomaticSize.Y
-				label.LayoutOrder = order
-				Ui.outline(label)
-				return label
-			end
-			faceName = line(if isPhone then 16 else 26, Ui.fonts.title, 1)
-			faceNote = line(if isPhone then 12 else 14, Ui.fonts.body, 2)
+			faceName, faceNote = Wheel.middle(ring, inner, isPhone)
 		end
 		if pointed and pointed > #wedges then
 			pointed = nil
@@ -365,6 +429,8 @@ function Wheel.create(setup: { name: string, hidden: (() -> ())?, hints: { Hint 
 		elseif state == Enum.UserInputState.Begin then
 			if input.KeyCode == Enum.KeyCode.ButtonB then
 				hide()
+			elseif input.KeyCode == Enum.KeyCode.ButtonY then
+				doMore()
 			else
 				choose(pointed)
 			end
@@ -381,6 +447,9 @@ function Wheel.create(setup: { name: string, hidden: (() -> ())?, hints: { Hint 
 		end
 	end)
 	catcher.InputBegan:Connect(function(input)
+		if isCorner(input.Position) then
+			return
+		end
 		if input.UserInputType == Enum.UserInputType.MouseButton1 then
 			pressed = true
 		elseif input.UserInputType == Enum.UserInputType.Touch then
@@ -436,7 +505,8 @@ function Wheel.create(setup: { name: string, hidden: (() -> ())?, hints: { Hint 
 				PRIORITY,
 				Enum.KeyCode.Thumbstick1,
 				Enum.KeyCode.ButtonA,
-				Enum.KeyCode.ButtonB
+				Enum.KeyCode.ButtonB,
+				Enum.KeyCode.ButtonY
 			)
 			following = RunService.RenderStepped:Connect(function()
 				if HangarMenu.isOpen() or Tablet.isOpen() or not place() then

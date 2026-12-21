@@ -15,11 +15,14 @@ UiImages.icons = {
 	CLAN = "125032994008752",
 	["LEAVE MECH (X)"] = "98393607494297",
 	-- The slices of the wheel on a pilot nearby, from the wheel-*.png pictures.
-	Invite = "",
-	Stats = "",
-	Friend = "",
-	Clan = "",
-	Block = "",
+	Invite = "129576666509579",
+	Stats = "82336272741141",
+	Friend = "99314856389532",
+	Clan = "80248405064680",
+	Block = "112187854252882",
+	-- White masks for tinting. Use a horizontal slice at x=16..240 and the full 128 height.
+	BuyPlate = "113476064234255",
+	OfferRays = "97816051728779",
 } :: { [string]: string }
 
 -- The image of `name`, ready for an ImageLabel, or nothing while it isn't uploaded.

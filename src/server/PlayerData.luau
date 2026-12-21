@@ -10,6 +10,7 @@ local Contracts = require(ReplicatedStorage.Shared.Contracts)
 local MatchRewards = require(ReplicatedStorage.Shared.MatchRewards)
 local BlackMarket = require(ReplicatedStorage.Shared.BlackMarket)
 local Crates = require(ReplicatedStorage.Shared.Crates)
+local Emotes = require(ReplicatedStorage.Shared.Emotes)
 local Fusing = require(ReplicatedStorage.Shared.Fusing)
 local Levels = require(ReplicatedStorage.Shared.Levels)
 local PartPrices = require(ReplicatedStorage.Shared.PartPrices)
@@ -223,6 +224,15 @@ function PlayerData.wearTitle(player: Player, id: string): boolean
 	return true
 end
 
+-- Keeps the order of the player's emote wheel. The ids have passed Emotes.readOrder.
+function PlayerData.orderEmotes(player: Player, ids: { string })
+	local save = saves[player]
+	if save then
+		save.emotes = ids
+		player:SetAttribute(Emotes.ORDER, table.concat(ids, ","))
+	end
+end
+
 -- Shows the player what they have. The HUD and the crate screen read these.
 local function publish(player: Player, save: SaveRecord.Save)
 	player:SetAttribute("Scrap", save.scrap)
@@ -247,6 +257,7 @@ local function publish(player: Player, save: SaveRecord.Save)
 		player:SetAttribute(key, count)
 	end
 	player:SetAttribute("Clone", save.deaths + 1)
+	player:SetAttribute(Emotes.ORDER, table.concat(save.emotes, ","))
 	showTitle(player, save)
 	-- The shop's Season tab shows the level, the bar to the next one and whether the premium track is open.
 	player:SetAttribute("SeasonNumber", save.season.number)
