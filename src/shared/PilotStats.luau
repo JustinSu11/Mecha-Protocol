@@ -1,6 +1,8 @@
 --!strict
 -- What the Stats screen says about a pilot: their totals from every match so far, and the numbers worked out from them.
 -- The totals are the ones achievements already count, so everyone's history is there from the start.
+local BuildRules = require("./BuildRules")
+local Parts = require("./Parts")
 local SaveRecord = require("./SaveRecord")
 
 local PilotStats = {}
@@ -22,6 +24,21 @@ export type Sheet = {
 
 -- One line of the list of players in the server.
 export type Line = { id: number, name: string, clan: string?, sheet: Sheet, power: number }
+
+-- Everything anyone may see about a pilot. `clone`, `title` and `clan` are what shows over their head, so only pilots in
+-- the same server have a title or a clan here.
+export type File = {
+	id: number,
+	name: string,
+	clone: number,
+	title: string?,
+	clan: string?,
+	sheet: Sheet,
+	build: BuildRules.Build,
+}
+
+-- One line of a mech's part list.
+export type PartLine = { name: string, grade: number, count: number }
 
 function PilotStats.of(save: SaveRecord.Save): Sheet
 	local feats = save.feats
@@ -77,6 +94,25 @@ function PilotStats.sort(lines: { Line })
 		end
 		return a.name < b.name
 	end)
+end
+
+-- The parts of a mech with how many of each it has: the highest grade first, then by name.
+function PilotStats.parts(build: BuildRules.Build): { PartLine }
+	local counts: { [string]: number } = {}
+	for _, placed in build do
+		counts[placed.id] = (counts[placed.id] or 0) + 1
+	end
+	local found: { PartLine } = {}
+	for id, count in counts do
+		local part = Parts.list[id]
+		if part then
+			table.insert(found, { name = part.name, grade = part.grade, count = count })
+		end
+	end
+	table.sort(found, function(a: PartLine, b: PartLine): boolean
+		return if a.grade ~= b.grade then a.grade > b.grade else a.name < b.name
+	end)
+	return found
 end
 
 return PilotStats

@@ -1790,7 +1790,11 @@ The board pays each player once a week, even if they rejoin or switch servers. T
 
 ### Player statistics
 
-Justin asked on 2026-12-21 for a statistics page, and for a way to inspect other players' statistics and see their current mech build. How it works is Claude's choice, and the screens wait for Justin's OK on [their design](https://claude.ai/artifact/SNRujDMBJszd8v16N7QV6f). Until then only the server side is in the game.
+Justin asked on 2026-12-21 for a statistics page, and for a way to inspect other players' statistics and see their current mech build. He approved [the design of the screens](screens/README.md#player-statistics) the same day. The details below are Claude's choice.
+
+- **The Stats window:** a STATS button beside LEADERBOARD opens it on foot in the hangar. "My stats" shows the player's own page, and "Players here" lists everyone in the server. A pilot's page has their totals at the right, their mech's numbers and parts at the left, and the mech itself between them, which turns when dragged.
+- **From the leaderboard:** each row has a SEE STATS button that opens that player's page.
+- **From a pilot in the hangar:** Justin asked on 2026-12-21 for a button to interact with a nearby pilot, with a wheel of things to do such as invite, inspect and report. It isn't built yet, and its design comes first.
 
 - **What it shows:** level, fights, wins, mechs destroyed (by guns, ramming, blades and fists, and how many had at least twice the pilot's Power), deaths, K/D and damage dealt. These are the totals that [achievements](#parts-and-progression) already count, so everyone starts with their real history, and nothing new is saved.
 - **What counts:** the same as for achievements. A match counts as a fight once the player has dealt damage in it, and practice never counts.

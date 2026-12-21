@@ -66,4 +66,22 @@ assert(PilotStats.of(seen).kills == 4)
 assert(SaveRecord.isMine(stored, "B"), "Looking took the save away from the server that holds it")
 assert(SaveRecord.peek(nil) == nil and SaveRecord.peek({ save = "junk" }) == nil, "Someone who never played")
 
+-- The part list: one line for each part with its count, the highest grade first, then by name.
+local Parts = require("../src/shared/Parts")
+local ids: { [number]: { string } } = {}
+for id, part in Parts.list do
+	ids[part.grade] = ids[part.grade] or {}
+	table.insert(ids[part.grade], id)
+end
+local function placed(id: string)
+	return { id = id, x = 0, y = 0, z = 0 } :: any
+end
+local low1, low2, high = ids[1][1], ids[1][2], ids[5][1]
+local listed = PilotStats.parts({ placed(low1), placed(high), placed(low2), placed(low1) })
+assert(#listed == 3, "One line for each part")
+assert(listed[1].name == Parts.list[high].name and listed[1].grade == 5 and listed[1].count == 1)
+assert(listed[2].name < listed[3].name and listed[2].grade == 1 and listed[3].grade == 1)
+assert(listed[2].count + listed[3].count == 3)
+assert(#PilotStats.parts({}) == 0)
+
 print("Pilot stats are right")
