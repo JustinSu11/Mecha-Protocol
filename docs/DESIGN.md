@@ -763,6 +763,17 @@ Two utility parts do something when the pilot presses the ability key, Q on a ke
 - **A railgun shot goes through what it breaks,** like Robocraft's rail. When the part it hits breaks, the damage it has left goes on along the same line into the next part, of any mech, up to two more parts. A shield or a part that survives the hit stops it, and so does a wall. A tracer ends where the shot stopped. Two more parts is Claude's choice, to tune in playtests.
 - **Guns of one kind take turns,** as in Robocraft. When the trigger goes down, the ready guns of each kind fire one after another, spread evenly over one reload: three cannons fire at 0, 0.8 and 1.7 seconds instead of all at once. Held down, each gun keeps its own reload, so they stay apart. More guns of a kind still means more damage, just as a stream instead of one volley. Fists don't take turns, since each swings at what is near it. Different kinds still fire together. Whether a pilot picks one kind at a time is a question for Justin.
 
+**Weapon energy**
+
+Every shot draws on one pool of weapon energy that each mech has, as in Robocraft, where it shows as two bars beside the crosshair and refills from empty to full in 10 seconds while the guns are quiet ([Power, Robocraft wiki](https://robocraft.gamepedia.com/Power)). A pilot can fire a few guns for long or many guns in a short burst, so stacking guns pays off in bursts instead of without end. Justin asked on 2026-12-21 to get as close to Robocraft's systems as we can. The 10 seconds are Robocraft's; everything else is Claude's choice, to tune in playtests.
+
+- **A full pool lasts 20 seconds of steady fire from one gun,** whatever its kind: one shot costs as much as its share of that. Four guns empty it in 5 seconds. A slow, hard gun pays more per shot than a fast one, the same per second.
+- **It refills from empty to full in 10 seconds,** starting 0.3 seconds after the last shot. Fists and repair beams draw on it too.
+- **A gun that can't pay for its shot stays loaded** and fires once there is enough. A missile's lock starts again.
+- **Each fight starts full,** in a match or a practice arena.
+- **The HUD** shows it as two upright teal bars beside the crosshair, with its share in numbers under the right one, as in the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e). Teal, because blue is the shield and violet the abilities. They blink red while no gun left can pay for a shot.
+- The server keeps the pool. Bots use it like players.
+
 **Collision damage**
 
 ```math

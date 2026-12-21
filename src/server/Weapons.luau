@@ -8,6 +8,7 @@ local Barrel = require(ReplicatedStorage.Shared.Barrel)
 local Bubble = require(ReplicatedStorage.Shared.Bubble)
 local Charge = require(ReplicatedStorage.Shared.Charge)
 local Damage = require(ReplicatedStorage.Shared.Damage)
+local Energy = require(ReplicatedStorage.Shared.Energy)
 local Flak = require(ReplicatedStorage.Shared.Flak)
 local Homing = require(ReplicatedStorage.Shared.Homing)
 local Parts = require(ReplicatedStorage.Shared.Parts)
@@ -318,6 +319,10 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 	local last = firedAt[mech]
 	-- Only one shot gets it, however many guns with the passive fire at once.
 	local firstShot = Passives.overpressure(last and now - last)
+	-- Every shot draws on the mech's weapon energy. A gun that can't pay for its shot stays loaded.
+	local clock = workspace:GetServerTimeNow()
+	local energy = Energy.of(mech, clock)
+	local spent = false
 	for _, block in mech:GetChildren() do
 		local part = Parts.list[block.Name]
 		local gun = part and part.gun
@@ -332,6 +337,11 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 			stopCharge(block)
 			continue
 		end
+		local cost = Energy.cost(gun)
+		if energy < cost then
+			stopCharge(block)
+			continue
+		end
 		if gun.charge and not charge(mech, block, gun.charge, now, press) then
 			continue
 		end
@@ -339,6 +349,8 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 		if gun.punch and not (result and result.Instance:GetAttribute("Index")) then
 			continue
 		end
+		energy -= cost
+		spent = true
 		local passive = Passives.of(block.Name)
 		local rate = if passive and passive.name == "Spin-up" then spin else 1
 		local length = Reload.time(gun.cooldown, gun.charge, rate, overclocked)
@@ -411,6 +423,10 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 	end
 	if #shots > 0 then
 		firedAt[mech] = now
+	end
+	if spent then
+		mech:SetAttribute("EnergyLeft", energy)
+		mech:SetAttribute("EnergySpentAt", clock)
 	end
 	return shots
 end

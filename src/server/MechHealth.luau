@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Achievements = require(ReplicatedStorage.Shared.Achievements)
 local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
 local Damage = require(ReplicatedStorage.Shared.Damage)
+local Energy = require(ReplicatedStorage.Shared.Energy)
 local MechLayout = require(ReplicatedStorage.Shared.MechLayout)
 local MechStats = require(ReplicatedStorage.Shared.MechStats)
 local Passives = require(ReplicatedStorage.Shared.Passives)
@@ -93,6 +94,7 @@ end
 
 -- Call when a mech starts a match, or enters or leaves a practice arena.
 function MechHealth.newFight(mech: Model)
+	Energy.refill(mech)
 	local entry = entries[mech]
 	if entry then
 		entry.fight += 1

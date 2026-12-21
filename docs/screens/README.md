@@ -35,3 +35,7 @@ Redesigned by Claude on 2026-12-21 with the roblox-ui-creation skill, in the sho
 ## Icons
 
 `icons/` holds the menu icons from the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e): white with a dark outline on a transparent 256 × 256 picture, so the button's own color shows behind them. Once uploaded to Roblox, their ids go in `src/client/UiImages.luau`.
+
+## Fight HUD: weapon energy
+
+Added by Claude on 2026-12-21 to the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e): two upright teal bars beside the crosshair, with the share in numbers under the right one. Robocraft shows its weapon energy at the same place. See [Weapon energy](../DESIGN.md#combat-and-damage). Not approved by Justin yet.
