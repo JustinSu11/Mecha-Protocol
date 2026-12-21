@@ -1,10 +1,10 @@
 # The new mech dock
 
-Justin said on 2026-12-21: "Mech docks need to be reworked". They didn't say what is wrong, so the weak points below are Claude's reading. On the first design they said "The catwalk needs to make sense" and to look at Evangelion, Pacific Rim and Gundam. The walkways below replace that version. **Not approved yet, and not in the game.**
+Justin said on 2026-12-21: "Mech docks need to be reworked". They didn't say what is wrong, so the weak points below are Claude's reading. On the first design they said "The catwalk needs to make sense" and to look at Evangelion, Pacific Rim and Gundam. The walkways below replace that version. Justin approved this version on 2026-12-21 for Dock 01. The other 31 docks wait until they have walked through it.
 
 ![The last version next to the new one](dock-mockup.jpg)
 
-The first picture is the version Justin turned down. The rest are Blender mock-ups at full size, with our own part models as the mech. Today's dock was drawn from [dock01.json](dock01.json).
+The first picture is the version Justin turned down. The rest are Blender mock-ups at full size, with our own part models as the mech.
 
 | Weak point today | New dock | Reference |
 | --- | --- | --- |
@@ -25,7 +25,9 @@ Each one has a job, a way up, and a height that belongs to the mech.
 | Bridge across the front, in two halves on hinges | Standing face to face with your mech | [Evangelion's cage](https://wiki.evageeks.org/Evangelion_Cage): one walkway at eye level that pulls back before launch |
 | Stairs on the left, a lift on the right | Both stop at both walkways | [MechWarrior 5's hangar](https://www.sarna.net/news/how-nostalgia-and-mechwarrior-5-could-mean-a-better-mechwarrior-6/mechwarrior-5-hanger/): the walkway at cockpit height is a place to walk, not decoration |
 
-Claude's choices, not Justin's: the bridge stands open, so the mech is in full view from the floor. It closes while a pilot is on the upper walkway, and opens for build mode and before the mech leaves. The heights fit a mech that fills its 120 studs. Shorter ones stand lower than the bridge. The people in the pictures only show the scale.
+Claude's choices, not Justin's: the bridge stands open, so the mech is in full view from the floor. It closes while a pilot is on the upper walkway, and opens as soon as someone plugs into the mech. The heights fit a mech that fills its 120 studs. Shorter ones stand lower than the bridge. The people in the pictures only show the scale.
+
+The pieces come from [dock.py](../../models/map/dock.py), [dock.luau](../../models/map/dock.luau) puts them into a dock, and [DockPlan.luau](../../src/shared/DockPlan.luau) has the numbers that the bridge and the lift share with them.
 
 ## What stays
 

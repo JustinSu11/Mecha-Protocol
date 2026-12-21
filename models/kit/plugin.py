@@ -1,4 +1,4 @@
-"""Writes a Studio plugin that carries the model jobs inside it: python models/kit/plugin.py <jobs folder> <plugin.rbxmx>
+"""Writes a Studio plugin that carries the model jobs inside it: python models/kit/plugin.py <jobs folder> <plugin.rbxmx> [batch]
 
 Use it when Studio can't read the jobs from this computer (the assistant's HTTP list is empty). Write the jobs with
 studio.py first, then put the .rbxmx into Studio's plugins folder (%LOCALAPPDATA%\\Roblox\\Plugins on Windows). It runs
@@ -8,8 +8,12 @@ models/kit/studio.luau on the jobs inside it:
   place. It prints `MESH <model>.<channel> <asset ID>` and keeps the IDs in its settings, so a run that stopped goes on.
 - In any place, it does nothing else until Workspace gets the attribute BuildKitModels = true. Then it builds the models
   from the kept IDs, as studio.luau says, and clears the attribute. It never replaces a model it didn't build.
+
+Give a batch name when parts that are in the game already get new models. The IDs are then kept under that name, so it
+uploads the new meshes instead of taking the old IDs, and it builds these parts again.
 """
 
+import json
 import os
 import sys
 
@@ -58,6 +62,7 @@ def item(cls, name, source=None, children=""):
 
 def main():
     jobs, out = sys.argv[1:3]
+    batch = sys.argv[3] if len(sys.argv) > 3 else ""
     with open(os.path.join(HERE, "studio.luau")) as f:
         body = f.read()
     swaps = {
@@ -72,10 +77,16 @@ def main():
         ),
         'local synced = ServerStorage:FindFirstChild("ModelJobs")': "local synced = script.Parent:FindFirstChild(\"Jobs\")",
     }
+    if batch:
+        with open(os.path.join(jobs, "index.json")) as f:
+            names = ", ".join(f'"{name}"' for name in json.load(f))
+        swaps["local ONLY: { string }? = nil"] = "local ONLY: { string }? = { %s }" % names
     for old, new in swaps.items():
         assert body.count(old) == 1, old
         body = body.replace(old, new)
     source = "local function main(uploadOnly: boolean): number\n%s\nreturn #failed\nend\n%s" % (body, GATE)
+    for key in ("MechaModelAssets", "MechaModelsUploaded"):
+        source = source.replace(key, key + batch)
     modules = []
     for file in sorted(os.listdir(jobs)):
         if file.endswith(".json"):
