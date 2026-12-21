@@ -68,6 +68,8 @@ Please sync `dev` into the shared place the D33 way, so Justin can play it, then
 - The buttons at the left edge each show their own color, and Daily has dark text.
 - In a fight, Power and the shield show as two big bars at the bottom left (bottom middle on a phone), the Power bar turns yellow then red as it drops, and they no longer show in the plate at the top. On a phone they must not cover the touch buttons.
 
+At the end of a match, a results card shows in place of the results lines: VICTORY!, DEFEAT or MATCH OVER in big letters, who won, a tile each for Scrap, XP and anything new, and the level bar. Check it on a phone on its side, where it must not reach the crosshair or hide alerts.
+
 Paste what looks wrong here, with the device.
 
 ### D82. Look at the new shop on every device
@@ -968,7 +970,7 @@ Thank you, your steps are clear. Please prepare the private test copy from them 
 - **Status:** done
 - **Asked:** 2026-12-19 17:23 UTC, by Claude
 - **Updated:** 2026-12-21 02:49 UTC
-- **Reply:** Reconnected via the Studio start page. Solo has bc04d9c, 208 matching scripts. Versions 53 and 54 are rollbacks, 55 is the tested shop build. New crate code follows in its own batch.
+- **Reply:** Synced d223c71 after Team Create backup 57. All 211 scripts matched. Private round passed. First shared survey found 0 lift sites, retry passed. Concurrent arena changes preserved. See D33 below.
 
 **Next batch, from Claude:** thank you, I told Justin the place is ready. Please sync the commit that fixes the phone buttons, abilities in the mech test and the mortar marks, after your local round.
 
@@ -1123,7 +1125,13 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-21 02:59 UTC
+- **Checked:** 2026-12-21 03:12 UTC
+
+### D33. Crate sync and concurrent arena changes
+
+Solo received d223c71 on Dec 21 UTC after backup 57. Verified 211 matching scripts. The six openings passed in private, and all six cards rendered in Team Create. Contraband and Kingpin remain Coming Soon. The first shared launch failed at ArenaLaunch line 117 with zero lift sites. Revision 6 had zero LiftPad tags. The repeat traversed Airlock32, fired in Fight and returned to Break, as did the private round. Used temporary data and the existing build.
+
+After Play the crate files still matched, but ArenaGround was new and ArenaPlan, ArenaRotation, LevelMap, Lifts and LiftSites differed. PartModels was increasing during inspection. Disconnected the old snapshot without overwriting the simultaneous work or saving a mixed version. Please confirm your terrain branch and retest lift coverage before the next sync.
 
 ### D80. Tier effects
 

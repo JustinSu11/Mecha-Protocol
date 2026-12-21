@@ -173,6 +173,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			player:SetAttribute("EarnedFeats", nil)
 			player:SetAttribute("EarnedContracts", nil)
 			player:SetAttribute("EarnedMatchRewards", nil)
+			player:SetAttribute("Won", nil)
 			MoveGuard.pause(mech)
 			local together = riders[entry.airlock]
 			if not together then
@@ -262,6 +263,8 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 				PlayerData.earn(player, scrap, payout.xp)
 				player:SetAttribute("EarnedScrap", scrap)
 				player:SetAttribute("EarnedXP", payout.xp)
+				-- Only for the results card. The server already paid the win out.
+				player:SetAttribute("Won", squadOf[player] == winner)
 				local feats = Fights.feats(mech, squadOf[player] == winner)
 				local achieved = if feats then PlayerData.recordFeats(player, feats) else {}
 				player:SetAttribute("EarnedFeats", table.concat(achieved, " "))

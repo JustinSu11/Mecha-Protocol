@@ -194,4 +194,35 @@ assert(select(1, HudText.power(0.2501)) == 26, "Power just above the limit round
 assert(select(1, HudText.power(1)) == 100 and select(1, HudText.power(0.5)) == 50)
 -- Lots of Power left is good news, and little is danger, like the Power line.
 assert(select(2, HudText.power(0.9)) == "Good" and select(2, HudText.power(0.3)) == "Bad")
+-- The results card: a win says so in big letters, and a loss names the winner.
+do
+	local base: HudText.State = {
+		phase = "End",
+		timeLeft = 10,
+		ready = 0,
+		needed = 0,
+		alive = 0,
+		isReady = false,
+		powerLimit = 0,
+		mates = "",
+		winner = "Kestrel",
+		practiceShield = 0,
+		earned = { scrap = 820, xp = 300, crates = { "Warlord" }, feats = {}, contracts = {}, matchRewards = {} },
+		bank = 0,
+		xp = 300,
+		news = "",
+		won = true,
+	}
+	local results = assert(HudText.results(base), "A finished match has a results card")
+	assert(results.title == "VICTORY!" and results.won and results.scrap == 820 and results.xp == 300)
+	assert(results.winner == "Kestrel wins" and string.sub(results.extras, 1, 7) == "1 crate", results.extras)
+	base.won = false
+	assert(assert(HudText.results(base)).title == "DEFEAT", "A loss isn't a victory")
+	base.winner = ""
+	assert(assert(HudText.results(base)).winner == "Nobody won")
+	base.earned = nil
+	assert(HudText.results(base) == nil, "No card for a player who wasn't in the match")
+	base.phase = "Fight"
+	assert(HudText.results(base) == nil, "No card during a fight")
+end
 print("ok: HUD text for every phase")
