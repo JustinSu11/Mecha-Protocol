@@ -119,16 +119,16 @@ def model(name, meshes, assets):
     return {"name": name, "meshes": meshes}
 
 
-def constants(file):
-    """SIZE and OPEN from a crate's script, read without Blender."""
+def constants(file, names=("SIZE", "OPEN")):
+    """Constants from a build script, read without Blender: SIZE and OPEN of a crate, or MUZZLE of a gun."""
     import ast
 
     tree = ast.parse(open(os.path.join(HERE, "parts", f"{file}.py")).read())
     found = {}
     for node in tree.body:
-        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name) and node.targets[0].id in ("SIZE", "OPEN"):
+        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name) and node.targets[0].id in names:
             found[node.targets[0].id] = ast.literal_eval(node.value)
-    return found["SIZE"], found["OPEN"]
+    return [found.get(name) for name in names]
 
 
 def write(folder, name, job):
@@ -146,7 +146,11 @@ def main():
     for file in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
         if file.endswith(".glb"):
             name = file[:-4]
-            write(jobs, name, {"part": model(name, meshes_of(os.path.join(folder, file)), assets)})
+            part = model(name, meshes_of(os.path.join(folder, file)), assets)
+            [muzzle] = constants(name, ("MUZZLE",))
+            if muzzle:
+                part["muzzle"] = to_gltf(muzzle)
+            write(jobs, name, {"part": part})
             names.append(name)
     folder = os.path.join(out, "crates")
     for crate, file in CRATES.items():
