@@ -27,15 +27,6 @@ local MOST_OFFERS = 3
 -- How fast the picked crate turns, in radians a second.
 local TURN_SPEED = 0.6
 
--- The best grade a crate can hold.
-local function bestGrade(crate: Crates.Crate): number
-	local best = 1
-	for grade in crate.odds do
-		best = math.max(best, grade)
-	end
-	return best
-end
-
 -- One line for each kind of part, the best grade first.
 local function countParts(parts: { string }): ({ string }, { [string]: number })
 	local counts: { [string]: number } = {}
@@ -236,10 +227,10 @@ function CrateScreen.start()
 			if card.button.Visible and menu.isShown() then
 				PartPreview.crate(card.view, crateId)
 			end
-			Ui.grade(card, bestGrade(crate), not hasPage(crateId))
+			Ui.grade(card, Crates.usualGrade(crate), not hasPage(crateId))
 			card.name.Text = crate.name
 			card.button.AutoButtonColor = hasPage(crateId)
-			card.detail.Text = "Best grade"
+			card.detail.Text = "Usually"
 			card.tag.Visible = have > 0
 			card.tag.Text = `x{have}`
 			card.tag.BackgroundColor3 = Ui.colors.rust
@@ -278,10 +269,10 @@ function CrateScreen.start()
 		if id then
 			local crate = Crates.list[id]
 			local have = count(id)
-			local hex = Ui.gradeColor(bestGrade(crate)):ToHex()
+			local hex = Ui.gradeColor(Crates.usualGrade(crate)):ToHex()
 			PartPreview.crate(view, id)
-			stage.BackgroundColor3 = Ui.gradeColor(bestGrade(crate))
-			stage.BackgroundTransparency = if Ui.tier(bestGrade(crate)) == 0 then 0.75 else 0.35
+			stage.BackgroundColor3 = Ui.gradeColor(Crates.usualGrade(crate))
+			stage.BackgroundTransparency = if Ui.tier(Crates.usualGrade(crate)) == 0 then 0.75 else 0.35
 			openButton.Visible = have > 0
 			openButton.Text = string.upper(`Open 1 for a {choice} part`)
 			openManyButton.Visible = have > 1

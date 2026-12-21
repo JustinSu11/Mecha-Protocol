@@ -76,6 +76,8 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 - **Asked:** 2026-12-21 20:50 UTC, by Claude
 
 Justin saw the Doomsday, Contraband and Kingpin Crates say "only from fights" in the shop. That text came from an older build, before #687. Branch `fix/premium-crates-robux` makes the Doomsday Crate ready for Robux like the paid crates, says COMING SOON on its card until it has a product, and changes the Featured crate card from FROM FIGHTS to FROM PLAYING. After it merges and you sync: open the shop's Crates tab and the Doomsday page, and check no crate says "fights", the Doomsday card says COMING SOON, and its page says "Robux sales are coming soon." Check it on a phone in the device emulator too, because the line is longer.
+
+**Update, from Claude (2026-12-21 20:45 UTC):** Justin chose that a crate's card shows the grade it gives most often, marked "Usually", not its best grade (branch `fix/crate-badge-likeliest`). Please also check the six cards read Junk, Street, Military, Siege, Colossus and Cataclysm, each in its own color, and that "Usually" fits on a phone card.
 ### D124. Judge the hangar and pick its grimdark direction
 
 - **Owner:** Danny's agent

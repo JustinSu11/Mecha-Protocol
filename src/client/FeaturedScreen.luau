@@ -257,17 +257,13 @@ function FeaturedScreen.start()
 				opens[at] = "Crates"
 				card.button.Visible = crate ~= nil
 				if crate then
-					local bestGrade = 1
-					for grade in crate.odds do
-						bestGrade = math.max(bestGrade, grade)
-					end
-					Ui.grade(card, bestGrade)
+					Ui.grade(card, Crates.usualGrade(crate))
 					card.tag.Visible = crates > 0
 					card.tag.Text = `{crates} TO OPEN`
 					card.tag.BackgroundColor3 = Ui.colors.hazard
 					card.tag.TextColor3 = Ui.colors.ink
 					card.name.Text = if crates > 0 then "Open your crates" else crate.name
-					card.detail.Text = "Best grade"
+					card.detail.Text = "Usually"
 					local canBuy = player:GetAttribute("CanBuyCrates") == true and crate.price ~= nil
 					Ui.setPrice(
 						card,
