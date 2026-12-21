@@ -21,6 +21,9 @@ export type Clan = {
 	-- os.time when it was started.
 	founded: number,
 	roles: { [string]: Role },
+	-- What each pilot scored for the clan in one week. Someone who leaves keeps their points here, because the clan
+	-- keeps them on the weekly board.
+	scores: { week: number, points: { [string]: number } }?,
 }
 
 -- The tag in capitals, or nothing if it isn't 2 to 4 letters and digits.
@@ -156,6 +159,37 @@ function Clans.handOver(clan: Clan, by: number, user: number): string?
 	local officers = countOf(clan, "Officer")
 	clan.roles[tostring(by)] = if officers < Clans.MAX_OFFICERS then "Officer" else "Member"
 	return nil
+end
+
+-- Adds a fight's score by a pilot. A new week starts from nothing. Returns a problem, or nothing if it counted.
+function Clans.addScore(clan: Clan, user: number, score: number, week: number): string?
+	if not Clans.roleOf(clan, user) then
+		return "Not in this clan"
+	end
+	local before = clan.scores
+	local scores = if before and before.week == week then before else { week = week, points = {} }
+	clan.scores = scores
+	local key = tostring(user)
+	scores.points[key] = (scores.points[key] or 0) + score
+	return nil
+end
+
+-- What one pilot scored for the clan in a week.
+function Clans.scoreOf(clan: Clan, user: number, week: number): number
+	local scores = clan.scores
+	return if scores and scores.week == week then scores.points[tostring(user)] or 0 else 0
+end
+
+-- What the whole clan scored in a week.
+function Clans.weekScore(clan: Clan, week: number): number
+	local total = 0
+	local scores = clan.scores
+	if scores and scores.week == week then
+		for _, points in scores.points do
+			total += points
+		end
+	end
+	return total
 end
 
 -- Only the leader can close the clan for good.

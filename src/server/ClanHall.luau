@@ -14,8 +14,8 @@ local Clans = require(ReplicatedStorage.Shared.Clans)
 
 local ClanHall = {}
 
--- What the clan window shows of one pilot.
-export type Pilot = { user: number, name: string, role: Clans.Role, online: boolean }
+-- What the clan window shows of one pilot. `score` is what they scored for the clan this week.
+export type Pilot = { user: number, name: string, role: Clans.Role, online: boolean, score: number }
 -- One row of the weekly clan board.
 export type BoardRow = { rank: number, id: string, name: string, tag: string, score: number, size: number }
 export type Invite = { clan: string, name: string, tag: string, from: string, expires: number }
@@ -442,19 +442,21 @@ function ClanHall.disband(player: Player): string?
 	return nil
 end
 
--- The player's clan and everyone in it, or nothing if they aren't in one.
-function ClanHall.roster(player: Player): (Clans.Clan?, { Pilot })
+-- The player's clan, everyone in it and the clan's score this week, or no clan if they aren't in one.
+function ClanHall.roster(player: Player): (Clans.Clan?, { Pilot }, number)
 	local id = clanIdOf(player)
 	local clan = if id then readClan(id) else nil
 	local pilots: { Pilot } = {}
 	if not clan then
-		return nil, pilots
+		return nil, pilots, 0
 	end
+	local week = Archive.week(os.time())
 	for user, role in clan.roles do
 		local number = tonumber(user)
 		if number then
 			local online = Players:GetPlayerByUserId(number) ~= nil
-			table.insert(pilots, { user = number, name = nameOf(number), role = role, online = online })
+			local score = Clans.scoreOf(clan, number, week)
+			table.insert(pilots, { user = number, name = nameOf(number), role = role, online = online, score = score })
 		end
 	end
 	local order: { [string]: number } = { Leader = 1, Officer = 2, Member = 3 }
@@ -464,17 +466,23 @@ function ClanHall.roster(player: Player): (Clans.Clan?, { Pilot })
 		end
 		return a.name < b.name
 	end)
-	return clan, pilots
+	return clan, pilots, Clans.weekScore(clan, week)
 end
 
--- Adds a fight's score to the player's clan on this week's clan board.
+-- Adds a fight's score to the player's clan: on its record for the roster, and on this week's clan board.
 function ClanHall.addScore(player: Player, score: number)
 	local id = clanIdOf(player)
 	if not id or player.UserId <= 0 or score <= 0 then
 		return
 	end
-	local week = Archive.week(os.time())
-	DataStoreService:GetOrderedDataStore(`ClanBoard_{week}`):IncrementAsync(id, math.floor(score))
+	local week, points = Archive.week(os.time()), math.floor(score)
+	-- The record goes first: it knows whether the pilot was removed on another server.
+	local problem = updateClan(id, function(clan)
+		return Clans.addScore(clan, player.UserId, points, week)
+	end)
+	if not problem then
+		DataStoreService:GetOrderedDataStore(`ClanBoard_{week}`):IncrementAsync(id, points)
+	end
 end
 
 -- This week's top clans. Throws when the data store can't be reached.
