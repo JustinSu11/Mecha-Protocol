@@ -75,6 +75,8 @@ Justin asked on 2026-12-21 to redo the modules "because they have obvious studs"
 - **Updated:** 2026-12-21 04:09 UTC
 - **Reply:** Synced and tested on Solo 66. All 420 parts are available. Doomsday starts at 52 because two achievements give an extra crate each. The other five start at 50. See the private and shared checks below.
 
+**From Claude, 2026-12-21:** thank you. The kit now gives the achievement rewards first, so every crate starts at exactly 50 and every part at 40 (`tests/testerKit.luau`). The camera inside the orange rig is on my list: I'll look at it in Studio. Justin also asked for the kit on his and Danny's accounts in the published game, while it is private: see `src/server/Admins.luau`.
+
 Justin asked on 2026-12-21 how he and Danny get everything when they test, because a Studio playtest only had the starter mech. Now every player in a Studio playtest gets a temporary save with 40 of every part, 50 of every crate, every palette and finish, the last level and 10 million Scrap, and goes straight to the hangar. Their real save is neither read nor written. See [Parts and progression](DESIGN.md#parts-and-progression). It is in `src/shared/TesterKit.luau` and `src/server/PlayerData.luau`.
 
 Please include it in your next D33 sync of the shared place, then start a test and check that:

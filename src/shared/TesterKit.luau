@@ -1,5 +1,6 @@
 --!strict
--- The save every tester gets in Studio, so they can try every part, crate, color and screen. It is never stored.
+-- Everything a tester needs to try every part, crate, color and screen. In Studio every player gets it in a save that is
+-- never stored. In a live server only the admins get it, topped up in their real save each time they join.
 local Achievements = require("./Achievements")
 local Crates = require("./Crates")
 local Levels = require("./Levels")
@@ -14,13 +15,20 @@ TesterKit.EACH_PART = 40
 TesterKit.EACH_CRATE = 50
 TesterKit.SCRAP = 10000000
 
--- Fills a new save with everything. `save` comes from SaveRecord.open(nil, ...).
+-- Tops a save up to everything, and never takes anything away.
 function TesterKit.fill(save: SaveRecord.Save)
+	for _, item in Achievements.list do
+		save.feats[item.feat] = math.max(save.feats[item.feat] or 0, item.goal)
+	end
+	save.xp = math.max(save.xp, Levels.xpFor(Levels.HIGHEST))
+	-- Rewards first, so the counts below are exactly the kit's and not a few more.
+	Levels.claim(save)
+	Achievements.claim(save)
 	for id in Parts.list do
-		save.owned[id] = TesterKit.EACH_PART
+		save.owned[id] = math.max(save.owned[id] or 0, TesterKit.EACH_PART)
 	end
 	for id in Crates.list do
-		save.crates[id] = TesterKit.EACH_CRATE
+		save.crates[id] = math.max(save.crates[id] or 0, TesterKit.EACH_CRATE)
 	end
 	for _, pack in Paint.packs do
 		save.extras[`Palette{pack.id}`] = 1
@@ -28,15 +36,9 @@ function TesterKit.fill(save: SaveRecord.Save)
 	for _, finish in Paint.FINISHES do
 		save.extras[`Finish{finish}`] = 1
 	end
-	for _, item in Achievements.list do
-		save.feats[item.feat] = math.max(save.feats[item.feat] or 0, item.goal)
-	end
-	save.scrap = TesterKit.SCRAP
-	save.xp = Levels.xpFor(Levels.HIGHEST)
+	save.scrap = math.max(save.scrap, TesterKit.SCRAP)
 	-- Testers go straight to the hangar. Turn the kit off to try the first fight.
 	save.firstFightDone = true
-	Levels.claim(save)
-	Achievements.claim(save)
 end
 
 return TesterKit

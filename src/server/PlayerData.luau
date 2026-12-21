@@ -20,6 +20,7 @@ local Season = require(ReplicatedStorage.Shared.Season)
 local TesterKit = require(ReplicatedStorage.Shared.TesterKit)
 local WeeklyRewards = require(ReplicatedStorage.Shared.WeeklyRewards)
 local TrackingPlan = require(ReplicatedStorage.Shared.TrackingPlan)
+local Admins = require(script.Parent.Admins)
 local CrateDrops = require(script.Parent.CrateDrops)
 local Tracking = require(script.Parent.Tracking)
 
@@ -565,6 +566,10 @@ function PlayerData.start()
 		if not save then
 			player:Kick("Your save couldn't be loaded. Nothing was lost. Please join again in a minute.")
 			return
+		end
+		if not isTester and Admins.isAdmin(player.UserId) then
+			-- Admins test the live game, so their real save gets everything too.
+			TesterKit.fill(save)
 		end
 		-- Levels added since they last played may have rewards waiting.
 		Levels.claim(save)
