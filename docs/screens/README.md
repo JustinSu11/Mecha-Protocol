@@ -49,3 +49,7 @@ Designed by Claude on 2026-12-21 with the roblox-ui-creation skill, in the shop'
 ## Fight HUD: weapon energy
 
 Added by Claude on 2026-12-21 to the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e): two upright teal bars beside the crosshair, with the share in numbers under the right one. Robocraft shows its weapon energy at the same place. See [Weapon energy](../DESIGN.md#combat-and-damage). Not approved by Justin yet.
+
+## Fight HUD: weapon switching
+
+Added by Claude on 2026-12-21 to the same Fight frames: a tile for each kind of weapon, the picked one gold and raised. Bottom middle on a PC, top right on a phone. See [Weapon switching](../DESIGN.md#combat-and-damage). Not approved by Justin yet. Pictures, with the energy bars too: [PC](hud/fight-pc.jpg), [phone](hud/fight-phone.jpg).

@@ -53,7 +53,7 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
-### D92. Judge the fill between the modules
+### D95. Judge the fill between the modules
 
 - **Owner:** Danny's agent
 - **Status:** open
@@ -65,6 +65,16 @@ Justin said on 2026-12-21 that the arena is barren. The open ground between the 
 - **Cranes:** four tall scrapyard cranes stand in fixed places as landmarks, under `SoloYard.Arena.Landmarks`, built by `models/map/landmarks.luau` from the module pieces. Each is about 490 studs to the tip of its mast, with a 460-stud jib and a wreck hanging about 150 to 200 studs up, so mechs drive under it. The rusted yellow and the shape are my choice. Please judge them.
 - **Lifts:** the pads fixed a real bug from the terrain arena. Level places bunched up on the mesas, so two squads could come up about 90 studs apart, inside each other's lift. Now the closest pair is 540 to 590 studs in four tries, and `SpawnPlan` falls back to "as far apart as possible" when the ground is too uneven for even spacing. A launch with 32 real mechs still needs your playtest.
 - **Counts:** 60 FPS on PC in a Studio playtest, 76,000 triangles and 200 draw calls in a view over the fill. Please include it in the phone load test from D86.
+
+### D92. Play weapon switching and check its tiles on every device
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 08:17 UTC, by Claude
+
+Justin chose on 2026-12-21 that only one kind of weapon fires at a time, as in Robocraft: [Weapon switching](DESIGN.md#combat-and-damage), branch `feat/weapon-switching`. The HUD tiles come from the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e); pictures in `docs/screens/hud/`.
+
+After it merges and you sync, in a practice arena with a mech that carries machine guns, cannons and flak: hold the trigger and check only machine guns fire; press 2 and check only cannons fire and the cannon tile turns gold; try the D-pad on a gamepad and a tap on a phone. Shoot off every cannon and check the mech goes back to its first kind. With the device emulator, check the tiles on a phone, a tablet, a PC and a console: nothing overlaps the power bars, the ability buttons or the kill list, and names aren't cut off. A bot with mixed guns should switch as you walk in and out of its reach.
 
 ### D91. Play weapon energy and check its bars on every device
 
