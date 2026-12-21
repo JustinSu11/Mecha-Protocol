@@ -102,6 +102,22 @@ Alerts are now small lines in the top right corner, as Justin asked. The picture
 4. A clan invite and an alert at the same time stand below each other.
 5. They wait while the shop, the builder or the match results are open.
 
+### D151. Try the interact wheel with two players in Studio
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 22:10 UTC, by Claude
+- **Updated:** 2026-12-21 22:10 UTC
+- **Reply:** none yet
+
+Branch `feat/player-menu`. The rules are in [Player statistics](DESIGN.md#player-statistics) and the pictures in [docs/screens](screens/README.md#player-statistics). None of it has been seen running. After it merges and you sync, start a local server with two players on foot in the hangar:
+
+1. Walk within 12 studs of the other pilot: "T INTERACT" stands beside them. Press T: the wheel opens around them. Walk away, or open a window: the wheel closes.
+2. Pick "Invite to squad": the prompt says so, and the other player gets the alert at the top right. Join squad: both are in one squad in the next match. Try No as well: a second invite is refused.
+3. With a clan invite open at the same time, the squad alert stands below it, and the fight alerts below both.
+4. "See stats" opens their page. "Add friend" and "Block" open Roblox's own windows. "Report" shows the card with the three steps, and its Block and Close buttons work.
+5. In the device emulator, on a phone on its side, an upright phone, a tablet and a PC: tapping the prompt opens the wheel, and no card overlaps the buttons at the edge or is cut off.
+
 ### D146. Check the Stats window in Studio
 
 - **Owner:** Danny's agent

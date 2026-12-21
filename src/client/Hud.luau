@@ -676,9 +676,12 @@ function Hud.start()
 		end
 		-- Windows, the builder and the match results need the room, so alerts wait for them.
 		local isBusy = step ~= nil or inElevator or isOpening or hasCard or HangarMenu.isOpen() or Tablet.isOpen()
-		local clanGui = playerGui:FindFirstChild("ClanAlert")
 		local mustWait = isBusy or not ProximityPromptService.Enabled or (isTight and phase == "End")
-		local invite = if clanGui then number(clanGui, "Bottom") else 0
+		local invite = 0
+		for _, name in { "ClanAlert", "SquadAlert" } do
+			local inviteGui = playerGui:FindFirstChild(name)
+			invite = math.max(invite, if inviteGui then number(inviteGui, "Bottom") else 0)
+		end
 		updateAlert(fighter ~= nil, mustWait, screen, screen.Y * 0.02 + below, invite)
 	end
 	gui.Parent = playerGui
