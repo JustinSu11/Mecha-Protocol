@@ -13,13 +13,13 @@ assert(record, "A new save opens")
 local save = record.save
 TesterKit.fill(save)
 
--- Every part, enough of it to fill a whole mech of 40 parts and to fuse 10 into one.
+-- 40 of every part, enough to fill a whole mech of 40 parts and to fuse 10 into one.
 for id in Parts.list do
-	assert((save.owned[id] or 0) >= 40, `{id} is missing from the tester kit`)
+	assert(save.owned[id] == 40, `{save.owned[id] or 0} of {id} instead of 40`)
 end
--- Every crate, more than one so opening many at once can be tried.
+-- 50 of every crate, even the ones achievements give one of (Danny's agent, D85).
 for id in Crates.list do
-	assert((save.crates[id] or 0) >= 10, `{id} crates are missing from the tester kit`)
+	assert(save.crates[id] == 50, `{save.crates[id] or 0} {id} crates instead of 50`)
 end
 -- The last account level, with its rewards given.
 assert(save.level == Levels.HIGHEST, `Level {save.level} is not the last one`)
@@ -39,3 +39,13 @@ assert(save.firstFightDone, "The first fight would start")
 local raw = { save = save }
 local status, again = SaveRecord.open(raw, "studio", 0)
 assert(status ~= "broken" and again ~= nil, "The tester save can't be read back")
+
+-- Justin asked on 2026-12-21 for the kit on his and Danny's accounts in the live game. There it lands in a real save
+-- each time they join: it tops up what they used and never takes away what they have more of.
+save.scrap = 5
+save.crates.Rustbox = 0
+save.owned.JunkCpu = 300
+TesterKit.fill(save)
+assert(save.scrap == 10000000, "Scrap wasn't topped up")
+assert(save.crates.Rustbox == 50, "Crates weren't topped up")
+assert(save.owned.JunkCpu == 300, "The kit took parts away")
