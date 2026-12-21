@@ -444,7 +444,7 @@ Pilots don't sit inside their mech. Each hangar dock has a piloting rig: the pil
 - The new clone wakes up in the hangar a few seconds after the death, so the player can spectate, practice or build right away.
 - Clones keep everything: parts, builds, Scrap, level and looks. Death never costs progress.
 - Pilots who survive a match stay the same clone.
-- Each pilot shows a clone number that goes up with every death in a match. It is only for show. Deaths in the practice arena don't count.
+- Each pilot shows their name with a clone number under it. The number never takes the name's place (Justin, 2026-12-21). It goes up with every death in a match. It is only for show. Deaths in the practice arena don't count.
 
 ### Scale
 
@@ -1581,7 +1581,7 @@ Justin agreed on 2026-12-20 to a pass with a free track for everyone and a paid 
 
 ### Titles
 
-Justin decided on 2026-12-21 that the words over a pilot's head are titles, earned as cosmetics, and that the free and premium tracks give different ones. There is no supporter tag. A clan's tag shows in brackets before the name, as BedWars does: the title on its own line above "[TAG] Clone #212".
+Justin decided on 2026-12-21 that the words over a pilot's head are titles, earned as cosmetics, and that the free and premium tracks give different ones. There is no supporter tag. A clan's tag shows in brackets before the name, as BedWars does: the title on its own line above "[TAG] Name". The clone number is a smaller line under the name.
 
 - A player owns every title they earned and wears one at a time. They pick it, or the game shows the rarest one they have.
 - "Top of the Heap" comes from the [weekly leaderboard](#leaderboard-tablet) and lasts while the player holds it.

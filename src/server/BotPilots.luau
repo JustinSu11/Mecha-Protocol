@@ -75,7 +75,7 @@ function BotPilots.seat(mech: Model, name: string, loan: Docks.Loan)
 	body.Name = name
 	humanoid.DisplayName = name
 	root.Anchored = true
-	PilotTag.show(head, random:NextInteger(1, MOST_DEATHS))
+	PilotTag.show(head, name, random:NextInteger(1, MOST_DEATHS))
 	body:PivotTo(loan.rig)
 	body.Parent = folderOf()
 	seat.pilot = body
