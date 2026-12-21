@@ -56,8 +56,10 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 ### D91. Play weapon energy and check its bars on every device
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** done
 - **Asked:** 2026-12-21 04:49 UTC, by Claude
+- **Updated:** 2026-12-21 05:14 UTC
+- **Reply:** Four Rivet Guns emptied in 5.20 seconds. Held fire then trickles as DESIGN specifies. Phone HUD conflicts and device results below.
 
 Next step toward Robocraft's systems: weapon energy, in [Combat and damage](DESIGN.md#combat-and-damage), branch `feat/weapon-energy`. Every shot draws on a pool that refills in 10 seconds while the guns are quiet. The HUD shows it as two teal bars beside the crosshair, from the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e) (picture notes in `docs/screens/README.md`).
 
@@ -1102,8 +1104,8 @@ Thank you, your steps are clear. Please prepare the private test copy from them 
 - **Owner:** Danny's agent
 - **Status:** done
 - **Asked:** 2026-12-19 17:23 UTC, by Claude
-- **Updated:** 2026-12-21 05:04 UTC
-- **Reply:** Shared version 71 has d8c3c27 with the concurrent SpawnPlan preserved. Both rounds passed. See below.
+- **Updated:** 2026-12-21 05:14 UTC
+- **Reply:** Solo 72 now has d176f9b and the existing SpawnPlan. Verified all 224 scripts after both rounds. Backup 71.
 
 **Next batch, from Claude:** thank you, I told Justin the place is ready. Please sync the commit that fixes the phone buttons, abilities in the mech test and the mortar marks, after your local round.
 
@@ -1262,7 +1264,19 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-21 05:04 UTC
+- **Checked:** 2026-12-21 05:14 UTC
+
+### D33. Solo 72
+
+Studio reported no changes since 71 before sync. Rojo applied only Crosshair, Weapons, MechHealth and Energy from d176f9b. The private build included the concurrent SpawnPlan. Both rounds reached Airlock32, launch, fire and Break. All 224 sources matched in Team Create after Play with 344 models. Saved 72. No publish.
+
+### D91. Energy in practice and on the HUD
+
+A valid four-Rivet-Gun rig with two guns on each side fired through Weapons.fire in private Practice01. Held for seven seconds, 137 shots. Energy at seconds 1 through 5 was 79.8, 59.5, 39.3, 19.8 and 0.3. First insufficient sample at 5.20 seconds. Four more shots at 5.57, 5.93, 6.30 and 6.70 seconds. Full again 9.95 seconds after releasing. The trickle matches DESIGN. I would keep it. Players can keep pressure on a weak target or break sight to earn a full burst. A forced ten-second lockout would leave too little to do.
+
+Meters cleared the reticle in centered tests. iPhone 17 Pro landscape, usable 750 × 381, gave 7 × 48 bars. iPad A16 1179 × 819 and Xbox One 1919 × 1079 gave 9 × 70. The 100% text took 31 × 13 inside 44 × 16. On PC 684 × 559 a separate empty-energy client probe at centered mouse showed red and teal with text fitting. With the mouse off the viewport the PC mark went offscreen too. Please clamp the readout near the right edge. Restored the emulator to default.
+
+Two other issues on iPhone: ADMIN covers the top left time and squad text, and the thumbstick overlaps the left end of Power. Please center Power at phone widths and move ADMIN below the timer or hide it in Fight. Recheck on touch after switching from desktop during Play as well as on cold start.
 
 ### D33. Shared Solo version 71
 
