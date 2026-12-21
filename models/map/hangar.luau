@@ -54,5 +54,11 @@ return function(swap, roots)
 			or part:FindFirstChildWhichIsA("ProximityPrompt") ~= nil
 			or part:FindFirstChildWhichIsA("Attachment") ~= nil
 			or next(part:GetAttributes()) ~= nil
+			-- Text, decals and lights sit on a face of the part, and the swap turns the part's axes.
+			or part:FindFirstChildWhichIsA("SurfaceGui") ~= nil
+			or part:FindFirstChildWhichIsA("Decal") ~= nil
+			or part:FindFirstChildWhichIsA("Light") ~= nil
+			-- The Disc piece has too few sides for a turntable: wide cylinders stay round plain parts.
+			or (part.Shape == Enum.PartType.Cylinder and math.max(part.Size.Y, part.Size.Z) > 40)
 	end)
 end
