@@ -51,7 +51,7 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
-### D156. Judge the remade scatterguns and agree on the rest
+### D172. Judge the remade scatterguns and agree on the rest
 
 - **Owner:** Danny's agent
 - **Status:** open
