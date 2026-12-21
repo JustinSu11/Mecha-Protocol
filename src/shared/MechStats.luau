@@ -40,6 +40,8 @@ export type Stats = {
 	-- How the mech steers, as in Robocraft: "car" on nothing but wheels, "tank" on wheels and tracks with at least one
 	-- track, and "strafe" on anything else, which walks any way and turns to the aim.
 	steer: Steer,
+	-- Whether it stands on nothing but legs, which crouch with the sink key, as Robocraft's mech legs do.
+	crouch: boolean,
 	climb: number,
 	hold: number,
 	heft: number,
@@ -85,7 +87,7 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 	local speed = math.huge
 	local pushX, pushY, pushZ, turn = 0, 0, 0, 0
 	local moving, hovering, steady = 0, 0, 1
-	local wheels, tracks = 0, 0
+	local wheels, tracks, legs = 0, 0, 0
 	-- What all hover pads hold together.
 	local drift = 0
 	-- How high all legs jump and how hard all movement parts hold their ground, added up.
@@ -131,6 +133,7 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 			local job = Parts.jobs[placed.id]
 			wheels += if job == "Wheel" then 1 else 0
 			tracks += if job == "Track" then 1 else 0
+			legs += if LegSkin.JOBS[job] then 1 else 0
 			canJump = canJump and not part.heavy
 			hovering += if part.hover then 1 else 0
 			drift += part.hold or 0
@@ -196,6 +199,7 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 		hoverGap = if moving > 0 and hovering == moving then MechStats.HOVER_GAP else 0,
 		feetLow = feetLow,
 		feetHigh = feetHigh,
+		crouch = moving > 0 and legs == moving,
 		steer = if moving == 0 or wheels + tracks < moving then "strafe" elseif tracks > 0 then "tank" else "car",
 	}
 	if canJump and Passives.count(build, "Spring", attached) > 0 then

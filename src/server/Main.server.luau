@@ -53,6 +53,7 @@ if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
 		require(script.Parent.Remotes.Mend).start()
 		require(script.Parent.Remotes.Skate).start(Docks.piloted)
 		require(script.Parent.Remotes.Thrust).start(Docks.piloted)
+		require(script.Parent.Remotes.Crouch).start(Docks.piloted)
 		require(script.Parent.Remotes.Ability).start(Docks.piloted)
 		require(script.Parent.Remotes.Fire).start(Docks.piloted)
 		require(script.Parent.Remotes.PickWeapon).start(Docks.piloted)

@@ -26,6 +26,11 @@ local modules: { [string]: any } = {
 		isSkating = function()
 			return skating
 		end,
+		crouchDepth = function()
+			return 0
+		end,
+		CROUCH_SHARE = 0.35,
+		CROUCH_TIME = 0.3,
 	},
 	Nearby = {
 		animate = function(run)

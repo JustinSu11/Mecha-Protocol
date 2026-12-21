@@ -198,4 +198,26 @@ end
 assert(MechDrive.hoverGap(pad) == 2, "Sinking stops 2 studs over the ground")
 assert(MechDrive.hoverGap(car) == 0, "Only hover mechs float")
 
+-- Legs crouch with the sink key, as Robocraft's mech legs do: the body drops 35% of its height in 0.3 seconds, and
+-- the mech walks at half speed. Anything that isn't all legs doesn't crouch.
+local kneeler, _kneelRoot, kneelMove, kneelStats = mechWith(0, 0)
+kneelStats.CanCrouch = true
+for _ = 1, 30 do
+	MechDrive.step(kneeler, north, FRAME, false, north, nil, false, true)
+end
+assert(math.abs(MechDrive.crouchDepth(kneeler) - HEIGHT * 0.35) < 1e-6, "It crouches 35% of its height")
+assert(math.abs(kneelMove.VectorVelocity.Z + 30) < 1e-6, "It walks at half speed while crouched")
+for _ = 1, 9 do
+	MechDrive.step(kneeler, Vector3.zero, FRAME, false, nil, nil, false, false)
+end
+assert(MechDrive.crouchDepth(kneeler) > 0, "Standing up takes a moment")
+for _ = 1, 20 do
+	MechDrive.step(kneeler, Vector3.zero, FRAME, false, nil, nil, false, false)
+end
+assert(MechDrive.crouchDepth(kneeler) == 0, "It stands up in 0.3 seconds")
+for _ = 1, 30 do
+	MechDrive.step(car, north, FRAME, false, north, nil, false, true)
+end
+assert(MechDrive.crouchDepth(car) == 0, "Wheels don't crouch")
+
 print("ok: skating, jumps, hovering on legs and pads, landing and boosting")
