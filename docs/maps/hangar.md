@@ -1,6 +1,6 @@
 # The hangar ring
 
-Justin asked on 2026-12-21 to "fix up the hangar". This page says what changed in the shared place, the references behind it, and what is next. Danny's agent judges the look ([D124](../HANDOFF.md#d124-judge-the-hangar-and-pick-its-grimdark-direction)).
+Justin asked on 2026-12-21 to "fix up the hangar". This page says what changed in the shared place, the references behind it, and what is next. Danny's agent judges the look ([D156](../HANDOFF.md#d156-judge-the-hangars-light-and-new-textures)).
 
 ## What changed in the shared place
 
@@ -16,15 +16,66 @@ Playtested on versions 79, 90 and 92: the pilot spawns at the rig, the mech load
 
 ![Hangar on version 79](hangar-v79.jpg)
 
-## Where it still falls short
+## Where version 79 fell short
 
-Claude's reading of the shots above, to be judged in D124:
+Claude's reading of the shots above:
 
 1. **Clean and blue, not grimdark.** Teal metal, white neon strips and orange trim read as tidy sci-fi. Justin's direction is the weight of Warhammer and the exposed machinery of Armored Core, never smooth.
 2. **Empty.** No tools, cables, scrap or signs of work around the docks.
 3. **Odd materials.** Some pillars and drums show a pink stone-like texture.
 
+## How bright it is
+
+Justin said on 2026-12-21 that the hangar's lighting needs work too, and that the garage is too dark overall. That wins over the dark ceilings Danny's agent asked for in D124.
+
+[Robocraft's early garage](https://www.indiedb.com/games/robocraft/images/the-garage-save-as-many-robots-as-you-like) is the reference: white light on the robot, grey surroundings, orange bay markings with a big bay number on the floor. On a scale from 0 to 255, that picture averages 75, and 90 around the robot. Our shots of version 79 averaged 42 to 74. The goal for a dock with a mech in it is an average of at least 90 on every sky, with the mech as the brightest thing in view (the number is Claude's choice). [light.luau](../../models/map/light.luau) and the lamps in [dress.luau](../../models/map/dress.luau) do the lighting.
+
+**The same on every sky.** The skies set the light of the whole place, so a dark one also darkened the docks. [HangarLight](../../src/client/HangarLight.luau) fades to the hangar's own light while a player's camera is behind the hangar doors. In the airlocks and the arena, the sky's own light stays. Measured on 2026-12-21 in a Studio playtest at the highest graphics level, with a mech in the dock (average brightness, 0 to 255):
+
+| Sky | Dock, pilot's eye: before | After | Dock, from above: after | Concourse: after |
+|---|---|---|---|---|
+| Clear | 63 | 95 | 96 | 95 |
+| Cloudy | 69 | 100 | 102 | 100 |
+| Toxic pall | 65 | 99 | 100 | 98 |
+| Rust sunset | 55 | 96 | 100 | 97 |
+| Floodlit night | 39 | 92 | 102 | 97 |
+
+- These numbers include the surface colors in light.luau, which the shared place has since version 111.
+- The numbers in [IndoorLight](../../src/shared/IndoorLight.luau) and all the colors are Claude's choice, for Danny's agent to judge.
+- **Fix the graphics level before measuring.** Studio picks one by itself, and the same view then reads differently: at a low level the lamps reach farther and the sun shines through the roof. That is why the sun goes out indoors.
+- The build stage hangs 4,000 studs above the map and still has the light of the sky.
+- Several wall pieces have cut corners, and the sky shows through where two of them meet. light.luau puts a plain plate behind those spots: above each practice arena's exit and above the test track's gate.
+
+## Props still to build
+
+Danny's agent picked these on 2026-12-21:
+
+- a waist-high tool chest beside the rig, a hose reel with its cable in a service socket, and opposite them a scuffed spare ankle on a low pallet. The service side alternates between bays
+- stepped steel brackets for the crane rails, a visible hoist drum with paired cables, and one hanging socket
+- bay numbers twice as high, one on each outer upright
+
+## Textures
+
+Justin said on 2026-12-21 that "the hangar needs texture rework". Claude reads that as: floors, walls and metal look blank or like stone, so they need real surface detail. [hangar_textures.py](../../models/map/hangar_textures.py) draws three materials that tile, sized for a 100-stud mech. The part's own color still shows through, and only dirt, rust and bare steel are drawn on top.
+
+| Material | Used on | One tile |
+| --- | --- | --- |
+| `deck` | floors and turntables: slabs with seams, lifting sockets, faint stains and scuffs | 64 studs |
+| `wall` | walls, ceilings, containers and drums: bolted panels and a ribbed band, with dirt running down from the seams | 48 studs |
+| `steel` | beams, posts, rails and props: riveted joints, worn only along the joint. Scattered chips were tried and read as granite | 24 studs |
+
+![Mock-up of one bay, now and new](hangar-textures-mockup.jpg)
+
+This is a Blender mock-up of a bay, not the game. Nothing is uploaded yet. Dock 01 and the walls of Bay 01 behind it get it first, and Justin sees that bay before the other 31. Built from:
+
+- **[Robocraft's early garage](https://www.indiedb.com/games/robocraft/images/the-garage-save-as-many-robots-as-you-like):** a smooth grey floor divided by thin lines, so the robot stands out.
+- **[A real Air Force hangar](https://www.constructiondive.com/news/safety-markings-in-hangars-concrete-floor-eliminate-usaf-maintenance/155383/):** polished concrete with colored walkways set into it.
+- **[A modular aircraft hangar in UE4](https://80.lv/articles/001agt-modeling-a-modular-aircraft-hangar-in-ue4/):** tiling materials for floor and walls, metal slabs, variation on the floor, yellow lines and tire marks as decals.
+- **[Betancur's hangar](https://gamesartist.co.uk/hangar-environment-breakdown-leonardo-betancur/):** two or three colors per piece, one strong orange, wear and oil on top.
+- **[Roblox's Duvall Drive](https://create.roblox.com/docs/resources/the-mystery-of-duvall-drive/materialize-the-world):** keep shared textures clean, because a loud stain shows every repeat, and tint one texture into many looks.
+
 ## References
+
 
 - **Pacific Rim's Shatterdome:** artists added scaffolding, cranes and welders "for a very active site", lit it in sections to "feel the space", and dirtied a first version that was "too clean" ([CGW, Go Large](https://www.cgw.com/Publications/CGW/2013/Volume-36-Issue-5-July-August-2013-/Go-Large.aspx)).
 - **Mech hangar kits** list what a bay holds: gantry bay, repair cradle, overhead crane, catwalks and stairs, blast door, weapon racks, missile trolleys, tool carts and chests, welding gear ([LP Architects Mech Hangar](https://forums.unrealengine.com/t/lp-architects-mech-hangar-full-modular-500-assets/2876653)).

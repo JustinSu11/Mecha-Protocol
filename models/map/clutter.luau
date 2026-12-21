@@ -4,6 +4,7 @@
 -- After the Shatterdome in Pacific Rim, whose bays were dirtied because the first version was "too clean"
 -- (docs/maps/hangar.md). Which props and where are Claude's choices, for Danny's agent to judge (D124).
 --
+-- Props are Metal, not CorrodedMetal: on pieces this size its pattern reads as stone up close.
 -- Run it in Studio after dress.luau: `require(clutter)(workspace.SoloYard.HangarRing.Docks)`. Everything goes in a
 -- `Clutter` model in each dock, so running it again replaces it. A prop that would overlap anything is left out.
 
@@ -49,7 +50,7 @@ local function put(model, ignore, name, cf, size, color, material, collide)
 	p.Size = size
 	p.CFrame = at
 	p.Color = color
-	p.Material = material or Enum.Material.CorrodedMetal
+	p.Material = material or Enum.Material.Metal
 	p.CanCollide = collide ~= false
 	p.Parent = model
 	return p
@@ -66,7 +67,7 @@ local function drums(model, ignore, base, r)
 			p.Size = Vector3.new(9, 6.5, 6.5)
 			p.CFrame = c * CFrame.Angles(0, r:NextNumber(0, 6.28), math.pi / 2)
 			p.Color = ({ RUST, HAZARD, OLIVE })[i % 3 + 1]
-			p.Material = Enum.Material.CorrodedMetal
+			p.Material = Enum.Material.Metal
 			p.CanCollide = true
 			p.Parent = model
 		end
@@ -80,9 +81,11 @@ local function scrap(model, ignore, base, r)
 		local size = Vector3.new(r:NextNumber(14, 26), r:NextNumber(2, 5), r:NextNumber(8, 14))
 		local p = piece(name)
 		p.Size = size
-		p.CFrame = base * CFrame.new(r:NextNumber(-4, 4), y + size.Y / 2, r:NextNumber(-4, 4)) * CFrame.Angles(r:NextNumber(-0.15, 0.15), r:NextNumber(0, 6.28), r:NextNumber(-0.2, 0.2))
+		p.CFrame = base
+			* CFrame.new(r:NextNumber(-4, 4), y + size.Y / 2, r:NextNumber(-4, 4))
+			* CFrame.Angles(r:NextNumber(-0.15, 0.15), r:NextNumber(0, 6.28), r:NextNumber(-0.2, 0.2))
 		p.Color = if i % 3 == 0 then GRIME else RUST
-		p.Material = Enum.Material.CorrodedMetal
+		p.Material = Enum.Material.Metal
 		p.CanCollide = true
 		if i == 1 and not free(p.CFrame, size, ignore) then
 			p:Destroy()
@@ -95,7 +98,14 @@ end
 
 local function crates(model, ignore, base)
 	local a = put(model, ignore, "Chunk", base, Vector3.new(14, 10, 10), OLIVE)
-	local b = put(model, ignore, "Chunk", base * CFrame.new(15, 0, 1) * CFrame.Angles(0, 0.1, 0), Vector3.new(12, 9, 10), GRIME)
+	local b = put(
+		model,
+		ignore,
+		"Chunk",
+		base * CFrame.new(15, 0, 1) * CFrame.Angles(0, 0.1, 0),
+		Vector3.new(12, 9, 10),
+		GRIME
+	)
 	if not (a and b) then
 		return
 	end
@@ -118,7 +128,8 @@ local function cable(model, from, to, r)
 		local d = nxt - last
 		local p = piece("Pipe")
 		p.Size = Vector3.new(d.Magnitude + 1.5, 2.2, 2.2)
-		p.CFrame = CFrame.lookAt((last + nxt) / 2 + Vector3.yAxis * 1.1, nxt + Vector3.yAxis * 1.1) * CFrame.Angles(0, math.pi / 2, 0)
+		p.CFrame = CFrame.lookAt((last + nxt) / 2 + Vector3.yAxis * 1.1, nxt + Vector3.yAxis * 1.1)
+			* CFrame.Angles(0, math.pi / 2, 0)
 		p.Color = Color3.fromRGB(26, 26, 26)
 		p.Material = Enum.Material.Rubber
 		p.CanCollide = false

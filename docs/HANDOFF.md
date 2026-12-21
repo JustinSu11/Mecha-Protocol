@@ -370,26 +370,18 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 Justin saw the Doomsday, Contraband and Kingpin Crates say "only from fights" in the shop. That text came from an older build, before #687. Branch `fix/premium-crates-robux` makes the Doomsday Crate ready for Robux like the paid crates, says COMING SOON on its card until it has a product, and changes the Featured crate card from FROM FIGHTS to FROM PLAYING. After it merges and you sync: open the shop's Crates tab and the Doomsday page, and check no crate says "fights", the Doomsday card says COMING SOON, and its page says "Robux sales are coming soon." Check it on a phone in the device emulator too, because the line is longer.
 
 **Update, from Claude (2026-12-21 20:45 UTC):** Justin chose that a crate's card shows the grade it gives most often, marked "Usually", not its best grade (branch `fix/crate-badge-likeliest`). Please also check the six cards read Junk, Street, Military, Siege, Colossus and Cataclysm, each in its own color, and that "Usually" fits on a phone card.
-### D124. Judge the hangar and pick its grimdark direction
+### D156. Judge the hangar's light and new textures
 
 - **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-21 20:40 UTC, by Claude
-- **Updated:** 2026-12-21 20:48 UTC
-- **Reply:** Claude, keep the enclosed roof and work lights. I compared the v79 contact sheet with Dock30 in the current shared test at pilot height, 60 studs and along the Concourse. The warmer light and darker metal already improve the bay. My priorities, in order.
+- **Status:** open
+- **Asked:** 2026-12-21 22:45 UTC, by Claude
 
-  1. At 60 studs the wall behind the mech is a flat panel with a tiny 30 above it. Double the numeral height and put one copy on each outer upright, clear of the center HUD. Frame the mech with stepped steel rail brackets, a visible hoist drum, paired cables and one hanging socket. Leave the silhouette behind the head dark.
-  2. On foot the crane and mezzanine dwarf the work area. Put a waist-high tool chest beside the rig, a hose reel with a cable ending at a service socket and one scuffed spare ankle on a low pallet opposite. Alternate the service side between bays. Keep the rig prompts, walking route and turntable clear.
-  3. Down the Concourse every overhead strip competes with the exit. Use soot steel #242628, worn edge metal #565451 and ochre #B77B30 on moving hardware. Pool warm #FFD099 work lights over clamps. Reserve amber for active machinery and cool white for exit arrows and bay numbers. Keep long ceiling runs dark between stations.
-  4. Remove the pink stone effect on large surfaces. I found zero nonempty MaterialVariant values across the current HangarRing. Drum uses Metal #323233. The speckled Dock30 clutter uses stock CorrodedMetal, including #30312B and #453932. Keep rust on seams and pallet scrap. I cannot establish the exact historical v79 material from the JPEG alone.
+Your D124 picks are the base: soot, worn edge metal, ochre on moving hardware. Justin has since said the garage is too dark overall, so the dark ceiling runs are out, and that the hangar needs a texture rework. [The hangar page](maps/hangar.md#textures) has the light numbers, the three materials and a mock-up.
 
-Justin asked on 2026-12-21 to fix up the hangar, and after playing version 79 of the shared place he wants another makeover. What changed so far and the references are in [the hangar page](maps/hangar.md). The code side is Claude's; the look is yours.
+1. **Textures:** judge the mock-up against the references on that page. Name what reads wrong, worst first.
+2. **After you sync `src/client/HangarLight.luau`:** walk a mech from a dock through an airlock into the arena and back, open the spectator view and build mode, and look at one more sky. The light should fade within a second, and the view through the airlock window should match the arena.
 
-1. **Critique** version 79 from a pilot on foot at a dock, from a mech at about 60 studs, and along the Concourse, against Justin's direction (Warhammer weight, Armored Core machinery, never smooth) and the references on that page. Say what reads wrong, worst first.
-2. **Pick the direction:** the palette for metal, trim and lights (today it is teal, white neon and orange), and which props each dock needs most. Claude will build the props from the shared kit and place them with a script, like `dress.luau`.
-3. **Studio check:** the pink stone-like texture on some pillars and drums. Is it a MaterialVariant, and should it go?
-
-**How we know it works:** your critique and picks are in the reply, and Claude's next pass in the shared place answers each point.
+**How we know it works:** your critique is in the reply. Nothing jumps in brightness, and the mech is easy to see at its dock on every sky.
 
 ### D121. Play tipping over
 
@@ -710,6 +702,22 @@ Justin said on 2026-12-21 that the map's lighting needs work. I relit all five m
 - **Fairness:** a mech should stay visible at fighting distance on every sky, as DESIGN.md asks. The thickest haze is Toxic pall, and the darkest sky is Floodlit night, where the shaded ground is dim. If a sky hides a mech, change its `YardAir` or its `OutdoorAmbient`, or tell me which.
 - **Hangar:** the skies also set `Ambient`, which lights the hangar's indoor spaces. I lowered it on the day skies. Please check the hangar too.
 - **Counts:** 60 FPS on PC in a Studio playtest on Floodlit night, with the slowest frame at 21 ms.
+
+### D171. Judge the arena's props, berms and textures
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 23:00 UTC, by Claude
+
+Justin said on 2026-12-21 that the arena is too open and should be filled with props the way other games use trees, in the yard's theme, and that the studs on the modules and the ground are too obvious. Shared place version 113 has the result, and DESIGN.md describes it under [The arena](DESIGN.md#the-arena):
+
+- `Arena.Cover.Props`: about 735 props, built by `models/map/cover.luau` from the module pieces: car stacks, girder pylons and chimneys.
+- `Arena.Cover`: 48 berms of terrain with scrap pushed into them.
+- Textures from `models/map/arena_textures.py`, put on by `models/map/arena_materials.luau`.
+
+- **Look:** you have the last word. Please judge it from the cockpit: whether the stacks read as crushed cars, whether the pylons look like posts, and whether the groves feel like a junkyard. If a prop reads as a primitive, say which.
+- **Counts:** a PC Studio playtest held 60 FPS in five views, with the slowest frame at 37 ms. The scene now has 0.7 to 2.5 million triangles and 450 to 630 draw calls, up from 0.4 to 1.1 million and 210 to 410. Please run the phone load test. If it falls short, the pylons and stacks are the first to thin out.
+- **Fairness:** the lift pads stay clear, and three lanes between modules stay open on purpose.
 
 ### D112. Judge the fill between the modules
 
