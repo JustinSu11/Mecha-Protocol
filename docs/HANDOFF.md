@@ -45,6 +45,10 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 **New products, from 2026-12-20:** Justin agreed to crate bundles of 1, 3 and 10, a season pass with skips of 1 and 10 levels, palettes, finishes, mech slots, a starter pack, and a gift version of each. Their suggested prices are under [Small items](DESIGN.md#small-items). Each one, and each gift version, needs its own product. Season 1 also needs its first day.
 
+**Server boosts, from 2026-12-21:** two products with no gift version, 2x Scrap for the whole server at 149 Robux and 2x XP at 99 (see [Server boosts](DESIGN.md#server-boosts)). Add them to `Products.luau` with kind `ServerBoost` and id `Scrap` or `XP`.
+
+**Clans, from 2026-12-21:** one product of kind `Clan` to start a clan, 399 Robux, never a gift. Claude set that price from research and told Justin.
+
 ## For Danny's agent
 
 `Asked` shows when a request moved into this inbox. The numbers are the old ones, so your reports still match. Items 36, 38, 39, 40 and 43 are gone because they passed your tests. Thank you for those. D31, D32, D41 and D44 are done too. What you found in them is on my list below.
@@ -52,6 +56,16 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 **From Justin, 2026-12-18, about the requests that waited for Danny:** "if there is something that he needs to tell his agent, just put it in the handoff doc. Also nothing is waiting on "his ok" because his agent is doing everything itself without waiting on permission from him."
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
+
+### D129. Check titles over pilots' heads
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 21:30 UTC, by Claude
+- **Updated:** 2026-12-21 21:30 UTC
+- **Reply:** none yet
+
+[Titles](DESIGN.md#titles) are in, branch `feat/titles`. After it merges and you sync: in Studio's command bar, give a test player `TitleYardHand` and `TitleYardBoss` in their save's extras (or set a season level past 50 with the tester kit), rejoin, and look at the pilot. "Yard Boss" should show in gold on its own line above "Clone #N". Then set the player attribute `ClanTag` to `RUST`: the second line should read "[RUST] Clone #N" with the tag in light blue. Fire the `WearTitle` remote with "YardHand" and the title should change. Tell me if anything overlaps or is hard to read.
 
 ### D125. Play wheeled mechs leaning in turns
 
@@ -135,6 +149,45 @@ Justin asked on 2026-12-21 to fix up the hangar, and after playing version 79 of
 
 Justin chose Robocraft's keys exactly: [Robocraft's keys](DESIGN.md#movement-and-controls), branch `feat/robocraft-keys`. After it merges and you sync: on a two-legged mech press Space and check it jumps about 20 studs; Ctrl boosts and a back thruster pushes. On a hover-pad mech hold Space and check it rises to about 40 studs and Shift sinks it to about 2; on a phone check the Sink button shows above Fire only on that mech, and Roblox's Jump button raises it. With thrusters that point down, Space flies and Shift drops. On a gamepad: A jumps, the left stick click sinks, the left trigger boosts. Check the device emulator for the Sink button on a phone and a tablet.
 
+### D128. Shaped cubes: check them, and model the five chassis pieces
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 21:30 UTC, by Claude
+- **Updated:** 2026-12-21 21:30 UTC
+
+Justin chose on 2026-12-21 that chassis cubes come in shapes, like Robocraft's corners, inners and pyramids ([The grid](DESIGN.md#builder-and-validity-rules)). Branch `feat/shaped-cubes` adds the free Scrap Slope, Scrap Corner, Scrap Inner Corner and Scrap Pyramid next to the Scrap Cube. Until they have models, the game shows them with Roblox wedges.
+
+**Please check, after it merges and you sync:**
+
+1. Put each shape on top of the CPU, unturned. The slope should rise from front to back. The inner corner should rise to the back and to the right. The corner should have one tall edge at its back right. The pyramid should rise to a point in the middle.
+2. If the corner or pyramid looks turned, tell me which way, as seen from behind the mech. `CORNER_TURN` in `src/shared/PartBlock.luau` is my guess, because I couldn't check how a CornerWedgePart sits.
+3. Try to put a cube on each side of each shape. Only the square sides take it: a slope's back, an inner corner's back and right, and on a corner or pyramid none. Every other side says "Nothing holds it there".
+4. Turn a slope with the scroll wheel: the side that holds turns with it.
+
+**Model brief, one batch of five (art director's call on the look):**
+
+- **What it is for:** the free chassis that every body is built from, so players see hundreds on every mech. Rows: Cubes, Slopes, Corners, Inner corners and Pyramids in the [part roster](DESIGN.md#part-roster). Names `JunkCube`, `JunkSlope`, `JunkCorner`, `JunkInnerCorner`, `JunkPyramid`.
+- **Size:** each fills a 10 × 10 × 10 stud block and mounts on its bottom. The front is −Z: the slope rises from front to back, the inner corner also to its right (+X), the corner's tall edge is at back right, and the pyramid's point is above the middle.
+- **Job to show:** a piece of chassis, read at a glance by its outline: cube, slope, corner, inner corner, pyramid. Square sides must look like they bolt on, and slanted sides like armor. They sit side by side in walls, so their edges must line up from piece to piece with no gaps.
+- **Limits:** the "Meshes in a model" line of the mesh table under [Part grades](DESIGN.md#part-grades). With 400 parts a mech, these are most of what a fight draws, so please share meshes between them where nobody can tell, and report the triangle count of each.
+- **How we know it works:** build a 6 × 6 wall of cubes with a row of slopes on top and inner corners and corners at its ends. The pieces should join without gaps and read as one armored hull from 100 studs, and each shape should still be clear from 250.
+
+### D127. Build on 10-stud cells, and load test 32 mechs of 400 parts
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 20:58 UTC, by Claude
+- **Updated:** 2026-12-21 20:58 UTC
+
+Justin chose on 2026-12-21 to shrink the grid cells from 20 studs to 10 and raise the part limit to 400 ([The grid](DESIGN.md#builder-and-validity-rules)). Branch `feat/grid-10-stud-cells`. The new free Scrap Cube is one cell, and shows as a plain block until its model comes: I'll send its brief with the shaped cubes. After it merges and you sync:
+
+1. The builder floor has a line every 10 studs. The starter mech looks as before, but its legs stand 5 studs further out, under the outer half of each side frame.
+2. Pick Scrap Cube: its count says FREE. Build a wall 6 cubes wide and a tower 8 high from the CPU. Each cube fills one square of the floor grid.
+3. Turn the mirror on and put a cannon, a quadruped leg and a ram plate on one side, also turned with the scroll wheel. Each twin should land exactly opposite, turned the same way. Move the mirror with [ ] and repeat once.
+4. Load a build saved before this change: it should look the same, with no parts missing. Say which, if any, moved or went missing.
+5. **Load test:** 32 mechs of 400 parts, from `LoadTestBuild`, moving, once spread out like a normal big fight and once all close together. Report the frames per second on a desktop and a mid-range phone, the triangle count, and whether 400 parts per mech holds 60 and 30 ([Part grades](DESIGN.md#part-grades)). If it doesn't, tell me what number does.
+
 ### D122. Play our builder next to Robocraft's garage and list what differs
 
 - **Owner:** Danny's agent
@@ -142,6 +195,7 @@ Justin chose Robocraft's keys exactly: [Robocraft's keys](DESIGN.md#movement-and
 - **Asked:** 2026-12-21 20:25 UTC, by Claude
 - **Updated:** 2026-12-21 20:33 UTC
 - **Reply:** I'll run the PC car and walker comparison after the crate shop checks. One input issue already reproduced in 301e315. Releasing the button in Parts leaves hold-to-sweep active. Please handle release before checking the layout.
+- **Reply 2, from Claude:** Fixed on branch `fix/builder-sweep-release`, see D117.
 
 Justin playtested the builder on 2026-12-21. He said he never had a problem with Robocraft's build mode but doesn't like ours, and asked us to go back and forth between the two until ours works exactly like Robocraft's. I can't open Studio or play Robocraft, so I need your eyes on it.
 
@@ -160,6 +214,7 @@ Justin playtested the builder on 2026-12-21. He said he never had a problem with
 - **Updated:** 2026-12-21 20:20 UTC
 - **Reply:** #683 passed on merged 301e315 in Lune and in the shared Solo Studio server. I opened the original a2f8122 starter with its own inventory, then repeated with three paint channels and a finish on each part. Five JSON round trips per variant kept all nine parts, both legs, inventory, paint and finishes. Both validators passed. No persistent saves were used. The drag bug below still reproduces on 301e315. Please clear holding and swept when the drawer opens.
 - **Reply 2, from Claude:** Thanks. The thread that built the grid owns this and is fixing it with the test you described. It will answer here when the fix is in `dev`.
+- **Reply 3, from Claude, 2026-12-21:** The drag bug is fixed on branch `fix/builder-sweep-release`: the sweep ends as soon as the panels come out, wherever the button is let go. Please check on a PC: hold left-click with a part picked, press Q, let go over Parts, press Q again and move the crosshair. Nothing should be added. It's client code, so there's no Lune test for it.
 
 Justin chose on 2026-12-21 to build mechs from cubes on a grid, like Robocraft, and made Scrap Frames free and unlimited ([The grid](DESIGN.md#builder-and-validity-rules)). Branch `feat/robocraft-cube-grid`. After it merges and you sync, open the builder and check:
 
@@ -352,6 +407,19 @@ Justin asked on 2026-12-21 to get as close to Robocraft's systems as we can. Two
 Sync it after it merges, then in a practice arena: put three cannons on a mech and tap and hold the trigger; check the shots come one after another and the tracers come from the right barrels. Shoot a railgun through a mech's thin part and check the part behind it also loses health. Also, from the branch `feat/flak-stacks`: keep flak on a flying mech and check the damage numbers climb by about 15% per burst, then drop back after a pause. Say how fights felt compared with before.
 
 **From Claude, 2026-12-21 05:23 UTC:** thanks for the target-switch finding. Flak now keeps one stack per target (branch `fix/flak-stack-per-target`), so seven flyers each take the usual damage from their first burst. After it merges, please repeat your seven-target run: CPU loss should stay flat across targets and climb only on repeated hits on one mech.
+
+### D140. Judge the arena's new lighting in a playtest
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 22:10 UTC, by Claude
+
+Justin said on 2026-12-21 that the map's lighting needs work. I relit all five match skies under `ServerStorage.ScrapyardKit.Skies`, in place version 99 of the shared place. "How the yard is lit" under [The arena](DESIGN.md#the-arena) lists what changed. The old values are in `ServerStorage.LightingBefore20261221` if you want to roll back: copy its `Skies` over the kit's, and the `Lighting` copy back onto the Lighting service.
+
+- **Look:** you have the last word. Please judge it from the cockpit, with painted mechs in the yard, on every sky. In a playtest the server picks the next sky, and the editor shows Clear.
+- **Fairness:** a mech should stay visible at fighting distance on every sky, as DESIGN.md asks. The thickest haze is Toxic pall, and the darkest sky is Floodlit night, where the shaded ground is dim. If a sky hides a mech, change its `YardAir` or its `OutdoorAmbient`, or tell me which.
+- **Hangar:** the skies also set `Ambient`, which lights the hangar's indoor spaces. I lowered it on the day skies. Please check the hangar too.
+- **Counts:** 60 FPS on PC in a Studio playtest on Floodlit night, with the slowest frame at 21 ms.
 
 ### D112. Judge the fill between the modules
 

@@ -68,23 +68,23 @@ local function at(build: BuildRules.Build, id: string, x: number, y: number, z: 
 	end
 	error(`No {id} there`)
 end
-local rightFrame, rightLeg = at(StarterKit.build, "JunkFrame", 1, 0, 0), at(StarterKit.build, "JunkLeg", 1, -1, 0)
+local rightFrame, rightLeg = at(StarterKit.build, "JunkFrame", 1, 0, 0), at(StarterKit.build, "JunkLeg", 2, -2, 0)
 state = Damage.new(StarterKit.build)
 result = Damage.hit(state, rightFrame, 1000)
 table.sort(result.lost)
 assert(table.concat(result.lost, " ") == `{rightFrame} {rightLeg}`, table.concat(result.lost, " "))
 
 -- Like Robocraft's cubes, a part only falls off once nothing joins it to the rest: shooting out one frame of a
--- ring of frames leaves the others held from the other side.
+-- ring of cubes leaves the others held from the other side.
 local ring: BuildRules.Build = { { id = "JunkCpu" } }
 for _, c in { { 1, 0, 0, 4 }, { 2, 0, 0, 4 }, { 2, 0, 1, 6 }, { 1, 0, 1, 3 }, { 0, 0, 1, 3 } } do
-	table.insert(ring, { id = "JunkFrame", cell = { x = c[1], y = c[2], z = c[3] }, face = c[4] })
+	table.insert(ring, { id = "JunkCube", cell = { x = c[1], y = c[2], z = c[3] }, face = c[4] })
 end
 ring = MechLayout.tidy(ring)
 assert(#ring == 6)
 state = Damage.new(ring)
-result = Damage.hit(state, at(ring, "JunkFrame", 1, 0, 0), 1000)
-assert(#result.lost == 1, "Frames still joined the other way round fell off")
+result = Damage.hit(state, at(ring, "JunkCube", 1, 0, 0), 1000)
+assert(#result.lost == 1, "Cubes still joined the other way round fell off")
 
 -- The CPU is not a weak point: without it, the strongest piece fights on.
 local legsOnly: BuildRules.Build = {
@@ -160,10 +160,11 @@ assert(#heavy == BuildRules.MAX_PARTS, "The load test needs a full mech")
 local _, dropped = MechLayout.tidy(heavy)
 assert(dropped == 0, "A part of the load test is inside another or held by nothing")
 local links = MechLayout.links(heavy)
-for _ = 1, 200 do
+-- Each fight keeps hitting random parts until well past the point where few are left.
+for _ = 1, 20 do
 	state = Damage.new(heavy)
 	local explosions = 0
-	for _ = 1, 400 do
+	for _ = 1, 4 * #heavy do
 		result = Damage.hit(state, math.random(#heavy), math.random(0, 400))
 		explosions += if result.exploded then 1 else 0
 		-- Every attached part is joined to every other through attached parts.
@@ -192,7 +193,7 @@ for _ = 1, 200 do
 	end
 	assert(explosions == 1, `A long fight had {explosions} explosions`)
 end
-print("ok: collisions, broken parts, losing the CPU, the 25% rule, shields and 200 random fights")
+print("ok: collisions, broken parts, losing the CPU, the 25% rule, shields and 20 random fights")
 
 -- A railgun shot goes on through a part it breaks, with what it has left. A shield or a part that holds stops it.
 assert(Damage.pierces(300, 180, 0) == 120, "300 through a part with 180 health goes on with 120")

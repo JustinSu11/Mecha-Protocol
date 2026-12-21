@@ -94,8 +94,8 @@ local function unlucky(): number
 	return 0.999
 end
 local kingpin = Crates.list.Kingpin
-assert(Parts.list[Crates.open(kingpin, "Weapon", unlucky, 28)[1]].grade == 9, "The guarantee came too early")
-assert(Parts.list[Crates.open(kingpin, "Weapon", unlucky, 29)[1]].grade == 12, "The guarantee didn't come")
+assert(Parts.list[Crates.open(kingpin, "Weapon", unlucky, 298)[1]].grade == 9, "The guarantee came too early")
+assert(Parts.list[Crates.open(kingpin, "Weapon", unlucky, 299)[1]].grade == 12, "The guarantee didn't come")
 assert(Parts.list[Crates.open(Crates.list.Contraband, "Weapon", unlucky, 99)[1]].grade == 8)
 
 -- Doomsday Crates are never sold for Scrap, and neither are the paid ones.
@@ -116,3 +116,15 @@ print("ok: every crate adds up to 100%, rolls exactly its odds and gives the cho
 for id, grade in { Rustbox = 1, Lockbox = 3, Warden = 5, Doomsday = 6, Contraband = 8, Kingpin = 9 } do
 	assert(Crates.usualGrade(Crates.list[id]) == grade, `{id} shows the wrong grade on its card`)
 end
+
+-- Rare-drop alerts show the odds from the odds screen (Justin approved alerts with odds on 2026-12-21), and a
+-- Forbidden part from a crate is announced in every server.
+assert(Crates.oddsText(Crates.list.Rustbox, 1) == `{Crates.list.Rustbox.odds[1]}%`, "Whole-number odds read wrong")
+for _, crate in Crates.list do
+	for grade, percent in crate.odds do
+		local text = Crates.oddsText(crate, grade)
+		assert(text and tonumber(string.sub(text, 1, -2)) == percent, `{crate.name} grade {grade} reads {text}`)
+	end
+end
+assert(Crates.oddsText(Crates.list.Rustbox, 12) == nil, "A grade a crate can't give has odds")
+assert(Crates.goesToEveryServer(12) and not Crates.goesToEveryServer(11), "Only Forbidden parts go to every server")

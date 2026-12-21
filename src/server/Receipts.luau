@@ -6,9 +6,11 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Products = require(ReplicatedStorage.Shared.Products)
 local Funnels = require(script.Parent.Funnels)
+local ClanHall = require(script.Parent.ClanHall)
 local Gifts = require(script.Parent.Gifts)
 local PlayerData = require(script.Parent.PlayerData)
 local RandomItemPolicy = require(script.Parent.RandomItemPolicy)
+local ServerBoosts = require(script.Parent.ServerBoosts)
 
 local Receipts = {}
 
@@ -23,6 +25,18 @@ local function process(receipt: Receipt): Enum.ProductPurchaseDecision
 		warn(`Product {receipt.ProductId} was bought, but the game doesn't know what it gives`)
 		return later
 	end
+	-- A new clan is kept in the clan records, so it works even when the buyer has left.
+	if product.kind == "Clan" then
+		local ok, stored, isNew = pcall(ClanHall.credit, receipt.PlayerId, receipt.PurchaseId)
+		if not ok or not stored then
+			return later
+		end
+		local buyer = Players:GetPlayerByUserId(receipt.PlayerId)
+		if buyer and isNew then
+			Funnels.paid(buyer, receipt.ProductId, product.kind, receipt.CurrencySpent)
+		end
+		return Enum.ProductPurchaseDecision.PurchaseGranted
+	end
 	local player = Players:GetPlayerByUserId(receipt.PlayerId)
 	if not player or not PlayerData.wait(player) then
 		return later
@@ -30,7 +44,8 @@ local function process(receipt: Receipt): Enum.ProductPurchaseDecision
 	local id, productId = receipt.PurchaseId, receipt.ProductId
 	local receiver = if product.gift then PlayerData.receiverOf(player, productId) else nil
 	-- Roblox can send a purchase again, and only the first time is tracked.
-	if not PlayerData.hasPurchase(player, id) then
+	local isNew = not PlayerData.hasPurchase(player, id)
+	if isNew then
 		Funnels.paid(player, productId, product.kind, receipt.CurrencySpent)
 		if receiver then
 			Funnels.giftSent(player, product.kind)
@@ -44,6 +59,10 @@ local function process(receipt: Receipt): Enum.ProductPurchaseDecision
 	else
 		-- A gift whose receiver isn't known stays with the buyer, so it is never lost.
 		PlayerData.addPurchase(player, id, product, not RandomItemPolicy.wait(player))
+		-- A boost is for the server the buyer is on now. Only the first time counts, so it never runs twice here.
+		if isNew and product.kind == "ServerBoost" then
+			ServerBoosts.add(player, product.id)
+		end
 	end
 	while player.Parent do
 		if PlayerData.store(player) then

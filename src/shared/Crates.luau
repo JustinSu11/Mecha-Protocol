@@ -49,13 +49,13 @@ local list: { [string]: Crate } = {
 	Contraband = {
 		name = "Contraband Crate",
 		paid = true,
-		odds = { [8] = 45, [9] = 35, [10] = 16, [11] = 3.5, [12] = 0.5 },
+		odds = { [8] = 62, [9] = 28, [10] = 8.5, [11] = 1.4, [12] = 0.1 },
 	},
 	Kingpin = {
 		name = "Kingpin Crate",
 		paid = true,
-		guarantee = 30,
-		odds = { [9] = 40, [10] = 38, [11] = 17, [12] = 5 },
+		guarantee = 300,
+		odds = { [9] = 65.75, [10] = 30, [11] = 4, [12] = 0.25 },
 	},
 }
 
@@ -94,6 +94,23 @@ end
 -- Whether a main part is rare enough to tell the whole server. Every paid crate holds a high grade, so its bar is higher.
 function Crates.deservesAlert(crate: Crate, grade: number): boolean
 	return grade >= (if crate.paid then 11 else 7)
+end
+
+-- A part this good from a crate is announced in every server, not only the one it was pulled in.
+Crates.EVERY_SERVER_FROM = 12
+
+function Crates.goesToEveryServer(grade: number): boolean
+	return grade >= Crates.EVERY_SERVER_FROM
+end
+
+-- The chance of a grade from a crate as players read it, such as "0.25%" or "12%".
+function Crates.oddsText(crate: Crate, grade: number): string?
+	local percent = crate.odds[grade]
+	if not percent then
+		return nil
+	end
+	local text = string.format("%.3f", percent):gsub("0+$", ""):gsub("%.$", "")
+	return `{text}%`
 end
 
 -- What a player can choose between before opening a crate, and which kinds of part each choice can give.

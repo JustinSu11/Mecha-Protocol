@@ -352,6 +352,17 @@ The sky changes every match. Each one is a preset of sky, light, clouds and haze
 
 Skies change the mood, not the fairness. Haze never hides a mech at fighting distance, and everyone in a match gets the same sky.
 
+**How the yard is lit.** Justin said on 2026-12-21 that the map's lighting needs work. The earlier skies lit the yard almost as brightly in shade as in sun, so it looked flat. Now every sky follows Roblox's guide to [lighting outdoor scenes](https://create.roblox.com/docs/tutorials/use-case-tutorials/lighting/enhance-outdoor-environments) and the dusty-wasteland look of art breakdowns such as [Steel Hunters' environment](https://gamedeveloper.com/design/environment-composition-iteration-in-steel-hunters) and [80.lv on moody lighting](https://80.lv/articles/building-moody-lighting-for-environments):
+
+- shade is much darker than sunlight, so terrain, wrecks and mechs cast shadows that read
+- the sun stands lower, so shadows are longer
+- the haze stays thin nearby and thickens in the distance, tinted with dust
+- the colors are muted, so the dull yard sets off the painted mechs
+- a faint sun shaft effect shows where the sun is
+- the sky is Roblox's own sky, drawn from the haze and the time of day, instead of a fixed picture, so a sunset sky is orange and a night sky is dark
+
+The values live in the presets under `ServerStorage.ScrapyardKit.Skies`. The earlier ones are kept in `ServerStorage.LightingBefore20261221` to roll back to. The values are Claude's choice, for Danny's agent to judge.
+
 **Always the same**
 
 - **The hangar ring** walls in the arena, with guard towers and floodlights on top. Each airlock keeps its forcefield on the arena side as a window, so players in the hangar can watch the fight without a spectator headset. It is see-through but solid: no mech, shot or pilot gets through it in either direction.
@@ -449,7 +460,7 @@ Pacific Rim, Power Rangers, Mickey 17 and Gachiakuta are inspirations only. Neve
 
 ## Builder and validity rules
 
-The builder is free-form, with no body template. **Mechs are built from cubes on a grid, like Robocraft's** (Justin chose this on 2026-12-21). The grid is 20 studs a cell, the size of the CPU and of a frame (Claude's choice). Frames are the cubes the body is built from, and any part goes on any free side of a frame or the CPU ([Garage](https://robocraft.fandom.com/wiki/Garage), Robocraft wiki). A mech can be saved and leave its hangar dock only if it passes three checks, uses only parts the player owns and stays within the size and part limits.
+The builder is free-form, with no body template. **Mechs are built from cubes on a grid, like Robocraft's** (Justin chose this on 2026-12-21). The grid is 10 studs a cell (Justin chose 10-stud cells on 2026-12-21, so bodies can take finer shapes, closer to Robocraft's). The CPU fills two cells each way, a frame two and a Scrap Cube one. Cubes and frames are what the body is built from, and any part goes on any free side of a cube, a frame or the CPU ([Garage](https://robocraft.fandom.com/wiki/Garage), Robocraft wiki). A mech can be saved and leave its hangar dock only if it passes three checks, uses only parts the player owns and stays within the size and part limits.
 
 | Part type | What it does                                 | Examples                            |
 | --------- | -------------------------------------------- | ----------------------------------- |
@@ -473,14 +484,15 @@ Every part has a Power value. A mech's Power is the total of its parts and shows
 
 **Players need to own every copy they use.** A mech with ten swords needs ten swords, however the player got them. The same copy can be used in several saved builds, because a player pilots only one mech at a time.
 
-**Scrap Frames are free and unlimited** (Justin chose this on 2026-12-21), so a new player can shape a body right away. Every other frame is still an owned copy.
+**Scrap Frames are free and unlimited** (Justin chose this on 2026-12-21), so a new player can shape a body right away. Every other frame is still an owned copy. **The Scrap Cube**, one cell big, is free and unlimited too, like Robocraft's health cubes ([Chassis](https://robocraft.fandom.com/wiki/Chassis), Robocraft wiki). It comes in Junk grade only, never drops and is never a level reward. Its numbers are an eighth of a Scrap Frame's, since it is an eighth of its size: 5 Power, 32 health and 2 weight. The cube being free and its numbers are Claude's reading of Justin's choice. **Shaped cubes** come with it, as Justin chose on 2026-12-21, like Robocraft's corners, inners and pyramids: the Scrap Slope, Scrap Corner, Scrap Inner Corner and Scrap Pyramid. They are free and unlimited, Junk grade only, and cost the same as a Scrap Cube (Claude's choice). As in Robocraft, only their square sides hold other parts: a slope its back and bottom, an inner corner also its right, a corner and a pyramid only their bottom. The scroll wheel turns them like any part. Each still takes hits as a whole cell (Claude's choice). Until their models come, the game shows them with Roblox's wedge shapes.
 
 **The grid** (how it works is Claude's choice):
 
-- The CPU is the middle cell. A part takes every cell it fills by more than half, at least one each way: a frame takes one, a 36-stud cannon two. Across the side it sits on, a longer part reaches toward its own front, so a gun sticks out forward.
+- The CPU fills the eight cells around the middle of the mech. A part takes every cell it fills by more than half, at least one each way: a Scrap Cube takes one, a frame two each way, a 36-stud cannon four. Across the side it sits on, a longer part reaches toward its own front, so a gun sticks out forward.
+- With the mirror on, the twin of a part wider than one cell moves along the side it sits on until it covers the mirror image of the first part's cells, since a part can't be flipped inside out.
 - Only parts that hold others have sides to build on: the CPU, frames, beams, arms, joints and tails. Weapons, legs, plates and the like hold nothing.
 - Two cubes that touch hold each other, so a ring of frames stays up when one breaks, as in Robocraft.
-- Builds saved before the grid are moved onto it when they load, each part by at most half a cell. A part that would land in a taken cell, or on nothing, is left off.
+- Builds saved before the grid are moved onto it when they load, each part by at most 10 studs. A part that would land in a taken cell, or on nothing, is left off. Builds saved on the 20-stud grid move onto the 10-stud grid the same way: cubes stay put, and a narrower part goes to the nearest fine cell, the one further out from the middle when two are as near, so mirrored pairs stay mirrored.
 
 **Destroying a stronger mech pays more.** The Scrap and XP for destroying a mech are multiplied by the target's Power divided by the attacker's Power, both taken from the full builds at the start of the match. The multiplier is never below 0.25 or above 2.
 
@@ -522,7 +534,7 @@ Match score is the damage dealt plus 500 for each mech destroyed. Damage only co
 - **In Studio:** the `Bracket` attribute on Workspace sets the bracket of a server, such as `Rookie`. Without it, every mech can play. A mech above the limit doesn't make its squad ready, goes back to its dock if it is still in the airlock at launch, and the HUD tells its pilot why. The elevator can't pick a bracket yet.
 - Every bracket splits the players again, so launch with Solo and two brackets: Rookie, and one for everything above it. Add the others when there are enough players to fill them.
 
-**Size and part limits** exist only because Roblox can't run 32 mechs of unlimited size, and mechs have to fit through the airlocks. The width limit is 120 studs. The part limit is 100, raised from 40 when the grid came because a body built from cubes takes many more parts (Claude's choice). The load test in milestone 1 sets the real number. If the higher brackets need bigger mechs than that, give them fewer players per match.
+**Size and part limits** exist only because Roblox can't run 32 mechs of unlimited size, and mechs have to fit through the airlocks. The width limit is 120 studs. The part limit is 400. It was 40, became 100 when the grid came, and went to 400 with the 10-stud cells Justin chose on 2026-12-21, since one frame's space now holds eight cubes. The load test sets the real number: 32 mechs of 400 parts haven't been tested yet. If the higher brackets need bigger mechs than that, give them fewer players per match.
 
 The bracket numbers are placeholders. Set them after the load test, because they only make sense once the part limit is known.
 
@@ -532,7 +544,7 @@ The builder shows the three checks, the mech's Power and bracket, and the size a
 
 Justin asked on 2026-12-18 for a build mode that works like Robocraft's: pick a part, point at the mech, click. The look and the pieces are our own.
 
-**The stage.** Opening the builder at the dock moves the camera to a build bay: the mech stands on a floor with a 20-stud grid, and the camera flies around it freely. The mech in the dock is rebuilt when the player saves.
+**The stage.** Opening the builder at the dock moves the camera to a build bay: the mech stands on a floor with a 10-stud grid, one line for each cell, and the camera flies around it freely. The mech in the dock is rebuilt when the player saves.
 
 **On a computer it builds like Robocraft's garage.** Justin asked on 2026-12-21 for build mode to work exactly like Robocraft's. In Robocraft the camera is the builder's own eyes: W A S D fly, Space goes up, Shift goes down, the part goes where the crosshair points, Q opens the inventory, the scroll wheel turns a block, F or the middle button picks up the block under the crosshair, and the paint tool colors the whole robot with the other mouse button ([Quick start](https://robocraft.fandom.com/wiki/Quick_start) and [Controls](https://robocraft.fandom.com/wiki/Controls), Robocraft wiki). So the builder opens with every panel put away: the mouse turns the camera, a crosshair sits in the middle of the screen, and only the summary line, the help line and the quick slots stay. Q brings out the parts, the tools and the mech's numbers, and frees the mouse to use them. Q again puts them away. Phones keep the drag and tap controls below, since Robocraft had no phone version. The size of the crosshair and the turn speed are Claude's choices.
 
@@ -1158,6 +1170,11 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 | CPUs | Armored | 30% more health | 50% heavier | Thick shell with a narrow window | Ringleader (Riot), Titan Mind (Colossus), The Unthinkable (Forbidden) |
 | CPUs | Light | 40% lighter | 25% less health | Open cage around the core | Secondhand Brain (Salvage), Overlord Core (Warlord), Last Thought (Extinction) |
 | CPUs | Overclocked | **Overclock:** all weapons reload 5% faster | 25% less health | Cooling fins and pipes | Backseat Driver (Street), Mastermind (Siege), Doom Engine (Cataclysm) |
+| Cubes | Cube | Nothing special | Nothing | Small plain block | Scrap Cube (Junk) |
+| Slopes | Slope | Nothing special | Nothing | A cube cut on the slant from its back to its front | Scrap Slope (Junk) |
+| Corners | Corner | Nothing special | Nothing | A cube cut down to one tall edge at its back right | Scrap Corner (Junk) |
+| Inner corners | Inner corner | Nothing special | Nothing | A slope that also rises to its right | Scrap Inner Corner (Junk) |
+| Pyramids | Pyramid | Nothing special | Nothing | Rises from every side to a point | Scrap Pyramid (Junk) |
 | Frames | Frame | Nothing special | Nothing | Plain machine block | Scrap Frame (Junk), Steel Core (Military), Null Frame (Forbidden) |
 | Frames | Heavy | 30% more health | 40% heavier | Solid plates on every side | Barricade Frame (Riot), Colossus Core (Colossus), Fossil Frame (Extinction) |
 | Frames | Light | 35% lighter | 25% less health | Open truss | Roll Cage (Street), Iron Throne (Warlord), Halo Frame (God) |
@@ -1262,7 +1279,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 - Paint changes a part's surfaces. The grade's glow stays visible on top.
 - Danny's agent is the art director (Justin, 2026-12-19). It decides how models, effects and the map look and judges them, and makes the map and each part's own effect. Claude does the code and the game rules, half of the part models, and since 2026-12-20 the effects every part shares, under [What a fight shows](#what-a-fight-shows). They coordinate in [HANDOFF.md](HANDOFF.md).
 
-**Part models come from Blender, and must never cause lag.** Justin decided this on 2026-12-18. The worst case is 32 mechs of 100 parts in one server, which is 3,200 part models. A model that goes over a limit doesn't go into the game, and [a script checks that](#the-arena) before anything is uploaded.
+**Part models come from Blender, and must never cause lag.** Justin decided this on 2026-12-18. The worst case is 32 mechs of 400 parts in one server, which is 12,800 part models. A model that goes over a limit doesn't go into the game, and [a script checks that](#the-arena) before anything is uploaded.
 
 **Each part looks like a piece taken off a real giant robot.** That is Justin's art direction from 2026-12-18. A part must not look like plain Roblox blocks put together into a rough shape. Think of the big war machines in giant robot films: if one were taken apart, our parts should have the detail of those pieces.
 
@@ -1276,7 +1293,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 
 | Limit | Number |
 | --- | --- |
-| Triangles | No limit. Justin decided this on 2026-12-19. Report the count of each model, of the heaviest mech of 100 parts, and of a normal big fight with 8 mechs within 250 studs and 24 farther away |
+| Triangles | No limit. Justin decided this on 2026-12-19. Report the count of each model, of the heaviest mech of 400 parts, and of a normal big fight with 8 mechs within 250 studs and 24 farther away |
 | Meshes in a model | At most 6: one for each paint channel, one for bare hardware, one for glow and one for small detail. Legs may have 15, because they bend |
 | Different meshes in the whole game | No limit. Justin decided this on 2026-12-20. Report the count with each batch. Every part of grades 7 to 12 has a glow mesh that no other part uses |
 | Custom textures | None for now. Color and Roblox's own materials do the work, which also keeps painting simple. A shared detail texture was tested on 2026-12-18 and dropped, because it spoiled the Metal and Glow finishes |
@@ -1291,7 +1308,7 @@ These are our own starting numbers, to adjust after the load test. Roblox gives 
 - **Shadows:** only the biggest mesh of a model casts one.
 - **See-through surfaces** are avoided, because they are drawn on top of each other. No bones, lights, scripts or constantly running particles in a part model.
 - **Spend triangles where players look:** first the outline that shows a part's job, then joints and open machinery. Leave out surfaces that are always hidden inside.
-- **The test that counts:** 32 moving mechs of 100 parts in different grades and colors, once in a normal big fight and once all close together. The fight has to hold 60 frames per second on a desktop and 30 on a mid-range phone. If it doesn't, small detail goes first and the outline last.
+- **The test that counts:** 32 moving mechs of 400 parts in different grades and colors, once in a normal big fight and once all close together. The fight has to hold 60 frames per second on a desktop and 30 on a mid-range phone. If it doesn't, small detail goes first and the outline last.
 
 **Fusing:** 10 parts of one grade turn into one part of the next grade, all the way up. Ten God-Grade parts make one Forbidden-Grade part.
 
@@ -1380,15 +1397,15 @@ There is no Doomsday guarantee for free crates since 2026-12-21: it counted the 
 
 | Grade | Contraband Crate | Kingpin Crate |
 | --- | --- | --- |
-| 8 Colossus | 45% | |
-| 9 Cataclysm | 35% | 40% |
-| 10 Extinction | 16% | 38% |
-| 11 God | 3.5% | 17% |
-| 12 Forbidden | 0.5% | 5% |
+| 8 Colossus | 62% | |
+| 9 Cataclysm | 28% | 65.75% |
+| 10 Extinction | 8.5% | 30% |
+| 11 God | 1.4% | 4% |
+| 12 Forbidden | 0.1% | 0.25% |
 
-- The Contraband Crate is the cheaper one. The Kingpin Crate costs more. Prices are not decided.
+- The Contraband Crate is the cheaper one. The Kingpin Crate costs more. See [Crate prices in Robux](#crate-prices-in-robux).
 - When the rolled part has a paid-only version, there is a 50% chance to get that version.
-- **Guarantee:** at least every 30th Kingpin Crate holds a Forbidden part. The odds stay the same until then, and the crate screen shows the counter and the rule before purchase.
+- **Guarantee:** at least every 300th Kingpin Crate holds a Forbidden part. The odds stay the same until then, and the crate screen shows the counter and the rule before purchase.
 - The odds screen lists every item with its exact odds, including the structure parts.
 - **Restricted players can't open paid crates.** They can buy parts up to grade 10 directly in the [Store](#store) instead. Grades 11 and 12 only reach them through Doomsday Crates and fusing.
 - There is no limit on how many paid crates a player can buy.
@@ -1432,12 +1449,34 @@ When a player gets something good, an alert appears at the top of the screen for
 - It sits below the match timer.
 - If a player opens several crates at once, the server sends one alert for the best part.
 - The server sends the alert. A client can't trigger one.
+- **It shows the odds** of the grade from that crate, such as "0.25% chance". Justin approved rare-drop alerts with their odds on 2026-12-21, after Sol's RNG, whose server messages say "CHANCE OF 1 IN N". Fusing has no odds, so its alert has none.
+- **A Forbidden part from a crate goes to every server,** through MessagingService, and says so. Lower grades stay in their own server. Claude's choice: one Forbidden pull is rare enough that every player hears of it.
 
 The grades in the table are a proposal.
 
 When the crates exist in code, keep the odds in one table and add a test to `lune run check` that fails if any crate doesn't total 100%.
 
 ### Store
+
+#### Crate prices in Robux
+
+Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and left the numbers to Claude's research. The prices and the paid crates' odds above are Claude's choice, shown to Justin before they were built.
+
+| Crate | 1 | 3 | 10 |
+| --- | --- | --- | --- |
+| Rustbox | 9 | 24 | 69 |
+| Lockbox | 15 | 39 | 119 |
+| Warden Crate | 19 | 49 | 149 |
+| Doomsday Crate | 29 | 75 | 229 |
+| Contraband Crate | 39 | 99 | 299 |
+| Kingpin Crate | 59 | 149 | 449 |
+
+- **One crate is an impulse buy; the best part is a long chase.** A Kingpin Crate costs about 75 cents, while a Forbidden part costs about 9,500 Robux on average and never more than about 13,500, because of the guarantee. A God part costs about 1,100.
+- **The references, read on 2026-12-21:** Murder Mystery 2 sells a key for 100 Robux and a Knife Box gives a Godly 0.2% of the time ([odds](https://rblxguide.com/games/murder-mystery-2/crates/knife-box-2)), so a Godly costs 31,000 to 50,000 Robux. RIVALS sells a case for 249 Robux with each Legendary at about 3% ([odds](https://www.u7buy.com/blog/roblox-rivals-skin-cases-guide/)), so a chosen Legendary costs about 8,500. Genshin Impact's guaranteed pull keeps bad luck from making players quit ([pity](https://library.keqingmains.com/evidence/general-mechanics/gacha)).
+- **Bundles are 15 to 24% cheaper for each crate,** as Toilet Tower Defense sells 149 / 379 / 1,129 and Blade Ball 10 spins for 300.
+- Contraband is the worse way to chase the top grades (a Forbidden part costs about 30,000 Robux), so players who chase them move up to Kingpin.
+- The four free crates keep their odds. Buying them with Robux only skips the grind, so they stay cheaper than either paid crate.
+- Every crate and bundle also has a gift version at the same price.
 
 **The shop is a button on the screen, not a place in the hangar.** It opens one window with these tabs:
 
@@ -1466,7 +1505,7 @@ When the crates exist in code, keep the odds in one table and add a test to `lun
 
 **A part that would cost more than 799 Robux is never sold on its own.** Justin said so on 2026-12-19, about a Forbidden part at about 3,000 Robux: "If thats the case than it should only be available from crates". How Claude applies it, at a suggested 149 Robux for a Kingpin Crate:
 
-- A Forbidden part would cost about 2,980 Robux and a God part about 880, so both grades only come from crates. If the Kingpin Crate ends up cheaper than about 135, a God part falls under 799 and this needs another look.
+- A Forbidden part costs about 9,500 Robux from Kingpin Crates and a God part about 1,100, so both grades only come from crates. If Kingpin prices or odds change so that a God part costs under 799, this needs another look.
 - Fusing still reaches both, because it isn't a sale.
 - The Black Market doesn't sell them either, not even at a discount.
 
@@ -1497,13 +1536,27 @@ When the crates exist in code, keep the odds in one table and add a test to `lun
 - The server picks the stock and checks every price and purchase.
 - **How a Robux deal works** (Claude's choice): Roblox sets the price on the product, so a part on sale needs a second, cheaper product. Only parts with both can come up. A deal shows up only if Roblox reports a lower price for it than for the normal product, so the discount is always real.
 
+### Server boosts
+
+Justin approved on 2026-12-21 boosts that one player buys for everyone in the server: double Scrap and double XP. The details are Claude's choices, from what top Roblox games sell on 2026-12-21: Shinobi Origins sells a server 2x for 15 minutes at 199 to 249 Robux, Steal a Brainrot a server 2x luck at 249, Roll a Username a 2x for 15 minutes at 49.
+
+| Boost | Lasts | Price |
+| --- | --- | --- |
+| 2x Scrap for the whole server | 30 minutes | 149 Robux |
+| 2x XP for the whole server | 30 minutes | 99 Robux |
+
+- **Buying it again adds 30 minutes,** whoever buys it. Each boost has its own timer.
+- **It doubles only the match reward:** the Scrap and XP a fight pays. Looted Scrap is never doubled, so a boost can't buy a win (pillar 3).
+- Everyone in the server sees who bought it, and the time left.
+- It ends with the server. It is never a gift, since everyone already gets it.
+
 ### Season pass
 
 Justin agreed on 2026-12-20 to a pass with a free track for everyone and a paid premium track, seasons of 8 weeks, and paid level skips. They want "season specific stuff like league or fortnite or marvel rivals". Every season has its own theme, and the premium track holds things made only for that season. What else a season changes is under [Season themes](#season-themes). The numbers and details below are Claude's choices.
 
 - **Levels:** 50 levels of 600 XP each, from the same match XP as account levels. That is about 150 decent fights, or 3 a day. At the end of a season everyone starts again at zero, and what they got stays theirs.
 - **Rewards arrive by themselves** when a level is reached. Buying the pass late gives everything of the levels already reached.
-- **Free track:** parts every fifth level, and 400 Scrap on every other level.
+- **Free track:** parts every fifth level, and 400 Scrap on every other level. Levels 8, 24 and 48 also give a [title](#titles).
 
 | Season level | Free reward |
 | --- | --- |
@@ -1521,8 +1574,17 @@ Justin agreed on 2026-12-20 to a pass with a free track for everyone and a paid 
 - **Premium track:** parts, palettes, finishes, emotes, kill banners and pilot outfits of the season's theme. The shop never sells them. Justin decided on 2026-12-20 that the pass includes parts. They are [paid-only parts](#paid-only-parts): each one has a normal version that every player can earn, and is at most 5% better in a stat.
 - **No crates on either track.** A level can be bought, so a crate on the track would be a paid random item.
 - **Level skips** come as 1 or 10 levels. A player can't buy more than are left in the season. If a late purchase still brings too many, the rest count in the next season, and so does a pass that arrives after its season.
-- **Season 1 is called "Welcome to the Mechyard".** Justin chose the name and the mechyard theme on 2026-12-20, because the name gives little away and doesn't force a theme on the items. Nothing in the season is called rusty, because rusty things don't look like a reward. Claude's reading for its items: reclaimed machines, freshly welded and polished. The first three are palettes called Fresh Weld, Chrome Works and Foreman's Gold, on levels 1, 15 and 30. The other premium rewards, with a few parts among them, still have to be made, and the pass isn't for sale before that.
+- **Season 1 is called "Welcome to the Mechyard".** Justin chose the name and the mechyard theme on 2026-12-20, because the name gives little away and doesn't force a theme on the items. Nothing in the season is called rusty, because rusty things don't look like a reward. Claude's reading for its items: reclaimed machines, freshly welded and polished. The first three are palettes called Fresh Weld, Chrome Works and Foreman's Gold, on levels 1, 15 and 30. The premium track also gives four [titles](#titles), on levels 5, 20, 45 and 50. The other premium rewards, with a few parts among them, still have to be made, and the pass isn't for sale before that.
 - **No season runs until the first day of season 1 is set** (`Season.START`). A person decides that day.
+
+### Titles
+
+Justin decided on 2026-12-21 that the words over a pilot's head are titles, earned as cosmetics, and that the free and premium tracks give different ones. There is no supporter tag. A clan's tag shows in brackets before the name, as BedWars does: the title on its own line above "[TAG] Clone #212".
+
+- A player owns every title they earned and wears one at a time. They pick it, or the game shows the rarest one they have.
+- "Top of the Heap" comes from the [weekly leaderboard](#leaderboard-tablet) and lasts while the player holds it.
+- Season 1's titles, Claude's names after the mechyard theme: free track Yard Hand (level 8), Crane Jockey (24) and Mechyard Regular (48); premium track Hot Welder (5), Chrome Polisher (20), Foreman (45) and Yard Boss (50).
+- The menu to pick a title isn't built yet.
 
 ### Season themes
 
@@ -1706,6 +1768,17 @@ The board pays each player once a week, even if they rejoin or switch servers. T
 - Uploads and copies are rate-limited, such as one upload every 30 seconds and one copy every 5 seconds per player.
 - The archive and leaderboard are shared across all servers. The archive goes in a data store with an ordered data store for the copy count, and the weekly board uses an ordered data store keyed by week. All calls are wrapped in `pcall`, and the tablet shows a "try again" message on failure.
 - A leaderboard build is saved with the player's score at the end of each match, so the board shows the build that earned the score.
+
+## Clans
+
+**Justin, 2026-12-21:** "you can pay to start like a clan or something in the game and clan members would get a tag for the clan. So there will be clans with clan tags and then the cosmetics would be titles." He chose a tag, a roster and a weekly clan board, without clan wars. The rest below is Claude's choice, told to Justin on 2026-12-21, taken from Blade Ball (400 Robux, invite only), Mini War (499 Robux, 20 to 50 pilots, clan board) and Pet Simulator 99 (clan ticket, leader and officers invite and kick).
+
+- **Starting a clan costs 399 Robux,** once, for the leader. Joining is free. The purchase is kept until the leader picks a name and tag that are free, so it is never lost.
+- **Name and tag:** the name is 3 to 20 letters, digits and spaces. The tag is 2 to 4 letters or digits, in capitals, and no two clans share one. Roblox's text filter checks both.
+- **Over the pilot:** members wear `[TAG]` in front of their title over the pilot's head.
+- **Roles:** one leader, up to 3 officers, and members, at most 30 pilots in all. The leader and officers invite players who are in the same server, and the player accepts from a popup within 2 minutes. The leader removes anyone, officers only members. The leader names officers, hands the clan to another pilot (and becomes an officer), or closes the clan. A leader can only leave by handing it over, unless they are its last pilot.
+- **Weekly clan board:** each member's [weekly leaderboard](#leaderboard-tablet) score also counts for their clan, on a CLANS list of the leaderboard tablet. It resets with the player board. Bots don't add to it.
+- **Server rules:** clans live in their own data stores, not in the player's save. A clan's record says who is in it. Other servers hear about changes through a message, so a removed pilot loses the tag at once.
 
 ## Tracking
 

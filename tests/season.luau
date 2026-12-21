@@ -56,12 +56,23 @@ Season.earn(save, 2400, FIRST + 1)
 assert(Season.level(save.season) == 5 and save.scrap == 1600 and save.owned.RiotPlate == 2)
 Season.earn(save, 1e6, FIRST + 2)
 assert(Season.level(save.season) == 50 and save.scrap == 16000 and save.owned.SiegeCannon == 1)
-assert(next(save.extras) == nil, "The premium track was free")
+-- The free track gives its own titles, and nothing from the premium track.
+assert(save.extras.TitleYardHand and save.extras.TitleCraneJockey and save.extras.TitleMechyardRegular)
+for key in save.extras do
+	assert(string.sub(key, 1, 5) == "Title", `{key} came from the premium track without a pass`)
+end
+assert(not save.extras.TitleHotWelder and not save.extras.TitleYardBoss, "The premium track was free")
 
 -- Buying the pass late gives everything of the levels already reached.
 save.season.passes = 1
 Season.claim(save)
 assert(save.extras.PaletteFreshWeld and save.extras.PaletteChromeWorks and save.extras.PaletteForemansGold)
+assert(
+	save.extras.TitleHotWelder
+		and save.extras.TitleChromePolisher
+		and save.extras.TitleForeman
+		and save.extras.TitleYardBoss
+)
 
 -- A new season starts at zero without a pass, and keeps what the player got.
 Season.earn(save, 600, FIRST + 56)

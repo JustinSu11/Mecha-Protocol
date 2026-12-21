@@ -1,0 +1,161 @@
+-- Starting and joining clans against stand-in data stores that act like Roblox's: an update runs again when another
+-- server saved first, and nothing inside it may wait for another store.
+local Clans = require("../src/shared/Clans")
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local serde = require("@lune/serde")
+
+local stores: { [string]: { [string]: any } } = {}
+local updating = false
+-- What another server saves in the middle of the next update of a store, by store name.
+local rivals: { [string]: any } = {}
+
+local function copy(value: any): any
+	return if type(value) == "table" then serde.decode("json", serde.encode("json", value)) else value
+end
+
+local function store(name: string)
+	local data = stores[name] or {}
+	stores[name] = data
+	local function noWaiting()
+		assert(not updating, "A store was used inside UpdateAsync")
+	end
+	return {
+		GetAsync = function(_, key: string)
+			noWaiting()
+			return copy(data[key])
+		end,
+		SetAsync = function(_, key: string, value: any)
+			noWaiting()
+			data[key] = copy(value)
+		end,
+		RemoveAsync = function(_, key: string)
+			noWaiting()
+			data[key] = nil
+		end,
+		UpdateAsync = function(_, key: string, change: (any) -> any)
+			noWaiting()
+			updating = true
+			local result = change(copy(data[key]))
+			if rivals[name] ~= nil then
+				data[key], rivals[name] = rivals[name], nil
+				result = change(copy(data[key]))
+			end
+			updating = false
+			if result ~= nil then
+				data[key] = copy(result)
+			end
+		end,
+	}
+end
+
+local players: { [number]: any } = {}
+local function join(user: number): any
+	local attributes: { [string]: any } = {}
+	local player = {
+		UserId = user,
+		DisplayName = `Pilot{user}`,
+		Parent = true,
+		GetAttribute = function(_, name: string)
+			return attributes[name]
+		end,
+		SetAttribute = function(_, name: string, value: any)
+			attributes[name] = value
+		end,
+	}
+	players[user] = player
+	return player
+end
+
+local signal = { Connect = function() end }
+local ids = 0
+local services = {
+	DataStoreService = {
+		GetDataStore = function(_, name: string)
+			return store(name)
+		end,
+	},
+	HttpService = {
+		GenerateGUID = function()
+			ids += 1
+			return `clan{ids}`
+		end,
+	},
+	MessagingService = { PublishAsync = function() end, SubscribeAsync = function() end },
+	Players = {
+		PlayerAdded = signal,
+		PlayerRemoving = signal,
+		GetPlayers = function()
+			return {}
+		end,
+		GetPlayerByUserId = function(_, user: number)
+			return players[user]
+		end,
+	},
+	ReplicatedStorage = { Shared = { Clans = Clans, Archive = {} } },
+	TextService = {
+		FilterStringAsync = function(_, text: string)
+			return {
+				GetNonChatStringForBroadcastAsync = function()
+					return text
+				end,
+			}
+		end,
+	},
+}
+local ClanHall = luau.load(fs.readFile("src/server/ClanHall.luau"), {
+	environment = {
+		game = {
+			GetService = function(_, name: string)
+				return (services :: any)[name]
+			end,
+		},
+		Instance = {
+			new = function()
+				return { FireClient = function() end }
+			end,
+		},
+		require = function(module: any)
+			return module
+		end,
+		task = { spawn = function() end },
+		warn = function() end,
+	},
+})()
+ClanHall.start()
+
+-- Starting a clan needs a purchase, and uses it up.
+local leader = join(1)
+assert(ClanHall.found(leader, "Scrap Kings", "SK") == "NeedsPurchase", "A clan was started for free")
+ClanHall.credit(1, "a")
+ClanHall.credit(1, "a")
+assert(leader:GetAttribute("ClanCredits") == 1, "One purchase gave two clans")
+assert(ClanHall.found(leader, "Scrap Kings", "SK") == nil, "A paid clan didn't start")
+assert(leader:GetAttribute("ClanTag") == "SK" and leader:GetAttribute("ClanCredits") == 0, "The leader has no tag")
+
+-- No two clans share a tag, even when both ask at the same moment. The purchase stays for another try.
+local second = join(2)
+ClanHall.credit(2, "b")
+rivals.ClanTags = "someone else"
+assert(ClanHall.found(second, "Grim Reapers", "GRIM") == "That tag is taken", "Two clans got the same tag")
+assert(stores.ClanTags.GRIM == "someone else", "The other clan lost its tag")
+assert(ClanHall.found(second, "Bolt Brigade", "BOLT") == nil, "The purchase was lost with the taken tag")
+
+-- A pilot who was removed while away still has a record that points at the clan. They can start their own.
+local removed = join(3)
+stores.ClanPilots.user_3 = { clan = "clan1", credits = { "c" }, spent = {} }
+assert(ClanHall.found(removed, "Rust Hounds", "RUST") == nil, "A removed pilot couldn't start a clan")
+
+-- A pilot whose clan couldn't be loaded shows none, but is still in it and can't join another.
+leader:SetAttribute("ClanId", nil)
+assert(ClanHall.invite(second, leader) == nil, "The invite didn't go out")
+local id = second:GetAttribute("ClanId")
+assert(ClanHall.answer(leader, id, true) == "Leave your clan first", "A pilot got into two clans")
+assert(stores.Clans[id].roles["1"] == nil, "The second clan lists a pilot of another clan")
+
+-- Someone without a clan joins by invite.
+local member = join(4)
+assert(ClanHall.invite(second, member) == nil and ClanHall.answer(member, id, true) == nil, "Joining failed")
+assert(member:GetAttribute("ClanTag") == "BOLT", "The new member has no tag")
+
+print("clanHall: ok")

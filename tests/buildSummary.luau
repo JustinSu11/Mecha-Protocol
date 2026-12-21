@@ -23,14 +23,14 @@ assert(starter.power == 100 + 40 * 3 + 40 * 2 + 80 * 2 + 100 and starter.bracket
 assert(starter.health == 300 + 250 * 3 + 400 * 2 + 350 * 2 + 200)
 assert(starter.weight == 20 + 15 * 3 + 20 * 2 + 25 * 2 + 25 and starter.carry == 240 and starter.speed == 60)
 assert(math.abs(starter.firepower - 120 / 2.5) < 1e-9 and starter.shield == 0)
--- Three cells wide, from the leg tips 60 below the CPU's middle to the top frame 30 above it, and from the front plate
--- to the back of the cannon, which reaches two cells back from its own.
-assert(starter.size[1] == 60 and starter.size[2] == 90 and starter.size[3] == 42, table.concat(starter.size, " x "))
+-- From the outer side of one leg to the other, from the leg tips 60 below the CPU's middle to the top of the cannon 31
+-- above it, and from the front plate to the back of the cannon.
+assert(starter.size[1] == 62 and starter.size[2] == 91 and starter.size[3] == 42, table.concat(starter.size, " x "))
 for _, item in starter.checks do
 	assert(item.ok, `{item.name} should pass on the starter mech`)
 end
 assert(check(starter, "Movement").text == "Reaches the ground" and check(starter, "Weapon").text == "1 weapon")
-assert(check(starter, "Parts").text == "9 of 100" and check(starter, "Size").text == "60 x 90 x 42 studs")
+assert(check(starter, "Parts").text == "9 of 400" and check(starter, "Size").text == "62 x 91 x 42 studs")
 
 -- Without legs it can't leave the dock, and the check says what to add.
 local function without(id: string): BuildRules.Build
@@ -49,14 +49,14 @@ assert(legless.speed == 0)
 
 -- A leg on top of a tower of frames doesn't touch the ground: the bottom frame is lower than the leg.
 local sideways: BuildRules.Build = { { id = "JunkCpu" } }
-sideways = BuildEdit.add(sideways, "JunkFrame", { cell = { x = 0, y = -1, z = 0 }, face = 2 })
+sideways = BuildEdit.add(sideways, "JunkFrame", { cell = { x = -1, y = -2, z = 0 }, face = 2 })
 sideways = BuildEdit.add(sideways, "JunkLeg", { cell = { x = 1, y = 0, z = 0 }, face = 4 })
-sideways = BuildEdit.add(sideways, "JunkCannon", { cell = { x = -1, y = 0, z = 0 }, face = 3 })
+sideways = BuildEdit.add(sideways, "JunkCannon", { cell = { x = -2, y = 0, z = 0 }, face = 3 })
 local floating = BuildSummary.of(sideways, { JunkCpu = 1, JunkLeg = 1, JunkCannon = 1 })
 assert(not floating.ready and check(floating, "Movement").text == "No movement part reaches the ground")
 
 -- Parts the player doesn't own, a missing weapon and a shield.
-local unarmed = BuildEdit.add(without("JunkCannon"), "JunkShield", { cell = { x = 0, y = 2, z = 0 }, face = 1 })
+local unarmed = BuildEdit.add(without("JunkCannon"), "JunkShield", { cell = { x = 0, y = 3, z = 0 }, face = 1 })
 local borrowed = BuildSummary.of(unarmed, StarterKit.owned)
 assert(not borrowed.ready and borrowed.shield == 300 and borrowed.firepower == 0)
 assert(check(borrowed, "Weapon").text == "Add a weapon" and check(borrowed, "Owned").text == "1 part you don't own")
@@ -74,7 +74,8 @@ assert(math.abs(BuildSummary.of(heavy, {}).firepower - expected / 0.95) < 1e-9, 
 -- Too tall: the size check fails and names the limit.
 local tower: BuildRules.Build = { { id = "JunkCpu" } }
 for height = 1, 6 do
-	table.insert(tower, { id = "JunkFrame", cell = { x = 0, y = height, z = 0 }, face = 1 })
+	-- Each frame is two cells tall and sits right over the CPU.
+	table.insert(tower, { id = "JunkFrame", cell = { x = -1, y = 2 * height - 1, z = 0 }, face = 1 })
 end
 local tall = BuildSummary.of(tower, { JunkCpu = 1 })
 assert(not check(tall, "Size").ok and check(tall, "Size").text == "20 x 140 x 20 studs, the limit is 120")

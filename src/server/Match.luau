@@ -10,6 +10,7 @@ local ArenaLaunch = require(script.Parent.ArenaLaunch)
 local ArenaRotation = require(script.Parent.ArenaRotation)
 local BotPlan = require(script.Parent.BotPlan)
 local BotSquads = require(script.Parent.BotSquads)
+local ClanHall = require(script.Parent.ClanHall)
 local Docks = require(script.Parent.Docks)
 local Fights = require(script.Parent.Fights)
 local Funnels = require(script.Parent.Funnels)
@@ -19,6 +20,7 @@ local MoveGuard = require(script.Parent.MoveGuard)
 local PlayerData = require(script.Parent.PlayerData)
 local ReadyCheck = require(script.Parent.ReadyCheck)
 local Scavenging = require(script.Parent.Scavenging)
+local ServerBoosts = require(script.Parent.ServerBoosts)
 local Showcase = require(script.Parent.Showcase)
 local Squads = require(script.Parent.Squads)
 local Standings = require(script.Parent.Standings)
@@ -278,7 +280,8 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 	local function payEveryone(winner: number?)
 		for player, mech in fighters do
 			if player.Parent then
-				local payout = Fights.payout(mech, squadOf[player] == winner)
+				-- Server boosts double the normal pay, never the Scrap still held from the arena.
+				local payout = ServerBoosts.apply(Fights.payout(mech, squadOf[player] == winner))
 				local scrap = payout.scrap + Scavenging.held(mech)
 				PlayerData.earn(player, scrap, payout.xp)
 				player:SetAttribute("EarnedScrap", scrap)
@@ -301,6 +304,10 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 						local ok, problem = pcall(Showcase.record, player, score, build)
 						if not ok then
 							warn(`The leaderboard missed {player.UserId}'s score: {problem}`)
+						end
+						ok, problem = pcall(ClanHall.addScore, player, score)
+						if not ok then
+							warn(`The clan board missed {player.UserId}'s score: {problem}`)
 						end
 					end)
 				end

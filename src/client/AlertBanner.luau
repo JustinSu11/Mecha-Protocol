@@ -39,15 +39,24 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2) -> ()
 		if not event or not event:IsA("RemoteEvent") then
 			return
 		end
-		event.OnClientEvent:Connect(function(name: string, partId: string, crateId: string?)
+		event.OnClientEvent:Connect(function(name: string, partId: string, crateId: string?, everywhere: boolean?)
 			local part = Parts.list[partId]
+			local crate = if crateId then Crates.list[crateId] else nil
+			if not part or (crateId and not crate) then
+				return
+			end
 			local what = `{part.name} ({Grades.names[part.grade]}-Grade)`
-			table.insert(waiting, {
-				text = if crateId
-					then `{name} pulled {what} from a {Crates.list[crateId].name}!`
-					else `{name} fused 10 parts into {what}!`,
-				grade = part.grade,
-			})
+			local text = `{name} fused 10 parts into {what}!`
+			if crate then
+				-- The odds are the ones on the crate's odds screen, so everyone sees how rare it was.
+				local odds = Crates.oddsText(crate, part.grade)
+				local how = if odds then `{odds} chance` else ""
+				if everywhere then
+					how = if odds then `{how} · every server sees this` else "Every server sees this"
+				end
+				text = `{name} pulled {what} from a {crate.name}!` .. (if how ~= "" then `\n{how}` else "")
+			end
+			table.insert(waiting, { text = text, grade = part.grade })
 		end)
 	end)
 
