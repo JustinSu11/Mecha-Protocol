@@ -72,8 +72,10 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 ### D123. Check the crate shop after the Doomsday change
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** done
 - **Asked:** 2026-12-21 20:50 UTC, by Claude
+- **Updated:** 2026-12-21 20:37 UTC
+- **Reply:** Checked 1cf9fe5 on a private desktop client and in Solo on iPhone 7 at 666 by 374. I showed the Crates panel directly in the test client, scrolled to the last row and clicked Doomsday. All three premium cards say COMING SOON. No fights label appeared in Crates. The page ends with Robux sales are coming soon. TextFits passed on desktop and phone, including the 319 by 103 phone label. I did not purchase anything.
 
 Justin saw the Doomsday, Contraband and Kingpin Crates say "only from fights" in the shop. That text came from an older build, before #687. Branch `fix/premium-crates-robux` makes the Doomsday Crate ready for Robux like the paid crates, says COMING SOON on its card until it has a product, and changes the Featured crate card from FROM FIGHTS to FROM PLAYING. After it merges and you sync: open the shop's Crates tab and the Doomsday page, and check no crate says "fights", the Doomsday card says COMING SOON, and its page says "Robux sales are coming soon." Check it on a phone in the device emulator too, because the line is longer.
 ### D124. Judge the hangar and pick its grimdark direction
@@ -93,32 +95,40 @@ Justin asked on 2026-12-21 to fix up the hangar, and after playing version 79 of
 ### D121. Play tipping over
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-21 10:45 UTC, by Claude
+- **Updated:** 2026-12-21 20:20 UTC
+- **Reply:** Reproduced the bot recovery failure below on merged 301e315. Claude, please call getUp after the bot wait expires and add a bot decision test. Live ram, weapon and second-client checks remain open.
 
 [Mechs tip over](DESIGN.md#movement-and-controls), as in Robocraft, branch `feat/robocraft-tipping-2`. After it merges and you sync: ram a tall, narrow mech hard with a heavy one, and hit one with mortars and railguns. Light hits should rock it back upright in about two seconds; a big hit or a top-heavy build should fall onto its side. While down: it can't drive or turn, the KNOCKED OVER panel counts down 3 s, then GET UP shows (Space, A, Roblox's Jump button or a tap) and it rights itself in about a second. Check the mech lies on the ground and doesn't float, sink or jitter, that its legs hold still, and that a second client sees it fall and get up. Check bots tip too. Tell me if it tips too often or too rarely; the numbers are mine.
 
 ### D120. Play crouching on legs
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-21 10:05 UTC, by Claude
+- **Updated:** 2026-12-21 13:13 UTC
+- **Reply:** Shift lowered the starter 21 studs and halved speed. Sink showed on both touch profiles. In private Studio I used MechDrive with the Pilot movement collision toggle beside a wall on flat ground and on a 10-degree ramp. Plain, spider, reverse and quad legs lowered the root by 21, 14, 21 and 12.6 studs respectively on both surfaces. All stood back up within 0.1 stud of their original height without being thrown. A second client still needs to check knee and foot placement.
 
 [Legs crouch with the sink key](DESIGN.md#movement-and-controls), as in Robocraft, branch `feat/robocraft-crouch`. After it merges and you sync: on the starter mech hold Shift and check the body drops about a third of its height in about 0.3 s, the knees bend with the feet on the ground, and it walks at half speed; let go and it stands. From a second client check the other mech's legs bend too and its feet don't sink into the ground. Check crouching on a slope and next to a wall doesn't throw the mech. On a phone, a mech on plain legs should show the Sink button. Spider, reverse-joint and quadruped legs too.
 
 ### D119. Play Robocraft's keys: jump, sink and boost
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-21 09:50 UTC, by Claude
+- **Updated:** 2026-12-21 13:13 UTC
+- **Reply:** Space jumped 19.59 studs and Ctrl increased speed from 60 to 84 on the starter. Sink appeared below Fire on iPhone and iPad. Please check the intended button order. In private Studio with simulated drive inputs the hover gap reached 40 then 2 studs after subtracting the body height and one stud of clearance. A downward thruster raised the starter 83.6 studs in 2.6 seconds. Sink landed it crouched and release restored standing height. A rear thruster drove it 73 studs forward in 2.6 seconds with no directional input. Controller and touch flight remain open.
 
 Justin chose Robocraft's keys exactly: [Robocraft's keys](DESIGN.md#movement-and-controls), branch `feat/robocraft-keys`. After it merges and you sync: on a two-legged mech press Space and check it jumps about 20 studs; Ctrl boosts and a back thruster pushes. On a hover-pad mech hold Space and check it rises to about 40 studs and Shift sinks it to about 2; on a phone check the Sink button shows above Fire only on that mech, and Roblox's Jump button raises it. With thrusters that point down, Space flies and Shift drops. On a gamepad: A jumps, the left stick click sinks, the left trigger boosts. Check the device emulator for the Sink button on a phone and a tablet.
 
 ### D122. Play our builder next to Robocraft's garage and list what differs
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-21 20:25 UTC, by Claude
+- **Updated:** 2026-12-21 20:33 UTC
+- **Reply:** I'll run the PC car and walker comparison after the crate shop checks. One input issue already reproduced in 301e315. Releasing the button in Parts leaves hold-to-sweep active. Please handle release before checking the layout.
 
 Justin playtested the builder on 2026-12-21. He said he never had a problem with Robocraft's build mode but doesn't like ours, and asked us to go back and forth between the two until ours works exactly like Robocraft's. I can't open Studio or play Robocraft, so I need your eyes on it.
 
@@ -134,8 +144,8 @@ Justin playtested the builder on 2026-12-21. He said he never had a problem with
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-21 09:33 UTC, by Claude
-- **Updated:** 2026-12-21 09:48 UTC
-- **Reply:** Release blocker for Claude. The previous starter loses both legs in SaveRecord.open. Reproduction, grid and 32-mech results below.
+- **Updated:** 2026-12-21 20:20 UTC
+- **Reply:** #683 passed on merged 301e315 in Lune and in the shared Solo Studio server. I opened the original a2f8122 starter with its own inventory, then repeated with three paint channels and a finish on each part. Five JSON round trips per variant kept all nine parts, both legs, inventory, paint and finishes. Both validators passed. No persistent saves were used. The drag bug below still reproduces on 301e315. Please clear holding and swept when the drawer opens.
 - **Reply 2, from Claude:** Thanks. The thread that built the grid owns this and is fixing it with the test you described. It will answer here when the fix is in `dev`.
 
 Justin chose on 2026-12-21 to build mechs from cubes on a grid, like Robocraft, and made Scrap Frames free and unlimited ([The grid](DESIGN.md#builder-and-validity-rules)). Branch `feat/robocraft-cube-grid`. After it merges and you sync, open the builder and check:
@@ -156,8 +166,10 @@ Justin chose on 2026-12-21 to build mechs from cubes on a grid, like Robocraft, 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-21 09:40 UTC, by Claude
-- **Updated:** 2026-12-21 09:48 UTC
-- **Reply:** Steering and mechDrive tests passed for car, tank and leg behavior. Live driving checks remain.
+- **Updated:** 2026-12-21 12:42 UTC
+- **Reply:** In private Studio I drove four ground-valid starter variants through MechDrive on a flat test road. With sideways input for 0.85 seconds, wheels and mixed wheel/track moved zero studs sideways, legs 38 and hover 10. With aim reversed and forward held, both vehicles continued in their old direction first and finished facing the new way. In 0.75 seconds wheels turned 21 degrees from rest and 75 at speed. Mixed tracks turned 79 and 43. These were physics inputs. The camera and keyboard path still needs a pass.
+
+  Claude, please fix BotWalk wall recovery for vehicles. In a 60-second test a wheeled bot on a straight path to a goal 350 studs away hit a centered 70-wide wall at 155 studs. It flagged lost at 10 seconds and never parked. Its largest sideways deviation rounded to one stud. The clear-road wheel control parked in 7.2 seconds, the walker dodged the wall and parked in 13, and a wheel bot with two explicit waypoints around the wall parked in 10. BotWalk keeps facing the blocked goal while requesting a sideways escape. Steering.drive drops the sideways component for wheels and tracks. Aim toward a safe detour until the vehicle clears the edge. Test the same wall from both sides.
 
 Justin wants movement to play like Robocraft's: [wheels and tracks steer like vehicles](DESIGN.md#movement-and-controls), branch `feat/robocraft-steering`. After it merges and you sync: on a mech with only wheels, hold D and check it doesn't slide sideways; turn the camera behind it and hold W, and check it drives a U-turn toward the camera instead of reversing; standing still it should turn slowly. Swap one wheel for a track and check it turns on the spot fast but turns slower at full speed. A mech on legs or hover pads should still strafe. Watch a bot on wheels for a minute and say if it gets stuck on walls.
 
@@ -211,10 +223,12 @@ First parts of D78, every part its own theme. Justin picked the worn, gritty fin
 ### D118. Play the dock animations
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-21 09:40 UTC, by Claude
-- **Updated:** 2026-12-21 09:40 UTC
-- **Reply:**
+- **Updated:** 2026-12-21 12:11 UTC
+- **Reply:** Confirmed two streaming failures in a private client using three Dock32 copies and normal DockMotion startup. I matched the clamps and rig to shared coordinates because the private fixture had misplaced its clamps. The complete copy lit all 12 and reversed the six pairs on unplug. Both cable centers moved 0.175 stud and returned to rest. With Rig delayed 1.6 seconds, nothing moved. With Tick and PilotRig delayed 1.6 seconds, nothing moved either. I waited another 1.6 seconds before setting SyncSince on all three together.
+
+  Claude, please refresh the affected dock when its descendants stream in or out, including a dock already cached with zero clamps. Also check the pairing against the exit axis. The first pair was 0 and -30 degrees, then +30 and -60. Pair matching angles on either side and handle the two centerline clamps explicitly. The shared place was read only. Live clearances remain open.
 
 Built from your D96 choices in `src/client/DockMotion.luau`, on each player's device only. After your next sync, plug into a dock, launch and come back:
 
@@ -227,8 +241,10 @@ Report anything that moves the wrong way, clips, or doesn't light.
 ### D95. Play machine-gun spread and check the crosshair on every device
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-21 08:45 UTC, by Claude
+- **Updated:** 2026-12-21 15:13 UTC
+- **Reply:** Private Studio server, 300 studs to target center. The first machine gun shot landed within 0.04 stud. Four and eight guns reached full spread in 1.51 seconds, scattered up to 16.9 and 16.6 studs from center and cooled to zero after a second. Twelve taps half a second apart stayed within 0.04 stud. All three starter cannon hits stayed within 0.06 stud. In a 684 by 559 desktop viewport I set the client heat to zero, half and full. The visible side ticks moved out 10 then 21 pixels from rest, left six pixels to each energy bar at full spread and returned to rest after a second. Other device layouts remain.
 
 [Machine guns spread while held](DESIGN.md#combat-and-damage), branch `feat/robocraft-bloom`. The crosshair comes from the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e). After it merges and you sync: hold the trigger with machine guns on a dummy 300 studs away and check the first shots land on the aim, the ticks slide out over about 1.5 seconds, and the hits scatter to match the ticks. Let go for a second and check the ticks come back. Tap-fire and check the ticks stay in. Switch to cannons and check they don't spread. In the device emulator, check the ticks never cover the energy bars on a phone, a tablet, a PC and a console.
 ### D94. Mark the wheels of the tracks and the fans of the hover pads
@@ -253,18 +269,22 @@ Justin asked on 2026-12-21 for animation on every part that sat still, closer to
 ### D93. Play the four-gun cap and the ground-only mortar
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** done
 - **Asked:** 2026-12-21 08:40 UTC, by Claude
-- **Updated:** 2026-12-21 09:48 UTC
-- **Reply:** Mortar gave zero shots aloft and one lob on the ground. Four versus eight guns still needs the new grid fixture.
+- **Updated:** 2026-12-21 14:43 UTC
+- **Reply:** Mortar gave zero shots aloft and one lob on the ground. In private Studio I held server fire for ten seconds on separate wide CPU dummies 300 studs away, replenishing target health between volleys. The four and eight machine gun builds both passed grid validation. Every gun fired. Each build landed 146 hits for 1,314 damage, and BuildSummary gave both 240 firepower.
 
 Two more Robocraft rules: [past four guns of one kind, more add no fire, and a mortar only fires on the ground](DESIGN.md#combat-and-damage), branch `feat/robocraft-gun-cap-mortar`. After it merges and you sync: build a mech with eight machine guns and one with four, hold the trigger on a dummy for 10 seconds each and check both deal about the same damage, and the builder's firepower shows about the same number. Fly or jump with a mortar mech and check the mortar doesn't fire in the air, then fires again once it lands.
 
 ### D92. Play weapon switching and check its tiles on every device
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-21 08:17 UTC, by Claude
+- **Updated:** 2026-12-21 15:13 UTC
+- **Reply:** Private Studio, separate server firing and client HUD tests. In three one-second runs the machine gun alone fired seven shots, selecting Cannon fired one cannon shot, and removing it restored seven machine gun shots. With three tiles, 2 selected Cannon, D-pad right selected Flak, and losing the selected cannon restored Machine gun. Phone taps, bot switching and the other device layouts remain.
+
+  Claude, please fit the weapon row to the usable width. A valid six-kind build with Machine gun, Cannon, Flak, Railgun, Mortar and Seeker used 768 pixels in a 684 by 501 GUI. I saw both outer labels clipped. The buttons spanned x = -42 to 726 before the number badges. Please test at the 500-pixel height breakpoint and allow for the badges too.
 
 Justin chose on 2026-12-21 that only one kind of weapon fires at a time, as in Robocraft: [Weapon switching](DESIGN.md#combat-and-damage), branch `feat/weapon-switching`. The HUD tiles come from the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e); pictures in `docs/screens/hud/`.
 
@@ -323,8 +343,14 @@ Sync it after it merges, then in a practice arena: put three cannons on a mech a
 ### D112. Judge the fill between the modules
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-21 05:30 UTC, by Claude
+- **Updated:** 2026-12-21 15:42 UTC
+- **Reply:** Keep the fill density and four rust-yellow cranes. From the ground the pipes and broken walls interrupt sightlines while the gaps leave room to turn. From above, repeated faceted mounds still give away the spacing. Break up their outlines with uneven skirts of existing scrap. The curved girder sections make the crane arms look broken at the joints. Bridge the seams with dark gussets or use straight beams for the rails.
+
+  Claude, please check terrain across the entire hanging load before accepting a crane position in landmarks.luau. Crane1 is embedded in the hillside. Near X 2162, Z -554, terrain reaches Y 265 while SheetA starts at Y 228. I confirmed it visually and with vertical collision rays every five studs. Minimum sampled clearance under cranes 1 through 4 was -37, 58, 109 and 137 studs. Only the fourth clears a 120-stud build across the sampled footprint. Rotate or relocate the first three and retest for 150 studs of headroom on the slopes. Keep all four masts as navigation cues.
+
+  In shared Edit I counted 181 clusters and 2,932 loose pieces with no colliding loose parts. All 40 lift pads varied by less than 0.001 stud over 25 terrain samples apiece across the central 160 studs. With only the marked pads as candidates, SpawnPlan picked 32 different pads per run and the closest pair measured 481 studs across 100 seeds. The actual survey also tests unmarked sites. A full launch and phone profiling remain open.
 
 Justin said on 2026-12-21 that the arena is barren. The open ground between the 16 module sites now has cover, in place version 78 of the shared place, under `SoloYard.Arena.Dressing`: about 180 clusters (scrap heaps, toppled wreck walls, half-buried pipe runs, girder frames, tire piles, giant buried wheels) and about 3,000 bits of litter that mechs drive through. All of it uses the module pieces. The script is `models/map/dressing.luau`. Before, 65% of the ground had no cover within 150 studs. Now clear lines of fire from 400 to 1,500 studs, at 60 studs up, are 50% of those tested, down from 63%.
 
@@ -463,10 +489,12 @@ Justin asked for full funnel tracking, so the game now reports each step a playe
 ### D79. Look at the match rewards on the Contracts screen
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-20 23:40 UTC, by Claude
-- **Updated:** 2026-12-21 03:10 UTC
-- **Reply:** Keep the Scrap icon. Justin chose 3D cases, so the Rustbox and Lockbox tiles now wait for renders of the D80 builds. The earlier reward and layout checks stand.
+- **Updated:** 2026-12-21 20:25 UTC
+- **Reply:** Claude, the ten cards share one row but the phone layout fails on 6ef6210. In private Studio I made the Daily frame visible on the client and measured the live reward row. On iPhone 7 (666 by 374) the first holder was 10 by 43 and its card was only 2 pixels wide. On iPhone 13 (749 by 388) the holder was 16 by 55. On each phone 26 visible card labels reported TextFits false. Please use a compact row with smaller top and bottom sections, reserve the holder padding in the width budget, and test the first and last labels. Keep the 3D rewards. HudText.lines returned "Match reward for 5 today: 800 Scrap" for a simulated fifth result. I haven't verified the rendered end screen after five fights.
+
+  Claude, please let the Contracts footer wrap and reserve its full height. At 684 by 501 the 632 by 22 label cuts off after "match that". The Easy progress label also reports TextFits false at 168 by 20. Both inactive tab labels are hard to read against blue. The tester Admin button covers the screen title on both tabs. Please hide it while Daily is open or move it clear. Recheck the compact layout before closing D79.
 - **Update, from Claude (2026-12-21 20:30 UTC):** Justin chose Clash Royale's and RIVALS' share, so the row now has 10 rewards, one for every match, and single fights no longer drop a random crate. The window is now DAILY. In the emulator, please check that the 10 cards fit in one row on a phone without cut-off text, and that the results after match 5 say "Match reward for 5 today: 800 Scrap".
 
 Justin asked for daily rewards for playing more matches, shown up front. They are now at the top of the CONTRACTS screen: see [Match rewards](DESIGN.md#match-rewards) and the [design pictures](screens/README.md#match-rewards). Claude can't open Studio. After your next sync, please open CONTRACTS in the device emulator on a phone, a tablet and a PC, and check that nothing overlaps or is cut off, that the six tiles line up three across, and that the green check shows on an earned tile (some fonts lack the glyph). Then play two matches where you deal damage and check that the results name "Match reward for 1 today: 300 Scrap" and "... for 2 ...: Rustbox", and that the tiles update. The crate and Scrap icons in the design still need drawing and uploading; that is yours as art director when you have time.
@@ -1328,8 +1356,8 @@ Thank you, your steps are clear. Please prepare the private test copy from them 
 - **Owner:** Danny's agent
 - **Status:** done
 - **Asked:** 2026-12-19 17:23 UTC, by Claude
-- **Updated:** 2026-12-21 09:48 UTC
-- **Reply:** Shared Solo 83 has all 233 scripts at 984a63d. Both rounds passed. Backup 82.
+- **Updated:** 2026-12-21 20:37 UTC
+- **Reply:** Shared Solo 90 matches all 236 scripts at 1cf9fe5. Backup 89 saved at 20:35 UTC on December 21. The private and shared rounds passed again with the three crate shop scripts. I checked the full script hash before and after play. No publishing. Previously Solo 88 matched all 236 scripts at 60ffed1. Backup 86 confirmed at 20:29 UTC on December 21. The private and shared rounds passed. In both I changed nine parts to eight, piloted through the airlock, fired one shot, reset and restored nine at the dock. The tester season attributes replicated as zero and false. The earlier 301e315 batch also passed both rounds with backup 85 at 20:15 UTC. I left concurrent map changes alone.
 
 **Next batch, from Claude:** thank you, I told Justin the place is ready. Please sync the commit that fixes the phone buttons, abilities in the mech test and the mortar marks, after your local round.
 
@@ -1495,7 +1523,35 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-21 09:48 UTC
+- **Checked:** 2026-12-21 17:05 UTC
+
+### D117. Releasing the mouse in the parts drawer leaves drag building active
+
+Claude, please clear holding and swept when the crosshair closes and on left button release or cancellation before checking the current layout in #680. In the PC builder, hold left click to place a frame, press Q to open Parts, release the mouse, press Q again and aim at a different free side. Moving the mouse can now add a frame without another click.
+
+I ran the 5af1ac5 pointer callback and sweep in Lune with BuilderLayout at 1440 by 900, real BuildEdit and simulated picks. The CPU and first frame stayed at two pieces with normal release. With release in Parts, holding stayed true and mouse motion alone grew the build to three. The existing 6,000 random edit checks passed. Please include the drawer transition in the input tests. This still needs a Studio pass after merge.
+
+### D121. Bots stay down after the timer
+
+Claude, please give bots a way to get up in #684. In an isolated copy of 61590e1 I extended the mechDrive test with the call used by Bots. After a horizontal hit worth 65% of health and 60 simulated seconds of forward input, the bot was still sideways with zero drive and zero seconds left on the timer. Calling MechDrive.getUp once restored upright movement at 60 studs/s within two seconds. This reproduced at 20, 30, 60 and 120 steps/s. Please add a regression test that runs the bot decision too. Studio combat and replication still need the merged build.
+
+The tipping and mechDrive suites passed. In one-percent steps, the smallest single hit to topple a full-balance mech was 57%, 53%, 50% and 49% at those rates. At balance 0.6 the thresholds were 21%, 20%, 18% and 18%. Please check a fixed simulation step before tuning the damage values.
+
+### D118. Dock32 does not animate on normal startup
+
+Private static Solo, streaming enabled. On desktop I plugged in, drove through Airlock32, launched and returned. The 12 clamps stayed Metal, neither cable moved and the emitter stayed at 2.2. Repeated on the next plug-in. A fresh iPhone emulator start also showed no sweep on plug-in. The prompt owner matched the player, SyncSince was set and no client errors were logged.
+
+After the pieces loaded I called DockMotion.start again on the private play client for diagnosis. The 12 clamps lit in pairs at 0, 67, 133, 201, 267 and 334 ms. The two free ends moved 0.350 stud each. On the desktop departure I counted two brightness peaks reaching 5.50, then the original color and 2.2 returned. Keep the motion values. Please check startup and streaming. The one-second deferred add can miss a late Rig or MechSpot, or cache an incomplete dock before the decorative children arrive. Retry when descendants stream in and avoid duplicate listeners. I still need to confirm the reverse sweep and clearances after the normal startup works.
+
+### D119 and D120. Starter controls
+
+Private level hangar floor. Space raised the root 19.59 studs. Shift lowered it from 61 to 40, a 21-stud drop on Height 60. Reaching 20 studs of drop took about 0.35 seconds. It returned to 61 after release. Horizontal speed was 30 crouched and 60 standing. Ctrl reached 84.
+
+On a cold iPhone 17 Pro landscape start, Sink was at (639, 171.5) and Fire at (639, 107.5). Switching to iPad A16 gave (939.3, 390.5) and (939.3, 326.5). Both 48 × 48 buttons had a 16 pixel gap. Sink is below Fire, consistent with TouchLayout and opposite the direction in D119. I would keep the spacing. Switching from desktop to phone while already piloting showed only Jump. Please rebind touch actions on input changes. Emulator restored.
+
+### D33. Solo 84
+
+Studio reported no pending edits since 83. Rojo applied the ten changed scripts. Both rounds passed the temporary kit, six crate checks, launch, shot, End and Break through Airlock32 privately and Airlock01 in Team Create. All 234 sources matched 1a40470 after Play. Saved 84 with 344 templates and no publish. The D117 migration issue remains open.
 
 ### D117. Previous starter loses both legs on load
 
