@@ -298,3 +298,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-21
 - **Check:** by eye: the cost of the best item in [Crate prices in Robux](DESIGN.md#crate-prices-in-robux) against the references there
 - **Repeats:** 0
+
+### L32. Extra words never replace the player's name
+
+- **Meant:** Players want to be known by their own name. A clone number, title or clan tag is a nice extra next to it, never a stand-in for it.
+- **Sure:** yes
+- **Do:** Wherever a player is shown, their name comes first and is the biggest text. Flavor goes on a smaller line.
+- **From:** Justin, 2026-12-21
+- **Check:** `tests/pilotTagText.luau`
+- **Repeats:** 0

@@ -75,7 +75,7 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 - **Updated:** 2026-12-21 21:30 UTC
 - **Reply:** none yet
 
-[Titles](DESIGN.md#titles) are in, branch `feat/titles`. After it merges and you sync: in Studio's command bar, give a test player `TitleYardHand` and `TitleYardBoss` in their save's extras (or set a season level past 50 with the tester kit), rejoin, and look at the pilot. "Yard Boss" should show in gold on its own line above "Clone #N". Then set the player attribute `ClanTag` to `RUST`: the second line should read "[RUST] Clone #N" with the tag in light blue. Fire the `WearTitle` remote with "YardHand" and the title should change. Tell me if anything overlaps or is hard to read.
+[Titles](DESIGN.md#titles) are in, branch `feat/titles`. After it merges and you sync: in Studio's command bar, give a test player `TitleYardHand` and `TitleYardBoss` in their save's extras (or set a season level past 50 with the tester kit), rejoin, and look at the pilot. "Yard Boss" should show in gold on its own line above the player's name, with a smaller "Clone #N" under the name. The name should show only once, on players and on bots. Then set the player attribute `ClanTag` to `RUST`: the name line should read "[RUST] Name" with the tag in light blue. Fire the `WearTitle` remote with "YardHand" and the title should change. Tell me if anything overlaps or is hard to read.
 
 ### D125. Play wheeled mechs leaning in turns
 

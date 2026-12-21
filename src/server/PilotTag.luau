@@ -1,6 +1,9 @@
 --!strict
--- The text over a pilot's head: which clone they are, and their title if they have one.
+-- The text over a pilot's head: their name and which clone they are, with their title and clan tag if they have them.
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local PilotTagText = require(ReplicatedStorage.Shared.PilotTagText)
 
 local PilotTag = {}
 
@@ -9,7 +12,7 @@ local TAG = "PilotTag"
 local function addLabel(head: Instance): TextLabel
 	local gui = Instance.new("BillboardGui")
 	gui.Name = TAG
-	gui.Size = UDim2.fromOffset(200, 44)
+	gui.Size = UDim2.fromOffset(240, 60)
 	gui.StudsOffset = Vector3.new(0, 3, 0)
 	-- Keeps the text clear of a spectator's headset from any distance.
 	gui.SizeOffset = Vector2.new(0, 1.15)
@@ -29,19 +32,16 @@ local function addLabel(head: Instance): TextLabel
 	return label
 end
 
--- Writes a clone number over a head, with a title above it and a [CLAN] tag before it if there are any. As BedWars
--- does: the title on its own line, the clan tag in brackets in front of the name.
-function PilotTag.show(head: Instance, clone: number, title: string?, clan: string?)
+-- Writes the tag over a head. Roblox's own name label is turned off, or the name would show twice.
+function PilotTag.show(head: Instance, name: string, clone: number?, title: string?, clan: string?)
 	local tag = head:FindFirstChild(TAG)
 	local found = tag and tag:FindFirstChild("Label")
 	local label = if found and found:IsA("TextLabel") then found else addLabel(head)
-	local above = if title then `<font color="#F0BE28">{title}</font>\n` else ""
-	-- Players name their clans, so the tag is escaped before it goes into rich text.
-	local safe = if clan
-		then string.gsub(string.gsub(string.gsub(clan, "&", "&amp;"), "<", "&lt;"), ">", "&gt;")
-		else nil
-	local clanText = if safe then `<font color="#7FE0FF">[{safe}]</font> ` else ""
-	label.Text = `{above}{clanText}Clone #{clone}`
+	label.Text = PilotTagText.write(name, clone, title, clan)
+	local humanoid = head.Parent and head.Parent:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	end
 end
 
 local function refresh(player: Player)
@@ -49,13 +49,14 @@ local function refresh(player: Player)
 	local head = character and character:FindFirstChild("Head")
 	local clone, title, clan =
 		player:GetAttribute("Clone"), player:GetAttribute("Title"), player:GetAttribute("ClanTag")
-	-- The clone number arrives with the player's save.
-	if not head or typeof(clone) ~= "number" then
+	if not head then
 		return
 	end
 	PilotTag.show(
 		head,
-		clone,
+		player.DisplayName,
+		-- It arrives with the player's save.
+		if typeof(clone) == "number" then clone else nil,
 		if typeof(title) == "string" then title else nil,
 		if typeof(clan) == "string" and clan ~= "" then clan else nil
 	)
