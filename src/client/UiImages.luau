@@ -6,13 +6,13 @@ local UiImages = {}
 
 UiImages.icons = {
 	-- The buttons at the left edge of the screen, by the text on them.
-	DAILY = "",
-	TRAVEL = "",
-	ACHIEVEMENTS = "",
-	SHOP = "",
-	INVENTORY = "",
-	INVITE = "",
-	["LEAVE MECH (X)"] = "",
+	DAILY = "136303997999181",
+	TRAVEL = "129564427529022",
+	ACHIEVEMENTS = "79890437113676",
+	SHOP = "88758369250753",
+	INVENTORY = "72521299383507",
+	INVITE = "76454720394100",
+	["LEAVE MECH (X)"] = "98393607494297",
 } :: { [string]: string }
 
 -- The image of `name`, ready for an ImageLabel, or nothing while it isn't uploaded.
