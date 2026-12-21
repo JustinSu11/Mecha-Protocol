@@ -1525,7 +1525,7 @@ Justin agreed on 2026-12-20 to a pass with a free track for everyone and a paid 
 
 - **Levels:** 50 levels of 600 XP each, from the same match XP as account levels. That is about 150 decent fights, or 3 a day. At the end of a season everyone starts again at zero, and what they got stays theirs.
 - **Rewards arrive by themselves** when a level is reached. Buying the pass late gives everything of the levels already reached.
-- **Free track:** parts every fifth level, and 400 Scrap on every other level.
+- **Free track:** parts every fifth level, and 400 Scrap on every other level. Levels 8, 24 and 48 also give a [title](#titles).
 
 | Season level | Free reward |
 | --- | --- |
@@ -1543,8 +1543,17 @@ Justin agreed on 2026-12-20 to a pass with a free track for everyone and a paid 
 - **Premium track:** parts, palettes, finishes, emotes, kill banners and pilot outfits of the season's theme. The shop never sells them. Justin decided on 2026-12-20 that the pass includes parts. They are [paid-only parts](#paid-only-parts): each one has a normal version that every player can earn, and is at most 5% better in a stat.
 - **No crates on either track.** A level can be bought, so a crate on the track would be a paid random item.
 - **Level skips** come as 1 or 10 levels. A player can't buy more than are left in the season. If a late purchase still brings too many, the rest count in the next season, and so does a pass that arrives after its season.
-- **Season 1 is called "Welcome to the Mechyard".** Justin chose the name and the mechyard theme on 2026-12-20, because the name gives little away and doesn't force a theme on the items. Nothing in the season is called rusty, because rusty things don't look like a reward. Claude's reading for its items: reclaimed machines, freshly welded and polished. The first three are palettes called Fresh Weld, Chrome Works and Foreman's Gold, on levels 1, 15 and 30. The other premium rewards, with a few parts among them, still have to be made, and the pass isn't for sale before that.
+- **Season 1 is called "Welcome to the Mechyard".** Justin chose the name and the mechyard theme on 2026-12-20, because the name gives little away and doesn't force a theme on the items. Nothing in the season is called rusty, because rusty things don't look like a reward. Claude's reading for its items: reclaimed machines, freshly welded and polished. The first three are palettes called Fresh Weld, Chrome Works and Foreman's Gold, on levels 1, 15 and 30. The premium track also gives four [titles](#titles), on levels 5, 20, 45 and 50. The other premium rewards, with a few parts among them, still have to be made, and the pass isn't for sale before that.
 - **No season runs until the first day of season 1 is set** (`Season.START`). A person decides that day.
+
+### Titles
+
+Justin decided on 2026-12-21 that the words over a pilot's head are titles, earned as cosmetics, and that the free and premium tracks give different ones. There is no supporter tag. A clan's tag shows in brackets before the name, as BedWars does: the title on its own line above "[TAG] Clone #212".
+
+- A player owns every title they earned and wears one at a time. They pick it, or the game shows the rarest one they have.
+- "Top of the Heap" comes from the [weekly leaderboard](#leaderboard-tablet) and lasts while the player holds it.
+- Season 1's titles, Claude's names after the mechyard theme: free track Yard Hand (level 8), Crane Jockey (24) and Mechyard Regular (48); premium track Hot Welder (5), Chrome Polisher (20), Foreman (45) and Yard Boss (50).
+- The menu to pick a title isn't built yet.
 
 ### Season themes
 

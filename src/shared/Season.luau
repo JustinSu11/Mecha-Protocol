@@ -40,6 +40,11 @@ local freeParts: { [number]: Reward } = {
 	[50] = { part = "SiegeCannon", count = 1 },
 }
 
+-- Titles the free track gives on top of its Scrap, on levels that don't give parts. The premium track has its own.
+-- Justin decided on 2026-12-21 that both tracks give titles and that they differ. Which levels is Claude's choice.
+local freeTitles: { [number]: string } =
+	{ [8] = "TitleYardHand", [24] = "TitleCraneJockey", [48] = "TitleMechyardRegular" }
+
 -- One theme for each season, in order. A season without one only has the free track.
 local themes: { Theme } = {
 	{
@@ -47,8 +52,12 @@ local themes: { Theme } = {
 		isReady = false,
 		premium = {
 			[1] = { extra = "PaletteFreshWeld" },
+			[5] = { extra = "TitleHotWelder" },
 			[15] = { extra = "PaletteChromeWorks" },
+			[20] = { extra = "TitleChromePolisher" },
 			[30] = { extra = "PaletteForemansGold" },
+			[45] = { extra = "TitleForeman" },
+			[50] = { extra = "TitleYardBoss" },
 		},
 	},
 }
@@ -66,7 +75,7 @@ function Season.on(day: number): number?
 end
 
 function Season.freeReward(level: number): Reward
-	return freeParts[level] or { scrap = FREE_SCRAP }
+	return freeParts[level] or { scrap = FREE_SCRAP, extra = freeTitles[level] }
 end
 
 function Season.level(state: State): number

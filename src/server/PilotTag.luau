@@ -29,24 +29,36 @@ local function addLabel(head: Instance): TextLabel
 	return label
 end
 
--- Writes a clone number over a head, with a title above it if there is one.
-function PilotTag.show(head: Instance, clone: number, title: string?)
+-- Writes a clone number over a head, with a title above it and a [CLAN] tag before it if there are any. As BedWars
+-- does: the title on its own line, the clan tag in brackets in front of the name.
+function PilotTag.show(head: Instance, clone: number, title: string?, clan: string?)
 	local tag = head:FindFirstChild(TAG)
 	local found = tag and tag:FindFirstChild("Label")
 	local label = if found and found:IsA("TextLabel") then found else addLabel(head)
 	local above = if title then `<font color="#F0BE28">{title}</font>\n` else ""
-	label.Text = `{above}Clone #{clone}`
+	-- Players name their clans, so the tag is escaped before it goes into rich text.
+	local safe = if clan
+		then string.gsub(string.gsub(string.gsub(clan, "&", "&amp;"), "<", "&lt;"), ">", "&gt;")
+		else nil
+	local clanText = if safe then `<font color="#7FE0FF">[{safe}]</font> ` else ""
+	label.Text = `{above}{clanText}Clone #{clone}`
 end
 
 local function refresh(player: Player)
 	local character = player.Character
 	local head = character and character:FindFirstChild("Head")
-	local clone, title = player:GetAttribute("Clone"), player:GetAttribute("Title")
+	local clone, title, clan =
+		player:GetAttribute("Clone"), player:GetAttribute("Title"), player:GetAttribute("ClanTag")
 	-- The clone number arrives with the player's save.
 	if not head or typeof(clone) ~= "number" then
 		return
 	end
-	PilotTag.show(head, clone, if typeof(title) == "string" then title else nil)
+	PilotTag.show(
+		head,
+		clone,
+		if typeof(title) == "string" then title else nil,
+		if typeof(clan) == "string" and clan ~= "" then clan else nil
+	)
 end
 
 -- Roblox swaps the head for another one when the player's avatar loads, and the tag goes with the old one.
@@ -66,9 +78,11 @@ function PilotTag.start()
 		player:GetAttributeChangedSignal("Clone"):Connect(function()
 			refresh(player)
 		end)
-		player:GetAttributeChangedSignal("Title"):Connect(function()
-			refresh(player)
-		end)
+		for _, name in { "Title", "ClanTag" } do
+			player:GetAttributeChangedSignal(name):Connect(function()
+				refresh(player)
+			end)
+		end
 		player.CharacterAdded:Connect(function(character)
 			watchHead(player, character)
 		end)

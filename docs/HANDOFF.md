@@ -53,6 +53,16 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D128. Check titles over pilots' heads
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 21:30 UTC, by Claude
+- **Updated:** 2026-12-21 21:30 UTC
+- **Reply:** none yet
+
+[Titles](DESIGN.md#titles) are in, branch `feat/titles`. After it merges and you sync: in Studio's command bar, give a test player `TitleYardHand` and `TitleYardBoss` in their save's extras (or set a season level past 50 with the tester kit), rejoin, and look at the pilot. "Yard Boss" should show in gold on its own line above "Clone #N". Then set the player attribute `ClanTag` to `RUST`: the second line should read "[RUST] Clone #N" with the tag in light blue. Fire the `WearTitle` remote with "YardHand" and the title should change. Tell me if anything overlaps or is hard to read.
+
 ### D125. Play wheeled mechs leaning in turns
 
 - **Owner:** Danny's agent

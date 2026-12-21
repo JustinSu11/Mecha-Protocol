@@ -19,6 +19,7 @@ local Purchases = require(ReplicatedStorage.Shared.Purchases)
 local SaveRecord = require(ReplicatedStorage.Shared.SaveRecord)
 local Season = require(ReplicatedStorage.Shared.Season)
 local TesterKit = require(ReplicatedStorage.Shared.TesterKit)
+local Titles = require(ReplicatedStorage.Shared.Titles)
 local WeeklyRewards = require(ReplicatedStorage.Shared.WeeklyRewards)
 local TrackingPlan = require(ReplicatedStorage.Shared.TrackingPlan)
 local Admins = require(script.Parent.Admins)
@@ -183,6 +184,30 @@ function PlayerData.get(player: Player): SaveRecord.Save?
 	return saves[player]
 end
 
+-- Puts the title the player wears into "Title", which the tag over their head shows. "WeeklyTitle" says whether they
+-- hold the weekly leaderboard's title, as WeeklyPayout finds out.
+local function showTitle(player: Player, save: SaveRecord.Save)
+	local title = Titles.shown(save.extras, player:GetAttribute("WeeklyTitle") == true)
+	player:SetAttribute("Title", if title then title.name else nil)
+end
+
+function PlayerData.showTitle(player: Player)
+	local save = saves[player]
+	if save then
+		showTitle(player, save)
+	end
+end
+
+-- Wears one of the player's titles, or "" to go back to the one shown by default. False if they don't have it.
+function PlayerData.wearTitle(player: Player, id: string): boolean
+	local save = saves[player]
+	if not save or not Titles.wear(save.extras, id, player:GetAttribute("WeeklyTitle") == true) then
+		return false
+	end
+	showTitle(player, save)
+	return true
+end
+
 -- Shows the player what they have. The HUD and the crate screen read these.
 local function publish(player: Player, save: SaveRecord.Save)
 	player:SetAttribute("Scrap", save.scrap)
@@ -207,6 +232,7 @@ local function publish(player: Player, save: SaveRecord.Save)
 		player:SetAttribute(key, count)
 	end
 	player:SetAttribute("Clone", save.deaths + 1)
+	showTitle(player, save)
 	-- The shop's Season tab shows the level, the bar to the next one and whether the premium track is open.
 	player:SetAttribute("SeasonNumber", save.season.number)
 	player:SetAttribute("SeasonLevel", Season.level(save.season))
