@@ -7,8 +7,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local AbilityDials = require(script.Parent:WaitForChild("AbilityDials"))
 local AlertBanner = require(script.Parent:WaitForChild("AlertBanner"))
+local Builder = require(script.Parent:WaitForChild("Builder"))
 local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
 local Guide = require(script.Parent:WaitForChild("Guide"))
+local HangarHead = require(script.Parent:WaitForChild("HangarHead"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local ResultsBand = require(script.Parent:WaitForChild("ResultsBand"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
@@ -16,6 +18,7 @@ local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Ability = require(Shared:WaitForChild("Ability"))
 local AlertLayout = require(Shared:WaitForChild("AlertLayout"))
+local EdgeColumn = require(Shared:WaitForChild("EdgeColumn"))
 local HudText = require(Shared:WaitForChild("HudText"))
 local Scoreboard = require(Shared:WaitForChild("Scoreboard"))
 local UiText = require(Shared:WaitForChild("UiText"))
@@ -27,6 +30,10 @@ local REFRESH_EVERY = 0.2
 local ALERT_GAP, SHORT_ALERT_GAP = 8, 4
 -- The room a line can't use on a narrow screen: the plate's own padding and a gap at both sides.
 local LINE_MARGIN = 44
+-- From the orange plate in the hangar to the lines below it, in pixels.
+local HEAD_GAP = 6
+-- When the level and the Scrap show at the top right: between matches.
+local LEVEL_PHASES = { Break = true, Waiting = true, Countdown = true }
 -- How far the plate sits from the left edge of a short screen during a fight.
 local SIDE = 10
 -- The button that skips the first fight, in pixels.
@@ -134,12 +141,14 @@ end
 
 -- The plate at the top of the screen: one label for every line, and a bar under the lines that have one.
 -- `measured` is the text that `width` belongs to.
+type PlateLook = "Full" | "Lines" | "Bare"
 type Slot = { label: TextLabel, bar: Ui.Bar, mark: Frame, measured: string, width: number }
 type Plate = {
 	frame: Frame,
 	-- Shows these lines. With `isSmall`, for phones, everything is a little tighter. Lines wider than `most` wrap.
-	-- With `isBare`, for a fight, the lines float over the arena without a plate.
-	show: (lines: { HudText.Line }, isSmall: boolean, most: number, isBare: boolean) -> (),
+	-- "Bare", for a fight, floats the lines over the arena without a plate. "Lines" has no heading, because the orange
+	-- plate above it says what happens next.
+	show: (lines: { HudText.Line }, isSmall: boolean, most: number, look: PlateLook) -> (),
 }
 
 local function createPlate(parent: Instance): Plate
@@ -196,10 +205,11 @@ local function createPlate(parent: Instance): Plate
 
 	return {
 		frame = frame,
-		show = function(lines: { HudText.Line }, isSmall: boolean, most: number, isBare: boolean)
+		show = function(lines: { HudText.Line }, isSmall: boolean, most: number, look: PlateLook)
+			local isBare, hasHeading = look == "Bare", look == "Full"
 			frame.BackgroundTransparency = if isBare then 1 else 0.15
 			edge.Enabled = not isBare
-			block.BackgroundTransparency = if isBare then 1 else 0
+			block.BackgroundTransparency = if hasHeading then 0 else 1
 			padding.PaddingTop = UDim.new(0, if isSmall then 2 else 6)
 			padding.PaddingBottom = UDim.new(0, if isSmall then 3 else 7)
 			-- The bars are as wide as the widest line was a moment ago. They can't follow the plate itself, because
@@ -216,14 +226,14 @@ local function createPlate(parent: Instance): Plate
 				local made = slot(at)
 				local color = TONES[line.tone]
 				made.label.TextStrokeTransparency = if isBare then 0.3 else 1
-				made.label.Text = if at == 1 and not isBare then string.upper(line.text) else line.text
+				made.label.Text = if at == 1 and hasHeading then string.upper(line.text) else line.text
 				made.label.TextColor3 = color
-				made.label.TextSize = if at > 1 or isBare
+				made.label.TextSize = if at > 1 or not hasHeading
 					then BODY_SIZE
 					elseif isSmall then SMALL_HEAD_SIZE
 					else HEAD_SIZE
 				-- The heading's own type is tall, and a phone on its side has no height to spare.
-				made.label.FontFace = if at == 1 and not isSmall and not isBare then Ui.fonts.title else Ui.fonts.strong
+				made.label.FontFace = if at == 1 and not isSmall and hasHeading then Ui.fonts.title else Ui.fonts.strong
 				made.label.Visible = true
 				if most < math.huge and made.measured ~= made.label.Text then
 					local text = made.label.Text
@@ -301,6 +311,9 @@ local function createPanel(parent: Instance): Panel
 	local limit = text(head, "explodes at 25%", 13, Ui.fonts.strong, Ui.colors.short)
 	limit.Position = UDim2.fromOffset(0, -4)
 	limit.TextXAlignment = Enum.TextXAlignment.Right
+	-- Red alone disappears over the yellow stripes of the launch pads.
+	limit.TextStrokeTransparency = 0
+	Ui.stroke(limit, Ui.colors.ink, 1.5).ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
 
 	local power = row(POWER_HEIGHT, 2)
 	local cells: { Frame } = {}
@@ -319,6 +332,7 @@ local function createPanel(parent: Instance): Panel
 	mark.BackgroundColor3 = Ui.colors.short
 	mark.BorderSizePixel = 0
 	mark.ZIndex = 2
+	Ui.stroke(mark, Ui.colors.ink, 1)
 	mark.Parent = power
 
 	local shieldRow = row(SHIELD_HEIGHT, 3)
@@ -371,6 +385,7 @@ type Side = { frame: Frame, name: TextLabel, score: TextLabel, fill: Frame }
 
 local function createTeams(parent: Instance): Teams
 	local frame = Instance.new("Frame")
+	-- The ADMIN button finds it by this name to keep clear of it.
 	frame.Name = "SquadScores"
 	frame.AnchorPoint = Vector2.new(0.5, 0)
 	frame.Position = UDim2.new(0.5, 0, 0, TEAM_TOP)
@@ -473,20 +488,18 @@ function Hud.start()
 	-- The ADMIN button finds it by this name to keep clear of it.
 	plate.frame.Name = "MatchPlate"
 	local panel = createPanel(gui)
+	local nextMatch = HangarHead.tag(gui)
+	local levelRow = HangarHead.level(gui)
 	local resultsBand = ResultsBand.create(gui)
 	local teams = createTeams(gui)
-	-- Alerts go in front of the hangar windows, right below the match text, however many lines that has.
+	-- Alerts stand in the top right corner, clear of the middle of the screen.
+	local playerGui = player:WaitForChild("PlayerGui")
 	local alertGui = Instance.new("ScreenGui")
 	alertGui.Name = "Alerts"
 	alertGui.DisplayOrder = 5
 	alertGui.ResetOnSpawn = false
-	local alerts = Instance.new("Frame")
-	alerts.AnchorPoint = Vector2.new(0.5, 0)
-	alerts.AutomaticSize = Enum.AutomaticSize.XY
-	alerts.BackgroundTransparency = 1
-	alerts.Parent = alertGui
-	local updateAlert = AlertBanner.create(alerts)
-	-- During a first fight, this takes the place of the alerts.
+	local updateAlert = AlertBanner.create(alertGui)
+	-- Shows during a first fight. Alerts wait until it is over.
 	local skip = Ui.button(gui, "")
 	skip.AnchorPoint = Vector2.new(0.5, 0)
 	skip.Size = UDim2.fromOffset(SKIP_WIDTH, SKIP_HEIGHT)
@@ -535,12 +548,16 @@ function Hud.start()
 		local isTight = (isNarrow or isShort) and isPracticing(player)
 		local isOpening = CrateScene.isPlaying()
 		local step, prompt = Guide.read()
-		-- The match results leave no room for an alert above the crosshair.
-		updateAlert(fighter ~= nil, step ~= nil or inElevator or isOpening or (isTight and phase == "End"), screen)
 		local mates, shownNews = player:GetAttribute("Squadmates"), if isTight then "" else readNews()
 		local winners = if typeof(winner) == "string" then winner else ""
 		-- With keys, the dials show the ability and the boost.
 		local hasDials = AbilityDials.isUsed()
+		-- The level and the Scrap have a place of their own in the hangar, where there is room for it.
+		local showsLevel = fighter == nil
+			and step == nil
+			and typeof(phase) == "string"
+			and LEVEL_PHASES[phase] == true
+			and EdgeColumn.hasLevel(screen.X, screen.Y)
 		local shown: HudText.State = {
 			phase = if typeof(phase) == "string" then phase else "",
 			timeLeft = number(state, "TimeLeft"),
@@ -560,6 +577,7 @@ function Hud.start()
 			news = shownNews,
 			boost = if hasDials then nil else readBoost(player),
 			won = player:GetAttribute("Won") == true,
+			showsLevel = showsLevel,
 		}
 		local full = HudText.format(shown)
 		local hasNews = shownNews ~= "" and string.find(full, shownNews, 1, true) ~= nil
@@ -568,9 +586,13 @@ function Hud.start()
 		if step then
 			lines = HudText.guideLines(shown, prompt, step == "Airlock")
 		end
-		-- The builder turns prompts off while it is open. The first line has the time. The rest would cover the mech.
+		-- Prompts are off in scenes and the builder. The first line has the time. The rest would be in the way.
 		if (not ProximityPromptService.Enabled or inElevator) and #lines > 1 then
 			lines = { lines[1] }
+		end
+		-- The builder has a place for that line on its own bar.
+		if Builder.showClock(if lines[1] then lines[1].text else "") then
+			lines = {}
 		end
 		-- A window fills a phone. On bigger screens the first line fits above it.
 		if HangarMenu.isOpen() or Tablet.isOpen() then
@@ -578,6 +600,13 @@ function Hud.start()
 		end
 		if isOpening then
 			lines = {}
+		end
+		local isFree = ProximityPromptService.Enabled and not HangarMenu.isOpen() and not Tablet.isOpen()
+		if showsLevel and isFree and not inElevator and not isOpening then
+			local level, share, words = HudText.level(shown.xp)
+			levelRow.show(level, share, words, UiText.number(shown.bank))
+		else
+			levelRow.hide()
 		end
 		local hasPanel = fighter ~= nil and step == nil and not isOpening
 		panel.show(if hasPanel then fighter else nil)
@@ -616,7 +645,16 @@ function Hud.start()
 		if hasCard then
 			lines = {}
 		end
-		plate.show(lines, isNarrow or isShort, if isNarrow then screen.X - LINE_MARGIN else math.huge, ownScore ~= nil)
+		-- Outside of a fight, the first line is the orange plate at the top.
+		local head = if fighter == nil and step == nil then lines[1] else nil
+		nextMatch.show(if head then head.text else nil, isNarrow or isShort)
+		if head then
+			table.remove(lines, 1)
+			-- The lines start 2% down the screen, and the orange plate at its very top.
+			teamRoom = nextMatch.frame.Size.Y.Offset + HEAD_GAP - 0.02 * screen.Y
+		end
+		local look: PlateLook = if ownScore then "Bare" elseif head then "Lines" else "Full"
+		plate.show(lines, isNarrow or isShort, if isNarrow then screen.X - LINE_MARGIN else math.huge, look)
 		-- In a fight the lines go to the corner, out of the way of the arena.
 		local isAside = fighter ~= nil and (isShort or (ownScore ~= nil and not isNarrow))
 		top.AnchorPoint = Vector2.new(if isAside then 0 else 0.5, 0)
@@ -646,11 +684,17 @@ function Hud.start()
 		else
 			Guide.keepClear(nil)
 		end
-		-- Next to the menu on an upright phone.
-		alerts.AnchorPoint = Vector2.new(if isNarrow then 1 else 0.5, 0)
-		alerts.Position = if isNarrow then UDim2.new(1, -10, 0.02, below) else UDim2.new(0.5, 0, 0.02, below)
+		-- Windows, the builder and the match results need the room, so alerts wait for them.
+		local isBusy = step ~= nil or inElevator or isOpening or hasCard or HangarMenu.isOpen() or Tablet.isOpen()
+		local mustWait = isBusy or not ProximityPromptService.Enabled or (isTight and phase == "End")
+		local invite = 0
+		for _, name in { "ClanAlert", "SquadAlert" } do
+			local inviteGui = playerGui:FindFirstChild(name)
+			invite = math.max(invite, if inviteGui then number(inviteGui, "Bottom") else 0)
+		end
+		updateAlert(fighter ~= nil, mustWait, screen, screen.Y * 0.02 + below, invite)
 	end
-	gui.Parent = player:WaitForChild("PlayerGui")
+	gui.Parent = playerGui
 	alertGui.Parent = gui.Parent
 	while true do
 		refresh()

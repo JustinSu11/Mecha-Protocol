@@ -38,4 +38,11 @@ assert(not EdgeColumn.isRight(0, 280, false) and EdgeColumn.isRight(1, 280, fals
 -- Bigger screens keep one column in the middle.
 assert(EdgeColumn.middle(0, 1080, true) == 540 and EdgeColumn.middle(2, 1080, false) == 640)
 assert(not EdgeColumn.isRight(2, 1080, false) and not EdgeColumn.isRight(2, 280, true))
+
+-- The level and Scrap show at the top right where they fit, and the Leaderboard button goes below them. On a phone on
+-- its side and on an upright tablet they stay in the middle, so the button keeps its place at the top.
+assert(EdgeColumn.hasLevel(1280, 720) and EdgeColumn.topRight(1280, 720) == 50)
+for _, screen in { { 844, 390 }, { 390, 844 }, { 768, 1024 }, { 1024, 500 } } do
+	assert(not EdgeColumn.hasLevel(screen[1], screen[2]) and EdgeColumn.topRight(screen[1], screen[2]) == 10)
+end
 print("ok: the buttons at the edges fit on every screen")

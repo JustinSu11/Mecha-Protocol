@@ -1,23 +1,21 @@
 --!strict
--- The ADMIN button never covers the match plate. On a phone held sideways the plate moves to the top left during a
--- fight, and a playtest found ADMIN on top of the time and the squads left. It sits 10 to the right of the plate, level
--- with its top, or below the plate when the right side has no room.
+-- The ADMIN button never covers the match lines, the clock or a squad. A playtest found it on top of the clock on a PC
+-- and of the friendly squad on a phone (HANDOFF D144), so it stays out of the top strip: it goes 10 below what is in
+-- its way, never beside it.
 local ScreenFit = require("../src/shared/ScreenFit")
 
 local admin = { x = 12, y = 12, width = 96, height = 44 }
--- The plate on a 750 wide phone, from the handoff's measured layout: 172 wide and 82 high, 10 from the left.
-local plate = { x = 10, y = 8, width = 172, height = 82 }
-local x, y = ScreenFit.clearOf(admin, plate, 746, 10)
-assert(x == 192 and y == 8, `beside the plate: got {x}, {y}`)
+-- The match lines on a 750 wide phone, from the handoff's measured layout: 172 wide and 82 high, 10 from the left.
+local lines = { x = 10, y = 8, width = 172, height = 82 }
+local squads = { x = 200, y = 8, width = 350, height = 40 }
+assert(ScreenFit.below(admin, { lines, squads }, 10) == 100, "below the match lines")
 
--- With the plate in the middle of a PC screen, ADMIN stays in its corner.
-x, y = ScreenFit.clearOf(admin, { x = 500, y = 12, width = 300, height = 90 }, 1280, 10)
-assert(x == 12 and y == 12, `in the corner: got {x}, {y}`)
+-- With everything in the middle of a PC screen, ADMIN stays in its corner.
+assert(ScreenFit.below(admin, { { x = 500, y = 12, width = 300, height = 90 } }, 10) == 12, "in the corner")
+assert(ScreenFit.below(admin, {}, 10) == 12, "without a match")
 
--- No plate, no move.
-x, y = ScreenFit.clearOf(admin, nil, 746, 10)
-assert(x == 12 and y == 12, "without a plate")
-
--- A plate nearly as wide as the screen: ADMIN goes below it, 10 under its bottom.
-x, y = ScreenFit.clearOf(admin, { x = 10, y = 8, width = 700, height = 82 }, 746, 10)
-assert(x == 12 and y == 100, `below the plate: got {x}, {y}`)
+-- Squads nearly as wide as the screen, with the match lines under them, in either order.
+local wide = { x = 10, y = 8, width = 700, height = 40 }
+local under = { x = 10, y = 60, width = 172, height = 60 }
+assert(ScreenFit.below(admin, { wide, under }, 10) == 130, "below both")
+assert(ScreenFit.below(admin, { under, wide }, 10) == 130, "below both, listed the other way around")

@@ -11,6 +11,7 @@ local Gifts = require(script.Parent.Gifts)
 local LimitedShop = require(script.Parent.LimitedShop)
 local PlayerData = require(script.Parent.PlayerData)
 local RandomItemPolicy = require(script.Parent.RandomItemPolicy)
+local PurchaseThanks = require(script.Parent.PurchaseThanks)
 local ServerBoosts = require(script.Parent.ServerBoosts)
 
 local Receipts = {}
@@ -35,6 +36,7 @@ local function process(receipt: Receipt): Enum.ProductPurchaseDecision
 		local buyer = Players:GetPlayerByUserId(receipt.PlayerId)
 		if buyer and isNew then
 			Funnels.paid(buyer, receipt.ProductId, product.kind, receipt.CurrencySpent)
+			PurchaseThanks.send(buyer, receipt.ProductId, false)
 		end
 		return Enum.ProductPurchaseDecision.PurchaseGranted
 	end
@@ -69,6 +71,9 @@ local function process(receipt: Receipt): Enum.ProductPurchaseDecision
 		if isNew and product.kind == "ServerBoost" then
 			ServerBoosts.add(player, product.id)
 		end
+	end
+	if isNew then
+		PurchaseThanks.send(player, productId, receiver ~= nil)
 	end
 	while player.Parent do
 		if PlayerData.store(player) then

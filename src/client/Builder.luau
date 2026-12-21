@@ -1,8 +1,8 @@
 --!strict
 -- The mech builder. Point at the mech to see where the picked part would go, click to add it, and turn, mirror,
 -- undo, remove or paint from there. On a computer it builds the way Robocraft's garage did: the mouse steers the
--- camera, the part goes where the crosshair points, and Q brings out the parts and tools. BuilderStage draws the workshop and BuilderUi the panels. The server checks
--- every build again when it is saved.
+-- camera, the part goes where the crosshair points, and Q opens the part list. BuilderStage draws the workshop
+-- and BuilderUi the screen. The server checks every build again when it is saved.
 local ContextActionService = game:GetService("ContextActionService")
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
@@ -31,6 +31,8 @@ local BuilderPaint = require(script.Parent:WaitForChild("BuilderPaint"))
 local BuilderStage = require(script.Parent:WaitForChild("BuilderStage"))
 local BuilderUi = require(script.Parent:WaitForChild("BuilderUi"))
 local Draft = require(script.Parent:WaitForChild("Draft"))
+local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local MissingPanel = require(script.Parent:WaitForChild("MissingPanel"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Track = require(script.Parent:WaitForChild("Track"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
@@ -39,7 +41,7 @@ local Builder = {}
 
 -- Moving further than this while pressing turns the camera instead of clicking, in pixels.
 local TAP_SLOP = 10
-local COPIED = "Copied from the archive. Gray parts are ones you don't own yet: get them or remove them, then save. "
+local COPIED = "Copied from the archive. Get the gray parts from the list at the right or remove them, then save. "
 	.. "Colors you don't have yet are left off. Exit without saving to keep your old build."
 -- How far the camera turns for each pixel the mouse moves while it looks through the crosshair, compared with a drag.
 local LOOK_SPEED = 0.4
@@ -87,6 +89,18 @@ local mirror = false
 local mirrorLine = 0
 local slots: { string } = {}
 local tab: Parts.Kind? = nil
+
+-- Writes on the open builder's bar.
+local setClock: ((text: string) -> ())? = nil
+
+-- Shows what the match is doing on the builder's bar. Returns whether the builder is open, so nobody else shows it.
+function Builder.showClock(text: string): boolean
+	local write = setClock
+	if write then
+		write(text)
+	end
+	return write ~= nil
+end
 
 type Remotes = { load: RemoteFunction, save: RemoteFunction, saveSchemes: RemoteFunction }
 -- A mouse button or a finger held down. A finger is told apart from the others by its own input.
@@ -192,9 +206,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	local search = ""
 	-- Where the mouse is, or where the last tap was. A phone has no pointer between taps.
 	local byTouch = UserInputService.TouchEnabled and not UserInputService.MouseEnabled
-	-- Phones show one drawer at a time, and start with the parts. A computer starts with the panels put away and the
-	-- crosshair out, like Robocraft's garage, and Q brings them out.
-	local drawer: BuilderLayout.Drawer? = if byTouch then "Parts" else nil
+	-- Like Robocraft's garage, building starts with the part list closed. A computer has the crosshair out then.
+	local drawer: BuilderLayout.Drawer? = nil
 	-- Whether the mouse steers the camera and the crosshair points, because the panels are put away.
 	local looking = false
 	-- Holding the button down while looking through the crosshair adds a part on every new side it sweeps over, as in
@@ -228,6 +241,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	local connections: { RBXScriptConnection } = {}
 	local screen: BuilderUi.Screen
 	local painter: BuilderPaint.Painter
+	local missing: MissingPanel.Panel
 	local refresh: () -> ()
 
 	local function defaultHint(): string
@@ -239,14 +253,16 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 				then "Tap a part to take it off, with everything it holds."
 				else "Click a part to take it off, with everything it holds."
 		elseif looking then
-			return if picked
-				then "Click to add it. Scroll or R turns it, right-click takes a part off, F picks one up. "
-					.. "Q: parts and tools. W A S D, Space and Shift fly."
-				else "Press Q to pick a part, or F on a part to pick up one like it. W A S D, Space and Shift fly."
+			-- The panel with the keys says the rest.
+			return if picked then "" else "Press Q to pick a part, or F on a part to pick up one like it."
+		elseif drawer == "Parts" then
+			return if byTouch
+				then "Tap a part to see it. Tap it again to build with it."
+				else "Click a part to see it. Click it again, or press Q, to build with it."
 		elseif not picked then
 			return if byTouch
 				then "Pick a part under PARTS. Drag to look around, pinch to zoom."
-				else "Pick a part on the left. Drag to look around, scroll to zoom. Q puts the panels away to build."
+				else "Press Q to pick a part. Drag to look around, scroll to zoom."
 		elseif byTouch then
 			return if armed
 				then "Tap the same spot again to add it. ROTATE turns it first."
@@ -302,7 +318,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	end
 
 	local function hitAt(at: Vector2): BuilderStage.Hit?
-		if screen.covers(at) then
+		if screen.covers(at) or missing.covers(at) then
 			return nil
 		end
 		-- Input positions leave out the top bar, and the camera's don't.
@@ -341,7 +357,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	end
 
 	local function arrange()
-		local layout = BuilderLayout.of(gui.AbsoluteSize.X, gui.AbsoluteSize.Y, drawer)
+		local layout = BuilderLayout.of(gui.AbsoluteSize.X, gui.AbsoluteSize.Y, drawer, tool == "Paint")
 		looking = layout.look
 		-- The button may come up while the panels are out, where the crosshair doesn't see it, so a sweep ends as
 		-- soon as they come out.
@@ -349,6 +365,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			holding, swept = false, {}
 		end
 		screen.arrange(layout)
+		missing.arrange(layout)
 		stage.look(looking)
 		local corner, free = gui.AbsolutePosition, layout.free
 		stage.frame({ x = corner.X + free.x, y = corner.Y + free.y, w = free.w, h = free.h })
@@ -365,10 +382,11 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			left[entry.id] = entry.left
 		end
 		local notes: { string } = {}
-		local missing = PartSources.missing(build, owned, progress.level)
-		if #missing > 0 then
+		missing.show(build, owned)
+		local sources = PartSources.missing(build, owned, progress.level)
+		if #sources > 0 then
 			table.insert(notes, "Where to get the gray parts:")
-			table.move(missing, 1, #missing, #notes + 1, notes)
+			table.move(sources, 1, #sources, #notes + 1, notes)
 		end
 		-- Such a mech may still fight, so this is only a note.
 		local hangs = MechLayout.hanging(build, spots)
@@ -436,10 +454,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	local function setTool(wanted: BuilderUi.Tool)
 		tool = wanted
 		message, armed = "", nil
-		-- On a phone the paint panel uses the parts drawer, so open it.
-		if tool == "Paint" then
-			drawer = "Parts"
-		end
+		-- The paint panel takes the part list's place. Any other tool needs the mech in view.
+		drawer = if tool == "Paint" then "Parts" else nil
 		arrange()
 		refresh()
 	end
@@ -449,6 +465,10 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		picked = if picked == id and tool == "Build" then nil else id
 		if picked then
 			slots = Inventory.remember(slots, id)
+		end
+		-- The paint panel closes, and the part list stays.
+		if tool == "Paint" then
+			drawer = nil
 		end
 		tool = "Build"
 		message, armed = "", nil
@@ -593,7 +613,9 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		end
 		camera.CameraType = Enum.CameraType.Custom
 		stage.destroy()
+		setClock = nil
 		screen.destroy()
+		missing.destroy()
 		GuiService.TouchControlsEnabled = true
 		closed()
 	end
@@ -646,6 +668,13 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		})
 	end
 
+	-- Brings out what a copied build still needs. The numbers come out too, which frees the mouse.
+	local function showMissing()
+		drawer = if byTouch then nil else "Stats"
+		missing.open()
+		arrange()
+	end
+
 	screen = BuilderUi.new(gui, {
 		tool = setTool,
 		mirror = setMirror,
@@ -664,6 +693,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			Tablet.browse(function(found)
 				picked = nil
 				change(ColorLocks.strip(found, progress))
+				showMissing()
 				stage.center()
 				say(COPIED)
 			end)
@@ -682,10 +712,16 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			refresh()
 		end,
 		drawer = function(wanted: BuilderLayout.Drawer)
-			drawer = if drawer == wanted then nil else wanted
+			if tool == "Paint" and wanted == "Parts" then
+				tool, drawer = "Build", wanted
+			else
+				drawer = if drawer == wanted then nil else wanted
+			end
 			arrange()
+			refresh()
 		end,
 	})
+	setClock = screen.clock
 	painter = BuilderPaint.new(screen.paint, progress, Paint.readSchemes(rawSchemes) or {}, remotes.saveSchemes, {
 		redraw = function()
 			message = ""
@@ -696,6 +732,15 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		end,
 		say = say,
 	})
+	missing = MissingPanel.new(gui, function(id: string, count: number)
+		owned[id] = count
+		refresh()
+	end, function()
+		-- The copied build is the goal, so it waits for the player to come back.
+		Draft.set(build)
+		leave()
+		HangarMenu.open("Crates")
+	end)
 	table.insert(connections, gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange))
 
 	local press: Press? = nil
@@ -869,7 +914,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			stage.center()
 			repoint()
 		elseif key == Enum.KeyCode.Q and not byTouch then
-			-- Brings out the parts and tools, or puts them away to build through the crosshair.
+			-- Opens the part list, or closes what is open to build through the crosshair.
 			drawer = if drawer then nil else "Parts"
 			arrange()
 			refresh()
@@ -914,6 +959,9 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	GuiService.TouchControlsEnabled = false
 	arrange()
 	refresh()
+	if copied then
+		showMissing()
+	end
 	stage.center()
 end
 

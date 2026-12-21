@@ -1,17 +1,22 @@
 --!strict
+-- Justin asked on 2026-12-21 for alerts that don't get in the way: small ones in the top right corner.
 local AlertLayout = require("../src/shared/AlertLayout")
 
--- An upright phone leaves room for the menu, and never shows big text that breaks words.
-local upright = AlertLayout.of(374, 666, true)
-assert(upright.width == 194 and upright.textSize == 18 and not upright.fills)
-
--- A phone on its side has little height, so alerts use the width.
-local sideways = AlertLayout.of(666, 374, true)
-assert(sideways.width == 600 and sideways.textSize == 20 and sideways.fills)
-assert(AlertLayout.of(666, 374, false).textSize == 18)
-
-local desktop = AlertLayout.of(1920, 1080, true)
-assert(desktop.width == 600 and desktop.textSize == 28 and not desktop.fills)
-assert(AlertLayout.of(1920, 1080, false).textSize == 18)
-assert(AlertLayout.of(0, 0, true).width == 0, "A screen without a size yet gave a negative width")
-print("ok: alerts on upright phones, phones on their side and big screens")
+for _, screen in { { 374, 666 }, { 666, 374 }, { 844, 390 }, { 1024, 768 }, { 1280, 720 }, { 1920, 1080 } } do
+	local width, height = screen[1], screen[2]
+	local layout = AlertLayout.of(width, height)
+	local left = width - layout.right - layout.width
+	assert(left >= 0 and layout.right > 0, "it fits on the screen")
+	-- The crosshair and the mech are in the middle. Two alerts end well above it.
+	assert(2 * layout.height + 60 < height / 2, `two alerts reach the middle of {width} x {height}`)
+	assert(layout.small >= 12, "the small text is still readable")
+	if width >= 1100 then
+		assert(left > width * 0.7 and not layout.isBelow, "it stays in the corner")
+	end
+end
+-- An upright phone keeps room for the menu at the left, and one on its side for the buttons at the right.
+local upright = AlertLayout.of(374, 666)
+assert(374 - upright.right - upright.width >= 170 and upright.isBelow)
+assert(AlertLayout.of(844, 390).right >= 160)
+assert(AlertLayout.of(0, 0).width == 0, "A screen without a size yet gave a negative width")
+print("ok: small alerts in the corner on phones, tablets and big screens")

@@ -19,45 +19,82 @@ local screens = {
 	{ 1000, 520 },
 	{ 768, 1024 },
 }
-local drawers: { BuilderLayout.Drawer | false } = { false, "Parts", "Stats" }
+-- What can be open: nothing, the parts, the paint in their place, and the numbers.
+type Open = { name: string, drawer: BuilderLayout.Drawer?, isPainting: boolean }
+local opens: { Open } = {
+	{ name = "nothing", isPainting = false },
+	{ name = "parts", drawer = "Parts", isPainting = false },
+	{ name = "paint", drawer = "Parts", isPainting = true },
+	{ name = "numbers", drawer = "Stats", isPainting = false },
+}
 for _, screen in screens do
 	local width, height = screen[1], screen[2]
-	for _, drawer in drawers do
-		local layout = BuilderLayout.of(width, height, drawer or nil)
-		local name = `{width} x {height} with {drawer or "no"} drawer`
-		-- With the panels put away on a big screen, the tools hide too.
-		local shown: { Rect } = { layout.hint }
-		if not layout.look then
-			table.insert(shown, layout.toolbar)
-		end
-		for _, rect in { layout.chip, layout.inventory, layout.stats, layout.hotbar } do
-			table.insert(shown, rect)
-		end
-		for at, rect in shown do
-			assert(rect.x >= 0 and rect.y >= 0 and rect.w > 0 and rect.h > 0, `{name}: a panel has no room`)
-			assert(rect.x + rect.w <= width and rect.y + rect.h <= height, `{name}: a panel leaves the screen`)
-			for other = at + 1, #shown do
-				assert(not overlap(rect, shown[other]), `{name}: panels {at} and {other} overlap`)
+	for _, open in opens do
+		local layout = BuilderLayout.of(width, height, open.drawer, open.isPainting)
+		local name = `{width} x {height} with {open.name} open`
+		local isList = open.name == "parts"
+		local panels: { [string]: Rect } = {}
+		for at, rect in
+			{
+				bar = layout.bar,
+				more = layout.more or false,
+				kinds = layout.kinds or false,
+				search = layout.search or false,
+				cards = layout.cards or false,
+				detail = layout.detail or false,
+				paint = layout.paint or false,
+				stats = layout.stats or false,
+				mech = layout.mech or false,
+				chip = layout.chip or false,
+				help = layout.help or false,
+				hint = layout.hint,
+				tag = layout.tag or false,
+				hotbar = layout.hotbar or false,
+			} :: { [string]: Rect | false }
+		do
+			if rect then
+				panels[at] = rect
 			end
 		end
-		assert(layout.columns >= 1, `{name}: the part list needs a column`)
-		-- Every tool button stays wide and tall enough to press.
-		local tools = BuilderLayout.TOOLS + (if layout.compact then 1 else 0)
-		local perRow = math.ceil(tools / layout.toolRows)
-		assert(GridFit.cell(layout.toolbar.w - 8, perRow, 4) >= 52, `{name}: the tool buttons are too narrow`)
-		assert(layout.toolbar.h / layout.toolRows >= 38, `{name}: the tool buttons are too short`)
-		-- The match timer shows in the middle of the top edge, from 2% down. It is bigger on big screens.
-		local timer = { x = width / 2 - 60, y = height * 0.02, w = 120, h = if layout.compact then 24 else 38 }
-		for _, rect in shown do
-			assert(not overlap(rect, timer), `{name}: a panel covers the match timer`)
+		local onBar: { [string]: Rect } =
+			{ tools = layout.tools, power = layout.power, clock = layout.clock, ends = layout.ends }
+		if layout.title then
+			onBar.title = layout.title
+		end
+		for _, group in { panels, onBar } do
+			for at, rect in group do
+				assert(rect.x >= 0 and rect.y >= 0 and rect.w > 0 and rect.h > 0, `{name}: {at} has no room`)
+				assert(rect.x + rect.w <= width and rect.y + rect.h <= height, `{name}: {at} leaves the screen`)
+				for other, second in group do
+					assert(at == other or not overlap(rect, second), `{name}: {at} and {other} overlap`)
+				end
+			end
+		end
+		for at, rect in onBar do
+			assert(rect.y + rect.h <= layout.bar.h, `{name}: {at} hangs out of the bar`)
 		end
 
-		-- The mech goes in the free room, so no panel may cover any of it.
+		-- Every button stays wide and tall enough to press, and the clock and the Power stay readable.
+		local gap = BuilderLayout.BUTTON_GAP
+		assert(GridFit.cell(layout.tools.w, BuilderLayout.TOOLS, gap) >= 52, `{name}: the tools are too narrow`)
+		assert(GridFit.cell(layout.ends.w, 2, gap) >= 52, `{name}: EXIT and SAVE are too narrow`)
+		assert(layout.tools.h >= 34 and layout.ends.h >= 34, `{name}: the bar's buttons are too short`)
+		assert(layout.power.w >= 100 and layout.clock.w >= 90, `{name}: the Power or the clock is too narrow`)
+		local more = layout.more
+		if more then
+			local rows = math.ceil(BuilderLayout.MORE / layout.moreColumns)
+			assert(GridFit.cell(more.w, layout.moreColumns, gap) >= 52, `{name}: the other tools are too narrow`)
+			assert(GridFit.cell(more.h, rows, gap) >= 33, `{name}: the other tools are too short`)
+		end
+
+		-- The mech goes in the free room, which only the part list may cover.
 		local free = layout.free
 		assert(free.w >= 250 and free.h >= 150, `{name}: the mech has no room`)
 		assert(free.x >= 0 and free.x + free.w <= width and free.y + free.h <= height, `{name}: the room is off screen`)
-		for _, rect in shown do
-			assert(not overlap(rect, free), `{name}: a panel covers the mech`)
+		if not isList then
+			for at, rect in panels do
+				assert(not overlap(rect, free), `{name}: {at} covers the mech`)
+			end
 		end
 
 		-- Every edge of a ball in the middle of the mech's room stays inside it. The numbers for the phone are from a
@@ -87,35 +124,44 @@ for _, screen in screens do
 		-- It also fills the room one way, so it isn't smaller than it has to be.
 		assert(right - left > free.w * 0.75 or bottom - top > free.h * 0.75, `{name}: the mech could be bigger`)
 
-		assert(not (layout.look and layout.compact), `{name}: phones keep their tools`)
-		if layout.compact then
-			assert(layout.chip and not layout.hotbar, `{name}: phones show the summary line, not the quick slots`)
-			assert(not (layout.inventory and layout.stats), `{name}: phones show one drawer at a time`)
-			assert((layout.inventory ~= nil) == (drawer == "Parts") and (layout.stats ~= nil) == (drawer == "Stats"))
-			local sheet = layout.inventory or layout.stats
-			if sheet then
-				assert(sheet.w * sheet.h <= width * height * 0.45, `{name}: the drawer hides too much of the mech`)
-				assert(sheet.w >= 280 and sheet.h >= 190, `{name}: the drawer is too small to use`)
-			end
-		elseif drawer then
-			-- Q brings out every panel at once, like Robocraft's inventory.
-			assert(not layout.look, `{name}: an open drawer shows the panels`)
-			assert(layout.inventory and layout.stats and layout.hotbar, `{name}: big screens show every panel`)
-			assert(layout.slot >= 40, `{name}: the quick slots are too small to tap`)
-			assert(layout.hotbar.w == 9 * layout.slot + 8 * 4)
-		else
-			-- Put away, only the summary, the help and the quick slots stay, and the mech gets almost the whole screen.
-			assert(layout.look and not layout.inventory and not layout.stats, `{name}: the panels are put away`)
-			assert(layout.chip and layout.hotbar, `{name}: the summary and the quick slots stay`)
-			assert(free.w >= width * 0.9, `{name}: the mech gets the whole width`)
-			-- The crosshair in the middle of the screen is never under a panel.
+		assert(layout.look == (not layout.compact and open.drawer == nil), `{name}: only a computer has the crosshair`)
+		if layout.look then
+			-- The crosshair in the middle of the screen is never under a panel, and the mech stands around it.
 			local middle = { x = width / 2 - 20, y = height / 2 - 20, w = 40, h = 40 }
-			for _, rect in shown do
-				assert(not overlap(rect, middle), `{name}: a panel covers the crosshair`)
+			for at, rect in panels do
+				assert(not overlap(rect, middle), `{name}: {at} covers the crosshair`)
 			end
+			assert(free.x + free.w / 2 == width / 2, `{name}: the mech is in the middle`)
+			assert(layout.mech and layout.help and layout.tag, `{name}: the numbers, the keys and the part's name show`)
+		end
+		assert((layout.cards ~= nil) == isList and (layout.kinds ~= nil) == isList, `{name}: the part list`)
+		assert((layout.paint ~= nil) == (open.name == "paint"), `{name}: the paint panel`)
+		assert((layout.stats ~= nil) == (open.name == "numbers"), `{name}: all the numbers`)
+		local cards = layout.cards
+		if cards then
+			local card = layout.card
+			local used = layout.columns * card.w + (layout.columns - 1) * layout.gap + BuilderLayout.BAR
+			assert(used <= cards.w and card.w >= 100, `{name}: the cards don't fit`)
+			assert(cards.h >= 2 * card.h, `{name}: less than two lines of cards show`)
+			assert(layout.detail, `{name}: a picked part needs its panel`)
+		end
+		local hotbar = layout.hotbar
+		assert((hotbar ~= nil) == (width > height), `{name}: only an upright screen has no quick slots`)
+		if hotbar then
+			assert(layout.slot >= 40, `{name}: the quick slots are too small to tap`)
+			assert(hotbar.w == 9 * layout.slot + 8 * BuilderLayout.SLOT_GAP)
+		end
+		local sheet = layout.paint or layout.stats
+		if sheet and layout.compact then
+			assert(sheet.w * sheet.h <= width * height * 0.45, `{name}: the sheet hides too much of the mech`)
+			assert(sheet.w >= 240 and sheet.h >= 190, `{name}: the sheet is too small to use`)
 		end
 	end
 end
+-- The frame in docs/screens/robocraft/builder-parts.jpg: five cards of about 159 by 134 on a PC, and five on a phone.
+local pc = BuilderLayout.of(1280, 720, "Parts")
+assert(pc.columns == 5 and math.abs(pc.card.w - 159) <= 4 and pc.card.h == 134, "the PC frame has five cards a line")
+assert(BuilderLayout.of(844, 390, "Parts").columns == 5, "the phone frame has five cards a line")
 assert(BuilderLayout.of(359, 718).compact and BuilderLayout.of(705, 338).compact)
 assert(not BuilderLayout.of(1280, 720).compact)
-print("ok: builder panels fit phones, tablets and monitors without covering the mech")
+print("ok: the builder fits phones, tablets and monitors without covering the mech")

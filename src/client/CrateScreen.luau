@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local BuyText = require(Shared:WaitForChild("BuyText"))
 local Crates = require(Shared:WaitForChild("Crates"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local Parts = require(Shared:WaitForChild("Parts"))
@@ -12,6 +13,7 @@ local Products = require(Shared:WaitForChild("Products"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local OfferCard = require(script.Parent:WaitForChild("OfferCard"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
@@ -25,6 +27,11 @@ local ORDER = { "Rustbox", "Lockbox", "Warden", "Doomsday", "Contraband", "Kingp
 local SMALL_ROW = 32
 -- The most ways to buy one Robux crate, such as 1, 5 or 10 at once.
 local MOST_OFFERS = 3
+-- The names of the smaller sizes. The biggest has the red BEST ribbon and says how many it holds.
+local OFFER_NAMES = { "GOOD", "BETTER" }
+-- The offers' colors from the smallest to the best, and how tall one is for its width.
+local OFFER_TINTS: { OfferCard.Tint } = { "Steel", "Blue", "Gold" }
+local OFFER_GAP, OFFER_TALL, OFFER_MOST = 14, 1.42, 230
 
 -- Whole numbers stay short, and small chances keep every digit.
 local function percent(value: number): string
@@ -80,26 +87,27 @@ function CrateScreen.start()
 	buyButton.Size = UDim2.new(1, 0, 0, 60)
 	buyButton.TextSize = 22
 	Ui.tint(buyButton, "Hot")
-	local robuxButtons: { TextButton } = {}
-	-- The tag on the bundle that gives the most crates.
-	local bestValue: { TextLabel } = {}
+	-- The Robux offers side by side. Each whole card is a button.
+	local offerRow = Instance.new("Frame")
+	offerRow.BackgroundTransparency = 1
+	offerRow.LayoutOrder = 1001
+	offerRow.Parent = panel
+	local offerList = Ui.list(offerRow, OFFER_GAP, true)
+	offerList.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	offerList.VerticalAlignment = Enum.VerticalAlignment.Center
+	local offers: { OfferCard.Offer } = {}
 	for at = 1, MOST_OFFERS do
-		local button = Ui.button(panel, "", 1000 + at)
-		button.Size = UDim2.new(1, 0, 0, 60)
-		button.TextSize = 22
-		Ui.tint(button, "Hot")
-		robuxButtons[at] = button
-		local tag = Ui.label(button, "BEST VALUE", 15, Ui.fonts.title)
-		tag.AnchorPoint = Vector2.new(1, 0.5)
-		tag.Position = UDim2.new(1, -10, 0.5, 0)
-		tag.AutomaticSize = Enum.AutomaticSize.X
-		tag.Size = UDim2.fromOffset(0, 24)
-		tag.BackgroundTransparency = 0
-		tag.BackgroundColor3 = Ui.colors.bad
-		tag.TextWrapped = false
-		tag.Visible = false
-		Ui.pad(tag, 8, 0)
-		bestValue[at] = tag
+		offers[at] = OfferCard.create(offerRow, at)
+	end
+	-- Makes the cards share the row's width, with room for the ribbon and the star that stick out.
+	local function fitOffers(shown: number)
+		local each = (offerRow.AbsoluteSize.X - (shown + 1) * OFFER_GAP) / math.max(shown, 1)
+		local width = math.floor(math.clamp(each, 1, OFFER_MOST))
+		local tall = math.floor(width * OFFER_TALL)
+		for _, offer in offers do
+			offer.button.Size = UDim2.fromOffset(width, tall)
+		end
+		offerRow.Size = UDim2.new(1, 0, 0, math.floor(tall * 1.12) + 8)
 	end
 	-- How many of the crate on the screen the player had a moment ago, to notice when a purchase arrives.
 	local hadBefore = 0
@@ -208,10 +216,7 @@ function CrateScreen.start()
 		menu.split(not isHome)
 		kindTitle.Visible = not isHome
 		kindGrid.Visible = not isHome
-		for at, button in robuxButtons do
-			button.Visible = false
-			bestValue[at].Visible = false
-		end
+		offerRow.Visible = false
 		if id then
 			local crate = Crates.list[id]
 			local have = count(id)
@@ -226,20 +231,40 @@ function CrateScreen.start()
 			Ui.tintBuy(buyButton, crate.price)
 			buyButton.Text = `BUY FOR {UiText.number(crate.price or 0)} SCRAP`
 			local isSold = buyButton.Visible
-			local most, mostAt = 1, 0
-			for at, offer in Products.offers("Crate", id) do
-				local button, robux = robuxButtons[at], RobuxPrices.get(offer.product)
-				if button and robux and canBuy then
-					button.Visible, isSold = true, true
-					button.Text = `BUY {offer.count} FOR {UiText.number(robux)} ROBUX`
-					if offer.count > most then
-						most, mostAt = offer.count, at
+			local sold = Products.offers("Crate", id)
+			local first = sold[1]
+			local single = if first and first.count == 1 then RobuxPrices.get(first.product) else nil
+			local shown, bestAt, bestSaving = 0, 0, 0
+			for at, card in offers do
+				local offer = sold[at]
+				local robux = if offer and canBuy then RobuxPrices.get(offer.product) else nil
+				card.button.Visible = robux ~= nil
+				if offer and robux then
+					shown += 1
+					isSold = true
+					card.paint(OFFER_TINTS[at])
+					local holds = if offer.count == 1 then "1 crate" else `{offer.count} crates`
+					local isLast = at == #sold
+					card.name.Text = if isLast then string.upper(holds) else OFFER_NAMES[at] or string.upper(holds)
+					card.setDetail(if isLast then "" else holds)
+					card.setPrice(UiText.number(robux), "Robux")
+					if menu.isShown() then
+						PartPreview.crates(card.view, id, offer.count)
+					end
+					local saving = if single then BuyText.saving(offer.count, robux, single) else 0
+					card.setSticker("SAVE", if saving > 0 then `{saving}%` else nil)
+					if saving > bestSaving then
+						bestSaving, bestAt = saving, at
 					end
 				end
 			end
-			-- Anchoring: the biggest bundle is marked as the best deal.
-			if bestValue[mostAt] then
-				bestValue[mostAt].Visible = true
+			-- Anchoring: the bundle that really saves the most is marked as the best one.
+			for at, card in offers do
+				card.setBest(at == bestAt)
+			end
+			offerRow.Visible = shown > 0
+			if shown > 0 then
+				fitOffers(shown)
 			end
 			local short = if buyButton.Visible and crate.price then crate.price - Ui.scrap() else 0
 			-- The button to open it is at the top.
@@ -306,6 +331,8 @@ function CrateScreen.start()
 			end
 			panel.CanvasPosition = Vector2.zero
 			local name = Crates.list[id].name
+			-- The button says how many it opens, so nobody opens ten by mistake.
+			local more = math.min(count(id), Crates.MOST_AT_ONCE)
 			RevealScreen.show(
 				parts,
 				name,
@@ -313,7 +340,8 @@ function CrateScreen.start()
 					then function()
 						openCrates(many)
 					end
-					else nil
+					else nil,
+				if many and more > 1 then `Open {more} more` else "Open another"
 			)
 		else
 			message = "That didn't open. Try again."
@@ -360,8 +388,8 @@ function CrateScreen.start()
 		panel.CanvasPosition = Vector2.zero
 		refresh()
 	end)
-	for at, button in robuxButtons do
-		button.Activated:Connect(function()
+	for at, card in offers do
+		card.button.Activated:Connect(function()
 			local id = viewing
 			local offer = id and Products.offers("Crate", id)[at]
 			if busy or not offer then

@@ -24,6 +24,13 @@ for id, product in Products.list do
 		assert(count == 1 or count == 3 or count == 10, `Product {id} isn't a bundle of 1, 3 or 10`)
 	elseif product.kind == "Palette" then
 		assert(shopPalettes[product.id] and count == 1, `Product {id} isn't a palette from the shop`)
+		local isLimited = false
+		for _, pack in Paint.packs do
+			isLimited = isLimited or (pack.id == product.id and pack.limited == true)
+		end
+		-- Otherwise a limited palette would sell without a number, or a normal one would run out.
+		assert((product.limited == true) == isLimited, `Product {id} and its palette disagree about being limited`)
+		assert(not (isLimited and product.gift), `Limited palette {id} can be gifted`)
 	elseif product.kind == "Finish" then
 		assert(SOLD_FINISHES[product.id] and count == 1, `Product {id} isn't a finish from the shop`)
 	elseif product.kind == "SeasonSkip" then
@@ -187,6 +194,8 @@ local KNOWN = {
 local copy: number? = nil
 local numbers: { [string]: number } = {}
 local boosts: { string } = {}
+-- Each thanks the buyer's game heard: the product, and whether it was a gift.
+local thanks: { string } = {}
 local friend: number? = 42
 local sent: { string } = {}
 local canSend = true
@@ -256,6 +265,11 @@ local environment = {
 					return canSend
 				end,
 			},
+			PurchaseThanks = {
+				send = function(_, id: number, isGift: boolean)
+					table.insert(thanks, `{id} {isGift}`)
+				end,
+			},
 			ServerBoosts = {
 				add = function(_, kind: string)
 					table.insert(boosts, kind)
@@ -295,12 +309,14 @@ end
 assert(buy("a", 7) == "granted" and stored.a, "A purchase wasn't handed out")
 assert(buy("a", 7) == "granted" and #given == 1, "Roblox asked twice, and it was given twice")
 assert(#paid == 1 and paid[1] == 7, "Roblox asked twice, and the tracking counted the purchase twice")
+assert(#thanks == 1 and thanks[1] == "7 false", "The buyer wasn't thanked exactly once")
 assert(buy("b", 8) == "later" and #given == 1, "An unknown product was confirmed")
 -- A gift goes to the friend, once, and only counts once it is in their box.
 canSend = false
 assert(buy("g", 9) == "later" and not table.find(given, "g"), "A gift that wasn't sent was confirmed")
 canSend = true
 assert(buy("g", 9) == "granted" and buy("g", 9) == "granted" and #sent == 1 and sent[1] == "g to 42")
+assert(#thanks == 2 and thanks[2] == "9 true", "A gift that wasn't sent was thanked for, or one that was wasn't")
 friend = nil
 assert(buy("h", 9) == "granted" and stored.h and #sent == 1, "A gift without a receiver was lost")
 failures = 3

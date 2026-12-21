@@ -21,6 +21,41 @@ Drafted by Claude on 2026-12-21, after Justin asked for screens more like Robocr
 | After opening crates | [reveal](shop-robocraft/reveal.jpg) |
 | A small alert | [alert](shop-robocraft/alert.jpg) |
 | Colors, type and buttons | [style](shop-robocraft/style.jpg) |
+| Buy buttons and offers | [buy-buttons](shop-robocraft/buy-buttons.jpg) |
+
+## The emote wheel and finding a squad
+
+Approved by Justin on 2026-12-21, with the note that the icons should be models like in RIVALS: every emote shows a gray 3D figure that does the emote. The wheel around a pilot keeps flat icons, because its options have no pose (Claude's choice). The design is [this canvas](https://claude.ai/artifact/C7gDh6jCyPVTj4QE5e95VC), which only Justin can open. In the game the pilots are the players' own avatars. Names and numbers are sample data.
+
+- **From [Warframe](https://www.destructoid.com/how-trading-works-in-warframe/):** a pilot in Maroo's Bazaar raises an arm under a floating list, and others walk up to them. Its wheel is see-through, with the name in the middle.
+- **From [RIVALS](https://www.youtube.com/watch?v=1C3bcB0G9Ls):** eight wedges, each with a figure and a name, and the picked one lights up.
+- **From [Final Fantasy XIV](https://na.finalfantasyxiv.com/uiguide/party/party-how/party_invite.html):** the invite is in a menu on the other player. Ours is a wheel, as Justin asked.
+
+| Screen | PC above, phone sideways below |
+| --- | --- |
+| Hold G: the emote wheel | [wheel](emotes/wheel.jpg) |
+| Looking for a squad | [sign](emotes/sign.jpg) |
+| The wheel around a pilot | [interact-wheel](emotes/interact-wheel.jpg) |
+| Teamed up | [joined](emotes/joined.jpg) |
+| In Solo, both ride to Duo | [ride-to-duo](emotes/ride-to-duo.jpg) |
+| Change emotes | [change-emotes](emotes/change-emotes.jpg) |
+
+## Missing parts of a copied build
+
+Approved by Justin on 2026-12-21, after Robocraft's Robot Shop, whose side panel lists every part a robot comes with.
+
+| What | PC above, phone sideways below |
+| --- | --- |
+| What a copied build still needs | [missing-parts](builder/missing-parts.jpg) |
+
+## Alerts and boosts
+
+Approved by Justin on 2026-12-21, with the note that the first alerts got in the way too much. They are small lines in the top right corner, after the server messages of Sol's RNG. The scene behind them is only a sketch, and the panels use the lighter slate blue in the game.
+
+| What | PC above, phone sideways below |
+| --- | --- |
+| Someone pulled a rare part | [rare-drop](alerts/rare-drop.jpg) |
+| Someone boosted the server | [server-boost](alerts/server-boost.jpg) |
 
 ## A crate opening
 
@@ -30,6 +65,25 @@ Approved by Justin on 2026-12-21. The moving version is on [this canvas](https:/
 | --- | --- |
 | The burst of a Forbidden part | [forbidden](celebration/forbidden.jpg) |
 | The four strengths, from Junk to Forbidden | [strengths](celebration/strengths.jpg) |
+
+The same show without a crate thanks for every Robux purchase: "THANK YOU!" with the name of what was bought, in the color of the part's grade, or in gold if it has none.
+
+## Titles
+
+Approved by Justin on 2026-12-21, after the name tags of Roblox BedWars. In the game the player's real pilot stands beside the list.
+
+| What | PC | Phone |
+| --- | --- | --- |
+| Picking a title | [pc](titles/pc.jpg) | [phone](titles/phone.jpg) |
+
+## Extras
+
+Approved by Justin on 2026-12-21. The boost cards come from Steal a Brainrot's server luck card, and the numbered copies from Roblox Marketplace limiteds. In the game both groups share one page, and the rays behind the pictures wait for an image.
+
+| What | PC | Phone |
+| --- | --- | --- |
+| Server boosts | [pc](extras/boosts-pc.jpg) | [phone](extras/boosts-phone.jpg) |
+| Limited palettes | [pc](extras/limited-pc.jpg) | [phone](extras/limited-phone.jpg) |
 
 ## The other screens, Robocraft look
 
@@ -42,13 +96,17 @@ Designed by Claude on 2026-12-21, in the look Justin approved the same day for e
 
 | Screen | PC above, phone sideways below | In the game |
 | --- | --- | --- |
-| Hangar, on foot | [hangar](robocraft/hangar.jpg) | not yet |
+| Hangar, on foot | [hangar](robocraft/hangar.jpg) | yes |
 | Fight | [fight](robocraft/fight.jpg) | yes |
 | End of a match | [results](robocraft/results.jpg) | yes |
-| Your parts | [parts](robocraft/parts.jpg) | not yet |
-| Builder, flying | [builder](robocraft/builder.jpg) | not yet |
-| Builder, parts open | [builder-parts](robocraft/builder-parts.jpg) | not yet |
+| Your parts | [parts](robocraft/parts.jpg) | yes |
+| Builder, flying | [builder](robocraft/builder.jpg) | yes |
+| Builder, parts open | [builder-parts](robocraft/builder-parts.jpg) | yes |
 | Watching a fight | [watching](robocraft/watching.jpg) | yes |
+
+In the hangar, the Leaderboard button stays, below the level, and the first steps of a new player keep their own box at the top middle. What the game does differently in the parts window: the icons of the kinds are small pictures of our own parts, JOINTS and ARMS have their own rows, SELL shows its price, and there is no red dot yet, because the game doesn't keep track of which parts are new.
+
+What the game does differently in the builder: REMOVE, ROTATE, REDO, CENTER and ARCHIVE have buttons of their own, so phones can reach them. The time left in the match sits on the bar. The kinds use the same small part pictures as the parts window, and there is no red dot. An upright phone has no quick slots.
 
 What the game does differently in a fight: there is no list of who destroyed whom yet, and the score and the damage sit in the top left corner with the other lines.
 
@@ -107,6 +165,19 @@ The pictures still show "Clone #12" over the pilots. In the game the player's na
 | Top clans this week | [top-clans](clans/top-clans.jpg) |
 | Invites | [invites](clans/invites.jpg) |
 | An invite in the hangar | [alert](clans/alert.jpg) |
+
+## Player statistics
+
+Designed by Claude on 2026-12-21 in the Robocraft look, with layouts after Robocraft's battle stats and Robot Shop, the profiles of RIVALS and Mech Arena, and Arsenal's player page. Approved by Justin on 2026-12-21. The design is [this canvas](https://claude.ai/artifact/SNRujDMBJszd8v16N7QV6f), which only Justin can open. Names and numbers are sample data. The rules are in [Player statistics](../DESIGN.md#player-statistics). The game has no Esc hint, because Roblox keeps that key for its own menu.
+
+| Screen | PC above, phone sideways below |
+| --- | --- |
+| My stats | [my-stats](stats/my-stats.jpg) |
+| Players here | [players-here](stats/players-here.jpg) |
+| Another pilot | [inspect](stats/inspect.jpg) |
+| Interact prompt on a pilot nearby | [interact](stats/interact.jpg) |
+| Pilot wheel, from [the emote design](https://claude.ai/artifact/C7gDh6jCyPVTj4QE5e95VC), approved by Justin on 2026-12-21 | [interact-wheel](emotes/interact-wheel.jpg), its icons are `icons/wheel-*.png`. Its Report slice was dropped |
+| Squad invite | [squad-invite](stats/squad-invite.jpg) |
 
 ## Icons
 

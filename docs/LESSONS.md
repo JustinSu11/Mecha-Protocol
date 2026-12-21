@@ -326,7 +326,15 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** by eye: Danny's agent watches a low and a high grade open in Studio
 - **Repeats:** 0
 
-### L35. Grimdark is a style, not a dim room
+### L35. Show the real thing instead of a flat icon
+
+- **Meant:** Where a choice is something you can see in the game, such as an emote, players should see the model itself, as in RIVALS. A flat icon of it looks cheaper than the games Justin compares us with.
+- **Sure:** my reading
+- **Do:** Put a live 3D model in the button for emotes, parts, crates and mechs. Keep flat icons for actions without a shape, such as Block.
+- **From:** Justin, 2026-12-21
+- **Check:** by eye: the frame next to its references
+
+### L36. Grimdark is a style, not a dim room
 
 - **Meant:** After the grimdark pass the hangar was too dark to enjoy, and one lighting setup looked fine on a clear sky and gloomy on the others. Heavy, worn metal still needs enough light to see the mech and its paint.
 - **Sure:** my reading

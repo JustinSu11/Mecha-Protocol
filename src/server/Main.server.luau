@@ -16,6 +16,7 @@ require(script.Parent.PilotTag).start()
 require(script.Parent.ClanHall).start()
 require(script.Parent.Remotes.Clan).start()
 require(script.Parent.Remotes.Stats).start()
+require(script.Parent.Remotes.SquadInvite).start()
 
 local yard = workspace:FindFirstChild("SoloYard")
 if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
@@ -47,6 +48,7 @@ if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
 		require(script.Parent.Remotes.QuickTravel).start(yard)
 		require(script.Parent.Remotes.ElevatorPanel).start()
 		require(script.Parent.Remotes.Watch).start()
+		require(script.Parent.Remotes.SquadSign).start()
 		require(script.Parent.Remotes.Admin).start()
 		require(script.Parent.Remotes.CrateOpening).start()
 		require(script.Parent.Alerts).start()
@@ -54,6 +56,7 @@ if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
 		require(script.Parent.Remotes.PartStore).start()
 		require(script.Parent.Remotes.MarketStall).start()
 		require(script.Parent.Remotes.WearTitle).start()
+		require(script.Parent.Remotes.OrderEmotes).start()
 		require(script.Parent.Remotes.RobuxShop).start()
 		require(script.Parent.Remotes.Rig).start()
 		require(script.Parent.Remotes.Mend).start()

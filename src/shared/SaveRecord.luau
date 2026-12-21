@@ -46,6 +46,8 @@ export type Save = {
 	season: Season.State,
 	-- Who gets the next gift of each product, as user IDs. Kept until Roblox confirms the purchase.
 	gifting: { [string]: number },
+	-- The order of their emote wheel, as ids. Empty until they change it. See Emotes.sorted.
+	emotes: { string },
 }
 -- What the player bought from the Black Market on `day`, counted in days since 1970 UTC.
 export type Market = { day: number, bought: { [string]: number } }
@@ -61,8 +63,8 @@ export type Record = { save: Save, lock: Lock? }
 -- Version 9 added schemes. Version 10 added deaths. Version 11 added finish to the parts of a build.
 -- Version 12 added turn to the parts of a build. Version 13 added receipts.
 -- Version 14 added kingpinDry. Version 15 added daily.
--- Version 16 added firstFightDone. Version 17 added extras, season and gifting.
-local VERSION = 17
+-- Version 16 added firstFightDone. Version 17 added extras, season and gifting. Version 18 added emotes.
+local VERSION = 18
 -- Roblox only sends a purchase again until it was confirmed, so old ones can go.
 SaveRecord.MOST_RECEIPTS = 100
 -- A server that crashed never releases its lock. After this many seconds without a refresh, it no longer counts.
@@ -96,6 +98,7 @@ local function fresh(): Save
 		extras = {},
 		season = Season.fresh(),
 		gifting = {},
+		emotes = {},
 	}
 end
 
@@ -182,18 +185,18 @@ local function readDaily(raw: unknown): Contracts.Daily?
 	return { day = day, progress = progress }
 end
 
-local function readReceipts(raw: unknown): { string }?
+local function readTexts(raw: unknown): { string }?
 	if type(raw) ~= "table" then
 		return nil
 	end
-	local receipts: { string } = {}
-	for _, purchase in raw :: { [unknown]: unknown } do
-		if type(purchase) ~= "string" then
+	local texts: { string } = {}
+	for _, text in raw :: { [unknown]: unknown } do
+		if type(text) ~= "string" then
 			return nil
 		end
-		table.insert(receipts, purchase)
+		table.insert(texts, text)
 	end
-	return receipts
+	return texts
 end
 
 -- Reads stored data without trusting it. Returns nothing if any of it is wrong.
@@ -233,7 +236,7 @@ local function readSave(raw: unknown): Save?
 		return nil
 	end
 	local schemes: { Paint.Coat }? = if version < 9 then {} else Paint.readSchemes(data.schemes)
-	local receipts = if version < 13 then {} else readReceipts(data.receipts)
+	local receipts = if version < 13 then {} else readTexts(data.receipts)
 	if not feats or not achieved or not market or not schemes or not receipts then
 		return nil
 	end
@@ -254,7 +257,8 @@ local function readSave(raw: unknown): Save?
 	local extras = if version < 17 then {} else readCounts(data.extras)
 	local season = if version < 17 then Season.fresh() else readSeason(data.season)
 	local gifting = if version < 17 then {} else readGifting(data.gifting)
-	if not extras or not season or not gifting then
+	local emotes = if version < 18 then {} else readTexts(data.emotes)
+	if not extras or not season or not gifting or not emotes then
 		return nil
 	end
 	local save: Save = {
@@ -280,6 +284,7 @@ local function readSave(raw: unknown): Save?
 		extras = extras,
 		season = season,
 		gifting = gifting,
+		emotes = emotes,
 	}
 	for _, stored in builds :: { [unknown]: unknown } do
 		local build = MechLayout.read(stored)

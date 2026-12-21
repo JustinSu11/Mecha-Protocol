@@ -11,6 +11,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Grades = require(Shared:WaitForChild("Grades"))
 local GridFit = require(Shared:WaitForChild("GridFit"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local BuyButton = require(script.Parent:WaitForChild("BuyButton"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
 
@@ -84,6 +85,8 @@ local TAB_HEIGHT, TAB_ROOM, TAB_LETTER = 34, 26, 8.5
 local RULE, LIP = 2, 3
 -- Every corner is this round at most. Dots, coins and switches ask for ROUND or more and stay circles.
 local CORNER, ROUND = 2, 900
+-- On a phone, a line has at most this many cards, so the model and the price stay big.
+local NARROW, NARROW_COLUMNS = 860, 3
 -- A card: how tall, how wide at least, the gap between two, the strip with its grade, and how tall its picture is.
 local ITEM_HEIGHT, ITEM_WIDTH, ITEM_GAP, ITEM_STRIP, ITEM_ART = 206, 150, 10, 20, 112
 -- How long the shine takes to cross a card of the top grades, in seconds.
@@ -197,6 +200,7 @@ function ShopUi.key(parent: Instance, text: string, height: number): TextLabel
 end
 
 function ShopUi.tint(button: TextButton, look: Look)
+	BuyButton.wear(button, if look == "Hot" then "Can" else nil)
 	local colors = LOOKS[look]
 	button.BackgroundColor3 = colors.color
 	button.TextColor3 = colors.text
@@ -210,10 +214,7 @@ end
 -- costs Robux and stays green.
 function ShopUi.tintBuy(button: TextButton, price: number?)
 	local short = price ~= nil and ShopUi.scrap() < price
-	ShopUi.tint(button, if short then "Off" else "Hot")
-	if short then
-		button.TextColor3 = ShopUi.colors.short
-	end
+	BuyButton.wear(button, if short then "Short" else "Can")
 end
 
 -- Takes a button's darker bottom edge off, so it shows one color of its own, such as a grade's.
@@ -487,6 +488,9 @@ function ShopUi.cards(parent: Instance, order: number, isEven: boolean?): Frame
 	local function fit()
 		local width = grid.AbsoluteSize.X
 		local columns = GridFit.columns(width, ITEM_WIDTH, ITEM_GAP)
+		if width < NARROW then
+			columns = math.min(columns, NARROW_COLUMNS)
+		end
 		if isEven then
 			local count = 0
 			for _, card in grid:GetChildren() do
