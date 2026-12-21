@@ -6,7 +6,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Barrel = require(Shared:WaitForChild("Barrel"))
+local Energy = require(Shared:WaitForChild("Energy"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local ScreenFit = require(Shared:WaitForChild("ScreenFit"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
@@ -34,6 +36,44 @@ local function group(parent: Instance): Frame
 	made.BackgroundTransparency = 1
 	made.Parent = parent
 	return made
+end
+
+-- Weapon energy shows as two upright bars beside the mark, where the eye already is, as in the game screens design.
+-- Teal, because blue is the shield and violet the abilities. They blink red while no gun left can pay for a shot.
+local ENERGY_COLOR = Color3.fromHex("#2ee6c4")
+local BLINK = 0.25
+
+type Meter = { frame: Frame, fill: Frame }
+
+local function meter(parent: Instance): Meter
+	local frame = Instance.new("Frame")
+	frame.AnchorPoint = Vector2.new(0.5, 0.5)
+	frame.BackgroundColor3 = Ui.colors.well
+	frame.BackgroundTransparency = 0.4
+	frame.ClipsDescendants = true
+	Ui.corner(frame, 99)
+	Ui.stroke(frame, Ui.colors.bone, 2)
+	frame.Parent = parent
+	local fill = Instance.new("Frame")
+	fill.AnchorPoint = Vector2.new(0, 1)
+	fill.Position = UDim2.fromScale(0, 1)
+	fill.BorderSizePixel = 0
+	fill.Parent = frame
+	Ui.corner(fill, 99)
+	return { frame = frame, fill = fill }
+end
+
+-- What the cheapest shot of the mech's guns costs, or nothing when it has no gun left.
+local function cheapest(mech: Model): number?
+	local least: number? = nil
+	for _, block in mech:GetChildren() do
+		local part = Parts.list[block.Name]
+		if part and part.gun and block:IsA("BasePart") then
+			local cost = Energy.cost(part.gun)
+			least = if least then math.min(least, cost) else cost
+		end
+	end
+	return least
 end
 
 -- Whether the mech has a gun or fist left, and whether any of them can reach the target.
@@ -77,6 +117,12 @@ function Crosshair.start()
 	bar(ticks, TICK, THICK, Ui.colors.bone).Position = UDim2.new(0.5, reach, 0.5, 0)
 	bar(cross, THICK + 1, SIZE - 8, Ui.colors.bad).Rotation = 45
 	bar(cross, THICK + 1, SIZE - 8, Ui.colors.bad).Rotation = -45
+	local meters = { meter(mark), meter(mark) }
+	local percent = Ui.label(mark, "", 13, Ui.fonts.number)
+	percent.AnchorPoint = Vector2.new(0, 0.5)
+	percent.Size = UDim2.fromOffset(44, 16)
+	percent.TextXAlignment = Enum.TextXAlignment.Left
+	Ui.outline(percent)
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	RunService.PreRender:Connect(function()
@@ -95,6 +141,27 @@ function Crosshair.start()
 		mark.Position = UDim2.fromOffset(spot.X, spot.Y)
 		ticks.Visible = reaches
 		cross.Visible = not reaches
+		-- Smaller on a phone held sideways, as in the design.
+		local small = gui.AbsoluteSize.Y < 500
+		local height, width, gap = if small then 48 else 70, if small then 7 else 9, if small then 24 else 34
+		local energy = Energy.of(mech, workspace:GetServerTimeNow())
+		local least = cheapest(mech)
+		local short = least ~= nil and energy < least
+		local color = if short and os.clock() % (BLINK * 2) < BLINK then Ui.colors.bad else ENERGY_COLOR
+		for side, made in meters do
+			made.frame.Size = UDim2.fromOffset(width, height)
+			made.frame.Position = UDim2.new(0.5, (if side == 1 then -1 else 1) * (gap + width / 2), 0.5, 0)
+			made.fill.Size = UDim2.fromScale(1, energy / Energy.FULL)
+			made.fill.BackgroundColor3 = color
+		end
+		-- The percent stays on the screen, even with the mouse at its edge or past it. It is 16 high and centered, so its
+		-- top is 8 above where it is placed.
+		local screen = gui.AbsoluteSize
+		local x = ScreenFit.offset(spot.X, gap + width + 6, 44, screen.X, 4)
+		local y = ScreenFit.offset(spot.Y - 8, height / 2 - 8, 16, screen.Y, 4)
+		percent.Position = UDim2.new(0.5, x, 0.5, y)
+		percent.Text = `{math.floor(energy / Energy.FULL * 100)}%`
+		percent.TextColor3 = color
 	end)
 end
 

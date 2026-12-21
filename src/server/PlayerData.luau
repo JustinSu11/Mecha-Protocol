@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Achievements = require(ReplicatedStorage.Shared.Achievements)
+local AdminActions = require(ReplicatedStorage.Shared.AdminActions)
 local Contracts = require(ReplicatedStorage.Shared.Contracts)
 local MatchRewards = require(ReplicatedStorage.Shared.MatchRewards)
 local BlackMarket = require(ReplicatedStorage.Shared.BlackMarket)
@@ -27,6 +28,8 @@ local Tracking = require(script.Parent.Tracking)
 local PlayerData = {}
 
 local AUTOSAVE_EVERY = 90
+-- In `extras`, marks a save an admin asked to start over with, so the tester kit waits one visit.
+local NEW_PLAYER = "AdminNewPlayer"
 -- Long enough for the server a player just left to finish saving.
 local TRIES = 8
 local TRY_AGAIN_AFTER = 4
@@ -508,6 +511,58 @@ function PlayerData.addPurchase(player: Player, purchase: string, product: Produ
 	end
 end
 
+-- An admin gives a player something from the panel. The caller checked the admin and the request.
+function PlayerData.give(player: Player, kind: AdminActions.GiveKind, id: string, count: number): boolean
+	local save = saves[player]
+	if not save then
+		return false
+	end
+	if kind == "Part" then
+		save.owned[id] = (save.owned[id] or 0) + count
+	elseif kind == "Crate" then
+		save.crates[id] = (save.crates[id] or 0) + count
+	elseif kind == "Scrap" then
+		save.scrap += count
+	else
+		save.xp += count
+		Levels.claim(save)
+	end
+	publish(player, save)
+	return true
+end
+
+-- Tops an admin's save up to the tester kit again.
+function PlayerData.refill(player: Player): boolean
+	local save = saves[player]
+	if not save then
+		return false
+	end
+	TesterKit.fill(save)
+	publish(player, save)
+	return true
+end
+
+-- Starts the player over with a new save, stores it and sends them out of the server. With `once`, an admin plays the
+-- next visit as a new player and gets their kit back the visit after. Returns whether the new save was stored.
+function PlayerData.wipe(player: Player, message: string, once: boolean): boolean
+	local _, starter = SaveRecord.open(nil, server, os.time())
+	if not saves[player] or not starter then
+		return false
+	end
+	if once then
+		starter.save.extras[NEW_PLAYER] = 1
+	end
+	saves[player] = starter.save
+	local stored = RunService:IsStudio() and not writable[player]
+		or playerStore ~= nil and write(playerStore, player, true)
+	if stored then
+		-- Nothing is written again once they are gone, so the old save can't come back.
+		writable[player] = nil
+		player:Kick(message)
+	end
+	return stored
+end
+
 -- Saves the player right now. Returns whether it worked.
 function PlayerData.store(player: Player): boolean
 	if RunService:IsStudio() and saves[player] and not writable[player] then
@@ -567,8 +622,12 @@ function PlayerData.start()
 			player:Kick("Your save couldn't be loaded. Nothing was lost. Please join again in a minute.")
 			return
 		end
-		if not isTester and Admins.isAdmin(player.UserId) then
-			-- Admins test the live game, so their real save gets everything too.
+		if save.extras[NEW_PLAYER] then
+			-- An admin asked to play once as a new player. Their kit comes back the time after.
+			save.extras[NEW_PLAYER] = nil
+		elseif not RunService:IsStudio() and Admins.isAdmin(player.UserId) then
+			-- Admins test the live game, so their real save gets everything too. Not in Studio: there the TesterKit
+			-- attribute decides, and false gives an admin a normal save too.
 			TesterKit.fill(save)
 		end
 		-- Levels added since they last played may have rewards waiting.

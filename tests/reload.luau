@@ -50,3 +50,12 @@ assert(math.abs(Reload.time(2.5, nil, 1, true) - 2.375) < 1e-9)
 assert(math.abs(Reload.time(1, 1.5, 1, true) + 1.5 - 2.375) < 1e-9)
 assert(Reload.time(2.5, nil, 1, false) == 2.5)
 print("ok: reloads while the trigger is held, Spin-up and Overclock")
+
+-- Guns of one kind take turns. Three cannons with a 2.5 second reload fire at 0, 0.83 and 1.67 seconds.
+local function near(a: number, b: number): boolean
+	return math.abs(a - b) < 1e-6
+end
+assert(Reload.turn(1, 3, 2.5) == 0, "The first gun fires at once")
+assert(near(Reload.turn(2, 3, 2.5), 2.5 / 3), "The second a third of a reload later")
+assert(near(Reload.turn(3, 3, 2.5), 2.5 * 2 / 3), "The third two thirds later")
+assert(Reload.turn(1, 1, 6) == 0, "A gun alone fires at once")

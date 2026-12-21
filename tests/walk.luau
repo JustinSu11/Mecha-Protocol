@@ -5,6 +5,7 @@ local roblox = require("@lune/roblox")
 local Gait = require("../src/shared/Gait")
 local LegSkin = require("../src/shared/LegSkin")
 local Parts = require("../src/shared/Parts")
+local Recoil = require("../src/shared/Recoil")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 type Stomp = { position: any, force: number, block: any }
@@ -17,6 +18,7 @@ local modules: { [string]: any } = {
 	Gait = Gait,
 	LegSkin = LegSkin,
 	Parts = Parts,
+	Recoil = Recoil,
 	MechDrive = {
 		grounded = function()
 			return grounded
@@ -865,6 +867,90 @@ for _, who in { "1", "2" } do
 end
 skating = false
 pilot = "1"
+
+local function near(value: number, goal: number, within: number): boolean
+	return math.abs(value - goal) <= within
+end
+
+-- A mech without legs rides on its wheels, tracks or hover pads. `name` is its movement part.
+local function riderWith(name: string, heft: number?)
+	local rider, base = mechWith(3, {}, heft)
+	local blocks = {}
+	for _ = 1, 2 do
+		table.insert(blocks, {
+			Name = name,
+			offset = CFrame.identity,
+			IsA = function(_, class: string)
+				return class == "BasePart"
+			end,
+			FindFirstChild = function()
+				return nil
+			end,
+		})
+	end
+	rider.GetChildren = function()
+		return blocks
+	end
+	rider.PrimaryPart = base
+	return rider, base, blocks
+end
+local function tilt(base): (number, number)
+	local up = base.bounce.Transform.UpVector
+	return math.deg(math.asin(up.X)), math.deg(math.asin(up.Z))
+end
+
+-- Tracks tip the body back on a start, like legs do, and it comes to rest.
+local tank, tankRoot, treads = riderWith("JunkTrack")
+run(tank, tankRoot, treads, 0.5, Vector3.zero, 0)
+local tankBack = 0
+for frame = 1, 24 do
+	run(tank, tankRoot, treads, FRAME, Vector3.new(0, 0, -60 * frame / 24), 0, function()
+		tankBack = math.max(tankBack, select(2, tilt(tankRoot)))
+	end)
+end
+assert(tankBack > 2 and tankBack < 8 + 1e-4, `A tank's body tipped {tankBack} degrees back on a start`)
+run(tank, tankRoot, treads, 3, Vector3.zero, 0)
+assert(tankRoot.bounce.Transform == CFrame.identity, "A tank's body should come to rest")
+
+-- A heavy hit from the left rocks it to the right by about 2.5 degrees, and it comes to rest again.
+Walk.rock(tank, tankRoot.CFrame.RightVector, 300, math.rad(2.5))
+local rocked = 0
+run(tank, tankRoot, treads, 0.5, Vector3.zero, 0, function()
+	rocked = math.max(rocked, (tilt(tankRoot)))
+end)
+assert(rocked > 2 and rocked < 3, `A heavy hit rocked a tank {rocked} degrees`)
+run(tank, tankRoot, treads, 3, Vector3.zero, 0)
+assert(tankRoot.bounce.Transform == CFrame.identity, "A tank's body should come to rest after a hit")
+
+-- A tank that lands drops its body.
+grounded = false
+run(tank, tankRoot, treads, 0.5, Vector3.new(0, -90, 0), 0)
+grounded = true
+local slammed = 0
+run(tank, tankRoot, treads, 0.5, Vector3.zero, 0, function()
+	slammed = math.max(slammed, -tankRoot.bounce.Transform.Position.Y)
+end)
+assert(slammed > 1, `A tank that landed dropped {slammed} studs`)
+
+-- A mech on hover pads bobs about 0.8 studs up and down while it stands still, and never comes to rest.
+local floater, floatRoot, pads = riderWith("JunkHoverPad")
+local highest, lowest = -math.huge, math.huge
+run(floater, floatRoot, pads, 6, Vector3.zero, 0, function()
+	local y = floatRoot.bounce.Transform.Position.Y
+	highest, lowest = math.max(highest, y), math.min(lowest, y)
+end)
+assert(near(highest, 0.8, 0.15) and near(lowest, -0.8, 0.15), `A hover mech bobbed from {lowest} to {highest} studs`)
+-- Turning left at speed banks it to the left.
+local banked = 0
+run(floater, floatRoot, pads, 2, Vector3.new(0, 0, -60), 1, function()
+	banked = math.min(banked, (tilt(floatRoot)))
+end)
+assert(banked < -3 and banked > -7, `A hover mech banked {banked} degrees into a left turn`)
+-- With tracks in the mix it stands on the ground and doesn't bob.
+pads[2].Name = "JunkTrack"
+run(floater, floatRoot, pads, 4, Vector3.zero, 0)
+assert(floatRoot.bounce.Transform == CFrame.identity, "A mech with tracks too shouldn't hover")
+
 print(
-	"ok: wheels, skating legs, reverse-joint and quadruped legs, spider legs, planted feet, whole legs, knees, stomps, a bouncing body, starts and stops, turning, shuffling, uncut models, rest and landings"
+	"ok: wheels, skating legs, reverse-joint and quadruped legs, spider legs, planted feet, whole legs, knees, stomps, a bouncing body, starts and stops, turning, shuffling, uncut models, rest and landings, tanks and hover mechs that sway, rock, land, bob and bank"
 )

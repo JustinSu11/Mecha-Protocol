@@ -1,13 +1,16 @@
 --!strict
 -- Connects the damage rules to mechs in the world: parts fall off, the mech slows down, and it explodes.
 local Debris = game:GetService("Debris")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Achievements = require(ReplicatedStorage.Shared.Achievements)
 local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
 local Damage = require(ReplicatedStorage.Shared.Damage)
+local Energy = require(ReplicatedStorage.Shared.Energy)
 local MechLayout = require(ReplicatedStorage.Shared.MechLayout)
 local MechStats = require(ReplicatedStorage.Shared.MechStats)
 local Passives = require(ReplicatedStorage.Shared.Passives)
+local Recoil = require(ReplicatedStorage.Shared.Recoil)
 local Repair = require(ReplicatedStorage.Shared.Repair)
 local Fights = require(script.Parent.Fights)
 local MechAssembly = require(script.Parent.MechAssembly)
@@ -93,6 +96,7 @@ end
 
 -- Call when a mech starts a match, or enters or leaves a practice arena.
 function MechHealth.newFight(mech: Model)
+	Energy.refill(mech)
 	local entry = entries[mech]
 	if entry then
 		entry.fight += 1
@@ -113,6 +117,33 @@ local function breakOff(block: BasePart)
 	block:SetAttribute("Index", nil)
 	block.Parent = workspace
 	Debris:AddItem(block, WRECK_TIME)
+end
+
+-- An exploding mech blows apart: every part it still had flies off and lies on the ground for a while, like a part
+-- that broke off. `lost` are the parts that the lethal hit broke off a moment before: they already lie loose, with their
+-- own time to go, and fly off with the rest.
+local function blowApart(mech: Model, entry: Entry, lost: { number })
+	local root = mech.PrimaryPart
+	local middle = mech:GetPivot().Position
+	local carried = if root then root.AssemblyLinearVelocity else Vector3.zero
+	local random = Random.new()
+	for index, isAttached in Recoil.flying(entry.state.attached, lost) do
+		local block = entry.blocks[index]
+		if not block or not block.Parent then
+			continue
+		end
+		local from = block.Position - middle
+		local x, y, z = Recoil.scatter(from.X, from.Z, random:NextNumber())
+		if isAttached then
+			breakOff(block)
+		end
+		-- The server throws it, so the throw shows the same on every screen.
+		if block:CanSetNetworkOwnership() then
+			block:SetNetworkOwner(nil)
+		end
+		block.AssemblyLinearVelocity = carried + Vector3.new(x, y, z)
+		block.AssemblyAngularVelocity = random:NextUnitVector() * Recoil.SCATTER_SPIN * random:NextNumber()
+	end
 end
 
 local function refresh(mech: Model, state: Damage.State)
@@ -230,6 +261,12 @@ function MechHealth.hit(target: Instance, amount: number, attacker: Model, means
 	if mech:GetAttribute("Armed") ~= true then
 		return 0, 0
 	end
+	-- An admin turned on god mode for its pilot. A player's mech is named after their user ID.
+	local pilot = tonumber(mech.Name)
+	local owner = if pilot then Players:GetPlayerByUserId(pilot) else nil
+	if owner and owner:GetAttribute("AdminGod") == true then
+		return 0, 0
+	end
 	-- Mechs in a practice arena only fight others in the same one. In a match, neither has this attribute.
 	if mech:GetAttribute("Practice") ~= attacker:GetAttribute("Practice") then
 		return 0, 0
@@ -270,6 +307,7 @@ function MechHealth.hit(target: Instance, amount: number, attacker: Model, means
 		blast.BlastPressure = 0
 		blast.DestroyJointRadiusPercent = 0
 		blast.Parent = workspace
+		blowApart(mech, entry, result.lost)
 		mech:Destroy()
 		-- It may wait, and the shot that did this still has work to do.
 		task.spawn(entry.exploded)

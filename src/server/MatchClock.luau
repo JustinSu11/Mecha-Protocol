@@ -4,6 +4,8 @@
 local Clock = {}
 
 export type Phase = "Break" | "Waiting" | "Countdown" | "Launch" | "Fight" | "End"
+-- What an admin can do to the clock from the panel.
+export type Step = "start" | "skip" | "end"
 export type State = { phase: Phase, timeLeft: number, waited: number, contested: boolean }
 -- `all` and `ready` count the squads of players. `bots` are the squads of bots that would join the ready ones.
 export type Counts = { all: number, ready: number, bots: number?, needed: number, alive: number, launched: boolean }
@@ -34,6 +36,29 @@ end
 -- Starts a new break from any phase, such as after a launch that failed.
 function Clock.restart(state: State)
 	enter(state, "Break")
+end
+
+-- An admin ends the break or the countdown now. The next step launches, or waits if too few squads are ready.
+-- Returns whether there was anything to skip.
+function Clock.skip(state: State): boolean
+	if state.phase == "Break" then
+		state.waited = LONGEST_BREAK
+		state.timeLeft = 0
+		return true
+	elseif state.phase == "Countdown" then
+		state.timeLeft = 0
+		return true
+	end
+	return false
+end
+
+-- An admin ends the fight. The next step goes to the end, which pays everyone as usual. Returns whether one was running.
+function Clock.finish(state: State): boolean
+	if state.phase == "Fight" then
+		state.timeLeft = 0
+		return true
+	end
+	return false
 end
 
 -- 10 seconds when every squad is ready, 5 minutes when none are.

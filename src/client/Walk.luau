@@ -1,5 +1,7 @@
 --!strict
 -- Moves the models of legs and wheels on this player's device. The solid blocks that get hit stay put.
+-- The body rides on whatever carries it: legs, wheels, tracks or hover pads. It sways when the mech starts, stops,
+-- turns, fires a heavy gun or gets hit, and a mech on nothing but hover pads bobs and banks into its turns.
 -- Legs take real steps: a foot stays where it lands while it carries the mech, then lifts, swings forward and stomps.
 -- Every foot that lands makes the body drop and lean toward it, and it lags behind when the mech starts, stops or
 -- gets shoved. Only the models move, never the camera.
@@ -10,6 +12,7 @@ local Gait = require(Shared:WaitForChild("Gait"))
 local LegSkin = require(Shared:WaitForChild("LegSkin"))
 local MechDrive = require(Shared:WaitForChild("MechDrive"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local Recoil = require(Shared:WaitForChild("Recoil"))
 local Nearby = require(script.Parent:WaitForChild("Nearby"))
 local Stomp = require(script.Parent:WaitForChild("Stomp"))
 
@@ -92,6 +95,14 @@ local MOST_YAW = math.rad(60)
 -- the feet never flip while it strafes.
 local BACKWARD = math.rad(120)
 local WHEELS: { [string]: boolean } = { Wheel = true }
+-- A mech on nothing but hover pads bobs on its air cushion: how far up and down, in studs, and how long one bob takes,
+-- in seconds. It also rolls a little from side to side, more slowly. Claude's picks.
+local HOVER_BOB, HOVER_BOB_TIME, HOVER_ROLL, HOVER_ROLL_TIME = 0.8, 2.6, math.rad(0.8), 3.4
+-- How far it banks into a turn for each stud per second squared it is pushed sideways, and the most, in radians.
+local HOVER_BANK, MOST_BANK = 0.002, math.rad(6)
+-- A mech without legs that lands this fast, in studs per second, drops its body as far as a walking step would on legs
+-- half its height. Slower landings drop it less, and faster ones more, up to `HARDEST` times.
+local LANDING_SHARE = 0.5
 
 type Pace = {
 	-- Where the mech was the last time, in the world.
@@ -126,6 +137,8 @@ type Pace = {
 	went: Vector3,
 	-- The legs are at rest. Moving a joint costs physics time, so they are left alone.
 	resting: boolean,
+	-- How long it has hovered, in seconds, for its bob.
+	hum: number,
 	raised: { [BasePart]: boolean },
 }
 
@@ -381,6 +394,55 @@ local function rollWheels(block: BasePart, distance: number)
 	end
 end
 
+-- How far the body is from where it rests on a mech without legs: it sways like a load on springs, drops when the mech
+-- lands, and a mech on hover pads bobs and banks into its turns. The body turns about the ground under it.
+local function ride(mech: Model, root: BasePart, pace: Pace, body: Motor6D?, seconds: number, isHover: boolean)
+	local velocity = root.AssemblyLinearVelocity
+	local weighs, height = mech:GetAttribute("Heft"), mech:GetAttribute("Height")
+	local heft = if typeof(weighs) == "number" then weighs else 1
+	local ground = if typeof(height) == "number" then -height else 0
+	local went = Vector3.new(velocity.X, 0, velocity.Z)
+	local change = root.CFrame:VectorToObjectSpace(went - pace.went)
+	pace.went = went
+	if not body then
+		pace.resting = went.Magnitude < STILL
+		return
+	end
+	if change.Magnitude < PLACED then
+		pace.leanSpeed -= Vector3.new(change.X, 0, change.Z) * Gait.kick(Gait.SWAY, heft) * heft
+	end
+	-- Hover pads float, so they never land. Anything else drops onto its wheels or tracks.
+	local grounded = isHover or root.Anchored or MechDrive.grounded(mech, root)
+	if not grounded then
+		pace.fall = math.max(pace.fall, -velocity.Y)
+	elseif pace.fall > 0 then
+		local force = math.min(pace.fall / STEP_FALL, HARDEST)
+		if force >= SOFTEST then
+			local drop = Gait.DIP * LANDING_SHARE * math.abs(ground)
+			pace.dipSpeed = math.min(pace.dipSpeed, -Gait.kick(drop * heft, heft) * force)
+		end
+		pace.fall = 0
+	end
+	local placed = bounce(pace, ground, seconds, heft)
+	local bouncing = pace.dip ~= 0 or pace.dipSpeed ~= 0 or pace.lean ~= Vector3.zero or pace.leanSpeed ~= Vector3.zero
+	if isHover then
+		pace.hum += seconds
+		local bob = math.sin(pace.hum / HOVER_BOB_TIME * 2 * math.pi) * HOVER_BOB
+		local sway = math.sin(pace.hum / HOVER_ROLL_TIME * 2 * math.pi) * HOVER_ROLL
+		-- Turning left pushes it to the left, so it banks left, like a hovercraft leaning into the turn.
+		local bank = math.clamp(pace.turn * went.Magnitude * HOVER_BANK, -MOST_BANK, MOST_BANK)
+		placed = CFrame.new(0, bob, 0)
+			* CFrame.new(0, ground, 0)
+			* CFrame.Angles(0, 0, sway + bank)
+			* CFrame.new(0, -ground, 0)
+			* placed
+	end
+	if body.Transform ~= placed then
+		body.Transform = placed
+	end
+	pace.resting = grounded and not isHover and not bouncing and went.Magnitude < STILL
+end
+
 local function animate(mech: Model, root: BasePart, seconds: number)
 	local pace = paces[mech]
 	if not pace then
@@ -404,6 +466,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 			leanSpeed = Vector3.zero,
 			went = Vector3.new(root.AssemblyLinearVelocity.X, 0, root.AssemblyLinearVelocity.Z),
 			resting = false,
+			hum = 0,
 			raised = {},
 		}
 		paces[mech] = new
@@ -443,9 +506,16 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	table.clear(soles)
 	local longest, fastest, span, hips = 0, 0, 0, 0
 	local fanned = pace.step
+	-- A mech floats on its air cushion only while every one of its movement parts is a hover pad.
+	local movers, hovers = 0, 0
 	for _, block in mech:GetChildren() do
 		local job = Parts.jobs[block.Name]
 		local isLeg = LegSkin.JOBS[job] == true
+		local part = Parts.list[block.Name]
+		if part and part.kind == "Movement" then
+			movers += 1
+			hovers += if part.hover then 1 else 0
+		end
 		if not job or not block:IsA("BasePart") or not (isLeg or WHEELS[job]) then
 			continue
 		end
@@ -490,11 +560,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	local motor = root:FindFirstChild("Bounce")
 	local body = if motor and motor:IsA("Motor6D") then motor else nil
 	if #legs == 0 then
-		-- Without a leg, nothing bounces.
-		if body and body.Transform ~= CFrame.identity then
-			body.Transform = CFrame.identity
-		end
-		pace.resting = not rolling
+		ride(mech, root, pace, body, seconds, movers > 0 and hovers == movers)
 		return
 	end
 
@@ -622,6 +688,23 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	local still = not walking and pace.step == 0 and fanned == 0 and pace.air == 0 and pace.yaw == 0
 	still = still and pace.skate == (if skating then 1 else 0)
 	pace.resting = still and grounded and not bouncing
+end
+
+-- Rocks a mech's body as if it was pushed `way`, a direction in the world, for a shot of `damage`. `peak` is how far a
+-- heavy shot rocks it, such as `Recoil.HIT_ROCK`. Only the models move, never the camera or the blocks that get hit.
+function Walk.rock(mech: Model, way: Vector3, damage: number, peak: number)
+	local pace, root = paces[mech], mech.PrimaryPart
+	if not pace or not root then
+		return
+	end
+	local flat = root.CFrame:VectorToObjectSpace(way) * Vector3.new(1, 0, 1)
+	if flat.Magnitude < 1e-3 then
+		return
+	end
+	local weighs = mech:GetAttribute("Heft")
+	local heft = if typeof(weighs) == "number" then weighs else 1
+	pace.leanSpeed += flat.Unit * Gait.kick(Recoil.rock(damage, peak, heft), heft)
+	pace.resting = false
 end
 
 function Walk.start()
