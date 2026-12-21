@@ -13,6 +13,8 @@ local KINDS = {
 	deck = { name = "HangarDeck", base = Enum.Material.Concrete, studs = 64 },
 	wall = { name = "HangarWall", base = Enum.Material.Metal, studs = 48 },
 	steel = { name = "HangarSteel", base = Enum.Material.Metal, studs = 24 },
+	-- The same pictures, finer: on a barrel or a railing the big rivets look like buttons.
+	small = { name = "HangarSteelSmall", base = Enum.Material.Metal, studs = 8, ids = "steel" },
 }
 -- These glow, shine or are seen through, so they stay.
 local KEEP = {
@@ -20,8 +22,9 @@ local KEEP = {
 	[Enum.Material.Glass] = true,
 	[Enum.Material.ForceField] = true,
 }
--- A side longer than this shows whole panels, and a floor lies lower than FLOOR. In studs.
-local WIDE, FLOOR = 40, 8
+-- A side longer than WIDE shows whole panels, a floor lies lower than FLOOR, and a piece with no side longer than SMALL
+-- is one that only a pilot sees up close. In studs.
+local WIDE, FLOOR, SMALL = 40, 8, 16
 
 -- How far a part reaches along the axes of the world. Swapped pieces have turned axes, so Size alone can't tell a wall
 -- from a floor. Docks stand at an angle on the ring, so only the height is exact, and that is all it decides.
@@ -34,10 +37,17 @@ local function kindOf(part)
 	local sides = { part.Size.X, part.Size.Y, part.Size.Z }
 	table.sort(sides)
 	if sides[2] < WIDE then
-		return "steel"
+		return if sides[3] <= SMALL then "small" else "steel"
 	end
 	local tall = height(part)
 	return if tall < WIDE and part.Position.Y + tall / 2 < FLOOR then "deck" else "wall"
+end
+
+-- The root counts too, so a single wall can be done on its own.
+local function withSelf(root)
+	local all = root:GetDescendants()
+	table.insert(all, root)
+	return all
 end
 
 local function variant(kind, ids)
@@ -56,10 +66,10 @@ end
 
 local function apply(ids, root)
 	for key, kind in KINDS do
-		variant(kind, ids[key])
+		variant(kind, ids[kind.ids or key])
 	end
-	local count = { deck = 0, wall = 0, steel = 0 }
-	for i, part in root:GetDescendants() do
+	local count = { deck = 0, wall = 0, steel = 0, small = 0 }
+	for i, part in withSelf(root) do
 		if
 			part:IsA("BasePart")
 			and not KEEP[part.Material]
@@ -82,11 +92,11 @@ local function apply(ids, root)
 			task.wait()
 		end
 	end
-	return `{count.deck} deck, {count.wall} wall, {count.steel} steel`
+	return `{count.deck} deck, {count.wall} wall, {count.steel} steel, {count.small} small`
 end
 
 local function undo(root)
-	for _, part in root:GetDescendants() do
+	for _, part in withSelf(root) do
 		local before = part:GetAttribute("MaterialBefore")
 		if before then
 			part.Material = Enum.Material[before]
