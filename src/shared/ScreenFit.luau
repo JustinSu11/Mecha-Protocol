@@ -13,22 +13,43 @@ end
 
 export type Box = { x: number, y: number, width: number, height: number }
 
--- How far down to put a box that would like to sit at `spot` so it covers none of `blockers`, such as the ADMIN button
--- and the match lines on a phone held sideways. Clear of them it stays put. Otherwise it goes `gap` below the lowest one
--- in its way, never beside one, because the top strip belongs to the clock and the squads.
-function ScreenFit.below(spot: Box, blockers: { Box }, gap: number): number
-	local sorted = table.clone(blockers)
-	table.sort(sorted, function(a: Box, b: Box)
-		return a.y < b.y
-	end)
-	local y = spot.y
-	for _, blocker in sorted do
-		local beside = spot.x >= blocker.x + blocker.width or blocker.x >= spot.x + spot.width
-		if not beside and y < blocker.y + blocker.height and blocker.y < y + spot.height then
-			y = blocker.y + blocker.height + gap
+-- Where to put a box so it covers none of `blockers`, such as the ADMIN button among the match lines and the buttons at
+-- the left edge. It tries `spot` first, then lower down to `bottom`, then the same in a column `gap` right of the widest
+-- thing in its way. Without any room it stays at `spot`.
+function ScreenFit.free(spot: Box, blockers: { Box }, bottom: number, gap: number): (number, number)
+	local function firstFree(x: number): number?
+		local y = spot.y
+		-- Every step goes below one blocker, so it ends.
+		for _ = 1, #blockers + 1 do
+			local lowest: number? = nil
+			for _, blocker in blockers do
+				local beside = x >= blocker.x + blocker.width or blocker.x >= x + spot.width
+				if not beside and y < blocker.y + blocker.height and blocker.y < y + spot.height then
+					lowest = math.max(lowest or 0, blocker.y + blocker.height + gap)
+				end
+			end
+			if not lowest then
+				return if y + spot.height <= bottom then y else nil
+			end
+			y = lowest
+		end
+		return nil
+	end
+	local below = firstFree(spot.x)
+	if below then
+		return spot.x, below
+	end
+	local right = spot.x
+	for _, blocker in blockers do
+		if blocker.x < spot.x + spot.width then
+			right = math.max(right, blocker.x + blocker.width + gap)
 		end
 	end
-	return y
+	local beside = firstFree(right)
+	if beside then
+		return right, beside
+	end
+	return spot.x, spot.y
 end
 
 return ScreenFit
