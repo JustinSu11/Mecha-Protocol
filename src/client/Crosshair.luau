@@ -8,6 +8,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Barrel = require(Shared:WaitForChild("Barrel"))
 local Energy = require(Shared:WaitForChild("Energy"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local ScreenFit = require(Shared:WaitForChild("ScreenFit"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
@@ -153,7 +154,12 @@ function Crosshair.start()
 			made.fill.Size = UDim2.fromScale(1, energy / Energy.FULL)
 			made.fill.BackgroundColor3 = color
 		end
-		percent.Position = UDim2.new(0.5, gap + width + 6, 0.5, height / 2 - 8)
+		-- The percent stays on the screen, even with the mouse at its edge or past it. It is 16 high and centered, so its
+		-- top is 8 above where it is placed.
+		local screen = gui.AbsoluteSize
+		local x = ScreenFit.offset(spot.X, gap + width + 6, 44, screen.X, 4)
+		local y = ScreenFit.offset(spot.Y - 8, height / 2 - 8, 16, screen.Y, 4)
+		percent.Position = UDim2.new(0.5, x, 0.5, y)
 		percent.Text = `{math.floor(energy / Energy.FULL * 100)}%`
 		percent.TextColor3 = color
 	end)
