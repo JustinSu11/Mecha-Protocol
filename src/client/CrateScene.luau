@@ -18,8 +18,11 @@ local CrateScene = {}
 -- Seconds for each step. What is left of Crates.OPENING_TIME shows the open crate.
 local FALL, WAIT, SPLIT = 0.6, 0.9, 0.6
 local FALL_FROM = 120
--- How far each shell moves to the side, in studs.
+-- How far each shell of an old two-shell model moves to the side, in studs.
 local SPREAD = 16
+-- The crate models are built at their size in the shop. In the dock they grow to mech scale, about half a mech tall
+-- (Claude's choice).
+local DOCK_SCALE = 5
 -- How far below the mech to look for the dock's deck.
 local DECK_BELOW = 20
 -- The dark bars at the top and bottom of the screen, in pixels, and the tape along their inner edges.
@@ -67,13 +70,29 @@ local function addWords(parent: Instance, height: number, size: number, color: C
 	return label
 end
 
--- The three pieces of a crate, or nothing if the model isn't complete.
-local function shellsOf(crate: Model): (Model?, Model?)
+-- The pieces that move when a crate opens: its lid, or the two shells of an old model. Nothing if the model isn't complete.
+local function movingOf(crate: Model): { Model }?
+	local lid = crate:FindFirstChild("Lid")
+	if lid and lid:IsA("Model") and crate:FindFirstChild("Body") then
+		return { lid }
+	end
 	local left, right = crate:FindFirstChild("Left"), crate:FindFirstChild("Right")
 	if left and left:IsA("Model") and right and right:IsA("Model") then
-		return left, right
+		return { left, right }
 	end
-	return nil, nil
+	return nil
+end
+
+-- Where a lid is when the crate is `open` of the way open (0 to 1), from where it sits when closed. Its pivot is its hinge.
+function CrateScene.lidMotion(crate: Model, open: number): CFrame
+	local axis, angle, slide =
+		crate:GetAttribute("OpenAxis"), crate:GetAttribute("OpenAngle"), crate:GetAttribute("OpenSlide")
+	if typeof(axis) == "Vector3" and type(angle) == "number" and axis.Magnitude > 0 then
+		return CFrame.fromAxisAngle(axis.Unit, math.rad(angle) * open)
+	elseif typeof(slide) == "Vector3" then
+		return CFrame.new(slide * crate:GetScale() * open)
+	end
+	return CFrame.new()
 end
 
 local function hide(mech: Model, hidden: boolean)
@@ -106,17 +125,22 @@ function CrateScene.play(id: string, best: string)
 		return
 	end
 	local crate = source:Clone()
-	local left, right = shellsOf(crate)
-	if not left or not right then
+	local moving = movingOf(crate)
+	if not moving then
 		crate:Destroy()
 		return
+	end
+	if crate:FindFirstChild("Lid") then
+		crate:ScaleTo(DOCK_SCALE)
 	end
 	local color = Ui.gradeColor(grade)
 	for _, piece in crate:GetDescendants() do
 		if piece:IsA("BasePart") then
 			piece.Anchored = true
 			piece.CanCollide = false
-			if piece.Name == "Cracks" then
+			-- The light that leaks out is the grade's color: the old model's cracks, or the glowing pieces of the new ones.
+			local parent = piece.Parent
+			if piece.Name == "Cracks" or (parent and parent.Name == "Glow") then
 				piece.Color = color
 			end
 		end
@@ -132,8 +156,10 @@ function CrateScene.play(id: string, best: string)
 	local toPlayer = (character:GetPivot().Position - floor) * Vector3.new(1, 0, 1)
 	local front = if toPlayer.Magnitude > 1 then toPlayer.Unit else Vector3.zAxis
 	local landed = CFrame.lookAlong(floor, front)
-	local leftOffset = crate:GetPivot():ToObjectSpace(left:GetPivot())
-	local rightOffset = crate:GetPivot():ToObjectSpace(right:GetPivot())
+	local offsets = {}
+	for i, piece in moving do
+		offsets[i] = crate:GetPivot():ToObjectSpace(piece:GetPivot())
+	end
 	local crateSize = crate:GetExtentsSize()
 	local middle = floor + Vector3.yAxis * crateSize.Y / 2
 
@@ -200,9 +226,13 @@ function CrateScene.play(id: string, best: string)
 		end
 		if open > 0 then
 			-- Fast at first, then slower.
-			local side = SPREAD * (1 - (1 - open) ^ 3)
-			left:PivotTo(landed * CFrame.new(-side, 0, 0) * leftOffset)
-			right:PivotTo(landed * CFrame.new(side, 0, 0) * rightOffset)
+			local eased = 1 - (1 - open) ^ 3
+			if #moving == 1 then
+				moving[1]:PivotTo(landed * offsets[1] * CrateScene.lidMotion(crate, eased))
+			else
+				moving[1]:PivotTo(landed * CFrame.new(-SPREAD * eased, 0, 0) * offsets[1])
+				moving[2]:PivotTo(landed * CFrame.new(SPREAD * eased, 0, 0) * offsets[2])
+			end
 		end
 		RunService.PreRender:Wait()
 	end
