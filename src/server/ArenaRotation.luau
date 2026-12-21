@@ -3,6 +3,7 @@ local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 local TweenService = game:GetService("TweenService")
+local Ground = require(script.Parent.ArenaGround)
 local Plan = require(script.Parent.ArenaPlan)
 local Launch = require(script.Parent.ArenaLaunch)
 
@@ -46,7 +47,7 @@ local function slotPlaces(yard: Model, arena: Instance, slotSize: number): { Pla
 	for index, mark in marks do
 		assert(mark:IsA("BasePart") and mark.Anchored, `{mark.Name} in ModuleSlots has to be an anchored part`)
 		local offset = yard:GetPivot():PointToObjectSpace(mark.Position)
-		places[index] = { x = offset.X, z = offset.Z }
+		places[index] = { x = offset.X, z = offset.Z, y = offset.Y }
 	end
 	return places
 end
@@ -158,6 +159,8 @@ function Rotation.prepareBreak(yard: Model)
 		RunService.Heartbeat:Wait()
 		slot:Destroy()
 	end
+	-- The banks of the last modules were turned into terrain. Put the ground back the way the map has it.
+	Ground.restore(yard, places, slotSize)
 	for index, choice in plan.slots do
 		RunService.Heartbeat:Wait()
 		local slot = templates[index]:Clone()
@@ -170,11 +173,12 @@ function Rotation.prepareBreak(yard: Model)
 			marker:SetAttribute("ScrapWeight", choice.scrapWeight / #markers)
 		end
 		slot:PivotTo(
-			yard:GetPivot() * CFrame.new(choice.x, 0, choice.z) * CFrame.Angles(0, choice.turns * math.pi / 2, 0)
+			yard:GetPivot() * CFrame.new(choice.x, choice.y, choice.z) * CFrame.Angles(0, choice.turns * math.pi / 2, 0)
 		)
 		-- Building it and adding it to the world each take a moment, so they get their own frames.
 		RunService.Heartbeat:Wait()
 		slot.Parent = current
+		Ground.raise(slot)
 	end
 	Launch.survey(yard)
 	-- Each player's device keeps its windows covered until the arena has arrived there too.
