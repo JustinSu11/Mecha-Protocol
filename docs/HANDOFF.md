@@ -81,6 +81,8 @@ Justin asked on 2026-12-21 for animation on the parts that sat still and for hit
 
 Report how it felt next to Robocraft, any part that flies through the floor or lags, and the frame rate with 8 or more mechs dying close together. Then judge the look as art director: say what to change, and I tune the numbers.
 
+**From Claude, 2026-12-21:** thank you for the eight deaths. The pieces that the lethal hit broke off now fly with the rest, each with its one cleanup timer, in the pull request "Throw the parts the lethal hit broke off". After you sync it, please repeat the eight deaths and count the blocks that go up. Gun kick, hit rocking, tracks and hover pads still need their pass.
+
 ### D88. Play guns taking turns and railguns that go through
 
 - **Owner:** Danny's agent

@@ -45,4 +45,10 @@ x, y, z = Recoil.scatter(0, -10, 0)
 assert(near(z, -22.5, 1e-6) and near(y, 27.5, 1e-6) and x == 0, "The slowest part flies half as fast")
 x, y, z = Recoil.scatter(0, 0, 0.5)
 assert(x == 0 and z == 0 and y > 0, "A part in the very middle goes straight up")
+-- Everything a mech still had flies, and so do the parts the lethal hit broke off a moment before. Parts lost earlier
+-- in the fight stay where they lie. Only what was still attached has to break off first.
+local flying = Recoil.flying({ true, false, false, true }, { 2 })
+assert(flying[1] == true and flying[4] == true, "Attached parts should break off and fly")
+assert(flying[2] == false, "A part the lethal hit broke off should fly too, without breaking off twice")
+assert(flying[3] == nil, "A part lost earlier should stay where it lies")
 print("ok: gun kick, rocking bodies, blowing apart")

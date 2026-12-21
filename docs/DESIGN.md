@@ -723,7 +723,7 @@ Justin asked on 2026-12-21 for animation on the parts that sat still, and for hi
 - **A gun kicks back when it fires.** Its model slides back along its barrel and its muzzle tips up, then it springs back into place as it turns. A heavy shot such as a Junk-Grade Rebar Rifle's (300 damage) slides it back 15% of its length and tips it up about 5 degrees. Lighter shots kick less, but always at least 3% of the length, and no gun kicks further than 15%. All pellets of a scattergun count as one shot. Fists punch instead, and repair beams don't kick.
 - **A heavy shot rocks its own mech back,** 1.5 degrees for a 300-damage shot.
 - **A mech that a shot hits rocks away from it,** 2.5 degrees for a 300-damage hit. Lighter hits rock it less, a mech with more heft rocks less, and nothing rocks further than 4 degrees. Repair beams don't rock anyone.
-- **An exploding mech blows apart into its parts,** like a robot in Robocraft. Every part it still has flies away from its middle and up, at up to 45 studs a second outward and 55 up, tumbling, and lies on the ground for 6 seconds like a part that broke off. The blast and the pilot's death in the rig stay as they are.
+- **An exploding mech blows apart into its parts,** like a robot in Robocraft. Every part it still has, and every part the final hit broke off, flies away from its middle and up, at up to 45 studs a second outward and 55 up, tumbling, and lies on the ground for 6 seconds like a part that broke off. The blast and the pilot's death in the rig stay as they are.
 
 **Balance: soft counters**
 

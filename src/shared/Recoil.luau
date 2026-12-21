@@ -58,4 +58,20 @@ function Recoil.scatter(x: number, z: number, roll: number): (number, number, nu
 	return outX * Recoil.SCATTER_OUT * share, Recoil.SCATTER_UP * share, outZ * Recoil.SCATTER_OUT * share
 end
 
+-- Which parts fly off when a mech explodes, by their place in the build. True for a part that was still attached and
+-- has to break off first, false for one that the lethal hit broke off a moment before. `attached` is what is still on
+-- the mech and `lost` what the lethal hit broke off. Parts lost earlier in the fight already lie still and stay there.
+function Recoil.flying(attached: { boolean }, lost: { number }): { [number]: boolean }
+	local flying: { [number]: boolean } = {}
+	for index, isOn in attached do
+		if isOn then
+			flying[index] = true
+		end
+	end
+	for _, index in lost do
+		flying[index] = false
+	end
+	return flying
+end
+
 return Recoil
