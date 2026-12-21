@@ -1,5 +1,6 @@
 --!strict
--- Turns the Solo map into the Duo or Trio one when a server starts, with the kits in ServerStorage.LevelKits.
+-- Turns the Solo map into the Duo or Trio one when a server starts, with the kits in ServerStorage.LevelKits. The ground
+-- is terrain, the same for every level, so a kit's own Flats and Washes stay unused.
 local ServerStorage = game:GetService("ServerStorage")
 local GameConfig = require(game:GetService("ReplicatedStorage").Shared.GameConfig)
 
@@ -11,10 +12,8 @@ local PLACES: { [string]: { string } } = {
 	SpawnPoints = {},
 	Perimeter = {},
 	["Distant foundry"] = {},
-	Flats = { "Foundations" },
 	Shafts = { "Arena" },
 	Shields = { "Arena" },
-	Washes = { "Arena", "SlagFields" },
 }
 local ATTRIBUTES = { "Mode", "Airlocks", "SquadSize", "LaneSpacing" }
 

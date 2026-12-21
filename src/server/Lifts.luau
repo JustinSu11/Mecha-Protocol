@@ -3,11 +3,23 @@
 -- shaft in SoloYard.Arena.Shafts. They leave the map when the server starts, and come up somewhere else every match.
 local Lifts = {}
 
+-- The terrain a lift dug out where it stands, to put back when it goes.
+type Hole = { corner: Vector3int16, ground: TerrainRegion }
 -- `pieces` is everything in the lift, measured from the middle of its raised floor. `half` is half its size.
-export type Lift = { model: Model, platform: BasePart, hatch: BasePart, pieces: { [BasePart]: CFrame }, half: Vector3 }
+export type Lift = {
+	model: Model,
+	platform: BasePart,
+	hatch: BasePart,
+	pieces: { [BasePart]: CFrame },
+	half: Vector3,
+	hole: Hole?,
+}
 
 -- A lift stands this far above the ground, so the ground doesn't flicker through its lid.
 local ABOVE = 1
+-- Terrain is made of cells this many studs wide. The hole for a shaft stays one cell inside the lid, so the lid hides
+-- its edge.
+local CELL = 4
 
 local function part(parent: Instance, name: string): BasePart
 	local found = parent:FindFirstChild(name)
@@ -92,7 +104,10 @@ function Lifts.take(yard: Model): { Lift }
 		end
 		fillHole(ground, frame, half)
 		model.Parent = nil
-		table.insert(lifts, { model = model, platform = platform, hatch = hatch, pieces = pieces, half = half })
+		table.insert(
+			lifts,
+			{ model = model, platform = platform, hatch = hatch, pieces = pieces, half = half, hole = nil }
+		)
 	end
 	return lifts
 end
@@ -101,6 +116,28 @@ end
 function Lifts.place(yard: Model, lift: Lift, site: CFrame)
 	local points = yard:FindFirstChild("SpawnPoints")
 	assert(points, "Missing SoloYard.SpawnPoints")
+	assert(not lift.hole, "The lift already stands in the arena")
+	-- The arena's ground is terrain, which fills the shaft. Dig it out, and keep what was there.
+	local terrain = workspace.Terrain
+	local half = lift.half
+	local reach = math.sqrt(half.X ^ 2 + half.Z ^ 2)
+	local at = site.Position
+	local corner = Vector3int16.new(
+		math.floor((at.X - reach) / CELL),
+		math.floor((at.Y - half.Y) / CELL),
+		math.floor((at.Z - reach) / CELL)
+	)
+	local far = Vector3int16.new(
+		math.ceil((at.X + reach) / CELL),
+		math.ceil((at.Y + CELL * 2) / CELL),
+		math.ceil((at.Z + reach) / CELL)
+	)
+	lift.hole = { corner = corner, ground = terrain:CopyRegion(Region3int16.new(corner, far)) }
+	terrain:FillBlock(
+		site * CFrame.new(0, (CELL * 2 - half.Y) / 2, 0),
+		Vector3.new(half.X * 2 - CELL, half.Y + CELL * 2, half.Z * 2 - CELL),
+		Enum.Material.Air
+	)
 	for piece, offset in lift.pieces do
 		piece.CFrame = site * CFrame.new(0, ABOVE, 0) * offset
 	end
@@ -111,6 +148,11 @@ end
 
 function Lifts.remove(lift: Lift)
 	lift.model.Parent = nil
+	local hole = lift.hole
+	if hole then
+		workspace.Terrain:PasteRegion(hole.ground, hole.corner, true)
+		lift.hole = nil
+	end
 end
 
 return Lifts

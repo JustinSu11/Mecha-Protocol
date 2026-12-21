@@ -14,8 +14,9 @@ local MARGIN = 10
 local UNEVEN = 4
 -- How far apart the rays are that feel for the ground.
 local FEEL = 30
--- Nothing in the arena is taller than this.
+-- Nothing in the arena is taller than this, or deeper than that.
 local SKY = 900
+local DEEPEST = 200
 -- A lift faces the middle of the arena, give or take this many radians.
 local TURN = 0.8
 -- The map marks level ground it keeps free for a lift with parts that have this tag.
@@ -32,14 +33,14 @@ local function level(frame: CFrame, half: Vector3, rays: RaycastParams): number?
 		for a = 0, across, skip do
 			for b = 0, along, skip do
 				local x, z = half.X * (2 * a / across - 1), half.Z * (2 * b / along - 1)
-				local hit = workspace:Raycast(frame * Vector3.new(x, SKY, z), Vector3.yAxis * (-SKY - 50), rays)
+				local hit = workspace:Raycast(frame * Vector3.new(x, SKY, z), Vector3.yAxis * (-SKY - DEEPEST), rays)
 				if not hit then
 					return nil
 				end
 				local height = hit.Position.Y - frame.Y
 				low = math.min(low, height)
 				high = math.max(high, height)
-				if high - low > UNEVEN or math.abs(height) > UNEVEN then
+				if high - low > UNEVEN then
 					return nil
 				end
 			end
@@ -68,7 +69,7 @@ function LiftSites.find(yard: Model, half: Vector3): { CFrame }
 	assert(arena and ground, "The yard needs an Arena and Foundations")
 	local rays = RaycastParams.new()
 	rays.FilterType = Enum.RaycastFilterType.Include
-	rays.FilterDescendantsInstances = { arena, ground }
+	rays.FilterDescendantsInstances = { arena, ground, workspace.Terrain }
 	local boxes = OverlapParams.new()
 	boxes.FilterType = Enum.RaycastFilterType.Include
 	boxes.FilterDescendantsInstances = { arena }

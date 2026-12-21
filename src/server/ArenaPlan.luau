@@ -2,8 +2,9 @@
 -- Pure rules for which module goes where. The server supplies the current Studio inventory.
 local Plan = {}
 
-export type Choice = { module: string, turns: number, x: number, z: number, scrapWeight: number }
-export type Place = { x: number, z: number }
+export type Choice = { module: string, turns: number, x: number, y: number, z: number, scrapWeight: number }
+-- `y` is how high the slot's ground is. A slot without it is level with the middle of the arena.
+export type Place = { x: number, z: number, y: number? }
 export type Layout = { sky: string, slots: { Choice } }
 
 -- How many slots hold twice as much Scrap.
@@ -96,6 +97,7 @@ function Plan.nextLayout(
 			module = name,
 			turns = math.random(0, 3),
 			x = place.x,
+			y = place.y or 0,
 			z = place.z,
 			scrapWeight = if rich[i] then 2 else 1,
 		}
