@@ -2,6 +2,7 @@
 -- Triangles have no limit. Justin decided that on 2026-12-19.
 local serde = require("@lune/serde")
 
+local Crates = require("../src/shared/Crates")
 local LegSkin = require("../src/shared/LegSkin")
 local Parts = require("../src/shared/Parts")
 
@@ -18,8 +19,8 @@ local MAP: { [string]: number } = { small = 2, medium = 4, large = 12 }
 -- Models that effects move around: the shells of mortars, and missiles.
 local EFFECTS: { [string]: number } = { Shell = 1, FinnedShell = 1, Missile = 1 }
 
--- The most meshes for a file such as `parts/JunkCannon.glb`, `map/small/Barrel.glb` or `effects/Shell.glb`, or nothing
--- if it fits none of them.
+-- The most meshes for a file such as `parts/JunkCannon.glb`, `map/small/Barrel.glb`, `effects/Shell.glb` or
+-- `crates/Rustbox.glb`, or nothing if it fits none of them.
 function MeshBudget.limit(path: string): number?
 	local size = string.match(path, "^map/(%l+)/[^/]+%.glb$")
 	if size then
@@ -28,6 +29,12 @@ function MeshBudget.limit(path: string): number?
 	local effect = string.match(path, "^effects/([^/]+)%.glb$")
 	if effect then
 		return EFFECTS[effect]
+	end
+	-- A crate is its body and its lid, such as crates/Kingpin.glb and crates/KingpinLid.glb. Each is held like a part.
+	local crate = string.match(path, "^crates/([^/]+)%.glb$")
+	if crate then
+		local id = if Crates.list[crate] then crate else string.match(crate, "^(.+)Lid$")
+		return if id and Crates.list[id] then PART else nil
 	end
 	local id = string.match(path, "^parts/([^/]+)%.glb$")
 	local part = id and Parts.list[id]
@@ -96,7 +103,8 @@ function MeshBudget.check(path: string, report: Report): { string }
 	local problems = table.clone(report.problems)
 	local limit = MeshBudget.limit(path)
 	if not limit then
-		local places = "parts/<part ID>.glb, map/<small, medium or large>/<name>.glb or effects/<effect>.glb"
+		local places = "parts/<part ID>.glb, map/<small, medium or large>/<name>.glb, effects/<effect>.glb"
+			.. " or crates/<crate ID>.glb with its crates/<crate ID>Lid.glb"
 		table.insert(problems, `belongs in {places}`)
 		return problems
 	end

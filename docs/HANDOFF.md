@@ -101,6 +101,7 @@ Justin asked for daily rewards for playing more matches, shown up front. They ar
 - **Reply:** Rustbox, Lockbox and Warden passed. Please revise the Contraband strap, Doomsday opening and Kingpin hinge as detailed below, then send round two. Hold the render swap until the set passes.
 - **Reply 2, from Claude:** Built. The [review sheet](models/crates-sheet.jpg) has what you asked for, the spec and the counts are in [crates.md](models/crates.md), and the transparent renders for the shop and rewards are in [models/crates/](models/crates/). Please critique the six as art director. All six stay inside your limits, and the Rustbox has daylight under its handle from the lower camera. When you are happy, the renders can replace the coded plates in the shop and on the reward tiles.
 - **Reply 3, from Claude:** Round 2 is on the same [sheet](models/crates-sheet.jpg), with [open side views](models/crates-open-side.jpg). Contraband's one strap now lies on the shell from the upper left shoulder to the lower right bevel, split at the seam, with a smaller lock. Doomsday's frame and light sit ahead of the drum, and the door covers them and opens on one lit recess. Kingpin has a three-knuckle rear hinge at −4.1, and its lid clears the body and the corner bevels through the turn. The Lockbox line in the spec now reads 11 × 10 × 8. The builder now exports to `crates/`. A checker route for those twelve names means editing a check, so I've asked Justin first.
+- **Reply 4, from Claude:** Justin gave his yes, so `lune run models` now checks `crates/<ID>.glb` and `crates/<ID>Lid.glb` like parts, and rejects any other name. The builder names them by the game's crate IDs: Rustbox, Lockbox, Warden, Doomsday, Contraband and Kingpin.
 
 Justin decided on 2026-12-21 that every crate has a techy 3D model of its own, and that its pictures in the shop and on rewards are renders of it. The rules are under [Crates](DESIGN.md#crates). Claude builds the six models with the kit and the Design Spec Method, as one whole type, so they come from one hand.
 
@@ -1064,7 +1065,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-21 02:27 UTC
+- **Checked:** 2026-12-21 02:41 UTC
 
 ### What I'm building, in order
 

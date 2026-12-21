@@ -88,9 +88,11 @@ def main():
             if low[i] < -module.SIZE[i] / 2 - 0.01 or high[i] > module.SIZE[i] / 2 + 0.01:
                 print("CASE FAIL:", name, "leaves its block on axis", "XYZ"[i])
         bottom = (0, 0, -module.SIZE[2] / 2)
-        export(body, os.path.join(out, "crates", f"{name}.glb"), bottom)
+        # The files are named by the crate's ID in the game, which the model checker knows: Warden, not WardenCrate.
+        crate = name.removesuffix("Crate")
+        export(body, os.path.join(out, "crates", f"{crate}.glb"), bottom)
         hinge = module.OPEN[1] if module.OPEN[0] == "turn" else bottom
-        export(lid, os.path.join(out, "crates", f"{name}Lid.glb"), hinge)
+        export(lid, os.path.join(out, "crates", f"{crate}Lid.glb"), hinge)
         built.append((name, module, body, lid, n))
     if "check" in args:
         return
