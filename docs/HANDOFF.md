@@ -84,6 +84,8 @@ Justin chose on 2026-12-21 to build mechs from cubes on a grid, like Robocraft, 
 5. Load an old saved build: it should come back on the grid looking about the same. Say which parts, if any, went missing.
 6. In a practice fight, shoot off the frame a leg hangs from: the leg drops. In a ring of frames, shooting one doesn't drop the others.
 7. Load test: 32 mechs of 100 parts (`LoadTestBuild`). Report the frame rate on a PC and a phone, because the part limit went from 40 to 100.
+8. Branch `feat/builder-mirror-nudge-drag`, on a PC: press ] twice. The mirror wall moves one cell right and turns on. A frame added two cells right of it gets a twin two cells left of it. [ brings it back.
+9. Hold the left button with Scrap Frame picked and sweep the crosshair across the front of the mech: a frame goes on each side it passes over. Holding still adds nothing more.
 
 ### D115. Drive wheeled and tracked mechs
 

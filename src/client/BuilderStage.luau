@@ -40,7 +40,7 @@ export type Stage = {
 	mark: (marks: { Mark }) -> (),
 	ghosts: (id: string?, ghosts: { Ghost }) -> (),
 	glow: (indices: { number }, color: Color3) -> (),
-	mirror: (shown: boolean) -> (),
+	mirror: (shown: boolean, x: number) -> (),
 	cast: (at: Vector2) -> Hit?,
 	turn: (x: number, y: number) -> (),
 	zoom: (steps: number) -> (),
@@ -164,6 +164,7 @@ function BuilderStage.new(camera: Camera): Stage
 	local shownBuild: BuildRules.Build? = nil
 	local low, high = Vector3.zero, Vector3.zero
 	local mirrorShown = false
+	local mirrorX = 0
 	local shownGhosts: { Shown } = {}
 	local glows: { Highlight } = {}
 
@@ -222,7 +223,7 @@ function BuilderStage.new(camera: Camera): Stage
 		floor.CFrame = CFrame.new(onStage(Vector3.new(0, low.Y - 0.5, 0)))
 		local tall, long = high.Y - low.Y + 40, math.max(high.Z, -low.Z) * 2 + 60
 		wall.Size = Vector3.new(0.4, tall, long) * SCALE
-		wall.CFrame = CFrame.new(onStage(Vector3.new(0, low.Y + tall / 2, 0)))
+		wall.CFrame = CFrame.new(onStage(Vector3.new(mirrorX, low.Y + tall / 2, 0)))
 		wall.Parent = if mirrorShown then extras else nil
 	end
 
@@ -374,9 +375,9 @@ function BuilderStage.new(camera: Camera): Stage
 		end
 	end
 
-	-- A thin wall through the middle of the mech, while the mirror is on.
-	function stage.mirror(shown: boolean)
-		mirrorShown = shown
+	-- A thin wall where the mirror runs, `x` studs right of the CPU's middle, while the mirror is on.
+	function stage.mirror(shown: boolean, x: number)
+		mirrorShown, mirrorX = shown, x
 		placeGuides()
 	end
 

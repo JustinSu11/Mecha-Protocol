@@ -97,9 +97,18 @@ local function distance(a: MechLayout.Vec, b: MechLayout.Vec): number
 	return math.sqrt((a.x - b.x) ^ 2 + (a.y - b.y) ^ 2 + (a.z - b.z) ^ 2)
 end
 
--- The same point or direction on the other side of the mech. The mirror runs through the CPU from front to back.
+-- The mirror runs from front to back. `line` moves it sideways in half cells, as [ and ] do in Robocraft: 0 is the
+-- middle of the CPU, 1 the side between the CPU and the cell to its right.
+local HALF = MechLayout.CELL / 2
+
+-- The same direction on the other side of the mirror.
 local function mirrored(v: MechLayout.Vec): MechLayout.Vec
 	return { x = -v.x, y = v.y, z = v.z }
+end
+
+-- The same point on the other side of the mirror.
+local function across(v: MechLayout.Vec, line: number?): MechLayout.Vec
+	return { x = 2 * HALF * (line or 0) - v.x, y = v.y, z = v.z }
 end
 
 local function dot(a: MechLayout.Vec, b: MechLayout.Vec): number
@@ -146,19 +155,20 @@ function BuildEdit.targetAt(
 	return { cell = cell, face = face }
 end
 
--- The spot on the other side of the mech that mirrors `at`. Nothing for one in the middle, which is its own mirror.
-function BuildEdit.mirrorSnap(at: Snap): Snap?
-	if at.cell.x == 0 and at.face ~= 3 and at.face ~= 4 then
+-- The spot on the other side of the mirror that mirrors `at`. Nothing for one on the mirror, which is its own image.
+function BuildEdit.mirrorSnap(at: Snap, line: number?): Snap?
+	local x = (line or 0) - at.cell.x
+	if x == at.cell.x and at.face ~= 3 and at.face ~= 4 then
 		return nil
 	end
 	local face = if at.face == 3 then 4 elseif at.face == 4 then 3 else at.face
-	return { cell = { x = -at.cell.x, y = at.cell.y, z = at.cell.z }, face = face }
+	return { cell = { x = x, y = at.cell.y, z = at.cell.z }, face = face }
 end
 
 -- How to turn a part on the mirrored spot so it looks like the mirror image of the first one. A part can't be
 -- flipped inside out, so one side has to give: its front and back match first, then its top and bottom. Legs on the
 -- side of a mech are the other way around, or the twin would stand on its head.
-function BuildEdit.mirrorTurn(id: string, at: Snap, turn: number, twin: Snap): number
+function BuildEdit.mirrorTurn(id: string, at: Snap, turn: number, twin: Snap, line: number?): number
 	local first = MechLayout.gridSpot(id, at.cell, at.face, turn)
 	local part = Parts.list[id]
 	local upFirst = part.kind == "Movement" and part.mount ~= "Top"
@@ -169,7 +179,7 @@ function BuildEdit.mirrorTurn(id: string, at: Snap, turn: number, twin: Snap): n
 			+ 2 * dot(spot.up, mirrored(first.up))
 			+ dot(spot.right, mirrored(first.right))
 			-- A turn that also lands it on the mirrored spot wins over one that only looks right.
-			+ (if distance(spot.position, mirrored(first.position)) < SAME then 16 else 0)
+			+ (if distance(spot.position, across(first.position, line)) < SAME then 16 else 0)
 		if score > bestScore then
 			best, bestScore = turns, score
 		end
@@ -179,9 +189,9 @@ end
 
 -- The part that mirrors part `index`: the same kind of part at the same place on the other side. Nothing for a part
 -- in the middle or one without a match.
-function BuildEdit.twin(build: BuildRules.Build, spots: { MechLayout.Spot }, index: number): number?
-	local point = mirrored(spots[index].position)
-	if math.abs(point.x) < SAME then
+function BuildEdit.twin(build: BuildRules.Build, spots: { MechLayout.Spot }, index: number, line: number?): number?
+	local point = across(spots[index].position, line)
+	if distance(point, spots[index].position) < SAME then
 		return nil
 	end
 	for other, placed in build do
@@ -246,15 +256,16 @@ function BuildEdit.plan(
 	at: Snap,
 	turn: number,
 	mirror: boolean,
-	owned: { [string]: number }
+	owned: { [string]: number },
+	line: number?
 ): { Step }
 	local spot = MechLayout.gridSpot(id, at.cell, at.face, turn)
 	local first: Step = { at = at, turn = turn, spot = spot, blocked = blocked(build, spots, id, at, turn, owned) }
-	local twin = if mirror then BuildEdit.mirrorSnap(at) else nil
+	local twin = if mirror then BuildEdit.mirrorSnap(at, line) else nil
 	if not twin then
 		return { first }
 	end
-	local twinTurn = BuildEdit.mirrorTurn(id, at, turn, twin)
+	local twinTurn = BuildEdit.mirrorTurn(id, at, turn, twin, line)
 	local twinSpot = MechLayout.gridSpot(id, twin.cell, twin.face, twinTurn)
 	-- A part in the middle that reaches across it is its own mirror image.
 	if distance(twinSpot.position, spot.position) < SAME then

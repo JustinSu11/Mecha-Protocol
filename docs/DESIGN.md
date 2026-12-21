@@ -540,7 +540,9 @@ Justin asked on 2026-12-18 for a build mode that works like Robocraft's: pick a 
 
 - Pick a part and point at the mech. A see-through copy of the part shows where it would go, on the side of the cube under the crosshair or pointer: green if it fits, red with the reason if it doesn't. A click adds it. The part stays picked, so the next click adds another copy.
 - **Turning.** A part can sit on its side in four ways, a quarter turn apart. This is how a cannon points forward, up, back or down from the same spot. Parts made before this keep their old direction.
-- **Mirror.** With the mirror on, a part placed on one side also goes on the matching spot on the other side, turned to match. A thin wall of light shows the middle of the mech. Removing a part with the mirror on also removes its twin. A part in the middle has no twin and goes on alone.
+- **Mirror.** With the mirror on, a part placed on one side also goes on the matching spot on the other side, turned to match. A thin wall of light shows the middle of the mech. Removing a part with the mirror on also removes its twin. A part in the middle has no twin and goes on alone. On a computer, [ and ] move the mirror half a cell left or right and turn it on, as in Robocraft, so a mech that isn't centered on its CPU can still be built evenly. Phones keep the mirror through the CPU (Claude's choice, to keep their buttons as they are).
+- **Sweeping a row.** On a computer, holding the button down while looking through the crosshair adds the picked part on every new side the crosshair sweeps over, as Robocraft did. It never adds a part on top of the one it just added, so holding still doesn't stack parts toward the camera (Claude's choice).
+- **No nudge for the whole mech.** Robocraft's arrow keys moved the whole robot because its garage bay had fixed walls. Our grid grows from the CPU with no walls, so nothing needs room made (Claude's reading). The arrow keys fly the camera instead.
 - **One part to a cell.** The builder refuses a part that needs a cell another part fills.
 - Removing a part also removes everything that only it was holding. The CPU can't be removed.
 - Undo and redo cover every change: adding, removing, painting and copying a build from the archive. The last 100 changes are kept until the builder closes.
@@ -548,9 +550,11 @@ Justin asked on 2026-12-18 for a build mode that works like Robocraft's: pick a 
 | Action | Mouse and keyboard | Phone |
 | --- | --- | --- |
 | Add the picked part | Click | Tap to see it, tap the same spot again to add it |
+| Add a row | Hold the button and sweep the crosshair | Not on phones |
 | Parts and tools out, or away | Q | Always out |
 | Turn the part | Scroll or R | ROTATE |
 | Mirror on or off | M | MIRROR |
+| Move the mirror half a cell | [ and ] | Not on phones |
 | Remove a part | Right-click, or X and click | REMOVE, then tap |
 | Pick up the kind of part under the pointer | F or middle-click | Pick it under PARTS |
 | Paint the whole mech | Right-click with PAINT | The button for every part under PAINT |
