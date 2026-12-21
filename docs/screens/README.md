@@ -21,6 +21,7 @@ Drafted by Claude on 2026-12-21, after Justin asked for screens more like Robocr
 | After opening crates | [reveal](shop-robocraft/reveal.jpg) |
 | A small alert | [alert](shop-robocraft/alert.jpg) |
 | Colors, type and buttons | [style](shop-robocraft/style.jpg) |
+| Buy buttons and offers | [buy-buttons](shop-robocraft/buy-buttons.jpg) |
 
 ## A crate opening
 
