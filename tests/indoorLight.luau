@@ -21,6 +21,13 @@ assert(IndoorLight.stops("Murim mist") == 0, "A sky nobody measured leaves the l
 -- The Solo arena spans 6,400 studs between opposite walls, and the docks stand behind the wall.
 assert(not IndoorLight.isInside(Vector3.new(0, 60, 0), 3200), "The middle of the arena is outside")
 assert(not IndoorLight.isInside(Vector3.new(3100, 60, 0), 3200), "A mech just past its airlock is outside")
+-- An airlock starts at the arena's wall and ends at the hangar door, 156 studs farther out. Through its window the
+-- arena has to look the way it does outside.
+assert(
+	not IndoorLight.isInside(Vector3.new(0, 70, 3345), 3200),
+	"Looking out of an airlock shows the arena's own light"
+)
+assert(IndoorLight.isInside(Vector3.new(0, 8, 3380), 3200), "Just behind the hangar door is inside")
 assert(IndoorLight.isInside(Vector3.new(3500, 6, 0), 3200), "A pilot at a dock is inside")
 assert(IndoorLight.isInside(Vector3.new(0, 100, -3500), 3200), "A mech at a dock is inside")
 assert(not IndoorLight.isInside(Vector3.new(3500, 600, 0), 3200), "High above the roof is outside")
