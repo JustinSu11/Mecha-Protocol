@@ -662,7 +662,7 @@ Justin asked on 2026-12-20 for a boost that works like a sprint for every mech, 
 - Losing a movement part in a fight lowers speed. Losing all of them leaves the mech stuck but still able to shoot.
 - Arms and turrets on joints aim at the crosshair on their own, within the joint's range of motion. Starting values: a weapon fixed to the body reaches 45 degrees from straight ahead, one behind a hinge 90, and one behind a ball joint 135. The best joint counts, and joints don't add up. Past 45 degrees, a gun doesn't fire while its barrel would end inside another part of its own mech.
 - Parts of the player's own mech turn see-through on their own screen while they hide the crosshair.
-- Controls are the same for every mech and every device: move, aim, fire, repair, and one [ability](#combat-and-damage) if the mech carries a part for it.
+- Controls are the same for every mech and every device: move, aim, fire, pick a weapon, repair, and one [ability](#combat-and-damage) if the mech carries a part for it.
 
 **How movement feels**
 
@@ -782,6 +782,17 @@ Two utility parts do something when the pilot presses the ability key, Q on a ke
 - **A railgun deals 50 damage a second,** about as much as a cannon. What it has over a cannon is its reach and the size of one hit: 300 at once, as much as two and a half cannon shots.
 - **A railgun shot goes through what it breaks,** like Robocraft's rail. When the part it hits breaks, the damage it has left goes on along the same line into the next part, of any mech, up to two more parts. A shield or a part that survives the hit stops it, and so does a wall. A tracer ends where the shot stopped. Two more parts is Claude's choice, to tune in playtests.
 - **Guns of one kind take turns,** as in Robocraft. When the trigger goes down, the ready guns of each kind fire one after another, spread evenly over one reload: three cannons fire at 0, 0.8 and 1.7 seconds instead of all at once. Held down, each gun keeps its own reload, so they stay apart. More guns of a kind still means more damage, just as a stream instead of one volley. Fists don't take turns, since each swings at what is near it. Different kinds still fire together. Whether a pilot picks one kind at a time is a question for Justin.
+
+**Weapon switching**
+
+Only one kind of weapon fires at a time, as in Robocraft. Justin chose this on 2026-12-21, over every gun firing together. A mech with machine guns, cannons and flak fires only its machine guns until its pilot picks another kind. The rest is Claude's choice, to tune in playtests:
+
+- **Kinds come in build order.** The first kind built is 1, the next 2, and so on, so the keys stay the same from fight to fight. A fresh mech fires its first kind.
+- **Picking:** keys 1 to 9 on a keyboard, left and right on a gamepad's D-pad, or a tap on a tile on a phone. The mouse wheel stays on zoom, and the bumpers are taken by the ability and boost. There is no delay for switching.
+- **The HUD** shows a tile for each kind, with its name, how many the mech carries and its key: a row at the bottom middle on a PC, and at the top right on a phone held sideways, away from the fire button. The picked kind is gold and raised, the others dark. It only shows with two kinds or more. See the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e).
+- **A mech that loses every gun of its picked kind** fires its first kind left.
+- **Fists, blades and repair beams:** fists and repair beams are kinds like any gun. Blades and rams always work, since they hit by touch.
+- The crosshair and the energy bars only count the picked kind. Bots pick the first kind that reaches their target.
 
 **Weapon energy**
 

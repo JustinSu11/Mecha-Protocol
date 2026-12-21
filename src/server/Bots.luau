@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local Aim = require(ReplicatedStorage.Shared.Aim)
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
 local Parts = require(ReplicatedStorage.Shared.Parts)
+local WeaponPick = require(ReplicatedStorage.Shared.WeaponPick)
 local BotBrain = require(script.Parent.BotBrain)
 local Fire = require(script.Parent.Remotes.Fire)
 local MechHealth = require(script.Parent.MechHealth)
@@ -112,6 +113,8 @@ local function shoot(mech: Model, bot: Bot, target: Model, distance: number, now
 		bot.firing = true
 		bot.press += 1
 	end
+	-- Bots switch to a kind of weapon that reaches, as a player would.
+	mech:SetAttribute("Weapon", WeaponPick.reaching(WeaponPick.ids(mech), distance))
 	Fire.show(Weapons.fire(mech, part.Position + bot.aimOff, bot.press))
 end
 

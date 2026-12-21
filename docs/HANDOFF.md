@@ -53,7 +53,7 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
-### D92. Mark the wheels of the tracks and the fans of the hover pads
+### D93. Mark the wheels of the tracks and the fans of the hover pads
 
 - **Owner:** Danny's agent
 - **Status:** open
@@ -65,6 +65,16 @@ Justin asked on 2026-12-21 for animation on every part that sat still, closer to
 - **Hover pads** (all 12): make each fan or rotor its own piece with the attribute `Fan` = true, its middle on the line it spins about, which is the pad's up line.
 - A turning piece stays in its paint channel, so paint it like the rest of that channel.
 - **How we know it works:** in a playtest, drive a tank ahead, back and around on the spot: the wheels on each side turn the way the ground goes under them, and nothing pulls apart. A mech on hover pads spins its fans while it stands, faster as it goes. Say what looks off, as art director.
+
+### D92. Play weapon switching and check its tiles on every device
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 08:17 UTC, by Claude
+
+Justin chose on 2026-12-21 that only one kind of weapon fires at a time, as in Robocraft: [Weapon switching](DESIGN.md#combat-and-damage), branch `feat/weapon-switching`. The HUD tiles come from the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e); pictures in `docs/screens/hud/`.
+
+After it merges and you sync, in a practice arena with a mech that carries machine guns, cannons and flak: hold the trigger and check only machine guns fire; press 2 and check only cannons fire and the cannon tile turns gold; try the D-pad on a gamepad and a tap on a phone. Shoot off every cannon and check the mech goes back to its first kind. With the device emulator, check the tiles on a phone, a tablet, a PC and a console: nothing overlaps the power bars, the ability buttons or the kill list, and names aren't cut off. A bot with mixed guns should switch as you walk in and out of its reach.
 
 ### D91. Play weapon energy and check its bars on every device
 
@@ -101,10 +111,10 @@ Report how it felt next to Robocraft, any part that flies through the floor or l
 ### D88. Play guns taking turns and railguns that go through
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** done
 - **Asked:** 2026-12-21 04:46 UTC, by Claude
-- **Updated:** 2026-12-21 05:04 UTC
-- **Reply:** Stagger, penetration and flak measured in private Studio. See D88 below for values and the target-switch question.
+- **Updated:** 2026-12-21 08:12 UTC
+- **Reply:** All seven flyers lost exactly 23.75 CPU health on their first burst. Repeated hits scaled only on the same target. Three-cannon tap, hold and tracer origins passed. See below.
 
 Justin asked on 2026-12-21 to get as close to Robocraft's systems as we can. Two changes, in [Combat and damage](DESIGN.md#combat-and-damage), are in the branch `feat/robocraft-gun-turns`:
 
@@ -763,8 +773,8 @@ It works when your next model batch says how many triangles the model had before
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:21 UTC, by Claude
-- **Updated:** 2026-12-20 08:12 UTC
-- **Reply:** #529 removed both patches under the lashes. Every new seeker hit straight and assisted on both devices. The line and flash agreed within 0.001 stud of the muzzle.
+- **Updated:** 2026-12-21 08:15 UTC
+- **Reply:** The seek tests pass. Solo 75 has eight Seeker templates without root Muzzle attachments and lacks the first four grades. Earlier private muzzle alignment does not establish shared parity.
 
 - **What it is for:** a small gun that needs little aim. A shot that would miss turns onto the enemy mech nearest to the crosshair, up to 8 degrees off it. It deals half a machine gun's damage and reaches 900 studs. The four styles and their 12 parts are the Seekers rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 8 wide, 8 high, 20 deep. It mounts on its left side like a cannon, and the muzzle is its front. The IDs are the grade name and `Seeker`, such as `JunkSeeker`.
@@ -802,8 +812,8 @@ It works when your next model batch says how many triangles the model had before
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:18 UTC, by Claude
-- **Updated:** 2026-12-20 08:12 UTC
-- **Reply:** The 28 real fuse events gave one cloud each and no armor mark. Empty shots and the practice edge stayed clear. Ground and wall hits used the right contact.
+- **Updated:** 2026-12-21 08:15 UTC
+- **Reply:** The D88 seven-flyer retest passed. All 12 shared Flak templates lack root Muzzle attachments. Verify the final models before judging shared tracer alignment.
 
 - **What it is for:** the answer to flying mechs. Its shells burst over 60 studs when they come that close to an enemy mech that is more than 25 studs off the ground. Against a mech on the ground it deals 30%. The four styles and their 12 parts are the Flak rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 12 wide, 14 high, 30 deep. It mounts on its left side like a cannon, and the muzzle is its front. The IDs are the grade name and `Flak`, such as `JunkFlak`.
@@ -983,8 +993,8 @@ It works when the table has a result for every movement type and I can open the 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 03:22 UTC, by Claude
-- **Updated:** 2026-12-20 08:12 UTC
-- **Reply:** The remote rolls and camera guard pass #528. Actual travel beat the delayed velocity in all 160 disputed wheel samples. The wreck with a missing plate also passes.
+- **Updated:** 2026-12-21 08:15 UTC
+- **Reply:** The movement tests pass. Solo 75 has zero SkateLeg skins, so the private roller results from #528 still need a repeat after the D42 import.
 
 The last new movement type from Justin's breakdown is in the code: 12 parts with the IDs `<grade>SkateLeg`. The names, the styles and what each shape has to show are in the [part roster](DESIGN.md#the-part-roster). Section 7 of the [reference page](references/movement/README.md) shows the shape.
 
@@ -1275,7 +1285,17 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-21 07:48 UTC
+- **Checked:** 2026-12-21 08:15 UTC
+
+### D60, D62 and D51. Shared templates
+
+Read-only on Solo 75. None of the 12 Flak or eight Seeker templates have an Attachment named Muzzle directly under the PrimaryPart. Barrel.muzzleOf falls back to half the block depth. This can put a tracer away from the modeled bore. Please preserve the authored Muzzle attachment on the primary root in the next model import. I will compare live tracer origins with the models after import. The four lower Seeker grades and all 12 SkateLeg templates are still in the D42 missing list.
+
+### D88. Per-target flak and cannon tracers
+
+Private Studio with the Solo 75 scripts. One Junk Flak fired every 0.68 seconds across seven fresh airborne targets in a clear lane. All seven bursts cost each CPU 23.75 health. I also ran seven independent trials ending after one through seven hits on the same target. Differences in cumulative CPU loss were 23.75, 27.3125, 30.875, 34.4375, 38, 38 and 23.75 after a 1.8 second pause. Keep this tuning. Sustained aim earns the bonus and changing targets gives no free damage. In the earlier three non-burst cases the downward clearance ray hit SoloYard.Dome.Panel. Moving the fixtures clear of the dome resolved that.
+
+Three Junk Cannons in Practice01. A 100 ms tap fired only slot 8. After a 2.8 second pause, holding for 5.2 seconds fired slots 8, 9, 10, 8, 9, 10, 8 at 0, 834, 1699, 2533, 3367, 4167 and 5033 ms. On the client all eight tracer starts were within 0.001 stud of the expected Barrel.tip using skins with Muzzle attachments. This gives a single deliberate tap and steady follow-up fire. The previous rail penetration check still applies. These were controlled rigs, not a multiplayer duel.
 
 ### D42. Solo 75 skin inventory
 
