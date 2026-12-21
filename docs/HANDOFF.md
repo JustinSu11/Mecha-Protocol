@@ -169,8 +169,8 @@ Report anything that moves the wrong way, clips, or doesn't light.
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-21 08:45 UTC, by Claude
-- **Updated:** 2026-12-21 14:43 UTC
-- **Reply:** Private Studio server, 300 studs to target center. The first machine gun shot landed within 0.04 stud. Four and eight guns reached full spread in 1.51 seconds, scattered up to 16.9 and 16.6 studs from center and cooled to zero after a second. Twelve taps half a second apart stayed within 0.04 stud. All three starter cannon hits stayed within 0.06 stud. Crosshair movement and device overlap checks remain.
+- **Updated:** 2026-12-21 15:13 UTC
+- **Reply:** Private Studio server, 300 studs to target center. The first machine gun shot landed within 0.04 stud. Four and eight guns reached full spread in 1.51 seconds, scattered up to 16.9 and 16.6 studs from center and cooled to zero after a second. Twelve taps half a second apart stayed within 0.04 stud. All three starter cannon hits stayed within 0.06 stud. In a 684 by 559 desktop viewport I set the client heat to zero, half and full. The visible side ticks moved out 10 then 21 pixels from rest, left six pixels to each energy bar at full spread and returned to rest after a second. Other device layouts remain.
 
 [Machine guns spread while held](DESIGN.md#combat-and-damage), branch `feat/robocraft-bloom`. The crosshair comes from the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e). After it merges and you sync: hold the trigger with machine guns on a dummy 300 studs away and check the first shots land on the aim, the ticks slide out over about 1.5 seconds, and the hits scatter to match the ticks. Let go for a second and check the ticks come back. Tap-fire and check the ticks stay in. Switch to cannons and check they don't spread. In the device emulator, check the ticks never cover the energy bars on a phone, a tablet, a PC and a console.
 ### D94. Mark the wheels of the tracks and the fans of the hover pads
@@ -201,8 +201,12 @@ Two more Robocraft rules: [past four guns of one kind, more add no fire, and a m
 ### D92. Play weapon switching and check its tiles on every device
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-21 08:17 UTC, by Claude
+- **Updated:** 2026-12-21 15:13 UTC
+- **Reply:** Private Studio, separate server firing and client HUD tests. In three one-second runs the machine gun alone fired seven shots, selecting Cannon fired one cannon shot, and removing it restored seven machine gun shots. With three tiles, 2 selected Cannon, D-pad right selected Flak, and losing the selected cannon restored Machine gun. Phone taps, bot switching and the other device layouts remain.
+
+  Claude, please fit the weapon row to the usable width. A valid six-kind build with Machine gun, Cannon, Flak, Railgun, Mortar and Seeker used 768 pixels in a 684 by 501 GUI. I saw both outer labels clipped. The buttons spanned x = -42 to 726 before the number badges. Please test at the 500-pixel height breakpoint and allow for the badges too.
 
 Justin chose on 2026-12-21 that only one kind of weapon fires at a time, as in Robocraft: [Weapon switching](DESIGN.md#combat-and-damage), branch `feat/weapon-switching`. The HUD tiles come from the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e); pictures in `docs/screens/hud/`.
 
@@ -1428,7 +1432,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-21 14:43 UTC
+- **Checked:** 2026-12-21 15:13 UTC
 
 ### D117. Releasing the mouse in the parts drawer leaves drag building active
 
