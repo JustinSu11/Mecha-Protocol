@@ -1284,6 +1284,7 @@ Players can buy a permanent account upgrade for Robux that lets them reroll up t
 - The server rolls the result before the animation starts. The animation never fakes a near miss.
 - Players can skip it, and can open several crates at once.
 - When the crate splits, the screen flashes in the grade's color and shows the name and grade of the best part in big letters. Until then, only the light in the cracks gives the grade away.
+- With the crate models, "breaks open" means its lid opens the way [crates.md](models/crates.md) says, and the light is the crate's glowing pieces, which take the grade's color. In the dock it is 5 times its size in the shop, about half as tall as a mech. Claude's choices, not Justin's.
 
 **Server alerts**
 
