@@ -53,7 +53,8 @@ export type Stats = {
 	feetHigh: MechLayout.Vec,
 }
 
-local SLOWEST_LOAD = 0.3
+-- However far over, a mech keeps this share of its speed, so weight never stops it completely.
+local SLOWEST_LOAD = 0.1
 -- The starter mech's weight for each unit its legs can carry, and the least and most heft a mech can have.
 local USUAL_LOAD = 165 / 240
 local LEAST_HEFT, MOST_HEFT = 0.85, 1.5
@@ -196,7 +197,8 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 		heft = 1,
 		balance = balance,
 		height = -low.y,
-		hoverGap = if moving > 0 and hovering == moving then MechStats.HOVER_GAP else 0,
+		-- Justin chose on 2026-12-21 that hover pads too heavy for what they carry sink to the ground, as in Robocraft.
+		hoverGap = if moving > 0 and hovering == moving and weight <= carry then MechStats.HOVER_GAP else 0,
 		feetLow = feetLow,
 		feetHigh = feetHigh,
 		crouch = moving > 0 and legs == moving,
@@ -206,7 +208,9 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
 		stats.jump = math.max(stats.jump, Passives.SPRING_JUMP)
 	end
 	if carry > 0 then
-		local load = math.clamp(carry / weight, SLOWEST_LOAD, 1)
+		-- Up to what its movement parts carry, weight costs nothing. Past it, speed falls with the square, as Robocraft's
+		-- movement parts take a big speed penalty when overloaded and are nearly stopped when far over.
+		local load = math.clamp((carry / weight) ^ 2, SLOWEST_LOAD, 1)
 		stats.speed = speed * load
 		if skaters > 0 and walkers == 0 and skateSpeed > speed then
 			stats.skate = {
