@@ -175,6 +175,9 @@ Designed by Claude on 2026-12-21 in the Robocraft look, with layouts after Roboc
 | My stats | [my-stats](stats/my-stats.jpg) |
 | Players here | [players-here](stats/players-here.jpg) |
 | Another pilot | [inspect](stats/inspect.jpg) |
+| Interact prompt on a pilot nearby | [interact](stats/interact.jpg) |
+| Pilot wheel, from [the emote design](https://claude.ai/artifact/C7gDh6jCyPVTj4QE5e95VC), approved by Justin on 2026-12-21 | [interact-wheel](emotes/interact-wheel.jpg), its icons are `icons/wheel-*.png`. Its Report slice was dropped |
+| Squad invite | [squad-invite](stats/squad-invite.jpg) |
 
 ## Icons
 

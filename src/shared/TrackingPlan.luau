@@ -112,6 +112,7 @@ TrackingPlan.screens = {
 	"Invite",
 	"Clan",
 	"Stats",
+	"PlayerMenu",
 	"Titles",
 	"Builder",
 	"Tablet",
