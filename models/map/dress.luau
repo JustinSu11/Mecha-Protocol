@@ -1,0 +1,166 @@
+--!nocheck
+-- Roofs every hangar dock and hangs mech-scale machinery over it: roof girders and plates, an overhead crane over the
+-- turntable, and work lights that pool on the deck. Justin chose a roof over the docks on 2026-12-21 (decision
+-- card); the pieces and their sizes are Claude's choice, after mech bays such as the Shatterdome in Pacific Rim.
+--
+-- Run it in Studio after the ring's piece swap: `require(dress)(workspace.SoloYard.HangarRing.Docks)`. It uses the
+-- pieces uploaded by pieces.luau (ServerStorage.ModulePieces) and puts everything in a `Dressing` model in each dock,
+-- so running it again replaces the old one. Nothing it adds has an attribute the game reads.
+
+local AssetService = game:GetService("AssetService")
+
+local RUST = Color3.fromRGB(74, 62, 52)
+local STEEL = Color3.fromRGB(58, 61, 64)
+local HAZARD = Color3.fromRGB(196, 140, 34)
+local LAMP = Color3.fromRGB(255, 186, 120)
+
+local cache = {}
+local function piece(name)
+	if not cache[name] then
+		local id = game:GetService("ServerStorage").ModulePieces:GetAttribute(name)
+		assert(id, `{name} has no uploaded mesh`)
+		cache[name] = AssetService:CreateMeshPartAsync(Content.fromAssetId(id), {
+			CollisionFidelity = Enum.CollisionFidelity.Box,
+			RenderFidelity = Enum.RenderFidelity.Automatic,
+		})
+	end
+	local p = cache[name]:Clone()
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	return p
+end
+
+-- A piece stretched between two points, `across` wide and `thick` deep. `up` says which way its thin side faces.
+local function span(parent, name, a, b, across, thick, color, material, up)
+	local p = piece(name)
+	local d = b - a
+	local x = d.Unit
+	local y = (up or Vector3.yAxis):Cross(x)
+	y = if y.Magnitude < 0.01 then Vector3.zAxis else y.Unit
+	p.CFrame = CFrame.fromMatrix((a + b) / 2, x, x:Cross(y), y)
+	p.Size = Vector3.new(d.Magnitude, thick, across)
+	p.Color = color
+	p.Material = material or Enum.Material.Metal
+	p.Parent = parent
+	return p
+end
+
+local function lamp(parent, at, target)
+	local body = piece("Drum")
+	body.CFrame = CFrame.lookAt(at, target) * CFrame.Angles(0, math.rad(90), 0)
+	body.Size = Vector3.new(10, 8, 8)
+	body.Color = STEEL
+	body.Material = Enum.Material.Metal
+	body.Parent = parent
+	local glow = piece("Disc")
+	glow.CFrame = CFrame.lookAt(at + (target - at).Unit * 5.2, target) * CFrame.Angles(0, math.rad(90), 0)
+	glow.Size = Vector3.new(0.6, 6.4, 6.4)
+	glow.Color = LAMP
+	glow.Material = Enum.Material.Neon
+	glow.CastShadow = false
+	glow.Parent = parent
+	local light = Instance.new("SpotLight")
+	light.Face = Enum.NormalId.Right
+	light.Color = LAMP
+	light.Brightness = 4
+	light.Range = 60
+	light.Angle = 70
+	light.Shadows = true
+	light.Parent = glow
+end
+
+local function dress(dock)
+	local old = dock:FindFirstChild("Dressing")
+	if old then
+		old:Destroy()
+	end
+	local spot = dock:FindFirstChild("MechSpot", true)
+	assert(spot, `{dock.Name} has no MechSpot`)
+	local box, size = dock:GetBoundingBox()
+	local floor = spot.Position.Y
+	-- The dock's own axes: `side` runs across the bay, `deep` from its back wall toward the concourse.
+	local center = Vector3.new(box.Position.X, floor, box.Position.Z)
+	local side = box.RightVector
+	local deep = box.LookVector
+	local wide = size.X
+	local long = size.Z
+	local top = math.max(box.Position.Y + size.Y / 2 + 24, floor + 230)
+
+	local model = Instance.new("Model")
+	model.Name = "Dressing"
+
+	-- Roof: girders across the bay every ~60 studs, plates between them, and a dark gap every third bay as a
+	-- smoke vent so the roof never reads as one flat lid.
+	local girders = math.max(math.floor(long / 60), 2)
+	for i = 0, girders do
+		local z = -long / 2 + long * i / girders
+		local a = center + deep * z - side * wide / 2
+		local b = center + deep * z + side * wide / 2
+		span(model, "Beam", a + Vector3.yAxis * (top - floor - 6), b + Vector3.yAxis * (top - floor - 6), 6, 12, RUST, Enum.Material.CorrodedMetal)
+		if i < girders and i % 3 ~= 1 then
+			local z2 = -long / 2 + long * (i + 1) / girders
+			local mid = (z + z2) / 2
+			local plate = span(
+				model,
+				"Armor",
+				center + deep * mid - side * wide / 2 + Vector3.yAxis * (top - floor + 1),
+				center + deep * mid + side * wide / 2 + Vector3.yAxis * (top - floor + 1),
+				long / girders + 2,
+				3,
+				STEEL,
+				Enum.Material.DiamondPlate
+			)
+			plate.CanCollide = true
+		end
+	end
+
+	-- Overhead crane: two rails along the bay, a bridge across it over the turntable, a trolley and a hook block.
+	local rail = top - floor - 18
+	for _, s in { -1, 1 } do
+		local off = side * s * (wide / 2 - 8)
+		span(model, "Beam", center + off - deep * long / 2 + Vector3.yAxis * rail, center + off + deep * long / 2 + Vector3.yAxis * rail, 5, 9, RUST, Enum.Material.CorrodedMetal)
+	end
+	local over = Vector3.new(spot.Position.X, floor, spot.Position.Z) - deep * 20
+	for _, d in { -5, 5 } do
+		span(model, "Beam", over + deep * d - side * (wide / 2 - 8) + Vector3.yAxis * (rail - 9), over + deep * d + side * (wide / 2 - 8) + Vector3.yAxis * (rail - 9), 5, 10, HAZARD, Enum.Material.Metal)
+	end
+	local trolley = piece("Chunk")
+	trolley.CFrame = CFrame.fromMatrix(over + side * 18 + Vector3.yAxis * (rail - 16), side, Vector3.yAxis, -deep)
+	trolley.Size = Vector3.new(18, 9, 16)
+	trolley.Color = HAZARD
+	trolley.Material = Enum.Material.Metal
+	trolley.Parent = model
+	local hookAt = over + side * 18 + Vector3.yAxis * 120
+	for _, d in { -2.5, 2.5 } do
+		span(model, "Rod", hookAt + deep * d, over + side * 18 + deep * d + Vector3.yAxis * (rail - 20), 1, 1, STEEL, Enum.Material.Metal, side)
+	end
+	local block = piece("Drum")
+	block.CFrame = CFrame.fromMatrix(hookAt, side, Vector3.yAxis, -deep)
+	block.Size = Vector3.new(8, 10, 10)
+	block.Color = HAZARD
+	block.Parent = model
+
+	-- Work lights: four lamps under the crane rails, aimed at the turntable's edge so light pools on the deck.
+	for _, s in { -1, 1 } do
+		for _, d in { -45, 45 } do
+			local at = Vector3.new(spot.Position.X, floor, spot.Position.Z) + side * s * (wide / 2 - 14) + deep * d + Vector3.yAxis * (rail - 8)
+			lamp(model, at, Vector3.new(spot.Position.X, floor, spot.Position.Z) + side * s * 30 + deep * d * 0.4)
+		end
+	end
+
+	model.Parent = dock
+	return #model:GetChildren()
+end
+
+return function(docks)
+	local total = 0
+	for i, dock in docks:GetChildren() do
+		total += dress(dock)
+		if i % 4 == 0 then
+			task.wait()
+		end
+	end
+	return `{total} pieces in {#docks:GetChildren()} docks`
+end
