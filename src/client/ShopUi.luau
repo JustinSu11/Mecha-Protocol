@@ -179,6 +179,21 @@ function ShopUi.label(parent: Instance, text: string, size: number?, font: Font?
 	return label
 end
 
+-- A white plate with the name of a key on it, as wide as the name.
+function ShopUi.key(parent: Instance, text: string, height: number): TextLabel
+	local key = Ui.label(parent, text, height - 7, ShopUi.fonts.number)
+	key.Size = UDim2.fromOffset(0, height)
+	key.AutomaticSize = Enum.AutomaticSize.X
+	key.TextXAlignment = Enum.TextXAlignment.Center
+	key.TextWrapped = false
+	key.TextColor3 = ShopUi.colors.ink
+	key.BackgroundTransparency = 0
+	key.BackgroundColor3 = ShopUi.colors.bone
+	Ui.pad(key, 5, 0)
+	ShopUi.corner(key, CORNER)
+	return key
+end
+
 function ShopUi.tint(button: TextButton, look: Look)
 	local colors = LOOKS[look]
 	button.BackgroundColor3 = colors.color

@@ -40,29 +40,60 @@ local function group(parent: Instance): Frame
 	return made
 end
 
--- Weapon energy shows as two upright bars beside the mark, where the eye already is, as in the game screens design.
--- Teal, because blue is the shield and violet the abilities. They blink red while no gun left can pay for a shot.
+-- Weapon energy shows as two arcs around the mark, where the eye already is, as in Robocraft. Teal, because blue is the
+-- shield and violet the abilities. They blink red while no gun left can pay for a shot.
 local ENERGY_COLOR = Color3.fromHex("#2ee6c4")
 local BLINK = 0.25
+-- How thick an arc is in pixels, and the shares of the ring's radius it is cut to: where it starts, seen from the
+-- middle, and half its height.
+local ARC, ARC_FROM, ARC_HALF = 4, 0.65, 0.72
 
-type Meter = { frame: Frame, fill: Frame }
+type Meter = { set: (radius: number, share: number, color: Color3) -> () }
 
-local function meter(parent: Instance): Meter
-	local frame = Instance.new("Frame")
-	frame.AnchorPoint = Vector2.new(0.5, 0.5)
-	frame.BackgroundColor3 = Ui.colors.well
-	frame.BackgroundTransparency = 0.4
-	frame.ClipsDescendants = true
-	Ui.corner(frame, 99)
-	Ui.stroke(frame, Ui.colors.bone, 2)
-	frame.Parent = parent
-	local fill = Instance.new("Frame")
+local function window(parent: Instance): Frame
+	local made = Instance.new("Frame")
+	made.BackgroundTransparency = 1
+	made.ClipsDescendants = true
+	made.Parent = parent
+	return made
+end
+
+local function ring(parent: Instance, color: Color3): (Frame, UIStroke)
+	local made = Instance.new("Frame")
+	made.AnchorPoint = Vector2.new(0.5, 0.5)
+	made.BackgroundTransparency = 1
+	Ui.corner(made, 999)
+	made.Parent = parent
+	return made, Ui.stroke(made, color, ARC)
+end
+
+-- An arc is a whole ring in a window that only shows its left or right side. A second window over it, as tall as the
+-- energy that is left, shows the bright ring. `side` is -1 for the left arc and 1 for the right one.
+local function meter(parent: Instance, side: number): Meter
+	local frame = window(parent)
+	frame.AnchorPoint = Vector2.new(if side < 0 then 1 else 0, 0.5)
+	local dim, dimStroke = ring(frame, Ui.colors.ink)
+	dimStroke.Transparency = 0.5
+	local fill = window(frame)
 	fill.AnchorPoint = Vector2.new(0, 1)
 	fill.Position = UDim2.fromScale(0, 1)
-	fill.BorderSizePixel = 0
-	fill.Parent = frame
-	Ui.corner(fill, 99)
-	return { frame = frame, fill = fill }
+	local bright, stroke = ring(fill, ENERGY_COLOR)
+	return {
+		set = function(radius: number, share: number, color: Color3)
+			local from, half = radius * ARC_FROM, radius * ARC_HALF
+			local width = radius + ARC - from
+			frame.Position = UDim2.new(0.5, side * from, 0.5, 0)
+			frame.Size = UDim2.fromOffset(width, 2 * half)
+			fill.Size = UDim2.fromScale(1, share)
+			-- Where the middle of the ring is, counted from the window's left edge.
+			local middle = if side < 0 then width + from else -from
+			dim.Position = UDim2.new(0, middle, 0.5, 0)
+			bright.Position = UDim2.new(0, middle, 1, -half)
+			dim.Size = UDim2.fromOffset(2 * radius, 2 * radius)
+			bright.Size = dim.Size
+			stroke.Color = color
+		end,
+	}
 end
 
 -- The kind of weapon that fires now. Only that kind counts for the mark and the energy.
@@ -128,7 +159,7 @@ function Crosshair.start()
 	}
 	bar(cross, THICK + 1, SIZE - 8, Ui.colors.bad).Rotation = 45
 	bar(cross, THICK + 1, SIZE - 8, Ui.colors.bad).Rotation = -45
-	local meters = { meter(mark), meter(mark) }
+	local meters = { meter(mark, -1), meter(mark, 1) }
 	local percent = Ui.label(mark, "", 13, Ui.fonts.number)
 	percent.AnchorPoint = Vector2.new(0, 0.5)
 	percent.Size = UDim2.fromOffset(44, 16)
@@ -154,10 +185,10 @@ function Crosshair.start()
 		cross.Visible = not reaches
 		-- Smaller on a phone held sideways, as in the design.
 		local small = gui.AbsoluteSize.Y < 500
-		local height, width, gap = if small then 48 else 70, if small then 7 else 9, if small then 24 else 34
+		local radius = if small then 32 else 43
 		local now = workspace:GetServerTimeNow()
 		-- Machine guns spread while held: the ticks slide out to the edge of where their shots can land, as in the
-		-- game screens design. The energy bars make room when the ticks would reach them.
+		-- game screens design. The energy arcs make room when the ticks would reach them.
 		local spread = 0
 		local camera = workspace.CurrentCamera
 		if camera and firingKind(mech) == Bloom.JOB then
@@ -168,22 +199,19 @@ function Crosshair.start()
 		for _, arm in arms do
 			arm.frame.Position = UDim2.new(0.5, arm.x * reach, 0.5, arm.y * reach)
 		end
-		gap = math.max(gap, GAP + spread + TICK + 6)
+		radius = math.max(radius, GAP + spread + TICK + 6)
 		local energy = Energy.of(mech, now)
 		local least = cheapest(mech)
 		local short = least ~= nil and energy < least
 		local color = if short and os.clock() % (BLINK * 2) < BLINK then Ui.colors.bad else ENERGY_COLOR
-		for side, made in meters do
-			made.frame.Size = UDim2.fromOffset(width, height)
-			made.frame.Position = UDim2.new(0.5, (if side == 1 then -1 else 1) * (gap + width / 2), 0.5, 0)
-			made.fill.Size = UDim2.fromScale(1, energy / Energy.FULL)
-			made.fill.BackgroundColor3 = color
+		for _, made in meters do
+			made.set(radius, energy / Energy.FULL, color)
 		end
 		-- The percent stays on the screen, even with the mouse at its edge or past it. It is 16 high and centered, so its
 		-- top is 8 above where it is placed.
 		local screen = gui.AbsoluteSize
-		local x = ScreenFit.offset(spot.X, gap + width + 6, 44, screen.X, 4)
-		local y = ScreenFit.offset(spot.Y - 8, height / 2 - 8, 16, screen.Y, 4)
+		local x = ScreenFit.offset(spot.X, radius + ARC + 6, 44, screen.X, 4)
+		local y = ScreenFit.offset(spot.Y - 8, radius * ARC_HALF - 8, 16, screen.Y, 4)
 		percent.Position = UDim2.new(0.5, x, 0.5, y)
 		percent.Text = `{math.floor(energy / Energy.FULL * 100)}%`
 		percent.TextColor3 = color

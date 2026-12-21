@@ -51,6 +51,26 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D144. Check the new fight screen in Studio
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 21:38 UTC, by Claude
+- **Updated:** 2026-12-21 21:38 UTC
+- **Reply:** none yet
+
+The fight, the match results and the spectator view now follow the frames in [docs/screens](screens/README.md#the-other-screens-robocraft-look). I can't open Studio, so nobody has seen them running. After the sync of D142, please play one match on a PC and one in the emulator as a phone on its side:
+
+1. The two squad bars and the clock sit at the top middle, and the other lines in the top left corner have no plate behind them. All of it reads well against the sky.
+2. Two teal arcs around the crosshair empty while you fire and fill again. Both arcs are clean curves with no cut or doubled edge.
+3. With two kinds of weapon, each shows as a round picture of the real part, and the picked one has an orange ring.
+4. On a PC, the dials for boost, ability and repair fill from the bottom while they recover. On a phone they don't show.
+5. The Power cells go from white to yellow to red, and the red line sits at a quarter.
+6. At the end, the band shows the table, the rewards and the countdown, and no text is cut off.
+7. As a spectator, the arrows switch pilots and "Back to hangar" works.
+
+Please also judge these frames as art director, together with D141.
+
 ### D143. Playtest clans and upload the clan icon
 
 - **Owner:** Danny's agent

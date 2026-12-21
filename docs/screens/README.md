@@ -22,6 +22,27 @@ Drafted by Claude on 2026-12-21, after Justin asked for screens more like Robocr
 | A small alert | [alert](shop-robocraft/alert.jpg) |
 | Colors, type and buttons | [style](shop-robocraft/style.jpg) |
 
+## The other screens, Robocraft look
+
+Designed by Claude on 2026-12-21, in the look Justin approved the same day for every screen. They haven't said anything about these layouts yet. They are on the same [canvas](https://claude.ai/artifact/WSzwGWp2JAQuozyn6vQKUw), below the shop. Names and numbers are sample data.
+
+- **The fight, from [Robocraft's battles](https://www.youtube.com/watch?v=NhKYDGbT2F4):** no boxes, two thin squad bars with the clock between them, energy as arcs around the crosshair, a big percent over a row of white cells, and round weapon pictures with their keys below.
+- **The results, from [Robocraft's end of battle](https://www.reddit.com/r/Robocraft/comments/34n11d/i_for_one_welcome_our_new_meta_overlords/) and [scoreboard](https://www.reddit.com/r/Robocraft/comments/5garrc/how_did_he_get_top_score/):** a dark band across the arena with a green title, rows in the squad's color and an orange strip.
+- **Parts and the builder, from [Robocraft's inventory](https://robocraft.fandom.com/wiki/Inventory):** kinds in a column at the left with the picked one white, the count in a card's corner, and cards filled with the grade's color.
+- **From the top Roblox games:** what a player earned gets its own colored tiles, and red dots mark what is new.
+
+| Screen | PC above, phone sideways below | In the game |
+| --- | --- | --- |
+| Hangar, on foot | [hangar](robocraft/hangar.jpg) | not yet |
+| Fight | [fight](robocraft/fight.jpg) | yes |
+| End of a match | [results](robocraft/results.jpg) | yes |
+| Your parts | [parts](robocraft/parts.jpg) | not yet |
+| Builder, flying | [builder](robocraft/builder.jpg) | not yet |
+| Builder, parts open | [builder-parts](robocraft/builder-parts.jpg) | not yet |
+| Watching a fight | [watching](robocraft/watching.jpg) | yes |
+
+What the game does differently in a fight: there is no list of who destroyed whom yet, and the score and the damage sit in the top left corner with the other lines.
+
 ## Shop
 
 Designed by Claude on 2026-12-20 with the Claude design skill, and redone the same day in the look of the top Roblox games, as Justin asked. The rules are in [The shop's look](../DESIGN.md#the-shops-look). The design is [this canvas](https://claude.ai/artifact/XhfQya2Svvdgy5QmGPfvo6), which only Justin can open. Plates, buttons and tags are drawn in the design. In the game they become uploaded images, and text and numbers stay in code. Prices in [PRICE] and discounts in [X]% are not set yet, and part numbers, friends and mechs are sample data.

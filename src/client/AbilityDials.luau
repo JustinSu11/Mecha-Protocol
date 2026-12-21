@@ -1,0 +1,132 @@
+--!strict
+-- The keys a mech can use in a fight, as round dials at the bottom right: boost, its ability part and repair. A dial's
+-- ring fills up while it recovers and is white when it is ready. From the Fight frames in docs/screens/robocraft.
+-- Touch screens have buttons for the same things there, so they don't get the dials.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Ability = require(Shared:WaitForChild("Ability"))
+local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local Tablet = require(script.Parent:WaitForChild("Tablet"))
+local Ui = require(script.Parent:WaitForChild("ShopUi"))
+
+local AbilityDials = {}
+
+local REFRESH_EVERY = 0.1
+-- In pixels: a dial, its ring, the gap between dials, how far the row sits from the corner, and the key's plate.
+local SIZE, RING, GAP, EDGE, BOTTOM, KEY_HEIGHT = 60, 3, 18, 24, 30, 20
+local BOOST_KEY, ABILITY_KEY, REPAIR_KEY = "Ctrl", "Q", "R"
+local BOOST_PAD, ABILITY_PAD, REPAIR_PAD = "L2", "L1", "X"
+
+type Dial = { frame: Frame, show: (text: string, share: number, color: Color3, key: string) -> () }
+
+local function circle(parent: Instance, color: Color3): UIStroke
+	local made = Instance.new("Frame")
+	made.AnchorPoint = Vector2.new(0.5, 1)
+	made.Position = UDim2.new(0.5, 0, 1, -RING)
+	made.Size = UDim2.fromOffset(SIZE, SIZE)
+	made.BackgroundTransparency = 1
+	Ui.corner(made, 999)
+	made.Parent = parent
+	return Ui.stroke(made, color, RING)
+end
+
+local function dial(parent: Instance, order: number): Dial
+	local outer = SIZE + 2 * RING
+	local frame = Instance.new("Frame")
+	frame.Size = UDim2.fromOffset(outer, outer)
+	frame.BackgroundColor3 = Ui.colors.steel
+	frame.BackgroundTransparency = 0.4
+	frame.LayoutOrder = order
+	Ui.corner(frame, 999)
+	frame.Parent = parent
+	circle(frame, Ui.colors.ink)
+	-- Cuts the bright ring off from the top, so it seems to fill from the bottom.
+	local cut = Instance.new("Frame")
+	cut.AnchorPoint = Vector2.new(0, 1)
+	cut.Position = UDim2.fromScale(0, 1)
+	cut.BackgroundTransparency = 1
+	cut.ClipsDescendants = true
+	cut.Parent = frame
+	local ring = circle(cut, Ui.colors.bone)
+	local label = Ui.label(frame, "", 14, Ui.fonts.title)
+	label.Size = UDim2.fromScale(1, 1)
+	label.TextXAlignment = Enum.TextXAlignment.Center
+	label.TextWrapped = false
+	local key = Ui.key(frame, "", KEY_HEIGHT)
+	key.AnchorPoint = Vector2.new(0.5, 0.5)
+	key.Position = UDim2.fromScale(0.5, 1)
+	return {
+		frame = frame,
+		show = function(text: string, share: number, color: Color3, keyText: string)
+			label.Text = text
+			cut.Size = UDim2.fromScale(1, math.clamp(share, 0, 1))
+			ring.Color = color
+			key.Text = keyText
+		end,
+	}
+end
+
+-- Whether the dials take the place of the HUD's lines about the ability and the boost.
+function AbilityDials.isUsed(): boolean
+	return UserInputService.PreferredInput ~= Enum.PreferredInput.Touch
+end
+
+function AbilityDials.start()
+	local player = Players.LocalPlayer
+	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "AbilityDials"
+	gui.ResetOnSpawn = false
+	gui.Enabled = false
+	local row = Instance.new("Frame")
+	row.AnchorPoint = Vector2.new(1, 1)
+	row.Position = UDim2.new(1, -EDGE, 1, -BOTTOM)
+	row.AutomaticSize = Enum.AutomaticSize.XY
+	row.BackgroundTransparency = 1
+	row.Parent = gui
+	Ui.list(row, GAP, true)
+	local boost, ability, repair = dial(row, 1), dial(row, 2), dial(row, 3)
+	gui.Parent = player:WaitForChild("PlayerGui")
+
+	while true do
+		local mech = mechs:FindFirstChild(tostring(player.UserId))
+		local isArmed = mech ~= nil and mech:GetAttribute("Armed") == true
+		gui.Enabled = isArmed and AbilityDials.isUsed() and not HangarMenu.isOpen() and not Tablet.isOpen()
+		if mech and gui.Enabled then
+			local onPad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
+			local left = mech:GetAttribute("BoostLeft")
+			local share = if typeof(left) == "number" then left else 1
+			local full = if share > 0.999 then Ui.colors.bone else Ui.colors.rust
+			boost.show("BOOST", share, full, if onPad then BOOST_PAD else BOOST_KEY)
+
+			local ids: { string } = {}
+			for _, block in mech:GetChildren() do
+				table.insert(ids, block.Name)
+			end
+			local found = Ability.of(ids)
+			ability.frame.Visible = found ~= nil
+			if found then
+				local readyAt = mech:GetAttribute("AbilityReadyAt")
+				local untilTime = if typeof(readyAt) == "number" then readyAt else nil
+				local now = workspace:GetServerTimeNow()
+				local wait = Ability.left(untilTime, now)
+				local done = if wait == 0 or not untilTime then 1 else 1 - (untilTime - now) / found.wait
+				ability.show(
+					if wait == 0 then string.upper(Ability.LABELS[found.name]) else tostring(wait),
+					done,
+					if wait == 0 then Ui.colors.bone else Ui.colors.rust,
+					if onPad then ABILITY_PAD else ABILITY_KEY
+				)
+			end
+
+			local isRepairing = mech:GetAttribute("Repairing") == true
+			local color = if isRepairing then Ui.colors.good else Ui.colors.bone
+			repair.show("REPAIR", 1, color, if onPad then REPAIR_PAD else REPAIR_KEY)
+		end
+		task.wait(REFRESH_EVERY)
+	end
+end
+
+return AbilityDials
