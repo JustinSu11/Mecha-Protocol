@@ -325,7 +325,7 @@ Justin decided this on 2026-12-18. The map gets the same level of detail as the 
 | Medium pieces, such as a car wreck, container or lamp mast | At most 4 meshes |
 | Large pieces, such as a crane or a wrecked robot | At most 12 meshes |
 | Triangles | No limit. Report the count of each piece, and of the whole map in one view |
-| Custom textures | A few shared ones for the whole map: one sheet of metal strips and at most three ground materials. Never one for a single piece. Part models still have none |
+| Custom textures | A few shared ones for the whole map: one sheet of metal strips and at most three ground materials. The hangar has three of its own: floor, wall and steel (Claude's choice, 2026-12-21). Never one for a single piece. Part models still have none |
 
 Like the limits for parts, these are our own starting numbers, to adjust after the load test.
 

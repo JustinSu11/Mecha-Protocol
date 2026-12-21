@@ -30,6 +30,26 @@ Justin said on 2026-12-21 that the hangar's lighting needs work too, and that th
 
 [Robocraft's early garage](https://www.indiedb.com/games/robocraft/images/the-garage-save-as-many-robots-as-you-like) is the reference: white light on the robot, grey surroundings, orange bay markings with a big bay number on the floor. On a scale from 0 to 255, that picture averages 75, and 90 around the robot. Our shots of version 79 averaged 42 to 74. The goal for a dock with a mech in it is an average of at least 90 on every sky, with the mech as the brightest thing in view (the number is Claude's choice). [light.luau](../../models/map/light.luau) and the lamps in [dress.luau](../../models/map/dress.luau) do the lighting.
 
+## Textures
+
+Justin said on 2026-12-21 that "the hangar needs texture rework". Claude reads that as: floors, walls and metal look blank or like stone, so they need real surface detail. [hangar_textures.py](../../models/map/hangar_textures.py) draws three materials that tile, sized for a 100-stud mech. The part's own color still shows through, and only dirt, rust and bare steel are drawn on top.
+
+| Material | Used on | One tile |
+| --- | --- | --- |
+| `deck` | floors and turntables: slabs with seams, lifting sockets, faint stains and scuffs | 64 studs |
+| `wall` | walls, ceilings, containers and drums: bolted panels and a ribbed band, with dirt running down from the seams | 48 studs |
+| `steel` | beams, posts, rails and props: riveted joints, worn only along the joint. Scattered chips were tried and read as granite | 24 studs |
+
+![Mock-up of one bay, now and new](hangar-textures-mockup.jpg)
+
+This is a Blender mock-up of a bay, not the game. Nothing is uploaded yet. One dock gets it first, and Justin sees that dock before the other 31. Built from:
+
+- **[Robocraft's early garage](https://www.indiedb.com/games/robocraft/images/the-garage-save-as-many-robots-as-you-like):** a smooth grey floor divided by thin lines, so the robot stands out.
+- **[A real Air Force hangar](https://www.constructiondive.com/news/safety-markings-in-hangars-concrete-floor-eliminate-usaf-maintenance/155383/):** polished concrete with colored walkways set into it.
+- **[A modular aircraft hangar in UE4](https://80.lv/articles/001agt-modeling-a-modular-aircraft-hangar-in-ue4/):** tiling materials for floor and walls, metal slabs, variation on the floor, yellow lines and tire marks as decals.
+- **[Betancur's hangar](https://gamesartist.co.uk/hangar-environment-breakdown-leonardo-betancur/):** two or three colors per piece, one strong orange, wear and oil on top.
+- **[Roblox's Duvall Drive](https://create.roblox.com/docs/resources/the-mystery-of-duvall-drive/materialize-the-world):** keep shared textures clean, because a loud stain shows every repeat, and tint one texture into many looks.
+
 ## References
 
 
