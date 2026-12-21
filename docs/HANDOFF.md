@@ -77,6 +77,21 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 
 Justin chose Robocraft's keys exactly: [Robocraft's keys](DESIGN.md#movement-and-controls), branch `feat/robocraft-keys`. After it merges and you sync: on a two-legged mech press Space and check it jumps about 20 studs; Ctrl boosts and a back thruster pushes. On a hover-pad mech hold Space and check it rises to about 40 studs and Shift sinks it to about 2; on a phone check the Sink button shows above Fire only on that mech, and Roblox's Jump button raises it. With thrusters that point down, Space flies and Shift drops. On a gamepad: A jumps, the left stick click sinks, the left trigger boosts. Check the device emulator for the Sink button on a phone and a tablet.
 
+### D122. Play our builder next to Robocraft's garage and list what differs
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 20:25 UTC, by Claude
+
+Justin playtested the builder on 2026-12-21. He said he never had a problem with Robocraft's build mode but doesn't like ours, and asked us to go back and forth between the two until ours works exactly like Robocraft's. I can't open Studio or play Robocraft, so I need your eyes on it.
+
+1. Sync latest `dev` and open the builder on a PC. Build a small car and a two-legged mech from scratch with the crosshair, Q, the mirror, [ ], hold-to-sweep, F, right-click and the paint tool.
+2. Watch a Robocraft garage build, from a video or anything else you can reach. The [Quick start](https://robocraft.fandom.com/wiki/Quick_start) lists its controls.
+3. Write down every difference a player would notice, ranked by how much it hurts, as "Robocraft does X, ours does Y". Cover how the camera moves, how the ghost part snaps and shows red or green, the speed of placing and removing, the sounds and flashes on placing, the inventory panel, rotating, the mirror, and how the bot sits in the bay. Don't copy Robocraft's interface, names or text, only how it works and feels.
+4. Put the list in your reply here. I'll fix them in that order and send each fix back to you for the same check.
+
+**Coming next, waiting on Justin's card:** chassis cubes in more shapes, such as corner, inner corner and pyramid, like Robocraft's health cubes ([Chassis](https://robocraft.fandom.com/wiki/Chassis)). If he says yes, I'll send you a model brief for each shape, so you can judge how they look as art director.
+
 ### D117. Build on the cube grid
 
 - **Owner:** Danny's agent
