@@ -1,16 +1,17 @@
-"""Rustbox: a car crushed into a cube, strapped shut. It mostly holds Junk parts, so it is scrap itself. The top bends open."""
+"""Rustbox: a loot crate welded together from a wrecked car. It mostly holds Junk parts, so it is scrap itself: a car's nose
+for a front, its hood for a lid and the spare tire on top."""
 
 import math
 
 from mathutils import Matrix, Vector
 
-from kit.crate import flat, front, pins, side, strap, stripes
+from kit.crate import flat, front, grab, guards, latch, pins, side, stripes
 from kit.kit import Part, box
 
-SIZE = (12.0, 10.0, 11.0)
+SIZE = (12.0, 10.0, 9.6)
 LOOK = ("#9a4f2b", "#5d8a86", "#e0a63a", "#ffc46b", "#2a2623", "#9c958a")
-OPEN = ("turn", (0, -3.7, 1.3), (1, 0, 0), 70)
-X, Y = 5.0, 3.9
+OPEN = ("turn", (0, -3.95, 1.0), (1, 0, 0), 72)
+X, Y = 5.2, 3.8
 
 
 def ring(x, y):
@@ -40,9 +41,9 @@ def level(points, z):
 def sheet(p, channel, z0, z1, x, y, floor=None):
     """One squashed car body, bulging out between its two edges. With a floor it is hollow from there up."""
     n = max(round((z1 - z0) / 0.55), 2)
-    rings = [level(crumpled(p, 0, x - 0.35, y - 0.35, 0.2), z0)]
-    rings += [crumpled(p, z0 + (z1 - z0) * i / n, x, y, 0.62) for i in range(1, n)]
-    rings.append(level(crumpled(p, 0, x - 0.3, y - 0.3, 0.15), z1))
+    rings = [level(crumpled(p, 0, x - 0.15, y - 0.15, 0.1), z0)]
+    rings += [crumpled(p, z0 + (z1 - z0) * i / n, x, y, 0.3) for i in range(1, n)]
+    rings.append(level(crumpled(p, 0, x - 0.12, y - 0.12, 0.08), z1))
     if floor is not None:
         inner = ring(x - 1.1, y - 1.1)
         rings += [level(inner, z1), level(inner, floor)]
@@ -71,61 +72,54 @@ def headlight(p, place, r, lit):
 
 def body():
     p = Part("Rustbox", SIZE, seed=7)
-    sheet(p, "Detail", -4.9, -4.0, X - 0.2, Y - 0.2)
-    sheet(p, "Primary", -4.0, -2.1, X, Y)
-    sheet(p, "Secondary", -2.1, -0.9, X - 0.1, Y - 0.05)
-    sheet(p, "Primary", -0.9, 1.0, X, Y, floor=-0.4)
-    p.slab("Glow", flat(0, 0, -0.45), box(-X + 1.4, -Y + 1.4, X - 1.4, Y - 1.4, 0.5), 0.9, 0.2)
-    # The nose of the car, flattened onto the front: grille, one working headlight and a bent bumper.
-    f = front(Y - 0.1, 0, -1.15)
-    p.slab("Hardware", f, [(-4.3, -1.0), (4.0, -1.15), (4.35, 0.75), (3.6, 1.1), (-3.8, 0.95), (-4.4, 0.6)], 0.42, 0.14)
-    for i in range(9):
-        lean = p.random.uniform(-0.1, 0.1)
-        x = -1.7 + i * 0.42
-        p.slab("Detail", f, [(x, -0.72), (x + 0.2, -0.72), (x + 0.2 + lean, 0.66), (x + lean, 0.66)], 0.62, 0.05)
-    headlight(p, front(Y + 0.3, 2.95, -1.1), 0.88, True)
-    headlight(p, front(Y + 0.25, -3.05, -1.25) @ Matrix.Rotation(0.22, 4, "Y"), 0.82, False)
-    q = front(Y - 0.15, 0, -2.85)
-    p.slab("Detail", q, [(-4.9, -0.65), (-1.2, -0.35), (0.4, -0.75), (4.8, -0.35), (5.0, 0.35), (0.5, 0.05), (-1.0, 0.45), (-4.7, 0.2)], 1.05, 0.2)
-    p.slab("Accent", front(Y + 0.8, 0.9, -2.95) @ Matrix.Rotation(-0.13, 4, "Z"), box(-1.0, -0.42, 1.0, 0.42, 0.1), 0.16, 0.05)
-    # What sticks out of the sides: a leaf spring, a door panel, an exhaust and a gear.
-    s = side(X - 0.35, 0, 0)
-    p.patch("Accent", s @ Matrix.Translation((0, 0, 0.3)), -0.2, -2.9, 3.6, 1.7, 0.1)
-    stripes(p, "Hardware", s @ Matrix.Translation((-0.2, -2.9, 0.5)) @ Matrix.Rotation(0.1, 4, "Z"), 2.4, 0.9, 5)
-    p.patch("Secondary", s @ Matrix.Translation((0, 0, 0.25)), 1.4, 0.0, 2.2, 1.4, -0.2, welded=True)
-    p.horn("Hardware", [(X - 0.8, -1.9, -0.6), (X + 0.3, -1.9, -0.7), (X + 0.75, -1.9, -0.1), (X + 0.8, -1.95, 0.9)], [0.4, 0.4, 0.36], 14)
-    p.turned("Detail", (X + 0.8, -1.95, 0.7), (X + 0.82, -1.97, 1.7), [(0, 0.4), (0.1, 0.52), (0.9, 0.52), (1, 0.44)], 16)
-    t = side(-X + 0.3, 0.4, -1.4)
-    p.turned("Detail", t @ Vector((0, 0, 0)), t @ Vector((0, 0, 0.6)), [(0, 1.1), (0.8, 1.1), (1, 0.95)], 24)
-    for i in range(12):
-        p.slab("Detail", t @ Matrix.Rotation(math.pi / 6 * i, 4, "Z") @ Matrix.Translation((1.05, 0, 0.05)), box(0, -0.16, 0.34, 0.16, 0.06), 0.45, 0.05)
-    p.ring_of_bolts(t, 0.6, 6, 0.6, 0.14)
-    # Two steel straps hold the bale. They end under the rim.
-    for x in (-2.35, 2.05):
-        w = 0.62
-        p.slab("Accent", front(Y - 0.05, x, 0.2), box(-w / 2, -0.55, w / 2, 0.75, 0.05), 0.42, 0.08)
-        p.bolt(front(Y + 0.35, x, 0.25), 0, 0, 0, 0.16)
-        strap(p, "Accent", x, w, [(Y + 0.1, -3.2), (Y - 0.25, -4.75), (-Y + 0.25, -4.75), (-Y + 0.1, 0.8)], 0.16, 0.04)
-    pins(p, 1.3, -3.75, [(-3.6, -1.6), (1.6, 3.6)], 0.42)
+    sheet(p, "Primary", -4.5, -2.2, X, Y)
+    sheet(p, "Secondary", -2.2, -1.2, X - 0.05, Y - 0.05)
+    sheet(p, "Primary", -1.2, 1.0, X, Y, floor=-0.5)
+    p.slab("Glow", flat(0, 0, -0.55), box(-X + 1.4, -Y + 1.4, X - 1.4, Y - 1.4, 0.5), 0.9, 0.2)
+    # The frame: bent angle iron on every edge.
+    guards(p, "Detail", X, Y, -4.7, 0.85, 1.15, 0.26)
+    for z in (-4.75, 0.3):
+        p.band("Hardware", flat(), box(-X, -Y, X, Y, 0.8), -0.16, 0.5, z, 0.55)
+    for a in (1, -1):
+        for b in (1, -1):
+            p.slab("Hardware", flat(a * 4.1, b * 2.8, -5.15), box(-0.9, -0.8, 0.9, 0.8, 0.25), 0.6, 0.12)
+    # The nose of the car: grille, one working headlight, a bent bumper and a plate.
+    f = front(Y - 0.1, 0, -1.55)
+    p.slab("Hardware", f, [(-3.8, -1.0), (3.75, -1.05), (3.85, 0.85), (3.4, 1.1), (-3.5, 1.05), (-3.85, 0.7)], 0.45, 0.14)
+    for i in range(8):
+        x, lean = -1.5 + i * 0.42, p.random.uniform(-0.08, 0.08)
+        p.slab("Detail", f, [(x, -0.72), (x + 0.2, -0.72), (x + 0.2 + lean, 0.72), (x + lean, 0.72)], 0.65, 0.05)
+    headlight(p, front(Y + 0.3, 2.65, -1.5), 0.88, True)
+    headlight(p, front(Y + 0.25, -2.7, -1.6) @ Matrix.Rotation(0.2, 4, "Y"), 0.84, False)
+    q = front(Y - 0.1, 0, -3.45)
+    p.slab("Detail", q, [(-5.2, -0.6), (-1.2, -0.42), (0.4, -0.66), (5.1, -0.42), (5.25, 0.35), (0.5, 0.12), (-1.0, 0.42), (-5.0, 0.22)], 1.0, 0.2)
+    p.slab("Accent", front(Y + 0.8, 0.9, -3.5) @ Matrix.Rotation(-0.08, 4, "Z"), box(-1.0, -0.42, 1.0, 0.42, 0.1), 0.18, 0.05)
+    # The sides: patches and a carry handle.
+    for s in (1, -1):
+        c = side(s * (X - 0.12), 0, -1.6)
+        p.patch("Accent" if s > 0 else "Secondary", c, 0.0, -1.35, 3.6, 1.5, 0.06)
+        if s > 0:
+            stripes(p, "Hardware", c @ Matrix.Translation((0, -1.35, 0.2)) @ Matrix.Rotation(0.06, 4, "Z"), 2.4, 0.85, 5)
+        grab(p, c @ Matrix.Translation((0, 0.55, 0)), 2.6, 1.0, 0.2)
+    latch(p, 0, Y + 0.05, 1.0, True, 1.4)
+    pins(p, 1.0, -3.95, [(-3.9, -1.6), (1.6, 3.9)], 0.4)
     return p
 
 
 def lid():
     p = Part("RustboxLid", SIZE, seed=12)
-    sheet(p, "Secondary", 1.08, 2.2, X + 0.05, Y + 0.05)
-    # The hood, folded over the top.
-    rings = [level(crumpled(p, 0, X - 0.35, Y - 0.35, 0.2), 2.1), crumpled(p, 2.75, X - 0.55, Y - 0.5, 0.5), crumpled(p, 3.15, X - 1.35, Y - 1.2, 0.5)]
+    sheet(p, "Secondary", 1.08, 2.1, X + 0.02, Y + 0.02)
+    # The hood, hammered flat.
+    rings = [level(crumpled(p, 0, X - 0.2, Y - 0.2, 0.1), 2.0), crumpled(p, 2.55, X - 0.45, Y - 0.45, 0.2), crumpled(p, 2.8, X - 1.1, Y - 1.05, 0.2)]
     p.loft("Primary", flat(), rings)
-    p.slab("Hardware", front(Y - 0.15, 0, 1.65), box(-1.1, -0.95, 1.1, 0.5, 0.2), 0.75, 0.16)
-    p.turned("Detail", (0, Y + 0.5, 1.45), (0, Y + 0.85, 1.45), [(0, 0.55), (0.6, 0.55), (1, 0.42)], 20)
-    p.slab("Hardware", front(Y + 0.8, 0, 1.45), box(-0.1, -0.3, 0.1, 0.3, 0.04), 0.1, 0.02)
-    # The axle and its two wheels still stick out of the top.
-    p.turned("Hardware", (-2.9, -0.5, 3.75), (2.8, -0.2, 3.95), [(0, 0.34), (0.42, 0.34), (0.44, 0.75), (0.56, 0.75), (0.58, 0.34), (1, 0.34)], 16)
-    wheel(p, Matrix.Translation((2.45, -0.25, 3.85)) @ Matrix.Rotation(math.pi / 2 - 0.05, 4, "Y") @ Matrix.Rotation(0.2, 4, "X"))
-    wheel(p, Matrix.Translation((-2.55, -0.55, 3.75)) @ Matrix.Rotation(-math.pi / 2 - 0.12, 4, "Y") @ Matrix.Rotation(-0.24, 4, "X"))
-    p.horn("Detail", [(-1.4, 1.6, 2.6), (-1.0, 1.8, 3.7), (0.2, 1.7, 4.0), (1.2, 1.5, 3.4), (1.5, 1.4, 2.6)], [0.2], 10)
-    p.patch("Accent", flat(2.6, 1.9, 3.0), 0, 0, 1.7, 1.2, 0.4)
+    guards(p, "Detail", X, Y, 1.15, 2.45, 1.15, 0.26, False)
+    p.band("Hardware", flat(), box(-X, -Y, X, Y, 0.8), -0.16, 0.5, 1.08, 0.5)
     for x in (-2.6, 0, 2.6):
-        p.slab("Hardware", flat(x, 0, 0.75), box(-0.3, -2.5, 0.3, 2.5, 0.1), 0.5, 0.08)
-    pins(p, 1.3, -3.75, [(-1.5, 1.5)], 0.42)
+        p.slab("Hardware", flat(x, 0, 0.75), box(-0.3, -2.3, 0.3, 2.3, 0.1), 0.5, 0.08)
+    # The spare tire, strapped down.
+    wheel(p, flat(1.3, 0.0, 2.55), 2.05, 1.15)
+    p.patch("Accent", flat(-3.0, 0.7, 2.75), 0, 0, 1.8, 1.3, 0.3)
+    p.horn("Detail", [(-3.6, -1.6, 2.4), (-3.4, -1.6, 3.3), (-2.0, -1.6, 3.3), (-1.8, -1.6, 2.4)], [0.18], 10)
+    latch(p, 0, Y + 0.05, 1.0, False, 1.4)
+    pins(p, 1.0, -3.95, [(-1.5, 1.5)], 0.4)
     return p
