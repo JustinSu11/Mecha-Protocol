@@ -244,7 +244,8 @@ return function(dock, meshes, ids, plan, options)
 	solid(car, V(X, 0.9, Z), V(19, 1, 19), "Floor")
 	solid(car, V(X, 12.2, Z), V(19, 1, 19), "Roof")
 
-	-- The bridge, built closed. The left half is the right one turned half around the middle of the bridge.
+	-- The bridge, built closed. The left half is the right one turned half around the middle of the bridge. Only the
+	-- players' devices swing it, so on the server it is never solid, or bots would walk into it.
 	local MIDDLE = CFrame.new(0, 0, plan.HINGE_Z)
 	local around = MIDDLE * CFrame.Angles(0, math.pi, 0) * MIDDLE:Inverse()
 	for name, s in { BridgeRight = 1, BridgeLeft = -1 } do
@@ -253,6 +254,15 @@ return function(dock, meshes, ids, plan, options)
 		floor(half, 0, FRONT, s * IN, FRONT + 18, HIGH)
 		rail(half, 0, FRONT + 0.6, s * IN, FRONT + 0.6, HIGH)
 		rail(half, 0, FRONT + 17.4, s * IN, FRONT + 17.4, HIGH)
+		for _, part in half:GetChildren() do
+			part.CanCollide = false
+		end
+	end
+	-- A gate like the lift's across each end of the upper walkway, shut while the bridge is away.
+	local barriers = group("BridgeGates")
+	for _, s in { -1, 1 } do
+		piece("DockGate", barriers, CFrame.new(s * (IN + 0.6) - (X - 11), HIGH, plan.HINGE_Z - Z))
+		solid(barriers, V(s * (IN + 0.6), HIGH + 5, plan.HINGE_Z), V(0.6, 8, 18), "Solid")
 	end
 
 	-- The clamps around the floor. The four in the way out are only flat lamps.

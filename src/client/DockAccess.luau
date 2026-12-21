@@ -9,8 +9,6 @@ local DockPlan = require(ReplicatedStorage.Shared.DockPlan)
 
 local DockAccess = {}
 
--- The gate at each stop of the lift. It is open while the car stands there.
-type Gate = { model: Instance, stop: number }
 type Group = { folder: Instance, rest: { [BasePart]: CFrame }, fresh: boolean }
 type Dock = {
 	model: Instance,
@@ -18,7 +16,10 @@ type Dock = {
 	left: Group?,
 	right: Group?,
 	car: Group?,
-	gates: { Gate },
+	-- One gate for each stop of the lift, named after it. It is open while the car stands there.
+	gates: Group?,
+	-- The gates at the ends of the upper walkway. They are open while the bridge is closed.
+	barriers: Group?,
 	-- 0 is closed and 1 is open.
 	open: number,
 	height: number,
@@ -54,6 +55,19 @@ local function move(group: Group, by: CFrame)
 	end
 end
 
+-- Shuts or opens gates. They are built shut, so one that streams in late never leaves a drop open.
+local function setGates(group: Group, isShut: (part: BasePart) -> boolean)
+	group.fresh = false
+	for part in group.rest do
+		local shut = isShut(part)
+		if part:IsA("MeshPart") then
+			part.Transparency = if shut then 0 else 1
+		else
+			part.CanCollide = shut
+		end
+	end
+end
+
 -- The turn of one half of the bridge about its post, as a move in the world.
 local function swing(ground: CFrame, side: number, open: number): CFrame
 	local post = ground * CFrame.new(side * DockPlan.HINGE_X, 0, DockPlan.HINGE_Z)
@@ -67,9 +81,21 @@ local function moveBridge(dock: Dock, seconds: number)
 	local moved = open ~= dock.open
 	dock.open = open
 	for side, half in { [-1] = dock.left, [1] = dock.right } :: { [number]: Group } do
+		if half.fresh then
+			-- It is built without collision, for the server's bots.
+			for part in half.rest do
+				part.CanCollide = not part:IsA("MeshPart")
+			end
+		end
 		if moved or half.fresh then
 			move(half, swing(dock.ground, side, open))
 		end
+	end
+	local barriers = dock.barriers
+	if barriers and (moved or barriers.fresh) then
+		setGates(barriers, function()
+			return open > 0
+		end)
 	end
 end
 
@@ -88,17 +114,12 @@ local function rider(dock: Dock, height: number): BasePart?
 	return if inside then root else nil
 end
 
-local function moveGates(dock: Dock)
-	for _, gate in dock.gates do
-		local closed = math.abs(dock.height - DockPlan.STOPS[gate.stop]) > 0.5
-		for _, part in gate.model:GetDescendants() do
-			if part:IsA("MeshPart") then
-				part.Transparency = if closed then 0 else 1
-			elseif part:IsA("BasePart") then
-				part.CanCollide = closed
-			end
-		end
-	end
+local function moveGates(dock: Dock, gates: Group)
+	setGates(gates, function(part)
+		local gate = part.Parent
+		local stop = gate and tonumber(gate.Name)
+		return not stop or math.abs(dock.height - DockPlan.STOPS[stop]) > 0.5
+	end)
 end
 
 local function moveLift(dock: Dock)
@@ -109,7 +130,11 @@ local function moveLift(dock: Dock)
 		return
 	end
 	local height = DockPlan.liftHeight(from, to, workspace:GetServerTimeNow() - since)
+	local gates = dock.gates
 	if height == dock.height and not car.fresh then
+		if gates and gates.fresh then
+			moveGates(dock, gates)
+		end
 		return
 	end
 	local root = rider(dock, dock.height)
@@ -119,7 +144,9 @@ local function moveLift(dock: Dock)
 		root.CFrame += Vector3.new(0, height - dock.height, 0)
 	end
 	dock.height = height
-	moveGates(dock)
+	if gates then
+		moveGates(dock, gates)
+	end
 end
 
 local function watch(model: Instance)
@@ -137,7 +164,8 @@ local function watch(model: Instance)
 				left = nil,
 				right = nil,
 				car = nil,
-				gates = {},
+				gates = nil,
+				barriers = nil,
 				open = open,
 				height = 0,
 			}
@@ -157,19 +185,12 @@ local function watch(model: Instance)
 		if car and (not dock.car or dock.car.folder ~= car) then
 			dock.car = groupOf(car)
 		end
-		local gates = model:FindFirstChild("LiftGates")
-		if gates and #dock.gates == 0 then
-			local made = dock
-			local function add(gate: Instance)
-				local stop = tonumber(gate.Name)
-				if stop then
-					table.insert(made.gates, { model = gate, stop = stop })
-				end
-			end
-			for _, gate in gates:GetChildren() do
-				add(gate)
-			end
-			gates.ChildAdded:Connect(add)
+		local gates, barriers = model:FindFirstChild("LiftGates"), model:FindFirstChild("BridgeGates")
+		if gates and (not dock.gates or dock.gates.folder ~= gates) then
+			dock.gates = groupOf(gates)
+		end
+		if barriers and (not dock.barriers or dock.barriers.folder ~= barriers) then
+			dock.barriers = groupOf(barriers)
 		end
 	end
 	look()
