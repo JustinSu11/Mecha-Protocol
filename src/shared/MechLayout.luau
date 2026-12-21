@@ -178,11 +178,15 @@ function MechLayout.overlaps(build: BuildRules.Build, spots: { Spot }, id: strin
 	return false
 end
 
--- Whether a movement part stands on the ground, which is as low as the lowest part.
+-- Whether a movement part stands on the ground, which is as low as the lowest part. A hover pad anywhere counts.
 function MechLayout.grounded(build: BuildRules.Build, spots: { Spot }): boolean
 	local low = MechLayout.bounds(build, spots)
 	for index, placed in build do
 		local part = Parts.list[placed.id]
+		-- Hover pads float on air, so like Robocraft's hovers they count wherever they sit.
+		if Parts.jobs[placed.id] == "HoverPad" then
+			return true
+		end
 		if part.kind == "Movement" and reach(part, spots[index]).y <= low.y + 0.01 then
 			return true
 		end

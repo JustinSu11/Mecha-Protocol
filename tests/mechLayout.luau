@@ -37,6 +37,24 @@ expect("No movement part reaches the ground", {
 	{ id = "JunkLeg", parent = 2, snap = 1 },
 	{ id = "JunkCannon", parent = 1, snap = 4 },
 })
+-- Hover pads float on air, so they count for the movement check wherever they sit (Justin, 2026-12-21), even on top
+-- of the mech, far above its lowest point. Legs there still don't.
+local hovering: BuildRules.Build = {
+	{ id = "JunkCpu" },
+	{ id = "JunkBeam", parent = 1, snap = 2 },
+	{ id = "JunkFrame", parent = 1, snap = 1 },
+	{ id = "JunkHoverPad", parent = 3, snap = 1 },
+	{ id = "JunkCannon", parent = 1, snap = 4 },
+}
+local hoverSpots = MechLayout.place(hovering)
+local hoverLow = MechLayout.bounds(hovering, hoverSpots)
+local padLow = MechLayout.bounds({ hovering[4] }, { hoverSpots[4] })
+assert(padLow.y > hoverLow.y + 10, "The pad sits high above the mech's lowest point")
+assert(#MechLayout.problems(hovering) == 0, "A hover pad up high still counts as a way to move")
+local legUp = table.clone(hovering)
+legUp[4] = { id = "JunkLeg", parent = 3, snap = 1 }
+expect("No movement part reaches the ground", legUp)
+
 expect("the height is", {
 	{ id = "JunkCpu" },
 	{ id = "JunkLeg", parent = 1, snap = 2 },
