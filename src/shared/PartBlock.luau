@@ -96,6 +96,58 @@ local function freeRotor(block: BasePart, skin: Model, root: BasePart)
 	end
 end
 
+-- What the pieces of a model that turn on their own are marked with, and the name of the link to each one's joint
+-- on the block. `Roller` is a road wheel or sprocket of a track, which Walk rolls with the ground, and `Fan` the fan
+-- of a hover pad, which it keeps spinning. A piece turns about its own middle.
+local SPINNERS: { [string]: string } = { Roller = "Roller", Fan = "Fan" }
+
+-- Lets the marked pieces of a track or a hover pad turn while the rest of the model stays. Walk finds their joints
+-- through `Roller1`, `Roller2` and so on, and `Fan1` and so on. A model without marked pieces stays one piece.
+local function freeSpinners(block: BasePart, skin: Model, root: BasePart)
+	local isMarked = false
+	for _, item in skin:GetDescendants() do
+		if item:IsA("BasePart") and (item:GetAttribute("Roller") == true or item:GetAttribute("Fan") == true) then
+			isMarked = true
+			break
+		end
+	end
+	if not isMarked then
+		return
+	end
+	-- The model came welded together as one. Every piece gets held by the root instead, so none hangs on a wheel.
+	for _, item in skin:GetDescendants() do
+		if item:IsA("JointInstance") or item:IsA("WeldConstraint") then
+			item:Destroy()
+		end
+	end
+	local counts: { [string]: number } = {}
+	for _, item in skin:GetDescendants() do
+		if item:IsA("BasePart") and item ~= root then
+			local hold = Instance.new("Weld")
+			hold.Name = "Hold"
+			hold.Part0 = root
+			hold.Part1 = item
+			-- Turned to the block's axes about the piece's middle, so a wheel rolls about the block's left to right
+			-- line and a fan spins about its up line, however the piece was turned in the model.
+			local at = root.CFrame:ToObjectSpace(item.CFrame)
+			hold.C0 = CFrame.new(at.Position)
+			hold.C1 = at:ToObjectSpace(CFrame.new(at.Position))
+			hold.Parent = item
+			for mark, name in SPINNERS do
+				if item:GetAttribute(mark) == true then
+					counts[name] = (counts[name] or 0) + 1
+					hold:SetAttribute("Rest", hold.C0)
+					local link = Instance.new("ObjectValue")
+					link.Name = `{name}{counts[name]}`
+					link.Value = hold
+					link.Parent = block
+					break
+				end
+			end
+		end
+	end
+end
+
 -- The model is only a skin. The block is what gets hit.
 local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: number?)
 	local models = ReplicatedStorage:FindFirstChild("PartModels")
@@ -127,6 +179,8 @@ local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: n
 	joint.Parent = block
 	if LegSkin.JOBS[Parts.jobs[id]] then
 		LegSkin.split(block, skin, root, Parts.jobs[id])
+	elseif Parts.jobs[id] == "Track" or Parts.jobs[id] == "HoverPad" then
+		freeSpinners(block, skin, root)
 	end
 	-- A borrowed model has other pieces under the same names.
 	local passive = Passives.of(id)

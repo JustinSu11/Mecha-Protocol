@@ -6,8 +6,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Barrel = require(Shared:WaitForChild("Barrel"))
+local Bloom = require(Shared:WaitForChild("Bloom"))
 local Energy = require(Shared:WaitForChild("Energy"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local WeaponPick = require(Shared:WaitForChild("WeaponPick"))
 local ScreenFit = require(Shared:WaitForChild("ScreenFit"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
@@ -63,12 +65,18 @@ local function meter(parent: Instance): Meter
 	return { frame = frame, fill = fill }
 end
 
--- What the cheapest shot of the mech's guns costs, or nothing when it has no gun left.
+-- The kind of weapon that fires now. Only that kind counts for the mark and the energy.
+local function firingKind(mech: Model): string?
+	return WeaponPick.firing(WeaponPick.kinds(WeaponPick.ids(mech)), mech:GetAttribute("Weapon"))
+end
+
+-- What the cheapest shot of the mech's firing guns costs, or nothing when it has no gun left.
 local function cheapest(mech: Model): number?
 	local least: number? = nil
+	local kind = firingKind(mech)
 	for _, block in mech:GetChildren() do
 		local part = Parts.list[block.Name]
-		if part and part.gun and block:IsA("BasePart") then
+		if part and part.gun and block:IsA("BasePart") and Parts.jobs[block.Name] == kind then
 			local cost = Energy.cost(part.gun)
 			least = if least then math.min(least, cost) else cost
 		end
@@ -76,13 +84,14 @@ local function cheapest(mech: Model): number?
 	return least
 end
 
--- Whether the mech has a gun or fist left, and whether any of them can reach the target.
+-- Whether the mech has a gun or fist of the picked kind left, and whether any of them can reach the target.
 local function check(mech: Model, target: Vector3): (boolean, boolean)
 	local armed = false
+	local kind = firingKind(mech)
 	for _, block in mech:GetChildren() do
 		local part = Parts.list[block.Name]
 		local gun = part and part.gun
-		if gun and block:IsA("BasePart") then
+		if gun and block:IsA("BasePart") and Parts.jobs[block.Name] == kind then
 			armed = true
 			local near = not gun.punch or (target - block.Position).Magnitude <= gun.range
 			if near and Barrel.muzzle(mech, block, target) then
@@ -109,12 +118,14 @@ function Crosshair.start()
 	mark:AddTag(Ui.CONTROL)
 	mark.Parent = gui
 	local ticks, cross = group(mark), group(mark)
-	local reach = GAP + TICK / 2
 	bar(ticks, THICK, THICK, Ui.colors.bone)
-	bar(ticks, THICK, TICK, Ui.colors.bone).Position = UDim2.new(0.5, 0, 0.5, -reach)
-	bar(ticks, THICK, TICK, Ui.colors.bone).Position = UDim2.new(0.5, 0, 0.5, reach)
-	bar(ticks, TICK, THICK, Ui.colors.bone).Position = UDim2.new(0.5, -reach, 0.5, 0)
-	bar(ticks, TICK, THICK, Ui.colors.bone).Position = UDim2.new(0.5, reach, 0.5, 0)
+	-- Each tick with the way it points out from the dot.
+	local arms: { { frame: Frame, x: number, y: number } } = {
+		{ frame = bar(ticks, THICK, TICK, Ui.colors.bone), x = 0, y = -1 },
+		{ frame = bar(ticks, THICK, TICK, Ui.colors.bone), x = 0, y = 1 },
+		{ frame = bar(ticks, TICK, THICK, Ui.colors.bone), x = -1, y = 0 },
+		{ frame = bar(ticks, TICK, THICK, Ui.colors.bone), x = 1, y = 0 },
+	}
 	bar(cross, THICK + 1, SIZE - 8, Ui.colors.bad).Rotation = 45
 	bar(cross, THICK + 1, SIZE - 8, Ui.colors.bad).Rotation = -45
 	local meters = { meter(mark), meter(mark) }
@@ -144,7 +155,21 @@ function Crosshair.start()
 		-- Smaller on a phone held sideways, as in the design.
 		local small = gui.AbsoluteSize.Y < 500
 		local height, width, gap = if small then 48 else 70, if small then 7 else 9, if small then 24 else 34
-		local energy = Energy.of(mech, workspace:GetServerTimeNow())
+		local now = workspace:GetServerTimeNow()
+		-- Machine guns spread while held: the ticks slide out to the edge of where their shots can land, as in the
+		-- game screens design. The energy bars make room when the ticks would reach them.
+		local spread = 0
+		local camera = workspace.CurrentCamera
+		if camera and firingKind(mech) == Bloom.JOB then
+			local degrees = Bloom.of(mech, now)
+			spread = math.tan(math.rad(degrees)) / math.tan(math.rad(camera.FieldOfView / 2)) * gui.AbsoluteSize.Y / 2
+		end
+		local reach = GAP + spread + TICK / 2
+		for _, arm in arms do
+			arm.frame.Position = UDim2.new(0.5, arm.x * reach, 0.5, arm.y * reach)
+		end
+		gap = math.max(gap, GAP + spread + TICK + 6)
+		local energy = Energy.of(mech, now)
 		local least = cheapest(mech)
 		local short = least ~= nil and energy < least
 		local color = if short and os.clock() % (BLINK * 2) < BLINK then Ui.colors.bad else ENERGY_COLOR

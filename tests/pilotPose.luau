@@ -31,4 +31,12 @@ assert(near(rise, math.pi / 2) and near(turn, 0), "No direction")
 
 assert(near(PilotPose.punch(0), 0) and near(PilotPose.punch(0.2), 1) and near(PilotPose.punch(0.4), 0))
 assert(PilotPose.punch(-1) == 0 and PilotPose.punch(5) == 0, "An old punch kept the arm out")
-print("ok: opposite legs, knees, aiming, the widest turn and punches")
+-- A hit throws the pilot back fast, then they come back by half a second.
+assert(PilotPose.flinch(-0.1) == 0 and PilotPose.flinch(0) == 0, "A pilot flinched before the hit")
+assert(near(PilotPose.flinch(0.08), 1), "A flinch should be at its furthest right after the hit")
+assert(PilotPose.flinch(0.3) > 0 and PilotPose.flinch(0.3) < 1)
+assert(PilotPose.flinch(0.5) < 1e-6 and PilotPose.flinch(2) == 0, "A pilot stayed thrown back")
+-- A pilot who plugs in braces into the rig over 0.8 seconds.
+assert(PilotPose.braced(0) == 0 and near(PilotPose.braced(0.4), 0.5) and PilotPose.braced(0.8) == 1)
+assert(PilotPose.braced(30) == 1, "A pilot who plugged in long ago should be braced")
+print("ok: opposite legs, knees, aiming, the widest turn, punches, flinches and bracing")

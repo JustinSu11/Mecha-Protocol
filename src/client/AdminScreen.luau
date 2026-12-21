@@ -4,11 +4,13 @@
 -- Everyone runs the announcement banner, because announcements reach every player.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AdminActions = require(Shared:WaitForChild("AdminActions"))
 local Crates = require(Shared:WaitForChild("Crates"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local ScreenFit = require(Shared:WaitForChild("ScreenFit"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
@@ -402,7 +404,7 @@ function AdminScreen.start()
 	local open = Ui.button(gui, "ADMIN")
 	open:AddTag(Ui.CONTROL)
 	open.Position = UDim2.fromOffset(12, 12)
-	open.Size = UDim2.fromOffset(96, 36)
+	open.Size = UDim2.fromOffset(96, 44)
 	open.TextSize = 16
 	Ui.flat(open)
 	open.BackgroundColor3 = PURPLE
@@ -1217,6 +1219,21 @@ function AdminScreen.start()
 			pick(name)
 		end)
 	end
+	-- On a phone held sideways the match plate moves to the top left during a fight. ADMIN then sits beside it, as in
+	-- the Fight frames of the game screens design, so it never covers the time or the squads left.
+	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+	local home: ScreenFit.Box = { x = 12, y = 12, width = 96, height = 44 }
+	RunService.PreRender:Connect(function()
+		local hud = playerGui:FindFirstChild("MatchHud")
+		local plate = hud and hud:FindFirstChild("MatchPlate", true)
+		local blocker: ScreenFit.Box? = nil
+		if plate and plate:IsA("GuiObject") and plate.Visible and plate.AbsoluteSize.X > 0 then
+			local at = plate.AbsolutePosition - gui.AbsolutePosition
+			blocker = { x = at.X, y = at.Y, width = plate.AbsoluteSize.X, height = plate.AbsoluteSize.Y }
+		end
+		local x, y = ScreenFit.clearOf(home, blocker, gui.AbsoluteSize.X - 4, 10)
+		open.Position = UDim2.fromOffset(x, y)
+	end)
 	open.Activated:Connect(function()
 		frame.Visible = not frame.Visible
 		if frame.Visible then

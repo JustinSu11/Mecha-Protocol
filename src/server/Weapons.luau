@@ -8,6 +8,7 @@ local Barrel = require(ReplicatedStorage.Shared.Barrel)
 local Bubble = require(ReplicatedStorage.Shared.Bubble)
 local Charge = require(ReplicatedStorage.Shared.Charge)
 local Damage = require(ReplicatedStorage.Shared.Damage)
+local Bloom = require(ReplicatedStorage.Shared.Bloom)
 local Energy = require(ReplicatedStorage.Shared.Energy)
 local Flak = require(ReplicatedStorage.Shared.Flak)
 local Homing = require(ReplicatedStorage.Shared.Homing)
@@ -15,6 +16,7 @@ local Parts = require(ReplicatedStorage.Shared.Parts)
 local Passives = require(ReplicatedStorage.Shared.Passives)
 local Reload = require(ReplicatedStorage.Shared.Reload)
 local Splash = require(ReplicatedStorage.Shared.Splash)
+local WeaponPick = require(ReplicatedStorage.Shared.WeaponPick)
 local MechHealth = require(script.Parent.MechHealth)
 local Practice = require(script.Parent.Practice)
 
@@ -242,7 +244,7 @@ local function takeTurns(mech: Model, now: number, overclocked: boolean)
 		for _, entry in guns do
 			if readyAt(entry.block) <= now then
 				turn += 1
-				local length = Reload.time(entry.gun.cooldown, entry.gun.charge, 1, overclocked)
+				local length = Reload.time(entry.gun.cooldown, entry.gun.charge, 1 / Reload.crowd(#guns), overclocked)
 				entry.block:SetAttribute("ReadyAt", now + Reload.turn(turn, #guns, length))
 			end
 		end
@@ -329,6 +331,17 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 	if held.since == now then
 		takeTurns(mech, now, overclocked)
 	end
+	-- How many guns of each kind the mech still has. Fists swing on their own, so they don't count.
+	local counts: { [string]: number } = {}
+	for _, block in mech:GetChildren() do
+		local part = Parts.list[block.Name]
+		local job = Parts.jobs[block.Name]
+		if part and part.gun and not part.gun.punch and job and block:IsA("BasePart") then
+			counts[job] = (counts[job] or 0) + 1
+		end
+	end
+	-- As in Robocraft, a mortar only fires from the ground.
+	local grounded = not isAirborne(mech)
 	local punch = if MechHealth.hasPassive(mech, "Follow-through") then Passives.FOLLOW_THROUGH_SHARE else 1
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
@@ -340,10 +353,14 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 	local clock = workspace:GetServerTimeNow()
 	local energy = Energy.of(mech, clock)
 	local spent = false
+	-- Only the picked kind of weapon fires, as in Robocraft.
+	local firing = WeaponPick.firing(WeaponPick.kinds(WeaponPick.ids(mech)), mech:GetAttribute("Weapon"))
+	-- How far machine-gun shots spread now, from how long they have been firing.
+	local spray = Bloom.of(mech, clock)
 	for _, block in mech:GetChildren() do
 		local part = Parts.list[block.Name]
 		local gun = part and part.gun
-		if not gun or not block:IsA("BasePart") or now < readyAt(block) then
+		if not gun or not block:IsA("BasePart") or now < readyAt(block) or Parts.jobs[block.Name] ~= firing then
 			continue
 		end
 		local muzzle = Barrel.muzzle(mech, block, target)
@@ -354,6 +371,9 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 			stopCharge(block)
 			continue
 		end
+		if gun.lob and not grounded then
+			continue
+		end
 		local cost = Energy.cost(gun)
 		if energy < cost then
 			stopCharge(block)
@@ -362,15 +382,23 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 		if gun.charge and not charge(mech, block, gun.charge, now, press) then
 			continue
 		end
+		local sprays = Parts.jobs[block.Name] == Bloom.JOB
+		if sprays and spray > 0 then
+			ray = scatter(ray, spray)
+		end
 		local result = workspace:Raycast(from, ray, params)
 		if gun.punch and not (result and result.Instance:GetAttribute("Index")) then
 			continue
 		end
 		energy -= cost
 		spent = true
+		if sprays then
+			Bloom.fired(mech, clock)
+		end
 		local passive = Passives.of(block.Name)
 		local rate = if passive and passive.name == "Spin-up" then spin else 1
-		local length = Reload.time(gun.cooldown, gun.charge, rate, overclocked)
+		local crowd = if gun.punch then 1 else Reload.crowd(counts[Parts.jobs[block.Name]] or 1)
+		local length = Reload.time(gun.cooldown, gun.charge, rate / crowd, overclocked)
 		block:SetAttribute("ReadyAt", Reload.next(readyAt(block), now, length))
 		if gun.punch then
 			local punches = mech:GetAttribute("Punches")

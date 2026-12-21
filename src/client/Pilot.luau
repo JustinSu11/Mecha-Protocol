@@ -144,7 +144,14 @@ local function pilot(mech: Model)
 	ContextActionService:BindAction("Boost", function(_, state)
 		-- A finger that moves a little still holds the button.
 		if state ~= Enum.UserInputState.Change then
+			local was = boosting
 			boosting = state == Enum.UserInputState.Begin
+			-- Every player sees the thrusters fire. This device shows them at once.
+			local tell = ReplicatedStorage:FindFirstChild("Thrust")
+			if boosting ~= was and tell and tell:IsA("RemoteEvent") then
+				mech:SetAttribute("Thrusting", boosting or nil)
+				tell:FireServer(boosting)
+			end
 		end
 		return Enum.ContextActionResult.Sink
 	end, true, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL2)
