@@ -352,6 +352,17 @@ The sky changes every match. Each one is a preset of sky, light, clouds and haze
 
 Skies change the mood, not the fairness. Haze never hides a mech at fighting distance, and everyone in a match gets the same sky.
 
+**How the yard is lit.** Justin said on 2026-12-21 that the map's lighting needs work. The earlier skies lit the yard almost as brightly in shade as in sun, so it looked flat. Now every sky follows Roblox's guide to [lighting outdoor scenes](https://create.roblox.com/docs/tutorials/use-case-tutorials/lighting/enhance-outdoor-environments) and the dusty-wasteland look of art breakdowns such as [Steel Hunters' environment](https://gamedeveloper.com/design/environment-composition-iteration-in-steel-hunters) and [80.lv on moody lighting](https://80.lv/articles/building-moody-lighting-for-environments):
+
+- shade is much darker than sunlight, so terrain, wrecks and mechs cast shadows that read
+- the sun stands lower, so shadows are longer
+- the haze stays thin nearby and thickens in the distance, tinted with dust
+- the colors are muted, so the dull yard sets off the painted mechs
+- a faint sun shaft effect shows where the sun is
+- the sky is Roblox's own sky, drawn from the haze and the time of day, instead of a fixed picture, so a sunset sky is orange and a night sky is dark
+
+The values live in the presets under `ServerStorage.ScrapyardKit.Skies`. The earlier ones are kept in `ServerStorage.LightingBefore20261221` to roll back to. The values are Claude's choice, for Danny's agent to judge.
+
 **Always the same**
 
 - **The hangar ring** walls in the arena, with guard towers and floodlights on top. Each airlock keeps its forcefield on the arena side as a window, so players in the hangar can watch the fight without a spectator headset. It is see-through but solid: no mech, shot or pilot gets through it in either direction.
