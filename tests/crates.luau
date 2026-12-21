@@ -111,3 +111,8 @@ assert(Crates.deservesAlert(Crates.list.Kingpin, 11) and not Crates.deservesAler
 assert(Crates.best({ "JunkCannon", "JunkFrame", "RiotLeg", "StreetCannon", "RiotCannon" }) == "RiotLeg")
 assert(Crates.best({ "JunkCannon", "JunkFrame" }) == "JunkCannon")
 print("ok: every crate adds up to 100%, rolls exactly its odds and gives the chosen type")
+
+-- A crate's card shows the grade it gives most often, from the odds tables in the design doc.
+for id, grade in { Rustbox = 1, Lockbox = 3, Warden = 5, Doomsday = 6, Contraband = 8, Kingpin = 9 } do
+	assert(Crates.usualGrade(Crates.list[id]) == grade, `{id} shows the wrong grade on its card`)
+end

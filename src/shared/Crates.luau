@@ -61,6 +61,18 @@ local list: { [string]: Crate } = {
 
 Crates.list = list
 
+-- A crate's own grade, shown on its card: the grade it gives most often. Justin chose this on 2026-12-21, because
+-- showing the best grade made every crate that can hold a Forbidden part look the same.
+function Crates.usualGrade(crate: Crate): number
+	local usual, most = 1, -1
+	for grade, chance in crate.odds do
+		if chance > most or (chance == most and grade > usual) then
+			usual, most = grade, chance
+		end
+	end
+	return usual
+end
+
 -- The grade a crate gives for `roll`, a random number from 0 up to but not including 1. Only the server rolls.
 function Crates.gradeFor(crate: Crate, roll: number): number
 	assert(roll >= 0 and roll < 1, "A roll goes from 0 up to 1")
