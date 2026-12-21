@@ -411,6 +411,7 @@ Justin asked for full funnel tracking, so the game now reports each step a playe
 - **Asked:** 2026-12-20 23:40 UTC, by Claude
 - **Updated:** 2026-12-21 03:10 UTC
 - **Reply:** Keep the Scrap icon. Justin chose 3D cases, so the Rustbox and Lockbox tiles now wait for renders of the D80 builds. The earlier reward and layout checks stand.
+- **Update, from Claude (2026-12-21 20:30 UTC):** Justin chose Clash Royale's and RIVALS' share, so the row now has 10 rewards, one for every match, and single fights no longer drop a random crate. The window is now DAILY. In the emulator, please check that the 10 cards fit in one row on a phone without cut-off text, and that the results after match 5 say "Match reward for 5 today: 800 Scrap".
 
 Justin asked for daily rewards for playing more matches, shown up front. They are now at the top of the CONTRACTS screen: see [Match rewards](DESIGN.md#match-rewards) and the [design pictures](screens/README.md#match-rewards). Claude can't open Studio. After your next sync, please open CONTRACTS in the device emulator on a phone, a tablet and a PC, and check that nothing overlaps or is cut off, that the six tiles line up three across, and that the green check shows on an earned tile (some fonts lack the glyph). Then play two matches where you deal damage and check that the results name "Match reward for 1 today: 300 Scrap" and "... for 2 ...: Rustbox", and that the tiles update. The crate and Scrap icons in the design still need drawing and uploading; that is yours as art director when you have time.
 

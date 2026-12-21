@@ -994,7 +994,6 @@ Three small jobs a day give players a reason to come back tomorrow. Justin agree
 | Hard | Win a match. Destroy a mech by ramming. Destroy 6 mechs |
 
 - **Each gives one Rustbox, once.** A Rustbox can't hold a part of grade 7 or higher, so those stay as rare as [Crates](#crates) wants. Justin chose the Rustbox on 2026-12-19. The crate arrives by itself at the end of the match that finishes the contract, and the match results name it.
-- These crates come on top of the ones from fights. They don't move the counter toward a guaranteed Doomsday Crate.
 - **Only matches count,** and only ones where the player dealt damage, as for achievements. Practice arenas don't count. Destroying a [bot](#bots) counts like destroying a player.
 - **Nothing carries over and nothing is lost.** Unfinished contracts go away at midnight. There is no streak, no bonus for days in a row and no reminder that a day was missed.
 - Every contract can be done with the starter kit. None needs a certain weapon or a stronger enemy.
@@ -1002,23 +1001,28 @@ Three small jobs a day give players a reason to come back tomorrow. Justin agree
 
 ### Match rewards
 
-A row of rewards for playing more matches in a day, so there is always a reason for one more. Justin asked for it on 2026-12-20 and chose a daily row all year over a December-only calendar. He wants players to see every reward and the match that earns it up front, not hidden behind doors, so they want to reach the next one. The details below are Claude's choices and starting values.
+A row of rewards for playing more matches in a day, so there is always a reason for one more. Justin asked for it on 2026-12-20 and chose a daily row all year over a December-only calendar. He wants players to see every reward and the match that earns it up front, not hidden behind doors, so they want to reach the next one.
+
+**How much it gives.** On 2026-12-21 Justin chose the share that Clash Royale and RIVALS use: a match pays the ordinary currency, and crates come from the day's goals. In [Clash Royale](https://support.clashroyale.com/hc/ms/articles/49484956220443-Daily-Battle-Rewards) the rewards for the first 10 wins of a day are where battle gold and cards come from. In [RIVALS](https://timesaver.gg/blog/how-to-get-keys-in-roblox-rivals) a match gives no keys, and the daily tasks do. So single fights no longer drop crates, every match up to the 10th gives something, and this row plus the [daily contracts](#daily-contracts) are about 60% of what a day of 10 decent fights pays: 23,900 in Scrap and Scrap prices, next to 16,000 Scrap from the fights. The amounts below are Claude's choices. The other option was [Tower Defense Simulator](https://tds.fandom.com/wiki/Playtime_Rewards), whose playtime chests are about 3% of what its matches pay.
 
 | Match of the day | Gives |
 | --- | --- |
 | 1st | 300 Scrap |
 | 2nd | Rustbox |
-| 4th | 800 Scrap |
-| 6th | Rustbox |
+| 3rd | 500 Scrap |
+| 4th | Rustbox |
+| 5th | 800 Scrap |
+| 6th | Lockbox |
+| 7th | Rustbox |
 | 8th | 1,500 Scrap |
+| 9th | Rustbox |
 | 10th | Lockbox |
 
 - **Only matches count,** and only ones where the player dealt damage, as for contracts. Nobody earns it by standing still.
 - **Each reward comes by itself** at the end of the match that earns it, and the match results name it.
 - **It starts again at 00:00 UTC,** with the contracts. Missing a day costs nothing, and nothing carries over.
-- These crates don't move the counter toward a guaranteed Doomsday Crate.
-- **The DAILY window** has two tabs, Match rewards and Contracts, in the shop's look. Match rewards shows today's count out of 10 with a bar, the time until the reset, and all six rewards as cards in one row, each with its match underneath. Earned ones get a tick. The next one gets a gold ring and a "1 MORE!" tag, because people push harder the closer the next reward looks (goal-gradient effect). The 10th is bigger, purple and glowing, with a BEST tag. Green stays for buying only. The Contracts tab shows the three contracts as cards, and has a red dot until the player has looked at the day's three. The design is in [docs/screens](screens/README.md#daily-match-rewards-and-contracts).
-- **At the end of a match that earns one,** a card pops in over the results with light rays behind it: "MATCH 4 REWARD!", what it gave, the bar and what comes next.
+- **The DAILY window** has two tabs, Match rewards and Contracts, in the shop's look. Match rewards shows today's count out of 10 with a bar, the time until the reset, and all ten rewards as cards in one row, each with its match underneath. Earned ones get a tick. The next one gets a gold ring and a "1 MORE!" tag, because people push harder the closer the next reward looks (goal-gradient effect). Lockboxes are gold. The 10th is bigger, purple and glowing, with a FINAL tag. Green stays for buying only. The Contracts tab shows the three contracts as cards, and has a red dot until the player has looked at the day's three. The design is in [docs/screens](screens/README.md#daily-match-rewards-and-contracts).
+- **At the end of a match that earns one,** a card pops in over the results with light rays behind it: "MATCH 5 REWARD!", what it gave, the bar and what comes next.
 - References: Roblox's [Engagement Rewards](https://create.roblox.com/docs/resources/feature-packages/engagement-rewards) package, which lists every reward and its state; [daily reward calendars](https://www.gamedeveloper.com/business/the-science-craft-of-designing-daily-rewards-and-why-ftp-games-need-them) such as Cookie Run, which show the whole schedule ahead; and the backlash when [Fortnite's Winterfest](https://www.altchar.com/game-news/fortnite-winterfest-rewards-now-require-daily-logins-to-unlock-everything-aBtl87r0EEIf) made missed days lost, which is why nothing is lost here.
 - Not decided: a holiday part on the last reward in December. See [Holiday items](#holiday-items).
 
@@ -1329,13 +1333,12 @@ Each crate holds one main part, rolled from the table, and three structure parts
 
 **How players earn them**
 
-- **Every third finished fight gives a crate:** 62% Rustbox, 28% Lockbox, 8% Warden Crate, 2% Doomsday Crate.
-- **The first crate each day is at least a Lockbox.**
+- **The [match rewards](#match-rewards) give the day's crates:** four Rustboxes and two Lockboxes for 10 matches. Single fights don't drop crates. Until 2026-12-21 every third fight dropped a random one.
 - **15 fights in a week give a Warden Crate.**
 - **Each finished [daily contract](#daily-contracts) gives a Rustbox,** up to three a day.
 - **Hard achievements give a Doomsday Crate.**
 - A fight counts only if the player dealt damage, so nobody earns crates by standing still.
-- XP and Scrap boosters don't speed up crates from fights.
+- XP and Scrap boosters don't speed up crates from match rewards.
 
 **Buying crates with Scrap**
 
@@ -1346,13 +1349,13 @@ Each crate holds one main part, rolled from the table, and three structure parts
 | Warden Crate | About 12 fights: 19,200 |
 | Doomsday Crate | Never sold for Scrap |
 
-- **Doomsday Crates can't be bought with Scrap at any price.** They only come from fights, hard achievements and a top 3 place on a weekly leaderboard.
+- **Doomsday Crates can't be bought with Scrap at any price.** They only come from hard achievements and a top 3 place on a weekly leaderboard.
 - **There is no limit on how many a player can buy. The price is the limit.** At 5 fights a day, one Warden Crate costs 2 to 3 days of Scrap and ten cost 3 to 4 weeks, so buying a lot of them takes a fortune that a player saved up.
 - Selling everything from a crate always gives back much less Scrap than the crate cost.
 - The prices are starting values. A decent fight pays about 1,600 Scrap, and the least is 400.
-- Scrap boosters cost Robux, so a crate bought with Scrap could count as a paid random item. To be safe, these crates show their exact odds before purchase, and restricted players can't buy them. Restricted players still get crates from fights.
+- Scrap boosters cost Robux, so a crate bought with Scrap could count as a paid random item. To be safe, these crates show their exact odds before purchase, and restricted players can't buy them. Restricted players still get crates from match rewards.
 
-**Guarantee against bad luck:** at least every 40th crate from fights is a Doomsday Crate. The crate screen shows the counter. The weekly Warden Crate comes on top and doesn't move it.
+There is no Doomsday guarantee for free crates since 2026-12-21: it counted the random crates from fights, which are gone.
 
 **Each crate has a 3D model of its own,** and that model is what players see of it: in the shop, on a reward and when it opens. Justin decided this on 2026-12-21, after flat icons for the Rustbox and Lockbox were drawn. The top Roblox games show their crates this way: [RIVALS](https://robloxrivals.fandom.com/wiki/Standard_Weapon_Crate), [Blade Ball](https://bladeball.fandom.com/wiki/Crates) and [Arsenal](https://robloxarsenal.fandom.com/wiki/Cases) all show a crate or case as an object, not a symbol.
 

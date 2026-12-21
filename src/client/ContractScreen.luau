@@ -17,13 +17,13 @@ local ContractScreen = {}
 local REFRESH_EVERY = 0.2
 local TABS = { "Match rewards", "Contracts" }
 local colors = ShopUi.colors
--- The 10th reward is the best, so it is bigger, purple and glows (rarity that gets louder).
+-- The 10th reward is the last of the day, so it is bigger, purple and glows (rarity that gets louder).
 local BEST_FILL = { Color3.fromHex("#7a4dff"), Color3.fromHex("#3f1fa8") }
 local CARD_FILL = { Color3.fromHex("#2f4aa2"), Color3.fromHex("#243c88") }
 local EARNED_FILL = { Color3.fromHex("#22377d"), Color3.fromHex("#1a2c6e") }
 local TOP_HEIGHT, LABEL_HEIGHT, RULE_HEIGHT, FOOT_HEIGHT = 56, 26, 22, 30
 -- The widest a reward card gets, its height for its width, and how much bigger the best one is.
-local CARD_MOST, CARD_TALL, BEST_SCALE = 158, 1.52, 1.1
+local CARD_MOST, CARD_TALL, BEST_SCALE = 104, 1.92, 1.17
 
 local function fill(item: GuiObject, pair: { Color3 })
 	local found = item:FindFirstChild("Fill")
@@ -154,7 +154,7 @@ local function rewardCard(parent: Instance, reward: MatchRewards.Reward, isBest:
 	more.ZIndex = 3
 	local best: TextLabel? = nil
 	if isBest then
-		local tag = pill(card, "BEST", Color3.fromHex("#b45cff"), Color3.new(1, 1, 1), 13)
+		local tag = pill(card, "FINAL", Color3.fromHex("#b45cff"), Color3.new(1, 1, 1), 13)
 		tag.AnchorPoint = Vector2.new(0.5, 0.5)
 		tag.Position = UDim2.fromScale(0.5, 0)
 		tag.Rotation = 3
