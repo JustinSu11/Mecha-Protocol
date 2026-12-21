@@ -92,14 +92,14 @@ small.earned = {
 	crates = { "Rustbox" },
 	feats = { "Wins1", "Kills1" },
 	contracts = { "Kills3" },
-	matchRewards = { 4 },
+	matchRewards = { 5 },
 }
 local short = "Match over, shield 450\nDana wins\nYou earned 1600 Scrap and 220 XP\n"
 	.. "New: 1 crate, 2 achievements, 1 contract done, 1 match reward, 1 level"
 assert(HudText.compact(small) == short)
 local rewardLine = false
 for _, line in HudText.lines(small) do
-	rewardLine = rewardLine or (line.text == "Match reward for 4 today: 800 Scrap" and line.tone == "Prize")
+	rewardLine = rewardLine or (line.text == "Match reward for 5 today: 800 Scrap" and line.tone == "Prize")
 end
 assert(rewardLine, "The results name the match reward and what it gave")
 small.earned = { scrap = 800, xp = 0, crates = {}, feats = {}, contracts = {}, matchRewards = {} }

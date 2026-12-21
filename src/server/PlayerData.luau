@@ -207,7 +207,6 @@ local function publish(player: Player, save: SaveRecord.Save)
 		player:SetAttribute(key, count)
 	end
 	player:SetAttribute("Clone", save.deaths + 1)
-	player:SetAttribute("DoomsdayWithin", CrateDrops.GUARANTEE - save.drops.dry)
 end
 
 -- Counts a finished fight toward crates. Returns the ones it gave.
@@ -217,7 +216,7 @@ function PlayerData.finishFight(player: Player): { string }
 		return {}
 	end
 	local before = totals(save)
-	local given = CrateDrops.finishFight(save.drops, random:NextNumber(), os.time())
+	local given = CrateDrops.finishFight(save.drops, os.time())
 	for _, id in given do
 		save.crates[id] = (save.crates[id] or 0) + 1
 	end

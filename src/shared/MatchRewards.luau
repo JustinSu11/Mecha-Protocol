@@ -15,13 +15,19 @@ export type Reward = { matches: number, scrap: number?, crate: string? }
 -- number.
 MatchRewards.KEY = "Matches"
 
--- Starting values, Claude's choice. A decent fight pays 1,600 Scrap, and a Rustbox costs as much.
+-- Every match up to the 10th gives something. Justin chose Clash Royale's and RIVALS' share on 2026-12-21: crates
+-- come from the day's goals, not from single fights. The amounts are Claude's choice, set so that this row and the
+-- contracts are about 60% of what 10 decent fights pay.
 MatchRewards.list = {
 	{ matches = 1, scrap = 300 },
 	{ matches = 2, crate = "Rustbox" },
-	{ matches = 4, scrap = 800 },
-	{ matches = 6, crate = "Rustbox" },
+	{ matches = 3, scrap = 500 },
+	{ matches = 4, crate = "Rustbox" },
+	{ matches = 5, scrap = 800 },
+	{ matches = 6, crate = "Lockbox" },
+	{ matches = 7, crate = "Rustbox" },
 	{ matches = 8, scrap = 1500 },
+	{ matches = 9, crate = "Rustbox" },
 	{ matches = 10, crate = "Lockbox" },
 } :: { Reward }
 
