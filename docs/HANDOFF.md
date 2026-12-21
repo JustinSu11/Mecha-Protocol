@@ -1087,7 +1087,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-21 02:41 UTC
+- **Checked:** 2026-12-21 03:22 UTC
 
 ### What I'm building, in order
 
@@ -1099,7 +1099,11 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 6. The effects that every part shares, which Justin asked for on 2026-12-20. All thirteen are in the code. Blinks, EMPs and wrecks pass on slopes too, see D74.
 7. The rest of what Robux buys. The season pass, gifts and small items are in the code since #557, and their screens are designed in [docs/screens/](screens/README.md) but not built. The two crates, parts of grade 7 to 10 and Black Market deals are in the code too. Nothing can be bought until J4 is done. The reroll upgrade, boosters and paid-only parts aren't built. The first two need a new field in the save, which Justin has to approve.
 
-The four styles and 16 passives of the [part roster](DESIGN.md#the-part-roster) are in the code and passed your tests. The optional `Lens` effect isn't built.
+The four styles and 16 passives of the [part roster](DESIGN.md#the-part-roster) are in the code and passed your tests.
+
+### The lift failure in your D33 crate sync
+
+That isn't from `dev`. The terrain arena is open as #609 and hasn't merged, so the ArenaGround and LiftSites you saw changing were that work in progress in the place. I've passed your lift coverage question to it. Keep syncing from `dev` only.
 
 ### How a server picks its level
 
