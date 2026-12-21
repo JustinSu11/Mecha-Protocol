@@ -1777,9 +1777,9 @@ The board pays each player once a week, even if they rejoin or switch servers. T
 
 - **Starting a clan costs 399 Robux,** once, for the leader. Joining is free. The purchase is kept until the leader picks a name and tag that are free, so it is never lost.
 - **Name and tag:** the name is 3 to 20 letters, digits and spaces. The tag is 2 to 4 letters or digits, in capitals, and no two clans share one. Roblox's text filter checks both.
-- **Over the pilot:** members wear `[TAG]` in front of their title over the pilot's head.
+- **Over the pilot:** members wear `[TAG]` in front of their name over the pilot's head, under their [title](#titles).
 - **Roles:** one leader, up to 3 officers, and members, at most 30 pilots in all. The leader and officers invite players who are in the same server, and the player accepts from a popup within 2 minutes. The leader removes anyone, officers only members. The leader names officers, hands the clan to another pilot (and becomes an officer), or closes the clan. A leader can only leave by handing it over, unless they are its last pilot.
-- **Weekly clan board:** each member's [weekly leaderboard](#leaderboard-tablet) score also counts for their clan, on a CLANS list of the leaderboard tablet. It resets with the player board. Bots don't add to it.
+- **Weekly clan board:** each member's [weekly leaderboard](#leaderboard-tablet) score also counts for their clan, on a CLANS list of the leaderboard tablet. It resets with the player board. Bots don't add to it. The roster shows what each pilot scored for the clan this week. Points stay with the clan when a pilot leaves.
 - **Server rules:** clans live in their own data stores, not in the player's save. A clan's record says who is in it. Other servers hear about changes through a message, so a removed pilot loses the tag at once.
 
 ## Tracking

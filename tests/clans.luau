@@ -78,6 +78,19 @@ assert(Clans.handOver(busy, 1, 5) == nil and Clans.roleOf(busy, 1) == "Member", 
 local alone = Clans.new("c4", "Solo Act", "SOLO", 1, 0)
 assert(Clans.leave(alone, 1) == nil and Clans.size(alone) == 0, "Last pilot leaves")
 
+-- Scores count for one week, for the pilot and the clan. A pilot who leaves takes nothing off the clan's score.
+local scoring = Clans.new("c6", "Point Club", "PTS", 1, 0)
+Clans.join(scoring, 2)
+assert(Clans.weekScore(scoring, 7) == 0 and Clans.scoreOf(scoring, 1, 7) == 0, "A new clan has no score")
+assert(Clans.addScore(scoring, 1, 100, 7) == nil and Clans.addScore(scoring, 1, 50, 7) == nil, "Fights add up")
+assert(Clans.addScore(scoring, 2, 30, 7) == nil, "Another pilot scores")
+assert(Clans.addScore(scoring, 3, 500, 7) ~= nil, "Someone outside the clan can't score for it")
+assert(Clans.scoreOf(scoring, 1, 7) == 150 and Clans.scoreOf(scoring, 2, 7) == 30, "Each pilot has their own score")
+Clans.leave(scoring, 2)
+assert(Clans.weekScore(scoring, 7) == 180, "The clan keeps the points of a pilot who left")
+assert(Clans.weekScore(scoring, 8) == 0 and Clans.scoreOf(scoring, 1, 8) == 0, "A new week starts from nothing")
+assert(Clans.addScore(scoring, 1, 20, 8) == nil and Clans.weekScore(scoring, 8) == 20, "Last week is not carried over")
+
 -- Records from a data store.
 assert(Clans.isClan(Clans.new("c5", "Okay Name", "OK", 1, 0)), "A clan record")
 assert(not Clans.isClan({ id = "x", name = "y", tag = "z", founded = 0, roles = { a = "King" } }), "Bad role")

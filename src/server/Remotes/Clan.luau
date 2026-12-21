@@ -58,8 +58,14 @@ function Clan.start()
 		busy[player] = true
 		local ok, failure = pcall(function()
 			if action == "info" then
-				local clan, pilots = ClanHall.roster(player)
-				answer = { clan = clan, pilots = pilots, invites = ClanHall.invitesOf(player), max = Clans.MAX_MEMBERS }
+				local clan, pilots, score = ClanHall.roster(player)
+				answer = {
+					clan = clan,
+					pilots = pilots,
+					score = score,
+					invites = ClanHall.invitesOf(player),
+					max = Clans.MAX_MEMBERS,
+				}
 			elseif action == "board" then
 				answer = ClanHall.board()
 			elseif action == "found" and isText(a) and isText(b) then
