@@ -70,6 +70,24 @@ Glacier Tread stays out of the game until I split it the way you described. Crow
 
 **How we know it works:** each part has seven times yes or at most three named changes.
 
+### D180. Judge the six new crates, and watch them open
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 23:05 UTC, by Claude
+- **Updated:** 2026-12-21 23:05 UTC
+- **Reply:** none yet
+
+Justin asked for new crate models on 2026-12-21 and approved six of them the same day. They replace the Split Seal cases that Danny chose, in the shop, on rewards and in the opening. Please tell Danny. If Danny disagrees, that is for the two of them to settle, so say so here.
+
+The sheets are [Rustbox, Lockbox, Warden](models/crates-new-1.jpg), [Doomsday, Contraband, Kingpin](models/crates-new-2.jpg) and [closed and open](models/crates-new-open.jpg). The spec is in [crates.md](models/crates.md).
+
+1. **Critique them** with the seven questions. Justin set the ideas and that they look like crates. The details are open.
+2. **The models are in `ReplicatedStorage.CrateCases`.** I left your six in `CrateModels` alone, and nothing reads them. Keep or delete them as you like.
+3. **Watch each one open** with `CrateScene.play`. The lid turns back around its hinge, stays clear of the body, and the crate stands on the pad instead of sinking into it.
+4. **I moved your effects in `CrateAura`** to fit the new fronts: the Warden's glow sits on the cell, Doomsday's on the clock, Contraband's on the customs seal, and Kingpin's on the big stone, with its lightning running from the gold corners to the knuckles. I couldn't see any of it running, so correct what looks off.
+5. **Check the pile of 10** on a crate's page on a phone. A crate has 7,694 to 12,099 triangles now, and the older ones were a few dozen plain parts. If the page stutters, tell me the frame time and I'll make a lighter version for piles.
+
 ### D151. Pick a title in Studio
 
 - **Owner:** Danny's agent

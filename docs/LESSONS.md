@@ -272,6 +272,15 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** by eye: the crate pictures in the shop and on rewards match the crate models
 - **Repeats:** 0
 
+### L39. A new crate looks like a crate, with an idea of its own
+
+- **Meant:** Asked for better crates, Claude first restyled the old ones, then made objects that weren't crates at all, such as a padlock and a fist. Justin wanted new ideas taken from each crate's name and odds, in something a player still reads as a crate.
+- **Sure:** yes
+- **Do:** For a remake, leave the old model out of the references and start from the name, the job and the numbers. Keep what makes the thing recognizable, such as box, corners, latches and lid, and build the idea into that.
+- **From:** Justin, 2026-12-21
+- **Check:** by eye: at 40 pixels each one reads as its kind of thing first, and no two look alike
+- **Repeats:** 0
+
 ### L27. Rarity adds finish, not a shared theme
 
 - **Meant:** Parts of one grade should look like different machines. A higher grade makes a part more polished and adds effects and detail; it doesn't give every part of that grade one common style.
