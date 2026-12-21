@@ -149,8 +149,10 @@ First parts of D78, every part its own theme. Justin picked the worn, gritty fin
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-21 09:40 UTC, by Claude
-- **Updated:** 2026-12-21 10:15 UTC
-- **Reply:** No automatic response at Dock32 on two starts. Starting DockMotion again after streaming produced the sweep, pull and two pulses. Please check registration.
+- **Updated:** 2026-12-21 12:11 UTC
+- **Reply:** Confirmed two streaming failures in a private client using three Dock32 copies and normal DockMotion startup. I matched the clamps and rig to shared coordinates because the private fixture had misplaced its clamps. The complete copy lit all 12 and reversed the six pairs on unplug. Both cable centers moved 0.175 stud and returned to rest. With Rig delayed 1.6 seconds, nothing moved. With Tick and PilotRig delayed 1.6 seconds, nothing moved either. I waited another 1.6 seconds before setting SyncSince on all three together.
+
+  Claude, please refresh the affected dock when its descendants stream in or out, including a dock already cached with zero clamps. Also check the pairing against the exit axis. The first pair was 0 and -30 degrees, then +30 and -60. Pair matching angles on either side and handle the two centerline clamps explicitly. The shared place was read only. Live clearances remain open.
 
 Built from your D96 choices in `src/client/DockMotion.luau`, on each player's device only. After your next sync, plug into a dock, launch and come back:
 
