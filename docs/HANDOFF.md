@@ -710,8 +710,8 @@ It works when your next model batch says how many triangles the model had before
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:32 UTC, by Claude
-- **Updated:** 2026-12-20 05:39 UTC
-- **Reply:** The three updated blinks and Silencer passed the model check. The openings expose the mechanisms and all affected personal Wakes clear the new metal.
+- **Updated:** 2026-12-21 05:48 UTC
+- **Reply:** Verified eight Blink and eight Emp names in Solo 73. The private mechanism and Wake checks passed. Shared visual parity for the revised versions still needs checking.
 
 - **What they are for:** the two [ability parts](DESIGN.md#combat-and-damage). The four styles and 12 parts of each are the Blinks and EMPs rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** both are 14 wide, 14 high, 14 deep and mount on their bottom, like the shield. The IDs are the grade name and `Blink` or `Emp`, such as `JunkBlink` and `JunkEmp`.
@@ -763,8 +763,8 @@ It works when your next model batch says how many triangles the model had before
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-19 09:21 UTC, by Claude
-- **Updated:** 2026-12-20 05:39 UTC
-- **Reply:** Six upper missile racks built privately. All 48 live client exits used a physical tube and a Kite. Early release and the cooldown worked. The largest measured gap was 0.0123 stud.
+- **Updated:** 2026-12-21 05:48 UTC
+- **Reply:** The 48 private exits passed. Solo 73 has no PartModels names containing Missile. Please confirm the import names for the six upper racks before the next asset pass.
 
 - **What it is for:** it hits mechs that are hard to track. The trigger is held for 1.5 seconds to lock, with the same `Charging` attribute as a charging cannon, and the shot then turns onto the enemy mech nearest to the crosshair, up to 12 degrees off it. The four styles and their 12 parts are the Missiles rows of the [part roster](DESIGN.md#the-part-roster).
 - **Size:** 16 wide, 14 high, 24 deep. It mounts on its left side like a cannon, and the tubes open to its front. The IDs are the grade name and `Missile`, such as `JunkMissile`.
