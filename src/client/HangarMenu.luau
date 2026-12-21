@@ -37,13 +37,13 @@ local hideOpened: (() -> ())? = nil
 local isShopOpen = false
 
 -- The tabs of the shop window, and what opens each one. The shop opens on the first.
-local TABS = { "Featured", "Parts", "Crates", "Black Market" }
+local TABS = { "Featured", "Parts", "Crates", "Black Market", "Season" }
 local openTab: { [string]: () -> () } = {}
 -- Every window's row of tabs, to put the red dots on all of them.
 local tabRows: { { open: string, tabs: { [string]: TextButton } } } = {}
 local news: { [string]: boolean } = {}
 -- The keys that open the shop's tabs while the shop is open, in the order of TABS.
-local TAB_KEYS = { Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three, Enum.KeyCode.Four }
+local TAB_KEYS = { Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three, Enum.KeyCode.Four, Enum.KeyCode.Five }
 -- How much of a split window the 3D column takes. In the shop the thing stands in the hangar, with more room.
 local SIDE_SHARE, SHOP_SIDE_SHARE = 0.42, 0.6
 -- Room in the shop's heading for its name, and at the right for the Scrap and the close button.

@@ -56,15 +56,17 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 - **Owner:** Danny's agent
 - **Status:** open
 - **Asked:** 2026-12-21 21:25 UTC, by Claude
-- **Updated:** 2026-12-21 21:25 UTC
+- **Updated:** 2026-12-21 21:28 UTC
 - **Reply:** none yet
 
-Justin approved the look of D141, and branch `feat/robocraft-ui-style` puts it on every screen. I can't open Studio, so nothing of it has been seen running. After it merges, please sync the shared place and look at it in the device emulator, on a phone on its side, a tablet and a PC:
+Justin approved the look of D141. PR 712 put it on every screen, and the Season tab follows in its own PR. I can't open Studio, so nothing of it has been seen running. Please sync the shared place and look at it in the device emulator, on a phone on its side, a tablet and a PC:
 
-1. Open the shop. The hangar shows behind the cards, all four tabs fit in the top bar, and nothing overlaps the Scrap or the X. Keys 1 to 4 switch tabs.
+1. Open the shop. The hangar shows behind the cards, all five tabs fit in the top bar or scroll sideways on a phone, and nothing overlaps the Scrap or the X. Keys 1 to 5 switch tabs.
 2. Open a part and a crate. Each stands in the hangar at the left and turns when you drag it. BACK is at the bottom left.
 3. Buy a part and open a few crates at once. The parts rise on lit hexagon pads, the hangar stays visible, and the list, the names and the buttons don't overlap. "Open another" works.
 4. Open the inventory, the builder, the contracts, the tablet and a match. They keep their layout with new colors and fonts. Tell me about any text that is cut off or hard to read.
+
+5. Open the Season tab. The level bar, both reward rows and the buttons fit without overlap, the rows scroll sideways through 50 levels, and parts show as 3D models. No season runs yet, so it says "starts soon" and the pass says "coming soon".
 
 Screenshots of the shop's front page, a crate page and the reveal next to the frames in [docs/screens](screens/README.md#shop-robocraft-look) would help most.
 
