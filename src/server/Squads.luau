@@ -92,6 +92,11 @@ function Squads.of(player: Player): number
 	return squad
 end
 
+-- The friend this player came for, by invite or through Roblox's friends list, if that friend was here.
+function Squads.cameFor(player: Player): Player?
+	return cameFor[player]
+end
+
 -- Brings friends together whose squad was full when one of them arrived: both move to a squad with room, and
 -- friends who came for the same player earlier come along while there is room. Returns everyone who changed squads.
 -- Only call it during a break, when nobody is in a match.

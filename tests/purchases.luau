@@ -199,6 +199,7 @@ local data = {
 		return true
 	end,
 }
+local paid: { number } = {}
 local services = {
 	MarketplaceService = service,
 	Players = {
@@ -217,6 +218,13 @@ local environment = {
 	script = {
 		Parent = {
 			PlayerData = data,
+			-- Counts each purchase the tracking hears about.
+			Funnels = {
+				paid = function(_, product: number)
+					table.insert(paid, product)
+				end,
+				giftSent = function() end,
+			},
 			Gifts = {
 				send = function(receiver: number, gift: any): boolean
 					if canSend then
@@ -253,6 +261,7 @@ end
 
 assert(buy("a", 7) == "granted" and stored.a, "A purchase wasn't handed out")
 assert(buy("a", 7) == "granted" and #given == 1, "Roblox asked twice, and it was given twice")
+assert(#paid == 1 and paid[1] == 7, "Roblox asked twice, and the tracking counted the purchase twice")
 assert(buy("b", 8) == "later" and #given == 1, "An unknown product was confirmed")
 -- A gift goes to the friend, once, and only counts once it is in their box.
 canSend = false

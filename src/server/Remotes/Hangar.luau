@@ -10,6 +10,7 @@ local MechLayout = require(ReplicatedStorage.Shared.MechLayout)
 local Paint = require(ReplicatedStorage.Shared.Paint)
 local SaveRecord = require(ReplicatedStorage.Shared.SaveRecord)
 local Docks = require(script.Parent.Parent.Docks)
+local Funnels = require(script.Parent.Parent.Funnels)
 local PlayerData = require(script.Parent.Parent.PlayerData)
 
 local Hangar = {}
@@ -74,6 +75,7 @@ function Hangar.start()
 		if #problems == 0 then
 			data.builds[data.selected] = build
 			Docks.dock(player)
+			Funnels.savedBuild(player)
 		end
 		return problems
 	end

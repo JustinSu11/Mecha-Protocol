@@ -33,6 +33,8 @@ if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
 		Dome.build(yard)
 		local level = GameConfig.Levels[name]
 		require(script.Parent.Squads).start(level.squadSize)
+		require(script.Parent.Funnels).start(name)
+		require(script.Parent.Remotes.Track).start()
 		local Docks = require(script.Parent.Docks)
 		Docks.start(yard)
 		require(script.Parent.Practice).start(yard, Docks.piloted)

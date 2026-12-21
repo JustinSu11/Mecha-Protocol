@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Crates = require(ReplicatedStorage.Shared.Crates)
 local Alerts = require(script.Parent.Parent.Alerts)
 local Docks = require(script.Parent.Parent.Docks)
+local Funnels = require(script.Parent.Parent.Funnels)
 local PlayerData = require(script.Parent.Parent.PlayerData)
 local RandomItemPolicy = require(script.Parent.Parent.RandomItemPolicy)
 
@@ -52,7 +53,9 @@ function CrateOpening.start()
 		if type(id) ~= "string" or not isFree(player) or not RandomItemPolicy.allows(player) then
 			return false
 		end
-		return PlayerData.buyCrate(player, id)
+		local worked = PlayerData.buyCrate(player, id)
+		Funnels.shopping(player, worked)
+		return worked
 	end
 end
 

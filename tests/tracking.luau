@@ -1,0 +1,158 @@
+--!strict
+-- The tracking plan stays inside Roblox's limits, matches the design doc's "Tracking" section, and every name the code
+-- sends is in it. Roblox drops events it doesn't expect without telling anyone, so a wrong name has to fail here.
+local fs = require("@lune/fs")
+
+local TrackingPlan = require("../src/shared/TrackingPlan")
+
+local wrong: { string } = {}
+local function check(isFine: boolean, problem: string)
+	if not isFine then
+		table.insert(wrong, problem)
+	end
+end
+
+-- Roblox's limits for one experience.
+local funnels = 0
+local onceOnly: { string } = {}
+for name, funnel in TrackingPlan.funnels do
+	funnels += 1
+	check(TrackingPlan.isSafeName(name), `The funnel name "{name}" can't go to Roblox`)
+	check(#funnel.steps >= 2 and #funnel.steps <= 100, `The funnel {name} has {#funnel.steps} steps`)
+	local seen: { [string]: boolean } = {}
+	for _, step in funnel.steps do
+		check(not seen[step], `{name} has the step "{step}" twice`)
+		check(TrackingPlan.isSafeName(step), `The step "{step}" can't go to Roblox`)
+		seen[step] = true
+	end
+	if not funnel.recurring then
+		table.insert(onceOnly, name)
+	end
+end
+check(funnels <= 10, `Roblox allows 10 funnels, and the plan has {funnels}`)
+-- Roblox has one funnel that counts each player once, and the rest need a session.
+check(#onceOnly == 1 and onceOnly[1] == TrackingPlan.ONBOARDING, "Only the onboarding funnel may count players once")
+local events = 0
+for name in TrackingPlan.events do
+	events += 1
+	check(TrackingPlan.isSafeName(name), `The event name "{name}" can't go to Roblox`)
+end
+check(events <= 100, `Roblox allows 100 custom events, and the plan has {events}`)
+check(#TrackingPlan.currencies <= 5, "Roblox allows 5 currencies")
+check(#TrackingPlan.transactionTypes <= 20, "Roblox allows 20 kinds of transaction")
+for _, screen in TrackingPlan.screens do
+	check(TrackingPlan.isSafeName(screen), `The screen "{screen}" can't go to Roblox`)
+end
+
+check(TrackingPlan.stepOf("Match", "Launched") == 2, "Launched is the second step of a match")
+check(TrackingPlan.stepOf("Match", "Paid") == nil, "A step from another funnel has no number")
+check(TrackingPlan.stepOf("Nothing", "Joined") == nil, "A funnel that doesn't exist has no steps")
+check(not TrackingPlan.isSafeName("a,b") and not TrackingPlan.isSafeName("__x"), "Roblox refuses commas and __")
+
+-- The level groups the design doc names: 1-4, 5-9, 10-14, 15-24, 25+.
+for level, band in
+	{
+		[1] = "Level 1-4",
+		[4] = "Level 1-4",
+		[5] = "Level 5-9",
+		[14] = "Level 10-14",
+		[15] = "Level 15-24",
+		[25] = "Level 25+",
+		[80] = "Level 25+",
+	}
+do
+	check(TrackingPlan.levelBand(level) == band, `Level {level} should be in {band}`)
+end
+
+-- The design doc's funnel table. Its funnels and their steps, in order, are the plan's.
+local doc = string.gsub(fs.readFile("docs/DESIGN.md"), "\r", "")
+local section = string.match(doc, "\n## Tracking\n(.-)\n## ") or ""
+check(section ~= "", "The design doc has no Tracking section")
+local inDoc = 0
+for name, counts, steps in string.gmatch(section, "\n| (%w+) | ([^|]-) | ([^|\n]-) |") do
+	if
+		name == "Funnel"
+		or name == "Currency"
+		or TrackingPlan.currencies[1] == name
+		or table.find(TrackingPlan.currencies, name)
+	then
+		continue
+	end
+	inDoc += 1
+	local funnel = TrackingPlan.funnels[name]
+	check(funnel ~= nil, `The design doc tracks the funnel {name}, which the plan lacks`)
+	if funnel then
+		check(table.concat(funnel.steps, ", ") == steps, `The steps of {name} differ from the design doc`)
+		check((string.find(counts, "^once") ~= nil) == not funnel.recurring, `{name} counts differently in the doc`)
+	end
+end
+check(inDoc == funnels, `The design doc lists {inDoc} funnels, and the plan has {funnels}`)
+
+-- Every name in the code is in the plan.
+local function sources(folder: string, found: { string })
+	for _, name in fs.readDir(folder) do
+		local path = `{folder}/{name}`
+		if fs.isDir(path) then
+			sources(path, found)
+		elseif string.match(name, "%.luau$") then
+			table.insert(found, path)
+		end
+	end
+end
+local files: { string } = {}
+sources("src", files)
+local stepsSent, eventsSent, screensSent = 0, 0, 0
+for _, path in files do
+	local code = fs.readFile(path)
+	for funnel, step in string.gmatch(code, 'Tracking%.step%(%s*[%w_]+,%s*([^,]+),%s*"([^"]+)"') do
+		local name = if funnel == "TrackingPlan.ONBOARDING" or funnel == "ONBOARDING"
+			then "Onboarding"
+			else string.match(funnel, '^"(.*)"$')
+		check(name ~= nil and TrackingPlan.stepOf(name, step) ~= nil, `{path} sends "{step}" for {funnel}`)
+		stepsSent += 1
+	end
+	for step in string.gmatch(code, 'onboarding%(player, "([^"]+)"%)') do
+		check(TrackingPlan.stepOf("Onboarding", step) ~= nil, `{path} sends the onboarding step "{step}"`)
+		stepsSent += 1
+	end
+	for _, step in string.gmatch(code, '\n%s+(%w+) = "([^"]+)",') do
+		if path == "src/server/Funnels.luau" then
+			check(
+				TrackingPlan.stepOf("Onboarding", step) ~= nil,
+				`The first fight maps to "{step}", which isn't a step`
+			)
+		end
+	end
+	for event in string.gmatch(code, 'Tracking%.event%(%s*[%w_]+,%s*"([^"]+)"') do
+		check(TrackingPlan.events[event] ~= nil, `{path} sends the event "{event}"`)
+		eventsSent += 1
+	end
+	for screen in string.gmatch(code, 'Track%.screen%("([^"]+)"%)') do
+		check(table.find(TrackingPlan.screens, screen) ~= nil, `{path} reports the screen "{screen}"`)
+		screensSent += 1
+	end
+	-- Every hangar window reports its own name when it opens.
+	for screen in string.gmatch(code, 'HangarMenu%.create%("([^"]+)"') do
+		check(table.find(TrackingPlan.screens, screen) ~= nil, `The window "{screen}" in {path} isn't a tracked screen`)
+	end
+end
+check(
+	stepsSent >= 20 and eventsSent >= 10 and screensSent >= 2,
+	"The scan found too few calls, so it is reading the code wrong"
+)
+
+-- Every step of every funnel is sent somewhere.
+local everything = ""
+for _, path in files do
+	everything ..= fs.readFile(path)
+end
+for name, funnel in TrackingPlan.funnels do
+	for _, step in funnel.steps do
+		check(string.find(everything, `"{step}"`, 1, true) ~= nil, `Nothing sends the step "{step}" of {name}`)
+	end
+end
+for event in TrackingPlan.events do
+	check(string.find(everything, `"{event}"`, 1, true) ~= nil, `Nothing sends the event {event}`)
+end
+
+assert(#wrong == 0, table.concat(wrong, "\n"))

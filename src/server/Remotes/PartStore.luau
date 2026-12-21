@@ -3,6 +3,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Docks = require(script.Parent.Parent.Docks)
+local Funnels = require(script.Parent.Parent.Funnels)
 local PlayerData = require(script.Parent.Parent.PlayerData)
 
 local PartStore = {}
@@ -28,6 +29,7 @@ function PartStore.start()
 		if Docks.isOutOfMatch(player) then
 			if action == "buy" then
 				worked = PlayerData.buyPart(player, id)
+				Funnels.shopping(player, worked)
 			elseif action == "sell" then
 				worked = PlayerData.sellPart(player, id)
 			end

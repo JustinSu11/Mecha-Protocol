@@ -18,7 +18,9 @@ local Purchases = require(ReplicatedStorage.Shared.Purchases)
 local SaveRecord = require(ReplicatedStorage.Shared.SaveRecord)
 local Season = require(ReplicatedStorage.Shared.Season)
 local WeeklyRewards = require(ReplicatedStorage.Shared.WeeklyRewards)
+local TrackingPlan = require(ReplicatedStorage.Shared.TrackingPlan)
 local CrateDrops = require(script.Parent.CrateDrops)
+local Tracking = require(script.Parent.Tracking)
 
 local PlayerData = {}
 
@@ -34,6 +36,81 @@ local playerStore: DataStore? = nil
 local writable: { [Player]: boolean } = {}
 -- JobId is empty in Studio.
 local server = if game.JobId ~= "" then game.JobId else "studio"
+-- Players who had never played when they joined. Only they go through the onboarding funnel.
+local newcomers: { [Player]: boolean } = {}
+-- The level this server's players are in, such as Solo. Every tracked event carries it.
+local place = "Unknown"
+
+-- What a player holds of each tracked currency, and how far they are.
+type Totals = {
+	currencies: { [string]: number },
+	level: number,
+	season: number,
+	seasonXp: number,
+}
+
+local function totals(save: SaveRecord.Save): Totals
+	local crates, parts = 0, 0
+	for _, count in save.crates do
+		crates += count
+	end
+	for _, count in save.owned do
+		parts += count
+	end
+	return {
+		currencies = { Scrap = save.scrap, Crates = crates, Parts = parts },
+		level = save.level,
+		season = Season.level(save.season),
+		seasonXp = save.season.xp,
+	}
+end
+
+-- Reports what changed since `before`: each currency that went up or down, new account levels and season levels.
+local function report(player: Player, save: SaveRecord.Save, before: Totals, transaction: string, item: string)
+	local after = totals(save)
+	for _, currency in TrackingPlan.currencies do
+		local was, now = before.currencies[currency] or 0, after.currencies[currency] or 0
+		if now > was then
+			Tracking.economy(player, "Source", currency, now - was, now, transaction, item)
+		elseif now < was then
+			Tracking.economy(player, "Sink", currency, was - now, now, transaction, item)
+		end
+	end
+	if after.level > before.level then
+		Tracking.setFields(player, TrackingPlan.levelBand(after.level), place)
+		for level = before.level + 1, after.level do
+			Tracking.level(player, "Account", level)
+		end
+		if newcomers[player] and after.level >= 2 then
+			Tracking.step(player, TrackingPlan.ONBOARDING, "Reached level 2")
+		end
+	end
+	local session = `Season {save.season.number}`
+	if save.season.number > 0 and after.seasonXp > before.seasonXp then
+		Tracking.step(player, "Season", "Earned season XP", session)
+	end
+	if after.season > before.season then
+		if after.season >= 5 then
+			Tracking.step(player, "Season", "Season level 5", session)
+		end
+		if after.season >= 20 then
+			Tracking.step(player, "Season", "Season level 20", session)
+		end
+		if after.season >= Season.LEVELS then
+			Tracking.step(player, "Season", "Last season level", session)
+		end
+	end
+end
+
+-- Whether the player had never played before this visit.
+function PlayerData.isNewcomer(player: Player): boolean
+	return newcomers[player] == true
+end
+
+-- Names the level this server runs, such as Solo, for the tracked events.
+function PlayerData.setPlace(name: string)
+	place = name
+end
 
 local function keyOf(player: Player): string
 	return `player_{player.UserId}`
@@ -134,10 +211,12 @@ function PlayerData.finishFight(player: Player): { string }
 	if not save then
 		return {}
 	end
+	local before = totals(save)
 	local given = CrateDrops.finishFight(save.drops, random:NextNumber(), os.time())
 	for _, id in given do
 		save.crates[id] = (save.crates[id] or 0) + 1
 	end
+	report(player, save, before, "Gameplay", "Match drop")
 	publish(player, save)
 	return given
 end
@@ -148,6 +227,7 @@ function PlayerData.countDeath(player: Player)
 	if save then
 		save.deaths += 1
 		publish(player, save)
+		Tracking.event(player, "Died")
 	end
 end
 
@@ -157,8 +237,10 @@ function PlayerData.recordFeats(player: Player, match: Achievements.Match): { st
 	if not save then
 		return {}
 	end
+	local before = totals(save)
 	Achievements.count(save.feats, match)
 	local new = Achievements.claim(save)
+	report(player, save, before, "Gameplay", "Achievement")
 	publish(player, save)
 	return new
 end
@@ -169,11 +251,13 @@ function PlayerData.recordContracts(player: Player, match: Achievements.Match): 
 	if not save then
 		return {}
 	end
+	local before = totals(save)
 	local ids: { string } = {}
 	for _, item in Contracts.count(save.daily, os.time() // Contracts.DAY, match) do
 		save.crates[item.crate] = (save.crates[item.crate] or 0) + 1
 		table.insert(ids, item.id)
 	end
+	report(player, save, before, "TimedReward", "Contract")
 	publish(player, save)
 	return ids
 end
@@ -184,6 +268,7 @@ function PlayerData.recordMatchRewards(player: Player, match: Achievements.Match
 	if not save then
 		return {}
 	end
+	local before = totals(save)
 	local earned: { number } = {}
 	for _, reward in MatchRewards.count(save.daily, os.time() // Contracts.DAY, match) do
 		save.scrap += reward.scrap or 0
@@ -192,6 +277,7 @@ function PlayerData.recordMatchRewards(player: Player, match: Achievements.Match
 		end
 		table.insert(earned, reward.matches)
 	end
+	report(player, save, before, "TimedReward", "Match reward")
 	publish(player, save)
 	return earned
 end
@@ -205,7 +291,9 @@ function PlayerData.payWeek(player: Player, week: number, reward: WeeklyRewards.
 	end
 	save.paidWeek = week
 	if reward then
+		local before = totals(save)
 		save.crates[reward.crate] = (save.crates[reward.crate] or 0) + reward.count
+		report(player, save, before, "TimedReward", "Weekly")
 		publish(player, save)
 	end
 	return true
@@ -219,7 +307,9 @@ function PlayerData.finishFirstFight(player: Player, won: boolean)
 	end
 	save.firstFightDone = true
 	if won then
+		local before = totals(save)
 		save.crates.Rustbox = (save.crates.Rustbox or 0) + 1
+		report(player, save, before, "Onboarding", "First fight")
 		publish(player, save)
 	end
 end
@@ -249,10 +339,13 @@ function PlayerData.fuse(player: Player, target: string, used: { [string]: numbe
 	if problem then
 		return problem
 	end
+	local before = totals(save)
 	for id, count in used do
 		save.owned[id] -= count
 	end
 	save.owned[target] = (save.owned[target] or 0) + 1
+	report(player, save, before, "Fusing", "Fuse")
+	Tracking.event(player, "PartsFused", 1, Parts.list[target] and `Grade {Parts.list[target].grade}` or nil)
 	return nil
 end
 
@@ -272,8 +365,10 @@ function PlayerData.buyPart(player: Player, id: string): boolean
 	if not save or not price or save.scrap < price then
 		return false
 	end
+	local before = totals(save)
 	save.scrap -= price
 	save.owned[id] = (save.owned[id] or 0) + 1
+	report(player, save, before, "Shop", "Part store")
 	publish(player, save)
 	return true
 end
@@ -293,9 +388,11 @@ function PlayerData.buyOffer(player: Player, offer: BlackMarket.Offer, day: numb
 	if save.market.day ~= day then
 		save.market = { day = day, bought = {} }
 	end
+	local before = totals(save)
 	save.market.bought[offer.id] = 1
 	save.scrap -= offer.price
 	save.owned[offer.id] = (save.owned[offer.id] or 0) + 1
+	report(player, save, before, "Shop", "Black Market")
 	publish(player, save)
 	return true
 end
@@ -307,8 +404,10 @@ function PlayerData.sellPart(player: Player, id: string): boolean
 	if not save or not price or Fusing.spare(id, save.owned, save.builds) < 1 then
 		return false
 	end
+	local before = totals(save)
 	save.scrap += price
 	save.owned[id] -= 1
+	report(player, save, before, "Shop", "Sold part")
 	publish(player, save)
 	return true
 end
@@ -322,8 +421,10 @@ function PlayerData.buyCrate(player: Player, id: string): boolean
 	if not save or not price or save.scrap < price then
 		return false
 	end
+	local before = totals(save)
 	save.scrap -= price
 	save.crates[id] = (save.crates[id] or 0) + 1
+	report(player, save, before, "Shop", "Scrap crate")
 	publish(player, save)
 	return true
 end
@@ -337,6 +438,7 @@ function PlayerData.openCrates(player: Player, id: string, choice: string, many:
 	if not save or not crate or count < 1 or not table.find(Crates.CHOICES, choice) then
 		return nil
 	end
+	local before = totals(save)
 	local amount = if many then math.min(count, Crates.MOST_AT_ONCE) else 1
 	local parts: { string } = {}
 	for _ = 1, amount do
@@ -352,6 +454,8 @@ function PlayerData.openCrates(player: Player, id: string, choice: string, many:
 	for _, part in parts do
 		save.owned[part] = (save.owned[part] or 0) + 1
 	end
+	report(player, save, before, "Gameplay", id)
+	Tracking.event(player, "CratesOpened", amount, id)
 	publish(player, save)
 	return parts
 end
@@ -392,7 +496,9 @@ end
 -- Gives the player what they or a friend bought with Robux, once for each purchase. Call `store` after it.
 function PlayerData.addPurchase(player: Player, purchase: string, product: Products.Product, isRestricted: boolean)
 	local save = saves[player]
-	if save and Purchases.add(save, purchase, product, os.time() // BlackMarket.DAY, isRestricted) then
+	local held = if save then totals(save) else nil
+	if save and held and Purchases.add(save, purchase, product, os.time() // BlackMarket.DAY, isRestricted) then
+		report(player, save, held, "IAP", product.kind)
 		publish(player, save)
 		-- The shop looks again at what the player has when this changes.
 		local before = player:GetAttribute("Purchases")
@@ -412,10 +518,14 @@ end
 function PlayerData.earn(player: Player, scrap: number, xp: number)
 	local save = saves[player]
 	if save then
+		local before = totals(save)
 		save.scrap += scrap
 		save.xp += xp
+		report(player, save, before, "Gameplay", "Match pay")
+		before = totals(save)
 		Levels.claim(save)
 		Season.earn(save, xp, os.time() // BlackMarket.DAY)
+		report(player, save, before, "Gameplay", "Level reward")
 		publish(player, save)
 	end
 end
@@ -448,6 +558,12 @@ function PlayerData.start()
 		Levels.claim(save)
 		Achievements.claim(save)
 		saves[player] = save
+		newcomers[player] = save.xp == 0 and not save.firstFightDone
+		Tracking.setFields(player, TrackingPlan.levelBand(save.level), place)
+		if newcomers[player] then
+			Tracking.step(player, TrackingPlan.ONBOARDING, "Joined")
+		end
+		Tracking.step(player, "Daily", "Played today", `Day {os.time() // Contracts.DAY}`)
 		publish(player, save)
 		if not player.Parent then
 			-- They left while it was loading, so hand it back right away.
@@ -464,6 +580,7 @@ function PlayerData.start()
 		write(store, player, true)
 		saves[player] = nil
 		writable[player] = nil
+		newcomers[player] = nil
 	end)
 
 	task.spawn(function()

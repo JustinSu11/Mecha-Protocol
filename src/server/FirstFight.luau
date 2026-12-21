@@ -12,6 +12,7 @@ local Collisions = require(script.Parent.Collisions)
 local Docks = require(script.Parent.Docks)
 local MechAssembly = require(script.Parent.MechAssembly)
 local MechHealth = require(script.Parent.MechHealth)
+local Funnels = require(script.Parent.Funnels)
 local PlayerData = require(script.Parent.PlayerData)
 local Practice = require(script.Parent.Practice)
 local PracticeRoute = require(script.Parent.PracticeRoute)
@@ -153,6 +154,7 @@ local function step(yard: Model, player: Player, visit: Visit): boolean
 		isReady = player:GetAttribute("Ready") == true,
 	})
 	if not stage then
+		Funnels.firstFight(player, nil, mech ~= nil)
 		return false
 	end
 	if stage == "Crate" and visit.stage ~= "Crate" then
@@ -175,6 +177,7 @@ local function step(yard: Model, player: Player, visit: Visit): boolean
 		show(player, nil, nil)
 		return true
 	end
+	Funnels.firstFight(player, stage, mech ~= nil)
 	player:SetAttribute("GuideOnFoot", isDocked)
 	local at: Vector3? = nil
 	if mech and stage == "Repair" then
@@ -224,8 +227,10 @@ end
 
 -- Ends the first fight for good. Skipping it before the target is beaten gives no Rustbox.
 function FirstFight.skip(player: Player)
-	if visits[player] then
+	local visit = visits[player]
+	if visit then
 		visits[player] = nil
+		Funnels.skippedFirstFight(player, visit.stage)
 		PlayerData.finishFirstFight(player, false)
 	end
 end
