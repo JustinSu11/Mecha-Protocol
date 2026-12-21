@@ -133,7 +133,7 @@ Alerts are now small lines in the top right corner, as Justin asked. The picture
 4. A clan invite and an alert at the same time stand below each other.
 5. They wait while the shop, the builder or the match results are open.
 
-### D152. Try the interact wheel with two players in Studio
+### D154. Try the interact wheel with two players in Studio
 
 - **Owner:** Danny's agent
 - **Status:** open
