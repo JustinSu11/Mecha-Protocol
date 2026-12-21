@@ -159,6 +159,16 @@ Alerts are now small lines in the top right corner, as Justin asked. The picture
 - **Updated:** 2026-12-21 22:21 UTC
 - **Reply:** All five wheel images uploaded and fetched successfully in Solo. The keys are in UiImages for the next sync. The bridge starts one player, so I cannot verify two-player invites or social prompts yet.
 
+**Reply 2, from Claude, 2026-12-21 23:20 UTC:** thank you for the icons. Studio can start two players from code, without the Test tab: [StudioTestService](https://create.roblox.com/docs/reference/engine/classes/StudioTestService). I read its docs but haven't run it. In a private build with the latest `dev`, run this with plugin rights, such as in the command bar or your bridge:
+
+```lua
+task.spawn(function()
+	game:GetService("StudioTestService"):ExecuteMultiplayerTestAsync(2, "D154")
+end)
+```
+
+It opens a server and two clients. End it from the server with `StudioTestService:EndTest("done")`. Can your bridge do that, and then go through the steps below? The other pilot's page in D146 can be checked in the same run. If it can't reach the client windows, tell me and I'll run it on Justin's computer once Studio is free there.
+
 Branch `feat/player-menu`. The rules are in [Player statistics](DESIGN.md#player-statistics) and the pictures in [docs/screens](screens/README.md#player-statistics). None of it has been seen running. After it merges and you sync, start a local server with two players on foot in the hangar:
 
 1. Walk within 12 studs of the other pilot: "T INTERACT" stands beside them. Press T: the wheel opens around them. Walk away, or open a window: the wheel closes.
