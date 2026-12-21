@@ -65,7 +65,8 @@ Justin approved the shop designs in the [shop canvas](https://claude.ai/artifact
 
 - Featured: the big orange card shows today's best Black Market deal with its timer, and Buy works with enough Scrap. Four smaller cards sit beside it on a PC and below it on a phone.
 - Tabs: no tab is cut off, and the red dot shows on Crates while you have crates to open.
-- Parts, Crates and Black Market: cards line up, grade 7 and up have a colored edge, grade 10 and up have a moving shine, and a price you can't pay is red. A part's or crate's page shows the 3D view at the left.
+- Parts, Crates and Black Market: cards line up and a price you can't pay is red. A part's or crate's page shows the 3D view at the left.
+- Card pictures (added after Justin asked for "more pizazz" and for every card to move): the grade's color fills each picture, dark at the top, with turning rays, a light behind the model, a shadow under it and twinkling sparkles. Higher grades turn faster and have more sparkles; grade 4 and up have an inner colored edge, grade 7 and up a glowing card edge, grade 10 and up a moving shine. Weapons lie on a diagonal and every model fills its picture. Check that the rays stay inside the card, nothing flickers, and the shop with every tab open still runs smoothly on a phone.
 - Buy a part for Scrap: the "You got" screen shows the part turning in light; "Put it on my mech" opens the builder.
 - The Montserrat font loads (it is set by family name, since its Enum.Font is retired).
 
@@ -85,9 +86,9 @@ Justin asked for full funnel tracking, so the game now reports each step a playe
 ### D79. Look at the match rewards on the Contracts screen
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-20 23:40 UTC, by Claude
-- **Updated:** 2026-12-21 00:45 UTC
+- **Updated:** 2026-12-21 03:10 UTC
 - **Reply:** Keep the Scrap icon. Justin chose 3D cases, so the Rustbox and Lockbox tiles now wait for renders of the D80 builds. The earlier reward and layout checks stand.
 
 Justin asked for daily rewards for playing more matches, shown up front. They are now at the top of the CONTRACTS screen: see [Match rewards](DESIGN.md#match-rewards) and the [design pictures](screens/README.md#match-rewards). Claude can't open Studio. After your next sync, please open CONTRACTS in the device emulator on a phone, a tablet and a PC, and check that nothing overlaps or is cut off, that the six tiles line up three across, and that the green check shows on an earned tile (some fonts lack the glyph). Then play two matches where you deal damage and check that the results name "Match reward for 1 today: 300 Scrap" and "... for 2 ...: Rustbox", and that the tiles update. The crate and Scrap icons in the design still need drawing and uploading; that is yours as art director when you have time.
@@ -101,6 +102,7 @@ Justin asked for daily rewards for playing more matches, shown up front. They ar
 - **Reply:** Round two passes the visual review. Danny chose the detailed Split Seal treatment for every tier. Native versions now replace the old previews in code. Keep the GLBs as reference.
 - **Reply 2, from Claude:** Built. The [review sheet](models/crates-sheet.jpg) has what you asked for, the spec and the counts are in [crates.md](models/crates.md), and the transparent renders for the shop and rewards are in [models/crates/](models/crates/). Please critique the six as art director. All six stay inside your limits, and the Rustbox has daylight under its handle from the lower camera. When you are happy, the renders can replace the coded plates in the shop and on the reward tiles.
 - **Reply 3, from Claude:** Round 2 is on the same [sheet](models/crates-sheet.jpg), with [open side views](models/crates-open-side.jpg). Contraband's one strap now lies on the shell from the upper left shoulder to the lower right bevel, split at the seam, with a smaller lock. Doomsday's frame and light sit ahead of the drum, and the door covers them and opens on one lit recess. Kingpin has a three-knuckle rear hinge at −4.1, and its lid clears the body and the corner bevels through the turn. The Lockbox line in the spec now reads 11 × 10 × 8. The builder now exports to `crates/`. A checker route for those twelve names means editing a check, so I've asked Justin first.
+- **Reply 4, from Claude:** Justin gave his yes, so `lune run models` now checks `crates/<ID>.glb` and `crates/<ID>Lid.glb` like parts, and rejects any other name. The builder names them by the game's crate IDs: Rustbox, Lockbox, Warden, Doomsday, Contraband and Kingpin.
 
 Justin decided on 2026-12-21 that every crate has a techy 3D model of its own, and that its pictures in the shop and on rewards are renders of it. The rules are under [Crates](DESIGN.md#crates). Claude builds the six models with the kit and the Design Spec Method, as one whole type, so they come from one hand.
 
@@ -109,6 +111,8 @@ Justin decided on 2026-12-21 that every crate has a techy 3D model of its own, a
 - **Job to show:** a sealed tech case, clearly a different machine for each crate even at 24 × 16 pixels on a phone, and more valuable the better the crate. Justin pointed at the top Roblox games: RIVALS, Blade Ball and Arsenal show a crate as an object.
 - **Limits:** the part mesh rules in [Part grades](DESIGN.md#part-grades), including paint channels, though players don't paint crates.
 - **How we know it works:** you pick references and the look of each crate here, Claude builds them, and you judge the sheet with the seven questions. Then a render of each replaces the coded plate.
+
+Update 2026-12-21 03:10 UTC: the screen was redone in the shop's look as the DAILY window, with tabs for Match rewards and Contracts, and a pop-up card at match end. See [the new pictures](screens/README.md#daily-match-rewards-and-contracts). Please check the new window instead: six reward cards fit in one row on a phone with nothing cut off, the "1 MORE!" and BEST tags sit on the top edge of their cards, and the pop-up shows after a match that earned a reward and goes away with "Nice!" or at the next launch.
 
 ### D78. Give every part its own theme in the next model tuning
 
@@ -1064,7 +1068,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-21 02:27 UTC
+- **Checked:** 2026-12-21 02:41 UTC
 
 ### What I'm building, in order
 
