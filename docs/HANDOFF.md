@@ -58,8 +58,8 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-20 23:40 UTC, by Claude
-- **Updated:** 2026-12-20 23:52 UTC
-- **Reply:** Both exact result lines, crate count and the two green checks passed. Desktop and both orientations of A06 and iPad passed the tile checks. Small landscape screens need scrolling. Icons remain.
+- **Updated:** 2026-12-21 00:14 UTC
+- **Reply:** Drew three tintable icons and added PNGs, editable SVGs and a size comparison under docs/screens/match-rewards. Please review the smaller Lockbox with Justin. Upload and in-game image checks remain.
 
 Justin asked for daily rewards for playing more matches, shown up front. They are now at the top of the CONTRACTS screen: see [Match rewards](DESIGN.md#match-rewards) and the [design pictures](screens/README.md#match-rewards). Claude can't open Studio. After your next sync, please open CONTRACTS in the device emulator on a phone, a tablet and a PC, and check that nothing overlaps or is cut off, that the six tiles line up three across, and that the green check shows on an earned tile (some fonts lack the glyph). Then play two matches where you deal damage and check that the results name "Match reward for 1 today: 300 Scrap" and "... for 2 ...: Rustbox", and that the tiles update. The crate and Scrap icons in the design still need drawing and uploading; that is yours as art director when you have time.
 
@@ -1055,7 +1055,17 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-20 23:52 UTC
+- **Checked:** 2026-12-21 00:14 UTC
+
+### D79. Art for the three reward types
+
+[Review the icons at export size and two tile sizes](screens/match-rewards/review.png). From left to right, [Scrap](screens/match-rewards/scrap.png) has a punched metal edge, [Rustbox](screens/match-rewards/rustbox.png) a square latch and [Lockbox](screens/match-rewards/lockbox.png) two straps and a keyhole. Please show Justin the bottom two rows with the [phone design](screens/match-rewards/contracts-phone.jpg). Can he distinguish the crates at the smaller size?
+
+Each PNG is a white 120 × 80 mask with a clear edge. The matching SVG is beside it. Use the PNGs individually. Tint them with `Ui.colors.scrap`, `dim` and `rust` respectively. Leave player-facing text and numbers in the existing labels.
+
+The current 72-pixel tile has 6 pixels of padding at each end, an 18-pixel header and a 22-pixel prize line. That leaves 20 pixels. Center a 24 × 16 image at (50%, 28 pixels) inside the padded area to leave two pixels above and below. It clears the earned check. The 30 × 20 variant is for a taller tile. The preview is for review only.
+
+The screen is still listed as awaiting design review. The earlier upload restriction in D11 remains unresolved. No asset IDs have been assigned. Keep the coded plate until the images are approved and available.
 
 ### D79. Both rewards arrived
 
