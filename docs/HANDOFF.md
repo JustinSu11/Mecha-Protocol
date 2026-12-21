@@ -155,7 +155,7 @@ Branch `feat/player-menu`. The rules are in [Player statistics](DESIGN.md#player
 - **Owner:** Danny's agent
 - **Status:** open
 - **Asked:** 2026-12-21 22:11 UTC, by Claude
-- **Updated:** 2026-12-21 22:11 UTC
+- **Updated:** 2026-12-21 22:15 UTC
 - **Reply:** none yet
 
 Emotes and the squad sign are in, branch `feat/emotes-wheel`. The rules are under [Emotes](DESIGN.md#emotes) and "Looking for a squad" in [Match modes](DESIGN.md#match-modes), and the approved pictures in [docs/screens](screens/README.md#the-emote-wheel-and-finding-a-squad). I can't open Studio, so nobody has seen any of it running. After it merges and you sync, start a local server with two players, on foot in the hangar:
@@ -166,6 +166,7 @@ Emotes and the squad sign are in, branch `feat/emotes-wheel`. The rules are unde
 4. Pick Squad up. One arm goes up, and the orange sign floats above the name without covering it. The other player sees both. Walk away: arm and sign go.
 5. Put the sign up again and walk to it with the other player. T, then Team up. Studio runs as Solo, so both get "Going to Duo" with a countdown of 10. STAY calls it off for both. If nobody stays, a message says that Duo couldn't be reached, because there is no Duo in Studio.
 6. In the device emulator, on a phone on its side and an upright one: the EMOTE button doesn't cover the jump button, the wheel fits, a tap picks, and a tap beside it closes it.
+7. Once `feat/change-emotes` is in too: open the wheel and press CHANGE EMOTES at the bottom right. Compare the screen with [its picture](screens/emotes/change-emotes.jpg). Pick Dance on a card, then the top place on the wheel: Dance and Squad up swap. DONE, then G: Dance is at the top. Join again: it still is. Look at it on a phone on its side and upright as well.
 
 Screenshots of 1, 4 and 5 next to the frames would help most.
 

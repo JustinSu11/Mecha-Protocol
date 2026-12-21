@@ -30,4 +30,66 @@ Emotes.list = {
 	{ id = "Shuffle", label = "Shuffle", animation = "rbxassetid://507777268", loops = true },
 } :: { Emote }
 
+-- The player attribute with the order of their wheel, as ids with a comma between them.
+Emotes.ORDER = "EmoteOrder"
+
+-- The emotes in the player's own order, clockwise from the top. An id that no longer exists is left out, and an emote
+-- the order doesn't name comes last.
+function Emotes.sorted(ids: { string }): { Emote }
+	local sorted: { Emote } = {}
+	local function add(emote: Emote)
+		if not table.find(sorted, emote) then
+			table.insert(sorted, emote)
+		end
+	end
+	for _, id in ids do
+		for _, emote in Emotes.list do
+			if emote.id == id then
+				add(emote)
+			end
+		end
+	end
+	for _, emote in Emotes.list do
+		add(emote)
+	end
+	return sorted
+end
+
+-- The ids with this emote moved to a place on the wheel. The one that was there takes the place it left.
+function Emotes.moved(ids: { string }, id: string, place: number): { string }
+	local moved: { string } = {}
+	for index, emote in Emotes.sorted(ids) do
+		moved[index] = emote.id
+	end
+	local from = table.find(moved, id)
+	if from and moved[place] then
+		moved[from], moved[place] = moved[place], id
+	end
+	return moved
+end
+
+-- Reads an order a client sent. Nothing unless it names every emote once.
+function Emotes.readOrder(raw: unknown): { string }?
+	if type(raw) ~= "table" then
+		return nil
+	end
+	local sent = raw :: { [unknown]: unknown }
+	local ids: { string } = {}
+	for place = 1, #Emotes.list do
+		local id = sent[place]
+		if type(id) ~= "string" or table.find(ids, id) then
+			return nil
+		end
+		local isKnown = false
+		for _, emote in Emotes.list do
+			isKnown = isKnown or emote.id == id
+		end
+		if not isKnown then
+			return nil
+		end
+		ids[place] = id
+	end
+	return ids
+end
+
 return Emotes
