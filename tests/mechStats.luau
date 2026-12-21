@@ -243,4 +243,19 @@ end
 local shaky = tower(false)
 assert(shaky.balance < 1 and shaky.balance >= 0.6 and shaky.hold == shaky.balance, `Its balance is {shaky.balance}`)
 assert(tower(true).balance > shaky.balance and starter.balance == 1 and stuck.balance == 1)
+-- Hover pads hold the whole mech 8 studs up wherever they sit. Legs, or legs mixed with pads, stand on the ground.
+local padsOnTop = MechStats.of({
+	{ id = "JunkCpu" },
+	{ id = "JunkBeam", parent = 1, snap = 2 },
+	{ id = "JunkFrame", parent = 1, snap = 1 },
+	{ id = "JunkHoverPad", parent = 3, snap = 1 },
+	{ id = "JunkCannon", parent = 1, snap = 4 },
+})
+assert(padsOnTop.hoverGap == 8, `Pads on top hold the mech {padsOnTop.hoverGap} studs up`)
+assert(starter.hoverGap == 0, "Legs stand on the ground")
+local mixed = with(function(build)
+	build[4] = { id = "JunkHoverPad", parent = build[4].parent, snap = build[4].snap }
+end)
+assert(mixed.hoverGap == 0, "Legs mixed with pads still stand on the ground")
+
 print("ok: drift, anchor, thrusters, spinning, speed, weight, turning, lost movement parts and the load test mech")

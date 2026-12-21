@@ -68,7 +68,7 @@ end
 
 -- Whether a mech has ground under its feet. Its legs use this to know when to step and when it lands.
 function MechDrive.grounded(mech: Model, root: BasePart): boolean
-	return groundBelow(mech, root, number(mech, "Height") + CLEARANCE) ~= nil
+	return groundBelow(mech, root, number(mech, "Height") + CLEARANCE + number(mech, "HoverGap")) ~= nil
 end
 
 -- Whether a mech skates now. Its pilot switches with a key, and it walks again when it loses its skating legs.
@@ -191,7 +191,7 @@ function MechDrive.step(
 		return
 	end
 
-	local height = number(mech, "Height") + CLEARANCE
+	local height = number(mech, "Height") + CLEARANCE + number(mech, "HoverGap")
 	local ground = groundBelow(mech, root, height)
 
 	local skating = MechDrive.isSkating(mech)
