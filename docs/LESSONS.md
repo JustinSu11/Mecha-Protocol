@@ -254,6 +254,15 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** by eye: whoever adds a season reads its name and its rewards in `src/shared/Season.luau`
 - **Repeats:** 0
 
+### L28. A crate is a thing you want, not a symbol
+
+- **Meant:** Crates sell better when players see the crate itself. The top Roblox games show a crate as a real object in the shop and when it opens, so each of our crates is a techy 3D model, and every picture of it comes from that model.
+- **Sure:** yes
+- **Do:** Model each crate and render its pictures from the model. Don't draw a flat icon for anything a player buys or opens. Look at how the top Roblox games show the same thing first.
+- **From:** Justin, 2026-12-21
+- **Check:** by eye: the crate pictures in the shop and on rewards match the crate models
+- **Repeats:** 0
+
 ### L27. Rarity adds finish, not a shared theme
 
 - **Meant:** Parts of one grade should look like different machines. A higher grade makes a part more polished and adds effects and detail; it doesn't give every part of that grade one common style.

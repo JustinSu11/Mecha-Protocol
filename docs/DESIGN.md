@@ -1230,6 +1230,13 @@ Each crate holds one main part, rolled from the table, and three structure parts
 
 **Guarantee against bad luck:** at least every 40th crate from fights is a Doomsday Crate. The crate screen shows the counter. The weekly Warden Crate comes on top and doesn't move it.
 
+**Each crate has a 3D model of its own,** and that model is what players see of it: in the shop, on a reward and when it opens. Justin decided this on 2026-12-21, after flat icons for the Rustbox and Lockbox were drawn. The top Roblox games show their crates this way: [RIVALS](https://robloxrivals.fandom.com/wiki/Standard_Weapon_Crate), [Blade Ball](https://bladeball.fandom.com/wiki/Crates) and [Arsenal](https://robloxarsenal.fandom.com/wiki/Cases) all show a crate or case as an object, not a symbol.
+
+- **Techy.** The crates are machines: sealed tech cases with locks, panels and lights, not wooden chests. They follow the part models' rules (no bare primitives, smooth shading, made from the kit in `models/kit/`) and the shop's bright look where they sit in the shop.
+- **One model for each of the six crates:** Rustbox, Lockbox, Warden Crate, Doomsday Crate, Contraband Crate and Kingpin Crate. Each one looks clearly different from the others, also small on a phone, by its shape and not only its color. A better crate looks more valuable.
+- **Pictures of a crate come from its model.** Where the screen needs an image, it is a render of the model, not a separate drawing. Scrap isn't a crate and keeps its icon.
+- Claude's choices, not Justin's: the word "sealed tech case", that a better crate looks more valuable, and that the opening shows the model.
+
 **Choosing a type:** before opening a crate, the player picks weapon, movement, structure or utility, and the main part is of that type. CPUs count as structure, and joints and arms count as utility. Every kind of part within the type is just as likely.
 
 **What free players can expect from crates,** from a simulation of 4,000 players for each row. It leaves out achievements, daily contracts, levels, the Scrap store and crates bought with Scrap:
