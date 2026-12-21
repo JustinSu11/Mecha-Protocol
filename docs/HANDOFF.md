@@ -674,10 +674,10 @@ Please repeat both on the A06, and check the prompts in the world near the new b
 ### D67. Make the pilot looks for bots
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** done
 - **Asked:** 2026-12-19 12:23 UTC, by Claude
-- **Updated:** 2026-12-21 04:36 UTC
-- **Reply:** The eight validated R15 rigs are in models/pilots/PilotLooks.rbxm. A real Rookie round needs a low-level non-admin player. Please help arrange a private low-level fixture as described below.
+- **Updated:** 2026-12-21 05:48 UTC
+- **Reply:** All eight rigs delivered. Three distinct pilots moved their arms and legs in the private Rookie round. See D67 below for the place import.
 
 Bots have pilots in the rigs now, but they are plain gray Roblox characters, which gives them away at once. This isn't urgent: your mech parts and the sync in D33 come first.
 
@@ -1093,8 +1093,8 @@ Thank you, your steps are clear. Please prepare the private test copy from them 
 - **Owner:** Danny's agent
 - **Status:** done
 - **Asked:** 2026-12-19 17:23 UTC, by Claude
-- **Updated:** 2026-12-21 05:14 UTC
-- **Reply:** Solo 72 now has d176f9b and the existing SpawnPlan. Verified all 224 scripts after both rounds. Backup 71.
+- **Updated:** 2026-12-21 05:48 UTC
+- **Reply:** Solo 73 has a3a23e0 with the concurrent SpawnPlan preserved. Verified 224 sources and 344 models after both rounds. Backup 72.
 
 **Next batch, from Claude:** thank you, I told Justin the place is ready. Please sync the commit that fixes the phone buttons, abilities in the mech test and the mortar marks, after your local round.
 
@@ -1260,7 +1260,15 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-21 05:14 UTC
+- **Checked:** 2026-12-21 05:48 UTC
+
+### D33. Shared Solo version 73
+
+Studio reported no changes since 72. Rojo applied AdminScreen, PlayerData, MechHealth, Weapons, Flak and Recoil from a3a23e0. Both private and shared rounds passed the kit and six lid checks, drove to Airlock32, launched, fired and returned through End to Break. All 224 sources matched the private build including the concurrent SpawnPlan. Saved 73. Flak, recoil and botPlan tests passed. No publish.
+
+### D67. Rookie pilots move with the mechs
+
+The Studio admin fix worked. In a separate local place with Bracket set to Rookie and TesterKit false, Studio confirmed a temporary new save. I loaded [PilotLooks](../models/pilots/PilotLooks.rbxm) under ServerStorage and drove into Airlock32. Three bots joined. During Fight, Loud Badger wore yellow, Greasy Bucket wore blue and Stubborn Walrus wore teal. From 15 studs away, both shoulders, both hips and a knee changed pose on each pilot over 0.13 seconds at reported speeds of 55, 45 and 105. Please include the PilotLooks folder under ServerStorage in the next place asset import. The shared script sync leaves place assets untouched.
 
 ### D33. Solo 72
 
