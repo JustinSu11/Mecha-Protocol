@@ -9,9 +9,11 @@
 --   red stay bright, as the only accents.
 -- - White and cyan neon and lights turn to the amber of sodium work lamps.
 -- The numbers are Claude's choice, for Danny's agent to judge (D124). Run it once in Studio:
--- `require(palette)(workspace.SoloYard.HangarRing)`. Version 90 of the shared place is the one before it.
+-- `require(palette)(workspace.SoloYard.HangarRing)`, and on `workspace.SoloYard.Practice`, the test track behind the
+-- dock gates. Version 90 of the shared place is the one before it. Neon at full amber renders lemon yellow, so the
+-- strips use a darker orange.
 
-local AMBER = Color3.fromRGB(255, 156, 72)
+local AMBER = Color3.fromRGB(190, 88, 24)
 local LAMP = Color3.fromRGB(255, 196, 140)
 
 local function accent(h, s)
@@ -51,6 +53,9 @@ return function(root)
 				end
 				parts += 1
 			end
+		elseif (d:IsA("TextLabel") or d:IsA("TextButton")) and cold(d.TextColor3) then
+			-- Sign text on SurfaceGuis: the same sodium amber as the strips, but brighter, since text doesn't glow.
+			d.TextColor3 = LAMP
 		elseif d:IsA("Light") and cold(d.Color) then
 			d.Color = LAMP
 			lights += 1
