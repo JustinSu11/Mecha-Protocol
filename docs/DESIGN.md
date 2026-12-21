@@ -235,7 +235,7 @@ The HUD is one plate at the top. The first line is the heading, with what is hap
 | Scrap | Gold, wherever a price or a balance shows |
 | Parts | The grade's color fills the picture, louder for higher grades |
 | Text | A round heavy font for headings and buttons, and numbers that keep their width as they change |
-| The buttons at the left edge | Each its own color, so a player finds one by its color (Claude's choice of colors) |
+| The buttons at the left edge | Colored squares with a white icon and a short name beside them, each its own color, so a player finds one by its color and shape (Claude's choice of colors). The name sits beside the square, not under it as in the canvas, so the column still fits the smallest phone (Claude's choice) |
 
 - **Every screen is designed first, in Figma or with the Claude design skill, then brought into the game.** Justin asked for this on 2026-12-20. The shop's designs: [shop screens](https://claude.ai/artifact/XhfQya2Svvdgy5QmGPfvo6). The rule is in [AGENTS.md](../AGENTS.md#screens).
 - **Code for the layout, images for the art.** Justin chose this on 2026-12-20. Code builds the layout, the text and the numbers from one shared set of pieces, `src/client/Ui.luau`. The textured plates, frames and icons come out of the design as images. Until an image is uploaded and approved by Roblox, the plain coded plate shows in its place, so nothing waits for an asset.
