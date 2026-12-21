@@ -5,6 +5,7 @@ local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local EdgeColumn = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EdgeColumn"))
 local UiText = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiText"))
+local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 local Track = require(script.Parent:WaitForChild("Track"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
 
@@ -17,6 +18,9 @@ export type Menu = {
 	panel: ScrollingFrame,
 	-- The button in the heading. A screen turns it into "BACK" while it shows a second page.
 	close: TextButton,
+	-- A column at the left for a big 3D view, shown only while `split` is on. The list then takes the rest.
+	side: Frame,
+	split: (on: boolean) -> (),
 	isShown: () -> boolean,
 	show: () -> (),
 	hide: () -> (),
@@ -26,10 +30,24 @@ export type Menu = {
 }
 
 local opened: Frame? = nil
+local hideOpened: (() -> ())? = nil
 
--- The tabs of the shop window, and what opens each one.
-local TABS = { "Parts", "Crates", "Black Market" }
+-- The tabs of the shop window, and what opens each one. The shop opens on the first.
+local TABS = { "Featured", "Parts", "Crates", "Black Market" }
 local openTab: { [string]: () -> () } = {}
+-- Every window's row of tabs, to put the red dots on all of them.
+local tabRows: { { open: string, tabs: { [string]: TextButton } } } = {}
+local news: { [string]: boolean } = {}
+-- How much of a split window the 3D column takes.
+local SIDE_SHARE = 0.42
+
+-- Closes whichever window is open.
+function HangarMenu.close()
+	local hide = hideOpened
+	if hide then
+		hide()
+	end
+end
 
 -- Whether one of the windows is open.
 function HangarMenu.isOpen(): boolean
@@ -61,8 +79,8 @@ function HangarMenu.edgeButton(parent: Instance, text: string): TextButton
 end
 
 -- `slot` is the row of the button in `EdgeColumn`, counted down from the middle. A `wide` window has room for
--- several shop cards side by side on a big screen.
-function HangarMenu.create(name: string, slot: number, wide: boolean?): Menu
+-- several shop cards side by side on a big screen. A `shop` window has the shop's own look, from ShopUi.
+function HangarMenu.create(name: string, slot: number, wide: boolean?, shop: boolean?): Menu
 	local player = Players.LocalPlayer
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
 	local gui = Instance.new("ScreenGui")
@@ -71,17 +89,23 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?): Menu
 	gui.DisplayOrder = 2
 	gui.ResetOnSpawn = false
 	local toggle = HangarMenu.edgeButton(gui, string.upper(name))
-	local window = Ui.window(gui, name)
+	local window = if shop then ShopUi.window(gui, name) else Ui.window(gui, name)
 	local frame = window.frame
 	frame.AnchorPoint = Vector2.new(0.5, 0.5)
 	frame.Position = UDim2.fromScale(0.5, 0.5)
-	frame.Size = UDim2.new(1, -20, 1, -20)
+	frame.Size = if shop then UDim2.new(1, -12, 1, -12) else UDim2.new(1, -20, 1, -20)
 	frame.Visible = false
 	local limit = Instance.new("UISizeConstraint")
-	limit.MaxSize = Vector2.new(if wide then 780 else 400, 560)
+	limit.MaxSize = if shop then Vector2.new(1224, 664) elseif wide then Vector2.new(780, 560) else Vector2.new(400, 560)
 	limit.Parent = frame
-	local panel = Ui.scroll(window.body, 6, 8)
+	local panel = if shop then ShopUi.scroll(window.body, 12, 14) else Ui.scroll(window.body, 6, 8)
 	panel.Size = UDim2.fromScale(1, 1)
+	local side = Instance.new("Frame")
+	side.Name = "Side"
+	side.BackgroundTransparency = 1
+	side.Size = UDim2.new(SIDE_SHARE, 0, 1, 0)
+	side.Visible = false
+	side.Parent = window.body
 	-- Taps between its buttons must not fire the mech's weapons.
 	panel.Active = true
 	gui.Parent = player:WaitForChild("PlayerGui")
@@ -89,7 +113,7 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?): Menu
 	local function hide()
 		frame.Visible = false
 		if opened == frame then
-			opened = nil
+			opened, hideOpened = nil, nil
 		end
 	end
 	return {
@@ -97,13 +121,22 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?): Menu
 		window = window,
 		panel = panel,
 		close = window.close,
+		side = side,
+		split = function(on: boolean)
+			local top = panel.Position.Y.Offset
+			side.Visible = on
+			side.Position = UDim2.fromOffset(0, top)
+			side.Size = UDim2.new(SIDE_SHARE, 0, 1, -top)
+			panel.Position = UDim2.new(if on then SIDE_SHARE else 0, 0, 0, top)
+			panel.Size = UDim2.new(if on then 1 - SIDE_SHARE else 1, 0, 1, -top)
+		end,
 		hide = hide,
 		isShown = function()
 			return frame.Visible
 		end,
 		show = function()
 			if not opened then
-				opened = frame
+				opened, hideOpened = frame, hide
 				frame.Visible = true
 				Ui.pop(frame)
 				Track.screen(name)
@@ -131,28 +164,33 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?): Menu
 	}
 end
 
--- Makes a window one of the shop's tabs: the player's Scrap goes in the heading and a button for every tab below it.
+-- Makes a window one of the shop's tabs: the player's Scrap goes in the heading and a pill for every tab below it.
+-- The window must be made with `shop`.
 function HangarMenu.addTab(menu: Menu, name: string, open: () -> ())
 	local player = Players.LocalPlayer
 	openTab[name] = open
-	menu.window.title.Text = "SHOP"
-	local scrap = Ui.label(menu.window.header, "", 15, Ui.fonts.number)
-	scrap.AnchorPoint = Vector2.new(1, 0)
-	scrap.Position = UDim2.new(1, -100, 0, 0)
-	scrap.Size = UDim2.new(0, 150, 1, 0)
-	scrap.TextColor3 = Ui.colors.scrap
-	scrap.TextWrapped = false
-	scrap.TextXAlignment = Enum.TextXAlignment.Right
+	menu.window.title.Text = "Shop"
+	local scrap = ShopUi.scrapPill(menu.window.header)
+	scrap.AnchorPoint = Vector2.new(1, 0.5)
+	scrap.Position = UDim2.new(1, -66, 0.5, -2)
+	scrap.Size = UDim2.fromOffset(0, 40)
+	-- The close button grows into "BACK" on a second page.
+	menu.close:GetPropertyChangedSignal("Size"):Connect(function()
+		scrap.Position = UDim2.new(1, -22 - menu.close.Size.X.Offset, 0.5, -2)
+	end)
 	local function showScrap()
 		local held = player:GetAttribute("Scrap")
 		scrap.Text = `SCRAP {UiText.number(if typeof(held) == "number" then held else 0)}`
 	end
 	player:GetAttributeChangedSignal("Scrap"):Connect(showScrap)
 	showScrap()
-	menu.panel.Position = UDim2.fromOffset(0, Ui.TABS_HEIGHT)
-	menu.panel.Size = UDim2.new(1, 0, 1, -Ui.TABS_HEIGHT)
-	for other, tab in Ui.tabs(menu.window.body, TABS) do
-		Ui.tint(tab, if other == name then "Hot" else "Plain")
+	menu.panel.Position = UDim2.fromOffset(0, ShopUi.TABS_HEIGHT)
+	menu.panel.Size = UDim2.new(1, 0, 1, -ShopUi.TABS_HEIGHT)
+	local tabs = ShopUi.tabs(menu.window.body, TABS)
+	table.insert(tabRows, { open = name, tabs = tabs })
+	for other, tab in tabs do
+		ShopUi.pickTab(tab, other == name)
+		ShopUi.markNew(tab, other ~= name and news[other] == true)
 		tab.Activated:Connect(function()
 			local show = openTab[other]
 			if other ~= name and show then
@@ -160,6 +198,29 @@ function HangarMenu.addTab(menu: Menu, name: string, open: () -> ())
 				show()
 			end
 		end)
+	end
+end
+
+-- Opens one of the shop's tabs, such as "Featured".
+function HangarMenu.open(name: string)
+	local show = openTab[name]
+	if show then
+		show()
+	end
+end
+
+-- Puts a red dot on a shop tab while it has something new, on every window's row of tabs.
+function HangarMenu.markNew(name: string, isNew: boolean)
+	if news[name] == isNew then
+		return
+	end
+	news[name] = isNew
+	for _, row in tabRows do
+		local tab = row.tabs[name]
+		-- The open tab never needs a dot: the player is looking at it.
+		if tab and row.open ~= name then
+			ShopUi.markNew(tab, isNew)
+		end
 	end
 end
 

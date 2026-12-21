@@ -10,13 +10,31 @@ local Products = require(Shared:WaitForChild("Products"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
+local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
-local Ui = require(script.Parent:WaitForChild("Ui"))
+local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local MarketScreen = {}
 
 local REFRESH_EVERY = 0.2
 local TRY_AGAIN_AFTER = 5
+
+-- Today's stock, for the Featured tab too. Filled once the server has answered.
+local today: { offers: { BlackMarket.Offer }, bought: { [string]: number }, changesAt: number } =
+	{ offers = {}, bought = {}, changesAt = 0 }
+local buyNow: ((offer: BlackMarket.Offer) -> ())? = nil
+
+-- Today's Scrap offers, the ones the player bought, and how many seconds until new stock. Empty until loaded.
+function MarketScreen.today(): ({ BlackMarket.Offer }, { [string]: number }, number)
+	return today.offers, today.bought, today.changesAt - os.clock()
+end
+
+-- Buys one of today's Scrap offers, as the tab's own buy button does.
+function MarketScreen.buy(offer: BlackMarket.Offer)
+	if buyNow then
+		buyNow(offer)
+	end
+end
 
 function MarketScreen.start()
 	local ask = assert(ReplicatedStorage:WaitForChild("BlackMarket", math.huge))
@@ -24,7 +42,7 @@ function MarketScreen.start()
 	if not ask:IsA("RemoteFunction") or not buyProduct:IsA("RemoteFunction") then
 		return
 	end
-	local menu = HangarMenu.create("Black Market", 0, true)
+	local menu = HangarMenu.create("Black Market", 0, true, true)
 	-- The Shop button opens this window instead.
 	menu.toggle:Destroy()
 
@@ -36,11 +54,16 @@ function MarketScreen.start()
 	local pickedDeal: Products.Deal? = nil
 	local message = ""
 	local busy = false
+	-- The Robux deal the player is buying, until it arrives.
+	local waiting: string? = nil
+	-- Today's stock as one text, and the stock the player last saw, for the tab's red dot.
+	local stock, seen = "", ""
 	local info = Ui.card(menu.panel, 2)
 	local buyButton = Ui.button(menu.panel, "", 3)
-	buyButton.Size = UDim2.new(1, 0, 0, 48)
+	buyButton.Size = UDim2.new(1, 0, 0, 60)
+	buyButton.TextSize = 22
 	Ui.tint(buyButton, "Hot")
-	Ui.section(menu.panel, "Today's deals", 4)
+	Ui.section(menu.panel, "For Scrap: each one once, until new stock", 4)
 	local dealGrid = Ui.cards(menu.panel, 5)
 	local cards: { Ui.Item } = {}
 	local premiumTitle = Ui.section(menu.panel, "", 6)
@@ -60,24 +83,27 @@ function MarketScreen.start()
 
 	local function show(card: Ui.Item, id: string, price: number, normal: number, unit: string, isPicked: boolean)
 		local part = Parts.list[id]
-		local color = Ui.gradeColor(part.grade)
 		local off = math.floor(100 - price / normal * 100 + 0.5)
 		local isBought = bought[id] ~= nil
 		if menu.isShown() then
 			PartPreview.part(card.view, id)
 		end
-		card.stripe.BackgroundColor3 = color
-		card.name.Text = string.upper(part.name)
-		card.name.TextColor3 = if isBought then Ui.colors.dim else color
+		Ui.grade(card, part.grade, isBought)
+		card.name.Text = part.name
 		card.detail.Text = PartInfo.short(id)
 		card.tag.Visible = true
-		card.tag.Text = if isBought then "SOLD" else `-{off}%`
-		card.tag.BackgroundColor3 = if isBought then Ui.colors.line else Ui.colors.hazard
-		card.tag.TextColor3 = if isBought then Ui.colors.bone else Ui.colors.ink
+		card.tag.Text = if isBought then "SOLD OUT" else `-{off}%`
+		-- Red, the color of a sale.
+		card.tag.BackgroundColor3 = Ui.colors.bad
+		card.tag.TextColor3 = Ui.colors.bone
 		local was = `<s>{UiText.number(normal)}</s>`
-		card.price.Text = if isBought
-			then UiText.colored("BOUGHT TODAY", Ui.colors.dim:ToHex())
-			else `{UiText.colored(was, Ui.colors.dim:ToHex())} {UiText.number(price)}{unit}`
+		Ui.setPrice(
+			card,
+			if isBought
+				then UiText.colored("BOUGHT TODAY", Ui.colors.dim:ToHex())
+				else `{UiText.colored(was, Ui.colors.dim:ToHex())} {UiText.number(price)}{unit}`,
+			isBought or unit ~= " SCRAP" or Ui.scrap() >= price
+		)
 		Ui.pickItem(card, isPicked)
 	end
 
@@ -124,13 +150,14 @@ function MarketScreen.start()
 				show(card, shown.id, price, normal, " ROBUX", shown == deal)
 			else
 				card.tag.Visible = false
-				card.name.Text = "LOCKED"
-				card.name.TextColor3 = Ui.colors.dim
+				Ui.grade(card, 7, true)
+				card.name.Text = "Locked"
 				card.detail.Text = "Grade 7 to 10"
-				card.price.Text = UiText.colored("COMING SOON", Ui.colors.dim:ToHex())
+				Ui.setPrice(card, UiText.colored("COMING SOON", Ui.colors.dim:ToHex()))
 			end
 		end
-		premiumTitle.Text = if isOpen then "PREMIUM DEALS" else "PREMIUM DEALS, GRADE 7 TO 10: COMING SOON"
+		premiumTitle.Text = if isOpen then "For Robux: grades 7 to 10" else "For Robux, grades 7 to 10: coming soon"
+		HangarMenu.markNew("Black Market", stock ~= seen)
 		menu.update(true, true)
 	end
 
@@ -148,6 +175,15 @@ function MarketScreen.start()
 		if sent and type(nowOffers) == "table" and type(nowBought) == "table" and type(left) == "number" then
 			offers, bought, changesAt = nowOffers, nowBought, os.clock() + left
 			deals = if type(nowDeals) == "table" then nowDeals else {}
+			today.offers, today.bought, today.changesAt = offers, bought, changesAt
+			local ids = {}
+			for _, shown in offers do
+				table.insert(ids, shown.id)
+			end
+			stock = table.concat(ids, " ")
+			if menu.isShown() then
+				seen = stock
+			end
 		else
 			changesAt = os.clock() + TRY_AGAIN_AFTER
 		end
@@ -155,13 +191,20 @@ function MarketScreen.start()
 			message = if sent and worked == true
 				then `\n<b>You bought 1 {UiText.escape(Parts.list[offer.id].name)}.</b>`
 				else "\n<b>That didn't work. Check your Scrap and try again.</b>"
+			if sent and worked == true then
+				RevealScreen.show(offer.id)
+			end
+		end
+		local paid = waiting
+		if paid and bought[paid] then
+			waiting = nil
+			RevealScreen.show(paid)
 		end
 		refresh()
 	end
 
 	for index = 1, BlackMarket.SCRAP_OFFERS do
 		local card = Ui.item(dealGrid, index)
-		Ui.clearTag(card)
 		cards[index] = card
 		card.button.Activated:Connect(function()
 			local offer = offers[index]
@@ -176,12 +219,12 @@ function MarketScreen.start()
 	end
 	for index = 1, BlackMarket.ROBUX_DEALS do
 		local card = Ui.item(premiumGrid, index)
-		Ui.clearTag(card)
 		premiumCards[index] = card
-		local mark = Ui.label(card.button, "?", 48, Ui.fonts.title)
+		local mark = Ui.label(card.button, "?", 56, Ui.fonts.title)
 		mark.Position = card.view.Position
 		mark.Size = card.view.Size
-		mark.TextColor3 = Ui.colors.line
+		mark.ZIndex = 2
+		Ui.outline(mark)
 		mark.TextXAlignment = Enum.TextXAlignment.Center
 		marks[index] = mark
 		card.button.Activated:Connect(function()
@@ -200,6 +243,7 @@ function MarketScreen.start()
 			load(picked)
 		elseif deal and not busy then
 			busy = true
+			waiting = deal.id
 			-- Roblox shows its own window now. Purchases below changes once the part was handed out.
 			pcall(function()
 				buyProduct:InvokeServer(deal.product)
@@ -210,8 +254,10 @@ function MarketScreen.start()
 	Players.LocalPlayer:GetAttributeChangedSignal("Purchases"):Connect(function()
 		load(nil)
 	end)
+	buyNow = load
 	HangarMenu.addTab(menu, "Black Market", function()
 		message = ""
+		seen = stock
 		menu.show()
 		refresh()
 		load(nil)
@@ -222,7 +268,8 @@ function MarketScreen.start()
 	end)
 	while true do
 		refresh()
-		if menu.isShown() and os.clock() >= changesAt then
+		-- Loaded even while closed, so the Featured tab and the red dot know today's stock.
+		if os.clock() >= changesAt then
 			load(nil)
 		end
 		task.wait(REFRESH_EVERY)

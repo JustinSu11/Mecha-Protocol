@@ -14,8 +14,9 @@ local StatBars = require(Shared:WaitForChild("StatBars"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
+local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
-local Ui = require(script.Parent:WaitForChild("Ui"))
+local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local StoreScreen = {}
 
@@ -23,8 +24,8 @@ local REFRESH_EVERY = 0.2
 local HIGHEST_GRADE = 12
 -- The types the cards can be cut down to. A chip for all of them comes first.
 local KINDS: { Parts.Kind } = { "Cpu", "Structure", "Movement", "Joint", "Arm", "Weapon", "Utility" }
--- How tall the picked part's 3D window is, and how fast it turns, in radians a second.
-local VIEW_HEIGHT, TURN_SPEED = 190, 0.6
+-- How fast the picked part turns, in radians a second.
+local TURN_SPEED = 0.6
 
 -- What a part costs, such as "320 SCRAP". Returns nothing for a Robux part that isn't for sale yet.
 local function price(id: string): string?
@@ -50,7 +51,7 @@ function StoreScreen.start()
 		return
 	end
 
-	local menu = HangarMenu.create("Shop", 0, true)
+	local menu = HangarMenu.create("Shop", 0, true, true)
 	local panel = menu.panel
 
 	local jobs: { string } = {}
@@ -63,20 +64,25 @@ function StoreScreen.start()
 	local kind: Parts.Kind? = nil
 	local picked: string? = nil
 	local have, spare = 0, 0
+	-- The Robux part the player is buying, until it arrives.
+	local waiting: string? = nil
 	local message = ""
 	local busy = false
-	-- The picked part's page.
-	local view = Ui.view(panel)
-	view.Size = UDim2.new(1, 0, 0, VIEW_HEIGHT)
-	view.LayoutOrder = 1
-	Ui.stroke(view)
+	-- The picked part's page: the part big in the column at the left, and the rest in the list.
+	local stage = Ui.panel(menu.side)
+	stage.Position = UDim2.fromOffset(14, 12)
+	stage.Size = UDim2.new(1, -14, 1, -26)
+	stage.ClipsDescendants = true
+	local view = Ui.view(stage)
+	view.Size = UDim2.fromScale(1, 1)
 	local info, infoCard = Ui.card(panel, 2)
 	local stats: { Ui.Stat } = {}
 	for at = 1, StatBars.MOST do
 		stats[at] = Ui.stat(panel, 2 + at)
 	end
 	local buyButton = Ui.button(panel, "", 20)
-	buyButton.Size = UDim2.new(1, 0, 0, 48)
+	buyButton.Size = UDim2.new(1, 0, 0, 60)
+	buyButton.TextSize = 24
 	Ui.tint(buyButton, "Hot")
 	local sellButton = Ui.button(panel, "", 21)
 	-- The front page.
@@ -111,6 +117,8 @@ function StoreScreen.start()
 			buyButton.Text = if cost then `BUY FOR {cost}` else unsold(id)
 			sellButton.Text = `SELL A SPARE FOR {UiText.number(PartPrices.sell(id) or 0)} SCRAP`
 			PartPreview.part(view, id)
+			stage.BackgroundColor3 = Ui.gradeColor(part.grade)
+			stage.BackgroundTransparency = if Ui.tier(part.grade) == 0 then 0.75 else 0.35
 		end
 		local bars = if id then StatBars.of(id) else {}
 		for at, stat in stats do
@@ -124,7 +132,7 @@ function StoreScreen.start()
 		end
 		local isHome = id == nil
 		menu.close.Text = if isHome then "CLOSE" else "BACK"
-		view.Visible = not isHome
+		menu.split(not isHome)
 		infoCard.Visible = not isHome
 		buyButton.Visible = not isHome
 		sellButton.Visible = id ~= nil and spare > 0 and PartPrices.sell(id) ~= nil
@@ -134,13 +142,15 @@ function StoreScreen.start()
 		partsTitle.Text = string.upper(`{Grades.names[grade]}-Grade parts`)
 		for at, chip in gradeButtons do
 			local color = Ui.gradeColor(at)
-			chip.BackgroundColor3 = if at == grade then color else Ui.colors.plate
-			chip.TextColor3 = if at == grade then Ui.colors.ink else color
+			local isPicked = at == grade
+			chip.BackgroundColor3 = if isPicked then color else Ui.colors.plate
+			chip.TextColor3 = if isPicked then Ui.colors.ink else color
+			chip.TextStrokeTransparency = if isPicked then 1 else 0
 		end
 		for name, chip in kindChips do
-			Ui.tint(chip, if name == (kind or "All") then "Hot" else "Plain")
+			Ui.tint(chip, if name == (kind or "All") then "Picked" else "Plain")
 		end
-		local color = Ui.gradeColor(grade)
+		local held = Ui.scrap()
 		for job, card in cards do
 			local cardId = Grades.names[grade] .. job
 			local listed = Parts.list[cardId]
@@ -149,12 +159,15 @@ function StoreScreen.start()
 			if isHome and card.button.Visible and menu.isShown() then
 				PartPreview.part(card.view, cardId)
 			end
-			card.stripe.BackgroundColor3 = color
-			card.name.TextColor3 = color
-			card.name.Text = string.upper(listed.name)
-			-- In capitals, so the CPU reads as "CPU".
-			card.detail.Text = string.upper(`{listed.kind}, Power {listed.power}`)
-			card.price.Text = price(cardId) or UiText.colored(unsold(cardId), Ui.colors.dim:ToHex())
+			Ui.grade(card, listed.grade)
+			card.name.Text = listed.name
+			card.detail.Text = `{if listed.kind == "Cpu" then "CPU" else listed.kind}, Power {listed.power}`
+			local scrap = PartPrices.buy(cardId)
+			Ui.setPrice(
+				card,
+				price(cardId) or UiText.colored(unsold(cardId), Ui.colors.dim:ToHex()),
+				scrap == nil or held >= scrap
+			)
 		end
 		local crates = 0
 		for crate in Crates.list do
@@ -175,8 +188,14 @@ function StoreScreen.start()
 		end)
 		busy = false
 		if sent and worked == true and type(nowHave) == "number" and type(nowSpare) == "number" then
+			-- A Robux part arrives through Purchases, which asks again with "look".
+			local arrived = action == "buy" or (action == "look" and nowHave > have and waiting == id)
 			have, spare = nowHave, nowSpare
 			message = if action == "buy" then "Bought one." elseif action == "sell" then "Sold one." else ""
+			if arrived then
+				waiting = nil
+				RevealScreen.show(id)
+			end
 		else
 			message = "That didn't work. Check your Scrap and try again."
 		end
@@ -184,8 +203,10 @@ function StoreScreen.start()
 	end
 
 	for at = 1, HIGHEST_GRADE do
-		local chip = Ui.button(gradeGrid, string.upper(Grades.names[at]), at)
-		chip.TextSize = 14
+		local chip = Ui.button(gradeGrid, Grades.names[at], at)
+		chip.TextSize = 15
+		-- Its grade's own color, not a fade.
+		Ui.flat(chip)
 		gradeButtons[at] = chip
 		chip.Activated:Connect(function()
 			grade = at
@@ -193,8 +214,8 @@ function StoreScreen.start()
 		end)
 	end
 	local function addChip(name: string, order: number, shows: Parts.Kind?)
-		local chip = Ui.button(kindGrid, string.upper(name), order)
-		chip.TextSize = 14
+		local chip = Ui.button(kindGrid, if name == "Cpu" then "CPU" else name, order)
+		chip.TextSize = 15
 		kindChips[name] = chip
 		chip.Activated:Connect(function()
 			kind = shows
@@ -222,6 +243,7 @@ function StoreScreen.start()
 			ask("buy", id)
 		elseif id and not busy and price(id) then
 			busy = true
+			waiting = id
 			-- Roblox shows its own window now. Purchases below changes once the part was handed out.
 			pcall(function()
 				buyProduct:InvokeServer(Products.offers("Part", id)[1].product)
@@ -243,7 +265,10 @@ function StoreScreen.start()
 		menu.show()
 		refresh()
 	end
-	menu.toggle.Activated:Connect(open)
+	-- The shop opens on its Featured tab.
+	menu.toggle.Activated:Connect(function()
+		HangarMenu.open("Featured")
+	end)
 	HangarMenu.addTab(menu, "Parts", open)
 	menu.close.Activated:Connect(function()
 		if picked then
