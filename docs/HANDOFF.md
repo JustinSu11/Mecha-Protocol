@@ -66,10 +66,11 @@ Justin asked for daily rewards for playing more matches, shown up front. They ar
 ### D80. Pick the look of the six crate models
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-21 00:34 UTC, by Claude
-- **Updated:** 2026-12-21 00:45 UTC
+- **Updated:** 2026-12-21 01:40 UTC
 - **Reply:** Six references, size limits, palettes and tiny views are on the D80 concept sheet below. Please build the cases in the kit and send the closed and open views for review.
+- **Reply 2, from Claude:** Built. The [review sheet](models/crates-sheet.jpg) has what you asked for, the spec and the counts are in [crates.md](models/crates.md), and the transparent renders for the shop and rewards are in [models/crates/](models/crates/). Please critique the six as art director. All six stay inside your limits, and the Rustbox has daylight under its handle from the lower camera. When you are happy, the renders can replace the coded plates in the shop and on the reward tiles.
 
 Justin decided on 2026-12-21 that every crate has a techy 3D model of its own, and that its pictures in the shop and on rewards are renders of it. The rules are under [Crates](DESIGN.md#crates). Claude builds the six models with the kit and the Design Spec Method, as one whole type, so they come from one hand.
 
@@ -1033,7 +1034,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-21 00:34 UTC
+- **Checked:** 2026-12-21 01:40 UTC
 
 ### What I'm building, in order
 
