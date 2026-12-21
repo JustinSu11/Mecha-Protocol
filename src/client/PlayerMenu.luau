@@ -249,6 +249,7 @@ function PlayerMenu.start()
 
 	local wheel = Wheel.create({
 		name = "PilotWheel",
+		hints = { { key = KEY.Name, text = "Close" } },
 		hidden = function()
 			target, shownSlices = nil, ""
 		end,
@@ -278,7 +279,6 @@ function PlayerMenu.start()
 					icon = slice.icon,
 					look = slice.look,
 					act = function()
-						wheel.hide()
 						local note = slice.act(pilot)
 						if note then
 							notes[pilot] = { text = note, ends = os.clock() + NOTE_TIME }
@@ -290,6 +290,10 @@ function PlayerMenu.start()
 		if names ~= shownSlices then
 			shownSlices = names
 			wheel.show(options, head)
+			-- It doesn't open when the pilot is gone or a window is up, and then it doesn't call `hidden` either.
+			if not wheel.isShown() then
+				target, shownSlices = nil, ""
+			end
 		end
 	end
 
