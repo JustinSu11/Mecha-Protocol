@@ -22,6 +22,15 @@ Drafted by Claude on 2026-12-21, after Justin asked for screens more like Robocr
 | A small alert | [alert](shop-robocraft/alert.jpg) |
 | Colors, type and buttons | [style](shop-robocraft/style.jpg) |
 
+## A crate opening
+
+Approved by Justin on 2026-12-21. The moving version is on [this canvas](https://claude.ai/artifact/6Q5p35kyWc9UtjFLJQKbJU), which only Justin can open. It was drawn in a browser with our crate models, so the game version is close, not identical. The beam and the light that grow with rarity come from Overwatch's loot boxes, and the shaking crate from Pet Simulator 99.
+
+| What | Picture |
+| --- | --- |
+| The burst of a Forbidden part | [forbidden](celebration/forbidden.jpg) |
+| The four strengths, from Junk to Forbidden | [strengths](celebration/strengths.jpg) |
+
 ## The other screens, Robocraft look
 
 Designed by Claude on 2026-12-21, in the look Justin approved the same day for every screen. They haven't said anything about these layouts yet. They are on the same [canvas](https://claude.ai/artifact/WSzwGWp2JAQuozyn6vQKUw), below the shop. Names and numbers are sample data.
