@@ -92,6 +92,13 @@ local function build(spec): Model
 	root.CFrame = CFrame.new()
 	root.Parent = model
 	model.PrimaryPart = root
+	if spec.muzzle then
+		-- Where shots start. src/shared/Barrel.luau looks for it.
+		local muzzle = Instance.new("Attachment")
+		muzzle.Name = "Muzzle"
+		muzzle.Position = vector(spec.muzzle)
+		muzzle.Parent = root
+	end
 	for _, mesh in spec.meshes do
 		local asset = mesh.asset or KNOWN[`{spec.name}.{mesh.c}`] or upload(`{spec.name}.{mesh.c}`, mesh)
 		KNOWN[`{spec.name}.{mesh.c}`] = asset
