@@ -134,6 +134,12 @@ for _, path in files do
 	-- Every hangar window reports its own name when it opens.
 	for screen in string.gmatch(code, 'HangarMenu%.create%("([^"]+)"') do
 		check(table.find(TrackingPlan.screens, screen) ~= nil, `The window "{screen}" in {path} isn't a tracked screen`)
+		-- A window that handles its own button press reports itself only through menu.show, or by saying so. The Invite
+		-- button went straight to Roblox's invite window, and a playtest found its visits missing.
+		local ownPress = string.find(code, "toggle.Activated", 1, true) ~= nil
+		local reports = string.find(code, "menu.show()", 1, true) ~= nil
+			or string.find(code, `Track.screen("{screen}")`, 1, true) ~= nil
+		check(not ownPress or reports, `Opening the window "{screen}" in {path} isn't reported`)
 	end
 end
 check(

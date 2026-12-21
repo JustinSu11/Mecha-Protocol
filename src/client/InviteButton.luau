@@ -3,6 +3,7 @@
 local Players = game:GetService("Players")
 local SocialService = game:GetService("SocialService")
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local Track = require(script.Parent:WaitForChild("Track"))
 
 local InviteButton = {}
 
@@ -24,6 +25,9 @@ function InviteButton.start()
 	-- The server reads this when the friend arrives, and puts them in this player's squad.
 	options.LaunchData = tostring(player.UserId)
 	menu.toggle.Activated:Connect(function()
+		-- This button never calls menu.show, which is where the other windows report themselves. Count the visit even if
+		-- the player closes Roblox's window without inviting anyone.
+		Track.screen("Invite")
 		pcall(function()
 			SocialService:PromptGameInvite(player, options)
 		end)
