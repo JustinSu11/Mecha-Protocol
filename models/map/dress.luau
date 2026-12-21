@@ -71,21 +71,37 @@ local function lamp(parent, at, target)
 	light.Parent = glow
 end
 
-local function dress(dock)
+local function dress(dock, hub)
 	local old = dock:FindFirstChild("Dressing")
 	if old then
 		old:Destroy()
 	end
 	local spot = dock:FindFirstChild("MechSpot", true)
 	assert(spot, `{dock.Name} has no MechSpot`)
-	local box, size = dock:GetBoundingBox()
 	local floor = spot.Position.Y
-	-- The dock's own axes: `side` runs across the bay, `deep` from its back wall toward the concourse.
-	local center = Vector3.new(box.Position.X, floor, box.Position.Z)
-	local side = box.RightVector
-	local deep = box.LookVector
-	local wide = size.X
-	local long = size.Z
+	-- The dock's own axes: `deep` points out from the ring's hub through the mech spot, `side` runs across the bay.
+	local deep = Vector3.new(spot.Position.X - hub.X, 0, spot.Position.Z - hub.Z).Unit
+	local side = Vector3.yAxis:Cross(deep)
+	-- The dock's extent along those axes, from the corners of its parts.
+	local lo, hi = Vector3.new(math.huge, math.huge, math.huge), -Vector3.new(math.huge, math.huge, math.huge)
+	for _, d in dock:GetDescendants() do
+		if d:IsA("BasePart") and d.Transparency < 1 then
+			for _, c in { -1, 1 } do
+				for _, e in { -1, 1 } do
+					for _, f in { -1, 1 } do
+						local w = d.CFrame * (d.Size / 2 * Vector3.new(c, e, f)) - spot.Position
+						local v = Vector3.new(w:Dot(side), w.Y, w:Dot(deep))
+						lo, hi = lo:Min(v), hi:Max(v)
+					end
+				end
+			end
+		end
+	end
+	local wide = hi.X - lo.X
+	local long = hi.Z - lo.Z
+	local center = Vector3.new(spot.Position.X, floor, spot.Position.Z) + side * (lo.X + hi.X) / 2 + deep * (lo.Z + hi.Z) / 2
+	local box = { Position = Vector3.new(0, floor + (lo.Y + hi.Y) / 2, 0) }
+	local size = Vector3.new(wide, hi.Y - lo.Y, long)
 	local top = math.max(box.Position.Y + size.Y / 2 + 24, floor + 230)
 
 	local model = Instance.new("Model")
@@ -155,9 +171,18 @@ local function dress(dock)
 end
 
 return function(docks)
+	local hub, n = Vector3.zero, 0
+	for _, dock in docks:GetChildren() do
+		local spot = dock:FindFirstChild("MechSpot", true)
+		if spot then
+			hub += spot.Position
+			n += 1
+		end
+	end
+	hub /= n
 	local total = 0
 	for i, dock in docks:GetChildren() do
-		total += dress(dock)
+		total += dress(dock, hub)
 		if i % 4 == 0 then
 			task.wait()
 		end
