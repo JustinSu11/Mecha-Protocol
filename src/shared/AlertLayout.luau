@@ -1,26 +1,38 @@
 --!strict
--- How wide an alert may be and how big its text is, so it stays clear of the crosshair and the menu on phones.
+-- How big the small alerts at the top right are, and where they start, so they stay clear of the middle of the screen and
+-- of the buttons at its edges. Justin asked on 2026-12-21 for alerts that don't get in the way.
+local EdgeColumn = require("./EdgeColumn")
+
 local AlertLayout = {}
 
 -- A phone is smaller than this one way, in pixels.
 AlertLayout.SMALL = 500
--- How much of an upright phone the menu at the left takes, and the gap to the right edge.
-local MENU_WIDTH, EDGE = 170, 10
-local WIDEST = 600
-local TEXT, SHORT_BIG_TEXT, BIG_TEXT = 18, 20, 28
+-- Below this width, the match text in the middle leaves no room beside it.
+local BESIDE = 1100
+local WIDE, NARROW = 320, 230
+-- From the right edge, and what the buttons there need on a phone on its side.
+local EDGE, RIGHT_COLUMN = 16, 170
+-- How much of an upright phone the menu at the left takes.
+local MENU = 170
+-- The last button at the edge. When it is at the right, so are the ones an alert would cover.
+local LAST_ROW = 3
 
--- With `fills`, the alert takes the whole width right away. Otherwise it is only as wide as its text needs.
-export type Layout = { width: number, fills: boolean, textSize: number }
+-- With `isBelow`, the alerts start below the match text instead of at the top of the screen.
+export type Layout = { width: number, height: number, right: number, isBelow: boolean, text: number, small: number }
 
--- `isHighest` is for an alert about the highest grade, which is bigger where there is room.
-function AlertLayout.of(screenWidth: number, screenHeight: number, isHighest: boolean): Layout
+function AlertLayout.of(screenWidth: number, screenHeight: number): Layout
 	local isNarrow, isShort = screenWidth < AlertLayout.SMALL, screenHeight < AlertLayout.SMALL
-	local room = if isNarrow then screenWidth - MENU_WIDTH else screenWidth - EDGE
-	local textSize = TEXT
-	if isHighest and not isNarrow then
-		textSize = if isShort then SHORT_BIG_TEXT else BIG_TEXT
-	end
-	return { width = math.clamp(room - EDGE, 0, WIDEST), fills = isShort, textSize = textSize }
+	local isSmall = isNarrow or isShort
+	local right = if EdgeColumn.isRight(LAST_ROW, screenHeight, false) and not isNarrow then RIGHT_COLUMN else EDGE
+	local room = screenWidth - right - EDGE - (if isNarrow then MENU else 0)
+	return {
+		width = math.clamp(room, 0, if isSmall then NARROW else WIDE),
+		height = if isSmall then 40 else 50,
+		right = right,
+		isBelow = screenWidth < BESIDE,
+		text = if isSmall then 13 else 16,
+		small = if isSmall then 12 else 14,
+	}
 end
 
 return AlertLayout

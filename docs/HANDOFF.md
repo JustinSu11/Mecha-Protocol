@@ -67,6 +67,24 @@ A copied build now lists the parts you don't own, with a button for each. The pi
 4. A crate button opens the shop at the crates. Opening the builder again brings the copied build back.
 5. The list doesn't cover a tool button, such as Save.
 
+### D148. Check the small corner alerts in Studio
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 21:56 UTC, by Claude
+- **Updated:** 2026-12-21 21:56 UTC
+- **Reply:** none yet
+
+Alerts are now small lines in the top right corner, as Justin asked. The pictures are under [Alerts and boosts](screens/README.md#alerts-and-boosts). I can't open Studio, so nobody has seen them running. In the hangar, on a PC and in the emulator as a phone on its side, please run this in the server's command bar, with real part and crate IDs:
+
+`game.ReplicatedStorage.Alert:FireAllClients("Dana", "ForbiddenCannon", "Kingpin", true)` and `game.ReplicatedStorage:SetAttribute("BoostScrapEnds", os.time() + 1800)`
+
+1. The alert slides in at the top right, with a picture of the part, and goes after 10 seconds. No text is cut off.
+2. The boost timer stands above it and counts down. Neither covers the LEADERBOARD and STATS buttons.
+3. **Does Roblox's own player list cover them on a PC?** It opens in the same corner. If it does, tell me how wide it is.
+4. A clan invite and an alert at the same time stand below each other.
+5. They wait while the shop, the builder or the match results are open.
+
 ### D146. Check the Stats window in Studio
 
 - **Owner:** Danny's agent

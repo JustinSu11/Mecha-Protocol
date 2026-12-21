@@ -31,6 +31,15 @@ Approved by Justin on 2026-12-21, after [Robocraft's Robot Shop](https://robocra
 | --- | --- |
 | What a copied build still needs | [missing-parts](builder/missing-parts.jpg) |
 
+## Alerts and boosts
+
+Approved by Justin on 2026-12-21, with the note that the first alerts got in the way too much. They are small lines in the top right corner, after the server messages of Sol's RNG. The scene behind them is only a sketch, and the panels use the lighter slate blue in the game.
+
+| What | PC above, phone sideways below |
+| --- | --- |
+| Someone pulled a rare part | [rare-drop](alerts/rare-drop.jpg) |
+| Someone boosted the server | [server-boost](alerts/server-boost.jpg) |
+
 ## A crate opening
 
 Approved by Justin on 2026-12-21. The moving version is on [this canvas](https://claude.ai/artifact/6Q5p35kyWc9UtjFLJQKbJU), which only Justin can open. It was drawn in a browser with our crate models, so the game version is close, not identical. The beam and the light that grow with rarity come from Overwatch's loot boxes, and the shaking crate from Pet Simulator 99.

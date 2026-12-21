@@ -1443,7 +1443,7 @@ Players can buy a permanent account upgrade for Robux that lets them reroll up t
 
 **Server alerts**
 
-When a player gets something good, an alert appears at the top of the screen for everyone in that server who is in the hangar or a practice arena, such as "Dana pulled a Forbidden Railgun from a Doomsday Crate!"
+When a player gets something good, a small alert slides into the top right corner for everyone in that server who is in the hangar or a practice arena, such as "Dana pulled a Forbidden Railgun from a Doomsday Crate!"
 
 | How they got it | Grades that trigger an alert |
 | --- | --- |
@@ -1453,11 +1453,12 @@ When a player gets something good, an alert appears at the top of the screen for
 
 - Paid crates need a higher grade, because every one holds at least grade 8 and alerts for all of them would become noise.
 - Parts bought directly in the store or the Black Market don't trigger an alert, because there was no luck or work involved.
-- The alert uses the grade's color. Forbidden gets a bigger alert.
+- The alert uses the grade's color and shows a small picture of the part. Forbidden stays 10 seconds and the others 6. Two show at once, and the rest wait.
+- **Alerts stay out of the way.** Justin found the first ones too obstructing on 2026-12-21. They never reach the middle of the screen, and wait while a window, the builder or the match results are open. The sizes and times are Claude's choices, after the small message lines of Sol's RNG.
 - Alerts are visual only. They play no sound.
 - It appears after the crate's opening animation ends, so it doesn't spoil the result.
 - **Players in a match never see alerts,** from the moment the hangar door shuts until they are back in the hangar. Alerts they missed are not shown later.
-- It sits below the match timer.
+- Boosts for the whole server show above the alerts with the time left, and buying one shows an alert too. See [Server boosts](#server-boosts).
 - If a player opens several crates at once, the server sends one alert for the best part.
 - The server sends the alert. A client can't trigger one.
 - **It shows the odds** of the grade from that crate, such as "0.25% chance". Justin approved rare-drop alerts with their odds on 2026-12-21, after Sol's RNG, whose server messages say "CHANCE OF 1 IN N". Fusing has no odds, so its alert has none.

@@ -486,18 +486,14 @@ function Hud.start()
 	local levelRow = HangarHead.level(gui)
 	local resultsBand = ResultsBand.create(gui)
 	local teams = createTeams(gui)
-	-- Alerts go in front of the hangar windows, right below the match text, however many lines that has.
+	-- Alerts stand in the top right corner, clear of the middle of the screen.
+	local playerGui = player:WaitForChild("PlayerGui")
 	local alertGui = Instance.new("ScreenGui")
 	alertGui.Name = "Alerts"
 	alertGui.DisplayOrder = 5
 	alertGui.ResetOnSpawn = false
-	local alerts = Instance.new("Frame")
-	alerts.AnchorPoint = Vector2.new(0.5, 0)
-	alerts.AutomaticSize = Enum.AutomaticSize.XY
-	alerts.BackgroundTransparency = 1
-	alerts.Parent = alertGui
-	local updateAlert = AlertBanner.create(alerts)
-	-- During a first fight, this takes the place of the alerts.
+	local updateAlert = AlertBanner.create(alertGui)
+	-- Shows during a first fight. Alerts wait until it is over.
 	local skip = Ui.button(gui, "")
 	skip.AnchorPoint = Vector2.new(0.5, 0)
 	skip.Size = UDim2.fromOffset(SKIP_WIDTH, SKIP_HEIGHT)
@@ -546,8 +542,6 @@ function Hud.start()
 		local isTight = (isNarrow or isShort) and isPracticing(player)
 		local isOpening = CrateScene.isPlaying()
 		local step, prompt = Guide.read()
-		-- The match results leave no room for an alert above the crosshair.
-		updateAlert(fighter ~= nil, step ~= nil or inElevator or isOpening or (isTight and phase == "End"), screen)
 		local mates, shownNews = player:GetAttribute("Squadmates"), if isTight then "" else readNews()
 		local winners = if typeof(winner) == "string" then winner else ""
 		-- With keys, the dials show the ability and the boost.
@@ -680,11 +674,14 @@ function Hud.start()
 		else
 			Guide.keepClear(nil)
 		end
-		-- Next to the menu on an upright phone.
-		alerts.AnchorPoint = Vector2.new(if isNarrow then 1 else 0.5, 0)
-		alerts.Position = if isNarrow then UDim2.new(1, -10, 0.02, below) else UDim2.new(0.5, 0, 0.02, below)
+		-- Windows, the builder and the match results need the room, so alerts wait for them.
+		local isBusy = step ~= nil or inElevator or isOpening or hasCard or HangarMenu.isOpen() or Tablet.isOpen()
+		local clanGui = playerGui:FindFirstChild("ClanAlert")
+		local mustWait = isBusy or not ProximityPromptService.Enabled or (isTight and phase == "End")
+		local invite = if clanGui then number(clanGui, "Bottom") else 0
+		updateAlert(fighter ~= nil, mustWait, screen, screen.Y * 0.02 + below, invite)
 	end
-	gui.Parent = player:WaitForChild("PlayerGui")
+	gui.Parent = playerGui
 	alertGui.Parent = gui.Parent
 	while true do
 		refresh()
