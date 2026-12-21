@@ -6,7 +6,7 @@ from kit.kit import Part, box
 SIZE = (10, 10, 10)
 LOOK = ("#642039", "#271c34", "#ff5c35", "#fff799")
 # The interlock drops forward around a hinge at its bottom.
-OPEN = ("turn", (0, 3.4, -2.1), (1, 0, 0), -100)
+OPEN = ("turn", (0, 4.12, -2.0), (1, 0, 0), -100)
 
 
 def body():
@@ -19,16 +19,20 @@ def body():
     for s in (1, -1):
         p.turned("Secondary", (s * 4.25, 0, 0.1), (s * 4.95, 0, 0.1), [(0, 3.4), (0.5, 3.2), (1, 2.5)], 40)
         p.turned("Hardware", (s * 4.9, 0, 0.1), (s * 4.99, 0, 0.1), [(0, 1.2), (1, 1.0)], 12)
-    # The frame the interlock sits in.
-    p.slab("Secondary", front(2.9, 0, 0.1), box(-2.1, -2.3, 2.1, 2.3, 0.8), 0.55, 0.15)
-    p.slab("Glow", front(3.42, 0, 0.1), box(-1.5, -1.7, 1.5, 1.7, 0.6), 0.06, 0.02)
+    # The interlock sits ahead of the drum: a seat sunk into it, a lit floor, and a frame round it, so the open door shows
+    # one lit recess between the hot bands.
+    seat = box(-2.1, -2.3, 2.1, 2.3, 0.8)
+    p.slab("Secondary", front(2.6, 0, 0.1), seat, 1.0, 0.15)
+    p.slab("Glow", front(3.6, 0, 0.1), box(-1.7, -1.9, 1.7, 1.9, 0.65), 0.06, 0.02)
+    p.band("Secondary", front(3.55, 0, 0.1), seat, 0.0, 0.42, 0.0, 0.52)
     return p
 
 
 def lid():
     p = Part("DoomsdayCrateLid", SIZE, seed=842)
-    p.slab("Secondary", front(3.4, 0, 0.1), box(-1.95, -2.1, 1.95, 2.1, 0.75), 0.75, 0.2, both=True)
-    p.slab("Accent", front(4.15, 0, 0.1), box(-1.6, -1.7, 1.6, 1.7, 0.6), 0.2, 0.08)
-    p.slab("Primary", front(4.35, 0, 0.1), box(-1.3, -1.4, 1.3, 1.4, 0.5), 0.12, 0.05)
-    p.slab("Glow", front(4.47, 0, 0.1), mirrored([(0, 1.05), (-1.0, -0.7), (1.0, -0.7)]), 0.25, 0.06)
+    # The door closes over the frame and the light, and drops forward around its bottom edge.
+    p.slab("Secondary", front(4.12, 0, 0.1), box(-2.1, -2.1, 2.1, 2.1, 0.8), 0.45, 0.15, both=True)
+    p.slab("Accent", front(4.57, 0, 0.1), box(-1.6, -1.7, 1.6, 1.7, 0.6), 0.15, 0.06)
+    p.slab("Primary", front(4.72, 0, 0.1), box(-1.3, -1.4, 1.3, 1.4, 0.5), 0.08, 0.03)
+    p.slab("Glow", front(4.8, 0, 0.1), mirrored([(0, 1.05), (-1.0, -0.7), (1.0, -0.7)]), 0.1, 0.03)
     return p
