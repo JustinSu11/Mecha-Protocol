@@ -21,6 +21,9 @@ local PAD_GRID = 500
 local PAD_SIZE = 200
 local PAD_FROM_WALL = 760
 local PAD_STEEP = 110
+-- Around each pad the ground eases from the pad's height back to its own over this many studs, so no pad shows a ledge.
+local PAD_BLEND = 110
+local BLEND_CELL = 8
 -- Share of spots left open.
 local OPEN = 0.25
 -- Steepest ground a cluster stands on, as the height change over SAMPLE studs.
@@ -172,6 +175,30 @@ return function(seed)
 					Vector3.new(PAD_SIZE, 80, PAD_SIZE),
 					Enum.Material.Ground
 				)
+				for x = -PAD_SIZE / 2 - PAD_BLEND, PAD_SIZE / 2 + PAD_BLEND, BLEND_CELL do
+					for z = -PAD_SIZE / 2 - PAD_BLEND, PAD_SIZE / 2 + PAD_BLEND, BLEND_CELL do
+						local beyond = math.max(math.abs(x), math.abs(z)) - PAD_SIZE / 2
+						local now = beyond > 0 and ground(best.X + x, best.Y + z)
+						if now then
+							local t = math.clamp(beyond / PAD_BLEND, 0, 1)
+							local target = bestHeight + (now - bestHeight) * t * t * (3 - 2 * t)
+							local column = middle * CFrame.new(best.X + x, 0, best.Y + z)
+							if target > now + 1 then
+								terrain:FillBlock(
+									CFrame.new(column.X, (target + now) / 2 - 4, column.Z),
+									Vector3.new(BLEND_CELL, target - now + 8, BLEND_CELL),
+									Enum.Material.Ground
+								)
+							elseif target < now - 1 then
+								terrain:FillBlock(
+									CFrame.new(column.X, (target + now) / 2 + 20, column.Z),
+									Vector3.new(BLEND_CELL, now - target + 40, BLEND_CELL),
+									Enum.Material.Air
+								)
+							end
+						end
+					end
+				end
 				table.insert(pads, best)
 				-- LiftSites tries a tagged part's square exactly, which random search would rarely hit.
 				local mark = Instance.new("Part")
