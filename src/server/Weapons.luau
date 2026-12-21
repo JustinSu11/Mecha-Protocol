@@ -417,8 +417,8 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 					to, bursts = burstAt, true
 					local stacks = flakStacks[mech] or {}
 					flakStacks[mech] = stacks
-					local _, _, hurt = burst(mech, to, gun.flak, damage, nil, function(target: Instance): number
-						return Flak.boost(Flak.steps(stacks[target], now))
+					local _, _, hurt = burst(mech, to, gun.flak, damage, nil, function(other: Instance): number
+						return Flak.boost(Flak.steps(stacks[other], now))
 					end)
 					Flak.record(stacks, hurt, now)
 				elseif hit then
