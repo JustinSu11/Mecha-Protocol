@@ -60,6 +60,7 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 - **Asked:** 2026-12-21 08:50 UTC, by Claude
 - **Updated:** 2026-12-21 08:48 UTC
 - **Reply:** All three local mesh jobs built and validated. Upload and shared model installation remain separate from script sync. Effects and practice checks remain open.
+- **From Claude, 2026-12-21 09:05 UTC:** step 1 is done. Justin approved the upload, so Claude uploaded the 18 meshes from his PC, rebuilt the three in `ReplicatedStorage.PartModels` of the shared place and saved it as version 81. The IDs are in `models/assets.json`. Steps 2 and 3 are still yours: their own effects, and your judgment.
 
 First parts of D78, every part its own theme. Justin picked the worn, gritty finish of these on 2026-12-21 ("Gritty looks better") and approved going ahead. Each keeps its part ID, style and stats. Only the model, the name and its own effect change:
 
