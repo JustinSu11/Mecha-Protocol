@@ -28,6 +28,8 @@ local DECK_BELOW = 20
 local PLATE, EDGE = 40, 12
 -- How far the camera moves in while the crate rattles, in studs.
 local PUSH_IN = 1.6
+-- The room the camera keeps when there is no crate on the pad, in studs.
+local NO_CRATE = Vector3.new(16, 11, 12)
 -- On a short screen the camera stands this much farther back and looks down by this angle, in radians. That keeps the
 -- crate above the name of the part.
 local SHORT_BACK, SHORT_DOWN = 1.2, 0.16
@@ -77,24 +79,41 @@ function CrateScene.isPlaying(): boolean
 	return playing
 end
 
--- Plays the opening and returns when it is over, skipped or interrupted. `best` is the ID of the best part inside.
--- Shows nothing if the mech isn't in its dock or the crate ID is unknown.
-function CrateScene.play(id: string, best: string)
-	local grade = Parts.list[best].grade
+-- What the show says, and which crate it opens. Without a crate only the pad bursts, for thanking a buyer.
+type Show = {
+	crate: string?,
+	grade: number,
+	color: Color3,
+	heading: string,
+	big: string,
+	small: string,
+	from: number,
+	ends: number,
+}
+
+-- Plays a show in the dock, and returns when it is over, skipped or interrupted. Returns false without showing anything
+-- if the mech isn't in its dock.
+local function run(show: Show): boolean
+	local id, grade, color = show.crate, show.grade, show.color
 	local player, camera = Players.LocalPlayer, workspace.CurrentCamera
 	local mechs = workspace:FindFirstChild("Mechs")
 	local mech = mechs and mechs:FindFirstChild(tostring(player.UserId))
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if not camera or not mech or not mech:IsA("Model") or not Crates.list[id] then
-		return
+	if playing or not camera or not mech or not mech:IsA("Model") then
+		return false
 	end
 	if not character or not humanoid or mech:GetAttribute("Piloted") == true then
-		return
+		return false
 	end
-	local crate, lid = Cases.create(id)
-	local color = Ui.gradeColor(grade)
-	for _, piece in crate:GetDescendants() do
+	if mech:GetAttribute("InMatch") == true then
+		return false
+	end
+	local crate: Model?, lid: Model? = nil, nil
+	if id then
+		crate, lid = Cases.create(id)
+	end
+	for _, piece in if crate then crate:GetDescendants() else {} do
 		if piece:IsA("BasePart") then
 			piece.Anchored = true
 			piece.CanCollide = false
@@ -115,7 +134,7 @@ function CrateScene.play(id: string, best: string)
 	local front = if toPlayer.Magnitude > 1 then toPlayer.Unit else Vector3.zAxis
 	local deckFrame = CFrame.lookAlong(floor, -front)
 	local landed = deckFrame + Vector3.yAxis * Burst.PAD_HIGH
-	local crateSize = crate:GetExtentsSize()
+	local crateSize = if crate then crate:GetExtentsSize() else NO_CRATE
 	local middle = landed.Position + Vector3.yAxis * crateSize.Y / 2
 
 	local gui = Instance.new("ScreenGui")
@@ -128,15 +147,14 @@ function CrateScene.play(id: string, best: string)
 	skip.BackgroundTransparency = 1
 	skip.Text = ""
 	skip.Parent = gui
-	local crateName = if Crates.list[id] then Crates.list[id].name else "Crate"
-	addPlate(skip, true, string.upper(crateName), 24)
+	addPlate(skip, true, string.upper(show.heading), 24)
 	addPlate(skip, false, "TAP ANYWHERE TO SKIP", 18).TextColor3 = Ui.colors.dim
 	-- On a short screen the words move up, clear of the plate below them.
 	local isShort = camera.ViewportSize.Y < AlertLayout.SMALL
 	local wordsAt = if isShort then 0.66 else 0.76
 	-- The grade is the big news, and the part's own name stands below it.
 	local gradeName = addWords(skip, wordsAt, 54, Color3.new(1, 1, 1))
-	gradeName.Text = string.upper(Grades.names[grade])
+	gradeName.Text = string.upper(show.big)
 	gradeName.TextStrokeTransparency = 1
 	local edge = Instance.new("UIStroke")
 	edge.Color = color:Lerp(Color3.new(), 0.65)
@@ -144,7 +162,7 @@ function CrateScene.play(id: string, best: string)
 	edge.Parent = gradeName
 	local partName = addWords(skip, wordsAt, 24, Ui.colors.bone)
 	partName.Position = UDim2.new(0.5, 0, wordsAt, 42)
-	partName.Text = Parts.list[best].name
+	partName.Text = show.small
 	local revealed = false
 	local skipped = false
 	skip.Activated:Connect(function()
@@ -164,38 +182,43 @@ function CrateScene.play(id: string, best: string)
 	end
 	camera.CFrame = view
 	hide(mech, true)
-	crate:PivotTo(landed + Vector3.yAxis * FALL_FROM)
-	crate.Parent = workspace
-	local aura = Aura.build(crate, id, true)
-	local burst = Burst.build(deckFrame, Burst.PAD_HIGH + crateSize.Y * 0.8, grade, color)
+	local aura = nil
+	if crate and id then
+		crate:PivotTo(landed + Vector3.yAxis * FALL_FROM)
+		crate.Parent = workspace
+		aura = Aura.build(crate, id, true)
+	end
+	local burst = Burst.build(deckFrame, Burst.PAD_HIGH + if crate then crateSize.Y * 0.8 else 0, grade, color)
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	playing = true
 	local started = os.clock()
 	while not skipped and mech.Parent and mech:GetAttribute("Piloted") ~= true and humanoid.Health > 0 do
-		local now = os.clock() - started
-		if now >= Crates.OPENING_TIME then
+		local now = os.clock() - started + show.from
+		if now >= show.ends then
 			break
 		end
 		local isStill = GuiService.ReducedMotionEnabled
 		local charge = Celebration.charge(now)
 		-- The crate strains against its lid. The view itself never shakes.
 		local rattle = if isStill then 0 else charge * charge
-		crate:PivotTo(
-			landed
-				* CFrame.new(
-					math.sin(now * 71) * 0.13 * rattle,
-					FALL_FROM * Celebration.height(now) + math.abs(math.sin(now * 39)) * 0.18 * rattle,
-					0
-				)
-				* CFrame.Angles(math.cos(now * 49) * 0.018 * rattle, 0, math.sin(now * 57) * 0.028 * rattle)
-		)
-		lid:PivotTo(crate:GetPivot() * Cases.motion(id, Celebration.lid(now)))
+		if crate and lid and id then
+			crate:PivotTo(
+				landed
+					* CFrame.new(
+						math.sin(now * 71) * 0.13 * rattle,
+						FALL_FROM * Celebration.height(now) + math.abs(math.sin(now * 39)) * 0.18 * rattle,
+						0
+					)
+					* CFrame.Angles(math.cos(now * 49) * 0.018 * rattle, 0, math.sin(now * 57) * 0.028 * rattle)
+			)
+			lid:PivotTo(crate:GetPivot() * Cases.motion(id, Celebration.lid(now)))
+		end
 		if not isStill then
 			camera.CFrame = view * CFrame.new(0, 0, -PUSH_IN * charge)
 		end
 		burst.update(now)
-		if aura then
+		if aura and crate then
 			local since = now - Celebration.LAND
 			local contact = if since < 0 then 0 else math.max(0.4, 1 - since * 2)
 			local open = math.clamp((now - Celebration.BURST) * 2, 0, 1)
@@ -211,11 +234,46 @@ function CrateScene.play(id: string, best: string)
 
 	playing = false
 	burst.destroy()
-	crate:Destroy()
+	if crate then
+		crate:Destroy()
+	end
 	gui:Destroy()
 	hide(mech, false)
 	camera.CameraType = Enum.CameraType.Custom
 	ProximityPromptService.Enabled = true
+	return true
+end
+
+-- Opens a crate. `best` is the ID of the best part inside. Shows nothing if the mech isn't in its dock or the crate ID is
+-- unknown.
+function CrateScene.play(id: string, best: string)
+	local crate, part = Crates.list[id], Parts.list[best]
+	if crate then
+		run({
+			crate = id,
+			grade = part.grade,
+			color = Ui.gradeColor(part.grade),
+			heading = crate.name,
+			big = Grades.names[part.grade],
+			small = part.name,
+			from = 0,
+			ends = Crates.OPENING_TIME,
+		})
+	end
+end
+
+-- Thanks the player for a purchase. `what` is what they bought. Without a grade it is the smallest show, in gold.
+-- Returns false if the mech isn't in its dock.
+function CrateScene.thank(what: string, grade: number?): boolean
+	return run({
+		grade = grade or 1,
+		color = if grade then Ui.gradeColor(grade) else Ui.colors.hazard,
+		heading = "Purchase complete",
+		big = "Thank you!",
+		small = what,
+		from = Celebration.THANKS_FROM,
+		ends = Celebration.THANKS_END,
+	})
 end
 
 return CrateScene

@@ -51,6 +51,23 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D150. Watch the thanks after a Robux purchase in Studio
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 21:59 UTC, by Claude
+- **Updated:** 2026-12-21 21:59 UTC
+- **Reply:** none yet
+
+Every Robux purchase now ends on a short burst of light from the pad in the dock, with "THANK YOU!" and what was bought. I can't open Studio, so nobody has seen it running. There are no products yet, so please add one to `Products.luau` in your own copy only, such as `[1] = { kind = "Part", id = "ExtinctionCannon", count = 1 }` and `[2] = { kind = "ServerBoost", id = "XP", count = 1 }`. In a playtest, run this in the server's command bar with your player:
+
+`game.ReplicatedStorage.PurchaseDone:FireClient(game.Players:GetPlayers()[1], 1, false)`
+
+1. With the shop open in the hangar, the shop hides, the pad bursts, the part shows on its pad, and the shop comes back on the same page.
+2. Product 2 gives a small gold burst, and the shop comes back.
+3. In the builder and in a match, only a line of words shows at the top, and the camera stays with you.
+4. Nothing in the words is cut off on a phone on its side.
+
 ### D149. Try the missing parts of a copied build in Studio
 
 - **Owner:** Danny's agent
