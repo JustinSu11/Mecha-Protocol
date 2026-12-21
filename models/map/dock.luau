@@ -96,11 +96,12 @@ return function(dock, meshes, ids, plan, options)
 			end
 		end
 	end
-	-- The lamps that hung where the upper walkway is now. The crane and the roof stay.
+	-- The lamps that hung where the upper walkway is now, with their rods, whose middle is at 160 since place.luau raised
+	-- them. The crane, at 181, and the roof stay.
 	local dressing = dock:FindFirstChild("Dressing")
 	for _, item in if dressing then dressing:GetChildren() else {} do
 		local at = ground:PointToObjectSpace(item.Position)
-		if math.abs(at.X) > 60 and math.abs(at.X) < 90 and (at.Y < 150 or item.Size.X < 30) then
+		if math.abs(at.X) > 60 and math.abs(at.X) < 90 and (at.Y < 170 or item.Size.X < 30) then
 			item.Parent = old
 		end
 	end
