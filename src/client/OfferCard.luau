@@ -18,6 +18,10 @@ export type Offer = {
 	name: TextLabel,
 	paint: (tint: Tint) -> (),
 	setPrice: (price: string, currency: BuyText.Currency) -> (),
+	-- Words at the foot in place of a price: grey, such as "SOLD OUT", or orange for something to do that is free.
+	setWords: (words: string, isFree: boolean) -> (),
+	-- A small line under the picture, such as "3 crates".
+	setDetail: (text: string) -> (),
 	-- The red star, such as "SAVE" and "24%". Nothing hides it. Only true numbers go on it.
 	setSticker: (small: string?, big: string?) -> (),
 	-- The one best offer on a screen: a red ribbon on top, and the picture bobs.
@@ -32,6 +36,8 @@ local TINTS: { [Tint]: { top: Color3, bottom: Color3, lip: Color3 } } = {
 	Red = { top = Color3.fromHex("#ff6a4d"), bottom = Color3.fromHex("#b3161f"), lip = Color3.fromHex("#5d0709") },
 }
 local INK = Color3.fromHex("#07090c")
+local OFF = ColorSequence.new(Color3.fromHex("#5a6c80"), Color3.fromHex("#46586c"))
+local FREE = ColorSequence.new(Color3.fromHex("#ffb54d"), Color3.fromHex("#f7941d"))
 local STICKER, STICKER_EDGE = Color3.fromHex("#ff2f3a"), Color3.fromHex("#5d0709")
 local LIP, CORNER, RIM = 8, 10, 3
 -- The price at the foot takes this much of the card's height.
@@ -99,11 +105,17 @@ function OfferCard.create(parent: Instance, order: number): Offer
 	name.Position = UDim2.fromScale(0, 0.04)
 	name.Size = UDim2.fromScale(1, 0.15)
 
+	local detail = BuyButton.letters(face, 14, INK)
+	detail.AnchorPoint = Vector2.new(0, 1)
+	detail.Position = UDim2.fromScale(0, 1 - FOOT - 0.01)
+	detail.Size = UDim2.fromScale(1, 0.08)
+	detail.ZIndex = 2
+
 	local foot = box(face, "Foot")
 	foot.AnchorPoint = Vector2.new(0, 1)
 	foot.Position = UDim2.fromScale(0, 1)
 	foot.Size = UDim2.fromScale(1, FOOT)
-	BuyButton.gloss(foot, BuyButton.GLOSS)
+	local footGloss = BuyButton.gloss(foot, BuyButton.GLOSS)
 	BuyButton.corner(foot, CORNER)
 	Ui.stroke(foot, BuyButton.RIM, 2)
 	local price = BuyButton.letters(foot, 24, BuyButton.RIM)
@@ -144,12 +156,14 @@ function OfferCard.create(parent: Instance, order: number): Offer
 
 	-- Every text grows with the card.
 	local cost, currency: BuyText.Currency = "", "Robux"
+	local words: string? = nil
 	local small, big: string? = nil, nil
 	local function fit()
 		local size = button.AbsoluteSize
 		name.TextSize = math.max(math.floor(math.min(size.X * 0.15, size.Y * 0.12)), 12)
 		price.TextSize = math.max(math.floor(math.min(size.Y * FOOT * 0.62, size.X * 0.2)), 14)
-		price.Text = BuyButton.price(cost, currency, price.TextSize)
+		price.Text = words or BuyButton.price(cost, currency, price.TextSize)
+		detail.TextSize = math.max(math.floor(math.min(size.X * 0.075, size.Y * 0.055)), 11)
 		best.TextSize = math.max(math.floor(size.Y * 0.06), 11)
 		local wide = size.X * STAR
 		said.Text = `<font size="{math.max(math.floor(wide * 0.18), 9)}">{small or ""}</font>\n`
@@ -196,8 +210,17 @@ function OfferCard.create(parent: Instance, order: number): Offer
 			lip.BackgroundColor3 = colors.lip
 		end,
 		setPrice = function(text: string, kind: BuyText.Currency)
-			cost, currency = text, kind
+			cost, currency, words = text, kind, nil
+			footGloss.Color = BuyButton.GLOSS
 			fit()
+		end,
+		setWords = function(text: string, isFree: boolean)
+			words = text
+			footGloss.Color = if isFree then FREE else OFF
+			fit()
+		end,
+		setDetail = function(text: string)
+			detail.Text = text
 		end,
 		setSticker = function(first: string?, second: string?)
 			small, big = first, second

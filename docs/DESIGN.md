@@ -225,7 +225,7 @@ In the hangar, an orange plate at the top says what is happening and the time, w
 
 ### Look of the screens
 
-**Every screen looks like Robocraft's, and sells like the top Roblox games.** Justin asked for this on 2026-12-21, for the shop and every other screen, and approved the look the same day. The game world stays visible behind a screen, and alerts block as little as possible. It replaces the bright blue look. The world, the hangar and the models stay grimdark. The design is the [shop in Robocraft's look](https://claude.ai/artifact/WSzwGWp2JAQuozyn6vQKUw), with pictures in [docs/screens](screens/README.md#shop-robocraft-look). The game builds every screen from `src/client/ShopUi.luau`. The shop, the hangar, the fight, the match results and the spectator view follow their new frames. The inventory and the builder have [frames too](screens/README.md#the-other-screens-robocraft-look), but keep their old layout in the game until they are built. The remaining windows have the new colors, fonts and pieces in their old layout.
+**Every screen looks like Robocraft's, and sells like the top Roblox games.** Justin asked for this on 2026-12-21, for the shop and every other screen, and approved the look the same day. The game world stays visible behind a screen, and alerts block as little as possible. It replaces the bright blue look. The world, the hangar and the models stay grimdark. The design is the [shop in Robocraft's look](https://claude.ai/artifact/WSzwGWp2JAQuozyn6vQKUw), with pictures in [docs/screens](screens/README.md#shop-robocraft-look). The game builds every screen from `src/client/ShopUi.luau`. The shop, the hangar, the parts window, the fight, the match results and the spectator view follow their new frames. The builder has [frames too](screens/README.md#the-other-screens-robocraft-look), but keeps its old layout in the game until it is built. The remaining windows have the new colors, fonts and pieces in their old layout.
 
 | Piece | Look |
 | --- | --- |
@@ -251,7 +251,7 @@ In the hangar, an orange plate at the top says what is happening and the time, w
 
 #### The shop's look
 
-**The shop looks like Robocraft's Robot Shop and sells like the top Roblox games.** A bar across the top holds the tabs, the Scrap and the way out, and the cards lie over the hangar. A picked part or crate stands in the hangar itself, with one panel at the right. On a keyboard, 1 to 5 switch the tabs. The selling principles from 2026-12-20 stay:
+**The shop looks like Robocraft's Robot Shop and sells like the top Roblox games.** A bar across the top holds the tabs, the Scrap and the way out, and the cards lie over the hangar. A picked part or crate stands in the hangar itself, with one panel at the right. On a keyboard, 1 to 6 switch the tabs. The selling principles from 2026-12-20 stay:
 
 | Principle | What the shop does |
 | --- | --- |
@@ -1320,7 +1320,7 @@ These are our own starting numbers, to adjust after the load test. Roblox gives 
 
 - Any 10 parts of the same grade work, and the player chooses which part of the next grade they get. The choice is always the normal version, never a paid-only one.
 - It is never random, because Roblox treats random fusing as a paid random item when paid parts go in.
-- **Where it lives:** Justin asked for fusing to be part of the inventory. The hangar's INVENTORY button opens a window with two tabs. PARTS lists every part the player owns with the best grade first, how many are spare, and what a tapped part does. FUSE is the fusing page. A tapped part with a spare copy has a button that opens FUSE on its grade. Justin chose on 2026-12-18 that the inventory is its own window in the hangar, not the builder's part list. What the PARTS tab shows is Claude's choice. Since 2026-12-21 it follows the [game screens canvas](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e) Justin had built: a grid of shop-style cards with the part's model, its grade's color and an "x3" count, and a tapped part big at the right with its numbers and the fuse button. FUSE shows the parts going in, an arrow and the part that comes out above the lists. The canvas draws three slots; the game keeps the ten parts the rules need, so one picture with "4/10" stands for them (Claude's choice).
+- **Where it lives:** Justin asked for fusing to be part of the inventory. The hangar's INVENTORY button opens a window with two tabs. PARTS lists every part the player owns with the best grade first, how many are spare, and what a tapped part does. FUSE is the fusing page. A tapped part with a spare copy has a button that opens FUSE on its grade. Justin chose on 2026-12-18 that the inventory is its own window in the hangar, not the builder's part list. The PARTS tab follows its [Robocraft-look frame](screens/README.md#the-other-screens-robocraft-look) since 2026-12-21: the kinds in a column at the left, cards filled with the grade's color and how many the player owns, and the picked part at the right with its numbers. Its panel can also sell a spare one, for the same Scrap as the shop. FUSE shows the parts going in, an arrow and the part that comes out above the lists. The canvas draws three slots; the game keeps the ten parts the rules need, so one picture with "4/10" stands for them (Claude's choice).
 - It can't flood the game with rare parts. A free player doing 5 fights a day who fuses every crate part gets about 15 parts of grade 7 a year instead of about 6, and a Forbidden part would take them decades. Parts bought with Scrap can be fused too, on purpose, and ten Siege-Grade parts make one Warlord-Grade part. Price Siege-Grade parts high enough that this stays a long grind.
 
 ## Loot boxes and store
@@ -1562,6 +1562,7 @@ Justin approved on 2026-12-21 boosts that one player buys for everyone in the se
 - **It doubles only the match reward:** the Scrap and XP a fight pays. Looted Scrap is never doubled, so a boost can't buy a win (pillar 3).
 - Everyone in the server sees who bought it, and the time left.
 - It ends with the server. It is never a gift, since everyone already gets it.
+- Both are in the shop's Extras tab.
 
 ### Season pass
 
@@ -1647,6 +1648,8 @@ Justin agreed to numbered limited palettes on 2026-12-21. The details are Claude
 - They cost 199 Robux, set from RIVALS, which sells single skins for 299 to 599. Normal palettes are planned at 25 to 75.
 - All servers share one count. A copy is set aside while the purchase window is open, for an hour at most, so nobody pays for one that is gone. Only a payment that arrives later than that can go past 500, because the game can't give Robux back.
 - They can't be gifted.
+- The first three are Molten Slag (furnace orange), Coolant Leak (glowing teal) and Gilded Wreck (worn gold), 12 colors each.
+- The shop's Extras tab shows them with how many copies are left. Under 50 the card turns red. A sold-out one stays there in grey.
 
 ### Gifts
 

@@ -76,6 +76,15 @@ Approved by Justin on 2026-12-21, after the name tags of Roblox BedWars. In the 
 | --- | --- | --- |
 | Picking a title | [pc](titles/pc.jpg) | [phone](titles/phone.jpg) |
 
+## Extras
+
+Approved by Justin on 2026-12-21. The boost cards come from Steal a Brainrot's server luck card, and the numbered copies from Roblox Marketplace limiteds. In the game both groups share one page, and the rays behind the pictures wait for an image.
+
+| What | PC | Phone |
+| --- | --- | --- |
+| Server boosts | [pc](extras/boosts-pc.jpg) | [phone](extras/boosts-phone.jpg) |
+| Limited palettes | [pc](extras/limited-pc.jpg) | [phone](extras/limited-phone.jpg) |
+
 ## The other screens, Robocraft look
 
 Designed by Claude on 2026-12-21, in the look Justin approved the same day for every screen. They haven't said anything about these layouts yet. They are on the same [canvas](https://claude.ai/artifact/WSzwGWp2JAQuozyn6vQKUw), below the shop. Names and numbers are sample data.
@@ -90,12 +99,14 @@ Designed by Claude on 2026-12-21, in the look Justin approved the same day for e
 | Hangar, on foot | [hangar](robocraft/hangar.jpg) | yes |
 | Fight | [fight](robocraft/fight.jpg) | yes |
 | End of a match | [results](robocraft/results.jpg) | yes |
-| Your parts | [parts](robocraft/parts.jpg) | not yet |
+| Your parts | [parts](robocraft/parts.jpg) | yes |
 | Builder, flying | [builder](robocraft/builder.jpg) | not yet |
 | Builder, parts open | [builder-parts](robocraft/builder-parts.jpg) | not yet |
 | Watching a fight | [watching](robocraft/watching.jpg) | yes |
 
-In the hangar, the Leaderboard button stays, below the level, and the first steps of a new player keep their own box at the top middle. What the game does differently in a fight: there is no list of who destroyed whom yet, and the score and the damage sit in the top left corner with the other lines.
+In the hangar, the Leaderboard button stays, below the level, and the first steps of a new player keep their own box at the top middle. What the game does differently in the parts window: the icons of the kinds are small pictures of our own parts, JOINTS and ARMS have their own rows, SELL shows its price, and there is no red dot yet, because the game doesn't keep track of which parts are new.
+
+What the game does differently in a fight: there is no list of who destroyed whom yet, and the score and the damage sit in the top left corner with the other lines.
 
 ## Shop
 

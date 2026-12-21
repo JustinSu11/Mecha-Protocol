@@ -7,8 +7,9 @@ export type Coat = { number }
 -- `level` is the level that unlocks a color, and `achievement` the ID of the achievement that does. Everyone has the
 -- colors without any of these. `pack` is the ID of the pack that has the color.
 export type Color = { name: string, rgb: { number }, level: number?, achievement: string?, pack: string? }
--- A pack with a `season` only comes from the premium track of that season. The shop never sells it.
-export type Pack = { id: string, name: string, season: number?, colors: { Color } }
+-- A pack with a `season` only comes from the premium track of that season. The shop never sells it. A `limited` one has
+-- numbered copies and sells out. See LimitedStock.
+export type Pack = { id: string, name: string, season: number?, limited: boolean?, colors: { Color } }
 
 -- A part has one finish for all its pieces. Saves store positions in this list, so only ever add to the end.
 Paint.FINISHES = { "Matte", "Metal", "Glow", "Rust", "Tread", "Foil", "Concrete" }
@@ -306,6 +307,64 @@ local packs: { Pack } = {
 			{ name = "Crane Yellow", rgb = { 255, 200, 0 } },
 			{ name = "Deep Enamel", rgb = { 20, 48, 92 } },
 			{ name = "Signal Enamel", rgb = { 200, 16, 46 } },
+		},
+	},
+	-- The limited palettes. The names and colors are Claude's choice.
+	{
+		id = "MoltenSlag",
+		name = "Molten Slag",
+		limited = true,
+		colors = {
+			{ name = "Burnt Crust", rgb = { 43, 26, 18 } },
+			{ name = "Cooling Slag", rgb = { 107, 42, 16 } },
+			{ name = "Molten Pour", rgb = { 255, 106, 0 } },
+			{ name = "Furnace Mouth", rgb = { 255, 207, 46 } },
+			{ name = "Ladle Steel", rgb = { 90, 95, 102 } },
+			{ name = "Baked Clay", rgb = { 138, 59, 18 } },
+			{ name = "Ember Drip", rgb = { 255, 154, 60 } },
+			{ name = "Ash Bed", rgb = { 36, 39, 44 } },
+			{ name = "Red Heat", rgb = { 196, 74, 8 } },
+			{ name = "Melt White", rgb = { 255, 224, 138 } },
+			{ name = "Tap Iron", rgb = { 59, 63, 70 } },
+			{ name = "Dead Coal", rgb = { 21, 23, 25 } },
+		},
+	},
+	{
+		id = "CoolantLeak",
+		name = "Coolant Leak",
+		limited = true,
+		colors = {
+			{ name = "Sump Water", rgb = { 11, 43, 42 } },
+			{ name = "Reactor Coolant", rgb = { 0, 224, 198 } },
+			{ name = "Coolant Mist", rgb = { 182, 255, 244 } },
+			{ name = "Pipe Grey", rgb = { 58, 63, 70 } },
+			{ name = "Deep Tank", rgb = { 15, 92, 87 } },
+			{ name = "Verdigris Line", rgb = { 34, 166, 153 } },
+			{ name = "Pressure Foam", rgb = { 230, 255, 251 } },
+			{ name = "Pump Black", rgb = { 28, 32, 36 } },
+			{ name = "Drip Tray", rgb = { 8, 127, 120 } },
+			{ name = "Leak Glow", rgb = { 106, 242, 224 } },
+			{ name = "Radiator Fin", rgb = { 89, 98, 109 } },
+			{ name = "Drain Hole", rgb = { 16, 19, 22 } },
+		},
+	},
+	{
+		id = "GildedWreck",
+		name = "Gilded Wreck",
+		limited = true,
+		colors = {
+			{ name = "Vault Dark", rgb = { 29, 22, 8 } },
+			{ name = "Gold Leaf", rgb = { 212, 160, 23 } },
+			{ name = "Gold Glint", rgb = { 255, 241, 184 } },
+			{ name = "Worn Brass", rgb = { 107, 91, 62 } },
+			{ name = "Old Lacquer", rgb = { 59, 45, 16 } },
+			{ name = "Heavy Gold", rgb = { 168, 120, 8 } },
+			{ name = "Pale Gilt", rgb = { 242, 209, 107 } },
+			{ name = "Wreck Soot", rgb = { 42, 38, 32 } },
+			{ name = "Tarnish", rgb = { 125, 90, 8 } },
+			{ name = "Bullion", rgb = { 232, 185, 58 } },
+			{ name = "Dusty Trim", rgb = { 143, 130, 102 } },
+			{ name = "Hull Black", rgb = { 18, 16, 12 } },
 		},
 	},
 }

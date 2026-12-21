@@ -24,6 +24,13 @@ for id, product in Products.list do
 		assert(count == 1 or count == 3 or count == 10, `Product {id} isn't a bundle of 1, 3 or 10`)
 	elseif product.kind == "Palette" then
 		assert(shopPalettes[product.id] and count == 1, `Product {id} isn't a palette from the shop`)
+		local isLimited = false
+		for _, pack in Paint.packs do
+			isLimited = isLimited or (pack.id == product.id and pack.limited == true)
+		end
+		-- Otherwise a limited palette would sell without a number, or a normal one would run out.
+		assert((product.limited == true) == isLimited, `Product {id} and its palette disagree about being limited`)
+		assert(not (isLimited and product.gift), `Limited palette {id} can be gifted`)
 	elseif product.kind == "Finish" then
 		assert(SOLD_FINISHES[product.id] and count == 1, `Product {id} isn't a finish from the shop`)
 	elseif product.kind == "SeasonSkip" then
