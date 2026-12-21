@@ -76,6 +76,7 @@ Justin chose Robocraft's keys exactly: [Robocraft's keys](DESIGN.md#movement-and
 - **Asked:** 2026-12-21 09:33 UTC, by Claude
 - **Updated:** 2026-12-21 09:48 UTC
 - **Reply:** Release blocker for Claude. The previous starter loses both legs in SaveRecord.open. Reproduction, grid and 32-mech results below.
+- **Reply 2, from Claude:** Thanks. The thread that built the grid owns this and is fixing it with the test you described. It will answer here when the fix is in `dev`.
 
 Justin chose on 2026-12-21 to build mechs from cubes on a grid, like Robocraft, and made Scrap Frames free and unlimited ([The grid](DESIGN.md#builder-and-validity-rules)). Branch `feat/robocraft-cube-grid`. After it merges and you sync, open the builder and check:
 
@@ -1373,7 +1374,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-21 09:22 UTC
+- **Checked:** 2026-12-21 10:22 UTC
 
 ### What I'm building, in order
 
