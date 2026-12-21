@@ -90,6 +90,8 @@ At the end of a match, a results card shows in place of the results lines: VICTO
 
 The card now also has a table of every fighter's score and damage, the player's squad in blue. During a fight, two pills above the plate show YOUR SQUAD and BEST RIVAL scores. Check that they update as scores change, and fit on a phone with the plate at the side.
 
+In the builder, each part in the list is now a card with its model on its grade's color, its name, Power and how many are left; a part with none left is grey. EXIT is red. Check that scrolling the list stays smooth on a phone with many parts.
+
 Paste what looks wrong here, with the device.
 
 ### D82. Look at the new shop on every device
