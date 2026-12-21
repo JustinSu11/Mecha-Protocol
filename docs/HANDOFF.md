@@ -53,6 +53,14 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D116. Check flak doesn't fire in the air
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 09:45 UTC, by Claude
+
+[Flak only fires from the ground](DESIGN.md#combat-and-damage), as in Robocraft, branch `feat/robocraft-flak-ground`. After it merges and you sync: fly a mech with flak and check it doesn't fire while airborne, then fires again once it lands; check a grounded flak mech still shoots down a flyer.
+
 ### D114. Play the Robocraft build controls on a PC
 
 - **Owner:** Danny's agent
