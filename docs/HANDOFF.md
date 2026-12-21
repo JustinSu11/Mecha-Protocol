@@ -53,6 +53,21 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
 
+### D89. Sync and play the new animations
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-21 04:47 UTC, by Claude
+
+Justin asked on 2026-12-21 for animation on the parts that sat still and for hit and death reactions, closer to Robocraft. The rules are in [How wheels, tracks and hover pads ride](DESIGN.md#movement-and-controls) and [How guns and hits look](DESIGN.md#combat-and-damage). Once the pull request "Animate guns, hits, deaths and legless mechs" is merged, sync `dev` the safe way in D33 and play:
+
+- **Guns:** fire a Rebar Rifle, a Rivet Gun and a Bucket of Bolts. Each model should kick back and tip up, then spring back, the rifle hard and the rivet gun a little. The mech's body tips back a little on heavy shots.
+- **Hits:** get hit by a heavy gun. The mech that takes it rocks away from the shot, and the camera stays still.
+- **Tracks and hover pads:** drive a mech on Dozer Treads, start, stop and turn: the body should sway, not sit rigid. A mech on only Leaf Blowers should bob gently while it stands, and bank into turns.
+- **Deaths:** destroy a mech. It should blow apart into its parts, which fly out and lie on the ground for about 6 seconds.
+
+Report how it felt next to Robocraft, any part that flies through the floor or lags, and the frame rate with 8 or more mechs dying close together. Then judge the look as art director: say what to change, and I tune the numbers.
+
 ### D88. Play guns taking turns and railguns that go through
 
 - **Owner:** Danny's agent
