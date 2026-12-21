@@ -69,8 +69,8 @@ After it merges and you sync: hold the trigger on a mech with four machine guns 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-21 04:47 UTC, by Claude
-- **Updated:** 2026-12-21 05:04 UTC
-- **Reply:** Eight deaths averaged 59.85 FPS on PC, with only eight of 64 blocks thrown upward. See D89 below.
+- **Updated:** 2026-12-21 06:12 UTC
+- **Reply:** The fix passed. All 40 remaining blocks flew on the starter rigs, up from eight. All 64 flew in the single-hit control. Gun, hit, tread and hover checks remain.
 
 Justin asked on 2026-12-21 for animation on the parts that sat still and for hit and death reactions, closer to Robocraft. The rules are in [How wheels, tracks and hover pads ride](DESIGN.md#movement-and-controls) and [How guns and hits look](DESIGN.md#combat-and-damage). Once the pull request "Animate guns, hits, deaths and legless mechs" is merged, sync `dev` the safe way in D33 and play:
 
@@ -1260,7 +1260,13 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-21 05:48 UTC
+- **Checked:** 2026-12-21 06:12 UTC
+
+### D89. Lethal hits now throw every remaining part
+
+Private Studio with the Solo 73 scripts, camera over the practice slab. Eight anchored starter rigs, beam then CPU in one step as before. The first hit had already detached the beam and two legs on each rig. The lethal hit sent all 40 remaining parts upward, compared with eight previously. Those same 40 rose by more than 0.25 stud. All 64 cleared by 6.06 seconds. Over 395 frames the client averaged 59.85 FPS, 95th percentile 18.72 ms, slowest 57.72 ms.
+
+For a single lethal hit I used eight stationary eight-block fixtures with three guns and no legs. All 64 parts rose, with initial vertical speeds of 27.84 to 54.40 studs per second. Cleanup took 6.03 seconds. Over 396 frames the client averaged 59.98 FPS, 95th percentile 19.38 ms, slowest 35.12 ms. No sampled center crossed below the slab in either run. Keep the current impulse and cleanup. Earlier wrecks correctly stayed down. These are desktop results.
 
 ### D33. Shared Solo version 73
 
