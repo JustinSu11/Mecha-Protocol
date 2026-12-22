@@ -31,7 +31,8 @@ BONES = {
     "Head": (0, 1.0, 1.6),
     "Jaw": (0, 1.1, 0.8),
     "Gate": (0, -4.6, 0),
-    "Drift": (0, -0.03, 0),
+    "DriftA": (0, -0.03, 0),
+    "DriftB": (0, -0.03, 0),
 }
 
 # What the ice that doesn't move hangs on. It turns with the wolf when the part is on a wall, and the steel on Root doesn't.

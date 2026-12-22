@@ -12,7 +12,7 @@ Justin named these on 2026-12-22 as the quality every Forbidden part has to reac
 | Volcano wheel | Lava glows in the cracks of a wheel of black rock. | Preview |
 | Dying star thruster | A sphere of panels draws the energy off a small star and into the nozzle. | Preview |
 
-The wolf and the mirror are shown in the newer shape that fits every side of a mech. Justin asked for that change, and has not judged the new shape yet.
+The wolf and the mirror are shown in the newer shape that fits every side of a mech. Justin asked for that change and approved the new shapes.
 
 ![Lightning dragon EMP](lightning-dragon-emp.jpg)
 ![Ice wolf blink](ice-wolf-blink.jpg)

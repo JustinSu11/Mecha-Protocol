@@ -402,10 +402,10 @@ def blizzard(middle, radius):
 
 
 def adrift():
-    """Small pieces of ice that float around the wolf."""
+    """Small pieces of ice that float next to the wolf, in two groups that rise and sink in turn."""
     r, out = np.random.default_rng(9), []
     for i in range(16):
         a, far = i * 2.4, r.uniform(4.6, 6.2)
         at = (far * math.sin(a), far * math.cos(a), r.uniform(1.5, 8.5))
-        out.append(Shard("Drift", *crystal(at, r.normal(size=3), r.uniform(0.35, 0.8), r.uniform(0.12, 0.22), 700 + i, sides=5, rooted=False)))
+        out.append(Shard("DriftA" if i % 2 else "DriftB", *crystal(at, r.normal(size=3), r.uniform(0.35, 0.8), r.uniform(0.12, 0.22), 700 + i, sides=5, rooted=False)))
     return out

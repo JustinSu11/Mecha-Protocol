@@ -33,9 +33,10 @@ IceWolf.bones = {
 	Neck = { at = { 0, -2.4, 0 }, on = "Body" },
 	Head = { at = { 0, 1, 1.6 }, on = "Neck" },
 	Jaw = { at = { 0, 1.1, 0.8 }, on = "Head" },
-	-- The blizzard in the ring, and the small ice that floats around the wolf.
+	-- The blizzard in the ring, and the small ice that floats next to the wolf.
 	Gate = { at = { 0, -4.6, 0 } },
-	Drift = { at = { 0, -0.03, 0 } },
+	DriftA = { at = { 0, -0.03, 0 } },
+	DriftB = { at = { 0, -0.03, 0 } },
 } :: { [string]: ShowpieceKit.Bone }
 
 local function wave(now: number, turns: number, ahead: number): number
@@ -70,8 +71,10 @@ function IceWolf.move(name: string, now: number): (number, number, number, numbe
 		return 0, 0, 0, -0.16 - 0.04 * breath, 0, 0
 	elseif name == "Gate" then
 		return 0, 0, 0, 0, now / IceWolf.SECONDS * 2 * math.pi, 0
-	elseif name == "Drift" then
-		return 0, 0.12 * wave(now, 1, 0), 0, 0, now / IceWolf.SECONDS * 2 * math.pi, 0
+	elseif name == "DriftA" or name == "DriftB" then
+		-- The shards stay where they are and only float. Justin asked for no swirling on 2026-12-22.
+		local side = if name == "DriftA" then 1 else -1
+		return 0, 0.16 * side * wave(now, 2, 0), 0, 0, 0.012 * side * wave(now, 1, 1), 0
 	end
 	return 0, 0, 0, 0, 0, 0
 end

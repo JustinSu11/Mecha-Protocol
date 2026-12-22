@@ -82,7 +82,10 @@ run(Motion.SECONDS, function()
 end)
 for _, name in bones do
 	assert(farthest[name] > 0.01, `{name} never moves`)
-	if name ~= "Gate" and name ~= "Drift" then
+	if name == "DriftA" or name == "DriftB" then
+		-- "No swirling of the ice shards" (Justin, 2026-12-22): they stay in place and float a little.
+		assert(farthest[name] < 0.25, `{name} doesn't stay in place`)
+	elseif name ~= "Gate" then
 		assert(farthest[name] < 0.6, `{name} moves too much for a calm wolf`)
 	end
 end

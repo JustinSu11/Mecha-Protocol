@@ -9,7 +9,7 @@
 | Channel | What it is | Color | Full | Light |
 | --- | --- | --- | --- | --- |
 | `Primary` | The wolf | `#95cfff` | 4,692 | 2,599 |
-| `Secondary` | The spikes around the ring, the blizzard in it, the ice that floats around | `#95cfff` | 2,230 | 1,296 |
+| `Secondary` | The spikes around the ring, the blizzard in it, the ice that floats next to the wolf | `#95cfff` | 2,230 | 1,296 |
 | `Accent` | A strip on each foot of the housing | `#eac49a` | 272 | 272 |
 | `Hardware` | The ring and its housing | `#353039` | 3,436 | 3,436 |
 | `Detail` | The white edges of the ice | `#d9edff` | 6,592 | 2,200 |
@@ -19,9 +19,9 @@
 
 **No textures.** The ice has its shades in the colors of its points, as a share of the paint. The frosted edges are thin strips.
 
-**Bones:** six that move: body, neck, head, jaw, the blizzard and the small ice that floats around. `Still` holds the ice that doesn't move, and `Root` the steel. `src/shared/IceWolf.luau` has how each one moves and all colors of the effect. `src/client/ShowpiecePlayer.luau` plays it.
+**Bones:** seven that move: body, neck, head, jaw, the blizzard, and two for the small ice that floats next to the wolf. `Still` holds the ice that doesn't move, and `Root` the steel. `src/shared/IceWolf.luau` has how each one moves and all colors of the effect. `src/client/ShowpiecePlayer.luau` plays it.
 
-**The effect:** the wolf breathes three times in 8 seconds, and its core glows with it. A cloud of breath leaves its mouth each time. The blizzard turns once in 8 seconds, snow blows out of the ring, and cold air sinks from it. Nothing bursts.
+**The effect:** the wolf breathes three times in 8 seconds, and its core glows with it. A cloud of breath leaves its mouth each time. The blizzard turns once in 8 seconds, snow blows out of the ring, and cold air sinks from it. The small shards stay in place and only float, because Justin asked for no swirling. Nothing bursts.
 
 **What it costs:** the 3 closest showpieces of any kind move, wolves and dragons together. On a phone and from 400 studs away only the closest one moves, without lamps, snow or cold air. All others show the light model.
 

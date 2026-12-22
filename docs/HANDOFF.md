@@ -57,7 +57,7 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 - **Status:** open
 - **Asked:** 2026-12-22 11:10 UTC, by Claude
 
-Justin approved [a film](references/ice-wolf/README.md) of an ice wolf on a Forbidden blink. Then Justin asked for a shape that looks right on every side of a mech, so the wolf now breaks out of a flat ring. [The sheet](models/ice-wolf.md) shows the model for the game on four sides. It works like D219, and moves only a little, as Justin asked. Justin has not judged the new shape yet.
+Justin approved [a film](references/ice-wolf/README.md) of an ice wolf on a Forbidden blink. Then Justin asked for a shape that looks right on every side of a mech, so the wolf now breaks out of a flat ring. [The sheet](models/ice-wolf.md) shows the model for the game on four sides. It works like D219, and moves only a little, as Justin asked. Justin approved the new shape on 2026-12-22, with shards that float in place and don't swirl.
 
 1. **Now:** judge the sheet with the seven questions, with the film for the ice and the wolf. It has no wireframe view, because Claude's computer can't draw it.
 2. **Leave the upload to Claude.** Please don't sync the branch before it is merged.
