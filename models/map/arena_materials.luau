@@ -2,7 +2,7 @@
 -- Puts the arena's own textures (arena_textures.py) on the map: `require(...)()` in Studio, after cover.luau.
 --
 -- Mechs paint with CorrodedMetal too, so the plate goes on part by part: the module templates in
--- ServerStorage.ScrapyardKit.Modules, and the Layout, Dressing and Cover of the arena. Sandstone pieces become Rock with
+-- ServerStorage.ScrapyardKit.Modules, and the Layout, Dressing and Cover of the arena. Sandstone and Rock pieces get
 -- the rock texture. Terrain materials are used by nothing else, so they get the rock and dirt as overrides.
 
 local MaterialService = game:GetService("MaterialService")
@@ -61,8 +61,8 @@ return function()
 				if d.Material == Enum.Material.CorrodedMetal then
 					d.MaterialVariant = "YardRust"
 					count += 1
-				elseif d.Material == Enum.Material.Sandstone then
-					d:SetAttribute("MaterialBefore", "Sandstone")
+				elseif d.Material == Enum.Material.Sandstone or d.Material == Enum.Material.Rock then
+					d:SetAttribute("MaterialBefore", d.Material.Name)
 					d.Material = Enum.Material.Rock
 					d.MaterialVariant = "YardRock"
 					count += 1
