@@ -244,7 +244,8 @@ In the hangar, an orange plate at the top says what is happening and the time, w
 | Scrap | Gold, wherever a price or a balance shows |
 | Parts | A strip in the grade's color with its name in black, over a picture tinted in that color |
 | Text | Oswald in capitals for headings and buttons, Titillium Web for the rest. Roblox ships both |
-| The buttons at the left edge | See-through tabs with an orange icon and name, like the kinds in Robocraft's inventory. Leaving the mech is red |
+| The buttons at the left edge | See-through tabs with an orange icon and name, like the kinds in Robocraft's inventory. Leaving the mech is red. On a phone they fold into one hamburger button, which opens them as a grid with icons and names and has a red dot while something in it is new. Justin asked for that on 2026-12-21; the grid is Claude's choice. Leaving the mech stays outside it |
+| FIRE on a phone | A red disc of 84 pixels, nearly twice the other buttons, because a pilot holds it most (Fitts's law). Justin approved it on 2026-12-21. The weapon tiles sit to the left of the buttons |
 | The top of the hangar | An orange plate in the middle says what happens next, such as the next match. The level and the Scrap sit at the top right, with the Leaderboard button below. On a phone there is no room for them there, so they are lines under the orange plate |
 
 - **Every screen is designed first, in Figma or with the Claude design skill, then brought into the game.** Justin asked for this on 2026-12-20. The rule is in [AGENTS.md](../AGENTS.md#screens).
@@ -916,7 +917,7 @@ Only one kind of weapon fires at a time, as in Robocraft. Justin chose this on 2
 
 - **Kinds come in build order.** The first kind built is 1, the next 2, and so on, so the keys stay the same from fight to fight. A fresh mech fires its first kind.
 - **Picking:** keys 1 to 9 on a keyboard, left and right on a gamepad's D-pad, or a tap on a tile on a phone. The mouse wheel stays on zoom, and the bumpers are taken by the ability and boost. There is no delay for switching.
-- **The HUD** shows a tile for each kind, with its name, how many the mech carries and its key: a row at the bottom middle on a PC, and at the top right on a phone held sideways, away from the fire button. The picked kind is gold and raised, the others dark. It only shows with two kinds or more. When they don't all fit, they move closer together, shrink if they have to, and only the picked kind shows its name (Claude's choice). See the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e).
+- **The HUD** shows a tile for each kind, with its name, how many the mech carries and its key: a row at the bottom middle on a PC, and at the top on a phone held sideways, to the left of the fire button. The picked kind is gold and raised, the others dark. It only shows with two kinds or more. When they don't all fit, they move closer together, shrink if they have to, and only the picked kind shows its name (Claude's choice). See the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e).
 - **A mech that loses every gun of its picked kind** fires its first kind left.
 - **Fists, blades and repair beams:** fists and repair beams are kinds like any gun. Blades and rams always work, since they hit by touch.
 - The crosshair and the energy arcs only count the picked kind. Bots pick the first kind that reaches their target.

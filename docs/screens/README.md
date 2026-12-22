@@ -103,6 +103,7 @@ Designed by Claude on 2026-12-21, in the look Justin approved the same day for e
 | Builder, flying | [builder](robocraft/builder.jpg) | yes |
 | Builder, parts open | [builder-parts](robocraft/builder-parts.jpg) | yes |
 | Watching a fight | [watching](robocraft/watching.jpg) | yes |
+| Phone only: the menu closed and open, and FIRE | [phone-controls](robocraft/phone-controls.jpg) | yes, but the Leaderboard button has no icon |
 
 In the hangar, the Leaderboard button stays, below the level, and the first steps of a new player keep their own box at the top middle. What the game does differently in the parts window: the icons of the kinds are small pictures of our own parts, JOINTS and ARMS have their own rows, SELL shows its price, and there is no red dot yet, because the game doesn't keep track of which parts are new.
 

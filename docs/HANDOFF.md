@@ -99,6 +99,20 @@ Justin asked for Robocraft's camera angle. The mech now stands in the lower half
 
 **How we know it works:** the top of the mech stays a little below the crosshair, and the view never jumps or ends up inside a wall.
 
+### D210. Try the hamburger menu and the bigger FIRE button on a phone
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 06:45 UTC, by Claude
+
+On phones the hangar's menu buttons now fold into one hamburger button, and FIRE is a red disc of 84 pixels. Justin approved both, see the [drawing](screens/robocraft/phone-controls.jpg). Claude couldn't run it in Studio. After you sync `dev`, in the emulator on a Galaxy A06 on its side, an iPhone upright and a tablet:
+
+1. **Open and close the menu** on foot, and tap each of its nine buttons. Then do the same in a docked mech, which has Shop and Invite, with Leave (X) above. Take one picture of each.
+2. **Turn the phone** while the menu is open, and look for buttons left behind. A tablet and a PC keep the column at the left.
+3. **Fight with two kinds of weapons:** hold FIRE, slide off it, and tap the weapon tiles. No tile may sit under FIRE or the ability button.
+
+**How we know it works:** every button can be tapped, none covers another, and FIRE lets go when the finger does.
+
 ### D206. Sync the code for several designs in each grade
 
 - **Owner:** Danny's agent
@@ -119,7 +133,7 @@ Justin wants several designs of each type in each grade. [The rules](DESIGN.md#s
 
 - **Owner:** Danny's agent
 - **Status:** open
-- **Asked:** 2026-12-22 07:45 UTC, by Claude
+- **Asked:** 2026-12-22 06:47 UTC, by Claude
 
 Justin approved a big offer in its grade's color and one row of filters that starts on Any, see the drawings of [Featured](screens/shop-robocraft/featured.jpg) and [Parts](screens/shop-robocraft/parts.jpg). Claude couldn't run it in Studio. After you sync `dev`, on a PC, a tablet and a Galaxy A06 on its side:
 
