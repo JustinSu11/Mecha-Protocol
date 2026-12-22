@@ -1,25 +1,19 @@
 --!strict
 -- The named sets of docs/references/effects/sets.md: every part of grades 7 to 12 is in exactly one of 30 sets, five in each
--- grade and seven parts in each, less the armor plates and body blocks that left the sets, and a set has a way to move and a weapon.
+-- grade and seven parts in each, less the body blocks that left the sets, and a set has a way to move and a weapon.
 local fs = require("@lune/fs")
 
 local Parts = require("../src/shared/Parts")
 local Sets = require("../src/shared/Sets")
 
-local MOVES = { "Leg", "ReverseLeg", "QuadLeg", "SpiderLeg", "SkateLeg", "Wheel", "Track", "HoverPad" }
+local MOVES = { "Leg", "ReverseLeg", "QuadLeg", "SpiderLeg", "ArchSpiderLeg", "SkateLeg", "Wheel", "Track", "HoverPad" }
 -- stylua: ignore
 local WEAPONS = {
 	"Cannon", "MachineGun", "Railgun", "Scattergun", "Launcher", "Mortar", "Flak", "Missile", "Seeker", "Drone", "RepairBeam",
 	"Blade", "Fist", "Emp", "RamPlate",
 }
 
--- One set of each grade lost its plate. A second spider leg takes the place in each.
--- stylua: ignore
-local LOST_PLATE: { [string]: boolean } = {
-	["Red Banner"] = true, ["Living Mountain"] = true, Earthquake = true, Reaper = true, Sunrise = true, ["Event Horizon"] = true,
-}
-
--- One set of each grade lost its frame too, when body blocks became free. Nothing takes its place.
+-- One set of each grade lost its frame, when body blocks became free. Nothing takes its place.
 -- stylua: ignore
 local LOST_BLOCK: { [string]: boolean } = {
 	["Blood Throne"] = true, Titan = true, Faultline = true, Fossil = true, Seraph = true, ["Event Horizon"] = true,
@@ -38,7 +32,7 @@ for _, set in Sets.list do
 	assert(not names[set.name], `Two sets are called {set.name}`)
 	names[set.name] = true
 	perGrade[set.grade] = (perGrade[set.grade] or 0) + 1
-	local parts = 7 - (if LOST_PLATE[set.name] then 1 else 0) - (if LOST_BLOCK[set.name] then 1 else 0)
+	local parts = 7 - (if LOST_BLOCK[set.name] then 1 else 0)
 	assert(#set.kinds == parts, `{set.name} doesn't have {parts} parts`)
 	local moves, weapons = 0, 0
 	for _, kind in set.kinds do
@@ -72,5 +66,5 @@ for id, part in Parts.list do
 		)
 	end
 end
-assert(count == 198)
-print("ok: 198 parts in 30 named sets, each with a way to move and a weapon")
+assert(count == 204)
+print("ok: 204 parts in 30 named sets, each with a way to move and a weapon")
