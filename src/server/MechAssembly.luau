@@ -27,7 +27,7 @@ local ROOT_SIZE = 16
 -- The free cube. Those that look the same share one block, see `join`.
 local CUBE = "JunkCube"
 -- The parts that a block with more than one stands for, by their places in the build.
-local joined: { [BasePart]: { number } } = setmetatable({}, { __mode = "k" }) :: any
+local joined: { [BasePart]: { number } } = {}
 
 local function toVector(v: MechLayout.Vec): Vector3
 	return Vector3.new(v.x, v.y, v.z)
@@ -176,7 +176,7 @@ function MechAssembly.partAt(build: BuildRules.Build, block: BasePart, at: Vecto
 	end
 	local cells: { ChassisBoxes.Cell } = {}
 	for place, index in parts do
-		cells[place] = assert(build[index].cell)
+		cells[place] = assert(build[index].cell, "A shared cube has no cell")
 	end
 	local spot = root.CFrame:PointToObjectSpace(at) / MechLayout.CELL
 	return parts[ChassisBoxes.nearest(cells, spot.X, spot.Y, spot.Z)]
@@ -191,7 +191,7 @@ function MechAssembly.join(mech: Model, build: BuildRules.Build, indices: { numb
 		local placed = build[index]
 		-- Only the first color shows on a cube without a model.
 		local color = placed.paint and placed.paint[1]
-		cubes[place] = { cell = assert(placed.cell), look = `{color} {placed.finish}` }
+		cubes[place] = { cell = assert(placed.cell, "A cube to join has no cell"), look = `{color} {placed.finish}` }
 	end
 	local blocks: { [number]: BasePart } = {}
 	for _, box in ChassisBoxes.of(cubes) do
@@ -211,6 +211,9 @@ function MechAssembly.join(mech: Model, build: BuildRules.Build, indices: { numb
 		PartBlock.weld(root, block)
 		if #parts > 1 then
 			joined[block] = parts
+			block.Destroying:Once(function()
+				joined[block] = nil
+			end)
 		end
 		for _, index in parts do
 			blocks[index] = block
