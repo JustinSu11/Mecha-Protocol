@@ -14,6 +14,7 @@ export type Kind =
 	| "Clan"
 	| "ServerBoost"
 	| "Look"
+	| "Banner"
 	| "Overtime"
 -- `id` is the crate, part, palette, finish or mech look, "Scrap" or "XP" for a server boost, and empty for the other kinds.
 -- `count` is how many the player gets, such as the levels of a season skip. One "Overtime" is good for several fights. A "Clan" product lets the buyer start one
