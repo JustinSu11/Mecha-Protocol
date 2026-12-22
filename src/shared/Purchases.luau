@@ -52,7 +52,7 @@ local function give(
 		giveCrates(save, product.id, count, isRestricted)
 	elseif kind == "Part" then
 		save.owned[product.id] = (save.owned[product.id] or 0) + count
-	elseif kind == "Palette" or kind == "Finish" then
+	elseif kind == "Palette" or kind == "Finish" or kind == "Look" then
 		giveOnce(save, Products.key(product), number)
 	elseif kind == "MechSlot" then
 		for _ = 1, count do
@@ -117,6 +117,7 @@ end
 -- `now` is in seconds, as given by os.time.
 function Purchases.isAllowed(save: SaveRecord.Save, product: Products.Product, now: number): boolean
 	local day = now // 86400
+	local hasIt = save.extras[Products.key(product)] ~= nil
 	if not Products.isInSeason(product, now) then
 		return false
 	end
@@ -142,7 +143,7 @@ function Purchases.isAllowed(save: SaveRecord.Save, product: Products.Product, n
 	if product.kind == "ServerBoost" then
 		return not product.gift
 	end
-	return product.gift == true or not save.extras[Products.key(product)]
+	return product.gift == true or not hasIt
 end
 
 return Purchases

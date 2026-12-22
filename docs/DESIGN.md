@@ -1752,7 +1752,7 @@ Built in this order. "State" is how far each one is:
 | 2 | [Season 1](#season-pass) pass | 480 | Blade Ball pass 480, RIVALS deluxe season bundle 749 | Server and tab built, no first day yet |
 | 2 | 1 level skip | 99 | RIVALS 99 | Built, no product yet |
 | 2 | 10 level skips | 799 | RIVALS 799 | Built, no product yet |
-| 3 | A whole mech look, one new set a month | 799 | RIVALS set 799 | Needs references and a preview for Justin first |
+| 3 | A whole [mech look](#mech-looks), one new set a month | 799 | RIVALS set 799 | Overgrown: plants built, meshes not uploaded. Blueprint: preview only |
 | 3 | One piece of a look | 399 to 499 | RIVALS piece 499 | Same |
 | 4 | [Pilot ranks](#pilot-ranks) | Free | | Built |
 | 4 | One new item a week | The item's price | | Not designed |
@@ -1775,6 +1775,16 @@ Built in this order. "State" is how far each one is:
 | | Slots, roulette or betting. Roblox [bans them](https://create.roblox.com/docs/production/promotion/content-ratings) |
 
 **The shop doesn't show what a whole Kingpin chase costs in Robux.** Justin decided that on 2026-12-22, because Roblox doesn't require it. What Roblox [does require](https://create.roblox.com/docs/production/monetization/paid-random-items) stays on the crate's page before the purchase: every outcome with its odds, and how many crates are left until the guaranteed Forbidden part.
+
+### Mech looks
+
+A look dresses a whole mech in one theme. Justin decided on 2026-12-22 that a look is colors and effects: it works on every mech, and parts keep their shape. They saw previews of two, Blueprint and Overgrown, and liked both, so both get built, Overgrown first. What each one looks like, and the rest of this section, is Claude's choice.
+
+- **It has to be worth it while the mech stands still in a fight,** because recoloring is free. So each look adds something players see all the time, not only an arrival.
+- **It never changes a number, a hitbox or a part's shape,** and guns and legs stay mostly bare, so everyone can still see what a mech carries.
+- **It paints a copy of the mech.** The player's own colors stay saved and come back when they take the look off.
+- **Overgrown:** moss, flowers and vines on the free sides of the body, and a few fireflies. The same mech looks the same to everybody. Plants fall off with the block they grow on. Up to 48 plants on a mech close by, and 16 on phones and from 400 studs away. [The plants on a sample mech](references/mech-looks/overgrown-game.jpg), next to the preview Justin saw, on a PC and on a phone. Still missing: how the mech arrives and how it is destroyed.
+- **Blueprint:** a drawing come alive, with white edges and a fine grid. Not built yet.
 
 ### Server boosts
 
