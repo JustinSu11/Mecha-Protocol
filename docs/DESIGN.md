@@ -452,8 +452,8 @@ Bots are mechs driven by the server. They fill matches so that new players don't
 The first fight is in the code too. Claude chose these details:
 
 - The target is a painted copy of the starter mech. Each new player gets their own, up to several in one practice arena.
-- A yellow marker leads along the ring and around each corner into the practice arena, then to the target. It sits at the edge of the screen on the side to turn to, and never covers the prompt. Prompts are shorter on phones. While a prompt shows, the rest of the match text and the alerts stay away.
-- Someone who is destroyed wakes up back in their mech and goes on. Someone who leaves their mech is told how to get back in.
+- A yellow marker leads along the ring and around each corner into the practice arena, then to the target. It sits at the edge of the screen on the side to turn to, and never covers the prompt. Prompts are shorter on phones. The time to the next match stays above the prompt, and the results card of a match shows as always, because players may ignore the prompts and go fight. The rest of the match text and the alerts stay away meanwhile.
+- Someone who is destroyed wakes up back in their mech and goes on. Someone who leaves their mech is told how to get back in, with the marker on their rig. They stay out until they get in by themselves, and so does anyone who comes back from a match.
 - If the target never hit the player, there is nothing to repair and that step is left out. Driving out of the practice arena repairs the mech as always and also ends the step.
 - If a match takes the player along, the first fight goes on after it.
 - The save remembers that the first fight is over, which Justin approved on 2026-12-19. Players who already had XP count as done. Someone who leaves the game halfway starts over next time.

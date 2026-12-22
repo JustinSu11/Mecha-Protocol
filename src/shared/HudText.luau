@@ -10,6 +10,8 @@ local Titles = require("./Titles")
 local UiText = require("./UiText")
 
 local HudText = {}
+-- The mouse steers a mech, so its pilot has to know how to reach a button.
+local MOUSE_HINT = "Hold Left Alt to use the mouse"
 
 -- How a line should look, so the HUD can color it: good and bad news, Scrap, quiet extras, prizes and the shield.
 export type Tone = "Plain" | "Good" | "Warn" | "Bad" | "Scrap" | "Quiet" | "Prize" | "Shield"
@@ -273,7 +275,7 @@ end
 function HudText.lines(state: State): { Line }
 	local lines = describe(state)
 	if state.holdsMouse and state.phase ~= "Fight" then
-		add(lines, "Hold Left Alt to use the mouse", "Quiet")
+		add(lines, MOUSE_HINT, "Quiet")
 	end
 	if state.practiceShield > 0 then
 		add(lines, `Shield {state.practiceShield}`, "Shield")
@@ -283,13 +285,14 @@ function HudText.lines(state: State): { Line }
 	return lines
 end
 
--- What the HUD says during a new player's first fight: only the prompt, and how long is left if `showsTime`.
-function HudText.guideLines(state: State, prompt: string, showsTime: boolean): { Line }
-	local lines: { Line } = {}
-	if showsTime then
-		table.insert(lines, describe(state)[1])
-	end
+-- What the HUD says during a new player's first fight: what is happening and how long is left, then the prompt. A pilot
+-- on a keyboard also reads how to get to the buttons, such as the one that skips it.
+function HudText.guideLines(state: State, prompt: string): { Line }
+	local lines: { Line } = { describe(state)[1] }
 	add(lines, prompt, "Prize")
+	if state.holdsMouse then
+		add(lines, MOUSE_HINT, "Quiet")
+	end
 	return lines
 end
 

@@ -215,6 +215,12 @@ function Docks.homeOf(player: Player): Vector3?
 	return bay and groundOf(bay.dock).Position
 end
 
+-- Where the player gets into their mech.
+function Docks.rigPosition(player: Player): Vector3?
+	local bay = bays[player]
+	return bay and bay.dock.rig.Position
+end
+
 -- Plugs a player into their docked mech. Returns whether it worked.
 function Docks.board(player: Player): boolean
 	local bay = bays[player]

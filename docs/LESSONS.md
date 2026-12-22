@@ -529,3 +529,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-22
 - **Check:** `tests/walk.luau`
 - **Repeats:** 0
+
+### L58. The first minutes invite, they never hold on
+
+- **Meant:** Justin wants the first minutes to be quick and free. Players can walk off and do what they want, and aren't locked into the tasks. Ours had no locked doors, but the prompt hid the match clock and the results, and it put players back into a mech they had left.
+- **Sure:** yes
+- **Do:** Treat everything that helps a new player as an offer. Try it as someone who ignores it: nothing they need may be hidden, taken over or lost.
+- **From:** Justin, 2026-12-22
+- **Check:** `tests/firstFight.luau`
+- **Repeats:** 0
