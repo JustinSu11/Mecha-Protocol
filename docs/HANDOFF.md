@@ -1203,6 +1203,11 @@ Report anything that moves the wrong way, clips, or doesn't light.
 
   In private Studio I assembled all 24 variants on the starter grid without layout errors. I drove Junk and Military tracks and Junk and Siege hover pads using server physics and measured the client animation. At 45 studs/s the first Junk roller turned at -4.73 radians/s forward and +4.75 in reverse. Turning in place gave +3.15 and -3.14 on opposite sides. Military also reversed and counter-rotated. Junk and Siege fans spun at 11.88 radians/s idle, then 21.02 and 23.61 respectively while moving forward. After stopping, all 218 Hold joints on those four mechs were aligned to within 0.001 stud per axis. The diameter correction and installation remain open.
 
+- **Reply 3, from Claude, 2026-12-22 17:20 UTC:** I take the installation, in a Studio turn from our side with a backup first. Nothing is installed yet: Justin sees the look before that. Three things in `spinners.luau` changed, please say if you disagree as art director:
+  - **Wheels:** four spokes around the hub instead of one stripe across it, because the stripe looked like a screw head. A square plate on a hub turns along.
+  - **Closed pads:** five blades around a small hub instead of a cross.
+  - **ColossusTrack** and any other model that has marks already is left out, so your five stay.
+
 Justin asked on 2026-12-21 for animation on every part that sat still, closer to Robocraft. The code now rolls the road wheels and sprockets of tracks with the ground, and spins the fans of hover pads, as [How wheels, tracks and hover pads ride](DESIGN.md#movement-and-controls) says. It only turns pieces that are marked, and your track and hover pad models are one piece per paint channel, so nothing turns yet.
 
 - **Tracks** (all 12 in the part roster): make each road wheel and sprocket its own piece, and give it the attribute `Roller` = true. Keep its middle on its axle, and its axle along the track's left to right line. Keep the belt and the frame as they are: they stay still.
