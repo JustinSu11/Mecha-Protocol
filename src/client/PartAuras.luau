@@ -2,6 +2,7 @@
 -- Shows the auras of `Shared.Auras` on the rare parts of the mechs around this player. Everything is built here from
 -- one white sheet of flames, tinted for each set, and Roblox's own particle pictures. A part's glow is in its model.
 -- GradeEffects leaves the parts alone that have an aura here.
+local ContentProvider = game:GetService("ContentProvider")
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -318,6 +319,12 @@ function PartAuras.start()
 			connection:Disconnect()
 		end
 		watches[mech] = nil
+	end)
+	-- Without this the first aura a player sees has no flames for several seconds.
+	task.spawn(function()
+		local flames = Instance.new("Decal")
+		flames.Texture = PICTURES.Fire
+		ContentProvider:PreloadAsync({ flames })
 	end)
 	local waited = 0
 	RunService.Heartbeat:Connect(function(passed)
