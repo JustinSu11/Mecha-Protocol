@@ -11,7 +11,7 @@ VolcanoWheel.ID = "ForbiddenWheel2"
 VolcanoWheel.COLORS = {
 	lava = { 255, 90, 24 },
 	ember = { 255, 170, 80 },
-	smoke = { 92, 80, 80 },
+	smoke = { 64, 54, 52 },
 }
 VolcanoWheel.colors = ShowpieceKit.colors(VolcanoWheel.COLORS)
 
@@ -65,11 +65,11 @@ for _, z in { -6, 6 } do
 		name = "Smoke",
 		picture = "Puff",
 		color = "smoke",
-		clear = 0.6,
+		clear = 0.4,
 		at = { 6, 6, z * 0.6 },
-		rate = 1.5,
+		rate = 3,
 		lasts = { 2, 3 },
-		size = { 2, 7 },
+		size = { 2.5, 7 },
 		speed = { 2, 4 },
 		spread = 20,
 		pull = { 0, 2, 0 },
