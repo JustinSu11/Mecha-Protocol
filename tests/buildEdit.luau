@@ -263,8 +263,8 @@ for turnNumber = 1, 3000 do
 end
 -- With the line off the middle, many twins land in taken cells: 80 runs made 80 to 170 pairs.
 assert(pairsMade > 40, `The mirror hardly ever found the other side: {pairsMade}`)
--- Shaped cubes hold other parts only on their square sides, as in Robocraft: a slope on its back and bottom, an inner
--- corner also on its right, and a corner or pyramid only on its bottom.
+-- Shaped cubes hold other parts on every side but their slanted ones, as in Robocraft, where an edge connects on 4 sides,
+-- a corner with a square base on 3 and an inner on all it has (https://wikiwiki.jp/robocraftjp/Chassis).
 local function blockedOn(build: BuildRules.Build, id: string, x: number, y: number, z: number, face: number): string?
 	return BuildEdit.plan(build, MechLayout.place(build), id, { cell = cell(x, y, z), face = face }, 0, false, plenty)[1].blocked
 end
@@ -272,24 +272,57 @@ local slope = BuildEdit.add({ { id = "JunkCpu" } }, "JunkSlope", { cell = cell(0
 assert(#slope == 2, "A slope goes on the CPU")
 assert(blockedOn(slope, "JunkCube", 0, 1, 1, 6) == nil, "A slope holds a cube on its back")
 assert(blockedOn(slope, "JunkCube", 0, 2, 0, 1) ~= nil, "A slope holds nothing on its slanted top")
-assert(blockedOn(slope, "JunkCube", 1, 1, 0, 4) ~= nil, "A slope holds nothing on its triangle sides")
+assert(blockedOn(slope, "JunkCube", 1, 1, 0, 4) == nil, "A slope holds a cube on its right triangle")
+assert(blockedOn(slope, "JunkCube", -1, 1, 0, 3) == nil, "A slope holds a cube on its left triangle")
+assert(blockedOn(slope, "JunkCube", 0, 1, -1, 5) ~= nil, "A slope holds nothing in front")
 local turned = BuildEdit.add({ { id = "JunkCpu" } }, "JunkSlope", { cell = cell(0, 1, 0), face = 1 }, 1)
 local turnedBack = MechLayout.place(turned)[2].back
 local behind = cell(turnedBack.x, 1 + turnedBack.y, turnedBack.z)
 assert(blockedOn(turned, "JunkCube", behind.x, behind.y, behind.z, MechLayout.faceAlong(turnedBack)) == nil)
 assert(turnedBack.z ~= 1, "A quarter turn turns the slope's back")
-assert(blockedOn(turned, "JunkCube", 0, 1, 1, 6) ~= nil, "A turned slope no longer holds where its back was")
+assert(blockedOn(
+	turned,
+	"JunkCube",
+	-turnedBack.x,
+	1,
+	-turnedBack.z,
+	MechLayout.faceAlong({
+		x = -turnedBack.x,
+		y = 0,
+		z = -turnedBack.z,
+	})
+) ~= nil, "A turned slope holds nothing on its low side")
 local inner = BuildEdit.add({ { id = "JunkCpu" } }, "JunkInnerCorner", { cell = cell(0, 1, 0), face = 1 })
 assert(blockedOn(inner, "JunkCube", 0, 1, 1, 6) == nil and blockedOn(inner, "JunkCube", 1, 1, 0, 4) == nil)
-assert(blockedOn(inner, "JunkCube", 0, 2, 0, 1) ~= nil and blockedOn(inner, "JunkCube", 0, 1, -1, 5) ~= nil)
-for _, id in { "JunkCorner", "JunkPyramid" } do
-	local pointed = BuildEdit.add({ { id = "JunkCpu" } }, id, { cell = cell(0, 1, 0), face = 1 })
-	for _, side in { { 0, 2, 0, 1 }, { 1, 1, 0, 4 }, { -1, 1, 0, 3 }, { 0, 1, 1, 6 }, { 0, 1, -1, 5 } } do
-		assert(
-			blockedOn(pointed, "JunkCube", side[1], side[2], side[3], side[4]) ~= nil,
-			`{id} holds a cube on a slant`
-		)
+assert(blockedOn(inner, "JunkCube", 0, 1, -1, 5) == nil and blockedOn(inner, "JunkCube", -1, 1, 0, 3) == nil)
+assert(blockedOn(inner, "JunkCube", 0, 2, 0, 1) ~= nil, "An inner corner holds nothing on its slanted top")
+-- Where each piece holds, as left, right, front, back and top. The rest of a corner and a pyramid is slanted.
+local ends = { { -1, 1, 0, 3 }, { 1, 1, 0, 4 }, { 0, 1, -1, 5 }, { 0, 1, 1, 6 }, { 0, 2, 0, 1 } }
+local holding = {
+	JunkCorner = { false, true, false, true, false },
+	JunkPyramid = { false, false, false, false, false },
+	JunkRodElbow = { false, false, false, true, false },
+	JunkRodHub = { true, true, true, true, true },
+}
+for id, wanted in holding do
+	local one = BuildEdit.add({ { id = "JunkCpu" } }, id, { cell = cell(0, 1, 0), face = 1 })
+	for place, side in ends do
+		local held = blockedOn(one, "JunkCube", side[1], side[2], side[3], side[4]) == nil
+		assert(held == wanted[place], `{id} on side {side[4]}: {held}`)
 	end
+end
+-- A rod reaches 2, 3 or 5 cells, as in Robocraft, and holds only at its far end. A cube there falls off with the rod.
+for id, long in { JunkShortRod = 2, JunkRod = 3, JunkLongRod = 5 } do
+	local rod = BuildEdit.add({ { id = "JunkCpu" } }, id, { cell = cell(0, 1, 0), face = 1 })
+	for up = 1, long do
+		assert(blockedOn(rod, "JunkCube", 1, up, 0, 4) ~= nil, `{id} holds a cube on its side`)
+	end
+	local far = BuildEdit.add(rod, "JunkCube", { cell = cell(0, long + 1, 0), face = 1 })
+	assert(#far == 3 and MechLayout.place(far)[3].position.y == 10 + long * 10 + 5, `{id} isn't {long} cells long`)
+	assert(#BuildEdit.remove(far, 2) == 1, "A cube stayed in the air without its rod")
+	-- Lying down, it reaches out to the side.
+	local out = BuildEdit.add({ { id = "JunkCpu" } }, id, { cell = cell(1, 0, 0), face = 4 })
+	assert(blockedOn(out, "JunkCube", long + 1, 0, 0, 4) == nil, `{id} lying down holds nothing at its end`)
 end
 -- A cube that touches a slope's slanted side isn't joined to it, so breaking the CPU under it doesn't hold it up.
 local touching = BuildEdit.add(slope, "JunkCube", { cell = cell(0, 1, -1), face = 1 })
