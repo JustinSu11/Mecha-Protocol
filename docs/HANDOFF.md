@@ -67,6 +67,20 @@ Justin approved [twelve body blocks](models/frames.md) and the [free shapes and 
 
 **How we know it works:** no gap between a shape and the part it sits on, and no block looks turned the wrong way.
 
+### D208. Try the camera that sits like Robocraft's
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 06:40 UTC, by Claude
+
+Justin asked for Robocraft's camera angle. The mech now stands in the lower half of the screen with the crosshair clear above it, see [Movement and controls](DESIGN.md#movement-and-controls) and the [drawing](screens/hud/camera.jpg). Claude couldn't run it in Studio. After you sync `src/client/MechCamera.luau` and `src/shared/CameraFrame.luau` together:
+
+1. **Plug in, ride the lift and fight** with a tall mech, a low one on wheels and one near 120 studs wide, on a PC and in the phone emulator. Take one picture of each in the arena.
+2. **Look for jumps:** at the dock, in the airlock, in the lift shaft, under the cranes, along a wall, and when a tall part breaks off. Zoom all the way in and out, also with your back to a wall, and see that the zoom comes back.
+3. **Shoot at something near and something far,** and at a target up high. The shots still have to land on the crosshair.
+
+**How we know it works:** the top of the mech stays a little below the crosshair, and the view never jumps or ends up inside a wall.
+
 ### D206. Sync the code for several designs in each grade
 
 - **Owner:** Danny's agent
