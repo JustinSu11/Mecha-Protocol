@@ -1351,6 +1351,21 @@ The effects of grades 7 to 12 are the goal for [new parts from scratch](#new-par
 - **Every kind of part has all 12 grades at launch.** A kind is a job, such as cannon, blade or leg. Each kind starts with 12 parts, one for each grade, in four [styles](#the-part-roster). More designs of each follow.
 - **The game grows sideways.** Depth is the 12 grades. Width is how many designs each grade has, see below. Updates add more of those, not more grades.
 
+#### The direction for parts
+
+**One strong idea, built into the machine. Alive, but calm.** Justin asked on 2026-12-22 for a way to put the direction and quality of parts into words. The [part direction guide](references/part-direction/README.md) does that with pictures of what they turned down and what they loved. It also has the check a part passes before Justin sees it, and the brief for a new part. Update it only when the direction changes, not after every verdict (Justin, 2026-12-22).
+
+The words are Claude's reading of Justin's verdicts. Use them in feedback, critiques and briefs:
+
+| Word | Not there yet | Right | Too far |
+| --- | --- | --- | --- |
+| Idea | Weak | Clear in one sentence, and the part still reads | Hides the part |
+| One piece | Stuck on | The effect grows out of the model | Covers it |
+| Core | Dull | Alive | Blinding |
+| Movement | Frozen | Calm, one slow loop | Cutscene |
+| Grandeur | Plain | Worth its rarity | Overloaded |
+| Any spot | Hat piece | Fits anywhere | Shapeless |
+
 #### Forbidden quality
 
 Justin on 2026-12-22, about the lightning dragon EMP and six showpieces: "So these are the quality of forbidden parts, we'd want to keep this quality for future forbidden parts so document this for the project". This applies to everyone who makes a Forbidden part. Compare each new one side by side with [the benchmark parts](references/forbidden-quality/README.md) before you show it.
@@ -1382,6 +1397,9 @@ Justin asked for this on 2026-12-22: "Design the parts with their vfx so I can s
 - **Little movement.** One calm loop, such as breathing, slow turning or slight floating. No build-up and burst.
 - **No "hat pieces".** A part has no obvious top. It looks right on the front, the side, the back, the top and underneath, wherever it can be placed. Show each new part in at least two spots.
 - **Rarity shows in how far the effect goes.** The first samples were right for grade 7, and each grade above needs more. Extinction is a slight step up from what was shown for it, and Forbidden follows [its own quality bar](#forbidden-quality).
+- **Verdicts on single parts.** The repair beam with the phoenix egg moves from grade 9 to Forbidden (12), and the owl drone from grade 7 to Extinction (10). Both keep their idea and get what the higher grade needs. Justin called the Final Judgment cannon with its three bells "kind of eh", so it gets a new design. The state of every part is in [the list](references/new-parts/README.md).
+
+**A part reads as its type first, and its theme second** (Claude's reading of the verdict on the bells). The bells hid the cannon and said little about judgment. A cannon has to look like a heavy cannon in black outline, before any effect is added.
 
 **What each step adds** (Claude's choice). A grade keeps what the ones below it have, and it gets stronger through its design and its light, not through more movement:
 
@@ -1724,6 +1742,42 @@ Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and lef
 - The server picks the stock and checks every price and purchase.
 - **How a Robux deal works** (Claude's choice): Roblox sets the price on the product, so a part on sale needs a second, cheaper product. Only parts with both can come up. A deal shows up only if Roblox reports a lower price for it than for the normal product, so the discount is always real.
 
+### Shop plan
+
+Justin approved this plan on 2026-12-22. The research, the sources and the assumptions are in [the plan](https://claude.ai/artifact/NgULdM8nBHBhNqaGbgLgUf), which only Justin can open. The prices are Claude's, from research, because Justin left them to Claude on 2026-12-21. The live prices of RIVALS and Blade Ball were read from Roblox on 2026-12-22.
+
+Built in this order. "State" is how far each one is:
+
+| Step | What | Robux | Price reference | State |
+| --- | --- | --- | --- | --- |
+| 1 | [Starter pack](#small-items) with fixed contents | 59 | RIVALS starter bundle 59 | Built, no product yet |
+| 2 | [Season 1](#season-pass) pass | 480 | Blade Ball pass 480, RIVALS deluxe season bundle 749 | Server and tab built, no first day yet |
+| 2 | 1 level skip | 99 | RIVALS 99 | Built, no product yet |
+| 2 | 10 level skips | 799 | RIVALS 799 | Built, no product yet |
+| 3 | A whole mech look, one new set a month | 799 | RIVALS set 799 | Needs references and a preview for Justin first |
+| 3 | One piece of a look | 399 to 499 | RIVALS piece 499 | Same |
+| 4 | [Pilot ranks](#pilot-ranks) | Free | | Built |
+| 4 | One new item a week | The item's price | | Not designed |
+| 5 | Ads and paid creators | | | Prepared only. Spending needs a person's yes |
+
+- **Everyone starts a season with its first 2 levels done.** People finish more often when a card is already started ([the study](https://www.coglode.com/nuggets/endowed-progress-effect) was about a car wash, so we measure it).
+- **Mech looks are cosmetics only and never random.** 36 of the 42 products planned before this were crates or crate gifts, and some players can't buy those.
+- **Pilot ranks come from days played, never from spending.** Each new rank gives a small gift.
+- **The game's avatar setting stays on R15 only.** Roblox pays [$0.0054 instead of $0.0038 a Robux](https://create.roblox.com/docs/production/monetization/18-plus-devex-rate) for purchases by verified US adults, and one way to spawn as R6 ends that for the whole game.
+- **Ads come last,** once we know how many new players come back.
+
+**What we take from casinos, and what we leave out.** Justin asked on 2026-12-22 to learn from them. Many of our players are kids, so the line is Claude's:
+
+| We copy | We never do |
+| --- | --- |
+| Loyalty ranks | A near miss: no crate shows a rare part almost landing |
+| Small gifts for regulars | A loss dressed up as a win: a common part gets a small, honest show |
+| Bright, open rooms | Hidden cost, false timers or a currency between Robux and the item |
+| Wins celebrated by how rare they really are | "Buy another" after a bad crate |
+| | Slots, roulette or betting. Roblox [bans them](https://create.roblox.com/docs/production/promotion/content-ratings) |
+
+**The shop doesn't show what a whole Kingpin chase costs in Robux.** Justin decided that on 2026-12-22, because Roblox doesn't require it. What Roblox [does require](https://create.roblox.com/docs/production/monetization/paid-random-items) stays on the crate's page before the purchase: every outcome with its odds, and how many crates are left until the guaranteed Forbidden part.
+
 ### Server boosts
 
 Justin approved on 2026-12-21 boosts that one player buys for everyone in the server: double Scrap and double XP. The details are Claude's choices, from what top Roblox games sell on 2026-12-21: Shinobi Origins sells a server 2x for 15 minutes at 199 to 249 Robux, Steal a Brainrot a server 2x luck at 249, Roll a Username a 2x for 15 minutes at 49.
@@ -1743,7 +1797,8 @@ Justin approved on 2026-12-21 boosts that one player buys for everyone in the se
 
 Justin agreed on 2026-12-20 to a pass with a free track for everyone and a paid premium track, seasons of 8 weeks, and paid level skips. They want "season specific stuff like league or fortnite or marvel rivals". Every season has its own theme, and the premium track holds things made only for that season. What else a season changes is under [Season themes](#season-themes). The numbers and details below are Claude's choices.
 
-- **Levels:** 50 levels of 600 XP each, from the same match XP as account levels. That is about 150 decent fights, or 3 a day. At the end of a season everyone starts again at zero, and what they got stays theirs.
+- **Levels:** 50 levels of 600 XP each, from the same match XP as account levels. That is about 150 decent fights, or 3 a day. At the end of a season everyone starts again, and what they got stays theirs.
+- **The first 2 levels are a present.** Everyone starts a season on level 2 and gets those rewards after their first fight of it. It is part of the [shop plan](#shop-plan) Justin approved on 2026-12-22.
 - **Rewards arrive by themselves** when a level is reached. Buying the pass late gives everything of the levels already reached.
 - **Free track:** parts every fifth level, and 400 Scrap on every other level. Levels 8, 24 and 48 also give a [title](#titles).
 
@@ -1776,6 +1831,24 @@ Justin decided on 2026-12-21 that the words over a pilot's head are titles, earn
 - Season 1's titles, Claude's names after the mechyard theme: free track Yard Hand (level 8), Crane Jockey (24) and Mechyard Regular (48); premium track Hot Welder (5), Chrome Polisher (20), Foreman (45) and Yard Boss (50).
 - The Titles button in Inventory opens the menu to pick one. It lists every title with how to earn it, the player's own first, and their pilot stands beside it. Where the button is, is Claude's choice.
 
+### Pilot ranks
+
+Part of the [shop plan](#shop-plan) Justin approved on 2026-12-22: regulars get a rank from the days they played, never from spending. The numbers and names are Claude's choices, after [Warframe's Daily Tribute](https://wiki.warframe.com/Daily_Tribute), which counts all days ever played and takes nothing away for a day off.
+
+| Days played | Title | Scrap |
+| --- | --- | --- |
+| 3 | Fresh Clone | 400 |
+| 7 | Deckhand | 800 |
+| 14 | Rig Pilot | 1,200 |
+| 30 | Veteran | 1,600 |
+| 60 | Old Hand | 2,400 |
+| 100 | Iron Pilot | 3,200 |
+| 200 | Living Legend | 4,800 |
+
+- A day counts once, in UTC, with the first match in which the player deals damage. Days don't have to be in a row, and there is no reminder about a missed one.
+- A rank is a [title](#titles), so it shows over the pilot's head and in the Titles menu, which also says how many days they have. The match results name a new one.
+- The Scrap comes by itself. A rank never gives a crate or a part, and Robux can't buy a day.
+
 ### Season themes
 
 Justin decided on 2026-12-20 that a new season comes with a theme that changes the game around the player, not only the pass. Each one brings:
@@ -1798,11 +1871,11 @@ Claude's reading of the details:
 
 ### Small items
 
-Justin agreed on 2026-12-20 to sell these for 100 Robux or less. The prices are suggestions, and Justin sets the real ones.
+Justin agreed on 2026-12-20 to sell these for 100 Robux or less. The prices are suggestions. Claude sets the real ones from research, as Justin asked on 2026-12-21.
 
 | Item | Suggested Robux | What the player gets |
 | --- | --- | --- |
-| Starter pack | 49 to 99 | 3 Rustboxes, the Wasteland palette and 3,200 Scrap. Once for each player |
+| Starter pack | 59 | 1 Lamp Post (a Street railgun), 2 Lift Legs (Street legs), the Wasteland palette and 3,200 Scrap. Once for each player |
 | Level skip | 99 | 1 level of the season |
 | Palette | 25 to 75 | 12 colors that belong together |
 | Finish | 25 to 75 | Rust, Tread, Foil or Concrete |
@@ -1810,7 +1883,8 @@ Justin agreed on 2026-12-20 to sell these for 100 Robux or less. The prices are 
 | Kill banner | 25 to 50 | A banner that a player sees when you destroy them |
 | Mech slot | 79 to 99 | One more saved mech, starting as a copy of the one they pilot |
 
-- The starter pack holds crates, so its page shows the odds of a Rustbox before the purchase.
+- **The starter pack holds nothing random.** Justin approved fixed contents on 2026-12-22. Roblox counts a pack with a crate in it as a [paid random item](https://devforum.roblox.com/t/clarifying-requirements-for-paid-random-items/4654622), which some players can't buy. The parts are Claude's choice: a second kind of gun and a pair of legs, both better than the starter mech's and all of them earnable.
+- It stands on top of the [Extras tab](screens/README.md#extras) with a picture and a count for everything in it, and on Featured, until the player has it.
 - What emotes and banners look like, and which ones there are, is open. They aren't in the code yet.
 - Camouflage isn't in the list of finishes, because it needs a texture and [part models have none](#part-grades).
 
@@ -1861,7 +1935,7 @@ The 5% and 55% figures are starting guesses to tune in playtests. When part stat
 | Parts of grade 7 to 10 | Direct purchase | A chosen part, in the store or at a discount in the Black Market. See [Store](#store) |
 | Palettes and finishes | Direct purchase | More colors and materials for painting                                                                |
 | Season pass and level skips | Direct purchase | The premium track of one season, and levels of it. See [Season pass](#season-pass) |
-| Starter pack | Direct purchase with crates in it | 3 Rustboxes, a palette and Scrap, once. Restricted players get 3 fixed parts instead of the crates |
+| Starter pack | Direct purchase | 3 parts, a palette and Scrap, once. See [Small items](#small-items) |
 | Emotes, kill banners and mech slots | Direct purchase | See [Small items](#small-items) |
 | Gifts | Like the item | Any of these for a friend. See [Gifts](#gifts) |
 | XP or Scrap booster   | Direct purchase | More XP or Scrap from normal match rewards for a set time. It never affects Scrap looted in the arena |

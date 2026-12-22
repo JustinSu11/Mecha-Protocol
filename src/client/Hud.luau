@@ -516,6 +516,7 @@ function Hud.start()
 		local feats = player:GetAttribute("EarnedFeats")
 		local contracts = player:GetAttribute("EarnedContracts")
 		local rewards = player:GetAttribute("EarnedMatchRewards")
+		local rank = player:GetAttribute("EarnedRank")
 		local matchRewards: { number } = {}
 		if typeof(rewards) == "string" and rewards ~= "" then
 			for _, text in string.split(rewards, " ") do
@@ -529,6 +530,7 @@ function Hud.start()
 			feats = if typeof(feats) == "string" and feats ~= "" then string.split(feats, " ") else {},
 			contracts = if typeof(contracts) == "string" and contracts ~= "" then string.split(contracts, " ") else {},
 			matchRewards = matchRewards,
+			rank = if typeof(rank) == "string" then rank else nil,
 		}
 	end
 
