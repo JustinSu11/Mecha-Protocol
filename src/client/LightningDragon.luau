@@ -15,6 +15,7 @@ local WorkingParts = require(script.Parent:WaitForChild("WorkingParts"))
 
 local LightningDragon = {}
 
+local UP = Vector3.new(0, 1, 0)
 local CHECK_EVERY = 0.25
 -- The most that move at once, on a computer and on a phone or further away.
 local MOST, MOST_LIGHT = 3, 1
@@ -128,13 +129,13 @@ end
 -- Dust that a boulder loses to the core. It flies along the disk and bends around the ball before it falls in.
 local function stream(holder: Part, rock: string, colors: Colors)
 	local out = vector(Motion.bones[rock].at) - vector(Motion.CORE)
-	local side = Vector3.yAxis:Cross(out).Unit
+	local side = UP:Cross(out).Unit
 	local from, to = Instance.new("Attachment"), Instance.new("Attachment")
 	local start = out * 0.86
 	from.CFrame = CFrame.lookAt(start, start + side - out.Unit * 0.5) * CFrame.Angles(0, math.pi / 2, 0)
 	-- It arrives on the other side of the ball.
 	local finish = (side - out.Unit * Vector3.new(1, 0, 1)).Unit * STREAM_ENDS
-	to.CFrame = CFrame.lookAt(finish, finish + Vector3.yAxis:Cross(finish)) * CFrame.Angles(0, math.pi / 2, 0)
+	to.CFrame = CFrame.lookAt(finish, finish + UP:Cross(finish)) * CFrame.Angles(0, math.pi / 2, 0)
 	from.Parent, to.Parent = holder, holder
 	local made = soft(from, to, colors.dust, STREAM_WIDE, 0.25)
 	made.Name = "Stream"
@@ -378,7 +379,7 @@ local function onBody(share: number, up: number): Vector3
 	local i = math.min(math.floor(at), #line - 1)
 	local a, b = line[i], line[i + 1]
 	local thick = a[4] + (b[4] - a[4]) * (at - i)
-	return vector(a):Lerp(vector(b), at - i) + Vector3.yAxis * thick * up
+	return vector(a):Lerp(vector(b), at - i) + UP * thick * up
 end
 
 local function crackle(dragon: Shown, now: number, clock: number)
