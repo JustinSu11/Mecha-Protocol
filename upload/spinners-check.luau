@@ -1,0 +1,78 @@
+-- Compares the marked copies with the models they come from. Changes nothing. Returns true and a report, or false and what is off.
+-- Only these pieces may be new: Spoke (two on each track wheel), and ExhaustBlade and ExhaustHub (a fan under a closed hover pad).
+local NEW = { Spoke = true, ExhaustBlade = true, ExhaustHub = true }
+local FAR = 0.01
+
+local function pieces(model)
+	local list = {}
+	for _, item in model:GetDescendants() do
+		if item:IsA("BasePart") and not NEW[item.Name] then
+			table.insert(list, item)
+		end
+	end
+	return list
+end
+
+local function check(source, copies)
+	local wrong, report = {}, {}
+	for _, copy in copies:GetChildren() do
+		local id = copy.Name
+		local original = source:FindFirstChild(id)
+		local old, new = pieces(original), pieces(copy)
+		local function off(what)
+			table.insert(wrong, `{id}: {what}`)
+		end
+		if #old ~= #new then
+			off(`{#old} old pieces, {#new} in the copy`)
+		end
+		if not copy.PrimaryPart or copy.PrimaryPart.Name ~= original.PrimaryPart.Name then
+			off("PrimaryPart differs")
+		end
+		local from, to = original.PrimaryPart.CFrame, copy.PrimaryPart.CFrame
+		for index, a in old do
+			local b = new[index]
+			if not b then
+				break
+			end
+			if a.Name ~= b.Name or a.Parent.Name ~= b.Parent.Name then
+				off(`{a.Parent.Name}.{a.Name} became {b.Parent.Name}.{b.Name}`)
+			end
+			if a.Size ~= b.Size or a.Color ~= b.Color or a.Material ~= b.Material or a.Transparency ~= b.Transparency then
+				off(`{a.Name}: size, color, material or transparency differs`)
+			end
+			local at, now = from:ToObjectSpace(a.CFrame), to:ToObjectSpace(b.CFrame)
+			if b:GetAttribute("Fan") then
+				-- A blade turns about the pad's middle, and an offset draws it where it was.
+				if not a:IsA("Part") or a.Shape ~= Enum.PartType.Block then
+					off(`{a.Name}: only a block can be drawn with an offset`)
+				end
+				local mesh = b:FindFirstChildWhichIsA("DataModelMesh")
+				now *= CFrame.new(if mesh then mesh.Offset else Vector3.zero)
+			end
+			if
+				(at.Position - now.Position).Magnitude > FAR
+				or (at.RightVector - now.RightVector).Magnitude > FAR
+				or (at.UpVector - now.UpVector).Magnitude > FAR
+			then
+				off(`{a.Name}: drawn in another place`)
+			end
+		end
+		local rollers, fans, added = 0, 0, 0
+		for _, item in copy:GetDescendants() do
+			rollers += if item:GetAttribute("Roller") then 1 else 0
+			fans += if item:GetAttribute("Fan") then 1 else 0
+			added += if NEW[item.Name] and item:IsA("BasePart") then 1 else 0
+		end
+		if rollers + fans == 0 then
+			off("nothing is marked")
+		end
+		table.insert(report, `{id}: {rollers} rolling, {fans} spinning, {added} new pieces, {#old} old ones the same`)
+	end
+	table.sort(report)
+	if #wrong > 0 then
+		return false, table.concat(wrong, "\n")
+	end
+	return true, table.concat(report, "\n")
+end
+
+return check
