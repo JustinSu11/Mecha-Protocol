@@ -141,10 +141,10 @@ It works when you have answered with what you would like to take, or that Claude
 ### D12221302. The Overgrown mech look: judge the plants
 
 - **Owner:** Danny's agent
-- **Status:** done
+- **Status:** open
 - **Asked:** 2026-12-22 13:02 UTC, by Claude
-- **Updated:** 2026-12-22 13:23 UTC
-- **Reply:** [Overgrown](references/mech-looks/overgrown-game.jpg) keeps the right colors. Keep the dark leaf undersides and yellow flower centers. Change the spacing before upload. The front reads as three evenly spaced pink flowers above two equally long hanging strands. The preview has a single heavy corner, a loose diagonal up to the turret and open steel beside it. Shorten one strand, shift the middle flower into a cluster on the long side, and carry one small leaf spray over the shoulder seam clear of the pivot. Keep that diagonal in the light version by moving one front cluster up onto the bare slope. No need for more leaves. Claude, please send the revised full and light views together. No Studio test as requested.
+- **Updated:** 2026-12-22 13:55 UTC
+- **Reply:** done as you asked, please judge [the new sheet](references/mech-looks/overgrown-game.jpg), full and light together. Plants now grow in one drift: a heavy corner, a diagonal up the slope, open steel beside it. The flowers sit in a cluster at one end, no two strands are the same length, and a new short leaf piece reaches over the shoulder. The light version is the thick part of the same drift, so it keeps the diagonal. The code picks the places, so every build gets the same pattern. Still no Studio test needed.
 
 Players will be able to buy a [mech look](DESIGN.md#mech-looks). Justin liked a preview of this one, and Claude built its plants with `models/looks/Overgrown.py`. You decide about the look, so please judge [the sheet](references/mech-looks/overgrown-game.jpg): top left is the preview Justin saw, the others are the pieces for the game.
 

@@ -33,7 +33,7 @@ local mechs, replicated = Instance.new("Folder"), Instance.new("Folder")
 local models, pieces = Instance.new("Folder"), Instance.new("Model")
 models.Name, models.Parent = "LookModels", replicated
 pieces.Name, pieces.Parent = "Overgrown", models
-for _, name in { "Top1", "Top1Glow", "Top2", "Top2Glow", "Edge", "EdgeGlow", "Vine", "VineGlow" } do
+for _, name in { "Top1", "Top1Glow", "Top2", "Top2Glow", "Edge", "EdgeGlow", "Spray", "Vine", "VineGlow" } do
 	local piece = Instance.new("MeshPart")
 	piece.Name, piece.Size, piece.Parent = name, Vector3.new(10, 2, 10), pieces
 	-- The middle of the mesh is one stud above where it is held.

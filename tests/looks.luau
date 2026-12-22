@@ -96,24 +96,41 @@ for _, plant in plants do
 end
 assert(onSlopes >= 1, "the slopes stay bare")
 
--- Along the edge of a free top at most every second cube is bare.
-local hanging: { [string]: boolean } = {}
-for _, plant in plants do
-	if plant.piece == "Edge" then
-		hanging[`{plant.face} {MechLayout.cellKey(plant.cell)}`] = true
+-- One heavy drift with open steel beside it: on a wide, flat body, half the plants grow on less than a third of the cubes,
+-- both long sides have something, and the light version is the thick part of the same drift.
+local wide: { Cell } = {}
+local wideTaken: { [string]: boolean } = {}
+for x = -4, 3 do
+	for z = -4, 3 do
+		table.insert(wide, { x = x, y = 0, z = z })
+		wideTaken[key(x, 0, z)] = true
 	end
 end
-for z = -3, 1 do
-	for face, x in { [3] = -2, [4] = 1 } do
-		-- The leg is in front of one cube of side 4.
-		if face == 3 or (z ~= -1 and z ~= 0) then
-			assert(
-				hanging[`{face} {key(x, 2, z)}`] or hanging[`{face} {key(x, 2, z + 1)}`],
-				`two bare cubes in a row on side {face}`
-			)
-		end
-	end
+local perCube: { [string]: number } = {}
+local sides: { [number]: boolean } = {}
+local drift = Looks.plants(wide, {}, wideTaken, math.huge)
+for _, plant in drift do
+	local cell = MechLayout.cellKey(plant.cell)
+	perCube[cell] = (perCube[cell] or 0) + 1
+	sides[plant.face] = true
 end
+local counts: { number } = {}
+for _, count in perCube do
+	table.insert(counts, count)
+end
+table.sort(counts, function(a: number, b: number)
+	return a > b
+end)
+local inThickest = 0
+for at = 1, math.min(#counts, #wide // 3) do
+	inThickest += counts[at]
+end
+assert(inThickest >= #drift / 2, "the plants are spread evenly")
+assert(#counts <= #wide * 0.75, `{#counts} of {#wide} cubes have plants, so hardly any steel is open`)
+for face = 3, 6 do
+	assert(sides[face], `side {face} stays bare`)
+end
+
 -- A box of 20 x 10 x 10 studs fills two cells, and one that is turned or a bit off doesn't reach into the next.
 assert(#Looks.cellsIn({ x = 0, y = 5, z = 5 }, { x = 10, y = 5, z = 5 }) == 2)
 assert(#Looks.cellsIn({ x = 0.4, y = 5.2, z = 4.7 }, { x = 10, y = 5, z = 5 }) == 2)
