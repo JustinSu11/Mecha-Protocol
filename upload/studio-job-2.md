@@ -21,3 +21,5 @@ What changed: browner rock on the mountain leg, warmer and stronger glows that a
 8. One video of 10 seconds for each part, up close, and one that walks from 30 to 400 studs away from a mech with five of them: no visible jump in shape when the light model takes over.
 9. Fade the railgun in front of the crosshair: the small lightning between its rails has to fade too.
 10. Push everything to upload/results-2/ with results.txt. Take the plugin out, keep the local copy, say that Studio is free, and report. Don't start part C of studio-job.md.
+
+Justin has a Studio window of their own open. Leave it alone: don't close it, don't type into it, and make sure that every command goes to the window that you opened. Say in results.txt that it was open while you measured.
