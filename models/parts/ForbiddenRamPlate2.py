@@ -22,10 +22,11 @@ SIZE = (24, 8, 16)
 BRASS, COPPER = (0.8, 0.62, 0.42), (0.52, 0.24, 0.24)
 
 # The gears: name, where, how far in front of the middle, radius, teeth, shade. The same places are in RamClock.luau.
+# tests/ramClock.luau turns them by a whole tooth and checks that no two touch.
 BACK_ROW, FRONT_ROW = -2.5, -1.62
-GEARS = [("Main", 0, 0, BACK_ROW, 5.3, 30, BRASS), ("Left", -7.85, 0, BACK_ROW, 3.3, 18, COPPER), ("Right", 7.85, 0, BACK_ROW, 3.3, 18, COPPER)]
-GEARS += [("SmallLeft", -8.0, 0, FRONT_ROW, 2.45, 16, (1, 1, 1)), ("SmallRight", 8.0, 0, FRONT_ROW, 2.45, 16, (1, 1, 1))]
-CORNERS = {"TopLeft": (-5, 5), "TopRight": (5, 5), "LowLeft": (-5, -5), "LowRight": (5, -5)}
+GEARS = [("Main", 0, 0, BACK_ROW, 5.3, 30, BRASS), ("Left", -8.15, 0, BACK_ROW, 3.3, 18, COPPER), ("Right", 8.15, 0, BACK_ROW, 3.3, 18, COPPER)]
+GEARS += [("SmallLeft", -8.15, 0, FRONT_ROW, 2.45, 16, (1, 1, 1)), ("SmallRight", 8.15, 0, FRONT_ROW, 2.45, 16, (1, 1, 1))]
+CORNERS = {"TopLeft": (-5.3, 5.3), "TopRight": (5.3, 5.3), "LowLeft": (-5.3, -5.3), "LowRight": (5.3, -5.3)}
 GEARS += [(name, x, y, BACK_ROW, 2.55, 14, (1, 1, 1)) for name, (x, y) in CORNERS.items()]
 DIAL, JAW = -0.95, -1.0
 
