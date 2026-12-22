@@ -11,6 +11,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Auras = require(Shared:WaitForChild("Auras"))
 local Detail = require(Shared:WaitForChild("Detail"))
+local WorkingParts = require(script.Parent:WaitForChild("WorkingParts"))
 
 local PartAuras = {}
 
@@ -242,8 +243,8 @@ local function candidates(mechs: Instance): { Auras.Candidate }
 			continue
 		end
 		local distance = (root.Position - camera.CFrame.Position).Magnitude
-		for _, block in mech:GetChildren() do
-			if not block:IsA("BasePart") or not Auras.list[block.Name] then
+		for _, block in WorkingParts.of(mech) do
+			if not Auras.list[block.Name] then
 				continue
 			end
 			local now = shown[block]

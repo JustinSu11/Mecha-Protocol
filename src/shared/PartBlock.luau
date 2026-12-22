@@ -75,10 +75,15 @@ local function surfaceOf(id: string, finish: number?): string?
 	return if kind and not materialOf(finish) then kind.surface else nil
 end
 
+-- Roblox lays the tiles of a mesh out from its middle, so on a mesh of one cell the edges of the tiles would cross in the
+-- middle of each side. These meshes get the same pattern moved by half a tile.
+local HALF = "Half"
+
 -- Part models keep the pieces of each channel in a folder with its name.
 local function paintSkin(id: string, skin: Model, coat: Paint.Coat?, finish: number?)
 	local surface = surfaceOf(id, finish)
 	local material = materialOf(finish)
+	local centered = Parts.list[id].size[1] == MechLayout.CELL
 	for channel, name in Paint.CHANNELS do
 		local color, folder = colorOf(coat, channel) or bareColor(id, channel), skin:FindFirstChild(name)
 		for _, item in if folder then folder:GetDescendants() else {} do
@@ -88,7 +93,7 @@ local function paintSkin(id: string, skin: Model, coat: Paint.Coat?, finish: num
 				-- The accent stays plain, so that a look keeps its own details.
 				if surface and channel <= 2 then
 					item.Material = Enum.Material.Metal
-					item.MaterialVariant = surface
+					item.MaterialVariant = if centered and item:IsA("MeshPart") then surface .. HALF else surface
 				end
 			end
 		end

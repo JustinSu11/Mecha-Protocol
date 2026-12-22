@@ -37,6 +37,11 @@ local modules: { [string]: any } = {
 			animate = run
 		end,
 	},
+	WorkingParts = {
+		of = function(mech: any)
+			return mech:GetChildren()
+		end,
+	},
 	Stomp = {
 		land = function(position, force: number, block)
 			table.insert(stomps, { position = position, force = force, block = block })

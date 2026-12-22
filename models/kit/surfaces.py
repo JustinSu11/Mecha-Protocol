@@ -85,3 +85,7 @@ def save(name,h,m,strength):
 OUT=Path(sys.argv[1]); OUT.mkdir(parents=True,exist_ok=True)
 for name,f,strength in (('Heavy',heavy,5),('Light',light,3),('Compact',compact,3)):
     save(OUT/name,*f(),strength)
+    # Meshes of one cell need the pattern moved by half a tile. See HALF in src/shared/PartBlock.luau.
+    for kind in ('color','normal'):
+        im=np.asarray(Image.open(OUT/f'{name}_{kind}.png'))
+        Image.fromarray(np.roll(im,(N//2,N//2),(0,1))).save(OUT/f'{name}Half_{kind}.png')
