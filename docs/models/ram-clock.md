@@ -9,7 +9,7 @@ A clockwork behind a toothed jaw (`ForbiddenRamPlate2`, set Zero Hour). Justin c
 | Channel | What it is | Color | Full | Light |
 | --- | --- | --- | --- | --- |
 | `Primary` | The jaw and the four cylinders | `#5b4d56` | 1,350 | 1,350 |
-| `Secondary` | The gears, the teeth, the ring of the dial and the hands. Brass and copper are shades of it | `#f0bd62` | 9,182 | 7,000 |
+| `Secondary` | The gears, the teeth, the ring of the dial and the hands. Brass and copper are shades of it | `#f29c48` | 9,182 | 7,000 |
 | `Accent` | The enamel at both ends | `#8c0f2e` | 80 | 80 |
 | `Hardware` | The back plate and the axles | `#2e262e` | 1,052 | 1,000 |
 | `Detail` | Bolts and rods | `#8a828c` | 1,996 | 899 |
