@@ -5,6 +5,7 @@ local roblox = require("@lune/roblox")
 local Bubble = require("../src/shared/Bubble")
 local Damage = require("../src/shared/Damage")
 local Parts = require("../src/shared/Parts")
+local RailFx = require("../src/shared/RailFx")
 local Vfx = require("../src/shared/Vfx")
 
 local KINDS = { Ball = true, Puffs = true, Ring = true, Line = true, Light = true }
@@ -21,9 +22,7 @@ local function apart(a: { number }, b: { number }): number
 	return math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2 + (a[3] - b[3]) ^ 2)
 end
 
-local count = 0
-for name, effect in Vfx.effects do
-	count += 1
+local function check(name: string, effect: Vfx.Effect)
 	local byNumber: { [number]: Vfx.Layer } = {}
 	local last = 0
 	for _, layer in effect.layers do
@@ -71,6 +70,14 @@ for name, effect in Vfx.effects do
 	assert(Vfx.puffs(effect, true) <= Vfx.MOST_LIGHT_PUFFS, `{name}: too many particles for a phone`)
 	-- One that plays many times a second has no light, because many of them show at once.
 	assert(not (effect.often and glow and name ~= "Mend"), `{name}: a light for every shot`)
+end
+local count = 0
+for name, effect in Vfx.effects do
+	count += 1
+	check(name, effect)
+end
+for id, look in RailFx.looks do
+	check(`the burst of {id}`, look.burst)
 end
 -- With a shared limit, four jammed mechs each went dark for up to 1.25 seconds.
 assert(not Vfx.effects.Jammed.often, "Every jammed mech shows its arcs, however many there are")
