@@ -33,4 +33,6 @@ An old spellbook lies open on top of an octagon of runes (`ForbiddenHoverPad2`, 
 
 **Checked by machine:** `lune run models`, the build script for the size, and `tests/spellbook.luau`.
 
-**Not checked:** Studio, so also not the upload, the colors on Roblox's materials, its real particles, circles on real ground, the speed with 32 mechs, and the wireframe view.
+**Seen in Studio** on 2026-12-22, in a local copy with 32 mechs at about 60 FPS on a PC: the circle lies flat on real ground and on slopes, the runes and the circle fade with the pad while aiming, and no hard light spots show on the mech.
+
+**Not checked:** a phone, and the wireframe view.
