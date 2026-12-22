@@ -112,6 +112,13 @@ function LegSkin.pieceAt(shape: Shape, x: number, y: number, z: number): "Thigh"
 	return if away(at, shape.knee, low) < thigh then "Shin" else "Thigh"
 end
 
+-- Our own models say in the name of each mesh which piece it belongs to, such as `Body_Accent.Shin`. A guard over the knee can
+-- have its middle above the joint and still has to move with the shin.
+function LegSkin.pieceOf(name: string): "Thigh" | "Shin" | "Foot" | nil
+	local piece = string.match(name, "^Body_%a+%.(%a+)$")
+	return if piece == "Thigh" then "Thigh" elseif piece == "Shin" then "Shin" elseif piece == "Foot" then "Foot" else nil
+end
+
 local function share(skin: Model, name: string, usual: number): number
 	local own = skin:GetAttribute(name)
 	return if typeof(own) == "number" and own > 0 and own < 1 then own else usual
@@ -157,7 +164,7 @@ function LegSkin.split(block: BasePart, skin: Model, root: BasePart, job: string
 		if item:IsA("BasePart") and item ~= root then
 			local at = root.CFrame:PointToObjectSpace(item.Position)
 			if shape then
-				local piece = LegSkin.pieceAt(shape, at.X, at.Y, at.Z)
+				local piece = LegSkin.pieceOf(item.Name) or LegSkin.pieceAt(shape, at.X, at.Y, at.Z)
 				local list = if piece == "Foot" then foot elseif piece == "Shin" then shin else thigh
 				table.insert(if piece == "Mid" then mid else list, item)
 			else

@@ -111,18 +111,18 @@ local function leg(colors: Colors, streams: { Stream }, ring: boolean): Aura
 	}
 end
 
--- Over the point of the blade of a plain leg, smaller toward the top.
+-- In front of the thigh of a plain leg, smaller toward the top.
 local WALK_SHARDS: { Shard } = {
-	{ middle = { 0, 17.2, -7 }, size = { 2.4, 3.6, 1.2 }, lean = 8 },
-	{ middle = { 0.3, 20.6, -7.6 }, size = { 1.8, 2.8, 0.9 }, lean = -6 },
-	{ middle = { -0.2, 23.4, -8 }, size = { 1.2, 2, 0.6 }, lean = 10 },
+	{ middle = { 0, 17.2, -9.6 }, size = { 2.4, 3.6, 1.2 }, lean = 8 },
+	{ middle = { 0.3, 20.6, -10.1 }, size = { 1.8, 2.8, 0.9 }, lean = -6 },
+	{ middle = { -0.2, 23.4, -10.6 }, size = { 1.2, 2, 0.6 }, lean = 10 },
 }
 
--- The aura of a plain leg: flames along the long blade in front of the knee.
+-- The aura of a plain leg: flames up the front of the shin and past the knee.
 local function walkLeg(colors: Colors, streams: { Stream }, isFull: boolean): Aura
 	return {
 		follow = "Shin",
-		middle = { 0, 2, -3 },
+		middle = { 0, -1, -5 },
 		size = { 6, 26, 4 },
 		lean = 0,
 		streams = streams,
