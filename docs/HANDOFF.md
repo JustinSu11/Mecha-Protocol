@@ -143,10 +143,11 @@ It works when you have answered with what you would like to take, or that Claude
 
 The Extras tab has a [starter pack](screens/README.md#extras) on top. Nobody has seen it running. It says SOON until its product exists.
 
-1. Open the shop's Extras tab on a PC, a phone on its side and a tablet. The gold card should look like the frame: a railgun, a leg, 12 colors and a coin, each with its count, and nothing cut off or on top of something else. Rays turn slowly behind each of the four items, stay inside their box, and the gold card behind them is plain.
-2. In the command bar, run `game.Players.LocalPlayer:SetAttribute("StarterPack", 1)`. The card and its heading should go away, and the server boosts move up.
+1. Open the shop's Extras tab on a PC, a phone on its side and a tablet. The gold card should look like the frame: a railgun, a leg, 12 colors and a coin, each with its count, and nothing cut off or on top of something else. Rays turn slowly behind each of the four items, stay inside their box, and the gold card behind them is plain. If rays stick out of a box, set `ClipsDescendantsSupportsRotation` on `StarterGui` to Enabled in the shared place.
+2. Close the shop and open the tab again. The four items should pop in one after another, the gun and the leg as dark shapes that light up, and the price last. After that the gun swings from side to side with its muzzle turned toward you, and every 4 seconds a shine crosses it, the other items hop and the price beats. The gun should never be cut off.
+3. In the command bar, run `game.Players.LocalPlayer:SetAttribute("StarterPack", 1)`. The card and its heading should go away, and the server boosts move up.
 
-Send me a picture of step 1.
+Send me a picture of step 1 and a short recording of step 2.
 
 ### D224. Pilot ranks: sync `dev`, then look at the Titles menu and the results
 
