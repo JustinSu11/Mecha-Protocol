@@ -31,6 +31,9 @@ local function skinOf(block: BasePart): (Model?, BasePart?)
 end
 
 local function trim(block: BasePart, level: number)
+	-- A block without a model has nothing to lose, but it is done too. Otherwise it is tried again in every frame.
+	removed[block] = {}
+	levels[block] = level
 	local skin, root = skinOf(block)
 	if not skin or not root then
 		return
@@ -60,7 +63,6 @@ local function trim(block: BasePart, level: number)
 		item.piece.Parent = nil
 	end
 	removed[block] = taken
-	levels[block] = level
 end
 
 local function restore(block: BasePart)
