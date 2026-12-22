@@ -1,0 +1,23 @@
+# Legs, cannon and launcher made from scratch
+
+The game models of seven parts that Justin approved as previews on 2026-12-22: "The 5 legs are good", "Yeah works for me" about the cannon, and "Yes on the launcher as well". The rules for these parts are in [New parts from scratch](../DESIGN.md#new-parts-from-scratch).
+
+![War elephant, mountain, fault, rose window, last world, cannon and launcher](from-scratch.jpg)
+
+| Part | Set | Design | Its one movement | Triangles | Meshes |
+| --- | --- | --- | --- | --- | --- |
+| Royal Elephant, `WarlordReverseLeg2` | Elephant Guard | Rows of steel tiles, tusks and red cloth over a shin that is a trunk | The oil lamps swing a little | 38,280 | 15 |
+| Hanging Mountain, `ColossusQuadLeg` | Living Mountain | A mountain with snow, moss and tiny pines | Water falls from ledge to ledge | 24,894 | 13 |
+| Fault Skater, `CataclysmSkateLeg` | Faultline | Layers of rock, split down the middle, on two pairs of millstones | The halves slide against each other, slowly | 24,846 | 15 |
+| First Ray, `GodArchSpiderLeg` | Sunrise | A pointed arch of white stone with a rose window and stained glass | The light behind the glass breathes | 33,150 | 14 |
+| Doomjaw, `ForbiddenSpiderLeg2` | World's End | A black claw that crushes a small world, with the core burning in the gaps | A ring of rubble and a small moon turn around it | 35,125 | 14 |
+| Wrath, `GodCannon` | Final Judgment | A heavy steel barrel with a loaded shell in an open chamber | Two bands of law turn around the chamber, in opposite directions | 44,739 | 6 |
+| Warlord's Welcome, `WarlordLauncher` | Red Banner | A short, wide barrel in red armor with a brass muzzle | Four banners wave behind it | 23,492 | 5 |
+
+Six of them take the place of an older model with the same ID, so names, saves and sets stay as they are. The war elephant is a second design for its type, and its name is Claude's choice.
+
+**Checked:** `lune run models` passes all seven, no mesh has more than 20,000 triangles, and every one stays inside its block. Each was compared with the approved preview from the same cameras.
+
+**Not done:** the movements need code, nobody has seen these in Studio, and the frame rate with 32 mechs isn't tested.
+
+**References:** [elephant armor in Leeds](https://smartify.org/artworks/elephant-armour-bargustavan-i-pil), [Gothic windows](https://smarthistory.org/gothic), [Mons Meg, an iron bombard](https://en.wikipedia.org/wiki/Mons_Meg), and the ones in [New parts](../references/new-parts/README.md#real-references).
