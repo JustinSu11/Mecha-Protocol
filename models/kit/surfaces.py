@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 N=512; S=2
+SOFT,LIFT={'Light':.7,'Compact':.5},{'Light':1.17}
 def canvas(v): return Image.new('L',(N*S,N*S),v)
 def P(*a): return [x*S for x in a]
 def blur(im,r): return im.filter(ImageFilter.GaussianBlur(r*S))
@@ -81,7 +82,14 @@ def save(name,h,m,strength):
         k=1-np.asarray(m['hole'].resize((N,N),Image.LANCZOS),float)/255; col*=(1-.30*k)[:,:,None]
     if 'trace' in m:
         k=np.asarray(m['trace'].resize((N,N),Image.LANCZOS),float)/255; col=col*(1-.34*k)[:,:,None]
+    # Studio shows about twice the contrast of the picture that Justin approved, so the lines are drawn lighter here.
+    if name.name in SOFT:
+        mid=np.median(col); col=mid*LIFT.get(name.name,1)*(np.clip(col,.01,1)/mid)**SOFT[name.name]
     Image.fromarray((np.clip(col,0,1)*255).astype('uint8')).save(f'{name}_color.png')
 OUT=Path(sys.argv[1]); OUT.mkdir(parents=True,exist_ok=True)
 for name,f,strength in (('Heavy',heavy,5),('Light',light,3),('Compact',compact,3)):
     save(OUT/name,*f(),strength)
+    # Meshes of one cell need the pattern moved by half a tile. See HALF in src/shared/PartBlock.luau.
+    for kind in ('color','normal'):
+        im=np.asarray(Image.open(OUT/f'{name}_{kind}.png'))
+        Image.fromarray(np.roll(im,(N//2,N//2),(0,1))).save(OUT/f'{name}Half_{kind}.png')

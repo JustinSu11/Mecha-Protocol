@@ -11,6 +11,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Auras = require(Shared:WaitForChild("Auras"))
 local Detail = require(Shared:WaitForChild("Detail"))
+local WorkingParts = require(script.Parent:WaitForChild("WorkingParts"))
 
 local PartAuras = {}
 
@@ -149,7 +150,8 @@ end
 local function armorOf(block: BasePart): BasePart?
 	local skin = block:FindFirstChild("Skin")
 	local folder = skin and skin:FindFirstChild("Primary")
-	return folder and folder:FindFirstChildWhichIsA("BasePart", true)
+	-- The main mesh of some body parts is the block itself.
+	return folder and folder:FindFirstChildWhichIsA("BasePart", true) or if block:IsA("MeshPart") then block else nil
 end
 
 -- The piece of the part's model that an aura follows. At rest it is exactly where the block is.
@@ -159,7 +161,7 @@ local function pieceOf(block: BasePart, name: string): BasePart?
 		return piece
 	end
 	local skin = block:FindFirstChild("Skin")
-	return if skin and skin:IsA("Model") then skin.PrimaryPart else nil
+	return if skin and skin:IsA("Model") then skin.PrimaryPart or block else nil
 end
 
 local function remove(block: BasePart)
@@ -241,8 +243,8 @@ local function candidates(mechs: Instance): { Auras.Candidate }
 			continue
 		end
 		local distance = (root.Position - camera.CFrame.Position).Magnitude
-		for _, block in mech:GetChildren() do
-			if not block:IsA("BasePart") or not Auras.list[block.Name] then
+		for _, block in WorkingParts.of(mech) do
+			if not Auras.list[block.Name] then
 				continue
 			end
 			local now = shown[block]
