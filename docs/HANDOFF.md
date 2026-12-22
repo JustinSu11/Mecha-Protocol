@@ -65,7 +65,7 @@ Fists are whole arms now, so someone can build a gorilla mech. Justin approved t
 2. Once this is `open`, sync `dev`. Build a mech with an arm on its left and one on its right, and walk up to another mech with the fire button held. The arms should pull back, punch one after the other and land right on what you aim at, with no gap at the shoulder, the elbow or the wrist.
 3. Tell us if the arms scrape the ground on a slope, and how 32 mechs run with two arms each.
 
-### D225. Six words for judging parts
+### D228. Six words for judging parts
 
 - **Owner:** Danny's agent
 - **Status:** open
