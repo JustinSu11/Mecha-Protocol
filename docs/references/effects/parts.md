@@ -4,7 +4,7 @@
 
 Justin's words, 2026-12-19: "no pieces share the same effects otherwise it just looks cheap and like we didn't put thought into it".
 
-So each of the 204 parts of grades 7 to 12 has its own effect here, built from what the part is and what its name says. These are Claude's designs, to change when a better idea comes up while making the part. `tests/effects.luau` fails if a part is missing here or two parts have the same or nearly the same effect.
+So each of the 198 parts of grades 7 to 12 has its own effect here, built from what the part is and what its name says. These are Claude's designs, to change when a better idea comes up while making the part. `tests/effects.luau` fails if a part is missing here or two parts have the same or nearly the same effect.
 
 - **The glow** is part of the model: a mesh of its own, which no other part uses. It always shows, on every copy, also on phones.
 - **The movement** is the part's own `Wake` in `GradeEffects`. Only the best part of each mech shows it.
@@ -252,17 +252,6 @@ So each of the 204 parts of grades 7 to 12 has its own effect here, built from w
 | Last Thought | One single weak spark in a big empty cage | The spark goes almost out, then catches again |
 | Oracle | Three golden rings around a calm white eye | The rings turn in different directions, and the eye looks slowly around |
 | The Unthinkable | Impossible angles: a cube that seems inside out, in deep purple | The cube folds through itself without end |
-
-## Frames
-
-| Part | The glow | The movement |
-| --- | --- | --- |
-| Iron Throne | A burning red seam around the dark keystone on each side | None. The seam draws a Y on every side |
-| Colossus Core | Golden seams around the bronze diamond on each side | None. From afar the lines read as a net of diamonds |
-| Faultline Frame | Three crooked cracks with red lava across the block | None. The cracks run on from one block into the next at an angle |
-| Fossil Frame | Amber light between bone ribs | None. The ribs hide and show the glow as the mech turns |
-| Halo Frame | A core of pale gold light, with a ring of it around every side | None. The plates seem to hang in the air |
-| Null Frame | An opening with violet light on every side | None. Each hole looks deeper than the block is |
 
 ## Ram plates
 

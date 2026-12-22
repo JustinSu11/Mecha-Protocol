@@ -33,11 +33,7 @@ end
 local function partFrom(asset: number): MeshPart
 	local last
 	for _ = 1, 20 do
-		-- A box is all a mesh ever needs: src/shared/PartBlock.luau uses it for body parts, and nothing else gets hit.
-		local ok, part = pcall(function()
-			local options = { CollisionFidelity = Enum.CollisionFidelity.Box }
-			return AssetService:CreateMeshPartAsync(Content.fromAssetId(asset), options)
-		end)
+		local ok, part = pcall(AssetService.CreateMeshPartAsync, AssetService, Content.fromAssetId(asset))
 		if ok then
 			return part
 		end

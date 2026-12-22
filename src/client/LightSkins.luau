@@ -24,8 +24,7 @@ local levels: { [BasePart]: number } = {}
 local function skinOf(block: BasePart): (Model?, BasePart?)
 	local skin = block:FindFirstChild("Skin")
 	if skin and skin:IsA("Model") then
-		-- Some body parts have no root: their pieces hang on the block.
-		return skin, skin.PrimaryPart or block
+		return skin, skin.PrimaryPart
 	end
 	return nil, nil
 end

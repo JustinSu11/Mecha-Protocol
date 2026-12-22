@@ -102,7 +102,11 @@ Designed by Claude on 2026-12-21, in the look Justin approved the same day for e
 | Your parts | [parts](robocraft/parts.jpg) | yes |
 | Builder, flying | [builder](robocraft/builder.jpg) | yes |
 | Builder, parts open | [builder-parts](robocraft/builder-parts.jpg) | yes |
+| Builder, the four kinds of block | [builder-blocks](robocraft/builder-blocks.jpg) | yes |
+| The four kinds on a body, bare and painted | [block-kinds](robocraft/block-kinds.jpg) | the colors, and the patterns once their pictures are uploaded |
 | Watching a fight | [watching](robocraft/watching.jpg) | yes |
+
+The four kinds of block were drawn by Claude on 2026-12-22. Justin approved them the same day, after the lines on light and compact got softer. An upright phone shows the kinds in two rows of two. Picking a kind in the row under the search changes the blocks below it. Robocraft's own medium block is [plain](https://robocraftgame.com/devblog/devjam-cubes-and-rods/) and its compact one has a [circuit pattern](https://en.namu.wiki/w/ROBOCRAFT/%EB%B6%80%ED%92%88). The bolted plate for heavy and the crossed ribs for light are Claude's design. The patterns show through any paint.
 
 In the hangar, the Leaderboard button stays, below the level, and the first steps of a new player keep their own box at the top middle. What the game does differently in the parts window: the icons of the kinds are small pictures of our own parts, JOINTS and ARMS have their own rows, SELL shows its price, and there is no red dot yet, because the game doesn't keep track of which parts are new.
 

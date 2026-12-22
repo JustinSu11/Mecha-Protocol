@@ -54,7 +54,7 @@ Sets.list = {
 		-- Dark red fire that drips like hot wax.
 		name = "Blood Throne",
 		grade = 7,
-		kinds = { "Cpu", "Frame", "Railgun", "Missile", "Mortar", "Beam", "Wheel" },
+		kinds = { "Cpu", "Railgun", "Missile", "Mortar", "Beam", "Wheel" },
 		color = { 224, 32, 46 },
 		spark = { 255, 176, 160 },
 		body = { puff = "Fire", rate = 13, lasts = 0.7, from = 5, to = 1, rise = 10, fall = 0, shine = 0.9, clear = 0.35 },
@@ -132,7 +132,7 @@ Sets.list = {
 		-- Slow golden light and bronze sparks.
 		name = "Titan",
 		grade = 8,
-		kinds = { "Arm", "Leg", "Cpu", "Fist", "Hinge", "Frame", "Beam" },
+		kinds = { "Arm", "Leg", "Cpu", "Fist", "Hinge", "Beam" },
 		color = { 240, 185, 60 },
 		spark = { 255, 240, 180 },
 		body = { puff = "Fire", rate = 7, lasts = 1.9, from = 5, to = 3, rise = 4, fall = 0, shine = 0.8, clear = 0.5 },
@@ -154,7 +154,7 @@ Sets.list = {
 		-- Lava arcs spitting out of the seams.
 		name = "Faultline",
 		grade = 9,
-		kinds = { "QuadLeg", "Frame", "Beam", "Blade", "SkateLeg", "Hinge", "BallJoint" },
+		kinds = { "QuadLeg", "Beam", "Blade", "SkateLeg", "Hinge", "BallJoint" },
 		color = { 255, 50, 14 },
 		spark = { 255, 180, 70 },
 		body = { puff = "Fire", rate = 24, lasts = 0.6, from = 5.5, to = 1, rise = 22, fall = 0, shine = 0.9, clear = 0.3 },
@@ -232,7 +232,7 @@ Sets.list = {
 		-- Honey amber light with bone dust.
 		name = "Fossil",
 		grade = 10,
-		kinds = { "Frame", "SkateLeg", "Leg", "ReverseLeg", "Hinge", "Shield", "Scattergun" },
+		kinds = { "SkateLeg", "Leg", "ReverseLeg", "Hinge", "Shield", "Scattergun" },
 		color = { 210, 130, 20 },
 		spark = { 255, 230, 170 },
 		body = { puff = "Fire", rate = 14, lasts = 1.8, from = 6, to = 3, rise = 4, fall = 0, shine = 0.8, clear = 0.45 },
@@ -276,7 +276,7 @@ Sets.list = {
 		-- White feathers of light that drift down.
 		name = "Seraph",
 		grade = 11,
-		kinds = { "SpiderLeg", "Missile", "Drone", "ReverseLeg", "Thruster", "Frame", "Tail" },
+		kinds = { "SpiderLeg", "Missile", "Drone", "ReverseLeg", "Thruster", "Tail" },
 		color = { 255, 240, 210 },
 		spark = { 255, 255, 255 },
 		body = { puff = "Fire", rate = 16, lasts = 1.7, from = 5, to = 2, rise = 6, fall = 0, shine = 0.9, clear = 0.5 },
@@ -322,7 +322,7 @@ Sets.list = {
 		-- Violet light pulled inward around pure black.
 		name = "Event Horizon",
 		grade = 12,
-		kinds = { "Railgun", "Frame", "HoverPad", "Launcher", "ReverseLeg", "BallJoint" },
+		kinds = { "Railgun", "HoverPad", "Launcher", "ReverseLeg", "BallJoint" },
 		color = { 175, 120, 255 },
 		spark = { 230, 210, 255 },
 		body = { puff = "Fire", rate = 20, lasts = 1, from = 7, to = 0.3, rise = 8, fall = 14, shine = 0.8, clear = 0.35, spin = 200 },
