@@ -747,13 +747,24 @@ Justin chose on 2026-12-21 to use Robocraft's keys exactly ([Robocraft's Manual 
 
 Justin chose on 2026-12-21 that mechs can tip over and get back up on a timer, as Robocraft's robots do ([Robocraft's Manual on Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=1144519684)).
 
-- **Every hit pushes the mech away from whoever dealt it,** as hard as the share of its whole health the hit took. Rams, blasts and shots all count. A light hit rocks it, and it rocks back upright in about two seconds. Hits from opposite sides cancel out.
-- **A top-heavy mech tips more easily:** the push grows with one over the square of its Balance stat, so the most top-heavy build (Balance 0.6) goes over almost three times as easily as a steady one.
+- **Strong guns knock mechs over.** Justin decided on 2026-12-22 that the heaviest hits, or several landing together, can topple a mech, so aiming at tall builds pays off. Every hit pushes the mech away from whoever dealt it, as hard as the shot's full damage is next to the mech's whole health, also when it hits a small block. A light hit rocks it, and it rocks back upright in about two seconds. Hits from opposite sides cancel out. Rams, blasts and fists count too. A blast pushes each mech once.
+- **Tall and narrow mechs go over more easily.** What counts is how far apart the feet stand, front to back or side to side, whichever is less, next to how high the middle of the weight is. A walker's feet are about 0.3 times as far apart as its weight is high, a car's about 2 times. One hit has to be as strong as this share of the mech's whole health:
+
+| Mech | Topples from one hit of | At equal grades that is |
+|---|---|---|
+| Tallest, narrowest | 7% | A strong mortar, a railgun, or two cannon shots close together |
+| Usual walker | 11% | A railgun, or three cannon shots within a second |
+| Narrow tank | 21% | Two railguns at once |
+| Car, spider, wide tank | 60% to 70% | Almost nothing |
+
+- **Fast guns only rock a mech.** Guns that shoot more than twice a second, such as machine guns, stop pushing once it leans 12 degrees, however many fire at it.
+- **No knocking down again and again.** For 10 seconds after it got up, a mech catches itself instead of falling.
+- The model is BattleTech, where [20 or more damage in one turn](https://lehi-innovation.github.io/boardgame-rules/rules/battletech/) can make a mech fall, and Armored Core 6, where [heavy weapons fill the stagger meter much faster than fast ones, and it drains after a few seconds without a hit](https://www.escapistmagazine.com/how-stagger-meter-work-armored-core-6/). The numbers above are Claude's choice.
 - **Fast wheels lean out of hard turns,** as Robocraft's wheels are "prone to tipping over" at their high speeds. A mech that drives like a car, on nothing but wheels, leans away from the middle of a turn as hard as the turn pulls it sideways: a steady one leans about 25 degrees in its hardest turn at full speed and stays up with its outer wheels on the ground, and the most top-heavy one rolls over. Legs, tracks and hover pads don't. The amount is Claude's choice.
 - **Past 45 degrees it falls onto its side,** along the ground that is there, also on a hill. Lying there it can't drive, turn, jump or boost, and nothing holds it up. Its guns still fire. Its legs stop stepping and hold their pose.
 - **After 3 seconds its pilot can get up** with the jump key: Space, the gamepad's A or Roblox's Jump button, or a tap on the GET UP button. It rights itself in a second. The prompt is the "Knocked over" frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e).
 - The pilot's own device moves its mech, so the server tells that device about each push. Bots tip on the server, and get up as soon as the 3 seconds are over.
-- Steep ground doesn't tip a mech yet. The numbers (a hit of a tenth of its health leans a steady mech about 10 degrees, half its health knocks it over, the 3 second wait, 1 second to get up) are Claude's choice, to tune in playtests.
+- Steep ground doesn't tip a mech yet. The 3 second wait and the 1 second to get up are Claude's choice, to tune in playtests.
 
 **Wheels and tracks steer like vehicles**
 

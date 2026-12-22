@@ -1,6 +1,6 @@
 --!strict
 -- How a mech tips over, as robots do in Robocraft: hard hits rock it, and one that leans too far falls onto its side.
--- After a short wait its pilot can right it. A top-heavy, narrow mech tips more easily, a low, wide one less.
+-- After a short wait its pilot can right it. A tall or narrow mech tips more easily, a low, wide one less.
 -- Pure, so it runs the same on the pilot's device, on the server for bots and in tests.
 local Tipping = {}
 
@@ -9,8 +9,13 @@ local SPRING = 9
 local DAMPING = 3.6
 -- The longest step it takes at once, in seconds.
 local LONGEST = 1 / 240
--- How fast a hit that takes this mech's whole health would start it leaning, in radians per second, at full balance.
-Tipping.KICK = 10
+-- How fast a hit as strong as this mech's whole health would start it leaning, in radians per second, when its feet
+-- stand as far apart as the middle of its weight is high.
+Tipping.KICK = 13.5
+-- Guns that fire faster than this, in seconds between shots, only rock a mech. All of them together can't knock it over.
+Tipping.LIGHT = 0.5
+-- They stop pushing a mech that already leans this far, in radians, or this fast that way, in radians per second.
+local LIGHT_LEAN, LIGHT_SPEED = math.rad(12), 0.6
 -- A mech that leans further than this falls over.
 Tipping.FALL = math.rad(45)
 -- Where it ends up: on its side.
@@ -20,24 +25,32 @@ local FALL_SPEED = 2.5
 -- How long it has to lie before its pilot can right it, and how long righting takes, in seconds.
 Tipping.WAIT = 3
 Tipping.RIGHT_TIME = 1
+-- After getting up, nothing knocks it over for this many seconds, so it can't be kept on the ground.
+Tipping.SAFE_TIME = 10
 
+-- `safe` is for how many more seconds nothing knocks it over.
 -- `lean` points the way the top of the mech tips, flat, and is as long as the angle in radians.
-export type State = { lean: Vector3, speed: Vector3, lying: number?, righting: boolean }
+export type State = { lean: Vector3, speed: Vector3, lying: number?, righting: boolean, safe: number }
 
 local FLAT = Vector3.new(1, 0, 1)
 
 function Tipping.new(): State
-	return { lean = Vector3.zero, speed = Vector3.zero, lying = nil, righting = false }
+	return { lean = Vector3.zero, speed = Vector3.zero, lying = nil, righting = false, safe = 0 }
 end
 
--- A hit pushes the mech `way`, flat. `share` is how much of the mech's whole health it took, and `balance` its Balance
--- stat, from 0.6 for a top-heavy mech to 1. Its square counts, so a top-heavy mech goes over almost three times as easily. A mech that already lies there doesn't move.
-function Tipping.push(state: State, way: Vector3, share: number, balance: number)
+-- A hit pushes the mech `way`, flat. `share` is how strong it is next to the mech's whole health, and `stance` the
+-- mech's Stance stat: how far apart its feet stand for each stud its weight is up. `light` is for fast guns, which only
+-- rock it. A mech that already lies there doesn't move.
+function Tipping.push(state: State, way: Vector3, share: number, stance: number, light: boolean)
 	local flat = way * FLAT
 	if state.lying or state.righting or flat.Magnitude < 1e-3 or share <= 0 then
 		return
 	end
-	state.speed += flat.Unit * Tipping.KICK * share / math.max(balance, 0.05) ^ 2
+	flat = flat.Unit
+	if light and (state.lean:Dot(flat) > LIGHT_LEAN or state.speed:Dot(flat) > LIGHT_SPEED) then
+		return
+	end
+	state.speed += flat * Tipping.KICK * share / stance
 end
 
 -- How hard turning leans a mech out of the turn, for each g of sideways pull. A steady car in its hardest turn at full
@@ -65,7 +78,10 @@ end
 
 -- Whether it stands upright and still, so the state can be dropped.
 function Tipping.isSettled(state: State): boolean
-	return not Tipping.isDown(state) and state.lean.Magnitude < 1e-3 and state.speed.Magnitude < 1e-3
+	return not Tipping.isDown(state)
+		and state.safe <= 0
+		and state.lean.Magnitude < 1e-3
+		and state.speed.Magnitude < 1e-3
 end
 
 -- Call once per physics step. `right` is whether its pilot asks to get up.
@@ -76,6 +92,7 @@ function Tipping.step(state: State, seconds: number, right: boolean)
 		angle -= seconds * Tipping.LIE / Tipping.RIGHT_TIME
 		if angle <= 0 then
 			state.lean, state.speed, state.lying, state.righting = Vector3.zero, Vector3.zero, nil, false
+			state.safe = Tipping.SAFE_TIME
 		else
 			state.lean = way * angle
 		end
@@ -95,6 +112,7 @@ function Tipping.step(state: State, seconds: number, right: boolean)
 		end
 		return
 	end
+	state.safe = math.max(0, state.safe - seconds)
 	-- In small steps, so the same hit tips a mech over on a slow device and on a fast one.
 	local steps = math.max(1, math.ceil(seconds / LONGEST))
 	local small = seconds / steps
@@ -102,6 +120,11 @@ function Tipping.step(state: State, seconds: number, right: boolean)
 		state.speed += (-SPRING * state.lean - DAMPING * state.speed) * small
 		state.lean += state.speed * small
 		if state.lean.Magnitude > Tipping.FALL then
+			if state.safe > 0 then
+				-- It catches itself.
+				state.lean, state.speed = state.lean.Unit * Tipping.FALL, Vector3.zero
+				continue
+			end
 			state.lying, state.speed = 0, Vector3.zero
 			return
 		end

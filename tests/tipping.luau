@@ -21,39 +21,39 @@ end
 
 -- A light hit rocks a steady mech, and it settles upright again within a few seconds.
 local light = Tipping.new()
-Tipping.push(light, Vector3.xAxis, 0.1, 1)
+Tipping.push(light, Vector3.xAxis, 0.1, 1, false)
 local most = run(light, 4, false)
 assert(most > 2 and most < 45, `A hit that took a tenth of its health leaned it {most} degrees`)
 assert(not Tipping.isDown(light) and math.deg(light.lean.Magnitude) < 1, "It stands upright again")
 
 -- A hit that takes a big share of its health knocks it over.
 local heavy = Tipping.new()
-Tipping.push(heavy, Vector3.xAxis, 0.5, 1)
+Tipping.push(heavy, Vector3.xAxis, 0.5, 1, false)
 run(heavy, 2, false)
 assert(Tipping.isDown(heavy), "A hit that took half its health knocks it over")
 assert(math.abs(math.deg(heavy.lean.Magnitude) - 90) < 0.1, "It ends up on its side")
 assert(heavy.lean.Unit:Dot(Vector3.xAxis) > 0.999, "It falls the way it was pushed")
 
--- The same hit knocks a top-heavy mech over and only rocks a steady one.
+-- The same hit knocks a tall, narrow mech over and only rocks a wide one.
 local steady, topHeavy = Tipping.new(), Tipping.new()
-Tipping.push(steady, Vector3.zAxis, 0.2, 1)
-Tipping.push(topHeavy, Vector3.zAxis, 0.2, 0.6)
+Tipping.push(steady, Vector3.zAxis, 0.2, 1, false)
+Tipping.push(topHeavy, Vector3.zAxis, 0.2, 0.3, false)
 run(steady, 3, false)
 run(topHeavy, 3, false)
-assert(not Tipping.isDown(steady) and Tipping.isDown(topHeavy), "A top-heavy mech tips more easily")
+assert(not Tipping.isDown(steady) and Tipping.isDown(topHeavy), "A tall, narrow mech tips more easily")
 
 -- Hits from opposite sides cancel out.
 local both = Tipping.new()
-Tipping.push(both, Vector3.xAxis, 0.3, 1)
-Tipping.push(both, -Vector3.xAxis, 0.3, 1)
+Tipping.push(both, Vector3.xAxis, 0.3, 1, false)
+Tipping.push(both, -Vector3.xAxis, 0.3, 1, false)
 assert(run(both, 2, false) < 1, "Pushes from both sides cancel")
 
 -- Lying there, it can't get up for 3 seconds, and nothing pushes it further.
 local fallen = Tipping.new()
-Tipping.push(fallen, Vector3.xAxis, 1, 1)
+Tipping.push(fallen, Vector3.xAxis, 1, 1, false)
 run(fallen, 1, true)
 assert(Tipping.isDown(fallen) and not Tipping.canRight(fallen), "It can't get up at once")
-Tipping.push(fallen, -Vector3.xAxis, 1, 1)
+Tipping.push(fallen, -Vector3.xAxis, 1, 1, false)
 assert(fallen.speed == Vector3.zero, "A mech that lies there isn't pushed")
 run(fallen, 2.5, false)
 assert(Tipping.canRight(fallen), "It can get up 3 seconds after landing on its side")
@@ -61,6 +61,7 @@ run(fallen, 5, false)
 assert(Tipping.isDown(fallen), "It stays down until its pilot asks to get up")
 run(fallen, 1.05, true)
 assert(not Tipping.isDown(fallen) and fallen.lean == Vector3.zero, "Getting up takes a second")
+run(fallen, 11, false)
 assert(Tipping.isSettled(fallen), "Up again, it stands still")
 
 -- The lean turns the top of the mech the way it leans.
@@ -89,19 +90,51 @@ local away = Tipping.new()
 Tipping.sway(away, Vector3.new(-220, 0, 0), FRAME, GRAVITY, 1)
 assert(away.speed.X > 0, "It leans away from the middle of the turn")
 
--- Half its health in one hit knocks a steady mech over and 40% doesn't, however many frames a second the game runs at.
-for _, rate in { 20, 30, 60, 120 } do
-	for share, falls in { [0.4] = false, [0.5] = true } do
-		local hit = Tipping.new()
-		Tipping.push(hit, Vector3.xAxis, share, 1)
-		for _ = 1, 2 * rate do
+-- Justin decided on 2026-12-22 that strong guns can knock a mech over. One railgun shot (300 damage) topples a walker with
+-- 2,600 health, as the bots' one has, and one cannon shot (120) doesn't, but three within a second do. A wide, low car
+-- stays up through all of it. It comes out the same however many frames a second the game runs at.
+local WALKER, CAR = 0.31, 2
+local function volley(stance: number, share: number, shots: number, apart: number, rate: number)
+	local hit = Tipping.new()
+	for shot = 1, shots do
+		Tipping.push(hit, Vector3.xAxis, share, stance, false)
+		for _ = 1, math.round(if shot == shots then 2 * rate else apart * rate) do
 			Tipping.step(hit, 1 / rate, false)
 		end
-		assert(
-			Tipping.isDown(hit) == falls,
-			`At {rate} steps a second, a hit of {share} should {if falls then "" else "not "}tip it`
-		)
 	end
+	return Tipping.isDown(hit)
 end
+for _, rate in { 20, 30, 60, 120 } do
+	assert(volley(WALKER, 300 / 2600, 1, 0, rate), `A railgun shot topples a walker at {rate} steps a second`)
+	assert(not volley(WALKER, 120 / 2600, 1, 0, rate), `One cannon shot doesn't at {rate} steps a second`)
+	assert(volley(WALKER, 120 / 2600, 3, 0.2, rate), `Three cannon shots do at {rate} steps a second`)
+	assert(not volley(CAR, 300 / 2600, 3, 0.2, rate), `A car stays up at {rate} steps a second`)
+	-- Eight of the hardest-hitting machine guns for ten seconds, against the least steady mech there is.
+	local sprayed = Tipping.new()
+	for _ = 1, 22 do
+		for _ = 1, 8 do
+			Tipping.push(sprayed, Vector3.xAxis, 40 / 2600, 0.2, true)
+		end
+		for _ = 1, math.round(0.45 * rate) do
+			Tipping.step(sprayed, 1 / rate, false)
+		end
+	end
+	assert(not Tipping.isDown(sprayed), `Machine guns topple nothing at {rate} steps a second`)
+end
+
+-- A mech that got up can't be knocked over again for 10 seconds, however hard it is hit. After that it can.
+local up10 = Tipping.new()
+Tipping.push(up10, Vector3.xAxis, 1, WALKER, false)
+run(up10, 6, true)
+assert(not Tipping.isDown(up10), "It got up")
+for _ = 1, 8 do
+	Tipping.push(up10, Vector3.xAxis, 0.5, WALKER, false)
+	run(up10, 1, false)
+	assert(not Tipping.isDown(up10), "It catches itself right after getting up")
+end
+run(up10, 3, false)
+Tipping.push(up10, Vector3.xAxis, 0.5, WALKER, false)
+run(up10, 1, false)
+assert(Tipping.isDown(up10), "Later it can be knocked over again")
 
 print("ok: tipping")

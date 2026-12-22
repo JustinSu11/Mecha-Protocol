@@ -260,9 +260,9 @@ local function pilot(mech: Model)
 	-- The server says when a hit pushed this mech, since this device moves it.
 	local tips = ReplicatedStorage:WaitForChild("Tips")
 	assert(tips:IsA("RemoteEvent"), "Tips is a RemoteEvent")
-	local tipping = tips.OnClientEvent:Connect(function(way: unknown, share: unknown)
-		if typeof(way) == "Vector3" and typeof(share) == "number" then
-			MechDrive.tip(mech, way, share)
+	local tipping = tips.OnClientEvent:Connect(function(way: unknown, share: unknown, light: unknown)
+		if typeof(way) == "Vector3" and typeof(share) == "number" and typeof(light) == "boolean" then
+			MechDrive.tip(mech, way, share, light)
 		end
 	end)
 
