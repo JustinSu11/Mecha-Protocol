@@ -51,6 +51,21 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D215. 36 four-legged legs on a pointed foot: sync `dev`, then walk with them
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 08:58 UTC, by Claude
+
+Justin approved [these 36](models/quadlegs.md) on 2026-12-22: twelve with a pointed foot instead of the broad one, and a second and third design for each grade. Their models are in the shared place since version 206 (backup 201), so nothing needs an upload. The twelve old ones are in `ServerStorage.OldPartModels.BeforeQuadLegs4`. **Until you sync `dev` with #855, they stand wrong there,** because the old code thinks they have a flat sole.
+
+1. **Walk, turn and jump** on four of them, with one leg of a low grade and one of a high grade. The point meets the ground, the knee and the ankle stay closed, and nothing drags.
+2. **Walk on a slope.** #852 turns each foot to lie on the slope, and these stand on one point. Check that the point stays on the ground.
+
+Claude looked at all 36 standing and walking on flat ground in a local copy: the knees and ankles stay closed. A slope, turning and jumping are not tried.
+
+**How we know it works:** no leg hangs over the ground or sinks into it, and no leg comes apart while it walks.
+
 ### D208. 96 new legs: sync `dev`, then walk with them
 
 - **Owner:** Danny's agent
