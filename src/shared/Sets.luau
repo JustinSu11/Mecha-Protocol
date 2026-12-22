@@ -86,7 +86,7 @@ Sets.list = {
 		-- Green embers and black feathers of smoke.
 		name = "Beastmaster",
 		grade = 7,
-		kinds = { "Drone", "Flak", "Fist", "Hinge", "Tail", "RepairBeam", "Track" },
+		kinds = { "Drone", "Flak", "Fist", "Hinge", "Tail", "RepairBeam", "Track", "ArchSpiderLeg" },
 		color = { 125, 220, 60 },
 		spark = { 226, 255, 176 },
 		body = { puff = "Fire", rate = 10, lasts = 1, from = 4, to = 0.8, rise = 11, fall = 0, shine = 0.8, clear = 0.4 },
@@ -108,7 +108,7 @@ Sets.list = {
 		-- Dark cloud with blue lightning jumping through it.
 		name = "Thunderhead",
 		grade = 8,
-		kinds = { "Drone", "Emp", "MachineGun", "Missile", "Flak", "HoverPad", "Mortar" },
+		kinds = { "Drone", "Emp", "MachineGun", "Missile", "Flak", "HoverPad", "Mortar", "ArchSpiderLeg" },
 		color = { 74, 141, 255 },
 		spark = { 230, 242, 255 },
 		body = { puff = "Smoke", rate = 9, lasts = 1.4, from = 5, to = 8, rise = 3, fall = 0, shine = 0.4, clear = 0.45 },
@@ -176,7 +176,7 @@ Sets.list = {
 		-- Rain and wind whipping around in a circle.
 		name = "Hurricane",
 		grade = 9,
-		kinds = { "Railgun", "HoverPad", "HoverStabilizer", "Shield", "Scattergun", "Mortar", "Blink" },
+		kinds = { "Railgun", "HoverPad", "HoverStabilizer", "Shield", "Scattergun", "Mortar", "Blink", "ArchSpiderLeg" },
 		color = { 95, 230, 255 },
 		spark = { 225, 250, 255 },
 		body = { puff = "Fire", rate = 18, lasts = 0.45, from = 5.5, to = 1.1, rise = 25, fall = 0, shine = 0.9, clear = 0.35, spin = 360 },
@@ -242,7 +242,7 @@ Sets.list = {
 		-- Grey ash falling around dying embers.
 		name = "Ashfall",
 		grade = 10,
-		kinds = { "Launcher", "MachineGun", "HoverPad", "Mortar", "Flak", "Railgun", "Drone" },
+		kinds = { "Launcher", "MachineGun", "HoverPad", "Mortar", "Flak", "Railgun", "Drone", "ArchSpiderLeg" },
 		color = { 140, 130, 120 },
 		spark = { 255, 130, 70 },
 		body = { puff = "Smoke", rate = 15, lasts = 1.8, from = 5, to = 9, rise = 4, fall = 0, shine = 0.15, clear = 0.45 },
@@ -298,7 +298,7 @@ Sets.list = {
 		-- White-gold lightning striking down.
 		name = "Final Judgment",
 		grade = 11,
-		kinds = { "Blade", "RamPlate", "Cannon", "Fist", "Scattergun", "HoverStabilizer", "SkateLeg" },
+		kinds = { "Blade", "RamPlate", "Cannon", "Fist", "Scattergun", "HoverStabilizer", "SkateLeg", "ArchSpiderLeg" },
 		color = { 255, 240, 80 },
 		spark = { 255, 255, 255 },
 		body = { puff = "Fire", rate = 24, lasts = 0.9, from = 5.5, to = 1.5, rise = 14, fall = 0, shine = 1, clear = 0.4 },
@@ -354,7 +354,7 @@ Sets.list = {
 		-- Crimson light that ticks out and flares again.
 		name = "Zero Hour",
 		grade = 12,
-		kinds = { "Wheel", "Hinge", "Seeker", "Scattergun", "Missile", "Fist", "Emp" },
+		kinds = { "Wheel", "Hinge", "Seeker", "Scattergun", "Missile", "Fist", "Emp", "ArchSpiderLeg" },
 		color = { 255, 10, 90 },
 		spark = { 255, 180, 180 },
 		body = { puff = "Fire", rate = 28, lasts = 0.8, from = 7, to = 4, rise = 6, fall = 0, shine = 1, clear = 0.35 },
