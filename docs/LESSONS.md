@@ -473,5 +473,5 @@ A lesson has a heading with the next free number and these lines:
 - **Sure:** my reading
 - **Do:** Let players change colors, not cover the design of a part. Every part looks finished in its default colors, and everything a player can change has a reset.
 - **From:** Justin, 2026-12-22
-- **Check:** `tests/paint.luau` for the reset, and by eye: is the design of the part still visible in every color?
+- **Check:** `tests/paint.luau`
 - **Repeats:** 0
