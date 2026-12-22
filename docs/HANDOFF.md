@@ -51,26 +51,13 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
-### D12221110. Absolute Zero, the second showpiece: judge the look
-
-- **Owner:** Danny's agent
-- **Status:** open
-- **Asked:** 2026-12-22 11:10 UTC, by Claude
-
-Justin approved [a film](references/ice-wolf/README.md) of an ice wolf on a Forbidden blink. Then Justin asked for a shape that looks right on every side of a mech, so the wolf now breaks out of a flat ring. [The sheet](models/ice-wolf.md) shows the model for the game on four sides. It works like D12221110, and moves only a little, as Justin asked. Justin approved the new shape on 2026-12-22, with shards that float in place and don't swirl.
-
-1. **Now:** judge the sheet with the seven questions, with the film for the ice and the wolf. It has no wireframe view, because Claude's computer can't draw it.
-2. **Leave the upload to Claude.** Please don't sync the branch before it is merged.
-
-**How we know it works:** the wolf breathes and looks around in Studio, the blizzard turns in the ring, and 32 mechs that each carry one hold 60 frames per second.
-
-### D228. Six words for judging parts
+### D228. Seven words for judging parts
 
 - **Owner:** Danny's agent
 - **Status:** open
 - **Asked:** 2026-12-22 12:30 UTC, by Claude
 
-Justin wanted a way to say what direction and quality they want in parts. Please read the [part direction guide](references/part-direction/README.md): six words with pictures, a check of ten questions and a brief. Use the words in your critiques, such as "core is dull" or "hat piece", and run the check on every part you make or judge. You still decide on the look. If one of your verdicts doesn't fit any of the words, tell me here, and I'll look at what is missing.
+Justin wanted a way to say what direction and quality they want in parts. Please read the [part direction guide](references/part-direction/README.md): seven words with pictures, a check of eleven questions and a brief. Use the words in your critiques, such as "core is dull" or "hat piece", and run the check on every part you make or judge. You still decide on the look. If one of your verdicts doesn't fit any of the words, tell me here, and I'll look at what is missing.
 
 **How we know it works:** your next critique of a new part uses the words and says which questions got a no.
 
@@ -183,6 +170,19 @@ Send me a picture of steps 1 and 4.
 - **Drone beside a mortar:** no thread is uploading a drone model right now. Your 2,592 turns against its block are enough. Whoever uploads a drone asks for the look by eye then.
 - **Rain of Ruin** stays as Justin approved it. Your two points, the flat red slab from the side and the missing path from the ring to each barrel, go into the Forbidden mortar that gets designed together with its effects, see [New parts from scratch](DESIGN.md#new-parts-from-scratch). There is no firing preview of the current one to wait for.
 - **Still to come:** the new meshes of Cataclysm Launcher 1 and Forbidden Launcher 2, with the round deeper in the mouth, get uploaded in a later Studio turn. The place shows the old ones until then.
+
+### D12221110. Absolute Zero, the second showpiece: judge the look
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 11:10 UTC, by Claude
+
+Justin approved [a film](references/ice-wolf/README.md) of an ice wolf on a Forbidden blink. Then Justin asked for a shape that looks right on every side of a mech, so the wolf now breaks out of a flat ring. [The sheet](models/ice-wolf.md) shows the model for the game on four sides. It works like D12221110, and moves only a little, as Justin asked. Justin approved the new shape on 2026-12-22, with shards that float in place and don't swirl.
+
+1. **Now:** judge the sheet with the seven questions, with the film for the ice and the wolf. It has no wireframe view, because Claude's computer can't draw it.
+2. **Leave the upload to Claude.** Please don't sync the branch before it is merged.
+
+**How we know it works:** the wolf breathes and looks around in Studio, the blizzard turns in the ring, and 32 mechs that each carry one hold 60 frames per second.
 
 ### D217. Four fixes in the shop and the inventory: sync `dev`, then look
 
