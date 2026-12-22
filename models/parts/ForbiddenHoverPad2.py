@@ -51,13 +51,14 @@ def wing(side):
 
 
 def paper(side, bones, high, back=False):
-    """A sheet of old paper with torn, dark edges."""
+    """A sheet of old paper with torn, dark edges. `back` makes the underside of it, which looks like the other half of the book."""
+    looks = -side if back else side
     n, m = 13, 13
     x = np.linspace(-1, 1, n)
     y = np.linspace(0, 1, m)
     gx, gy = np.meshgrid(x, y, indexing="ij")
     gx, gy = gx.ravel(), gy.ravel()
-    torn = clouds(gx * 4 + side * 9, gy * 4, 3)
+    torn = clouds(gx * 4 + looks * 9, gy * 4, 3)
     near = np.minimum(1 - np.abs(gx), 1 - gy)
     edge = (near < 1e-6)[:]
     px = gx * (LONG - 0.35) * (1 - 0.05 * torn * (np.abs(gx) > 0.999))
@@ -66,14 +67,13 @@ def paper(side, bones, high, back=False):
     light = np.clip(0.42 + 2.4 * near + 0.5 * (torn - 0.5), 0.3, 1) * np.where(edge, 0.55, 1) * (0.55 + 0.45 * np.clip(gy * 6, 0, 1))
     shade = np.column_stack([light, light**1.25, light**1.6])
     place = wing(side)
-    points = np.array([place @ Vector((a, b, high)) for a, b in zip(px, py)])
+    # Seen from behind, left and right trade places. That also turns the faces over.
+    points = np.array([place @ Vector((-a if back else a, b, high)) for a, b in zip(px, py)])
     faces = []
     for i in range(n - 1):
         for j in range(m - 1):
             a, b, c, d = i * m + j, (i + 1) * m + j, (i + 1) * m + j + 1, i * m + j + 1
             faces += [(a, b, c), (a, c, d)]
-    if back:
-        faces = [(a, c, b) for a, b, c in faces]
     return object_from("Primary", points, faces, *hung(gy, bones), bones, shade)
 
 
@@ -104,9 +104,8 @@ def writing(side, bones, high, first, back=False, big="Detail"):
     for strokes, channel, share in ((ink, "Primary", (0.10, 0.03, 0.12)), (glow, big, (1, 1, 1))):
         place = wing(side)
         flat = np.array(strokes.points)
-        points = np.array([place @ Vector((a, b, high)) for a, b in flat])
-        faces = [(a, c, b) for a, b, c in strokes.faces] if back else strokes.faces
-        made.append(object_from(channel, points, faces, *hung(flat[:, 1] / PAGE, bones), bones, np.tile(share, (len(flat), 1))))
+        points = np.array([place @ Vector((-a if back else a, b, high)) for a, b in flat])
+        made.append(object_from(channel, points, strokes.faces, *hung(flat[:, 1] / PAGE, bones), bones, np.tile(share, (len(flat), 1))))
     return made
 
 

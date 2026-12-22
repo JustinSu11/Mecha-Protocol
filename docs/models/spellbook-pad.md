@@ -8,7 +8,7 @@ An old spellbook lies open on top of an octagon of runes (`ForbiddenHoverPad2`, 
 
 | Channel | What it is | Color | Full | Light |
 | --- | --- | --- | --- | --- |
-| `Primary` | The pages and their ink | `#dccb98` | 3,784 | 3,000 |
+| `Primary` | The pages and their ink | `#dccb98` | 3,784 | 2,999 |
 | `Secondary` | Brass edges, bolts, and the corners of the book | `#e0a045` | 1,532 | 1,300 |
 | `Accent` | The leather of the book | `#8a2a9a` | 500 | 500 |
 | `Hardware` | The octagon, its clamps, the arms and the mount | `#5a5266` | 1,412 | 1,100 |
@@ -17,7 +17,7 @@ An old spellbook lies open on top of an octagon of runes (`ForbiddenHoverPad2`, 
 
 **The rune circle** is a model of its own, `effects/RuneCircle.glb`: 26 studs across, 1,400 triangles, 2 meshes. `src/client/GroundCircles.luau` lays it on the ground under each pad, along slopes too. It fades above about 22 studs and is gone at 45.
 
-**Two models:** every mech carries the light one, with 7,144 triangles and no bones. The closest few show the full one, with 9,144.
+**Two models:** every mech carries the light one, with 7,143 triangles and no bones. The closest few show the full one, with 9,144.
 
 **No textures.** The runes are strokes in the mesh (`models/kit/runes.py`), and the stains on the paper are colors of points.
 
