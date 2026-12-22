@@ -22,11 +22,21 @@ local LIGHT_EVERY = 1 / 20
 -- Sparks at once: always, in the burst after a charge, and when it is light.
 local CALM, BURST, FEW = 3, 7, 2
 -- Pieces of one spark, how far each corner strays as a share of its length, and seconds until it jumps to a new shape.
-local PIECES, STRAY, JUMPS = 5, 0.13, 1 / 18
+local PIECES, STRAY, JUMPS = 7, 0.13, 1 / 18
 -- Seconds one spark stays, and the longest wait until the next in its place.
 local LASTS, WAITS = 0.3, 0.45
 -- How wide a spark and the light around it are, in studs.
-local SPARK_WIDE, HALO_WIDE = 0.09, 0.5
+local SPARK_WIDE, HALO_WIDE = 0.1, 1.1
+-- The glow that runs along the body with a charge: its pieces, how much of the body each covers, and how wide they are.
+local GLOWS, GLOW_LONG, GLOW_WIDE = 6, 0.045, 3
+-- The ring of light around the core: how far out its middle is, how wide it is, and how it is tilted.
+local RING_OUT, RING_WIDE, RING_TILT = 1.45, 1.7, CFrame.Angles(0.15, 0, 0.12)
+-- How bright the cracks in the scales are, and how much more right after a charge.
+local CRACKS, CRACKS_BURST = 3.2, 3
+-- A soft dot that every Roblox client has. Stretched over a beam, it takes away the hard edges.
+local SOFT = "rbxasset://textures/particles/sparkles_main.dds"
+-- A thin ring that every client has too, and how big it has to be to lie on the edge of the ball.
+local EDGE, EDGE_WIDE = "rbxasset://textures/particles/explosion01_shockwave_main.dds", 2.4
 
 type Spark = { corners: { Attachment }, beams: { Beam }, gap: Motion.Gap?, ends: number, starts: number, jumps: number }
 type Shown = {
@@ -36,6 +46,9 @@ type Shown = {
 	holder: Part,
 	bones: { [string]: { Bone } },
 	sparks: { Spark },
+	along: { Attachment },
+	glows: { Beam },
+	cracks: { SurfaceAppearance },
 	core: PointLight?,
 	flash: PointLight?,
 	drawn: number,
@@ -63,6 +76,53 @@ local function beam(from: Attachment, to: Attachment, color: { number }, wide: n
 	return made
 end
 
+local function soft(from: Attachment, to: Attachment, color: { number }, wide: number, clear: number): Beam
+	local made = beam(from, to, color, wide, clear)
+	made.Texture, made.TextureMode, made.TextureLength = SOFT, Enum.TextureMode.Stretch, 1
+	return made
+end
+
+-- A ring of light that turns around the core, and a glow behind its black ball.
+local function ring(holder: Part)
+	-- Two half circles. Each end points along the circle, and this much of a curve makes it round.
+	local ends: { Attachment } = {}
+	for i, side in { 1, -1 } do
+		local at = Instance.new("Attachment")
+		at.CFrame = RING_TILT * CFrame.new(side * RING_OUT, 0, 0) * CFrame.Angles(0, -side * math.pi / 2, 0)
+		at.Parent = holder
+		ends[i] = at
+	end
+	for i = 1, 2 do
+		local half = soft(ends[i], ends[3 - i], Motion.COLORS.core, RING_WIDE, 0.1)
+		half.CurveSize0, half.CurveSize1 = RING_OUT * 4 / 3, RING_OUT * 4 / 3
+		half.Brightness = 3
+		half.Segments = 16
+		half.FaceCamera = false
+		half.TextureSpeed = 0.5
+		half.Enabled = true
+		half.Parent = holder
+	end
+	-- A glow behind the ball, and a bright edge around it that always faces the camera.
+	local middle = Instance.new("Attachment")
+	middle.Parent = holder
+	for _, each in { { texture = SOFT, size = 4.6, near = -0.8 }, { texture = EDGE, size = EDGE_WIDE, near = 1 } } do
+		local glow = Instance.new("ParticleEmitter")
+		glow.Texture = each.texture
+		glow.Color = ColorSequence.new(rgb(Motion.COLORS.core))
+		glow.Rate, glow.Lifetime, glow.Speed = 4, NumberRange.new(1), NumberRange.new(0)
+		glow.Size = NumberSequence.new(each.size)
+		glow.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.5, 0.4),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		glow.LightEmission, glow.LightInfluence, glow.Brightness = 1, 0, 2
+		glow.ZOffset = each.near
+		glow.LockedToPart = true
+		glow.Parent = middle
+	end
+end
+
 local function spark(holder: Part): Spark
 	local corners: { Attachment }, beams: { Beam } = {}, {}
 	for i = 1, PIECES + 1 do
@@ -72,7 +132,7 @@ local function spark(holder: Part): Spark
 		if i > 1 then
 			for _, each in
 				{
-					beam(corners[i - 1], corner, Motion.COLORS.halo, HALO_WIDE, 0.75),
+					soft(corners[i - 1], corner, Motion.COLORS.halo, HALO_WIDE, 0.35),
 					beam(corners[i - 1], corner, Motion.COLORS.spark, SPARK_WIDE, 0),
 				}
 			do
@@ -87,9 +147,9 @@ end
 -- Dust that falls into the core from all sides.
 local function dust(): ParticleEmitter
 	local made = Instance.new("ParticleEmitter")
-	made.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	made.Texture = SOFT
 	made.Color = ColorSequence.new(rgb(Motion.COLORS.dust))
-	made.Rate, made.Lifetime = 14, NumberRange.new(1.4, 2)
+	made.Rate, made.Lifetime = 24, NumberRange.new(1.4, 2)
 	made.Size = NumberSequence.new(0.35, 0.1)
 	made.Transparency = NumberSequence.new({
 		NumberSequenceKeypoint.new(0, 1),
@@ -143,10 +203,30 @@ local function add(block: BasePart, mech: Model, skin: Instance, isLight: boolea
 	for _ = 1, if isLight then FEW else BURST do
 		table.insert(sparks, spark(holder))
 	end
+	ring(holder)
+	local along: { Attachment }, glows: { Beam } = {}, {}
+	for i = 1, GLOWS + 1 do
+		along[i] = Instance.new("Attachment")
+		along[i].Parent = holder
+		if i > 1 then
+			local wide = GLOW_WIDE * math.sin((i - 1.5) / GLOWS * math.pi)
+			local glow = soft(along[i - 1], along[i], Motion.COLORS.cracks, wide, 0)
+			-- In front of the body, so that the cracks light up under it.
+			glow.ZOffset = 1
+			glow.Parent = holder
+			table.insert(glows, glow)
+		end
+	end
+	local cracks: { SurfaceAppearance } = {}
+	for _, item in skin:GetDescendants() do
+		if item:IsA("SurfaceAppearance") then
+			table.insert(cracks, item)
+		end
+	end
 	local coreLight: PointLight?, flash: PointLight? = nil, nil
 	if not isLight then
 		dust().Parent = holder
-		coreLight = lamp(Motion.COLORS.core, 18, 1.5, holder)
+		coreLight = lamp(Motion.COLORS.core, 18, 2.4, holder)
 		flash = lamp(Motion.COLORS.halo, 24, 0, holder)
 	end
 	holder.Parent = block
@@ -157,6 +237,9 @@ local function add(block: BasePart, mech: Model, skin: Instance, isLight: boolea
 		holder = holder,
 		bones = bonesOf(skin),
 		sparks = sparks,
+		along = along,
+		glows = glows,
+		cracks = cracks,
 		core = coreLight,
 		flash = flash,
 		drawn = 0,
@@ -174,6 +257,9 @@ local function remove(block: BasePart)
 		for _, bone in list do
 			bone.Transform = CFrame.identity
 		end
+	end
+	for _, item in dragon.cracks do
+		item.EmissiveStrength = CRACKS
 	end
 end
 
@@ -228,14 +314,14 @@ local function draw(each: Spark, from: Vector3, to: Vector3)
 	end
 end
 
--- A place on the body, `share` of the way from the head to the tail, on the side that is up.
-local function onBody(share: number): Vector3
+-- A place on the body, `share` of the way from the head to the tail: 0 up is its middle, and 1 is the skin on its back.
+local function onBody(share: number, up: number): Vector3
 	local line = Motion.body
 	local at = 1 + math.clamp(share, 0, 1) * (#line - 1)
 	local i = math.min(math.floor(at), #line - 1)
 	local a, b = line[i], line[i + 1]
 	local thick = a[4] + (b[4] - a[4]) * (at - i)
-	return vector(a):Lerp(vector(b), at - i) + Vector3.yAxis * thick * 1.15
+	return vector(a):Lerp(vector(b), at - i) + Vector3.yAxis * thick * up
 end
 
 local function crackle(dragon: Shown, now: number, clock: number)
@@ -246,7 +332,7 @@ local function crackle(dragon: Shown, now: number, clock: number)
 		if i == 1 and charge then
 			-- The first one runs up the body.
 			each.ends = 0
-			from, to = onBody(charge), onBody(charge - 0.08)
+			from, to = onBody(charge, 1.15), onBody(charge - 0.08, 1.15)
 		else
 			if clock >= each.ends then
 				if each.gap then
@@ -272,11 +358,21 @@ local function crackle(dragon: Shown, now: number, clock: number)
 			strong += 1
 		end
 	end
+	for i, at in dragon.along do
+		at.Position = onBody((charge or 0) + (i - 1 - GLOWS / 2) * GLOW_LONG, 0) - vector(Motion.CORE)
+	end
+	for _, glow in dragon.glows do
+		glow.Enabled = charge ~= nil
+	end
+	for _, item in dragon.cracks do
+		-- They flicker a little all the time.
+		item.EmissiveStrength = CRACKS + 0.5 * math.sin(clock * 23) * math.sin(clock * 7.1) + burst * CRACKS_BURST
+	end
 	if dragon.flash then
 		dragon.flash.Brightness = math.min(strong, 3) * 0.8 + burst * 1.5
 	end
 	if dragon.core then
-		dragon.core.Brightness = 1.5 + burst * 1.5
+		dragon.core.Brightness = 2.4 + burst * 2
 	end
 end
 

@@ -2,14 +2,17 @@
 
 It is built stretched out: the head looks along +Z, up is +Y and the body runs back along -Z, 210 units long. The part that
 uses it says where each bone goes. Bones 0 to 47 are the spine from the head back, 48 is the jaw, and after it come the upper
-and the lower half of each leg. The colors come from channels, like on every part, and the glowing cracks are the gaps
-between the scales: there is a glowing body under them. Our own design, made from docs/references/lightning-dragon.
+and the lower half of each leg. Each point also has a place on the pictures that kit/dragon_skin.py draws: the scales with
+their glowing cracks, and the shades from dark to light of everything else. Our own design, made from
+docs/references/lightning-dragon.
 """
 
 import math
 
 import bpy
 import numpy as np
+
+from kit.dragon_skin import EYE, SKIN, shade_at, skin_at
 
 LENGTH, THICK, SPINE = 210.0, 5.6, 48
 STEP = (LENGTH + 34) / (SPINE - 1)
@@ -114,6 +117,16 @@ def surface(distance, low, high, step, triangles):
     return points, faces
 
 
+def worn(distance, points, faces):
+    """How open each point is, from 0.25 in a deep corner to 1, and how sharp the surface is there, from 0 when it is flat."""
+    e = 0.15
+    n = unit(np.stack([distance(points + e * x) - distance(points - e * x) for x in np.eye(3)], -1))
+    open_ = np.ones(len(points))
+    for far, much in ((0.5, 0.35), (1.2, 0.35), (2.6, 0.3)):
+        open_ -= much * np.clip(1 - distance(points + n * far) / far, 0, 1)
+    return np.clip(open_, 0.25, 1), 1 - np.clip(-distance(points - n * 0.7) / 0.7, 0, 1)
+
+
 def mirror(q):
     return np.concatenate([np.abs(q[..., :1]), q[..., 1:]], -1)
 
@@ -122,6 +135,8 @@ def body_radius(s):
     return np.interp(s, [0, 0.05, 0.14, 0.28, 0.42, 0.60, 0.78, 0.92, 1], np.array([0.70, 0.72, 0.84, 1, 0.97, 0.80, 0.5, 0.24, 0.08]) * THICK)
 
 
+# What each kind of piece is painted as.
+CHANNELS = {"mane": "Accent", "mouth": "Accent", "cream": "Secondary", "horn": "Secondary", "claw": "Secondary"}
 LIP = [(3.7, -0.1, 2.6), (3.5, 0.35, 6), (2.9, 0.0, 9.4), (2.75, -0.35, 12.2), (1.9, 0.25, 15.2), (0, 0.5, 16.2)]
 
 
@@ -183,7 +198,7 @@ class Dragon:
         self.legs()
         self.plume()
 
-    def add(self, channel, points, faces, bones=None):
+    def add(self, channel, points, faces, uv, bones=None):
         points = np.asarray(points, float)
         if bones is None:
             t = np.clip(-points[:, 2] / STEP, 0, SPINE - 1.001)
@@ -191,30 +206,30 @@ class Dragon:
             bones = np.stack([i, i + 1, i * 0, i * 0], 1), np.stack([1 - t + i, t - i, t * 0, t * 0], 1)
         elif isinstance(bones, int):
             bones = np.tile([bones, 0, 0, 0], (len(points), 1)), np.tile([1.0, 0, 0, 0], (len(points), 1))
-        self.found.setdefault(channel, []).append((points, np.asarray(faces, int), *bones))
+        self.found.setdefault(channel, []).append((points, np.asarray(faces, int), *bones, np.asarray(uv, float)))
 
     def channels(self):
-        """For each channel: points, triangles, and the bones and weights of each point."""
+        """For each channel: points, triangles, and for each point its bones, their weights and its place on the picture."""
         out = {}
         for channel, pieces in self.found.items():
             start = np.cumsum([0] + [len(p[0]) for p in pieces])
-            points, _, bones, weights = (np.concatenate(x) for x in zip(*pieces))
-            out[channel] = points, np.concatenate([p[1] + s for p, s in zip(pieces, start)]), bones, weights
+            points, _, bones, weights, uv = (np.concatenate(x) for x in zip(*pieces))
+            out[channel] = points, np.concatenate([p[1] + s for p, s in zip(pieces, start)]), bones, weights, uv
         return out
 
-    def split(self, points, faces, channels, names, bones=None):
-        """Adds one surface whose points belong to several channels. A triangle goes to the first channel two corners agree on."""
-        of = channels[faces]
+    def split(self, points, faces, kinds, looks, bone):
+        """Adds one surface whose points are of several kinds. A triangle is of the first kind that two of its corners share.
+        looks has a channel and the places on its picture for each kind."""
+        of = kinds[faces]
         pick = np.where(of[:, 1] == of[:, 2], of[:, 1], of[:, 0])
-        for k, name in enumerate(names):
-            mine = faces[pick == k]
-            if len(mine):
-                used, back = np.unique(mine, return_inverse=True)
-                own = bones if bones is None or isinstance(bones, int) else (bones[0][used], bones[1][used])
-                self.add(name, points[used], back.reshape(-1, 3), own)
+        for k, (channel, uv) in enumerate(looks):
+            used, back = np.unique(faces[pick == k], return_inverse=True)
+            if len(used):
+                self.add(channel, points[used], back.reshape(-1, 3), uv[used], bone)
 
-    def tube(self, channel, points, wide, thick, side, steps, bone=None, sides=4):
-        """A tapering tube. wide and thick are its half sizes along it, and side is its wide direction."""
+    def tube(self, kind, points, wide, thick, side, steps, bone=None, sides=4, light=(0, 1)):
+        """A tapering tube. wide and thick are its half sizes along it, side is its wide direction, and light is how light it is
+        at its start and at its end."""
         c = line(points, steps)
         t = unit(np.gradient(c, axis=0))
         s = np.array(side, float)
@@ -227,9 +242,12 @@ class Dragon:
         i, j = (x.ravel() for x in np.meshgrid(np.arange(steps - 1), np.arange(sides), indexing="ij"))
         q, r = i * sides + j, i * sides + (j + 1) % sides
         faces = np.concatenate([np.stack([q, r, q + sides], 1), np.stack([r, r + sides, q + sides], 1)])
-        self.add(channel, p.reshape(-1, 3), faces, bone)
+        # The start is in the shade, and the middle is lighter than the edges.
+        along = np.repeat(u, sides)
+        open_ = np.interp(along, [0, 0.35], [0.7, 1]) * (0.8 + 0.2 * np.tile(np.abs(np.sin(a)), steps))
+        self.add(CHANNELS[kind], p.reshape(-1, 3), faces, shade_at(kind, light[0] + (light[1] - light[0]) * along, open_), bone)
 
-    def lock(self, channel, root, way, up, long, r, curl=0.25, bone=None, side=None, steps=6):
+    def lock(self, kind, root, way, up, long, r, curl=0.25, bone=None, side=None, steps=6, light=(0, 1)):
         """One flame-shaped lock of the mane: leaves along way, bends toward up, then straightens out."""
         way, up, root = unit(np.array(way, float)), np.array(up, float), np.array(root, float)
         points = [
@@ -239,49 +257,56 @@ class Dragon:
             root + way * long + up * long * curl * 1.25,
         ]
         leaf = [r * 0.55, r * 0.95, r, r * 0.75, r * 0.4, 0.02]
-        self.tube(channel, points, leaf, [x * 0.26 for x in leaf], np.cross(way, up) + 1e-3 if side is None else side, steps, bone)
+        self.tube(kind, points, leaf, [x * 0.26 for x in leaf], np.cross(way, up) + 1e-3 if side is None else side, steps, bone, light=light)
 
     def tooth(self, at, long, r, bone, lean=(0, 0, -0.25), up=-1):
         at, lean = np.array(at, float), np.array(lean, float)
         points = [at, at + [0, up * long * 0.5, 0] + lean * long * 0.15, at + [0, up * long, 0] + lean * long]
-        self.tube("Hardware", points, [r, r * 0.75, 0.02], [r, r * 0.75, 0.02], (1, 0, 0), 3, bone)
+        self.tube("claw", points, [r, r * 0.75, 0.02], [r, r * 0.75, 0.02], (1, 0, 0), 3, bone, light=(0.3, 1))
 
     def head(self):
         p, f = surface(skull, (-7, -5.5, -5.5), (7, 8, 18), 0.2, 1700)
         q = mirror(p)
         mouth = (egg(q, (0, -0.6, 9), (2.35, 1.75, 6.9)) < 0) & (p[:, 1] < 1.2)
         lips = (lip(q) < 0.13) & (p[:, 2] > 3.2)
-        self.split(p, f, np.where(mouth, 2, np.where(lips, 1, 0)), ("Primary", "Secondary", "Detail"), 0)
+        open_, sharp = worn(skull, p, f)
+        open_ = open_ * (1 - 0.55 * np.exp(-((np.linalg.norm(q - [2.9, 3.0, 6.6], axis=1) / 2) ** 2)))  # dark around the eyes
+        skin = skin_at(0.16 + 0.075 * p[:, 1] + 1.5 * sharp + 0.02 * p[:, 2], open_)
+        looks = ("Primary", skin), ("Secondary", shade_at("cream", 0.35 + sharp, open_)), ("Accent", shade_at("mouth", sharp, open_))
+        self.split(p, f, np.where(mouth, 2, np.where(lips, 1, 0)), looks, 0)
         p, f = surface(chin, (-6, -5, -1.5), (6, 1.5, 17), 0.2, 520)
         mouth = egg(mirror(p), (0, 0.2, 8), (1.95, 1.8, 5.5)) < 0
         under = p[:, 1] < -2.3 + 0.1 * np.abs(p[:, 0])
-        self.split(p, f, np.where(mouth, 2, np.where(under, 1, 0)), ("Primary", "Secondary", "Detail"), JAW)
+        open_, sharp = worn(chin, p, f)
+        light = 0.18 + sharp * 1.5
+        looks = ("Primary", skin_at(light, open_)), ("Secondary", shade_at("cream", light, open_)), ("Accent", shade_at("mouth", light, open_))
+        self.split(p, f, np.where(mouth, 2, np.where(under, 1, 0)), looks, JAW)
         a, b = np.meshgrid(np.linspace(0, np.pi, 7), np.linspace(0, 2 * np.pi, 13)[:-1], indexing="ij")
         ball = np.stack([np.sin(a) * np.cos(b), np.cos(a), np.sin(a) * np.sin(b)], -1).reshape(-1, 3)
         i, j = (x.ravel() for x in np.meshgrid(np.arange(6), np.arange(12), indexing="ij"))
         q, r = i * 12 + j, i * 12 + (j + 1) % 12
         faces = np.concatenate([np.stack([q, r, q + 12], 1), np.stack([r, r + 12, q + 12], 1)])
         for s in (1, -1):
-            self.add("Glow", ball * 1.1 + [s * 2.72, 2.85, 6.65], faces, 0)
+            self.add("Primary", ball * 1.1 + [s * 2.72, 2.85, 6.65], faces, EYE + ball[:, [2, 1]] * [0.015, -0.015], 0)
             for y, z, long, up in ((3.2, 2.7, 10.5, 0.55), (0.9, 3.0, 12.5, 0.15), (-1.6, 2.5, 10, -0.3)):  # frill behind the cheek
-                self.lock("Accent", (s * 4.1, y, z), (s * 0.95, up * 0.8, -1), (s * -0.15, 0.35, 0), long, 1.9, 0.24, 0, (0, 1, 0.3))
-            self.lock("Hardware", (s * 3.4, 5, 5.2), (s * 0.55, 0.55, -1), (s * 0.2, 0.7, 0), 8.5, 1.25, 0.25, 0, (0, 0.4, 1))  # eyebrow
+                self.lock("mane", (s * 4.1, y, z), (s * 0.95, up * 0.8, -1), (s * -0.15, 0.35, 0), long, 1.9, 0.24, 0, (0, 1, 0.3))
+            self.lock("horn", (s * 3.4, 5, 5.2), (s * 0.55, 0.55, -1), (s * 0.2, 0.7, 0), 8.5, 1.25, 0.25, 0, (0, 0.4, 1), light=(0.4, 1))  # eyebrow
             beam = [(s * 1.9, 4.8, 0.8), (s * 3.0, 7.6, -1.6), (s * 4.6, 9.8, -5.6), (s * 5.6, 12.6, -9.6), (s * 5.4, 16.4, -12.2)]
             r = [0.95, 0.8, 0.66, 0.45, 0.03]
-            self.tube("Hardware", beam, r, r, (1, 0, 0), 9, 0, 6)
+            self.tube("horn", beam, r, r, (1, 0, 0), 9, 0, 6)
             r = [0.6, 0.42, 0.02]
-            self.tube("Hardware", [(s * 3.4, 8.2, -2.6), (s * 5.4, 10.8, -2.4), (s * 6.4, 13.6, -4.2)], r, r, (0, 0, 1), 5, 0, 5)
+            self.tube("horn", [(s * 3.4, 8.2, -2.6), (s * 5.4, 10.8, -2.4), (s * 6.4, 13.6, -4.2)], r, r, (0, 0, 1), 5, 0, 5)
             r = [0.48, 0.34, 0.02]
-            self.tube("Hardware", [(s * 5.1, 11.0, -7.4), (s * 7.6, 12.2, -9.2), (s * 9.0, 14.6, -11.6)], r, r, (0, 0, 1), 5, 0, 5)
+            self.tube("horn", [(s * 5.1, 11.0, -7.4), (s * 7.6, 12.2, -9.2), (s * 9.0, 14.6, -11.6)], r, r, (0, 0, 1), 5, 0, 5)
             # Whiskers: a long pair from the nose and a short one from the lip.
             long = [(2.6, 2.0, 14.2), (6.4, 3.4, 15.0), (9.6, 1.0, 10), (11.0, -2.0, 1), (9.4, -1.2, -10), (11.5, 1.6, -21), (10.5, 1.0, -32)]
             r = [0.44, 0.4, 0.36, 0.3, 0.24, 0.16, 0.02]
-            self.tube("Accent", [(s * x, y, z) for x, y, z in long], r, r, (0, 1, 0), 15, 0)
+            self.tube("mane", [(s * x, y, z) for x, y, z in long], r, r, (0, 1, 0), 15, 0)
             short = [(2.9, 0.2, 11.4), (5.4, -1.8, 10.6), (7.0, -5.0, 6), (6.8, -6.4, -1), (7.6, -5.6, -9)]
             r = [0.34, 0.3, 0.24, 0.16, 0.02]
-            self.tube("Accent", [(s * x, y, z) for x, y, z in short], r, r, (0, 1, 0), 9, 0)
+            self.tube("mane", [(s * x, y, z) for x, y, z in short], r, r, (0, 1, 0), 9, 0)
             for i in (1, 3):
-                self.lock("Accent", (s * (2.7 - 0.05 * i), -2.1, 9.4 - i * 1.9), (s * 0.4, -0.75, -0.9), (0, -0.05, -0.6), 4.2 + i * 0.75, 1.1, 0.25, JAW, (1, 0.3, 0.3))
+                self.lock("mane", (s * (2.7 - 0.05 * i), -2.1, 9.4 - i * 1.9), (s * 0.4, -0.75, -0.9), (0, -0.05, -0.6), 4.2 + i * 0.75, 1.1, 0.25, JAW, (1, 0.3, 0.3))
             upper = [(2.45, -0.3, 12.4, 3.0, 0.48), (2.0, 0.2, 14.3, 1.7, 0.34), (1.1, 0.4, 15.5, 1.3, 0.3), (0.35, 0.5, 15.9, 1.0, 0.25)]
             upper += [(2.6, -0.1, 10.5, 1.3, 0.32), (2.8, 0, 9.1, 1.5, 0.33), (2.9, 0.1, 7.7, 1.3, 0.32), (3.1, 0.1, 6.3, 1.2, 0.3)]
             for x, y, z, long, r in upper:
@@ -290,9 +315,9 @@ class Dragon:
             for x, y, z, long, r in lower:
                 self.tooth((s * x, y, z), long, r, JAW, (0, 0, -0.1), 1)
         for x in (-1.1, 0, 1.1):  # beard
-            self.lock("Accent", (x, -2.7, 12.2 - abs(x) * 0.7), (x * 0.16, -1, -0.55), (x * 0.1, -0.1, -0.9), 6.8 - abs(x) * 1.1, 0.98, 0.3, JAW, (1, 0, 0))
+            self.lock("mane", (x, -2.7, 12.2 - abs(x) * 0.7), (x * 0.16, -1, -0.55), (x * 0.1, -0.1, -0.9), 6.8 - abs(x) * 1.1, 0.98, 0.3, JAW, (1, 0, 0))
         tongue = [(0, -1.6, 2.5), (0, -1.1, 6), (0, -0.5, 9.5), (0, -0.7, 12.2), (0, 0.1, 14.4)]
-        self.tube("Accent", tongue, [1.1, 1.25, 1.1, 0.8, 0.05], [0.4, 0.42, 0.35, 0.25, 0.03], (1, 0, 0), 7, JAW)
+        self.tube("mouth", tongue, [1.1, 1.25, 1.1, 0.8, 0.05], [0.4, 0.42, 0.35, 0.25, 0.03], (1, 0, 0), 7, JAW, light=(0.6, 1))
 
     def skin(self, s, angle, out=0.0):
         """Points on the body: s from 0 at the head to 1, the angle in degrees from the back, and the way out there."""
@@ -300,49 +325,19 @@ class Dragon:
         way = np.stack([np.sin(b), np.cos(b), b * 0], -1)
         return np.stack([s * 0, s * 0, -s * LENGTH], -1) + way * (body_radius(s) + out)[..., None] * [0.93, 1.05, 1], way
 
-    def body(self, around=14, rows=15):
-        # The glowing body under the scales, a little thinner than they are.
-        s, a = np.meshgrid(np.linspace(0, 1, 80), np.linspace(0, 360, 13)[:-1], indexing="ij")
-        points, _ = self.skin(s, a, 0)
-        points = points * [0.93, 0.93, 1]
-        i, j = (x.ravel() for x in np.meshgrid(np.arange(79), np.arange(12), indexing="ij"))
-        q, r = i * 12 + j, i * 12 + (j + 1) % 12
-        self.add("Glow", points.reshape(-1, 3), np.concatenate([np.stack([q, q + 12, r], 1), np.stack([r, q + 12, r + 12], 1)]))
-        # How many turns of the body fit along it up to each place, so that scales stay as long as they are wide.
-        fine = np.linspace(0, 1, 2000)
-        turns = np.concatenate([[0], np.cumsum(np.diff(fine) * LENGTH / (2 * np.pi * np.maximum(body_radius(fine[1:]), 0.9)))])
-        count = int(turns[-1] * rows)
-        corners = np.array([(0, -0.62), (0.5, -0.3), (0.5, 0.36), (0, 0.72), (-0.5, 0.36), (-0.5, -0.3)]) * 0.86
-        points, faces = [], []
-        for row in range(1, count - 2):
-            for k in range(-around // 2 - 1, around // 2 + 2):
-                middle = (k + 0.5 * (row % 2)) * 360 / around
-                if abs(middle) > 131:
-                    continue
-                at = np.interp((row + corners[:, 1]) / rows, turns, fine)
-                angle = middle + corners[:, 0] * 360 / around
-                rim, _ = self.skin(at, angle)
-                # The tip stands up a little, and a ridge runs down the middle.
-                rim[:, :2] *= (1 + np.array([-0.03, -0.02, 0.03, 0.07, 0.03, -0.02]))[:, None]
-                top, _ = self.skin(np.interp([(row + 0.1) / rows], turns, fine), np.array([middle]), 0)
-                top[:, :2] *= 1.09
-                start = len(points)
-                points += [*rim, top[0]]
-                faces += [(start + (i + 1) % 6, start + i, start + 6) for i in range(6)]
-        self.add("Primary", points, faces)
-        # Plates across the belly, each over the next one.
-        points, faces, across = [], [], np.array([128, 150, 180, 210, 232])
-        for row in range(1, int(turns[-1] * 9) - 1):
-            start = len(points)
-            for t, out in ((row, 0.98), (row + 0.55, 1.05), (row + 0.93, 1.09), (row + 0.97, 0.94)):
-                edge, _ = self.skin(np.interp(np.full(5, t / 9), turns, fine), across)
-                edge[:, :2] *= out
-                points += [*edge]
-            for i in range(3):
-                for j in range(4):
-                    q = start + i * 5 + j
-                    faces += [(q, q + 5, q + 1), (q + 1, q + 5, q + 6)]
-        self.add("Secondary", points, faces)
+    def body(self, rings=96, around=15):
+        """A smooth tube. The scales, the belly and the cracks are on its picture, which starts over along the body."""
+        s, a = np.linspace(0, 1, rings), np.linspace(-np.pi, np.pi, around)  # 0 is the back, and the seam is under the belly
+        r = body_radius(s)
+        flat = 1 - 0.1 * np.clip(-np.cos(a) - 0.3, 0, 1)
+        p = np.stack([np.outer(r, np.sin(a)) * 0.93, np.outer(r, np.cos(a) * flat) * 1.05, np.repeat(-s[:, None] * LENGTH, around, 1)], -1)
+        # As far along the picture as the body is long, measured in turns around it.
+        turns = np.concatenate([[0], np.cumsum(np.diff(s) * LENGTH / (np.pi * (r[1:] + r[:-1])))])
+        i, j = (x.ravel() for x in np.meshgrid(np.arange(rings - 1), np.arange(around - 1), indexing="ij"))
+        q = i * around + j
+        faces = np.concatenate([np.stack([q, q + around, q + 1], 1), np.stack([q + 1, q + around, q + around + 1], 1)])
+        uv = np.stack([np.tile(a / (2 * np.pi) + 0.5, rings) * SKIN, np.repeat(turns, around)], 1)
+        self.add("Primary", p.reshape(-1, 3), faces, uv)
 
     def mane(self):
         s = 0.085
@@ -352,7 +347,7 @@ class Dragon:
             c = np.array([0, r * 0.65, -s * LENGTH])
             points = [c + [0, 0, high * 0.25], c + [0, high * 0.62, -high * 0.15], c + [0, high, -high * 0.85], c + [0, high * 1.25, -high * 1.75]]
             wide, thick = [high * 0.6, high * 0.42, high * 0.24, 0.02], [high * 0.11, high * 0.09, high * 0.05, 0.01]
-            self.tube("Accent", points, wide, thick, (0, 0, 1), 5)
+            self.tube("mane", points, wide, thick, (0, 0, 1), 5)
             s += high * 1.3 / LENGTH
         pick = self.random
         rows = [(1.6, 4.5, 15, 2.1, 8, 112), (-3.0, 4.3, 18, 2.3, 9, 112), (-9.5, 4.2, 18, 2.2, 8, 96), (-17.5, 4.4, 15.5, 2.0, 6, 66), (-26, 4.7, 12.5, 1.7, 4, 36)]
@@ -365,15 +360,13 @@ class Dragon:
                 way = o * (0.5 - 0.05 * ring) * pick.uniform(0.85, 1.15) + [0, 0.08, -1]
                 up = o * pick.uniform(0.6, 1.1) + [0, 0.2, 0]
                 size = long * pick.uniform(0.8, 1.2), wide * pick.uniform(0.85, 1.15)
-                self.lock("Accent", root, way, up, *size, 0.3, side=np.cross(o, [0, 0, 1]))
-                # A shorter, darker lock under it.
-                self.lock("Detail", root - o * 0.5, way + [0, 0, -0.2], up * 0.6, size[0] * 0.8, size[1] * 1.15, 0.2, side=np.cross(o, [0, 0, 1]), steps=5)
+                self.lock("mane", root, way, up, *size, 0.3, side=np.cross(o, [0, 0, 1]))
         for s in (1, -1):  # fringe along the throat
             for at in np.linspace(0.03, 0.36, 11):
                 c, o = self.skin(np.array(at), np.array(s * (127 + pick.uniform(-5, 6))), -0.35)
                 long = pick.uniform(0.9, 1.1) * 7 * np.interp(at, [0.02, 0.12, 0.4], [1.2, 1.15, 0.6])
                 side = np.cross(o, [0, 0, 1]) + o * 0.4
-                self.lock("Secondary", c, o * pick.uniform(0.3, 0.6) + [0, -0.18, -1], (0, -0.25, 0), long, 1.0, 0.25, side=side, steps=4)
+                self.lock("cream", c, o * pick.uniform(0.3, 0.6) + [0, -0.18, -1], (0, -0.25, 0), long, 1.0, 0.25, side=side, steps=4, light=(0.2, 1))
 
     def legs(self):
         bone = LEGS
@@ -413,29 +406,27 @@ class Dragon:
             t = -z0 / STEP
             i, n = int(t), len(p)
             weights = np.stack([(1 - t + i) * (1 - free), (t - i) * (1 - free), free * (1 - low), free * low], 1)
+            # The picture of the scales goes around each leg twice, once from each side, so there is no seam.
+            axis = np.array([hip, knee, wrist, paw])
+            cx, cz = (np.interp(-y, -axis[:, 1], axis[:, k]) for k in (0, 2))
+            side = np.abs(np.arctan2(p[:, 2] - cz, p[:, 0] - cx) / np.pi)
+            uv = np.stack([(0.18 + 0.64 * side) * SKIN, -y / (2 * np.pi * 3.2 * size)], 1)
             for s in (1, -1):
                 turn = np.array([s, 1, 1])
                 bones = np.tile([i, i + 1, bone, bone + 1], (n, 1)), weights
-                self.add("Primary", p * turn, f if s > 0 else f[:, ::-1], bones)
+                self.add("Primary", p * turn, f if s > 0 else f[:, ::-1], uv, bones)
                 for a, b, c in toes:
                     points = [c + np.array([0, 0.2, -0.1]) * size, c + np.array([0, -0.9, 1.0]) * size, c + np.array([0, -2.6, 0.9]) * size]
                     w = [0.55 * size, 0.42 * size, 0.02]
-                    self.tube("Hardware", [x * turn for x in points], w, w, (1, 0, 0), 4, bone + 1)
+                    self.tube("claw", [x * turn for x in points], w, w, (1, 0, 0), 4, bone + 1, light=(0.1, 1))
                 c = spur[1]
                 points = [c, c + np.array([0, -0.8, -0.8]) * size, c + np.array([0, -2.0, -0.7]) * size]
                 w = [0.45 * size, 0.35 * size, 0.02]
-                self.tube("Hardware", [x * turn for x in points], w, w, (1, 0, 0), 3, bone + 1)
+                self.tube("claw", [x * turn for x in points], w, w, (1, 0, 0), 3, bone + 1, light=(0.1, 1))
                 for k in (0, 2, 4):  # a tuft at the elbow
                     root = (knee + np.array([1.0, 0.8 - 0.7 * k, -1.2]) * size) * turn
                     way = np.array([s * (0.55 + 0.12 * k), 0.5 - 0.28 * k, 0]) * 0.6 + [0, 0, -1]
-                    self.lock("Accent", root, way, (0, 0.5, 0), (8.5 - k * 0.6) * size, 1.35 * size, 0.2, bone, (0, 1, 0.2))
-                # Glowing cracks along the outside of the shin and the thigh.
-                for a, b, r0, b0 in ((hip + np.array([1.2, -0.6, 0]) * size, knee, 2.5, bone), (knee, wrist, 1.75, bone + 1)):
-                    for way in ((1, 0, 0.35), (0.9, 0, -0.6)):
-                        out = unit(np.array(way, float)) * r0 * size
-                        zig = [a + (b - a) * u + out * (1 - 0.25 * u) + np.array([0, 0, (-1) ** k * 0.45]) for k, u in enumerate(np.linspace(0.12, 0.88, 6))]
-                        points = [x * turn for x in zig]
-                        self.tube("Glow", points, [0.03, 0.2, 0.24, 0.2, 0.03], [0.05, 0.3, 0.35, 0.3, 0.05], (0, 0, 1), 6, b0)
+                    self.lock("mane", root, way, (0, 0.5, 0), (8.5 - k * 0.6) * size, 1.35 * size, 0.2, bone, (0, 1, 0.2))
                 self.rest += [tuple(hip * turn), tuple(knee * turn)]
                 bone += 2
 
@@ -446,4 +437,4 @@ class Dragon:
             root = np.array([0, 0, -(1 - 0.0042 * i) * LENGTH]) + o * 0.3
             way, up = o * (0.18 + 0.028 * i) + [0, 0.05, -1], o * 0.7 + [0, 0.15, 0]
             long = self.random.uniform(0.8, 1.08) * (31 - i * 1.6)
-            self.lock("Detail" if i % 3 == 2 else "Accent", root, way, up, long, 2.2, 0.16 if i % 2 else -0.064, side=np.cross(o, [0, 0, 1]), steps=9)
+            self.lock("mane", root, way, up, long, 2.2, 0.16 if i % 2 else -0.064, side=np.cross(o, [0, 0, 1]), steps=9)

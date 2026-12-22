@@ -12,6 +12,8 @@ LightningDragon.COLORS = {
 	-- The hot middle of a spark, and the light around it.
 	spark = { 225, 238, 255 },
 	halo = { 74, 125, 255 },
+	-- The cracks between the scales, the eyes, and the charge that runs through them.
+	cracks = { 88, 156, 255 },
 	-- The core that holds the boulders up, and the dust it pulls in.
 	core = { 138, 92, 255 },
 	dust = { 160, 130, 255 },

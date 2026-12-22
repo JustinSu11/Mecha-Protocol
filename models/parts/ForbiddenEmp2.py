@@ -14,13 +14,21 @@ from mathutils import Matrix
 from kit.block import BOTTOM, TOP, on
 from kit.bones import join, object_from, rig
 from kit.dragon import LEGS, SPINE, Dragon, cut, surface
+from kit.dragon_skin import BLACK, METAL, PAINT
 from kit.kit import Part, box
 from kit.panel import pad
 
 GRADE = "Forbidden"
-COLORS = ("#1b2550", "#444873", "#b0401a", "#a3968a", "#5e1a14")
+COLORS = (*PAINT.values(), "#eac49a")
 MATERIALS = {"Hardware": "Slate"}
-GLOW = "#4a7dff"
+GLOW = "#8a5cff"
+# The pictures that kit/dragon_skin.py draws, by channel: color, and then bumps and glow where it has them.
+TEXTURES = {
+    "Primary": ["DragonSkin_color", "DragonSkin_normal", "DragonSkin_glow"],
+    "Secondary": ["DragonShades_color"],
+    "Accent": ["DragonShades_color"],
+    "Hardware": ["Boulder_color", "Boulder_normal"],
+}
 SIZE = (14, 14, 14)
 CORE = np.array([0, -2.2, 0])  # the middle of the black ball
 
@@ -45,6 +53,16 @@ def noise(q, size, seed):
     return d / 2.4
 
 
+def wrapped(points, faces):
+    """Puts the picture of the rock on from six sides: every triangle takes the side it looks at most."""
+    a, b, c = (points[faces[:, i]] for i in range(3))
+    side = np.abs(np.cross(b - a, c - a)).argmax(1)
+    keys, back = np.unique(np.stack([faces.ravel(), np.repeat(side, 3)], 1), axis=0, return_inverse=True)
+    p, k = points[keys[:, 0]], keys[:, 1]
+    uv = np.stack([np.where(k == 0, p[:, 2], p[:, 0]), np.where(k == 1, p[:, 2], p[:, 1])], 1) * 0.55 + k[:, None] * 0.31
+    return p, back.reshape(-1, 3), uv
+
+
 def boulders():
     """Six broken blocks of rock, cut by planes, with worn edges, layers and cracks, and one small stone. Each is about 1 in radius."""
     pick, out = np.random.default_rng(21), []
@@ -66,10 +84,10 @@ def boulders():
             d = d + 0.022 * (np.abs(step - np.floor(step) - 0.5) < 0.12)
             # The small stone is too small for cracks.
             for a, b in zip(cracks, offs) if shape < 6 else ():
-                d = d + 0.07 * np.exp(-(((p @ a - b + 0.06 * noise(p, 5, shape + 9)) / 0.07) ** 2))
+                d = d + 0.07 * np.exp(-(((p @ a - b + 0.06 * noise(p, 5, shape + 9)) / 0.035) ** 2))
             return d
 
-        out.append(surface(rock, (-1.9,) * 3, (1.9,) * 3, *((0.05, 360) if shape < 6 else (0.25, 36))))
+        out.append(wrapped(*surface(rock, (-1.9,) * 3, (1.9,) * 3, *((0.05, 360) if shape < 6 else (0.25, 36)))))
     return out
 
 
@@ -81,6 +99,14 @@ class Showpiece(Part):
 
     def finish(self):
         made, removed = super().finish()
+        # The foot and the core are plain: dark metal, and black for the ball. Only the trim of the claws is Detail.
+        for o in made:
+            channel = o.name.split(".")[0]
+            o.data.name = {"Hardware": "Primary", "Secondary": "Primary", "Accent": "Detail"}.get(channel, channel)
+            for corner, place in zip(o.data.loops, o.data.uv_layers[0].data):
+                at = o.data.vertices[corner.vertex_index].co
+                x, y = BLACK if at.xy.length < 1.2 and abs(at.z - CORE[1]) < 1.2 else METAL
+                place.uv = x, 1 - y
         made += self.dragon() + self.stones()
         made = join(made)
         at = {name: tuple(to_blender(np.array([place]))[0]) for name, place in POSE["at"].items()}
@@ -95,7 +121,7 @@ class Showpiece(Part):
         few = POSE["spine"]
         names = [f"Spine{i + 1}" for i in range(len(few))] + ["Jaw", *LIMBS]
         made = []
-        for channel, (points, faces, bones, weights) in shape.channels().items():
+        for channel, (points, faces, bones, weights, uv) in shape.channels().items():
             out = np.zeros_like(points)
             for k in range(4):
                 b = bones[:, k]
@@ -110,20 +136,21 @@ class Showpiece(Part):
                 own[:, 2 * k] = np.where(on_spine, low, b - SPINE + len(few))
                 much[:, 2 * k] = weights[:, k] * np.where(on_spine, 1 - step + low, 1)
                 own[:, 2 * k + 1], much[:, 2 * k + 1] = low + 1, weights[:, k] * np.where(on_spine, step - low, 0)
-            made.append(object_from(channel, to_blender(out), faces, own, much, names))
+            made.append(object_from(channel, to_blender(out), faces, own, much, names, uv))
         return made
 
     def stones(self):
         shapes, pick, made = boulders(), np.random.default_rng(5), []
-        points, faces, bones, count = [], [], [], 0
+        points, faces, bones, places, count = [], [], [], [], 0
         for i, stone in enumerate(POSE["rocks"]):
-            p, f = shapes[stone["shape"]]
+            p, f, uv = shapes[stone["shape"]]
             points.append(place(stone["at"], p))
+            places.append(uv)
             faces.append(f + count)
             bones += [i] * len(p)
             count += len(p)
         # Gravel. A third of it circles the core, and the rest hangs around the boulders.
-        p, f = shapes[6]
+        p, f, uv = shapes[6]
         for i in range(46):
             size, circles = 0.07 + 0.17 * pick.uniform() ** 2, i % 3 == 0
             if circles:
@@ -136,12 +163,13 @@ class Showpiece(Part):
                 at = np.clip(middle + way / np.linalg.norm(way) * pick.uniform(1.6, 2.6), -6.6, 6.6)
                 at[1] = max(at[1], -3.8)
             points.append(p * size + at)
+            places.append(uv * 0.3)
             faces.append(f + count)
             bones += [bone] * len(p)
             count += len(p)
         bones = np.array(bones)[:, None]
         names = [f"Rock{i + 1}" for i in range(17)] + ["Orbit"]
-        made.append(object_from("Hardware", to_blender(np.concatenate(points)), np.concatenate(faces), bones, np.ones_like(bones, float), names))
+        made.append(object_from("Hardware", to_blender(np.concatenate(points)), np.concatenate(faces), bones, np.ones_like(bones, float), names, np.concatenate(places)))
         return made
 
 
@@ -161,11 +189,6 @@ def build():
         c, s = math.cos(a), math.sin(a)
         p.horn("Primary", [(c * 4.6, s * 4.6, -5.0), (c * 5.6, s * 5.6, -3.8), (c * 6.0, s * 6.0, -2.4), (c * 5.4, s * 5.4, -1.2)], [0.85, 0.75, 0.55, 0.12], 6, 0.6, (-s, c, 0))
         p.horn("Accent", [(c * 5.0, s * 5.0, -5.1), (c * 6.1, s * 6.1, -3.9), (c * 6.45, s * 6.45, -2.7)], [0.3, 0.28, 0.1], 6)
-    # The core that holds it all up: a dark ball in a collar, and a thin broken ring of light around it.
+    # The core that holds it all up. The game adds the ring of light around it.
     p.ball("Primary", (0, 0, CORE[1]), 0.95, 24)
-    p.turned("Glow", (0, 0, CORE[1] - 0.09), (0, 0, CORE[1] + 0.09), [(0, 0.9), (0, 1.02), (0.5, 1.08), (1, 1.02), (1, 0.9)], 36)
-    for i in range(5):
-        path = [math.tau * (i + 0.72 * k / 7) / 5 for k in range(8)]
-        r = 1.75 + 0.12 * (i % 2)
-        p.horn("Glow", [(math.cos(a) * r, math.sin(a) * r, CORE[1] + 0.25 * math.cos(a)) for a in path], [0.02, 0.05, 0.07, 0.08, 0.08, 0.07, 0.05, 0.02], 6)
     return p

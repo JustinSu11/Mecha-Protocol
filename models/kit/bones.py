@@ -7,14 +7,16 @@ import math
 
 import bmesh
 import bpy
+import numpy as np
 
 from kit.kit import CREASE
 
 ROOT = "Root"
 
 
-def object_from(channel, points, faces, bones, weights, names):
-    """A mesh in this channel. bones and weights have up to four entries for each point, and names says what each bone is called."""
+def object_from(channel, points, faces, bones, weights, names, uv=None):
+    """A mesh in this channel. bones and weights have up to four entries for each point, names says what each bone is called, and
+    uv is the place of each point on the channel's picture, from its top left corner, if it has one."""
     mesh = bpy.data.meshes.new(channel)
     mesh.from_pydata([tuple(p) for p in points], [], [tuple(int(i) for i in f) for f in faces])
     mesh.validate()  # reducing a surface can leave the same triangle twice
@@ -26,7 +28,11 @@ def object_from(channel, points, faces, bones, weights, names):
         e.smooth = len(e.link_faces) == 2 and e.calc_face_angle(0) < CREASE
     bm.to_mesh(mesh)
     bm.free()
-    mesh.uv_layers.new(name="UVMap")
+    layer = mesh.uv_layers.new(name="UVMap")
+    if uv is not None:
+        corners = np.zeros(len(mesh.loops), int)
+        mesh.loops.foreach_get("vertex_index", corners)
+        layer.data.foreach_set("uv", (uv[corners] * [1, -1] + [0, 1]).ravel())  # Blender counts from the bottom
     made = bpy.data.objects.new(channel, mesh)
     bpy.context.scene.collection.objects.link(made)
     groups = {}
