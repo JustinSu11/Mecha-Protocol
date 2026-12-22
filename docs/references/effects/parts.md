@@ -257,12 +257,12 @@ So each of the 204 parts of grades 7 to 12 has its own effect here, built from w
 
 | Part | The glow | The movement |
 | --- | --- | --- |
-| Iron Throne | Swords welded into the truss, their points hot | A dull shine climbs from the grips to the points |
-| Colossus Core | A bolted round hatch with turquoise light around its seal | The seal hisses small jets to all sides |
-| Faultline Frame | One jagged crack across all four sides, lava orange | Heat widens along the crack and narrows again |
-| Fossil Frame | An ammonite spiral set in stone, glowing mint green | Light runs inward along the spiral |
-| Halo Frame | A thin white-gold hoop floating around the truss | The hoop tilts slowly like a spinning coin |
-| Null Frame | Corners that are missing, with only dotted white lines where they should be | The dots blink off and on, like a broken drawing |
+| Iron Throne | A burning red seam around the dark keystone on each side | Nothing moves: the light is steady |
+| Colossus Core | Golden seams around the bronze diamond on each side | Nothing moves: the light is steady |
+| Faultline Frame | Three crooked cracks with red lava across the block | Nothing moves: the light is steady |
+| Fossil Frame | Amber light between bone ribs | Nothing moves: the light is steady |
+| Halo Frame | A core of pale gold light, with a ring of it around every side | Nothing moves: the light is steady |
+| Null Frame | An opening with violet light on every side | Nothing moves: the light is steady |
 
 ## Ram plates
 

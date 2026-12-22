@@ -424,3 +424,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-22
 - **Check:** `tests/oldPlates.luau`
 - **Repeats:** 0
+
+### L46. Look at a block stacked, not only alone
+
+- **Meant:** The first Warlord block had flared layers. One alone looked like armor, but blocks are stacked on every mech, and then it looked like a pagoda. Justin didn't like it.
+- **Sure:** my reading
+- **Do:** Judge anything players repeat, such as blocks and cubes, in a body of at least seven before showing it. Keep its sides straight, so that a body reads as one armored hull.
+- **From:** Justin, 2026-12-22
+- **Check:** by eye: a picture of each block stacked into a body, next to the block alone
+- **Repeats:** 0
