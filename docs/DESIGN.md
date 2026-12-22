@@ -67,7 +67,7 @@ Every match is one open arena where each squad fights every other squad. Squads 
 | Duo   | 2          | 16                    | 2                      | 32                 | 16       | 4 |
 | Trio  | 3          | 11                    | 2                      | 33                 | 11       | 3 |
 
-The target is about 32 players per server. Trio has 33 so that every squad can be full. A match doesn't need a full server, but it needs the minimum number of ready squads. The minimums are low for launch, so a quiet server still gets matches. Justin agreed on 2026-12-19 to start Solo at 4 instead of 8. Halving Duo and Trio to 2 as well is Claude's choice. Raise them when servers fill up. They are settings in `GameConfig`, so changing them doesn't touch match code. In the Rookie bracket, [bots](#bots) count toward the minimum.
+The target is about 32 players per server. Trio has 33 so that every squad can be full. A match doesn't need a full server, but it needs the minimum number of ready squads. The minimums are low for launch, so a quiet server still gets matches. Justin agreed on 2026-12-19 to start Solo at 4 instead of 8. Halving Duo and Trio to 2 as well is Claude's choice. Raise them when servers fill up. They are settings in `GameConfig`, so changing them doesn't touch match code. [Bots](#bots) count toward the minimum, so a player who is alone gets a match too.
 
 32 mechs at once is the biggest performance risk in the game, so milestone 1 tests it before anything else is built on it. If it doesn't run well on a mid-range phone, lower the maximum part count first and the player count second.
 
@@ -139,6 +139,7 @@ The more squads are ready, the shorter the break. It is 5 minutes when no squad 
 - The length is worked out again whenever a squad gets ready, backs out, joins or leaves.
 - Time already waited counts. If the break shrinks to 2:35 after 2 minutes, 35 seconds are left.
 - A change never cuts the time left to under 10 seconds, so nobody is surprised by the launch.
+- **Once enough squads are ready for a match, counting bots, the wait is a minute at most.** Justin approved this on 2026-12-22. If squads back out and it isn't enough anymore, the table above applies again. So its longer times only show while nobody is ready.
 
 **Airlock rules**
 
@@ -423,9 +424,9 @@ A new player should be shooting within about a minute and in a real match within
 Bots are mechs driven by the server. They fill matches so that new players don't wait and don't meet only veterans. Justin wants them to work the way Fortnite's do. Epic wrote about Fortnite's bots that they ["work in conjunction with the new matchmaking system, and as your skill improves, you'll face fewer Bots"](https://www.fortnite.com/news/fortnite-matchmaking-update-battle-royale?lang=en-US).
 
 - **Bots look like players.** Justin, 2026-12-19: "They should look like players like how fortnite does it." A bot has a pilot in a rig, a name, a painted mech and a squad like anyone else. Nothing on screen marks it as a bot.
-- **Only in the Rookie bracket.** Higher brackets have human players only.
-- **Fewer bots as a player levels up.** The share of bots in a match follows the lowest account level among the human players in it. Starting values: up to three quarters of the squads are bots while that level is under 5, up to half under 10, up to a quarter under 15, and none from level 15.
-- **Bots count as ready squads,** so a Rookie match starts when the break ends even if only one human squad is ready. The shares above come first: in Solo, players of level 5 to 9 need two ready squads, and players of level 10 to 14 need three. Bots don't shorten the break. Bots never take a place a human squad wants.
+- **A match always starts.** When fewer squads are ready than a match needs, bots fill the empty places, at any level and in every bracket. One leaves for each squad of players that gets ready. Justin approved this on 2026-12-22. Before that, bots were only in the Rookie bracket, so a player who was alone on a server never got a match.
+- **Rookies meet more of them, and fewer as they level up.** In the Rookie bracket, the share of bots in a match follows the lowest account level among the human players in it. Starting values: up to three quarters of the squads are bots while that level is under 5, up to half under 10, up to a quarter under 15, and from level 15 only the ones a match needs to start.
+- **Bots count as ready squads,** so a match starts even if only one human squad is ready. Bots alone never start one. Bots never take a place a human squad wants.
 - **Three settings decide how hard a bot is:** how far its aim is off, how long it takes to react, and how often it stops to repair. Bots in one match differ a little, so they don't all play alike.
 - **A bot never gets more health or damage than its build gives.** It follows every rule a player follows, so losing to one is fair.
 - **Bots drive saved builds** that Claude makes with the builder, 10 to 20 for a start, at Rookie Power and from parts a new player could own. Later the [build archive](#build-archive) can supply more.
@@ -444,11 +445,9 @@ Bots are mechs driven by the server. They fill matches so that new players don't
 
 - A destroyed bot gives the same score, XP and Scrap as a player's mech of that Power, and it counts toward [achievements](#parts-and-progression). Nothing tells the player it was a bot.
 - **The [weekly leaderboard](#leaderboard-tablet) leaves bots out.** It is this game's competitive ranking, and Fortnite keeps bots out of its competitive playlists. Score from damaging or destroying bots stays out of a player's weekly score. This part is Claude's reading.
-- Farming stays small, because bots are only in the Rookie bracket and are gone from level 15.
+- Farming stays small, because a kill pays by the target's Power and bots drive small mechs. A strong mech gets as little as a quarter for one.
 
-**When:** the first fight and bots come after Power brackets, because bots belong to the Rookie bracket.
-
-**In the code so far:** bots fill Rookie matches with a name, a squad and one of ten painted builds in `src/server/BotBuilds.luau`. They walk up to enemies, circle and shoot them, pick up Scrap and repair, with the three settings above. Each one has a pilot with a clone number in the rig of a free dock, who moves and dies with the mech. A player who joins gets that dock first. The pilot leaves 5 seconds after dying or when the match ends, where a player would wake up as a new clone. Claude chose these details. During the break, squads of bots show up one after another: the mech stands in its dock for a few seconds, walks to the nearest free airlock and waits there. They leave the airlock in front of a player's dock free while there is another one. If a player drives toward their airlock, they come out and walk to another one. If the two would meet in the door, that squad leaves the game and another one comes out of the docks. There are always enough for one more squad of players than is ready. At the launch, the ones over the share leave, and the ones still on their way are put in their airlock. The HUD counts the ready players and the bots that would go up with them, not the spare ones. While no player is ready it counts the bots in their airlocks, but never shows enough for a match.
+**In the code so far:** bots fill matches with a name, a squad and one of ten painted builds in `src/server/BotBuilds.luau`. They walk up to enemies, circle and shoot them, pick up Scrap and repair, with the three settings above. Each one has a pilot with a clone number in the rig of a free dock, who moves and dies with the mech. A player who joins gets that dock first. The pilot leaves 5 seconds after dying or when the match ends, where a player would wake up as a new clone. Claude chose these details. During the break, squads of bots show up one after another: the mech stands in its dock for a few seconds, walks to the nearest free airlock and waits there. They leave the airlock in front of a player's dock free while there is another one. If a player drives toward their airlock, they come out and walk to another one. If the two would meet in the door, that squad leaves the game and another one comes out of the docks. There are always enough for one more squad of players than is ready. At the launch, the ones over the share leave, and the ones still on their way are put in their airlock. The HUD counts the ready players and the bots that would go up with them, not the spare ones. While no player is ready it counts the bots in their airlocks, but never shows enough for a match.
 
 The first fight is in the code too. Claude chose these details:
 

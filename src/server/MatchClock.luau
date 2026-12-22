@@ -6,13 +6,16 @@ local Clock = {}
 export type Phase = "Break" | "Waiting" | "Countdown" | "Launch" | "Fight" | "End"
 -- What an admin can do to the clock from the panel.
 export type Step = "start" | "skip" | "end"
-export type State = { phase: Phase, timeLeft: number, waited: number, contested: boolean }
+-- `enoughFor` is how many seconds of the break there have been enough squads for a match, without a gap.
+export type State = { phase: Phase, timeLeft: number, waited: number, enoughFor: number?, contested: boolean }
 -- `all` and `ready` count the squads of players. `bots` are the squads of bots that would join the ready ones.
 export type Counts = { all: number, ready: number, bots: number?, needed: number, alive: number, launched: boolean }
 
 -- Seconds.
 local SHORTEST_BREAK = 10
 local LONGEST_BREAK = 300
+-- The longest wait once enough squads are ready, counting the bots that would join.
+local LONGEST_WAIT = 60
 local LENGTHS: { [Phase]: number } = {
 	Break = LONGEST_BREAK,
 	Waiting = 0,
@@ -26,6 +29,7 @@ local function enter(state: State, phase: Phase): Phase
 	state.phase = phase
 	state.timeLeft = LENGTHS[phase]
 	state.waited = 0
+	state.enoughFor = nil
 	return phase
 end
 
@@ -76,6 +80,13 @@ function Clock.step(state: State, seconds: number, counts: Counts): Phase?
 	if state.phase == "Break" then
 		state.waited += seconds
 		local target = Clock.breakLength(counts.ready, counts.all) - state.waited
+		if enough then
+			local enoughFor = if state.enoughFor then state.enoughFor + seconds else 0
+			state.enoughFor = enoughFor
+			target = math.min(target, LONGEST_WAIT - enoughFor)
+		else
+			state.enoughFor = nil
+		end
 		if target < left then
 			-- Squads getting ready shorten the break, but never to a surprise launch.
 			target = math.max(target, math.min(left, SHORTEST_BREAK))

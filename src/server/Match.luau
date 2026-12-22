@@ -48,21 +48,21 @@ local pending: MatchClock.Step? = nil
 -- How many squads of bots an admin wants in each match. Nothing leaves it to the bracket.
 local adminBots: number? = nil
 
--- How many squads of bots join these players. Only the Rookie bracket has any, unless an admin asked for some.
-local function countBots(players: { Player }, squads: number, airlocks: number): number
+-- How many squads of bots join these players: enough for a match, and more for rookies, unless an admin picked a number.
+local function countBots(players: { Player }, squads: number, airlocks: number, needed: number): number
 	if adminBots and squads > 0 then
 		return math.clamp(airlocks - math.max(Squads.count(), squads), 0, adminBots)
 	end
-	if workspace:GetAttribute("Bracket") ~= "Rookie" or squads == 0 then
-		return 0
+	if workspace:GetAttribute("Bracket") ~= "Rookie" then
+		return BotPlan.count(squads, Squads.count(), nil, airlocks, needed)
 	end
-	-- Players whose save is still loading don't count, and without anyone there are no bots.
+	-- Players whose save is still loading don't count.
 	local lowest = math.huge
 	for _, player in players do
 		local save = PlayerData.get(player)
 		lowest = math.min(lowest, if save then Levels.at(save.xp) else math.huge)
 	end
-	return BotPlan.count(squads, Squads.count(), lowest, airlocks)
+	return BotPlan.count(squads, Squads.count(), lowest, airlocks, needed)
 end
 
 local function isTooStrong(mech: Model, limit: number): boolean
@@ -211,7 +211,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		for player in fighters do
 			table.insert(players, player)
 		end
-		for _, squad in BotSquads.board(countBots(players, #squads, #airlocks), hangar()) do
+		for _, squad in BotSquads.board(countBots(players, #squads, #airlocks, needed), hangar()) do
 			local together: { ArenaLaunch.Rider } = {}
 			for _, mech in squad.mechs do
 				table.insert(together, { model = mech })
@@ -428,12 +428,13 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			ready += 1
 			isReady[squad] = true
 		end
-		local bots = countBots(waiting, ready, #airlocks)
+		local bots = countBots(waiting, ready, #airlocks, needed)
 		local shown = ready + bots
 		if collecting then
-			-- Enough bots for one more squad of players, so they are there by the time it gets ready.
+			-- Enough bots for now and for one more squad of players, so they are there by the time it gets ready.
 			local squads = math.min(ready + 1, Squads.count())
-			BotSquads.gather(countBots(Players:GetPlayers(), squads, #airlocks), hangar(), os.clock())
+			local later = countBots(Players:GetPlayers(), squads, #airlocks, needed)
+			BotSquads.gather(math.max(bots, later), hangar(), os.clock())
 			shown = BotPlan.shown(ready, bots, BotSquads.arrived(), needed)
 		end
 		local alive = 0
