@@ -128,8 +128,8 @@ modules.Suspension = luau.load(fs.readFile("src/client/Suspension.luau"), {
 				return folder
 			end,
 		},
-		require = function()
-			return Fork
+		require = function(module: { module: string })
+			return if module.module == "Parts" then Parts else Fork
 		end,
 		Instance = { new = newPart },
 		Enum = { PartType = {}, Material = {} },
@@ -1377,6 +1377,8 @@ assert(floatRoot.bounce.Transform == CFrame.identity, "A mech with tracks too sh
 
 -- Wheels and tracks stand on the ground, although the blocks of the mech ride 1 stud over the highest ground under it.
 -- `name` is the part, and `long` and `tall` its size next to a width of 10.
+-- The body part over each is shorter than a track, as on the bots' tank.
+local BODY_LONG = 20
 local function carWith(name: string, long: number, tall: number)
 	local car, base = mechWith(3, {})
 	local blocks = {}
@@ -1389,7 +1391,22 @@ local function carWith(name: string, long: number, tall: number)
 		axle.FindFirstChild = function(_, child: string)
 			return if child == "Drop" then drop else nil
 		end
+		local body = {
+			Name = "JunkFrame",
+			Size = Vector3.new(20, 20, BODY_LONG),
+			IsA = axle.IsA,
+		}
+		setmetatable(body, {
+			__index = function(_, key: string)
+				return if key == "CFrame" then base.CFrame * CFrame.new(spot[1], tall + 10 - HEIGHT, spot[2]) else nil
+			end,
+		})
 		table.insert(blocks, {
+			Parent = {
+				GetChildren = function()
+					return { body }
+				end,
+			},
 			Name = name,
 			Size = Vector3.new(10, tall, long),
 			offset = CFrame.new(spot[1], tall / 2 - HEIGHT, spot[2]),
@@ -1405,6 +1422,25 @@ local function carWith(name: string, long: number, tall: number)
 		return blocks
 	end
 	return car, base, blocks
+end
+-- Each wheel or track hangs on struts from the body to its axle, and no gap opens in them.
+local function checkStruts(what: string, block, isWheel: boolean)
+	local model, half = block.CFrame * block.drop.C0, block.Size / 2
+	for index = 1, if isWheel then 1 else 2 do
+		local sleeve, piston = block.children[`Sleeve{index}`], block.children[`Piston{index}`]
+		assert(sleeve and piston, `{what} hangs loose under the body`)
+		local one, two = block.CFrame * sleeve.children.Hold.C0, block.CFrame * piston.children.Hold.C0
+		local down = one.RightVector * (if one.RightVector.Y < 0 then 1 else -1)
+		local top, mouth = one.Position - down * sleeve.Size.X / 2, one.Position + down * sleeve.Size.X / 2
+		local upper, lower = two.Position - down * piston.Size.X / 2, two.Position + down * piston.Size.X / 2
+		local mount, hub = block.CFrame:PointToObjectSpace(top), model:PointToObjectSpace(lower)
+		assert(near(mount.Y, half.Y, 0.01), `{what} has a strut that starts {mount.Y} high, not at the body`)
+		assert(math.abs(mount.Z) < BODY_LONG / 2, `{what} has a strut that starts {mount.Z} studs along, past the body`)
+		assert(near(hub.Y, 0, 0.01), `{what} has a strut that ends {hub.Y} from the axle`)
+		assert((mouth - upper):Dot(down) > -0.01, `{what} has a piston that came out of its sleeve`)
+		assert(math.abs(mount.X) > half.X, `{what} has a strut through it`)
+		assert(mount.X * block.offset.Position.X < 0, `{what} has a strut on the outer side`)
+	end
 end
 local grounds: { [string]: (x: number, z: number) -> number } = {
 	["flat ground"] = function()
@@ -1446,22 +1482,7 @@ for name, height in grounds do
 			run(car, base, blocks, FRAME, Vector3.new(0, 0, -speed), 0)
 			for _, block in if frame > 30 then blocks else {} do
 				local model, half = block.CFrame * block.drop.C0, block.Size / 2
-				-- Each has struts from the top of its block, where the mech is, to its axle, and no gap opens in them.
-				for index = 1, if isWheel then 1 else 2 do
-					local sleeve, piston = block.children[`Sleeve{index}`], block.children[`Piston{index}`]
-					assert(sleeve and piston, `A {kind[1]} on {name} hangs loose under the body`)
-					local one, two = block.CFrame * sleeve.children.Hold.C0, block.CFrame * piston.children.Hold.C0
-					local down = one.RightVector * (if one.RightVector.Y < 0 then 1 else -1)
-					local top, mouth = one.Position - down * sleeve.Size.X / 2, one.Position + down * sleeve.Size.X / 2
-					local upper, lower =
-						two.Position - down * piston.Size.X / 2, two.Position + down * piston.Size.X / 2
-					local mount, hub = block.CFrame:PointToObjectSpace(top), model:PointToObjectSpace(lower)
-					assert(near(mount.Y, half.Y, 0.01), `A strut starts {mount.Y} high, not at the body`)
-					assert(near(hub.Y, 0, 0.01), `A strut ends {hub.Y} from the axle`)
-					assert((mouth - upper):Dot(down) > -0.01, "The piston came out of its sleeve")
-					assert(math.abs(mount.X) > half.X, "A strut goes through its wheel")
-					assert(mount.X * block.offset.Position.X < 0, "A strut stands on the outer side")
-				end
+				checkStruts(`A {kind[1]} on {name}`, block, isWheel)
 				local gap = math.huge
 				for step = 0, 71 do
 					local angle = step / 36 * math.pi
@@ -1495,6 +1516,24 @@ for name, height in grounds do
 			run(car, base, blocks, 1, Vector3.new(0, -60, 0), 0)
 			grounded = true
 			assert(blocks[1].drop.C0.Position.Magnitude < 0.01, `{what} hung down in the air`)
+		end
+	end
+end
+-- On a mech that leans, and on one that has no ground under it from the start.
+for _, kind in { { "JunkWheel", 24, 24 }, { "JunkTrack", 48, 20 } } do
+	for _, lean in { -24, 0, 24 } do
+		for _, up in { 0, 15, 100 } do
+			hill = function(from, way)
+				return if from.Y + way.Y <= 0
+					then { Position = Vector3.new(from.X, 0, from.Z), Normal = Vector3.yAxis }
+					else nil
+			end
+			local car, base, blocks = carWith(kind[1] :: string, kind[2] :: number, kind[3] :: number)
+			base.CFrame = CFrame.new(0, HEIGHT + up, 0) * CFrame.Angles(0, 0, math.rad(lean))
+			run(car, base, blocks, 1, Vector3.zero, 0)
+			for _, block in blocks do
+				checkStruts(`A {kind[1]} {up} studs up, leaning {lean} degrees,`, block, kind[1] == "JunkWheel")
+			end
 		end
 	end
 end

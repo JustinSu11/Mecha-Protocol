@@ -580,6 +580,7 @@ local function touchDown(
 		return
 	end
 	local frame, size = block.CFrame, block.Size
+	local travel = TRAVEL * size.Y
 	local right = frame.RightVector
 	-- The way it rolls, over the ground. One that lies on its side doesn't roll.
 	local flat = -right:Cross(Vector3.yAxis)
@@ -589,7 +590,6 @@ local function touchDown(
 	if grounded and flat.Magnitude > 0.5 then
 		local way, aside = flat.Unit, (right * FLAT).Unit
 		local middle, tall = frame.Position, extent(size, frame:VectorToObjectSpace(Vector3.yAxis))
-		local travel = TRAVEL * tall
 		local down = Vector3.yAxis * -(tall / 2 + travel)
 		local far = extent(size, frame:VectorToObjectSpace(way)) * (if isTrack then TRACK_LONG else WHEEL_LONG)
 		local wide = size.X * BASE_WIDE
@@ -626,12 +626,13 @@ local function touchDown(
 	if not tip then
 		pitch = approach(pitch, 0, FIND, seconds)
 	end
-	if drop ~= goal or pitch ~= (pace.pitches[block] or 0) then
+	-- Its struts show from the start, also when it hangs in the air.
+	if drop ~= goal or pitch ~= (pace.pitches[block] or 0) or not pace.drops[block] then
 		drop += math.clamp(goal - drop, -DROP_SPEED * seconds, DROP_SPEED * seconds)
 		pace.drops[block], pace.pitches[block] = drop, pitch
 		local below: Vector3 = frame:VectorToObjectSpace(Vector3.yAxis * -drop)
 		joint.C0 = CFrame.new(below) * CFrame.Angles(pitch, 0, 0)
-		Suspension.hold(block, joint.C0, Fork.isInward(root.CFrame:ToObjectSpace(frame)), isTrack)
+		Suspension.hold(block, joint.C0, travel, Fork.isInward(root.CFrame:ToObjectSpace(frame)), isTrack)
 	end
 	pace.level = pace.level and drop == goal and pitch == (tip or 0)
 	pace.least = math.min(pace.least, drop)
