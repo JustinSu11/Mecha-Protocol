@@ -27,4 +27,6 @@ A round, cracked mirror in a wreath of thorns shows a moon over northern lights 
 
 **Checked by machine:** `lune run models` (both models have 6 meshes), the build script for the size, and `tests/otherMirror.luau`.
 
-**Not checked:** Studio, so also not the upload, the colors on Roblox's materials, its real particles, the speed with 32 mechs, and the wireframe view.
+**Seen in Studio** on 2026-12-22, in a local copy with 32 mechs at about 60 FPS on a PC: the sky lines up over all shards, they float and drift apart when the shield goes down, a little dark smoke shows around the edge, and the cloak hides everything at once. The ring looks a little more yellow than in the preview.
+
+**Not checked:** a phone, and the wireframe view.
