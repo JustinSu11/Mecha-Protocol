@@ -95,7 +95,7 @@ local function lampOf(look: ShowpieceKit.Lamp, colors: ShowpieceKit.Colors, spot
 	local made: Light
 	if look.to then
 		local cone = Instance.new("SpotLight")
-		cone.Face, cone.Angle, cone.Range = SIDES[look.to], 150, look.reach
+		cone.Face, cone.Angle, cone.Range = SIDES[look.to], look.wide or 150, look.reach
 		made = cone
 	else
 		local bulb = Instance.new("PointLight")

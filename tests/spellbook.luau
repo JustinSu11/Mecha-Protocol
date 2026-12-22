@@ -137,6 +137,22 @@ local usual = stage.ground
 assert(hangs(usual), "The runes under a pad are gone")
 assert(not hangs(9), "The runes stick in the ground")
 assert(hangs(usual), "The runes don't come back")
+-- While a pad is see-through for the aim, so are its runes and its circle. The other pads keep theirs.
+local function faded(): number
+	local count = 0
+	for _, folder in stage.world:GetChildren() do
+		for _, piece in if folder.Name == "GroundCircles" then folder:GetChildren() else {} do
+			count += if (piece.LocalTransparencyModifier or 0) > 0.9 then 1 else 0
+		end
+	end
+	return count
+end
+pads[1].skin.PrimaryPart.LocalTransparencyModifier = 0.98
+stage.run(1 / 60)
+assert(faded() == 3, "The runes of a pad stay in the way of the aim")
+pads[1].skin.PrimaryPart.LocalTransparencyModifier = 0
+stage.run(1 / 60)
+assert(faded() == 0, "The runes don't come back after the aim")
 -- They follow a pad between two looks at the ground.
 pads[1].block.Position = Vector3.new(63, 0, 5)
 stage.run(1 / 60)
