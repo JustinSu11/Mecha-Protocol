@@ -22,7 +22,8 @@ def build():
             path = [(c * r, y, s * r) for y, r in ((7.8, 4.2), (9.6, 4.5), (11.8, 5.2), (13.8, 6.5))]
             p.bent("Primary" if i % 2 else "Secondary", path, [2.6, 3.0, 2.9, 0.9], 0.6, (-s, 0, c), 0.12)
         hoop(p, "Accent", 7.9, 8.8, 5.0, 3.8, edge=0.25)
-        loaded(p, 9, 13.4, 3.2, 0, 8.0)
+        hoop(p, "Hardware", 9.0, 12.0, 4.7, 3.0, edge=0.5)
+        loaded(p, 9, 10.6, 2.8, 0, 7.0)
     with p.group("Body"):
         case(p, "Primary", [(-13.8, 2.2, -2.4, 2.2), (-11.8, 3.6, -3.6, 3.4), (-9.4, 3.8, -3.8, 3.6)], corner=0.55)
         case(p, "Primary", [(-8.8, 3.8, -3.8, 3.6), (-4.0, 3.8, -3.8, 3.6)], corner=0.55)
