@@ -4,7 +4,7 @@ from kit import quadleg
 
 GRADE = "Extinction"
 COLORS = ("#c2b294", "#8d8069", "#7d5a34", "#17191c", "#4b5056")
-GLOW = "#9adcff"
+GLOW = "#4cc2ff"
 
 
 def build():
