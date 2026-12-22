@@ -27,6 +27,29 @@ The shield and the railgun in this picture are the old ones.
 
 ![The first six parts](first-six.jpg)
 
+## Rounds 3 and 4
+
+Shown to Justin on 2026-12-22 in `part-effects/round-3/round-3.mp4` and `part-effects/round-4/round-4.mp4`. Names, sets and rarities are Claude's choice, except where Justin changed one. "No answer yet" means exactly that: the part is not approved.
+
+| Part | Set and rarity | What the model and its effect do together | Justin's answer |
+| --- | --- | --- | --- |
+| Launcher | Red Banner, 7 | The barrel is a war drum, and only its torn banners move | No answer yet |
+| Hover stabilizer | Titan, 8 | A cracked boulder mended with gold, held level by two heavy rings | No answer yet |
+| Rocket pod | Doomsday, 9 | Seven silos with a rocket in each, and their lids float in front | No answer yet |
+| Shotgun | Fossil, 10 | A stone beast holds the barrels in its jaws, and its ribs float around a lump of amber | No answer yet |
+| Drone | no set yet, 10 | An owl of dark blades sits on air above its perch. It stays upright on every side of a mech, and only the perch turns | "the owl could be 10". It was 7, so it gets an upgrade |
+| Cannon | Final Judgment, 11 | Three bronze bells around the barrel | "3 bells is kind of eh". It gets a new design |
+| Track | Pilgrim, 11 | A road that carries itself: loose slabs float back over the wheels | No answer yet |
+| Repair beam | no set yet, 12 | An egg of fire breathes in a nest of feathers | "could be tier 12". It was 9, so it gets an upgrade to the [Forbidden quality](../../DESIGN.md#forbidden-quality) |
+| Seeker | Nightmare, 12 | A great eye searches slowly inside its shell | No answer yet |
+| Blade | Zero Hour, 12 | A sword at the moment it breaks, in front of a clock that can't reach the next second | No answer yet |
+
+The drone was made for the set Night Raid (7) and the repair beam for Firestorm (9). A set has one rarity, so both need a set of their new rarity before they go into the game.
+
+![Launcher, rocket pod, shotgun, the rejected bell cannon and the seeker](round-3.jpg)
+
+![Drone, stabilizer, repair beam, track and blade, before the upgrades](round-4.jpg)
+
 ## Real references
 
 - A black hole with its bright ring: [the science behind the one in Interstellar](https://physicsworld.com/a/decoding-the-dark-arts-of-interstellars-black-hole/).
