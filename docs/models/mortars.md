@@ -25,12 +25,12 @@ Claude rebuilt these on 2026-12-22 with Claude Opus 5.6, in the look that Justin
 | [Wall Hopper](mortars/SiegeMortar.jpg), `SiegeMortar` | Quick fuse | The corner of a sandstone fort with battlements, and a ladder with hooks up the pipe | [Battlements at Red Fort](https://www.flickr.com/photos/toasty/5635502226) | Strip, loopholes | 11,856 | 18,268 |
 | [Tribute](mortars/WarlordMortar.jpg), `WarlordMortar` | Carpet | The crown jewels of everyone who lost: a chest of gold, a great cross, and a crown on each pipe | [Crown Jewels by Princess Michaela](https://www.flickr.com/photos/90412460@N00/7872875114) | Strip, some of the stones | 16,650 | 23,610 |
 | [Skyfall](mortars/ColossusMortar.jpg), `ColossusMortar` | Plain | An observatory on a mountain top: the dome is slit open, and a barrel looks out | [Mount Hamilton- Lick Observatory](https://www.flickr.com/photos/the_tahoe_guy/3182849497) | Strip, slit, 4 windows | 10,470 | 14,472 |
-| [Hailfire](mortars/CataclysmMortar.jpg), `CataclysmMortar` | Quick fuse | A car that the hail set on fire: dented panels, bare rims, and burning stones still stuck in it | [Burnt car 17 April 2011 Banias Syria](https://www.flickr.com/photos/syriana2011/5650225491) | Strip, hailstones, 1 headlight | 15,712 | 29,466 |
+| [Hailfire](mortars/CataclysmMortar.jpg), `CataclysmMortar` | Quick fuse | A car that the hail set on fire: dented panels, bare rims, and burning stones still stuck in it | [Burnt car 17 April 2011 Banias Syria](https://www.flickr.com/photos/syriana2011/5650225491) | Strip, hailstones, 1 headlight | 16,431 | 29,466 |
 | [Sky Burial](mortars/ExtinctionMortar.jpg), `ExtinctionMortar` | Plain | The last big bird built its nest on a dead power pylon | [Eagles nest](https://www.flickr.com/photos/bhenry/7286343/) | Strip, eggs | 20,761 | 25,030 |
 | [Hammer of Heaven](mortars/GodMortar.jpg), `GodMortar` | Siege | The forge where the gods work: an anvil in front, the fire below, the hammer cocked behind the bore | [Farrier Visit to CAM Forge](https://www.flickr.com/photos/travelista/6341817489) | Strip, horseshoe, fire, ring around the mouth | 10,350 | 18,314 |
 | [Rain of Ruin](mortars/ForbiddenMortar.jpg), `ForbiddenMortar` | Carpet | Three black candles that should never be lit together, with wax run down over everything | [Burning Candles](https://www.flickr.com/photos/dudubatista/7405154672) | Strip, flames, rims, seal | 20,290 | 21,434 |
 
-Together 163,602 triangles instead of 239,781.
+Together 164,321 triangles instead of 239,781.
 
 **Counts and joints:**
 
@@ -42,7 +42,7 @@ Together 163,602 triangles instead of 239,781.
 - **Wall Hopper:** 2 round towers, 1 wall with 5 merlons and 4 loopholes, 8 merlons on the pipe, 1 ladder with 8 rungs, 4 shells. The wall and the towers stand on the core. The ladder hooks over the rim.
 - **Tribute:** 3 pipes, 3 crowns of 6 points, 1 cross with 4 stones, 9 more stones on the base, 1 chest with 46 coins, 2 chains. The cross stands in front of the pipes, and the chest behind them.
 - **Skyfall:** 1 dome of 18 plates, 8 ribs, 2 shutter rails, 12 windows, 1 barrel, 1 finder scope, 1 door with 3 steps. The dome stands on a round drum on the core. The barrel goes through the slit.
-- **Hailfire:** 1 hood, 1 grille with 2 lamps, 4 wheels, 2 doors, 4 bent roof bars, 5 cooling rings, 6 hailstones, 4 shells. The panels hang on the core, and the roof bars are bent around the pipe.
+- **Hailfire:** 1 hood, 1 grille with 2 lamps, 4 wheels, 2 doors, 4 bent roof bars, 5 cooling rings, 6 hailstones, 2 shells in a rack, 2 big shells with their fins above the roof bars. The panels hang on the core, and the roof bars are bent around the pipe.
 - **Sky Burial:** 4 pylon legs, 2 cross arms with 4 insulators, 130 branches, 5 eggs, 3 bone rings, 8 talons, 10 feathers. The nest lies between the pylon legs, around the barrel.
 - **Hammer of Heaven:** 1 anvil, 1 horseshoe, 2 fire doors, 1 hammer, 16 leaves on the bore, 2 gold rings, 12 bricks. The anvil and the hammer stand on the deck, in front of the bore and behind it.
 - **Rain of Ruin:** 3 candles, 24 drips on them, 3 silver cups, 2 arms, 7 burnt down candles, 6 drips on the front, 1 seal. The cups hold the candles. The wax lies on the deck and runs over its edge.

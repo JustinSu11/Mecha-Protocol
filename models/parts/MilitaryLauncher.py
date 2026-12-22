@@ -19,17 +19,17 @@ COLORS = ("#56626a", "#8c7350", "#7d3529", "#191b1d", "#9aa0a3")
 
 def build():
     p = Part("MilitaryLauncher", (14, 28, 14), seed=409)
-    base(p, "Primary", scratch="Detail", back=-7.5, high=4.7, cuts=())
+    base(p, "Primary", scratch="Detail", back=-7.5, high=4.7, cuts=(), front=3.9)
     with p.group("Long torpedo tube"):
-        steps = [(4.6, 4.6), (5.2, 5.0), (6.0, 5.0), (6.3, 4.3), (11.4, 3.7), (11.6, 4.15), (12.3, 4.15), (12.5, 3.8), (13.5, 3.8), (14, 3.5)]
+        steps = [(3.1, 4.6), (3.7, 5.0), (4.5, 5.0), (4.8, 4.1), (11.4, 3.7), (11.6, 4.15), (12.3, 4.15), (12.5, 3.8), (13.5, 3.8), (14, 3.5)]
         barrel(p, "Primary", steps, 0.75, 9.0)
-        for y, r in ((7.6, 4.14), (9.4, 3.92)):
+        for y, r in ((6.6, 3.99), (9.0, 3.85)):
             collar(p, "Detail", y, y + 0.4, r - 0.04, r - 0.04, 0.24, sides=40, chamfer=0.07)
         for i in range(16):
             p.turned("Detail", spot(math.tau * i / 16, 4.05, 11.95), spot(math.tau * i / 16, 4.4, 11.95), [(0, 0.24), (1, 0.18)], 6)
-        scars_on(p, round_face([(6.3, 4.3), (11.4, 3.7)]), (0, math.tau), (6.8, 11.0), 12, "Detail")
+        scars_on(p, round_face([(4.8, 4.1), (11.4, 3.7)]), (0, math.tau), (5.2, 11.0), 12, "Detail")
     with p.group("Red keel"):
-        p.loft("Accent", FLAT, [[(-w, y, -hi), (-w * 0.55, y, -lo), (w * 0.55, y, -lo), (w, y, -hi)] for y, w, hi, lo in ((-6.4, 3.0, 4.2, 6.1), (-5.0, 3.4, 4.2, 6.6), (6.0, 3.4, 4.2, 6.4), (9.0, 1.6, 3.4, 5.2), (10.4, 0.5, 3.4, 4.4))])
+        p.loft("Accent", FLAT, [[(-w, y, -hi), (-w * 0.55, y, -lo), (w * 0.55, y, -lo), (w, y, -hi)] for y, w, hi, lo in ((-6.4, 3.0, 4.2, 6.1), (-5.0, 3.4, 4.2, 6.6), (3.6, 3.4, 4.2, 6.4), (4.9, 1.6, 3.6, 5.2), (5.8, 0.5, 3.6, 4.4))])
     with p.group("Tube door, swung open"):
         c = Vector((5.35, 11.95, 0))
         p.turned("Accent", c + Vector((-0.45, 0, 0)), c + Vector((0.45, 0, 0)), [(0, 1.95), (0.35, 1.95), (0.45, 1.55), (0.8, 1.5), (0.85, 0.7), (1, 0.6)], 28)
@@ -39,8 +39,8 @@ def build():
     with p.group("Wooden deck"):
         for i in range(5):
             x = (i - 2) * 1.12
-            p.slab("Secondary", top(4.66), box(x - 0.5, -5.8 + 0.3 * abs(i - 2), x + 0.5, 6.4 - 0.7 * abs(i - 2), 0.1), 0.3, 0.06)
-        for y in (-5.0, 4.9):
+            p.slab("Secondary", top(4.66), box(x - 0.5, -5.8 + 0.3 * abs(i - 2), x + 0.5, 4.4 - 0.5 * abs(i - 2), 0.1), 0.3, 0.06)
+        for y in (-5.0, 3.1):
             p.slab("Detail", top(4.9), box(-2.6, y - 0.16, 2.6, y + 0.16, 0.05), 0.2, 0.04)
     with p.group("Conning tower with periscopes"):
         def ring(z, k, back):

@@ -6,8 +6,8 @@ from mathutils import Matrix, Vector
 
 from kit.blend import FLAT, round_face, scars, scars_on, spot
 from kit.kit import Part, box
-from kit.mortar import DECK, base, gun, pipe, shells
-from kit.weapon import SIDES, collar, right, front
+from kit.mortar import DECK, base, bomb, gun, pipe
+from kit.weapon import SIDES, collar, front, right, top
 
 GRADE = "Cataclysm"
 STYLE = "Quick fuse"
@@ -54,8 +54,16 @@ def build():
             p.slab("Secondary", right(s * 5.9 - 0.25), p.chipped(door, 1), 0.5, 0.14)
             p.slab("Hardware", right(s * 6.1 - 0.12 + (0.05 if s > 0 else -0.15)), [(-8.0, -2.3), (-4.4, -2.1), (-5.0, -0.1), (-7.2, -0.3)], 0.3, 0.06)
             scars(p, right(s * 6.17 + (0.02 if s > 0 else 0)) @ Matrix.Translation((-6.2, -3.6, 0)), 1.8, 0.8, 6, "Accent")
-    with p.group("Four finned shells"):
-        shells(p, STYLE, "Primary", tall=4.8)
+    with p.group("Two shells in the rack"):
+        for x in (-1.6, 1.6):
+            bomb(p, "Primary", (x, -7.3, DECK - 0.2), (x, -7.3, DECK + 4.8), 1.15)
+        p.slab("Hardware", top(DECK + 1.44), box(-6.3, -8.7, 6.3, -5.9, 0.6), 0.6, 0.14, both=True)
+    with p.group("Two big shells, fins up"):
+        for _, s in SIDES:
+            x = s * 4.9
+            bomb(p, "Primary", (x, -7.1, 9.6), (x, -7.1, -2.4), 1.7, "Accent")
+            p.turned("Hardware", (x, -7.1, 0.7), (x, -7.1, 1.7), [(0, 1.75), (0.15, 1.95), (0.85, 1.95), (1, 1.75)], 20)
+            p.horn("Hardware", [(s * 3.4, -7.1, DECK + 1.2), (s * 3.1, -7.1, -1.0), (s * 3.4, -7.1, 1.2)], [0.4, 0.4, 0.4], 8)
     with p.group("Burning hailstones"):
         for x, y, z, r in ((-2.4, 6.6, -1.5, 1.15), (3.4, 5.6, -0.9, 0.95), (0.6, 8.0, -2.9, 0.75), (6.6, 1.6, -4.4, 0.9), (-6.4, 0.4, -4.4, 1.0), (-4.6, 4.6, -1.9, 0.7)):
             p.boulder("Glow", (x, y, z), (r, r * 0.95, r * 0.9))

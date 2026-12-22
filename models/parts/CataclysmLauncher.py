@@ -42,26 +42,26 @@ def build():
             for x in (-1.1, 1.1):
                 p.slab("Secondary", top(5.68), box(x - 0.9 + p.random.uniform(0, 0.2), y - 0.6, x + 0.9, y + 0.6, 0.15), 0.25 + p.random.uniform(0, 0.15), 0.1)
     with p.group("Burning log"):
-        p.turned("Glow", (0, 4.6, 0), (0, 9.4, 0), [(0, 4.6), (1, 4.6)], 32)
-        bark(p, 4.5, 9.3, 3, 15, lambda y: 5.3 + (y - 4.5) * 0.06)
+        p.turned("Glow", (0, 4.6, 0), (0, 9.4, 0), [(0, 4.3), (1, 3.9)], 32)
+        bark(p, 4.5, 9.3, 3, 14, lambda y: 5.0 - (y - 4.5) * 0.09)
     with p.group("Seven split petals"):
         for k in range(7):
             a = math.tau * (k + 0.25) / 7 + p.random.uniform(-0.05, 0.05)
             long = p.random.uniform(-0.7, 0.0)
             t = (-math.sin(a), 0, math.cos(a))
-            line = [(8.6, 4.7), (10.2, 5.0), (11.8, 5.6), (13.1 + long * 0.6, 6.15), (13.95 + long, 6.55)]
-            p.bent("Accent", [spot(a, r - 0.45, y) for y, r in line], [3.6, 4.0, 4.1, 2.9, 0.7], 0.5, t, 0.15)
+            line = [(8.8, 4.35), (10.2, 4.75), (11.7, 5.6), (12.9 + long * 0.6, 6.45), (13.95 + long, 7.2)]
+            p.bent("Accent", [spot(a, r - 0.45, y) for y, r in line], [3.4, 4.0, 4.5, 3.3, 0.7], 0.5, t, 0.15)
             for i in range(3):
                 (y, r), (y2, r2) = line[i], line[i + 1]
                 for d in (-1, 1):
-                    w = (1.75, 1.9, 1.5)[i]
+                    w = (1.7, 2.0, 1.75)[i]
                     c = [spot(a, r + (r2 - r) * q, y + (y2 - y) * q) + Vector(t) * d * w * 0.53 for q in (0.07, 0.93)]
                     p.bent("Primary" if (i + k + d) % 5 else "Secondary", c, [w * 0.94, w * 0.86], 0.62, t, 0.2)
             p.bent("Glow", [spot(a, r - 0.72, y) for y, r in line[:4]], [0.6, 0.8, 0.6, 0.12], 0.3, t, 0.08)
     with p.group("Barrel in the fire"):
-        barrel(p, "Hardware", [(8.6, 4.3), (11.6, 4.3), (11.8, 4.6), (12.4, 4.6), (12.6, 4.4)], 0.6, 9.2)
+        barrel(p, "Hardware", [(8.6, 3.7), (11.0, 3.7), (11.2, 4.0), (11.8, 4.0), (12.0, 3.8)], 0.5, 9.2)
     with p.group("Loaded round shell"):
-        shell(p, "Glow", (0, 9.6, 0), 3.4)
+        shell(p, "Glow", (0, 9.4, 0), 3.0)
     with p.group("Log stump"):
         p.turned("Glow", (0, -5.8, 0), (0, -12.6, 0), [(0, 4.85), (1, 4.85)], 32)
         bark(p, -12.9, -5.9, 4, 14, lambda y: 5.6, 0.06, 0.95)
