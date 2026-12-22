@@ -28,7 +28,7 @@ SHOT = [(0, 0.56), (0.6, 0.56), (0.62, 0.48), (0.9, 0.3), (1, 0.1)]
 FLASHES = [Vector(q).normalized() for q in ((0.8, 0.5, 0.45), (-0.8, 0.35, -0.5), (0.7, -0.55, -0.5), (-0.75, -0.45, 0.55), (0.1, 0.2, -1), (-0.1, 0.1, 1))]
 
 
-def storm(point):
+def storm(point, _facing):
     way = (point - JAR).normalized()
     cloud = max(0, min(1, (wander(way * STORM + Vector((3, 1, 7)), 0.42) - 0.25) / 0.6))
     hot = sum(math.exp(-((way - spot).length / 0.36) ** 2) for spot in FLASHES)

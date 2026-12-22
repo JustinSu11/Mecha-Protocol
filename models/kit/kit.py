@@ -96,6 +96,8 @@ class Part:
         self.rays, self.keeps = 1200, 1.0
         # How wide the soft edge on all painted armor is, in studs. Its big faces stay flat.
         self.bevel = 0
+        # Meshes that keep their raw edges, such as `Secondary.Shin` when it is rock.
+        self.raw = ()
 
     @contextmanager
     def group(self, name):
@@ -503,7 +505,7 @@ class Part:
             o = bpy.data.objects.new(channel, mesh)
             bpy.context.scene.collection.objects.link(o)
             made.append(o)
-            if self.bevel and channel.split(".")[0] in ("Primary", "Secondary", "Accent"):
+            if self.bevel and channel not in self.raw and channel.split(".")[0] in ("Primary", "Secondary", "Accent"):
                 soft = o.modifiers.new("Soft", "BEVEL")
                 soft.width, soft.segments, soft.harden_normals = self.bevel, 2, True
                 soft.limit_method, soft.angle_limit = "ANGLE", math.radians(28)

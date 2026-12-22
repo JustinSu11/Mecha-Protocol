@@ -225,13 +225,14 @@ def main():
         look = {**look, "Glow": (module.GLOW, "Neon")}
     paint(objects, look)
     for o in objects:
-        # A part can say how much of a channel's paint is left at each point, so that heat fades out.
+        # A part can say how much of a channel's paint is left at each point, so that heat fades out or snow lies on top. It gets the point and which way the surface faces.
         shades = getattr(module, "SHADES", {})
         shade = shades.get(o.name) or shades.get(o.name.split(".")[0])
         if shade:
             layer = o.data.color_attributes.new("Color", "BYTE_COLOR", "CORNER")
             for corner in o.data.loops:
-                much = shade(o.data.vertices[corner.vertex_index].co)
+                v = o.data.vertices[corner.vertex_index]
+                much = shade(v.co, v.normal)
                 layer.data[corner.index].color = (*(much if isinstance(much, tuple) else (much,) * 3), 1)
     low = [min(v.co[i] for o in objects for v in o.data.vertices) for i in range(3)]
     high = [max(v.co[i] for o in objects for v in o.data.vertices) for i in range(3)]

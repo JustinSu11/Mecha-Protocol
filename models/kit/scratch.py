@@ -8,6 +8,8 @@ import bmesh
 import bpy
 from mathutils import Matrix, Vector, noise
 
+from kit.kit import along
+
 X = (1, 0, 0)
 
 
@@ -158,3 +160,19 @@ def wander(point, scale):
     """Smooth noise from 0 to 1."""
     q = point * scale
     return 0.5 + 0.6 * (0.6 * noise.noise(q) + 0.28 * noise.noise(q * 2.5) + 0.12 * noise.noise(q * 6))
+
+
+def lug(p, a, b, r):
+    """A joint of the calm legs: a black drum with a steel rim, and a bolted cap at each end."""
+    drum = [(0, 0.7), (0.03, 0.94), (0.12, 1), (0.2, 1), (0.23, 0.86), (0.77, 0.86), (0.8, 1), (0.88, 1), (0.97, 0.94), (1, 0.7)]
+    p.turned("Hardware", a, b, [(t, r * wide) for t, wide in drum], 28)
+    a, b = Vector(a), Vector(b)
+    way = (b - a).normalized()
+    for end, out in ((a, -way), (b, way)):
+        p.turned("Accent", end - out * 0.1, end + out * 0.25, [(0, r * 0.55), (0.7, r * 0.55), (1, r * 0.46)], 28)
+        p.turned("Detail", end + out * 0.2, end + out * 0.42, [(0, r * 0.26), (0.8, r * 0.26), (1, r * 0.18)], 6)
+        face = along(end, end + out)
+        for i in range(6):
+            t = math.tau * i / 6 + 0.3
+            at = face @ Vector((math.cos(t) * r * 0.72, math.sin(t) * r * 0.72, -0.12))
+            p.turned("Detail", at, at + out * 0.28, [(0, r * 0.075), (1, r * 0.06)], 6)

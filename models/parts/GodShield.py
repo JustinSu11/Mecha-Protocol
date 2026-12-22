@@ -22,12 +22,12 @@ def around(a):
     return Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
 
 
-def shade(point):
+def shade(point, _facing):
     """The iron foot has the paint of the leaves, but almost black."""
     return 0.06 if point.z < -3.28 and point.length > 3.4 or point.z < -4.6 else 0.45 + 0.55 * min(1, max(0, (point.z + 3.4) / 0.7))
 
 
-def glow(point):
+def glow(point, _facing):
     """The sun is brightest in the middle, and the light in the gaps of the gate fades toward the rim."""
     r = math.hypot(point.x, point.y)
     if r < 2.2:
@@ -36,7 +36,7 @@ def glow(point):
     return max(0.25, 0.85 - 0.22 * (r - 4.2))
 
 
-def ring_paint(point):
+def ring_paint(point, _facing):
     """The rings are stone with gold between it. The gold is a share of the stone's paint, so a ring stays one mesh."""
     r = math.hypot(point.x, point.y)
     big = point.z < -1.3
