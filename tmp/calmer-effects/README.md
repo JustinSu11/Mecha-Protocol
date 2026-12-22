@@ -8,3 +8,7 @@ Taken in a local copy in Studio, in play mode, with the part models of version 2
 - `mech_mixed`: WarlordQuadLeg, ColossusQuadLeg, CataclysmQuadLeg, ExtinctionQuadLeg, GodRailgun, ForbiddenRailgun.
 - `mech_far`: `mech_full` from 300 studs.
 - Studio delivers JPG, so these PNGs are converted from JPG at full size (1920x1080).
+
+## Second step (`after2_*`)
+
+`feat/calmer-part-effects` at 26cf593, used as it is. It already contains `dev` at e087410, the same `dev` commit as above. Same local copy, camera, light, graphics quality and mechs. The `_b` pictures show the same scene about 2 seconds later.
