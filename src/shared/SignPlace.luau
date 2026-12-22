@@ -29,6 +29,8 @@ function SignPlace.over(
 		return x, math.min(start, headTop)
 	end
 	local half = size.X / 2
+	-- The whole sign stays on the screen, also over a pilot at its side.
+	x = math.max(half, math.min(x, screenWidth - half))
 	local function clearBottom(at: number): number
 		local bottom = start
 		-- Every step goes below one blocker, so it ends.

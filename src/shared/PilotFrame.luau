@@ -30,4 +30,45 @@ function PilotFrame.shift(free: Box, width: number, height: number, scale: numbe
 	return (width / 2 - free.x - free.width / 2) / scale, (middle - height / 2) / scale
 end
 
+-- How far off the middle of the view a point is, in radians up. It is `up` studs above the point the view turns around,
+-- `distance` studs away from a camera that looks down by `down` radians.
+local function offset(up: number, distance: number, down: number): number
+	return math.atan2(up * math.cos(down), distance - up * math.sin(down))
+end
+
+-- How far the camera turns up, in radians, so the words are right below the top of `free`. Unlike a move, a turn works
+-- under a roof too. `focus` is how many studs the point the view turns around is above the middle of the pilot, and
+-- `slope` is half the height of the picture one stud away.
+function PilotFrame.tilt(
+	free: Box,
+	height: number,
+	slope: number,
+	distance: number,
+	down: number,
+	focus: number
+): number
+	local hook = free.y + ROOM + WORDS - height / 2
+	return math.atan(hook * slope / (height / 2)) + offset(WORDS_FROM - focus, distance, down)
+end
+
+-- How far away the camera stands, from `nearest` to `farthest` studs, so the feet are on the screen after that turn.
+function PilotFrame.away(
+	free: Box,
+	height: number,
+	slope: number,
+	down: number,
+	focus: number,
+	nearest: number,
+	farthest: number
+): number
+	local lowest = math.atan((free.y + free.height - ROOM - height / 2) * slope / (height / 2))
+	for distance = nearest, farthest, 0.5 do
+		local turned = PilotFrame.tilt(free, height, slope, distance, down, focus)
+		if turned - offset(-FEET - focus, distance, down) <= lowest then
+			return distance
+		end
+	end
+	return farthest
+end
+
 return PilotFrame
