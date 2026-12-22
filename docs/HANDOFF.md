@@ -190,6 +190,19 @@ Send me a picture of it.
 - **Rain of Ruin** stays as Justin approved it. Your two points, the flat red slab from the side and the missing path from the ring to each barrel, go into the Forbidden mortar that gets designed together with its effects, see [New parts from scratch](DESIGN.md#new-parts-from-scratch). There is no firing preview of the current one to wait for.
 - **Still to come:** the new meshes of Cataclysm Launcher 1 and Forbidden Launcher 2, with the round deeper in the mouth, get uploaded in a later Studio turn. The place shows the old ones until then.
 
+### D12221110. Absolute Zero, the second showpiece: judge the look
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 11:10 UTC, by Claude
+
+Justin approved [a film](references/ice-wolf/README.md) of an ice wolf on a Forbidden blink. Then Justin asked for a shape that looks right on every side of a mech, so the wolf now breaks out of a flat ring. [The sheet](models/ice-wolf.md) shows the model for the game on four sides. It works like D12221110, and moves only a little, as Justin asked. Justin approved the new shape on 2026-12-22, with shards that float in place and don't swirl.
+
+1. **Now:** judge the sheet with the seven questions, with the film for the ice and the wolf. It has no wireframe view, because Claude's computer can't draw it.
+2. **Leave the upload to Claude.** Please don't sync the branch before it is merged.
+
+**How we know it works:** the wolf breathes and looks around in Studio, the blizzard turns in the ring, and 32 mechs that each carry one hold 60 frames per second.
+
 ### D217. Four fixes in the shop and the inventory: sync `dev`, then look
 
 - **Owner:** Danny's agent

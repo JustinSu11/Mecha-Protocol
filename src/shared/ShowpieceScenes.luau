@@ -1,0 +1,10 @@
+--!strict
+-- The calm showpieces, by the ID of their part. The lightning dragon isn't here, because it has a player of its own.
+local ShowpieceKit = require("./ShowpieceKit")
+
+local scenes: { [string]: ShowpieceKit.Scene } = {}
+for _, scene in { require("./IceWolf") :: ShowpieceKit.Scene } do
+	scenes[scene.ID] = scene
+end
+
+return scenes
