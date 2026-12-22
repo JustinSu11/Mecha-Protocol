@@ -476,10 +476,10 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** `tests/paint.luau`
 - **Repeats:** 0
 ### L52. A rare part is calm, and fits every side of a mech
-- **Meant:** Justin loved the designs of three Forbidden showpieces, but their animations were scenes. He wants the level of the lightning EMP: breathing, slight floating, small lightning. A shield that looked like a hat was wrong too, because it only made sense on top of a mech.
-- **Sure:** his words for both, "minimal movement" and "avoid hat pieces"
+
+- **Meant:** Justin loved the designs of three Forbidden showpieces, but their animations were scenes. Justin wants the level of the lightning EMP: breathing, slight floating, small lightning. A shield that looked like a hat was wrong too, because it only made sense on top of a mech.
+- **Sure:** yes
 - **Do:** Give a part one slow loop. When it has to look rarer, change its design, layers and light, not its movement. Put it on the top, the side and underneath before you show it.
 - **From:** Justin, 2026-12-22
 - **Check:** by eye: play the video without sound and ask if anything builds up and bursts
 - **Repeats:** 0
-
