@@ -13,9 +13,9 @@ local Detail = require(Shared:WaitForChild("Detail"))
 local EffectColor = require(Shared:WaitForChild("EffectColor"))
 local Footprint = require(Shared:WaitForChild("Footprint"))
 local Grades = require(Shared:WaitForChild("Grades"))
-local IceWolf = require(Shared:WaitForChild("IceWolf"))
 local LightningDragon = require(Shared:WaitForChild("LightningDragon"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local ShowpieceScenes = require(Shared:WaitForChild("ShowpieceScenes"))
 local Missiles = require(script.Parent:WaitForChild("Missiles"))
 local Shells = require(script.Parent:WaitForChild("Shells"))
 local Shields = require(script.Parent:WaitForChild("Shields"))
@@ -87,7 +87,7 @@ end
 -- The effect of a part's grade only stands in until it has its own.
 local function template(folder: Instance, id: string, name: string): Instance?
 	-- A part in the approved look has the aura of its set instead, which PartAuras plays, and a showpiece its own effect.
-	if name == "Wake" and (Auras.list[id] or id == LightningDragon.ID or id == IceWolf.ID) then
+	if name == "Wake" and (Auras.list[id] or id == LightningDragon.ID or ShowpieceScenes[id]) then
 		return nil
 	end
 	local own = ownTemplate(folder, id, name)

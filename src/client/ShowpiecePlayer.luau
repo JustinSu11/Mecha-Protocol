@@ -1,0 +1,252 @@
+--!strict
+-- Brings the calm showpieces to life ("Showpieces" in docs/DESIGN.md). Each one
+-- has a module that says how its bones move, what soft things come out of it and what lights it up. `Shared.ShowpieceScenes` lists
+-- them, and `Showpieces` picks the closest ones. Everywhere else, and for players who asked for less motion, the model rests in the
+-- same pose.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local EffectColor = require(Shared:WaitForChild("EffectColor"))
+local ShowpieceKit = require(Shared:WaitForChild("ShowpieceKit"))
+local ShowpieceScenes = require(Shared:WaitForChild("ShowpieceScenes"))
+local Showpieces = require(script.Parent:WaitForChild("Showpieces"))
+
+local ShowpiecePlayer = {}
+
+-- Two soft pictures that every Roblox client has.
+local PICTURES: { [string]: string } = {
+	Puff = "rbxasset://textures/particles/smoke_main.dds",
+	Dot = "rbxasset://textures/particles/sparkles_main.dds",
+}
+local SIDES: { [string]: Enum.NormalId } = { Front = Enum.NormalId.Front, Top = Enum.NormalId.Top }
+
+-- Something that sits on a spot, and follows the bone of that spot if it has one.
+type Placed<Look, Made> = { look: Look, made: Made, spot: Attachment }
+type Shown = {
+	scene: ShowpieceKit.Scene,
+	mech: Model,
+	skin: Model,
+	isLight: boolean,
+	holder: Part,
+	bones: { [string]: { Bone } },
+	-- The meshes that glow, with the color each had before.
+	glowing: { [BasePart]: Color3 },
+	air: { Placed<ShowpieceKit.Air, ParticleEmitter> },
+	lamps: { Placed<ShowpieceKit.Lamp, PointLight> },
+	colors: ShowpieceKit.Colors,
+	drawn: number,
+}
+local shown: { [BasePart]: Shown } = {}
+
+local function rgb(color: { number }): Color3
+	return Color3.fromRGB(color[1], color[2], color[3])
+end
+local function vector(at: { number }): Vector3
+	return Vector3.new(at[1], at[2], at[3])
+end
+
+local function spotAt(at: { number }, holder: Part): Attachment
+	local made = Instance.new("Attachment")
+	made.CFrame = CFrame.new(vector(at))
+	made.Parent = holder
+	return made
+end
+
+-- Something soft that fades in and out again, `clear` at its thickest.
+local function airOf(look: ShowpieceKit.Air, colors: ShowpieceKit.Colors, spot: Attachment): ParticleEmitter
+	local made = Instance.new("ParticleEmitter")
+	made.Name = look.name
+	made.Texture = PICTURES[look.picture]
+	made.Color = ColorSequence.new(rgb(colors[look.color]))
+	made.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.25, look.clear),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	made.Rate, made.Lifetime = look.rate, NumberRange.new(look.lasts[1], look.lasts[2])
+	made.Size = NumberSequence.new(look.size[1], look.size[2])
+	made.Speed, made.SpreadAngle = NumberRange.new(look.speed[1], look.speed[2]), Vector2.new(look.spread, look.spread)
+	made.Drag = look.drag or 0
+	made.Acceleration = vector(look.pull or { 0, 0, 0 })
+	made.EmissionDirection = SIDES[look.to or "Front"]
+	if look.picture == "Puff" then
+		made.Rotation, made.RotSpeed = NumberRange.new(0, 360), NumberRange.new(-15, 15)
+	end
+	made.LightInfluence = if look.shines then 0 else 0.6
+	made.LightEmission = if look.shines then 1 elseif look.picture == "Dot" then 0.6 else 0
+	made.LockedToPart = true
+	made.Enabled = look.isOut == nil
+	made.Parent = spot
+	return made
+end
+
+local function lampOf(look: ShowpieceKit.Lamp, colors: ShowpieceKit.Colors, spot: Attachment): PointLight
+	local made = Instance.new("PointLight")
+	made.Color, made.Range, made.Brightness = rgb(colors[look.color]), look.reach, look.bright
+	made.Parent = spot
+	return made
+end
+
+-- The bones of every mesh of the model, by name. A bone that moves several meshes is in each of them.
+local function bonesOf(skin: Model): { [string]: { Bone } }
+	local found: { [string]: { Bone } } = {}
+	for _, item in skin:GetDescendants() do
+		if item:IsA("Bone") then
+			local list = found[item.Name] or {}
+			table.insert(list, item)
+			found[item.Name] = list
+		end
+	end
+	return found
+end
+
+-- The colors that the owner of the part gave its effects.
+local function colorsOf(scene: ShowpieceKit.Scene, block: BasePart): ShowpieceKit.Colors
+	return scene.colors(block:GetAttribute(EffectColor.ATTRIBUTE))
+end
+
+local function add(block: BasePart, near: Showpieces.Near, scene: ShowpieceKit.Scene)
+	local colors = colorsOf(scene, block)
+	local holder = Instance.new("Part")
+	holder.Name = "Showpiece"
+	holder.Size = Vector3.one
+	holder.Transparency = 1
+	holder.Massless = true
+	holder.CanCollide, holder.CanTouch, holder.CanQuery, holder.CastShadow = false, false, false, false
+	-- The model bounces and leans with the mech's body, and the block that gets hit doesn't. At rest, both are in the same place.
+	local follows = near.skin.PrimaryPart or block
+	holder.CFrame = follows.CFrame
+	local weld = Instance.new("Weld")
+	weld.Part0, weld.Part1 = follows, holder
+	weld.Parent = holder
+	local glowing: { [BasePart]: Color3 } = {}
+	local folder = near.skin:FindFirstChild("Glow")
+	for _, item in if folder then folder:GetDescendants() else {} do
+		if item:IsA("BasePart") then
+			glowing[item] = item.Color
+		end
+	end
+	local air: { Placed<ShowpieceKit.Air, ParticleEmitter> } = {}
+	for _, look in scene.air do
+		if look.light or not near.isLight then
+			local spot = spotAt(look.at, holder)
+			table.insert(air, { look = look, made = airOf(look, colors, spot), spot = spot })
+		end
+	end
+	local lamps: { Placed<ShowpieceKit.Lamp, PointLight> } = {}
+	for _, look in if near.isLight then {} else scene.lamps do
+		local spot = spotAt(look.at, holder)
+		table.insert(lamps, { look = look, made = lampOf(look, colors, spot), spot = spot })
+	end
+	holder.Parent = block
+	shown[block] = {
+		scene = scene,
+		mech = near.mech,
+		skin = near.skin,
+		isLight = near.isLight,
+		holder = holder,
+		bones = bonesOf(near.skin),
+		glowing = glowing,
+		air = air,
+		lamps = lamps,
+		colors = colors,
+		drawn = 0,
+	}
+end
+
+local function remove(block: BasePart)
+	local piece = shown[block]
+	if not piece then
+		return
+	end
+	shown[block] = nil
+	piece.holder:Destroy()
+	for _, list in piece.bones do
+		for _, bone in list do
+			bone.Transform = CFrame.identity
+		end
+	end
+	for item, color in piece.glowing do
+		item.Color = color
+	end
+end
+
+-- How far a bone moved everything that hangs on it, in the part's own space. The bones of the mesh have no parents, so what
+-- carries this one is added here.
+local function moved(scene: ShowpieceKit.Scene, name: string, now: number): CFrame
+	local bone = scene.bones[name]
+	local x, y, z, turnX, turnY, turnZ = scene.move(name, now)
+	local at = vector(bone.at)
+	local own = CFrame.new(at + Vector3.new(x, y, z)) * CFrame.Angles(turnX, turnY, turnZ) * CFrame.new(-at)
+	return if bone.on then moved(scene, bone.on, now) * own else own
+end
+
+local function pose(piece: Shown, now: number)
+	local scene = piece.scene
+	for name, bone in scene.bones do
+		local at = CFrame.new(vector(bone.at))
+		local change = at:Inverse() * moved(scene, name, now) * at
+		for _, item in piece.bones[name] or {} do
+			item.Transform = change
+		end
+	end
+	for _, each in piece.air do
+		local look = each.look
+		if look.on then
+			each.spot.CFrame = moved(scene, look.on, now) * CFrame.new(vector(look.at))
+		end
+		if look.isOut then
+			each.made.Enabled = look.isOut(now)
+		end
+	end
+	local glow = scene.glow(now)
+	for item, color in piece.glowing do
+		item.Color = Color3.new(math.min(color.R * glow, 1), math.min(color.G * glow, 1), math.min(color.B * glow, 1))
+	end
+	for _, each in piece.lamps do
+		if each.look.beats then
+			each.made.Brightness = each.look.bright * glow
+		end
+	end
+end
+
+local function refresh(mechs: Instance)
+	local wanted = Showpieces.near(mechs)
+	for block, piece in table.clone(shown) do
+		local want = wanted[block]
+		if not want or want.isLight ~= piece.isLight or want.skin ~= piece.skin then
+			remove(block)
+		end
+	end
+	for block, want in wanted do
+		local scene = ShowpieceScenes[block.Name]
+		if scene and not shown[block] then
+			add(block, want, scene)
+		end
+	end
+end
+
+function ShowpiecePlayer.start()
+	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
+	local waited = 0
+	RunService.PreRender:Connect(function(passed)
+		waited += passed
+		if waited >= Showpieces.CHECK_EVERY then
+			waited = 0
+			refresh(mechs)
+		end
+		local clock = os.clock()
+		for block, piece in table.clone(shown) do
+			-- A cloak can't wait for the next look, and neither can a part that breaks off. A new color starts over.
+			local isGone = block.Parent ~= piece.mech or not piece.mech.Parent
+			if isGone or piece.mech:GetAttribute("Cloaked") == true or colorsOf(piece.scene, block) ~= piece.colors then
+				remove(block)
+			elseif not piece.isLight or clock - piece.drawn >= Showpieces.LIGHT_EVERY then
+				piece.drawn = clock
+				pose(piece, clock % piece.scene.SECONDS)
+			end
+		end
+	end)
+end
+
+return ShowpiecePlayer

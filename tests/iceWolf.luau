@@ -1,8 +1,7 @@
 -- Plays the ice wolf with the real client code. What it should do comes from Justin on 2026-12-22 (docs/references/ice-wolf):
--- the wolf in the ring, with "minimal movement/animation" like the lightning dragon's breathing, so nothing breaks or bursts.
+-- a wolf that comes out of the part on any side of a mech, with "minimal movement/animation" like the lightning dragon's breathing.
 local fs = require("@lune/fs")
 local roblox = require("@lune/roblox")
-local serde = require("@lune/serde")
 local Designs = require("../src/shared/Designs")
 local LightningDragon = require("../src/shared/LightningDragon")
 local Motion = require("../src/shared/IceWolf")
@@ -16,13 +15,15 @@ assert(Parts.jobs[Motion.ID] == "Blink" and part.grade == 12, "It is the second 
 assert(Designs.list.ForbiddenBlink[1].set == "Zero Hour", "Its set is the one Justin saw it with")
 
 -- The model and the movement come from the same bones.
-local bones = {}
-local places = serde.decode("json", fs.readFile("models/parts/ForbiddenBlink2.json")).at
-for name, at in places do
+local bones, places = {}, {}
+for name, x, y, z in
+	fs.readFile("models/parts/ForbiddenBlink2.py"):gmatch('"(%a+)": %(([%d.-]+), ([%d.-]+), ([%d.-]+)%)')
+do
 	table.insert(bones, name)
+	places[name] = { tonumber(x), tonumber(y), tonumber(z) }
 	local mine = assert(Motion.bones[name], `{name} is in the model, but nothing moves it`)
 	for i = 1, 3 do
-		assert(math.abs(mine.at[i] - at[i]) < 0.01, `{name} is somewhere else in the model`)
+		assert(mine.at[i] == places[name][i], `{name} is somewhere else in the model`)
 	end
 end
 for name, bone in Motion.bones do
@@ -31,11 +32,11 @@ for name, bone in Motion.bones do
 end
 
 local stage = ShowpieceStage.new()
-stage.load("IceWolf").start()
+stage.load("ShowpiecePlayer").start()
 stage.load("LightningDragon").start()
 local mechs, run = stage.mechs, stage.run
 local function effect(wolf)
-	return wolf.block:FindFirstChild("IceWolf")
+	return wolf.block:FindFirstChild("Showpiece")
 end
 local function change(wolf, name: string)
 	return wolf.skin:FindFirstChild(name).Transform
@@ -55,7 +56,7 @@ local near = stage.add(Motion.ID, 60, bones)
 run(0.5)
 assert(effect(near), "A wolf that is close shows its effect")
 local farthest, last, breaths, wasOut = {}, {}, 0, true
-local nose = Vector3.new(0, 3.4, -6.8)
+local nose = Vector3.new(0, 5.6, 1.2)
 local noseFrom, noseTo = Vector3.new(99, 99, 99), Vector3.new(-99, -99, -99)
 local dimmest, brightest = 1, 0
 run(Motion.SECONDS, function()
@@ -96,10 +97,14 @@ for name, bone in Motion.bones do
 	end
 end
 
--- The mouth opens downward, and the breath comes out in front.
-local chin = Vector3.new(0, 2.4, -6)
-assert(now(near, "Jaw", chin).Y < now(near, "Head", chin).Y - 0.1, "The jaw opens into the head")
-assert(Motion.MOUTH[3] < Motion.bones.Head.at[3], "It breathes out of the back of its head")
+-- The top of its head is toward +Z, so the jaw opens toward -Z. The breath leaves the way the wolf looks, away from the mech.
+local chin = Vector3.new(0, 4.5, 0.4)
+assert(now(near, "Jaw", chin).Z < now(near, "Head", chin).Z - 0.1, "The jaw opens into the head")
+local breath = Motion.air[1]
+assert(breath.name == "Breath" and breath.on == "Jaw" and breath.to == "Top", "It breathes somewhere else")
+assert(breath.at[2] > Motion.bones.Head.at[2] + 2, "It breathes out of the back of its head")
+local weld = effect(near):FindFirstChildWhichIsA("Weld")
+assert(weld.Part0 == near.skin.PrimaryPart, "Its breath and snow don't lean with the model")
 
 -- It rests in its pose again when it stops, and leaves nothing behind.
 local function isStill(wolf): boolean
@@ -145,7 +150,7 @@ local function moving(): (number, number)
 	local wolves, others = 0, 0
 	for _, mech in mechs:GetChildren() do
 		local block = mech:GetChildren()[1]
-		wolves += if block and block:FindFirstChild("IceWolf") then 1 else 0
+		wolves += if block and block:FindFirstChild("Showpiece") then 1 else 0
 		others += if block and block:FindFirstChild("LightningDragon") then 1 else 0
 	end
 	return wolves, others

@@ -1,7 +1,8 @@
-"""A wolf of ice. Its body is cracked into shards around a glowing core, with a mane of spikes on them.
+"""A wolf of ice that breaks out of a ring. Its body is cracked into shards around a glowing core, with a mane of spikes on them.
 
-It is built in the axes of the film Justin approved on 2026-12-22 (docs/references/ice-wolf): x right, y up, z to the nose, in
-studs. The part that uses it moves it to its place. Every shard belongs to one bone, and nothing bends. Our own design."""
+Justin approved the wolf on 2026-12-22 and asked for a shape that looks right on every side of a mech (docs/references/ice-wolf).
+So the ring lies flat, and everything points away from it. The axes: x right, y to the top of its head, z out of the ring, in studs.
+The part that uses it moves it to its place. Every shard belongs to one bone, and nothing bends. Our own design."""
 
 import math
 
@@ -10,16 +11,10 @@ import numpy as np
 from kit.dragon import egg, join, rod, surface, unit
 
 DEEP, MID, PALE, SNOW = (np.array(c) for c in ((0.004, 0.035, 0.16), (0.018, 0.16, 0.52), (0.13, 0.47, 0.88), (0.86, 0.95, 1.0)))
-# The film's wolf was modeled a little small, and grown around this place.
-GROWN, FROM = 1.14, np.array([0, -2.6, 1.6])
-HEAD, HEAD_SIZE, NOD = np.array([0, 4.45, 4.75]), 1.12, 0.20
-FRONT_LEGS = {1: [(1.05, 1.5, 2.7), (1.35, -0.35, 2.3), (1.15, -2.0, 3.9)], -1: [(-1.05, 1.5, 2.7), (-1.45, -0.1, 3.2), (-1.3, -2.0, 5.3)]}
-BACK_LEGS = {1: [(0.8, 1.3, -3.0), (1.25, -0.2, -2.7), (1.1, -0.9, -4.9)], -1: [(-0.8, 1.3, -3.0), (-1.2, 0.1, -3.6), (-1.15, -0.2, -5.9)]}
-REACH = 8.65  # how far from the middle of the foot the ice may go
-
-
-def grown(v):
-    return (np.asarray(v, float) - FROM) * GROWN + FROM
+HEAD, HEAD_SIZE, NOD = np.array([0, 1.7, 5.9]), 1.8, 0.10
+# Hips, elbows and paws. The paws hold on to the rim of the ring.
+LEGS = {1: [(1.3, -0.5, 1.6), (3.3, -0.9, 2.5), (3.7, -2.55, 0.95)], -1: [(-1.3, -0.5, 1.6), (-3.1, -1.5, 2.8), (-2.75, -3.6, 0.95)]}
+REACH = 6.9  # how far from the middle of the ring the ice may go
 
 
 def squashed(q, a, b, ra, rb, by=(1, 1, 1)):
@@ -36,18 +31,14 @@ def all_of(shapes, soft):
 
 def body(q):
     shapes = [
-        squashed(q, (0, 2.2, 2.2), (0, 1.75, -1.0), 1.75, 1.2, (0.86, 1, 1)),
-        squashed(q, (0, 1.75, -1.0), (0, 1.55, -3.2), 1.15, 1.2, (0.86, 1, 1)),
-        squashed(q, (0, 2.6, 2.6), (0, 4.0, 4.1), 1.45, 1.05, (0.9, 1, 1)),
-        rod(q, (0, 1.3, 2.9), (0, 2.6, 3.8), 1.1, 0.8),
+        squashed(q, (0, -0.5, -0.6), (0, -0.2, 2.0), 2.15, 1.75, (0.95, 1, 1)),
+        squashed(q, (0, 0.1, 1.8), (0, 1.3, 4.9), 1.75, 1.35, (0.92, 1, 1)),
+        rod(q, (0, -1.0, 2.0), (0, 0.2, 4.5), 1.25, 1.0),
     ]
-    for hip, knee, foot in FRONT_LEGS.values():
-        x, y, z = foot
-        shapes += [rod(q, hip, knee, 0.95, 0.56), rod(q, knee, foot, 0.56, 0.40), squashed(q, (x, y - 0.1, z), (x, y - 0.2, z + 0.62), 0.5, 0.42, (1, 0.75, 1))]
-    for hip, knee, heel in BACK_LEGS.values():
-        x, y, z = heel
-        shapes += [rod(q, hip, knee, 1.05, 0.55), rod(q, knee, heel, 0.55, 0.30), rod(q, heel, (x, y - 1.3, z - 0.5), 0.30, 0.30)]
-    return all_of(shapes, 0.38)
+    for hip, elbow, paw in LEGS.values():
+        x, y, z = paw
+        shapes += [rod(q, hip, elbow, 1.0, 0.66), rod(q, elbow, paw, 0.66, 0.52), squashed(q, (x, y, z), (x * 1.16, y * 1.16, z - 0.1), 0.66, 0.55, (1, 1, 0.8))]
+    return np.maximum(all_of(shapes, 0.38), -0.4 - q[..., 2])  # nothing is needed far behind the ring
 
 
 def mirrored(q):
@@ -238,34 +229,52 @@ def skin(start, way):
 
 
 def bone_at(p):
-    """Which bone carries this place of the body. The legs stand still."""
-    return "Neck" if p[1] > 2.9 and p[2] > 2.6 else None if p[1] < 0.55 and p[2] > 0 else "Body"
+    """Which bone carries this place of the body. The paws and the elbows stand still."""
+    return "Neck" if p[2] > 2.9 and abs(p[0]) < 1.9 else None if abs(p[0]) > 2.1 or p[2] < 0.4 else "Body"
+
+
+LOW, HIGH = np.array([-5.2, -5.2, 0.0]), np.array([5.4, 3.6, 6.8])
 
 
 def core():
-    """What glows through the cracks: the same body, a little thinner."""
-    points, faces = surface(lambda q: body(q) + 0.17, np.array([-2.6, -3.0, -7.0]), np.array([2.6, 5.6, 6.6]), 0.17, 700)
+    """What glows through the cracks: the same body, a little thinner. It starts at the ring, because nobody sees behind it."""
+    points, faces = surface(lambda q: body(q) + 0.17, LOW, HIGH, 0.17, 700)
     tris = points[faces]
-    return [(bone_at(t.mean(0)), grown(t[None])) for t in tris]
+    return [(bone_at(t.mean(0)), t[None]) for t in tris]
 
 
-def wolf(middles):
-    """All shards of the wolf. `middles` is where the cells of its body are, from the film."""
+def middles(count=34):
+    """Where the shards of the body are: spread evenly inside it."""
+    r = np.random.default_rng(4)
+    inside = r.uniform(LOW, HIGH, (60000, 3))
+    inside = inside[body(inside) < -0.15]
+    picked = [inside[0]]
+    far = np.full(len(inside), 9e9)
+    for _ in range(count - 1):
+        far = np.minimum(far, ((inside - picked[-1]) ** 2).sum(1))
+        picked.append(inside[far.argmax()])
+    for _ in range(6):  # from the edges toward the middle of what is theirs
+        own = ((inside[:, None] - np.array(picked)[None]) ** 2).sum(-1).argmin(1)
+        picked = [inside[own == i].mean(0) for i in range(count)]
+    return picked
+
+
+def wolf():
+    """All shards of the wolf."""
     r = np.random.default_rng(12)
-    r.normal(size=(36, 3))
-    out, seed = [], [100]
+    out, seed, own = [], [100], middles()
 
     def add(bone, made, place=None, is_cut=None):
         tris, colors = made
         fine = (20, 0.16) if place else (30, 0.36)  # the head has the smallest edges
-        out.append(Shard(bone, grown(place(tris) if place else tris), colors, is_cut, *fine))
+        out.append(Shard(bone, place(tris) if place else tris, colors, is_cut, *fine))
 
     def spike(bone, at, way, long, wide, **how):
         add(bone, crystal(at, way, long, wide, seed[0], **how))
         seed[0] += 1
 
-    for own, (tris, colors, is_cut) in zip(middles, cells(body, middles, 0.11, 3000, 0.045, 2.9)):
-        add(bone_at(own), (tris, colors), is_cut=is_cut)
+    for middle, (tris, colors, is_cut) in zip(own, cells(body, own, 0.11, 2800, 0.045, 3.2)):
+        add(bone_at(middle), (tris, colors), is_cut=is_cut)
     skull = [np.array(m) for m in ((0, 0, 1.75), (0, 0.5, -0.1), (0.75, -0.45, -0.2), (-0.75, -0.45, -0.2))]
     for tris, colors, _ in cells(head, skull, 0.05, 1200, 0.02, 2.0):
         add("Head", (tris, colors), on_head)
@@ -273,39 +282,26 @@ def wolf(middles):
         colors[normals(tris)[:, 1] > 0.9] = (0.05, 0.012, 0.06)  # the inside of the mouth
         add("Jaw", (tris, colors), on_head)
 
-    # The mane: rows of spikes around the neck and shoulders, swept back, longest on top.
-    rows = [((0, 4.15, 3.9), 0.75, 1.9, 0.29, 11, "Neck"), ((0, 3.7, 3.4), 0.85, 2.6, 0.36, 13, "Neck"), ((0, 3.0, 2.6), 0.95, 3.0, 0.42, 13, "Body"), ((0, 2.5, 1.6), 1.05, 2.5, 0.36, 10, "Body")]
+    # The mane: rows of spikes all around the neck and shoulders, swept back toward the ring, longest on top.
+    rows = [((0, 1.25, 4.7), 0.6, 2.5, 0.38, 13, "Neck"), ((0, 0.85, 3.7), 0.5, 3.2, 0.46, 15, "Neck"), ((0, 0.2, 2.3), 0.36, 3.6, 0.5, 14, "Body"), ((0, -0.2, 1.4), 0.42, 3.2, 0.46, 13, "Body")]
     for row, (middle, sweep, long, wide, count, bone) in enumerate(rows):
         for i in range(count):
             a = (i + 0.5 * (row % 2) + r.uniform(-0.2, 0.2)) / count * math.tau
             up = math.cos(a)
-            if row > 1 and up < -0.35:
-                continue
-            way = unit(np.array([math.sin(a), up * 0.86, -0.5 * up]))
-            back = np.array([0, 0.42, -0.92] if up > -0.2 else [0, -0.75, 0.1])
+            if row > 1 and up < -0.1 and abs(math.sin(a)) > 0.45:
+                continue  # the legs are here
+            way = unit(np.array([math.sin(a), up, 0]))
             at = skin(middle, way) - way * 0.25
-            spike(bone, at, way * 0.62 + back * sweep, long * (0.72 + 0.38 * max(up, 0) + r.uniform(-0.12, 0.16)), wide * r.uniform(0.85, 1.15), flat=0.6)
-    for i, z in enumerate(np.linspace(0.8, -3.2, 8)):  # the ridge along its back
-        for x in (-0.35, 0.3):
-            spike("Body", skin((x * 0.5, 1.6, z), (x, 1, 0)) - (0, 0.2, 0), (x * 0.9, 0.62, -1), 1.5 - 0.06 * i + r.uniform(-0.2, 0.25), 0.25, flat=0.6)
-    for s in (1, -1):  # shoulders, elbows and thighs
-        elbow, knee = np.array(FRONT_LEGS[s][1]), np.array(BACK_LEGS[s][1])
-        for at, way, long, bone in [
-            ((s * 0.9, 1.9, 2.4), (s, 0.15, -0.1), 1.2, "Body"),
-            ((s * 0.9, 1.2, 2.4), (s, -0.2, -0.3), 1.1, "Body"),
-            ((s * 0.9, 0.6, 2.5), (s, -0.1, -0.6), 1.0, "Body"),
-            (elbow, (s * 0.5, 0, -1), 1.15, None),
-            (elbow + (0, 0.5, 0), (s * 0.8, 0.2, -1), 0.95, None),
-            ((s * 0.7, 1.4, -2.9), (s, 0.1, -0.6), 1.2, "Body"),
-            ((s * 0.7, 0.8, -2.9), (s, -0.2, -0.8), 1.05, "Body"),
-            (knee, (s * 0.4, 0.4, -1), 0.9, "Body"),
-        ]:
+            spike(bone, at, way * 0.62 + np.array([0, 0.08, -1]) * sweep, long * (0.86 + 0.24 * up + r.uniform(-0.12, 0.16)), wide * r.uniform(0.85, 1.15), flat=0.6)
+    for s in (1, -1):  # shoulders, elbows and claws
+        hip, elbow, paw = (np.array(v) for v in LEGS[s])
+        for at, way, long in [(hip * 0.5 + elbow * 0.5, (s * 0.4, 0.8, 0.1), 1.7), (elbow, (s, 0.5, 0.35), 1.9), (elbow, (s, 0, 0.7), 1.3), (elbow * 0.6 + paw * 0.4, (s, 0.2, 0.3), 1.2)]:
             way = unit(np.array(way, float))
-            spike(bone, skin(at, way) - way * 0.2, way + (0, 0.1, -0.55), long, 0.27, flat=0.6)
-    for i in range(15):  # the tail, a comet of spikes
-        t, a = i / 14, i * 2.4
-        side = np.array([math.cos(a), math.sin(a), 0])
-        spike("Tail", (0, 2.0 + t, -4.0 - 2.1 * t) + side * 0.16, (side[0] * 0.42 * (1 - t * 0.5), 0.38 + side[1] * 0.4, -1), 1.9 - 0.5 * t, 0.36 - 0.12 * t, flat=0.7)
+            spike(None, skin(at, way) - way * 0.2, way, long, 0.3, flat=0.6)
+        out_way = unit(paw * (1, 1, 0))
+        side = np.array([-out_way[1], out_way[0], 0])
+        for k in (-1, 0, 1):
+            spike(None, paw + out_way * 0.95 + side * k * 0.42 + (0, 0, 0.12), out_way * 0.62 + side * k * 0.14 + (0, 0, -0.8), 1.35, 0.2, sides=5)
 
     def on_skull(bone, at, way, long, wide, number, **how):
         add(bone, crystal(at, way, long, wide, number, rooted=False, **how), on_head)
@@ -340,92 +336,39 @@ def bead(at, size, lean=0, sides=6):
 
 
 def eyes():
-    return [grown(on_head(bead((s * 0.50, 0.20, 0.93), (0.17, 0.07, 0.22), s * 0.42))) for s in (1, -1)]
+    return [(on_head(bead((s * 0.50, 0.20, 0.93), (0.17, 0.07, 0.22), s * 0.42))) for s in (1, -1)]
 
 
-def upright(at, lean, long, wide, seed):
-    """A spike that stands up straighter until it stays over the foot, REACH from the middle."""
-    x, y, z = lean
-    for _ in range(40):
-        tris, colors = crystal(at, (x, y, z), long, wide, seed)
-        if np.abs(tris[..., [0, 2]]).max() < REACH:
-            break
-        x, z = x - 0.03 * np.sign(at[0]), z - 0.03 * np.sign(at[2])
-    return tris, colors
-
-
-def frost(floor):
-    """The ice on the part: a ledge under the wolf, spikes that always stand, and frost on the ring."""
-    out = []
-
-    def add(tris, colors):
-        out.append(Shard(None, tris, colors))
-
-    for middle, size, seed, triangles, top in [((0, -3.5, 4.6), (2.9, 2.0, 2.2), 3, 200, -2.62), ((2.4, -4.4, 3.2), (1.7, 1.5, 1.7), 8, 80, None), ((-2.8, -4.3, 3.0), (1.8, 1.6, 1.7), 9, 80, None)]:
-        r = np.random.default_rng(seed)
-        ways = r.normal(size=(11, 3)) * [1, 0.5, 1]
-        ways, far = unit(ways), r.uniform(0.72, 0.98, 11)
-        middle, size = np.array(middle), np.array(size)
-
-        def ledge(q, ways=ways, far=far, middle=middle, size=size, top=top):
-            d = (((q - middle) / size) @ ways.T - far).max(-1) * size.min()
-            d = np.maximum(d, floor - q[..., 1])
-            return d if top is None else np.maximum(d, q[..., 1] - top + 0.05 * np.sin(q[..., 0] * 3))
-
-        points, faces = surface(ledge, middle - size * 1.25, middle + size * 1.25, 0.12, triangles)
-        tris = points[faces]
-        n = normals(tris)
-        high = np.clip((tris[..., 1] - floor) / (size[1] * 1.6), 0, 1)
-        c = mix(MID * 0.8, PALE, 0.2 + 0.4 * high * (0.5 + 0.5 * np.sin(n @ (5, 2, 7) + seed))[:, None])
-        add(tris, mix(c, np.array([0.40, 0.62, 0.80]), np.repeat(np.clip(n[:, 1] * 1.3 - 0.3, 0, 1)[:, None] * 0.85, 3, 1)))
-    stands = []
-    # They lean back and out like a wave, the way the wind blows.
-    for x, z, lean, long, wide, count, spread, seed in [
-        (-4.2, -2.6, (-0.24, 1, -0.30), 12.4, 1.15, 9, 0.22, 1),
-        (4.6, -2.4, (0.36, 1, -0.34), 9.4, 0.95, 8, 0.24, 2),
-        (-5.6, 0.9, (-0.40, 1, 0.02), 6.6, 0.72, 6, 0.26, 3),
-        (5.6, 1.2, (0.45, 1, 0.10), 5.0, 0.62, 5, 0.28, 4),
-        (0.6, -4.6, (0.08, 1, -0.50), 6.2, 0.8, 6, 0.28, 5),
-    ]:
-        r = np.random.default_rng(seed)
-        stands.append((x, z, *lean, long, wide))
+def burst(ring, floor):
+    """The ice around the ring. Spikes break out all around it, away from the mech, in five bunches of different heights."""
+    r, stands, out = np.random.default_rng(31), [], []
+    # Where a bunch is, counted from the top of the head, how long and wide its biggest spike is, and how many it has.
+    for a, long, wide, count in [(0.12, 9.6, 1.0, 9), (1.25, 7.0, 0.82, 7), (2.75, 5.2, 0.7, 6), (3.75, 6.0, 0.72, 6), (5.05, 8.0, 0.9, 8)]:
+        stands.append((a, ring + 0.9, 0.34, long, wide))
         for k in range(count):
-            a = k / count * math.tau + r.uniform(-0.4, 0.4)
-            c, s, away = math.cos(a), math.sin(a), wide * r.uniform(1.0, 1.7)
-            out_by = spread * r.uniform(0.5, 1.3)
-            stands.append((x + c * away, z + s * away, lean[0] + c * out_by, lean[1], lean[2] + s * out_by, long * r.uniform(0.34, 0.80), wide * r.uniform(0.45, 0.78)))
-    for i, (x, z, a, b, c, long, wide) in enumerate(stands):
-        add(*upright((x, floor, z), (a, b, c), long, wide, 300 + i))
-    r = np.random.default_rng(12)
-    for i in range(30):  # on the rim of the ring, thick on one side
-        a = r.normal(2.25, 0.34) if i < 21 else r.normal(0.25, 0.22)
-        way = np.array([math.cos(a), math.sin(a), 0])
-        side = 1 if i % 2 else -1
-        lean = way * 0.8 + (-0.4 + r.uniform(-0.2, 0.2), 0.35, side * 0.3 - 0.45 + r.uniform(-0.25, 0.25))
-        add(*crystal((0, 1.2, side * 0.45) + way * 5.05, lean, r.uniform(0.6, 1.2) * (2.6 if i % 5 == 0 else 1.5), r.uniform(0.26, 0.42), 400 + i, sides=5))
-    return out
-
-
-def crown(floor):
-    """A ring of spikes around the foot."""
-    r, out = np.random.default_rng(31), []
-    for i in range(30):
-        a = i / 30 * math.tau + r.uniform(-0.06, 0.06)
-        c, s, far = math.cos(a), math.sin(a), 5.5 + 0.7 * (i % 2)
-        long = (2.8 + 3.0 * r.uniform()) * (0.8 if c > 0.5 else 1.15)
-        out.append(Shard(None, *upright((s * far, floor, c * far), (s * 0.45, 1, c * 0.45 - 0.1), long, 0.36 + 0.16 * r.uniform(), 500 + i)))
+            stands.append((a + r.uniform(-0.42, 0.42), ring + r.uniform(0.7, 1.5), r.uniform(0.3, 1.0), long * r.uniform(0.3, 0.72), wide * r.uniform(0.42, 0.75)))
+    for i in range(34):
+        stands.append((i / 34 * math.tau + r.uniform(-0.07, 0.07), ring + 0.5 + 0.7 * (i % 2), r.uniform(0.55, 1.3), r.uniform(1.6, 3.4), r.uniform(0.28, 0.48)))
+    for i, (a, far, lean, long, wide) in enumerate(stands):
+        way = np.array([math.sin(a), math.cos(a), 0])
+        for _ in range(60):  # straighter and shorter until it stays inside the block
+            tris, colors = crystal((*(way * far)[:2], floor), way * lean + (0, 0, 1), long, wide, 300 + i)
+            if np.abs(tris[..., :2]).max() < REACH:
+                break
+            lean, long = lean - 0.03, long * 0.985
+        out.append(Shard(None, tris, colors))
     return out
 
 
 def blizzard(middle, radius):
-    """The way through: a disk that goes from night to a white rim, and arms of snow that turn over both sides of it."""
+    """The way through: a disk that goes from night to a white rim, and arms of snow that turn over it."""
     still, turning = [], []
     ring = [np.array([math.cos(math.tau * i / 28), math.sin(math.tau * i / 28), 0]) * radius for i in range(29)]
     night, blue, snow = np.array([0.004, 0.03, 0.16]), np.array([0.03, 0.2, 0.6]), np.array([0.62, 0.9, 1.0])
     # How far out each shade of the disk is.
     tones = [(0, night), (0.45, mix(night, blue, 0.5)), (0.8, blue), (0.93, mix(blue, snow, 0.45)), (1, snow)]
     disk, shade = [], []
-    for side in (1, -1):
+    for side in (1,):
         for a, b in zip(ring, ring[1:]):
             z = np.array([0, 0, 0.05 * side])
             for (low, inner), (high, outer) in zip(tones, tones[1:]):
@@ -437,7 +380,7 @@ def blizzard(middle, radius):
     still.append(Shard(None, np.array(disk) + middle, np.array(shade)))
     r = np.random.default_rng(6)
     arms, tones = [], []
-    for side in (1, -1):
+    for side in (1,):
         for _ in range(26):
             start, outer, long, wide = r.uniform(0, math.tau), radius * r.uniform(0.5, 1) ** 0.6 * 0.99, r.uniform(0.9, 2.0), r.uniform(0.10, 0.30)
             z, tone, last = side * r.uniform(0.08, 0.16), r.uniform(0.6, 1), None
@@ -459,10 +402,10 @@ def blizzard(middle, radius):
 
 
 def adrift():
-    """Small pieces of ice that float around the part."""
+    """Small pieces of ice that float around the wolf."""
     r, out = np.random.default_rng(9), []
     for i in range(16):
-        a, far = i * 2.4, r.uniform(5.6, 7.8)
-        at = (far * math.sin(a), r.uniform(-2.5, 6.5), far * math.cos(a))
+        a, far = i * 2.4, r.uniform(4.6, 6.2)
+        at = (far * math.sin(a), far * math.cos(a), r.uniform(1.5, 8.5))
         out.append(Shard("Drift", *crystal(at, r.normal(size=3), r.uniform(0.35, 0.8), r.uniform(0.12, 0.22), 700 + i, sides=5, rooted=False)))
     return out

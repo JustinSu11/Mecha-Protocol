@@ -57,12 +57,12 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 - **Status:** open
 - **Asked:** 2026-12-22 11:10 UTC, by Claude
 
-Justin approved [a film](references/ice-wolf/README.md) of an ice wolf on a Forbidden blink. [The sheet](models/ice-wolf.md) shows the model for the game next to the film. It works like D218, and moves only a little, as Justin asked.
+Justin approved [a film](references/ice-wolf/README.md) of an ice wolf on a Forbidden blink. Then Justin asked for a shape that looks right on every side of a mech, so the wolf now breaks out of a flat ring. [The sheet](models/ice-wolf.md) shows the model for the game on four sides. It works like D218, and moves only a little, as Justin asked. Justin has not judged the new shape yet.
 
-1. **Now:** judge the sheet against the film with the seven questions. It has no wireframe view, because Claude's computer can't draw it.
+1. **Now:** judge the sheet with the seven questions, with the film for the ice and the wolf. It has no wireframe view, because Claude's computer can't draw it.
 2. **Leave the upload to Claude.** Please don't sync the branch before it is merged.
 
-**How we know it works:** the wolf breathes, looks around and sways its tail in Studio, the blizzard turns in the ring, and 32 mechs that each carry one hold 60 frames per second.
+**How we know it works:** the wolf breathes and looks around in Studio, the blizzard turns in the ring, and 32 mechs that each carry one hold 60 frames per second.
 
 ### D218. Dragonstorm, the first showpiece: judge the look
 
@@ -72,7 +72,7 @@ Justin approved [a film](references/ice-wolf/README.md) of an ice wolf on a Forb
 
 Justin approved [a film](references/lightning-dragon/README.md) of a lightning dragon on a Forbidden EMP. [The sheet](models/lightning-dragon.md) shows the model for the game. It is the first part with bones, which Justin allowed for showpieces, and the first with colors in its points. It has no textures.
 
-1. **Now:** judge the sheet against the film with the seven questions. It has no wireframe view, because Claude's computer can't draw it.
+1. **Now:** judge the sheet with the seven questions, with the film for the ice and the wolf. It has no wireframe view, because Claude's computer can't draw it.
 2. **Leave the upload to Claude,** who does it from Justin's PC. `models/kit/studio.luau` now writes bones and colors into a model. Please don't sync the branch before it is merged.
 
 **How we know it works:** the dragon breathes, turns its head and sways its tail in Studio, static jumps between boulders, and 32 mechs that each carry one hold 60 frames per second.

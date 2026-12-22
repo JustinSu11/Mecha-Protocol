@@ -1,9 +1,9 @@
 --!strict
 -- How the ice wolf on the second Forbidden blink moves, and the colors of its effect. Justin approved the look on 2026-12-22 and
--- asked for "minimal movement", so it only breathes, looks around and sways its tail (docs/references/ice-wolf).
--- `src/client/IceWolf.luau` plays this, and models/parts/ForbiddenBlink2.py builds the model. Everything is in studs from the
--- middle of the part, in seconds and in radians. The front of the part is -Z.
-local EffectColor = require("./EffectColor")
+-- asked for "minimal movement", so it only breathes and looks around (docs/references/ice-wolf).
+-- `src/client/ShowpiecePlayer.luau` plays this, and models/parts/ForbiddenBlink2.py builds the model. Everything is in studs from the
+-- middle of the part, in seconds and in radians. It comes out of the part along +Y, and the top of its head is toward +Z.
+local ShowpieceKit = require("./ShowpieceKit")
 
 local IceWolf = {}
 
@@ -20,43 +20,23 @@ IceWolf.COLORS = {
 	gate = { 143, 208, 255 },
 }
 
-local painted: { [number]: { [string]: { number } } } = {}
-
 -- The colors of the effect on a part whose owner picked this palette number for its effects, or the usual ones.
-function IceWolf.colors(paint: unknown): { [string]: { number } }
-	local picked = EffectColor.of(paint)
-	if not picked or type(paint) ~= "number" then
-		return IceWolf.COLORS
-	end
-	local made = painted[paint]
-	if not made then
-		made = {}
-		for name, color in IceWolf.COLORS :: { [string]: { number } } do
-			made[name] = EffectColor.tint(color, picked)
-		end
-		painted[paint] = made
-	end
-	return made
-end
+IceWolf.colors = ShowpieceKit.colors(IceWolf.COLORS)
 
 -- Everything starts over after this long, with three breaths in it.
 IceWolf.SECONDS = 8
 IceWolf.BREATHS = 3
 
-export type Bone = { at: { number }, on: string? }
--- Where each bone is, and which one carries it. The same places are in models/parts/ForbiddenBlink2.json.
+-- Where each bone is, and which one carries it. The same places are in models/parts/ForbiddenBlink2.py.
 IceWolf.bones = {
-	Body = { at = { 0, 0.29, 0 } },
-	Tail = { at = { 0, 0.45, 2.88 }, on = "Body" },
-	Neck = { at = { 0, 2.04, -2.47 }, on = "Body" },
-	Head = { at = { 0, 3.36, -4.15 }, on = "Neck" },
-	Jaw = { at = { 0, 2.89, -4.16 }, on = "Head" },
-	-- The blizzard in the ring, and the small ice that floats around the part.
-	Gate = { at = { 0, -0.03, 0 } },
+	Body = { at = { 0, -4.6, 0 } },
+	Neck = { at = { 0, -2.4, 0 }, on = "Body" },
+	Head = { at = { 0, 1, 1.6 }, on = "Neck" },
+	Jaw = { at = { 0, 1.1, 0.8 }, on = "Head" },
+	-- The blizzard in the ring, and the small ice that floats around the wolf.
+	Gate = { at = { 0, -4.6, 0 } },
 	Drift = { at = { 0, -0.03, 0 } },
-} :: { [string]: Bone }
--- Between its teeth, where its breath comes out.
-IceWolf.MOUTH = { 0, 2.6, -6.3 }
+} :: { [string]: ShowpieceKit.Bone }
 
 local function wave(now: number, turns: number, ahead: number): number
 	return math.sin(now / IceWolf.SECONDS * turns * 2 * math.pi + ahead)
@@ -77,25 +57,79 @@ function IceWolf.glow(now: number): number
 	return 0.86 + 0.14 * IceWolf.breath(now)
 end
 
--- How far a bone lifts, and how far it turns around x, y and z, seen from the bone that carries it.
-function IceWolf.move(name: string, now: number): (number, number, number, number)
+-- How far a bone moves along x, y and z, and how far it turns around them, seen from the bone that carries it.
+function IceWolf.move(name: string, now: number): (number, number, number, number, number, number)
 	local breath, look = IceWolf.breath(now), 0.3 * wave(now, 1, -0.5)
 	if name == "Body" then
-		return 0.05 * breath, -0.012 * breath, 0, 0
-	elseif name == "Tail" then
-		return 0, -0.1 * wave(now, 2, 0), 0.28 * wave(now, 2, 1), 0
+		return 0, 0.07 * breath, 0, -0.012 * breath, 0, 0
 	elseif name == "Neck" then
-		return 0, -0.025 * breath, 0.4 * look, 0
+		return 0, 0, 0, -0.025 * breath, 0, 0.4 * look
 	elseif name == "Head" then
-		return 0, -0.04 * wave(now, 2, 0), 0.75 * look, -0.1 * wave(now, 2, 1)
+		return 0, 0, 0, -0.04 * wave(now, 2, 0), 0.1 * wave(now, 2, 1), 0.75 * look
 	elseif name == "Jaw" then
-		return 0, -0.16 - 0.04 * breath, 0, 0
+		return 0, 0, 0, -0.16 - 0.04 * breath, 0, 0
 	elseif name == "Gate" then
-		return 0, 0, 0, now / IceWolf.SECONDS * 2 * math.pi
+		return 0, 0, 0, 0, now / IceWolf.SECONDS * 2 * math.pi, 0
 	elseif name == "Drift" then
-		return 0.12 * wave(now, 1, 0), 0, now / IceWolf.SECONDS * 2 * math.pi, 0
+		return 0, 0.12 * wave(now, 1, 0), 0, 0, now / IceWolf.SECONDS * 2 * math.pi, 0
 	end
-	return 0, 0, 0, 0
+	return 0, 0, 0, 0, 0, 0
 end
+
+IceWolf.air = {
+	-- Its breath, from between its teeth. A light one still breathes.
+	{
+		name = "Breath",
+		picture = "Puff",
+		color = "air",
+		clear = 0.55,
+		at = { 0, 4.6, 0.6 },
+		on = "Jaw",
+		rate = 16,
+		lasts = { 0.6, 0.9 },
+		size = { 0.35, 1.5 },
+		speed = { 2.4, 3 },
+		spread = 12,
+		to = "Top",
+		drag = 1.5,
+		isOut = IceWolf.isOut,
+		light = true,
+	},
+	-- Cold air that sinks over the edge of the ring.
+	{
+		name = "Cold",
+		picture = "Puff",
+		color = "air",
+		clear = 0.75,
+		at = { 0, -4.8, 0 },
+		rate = 7,
+		lasts = { 2.2, 3 },
+		size = { 1.6, 4 },
+		speed = { 1, 1.6 },
+		spread = 180,
+		pull = { 0, -0.7, 0 },
+	},
+	-- Snow that blows out of the ring.
+	{
+		name = "Snow",
+		picture = "Dot",
+		color = "snow",
+		clear = 0.1,
+		at = { 0, -4, 0 },
+		rate = 24,
+		lasts = { 2, 3 },
+		size = { 0.22, 0.22 },
+		speed = { 1.5, 2.6 },
+		spread = 50,
+		to = "Top",
+		pull = { 0, -0.6, 0 },
+	},
+} :: { ShowpieceKit.Air }
+
+IceWolf.lamps = {
+	-- In its chest, and too short to turn the blizzard pink.
+	{ at = { 0, -2, 0 }, color = "core", reach = 5, bright = 0.7, beats = true },
+	{ at = { 0, -3.6, 0 }, color = "gate", reach = 12, bright = 1.6 },
+} :: { ShowpieceKit.Lamp }
 
 return IceWolf

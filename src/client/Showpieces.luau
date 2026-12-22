@@ -6,8 +6,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Detail = require(Shared:WaitForChild("Detail"))
-local IceWolf = require(Shared:WaitForChild("IceWolf"))
 local LightningDragon = require(Shared:WaitForChild("LightningDragon"))
+local ShowpieceScenes = require(Shared:WaitForChild("ShowpieceScenes"))
 local WorkingParts = require(script.Parent:WaitForChild("WorkingParts"))
 
 local Showpieces = {}
@@ -17,9 +17,12 @@ Showpieces.CHECK_EVERY = 0.25
 -- Seconds between two frames of one that is light.
 Showpieces.LIGHT_EVERY = 1 / 20
 
-export type Near = { block: BasePart, mech: Model, skin: Instance, distance: number, isLight: boolean }
+export type Near = { block: BasePart, mech: Model, skin: Model, distance: number, isLight: boolean }
 
-local IDS = { [LightningDragon.ID] = true, [IceWolf.ID] = true }
+local IDS = { [LightningDragon.ID] = true }
+for id in ShowpieceScenes do
+	IDS[id] = true
+end
 -- The most that move at once, on a computer and on a phone or further away.
 local MOST, MOST_LIGHT = 3, 1
 
@@ -37,7 +40,7 @@ local function look(mechs: Instance): { [BasePart]: Near }
 		for _, block in WorkingParts.of(mech) do
 			-- Until its own model is in the place, the part borrows the one of the first design, which has no bones.
 			local skin = if IDS[block.Name] then block:FindFirstChild("Skin") else nil
-			if not skin or not skin:FindFirstChildWhichIsA("Bone", true) then
+			if not skin or not skin:IsA("Model") or not skin:FindFirstChildWhichIsA("Bone", true) then
 				continue
 			end
 			local distance = (block.Position - camera.CFrame.Position).Magnitude

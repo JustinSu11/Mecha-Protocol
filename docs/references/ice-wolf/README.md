@@ -1,6 +1,8 @@
 # The ice wolf
 
-Justin asked on 2026-12-22 for more Forbidden parts as strong as the lightning dragon, each with a theme of its own, such as "a bunch of ice spikes". The first film showed an ice wolf in the ring of a blink. They called it "actually so cool". The film also had the wolf shatter and roar. Later that day Justin said about the newer films that the designs are "gold" but the animations are "cutscene quality", and asked for "minimal movement/animation" like the dragon's breathing. Claude read that as the rule for every showpiece, so the wolf now only breathes, looks around and sways its tail.
+Justin asked on 2026-12-22 for more Forbidden parts as strong as the lightning dragon, each with a theme of its own, such as "a bunch of ice spikes". The first film showed an ice wolf in the ring of a blink. They called it "actually so cool". The film also had the wolf shatter and roar. Later that day Justin said about the newer films that the designs are "gold" but the animations are "cutscene quality", and asked for "minimal movement/animation" like the dragon's breathing. Claude read that as the rule for every showpiece, so the wolf now only breathes and looks around.
+
+The film shows the wolf standing on a foot. Then Justin asked for parts that "could be placed at any location and it would make sense", with no "hat pieces", and named this wolf as one to change. So it now breaks out of a ring that lies flat: see [the model](../../models/ice-wolf.md).
 
 ![A frame of the calm film](film.jpg)
 

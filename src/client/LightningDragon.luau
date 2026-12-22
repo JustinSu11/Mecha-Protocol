@@ -25,20 +25,18 @@ local SPARK_WIDE, HALO_WIDE = 0.1, 1.1
 local GLOWS, GLOW_LONG, GLOW_WIDE = 6, 0.045, 3
 -- The streams of dust: how wide they are at the boulder, and how far from the middle of the core they end.
 local STREAM_WIDE, STREAM_ENDS = 0.4, 1.25
--- The pulse after a charge: how long it takes and how wide it gets.
-local WAVE_LASTS, WAVE_WIDE = 0.6, 20
+-- The pulse after a charge: how long it takes, how far from the core it starts and ends, and how wide its line is.
+local WAVE_LASTS, WAVE_FROM, WAVE_TO, WAVE_WIDE = 0.6, 1.4, 11, 0.7
 -- How much darker the glowing cracks get when they flicker, and how close they come to the color of a spark after a charge.
 local FLICKER, CRACKS_BURST = 0.2, 0.75
 -- A curve with its two handles this far out, for each stud of its radius, is half a circle.
 local HALF_CIRCLE = 4 / 3
 -- A soft dot that every Roblox client has. Stretched over a beam, it takes away the hard edges.
 local SOFT = "rbxasset://textures/particles/sparkles_main.dds"
--- A thin ring that every client has too.
-local EDGE = "rbxasset://textures/particles/explosion01_shockwave_main.dds"
 
 type Colors = { [string]: { number } }
 -- Two ends of a circle of light that turns to the camera, and how far they are from its middle.
-type Lens = { left: Attachment, right: Attachment, radius: number }
+type Lens = { left: Attachment, right: Attachment, radius: number, halves: { Beam } }
 type Spark = { corners: { Attachment }, beams: { Beam }, gap: Motion.Gap?, ends: number, starts: number, jumps: number }
 type Shown = {
 	mech: Model,
@@ -53,7 +51,9 @@ type Shown = {
 	lenses: { Lens },
 	core: PointLight?,
 	flash: PointLight?,
-	wave: ParticleEmitter,
+	wave: Lens,
+	-- When the last pulse started.
+	pulsed: number,
 	colors: Colors,
 	wasBurst: boolean,
 	drawn: number,
@@ -124,6 +124,7 @@ end
 local function ring(holder: Part, look: Motion.Ring, colors: Colors): Lens
 	local left, right = Instance.new("Attachment"), Instance.new("Attachment")
 	left.Parent, right.Parent = holder, holder
+	local halves = {}
 	for half = 1, 2 do
 		local from, to = if half == 1 then left else right, if half == 1 then right else left
 		local made = beam(from, to, colors[look.color], look.wide, look.clear)
@@ -138,8 +139,9 @@ local function ring(holder: Part, look: Motion.Ring, colors: Colors): Lens
 		end
 		made.Enabled = true
 		made.Parent = holder
+		table.insert(halves, made)
 	end
-	return { left = left, right = right, radius = look.radius }
+	return { left = left, right = right, radius = look.radius, halves = halves }
 end
 
 -- The black hole: a leaning disk of gas, and the light that the hole bends around itself. Returns what has to face the camera.
@@ -194,22 +196,34 @@ local function stream(holder: Part, rock: string, colors: Colors)
 end
 
 -- The pulse of the EMP: a ring that races outward along the disk.
-local function wave(holder: Part, colors: Colors): ParticleEmitter
-	local at = Instance.new("Attachment")
-	at.CFrame = CFrame.Angles(Motion.LEAN[1], 0, Motion.LEAN[2])
-	at.Parent = holder
-	local made = Instance.new("ParticleEmitter")
-	made.Name = "Wave"
-	made.Texture = EDGE
-	made.Color = ColorSequence.new(rgb(colors.hot), rgb(colors.halo))
-	made.Lifetime, made.Speed, made.Enabled = NumberRange.new(WAVE_LASTS), NumberRange.new(0.01), false
-	made.Size = NumberSequence.new(2, WAVE_WIDE)
-	made.Transparency = NumberSequence.new(0, 1)
-	made.LightEmission, made.LightInfluence, made.Brightness = 1, 0, 3
-	made.Orientation = Enum.ParticleOrientation.VelocityPerpendicular
-	made.LockedToPart = true
-	made.Parent = at
+local function wave(holder: Part, colors: Colors): Lens
+	local made = ring(holder, {
+		color = "hot",
+		radius = WAVE_FROM,
+		wide = WAVE_WIDE,
+		streaks = 0,
+		turns = 0,
+		bright = 2,
+		clear = 0,
+		extra = false,
+	}, colors)
+	for _, half in made.halves do
+		half.Name, half.Enabled = "Wave", false
+	end
 	return made
+end
+
+-- Moves the pulse to where it is `share` of its way out.
+local function race(pulse: Lens, share: number)
+	local lean = CFrame.Angles(Motion.LEAN[1], 0, Motion.LEAN[2])
+	-- Fast at first, then slower.
+	pulse.radius = WAVE_FROM + (WAVE_TO - WAVE_FROM) * (1 - (1 - share) ^ 2)
+	place(pulse, lean.RightVector, lean.LookVector)
+	for _, half in pulse.halves do
+		half.Enabled = share < 1
+		half.CurveSize0, half.CurveSize1 = pulse.radius * HALF_CIRCLE, pulse.radius * HALF_CIRCLE
+		half.Transparency = NumberSequence.new(share)
+	end
 end
 
 local function spark(holder: Part, colors: Colors): Spark
@@ -280,7 +294,7 @@ local function colorsOf(block: BasePart): Colors
 	return Motion.colors(block:GetAttribute(EffectColor.ATTRIBUTE))
 end
 
-local function add(block: BasePart, mech: Model, skin: Instance, isLight: boolean)
+local function add(block: BasePart, mech: Model, skin: Model, isLight: boolean)
 	local colors = colorsOf(block)
 	local holder = Instance.new("Part")
 	holder.Name = "LightningDragon"
@@ -290,9 +304,11 @@ local function add(block: BasePart, mech: Model, skin: Instance, isLight: boolea
 	holder.Massless = true
 	holder.CanCollide, holder.CanTouch, holder.CanQuery, holder.CastShadow = false, false, false, false
 	local core = CFrame.new(vector(Motion.CORE))
-	holder.CFrame = block.CFrame * core
+	-- The model bounces and leans with the mech's body, and the block that gets hit doesn't. At rest, both are in the same place.
+	local follows = skin.PrimaryPart or block
+	holder.CFrame = follows.CFrame * core
 	local weld = Instance.new("Weld")
-	weld.Part0, weld.Part1, weld.C0 = block, holder, core
+	weld.Part0, weld.Part1, weld.C0 = follows, holder, core
 	weld.Parent = holder
 	local sparks: { Spark } = {}
 	for _ = 1, if isLight then FEW else BURST do
@@ -343,6 +359,7 @@ local function add(block: BasePart, mech: Model, skin: Instance, isLight: boolea
 		core = coreLight,
 		flash = flash,
 		wave = wave(holder, colors),
+		pulsed = -math.huge,
 		colors = colors,
 		wasBurst = false,
 		drawn = 0,
@@ -475,7 +492,10 @@ local function crackle(dragon: Shown, now: number, clock: number)
 		item.Color = lit
 	end
 	if burst > 0 and not dragon.wasBurst then
-		dragon.wave:Emit(1)
+		dragon.pulsed = clock
+	end
+	if clock - dragon.pulsed < WAVE_LASTS * 2 then
+		race(dragon.wave, math.min((clock - dragon.pulsed) / WAVE_LASTS, 1))
 	end
 	dragon.wasBurst = burst > 0
 	if dragon.flash then

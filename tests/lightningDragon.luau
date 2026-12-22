@@ -155,8 +155,8 @@ calm.ReducedMotionEnabled = false
 -- The part has no picture of its own: Justin chose that on 2026-12-22, so everything comes with Roblox.
 local farOut, turns = 0, math.huge
 for _, look in Motion.DISK do
-	assert(look.radius > farOut and look.turns < turns, "The disk isn't faster toward the middle")
-	farOut, turns = look.radius, look.turns
+	assert(look.radius > farOut and math.abs(look.turns) < turns, "The disk isn't faster toward the middle")
+	farOut, turns = look.radius, math.abs(look.turns)
 end
 local function rings(of): { any }
 	local found = {}
@@ -186,18 +186,32 @@ for _, item in rings(near) do
 	end
 end
 assert(facing >= 2, "The hole bends no light")
-local function waves(): number
+-- After each charge a ring races outward, and it fades on its way.
+local went, clear, pulses, reach = 0, 1, 0, 0
+run(0.5)
+run(Motion.SECONDS, function()
 	for _, item in effect(near):GetDescendants() do
-		if item.Name == "Wave" then
-			return item.emitted or 0
+		if item.Name == "Wave" and item.Enabled then
+			local far = item.Attachment0.CFrame.Position.Magnitude
+			if far < went or went == 0 then
+				-- One may already be on its way when the loop starts.
+				pulses += if far < 4 then 1 else 0
+			else
+				assert(item.Transparency[1] >= clear, "The ring doesn't fade")
+			end
+			went, clear, reach = far, item.Transparency[1], math.max(reach, far)
+			return
 		end
 	end
-	return -1
-end
-run(0.5)
-local before = waves()
-run(Motion.SECONDS)
-assert(waves() - before == 2, `{waves() - before} rings in a loop with two charges`)
+	went = 0
+end)
+assert(pulses == 2, `{pulses} rings in a loop with two charges`)
+assert(reach > 7, "The ring doesn't get past the boulders")
+
+-- On a slope or in a turn, the model leans and bounces with the mech's body while the block that gets hit stays. In Studio the
+-- black hole was up to 19 studs away from its dragon then.
+local hold = effect(near):FindFirstChildWhichIsA("Weld")
+assert(hold and hold.Part0 == near.skin.PrimaryPart, "The black hole doesn't move with the dragon")
 
 -- The color that the owner picks for the effects changes all of it, and taking it off brings the usual colors back.
 local green = 0

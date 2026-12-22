@@ -1,5 +1,5 @@
 -- Plays the real client code of the showpieces ("Showpieces" in docs/DESIGN.md) with stand-ins for the game's services. The
--- tests of the lightning dragon and the ice wolf use it.
+-- tests of the lightning dragon and of the calm showpieces use it.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
@@ -88,7 +88,7 @@ function ShowpieceStage.new()
 			end,
 		},
 	} :: { [string]: any }
-	for _, name in { "Detail", "EffectColor", "IceWolf", "LightningDragon" } do
+	for _, name in { "Detail", "EffectColor", "LightningDragon", "ShowpieceKit", "ShowpieceScenes" } do
 		modules[name] = require(`../src/shared/{name}`)
 	end
 	local folder = {}
@@ -184,7 +184,8 @@ function ShowpieceStage.new()
 	function stage.add(id: string, x: number, bones: { string })
 		local mech, block, skin = thing("Model"), thing("Part"), thing("Model")
 		block.Name, block.Position, block.CFrame = id, Vector3.new(x, 0, 0), CFrame.new(x, 0, 0)
-		skin.Name = "Skin"
+		skin.Name, skin.PrimaryPart = "Skin", thing("Part")
+		skin.PrimaryPart.Name, skin.PrimaryPart.CFrame, skin.PrimaryPart.Parent = "Root", block.CFrame, skin
 		for _, name in bones do
 			local bone = thing("Bone")
 			bone.Name, bone.Transform, bone.Parent = name, CFrame.new(), skin
