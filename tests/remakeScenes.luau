@@ -3,10 +3,6 @@
 local fs = require("@lune/fs")
 local roblox = require("@lune/roblox")
 local Parts = require("../src/shared/Parts")
-local RemakeDefense = require("../src/shared/RemakeDefense")
-local RemakeGuns = require("../src/shared/RemakeGuns")
-local RemakeScenes = require("../src/shared/RemakeScenes")
-local RemakeSpecials = require("../src/shared/RemakeSpecials")
 local ShowpieceScenes = require("../src/shared/ShowpieceScenes")
 local ShowpieceStage = require("../.lune/showpieceStage")
 
@@ -15,8 +11,12 @@ local CFrame, Color3, Vector3 = roblox.CFrame, roblox.Color3, roblox.Vector3
 -- The scenes of all four groups. Which looks were approved is in part-remakes-from-scratch/review, so this test only holds the rules
 -- that every one of them follows.
 local remakes = {}
-for _, list in { RemakeScenes, RemakeGuns, RemakeSpecials, RemakeDefense } do
-	for _, scene in list do
+for _, file in fs.readDir("src/shared") do
+	-- Every group and type has a file of its own.
+	if not file:match("^Remake%a+%.luau$") then
+		continue
+	end
+	for _, scene in require(`../src/shared/{file:gsub("%.luau$", "")}`) do
 		assert(not remakes[scene.ID], `{scene.ID} has two effects`)
 		remakes[scene.ID] = scene
 	end
