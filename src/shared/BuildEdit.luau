@@ -3,6 +3,7 @@
 local BuildRules = require("./BuildRules")
 local MechLayout = require("./MechLayout")
 local Parts = require("./Parts")
+local Textures = require("./Textures")
 
 local BuildEdit = {}
 
@@ -108,8 +109,11 @@ function BuildEdit.coatAll(build: BuildRules.Build, coat: { number }): BuildRule
 	return changed
 end
 
--- Gives one part a finish. 0 takes it off.
+-- Gives one part a finish. 0 takes it off. A texture only goes on body blocks, so other parts stay as they are.
 function BuildEdit.finish(build: BuildRules.Build, index: number, finish: number): BuildRules.Build
+	if Textures.get(finish) and not Parts.block[build[index].id] then
+		return build
+	end
 	local changed = table.clone(build)
 	local part = table.clone(build[index])
 	part.finish = finish

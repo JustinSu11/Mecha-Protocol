@@ -19,10 +19,15 @@ OldPlates.PART = {
 	snaps = {},
 } :: Parts.Part
 
--- The big block that takes the place of a plate, in the look of the same grade. Nothing for any other part.
-function OldPlates.frame(id: string): string?
+-- The look a plate has as a big block: the one of its grade. See Textures. Nothing for any other part.
+function OldPlates.look(id: string): string?
 	local grade = string.match(id, "^(%a+)Plate$")
 	return if grade and table.find(Grades.names, grade) then `{grade}Frame` else nil
+end
+
+-- The big block that takes the place of a plate. Nothing for any other part.
+function OldPlates.frame(id: string): string?
+	return if OldPlates.look(id) then "JunkFrame" else nil
 end
 
 return OldPlates

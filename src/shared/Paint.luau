@@ -1,5 +1,7 @@
 --!strict
 -- The palette, and the colors on one part. ColorLocks says who may use which color.
+local Textures = require("./Textures")
+
 local Paint = {}
 
 -- A palette number for the Primary, Secondary and Accent pieces, in that order. 0 leaves a piece as it came.
@@ -11,7 +13,8 @@ export type Color = { name: string, rgb: { number }, level: number?, achievement
 -- numbered copies and sells out. See LimitedStock.
 export type Pack = { id: string, name: string, season: number?, limited: boolean?, colors: { Color } }
 
--- A part has one finish for all its pieces. Saves store positions in this list, so only ever add to the end.
+-- A part has one finish for all its pieces. Saves store positions in this list, so only ever add to the end. A body block
+-- can have a texture instead, whose number is above all of these. See Textures.
 Paint.FINISHES = { "Matte", "Metal", "Glow", "Rust", "Tread", "Foil", "Concrete" }
 -- Everyone has the first ones. The shop sells the others.
 Paint.FREE_FINISHES = 3
@@ -400,7 +403,7 @@ end
 
 -- Reads a finish from a client or a save without trusting it. 0 leaves the part as it came.
 function Paint.readFinish(raw: unknown): number?
-	if type(raw) == "number" and (raw == 0 or Paint.FINISHES[raw]) then
+	if type(raw) == "number" and (raw == 0 or Paint.FINISHES[raw] or Textures.get(raw)) then
 		return raw
 	end
 	return nil

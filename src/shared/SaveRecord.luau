@@ -7,6 +7,7 @@ local Contracts = require("./Contracts")
 local Paint = require("./Paint")
 local Season = require("./Season")
 local StarterKit = require("./StarterKit")
+local Textures = require("./Textures")
 
 local SaveRecord = {}
 
@@ -265,7 +266,7 @@ local function readSave(raw: unknown): Save?
 	-- `owned` is a fresh copy, so this never changes what is stored.
 	for id in table.clone(owned) do
 		-- Body blocks are free now, so nobody owns copies of them. Plates left the game.
-		if BuildRules.FREE[id] or OldPlates.frame(id) then
+		if BuildRules.FREE[id] or OldPlates.frame(id) or Textures.update(id) then
 			owned[id] = nil
 		end
 	end

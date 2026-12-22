@@ -4,6 +4,7 @@
 local Achievements = require("./Achievements")
 local BuildRules = require("./BuildRules")
 local Paint = require("./Paint")
+local Textures = require("./Textures")
 
 local ColorLocks = {}
 
@@ -36,9 +37,11 @@ function ColorLocks.isListed(color: number, progress: Progress): boolean
 	return entry ~= nil and (entry.pack == nil or ColorLocks.isOpen(color, progress))
 end
 
--- `finish` is a position in Paint.FINISHES. 0 means the part's own look, which is always allowed.
+-- `finish` is a position in Paint.FINISHES or a texture. 0 means the part's own look, which is always allowed. Textures are free.
 function ColorLocks.hasFinish(finish: number, progress: Progress): boolean
-	return finish <= Paint.FREE_FINISHES or owns(`Finish{Paint.FINISHES[finish]}`, progress)
+	return finish <= Paint.FREE_FINISHES
+		or Textures.get(finish) ~= nil
+		or owns(`Finish{Paint.FINISHES[finish]}`, progress)
 end
 
 -- How to get a color, or nothing if everyone has it.
