@@ -79,7 +79,8 @@ function AfterDeath.create(parent: Instance): (string, HudText.Earned?, boolean,
 			isDone = true
 			card.Visible = false
 			local ask = ReplicatedStorage:FindFirstChild("Downtime")
-			if choice.name ~= "Hangar" and ask and ask:IsA("RemoteEvent") then
+			-- Hangar changes nothing on the server, which only counts it.
+			if ask and ask:IsA("RemoteEvent") then
 				ask:FireServer(choice.name)
 			end
 		end

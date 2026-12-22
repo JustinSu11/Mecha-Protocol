@@ -297,7 +297,7 @@ function Funnels.giftSent(player: Player, kind: string)
 end
 
 -- Call when the player picked what to do while the match goes on without them.
-function Funnels.afterDeath(player: Player, what: "Watch" | "Practice")
+function Funnels.afterDeath(player: Player, what: "Watch" | "Practice" | "Hangar")
 	oncePerRound(player, "AfterDeath", what)
 end
 
