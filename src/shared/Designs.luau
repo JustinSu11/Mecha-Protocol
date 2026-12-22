@@ -122,6 +122,7 @@ Designs.list = {
 	},
 	ForbiddenEmp = { { name = "Dragonstorm", set = "Event Horizon" } },
 	ForbiddenBlink = { { name = "Absolute Zero", set = "Zero Hour" } },
+	ForbiddenShield = { { name = "The Other Side", set = "Nightmare" } },
 	ForbiddenRamPlate = { { name = "Dead Stop", set = "Zero Hour" } },
 	JunkRailgun = {
 		{ name = "Tank Shocker" },
