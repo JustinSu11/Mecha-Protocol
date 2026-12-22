@@ -1,7 +1,7 @@
 --!strict
 -- Shows the auras of `Shared.Auras` on the rare parts of the mechs around this player. Everything is built here from
--- Roblox's own particle pictures, so it needs no uploads. A part's glow is in its model, and the art director's own
--- effects are played by GradeEffects, next to this.
+-- one white sheet of flames, tinted for each set, and Roblox's own particle pictures. A part's glow is in its model.
+-- GradeEffects leaves the parts alone that have an aura here.
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -24,7 +24,8 @@ local INNER = 0.72
 local DRIFT, DRIFT_TIME = 0.8, 1.8
 local PICTURES: { [string]: string } = {
 	Smoke = "rbxasset://textures/particles/smoke_main.dds",
-	Fire = "rbxasset://textures/particles/fire_main.dds",
+	-- One tongue of flame over its life, in 4 x 4 frames. models/fx/flame.py draws it.
+	Fire = "rbxassetid://77291697056409",
 	Spark = "rbxasset://textures/particles/sparkles_main.dds",
 }
 
@@ -50,13 +51,19 @@ local function emitter(stream: Auras.Stream, isLight: boolean): ParticleEmitter
 		NumberSequenceKeypoint.new(0.6, math.max(stream.clear, 0.6)),
 		NumberSequenceKeypoint.new(1, 1),
 	})
+	if stream.puff == "Fire" then
+		-- Its picture grows and burns out on its own.
+		made.FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4
+		made.FlipbookMode = Enum.ParticleFlipbookMode.OneShot
+		made.Transparency = NumberSequence.new(stream.clear)
+	end
 	made.LightEmission = stream.shine
 	made.LightInfluence = 1 - stream.shine
 	made.Speed = NumberRange.new(0)
 	-- Straight up in the world, however the leg turns.
 	made.Acceleration = Vector3.new(0, stream.rise / stream.lasts * 2 - stream.fall, 0)
 	made.VelocityInheritance = 0
-	made.Rotation = NumberRange.new(-20, 20)
+	made.Rotation = NumberRange.new(-12, 12)
 	local spin = stream.spin or 0
 	made.RotSpeed = NumberRange.new(spin * 0.6, spin)
 	made.Squash = NumberSequence.new(stream.tall or 0)
@@ -81,7 +88,7 @@ local function circle(color: Color3, radius: number, base: Part)
 		strip.Attachment0, strip.Attachment1 = ends[1], ends[2]
 		strip.CurveSize0, strip.CurveSize1 = way * radius * BEND, -way * radius * BEND
 		strip.Segments = 16
-		strip.Width0, strip.Width1 = 0.6, 0.6
+		strip.Width0, strip.Width1 = 1, 1
 		strip.FaceCamera = true
 		strip.Color = ColorSequence.new(color)
 		strip.LightEmission, strip.LightInfluence = 1, 0

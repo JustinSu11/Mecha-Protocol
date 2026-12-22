@@ -45,8 +45,8 @@ Sets.list = {
 		kinds = { "QuadLeg", "Leg", "Arm", "MachineGun", "Cannon", "RamPlate", "Thruster" },
 		color = { 255, 120, 45 },
 		spark = { 255, 205, 130 },
-		body = { puff = "Fire", rate = 12, lasts = 0.8, from = 4.5, to = 1, rise = 16, fall = 0, shine = 0.9, clear = 0.35 },
-		streak = { puff = "Fire", rate = 4, lasts = 0.6, from = 2, to = 0.3, rise = 30, fall = 0, shine = 1, clear = 0.3 },
+		body = { puff = "Fire", rate = 18, lasts = 0.9, from = 4.5, to = 1, rise = 16, fall = 0, shine = 0.9, clear = 0.35 },
+		streak = { puff = "Fire", rate = 7, lasts = 0.6, from = 2, to = 0.3, rise = 30, fall = 0, shine = 1, clear = 0.3 },
 		bits = { puff = "Spark", rate = 7, lasts = 1.4, from = 0.7, to = 0, rise = 13, fall = 20, shine = 1, clear = 0 },
 	},
 	{
@@ -72,13 +72,13 @@ Sets.list = {
 		bits = { puff = "Spark", rate = 5, lasts = 1.8, from = 0.8, to = 0.1, rise = 8, fall = 0, shine = 1, clear = 0, spin = 180 },
 	},
 	{
-		-- Indigo smoke with amber sparks blinking in it.
+		-- Slow indigo flames and smoke with amber sparks blinking in it.
 		name = "Night Raid",
 		grade = 7,
 		kinds = { "Blink", "Emp", "SkateLeg", "ReverseLeg", "Seeker", "HoverStabilizer", "Blade" },
 		color = { 90, 92, 255 },
 		spark = { 255, 192, 64 },
-		body = { puff = "Smoke", rate = 9, lasts = 1.5, from = 4, to = 7, rise = 5, fall = 0, shine = 0.5, clear = 0.5 },
+		body = { puff = "Fire", rate = 8, lasts = 1.3, from = 4.5, to = 1, rise = 7, fall = 0, shine = 0.5, clear = 0.4 },
 		streak = { puff = "Smoke", rate = 4, lasts = 0.7, from = 2, to = 4, rise = 26, fall = 0, shine = 0.7, clear = 0.5 },
 		bits = { puff = "Spark", rate = 6, lasts = 0.5, from = 1.5, to = 0, rise = 0, fall = 0, shine = 1, clear = 0 },
 	},
@@ -100,18 +100,18 @@ Sets.list = {
 		kinds = { "QuadLeg", "Railgun", "RepairBeam", "Shield", "Plate", "Blade", "ReverseLeg" },
 		color = { 60, 220, 190 },
 		spark = { 190, 255, 240 },
-		body = { puff = "Fire", rate = 9, lasts = 1.4, from = 5, to = 1.5, rise = 7, fall = 0, shine = 0.8, clear = 0.45 },
+		body = { puff = "Fire", rate = 11, lasts = 1.4, from = 5, to = 1.5, rise = 7, fall = 0, shine = 0.8, clear = 0.45 },
 		streak = { puff = "Fire", rate = 3, lasts = 1, from = 1.6, to = 0.3, rise = 18, fall = 0, shine = 1, clear = 0.35 },
 		bits = { puff = "Spark", rate = 6, lasts = 2.4, from = 0.8, to = 0.2, rise = 3, fall = 0, shine = 1, clear = 0, spin = 120 },
 	},
 	{
-		-- Dark cloud with blue lightning jumping through it.
+		-- Blue fire that flickers in bursts, with lightning jumping through it.
 		name = "Thunderhead",
 		grade = 8,
 		kinds = { "Drone", "Emp", "MachineGun", "Missile", "Flak", "HoverPad", "Mortar" },
 		color = { 74, 141, 255 },
 		spark = { 230, 242, 255 },
-		body = { puff = "Smoke", rate = 9, lasts = 1.4, from = 5, to = 8, rise = 3, fall = 0, shine = 0.4, clear = 0.45 },
+		body = { puff = "Fire", rate = 12, lasts = 0.4, from = 5, to = 1, rise = 9, fall = 0, shine = 0.6, clear = 0.35 },
 		streak = { puff = "Fire", rate = 7, lasts = 0.18, from = 5, to = 1, rise = 10, fall = 0, shine = 1, clear = 0.1, tall = 2.4 },
 		bits = { puff = "Spark", rate = 7, lasts = 0.4, from = 1.3, to = 0, rise = 0, fall = 0, shine = 1, clear = 0 },
 		beat = 0.9,
@@ -139,13 +139,13 @@ Sets.list = {
 		bits = { puff = "Spark", rate = 5, lasts = 2, from = 1.1, to = 0.2, rise = 5, fall = 14, shine = 1, clear = 0 },
 	},
 	{
-		-- Cold white fog that sinks, with snow.
+		-- Cold blue flames that barely rise, over white fog that sinks, with snow.
 		name = "Glacier",
 		grade = 8,
 		kinds = { "Tail", "Track", "RamPlate", "SkateLeg", "Blink", "BallJoint", "Seeker" },
-		color = { 140, 200, 255 },
+		color = { 110, 165, 235 },
 		spark = { 255, 255, 255 },
-		body = { puff = "Smoke", rate = 10, lasts = 1.6, from = 4, to = 8, rise = 0, fall = 8, shine = 0.4, clear = 0.55 },
+		body = { puff = "Fire", rate = 7, lasts = 1.8, from = 4.5, to = 2, rise = 2, fall = 0, shine = 0.4, clear = 0.45 },
 		streak = { puff = "Smoke", rate = 4, lasts = 1.2, from = 2, to = 5, rise = 1, fall = 16, shine = 0.5, clear = 0.5 },
 		bits = { puff = "Spark", rate = 5, lasts = 2, from = 0.7, to = 0.4, rise = 0, fall = 9, shine = 1, clear = 0, spin = 60 },
 	},
@@ -156,18 +156,18 @@ Sets.list = {
 		kinds = { "QuadLeg", "Frame", "Beam", "Blade", "SkateLeg", "Hinge", "BallJoint" },
 		color = { 255, 50, 14 },
 		spark = { 255, 180, 70 },
-		body = { puff = "Fire", rate = 18, lasts = 0.5, from = 5.5, to = 1, rise = 22, fall = 0, shine = 0.9, clear = 0.3 },
+		body = { puff = "Fire", rate = 24, lasts = 0.6, from = 5.5, to = 1, rise = 22, fall = 0, shine = 0.9, clear = 0.3 },
 		streak = { puff = "Fire", rate = 6, lasts = 0.4, from = 2.2, to = 0.3, rise = 42, fall = 0, shine = 1, clear = 0.25 },
 		bits = { puff = "Spark", rate = 10, lasts = 1.1, from = 1, to = 0.2, rise = 26, fall = 60, shine = 1, clear = 0 },
 	},
 	{
-		-- Ocher dust and stones jumping off the ground.
+		-- Ocher fire in bursts, with dust and stones jumping off the ground.
 		name = "Earthquake",
 		grade = 9,
 		kinds = { "Leg", "ReverseLeg", "Fist", "Tail", "RamPlate", "Track", "Plate" },
 		color = { 200, 150, 60 },
 		spark = { 240, 220, 170 },
-		body = { puff = "Smoke", rate = 10, lasts = 1.3, from = 4, to = 8, rise = 8, fall = 6, shine = 0.15, clear = 0.45 },
+		body = { puff = "Fire", rate = 10, lasts = 0.8, from = 4.5, to = 1, rise = 12, fall = 0, shine = 0.5, clear = 0.35 },
 		streak = { puff = "Smoke", rate = 5, lasts = 0.7, from = 1.6, to = 3, rise = 30, fall = 30, shine = 0.2, clear = 0.4 },
 		bits = { puff = "Smoke", rate = 9, lasts = 1, from = 1.3, to = 1.2, rise = 30, fall = 62, shine = 0, clear = 0, spin = 300 },
 		beat = 1.4,
@@ -195,25 +195,25 @@ Sets.list = {
 		bits = { puff = "Spark", rate = 9, lasts = 1, from = 0.9, to = 0, rise = 24, fall = 0, shine = 1, clear = 0 },
 	},
 	{
-		-- Sick yellow-green gas with buzzing specks.
+		-- Sick yellow-green flames that twist, with gas and buzzing specks.
 		name = "Doomsday",
 		grade = 9,
 		kinds = { "SpiderLeg", "Seeker", "Cpu", "Missile", "Drone", "Cannon", "Arm" },
 		color = { 180, 220, 40 },
 		spark = { 240, 255, 150 },
-		body = { puff = "Smoke", rate = 10, lasts = 1.6, from = 4, to = 8, rise = 5, fall = 0, shine = 0.5, clear = 0.5, spin = 30 },
+		body = { puff = "Fire", rate = 9, lasts = 1.2, from = 4.8, to = 1.5, rise = 9, fall = 0, shine = 0.5, clear = 0.4, spin = 30 },
 		streak = { puff = "Smoke", rate = 4, lasts = 1, from = 2, to = 5, rise = 18, fall = 0, shine = 0.6, clear = 0.5 },
 		bits = { puff = "Spark", rate = 12, lasts = 0.5, from = 0.8, to = 0.5, rise = 2, fall = 0, shine = 1, clear = 0 },
 	},
 	{
-		-- Freezing fog and ice needles hanging still.
+		-- Pale ice-blue flames, slow and tall, and ice needles hanging still.
 		name = "Ice Age",
 		grade = 10,
 		kinds = { "QuadLeg", "Emp", "RepairBeam", "HoverStabilizer", "Cpu", "Blink", "Track" },
-		color = { 175, 225, 250 },
+		color = { 140, 215, 255 },
 		spark = { 240, 250, 255 },
-		body = { puff = "Smoke", rate = 14, lasts = 1.8, from = 5, to = 9, rise = 1, fall = 7, shine = 0.6, clear = 0.6 },
-		streak = { puff = "Fire", rate = 9, lasts = 0.9, from = 3.5, to = 0.6, rise = 24, fall = 0, shine = 1, clear = 0.4 },
+		body = { puff = "Fire", rate = 16, lasts = 1.4, from = 7, to = 2, rise = 8, fall = 0, shine = 0.3, clear = 0.35 },
+		streak = { puff = "Fire", rate = 14, lasts = 1, from = 4, to = 0.6, rise = 24, fall = 0, shine = 1, clear = 0.4 },
 		bits = { puff = "Spark", rate = 14, lasts = 2.2, from = 0.8, to = 0.3, rise = 0, fall = 0, shine = 1, clear = 0, tall = 2 },
 	},
 	{
@@ -239,24 +239,24 @@ Sets.list = {
 		bits = { puff = "Smoke", rate = 14, lasts = 2.2, from = 0.9, to = 0.6, rise = 2, fall = 8, shine = 0.4, clear = 0.1, spin = 40 },
 	},
 	{
-		-- Grey ash falling around dying embers.
+		-- Low flames of dying embers, with grey ash falling around them.
 		name = "Ashfall",
 		grade = 10,
 		kinds = { "Launcher", "MachineGun", "HoverPad", "Mortar", "Flak", "Railgun", "Drone" },
-		color = { 140, 130, 120 },
-		spark = { 255, 130, 70 },
-		body = { puff = "Smoke", rate = 15, lasts = 1.8, from = 5, to = 9, rise = 4, fall = 0, shine = 0.15, clear = 0.45 },
+		color = { 255, 145, 95 },
+		spark = { 170, 162, 155 },
+		body = { puff = "Fire", rate = 14, lasts = 1.5, from = 5.5, to = 1.5, rise = 5, fall = 0, shine = 0.4, clear = 0.4 },
 		streak = { puff = "Fire", rate = 9, lasts = 0.8, from = 2.8, to = 0.4, rise = 18, fall = 0, shine = 1, clear = 0.3 },
 		bits = { puff = "Smoke", rate = 14, lasts = 2.6, from = 1, to = 0.7, rise = 0, fall = 8, shine = 0.2, clear = 0.05, spin = 70 },
 	},
 	{
-		-- Ghost-green mist with a dark trail.
+		-- Tall ghost-green flames with a dark trail.
 		name = "Reaper",
 		grade = 10,
 		kinds = { "Arm", "Blade", "Seeker", "SpiderLeg", "Missile", "Beam", "Plate" },
 		color = { 70, 230, 120 },
 		spark = { 210, 255, 215 },
-		body = { puff = "Smoke", rate = 16, lasts = 1.6, from = 5, to = 8, rise = 10, fall = 0, shine = 0.7, clear = 0.45, tall = 1 },
+		body = { puff = "Fire", rate = 15, lasts = 1.5, from = 5.5, to = 1, rise = 13, fall = 0, shine = 0.6, clear = 0.4, tall = 1 },
 		streak = { puff = "Fire", rate = 9, lasts = 1.1, from = 3, to = 0.5, rise = 28, fall = 0, shine = 1, clear = 0.35, tall = 1.6 },
 		bits = { puff = "Spark", rate = 10, lasts = 2, from = 0.8, to = 0, rise = 5, fall = 0, shine = 1, clear = 0 },
 	},
@@ -333,9 +333,9 @@ Sets.list = {
 		name = "Nightmare",
 		grade = 12,
 		kinds = { "QuadLeg", "Drone", "RepairBeam", "MachineGun", "SpiderLeg", "Tail", "HoverStabilizer" },
-		color = { 205, 245, 165 },
+		color = { 160, 240, 110 },
 		spark = { 240, 255, 225 },
-		body = { puff = "Fire", rate = 20, lasts = 0.9, from = 6, to = 1, rise = 20, fall = 0, shine = 0.8, clear = 0.35 },
+		body = { puff = "Fire", rate = 26, lasts = 0.9, from = 6, to = 1, rise = 20, fall = 0, shine = 0.5, clear = 0.35 },
 		streak = { puff = "Fire", rate = 9, lasts = 0.6, from = 2.4, to = 0.2, rise = 50, fall = 0, shine = 1, clear = 0.3 },
 		bits = { puff = "Smoke", rate = 12, lasts = 2.2, from = 1, to = 0.7, rise = 6, fall = 2, shine = 0.5, clear = 0.1 },
 	},

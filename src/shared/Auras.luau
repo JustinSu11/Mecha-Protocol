@@ -67,6 +67,15 @@ local SHARDS: { Shard } = {
 
 type Colors = { body: { number }, hot: { number } }
 
+local WHITE = { 255, 255, 255 }
+local function mix(from: { number }, to: { number }, share: number): { number }
+	local mixed = {}
+	for i = 1, 3 do
+		mixed[i] = math.round(from[i] + (to[i] - from[i]) * share)
+	end
+	return mixed
+end
+
 -- Over the tail of a long gun, smaller toward its end.
 local GUN_SHARDS: { Shard } = {
 	{ middle = { 0.4, 7.6, 12 }, size = { 1.6, 3.2, 1 }, lean = -14 },
@@ -92,12 +101,12 @@ end
 local function leg(colors: Colors, streams: { Stream }, ring: boolean): Aura
 	return {
 		follow = "Shin",
-		middle = { 5, 4.5, 0 },
+		middle = { 7.5, 6.5, 0 },
 		size = { 5, 34, 6 },
 		lean = 35,
 		streams = streams,
 		glow = { color = colors.body, reach = if ring then 40 else 24, bright = if ring then 3 else 1.5 },
-		ring = if ring then { color = colors.hot, wide = 22, middle = { 15.8, -21, 0 } } else nil,
+		ring = if ring then { color = mix(colors.body, WHITE, 0.4), wide = 22, middle = { 15.8, -21, 0 } } else nil,
 		shards = if ring then SHARDS else {},
 	}
 end
@@ -118,18 +127,9 @@ local function walkLeg(colors: Colors, streams: { Stream }, isFull: boolean): Au
 		lean = 0,
 		streams = streams,
 		glow = { color = colors.body, reach = if isFull then 40 else 24, bright = if isFull then 3 else 1.5 },
-		ring = if isFull then { color = colors.hot, wide = 22, middle = { 0, -24.6, 0 } } else nil,
+		ring = if isFull then { color = mix(colors.body, WHITE, 0.4), wide = 22, middle = { 0, -24.6, 0 } } else nil,
 		shards = if isFull then WALK_SHARDS else {},
 	}
-end
-
-local WHITE = { 255, 255, 255 }
-local function mix(from: { number }, to: { number }, share: number): { number }
-	local mixed = {}
-	for i = 1, 3 do
-		mixed[i] = math.round(from[i] + (to[i] - from[i]) * share)
-	end
-	return mixed
 end
 
 local function stream(layer: number, color: { number }, move: Sets.Move, scale: number): Stream
@@ -151,27 +151,43 @@ local function stream(layer: number, color: { number }, move: Sets.Move, scale: 
 	}
 end
 
--- The layers of a set's aura. Behind the body are a darker, bigger copy of it and the smoke that it ends in.
+-- A flame's picture shows one whole tongue that grows and burns out by itself. It fills only the middle of the picture, so
+-- it is this much bigger than a round puff, stays that big, and climbs less.
+local TONGUE, TONGUE_CLIMB = 4, 0.5
+local function asTongue(move: Sets.Move): Sets.Move
+	if move.puff ~= "Fire" then
+		return move
+	end
+	local tongue = table.clone(move)
+	tongue.from, tongue.to = move.from * TONGUE * 0.8, move.from * TONGUE
+	tongue.rise = move.rise * TONGUE_CLIMB
+	return tongue
+end
+
+-- The layers of a set's aura. Behind the body are a deeper, bigger copy of it, which keeps the flame readable against a
+-- bright sky or wall, and the smoke that it ends in.
 local function streamsOf(set: Sets.Set, scale: number): { Stream }
-	local body, dark = set.body, mix({ 0, 0, 0 }, set.color, 0.2)
+	local body, dark = asTongue(set.body), mix({ 0, 0, 0 }, set.color, 0.45)
+	body = table.clone(body)
+	body.shine = math.min(body.shine, 0.6)
 	local copy = table.clone(body)
-	copy.rate, copy.from, copy.to = body.rate * 0.5, body.from * 1.35, body.to * 1.4 + 1
-	copy.shine, copy.clear = 0, 0.55
+	copy.rate, copy.from, copy.to = body.rate * 0.5, body.from * 1.3, body.to * 1.35
+	copy.shine, copy.clear = 0.1, 0.4
 	local tail: Sets.Move = {
 		puff = "Smoke",
 		rate = 2,
 		lasts = 2,
-		from = body.from * 0.7,
-		to = body.from * 1.8,
+		from = set.body.from * 0.7,
+		to = set.body.from * 1.8,
 		rise = 9,
 		fall = 0,
-		shine = 0,
-		clear = 0.75,
+		shine = 0.2,
+		clear = 0.8,
 	}
 	return {
 		stream(2, set.color, body, scale),
 		stream(3, dark, copy, scale),
-		stream(4, mix(set.color, WHITE, 0.55), set.streak, scale),
+		stream(4, mix(set.color, WHITE, 0.55), asTongue(set.streak), scale),
 		stream(6, set.spark, set.bits, scale),
 		stream(7, dark, tail, scale),
 	}

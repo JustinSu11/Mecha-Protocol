@@ -8,4 +8,4 @@ GLOW = "#f0b93c"
 
 
 def build():
-    return walkleg.leg("ColossusLeg", 8, 1.12)
+    return walkleg.leg("ColossusLeg", 8)
