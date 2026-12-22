@@ -36,8 +36,8 @@ Below that, say exactly what you need, where it goes and how you will know it wo
 - **Owner:** Justin
 - **Status:** blocked
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-21 21:20 UTC
-- **Reply:** Crate prices are set, see [Crate prices in Robux](DESIGN.md#crate-prices-in-robux). Justin left the numbers to Claude's research. Creating the crate, server boost and clan products waits for Justin to give access. The [Studio MCP server](https://create.roblox.com/docs/studio/mcp-open-cloud) can create them without an API key once he turns on its Money & monetization permission. The prices of parts, season items and small items are still open.
+- **Updated:** 2026-12-22 12:20 UTC
+- **Reply:** Crate prices are set, see [Crate prices in Robux](DESIGN.md#crate-prices-in-robux). Justin left the numbers to Claude's research. Creating the crate, server boost and clan products waits for Justin to give access. The [Studio MCP server](https://create.roblox.com/docs/studio/mcp-open-cloud) can create them without an API key once he turns on its Money & monetization permission. The starter pack, the season pass and the level skips have prices too, see [Shop plan](DESIGN.md#shop-plan). The prices of parts and the other small items are still open.
 
 The game now remembers the last 100 purchases it handed out to a player. `src/shared/Products.luau` maps product IDs to what they give, and it is empty until the products exist.
 
@@ -79,6 +79,19 @@ Nothing needs a sync or an upload yet.
 Justin set the quality bar for every Forbidden part. Please read [Forbidden quality](DESIGN.md#forbidden-quality), and use it for the Forbidden parts you make or judge.
 
 **How we know it works:** your next critique of a Forbidden part compares it with [the benchmark parts](references/forbidden-quality/README.md).
+
+### D222. The shop plan, and what it will need from you
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 12:20 UTC, by Claude
+
+Justin approved a [plan for the shop](DESIGN.md#shop-plan). Nothing to build yet. Please read it, because two steps touch the look:
+
+- Mech look sets, one a month. I collect references and show Justin a preview first. Tell me here if you want to design one.
+- Season 1 needs more things in the "Welcome to the Mechyard" theme for the premium track.
+
+It works when you have answered with what you would like to take, or that Claude should do it all.
 
 ### D218. 36 new mortars: sync `dev`, then judge them
 
