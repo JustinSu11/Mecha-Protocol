@@ -58,6 +58,30 @@ local function upload(name: string, mesh): number
 	for i = 1, #normals, 3 do
 		table.insert(normalIds, editable:AddNormal(Vector3.new(normals[i], normals[i + 1], normals[i + 2])))
 	end
+	if mesh.bones then
+		-- Only showpiece parts have bones, see models/kit/bones.py.
+		local boneIds = {}
+		for _, bone in mesh.bones do
+			local at = CFrame.new(bone[2], bone[3], bone[4])
+			table.insert(boneIds, editable:AddBone({ Name = bone[1], CFrame = at, Virtual = false }))
+		end
+		for i, pairsOf in mesh.w do
+			local own, weights, total = {}, {}, 0
+			for k = 1, #pairsOf, 2 do
+				table.insert(own, boneIds[pairsOf[k] + 1])
+				total += pairsOf[k + 1]
+			end
+			for k = 2, #pairsOf, 2 do
+				table.insert(weights, pairsOf[k] / total)
+			end
+			editable:SetVertexBones(vertexIds[i], own)
+			editable:SetVertexBoneWeights(vertexIds[i], weights)
+		end
+	end
+	local colorIds = {}
+	for _, color in mesh.k or {} do
+		table.insert(colorIds, editable:AddColor(Color3.fromHex(color), 1))
+	end
 	-- Each corner is a point and a normal, three corners to a triangle.
 	for i = 1, #corners, 6 do
 		local face = editable:AddTriangle(
@@ -69,6 +93,14 @@ local function upload(name: string, mesh): number
 			face,
 			{ normalIds[corners[i + 1] + 1], normalIds[corners[i + 3] + 1], normalIds[corners[i + 5] + 1] }
 		)
+		if mesh.kf then
+			-- One number for each corner.
+			local first, own = (i - 1) // 2 + 1, mesh.kf
+			editable:SetFaceColors(
+				face,
+				{ colorIds[own[first] + 1], colorIds[own[first + 1] + 1], colorIds[own[first + 2] + 1] }
+			)
+		end
 	end
 	local result, asset = AssetService:CreateAssetAsync(editable, Enum.AssetType.Mesh, {
 		CreatorId = StudioService:GetUserId(),
@@ -116,10 +148,23 @@ local function build(spec): Model
 			part:SetAttribute("Roller", true)
 			part:SetAttribute("RollerDiameter", mesh.roller)
 		end
+		if string.match(mesh.c, "%.Scene$") then
+			-- src/shared/Upright.luau turns it on walls and underneath.
+			part:SetAttribute("InScene", true)
+		end
 		part.Size = part.MeshSize
 		part.CFrame = CFrame.new(vector(mesh.p))
 		part.Color = Color3.fromHex(mesh.color)
-		part.Material = if mesh.m == "Neon" then Enum.Material.Neon else Enum.Material.Metal
+		part.Material = (Enum.Material :: any)[mesh.m]
+		for _, bone in mesh.bones or {} do
+			-- The mesh follows the Bone of the same name inside it.
+			if not part:FindFirstChild(bone[1]) then
+				local made = Instance.new("Bone")
+				made.Name = bone[1]
+				made.CFrame = CFrame.new(bone[2], bone[3], bone[4])
+				made.Parent = part
+			end
+		end
 		part.Anchored = true
 		part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
 		part.CastShadow = channel ~= "Detail" and channel ~= "Glow"

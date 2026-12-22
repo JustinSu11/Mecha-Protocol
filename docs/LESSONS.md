@@ -475,6 +475,7 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-22
 - **Check:** `tests/paint.luau`
 - **Repeats:** 0
+
 ### L52. A rare part is calm, and fits every side of a mech
 
 - **Meant:** Justin loved the designs of three Forbidden showpieces, but their animations were scenes. Justin wants the level of the lightning EMP: breathing, slight floating, small lightning. A shield that looked like a hat was wrong too, because it only made sense on top of a mech.
@@ -484,7 +485,16 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** by eye: play the video without sound and ask if anything builds up and bursts
 - **Repeats:** 0
 
-### L53. A reference for motion gets traced, not imitated with our own settings
+### L53. The middle of an effect is its best part
+
+- **Meant:** Justin called the plain black ball in the middle of the lightning dragon's part very dull, although they liked the dragon and the rocks around it.
+- **Sure:** my reading
+- **Do:** Look at the center of an effect on its own before you show it. It needs its own shape, movement and hottest color, built from a real reference. A dark shape with a thin rim isn't enough.
+- **From:** Justin, 2026-12-22
+- **Check:** by eye: crop the picture to the middle and ask whether you would show only that
+- **Repeats:** 0
+
+### L54. A reference for motion gets traced, not imitated with our own settings
 
 - **Meant:** Justin wanted the legs to swing and move the way Mech Revolution's spider legs do. Claude took our own walk and made it higher, longer and looser, so it still moved like ours. The speed was the only thing Justin didn't want from the reference.
 - **Sure:** yes

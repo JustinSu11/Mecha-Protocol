@@ -30,6 +30,7 @@ local function loaded(name: string)
 	})()
 end
 modules["./Barrel"] = loaded("Barrel")
+modules["./Upright"] = loaded("Upright")
 local PartBlock = loaded("PartBlock")
 
 -- A wheel is round where it touches the ground, so its corners don't hold a leaning car upright. It rolls around its left

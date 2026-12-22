@@ -29,7 +29,11 @@ CRATES = {
 TYPES = {5126: "f", 5125: "I", 5123: "H", 5121: "B"}
 # The pieces of a leg, as in kit.py. They bend, but they don't roll.
 LEG = ("Thigh", "Shin", "Foot")
-WIDTH = {"SCALAR": 1, "VEC2": 2, "VEC3": 3}
+# The piece of a showpiece that the game turns upright, as in bones.py. The rest is its foot.
+SCENE = "Scene"
+# What comes after the name of a showpiece for its full model with bones, as in src/shared/Upright.luau.
+FULL = "Full"
+WIDTH = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
 
 
 def read(path):
@@ -46,6 +50,8 @@ def read(path):
         start = view.get("byteOffset", 0) + a.get("byteOffset", 0)
         count = a["count"] * width
         values = struct.unpack_from(f"<{count}{kind}", binary, start)
+        if a.get("normalized"):
+            values = [v / (255 if kind == "B" else 65535) for v in values]
         return [values[i : i + width] for i in range(0, count, width)]
 
     return gltf, accessor
@@ -59,6 +65,13 @@ def srgb_hex(linear):
     return "%02x%02x%02x" % tuple(out)
 
 
+def listed(values):
+    """The different values, and for each value its number in that list, from 0."""
+    ids = {}
+    numbers = [ids.setdefault(value, len(ids)) for value in values]
+    return list(ids), numbers
+
+
 def meshes_of(path):
     """Each mesh of a .glb, with its points moved so its middle is at 0, and where that middle is."""
     gltf, accessor = read(path)
@@ -69,10 +82,16 @@ def meshes_of(path):
         move = node.get("translation", [0, 0, 0])
         points, normals, faces = [], [], []
         material = None
+        joints, weights, colors = [], [], []
         for primitive in gltf["meshes"][node["mesh"]]["primitives"]:
             start = len(points)
             points += [[p[i] + move[i] for i in range(3)] for p in accessor(primitive["attributes"]["POSITION"])]
             normals += accessor(primitive["attributes"]["NORMAL"])
+            if "JOINTS_0" in primitive["attributes"]:
+                joints += accessor(primitive["attributes"]["JOINTS_0"])
+                weights += accessor(primitive["attributes"]["WEIGHTS_0"])
+            if "COLOR_0" in primitive["attributes"]:
+                colors += [srgb_hex(c) for c in accessor(primitive["attributes"]["COLOR_0"])]
             faces += [start + i[0] for i in accessor(primitive["indices"])]
             material = primitive.get("material", material)
         low = [min(p[i] for p in points) for i in range(3)]
@@ -94,6 +113,8 @@ def meshes_of(path):
                 unique_normals.append(n)
             corners += [point_ids[p], normal_ids[n]]
         channel = extras.get("channel", node["name"].split(".")[-1])
+        if extras.get("scene"):
+            channel += f".{SCENE}"
         found.append(
             {
                 "c": channel,
@@ -105,10 +126,39 @@ def meshes_of(path):
                 "f": corners,
             }
         )
-        if "." in channel and channel.split(".")[1] not in LEG:
+        if len(colors) == len(points):
+            # A color for each corner, as numbers in a list of the different ones.
+            found[-1]["k"], found[-1]["kf"] = listed([colors[i] for i in faces])
+        if joints:
+            found[-1]["bones"], found[-1]["w"] = bones_of(gltf, accessor, node["skin"], middle, faces, corners, joints, weights)
+        if "." in channel and channel.split(".")[1] not in (*LEG, SCENE):
             # A piece that turns, such as Primary.Wheels1. This is how far across it is from its axle's end.
             found[-1]["roller"] = round(max(high[1] - low[1], high[2] - low[2]), 3)
     return found
+
+
+def bones_of(gltf, accessor, skin, middle, faces, corners, joints, weights):
+    """The bones that move this mesh, as [name, x, y, z] from its middle, and for each of its points the numbers of its bones,
+    from 0, each followed by its weight."""
+    skin = gltf["skins"][skin]
+    found, of_point = [], {}
+    for i, corner in zip(faces, corners[::2]):
+        if corner in of_point:
+            continue
+        pairs = []
+        for joint, weight in zip(joints[i], weights[i]):
+            # A weight can be stored as a whole number.
+            weight = weight / 65535 if isinstance(weight, int) else weight
+            if weight > 0.005:
+                if joint not in found:
+                    found.append(joint)
+                pairs += [found.index(joint), round(weight, 2)]
+        of_point[corner] = pairs
+    places = []
+    for joint in found:
+        node = gltf["nodes"][skin["joints"][joint]]
+        places.append([node["name"], *(round(a - b, 4) for a, b in zip(node.get("translation", [0, 0, 0]), middle))])
+    return places, [of_point[i] for i in range(len(of_point))]
 
 
 def to_gltf(v):
@@ -122,6 +172,8 @@ def model(name, meshes, assets):
         if known:
             mesh["asset"] = known
             del mesh["v"], mesh["n"], mesh["f"]
+            for key in ("w", "k", "kf"):
+                mesh.pop(key, None)
     return {"name": name, "meshes": meshes}
 
 
@@ -153,7 +205,7 @@ def main():
         if file.endswith(".glb"):
             name = file[:-4]
             part = model(name, meshes_of(os.path.join(folder, file)), assets)
-            [muzzle] = constants(name, ("MUZZLE",))
+            [muzzle] = constants(name.removesuffix(FULL), ("MUZZLE",))
             if muzzle:
                 part["muzzle"] = to_gltf(muzzle)
             write(jobs, name, {"part": part})
