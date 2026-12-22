@@ -215,7 +215,7 @@ local function bodyOf(skin: Model, root: BasePart, size: Vector3): MeshPart?
 end
 
 -- Moving blocks are what slows a big fight down, and a mech can have hundreds of body parts. So the biggest mesh of a
--- body part is also the block that gets hit, and the rest hangs on it. Returns nothing if its model has no such mesh.
+-- body part is also the block that gets hit, and the rest hangs right on it. If no mesh fills the block, it stays hidden.
 local function fused(id: string, size: Vector3, frame: CFrame, coat: Paint.Coat?, finish: number?): BasePart?
 	local template = templateOf(id)
 	if Parts.list[id].kind ~= "Structure" or not template then
@@ -223,10 +223,7 @@ local function fused(id: string, size: Vector3, frame: CFrame, coat: Paint.Coat?
 	end
 	local skin = template:Clone()
 	local root = skin.PrimaryPart
-	local block = root and bodyOf(skin, root, size)
-	if not root or not block then
-		return nil
-	end
+	assert(root, `The model for {id} has no PrimaryPart`)
 	skin.Name = "Skin"
 	paintSkin(skin, coat, finish)
 	for _, item in skin:GetDescendants() do
@@ -234,9 +231,14 @@ local function fused(id: string, size: Vector3, frame: CFrame, coat: Paint.Coat?
 			item:Destroy()
 		end
 	end
+	local body = bodyOf(skin, root, size)
+	local block: BasePart = body or Instance.new("Part")
 	-- Fills its cells to the edge, and the other pieces grow along.
-	local grow = size / block.Size
+	local grow = if body then size / body.Size else Vector3.one
 	block.Parent = nil
+	if not body then
+		block.Transparency = 1
+	end
 	local hasMore = false
 	for _, item in skin:GetDescendants() do
 		if not item:IsA("BasePart") or item == root then

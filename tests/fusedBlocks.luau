@@ -121,7 +121,9 @@ modelOf("JunkInnerCorner", { Primary = { size = cube, at = zero } }, HULL)
 for _, id in { "JunkCorner", "JunkPyramid", "JunkInnerCorner" } do
 	local block = PartBlock.create(id, 1, frame)
 	assert(block.ClassName == "Part" and block.Size == cube and block.Transparency == 1, `{id} keeps its hidden block`)
-	assert(block:FindFirstChild("SkinJoint"), `The model of {id} hangs on its block`)
+	assert(partsIn(block) == 2, `{id} is its hidden block and its one mesh, and nothing else`)
+	local piece = block.Skin.Primary:FindFirstChildWhichIsA("BasePart")
+	assert(piece.Hold.Part0 == block and piece.Size ~= Vector3.zero, `The model of {id} hangs on its block`)
 end
 
 -- Guns turn on their joint, so theirs stays however full it is.
