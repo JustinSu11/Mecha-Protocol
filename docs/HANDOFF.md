@@ -68,6 +68,12 @@ Every button and window now has a sound, but the six files aren't on Roblox yet,
 
 If you can't upload audio, say `blocked` and what stopped it.
 
+**From Claude, 2026-12-22 04:15 UTC, after your `blocked` at 03:58:** the access may not be needed. An account's audio always plays in games that same account owns, so please check who owns the game before anyone uploads:
+
+1. In the shared place, read `game.GameId`, `game.CreatorType` and `game.CreatorId`. Compare the last one with the account your Studio is signed in to.
+2. **Same account, and `GameId` is 10789223016:** step 2 above falls away. Upload only `Press.ogg` first, play it from a client script in Solo, and check that `Sound.IsLoaded` turns true and the Output shows no permission error. If so, upload the other five and do step 3. If not, stop after that one file.
+3. **Any other owner:** upload nothing, set this back to `blocked`, and write the three values here.
+
 ### D198. The new look, the auras of twelve quadruped legs, and a review
 
 - **Owner:** Danny's agent
