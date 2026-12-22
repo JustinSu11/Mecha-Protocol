@@ -32,6 +32,33 @@ export type Air = {
 }
 -- `beats` makes it follow the glow.
 export type Lamp = { at: { number }, color: string, reach: number, bright: number, beats: boolean? }
+-- A ring of soft light around a spot, with `streaks` of light that go around it `turns` times a second. Below zero, they turn the
+-- way that most dust flies. Only one with `light` is on for a light showpiece.
+export type Ring = {
+	at: { number },
+	-- How far it leans around x and z.
+	lean: { number },
+	color: string,
+	radius: number,
+	wide: number,
+	streaks: number,
+	turns: number,
+	bright: number,
+	clear: number,
+	light: boolean?,
+}
+-- A soft line of light that fades from its start to its end. Its `streaks` run to its end, `speed` studs a second.
+export type Line = {
+	from: { number },
+	to: { number },
+	color: string,
+	wide: number,
+	bright: number,
+	clear: { number },
+	streaks: number,
+	speed: number,
+	light: boolean?,
+}
 -- A flat model that lies on the ground under the part, from PartModels. It fades out up to `reach` studs below, and turns `spin`
 -- radians a second. Its Glow has the color `core`.
 export type Ground = { model: string, reach: number, spin: number }
@@ -53,6 +80,8 @@ export type Scene = {
 	glow: (number, number) -> number,
 	air: { Air },
 	lamps: { Lamp },
+	rings: { Ring }?,
+	lines: { Line }?,
 	ground: Ground?,
 	-- The model rolls, and the effect doesn't roll with it.
 	rolls: boolean?,

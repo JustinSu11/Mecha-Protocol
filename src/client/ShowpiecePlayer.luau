@@ -22,6 +22,8 @@ local PICTURES: { [string]: string } = {
 	Puff = "rbxasset://textures/particles/smoke_main.dds",
 	Dot = "rbxasset://textures/particles/sparkles_main.dds",
 }
+-- A bent beam that is this much longer than its radius at both ends draws half a circle.
+local HALF_CIRCLE = 4 / 3
 local SIDES: { [string]: Enum.NormalId } = {
 	Front = Enum.NormalId.Front,
 	Back = Enum.NormalId.Back,
@@ -46,6 +48,8 @@ type Shown = {
 	down: number,
 	air: { Placed<ShowpieceKit.Air, ParticleEmitter> },
 	lamps: { Placed<ShowpieceKit.Lamp, PointLight> },
+	-- The rings and lines of light.
+	beams: { Beam },
 	colors: ShowpieceKit.Colors,
 	drawn: number,
 	-- How see-through the part is on this device, from 0 to 1.
@@ -100,6 +104,53 @@ local function lampOf(look: ShowpieceKit.Lamp, colors: ShowpieceKit.Colors, spot
 	made.Color, made.Range, made.Brightness = rgb(colors[look.color]), look.reach, look.bright
 	made.Parent = spot
 	return made
+end
+
+local function beamOf(from: CFrame, to: CFrame, color: { number }, wide: number, bright: number, holder: Part): Beam
+	local made = Instance.new("Beam")
+	local first, last = Instance.new("Attachment"), Instance.new("Attachment")
+	first.CFrame, last.CFrame = from, to
+	first.Parent, last.Parent = holder, holder
+	made.Attachment0, made.Attachment1 = first, last
+	made.Width0, made.Width1 = wide, wide
+	made.FaceCamera = true
+	made.Color = ColorSequence.new(rgb(color))
+	made.LightEmission, made.LightInfluence, made.Brightness = 1, 0, bright
+	made.Texture = PICTURES.Dot
+	made.Parent = holder
+	return made
+end
+
+-- A ring is two half circles, each a bent beam.
+local function addRing(look: ShowpieceKit.Ring, colors: ShowpieceKit.Colors, holder: Part, beams: { Beam })
+	local middle = CFrame.new(vector(look.at)) * CFrame.Angles(look.lean[1], 0, look.lean[2])
+	local right, up = Vector3.xAxis, Vector3.zAxis
+	local left = middle * CFrame.fromMatrix(right * -look.radius, up, right)
+	local other = middle * CFrame.fromMatrix(right * look.radius, -up, -right)
+	for half = 1, 2 do
+		local from, to = if half == 1 then left else other, if half == 1 then other else left
+		local made = beamOf(from, to, colors[look.color], look.wide, look.bright, holder)
+		made.Name = "Ring"
+		made.CurveSize0, made.CurveSize1 = look.radius * HALF_CIRCLE, look.radius * HALF_CIRCLE
+		made.Segments = 16
+		made.Transparency = NumberSequence.new(look.clear)
+		made.TextureMode = Enum.TextureMode.Wrap
+		made.TextureLength = 2 * math.pi * look.radius / look.streaks
+		made.TextureSpeed = look.turns * look.streaks
+		table.insert(beams, made)
+	end
+end
+
+local function addLine(look: ShowpieceKit.Line, colors: ShowpieceKit.Colors, holder: Part, beams: { Beam })
+	local from, to = vector(look.from), vector(look.to)
+	local made = beamOf(CFrame.new(from), CFrame.new(to), colors[look.color], look.wide, look.bright, holder)
+	made.Name = "Line"
+	made.Segments = 1
+	made.Transparency = NumberSequence.new(look.clear[1], look.clear[2])
+	made.TextureMode = Enum.TextureMode.Wrap
+	made.TextureLength = (to - from).Magnitude / look.streaks
+	made.TextureSpeed = look.speed / made.TextureLength
+	table.insert(beams, made)
 end
 
 -- The bones of every mesh of the model, by name. A bone that moves several meshes is in each of them.
@@ -166,6 +217,17 @@ local function add(block: BasePart, near: Showpieces.Near, scene: ShowpieceKit.S
 		local spot = spotAt(look.at, holder)
 		table.insert(lamps, { look = look, made = lampOf(look, colors, spot), spot = spot })
 	end
+	local beams: { Beam } = {}
+	for _, look in scene.rings or {} do
+		if look.light or not near.isLight then
+			addRing(look, colors, holder, beams)
+		end
+	end
+	for _, look in scene.lines or {} do
+		if look.light or not near.isLight then
+			addLine(look, colors, holder, beams)
+		end
+	end
 	local fading: { BasePart } = {}
 	local fades = if scene.fades then cover.skin:FindFirstChild(scene.fades) else nil
 	for _, item in if fades then fades:GetDescendants() else {} do
@@ -187,6 +249,7 @@ local function add(block: BasePart, near: Showpieces.Near, scene: ShowpieceKit.S
 		down = 0,
 		air = air,
 		lamps = lamps,
+		beams = beams,
 		colors = colors,
 		drawn = 0,
 		hidden = 0,
@@ -264,6 +327,9 @@ local function follow(piece: Shown)
 	end
 	for _, each in piece.air do
 		each.made.LocalTransparencyModifier = hidden
+	end
+	for _, each in piece.beams do
+		each.LocalTransparencyModifier = hidden
 	end
 	for _, each in piece.lamps do
 		each.made.Enabled = hidden < 0.5

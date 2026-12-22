@@ -229,8 +229,10 @@ def main():
     counts = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objects}
     print("KIT", name, "triangles", sum(counts.values()), counts, "hidden removed", removed)
     print("KIT size", part.size, "low", [round(x, 2) for x in low], "high", [round(x, 2) for x in high])
+    # How far a part may stand past each side of its block, for the few where a person approved it.
+    past = getattr(module, "STICKS_OUT", (0, 0, 0))
     for i in range(3):
-        if low[i] < -part.size[i] / 2 - 0.01 or high[i] > part.size[i] / 2 + 0.01:
+        if low[i] < -part.size[i] / 2 - past[i] - 0.01 or high[i] > part.size[i] / 2 + past[i] + 0.01:
             print("KIT FAIL: leaves its block on axis", "XYZ"[i])
     if hasattr(module, "light"):
         # A showpiece: this is the one with bones, which the game only shows up close. Every mech carries the light one.

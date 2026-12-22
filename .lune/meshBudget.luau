@@ -20,6 +20,7 @@ local SHOWPIECES: { [string]: boolean } = {
 	ForbiddenBlink2 = true,
 	ForbiddenEmp2 = true,
 	ForbiddenHoverPad2 = true,
+	ForbiddenRailgun = true,
 	ForbiddenRamPlate2 = true,
 	ForbiddenShield2 = true,
 	ForbiddenThruster2 = true,
