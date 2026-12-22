@@ -239,7 +239,7 @@ function PlayerMenu.start()
 
 	local wheel = Wheel.create({
 		name = "PilotWheel",
-		hints = { { key = KEY.Name, text = "Close" } },
+		hints = { { key = KEY.Name, pad = Enum.KeyCode.ButtonB, text = "Close" } },
 		hidden = function()
 			target, shownSlices = nil, ""
 		end,

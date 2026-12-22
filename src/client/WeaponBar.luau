@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local WeaponPick = require(Shared:WaitForChild("WeaponPick"))
+local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
@@ -249,7 +250,8 @@ function WeaponBar.start()
 			made.name.Size = UDim2.fromOffset(usual, 16)
 			made.name.TextSize = if small then 11 else 13
 			made.name.TextColor3 = if picked then Ui.colors.rust else Ui.colors.bone
-			made.badge.Visible = not small and at <= #KEYS
+			-- A controller steps through the kinds, so no button picks one by itself.
+			made.badge.Visible = not small and at <= #KEYS and KeyNames.onKeys()
 		end
 		for at = #kinds + 1, #tiles do
 			tiles[at].button.Visible = false

@@ -13,6 +13,7 @@ local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 
+local PadKeys = require(script.Parent:WaitForChild("PadKeys"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local ContractScreen = {}
 
@@ -187,7 +188,7 @@ local function rewardCard(parent: Instance, reward: Step, name: string, isBest: 
 		tag.ZIndex = 3
 		best = tag
 	end
-	local match = ShopUi.label(holder, name, 16, ShopUi.fonts.title)
+	local match = ShopUi.label(holder, string.upper(name), 16, ShopUi.fonts.title)
 	match.AnchorPoint = Vector2.new(0, 1)
 	match.Position = UDim2.fromScale(0, 1)
 	match.Size = UDim2.new(1, 0, 0, LABEL_HEIGHT - 4)
@@ -397,9 +398,9 @@ local function rewardRow(scroll: ScrollingFrame, page: Frame, words: Words): Rew
 			if not item.best then
 				fill(item.card, if isEarned then EARNED_FILL else CARD_FILL)
 			end
-			-- The best one glows gold until it is earned, as the top grades do in the shop.
+			-- The best one glows purple until it is earned. In gold it looked like the next one.
 			local glows = isNext or (item.best ~= nil and not isEarned)
-			item.stroke.Color = if glows then colors.rust else colors.line
+			item.stroke.Color = if isNext then colors.rust elseif glows then WARDEN_COLOR else colors.line
 			item.stroke.Thickness = if isNext then 5 elseif glows then 4 else 3
 			item.match.TextColor3 = if isNext then colors.rust elseif isEarned then colors.good else colors.dim
 		end
@@ -573,6 +574,29 @@ function ContractScreen.start()
 	end
 	pick(openTab)
 
+	-- A controller goes through the tabs with the two buttons at its top edge, as console games do.
+	local function step(by: number)
+		local at = table.find(TABS, openTab) or 1
+		pick(TABS[(at - 1 + by) % #TABS + 1])
+	end
+	local listen = PadKeys.create("DailyTabs", {
+		[Enum.KeyCode.ButtonL1] = function()
+			step(-1)
+		end,
+		[Enum.KeyCode.ButtonR1] = function()
+			step(1)
+		end,
+	})
+	local tabKeys: { TextLabel } = {}
+	local tabRow = menu.window.body:FindFirstChild("Tabs")
+	if tabRow then
+		for at, text in { "L1", "R1" } do
+			local key = ShopUi.key(tabRow, text, 22)
+			key.LayoutOrder = if at == 1 then 0 else #TABS + 1
+			tabKeys[at] = key
+		end
+	end
+
 	-- Sizes both pages and the reward cards to the window.
 	local function layOut()
 		local area = menu.window.body.AbsoluteSize
@@ -604,6 +628,10 @@ function ContractScreen.start()
 
 	local function refresh()
 		menu.update(true)
+		listen(menu.isShown())
+		for _, key in tabKeys do
+			key.Visible = PadKeys.isUsed()
+		end
 		local held = player:GetAttribute("Scrap")
 		scrap.Text = `SCRAP {UiText.number(if typeof(held) == "number" then held else 0)}`
 		local now = workspace:GetServerTimeNow()

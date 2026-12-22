@@ -71,7 +71,7 @@ function Emotes.start()
 
 	local wheel = Wheel.create({
 		name = "EmoteWheel",
-		hints = { { key = "G", text = "Hold, point, let go" }, { key = "1-8", text = "Quick pick" } },
+		hints = { { key = "G", pad = PAD, text = "Hold, point, let go" }, { key = "1-8", text = "Quick pick" } },
 		more = { text = "Change emotes", act = EmoteScreen.open },
 	})
 	local function open()
