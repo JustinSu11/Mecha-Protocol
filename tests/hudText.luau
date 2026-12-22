@@ -97,6 +97,8 @@ small.earned = {
 local short = "Match over, shield 450\nDana wins\nYou earned 1600 Scrap and 220 XP\n"
 	.. "New: 1 crate, 2 achievements, 1 contract done, 1 match reward, 1 level"
 assert(HudText.compact(small) == short)
+-- The card after the player's mech is destroyed names what they got.
+assert(HudText.gains(small.earned) == "800 Scrap, Rustbox and 2 more", HudText.gains(small.earned))
 local rewardLine = false
 for _, line in HudText.lines(small) do
 	rewardLine = rewardLine or (line.text == "Match reward for 5 today: 800 Scrap" and line.tone == "Prize")
@@ -106,6 +108,7 @@ small.earned = { scrap = 800, xp = 0, crates = {}, feats = {}, contracts = {}, m
 local withOvertime = HudText.results(small)
 assert(withOvertime and string.find(withOvertime.extras, "Overtime (+400 Scrap)", 1, true), "Overtime isn't named")
 small.earned = { scrap = 800, xp = 0, crates = {}, feats = {}, contracts = {}, matchRewards = {} }
+assert(HudText.gains(small.earned) == "")
 assert(HudText.compact(small) == "Match over, shield 450\nDana wins\nYou earned 800 Scrap and 0 XP")
 
 -- The HUD colors each line and draws bars from the same lines, so they have to say how they should look.

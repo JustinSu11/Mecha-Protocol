@@ -6,6 +6,7 @@ local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local AbilityDials = require(script.Parent:WaitForChild("AbilityDials"))
+local AfterDeath = require(script.Parent:WaitForChild("AfterDeath"))
 local AlertBanner = require(script.Parent:WaitForChild("AlertBanner"))
 local Builder = require(script.Parent:WaitForChild("Builder"))
 local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
@@ -494,6 +495,7 @@ function Hud.start()
 	local levelRow = HangarHead.level(gui)
 	local resultsBand = ResultsBand.create(gui)
 	local teams = createTeams(gui)
+	local updateAfterDeath = AfterDeath.create(gui)
 	-- Alerts stand in the top right corner, clear of the middle of the screen.
 	local playerGui = player:WaitForChild("PlayerGui")
 	local alertGui = Instance.new("ScreenGui")
@@ -698,6 +700,8 @@ function Hud.start()
 			local inviteGui = playerGui:FindFirstChild(name)
 			invite = math.max(invite, if inviteGui then number(inviteGui, "Bottom") else 0)
 		end
+		local isCovered = isBusy or Wheel.isOpen() or not ProximityPromptService.Enabled
+		updateAfterDeath(shown.phase, shown.earned, isCovered, screen)
 		updateAlert(fighter ~= nil, mustWait, screen, screen.Y * 0.02 + below, invite)
 	end
 	gui.Parent = playerGui

@@ -361,6 +361,39 @@ newThings = function(state: State, earned: Earned): string
 	return table.concat(extras, ", ")
 end
 
+-- What a match gave besides Scrap and XP, by name, for the card after the player's mech is destroyed. It names two and
+-- counts the rest. Empty without any.
+function HudText.gains(earned: Earned): string
+	local names: { string } = {}
+	for _, matches in earned.matchRewards do
+		local reward = MatchRewards.at(matches)
+		if reward then
+			table.insert(names, MatchRewards.describe(reward))
+		end
+	end
+	for _, id in earned.contracts do
+		local item = Contracts.get(id)
+		if item then
+			table.insert(names, Contracts.describe(item))
+		end
+	end
+	for _, id in earned.crates do
+		table.insert(names, Crates.list[id].name)
+	end
+	for _, id in earned.feats do
+		local item = Achievements.get(id)
+		if item then
+			table.insert(names, Achievements.describe(item))
+		end
+	end
+	local rank, title = PilotRanks.of(earned.rank or ""), Titles.byId[earned.rank or ""]
+	if rank and title then
+		table.insert(names, `{title.name} rank`)
+	end
+	local more = #names - 2
+	return table.concat(names, ", ", 1, math.min(#names, 2)) .. (if more > 0 then ` and {more} more` else "")
+end
+
 -- The line for a new pilot rank, by the ID of its title. Nothing for "".
 function HudText.rank(id: string): string?
 	local rank, title = PilotRanks.of(id), Titles.byId[id]

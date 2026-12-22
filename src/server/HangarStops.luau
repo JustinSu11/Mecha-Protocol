@@ -24,7 +24,8 @@ function HangarStops.start(yard: Model): { string }
 	return names
 end
 
-local function canTravel(player: Player): boolean
+-- Whether a player is on foot in the hangar and free to be moved.
+function HangarStops.canTravel(player: Player): boolean
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	-- Spectators are held in their seat until they leave it.
@@ -32,14 +33,14 @@ local function canTravel(player: Player): boolean
 end
 
 function HangarStops.goHome(player: Player)
-	if canTravel(player) then
+	if HangarStops.canTravel(player) then
 		Docks.bringHome(player)
 	end
 end
 
 function HangarStops.go(player: Player, name: string)
 	local plate = stops[name]
-	if not plate or not canTravel(player) then
+	if not plate or not HangarStops.canTravel(player) then
 		return
 	end
 	local streamed, problem = pcall(function()
@@ -50,7 +51,7 @@ function HangarStops.go(player: Player, name: string)
 	end
 	-- A lot can happen while that loads.
 	local character = player.Character
-	if not character or not canTravel(player) then
+	if not character or not HangarStops.canTravel(player) then
 		return
 	end
 	-- Somewhere on the plate, so players who arrive together don't stand inside each other.
