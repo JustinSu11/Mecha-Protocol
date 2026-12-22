@@ -135,8 +135,8 @@ end
 IceWolf.lamps = {
 	-- In its chest, and too short to turn the blizzard pink.
 	{ at = { 0, -2, 0 }, color = "core", reach = 5, bright = 0.7, beats = true },
-	-- Closer to the mech or brighter, it burns a white spot into the mech's side.
-	{ at = { 0, -2.2, 0 }, color = "gate", reach = 12, bright = 0.7 },
+	-- Only onto the wolf. In Studio, one that shone all around mirrored as a white spot on the mech.
+	{ at = { 0, -4.4, 0 }, color = "gate", reach = 14, bright = 0.9, to = "Top" },
 } :: { ShowpieceKit.Lamp }
 
 return IceWolf

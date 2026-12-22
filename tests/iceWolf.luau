@@ -153,13 +153,23 @@ near.block.attributes.Effects = green
 run(0.5)
 assert(effect(near) and effect(near) ~= usual, "A new color doesn't show")
 
+-- The ring's light only shines onto the wolf. One that shines on the mech mirrors there as a white spot.
+local cones = 0
+for _, item in near.block:GetDescendants() do
+	if item:IsA("SpotLight") then
+		cones += 1
+		assert(tostring(item.Face):find("Top") and item.Angle < 180, "The light of the ring shines on the mech")
+	end
+end
+assert(cones == 1, "The ring has no light that only shines onto the wolf")
+
 -- The player's own part turns see-through when it is in the way of the aim, and everything it shows goes with it.
 local function mostSeen(): (number, number)
 	local least, lit = 1, 0
 	for _, item in near.block:GetDescendants() do
 		if item:IsA("ParticleEmitter") or (item.Parent.Name == "Glow" and item:IsA("BasePart")) then
 			least = math.min(least, item.LocalTransparencyModifier)
-		elseif item:IsA("PointLight") and item.Enabled then
+		elseif (item:IsA("PointLight") or item:IsA("SpotLight")) and item.Enabled then
 			lit += 1
 		end
 	end
