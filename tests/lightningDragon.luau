@@ -136,6 +136,7 @@ local function dragonAt(mechs, x: number)
 	block.Name, block.Position, block.CFrame = Motion.ID, Vector3.new(x, 0, 0), CFrame.new(x, 0, 0)
 	skin.Name, skin.PrimaryPart = "Skin", thing("Part")
 	skin.PrimaryPart.Name, skin.PrimaryPart.CFrame, skin.PrimaryPart.Parent = "Root", block.CFrame, skin
+	block.LocalTransparencyModifier = 0
 	skin.Parent, block.Parent, mech.Parent = block, mech, mechs
 	return { mech = mech, block = block, skin = skin }
 end
@@ -340,6 +341,15 @@ assert(isStill(near), "A cloaked mech still shows its dragon")
 near.mech.attributes.Cloaked = nil
 run(0.5)
 assert(effect(near), "It comes back after a cloak")
+-- A part that fades because it is in the way of the player's aim takes its effect along. In Studio the black hole stayed in midair.
+near.block.LocalTransparencyModifier = 0.9
+run(1 / 60)
+assert(isStill(near), "The black hole stays when its part fades")
+run(0.5)
+assert(isStill(near) and not near.block:FindFirstChild("RestingDragon"), "It comes back on a faded part")
+near.block.LocalTransparencyModifier = 0
+run(0.5)
+assert(effect(near), "It doesn't come back after the fade")
 calm.ReducedMotionEnabled = true
 run(0.5)
 assert(isStill(near), "It moves for a player who asked for less motion")

@@ -79,28 +79,13 @@ LightningDragon.DISK = {
 	{ color = "core", radius = 3.95, wide = 0.9, streaks = 6, turns = -0.23, bright = 1.4, clear = 0.25, extra = true },
 	{ color = "core", radius = 4.7, wide = 1, streaks = 8, turns = -0.18, bright = 0.9, clear = 0.4, extra = true },
 } :: { Ring }
--- The hole bends the light of the disk's far side over its top and under its bottom: a thin bright edge, a gap, and one band
--- that fades outward. They always face the camera.
+-- The hole bends the light of the disk's far side over its top and under its bottom: a thin bright edge that always faces the
+-- camera, and a soft band around it, which is one of the glows. As rings, the band showed fine lines in Studio.
 LightningDragon.LENS = {
 	{ color = "hot", radius = 1.29, wide = 0.05, streaks = 0, turns = 0, bright = 1.3, clear = 0, extra = false },
 } :: { Ring }
--- The band is made of many thin rings, each a little fainter than the one inside it, so that nobody sees single rings.
-local BANDS, BAND_FROM, BAND_TO = 12, 1.42, 2.7
-for i = 0, BANDS - 1 do
-	local share, step = i / (BANDS - 1), (BAND_TO - BAND_FROM) / (BANDS - 1)
-	table.insert(LightningDragon.LENS, {
-		color = if share < 0.6 then "warm" else "core",
-		radius = BAND_FROM + step * i,
-		wide = step * 1.1,
-		streaks = 0,
-		turns = 0,
-		bright = 1.25,
-		clear = 1 - 0.8 * (1 - share) ^ 1.7,
-		extra = share > 0.7,
-	})
-end
--- The soft glows: behind all of it, in the disk, and on the foot below it. This is how wide each is.
-LightningDragon.GLOWS = { behind = 8, disk = 11, foot = 6 }
+-- The soft glows: behind all of it, the band of bent light, in the disk, and on the foot below it. This is how wide each is.
+LightningDragon.GLOWS = { behind = 8, band = 6.5, disk = 11, foot = 6 }
 -- How far the top of the foot is below the core.
 LightningDragon.FOOT = -2.15
 -- The boulders that lose dust to the core, in long bent streams.

@@ -846,7 +846,7 @@ Legs take quick, springy steps with the weight of a giant machine behind them. T
 - **Feet stand on the ground under them.** On a slope or a heap, each foot goes up to its own ground by up to 40% of the leg's length or down to it by up to 70%, or 110% for legs that go out to the side, and tilts to lie flat on it, by up to 35 degrees. The body settles by up to 50% of a leg so the lower foot gets there, and at least one foot always stands on the ground while a mech walks. Only the models do this: the blocks that get hit ride level, as before. The numbers are Claude's choice. Justin decided on 2026-12-22 that this goes into the game.
 - **Each step has weight.** The heel lands first and the foot slaps flat. It rolls onto its toes, lifts off slowly with the knee coming up and forward, swings ahead and comes down fast. One foot is always on the ground. On a mech with more legs, two legs next to each other never lift together.
 - **Legs never walk through each other.** When two feet would meet, such as on a two-legged mech that walks sideways, the steps get shorter and quicker, and land softer. They never get shorter than 40% of a full step. Legs on the long side of a spider mech also fan out while it walks: the front ones reach further forward and the back ones further back, by 40% of how far they sit from the middle. These details are Claude's choice.
-- **The body takes every step.** When a foot lands, the body drops, leans toward that foot and swings back up, so a mech never glides along with its legs moving below it. Justin asked for this on 2026-12-18. A mech on one leg bounces the same way. Only the models move: the camera and the shapes that take hits stay where they are, so this is not camera shake.
+- **The body takes every step.** When a foot lands, the body drops, leans toward that foot and swings back up, so a mech never glides along with its legs moving below it. Justin asked for this on 2026-12-18. A mech on one leg bounces the same way. Only the models move: the camera and the shapes that take hits stay where they are, so this is not camera shake. A body that hangs low leans as far, but never dips below the soles of its mech, so it can't hit the ground and slow the mech down (Claude's choice).
 - **Every landing shows and sounds.** A foot that lands throws up dust and thuds. It never shakes the camera: Justin ruled that out on 2026-12-18, because a room full of mechs would shake without end.
 - **Jumps and falls:** the legs tuck up in the air, and both feet slam down on landing. The faster the fall, the harder the stomp, up to 2.5 times a walking step.
 - **Slow mechs shuffle.** Below a quarter of the starter mech's speed, steps get shorter and softer instead of slower.
@@ -1332,12 +1332,14 @@ The body blocks are listed once, as medium. The other kinds have the numbers in 
 | 4 | Riot-Grade | Clean steel and thick armor | Small lights, vents, exhaust |
 | 5 | Military-Grade | Clean steel, real weapon shapes | Small lights, vents, exhaust |
 | 6 | Siege-Grade | Heavy steel, oversized shapes | Small lights, vents, exhaust |
-| 7 | Warlord-Grade | Bold shapes and moving pieces | Glowing energy, trails, a light aura |
-| 8 | Colossus-Grade | Huge shapes, exposed cores | Glowing energy, trails, a light aura |
-| 9 | Cataclysm-Grade | Exposed cores, barely contained | Glowing energy, trails, a light aura |
-| 10 | Extinction-Grade | Shapes that don't look human-made | Full aura, warped air, its own sounds and hit effects |
-| 11 | God-Grade | Shapes that don't look human-made, floating pieces | Full aura, warped air, its own sounds and hit effects |
-| 12 | Forbidden-Grade | Looks like it could end the world | Full aura, warped air, its own sounds and hit effects |
+| 7 | Warlord-Grade | Bold shapes and moving pieces | One living detail |
+| 8 | Colossus-Grade | Huge shapes, exposed cores | A whole piece taken over by the theme |
+| 9 | Cataclysm-Grade | Exposed cores, barely contained | Loose pieces that move around the part |
+| 10 | Extinction-Grade | Shapes that don't look human-made | Its own armor floats on a core, its own sounds and hit effects |
+| 11 | God-Grade | Shapes that don't look human-made, floating pieces | Light and floating pieces change its outline, its own sounds and hit effects |
+| 12 | Forbidden-Grade | Looks like it could end the world | A small world of its own, its own sounds and hit effects |
+
+The effects of grades 7 to 12 are the goal for [new parts from scratch](#new-parts-from-scratch). Parts from before keep their aura until they are replaced.
 
 - **Mechs look like the ones in Mech Revolution, and grade shows in wear, light and auras.** Justin asked for this on 2026-12-22 and said of [this row](references/mech-look/rarity-row.jpg) that it is exactly what they want. It replaces the Robocraft blend of 2026-12-21. Players still build every mech from parts: there are no prebuilt mechs. What that means is on [the page about the look](references/mech-look/README.md).
 - **Every type of part gets twelve different designs.** Justin asked for this on 2026-12-22, so parts don't look copied and pasted, and said after seeing [the twelve plain legs](models/plainlegs.md) that all the parts should follow that direction. The twelve share the joints and the finish, and each has its own main shapes, so you can tell them apart in plain grey.
@@ -1360,7 +1362,7 @@ Justin on 2026-12-22, about the lightning dragon EMP and six showpieces: "So the
 3. **Little movement:** a living core, slow breathing, slight floating, small lightning. Never "cutscene quality". A big moment only plays where it means something, such as the mirror that breaks when its shield goes down.
 4. **No "hat pieces".** A part looks right at every spot on a mech where it can be placed.
 5. **The core is never dull,** and the effects show what the part does. The dying star thruster draws its energy off a star.
-6. **It is worth its price.** In our simulation a Forbidden part costs 13,500 to 17,900 Robux in crates, so it has to look grand.
+6. **It is worth its price.** In our simulation a Forbidden part costs 13,500 to 17,900 Robux in crates, so it has to look grand. The first Event Horizon railgun was not grand enough. The second one is a benchmark now.
 7. **The game version looks as good as the approved preview.**
 
 **Our own checks, not Justin's words:**
@@ -1370,6 +1372,35 @@ Justin on 2026-12-22, about the lightning dragon EMP and six showpieces: "So the
 - 32 mechs that carry it run at 60 FPS. Phones are not measured yet.
 - Players can change its colors, effects included.
 - It still reads as the part it is, such as a wheel or a shield.
+
+#### New parts from scratch
+
+Justin asked for this on 2026-12-22: "Design the parts with their vfx so I can see how it looks put together". The model and its effects are designed together as one piece, for every type of part, from real references and never from our earlier parts. Plates and other [removed parts](#the-part-roster) don't come back, and body blocks stay as they are. The [parts made so far](references/new-parts/README.md) show what is meant. Parts that are in the game stay until Justin swaps them.
+
+**What Justin asked for:**
+
+- **Little movement.** One calm loop, such as breathing, slow turning or slight floating. No build-up and burst.
+- **No "hat pieces".** A part has no obvious top. It looks right on the front, the side, the back, the top and underneath, wherever it can be placed. Show each new part in at least two spots.
+- **Rarity shows in how far the effect goes.** The first samples were right for grade 7, and each grade above needs more. Extinction is a slight step up from what was shown for it, and Forbidden follows [its own quality bar](#forbidden-quality).
+
+**What each step adds** (Claude's choice). A grade keeps what the ones below it have, and it gets stronger through its design and its light, not through more movement:
+
+| Grade | What the part does |
+| --- | --- |
+| 7 Warlord | One detail is alive, such as blood that runs through a hose |
+| 8 Colossus | The theme has taken over a whole piece, such as a frozen calf or a storm in a glass ball |
+| 9 Cataclysm | Loose pieces move around the part |
+| 10 Extinction | The part's own armor floats on its core |
+| 11 God | Floating pieces and light change its outline |
+| 12 Forbidden | A small world of its own |
+
+**Rules for building them** (Claude's choice):
+
+- The effect comes out of the model. Cover the glow, and the theme can still be read.
+- All of a part's effect colors come from one main color, so players can recolor it.
+- Two sets differ in how they move, not only in color. Parts of one set share the idea of their effect.
+- The shape stays readable on a mech full of rare parts.
+- The game version keeps to the limits on meshes, bones and particles in this chapter, and is compared with the approved preview from the same camera.
 
 #### Several designs in each grade
 
