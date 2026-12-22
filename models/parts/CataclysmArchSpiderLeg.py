@@ -4,7 +4,7 @@ from kit import spiderleg
 
 GRADE = "Cataclysm"
 COLORS = ("#1f5560", "#5b7f86", "#cfe6e8", "#17191d", "#8d8f92")
-GLOW = "#22d6ff"
+GLOW = "#c8963c"
 
 
 def build():

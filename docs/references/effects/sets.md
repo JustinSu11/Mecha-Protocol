@@ -23,38 +23,38 @@ The idea of one vision for a whole line of weapons is how [Riot makes Valorant's
 | Elephant Guard | Molten orange flames and falling sparks | War Elephant, Conqueror Leg, Conqueror Arm, War Drum, Warcry, Skullcracker, Warhorse |
 | Blood Throne | Dark red fire that drips like hot wax | Overlord Core, Iron Throne, Decree, Ultimatum, Tribute, Warlord's Yoke, War Chariot |
 | Red Banner | Torn ribbons of pink-red light in the wind | Banner Wind, Warband Crawler, Warlord's Welcome, Rabble Rouser, Warpaint, Warlord's Shoulder, Warlord's Ward |
-| Night Raid | Indigo smoke with amber sparks blinking in it | Ambush, Silencer, Blitz Skate, Raider's Haul, Bounty Hunter, War Compass, Headhunter |
-| Beastmaster | Green embers and black feathers of smoke | War Hawk, Vulture's Bane, Warlord's Fist, Warlord's Wrist, Warlord's Whip, Lifeline, Warpath, War Spider |
+| Night Raid | Slow indigo flames and smoke with amber sparks blinking in it | Ambush, Silencer, Blitz Skate, Raider's Haul, Bounty Hunter, War Compass, Headhunter |
+| Beastmaster | Green embers and black feathers of smoke | War Hawk, Vulture's Bane, Warlord's Fist, Warlord's Wrist, Warlord's Whip, Lifeline, Warpath |
 
 ## Colossus
 
 | Set | The effect | Parts |
 | --- | --- | --- |
 | Living Mountain | Teal crystal dust and slowly circling pebbles | Hanging Mountain, Spine of the Mountain, Heart of the Mountain, Mountain Heart, Mountain Plate, Mountain Cleaver, Canyon Leaper |
-| Thunderhead | Dark cloud with blue lightning jumping through it | Thunderbird, Thunderstone, Thunderhead, Stormchaser, Cloudbreaker, Cyclone Pad, Skyfall, Forked Lightning |
+| Thunderhead | Blue fire that flickers in bursts, with lightning jumping through it | Thunderbird, Thunderstone, Thunderhead, Stormchaser, Cloudbreaker, Cyclone Pad, Skyfall |
 | Volcano | Lava drops, black smoke and heat | Volcano Vent, Eruptor, Groundbreaker, Millstone, Rockslide, Goliath Crawler, Keystone |
 | Titan | Slow golden light and bronze sparks | Titan Arm, Titan Leg, Titan Mind, Titan Fist, Titan Knuckle, Colossus Core, Atlas Beam |
-| Glacier | Cold white fog that sinks, with snow | Leviathan Tail, Glacier Tread, Avalanche, Boulder Runner, Seven-League Boot, Planet Socket, Long Shadow |
+| Glacier | Cold blue flames that barely rise, over white fog that sinks, with snow | Leviathan Tail, Glacier Tread, Avalanche, Boulder Runner, Seven-League Boot, Planet Socket, Long Shadow |
 
 ## Cataclysm
 
 | Set | The effect | Parts |
 | --- | --- | --- |
 | Faultline | Lava arcs spitting out of the seams | Tectonic Leg, Faultline Frame, Faultline Beam, Faultcutter, Fault Skater, Fracture Hinge, Rupture Socket |
-| Earthquake | Ocher dust and stones jumping off the ground | Quake Leg, Tremor Talon, Earthshaker, Aftershock, Landslide, Earthgrinder, Shatterplate |
-| Hurricane | Rain and wind whipping around in a circle | Stormline, Hurricane Pad, Eye of the Storm, Stormwall, Shrapnel Storm, Hailfire, Rift Jumper, Waterspout |
+| Earthquake | Ocher fire in bursts, with dust and stones jumping off the ground | Quake Leg, Tremor Talon, Earthshaker, Aftershock, Landslide, Earthgrinder, Shatterplate |
+| Hurricane | Rain and wind whipping around in a circle | Stormline, Hurricane Pad, Eye of the Storm, Stormwall, Shrapnel Storm, Hailfire, Rift Jumper |
 | Firestorm | Pink and yellow fire twisting like a tornado | Firestorm, Firebloom, Phoenix Thread, Solar Flare, Meteor Shower, Eruption, Ruin Roller |
-| Doomsday | Sick yellow-green gas with buzzing specks | Plague Crawler, Plague of Locusts, Doom Engine, Doomsayer, Evil Eye, Cataclysm Cannon, Cataclysm Arm |
+| Doomsday | Sick yellow-green flames that twist, with gas and buzzing specks | Plague Crawler, Plague of Locusts, Doom Engine, Doomsayer, Evil Eye, Cataclysm Cannon, Cataclysm Arm |
 
 ## Extinction
 
 | Set | The effect | Parts |
 | --- | --- | --- |
-| Ice Age | Freezing fog and ice needles hanging still | Mammoth Leg, Dead Air, Last Rites, Still Point, Last Thought, Vanishing Point, Extinction March |
+| Ice Age | Pale ice-blue flames, slow and tall, and ice needles hanging still | Mammoth Leg, Dead Air, Last Rites, Still Point, Last Thought, Vanishing Point, Extinction March |
 | Meteor | White-hot streaks and burning rocks | Meteor Trail, Meteor Plow, Falling Star, Comet Wheel, Impact Event, Dinosaur Killer, Orbit Socket |
 | Fossil | Honey amber light with bone dust | Fossil Frame, Fossil Fuel, Tyrant Leg, Raptor Leg, Amber Joint, Amber Shell, Bone Rain |
-| Ashfall | Grey ash falling around dying embers | Ashfall, Ash Rain, Dead Sky, Sky Burial, Empty Sky, Last Light, Last Witness, Ash Walker |
-| Reaper | Ghost-green mist with a dark trail | Reaper Arm, Last Harvest, Carrion Swarm, Last Swarm, No Escape, Spine of the Last, Extinct Shell |
+| Ashfall | Low flames of dying embers, with grey ash falling around them | Ashfall, Ash Rain, Dead Sky, Sky Burial, Empty Sky, Last Light, Last Witness |
+| Reaper | Tall ghost-green flames with a dark trail | Reaper Arm, Last Harvest, Carrion Swarm, Last Swarm, No Escape, Spine of the Last, Extinct Shell |
 
 ## God
 

@@ -4,7 +4,7 @@ from kit import spiderleg
 
 GRADE = "Forbidden"
 COLORS = ("#17131a", "#3a2c3c", "#d8324f", "#17191d", "#8d8f92")
-GLOW = "#ff0a5a"
+GLOW = "#9650ff"
 
 
 def build():

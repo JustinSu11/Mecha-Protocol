@@ -25,7 +25,7 @@ local DRIFT, DRIFT_TIME = 0.8, 1.8
 local PICTURES: { [string]: string } = {
 	Smoke = "rbxasset://textures/particles/smoke_main.dds",
 	-- One tongue of flame over its life, in 4 x 4 frames. models/fx/flame.py draws it.
-	Fire = "rbxassetid://0",
+	Fire = "rbxassetid://77291697056409",
 	Spark = "rbxasset://textures/particles/sparkles_main.dds",
 }
 
