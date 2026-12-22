@@ -1,0 +1,3 @@
+MediumBlock color 112374333695259 normal 135107679771882
+MediumBlockHalf color 95316020927502 normal 131140620940750
+Shared place: backup version 211, saved with the two materials as version 212
