@@ -13,6 +13,10 @@ from kit.kit import _curve, frame
 FLAT = Matrix.Identity(4)
 # A shell cut across: one flat ridge and slanted sides. Half widths, and heights over the line it follows.
 SECTION = [(-1, -0.35), (-0.95, 0.15), (-0.55, 0.85), (0.55, 0.85), (0.95, 0.15), (1, -0.35), (0.7, -0.5), (-0.7, -0.5)]
+# Other ways to cut it, so that two parts of a type don't look like copies: a sharp keel, a square box and a groove in the middle.
+KEEL = [(-1, -0.35), (-0.96, 0.0), (-0.12, 0.98), (0.12, 0.98), (0.96, 0.0), (1, -0.35), (0.7, -0.5), (-0.7, -0.5)]
+SQUARE = [(-1, -0.4), (-1, 0.6), (-0.8, 0.86), (0.8, 0.86), (1, 0.6), (1, -0.4), (0.8, -0.5), (-0.8, -0.5)]
+GROOVE = [(-1, -0.4), (-0.85, 0.7), (-0.4, 0.9), (-0.16, 0.45), (0.16, 0.45), (0.4, 0.9), (0.85, 0.7), (1, -0.4)]
 EDGE = 0.22  # the flat edge at both ends of a shell
 # Where the pieces of a shell start and end, as shares of its length.
 CUTS = {
@@ -29,7 +33,7 @@ def state(grade):
     return "patched" if grade == 1 else "whole" if grade < 7 else "glowing" if grade < 10 else "floating"
 
 
-def shell(p, channel, points, sizes, out, start=0.0, end=1.0, side=(0, 1, 0)):
+def shell(p, channel, points, sizes, out, start=0.0, end=1.0, side=(0, 1, 0), section=SECTION):
     """One armor shell along a curve. Sizes are (half width, height), evenly spread along it, and out is where its ridge points.
 
     It returns a function that gives a plane to build on: at a share of the length, on the ridge (0) or on either flank (1, -1)."""
@@ -60,7 +64,7 @@ def shell(p, channel, points, sizes, out, start=0.0, end=1.0, side=(0, 1, 0)):
     for t, shrink in [(start, EDGE), *((t, 0) for t in inner), (end, EDGE)]:
         ridge = ways(t)[1]
         a, b = (max(x - shrink, 0.1) for x in thick(t))
-        rings.append([at(path, t) + side * (u * a) + ridge * (v * b) for u, v in SECTION])
+        rings.append([at(path, t) + side * (u * a) + ridge * (v * b) for u, v in section])
     p.loft(channel, FLAT, rings)
 
     def place(t, flank=0):
@@ -73,19 +77,19 @@ def shell(p, channel, points, sizes, out, start=0.0, end=1.0, side=(0, 1, 0)):
     return place
 
 
-def plating(p, grade, points, sizes, out, lift=2.0, side=(0, 1, 0)):
+def plating(p, grade, points, sizes, out, lift=2.0, side=(0, 1, 0), section=SECTION):
     """The main shell of a part, cut the way its grade is. The seams show black metal, or the glow from grade 7 up. From grade 10
     up its pieces float off the core. It returns the same function as `shell`."""
     kind, out = state(grade), Vector(out).normalized()
     core = "Hardware" if grade < 7 else "Glow"
-    place = shell(p, core, points, [(a * 0.8, b * 0.72) for a, b in sizes], out, 0.1, 0.985, side)
+    place = shell(p, core, points, [(a * 0.8, b * 0.72) for a, b in sizes], out, 0.1, 0.985, side, section)
     cuts = CUTS[kind]
     for i, (start, end) in enumerate(cuts):
         moved = [Vector(q) for q in points]
         if kind == "floating":
             moved = [q + out * lift * (1 - abs(i - 1.6) / 4.8) for q in moved]
         patch = kind == "patched" and i == 1
-        shell(p, "Secondary" if patch else "Primary", moved, [(a * 1.04, b) for a, b in sizes] if kind == "floating" else sizes, out, start, end, side)
+        shell(p, "Secondary" if patch else "Primary", moved, [(a * 1.04, b) for a, b in sizes] if kind == "floating" else sizes, out, start, end, side, section)
     return place
 
 

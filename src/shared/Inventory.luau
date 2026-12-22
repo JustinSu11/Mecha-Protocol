@@ -3,6 +3,7 @@
 local BuildRules = require("./BuildRules")
 local Grades = require("./Grades")
 local Parts = require("./Parts")
+local Sets = require("./Sets")
 
 local Inventory = {}
 
@@ -16,12 +17,15 @@ export type Entry = { id: string, left: number }
 
 local function matches(id: string, search: string): boolean
 	local part = Parts.list[id]
-	local text = string.lower(`{part.name} {Parts.jobs[id]} {Grades.names[part.grade]} {part.kind}`)
+	local set = Sets.of[id]
+	local text = string.lower(
+		`{part.name} {Parts.jobs[id]} {Grades.names[part.grade]} {part.kind} {if set then set.name else ""}`
+	)
 	return string.find(text, string.lower(search), 1, true) ~= nil
 end
 
 -- The parts a player owns, best grade first within each type of part. `kind` keeps one tab, and `search` keeps the
--- parts whose name, type or grade has that text in it.
+-- parts whose name, type, grade or set has that text in it.
 local CHASSIS = {
 	"JunkCube",
 	"JunkSlope",
@@ -67,14 +71,18 @@ function Inventory.entries(
 			return kindA < kindB
 		end
 		-- The free chassis pieces come first, the plain cube before its shapes, as players reach for them most.
-		local chassisA, chassisB = table.find(CHASSIS, a.id) or math.huge, table.find(CHASSIS, b.id) or math.huge
+		local chassisA = table.find(CHASSIS, Parts.first[a.id]) or math.huge
+		local chassisB = table.find(CHASSIS, Parts.first[b.id]) or math.huge
 		if chassisA ~= chassisB then
 			return chassisA < chassisB
 		end
 		if Parts.jobs[a.id] ~= Parts.jobs[b.id] then
 			return Parts.jobs[a.id] < Parts.jobs[b.id]
 		end
-		return partA.grade > partB.grade
+		if partA.grade ~= partB.grade then
+			return partA.grade > partB.grade
+		end
+		return a.id < b.id
 	end)
 	return entries
 end

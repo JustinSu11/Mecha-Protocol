@@ -97,6 +97,26 @@ local function gun(colors: Colors, streams: { Stream }, isFull: boolean): Aura
 	}
 end
 
+-- Over the housing of a shotgun, which is half as long.
+local HOUSING_SHARDS: { Shard } = {
+	{ middle = { 0.5, 6.4, 3 }, size = { 1.4, 2.6, 0.9 }, lean = -14 },
+	{ middle = { -0.8, 7.4, 6.5 }, size = { 1.1, 2.1, 0.7 }, lean = 18 },
+	{ middle = { 0.3, 8.2, 9.5 }, size = { 0.8, 1.6, 0.5 }, lean = -8 },
+}
+
+-- The aura of a shotgun: flames over the roof of its housing, behind the barrel. Like a railgun, it has no ring.
+local function housing(colors: Colors, streams: { Stream }, isFull: boolean): Aura
+	return {
+		follow = "Barrel",
+		middle = { 0, 3.8, 5.5 },
+		size = { 6, 1.5, 11 },
+		lean = 0,
+		streams = streams,
+		glow = { color = colors.body, reach = if isFull then 28 else 18, bright = if isFull then 2.5 else 1.2 },
+		shards = if isFull then HOUSING_SHARDS else {},
+	}
+end
+
 -- The aura of a quadruped leg: flames along the back of the long shin.
 local function leg(colors: Colors, streams: { Stream }, ring: boolean): Aura
 	return {
@@ -108,6 +128,27 @@ local function leg(colors: Colors, streams: { Stream }, ring: boolean): Aura
 		glow = { color = colors.body, reach = if ring then 40 else 24, bright = if ring then 3 else 1.5 },
 		ring = if ring then { color = mix(colors.body, WHITE, 0.4), wide = 22, middle = { 15.8, -21, 0 } } else nil,
 		shards = if ring then SHARDS else {},
+	}
+end
+
+-- In front of the thigh of a plain leg, smaller toward the top.
+local WALK_SHARDS: { Shard } = {
+	{ middle = { 0, 17.2, -9.6 }, size = { 2.4, 3.6, 1.2 }, lean = 8 },
+	{ middle = { 0.3, 20.6, -10.1 }, size = { 1.8, 2.8, 0.9 }, lean = -6 },
+	{ middle = { -0.2, 23.4, -10.6 }, size = { 1.2, 2, 0.6 }, lean = 10 },
+}
+
+-- The aura of a plain leg: flames up the front of the shin and past the knee.
+local function walkLeg(colors: Colors, streams: { Stream }, isFull: boolean): Aura
+	return {
+		follow = "Shin",
+		middle = { 0, -1, -5 },
+		size = { 6, 26, 4 },
+		lean = 0,
+		streams = streams,
+		glow = { color = colors.body, reach = if isFull then 40 else 24, bright = if isFull then 3 else 1.5 },
+		ring = if isFull then { color = mix(colors.body, WHITE, 0.4), wide = 22, middle = { 0, -24.6, 0 } } else nil,
+		shards = if isFull then WALK_SHARDS else {},
 	}
 end
 
@@ -175,8 +216,10 @@ end
 -- Only kinds of parts that have a model in the approved look. Add a kind here when its models are in. The second number is
 -- how big its flames are next to those of a leg.
 local SHAPES: { [string]: { fit: (Colors, { Stream }, boolean) -> Aura, scale: number } } = {
+	Leg = { fit = walkLeg, scale = 0.9 },
 	QuadLeg = { fit = leg, scale = 1 },
 	Railgun = { fit = gun, scale = 0.72 },
+	Scattergun = { fit = housing, scale = 0.6 },
 }
 
 Auras.list = {} :: { [string]: Aura }

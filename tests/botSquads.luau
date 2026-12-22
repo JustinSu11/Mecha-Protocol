@@ -4,6 +4,7 @@ local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local BotBuilds = require("../src/server/BotBuilds")
 local BotPlan = require("../src/server/BotPlan")
+local Parts = require("../src/shared/Parts")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 local FRAME = 1 / 60
@@ -110,7 +111,7 @@ local function open(speed: number, start: any, dockX: number?): World
 		end,
 	}
 	local services: { [string]: any } = {
-		ReplicatedStorage = { Shared = { MechDrive = MechDrive } },
+		ReplicatedStorage = { Shared = { MechDrive = MechDrive, Parts = Parts } },
 		RunService = {
 			PreSimulation = {
 				Connect = function(_, run)

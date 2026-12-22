@@ -31,8 +31,18 @@ local function point(x: number, y: number, z: number): Point
 	return { x = x, y = y, z = z }
 end
 
--- A plain leg stands straight, so it isn't in here.
 LegSkin.SHAPES = {
+	-- A two-legged mech's leg: the thigh leans forward to the knee, and the shin leans back to the ankle.
+	Leg = {
+		hip = point(0, 25, 0),
+		knee = point(0, 1, -2.6),
+		ankle = point(0, -18, 2.6),
+		tip = point(0, -25, 0),
+		pole = point(0, 0, -1),
+		step = 1,
+		width = 12,
+		fan = 0,
+	},
 	-- Goes up from the hip on the side of the mech, over a high knee, and down over a second knee to one sharp tip
 	-- far outside. The three pieces arch outward, each one steeper than the one before.
 	-- Crawlers fan their legs out when they walk, so the long shins of neighbors stay apart.
@@ -102,6 +112,13 @@ function LegSkin.pieceAt(shape: Shape, x: number, y: number, z: number): "Thigh"
 	return if away(at, shape.knee, low) < thigh then "Shin" else "Thigh"
 end
 
+-- Our own models say in the name of each mesh which piece it belongs to, such as `Body_Accent.Shin`. A guard over the knee can
+-- have its middle above the joint and still has to move with the shin.
+function LegSkin.pieceOf(name: string): "Thigh" | "Shin" | "Foot" | nil
+	local piece = string.match(name, "^Body_%a+%.(%a+)$")
+	return if piece == "Thigh" then "Thigh" elseif piece == "Shin" then "Shin" elseif piece == "Foot" then "Foot" else nil
+end
+
 local function share(skin: Model, name: string, usual: number): number
 	local own = skin:GetAttribute(name)
 	return if typeof(own) == "number" and own > 0 and own < 1 then own else usual
@@ -147,7 +164,7 @@ function LegSkin.split(block: BasePart, skin: Model, root: BasePart, job: string
 		if item:IsA("BasePart") and item ~= root then
 			local at = root.CFrame:PointToObjectSpace(item.Position)
 			if shape then
-				local piece = LegSkin.pieceAt(shape, at.X, at.Y, at.Z)
+				local piece = LegSkin.pieceOf(item.Name) or LegSkin.pieceAt(shape, at.X, at.Y, at.Z)
 				local list = if piece == "Foot" then foot elseif piece == "Shin" then shin else thigh
 				table.insert(if piece == "Mid" then mid else list, item)
 			else

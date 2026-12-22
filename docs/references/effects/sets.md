@@ -9,9 +9,11 @@ So each of the 204 parts of grades 7 to 12 belongs to one of 30 sets, five in ea
 This is a test render in Blender, not the game. The gun in it is a sample shape.
 
 - **What a set shares:** the color of the glow in the seams, the aura and how it moves. The shapes stay those of [the approved look](../mech-look/README.md).
+- **More designs, more parts:** the tables below list the first design of each part. [Second and third designs](../../DESIGN.md#several-designs-in-each-grade) name their set in `src/shared/Designs.luau`. Two designs of one part are never in the same set.
 - **What makes two sets different:** the color and the movement. A new color on the same flame isn't enough.
 - **What the grade adds** stays as it was: a light aura for grades 7 to 9, and a full one with floating shards and a ring under the legs for grades 10 to 12.
 - **Where the numbers are:** `src/shared/Sets.luau`. `src/shared/Auras.luau` fits them to each kind of part.
+- **Ashfall's seams** glow in its ember orange (255, 130, 70), because its grey can't be seen between grey and bone plates.
 - **Hits** of grades 10 to 12 follow the set as well (Claude's reading). That isn't built yet.
 
 The idea of one vision for a whole line of weapons is how [Riot makes Valorant's skins](https://playvalorant.com/en-us/news/dev/the-craft-and-fantasy-of-valorant-weapon-skins).
