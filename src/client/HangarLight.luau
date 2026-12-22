@@ -65,8 +65,9 @@ function HangarLight.start()
 		if Lighting.ClockTime ~= writtenClock then
 			outdoorClock = Lighting.ClockTime
 		end
-		local offset = camera.CFrame.Position - middle
-		blend = IndoorLight.step(blend, IndoorLight.isInside(offset, apothem), seconds)
+		local isIndoors =
+			IndoorLight.isIndoorView(camera.CFrame.Position - middle, camera.Focus.Position - middle, apothem)
+		blend = IndoorLight.step(blend, isIndoors, seconds)
 		local sky = layout:GetAttribute("Sky")
 		local stops = if typeof(sky) == "string" then IndoorLight.stops(sky) else 0
 		Lighting.Ambient = outdoorAmbient:Lerp(IndoorLight.AMBIENT, blend)

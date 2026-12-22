@@ -47,6 +47,21 @@ def straight_shell(p, s):
     p.turned("Accent", (0, y + 2.32 * n - 0.3, z), (0, 24, z), [(0, 0.6), (0.25, 0.72), (0.8, 0.3), (1, 0.08)], 16)
 
 
+
+def root(p, s):
+    """The thick old end of the shell. It covers the first third of the rail and leaves the gap between the rails open."""
+    def half(y, k):
+        points = []
+        for i in range(13):
+            a = math.pi * (i / 12)
+            points.append((math.cos(a) * 2.55 * k, y, s * (2.75 + math.sin(a) * 2.2 * k)))
+        return points + [(-1.9 * k, y, s * 1.7), (1.9 * k, y, s * 1.7)]
+
+    p.loft("Primary", FLAT, [half(y, k) for y, k in ((2.8, 0.9), (3.4, 1.0), (7.6, 0.93), (10.0, 0.8), (10.5, 0.7))])
+    for y, k in ((4.4, 1.0), (6.2, 0.97), (8.0, 0.93), (9.8, 0.83)):
+        p.loft("Secondary", FLAT, [half(y - 0.3, k * 0.97), half(y - 0.12, k * 1.02), half(y + 0.12, k * 1.02), half(y + 0.3, k * 0.97)])
+
+
 def build():
     p = Part("ExtinctionRailgun", (10, 48, 10), seed=263)
     with p.group("Black core with the light strip"):
@@ -59,6 +74,7 @@ def build():
     with p.group("Two straight shells"):
         for s in (1, -1):
             straight_shell(p, s)
+            root(p, s)
             conductor(p, s, 1.3, 0.72, y1=18.0)
             p.slab("Hardware", right(-0.42), flip(box(5.0, 1.4, 18.0, 2.6), s), 0.84, 0.05, both=True)
     with p.group("Ammonite shell"):
