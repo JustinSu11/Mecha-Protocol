@@ -9,6 +9,7 @@ for _, scene in
 		require("./OtherMirror") :: ShowpieceKit.Scene,
 		require("./RamClock") :: ShowpieceKit.Scene,
 		require("./Spellbook") :: ShowpieceKit.Scene,
+		require("./VolcanoWheel") :: ShowpieceKit.Scene,
 	}
 do
 	scenes[scene.ID] = scene

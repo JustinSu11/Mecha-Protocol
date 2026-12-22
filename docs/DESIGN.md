@@ -1453,6 +1453,7 @@ A few Forbidden parts are a scene of their own instead of a machine with an aura
 - **The third is [Dead Stop](models/ram-clock.md),** the second Forbidden ram plate: gears that tick around a dial, behind a toothed jaw. Justin approved its preview.
 - **The fourth is [The Other Side](models/other-mirror.md),** the second Forbidden shield: a cracked mirror with a moon in it, which breaks apart when the shield goes down. Justin approved its preview.
 - **The fifth is [Unwritten](models/spellbook-pad.md),** the second Forbidden hover pad: an old spellbook that lies open on top of a ring of runes. One page turns by itself, and each pad has a rune circle of about its own size on the ground under it. Justin approved its preview and chose all of that on 2026-12-22, with no big circle under the mech and no loose pages. It joins the mech with its side instead of its top, because the mech would hide the book (Claude's choice, and Justin knows).
+- **The sixth is [Slow Burn](models/volcano-wheel.md),** the second Forbidden wheel: a tire of broken volcanic rock over molten lava, with a whirlpool of lava behind its spokes. Justin approved its preview. The arm that holds it doesn't roll.
 - **A showpiece moves little, all the time.** Justin's words, 2026-12-22: the first films of the next ones were "cutscene quality", and they want "minimal movement/animation", like the dragon's breathing, the static and the slight floating of the boulders. So no story, no build-up and no burst (Claude's reading: this counts for every showpiece). The one exception is Justin's: a mirror shield that breaks apart when the shield breaks or goes down. Loose pieces, such as ice shards, stay in place and only float: Justin wants no swirling.
 - **It doesn't have to be a creature.** Justin said so on 2026-12-22.
 - **A showpiece may have bones,** so that it can move like something alive. Justin allowed it on 2026-12-22, only for showpieces that `.lune/meshBudget.luau` names. They still have at most 6 meshes.
@@ -1462,7 +1463,7 @@ A few Forbidden parts are a scene of their own instead of a machine with an aura
 - **It plays its own effect instead of its set's** (Claude's choice). Only the 3 closest move, counted over all showpieces together, and all others rest in the same pose. Rune circles on the ground don't count: the 32 closest pads each have one, 12 on a phone.
 - **All colors of its effect are in one table,** and the color a player picks for the effects of the part changes all of them.
 - **The center is the most exciting place.** Justin called the first plain black core "very dull looking". It is now a black hole with a hot disk of gas that spins into it.
-- **Only the look differs,** like with every other design: Dragonstorm has the stats of Heat Death, Absolute Zero those of the first Forbidden blink, Dead Stop those of the first Forbidden ram plate, The Other Side those of the first Forbidden shield, and Unwritten those of the first Forbidden hover pad.
+- **Only the look differs,** like with every other design: Dragonstorm has the stats of Heat Death, Absolute Zero those of the first Forbidden blink, Dead Stop those of the first Forbidden ram plate, The Other Side those of the first Forbidden shield, Unwritten those of the first Forbidden hover pad, and Slow Burn those of the first Forbidden wheel.
 
 **Example: cannons**
 

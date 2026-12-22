@@ -126,6 +126,7 @@ Designs.list = {
 	ForbiddenShield = { { name = "The Other Side", set = "Nightmare" } },
 	-- Its book lies on top, so it joins with its side.
 	ForbiddenHoverPad = { { name = "Unwritten", set = "Forbidden Knowledge", mount = "Left" } },
+	ForbiddenWheel = { { name = "Slow Burn", set = "World's End" } },
 	ForbiddenRamPlate = { { name = "Dead Stop", set = "Zero Hour" } },
 	JunkRailgun = {
 		{ name = "Tank Shocker" },

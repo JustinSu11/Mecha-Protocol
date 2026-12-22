@@ -3,6 +3,7 @@
 -- shows moving, and takes it off again. A mech in the builder has the full one already.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Fork = require(Shared:WaitForChild("Fork"))
 local Upright = require(Shared:WaitForChild("Upright"))
 
 local FullSkin = {}
@@ -59,6 +60,7 @@ function FullSkin.put(block: BasePart, skin: Model): Cover?
 	local weld = Instance.new("Weld")
 	weld.Part0, weld.Part1 = root, middle
 	weld.Parent = middle
+	Fork.hold(block, full, middle)
 	full.Parent = block
 	local under: { [BasePart]: number } = {}
 	for _, item in skin:GetDescendants() do

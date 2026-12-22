@@ -190,6 +190,21 @@ Send me a picture of it.
 - **Rain of Ruin** stays as Justin approved it. Your two points, the flat red slab from the side and the missing path from the ring to each barrel, go into the Forbidden mortar that gets designed together with its effects, see [New parts from scratch](DESIGN.md#new-parts-from-scratch). There is no firing preview of the current one to wait for.
 - **Still to come:** the new meshes of Cataclysm Launcher 1 and Forbidden Launcher 2, with the round deeper in the mouth, get uploaded in a later Studio turn. The place shows the old ones until then.
 
+### D12221225. Slow Burn, the sixth showpiece: sync `dev`, then judge the look
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 12:25 UTC, by Claude
+- **Updated:** 2026-12-22 15:45 UTC, by Claude
+
+Justin approved the preview of a volcano wheel. [The sheet](models/volcano-wheel.md) shows it next to the model for the game. It works like D12221110.
+
+1. **Now:** judge the sheet with the seven questions. It has no wireframe view, because Claude's computer can't draw it.
+2. **Sync `dev`** once #917 is merged. The models are in the shared place since version 246 (backup 245), so nothing needs an upload. Until the sync they don't move there.
+3. **Play with `ForbiddenWheel2`:** put wheels on both sides with the builder's mirror. The arm has to be between the wheel and the mech on both.
+
+**How we know it works:** in Studio the tire rolls as far as the mech drives while its arm stays upright, the embers rise straight up, and 32 mechs with four of these wheels each hold 60 frames per second.
+
 ### D12221204. Unwritten, the fifth showpiece: sync `dev`, then judge the look
 
 - **Owner:** Danny's agent

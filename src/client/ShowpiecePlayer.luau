@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local EffectColor = require(Shared:WaitForChild("EffectColor"))
+local Fork = require(Shared:WaitForChild("Fork"))
 local FullSkin = require(script.Parent:WaitForChild("FullSkin"))
 local ShowpieceKit = require(Shared:WaitForChild("ShowpieceKit"))
 local ShowpieceScenes = require(Shared:WaitForChild("ShowpieceScenes"))
@@ -144,10 +145,11 @@ local function add(block: BasePart, near: Showpieces.Near, scene: ShowpieceKit.S
 	holder.Massless = true
 	holder.CanCollide, holder.CanTouch, holder.CanQuery, holder.CastShadow = false, false, false, false
 	-- The model bounces and leans with the mech's body, and the block that gets hit doesn't. At rest, both are in the same place.
-	local follows = near.skin.PrimaryPart or block
+	local follows = if scene.rolls then block else near.skin.PrimaryPart or block
 	-- On a wall the scene is turned, and the foot isn't.
 	local turned = block:GetAttribute(Upright.ATTRIBUTE)
-	local at = if typeof(turned) == "CFrame" then turned else CFrame.identity
+	-- What rolls sits on the block, and the model of a wheel on the other side of the mech is turned around.
+	local at = if typeof(turned) == "CFrame" then turned elseif scene.rolls then Fork.turn(block) else CFrame.identity
 	holder.CFrame = follows.CFrame * at
 	local weld = Instance.new("Weld")
 	weld.Part0, weld.Part1, weld.C0 = follows, holder, at

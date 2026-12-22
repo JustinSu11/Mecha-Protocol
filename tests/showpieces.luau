@@ -76,6 +76,10 @@ local function modelOf(name: string, pieces: { { name: string, channel: string, 
 		local part = Instance.new("MeshPart")
 		part.Name, part.CFrame, part.Parent = piece.name, CFrame.new(piece.at), folder
 		part.Color = Color3.fromRGB(1, 2, 3)
+		part:SetAttribute("Fork", string.match(piece.name, "Fork$") ~= nil)
+		-- The model comes welded together.
+		local weld = Instance.new("Weld")
+		weld.Part0, weld.Part1, weld.Parent = root, part, part
 		if string.match(piece.name, "Scene$") then
 			part:SetAttribute("InScene", true)
 		end
@@ -190,6 +194,50 @@ assert(
 	not FullSkin.has(ID) and FullSkin.put(block, block.Skin) == nil and light.Transparency == 0,
 	"A place without it"
 )
+
+-- A wheel turns its whole model (src/client/Walk.luau). What holds it stays still, in the light model and in the full one.
+local WHEEL, ARM = "ForbiddenWheel2", Vector3.new(-4, 5, 1)
+for _, name in { WHEEL, `{WHEEL}Full` } do
+	modelOf(name, {
+		{ name = "Body_Primary", channel = "Primary", at = Vector3.new(0, 0, 0) },
+		{ name = "Body_Hardware.Fork", channel = "Hardware", at = ARM },
+	})
+end
+local at = CFrame.new(5, 6, 7) * CFrame.Angles(0, 1, 0)
+local wheel = PartBlock.create(WHEEL, 1, at)
+-- Up close while it has rolled a bit already.
+local axle = wheel.Skin.PrimaryPart
+axle.CFrame = at * CFrame.Angles(2, 0, 0)
+local close = assert(FullSkin.put(wheel, wheel.Skin), "The full wheel doesn't show")
+for _, model in { wheel.Skin, close.skin } do
+	local arm, tire = piece(model, "Hardware", "Hardware.Fork"), piece(model, "Primary", "Primary")
+	local joints = {}
+	for _, item in arm:GetChildren() do
+		if item:IsA("Weld") then
+			table.insert(joints, item)
+		end
+	end
+	assert(#joints == 1 and joints[1].Part0 == wheel, "What holds the wheel rolls along")
+	assert(isAt((wheel.CFrame * joints[1].C0).Position, at * ARM), "What holds the wheel is in the wrong place")
+	assert(tire:FindFirstChildWhichIsA("Weld").Part0 == model.PrimaryPart, "The tire doesn't roll")
+end
+-- Players see the open side with the lava from both sides of the mech, and the arm is always between the wheel and the mech.
+for _, x in { 20, -20 } do
+	local spot = CFrame.new(x, -10, 5)
+	local one = PartBlock.create(WHEEL, 1, spot)
+	local joint = one:FindFirstChild("SkinJoint")
+	assert(joint.C0 == CFrame.new(), "The wheel starts out rolled")
+	-- Both roll the same way, whichever way the model is turned.
+	joint.C0 = CFrame.Angles(-1, 0, 0)
+	one.Skin.PrimaryPart.CFrame = one.CFrame * joint.C0 * joint.C1:Inverse()
+	local full = assert(FullSkin.put(one, one.Skin)).skin
+	for _, model in { one.Skin, full } do
+		local arm = piece(model, "Hardware", "Hardware.Fork")
+		local place = spot * arm:FindFirstChildWhichIsA("Weld").C0
+		assert(math.abs(place.Position.X) < math.abs(x), `The arm of the wheel at {x} is on its outside`)
+		assert(math.abs(place.Position.Y - spot.Position.Y - ARM.Y) < 1e-3, "The arm rolls along")
+	end
+end
 -- A ram plate is a structure, whose biggest mesh is the block that gets hit. As a showpiece it still gets its full model up close.
 local RAM = "ForbiddenRamPlate2"
 modelOf(RAM, { { name = "Body_Primary", channel = "Primary", at = Vector3.new(0, 0, 0) } })

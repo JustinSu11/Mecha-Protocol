@@ -95,6 +95,12 @@ function ShowpieceStage.new()
 				return mech:GetChildren()
 			end,
 		},
+		-- tests/showpieces.luau tests how wheels are turned.
+		Fork = {
+			turn = function()
+				return CFrame.new()
+			end,
+		},
 	} :: { [string]: any }
 	for _, name in { "Detail", "EffectColor", "LightningDragon", "ShowpieceKit", "ShowpieceScenes", "Upright" } do
 		modules[name] = require(`../src/shared/{name}`)
