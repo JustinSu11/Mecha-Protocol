@@ -51,6 +51,19 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D222. Dead Stop, the third showpiece: judge the look
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 11:50 UTC, by Claude
+
+Justin approved the preview of a clockwork ram plate. [The sheet](models/ram-clock.md) shows it next to the model for the game. It works like D221.
+
+1. **Now:** judge the sheet with the seven questions. It has no wireframe view, because Claude's computer can't draw it.
+2. **Leave the upload to Claude.** Please don't sync the branch before it is merged.
+
+**How we know it works:** the gears tick once a second in Studio and their teeth don't cut into each other, and 32 mechs that each carry one hold 60 frames per second.
+
 ### D221. Absolute Zero, the second showpiece: judge the look
 
 - **Owner:** Danny's agent

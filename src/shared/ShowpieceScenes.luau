@@ -3,7 +3,7 @@
 local ShowpieceKit = require("./ShowpieceKit")
 
 local scenes: { [string]: ShowpieceKit.Scene } = {}
-for _, scene in { require("./IceWolf") :: ShowpieceKit.Scene } do
+for _, scene in { require("./IceWolf") :: ShowpieceKit.Scene, require("./RamClock") :: ShowpieceKit.Scene } do
 	scenes[scene.ID] = scene
 end
 
