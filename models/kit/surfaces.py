@@ -1,4 +1,4 @@
-"""Makes the patterns of the heavy, light and compact blocks: one tile for each cell, as a color and a normal picture.
+"""Makes the patterns of the four kinds of body block: one tile for each cell, as a color and a normal picture.
 
 Run: python3 models/kit/surfaces.py <folder>. It needs numpy and Pillow. The pictures are solid and light, because the
 color of the block tints them. In Studio each pair becomes a MaterialVariant on Metal in MaterialService, 10 studs a tile,
@@ -11,13 +11,14 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 N=512; S=2
-SOFT,LIFT={'Light':.7,'Compact':.5},{'Light':1.17}
+SOFT,LIFT={'Medium':.5,'Light':.7,'Compact':.5},{'Light':1.17}
 def canvas(v): return Image.new('L',(N*S,N*S),v)
 def P(*a): return [x*S for x in a]
 def blur(im,r): return im.filter(ImageFilter.GaussianBlur(r*S))
 def plate(gap,bevel,base=200):
     im=canvas(40); d=ImageDraw.Draw(im)
     d.rectangle(P(gap,gap,N-gap,N-gap),fill=base); return blur(im,bevel)
+def medium(): return plate(5,3),{}
 def heavy():
     h=plate(4,4,120); d2=canvas(0); d=ImageDraw.Draw(d2)
     c=78; a,b=46,N-46
@@ -87,7 +88,7 @@ def save(name,h,m,strength):
         mid=np.median(col); col=mid*LIFT.get(name.name,1)*(np.clip(col,.01,1)/mid)**SOFT[name.name]
     Image.fromarray((np.clip(col,0,1)*255).astype('uint8')).save(f'{name}_color.png')
 OUT=Path(sys.argv[1]); OUT.mkdir(parents=True,exist_ok=True)
-for name,f,strength in (('Heavy',heavy,5),('Light',light,3),('Compact',compact,3)):
+for name,f,strength in (('Medium',medium,3),('Heavy',heavy,5),('Light',light,3),('Compact',compact,3)):
     save(OUT/name,*f(),strength)
     # Meshes of one cell need the pattern moved by half a tile. See HALF in src/shared/PartBlock.luau.
     for kind in ('color','normal'):

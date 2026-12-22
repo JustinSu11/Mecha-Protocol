@@ -80,7 +80,7 @@ Justin took the rarity off all body blocks on 2026-12-22. They are free and come
 
 1. **Sync after #851, #849 and #841 are merged.** Together they change how a body part is built: the mesh that fills the block is the block that gets hit.
 2. **Open an old mech.** It keeps its shape and look, and its blocks are medium now.
-3. **Build with all four kinds** from the row at the top of STRUCTURE, on cubes, slopes and round shapes. A pattern covers each cell from edge to edge, bare and painted. Softer pictures for light and compact are on their way, so don't judge how dark their lines are yet.
+3. **Build with all four kinds** from the row at the top of STRUCTURE, on cubes, slopes and round shapes. A pattern covers each cell from edge to edge, bare and painted. The softer pictures for light and compact are in since version 191. The thin cell lines of medium (`MediumBlock` and `MediumBlockHalf`) are on their way, and until then it is smooth.
 4. **Look at the 24 new looks and the Extinction block** on a mech in daylight, and answer the seven questions in [models/README.md](models/README.md). Nobody has critiqued them yet.
 5. **Fight, break parts off and repair them.** Legs, guns, flames and auras come back with their parts.
 6. **If you have a phone or its emulator, note the frame rate** in a full fight. Only a PC has been measured: 60 with 32 mechs.
