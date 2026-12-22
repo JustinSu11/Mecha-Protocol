@@ -15,6 +15,7 @@ local Fusing = require(ReplicatedStorage.Shared.Fusing)
 local Levels = require(ReplicatedStorage.Shared.Levels)
 local PartPrices = require(ReplicatedStorage.Shared.PartPrices)
 local Parts = require(ReplicatedStorage.Shared.Parts)
+local PilotRanks = require(ReplicatedStorage.Shared.PilotRanks)
 local Products = require(ReplicatedStorage.Shared.Products)
 local Purchases = require(ReplicatedStorage.Shared.Purchases)
 local SaveRecord = require(ReplicatedStorage.Shared.SaveRecord)
@@ -304,6 +305,19 @@ function PlayerData.recordFeats(player: Player, match: Achievements.Match): { st
 	report(player, save, before, "Gameplay", "Achievement")
 	publish(player, save)
 	return new
+end
+
+-- Counts today as a day played. Returns the ID of the title of the pilot rank it reached, or "".
+function PlayerData.countDay(player: Player): string
+	local save = saves[player]
+	if not save then
+		return ""
+	end
+	local before = totals(save)
+	local rank = PilotRanks.count(save, os.time() // Contracts.DAY)
+	report(player, save, before, "TimedReward", "Pilot rank")
+	publish(player, save)
+	return if rank then rank.title else ""
 end
 
 -- Counts a finished match toward today's contracts and gives the crates of the ones it finished. Returns their IDs.

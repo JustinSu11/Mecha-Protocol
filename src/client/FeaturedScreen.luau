@@ -11,16 +11,20 @@ local Crates = require(Shared:WaitForChild("Crates"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local PartInfo = require(Shared:WaitForChild("PartInfo"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local Products = require(Shared:WaitForChild("Products"))
+local Purchases = require(Shared:WaitForChild("Purchases"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local MarketScreen = require(script.Parent:WaitForChild("MarketScreen"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
+local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local FeaturedScreen = {}
 
 local REFRESH_EVERY = 0.2
--- How many smaller cards sit beside the big one: the next deals, and one for crates.
+-- How many smaller cards sit beside the big one: the next deals, and one for crates. Until a player has the starter pack,
+-- it takes the place of the last deal.
 local SIDE_CARDS = 4
 -- From this width the big card and the small ones sit side by side. Below it they stack.
 local SIDE_BY_SIDE = 720
@@ -237,10 +241,23 @@ function FeaturedScreen.start()
 		end
 		-- The next deals, then crates.
 		local crates = crateCount()
+		local pack = if player:GetAttribute("StarterPack") == nil then Products.offers("StarterPack", "")[1] else nil
+		local packPrice = pack and RobuxPrices.get(pack.product)
 		for at, card in cards do
 			local offer = open[at + 1]
 			card.tag.Visible = false
-			if at < SIDE_CARDS and offer then
+			if at == SIDE_CARDS - 1 and packPrice then
+				local shown = Purchases.STARTER_PARTS[1].id
+				opens[at] = "Extras"
+				card.button.Visible = true
+				Ui.grade(card, Parts.list[shown].grade)
+				card.name.Text = "Starter pack"
+				card.detail.Text = "Parts, colors and Scrap"
+				Ui.setPrice(card, `{UiText.number(packPrice)} ROBUX`)
+				if shows then
+					PartPreview.part(card.view, shown)
+				end
+			elseif at < SIDE_CARDS and offer then
 				local part = Parts.list[offer.id]
 				opens[at] = "Black Market"
 				card.button.Visible = true

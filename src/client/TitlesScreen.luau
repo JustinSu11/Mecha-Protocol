@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local PilotFrame = require(Shared:WaitForChild("PilotFrame"))
+local PilotRanks = require(Shared:WaitForChild("PilotRanks"))
 local Titles = require(Shared:WaitForChild("Titles"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
@@ -107,11 +108,13 @@ function TitlesScreen.start()
 		end
 		local hasWeekly = player:GetAttribute("WeeklyTitle") == true
 		local worn = player:GetAttribute("Title")
+		local days = player:GetAttribute(PilotRanks.DAYS)
 		for order, title in Titles.sorted(extras, hasWeekly) do
 			local line = lines[title.id]
 			local has = Titles.owns(extras, title.id, hasWeekly)
 			local isWorn = has and worn == title.name
 			line.frame.LayoutOrder = order
+			line.source.Text = Titles.source(title.id, if typeof(days) == "number" then days else 0)
 			line.frame.BackgroundTransparency = if isWorn then 0 else 1
 			line.name.TextColor3 = if has then Ui.colors.bone else Ui.colors.dim
 			line.button.Text = if isWorn then "Worn" elseif has then "Wear" else "Locked"

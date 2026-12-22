@@ -5,6 +5,9 @@ local Contracts = require("./Contracts")
 local Crates = require("./Crates")
 local Levels = require("./Levels")
 local MatchRewards = require("./MatchRewards")
+local PilotRanks = require("./PilotRanks")
+local Titles = require("./Titles")
+local UiText = require("./UiText")
 
 local HudText = {}
 
@@ -25,6 +28,7 @@ export type Fighter = {
 	repairing: boolean,
 }
 -- `crates` holds the IDs of new crates, `feats` those of new achievements and `contracts` those of finished contracts.
+-- `rank` is the ID of the pilot rank's title that this match reached.
 -- `matchRewards` holds the match counts of the day's match rewards this match earned.
 export type Earned = {
 	scrap: number,
@@ -33,6 +37,7 @@ export type Earned = {
 	feats: { string },
 	contracts: { string },
 	matchRewards: { number },
+	rank: string?,
 }
 export type State = {
 	phase: string,
@@ -233,6 +238,10 @@ local function describe(state: State): { Line }
 				add(lines, `Match reward for {matches} today: {MatchRewards.describe(reward)}`, "Prize")
 			end
 		end
+		local rank = HudText.rank(earned.rank or "")
+		if rank then
+			add(lines, rank, "Prize")
+		end
 		addUnlocked(lines, state.xp, earned.xp)
 	end
 	return lines
@@ -332,11 +341,23 @@ newThings = function(state: State, earned: Earned): string
 	if #earned.matchRewards > 0 then
 		table.insert(extras, count(#earned.matchRewards, "match reward", "match rewards"))
 	end
+	if HudText.rank(earned.rank or "") then
+		table.insert(extras, "1 pilot rank")
+	end
 	local levels = Levels.at(state.xp) - Levels.at(state.xp - earned.xp)
 	if levels > 0 then
 		table.insert(extras, count(levels, "level", "levels"))
 	end
 	return table.concat(extras, ", ")
+end
+
+-- The line for a new pilot rank, by the ID of its title. Nothing for "".
+function HudText.rank(id: string): string?
+	local rank, title = PilotRanks.of(id), Titles.byId[id]
+	if not rank or not title then
+		return nil
+	end
+	return `New pilot rank: {title.name}. You got {UiText.number(rank.scrap)} Scrap`
 end
 
 -- The player's level, how far to the next one from 0 to 1, and the XP as text. No share at the highest level.
