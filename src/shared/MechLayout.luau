@@ -2,6 +2,7 @@
 -- Works out where every part of a build sits, using only the part list. Models are just a skin on top,
 -- so a wrong model can't change a mech's shape. The mech faces -Z and the CPU's middle is at 0, 0, 0.
 local BuildRules = require("./BuildRules")
+local OldPlates = require("./OldPlates")
 local Parts = require("./Parts")
 
 local MechLayout = {}
@@ -191,14 +192,13 @@ end
 -- points, turned `turns` quarter turns. Every cell it reaches by more than half is its own, at least one each way.
 -- Across that side, a part wider than one cell grows toward its own right, top or front, so turning it moves it.
 local function spotOn(
-	id: string,
+	part: Parts.Part,
 	cell: Cell,
 	face: number,
 	turns: number?,
 	size: number,
 	offset: number
 ): (Spot, { Cell })
-	local part = Parts.list[id]
 	assert(part.mount, "Can't lay out a part without a mount")
 	local out = MechLayout.faceOut(face)
 	local from = FACES[part.mount]
@@ -258,11 +258,11 @@ local function spotOn(
 end
 
 function MechLayout.gridSpot(id: string, cell: Cell, face: number, turns: number?): (Spot, { Cell })
-	return spotOn(id, cell, face, turns, MechLayout.CELL, 0.5)
+	return spotOn(Parts.list[id], cell, face, turns, MechLayout.CELL, 0.5)
 end
 
 -- Whether a part holds whatever is put on it: the CPU, frames and anything else built to carry parts. Guns, legs and
--- plates don't, like Robocraft's weapons and wheels.
+-- ram plates don't, like Robocraft's weapons and wheels.
 function MechLayout.holds(id: string): boolean
 	local part = Parts.list[id]
 	return #part.snaps > 0 or part.shape ~= nil
@@ -451,15 +451,16 @@ function MechLayout.tidy(build: BuildRules.Build): (BuildRules.Build, number)
 end
 
 -- The starter mech from before the grid. A player who still has it gets today's starter mech, built from the same
--- parts with a frame on each side in place of the beam, so nothing is lost and its paint stays on.
+-- parts with a frame on each side in place of the beam, so nothing is lost and its paint stays on. Its two armor plates
+-- are frames by the time it gets here.
 local OLD_STARTER = {
 	{ "JunkCpu" },
 	{ "JunkBeam", 1, 2 },
 	{ "JunkLeg", 2, 1 },
 	{ "JunkLeg", 2, 2 },
 	{ "JunkFrame", 1, 1 },
-	{ "JunkPlate", 1, 5 },
-	{ "JunkPlate", 1, 6 },
+	{ "JunkFrame", 1, 5 },
+	{ "JunkFrame", 1, 6 },
 	{ "JunkCannon", 1, 4 },
 }
 -- For each part of today's starter mech, the old part whose paint and finish it takes.
@@ -484,8 +485,8 @@ local function oldStarter(build: BuildRules.Build): BuildRules.Build?
 		{ id = "JunkFrame", parent = 1, cell = { x = 1, y = 0, z = 0 }, face = 4 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 0, z = 0 }, face = 3 },
 		{ id = "JunkFrame", parent = 1, cell = { x = 0, y = 1, z = 0 }, face = 1 },
-		{ id = "JunkPlate", parent = 1, cell = { x = 0, y = 0, z = -1 }, face = 5 },
-		{ id = "JunkPlate", parent = 1, cell = { x = 0, y = 0, z = 1 }, face = 6 },
+		{ id = "JunkFrame", parent = 1, cell = { x = 0, y = 0, z = -1 }, face = 5 },
+		{ id = "JunkFrame", parent = 1, cell = { x = 0, y = 0, z = 1 }, face = 6 },
 		{ id = "JunkLeg", parent = 2, cell = { x = 1, y = -1, z = 0 }, face = 2 },
 		{ id = "JunkLeg", parent = 3, cell = { x = -1, y = -1, z = 0 }, face = 2 },
 		{ id = "JunkCannon", parent = 4, cell = { x = 1, y = 1, z = 0 }, face = 4 },
@@ -512,7 +513,7 @@ function MechLayout.fromCoarse(build: BuildRules.Build): (BuildRules.Build, numb
 		local placed = build[index]
 		local cell, face = placed.cell, placed.face
 		if cell and face and Parts.list[placed.id] and Parts.list[placed.id].mount then
-			local old = spotOn(placed.id, cell, face, placed.turn, COARSE, 0)
+			local old = spotOn(Parts.list[placed.id], cell, face, placed.turn, COARSE, 0)
 			local out = MechLayout.faceOut(face)
 			-- The finer cells near where it was, nearest first. A finer grid shows parts that only just fitted before,
 			-- so the nearest free one that something holds wins.
@@ -649,30 +650,6 @@ function MechLayout.toGrid(build: BuildRules.Build): (BuildRules.Build, number)
 	return tidy, #build - #tidy
 end
 
--- Reads a build like BuildRules.read, and moves an older one onto the grid. An older build that would lose a part
--- or stop passing its checks on the grid stays as it was, so its data is never lost. The builder moves that one when
--- the player edits it.
-function MechLayout.read(raw: unknown): BuildRules.Build?
-	local build = BuildRules.read(raw)
-	if not build then
-		return nil
-	end
-	if BuildRules.onGrid(build) then
-		if build[1].grid ~= BuildRules.GRID then
-			return (MechLayout.fromCoarse(build))
-		end
-		return (MechLayout.tidy(build))
-	end
-	if not MechLayout.laidOut(build) then
-		return build
-	end
-	local moved, dropped = MechLayout.toGrid(build)
-	if dropped > 0 or #MechLayout.problems(moved) > #MechLayout.problems(build) then
-		return build
-	end
-	return moved
-end
-
 -- Whether an older build hangs together properly enough to be laid out from its snaps.
 function MechLayout.laidOut(build: BuildRules.Build): boolean
 	for index = 2, #build do
@@ -726,6 +703,158 @@ function MechLayout.bounds(build: BuildRules.Build, spots: { Spot }): (Vec, Vec)
 		high = vec(math.max(high.x, to.x), math.max(high.y, to.y), math.max(high.z, to.z))
 	end
 	return low, high
+end
+
+-- A frame that fills the cells of a plate at this place and stands out from the same side, or nothing.
+local function frameOver(id: string, cells: { Cell }, face: number): (Cell?, number?)
+	for _, cell in cells do
+		for turns = 0, 3 do
+			local filled: { [string]: boolean } = {}
+			local _, need = MechLayout.gridSpot(id, cell, face, turns)
+			for _, c in need do
+				filled[cellKey(c)] = true
+			end
+			local covers = true
+			for _, c in cells do
+				covers = covers and filled[cellKey(c)]
+			end
+			if covers then
+				return cell, turns
+			end
+		end
+	end
+	return nil, nil
+end
+
+-- Takes the plates out of a build on the 10-stud grid. A frame of the same grade goes where each one was. Where it
+-- doesn't fit, because another part is in the way or the mech would get too big or lose its footing, four Scrap Cubes
+-- fill the plate's own cells. If those don't fit either, the plate only goes. Nothing ever hung on one.
+local function gridWithoutPlates(build: BuildRules.Build): BuildRules.Build
+	local kept: BuildRules.Build, plates: BuildRules.Build = {}, {}
+	for _, placed in build do
+		table.insert(if OldPlates.frame(placed.id) then plates else kept, placed)
+	end
+	for _, placed in kept do
+		if not Parts.list[placed.id] then
+			return kept
+		end
+	end
+	local _, taken = MechLayout.cells(kept)
+	local low, high = MechLayout.bounds(kept, MechLayout.place(kept))
+	-- Adds the parts if there is room for all of them.
+	local function put(parts: BuildRules.Build): boolean
+		local from, to, need = low, high, {} :: { Cell }
+		for _, placed in parts do
+			local spot, cells = MechLayout.gridSpot(placed.id, placed.cell :: Cell, placed.face :: number, placed.turn)
+			local partLow, partHigh = reach(Parts.list[placed.id], spot)
+			from = vec(math.min(from.x, partLow.x), math.min(from.y, partLow.y), math.min(from.z, partLow.z))
+			to = vec(math.max(to.x, partHigh.x), math.max(to.y, partHigh.y), math.max(to.z, partHigh.z))
+			for _, c in cells do
+				if taken[cellKey(c)] then
+					return false
+				end
+				table.insert(need, c)
+			end
+		end
+		local most = MechLayout.MAX_SIZE
+		local fits = to.x - from.x <= most and to.y - from.y <= most and to.z - from.z <= most
+		if not fits or from.y < low.y or #kept + #parts > BuildRules.MAX_PARTS then
+			return false
+		end
+		for _, placed in parts do
+			table.insert(kept, placed)
+		end
+		for _, c in need do
+			taken[cellKey(c)] = #kept
+		end
+		low, high = from, to
+		return true
+	end
+	for _, plate in plates do
+		local cell, face = plate.cell, plate.face
+		if not cell or not face then
+			continue
+		end
+		local function like(id: string, at: Cell, turns: number?): BuildRules.Placed
+			local part = table.clone(plate)
+			part.id, part.cell, part.turn = id, at, if turns ~= 0 then turns else nil
+			return part
+		end
+		local _, cells = spotOn(OldPlates.PART, cell, face, plate.turn, MechLayout.CELL, 0.5)
+		local id = OldPlates.frame(plate.id) :: string
+		local at, turns = frameOver(id, cells, face)
+		if not (at and put({ like(id, at, turns) })) then
+			local cubes: BuildRules.Build = {}
+			for _, c in cells do
+				table.insert(cubes, like("JunkCube", c, nil))
+			end
+			put(cubes)
+		end
+	end
+	return kept
+end
+
+-- An older build with its plates left out. The parts after them move up, and nothing ever hung on a plate.
+local function snapsWithoutPlates(build: BuildRules.Build): BuildRules.Build
+	local kept: BuildRules.Build = {}
+	local newIndex: { [number]: number } = {}
+	for index, placed in build do
+		if not OldPlates.frame(placed.id) then
+			local part = table.clone(placed)
+			part.parent = if placed.parent then newIndex[placed.parent] else nil
+			table.insert(kept, part)
+			newIndex[index] = #kept
+		end
+	end
+	return kept
+end
+
+-- The build with a frame in place of each plate, for builds where a plate had a frame's whole place to itself.
+local function platesToFrames(build: BuildRules.Build): BuildRules.Build
+	local changed: BuildRules.Build = {}
+	for index, placed in build do
+		local part = table.clone(placed)
+		part.id = OldPlates.frame(placed.id) or placed.id
+		changed[index] = part
+	end
+	return changed
+end
+
+-- Reads a build like BuildRules.read, and moves an older one onto the grid. An older build that would lose a part
+-- or stop passing its checks on the grid stays as it was, so its data is never lost. The builder moves that one when
+-- the player edits it. Plates turn into frames on the way, see OldPlates.
+function MechLayout.read(raw: unknown): BuildRules.Build?
+	local build = BuildRules.read(raw)
+	if not build then
+		return nil
+	end
+	local hasPlates = false
+	for _, placed in build do
+		hasPlates = hasPlates or OldPlates.frame(placed.id) ~= nil
+	end
+	if BuildRules.onGrid(build) then
+		if build[1].grid ~= BuildRules.GRID then
+			-- A plate had a whole 20-stud cell to itself, exactly as big as a frame.
+			local moved = MechLayout.fromCoarse(platesToFrames(build))
+			if hasPlates and #MechLayout.problems(moved) > 0 then
+				moved = MechLayout.fromCoarse(snapsWithoutPlates(build))
+			end
+			return moved
+		end
+		return (MechLayout.tidy(if hasPlates then gridWithoutPlates(build) else build))
+	end
+	local bare = if hasPlates then snapsWithoutPlates(build) else build
+	if not MechLayout.laidOut(bare) then
+		return bare
+	end
+	local before = #MechLayout.problems(bare)
+	for _, try in if hasPlates then { platesToFrames(build), bare } else { build } do
+		local moved, dropped = MechLayout.toGrid(try)
+		if dropped == 0 and #MechLayout.problems(moved) <= before then
+			return moved
+		end
+	end
+	return bare
 end
 
 -- Parts may touch, and sink into each other by less than this many studs.

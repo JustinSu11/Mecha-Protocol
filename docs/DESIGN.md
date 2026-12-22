@@ -504,7 +504,7 @@ The builder is free-form, with no body template. **Mechs are built from cubes on
 | Part type | What it does                                 | Examples                            |
 | --------- | -------------------------------------------- | ----------------------------------- |
 | CPU | The mech's brain. Every build needs one to be valid. In a fight it is a part like any other | Core, armored core |
-| Structure | Body and armor; adds HP and weight           | Frame, plate, ram plate             |
+| Structure | Body and armor; adds HP and weight           | Cube, frame, ram plate              |
 | Movement | Moves the mech. Comes ready-made, so there is nothing to assemble | Leg, reverse-joint leg, quadruped leg, roller-skating leg, spider leg, wheel, track, hover pad |
 | Joint | Connects two parts and lets one of them move | Hinge, ball joint, piston |
 | Arm | Sits on the far side of a joint and holds weapons or hits things | Arm, tail |
@@ -525,11 +525,17 @@ Every part has a Power value. A mech's Power is the total of its parts and shows
 
 **Scrap Frames are free and unlimited** (Justin chose this on 2026-12-21), so a new player can shape a body right away. Every other frame is still an owned copy. **The Scrap Cube**, one cell big, is free and unlimited too, like Robocraft's health cubes ([Chassis](https://robocraft.fandom.com/wiki/Chassis), Robocraft wiki). It comes in Junk grade only, never drops and is never a level reward. Its numbers are an eighth of a Scrap Frame's, since it is an eighth of its size: 5 Power, 32 health and 2 weight. The cube being free and its numbers are Claude's reading of Justin's choice. **Shaped cubes** come with it, as Justin chose on 2026-12-21, like Robocraft's corners, inners and pyramids: the Scrap Slope, Scrap Corner, Scrap Inner Corner and Scrap Pyramid. They are free and unlimited, Junk grade only, and cost the same as a Scrap Cube (Claude's choice). As in Robocraft, only their square sides hold other parts: a slope its back and bottom, an inner corner also its right, a corner and a pyramid only their bottom. The scroll wheel turns them like any part. Each still takes hits as a whole cell (Claude's choice). Until their models come, the game shows them with Roblox's wedge shapes.
 
+**Cubes and frames are the armor.** Justin decided on 2026-12-22 that armor plates leave the game, because they looked like decorations and Robocraft had none: its armor is the chassis itself ([Chassis](https://wikiwiki.jp/robocraftjp/Chassis), Japanese Robocraft wiki). So a player armors a mech by building more of it around what they want to protect. Ram plates and shields stay, because they do jobs of their own (Claude's reading). How the change treats players is Claude's choice:
+
+- **Nobody loses value.** Every plate a player owned becomes a frame of the same grade, which has the same Power and price. Scrap Frames are free, so a Junk plate becomes the 160 Scrap that a new one cost.
+- **Saved mechs keep working.** A frame goes where each plate was. Where it doesn't fit, four Scrap Cubes fill the plate's place, and if those don't fit either, the plate only goes. Copied and shared builds change the same way.
+- **Mechs last about as long.** In 400 simulated fights for each of the starter mech and the ten bot mechs, with 40-damage hits from all around, it takes 0.2% less damage on average to destroy one when shots land anywhere on it, and 2.7% less when they aim at the CPU. The most any of them loses is 9%, the starter mech under aimed fire. So the health of cubes and frames stays as it was.
+
 **The grid** (how it works is Claude's choice):
 
 - The CPU fills the eight cells around the middle of the mech. A part takes every cell it fills by more than half, at least one each way: a Scrap Cube takes one, a frame two each way, a 36-stud cannon four. Across the side it sits on, a longer part reaches toward its own front, so a gun sticks out forward.
 - With the mirror on, the twin of a part wider than one cell moves along the side it sits on until it covers the mirror image of the first part's cells, since a part can't be flipped inside out.
-- Only parts that hold others have sides to build on: the CPU, frames, beams, arms, joints and tails. Weapons, legs, plates and the like hold nothing.
+- Only parts that hold others have sides to build on: the CPU, frames, beams, arms, joints and tails. Weapons, legs, ram plates and the like hold nothing.
 - Two cubes that touch hold each other, so a ring of frames stays up when one breaks, as in Robocraft.
 - Builds saved before the grid are moved onto it when they load, each part by at most 10 studs. A part that would land in a taken cell, or on nothing, is left off. Builds saved on the 20-stud grid move onto the 10-stud grid the same way: cubes stay put, and a narrower part goes to the nearest fine cell, the one further out from the middle when two are as near, so mirrored pairs stay mirrored.
 
@@ -998,7 +1004,7 @@ Claude's choices: the button's place, the amounts the panel can give at once (10
 
 | Source         | What it gives                                                                                   | Costs             |
 | -------------- | ----------------------------------------------------------------------------------------------- | ----------------- |
-| Starter kit    | 1 CPU, 2 legs, 1 cannon, 4 structure parts                                                  | Nothing           |
+| Starter kit    | 1 CPU, 2 legs, 1 cannon, 1 beam. Scrap Frames and cubes are free                            | Nothing           |
 | Account levels | A fixed part at each level, shown ahead of time                                                 | XP from matches   |
 | Match rewards  | Scrap every match, plus the Scrap you looted and still hold at the end, plus a chance at a part | Nothing           |
 | Achievements   | A specific part for a feat, such as 100 ram kills                                               | Nothing           |
@@ -1014,7 +1020,7 @@ Claude's choices: the button's place, the amounts the panel can give at once (10
 | Achievement | Feat | Reward |
 | --- | --- | --- |
 | First Blood | Destroy 1 mech | Salvage blade |
-| Yard Boss | Destroy 100 mechs | Military plate |
+| Yard Boss | Destroy 100 mechs | Military frame |
 | Reaper of the Yard | Destroy 1,000 mechs | Doomsday Crate |
 | Sharpshooter | Destroy 100 mechs with guns | Military cannon |
 | Fender Bender | Destroy 10 mechs by ramming | Street ram plate |
@@ -1032,7 +1038,7 @@ Claude's choices: the button's place, the amounts the panel can give at once (10
 - **XP for each level** (starting values): level 2 takes 200 XP, about one decent fight, and each level after that takes 50 more than the one before. There are 40 levels so far, about 225 decent fights in all. Together they give every kind of Junk-Grade part, and higher grades join the end of the list once those parts exist.
 - **Rarity:** every part has one of 12 grades. See [Part grades](#part-grades).
 - **Duplicates are kept,** because builds need every copy. Players can sell spares for Scrap.
-- **Basic parts are cheap.** Big builds need many plates and frames, so low-grade structure parts cost very little Scrap.
+- **Basic parts are cheap.** Big builds need many frames, so low-grade structure parts cost very little Scrap.
 
 ### Daily contracts
 
@@ -1082,9 +1088,9 @@ A row of rewards for playing more matches in a day, so there is always a reason 
 
 ### Passives
 
-Some parts have a passive: a small effect that works on its own. For example, a cloaking plate could turn the mech invisible for 2 seconds after one of its parts breaks off.
+Some parts have a passive: a small effect that works on its own. For example, a cloaked frame could turn the mech invisible for 2 seconds after one of its parts breaks off.
 
-- **The same passive never stacks.** A mech with ten cloaking plates gets the effect once, at the strength of one, with one shared cooldown. Different passives work side by side.
+- **The same passive never stacks.** A mech with ten cloaked frames gets the effect once, at the strength of one, with one shared cooldown. Different passives work side by side.
 - **A passive has to make sense for its part.** Armor protects, movement parts help the mech move, and weapons change how they hit.
 - **A part has one passive at most,** and most parts have none.
 - A passive works only while a part that has it is still attached.
@@ -1099,7 +1105,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 
 **Every type comes in four styles.** A racing wheel is fast and weak, and a hauler wheel is slow and carries more. The 12 parts of a type are no longer the same part getting stronger: each has its own model, its own grade and one of the four styles. Justin approved the roster on 2026-12-18 ("Sounds good"). The numbers, the styles and their names are Claude's choices, to tune in playtests. **All of it is in the code,** stats and passives. The models in four styles come next.
 
-- **Every part has its own name.** Justin's words, 2026-12-18: "names change for each rarity, no parts should have the same name". So the three parts of a style have three names, and all parts are named differently, 420 so far. The check fails if two names match, even if only capitals or spaces differ. Style names such as Racer are labels, and more than one type can use them.
+- **Every part has its own name.** Justin's words, 2026-12-18: "names change for each rarity, no parts should have the same name". So the three parts of a style have three names, and all parts are named differently, 408 so far. The check fails if two names match, even if only capitals or spaces differ. Style names such as Racer are labels, and more than one type can use them.
 - **No style is simply worse.** Each beats the plain one at something. A weapon that fires faster with weaker hits deals a little more damage over time. Plain machine guns deal 60 damage a second up to 1,200 studs, and plain cannons 48 a second up to 2,000 studs in much harder hits.
 - **No style is simply better.** Whatever it gains, it pays for with something else. Parts of one type and grade have the same Power whatever their style. The plain style is the middle.
 - **Every style comes in three grades:** one from grade 1 to 4, one from 5 to 8 and one from 9 to 12. So every style can be earned by playing, and none needs Robux. Every Junk-Grade part is the one the starter kit and the first levels teach.
@@ -1215,14 +1221,10 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 | Corners | Corner | Nothing special | Nothing | A cube cut down to one tall edge at its back right | Scrap Corner (Junk) |
 | Inner corners | Inner corner | Nothing special | Nothing | A slope that also rises to its right | Scrap Inner Corner (Junk) |
 | Pyramids | Pyramid | Nothing special | Nothing | Rises from every side to a point | Scrap Pyramid (Junk) |
-| Frames | Frame | Nothing special | Nothing | Plain machine block | Scrap Frame (Junk), Steel Core (Military), Null Frame (Forbidden) |
+| Frames | Frame | Nothing special | Nothing | Plain machine block | Scrap Frame (Junk), Steel Core (Military), Halo Frame (God) |
 | Frames | Heavy | 30% more health | 40% heavier | Solid plates on every side | Barricade Frame (Riot), Colossus Core (Colossus), Fossil Frame (Extinction) |
-| Frames | Light | 35% lighter | 25% less health | Open truss | Roll Cage (Street), Iron Throne (Warlord), Halo Frame (God) |
+| Frames | Cloaked | **Cloak:** invisible for 2 seconds after a part breaks off, at most once every 20 seconds | 20% less health | Open truss, small tiles with gaps | Roll Cage (Street), Iron Throne (Warlord), Null Frame (Forbidden) |
 | Frames | Crumple | **Crumple zone:** 10% less collision damage taken | 10% less health | Folded struts and shock absorbers | Patched Frame (Salvage), Bunker Block (Siege), Faultline Frame (Cataclysm) |
-| Plates | Plate | Nothing special | Nothing | One layer | Road Sign (Junk), Mountain Plate (Colossus), Aegis (God) |
-| Plates | Thick | 30% more health | 50% heavier | Stacked layers, beveled edge | Crowd Shield (Riot), Blast Door (Siege), Extinct Shell (Extinction) |
-| Plates | Light | 40% lighter | 25% less health | Ribbed sheet with holes | Car Door (Salvage), Field Plate (Military), Shatterplate (Cataclysm) |
-| Plates | Cloaked | **Cloak:** invisible for 2 seconds after a part breaks off, at most once every 20 seconds | 20% less health | Small tiles with gaps | Garage Door (Street), Warpaint (Warlord), Event Horizon (Forbidden) |
 | Ram plates | Plow | Nothing special | Nothing | Plain wedge | Snowplow (Junk), Avalanche (Colossus), Judgment (God) |
 | Ram plates | Spiked | 25% more collision damage | 25% less health | Spikes or teeth | Crowd Breaker (Riot), Skullcracker (Warlord), Meteor Plow (Extinction) |
 | Ram plates | Heavy | 30% more health | 40% heavier | Deep solid wedge | Road Grader (Street), Gate Crusher (Siege), Landslide (Cataclysm) |
@@ -1374,7 +1376,7 @@ Robocraft moved its progression to loot crates in 2016 and [removed them all in 
 
 **The four free crates**
 
-Each crate holds one main part, rolled from the table, and three structure parts of the crate's lowest grade, because builds need many plates and frames.
+Each crate holds one main part, rolled from the table, and three structure parts of the crate's lowest grade, because builds need many of them.
 
 | Grade | Rustbox | Lockbox | Warden Crate | Doomsday Crate |
 | --- | --- | --- | --- | --- |
@@ -1612,7 +1614,7 @@ Justin agreed on 2026-12-20 to a pass with a free track for everyone and a paid 
 
 | Season level | Free reward |
 | --- | --- |
-| 5 | 2 Riot plates |
+| 5 | 2 Riot ram plates |
 | 10 | 2 Military legs |
 | 15 | 1 Riot machine gun |
 | 20 | 1 Military railgun |

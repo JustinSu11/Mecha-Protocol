@@ -28,7 +28,7 @@ Season.START = nil :: number?
 local FREE_SCRAP = 400
 -- Every fifth level of the free track gives parts, and every other level gives Scrap.
 local freeParts: { [number]: Reward } = {
-	[5] = { part = "RiotPlate", count = 2 },
+	[5] = { part = "RiotRamPlate", count = 2 },
 	[10] = { part = "MilitaryLeg", count = 2 },
 	[15] = { part = "RiotMachineGun", count = 1 },
 	[20] = { part = "MilitaryRailgun", count = 1 },

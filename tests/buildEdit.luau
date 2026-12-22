@@ -68,14 +68,14 @@ local onCpu = BuildEdit.targetAt(core, 1, { x = 10, y = 3, z = 2 }, { x = 1, y =
 assert(onCpu and onCpu.face == 4 and onCpu.cell.x == 1 and onCpu.cell.y == 0 and onCpu.cell.z == 0)
 local onTop = BuildEdit.targetAt(core, 1, { x = 2, y = 10, z = -5 }, { x = 0, y = 1, z = 0 })
 assert(onTop and onTop.face == 1 and onTop.cell.y == 1 and onTop.cell.z == -1, "The CPU fills cells -1 and 0")
--- A plate fills only the front of its cell. Pointing at it gives the cell past it, and nothing holds a part there.
-local plate = assert(find(starter, "JunkPlate", -1, -1, -2))
-local spots = MechLayout.place(starter)
-local front = spots[plate].position.z - 2
-local pastPlate = BuildEdit.targetAt(starter, plate, { x = 3, y = 2, z = front }, { x = 0, y = 0, z = -1 })
-assert(pastPlate and pastPlate.face == 5 and pastPlate.cell.z == -3)
-local onPlate = BuildEdit.plan(starter, spots, "JunkFrame", pastPlate, 0, false, plenty)
-assert(onPlate[1].blocked == "Nothing holds it there. Put it on a square side of a cube, a frame or the CPU")
+-- A ram plate fills only the front of its cell. Pointing at it gives the cell past it, and nothing holds a part there.
+local plowed = BuildEdit.add(core, "JunkRamPlate", { cell = cell(-1, -1, -2), face = 5 })
+local spots = MechLayout.place(plowed)
+local front = spots[2].position.z - 4
+local pastPlow = BuildEdit.targetAt(plowed, 2, { x = 3, y = 2, z = front }, { x = 0, y = 0, z = -1 })
+assert(pastPlow and pastPlow.face == 5 and pastPlow.cell.z == -3)
+local onPlow = BuildEdit.plan(plowed, spots, "JunkFrame", pastPlow, 0, false, plenty)
+assert(onPlow[1].blocked == "Nothing holds it there. Put it on a square side of a cube, a frame or the CPU")
 
 -- With the mirror on, a part on one side comes with its twin on the other.
 local coreSpots = MechLayout.place(core)

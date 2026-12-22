@@ -40,7 +40,7 @@ Achievements.FEATS = feats
 -- Starting values. Saves store the IDs, so never change one. New ones also count what players did before.
 local list: { Achievement } = {
 	{ id = "FirstKill", name = "First Blood", feat = "Kills", goal = 1, part = "SalvageBlade" },
-	{ id = "Kills100", name = "Yard Boss", feat = "Kills", goal = 100, part = "MilitaryPlate" },
+	{ id = "Kills100", name = "Yard Boss", feat = "Kills", goal = 100, part = "MilitaryFrame" },
 	{ id = "Kills1000", name = "Reaper of the Yard", feat = "Kills", goal = 1000, crate = "Doomsday" },
 	{ id = "ShotKills100", name = "Sharpshooter", feat = "ShotKills", goal = 100, part = "MilitaryCannon" },
 	{ id = "RamKills10", name = "Fender Bender", feat = "RamKills", goal = 10, part = "StreetRamPlate" },
