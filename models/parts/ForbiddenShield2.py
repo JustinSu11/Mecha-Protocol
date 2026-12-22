@@ -28,7 +28,7 @@ DARK, SILVER, SEAM = (0.13, 0.12, 0.12), (0.58, 0.36, 0.86), (0.35, 0.8, 0.25)
 # The mirror is a piece of a ball this big, whose top is this high in the block.
 ROUND, TOP = 9.5, -2.65
 FRAMES = 6
-SKIES = [skies.eclipse, skies.stars, skies.storm, skies.dusk, skies.day]
+SKIES = [skies.lights, skies.stars, skies.storm, skies.dusk, skies.day]
 
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ForbiddenShield2.json")) as f:
     SHARDS = [np.array(outline) for outline in json.load(f)["shards"]]

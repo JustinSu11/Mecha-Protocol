@@ -13,4 +13,18 @@ assert(wide == 900 and math.abs(high / wide - 0.42) < 0.01, `{wide} by {high} on
 -- Never so flat that the items can't be recognized.
 local _, least = OfferFit.wide({ width = 600, height = 60 })
 assert(least >= 150, `only {least} pixels high`)
-print("ok: the wide offer on a phone and a PC")
+
+-- The three palettes and the two boosts on the same phone: beside each other, with the price in view. Filmed on it on
+-- 2026-12-22, their prices were below the edge of the screen.
+for _, count in { 2, 3 } do
+	local columns, _, tall = OfferFit.cards({ width = 575, height = 202 }, count)
+	assert(columns == count, `{columns} of {count} cards beside each other on a phone`)
+	assert(44 + tall <= 202, `a card ends {44 + tall - 202} pixels below the list`)
+end
+-- On a PC they stay upright, 230 pixels wide.
+local _, one, tall = OfferFit.cards({ width = 1100, height = 560 }, 3)
+assert(one == 230 and tall > one * 1.4, `{one} by {tall} on a PC`)
+-- On a phone held upright they break into rows and stay inside the list.
+local across, narrow = OfferFit.cards({ width = 330, height = 600 }, 3)
+assert(across == 2 and across * (narrow + OfferFit.GAP) <= 330, `{across} cards of {narrow} on an upright phone`)
+print("ok: the offers on a phone and a PC")

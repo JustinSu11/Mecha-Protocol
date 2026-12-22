@@ -39,6 +39,8 @@ mech = {
 }
 local modules = {
 	Detail = require("../src/shared/Detail"),
+	Drawing = require("../src/shared/Drawing"),
+	BlueprintShow = {},
 	Bursts = {
 		floor = function()
 			return CFrame.new(500, 100, 30)

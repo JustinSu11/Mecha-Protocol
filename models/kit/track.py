@@ -35,6 +35,39 @@ def belt_path(circles, pitch):
     return out, step
 
 
+def sections(circles):
+    """The same loop, cut where it changes: a straight run over each two wheels, and a bend around each one. A moving belt
+    needs that, because a run slides and a bend turns. Give the wheels in the order the top of the belt goes: the back one, the
+    front one, and then any below. Each section is (kind, y, z, tilt, long, r): where it starts for a run, and the middle of the
+    wheel for a bend, how far its way is tilted up, how many studs a run is long or how many radians a bend goes around, and the
+    radius of the bend. models/parts/spinners.luau has the same sum."""
+    found, count = [], len(circles)
+    lines = []
+    for i, (ay, az, ar) in enumerate(circles):
+        by, bz, br = circles[(i + 1) % count]
+        far = math.hypot(by - ay, bz - az)
+        # The way out of the belt, seen from the middle of a wheel. The way along is a quarter turn less.
+        out = math.atan2(bz - az, by - ay) + math.acos((ar - br) / far)
+        lines.append((out, math.sqrt(far**2 - (ar - br) ** 2)))
+    for i, (y, z, r) in enumerate(circles):
+        out, long = lines[i]
+        found.append(("run", y + math.cos(out) * r, z + math.sin(out) * r, out - math.pi / 2, long, 0))
+        ny, nz, nr = circles[(i + 1) % count]
+        found.append(("bend", ny, nz, out - math.pi / 2, (out - lines[(i + 1) % count][0]) % math.tau, nr))
+    return found
+
+
+def shoe(p, place, wide, step, channel="Hardware", cleat=0.5, cleats="Hardware"):
+    """One link of a belt. In `place`, u is right, v runs along the belt and the height goes out of it."""
+    s, w = step * 0.46, wide / 2
+    # The tongue in the middle reaches into the next link, so the belt hangs together.
+    shape = [(-w, -s * 0.7), (-w * 0.62, -s), (w * 0.62, -s), (w, -s * 0.7), (w, s * 0.7), (w * 0.4, s * 1.25), (-w * 0.4, s * 1.25), (-w, s * 0.7)]
+    p.slab(channel, place, shape, 0.42, 0.1)
+    p.slab(cleats, place @ Matrix.Translation((0, 0, 0.36)), [(-w * 0.94, -0.2), (w * 0.94, -0.2), (w * 0.94, 0.16), (-w * 0.94, 0.16)], cleat, 0.09)
+    # The horn on the inside keeps the belt between the wheels.
+    p.slab(channel, place @ Matrix.Rotation(math.pi, 4, "Y"), box(-0.28, -0.3, 0.28, 0.3), 0.7, 0.1)
+
+
 def belt(p, x, wide, circles, pitch=1.3, channel="Hardware", cleat=0.5, cleats="Hardware"):
     """One belt of separate links. The path is the inside of the shoes, so give it the outside of the wheels."""
     path, step = belt_path(circles, pitch)
@@ -42,17 +75,10 @@ def belt(p, x, wide, circles, pitch=1.3, channel="Hardware", cleat=0.5, cleats="
     for i, q in enumerate(path):
         mid = (q + path[(i + 1) % n]) / 2
         t = (path[(i + 1) % n] - q).normalized()
-        # u is right, v runs along the belt and the height goes out of it.
         place = frame((x, mid.x, mid.y), (1, 0, 0), (0, t.x, t.y))
         if (place.to_3x3() @ Vector((0, 0, 1))).dot(Vector((0, t.y, -t.x))) < 0:
             place = frame((x, mid.x, mid.y), (-1, 0, 0), (0, t.x, t.y))
-        s, w = step * 0.46, wide / 2
-        # The tongue in the middle reaches into the next link, so the belt hangs together.
-        shoe = [(-w, -s * 0.7), (-w * 0.62, -s), (w * 0.62, -s), (w, -s * 0.7), (w, s * 0.7), (w * 0.4, s * 1.25), (-w * 0.4, s * 1.25), (-w, s * 0.7)]
-        p.slab(channel, place, shoe, 0.42, 0.1)
-        p.slab(cleats, place @ Matrix.Translation((0, 0, 0.36)), [(-w * 0.94, -0.2), (w * 0.94, -0.2), (w * 0.94, 0.16), (-w * 0.94, 0.16)], cleat, 0.09)
-        # The horn on the inside keeps the belt between the wheels.
-        p.slab(channel, place @ Matrix.Rotation(math.pi, 4, "Y"), box(-0.28, -0.3, 0.28, 0.3), 0.7, 0.1)
+        shoe(p, place, wide, step, channel, cleat, cleats)
 
 
 def wheel(p, x, wide, y, z, r, rim="Hardware", disk="Primary", bolts=8, gap=0.9):
