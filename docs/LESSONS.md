@@ -384,7 +384,7 @@ A lesson has a heading with the next free number and these lines:
 
 - **Meant:** Mech Revolution's mechs are how ours should look, still built from parts by the player. A rare part should be recognized by its light and aura, and a common one by its wear.
 - **Sure:** yes
-- **Do:** Start from [the page about the look](references/mech-look/README.md) and build with `models/kit/shell.py`. Put the approved row next to a new part before calling it done.
+- **Do:** Start from [the page about the look](references/mech-look/README.md) and build with `models/kit/shell.py`. Build from the shapes of the approved picture itself, scale them evenly and add nothing to them. Render the new part with the same camera, light and colors, and put it under the approved row before calling it done.
 - **From:** Justin, 2026-12-22
 - **Check:** by eye: the [model critique](models/README.md), with the row beside the sheet
-- **Repeats:** 0
+- **Repeats:** 1

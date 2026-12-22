@@ -17,7 +17,8 @@ This list is Claude's reading of the game and of the row.
 - **Low and wide.** Legs reach out sideways and the body hangs low between them.
 - **Two colors and one accent.** The accent is a band or a small mark, never a third big area.
 - **Calm surfaces.** Detail sits at the joints and seams.
-- **A theme of its own** for every part, as before. It changes the outline and the materials, on top of these shapes.
+- **A theme of its own** for every part, as before. It shows in the colors, the materials and the glow. Don't bolt objects such as tusks or saw blades onto the shells: Justin turned down legs that had them on 2026-12-22.
+- **The approved shape stays whole.** Scale it evenly, and change the block to fit it, never the other way around.
 
 ## What the grade adds
 

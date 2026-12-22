@@ -10,9 +10,9 @@ from mathutils import Matrix, Vector
 from kit.kit import Part, along, box, frame
 from kit.shell import chips, plating, shell
 
-SIZE = (40, 18, 44)
-SCALE = 0.72
-FIT = Matrix.Translation((-17.15, 0, -0.3)) @ Matrix.Scale(SCALE, 4)
+SIZE = (40, 18, 43)
+SCALE = 43 / 60  # from the hip to the ground is half the block
+FIT = Matrix.Translation((-17.19, 0, 0)) @ Matrix.Scale(SCALE, 4)
 HIP, KNEE, ANKLE = Vector((0, 0, 0)), Vector((21, 0, 11)), Vector((41, 0, -19))
 OUT = Vector((1, 0, 0.6))
 BLADE = [Vector(q) for q in ((12.5, 0, 25.5), (22.5, 0, 18.0), (31.8, 0, 4.0), (41.0, 0, -14.5))]
@@ -38,6 +38,9 @@ def thigh(p, grade):
     shell(p, "Primary", line, [(4.2, 3.8), (5.2, 4.8), (4.6, 4.4), (3.4, 3.2)], (-0.4, 0, 1))
     for y in (-1.7, 1.7):
         p.piston(HIP + Vector((3.2, y, -3.2)), KNEE + Vector((-1.5, y, -3.4)), 0.85)
+    # The bracket under the hip that both pistons hang from.
+    p.loft("Hardware", Matrix.Identity(4), [[(3.2 + a, b, z) for a, b in box(-0.8, -0.8, 0.8, 0.8, 0.25)] for z in (-3.6, 1.0)])
+    p.turned("Hardware", (3.2, -2.3, -3.2), (3.2, 2.3, -3.2), [(0, 0.5), (0.1, 0.6), (0.9, 0.6), (1, 0.5)], 14)
     chips(p, round(WEAR[grade - 1] * 0.25), 5)
 
 
@@ -72,7 +75,7 @@ def foot(p, grade):
     for a in (0, 2.25, -2.25):
         o = Vector((math.cos(a), math.sin(a), 0))
         end = root + o * 5.2
-        p.horn("Hardware", [root + o, root + o * 4.2 + Vector((0, 0, -2.2)), Vector((end.x, end.y, -30))], [2.4, 2.3, 1.1], 6, 0.85)
+        p.horn("Hardware", [root + o, root + o * 4.2 + Vector((0, 0, -2.2)), Vector((end.x, end.y, -29.86))], [2.4, 2.3, 1.1], 6, 0.85)
         p.horn("Primary", [root + o * 2.4 + Vector((0, 0, 1.8)), root + o * 5.4 + Vector((0, 0, -0.8)), root + o * 6.4 + Vector((0, 0, -4.6))], [1.5, 2.0, 1.2], 6, 0.7)
     chips(p, round(WEAR[grade - 1] * 0.15), 9)
 

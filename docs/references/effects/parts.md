@@ -35,12 +35,12 @@ So each of the 210 parts of grades 7 to 12 has its own effect here, built from w
 
 | Part | The glow | The movement |
 | --- | --- | --- |
-| War Elephant | Two curved tusks with molten tips at the knee | Slow hot breath blown out beside the tusks |
-| Hanging Mountain | Teal crystals growing down out of the underside of the thigh | Pebbles circle lazily below the crystals |
-| Tectonic Leg | Two plates of the shin sliding past each other, with lava in the seam | The seam spits small arcs of lava to one side |
-| Mammoth Leg | Pale blue ice with dark ribs frozen in the column, and icicles below the plates | Cold fog pours down the leg and spreads at the foot |
-| Floating Temple | A ring of small golden columns around the shin, lit from between | The light between the columns turns slowly around, like a lantern |
-| Fifth Horseman | A sick white horseshoe burning under the hoof, with nails up its front | Ghostly hoofprints stay on the ground and fade |
+| War Elephant | Burning orange seams between dark shells | A light flame along the blade, with embers |
+| Hanging Mountain | Teal seams between green shells | A light flame along the blade, with embers |
+| Tectonic Leg | Lava red seams between black shells | A light flame along the blade, with embers |
+| Mammoth Leg | A core of pale ice between floating bone plates | A full flame along the blade, sparks, three floating shards and a double ring around the foot |
+| Floating Temple | A bright blue core between floating white plates | A full flame along the blade, sparks, three floating shards and a double ring around the foot |
+| Fifth Horseman | A sick pale green core between floating black plates | A full flame along the blade, sparks, three floating shards and a double ring around the foot |
 
 ## Spider legs
 

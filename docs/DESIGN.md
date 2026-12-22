@@ -657,13 +657,13 @@ These rules are Claude's choices, to tune in playtests. The game has no recoil a
 Justin's breakdown says what they are for. The numbers below are Claude's choices, to tune in playtests.
 
 - **Reverse-joint legs** stand under the mech like plain legs, with a knee that points backward. The jump key makes the mech jump about 35 studs high without any thrusters, more than twice as high as a Spring. A thruster on the back turns that into a leap.
-- **Quadruped legs** go on the sides like spider legs, but the thigh runs out almost level to a high knee, a long shin leans outward from there to a broad foot, and the body hangs higher. The jump key makes the mech jump about 18 studs. Holding it then keeps it in the air for 4 seconds, where it can still steer and shoot. It gets that time back by landing. Pressing the key again in the air continues the hover, and doesn't make the mech jump by itself when it lands.
+- **Quadruped legs** go on the sides like spider legs, but a short thigh goes up to a high knee, and from there one long blade slants down and out to a foot with claws. Justin approved this shape on 2026-12-22 ([the row](references/mech-look/README.md)). The jump key makes the mech jump about 18 studs. Holding it then keeps it in the air for 4 seconds, where it can still steer and shoot. It gets that time back by landing. Pressing the key again in the air continues the hover, and doesn't make the mech jump by itself when it lands.
 - A push moves a mech on quadruped legs 20% less. Guns have no recoil in this game, so that is what "steady" means here.
 - **Roller-skating legs** stand under the mech like plain legs and have wheels in their feet. The F key, ButtonB on a gamepad or a Skate button on phones switches between walking and skating. On foot the mech is slow, at 45 studs a second, but has full grip and stands firm. Skating takes it to 100, with half the grip, so it drifts through turns, brakes late and is easier to push. Skating up a steep heap leaves 30% of its speed, and walking 70%.
 - **How skating looks:** the mech crouches a little and glides. The legs push off to the side in turn, the wheels roll and the feet point where the mech goes. There are no stomps.
 - **Skating with other parts:** wheels and hover pads can join in. With any other kind of leg in the mix the mech only walks, because that leg has nothing to roll on. A mech that loses its skating legs walks on whatever is left.
 - **Mixing:** every movement part that can't jump makes the jump lower, and so does more weight than the legs can carry. Hovering needs quadruped legs for at least half of the movement parts. Thrusters that lift the mech replace the hovering, and don't use up its time.
-- **Sizes:** a reverse-joint leg is 12 studs wide, 50 high and 20 deep. A quadruped leg is 26 out, 44 high and 18 deep, and joins the mech three quarters of the way up its inner side.
+- **Sizes:** a reverse-joint leg is 12 studs wide, 50 high and 20 deep. A quadruped leg is 40 out, 43 high and 18 deep, and joins the mech halfway up its inner side, so the body hangs 21.5 studs over the ground. The size follows the approved shape and is Claude's choice. Until 2026-12-22 it was 26 out and the body hung at 33.
 
 **What a spider leg looks like**
 
@@ -1102,10 +1102,10 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 | Reverse-joint legs | Leaper | Jumps 40% higher | Carries 20% less | Two long springs, light foot | Barricade Jumper (Riot), Canyon Leaper (Colossus), Gravity's End (Forbidden) |
 | Reverse-joint legs | Strider | 20% faster | 15% less health | Thin shin, narrow foot with two toes | Curb Hopper (Street), Recon Strider (Military), Raptor Leg (Extinction) |
 | Reverse-joint legs | Packer | Carries 25% more | 15% slower | Double piston at the knee, wide foot | Car Jack (Salvage), Raider's Haul (Warlord), Tremor Talon (Cataclysm) |
-| Quadruped legs | Stander | Nothing special | Nothing | Plain column on a round foot | Sawhorse (Junk), Siege Tower (Siege), Fifth Horseman (Forbidden) |
-| Quadruped legs | Hauler | Carries 30% more | 15% slower | Twin pistons along the shin | Scaffold Leg (Salvage), War Elephant (Warlord), Mammoth Leg (Extinction) |
-| Quadruped legs | Floater | Hovers twice as long | 15% less health | Vents or a jet in the foot and shin | Fire Hydrant (Street), Hanging Mountain (Colossus), Floating Temple (God) |
-| Quadruped legs | Bulwark | Pushed around 40% less instead of 20% | 15% slower | Armor skirt and spikes around the foot | Roadblock (Riot), Gun Emplacement (Military), Tectonic Leg (Cataclysm) |
+| Quadruped legs | Stander | Nothing special | Nothing | None of its own: all quadruped legs share the approved shape | Sawhorse (Junk), Siege Tower (Siege), Fifth Horseman (Forbidden) |
+| Quadruped legs | Hauler | Carries 30% more | 15% slower | The same | Scaffold Leg (Salvage), War Elephant (Warlord), Mammoth Leg (Extinction) |
+| Quadruped legs | Floater | Hovers twice as long | 15% less health | The same | Fire Hydrant (Street), Hanging Mountain (Colossus), Floating Temple (God) |
+| Quadruped legs | Bulwark | Pushed around 40% less instead of 20% | 15% slower | The same | Roadblock (Riot), Gun Emplacement (Military), Tectonic Leg (Cataclysm) |
 | Spider legs | Climber | **Grip:** no speed loss on steep heaps | Nothing | Hooked claws | Rebar Crawler (Junk), Warband Crawler (Warlord), Seraph Crawler (God) |
 | Spider legs | Skitterer | 20% faster | 25% less health | Needle-thin, sharp tip | Alley Crawler (Street), Recon Crawler (Military), Last Swarm (Extinction) |
 | Spider legs | Carrier | Carries 30% more | 15% slower | Thick joints, short claw | Picket Crawler (Riot), Goliath Crawler (Colossus), Nightmare Crawler (Forbidden) |
