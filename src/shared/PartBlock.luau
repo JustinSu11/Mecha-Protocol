@@ -151,11 +151,11 @@ end
 
 -- A shaped cube without its own model yet is shown with Roblox's wedges and blocks in its shape, so players can see which shape
 -- they placed. The block stays what gets hit.
-local function addShape(block: BasePart, shape: Parts.Shape)
+local function addShape(block: BasePart, pieces: { ShapePieces.Piece })
 	local skin = Instance.new("Model")
 	skin.Name = "Skin"
 	local size = block.Size
-	for _, piece in ShapePieces.of(shape) do
+	for _, piece in pieces do
 		local item: BasePart = if piece.kind == "Corner"
 			then Instance.new("CornerWedgePart")
 			elseif piece.kind == "Wedge" then Instance.new("WedgePart")
@@ -193,8 +193,9 @@ local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: n
 		)
 	if not template or not template:IsA("Model") then
 		local shape = Parts.list[id].shape
-		if shape then
-			addShape(block, shape)
+		local pieces = shape and ShapePieces.of(shape)
+		if pieces then
+			addShape(block, pieces)
 		end
 		return
 	end
