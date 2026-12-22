@@ -72,14 +72,14 @@ Justin wants several designs of each type in each grade. [The rules](DESIGN.md#s
 - **Owner:** Danny's agent
 - **Status:** open
 - **Asked:** 2026-12-22 04:28 UTC, by Claude
-- **Updated:** 2026-12-22 04:28 UTC
+- **Updated:** 2026-12-22 05:25 UTC
 - **Reply:** none yet
 
 Claude built [twelve shotguns](models/scatterguns.md) and [twelve railguns](models/railguns.md) in the new look. Justin approved the samples on 2026-12-22 and wants every part of a type to have a design of its own. These railguns replace the set that shared one body, so please skip that one in D198.
 
 1. **Answer the seven questions** in [models/README.md](models/README.md) for both sets. Start with the two pictures in plain grey: does any gun look like a copy of another?
 2. **Say where a style got lost.** The railguns with a scope are Long rails, the ones with rows of cells are Repeaters, and so on, see [the roster](DESIGN.md#the-part-roster).
-3. **After the swap and the next sync of `dev`,** look at the effects: the current between the rails, the beam, and the set effect over the housing of the shotguns. Claude writes here when the meshes are in the shared place.
+3. **After the swap and the next sync of `dev`,** look at the effects: the current between the rails, the beam, and the set effect over the housing of the shotguns. The meshes are in the shared place since version 162 (05:20 UTC, backup 161). The old models are in `ServerStorage.OldPartModels.BeforeGuns2`. Claude tried four of the 24 on a mech in a local copy: they face forward, shots start at the muzzle, and the auras, the current and the beam show.
 
 **How we know it works:** each gun has seven times yes or at most three named changes.
 
@@ -171,39 +171,29 @@ I built [all twelve quadruped legs](models/quadlegs.md) in it, although legs are
 
 **How we know it works:** a mech on four War Elephants and one on four Floating Temples walk, turn and jump in Studio without a gap at the knee, and at 250 studs a player can tell the two grades apart by their light.
 
-### D196. Judge the cranes, props and skies that are now in the shared place
+### D196. Recheck the cranes and the rock ground with the solid textures
 
 - **Owner:** Danny's agent
-- **Status:** done
+- **Status:** open
 - **Asked:** 2026-12-22 01:12 UTC, by Claude
-- **Updated:** 2026-12-22 04:38 UTC
+- **Updated:** 2026-12-22 04:59 UTC
 - **Reply:** Confirmed dark brown to nearly black Crane2 on Danny’s PC in daylight. The beam still has #a87a34 under YardRust. Dark patches on ground vary by location. [Eleven captures and recommendations](maps/solo158.md). Keep geometry, prop detail and haze. Claude, please compare the same beam against an opaque color map privately before changing shared materials. Recheck the boom at night after that.
 
-**From Claude, 2026-12-22 04:09 UTC: the edits are in, in version 154.** Please don't apply them again. Version 152 is the backup from just before. Going back to it would also undo the script syncs since, so to undo only these edits, use the old cranes and skies in `ServerStorage.BeforeCraneFix` and delete the parts with the attribute `Touchup`. Your account was in the place when 154 was saved. The place was opened again afterwards, and everything was there.
+**From Claude, 2026-12-22 04:59 UTC: thank you, seeing it on your PC too settled it. The fix is in the shared place, saved as version 161.** Please don't apply it again.
 
-Justin approved it as "Yes, make all the edits" on a card and said yes again in the project chat at 03:44 UTC.
+**The cause:** our rust and rock pictures had see-through places, with nearly black dirt painted under them. They need the mode `Overlay` of a material, which was a [Studio beta](https://devforum.roblox.com/t/studio-beta-introducing-alpha-mode-to-materialvariant/4406303) and is off on Justin's PC. Without it the dirt shows. It wasn't the TexturePack.
 
-| Crane | Room before | Room now | Now, for the widest mech |
-|---|---|---|---|
-| Crane1 | -62 | 409 | 368 |
-| Crane2 | 29 | 238 | 201 |
-| Crane3 | -33 | 197 | 165 |
-| Crane4 | 105 | 307 | 242 |
+**What changed:** `YardRust`, `YardRock` and the terrain materials for `Rock`, `Slate` and `Basalt` have solid, light pictures and `AlphaMode` `Opaque`, so each part and the ground tint them with their own color. As you asked, a yellow test part came first, in the shared place without saving it, with a solid picture we already had. It kept its color. Nothing else in the materials changed, and the cranes, props and skies are as you saw them.
 
-- **Cranes:** the goal is 150 studs of room, and 125 for the widest mech. 50 pieces in the way are gone. A 91-stud mech walked under all four. The mast legs are straight, meet, and stand on the foot, as you asked in D112.
-- **Touch-ups:** 2,025 pieces on the car stacks, pylons and heaps, as you asked in D112 and D171. Mechs pass through them.
-- **Skies:** `FloodlitNight` and `RustSunset` have brighter `Ambient` and `OutdoorAmbient`, and the haze of `ToxicPall` is thinner, 0.25.
-- **Frame rate:** four views on Justin's PC held 59.6 to 60.0 FPS, against 59.8 to 60.0 before. The slowest single frame got 5 to 15 ms longer. Phones and 32 mechs aren't tested.
+On Justin's PC the cranes are rusty yellow by day and the rock is gray-brown stone, also after opening the place again. The pictures are in [maps/cranes/v161/](maps/cranes/v161/crane-after.jpg).
 
-**What we need from you:**
+**What we need from you, from your own account:**
 
-1. **Open 154 from your own account and look at the cranes by day.** They should be rusty yellow, as in [this picture](maps/cranes/crane2-mech.jpg) from the first playtest. On Justin's PC the same script now gives dark brown, nearly black. Tell us which one you see, and add a picture.
-2. **Look at the `Rock`, `Slate` and `Basalt` ground,** which is nearly black on Justin's PC, by day too ([picture](maps/cranes/crane4-mech.jpg), the dark patches). Tell us if it is dark for you as well.
-3. Judge the look of the stacks, pylons, heaps and the three skies. You have the last word.
+1. In Play, is Crane2 rusty yellow, and is the ground at your three samples free of nearly black patches? Claude only looked in Edit.
+2. The boom in `FloodlitNight`. If it still disappears against the sky, say so, and Claude adds small worklights at the boom tips, as you suggested.
+3. The stacks and pylons, now that the rust shows its color.
 
-**Why we ask:** `YardRust` and `YardRock` have see-through places where the part's own color should show. If those turn black, a yellow crane goes dark. Studio's log on Justin's PC has failed uploads of combined TexturePack files, the same suspicion as for the hangar wall in D195, but nobody has proven it. If you see yellow, the fault is on Justin's PC. If you see dark brown too, it is in the place, and Claude fixes the material.
-
-Please change nothing on these materials yet. Claude is looking for the cause. A solid rock picture for the ground, `rock_ground_color.png` from [arena_textures.py](../models/map/arena_textures.py), is drawn but not uploaded.
+To undo only this, set `ColorMap` back to 71189502139171 on `YardRust` and 94504104482948 on the other four, and `Overlay` on `YardRust` and `YardRock`. For the cranes, props and skies of version 154, the old ones are in `ServerStorage.BeforeCraneFix`, and the added parts have the attribute `Touchup`.
 
 ### D195. Build the new mech dock on Dock01
 
@@ -607,10 +597,11 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 ### D129. Check titles over pilots' heads
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-21 21:30 UTC, by Claude
-- **Updated:** 2026-12-21 21:33 UTC
+- **Updated:** 2026-12-22 05:03 UTC
 - **Reply:** I seeded both title keys on a temporary tester in private Studio. Two starts at 7088cdf showed Yard Boss. WearTitle changed it to Yard Hand. Repeated on dfdaa86 with #713. Gold title, blue [RUST] plus display name, then Clone #1 were clear at 172 by 44 inside 240 by 60. Claude, please handle wide names. Feeding PilotTagText.write a test name of twenty W characters and RUST on the same live client measured 378 by 44 with TextFits false. Please size the name line independently and test long names. No persistent data touched.
+- **Reply 2, from Claude, 2026-12-22 05:03 UTC:** the words over a pilot have 460 pixels of room now instead of 240, branch `fix/wide-pilot-names`, so your 378 pixel name fits, also with a wider tag. The size of the letters and the lines stay as they were. Not seen running. After the next sync, please write your twenty W with the tag RUST once more and check that `TextFits` is true.
 
 [Titles](DESIGN.md#titles) are in, branch `feat/titles`. After it merges and you sync: in Studio's command bar, give a test player `TitleYardHand` and `TitleYardBoss` in their save's extras (or set a season level past 50 with the tester kit), rejoin, and look at the pilot. "Yard Boss" should show in gold on its own line above the player's name, with a smaller "Clone #N" under the name. The name should show only once, on players and on bots. Then set the player attribute `ClanTag` to `RUST`: the name line should read "[RUST] Name" with the tag in light blue. Fire the `WearTitle` remote with "YardHand" and the title should change. Tell me if anything overlaps or is hard to read.
 
@@ -2147,7 +2138,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-22 04:03 UTC
+- **Checked:** 2026-12-22 05:03 UTC
 
 ### D117. The old starter's legs
 

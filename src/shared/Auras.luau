@@ -131,6 +131,27 @@ local function leg(colors: Colors, streams: { Stream }, ring: boolean): Aura
 	}
 end
 
+-- In front of the thigh of a plain leg, smaller toward the top.
+local WALK_SHARDS: { Shard } = {
+	{ middle = { 0, 17.2, -9.6 }, size = { 2.4, 3.6, 1.2 }, lean = 8 },
+	{ middle = { 0.3, 20.6, -10.1 }, size = { 1.8, 2.8, 0.9 }, lean = -6 },
+	{ middle = { -0.2, 23.4, -10.6 }, size = { 1.2, 2, 0.6 }, lean = 10 },
+}
+
+-- The aura of a plain leg: flames up the front of the shin and past the knee.
+local function walkLeg(colors: Colors, streams: { Stream }, isFull: boolean): Aura
+	return {
+		follow = "Shin",
+		middle = { 0, -1, -5 },
+		size = { 6, 26, 4 },
+		lean = 0,
+		streams = streams,
+		glow = { color = colors.body, reach = if isFull then 40 else 24, bright = if isFull then 3 else 1.5 },
+		ring = if isFull then { color = mix(colors.body, WHITE, 0.4), wide = 22, middle = { 0, -24.6, 0 } } else nil,
+		shards = if isFull then WALK_SHARDS else {},
+	}
+end
+
 local function stream(layer: number, color: { number }, move: Sets.Move, scale: number): Stream
 	return {
 		layer = layer,
@@ -195,6 +216,7 @@ end
 -- Only kinds of parts that have a model in the approved look. Add a kind here when its models are in. The second number is
 -- how big its flames are next to those of a leg.
 local SHAPES: { [string]: { fit: (Colors, { Stream }, boolean) -> Aura, scale: number } } = {
+	Leg = { fit = walkLeg, scale = 0.9 },
 	QuadLeg = { fit = leg, scale = 1 },
 	Railgun = { fit = gun, scale = 0.72 },
 	Scattergun = { fit = housing, scale = 0.6 },
