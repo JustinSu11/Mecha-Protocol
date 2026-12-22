@@ -1,0 +1,173 @@
+-- The Overgrown look on a mech, as every player's device shows it: moss on top of the body, plants down its sides, and all
+-- of it gone together with the cubes it grew on.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local roblox = require("@lune/roblox")
+
+local CFrame, Instance, Vector3 = roblox.CFrame, roblox.Instance, roblox.Vector3
+
+-- Events, kept by the instance and the name of the event.
+local listeners: { [any]: { [string]: { () -> () } } } = {}
+local function listen(owner: any, name: string, run: (...any) -> ())
+	listeners[owner] = listeners[owner] or {}
+	listeners[owner][name] = listeners[owner][name] or {}
+	table.insert(listeners[owner][name], run)
+	return { Disconnect = function() end }
+end
+local function fire(owner: any, name: string, ...)
+	for _, run in listeners[owner] and listeners[owner][name] or {} do
+		run(...)
+	end
+end
+for _, name in { "ChildAdded", "ChildRemoved" } do
+	roblox.implementProperty("Instance", name, function(instance)
+		return {
+			Connect = function(_, run)
+				return listen(instance, name, run)
+			end,
+		}
+	end)
+end
+
+local mechs, replicated = Instance.new("Folder"), Instance.new("Folder")
+local models, pieces = Instance.new("Folder"), Instance.new("Model")
+models.Name, models.Parent = "LookModels", replicated
+pieces.Name, pieces.Parent = "Overgrown", models
+for _, name in { "Top1", "Top1Glow", "Top2", "Top2Glow", "Edge", "EdgeGlow", "Spray", "Vine", "VineGlow" } do
+	local piece = Instance.new("MeshPart")
+	piece.Name, piece.Size, piece.Parent = name, Vector3.new(10, 2, 10), pieces
+	-- The middle of the mesh is one stud above where it is held.
+	piece.PivotOffset = CFrame.new(0, -1, 0)
+end
+
+local heartbeat = {}
+local camera = { CFrame = CFrame.new(0, 0, 200) }
+local touch = roblox.Enum.PreferredInput.Touch
+local input = { PreferredInput = roblox.Enum.PreferredInput.KeyboardAndMouse }
+local services = {
+	GuiService = { ReducedMotionEnabled = true },
+	RunService = {
+		Heartbeat = {
+			Connect = function(_, run)
+				return listen(heartbeat, "Beat", run)
+			end,
+		},
+	},
+	UserInputService = input,
+	ReplicatedStorage = {
+		FindFirstChild = function(_, name: string)
+			return replicated:FindFirstChild(name)
+		end,
+		WaitForChild = function()
+			return {
+				WaitForChild = function(_, name: string)
+					return name
+				end,
+			}
+		end,
+	},
+}
+local environment = {
+	game = {
+		GetService = function(_, name: string)
+			return services[name]
+		end,
+	},
+	workspace = {
+		CurrentCamera = camera,
+		WaitForChild = function()
+			return mechs
+		end,
+	},
+	require = function(name: string)
+		return require(`../src/shared/{name}`) :: any
+	end,
+}
+for _, name in { "CFrame", "Vector3", "Vector2", "Color3", "Enum", "Instance" } do
+	environment[name] = roblox[name]
+end
+local MechLooks = luau.load(fs.readFile("src/client/MechLooks.luau"), {
+	debugName = "MechLooks",
+	environment = setmetatable(environment, { __index = getfenv() }),
+})()
+MechLooks.start()
+
+-- A block of 4 x 2 x 4 cubes on a mech that has turned and moved, with a gun on one of them.
+local FRAME = CFrame.new(300, 40, -70) * CFrame.Angles(0, 1, 0)
+camera.CFrame = FRAME * CFrame.new(0, 0, 200)
+local mech, root = Instance.new("Model"), Instance.new("Part")
+root.Name, root.CFrame, root.Parent = "Root", FRAME, mech
+mech.PrimaryPart = root
+local function block(id: string, size: Vector3, at: Vector3)
+	local made = Instance.new("Part")
+	made.Name, made.Size, made.CFrame, made.Parent = id, size, FRAME * CFrame.new(at), mech
+	-- Lune has no default for this one.
+	made.LocalTransparencyModifier = 0
+	return made
+end
+local left = block("JunkCube", Vector3.new(20, 20, 40), Vector3.new(-10, 10, 0))
+local right = block("JunkCube", Vector3.new(20, 20, 40), Vector3.new(10, 10, 0))
+local gun = block("JunkCannon", Vector3.new(10, 10, 20), Vector3.new(5, 25, 0))
+mech:SetAttribute("Look", "Overgrown")
+mech.Parent = mechs
+
+local function plantsOn(item)
+	local found = {}
+	for _, part in item:GetChildren() do
+		if part:IsA("MeshPart") then
+			table.insert(found, part)
+		end
+	end
+	return found
+end
+fire(heartbeat, "Beat", 1)
+local all = 0
+for _, cube in { left, right } do
+	for _, part in plantsOn(cube) do
+		all += 1
+		local held = FRAME:ToObjectSpace(part.CFrame * part.PivotOffset).Position
+		assert(math.abs(held.Y - 20) < 0.01 or math.abs(held.Y - 10) < 0.01, `a plant is held at {held}`)
+		local isTop = string.sub(part.Name, 1, 3) == "Top"
+		if isTop then
+			assert(math.abs(held.X) < 20 and math.abs(held.Z) < 20, "moss next to the mech")
+			assert(not (held.X > 0 and held.X < 10 and math.abs(held.Z) < 10), "moss inside the gun")
+		else
+			assert(
+				math.abs(math.max(math.abs(held.X), math.abs(held.Z)) - 20) < 0.01,
+				`a {part.Name} is held at {held}, not at an outer edge`
+			)
+			-- Its front points away from the mech.
+			local front = FRAME:VectorToObjectSpace(part.CFrame.LookVector)
+			assert(front:Dot(held * Vector3.new(1, 0, 1)) > 19, "a hanging plant grows into the mech")
+		end
+		local weld = part:FindFirstChildOfClass("Weld")
+		assert(weld and weld.Part0 == cube and weld.Part1 == part, "a plant isn't held by its cube")
+		local gap = (cube.CFrame * weld.C0).Position - (part.CFrame * weld.C1).Position
+		assert(gap.Magnitude < 0.01, "a plant jumps once it is welded")
+		assert(not part.CanCollide and not part.CanQuery and part.Massless, "a plant can be hit")
+	end
+end
+assert(all >= 20, `only {all} pieces on the mech`)
+assert(#plantsOn(gun) == 0, "plants cover a gun")
+
+-- One half breaks off. Its plants go with it, and those on the other half stay the same ones.
+local kept = plantsOn(left)
+right.Parent = nil
+fire(mech, "ChildRemoved", right)
+fire(heartbeat, "Beat", 0.01)
+for _, part in kept do
+	local isEdge = string.sub(part.Name, 1, 3) ~= "Top"
+	assert(part.Parent == left or isEdge, "a plant grew again on a cube that nothing happened to")
+end
+assert(#plantsOn(left) >= #kept, "the broken half took plants of the other one along")
+
+-- Fewer on a phone, and none on a mech far away.
+local full = #plantsOn(left)
+input.PreferredInput = touch
+fire(heartbeat, "Beat", 1)
+local light = #plantsOn(left)
+assert(light > 0 and light <= 16 and light < full, `{light} pieces on a phone and {full} on a PC`)
+camera.CFrame = FRAME * CFrame.new(0, 0, 2000)
+fire(heartbeat, "Beat", 1)
+assert(#plantsOn(left) == 0, "plants on a mech 2,000 studs away")
+print(`ok: {all} pieces on a mech, held by their cubes, {light} on a phone`)

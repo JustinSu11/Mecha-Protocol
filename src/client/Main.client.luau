@@ -30,8 +30,16 @@ task.spawn(require(script.Parent:WaitForChild("Cloaks")).start)
 task.spawn(require(script.Parent:WaitForChild("Shields")).start)
 task.spawn(require(script.Parent:WaitForChild("GradeEffects")).start)
 task.spawn(require(script.Parent:WaitForChild("PartAuras")).start)
+<<<<<<< HEAD
 task.spawn(require(script.Parent:WaitForChild("ShowpiecePlayer")).start)
+<<<<<<< HEAD
 task.spawn(require(script.Parent:WaitForChild("GroundCircles")).start)
+=======
+=======
+task.spawn(require(script.Parent:WaitForChild("MechLooks")).start)
+task.spawn(require(script.Parent:WaitForChild("LookShows")).start)
+>>>>>>> origin/dev
+>>>>>>> feat/mirror-shield
 task.spawn(require(script.Parent:WaitForChild("LightningDragon")).start)
 task.spawn(require(script.Parent:WaitForChild("Rails")).start)
 task.spawn(require(script.Parent:WaitForChild("Hits")).start)

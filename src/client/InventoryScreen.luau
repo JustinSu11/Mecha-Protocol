@@ -437,7 +437,7 @@ function InventoryScreen.start()
 		if price then
 			table.insert(lines, `A spare one sells for {UiText.number(price)} Scrap`)
 		end
-		detail.Text = `{message}<b>You own {have}.</b> {spare} spare, {have - spare} on your saved builds.\n`
+		detail.Text = `{message}<b>You own {have}</b> ({spare} spare, {have - spare} on your saved builds)\n`
 			.. table.concat(lines, "\n")
 		-- Side by side, or the whole line for the only one.
 		local fuses, sells = canFuse(id), spare > 0 and price ~= nil

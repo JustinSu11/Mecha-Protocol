@@ -8,6 +8,8 @@
 --   each paint channel with its mesh, named `Body_<channel>` and welded to the root. src/shared/PartBlock.luau reads this.
 -- - ReplicatedStorage.CrateCases.<crate ID>: a `Body` and a `Lid` model, each with such a root, and how the lid opens as
 --   attributes. src/client/CrateModels.luau shows these.
+-- - ReplicatedStorage.LookModels.<look ID>: the pieces of a mech look, one mesh each with its pivot where the piece is
+--   held. src/client/MechLooks.luau puts them on mechs.
 -- A model this script already built is skipped, so a run that stopped can start again. Set ONLY to redo some by name.
 local BASE = "http://localhost:8790/"
 local ONLY: { string }? = nil
@@ -183,6 +185,29 @@ local function build(spec): Model
 	return model
 end
 
+-- The pieces of a look, loose and each named after what it is.
+local function buildLook(spec): Model
+	local model = Instance.new("Model")
+	model.Name = string.gsub(spec.name, "Look$", "")
+	model:SetAttribute("FromKit", true)
+	for _, mesh in spec.meshes do
+		local key = `{spec.name}.{mesh.c}`
+		local asset = mesh.asset or KNOWN[key] or upload(key, mesh)
+		KNOWN[key] = asset
+		print(`MESH {key} {asset}`)
+		local part = partFrom(asset)
+		part.Name = mesh.c
+		part.Size = part.MeshSize
+		part.PivotOffset = CFrame.new(-vector(mesh.p))
+		part.Color = Color3.fromHex(mesh.color)
+		part.Material = (Enum.Material :: any)[mesh.m]
+		part.Anchored = true
+		part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
+		part.Parent = model
+	end
+	return model
+end
+
 local function folder(name: string): Instance
 	local existing = ReplicatedStorage:FindFirstChild(name)
 	if existing then
@@ -210,7 +235,7 @@ end
 
 local function run(job)
 	if UPLOAD_ONLY then
-		for _, spec in if job.part then { job.part } else { job.crate.body, job.crate.lid } do
+		for _, spec in if job.part then { job.part } elseif job.look then { job.look } else { job.crate.body, job.crate.lid } do
 			for _, mesh in spec.meshes do
 				local key = `{spec.name}.{mesh.c}`
 				if not mesh.asset and not KNOWN[key] then
@@ -223,6 +248,10 @@ local function run(job)
 	end
 	if job.part then
 		replace(folder("PartModels"), build(job.part))
+		return
+	end
+	if job.look then
+		replace(folder("LookModels"), buildLook(job.look))
 		return
 	end
 	local spec = job.crate
@@ -257,8 +286,11 @@ local names = ONLY or fetch("index")
 local done, failed = 0, {}
 for _, name in names do
 	local crate = string.match(name, "^(%a+)Crate$") or (if name == "Rustbox" or name == "Lockbox" then name else nil)
-	local holder = ReplicatedStorage:FindFirstChild(if crate then "CrateCases" else "PartModels")
-	local there = holder and holder:FindFirstChild(crate or name)
+	local look = string.match(name, "^(%a+)Look$")
+	local holder = ReplicatedStorage:FindFirstChild(
+		if crate then "CrateCases" elseif look then "LookModels" else "PartModels"
+	)
+	local there = holder and holder:FindFirstChild(crate or look or name)
 	if there and there:GetAttribute("FromKit") and not ONLY and not UPLOAD_ONLY then
 		continue
 	end

@@ -226,6 +226,10 @@ do
 	local results = assert(HudText.results(base), "A finished match has a results card")
 	assert(results.title == "VICTORY!" and results.won and results.scrap == 820 and results.xp == 300)
 	assert(results.winner == "Kestrel wins" and string.sub(results.extras, 1, 7) == "1 crate", results.extras)
+	-- The card names a new pilot rank and its Scrap: 30 days played make a Veteran, with 1,600 Scrap.
+	assert(base.earned).rank = "Veteran"
+	local ranked = assert(HudText.results(base)).extras
+	assert(string.find(ranked, "Veteran", 1, true) and string.find(ranked, "1,600 Scrap", 1, true), ranked)
 	base.won = false
 	assert(assert(HudText.results(base)).title == "DEFEAT", "A loss isn't a victory")
 	base.winner = ""

@@ -212,12 +212,22 @@ def main():
                 part["muzzle"] = to_gltf(muzzle)
             write(jobs, name, {"part": part})
             names.append(name)
+<<<<<<< HEAD
     # Models that the game moves around next to a part. They go into PartModels too.
     folder = os.path.join(out, "effects")
     for file in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
         if file.endswith(".glb"):
             write(jobs, file[:-4], {"part": model(file[:-4], meshes_of(os.path.join(folder, file)), assets)})
             names.append(file[:-4])
+=======
+    # The plants and other pieces of the mech looks: every mesh keeps the place it had around its origin.
+    folder = os.path.join(out, "looks")
+    for file in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if file.endswith(".glb"):
+            name = f"{file[:-4]}Look"
+            write(jobs, name, {"look": model(name, meshes_of(os.path.join(folder, file)), assets)})
+            names.append(name)
+>>>>>>> feat/mirror-shield
     folder = os.path.join(out, "crates")
     for crate, file in CRATES.items():
         body, lid = os.path.join(folder, f"{crate}.glb"), os.path.join(folder, f"{crate}Lid.glb")
