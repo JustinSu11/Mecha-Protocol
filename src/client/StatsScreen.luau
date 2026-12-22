@@ -43,7 +43,7 @@ local RETRY = 5
 local STAND_SHARE, STATS_SHARE = 0.32, 0.4
 -- Where Tablet puts the Leaderboard button: how wide it is on a big screen and on an upright phone, and below which
 -- width it moves. This button goes beside it.
-local BOARD_WIDTH, BOARD_WIDTH_NARROW, BOARD_NARROW = 160, 150, 500
+local BOARD_WIDTH = 160
 local BUTTON_WIDTH = 104
 local FAILED = "That didn't work. Try again in a minute."
 
@@ -135,8 +135,12 @@ end
 
 function StatsScreen.start()
 	local player = Players.LocalPlayer
-	-- Its button sits beside Leaderboard, not in the column, so the row doesn't matter.
-	local menu = HangarMenu.create("Stats", 0, true, true)
+	-- Its button sits beside Leaderboard, below the column's buttons where they fold. See Tablet.
+	local menu = HangarMenu.create("Stats", 4, true, true, function(toggle, screen)
+		toggle.AnchorPoint = Vector2.new(1, 0)
+		toggle.Position = UDim2.new(1, -16 - BOARD_WIDTH, 0, EdgeColumn.topRight(screen.X, screen.Y))
+		toggle.Size = UDim2.fromOffset(BUTTON_WIDTH, 40)
+	end)
 	local window, body = menu.window, menu.window.body
 	-- The hangar stays clear, and the player can still look around in it.
 	window.frame.BackgroundTransparency = 1
@@ -757,19 +761,12 @@ function StatsScreen.start()
 		end
 	end)
 
-	local gui = menu.toggle:FindFirstAncestorOfClass("ScreenGui")
 	while true do
 		menu.update(true)
-		StatsLink.canOpen = menu.toggle.Visible
-		menu.toggle.Visible = menu.toggle.Visible and not Tablet.isOpen()
-		-- Beside the Leaderboard button. See Tablet.
-		local isNarrow = body.AbsoluteSize.X < BOARD_NARROW
-		local size = if gui then gui.AbsoluteSize else Vector2.zero
-		menu.toggle.AnchorPoint = if isNarrow then Vector2.new(0, 0.5) else Vector2.new(1, 0)
-		menu.toggle.Position = if isNarrow
-			then UDim2.new(0, 16 + BOARD_WIDTH_NARROW, 0.5, 200)
-			else UDim2.new(1, -16 - BOARD_WIDTH, 0, EdgeColumn.topRight(size.X, size.Y))
-		menu.toggle.Size = UDim2.fromOffset(BUTTON_WIDTH, if isNarrow then 44 else 40)
+		StatsLink.canOpen = menu.canOpen()
+		if Tablet.isOpen() then
+			menu.update(false)
+		end
 		if menu.isShown() then
 			-- Asks again once what is on the screen is old.
 			task.spawn(load)
