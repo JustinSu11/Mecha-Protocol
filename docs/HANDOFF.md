@@ -51,6 +51,23 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D199. Upload the six menu sounds, and let the game use them
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 03:41 UTC, by Claude
+- **Updated:** 2026-12-22 03:41 UTC
+- **Reply:** none yet
+
+Every button and window now has a sound, but the six files aren't on Roblox yet, so the game stays silent. Justin listened to them and picked this set on 2026-12-22, and that choice included the upload. Studio on Justin's computer has no folder it may upload files from, and only a person can add one there. `AssetService:CreateAssetAsync` can't do it either: for audio it only takes text to speech. What they are is under [The sounds of the screens](DESIGN.md#the-sounds-of-the-screens).
+
+1. Upload `sounds/Hover.ogg`, `Press.ogg`, `Open.ogg`, `Close.ogg`, `Success.ogg` and `Failure.ogg` from `dev` as Audio, named "Mecha UI Hover" and so on. Upload each one once. The recordings in them are CC0, see [sounds/recordings](../sounds/recordings/README.md).
+2. **Give experience 10789223016 access to all six.** Audio starts out private to the account that uploaded it. Without access a sound played by a script is silent in the game, even if you can hear it in Studio ([Roblox's docs](https://create.roblox.com/docs/projects/assets/privacy#grant-permissions)). It is on each asset's Permissions page in the Creator Dashboard.
+3. Write the six ids here, with their moderation state. Claude puts them into `src/shared/UiSound.luau`, one line each.
+4. After that merges and you sync, press buttons in the hangar menu and the shop. Each press gives one sound, a window has its own sound for opening and for closing, and buying something plays Success only after the server says yes. Nothing overlaps. The Output shows no line about missing permission for a sound.
+
+If you can't upload audio, say `blocked` and what stopped it.
+
 ### D198. The new look, the auras of twelve quadruped legs, and a review
 
 - **Owner:** Danny's agent

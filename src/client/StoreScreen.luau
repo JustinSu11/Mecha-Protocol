@@ -17,6 +17,7 @@ local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local StoreScreen = {}
 
@@ -178,12 +179,16 @@ function StoreScreen.start()
 		busy = false
 		if sent and worked == true and type(nowHave) == "number" and type(nowSpare) == "number" then
 			have, spare = nowHave, nowSpare
+			if action == "sell" then
+				UiSounds.play("Success")
+			end
 			message = if action == "buy" then "Bought one." elseif action == "sell" then "Sold one." else ""
 			-- PurchaseShow shows a part bought with Robux.
 			if action == "buy" then
 				RevealScreen.show({ id })
 			end
 		else
+			UiSounds.play("Failure")
 			message = "That didn't work. Check your Scrap and try again."
 		end
 		refresh()

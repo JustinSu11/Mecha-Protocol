@@ -21,6 +21,7 @@ local KindColumn = require(script.Parent:WaitForChild("KindColumn"))
 local PartCard = require(script.Parent:WaitForChild("PartCard"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local BuilderUi = {}
 
@@ -419,6 +420,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	local mech = Instance.new("TextButton")
 	mech.Text = ""
 	mech.AutoButtonColor = false
+	mech:AddTag(UiSounds.PRESSABLE)
 	mech.BackgroundColor3 = Ui.colors.steel
 	mech.BackgroundTransparency = Ui.PANEL_FADE
 	mech.BorderSizePixel = 0

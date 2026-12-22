@@ -7,6 +7,7 @@ local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local MatchRewards = require(Shared:WaitForChild("MatchRewards"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
+local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local MatchRewardPopup = {}
 
@@ -69,6 +70,9 @@ function MatchRewardPopup.start()
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	local function hide()
+		if gui.Enabled then
+			UiSounds.play("Close")
+		end
 		gui.Enabled = false
 	end
 	local function show(matches: number)
@@ -92,6 +96,7 @@ function MatchRewardPopup.start()
 			nextLine.Text = "That's every reward today. New ones at midnight UTC."
 		end
 		gui.Enabled = true
+		UiSounds.play("Success")
 		scale.Scale = 0.4
 		TweenService
 			:Create(scale, TweenInfo.new(POP_TIME, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 })
