@@ -463,7 +463,7 @@ A lesson has a heading with the next free number and these lines:
 
 - **Meant:** With flames on every rare part, a mech was more fire than machine. Justin found the effects a little too much and asked to tone them down, not to change their style.
 - **Sure:** my reading
-- **Do:** Judge an effect on a whole mech with many rare parts, not on one part alone. Give the mech a limit for all its effects together, and keep the shape of each part visible through its flames.
+- **Do:** Judge an effect on a whole mech with many rare parts, not on one part alone. Give the mech a limit for all its effects together, and keep the shape of each part visible through its flames. Then look at a mech full of God-Grade parts: can you name each part from its shape?
 - **From:** Justin, 2026-12-22
-- **Check:** `tests/auras.luau`, and by eye: name each part of a mech full of God-Grade parts from its shape
+- **Check:** `tests/auras.luau`
 - **Repeats:** 0
