@@ -50,7 +50,7 @@ fight = show("Fight", 60, true, 2, fighter)
 assert(string.find(fight, "Power 26%,", 1, true), "It can't show 25% while the mech still works")
 assert(string.find(fight, "explodes at 25%\nShield 75\nScrap 3, repairing", 1, true))
 local finish = show("End", 5, true, 1)
-local feat = "Last One Standing! You got Backseat Driver"
+local feat = "Last One Standing! You got Subwoofer"
 local loot = `You earned 110 Scrap and 220 XP\nNew crate: Warden Crate\n{feat}\nLevel 2! You got 2 x Bald Tire`
 assert(finish == `Match over\nDana wins\n{loot}`)
 assert(show("End", 5, false, 0) == "Match over\nNobody won")

@@ -27,7 +27,8 @@ for _, id in { "JunkRailgun", "GodRailgun", "WarlordScattergun", "GodLauncher" }
 	local sides: { [string]: boolean } = {}
 	for snap = 1, 6 do
 		for turn = 0, 3 do
-			local spot = MechLayout.place({ { id = "JunkCpu" }, { id = id, parent = 1, snap = snap, turn = turn } })[2]
+			local spot =
+				MechLayout.place({ { id = "JunkFrame" }, { id = id, parent = 1, snap = snap, turn = turn } })[2]
 			local p, r, u, b = spot.position, spot.right, spot.up, spot.back
 			if math.abs(b.y) > 0.5 then
 				continue

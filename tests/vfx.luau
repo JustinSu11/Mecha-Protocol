@@ -163,7 +163,7 @@ assert(Vfx.muzzle(junk.JunkCannon.gun) > Vfx.muzzle(junk.JunkMachineGun.gun))
 assert(Vfx.hit(junk.JunkFist.gun, false) == "Slug" and Vfx.hit(junk.JunkFist.gun, true) == nil)
 
 -- A kick with a plain foot is the usual clash. Harder ones throw more sparks, up to a point.
-local _, kick = Damage.clash(junk.JunkLeg, junk.JunkCpu, 60, 0, 1, 1)
+local _, kick = Damage.clash(junk.JunkLeg, junk.JunkFrame, 60, 0, 1, 1)
 assert(math.abs(Vfx.clash(kick) - 1) < 0.01, `A kick deals {kick}`)
 assert(Vfx.clash(5) < 1 and Vfx.clash(300) > 1.5 and Vfx.clash(1e4) == 2)
 

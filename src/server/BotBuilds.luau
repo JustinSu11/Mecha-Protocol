@@ -21,7 +21,7 @@ export type Build = { Placed }
 BotBuilds.list = {
 	-- A walker with two machine guns.
 	{
-		{ id = "JunkCpu", grid = 10 },
+		{ id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1, grid = 10 },
 		{ id = "JunkFrame", parent = 1, cell = { x = 1, y = 0, z = 0 }, face = 4 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -2, y = -1, z = 0 }, face = 3 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 1, z = 0 }, face = 1 },
@@ -34,7 +34,7 @@ BotBuilds.list = {
 	},
 	-- A walker that shoots from afar and punches up close.
 	{
-		{ id = "JunkCpu", grid = 10 },
+		{ id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1, grid = 10 },
 		{ id = "JunkFrame", parent = 1, cell = { x = 1, y = 0, z = 0 }, face = 4 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -2, y = -1, z = 0 }, face = 3 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 1, z = 0 }, face = 1 },
@@ -47,7 +47,7 @@ BotBuilds.list = {
 	},
 	-- A car with two scatterguns.
 	{
-		{ id = "JunkCpu", grid = 10 },
+		{ id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1, grid = 10 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 0, z = -2 }, face = 5 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = -1, z = 1 }, face = 6 },
 		{ id = "JunkScattergun", parent = 1, cell = { x = 1, y = 0, z = 0 }, face = 4 },
@@ -63,7 +63,7 @@ BotBuilds.list = {
 	},
 	-- A tank.
 	{
-		{ id = "JunkCpu", grid = 10 },
+		{ id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1, grid = 10 },
 		{ id = "JunkFrame", parent = 1, cell = { x = 1, y = 0, z = 0 }, face = 4 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -2, y = -1, z = 0 }, face = 3 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 1, z = 0 }, face = 1 },
@@ -76,7 +76,7 @@ BotBuilds.list = {
 	},
 	-- A spider with a splash launcher.
 	{
-		{ id = "JunkCpu", grid = 10 },
+		{ id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1, grid = 10 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 0, z = -2 }, face = 5 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = -1, z = 1 }, face = 6 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 1, z = 0 }, face = 1 },
@@ -89,7 +89,7 @@ BotBuilds.list = {
 	},
 	-- A hovercraft with two seekers.
 	{
-		{ id = "JunkCpu", grid = 10 },
+		{ id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1, grid = 10 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 0, z = -2 }, face = 5 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = -1, z = 1 }, face = 6 },
 		{ id = "JunkSeeker", parent = 1, cell = { x = 1, y = 0, z = 0 }, face = 4 },
@@ -106,7 +106,7 @@ BotBuilds.list = {
 	},
 	-- A car that rams, with a blade above its plow. Its top block is a light one, so the wheels can carry it all.
 	{
-		{ id = "JunkCpu", grid = 10 },
+		{ id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1, grid = 10 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 0, z = -2 }, face = 5 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = -1, z = 1 }, face = 6 },
 		{ id = "LightJunkFrame", parent = 1, cell = { x = -1, y = 1, z = 0 }, face = 1 },
@@ -123,7 +123,7 @@ BotBuilds.list = {
 	},
 	-- A sniper on reverse-joint legs.
 	{
-		{ id = "JunkCpu", grid = 10 },
+		{ id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1, grid = 10 },
 		{ id = "JunkFrame", parent = 1, cell = { x = 1, y = 0, z = 0 }, face = 4 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -2, y = -1, z = 0 }, face = 3 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 1, z = 0 }, face = 1 },
@@ -136,7 +136,7 @@ BotBuilds.list = {
 	-- A low artillery mech on quadruped legs. Its machine gun and missile sit on towers of cubes behind the legs, so they
 	-- fire forward over them.
 	{
-		{ id = "JunkCpu", grid = 10 },
+		{ id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1, grid = 10 },
 		{ id = "JunkQuadLeg", parent = 1, cell = { x = 1, y = -1, z = 0 }, face = 4 },
 		{ id = "JunkQuadLeg", parent = 1, cell = { x = -2, y = -1, z = -1 }, face = 3 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 1, z = 0 }, face = 1 },
@@ -155,7 +155,7 @@ BotBuilds.list = {
 	},
 	-- A walker that guards against flying mechs.
 	{
-		{ id = "JunkCpu", grid = 10 },
+		{ id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1, grid = 10 },
 		{ id = "JunkFrame", parent = 1, cell = { x = 1, y = 0, z = 0 }, face = 4 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -2, y = -1, z = 0 }, face = 3 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 1, z = 0 }, face = 1 },

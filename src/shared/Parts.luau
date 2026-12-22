@@ -31,7 +31,7 @@ export type Shape =
 	| "Rod"
 	| "Elbow"
 	| "Hub"
-export type Kind = "Cpu" | "Structure" | "Movement" | "Joint" | "Arm" | "Weapon" | "Utility"
+export type Kind = "Structure" | "Movement" | "Joint" | "Weapon" | "Utility"
 -- Damage for each shot, seconds between shots, and range in studs. A `punch` only swings when a mech is in range.
 -- With a `charge`, the trigger has to be held on a target for that many seconds before each shot.
 -- With `pellets`, every shot is that many hits of `damage` each, up to `spread` degrees off the aim.
@@ -122,16 +122,6 @@ end
 
 -- The Junk-Grade parts. The higher grades are made from these below.
 local list: { [string]: Part } = {
-	JunkCpu = {
-		name = "Rattlebrain",
-		kind = "Cpu",
-		grade = 1,
-		power = 100,
-		health = 300,
-		weight = 20,
-		size = { 20, 20, 20 },
-		snaps = { at("Top"), at("Bottom"), at("Left"), at("Right"), at("Front"), at("Back") },
-	},
 	-- The body blocks. Chassis has their Power, health and weight, which are filled in below for each kind of block.
 	-- This one is two cells each way.
 	JunkFrame = {
@@ -143,7 +133,7 @@ local list: { [string]: Part } = {
 		weight = 0,
 		size = { 20, 20, 20 },
 		mount = "Bottom",
-		snaps = { at("Top"), at("Left"), at("Right"), at("Front"), at("Back") },
+		snaps = { at("Top"), at("Left"), at("Right"), at("Front"), at("Back"), at("Bottom") },
 	},
 	-- One grid cell of body, like Robocraft's cubes.
 	JunkCube = {
@@ -390,17 +380,6 @@ local list: { [string]: Part } = {
 		mount = "Back",
 		snaps = {},
 	},
-	JunkBeam = {
-		name = "Axle Beam",
-		kind = "Structure",
-		grade = 1,
-		power = 40,
-		health = 300,
-		weight = 15,
-		size = { 40, 8, 12 },
-		mount = "Top",
-		snaps = { at("Bottom", -0.7), at("Bottom", 0.7), at("Left"), at("Right") },
-	},
 	JunkLeg = {
 		name = "Crane Leg",
 		kind = "Movement",
@@ -542,17 +521,6 @@ local list: { [string]: Part } = {
 		mount = "Top",
 		snaps = {},
 	},
-	JunkHinge = {
-		name = "Door Hinge",
-		kind = "Joint",
-		grade = 1,
-		power = 40,
-		health = 200,
-		weight = 10,
-		size = { 10, 10, 10 },
-		mount = "Bottom",
-		snaps = { at("Top") },
-	},
 	JunkBallJoint = {
 		name = "Tow Hitch",
 		kind = "Joint",
@@ -563,28 +531,6 @@ local list: { [string]: Part } = {
 		size = { 10, 10, 10 },
 		mount = "Bottom",
 		snaps = { at("Top") },
-	},
-	JunkArm = {
-		name = "Digger Arm",
-		kind = "Arm",
-		grade = 1,
-		power = 50,
-		health = 300,
-		weight = 20,
-		size = { 10, 36, 10 },
-		mount = "Bottom",
-		snaps = { at("Top"), at("Front") },
-	},
-	JunkTail = {
-		name = "Chain Tail",
-		kind = "Arm",
-		grade = 1,
-		power = 50,
-		health = 250,
-		weight = 20,
-		size = { 8, 8, 44 },
-		mount = "Front",
-		snaps = { at("Back") },
 	},
 	JunkCannon = {
 		name = "Scrapshot",
