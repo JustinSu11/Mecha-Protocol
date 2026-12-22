@@ -11,6 +11,8 @@ local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 type Stomp = { position: any, force: number, block: any }
 
 local grounded, skating = true, false
+-- What a ray that looks for the ground finds. Without it there is nothing, and feet stay level with each other.
+local hill: ((from: any, way: any) -> { Position: any, Normal: any }?)? = nil
 local stomps: { Stomp } = {}
 local animate: (mech: any, root: any, seconds: number) -> ()
 -- CameraShake is left out on purpose: walking must never shake the view, so asking for it fails this test.
@@ -67,7 +69,16 @@ local environment = {
 		end,
 	},
 	script = { Parent = scripts },
+	RaycastParams = {
+		new = function()
+			return {}
+		end,
+	},
+	Enum = { RaycastFilterType = { Exclude = 1 } },
 	workspace = {
+		Raycast = function(_, from, way)
+			return if hill then hill(from, way) else nil
+		end,
 		WaitForChild = function()
 			return { ChildRemoved = { Connect = function() end } }
 		end,
@@ -694,6 +705,86 @@ for _, job in { "Leg", "ReverseLeg", "QuadLeg" } do
 	end
 end
 
+-- On uneven ground every foot stands on the ground under it and lies flat on it, and no leg comes apart. The mech itself
+-- rides level over the highest ground its feet cover, as MechDrive does.
+local function slopeOf(rise: number, aside: number)
+	local normal = Vector3.new(-aside, 1, rise).Unit
+	local function height(x: number, z: number): number
+		return x * aside - z * rise
+	end
+	return height, normal
+end
+for name, ground in
+	{
+		uphill = { math.tan(math.rad(20)), 0, -60 },
+		downhill = { -math.tan(math.rad(20)), 0, -60 },
+		across = { 0, math.tan(math.rad(15)), -60 },
+		["uphill, standing"] = { math.tan(math.rad(20)), 0, 0 },
+		["across, standing"] = { 0, math.tan(math.rad(15)), 0 },
+	}
+do
+	local height, normal = slopeOf(ground[1], ground[2])
+	hill = function(from, _way)
+		return { Position = Vector3.new(from.X, height(from.X, from.Z), from.Z), Normal = normal }
+	end
+	local climber, body, climbLegs = mechWith(3)
+	local stood: { [number]: any } = {}
+	local worst, tilted, count, gap, frame = 0, 0, 0, 0, 0
+	-- The box under its feet reaches 6 studs past them.
+	local function ride()
+		local high = -math.huge
+		for _, x in { -20, 20 } do
+			for _, z in { -14, 14 } do
+				high = math.max(high, height(x, body.Position.Z + z))
+			end
+		end
+		body.CFrame = CFrame.new(0, high + CLEARANCE + HEIGHT, body.Position.Z)
+		body.Position = body.CFrame.Position
+	end
+	ride()
+	local function look()
+		frame += 1
+		if frame < 90 then
+			return
+		end
+		for index, block in climbLegs do
+			local thigh, shin, foot = frames(block)
+			local carried = block.offset:Inverse() * (body.bounce.Transform * (block.offset * Vector3.new(0, HALF, 0)))
+			gap = math.max(gap, (thigh * Vector3.new(0, HALF, 0) - carried).Magnitude)
+			gap = math.max(gap, (thigh * PLAIN_KNEE - shin * PLAIN_KNEE).Magnitude)
+			local sole = block.CFrame * (foot * Vector3.new(0, -HALF, 0))
+			local over = (sole.Y - CLEARANCE) - height(sole.X, sole.Z)
+			local flat = (block.CFrame * foot).UpVector:Dot(normal)
+			-- A foot that stays where it is and lies flat carries the mech. One that swings moves 1 stud a frame or more.
+			local last = stood[index]
+			local moved = if last then ((sole - last) * Vector3.new(1, 0, 1)).Magnitude else math.huge
+			if moved < 0.1 and flat > 0.9999 then
+				count += 1
+				worst = math.max(worst, math.abs(over))
+				tilted = math.max(tilted, math.deg(math.acos(math.min(flat, 1))))
+			end
+			stood[index] = sole
+		end
+	end
+	for _ = 1, 240 do
+		body.CFrame = CFrame.new(0, body.Position.Y, body.Position.Z + ground[3] * FRAME)
+		body.Position = body.CFrame.Position
+		ride()
+		body.AssemblyLinearVelocity = Vector3.new(0, 0, ground[3])
+		for _, block in climbLegs do
+			block.CFrame = body.CFrame * block.offset
+		end
+		animate(climber, body, FRAME)
+		look()
+	end
+	assert(worst < 0.5, `A foot was {worst} studs off the ground {name}`)
+	assert(tilted < 1, `A foot lay {tilted} degrees off the ground {name}`)
+	-- Both feet stand still for about a third of each step.
+	assert(count > 60, `The feet only stood on the ground in {count} frames {name}`)
+	assert(gap < 1.5, `A leg came {gap} studs apart {name}`)
+end
+hill = nil
+
 -- Skating legs glide without a stomp. The legs stay whole, the soles stay on the ground and the feet point where the
 -- mech goes. The wheels roll.
 skating = true
@@ -1033,5 +1124,5 @@ run(fanned, fanRoot, fanPads, 0.1, Vector3.zero, 0)
 assert(fans[1].C0.LookVector:Dot(fanFrom) < 0.95, "A hover pad's fan should spin while the mech stands")
 
 print(
-	"ok: wheels, skating legs, reverse-joint and quadruped legs, spider legs, planted feet, whole legs, knees, stomps, a bouncing body, starts and stops, turning, shuffling, uncut models, rest and landings, tanks and hover mechs that sway, rock, land, bob and bank, rolling treads, spinning fans"
+	"ok: wheels, skating legs, reverse-joint and quadruped legs, spider legs, feet on slopes, planted feet, whole legs, knees, stomps, a bouncing body, starts and stops, turning, shuffling, uncut models, rest and landings, tanks and hover mechs that sway, rock, land, bob and bank, rolling treads, spinning fans"
 )
