@@ -38,7 +38,7 @@ Shown to Justin on 2026-12-22 in `part-effects/round-3/round-3.mp4` and `part-ef
 | Rocket pod | Doomsday, 9 | Seven silos with a rocket in each, and their lids float in front | No answer yet |
 | Shotgun | Fossil, 10 | A stone beast holds the barrels in its jaws, and its ribs float around a lump of amber | No answer yet |
 | Drone | no set yet, 10 | An owl of dark blades sits on air above its perch. It stays upright on every side of a mech, and only the perch turns | "the owl could be 10". It was 7, so it gets an upgrade |
-| Cannon | Final Judgment, 11 | Three bronze bells around the barrel | "3 bells is kind of eh". It gets a new design |
+| Cannon | Final Judgment, 11 | Three bronze bells around the barrel | "it just repeated parts that didnt make sense, like if I slapped 3 guitars together and called it a gun". It gets a new design |
 | Track | Pilgrim, 11 | A road that carries itself: loose slabs float back over the wheels | No answer yet |
 | Repair beam | no set yet, 12 | An egg of fire breathes in a nest of feathers | "could be tier 12". It was 9, so it gets an upgrade to the [Forbidden quality](../../DESIGN.md#forbidden-quality) |
 | Seeker | Nightmare, 12 | A great eye searches slowly inside its shell | No answer yet |
