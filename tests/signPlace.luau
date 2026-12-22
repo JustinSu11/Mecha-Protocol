@@ -1,31 +1,43 @@
 --!strict
--- The "Looking for squad" sign: above the name tag from afar, and still on screen with the camera close to the pilot.
+-- The "Looking for squad" sign is never behind the match lines, off the screen, or over a pilot's name or face.
 local SignPlace = require("../src/shared/SignPlace")
 
--- Where Roblox's top bar ends.
-local BAR = 58
+local PC, PHONE = { X = 270, Y = 74 }, { X = 172, Y = 50 }
 
--- Where the sign's bottom edge is on the screen.
-local function bottomOf(spot: number, head: number, height: number): number
-	return head - SignPlace.above(spot, head, BAR, height)
+-- The player's own sign, on the screens of the playtest of 2026-12-22, with the match lines where they were.
+for _, case in
+	{
+		{ screen = { X = 705, Y = 280 }, lines = { x = 275, y = 0, width = 155, height = 111 }, isLow = true },
+		{ screen = { X = 359, Y = 680 }, lines = { x = 105, y = 0, width = 148, height = 94 }, isLow = false },
+		{ screen = { X = 684, Y = 501 }, lines = { x = 219, y = 0, width = 246, height = 135 }, isLow = false },
+		{ screen = { X = 1375, Y = 974 }, lines = { x = 564, y = 0, width = 246, height = 135 }, isLow = false },
+	}
+do
+	local screen, lines = case.screen, case.lines
+	local size = if case.isLow then PHONE else PC
+	local box = SignPlace.own(screen, lines, case.isLow, size)
+	local name = `{screen.X} by {screen.Y}`
+	assert(box.x >= 0 and box.x + box.width <= screen.X, `Off the screen on {name}`)
+	assert(box.y >= 0 and box.y + box.height <= screen.Y / 2, `Too low on {name}`)
+	assert(
+		box.x >= lines.x + lines.width or box.y >= lines.y + lines.height,
+		`The match lines cover the player's own sign on {name}`
+	)
+	-- On a phone on its side the pilot's head is under the lines, in the middle.
+	assert(not case.isLow or box.x > screen.X / 2 + 50, `It covers the pilot on {name}`)
 end
 
--- The name tag's text ends 99 pixels above the spot it starts from.
-assert(bottomOf(500, 520, 74) < 500 - 99, "The sign covers the name")
-for _, height in { 74, 50 } do
-	-- As the playtests saw it: the tag's spot just below the top bar, and 79 pixels above the screen in a dock, where
-	-- the wall pushes the camera close. The top of the head is lower.
-	for spot = -79, 600 do
-		local head = math.max(spot + 40, 200)
-		local bottom = bottomOf(spot, head, height)
-		assert(bottom - height >= BAR, `The sign is cut off with the spot at {spot}`)
-		assert(bottom <= head, `The sign covers the face with the spot at {spot}`)
+-- Over another pilot. From afar, it is above the name, whose text ends 99 pixels above the spot.
+local lines = { x = 219, y = 0, width = 246, height = 135 }
+local x, bottom = SignPlace.over(600, 400, 430, 0, lines, 270, 74)
+assert(x == 600 and bottom < 400 - 99, "The sign covers the name")
+for headTop = 60, 480 do
+	for at = 0, 684, 6 do
+		x, bottom = SignPlace.over(at, headTop - 80, headTop, 0, lines, 270, 74)
+		assert(bottom <= headTop, "The sign covers the face")
+		local isClear = math.abs(x - 342) >= (270 + 246) / 2 or bottom - 74 >= 135
+		assert(isClear, `The match lines cover the sign of a pilot at {at}, {headTop}`)
+		assert(headTop < 80 or bottom - 74 >= 0, `The sign is cut off at {at}, {headTop}`)
 	end
 end
--- Its own pilot sees it under the match lines too. The run of 2026-12-22: the lines ended at 192, the middle of the
--- head was at 325.
-local ownBottom = 325 - SignPlace.above(-79, 325, 192, 74)
-assert(ownBottom - 74 >= 192 and ownBottom <= 325, "The match lines cover the pilot's own sign")
--- Closer still, it stays above the pilot's face.
-assert(bottomOf(-300, 80, 74) == 80, "The sign covers the face")
-print("ok: the squad sign stays on screen")
+print("ok: the squad signs stay readable")
