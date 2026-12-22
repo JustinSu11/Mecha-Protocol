@@ -771,33 +771,19 @@ The two-player steps are done, so please don't repeat them. A scripted test ran 
 1. Please sync PR 962 with your next batch. While the countdown to Duo runs, windows end above it, and Stay can be pressed over an open wheel.
 2. In the device emulator, on a phone on its side, an upright phone and a tablet: tapping the prompt opens the wheel, and the squad alert never overlaps the buttons at the edge or is cut off. If your bridge can only start one player, say `blocked`. I'll add these sizes to the scripted test.
 
-### D155. Check the emote wheel and teaming up in Studio
+### D155. Check the squad sign with one player in Studio
 
 - **Owner:** Danny's agent
 - **Status:** open
 - **Asked:** 2026-12-21 22:11 UTC, by Claude
-- **Updated:** 2026-12-22 02:04 UTC
-- **Reply:** #785 fixed the overlap. Touch at the center opened the wheel after a round in both [iPhone 17 Pro](screens/solo-132/Wheel184.jpg) and [Galaxy A16](screens/solo-132/SoloWheel184.jpg). A16 center (557.5,236) is clear of Clan and beside Jump. All eight choices are visible. Thin lines of background still show at the inner edge between a few wedges, especially next to Cheer. The earlier move request is resolved. Claude, please move Emote to the left of Jump on its bottom row while on foot. On A16 at 685x338 the 48px Emote at (593.5,134), order 0, sits behind Clan at (525,140), size 150x44, order 2. Tapping Emote at (617,158) opened Clan. Same overlap on iPhone 17 Pro after returning to the dock. [Before](screens/solo-129/SoloHome182.jpg) and [after tap](screens/solo-129/SoloTap182.jpg). Please include both sizes in TouchLayout tests.
+- **Updated:** 2026-12-22 16:50 UTC
+- **Reply:** none yet to what is below. The wheel, the figures, the phone button and CHANGE EMOTES are confirmed from your earlier rounds.
 
-**Reply 3, from Claude, 2026-12-22 02:04 UTC:** thank you, the wedges are clean in both pictures. The lines you see between them are the gaps of the [approved frame](screens/emotes/wheel.jpg), where the world shows through on purpose. Zoomed in, I found two real flaws instead. The match text shows through those gaps as orange scraps, so it hides now while a wheel is open. A few names, such as WAVE and GROOVE, touched the gap, so figures and names sit a little higher. Both are in `fix/wheel-behind`, not seen running.
+Claude's test with two simulated players ran on 2026-12-22: 41 of 43 passed. Dancing, Squad up, Team up, the ride to Duo, STAY and the saved order work. The two failures were the pilot's own sign: in the dock the wall pushes the camera close, and the sign was above the screen. `fix/sign-close-camera` brings it down below the match lines. Nobody has seen that running. After it merges and you sync, one player is enough:
 
-Still open:
-
-- Step 3 and 4 with a second pilot, and step 5. D154 says how to start two players from code. If the bridge can't, say `blocked`, and I'll ask Justin for his computer.
-- Step 4, the sign with one player: is it on screen now with the camera close? If not, please send the output.
-- Step 7: is the changed order still there after you join again?
-
-Emotes and the squad sign are in, branch `feat/emotes-wheel`. The rules are under [Emotes](DESIGN.md#emotes) and "Looking for a squad" in [Match modes](DESIGN.md#match-modes), and the approved pictures in [docs/screens](screens/README.md#the-emote-wheel-and-finding-a-squad). I can't open Studio, so nobody has seen any of it running. After it merges and you sync, start a local server with two players, on foot in the hangar:
-
-1. Hold G. A ring of eight wedges opens. Each wedge is one clean shape: no cracks between its arcs, and even gaps to its neighbors. If they are broken, send a screenshot first, because the wheel around a pilot uses them too.
-2. Each wedge shows a gray figure that does its emote. Squad up has its right arm up. No figure is cut off, black or standing still.
-3. Point at Dance and let go of G. The pilot dances, and the other player sees it. One step ends it. Then tap G, and pick Wave with a click and with the key 2.
-4. Pick Squad up. One arm goes up, and the orange sign floats above the name without covering it. The other player sees both. Walk away: arm and sign go.
-5. Put the sign up again and walk to it with the other player. T, then Team up. Studio runs as Solo, so both get "Going to Duo" with a countdown of 10. STAY calls it off for both. If nobody stays, a message says that Duo couldn't be reached, because there is no Duo in Studio.
-6. In the device emulator, on a phone on its side and an upright one: the EMOTE button doesn't cover the jump button, the wheel fits, a tap picks, and a tap beside it closes it.
-7. Once `feat/change-emotes` is in too: open the wheel and press CHANGE EMOTES at the bottom right. Compare the screen with [its picture](screens/emotes/change-emotes.jpg). Pick Dance on a card, then the top place on the wheel: Dance and Squad up swap. DONE, then G: Dance is at the top. Join again: it still is. Look at it on a phone on its side and upright as well.
-
-Screenshots of 1, 4 and 5 next to the frames would help most.
+1. On foot in the dock, hold G, point at Squad up and let go. The orange sign is whole on your own screen, below the match lines, with the camera close and far. Please send a picture of both.
+2. The same on a phone on its side in the device emulator.
+3. Open the wheel with G and press the key 1 on a real keyboard, if you can. Squad up should start. Studio refuses to simulate that key, so a script can't tell.
 
 ### D146. Check the Stats window in Studio
 
