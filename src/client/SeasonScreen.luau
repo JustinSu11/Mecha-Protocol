@@ -73,7 +73,8 @@ local function cell(column: Frame, reward: Season.Reward?, isPremium: boolean): 
 	local box = Ui.panel(column)
 	box.Size = UDim2.new(1, 0, 0.5, -(STRIP / 2 + GAP))
 	box.Position = if isPremium then UDim2.new(0, 0, 0.5, STRIP / 2 + GAP) else UDim2.fromOffset(0, STRIP + GAP)
-	if isPremium and reward then
+	-- What was made for the season stands out from the Scrap.
+	if isPremium and reward and not reward.scrap then
 		box.BackgroundColor3 = Ui.colors.picked
 	end
 	local inside = Instance.new("Frame")
@@ -210,7 +211,6 @@ function SeasonScreen.start()
 			column.frame:Destroy()
 		end
 		table.clear(columns)
-		local theme = Season.themes[number]
 		for at = 1, Season.LEVELS do
 			local frame = Instance.new("Frame")
 			frame.BackgroundTransparency = 1
@@ -228,7 +228,7 @@ function SeasonScreen.start()
 				number = strip,
 				edge = edge,
 				freeTick = cell(frame, Season.freeReward(at), false),
-				premiumMark = cell(frame, theme and theme.premium[at], true),
+				premiumMark = cell(frame, Season.premiumReward(number, at), true),
 			}
 		end
 	end
@@ -316,7 +316,7 @@ function SeasonScreen.start()
 			column.number.TextColor3 = if isHere then Ui.colors.ink else Ui.colors.bone
 			column.freeTick.Text = if index <= at then "✓" else ""
 			column.freeTick.TextColor3 = Ui.colors.good
-			local gives = theme ~= nil and theme.premium[index] ~= nil
+			local gives = theme ~= nil
 			column.premiumMark.Text = if not gives
 				then ""
 				elseif not hasPass then "🔒"
