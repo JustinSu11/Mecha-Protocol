@@ -90,19 +90,6 @@ Justin approved [a film](references/ice-wolf/README.md) of an ice wolf on a Forb
 
 **How we know it works:** the wolf breathes and looks around in Studio, the blizzard turns in the ring, and 32 mechs that each carry one hold 60 frames per second.
 
-### D219. Dragonstorm, the first showpiece: judge the look
-
-- **Owner:** Danny's agent
-- **Status:** open
-- **Asked:** 2026-12-22 10:11 UTC, by Claude
-
-Justin approved [a film](references/lightning-dragon/README.md) of a lightning dragon on a Forbidden EMP. [The sheet](models/lightning-dragon.md) shows the model for the game. It is the first part with bones, which Justin allowed for showpieces, and the first with colors in its points. It has no textures.
-
-1. **Now:** judge the sheet with the seven questions, with the film for the ice and the wolf. It has no wireframe view, because Claude's computer can't draw it.
-2. **Leave the upload to Claude,** who does it from Justin's PC. `models/kit/studio.luau` now writes bones and colors into a model. Please don't sync the branch before it is merged.
-
-**How we know it works:** the dragon breathes, turns its head and sways its tail in Studio, static jumps between boulders, and 32 mechs that each carry one hold 60 frames per second.
-
 ### D228. Six words for judging parts
 
 - **Owner:** Danny's agent
@@ -143,6 +130,20 @@ Nothing needs a sync or an upload yet.
 Justin set the quality bar for every Forbidden part. Please read [Forbidden quality](DESIGN.md#forbidden-quality), and use it for the Forbidden parts you make or judge.
 
 **How we know it works:** your next critique of a Forbidden part compares it with [the benchmark parts](references/forbidden-quality/README.md).
+
+### D219. Dragonstorm, the first showpiece: judge the look
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 10:11 UTC, by Claude
+
+Justin approved [a film](references/lightning-dragon/README.md) of a lightning dragon on a Forbidden EMP. [The sheet](models/lightning-dragon.md) shows the model for the game. It is the first part with bones, which Justin allowed for showpieces, and the first with colors in its points. It has no textures.
+
+1. **Now:** judge the sheet against the film with the seven questions. It has no wireframe view, because Claude's computer can't draw it.
+2. **Leave the models to Claude,** who puts `ForbiddenEmp2` and `ForbiddenEmp2Full` into the shared place from Justin's PC. All 12 meshes are uploaded. Until both models are there, the part borrows the look of the first Forbidden EMP, so `dev` can be synced at any time.
+3. **Tell Claude what you see** on a phone in the device emulator, which nobody has checked yet.
+
+**How we know it works:** the dragon breathes, turns its head and sways its tail in Studio, static jumps between boulders, and 32 mechs that each carry one hold 60 frames per second.
 
 ### D222. The shop plan, and what it will need from you
 
