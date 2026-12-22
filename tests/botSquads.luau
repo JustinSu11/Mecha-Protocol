@@ -136,7 +136,7 @@ local function open(speed: number, start: any, dockX: number?): World
 		BotBuilds = BotBuilds,
 		BotPilots = { seat = nothing, die = nothing, remove = nothing },
 		BotPlan = BotPlan,
-		BotWalk = load("src/server/BotWalk.luau", {}, services),
+		BotWalk = load("src/server/BotWalk.luau", { Detour = { needed = nothing } }, services),
 		Bots = {},
 		Collisions = { add = nothing },
 		Docks = {

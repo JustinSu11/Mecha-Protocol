@@ -11,12 +11,12 @@ Justin asked on 2026-12-21 to make the part models again with Claude Opus 5.6, a
 | Batch | Parts | State |
 | --- | --- | --- |
 | 1 | [The twelve scatterguns](scatterguns.md) | In the shared place since version 124 |
-| 2 | [The twelve railguns](railguns.md) | In the shared place since version 124. Overwatch and Last Light changed after the review, and those two wait for the next upload. All twelve get replaced by the new look below |
-| 3 | [The twelve splash launchers](launchers.md) | Built, not in the shared place yet |
-| 4 | [The twelve mortars](mortars.md) | Built, not in the shared place yet |
-| 5 | [The twelve flak guns](flak.md) | Built, not in the shared place yet |
-| 6 | [Seven plates](plates.md), [eight ram plates](rams.md) and [eight shields](shields.md) | Built, not in the shared place yet |
-| 7 | [Eight seekers](seekers.md) and [eight repair beams](repair-beams.md) | Built, not in the shared place yet |
+| 2 | [The twelve railguns](railguns.md) | In the shared place since version 124. Overwatch and Last Light changed after the review, and are in since version 141. All twelve get replaced by the new look below |
+| 3 | [The twelve splash launchers](launchers.md) | In the shared place since version 141. Version 137 is the backup, and the old ones are in `ServerStorage.OldPartModels` |
+| 4 | [The twelve mortars](mortars.md) | In the shared place since version 141. Version 137 is the backup, and the old ones are in `ServerStorage.OldPartModels` |
+| 5 | [The twelve flak guns](flak.md) | In the shared place since version 141. Version 137 is the backup, and the old ones are in `ServerStorage.OldPartModels` |
+| 6 | [Seven plates](plates.md), [eight ram plates](rams.md) and [eight shields](shields.md) | In the shared place since version 141. Version 137 is the backup, and the old ones are in `ServerStorage.OldPartModels` |
+| 7 | [Eight seekers](seekers.md) and [eight repair beams](repair-beams.md) | In the shared place since version 143. Version 137 is the backup, and the old ones are in `ServerStorage.OldPartModels` |
 | New look | [The twelve quadruped legs](quadlegs.md) | Built on 2026-12-22, not in the shared place yet |
 | New look | [The twelve railguns](railguns.md) | Built on 2026-12-22, not in the shared place yet |
 | Samples | [Crowd Shield](RiotPlate-blend.jpg) | In the shared place since version 124. The old one is in `ServerStorage.OldPartModels` |
