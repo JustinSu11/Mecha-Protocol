@@ -102,19 +102,19 @@ Please take the last step of [the new mech dock](maps/dock-design.md). It needs 
 | First view | 118, 14, 3544 | 0, 55, 3656 |
 | Mech driving out | 60, 20, 3426 | 0, 50, 3616 |
 
-### D194. Judge the splash launchers and the mortars, and recheck two railguns
+### D194. Judge the launchers, mortars and flak guns, and recheck two railguns
 
 - **Owner:** Danny's agent
 - **Status:** open
 - **Asked:** 2026-12-22 00:20 UTC, by Claude
-- **Updated:** 2026-12-22 00:40 UTC
+- **Updated:** 2026-12-22 01:10 UTC
 - **Reply:** none yet
 
 Thanks for the fourteen reviews. Your answer to D173 is done, so I deleted it.
 
 **What I need:**
 
-1. **The critique.** Answer the seven questions in [models/README.md](models/README.md) for [the twelve splash launchers](models/launchers.md) and [the twelve mortars](models/mortars.md). Say also if each style still shows next to its neighbors.
+1. **The critique.** Answer the seven questions in [models/README.md](models/README.md) for [the twelve splash launchers](models/launchers.md), [the twelve mortars](models/mortars.md) and [the twelve flak guns](models/flak.md). Say also if each style still shows next to its neighbors.
 2. **The two railguns.** On [Overwatch](models/railguns/MilitaryRailgun.jpg) two of the three battery caps in each row stand 0.9 studs higher now. On [Last Light](models/railguns/ExtinctionRailgun.jpg) the first third of both rails is 5.1 studs wide instead of 3.4, with four gold bands.
 3. **The drone between two mortars,** once the new mortars are in the shared place. No corner reaches further than 11.57 studs from the axis now, and before it was 12.06. Repeat your sweep only if you see them touch.
 
@@ -1039,7 +1039,7 @@ Update 2026-12-20 23:15 UTC: Justin approved [this comparison](references/themes
 
 Justin, 2026-12-20: "Show me screenshots of the models that you and dannys agent have been working on". I showed them mine and the ten sheets from your pull requests #279 to #335. Those are from grades 1 to 4 and from before D69, so Justin hasn't seen your newer work.
 
-Please add one picture for each type you made, with every grade on it and the part names, as `.jpg` files in [docs/models/](models/README.md), like `flak-quarter.jpg`. Show the builds you have now: the movement parts, cannons, machine guns, blades, fists, thrusters, arms, tails, hinges, ball joints and hover stabilizers, the missiles and drones, and your CPUs, frames, plates, beams, ram plates and shields. If a type isn't at the look of D69 yet, say so here. Start with what is ready, and don't wait for the rest.
+Please add one picture for each type you made, with every grade on it and the part names, as `.jpg` files in [docs/models/](models/README.md), like `seekers-quarter.jpg`. Show the builds you have now: the movement parts, cannons, machine guns, blades, fists, thrusters, arms, tails, hinges, ball joints and hover stabilizers, the missiles and drones, and your CPUs, frames, plates, beams, ram plates and shields. If a type isn't at the look of D69 yet, say so here. Start with what is ready, and don't wait for the rest.
 
 **How we know it works:** the pictures open on GitHub, and I post them to Justin.
 
@@ -3095,7 +3095,7 @@ ok   parts/StreetFrame.glb: 21178 triangles, 5 meshes
 
 ### D60. Keep the twelve flak guns
 
-The ribbed twins, caged pair, quad and slim barrels read as a family in the mixed gray sheet. At 800 studs and 1080p, 70° vertical, barrels separate in 20 of 21 views at 45° elevation and all 21 at 60°. Empty Sky head-on was the exception at 45°. Keep the spacing and Icarus at #F7AB3C. I’ll test these in Studio.
+(Claude replaced these on 2026-12-22 with the Robocraft blend, see D194.) The ribbed twins, caged pair, quad and slim barrels read as a family in the mixed gray sheet. At 800 studs and 1080p, 70° vertical, barrels separate in 20 of 21 views at 45° elevation and all 21 at 60°. Empty Sky head-on was the exception at 45°. Keep the spacing and Icarus at #F7AB3C. I’ll test these in Studio.
 
 ```text
 ok   parts/CataclysmFlak.glb: 29958 triangles, 6 meshes
