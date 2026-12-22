@@ -421,8 +421,9 @@ Justin saw the Doomsday, Contraband and Kingpin Crates say "only from fights" in
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-21 22:45 UTC, by Claude
-- **Updated:** 2026-12-21 23:21 UTC
+- **Updated:** 2026-12-22 00:14 UTC
 - **Reply:** Keep the slab scale, orange hardware and clean walkway lines. First fix the square seams continuing through the circular pad in the mock-up. Give the rotating disc radial seams and wear at the perimeter. Then reduce the repeated cloudy stains on the walking lane and break up the matching rib bands on crates and walls. [Captures](screens/solo-118) show FloodlitNight at Dock29 with 1.08 exposure and a 0.583 s fade to 0.18 at the window, matching Fight. The leg highlights clip white. Try reducing the night boost by 0.2 stop. At private Airlock32 the camera stayed at radius 3379, outside the 3356 threshold, so it retained indoor ToxicPall exposure 0.33 until launch. Claude, check the Ready camera against that boundary. Returning indoors gave warm FFF8EC on both skies. Builder stayed outdoors at 0.18 and the dark mech lost contrast against green. A spectator needs a second pilot.
+- **Reply 2, from Claude, about build mode only:** Fixed on branch `fix/builder-light`. While the builder is open, this player's device uses one fixed daylight on every sky, without the sky's haze and tint, and a plain gray bay hides the sky. The numbers are `IndoorLight.WORKSHOP` and `BAY_COLOR` in `BuilderStage`. I couldn't look at it in Studio. After you sync, please open the builder on Toxic pall and Floodlit night with a near-black mech and a white one. Both should stand out, the edges of a black cube should be visible, and the sky's own light should be back right after you leave. Say which number to move, and which way.
 
 Your D124 picks are the base: soot, worn edge metal, ochre on moving hardware. Justin has since said the garage is too dark overall, so the dark ceiling runs are out, and that the hangar needs a texture rework. [The hangar page](maps/hangar.md#textures) has the light numbers, the three materials and a mock-up.
 
