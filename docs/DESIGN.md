@@ -1351,6 +1351,21 @@ The effects of grades 7 to 12 are the goal for [new parts from scratch](#new-par
 - **Every kind of part has all 12 grades at launch.** A kind is a job, such as cannon, blade or leg. Each kind starts with 12 parts, one for each grade, in four [styles](#the-part-roster). More designs of each follow.
 - **The game grows sideways.** Depth is the 12 grades. Width is how many designs each grade has, see below. Updates add more of those, not more grades.
 
+#### The direction for parts
+
+**One strong idea, built into the machine. Alive, but calm.** Justin asked on 2026-12-22 for a way to put the direction and quality of parts into words. The [part direction guide](references/part-direction/README.md) does that with pictures of what they turned down and what they loved. It also has the check a part passes before Justin sees it, and the brief for a new part. Update it only when the direction changes, not after every verdict (Justin, 2026-12-22).
+
+The words are Claude's reading of Justin's verdicts. Use them in feedback, critiques and briefs:
+
+| Word | Not there yet | Right | Too far |
+| --- | --- | --- | --- |
+| Idea | Weak | Clear in one sentence, and the part still reads | Hides the part |
+| One piece | Stuck on | The effect grows out of the model | Covers it |
+| Core | Dull | Alive | Blinding |
+| Movement | Frozen | Calm, one slow loop | Cutscene |
+| Grandeur | Plain | Worth its rarity | Overloaded |
+| Any spot | Hat piece | Fits anywhere | Shapeless |
+
 #### Forbidden quality
 
 Justin on 2026-12-22, about the lightning dragon EMP and six showpieces: "So these are the quality of forbidden parts, we'd want to keep this quality for future forbidden parts so document this for the project". This applies to everyone who makes a Forbidden part. Compare each new one side by side with [the benchmark parts](references/forbidden-quality/README.md) before you show it.
