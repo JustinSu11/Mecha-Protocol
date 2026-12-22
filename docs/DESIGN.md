@@ -1705,6 +1705,41 @@ Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and lef
 - The server picks the stock and checks every price and purchase.
 - **How a Robux deal works** (Claude's choice): Roblox sets the price on the product, so a part on sale needs a second, cheaper product. Only parts with both can come up. A deal shows up only if Roblox reports a lower price for it than for the normal product, so the discount is always real.
 
+### Shop plan
+
+Justin approved this plan on 2026-12-22. The research, the sources and the assumptions are in [the plan](https://claude.ai/artifact/NgULdM8nBHBhNqaGbgLgUf), which only Justin can open. The prices are Claude's, from research, because Justin left them to Claude on 2026-12-21. The live prices of RIVALS and Blade Ball were read from Roblox on 2026-12-22.
+
+Built in this order. "State" is how far each one is:
+
+| Step | What | Robux | Price reference | State |
+| --- | --- | --- | --- | --- |
+| 1 | [Starter pack](#small-items) with fixed contents | 59 | RIVALS starter bundle 59 | In work |
+| 2 | [Season 1](#season-pass) pass | 480 | Blade Ball pass 480, RIVALS deluxe season bundle 749 | Server and tab built, no first day yet |
+| 2 | 1 level skip | 99 | RIVALS 99 | Built, no product yet |
+| 2 | 10 level skips | 799 | RIVALS 799 | Built, no product yet |
+| 3 | A whole mech look, one new set a month | 799 | RIVALS set 799 | Needs references and a preview for Justin first |
+| 3 | One piece of a look | 399 to 499 | RIVALS piece 499 | Same |
+| 4 | Pilot ranks, and one new item a week | Free, or the item's price | | Not designed |
+| 5 | Ads and paid creators | | | Prepared only. Spending needs a person's yes |
+
+- **Everyone starts a season with its first 2 levels done.** People finish more often when a card is already started ([the study](https://www.coglode.com/nuggets/endowed-progress-effect) was about a car wash, so we measure it).
+- **Mech looks are cosmetics only and never random.** 36 of the 42 products planned before this were crates or crate gifts, and some players can't buy those.
+- **Pilot ranks come from days played, never from spending.** Each new rank gives a small gift.
+- **The game's avatar setting stays on R15 only.** Roblox pays [$0.0054 instead of $0.0038 a Robux](https://create.roblox.com/docs/production/monetization/18-plus-devex-rate) for purchases by verified US adults, and one way to spawn as R6 ends that for the whole game.
+- **Ads come last,** once we know how many new players come back.
+
+**What we take from casinos, and what we leave out.** Justin asked on 2026-12-22 to learn from them. Many of our players are kids, so the line is Claude's:
+
+| We copy | We never do |
+| --- | --- |
+| Loyalty ranks | A near miss: no crate shows a rare part almost landing |
+| Small gifts for regulars | A loss dressed up as a win: a common part gets a small, honest show |
+| Bright, open rooms | Hidden cost, false timers or a currency between Robux and the item |
+| Wins celebrated by how rare they really are | "Buy another" after a bad crate |
+| | Slots, roulette or betting. Roblox [bans them](https://create.roblox.com/docs/production/promotion/content-ratings) |
+
+**The shop doesn't show what a whole Kingpin chase costs in Robux.** Justin decided that on 2026-12-22, because Roblox doesn't require it. What Roblox [does require](https://create.roblox.com/docs/production/monetization/paid-random-items) stays on the crate's page before the purchase: every outcome with its odds, and how many crates are left until the guaranteed Forbidden part.
+
 ### Server boosts
 
 Justin approved on 2026-12-21 boosts that one player buys for everyone in the server: double Scrap and double XP. The details are Claude's choices, from what top Roblox games sell on 2026-12-21: Shinobi Origins sells a server 2x for 15 minutes at 199 to 249 Robux, Steal a Brainrot a server 2x luck at 249, Roll a Username a 2x for 15 minutes at 49.
@@ -1779,7 +1814,7 @@ Claude's reading of the details:
 
 ### Small items
 
-Justin agreed on 2026-12-20 to sell these for 100 Robux or less. The prices are suggestions, and Justin sets the real ones.
+Justin agreed on 2026-12-20 to sell these for 100 Robux or less. The prices are suggestions. Claude sets the real ones from research, as Justin asked on 2026-12-21.
 
 | Item | Suggested Robux | What the player gets |
 | --- | --- | --- |
