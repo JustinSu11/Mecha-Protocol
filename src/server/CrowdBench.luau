@@ -15,15 +15,15 @@ local COUNT, COLUMNS, GAP = 32, 8, 150
 local PAD = CFrame.new(0, 3000, 0)
 local SETTLE, SAMPLE = 14, 10
 
-type Setup = { name: string, kind: string, parts: number, mixed: boolean? }
+type Setup = { name: string, kind: string, parts: number, mixed: boolean?, textures: string? }
 local SETUPS: { Setup } = {
 	{ name = "empty", kind = "cubes", parts = 0 },
-	{ name = "400 cubes", kind = "cubes", parts = 400 },
-	{ name = "shapes A", kind = "shapes", parts = 400 },
-	{ name = "shapes A, four kinds", kind = "shapes", parts = 400, mixed = true },
-	{ name = "mostly shapes B", kind = "mostly shapes", parts = 400 },
-	{ name = "70 body blocks", kind = "frames", parts = 78 },
-	{ name = "70 body blocks, four kinds", kind = "frames", parts = 78, mixed = true },
+	{ name = "shapes A, plain", kind = "shapes", parts = 400 },
+	{ name = "shapes A, visible sides", kind = "shapes", parts = 400, textures = "visible" },
+	{ name = "shapes A, all sides", kind = "shapes", parts = 400, textures = "all" },
+	{ name = "mostly shapes B, plain", kind = "mostly shapes", parts = 400 },
+	{ name = "mostly shapes B, visible sides", kind = "mostly shapes", parts = 400, textures = "visible" },
+	{ name = "mostly shapes B, all sides", kind = "mostly shapes", parts = 400, textures = "all" },
 }
 
 function CrowdBench.start(folder: Folder)
@@ -73,6 +73,8 @@ function CrowdBench.start(folder: Folder)
 				local now = SETUPS[if round == 1 then at else #SETUPS + 1 - at]
 				task.wait(1)
 				local made: { Model } = {}
+				workspace:SetAttribute("TextureTest", now.textures or "")
+				workspace:SetAttribute("TextureName", "mixed")
 				if now.parts > 0 then
 					local build = BodyBench.build(now.kind, now.parts)
 					if now.mixed then

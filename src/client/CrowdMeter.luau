@@ -38,12 +38,13 @@ function CrowdMeter.start()
 			triangles += Stats.SceneTriangleCount
 			draws += Stats.SceneDrawcallCount
 		end
-		local parts, mechs = 0, 0
+		local parts, mechs, textures = 0, 0, 0
 		local folder = workspace:FindFirstChild("Mechs")
 		for _, mech in if folder then folder:GetChildren() else {} do
 			mechs += 1
 			for _, item in mech:GetDescendants() do
 				parts += if item:IsA("BasePart") then 1 else 0
+				textures += if item:IsA("Texture") then 1 else 0
 			end
 		end
 		local count = #frames
@@ -53,7 +54,7 @@ function CrowdMeter.start()
 		local view = if camera then camera.ViewportSize else Vector2.zero
 		print(
 			string.format(
-				"CROWD | %s | fps %.1f | p95 %.1f ms | renderCPU %.4f | GPU %.4f | physics %.4f | heartbeat %.4f | tris %d | draws %d | mechs %d | parts %d | view %dx%d",
+				"CROWD | %s | fps %.1f | p95 %.1f ms | renderCPU %.4f | GPU %.4f | physics %.4f | heartbeat %.4f | tris %d | draws %d | mechs %d | parts %d | textures %d | view %dx%d",
 				name,
 				count / whole,
 				frames[math.ceil(count * 0.95)] * 1000,
@@ -65,6 +66,7 @@ function CrowdMeter.start()
 				draws // count,
 				mechs,
 				parts,
+				textures,
 				view.X,
 				view.Y
 			)

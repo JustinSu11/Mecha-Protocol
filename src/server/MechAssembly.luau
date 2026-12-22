@@ -10,6 +10,7 @@ local MechLayout = require(Shared.MechLayout)
 local MechStats = require(Shared.MechStats)
 local PartBlock = require(Shared.PartBlock)
 local Parts = require(Shared.Parts)
+local TextureSkin = require(Shared.TextureSkin)
 
 local MechAssembly = {}
 
@@ -152,6 +153,51 @@ end
 local function joins(id: string): boolean
 	local models = ReplicatedStorage:FindFirstChild("PartModels")
 	return Parts.shape[id] == CUBE and not (models and models:FindFirstChild(CUBE))
+end
+
+-- MEASUREMENT BRANCH ONLY: lays the test pictures over the body blocks.
+local covered = 0
+local function coverAll(mech: Model, build: BuildRules.Build)
+	local mode, name = workspace:GetAttribute("TextureTest"), workspace:GetAttribute("TextureName")
+	local root = mech.PrimaryPart
+	if (mode ~= "all" and mode ~= "visible") or not root then
+		return
+	end
+	covered += 1
+	local picture = if typeof(name) == "string" and TextureSkin.IDS[name]
+		then name
+		else TextureSkin.NAMES[covered % #TextureSkin.NAMES + 1]
+	local full: { [string]: boolean } = {}
+	for _, placed in build do
+		if placed.cell and joins(placed.id) then
+			full[MechLayout.cellKey(placed.cell)] = true
+		end
+	end
+	for _, block in mech:GetChildren() do
+		if not block:IsA("BasePart") or not Parts.block[block.Name] then
+			continue
+		end
+		local at = root.CFrame:ToObjectSpace(block.CFrame)
+		local size = at:VectorToWorldSpace(block.Size):Abs()
+		local low = ((at.Position - size / 2) / MechLayout.CELL + Vector3.one * 0.5):Floor()
+		local high = ((at.Position + size / 2) / MechLayout.CELL - Vector3.one * 0.5):Floor()
+		local function hidden(way: Vector3): boolean
+			local out = (way + Vector3.one * 0.5):Floor()
+			for x = low.X, high.X do
+				for y = low.Y, high.Y do
+					for z = low.Z, high.Z do
+						local to = Vector3.new(x, y, z) + out
+						local own = to:Max(low) == to and to:Min(high) == to
+						if not own and not full[MechLayout.cellKey({ x = to.X, y = to.Y, z = to.Z })] then
+							return false
+						end
+					end
+				end
+			end
+			return true
+		end
+		TextureSkin.cover(block, at, picture, if mode == "visible" then hidden else nil)
+	end
 end
 
 -- The parts that a block stands for, by their places in the build. Most blocks are one part.
@@ -361,6 +407,7 @@ function MechAssembly.create(build: BuildRules.Build, ground: CFrame): Model
 		end
 	end
 	MechAssembly.join(mech, build, cubes)
+	coverAll(mech, build)
 	mech:PivotTo(ground * CFrame.new(0, stats.height + 2, 0))
 	return mech
 end
