@@ -340,9 +340,10 @@ for line in string.gmatch(fs.readFile("docs/DESIGN.md"), "[^\r\n]+") do
 	end
 end
 local total = 0
--- The roster has the first design of each part. The others have the same stats, which tests/designs.luau checks.
+-- The roster has the first design of each part. The others have the same stats, which tests/designs.luau checks,
+-- and tests/chassis.luau checks the other kinds of body block.
 for id in Parts.list do
-	total += if Parts.first[id] == id then 1 else 0
+	total += if Parts.first[id] == id and (Parts.shape[id] or id) == id then 1 else 0
 end
 check(seen == total, `The roster has {seen} of {total} parts`)
 assert(#wrong == 0, `{#wrong} parts don't do what the design doc says:\n{table.concat(wrong, "\n")}`)

@@ -263,7 +263,12 @@ local function readSave(raw: unknown): Save?
 		return nil
 	end
 	-- `owned` is a fresh copy, so this never changes what is stored.
-	scrap += OldPlates.trade(owned)
+	for id in table.clone(owned) do
+		-- Body blocks are free now, so nobody owns copies of them. Plates left the game.
+		if BuildRules.FREE[id] or OldPlates.frame(id) then
+			owned[id] = nil
+		end
+	end
 	local save: Save = {
 		version = VERSION,
 		owned = owned,

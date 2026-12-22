@@ -31,13 +31,18 @@ local show = PartInfo.number
 function PartInfo.short(id: string): string
 	local part = Parts.list[id]
 	local style = Styles.of(Parts.jobs[id], part.grade)
+	local block = Parts.block[id]
+	if block then
+		return `{block} block`
+	end
 	return `{Grades.names[part.grade]}-Grade {if style.pays then style.name else string.lower(part.kind)}`
 end
 
 function PartInfo.lines(id: string): { string }
 	local part = Parts.list[id]
 	local style = Styles.of(Parts.jobs[id], part.grade)
-	local title = `{Grades.names[part.grade]}-Grade {KINDS[part.kind]}`
+	local block = Parts.block[id]
+	local title = if block then `{block} body block` else `{Grades.names[part.grade]}-Grade {KINDS[part.kind]}`
 	-- The plain style needs no words.
 	local lines = { if style.pays then `{title}, {style.name} style` else title }
 	local set = Sets.of[id]
@@ -50,7 +55,9 @@ function PartInfo.lines(id: string): { string }
 			table.insert(others, Parts.list[design].name)
 		end
 	end
-	if #others > 0 then
+	if block and #others > 0 then
+		table.insert(lines, `One of {#others + 1} looks with the same stats`)
+	elseif #others > 0 then
 		table.insert(lines, `Same stats as {table.concat(others, " and ")}, only the look differs`)
 	end
 	if style.gains then
@@ -59,7 +66,10 @@ function PartInfo.lines(id: string): { string }
 	if style.pays then
 		table.insert(lines, `- {style.pays}`)
 	end
-	table.insert(lines, `Power {part.power}, health {part.health}, weight {part.weight}`)
+	table.insert(lines, `Power {part.power}, health {part.health}, weight {show(part.weight)}`)
+	if part.counts then
+		table.insert(lines, `Counts as {part.counts} parts toward the part limit`)
+	end
 	if part.speed and part.carry then
 		table.insert(lines, `Speed {show(part.speed)}, carries {show(part.carry)} weight`)
 	end

@@ -1,6 +1,6 @@
 --!strict
--- Armor plates left the game on 2026-12-22. A save, a shared build or a Black Market pick from before must never lose a
--- player anything: owned plates become frames of the same grade, and every mech that was valid stays valid.
+-- Armor plates left the game on 2026-12-22. A save, a shared build or a Black Market pick from before must still
+-- work: every mech that was valid stays valid. Plates and blocks a save has copies of just go, since blocks are free.
 local BuildEdit = require("../src/shared/BuildEdit")
 local BuildRules = require("../src/shared/BuildRules")
 local Grades = require("../src/shared/Grades")
@@ -23,13 +23,6 @@ for id in Parts.list do
 end
 assert(OldPlates.frame("GodPlate") == "GodFrame" and not OldPlates.frame("GodRamPlate"), "Ram plates stay")
 
--- What a player owned. Junk plates pay 160 Scrap each, the price of a new one, because Scrap Frames are free.
-local owned = { JunkPlate = 6, RiotPlate = 2, RiotFrame = 1, GodPlate = 1, JunkRamPlate = 3 }
-assert(OldPlates.trade(owned) == 960, "Six Junk plates are worth 960 Scrap")
-assert(owned.RiotFrame == 3 and owned.GodFrame == 1 and owned.JunkRamPlate == 3)
-assert(not owned.JunkPlate and not owned.RiotPlate and not owned.GodPlate)
-assert(OldPlates.trade(owned) == 0 and owned.RiotFrame == 3, "Trading twice gave something twice")
-
 -- The save of a new player from the day before: its mech opens as today's starter mech, with the paint of its plates.
 local yesterday: BuildRules.Build = {
 	{ id = "JunkCpu", grid = 10 },
@@ -45,12 +38,14 @@ local yesterday: BuildRules.Build = {
 local _, fresh = SaveRecord.open(nil, "A", 1000)
 local record = assert(fresh)
 record.save.builds[1] = yesterday
-record.save.owned = { JunkCpu = 1, JunkBeam = 1, JunkLeg = 2, JunkFrame = 1, JunkPlate = 2, JunkCannon = 1 }
+record.save.owned =
+	{ JunkCpu = 1, JunkBeam = 1, JunkLeg = 2, JunkFrame = 1, GodFrame = 2, JunkPlate = 2, JunkCannon = 1 }
 record.save.scrap = 100
 local status, opened = SaveRecord.open(record, "A", 1000)
 assert(status == "ok" and opened, "A save with plates counts as broken")
 local save = opened.save
-assert(save.scrap == 420 and not save.owned.JunkPlate, "Two Junk plates pay 320 Scrap")
+assert(save.scrap == 100, "Plates pay nothing back, because the game has no players yet")
+assert(not save.owned.JunkPlate and not save.owned.JunkFrame and not save.owned.GodFrame and save.owned.JunkLeg == 2)
 local function boxes(build: BuildRules.Build): string
 	local lines: { string } = {}
 	for index, spot in MechLayout.place(build) do
@@ -71,7 +66,7 @@ for index, spot in MechLayout.place(save.builds[1]) do
 end
 assert(isPainted, "The front lost its paint")
 local _, again = SaveRecord.open(opened, "A", 1000)
-assert(again and again.save.scrap == 420, "Opening the save again paid again")
+assert(again and again.save.scrap == 100, "Opening the save again changed it")
 
 local function count(build: BuildRules.Build): { [string]: number }
 	local counts: { [string]: number } = {}
@@ -177,10 +172,10 @@ for _ = 1, 300 do
 	for _, many in had do
 		plates += many
 	end
-	OldPlates.trade(had)
 	for id, many in count(after) do
 		if string.match(id, "Frame$") and id ~= "JunkFrame" then
-			assert(many <= (had[id] or 0), `The mech has {many} of {id}, and the player owns {had[id]}`)
+			local plate = string.gsub(id, "Frame$", "Plate")
+			assert(many <= (had[plate] or 0), `The mech has {many} of {id} for {had[plate]} plates`)
 			frames += many
 			plates -= many
 		end
