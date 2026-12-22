@@ -41,7 +41,7 @@ local DONE = 0.01
 -- Legs that go out to the side, such as spider legs, stretch as far as this share of their length while they walk, so
 -- they still reach the ground when the body bounces. As shares of how high the hip is: how close a foot on the ground
 -- gets to its hip, and their shortest stroke.
-local STRETCHED, CLOSEST, LEAST_STROKE = 0.98, 0.35, 0.3
+local STRETCHED, CLOSEST, LEAST_STROKE = 0.98, 0.41, 0.3
 -- How much of the distance between two of them stays free while they swing past each other, and what they always get to
 -- move in, in studs.
 local SHIN_ROOM, LEAST_ROOM = 14, 8

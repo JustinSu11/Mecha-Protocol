@@ -725,10 +725,10 @@ do
 	-- Only the lean of each step, 2 degrees.
 	assert(rolled < 2.5, `The body rolled {rolled} degrees`)
 	local high = highest / (hip.Y - tip.Y)
-	assert(math.abs(high - 0.85) < 0.05, `A four-legged foot lifted {high} times as high as its hip`)
+	assert(math.abs(high - 0.97) < 0.05, `A four-legged foot lifted {high} times as high as its hip`)
 	-- Justin found that legs that stretch out straight shoot out too far.
 	local far = furthest / (hip.Y - tip.Y)
-	assert(far > 1.3 and far < 1.47, `A four-legged foot went {far} times as far out as its hip is high`)
+	assert(far > 1.48 and far < 1.68, `A four-legged foot went {far} times as far out as its hip is high`)
 	assert(math.abs(stood / frame / 4 - 0.57) < 0.03, `A foot stood for {stood / frame / 4} of the time`)
 	-- Theirs takes 0.57 seconds, which was too quick for Justin.
 	local cycle = 5 * 4 / #stomps

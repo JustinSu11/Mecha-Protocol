@@ -30,12 +30,12 @@ local DUTY = 0.6
 -- step with, as a share of a cycle.
 Gait.SPRAWL = {
 	duty = 0.57,
-	reach = 1.42,
-	stand = 0.95,
-	standAside = 0.9,
-	lift = 0.85,
-	bow = 0.15,
-	least = 0.6,
+	reach = 1.63,
+	stand = 1.1,
+	standAside = 1.02,
+	lift = 0.97,
+	bow = 0.21,
+	least = 0.66,
 	snap = 0.5,
 	lag = 0.18,
 }

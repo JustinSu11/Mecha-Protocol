@@ -58,7 +58,7 @@ LegSkin.SHAPES = {
 		pole = point(0, 1, 0),
 		step = 0.8,
 		width = 12,
-		fan = 0.3,
+		fan = 0.38,
 		point = true,
 	},
 	-- And this one is a thin, high arch.
@@ -70,7 +70,7 @@ LegSkin.SHAPES = {
 		pole = point(0, 1, 0),
 		step = 0.8,
 		width = 12,
-		fan = 0.3,
+		fan = 0.38,
 		point = true,
 	},
 	-- Its knee points backward, like a bird's leg.
@@ -95,7 +95,7 @@ LegSkin.SHAPES = {
 		pole = point(0, 1, 0),
 		step = 0.8,
 		width = 12,
-		fan = 0.3,
+		fan = 0.38,
 		point = true,
 	},
 } :: { [string]: Shape }
