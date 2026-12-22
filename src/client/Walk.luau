@@ -222,6 +222,9 @@ type Pace = {
 	-- Whether every wheel and track is where it should be, and how far down the highest one of them is.
 	level: boolean,
 	least: number,
+	-- Whether any of them found the ground in this frame, and in the last one.
+	found: boolean,
+	stood: boolean,
 }
 
 -- Below this, the up of its body points too far sideways for its legs to step: about 45 degrees.
@@ -602,7 +605,10 @@ local function touchDown(pace: Pace, block: BasePart, isTrack: boolean, grounded
 			end
 			local under: number
 			if isTrack then
-				local lies = math.clamp(math.atan2(front.Y - back.Y, 2 * far), -MOST_PITCH, MOST_PITCH)
+				-- The mech itself lies along the hill too, so only what is left.
+				local look = frame.LookVector * (if frame.LookVector:Dot(way) < 0 then -1 else 1)
+				local own = math.asin(math.clamp(look.Y, -1, 1))
+				local lies = math.clamp(math.atan2(front.Y - back.Y, 2 * far) - own, -MOST_PITCH, MOST_PITCH)
 				tip = lies
 				pitch = approach(pitch, lies, FIND, seconds)
 				local tipped = CFrame.fromAxisAngle(right, pitch) * frame.Rotation
@@ -613,6 +619,10 @@ local function touchDown(pace: Pace, block: BasePart, isTrack: boolean, grounded
 			end
 			local height = (front.Y + back.Y) / 2 + under / normal.Y
 			goal = math.clamp(middle.Y - height, -travel / 2, travel)
+			pace.found = true
+		elseif pace.stood then
+			-- The ground is out of its reach but not out of the others', so it hangs down as far as it goes.
+			goal = travel
 		end
 	end
 	if not tip then
@@ -722,6 +732,7 @@ local function ride(mech: Model, root: BasePart, pace: Pace, body: Motor6D?, sec
 		and not isHover
 		and not bouncing
 		and pace.level
+		and pace.found == pace.stood
 		and pace.sag == pace.sink
 		and went.Magnitude < STILL
 		and math.abs(pace.turn) < STILL_TURN
@@ -768,6 +779,8 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 			pitches = {},
 			level = true,
 			least = 0,
+			found = false,
+			stood = false,
 		}
 		paces[mech] = new
 		pace = new
@@ -819,6 +832,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	local fanned = pace.step * math.min((pace.drive.Magnitude + math.abs(pace.turn) * pace.span) / SHUFFLE, 1)
 	pace.whirl = (pace.whirl + (FAN_IDLE + speed * FAN_PER_SPEED) * seconds) % (2 * math.pi)
 	pace.level, pace.least = true, math.huge
+	pace.stood, pace.found = pace.found, false
 	local onWheels = root.Anchored or MechDrive.grounded(mech, root)
 	-- A mech floats on its air cushion only while every one of its movement parts is a hover pad.
 	local movers, hovers = 0, 0
