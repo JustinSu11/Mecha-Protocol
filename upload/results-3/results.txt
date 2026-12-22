@@ -1,0 +1,36 @@
+TEN PARTS, THIRD TEST IN ROBLOX STUDIO, 2026-12-22 (speed test not run yet: waiting for a go)
+Local copy with this branch's code. The shared place was opened for the upload only: nothing in it was changed or saved.
+Mesh IDs: mesh-ids.txt (98 of 98, all different, none failed). Build: 24 models, 205 meshes, no KEPT, no FAILED.
+Pictures: compare/ (approved | last test | now). Spots: body-spots.jpg. Numbers: tuned.txt.
+
+A CORRECTION ABOUT THE PICTURES
+In Edit mode Studio only runs particles that are already in the camera's view. The "now" pictures are taken after the camera
+had been on the part for 5 seconds, so the particles are there. Earlier pictures may have been taken without them.
+
+STILL DIFFERENT FROM APPROVED (by day)
+- Elephant leg: small dark red dots float beside the thigh armor (approved has none). No number fixes this: it looks like a model fault.
+  Likely the Detail mesh (same dark red); not confirmed by hiding it. Flames are orange now, still flatter than approved.
+- Sunrise leg: the rays show now, as pale pink streaks, shorter and weaker than the approved orange beams.
+- Shield: rays warm gold now, shorter than approved; the sparkles are larger than approved.
+- Railgun: the purple disc is stronger, still thinner and paler than approved.
+- Small world leg: the hard ring is gone. The haze is soft, but much fainter than the approved red glow close to the ball.
+- Mountain leg: water pale blue with streaks now. Rock browner than last time, still less orange than approved.
+- Cannon: letters warm pale gold. Gold less shiny than approved.
+- Launcher, flak, fault leg: close. Gold less shiny, flak plates darker.
+The approved pictures were lit at night, and the arena is in daylight.
+
+TOO STRONG: nothing hides the shape of a part, and nothing looks like a solid disc.
+
+SPOTS OF LIGHT ON THE BODY: none seen under the cannon or behind the railgun.
+
+DISTANCE, 30 TO 400 STUDS (video 11: railgun, cannon, shield, flak, elephant legs)
+The light model takes over at about 118 and 173 studs (the two elephant legs), 196 (shield), 213 (cannon), 221 (flak).
+The railgun kept its full model up to 400 studs. The changes were not judged frame by frame this time.
+
+NOT CHECKED
+A phone or the phone emulator, other players over a network, night, the distance change for the other parts,
+firing, paint, the builder, the parts on finished body models, lune run check (no code of the repo was changed).
+
+VIDEOS (H.264, 1920x1080)
+01 railgun to 10 small world leg, one per part; 11 distance 30 to 400 studs.
+The red outline is the game's own mark for enemies. For 07 the test mech was moved out of a junk pile.

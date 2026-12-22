@@ -1,0 +1,24 @@
+Tuned in the local copy only. Nothing in src was changed.
+file | name | old -> new
+
+src/shared/CalmScenes.luau
+world air "Haze" (small world leg) | clear | 0.72 -> 0.68
+world air "Haze" | size | 19,19 -> 14,14
+sunrise ray "core" | clear | 0.35 -> 0.1
+sunrise color "core" | color | 255,125,90 -> 255,88,52
+sunrise rays (all) | bright | 1 -> 2.5   (ray() fixes bright at 1, so this needs a few lines after the rays are made)
+shield middle ray | clear | 0.5 -> 0.3
+shield side rays | clear | 0.6 -> 0.42
+shield color "warm" | color | 255,190,92 -> 255,178,72
+mountain color "hot" (water) | color | 236,250,252 -> 208,234,255
+elephant lamp | bright | 1.2 -> 1.8
+
+BlackHoleGun (ModuleScript under ReplicatedStorage.Shared)
+ring "core" 5.8 | bright, clear | 1, 0.4 -> 2.2, 0.24
+ring "warm" 6.8 | clear | 0.35 -> 0.2
+ring "core" 7.6 | bright, clear | 1.2, 0.15 -> 2.4, 0.05
+ring "deep" 10 | bright, clear | 1.1, 0.4 -> 2, 0.24
+
+Part models, glow mesh color (also in the ...Full model)
+ColossusQuadLeg Glow.Body_Glow.Shin | Color | #c2e2e8 -> #a6d2ee
+WarlordReverseLeg2 Glow.Body_Glow.Thigh | Color | #ff9272 -> #f2704a
