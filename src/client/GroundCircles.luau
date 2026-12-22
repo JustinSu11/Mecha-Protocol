@@ -1,5 +1,6 @@
 --!strict
 -- Lays a flat circle on the ground under each part that has one, such as the spellbook hover pad ("Showpieces" in docs/DESIGN.md).
+-- A second model can hang right under the part, such as the runes that fall from the pad.
 -- Unlike the rest of a showpiece it isn't only for the closest three, because a mech has several pads and each one needs its own.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -24,6 +25,8 @@ local FADES = 0.5
 type Circle = {
 	ground: ShowpieceKit.Ground,
 	pieces: { BasePart },
+	-- What hangs under the part.
+	falling: { BasePart },
 	-- Where the ground under the part was at the last look, and which way it faces.
 	at: Vector3,
 	up: Vector3,
@@ -33,19 +36,31 @@ local shown: { [BasePart]: Circle } = {}
 local function remove(block: BasePart)
 	local circle = shown[block]
 	shown[block] = nil
-	for _, piece in if circle then circle.pieces else {} do
-		piece:Destroy()
+	if circle then
+		for _, piece in circle.pieces do
+			piece:Destroy()
+		end
+		for _, piece in circle.falling do
+			piece:Destroy()
+		end
 	end
 end
 
-local function add(block: BasePart, ground: ShowpieceKit.Ground, parent: Instance): Circle?
+-- How far a part reaches down from its middle, whichever way it is turned.
+local function below(block: BasePart): number
+	local frame, size = block.CFrame, block.Size
+	return (
+		math.abs(frame.RightVector.Y) * size.X
+		+ math.abs(frame.UpVector.Y) * size.Y
+		+ math.abs(frame.LookVector.Y) * size.Z
+	) / 2
+end
+
+local function copies(name: string, parent: Instance): { BasePart }
 	local models = ReplicatedStorage:FindFirstChild("PartModels")
-	local template = models and models:FindFirstChild(ground.model)
-	if not template then
-		return nil
-	end
+	local template = models and models:FindFirstChild(name)
 	local pieces: { BasePart } = {}
-	for _, item in template:GetDescendants() do
+	for _, item in if template then template:GetDescendants() else {} do
 		if item:IsA("MeshPart") then
 			local piece = item:Clone()
 			for _, joint in piece:GetChildren() do
@@ -58,7 +73,21 @@ local function add(block: BasePart, ground: ShowpieceKit.Ground, parent: Instanc
 			table.insert(pieces, piece)
 		end
 	end
-	local circle: Circle = { ground = ground, pieces = pieces, at = Vector3.zero, up = Vector3.yAxis }
+	return pieces
+end
+
+local function add(block: BasePart, ground: ShowpieceKit.Ground, parent: Instance): Circle?
+	local pieces = copies(ground.model, parent)
+	if #pieces == 0 then
+		return nil
+	end
+	local circle: Circle = {
+		ground = ground,
+		pieces = pieces,
+		falling = if ground.falls then copies(ground.falls, parent) else {},
+		at = Vector3.zero,
+		up = Vector3.yAxis,
+	}
 	shown[block] = circle
 	return circle
 end
@@ -105,6 +134,13 @@ local function refresh(mechs: Instance, parent: Instance, params: RaycastParams)
 			end
 			piece.Transparency = math.clamp((share - FADES) / (1 - FADES), 0, 1)
 		end
+		for _, piece in circle.falling do
+			if piece.Name == "Glow" then
+				piece.Color = Color3.fromRGB(core[1], core[2], core[3])
+			end
+			-- Close to the ground the runes would stick in it.
+			piece.Transparency = if hit.Distance > below(block) + piece.Size.Y then 0 else 1
+		end
 	end
 	for block in table.clone(shown) do
 		if not wanted[block] then
@@ -150,6 +186,10 @@ function GroundCircles.start()
 			local frame = lying(at + gone + Vector3.new(0, rise, 0), up, clock * circle.ground.spin % (2 * math.pi))
 			for _, piece in circle.pieces do
 				piece.CFrame = frame
+			end
+			local turn = CFrame.Angles(0, clock * circle.ground.spin % (2 * math.pi), 0)
+			for _, piece in circle.falling do
+				piece.CFrame = CFrame.new(block.Position - Vector3.new(0, below(block) + piece.Size.Y / 2, 0)) * turn
 			end
 		end
 	end)

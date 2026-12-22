@@ -27,8 +27,8 @@ local SHOWPIECES: { [string]: boolean } = {
 -- Map pieces, by the folder they are in.
 local MAP: { [string]: number } = { small = 2, medium = 4, large = 12 }
 
--- Models that effects move around: the shells of mortars, missiles, and the rune circle under a hover pad.
-local EFFECTS: { [string]: number } = { Shell = 1, FinnedShell = 1, Missile = 1, RuneCircle = 2 }
+-- Models that effects move around: the shells of mortars, missiles, and the runes under a hover pad.
+local EFFECTS: { [string]: number } = { Shell = 1, FinnedShell = 1, Missile = 1, RuneCircle = 2, RuneFall = 2 }
 
 -- The most meshes for a file such as `parts/JunkCannon.glb`, `map/small/Barrel.glb`, `effects/Shell.glb` or
 -- `crates/Rustbox.glb`, or nothing if it fits none of them.
