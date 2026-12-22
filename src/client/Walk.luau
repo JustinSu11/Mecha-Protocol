@@ -45,9 +45,10 @@ local SOFTEST = 0.25
 local STEP_FALL, HARDEST = 60, 2.5
 -- A leg stands on the ground if its sole is this close to the mech's lowest point, in studs.
 local FOOT_ROOM = 2
--- How far a foot reaches up or down to uneven ground, and how far the body settles for the lowest one. Both are shares
--- of the leg's length. Claude's picks, like the ones below.
-local REACH, MOST_SAG = 0.4, 0.4
+-- How far a foot reaches up and down to uneven ground, and how far the body settles for the lowest one. All are shares
+-- of the leg's length. The mech rides over the highest ground, so feet mostly reach down. Claude's picks, like the ones
+-- below.
+local REACH_UP, REACH_DOWN, MOST_SAG = 0.4, 0.7, 0.4
 -- The most a foot tilts to lie on a slope, in radians, and how quickly it goes to new ground. Per second.
 local MOST_TILT, FIND = math.rad(35), 14
 -- How quickly a body that settled for a low foot comes back up. Slow, so it doesn't pump with every step on a slope.
@@ -374,13 +375,37 @@ end
 -- What feet stand on: anything that stops a mech, except other mechs. Set at the start.
 local groundParams: RaycastParams
 
+-- The ground at `spot` that a foot of a leg this long can reach.
+local function groundAt(spot: Vector3, length: number): RaycastResult?
+	local way = Vector3.yAxis * -(REACH_UP + REACH_DOWN) * length
+	return workspace:Raycast(spot + Vector3.yAxis * REACH_UP * length, way, groundParams)
+end
+
 -- The ground under a foot of a leg this long. `sole` is where the foot would be on flat ground. It follows the ground
 -- smoothly, so a foot that swings over a ledge doesn't jump. A foot over nothing stays level with the others.
 local function footingAt(pace: Pace, block: BasePart, sole: Vector3, length: number, seconds: number): Footing
-	local reach = REACH * length
-	local hit = workspace:Raycast(sole + Vector3.yAxis * reach, Vector3.yAxis * -2 * reach, groundParams)
-	local height = if hit then hit.Position.Y else sole.Y
-	local normal = if hit then hit.Normal else Vector3.yAxis
+	local rest = RESTS[Parts.jobs[block.Name]]
+	local foot = footSize(block)
+	local left: RaycastResult?, right: RaycastResult?, heel: RaycastResult? = nil, nil, nil
+	if not (rest and rest.point) then
+		-- Under both ends of the toes and the middle of the heel, because the foot lies on those three. One spot of
+		-- rough terrain can face another way than the ground under the whole foot.
+		local wide, long = block.CFrame.RightVector * foot.X / 2, block.CFrame.LookVector * foot.Z / 2
+		left = groundAt(sole + long - wide, length)
+		right = groundAt(sole + long + wide, length)
+		heel = groundAt(sole - long, length)
+	end
+	local height, normal = sole.Y, Vector3.yAxis
+	if left and right and heel then
+		height = (left.Position.Y + right.Position.Y) / 4 + heel.Position.Y / 2
+		normal = (heel.Position - left.Position):Cross(right.Position - left.Position).Unit
+	else
+		-- It stands on one point, or hangs over an edge.
+		local hit = groundAt(sole, length)
+		if hit then
+			height, normal = hit.Position.Y, hit.Normal
+		end
+	end
 	local last = pace.footings[block]
 	if last then
 		-- Up or down the slope it is already on, a foot follows at once.
@@ -782,7 +807,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 			local footing = footingAt(pace, block, flat, length, seconds)
 			settled = settled and last ~= nil and last.height == footing.height
 			local down = 1 - pace.air
-			local gap = math.clamp((footing.height - flat.Y) * down, -REACH * length, REACH * length)
+			local gap = math.clamp((footing.height - flat.Y) * down, -REACH_DOWN * length, REACH_UP * length)
 			stepped += Vector3.yAxis * gap
 			tilt = layOn(block.CFrame:VectorToObjectSpace(footing.normal), up, down)
 		end

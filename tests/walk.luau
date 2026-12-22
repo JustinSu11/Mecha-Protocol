@@ -724,12 +724,14 @@ end
 hill = function(from, _way)
 	local x, z = from.X, from.Z
 	local slope = Vector3.new(bumps(x - 1, z) - bumps(x + 1, z), 2, bumps(x, z - 1) - bumps(x, z + 1))
-	return { Position = Vector3.new(x, bumps(x, z), z), Normal = slope.Unit }
+	-- Terrain is rough up close: one spot faces up to 20 degrees another way than the ground around it.
+	local off = CFrame.Angles(math.rad(20) * math.sin(x * 1.7 + z), 0, math.rad(20) * math.sin(z * 1.3 - x))
+	return { Position = Vector3.new(x, bumps(x, z), z), Normal = off * slope.Unit }
 end
 for name, turn in { ["straight ahead"] = 0, ["in a hard turn"] = 2 } do
 	local hiker, body, hikeLegs = mechWith(3, { 25, -25 })
 	local at, facing, high = Vector3.zero, 0, nil :: number?
-	local highest = -math.huge
+	local highest, deepest = -math.huge, math.huge
 	for frame = 1, 600 do
 		facing += turn * FRAME
 		local way = CFrame.Angles(0, facing, 0)
@@ -765,11 +767,54 @@ for name, turn in { ["straight ahead"] = 0, ["in a hard turn"] = 2 } do
 			end
 		end
 		if frame > 90 then
-			highest = math.max(highest, least)
+			highest, deepest = math.max(highest, least), math.min(deepest, least)
 		end
 	end
 	-- A foot is 16 studs long, so 1 stud on uneven ground still looks planted.
 	assert(highest < 1, `Both feet hung {highest} studs over the hills {name}`)
+	-- A fiftieth of a mech's height still looks like weight on soft ground.
+	assert(deepest > -2, `A foot sank {-deepest} studs into the hills {name}`)
+end
+-- Four legs far apart need more reach. Up or down a hill at an angle, one corner is highest and the two next to it, which
+-- step together, both stand about 20 studs lower.
+for name, ahead in { ["uphill at an angle"] = 0.5, ["downhill at an angle"] = -0.5 } do
+	local function steep(x: number, z: number): number
+		return 0.33 * x - ahead * z
+	end
+	hill = function(from, _way)
+		return { Position = Vector3.new(from.X, steep(from.X, from.Z), from.Z), Normal = Vector3.yAxis }
+	end
+	local crawler, body, crawlLegs, shape, tall = bentWith("QuadLeg")
+	local long = crawlLegs[1].Size.Z / 2
+	local highest = -math.huge
+	for frame = 1, 480 do
+		local z = -50 * frame * FRAME
+		local top = -math.huge
+		for x = -50, 50, 5 do
+			for aside = -29, 29, 4 do
+				top = math.max(top, steep(x, z + aside))
+			end
+		end
+		body.CFrame = CFrame.new(0, top + CLEARANCE + tall, z)
+		body.Position = body.CFrame.Position
+		body.AssemblyLinearVelocity = Vector3.new(0, 0, -50)
+		for _, block in crawlLegs do
+			block.CFrame = body.CFrame * block.offset
+		end
+		animate(crawler, body, FRAME)
+		local least = math.huge
+		for _, block in crawlLegs do
+			local _, _, foot = frames(block)
+			for _, z2 in { -long, 0, long } do
+				local point = block.CFrame * (foot * (at(shape.tip) + Vector3.new(0, 0, z2)))
+				least = math.min(least, point.Y - steep(point.X, point.Z))
+			end
+		end
+		if frame > 90 then
+			highest = math.max(highest, least)
+		end
+	end
+	assert(highest < 1.5, `All four feet hung {highest} studs over the ground {name}`)
 end
 hill = nil
 
