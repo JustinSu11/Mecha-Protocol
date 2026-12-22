@@ -527,5 +527,5 @@ A lesson has a heading with the next free number and these lines:
 - **Sure:** yes
 - **Do:** Measure the fault in the real code, in every situation, before saying it only belongs to the preview. For anything that moves, measure how far each piece turns in a frame, with the spin around its own length, not only where it is.
 - **From:** Justin, 2026-12-22
-- **Check:** `tests/walk.luau` measures the turn and the spin of every leg piece
+- **Check:** `tests/walk.luau`
 - **Repeats:** 0
