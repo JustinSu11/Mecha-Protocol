@@ -22,7 +22,7 @@ All seven pass for the other 21 launchers and mortars. Three edits for the next 
 - **Firebloom, 1 and 5**. Open the front petals out to the casing width and draw the metal collar behind them in slightly. From the side the mouth blends into the body. Give Wide burst the same unmistakable flare as Party Popper.
 - **Hailfire, 5**. Lift the rear pair of fins above the roll cage within the existing envelope. At a glance the grille and headlights dominate and it reads Plain.
 
-[Overwatch](railguns/MilitaryRailgun.jpg) and [Last Light](railguns/ExtinctionRailgun.jpg) now pass all seven. The raised caps break the line of the battery rack in side view. The gold bands on Last Light outline a heavy root even with the eye covered. Keep both.
+[Overwatch](railguns/MilitaryRailgun.jpg) and [Last Light](railguns/ExtinctionRailgun.jpg) now pass all seven (these links show the later new look, not the guns reviewed here). The raised caps break the line of the battery rack in side view. The gold bands on Last Light outline a heavy root even with the eye covered. Keep both.
 
 [Contraband](crates-new-2.jpg) passes beside Doomsday. The split seal interrupts the stripe and the corner posts leave it clear. The clock and missiles still distinguish Doomsday at small size.
 

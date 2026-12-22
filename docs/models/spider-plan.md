@@ -1,5 +1,7 @@
 # Spider legs
 
+**Changed on 2026-12-22:** Justin chose [Mech Revolution's spider legs](../references/mech-look/README.md#spider-legs) as the base. So the joint layout below, with its second knee, no longer applies. The paint table still does.
+
 This is the next family for Danny after the [approved quadrupeds](../references/mech-look/README.md). Keep the long tapered shell, black articulated frame, paired rods and small cuff from the approved row. The crawler needs two visible bends and a narrow point of contact to distinguish its stride from the quadruped. Keep the second knee exposed through the seam between the two lower shells.
 
 ## Joint layout

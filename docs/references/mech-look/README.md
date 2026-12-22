@@ -26,6 +26,23 @@ This list is Claude's reading of the game and of the row.
 - **A theme of its own** for every part, as before. It shows in the colors, the materials and the glow. Don't bolt objects such as tusks or saw blades onto the shells: Justin turned down legs that had them on 2026-12-22.
 - **The approved shape stays whole.** Scale it evenly, and change the block to fit it, never the other way around.
 
+## Spider legs
+
+Justin on 2026-12-22: use Mech Revolution as the base for the spider legs, because it has good ones. Look at the white mech from the front in the first picture of the [store page](https://www.roblox.com/games/110794672790515/Mech-Revolution), and from close by in the [demo at 3:48](https://www.youtube.com/watch?v=pxA_pkeiqNA&t=228s). Claude's reading of them:
+
+- **One knee.** A short, arched thigh goes up and out to a black round knee. There is no second knee.
+- **One long blade** covers the whole lower leg. It starts in a point well above the knee, swells just below it and curves down to the ankle.
+- **A black, round ankle** between two small colored plates, far outside the body.
+- **The body hangs low** between the knees.
+
+Claude's sample has these, with one sharp tip as the foot, so its outline differs from the quadruped leg with three claws. Justin hasn't judged it yet:
+
+![Claude's sample as Junk, Military, Warlord and God](spider-sample.jpg)
+
+## Every type has its own outline
+
+Justin turned down the first twelve plain legs on 2026-12-22, because they looked like the quadruped leg made straight. Types share the shells, joints and finish, never the outline. A plain leg has a bent knee, a heavy thigh, a calf and a broad foot.
+
 ## What the grade adds
 
 The row shows grades 1, 5, 7 and 11. The steps between them are Claude's choice.

@@ -73,19 +73,19 @@ def shell(p, channel, points, sizes, out, start=0.0, end=1.0, side=(0, 1, 0)):
     return place
 
 
-def plating(p, grade, points, sizes, out, lift=2.0):
+def plating(p, grade, points, sizes, out, lift=2.0, side=(0, 1, 0)):
     """The main shell of a part, cut the way its grade is. The seams show black metal, or the glow from grade 7 up. From grade 10
     up its pieces float off the core. It returns the same function as `shell`."""
     kind, out = state(grade), Vector(out).normalized()
     core = "Hardware" if grade < 7 else "Glow"
-    place = shell(p, core, points, [(a * 0.8, b * 0.72) for a, b in sizes], out, 0.1, 0.985)
+    place = shell(p, core, points, [(a * 0.8, b * 0.72) for a, b in sizes], out, 0.1, 0.985, side)
     cuts = CUTS[kind]
     for i, (start, end) in enumerate(cuts):
         moved = [Vector(q) for q in points]
         if kind == "floating":
             moved = [q + out * lift * (1 - abs(i - 1.6) / 4.8) for q in moved]
         patch = kind == "patched" and i == 1
-        shell(p, "Secondary" if patch else "Primary", moved, [(a * 1.04, b) for a, b in sizes] if kind == "floating" else sizes, out, start, end)
+        shell(p, "Secondary" if patch else "Primary", moved, [(a * 1.04, b) for a, b in sizes] if kind == "floating" else sizes, out, start, end, side)
     return place
 
 
