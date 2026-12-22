@@ -35,14 +35,18 @@ local GLOWS, GLOW_LONG, GLOW_WIDE = 6, 0.045, 3
 local STREAM_WIDE, STREAM_ENDS = 0.4, 1.25
 -- The pulse after a charge: how long it takes and how wide it gets.
 local WAVE_LASTS, WAVE_WIDE = 0.6, 20
--- How bright the cracks in the scales are, and how much more right after a charge.
-local CRACKS, CRACKS_BURST = 3.2, 3
+-- How much darker the glowing cracks get when they flicker, and how close they come to the color of a spark after a charge.
+local FLICKER, CRACKS_BURST = 0.2, 0.75
+-- A curve with its two handles this far out, for each stud of its radius, is half a circle.
+local HALF_CIRCLE = 4 / 3
 -- A soft dot that every Roblox client has. Stretched over a beam, it takes away the hard edges.
 local SOFT = "rbxasset://textures/particles/sparkles_main.dds"
 -- A thin ring that every client has too.
 local EDGE = "rbxasset://textures/particles/explosion01_shockwave_main.dds"
 
 type Colors = { [string]: { number } }
+-- Two ends of a circle of light that turns to the camera, and how far they are from its middle.
+type Lens = { left: Attachment, right: Attachment, radius: number }
 type Spark = { corners: { Attachment }, beams: { Beam }, gap: Motion.Gap?, ends: number, starts: number, jumps: number }
 type Shown = {
 	mech: Model,
@@ -53,7 +57,8 @@ type Shown = {
 	sparks: { Spark },
 	along: { Attachment },
 	glows: { Beam },
-	cracks: { SurfaceAppearance },
+	cracks: { [BasePart]: Color3 },
+	lenses: { Lens },
 	core: PointLight?,
 	flash: PointLight?,
 	wave: ParticleEmitter,
@@ -90,40 +95,81 @@ local function soft(from: Attachment, to: Attachment, color: { number }, wide: n
 	return made
 end
 
--- The black hole: a disk of gas that winds inward, and its light bent around the ball. `Motion.LAYERS` has every layer.
-local function hole(holder: Part, isLight: boolean, colors: Colors)
-	local disk, facing = Instance.new("Attachment"), Instance.new("Attachment")
-	disk.CFrame = CFrame.Angles(Motion.LEAN[1], 0, Motion.LEAN[2])
-	disk.Parent, facing.Parent = holder, holder
-	for _, layer in Motion.LAYERS do
-		if layer.extra and isLight then
-			continue
+-- A glow with no edge that stays where it is.
+local function glow(at: Attachment, color: { number }, wide: number, bright: number, clear: number): ParticleEmitter
+	local made = Instance.new("ParticleEmitter")
+	made.Name = "Glow"
+	made.Texture = SOFT
+	made.Color = ColorSequence.new(rgb(color))
+	made.Rate, made.Lifetime = 2, NumberRange.new(1)
+	made.Size = NumberSequence.new(wide)
+	-- One fades in while another fades out, so the brightness stays the same.
+	made.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.5, clear),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	made.LightEmission, made.LightInfluence, made.Brightness = 1, 0, bright
+	made.LockedToPart = true
+	made.Speed, made.SpreadAngle = NumberRange.new(0), Vector2.zero
+	made.Parent = at
+	return made
+end
+
+-- Puts the two ends of a ring in place. It lies across `up`, and starts to the left of its middle.
+local function place(ring: Lens, right: Vector3, up: Vector3)
+	ring.left.CFrame = CFrame.fromMatrix(right * -ring.radius, up, right)
+	ring.right.CFrame = CFrame.fromMatrix(right * ring.radius, -up, -right)
+end
+
+-- A ring of light: two half circles, each a bent beam.
+local function ring(holder: Part, look: Motion.Ring, colors: Colors): Lens
+	local left, right = Instance.new("Attachment"), Instance.new("Attachment")
+	left.Parent, right.Parent = holder, holder
+	for half = 1, 2 do
+		local from, to = if half == 1 then left else right, if half == 1 then right else left
+		local made = beam(from, to, colors[look.color], look.wide, look.clear)
+		made.Name = "Ring"
+		made.CurveSize0, made.CurveSize1 = look.radius * HALF_CIRCLE, look.radius * HALF_CIRCLE
+		made.Segments = 16
+		made.Brightness = look.bright
+		if look.streaks > 0 then
+			made.Texture, made.TextureMode = SOFT, Enum.TextureMode.Wrap
+			made.TextureLength = 2 * math.pi * look.radius / look.streaks
+			made.TextureSpeed = look.turns * look.streaks
 		end
-		local made = Instance.new("ParticleEmitter")
-		made.Name = "Layer"
-		made.Texture = Motion.PICTURES[layer.picture]
-		made.Color = ColorSequence.new(rgb(colors[layer.color]))
-		made.Rate, made.Lifetime = layer.copies / layer.lasts, NumberRange.new(layer.lasts)
-		made.Size = NumberSequence.new(layer.from, layer.to)
-		-- One fades in while another fades out, so the brightness stays the same.
-		made.Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 1),
-			NumberSequenceKeypoint.new(0.5, layer.clear),
-			NumberSequenceKeypoint.new(1, 1),
-		})
-		made.LightEmission, made.LightInfluence, made.Brightness = 1, 0, layer.bright
-		made.LockedToPart = true
-		if layer.flat then
-			-- It lies flat across the way it flies, so it needs a speed that nobody can see.
-			made.Orientation = Enum.ParticleOrientation.VelocityPerpendicular
-			made.Speed = NumberRange.new(0.01)
-			made.Rotation, made.RotSpeed = NumberRange.new(0, 360), NumberRange.new(layer.turn)
-		else
-			made.Speed = NumberRange.new(0)
-		end
-		made.SpreadAngle = Vector2.zero
-		made.Parent = if layer.flat then disk else facing
+		made.Enabled = true
+		made.Parent = holder
 	end
+	return { left = left, right = right, radius = look.radius }
+end
+
+-- The black hole: a leaning disk of gas, and the light that the hole bends around itself. Returns what has to face the camera.
+local function hole(holder: Part, isLight: boolean, colors: Colors): { Lens }
+	local lean = CFrame.Angles(Motion.LEAN[1], 0, Motion.LEAN[2])
+	local disk, facing, foot = Instance.new("Attachment"), Instance.new("Attachment"), Instance.new("Attachment")
+	disk.CFrame, foot.CFrame = lean, CFrame.new(0, Motion.FOOT, 0)
+	disk.Parent, facing.Parent, foot.Parent = holder, holder, holder
+	glow(facing, colors.core, Motion.GLOWS.behind, 1, 0.75)
+	for at, wide in { [disk] = Motion.GLOWS.disk, [foot] = Motion.GLOWS.foot } do
+		local flat = glow(at, colors.core, wide, 1.4, 0.7)
+		-- It lies flat across the way it flies, so it needs a speed that nobody can see.
+		flat.Orientation, flat.Speed = Enum.ParticleOrientation.VelocityPerpendicular, NumberRange.new(0.01)
+	end
+	for i, look in Motion.DISK do
+		if not (look.extra and isLight) then
+			-- Each starts somewhere else, so that no seam runs through all of them.
+			local turned = lean * CFrame.Angles(0, i * 2.4, 0)
+			place(ring(holder, look, colors), turned.RightVector, turned.LookVector)
+		end
+	end
+	local lenses = {}
+	for _, look in Motion.LENS do
+		if not (look.extra and isLight) then
+			table.insert(lenses, ring(holder, look, colors))
+		end
+	end
+	return lenses
 end
 
 -- Dust that a boulder loses to the core. It flies along the disk and bends around the ball before it falls in.
@@ -254,7 +300,7 @@ local function add(block: BasePart, mech: Model, skin: Instance, isLight: boolea
 	for _ = 1, if isLight then FEW else BURST do
 		table.insert(sparks, spark(holder, colors))
 	end
-	hole(holder, isLight, colors)
+	local lenses = hole(holder, isLight, colors)
 	local along: { Attachment }, glows: { Beam } = {}, {}
 	for i = 1, GLOWS + 1 do
 		along[i] = Instance.new("Attachment")
@@ -268,11 +314,11 @@ local function add(block: BasePart, mech: Model, skin: Instance, isLight: boolea
 			table.insert(glows, glow)
 		end
 	end
-	local cracks: { SurfaceAppearance } = {}
-	for _, item in skin:GetDescendants() do
-		-- Only the dragon's skin has cracks that glow.
-		if item:IsA("SurfaceAppearance") and item.Parent and item.Parent.Name == "Body_Primary" then
-			table.insert(cracks, item)
+	local cracks: { [BasePart]: Color3 } = {}
+	local folder = skin:FindFirstChild("Glow")
+	for _, item in if folder then folder:GetDescendants() else {} do
+		if item:IsA("BasePart") then
+			cracks[item] = item.Color
 		end
 	end
 	local coreLight: PointLight?, flash: PointLight? = nil, nil
@@ -295,6 +341,7 @@ local function add(block: BasePart, mech: Model, skin: Instance, isLight: boolea
 		along = along,
 		glows = glows,
 		cracks = cracks,
+		lenses = lenses,
 		core = coreLight,
 		flash = flash,
 		wave = wave(holder, colors),
@@ -316,8 +363,8 @@ local function remove(block: BasePart)
 			bone.Transform = CFrame.identity
 		end
 	end
-	for _, item in dragon.cracks do
-		item.EmissiveStrength = CRACKS
+	for item, color in dragon.cracks do
+		item.Color = color
 	end
 end
 
@@ -422,9 +469,12 @@ local function crackle(dragon: Shown, now: number, clock: number)
 	for _, glow in dragon.glows do
 		glow.Enabled = charge ~= nil
 	end
-	for _, item in dragon.cracks do
-		-- They flicker a little all the time.
-		item.EmissiveStrength = CRACKS + 0.5 * math.sin(clock * 23) * math.sin(clock * 7.1) + burst * CRACKS_BURST
+	-- The cracks flicker a little all the time.
+	local flicker = FLICKER * (0.5 + 0.5 * math.sin(clock * 23) * math.sin(clock * 7.1))
+	local lit =
+		rgb(dragon.colors.cracks):Lerp(Color3.new(), flicker):Lerp(rgb(dragon.colors.spark), burst * CRACKS_BURST)
+	for item in dragon.cracks do
+		item.Color = lit
 	end
 	if burst > 0 and not dragon.wasBurst then
 		dragon.wave:Emit(1)
@@ -515,6 +565,10 @@ function LightningDragon.start()
 				dragon.drawn = clock
 				pose(dragon, now)
 				crackle(dragon, now, clock)
+				local view = dragon.holder.CFrame:ToObjectSpace(workspace.CurrentCamera.CFrame)
+				for _, lens in dragon.lenses do
+					place(lens, view.RightVector, view.UpVector)
+				end
 			end
 		end
 	end)

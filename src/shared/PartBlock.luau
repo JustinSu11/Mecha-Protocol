@@ -85,14 +85,6 @@ local function paintGlow(skin: Model, coat: Paint.Coat?)
 			item.Color = Color3.fromRGB(color[1], color[2], color[3])
 		end
 	end
-	-- The pictures of a showpiece can glow too, such as the cracks in the skin of the lightning dragon.
-	for _, item in if color then skin:GetDescendants() else {} do
-		if item:IsA("SurfaceAppearance") and color then
-			local tint = item.EmissiveTint
-			local made = EffectColor.tint({ tint.R * 255, tint.G * 255, tint.B * 255 }, color)
-			item.EmissiveTint = Color3.fromRGB(made[1], made[2], made[3])
-		end
-	end
 end
 
 -- Part models keep the pieces of each channel in a folder with its name. The effects have none: their pieces glow.

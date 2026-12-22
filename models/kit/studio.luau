@@ -47,38 +47,6 @@ local function partFrom(asset: number): MeshPart
 	error(`mesh {asset} didn't load: {last}`)
 end
 
-local ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
-local DIGITS: { [number]: number } = {}
-for i = 1, 64 do
-	DIGITS[string.byte(ALPHABET, i)] = i - 1
-end
-
--- The bytes of a base64 text.
-local function decode(text: string): buffer
-	local clean = string.gsub(text, "=", "")
-	local out = buffer.create(#clean * 3 // 4)
-	local at, bits, value = 0, 0, 0
-	for i = 1, #clean do
-		value = bit32.bor(bit32.lshift(value, 6), DIGITS[string.byte(clean, i)])
-		bits += 6
-		if bits >= 8 then
-			bits -= 8
-			buffer.writeu8(out, at, bit32.band(bit32.rshift(value, bits), 255))
-			at += 1
-		end
-	end
-	return out
-end
-
-local function options(name: string)
-	return {
-		CreatorId = StudioService:GetUserId(),
-		CreatorType = Enum.AssetCreatorType.User,
-		Name = name,
-		Description = "Mecha Protocol model piece, built by models/kit from its script.",
-	}
-end
-
 -- Uploads one mesh from its points, and returns its asset ID.
 local function upload(name: string, mesh): number
 	local editable = AssetService:CreateEditableMesh()
@@ -110,10 +78,7 @@ local function upload(name: string, mesh): number
 			editable:SetVertexBoneWeights(vertexIds[i], weights)
 		end
 	end
-	local uvIds, colorIds = {}, {}
-	for i = 1, #(mesh.t or {}), 2 do
-		table.insert(uvIds, editable:AddUV(Vector2.new(mesh.t[i], mesh.t[i + 1])))
-	end
+	local colorIds = {}
 	for _, color in mesh.k or {} do
 		table.insert(colorIds, editable:AddColor(Color3.fromHex(color), 1))
 	end
@@ -128,65 +93,24 @@ local function upload(name: string, mesh): number
 			face,
 			{ normalIds[corners[i + 1] + 1], normalIds[corners[i + 3] + 1], normalIds[corners[i + 5] + 1] }
 		)
-		-- The first of this triangle's three corners, in the lists that have one number for each corner.
-		local first = (i - 1) // 2 + 1
-		if mesh.tf then
-			local own = mesh.tf
-			editable:SetFaceUVs(face, { uvIds[own[first] + 1], uvIds[own[first + 1] + 1], uvIds[own[first + 2] + 1] })
-		end
 		if mesh.kf then
-			local own = mesh.kf
+			-- One number for each corner.
+			local first, own = (i - 1) // 2 + 1, mesh.kf
 			editable:SetFaceColors(
 				face,
 				{ colorIds[own[first] + 1], colorIds[own[first + 1] + 1], colorIds[own[first + 2] + 1] }
 			)
 		end
 	end
-	local result, asset = AssetService:CreateAssetAsync(editable, Enum.AssetType.Mesh, options(name))
+	local result, asset = AssetService:CreateAssetAsync(editable, Enum.AssetType.Mesh, {
+		CreatorId = StudioService:GetUserId(),
+		CreatorType = Enum.AssetCreatorType.User,
+		Name = name,
+		Description = "Mecha Protocol model mesh, built by models/kit from its script.",
+	})
 	editable:Destroy()
 	assert(result == Enum.CreateAssetResult.Success, `{name}: upload failed: {result} {asset}`)
 	return asset
-end
-
--- Reads one job, or one tile of a picture. It is set further down.
-local fetch: (name: string) -> any
-
--- Uploads the pictures of a showpiece that have no ID yet.
-local function uploadImages(spec)
-	for name, picture in spec.images or {} do
-		local key = `Image.{name}`
-		if picture.asset or KNOWN[key] then
-			KNOWN[key] = picture.asset or KNOWN[key]
-			continue
-		end
-		local image = AssetService:CreateEditableImage({ Size = Vector2.new(picture.wide, picture.high) })
-		for i = 1, picture.tiles do
-			local tile = fetch(`{name}_{i}`)
-			image:WritePixelsBuffer(Vector2.new(tile.x, tile.y), Vector2.new(tile.wide, tile.high), decode(tile.data))
-			task.wait()
-		end
-		local result, asset = AssetService:CreateAssetAsync(image, Enum.AssetType.Image, options(name))
-		image:Destroy()
-		assert(result == Enum.CreateAssetResult.Success, `{name}: upload failed: {result} {asset}`)
-		KNOWN[key] = asset
-		print(`MESH {key} {asset}`)
-	end
-end
-
--- Puts a showpiece's pictures on one of its meshes. Where the color picture is see-through, the player's paint shows.
-local function dress(part: MeshPart, look)
-	local surface = Instance.new("SurfaceAppearance")
-	surface.AlphaMode = Enum.AlphaMode.Overlay
-	surface.ColorMapContent = Content.fromAssetId(KNOWN[`Image.{look.color}`])
-	if look.normal then
-		surface.NormalMapContent = Content.fromAssetId(KNOWN[`Image.{look.normal}`])
-	end
-	if look.glow then
-		surface.EmissiveMaskContent = Content.fromAssetId(KNOWN[`Image.{look.glow}`])
-		surface.EmissiveTint = Color3.fromHex(look.tint)
-		surface.EmissiveStrength = look.strength
-	end
-	surface.Parent = part
 end
 
 -- Builds one model with its root at the origin and every mesh where the kit put it.
@@ -211,7 +135,6 @@ local function build(spec): Model
 		muzzle.Position = vector(spec.muzzle)
 		muzzle.Parent = root
 	end
-	uploadImages(spec)
 	for _, mesh in spec.meshes do
 		local asset = mesh.asset or KNOWN[`{spec.name}.{mesh.c}`] or upload(`{spec.name}.{mesh.c}`, mesh)
 		KNOWN[`{spec.name}.{mesh.c}`] = asset
@@ -229,9 +152,6 @@ local function build(spec): Model
 		part.CFrame = CFrame.new(vector(mesh.p))
 		part.Color = Color3.fromHex(mesh.color)
 		part.Material = (Enum.Material :: any)[mesh.m]
-		if mesh.look then
-			dress(part, mesh.look)
-		end
 		for _, bone in mesh.bones or {} do
 			-- The mesh follows the Bone of the same name inside it.
 			if not part:FindFirstChild(bone[1]) then
@@ -283,7 +203,6 @@ end
 local function run(job)
 	if UPLOAD_ONLY then
 		for _, spec in if job.part then { job.part } else { job.crate.body, job.crate.lid } do
-			uploadImages(spec)
 			for _, mesh in spec.meshes do
 				local key = `{spec.name}.{mesh.c}`
 				if not mesh.asset and not KNOWN[key] then
@@ -319,7 +238,7 @@ end
 -- The jobs come from ServerStorage.ModelJobs when Rojo synced the jobs folder there (each .json becomes a ModuleScript),
 -- and otherwise from the folder served on BASE.
 local synced = ServerStorage:FindFirstChild("ModelJobs")
-function fetch(name: string): any
+local function fetch(name: string)
 	if synced then
 		return require(synced:FindFirstChild(name) :: ModuleScript)
 	end

@@ -142,8 +142,11 @@ local function dragonAt(mechs, x: number)
 		local bone = thing("Bone")
 		bone.Name, bone.Transform, bone.Parent = name, CFrame.new(), skin
 	end
+	local glow, cracks = thing("Folder"), thing("Part")
+	glow.Name, cracks.Color = "Glow", roblox.Color3.fromRGB(12, 34, 56)
+	cracks.Parent, glow.Parent = glow, skin
 	skin.Parent, block.Parent, mech.Parent = block, mech, mechs
-	return { mech = mech, block = block, skin = skin }
+	return { mech = mech, block = block, skin = skin, cracks = cracks }
 end
 
 local clock, frame, input = 0, nil :: any, "KeyboardAndMouse"
@@ -271,12 +274,19 @@ run(0.5)
 assert(effect(near), "A dragon that is close shows its effect")
 local farthest: { [string]: number } = {}
 local mostSparks, calmSparks, rest = 0, 0, 0
+local brightest, calmest = 0, 0
 run(Motion.SECONDS, function()
 	for name in names do
 		local change = bone(near, name).Transform
 		local angle =
 			math.acos(math.clamp((change.RightVector.X + change.UpVector.Y - change.LookVector.Z - 1) / 2, -1, 1))
 		farthest[name] = math.max(farthest[name] or 0, change.Position.Magnitude, angle)
+	end
+	local light = near.cracks.Color.R + near.cracks.Color.G + near.cracks.Color.B
+	if Motion.burst(clock % Motion.SECONDS) > 0 then
+		brightest = math.max(brightest, light)
+	else
+		calmest = math.max(calmest, light)
 	end
 	local on = sparksOf(near)
 	mostSparks = math.max(mostSparks, on)
@@ -289,6 +299,7 @@ end)
 for name in names do
 	assert(farthest[name] > 0.03, `{name} never moves`)
 end
+assert(brightest > calmest * 1.15, "The cracks don't light up after a charge")
 assert(farthest.Jaw > 0.3, "It never opens its mouth for the charge")
 assert(
 	calmSparks > 0 and mostSparks > calmSparks / rest * 1.5,
@@ -310,6 +321,7 @@ end
 near.mech.attributes.Cloaked = true
 run(1 / 60)
 assert(isStill(near), "A cloaked mech still shows its dragon")
+assert(near.cracks.Color == roblox.Color3.fromRGB(12, 34, 56), "The cracks keep a color that isn't theirs")
 near.mech.attributes.Cloaked = nil
 run(0.5)
 assert(effect(near), "It comes back after a cloak")
@@ -319,14 +331,40 @@ assert(isStill(near), "It moves for a player who asked for less motion")
 calm.ReducedMotionEnabled = false
 
 -- The black hole: gas winds inward in a disk, faster toward the middle, and a ring goes out after each charge.
-local widest, turns = math.huge, 0
-for _, layer in Motion.LAYERS do
-	if layer.flat then
-		assert(layer.from > layer.to, "The gas in the disk doesn't fall in")
-		assert(layer.from < widest and layer.turn > turns, "The disk isn't faster toward the middle")
-		widest, turns = layer.from, layer.turn
+-- The part has no picture of its own: Justin chose that on 2026-12-22, so everything comes with Roblox.
+local farOut, turns = 0, math.huge
+for _, look in Motion.DISK do
+	assert(look.radius > farOut and look.turns < turns, "The disk isn't faster toward the middle")
+	farOut, turns = look.radius, look.turns
+end
+local function rings(of): { any }
+	local found = {}
+	for _, item in effect(of):GetDescendants() do
+		assert(
+			item.Texture == nil or string.find(item.Texture, "^rbxasset://"),
+			"The effect needs a picture that somebody has to upload"
+		)
+		if item.Name == "Ring" then
+			table.insert(found, item)
+		end
+	end
+	return found
+end
+run(0.5)
+local facing = 0
+for _, item in rings(near) do
+	local from, to = item.Attachment0.CFrame, item.Attachment1.CFrame
+	-- Both halves bow out to different sides, and where the light arrives it keeps its direction.
+	assert((from.Position + to.Position).Magnitude < 1e-3, "A ring isn't around the core")
+	assert(math.abs(from.RightVector:Dot(from.Position)) < 1e-3, "A ring has a corner")
+	assert((from.RightVector + to.RightVector).Magnitude < 1e-3, "A ring has a corner")
+	if not item.Texture then
+		facing += 1
+		-- The camera of this test looks along Z.
+		assert(math.abs(from.Position.Z) < 1e-3 and math.abs(from.RightVector.Z) < 1e-3, "The bent light looks away")
 	end
 end
+assert(facing >= 2, "The hole bends no light")
 local function waves(): number
 	for _, item in effect(near):GetDescendants() do
 		if item.Name == "Wave" then

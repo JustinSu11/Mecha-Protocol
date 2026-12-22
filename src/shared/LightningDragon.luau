@@ -14,7 +14,7 @@ LightningDragon.COLORS = {
 	-- The hot middle of a spark, and the light around it.
 	spark = { 225, 238, 255 },
 	halo = { 74, 125, 255 },
-	-- The cracks between the scales, the eyes, and the charge that runs through them.
+	-- The cracks in the scales and the boulders, the eyes, and the charge that runs through them.
 	cracks = { 88, 156, 255 },
 	-- The core that holds the boulders up, and the dust it pulls in.
 	core = { 138, 92, 255 },
@@ -43,22 +43,14 @@ function LightningDragon.colors(paint: unknown): { [string]: { number } }
 	return made
 end
 
--- The asset IDs of the two white pictures from models/kit/dragon_core.py, once they are uploaded.
-LightningDragon.PICTURES =
-	{ disk = "", lens = "", soft = "rbxasset://textures/particles/sparkles_main.dds" } :: { [string]: string }
-
-export type Layer = {
-	picture: string,
+export type Ring = {
 	color: string,
-	-- Lies in the disk, and otherwise faces the camera.
-	flat: boolean,
-	-- How wide it is when it appears and when it is gone, in studs.
-	from: number,
-	to: number,
-	-- Seconds it stays, how many are there at once, and how far it turns in a second, in degrees.
-	lasts: number,
-	copies: number,
-	turn: number,
+	-- How far it is from the middle of the core, and how wide its light is, in studs.
+	radius: number,
+	wide: number,
+	-- How many streaks of light it has, and how often each goes around in a second.
+	streaks: number,
+	turns: number,
 	bright: number,
 	clear: number,
 	-- Phones and mechs further away leave this one out.
@@ -67,88 +59,30 @@ export type Layer = {
 
 -- How far the disk leans, around x and z.
 LightningDragon.LEAN = { 0.34, 0.3 }
--- The black hole, from the back to the front. Gas winds inward in the disk, faster and hotter toward the middle, and the hole
--- bends the light of the disk's far side over its top and under its bottom.
-LightningDragon.LAYERS = {
-	{
-		picture = "soft",
-		color = "core",
-		flat = false,
-		from = 8,
-		to = 8,
-		lasts = 1,
-		copies = 2,
-		turn = 0,
-		bright = 1,
-		clear = 0.7,
-		extra = false,
-	},
-	{
-		picture = "disk",
-		color = "core",
-		flat = true,
-		from = 12,
-		to = 5,
-		lasts = 3,
-		copies = 4,
-		turn = 70,
-		bright = 2.4,
-		clear = 0.2,
-		extra = false,
-	},
-	{
-		picture = "disk",
-		color = "warm",
-		flat = true,
-		from = 7.5,
-		to = 3.4,
-		lasts = 1.8,
-		copies = 3,
-		turn = 150,
-		bright = 1.5,
-		clear = 0.2,
-		extra = true,
-	},
-	{
-		picture = "disk",
-		color = "hot",
-		flat = true,
-		from = 4.6,
-		to = 3,
-		lasts = 1,
-		copies = 2,
-		turn = 320,
-		bright = 1.5,
-		clear = 0.1,
-		extra = false,
-	},
-	{
-		picture = "lens",
-		color = "warm",
-		flat = false,
-		from = 5,
-		to = 5,
-		lasts = 1,
-		copies = 2,
-		turn = 0,
-		bright = 1.4,
-		clear = 0.2,
-		extra = false,
-	},
-	{
-		picture = "lens",
-		color = "hot",
-		flat = false,
-		from = 4.6,
-		to = 4.6,
-		lasts = 1,
-		copies = 2,
-		turn = 0,
-		bright = 1.1,
-		clear = 0.35,
-		extra = false,
-	},
-} :: { Layer }
+-- The black hole has no picture of its own. Its disk is made of thin rings of gas, which are faster and hotter toward the middle.
+LightningDragon.DISK = {
+	{ color = "hot", radius = 1.5, wide = 0.32, streaks = 4, turns = 1, bright = 1.5, clear = 0, extra = false },
+	{ color = "hot", radius = 1.85, wide = 0.36, streaks = 4, turns = 0.72, bright = 1.3, clear = 0.05, extra = true },
+	{ color = "warm", radius = 2.25, wide = 0.45, streaks = 4, turns = 0.54, bright = 1.4, clear = 0.2, extra = false },
+	{ color = "warm", radius = 2.75, wide = 0.5, streaks = 6, turns = 0.4, bright = 1.1, clear = 0.25, extra = true },
+	{ color = "core", radius = 3.3, wide = 0.9, streaks = 6, turns = 0.3, bright = 2, clear = 0.1, extra = false },
+	{ color = "core", radius = 3.95, wide = 0.9, streaks = 6, turns = 0.23, bright = 1.4, clear = 0.25, extra = true },
+	{ color = "core", radius = 4.7, wide = 1, streaks = 8, turns = 0.18, bright = 0.9, clear = 0.4, extra = true },
+} :: { Ring }
+-- The hole bends the light of the disk's far side over its top and under its bottom, in thin
+-- lines. They always face the camera.
+LightningDragon.LENS = {
+	{ color = "hot", radius = 1.3, wide = 0.06, streaks = 0, turns = 0, bright = 1.3, clear = 0, extra = false },
+	{ color = "warm", radius = 1.5, wide = 0.12, streaks = 0, turns = 0, bright = 1.2, clear = 0.45, extra = true },
+	{ color = "warm", radius = 1.7, wide = 0.12, streaks = 0, turns = 0, bright = 1.2, clear = 0.35, extra = false },
+	{ color = "warm", radius = 1.9, wide = 0.12, streaks = 0, turns = 0, bright = 1.2, clear = 0.5, extra = false },
+	{ color = "warm", radius = 2.1, wide = 0.1, streaks = 0, turns = 0, bright = 1.2, clear = 0.65, extra = true },
+	{ color = "core", radius = 2.3, wide = 0.1, streaks = 0, turns = 0, bright = 1.6, clear = 0.7, extra = true },
+} :: { Ring }
+-- The soft glows: behind all of it, in the disk, and on the foot below it. This is how wide each is.
+LightningDragon.GLOWS = { behind = 8, disk = 11, foot = 6 }
+-- How far the top of the foot is below the core.
+LightningDragon.FOOT = -2.15
 -- The boulders that lose dust to the core, in long bent streams.
 LightningDragon.STREAMS = { "Rock3", "Rock4", "Rock6", "Rock11", "Rock12" }
 

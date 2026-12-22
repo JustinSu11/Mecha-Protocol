@@ -353,7 +353,7 @@ Justin decided this on 2026-12-18. The map gets the same level of detail as the 
 | Medium pieces, such as a car wreck, container or lamp mast | At most 4 meshes |
 | Large pieces, such as a crane or a wrecked robot | At most 12 meshes |
 | Triangles | No limit. Report the count of each piece, and of the whole map in one view |
-| Custom textures | A few shared ones for the whole map: one sheet of metal strips and at most three ground materials. The hangar has three of its own: floor, wall and steel (Claude's choice, 2026-12-21). Never one for a single piece. Part models still have none, except [showpieces](#showpieces) |
+| Custom textures | A few shared ones for the whole map: one sheet of metal strips and at most three ground materials. The hangar has three of its own: floor, wall and steel (Claude's choice, 2026-12-21). Never one for a single piece. Part models still have none |
 
 Like the limits for parts, these are our own starting numbers, to adjust after the load test.
 
@@ -1352,7 +1352,7 @@ A few Forbidden parts are a scene of their own instead of a machine with an aura
 
 - **The first is [Dragonstorm](models/lightning-dragon.md),** the second Forbidden EMP: a lightning dragon coiled through floating boulders, with static between them. Justin approved its [film](references/lightning-dragon/README.md).
 - **A showpiece may have bones,** so that it can move like something alive. Justin allowed it on 2026-12-22, only for showpieces that `.lune/meshBudget.luau` names. They still have at most 6 meshes.
-- **A showpiece may have pictures of its own,** but only light ones. Justin allowed it on 2026-12-22: yes to the textures, "only if you can optimize it". The numbers are Claude's choice: at most 512 pixels wide, a bump map only where it shows, and all of them together under 1 million pixels. They only add shading, cracks and glow over the paint, so players can still paint the part. The finishes don't show on these pieces. If 32 mechs run slower with the pictures than without, the pictures go.
+- **A showpiece has no textures either.** Justin allowed light ones on 2026-12-22 and then chose to go without: "we can go with no textures and upgraded detailing on the rocks". Its shades, scales and cracks are in the mesh and in the colors of its points, which the paint multiplies. So the lightest color of a channel is its paint (Claude's choice).
 - **It plays its own effect instead of its set's** (Claude's choice). Only the closest few move, and all others rest in the same pose.
 - **All colors of its effect are in one table,** and the color a player picks for the effects of the part changes all of them.
 - **The center is the most exciting place.** Justin called the first plain black core "very dull looking". It is now a black hole with a hot disk of gas that spins into it.
@@ -1398,7 +1398,7 @@ A few Forbidden parts are a scene of their own instead of a machine with an aura
 | Triangles | No limit. Justin decided this on 2026-12-19. Report the count of each model, of the heaviest mech of 400 parts, and of a normal big fight with 8 mechs within 250 studs and 24 farther away |
 | Meshes in a model | At most 6: one for each paint channel, one for bare hardware, one for glow and one for small detail. Legs may have 15, because they bend. Tracks may have 12, because each axle turns on its own. Justin decided that on 2026-12-21 |
 | Different meshes in the whole game | No limit. Justin decided this on 2026-12-20. Report the count with each batch. Every part of grades 7 to 12 has a glow mesh that no other part uses |
-| Custom textures | None for now. Only [showpieces](#showpieces) have small ones. Color and Roblox's own materials do the work, which also keeps painting simple. A shared detail texture was tested on 2026-12-18 and dropped, because it spoiled the Metal and Glow finishes |
+| Custom textures | None for now. Color and Roblox's own materials do the work, which also keeps painting simple. A shared detail texture was tested on 2026-12-18 and dropped, because it spoiled the Metal and Glow finishes |
 
 These are our own starting numbers, to adjust after the load test. Roblox gives no fixed budget for a scene. Its example for one game is [under 1,000 draw calls and 1,000,000 triangles](https://create.roblox.com/docs/performance-optimization/design), and the arena, effects and screens need a share of that too. Roblox's hard limit of [20,000 triangles for one mesh](https://create.roblox.com/docs/art/modeling/specifications) still applies, because a mesh over it can't be uploaded as it is.
 

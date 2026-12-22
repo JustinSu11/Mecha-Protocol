@@ -71,13 +71,6 @@ local boned = { skins = { { joints = { 0 } } } }
 assert(passes("parts/ForbiddenEmp2.glb", glb(1, 6, boned)), "the lightning dragon has bones")
 assert(not passes("parts/ForbiddenEmp2.glb", glb(1, 7, boned)), "a showpiece has at most 6 meshes")
 assert(not passes("parts/ForbiddenEmp.glb", glb(1, 1, boned)), "other Forbidden parts have no bones")
--- Pictures too. `models/kit/studio.py` stops at one that is too big.
-for _, file in fs.readDir("models/parts") do
-	local source = if string.match(file, "%.py$") then fs.readFile(`models/parts/{file}`) else ""
-	if string.find(source, "TEXTURES = ", 1, true) then
-		assert(MeshBudget.SHOWPIECES[string.gsub(file, "%.py$", "")], `{file} has pictures, but it is no showpiece`)
-	end
-end
 local strip = { { primitives = { { attributes = { POSITION = 0 }, indices = 1, mode = 5 } } } }
 assert(not passes("parts/JunkFrame.glb", glb(1, 1, { meshes = strip })), "triangle strips can't be counted like this")
 

@@ -6,21 +6,14 @@
 
 | Channel | What it is | Color | Triangles |
 | --- | --- | --- | --- |
-| `Primary` | Skin, head, legs, eyes, the black ball, the foot and its three claws | `#2b3a72` | 9,747 |
-| `Secondary` | Antlers, teeth, claws and the other pale pieces | `#b4bcda` | 2,192 |
-| `Accent` | Mane, fins, whiskers, mouth | `#c4552c` | 4,477 |
-| `Hardware` | 17 boulders and 46 pieces of gravel | `#a39c98` | 8,626 |
-| `Glow` | The light in the foot, and cracks in the boulders on the side that the core pulls at | `#8a5cff` | 964 |
-| `Detail` | The trim of the claws | `#eac49a` | 362 |
+| `Primary` | Skin with its scales, head, legs, mouth, the black ball, the foot and its three claws | `#8fa6f0` | 16,490 |
+| `Secondary` | Antlers, teeth, claws and the other pale pieces | `#f4f2f6` | 2,192 |
+| `Accent` | Mane, fins and whiskers | `#ff9a4a` | 4,352 |
+| `Hardware` | 17 boulders with their cracks and worn edges, and 46 pieces of gravel | `#f0e6e0` | 11,780 |
+| `Glow` | The cracks in the skin and in the boulders, and the eyes | `#589cff` | 6,060 |
+| `Detail` | The trim of the claws | `#eac49a` | 358 |
 
-**Pictures:** Justin allowed them on 2026-12-22 if they are light. `models/kit/dragon_skin.py` draws five for the model, and `models/kit/dragon_core.py` two for the black hole. Together they have 0.8 million pixels. The first version had 3.7 million without the black hole, and looked the same.
-
-| Picture | Pixels | What it is |
-| --- | --- | --- |
-| `DragonSkin_color`, `DragonSkin_glow` | 512 | Scales, head and eyes, and the electric cracks between them |
-| `DragonShades_color` | 128 | Shades from root to tip for the mane, fins, antlers and teeth |
-| `Boulder_color`, `Boulder_normal` | 256 | Broken stone |
-| `CoreDisk`, `CoreLens` | 256 | The disk of gas, and its light bent around the hole. White, so the game colors them |
+**No textures.** Justin chose that on 2026-12-22, with more detail on the rocks. The version with seven pictures had 26,368 triangles. This one has 41,232, because each scale, crack and chipped edge is a shape of its own. `models/kit/dragon_skin.py` gives each point its color, as a share of the channel's paint: roots darker than tips, corners darker than edges. So each color in the table is the lightest one of its channel, and most of the model is much darker.
 
 **Bones:** 41 that move and one, `Root`, that doesn't: 14 along the spine, the jaw, 8 in the legs, 17 boulders and one for the gravel that circles the core. None is turned and none has a parent. `src/shared/LightningDragon.luau` has how each one moves and all colors of the lightning. `src/client/LightningDragon.luau` plays it.
 
@@ -29,7 +22,7 @@
 **The effect,** by the layers of [AGENTS.md](../../AGENTS.md#models):
 
 1. Core: the white-hot inner edge of the disk, and the thin white middle of each spark.
-2. Body: a disk of gas that winds into the black hole, purple outside, then pink, then white. The hole bends its light over the top and under the bottom, as in the film Interstellar. Around it, the glowing cracks of the dragon.
+2. Body: a disk of gas that winds into the black hole, purple outside, then pink, then white. It is made of seven rings of light with streaks that run around them. The hole bends its light over the top and under the bottom in thin lines, as in the film Interstellar. All of it is beams and dots that come with Roblox. Around it, the glowing cracks of the dragon.
 3. Dark copy: the black ball and the dark scales.
 4. Motion: a charge runs from the tail to the head twice in 8 seconds. The gravel circles, and five boulders lose streams of dust to the hole.
 5. Contact: static only jumps between boulders that are close, from stone to stone. After each charge a ring races outward, like the pulse of an EMP.
@@ -37,10 +30,10 @@
 7. Tail: the burst after each charge dies down over 0.7 seconds.
 8. Light: a violet lamp in the core, and a blue one that flashes with the static.
 
-**What it costs:** the 3 closest dragons move at full strength. On a phone and from 400 studs away only the closest one moves, 20 times a second and without lamps, dust, streams or the pink part of the disk. All others rest in the same pose. So do all of them for players who asked for less motion.
+**What it costs:** the 3 closest dragons move at full strength. On a phone and from 400 studs away only the closest one moves, 20 times a second and without lamps, dust, streams or every second ring of the disk. All others rest in the same pose. So do all of them for players who asked for less motion.
 
 ![The model with the movement and sparks of the real code, in a browser scene](lightning-dragon-effect.jpg)
 
-**Checked by machine:** `lune run models` (26,368 triangles, 6 meshes), the build script for the size, and `tests/lightningDragon.luau`.
+**Checked by machine:** `lune run models` (41,232 triangles, 6 meshes), the build script for the size, and `tests/lightningDragon.luau`.
 
-**Not checked:** Studio, so also not the upload of a mesh with bones and pictures, whether the disk and the dust turn the same way, the speed and memory with 32 mechs with and without the pictures, and the wireframe view, because Claude's computer can't draw it.
+**Not checked:** Studio, so also not the upload of a mesh with bones and colors, how the colors look on Roblox's materials, whether the disk and the dust turn the same way, the speed with 32 mechs, and the wireframe view, because Claude's computer can't draw it.

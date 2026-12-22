@@ -9,13 +9,8 @@ from the account that is signed in. studio.luau says what it builds.
 Every mesh it uploads prints `MESH <model>.<channel> <asset ID>`. Put those into models/assets.json. A mesh with an ID there
 is written without its points, and studio.luau reuses the upload, so anyone can rebuild the models in another copy of the
 place without uploading again.
-
-A showpiece can have pictures: TEXTURES in its build script names them by channel (color, bumps and glow, where it has
-them), and they are PNG files in <out folder>/textures. Each goes into the jobs as tiles of its pixels, `<picture>_<number>`.
-They print `MESH Image.<picture> <asset ID>` and go into assets.json the same way.
 """
 
-import base64
 import json
 import os
 import struct
@@ -34,10 +29,6 @@ CRATES = {
 TYPES = {5126: "f", 5125: "I", 5123: "H", 5121: "B"}
 # The pieces of a leg, as in kit.py. They bend, but they don't roll.
 LEG = ("Thigh", "Shin", "Foot")
-# A picture travels in squares of this many pixels. A script that carries more in one text is slow to load.
-TILE = 256
-# Justin allowed pictures on showpieces on 2026-12-22, as long as they are light. The number is Claude's choice.
-LARGEST = 512
 WIDTH = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
 
 
@@ -77,7 +68,7 @@ def listed(values):
     return list(ids), numbers
 
 
-def meshes_of(path, textured=False):
+def meshes_of(path):
     """Each mesh of a .glb, with its points moved so its middle is at 0, and where that middle is."""
     gltf, accessor = read(path)
     found = []
@@ -87,7 +78,7 @@ def meshes_of(path, textured=False):
         move = node.get("translation", [0, 0, 0])
         points, normals, faces = [], [], []
         material = None
-        joints, weights, uvs, colors = [], [], [], []
+        joints, weights, colors = [], [], []
         for primitive in gltf["meshes"][node["mesh"]]["primitives"]:
             start = len(points)
             points += [[p[i] + move[i] for i in range(3)] for p in accessor(primitive["attributes"]["POSITION"])]
@@ -95,8 +86,6 @@ def meshes_of(path, textured=False):
             if "JOINTS_0" in primitive["attributes"]:
                 joints += accessor(primitive["attributes"]["JOINTS_0"])
                 weights += accessor(primitive["attributes"]["WEIGHTS_0"])
-            if "TEXCOORD_0" in primitive["attributes"]:
-                uvs += accessor(primitive["attributes"]["TEXCOORD_0"])
             if "COLOR_0" in primitive["attributes"]:
                 colors += [srgb_hex(c) for c in accessor(primitive["attributes"]["COLOR_0"])]
             faces += [start + i[0] for i in accessor(primitive["indices"])]
@@ -134,9 +123,6 @@ def meshes_of(path, textured=False):
         if len(colors) == len(points):
             # A color for each corner, as numbers in a list of the different ones.
             found[-1]["k"], found[-1]["kf"] = listed([colors[i] for i in faces])
-        if textured and len(uvs) == len(points):
-            different, found[-1]["tf"] = listed([tuple(round(x, 4) for x in uvs[i]) for i in faces])
-            found[-1]["t"] = [x for uv in different for x in uv]
         if joints:
             found[-1]["bones"], found[-1]["w"] = bones_of(gltf, accessor, node["skin"], middle, faces, corners, joints, weights)
         if "." in channel and channel.split(".")[1] not in LEG:
@@ -180,7 +166,7 @@ def model(name, meshes, assets):
         if known:
             mesh["asset"] = known
             del mesh["v"], mesh["n"], mesh["f"]
-            for key in ("w", "k", "kf", "t", "tf"):
+            for key in ("w", "k", "kf"):
                 mesh.pop(key, None)
     return {"name": name, "meshes": meshes}
 
@@ -195,38 +181,6 @@ def constants(file, names=("SIZE", "OPEN")):
         if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name) and node.targets[0].id in names:
             found[node.targets[0].id] = ast.literal_eval(node.value)
     return [found.get(name) for name in names]
-
-
-def dress(part, textures, shine, effects, folder, jobs, assets):
-    """Adds the pictures of a showpiece to its meshes, and writes those that aren't uploaded yet, with the ones of its effects."""
-    from PIL import Image
-
-    wanted = list(effects)
-    for mesh in part["meshes"]:
-        pictures = textures.get(mesh["c"])
-        if not pictures:
-            continue
-        mesh["look"] = {kind: picture for kind, picture in zip(("color", "normal", "glow"), pictures) if picture}
-        if mesh["c"] in shine:
-            color, strength = shine[mesh["c"]]
-            mesh["look"]["tint"], mesh["look"]["strength"] = color, strength
-        wanted += filter(None, pictures)
-    part["images"] = {}
-    for picture in dict.fromkeys(wanted):
-        if f"Image.{picture}" in assets:
-            part["images"][picture] = {"asset": assets[f"Image.{picture}"]}
-            continue
-        image = Image.open(os.path.join(folder, f"{picture}.png")).convert("RGBA")
-        if max(image.size) > LARGEST:
-            raise SystemExit(f"{picture}: a picture of a showpiece is at most {LARGEST} pixels wide and high")
-        tiles = 0
-        for y in range(0, image.height, TILE):
-            for x in range(0, image.width, TILE):
-                tile = image.crop((x, y, min(x + TILE, image.width), min(y + TILE, image.height)))
-                data = base64.b64encode(tile.tobytes()).decode()
-                tiles += 1
-                write(jobs, f"{picture}_{tiles}", {"x": x, "y": y, "wide": tile.width, "high": tile.height, "data": data})
-        part["images"][picture] = {"wide": image.width, "high": image.height, "tiles": tiles}
 
 
 def write(folder, name, job):
@@ -244,10 +198,8 @@ def main():
     for file in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
         if file.endswith(".glb"):
             name = file[:-4]
-            muzzle, textures, shine, effects = constants(name, ("MUZZLE", "TEXTURES", "SHINE", "EFFECTS"))
-            part = model(name, meshes_of(os.path.join(folder, file), bool(textures)), assets)
-            if textures:
-                dress(part, textures, shine or {}, effects or [], os.path.join(out, "textures"), jobs, assets)
+            part = model(name, meshes_of(os.path.join(folder, file)), assets)
+            [muzzle] = constants(name, ("MUZZLE",))
             if muzzle:
                 part["muzzle"] = to_gltf(muzzle)
             write(jobs, name, {"part": part})

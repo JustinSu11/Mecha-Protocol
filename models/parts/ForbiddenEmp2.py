@@ -12,26 +12,16 @@ import numpy as np
 from mathutils import Matrix
 
 from kit.block import BOTTOM, TOP, on
-from kit.bones import join, object_from, rig
-from kit.dragon import LEGS, SPINE, Dragon, cut, surface
-from kit.dragon_skin import BLACK, METAL, PAINT
+from kit.bones import color, join, object_from, rig
+from kit.dragon import LEGS, SPINE, Dragon, cut, surface, worn
+from kit.dragon_skin import BLACK, METAL, PAINT, linear, on_paint
 from kit.kit import Part, box
 from kit.panel import pad
 
 GRADE = "Forbidden"
 COLORS = (*PAINT.values(), "#eac49a")
 MATERIALS = {"Hardware": "Slate"}
-GLOW = "#8a5cff"
-# The pictures that kit/dragon_skin.py draws, by channel: color, bumps and glow, where it has them.
-TEXTURES = {
-    "Primary": ["DragonSkin_color", None, "DragonSkin_glow"],
-    "Secondary": ["DragonShades_color"],
-    "Accent": ["DragonShades_color"],
-    "Hardware": ["Boulder_color", "Boulder_normal"],
-}
-EFFECTS = ["CoreDisk", "CoreLens"]  # from kit/dragon_core.py, for the black hole that the game draws
-# The light of the cracks: its color and strength while nothing moves, as in src/shared/LightningDragon.luau and its player.
-SHINE = {"Primary": ["#589cff", 3.2]}
+GLOW = "#589cff"
 SIZE = (14, 14, 14)
 CORE = np.array([0, -2.2, 0])  # the middle of the black ball
 
@@ -56,14 +46,99 @@ def noise(q, size, seed):
     return d / 2.4
 
 
-def wrapped(points, faces):
-    """Puts the picture of the rock on from six sides: every triangle takes the side it looks at most."""
-    a, b, c = (points[faces[:, i]] for i in range(3))
-    side = np.abs(np.cross(b - a, c - a)).argmax(1)
-    keys, back = np.unique(np.stack([faces.ravel(), np.repeat(side, 3)], 1), axis=0, return_inverse=True)
-    p, k = points[keys[:, 0]], keys[:, 1]
-    uv = np.stack([np.where(k == 0, p[:, 2], p[:, 0]), np.where(k == 1, p[:, 2], p[:, 1])], 1) * 0.55 + k[:, None] * 0.31
-    return p, back.reshape(-1, 3), uv
+def crawl(p, f, first, pick, branches, steps, wide, lift):
+    """Thin strips that wander over a stone from where the way `first` leaves its middle. Returns their points and triangles."""
+    middle = p.mean(0)
+    size = np.linalg.norm(p - middle, axis=1).mean()
+    a, b, c = (p[f[:, k]] for k in range(3))
+    e, g = b - a, c - a
+
+    def surface_at(way):
+        """Where a line from the middle of the stone leaves it, and which way is out there."""
+        h = np.cross(way, g)
+        det = (e * h).sum(1)
+        det = np.where(np.abs(det) < 1e-9, 1e-9, det)
+        t = middle - a
+        u, q = (t * h).sum(1) / det, np.cross(t, e)
+        v, far = (way * q).sum(1) / det, (g * q).sum(1) / det
+        hit = np.where((u >= 0) & (v >= 0) & (u + v <= 1) & (far > 0), far, -1)
+        k = hit.argmax()
+        out = np.cross(e[k], g[k])
+        return middle + way * hit[k], out / np.linalg.norm(out)
+
+    points, faces = [], []
+    first = first / np.linalg.norm(first)
+    right = np.cross(first, [0.3, 1, 0.2])
+    right /= np.linalg.norm(right)
+    up, turn = np.cross(right, first), pick.uniform(0, math.tau)
+    for branch in range(branches):
+        way, angle, long = first, turn + branch * math.tau / branches + pick.uniform(-0.4, 0.4), int(pick.integers(*steps))
+        for k in range(long + 1):
+            at, out = surface_at(way)
+            angle += pick.uniform(-0.7, 0.7)
+            go = right * math.cos(angle) + up * math.sin(angle)
+            side = np.cross(out, go)
+            side *= wide * size * (1 - k / long) ** 0.8 / max(np.linalg.norm(side), 1e-6)
+            points += [at + out * lift - side, at + out * lift + side]
+            n = len(points)
+            if k:
+                faces += [(n - 4, n - 2, n - 3), (n - 3, n - 2, n - 1)]
+            way = way + go * 0.17
+            way /= np.linalg.norm(way)
+    return np.array(points), np.array(faces)
+
+
+def worn_edges(p, f, pick):
+    """Light chipped strips along the sharp edges of a stone."""
+    way = np.cross(p[f[:, 1]] - p[f[:, 0]], p[f[:, 2]] - p[f[:, 0]])
+    way /= np.maximum(np.linalg.norm(way, axis=1, keepdims=True), 1e-9)
+    sides = {}
+    for k, (a, b, c) in enumerate(f):
+        for i, j in ((a, b), (b, c), (c, a)):
+            sides.setdefault((min(i, j), max(i, j)), []).append(k)
+    points, faces = [], []
+    middle = p.mean(0)
+    for (i, j), found in sides.items():
+        a, b = p[i], p[j]
+        long = np.linalg.norm(b - a)
+        # Only edges that stick out, and not all of them.
+        if len(found) != 2 or long < 0.2 or way[found[0]] @ way[found[1]] > 0.86 or pick.uniform() < 0.25:
+            continue
+        if (p[f[found[1]]].mean(0) - a) @ way[found[0]] > 0:
+            continue
+        out = way[found[0]] + way[found[1]]
+        out /= np.linalg.norm(out)
+        side = np.cross(out, (b - a) / long) * pick.uniform(0.012, 0.03)
+        center = a + (b - a) * pick.uniform(0.3, 0.7)
+        n = len(points)
+        points += [q + out * 0.008 for q in (a, center - side, b, center + side)]
+        faces += [(n, n + 1, n + 2), (n, n + 2, n + 3)] if np.cross(center - side - a, b - a) @ (a - middle) > 0 else [(n, n + 2, n + 1), (n, n + 3, n + 2)]
+    return np.array(points).reshape(-1, 3), np.array(faces, int).reshape(-1, 3)
+
+
+def broken(shape, rock, ways, points, faces):
+    """Gives the stone its colors. Every side it broke along has its own shade, with light worn edges and dark cracks."""
+    pick = np.random.default_rng(40 + shape)
+    open_, sharp = worn(lambda q: rock(q / 3) * 3, points * 3, faces)
+    corner = faces.ravel()
+    p = points[corner]
+    way = np.cross(points[faces[:, 1]] - points[faces[:, 0]], points[faces[:, 2]] - points[faces[:, 0]])
+    way /= np.maximum(np.linalg.norm(way, axis=1, keepdims=True), 1e-9)
+    side = (way @ ways.T).argmax(1)
+    tone = 0.47 + 0.1 * way @ [0.4, 0.8, 0.45] + pick.normal(0, 0.09, len(ways))[side] + pick.normal(0, 0.015, len(faces))
+    light = np.repeat(tone, 3) + 0.1 * noise(p, 3.5, shape + 70) + 0.75 * np.clip(sharp[corner] - 0.2, 0, 0.6)
+    light *= 0.35 + 0.65 * open_[corner] ** 1.5
+    found = [(p, np.arange(len(p)).reshape(-1, 3), np.clip(light, 0.05, 1))]
+    if len(faces) > 100:
+        edges, strips = worn_edges(points, faces, pick)
+        found.append((edges, strips, np.full(len(edges), 0.78)))
+        for _ in range(3):
+            lines, strips = crawl(points, faces, pick.normal(size=3), pick, 2, (4, 8), 0.028, 0.006)
+            found.append((lines, strips, np.full(len(lines), 0.1)))
+    start = np.cumsum([0] + [len(x[0]) for x in found])
+    light = np.concatenate([x[2] for x in found])
+    colors = light[:, None] ** 2.2 * linear("#f0e6e0")
+    return np.concatenate([x[0] for x in found]), np.concatenate([x[1] + n for x, n in zip(found, start)]), colors
 
 
 def boulders():
@@ -71,18 +146,18 @@ def boulders():
     pick, out = np.random.default_rng(21), []
     wide = [(1, 0.8, 0.9), (1.1, 0.6, 0.8), (0.8, 1.05, 0.8), (1.15, 0.72, 0.7), (0.9, 0.9, 1.0), (1.2, 0.5, 0.95), (1, 0.7, 0.85)]
     for shape, stretch in enumerate(wide):
-        ways = pick.normal(size=(15, 3))
+        ways = pick.normal(size=(24, 3))
         ways /= np.linalg.norm(ways, axis=1, keepdims=True)
-        far = pick.uniform(0.6, 0.9, 15)
+        far = pick.uniform(0.62, 0.95, 24)
         cracks = pick.normal(size=(2, 3))
         cracks /= np.linalg.norm(cracks, axis=1, keepdims=True)
         offs = pick.uniform(-0.2, 0.3, 2)
 
         def rock(q, ways=ways, far=far, cracks=cracks, offs=offs, stretch=stretch, shape=shape):
             p = q / np.array(stretch)
-            d = np.log(np.exp((p @ ways.T - far) * 26).sum(-1)) / 26
+            d = np.log(np.exp((p @ ways.T - far) * 40).sum(-1)) / 40
             d = cut(d, np.linalg.norm(p, axis=-1) - 1.2, 0.1)  # the planes alone can leave a side open
-            d = d + 0.035 * noise(p, 3.2, shape) + 0.014 * noise(p, 9, shape + 50)
+            d = d + 0.012 * noise(p, 3.2, shape) + 0.01 * noise(p, 9, shape + 50)
             step = p @ ways[0] * 5
             d = d + 0.022 * (np.abs(step - np.floor(step) - 0.5) < 0.12)
             # The small stone is too small for cracks.
@@ -90,7 +165,7 @@ def boulders():
                 d = d + 0.07 * np.exp(-(((p @ a - b + 0.06 * noise(p, 5, shape + 9)) / 0.035) ** 2))
             return d
 
-        out.append(wrapped(*surface(rock, (-1.9,) * 3, (1.9,) * 3, *((0.05, 360) if shape < 6 else (0.25, 36)))))
+        out.append(broken(shape, rock, ways, *surface(rock, (-1.9,) * 3, (1.9,) * 3, *((0.05, 420) if shape < 6 else (0.25, 36)))))
     return out
 
 
@@ -106,10 +181,10 @@ class Showpiece(Part):
         for o in made:
             channel = o.name.split(".")[0]
             o.data.name = {"Hardware": "Primary", "Secondary": "Primary", "Accent": "Detail"}.get(channel, channel)
-            for corner, place in zip(o.data.loops, o.data.uv_layers[0].data):
-                at = o.data.vertices[corner.vertex_index].co
-                x, y = BLACK if at.xy.length < 1.25 and abs(at.z - CORE[1]) < 1.25 else METAL
-                place.uv = x, 1 - y
+            at = np.array([v.co for v in o.data.vertices])
+            ball = (np.hypot(at[:, 0], at[:, 1]) < 1.25) & (np.abs(at[:, 2] - CORE[1]) < 1.25)
+            plain = np.where(ball[:, None], linear(BLACK), linear(METAL))
+            color(o.data, on_paint("Primary", plain) if o.data.name.startswith("Primary") else np.ones_like(at))
         made += self.dragon() + self.stones() + self.veins()
         made = join(made)
         at = {name: tuple(to_blender(np.array([place]))[0]) for name, place in POSE["at"].items()}
@@ -124,7 +199,7 @@ class Showpiece(Part):
         few = POSE["spine"]
         names = [f"Spine{i + 1}" for i in range(len(few))] + ["Jaw", *LIMBS]
         made = []
-        for channel, (points, faces, bones, weights, uv) in shape.channels().items():
+        for channel, (points, faces, bones, weights, colors) in shape.channels().items():
             out = np.zeros_like(points)
             for k in range(4):
                 b = bones[:, k]
@@ -139,21 +214,21 @@ class Showpiece(Part):
                 own[:, 2 * k] = np.where(on_spine, low, b - SPINE + len(few))
                 much[:, 2 * k] = weights[:, k] * np.where(on_spine, 1 - step + low, 1)
                 own[:, 2 * k + 1], much[:, 2 * k + 1] = low + 1, weights[:, k] * np.where(on_spine, step - low, 0)
-            made.append(object_from(channel, to_blender(out), faces, own, much, names, uv))
+            made.append(object_from(channel, to_blender(out), faces, own, much, names, on_paint(channel, colors) if channel in PAINT else None))
         return made
 
     def stones(self):
         shapes, pick, made = boulders(), np.random.default_rng(5), []
-        points, faces, bones, places, count = [], [], [], [], 0
+        points, faces, bones, shades, count = [], [], [], [], 0
         for i, stone in enumerate(POSE["rocks"]):
-            p, f, uv = shapes[stone["shape"]]
+            p, f, shade = shapes[stone["shape"]]
             points.append(place(stone["at"], p))
-            places.append(uv)
+            shades.append(shade)
             faces.append(f + count)
             bones += [i] * len(p)
             count += len(p)
         # Gravel. A third of it circles the core, and the rest hangs around the boulders.
-        p, f, uv = shapes[6]
+        p, f, shade = shapes[6]
         for i in range(46):
             size, circles = 0.07 + 0.17 * pick.uniform() ** 2, i % 3 == 0
             if circles:
@@ -166,64 +241,30 @@ class Showpiece(Part):
                 at = np.clip(middle + way / np.linalg.norm(way) * pick.uniform(1.6, 2.6), -6.6, 6.6)
                 at[1] = max(at[1], -3.8)
             points.append(p * size + at)
-            places.append(uv * 0.3)
+            shades.append(shade)
             faces.append(f + count)
             bones += [bone] * len(p)
             count += len(p)
         bones = np.array(bones)[:, None]
         names = [f"Rock{i + 1}" for i in range(17)] + ["Orbit"]
-        made.append(object_from("Hardware", to_blender(np.concatenate(points)), np.concatenate(faces), bones, np.ones_like(bones, float), names, np.concatenate(places)))
+        made.append(object_from("Hardware", to_blender(np.concatenate(points)), np.concatenate(faces), bones, np.ones_like(bones, float), names, on_paint("Hardware", np.concatenate(shades))))
         return made
 
-
     def veins(self):
-        """Glowing cracks on the side of each boulder that the core pulls at. They are thin strips, so they need no picture."""
+        """Glowing cracks on the side of each boulder that the core pulls at. They are thin strips."""
         shapes, pick = boulders(), np.random.default_rng(8)
-        points, faces, bones = [], [], []
+        points, faces, bones, count = [], [], [], 0
         for i, stone in enumerate(POSE["rocks"]):
             p, f, _ = shapes[stone["shape"]]
             p = place(stone["at"], p)
-            middle = p.mean(0)
-            size = np.linalg.norm(p - middle, axis=1).mean()
-            a, b, c = (p[f[:, k]] for k in range(3))
-
-            def on_rock(way, a=a, b=b, c=c, middle=middle):
-                """Where a line from the middle of the boulder leaves it, and which way is out there."""
-                e, g, h = b - a, c - a, np.cross(way, c - a)
-                det = (e * h).sum(1)
-                det = np.where(np.abs(det) < 1e-9, 1e-9, det)
-                t = middle - a
-                u, q = (t * h).sum(1) / det, np.cross(t, e)
-                v, far = (way * q).sum(1) / det, (g * q).sum(1) / det
-                hit = np.where((u >= 0) & (v >= 0) & (u + v <= 1) & (far > 0), far, -1)
-                k = hit.argmax()
-                out = np.cross(e[k], g[k])
-                return middle + way * hit[k], out / np.linalg.norm(out)
-
-            first = CORE - middle
-            first /= np.linalg.norm(first)
-            turn = pick.uniform(0, math.tau)
-            for branch in range(4):
-                way, last, angle = first, None, turn + branch * math.tau / 4 + pick.uniform(-0.4, 0.4)
-                right = np.cross(first, [0.3, 1, 0.2])
-                right /= np.linalg.norm(right)
-                up, steps = np.cross(right, first), int(pick.integers(5, 9))
-                for k in range(steps + 1):
-                    at, out = on_rock(way)
-                    angle += pick.uniform(-0.7, 0.7)
-                    go = right * math.cos(angle) + up * math.sin(angle)
-                    side = np.cross(out, go)
-                    side *= 0.075 * size * (1 - k / steps) ** 0.8 / max(np.linalg.norm(side), 1e-6)
-                    points += [at + out * 0.03 - side, at + out * 0.03 + side]
-                    bones += [i, i]
-                    n = len(points)
-                    if k:
-                        faces += [(n - 4, n - 2, n - 3), (n - 3, n - 2, n - 1)]
-                    way = way + go * 0.17
-                    way /= np.linalg.norm(way)
+            lines, strips = crawl(p, f, CORE - p.mean(0), pick, 4, (5, 9), 0.05, 0.03)
+            points.append(lines)
+            faces.append(strips + count)
+            bones += [i] * len(lines)
+            count += len(lines)
         bones = np.array(bones)[:, None]
         names = [f"Rock{i + 1}" for i in range(17)]
-        return [object_from("Glow", to_blender(np.array(points)), np.array(faces), bones, np.ones_like(bones, float), names)]
+        return [object_from("Glow", to_blender(np.concatenate(points)), np.concatenate(faces), bones, np.ones_like(bones, float), names)]
 
 
 def build():
@@ -232,7 +273,7 @@ def build():
     pad(p, on(BOTTOM, 7.0), 3.6, 1.4)
     p.turned("Secondary", (0, 0, -6.0), (0, 0, -4.7), [(0, 4.6), (0.15, 5.4), (0.55, 5.4), (0.75, 4.8), (1, 4.6)], 28)
     p.turned("Primary", (0, 0, -4.9), (0, 0, -4.5), [(0, 4.5), (0.6, 4.5), (1, 4.2), (1, 1.6), (0, 1.2)], 28)
-    p.turned("Glow", (0, 0, -4.85), (0, 0, -4.6), [(0, 1.5), (1, 1.45)], 24)
+    p.turned("Secondary", (0, 0, -4.85), (0, 0, -4.6), [(0, 1.5), (1, 1.3)], 24)
     for i in range(8):
         lug = on(TOP, -5.9) @ Matrix.Rotation(math.tau * (i + 0.5) / 8, 4, "Z")
         p.slab("Secondary", lug, box(4.5, -0.6, 5.9, 0.6, 0.2), 0.95, 0.15, both=True)
