@@ -22,6 +22,7 @@ local BEST_FILL = { Color3.fromHex("#7a4dff"), Color3.fromHex("#3f1fa8") }
 local CARD_FILL = { Color3.fromHex("#46586c"), Color3.fromHex("#364759") }
 local EARNED_FILL = { Color3.fromHex("#364759"), Color3.fromHex("#263444") }
 local TOP_HEIGHT, LABEL_HEIGHT, RULE_HEIGHT, FOOT_HEIGHT = 56, 26, 22, 30
+local LEAST_TEXT = 10
 -- The widest a reward card gets, its height for its width, and how much bigger the best one is.
 local CARD_MOST, CARD_TALL, BEST_SCALE = 104, 1.92, 1.17
 
@@ -48,6 +49,15 @@ local function pill(parent: Instance, text: string, background: Color3, textColo
 	ShopUi.pad(label, 9, 0)
 	ShopUi.corner(label, 2)
 	return label
+end
+
+-- Keeps a label on its line where it is narrow, with smaller text.
+local function shrink(label: TextLabel)
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = label.TextSize
+	limit.MinTextSize = LEAST_TEXT
+	limit.Parent = label
+	label.TextScaled = true
 end
 
 -- The white disc with a green tick on something earned or done.
@@ -253,6 +263,7 @@ function ContractScreen.start()
 	)
 	rule.TextXAlignment = Enum.TextXAlignment.Center
 	rule.TextColor3 = colors.dim
+	shrink(rule)
 	local nextLine = ShopUi.label(rewardsPage, "", 16)
 	nextLine.AnchorPoint = Vector2.new(0, 1)
 	nextLine.Position = UDim2.fromScale(0, 1)
@@ -292,6 +303,7 @@ function ContractScreen.start()
 		count.Position = UDim2.fromOffset(0, 112)
 		count.Size = UDim2.new(1, 0, 0, 20)
 		count.RichText = true
+		shrink(count)
 		local gives = ShopUi.label(card, "Gives  <b>Rustbox</b>", 16)
 		gives.AnchorPoint = Vector2.new(0, 1)
 		gives.Position = UDim2.fromScale(0, 1)
@@ -310,6 +322,7 @@ function ContractScreen.start()
 	contractRule.Size = UDim2.new(1, 0, 0, RULE_HEIGHT)
 	contractRule.TextXAlignment = Enum.TextXAlignment.Center
 	contractRule.TextColor3 = colors.dim
+	shrink(contractRule)
 
 	local openTab = TABS[1]
 	local seenDay = -1

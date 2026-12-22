@@ -2,14 +2,14 @@
 -- the film Justin approved on 2026-12-22 (docs/references/lightning-dragon): it moves all the time, a charge runs from the
 -- tail to the head, and static goes off everywhere right after.
 local fs = require("@lune/fs")
-local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local serde = require("@lune/serde")
 local Motion = require("../src/shared/LightningDragon")
 local Paint = require("../src/shared/Paint")
 local Parts = require("../src/shared/Parts")
+local ShowpieceStage = require("../.lune/showpieceStage")
 
-local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
+local CFrame = roblox.CFrame
 local part = assert(Parts.list[Motion.ID], "The dragon is on a part that doesn't exist")
 assert(
 	Parts.jobs[Motion.ID] == "Emp" and part.grade == 12,
@@ -63,213 +63,18 @@ for i, gap in Motion.gaps do
 	assert(gap.rock ~= gap.other and far < 4.5, `Gap {i}: static only jumps between close boulders`)
 end
 
--- Stand-ins from here on.
-local function thing(class: string): any
-	local self = { ClassName = class, children = {}, attributes = {}, Enabled = true }
-	local parent = nil
-	local methods = {}
-	function methods.IsA(_, name)
-		return name == class or (name == "BasePart" and class == "Part")
-	end
-	function methods.GetChildren()
-		return table.clone(self.children)
-	end
-	function methods.GetDescendants()
-		local all = {}
-		for _, child in self.children do
-			table.insert(all, child)
-			for _, deeper in child:GetDescendants() do
-				table.insert(all, deeper)
-			end
-		end
-		return all
-	end
-	function methods.FindFirstChild(_, name)
-		for _, child in self.children do
-			if child.Name == name then
-				return child
-			end
-		end
-		return nil
-	end
-	function methods.FindFirstChildWhichIsA(_, name)
-		for _, child in methods.GetDescendants() do
-			if child:IsA(name) then
-				return child
-			end
-		end
-		return nil
-	end
-	function methods.GetAttribute(_, name)
-		return self.attributes[name]
-	end
-	function methods.Destroy(object)
-		object.Parent = nil
-	end
-	return setmetatable({}, {
-		__index = function(_, key)
-			if key == "Parent" then
-				return parent
-			end
-			return methods[key] or self[key]
-		end,
-		__newindex = function(object, key, value)
-			if key ~= "Parent" then
-				self[key] = value
-				return
-			end
-			if parent then
-				table.remove(parent.children, table.find(parent.children, object))
-			end
-			parent = value
-			if value then
-				table.insert(value.children, object)
-			end
-		end,
-	})
-end
+-- The real client code, with stand-ins for the game around it.
+local stage = ShowpieceStage.new()
+local mechs, calm, run = stage.mechs, stage.calm, stage.run
+stage.load("LightningDragon").start()
 
-local names = table.clone(pose.at)
+local bones, names = { "Orbit" }, table.clone(pose.at)
 names.Orbit = Motion.CORE
-local function dragonAt(mechs, x: number)
-	local mech, block, skin = thing("Model"), thing("Part"), thing("Model")
-	block.Name, block.Position, block.CFrame = Motion.ID, Vector3.new(x, 0, 0), CFrame.new(x, 0, 0)
-	skin.Name, skin.PrimaryPart = "Skin", thing("Part")
-	skin.PrimaryPart.Name, skin.PrimaryPart.CFrame, skin.PrimaryPart.Parent = "Root", block.CFrame, skin
-	block.LocalTransparencyModifier = 0
-	skin.Parent, block.Parent, mech.Parent = block, mech, mechs
-	return { mech = mech, block = block, skin = skin }
+for name in pose.at do
+	table.insert(bones, name)
 end
--- The full model with bones, which tests/showpieces.luau tests. It only exists while a dragon moves.
-local isInPlace = true
-local FullSkin = {
-	has = function()
-		return isInPlace
-	end,
-	put = function(block)
-		local full = thing("Model")
-		for name in names do
-			local bone = thing("Bone")
-			bone.Name, bone.Transform, bone.Parent = name, CFrame.new(), full
-		end
-		local glow, cracks = thing("Folder"), thing("Part")
-		glow.Name, cracks.Name = "Glow", "Cracks"
-		cracks.Parent, glow.Parent = glow, full
-		full.Name, full.Parent = "FullSkin", block
-		return { skin = full, under = {} }
-	end,
-	take = function(cover)
-		cover.skin:Destroy()
-	end,
-}
-
-local clock, frame, input = 0, nil :: any, "KeyboardAndMouse"
-local mechs = thing("Folder")
-local calm = { ReducedMotionEnabled = false }
-local modules = {
-	Detail = require("../src/shared/Detail"),
-	EffectColor = require("../src/shared/EffectColor"),
-	FullSkin = FullSkin,
-	LightningDragon = Motion,
-	Upright = { ATTRIBUTE = "Scene" },
-	WorkingParts = {
-		of = function(mech)
-			return mech:GetChildren()
-		end,
-	},
-}
-local folder = {}
-function folder.WaitForChild(_, name: string)
-	return if modules[name] then { module = name } else folder
-end
-local services = {
-	GuiService = calm,
-	ReplicatedStorage = folder,
-	RunService = {
-		PreRender = {
-			Connect = function(_, run)
-				frame = run
-			end,
-		},
-	},
-	UserInputService = setmetatable({}, {
-		__index = function()
-			return input
-		end,
-	}),
-}
-local kinds = setmetatable({}, {
-	__index = function(_, kind)
-		return setmetatable({}, {
-			__index = function(_, name)
-				return if kind == "PreferredInput" then name else `{kind}.{name}`
-			end,
-		})
-	end,
-})
-local function values(...)
-	return { ... }
-end
-local module = luau.load(luau.compile(fs.readFile("src/client/LightningDragon.luau")), {
-	debugName = "LightningDragon",
-	environment = {
-		game = {
-			GetService = function(_, name)
-				return services[name]
-			end,
-		},
-		script = { Parent = folder },
-		require = function(what)
-			return modules[what.module]
-		end,
-		workspace = {
-			CurrentCamera = { CFrame = CFrame.new(0, 0, 0) },
-			WaitForChild = function()
-				return mechs
-			end,
-		},
-		os = {
-			clock = function()
-				return clock
-			end,
-		},
-		Random = {
-			new = function()
-				return {
-					NextNumber = function(_, a, b)
-						return a + (b - a) * math.random()
-					end,
-					NextInteger = function(_, a, b)
-						return math.random(a, b)
-					end,
-					NextUnitVector = function()
-						return Vector3.new(math.random() - 0.5, math.random() - 0.5, 0.1).Unit
-					end,
-				}
-			end,
-		},
-		Instance = { new = thing },
-		Enum = kinds,
-		CFrame = setmetatable({ identity = CFrame.new() }, { __index = CFrame }),
-		Vector3 = setmetatable({ yAxis = Vector3.new(0, 1, 0), one = Vector3.new(1, 1, 1) }, { __index = Vector3 }),
-		Vector2 = setmetatable({ zero = roblox.Vector2.new(0, 0) }, { __index = roblox.Vector2 }),
-		Color3 = roblox.Color3,
-		ColorSequence = { new = values },
-		NumberSequence = { new = values },
-		NumberSequenceKeypoint = { new = values },
-		NumberRange = { new = values },
-	},
-})()
-module.start()
-
-local function run(seconds: number, each: (() -> ())?)
-	for _ = 1, seconds * 60 do
-		clock += 1 / 60
-		frame(1 / 60)
-		if each then
-			each()
-		end
-	end
+local function dragonAt(x: number)
+	return stage.add(Motion.ID, x, bones)
 end
 local function bone(dragon, name: string)
 	return dragon.block:FindFirstChild("FullSkin"):FindFirstChild(name)
@@ -285,7 +90,7 @@ local function sparksOf(dragon): number
 	return on
 end
 
-local near = dragonAt(mechs, 60)
+local near = dragonAt(60)
 run(0.5)
 assert(effect(near), "A dragon that is close shows its effect")
 local farthest: { [string]: number } = {}
@@ -300,14 +105,14 @@ run(Motion.SECONDS, function()
 	end
 	local cracks = bone(near, "Glow"):GetChildren()[1].Color
 	local light = cracks.R + cracks.G + cracks.B
-	if Motion.burst(clock % Motion.SECONDS) > 0 then
+	if Motion.burst(stage.clock % Motion.SECONDS) > 0 then
 		brightest = math.max(brightest, light)
 	else
 		calmest = math.max(calmest, light)
 	end
 	local on = sparksOf(near)
 	mostSparks = math.max(mostSparks, on)
-	local now = clock % Motion.SECONDS
+	local now = stage.clock % Motion.SECONDS
 	if Motion.burst(now) == 0 and not Motion.charge(now) then
 		calmSparks += on
 		rest += 1
@@ -437,10 +242,10 @@ assert(footWas and (footGlow().Position - footWas.Position).Magnitude < 1e-3, "T
 near.block.attributes.Scene = nil
 
 -- Without its full model in the place, nothing moves over the light one.
-isInPlace = false
+stage.isInPlace = false
 run(0.5)
 assert(isStill(near), "An effect without its dragon")
-isInPlace = true
+stage.isInPlace = true
 run(0.5)
 
 -- The color that the owner picks for the effects changes all of it, and taking it off brings the usual colors back.
@@ -463,7 +268,7 @@ run(0.5)
 
 -- A crowd of 32 costs no more than a few.
 for i = 1, 31 do
-	dragonAt(mechs, 60 + i * 5)
+	dragonAt(60 + i * 5)
 end
 local function moving(): number
 	local count = 0
@@ -512,7 +317,7 @@ run(1 / 60)
 assert(not one.block:FindFirstChild("RestingDragon"), "A cloaked mech still shows its black hole")
 one.block.Parent.attributes.Cloaked = nil
 run(0.5)
-input = "Touch"
+stage.input = "Touch"
 run(0.5)
 assert(moving() == 1, "On a phone only the closest one moves")
 near.block.Parent = nil

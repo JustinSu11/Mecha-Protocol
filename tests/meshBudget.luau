@@ -70,6 +70,7 @@ assert(not passes("parts/JunkFrame.glb", glb(1, 1, { skins = { { joints = { 0 } 
 local boned = { skins = { { joints = { 0 } } } }
 -- Mechs carry a light model without any, so only the full one has them.
 assert(passes("parts/ForbiddenEmp2Full.glb", glb(1, 6, boned)), "the lightning dragon has bones")
+assert(passes("parts/ForbiddenBlink2Full.glb", glb(1, 6, boned)), "the ice wolf has bones")
 assert(not passes("parts/ForbiddenEmp2Full.glb", glb(1, 7, boned)), "a showpiece has at most 6 meshes")
 assert(not passes("parts/ForbiddenEmp2.glb", glb(1, 1, boned)), "the light dragon has no bones")
 assert(passes("parts/ForbiddenEmp2.glb", glb(1, 6)), "the light dragon fits")

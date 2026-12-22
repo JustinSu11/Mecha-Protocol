@@ -1,33 +1,27 @@
 --!strict
 -- Brings the lightning dragon on the second Forbidden EMP to life: it breathes, looks around and sways its tail, the boulders
 -- hover, static jumps between close ones, and a charge runs up its body and goes off. `Shared.LightningDragon` has the
--- movement and all colors. Only the closest ones move, with their full model. Everywhere else, and for players who asked for
--- less motion, the light model rests in the same pose, with a still disk around its black hole.
-local GuiService = game:GetService("GuiService")
+-- movement and all colors. Only the closest ones move, with their full model, and `Showpieces` picks them. Everywhere else, and
+-- for players who asked for less motion, the light model rests in the same pose, with a still disk around its black hole.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Detail = require(Shared:WaitForChild("Detail"))
 local EffectColor = require(Shared:WaitForChild("EffectColor"))
 local FullSkin = require(script.Parent:WaitForChild("FullSkin"))
 local Motion = require(Shared:WaitForChild("LightningDragon"))
+local Showpieces = require(script.Parent:WaitForChild("Showpieces"))
 local Upright = require(Shared:WaitForChild("Upright"))
 local WorkingParts = require(script.Parent:WaitForChild("WorkingParts"))
 
 local LightningDragon = {}
 
 local UP = Vector3.new(0, 1, 0)
-local CHECK_EVERY = 0.25
--- The most that move at once, on a computer and on a phone or further away.
-local MOST, MOST_LIGHT = 3, 1
 -- The rings of the disk of one that rests, out of `Shared.LightningDragon`, and how much brighter it all is to make up for the
 -- lamps and the other rings.
 local REST, REST_BRIGHT = { 1, 2, 3, 5 }, 2
 -- A glow on the foot stands in for the lamp. This is how wide it is.
 local REST_LAMP = 13
--- Seconds between two frames of one that is light.
-local LIGHT_EVERY = 1 / 20
 -- Sparks at once: always, in the burst after a charge, and when it is light.
 local CALM, BURST, FEW = 3, 7, 2
 -- Pieces of one spark, how far each corner strays as a share of its length, and seconds until it jumps to a new shape.
@@ -562,53 +556,7 @@ local function crackle(dragon: Shown, now: number, clock: number)
 end
 
 local function refresh(mechs: Instance)
-	type Near = { block: BasePart, mech: Model, skin: Model, distance: number, isLight: boolean }
-	local near: { Near } = {}
-	local camera, hasFull = workspace.CurrentCamera, FullSkin.has(Motion.ID)
-	local isPhone = UserInputService.PreferredInput == Enum.PreferredInput.Touch
-	for _, mech in if camera then mechs:GetChildren() else {} do
-		if not mech:IsA("Model") then
-			continue
-		end
-		for _, block in WorkingParts.of(mech) do
-			-- Until its own models are in the place, the part borrows the one of the first design.
-			local skin = if hasFull
-					and block.Name == Motion.ID
-					and not isHidden(block, mech)
-				then block:FindFirstChild("Skin")
-				else nil
-			if not skin or not skin:IsA("Model") then
-				continue
-			end
-			local distance = (block.Position - camera.CFrame.Position).Magnitude
-			local now = shown[block]
-			local was = if now then (if now.isLight then "Light" else "Full") else nil
-			local strength = Detail.wake(distance, isPhone, GuiService.ReducedMotionEnabled, was)
-			if strength then
-				table.insert(near, {
-					block = block,
-					mech = mech,
-					skin = skin,
-					distance = distance,
-					isLight = strength == "Light",
-				})
-			end
-		end
-	end
-	table.sort(near, function(a: Near, b: Near): boolean
-		return a.distance < b.distance
-	end)
-	local wanted: { [BasePart]: Near } = {}
-	local full, light = 0, 0
-	for _, each in near do
-		if each.isLight and light < MOST_LIGHT then
-			light += 1
-			wanted[each.block] = each
-		elseif not each.isLight and full < MOST then
-			full += 1
-			wanted[each.block] = each
-		end
-	end
+	local wanted = Showpieces.near(mechs)
 	for block, dragon in table.clone(shown) do
 		local want = wanted[block]
 		if not want or want.isLight ~= dragon.isLight or want.skin ~= dragon.skin then
@@ -616,7 +564,7 @@ local function refresh(mechs: Instance)
 		end
 	end
 	for block, want in wanted do
-		if not shown[block] then
+		if block.Name == Motion.ID and not shown[block] and not isHidden(block, want.mech) then
 			add(block, want.mech, want.skin, want.isLight)
 		end
 	end
@@ -683,7 +631,7 @@ function LightningDragon.start()
 	local waited = 0
 	RunService.PreRender:Connect(function(passed)
 		waited += passed
-		if waited >= CHECK_EVERY then
+		if waited >= Showpieces.CHECK_EVERY then
 			waited = 0
 			refresh(mechs)
 			rest(mechs)
@@ -702,7 +650,7 @@ function LightningDragon.start()
 			local isGone = block.Parent ~= dragon.mech or not dragon.mech.Parent
 			if isGone or isHidden(block, dragon.mech) or colorsOf(block) ~= dragon.colors then
 				remove(block)
-			elseif not dragon.isLight or clock - dragon.drawn >= LIGHT_EVERY then
+			elseif not dragon.isLight or clock - dragon.drawn >= Showpieces.LIGHT_EVERY then
 				dragon.drawn = clock
 				pose(dragon, now)
 				crackle(dragon, now, clock)

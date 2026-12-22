@@ -13,7 +13,7 @@ Justin named the first seven on 2026-12-22 as the quality every Forbidden part h
 | Dying star thruster | A sphere of panels draws the energy off a small star and into the nozzle. | Preview |
 | Event Horizon railgun | A broken ring of armor turns slowly around a black hole, and light runs into it. Its plates look like windows full of stars. | Preview |
 
-The wolf and the mirror are shown in the newer shape that fits every side of a mech. Justin asked for that change, and has not judged the new shape yet.
+The wolf and the mirror are shown in the newer shape that fits every side of a mech. Justin asked for that change and approved the new shapes.
 
 ![Lightning dragon EMP](lightning-dragon-emp.jpg)
 ![Ice wolf blink](ice-wolf-blink.jpg)
