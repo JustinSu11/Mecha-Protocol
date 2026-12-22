@@ -29,6 +29,8 @@ VIEWS = {
 
 
 WIDE, HIGH = 1400, 800
+# A mesh with fewer triangles than this keeps them all.
+SMALL = 500
 # How many pixels a stud is wide at 250 and at 800 studs, on a screen 1080 high with Roblox's usual 70 degree view.
 FAR = {distance: 1080 / (2 * distance * math.tan(math.radians(35))) for distance in (250, 800)}
 
@@ -204,6 +206,21 @@ def export(out, folder, name):
     )
 
 
+def thinner(objects, limit):
+    """Takes points out of the meshes until the whole model has about `limit` triangles. Small meshes stay as they are."""
+    counts = {o: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objects}
+    big = {o: count for o, count in counts.items() if count > SMALL}
+    share = (limit - sum(counts.values()) + sum(big.values())) / max(1, sum(big.values()))
+    for o, count in big.items() if share < 1 else ():
+        o.data = o.data.copy()
+        bpy.context.view_layer.objects.active = o
+        own = o.modifiers.new("thinner", "DECIMATE")
+        own.ratio = max(share, SMALL / count)
+        bpy.ops.object.modifier_apply(modifier=own.name)
+        # Flat plates stay flat.
+        o.data.set_sharp_from_angle(angle=math.radians(35))
+
+
 def main():
     name, out = sys.argv[sys.argv.index("--") + 1 :][:2]
     out = os.path.abspath(out)
@@ -251,11 +268,20 @@ def main():
         objects = module.light(objects)
         counts = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objects}
         print("KIT", name, "light", sum(counts.values()), counts)
+    whole = [o.data for o in objects]
+    if hasattr(module, "PLAIN"):
+        # Every mech carries this one, so a crowd has to stay cheap. The whole model is the one for close up.
+        thinner(objects, module.PLAIN)
+        counts = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objects}
+        print("KIT", name, "plain", sum(counts.values()), counts)
     export(out, "parts", name)
-    if hasattr(module, "FINE"):
+    for o, data in zip(objects, whole, strict=True):
+        o.data = data
+    if hasattr(module, "PLAIN") or hasattr(module, "FINE"):
         # What each channel looks like close up: its shade, how many triangles it may have, and whether every facet shows.
         for o in objects:
-            fine = module.FINE.get(o.name) or module.FINE.get(o.name.split(".")[0])
+            shades = getattr(module, "FINE", {})
+            fine = shades.get(o.name) or shades.get(o.name.split(".")[0])
             if fine:
                 close_up(o, *fine)
         counts = {o.name: len(o.data.polygons) for o in objects}

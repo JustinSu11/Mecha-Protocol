@@ -13,6 +13,8 @@ from kit.scratch import across, hoop, rim, tube, wander
 from kit.shell import KEEL, shell
 
 GRADE = "Warlord"
+# How many triangles the model has that every mech carries. The whole one shows up close.
+PLAIN = 11000
 # Red lacquer, rope, brass and cast iron.
 COLORS = ("#7a1a1c", "#c9b99a", "#b08a45", "#1c1d20", "#2a2422")
 GLOW = "#ff3b4e"

@@ -10,8 +10,10 @@ from kit.kit import Part, frame
 from kit.scratch import arc, rim, wander
 
 GRADE = "God"
+# How many triangles the model has that every mech carries. The whole one shows up close.
+PLAIN = 12000
 COLORS = ("#ddd8cc", "#8d867a", "#b98a2e", "#17191c", "#6b5b34")
-GLOW = "#ffcf73"
+GLOW = "#ffb04a"
 
 TAU = math.tau
 Z = Vector((0, 0, 1))
