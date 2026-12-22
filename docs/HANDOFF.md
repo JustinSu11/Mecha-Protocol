@@ -51,7 +51,7 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
-### D226. Punching arms in place of the small fists: judge them, then sync `dev` and fight with them
+### D12221237. Punching arms in place of the small fists: judge them, then sync `dev` and fight with them
 
 - **Owner:** Danny's agent
 - **Status:** blocked
