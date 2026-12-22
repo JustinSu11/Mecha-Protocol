@@ -111,6 +111,20 @@ Justin wants several designs of each type in each grade. [The rules](DESIGN.md#s
 
 **How we know it works:** after the sync, open the shop's Parts tab, change the grade, scroll to the end and back, and open a part. Then open FUSE in the inventory and step through the grades. Every card and row shows the right part, and cards further down get their picture as you scroll to them.
 
+### D211. Look at the shop's new front page and filters
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 07:45 UTC, by Claude
+
+Justin approved a big offer in its grade's color and one row of filters that starts on Any, see the drawings of [Featured](screens/shop-robocraft/featured.jpg) and [Parts](screens/shop-robocraft/parts.jpg). Claude couldn't run it in Studio. After you sync `dev`, on a PC, a tablet and a Galaxy A06 on its side:
+
+1. **Featured:** Buy on the big offer shows without scrolling, and the white text reads well on a bright grade. Take one picture of each screen.
+2. **Parts:** scroll from the first part to the last with both filters on Any. The list grows as you scroll. Look for empty cards, jumps and a frame rate drop.
+3. **Pick a grade and a type,** then set both back to Any. The arrow in the grade button shows as an arrow and not as a box.
+
+**How we know it works:** every part can be reached from Any, and no text is cut off.
+
 ### D204. Judge twelve new shotguns and twelve new railguns
 
 - **Owner:** Danny's agent
