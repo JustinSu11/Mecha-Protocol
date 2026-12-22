@@ -32,6 +32,8 @@ local PC_WIDTH, PHONE_WIDTH = 104, 78
 local PC_NAME, PHONE_NAME = 28, 18
 local RING, PICKED_RING, KEY_HEIGHT = 2, 3, 20
 local PC_BOTTOM, PHONE_TOP, PHONE_RIGHT = 14, 62, 10
+-- The least room at a side of the screen, and between two circles, when many kinds move closer together.
+local EDGE, GAP = 24, 8
 -- Below this screen height the phone layout is used.
 local PHONE_HEIGHT = 500
 
@@ -156,7 +158,10 @@ function WeaponBar.start()
 		end
 		local firing = WeaponPick.firing(kinds, wanted or mech:GetAttribute("Weapon"))
 		local small = gui.AbsoluteSize.Y < PHONE_HEIGHT
-		local circle, wide = if small then PHONE_CIRCLE else PC_CIRCLE, if small then PHONE_WIDTH else PC_WIDTH
+		local usual = if small then PHONE_WIDTH else PC_WIDTH
+		local room = gui.AbsoluteSize.X - EDGE - (if small then PHONE_RIGHT else EDGE)
+		local wide = WeaponPick.width(#kinds, usual, room)
+		local circle = math.min(if small then PHONE_CIRCLE else PC_CIRCLE, wide - GAP)
 		local tall = PICKED_RING + circle + (if small then PHONE_NAME else PC_NAME)
 		row.Size = UDim2.fromOffset(#kinds * wide, tall)
 		if small then
@@ -187,6 +192,8 @@ function WeaponBar.start()
 			made.ring.Color = if picked then Ui.colors.rust else Ui.colors.bone
 			made.ring.Thickness = if picked then PICKED_RING else RING
 			made.name.Text = `{string.upper(WeaponPick.label(kind))} ×{count}`
+			-- Closer together the names would run into each other, so only the picked kind keeps its own.
+			made.name.Visible = picked or wide == usual
 			made.name.TextSize = if small then 11 else 13
 			made.name.TextColor3 = if picked then Ui.colors.rust else Ui.colors.bone
 			made.badge.Visible = not small and at <= #KEYS
