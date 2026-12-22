@@ -10,6 +10,7 @@ local Emotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Em
 local SignPlace = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SignPlace"))
 local PlayerMenu = require(script.Parent:WaitForChild("PlayerMenu"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local SquadSigns = {}
 
@@ -44,6 +45,7 @@ end
 function SquadSigns.look()
 	task.spawn(function()
 		local worked, problem = ask("look")
+		UiSounds.result(worked == true)
 		if not worked then
 			note(problem or FAILED)
 		end

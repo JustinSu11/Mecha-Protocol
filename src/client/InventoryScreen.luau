@@ -18,6 +18,7 @@ local PartCard = require(script.Parent:WaitForChild("PartCard"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local TitlesScreen = require(script.Parent:WaitForChild("TitlesScreen"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local InventoryScreen = {}
 
@@ -562,6 +563,7 @@ function InventoryScreen.start()
 			return trade:InvokeServer("sell", id)
 		end)
 		busy = false
+		UiSounds.result(sent and worked == true)
 		if sent and worked == true and type(have) == "number" and type(spare) == "number" then
 			owned[id], spares[id] = have, spare
 			message = "<b>Sold one.</b>\n"
@@ -627,6 +629,7 @@ function InventoryScreen.start()
 		local sent, problem = pcall(function()
 			return askFuse:InvokeServer(pick, used)
 		end)
+		UiSounds.result(sent and type(problem) ~= "string")
 		if not sent then
 			message = "<b>That didn't work. Try again.</b>\n"
 		elseif type(problem) == "string" then

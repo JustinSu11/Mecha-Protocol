@@ -11,12 +11,12 @@ local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local PurchaseShow = {}
 
 -- How long the words stay, in seconds, and how far from the top edge they are, in pixels.
 local WORDS_TIME, WORDS_TOP = 2.5, 60
-local SOUND = "rbxasset://sounds/action_jump_land.mp3"
 
 local function showWords(what: string)
 	local gui = Instance.new("ScreenGui")
@@ -33,12 +33,9 @@ local function showWords(what: string)
 	words.TextColor3 = Ui.colors.hazard
 	words.TextWrapped = false
 	Ui.pad(words, 16, 0)
-	local sound = Instance.new("Sound")
-	sound.SoundId = SOUND
-	sound.Parent = gui
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	Ui.pop(words)
-	sound:Play()
+	UiSounds.play("Success")
 	task.wait(WORDS_TIME)
 	gui:Destroy()
 end

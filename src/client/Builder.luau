@@ -36,6 +36,7 @@ local MissingPanel = require(script.Parent:WaitForChild("MissingPanel"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Track = require(script.Parent:WaitForChild("Track"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local Builder = {}
 
@@ -287,6 +288,9 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 
 	local function say(text: string, warning: boolean?)
 		message, isWarning = text, warning == true
+		if isWarning then
+			UiSounds.play("Failure")
+		end
 		showHint()
 	end
 
@@ -602,6 +606,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			return
 		end
 		isOpen = false
+		UiSounds.play("Close")
 		Tablet.close()
 		ContextActionService:UnbindAction("BuilderPointer")
 		ContextActionService:UnbindAction("BuilderKeys")
@@ -636,6 +641,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			return false
 		end
 		local taken = sent and type(answer) == "table" and #answer == 0
+		UiSounds.result(taken)
 		if taken then
 			saved = sending
 			message, isWarning = "Saved. Your mech in the dock is rebuilt.", false
@@ -994,6 +1000,7 @@ function Builder.start()
 		end
 		-- Hides every prompt, so nobody plugs in with the builder open.
 		ProximityPromptService.Enabled = false
+		UiSounds.play("Open")
 		open(gui, remotes, function()
 			ProximityPromptService.Enabled = true
 		end)
