@@ -34,11 +34,13 @@ for id, aura in Auras.list do
 	assert(brightness(layers[3].color) < brightness(layers[2].color) / 2, `{id}: its dark copy isn't dark`)
 	assert(layers[2].light, `{id}: nothing is left on a phone`)
 	-- In the approved row the flames stand well over the leg, which is 43 studs tall. The first ones were small puffs that
-	-- nobody saw in Studio, and a body of smoke was a pale mist there.
+	-- nobody saw in Studio, and a body of smoke was a pale mist there. Later that day Justin found them a little too much, so
+	-- they stay between a quarter and two thirds of the leg.
 	assert(layers[2].puff == "Fire", `{id}: its body is mist, not flames`)
 	local job = Parts.jobs[id]
 	if job == "QuadLeg" or job == "SpiderLeg" or job == "ArchSpiderLeg" then
-		assert(layers[2].to >= part.size[2] / 3, `{id}: its flames are only {layers[2].to} studs tall`)
+		assert(layers[2].to >= part.size[2] / 4, `{id}: its flames are only {layers[2].to} studs tall`)
+		assert(layers[2].to <= part.size[2] * 2 / 3, `{id}: its flames hide the leg`)
 	end
 	-- In the approved picture the flames of a gun rise from its upper half. In Studio they once hung below it. A gun is
 	-- 10 studs high.
@@ -130,6 +132,12 @@ end
 local many = {}
 for i = 1, 10 do
 	table.insert(many, candidate(if i > 8 then "GodQuadLeg" else "WarlordQuadLeg", "one", i, 100, false, false))
+end
+-- Together they burn like four parts at most, because more hid the mech, and one or two still burn whole.
+assert(Auras.share(1) == 1 and Auras.share(2) == 1)
+for count = 1, Auras.MOST_ON_MECH do
+	assert(Auras.share(count) * count <= 4, `{count} auras add up to too much on one mech`)
+	assert(Auras.share(count) * count >= Auras.share(math.max(count - 1, 1)) * (count - 1), "more rare parts show less")
 end
 local picked = Auras.pick(many)
 assert(#picked == Auras.MOST_ON_MECH and picked[1].id == "GodQuadLeg" and picked[2].id == "GodQuadLeg")

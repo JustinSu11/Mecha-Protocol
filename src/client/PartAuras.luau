@@ -17,7 +17,7 @@ local PartAuras = {}
 
 local CHECK_EVERY = 0.25
 -- Behind the part, in studs away from the camera, so an aura never hides the shape.
-local BEHIND = -3
+local BEHIND = -6
 -- How far each half of the ring bends, as a share of its radius. It makes two curves look like one circle.
 local BEND = 4 / 3
 -- The inner line of the ring, as a share of the outer one.
@@ -31,7 +31,14 @@ local PICTURES: { [string]: string } = {
 	Spark = "rbxasset://textures/particles/sparkles_main.dds",
 }
 
-type Shown = { mech: Model, isLight: boolean, parent: Instance, box: Part }
+type Shown = {
+	mech: Model,
+	isLight: boolean,
+	parent: Instance,
+	box: Part,
+	-- How much of it shows now, from 0 to 1.
+	share: number,
+}
 local shown: { [BasePart]: Shown } = {}
 
 local function rgb(color: { number }): Color3
@@ -73,7 +80,7 @@ local function emitter(stream: Auras.Stream, isLight: boolean): ParticleEmitter
 	made.Squash = NumberSequence.new(stream.tall or 0)
 	made.Shape = Enum.ParticleEmitterShape.Box
 	made.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
-	made.ZOffset = if stream.layer == 3 then BEHIND * 2 else BEHIND
+	made.ZOffset = if stream.layer == 3 then BEHIND * 1.5 else BEHIND
 	return made
 end
 
@@ -92,11 +99,11 @@ local function circle(color: Color3, radius: number, base: Part)
 		strip.Attachment0, strip.Attachment1 = ends[1], ends[2]
 		strip.CurveSize0, strip.CurveSize1 = way * radius * BEND, -way * radius * BEND
 		strip.Segments = 16
-		strip.Width0, strip.Width1 = 1, 1
+		strip.Width0, strip.Width1 = 0.8, 0.8
 		strip.FaceCamera = true
 		strip.Color = ColorSequence.new(color)
 		strip.LightEmission, strip.LightInfluence = 1, 0
-		strip.Transparency = NumberSequence.new(0.15)
+		strip.Transparency = NumberSequence.new(0.4)
 		strip.Parent = base
 	end
 end
@@ -224,9 +231,28 @@ local function add(block: BasePart, mech: Model, isLight: boolean)
 	end
 	-- Next to the model, not inside it, like the pieces of a leg.
 	box.Parent = block
-	shown[block] = { mech = mech, isLight = isLight, parent = parent, box = box }
+	shown[block] = { mech = mech, isLight = isLight, parent = parent, box = box, share = 1 }
 	if aura.beat then
 		task.spawn(flare, box, aura.beat)
+	end
+end
+
+-- Many rare parts on one mech burn less each, so together they don't hide the mech.
+local function calm(block: BasePart, share: number)
+	local now, aura = shown[block], Auras.list[block.Name]
+	if not now or now.isLight or now.share == share then
+		return
+	end
+	now.share = share
+	for _, stream in aura.streams do
+		local flames = now.box:FindFirstChild(`Layer{stream.layer}`)
+		if flames and flames:IsA("ParticleEmitter") then
+			flames.Rate = stream.rate * share
+		end
+	end
+	local lamp = now.box:FindFirstChildOfClass("PointLight")
+	if lamp then
+		lamp.Brightness = aura.glow.bright * share
 	end
 end
 
@@ -267,8 +293,10 @@ end
 
 local function refresh(mechs: Instance)
 	local wanted: { [BasePart]: Auras.Candidate } = {}
+	local onMech: { [Model]: number } = {}
 	for _, each in Auras.pick(candidates(mechs)) do
 		wanted[each.block] = each
+		onMech[each.mech] = (onMech[each.mech] or 0) + 1
 	end
 	for block, aura in table.clone(shown) do
 		local want = wanted[block]
@@ -285,6 +313,7 @@ local function refresh(mechs: Instance)
 		if not shown[block] then
 			add(block, want.mech, want.isLight)
 		end
+		calm(block, Auras.share(onMech[want.mech]))
 	end
 end
 

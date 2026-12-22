@@ -56,7 +56,18 @@ Auras.MOST_ON_MECH, Auras.MOST = 6, 32
 Auras.MOST_ON_MECH_LIGHT, Auras.MOST_LIGHT = 2, 10
 -- The most particles one part may have in the air.
 Auras.LIGHT_RATE = 0.5
-Auras.MOST_PUFFS, Auras.MOST_LIGHT_PUFFS = 90, 16
+Auras.MOST_PUFFS, Auras.MOST_LIGHT_PUFFS = 68, 16
+
+-- Justin, 2026-12-22: "tone down the vfx on the parts a little bit, they are a little too much". So every aura is this
+-- share of what its set says: the size of its flames, sparks and shards, how many there are, how solid they look, and its light.
+Auras.CALM = { size = 0.82, rate = 0.75, solid = 0.8, light = 0.67 }
+-- A mech burns like this many parts at most. With more rare parts, each of them burns less.
+Auras.WHOLE_ON_MECH = 4
+
+-- How much of its aura each part shows on a mech with `count` full auras.
+function Auras.share(count: number): number
+	return math.min(1, Auras.WHOLE_ON_MECH / count)
+end
 
 -- Shards that go on from the tip of a blade and get smaller, as in the approved row.
 local function shardsFrom(x: number, y: number, lean: number): { Shard }
@@ -217,14 +228,14 @@ local function stream(layer: number, color: { number }, move: Sets.Move, scale: 
 		layer = layer,
 		puff = move.puff,
 		color = color,
-		rate = move.rate,
+		rate = move.rate * Auras.CALM.rate,
 		lasts = move.lasts,
-		from = move.from * scale,
-		to = move.to * scale,
-		rise = move.rise * scale,
-		fall = move.fall * scale,
+		from = move.from * scale * Auras.CALM.size,
+		to = move.to * scale * Auras.CALM.size,
+		rise = move.rise * scale * Auras.CALM.size,
+		fall = move.fall * scale * Auras.CALM.size,
 		shine = move.shine,
-		clear = move.clear,
+		clear = 1 - (1 - move.clear) * Auras.CALM.solid,
 		light = if layer == 2 then true else nil,
 		tall = move.tall,
 		spin = move.spin,
@@ -285,6 +296,15 @@ local SHAPES: { [string]: { fit: (Colors, { Stream }, boolean) -> Aura, scale: n
 	Launcher = { fit = launcher, scale = 0.75 },
 }
 
+local function calmer(shards: { Shard }): { Shard }
+	local smaller: { Shard } = {}
+	for _, each in shards do
+		local size = { each.size[1] * Auras.CALM.size, each.size[2] * Auras.CALM.size, each.size[3] * Auras.CALM.size }
+		table.insert(smaller, { middle = each.middle, size = size, lean = each.lean })
+	end
+	return smaller
+end
+
 Auras.list = {} :: { [string]: Aura }
 for id, set in Sets.of do
 	local shape = SHAPES[Parts.jobs[id]]
@@ -292,6 +312,9 @@ for id, set in Sets.of do
 		local colors = { body = set.color, hot = mix(set.color, WHITE, 0.55) }
 		local aura = shape.fit(colors, streamsOf(set, shape.scale), set.grade >= 10)
 		aura.beat = set.beat
+		aura.glow.bright *= Auras.CALM.light
+		aura.glow.reach *= Auras.CALM.size
+		aura.shards = calmer(aura.shards)
 		Auras.list[id] = aura
 	end
 end
