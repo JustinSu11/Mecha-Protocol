@@ -4,9 +4,9 @@
 
 Justin asked for this on 2026-12-22: "i want a way to articulate the direction and quality i want in these parts and future parts". The [page with moving clips](https://claude.ai/artifact/RDcDPvxpP7ZN2QYThzzzn6) also writes feedback and briefs to copy. It is private to Justin until he shares it, so everything you need is here too.
 
-Quotes are Justin's words from 2026-12-22. The six words, their scales, the check and the brief are Claude's reading of them.
+Quotes are Justin's words from 2026-12-22. The seven words, their scales, the check and the brief are Claude's reading of them.
 
-## Six words to steer with
+## Seven words to steer with
 
 Turned down on the left, loved on the right. Use the words in the tables in feedback and critiques, such as "core is dull".
 
@@ -21,6 +21,20 @@ Left: "3 bells is kind of eh". Right: "This is perfect".
 | Weak | **Clear** | Hides the part |
 | --- | --- | --- |
 | Nothing to remember | One idea, and the part still reads | You can't tell what it is |
+
+### Job
+
+What it's made of could really do what the part does: fire, push, roll or block.
+
+![The cannon with a barrel made of a marble column, and the thruster that burns a dying star](job.jpg)
+
+Left: "Shooting projectiles out of a column is silly". Justin picked this cannon over the other take, but without the column. Right: "Looks good".
+
+| Wrong object | **Makes sense** | Not for a mech |
+| --- | --- | --- |
+| It could never do that | You believe it works | Looks handheld, or like decoration |
+
+The theme can still be wild. Put it in the light, the bands and the details, and keep the working piece real: a barrel, a nozzle, a wheel. Justin said the same about shotguns that "look like it needs to be held" and armor plates that "look more like decorations".
 
 ### One piece
 
@@ -94,16 +108,17 @@ Every answer has to be yes. If one is no, fix the part first.
 
 1. Can you say its idea in one sentence?
 2. As a black outline with no effects, can someone still name the part type?
-3. With the glow covered, is the idea still there? With the effect on, can you still see the whole shape?
-4. Is the core alive, and does the effect show what the part does?
-5. Watch it for ten seconds. Is it one calm loop, with no build-up and no burst?
-6. Shown mounted on a mech, on every side where it can go: does it look right, with no obvious top?
-7. Next to a loved part of the same rarity, does it hold up?
-8. In plain grey next to other parts of its type, is it impossible to mix up?
-9. Was it made from real references, not from our older parts?
-10. Is the game version as good as the approved preview, from the same camera?
+3. Could the thing it is made of really do this job, mounted on a mech?
+4. With the glow covered, is the idea still there? With the effect on, can you still see the whole shape?
+5. Is the core alive, and does the effect show what the part does?
+6. Watch it for ten seconds. Is it one calm loop, with no build-up and no burst?
+7. Shown mounted on a mech, on every side where it can go: does it look right, with no obvious top?
+8. Next to a loved part of the same rarity, does it hold up?
+9. In plain grey next to other parts of its type, is it impossible to mix up?
+10. Was it made from real references, not from our older parts?
+11. Is the game version as good as the approved preview, from the same camera?
 
-**Tested on older verdicts:** Claude held the check against seven earlier rejections that the guide wasn't built from and where Justin gave a reason: the gunpowder turret launcher, the shotguns that looked like cannons, the God launcher that looked like autocannons, the scattergun made to be held, the armor plates that looked like decorations, the first four-legged legs and the first two-legged legs. It caught six. It missed the two-legged legs, which looked like the four-legged ones made straight, so question 8 was added. It can't catch a part that Justin simply doesn't like.
+**Tested on older verdicts:** Claude held the check against seven earlier rejections that the guide wasn't built from and where Justin gave a reason: the gunpowder turret launcher, the shotguns that looked like cannons, the God launcher that looked like autocannons, the scattergun made to be held, the armor plates that looked like decorations, the first four-legged legs and the first two-legged legs. It caught six. It missed the two-legged legs, which looked like the four-legged ones made straight, so question 9 was added. Question 3 came later the same day, from the cannon with the column barrel, because no other question asks about it. It can't catch a part that Justin simply doesn't like.
 
 ## The brief for a new part
 
@@ -115,7 +130,7 @@ Idea: [one sentence]
 Also: [anything it must have or avoid, or leave this line out]
 This rarity: [what the step adds]
 Effect: comes out of the model and shows what the part does. The core is alive. One calm loop, no build-up, no burst, unless a big moment means something.
-Shape: reads as its part type first, and looks right at every spot where it can go.
+Shape: reads as its part type first, is made of something that could really do that job, and looks right at every spot where it can go.
 Make it from scratch with real references. Pass every point of the check in docs/references/part-direction, then show a video of it up close and on a mech.
 ```
 
