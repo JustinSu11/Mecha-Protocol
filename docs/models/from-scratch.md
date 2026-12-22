@@ -10,7 +10,7 @@ The game models of seven parts that Justin approved as previews on 2026-12-22: "
 | Hanging Mountain, `ColossusQuadLeg` | Living Mountain | A mountain with snow, moss and tiny pines | Water falls from ledge to ledge | 29,800 | 13 |
 | Fault Skater, `CataclysmSkateLeg` | Faultline | Layers of rock, split down the middle, on two pairs of millstones | The halves slide against each other, slowly | 24,846 | 15 |
 | First Ray, `GodArchSpiderLeg` | Sunrise | A pointed arch of white stone with a rose window and stained glass | The light behind the glass breathes | 33,150 | 14 |
-| Doomjaw, `ForbiddenSpiderLeg2` | World's End | A black claw that crushes a small world, with the core burning in the gaps | A ring of rubble and a small moon turn around it | 41,910 | 14 |
+| Doomjaw, `ForbiddenSpiderLeg2` | World's End | A black claw that crushes a small world, with the core burning in the gaps | A ring of rubble and a small moon turn around it | 38,908 | 14 |
 | Wrath, `GodCannon` | Final Judgment | A heavy steel barrel with a loaded shell in an open chamber | Two bands of law turn around the chamber, in opposite directions | 42,447 | 6 |
 | Warlord's Welcome, `WarlordLauncher` | Red Banner | A short, wide barrel in red armor with a brass muzzle | Four banners wave behind it | 23,492 | 5 |
 

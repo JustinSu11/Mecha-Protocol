@@ -57,8 +57,10 @@ def crack(point):
 
 def heat(point, _facing):
     """The core has dark crusts that swim on it. The light on the blade is even."""
-    if (point - WORLD).length > 5.1:
-        return 1.0, 0.92, 0.88
+    r = (point - WORLD).length
+    if r > 5.1:
+        # The cracks in the crust are redder than the light on the blade.
+        return (1.0, 0.5, 0.34) if r < 7.5 and point.x < 5.8 else (1.0, 0.92, 0.88)
     hot = max(0, min(1, (wander(point, 1.1) - 0.36) / 0.26))
     return 0.5 + 0.5 * hot, 0.08 + 0.6 * hot**1.6, 0.03 + 0.5 * hot**2.6
 
@@ -79,7 +81,7 @@ def fine_world(points, facing, _base):
     ground = rough(d * 1.7 + 4)
     land = between(0.485, 0.5, ground)
     lit = d @ np.array(SUN)
-    day = between(-0.45, 0.45, lit)
+    day = between(-0.85, 0.3, lit)
     hills = 0.7 + 0.6 * rough(d * 7 + 31)
     sea = blend((0.03, 0.05, 0.07), (0.1, 0.36, 0.5), day)
     dry = blend((0.42, 0.34, 0.2), (0.95, 0.78, 0.55), between(0.55, 0.66, ground)) * hills[:, None]
@@ -136,7 +138,7 @@ def crust(p, dice):
         apart = max(0, min(1, seed.x * 0.8 + seed.z * 0.45 + 0.2))
         lift = seed * 0.1 + Vector((seed.x, 0, seed.z)) * apart * dice.uniform(0.7, 1.9)
         middle = seed * SIZE * 0.85
-        made = {v: p.mesh["Secondary"].verts.new(WORLD + lift + middle + (v.co - middle) * 0.93) for v in bm.verts}
+        made = {v: p.mesh["Secondary"].verts.new(WORLD + lift + middle + (v.co - middle) * 0.86) for v in bm.verts}
         for f in bm.faces:
             p.mesh["Secondary"].faces.new([made[v] for v in f.verts])
         bm.free()

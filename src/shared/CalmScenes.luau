@@ -483,22 +483,25 @@ world.props = {
 	{ model = "WorldTrail", at = { 0, 0, 0 }, lean = { 0, 0, 0 }, on = "Trail" },
 }
 -- The dust between the rubble.
-world.rings = {
-	{
+local dust: { ShowpieceKit.Ring } = {}
+world.rings = dust
+for i, radius in { 7.5, 8.6, 9.6 } do
+	table.insert(dust, {
 		at = WORLD,
 		lean = { 0.42, -0.36 },
-		color = "warm",
-		radius = 8.6,
-		wide = 2.6,
-		streaks = 5,
+		color = if i == 2 then "warm" else "core",
+		radius = radius,
+		wide = if i == 2 then 2.4 else 1.4,
+		streaks = 3 + i,
 		turns = 0.02,
-		bright = 0.8,
-		clear = 0.6,
-		light = true,
-	},
-}
+		bright = 0.5,
+		clear = 0.62,
+		flat = true,
+		light = i == 2,
+	})
+end
 -- The air around the world, and two veils of dust that follow the pieces down the blade.
-world.glass = { at = WORLD, radius = 6.6, color = "core", clear = 0.9 }
+world.glass = { at = WORLD, radius = 6.6, color = "core", clear = 0.94 }
 local veils: { ShowpieceKit.Band } = {}
 world.bands = veils
 for i, out in { 14.6, 16.4 } do
