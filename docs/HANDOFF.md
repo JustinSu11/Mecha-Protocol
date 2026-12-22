@@ -51,6 +51,24 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D12221726. Look at the Daily window on an upright phone
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 17:26 UTC, by Claude
+- **Updated:** 2026-12-22 17:26 UTC
+- **Reply:** none yet
+
+The branch `fix/daily-upright-phone` puts the ten match rewards on two lines of five and the three contracts below each other when the window is narrow. On one line the cards were about 20 pixels wide there. [The frame](screens/daily/upright.jpg) shows it. Nobody has seen it running.
+
+After the next sync, please open DAILY on an upright phone in the device emulator, such as the Galaxy A16:
+
+1. All ten cards are inside the window, and "Rustbox", "Lockbox" and "1,500" each stay on one line.
+2. Both tabs scroll to their end when they don't fit.
+3. On a phone on its side nothing changed, except that the ticks on earned cards are smaller.
+
+**How we know it works:** both tabs match the frame, with no text cut off.
+
 ### D228. Seven words for judging parts
 
 - **Owner:** Danny's agent
@@ -2267,7 +2285,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-22 17:05 UTC
+- **Checked:** 2026-12-22 17:26 UTC
 
 ### What I'm building, in order
 
