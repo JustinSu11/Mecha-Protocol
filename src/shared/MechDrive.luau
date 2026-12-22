@@ -14,10 +14,10 @@ local CLEARANCE = 1
 -- How far below its feet a mech still finds the ground, so it follows slopes instead of hopping.
 local REACH = 6
 -- The tallest bump a mech steps onto. Anything taller blocks it like a wall.
-local STEP = 14
+MechDrive.STEP = 14
 -- The box that looks for ground is 1 stud thick and starts just above the tallest step.
 -- It ignores anything it already touches, so starting lower would miss a step of exactly that height.
-local SWEEP_FROM = STEP + 1
+local SWEEP_FROM = MechDrive.STEP + 1
 -- Looks this far past the feet, so they are already rising when they get to a slope.
 local LOOK_AHEAD = 6
 -- For the starter mech, which gets to full speed in 0.4 seconds. The same force resists being pushed.

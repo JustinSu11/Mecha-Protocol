@@ -57,6 +57,9 @@ local function emitter(stream: Auras.Stream, isLight: boolean): ParticleEmitter
 	made.Acceleration = Vector3.new(0, stream.rise / stream.lasts * 2 - stream.fall, 0)
 	made.VelocityInheritance = 0
 	made.Rotation = NumberRange.new(-20, 20)
+	local spin = stream.spin or 0
+	made.RotSpeed = NumberRange.new(spin * 0.6, spin)
+	made.Squash = NumberSequence.new(stream.tall or 0)
 	made.Shape = Enum.ParticleEmitterShape.Box
 	made.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
 	made.ZOffset = if stream.layer == 3 then BEHIND * 2 else BEHIND
@@ -157,6 +160,23 @@ local function remove(block: BasePart)
 	end
 end
 
+-- Lets the streaks and bits of an aura come in bursts. The body keeps burning, so the part never looks switched off.
+local function flare(box: Part, beat: number)
+	local streams: { ParticleEmitter } = {}
+	for _, name in { "Layer4", "Layer6" } do
+		local found = box:FindFirstChild(name)
+		if found and found:IsA("ParticleEmitter") then
+			table.insert(streams, found)
+		end
+	end
+	while #streams > 0 and box.Parent do
+		for _, each in streams do
+			each.Enabled = not each.Enabled
+		end
+		task.wait(beat / 2)
+	end
+end
+
 local function add(block: BasePart, mech: Model, isLight: boolean)
 	local aura = Auras.list[block.Name]
 	local parent = pieceOf(block, aura.follow)
@@ -193,6 +213,9 @@ local function add(block: BasePart, mech: Model, isLight: boolean)
 	-- Next to the model, not inside it, like the pieces of a leg.
 	box.Parent = block
 	shown[block] = { mech = mech, isLight = isLight, parent = parent, box = box }
+	if aura.beat then
+		task.spawn(flare, box, aura.beat)
+	end
 end
 
 local function candidates(mechs: Instance): { Auras.Candidate }

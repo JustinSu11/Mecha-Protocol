@@ -6,6 +6,12 @@ On 2026-12-22 Justin pointed at the Roblox game Mech Revolution: that is how mec
 
 These are test renders in Blender, not models from the game.
 
+Later that day Claude built all twelve quadruped legs from that row. Justin said they are good, and that **all the parts should follow that direction**:
+
+![The twelve legs, Junk at the top left to Forbidden at the bottom right](twelve-legs.jpg)
+
+So this is the look for every type of part, not only legs. The flames and rings here are rendered, too.
+
 **Where to look:** the [store page](https://www.roblox.com/games/110794672790515/Mech-Revolution) and the [developer's demo](https://www.youtube.com/watch?v=pxA_pkeiqNA), with a white mech at 3:48 and a dark green one at 2:56. Take the kind of shapes from it. Never copy a mech, name or marking.
 
 ## Every part
@@ -32,7 +38,7 @@ The row shows grades 1, 5, 7 and 11. The steps between them are Claude's choice.
 | Warlord, Colossus, Cataclysm | Dark, cut into segments | The seams glow, with a light aura and embers |
 | Extinction, God, Forbidden | Plates float off a bright core, nearly no wear | Full aura, floating shards, sparks and a ring on the ground |
 
-The ring belongs to legs, because a gun can sit anywhere on a mech (Claude's choice). The aura never hides the shape, and no two parts share one. The [list of effects](../effects/parts.md) says what each part's own effect is.
+The ring belongs to legs, because a gun can sit anywhere on a mech (Claude's choice). The aura never hides the shape, and parts of one [set](../effects/sets.md) share it.
 
 ## What to build with
 

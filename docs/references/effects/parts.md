@@ -1,5 +1,7 @@
 # One effect for each high-grade part
 
+**Only for models made before 2026-12-22.** Since then, parts of one set share their effect: see [sets.md](sets.md). Don't design new effects here.
+
 Justin's words, 2026-12-19: "no pieces share the same effects otherwise it just looks cheap and like we didn't put thought into it".
 
 So each of the 210 parts of grades 7 to 12 has its own effect here, built from what the part is and what its name says. These are Claude's designs, to change when a better idea comes up while making the part. `tests/effects.luau` fails if a part is missing here or two parts have the same or nearly the same effect.

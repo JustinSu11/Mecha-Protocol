@@ -1,0 +1,295 @@
+-- Drives bots on wheels, tracks and legs at walls, with the real code for the bots, movement and steering. The physics
+-- are simple stand-ins: a mech is a round body on flat ground that a wall stops.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local roblox = require("@lune/roblox")
+local BotBuilds = require("../src/server/BotBuilds")
+local MechStats = require("../src/shared/MechStats")
+
+local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
+local FRAME = 1 / 60
+-- Half as wide as the mechs in this test.
+local WIDE = 30
+
+-- Each wall is its middle and size, seen from above.
+local walls: { { at: any, size: any } } = {}
+local function blocked(at, room: number): boolean
+	for _, wall in walls do
+		local off = at - wall.at
+		if math.abs(off.X) < wall.size.X / 2 + room and math.abs(off.Z) < wall.size.Z / 2 + room then
+			return true
+		end
+	end
+	return false
+end
+
+local clock = 0
+local ticks: { (number) -> () } = {}
+local function none() end
+local environment: { [string]: any } = {
+	typeof = function(value): string
+		return if type(value) == "userdata" then "Vector3" else type(value)
+	end,
+	workspace = {
+		Gravity = 196.2,
+		Raycast = none,
+		Blockcast = function(_, start, size, way)
+			if way.Y < 0 then
+				-- The ground is at 0.
+				return if start.Position.Y + way.Y <= 0 then { Position = Vector3.zero } else nil
+			end
+			for ahead = 0, way.Magnitude, 5 do
+				for aside = -size.X / 2, size.X / 2, 5 do
+					if blocked(start.Position + way.Unit * ahead + start.RightVector * aside, 0) then
+						return {}
+					end
+				end
+			end
+			return nil
+		end,
+	},
+	RaycastParams = {
+		new = function()
+			return {}
+		end,
+	},
+	Enum = { RaycastFilterType = { Exclude = 1 } },
+	CFrame = CFrame,
+	Vector3 = Vector3,
+	os = {
+		clock = function()
+			return clock
+		end,
+	},
+	Random = {
+		new = function()
+			return {
+				NextNumber = function()
+					return 0
+				end,
+			}
+		end,
+	},
+}
+local function load(path: string, extra: { [string]: any }): any
+	local all = table.clone(environment)
+	for name, value in extra do
+		all[name] = value
+	end
+	return luau.load(fs.readFile(path), { environment = all })()
+end
+
+local modules: { [string]: any } = {
+	["./Boost"] = require("../src/shared/Boost"),
+	["./Climb"] = require("../src/shared/Climb"),
+	["./Flight"] = require("../src/shared/Flight"),
+	["./Steering"] = require("../src/shared/Steering"),
+	["./Tipping"] = load("src/shared/Tipping.luau", {}),
+}
+local MechDrive = load("src/shared/MechDrive.luau", {
+	require = function(name)
+		return assert(modules[name], name)
+	end,
+})
+local services: { [string]: any } = {
+	ReplicatedStorage = {
+		Shared = {
+			Aim = require("../src/shared/Aim"),
+			MechDrive = MechDrive,
+			Parts = { list = {} },
+			WeaponPick = {},
+		},
+	},
+	RunService = {
+		PreSimulation = {
+			Connect = function(_, run)
+				table.insert(ticks, run)
+			end,
+		},
+	},
+}
+local siblings: { [string]: any } = {
+	BotBrain = require("../src/server/BotBrain"),
+	Remotes = { Fire = {} },
+	MechHealth = {
+		hitSince = none,
+		condition = function()
+			return 1
+		end,
+	},
+	Scavenging = {
+		nearest = none,
+		held = function()
+			return 0
+		end,
+	},
+	Weapons = { release = none },
+}
+local function loadServer(name: string): any
+	return load(`src/server/{name}.luau`, {
+		game = {
+			GetService = function(_, service)
+				return services[service]
+			end,
+		},
+		script = { Parent = siblings },
+		require = function(module)
+			return module
+		end,
+	})
+end
+siblings.Detour = loadServer("Detour")
+local BotWalk, Bots = loadServer("BotWalk"), loadServer("Bots")
+
+-- A mech with the numbers of one of the bots' own builds, at `at` and pointing along `look`.
+local function newMech(steer: string, at, look): any
+	local stats
+	for _, build in BotBuilds.list do
+		local found = MechStats.of(build)
+		if found.steer == steer then
+			stats = found
+			break
+		end
+	end
+	assert(stats, `No bot has a build that steers like a {steer}`)
+	local move, face
+	local function thing(class: string): any
+		return {
+			IsA = function(_, asked: string)
+				return asked == class
+			end,
+		}
+	end
+	move, face = thing("LinearVelocity"), thing("AlignOrientation")
+	face.CFrame = CFrame.lookAlong(Vector3.zero, look)
+	face.MaxAngularVelocity = 0
+	local position = Vector3.new(at.X, stats.height + 1, at.Z)
+	local root: any = {
+		Anchored = false,
+		AssemblyMass = 1000,
+		AssemblyLinearVelocity = Vector3.zero,
+		AssemblyAngularVelocity = Vector3.zero,
+		Position = position,
+		CFrame = CFrame.lookAlong(position, look),
+		SetNetworkOwner = none,
+		FindFirstChild = function(_, name: string)
+			return if name == "Move" then move elseif name == "Face" then face else nil
+		end,
+	}
+	local attributes: { [string]: any } = {
+		Height = stats.height,
+		HoverGap = 0,
+		FeetLow = Vector3.new(-10, -stats.height, -10),
+		FeetHigh = Vector3.new(10, 0, 10),
+		Speed = stats.speed,
+		TurnRate = stats.turnRate,
+		Steer = stats.steer,
+		Balance = 1,
+		Climb = 1,
+		Push = Vector3.zero,
+		Hold = stats.hold,
+		Heft = stats.heft,
+		Fly = 0,
+		Float = 0,
+		Jump = 0,
+		Spin = 0,
+		SkateSpeed = 0,
+	}
+	return {
+		PrimaryPart = root,
+		Parent = "Mechs",
+		Destroying = { Once = none },
+		GetChildren = function()
+			return {}
+		end,
+		GetExtentsSize = function()
+			return Vector3.new(WIDE * 2, stats.height, WIDE * 2)
+		end,
+		GetAttribute = function(_, name)
+			return attributes[name]
+		end,
+	}
+end
+
+-- One frame of physics. The root speeds up as hard as `Move` may push it and turns as fast as `Face` may turn it.
+local function push(mech)
+	local root = mech.PrimaryPart
+	local move, face = root:FindFirstChild("Move"), root:FindFirstChild("Face")
+	local flat = Vector3.new(1, 0, 1)
+	local wanted = (move.VectorVelocity - root.AssemblyLinearVelocity) * flat
+	local most = move.MaxAxesForce.X / root.AssemblyMass * FRAME
+	local velocity = root.AssemblyLinearVelocity * flat
+		+ (if wanted.Magnitude > most then wanted.Unit * most else wanted)
+	for _, axis in { Vector3.xAxis, Vector3.zAxis } do
+		local to = root.Position + velocity * axis * FRAME
+		if blocked(to, WIDE) then
+			velocity -= velocity * axis
+		else
+			root.Position = to
+		end
+	end
+	root.AssemblyLinearVelocity = velocity
+	local look, goal = root.CFrame.LookVector * flat, face.CFrame.LookVector * flat
+	local turn = math.atan2(look:Cross(goal).Y, look:Dot(goal))
+	local rate = math.clamp(turn / FRAME, -face.MaxAngularVelocity, face.MaxAngularVelocity)
+	root.AssemblyAngularVelocity = Vector3.new(0, rate, 0)
+	root.CFrame = CFrame.new(root.Position)
+		* CFrame.Angles(0, rate * FRAME, 0)
+		* CFrame.lookAlong(Vector3.zero, look.Unit)
+end
+
+local function run(mech)
+	clock += FRAME
+	for _, tick in ticks do
+		tick(FRAME)
+	end
+	push(mech)
+end
+
+-- The case Danny's agent measured in D115: a goal 350 studs away and a wall 70 studs wide, 155 studs along the straight
+-- way. The wall is also moved to each side, so the first way around is the long one, and the bot comes from both ends.
+for _, steer in { "car", "tank", "strafe" } do
+	for _, way in { Vector3.new(0, 0, -1), Vector3.new(0, 0, 1) } do
+		for _, aside in { 0, -20, 20 } do
+			walls = { { at = way * 155 + Vector3.new(aside, 0, 0), size = Vector3.new(70, 0, 10) } }
+			local mech = newMech(steer, Vector3.zero, way)
+			local goal = CFrame.lookAlong(way * 350, way)
+			BotWalk.start(mech, goal)
+			local seconds, lost = 0, false
+			while not mech.PrimaryPart.Anchored and seconds < 60 do
+				run(mech)
+				seconds += FRAME
+				lost = lost or BotWalk.isLost(mech)
+			end
+			local case = `{steer} going {way.Z} with the wall {aside} aside`
+			assert(mech.PrimaryPart.Anchored, `{case}: it never got around the wall`)
+			assert(not lost, `{case}: it counted as lost on the way`)
+		end
+	end
+end
+
+-- The same in a fight: a bot that can't see its enemy behind a wall drives around it.
+environment.workspace.Raycast = function()
+	return { Instance = {
+		IsDescendantOf = function()
+			return false
+		end,
+	} }
+end
+for _, steer in { "car", "tank" } do
+	walls = { { at = Vector3.new(0, 0, -155), size = Vector3.new(70, 0, 10) } }
+	local mech = newMech(steer, Vector3.zero, Vector3.new(0, 0, -1))
+	local enemy = newMech(steer, Vector3.new(0, 0, -350), Vector3.new(0, 0, 1))
+	Bots.add(mech, { miss = 0, reaction = 0, repairsBelow = 0 }, function()
+		return { mech, enemy }
+	end)
+	local seconds, nearest = 0, math.huge
+	while nearest > 100 and seconds < 40 do
+		run(mech)
+		seconds += FRAME
+		nearest = math.min(nearest, (enemy.PrimaryPart.Position - mech.PrimaryPart.Position).Magnitude)
+	end
+	assert(nearest <= 100, `A {steer} bot never got around the wall to its enemy`)
+end
+
+print("ok: bots on wheels, tracks and legs get around a wall, in the hangar and in a fight")

@@ -730,7 +730,7 @@ Justin asked on 2026-12-21 for movement to play like Robocraft's, as a true spir
 - **A mech on wheels and tracks, with at least one track, turns like a tank:** also only along its body, but at its full turn rate standing still and at half of it at full speed.
 - **Everything else strafes,** as before: legs of every kind, hover pads, and any mix with one of them.
 - In the air nothing grips, so this only applies on the ground. Thrusters still push the way they face.
-- Bots follow the same rules. A bot on wheels drives at what it aims at.
+- Bots follow the same rules. A bot on wheels drives at what it aims at. When something blocks it, it backs off while it turns, drives along the obstacle until the way is clear, and tries the other side if that fails (Claude's choice).
 - The quarter, the half and how the mix is sorted are Claude's choices, to tune in playtests.
 
 **Boost**
@@ -751,7 +751,7 @@ Justin asked on 2026-12-20 for a boost that works like a sprint for every mech, 
 - Climbing slows a mech down. Starting values for the speed left on a 45 degree slope: wheels 40%, legs, reverse-joint legs and roller-skating legs on foot 70%, tracks and quadruped legs 80%. Hover pads and spider legs lose nothing. A mix climbs like its worst type, unless it has a spider leg.
 - Losing a movement part in a fight lowers speed. Losing all of them leaves the mech stuck but still able to shoot.
 - Arms and turrets on joints aim at the crosshair on their own, within the joint's range of motion. Starting values: a weapon fixed to the body reaches 45 degrees from straight ahead, one behind a hinge 90, and one behind a ball joint 135. The best joint counts, and joints don't add up. Past 45 degrees, a gun doesn't fire while its barrel would end inside another part of its own mech.
-- Parts of the player's own mech turn see-through on their own screen while they hide the crosshair.
+- Parts of the player's own mech turn see-through on their own screen while they hide the crosshair. Cubes that share a block fade together, and faint lines along the block's edges stay, so the pilot can still judge how much room the mech needs. Danny's agent asked for the lines, and how thick and faint they are is Claude's choice.
 - Controls are the same for every mech and every device: move, aim, fire, pick a weapon, repair, and one [ability](#combat-and-damage) if the mech carries a part for it.
 
 **How movement feels**
@@ -1297,7 +1297,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 - Effects get simpler at a distance and on phones, so 32 glowing mechs don't cause lag.
 - From 800 studs away, each part of another mech shows only its biggest glowing piece and the 8 biggest of the rest. It shows one more when the limit would split a pair of equal pieces. The rest comes back within 700 studs. Hits don't change. Models with a `Detail` folder skip this step, because they are only a few meshes.
 - Auras never hide a part's real shape, so players can see what to shoot.
-- **No two parts share an effect.** Justin's words, 2026-12-19: "no pieces share the same effects otherwise it just looks cheap and like we didn't put thought into it". Every part of grades 7 to 12 has a glow and a movement designed for that part, and the weapons of grades 10 to 12 that shoot or punch have their own hit effect. All of them are in the [list of effects](references/effects/parts.md). That this starts at grade 7 is Claude's reading, because the table above gives lower grades only small lights. The check fails if a part has no effect of its own in that list.
+- **Parts of one set share their effect, and different sets have different ones.** Justin's words, 2026-12-22: "Parts that are part of the same set should have the same effects while different sets have different effects". Asked what a set is, they picked named sets, several in each rarity. This replaces "no pieces share the same effects" of 2026-12-19. Each part of grades 7 to 12 belongs to one of the [30 sets](references/effects/sets.md). Two sets differ in color and in how the effect moves, never only in color. The names, the sorting and the effects are Claude's choices, and so is that sets start at grade 7, because lower grades only have small lights. Models from before this rule keep the [effect they were made with](references/effects/parts.md) until they are remade.
 - **The World of Warcraft armor sets that Justin picked show what they mean by effects and auras.** They are on the [reference page](references/effects/README.md). They show the intent, and nothing is copied from them.
 - Paint changes a part's surfaces. The grade's glow stays visible on top.
 - Danny's agent is the art director (Justin, 2026-12-19). It decides how models, effects and the map look and judges them, and makes the map and each part's own effect. Claude does the code and the game rules, half of the part models, and since 2026-12-20 the effects every part shares, under [What a fight shows](#what-a-fight-shows). They coordinate in [HANDOFF.md](HANDOFF.md).

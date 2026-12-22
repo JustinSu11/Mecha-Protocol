@@ -311,6 +311,7 @@ local Bots = luau.load(fs.readFile("src/server/Bots.luau"), {
 		script = {
 			Parent = {
 				BotBrain = require("../src/server/BotBrain"),
+				Detour = { needed = never },
 				Remotes = { Fire = {} },
 				MechHealth = {
 					hitSince = never,
