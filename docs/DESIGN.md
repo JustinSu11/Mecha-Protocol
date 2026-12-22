@@ -846,7 +846,7 @@ Legs take quick, springy steps with the weight of a giant machine behind them. T
 - **Feet stand on the ground under them.** On a slope or a heap, each foot goes up to its own ground by up to 40% of the leg's length or down to it by up to 70%, or 110% for legs that go out to the side, and tilts to lie flat on it, by up to 35 degrees. The body settles by up to 50% of a leg so the lower foot gets there, and at least one foot always stands on the ground while a mech walks. Only the models do this: the blocks that get hit ride level, as before. The numbers are Claude's choice. Justin decided on 2026-12-22 that this goes into the game.
 - **Each step has weight.** The heel lands first and the foot slaps flat. It rolls onto its toes, lifts off slowly with the knee coming up and forward, swings ahead and comes down fast. One foot is always on the ground. On a mech with more legs, two legs next to each other never lift together.
 - **Legs never walk through each other.** When two feet would meet, such as on a two-legged mech that walks sideways, the steps get shorter and quicker, and land softer. They never get shorter than 40% of a full step. Legs on the long side of a spider mech also fan out while it walks: the front ones reach further forward and the back ones further back, by 40% of how far they sit from the middle. These details are Claude's choice.
-- **The body takes every step.** When a foot lands, the body drops, leans toward that foot and swings back up, so a mech never glides along with its legs moving below it. Justin asked for this on 2026-12-18. A mech on one leg bounces the same way. Only the models move: the camera and the shapes that take hits stay where they are, so this is not camera shake.
+- **The body takes every step.** When a foot lands, the body drops, leans toward that foot and swings back up, so a mech never glides along with its legs moving below it. Justin asked for this on 2026-12-18. A mech on one leg bounces the same way. Only the models move: the camera and the shapes that take hits stay where they are, so this is not camera shake. A body that hangs low leans as far, but never dips below the soles of its mech, so it can't hit the ground and slow the mech down (Claude's choice).
 - **Every landing shows and sounds.** A foot that lands throws up dust and thuds. It never shakes the camera: Justin ruled that out on 2026-12-18, because a room full of mechs would shake without end.
 - **Jumps and falls:** the legs tuck up in the air, and both feet slam down on landing. The faster the fall, the harder the stomp, up to 2.5 times a walking step.
 - **Slow mechs shuffle.** Below a quarter of the starter mech's speed, steps get shorter and softer instead of slower.
@@ -1337,12 +1337,14 @@ The body blocks are listed once, as medium. The other kinds have the numbers in 
 | 4 | Riot-Grade | Clean steel and thick armor | Small lights, vents, exhaust |
 | 5 | Military-Grade | Clean steel, real weapon shapes | Small lights, vents, exhaust |
 | 6 | Siege-Grade | Heavy steel, oversized shapes | Small lights, vents, exhaust |
-| 7 | Warlord-Grade | Bold shapes and moving pieces | Glowing energy, trails, a light aura |
-| 8 | Colossus-Grade | Huge shapes, exposed cores | Glowing energy, trails, a light aura |
-| 9 | Cataclysm-Grade | Exposed cores, barely contained | Glowing energy, trails, a light aura |
-| 10 | Extinction-Grade | Shapes that don't look human-made | Full aura, warped air, its own sounds and hit effects |
-| 11 | God-Grade | Shapes that don't look human-made, floating pieces | Full aura, warped air, its own sounds and hit effects |
-| 12 | Forbidden-Grade | Looks like it could end the world | Full aura, warped air, its own sounds and hit effects |
+| 7 | Warlord-Grade | Bold shapes and moving pieces | One living detail |
+| 8 | Colossus-Grade | Huge shapes, exposed cores | A whole piece taken over by the theme |
+| 9 | Cataclysm-Grade | Exposed cores, barely contained | Loose pieces that move around the part |
+| 10 | Extinction-Grade | Shapes that don't look human-made | Its own armor floats on a core, its own sounds and hit effects |
+| 11 | God-Grade | Shapes that don't look human-made, floating pieces | Light and floating pieces change its outline, its own sounds and hit effects |
+| 12 | Forbidden-Grade | Looks like it could end the world | A small world of its own, its own sounds and hit effects |
+
+The effects of grades 7 to 12 are the goal for [new parts from scratch](#new-parts-from-scratch). Parts from before keep their aura until they are replaced.
 
 - **Mechs look like the ones in Mech Revolution, and grade shows in wear, light and auras.** Justin asked for this on 2026-12-22 and said of [this row](references/mech-look/rarity-row.jpg) that it is exactly what they want. It replaces the Robocraft blend of 2026-12-21. Players still build every mech from parts: there are no prebuilt mechs. What that means is on [the page about the look](references/mech-look/README.md).
 - **Every type of part gets twelve different designs.** Justin asked for this on 2026-12-22, so parts don't look copied and pasted, and said after seeing [the twelve plain legs](models/plainlegs.md) that all the parts should follow that direction. The twelve share the joints and the finish, and each has its own main shapes, so you can tell them apart in plain grey.
@@ -1353,6 +1355,21 @@ The body blocks are listed once, as medium. The other kinds have the numbers in 
 - **Higher grades are stronger and worth a little more Power.** Power rises by about 5% of the Junk value per grade, and strength rises to match. If a Junk cannon is 100, a Military one is about 120 and a Forbidden one about 160. Strength means health, damage, push and how much a movement part carries. A higher grade doesn't change size, weight or speed. Weight and speed depend on the part's [style](#the-part-roster).
 - **Every kind of part has all 12 grades at launch.** A kind is a job, such as cannon, blade or leg. Each kind starts with 12 parts, one for each grade, in four [styles](#the-part-roster). More designs of each follow.
 - **The game grows sideways.** Depth is the 12 grades. Width is how many designs each grade has, see below. Updates add more of those, not more grades.
+
+#### The direction for parts
+
+**One strong idea, built into the machine. Alive, but calm.** Justin asked on 2026-12-22 for a way to put the direction and quality of parts into words. The [part direction guide](references/part-direction/README.md) does that with pictures of what they turned down and what they loved. It also has the check a part passes before Justin sees it, and the brief for a new part. Update it only when the direction changes, not after every verdict (Justin, 2026-12-22).
+
+The words are Claude's reading of Justin's verdicts. Use them in feedback, critiques and briefs:
+
+| Word | Not there yet | Right | Too far |
+| --- | --- | --- | --- |
+| Idea | Weak | Clear in one sentence, and the part still reads | Hides the part |
+| One piece | Stuck on | The effect grows out of the model | Covers it |
+| Core | Dull | Alive | Blinding |
+| Movement | Frozen | Calm, one slow loop | Cutscene |
+| Grandeur | Plain | Worth its rarity | Overloaded |
+| Any spot | Hat piece | Fits anywhere | Shapeless |
 
 #### Forbidden quality
 
@@ -1365,7 +1382,7 @@ Justin on 2026-12-22, about the lightning dragon EMP and six showpieces: "So the
 3. **Little movement:** a living core, slow breathing, slight floating, small lightning. Never "cutscene quality". A big moment only plays where it means something, such as the mirror that breaks when its shield goes down.
 4. **No "hat pieces".** A part looks right at every spot on a mech where it can be placed.
 5. **The core is never dull,** and the effects show what the part does. The dying star thruster draws its energy off a star.
-6. **It is worth its price.** In our simulation a Forbidden part costs 13,500 to 17,900 Robux in crates, so it has to look grand.
+6. **It is worth its price.** In our simulation a Forbidden part costs 13,500 to 17,900 Robux in crates, so it has to look grand. The first Event Horizon railgun was not grand enough. The second one is a benchmark now.
 7. **The game version looks as good as the approved preview.**
 
 **Our own checks, not Justin's words:**
@@ -1375,6 +1392,38 @@ Justin on 2026-12-22, about the lightning dragon EMP and six showpieces: "So the
 - 32 mechs that carry it run at 60 FPS. Phones are not measured yet.
 - Players can change its colors, effects included.
 - It still reads as the part it is, such as a wheel or a shield.
+
+#### New parts from scratch
+
+Justin asked for this on 2026-12-22: "Design the parts with their vfx so I can see how it looks put together". The model and its effects are designed together as one piece, for every type of part, from real references and never from our earlier parts. Plates and other [removed parts](#the-part-roster) don't come back, and body blocks stay as they are. The [parts made so far](references/new-parts/README.md) show what is meant. Parts that are in the game stay until Justin swaps them.
+
+**What Justin asked for:**
+
+- **Little movement.** One calm loop, such as breathing, slow turning or slight floating. No build-up and burst.
+- **No "hat pieces".** A part has no obvious top. It looks right on the front, the side, the back, the top and underneath, wherever it can be placed. Show each new part in at least two spots.
+- **Rarity shows in how far the effect goes.** The first samples were right for grade 7, and each grade above needs more. Extinction is a slight step up from what was shown for it, and Forbidden follows [its own quality bar](#forbidden-quality).
+- **Verdicts on single parts.** The repair beam with the phoenix egg moves from grade 9 to Forbidden (12), and the owl drone from grade 7 to Extinction (10). Both keep their idea and get what the higher grade needs. Justin called the Final Judgment cannon with its three bells "kind of eh", so it gets a new design. The state of every part is in [the list](references/new-parts/README.md).
+
+**A part reads as its type first, and its theme second** (Claude's reading of the verdict on the bells). The bells hid the cannon and said little about judgment. A cannon has to look like a heavy cannon in black outline, before any effect is added.
+
+**What each step adds** (Claude's choice). A grade keeps what the ones below it have, and it gets stronger through its design and its light, not through more movement:
+
+| Grade | What the part does |
+| --- | --- |
+| 7 Warlord | One detail is alive, such as blood that runs through a hose |
+| 8 Colossus | The theme has taken over a whole piece, such as a frozen calf or a storm in a glass ball |
+| 9 Cataclysm | Loose pieces move around the part |
+| 10 Extinction | The part's own armor floats on its core |
+| 11 God | Floating pieces and light change its outline |
+| 12 Forbidden | A small world of its own |
+
+**Rules for building them** (Claude's choice):
+
+- The effect comes out of the model. Cover the glow, and the theme can still be read.
+- All of a part's effect colors come from one main color, so players can recolor it.
+- Two sets differ in how they move, not only in color. Parts of one set share the idea of their effect.
+- The shape stays readable on a mech full of rare parts.
+- The game version keeps to the limits on meshes, bones and particles in this chapter, and is compared with the approved preview from the same camera.
 
 #### Several designs in each grade
 
@@ -1679,6 +1728,42 @@ Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and lef
 - The server picks the stock and checks every price and purchase.
 - **How a Robux deal works** (Claude's choice): Roblox sets the price on the product, so a part on sale needs a second, cheaper product. Only parts with both can come up. A deal shows up only if Roblox reports a lower price for it than for the normal product, so the discount is always real.
 
+### Shop plan
+
+Justin approved this plan on 2026-12-22. The research, the sources and the assumptions are in [the plan](https://claude.ai/artifact/NgULdM8nBHBhNqaGbgLgUf), which only Justin can open. The prices are Claude's, from research, because Justin left them to Claude on 2026-12-21. The live prices of RIVALS and Blade Ball were read from Roblox on 2026-12-22.
+
+Built in this order. "State" is how far each one is:
+
+| Step | What | Robux | Price reference | State |
+| --- | --- | --- | --- | --- |
+| 1 | [Starter pack](#small-items) with fixed contents | 59 | RIVALS starter bundle 59 | Built, no product yet |
+| 2 | [Season 1](#season-pass) pass | 480 | Blade Ball pass 480, RIVALS deluxe season bundle 749 | Server and tab built, no first day yet |
+| 2 | 1 level skip | 99 | RIVALS 99 | Built, no product yet |
+| 2 | 10 level skips | 799 | RIVALS 799 | Built, no product yet |
+| 3 | A whole mech look, one new set a month | 799 | RIVALS set 799 | Needs references and a preview for Justin first |
+| 3 | One piece of a look | 399 to 499 | RIVALS piece 499 | Same |
+| 4 | [Pilot ranks](#pilot-ranks) | Free | | Built |
+| 4 | One new item a week | The item's price | | Not designed |
+| 5 | Ads and paid creators | | | Prepared only. Spending needs a person's yes |
+
+- **Everyone starts a season with its first 2 levels done.** People finish more often when a card is already started ([the study](https://www.coglode.com/nuggets/endowed-progress-effect) was about a car wash, so we measure it).
+- **Mech looks are cosmetics only and never random.** 36 of the 42 products planned before this were crates or crate gifts, and some players can't buy those.
+- **Pilot ranks come from days played, never from spending.** Each new rank gives a small gift.
+- **The game's avatar setting stays on R15 only.** Roblox pays [$0.0054 instead of $0.0038 a Robux](https://create.roblox.com/docs/production/monetization/18-plus-devex-rate) for purchases by verified US adults, and one way to spawn as R6 ends that for the whole game.
+- **Ads come last,** once we know how many new players come back.
+
+**What we take from casinos, and what we leave out.** Justin asked on 2026-12-22 to learn from them. Many of our players are kids, so the line is Claude's:
+
+| We copy | We never do |
+| --- | --- |
+| Loyalty ranks | A near miss: no crate shows a rare part almost landing |
+| Small gifts for regulars | A loss dressed up as a win: a common part gets a small, honest show |
+| Bright, open rooms | Hidden cost, false timers or a currency between Robux and the item |
+| Wins celebrated by how rare they really are | "Buy another" after a bad crate |
+| | Slots, roulette or betting. Roblox [bans them](https://create.roblox.com/docs/production/promotion/content-ratings) |
+
+**The shop doesn't show what a whole Kingpin chase costs in Robux.** Justin decided that on 2026-12-22, because Roblox doesn't require it. What Roblox [does require](https://create.roblox.com/docs/production/monetization/paid-random-items) stays on the crate's page before the purchase: every outcome with its odds, and how many crates are left until the guaranteed Forbidden part.
+
 ### Server boosts
 
 Justin approved on 2026-12-21 boosts that one player buys for everyone in the server: double Scrap and double XP. The details are Claude's choices, from what top Roblox games sell on 2026-12-21: Shinobi Origins sells a server 2x for 15 minutes at 199 to 249 Robux, Steal a Brainrot a server 2x luck at 249, Roll a Username a 2x for 15 minutes at 49.
@@ -1698,7 +1783,8 @@ Justin approved on 2026-12-21 boosts that one player buys for everyone in the se
 
 Justin agreed on 2026-12-20 to a pass with a free track for everyone and a paid premium track, seasons of 8 weeks, and paid level skips. They want "season specific stuff like league or fortnite or marvel rivals". Every season has its own theme, and the premium track holds things made only for that season. What else a season changes is under [Season themes](#season-themes). The numbers and details below are Claude's choices.
 
-- **Levels:** 50 levels of 600 XP each, from the same match XP as account levels. That is about 150 decent fights, or 3 a day. At the end of a season everyone starts again at zero, and what they got stays theirs.
+- **Levels:** 50 levels of 600 XP each, from the same match XP as account levels. That is about 150 decent fights, or 3 a day. At the end of a season everyone starts again, and what they got stays theirs.
+- **The first 2 levels are a present.** Everyone starts a season on level 2 and gets those rewards after their first fight of it. It is part of the [shop plan](#shop-plan) Justin approved on 2026-12-22.
 - **Rewards arrive by themselves** when a level is reached. Buying the pass late gives everything of the levels already reached.
 - **Free track:** parts every fifth level, and 400 Scrap on every other level. Levels 8, 24 and 48 also give a [title](#titles).
 
@@ -1731,6 +1817,24 @@ Justin decided on 2026-12-21 that the words over a pilot's head are titles, earn
 - Season 1's titles, Claude's names after the mechyard theme: free track Yard Hand (level 8), Crane Jockey (24) and Mechyard Regular (48); premium track Hot Welder (5), Chrome Polisher (20), Foreman (45) and Yard Boss (50).
 - The Titles button in Inventory opens the menu to pick one. It lists every title with how to earn it, the player's own first, and their pilot stands beside it. Where the button is, is Claude's choice.
 
+### Pilot ranks
+
+Part of the [shop plan](#shop-plan) Justin approved on 2026-12-22: regulars get a rank from the days they played, never from spending. The numbers and names are Claude's choices, after [Warframe's Daily Tribute](https://wiki.warframe.com/Daily_Tribute), which counts all days ever played and takes nothing away for a day off.
+
+| Days played | Title | Scrap |
+| --- | --- | --- |
+| 3 | Fresh Clone | 400 |
+| 7 | Deckhand | 800 |
+| 14 | Rig Pilot | 1,200 |
+| 30 | Veteran | 1,600 |
+| 60 | Old Hand | 2,400 |
+| 100 | Iron Pilot | 3,200 |
+| 200 | Living Legend | 4,800 |
+
+- A day counts once, in UTC, with the first match in which the player deals damage. Days don't have to be in a row, and there is no reminder about a missed one.
+- A rank is a [title](#titles), so it shows over the pilot's head and in the Titles menu, which also says how many days they have. The match results name a new one.
+- The Scrap comes by itself. A rank never gives a crate or a part, and Robux can't buy a day.
+
 ### Season themes
 
 Justin decided on 2026-12-20 that a new season comes with a theme that changes the game around the player, not only the pass. Each one brings:
@@ -1753,11 +1857,11 @@ Claude's reading of the details:
 
 ### Small items
 
-Justin agreed on 2026-12-20 to sell these for 100 Robux or less. The prices are suggestions, and Justin sets the real ones.
+Justin agreed on 2026-12-20 to sell these for 100 Robux or less. The prices are suggestions. Claude sets the real ones from research, as Justin asked on 2026-12-21.
 
 | Item | Suggested Robux | What the player gets |
 | --- | --- | --- |
-| Starter pack | 49 to 99 | 3 Rustboxes, the Wasteland palette and 3,200 Scrap. Once for each player |
+| Starter pack | 59 | 1 Lamp Post (a Street railgun), 2 Lift Legs (Street legs), the Wasteland palette and 3,200 Scrap. Once for each player |
 | Level skip | 99 | 1 level of the season |
 | Palette | 25 to 75 | 12 colors that belong together |
 | Finish | 25 to 75 | Rust, Tread, Foil or Concrete |
@@ -1765,7 +1869,8 @@ Justin agreed on 2026-12-20 to sell these for 100 Robux or less. The prices are 
 | Kill banner | 25 to 50 | A banner that a player sees when you destroy them |
 | Mech slot | 79 to 99 | One more saved mech, starting as a copy of the one they pilot |
 
-- The starter pack holds crates, so its page shows the odds of a Rustbox before the purchase.
+- **The starter pack holds nothing random.** Justin approved fixed contents on 2026-12-22. Roblox counts a pack with a crate in it as a [paid random item](https://devforum.roblox.com/t/clarifying-requirements-for-paid-random-items/4654622), which some players can't buy. The parts are Claude's choice: a second kind of gun and a pair of legs, both better than the starter mech's and all of them earnable.
+- It stands on top of the [Extras tab](screens/README.md#extras) with a picture and a count for everything in it, and on Featured, until the player has it.
 - What emotes and banners look like, and which ones there are, is open. They aren't in the code yet.
 - Camouflage isn't in the list of finishes, because it needs a texture and [part models have none](#part-grades).
 
@@ -1816,7 +1921,7 @@ The 5% and 55% figures are starting guesses to tune in playtests. When part stat
 | Parts of grade 7 to 10 | Direct purchase | A chosen part, in the store or at a discount in the Black Market. See [Store](#store) |
 | Palettes and finishes | Direct purchase | More colors and materials for painting                                                                |
 | Season pass and level skips | Direct purchase | The premium track of one season, and levels of it. See [Season pass](#season-pass) |
-| Starter pack | Direct purchase with crates in it | 3 Rustboxes, a palette and Scrap, once. Restricted players get 3 fixed parts instead of the crates |
+| Starter pack | Direct purchase | 3 parts, a palette and Scrap, once. See [Small items](#small-items) |
 | Emotes, kill banners and mech slots | Direct purchase | See [Small items](#small-items) |
 | Gifts | Like the item | Any of these for a friend. See [Gifts](#gifts) |
 | XP or Scrap booster   | Direct purchase | More XP or Scrap from normal match rewards for a set time. It never affects Scrap looted in the arena |

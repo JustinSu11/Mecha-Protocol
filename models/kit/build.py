@@ -213,6 +213,14 @@ def main():
     if hasattr(module, "GLOW"):
         look = {**look, "Glow": (module.GLOW, "Neon")}
     paint(objects, look)
+    for o in objects:
+        # A part can say how much of a channel's paint is left at each point, so that heat fades out.
+        shade = getattr(module, "SHADES", {}).get(o.name.split(".")[0])
+        if shade:
+            layer = o.data.color_attributes.new("Color", "BYTE_COLOR", "CORNER")
+            for corner in o.data.loops:
+                much = shade(o.data.vertices[corner.vertex_index].co)
+                layer.data[corner.index].color = (much, much, much, 1)
     low = [min(v.co[i] for o in objects for v in o.data.vertices) for i in range(3)]
     high = [max(v.co[i] for o in objects for v in o.data.vertices) for i in range(3)]
     counts = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objects}
@@ -223,7 +231,7 @@ def main():
             print("KIT FAIL: leaves its block on axis", "XYZ"[i])
     def export(file):
         path = os.path.join(out, "parts", f"{file}.glb")
-        bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_yup=True, export_extras=True)
+        bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_yup=True, export_extras=True, export_vertex_color="ACTIVE")
 
     export(name)
     if "Fist" in name:
