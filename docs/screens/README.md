@@ -173,6 +173,12 @@ Redesigned by Claude on 2026-12-21 with the roblox-ui-creation skill, in the sho
 
 The upright phone was drawn by Claude on 2026-12-22 in the Robocraft look, because the ten cards got too narrow there and their names broke over several lines. The cards stand on two lines of five and the contracts below each other. That is Claude's choice, not approved by Justin yet. The coins and crates in it are stand-ins.
 
+Time played was drawn by Claude on 2026-12-22 in the Robocraft look, after Justin asked for a daily row for it too. He has seen the picture and hasn't said yes or no yet. The steps come from [Tower Defense Simulator](https://tds.fandom.com/wiki/Playtime_Rewards), and the cards from the match row. The tab for matches is now called Matches, so three tabs fit on an upright phone.
+
+| Screen | PC, phone sideways below, upright phone at the right |
+| --- | --- |
+| Time played tab | [time-played](daily/time-played.jpg) |
+
 ## Admin panel
 
 Designed by Claude on 2026-12-21 with the roblox-ui-creation skill, in the shop's look, from what HD Admin and Adonis offer. Justin approved it the same day. The design is at the bottom of [the game screens canvas](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e). Names and numbers are sample data. In the game, the Bots card has no bracket list: bots follow the match's bracket.
