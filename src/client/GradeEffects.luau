@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Auras = require(Shared:WaitForChild("Auras"))
 local Barrel = require(Shared:WaitForChild("Barrel"))
 local Detail = require(Shared:WaitForChild("Detail"))
 local Footprint = require(Shared:WaitForChild("Footprint"))
@@ -81,6 +82,10 @@ end
 
 -- The effect of a part's grade only stands in until it has its own.
 local function template(folder: Instance, id: string, name: string): Instance?
+	-- A part in the approved look has the aura of its set instead, which PartAuras plays.
+	if name == "Wake" and Auras.list[id] then
+		return nil
+	end
 	local own = ownTemplate(folder, id, name)
 	if own then
 		return own
