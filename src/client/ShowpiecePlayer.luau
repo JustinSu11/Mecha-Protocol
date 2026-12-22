@@ -22,8 +22,12 @@ local PICTURES: { [string]: string } = {
 	Puff = "rbxasset://textures/particles/smoke_main.dds",
 	Dot = "rbxasset://textures/particles/sparkles_main.dds",
 }
-local SIDES: { [string]: Enum.NormalId } =
-	{ Front = Enum.NormalId.Front, Top = Enum.NormalId.Top, Bottom = Enum.NormalId.Bottom }
+local SIDES: { [string]: Enum.NormalId } = {
+	Front = Enum.NormalId.Front,
+	Back = Enum.NormalId.Back,
+	Top = Enum.NormalId.Top,
+	Bottom = Enum.NormalId.Bottom,
+}
 
 -- Something that sits on a spot, and follows the bone of that spot if it has one.
 type Placed<Look, Made> = { look: Look, made: Made, spot: Attachment }

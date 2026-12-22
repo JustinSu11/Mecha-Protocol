@@ -51,6 +51,19 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D226. Dead Star, the seventh showpiece: judge the look
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 12:45 UTC, by Claude
+
+Justin approved the preview of a thruster that runs on a dying star. [The sheet](models/star-thruster.md) shows it next to the model for the game. It works like D221.
+
+1. **Now:** judge the sheet with the seven questions. It has no wireframe view, because Claude's computer can't draw it.
+2. **Leave the upload to Claude.** Please don't sync the branch before it is merged.
+
+**How we know it works:** in Studio the streams run from the star into the nozzle, the calm flame points straight back, the big flame joins it while the pilot boosts, and 32 mechs with two of these thrusters each hold 60 frames per second.
+
 ### D225. Slow Burn, the sixth showpiece: judge the look
 
 - **Owner:** Danny's agent

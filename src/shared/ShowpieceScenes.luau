@@ -5,6 +5,7 @@ local ShowpieceKit = require("./ShowpieceKit")
 local scenes: { [string]: ShowpieceKit.Scene } = {}
 for _, scene in
 	{
+		require("./DyingStar") :: ShowpieceKit.Scene,
 		require("./IceWolf") :: ShowpieceKit.Scene,
 		require("./OtherMirror") :: ShowpieceKit.Scene,
 		require("./RamClock") :: ShowpieceKit.Scene,
