@@ -119,6 +119,26 @@ local MOUTHS: { [string]: Vector3 } = {
 -- The pipe of every mortar leans this far to the front, in degrees from straight up.
 local LEAN = math.rad(28)
 
+-- The guns whose model is held on both sides, so it can hang either way up.
+local HELD_ON_BOTH_SIDES = { Railgun = true, Scattergun = true }
+
+-- How far the model of a gun turns around its own barrel to stand upright, in the space of its block. `frame` is where the
+-- block goes on a mech that stands upright. Every gun is mounted by its left side, so without this it hangs upside
+-- down on the left of a mech and lies on its side on the roof. A gun that points straight up or down stays as it is.
+function Barrel.roll(id: string, frame: CFrame): number
+	if not HELD_ON_BOTH_SIDES[Parts.jobs[id]] then
+		return 0
+	end
+	local best, highest = 0, frame.UpVector.Y
+	for turn = 90, 270, 90 do
+		local height = (frame * CFrame.Angles(0, 0, math.rad(turn))).UpVector.Y
+		if height > highest + 0.01 then
+			best, highest = turn, height
+		end
+	end
+	return best
+end
+
 -- How the model of a gun turns toward `target`, in the space of its block. A mortar only turns on its base, which stays
 -- flat, because its shells go up and over anyway.
 function Barrel.facing(block: BasePart, target: Vector3): CFrame
@@ -127,14 +147,16 @@ function Barrel.facing(block: BasePart, target: Vector3): CFrame
 	if part and part.gun and part.gun.lob then
 		toward = Vector3.new(toward.X, 0, toward.Z)
 	end
+	local roll = block:GetAttribute("Roll")
+	local rest = CFrame.Angles(0, 0, if typeof(roll) == "number" then math.rad(roll) else 0)
 	if toward.Magnitude < 1e-3 then
-		return CFrame.identity
+		return rest
 	end
 	local reach = block:GetAttribute("Reach")
 	if typeof(reach) == "number" then
 		toward = Barrel.shown(toward, reach)
 	end
-	local up = if math.abs(toward.Unit.Y) > 0.99 then Vector3.xAxis else Vector3.yAxis
+	local up = if math.abs(toward.Unit:Dot(rest.UpVector)) > 0.99 then rest.RightVector else rest.UpVector
 	-- A drone floats, so it stays upright however its snap is turned. Straight up and down have no upright.
 	if part and part.gap then
 		local sky = block.CFrame:VectorToObjectSpace(Vector3.yAxis)
