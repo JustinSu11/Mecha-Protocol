@@ -73,10 +73,12 @@ def over(target, paint):
     return np.concatenate([srgb(c), a], -1)
 
 
-def save(folder, name, picture):
+def save(folder, name, picture, size):
+    """Drawn bigger than it is kept: the small pictures look the same on the part and need a quarter of the memory or less."""
     from PIL import Image
 
-    Image.fromarray((np.clip(picture, 0, 1) * 255 + 0.5).astype(np.uint8)).save(os.path.join(folder, f"{name}.png"))
+    whole = Image.fromarray((np.clip(picture, 0, 1) * 255 + 0.5).astype(np.uint8))
+    whole.resize((size, size), Image.Resampling.BOX).save(os.path.join(folder, f"{name}.png"))
 
 
 def bumps(height, strength):
@@ -105,10 +107,10 @@ def cracks(u, v, cells=7, seed=4):
 
 
 def scales(u, v, across=16, along=22):
-    """Rows of round scales that lie over each other, and plates under the belly: how light, how much of an edge, whether it is
-    the belly, and how high."""
+    """Rows of round scales that lie over each other, and plates under the belly: how light, how much of an edge, and
+    whether it is the belly."""
     pick = np.random.default_rng(7).uniform(0.82, 1.12, (along, across))
-    light, edge, high = np.zeros_like(u), np.zeros_like(u), np.full(u.shape, -1.0)
+    light, edge = np.zeros_like(u), np.zeros_like(u)
     row = np.floor(v * along).astype(int)
     for back in range(3):  # rows further to the front lie on top of the ones behind them
         r = row - back
@@ -121,20 +123,18 @@ def scales(u, v, across=16, along=22):
         own = (0.42 + 0.58 * np.clip(y, 0, 1)) * pick[r % along, k.astype(int) % across] - 0.16 * np.exp(-((x / 0.13) ** 2)) * (y < 0.85)
         light = np.where(on, own, light)
         edge = np.where(on, rim**1.6, edge)
-        high = np.where(on, 0.35 + 0.65 * y - 0.35 * x**2 - 0.5 * np.clip(rim - 0.55, 0, 1), high)
     angle = np.abs(u - 0.5) * 360
     border = 139 + 3 * np.sin(v * 24 * np.pi)
     belly, plate = angle > border, (v * 12) % 1
     light = np.where(belly, 0.55 + 0.5 * plate, light)
     edge = np.where(belly, np.clip((plate - 0.84) / 0.16, 0, 1), edge)
-    high = np.where(belly, 0.2 + 0.9 * plate**0.7, high)
-    return light * (1 - 0.6 * np.clip(1 - np.abs(angle - border) / 3.2, 0, 1)), edge, belly, high
+    return light * (1 - 0.6 * np.clip(1 - np.abs(angle - border) / 3.2, 0, 1)), edge, belly
 
 
 def skin(folder, n=1024):
     x, y = np.meshgrid((np.arange(n) + 0.5) / n, (np.arange(n) + 0.5) / n)
     u = np.clip(x / SKIN, 0, 1)
-    light, edge, belly, high = scales(u, y)
+    light, edge, belly = scales(u, y)
     back = np.abs(u - 0.5)[..., None] * 2  # 0 on the back, 1 under the belly
     glow = np.clip(cracks(u, y), 0, 1)
     dark = ramp(SCALE, light * (0.62 + 0.75 * back[..., 0]))
@@ -153,10 +153,8 @@ def skin(folder, n=1024):
     pupil = (np.abs(x - EYE[0] - 0.001) < 0.0025) & (np.abs(y - EYE[1]) < 0.011)
     head = np.where(eye[..., None], np.where(pupil[..., None], 0.004, 0.25), head)
     color, glow = np.where(side[..., None], head, color), np.where(side, eye & ~pupil, glow)
-    save(folder, "DragonSkin_color", over(color, PAINT["Primary"]))
-    save(folder, "DragonSkin_glow", glow)
-    normal = bumps(high, 14 * n / 1536)
-    save(folder, "DragonSkin_normal", np.where((x > SKIN - 0.003)[..., None], [0.5, 0.5, 1], normal))
+    save(folder, "DragonSkin_color", over(color, PAINT["Primary"]), 512)
+    save(folder, "DragonSkin_glow", glow, 512)
 
 
 def shades(folder, n=256):
@@ -167,7 +165,7 @@ def shades(folder, n=256):
         mine = np.floor(x * len(KINDS)) == i
         color = ramp(SHADES[kind], (x * len(KINDS) - i - 0.08) / 0.84) * open_
         out[mine] = over(color, PAINT["Accent" if kind in ("mane", "mouth") else "Secondary"])[mine]
-    save(folder, "DragonShades_color", out)
+    save(folder, "DragonShades_color", out, 128)
 
 
 def rock(folder, n=512):
@@ -184,11 +182,34 @@ def rock(folder, n=512):
         return (at(0, 0) * (1 - s) + at(1, 0) * s) * (1 - t) + (at(0, 1) * (1 - s) + at(1, 1) * s) * t
 
     f = sum(0.5 / 1.8**k * noise(4 << k) for k in range(6))
-    crack = np.exp(-(((noise(6) - 0.5 + 0.5 * (f - 0.5)) / 0.014) ** 2))
-    gray = np.clip(0.22 + f * 0.72 - crack * 0.16, 0, 1)
+    where = noise(6) - 0.5 + 0.5 * (f - 0.5)
+    crack = np.exp(-((where / 0.02) ** 2))
+    lip = np.exp(-(((where - 0.05) / 0.025) ** 2))
+    # Broken stone: uneven facets of two sizes, each leaning its own way, with light worn edges between the big ones.
+    high, tone, edge = f * 0.5 - 0.6 * crack, 0, 0
+    for cells, much in ((5, 1.0), (13, 0.4)):
+        spots, lean = pick.uniform(size=(cells, cells, 2)), pick.uniform(-1, 1, size=(cells, cells, 3))
+        u, v = x * cells + 0.5 * (noise(4) - 0.5), y * cells + 0.5 * (noise(4) - 0.5)
+        i, j = np.floor(u).astype(int), np.floor(v).astype(int)
+        first, second = np.full(u.shape, 9.0), np.full(u.shape, 9.0)
+        rise, shade = np.zeros_like(u), np.zeros_like(u)
+        for di in (-1, 0, 1):
+            for dj in (-1, 0, 1):
+                k = (i + di) % cells, (j + dj) % cells
+                dx, dy = i + di + spots[k][..., 0] - u, j + dj + spots[k][..., 1] - v
+                d = np.hypot(dx, dy)
+                near = d < first
+                second = np.where(near, first, np.minimum(second, d))
+                first = np.where(near, d, first)
+                rise = np.where(near, dx * lean[k][..., 0] + dy * lean[k][..., 1], rise)
+                shade = np.where(near, lean[k][..., 2], shade)
+        high = high + 0.6 * much * rise
+        tone = tone + 0.09 * much * (shade + rise)
+        edge = edge + much * np.exp(-(((second - first) / 0.07) ** 2)) * noise(9)
+    gray = np.clip(0.2 + f * 0.6 + tone + 0.24 * edge + 0.1 * lip - 0.3 * crack, 0, 1)
     gray = np.where(gray <= 0.04045, gray / 12.92, ((gray + 0.055) / 1.055) ** 2.4)
-    save(folder, "Boulder_color", over(gray[..., None] * linear("#d8d0cc"), PAINT["Hardware"]))
-    save(folder, "Boulder_normal", bumps(np.clip(f * 0.8 - crack * 0.5, 0, 1), 9))
+    save(folder, "Boulder_color", over(gray[..., None] * linear("#e6dcd6"), PAINT["Hardware"]), 256)
+    save(folder, "Boulder_normal", bumps(high, 7), 256)
 
 
 if __name__ == "__main__":

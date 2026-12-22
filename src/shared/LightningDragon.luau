@@ -17,7 +17,118 @@ LightningDragon.COLORS = {
 	-- The core that holds the boulders up, and the dust it pulls in.
 	core = { 138, 92, 255 },
 	dust = { 160, 130, 255 },
+	-- The disk around the core: white-hot where the gas is about to fall in, then pink, then the purple of the core.
+	hot = { 255, 236, 250 },
+	warm = { 255, 96, 214 },
 }
+
+-- The asset IDs of the two white pictures from models/kit/dragon_core.py, once they are uploaded.
+LightningDragon.PICTURES = { disk = "", lens = "", soft = "rbxasset://textures/particles/sparkles_main.dds" }
+
+export type Layer = {
+	picture: string,
+	color: string,
+	-- Lies in the disk, and otherwise faces the camera.
+	flat: boolean,
+	-- How wide it is when it appears and when it is gone, in studs.
+	from: number,
+	to: number,
+	-- Seconds it stays, how many are there at once, and how far it turns in a second, in degrees.
+	lasts: number,
+	copies: number,
+	turn: number,
+	bright: number,
+	clear: number,
+	-- Phones and mechs further away leave this one out.
+	extra: boolean,
+}
+
+-- How far the disk leans, around x and z.
+LightningDragon.LEAN = { 0.34, 0.3 }
+-- The black hole, from the back to the front. Gas winds inward in the disk, faster and hotter toward the middle, and the hole
+-- bends the light of the disk's far side over its top and under its bottom.
+LightningDragon.LAYERS = {
+	{
+		picture = "soft",
+		color = "core",
+		flat = false,
+		from = 8,
+		to = 8,
+		lasts = 1,
+		copies = 2,
+		turn = 0,
+		bright = 1,
+		clear = 0.7,
+		extra = false,
+	},
+	{
+		picture = "disk",
+		color = "core",
+		flat = true,
+		from = 12,
+		to = 5,
+		lasts = 3,
+		copies = 4,
+		turn = 70,
+		bright = 2.4,
+		clear = 0.2,
+		extra = false,
+	},
+	{
+		picture = "disk",
+		color = "warm",
+		flat = true,
+		from = 7.5,
+		to = 3.4,
+		lasts = 1.8,
+		copies = 3,
+		turn = 150,
+		bright = 1.5,
+		clear = 0.2,
+		extra = true,
+	},
+	{
+		picture = "disk",
+		color = "hot",
+		flat = true,
+		from = 4.6,
+		to = 3,
+		lasts = 1,
+		copies = 2,
+		turn = 320,
+		bright = 1.5,
+		clear = 0.1,
+		extra = false,
+	},
+	{
+		picture = "lens",
+		color = "warm",
+		flat = false,
+		from = 5,
+		to = 5,
+		lasts = 1,
+		copies = 2,
+		turn = 0,
+		bright = 1.4,
+		clear = 0.2,
+		extra = false,
+	},
+	{
+		picture = "lens",
+		color = "hot",
+		flat = false,
+		from = 4.6,
+		to = 4.6,
+		lasts = 1,
+		copies = 2,
+		turn = 0,
+		bright = 1.1,
+		clear = 0.35,
+		extra = false,
+	},
+} :: { Layer }
+-- The boulders that lose dust to the core, in long bent streams.
+LightningDragon.STREAMS = { "Rock3", "Rock4", "Rock6", "Rock11", "Rock12" }
 
 -- Everything starts over after this long.
 LightningDragon.SECONDS = 8

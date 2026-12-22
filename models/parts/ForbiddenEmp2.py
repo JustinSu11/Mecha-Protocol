@@ -22,13 +22,16 @@ GRADE = "Forbidden"
 COLORS = (*PAINT.values(), "#eac49a")
 MATERIALS = {"Hardware": "Slate"}
 GLOW = "#8a5cff"
-# The pictures that kit/dragon_skin.py draws, by channel: color, and then bumps and glow where it has them.
+# The pictures that kit/dragon_skin.py draws, by channel: color, bumps and glow, where it has them.
 TEXTURES = {
-    "Primary": ["DragonSkin_color", "DragonSkin_normal", "DragonSkin_glow"],
+    "Primary": ["DragonSkin_color", None, "DragonSkin_glow"],
     "Secondary": ["DragonShades_color"],
     "Accent": ["DragonShades_color"],
     "Hardware": ["Boulder_color", "Boulder_normal"],
 }
+EFFECTS = ["CoreDisk", "CoreLens"]  # from kit/dragon_core.py, for the black hole that the game draws
+# The light of the cracks: its color and strength while nothing moves, as in src/shared/LightningDragon.luau and its player.
+SHINE = {"Primary": ["#589cff", 3.2]}
 SIZE = (14, 14, 14)
 CORE = np.array([0, -2.2, 0])  # the middle of the black ball
 
@@ -105,9 +108,9 @@ class Showpiece(Part):
             o.data.name = {"Hardware": "Primary", "Secondary": "Primary", "Accent": "Detail"}.get(channel, channel)
             for corner, place in zip(o.data.loops, o.data.uv_layers[0].data):
                 at = o.data.vertices[corner.vertex_index].co
-                x, y = BLACK if at.xy.length < 1.2 and abs(at.z - CORE[1]) < 1.2 else METAL
+                x, y = BLACK if at.xy.length < 1.25 and abs(at.z - CORE[1]) < 1.25 else METAL
                 place.uv = x, 1 - y
-        made += self.dragon() + self.stones()
+        made += self.dragon() + self.stones() + self.veins()
         made = join(made)
         at = {name: tuple(to_blender(np.array([place]))[0]) for name, place in POSE["at"].items()}
         rig(made, {**at, "Orbit": tuple(to_blender(CORE[None])[0])})
@@ -173,6 +176,56 @@ class Showpiece(Part):
         return made
 
 
+    def veins(self):
+        """Glowing cracks on the side of each boulder that the core pulls at. They are thin strips, so they need no picture."""
+        shapes, pick = boulders(), np.random.default_rng(8)
+        points, faces, bones = [], [], []
+        for i, stone in enumerate(POSE["rocks"]):
+            p, f, _ = shapes[stone["shape"]]
+            p = place(stone["at"], p)
+            middle = p.mean(0)
+            size = np.linalg.norm(p - middle, axis=1).mean()
+            a, b, c = (p[f[:, k]] for k in range(3))
+
+            def on_rock(way, a=a, b=b, c=c, middle=middle):
+                """Where a line from the middle of the boulder leaves it, and which way is out there."""
+                e, g, h = b - a, c - a, np.cross(way, c - a)
+                det = (e * h).sum(1)
+                det = np.where(np.abs(det) < 1e-9, 1e-9, det)
+                t = middle - a
+                u, q = (t * h).sum(1) / det, np.cross(t, e)
+                v, far = (way * q).sum(1) / det, (g * q).sum(1) / det
+                hit = np.where((u >= 0) & (v >= 0) & (u + v <= 1) & (far > 0), far, -1)
+                k = hit.argmax()
+                out = np.cross(e[k], g[k])
+                return middle + way * hit[k], out / np.linalg.norm(out)
+
+            first = CORE - middle
+            first /= np.linalg.norm(first)
+            turn = pick.uniform(0, math.tau)
+            for branch in range(4):
+                way, last, angle = first, None, turn + branch * math.tau / 4 + pick.uniform(-0.4, 0.4)
+                right = np.cross(first, [0.3, 1, 0.2])
+                right /= np.linalg.norm(right)
+                up, steps = np.cross(right, first), int(pick.integers(5, 9))
+                for k in range(steps + 1):
+                    at, out = on_rock(way)
+                    angle += pick.uniform(-0.7, 0.7)
+                    go = right * math.cos(angle) + up * math.sin(angle)
+                    side = np.cross(out, go)
+                    side *= 0.075 * size * (1 - k / steps) ** 0.8 / max(np.linalg.norm(side), 1e-6)
+                    points += [at + out * 0.03 - side, at + out * 0.03 + side]
+                    bones += [i, i]
+                    n = len(points)
+                    if k:
+                        faces += [(n - 4, n - 2, n - 3), (n - 3, n - 2, n - 1)]
+                    way = way + go * 0.17
+                    way /= np.linalg.norm(way)
+        bones = np.array(bones)[:, None]
+        names = [f"Rock{i + 1}" for i in range(17)]
+        return [object_from("Glow", to_blender(np.array(points)), np.array(faces), bones, np.ones_like(bones, float), names)]
+
+
 def build():
     assert len(POSE["bones"]) == LEGS + len(LIMBS)
     p = Showpiece("ForbiddenEmp2", SIZE, seed=77)
@@ -189,6 +242,6 @@ def build():
         c, s = math.cos(a), math.sin(a)
         p.horn("Primary", [(c * 4.6, s * 4.6, -5.0), (c * 5.6, s * 5.6, -3.8), (c * 6.0, s * 6.0, -2.4), (c * 5.4, s * 5.4, -1.2)], [0.85, 0.75, 0.55, 0.12], 6, 0.6, (-s, c, 0))
         p.horn("Accent", [(c * 5.0, s * 5.0, -5.1), (c * 6.1, s * 6.1, -3.9), (c * 6.45, s * 6.45, -2.7)], [0.3, 0.28, 0.1], 6)
-    # The core that holds it all up. The game adds the ring of light around it.
-    p.ball("Primary", (0, 0, CORE[1]), 0.95, 24)
+    # The core that holds it all up. The game adds the disk of light around it.
+    p.ball("Primary", (0, 0, CORE[1]), 1.2, 28)
     return p

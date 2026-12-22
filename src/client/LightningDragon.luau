@@ -29,14 +29,16 @@ local LASTS, WAITS = 0.3, 0.45
 local SPARK_WIDE, HALO_WIDE = 0.1, 1.1
 -- The glow that runs along the body with a charge: its pieces, how much of the body each covers, and how wide they are.
 local GLOWS, GLOW_LONG, GLOW_WIDE = 6, 0.045, 3
--- The ring of light around the core: how far out its middle is, how wide it is, and how it is tilted.
-local RING_OUT, RING_WIDE, RING_TILT = 1.45, 1.7, CFrame.Angles(0.15, 0, 0.12)
+-- The streams of dust: how wide they are at the boulder, and how far from the middle of the core they end.
+local STREAM_WIDE, STREAM_ENDS = 0.4, 1.25
+-- The pulse after a charge: how long it takes and how wide it gets.
+local WAVE_LASTS, WAVE_WIDE = 0.6, 20
 -- How bright the cracks in the scales are, and how much more right after a charge.
 local CRACKS, CRACKS_BURST = 3.2, 3
 -- A soft dot that every Roblox client has. Stretched over a beam, it takes away the hard edges.
 local SOFT = "rbxasset://textures/particles/sparkles_main.dds"
--- A thin ring that every client has too, and how big it has to be to lie on the edge of the ball.
-local EDGE, EDGE_WIDE = "rbxasset://textures/particles/explosion01_shockwave_main.dds", 2.4
+-- A thin ring that every client has too.
+local EDGE = "rbxasset://textures/particles/explosion01_shockwave_main.dds"
 
 type Spark = { corners: { Attachment }, beams: { Beam }, gap: Motion.Gap?, ends: number, starts: number, jumps: number }
 type Shown = {
@@ -51,6 +53,8 @@ type Shown = {
 	cracks: { SurfaceAppearance },
 	core: PointLight?,
 	flash: PointLight?,
+	wave: ParticleEmitter,
+	wasBurst: boolean,
 	drawn: number,
 }
 local shown: { [BasePart]: Shown } = {}
@@ -82,45 +86,82 @@ local function soft(from: Attachment, to: Attachment, color: { number }, wide: n
 	return made
 end
 
--- A ring of light that turns around the core, and a glow behind its black ball.
-local function ring(holder: Part)
-	-- Two half circles. Each end points along the circle, and this much of a curve makes it round.
-	local ends: { Attachment } = {}
-	for i, side in { 1, -1 } do
-		local at = Instance.new("Attachment")
-		at.CFrame = RING_TILT * CFrame.new(side * RING_OUT, 0, 0) * CFrame.Angles(0, -side * math.pi / 2, 0)
-		at.Parent = holder
-		ends[i] = at
-	end
-	for i = 1, 2 do
-		local half = soft(ends[i], ends[3 - i], Motion.COLORS.core, RING_WIDE, 0.1)
-		half.CurveSize0, half.CurveSize1 = RING_OUT * 4 / 3, RING_OUT * 4 / 3
-		half.Brightness = 3
-		half.Segments = 16
-		half.FaceCamera = false
-		half.TextureSpeed = 0.5
-		half.Enabled = true
-		half.Parent = holder
-	end
-	-- A glow behind the ball, and a bright edge around it that always faces the camera.
-	local middle = Instance.new("Attachment")
-	middle.Parent = holder
-	for _, each in { { texture = SOFT, size = 4.6, near = -0.8 }, { texture = EDGE, size = EDGE_WIDE, near = 1 } } do
-		local glow = Instance.new("ParticleEmitter")
-		glow.Texture = each.texture
-		glow.Color = ColorSequence.new(rgb(Motion.COLORS.core))
-		glow.Rate, glow.Lifetime, glow.Speed = 4, NumberRange.new(1), NumberRange.new(0)
-		glow.Size = NumberSequence.new(each.size)
-		glow.Transparency = NumberSequence.new({
+-- The black hole: a disk of gas that winds inward, and its light bent around the ball. `Motion.LAYERS` has every layer.
+local function hole(holder: Part, isLight: boolean)
+	local disk, facing = Instance.new("Attachment"), Instance.new("Attachment")
+	disk.CFrame = CFrame.Angles(Motion.LEAN[1], 0, Motion.LEAN[2])
+	disk.Parent, facing.Parent = holder, holder
+	for _, layer in Motion.LAYERS do
+		if layer.extra and isLight then
+			continue
+		end
+		local made = Instance.new("ParticleEmitter")
+		made.Name = "Layer"
+		made.Texture = Motion.PICTURES[layer.picture]
+		made.Color = ColorSequence.new(rgb(Motion.COLORS[layer.color]))
+		made.Rate, made.Lifetime = layer.copies / layer.lasts, NumberRange.new(layer.lasts)
+		made.Size = NumberSequence.new(layer.from, layer.to)
+		-- One fades in while another fades out, so the brightness stays the same.
+		made.Transparency = NumberSequence.new({
 			NumberSequenceKeypoint.new(0, 1),
-			NumberSequenceKeypoint.new(0.5, 0.4),
+			NumberSequenceKeypoint.new(0.5, layer.clear),
 			NumberSequenceKeypoint.new(1, 1),
 		})
-		glow.LightEmission, glow.LightInfluence, glow.Brightness = 1, 0, 2
-		glow.ZOffset = each.near
-		glow.LockedToPart = true
-		glow.Parent = middle
+		made.LightEmission, made.LightInfluence, made.Brightness = 1, 0, layer.bright
+		made.LockedToPart = true
+		if layer.flat then
+			-- It lies flat across the way it flies, so it needs a speed that nobody can see.
+			made.Orientation = Enum.ParticleOrientation.VelocityPerpendicular
+			made.Speed = NumberRange.new(0.01)
+			made.Rotation, made.RotSpeed = NumberRange.new(0, 360), NumberRange.new(layer.turn)
+		else
+			made.Speed = NumberRange.new(0)
+		end
+		made.SpreadAngle = Vector2.zero
+		made.Parent = if layer.flat then disk else facing
 	end
+end
+
+-- Dust that a boulder loses to the core. It flies along the disk and bends around the ball before it falls in.
+local function stream(holder: Part, rock: string)
+	local out = vector(Motion.bones[rock].at) - vector(Motion.CORE)
+	local side = Vector3.yAxis:Cross(out).Unit
+	local from, to = Instance.new("Attachment"), Instance.new("Attachment")
+	local start = out * 0.86
+	from.CFrame = CFrame.lookAt(start, start + side - out.Unit * 0.5) * CFrame.Angles(0, math.pi / 2, 0)
+	-- It arrives on the other side of the ball.
+	local finish = (side - out.Unit * Vector3.new(1, 0, 1)).Unit * STREAM_ENDS
+	to.CFrame = CFrame.lookAt(finish, finish + Vector3.yAxis:Cross(finish)) * CFrame.Angles(0, math.pi / 2, 0)
+	from.Parent, to.Parent = holder, holder
+	local made = soft(from, to, Motion.COLORS.dust, STREAM_WIDE, 0.25)
+	made.Name = "Stream"
+	made.Width1 = STREAM_WIDE / 4
+	made.Color = ColorSequence.new(rgb(Motion.COLORS.dust), rgb(Motion.COLORS.hot))
+	made.TextureMode, made.TextureLength, made.TextureSpeed = Enum.TextureMode.Wrap, 2.6, 0.9
+	made.CurveSize0, made.CurveSize1 = out.Magnitude * 0.45, out.Magnitude * 0.3
+	made.Brightness = 2
+	made.Segments = 14
+	made.Enabled = true
+	made.Parent = holder
+end
+
+-- The pulse of the EMP: a ring that races outward along the disk.
+local function wave(holder: Part): ParticleEmitter
+	local at = Instance.new("Attachment")
+	at.CFrame = CFrame.Angles(Motion.LEAN[1], 0, Motion.LEAN[2])
+	at.Parent = holder
+	local made = Instance.new("ParticleEmitter")
+	made.Name = "Wave"
+	made.Texture = EDGE
+	made.Color = ColorSequence.new(rgb(Motion.COLORS.hot), rgb(Motion.COLORS.halo))
+	made.Lifetime, made.Speed, made.Enabled = NumberRange.new(WAVE_LASTS), NumberRange.new(0.01), false
+	made.Size = NumberSequence.new(2, WAVE_WIDE)
+	made.Transparency = NumberSequence.new(0, 1)
+	made.LightEmission, made.LightInfluence, made.Brightness = 1, 0, 3
+	made.Orientation = Enum.ParticleOrientation.VelocityPerpendicular
+	made.LockedToPart = true
+	made.Parent = at
+	return made
 end
 
 local function spark(holder: Part): Spark
@@ -203,7 +244,7 @@ local function add(block: BasePart, mech: Model, skin: Instance, isLight: boolea
 	for _ = 1, if isLight then FEW else BURST do
 		table.insert(sparks, spark(holder))
 	end
-	ring(holder)
+	hole(holder, isLight)
 	local along: { Attachment }, glows: { Beam } = {}, {}
 	for i = 1, GLOWS + 1 do
 		along[i] = Instance.new("Attachment")
@@ -219,13 +260,17 @@ local function add(block: BasePart, mech: Model, skin: Instance, isLight: boolea
 	end
 	local cracks: { SurfaceAppearance } = {}
 	for _, item in skin:GetDescendants() do
-		if item:IsA("SurfaceAppearance") then
+		-- Only the dragon's skin has cracks that glow.
+		if item:IsA("SurfaceAppearance") and item.Parent and item.Parent.Name == "Body_Primary" then
 			table.insert(cracks, item)
 		end
 	end
 	local coreLight: PointLight?, flash: PointLight? = nil, nil
 	if not isLight then
 		dust().Parent = holder
+		for _, rock in Motion.STREAMS do
+			stream(holder, rock)
+		end
 		coreLight = lamp(Motion.COLORS.core, 18, 2.4, holder)
 		flash = lamp(Motion.COLORS.halo, 24, 0, holder)
 	end
@@ -242,6 +287,8 @@ local function add(block: BasePart, mech: Model, skin: Instance, isLight: boolea
 		cracks = cracks,
 		core = coreLight,
 		flash = flash,
+		wave = wave(holder),
+		wasBurst = false,
 		drawn = 0,
 	}
 end
@@ -368,6 +415,10 @@ local function crackle(dragon: Shown, now: number, clock: number)
 		-- They flicker a little all the time.
 		item.EmissiveStrength = CRACKS + 0.5 * math.sin(clock * 23) * math.sin(clock * 7.1) + burst * CRACKS_BURST
 	end
+	if burst > 0 and not dragon.wasBurst then
+		dragon.wave:Emit(1)
+	end
+	dragon.wasBurst = burst > 0
 	if dragon.flash then
 		dragon.flash.Brightness = math.min(strong, 3) * 0.8 + burst * 1.5
 	end

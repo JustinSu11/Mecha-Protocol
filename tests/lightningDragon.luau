@@ -102,6 +102,9 @@ local function thing(class: string): any
 	function methods.GetAttribute(_, name)
 		return self.attributes[name]
 	end
+	function methods.Emit(_, count)
+		self.emitted = (self.emitted or 0) + count
+	end
 	function methods.Destroy(object)
 		object.Parent = nil
 	end
@@ -228,6 +231,7 @@ local module = luau.load(luau.compile(fs.readFile("src/client/LightningDragon.lu
 		Enum = kinds,
 		CFrame = setmetatable({ identity = CFrame.new() }, { __index = CFrame }),
 		Vector3 = setmetatable({ yAxis = Vector3.new(0, 1, 0), one = Vector3.new(1, 1, 1) }, { __index = Vector3 }),
+		Vector2 = setmetatable({ zero = roblox.Vector2.new(0, 0) }, { __index = roblox.Vector2 }),
 		Color3 = roblox.Color3,
 		ColorSequence = { new = values },
 		NumberSequence = { new = values },

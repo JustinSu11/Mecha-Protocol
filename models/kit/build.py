@@ -223,7 +223,11 @@ def main():
         if low[i] < -part.size[i] / 2 - 0.01 or high[i] > part.size[i] / 2 + 0.01:
             print("KIT FAIL: leaves its block on axis", "XYZ"[i])
     bpy.ops.export_scene.gltf(
-        filepath=os.path.join(out, "parts", f"{name}.glb"), export_format="GLB", export_yup=True, export_extras=True
+        filepath=os.path.join(out, "parts", f"{name}.glb"),
+        export_format="GLB",
+        export_yup=True,
+        export_extras=True,
+        export_vertex_color="ACTIVE",  # the colors of a mesh, if it has any
     )
     if "check" not in sys.argv:
         render(objects, part.size, name, out)
