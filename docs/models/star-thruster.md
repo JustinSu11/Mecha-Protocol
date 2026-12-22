@@ -10,10 +10,10 @@ A dying star in a cage of plates, like a Dyson sphere. Its fire is drawn off int
 | --- | --- | --- | --- | --- |
 | `Primary` | The dish behind the star, the collar and ribs of the nozzle, the shells on the spars | `#1b1826` | 2,434 | 1,500 |
 | `Secondary` | The plates of the cage and the bands on the nozzle | `#2d2742` | 2,386 | 1,500 |
-| `Accent` | Gold rims, clamps, and the middle of each plate | `#e8bd78` | 2,200 | 1,500 |
+| `Accent` | Gold rims, clamps, and the middle of each plate | `#eaa860` | 2,200 | 1,500 |
 | `Hardware` | The foot, the bell of the nozzle and the spars | `#3a3542` | 1,602 | 900 |
 | `Detail` | Bolts | `#8d86a0` | 1,152 | 200 |
-| `Glow` | The star, its arcs, the streams, the lights and the flame in the nozzle. Darker fire is a shade of the brightest | `#ffcf7a` | 19,240 | 4,199 |
+| `Glow` | The star, its arcs, the streams, the lights and the flame in the nozzle. Darker fire is a shade of the brightest | `#ffb056` | 19,240 | 4,199 |
 
 **Two models:** every mech carries the light one, with 9,799 triangles and no bones. The closest few show the full one, with 29,014.
 

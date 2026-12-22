@@ -17,9 +17,9 @@ from kit.skies import clouds
 
 GRADE = "Forbidden"
 # Nearly black steel, violet steel, pale gold, the steel of the nozzle, and pale steel for small pieces.
-COLORS = ("#1b1826", "#2d2742", "#e8bd78", "#3a3542", "#8d86a0")
+COLORS = ("#1b1826", "#2d2742", "#eaa860", "#3a3542", "#8d86a0")
 # The brightest fire. Darker fire is redder too.
-GLOW = "#ffcf7a"
+GLOW = "#ffb056"
 SIZE = (12, 20, 12)
 # Where the star is on the long axis and how big it is. Its fire runs from there to the mouth of the nozzle.
 STAR, RADIUS, MOUTH = 2.9, 2.7, -2.9

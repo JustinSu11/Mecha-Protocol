@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local EffectColor = require(Shared:WaitForChild("EffectColor"))
+local Fork = require(Shared:WaitForChild("Fork"))
 local FullSkin = require(script.Parent:WaitForChild("FullSkin"))
 local ShowpieceKit = require(Shared:WaitForChild("ShowpieceKit"))
 local ShowpieceScenes = require(Shared:WaitForChild("ShowpieceScenes"))
@@ -134,7 +135,7 @@ local function lampOf(look: ShowpieceKit.Lamp, colors: ShowpieceKit.Colors, spot
 	local made: Light
 	if look.to then
 		local cone = Instance.new("SpotLight")
-		cone.Face, cone.Angle, cone.Range = SIDES[look.to], 150, look.reach
+		cone.Face, cone.Angle, cone.Range = SIDES[look.to], look.wide or 150, look.reach
 		made = cone
 	else
 		local bulb = Instance.new("PointLight")
@@ -186,7 +187,8 @@ local function add(block: BasePart, near: Showpieces.Near, scene: ShowpieceKit.S
 	local follows = if scene.rolls then block else near.skin.PrimaryPart or block
 	-- On a wall the scene is turned, and the foot isn't.
 	local turned = block:GetAttribute(Upright.ATTRIBUTE)
-	local at = if typeof(turned) == "CFrame" then turned else CFrame.identity
+	-- What rolls sits on the block, and the model of a wheel on the other side of the mech is turned around.
+	local at = if typeof(turned) == "CFrame" then turned elseif scene.rolls then Fork.turn(block) else CFrame.identity
 	holder.CFrame = follows.CFrame * at
 	local weld = Instance.new("Weld")
 	weld.Part0, weld.Part1, weld.C0 = follows, holder, at

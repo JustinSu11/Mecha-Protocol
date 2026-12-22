@@ -20,7 +20,8 @@ from kit.skies import clouds
 
 GRADE = "Forbidden"
 # Parchment, brass, purple leather, dark violet steel, and the pale cyan of the second ink.
-COLORS = ("#dccb98", "#e0a045", "#8a2a9a", "#5a5266", "#78ffe6")
+# The paper and the brass are warmer than they should look, because the blue sky of the arena takes that away again.
+COLORS = ("#d2b27c", "#e08c3a", "#8a2a9a", "#5a5266", "#78ffe6")
 MATERIALS = {"Primary": "SmoothPlastic", "Accent": "Leather", "Detail": "Neon"}
 GLOW = "#ff46e6"
 SIZE = (20, 20, 8)

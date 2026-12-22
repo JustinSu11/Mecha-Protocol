@@ -8,12 +8,12 @@ A tire of volcanic rock that floats on molten lava, around a whirlpool of it (`F
 
 | Channel | What it is | Color | Full | Light |
 | --- | --- | --- | --- | --- |
-| `Primary` | The crust: 75 slabs of broken rock | `#645657` | 5,568 | 5,568 |
+| `Primary` | The crust: 75 slabs of broken rock | `#75563f` | 5,568 | 5,568 |
 | `Secondary` | The rim, five spokes and the hub | `#231d27` | 1,994 | 1,400 |
 | `Accent` | The red enamel on them | `#8c1a12` | 870 | 600 |
 | `Hardware` | The arm that holds the wheel. Black and red are shades of it | `#8c6464` | 900 | 600 |
 | `Detail` | Bolts and the axle in the middle | `#4c4850` | 734 | 260 |
-| `Glow` | The lava. Darker lava is a shade of the brightest | `#ffa83c` | 10,504 | 8,999 |
+| `Glow` | The lava. Darker lava is a shade of the brightest | `#ff8e2c` | 10,504 | 8,999 |
 
 **Two models:** every mech carries the light one, with 17,427 triangles and no bones. The closest few show the full one, with 20,570.
 

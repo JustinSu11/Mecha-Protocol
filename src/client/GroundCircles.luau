@@ -27,6 +27,8 @@ type Circle = {
 	pieces: { BasePart },
 	-- What hangs under the part.
 	falling: { BasePart },
+	-- How see-through the part is on this device, from 0 to 1.
+	hidden: number,
 	-- Where the ground under the part was at the last look, and which way it faces.
 	at: Vector3,
 	up: Vector3,
@@ -43,6 +45,23 @@ local function remove(block: BasePart)
 		for _, piece in circle.falling do
 			piece:Destroy()
 		end
+	end
+end
+
+-- The player's own parts turn see-through when they are in the way of the aim (src/client/ClearAim.luau). The runes go with them.
+local function follow(block: BasePart, circle: Circle)
+	local skin = block:FindFirstChild("Skin")
+	local root = if skin and skin:IsA("Model") then skin.PrimaryPart else nil
+	local hidden = if root then root.LocalTransparencyModifier else 0
+	if hidden == circle.hidden then
+		return
+	end
+	circle.hidden = hidden
+	for _, piece in circle.pieces do
+		piece.LocalTransparencyModifier = hidden
+	end
+	for _, piece in circle.falling do
+		piece.LocalTransparencyModifier = hidden
 	end
 end
 
@@ -85,6 +104,7 @@ local function add(block: BasePart, ground: ShowpieceKit.Ground, parent: Instanc
 		ground = ground,
 		pieces = pieces,
 		falling = if ground.falls then copies(ground.falls, parent) else {},
+		hidden = 0,
 		at = Vector3.zero,
 		up = Vector3.yAxis,
 	}
@@ -179,6 +199,7 @@ function GroundCircles.start()
 				remove(block)
 				continue
 			end
+			follow(block, circle)
 			-- The part moved since the last look, so the circle slides along the ground that was there.
 			local at, up = circle.at, circle.up
 			local gone = Vector3.new(block.Position.X - at.X, 0, block.Position.Z - at.Z)

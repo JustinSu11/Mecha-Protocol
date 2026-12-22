@@ -21,7 +21,7 @@ GRADE = "Forbidden"
 # The mirror's paint is the color of its moon, and the skies of the shards are shares of white.
 COLORS = ("#dcf6e2", "#ffffff", "#4c5355", "#4c5355", "#b4ffa0")
 MATERIALS = {"Primary": "SmoothPlastic", "Secondary": "SmoothPlastic"}
-GLOW = "#a0f06e"
+GLOW = "#8ce058"
 SIZE = (14, 14, 14)
 # Shares of a channel's paint: the housing is darker than the claws, and the glass has silver edges with green sides.
 DARK, SILVER, SEAM = (0.13, 0.12, 0.12), (0.58, 0.36, 0.86), (0.35, 0.8, 0.25)

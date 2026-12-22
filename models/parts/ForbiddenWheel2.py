@@ -18,10 +18,11 @@ from kit.skies import clouds
 
 GRADE = "Forbidden"
 # Rock, dark steel, red enamel, the steel of the fork (black and red are shades of it), and pale steel for small pieces.
-COLORS = ("#645657", "#231d27", "#8c1a12", "#8c6464", "#4c4850")
+# The rock is browner and the lava redder than they should look, because the arena is bluer and brighter than the preview.
+COLORS = ("#75563f", "#231d27", "#8c1a12", "#8c6464", "#4c4850")
 MATERIALS = {"Primary": "Slate"}
 # The brightest lava. Darker lava is redder too.
-GLOW = "#ffa83c"
+GLOW = "#ff8e2c"
 SIZE = (10, 24, 24)
 SECTORS = 12
 # How far from the axle the lava is, and where the crust starts and ends. It breathes 0.1 studs further out.
