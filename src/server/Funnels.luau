@@ -144,15 +144,20 @@ function Funnels.launched(squadOf: { [Player]: number })
 	end
 end
 
--- Call when a match ends for a player who stayed to the end. `match` is what they did, if they fought at all.
-function Funnels.finished(player: Player, match: Achievements.Match?, won: boolean, scrap: number)
+-- Call once it is clear whether the player's squad won.
+function Funnels.result(player: Player, won: boolean)
+	Tracking.event(player, "MatchResult", 1, if won then "Won" else "Lost")
+end
+
+-- Call when a match is over for a player: their mech is destroyed, or the match ended. `match` is what they did, if
+-- they fought at all.
+function Funnels.finished(player: Player, match: Achievements.Match?, scrap: number)
 	Tracking.step(player, "Match", "Finished", round)
 	matchesFinished[player] = (matchesFinished[player] or 0) + 1
 	if matchesFinished[player] == 1 then
 		onboarding(player, "First match finished")
 	end
 	Tracking.event(player, "MatchScrap", scrap)
-	Tracking.event(player, "MatchResult", 1, if won then "Won" else "Lost")
 	if not match then
 		return
 	end

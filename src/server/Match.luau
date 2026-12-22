@@ -10,18 +10,16 @@ local ArenaLaunch = require(script.Parent.ArenaLaunch)
 local ArenaRotation = require(script.Parent.ArenaRotation)
 local BotPlan = require(script.Parent.BotPlan)
 local BotSquads = require(script.Parent.BotSquads)
-local ClanHall = require(script.Parent.ClanHall)
 local Docks = require(script.Parent.Docks)
 local Fights = require(script.Parent.Fights)
 local Funnels = require(script.Parent.Funnels)
 local MatchClock = require(script.Parent.MatchClock)
+local MatchPay = require(script.Parent.MatchPay)
 local MechHealth = require(script.Parent.MechHealth)
 local MoveGuard = require(script.Parent.MoveGuard)
 local PlayerData = require(script.Parent.PlayerData)
 local ReadyCheck = require(script.Parent.ReadyCheck)
 local Scavenging = require(script.Parent.Scavenging)
-local ServerBoosts = require(script.Parent.ServerBoosts)
-local Showcase = require(script.Parent.Showcase)
 local Squads = require(script.Parent.Squads)
 local Standings = require(script.Parent.Standings)
 
@@ -168,6 +166,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		table.clear(launchedWith)
 		BotSquads.clear()
 		Fights.clear()
+		MatchPay.clear()
 		Funnels.newRound()
 		ArenaRotation.prepareBreak(yard)
 		published:SetAttribute("Scoreboard", "")
@@ -189,14 +188,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			local save = PlayerData.get(player)
 			launchedWith[player] = if save then save.builds[save.selected] else nil
 			mech:SetAttribute("InMatch", true)
-			player:SetAttribute("EarnedScrap", nil)
-			player:SetAttribute("EarnedOvertime", nil)
-			player:SetAttribute("EarnedXP", nil)
-			player:SetAttribute("EarnedCrates", nil)
-			player:SetAttribute("EarnedFeats", nil)
-			player:SetAttribute("EarnedContracts", nil)
-			player:SetAttribute("EarnedMatchRewards", nil)
-			player:SetAttribute("Won", nil)
+			MatchPay.forget(player)
 			MoveGuard.pause(mech)
 			local together = riders[entry.airlock]
 			if not together then
@@ -278,50 +270,22 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		BotSquads.start(enemiesOf)
 	end
 
+	-- In Solo a pilot who is out can't win anymore. In a squad the others may still win for them.
+	local isAlone = squadSize == 1
+
+	-- Pays the fighters whose mech is gone, so they can leave without losing anything.
+	local function payTheDestroyed()
+		for player, mech in fighters do
+			if player.Parent and Docks.piloted(player) ~= mech then
+				MatchPay.out(player, mech, launchedWith[player], isAlone)
+			end
+		end
+	end
+
 	local function payEveryone(winner: number?)
 		for player, mech in fighters do
 			if player.Parent then
-				-- Server boosts and Overtime add to the normal pay, never to the Scrap still held from the arena.
-				local normal = Fights.payout(mech, squadOf[player] == winner)
-				local payout = ServerBoosts.apply(normal)
-				local overtime = PlayerData.useOvertime(player, normal.scrap)
-				local scrap = payout.scrap + overtime + Scavenging.held(mech)
-				PlayerData.earn(player, scrap, payout.xp)
-				player:SetAttribute("EarnedScrap", scrap)
-				player:SetAttribute("EarnedOvertime", overtime)
-				player:SetAttribute("EarnedXP", payout.xp)
-				-- Only for the results card. The server already paid the win out.
-				player:SetAttribute("Won", squadOf[player] == winner)
-				local feats = Fights.feats(mech, squadOf[player] == winner)
-				local achieved = if feats then PlayerData.recordFeats(player, feats) else {}
-				player:SetAttribute("EarnedFeats", table.concat(achieved, " "))
-				local contracts = if feats then PlayerData.recordContracts(player, feats) else {}
-				player:SetAttribute("EarnedContracts", table.concat(contracts, " "))
-				local rewards = if feats then PlayerData.recordMatchRewards(player, feats) else {}
-				player:SetAttribute("EarnedMatchRewards", table.concat(rewards, " "))
-				-- As with crates, only a match with damage dealt counts as a day played.
-				player:SetAttribute("EarnedRank", if Fights.dealtDamage(mech) then PlayerData.countDay(player) else "")
-				Funnels.finished(player, feats, squadOf[player] == winner, scrap)
-				local crates = PlayerData.finishFirstMatch(player)
-				if Fights.dealtDamage(mech) then
-					for _, id in PlayerData.finishFight(player) do
-						table.insert(crates, id)
-					end
-				end
-				player:SetAttribute("EarnedCrates", table.concat(crates, " "))
-				local score, build = Fights.rankedScore(mech), launchedWith[player]
-				if score > 0 and build then
-					task.spawn(function()
-						local ok, problem = pcall(Showcase.record, player, score, build)
-						if not ok then
-							warn(`The leaderboard missed {player.UserId}'s score: {problem}`)
-						end
-						ok, problem = pcall(ClanHall.addScore, player, score)
-						if not ok then
-							warn(`The clan board missed {player.UserId}'s score: {problem}`)
-						end
-					end)
-				end
+				MatchPay.finish(player, mech, launchedWith[player], squadOf[player] == winner, isAlone)
 			end
 		end
 	end
@@ -456,6 +420,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		end
 		if clock.phase == "Fight" then
 			published:SetAttribute("Scoreboard", Scoreboard.encode(board()))
+			payTheDestroyed()
 		end
 
 		if failed then
