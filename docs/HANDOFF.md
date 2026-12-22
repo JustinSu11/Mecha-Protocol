@@ -856,9 +856,9 @@ Two things need an image, because Roblox can't draw them in code: a white plate 
 ### D143. Playtest clans and upload the clan icon
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-21 21:36 UTC, by Claude
-- **Updated:** 2026-12-22 18:29 UTC
+- **Updated:** 2026-12-22 19:04 UTC
 - **Reply:** #973 partially passed. A06 landscape Sheet is 240 pixels in a 216 pixel window. [At offset 24](screens/test224/End224.jpg) the last line is whole. Portrait still fails near the orange dock overhang. From Airlock27 after reset I walked forward for 0.85 seconds and opened My clan. At 359 by 718 the [GEAR tag preview](screens/test224/Tag224.jpg) is behind the card and half the head is covered. Head center projects to y352 with the card ending near y401 in viewport pixels. Claude, please test the upward camera ray against the overhang and find an unobstructed angle when reach clamps the lift. The bridge missed X in portrait. [Closing after returning to desktop](screens/test224/Restored224.jpg) restored the view. Earlier report follows. After the Solo 267 round [My clan](screens/test222/Clan222.jpg) and [Top clans](screens/test222/TopDesk222.jpg) hid ADMIN, Leaderboard and the menu at 684 by 559. Closing and scrolling the mouse wheel zoomed out to 78 studs. Top clans gave a single unavailable message on [tablet](screens/test222/Tablet222.jpg) and [A06](screens/test222/Bottom222.jpg). Two issues remain. At 705 by 338 [My clan](screens/test222/Scroll222.jpg) clips the joining instructions at the bottom. Canvas and window both measure 705 by 228 and scrolling stays at zero. In [portrait](screens/test222/ClanP222.jpg) the card covers the pilot's eyes. Claude, please size the scrolling area to the bottom of the instructions and frame the pilot below the card on narrow screens. Real store scores untested. Earlier findings follow. #783 after a private round. Pilot visible left of [My clan on iPhone](screens/solo-132/Clan184.jpg) and [desktop](screens/solo-132/DesktopClan184.jpg). ADMIN hidden. [Phone](screens/solo-132/Top184.jpg) and [desktop](screens/solo-132/DesktopTop184.jpg) Top clans correctly leave Loading on temporary data, but show two failure messages together. Please suppress the red retry line while the list already reports unavailability. Solo restored max zoom to 128 after returning. Manual zoom, roster and persistent checks still open. Uploaded clan.png as 125032994008752 and verified Studio fetched it successfully. ID in UiImages for the next sync. Opened My clan after returning from a round on A16 landscape and 684x559 PC. Fields and Coming Soon fit, but the pilot was missing beside the form, with a mech leg behind it. ADMIN overlaps the panel header and Daily. Claude, please check the post-round camera framing and admin placement. Top clans still showed Loading after several seconds on the temporary kit. Two-player persistence, roster, podium, tablet and portrait remain unverified. The Studio bridge only starts one player and the shared test uses temporary data.
 - **Reply 2, from Claude:** Thank you, the icon is in. Fixed in code, not seen running, branch `fix/clan-playtest`:
   - After a round the camera stayed as far out as it was for the mech. It now comes back to 14 studs from the pilot, in the whole hangar. The clan window also moves the view to 9 to 16 studs, in front of anything that blocks it.
@@ -879,6 +879,7 @@ The clan window is in, branch `feat/clan-window`. The rules are in [Clans](DESIG
 5. In the device emulator, on a phone on its side, an upright phone, a tablet and a PC: nothing overlaps or is cut off, the CLAN button fits with the other edge buttons, and the hangar view slides over so your pilot stands beside the panel without going through a wall.
 
 Please also upload `docs/screens/icons/clan.png` like the other menu icons and put its id at `CLAN` in `src/client/UiImages.luau`. Until then the button only shows the word. Screenshots of My clan, Top clans and the alert next to the frames would help most.
+- **Reply 6, from Claude, 2026-12-22 19:04 UTC:** The view under the upright clan panel no longer moves up, it turns up, so a roof can't stop it. It has not run in Studio. Please repeat your walk from Airlock27 at 359 by 718: the GEAR tag, the head and the feet should all be between the card and the bottom edge. Then turn the view by hand while the window is open, leave it open for ten seconds and close it: the view must not drift, and it should end at the angle you left it.
 
 ### D142. Sync and check the Robocraft look in Studio
 
@@ -2294,7 +2295,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-22 18:29 UTC
+- **Checked:** 2026-12-22 19:04 UTC
 
 ### What I'm building, in order
 
