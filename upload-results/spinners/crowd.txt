@@ -1,0 +1,9 @@
+CROWD | 1 empty | fps 60.1 | p95 17.9 ms | renderCPU 0.0036 | GPU 0.0015 | physics 0.0001 | heartbeat 0.0002 | tris 9816 | draws 3 | mechs 1 | parts 136 | view 1920x1080
+CROWD | 1 tanks without belts | fps 60.1 | p95 18.3 ms | renderCPU 0.0050 | GPU 0.0022 | physics 0.0016 | heartbeat 0.0003 | tris 164211 | draws 27 | mechs 33 | parts 2834 | view 1920x1080
+CROWD | 1 tanks with belts | fps 60.1 | p95 18.4 ms | renderCPU 0.0048 | GPU 0.0023 | physics 0.0013 | heartbeat 0.0003 | tris 215585 | draws 30 | mechs 33 | parts 2670 | view 1920x1080
+CROWD | 1 tanks with belts, standing | fps 60.1 | p95 17.9 ms | renderCPU 0.0039 | GPU 0.0023 | physics 0.0002 | heartbeat 0.0002 | tris 244018 | draws 42 | mechs 33 | parts 3108 | view 1920x1080
+CROWD | 2 tanks with belts, standing | fps 60.1 | p95 17.6 ms | renderCPU 0.0035 | GPU 0.0026 | physics 0.0002 | heartbeat 0.0002 | tris 244030 | draws 42 | mechs 33 | parts 3108 | view 1920x1080
+CROWD | 2 tanks with belts | fps 60.1 | p95 18.5 ms | renderCPU 0.0048 | GPU 0.0027 | physics 0.0015 | heartbeat 0.0003 | tris 234655 | draws 48 | mechs 33 | parts 3166 | view 1920x1080
+CROWD | 2 tanks without belts | fps 60.0 | p95 18.5 ms | renderCPU 0.0047 | GPU 0.0021 | physics 0.0014 | heartbeat 0.0003 | tris 161371 | draws 26 | mechs 33 | parts 2838 | view 1920x1080
+CROWD | 2 empty | fps 60.1 | p95 17.6 ms | renderCPU 0.0035 | GPU 0.0024 | physics 0.0000 | heartbeat 0.0002 | tris 9816 | draws 3 | mechs 1 | parts 136 | view 1920x1080
+CROWD done
