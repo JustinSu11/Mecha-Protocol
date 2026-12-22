@@ -66,7 +66,7 @@ Justin said on 2026-12-21 that "the hangar needs texture rework". Claude reads t
 
 ![Mock-up of one bay, now and new](hangar-textures-mockup.jpg)
 
-This is a Blender mock-up of a bay, not the game: the first version, seen straight on, above the second. Dock 01 and the walls of Bay 01 behind it have the first version in the shared place. The second replaces it once its pictures are uploaded, and Justin sees that bay before the other 31. Built from:
+This is a Blender mock-up of a bay, not the game: the first version, seen straight on, above the second. Dock 01 and the walls of Bay 01 behind it have the first version in the shared place. The pictures of the second are uploaded (2026-12-21), but nobody has put them on Dock 01 yet. Justin sees that bay before the other 31. Built from:
 
 - **[Robocraft's early garage](https://www.indiedb.com/games/robocraft/images/the-garage-save-as-many-robots-as-you-like):** a smooth grey floor divided by thin lines, so the robot stands out.
 - **[A real Air Force hangar](https://www.constructiondive.com/news/safety-markings-in-hangars-concrete-floor-eliminate-usaf-maintenance/155383/):** polished concrete with colored walkways set into it.
