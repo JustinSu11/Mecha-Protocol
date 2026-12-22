@@ -150,13 +150,18 @@ function StoreScreen.start()
 			end
 			lines[1] = UiText.colored(lines[1], hex)
 			table.insert(lines, 1, `<font size="24"><b>{UiText.colored(string.upper(part.name), hex)}</b></font>`)
-			table.insert(lines, `<b>You have {have}.</b> {spare} spare.`)
+			table.insert(lines, `<b>You have {have}</b>, {spare} spare.`)
 			if message ~= "" then
 				table.insert(lines, `<b>{UiText.colored(message, Ui.colors.hazard:ToHex())}</b>`)
 			end
 			info.Text = table.concat(lines, "\n")
 			local cost = price(id)
-			Ui.tintBuy(buyButton, PartPrices.buy(id))
+			if cost then
+				Ui.tintBuy(buyButton, PartPrices.buy(id))
+			else
+				-- Green only ever means that it can be bought.
+				Ui.tint(buyButton, "Off")
+			end
 			buyButton.Text = if cost then `BUY FOR {cost}` else unsold(id)
 			sellButton.Text = `SELL A SPARE FOR {UiText.number(PartPrices.sell(id) or 0)} SCRAP`
 			PartPreview.part(stand.view, id)

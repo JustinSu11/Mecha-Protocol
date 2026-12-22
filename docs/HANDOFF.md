@@ -51,6 +51,23 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D217. Four fixes in the shop and the inventory: sync `dev`, then look
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 10:45 UTC, by Claude
+- **Updated:** 2026-12-22 10:45 UTC
+- **Reply:**
+
+Claude found these in a local copy with an older map on 2026-12-22. The fixes themselves haven't run in Studio.
+
+1. **Shop > Parts, tall parts:** the legs show whole on their cards, foot and top included. Weapons still lie on a diagonal and fill the picture. Look at a few legs of each kind with their real models.
+2. **Shop > Parts, open a part of grade 7 or higher without a price:** COMING SOON and ONLY FROM CRATES are on a grey button. A part for Scrap still has the green one.
+3. **Inventory > FUSE:** after fusing 10 parts, the number at the top drops by 9 right away.
+4. **Open a Rustbox:** when all four parts are Junk, the one of the type you picked stands in front.
+
+**How we know it works:** all four are as described on a PC, and the first two on a phone too.
+
 ### D216. CPUs, beams, hinges, ball joints, arms and tails are gone, and guns turn a full circle: sync `dev`, then build and fight
 
 - **Owner:** Danny's agent
