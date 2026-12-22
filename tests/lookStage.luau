@@ -205,6 +205,14 @@ reduced.ReducedMotionEnabled = true
 stage.play("Destroyed")
 assert(not hasMech() and count("Tree") == 1, "no picture of the end without motion")
 
+-- Switching to another look: nothing of the last one stays while the next one loads, whatever moment they pick meanwhile.
+stage.clear()
+assert(not hasMech() and count("Tree") + count("Bloom") == 0, "the last look stays under the name of the next one")
+stage.play("Destroyed")
+stage.step(1)
+assert(not hasMech() and count("Tree") + count("Bloom") == 0, "the last look comes back while the next one loads")
+stage.play("Fight")
+
 -- Blueprint arriving: the sheet and the lines are there before the mech, the mech is built into them, and then it stands
 -- alone.
 reduced.ReducedMotionEnabled = false

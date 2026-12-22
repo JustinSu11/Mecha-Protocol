@@ -42,6 +42,7 @@ local GIVES: { [string]: { [LookStage.Moment]: string } } = {
 	},
 }
 local BUTTONS_TALL, BUTTONS_WIDE, BUTTONS_GAP = 40, 124, 6
+local LOADING, FAILED = "Loading your mech...", "Your mech didn't load."
 
 -- A small diamond in front of a line, orange for the moment on the stage.
 local function mark(isShown: boolean): string
@@ -83,6 +84,19 @@ function LookPage.create(menu: HangarMenu.Menu, order: number, ask: (id: string)
 	row.Parent = menu.side
 	local list = Ui.list(row, BUTTONS_GAP, true)
 	list.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+	-- Stands in for the mech while it loads, with a button if that failed.
+	local note = Ui.label(menu.side, "", 18)
+	note.AnchorPoint = Vector2.new(0.5, 1)
+	note.Position = UDim2.fromScale(0.5, 0.5)
+	note.Size = UDim2.new(1, 0, 0, 28)
+	note.TextXAlignment = Enum.TextXAlignment.Center
+	Ui.outline(note)
+	local again = Ui.button(menu.side, "TRY AGAIN", 1)
+	again.AnchorPoint = Vector2.new(0.5, 0)
+	again.Position = UDim2.new(0.5, 0, 0.5, 8)
+	again.Size = UDim2.fromOffset(BUTTONS_WIDE, BUTTONS_TALL)
+	again.TextSize = 16
 
 	local title = Ui.section(menu.panel, "Mech look", order)
 	local info, card = Ui.card(menu.panel, order + 1)
@@ -171,12 +185,26 @@ function LookPage.create(menu: HangarMenu.Menu, order: number, ask: (id: string)
 	end)
 
 	local function show(look: Looks.Look)
+		-- The look they saw before must not stay under this one's name.
+		stage.clear()
+		note.Text, note.Visible, again.Visible = LOADING, true, false
 		local build = LookPage.load()
 		-- They may have closed the page by now.
-		if build and current == look then
+		if current ~= look then
+			return
+		end
+		if build then
 			stage.show(build, look)
+			note.Visible = false
+		else
+			note.Text, again.Visible = FAILED, true
 		end
 	end
+	again.Activated:Connect(function()
+		if current then
+			show(current)
+		end
+	end)
 
 	write()
 	return {
