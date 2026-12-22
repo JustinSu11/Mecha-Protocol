@@ -30,7 +30,7 @@ local rewards: { Reward } = {
 	{ id = "JunkBallJoint", count = 1 },
 	{ id = "JunkTrack", count = 2 },
 	{ id = "JunkHoverStabilizer", count = 1 },
-	{ id = "JunkPlate", count = 4 },
+	{ id = "JunkLeg", count = 2 },
 	{ id = "JunkTail", count = 1 },
 	{ id = "JunkThruster", count = 2 },
 	{ id = "JunkCannon", count = 1 },

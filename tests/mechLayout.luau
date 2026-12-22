@@ -14,14 +14,13 @@ local function isAt(spot: MechLayout.Spot, x: number, y: number, z: number): boo
 	return near(spot.position.x, x) and near(spot.position.y, y) and near(spot.position.z, z)
 end
 
--- The starter mech on the 10-stud grid: frames left, right and on top of the CPU, plates front and back, a leg under
+-- The starter mech on the 10-stud grid: frames left, right and on top of the CPU, in front of it and behind it, a leg under
 -- the outer half of each side frame and a cannon high on the right of the top frame, reaching forward past it.
 local build = StarterKit.build
 local spots = MechLayout.place(build)
 assert(isAt(spots[2], 20, 0, 0) and isAt(spots[3], -20, 0, 0), "The side frames fill the cells beside the CPU")
 assert(isAt(spots[4], 0, 20, 0), "The top frame sits on the CPU")
-assert(isAt(spots[5], 0, 0, -12) and isAt(spots[6], 0, 0, 12), "Plates cover the front and the back")
-assert(spots[6].back.z == -1 and spots[6].up.y == 1, "The back plate faces backward and stays upright")
+assert(isAt(spots[5], 0, 0, -20) and isAt(spots[6], 0, 0, 20), "Frames cover the front and the back")
 assert(isAt(spots[7], 25, -35, 0) and isAt(spots[8], -25, -35, 0), "The legs hang under the side frames")
 assert(isAt(spots[9], 16, 25, -10) and spots[9].back.z == 1, "The cannon points forward and reaches past its frame")
 local low, high = MechLayout.bounds(build, spots)

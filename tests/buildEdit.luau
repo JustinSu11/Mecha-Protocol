@@ -29,14 +29,42 @@ local function find(build: BuildRules.Build, id: string, x: number, y: number, z
 	return nil
 end
 
--- Builds are made on the grid, like Robocraft's cubes. Taking off a frame also takes off what only it held: the
--- leg under it. The old build stays as it was.
+local function count(list: { [number]: boolean }): number
+	local total = 0
+	for _ in list do
+		total += 1
+	end
+	return total
+end
+-- No two parts share a cell, joined or loose.
+local function overlapFree(build: BuildRules.Build): boolean
+	local each, taken = MechLayout.cells(build)
+	for index, cells in each do
+		for _, c in cells do
+			if taken[MechLayout.cellKey(c)] ~= index then
+				return false
+			end
+		end
+	end
+	return true
+end
+
+-- Builds are made on the grid, like Robocraft's cubes. Taking off a frame leaves the leg under it where it was, loose,
+-- as Robocraft's garage did with cubes that weren't connected. The old build stays as it was.
 local starter = StarterKit.build
 assert(BuildRules.onGrid(starter) and #starter == 9)
 local rightFrame = assert(find(starter, "JunkFrame", 1, 0, 0))
-local oneLeg = BuildEdit.remove(starter, rightFrame)
-assert(#oneLeg == 7 and #starter == 9, "The leg under the frame should go with it")
-assert(find(oneLeg, "JunkLeg", -3, -2, 0) and not find(oneLeg, "JunkLeg", 1, -2, 0))
+local withLoose = BuildEdit.remove(starter, rightFrame)
+assert(#withLoose == 8 and #starter == 9, "Only the frame comes off")
+local hanging = assert(find(withLoose, "JunkLeg", 2, -2, 0), "The leg stays where it was")
+assert(count(BuildEdit.loose(withLoose)) == 1 and BuildEdit.loose(withLoose)[hanging], "Only that leg is loose")
+assert(#MechLayout.problems(withLoose) > 0, "A mech with a loose part isn't ready")
+-- Saving takes the loose leg off.
+local oneLeg = BuildEdit.joined(withLoose)
+assert(#oneLeg == 7 and not find(oneLeg, "JunkLeg", 2, -2, 0) and #BuildEdit.joined(starter) == 9)
+-- Putting the frame back joins the leg again, with nothing lost.
+local again = BuildEdit.add(withLoose, "JunkFrame", { cell = cell(1, 0, 0), face = 4 })
+assert(#again == 9 and count(BuildEdit.loose(again)) == 0 and #MechLayout.problems(again) == 0)
 assert(#BuildEdit.remove(starter, 1) == 9, "The CPU can't be removed")
 -- Every part still leads back to the CPU through its parent, which comes first.
 for index, placed in oneLeg do
@@ -55,7 +83,7 @@ for _, at in { { 1, 0, 0, 4 }, { 2, 0, 0, 4 }, { 2, 0, 1, 6 }, { 1, 0, 1, 3 }, {
 end
 assert(#bridge == 6, "A ring of cubes should all go on")
 local cut = BuildEdit.remove(bridge, assert(find(bridge, "JunkCube", 1, 0, 0)))
-assert(#cut == 5, "The ring is still held from the other end")
+assert(#cut == 5 and count(BuildEdit.loose(cut)) == 0, "The ring is still held from the other end")
 
 -- A full turn is no turn, so it isn't stored.
 local core: BuildRules.Build = { { id = "JunkCpu" } }
@@ -68,14 +96,14 @@ local onCpu = BuildEdit.targetAt(core, 1, { x = 10, y = 3, z = 2 }, { x = 1, y =
 assert(onCpu and onCpu.face == 4 and onCpu.cell.x == 1 and onCpu.cell.y == 0 and onCpu.cell.z == 0)
 local onTop = BuildEdit.targetAt(core, 1, { x = 2, y = 10, z = -5 }, { x = 0, y = 1, z = 0 })
 assert(onTop and onTop.face == 1 and onTop.cell.y == 1 and onTop.cell.z == -1, "The CPU fills cells -1 and 0")
--- A plate fills only the front of its cell. Pointing at it gives the cell past it, and nothing holds a part there.
-local plate = assert(find(starter, "JunkPlate", -1, -1, -2))
-local spots = MechLayout.place(starter)
-local front = spots[plate].position.z - 2
-local pastPlate = BuildEdit.targetAt(starter, plate, { x = 3, y = 2, z = front }, { x = 0, y = 0, z = -1 })
-assert(pastPlate and pastPlate.face == 5 and pastPlate.cell.z == -3)
-local onPlate = BuildEdit.plan(starter, spots, "JunkFrame", pastPlate, 0, false, plenty)
-assert(onPlate[1].blocked == "Nothing holds it there. Put it on a square side of a cube, a frame or the CPU")
+-- A ram plate fills only the front of its cell. Pointing at it gives the cell past it, and nothing holds a part there.
+local plowed = BuildEdit.add(core, "JunkRamPlate", { cell = cell(-1, -1, -2), face = 5 })
+local spots = MechLayout.place(plowed)
+local front = spots[2].position.z - 4
+local pastPlow = BuildEdit.targetAt(plowed, 2, { x = 3, y = 2, z = front }, { x = 0, y = 0, z = -1 })
+assert(pastPlow and pastPlow.face == 5 and pastPlow.cell.z == -3)
+local onPlow = BuildEdit.plan(plowed, spots, "JunkFrame", pastPlow, 0, false, plenty)
+assert(onPlow[1].blocked == "Nothing holds it there. Put it on a square side of a cube, a frame or the CPU")
 
 -- With the mirror on, a part on one side comes with its twin on the other.
 local coreSpots = MechLayout.place(core)
@@ -185,7 +213,7 @@ local function freeSides(build: BuildRules.Build): { BuildEdit.Snap }
 	return sides
 end
 
--- Thousands of random edits never leave a loose part or two parts in one cell.
+-- Thousands of random edits never lose a part or put two in one cell, and saving always gives a mech in one piece.
 local build = StarterKit.build
 for _ = 1, 3000 do
 	local sides = freeSides(build)
@@ -197,10 +225,14 @@ for _ = 1, 3000 do
 		build = BuildEdit.commit(build, id, steps)
 		assert((#build == before + 1) == (steps[1].blocked == nil), "A part that fit didn't go on")
 	else
-		build = BuildEdit.remove(build, math.random(#build))
+		local index, before = math.random(#build), #build
+		build = BuildEdit.remove(build, index)
+		assert(#build == before - (if index == 1 then 0 else 1), "Taking one part off took others with it")
 	end
-	local _, dropped = MechLayout.tidy(build)
-	assert(dropped == 0, "An edit left a loose part or two parts in one cell")
+	assert(overlapFree(build), "Two parts are in one cell")
+	local joined, dropped = MechLayout.tidy(build)
+	assert(dropped == count(BuildEdit.loose(build)), "The loose parts aren't the ones that nothing holds")
+	assert(#BuildEdit.joined(build) == #joined and count(BuildEdit.loose(joined)) == 0)
 	for _, problem in BuildRules.problems(build, plenty) do
 		-- What the mech carries is up to the player. Only how its parts hang together must never break.
 		local isChoice = string.find(problem, "A mech needs a ", 1, true)
@@ -255,16 +287,15 @@ for turnNumber = 1, 3000 do
 		local twin = BuildEdit.twin(mirroredBuild, layout, index, line)
 		local before = #mirroredBuild
 		mirroredBuild = BuildEdit.remove(mirroredBuild, index, twin)
-		assert(index == 1 or #mirroredBuild <= before - (if twin then 2 else 1))
+		assert(index == 1 or #mirroredBuild == before - (if twin then 2 else 1), "Only the pair comes off")
 	end
 	assert(#mirroredBuild <= BuildRules.MAX_PARTS)
-	local _, dropped = MechLayout.tidy(mirroredBuild)
-	assert(dropped == 0, "A mirrored edit left a loose part")
+	assert(overlapFree(mirroredBuild), "A mirrored edit put two parts in one cell")
 end
 -- With the line off the middle, many twins land in taken cells: 80 runs made 80 to 170 pairs.
 assert(pairsMade > 40, `The mirror hardly ever found the other side: {pairsMade}`)
--- Shaped cubes hold other parts only on their square sides, as in Robocraft: a slope on its back and bottom, an inner
--- corner also on its right, and a corner or pyramid only on its bottom.
+-- Shaped cubes hold other parts on every side but their slanted ones, as in Robocraft, where an edge connects on 4 sides,
+-- a corner with a square base on 3 and an inner on all it has (https://wikiwiki.jp/robocraftjp/Chassis).
 local function blockedOn(build: BuildRules.Build, id: string, x: number, y: number, z: number, face: number): string?
 	return BuildEdit.plan(build, MechLayout.place(build), id, { cell = cell(x, y, z), face = face }, 0, false, plenty)[1].blocked
 end
@@ -272,24 +303,57 @@ local slope = BuildEdit.add({ { id = "JunkCpu" } }, "JunkSlope", { cell = cell(0
 assert(#slope == 2, "A slope goes on the CPU")
 assert(blockedOn(slope, "JunkCube", 0, 1, 1, 6) == nil, "A slope holds a cube on its back")
 assert(blockedOn(slope, "JunkCube", 0, 2, 0, 1) ~= nil, "A slope holds nothing on its slanted top")
-assert(blockedOn(slope, "JunkCube", 1, 1, 0, 4) ~= nil, "A slope holds nothing on its triangle sides")
+assert(blockedOn(slope, "JunkCube", 1, 1, 0, 4) == nil, "A slope holds a cube on its right triangle")
+assert(blockedOn(slope, "JunkCube", -1, 1, 0, 3) == nil, "A slope holds a cube on its left triangle")
+assert(blockedOn(slope, "JunkCube", 0, 1, -1, 5) ~= nil, "A slope holds nothing in front")
 local turned = BuildEdit.add({ { id = "JunkCpu" } }, "JunkSlope", { cell = cell(0, 1, 0), face = 1 }, 1)
 local turnedBack = MechLayout.place(turned)[2].back
 local behind = cell(turnedBack.x, 1 + turnedBack.y, turnedBack.z)
 assert(blockedOn(turned, "JunkCube", behind.x, behind.y, behind.z, MechLayout.faceAlong(turnedBack)) == nil)
 assert(turnedBack.z ~= 1, "A quarter turn turns the slope's back")
-assert(blockedOn(turned, "JunkCube", 0, 1, 1, 6) ~= nil, "A turned slope no longer holds where its back was")
+assert(blockedOn(
+	turned,
+	"JunkCube",
+	-turnedBack.x,
+	1,
+	-turnedBack.z,
+	MechLayout.faceAlong({
+		x = -turnedBack.x,
+		y = 0,
+		z = -turnedBack.z,
+	})
+) ~= nil, "A turned slope holds nothing on its low side")
 local inner = BuildEdit.add({ { id = "JunkCpu" } }, "JunkInnerCorner", { cell = cell(0, 1, 0), face = 1 })
 assert(blockedOn(inner, "JunkCube", 0, 1, 1, 6) == nil and blockedOn(inner, "JunkCube", 1, 1, 0, 4) == nil)
-assert(blockedOn(inner, "JunkCube", 0, 2, 0, 1) ~= nil and blockedOn(inner, "JunkCube", 0, 1, -1, 5) ~= nil)
-for _, id in { "JunkCorner", "JunkPyramid" } do
-	local pointed = BuildEdit.add({ { id = "JunkCpu" } }, id, { cell = cell(0, 1, 0), face = 1 })
-	for _, side in { { 0, 2, 0, 1 }, { 1, 1, 0, 4 }, { -1, 1, 0, 3 }, { 0, 1, 1, 6 }, { 0, 1, -1, 5 } } do
-		assert(
-			blockedOn(pointed, "JunkCube", side[1], side[2], side[3], side[4]) ~= nil,
-			`{id} holds a cube on a slant`
-		)
+assert(blockedOn(inner, "JunkCube", 0, 1, -1, 5) == nil and blockedOn(inner, "JunkCube", -1, 1, 0, 3) == nil)
+assert(blockedOn(inner, "JunkCube", 0, 2, 0, 1) ~= nil, "An inner corner holds nothing on its slanted top")
+-- Where each piece holds, as left, right, front, back and top. The rest of a corner and a pyramid is slanted.
+local ends = { { -1, 1, 0, 3 }, { 1, 1, 0, 4 }, { 0, 1, -1, 5 }, { 0, 1, 1, 6 }, { 0, 2, 0, 1 } }
+local holding = {
+	JunkCorner = { false, true, false, true, false },
+	JunkPyramid = { false, false, false, false, false },
+	JunkRodElbow = { false, false, false, true, false },
+	JunkRodHub = { true, true, true, true, true },
+}
+for id, wanted in holding do
+	local one = BuildEdit.add({ { id = "JunkCpu" } }, id, { cell = cell(0, 1, 0), face = 1 })
+	for place, side in ends do
+		local held = blockedOn(one, "JunkCube", side[1], side[2], side[3], side[4]) == nil
+		assert(held == wanted[place], `{id} on side {side[4]}: {held}`)
 	end
+end
+-- A rod reaches 2, 3 or 5 cells, as in Robocraft, and holds only at its far end. A cube there falls off with the rod.
+for id, long in { JunkShortRod = 2, JunkRod = 3, JunkLongRod = 5 } do
+	local rod = BuildEdit.add({ { id = "JunkCpu" } }, id, { cell = cell(0, 1, 0), face = 1 })
+	for up = 1, long do
+		assert(blockedOn(rod, "JunkCube", 1, up, 0, 4) ~= nil, `{id} holds a cube on its side`)
+	end
+	local far = BuildEdit.add(rod, "JunkCube", { cell = cell(0, long + 1, 0), face = 1 })
+	assert(#far == 3 and MechLayout.place(far)[3].position.y == 10 + long * 10 + 5, `{id} isn't {long} cells long`)
+	assert(#BuildEdit.remove(far, 2) == 1, "A cube stayed in the air without its rod")
+	-- Lying down, it reaches out to the side.
+	local out = BuildEdit.add({ { id = "JunkCpu" } }, id, { cell = cell(1, 0, 0), face = 4 })
+	assert(blockedOn(out, "JunkCube", long + 1, 0, 0, 4) == nil, `{id} lying down holds nothing at its end`)
 end
 -- A cube that touches a slope's slanted side isn't joined to it, so breaking the CPU under it doesn't hold it up.
 local touching = BuildEdit.add(slope, "JunkCube", { cell = cell(0, 1, -1), face = 1 })

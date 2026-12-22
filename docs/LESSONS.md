@@ -397,3 +397,30 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-22
 - **Check:** by eye: Justin listens to ours beside a real game on one page
 - **Repeats:** 0
+
+### L43. A weapon belongs on a mech, and every part is its own design
+
+- **Meant:** The remade shotgun had a stock and a grip shape, so it looked like something a person holds. The guns of one type were also close to one body in twelve colors. Justin wants weapons that are clearly bolted to a mech, and enough different designs that nothing looks copied and pasted.
+- **Sure:** yes
+- **Do:** Start a weapon from two kinds of pictures: the real gun, and guns mounted on vehicles or mechs. Leave out anything a hand or a shoulder would need. Look at it on one of our mechs before showing it. Give each of the twelve its own housing, barrel and feed, and share only the finish.
+- **From:** Justin, 2026-12-22
+- **Check:** by eye: a picture of the weapon on a mech, and the twelve side by side in one gray
+- **Repeats:** 0
+
+### L44. A picture of a rare part shows its whole effect
+
+- **Meant:** The railguns were shown with only their glowing strips, although their flames were already in the code, and their shot was the same thin line as any gun's. Justin judged what the picture showed: only a glow.
+- **Sure:** yes
+- **Do:** Show a rare part with everything a player will see: at rest, in use, and in its set's effect. If a weapon has no firing effect of its own, make one before showing it.
+- **From:** Justin, 2026-12-22
+- **Check:** by eye: the picture shows the part at rest and in use, with its set's effect
+- **Repeats:** 0
+
+### L45. The body of a mech is its armor, as in Robocraft
+
+- **Meant:** The armor plates (road sign, car door, sun face) looked like decorations stuck on a mech. In Robocraft the blocks a mech is built from are the armor, and Justin wants our build system to work that way.
+- **Sure:** yes
+- **Do:** Don't add a part whose only job is to be hung on the outside for health or looks. Health comes from the blocks a player builds with. Before adding a kind of part, check whether Robocraft had it. If it didn't, say what the part does that no block or weapon does.
+- **From:** Justin, 2026-12-22
+- **Check:** `tests/oldPlates.luau`
+- **Repeats:** 0

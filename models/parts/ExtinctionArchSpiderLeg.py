@@ -1,4 +1,4 @@
-"""Ash Walker: charcoal plates that float around a dying ember."""
+"""Grave Strider: charcoal plates that float around a dying ember."""
 
 from kit import spiderleg
 

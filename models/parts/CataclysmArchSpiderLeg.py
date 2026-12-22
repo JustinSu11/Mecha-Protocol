@@ -1,9 +1,9 @@
-"""Waterspout: deep sea green, with bright cyan seams."""
+"""Richter Stilt: cracked ocher earth over dark rock."""
 
 from kit import spiderleg
 
 GRADE = "Cataclysm"
-COLORS = ("#1f5560", "#5b7f86", "#cfe6e8", "#17191d", "#8d8f92")
+COLORS = ("#7a5a36", "#3f3832", "#c9a56a", "#17191d", "#8d8f92")
 GLOW = "#c8963c"
 
 

@@ -250,9 +250,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			local text = painter.hint()
 			return if byTouch then (string.gsub(text, "^Click", "Tap")) else text
 		elseif tool == "Remove" then
-			return if byTouch
-				then "Tap a part to take it off, with everything it holds."
-				else "Click a part to take it off, with everything it holds."
+			return if byTouch then "Tap a part to take it off." else "Click a part to take it off."
 		elseif looking then
 			-- The panel with the keys says the rest.
 			return if picked then "" else "Press Q to pick a part, or F on a part to pick up one like it."
@@ -375,8 +373,20 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		stage.frame({ x = corner.X + free.x, y = corner.Y + free.y, w = free.w, h = free.h })
 	end
 
+	-- How many parts nothing joins to the CPU, in words. Nothing if every part is joined.
+	local function looseText(): string?
+		local count = #build - #BuildEdit.joined(build)
+		if count == 0 then
+			return nil
+		end
+		return if count == 1 then "1 part isn't joined to the CPU" else `{count} parts aren't joined to the CPU`
+	end
+
 	function refresh()
-		stage.show(build, spots, Archive.ghosts(build, owned))
+		local loose = BuildEdit.loose(build)
+		-- The mech without its loose parts, which is what it would drive and fight as.
+		local whole = BuildEdit.joined(build)
+		stage.show(build, spots, Archive.ghosts(build, owned), loose)
 		stage.mirror(mirror, mirrorLine * MechLayout.CELL / 2)
 		-- Every side of a frame or the CPU takes a part, so no side needs a light.
 		stage.mark({})
@@ -393,20 +403,26 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			table.move(sources, 1, #sources, #notes + 1, notes)
 		end
 		-- Such a mech may still fight, so this is only a note.
-		local hangs = MechLayout.hanging(build, spots)
+		local hangs = MechLayout.hanging(whole, MechLayout.place(whole))
 		if hangs then
 			table.insert(notes, `Uneven legs: one hangs {math.ceil(hangs)} studs above the ground`)
 		end
-		local thrust = describeThrust(build)
+		local thrust = describeThrust(whole)
 		if thrust then
 			table.insert(notes, thrust)
 		end
-		local balance = describeBalance(build)
+		local balance = describeBalance(whole)
 		if balance then
 			table.insert(notes, balance)
 		end
-		for _, line in Passives.describe(build) do
+		for _, line in Passives.describe(whole) do
 			table.insert(notes, line)
+		end
+		local summary = BuildSummary.of(whole, owned)
+		local alone = looseText()
+		if alone then
+			summary.ready = false
+			table.insert(summary.problems, 1, `{alone}. Join them again, or saving takes them off`)
 		end
 		screen.render({
 			tool = tool,
@@ -420,7 +436,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			entries = Inventory.entries(owned, build, tab, search),
 			slots = slots,
 			left = left,
-			summary = BuildSummary.of(build, owned),
+			summary = summary,
 			notes = notes,
 		})
 		repoint()
@@ -625,10 +641,14 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		closed()
 	end
 
-	-- Returns whether the server took the build.
+	-- Takes off the loose parts first. Returns whether the server took the build.
 	local function save(): boolean
 		if saving then
 			return false
+		end
+		local whole = BuildEdit.joined(build)
+		if whole ~= build then
+			change(whole)
 		end
 		saving = true
 		refresh()
@@ -654,12 +674,33 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		return taken
 	end
 
+	-- Asks before loose parts come off, as Robocraft did before a robot went to a fight.
+	local function askAndSave()
+		local alone = looseText()
+		if not alone then
+			save()
+			return
+		end
+		screen.confirm(`{alone}. Saving takes them off.`, {
+			{
+				text = "SAVE WITHOUT THEM",
+				look = "Main",
+				run = function()
+					save()
+				end,
+			},
+			{ text = "KEEP BUILDING", look = "Plain", run = function() end },
+		})
+	end
+
 	local function exit()
 		if build == saved then
 			leave()
 			return
 		end
-		screen.confirm("Leave without saving? The changes to this mech will be lost.", {
+		local alone = looseText()
+		local question = "Leave without saving? The changes to this mech will be lost."
+		screen.confirm(if alone then `{question} {alone}, and saving takes them off.` else question, {
 			{
 				text = "SAVE AND LEAVE",
 				look = "Main",
@@ -704,9 +745,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 				say(COPIED)
 			end)
 		end,
-		save = function()
-			save()
-		end,
+		save = askAndSave,
 		exit = exit,
 		pick = pick,
 		tab = function(kind: Parts.Kind?)

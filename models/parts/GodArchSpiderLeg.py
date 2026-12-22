@@ -1,4 +1,4 @@
-"""Needle's Eye: ivory and gold plates that float around a yellow core."""
+"""First Ray: ivory and gold plates that float around a yellow core."""
 
 from kit import spiderleg
 

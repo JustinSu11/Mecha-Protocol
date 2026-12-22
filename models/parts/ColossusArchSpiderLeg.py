@@ -1,9 +1,9 @@
-"""Forked Lightning: storm blue and steel, with electric blue seams."""
+"""Crag Walker: weathered moss stone and slate, with bronze."""
 
 from kit import spiderleg
 
 GRADE = "Colossus"
-COLORS = ("#2c3a66", "#5d6f8f", "#e8d27a", "#17191d", "#8d8f92")
+COLORS = ("#4a5e50", "#6a706c", "#b08d57", "#17191d", "#8d8f92")
 GLOW = "#1ec8a8"
 
 

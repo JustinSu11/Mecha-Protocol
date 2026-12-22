@@ -1,9 +1,9 @@
-"""War Spider: dark hunting green, with green light in the seams."""
+"""War Spider: lacquered wine red over black, with brass."""
 
 from kit import spiderleg
 
 GRADE = "Warlord"
-COLORS = ("#2f4a2a", "#2b2f28", "#c2a15a", "#17191d", "#8d8f92")
+COLORS = ("#5a1a2c", "#2e2628", "#c2a15a", "#17191d", "#8d8f92")
 GLOW = "#ff3c8c"
 
 

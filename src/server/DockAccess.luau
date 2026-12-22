@@ -63,7 +63,8 @@ local function startLift(model: Instance, stops: Instance)
 			prompt.KeyboardKeyCode, prompt.GamepadKeyCode = KEYS[index][1], KEYS[index][2]
 			prompt.Exclusivity = Enum.ProximityPromptExclusivity.AlwaysShow
 			prompt.UIOffset = Vector2.new(0, (index - 1.5) * 80)
-			prompt.MaxActivationDistance = 16
+			-- From the back wall of the shaft to someone in front of the gate.
+			prompt.MaxActivationDistance = 26
 			prompt.RequiresLineOfSight = false
 			prompt.Parent = post
 			-- A lift that is somewhere else comes first.
