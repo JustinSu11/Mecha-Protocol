@@ -908,7 +908,12 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	end
 	local bouncing = pace.dip ~= 0 or pace.dipSpeed ~= 0 or pace.lean ~= Vector3.zero or pace.leanSpeed ~= Vector3.zero
 	-- Legs that were still fanned out in this frame need one more to get back to where they rest.
-	local still = not walking and not pace.halting and pace.step == 0 and fanned == 0 and pace.air == 0 and pace.yaw == 0
+	local still = not walking
+		and not pace.halting
+		and pace.step == 0
+		and fanned == 0
+		and pace.air == 0
+		and pace.yaw == 0
 	still = still and pace.skate == (if skating then 1 else 0) and pace.crouch == (if crouching then 1 else 0)
 	still = still
 		and (not isOwn or sunk == 0 or sunk == MechDrive.CROUCH_SHARE * (if typeof(tall) == "number" then tall else 0))
