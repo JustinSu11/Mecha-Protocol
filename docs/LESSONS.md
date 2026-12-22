@@ -379,3 +379,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-22
 - **Check:** `tests/crane.luau`
 - **Repeats:** 0
+
+### L41. Build sounds from real ones
+
+- **Meant:** The first menu sounds were made from pure tones after reading guides about good sound. Justin found them bad and wants real references behind them. Reading about taste isn't a reference: a reference is the thing itself.
+- **Sure:** yes
+- **Do:** Before making a sound, get the audio of shipped games like ours and measure it next to yours. Build from recordings of real objects, not from tones. Let him hear ours beside the reference before anything is uploaded.
+- **From:** Justin, 2026-12-22
+- **Check:** by eye: Justin listens to ours beside a real game on one page
+- **Repeats:** 0

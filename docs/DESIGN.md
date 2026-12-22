@@ -278,14 +278,14 @@ Claude's choices, not Justin's: which offers sit on Featured, and that tags such
 
 | Sound | When | What it is |
 | --- | --- | --- |
-| Hover | A pointer or a gamepad reaches a button. Never on touch | One tiny tick, by far the quietest |
-| Press | Any button, and changing a tab | One short clunk |
-| Open | A window, a wheel or the builder opens | Air rushes in and climbs into a latch |
-| Close | It closes | A latch lets go and sinks into a thud |
-| Success | The server confirmed a purchase, a sale, a fuse, a save, an upload or an invite | Two ringing hits on steel, the second one higher |
-| Failure | The server refused, or a warning shows | Two dead knocks, the second one lower. Nothing rings |
+| Hover | A pointer or a gamepad reaches a button. Never on touch | The dry tick of a small switch, by far the quietest |
+| Press | Any button, and changing a tab | A big metal button: a click, then it bottoms out |
+| Open | A window, a wheel or the builder opens | A hatch: the bolt slides back, then the plate swings up |
+| Close | It closes | The hatch drops shut, lower and heavier, then the bolt goes home |
+| Success | The server confirmed a purchase, a sale, a fuse, a save, an upload or an invite | Three ratchet teeth, a heavy lock, then two metal rings, the second one higher |
+| Failure | The server refused, or a warning shows | A locked door: the handle rattles twice, the second time lower. Nothing rings |
 
-- **The palette is scrap steel.** Every sound is the same struck plate over a low knock. `sounds/make.py` builds them from nothing, so they are our own. The references are the heavy metal, mechanical movement and analog feel of the interface in [Warhammer 40,000: Rogue Trader](https://www.audiokinetic.com/wh40k-rogue-trader), and the rule that rising sounds mean opening and success and falling ones mean closing and failure, from [Audiokinetic's guide to interface sound](https://www.audiokinetic.com/en/approaching-ui-audio-ui-design-perspective-2).
+- **They are recordings of real metal, locks and switches.** Justin rejected the first set, which was made from pure tones, on 2026-12-22 and asked for references. `sounds/make.py` mixes free (CC0) recordings, listed in [sounds/recordings](../sounds/recordings/README.md). Their shape follows shipped games: a deep thump with a sharp click and two hits about 30 ms apart, as in [Helldivers 2](https://github.com/aido727/HD2-buttons-soundboard-app), a dry 20 ms tick for pointing, as in [Beyond All Reason](https://github.com/beyond-all-reason/Beyond-All-Reason), and doors and locks that sound like objects, as in [Space Station 14](https://github.com/space-wizards/space-station-14). None of their audio is used. Rising sounds mean opening and success and falling ones mean closing and failure, from [Audiokinetic's guide to interface sound](https://www.audiokinetic.com/en/approaching-ui-audio-ui-design-perspective-2).
 - **One at a time.** Everything that asks in the same frame becomes one sound, and the most important one wins: `src/shared/UiSound.luau`. A hover never cuts another sound off.
 - **Buttons get their sounds by themselves,** new ones too. A screen only says when a window opens or closes and what the server answered, through `src/client/UiSounds.luau`.
 - They follow the volume in Roblox's own menu. The alerts for the whole server stay silent.

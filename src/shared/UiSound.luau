@@ -18,11 +18,11 @@ export type Sound = {
 
 -- A hover comes most often, so it is the quietest. What the server confirmed is the loudest.
 UiSound.list = {
-	Hover = { asset = 0, volume = 0.12, rank = 1, hold = 0, length = 0.06 },
-	Press = { asset = 0, volume = 0.4, rank = 2, hold = 0.05, length = 0.14 },
-	Close = { asset = 0, volume = 0.35, rank = 3, hold = 0.2, length = 0.3 },
-	Open = { asset = 0, volume = 0.35, rank = 4, hold = 0.2, length = 0.32 },
-	Failure = { asset = 0, volume = 0.55, rank = 5, hold = 0.3, length = 0.36 },
+	Hover = { asset = 0, volume = 0.2, rank = 1, hold = 0, length = 0.05 },
+	Press = { asset = 0, volume = 0.45, rank = 2, hold = 0.05, length = 0.22 },
+	Close = { asset = 0, volume = 0.45, rank = 3, hold = 0.2, length = 0.42 },
+	Open = { asset = 0, volume = 0.45, rank = 4, hold = 0.2, length = 0.48 },
+	Failure = { asset = 0, volume = 0.55, rank = 5, hold = 0.3, length = 0.42 },
 	Success = { asset = 0, volume = 0.6, rank = 6, hold = 0.4, length = 0.75 },
 } :: { [Name]: Sound }
 
