@@ -383,6 +383,10 @@ function PartBlock.create(id: string, index: number, frame: CFrame, coat: Paint.
 	end
 	local block = Instance.new("Part")
 	block.Name = id
+	if Parts.jobs[id] == "Wheel" then
+		-- Round like the wheel. The corners of a box would catch on the ground and hold a leaning car upright.
+		block.Shape = Enum.PartType.Cylinder
+	end
 	block.Size = size
 	block.CFrame = frame
 	block.Color = colorOf(coat, 1) or bareColor(id, 1) or COLORS[part.kind]
