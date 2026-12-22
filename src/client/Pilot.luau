@@ -63,7 +63,6 @@ local function bindRepair()
 		end
 		return Enum.ContextActionResult.Sink
 	end, Enum.KeyCode.R, Enum.KeyCode.ButtonX)
-	TouchButtons.arrange()
 end
 
 -- One key switches between walking and skating, while the mech has the legs for it. Phones get a button.
@@ -75,7 +74,7 @@ local function bindSkate(mech: Model)
 		return
 	end
 	if not canSkate then
-		ContextActionService:UnbindAction("Skate")
+		TouchButtons.unbind("Skate")
 		return
 	end
 	TouchButtons.bind("Skate", "Skate", true, function(_, state)
@@ -85,7 +84,6 @@ local function bindSkate(mech: Model)
 		end
 		return Enum.ContextActionResult.Sink
 	end, Enum.KeyCode.F, Enum.KeyCode.ButtonB)
-	TouchButtons.arrange()
 end
 
 -- One key uses the mech's ability part, while it carries one. Phones get a button with the ability's name.
@@ -100,7 +98,7 @@ local function bindAbility(mech: Model)
 		return
 	end
 	if not ability then
-		ContextActionService:UnbindAction("Ability")
+		TouchButtons.unbind("Ability")
 		return
 	end
 	TouchButtons.bind("Ability", Ability.LABELS[ability.name], true, function(_, state)
@@ -110,7 +108,6 @@ local function bindAbility(mech: Model)
 		end
 		return Enum.ContextActionResult.Sink
 	end, Enum.KeyCode.Q, Enum.KeyCode.ButtonL1)
-	TouchButtons.arrange()
 end
 
 local function pilot(mech: Model)
@@ -211,7 +208,6 @@ local function pilot(mech: Model)
 			end
 		end
 	end
-	TouchButtons.arrange()
 	-- On a touch screen, Roblox's own Jump button jumps the mech. It only shows on touch screens.
 	local touchJump: { RBXScriptConnection } = {}
 	local function hookTouchJump()
@@ -311,18 +307,18 @@ local function pilot(mech: Model)
 		skates:Disconnect()
 		gained:Disconnect()
 		lost:Disconnect()
-		ContextActionService:UnbindAction("Ability")
+		TouchButtons.unbind("Ability")
 		MechDrive.forget(mech)
-		ContextActionService:UnbindAction("Boost")
+		TouchButtons.unbind("Boost")
 		ContextActionService:UnbindAction("MechJump")
-		ContextActionService:UnbindAction("Sink")
+		TouchButtons.unbind("Sink")
 		for _, connection in touchJump do
 			connection:Disconnect()
 		end
 		leaveButton:Destroy()
 		ContextActionService:UnbindAction("LeaveMech")
-		ContextActionService:UnbindAction("Repair")
-		ContextActionService:UnbindAction("Skate")
+		TouchButtons.unbind("Repair")
+		TouchButtons.unbind("Skate")
 		MechCamera.release()
 	end)
 end

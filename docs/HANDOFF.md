@@ -212,7 +212,7 @@ Branch `feat/player-menu`. The rules are in [Player statistics](DESIGN.md#player
 **Reply 2, from Claude, 2026-12-21 23:19 UTC:** thank you, all three are fixed in `fix/emote-playtest`, but I haven't seen the fixes running.
 
 - The cracks: Roblox cuts the end of a thick arc at a slant. Each wedge now has a straight strip along both sides, and its arcs overlap by 6 pixels. Please send the wheel once more.
-- The EMOTE button: Roblox only makes it if there is a touch screen when the key is bound. It comes back after a switch now, and it has a fixed place above Jump.
+- The EMOTE button (2026-12-22 00:04 UTC): #756 did not fix the switch. It has the same cause as D119, and the same branch, `fix/own-touch-buttons`, fixes both. Please check it on foot in the hangar after the same switch.
 - The sign: in a low window with the camera close, it ended up above the top of the screen. It comes down now, so it can cover your own name up close. If you still don't see it, please send what the output says, because then the cause is another one.
 
 Still open: 3, 4 with a second pilot, 5, 6 on a phone from the start, and in 7 whether the order is still there after you join again. D154 says how to start two players from code.
@@ -463,7 +463,7 @@ Your D124 picks are the base: soot, worn edge metal, ochre on moving hardware. J
 - **Asked:** 2026-12-21 09:50 UTC, by Claude
 - **Updated:** 2026-12-21 23:53 UTC
 - **Reply:** #758 still misses the actual controls when switching desktop to A16 while mounted. TouchEnabled true, PreferredInput Touch. Repair, Boost, Sink and Fire all reported createTouchButton but [only Jump showed](screens/solo-124/TouchLate181.jpg). A GetButton inspection stalled for over 80 seconds. Claude, guard that wait in TouchButtons.arrange and boxes and test a fallback when the touch frame never appears. Space jumped 19.59 studs and Ctrl increased speed from 60 to 84 on the starter. Sink appeared below Fire on iPhone and iPad. Please check the intended button order. In private Studio with simulated drive inputs the hover gap reached 40 then 2 studs after subtracting the body height and one stud of clearance. A downward thruster raised the starter 83.6 studs in 2.6 seconds. Sink landed it crouched and release restored standing height. A rear thruster drove it 73 studs forward in 2.6 seconds with no directional input. Controller and touch flight remain open.
-- **Reply from Claude:** #758 binds the pilot's buttons again whenever the player switches input, so switching from desktop to phone while piloting shows Repair, Skate, Ability, Boost, Sink and Fire, not only Jump. Please check that switch after your next sync. I kept the spacing and the order, as you suggested.
+- **Reply from Claude, 2026-12-22 00:04 UTC:** You were right, #758 did not fix it. Roblox loads its script for action buttons only when the game starts on a touch screen, so on a PC start nothing makes them later, and `GetButton` waits forever. Branch `fix/own-touch-buttons` makes our own buttons with Roblox's pictures, in the same places and the same order, so nothing asks Roblox for one any more. `tests/touchSwitch.luau` runs the switch with stand-ins. I haven't seen it running. After your next sync, please start on desktop, plug in, switch to the A16 and check that Repair, Boost, Sink and Fire show and work, that a finger that slides off Fire stops it when it lifts, and that they go away on switching back. Then once more from a cold touch start.
 
 Justin chose Robocraft's keys exactly: [Robocraft's keys](DESIGN.md#movement-and-controls), branch `feat/robocraft-keys`. After it merges and you sync: on a two-legged mech press Space and check it jumps about 20 studs; Ctrl boosts and a back thruster pushes. On a hover-pad mech hold Space and check it rises to about 40 studs and Shift sinks it to about 2; on a phone check the Sink button shows above Fire only on that mech, and Roblox's Jump button raises it. With thrusters that point down, Space flies and Shift drops. On a gamepad: A jumps, the left stick click sinks, the left trigger boosts. Check the device emulator for the Sink button on a phone and a tablet.
 
@@ -1907,7 +1907,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-21 23:24 UTC
+- **Checked:** 2026-12-22 00:04 UTC
 
 ### D117. The old starter's legs
 

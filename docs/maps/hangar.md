@@ -61,12 +61,12 @@ Justin said on 2026-12-21 that "the hangar needs texture rework". Claude reads t
 | Material | Used on | One tile |
 | --- | --- | --- |
 | `deck` | floors and turntables: slabs with seams, lifting sockets, faint stains and scuffs | 64 studs |
-| `wall` | walls, ceilings, containers and drums: bolted panels and a ribbed band, with dirt running down from the seams | 48 studs |
-| `steel` | beams, posts, rails and props: riveted joints, worn only along the joint. Scattered chips were tried and read as granite | 24 studs |
+| `wall` | walls, ceilings, containers and drums: big quiet steel plates with thin joints, bolts and an access hatch. Ribs and runs of dirt were tried on Dock 01 and read as stacked stone | 96 studs |
+| `steel` | beams, posts, rails and props: clean paint with a few thin scratches. Scattered chips read as granite, and joints with a brushed grain made the crane read as wood | 48 studs |
 
 ![Mock-up of one bay, now and new](hangar-textures-mockup.jpg)
 
-This is a Blender mock-up of a bay, not the game. Nothing is uploaded yet. Dock 01 and the walls of Bay 01 behind it get it first, and Justin sees that bay before the other 31. Built from:
+This is a Blender mock-up of a bay, not the game: the first version, seen straight on, above the second. Dock 01 and the walls of Bay 01 behind it have the first version in the shared place. The pictures of the second are uploaded (2026-12-21), but nobody has put them on Dock 01 yet. Justin sees that bay before the other 31. Built from:
 
 - **[Robocraft's early garage](https://www.indiedb.com/games/robocraft/images/the-garage-save-as-many-robots-as-you-like):** a smooth grey floor divided by thin lines, so the robot stands out.
 - **[A real Air Force hangar](https://www.constructiondive.com/news/safety-markings-in-hangars-concrete-floor-eliminate-usaf-maintenance/155383/):** polished concrete with colored walkways set into it.

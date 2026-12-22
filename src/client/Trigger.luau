@@ -1,6 +1,5 @@
 --!strict
 -- Fires the player's weapons at the crosshair while the button is held, and draws everyone's shots.
-local ContextActionService = game:GetService("ContextActionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
@@ -97,13 +96,12 @@ function Trigger.arm(mech: Model)
 		end
 		return Enum.ContextActionResult.Sink
 	end, Enum.UserInputType.MouseButton1, Enum.KeyCode.ButtonR2)
-	TouchButtons.arrange()
 
 	task.spawn(function()
 		while mech.Parent do
 			task.wait(SEND_EVERY)
 		end
-		ContextActionService:UnbindAction("Fire")
+		TouchButtons.unbind("Fire")
 	end)
 end
 
