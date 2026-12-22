@@ -1,0 +1,48 @@
+Second local test of the five Forbidden showpieces, 2026-12-22
+Code and plugins: tmp/showpieces-upload-2 (2db81518). Local copy only.
+Nothing was uploaded: the plugins rebuilt all 12 models from the 64 meshes on Roblox. The shared place was not touched.
+
+RAM PLATE: PASS
+- The full model appears by itself. The minute hand ticks once a second (0.70, 1.70, 2.70, 3.70 s).
+- Sparks and the red light on the gears show clearly. The steam shows at the upper corners, but it is faint.
+- Only the front and the left side were filmed.
+
+SHIELD: PASS
+- A little dark smoke shows around the edge and doesn't cover the mirror. The motes can be seen.
+- The back ring is the same yellow-green in the light and the full model. In the picture it is a paler green.
+
+HOVER PAD: PASS
+- No hard light spots on the mech: two pads on each side of a car, and front, left, top and underneath of a legged mech.
+- The ground under the pad gets soft pink light.
+- While aiming over one pad, the pad, its runes and its circle all go to 0.98 see-through together and come back to 0. The other three stay at 0.
+- Paper and brass are close to the picture.
+
+WHEEL: PASS, EXCEPT THE SMOKE
+- Four wheels, the two left ones placed at the cells and turn that the builder's own mirror code gives.
+- The arm was between wheel and mech in all 6370 checks over 910 frames, driving forward and back on both sides, with 2 changes between light and full model. It stays upright.
+- All four wheels roll the way the mech drives (13.4 studs net driven, 13.8 rolled).
+- Embers rise on the outer side. The rock is dark brown-grey.
+- NOT MET: the smoke can't be seen in any still, although its emitter is on (rate 1.5).
+
+STAR THRUSTER: PASS, EXCEPT THE LIGHT MODEL'S STAR COLOR
+- No bright spot on the wall at the mount: front, left, top and underneath.
+- The gold is gold in both models.
+- NOT FULLY MET: the light model's star runs from orange-red to yellow. There is no dark red in it, and the full model has more red.
+
+WHAT STILL DIFFERS FROM THE PICTURES (compare-*.jpg; the camera angle is close, not identical)
+- The pictures are lit warm and dark, the arena is bright daylight, so dark metal looks bluer in Studio.
+- Ram plate: the plate is dark blue-purple in Studio and dark red-brown in the picture.
+- Wheel: the lava is more yellow and red, the picture is more orange.
+- Thruster: the hull is dark blue in Studio and dark brown in the picture.
+
+SPEED, bunched mechs, 20 seconds, on this PC (not on a phone)
+ram plate, first run   58.4 fps, slowest 1% 27.8 (30 mechs; parts still loading)
+ram plate, second run  60.0 fps, slowest 1% 53.0 (25 mechs still standing)
+four wheels            60.0 fps, slowest 1% 44.7 (32 mechs, 117 wheels)
+shield                 60.0 fps, slowest 1% 51.7 (32 mechs)
+none of the parts      60.0 fps, slowest 1% 49.7 (32 mechs)
+
+NOTES
+- The light models up close were shown by hiding the full model in the test, not by driving away.
+- sheet-star.jpg: the last still (20 s) is a camera inside the mech, not a fault of the part.
+- The only errors in the output came from the test camera while the mech respawned. The data store messages are normal in a local file.
