@@ -57,7 +57,7 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 - **Status:** blocked
 - **Asked:** 2026-12-22 10:50 UTC, by Claude
 - **Updated:** 2026-12-22 10:50 UTC
-- **Reply:** Waits for Justin's yes to the picture of all 36, and then for their upload.
+- **Reply:** On hold. Justin wants the arms designed from scratch together with their effects, so don't judge the 36 in the sheet. The punching code stays. The small fists stay in the game until the new arms are approved.
 
 Fists are whole arms now, so someone can build a gorilla mech. Justin approved that on 2026-12-22. What they do is in [Combat and damage](DESIGN.md#combat-and-damage), and the 36 designs are in [the sheet](models/arms.md). Claude uploads the models and moves the twelve small fists to `ServerStorage.OldPartModels`.
 

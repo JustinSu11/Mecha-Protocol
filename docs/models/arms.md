@@ -1,6 +1,6 @@
 # The 36 punching arms
 
-Claude built these on 2026-12-22, three designs in each grade. They take the place of the twelve small fists. Justin liked the idea of arms that punch, so that someone can build a gorilla mech, and picked them over the small fists after seeing one arm in four rarities. He hasn't approved the picture of all 36 yet, so nothing is uploaded. The finish is [the approved look](../references/mech-look/README.md). The names of the first designs and all stats stay. The shapes, colors, sets and the new names are Claude's choice.
+Claude built these on 2026-12-22, three designs in each grade. They take the place of the twelve small fists. Justin liked the idea of arms that punch, so that someone can build a gorilla mech, and picked them over the small fists after seeing one arm in four rarities. **On hold since the same day:** he wants the arms designed from scratch together with their effects, so these are not uploaded and other models will replace them. The finish is [the approved look](../references/mech-look/README.md). The names of the first designs and all stats stay. The shapes, colors, sets and the new names are Claude's choice.
 
 ![All three designs of each grade](arms-three-designs.jpg)
 
