@@ -431,6 +431,7 @@ Your D124 picks are the base: soot, worn edge metal, ochre on moving hardware. J
 1. **Textures:** judge the mock-up against the references on that page. Name what reads wrong, worst first.
 2. **Sync `src/server/BotSquads.luau` first, please.** Eight docks moved aside in the shared place on 2026-12-21 (version 116), so that they no longer hide a practice entrance. With the old code, 33 of 80 test bots from those docks got stuck on the lift door. With the new code, all 80 arrived.
 3. **After you sync `src/client/HangarLight.luau`:** walk a mech from a dock through an airlock into the arena and back, open the spectator view and build mode, and look at one more sky. The light should fade within a second, and the view through the airlock window should match the arena.
+4. **Sync `src/client/MechCamera.luau` too, please** (added 2026-12-22 00:09 UTC). Since #767 the camera looks straight ahead after plugging in. Before, it could turn sideways at any dock.
 
 **How we know it works:** your critique is in the reply. Nothing jumps in brightness, and the mech is easy to see at its dock on every sky.
 
