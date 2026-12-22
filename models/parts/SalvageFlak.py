@@ -1,33 +1,72 @@
-"""Fireworks Stand: the Salvage flak gun. A market stall with a striped awning, on top of two fat barrels."""
+"""Fireworks Stand: the Salvage flak gun. A fairground carousel stands on the breech, and fat fireworks ride on it instead of horses."""
 
-from kit.flak import at, base
-from kit.kit import Part, box, frame
-from kit.weapon import collar, cross, front, right, top
+import math
+
+from mathutils import Vector
+
+from kit.blend import FLAT, round_face, scars_on
+from kit.flak import at, base, guns
+from kit.kit import Part
+from kit.launcher import wrap
+from kit.weapon import collar
 
 GRADE = "Salvage"
+STYLE = "Airburst"
+#         faded cream, carousel red, old gold, black, bare tin
+COLORS = ("#d5c7a3", "#a8392f", "#c08f34", "#1d1b1c", "#8d8f90")
+MID = -9.2
 
 
 def build():
-    p = Part("SalvageFlak", (12, 30, 14), seed=503)
-    base(p, "Airburst", box(-5.1, -5.2, 5.1, 5.0, 1.5), [(-5.0, -5.1), (4.8, -5.1), (5.2, -1.0), (4.2, 5.0), (-4.6, 5.2), (-5.2, 1.0)], (2, 3))
-    # The awning: strips in turn, each with a round hem.
-    for i in range(8):
-        x = -5.6 + i * 1.4
-        strip = [(x, -8.6), (x + 1.4, -8.6), (x + 1.4, 1.2), (x + 1.2, 1.75), (x + 0.7, 2.0), (x + 0.2, 1.75), (x, 1.2)]
-        p.slab("Accent" if i % 2 else "Primary", frame((0, 0, 5.75), (1, 0, 0), (0, 0.997, -0.08)), strip, 0.4 + 0.05 * (i % 2), 0.1)
-    for x in (-4.9, 4.9):
-        for y, high in ((-7.6, 6.45), (0.4, 5.85)):
-            p.turned("Accent", (x * 0.62, y, 3.6), (x, y, high), [(0, 0.34), (0.08, 0.34), (0.1, 0.22), (0.9, 0.22), (0.92, 0.34), (1, 0.34)], 12)
-    # Firework tubes stand on the counter, in two bundles.
-    p.armor("Primary", top(4.0), box(-3.0, -7.4, 3.0, 3.0, 0.9), 0.5, chips=2)
-    for k, (x, y, tall) in enumerate(((-1.7, -5.0, 1.3), (-0.6, -5.6, 1.5), (0.6, -4.8, 1.2), (1.7, -5.5, 1.45), (-1.2, -1.2, 1.0), (0, -0.6, 1.15), (1.2, -1.4, 0.95))):
-        p.turned("Accent" if k % 2 else "Primary", (x, y, 4.3), (x, y, 4.5 + tall), [(0, 0.55), (0.1, 0.6), (0.7, 0.6), (0.72, 0.68), (0.78, 0.68), (0.8, 0.5), (1, 0.06)], 16)
-    for s in (1, -1):
-        with p.placed(at(s * 2.65)):
-            collar(p, "Primary", 5.6, 8.4, 1.65, 1.65, 0.5, sides=8, chamfer=0.16)
-            collar(p, "Accent", 8.7, 9.3, 1.65, 1.65, 0.4, sides=26)
-    p.slab("Primary", front(5.2), p.chipped([(-3.0, -3.4), (3.0, -3.4), (3.0, -1.9), (0.8, -1.4), (0.8, 1.4), (3.0, 1.9), (3.0, 3.6), (-3.0, 3.6), (-3.0, 1.9), (-0.8, 1.4), (-0.8, -1.4), (-3.0, -1.9)], 1), 0.8, 0.14)
-    p.slab("Primary", cross(-11.9), p.chipped(box(-3.1, -3.2, 3.1, 3.4, 0.8), 2), 1.2, 0.3, both=True)
-    p.patch("Accent", right(3.98, 2.6, -3.2), 0, 0, 1.8, 1.5, 0.2, True)
-    p.hose([(2.0, -12.4, 2.2), (2.6, -13.6, 3.4), (2.0, -11.0, 4.6), (1.0, -9.0, 4.0)], 0.28)
+    p = Part("SalvageFlak", (12, 30, 14), seed=603)
+    base(p, "Primary", "Detail", "Secondary", back=-11.0)
+    with p.group("Two fat striped barrels"):
+        places = guns(p, STYLE, ("Primary", [(4.8, 1.9), (5.2, 2.15), (6.4, 2.15), (6.6, 1.75), (12.0, 1.75), (12.3, 2.3), (14.5, 2.45), (15, 2.2)]), 11.0, 28)
+        for x, z in places:
+            with p.placed(at(x, z)):
+                for k in range(3):
+                    wrap(p, "Secondary", [6.7 + 0.44 * i for i in range(13)], lambda y, k=k: math.tau * k / 3 + (y - 6.7) * 0.55, 0.95, lambda y: 1.75, 0.13, 4)
+                for y in (12.6, 13.9):
+                    collar(p, "Accent", y, y + 0.45, 2.3, 2.3, 0.14, sides=28, chamfer=0.05)
+                scars_on(p, round_face([(5.2, 2.17), (6.4, 2.17)]), (0, math.tau), (5.5, 6.2), 5, "Detail")
+    with p.group("Round deck"):
+        p.turned("Secondary", (0, MID, -4.9), (0, MID, -3.0), [(0, 4.6), (0.15, 5.0), (0.55, 5.0), (0.6, 5.3), (0.95, 5.3), (1, 5.1)], 40)
+        p.turned("Hardware", (0, MID, -6.4), (0, MID, -4.8), [(0, 3.0), (0.3, 3.4), (1, 3.4)], 32)
+        for k in range(16):
+            a = math.tau * k / 16
+            d = Vector((math.cos(a), math.sin(a), 0))
+            c = Vector((0, MID, -4.2)) + d * 4.9
+            p.turned("Accent", c, c + d * 0.42, [(0, 0.36), (0.6, 0.36), (1, 0.18)], 8)
+    with p.group("Column with mirrors"):
+        p.turned("Primary", (0, MID, -3.1), (0, MID, 4.4), [(0, 2.6), (0.08, 2.6), (0.12, 2.1), (0.88, 2.1), (0.92, 2.6), (1, 2.6)], 8)
+        for k in range(8):
+            a = math.tau * (k + 0.5) / 8
+            d, t = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+            c = Vector((0, MID, 0.6)) + d * 1.92
+            p.bent("Detail", [c - Vector((0, 0, 2.2)), c, c + Vector((0, 0, 2.4))], [0.9, 1.1, 0.7], 0.2, t, 0.05)
+    with p.group("Fireworks on their poles"):
+        for k in range(6):
+            a = math.tau * (k + 0.5) / 6
+            x, y = math.cos(a) * 4.15, MID + math.sin(a) * 4.15
+            z = 0.2 + (0.9 if k % 2 else -0.5)
+            p.turned("Accent", (x, y, -3.1), (x, y, 4.6), [(0, 0.2), (1, 0.2)], 8)
+            steps = [(0, 0.55), (0.06, 0.95), (0.62, 0.95), (0.64, 1.12), (0.7, 1.12), (1, 0.12)]
+            p.turned("Secondary" if k % 2 else "Primary", (x, y, z - 1.7), (x, y, z + 2.0), steps, 16)
+            p.turned("Hardware", (x, y, z - 0.7), (x, y, z - 0.1), [(0, 1.0), (1, 1.0)], 16)
+    with p.group("Striped canopy"):
+        n = 16
+        for k in range(n):
+            a0, a1 = math.tau * k / n, math.tau * (k + 1) / n
+            rings = []
+            for r, z in ((5.45, 4.5), (4.0, 5.35), (2.2, 6.0), (0.5, 6.5)):
+                row = [(math.cos(a) * r * (1.0 if a != (a0 + a1) / 2 else 0.99), MID + math.sin(a) * r, z) for a in (a0, (a0 + a1) / 2, a1)]
+                rings.append(row + [(x, y, q - 0.45) for x, y, q in reversed(row)])
+            p.loft("Secondary" if k % 2 else "Primary", FLAT, rings)
+            m, w = (a0 + a1) / 2, math.pi / n
+            t = Vector((-math.sin(m), math.cos(m), 0))
+            c = Vector((math.cos(m) * 5.42, MID + math.sin(m) * 5.42, 4.7))
+            p.bent("Primary" if k % 2 else "Secondary", [c, c - Vector((0, 0, 0.8)), c - Vector((0, 0, 1.3))], [5.4 * w * 2, 5.4 * w * 1.8, 0.4], 0.2, t, 0.04)
+            q = Vector((math.cos(a0) * 5.5, MID + math.sin(a0) * 5.5, 4.45))
+            p.turned("Accent", q - Vector((0, 0, 0.3)), q + Vector((0, 0, 0.35)), [(0, 0.18), (0.5, 0.32), (1, 0.14)], 8)
+        p.turned("Accent", (0, MID, 6.0), (0, MID, 7.0), [(0, 0.75), (0.3, 0.75), (0.4, 0.3), (0.7, 0.42), (1, 0.08)], 14)
     return p

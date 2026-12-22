@@ -16,7 +16,7 @@
 -- It keeps off the module sites, the lift pads and the wall, and it leaves LANES open on purpose: long sightlines between
 -- landmarks, for long-range weapons. Run it in Studio after dressing.luau: `require(...)(seed)`, then `require(...)(seed, "fill")` for a second pass
 -- of props in what is still open. It replaces
--- SoloYard.Arena.Cover and adds terrain, so save a place version first. The numbers are Claude's choice, to tune in play.
+-- SoloYard.Arena.Cover and adds terrain, so save a place version first and run the check of landmarks.luau afterwards. The numbers are Claude's choice, to tune in play.
 
 local AssetService = game:GetService("AssetService")
 
@@ -33,6 +33,8 @@ local MAX_SITES = 48
 local SITE_CLEAR = 400
 local PAD_CLEAR = 270
 local WALL_CLEAR = 420
+-- Off the strip between a crane's mast and its hanging wreck, so mechs can pass under it (landmarks.luau).
+local CRANE_CLEAR = 150
 -- No two berms closer than this, so they stay clumps with ground to fight over between them.
 local BERM_GAP = 330
 -- Berm size: a curved ridge this long and this high over the ground.
@@ -128,10 +130,32 @@ return function(seed, stage)
 			table.insert(lanes, { slots[pair[1]], slots[pair[2]] })
 		end
 	end
+	-- From each crane's foot to the lowest piece it carries, which is part of the hanging wreck.
+	local cranes = {}
+	local landmarks = arena:FindFirstChild("Landmarks")
+	for _, model in if landmarks then landmarks:GetChildren() else {} do
+		local foot, lowest = model:FindFirstChild("Slab").Position, nil
+		for _, part in model:GetChildren() do
+			local away = ((part.Position - foot) * Vector3.new(1, 0, 1)).Magnitude
+			if away > 200 and (not lowest or part.Position.Y < lowest.Y) then
+				lowest = part.Position
+			end
+		end
+		local a, b = middle:PointToObjectSpace(foot), middle:PointToObjectSpace(lowest)
+		table.insert(cranes, { Vector2.new(a.X, a.Z), Vector2.new(b.X, b.Z) })
+	end
+	local function underCrane(p)
+		for _, crane in cranes do
+			if segmentDistance(p, crane[1], crane[2]) < CRANE_CLEAR then
+				return true
+			end
+		end
+		return false
+	end
 	local berms = {}
 
 	local function allowed(p)
-		if p.Magnitude > apothem - WALL_CLEAR then
+		if p.Magnitude > apothem - WALL_CLEAR or underCrane(p) then
 			return false
 		end
 		for _, s in sites do
@@ -372,7 +396,7 @@ return function(seed, stage)
 		local added = 0
 		for _, c in cells do
 			if c.open and c.open >= OPEN_DIRECTIONS and c.p.Magnitude < apothem - FILL_WALL then
-				local free = true
+				local free = not underCrane(c.p)
 				for _, s in sites do
 					if (s - c.p).Magnitude < SITE_CLEAR then
 						free = false
