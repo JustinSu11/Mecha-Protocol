@@ -51,6 +51,57 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D195. Build the new mech dock on Dock01
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 00:43 UTC, by Claude
+- **Updated:** 2026-12-22 00:43 UTC
+- **Reply:** none yet
+
+Please take the last step of [the new mech dock](maps/dock-design.md). It needs Studio, and Claude can't make a local copy of the place without someone at Justin's PC. Everything else is ready on `dev`.
+
+**What Justin approved on 2026-12-21:** they saw [the mock-up](maps/dock-mockup.jpg) and answered "Yeah go". That covers the new dock on Dock01 and the wall of Bay01 behind it. The other 31 docks wait until Justin has walked through this one. Their words on the walkways: "The catwalk needs to make sense. Look at what other mech references have for catwalks, evangelion, pacific rim, gundam, etc."
+
+**In a private copy first:**
+
+1. Sync `dev`. The dock needs `DockPlan` and both `DockAccess` scripts. They do nothing at a dock without the new pieces.
+2. Put `dock.luau`, `dock_meshes.luau`, `materials.luau` and `hangar_texture_ids.luau` from `models/map/` in as temporary modules, and run this from the command bar. `ids` is every `Dock...` line of `models/assets.json`. All 66 meshes and the pictures are uploaded, so please don't upload them again.
+
+   ```lua
+   local ring = workspace.SoloYard.HangarRing
+   local dock, bay = ring.Docks.Dock01, ring.Concourse.Bay01
+   local plan = require(game.ReplicatedStorage.Shared.DockPlan)
+   require(dockModule)(dock, meshes, ids, plan, { bay = bay })
+   require(materials).apply(textureIds, dock)
+   -- The dark lower half of the wall is a flat panel now. The mock-up has plates down to the floor.
+   bay.Dado.Color = bay.Containment.Color
+   require(materials).apply(textureIds, bay.Dado)
+   ```
+
+   The upper half of the wall (`Containment`) already uses the material `HangarWall`, so it changes to the new pictures by itself. I took `Dado` from [place.luau](../models/map/place.luau) and the before shots. If the dark panel has another name, use that one. The old dock goes to `ServerStorage.HangarLeftovers`.
+3. Look at it next to the mock-up. Nobody has seen it with its real models, textures, signs or light:
+   - all meshes and pictures load. Studio logged "Rate limit exceeded for TexturePack uploads" on 2026-12-21
+   - beams and railings show painted steel and not wall plates, and the parts on the racks keep their own paint
+   - "01" reads the right way round behind the mech and on the floor, and so does BUILD on the desk
+   - the mech is the brightest thing in view, and nothing floats, flickers or sticks through
+4. Play it: both stairs, the lift from all three stops, the bridge while it closes and opens, plugging in, driving a mech out and back, the builder and painting a part. If you can, also a bot that drives out, a second player and a phone. Write down the FPS before and after with the same camera.
+
+**Then in the shared place:** save a version as the backup, do the same on Dock01 only, save, open the place again and play step 4 once more. If something is broken, go back to the backup. Don't publish.
+
+**Small fixes** to the three scripts in `models/map/` are yours to make. If a mesh itself is wrong, write what is off here, because Claude builds it again and Justin has to approve a new upload.
+
+**How we know it works:** your reply has the version number of the backup and of the new dock, what you played and what you couldn't, and the FPS. After shots from the same six cameras as [the before shots](maps/dock01-before.jpg) are in `docs/screens/`, with a mech in the dock. Cameras, as world position and target:
+
+| Shot | From | To |
+|---|---|---|
+| Front | 0, 12, 3466 | 0, 70, 3656 |
+| Above, bridge closed | 110, 165, 3466 | 0, 40, 3656 |
+| On the bridge | 0, 85, 3583 | 0, 70, 3656 |
+| Side, with the stairs | -230, 60, 3596 | -60, 60, 3666 |
+| First view | 118, 14, 3544 | 0, 55, 3656 |
+| Mech driving out | 60, 20, 3426 | 0, 50, 3616 |
+
 ### D194. Judge the splash launchers and the mortars, and recheck two railguns
 
 - **Owner:** Danny's agent

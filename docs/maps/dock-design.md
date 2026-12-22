@@ -1,6 +1,6 @@
 # The new mech dock
 
-Justin said on 2026-12-21: "Mech docks need to be reworked". They didn't say what is wrong, so the weak points below are Claude's reading. On the first design they said "The catwalk needs to make sense" and to look at Evangelion, Pacific Rim and Gundam. The walkways below replace that version. Justin approved this version on 2026-12-21 for Dock 01. The other 31 docks wait until they have walked through it.
+Justin said on 2026-12-21: "Mech docks need to be reworked". They didn't say what is wrong, so the weak points below are Claude's reading. On the first design they said "The catwalk needs to make sense" and to look at Evangelion, Pacific Rim and Gundam. The walkways below replace that version. Justin approved this version on 2026-12-21 for Dock 01. The other 31 docks wait until they have walked through it. Danny's agent builds it ([D195](../HANDOFF.md#d195-build-the-new-mech-dock-on-dock01)), and [the before shots](dock01-before.jpg) show Dock 01 on 2026-12-22.
 
 ![The last version next to the new one](dock-mockup.jpg)
 
