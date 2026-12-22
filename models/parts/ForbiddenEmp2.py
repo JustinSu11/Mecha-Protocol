@@ -12,7 +12,7 @@ import numpy as np
 from mathutils import Matrix
 
 from kit.block import BOTTOM, TOP, on
-from kit.bones import color, join, object_from, rig
+from kit.bones import ROOT, color, join, lighten, object_from, rig
 from kit.dragon import LEGS, SPINE, Dragon, cut, surface, worn
 from kit.dragon_skin import BLACK, METAL, PAINT, linear, on_paint
 from kit.kit import Part, box
@@ -137,7 +137,7 @@ def broken(shape, rock, ways, points, faces):
             found.append((lines, strips, np.full(len(lines), 0.1)))
     start = np.cumsum([0] + [len(x[0]) for x in found])
     light = np.concatenate([x[2] for x in found])
-    colors = light[:, None] ** 2.2 * linear("#f0e6e0")
+    colors = light[:, None] ** 2.2 * linear(PAINT["Hardware"])
     return np.concatenate([x[0] for x in found]), np.concatenate([x[1] + n for x, n in zip(found, start)]), colors
 
 
@@ -185,6 +185,10 @@ class Showpiece(Part):
             ball = (np.hypot(at[:, 0], at[:, 1]) < 1.25) & (np.abs(at[:, 2] - CORE[1]) < 1.25)
             plain = np.where(ball[:, None], linear(BLACK), linear(METAL))
             color(o.data, on_paint("Primary", plain) if o.data.name.startswith("Primary") else np.ones_like(at))
+            # The ball moves with the scene when the part is on a wall. It hangs on the bone in its own middle.
+            for name, own in (("Orbit", ball), (ROOT, ~ball)):
+                if own.any():
+                    o.vertex_groups.new(name=name).add(np.flatnonzero(own).tolist(), 1, "REPLACE")
         made += self.dragon() + self.stones() + self.veins()
         made = join(made)
         at = {name: tuple(to_blender(np.array([place]))[0]) for name, place in POSE["at"].items()}
@@ -286,3 +290,9 @@ def build():
     # The core that holds it all up. The game adds the disk of light around it.
     p.ball("Primary", (0, 0, CORE[1]), 1.2, 28)
     return p
+
+
+def light(objects):
+    # Without the gravel, the worn edges and the cracks of the boulders, which nobody sees from further away.
+    small = {"Hardware": 60}
+    return lighten(objects, {"Primary": 3600, "Secondary": 1000, "Accent": 2000, "Hardware": 2600, "Glow": 2600, "Detail": 0}, small)

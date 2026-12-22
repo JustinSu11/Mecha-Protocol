@@ -14,7 +14,8 @@ export type Report = { triangles: number, meshes: number, bones: boolean, proble
 local PART, LEG, TRACK = 6, 15, 12
 
 -- The only parts that may have bones: showpieces of the Forbidden grade that move. Justin allowed it on 2026-12-22, for parts
--- named here.
+-- named here. Only their full model has them, such as parts/ForbiddenEmp2Full.glb. Mechs carry the light one, without any.
+local FULL = "^parts/([^/]+)Full%.glb$"
 local SHOWPIECES: { [string]: boolean } = { ForbiddenEmp2 = true }
 
 -- Map pieces, by the folder they are in.
@@ -40,7 +41,7 @@ function MeshBudget.limit(path: string): number?
 		local id = if Crates.list[crate] then crate else string.match(crate, "^(.+)Lid$")
 		return if id and Crates.list[id] then PART else nil
 	end
-	local id = string.match(path, "^parts/([^/]+)%.glb$")
+	local id = string.match(path, FULL) or string.match(path, "^parts/([^/]+)%.glb$")
 	local part = id and Parts.list[id]
 	if not part then
 		return nil
@@ -104,7 +105,7 @@ end
 -- Everything that keeps this file out of the game.
 function MeshBudget.check(path: string, report: Report): { string }
 	local problems = table.clone(report.problems)
-	if report.bones and not SHOWPIECES[string.match(path, "^parts/([^/]+)%.glb$") or ""] then
+	if report.bones and not SHOWPIECES[string.match(path, FULL) or ""] then
 		table.insert(problems, "has bones")
 	end
 	local limit = MeshBudget.limit(path)
