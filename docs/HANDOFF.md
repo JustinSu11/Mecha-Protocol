@@ -64,8 +64,8 @@ Wheels and tracks used to hang at least 1 stud over the ground, and up to 27 stu
 After the next sync, please drive the bots' car and tank over the Heap, a ridge and the dunes:
 
 1. At rest and at a steady speed on even ground, every wheel and track touches it, within 0.1 stud.
-2. On the hills the body lies along the slope, and the mech never stops or slows down because it scrapes. A car can still jump over a crest at full speed, and its inner wheels lift in a hard turn.
-3. The view stays smooth while the mech tilts, and the guns still hit what is under the crosshair.
+2. On the hills the body lies along the slope, and the mech never stops or slows down because it scrapes. In a hard turn at full speed a car leans out, as before, so its inner wheels lift, up to 26 studs in the test place.
+3. The view stays smooth while the mech tilts, and the guns still hit what is under the crosshair. Please try the car's guns most: the test place measured only the tank's.
 4. 32 mechs on wheels run as fast as before.
 
 **How we know it works:** all four hold. If not, send the place and the numbers.
