@@ -1075,9 +1075,6 @@ function ClanScreen.start()
 	-- Moves the view closer and sideways, so the pilot stands in the free part of the screen and not behind the panel. On
 	-- an upright phone it turns up instead, which works under a dock's roof too.
 	local slide, closeness, tilt = 0, 0, 0
-	-- With a wall close behind the camera it also turns around the pilot, to `aim`. Roblox's camera keeps this turn, so the
-	-- pilot still walks the way the thumbstick points. `turned` is how much of it is in the camera now.
-	local aim, turned = 0, 0
 	-- Roblox's camera keeps its angle from one frame to the next, so a turn would add up. This is the angle without it, and
 	-- it goes back before Roblox reads it.
 	local straight: CFrame? = nil
@@ -1101,7 +1098,7 @@ function ClanScreen.start()
 			or camera.CameraSubject ~= humanoid
 			or camera.CameraType == Enum.CameraType.Scriptable
 		then
-			slide, closeness, tilt, aim, turned = 0, 0, 0, 0, 0
+			slide, closeness, tilt = 0, 0, 0
 			return
 		end
 		local isShown = menu.isShown()
@@ -1122,8 +1119,7 @@ function ClanScreen.start()
 		local share = 1 - math.exp(-SLIDE_RATE * step)
 		slide += (0.5 - goal - slide) * share
 		closeness += ((if isShown then 1 else 0) - closeness) * share
-		local isStraight = math.abs(tilt) < 0.002 and math.abs(turned) < 0.002
-		if closeness < 0.002 and math.abs(slide) < 0.002 and isStraight then
+		if closeness < 0.002 and math.abs(slide) < 0.002 and math.abs(tilt) < 0.002 then
 			return
 		end
 		solid.FilterDescendantsInstances = { character }
@@ -1142,19 +1138,9 @@ function ClanScreen.start()
 		if free then
 			local fits = PilotFrame.away(free, screen.Y, halfTall, down, focus, NEAR, FAR_BELOW)
 			near, far = fits, fits
-			aim = PilotFrame.aside(fits, function(turn: number): number
-				return reach(middle, CFrame.Angles(0, turn - turned, 0) * back, fits)
-			end, aim)
-		else
-			aim = 0
-			if isShown then
-				near, far = NEAR, FAR
-			end
+		elseif isShown then
+			near, far = NEAR, FAR
 		end
-		local around = CFrame.Angles(0, (aim - turned) * share, 0)
-		turned += (aim - turned) * share
-		camera.CFrame = around * camera.CFrame.Rotation + camera.CFrame.Position
-		back = around * back
 		local wanted = away + (math.clamp(away, near, far) - away) * closeness
 		local distance = reach(middle, back, wanted)
 		local halfWide = halfTall * screen.X / screen.Y
