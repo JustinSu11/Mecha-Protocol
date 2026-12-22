@@ -1,5 +1,6 @@
 --!strict
 local BuildRules = require("../src/shared/BuildRules")
+local Grades = require("../src/shared/Grades")
 local LegSkin = require("../src/shared/LegSkin")
 local MechLayout = require("../src/shared/MechLayout")
 local Parts = require("../src/shared/Parts")
@@ -172,19 +173,39 @@ assert(isAt(spiderSpots[3], -25, 0, 0) and isAt(spiderSpots[4], 25, 0, 0))
 assert(isAt(spiderSpots[5], 0, 0, -25) and isAt(spiderSpots[6], 0, 0, 25))
 local legSize = Parts.list.JunkSpiderLeg.size
 local arch = LegSkin.SHAPES.SpiderLeg
-assert(arch.hip.x == -legSize[1] / 2 and arch.hip.y == 0, "The hip is where the leg is mounted")
-assert(arch.tip.x < legSize[1] / 2 and arch.tip.y == -legSize[2] / 2, "The tip is at the bottom of the block")
-assert(arch.knee.y > 10 and arch.knee.y < legSize[2] / 2, "The knee is higher than the body it is on")
+for _, job in { "SpiderLeg", "ArchSpiderLeg" } do
+	local shape = LegSkin.SHAPES[job]
+	assert(shape.hip.x == -legSize[1] / 2 and shape.hip.y == 0, "The hip is where the leg is mounted")
+	assert(shape.tip.x < legSize[1] / 2 and shape.tip.y == -legSize[2] / 2, "The tip is at the bottom of the block")
+	assert(shape.knee.y > 5 and shape.knee.y < legSize[2] / 2, "The knee is above the hip")
+	assert(shape.knee.x > shape.hip.x and shape.tip.x > shape.knee.x + 10, "The tip is far outside the knee")
+end
+-- The design doc has the knee of the arched leg 13.6 studs above its hip, and 6.6 on the hooked one.
+assert(near(LegSkin.SHAPES.ArchSpiderLeg.knee.y, 13.6) and near(arch.knee.y, 6.6))
 for index = 3, 6 do
 	local spot = spiderSpots[index]
 	assert(spot.up.y == 1, "A spider leg stands upright on every side")
 	local tip = spot.position.x * spot.right.x + spot.position.z * spot.right.z + arch.tip.x
-	assert(near(tip, 38), "A spider leg should reach away from the mech")
+	assert(near(tip, 39), "A spider leg should reach away from the mech")
 end
 assert(#MechLayout.problems(spider) == 0 and near(MechLayout.bounds(spider, spiderSpots).y, -20))
 for id in Parts.list do
-	if Parts.jobs[id] == "SpiderLeg" then
+	if Parts.jobs[id] == "SpiderLeg" or Parts.jobs[id] == "ArchSpiderLeg" then
 		assert(Parts.list[id].mount == "Left" and Parts.list[id].size[1] == legSize[1], `{id} has another shape`)
+	end
+end
+-- Justin picked "Both shapes in every rarity" on 2026-12-22, where only the looks differ: all but the names are the same.
+for _, grade in Grades.names do
+	local hooked, arched = Parts.list[`{grade}SpiderLeg`], Parts.list[`{grade}ArchSpiderLeg`]
+	for _, one in { { hooked, arched }, { arched, hooked } } do
+		for stat, value in one[1] do
+			local other = one[2][stat]
+			local same = value == other
+			if typeof(value) == "table" then
+				same = table.concat(value, " ") == table.concat(other, " ")
+			end
+			assert(same or stat == "name", `The {stat} of the two {grade} spider legs differs`)
+		end
 	end
 end
 -- The upper half bends with the thigh, the outer half with the shin.
@@ -194,11 +215,15 @@ local function pieces(job: string, expected: string, points: { { number } })
 		assert(found == expected, `{table.concat(at, ", ")} is part of the {found} of a {job}, not the {expected}`)
 	end
 end
-pieces("SpiderLeg", "Thigh", { { -15, 0, 0 }, { -6, 7, 0 }, { -8, 12, 0 } })
--- A spider leg has a second knee, so it has a piece between its knees, and its claw is its foot.
-pieces("SpiderLeg", "Mid", { { 10, 4, 0 }, { 6, 7, 0 } })
-pieces("SpiderLeg", "Shin", { { 8, -3, 0 }, { 11, -10, 0 } })
-pieces("SpiderLeg", "Foot", { { 13, -20, 0 }, { 12, -18, 0 } })
+pieces("SpiderLeg", "Thigh", { { -15, 0, 0 }, { -8, 3, 0 } })
+pieces("SpiderLeg", "Shin", { { 4, 6, 0 }, { 9, -8, 0 } })
+pieces("SpiderLeg", "Foot", { { 13, -18, 0 } })
+-- The caps of a knee and an ankle sit right on the joint, and turn with what hangs below it.
+pieces("SpiderLeg", "Shin", { { -1, 6.6, 0 } })
+pieces("ArchSpiderLeg", "Foot", { { 11.2, -6.499, 0 } })
+pieces("ArchSpiderLeg", "Thigh", { { -15, 0, 0 }, { -6, 9, 0 }, { -4, 13, 0 } })
+pieces("ArchSpiderLeg", "Shin", { { 6, 7, 0 }, { 11, -4, 0 } })
+pieces("ArchSpiderLeg", "Foot", { { 12, -9, 0 }, { 14, -19, 0 } })
 -- A plain leg stands with its knee bent forward. The front is -Z.
 pieces("Leg", "Thigh", { { 0, 24, 0 }, { 0, 14, -3 }, { 0, 10, 3 } })
 pieces("Leg", "Shin", { { 0, -1, -5 }, { 0, -8, 4 }, { 0, -16, 1 } })
@@ -239,9 +264,9 @@ for job, shape in LegSkin.SHAPES do
 	end
 	assert(
 		near(shape.tip.y, -half[2])
-			and shape.tip.x + (if shape.ankle and not shape.knee2 then shape.width / 2 else 0) <= half[1]
+			and shape.tip.x + (if shape.ankle and not shape.point then shape.width / 2 else 0) <= half[1]
 	)
-	for _, joint in { shape.hip, shape.knee, shape.knee2 or shape.knee, shape.ankle or shape.tip, shape.tip } do
+	for _, joint in { shape.hip, shape.knee, shape.ankle or shape.tip, shape.tip } do
 		assert(math.abs(joint.x) <= half[1] and math.abs(joint.y) <= half[2] and math.abs(joint.z) <= half[3])
 	end
 end

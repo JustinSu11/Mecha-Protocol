@@ -8,10 +8,15 @@ local function check(room: TouchLayout.Room, jumpSize: number, label: string)
 	local spots = TouchLayout.spots(room)
 	local jump = room.jump
 	for name, spot in spots do
-		assert(spot.x + SIZE <= room.width, `{name} runs off the side on {label}`)
-		assert(spot.y >= room.top and spot.y + SIZE <= room.bottom, `{name} runs off the top or bottom on {label}`)
+		local size = spot.size
+		assert(size >= SIZE, `{name} is too small for a thumb on {label}`)
+		assert(spot.x + size <= room.width, `{name} runs off the side on {label}`)
+		assert(spot.y >= room.top and spot.y + size <= room.bottom, `{name} runs off the top or bottom on {label}`)
 		for other, at in spots do
-			local apart = math.abs(at.x - spot.x) >= SIZE or math.abs(at.y - spot.y) >= SIZE
+			local apart = spot.x + size <= at.x
+				or at.x + at.size <= spot.x
+				or spot.y + size <= at.y
+				or at.y + at.size <= spot.y
 			-- A mech that can sink floats on hover pads alone, so it never has skating legs.
 			local never = (name == "Sink" and other == "Skate") or (name == "Skate" and other == "Sink")
 			-- The emotes are for a pilot on foot, and the rest are for the mech.
@@ -19,9 +24,9 @@ local function check(room: TouchLayout.Room, jumpSize: number, label: string)
 			assert(name == other or never or apart, `{name} covers {other} on {label}`)
 		end
 		if jump then
-			local apart = spot.x + SIZE <= jump.x
+			local apart = spot.x + size <= jump.x
 				or spot.x >= jump.x + jumpSize
-				or spot.y + SIZE <= jump.y
+				or spot.y + size <= jump.y
 				or spot.y >= jump.y + jumpSize
 			assert(apart, `{name} covers Jump on {label}`)
 		end
@@ -34,7 +39,15 @@ check(small, 70, "a small phone on its side")
 local spots = TouchLayout.spots(small)
 assert(spots.Ability.y == -70 and spots.Boost.y == -6 and spots.Repair.y == 58)
 assert(spots.Emote, "The Emote button has no place, so Roblox may put it on Jump")
-assert(spots.Fire.y == -70 and spots.Skate.y == -6)
+assert(spots.Skate.y == -6)
+-- The design draws Fire at 84 pixels, and Justin approved it on 2026-12-21. A playtest found it at 48, like the rest.
+assert(spots.Fire.size == 84 and spots.Boost.size == 48)
+for _, screen in { { 685, 280 }, { 750, 323 }, { 844, 390 }, { 390, 760 } } do
+	local width, height = screen[1], screen[2]
+	local jump = { x = width * 0.3 - 95, y = height / 2 - 90, size = 70 }
+	local room = { width = width * 0.3, top = -height / 2, bottom = height / 2, jump = jump }
+	assert(TouchLayout.spots(room).Fire.size == 84, `Fire isn't 84 pixels at {width} by {height}`)
+end
 
 -- From the narrowest frame seen on an upright phone to a wide one, with each size and place that Roblox gives Jump.
 for width = 100, 400, 5 do
@@ -48,8 +61,7 @@ for width = 100, 400, 5 do
 		end
 	end
 end
--- On foot the hangar's buttons are at the right edge of a low screen. In a playtest Emote sat behind Clan on both of
--- these, so a tap opened the clan window. It belongs to the left of Jump, level with its bottom.
+-- In a playtest Emote sat behind the hangar's Clan button on both of these, so a tap opened the clan window. It belongs to the left of Jump, level with its bottom.
 local function besideJump(width: number, height: number, label: string)
 	local left, top = width * 0.7, height / 2
 	-- Roblox's own place and size for Jump, which is bigger on a big screen.
@@ -61,13 +73,12 @@ local function besideJump(width: number, height: number, label: string)
 	local emote = TouchLayout.spots({ width = width - left, top = -top, bottom = height - top, jump = jump }).Emote
 	assert(emote.x + SIZE < jump.x, `Emote isn't to the left of Jump on {label}`)
 	assert(emote.y + SIZE == jump.y + size, `Emote isn't level with the bottom of Jump on {label}`)
-	for row = -3, 3 do
-		if EdgeColumn.isRight(row, height, false) then
-			-- The buttons are 150 wide, 44 high and 10 from the edge.
-			local middle = EdgeColumn.middle(row, height, false)
+	if EdgeColumn.folds(width, height) then
+		for at = 1, 9 do
+			local spot = EdgeColumn.folded(at, width, height, false)
 			local x, y = left + emote.x, top + emote.y
-			local apart = x + SIZE <= width - 160 or y >= middle + 22 or y + SIZE <= middle - 22
-			assert(apart, `Emote covers the hangar button in row {row} on {label}`)
+			local apart = x >= spot.x + 150 or y >= spot.y + 22 or y + SIZE <= spot.y - 22
+			assert(apart, `Emote covers button {at} of the open menu on {label}`)
 		end
 	end
 end

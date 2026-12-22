@@ -244,7 +244,8 @@ In the hangar, an orange plate at the top says what is happening and the time, w
 | Scrap | Gold, wherever a price or a balance shows |
 | Parts | A strip in the grade's color with its name in black, over a picture tinted in that color |
 | Text | Oswald in capitals for headings and buttons, Titillium Web for the rest. Roblox ships both |
-| The buttons at the left edge | See-through tabs with an orange icon and name, like the kinds in Robocraft's inventory. Leaving the mech is red |
+| The buttons at the left edge | See-through tabs with an orange icon and name, like the kinds in Robocraft's inventory. Leaving the mech is red. On a phone they fold into one hamburger button, which opens them as a grid with icons and names and has a red dot while something in it is new. Justin asked for that on 2026-12-21; the grid is Claude's choice. Leaving the mech stays outside it |
+| FIRE on a phone | A red disc of 84 pixels, nearly twice the other buttons, because a pilot holds it most (Fitts's law). Justin approved it on 2026-12-21. The weapon tiles sit to the left of the buttons |
 | The top of the hangar | An orange plate in the middle says what happens next, such as the next match. The level and the Scrap sit at the top right, with the Leaderboard button below. On a phone there is no room for them there, so they are lines under the orange plate |
 
 - **Every screen is designed first, in Figma or with the Claude design skill, then brought into the game.** Justin asked for this on 2026-12-20. The rule is in [AGENTS.md](../AGENTS.md#screens).
@@ -265,12 +266,13 @@ In the hangar, an orange plate at the top says what is happening and the time, w
 | Every card moves | Justin asked on 2026-12-21 for every shop item to move. The light behind the model swells and shrinks, weapons lie on a diagonal and fill the picture, and the top grades shine. The turning rays and sparkles of the bright look are gone, because the approved frames don't have them (Claude's reading) |
 | Hierarchy | Item, then price, then button, from biggest to smallest |
 | Big buttons in one place (Fitts's law) | Buy is always the large button at the bottom right |
-| Few choices at a time (Hick's law) | Tabs, and a Featured tab first with at most five offers |
+| Few choices at a time (Hick's law) | Tabs, and a Featured tab first with at most five offers. The Parts tab has one row of filters above the parts: the grade, then the type. Both start on Any, which lists every part from the lowest grade up |
+| One thing stands out (isolation effect) | Featured's big offer is filled with its part's grade color. On a phone on its side it is as high as the screen has room for, so Buy shows without scrolling |
 | Anchoring and scarcity | Crossed-out old prices, sale and best-value tags, timers, once-only tags |
 | Something new is marked | A red dot on a tab that has new items, and a NEW tag on the item |
 | Feedback | Every purchase ends on a reveal of what you got: parts rise on lit hexagon pads with the hangar behind them, as in Robocraft. A crate shows its three best parts and lists the rest. The best part stands in front and is the biggest. After opening several crates at once, the button to go on says how many it opens. Before that, every Robux purchase is thanked for: the pad in the player's dock bursts with light, sized to a part's grade. A purchase without a grade gets the smallest show, in gold. In the builder, in a match and for a new clan only a few words appear at the top (Claude's choice) |
 
-Claude's choices, not Justin's: which offers sit on Featured, and that tags such as "-30%" sit flat in the corner instead of as a diagonal ribbon, because Roblox can't cut a turned label off at the card's edge. A ribbon needs an uploaded image. Bundle discounts show as `[X]%` until Justin sets them.
+Justin approved the filled offer and the filter row on 2026-12-21, and asked for Any. Claude's choices, not Justin's: that Any lists the lowest grade first, the shorter names Body and Move on phones, which offers sit on Featured, and that tags such as "-30%" sit flat in the corner instead of as a diagonal ribbon, because Roblox can't cut a turned label off at the card's edge. A ribbon needs an uploaded image. Bundle discounts show as `[X]%` until Justin sets them.
 
 #### The sounds of the screens
 
@@ -505,7 +507,7 @@ The builder is free-form, with no body template. **Mechs are built from cubes on
 | --------- | -------------------------------------------- | ----------------------------------- |
 | CPU | The mech's brain. Every build needs one to be valid. In a fight it is a part like any other | Core, armored core |
 | Structure | Body and armor; adds HP and weight           | Cube, frame, ram plate              |
-| Movement | Moves the mech. Comes ready-made, so there is nothing to assemble | Leg, reverse-joint leg, quadruped leg, roller-skating leg, spider leg, wheel, track, hover pad |
+| Movement | Moves the mech. Comes ready-made, so there is nothing to assemble | Leg, reverse-joint leg, quadruped leg, roller-skating leg, spider leg in two shapes, wheel, track, hover pad |
 | Joint | Connects two parts and lets one of them move | Hinge, ball joint, piston |
 | Arm | Sits on the far side of a joint and holds weapons or hits things | Arm, tail |
 | Weapon    | Deals damage on purpose                      | Cannon, blade, fist, drone          |
@@ -524,6 +526,8 @@ Every part has a Power value. A mech's Power is the total of its parts and shows
 **Players need to own every copy they use.** A mech with ten swords needs ten swords, however the player got them. The same copy can be used in several saved builds, because a player pilots only one mech at a time.
 
 **Scrap Frames are free and unlimited** (Justin chose this on 2026-12-21), so a new player can shape a body right away. Every other frame is still an owned copy. **The Scrap Cube**, one cell big, is free and unlimited too, like Robocraft's health cubes ([Chassis](https://robocraft.fandom.com/wiki/Chassis), Robocraft wiki). It comes in Junk grade only, never drops and is never a level reward. Its numbers are an eighth of a Scrap Frame's, since it is an eighth of its size: 5 Power, 32 health and 2 weight. The cube being free and its numbers are Claude's reading of Justin's choice. **Shaped cubes** come with it, as Justin chose on 2026-12-21, like Robocraft's corners, inners and pyramids: the Scrap Slope, Scrap Corner, Scrap Inner Corner and Scrap Pyramid. They are free and unlimited, Junk grade only, and cost the same as a Scrap Cube (Claude's choice). As in Robocraft, every side holds other parts except the slanted ones ([Chassis](https://wikiwiki.jp/robocraftjp/Chassis), Japanese Robocraft wiki): a slope its bottom, back, left and right, a corner its bottom, back and right, an inner corner all but its top, and a pyramid only its bottom. The scroll wheel turns them like any part. Each still takes hits as a whole cell (Claude's choice). Until their models come, the game shows them with Roblox's wedge shapes.
+
+**The rest of Robocraft's shapes** came on 2026-12-22, because Justin asked for its build system: a point, a cut corner, a cone, and a round and a hollow version of the slope, the corner and the inner corner. They cost the same as the others and are highest at their back right. A slope kind holds on its bottom, back, left and right, a corner kind, the point and the cone on their bottom, back and right, and an inner corner kind and the cut corner on all six sides, as in Robocraft. Their names are Claude's choice.
 
 **Rods** came on 2026-12-22, because Justin asked for Robocraft's build system. They are thin bars that reach parts away from the body, and they hold only at their ends. As in Robocraft they are 2, 3 or 5 cells long. Two more pieces of one cell join them, which is Claude's choice: an elbow turns a rod around a corner, and a hub holds on all six sides. Together they make Robocraft's arcs, plus, cross and square frame. Its diagonal rods are left out, because parts on our grid only join side to side. Rods are free and unlimited, Junk grade only. For each cell a rod has a Scrap Cube's Power, 29 health and 1 weight (Claude's choice, after Robocraft's 1,800 health for a rod against 2,000 for a cube).
 
@@ -674,7 +678,7 @@ Plain bolt-on wheels aren't in the breakdown. They stay as they are until Justin
 These rules are Claude's choices, to tune in playtests. The game has no recoil and no water, so those two lines of the breakdown have nothing to act on yet.
 
 - **Top-heavy mechs are easier to push.** This counts for every type, but legs stand narrow, so they feel it first. When the middle of a mech's weight sits more than 5 times as high as its feet stand apart, front to back or side to side, it holds its course worse: it starts and stops slower, and a push moves it further. The least it can drop to is 60%. The starter mech is far from it. The builder warns about it and says what helps: build lower, or put the feet further apart.
-- **Spider mechs keep going after losing legs.** As long as half of the spider legs are left, they also carry what the lost ones did, so the mech doesn't slow down. Every other type slows down with each lost part. Spider legs also still climb without losing speed.
+- **Spider mechs keep going after losing legs.** As long as half of the spider legs are left, whichever shape they have, they also carry what the lost ones did, so the mech doesn't slow down. Every other type slows down with each lost part. Spider legs also still climb without losing speed.
 - **Tracks can't jump.** A mech with a track on it doesn't jump, whatever legs or Spring it also has. Thrusters still lift it, because Justin wants thrusters to let any mech fly. A push moves tracks 20% less, on top of what Anchor does.
 - **Hover pads hold the mech up:** a mech on nothing but hover pads floats 8 studs over the ground, wherever the pads sit, so a body below them never drags. Justin asked for pads to work wherever they are mounted on 2026-12-21; the 8 studs are Claude's choice, to tune in playtests. With any other movement part in the mix, the mech stands on the ground. Justin chose on 2026-12-21 that pads too heavy for what they carry sink, as Robocraft's hover blades do: once the mech weighs more than its pads carry, it sits on the ground and drags.
 - **Weight, as in Robocraft:** up to what its movement parts carry, weight costs no speed. Past that, speed falls with the square of how far over it is, so a mech twice as heavy as its parts carry keeps a quarter of its speed, and one far over crawls at a tenth. Robocraft gives overloaded parts "a significant speed penalty" and nearly stops them when far over ([Robocraft's Manual on Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=1144519684), [Base Speed](https://robocraft.gamepedia.com/Base_Speed)). The square and the tenth are Claude's choice, to tune in playtests. Jumps get lower the same way.
@@ -697,11 +701,12 @@ Justin's breakdown says what they are for. The numbers below are Claude's choice
 
 Justin showed this with three pictures on 2026-12-18, because the first Crawler models looked "just like a regular leg". One part is one leg, and a spider mech is a body with several of them all around it.
 
-- **Mech Revolution's spider legs are the base.** Justin said so on 2026-12-22, and that replaces Arc Raiders from 2026-12-19. [What they look like](references/mech-look/README.md#spider-legs): a short thigh up to one knee, and one long curved blade that rises above the knee and drops far outside to a black ankle. The foot stays one sharp tip, so nobody takes it for a quadruped leg with its three claws (Claude's choice).
-- **Every joint bends when it walks.** Justin said "make them bend" on 2026-12-19. The legs in the game today have two knees that fold the same way, so the leg stays one arch. The new ones have one. The second knee folds most while the leg is lifted and straightens as it reaches out. The claw below the ankle keeps pointing down while the shin above it swings. How far each joint folds is Claude's choice.
-- It sits on the **side** of the mech, goes out and up to a knee that is higher than the body, and drops from there to one sharp tip on the ground, well away from the body. The body hangs low between the knees.
-- It is wide, heavy armor over pistons and round joints, never two straight tubes. Nobody should mistake it for a regular leg, even at 800 studs.
-- **Claude's choices:** the leg's block is 30 studs out, 40 high and 12 deep, and mounts on its inner side. The hip is halfway up, the knee 14 studs above the hip, and the tip 28 studs further out. The second knee is 15 studs below the knee and 7 further out, and the ankle is 4 studs above the tip. Spider legs take quick, short steps, 60% as long as a regular leg of their height would, so legs 20 studs apart don't cross. The whole block takes hits, also the gap under the knee.
+- **Mech Revolution's spider legs are the base.** Justin said so on 2026-12-22, and that replaces Arc Raiders from 2026-12-19. [What they look like](references/mech-look/README.md#spider-legs): a short thigh up to one knee, and one long curved blade that rises above the knee and drops far outside to a black ankle. The foot is one sharp tip, so nobody takes it for a quadruped leg with its three claws (Claude's choice).
+- **There are two shapes, and both come in every grade.** Justin saw both on 2026-12-22 and wants them all in the game. The **spider leg** is the hooked one, closest to Mech Revolution. The **arched spider leg** is a thin, high arch: a long thigh that overhangs a high knee, and one scythe below it. Both have the same stats and styles, so players pick the one they like. They are parts of their own, so crates have 12 more parts in them.
+- **Both bend at the knee and the ankle when they walk.** Justin said "make them bend" on 2026-12-19. The tip keeps pointing down while the shin above it swings.
+- It sits on the **side** of the mech, goes out and up to a knee above the hip, and drops from there to one sharp tip on the ground, well away from the body. The body hangs low between the knees.
+- It is heavy armor over pistons and round joints, never two straight tubes. Nobody should mistake it for a regular leg, even at 800 studs.
+- **Claude's choices:** the block of both is 30 studs out, 40 high and 12 deep, and mounts on its inner side. The hip is halfway up and the tip 29 studs further out. The knee is 6.6 studs above the hip on the hooked leg, whose blade rises 12 studs above that, and 13.6 on the arched one. The names of the arched legs are Claude's too. Spider legs take quick, short steps, 60% as long as a regular leg of their height would, so legs 20 studs apart don't cross. The whole block takes hits, also the gap under the knee.
 
 Two utility parts support movement:
 
@@ -790,6 +795,7 @@ Justin said on 2026-12-18 that the game should feel like Robocraft, and to use i
 - **Weight shows.** Each mech has a heft: its weight against what its legs, wheels and the like can carry. The starter mech has 1. More weight on the same legs raises it, up to 1.5, and legs to spare lower it, down to 0.85. A mech with a heft of 1.5 takes 2.25 times as long as the starter to get to the same speed, and one with 0.85 about three quarters as long. Losing a leg in a fight makes a mech feel heavier.
 - **The body rides on the legs like a load on springs.** It tips back when the mech starts, nods forward when it stops and rocks when something shoves it. The starter mech's body tips about 4 degrees on a full start or stop, and no body ever leans more than 8. With more heft, the body sways further and bounces slower and deeper. Only the models move, as with every step: never the camera or the shapes that take hits.
 - **Steps are quick.** See below.
+- **The camera sits as in Robocraft.** Justin asked for its camera angle on 2026-12-22. In [Robocraft's own fight pictures](https://store.steampowered.com/app/301520/Robocraft/) the robot is in the lower half of the screen, its top 62% to 68% of the way down, and the crosshair in the middle is clear of it. So the camera turns around a point above the mech, not around its middle. The top of the mech stays just under the crosshair at every zoom, and rises or falls with what is left of the mech. The view starts two mech heights away, 140 studs at least, looking 12 degrees down. Under a roof it comes down to fit. A spectator gets the same view. The numbers are Claude's choice, measured from those pictures. [Before and after](screens/hud/camera.jpg) is a drawing with plain blocks.
 - **A mech faces where its pilot aims.** Justin decided this on 2026-12-18: like Robocraft's legs, the body turns toward the crosshair while the mech walks forward, sideways or backward, so a gun fixed to the body follows the crosshair. The mech's turn rate still limits how fast the body comes around, so a wide or heavy build is easier to get behind. These details are Claude's choice: a crosshair on the ground within 30 studs of the mech, or a mouse on a button or menu, doesn't turn it, and a mech without a pilot turns the way it walks. After plugging in, the mech keeps facing the way out until the pilot moves the mouse or clicks.
 
 **How legs walk**
@@ -806,7 +812,7 @@ Legs take quick, springy steps with the weight of a giant machine behind them. T
 - **A cloaked mech** leaves no dust and makes no thud for other players.
 - **Starting values** for a leg 50 studs tall: a foot lands 18 studs ahead of the hip and lifts 9 studs, a full cycle covers 60 studs, and a foot is on the ground for 60% of it. The starter mech at 60 studs a second stomps every 0.5 seconds. On each step its body drops 3.5 studs and leans 2 degrees, and settles in about half a second. These got quicker on 2026-12-18 to match the feel Justin asked for: before, a foot landed 22 studs ahead and stomped about every 0.6 seconds. A landing after a fall drops it further, up to 2.5 times.
 - **The model:** the game cuts each leg's model into a thigh, a shin and a foot at 50% and 14% of its height. A model can move the cuts with the number attributes `Knee` and `Ankle`, as shares of its height above the sole. One piece of the thigh can have the attribute `BodySocket`: it hangs on the mech's body, so it hides the gap above the thigh when the body bounces. A model that is all one piece can't bend, so it steps as a whole.
-- **A spider leg's model** is made standing, as an arch. The game cuts it into a thigh, a middle piece, a shin and a claw. Everything below the ankle is the claw. Every other piece belongs to the line it is closest to: hip to knee, knee to second knee, or second knee to ankle. A model with nothing between the knees, or nothing below the second knee, keeps one shin from the knee down. The joints are the same for every style and are in `LegSkin.SHAPES`, so `Knee` and `Ankle` don't work on these. Reverse-joint and quadruped legs have one knee and are cut the same way, and everything below their ankle is the foot.
+- **The model of a leg that stands bent**, such as a spider, quadruped or reverse-joint leg, is made standing like that. The game cuts it into a thigh, a shin and a foot. Everything below the ankle is the foot. Every other piece belongs to the line it is closest to: hip to knee, or knee to ankle. The joints are the same for every style and are in `LegSkin.SHAPES`, so `Knee` and `Ankle` don't work on these.
 
 **How wheels, tracks and hover pads ride**
 
@@ -912,7 +918,7 @@ Only one kind of weapon fires at a time, as in Robocraft. Justin chose this on 2
 
 - **Kinds come in build order.** The first kind built is 1, the next 2, and so on, so the keys stay the same from fight to fight. A fresh mech fires its first kind.
 - **Picking:** keys 1 to 9 on a keyboard, left and right on a gamepad's D-pad, or a tap on a tile on a phone. The mouse wheel stays on zoom, and the bumpers are taken by the ability and boost. There is no delay for switching.
-- **The HUD** shows a tile for each kind, with its name, how many the mech carries and its key: a row at the bottom middle on a PC, and at the top right on a phone held sideways, away from the fire button. The picked kind is gold and raised, the others dark. It only shows with two kinds or more. When they don't all fit, they move closer together, shrink if they have to, and only the picked kind shows its name (Claude's choice). See the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e).
+- **The HUD** shows a tile for each kind, with its name, how many the mech carries and its key: a row at the bottom middle on a PC, and at the top on a phone held sideways, to the left of the fire button. The picked kind is gold and raised, the others dark. It only shows with two kinds or more. When they don't all fit, they move closer together, shrink if they have to, and only the picked kind shows its name (Claude's choice). See the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e).
 - **A mech that loses every gun of its picked kind** fires its first kind left.
 - **Fists, blades and repair beams:** fists and repair beams are kinds like any gun. Blades and rams always work, since they hit by touch.
 - The crosshair and the energy arcs only count the picked kind. Bots pick the first kind that reaches their target.
@@ -1041,7 +1047,7 @@ Claude's choices: the button's place, the amounts the panel can give at once (10
 | Wrecking Crew | Deal 100,000 damage | Riot machine gun |
 
 - **Levels are the main path.** Fixed unlocks let players plan a build. Boxes are a bonus on top.
-- **XP for each level** (starting values): level 2 takes 200 XP, about one decent fight, and each level after that takes 50 more than the one before. There are 40 levels so far, about 225 decent fights in all. Together they give every kind of Junk-Grade part, and higher grades join the end of the list once those parts exist.
+- **XP for each level** (starting values): level 2 takes 200 XP, about one decent fight, and each level after that takes 50 more than the one before. There are 41 levels so far, about 235 decent fights in all. Together they give every kind of Junk-Grade part, and higher grades join the end of the list once those parts exist.
 - **Rarity:** every part has one of 12 grades. See [Part grades](#part-grades).
 - **Duplicates are kept,** because builds need every copy. Players can sell spares for Scrap.
 - **Basic parts are cheap.** Big builds need many frames, so low-grade structure parts cost very little Scrap.
@@ -1111,7 +1117,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 
 **Every type comes in four styles.** A racing wheel is fast and weak, and a hauler wheel is slow and carries more. The 12 parts of a type are no longer the same part getting stronger: each has its own model, its own grade and one of the four styles. Justin approved the roster on 2026-12-18 ("Sounds good"). The numbers, the styles and their names are Claude's choices, to tune in playtests. **All of it is in the code,** stats and passives. The models in four styles come next.
 
-- **Every part has its own name.** Justin's words, 2026-12-18: "names change for each rarity, no parts should have the same name". So the three parts of a style have three names, and all parts are named differently, 418 so far. The check fails if two names match, even if only capitals or spaces differ. Style names such as Racer are labels, and more than one type can use them.
+- **Every part has its own name.** Justin's words, 2026-12-18: "names change for each rarity, no parts should have the same name". So the three parts of a style have three names, and all parts are named differently, 439 so far. The check fails if two names match, even if only capitals or spaces differ. Style names such as Racer are labels, and more than one type can use them.
 - **No style is simply worse.** Each beats the plain one at something. A weapon that fires faster with weaker hits deals a little more damage over time. Plain machine guns deal 60 damage a second up to 1,200 studs, and plain cannons 48 a second up to 2,000 studs in much harder hits.
 - **No style is simply better.** Whatever it gains, it pays for with something else. Parts of one type and grade have the same Power whatever their style. The plain style is the middle.
 - **Every style comes in three grades:** one from grade 1 to 4, one from 5 to 8 and one from 9 to 12. So every style can be earned by playing, and none needs Robux. Every Junk-Grade part is the one the starter kit and the first levels teach.
@@ -1137,10 +1143,14 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 | Quadruped legs | Hauler | Carries 30% more | 15% slower | The same | Scaffold Leg (Salvage), War Elephant (Warlord), Mammoth Leg (Extinction) |
 | Quadruped legs | Floater | Hovers twice as long | 15% less health | The same | Fire Hydrant (Street), Hanging Mountain (Colossus), Floating Temple (God) |
 | Quadruped legs | Bulwark | Pushed around 40% less instead of 20% | 15% slower | The same | Roadblock (Riot), Gun Emplacement (Military), Tectonic Leg (Cataclysm) |
-| Spider legs | Climber | **Grip:** no speed loss on steep heaps | Nothing | Hooked claws | Rebar Crawler (Junk), Warband Crawler (Warlord), Seraph Crawler (God) |
-| Spider legs | Skitterer | 20% faster | 25% less health | Needle-thin, sharp tip | Alley Crawler (Street), Recon Crawler (Military), Last Swarm (Extinction) |
-| Spider legs | Carrier | Carries 30% more | 15% slower | Thick joints, short claw | Picket Crawler (Riot), Goliath Crawler (Colossus), Nightmare Crawler (Forbidden) |
-| Spider legs | Digger | **Dig in:** 10% less damage taken after standing still for 2 seconds | 10% slower | Drill or spade as a foot | Rake Crawler (Salvage), Trench Crawler (Siege), Plague Crawler (Cataclysm) |
+| Spider legs | Climber | **Grip:** no speed loss on steep heaps | Nothing | Each of the twelve has [its own design](models/spiderlegs.md) | Rebar Crawler (Junk), Warband Crawler (Warlord), Seraph Crawler (God) |
+| Spider legs | Skitterer | 20% faster | 25% less health | The same | Alley Crawler (Street), Recon Crawler (Military), Last Swarm (Extinction) |
+| Spider legs | Carrier | Carries 30% more | 15% slower | The same | Picket Crawler (Riot), Goliath Crawler (Colossus), Nightmare Crawler (Forbidden) |
+| Spider legs | Digger | **Dig in:** 10% less damage taken after standing still for 2 seconds | 10% slower | The same | Rake Crawler (Salvage), Trench Crawler (Siege), Plague Crawler (Cataclysm) |
+| Arched spider legs | Climber | **Grip:** no speed loss on steep heaps | Nothing | Each of the twelve has [its own design](models/spiderlegs.md) | Coat Hanger (Junk), War Spider (Warlord), First Ray (God) |
+| Arched spider legs | Skitterer | 20% faster | 25% less health | The same | Fire Escape (Street), Field Tripod (Military), Grave Strider (Extinction) |
+| Arched spider legs | Carrier | Carries 30% more | 15% slower | The same | Riot Hook (Riot), Crag Walker (Colossus), Light's End (Forbidden) |
+| Arched spider legs | Digger | **Dig in:** 10% less damage taken after standing still for 2 seconds | 10% slower | The same | Crowbar (Salvage), Siege Ladder (Siege), Richter Stilt (Cataclysm) |
 | Roller-skating legs | Skater | Nothing special | Nothing | Two plain wheels in a frame | Shopping Cart (Junk), Blitz Skate (Warlord), Winged Sandal (God) |
 | Roller-skating legs | Racer | Skates 20% faster | 15% less health | One slim row of tall wheels, vents on the calf | Pursuit Skate (Riot), Rapid Response (Military), Forbidden Speed (Forbidden) |
 | Roller-skating legs | Hauler | Carries 30% more | 15% slower | Wide deck on four fat wheels | Longboard (Street), Boulder Runner (Colossus), Fossil Fuel (Extinction) |
@@ -1228,6 +1238,15 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 | Corners | Corner | Nothing special | Nothing | A cube cut down to one tall edge at its back right | Scrap Corner (Junk) |
 | Inner corners | Inner corner | Nothing special | Nothing | A slope that also rises to its right | Scrap Inner Corner (Junk) |
 | Pyramids | Pyramid | Nothing special | Nothing | Rises from every side to a point | Scrap Pyramid (Junk) |
+| Points | Point | Nothing special | Nothing | A cube cut from its back right edge down to the two corners beside it | Scrap Point (Junk) |
+| Cut corners | Cut corner | Nothing special | Nothing | A cube with its front left top corner cut off | Scrap Cut Corner (Junk) |
+| Round slopes | Round slope | Nothing special | Nothing | A slope that bulges out in a quarter circle | Scrap Round Slope (Junk) |
+| Round corners | Round corner | Nothing special | Nothing | An eighth of a ball | Scrap Round Corner (Junk) |
+| Round inner corners | Round inner corner | Nothing special | Nothing | A cut corner that bulges out | Scrap Round Inner Corner (Junk) |
+| Hollow slopes | Hollow slope | Nothing special | Nothing | A slope that curves in | Scrap Hollow Slope (Junk) |
+| Hollow corners | Hollow corner | Nothing special | Nothing | A point that curves in | Scrap Hollow Corner (Junk) |
+| Hollow inner corners | Hollow inner corner | Nothing special | Nothing | A cut corner that curves in | Scrap Hollow Inner Corner (Junk) |
+| Cones | Cone | Nothing special | Nothing | A quarter of a cone, with its tip at the back right | Scrap Cone (Junk) |
 | Short rods | Short rod | Nothing special | Nothing | A thin bar, 2 cells long | Scrap Short Rod (Junk) |
 | Rods | Rod | Nothing special | Nothing | A thin bar, 3 cells long | Scrap Rod (Junk) |
 | Long rods | Long rod | Nothing special | Nothing | A thin bar, 5 cells long | Scrap Long Rod (Junk) |

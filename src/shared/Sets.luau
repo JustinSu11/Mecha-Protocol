@@ -62,14 +62,14 @@ Sets.list = {
 		bits = { puff = "Spark", rate = 6, lasts = 1.2, from = 1, to = 0.4, rise = 2, fall = 40, shine = 1, clear = 0 },
 	},
 	{
-		-- Torn ribbons of pink-red light in the wind.
+		-- Pink-red flames that sway like torn cloth in the wind.
 		name = "Red Banner",
 		grade = 7,
-		kinds = { "HoverPad", "SpiderLeg", "Launcher", "Scattergun", "BallJoint", "Shield" },
+		kinds = { "HoverPad", "SpiderLeg", "Launcher", "Scattergun", "ArchSpiderLeg", "BallJoint", "Shield" },
 		color = { 255, 79, 160 },
 		spark = { 255, 208, 228 },
-		body = { puff = "Fire", rate = 9, lasts = 1.1, from = 3, to = 2.4, rise = 14, fall = 0, shine = 0.9, clear = 0.35, tall = 1.6, spin = 40 },
-		streak = { puff = "Fire", rate = 4, lasts = 0.8, from = 1.6, to = 0.8, rise = 26, fall = 0, shine = 1, clear = 0.3, tall = 2, spin = 60 },
+		body = { puff = "Fire", rate = 11, lasts = 1.1, from = 4.6, to = 2.4, rise = 14, fall = 0, shine = 0.9, clear = 0.35, tall = 0.4, spin = 25 },
+		streak = { puff = "Fire", rate = 4, lasts = 0.8, from = 2, to = 0.8, rise = 26, fall = 0, shine = 1, clear = 0.3, tall = 0.8, spin = 40 },
 		bits = { puff = "Spark", rate = 5, lasts = 1.8, from = 0.8, to = 0.1, rise = 8, fall = 0, shine = 1, clear = 0, spin = 180 },
 	},
 	{
@@ -98,7 +98,7 @@ Sets.list = {
 		-- Teal crystal dust and slowly circling pebbles.
 		name = "Living Mountain",
 		grade = 8,
-		kinds = { "QuadLeg", "Railgun", "RepairBeam", "Shield", "Blade", "ReverseLeg" },
+		kinds = { "QuadLeg", "Railgun", "RepairBeam", "Shield", "ArchSpiderLeg", "Blade", "ReverseLeg" },
 		color = { 60, 220, 190 },
 		spark = { 190, 255, 240 },
 		body = { puff = "Fire", rate = 11, lasts = 1.4, from = 5, to = 1.5, rise = 7, fall = 0, shine = 0.8, clear = 0.45 },
@@ -165,7 +165,7 @@ Sets.list = {
 		-- Ocher fire in bursts, with dust and stones jumping off the ground.
 		name = "Earthquake",
 		grade = 9,
-		kinds = { "Leg", "ReverseLeg", "Fist", "Tail", "RamPlate", "Track" },
+		kinds = { "Leg", "ReverseLeg", "Fist", "Tail", "RamPlate", "Track", "ArchSpiderLeg" },
 		color = { 200, 150, 60 },
 		spark = { 240, 220, 170 },
 		body = { puff = "Fire", rate = 10, lasts = 0.8, from = 4.5, to = 1, rise = 12, fall = 0, shine = 0.5, clear = 0.35 },
@@ -254,7 +254,7 @@ Sets.list = {
 		-- Tall ghost-green flames with a dark trail.
 		name = "Reaper",
 		grade = 10,
-		kinds = { "Arm", "Blade", "Seeker", "SpiderLeg", "Missile", "Beam" },
+		kinds = { "Arm", "Blade", "Seeker", "SpiderLeg", "Missile", "Beam", "ArchSpiderLeg" },
 		color = { 70, 230, 120 },
 		spark = { 210, 255, 215 },
 		body = { puff = "Fire", rate = 15, lasts = 1.5, from = 5.5, to = 1, rise = 13, fall = 0, shine = 0.6, clear = 0.4, tall = 1 },
@@ -287,7 +287,7 @@ Sets.list = {
 		-- Golden rays that swell and shrink.
 		name = "Sunrise",
 		grade = 11,
-		kinds = { "Launcher", "Wheel", "BallJoint", "Blink", "Flak", "Cpu" },
+		kinds = { "Launcher", "Wheel", "BallJoint", "Blink", "Flak", "Cpu", "ArchSpiderLeg" },
 		color = { 255, 200, 0 },
 		spark = { 255, 245, 180 },
 		body = { puff = "Fire", rate = 18, lasts = 1.4, from = 8, to = 5, rise = 5, fall = 0, shine = 1, clear = 0.5 },
@@ -314,7 +314,7 @@ Sets.list = {
 		kinds = { "Leg", "Track", "MachineGun", "Arm", "RepairBeam", "Emp", "Seeker" },
 		color = { 90, 240, 200 },
 		spark = { 255, 230, 190 },
-		body = { puff = "Fire", rate = 13, lasts = 2.2, from = 3, to = 1.4, rise = 20, fall = 0, shine = 0.9, clear = 0.3, tall = 2.8 },
+		body = { puff = "Fire", rate = 13, lasts = 2.2, from = 5, to = 1.4, rise = 20, fall = 0, shine = 0.9, clear = 0.4, tall = 0.8 },
 		streak = { puff = "Fire", rate = 8, lasts = 1.8, from = 1.6, to = 0.5, rise = 30, fall = 0, shine = 1, clear = 0.3, tall = 3 },
 		bits = { puff = "Spark", rate = 11, lasts = 2.6, from = 1.3, to = 0.6, rise = 4, fall = 0, shine = 1, clear = 0 },
 	},
@@ -322,7 +322,7 @@ Sets.list = {
 		-- Violet light pulled inward around pure black.
 		name = "Event Horizon",
 		grade = 12,
-		kinds = { "Railgun", "Frame", "HoverPad", "Launcher", "ReverseLeg", "BallJoint" },
+		kinds = { "Railgun", "Frame", "HoverPad", "ArchSpiderLeg", "Launcher", "ReverseLeg", "BallJoint" },
 		color = { 175, 120, 255 },
 		spark = { 230, 210, 255 },
 		body = { puff = "Fire", rate = 20, lasts = 1, from = 7, to = 0.3, rise = 8, fall = 14, shine = 0.8, clear = 0.35, spin = 200 },
