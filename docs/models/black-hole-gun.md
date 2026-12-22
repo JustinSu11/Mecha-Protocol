@@ -19,7 +19,7 @@ A black hole hangs in the middle of a railgun, and a broken ring of armor turns 
 
 **Bones:** 36 that move: the disc of light, the light in the barrel, the thin hoop, the ring with its 14 pieces, 14 plates on the barrel and 4 on the tail. `src/shared/BlackHoleGun.luau` has how each one moves and all colors of the effect. `src/client/ShowpiecePlayer.luau` plays it.
 
-**The effect:** the light turns around the hole and runs into it from the barrel. The ring turns once in two minutes, and its pieces float 0.16 studs. The plates float 0.1 studs. Four soft rings, two thin lines of light and a glow lie over the model. Rings and lines are new in `ShowpieceKit`, so other showpieces can use them too.
+**The effect:** the light turns around the hole and runs into it from the barrel. The ring turns once in two minutes, and its pieces float 0.16 studs. The plates float 0.1 studs. Two soft rings that face the camera, six flat bands that lie in the disc, two thin lines of light and a glow lie over the model. Dust falls into the hole, and a few rocks (`effects/HoleRubble.glb`) drift around it. Rings and lines are new in `ShowpieceKit`, so other showpieces can use them too.
 
 **A bright line around the hole from every side:** two balls around it are turned inside out, so the game only draws their far side.
 

@@ -203,8 +203,10 @@ local function playing(): number
 	return found
 end
 assert(playing() == 8, `{playing()} parts play at once`)
+assert(next(stage.laid), "A part that is close doesn't show its finer meshes")
 stage.input = "Touch"
 stage.run(0.5)
+assert(not next(stage.laid), "A phone pays for the finer meshes")
 assert(playing() == 3, `{playing()} parts play at once on a phone`)
 stage.calm.ReducedMotionEnabled = true
 stage.run(0.5)

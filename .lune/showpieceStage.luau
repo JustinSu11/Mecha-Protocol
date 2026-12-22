@@ -224,6 +224,8 @@ function ShowpieceStage.new()
 	-- The full models with bones, which tests/showpieces.luau tests. Each only exists while its part moves.
 	local bonesOf: { [string]: { string } } = {}
 	stage.new = thing
+	-- The blocks that got finer meshes.
+	stage.laid = {} :: { [any]: boolean }
 	stage.crack = roblox.Color3.fromRGB(12, 34, 56)
 	modules.FullSkin = {
 		has = function(id: string)
@@ -239,10 +241,18 @@ function ShowpieceStage.new()
 			glow.Name, cracks.Name, cracks.Color = "Glow", "Cracks", stage.crack
 			cracks.Parent, glow.Parent = glow, full
 			full.Name, full.Parent = "FullSkin", block
-			return { skin = full, under = {} }
+			return { skin = full, under = {}, over = {} }
+		end,
+		-- Only counts, because tests/showpieces.luau tests the finer meshes.
+		lay = function(block, skin)
+			stage.laid[block] = true
+			return { skin = skin, under = {}, over = {} }
 		end,
 		take = function(cover)
-			cover.skin:Destroy()
+			if cover.skin.Name == "FullSkin" then
+				cover.skin:Destroy()
+			end
+			table.clear(stage.laid)
 		end,
 	}
 	-- The parts in these tests aren't painted.

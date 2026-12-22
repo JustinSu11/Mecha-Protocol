@@ -6,8 +6,12 @@ Justin approved the preview on 2026-12-22 ("The 5 legs are good"). Made from scr
 import math
 import random
 
+import bmesh
+import numpy as np
 from mathutils import Matrix, Vector, noise
+from mathutils.bvhtree import BVHTree
 
+from kit.fine import between, blend, grain
 from kit.kit import Part, along
 from kit.scratch import lug, wander
 from kit.shell import KEEL, SQUARE, shell
@@ -15,7 +19,9 @@ from kit.shell import KEEL, SQUARE, shell
 GRADE = "Colossus"
 # Weathered steel, the snow on the rock, brass, black steel and pine green. The rock is a darker share of the snow.
 COLORS = ("#5a5a55", "#dfe6ea", "#9a7b45", "#16171a", "#2f4a2c")
-GLOW = "#a4ecf5"
+GLOW = "#e4fbff"
+# Metal would make the rock shine.
+MATERIALS = {"Secondary": "Slate", "Detail": "SmoothPlastic"}
 
 TAU = math.tau
 X, Y = Vector((1, 0, 0)), Vector((0, 1, 0))
@@ -67,6 +73,33 @@ def falls(point, _facing):
 SHADES = {"Secondary": stone, "Glow": falls}
 
 
+def fine_stone(points, facing, base):
+    """The same rock close up: thin layers, grain, and moss and snow with ragged edges."""
+
+    def line(rows, x, y):
+        return grain(np.stack([rows, np.full(len(rows), x), np.full(len(rows), y)], 1))
+
+    layer = points[:, 2] * 1.5 + 1.1 * grain(points, 0.5)
+    band = 0.6 * line(layer * 1.3, 1, 2) + 0.4 * line(layer * 3.7, 5, 2)
+    rough = 0.5 * grain(points, 3) + 0.5 * grain(points, 9)
+    found = np.array([0.19, 0.166, 0.134]) * ((0.42 + 0.83 * band) * (0.8 + 0.4 * rough))[:, None]
+    moss = between(0.35, 0.8, facing[:, 2]) * between(12, 8, points[:, 2] + 3 * grain(points)) * 0.85
+    found = blend(found, np.array([0.13, 0.19, 0.085]) * (0.7 + 0.7 * rough)[:, None], moss)
+    snow = between(9.5, 13, points[:, 2] + 3.5 * grain(points, 0.8)) * between(-0.1, 0.35, facing[:, 2] + 0.3 * rough)
+    found = blend(found, (0.7, 0.72, 0.74), snow * 0.9)
+    steel = (points[:, 0] < -4.2) & (points[:, 2] < 4.5)
+    return np.where(steel[:, None], base, found)
+
+
+def fine_falls(points, _facing, _base):
+    x, y, z = points.T
+    streak = 0.55 * grain(np.stack([x * 3.1 - z * 0.9, z * 0.55, y * 2], 1)) + 0.45 * grain(np.stack([x * 7, z * 1.4, y * 5], 1))
+    return blend((0.05, 0.3, 0.36), (1, 1, 1), between(0.36, 0.72, streak))
+
+
+FINE = {"Secondary.Shin": (fine_stone, 19500, True), "Secondary.Foot": (fine_stone, 5000, True), "Glow": (fine_falls, 9000)}
+
+
 def crag(p, base, top, wide, tip, seed, flat=1.0, sides=18, steps=36):
     """A steep rock with ledges: ridges run down it, and ledges run across it at uneven heights."""
     base, top = Vector(base), Vector(top)
@@ -92,14 +125,17 @@ def pines(p):
     """Three ragged skirts on a stem, wherever the rock is flat enough."""
     dice = random.Random(5)
     rock = p.mesh["Secondary"]
-    rock.normal_update()
-    spots = [f.calc_center_median() for f in rock.faces if abs(f.normal.z) > 0.55 and f.calc_area() > 0.12]
+    bmesh.ops.recalc_face_normals(rock, faces=rock.faces)
+    tree = BVHTree.FromBMesh(rock)
+    spots = [f.calc_center_median() for f in rock.faces if f.normal.z > 0.35 and f.calc_area() > 0.08]
+    # Not inside of another peak.
+    spots = [spot for spot in spots if not tree.ray_cast(spot + Vector((0, 0, 0.1)), Vector((0, 0, 1)))[0]]
     dice.shuffle(spots)
     done = []
     for spot in spots:
-        if len(done) > 46:
+        if len(done) > 60:
             break
-        if spot.z > 15.5 or any((spot - other).length < 1.15 for other in done):
+        if spot.z > 12.5 or any((spot - other).length < 1 for other in done):
             continue
         done.append(spot)
         high = dice.uniform(1.0, 1.9)

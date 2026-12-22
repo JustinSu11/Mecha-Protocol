@@ -29,7 +29,7 @@ local bones = {}
 for name in Motion.bones do
 	table.insert(bones, name)
 end
-assert(#bones == 4 + Motion.RING + Motion.PLATES + Motion.TAILS, "A piece has no bone")
+assert(#bones == 5 + Motion.RING + Motion.PLATES + Motion.TAILS, "A piece has no bone")
 
 -- Calm: nothing floats further than a quarter of a stud, and the ring needs more than a minute for a turn.
 for i = 0, 240 do

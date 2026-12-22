@@ -8,8 +8,9 @@ local Upright = require(Shared:WaitForChild("Upright"))
 
 local FullSkin = {}
 
--- The full model, and the light pieces it covers with how see-through each one was.
-export type Cover = { skin: Model, under: { [BasePart]: number } }
+-- The full model, and the light pieces it covers with how see-through each one was. Where nothing in it has bones, `over` are the
+-- finer meshes that lie on the ones of the light model, and `skin` stays the light one.
+export type Cover = { skin: Model, under: { [BasePart]: number }, over: { BasePart } }
 
 local function templateOf(id: string): Model?
 	local models = ReplicatedStorage:FindFirstChild("PartModels")
@@ -69,11 +70,68 @@ function FullSkin.put(block: BasePart, skin: Model): Cover?
 			item.Transparency = 1
 		end
 	end
-	return { skin = full, under = under }
+	return { skin = full, under = under, over = {} }
+end
+
+-- The meshes of a model by name. The invisible middle isn't one.
+local function meshesOf(model: Model): { [string]: MeshPart }
+	local found: { [string]: MeshPart } = {}
+	for _, item in model:GetDescendants() do
+		if item:IsA("MeshPart") and item ~= model.PrimaryPart then
+			found[item.Name] = item
+		end
+	end
+	return found
+end
+
+-- Lays the finer mesh over each mesh of a part without bones: the same shape with stains, veins and grain. Each one hangs on the
+-- mesh it covers, so it goes along when a leg bends or a piece turns. A place that has no finer model shows the plain one.
+function FullSkin.lay(block: BasePart, skin: Model): Cover
+	local cover: Cover = { skin = skin, under = {}, over = {} }
+	local models = ReplicatedStorage:FindFirstChild("PartModels")
+	local full, plain = templateOf(block.Name), models and models:FindFirstChild(block.Name)
+	local fullRoot = full and full.PrimaryPart
+	local plainRoot = if plain and plain:IsA("Model") then plain.PrimaryPart else nil
+	if not full or not fullRoot or not plain or not plain:IsA("Model") or not plainRoot then
+		return cover
+	end
+	local own, built = meshesOf(skin), meshesOf(plain)
+	for name, fine in meshesOf(full) do
+		local under, like = own[name], built[name]
+		if not under or not like then
+			continue
+		end
+		local made = fine:Clone()
+		for _, item in made:GetDescendants() do
+			if item:IsA("JointInstance") or item:IsA("WeldConstraint") then
+				item:Destroy()
+			end
+		end
+		-- The two models were built around the same middle, but their meshes can have different ones.
+		local place = plainRoot.CFrame:ToObjectSpace(like.CFrame)
+		local off = place:ToObjectSpace(fullRoot.CFrame:ToObjectSpace(fine.CFrame))
+		made.Color, made.Material, made.MaterialVariant = under.Color, under.Material, under.MaterialVariant
+		made.Anchored, made.Massless = false, true
+		made.CanCollide, made.CanTouch, made.CanQuery = false, false, false
+		made.CFrame = under.CFrame * off
+		local joint = Instance.new("Weld")
+		joint.Name, joint.Part0, joint.Part1, joint.C0 = "Cover", under, made, off
+		joint.Parent = made
+		made.Parent = under.Parent
+		cover.under[under] = under.Transparency
+		under.Transparency = 1
+		table.insert(cover.over, made)
+	end
+	return cover
 end
 
 function FullSkin.take(cover: Cover)
-	cover.skin:Destroy()
+	if cover.skin.Name == "FullSkin" then
+		cover.skin:Destroy()
+	end
+	for _, item in cover.over do
+		item:Destroy()
+	end
 	for item, clear in cover.under do
 		item.Transparency = clear
 	end

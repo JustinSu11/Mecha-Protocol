@@ -6,11 +6,13 @@ effect, not from the older cannons."""
 import math
 import random
 
+import numpy as np
 from mathutils import Vector
 
+from kit.fine import between, grain
 from kit.kit import Part, along, box, frame
 from kit.scratch import across, arc, hoop, rim, share, tube, wander
-from kit.shell import KEEL, SQUARE, chips, shell
+from kit.shell import KEEL, SQUARE, shell
 
 GRADE = "God"
 # White paint, bright steel, gold and black steel.
@@ -45,6 +47,15 @@ def glow(point, _facing):
 
 
 SHADES = {"Primary": soot, "Secondary": ink, "Glow": glow}
+
+
+def fine_paint(points, _facing, _base):
+    """Soot in soft clouds."""
+    clouds = 0.7 * grain(points * (0.5, 0.22, 0.5) + 3) + 0.3 * grain(points, 1.7)
+    return np.repeat((0.58 + 0.42 * between(0.25, 0.7, clouds))[:, None], 3, 1)
+
+
+FINE = {"Primary": (fine_paint, 13000, False, 900)}
 
 
 def sign(p, channel, at, dice, wide, high, thick):
@@ -193,7 +204,6 @@ def build():
     dice = random.Random(8)
     breech(p)
     leaves(p)
-    chips(p, 110, 8, size=0.8, into="Hardware")
     chamber(p, dice)
     barrel(p, dice)
     muzzle(p, dice)

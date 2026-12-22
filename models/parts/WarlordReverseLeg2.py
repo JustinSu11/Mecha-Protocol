@@ -6,8 +6,10 @@ the elephant armor in the Royal Armouries in Leeds."""
 
 import math
 
+import numpy as np
 from mathutils import Vector
 
+from kit.fine import blend, dirty, grain, stains
 from kit.kit import Part, box, frame
 from kit.scratch import lug, share, wander
 from kit.shell import KEEL, SQUARE, shell
@@ -16,6 +18,8 @@ GRADE = "Warlord"
 # Thick grey-brown hide, ivory, brass, black steel and red cloth. The steel of the tiles is a darker share of the ivory.
 COLORS = ("#5a4e42", "#d9c9a3", "#8f6526", "#17171a", "#5a1519")
 GLOW = "#ffb347"
+# Hide, ivory and cloth don't shine like metal.
+MATERIALS = {"Primary": "SmoothPlastic", "Secondary": "SmoothPlastic", "Detail": "Fabric"}
 
 TAU = math.tau
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
@@ -39,7 +43,40 @@ def bone_and_steel(point, _facing):
     return tuple(min(1, c * worn) for c in STEEL)
 
 
-SHADES = {"Primary": hide, "Secondary": bone_and_steel}
+def brass(point, _facing):
+    """A red stone sits in the middle of each joint of the trunk."""
+    for joint, out in ((KNEE, 4.55), (ANKLE, 3.55)):
+        if abs(point.x) > out and math.hypot(point.y - joint.y, point.z - joint.z) < 0.52:
+            return share("#a8202c", COLORS[2])
+    return 1.0
+
+
+SHADES = {"Primary": hide, "Secondary": bone_and_steel, "Accent": brass}
+
+
+def fine_hide(points, _facing, _base):
+    """Dust in the pores of the hide."""
+    much = 0.45 * grain(points, 0.4) + 0.3 * grain(points, 1.7) + 0.25 * grain(points, 6)
+    return np.repeat((0.42 + 0.58 * np.clip((much - 0.25) / 0.4, 0, 1))[:, None], 3, 1)
+
+
+def fine_ivory(points, _facing, base):
+    """Brown stains on the tusks, and tiles that are worn."""
+    tusk = (points[:, 1] > 3.7) & (points[:, 2] > 4) & (points[:, 2] < 10.5)
+    old = blend((1, 1, 1), share("#6b4a22", COLORS[1]), stains(points, 0.5) * 0.8)
+    return np.where(tusk[:, None], old, base * (0.75 + 0.4 * grain(points, 4))[:, None])
+
+
+OLD_BRASS = dirty(share("#4c3414", COLORS[2]), 0.7, 0.6)
+FINE = {
+    "Primary.Thigh": (fine_hide, 8000),
+    "Primary.Shin": (fine_hide, 9000),
+    "Primary.Foot": (fine_hide, 5000),
+    "Secondary.Thigh": (fine_ivory, 11000),
+    "Secondary.Shin": (fine_ivory, 5000),
+    "Accent.Thigh": (OLD_BRASS, 18000),
+    "Accent.Foot": (OLD_BRASS, 6000),
+}
 
 
 def side(at, right, up, out):
@@ -123,7 +160,7 @@ def thigh(p):
 
 def shin(p):
     """A trunk: thick folds that overlap, with a plate on the front."""
-    lug(p, KNEE - X * 4.4, KNEE + X * 4.4, 1.95, bolts="Hardware")
+    lug(p, KNEE - X * 4.4, KNEE + X * 4.4, 1.95, bolts="Accent")
 
     def at(t):
         return KNEE.lerp(ANKLE, t) - Y * 1.75 * math.sin(t * math.pi)
@@ -142,7 +179,7 @@ def shin(p):
 
 def foot(p):
     """Round and heavy, with brass nails."""
-    lug(p, ANKLE - X * 3.4, ANKLE + X * 3.4, 1.9, bolts="Hardware")
+    lug(p, ANKLE - X * 3.4, ANKLE + X * 3.4, 1.9, bolts="Accent")
 
     def oval(r, z):
         return [(math.cos(TAU * i / 28) * r, 0.8 + math.sin(TAU * i / 28) * r * 1.22, z) for i in range(28)]

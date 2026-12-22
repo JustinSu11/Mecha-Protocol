@@ -35,6 +35,7 @@ BlackHoleGun.bones = {
 	Flow = { at = { 0, 0, 0 } },
 	Gimbal = { at = HOLE },
 	Ring = { at = HOLE },
+	Rubble = { at = HOLE },
 } :: { [string]: ShowpieceKit.Bone }
 -- The way each loose piece floats, how far, and how late it starts.
 local floats: { [string]: { number } } = {}
@@ -70,10 +71,10 @@ function BlackHoleGun.glow(now: number): number
 end
 
 function BlackHoleGun.move(name: string, now: number): (number, number, number, number, number, number)
-	if name == "Disc" then
+	if name == "Disc" or name == "Rubble" then
 		-- A turn around its own leaning axis, as the turns around x, y and z that make it.
 		local x, y, z = UP[1], UP[2], UP[3]
-		local turn = -turns(now, 7)
+		local turn = -turns(now, if name == "Disc" then 7 else 1)
 		local c, s = math.cos(turn), math.sin(turn)
 		local turnX = math.atan2(x * s - y * z * (1 - c), c + z * z * (1 - c))
 		local turnY = math.asin(math.clamp(y * s + x * z * (1 - c), -1, 1))
@@ -100,6 +101,7 @@ local function ring(
 	turning: number,
 	bright: number,
 	clear: number,
+	isFlat: boolean,
 	isLight: boolean?
 ): ShowpieceKit.Ring
 	return {
@@ -112,15 +114,21 @@ local function ring(
 		turns = turning,
 		bright = bright,
 		clear = clear,
+		flat = isFlat,
 		light = isLight,
 	}
 end
--- Faster and hotter toward the hole. The outer ones have no edge, so they may reach into the mech.
+-- Light bent around the hole, which faces the player, and then a flat disc of soft bands. Faster and hotter toward the hole. The
+-- outer bands have no edge, so they may reach into the mech.
 BlackHoleGun.rings = {
-	ring("hot", 3.7, 2.4, 4, -0.16, 1.5, 0.1, true),
-	ring("warm", 4.6, 3.6, 5, -0.12, 1.2, 0.25),
-	ring("core", 5.8, 4.8, 6, -0.09, 1.2, 0.35, true),
-	ring("deep", 7.3, 6, 7, -0.06, 0.9, 0.5),
+	ring("hot", 3.7, 2.4, 4, -0.16, 1.5, 0.1, false, true),
+	ring("core", 5.8, 4.8, 6, -0.09, 0.9, 0.6, true, true),
+	ring("hot", 4.4, 2.6, 3, -0.14, 1.5, 0.1, true),
+	ring("warm", 5.6, 2.2, 4, -0.11, 1.3, 0.2, true),
+	ring("warm", 6.8, 1.6, 3, -0.085, 1.2, 0.35, true),
+	ring("core", 7.6, 3.6, 5, -0.07, 1.4, 0.25, true),
+	ring("core", 9.2, 2.4, 3, -0.055, 1.3, 0.35, true),
+	ring("deep", 10, 3.4, 4, -0.045, 1.1, 0.6, true),
 }
 -- Thin light straight up and down from the disc, and the soft light in the barrel, which runs into the hole.
 local function jet(way: number): ShowpieceKit.Line
@@ -131,9 +139,9 @@ local function jet(way: number): ShowpieceKit.Line
 		from = at(BlackHoleGun.RADIUS * 0.95),
 		to = at(BlackHoleGun.RADIUS + 13),
 		color = "warm",
-		wide = 0.9,
-		bright = 1.2,
-		clear = { 0.25, 1 },
+		wide = 0.5,
+		bright = 1.4,
+		clear = { 0.1, 1 },
 		streaks = 1,
 		speed = 0,
 	}
@@ -145,24 +153,28 @@ BlackHoleGun.lines = {
 		from = { 0, 0, -23.5 },
 		to = { 0, 0, 1.6 },
 		color = "warm",
-		wide = 1.9,
+		wide = 0.9,
 		bright = 1.2,
-		clear = { 0.55, 0.3 },
+		clear = { 0.7, 0.5 },
 		streaks = 4,
 		speed = 5,
 	},
 } :: { ShowpieceKit.Line }
+-- The rocks that drift around the hole, in the plane of its light.
+BlackHoleGun.props = {
+	{ model = "HoleRubble", at = HOLE, lean = { BlackHoleGun.LEAN[1], 0, BlackHoleGun.LEAN[2] }, on = "Rubble" },
+} :: { ShowpieceKit.Prop }
 BlackHoleGun.air = {
 	-- The glow around the hole. Each fades in while another fades out, so it stays the same.
 	{
 		name = "Halo",
 		picture = "Dot",
 		color = "core",
-		clear = 0.45,
+		clear = 0.6,
 		at = HOLE,
 		rate = 2,
 		lasts = { 1, 1 },
-		size = { 17, 17 },
+		size = { 15, 15 },
 		speed = { 0, 0 },
 		spread = 0,
 		shines = true,
@@ -174,11 +186,12 @@ BlackHoleGun.air = {
 		color = "warm",
 		clear = 0.1,
 		at = HOLE,
-		rate = 5,
-		lasts = { 2.4, 3.6 },
-		size = { 0.5, 0.15 },
-		speed = { 1.6, 2.8 },
-		spread = 180,
+		falls = 12,
+		rate = 8,
+		lasts = { 3, 4 },
+		size = { 0.8, 0.25 },
+		speed = { 2, 2.6 },
+		spread = 0,
 		shines = true,
 	},
 } :: { ShowpieceKit.Air }

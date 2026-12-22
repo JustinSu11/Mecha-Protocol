@@ -15,6 +15,7 @@ import numpy as np
 from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from kit.fine import close_up  # noqa: E402
 from kit.grades import LOOKS  # noqa: E402
 
 VIEWS = {
@@ -251,6 +252,15 @@ def main():
         counts = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objects}
         print("KIT", name, "light", sum(counts.values()), counts)
     export(out, "parts", name)
+    if hasattr(module, "FINE"):
+        # What each channel looks like close up: its shade, how many triangles it may have, and whether every facet shows.
+        for o in objects:
+            fine = module.FINE.get(o.name) or module.FINE.get(o.name.split(".")[0])
+            if fine:
+                close_up(o, *fine)
+        counts = {o.name: len(o.data.polygons) for o in objects}
+        print("KIT", name, "full", sum(counts.values()), counts)
+        export(out, "parts", f"{name}Full")
     if "check" not in sys.argv:
         render(objects, part.size, name, out)
     for effect, make in getattr(module, "EFFECTS", {}).items():

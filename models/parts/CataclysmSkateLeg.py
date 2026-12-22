@@ -6,8 +6,10 @@ channel of its own, Primary behind the fault and Secondary in front of it, so th
 import math
 import random
 
+import numpy as np
 from mathutils import Matrix, Vector
 
+from kit.fine import blend, dirty, stains
 from kit.kit import Part, box, frame
 from kit.scratch import lug, share, wander
 
@@ -49,6 +51,25 @@ def black(point, _facing):
 
 
 SHADES = {"Primary": rock, "Secondary": rock, "Hardware": black}
+
+
+def fine_rock(points, _facing, _base):
+    """The layers close up: soot and rust in ragged stains."""
+    lows, shares = np.array([low for low, _ in seams]), np.array([share(color, SAND) for _, color in seams])
+    which = np.minimum((points[:, 2, None] <= lows).sum(1), len(lows) - 1)
+    stone = points[:, 2] < -15.5
+    found = np.where(stone[:, None], share("#6f6a62", SAND), shares[which])
+    return blend(found, share("#3b2c22", SAND), stains(points, 0.7) * 0.7)
+
+
+FINE = {
+    "Primary": (fine_rock, 12000),
+    "Secondary.Thigh": (fine_rock, 12000),
+    "Secondary.Shin": (fine_rock, 12000),
+    "Secondary.Wheels1": (fine_rock, 7000),
+    "Secondary.Wheels2": (fine_rock, 7000),
+    "Detail": (dirty(share("#3b2c22", COLORS[4]), 0.7, 0.6), 3000),
+}
 
 
 def clip(corners, a, b, c):

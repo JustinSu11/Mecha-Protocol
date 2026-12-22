@@ -7,20 +7,25 @@ import random
 
 from mathutils import Vector
 
+from kit.fine import blend, grain, stains
 from kit.kit import Part, frame
-from kit.scratch import arc, lug, wander
+from kit.scratch import arc, lug, share, wander
 
 GRADE = "God"
 # Pale stone, weathered stone, gold and black steel.
 COLORS = ("#a9a294", "#8d867a", "#b98d3c", "#1b1b20", "#6d675d")
-GLOW = "#ffc258"
+GLOW = "#fff2dc"
+# Metal would make the old marble shine.
+MATERIALS = {"Primary": "SmoothPlastic", "Secondary": "SmoothPlastic", "Detail": "SmoothPlastic"}
 
 TAU = math.tau
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 # The joints of an arched spider leg, as in src/shared/LegSkin.luau.
 KNEE, ANKLE, TIP = Vector((1.5, 0, 13.6)), Vector((11.2, 0, -6.5)), Vector((14.2, 0, -19.97))
 # The glass, as shares of its paint: gold, orange and red. So it stays stained glass in every color.
-GLASS = [(1, 1, 1), (1, 0.52, 0.5), (0.8, 0.02, 1), (1, 0.75, 0.6), (0.62, 0.02, 0.6)]
+# The light is nearly white, for the sun in the middle. The glass around it makes it golden.
+GOLD = (1, 0.607, 0.137)
+GLASS = [(1, 0.62, 0.25), (1, 0.34, 0.3), (0.85, 0.03, 0.9), (1, 0.75, 0.4), (0.7, 0.02, 0.6)]
 WINDOW = 1.45
 tints = {}
 
@@ -35,6 +40,27 @@ def stone(point, _facing):
 
 
 SHADES = {"Primary": stone, "Secondary": stone, "Glow": lambda point, _facing: tints.get(key(point), 1.0)}
+
+
+def old_stone(paint):
+    return lambda points, _facing, _base: blend((1, 1, 1), share("#4a4238", paint), stains(points, 0.5) * 0.75)
+
+
+def mottled(points, _facing, base):
+    """Hand-made glass is never even."""
+    much = 0.6 * grain(points, 1.3) + 0.4 * grain(points, 4)
+    return base * (0.6 + 0.85 * much)[:, None]
+
+
+FINE = {
+    "Primary.Thigh": (old_stone(COLORS[0]), 14000),
+    "Primary.Shin": (old_stone(COLORS[0]), 19500),
+    "Primary.Foot": (old_stone(COLORS[0]), 6000),
+    "Secondary": (old_stone(COLORS[1]), 4000),
+    "Glow.Thigh": (mottled, 7000),
+    "Glow.Shin": (mottled, 14000),
+    "Glow.Foot": (mottled, 2000),
+}
 
 
 def flat(point, y=0):
@@ -53,7 +79,7 @@ def pane(p, points, dice, tint=None):
         ring = [flat(middle + (q - middle) * size, y) for q in points]
         rings.append(ring)
         for q in ring:
-            tints[key(q)] = tuple(c * bright * light for c in tint)
+            tints[key(q)] = tuple(c * gold * bright * light for c, gold in zip(tint, GOLD, strict=True))
     p.loft("Glow", frame((0, 0, 0), X, Y), rings)
 
 

@@ -10,9 +10,9 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 from kit.bones import lighten, object_from
-from kit.kit import box, frame
+from kit.kit import Part, box, frame
 from kit.moving import Moving
-from kit.scratch import arc
+from kit.scratch import arc, rock
 from kit.shell import KEEL, shell
 from kit.skies import clouds
 
@@ -177,14 +177,11 @@ def swirl(p, inner, outer, start, turn, wide, much, bone, lift=0.0, steps=26):
 
 
 def disc(p):
-    """The light around the hole: two layers of bands that turn, and long wisps in front and behind that stay clear of the mech."""
+    """The light around the hole: two layers of bands that turn. The game adds the soft, wide light around them."""
     for i in range(12):
         swirl(p, RADIUS * 1.08, 5.05, TAU * i / 12, 2.6, 1.0, 1.0, "Disc", 0.05)
     for i in range(7):
         swirl(p, RADIUS * 1.25, 5.1, TAU * i / 7 + 0.3, 1.7, 0.5, 0.62, "Disc", 0.3)
-    for s in (0, 1):
-        for k, (r, far) in enumerate(((5.0, 6.0), (5.4, 6.9), (5.9, 7.7))):
-            swirl(p, r, far, math.pi * s + math.pi / 2 - 0.65, 1.0 - 0.12 * k, 0.5 - 0.1 * k, 0.8 - 0.2 * k, "Root", 0, 14)
     # A thin line of light straight up and down, up to the ring. The game adds a soft one around it.
     up = (DISC.to_3x3() @ Z).normalized()
     for s in (1, -1):
@@ -210,12 +207,12 @@ def flow(p):
         points, shades, faces, steps = [], [], [], 64
         for i in range(steps + 1):
             u = i / steps
-            a = q * TAU / 3 + u * 9
-            r = 0.68 * (1 - 0.3 * u)
+            a = q * TAU / 3 + u * 11
+            r = 0.75 * (1 - 0.3 * u)
             for k in range(3):
                 b = TAU * k / 3
-                at = r + 0.2 * math.cos(b) * min(1, u * 9, (1 - u) * 20 + 0.2)
-                points.append(Vector((math.cos(a) * at, 23.4 - 21.9 * u + 0.26 * math.sin(b), math.sin(a) * at)))
+                at = r + 0.12 * math.cos(b) * min(1, u * 9, (1 - u) * 20 + 0.2)
+                points.append(Vector((math.cos(a) * at, 23.4 - 21.9 * u + 0.15 * math.sin(b), math.sin(a) * at)))
                 shades.append(0.78 + 0.22 * math.sin(u * 26 + q * 2))
         for i in range(steps):
             for k in range(3):
@@ -300,6 +297,23 @@ def rocks(p):
                 h = math.sin(math.pi * (k + 0.35) / 4.7)
                 rings.append([(math.cos(TAU * q / 6) * size * h * dice.uniform(0.7, 1.1), math.sin(TAU * q / 6) * size * h * dice.uniform(0.7, 1.1), (k - 2) * size * 0.55) for q in range(6)])
             p.loft("Detail", Matrix.Translation(at) @ turn, rings)
+
+
+def rubble():
+    """The rocks around the hole, flat in the plane of its light. The game turns them."""
+    p = Part("HoleRubble", (30, 30, 6), seed=5)
+    p.bevel = 0
+    dice = random.Random(40)
+    for i in range(14):
+        a, r = TAU * i / 14 + dice.uniform(0, 0.5), dice.uniform(10.5, 14.5)
+        size = 0.35 + 0.75 * dice.random() ** 1.6
+        at = Matrix.Translation((math.cos(a) * r, math.sin(a) * r, dice.uniform(-2.4, 2.4)))
+        rock(p, "Primary", at, (size * 1.2, size, size * 0.85), 40 + i, 1)
+    return p.finish()[0]
+
+
+# What the game turns around the hole.
+EFFECTS = {"HoleRubble": rubble}
 
 
 def build():

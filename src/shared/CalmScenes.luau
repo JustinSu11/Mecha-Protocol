@@ -115,16 +115,18 @@ local function puffs(
 	}
 end
 
--- A soft ray that fades at both ends.
+-- A soft ray that gets wider and fades out. It runs from its far end back to the light, because the picture of the dot is brightest
+-- in its middle, and only the first half of it is on the ray.
 local function ray(from: { number }, to: { number }, color: string, wide: number, clear: number): ShowpieceKit.Line
 	return {
-		from = from,
-		to = to,
+		from = to,
+		to = from,
 		color = color,
-		wide = wide,
+		wide = wide * 1.6,
+		spreads = wide * 0.6,
 		bright = 1,
-		clear = { clear, 1 },
-		streaks = 1,
+		clear = { clear, clear },
+		streaks = 0.5,
 		speed = 0,
 	}
 end
@@ -145,14 +147,18 @@ local gate = scene(
 )
 gate.bones = { HaloA = { at = { 0, -1.7, 0 } }, HaloB = { at = { 0, -0.9, 0 } } }
 gate.meshes = { ["Body_Primary.HaloA"] = "HaloA", ["Body_Primary.HaloB"] = "HaloB" }
-gate.air = { halo({ 0, -3.3, 0 }, "core", 11, 0.55), motes({ 0, -1, 0 }, "warm", 4, { 1.4, 2.6 }, 35, "Top") }
+gate.air = {
+	halo({ 0, -3.3, 0 }, "core", 11, 0.55),
+	halo({ 0, 0.6, 0 }, "hot", 8, 0.78),
+	motes({ 0, -1, 0 }, "hot", 7, { 2.4, 5 }, 50, "Top"),
+}
 gate.lamps = { { at = { 0, 5, 0 }, color = "core", reach = 26, bright = 2, beats = true } }
-local shafts = { ray({ 0, -2.8, 0 }, { 0, 11, 0 }, "warm", 4.2, 0.6) }
+local shafts = { ray({ 0, -2.8, 0 }, { 0, 18, 0 }, "warm", 4.6, 0.82) }
 gate.lines = shafts
 for i = 1, 5 do
 	local a = 2 * math.pi * i / 5
 	local x, z = math.cos(a), math.sin(a)
-	table.insert(shafts, ray({ x * 0.3, -2.2, z * 0.3 }, { x * 5, 8.4, z * 5 }, "warm", 3.6, 0.68))
+	table.insert(shafts, ray({ x * 0.3, -2.2, z * 0.3 }, { x * 7, 14, z * 7 }, "warm", 4.4, 0.86))
 end
 
 -- Thunderhead flak gun: a storm in a glass ball, and a small spark that climbs between the two barrels.
@@ -183,7 +189,7 @@ local storm = scene(
 	end
 )
 storm.bones = { Climb = { at = { 0, 0, -5.5 } } }
-storm.glass = { at = JAR, radius = 4.15, color = "warm", clear = 0.88 }
+storm.glass = { at = JAR, radius = 4.15, color = "core", clear = 0.88 }
 storm.air = {
 	puffs("Storm", JAR, "cloud", 4, { 2.4, 3.6 }, 0.6, { 0, 0.5 }, 180, "Top"),
 	halo(JAR, "core", 8.5, 0.72),
@@ -258,7 +264,8 @@ local law = scene(
 law.bones = { LawA = { at = { 0, 0, 0 } }, LawB = { at = { 0, 0, 0 } } }
 law.meshes = { ["Body_Glow.LawA"] = "LawA", ["Body_Glow.LawB"] = "LawB" }
 law.air = {
-	halo({ 0, 0, -0.8 }, "core", 9, 0.72),
+	halo({ 0, 0, -0.8 }, "core", 10, 0.6),
+	halo({ 0, 0, -0.8 }, "hot", 5, 0.55),
 	halo({ 0, 0, -14.7 }, "core", 7, 0.86),
 	motes({ 0, 0, -0.8 }, "warm", 4, { 0.9, 1.6 }, 180, "Top"),
 }
@@ -288,6 +295,8 @@ for i = 1, 4 do
 	table.insert(cloths, { model = "WarBanner", at = pole, lean = { 0, 0, a }, on = `Banner{i}` })
 end
 banner.air = { halo({ 0, 0, -13 }, "core", 5, 0.82) }
+-- The loaded shell glows deep inside the barrel.
+banner.lamps = { { at = { 0, 0, -11.5 }, color = "core", reach = 9, bright = 0.35, beats = true } }
 
 -- Elephant Guard leg: an oil lamp swings on each side. Its flame stays with the leg, so it only swings as far as its bowl is wide.
 local elephant = scene(
@@ -358,6 +367,12 @@ for _, side in { 1, -1 } do
 	end
 end
 
+-- Clouds hang around the peak.
+table.insert(
+	falls.air,
+	puffs("Clouds", { 3.6, 13.6, 0 }, "hot", 3, { 3.4, 5 }, 0.62, { 1.2, 2 }, 90, "Top", { 0, -0.2, 0 })
+)
+
 -- Faultline leg: the two halves of the rock slide past each other along the fault, and the light between them comes and goes.
 -- How much each fault slants, and how late it slides.
 local FAULTS: { [string]: { number } } = { Up = { 0.42, 0 }, Low = { -0.46, 1.4 } }
@@ -410,7 +425,7 @@ fault.lamps = { { at = { 6.5, 12, -2 }, color = "core", reach = 16, bright = 1.4
 local ROSE = { 1.5, 13.6, 0 }
 local rose = scene(
 	"GodArchSpiderLeg",
-	{ hot = { 255, 240, 214 }, warm = { 255, 194, 88 }, core = { 255, 125, 90 } },
+	{ hot = { 255, 236, 220 }, warm = { 255, 176, 140 }, core = { 255, 125, 90 } },
 	still,
 	function(now)
 		return 0.9 + 0.1 * wave(now, 15)
@@ -421,7 +436,8 @@ rose.lamps = { { at = { 1.5, 13.6, -6 }, color = "warm", reach = 22, bright = 2,
 local rays: { ShowpieceKit.Line } = {}
 rose.lines = rays
 for _, side in { 1, -1 } do
-	table.insert(rose.air, halo({ ROSE[1], ROSE[2], side * 1.6 }, "core", 8, 0.75))
+	table.insert(rose.air, halo({ ROSE[1], ROSE[2], side * 1.6 }, "core", 9, 0.66))
+	table.insert(rose.air, halo({ ROSE[1], ROSE[2], side * 1.7 }, "hot", 2.4, 0.6))
 	table.insert(
 		rose.air,
 		motes(
@@ -434,12 +450,12 @@ for _, side in { 1, -1 } do
 			{ 0, -0.2, 0 }
 		)
 	)
-	for i = 0, 2 do
-		local a = 2 * math.pi * (i + 0.5) / 3
+	for i = 0, 4 do
+		local a = 2 * math.pi * (i + 0.5) / 5
 		local x, y = math.cos(a), math.sin(a)
 		local from = { ROSE[1] + 2.6 * x, ROSE[2] + 2.6 * y, side * 1.5 }
-		local to = { ROSE[1] + 5.2 * x, ROSE[2] + 5.2 * y - 2.6, side * 10.5 }
-		table.insert(rays, ray(from, to, "warm", 3.4, 0.62))
+		local to = { ROSE[1] + 6.6 * x, ROSE[2] + 6.6 * y - 4, side * 16 }
+		table.insert(rays, ray(from, to, "core", 4, 0.68))
 	end
 end
 
@@ -481,8 +497,28 @@ world.rings = {
 		light = true,
 	},
 }
+-- The air around the world, and two veils of dust that follow the pieces down the blade.
+world.glass = { at = WORLD, radius = 6.6, color = "core", clear = 0.9 }
+local veils: { ShowpieceKit.Band } = {}
+world.bands = veils
+for i, out in { 14.6, 16.4 } do
+	table.insert(veils, {
+		name = "Veil",
+		color = "core",
+		from = { 6, 13.5, i - 1.5 },
+		to = { out, -15, i - 1.5 },
+		out = { out - 4, 1, 0 },
+		into = { 0.4, -13, 0 },
+		wide = { 2.4, 1.6 },
+		clear = { 0.72, 0.92 },
+		dots = 1,
+		runs = 0,
+		bright = 1,
+		shines = 1,
+	})
+end
 world.air = {
-	halo(WORLD, "core", 18, 0.6),
+	halo(WORLD, "core", 20, 0.5),
 	-- Embers that sink along the blade.
 	motes({ 7.5, 6.5, 0 }, "warm", 5, { 0.4, 1.2 }, 70, "Bottom", { 0.9, -1.6, 0 }),
 }

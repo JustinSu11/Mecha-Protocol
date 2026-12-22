@@ -6,12 +6,12 @@ The game models of seven parts that Justin approved as previews on 2026-12-22: "
 
 | Part | Set | Design | Its one movement | Triangles | Meshes |
 | --- | --- | --- | --- | --- | --- |
-| Royal Elephant, `WarlordReverseLeg2` | Elephant Guard | Rows of steel tiles, tusks and red cloth over a shin that is a trunk | The oil lamps swing a little | 38,280 | 15 |
-| Hanging Mountain, `ColossusQuadLeg` | Living Mountain | A mountain with snow, moss and tiny pines | Water falls from ledge to ledge | 24,894 | 13 |
+| Royal Elephant, `WarlordReverseLeg2` | Elephant Guard | Rows of steel tiles, tusks and red cloth over a shin that is a trunk | The oil lamps swing a little | 40,619 | 15 |
+| Hanging Mountain, `ColossusQuadLeg` | Living Mountain | A mountain with snow, moss and tiny pines | Water falls from ledge to ledge | 29,800 | 13 |
 | Fault Skater, `CataclysmSkateLeg` | Faultline | Layers of rock, split down the middle, on two pairs of millstones | The halves slide against each other, slowly | 24,846 | 15 |
 | First Ray, `GodArchSpiderLeg` | Sunrise | A pointed arch of white stone with a rose window and stained glass | The light behind the glass breathes | 33,150 | 14 |
-| Doomjaw, `ForbiddenSpiderLeg2` | World's End | A black claw that crushes a small world, with the core burning in the gaps | A ring of rubble and a small moon turn around it | 35,125 | 14 |
-| Wrath, `GodCannon` | Final Judgment | A heavy steel barrel with a loaded shell in an open chamber | Two bands of law turn around the chamber, in opposite directions | 44,739 | 6 |
+| Doomjaw, `ForbiddenSpiderLeg2` | World's End | A black claw that crushes a small world, with the core burning in the gaps | A ring of rubble and a small moon turn around it | 41,910 | 14 |
+| Wrath, `GodCannon` | Final Judgment | A heavy steel barrel with a loaded shell in an open chamber | Two bands of law turn around the chamber, in opposite directions | 42,447 | 6 |
 | Warlord's Welcome, `WarlordLauncher` | Red Banner | A short, wide barrel in red armor with a brass muzzle | Four banners wave behind it | 23,492 | 5 |
 
 Six of them take the place of an older model with the same ID, so names, saves and sets stay as they are. The war elephant is a second design for its type, and its name is Claude's choice.
@@ -22,7 +22,10 @@ Six of them take the place of an older model with the same ID, so names, saves a
 
 `src/shared/CalmScenes.luau` has one scene for each of them, and for [Heaven's Gate and Thunderhead](../references/new-parts/README.md). `src/client/ShowpiecePlayer.luau` plays them. All of this is Claude's choice, except the looks:
 
-- **No bones and no second model.** A scene turns or slides whole meshes, or hangs a small extra model on the part. The banners, the rubble around the world and the trail over its blade are such models. They come from the same build scripts, as `effects/WarBanner.glb`, `effects/WorldRing.glb` and `effects/WorldTrail.glb`, and have to be uploaded with the parts.
+- **No bones.** A scene turns or slides whole meshes, or hangs a small extra model on the part. The banners, the rubble around the world and the trail over its blade are such models. They come from the same build scripts, as `effects/WarBanner.glb`, `effects/WorldRing.glb` and `effects/WorldTrail.glb`, and have to be uploaded with the parts.
+- **A second, finer model for up close.** Justin said on 2026-12-22 that "we lost some detail in the parts when moving over". The previews drew stains, grain, layers of rock, coasts and lava with shaders, which Roblox doesn't have, and painted parts can't have textures. So the five legs and the cannon also export `<ID>Full`: the same meshes, cut finer where the color changes, with those patterns saved as point colors (`models/kit/fine.py`). Chipped paint is made of small flat pieces. `FullSkin.lay` puts them over the plain meshes of the closest 8 parts on a computer. The builder and the shop always show them. Phones and mechs further away keep the plain model, so there the detail stays coarser. The table above counts the plain model, and the finer ones have 34,000 to 77,000 triangles.
+- **The patterns don't move.** In the previews, the lava and the water also changed their pattern slowly. Point colors can't.
+- **The world is a little smaller than in the preview,** because the block of the leg is only 12 studs deep.
 - **The closest 8 parts play, and 3 on a phone.** All others rest. The showpieces with bones have their own limit.
 - **They play instead of the effect of their set,** and one color changes all of it.
 - **The builder shows them at rest,** with their light.

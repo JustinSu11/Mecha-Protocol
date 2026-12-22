@@ -26,6 +26,8 @@ export type Air = {
 	drag: number?,
 	pull: { number }?,
 	to: string?,
+	-- It starts this far around the spot, on all sides, and falls in.
+	falls: number?,
 	shines: boolean?,
 	isOut: ((number) -> boolean)?,
 	light: boolean?,
@@ -66,6 +68,8 @@ export type Ring = {
 	turns: number,
 	bright: number,
 	clear: number,
+	-- Lies in its own plane like a disc, instead of facing the camera.
+	flat: boolean?,
 	light: boolean?,
 }
 -- A soft line of light that fades from its start to its end. Its `streaks` run to its end, `speed` studs a second.
@@ -78,6 +82,8 @@ export type Line = {
 	clear: { number },
 	streaks: number,
 	speed: number,
+	-- How wide it is where it ends, if not the same.
+	spreads: number?,
 	light: boolean?,
 }
 -- A flat model that lies on the ground under the part, from PartModels. It fades out up to `reach` studs below, and turns `spin`

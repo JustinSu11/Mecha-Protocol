@@ -221,4 +221,45 @@ for _, model in { wheel.Skin, close.skin } do
 	assert(isAt((wheel.CFrame * joints[1].C0).Position, at * ARM), "What holds the wheel is in the wrong place")
 	assert(tire:FindFirstChildWhichIsA("Weld").Part0 == model.PrimaryPart, "The tire doesn't roll")
 end
+
+-- A part without bones gets finer meshes over its own. They follow it when it turns, wear its paint, and leave nothing behind.
+local GUN = "GodCannon"
+modelOf(GUN, {
+	{ name = "Body_Primary", channel = "Primary", at = HEAD },
+	{ name = "Body_Accent.Knee", channel = "Accent", at = ROCK },
+})
+isClient = false
+local bare = PartBlock.create(GUN, 1, at)
+local nothing = FullSkin.lay(bare, bare.Skin)
+assert(#nothing.over == 0 and piece(bare.Skin, "Primary", "Primary").Transparency == 0, "A place without it")
+-- The middle of a finer mesh can be somewhere else.
+local MOVED = Vector3.new(0.1, 0.2, 0)
+modelOf(`{GUN}Full`, {
+	{ name = "Body_Primary", channel = "Primary", at = HEAD + MOVED },
+	{ name = "Body_Accent.Knee", channel = "Accent", at = ROCK },
+})
+local gun = PartBlock.create(GUN, 1, at, { 3, 0, 0, 0 }, 2)
+local plain = piece(gun.Skin, "Primary", "Primary")
+local before = #gun:GetDescendants()
+local turned = plain.CFrame * CFrame.Angles(0.4, 0, 0)
+plain.CFrame = turned
+local laid = FullSkin.lay(gun, gun.Skin)
+assert(
+	#laid.over == 2 and laid.skin == gun.Skin and plain.Transparency == 1,
+	"The finer meshes don't cover the plain ones"
+)
+for _, fine in laid.over do
+	local joint = fine:FindFirstChildWhichIsA("Weld")
+	assert(#fine:GetChildren() == 1 and joint.Part1 == fine, "A finer mesh hangs on something else too")
+	assert(
+		fine.Transparency == 0 and not fine.CanQuery and fine.Massless and not fine.Anchored,
+		"Only the block gets hit"
+	)
+	if joint.Part0 == plain then
+		assert(isAt(fine.CFrame.Position, turned * MOVED), "The finer mesh is in the wrong place")
+		assert(fine.Color == plain.Color and fine.Material == plain.Material, "The finer mesh has another paint")
+	end
+end
+FullSkin.take(laid)
+assert(plain.Transparency == 0 and #gun:GetDescendants() == before and gun.Skin, "Something of the finer meshes stays")
 print("ok: showpieces stand upright on every side, and the full model covers the light one up close")

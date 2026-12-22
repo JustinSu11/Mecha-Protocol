@@ -77,6 +77,22 @@ local function spotAt(at: { number }, holder: Part): Attachment
 	return made
 end
 
+-- An invisible ball around a spot, for things that fall in from all sides. Only a part can say how big it is.
+local function ballAround(spot: Attachment, radius: number): Part
+	local holder = spot.Parent
+	assert(holder and holder:IsA("BasePart"), "A spot sits on a part")
+	local made = Instance.new("Part")
+	made.Name, made.Size, made.Transparency = "Ball", Vector3.one * 2 * radius, 1
+	made.Massless, made.CastShadow = true, false
+	made.CanCollide, made.CanTouch, made.CanQuery = false, false, false
+	made.CFrame = holder.CFrame * spot.CFrame
+	local joint = Instance.new("Weld")
+	joint.Part0, joint.Part1, joint.C0 = holder, made, spot.CFrame
+	joint.Parent = made
+	made.Parent = holder
+	return made
+end
+
 -- Something soft that fades in and out again, `clear` at its thickest.
 local function airOf(look: ShowpieceKit.Air, colors: ShowpieceKit.Colors, spot: Attachment): ParticleEmitter
 	local made = Instance.new("ParticleEmitter")
@@ -101,7 +117,11 @@ local function airOf(look: ShowpieceKit.Air, colors: ShowpieceKit.Colors, spot: 
 	made.LightEmission = if look.shines then 1 elseif look.picture == "Dot" then 0.6 else 0
 	made.LockedToPart = true
 	made.Enabled = look.isOut == nil
-	made.Parent = spot
+	made.Parent = if look.falls then ballAround(spot, look.falls) else spot
+	if look.falls then
+		made.Shape, made.ShapeStyle = Enum.ParticleEmitterShape.Sphere, Enum.ParticleEmitterShapeStyle.Surface
+		made.ShapeInOut = Enum.ParticleEmitterShapeInOut.Inward
+	end
 	return made
 end
 
@@ -164,12 +184,15 @@ end
 local function addRing(look: ShowpieceKit.Ring, colors: ShowpieceKit.Colors, holder: Part, beams: { Beam })
 	local middle = CFrame.new(vector(look.at)) * CFrame.Angles(look.lean[1], 0, look.lean[2])
 	local right, up = Vector3.xAxis, Vector3.zAxis
-	local left = middle * CFrame.fromMatrix(right * -look.radius, up, right)
-	local other = middle * CFrame.fromMatrix(right * look.radius, -up, -right)
+	-- A beam that doesn't face the camera is as wide as the z axis of its attachments, so that one points away from the middle.
+	local across = if look.flat then Vector3.yAxis else right
+	local left = middle * CFrame.fromMatrix(right * -look.radius, up, across)
+	local other = middle * CFrame.fromMatrix(right * look.radius, -up, if look.flat then across else -right)
 	for half = 1, 2 do
 		local from, to = if half == 1 then left else other, if half == 1 then other else left
 		local made = beamOf(from, to, colors[look.color], look.wide, look.bright, holder)
 		made.Name = "Ring"
+		made.FaceCamera = not look.flat
 		made.CurveSize0, made.CurveSize1 = look.radius * HALF_CIRCLE, look.radius * HALF_CIRCLE
 		made.Segments = 16
 		made.Transparency = NumberSequence.new(look.clear)
@@ -185,6 +208,7 @@ local function addLine(look: ShowpieceKit.Line, colors: ShowpieceKit.Colors, hol
 	local made = beamOf(CFrame.new(from), CFrame.new(to), colors[look.color], look.wide, look.bright, holder)
 	made.Name = "Line"
 	made.Segments = 1
+	made.Width1 = look.spreads or look.wide
 	made.Transparency = NumberSequence.new(look.clear[1], look.clear[2])
 	made.TextureMode = Enum.TextureMode.Wrap
 	made.TextureLength = (to - from).Magnitude / look.streaks
@@ -379,9 +403,11 @@ local function build(
 end
 
 local function add(block: BasePart, near: Showpieces.Near, scene: ShowpieceKit.Scene)
-	local cover: FullSkin.Cover? = if scene.plain
-		then { skin = near.skin, under = {} }
-		else FullSkin.put(block, near.skin)
+	-- On a phone and further away, nobody sees the finer meshes well enough to pay for them.
+	local cover: FullSkin.Cover? = if not scene.plain
+		then FullSkin.put(block, near.skin)
+		elseif near.isLight then { skin = near.skin, under = {}, over = {} }
+		else FullSkin.lay(block, near.skin)
 	if not cover then
 		return
 	end
@@ -398,8 +424,8 @@ local function remove(block: BasePart)
 	end
 	shown[block] = nil
 	piece.holder:Destroy()
+	FullSkin.take(piece.cover)
 	if not piece.scene.plain then
-		FullSkin.take(piece.cover)
 		return
 	end
 	-- The model stays, so everything goes back to where it was.
@@ -482,6 +508,9 @@ local function follow(piece: Shown)
 			item.LocalTransparencyModifier = hidden
 		end
 	end
+	for _, item in piece.cover.over do
+		item.LocalTransparencyModifier = hidden
+	end
 	for _, each in piece.air do
 		each.made.LocalTransparencyModifier = hidden
 	end
@@ -520,7 +549,7 @@ function ShowpiecePlayer.dress(block: BasePart, isLight: boolean): boolean
 		return false
 	end
 	local own = { mech = skin, skin = skin, isLight = isLight }
-	pose(build(block, own, scene, { skin = skin, under = {} }), 0)
+	pose(build(block, own, scene, { skin = skin, under = {}, over = {} }), 0)
 	return true
 end
 

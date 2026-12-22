@@ -6,8 +6,10 @@ import math
 import random
 
 import bmesh
+import numpy as np
 from mathutils import Matrix, Vector
 
+from kit.fine import between, blend, grain
 from kit.kit import Part
 from kit.scratch import burn, lug, rim, rock, share, wander
 from kit.shell import KEEL, SQUARE, shell
@@ -15,7 +17,7 @@ from kit.shell import KEEL, SQUARE, shell
 GRADE = "Forbidden"
 # Black lacquer, the brightest stone of the world, gold, black steel and dark steel.
 COLORS = ("#1d2028", "#c9ccc4", "#a5813f", "#0f1013", "#3b3f4a")
-GLOW = "#ff6a2a"
+GLOW = "#ffe2d2"
 # Metal would make the sea and the land dark.
 MATERIALS = {"Secondary": "SmoothPlastic"}
 
@@ -48,7 +50,7 @@ def world(point, facing):
 def crack(point):
     """Thin lines where the crust burst. They only run through some regions."""
     way = (point - WORLD).normalized()
-    wide = 0.026 * max(0, min(1, (wander(way + Vector((5, 2, 0)), 1.5) - 0.5) / 0.12))
+    wide = 0.018 * max(0, min(1, (wander(way + Vector((5, 2, 0)), 1.5) - 0.5) / 0.12))
     line = wander(way + 0.12 * Vector((wander(way, 9), wander(way, 8), 0)), 3.4) - 0.5
     return wide - line - 0.001, wide + line - 0.001
 
@@ -56,12 +58,53 @@ def crack(point):
 def heat(point, _facing):
     """The core has dark crusts that swim on it. The light on the blade is even."""
     if (point - WORLD).length > 5.1:
-        return 0.9
+        return 1.0, 0.92, 0.88
     hot = max(0, min(1, (wander(point, 1.1) - 0.36) / 0.26))
-    return 0.3 + 0.7 * hot, 0.08 + 0.92 * hot**1.4, 0.04 + 0.96 * hot**2.2
+    return 0.5 + 0.5 * hot, 0.08 + 0.6 * hot**1.6, 0.03 + 0.5 * hot**2.6
 
 
 SHADES = {"Secondary": world, "Glow": heat}
+
+
+def rough(points):
+    """Four sizes of noise on top of each other, as on a real coast."""
+    return 0.52 * grain(points) + 0.27 * grain(points, 2.1) + 0.14 * grain(points, 4.3) + 0.07 * grain(points, 8.7)
+
+
+def fine_world(points, facing, _base):
+    """The world close up: coasts, dry highlands, thin clouds and cities on the night side. The broken edges show their layers."""
+    way = points - np.array(WORLD)
+    r = np.linalg.norm(way, axis=1)
+    d = way / r[:, None]
+    ground = rough(d * 1.7 + 4)
+    land = between(0.485, 0.5, ground)
+    lit = d @ np.array(SUN)
+    day = between(-0.45, 0.45, lit)
+    hills = 0.7 + 0.6 * rough(d * 7 + 31)
+    sea = blend((0.03, 0.05, 0.07), (0.1, 0.36, 0.5), day)
+    dry = blend((0.42, 0.34, 0.2), (0.95, 0.78, 0.55), between(0.55, 0.66, ground)) * hills[:, None]
+    found = blend(sea, blend((0.03, 0.03, 0.03), dry, day), land)
+    cloud = between(0.52, 0.72, rough(d * 3.2 + 9)) * 0.6
+    found = blend(found, blend((0.04, 0.04, 0.045), (0.8, 0.8, 0.8), day), cloud)
+    cities = between(0.52, 0.66, grain(d, 13)) * land * (1 - day)
+    found = blend(found, (1, 0.8, 0.45), cities)
+    layers = grain(np.stack([r * 5, d[:, 0] * 2, d[:, 1] * 2], 1))
+    hot = between(0.75, 0.1, (r - 3.2) / 2.6 + 0.35 * (rough(points * 1.3) - 0.5))
+    edge = blend(blend((0.08, 0.07, 0.075), (0.27, 0.22, 0.2), layers), (1, 0.2, 0.05), hot)
+    outside = (facing * d).sum(1) > 0.8
+    return np.where(outside[:, None], found, edge)
+
+
+def fine_heat(points, _facing, base):
+    """Dark crusts swim on the core, and bright veins run between them."""
+    core = np.linalg.norm(points - np.array(WORLD), axis=1) < 5.1
+    much = 0.55 * grain(points, 0.9) + 0.45 * grain(points, 2.3)
+    lava = blend((0.5, 0.09, 0.03), (1, 0.4, 0.2), between(0.35, 0.65, much))
+    lava = blend(lava, (1, 0.95, 0.9), between(0.1, 0, np.abs(much - 0.5)) * 0.9)
+    return np.where(core[:, None], lava, base)
+
+
+FINE = {"Secondary": (fine_world, 19500), "Glow.Thigh": (fine_heat, 19500)}
 
 
 def crust(p, dice):
@@ -89,9 +132,11 @@ def crust(p, dice):
             if edges:
                 bmesh.ops.contextual_create(bm, geom=edges)
         bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
-        lift = seed * (dice.uniform(0, 0.15) if abs(seed.y) > 0.5 else dice.choice((0.1, 0.2, 0.3, 0.9)))
+        # The world comes apart at the top and in front. To the sides there is no room in the block.
+        apart = max(0, min(1, seed.x * 0.8 + seed.z * 0.45 + 0.2))
+        lift = seed * 0.1 + Vector((seed.x, 0, seed.z)) * apart * dice.uniform(0.7, 1.9)
         middle = seed * SIZE * 0.85
-        made = {v: p.mesh["Secondary"].verts.new(WORLD + lift + middle + (v.co - middle) * 0.8) for v in bm.verts}
+        made = {v: p.mesh["Secondary"].verts.new(WORLD + lift + middle + (v.co - middle) * 0.93) for v in bm.verts}
         for f in bm.faces:
             p.mesh["Secondary"].faces.new([made[v] for v in f.verts])
         bm.free()
@@ -125,7 +170,7 @@ def thigh(p, dice):
     p.turned("Hardware", (-15, 0, 0), (-11.8, 0, 0), [(0, 4.6), (0.25, 4.6), (0.35, 3.7), (1, 3.1)], 28)
     lug(p, (-10.8, -3.8, 0.3), (-10.8, 3.8, 0.3), 2.6)
     p.horn("Hardware", [(-10.8, 0, 0.3), (-7.6, 0, 3.6), (-5.6, 0, 5.4)], [2.3, 2.0, 1.4], 12)
-    claw(p, (-6.6, 0, 4.4), math.pi / 4)
+    claw(p, (-6.6, 0, 4.4), 0.62)
     crust(p, dice)
     burn(p, ["Secondary"], "Glow", crack, lambda point: (point - WORLD).length > SIZE - 0.15 and min(crack(point)) > -0.03, 0.42)
     p.ball("Glow", WORLD, 4.8, 48)
@@ -136,7 +181,7 @@ def thigh(p, dice):
 
 def shin(p, _dice):
     """The hook: a spine of black steel under long blades, with a line of fire on both sides."""
-    claw(p, (5.9, 0, 3.0), math.pi / 4)
+    claw(p, (5.9, 0, 3.0), 0.95)
     p.horn("Hardware", [(5.2, 0, 3.8), (9.0, 0, -2.6), (11.4, 0, -9), ANKLE], [2.1, 1.6, 1.3, 1.2], 12)
     for start, end in ((0, 0.34), (0.37, 0.68), (0.71, 1)):
         shell(p, "Primary", [(7.6, 0, 4.6), (12.1, 0, -2.4), (13.1, 0, -12.6)], [(2.4, 1.2), (3.3, 2.1), (2.9, 1.8), (1.7, 1.0)], (1, 0, 0.42), start, end, Y, KEEL)
@@ -157,9 +202,9 @@ def rubble():
     """The belt of rubble around the world, and its small moon. The game turns it."""
     p = Part("WorldRing", (20, 20, 4), seed=4)
     dice = random.Random(17)
-    for i in range(120):
+    for i in range(300):
         a, r = i * 2.39996, dice.uniform(7.7, 8.7) if i % 4 else dice.uniform(7.0, 9.6)
-        size = 0.1 + 0.42 * dice.random() ** 4
+        size = 0.14 + 0.4 * dice.random() ** 3
         place = Matrix.Translation((math.cos(a) * r, math.sin(a) * r, dice.uniform(-0.2, 0.2)))
         rock(p, "Secondary", place, (size * 1.3, size, size * 0.8), i, 0)
     rock(p, "Secondary", Matrix.Translation((6.4, 6.4, 1.7)), (0.75, 0.72, 0.7), 99, 2)
