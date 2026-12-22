@@ -1,8 +1,7 @@
-# Second turn: speed fix, four shapes and 24 more body blocks (branch tmp/body-blocks-upload, never merged)
+# Second turn: speed fix and four shapes (branch tmp/body-blocks-upload, never merged)
 
 Justin's own words, typed in the project chat:
 - 2026-12-22 04:26 UTC: "Upload the parts whose look I approved, now and later, plus the five fixed pictures for the arena and hangar. Swap out the old parts, save Dock 01 when it passes its test, and save it all in the shared place. Make a backup first and don't publish."
-- 2026-12-22 05:42 UTC, about the pictures of the 24 new blocks: "Lastly the body blocks look good"
 - 2026-12-22 05:43 UTC: "Also yes on those shapes and rods too"
 
 Never publish. Only touch the models named here. Measure first, and upload into the shared place only what the steps below allow.
@@ -44,11 +43,9 @@ Only if 1 looks right:
 2. The four shapes, with the same plugin (it reuses the meshes). If a model of one of those names exists already, move it to ServerStorage.OldPartModels first.
 3. Run the snippet from step 1.2 there too. It changes nothing players see.
 
-Only if "shapes A" and "70 body blocks" both reach at least 58 FPS in both rounds:
+Do NOT upload `MechaBodyBlocks2.rbxmx`. Whether those 24 blocks stay is being decided.
 
-4. `upload/MechaBodyBlocks2.rbxmx` (batch bodyblocks2): 24 models, 99 meshes, `<Grade>Frame2` and `<Grade>Frame3` for all twelve grades. No KEPT line, nothing missing. They already come with CollisionFidelity Box. Nothing gets swapped out: they stand next to the first designs.
-
-Then save, don't publish, and write down the version number. If the numbers are lower, leave out step 4 and report.
+Then save, don't publish, and write down the version number.
 
 ## 3. Send back
 
