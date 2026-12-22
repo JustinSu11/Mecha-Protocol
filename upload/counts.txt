@@ -1,0 +1,12 @@
+CataclysmEmp 6 meshes: Accent, Glow, Hardware, Primary, Secondary, Secondary.HaloA
+CataclysmEmpFull 6 meshes: Accent, Glow, Hardware, Primary, Secondary, Secondary.HaloA
+GodWheel 6 meshes: Accent, Accent.HaloA, Detail, Detail.Fork, Glow, Primary
+GodWheelFull 6 meshes: Accent, Accent.HaloA, Detail, Detail.Fork, Glow, Primary
+JunkThruster 6 meshes: Accent, Detail, Glow, Hardware, Primary, Secondary
+JunkThrusterFull 6 meshes: Accent, Detail, Glow, Hardware, Primary, Secondary
+MilitaryCannon 6 meshes: Accent, Detail, Detail.Slide, Glow, Primary, Primary.Slide
+MilitaryCannonFull 6 meshes: Accent, Detail, Detail.Slide, Glow, Primary, Primary.Slide
+StreetHoverPad 6 meshes: Accent, Detail, Detail.Fan, Glow, Hardware, Primary
+StreetHoverPadFull 6 meshes: Accent, Detail, Detail.Fan, Glow, Hardware, Primary
+WarlordRamPlate 6 meshes: Accent, Detail, Glow, Hardware, Primary, Secondary
+WarlordRamPlateFull 6 meshes: Accent, Detail, Glow, Hardware, Primary, Secondary
