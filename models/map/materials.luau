@@ -62,7 +62,8 @@ local function variant(kind, ids)
 	v.BaseMaterial = kind.base
 	v.StudsPerTile = kind.studs
 	v.MaterialPattern = Enum.MaterialPattern.Regular
-	v.AlphaMode = Enum.AlphaMode.Overlay
+	-- Never Overlay: it was a Studio beta in 2026, and where it is ignored, see-through places of a picture turn black.
+	v.AlphaMode = Enum.AlphaMode.Opaque
 	v.ColorMap = `rbxassetid://{ids.color}`
 	v.NormalMap = `rbxassetid://{ids.normal}`
 	v.RoughnessMap = `rbxassetid://{ids.rough}`
@@ -71,6 +72,9 @@ local function variant(kind, ids)
 end
 
 local function apply(ids, root)
+	for name, set in ids do
+		assert(set.color ~= 0, `Upload {name}_color of hangar_textures.py first`)
+	end
 	for key, kind in KINDS do
 		variant(kind, ids[kind.ids or key])
 	end
