@@ -16,7 +16,7 @@ end
 
 local weakest, strongest = math.huge, 0
 for _, grade in GRADES do
-	for _, kind in { "Leg", "QuadLeg", "SpiderLeg", "ArchSpiderLeg", "Railgun", "Scattergun" } do
+	for _, kind in { "Leg", "QuadLeg", "SpiderLeg", "ArchSpiderLeg", "Railgun", "Scattergun", "Launcher" } do
 		local id = `{grade}{kind}`
 		assert(Auras.list[id], `{id} has no aura`)
 	end
@@ -42,6 +42,12 @@ for id, aura in Auras.list do
 	end
 	-- A flame stretched to more than twice its height is a thin needle in Studio, not a flame.
 	assert((layers[2].tall or 0) <= 1, `{id}: its flames are needles`)
+	-- In the approved picture the flames of a gun rise from its upper half. In Studio they once hung below it. A gun is
+	-- 10 studs high.
+	if string.find(Parts.jobs[id], "gun$") then
+		local root = aura.middle[2] - layers[2].from * Auras.ROOT
+		assert(root >= 0 and root <= 5, `{id}: its flames start {root} studs above the middle of the gun`)
+	end
 	-- The full aura with a ring on the ground starts at grade 10. A gun never touches the ground, so it has none.
 	local isLeg = string.find(Parts.jobs[id], "Leg$") ~= nil
 	assert((aura.ring ~= nil) == (part.grade >= 10 and isLeg), `{id}: only legs of grades 10 to 12 have a ring`)
@@ -151,5 +157,5 @@ for _, each in crowd do
 end
 assert(#Auras.pick(crowd) == Auras.MOST_LIGHT)
 print(
-	"ok: the auras of four kinds of legs, railguns and shotguns, their layers, limits and sets, and which parts show one"
+	"ok: the auras of four kinds of legs, railguns, shotguns and launchers, their layers, limits and sets, and which parts show one"
 )

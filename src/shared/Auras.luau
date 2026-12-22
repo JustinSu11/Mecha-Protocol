@@ -80,6 +80,14 @@ local function mix(from: { number }, to: { number }, share: number): { number }
 	return mixed
 end
 
+-- A picture of a flame has its root this share of its size below its middle (models/fx/flame.py).
+Auras.ROOT = 0.45
+-- How high the middle of the flames sits so that their root is just above the middle of a gun. A flame at the height of
+-- the gun itself hangs as far below it as it rises above it.
+local function overGun(streams: { Stream }): number
+	return 1.5 + streams[1].from * Auras.ROOT
+end
+
 -- Over the tail of a long gun, smaller toward its end.
 local GUN_SHARDS: { Shard } = {
 	{ middle = { 0.4, 7.6, 12 }, size = { 1.6, 3.2, 1 }, lean = -14 },
@@ -92,7 +100,7 @@ local GUN_SHARDS: { Shard } = {
 local function gun(colors: Colors, streams: { Stream }, isFull: boolean): Aura
 	return {
 		follow = "Barrel",
-		middle = { 0, 3.5, 6 },
+		middle = { 0, overGun(streams), 6 },
 		size = { 2.5, 2, 32 },
 		lean = 0,
 		streams = streams,
@@ -112,12 +120,32 @@ local HOUSING_SHARDS: { Shard } = {
 local function housing(colors: Colors, streams: { Stream }, isFull: boolean): Aura
 	return {
 		follow = "Barrel",
-		middle = { 0, 3.8, 5.5 },
+		middle = { 0, overGun(streams), 5.5 },
 		size = { 6, 1.5, 11 },
 		lean = 0,
 		streams = streams,
 		glow = { color = colors.body, reach = if isFull then 28 else 18, bright = if isFull then 2.5 else 1.2 },
 		shards = if isFull then HOUSING_SHARDS else {},
+	}
+end
+
+-- Behind the grenades on top of a launcher, smaller toward its end.
+local LAUNCHER_SHARDS: { Shard } = {
+	{ middle = { 0.6, 9.2, 5 }, size = { 1.8, 3.2, 1.1 }, lean = -14 },
+	{ middle = { -1, 10.4, 9 }, size = { 1.4, 2.6, 0.9 }, lean = 18 },
+	{ middle = { 0.4, 11.4, 12.5 }, size = { 1, 2, 0.6 }, lean = -8 },
+}
+
+-- The aura of a launcher: its barrel is much thicker than a gun's, so its flames start higher.
+local function launcher(colors: Colors, streams: { Stream }, isFull: boolean): Aura
+	return {
+		follow = "Barrel",
+		middle = { 0, overGun(streams) + 2.5, 3 },
+		size = { 6, 1.5, 18 },
+		lean = 0,
+		streams = streams,
+		glow = { color = colors.body, reach = if isFull then 32 else 20, bright = if isFull then 2.5 else 1.2 },
+		shards = if isFull then LAUNCHER_SHARDS else {},
 	}
 end
 
@@ -254,6 +282,7 @@ local SHAPES: { [string]: { fit: (Colors, { Stream }, boolean) -> Aura, scale: n
 	ArchSpiderLeg = { fit = archedLeg, scale = 0.85 },
 	Railgun = { fit = gun, scale = 0.72 },
 	Scattergun = { fit = housing, scale = 0.6 },
+	Launcher = { fit = launcher, scale = 0.75 },
 }
 
 Auras.list = {} :: { [string]: Aura }
