@@ -147,12 +147,12 @@ A lesson has a heading with the next free number and these lines:
 
 ### L10. The shape has to match the name
 
-- **Meant:** The first spider leg looked like a plain leg. A player should know the type from the outline alone.
+- **Meant:** The first spider leg looked like a plain leg. A player should know the type from the outline alone. It came back on 2026-12-22, when the new plain legs were the quadruped leg made straight.
 - **Sure:** yes
-- **Do:** Look up how the real thing is built before modeling it, and compare the outline with the neighboring types.
+- **Do:** Look up how the real thing is built before modeling it, and compare the outline with the neighboring types. Never make one type by posing another type's shapes.
 - **From:** Justin, 2026-12-19
 - **Check:** by eye: the [model critique](models/README.md), question 1.
-- **Repeats:** 0
+- **Repeats:** 1
 
 ### L11. Detail must never cause lag
 
@@ -388,3 +388,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-22
 - **Check:** by eye: the [model critique](models/README.md), with the row beside the sheet
 - **Repeats:** 1
+
+### L42. Build sounds from real ones
+
+- **Meant:** The first menu sounds were made from pure tones after reading guides about good sound. Justin found them bad and wants real references behind them. Reading about taste isn't a reference: a reference is the thing itself.
+- **Sure:** yes
+- **Do:** Before making a sound, get the audio of shipped games like ours and measure it next to yours. Build from recordings of real objects, not from tones. Let him hear ours beside the reference before anything is uploaded.
+- **From:** Justin, 2026-12-22
+- **Check:** by eye: Justin listens to ours beside a real game on one page
+- **Repeats:** 0

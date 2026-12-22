@@ -20,6 +20,7 @@ local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local StatsLink = require(script.Parent:WaitForChild("StatsLink"))
 local Track = require(script.Parent:WaitForChild("Track"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local Tablet = {}
 
@@ -279,6 +280,9 @@ function Tablet.start()
 			and camera.CameraType ~= Enum.CameraType.Scriptable
 	end
 	local function close()
+		if panel.Visible then
+			UiSounds.play("Close")
+		end
 		panel.Visible = false
 		giveBuilder = nil
 		session += 1
@@ -395,6 +399,7 @@ function Tablet.start()
 		busy = true
 		local worked, answer = ask(...)
 		busy = false
+		UiSounds.result(worked)
 		if not worked then
 			status.Text = if type(answer) == "string" then UiText.escape(answer) else failed
 		elseif tab == "mine" then
@@ -465,6 +470,7 @@ function Tablet.start()
 				close()
 				return
 			end
+			UiSounds.result(build ~= nil)
 			if build and give then
 				close()
 				give(build)
@@ -505,6 +511,7 @@ function Tablet.start()
 		busy = true
 		local worked, answer = ask("report", item.owner, item.slot, item.id)
 		busy = false
+		UiSounds.result(worked)
 		if worked then
 			drop(item)
 			status.Text = "Thanks, your report was sent."
@@ -515,6 +522,7 @@ function Tablet.start()
 	uploadButton.Activated:Connect(function()
 		local name = Archive.readName(nameBox.Text)
 		if not name then
+			UiSounds.play("Failure")
 			status.Text = `Give it a name of 1 to {Archive.NAME_LENGTH} letters first.`
 			return
 		end
@@ -535,6 +543,7 @@ function Tablet.start()
 	local function open()
 		panel.Visible = true
 		Ui.pop(panel)
+		UiSounds.play("Open")
 		Track.screen("Tablet")
 		openTab("board")
 	end
@@ -561,6 +570,7 @@ function Tablet.start()
 		session += 1
 		panel.Visible = true
 		Ui.pop(panel)
+		UiSounds.play("Open")
 		openTab("copies")
 	end
 

@@ -208,19 +208,20 @@ assert(LegSkin.SHAPES.Leg.knee.z < -2, "A plain leg should stand with its knee b
 pieces("ReverseLeg", "Thigh", { { 0, 24, 0 }, { 3, 12, 5 } })
 pieces("ReverseLeg", "Shin", { { 0, -5, 3 }, { 0, -15, -3 } })
 pieces("ReverseLeg", "Foot", { { 0, -22, -8 }, { 0, -22, 6 } })
-pieces("QuadLeg", "Thigh", { { -13, 11, 0 }, { -5, 16, 4 } })
-pieces("QuadLeg", "Shin", { { 5, 0, 0 }, { 7, -12, 5 } })
-pieces("QuadLeg", "Foot", { { 7, -20, 8 } })
+pieces("QuadLeg", "Thigh", { { -20, 0, 0 }, { -11, 6, 4 } })
+pieces("QuadLeg", "Shin", { { 6, 3, 0 }, { 11, -9, 4 } })
+pieces("QuadLeg", "Foot", { { 14, -19, 5 } })
 
--- A quadruped leg joins the side of the mech at its hip, so the body hangs 33 studs over the ground.
+-- A quadruped leg joins the side of the mech at its hip, halfway up its block. The block is 40 out and 43 high,
+-- so the hip is 21.5 studs over the ground.
 local quad: BuildRules.Build = { { id = "JunkCpu" } }
 for snap = 3, 6 do
 	table.insert(quad, { id = "JunkQuadLeg", parent = 1, snap = snap })
 end
 local quadSpots = MechLayout.place(quad)
-assert(isAt(quadSpots[2], -23, -11, 0) and isAt(quadSpots[3], 23, -11, 0))
-assert(isAt(quadSpots[4], 0, -11, -23) and isAt(quadSpots[5], 0, -11, 23))
-assert(#MechLayout.problems(quad) == 0 and near(MechLayout.bounds(quad, quadSpots).y, -33))
+assert(isAt(quadSpots[2], -30, 0, 0) and isAt(quadSpots[3], 30, 0, 0))
+assert(isAt(quadSpots[4], 0, 0, -30) and isAt(quadSpots[5], 0, 0, 30))
+assert(#MechLayout.problems(quad) == 0 and near(MechLayout.bounds(quad, quadSpots).y, -21.5))
 -- The joints of every bent leg fit its block: the hip is where it is mounted and the sole is at the bottom.
 for job, shape in LegSkin.SHAPES do
 	local part = Parts.list[`Junk{job}`]

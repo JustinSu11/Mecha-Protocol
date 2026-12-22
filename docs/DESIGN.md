@@ -272,6 +272,24 @@ In the hangar, an orange plate at the top says what is happening and the time, w
 
 Claude's choices, not Justin's: which offers sit on Featured, and that tags such as "-30%" sit flat in the corner instead of as a diagonal ribbon, because Roblox can't cut a turned label off at the card's edge. A ribbon needs an uploaded image. Bundle discounts show as `[X]%` until Justin sets them.
 
+#### The sounds of the screens
+
+**With your eyes closed you should still know what happened.** Justin sent a [video](https://www.tiktok.com/@oddblockstudios) on 2026-12-21 and asked to use it for this game. It asks for a sound on everything you can press, one palette that fits the theme, no overlapping sounds, respect for the volume setting, and a reward sound only after the result is confirmed. The sounds themselves and the numbers are Claude's choices.
+
+| Sound | When | What it is |
+| --- | --- | --- |
+| Hover | A pointer or a gamepad reaches a button. Never on touch | The dry tick of a small switch, by far the quietest |
+| Press | Any button, and changing a tab | A big metal button: a click, then it bottoms out |
+| Open | A window, a wheel or the builder opens | A hatch: the bolt slides back, then the plate swings up |
+| Close | It closes | The hatch drops shut, lower and heavier, then the bolt goes home |
+| Success | The server confirmed a purchase, a sale, a fuse, a save, an upload or an invite | Three ratchet teeth, a heavy lock, then two metal rings, the second one higher |
+| Failure | The server refused, or a warning shows | A locked door: the handle rattles twice, the second time lower. Nothing rings |
+
+- **They are recordings of real metal, locks and switches.** Justin rejected the first set, which was made from pure tones, on 2026-12-22 and asked for references. `sounds/make.py` mixes free (CC0) recordings, listed in [sounds/recordings](../sounds/recordings/README.md). Their shape follows shipped games: a deep thump with a sharp click and two hits about 30 ms apart, as in [Helldivers 2](https://github.com/aido727/HD2-buttons-soundboard-app), a dry 20 ms tick for pointing, as in [Beyond All Reason](https://github.com/beyond-all-reason/Beyond-All-Reason), and doors and locks that sound like objects, as in [Space Station 14](https://github.com/space-wizards/space-station-14). None of their audio is used. Rising sounds mean opening and success and falling ones mean closing and failure, from [Audiokinetic's guide to interface sound](https://www.audiokinetic.com/en/approaching-ui-audio-ui-design-perspective-2).
+- **One at a time.** Everything that asks in the same frame becomes one sound, and the most important one wins: `src/shared/UiSound.luau`. A hover never cuts another sound off.
+- **Buttons get their sounds by themselves,** new ones too. A screen only says when a window opens or closes and what the server answered, through `src/client/UiSounds.luau`.
+- They follow the volume in Roblox's own menu. The alerts for the whole server stay silent.
+
 ### The arena
 
 The arena is a scrapyard wasteland inside the hangar ring. Scrap is everywhere, from ground litter that mechs stomp through to heaps taller than they are. It is rebuilt from modules for every match, so a small set of pieces gives a huge number of maps.
@@ -657,20 +675,20 @@ These rules are Claude's choices, to tune in playtests. The game has no recoil a
 Justin's breakdown says what they are for. The numbers below are Claude's choices, to tune in playtests.
 
 - **Reverse-joint legs** stand under the mech like plain legs, with a knee that points backward. The jump key makes the mech jump about 35 studs high without any thrusters, more than twice as high as a Spring. A thruster on the back turns that into a leap.
-- **Quadruped legs** go on the sides like spider legs, but the thigh runs out almost level to a high knee, a long shin leans outward from there to a broad foot, and the body hangs higher. The jump key makes the mech jump about 18 studs. Holding it then keeps it in the air for 4 seconds, where it can still steer and shoot. It gets that time back by landing. Pressing the key again in the air continues the hover, and doesn't make the mech jump by itself when it lands.
+- **Quadruped legs** go on the sides like spider legs, but a short thigh goes up to a high knee, and from there one long blade slants down and out to a foot with claws. Justin approved this shape on 2026-12-22 ([the row](references/mech-look/README.md)). The jump key makes the mech jump about 18 studs. Holding it then keeps it in the air for 4 seconds, where it can still steer and shoot. It gets that time back by landing. Pressing the key again in the air continues the hover, and doesn't make the mech jump by itself when it lands.
 - A push moves a mech on quadruped legs 20% less. Guns have no recoil in this game, so that is what "steady" means here.
 - **Roller-skating legs** stand under the mech like plain legs and have wheels in their feet. The F key, ButtonB on a gamepad or a Skate button on phones switches between walking and skating. On foot the mech is slow, at 45 studs a second, but has full grip and stands firm. Skating takes it to 100, with half the grip, so it drifts through turns, brakes late and is easier to push. Skating up a steep heap leaves 30% of its speed, and walking 70%.
 - **How skating looks:** the mech crouches a little and glides. The legs push off to the side in turn, the wheels roll and the feet point where the mech goes. There are no stomps.
 - **Skating with other parts:** wheels and hover pads can join in. With any other kind of leg in the mix the mech only walks, because that leg has nothing to roll on. A mech that loses its skating legs walks on whatever is left.
 - **Mixing:** every movement part that can't jump makes the jump lower, and so does more weight than the legs can carry. Hovering needs quadruped legs for at least half of the movement parts. Thrusters that lift the mech replace the hovering, and don't use up its time.
-- **Sizes:** a reverse-joint leg is 12 studs wide, 50 high and 20 deep. A quadruped leg is 26 out, 44 high and 18 deep, and joins the mech three quarters of the way up its inner side.
+- **Sizes:** a reverse-joint leg is 12 studs wide, 50 high and 20 deep. A quadruped leg is 40 out, 43 high and 18 deep, and joins the mech halfway up its inner side, so the body hangs 21.5 studs over the ground. The size follows the approved shape and is Claude's choice. Until 2026-12-22 it was 26 out and the body hung at 33.
 
 **What a spider leg looks like**
 
 Justin showed this with three pictures on 2026-12-18, because the first Crawler models looked "just like a regular leg". One part is one leg, and a spider mech is a body with several of them all around it.
 
-- **Arc Raiders is the model for the leg's shape, its number of joints and its direction.** Justin said so on 2026-12-19. Its spider machines have a joint at the body, a high knee, a second knee halfway down, and an ankle. So the leg is three armored pieces that arch outward, each one steeper than the one before. [What the pictures show](references/movement/README.md#4-hexapod-legs). The foot stays one sharp tip, as Justin's own pictures had it (Claude's reading).
-- **Every joint bends when it walks.** Justin said "make them bend" on 2026-12-19. Both knees fold the same way, so the leg stays one arch. The second knee folds most while the leg is lifted and straightens as it reaches out. The claw below the ankle keeps pointing down while the shin above it swings. How far each joint folds is Claude's choice.
+- **Mech Revolution's spider legs are the base.** Justin said so on 2026-12-22, and that replaces Arc Raiders from 2026-12-19. [What they look like](references/mech-look/README.md#spider-legs): a short thigh up to one knee, and one long curved blade that rises above the knee and drops far outside to a black ankle. The foot stays one sharp tip, so nobody takes it for a quadruped leg with its three claws (Claude's choice).
+- **Every joint bends when it walks.** Justin said "make them bend" on 2026-12-19. The legs in the game today have two knees that fold the same way, so the leg stays one arch. The new ones have one. The second knee folds most while the leg is lifted and straightens as it reaches out. The claw below the ankle keeps pointing down while the shin above it swings. How far each joint folds is Claude's choice.
 - It sits on the **side** of the mech, goes out and up to a knee that is higher than the body, and drops from there to one sharp tip on the ground, well away from the body. The body hangs low between the knees.
 - It is wide, heavy armor over pistons and round joints, never two straight tubes. Nobody should mistake it for a regular leg, even at 800 studs.
 - **Claude's choices:** the leg's block is 30 studs out, 40 high and 12 deep, and mounts on its inner side. The hip is halfway up, the knee 14 studs above the hip, and the tip 28 studs further out. The second knee is 15 studs below the knee and 7 further out, and the ankle is 4 studs above the tip. Spider legs take quick, short steps, 60% as long as a regular leg of their height would, so legs 20 studs apart don't cross. The whole block takes hits, also the gap under the knee.
@@ -1102,10 +1120,10 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 | Reverse-joint legs | Leaper | Jumps 40% higher | Carries 20% less | Two long springs, light foot | Barricade Jumper (Riot), Canyon Leaper (Colossus), Gravity's End (Forbidden) |
 | Reverse-joint legs | Strider | 20% faster | 15% less health | Thin shin, narrow foot with two toes | Curb Hopper (Street), Recon Strider (Military), Raptor Leg (Extinction) |
 | Reverse-joint legs | Packer | Carries 25% more | 15% slower | Double piston at the knee, wide foot | Car Jack (Salvage), Raider's Haul (Warlord), Tremor Talon (Cataclysm) |
-| Quadruped legs | Stander | Nothing special | Nothing | Plain column on a round foot | Sawhorse (Junk), Siege Tower (Siege), Fifth Horseman (Forbidden) |
-| Quadruped legs | Hauler | Carries 30% more | 15% slower | Twin pistons along the shin | Scaffold Leg (Salvage), War Elephant (Warlord), Mammoth Leg (Extinction) |
-| Quadruped legs | Floater | Hovers twice as long | 15% less health | Vents or a jet in the foot and shin | Fire Hydrant (Street), Hanging Mountain (Colossus), Floating Temple (God) |
-| Quadruped legs | Bulwark | Pushed around 40% less instead of 20% | 15% slower | Armor skirt and spikes around the foot | Roadblock (Riot), Gun Emplacement (Military), Tectonic Leg (Cataclysm) |
+| Quadruped legs | Stander | Nothing special | Nothing | None of its own: all quadruped legs share the approved shape | Sawhorse (Junk), Siege Tower (Siege), Fifth Horseman (Forbidden) |
+| Quadruped legs | Hauler | Carries 30% more | 15% slower | The same | Scaffold Leg (Salvage), War Elephant (Warlord), Mammoth Leg (Extinction) |
+| Quadruped legs | Floater | Hovers twice as long | 15% less health | The same | Fire Hydrant (Street), Hanging Mountain (Colossus), Floating Temple (God) |
+| Quadruped legs | Bulwark | Pushed around 40% less instead of 20% | 15% slower | The same | Roadblock (Riot), Gun Emplacement (Military), Tectonic Leg (Cataclysm) |
 | Spider legs | Climber | **Grip:** no speed loss on steep heaps | Nothing | Hooked claws | Rebar Crawler (Junk), Warband Crawler (Warlord), Seraph Crawler (God) |
 | Spider legs | Skitterer | 20% faster | 25% less health | Needle-thin, sharp tip | Alley Crawler (Street), Recon Crawler (Military), Last Swarm (Extinction) |
 | Spider legs | Carrier | Carries 30% more | 15% slower | Thick joints, short claw | Picket Crawler (Riot), Goliath Crawler (Colossus), Nightmare Crawler (Forbidden) |

@@ -274,7 +274,7 @@ local list: { [string]: Part } = {
 		power = 100,
 		health = 450,
 		weight = 35,
-		size = { 26, 44, 18 },
+		size = { 40, 43, 18 },
 		speed = 50,
 		carry = 160,
 		climb = 0.8,
@@ -283,7 +283,6 @@ local list: { [string]: Part } = {
 		firm = 1.25,
 		-- Goes on the side of the mech like a spider leg, with the body hanging between the hips.
 		mount = "Left",
-		mountHeight = 0.5,
 		snaps = {},
 	},
 	JunkSkateLeg = {

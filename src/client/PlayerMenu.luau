@@ -13,6 +13,7 @@ local StatsLink = require(script.Parent:WaitForChild("StatsLink"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Track = require(script.Parent:WaitForChild("Track"))
 local Wheel = require(script.Parent:WaitForChild("Wheel"))
+local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local PlayerMenu = {}
 
@@ -96,6 +97,7 @@ local function addOwn()
 			local sent, worked, problem = pcall(function(): (boolean, string?)
 				return (remote :: RemoteFunction):InvokeServer("invite", target.UserId)
 			end)
+			UiSounds.result(sent and worked)
 			return if sent and worked
 				then "Invited to your squad"
 				elseif sent and type(problem) == "string" then problem

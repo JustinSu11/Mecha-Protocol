@@ -618,7 +618,7 @@ local function bentWith(job: string)
 	local shape, isQuad = LegSkin.SHAPES[job], job == "QuadLeg"
 	local size = Parts.list[`Junk{job}`].size
 	local walker, body, walkerLegs = mechWith(3, if isQuad then { 1, 2, 3, 4 } else { 14, -14 })
-	local tall = if isQuad then 33 else HEIGHT
+	local tall = if isQuad then 21.5 else HEIGHT
 	walker.GetAttribute = function(_, name: string)
 		return if name == "Height" then tall else nil
 	end
@@ -627,7 +627,7 @@ local function bentWith(job: string)
 		block.Size = Vector3.new(size[1], size[2], size[3])
 		if isQuad then
 			local right, front = index % 2 == 1, index <= 2
-			block.offset = CFrame.new(if right then 23 else -23, size[2] / 2 - tall, if front then -20 else 20)
+			block.offset = CFrame.new(if right then 30 else -30, size[2] / 2 - tall, if front then -20 else 20)
 				* CFrame.Angles(0, if right then 0 else math.pi, 0)
 		end
 	end

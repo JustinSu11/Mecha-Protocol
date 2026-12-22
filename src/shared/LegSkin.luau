@@ -68,12 +68,13 @@ LegSkin.SHAPES = {
 		width = 12,
 		fan = 0,
 	},
-	-- A thick thigh that goes out almost level from the side of the mech, then a shin like a column on a broad foot.
+	-- A short thigh goes up from the side of the mech to a high knee. From there a long blade slants down and out to a
+	-- foot with claws. Justin approved this shape, see docs/references/mech-look. `models/kit/quadleg.py` has the same.
 	QuadLeg = {
-		hip = point(-13, 11, 0),
-		knee = point(2, 15, 0),
-		ankle = point(7, -14, 0),
-		tip = point(7, -22, 0),
+		hip = point(-20, 0, 0),
+		knee = point(-2.1, 7.9, 0),
+		ankle = point(13, -11.7, 0),
+		tip = point(13.5, -21.5, 0),
 		pole = point(0, 1, 0),
 		step = 0.6,
 		width = 12,

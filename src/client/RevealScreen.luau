@@ -17,6 +17,7 @@ local Builder = require(script.Parent:WaitForChild("Builder"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local RevealScreen = {}
 
@@ -49,6 +50,7 @@ local another: (() -> ())? = nil
 local function close()
 	if screen then
 		screen.gui.Enabled = false
+		UiSounds.play("Close")
 		if GuiService.SelectedObject == screen.done then
 			GuiService.SelectedObject = nil
 		end
@@ -211,6 +213,8 @@ function RevealScreen.show(ids: { string }, from: string?, openAnother: (() -> (
 	shown.banner.BackgroundColor3 = color
 	-- Its size is only known while it shows.
 	shown.gui.Enabled = true
+	-- It only shows what the server already handed out.
+	UiSounds.play("Success")
 	local layout = shown.place(if from then #kinds else 0)
 	for at, pad in shown.pads do
 		local id = kinds[at]
