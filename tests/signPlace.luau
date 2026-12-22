@@ -42,6 +42,7 @@ for headTop = 60, 480 do
 	for at = 0, 706, 6 do
 		x, bottom = SignPlace.over(at, headTop - 80, headTop, boxes, 706, PC)
 		assert(bottom <= headTop, "The sign covers the face")
+		assert(x - PC.X / 2 >= 0 and x + PC.X / 2 <= 706, `The side of the screen cuts the sign of a pilot at {at}`)
 		assert(headTop < 80 or bottom - PC.Y >= 0, `The sign is cut off at {at}, {headTop}`)
 		for index, box in boxes do
 			local isClear = x - PC.X / 2 >= box.x + box.width

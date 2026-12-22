@@ -1435,7 +1435,9 @@ local function checkStruts(what: string, block, isWheel: boolean)
 		local upper, lower = two.Position - down * piston.Size.X / 2, two.Position + down * piston.Size.X / 2
 		local mount, hub = block.CFrame:PointToObjectSpace(top), model:PointToObjectSpace(lower)
 		assert(near(mount.Y, half.Y, 0.01), `{what} has a strut that starts {mount.Y} high, not at the body`)
-		assert(math.abs(mount.Z) < BODY_LONG / 2, `{what} has a strut that starts {mount.Z} studs along, past the body`)
+		-- All of the round piece that holds it, or it sticks out of the front of the body (Studio, 2026-12-22).
+		local far = math.abs(mount.Z) + block.children[`Yoke{index}`].Size.Y / 2
+		assert(far < BODY_LONG / 2, `{what} has a strut whose top reaches {far} studs along, past the body`)
 		assert(near(hub.Y, 0, 0.01), `{what} has a strut that ends {hub.Y} from the axle`)
 		local stage = block.children[`Stage{index}`]
 		local middle = (block.CFrame * stage.children.Hold.C0).Position
