@@ -105,6 +105,7 @@ Designed by Claude on 2026-12-21, in the look Justin approved the same day for e
 | Builder, the four kinds of block | [builder-blocks](robocraft/builder-blocks.jpg) | yes |
 | The four kinds on a body, bare and painted | [block-kinds](robocraft/block-kinds.jpg) | the colors, and the patterns once their pictures are uploaded |
 | Watching a fight | [watching](robocraft/watching.jpg) | yes |
+| Phone only: the menu closed and open, and FIRE | [phone-controls](robocraft/phone-controls.jpg) | yes, but the Leaderboard button has no icon |
 
 The four kinds of block were drawn by Claude on 2026-12-22. Justin approved them the same day, after the lines on light and compact got softer. An upright phone shows the kinds in two rows of two. Picking a kind in the row under the search changes the blocks below it. Robocraft's own medium block is [plain](https://robocraftgame.com/devblog/devjam-cubes-and-rods/) and its compact one has a [circuit pattern](https://en.namu.wiki/w/ROBOCRAFT/%EB%B6%80%ED%92%88). The bolted plate for heavy and the crossed ribs for light are Claude's design. The patterns show through any paint.
 

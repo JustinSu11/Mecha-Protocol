@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local WeaponPick = require(Shared:WaitForChild("WeaponPick"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
+local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local WeaponBar = {}
@@ -159,14 +160,23 @@ function WeaponBar.start()
 		local firing = WeaponPick.firing(kinds, wanted or mech:GetAttribute("Weapon"))
 		local small = gui.AbsoluteSize.Y < PHONE_HEIGHT
 		local usual = if small then PHONE_WIDTH else PC_WIDTH
-		local room = gui.AbsoluteSize.X - EDGE - (if small then PHONE_RIGHT else EDGE)
+		local right = if small then PHONE_RIGHT else EDGE
+		if small then
+			-- The row stops before the pilot's buttons that reach as high as it does.
+			for _, box in TouchButtons.boxes(gui.AbsolutePosition) do
+				if box.top < PHONE_TOP + PICKED_RING + PHONE_CIRCLE + PHONE_NAME + GAP then
+					right = math.max(right, gui.AbsoluteSize.X - box.left + GAP)
+				end
+			end
+		end
+		local room = gui.AbsoluteSize.X - EDGE - right
 		local wide = WeaponPick.width(#kinds, usual, room)
 		local circle = math.min(if small then PHONE_CIRCLE else PC_CIRCLE, wide - GAP)
 		local tall = PICKED_RING + circle + (if small then PHONE_NAME else PC_NAME)
 		row.Size = UDim2.fromOffset(#kinds * wide, tall)
 		if small then
 			row.AnchorPoint = Vector2.new(1, 0)
-			row.Position = UDim2.new(1, -PHONE_RIGHT, 0, PHONE_TOP)
+			row.Position = UDim2.new(1, -right, 0, PHONE_TOP)
 		else
 			row.AnchorPoint = Vector2.new(0.5, 1)
 			row.Position = UDim2.new(0.5, 0, 1, -PC_BOTTOM)

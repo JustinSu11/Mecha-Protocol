@@ -76,7 +76,7 @@ function HangarHead.tag(gui: ScreenGui): Tag
 			end
 			frame.Size = UDim2.fromOffset(math.ceil(wide) + 2 * fit.room, fit.height)
 			local whole = frame.Size.X.Offset + 2 * fit.slant
-			frame.Position = UDim2.fromOffset(EdgeColumn.clock(gui.AbsoluteSize.X, whole), 0)
+			frame.Position = UDim2.fromOffset(EdgeColumn.clock(gui.AbsoluteSize.X, gui.AbsoluteSize.Y, whole), 0)
 			left.Size, right.Size = UDim2.new(0, fit.slant, 1, 0), UDim2.new(0, fit.slant, 1, 0)
 			-- The plate is wide at the top and narrow at the bottom.
 			local angle = math.deg(math.atan2(fit.slant, fit.height))
