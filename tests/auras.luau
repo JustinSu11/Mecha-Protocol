@@ -16,7 +16,7 @@ end
 
 local weakest, strongest = math.huge, 0
 for _, grade in GRADES do
-	for _, kind in { "QuadLeg", "Railgun" } do
+	for _, kind in { "QuadLeg", "SpiderLeg", "ArchSpiderLeg", "Railgun" } do
 		local id = `{grade}{kind}`
 		assert(Auras.list[id], `{id} has no aura`)
 	end

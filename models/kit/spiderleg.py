@@ -70,7 +70,7 @@ def hooked_foot(p, grade):
     for s in (1, -1):
         shell(p, "Accent", [HOOKED_ANKLE + Vector((-0.4, s * 2.3, 2.2)), HOOKED_ANKLE + Vector((0.4, s * 2.6, -0.6)), HOOKED_ANKLE + Vector((1.2, s * 1.7, -3.6))], [(0.9, 0.35), (1.6, 0.55), (0.5, 0.25)], (0, s, 0), side=(1, 0, 0))
     p.horn("Hardware", [HOOKED_ANKLE + Vector((0.2, 0, -0.6)), HOOKED_ANKLE.lerp(HOOKED_TIP, 0.55), HOOKED_TIP + Vector((-0.1, 0, 0.12))], [1.9, 1.5, 0.35], 6, 0.85)
-    shell(p, "Primary", [HOOKED_ANKLE + Vector((1.7, 0, 0.6)), HOOKED_ANKLE + Vector((2.3, 0, -2.0)), HOOKED_ANKLE + Vector((2.4, 0, -5.4))], [(1.1, 0.5), (1.6, 0.9), (0.35, 0.3)], OUT)
+    shell(p, "Primary", [HOOKED_ANKLE + Vector((1.5, 0, 0.6)), HOOKED_ANKLE + Vector((2.0, 0, -2.0)), HOOKED_ANKLE + Vector((2.1, 0, -5.4))], [(1.1, 0.5), (1.6, 0.9), (0.35, 0.3)], OUT)
     chips(p, round(WEAR[grade - 1] * 0.1), 9)
 
 

@@ -1,8 +1,9 @@
+"""Coat Hanger: patched from grey-blue and rusted plates, worn at every edge."""
+
 from kit import spiderleg
 
 GRADE = "Junk"
-COLORS = ("#6f4836", "#6a7565", "#c48b49", "#17191d", "#8d8f92")
-GLOW = "#ff7a1a"
+COLORS = ("#5d6b73", "#8a4f34", "#b8912f", "#17191d", "#8d8f92")
 
 
 def build():

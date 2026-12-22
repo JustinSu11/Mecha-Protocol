@@ -1,8 +1,10 @@
+"""Needle's Eye: ivory and gold plates that float around a yellow core."""
+
 from kit import spiderleg
 
 GRADE = "God"
-COLORS = ("#6f4836", "#6a7565", "#c48b49", "#17191d", "#8d8f92")
-GLOW = "#ff7a1a"
+COLORS = ("#efe8d4", "#a99d84", "#c9a13c", "#17191d", "#8d8f92")
+GLOW = "#ffe020"
 
 
 def build():

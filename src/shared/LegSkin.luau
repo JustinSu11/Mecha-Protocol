@@ -91,6 +91,8 @@ LegSkin.SHAPES = {
 -- Where the cuts go, as shares of the leg's height above its sole. A model can set its own with the number
 -- attributes `Knee` and `Ankle`.
 local KNEE, ANKLE = 0.5, 0.14
+-- A cap this close to the middle of a joint, in studs, goes with the piece below it.
+local ON_JOINT = 0.05
 -- The size of the hidden part that carries a shin or a foot, in studs.
 local CARRIER = 0.05
 
@@ -105,11 +107,11 @@ end
 -- Which part of a bent leg a piece with its middle at this point belongs to.
 function LegSkin.pieceAt(shape: Shape, x: number, y: number, z: number): "Thigh" | "Shin" | "Foot"
 	local at = point(x, y, z)
-	if shape.ankle and y < shape.ankle.y then
+	if shape.ankle and y < shape.ankle.y + ON_JOINT then
 		return "Foot"
 	end
 	local low = shape.ankle or shape.tip
-	return if away(at, shape.knee, low) < away(at, shape.hip, shape.knee) then "Shin" else "Thigh"
+	return if away(at, shape.knee, low) < away(at, shape.hip, shape.knee) + ON_JOINT then "Shin" else "Thigh"
 end
 
 local function share(skin: Model, name: string, usual: number): number

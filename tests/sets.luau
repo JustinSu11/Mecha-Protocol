@@ -1,12 +1,12 @@
 --!strict
 -- The named sets of docs/references/effects/sets.md: every part of grades 7 to 12 is in exactly one of 30 sets, five in each
--- grade and seven parts in each, and a set has a way to move and a weapon.
+-- grade. A set has seven parts, or eight with an arched spider leg, and among them are a way to move and a weapon.
 local fs = require("@lune/fs")
 
 local Parts = require("../src/shared/Parts")
 local Sets = require("../src/shared/Sets")
 
-local MOVES = { "Leg", "ReverseLeg", "QuadLeg", "SpiderLeg", "SkateLeg", "Wheel", "Track", "HoverPad" }
+local MOVES = { "Leg", "ReverseLeg", "QuadLeg", "SpiderLeg", "ArchSpiderLeg", "SkateLeg", "Wheel", "Track", "HoverPad" }
 -- stylua: ignore
 local WEAPONS = {
 	"Cannon", "MachineGun", "Railgun", "Scattergun", "Launcher", "Mortar", "Flak", "Missile", "Seeker", "Drone", "RepairBeam",
@@ -26,7 +26,8 @@ for _, set in Sets.list do
 	assert(not names[set.name], `Two sets are called {set.name}`)
 	names[set.name] = true
 	perGrade[set.grade] = (perGrade[set.grade] or 0) + 1
-	assert(#set.kinds == 7, `{set.name} doesn't have seven parts`)
+	local seven = if table.find(set.kinds, "ArchSpiderLeg") then 8 else 7
+	assert(#set.kinds == seven, `{set.name} has {#set.kinds} parts, not {seven}`)
 	local moves, weapons = 0, 0
 	for _, kind in set.kinds do
 		moves += if table.find(MOVES, kind) then 1 else 0
@@ -55,5 +56,5 @@ for id, part in Parts.list do
 		)
 	end
 end
-assert(count == 210)
-print("ok: 210 parts in 30 named sets, each with a way to move and a weapon")
+assert(count == 216)
+print("ok: 216 parts in 30 named sets, each with a way to move and a weapon")
