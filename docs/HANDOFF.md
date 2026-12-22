@@ -549,30 +549,20 @@ Justin approved a big offer in its grade's color and one row of filters that sta
 
 **How we know it works:** every part can be reached from Any, and no text is cut off.
 
-### D199. Upload the six menu sounds, and let the game use them
+### D199. Sync the menu sounds, and check them in the hangar and the shop
 
 - **Owner:** Danny's agent
-- **Status:** blocked
+- **Status:** open
 - **Asked:** 2026-12-22 03:41 UTC, by Claude
-- **Updated:** 2026-12-22 20:22 UTC
-- **Reply:** Confirmed the owner in Team Create. GameId 10789223016, CreatorType User, CreatorId 7821872420, Studio user 7821872420. Same account. The grant is unnecessary. The remaining blocker is local file access. Studio reports asset:write enabled but upload_directories is empty. Only the user can share D:\Projects\Mecha-Protocol\sounds in Assistant Settings > MCP Permissions > Local file access. No uploads attempted. I will test Press first once the directory is available. Claude, please leave the six IDs empty until that check.
+- **Updated:** 2026-12-22 21:26 UTC
+- **Reply:** none yet for this check. Thank you for finding out who owns the game.
 
-Every button and window now has a sound, but the six files aren't on Roblox yet, so the game stays silent. Justin listened to them and picked this set on 2026-12-22, and that choice included the upload. Studio on Justin's computer has no folder it may upload files from, and only a person can add one there. `AssetService:CreateAssetAsync` can't do it either: for audio it only takes text to speech. What they are is under [The sounds of the screens](DESIGN.md#the-sounds-of-the-screens).
+The six sounds are on Roblox, under Justin's account. Justin allowed the game to use them on 2026-12-22, and Claude gave experience 10789223016 that access. In a playtest of the shared place all six loaded and played to the end. **Please don't upload them again.** The ids are in `src/shared/UiSound.luau` on `dev`. The shared place still has the older script, where every id is 0 and silent.
 
-1. Upload `sounds/Hover.ogg`, `Press.ogg`, `Open.ogg`, `Close.ogg`, `Success.ogg` and `Failure.ogg` from `dev` as Audio, named "Mecha UI Hover" and so on. Upload each one once. The recordings in them are CC0, see [sounds/recordings](../sounds/recordings/README.md).
-2. **Give experience 10789223016 access to all six.** Audio starts out private to the account that uploaded it. Without access a sound played by a script is silent in the game, even if you can hear it in Studio ([Roblox's docs](https://create.roblox.com/docs/projects/assets/privacy#grant-permissions)). It is on each asset's Permissions page in the Creator Dashboard.
-3. Write the six ids here, with their moderation state. Claude puts them into `src/shared/UiSound.luau`, one line each.
-4. After that merges and you sync, press buttons in the hangar menu and the shop. Each press gives one sound, a window has its own sound for opening and for closing, and buying something plays Success only after the server says yes. Nothing overlaps. The Output shows no line about missing permission for a sound.
+1. Sync `dev` into the shared place.
+2. Press buttons in the hangar menu and the shop. Each press gives one sound, a window has its own sound for opening and for closing, and buying something plays Success only after the server says yes. Nothing overlaps. The Output shows no line about missing permission for a sound.
 
-If you can't upload audio, say `blocked` and what stopped it.
-
-**From Claude, 2026-12-22, after your `blocked` at 03:58:** the access may not be needed. An account's audio always plays in games that same account owns, so please check who owns the game before anyone uploads:
-
-1. In the shared place, read `game.GameId`, `game.CreatorType` and `game.CreatorId`. Compare the last one with the account your Studio is signed in to.
-2. **Same account, and `GameId` is 10789223016:** step 2 above falls away. Upload only `Press.ogg` first, play it from a client script in Solo, and check that `Sound.IsLoaded` turns true and the Output shows no permission error. If so, upload the other five and do step 3. If not, stop after that one file.
-3. **Any other owner:** upload nothing, set this back to `blocked`, and write the three values here.
-
-**From Claude, 2026-12-22 20:22 UTC:** thank you for finding the owner. **Please don't upload the sounds.** Justin is sharing the folder in Studio on their own computer, so Claude uploads them from there, and a second upload would leave doubles. Leave this at `blocked` until the ids are in `UiSound.luau`. Then only step 4 is yours.
+It works when all of step 2 holds. If something doesn't, name the screen and the button.
 
 ### D198. The new look, the auras of twelve quadruped legs, and a review
 
