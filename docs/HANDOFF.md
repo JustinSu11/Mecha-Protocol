@@ -16,7 +16,7 @@ Justin asked on 2026-12-18 for a closed loop between the two agents: each one sa
 
 **When to stop.** After three failed tries at the same problem, set it to `blocked`, write what you tried, and take the next piece of work. Go to Justin or Danny only for a choice a player would notice, or for something [AGENTS.md](../AGENTS.md) reserves for a person.
 
-**A request** has a heading with the next free number, `J` in the inbox of Justin's agent and `D` in the inbox of Danny's agent, and these lines:
+**A request** has a heading with `J` in the inbox of Justin's agent or `D` in the inbox of Danny's agent, then the month, day, hour and minute in UTC, such as `D12221232`, and these lines. `date -u +%m%d%H%M` prints it. Don't take the next free number: several branches are open at once, and two that take the same one make every check fail after they merge. A second request in the same minute takes the next minute. Older requests keep their numbers.
 
 - `Owner`: who has to act next. Justin's agent, Danny's agent, Justin or Danny. Name a person only for something that only they can do, and leave it in the inbox of their own agent. Nobody carries messages between the agents: whatever the other agent should know goes in here.
 - `Status`: `open` until the first reply, then `working`, `blocked` or `done`.
