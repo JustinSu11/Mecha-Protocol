@@ -35,6 +35,8 @@
 
 **Seen in Studio on 2026-12-22,** in a local copy: the colors, bones, breath and all four sides look like the approved preview, it fades with the part in front of the aim, and 32 small mechs with one wolf each hold 60 FPS, the same as without. All 12 meshes are uploaded (`models/assets.json`).
 
-**Fixed after that:** cold air and snow stayed hidden behind the ice, so they now start around it. The light of the ring burned a white spot into the mech, so it is weaker and further out. The effect colors are a little stronger, so that paint shows on them.
+**Fixed after that:** cold air and snow stayed hidden behind the ice, so they now start around it. The light of the ring burned a white spot into the mech, so it only shines away from the mech now. The effect colors are a little stronger, so that paint shows on them. A second look in Studio showed the cold air, the snow and the paint working. The light still burned its spot under a mech then, and the change that points it away from the mech has not been seen in Studio.
+
+**In the shared place** since version 232 on 2026-12-22. Version 231 is the backup.
 
 **Not checked:** painting by hand in the builder, the right side and the back of a mech, cloaking, big mechs, phones, and the wireframe view.
