@@ -50,6 +50,7 @@ In the game: **Spider legs**. Request D47 in the [handoff](../../HANDOFF.md) has
 - Each leg goes out and **up** to a high knee, then drops steeply to a small tip. The body hangs between the knees.
 - The legs sit all along the sides and point in different directions.
 - Ours need far more armor than this robot.
+- **Since 2026-12-22 the base is [Mech Revolution](../mech-look/README.md#spider-legs),** with one knee. What follows about Arc Raiders is the older reference.
 - **Arc Raiders, which Justin named on 2026-12-19 for the shape, the number of joints and the direction.** Claude looked at the [Leaper from the front](https://arcraiders.wiki/w/images/4/4a/Leaper_armour.png), [the same without armor](https://arcraiders.wiki/w/images/f/fd/Leaper_legs.png), and the [Queen from behind](https://arcraiders.wiki/w/images/f/f5/Queen_from_behind.jpg):
   - **Four joints:** a hip at the body, a high knee, a second knee about halfway down, and an ankle right above the foot.
   - **Three armored pieces,** about equally long. The first goes up and out from the hip to the highest point of the leg. The second slopes down and out. The third falls almost straight down. Both knees bend the same way, so the leg is one outward arch.
