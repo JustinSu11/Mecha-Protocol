@@ -1762,7 +1762,8 @@ Justin approved on 2026-12-21 boosts that one player buys for everyone in the se
 
 Justin agreed on 2026-12-20 to a pass with a free track for everyone and a paid premium track, seasons of 8 weeks, and paid level skips. They want "season specific stuff like league or fortnite or marvel rivals". Every season has its own theme, and the premium track holds things made only for that season. What else a season changes is under [Season themes](#season-themes). The numbers and details below are Claude's choices.
 
-- **Levels:** 50 levels of 600 XP each, from the same match XP as account levels. That is about 150 decent fights, or 3 a day. At the end of a season everyone starts again at zero, and what they got stays theirs.
+- **Levels:** 50 levels of 600 XP each, from the same match XP as account levels. That is about 150 decent fights, or 3 a day. At the end of a season everyone starts again, and what they got stays theirs.
+- **The first 2 levels are a present.** Everyone starts a season on level 2 and gets those rewards after their first fight of it. It is part of the [shop plan](#shop-plan) Justin approved on 2026-12-22.
 - **Rewards arrive by themselves** when a level is reached. Buying the pass late gives everything of the levels already reached.
 - **Free track:** parts every fifth level, and 400 Scrap on every other level. Levels 8, 24 and 48 also give a [title](#titles).
 

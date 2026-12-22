@@ -156,12 +156,13 @@ assert(Purchases.isAllowed(racer, pass, NOON))
 Purchases.add(racer, "pass", pass, DAY)
 assert(not Purchases.isAllowed(racer, pass, NOON), "The same season's pass is sold twice")
 Purchases.add(racer, "skips", ten, DAY)
-assert(Season.level(racer.season) == 10 and racer.extras.PaletteFreshWeld == 1 and racer.owned.MilitaryLeg == 2)
+-- 10 bought levels on top of the 2 that everyone starts with.
+assert(Season.level(racer.season) == 12 and racer.extras.PaletteFreshWeld == 1 and racer.owned.MilitaryLeg == 2)
 for number = 1, 3 do
 	Purchases.add(racer, `skips {number}`, ten, DAY)
 end
 Purchases.add(racer, "one", skip, DAY)
-assert(Season.level(racer.season) == 41 and not Purchases.isAllowed(racer, ten, NOON), "Too many levels are sold")
+assert(Season.level(racer.season) == 43 and not Purchases.isAllowed(racer, ten, NOON), "Too many levels are sold")
 assert(Purchases.isAllowed(racer, skip, NOON))
 assert(Purchases.isAllowed(racer, { kind = "SeasonPass", id = "", count = 1, gift = true }, NOON))
 
