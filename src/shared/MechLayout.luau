@@ -782,7 +782,7 @@ local function frameOver(id: string, cells: { Cell }, face: number): (Cell?, num
 	return nil, nil
 end
 
--- Takes the plates out of a build on the 10-stud grid. A frame of the same grade goes where each one was. Where it
+-- Takes the plates out of a build on the 10-stud grid. A frame goes where each one was. Where it
 -- doesn't fit, because another part is in the way or the mech would get too big or lose its footing, four cubes
 -- fill the plate's own cells. If those don't fit either, the plate only goes. Nothing ever hung on one.
 local function gridWithoutPlates(build: BuildRules.Build): BuildRules.Build
@@ -900,6 +900,20 @@ local function cubesForOld(build: BuildRules.Build): BuildRules.Build
 	return changed
 end
 
+-- The build with the plain big cube in place of each of its old looks, see OldPlates.
+local function withoutLooks(build: BuildRules.Build): BuildRules.Build
+	local changed = table.clone(build)
+	for index, placed in build do
+		local id = OldPlates.bigBlock(placed.id)
+		if id then
+			local part = table.clone(placed)
+			part.id = id
+			changed[index] = part
+		end
+	end
+	return changed
+end
+
 -- Reads a build like BuildRules.read, and moves an older one onto the grid. If not all of its parts fit there, the ones
 -- that don't are left out. CPUs, beams, hinges, arms, tails and plates turn into blocks on the way, see OldParts and OldPlates.
 function MechLayout.read(raw: unknown): BuildRules.Build?
@@ -907,7 +921,7 @@ function MechLayout.read(raw: unknown): BuildRules.Build?
 	if not stored then
 		return nil
 	end
-	local build = OldParts.swapCpu(stored)
+	local build = withoutLooks(OldParts.swapCpu(stored))
 	local hasPlates = false
 	for _, placed in build do
 		hasPlates = hasPlates or OldPlates.frame(placed.id) ~= nil

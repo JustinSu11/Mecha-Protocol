@@ -157,15 +157,14 @@ assert(
 	"An older build lost parts moving onto the grid"
 )
 assert(problems(moved) == "" and #MechLayout.problems(moved) == 0, "An older build broke moving onto the grid")
-local before, after = MechLayout.place(OldParts.swapCpu(older)), MechLayout.place(moved)
+-- The frame was in one of the looks that left the game.
+local plain = table.clone(OldParts.swapCpu(older))
+plain[2] = table.clone(plain[2])
+plain[2].id = "JunkFrame"
+local before, after = MechLayout.place(plain), MechLayout.place(moved)
 for index, placed in moved do
-	local was = 0
-	for old, part in OldParts.swapCpu(older) do
-		if part.id == placed.id then
-			was = old
-		end
-	end
-	local a, b = before[was].position, after[index].position
+	assert(plain[index].id == placed.id, `{placed.id} is in another place of the list`)
+	local a, b = before[index].position, after[index].position
 	-- Snapping onto the grid moves a part by at most 10 studs each way: half of a frame, the cube that older builds
 	-- were made of.
 	local most = math.max(math.abs(a.x - b.x), math.abs(a.y - b.y), math.abs(a.z - b.z))

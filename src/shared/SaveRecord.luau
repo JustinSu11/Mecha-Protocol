@@ -266,8 +266,8 @@ local function readSave(raw: unknown): Save?
 	end
 	-- `owned` is a fresh copy, so this never changes what is stored.
 	for id in table.clone(owned) do
-		-- Body blocks are free now, so nobody owns copies of them. Plates and the parts in OldParts left the game.
-		if BuildRules.FREE[id] or OldPlates.frame(id) or OldParts.has(id) then
+		-- Body blocks are free now, so nobody owns copies of them. Plates, the looks of the big cube and the parts in OldParts left the game.
+		if BuildRules.FREE[id] or OldPlates.frame(id) or OldPlates.bigBlock(id) or OldParts.has(id) then
 			owned[id] = nil
 		end
 	end

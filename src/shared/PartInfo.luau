@@ -51,9 +51,7 @@ function PartInfo.lines(id: string): { string }
 			table.insert(others, Parts.list[design].name)
 		end
 	end
-	if block and #others > 0 then
-		table.insert(lines, `One of {#others + 1} looks with the same stats`)
-	elseif #others > 0 then
+	if #others > 0 then
 		table.insert(lines, `Same stats as {table.concat(others, " and ")}, only the look differs`)
 	end
 	if style.gains then

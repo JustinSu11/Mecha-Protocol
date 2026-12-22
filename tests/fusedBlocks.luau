@@ -94,13 +94,13 @@ assert(slope.CanQuery and slope.CanCollide and not slope.Anchored, "It can be hi
 assert(not slope:FindFirstChildWhichIsA("WeldConstraint", true), "No weld to the model's root is left")
 
 -- With more meshes, the fullest is the block and the others hang on it at the right spot.
-modelOf("JunkFrame", {
-	Primary = { size = Vector3.new(18, 18, 18), at = zero },
-	Accent = { size = Vector3.new(19.8, 19.8, 19.8), at = zero },
-	Glow = { size = Vector3.new(2, 2, 2), at = Vector3.new(9.9, 0, 0) },
+modelOf("JunkHollowCorner", {
+	Primary = { size = Vector3.new(9, 9, 9), at = zero },
+	Accent = { size = Vector3.new(9.9, 9.9, 9.9), at = zero },
+	Glow = { size = Vector3.new(2, 2, 2), at = Vector3.new(4.95, 0, 0) },
 }, BOX)
 local coat = { 1, 2, 3, 4 }
-local body = PartBlock.create("JunkFrame", 2, frame, coat)
+local body = PartBlock.create("JunkHollowCorner", 2, frame, coat)
 assert(partsIn(body) == 3, `A body block is {partsIn(body)} parts, one for each mesh`)
 local Paint = load("src/shared/Paint")
 for channel, name in Paint.CHANNELS do
@@ -111,7 +111,7 @@ for channel, name in Paint.CHANNELS do
 end
 local glow = body.Skin.Glow:FindFirstChildWhichIsA("BasePart")
 local at = frame:PointToObjectSpace(glow.CFrame.Position)
-assert((at - Vector3.new(10, 0, 0)).Magnitude < 0.01, "The pieces grow along with the block")
+assert((at - Vector3.new(5, 0, 0)).Magnitude < 0.01, "The pieces grow along with the block")
 assert(glow.Hold.Part0 == body and not glow.CanQuery, "Only the block gets hit")
 
 -- A mesh that doesn't fill its block, sits off its middle or isn't hit as a box can't be the block.
@@ -132,12 +132,12 @@ local size = Parts.list.JunkCannon.size
 modelOf("JunkCannon", { Primary = { size = Vector3.new(size[1], size[2], size[3]), at = zero } }, BOX)
 assert(PartBlock.create("JunkCannon", 1, frame):FindFirstChild("SkinJoint"), "A gun keeps its joint")
 
--- A heavy, light or compact block has the model of its own look, with the pattern of its kind.
-modelOf("GodFrame", { Primary = { size = Vector3.new(20, 20, 20), at = zero } }, BOX)
-local heavy = PartBlock.create("HeavyGodFrame", 1, frame)
-assert(partsIn(heavy) == 1, "A heavy block borrows the wrong look")
+-- Cubes and big cubes have no model, so that they can be joined into fewer blocks. Each shows the pattern of its kind.
+modelOf("JunkFrame", { Primary = { size = Vector3.new(20, 20, 20), at = zero } }, BOX)
+local heavy = PartBlock.create("HeavyJunkFrame", 1, frame)
+assert(partsIn(heavy) == 1 and heavy.ClassName == "Part", "A big cube still has the model of a look")
 assert(heavy.MaterialVariant == "HeavyBlock", "A heavy block has no pattern")
-assert(PartBlock.create("GodFrame", 1, frame).MaterialVariant == "", "A medium look keeps the finish of its model")
+assert(PartBlock.create("JunkFrame", 1, frame).MaterialVariant == "MediumBlock", "A big medium cube has no lines")
 -- Justin approved a medium body with a line around each cell.
 assert(PartBlock.create("JunkCube", 1, frame).MaterialVariant == "MediumBlock", "A medium cube has no lines")
 -- A tile covers one cell from edge to edge. Roblox starts them in the middle of a mesh, so one of a single cell needs the

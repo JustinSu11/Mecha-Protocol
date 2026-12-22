@@ -76,7 +76,7 @@ for key, index in before do
 	local now = assert(after[key], `The cell {key} of a {old[index].id} is empty now`)
 	local paint = PAINT[index]
 	assert(not paint or (now.paint and now.paint[1] == paint), `{key} lost the paint of the {old[index].id}`)
-	assert(index ~= 1 or now.id == "GodFrame", "The CPU isn't the block in its look")
+	assert(index ~= 1 or now.id == "JunkFrame", "The CPU isn't a big cube")
 	if (index >= 2 and index <= 5) or index == 7 then
 		assert(now.id == "JunkCube", `{now.id} in place of a {old[index].id}`)
 		cubes += 1

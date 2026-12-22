@@ -63,7 +63,7 @@ local function names(): string
 	end
 	return table.concat(list, " ")
 end
-for _, id in { "Root", "JunkCube", "HeavyJunkSlope", "GodFrame", "JunkLeg", "JunkCannon" } do
+for _, id in { "Root", "JunkCube", "HeavyJunkSlope", "JunkFrame", "JunkLeg", "JunkCannon" } do
 	add(id)
 end
 assert(names() == "JunkLeg JunkCannon", `It lists {names()}`)
