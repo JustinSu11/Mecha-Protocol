@@ -1646,6 +1646,57 @@ starts = { rolled(wheels[1]), rolled(wheels[2]) }
 run(roller, rollerRoot, rollerTracks, 0.2, Vector3.zero, 1)
 assert(turnedFrom(wheels[1], starts[1]) < -0.05, "The left track should roll back while turning left on the spot")
 assert(turnedFrom(wheels[2], starts[2]) > 0.05, "The right track should roll forward while turning left on the spot")
+-- The belt goes with the wheels: ahead when the mech drives ahead, back when it backs up, and the other way on each side when it
+-- turns on the spot. Its links are 4 studs apart, so it looks the same again after 4 studs of ground.
+local belted, beltRoot, beltTracks = spinningRider("JunkTrack", "Roller")
+local links = {}
+for side, block in beltTracks do
+	local find = block.FindFirstChild
+	local straight, bend = spinner(4, 4), spinner(4, 4)
+	links[side] = { straight, bend }
+	for index, hold in links[side] do
+		local own = { BeltPitch = 4, BeltSlide = if index == 1 then 4 else 0, BeltTurn = if index == 1 then 0 else 0.4 }
+		hold.Part1.GetAttribute = function(_, name: string)
+			return own[name]
+		end
+	end
+	block.FindFirstChild = function(self, child: string): any
+		local index = tonumber(string.match(child, "^Belt(%d)$"))
+		if not index then
+			return find(self, child)
+		end
+		local hold = links[side][index]
+		return hold
+			and {
+				Value = hold,
+				IsA = function(_, class: string)
+					return class == "ObjectValue"
+				end,
+			}
+	end
+end
+-- How many studs the straight piece went ahead of where it was, from half a link back to half a link ahead.
+local function ran(side: number, from: number): number
+	return (-links[side][1].C0.Position.Z - from + 2) % 4 - 2
+end
+for _, case in { { speed = -20, turn = 0, want = { 1, 1 } }, { speed = 20, turn = 0, want = { -1, -1 } } } do
+	run(belted, beltRoot, beltTracks, 2, Vector3.new(0, 0, case.speed), case.turn)
+	local from = { -links[1][1].C0.Position.Z, -links[2][1].C0.Position.Z }
+	-- One stud of ground.
+	run(belted, beltRoot, beltTracks, 1 / 20, Vector3.new(0, 0, case.speed), case.turn)
+	for side = 1, 2 do
+		assert(near(ran(side, from[side]), case.want[side], 0.1), `Belt {side} went {ran(side, from[side])} studs`)
+		-- The bend turns by the same share of a link as the straight piece goes.
+		local look = links[side][2].C0.LookVector
+		local share = -links[side][1].C0.Position.Z / 4
+		assert(near(math.atan2(-look.Y, -look.Z), share * 0.4, 0.001), "A bend should keep up with the straight piece")
+	end
+end
+run(belted, beltRoot, beltTracks, 2, Vector3.zero, 0)
+local before = { -links[1][1].C0.Position.Z, -links[2][1].C0.Position.Z }
+run(belted, beltRoot, beltTracks, 0.05, Vector3.zero, 1)
+assert(ran(1, before[1]) < -0.05, "The left belt should go back while turning left on the spot")
+assert(ran(2, before[2]) > 0.05, "The right belt should go ahead while turning left on the spot")
 local fanned, fanRoot, fanPads, fans = spinningRider("JunkHoverPad", "Fan")
 run(fanned, fanRoot, fanPads, 0.1, Vector3.zero, 0)
 local fanFrom = fans[1].C0.LookVector

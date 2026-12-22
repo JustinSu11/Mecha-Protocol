@@ -648,8 +648,35 @@ local function touchDown(
 	pace.least = math.min(pace.least, drop)
 end
 
--- Rolls the marked wheels of a track as far as the ground under it went along it, and spins the marked fans of a
--- hover pad by `whirl` radians. The joints are made by `PartBlock`, and a model without marked pieces has none.
+-- Moves the links of a track's belt as far as it went. Every piece of the belt is a row of equal links, so it goes ahead by
+-- less than one link and then starts over, which looks the same as a belt that goes all the way around.
+local function runBelt(block: BasePart, gone: number)
+	local index = 1
+	local link = block:FindFirstChild("Belt1")
+	while link and link:IsA("ObjectValue") do
+		local hold = link.Value
+		local piece = hold and hold:IsA("Weld") and hold.Part1
+		if hold and hold:IsA("Weld") and piece then
+			local rest = hold:GetAttribute("Rest")
+			local pitch, slide = piece:GetAttribute("BeltPitch"), piece:GetAttribute("BeltSlide")
+			local turn = piece:GetAttribute("BeltTurn")
+			if
+				typeof(rest) == "CFrame"
+				and typeof(pitch) == "number"
+				and typeof(slide) == "number"
+				and typeof(turn) == "number"
+			then
+				local part = gone / pitch % 1
+				hold.C0 = rest * CFrame.new(0, 0, -slide * part) * CFrame.Angles(-turn * part, 0, 0)
+			end
+		end
+		index += 1
+		link = block:FindFirstChild(`Belt{index}`)
+	end
+end
+
+-- Rolls the marked wheels of a track as far as the ground under it went along it, and its belt with them, and spins the
+-- marked fans of a hover pad by `whirl` radians. The joints are made by `PartBlock`, and a model without marked pieces has none.
 local function spin(pace: Pace, root: BasePart, block: BasePart, job: string, seconds: number)
 	local isTrack = job == "Track"
 	local name = if isTrack then "Roller" else "Fan"
@@ -665,6 +692,7 @@ local function spin(pace: Pace, root: BasePart, block: BasePart, job: string, se
 		local axle = root.CFrame:VectorToObjectSpace(block.CFrame.RightVector)
 		gone = (pace.treads[block] or 0) + flow:Dot(Vector3.new(axle.Z, 0, -axle.X)) * seconds
 		pace.treads[block] = gone
+		runBelt(block, gone)
 	end
 	local index = 1
 	while link and link:IsA("ObjectValue") do
