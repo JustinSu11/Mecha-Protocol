@@ -329,6 +329,15 @@ local function shifted(c: Cell, by: Vec): Cell
 	return { x = c.x + by.x, y = c.y + by.y, z = c.z + by.z }
 end
 
+-- The six cells that share a side with this one.
+function MechLayout.beside(c: Cell): { Cell }
+	local cells: { Cell } = {}
+	for place, by in NEIGHBORS do
+		cells[place] = shifted(c, by)
+	end
+	return cells
+end
+
 -- Which parts hold each other. A part is held by what is under the side it sits on, if that part holds things.
 -- Two parts that both hold things are joined wherever they touch, like Robocraft's cubes. An older build is joined
 -- the way it hangs from its snaps.

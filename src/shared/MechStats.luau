@@ -79,9 +79,10 @@ local STEADIED = 0.7
 -- Slower spins than this are steered away.
 local LEAST_SPIN = 0.3
 
--- In a fight, `attached` says which parts are still on. Without it, every part counts.
-function MechStats.of(build: BuildRules.Build, attached: { boolean }?): Stats
-	local spots = MechLayout.place(build)
+-- In a fight, `attached` says which parts are still on. Without it, every part counts. `known` is what MechLayout.place
+-- gave for this build, for a caller that has it already.
+function MechStats.of(build: BuildRules.Build, attached: { boolean }?, known: { MechLayout.Spot }?): Stats
+	local spots = known or MechLayout.place(build)
 	local keptParts: BuildRules.Build, keptSpots: { MechLayout.Spot } = {}, {}
 	local feet: BuildRules.Build, feetSpots: { MechLayout.Spot } = {}, {}
 	local weight, carry, spread = 0, 0, 1
