@@ -4,7 +4,7 @@ import math
 
 from mathutils import Vector
 
-from kit.armor import at, crust, disc, tube
+from kit.armor import at, disc, tube
 from kit.blend import scars_on
 from kit.block import FRONT, on
 from kit.dish import base

@@ -4,7 +4,7 @@ import math
 
 from mathutils import Vector
 
-from kit.armor import at, bow, crust, sphere, stack, tube
+from kit.armor import at, crust, sphere, tube
 from kit.block import FRONT, on, shock
 from kit.kit import Part, box
 from kit.ram import carrier

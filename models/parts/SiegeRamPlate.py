@@ -4,8 +4,7 @@ import math
 
 from mathutils import Vector
 
-from kit.armor import at, disc, tube
-from kit.blend import scars
+from kit.armor import at, tube
 from kit.block import FRONT, on
 from kit.kit import Part, box
 from kit.ram import carrier

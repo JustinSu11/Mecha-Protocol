@@ -1,6 +1,6 @@
 """Bull Bar: the Salvage ram plate. The nose of a tanker truck that drove across a continent, behind thick tubes on four shock absorbers."""
 
-from kit.armor import at, lamp, rod, tube
+from kit.armor import at, rod, tube
 from kit.blend import scars
 from kit.block import FRONT, on, shock
 from kit.kit import Part, box

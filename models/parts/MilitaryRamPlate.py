@@ -1,6 +1,6 @@
 """Mine Plow: the Military ram plate. The blade of an engineer tank in desert paint: two shares, ten tines and a clear lane in the middle."""
 
-from kit.armor import at, lamp, rod, tube
+from kit.armor import at, lamp, tube
 from kit.blend import scars
 from kit.block import FRONT, on, shock
 from kit.kit import Part, box

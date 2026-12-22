@@ -2,9 +2,9 @@
 
 import math
 
-from kit.armor import at, rod, strip, tube
+from kit.armor import at, tube
 from kit.blend import scars
-from kit.block import BACK, FRONT, LEFT, RIGHT, TOP, on
+from kit.block import BACK, FRONT, LEFT, RIGHT, on
 from kit.dish import aim, base, spot
 from kit.kit import Part, box
 

@@ -1,8 +1,6 @@
 """Road Grader: the Street ram plate. A road crew's grader blade, as deep as its block. It took a traffic cone along."""
 
-import math
-
-from kit.armor import at, lamp, rod, stack, strip
+from kit.armor import at, lamp, strip
 from kit.blend import scars
 from kit.block import FRONT, on
 from kit.kit import Part, box

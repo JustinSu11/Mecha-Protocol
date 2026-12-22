@@ -2,7 +2,7 @@
 
 import math
 
-from kit.armor import at, backing, disc
+from kit.armor import at, backing
 from kit.block import FRONT, on
 from kit.kit import Part
 

@@ -1,4 +1,6 @@
-# The Junk frame, plate and beam
+# The Junk frame and beam
+
+The pictures still show the old Road Sign. The new one is in [plates.md](plates.md).
 
 Claude made these on 2026-12-20 for D70 of the [handoff](../HANDOFF.md), from the shared kit, because the first versions looked plain next to the newer parts. Nobody has seen them in Studio. The spec is in words, because Claude can't make reference images here. The shapes are Claude's choice.
 
@@ -7,7 +9,6 @@ Claude made these on 2026-12-20 for D70 of the [handoff](../HANDOFF.md), from th
 | Part | Style | What tells it apart | Glow | Triangles | Without `Detail` |
 | --- | --- | --- | --- | --- | --- |
 | Scrap Frame, `JunkFrame` | Frame | Cast plates that don't match, with a fuse box, a vent, a pipe and a lifting hook left on | None | 21,876 | 9,466 |
-| Road Sign, `JunkPlate` | Plate | One sheet with a riveted arrow, four shot holes, a torn corner and half of a second sign | None | 4,018 | 1,676 |
 | Axle Beam, `JunkBeam` | Beam | Two truck rails with a wheel hub at the front, one nut missing, and a leaf spring at the back | None | 14,462 | 7,332 |
 
 **Checked by machine:** the build script, for the size, the meshes and loose pieces.

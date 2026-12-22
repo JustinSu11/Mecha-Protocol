@@ -3,7 +3,6 @@
 import math
 
 from kit.armor import at, bow, stack, tube
-from kit.blend import scars
 from kit.block import FRONT, on
 from kit.kit import Part, box
 from kit.ram import carrier
