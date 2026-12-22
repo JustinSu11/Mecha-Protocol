@@ -54,6 +54,9 @@ export type Stats = {
 	hoverGap: number,
 	feetLow: MechLayout.Vec,
 	feetHigh: MechLayout.Vec,
+	-- The box around everything that bounces with its steps, which is all but its movement parts.
+	bodyLow: MechLayout.Vec,
+	bodyHigh: MechLayout.Vec,
 }
 
 -- However far over, a mech keeps this share of its speed, so weight never stops it completely.
@@ -90,6 +93,7 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?, known: { 
 	local spots = known or MechLayout.place(build)
 	local keptParts: BuildRules.Build, keptSpots: { MechLayout.Spot } = {}, {}
 	local feet: BuildRules.Build, feetSpots: { MechLayout.Spot } = {}, {}
+	local body: BuildRules.Build, bodySpots: { MechLayout.Spot } = {}, {}
 	local weight, carry, spread = 0, 0, 1
 	local speed = math.huge
 	local pushX, pushY, pushZ, turn = 0, 0, 0, 0
@@ -120,6 +124,10 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?, known: { 
 		shared += if part.shares then 1 else 0
 		table.insert(keptParts, placed)
 		table.insert(keptSpots, spots[index])
+		if part.kind ~= "Movement" then
+			table.insert(body, placed)
+			table.insert(bodySpots, spots[index])
+		end
 		weight += part.weight
 		raised += part.weight * spots[index].position.y
 		if part.thrust then
@@ -166,6 +174,10 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?, known: { 
 		carry += lostCarry
 	end
 	local low, high = MechLayout.bounds(keptParts, keptSpots)
+	local bodyLow, bodyHigh = low, high
+	if #body > 0 then
+		bodyLow, bodyHigh = MechLayout.bounds(body, bodySpots)
+	end
 	local push = math.sqrt(pushX ^ 2 + pushZ ^ 2) / weight
 	local limit = if push > MAX_PUSH then MAX_PUSH / push else 1
 	local spin = turn / weight * SPIN_SCALE * steady
@@ -210,6 +222,8 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?, known: { 
 		hoverGap = if moving > 0 and hovering == moving and weight <= carry then MechStats.HOVER_GAP else 0,
 		feetLow = feetLow,
 		feetHigh = feetHigh,
+		bodyLow = bodyLow,
+		bodyHigh = bodyHigh,
 		crouch = moving > 0 and legs == moving,
 		steer = if moving == 0 or wheels + tracks < moving then "strafe" elseif tracks > 0 then "tank" else "car",
 	}
