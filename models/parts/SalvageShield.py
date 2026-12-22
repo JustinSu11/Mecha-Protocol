@@ -1,53 +1,61 @@
-"""Satellite Dish: the Salvage shield. A dish of eight leaves from a roof. One is gone, one is from another dish, and the feed is a tin can."""
+"""Satellite Dish: the Salvage shield. A big dish from a roof. One of its six leaves is gone, and a tin can does the listening."""
 
 import math
 
-from mathutils import Vector
-
+from kit.blend import scars_on
 from kit.block import TOP, on
-from kit.dish import aim, base, leaf, rib, spot, strut
+from kit.dish import aim, base, leaf, rib, spot
 from kit.kit import Part, box
 
 GRADE = "Salvage"
+#         weathered white, rust, bare aluminum, black iron, tin
+COLORS = ("#c9c6ba", "#8a4d2c", "#a3a8a6", "#1c1d1f", "#b9b39c")
 
 
 def bowl(r):
-    return 0.07 * r * r
+    return 0.06 * r * r
 
 
 def build():
-    p = Part("SalvageShield", (14, 14, 14), seed=902)
+    p = Part("SalvageShield", (14, 14, 14), seed=92)
     base(p)
-    at = aim((0, -0.7, 1.6), 0.42)
-    # Seven leaves, with gaps between them.
-    for i in range(8):
-        if i == 1:
-            continue
-        a = math.pi * i / 4 + 0.06
-        leaf(p, "Accent" if i == 4 else "Primary", at, 1.6, 4.8 if i != 3 else 4.2, a, a + math.pi / 4 - 0.12, bowl)
-    for i in range(8):
-        rib(p, "Accent", at, math.pi * i / 4, 1.0, 4.9, bowl, 0.34, 0.18, 0.75)
-    # A hoop holds the ribs together. It is broken at the hole.
-    hoop = [at @ spot(3.5, math.pi * (i + 4.2) / 8, bowl(3.5) - 0.75) for i in range(14)]
-    p.horn("Accent", hoop, [0.26], 10)
-    p.turned("Primary", at @ Vector((0, 0, -1.2)), at @ Vector((0, 0, 0.6)), [(0, 1.5), (0.3, 1.9), (0.8, 1.9), (1, 1.4)], 20)
-    # The feed on three legs: a can with a lid.
-    for a in (math.pi / 2, math.pi * 7 / 6, math.pi * 11 / 6):
-        p.hose([at @ spot(4.0, a, bowl(4.0)), at @ spot(2.6, a, 3.2), at @ spot(0.6, a, 4.3)], 0.2, "Accent")
-    can = [(0, 0.5), (0.1, 0.95), (0.25, 0.95), (0.28, 0.85), (0.5, 0.85), (0.53, 0.95), (0.6, 0.95), (0.63, 0.85), (0.9, 0.85), (0.93, 1.0), (1, 1.0)]
-    p.turned("Primary", at @ Vector((0, 0, 3.1)), at @ Vector((0, 0, 5.0)), can, 18)
-    # The yoke: two arms of square pipe and an axle.
-    for s in (1, -1):
-        arm = on(TOP, -3.0, 0, s * 1.9, -1.2)
-        p.slab("Primary", arm, box(-0.45, -1.1, 0.45, 1.1, 0.2), 4.0, 0.2, both=True)
-        p.bolt(arm, 0, 0, 4.0, 0.35)
-    axle = [(0, 0.5), (0.05, 0.8), (0.12, 0.8), (0.14, 0.5), (0.86, 0.5), (0.88, 0.8), (0.95, 0.8), (1, 0.5)]
-    p.turned("Accent", (-2.9, -1.4, 0.2), (2.9, -1.4, 0.2), axle, 16)
-    p.slab("Primary", on(TOP, -2.9), box(-2.7, -3.3, 2.7, 1.6, 0.6), 0.9, 0.2, both=True)
-    strut(p, (0, -2.4, -2.4), at @ Vector((0, -2.9, bowl(2.9) - 0.6)), 0.6)
-    # The receiver box, with a strap around it.
-    p.slab("Primary", on(TOP, -2.2, 0, 0, -4.1), box(-2.0, -1.3, 2.0, 1.3, 0.35), 3.0, 0.25, both=True)
-    p.slab("Accent", on(TOP, -1.2, 0, 0, -4.1), box(-2.15, -1.45, 2.15, 1.45, 0.4), 0.5, 0.12, both=True)
-    p.hose([(1.2, -4.2, 0.6), (1.6, -3.9, 2.2), (0.8, -3.0, 2.4), at @ Vector((0.4, 0.4, -1.0))], 0.26)
-    p.hose([(-1.2, -4.2, 0.6), (-2.2, -4.2, 1.6), (-3.2, -3.0, 0.2), (-3.0, -1.4, -2.6)], 0.26)
+    p.shared = set()
+    place = aim((0, -0.2, 1.2), 0.42)
+    with p.group("Black pedestal with a bare metal strip"):
+        p.turned("Hardware", (0, -1.6, -3.0), (0, -1.6, -0.6), [(0, 2.6), (0.25, 2.6), (0.35, 1.9), (1, 1.7)], 18)
+        p.turned("Accent", (0, -1.6, -1.75), (0, -1.6, -1.5), [(0, 1.98), (0.3, 2.08), (0.7, 2.08), (1, 1.98)], 24)
+    with p.group("Turning head with two arms"):
+        p.slab("Secondary", on(TOP, -0.9), box(-2.0, -3.2, 2.0, -0.7, 0.5), 1.3, 0.3, both=True)
+        for s in (1, -1):
+            p.turned("Secondary", (s * 1.6, -2.2, -0.2), place @ spot(2.4, math.pi / 2 - s * 1.05, 0.1), [(0, 0.55), (1, 0.4)], 10)
+        p.turned("Hardware", place @ spot(0, 0, -1.8), place @ spot(0, 0, 0.35), [(0, 1.0), (0.2, 1.5), (0.6, 1.6), (0.8, 2.0), (1, 2.0)], 20)
+    with p.group("Five leaves of the dish"):
+        for i in range(6):
+            if i == 1:
+                continue
+            a0 = math.tau * i / 6 + 0.02
+            leaf(p, "Accent" if i == 4 else "Primary", place, 1.2, 5.1, a0, a0 + math.tau / 6 - 0.04, bowl, 0.4, 5, 7)
+        for i, count in ((0, 6), (2, 5), (3, 7), (5, 5)):
+            a = math.tau * (i + 0.5) / 6
+            scars_on(p, lambda u, v: place @ spot(v, u, bowl(v) + 0.02), (a - 0.35, a + 0.35), (2.4, 4.4), count, "Secondary")
+    with p.group("Six ribs and a rim"):
+        for i in range(6):
+            rib(p, "Secondary", place, math.tau * i / 6, 1.0, 5.15, bowl, 0.4, 0.12, 0.85)
+        for i in range(6):
+            a0 = math.tau * i / 6
+            if i == 1:
+                # What holds the gap open is one bent wire.
+                p.horn("Secondary", [place @ spot(5.15, a0, bowl(5.15)), place @ spot(4.8, a0 + 0.5, bowl(5.15) + 0.5), place @ spot(5.15, a0 + math.tau / 6, bowl(5.15))], [0.16], 6)
+                continue
+            path = [place @ spot(5.2, a0 + math.tau / 6 * k / 6, bowl(5.15)) for k in range(7)]
+            p.horn("Secondary", path, [0.26], 8)
+    with p.group("Tin can on three legs"):
+        for i in (0, 2, 4):
+            a = math.tau * i / 6
+            p.horn("Hardware", [place @ spot(4.0, a, bowl(4.0)), place @ spot(2.2, a, 2.8), place @ spot(0.5, a, 4.6)], [0.17], 8)
+        can = [(0, 0.8), (0.05, 0.95), (0.12, 0.95), (0.16, 0.85), (0.3, 0.85), (0.33, 0.92), (0.38, 0.85), (0.6, 0.85), (0.63, 0.92), (0.68, 0.85), (0.86, 0.85), (0.9, 0.95), (1, 0.95), (1, 0.75), (0.5, 0.7)]
+        p.turned("Accent", place @ spot(0, 0, 5.8), place @ spot(0, 0, 3.9), can, 18)
+        p.turned("Secondary", place @ spot(0, 0, 5.1), place @ spot(0, 0, 4.6), [(0, 0.88), (0, 0.98), (1, 0.98), (1, 0.88)], 18)
+    with p.group("Cable down the back"):
+        p.horn("Hardware", [place @ spot(0.9, -math.pi / 2, -1.2), (1.0, -3.9, -0.4), (1.6, -4.4, -2.6), (1.5, -3.2, -4.4)], [0.22], 8)
     return p

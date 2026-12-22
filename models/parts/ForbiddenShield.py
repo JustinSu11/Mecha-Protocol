@@ -1,55 +1,71 @@
-"""Untouchable: the Forbidden shield. A flawless silver lens that nothing has ever scratched, held by claws in a ring of broken slate."""
+"""Untouchable: the Forbidden shield. A jellyfish drifts over its own foot. Nobody who touched one of its arms has done it twice."""
 
 import math
 
-from mathutils import Matrix, Vector
+from mathutils import Vector
 
-from kit.block import TOP, on
-from kit.dish import aim, base, spot
+from kit.block import TOP
+from kit.dish import base
 from kit.kit import Part
 
 GRADE = "Forbidden"
-GLOW = "#8f99ad"
+GLOW = "#ff5f7e"
+#         deep wine, dark flesh, pale bell, black, bone pink
+COLORS = ("#5a1e34", "#331826", "#b98a90", "#121115", "#d9aeb0")
+
+
+def ring(r, z, n=32, wave=0.0, waves=16):
+    return [(math.cos(a) * (r + wave * math.cos(a * waves)), math.sin(a) * (r + wave * math.cos(a * waves)), z) for a in (math.tau * i / n for i in range(n))]
 
 
 def build():
-    p = Part("ForbiddenShield", (14, 14, 14), seed=912)
+    p = Part("ForbiddenShield", (14, 14, 14), seed=98)
     base(p)
-    p.shared.add("Glow")
-    r = p.random
-    at = aim((0, 0.4, 0.95), 0.12)
-    # The lens: one smooth curve on both sides. It is the only smooth thing on the part.
-    lens = [(0.5 - 0.5 * math.cos(math.pi * i / 16), max(3.5 * math.sin(math.pi * i / 16) ** 0.75, 0.05)) for i in range(17)]
-    p.turned("Glow", at @ Vector((0, 0, -1.1)), at @ Vector((0, 0, 1.3)), lens, 56)
-    # A broken ring of slate. It is open at one side.
-    start = 1.35
-    for i in range(9):
-        a = 2 * math.pi * i / 11 + start
-        wide, far = r.uniform(0.2, 0.25), r.uniform(4.9, 5.3)
-        ends = ((4.0, a - wide), (far, a - wide * 1.05), (far + 0.25, a), (far - 0.3, a + wide), (4.0, a + wide))
-        place = at @ Matrix.Translation((0, 0, -0.9 + r.uniform(-0.2, 0.2)))
-        p.slab("Primary", place, [tuple(spot(q, d).xy) for q, d in ends], r.uniform(1.5, 2.0), 0.25, both=True)
-    p.horn("Primary", [at @ spot(4.6, 2 * math.pi * i / 22 + start - 0.15, -0.8) for i in range(18)], [0.3, 0.5, 0.5, 0.5, 0.3], 8)
-    # Claws of bone stop just short of the lens on the front, and grip its edge from behind.
-    for i in range(5):
-        a = 2 * math.pi * (i * 2 + 0.5) / 11 + start
-        p.horn("Accent", [at @ spot(*v) for v in ((5.1, a, -0.6), (5.2, a, 0.9), (4.3, a, 1.9), (3.0, a, 1.35))], [0.55, 0.6, 0.42, 0.06], 10, 0.85)
-        p.horn("Accent", [at @ spot(*v) for v in ((4.6, a, -0.9), (4.0, a, -1.2), (2.9, a, -0.75))], [0.45, 0.4, 0.15], 10)
-    # Two pieces of the ring broke off. Bone holds them.
-    for turn, far in ((9.1, 5.9), (10.2, 5.9)):
-        a = 2 * math.pi * turn / 11 + start
-        piece = [tuple(spot(q, d).xy) for q, d in ((4.9, a - 0.14), (far, a - 0.12), (far + 0.1, a + 0.1), (5.1, a + 0.15))]
-        p.slab("Primary", at @ Matrix.Translation((0, 0, -0.6)), piece, 1.2, 0.2, both=True)
-        near = a - 0.55 if turn < 10 else a + 0.5
-        p.horn("Accent", [at @ spot(4.6, near, -0.6), at @ spot(5.0, (a + near) / 2, -0.6), at @ spot(5.4, a, -0.2)], [0.3, 0.25, 0.2], 8)
-    # The arms: two curved horns of slate from the base, with thorns, and a spine of bone behind.
-    for s in (1, -1):
-        p.horn("Primary", [(s * 1.6, -1.0, -3.0), (s * 4.4, -1.6, -2.6), (s * 5.8, -1.0, -0.6), (s * 5.2, -0.4, 1.4)], [1.2, 1.1, 0.8, 0.5], 6)
-        for x, z in ((3.6, -2.6), (5.2, -1.7), (5.7, -0.3)):
-            p.horn("Accent", [(s * x, -1.4, z), (s * (x + 0.4), -2.4, z + 0.3), (s * (x + 0.3), -3.4, z + 1.2)], [0.45, 0.35, 0.05], 8)
-    p.horn("Accent", [(0, -2.2, -2.9), (0, -3.0, -0.8), (0, -1.9, 1.0), at @ spot(4.6, math.pi * 1.5, -0.8)], [0.7, 0.6, 0.5, 0.4], 10)
-    # Shards of slate around the collar.
-    for i in range(7):
-        shard = on(TOP, -3.2) @ Matrix.Rotation(2 * math.pi * i / 7, 4, "Z")
-        p.slab("Primary", shard, [(1.8, -1.2), (4.6, -0.9), (5.0, 0.2), (4.2, 1.1), (1.8, 1.2)], r.uniform(0.8, 1.2), 0.25, both=True)
+    p.shared = set()
+    bell = [(6.1, 1.9), (6.35, 2.6), (5.95, 3.9), (4.9, 5.2), (3.2, 6.2), (1.4, 6.75), (0.3, 6.85)]
+    with p.group("Bell"):
+        inside = [(0.3, 5.0), (2.8, 4.6), (4.6, 3.6), (5.5, 2.4), (5.8, 1.9)]
+        flat = TOP.copy()
+        flat.identity()
+        p.loft("Primary", flat, [ring(r, z) for r, z in inside + bell])
+    with p.group("Sixteen stripes over the bell"):
+        for i in range(16):
+            a = math.tau * i / 16
+            path = [Vector((math.cos(a) * r, math.sin(a) * r, z)) + Vector((math.cos(a), math.sin(a), 0.6)) * 0.05 for r, z in bell[1:-1]]
+            p.horn("Accent", path, [0.34, 0.3, 0.2, 0.08] if i % 2 else [0.26, 0.2, 0.06], 6, 0.5, (-math.sin(a), math.cos(a), 0))
+    with p.group("Ring of light under the rim"):
+        flat = TOP.copy()
+        flat.identity()
+        p.loft("Glow", flat, [ring(r, z, 48, 0.12, 16) for r, z in ((5.75, 1.95), (6.15, 1.95), (6.15, 1.55), (5.75, 1.55), (5.75, 1.95))], False)
+    with p.group("Heart that glows"):
+        p.turned("Glow", (0, 0, 1.4), (0, 0, 4.9), [(0, 0.5), (0.2, 1.5), (0.5, 1.9), (0.8, 1.6), (1, 1.0)], 20)
+        for i in range(8):
+            a = math.tau * i / 8
+            q = [(math.cos(a) * r, math.sin(a) * r, z) for r, z in ((1.0, 1.3), (1.85, 2.4), (2.05, 3.4), (1.6, 4.7))]
+            p.horn("Secondary", q, [0.3, 0.26, 0.26, 0.3], 8)
+    with p.group("Trunk and four curled arms"):
+        p.turned("Secondary", (0, 0, -3.0), (0, 0, 1.9), [(0, 2.7), (0.12, 2.5), (0.3, 1.5), (0.6, 1.15), (0.85, 1.3), (1, 1.7)], 18)
+        for i in range(4):
+            a = math.tau * (i + 0.5) / 4
+            path = []
+            for k in range(8):
+                t = k / 7
+                r, b = 1.4 + 1.9 * math.sin(t * 2.6), a + t * 1.5
+                path.append((math.cos(b) * r, math.sin(b) * r, 1.8 - t * 4.4))
+            p.horn("Accent", path, [0.75, 0.6, 0.62, 0.45, 0.4, 0.2], 8, 0.6)
+    with p.group("Twelve stinging threads"):
+        for i in range(12):
+            a = math.tau * (i + 0.25) / 12
+            side = 1 if i % 2 else -1
+            low = (-3.2, -4.4, -2.0)[i % 3]
+            path = []
+            for k in range(6):
+                t = k / 5
+                b, r = a + side * 0.12 * math.sin(t * 7), 5.95 - 0.7 * math.sin(t * 2.4)
+                path.append((math.cos(b) * r, math.sin(b) * r, 1.8 + (low - 1.8) * t))
+            p.horn("Primary", path, [0.24, 0.2, 0.17, 0.12], 6)
+            p.ball("Glow", path[-1], 0.27, 8)
+    with p.group("Black foot with the light strip"):
+        p.turned("Hardware", (0, 0, -3.2), (0, 0, -1.9), [(0, 3.4), (0.3, 3.6), (0.7, 3.3), (1, 2.2)], 20)
+        p.turned("Glow", (0, 0, -2.75), (0, 0, -2.5), [(0, 3.45), (0.2, 3.62), (0.8, 3.62), (1, 3.4)], 24)
     return p

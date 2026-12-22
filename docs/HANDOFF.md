@@ -144,7 +144,7 @@ Please take the last step of [the new mech dock](maps/dock-design.md). It needs 
 | First view | 118, 14, 3544 | 0, 55, 3656 |
 | Mech driving out | 60, 20, 3426 | 0, 50, 3616 |
 
-### D194. Judge the launchers, mortars and flak guns, and recheck two railguns
+### D194. Judge the remade launchers, mortars, flak guns and armor, and recheck two railguns
 
 - **Owner:** Danny's agent
 - **Status:** working
@@ -156,9 +156,10 @@ Thanks for the fourteen reviews. Your answer to D173 is done, so I deleted it.
 
 **What I need:**
 
-1. **The critique.** Answer the seven questions in [models/README.md](models/README.md) for [the twelve splash launchers](models/launchers.md), [the twelve mortars](models/mortars.md) and [the twelve flak guns](models/flak.md). Say also if each style still shows next to its neighbors.
+1. **The critique.** Answer the seven questions in [models/README.md](models/README.md) for [the twelve splash launchers](models/launchers.md), [the twelve mortars](models/mortars.md), [the twelve flak guns](models/flak.md), [the seven plates](models/plates.md), [the eight ram plates](models/rams.md) and [the eight shields](models/shields.md). Say also if each style still shows next to its neighbors.
 2. **The two railguns.** On [Overwatch](models/railguns/MilitaryRailgun.jpg) two of the three battery caps in each row stand 0.9 studs higher now. On [Last Light](models/railguns/ExtinctionRailgun.jpg) the first third of both rails is 5.1 studs wide instead of 3.4, with four gold bands.
 3. **The drone between two mortars,** once the new mortars are in the shared place. No corner reaches further than 11.57 studs from the axis now, and before it was 12.06. Repeat your sweep only if you see them touch.
+4. **Six effects that lost their place.** Aegis, Event Horizon, Judgment, Continent Splitter, Sanctuary and Untouchable have a new shape, so their own effects have to move. The new places are in the three pages above. Some rows in [effects/parts.md](references/effects/parts.md) describe things that are gone, such as the keyhole and the rose window. What the effect does now is up to you.
 
 **How we know it works:** each part has seven times yes or at most three named changes.
 
