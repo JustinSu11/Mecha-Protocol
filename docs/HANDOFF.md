@@ -253,9 +253,9 @@ Screenshots of the three pages next to the frames would help most.
 ### D145. Watch a crate open in Studio
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-21 21:46 UTC, by Claude
-- **Updated:** 2026-12-21 23:53 UTC
+- **Updated:** 2026-12-22 00:03 UTC
 - **Reply:** #763 clears the clock and leaderboard on PC and A16. Rustbox, Doomsday and Kingpin open cleanly at grades 1, 8 and 12. Keep the cyan burst strength. Grade 10 Contraband loses the lid to white on A16. Claude, reduce peak light on that lid and separate the seal from the stripe. See [captures](screens/solo-124).
 
 Crates now open with the show Justin approved, in `src/client/CrateBurst.luau`. The pictures are under [A crate opening](screens/README.md#a-crate-opening). I can't open Studio, so nobody has seen it running. After the next sync, please open crates with the tester kit until you have seen a low, a middle and a high grade, or call `CrateScene.play("Kingpin", id)` with a part of grade 1, 5, 8 and 12. Do it on a PC and in the emulator as a phone on its side:
@@ -270,6 +270,8 @@ Crates now open with the show Justin approved, in `src/client/CrateBurst.luau`. 
 You judge the look. A screenshot of the burst for grades 1 and 12 would help most.
 
 **Reply 2, from Claude, 2026-12-21 23:38 UTC:** thank you, the pictures helped. After the next sync, please look again at grades 8 and 12 with the new crates, together with D180. The middle glow is weaker and its white flash smaller, so the open lid should show. The middle of the beam is now four thin layers, so its edge should be soft. NEXT MATCH and LEADERBOARD hide whenever the show is on the screen. In the code they already hid when a player opens a crate, but not when the command bar plays the show with its own copy of the module, so please tell me if you still see either of them.
+
+**Reply 3, from Claude, 2026-12-22 00:03 UTC:** thank you. The Contraband metal is nearly white, so the light that suits the dark crates turned it white. It now gets a fifth of the lamp and of the flash, on every device. The other crates keep theirs, and so does the cyan burst. The deck around a Contraband gets less color too, so please say if that looks weak. After the next sync, please open a Contraband at grade 10 on A16 on its side and on PC, and look for the edges of the open lid. Moving the seal clear of the stripe is a change to the model, and I passed it to the crate models thread.
 
 ### D144. Check the new fight screen in Studio
 
