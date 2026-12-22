@@ -22,7 +22,19 @@ end
 
 -- The parts a player owns, best grade first within each type of part. `kind` keeps one tab, and `search` keeps the
 -- parts whose name, type or grade has that text in it.
-local CHASSIS = { "JunkCube", "JunkSlope", "JunkCorner", "JunkInnerCorner", "JunkPyramid", "JunkFrame" }
+local CHASSIS = {
+	"JunkCube",
+	"JunkSlope",
+	"JunkCorner",
+	"JunkInnerCorner",
+	"JunkPyramid",
+	"JunkFrame",
+	"JunkShortRod",
+	"JunkRod",
+	"JunkLongRod",
+	"JunkRodElbow",
+	"JunkRodHub",
+}
 
 function Inventory.entries(
 	owned: { [string]: number },

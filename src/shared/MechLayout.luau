@@ -268,8 +268,8 @@ function MechLayout.holds(id: string): boolean
 	return #part.snaps > 0 or part.shape ~= nil
 end
 
--- Whether part `index` holds what is on its side that points `toward`. Only the square sides of a shaped cube hold, as
--- in Robocraft: its mount and its snaps. Every other part that holds things holds on every side.
+-- Whether part `index` holds what is on its side that points `toward`. A shaped cube holds on every side
+-- but its slanted ones, as in Robocraft, and a rod at its ends: its mount and its snaps. Every other part that holds things holds on every side.
 function MechLayout.holdsToward(build: BuildRules.Build, index: number, toward: Vec): boolean
 	local placed = build[index]
 	local part = Parts.list[placed.id]
