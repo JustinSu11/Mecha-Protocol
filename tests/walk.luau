@@ -670,7 +670,16 @@ do
 	end
 	run(crawler, body, crawlLegs, 2, Vector3.new(0, 0, -50), 0)
 	table.clear(stomps)
-	run(crawler, body, crawlLegs, 5, Vector3.new(0, 0, -50), 0, look)
+	local rolled, swung = 0, 0
+	run(crawler, body, crawlLegs, 5, Vector3.new(0, 0, -50), 0, function()
+		look()
+		local swing = body.bounce.Transform
+		rolled = math.max(rolled, math.abs(math.deg(math.asin(swing.RightVector.Y))))
+		swung = math.max(swung, math.abs(swing.Position.X))
+	end)
+	-- The steps' own lean comes on top of the 3 degrees, up to 2 more.
+	assert(rolled > 2.5 and rolled < 5.5, `The body rolled {rolled} degrees`)
+	assert(math.abs(swung / length - 0.05) < 0.015, `The body swung {swung / length} of a leg to the side`)
 	assert(math.abs(highest / length - 0.26) < 0.02, `A four-legged foot lifted {highest / length} of its leg`)
 	assert(math.abs(widest / length - 0.08) < 0.02, `A four-legged foot swung out {widest / length} of its leg`)
 	-- Each of the four feet lands once every 0.83 seconds. It was 0.62 before, which looked stiff and hasty.

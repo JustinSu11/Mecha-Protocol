@@ -480,7 +480,7 @@ A lesson has a heading with the next free number and these lines:
 
 - **Meant:** Justin found the walk of four-legged and spider mechs too stiff: low, short, even steps under a body that slides along. Mech Revolution's walk is the reference for how legs swing and settle, but its speed doesn't fit our giant machines.
 - **Sure:** my reading
-- **Do:** Make a walk livelier with higher and longer steps, feet that don't land in lockstep, and feet that step back into place after a stop. Never do it by making the steps faster. When a reference has several qualities, name which one we take and which one we leave.
+- **Do:** Make a walk livelier with higher and longer steps, a body that swings along with the legs, feet that don't land in lockstep, and feet that step back into place after a stop. Never do it by making the steps faster. When a reference has several qualities, name which one we take and which one we leave.
 - **From:** Justin, 2026-12-22
 - **Check:** `tests/walk.luau`
 - **Repeats:** 0

@@ -42,6 +42,9 @@ local DONE = 0.01
 -- lifts, how far it swings out while it steps, and how far the legs spread in the air. All are shares of the leg's
 -- length.
 local WIDE_LIFT, SWEEP, SPREAD = 0.26, 0.08, 0.12
+-- The body swings along with each cycle: how far it goes to each side, as a share of the leg's length, how far it rolls
+-- that way and turns with the legs, and how far it nods with every step, all three in radians.
+local SWING, ROLL, TWIST, NOD = 0.05, math.rad(3), math.rad(2), math.rad(1)
 -- How long their steps are when the mech walks sideways, as a share of a step ahead. Those are as low as on other legs
 -- and don't swing out, because the legs already reach out and in.
 local SIDESTEP = 0.75
@@ -185,6 +188,8 @@ type Pace = {
 	halting: number?,
 	first: number,
 	stances: { [BasePart]: Vector3 },
+	-- How much of the full swing its body goes along with the legs, from 0 to 1.
+	swing: number,
 	-- How high the ground under each foot is, in the world, and which way it faces.
 	footings: { [BasePart]: Footing },
 	-- How far the body settled so its lowest foot reaches the ground, in studs, and how far it should.
@@ -616,6 +621,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 			apart = false,
 			first = 0,
 			stances = {},
+			swing = 0,
 			footings = {},
 			sag = 0,
 			sink = 0,
@@ -809,6 +815,19 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	if pace.skate > 0 then
 		bounced = CFrame.new(0, -CROUCH * pace.skate, 0) * CFrame.Angles(0, 0, SKATE_LEAN * push * stroke) * bounced
 	end
+	local swing = 0
+	if walking and not halting and isWide(legs[1]) and pace.drive.Magnitude > 1e-3 then
+		-- Less for a slow mech, and none on the way to the side, where the legs have no room for it.
+		swing = pace.short * math.min(fastest / pacing, 1) * math.abs(pace.drive.Unit.Z)
+	end
+	pace.swing = approach(pace.swing, swing, EASE, seconds)
+	if body and pace.swing > 0 then
+		local beat, much = pace.walked * 2 * math.pi, pace.swing
+		local side = math.sin(beat)
+		bounced = CFrame.new(side * SWING * longest * much, 0, 0)
+			* CFrame.Angles(math.sin(2 * beat) * NOD * much, side * TWIST * much, -side * ROLL * much)
+			* bounced
+	end
 	-- Down at once, or the foot that lands would hang over the ground.
 	pace.sag = math.min(pace.sink, approach(pace.sag, pace.sink, RISE, seconds))
 	pace.sink = 0
@@ -934,6 +953,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	local bouncing = pace.dip ~= 0 or pace.dipSpeed ~= 0 or pace.lean ~= Vector3.zero or pace.leanSpeed ~= Vector3.zero
 	-- Legs that were still fanned out in this frame need one more to get back to where they rest.
 	local still = not walking and not halting and pace.step == 0 and fanned == 0 and pace.air == 0 and pace.yaw == 0
+	still = still and pace.swing == 0
 	still = still and pace.skate == (if skating then 1 else 0) and pace.crouch == (if crouching then 1 else 0)
 	still = still
 		and (not isOwn or sunk == 0 or sunk == MechDrive.CROUCH_SHARE * (if typeof(tall) == "number" then tall else 0))
