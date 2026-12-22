@@ -19,6 +19,8 @@ export type Offer = {
 	-- PartPreview fills it.
 	view: ViewportFrame,
 	name: TextLabel,
+	-- The strip with the price.
+	foot: Frame,
 	paint: (tint: Tint) -> (),
 	setPrice: (price: string, currency: BuyText.Currency) -> (),
 	-- Words at the foot in place of a price: grey, such as "SOLD OUT", or orange for something to do that is free.
@@ -131,8 +133,8 @@ function OfferCard.create(parent: Instance, order: number): Offer
 	detail.ZIndex = 2
 
 	local foot = box(face, "Foot")
-	foot.AnchorPoint = Vector2.new(0, 1)
-	foot.Position = UDim2.fromScale(0, 1)
+	foot.AnchorPoint = Vector2.new(0.5, 1)
+	foot.Position = UDim2.fromScale(0.5, 1)
 	foot.Size = UDim2.fromScale(1, FOOT)
 	local footGloss = BuyButton.gloss(foot, BuyButton.GLOSS)
 	BuyButton.corner(foot, CORNER)
@@ -224,6 +226,7 @@ function OfferCard.create(parent: Instance, order: number): Offer
 		rays = rays,
 		view = view,
 		name = name,
+		foot = foot,
 		paint = function(tint: Tint)
 			local colors = TINTS[tint]
 			gradient.Color = ColorSequence.new(colors.top, colors.bottom)

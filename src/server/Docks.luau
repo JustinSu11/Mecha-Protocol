@@ -2,7 +2,9 @@
 -- Gives every player a dock where their mech stands, and lets them pilot it from the rig there.
 -- A mech is docked whenever nobody is piloting it: leaving the mech sends it back.
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Looks = require(ReplicatedStorage.Shared.Looks)
 local Collisions = require(script.Parent.Collisions)
 local MechAssembly = require(script.Parent.MechAssembly)
 local MechHealth = require(script.Parent.MechHealth)
@@ -92,7 +94,12 @@ local function stand(player: Player, bay: Bay)
 		return
 	end
 	local build = save.builds[save.selected]
+	local look = Looks.worn(save.extras)
+	if look then
+		build = Looks.painted(build, look)
+	end
 	local mech = MechAssembly.create(build, groundOf(bay.dock))
+	mech:SetAttribute(Looks.ATTRIBUTE, if look then look.id else nil)
 	mech.Name = tostring(player.UserId)
 	mech:SetAttribute("Pilot", player.DisplayName)
 	mech:SetAttribute("Squad", squad)

@@ -1,6 +1,7 @@
 --!strict
 -- The shop's Parts tab, and the button that opens the shop. One row of filters, then
 -- the cards of the parts. Pick one to buy or sell it.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -150,7 +151,7 @@ function StoreScreen.start()
 			end
 			lines[1] = UiText.colored(lines[1], hex)
 			table.insert(lines, 1, `<font size="24"><b>{UiText.colored(string.upper(part.name), hex)}</b></font>`)
-			table.insert(lines, `<b>You have {have}</b>, {spare} spare.`)
+			table.insert(lines, `<b>You have {have}</b> ({spare} spare)`)
 			if message ~= "" then
 				table.insert(lines, `<b>{UiText.colored(message, Ui.colors.hazard:ToHex())}</b>`)
 			end
@@ -274,6 +275,12 @@ function StoreScreen.start()
 		have, spare, message = 0, 0, ""
 		panel.CanvasPosition = Vector2.zero
 		ask("look", id)
+		-- With a keyboard or a controller, Roblox would select the lowest button and scroll the part's name away.
+		if GuiService.SelectedObject and picked == id then
+			GuiService.SelectedObject = buyButton
+			task.wait()
+			panel.CanvasPosition = Vector2.zero
+		end
 	end
 	-- Starts the list over with what passes the filters now.
 	local function filter()
