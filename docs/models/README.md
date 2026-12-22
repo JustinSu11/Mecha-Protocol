@@ -75,3 +75,5 @@ Judging your own work is hard, so do it as a separate step after the model is fi
 | 2026-12-21 | [The twelve remade scatterguns](scatterguns.md) | 1 | [Ten passed](scattergun-review-180.md). No to 2 on Grapeshot: its ball trays looked unsupported. No to 1 and 2 on Shrapnel Storm: six cans didn't read as one drum. Both are changed |
 | 2026-12-21 | Grapeshot and Shrapnel Storm | 2 | [Passed](weapon-crate-review-181.md) |
 | 2026-12-21 | [The twelve remade railguns](railguns.md) | 1 | [Ten passed](weapon-crate-review-181.md). No to 5 on Overwatch: the searchlight hid the row of batteries, so every other cap stands higher now. No to 5 on Last Light: its thin prongs looked like a Long rail, so the first third of both rails is thick now |
+| 2026-12-22 | Splash launchers and mortars | 1 | [21 pass. Adjust Grenadier, Firebloom and Hailfire](weapon-review-183.md) |
+| 2026-12-22 | Overwatch and Last Light | 2 | [Both passed](weapon-review-183.md) |

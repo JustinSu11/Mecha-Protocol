@@ -12,12 +12,12 @@ from kit.weapon import tube
 SIDE, INNER = 7.0, 4.0
 
 
-def base(p, channel="Primary", strip="Glow", scratch="Secondary", back=-11.0, high=5.7, cuts=(-3.4, -2.0)):
+def base(p, channel="Primary", strip="Glow", scratch="Secondary", back=-11.0, high=5.7, cuts=(-3.4, -2.0), front=5.4):
     """The black core with its light strip, the two plain shells and the mount. The theme goes in front, behind and on top."""
     with p.group("Black core with the light strip"):
-        core(p, back, 6.0, 3.4, strip)
+        core(p, back, front + 0.6, 3.4, strip)
     with p.group("Upper and lower shell"):
-        shells(p, [(-6.2, 3.9, high - 0.6), (-5.6, 3.9, high), (4.2, 3.9, high), (5.4, 3.8, high - 0.8)], channel)
+        shells(p, [(-6.2, 3.9, high - 0.6), (-5.6, 3.9, high), (front - 1.2, 3.9, high), (front, 3.8, high - 0.8)], channel)
         slots(p, high - 0.02, cuts, 1.7)
     with p.group("Shared weapon mount"):
         side_mount(p, scratch, SIDE, INNER)

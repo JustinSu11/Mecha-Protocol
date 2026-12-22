@@ -1,86 +1,82 @@
-"""Radar Dome: the Military shield. Half a dome of struts, open at the front, around a small radar that scans the field."""
+"""Radar Dome: the Military shield. A white radar ball on its tower. One panel is off, and the antenna turns in the light inside."""
 
 import math
 
-from mathutils import Matrix, Vector
+from mathutils import Vector
 
-from kit.block import FRONT, TOP, on
-from kit.dish import base, spot
-from kit.kit import Part, box, frame
+from kit.armor import at, crust, rod, sphere, tube
+from kit.blend import scars_on
+from kit.block import FRONT, on
+from kit.dish import base
+from kit.kit import Part, box
 
 GRADE = "Military"
-MIDDLE = Vector((0, 0, -2.0))
+GLOW = "#ffc65c"
+#         weathered white, olive drab, brass, black steel, chipped paint
+COLORS = ("#cfcdbf", "#5d6248", "#a8935c", "#1b1d1c", "#8d8a78")
+
+MIDDLE, R = (0, 2.05, 0), 4.6
 
 
-def opening(v):
-    """The front of the dome stays open, so the radar shows."""
-    return v.y > 1.6 and abs(v.x) < 4.6 and v.z < 5.6
-
-
-def dome():
-    """The struts and the triangles between them."""
-    points = []
-    for h, count, shift in ((0.0, 12, 0.5), (0.52, 12, 0.0), (1.02, 6, 0.25)):
-        angles = [2 * math.pi * (i + shift) / count for i in range(count)]
-        points.append([MIDDLE + spot(math.cos(h) * 6.5, a, math.sin(h) * 8.4) for a in angles])
-    low, high, top = points
-    crown = MIDDLE + Vector((0, 0, 8.4))
-    bars, plates = [], []
-    for i in range(12):
-        after = (i + 1) % 12
-        bars += [(low[i], low[after]), (high[i], high[after]), (low[i], high[i]), (low[i], high[after])]
-        plates += [(low[i - 1], low[i], high[i]), (low[i], high[after], high[i])]
-    for i in range(6):
-        after = (i + 1) % 6
-        bars += [(top[i], top[after]), (top[i], crown)] + [(top[i], high[(2 * i + k) % 12]) for k in (0, 1, 2)]
-        plates.append((top[i], top[after], crown))
-    return bars, plates, crown
+def shell(a, b, out=0.0):
+    return sphere(MIDDLE, R + out, a, b)
 
 
 def build():
-    p = Part("MilitaryShield", (14, 14, 14), seed=905)
+    p = Part("MilitaryShield", (14, 14, 14), seed=95)
     base(p)
-    # The floor of the dome.
-    floor = [tuple(spot(6.9, math.pi * (i + 0.5) / 6).xy) for i in range(12)]
-    p.slab("Primary", on(TOP, -3.0), floor, 0.9, 0.25, both=True)
-    p.band("Accent", on(TOP, -2.1), floor, 0.3, 0.8, 0, 0.35)
-    bars, plates, crown = dome()
-    ends = {}
-    for a, b in bars:
-        if not opening((a + b) / 2):
-            p.turned("Accent", a, b, [(0, 0.2), (1, 0.2)], 6)
-            ends[tuple(a)], ends[tuple(b)] = a, b
-    for v in ends.values():
-        out = (v - MIDDLE).normalized()
-        p.turned("Primary", v - out * 0.3, v + out * 0.35, [(0, 0.35), (0.3, 0.55), (0.75, 0.55), (1, 0.35)], 10)
-    # Armor on the back half, with some triangles left open.
-    for n, (a, b, c) in enumerate(plates):
-        center = (a + b + c) / 3
-        if center.y > 1.0 or n % 3 == 1:
-            continue
-        u, v = b - a, c - a
-        at = frame(center, u, v - u * (v.dot(u) / u.dot(u)))
-        flat = [at.inverted() @ x for x in (a, b, c)]
-        p.slab("Primary", at @ Matrix.Translation((0, 0, -0.2)), [(x.x * 0.97, x.y * 0.97) for x in flat], 0.45, 0.12, both=True)
-    # The radar: a curved bar of slats on a turret.
-    p.turned("Primary", (0, 0, -2.4), (0, 0, 0.6), [(0, 2.4), (0.25, 2.4), (0.35, 1.5), (0.7, 1.3), (0.75, 1.7), (1, 1.7)], 24)
-    for s in (1, -1):
-        cheek = [(-1.2, 0.4), (1.2, 0.4), (1.3, 2.6), (-0.4, 2.6)]
-        p.slab("Primary", frame((s * 1.1 - 0.3, 0, 0), (0, 1, 0), (0, 0, 1)), cheek, 0.6, 0.15, both=True)
-    curve = lambda x: 1.35 + x * x * 0.07
-    for k in range(5):
-        slat = [(x, curve(x) - 0.25) for x in (-3.8, -2.5, -1.2, 0, 1.2, 2.5, 3.8)]
-        slat += [(x, y + 0.5) for x, y in reversed(slat)]
-        p.slab("Accent", on(TOP, 0.95 + k * 0.72), slat, 0.42, 0.1, both=True)
-    for x in (-3.4, -1.1, 1.1, 3.4):
-        p.slab("Primary", on(FRONT, curve(x) - 0.5, 0, -x, 2.5), box(-0.2, -1.85, 0.2, 1.85, 0.08), 0.45, 0.08, both=True)
-    p.caged_glow((0, 3.4, 1.7), (0, 3.4, 3.2), 0.5, 8, "Accent")
-    for z in (1.4, 3.1):
-        p.slab("Accent", on(TOP, z), [(-0.3, 1.1), (0.3, 1.1), (0.7, 4.0), (-0.7, 4.0)], 0.35, 0.08, both=True)
-    # A short mast, and crates of field gear on the floor.
-    p.turned("Detail", crown - Vector((0, 0, 0.4)), (0, 0, 6.95), [(0, 0.4), (0.5, 0.3), (1, 0.12)], 10)
-    for x, y, turn in ((-4.4, -1.2, 0.3), (4.3, -1.6, -0.4)):
-        crate = on(TOP, -2.2, 0, x, y) @ Matrix.Rotation(turn, 4, "Z")
-        p.slab("Primary", crate, box(-1.0, -1.4, 1.0, 1.4, 0.2), 1.7, 0.18, both=True)
-        p.slab("Accent", crate, box(-1.1, -0.2, 1.1, 0.2, 0.05), 1.85, 0.1, both=True)
+    p.shared = set()
+    with p.group("Black core of the ball"):
+        p.ball("Hardware", at(*MIDDLE), R - 0.35, 28)
+    with p.group("Panels of the ball"):
+        # Three rows of eight panels and two caps, with a gap between all of them.
+        gap = 0.035
+        for low, high in ((-0.95, -0.4), (-0.4, 0.4), (0.4, 0.95)):
+            for k in range(8):
+                a = math.tau * (k - 0.5) / 8
+                if k == 0 and low == -0.4:
+                    continue
+                g = gap / math.cos((low + high) / 2)
+                rows = [(low + gap + (high - low - 2 * gap) * i / 4, a + g, a + math.tau / 8 - g) for i in range(5)]
+                crust(p, "Primary", shell, rows, 0.22, 4)
+        for s in (1, -1):
+            rings = [(0.95 + gap, 0.22), (1.15, 0.22), (1.35, 0.22), (1.5, 0.24)]
+            p.loft("Primary", FRONT, [[tuple(shell(math.tau * i / 24, s * b, out)) for i in range(24)] for b, out in [(0.95 + gap, -0.2), *rings]])
+        for a, b in ((1.1, 0.1), (-0.8, 0.65), (0.8, -0.65), (-1.6, 0.0), (2.4, 0.2)):
+            scars_on(p, lambda u, v: at(*shell(u, v, 0.23)), (a - 0.25, a + 0.25), (b - 0.2, b + 0.2), 4, "Detail")
+    with p.group("Open panel with the light inside"):
+        rows = [(-0.36 + 0.72 * i / 4, -0.36, 0.36) for i in range(5)]
+        crust(p, "Glow", lambda a, b, out: shell(a, b, out - 0.3), rows, 0.05, 4)
+        edge = [shell(a, b, 0.1) for a, b in ((-0.38, -0.39), (0.0, -0.39), (0.38, -0.39), (0.38, 0.0), (0.38, 0.39), (0.0, 0.39), (-0.38, 0.39), (-0.38, 0.0))]
+        for a, b in zip(edge, edge[1:] + edge[:1]):
+            p.turned("Accent", at(*a), at(*b), [(0, 0.2), (1, 0.2)], 8)
+    with p.group("Small antenna"):
+        rod(p, "Hardware", (0, 1.7, 4.0), (0, 1.7, 4.8), 0.3)
+        bar = [(-1.35, 1.7, 5.15), (-0.7, 1.7, 4.8), (0, 1.7, 4.7), (0.7, 1.7, 4.8), (1.35, 1.7, 5.15)]
+        p.bent("Accent", [at(*v) for v in bar], [0.75, 1.0, 1.05, 1.0, 0.75], 0.2, (0, 0, 1), 0.05)
+        tube(p, "Hardware", [(0, 1.25, 4.65), (0, 1.1, 5.5), (0, 1.7, 5.75)], [0.13], 6)
+        p.turned("Accent", at(0, 1.7, 5.9), at(0, 1.7, 5.35), [(0, 0.2), (0.5, 0.3), (1, 0.38)], 10)
+    with p.group("Olive collar with the light strip"):
+        p.turned("Secondary", (0, 0, -3.0), (0, 0, -1.0), [(0, 3.0), (0.2, 3.3), (0.42, 3.3), (0.43, 2.9), (0.57, 2.9), (0.58, 3.7), (0.9, 3.9), (1, 3.6)], 24)
+        p.turned("Glow", (0, 0, -2.2), (0, 0, -1.84), [(0, 2.9), (0.2, 3.08), (0.8, 3.08), (1, 2.9)], 24)
+    with p.group("Ladder and hatch"):
+        for s in (1, -1):
+            path = [Vector((math.sin(2.5) * r + s * 0.55 * math.cos(2.5), y, math.cos(2.5) * r - s * 0.55 * math.sin(2.5))) for r, y in ((4.15, -2.7), (4.6, -0.6), (5.1, 1.6), (4.5, 4.4), (3.1, 6.0))]
+            tube(p, "Accent", path, [0.15], 8)
+            if s > 0:
+                right = path
+            else:
+                for k in range(9):
+                    t = k / 8 * 3.98
+                    i, f = int(t), t - int(t)
+                    p.turned("Accent", at(*right[i].lerp(right[i + 1], f)), at(*path[i].lerp(path[i + 1], f)), [(0, 0.11), (1, 0.11)], 6)
+        for r, y in ((4.6, -0.6), (4.5, 4.4)):
+            d = Vector((math.sin(2.5), 0, math.cos(2.5)))
+            p.turned("Accent", at(*(d * (r - 1.3) + Vector((0, y, 0)))), at(*(d * r + Vector((0, y, 0)))), [(0, 0.14), (1, 0.14)], 6)
+    with p.group("Lightning rod"):
+        rod(p, "Secondary", (0, 6.5, 0), (0, 6.95, 0), 0.35)
+    with p.group("Two boxes on the foot"):
+        for s in (1, -1):
+            p.slab("Secondary", on(FRONT, -1.0), box(s * 4.5 - 1.1, -5.2, s * 4.5 + 1.1, -2.8, 0.25), 2.0, 0.25, both=True)
+            p.slab("Hardware", on(FRONT, 0.98), box(s * 4.5 - 0.7, -4.6, s * 4.5 + 0.7, -3.6, 0.1), 0.1, 0.02)
     return p

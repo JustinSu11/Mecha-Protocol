@@ -1,96 +1,78 @@
-"""Continent Splitter: the Forbidden ram plate. Two halves of a map in slate, with a glowing sea, torn apart on four shock absorbers."""
+"""Continent Splitter: the Forbidden ram plate. An old globe, split open by the blade that sits in it, and it is still hot inside."""
 
 import math
 
-from mathutils import Matrix, Vector
+from mathutils import Vector
 
+from kit.armor import at, crust, sphere, tube
 from kit.block import FRONT, on, shock
-from kit.kit import Part, inset
-from kit.ram import carrier, half, wing
+from kit.kit import Part, box
+from kit.ram import carrier
 
 GRADE = "Forbidden"
-GLOW = "#22d3b8"
+GLOW = "#ff5638"
+#         ink blue, map parchment, dark brass, black, pale brass
+COLORS = ("#2b3444", "#a18a62", "#8a6a3a", "#121316", "#c5a56a")
+
+R, DEEP, GAP = 7.6, 0.42, 1.7
+
+# Land on each half: rows of (up, from, to) as angles. The coasts are ours, not a real map.
+LAND = {
+    -1: ([(1.15, 0.55, 1.1), (0.95, 0.35, 1.2), (0.75, 0.25, 0.95), (0.55, 0.45, 1.0), (0.4, 0.6, 0.85)], [(0.05, 0.3, 0.75), (-0.15, 0.2, 0.95), (-0.4, 0.3, 0.85), (-0.65, 0.35, 0.65), (-0.85, 0.4, 0.55)]),
+    1: ([(1.05, 0.3, 0.9), (0.85, 0.2, 1.25), (0.6, 0.35, 1.3), (0.4, 0.3, 0.8), (0.25, 0.55, 0.7)], [(0.1, 0.95, 1.25), (-0.1, 0.45, 1.3), (-0.35, 0.3, 1.0), (-0.6, 0.35, 0.75)], [(-0.85, 0.5, 1.1), (-1.0, 0.45, 1.0)]),
+}
 
 
-def cells(points, outline):
-    """Splits an outline into one piece for each point: the part that is closer to it than to the others."""
-    for a in points:
-        piece = [Vector(v) for v in outline]
-        for b in points:
-            if b is a:
-                continue
-            mid, way = (a + b) / 2, b - a
-            kept = []
-            for v, w in zip(piece, piece[1:] + piece[:1]):
-                dv, dw = (v - mid).dot(way), (w - mid).dot(way)
-                if dv <= 0:
-                    kept.append(v)
-                if dv * dw < 0:
-                    kept.append(v.lerp(w, dv / (dv - dw)))
-            piece = kept
-        yield piece
+def ball(s, a, b, out=0.0):
+    """A point on one half. The half is pushed to its side, and a is 0 at the split."""
+    v = sphere((0, 0, -0.6), R + out, a, b, 1.0, DEEP)
+    return Vector((s * (abs(v.x) + GAP), v.y - 0.1, v.z))
 
 
 def build():
-    p = Part("ForbiddenRamPlate", (24, 8, 16), seed=812)
+    p = Part("ForbiddenRamPlate", (24, 8, 16), seed=88)
     carrier(p)
-    p.shared.add("Glow")
-    r = p.random
-    for s in (1, -1):
-        at = wing(s, (0.9, 1.7), (11.5, -0.2))
-        # The two halves slid past each other.
-        slip = 0.5 * s
-        edge = [(0.0, -7.3 + slip), (9.6, -7.3 + slip * 0.6), (10.7, -5.6), (10.5, 5.4), (9.2, 7.1 + slip), (0.7, 7.3 + slip), (0.1, 3.0), (0.8, 0.4), (0.0, -3.2)]
-        p.slab("Primary", at, half(edge, s), 0.9, 0.2, both=True)
-        up = at @ Matrix.Translation((0, 0, 0.7))
-        p.slab("Glow", up, half([tuple(v) for v in inset(edge, 0.35)], s), 0.35, 0.05)
-        # The land.
-        spots = []
-        for i in range(3):
-            for k in range(4):
-                spots.append(Vector((1.9 + i * 3.5 + r.uniform(-0.9, 0.9), -5.5 + k * 3.7 + (i % 2) * 1.2 + r.uniform(-0.8, 0.8))))
-        for n, piece in enumerate(cells(spots, edge)):
-            if n == (6 if s > 0 else 5):
-                # Open sea, with a row of islands.
-                mid = sum(piece, Vector((0, 0))) / len(piece)
-                for x, y, size in ((-1.0, 0.3, 0.6), (0.0, -0.2, 0.4), (0.6, -0.9, 0.5)):
-                    isle = [(mid.x + x + math.cos(a) * size * r.uniform(0.7, 1.1), mid.y + y + math.sin(a) * size * r.uniform(0.7, 1.1)) for a in (math.pi * i / 4 for i in range(8))]
-                    p.slab("Primary", up, half(isle, s), 0.8, 0.06)
-                continue
-            # Corners that are close together would fold over.
-            piece = [v for i, v in enumerate(piece) if (v - piece[i - 1]).length > 0.9]
-            shore = inset(piece, r.uniform(0.12, 0.45))
-            area = sum(a.x * b.y - b.x * a.y for a, b in zip(shore, shore[1:] + shore[:1])) / 2
-            if area < 2.5:
-                continue
-            # A coast: every edge gets bays and capes.
-            coast = []
-            for a, b in zip(shore, shore[1:] + shore[:1]):
-                count = max(round((b - a).length / 1.1), 1)
-                out = Vector(((b - a).y, -(b - a).x))
-                for i in range(count):
-                    bay = 0 if i == 0 else r.uniform(-0.38, 0.04)
-                    coast.append(a.lerp(b, i / count) + out.normalized() * bay)
-            high = r.uniform(0.75, 1.15)
-            p.slab("Primary", up, half([tuple(v) for v in coast], s), high, 0.05)
-            if area > 7:
-                # A mountain range on the bigger pieces.
-                mid = sum(coast, Vector((0, 0))) / len(coast)
-                ridge = [mid + (v - mid) * 0.5 for v in shore]
-                p.slab("Primary", up, half([tuple(v) for v in ridge], s), high + 0.4, 0.2)
-        for z in (5.0, -4.8):
-            shock(p, (s * 3.0, -1.9, z * 0.95), (s * 9.2, -0.75, z), 0.9, 8)
-    # The fault between the halves, with claws of bone that tear it open.
-    p.slab("Primary", on(FRONT, -1.2), [(-1.3, -6.9), (1.3, -6.9), (1.5, 0), (1.3, 6.9), (-1.3, 6.9), (-1.5, 0)], 1.6, 0.2, both=True)
-    fault = [(-0.5, -6.6), (0.5, -6.6), (0.75, -2.2), (0.3, 0.6), (0.7, 3.2), (0.4, 6.6), (-0.5, 6.6), (-0.3, 3.2), (-0.7, 0.6), (-0.2, -2.2)]
-    p.slab("Glow", on(FRONT, 0.2), fault, 0.6, 0.06)
-    for z in (-5.4, -1.8, 1.8, 5.4):
+    p.shared = set()
+    with p.group("Black core"):
+        p.slab("Hardware", on(FRONT, -0.9), box(-11.0, -5.2, 11.0, 5.2, 1.0), 1.0, 0.15, both=True)
+    with p.group("Two halves of the globe"):
         for s in (1, -1):
-            claw = [(s * 3.8, 2.5, z + 0.5), (s * 2.6, 3.4, z + 0.2), (s * 1.2, 3.3, z), (s * 0.35, 1.9, z - 0.1)]
-            p.horn("Accent", claw, [0.5, 0.55, 0.42, 0.1], 10, 0.8)
-    # Horns of bone at the four corners.
-    for s in (1, -1):
-        for z in (1, -1):
-            horn = [(s * 9.8, 0.4, z * 5.9), (s * 11.1, 0.9, z * 6.2), (s * 11.5, 2.2, z * 6.6), (s * 11.3, 3.7, z * 7.3)]
-            p.horn("Accent", horn, [0.75, 0.7, 0.45, 0.08], 10, 0.85)
+            rings = []
+            for i in range(13):
+                b = -1.5 + 3.0 * i / 12
+                front = [ball(s, math.pi / 2 * k / 10, b) for k in range(11)]
+                rings.append([tuple(v) for v in front] + [(s * (abs(front[-1].x)), front[-1].y, -0.8), (s * GAP, front[0].y, -0.8)])
+            p.loft("Primary", FRONT, rings)
+    with p.group("Continents of parchment"):
+        for s, lands in LAND.items():
+            for rows in lands:
+                crust(p, "Secondary", lambda a, b, out, s=s: ball(s, a, b, out), rows, 0.28)
+    with p.group("Molten inside"):
+        for s in (1, -1):
+            wall = [(math.sin(b) * (R - 0.35), math.cos(b) * (R - 0.35) * DEEP - 0.6) for b in (-1.35 + 2.7 * i / 12 for i in range(13))]
+            ring = [(y - 0.1, z) for y, z in wall] + [(wall[-1][0], -0.4), (wall[0][0], -0.4)]
+            p.loft("Glow", FRONT, [[(s * x, y, z) for y, z in ring] for x in (GAP - 0.18, GAP + 0.3)])
+    with p.group("Blade in the split"):
+        edge = [(-7.9, 0.4), (-6.0, 2.6), (-2.0, 3.75), (2.5, 3.75), (6.0, 2.9), (7.9, 1.0)]
+        for w, off in ((0.95, -0.9), (0.45, 0.0)):
+            rings = []
+            for y, z in edge:
+                rings.append([(-w, y, -0.8), (w, y, -0.8), (w, y, z + off), (w * 0.1, y, z + off * 0.4 + 0.15), (-w * 0.1, y, z + off * 0.4 + 0.15), (-w, y, z + off)])
+            p.loft("Hardware" if off else "Detail", FRONT, rings)
+    with p.group("Brass meridian on each side"):
+        for s in (1, -1):
+            path = [(s * (GAP + 0.6 + math.cos(b) * (R + 0.55)), math.sin(b) * (R - 0.25) - 0.1, -0.1) for b in (-1.35 + 2.7 * i / 12 for i in range(13))]
+            p.bent("Accent", [at(*v) for v in path], [0.9] * len(path), 0.5, FRONT.to_3x3() @ Vector((0, 0, 1)), 0.1)
+            for i in range(1, 12, 2):
+                x, y, z = path[i]
+                p.turned("Detail", at(x, y, z), at(x, y, z + 0.62), [(0, 0.2), (0.8, 0.2), (1, 0.12)], 8)
+    with p.group("Four shock absorbers push the halves apart"):
+        for s in (1, -1):
+            for y in (-6.4, 6.4):
+                shock(p, (-s * 3.4, 0.0, y), (-s * 11.0, 0.0, y * 0.86), 0.8, 7)
+            p.slab("Accent", on(FRONT, -0.8), box(s * 10.9 - 0.9, -6.6, s * 10.9 + 0.9, 6.6, 0.5), 1.4, 0.3, both=True)
+    with p.group("Cracks that run from the split"):
+        for s, b, pts in ((1, 0.12, (0.0, 0.2, 0.32, 0.5)), (-1, 0.18, (0.0, 0.16, 0.34, 0.55)), (1, -0.72, (0.0, 0.2, 0.32)), (-1, -0.95, (0.0, 0.22, 0.36))):
+            path = [ball(s, a, b + 0.09 * (-1) ** i, 0.05) for i, a in enumerate(pts)]
+            tube(p, "Glow", path, [0.24, 0.17, 0.05], 6)
     return p
