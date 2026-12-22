@@ -684,7 +684,7 @@ do
 			gap = math.max(gap, (thigh * Vector3.new(0, HALF, 0) - carried).Magnitude)
 			gap = math.max(gap, (thigh * PLAIN_KNEE - shin * PLAIN_KNEE).Magnitude)
 			local sole = block.CFrame * (foot * Vector3.new(0, -HALF, 0))
-			local over = (sole.Y - CLEARANCE) - height(sole.X, sole.Z)
+			local over = sole.Y - height(sole.X, sole.Z)
 			local flat = (block.CFrame * foot).UpVector:Dot(normal)
 			-- A foot that stays where it is and lies flat carries the mech. One that swings moves 1 stud a frame or more.
 			local last = stood[index]
@@ -713,6 +713,61 @@ do
 	-- Both feet stand still for about a third of each step.
 	assert(count > 60, `The feet only stood on the ground in {count} frames {name}`)
 	assert(gap < 1.5, `A leg came {gap} studs apart {name}`)
+end
+-- Over rolling hills a mech always has a foot on the ground, also in a hard turn at full speed. The bumps are 6 studs
+-- high and one leg stands lower than the other. This is the ground of the videos where both feet hung in the air.
+local function bumps(x: number, z: number): number
+	return 0.16 * x + 3 * math.sin(z / 21) * math.cos(x / 15) + 1.2 * math.sin(z / 11 - x / 9)
+end
+hill = function(from, _way)
+	local x, z = from.X, from.Z
+	local slope = Vector3.new(bumps(x - 1, z) - bumps(x + 1, z), 2, bumps(x, z - 1) - bumps(x, z + 1))
+	return { Position = Vector3.new(x, bumps(x, z), z), Normal = slope.Unit }
+end
+for name, turn in { ["straight ahead"] = 0, ["in a hard turn"] = 2 } do
+	local hiker, body, hikeLegs = mechWith(3, { 25, -25 })
+	local at, facing, high = Vector3.zero, 0, nil :: number?
+	local highest = -math.huge
+	for frame = 1, 600 do
+		facing += turn * FRAME
+		local way = CFrame.Angles(0, facing, 0)
+		local velocity = way * Vector3.new(0, 0, -60)
+		at += velocity * FRAME
+		-- It rides level over the highest ground under the box around its feet, and gets there as MechDrive's lift does.
+		local top = -math.huge
+		for x = -37, 37, 5 do
+			for z = -14, 14, 4 do
+				local spot = at + way * Vector3.new(x, 0, z)
+				top = math.max(top, bumps(spot.X, spot.Z))
+			end
+		end
+		local goal = top + CLEARANCE + HEIGHT
+		local now = high or goal
+		high = now + math.clamp((goal - now) * 15, -60, 60) * FRAME
+		body.CFrame = CFrame.new(at.X, high :: number, at.Z) * way
+		body.Position = body.CFrame.Position
+		body.AssemblyLinearVelocity, body.AssemblyAngularVelocity = velocity, Vector3.new(0, turn, 0)
+		for _, block in hikeLegs do
+			block.CFrame = body.CFrame * block.offset
+		end
+		animate(hiker, body, FRAME)
+		-- The lowest point of the lowest foot over the ground right under it.
+		local least = math.huge
+		for _, block in hikeLegs do
+			local _, _, foot = frames(block)
+			for _, x in { -WIDE, 0, WIDE } do
+				for _, z in { -LONG, 0, LONG } do
+					local point = block.CFrame * (foot * Vector3.new(x, -HALF, z))
+					least = math.min(least, point.Y - bumps(point.X, point.Z))
+				end
+			end
+		end
+		if frame > 90 then
+			highest = math.max(highest, least)
+		end
+	end
+	-- A foot is 16 studs long, so 1 stud on uneven ground still looks planted.
+	assert(highest < 1, `Both feet hung {highest} studs over the hills {name}`)
 end
 hill = nil
 

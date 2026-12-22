@@ -45,16 +45,14 @@ local SOFTEST = 0.25
 local STEP_FALL, HARDEST = 60, 2.5
 -- A leg stands on the ground if its sole is this close to the mech's lowest point, in studs.
 local FOOT_ROOM = 2
--- How far a foot reaches up or down to uneven ground, how far the body settles for the lowest one, and how much a leg
--- stretches before it has to. All are shares of the leg's length. Claude's picks, like the ones below.
-local REACH, MOST_SAG, SLACK = 0.4, 0.25, 0.02
+-- How far a foot reaches up or down to uneven ground, and how far the body settles for the lowest one. Both are shares
+-- of the leg's length. Claude's picks, like the ones below.
+local REACH, MOST_SAG = 0.4, 0.4
 -- The most a foot tilts to lie on a slope, in radians, and how quickly it goes to new ground. Per second.
 local MOST_TILT, FIND = math.rad(35), 14
--- How quickly the body settles for a low foot, and how quickly it comes back up. Slower up, so it doesn't pump with
--- every step on a slope. Per second.
-local SETTLE, RISE = 12, 2
--- A mech's soles stay this far over the ground, as in MechDrive.
-local CLEARANCE = 1
+-- How quickly a body that settled for a low foot comes back up. Slow, so it doesn't pump with every step on a slope.
+-- Per second.
+local RISE = 2
 -- A body closer to rest and slower than this has stopped bouncing. In studs, and in studs per second.
 local SETTLED, SETTLED_SPEED = 0.005, 0.05
 -- About how tall a mech is, in studs, to compare how far its top leans with how far it drops.
@@ -303,7 +301,8 @@ end
 -- Puts a leg's foot `shift` from where it rests and `edge` above that, with its toes `roll` radians up from the way
 -- it is `heading`, and turned `yaw` radians to the left. `tilt` lays the foot on a slope. The top of the leg goes
 -- `carried` from where it rests, along with the body. Everything is in the block's own space. The knee bends toward
--- `pole`.
+-- `pole`. Returns how much higher the top of the leg could be with this foot on the ground, in studs. Below 0, the foot
+-- is out of reach by that much.
 local function pose(
 	block: BasePart,
 	hipJoint: Weld,
@@ -316,7 +315,7 @@ local function pose(
 	roll: number,
 	yaw: number,
 	tilt: CFrame
-)
+): number
 	local hipRest, sole = ends(block)
 	local hip = hipRest + carried
 	local kneeJoint, kneeUp = weld(block, "Knee"), block:GetAttribute("Knee")
@@ -325,7 +324,7 @@ local function pose(
 		local planted = sole + shift + up * edge
 		hipJoint.C0 = facing(planted, (planted - hip).Unit, pole, up)
 			* facing(sole, (sole - hipRest).Unit, pole, up):Inverse()
-		return
+		return math.huge
 	end
 	local ankleJoint, ankleUp = weld(block, "Ankle"), block:GetAttribute("Ankle")
 	local rest = RESTS[Parts.jobs[block.Name]]
@@ -365,6 +364,11 @@ local function pose(
 	if ankleJoint then
 		ankleJoint.C0 = thighFrame:Inverse() * CFrame.new(-short) * footFrame
 	end
+	-- A foot in the air counts as if it was already down, so the body is low enough by the time it lands.
+	local down = target - up * edge - hip
+	local under = -down:Dot(up)
+	local aside = (down + up * under).Magnitude
+	return math.sqrt(math.max(Gait.longest(thigh, shin) ^ 2 - aside ^ 2, 0)) - under
 end
 
 -- What feet stand on: anything that stops a mech, except other mechs. Set at the start.
@@ -375,7 +379,7 @@ local groundParams: RaycastParams
 local function footingAt(pace: Pace, block: BasePart, sole: Vector3, length: number, seconds: number): Footing
 	local reach = REACH * length
 	local hit = workspace:Raycast(sole + Vector3.yAxis * reach, Vector3.yAxis * -2 * reach, groundParams)
-	local height = if hit then hit.Position.Y + CLEARANCE else sole.Y
+	local height = if hit then hit.Position.Y else sole.Y
 	local normal = if hit then hit.Normal else Vector3.yAxis
 	local last = pace.footings[block]
 	if last then
@@ -727,7 +731,8 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	if pace.skate > 0 then
 		bounced = CFrame.new(0, -CROUCH * pace.skate, 0) * CFrame.Angles(0, 0, SKATE_LEAN * push * stroke) * bounced
 	end
-	pace.sag = approach(pace.sag, pace.sink, if pace.sink < pace.sag then SETTLE else RISE, seconds)
+	-- Down at once, or the foot that lands would hang over the ground.
+	pace.sag = math.min(pace.sink, approach(pace.sag, pace.sink, RISE, seconds))
 	pace.sink = 0
 	if pace.sag ~= 0 then
 		bounced = CFrame.new(0, pace.sag, 0) * bounced
@@ -780,13 +785,10 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 			local gap = math.clamp((footing.height - flat.Y) * down, -REACH * length, REACH * length)
 			stepped += Vector3.yAxis * gap
 			tilt = layOn(block.CFrame:VectorToObjectSpace(footing.normal), up, down)
-			if lift == 0 or pace.step == 0 then
-				pace.sink = math.max(math.min(pace.sink, gap + SLACK * length), -MOST_SAG * length)
-			end
 		end
 		local shift = turnTo * stepped
 		local hip = root.CFrame:PointToObjectSpace(block.CFrame * hipRest)
-		pose(
+		local room = pose(
 			block,
 			joint,
 			shift,
@@ -799,6 +801,9 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 			pace.yaw,
 			tilt
 		)
+		if pace.footings[block] and pace.air == 0 then
+			pace.sink = math.max(math.min(pace.sink, pace.sag + room), -MOST_SAG * length)
+		end
 
 		local raised = edge > OFF_GROUND * length
 		-- Feet that come down because the mech starts to skate only roll on. A landing after a jump still counts.
