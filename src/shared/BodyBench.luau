@@ -89,6 +89,15 @@ end
 
 function BodyBench.build(kind: string, most: number): BuildRules.Build
 	local build = table.clone(StarterKit.build)
+	if kind == "armed" then
+		-- Twelve guns of several grades go on first, so there is room for them.
+		local guns = { "MilitaryScattergun", "WarlordRailgun", "GodScattergun", "JunkCannon" }
+		local start = #build
+		grow(build, { 1, 2, 3, 5, 6 }, function(count: number): string?
+			return if count < start + 12 then guns[count % #guns + 1] else nil
+		end)
+		kind = "shapes"
+	end
 	local cubes = if kind == "shapes" then most * 2 // 3 elseif kind == "mostly shapes" then most * 2 // 5 else most
 	grow(
 		build,

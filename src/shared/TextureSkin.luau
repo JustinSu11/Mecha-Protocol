@@ -76,4 +76,36 @@ function TextureSkin.cover(block: BasePart, at: CFrame, name: string, hidden: ((
 	end
 end
 
+-- For parts with a model of their own, such as legs and guns. Only the two main colors get the picture: the accent, the
+-- bare metal and the glow stay. How it gets there: "texture" lays the see-through picture on every side of a mesh,
+-- "material" gives the mesh a MaterialVariant named `Test_<name>` with the picture in its own colors.
+function TextureSkin.coverModel(block: BasePart, name: string, how: string)
+	local ids, skin = TextureSkin.IDS[name], block:FindFirstChild("Skin")
+	for _, channel in { "Primary", "Secondary" } do
+		local folder = skin and skin:FindFirstChild(channel)
+		for _, item in if folder then folder:GetDescendants() else {} do
+			if not item:IsA("MeshPart") then
+				continue
+			elseif how == "material" then
+				item.Color = Color3.new(1, 1, 1)
+				item.Material = Enum.Material.Metal
+				item.MaterialVariant = `Test_{name}`
+				continue
+			end
+			for side in TextureSkin.SIDES do
+				local texture = Instance.new("Texture")
+				texture.Name = "Surface"
+				texture.Face = (Enum.NormalId :: any)[side]
+				texture.StudsPerTileU, texture.StudsPerTileV = TextureSkin.TILE, TextureSkin.TILE
+				texture.ColorMapContent = Content.fromUri(ids.paint)
+				if ids.glow then
+					texture.EmissiveMaskContent = Content.fromUri(ids.glow)
+					texture.EmissiveStrength = 3
+				end
+				texture.Parent = item
+			end
+		end
+	end
+end
+
 return TextureSkin

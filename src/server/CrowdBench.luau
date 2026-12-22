@@ -15,15 +15,33 @@ local COUNT, COLUMNS, GAP = 32, 8, 150
 local PAD = CFrame.new(0, 3000, 0)
 local SETTLE, SAMPLE = 14, 10
 
-type Setup = { name: string, kind: string, parts: number, mixed: boolean?, textures: string? }
+type Setup = { name: string, kind: string, parts: number, mixed: boolean?, textures: string?, models: string? }
 local SETUPS: { Setup } = {
 	{ name = "empty", kind = "cubes", parts = 0 },
-	{ name = "shapes A, plain", kind = "shapes", parts = 400 },
-	{ name = "shapes A, visible sides", kind = "shapes", parts = 400, textures = "visible" },
-	{ name = "shapes A, all sides", kind = "shapes", parts = 400, textures = "all" },
+	{ name = "armed A, plain", kind = "armed", parts = 400 },
+	{ name = "armed A, blocks textured", kind = "armed", parts = 400, textures = "visible" },
+	{
+		name = "armed A, blocks and parts with textures",
+		kind = "armed",
+		parts = 400,
+		textures = "visible",
+		models = "texture",
+	},
+	{
+		name = "armed A, blocks with textures, parts with materials",
+		kind = "armed",
+		parts = 400,
+		textures = "visible",
+		models = "material",
+	},
 	{ name = "mostly shapes B, plain", kind = "mostly shapes", parts = 400 },
-	{ name = "mostly shapes B, visible sides", kind = "mostly shapes", parts = 400, textures = "visible" },
-	{ name = "mostly shapes B, all sides", kind = "mostly shapes", parts = 400, textures = "all" },
+	{
+		name = "mostly shapes B, all with textures",
+		kind = "mostly shapes",
+		parts = 400,
+		textures = "visible",
+		models = "texture",
+	},
 }
 
 function CrowdBench.start(folder: Folder)
@@ -75,6 +93,7 @@ function CrowdBench.start(folder: Folder)
 				local made: { Model } = {}
 				workspace:SetAttribute("TextureTest", now.textures or "")
 				workspace:SetAttribute("TextureName", "mixed")
+				workspace:SetAttribute("TextureParts", now.models or "")
 				if now.parts > 0 then
 					local build = BodyBench.build(now.kind, now.parts)
 					if now.mixed then

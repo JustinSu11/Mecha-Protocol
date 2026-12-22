@@ -174,7 +174,13 @@ local function coverAll(mech: Model, build: BuildRules.Build)
 		end
 	end
 	for _, block in mech:GetChildren() do
-		if not block:IsA("BasePart") or not Parts.block[block.Name] then
+		if not block:IsA("BasePart") or not Parts.list[block.Name] then
+			continue
+		elseif not Parts.block[block.Name] then
+			local how = workspace:GetAttribute("TextureParts")
+			if how == "texture" or how == "material" then
+				TextureSkin.coverModel(block, picture, how)
+			end
 			continue
 		end
 		local at = root.CFrame:ToObjectSpace(block.CFrame)
