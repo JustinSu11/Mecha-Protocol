@@ -144,7 +144,7 @@ Please take the last step of [the new mech dock](maps/dock-design.md). It needs 
 | First view | 118, 14, 3544 | 0, 55, 3656 |
 | Mech driving out | 60, 20, 3426 | 0, 50, 3616 |
 
-### D194. Judge the remade armor, and recheck five guns
+### D194. Judge the remade armor, seekers and repair beams, and recheck five guns
 
 - **Owner:** Danny's agent
 - **Status:** open
@@ -157,9 +157,9 @@ Thanks for the reviews. Your five changes are in, so please look at those five s
 **What I need:**
 
 1. **Five revised sheets.** On [Grenadier](models/launchers/MilitaryLauncher.jpg) the cheek, the deck and the keel end 1.5 studs earlier, so the narrow tube shows from 4.8 studs in front, before it was 6.3. The muzzle didn't move. On [Firebloom](models/launchers/CataclysmLauncher.jpg) the petals open to the full 14 studs, and the collar behind them is a tenth narrower. On [Hailfire](models/mortars/CataclysmMortar.jpg) two big shells stand behind the doors with their pale fins above the roof bars. On [Fireworks Stand](models/flak/SalvageFlak.jpg) three fireworks stand in a row on steps instead of the canopy, the tallest in the middle. On [Empty Sky](models/flak/ExtinctionFlak.jpg) the neck bends down, the ring stands free above it, and the front shroud ends one stud earlier.
-2. **The critique.** Answer the seven questions in [models/README.md](models/README.md) for [the seven plates](models/plates.md), [the eight ram plates](models/rams.md) and [the eight shields](models/shields.md). Say also if each style still shows next to its neighbors.
+2. **The critique.** Answer the seven questions in [models/README.md](models/README.md) for [the seven plates](models/plates.md), [the eight ram plates](models/rams.md), [the eight shields](models/shields.md), [the eight seekers](models/seekers.md) and [the eight repair beams](models/repair-beams.md). Say also if each style still shows next to its neighbors.
 3. **The drone between two mortars,** once the new mortars are in the shared place. I will write here when they are in. No corner reaches further than 11.57 studs from the axis now, and before it was 12.06. Repeat your sweep only if you see them touch.
-4. **Six effects that lost their place.** Aegis, Event Horizon, Judgment, Continent Splitter, Sanctuary and Untouchable have a new shape, so their own effects have to move. The new places are in the three pages above. Some rows in [effects/parts.md](references/effects/parts.md) describe things that are gone, such as the keyhole and the rose window. What the effect does now is up to you.
+4. **Eighteen effects that lost their place.** Aegis, Event Horizon, Judgment, Continent Splitter, Sanctuary, Untouchable, and all seekers and repair beams from Warlord up have a new shape, so their own effects have to move. The new places are in the pages above. Some rows in [effects/parts.md](references/effects/parts.md) describe things that are gone, such as the keyhole, the rose window and the lantern of Last Rites. What the effect does now is up to you.
 
 **How we know it works:** each part has seven times yes or at most three named changes.
 

@@ -1,50 +1,65 @@
-"""Long Shadow: the Colossus seeker. A sundial: cast blocks at the breech, and a long dark blade under the barrel with a thin burning edge."""
+"""Long Shadow: the Colossus seeker. A giant sundial: the barrel is the pointer inside a stone half ring, and a blade stands on the
+dial at the back."""
 
 import math
 
-from mathutils import Matrix
+from mathutils import Vector
 
+from kit.blend import scars, spot
 from kit.kit import Part, box
-from kit.seeker import base
-from kit.small import PLATE
-from kit.weapon import SIDES, bottom, cross, flank_slab, right, top
+from kit.seeker import antenna, barrel, base, block
+from kit.weapon import SIDES, cross, right, top
 
 GRADE = "Colossus"
-GLOW = "#ffb02e"
+GLOW = "#ffb347"
+#         pale limestone, blue slate, bronze, black, green copper
+COLORS = ("#b5a98f", "#566169", "#93703a", "#1a1a1c", "#6d9484")
+DIAL = -6.85
 
 
 def build():
-    p = Part("ColossusSeeker", (8, 20, 8), seed=1008)
-    base(p, "Long leash", PLATE, box(-3.95, -3.95, 3.95, 3.95, 1.15))
-    # Cast blocks in steps, with deep joints between them.
-    for k, (y0, y1, w, h) in enumerate(((-9.3, -7.4, 3.0, 2.9), (-7.2, -4.2, 3.6, 3.5))):
-        for z0, z1 in ((-h, -0.12), (0.12, h)):
-            flank_slab(p, "Primary", 1.45, box(y0, z0, y1, z1, 0.35), w - 1.45, 0.3)
-        p.slab("Primary", top(2.4), box(-1.6, y0, 1.6, y1, 0.3), h - 2.35, 0.25)
-        p.slab("Primary", bottom(-2.4), box(-1.6, y0, 1.6, y1, 0.3), h - 2.35, 0.25)
-    # The dial on both sides of the breech: an arc of hours and its pointer.
-    for side, sign in SIDES:
-        place = side(3.55 * sign) @ Matrix.Translation((-5.7 * sign, -1.4, 0))
-        for i in range(7):
-            a = math.pi * (0.06 + 0.88 * i / 6)
-            at = place @ Matrix.Rotation(a, 4, "Z")
-            p.slab("Accent", at, box(0.85, -0.12, 1.4 if i % 3 else 1.25, 0.12, 0.04), 0.32, 0.06)
-        p.slab("Accent", place, [(-1.35, -0.45), (1.35, -0.45), (1.35, -0.15), (-1.35, -0.15)], 0.3, 0.07)
-        p.slab("Accent", place @ Matrix.Rotation(1.15 if sign > 0 else math.pi - 1.15, 4, "Z") @ Matrix.Translation((0, 0, -0.1)), [(0, -0.2), (0.85, -0.05), (0.85, 0.05), (0, 0.2)], 0.48, 0.03)
-    # The collar around the barrel, a block with stepped sides.
-    p.slab("Primary", cross(4.6), box(-2.2, -2.4, 2.2, 1.9, 0.6), 1.5, 0.3, both=True)
-    p.slab("Primary", cross(5.4), box(-1.6, -1.8, 1.6, 1.4, 0.5), 2.0, 0.3, both=True)
-    # The shadow: a blade that gets longer and thinner to the front, between two lines of light.
-    blade = [(2.6, -3.7), (6.0, -3.5), (9.9, -1.15), (9.9, -0.85), (7.0, -0.75), (4.4, -0.75), (2.6, -1.5)]
-    p.slab("Primary", right(-0.4), blade, 0.8, 0.16, both=True)
-    rim = [(3.2, -3.95), (6.1, -3.75), (9.95, -1.4), (9.95, -1.08), (6.0, -3.25), (3.2, -3.4)]
-    p.slab("Glow", right(-0.17), rim, 0.34, 0.05, both=True)
-    for side, sign in SIDES:
-        streak = [(4.9, -1.35), (9.2, -1.06), (9.2, -0.98), (4.9, -1.1)]
-        p.slab("Glow", side(0.36 * sign), streak if sign > 0 else [(-a, b) for a, b in reversed(streak)], 0.16, 0.03)
-        p.slab("Accent", side(0.36 * sign), box(3.3 * sign - 0.4, -2.9, 3.3 * sign + 0.4, -1.7, 0.15), 0.35, 0.1)
-        p.bolt(side(0.71 * sign), 3.3 * sign, -2.3, 0, 0.2)
-    for s in (1, -1):
-        p.hose([(s * 1.4, -3.9, -2.2), (s * 1.75, -0.6, -3.2), (s * 1.5, 2.6, -2.2), (s * 1.0, 4.2, -1.6)], 0.2, "Detail", 10)
-    p.vent(top(2.5, -1.2), 1.7, 1.8, 3, "Accent")
+    p = Part("ColossusSeeker", (8, 20, 8), seed=802)
+    base(p, high=3.2)
+    with p.group("Long barrel with a lit edge"):
+        barrel(p, "Hardware", [(4.3, 1.1), (5.0, 1.1), (5.3, 0.7), (8.9, 0.62), (9.0, 0.82), (9.8, 0.82), (10, 0.7)], 0.38)
+        for _, s in SIDES:
+            p.bent("Glow", [(s * 0.66, 5.3, 0), (s * 0.63, 7.0, 0), (s * 0.6, 8.9, 0)], [0.4, 0.28, 0.14], 0.16, (0, 0, 1), 0.03)
+    with p.group("Half ring of stone"):
+        arc = [math.radians(d) for d in range(158, 383, 9)]
+        p.bent("Primary", [spot(a, 3.45, 7.0) for a in arc], [3.2] * len(arc), 0.55, (0, 1, 0), 0.12)
+    with p.group("Bronze edges with hour marks"):
+        for y in (5.5, 8.5):
+            p.bent("Accent", [spot(a, 3.6, y) for a in arc], [0.45] * len(arc), 0.7, (0, 1, 0), 0.08)
+        for k in range(13):
+            a = math.radians(180 + k * 15)
+            long = 1.15 if k % 3 == 0 else 0.6
+            p.turned("Hardware", spot(a, 3.16, 7.0 - long), spot(a, 3.16, 7.0 + long), [(0, 0.09), (0.1, 0.14), (0.9, 0.14), (1, 0.09)], 6)
+    with p.group("Three arms that hold the ring"):
+        for d in (200, 270, 340):
+            a = math.radians(d)
+            p.horn("Secondary", [spot(a, 1.0, 4.6), spot(a, 2.4, 5.0), spot(a, 3.4, 6.0)], [0.62, 0.55, 0.42], 6)
+    with p.group("Antenna"):
+        antenna(p, "Accent", "Accent", 9.6)
+    with p.group("Stone foot in three courses"):
+        for k, (z0, z1, w) in enumerate(((-3.7, -2.0, 3.6), (-2.0, -0.2, 3.2), (-0.2, 1.7, 3.45))):
+            block(p, "Secondary" if k == 1 else "Primary", -9.9 + k * 0.15, -4.35, w, z0 + 0.05, z1, 0.3, 0.25)
+        for _, s in SIDES:
+            scars(p, right(s * 3.6, -7.0, -2.85) if s > 0 else right(-3.6, -7.0, -2.85), 1.6, 0.4, 4, "Secondary")
+    with p.group("Round dial"):
+        p.turned("Primary", (0, DIAL, 1.6), (0, DIAL, 2.35), [(0, 2.7), (0.3, 3.02), (0.8, 3.02), (1, 2.85)], 32)
+        ring = [(math.cos(math.tau * i / 32) * 2.75, math.sin(math.tau * i / 32) * 2.75) for i in range(32)]
+        p.band("Accent", top(2.3, DIAL), ring, 0, 0.35, 0, 0.16)
+        for k in range(11):
+            a = math.radians(-60 - 30 + k * 30)
+            d = Vector((math.cos(a), math.sin(a), 0))
+            c = Vector((0, DIAL, 2.38))
+            p.turned("Hardware", c + d * 1.5, c + d * 2.3, [(0, 0.1), (1, 0.14)], 6)
+    with p.group("Bronze blade with a glowing edge"):
+        p.slab("Accent", right(-0.22), [(-9.1, 2.3), (-4.75, 2.3), (-4.75, 3.85), (-5.2, 3.85)], 0.44, 0.06, both=True)
+        p.turned("Glow", (0, -8.9, 2.42), (0, -5.1, 3.82), [(0, 0.12), (0.5, 0.17), (1, 0.12)], 8)
+    with p.group("Copper that ran down the stone"):
+        for x, w, z in ((-2.2, 0.5, 0.2), (-1.3, 0.3, 0.8), (0.9, 0.42, -0.6), (1.9, 0.3, 0.5)):
+            p.bent("Detail", [(x, -9.55, 1.6), (x + 0.05, -9.66, z + 0.5), (x, -9.72, z - 0.4)], [w, w * 1.1, w * 0.4], 0.3, (1, 0, 0), 0.04)
+    with p.group("Black core with the light strip"):
+        p.slab("Hardware", cross(4.9), box(-1.7, -1.7, 1.7, 1.9, 0.6), 0.8, 0.15, both=True)
     return p

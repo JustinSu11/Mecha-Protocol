@@ -1,66 +1,81 @@
-"""Lifeline: the Warlord repair beam. A winch with a braided cord of light that is wound along the rod, and a grappling hook under it."""
+"""Lifeline: the Warlord repair beam. Three lifebuoys around a long rod, and the winch behind lets out a rope that glows."""
 
 import math
 
-from mathutils import Matrix
+from mathutils import Vector
 
-from kit.kit import Part, box
-from kit.mender import base
-from kit.small import PLATE
-from kit.weapon import SIDES, bottom, cross, flank, flank_slab, right, top
+from kit.blend import FLAT, coil, scars_on, spot
+from kit.kit import Part
+from kit.mender import HOOPS, rod
+from kit.seeker import base, block
+from kit.weapon import SIDES, right
 
 GRADE = "Warlord"
 GLOW = "#35c46a"
+#         signal red, chalk white, hemp rope, black iron, brass
+COLORS = ("#b23a2c", "#dcd5c4", "#ab8a55", "#1a1a1c", "#c39a4a")
 
 
-def braid(p, channel, path, r, strands=3, turns=7):
-    """A cord of strands that are twisted around each other along a path."""
-    for k in range(strands):
-        points = []
-        for i, (x, y, z) in enumerate(path):
-            a = turns * math.tau * i / len(path) + math.tau * k / strands
-            points.append((x + math.cos(a) * r * 0.55, y + math.sin(a) * r * 0.55, z + math.sin(a) * r * 0.55))
-        p.horn(channel, points, [r * 0.7], 6)
+def buoy(p, y, r, thick):
+    """A lifebuoy around the rod: four red and four white pieces, and a rope that hangs along its edge."""
+    n = 8
+    for i in range(n):
+        rings = []
+        for k in range(6):
+            a = math.tau * (i + k / 5) / n
+            c, out = spot(a, r, y), spot(a, 1, 0)
+            rings.append([tuple(c + out * math.cos(t) * thick + Vector((0, math.sin(t) * thick, 0))) for t in (math.tau * j / 14 for j in range(14))])
+        p.loft("Primary" if i % 2 else "Secondary", FLAT, rings)
+    for i in range(4):
+        a0 = math.tau * (2 * i + 0.5) / 8
+        far = r + thick * 0.95
+        p.horn("Accent", [spot(a0, far, y), spot(a0 + 0.4, far + 0.12, y - 0.25), spot(a0 + 0.8, far - 0.02, y - 0.38), spot(a0 + 1.2, far + 0.12, y - 0.25), spot(a0 + math.pi / 2, far, y)], [0.1] * 3, 6)
 
 
 def build():
-    p = Part("WarlordRepairBeam", (8, 20, 8), seed=1107)
-    base(p, "Long beam", PLATE, [(-3.95, -2.2), (-2.3, -3.95), (2.6, -3.95), (4.6, -1.2), (4.6, 1.2), (2.6, 3.95), (-2.3, 3.95), (-3.95, 2.2)])
-    # The cord: five loose turns around the rod, from the winch to the last ring.
-    count = 64
-    path = []
-    for i in range(count + 1):
-        t = i / count
-        a = t * 5 * math.tau + math.pi / 2
-        r = 1.15 - 0.35 * t
-        path.append((math.cos(a) * r, 4.3 + t * 4.9, math.sin(a) * r))
-    p.horn("Glow", path, [0.22], 6)
-    braid(p, "Glow", [(0, 4.3 - k * 0.35, 1.15 + math.sin(k * 0.42) * 1.4) for k in range(9)], 0.26)
-    # The winch on the roof: a drum between two cheeks, with more of the cord on it.
-    p.slab("Primary", top(2.5), box(-1.8, -8.6, 1.8, 2.0, 0.5), 0.4, 0.12)
-    for s in (1, -1):
-        p.slab("Primary", right(s * 1.35 - 0.25), [(-2.2, 2.7), (2.0, 2.7), (1.2, 3.95), (-1.4, 3.95)], 0.5, 0.12, both=True)
-    p.turned("Accent", (-1.2, -0.1, 3.0), (1.2, -0.1, 3.0), [(0, 0.5), (1, 0.5)], 16)
-    for k in range(5):
-        x = -0.88 + k * 0.44
-        p.turned("Glow", (x - 0.2, -0.1, 3.0), (x + 0.2, -0.1, 3.0), [(0, 0.66), (0.3, 0.86), (0.7, 0.86), (1, 0.66)], 18)
-    # Pointed shields on the breech, and a crown around its end.
-    flank(p, 1.5, [(-9.0, -1.2), (-7.0, -3.4), (-4.3, -3.4), (-4.3, 3.4), (-7.0, 3.4), (-9.0, 1.2)], 1.3, layer="Primary")
-    for side, sign in SIDES:
-        knot = [(math.cos(math.tau * i / 6) * 0.75, math.sin(math.tau * i / 6) * 0.75) for i in range(6)]
-        p.slab("Accent", side(2.9 * sign) @ Matrix.Translation((-6.4 * sign, 0, 0)), knot, 0.6, 0.14)
-    for i in range(5):
-        a = math.pi * (0.02 + 0.96 * i / 4)
-        c, s = math.cos(a), math.sin(a)
-        p.horn("Accent", [(c * 1.5, -8.3, s * 1.7), (c * 2.3, -9.0, s * 2.5), (c * 2.3, -9.95, s * 3.1)], [0.42, 0.36, 0.04], 6, 0.5, (-s, 0, c))
-    for k, y in enumerate((-7.2, -4.4, -2.6)):
-        p.slab("Primary", top(2.8), [(-1.6, y - 0.8), (1.6, y - 0.8), (1.6, y + 0.2), (0, y + 1.1), (-1.6, y + 0.2)] if k < 2 else box(-1.0, -2.9, 1.0, -2.3, 0.1), 0.6, 0.15)
-    # The hook, with three flukes, under the rod.
-    p.slab("Primary", cross(4.7), box(-1.5, -2.5, 1.5, -0.4, 0.5), 1.4, 0.25, both=True)
-    p.turned("Accent", (0, 3.6, -2.7), (0, 7.6, -2.7), [(0, 0.25), (0.02, 0.38), (0.9, 0.3), (1, 0.4)], 12)
-    for a in (-math.pi / 2, math.pi / 6, math.pi * 5 / 6):
-        c, s = math.cos(a), math.sin(a)
-        p.horn("Accent", [(0, 7.4, -2.7), (c * 0.6, 8.1, -2.7 + s * 0.55), (c * 1.25, 7.5, -2.7 + s * 1.05), (c * 1.3, 6.6, -2.7 + s * 1.1)], [0.3, 0.3, 0.26, 0.04], 6)
-    p.slab("Primary", bottom(-2.5), box(-1.7, -8.2, 1.7, 3.6, 0.5), 0.6, 0.2)
-    flank_slab(p, "Accent", 1.45, [(3.3, -0.9), (4.6, -0.5), (4.6, 0.5), (3.3, 0.9)], 0.5, 0.12)
+    p = Part("WarlordRepairBeam", (8, 20, 8), seed=703)
+    base(p, scratch="Detail", back=-5.0)
+    with p.group("Long rod"):
+        rod(p, "Detail", 0.45)
+    with p.group("Three lifebuoys"):
+        for y, r, thick in zip(HOOPS, (2.95, 2.2, 1.5), (0.8, 0.66, 0.52)):
+            buoy(p, y, r, thick)
+        scars_on(p, lambda u, v: spot(u, 2.95 + 0.8 * math.cos(v), 5.3 + 0.8 * math.sin(v)), (0.1, 1.2), (0.3, 1.0), 5, "Hardware")
+    with p.group("Spokes"):
+        for y, r in zip(HOOPS, (2.95, 2.2, 1.5)):
+            for i in range(3):
+                a = math.tau * i / 3 + math.pi / 2
+                p.turned("Hardware", spot(a, 0.25, y), spot(a, r - 0.3, y), [(0, 0.2), (1, 0.16)], 8)
+    with p.group("Rope that glows"):
+        coil(p, "Glow", 5.0, 9.2, 0.62, 5, 0.19)
+    with p.group("Winch drum full of rope"):
+        c = Vector((0, -6.9, 0.1))
+        p.turned("Hardware", c - Vector((3.5, 0, 0)), c + Vector((3.5, 0, 0)), [(0, 0.8), (1, 0.8)], 16)
+        steps = [(0, 1.0)]
+        for k in range(9):
+            t = (k + 0.5) / 9
+            steps += [(t - 0.05, 2.35), (t - 0.02, 2.6), (t + 0.02, 2.6), (t + 0.05, 2.35)]
+        p.turned("Accent", c - Vector((2.45, 0, 0)), c + Vector((2.45, 0, 0)), steps + [(1, 1.0)], 28)
+        p.bent("Glow", [c + Vector((1.1, math.sin(t) * 2.66, math.cos(t) * 2.66)) for t in (math.tau * i / 24 for i in range(25))], [0.42] * 25, 0.2, (1, 0, 0), 0.05)
+    with p.group("Red drum cheeks"):
+        for _, s in SIDES:
+            a, b = c + Vector((s * 2.4, 0, 0)), c + Vector((s * 3.05, 0, 0))
+            p.turned("Primary", a, b, [(0, 2.8), (0.2, 3.05), (0.8, 3.05), (1, 2.8)], 32)
+            for i in range(6):
+                t = math.tau * i / 6
+                q = b + Vector((0, math.cos(t) * 1.9, math.sin(t) * 1.9))
+                p.turned("Hardware", q - Vector((s * 0.1, 0, 0)), q + Vector((s * 0.08, 0, 0)), [(0, 0.5), (1, 0.45)], 14)
+    with p.group("Winch frame"):
+        for _, s in SIDES:
+            p.slab("Secondary", right(s * 3.35 - 0.2), [(-9.0, -3.9), (-4.9, -3.9), (-4.4, -3.2), (-6.1, 0.9), (-7.7, 0.9), (-9.4, -3.2)], 0.45, 0.1)
+        block(p, "Secondary", -9.0, -4.6, 3.1, -3.95, -3.3, 0.15, 0.12)
+    with p.group("Crank"):
+        p.turned("Detail", (3.2, -6.9, 0.1), (3.85, -6.9, 0.1), [(0, 0.8), (0.5, 0.8), (1, 0.55)], 14)
+        p.horn("Hardware", [(3.7, -6.9, 0.1), (3.72, -8.1, 1.2), (3.72, -9.0, 2.1)], [0.3, 0.26, 0.26], 8)
+        p.turned("Detail", (3.2, -9.0, 2.1), (3.95, -9.0, 2.1), [(0, 0.4), (0.2, 0.46), (0.8, 0.46), (1, 0.38)], 12)
+    with p.group("Grappling hook on the roof"):
+        p.turned("Hardware", (0, -4.2, 3.55), (0, 1.6, 3.55), [(0, 0.24), (1, 0.28)], 10)
+        for s in (-1, 1):
+            p.horn("Hardware", [(0, 1.4, 3.55), (s * 0.8, 2.5, 3.6), (s * 1.35, 1.7, 3.6), (s * 1.4, 0.7, 3.62)], [0.28, 0.26, 0.2, 0.04], 8)
+        p.horn("Accent", [(0, -4.1, 3.55), (0.4, -4.9, 3.3), (0.6, -5.9, 2.7)], [0.26] * 3, 8)
     return p
