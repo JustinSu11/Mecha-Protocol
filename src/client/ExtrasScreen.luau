@@ -1,10 +1,13 @@
 --!strict
 -- The shop's Extras tab: the starter pack until it is bought, boosts for the whole server, and the limited palettes with
--- how many copies are left. Built to the frames in docs/screens/extras.
+-- how many copies are left, and the mech looks, each with a page of its own. Built to the frames in docs/screens/extras.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local RunService = game:GetService("RunService")
 local LimitedStock = require(Shared:WaitForChild("LimitedStock"))
+local BuildRules = require(Shared:WaitForChild("BuildRules"))
+local Looks = require(Shared:WaitForChild("Looks"))
 local MotionSteps = require(Shared:WaitForChild("MotionSteps"))
 local OfferFit = require(Shared:WaitForChild("OfferFit"))
 local Paint = require(Shared:WaitForChild("Paint"))
@@ -14,6 +17,9 @@ local UiText = require(Shared:WaitForChild("UiText"))
 local Builder = require(script.Parent:WaitForChild("Builder"))
 local BuyButton = require(script.Parent:WaitForChild("BuyButton"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local LookPage = require(script.Parent:WaitForChild("LookPage"))
+local LookStage = require(script.Parent:WaitForChild("LookStage"))
+local MechLooks = require(script.Parent:WaitForChild("MechLooks"))
 local OfferCard = require(script.Parent:WaitForChild("OfferCard"))
 local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
@@ -207,12 +213,23 @@ function ExtrasScreen.start()
 		end)
 		busy = false
 	end
-	-- The price at a card's foot. Without a product it isn't for sale yet.
-	local function showPrice(card: OfferCard.Offer, kind: Products.Kind, id: string): boolean
+	local function priceOf(kind: Products.Kind, id: string): string?
 		local offer = Products.offers(kind, id)[1]
 		local robux = offer and RobuxPrices.get(offer.product)
+		return if robux then UiText.number(robux) else nil
+	end
+	local page = LookPage.create(menu, 100, function(id)
+		ask("Look", id)
+	end)
+	-- Whether the cards show, and not the page of a look.
+	local function isHome(): boolean
+		return menu.isShown() and page.look() == nil
+	end
+	-- The price at a card's foot. Without a product it isn't for sale yet.
+	local function showPrice(card: OfferCard.Offer, kind: Products.Kind, id: string): boolean
+		local robux = priceOf(kind, id)
 		if robux then
-			card.setPrice(UiText.number(robux), "Robux")
+			card.setPrice(robux, "Robux")
 		else
 			card.setWords("SOON", false)
 		end
@@ -220,13 +237,27 @@ function ExtrasScreen.start()
 	end
 
 	local starterTitle = Ui.section(panel, "Starter pack: once for each pilot", 1)
-	local starterRow, starter = StarterCard.create(panel, 2, menu.isShown)
+	local starterRow, starter = StarterCard.create(panel, 2, isHome)
 	starter.button.Activated:Connect(function()
 		ask("StarterPack", "")
 	end)
 
-	Ui.section(panel, "Server boosts: double match rewards for everyone here", 3)
-	local boostRow = addRow(panel, 4)
+	-- Looks only show once their pieces are in the place.
+	local lookTitle = Ui.section(panel, "Mech looks: colors and effects for your whole mech", 3)
+	local lookRow = addRow(panel, 4)
+	local looks: { [string]: { card: OfferCard.Offer, stage: LookStage.Stage } } = {}
+	for order, look in Looks.list do
+		local card = OfferCard.create(lookRow, order)
+		card.paint("Teal")
+		card.name.Text = string.upper(look.name)
+		looks[look.id] = { card = card, stage = LookStage.create(card.view) }
+		card.button.Activated:Connect(function()
+			page.open(look)
+		end)
+	end
+
+	local boostTitle = Ui.section(panel, "Server boosts: double match rewards for everyone here", 5)
+	local boostRow = addRow(panel, 6)
 	local boosts: { [ServerBoost.Kind]: OfferCard.Offer } = {}
 	local stamps: { Stamp } = {}
 	for order, kind in ServerBoost.KINDS do
@@ -245,14 +276,14 @@ function ExtrasScreen.start()
 			ask("ServerBoost", kind)
 		end)
 	end
-	animateBoosts(boostRow, panel, stamps, menu.isShown)
+	animateBoosts(boostRow, panel, stamps, isHome)
 
-	Ui.section(
+	local paletteTitle = Ui.section(
 		panel,
 		`Limited palettes: {LimitedStock.COPIES} numbered copies of each, one per player, never sold again`,
-		5
+		7
 	)
-	local paletteRow = addRow(panel, 6)
+	local paletteRow = addRow(panel, 8)
 	local palettes: { [string]: OfferCard.Offer } = {}
 	local limited: { Paint.Pack } = {}
 	local sheets: { Sheet } = {}
@@ -279,14 +310,36 @@ function ExtrasScreen.start()
 			end
 		end)
 	end
-	animatePalettes(paletteRow, panel, sheets, menu.isShown)
+	animatePalettes(paletteRow, panel, sheets, isHome)
 
 	local function refresh()
 		if menu.isShown() then
 			local now = os.time()
 			local hasPack = player:GetAttribute("StarterPack") ~= nil
-			starterTitle.Visible = not hasPack
-			starterRow.Visible = not hasPack
+			local home = page.look() == nil
+			starterTitle.Visible = home and not hasPack
+			starterRow.Visible = home and not hasPack
+			for _, item in { boostTitle, boostRow, paletteTitle, paletteRow } :: { GuiObject } do
+				item.Visible = home
+			end
+			local ready = 0
+			for id, each in looks do
+				local isReady = MechLooks.pieces(id) ~= nil
+				ready += if isReady then 1 else 0
+				each.card.button.Visible = isReady
+				if player:GetAttribute(Looks.key(id)) ~= nil then
+					local isWorn = player:GetAttribute(Looks.WORN) == Looks.byId[id].number
+					each.card.setWords(if isWorn then "WORN" else "YOURS", true)
+				else
+					showPrice(each.card, "Look", id)
+				end
+			end
+			lookTitle.Visible = home and ready > 0
+			lookRow.Visible = home and ready > 0
+			fitRow(lookRow, ready, panel.AbsoluteWindowSize.Y)
+			local open = page.look()
+			page.refresh(if open then priceOf("Look", open.id) else nil)
+			menu.close.Text = if home then "CLOSE" else "BACK"
 			showPrice(starter, "StarterPack", "")
 			for kind, card in boosts do
 				local ends = ReplicatedStorage:GetAttribute(ServerBoost.attribute(kind))
@@ -331,11 +384,29 @@ function ExtrasScreen.start()
 	end
 
 	HangarMenu.addTab(menu, "Extras", function()
+		page.open(nil)
 		menu.show()
 		refresh()
+		-- The cards show the player's own mech, as it is now.
+		task.spawn(function()
+			local build = if lookRow.Visible then LookPage.load() else nil
+			for id, each in if build then looks else {} do
+				each.stage.show(build :: BuildRules.Build, Looks.byId[id])
+			end
+		end)
 	end)
 	menu.close.Activated:Connect(function()
-		menu.hide()
+		if page.look() then
+			page.open(nil)
+			refresh()
+		else
+			menu.hide()
+		end
+	end)
+	RunService.PreRender:Connect(function(passed)
+		if menu.isShown() then
+			page.step(passed)
+		end
 	end)
 	while true do
 		refresh()

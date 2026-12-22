@@ -9,7 +9,7 @@
 -- - ReplicatedStorage.CrateCases.<crate ID>: a `Body` and a `Lid` model, each with such a root, and how the lid opens as
 --   attributes. src/client/CrateModels.luau shows these.
 -- - ReplicatedStorage.LookModels.<look ID>: the pieces of a mech look, one mesh each with its pivot where the piece is
---   held. src/client/MechLooks.luau puts them on mechs.
+--   held, and its pictures. src/client/MechLooks.luau puts them on mechs.
 -- A model this script already built is skipped, so a run that stopped can start again. Set ONLY to redo some by name.
 local BASE = "http://localhost:8790/"
 local ONLY: { string }? = nil
@@ -115,6 +115,32 @@ local function upload(name: string, mesh): number
 	return asset
 end
 
+-- Uploads one picture of a look, and returns its asset ID.
+local function uploadPicture(name: string, picture): number
+	local size, color = Vector2.new(picture.size, picture.size), Color3.fromHex(picture.color)
+	local pixels, at = buffer.create(picture.size * picture.size * 4), 0
+	for i = 1, #picture.runs, 2 do
+		for _ = 1, picture.runs[i + 1] do
+			buffer.writeu8(pixels, at, math.round(color.R * 255))
+			buffer.writeu8(pixels, at + 1, math.round(color.G * 255))
+			buffer.writeu8(pixels, at + 2, math.round(color.B * 255))
+			buffer.writeu8(pixels, at + 3, picture.runs[i])
+			at += 4
+		end
+	end
+	local image = AssetService:CreateEditableImage({ Size = size })
+	image:WritePixelsBuffer(Vector2.zero, size, pixels)
+	local result, asset = AssetService:CreateAssetAsync(image, Enum.AssetType.Image, {
+		CreatorId = StudioService:GetUserId(),
+		CreatorType = Enum.AssetCreatorType.User,
+		Name = name,
+		Description = "Mecha Protocol look picture, made by models/looks from its script.",
+	})
+	image:Destroy()
+	assert(result == Enum.CreateAssetResult.Success, `{name}: upload failed: {result} {asset}`)
+	return asset
+end
+
 -- Builds one model with its root at the origin and every mesh where the kit put it.
 local function build(spec): Model
 	local model = Instance.new("Model")
@@ -205,6 +231,26 @@ local function buildLook(spec): Model
 		part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
 		part.Parent = model
 	end
+	for _, picture in spec.pictures or {} do
+		local key = `{spec.name}.{picture.c}`
+		local asset = picture.asset or KNOWN[key] or uploadPicture(key, picture)
+		KNOWN[key] = asset
+		print(`MESH {key} {asset}`)
+		if picture.c == "Grid" then
+			-- Lies on the sides of the body cubes, as strong as in the preview that Justin approved.
+			local grid = Instance.new("Texture")
+			grid.Texture, grid.Transparency = `rbxassetid://{asset}`, 0.7
+			grid.Name, grid.Parent = picture.c, model
+		else
+			-- The light that climbs over the walls.
+			local band = Instance.new("Beam")
+			band.Texture, band.TextureMode, band.TextureLength = `rbxassetid://{asset}`, Enum.TextureMode.Stretch, 1
+			band.TextureSpeed, band.Segments, band.FaceCamera = 0, 1, false
+			band.Color = ColorSequence.new(Color3.fromRGB(143, 212, 255))
+			band.LightEmission, band.LightInfluence = 1, 0
+			band.Name, band.Parent = picture.c, model
+		end
+	end
 	return model
 end
 
@@ -235,11 +281,20 @@ end
 
 local function run(job)
 	if UPLOAD_ONLY then
-		for _, spec in if job.part then { job.part } elseif job.look then { job.look } else { job.crate.body, job.crate.lid } do
+		for _, spec in
+			if job.part then { job.part } elseif job.look then { job.look } else { job.crate.body, job.crate.lid }
+		do
 			for _, mesh in spec.meshes do
 				local key = `{spec.name}.{mesh.c}`
 				if not mesh.asset and not KNOWN[key] then
 					KNOWN[key] = upload(key, mesh)
+					print(`MESH {key} {KNOWN[key]}`)
+				end
+			end
+			for _, picture in spec.pictures or {} do
+				local key = `{spec.name}.{picture.c}`
+				if not picture.asset and not KNOWN[key] then
+					KNOWN[key] = uploadPicture(key, picture)
 					print(`MESH {key} {KNOWN[key]}`)
 				end
 			end
@@ -287,9 +342,8 @@ local done, failed = 0, {}
 for _, name in names do
 	local crate = string.match(name, "^(%a+)Crate$") or (if name == "Rustbox" or name == "Lockbox" then name else nil)
 	local look = string.match(name, "^(%a+)Look$")
-	local holder = ReplicatedStorage:FindFirstChild(
-		if crate then "CrateCases" elseif look then "LookModels" else "PartModels"
-	)
+	local holder =
+		ReplicatedStorage:FindFirstChild(if crate then "CrateCases" elseif look then "LookModels" else "PartModels")
 	local there = holder and holder:FindFirstChild(crate or look or name)
 	if there and there:GetAttribute("FromKit") and not ONLY and not UPLOAD_ONLY then
 		continue
