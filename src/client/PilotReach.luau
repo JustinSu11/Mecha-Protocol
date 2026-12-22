@@ -27,7 +27,8 @@ local HAND_REACH, HAND_TIME = 4, 0.5
 type Limb = { ik: IKControl, target: Attachment, weight: number }
 type Hips = { joint: Motor6D | Attachment, rest: CFrame }
 type Body = {
-	feet: { { limb: Limb, foot: BasePart } },
+	-- `aside` is how far to the right of the pilot's middle the hip of each foot is, in studs.
+	feet: { { limb: Limb, foot: BasePart, aside: number } },
 	head: Limb,
 	hand: Limb,
 	shoulder: BasePart,
@@ -128,7 +129,11 @@ local function make(character: Model, humanoid: Humanoid, root: BasePart): Body?
 	for _, side in { "Left", "Right" } do
 		local foot = found[`{side}Foot`]
 		local kind = Enum.IKControlType.Transform
-		table.insert(feet, { limb = limb(humanoid, `{side}Step`, kind, found[`{side}UpperLeg`], foot), foot = foot })
+		local hip = found.LowerTorso:FindFirstChild(`{side}HipRigAttachment`)
+		local half = found.LowerTorso.Size.X / 4
+		local aside = if hip and hip:IsA("Attachment") then hip.Position.X elseif side == "Left" then -half else half
+		local step = limb(humanoid, `{side}Step`, kind, found[`{side}UpperLeg`], foot)
+		table.insert(feet, { limb = step, foot = foot, aside = aside })
 	end
 	local head = limb(humanoid, "Look", Enum.IKControlType.LookAt, found.UpperTorso, found.Head)
 	head.ik.SmoothTime = 0.2
@@ -172,7 +177,9 @@ local function stand(body: Body, humanoid: Humanoid, root: BasePart, seconds: nu
 		local foot = item.foot
 		local hit: RaycastResult? = nil
 		if planted then
-			local from = Vector3.new(foot.Position.X, floor + FOOT_REACH, foot.Position.Z)
+			-- Under the hip, not where the foot is now: this moves the foot, so following it would push the legs apart.
+			local under = root.CFrame * Vector3.new(item.aside, 0, 0)
+			local from = Vector3.new(under.X, floor + FOOT_REACH, under.Z)
 			hit = workspace:Raycast(from, Vector3.yAxis * -2 * FOOT_REACH, params)
 		end
 		if hit then
