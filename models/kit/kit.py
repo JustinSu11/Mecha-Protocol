@@ -28,6 +28,8 @@ RIVET_SPACING = 1.25
 HUB = 2.61  # radius of the ring around the hub of every weapon's bearing and clutch
 # The pieces of a leg, which bend apart in the game: `Primary.Shin` is the shin's mesh in the Primary channel.
 LEG = ("Thigh", "Shin", "Foot")
+# The pieces that a scene of the game moves (src/shared/CalmScenes.luau), so they don't roll like wheels.
+LOOSE = ("HaloA", "HaloB", "LawA", "LawB", "LampA", "LampB")
 CREASE = math.radians(32)  # sharper edges stay hard, the rest is shaded smooth
 
 

@@ -22,7 +22,7 @@ function FullSkin.has(id: string): boolean
 end
 
 -- The full model gets the paint of the light one, one channel after the other.
-local function paintLike(full: Model, skin: Model)
+function FullSkin.paintLike(full: Model, skin: Model)
 	for _, folder in full:GetChildren() do
 		local own = skin:FindFirstChild(folder.Name)
 		local like = own and own:FindFirstChildWhichIsA("BasePart", true)
@@ -44,7 +44,7 @@ function FullSkin.put(block: BasePart, skin: Model): Cover?
 	local full = template:Clone()
 	full.Name = "FullSkin"
 	full:PivotTo(root.CFrame)
-	paintLike(full, skin)
+	FullSkin.paintLike(full, skin)
 	local scene = block:GetAttribute(Upright.ATTRIBUTE)
 	if typeof(scene) == "CFrame" then
 		Upright.turn(full, root.CFrame, scene)

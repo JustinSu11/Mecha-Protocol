@@ -4,6 +4,7 @@ Justin approved the preview on 2026-12-22. Made from scratch together with its e
 banners on its poles come from the effect in the game, because they wave behind the block."""
 
 import math
+import random
 
 from mathutils import Matrix, Vector
 
@@ -88,6 +89,41 @@ def back(p):
         tip = out * 6.2 - Y * 13.2
         p.horn("Hardware", [out * 4.6 - Y * 9.6, tip], [0.34, 0.28], 8)
         p.turned("Accent", tip - side * 1.7, tip + side * 1.7, [(0, 0.1), (0.06, 0.36), (0.12, 0.2), (0.88, 0.2), (0.94, 0.36), (1, 0.1)], 10)
+
+
+def banner():
+    """One torn banner that hangs from a pole along x and streams back. Its waves are in its shape, and the game sways it. The
+    black mark is a wheel over a line of kills."""
+    p = Part("WarBanner", (4, 14, 4), seed=3)
+    dice = random.Random(8)
+    columns = 25
+    ends = [dice.uniform(11.4, 13.4) - (1.3 if i % 2 else 0) for i in range(columns)]
+
+    def at(v, y, lift=0.0):
+        """A point of the cloth: `v` across it from -1 to 1, and `y` studs down."""
+        u = y / 12
+        wide = 1.6 * (1 - 0.08 * u)
+        return Vector((v * wide, -y, 0.9 * u**1.4 + math.sin(u * 7) * 0.55 * u**0.8 + 0.16 * math.sin(v * 3 + u * 5) * u + lift))
+
+    rings = []
+    for k in range(31):
+        u = k / 30
+        row = [(2 * i / (columns - 1) - 1, 11 * u + (ends[i] - 11) * u**8) for i in range(columns)]
+        rings.append([at(v, y, 0.05) for v, y in row] + [at(v, y, -0.05) for v, y in reversed(row)])
+    p.loft("Primary", Matrix.Identity(4), rings)
+    p.loop("Hardware", [at(0.6 * math.cos(a), 2.5 + 0.95 * math.sin(a)) for a in (TAU * i / 28 for i in range(28))], 0.19, 6)
+    for a in (0.5, 0.5 + TAU / 3, 0.5 + 2 * TAU / 3):
+        p.horn("Hardware", [at(0, 2.5), at(0.3 * math.cos(a), 2.5 + 0.48 * math.sin(a)), at(0.58 * math.cos(a), 2.5 + 0.92 * math.sin(a))], [0.16, 0.18, 0.16], 6)
+    p.horn("Hardware", [at(0, 4.0 + i * 0.75) for i in range(6)], [0.13] * 6, 6)
+    for i in range(4):
+        wide = 0.34 - 0.04 * i
+        p.horn("Hardware", [at(-wide, 4.6 + 0.9 * i), at(0, 4.7 + 0.9 * i), at(wide, 4.6 + 0.9 * i)], [0.1, 0.15, 0.1], 6)
+    p.bevel = 0
+    return p.finish()[0]
+
+
+# What the game hangs on the poles.
+EFFECTS = {"WarBanner": banner}
 
 
 def build():

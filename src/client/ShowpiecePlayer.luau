@@ -33,6 +33,8 @@ local SIDES: { [string]: Enum.NormalId } = {
 
 -- Something that sits on a spot, and follows the bone of that spot if it has one.
 type Placed<Look, Made> = { look: Look, made: Made, spot: Attachment }
+-- A mesh or another model that a bone moves by its joint. `rest` is where it sits while nothing moves, in the part's own space.
+type Loose = { joint: Weld, rest: CFrame, on: string }
 type Shown = {
 	scene: ShowpieceKit.Scene,
 	mech: Model,
@@ -49,6 +51,7 @@ type Shown = {
 	air: { Placed<ShowpieceKit.Air, ParticleEmitter> },
 	bands: { Band },
 	lamps: { Placed<ShowpieceKit.Lamp, PointLight> },
+	loose: { Loose },
 	-- The rings and lines of light.
 	beams: { Beam },
 	colors: ShowpieceKit.Colors,
@@ -130,6 +133,7 @@ local function bandOf(look: ShowpieceKit.Band, colors: ShowpieceKit.Colors, hold
 	made.Brightness, made.LightEmission, made.LightInfluence = look.bright, look.shines, 0
 	made.Segments = 12
 	made.FaceCamera = true
+	made.Enabled = look.isOut == nil
 	made.Parent = holder
 	return { look = look, made = made, ends = ends, rests = rests }
 end
@@ -212,11 +216,75 @@ local function isDown(piece: Shown): boolean
 	return name ~= nil and piece.mech:GetAttribute("Armed") == true and piece.mech:GetAttribute(name) == 0
 end
 
-local function add(block: BasePart, near: Showpieces.Near, scene: ShowpieceKit.Scene)
-	local cover = FullSkin.put(block, near.skin)
-	if not cover then
+-- The meshes of a plain model that turn or slide. PartBlock gives each one a joint of its own.
+local function looseOf(scene: ShowpieceKit.Scene, skin: Model): { Loose }
+	local found: { Loose } = {}
+	for _, item in if scene.meshes then skin:GetDescendants() else {} do
+		local on = scene.meshes and scene.meshes[item.Name]
+		local joint = if on then item:FindFirstChild("Hold") else nil
+		if on and joint and joint:IsA("Weld") then
+			table.insert(found, { joint = joint, rest = joint.C0, on = on })
+		end
+	end
+	return found
+end
+
+-- Hangs another model on a bone. A place that doesn't have the model yet shows the part without it.
+local function addProp(prop: ShowpieceKit.Prop, skin: Model, holder: Part, loose: { Loose })
+	local models = ReplicatedStorage:FindFirstChild("PartModels")
+	local template = models and models:FindFirstChild(prop.model)
+	if not template or not template:IsA("Model") then
 		return
 	end
+	local made = template:Clone()
+	local root = made.PrimaryPart
+	assert(root, `{prop.model} has no PrimaryPart`)
+	FullSkin.paintLike(made, skin)
+	local place = CFrame.new(vector(prop.at)) * CFrame.Angles(prop.lean[1], prop.lean[2], prop.lean[3])
+	for _, item in made:GetDescendants() do
+		if item:IsA("JointInstance") or item:IsA("WeldConstraint") then
+			item:Destroy()
+		end
+	end
+	for _, item in made:GetDescendants() do
+		if item:IsA("BasePart") then
+			local rest = place * root.CFrame:ToObjectSpace(item.CFrame)
+			item.Anchored, item.Massless = false, true
+			item.CanCollide, item.CanTouch, item.CanQuery = false, false, false
+			item.CFrame = holder.CFrame * rest
+			local joint = Instance.new("Weld")
+			joint.Part0, joint.Part1, joint.C0 = holder, item, rest
+			joint.Parent = item
+			table.insert(loose, { joint = joint, rest = rest, on = prop.on })
+		end
+	end
+	made.Parent = holder
+end
+
+local function addGlass(look: ShowpieceKit.Glass, colors: ShowpieceKit.Colors, holder: Part)
+	local made = Instance.new("Part")
+	made.Name = "Glass"
+	made.Shape = Enum.PartType.Ball
+	made.Size = Vector3.one * 2 * look.radius
+	-- Roblox doesn't draw see-through things behind its own Glass, and the effect is inside this one.
+	made.Material = Enum.Material.SmoothPlastic
+	made.Color, made.Transparency, made.Reflectance = rgb(colors[look.color]), look.clear, 0.2
+	made.Massless, made.CastShadow = true, false
+	made.CanCollide, made.CanTouch, made.CanQuery = false, false, false
+	made.CFrame = holder.CFrame * CFrame.new(vector(look.at))
+	local joint = Instance.new("Weld")
+	joint.Part0, joint.Part1, joint.C0 = holder, made, CFrame.new(vector(look.at))
+	joint.Parent = made
+	made.Parent = holder
+end
+
+-- Puts the scene on a part. It moves only while it is in `shown`.
+local function build(
+	block: BasePart,
+	near: { mech: Model, skin: Model, isLight: boolean },
+	scene: ShowpieceKit.Scene,
+	cover: FullSkin.Cover
+): Shown
 	local colors = colorsOf(scene, block)
 	local holder = Instance.new("Part")
 	holder.Name = "Showpiece"
@@ -225,7 +293,11 @@ local function add(block: BasePart, near: Showpieces.Near, scene: ShowpieceKit.S
 	holder.Massless = true
 	holder.CanCollide, holder.CanTouch, holder.CanQuery, holder.CastShadow = false, false, false, false
 	-- The model bounces and leans with the mech's body, and the block that gets hit doesn't. At rest, both are in the same place.
-	local follows = if scene.rolls then block else near.skin.PrimaryPart or block
+	local limb = if scene.hangs then block:FindFirstChild(scene.hangs) else nil
+	local follows = if scene.rolls
+		then block
+		elseif limb and limb:IsA("BasePart") then limb
+		else near.skin.PrimaryPart or block
 	-- On a wall the scene is turned, and the foot isn't.
 	local turned = block:GetAttribute(Upright.ATTRIBUTE)
 	local at = if typeof(turned) == "CFrame" then turned else CFrame.identity
@@ -276,8 +348,15 @@ local function add(block: BasePart, near: Showpieces.Near, scene: ShowpieceKit.S
 			table.insert(fading, item)
 		end
 	end
+	local loose = looseOf(scene, cover.skin)
+	for _, prop in scene.props or {} do
+		addProp(prop, cover.skin, holder, loose)
+	end
+	if scene.glass then
+		addGlass(scene.glass, colors, holder)
+	end
 	holder.Parent = block
-	local piece: Shown = {
+	return {
 		scene = scene,
 		mech = near.mech,
 		skin = near.skin,
@@ -291,11 +370,22 @@ local function add(block: BasePart, near: Showpieces.Near, scene: ShowpieceKit.S
 		air = air,
 		bands = bands,
 		lamps = lamps,
+		loose = loose,
 		beams = beams,
 		colors = colors,
 		drawn = 0,
 		hidden = 0,
 	}
+end
+
+local function add(block: BasePart, near: Showpieces.Near, scene: ShowpieceKit.Scene)
+	local cover: FullSkin.Cover? = if scene.plain
+		then { skin = near.skin, under = {} }
+		else FullSkin.put(block, near.skin)
+	if not cover then
+		return
+	end
+	local piece = build(block, near, scene, cover)
 	-- One that comes close while it is broken doesn't break again.
 	piece.down = if isDown(piece) then 1 else 0
 	shown[block] = piece
@@ -308,7 +398,17 @@ local function remove(block: BasePart)
 	end
 	shown[block] = nil
 	piece.holder:Destroy()
-	FullSkin.take(piece.cover)
+	if not piece.scene.plain then
+		FullSkin.take(piece.cover)
+		return
+	end
+	-- The model stays, so everything goes back to where it was.
+	for item, color in piece.glowing do
+		item.Color = color
+	end
+	for _, each in piece.loose do
+		each.joint.C0 = each.rest
+	end
 end
 
 -- How far a bone moved everything that hangs on it, in the part's own space. The bones of the mesh have no parents, so what
@@ -346,6 +446,12 @@ local function pose(piece: Shown, now: number)
 				spot.CFrame = change * each.rests[i]
 			end
 		end
+		if each.look.isOut then
+			each.made.Enabled = each.look.isOut(now)
+		end
+	end
+	for _, each in piece.loose do
+		each.joint.C0 = moved(scene, each.on, now, down) * each.rest
 	end
 	local glow = scene.glow(now, down)
 	for _, item in piece.fading do
@@ -370,7 +476,8 @@ local function follow(piece: Shown)
 		return
 	end
 	piece.hidden = hidden
-	for _, item in piece.cover.skin:GetDescendants() do
+	local own = if piece.scene.plain then piece.holder else piece.cover.skin
+	for _, item in own:GetDescendants() do
 		if item:IsA("BasePart") then
 			item.LocalTransparencyModifier = hidden
 		end
@@ -403,6 +510,18 @@ local function refresh(mechs: Instance)
 			add(block, want, scene)
 		end
 	end
+end
+
+-- Puts the scene on a part that is in no fight, such as in the builder. It rests, and stays until the part goes. Returns whether
+-- the part has one.
+function ShowpiecePlayer.dress(block: BasePart, isLight: boolean): boolean
+	local scene, skin = ShowpieceScenes[block.Name], block:FindFirstChild("Skin")
+	if not scene or not skin or not skin:IsA("Model") or not Showpieces.isReady(block.Name) then
+		return false
+	end
+	local own = { mech = skin, skin = skin, isLight = isLight }
+	pose(build(block, own, scene, { skin = skin, under = {} }), 0)
+	return true
 end
 
 function ShowpiecePlayer.start()

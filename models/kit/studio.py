@@ -29,6 +29,8 @@ CRATES = {
 TYPES = {5126: "f", 5125: "I", 5123: "H", 5121: "B"}
 # The pieces of a leg, as in kit.py. They bend, but they don't roll.
 LEG = ("Thigh", "Shin", "Foot")
+# The pieces that the scene of a part moves, as in kit.py.
+LOOSE = ("HaloA", "HaloB", "LawA", "LawB", "LampA", "LampB")
 # The piece of a showpiece that the game turns upright, as in bones.py. The rest is its foot.
 SCENE = "Scene"
 # What holds a wheel. src/shared/Fork.luau keeps it still.
@@ -133,7 +135,7 @@ def meshes_of(path):
             found[-1]["k"], found[-1]["kf"] = listed([colors[i] for i in faces])
         if joints:
             found[-1]["bones"], found[-1]["w"] = bones_of(gltf, accessor, node["skin"], middle, faces, corners, joints, weights)
-        if "." in channel and channel.split(".")[1] not in (*LEG, SCENE, FORK):
+        if "." in channel and channel.split(".")[1] not in (*LEG, *LOOSE, SCENE, FORK):
             # A piece that turns, such as Primary.Wheels1. This is how far across it is from its axle's end.
             found[-1]["roller"] = round(max(high[1] - low[1], high[2] - low[2]), 3)
     return found

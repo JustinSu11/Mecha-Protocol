@@ -129,7 +129,6 @@ Justin approved [a film](references/ice-wolf/README.md) of an ice wolf on a Forb
 
 **How we know it works:** the wolf breathes and looks around in Studio, the blizzard turns in the ring, and 32 mechs that each carry one hold 60 frames per second.
 
-### D228. Six words for judging parts
 ### D228. Seven words for judging parts
 
 - **Owner:** Danny's agent

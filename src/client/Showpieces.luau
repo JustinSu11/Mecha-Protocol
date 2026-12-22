@@ -1,7 +1,7 @@
 --!strict
 -- Picks which showpieces move: the parts that have a full model with bones and an effect of their own ("Showpieces" in
--- docs/DESIGN.md). Only the closest few do, whatever part they are, so a crowd of mechs costs no more than a few. All others show
--- their light model.
+-- docs/DESIGN.md), and the parts whose effect plays on the model that every mech carries. Only the closest few do, whatever part they
+-- are, so a crowd of mechs costs no more than a few. All others show their model at rest.
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -27,6 +27,18 @@ for id in ShowpieceScenes do
 end
 -- The most that move at once, on a computer and on a phone or further away.
 local MOST, MOST_LIGHT = 3, 1
+-- The same for the plain ones, which only add a few lights and soft pictures.
+local MOST_PLAIN, MOST_PLAIN_LIGHT = 8, 3
+
+-- Whether the place has what this part needs. Until its own models are there, a part borrows the one of the first design.
+function Showpieces.isReady(id: string): boolean
+	local scene = ShowpieceScenes[id]
+	if not scene or not scene.plain then
+		return FullSkin.has(id)
+	end
+	local models = ReplicatedStorage:FindFirstChild("PartModels")
+	return models ~= nil and models:FindFirstChild(id) ~= nil
+end
 
 local wanted: { [BasePart]: Near } = {}
 local looked = -math.huge
@@ -40,8 +52,9 @@ local function look(mechs: Instance): { [BasePart]: Near }
 			continue
 		end
 		for _, block in WorkingParts.of(mech) do
-			-- Until its own models are in the place, the part borrows the one of the first design.
-			local skin = if IDS[block.Name] and FullSkin.has(block.Name) then block:FindFirstChild("Skin") else nil
+			local skin = if IDS[block.Name] and Showpieces.isReady(block.Name)
+				then block:FindFirstChild("Skin")
+				else nil
 			if not skin or not skin:IsA("Model") then
 				continue
 			end
@@ -64,13 +77,16 @@ local function look(mechs: Instance): { [BasePart]: Near }
 		return a.distance < b.distance
 	end)
 	local found: { [BasePart]: Near } = {}
-	local full, light = 0, 0
+	local counts: { [string]: number } = { Full = 0, Light = 0, Plain = 0, PlainLight = 0 }
+	local most: { [string]: number } =
+		{ Full = MOST, Light = MOST_LIGHT, Plain = MOST_PLAIN, PlainLight = MOST_PLAIN_LIGHT }
 	for _, each in near do
-		if each.isLight and light < MOST_LIGHT then
-			light += 1
-			found[each.block] = each
-		elseif not each.isLight and full < MOST then
-			full += 1
+		local scene = ShowpieceScenes[each.block.Name]
+		local kind = if scene and scene.plain
+			then (if each.isLight then "PlainLight" else "Plain")
+			else (if each.isLight then "Light" else "Full")
+		if counts[kind] < most[kind] then
+			counts[kind] += 1
 			found[each.block] = each
 		end
 	end

@@ -31,7 +31,7 @@ export type Air = {
 	light: boolean?,
 }
 -- A band of light from one spot to another. It leaves the first one along `out` and gets to the second one along `into`, and both
--- say in studs how far their pull reaches. Roblox's own soft dot lies on it `dots` times and runs along it `runs` times a second,
+-- say in studs how far their pull reaches. It is always on, or only while `isOut`. Roblox's own soft dot lies on it `dots` times and runs along it `runs` times a second,
 -- and with one dot that stays it is a soft streak. `wide` and `clear` are for its start and its end, and `shines` says how much it
 -- adds its light to what is behind it. Bands that follow each other look like one if their numbers match.
 export type Band = {
@@ -48,6 +48,7 @@ export type Band = {
 	bright: number,
 	shines: number,
 	on: string?,
+	isOut: ((number) -> boolean)?,
 	light: boolean?,
 }
 -- `beats` makes it follow the glow.
@@ -82,6 +83,10 @@ export type Line = {
 -- A flat model that lies on the ground under the part, from PartModels. It fades out up to `reach` studs below, and turns `spin`
 -- radians a second. Its Glow has the color `core`.
 export type Ground = { model: string, reach: number, spin: number }
+-- Another model from PartModels that hangs on a bone, turned by `lean` around x, y and z. It wears the paint of the part.
+export type Prop = { model: string, at: { number }, lean: { number }, on: string }
+-- A ball of clear glass around a spot.
+export type Glass = { at: { number }, radius: number, color: string, clear: number }
 export type Scene = {
 	ID: string,
 	-- Everything starts over after this long.
@@ -104,6 +109,14 @@ export type Scene = {
 	rings: { Ring }?,
 	lines: { Line }?,
 	ground: Ground?,
+	-- Every mech carries the whole model already, so no full one with bones goes over it. Such a scene costs much less.
+	plain: boolean?,
+	-- The meshes of a plain model that a bone moves, by name, such as `Body_Glow.LawA`.
+	meshes: { [string]: string }?,
+	-- The part of a leg that carries the effect, such as `Shin`. Without one, it hangs on the thigh.
+	hangs: string?,
+	props: { Prop }?,
+	glass: Glass?,
 	-- The model rolls, and the effect doesn't roll with it.
 	rolls: boolean?,
 }

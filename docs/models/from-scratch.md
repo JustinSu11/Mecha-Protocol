@@ -18,6 +18,18 @@ Six of them take the place of an older model with the same ID, so names, saves a
 
 **Checked:** `lune run models` passes all seven, no mesh has more than 20,000 triangles, and every one stays inside its block. Each was compared with the approved preview from the same cameras.
 
-**Not done:** the movements need code, nobody has seen these in Studio, and the frame rate with 32 mechs isn't tested.
+## Their effects in the game
+
+`src/shared/CalmScenes.luau` has one scene for each of them, and for [Heaven's Gate and Thunderhead](../references/new-parts/README.md). `src/client/ShowpiecePlayer.luau` plays them. All of this is Claude's choice, except the looks:
+
+- **No bones and no second model.** A scene turns or slides whole meshes, or hangs a small extra model on the part. The banners, the rubble around the world and the trail over its blade are such models. They come from the same build scripts, as `effects/WarBanner.glb`, `effects/WorldRing.glb` and `effects/WorldTrail.glb`, and have to be uploaded with the parts.
+- **The closest 8 parts play, and 3 on a phone.** All others rest. The showpieces with bones have their own limit.
+- **They play instead of the effect of their set,** and one color changes all of it.
+- **The builder shows them at rest,** with their light.
+- **The flames of the elephant's lamps don't swing,** because a leg can't have more than 15 meshes. So the lamps swing less than in the preview.
+
+**Checked:** `lune run tests/calmScenes` plays them with the real client code. The positions, turns and colors from that code were rendered on the game models in a browser, next to the approved previews.
+
+**Not done:** nobody has seen the models or their effects in Studio, and the frame rate with 32 mechs isn't tested. Roblox draws light and dust differently from the browser, so how strong they are has to be judged there.
 
 **References:** [elephant armor in Leeds](https://smartify.org/artworks/elephant-armour-bargustavan-i-pil), [Gothic windows](https://smarthistory.org/gothic), [Mons Meg, an iron bombard](https://en.wikipedia.org/wiki/Mons_Meg), and the ones in [New parts](../references/new-parts/README.md#real-references).

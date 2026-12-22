@@ -16,5 +16,8 @@ for _, scene in
 do
 	scenes[scene.ID] = scene
 end
+for _, scene in require("./CalmScenes") do
+	scenes[scene.ID] = scene
+end
 
 return scenes

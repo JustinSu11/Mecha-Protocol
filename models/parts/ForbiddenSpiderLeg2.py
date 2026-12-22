@@ -6,10 +6,10 @@ import math
 import random
 
 import bmesh
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 from kit.kit import Part
-from kit.scratch import burn, lug, rim, wander
+from kit.scratch import burn, lug, rim, rock, share, wander
 from kit.shell import KEEL, SQUARE, shell
 
 GRADE = "Forbidden"
@@ -149,6 +149,48 @@ def foot(p, _dice):
     shell(p, "Primary", [(13.0, 0, -12.4), (14.2, 0, -16), (14.1, 0, -19.9)], [(1.6, 0.9), (1.5, 0.8), (0.2, 0.15)], X, 0, 1, Y, KEEL)
     shell(p, "Detail", [(10.8, 0, -13), (12.4, 0, -16.4), (13.9, 0, -19.7)], [(1.3, 0.6), (1.2, 0.7), (0.2, 0.12)], (-1, 0, -0.3), 0, 1, Y, KEEL)
     p.horn("Hardware", [ANKLE, (13.4, 0, -16.6), TIP], [1.1, 0.8, 0.04], 10)
+
+
+def rubble():
+    """The belt of rubble around the world, and its small moon. The game turns it."""
+    p = Part("WorldRing", (20, 20, 4), seed=4)
+    dice = random.Random(17)
+    for i in range(120):
+        a, r = i * 2.39996, dice.uniform(7.7, 8.7) if i % 4 else dice.uniform(7.0, 9.6)
+        size = 0.1 + 0.42 * dice.random() ** 4
+        place = Matrix.Translation((math.cos(a) * r, math.sin(a) * r, dice.uniform(-0.2, 0.2)))
+        rock(p, "Secondary", place, (size * 1.3, size, size * 0.8), i, 0)
+    rock(p, "Secondary", Matrix.Translation((6.4, 6.4, 1.7)), (0.75, 0.72, 0.7), 99, 2)
+    return loose(p, "#948678")
+
+
+def trail():
+    """Pieces of the crust that hang in the air over the blade, on their way down. The game lets them float."""
+    p = Part("WorldTrail", (30, 14, 40), seed=6)
+    dice = random.Random(29)
+    path = [Vector(q) for q in ((5, 0, 13.0), (10.4, 0, 7.6), (13.9, 0, 0.6), (15.2, 0, -7), (15.4, 0, -14))]
+    for i in range(26):
+        u = (i + 0.5) / 26 * (len(path) - 1)
+        at = path[int(u)].lerp(path[int(u) + 1], u % 1)
+        at += Vector((dice.uniform(-0.2, 1.6), dice.uniform(-2.6, 2.6), dice.uniform(-1, 1)))
+        size = (0.26 + 0.7 * dice.random() ** 2.2) * (1 - 0.4 * i / 26)
+        rock(p, "Secondary", Matrix.Translation(at), (size * 1.25, size, size * 0.8), 200 + i, 1)
+    return loose(p, "#5a524e")
+
+
+def loose(p, color):
+    """Bare rock in one color, whatever the crust is painted with."""
+    p.bevel = 0
+    objects = p.finish()[0]
+    for o in objects:
+        points = o.data.color_attributes.new("Color", "BYTE_COLOR", "CORNER")
+        for corner in points.data:
+            corner.color = (*share(color, COLORS[1]), 1)
+    return objects
+
+
+# What the game turns around the world, and what floats over the blade.
+EFFECTS = {"WorldRing": rubble, "WorldTrail": trail}
 
 
 def build():

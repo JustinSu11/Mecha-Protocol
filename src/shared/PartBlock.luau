@@ -12,6 +12,7 @@ local Paint = require("./Paint")
 local Parts = require("./Parts")
 local Passives = require("./Passives")
 local ShapePieces = require("./ShapePieces")
+local ShowpieceScenes = require("./ShowpieceScenes")
 local Upright = require("./Upright")
 
 local PartBlock = {}
@@ -141,6 +142,25 @@ local function freeRotor(block: BasePart, skin: Model, root: BasePart)
 				link.Value = hold
 				link.Parent = block
 			end
+		end
+	end
+end
+
+-- Gives every piece of a model a joint of its own, so that the scene of the part can move some of them
+-- (src/client/ShowpiecePlayer.luau).
+local function loosen(skin: Model, root: BasePart)
+	for _, item in skin:GetDescendants() do
+		if item:IsA("JointInstance") or item:IsA("WeldConstraint") then
+			item:Destroy()
+		end
+	end
+	for _, item in skin:GetDescendants() do
+		if item:IsA("BasePart") and item ~= root then
+			local hold = Instance.new("Weld")
+			hold.Name = "Hold"
+			hold.Part0, hold.Part1 = root, item
+			hold.C0 = root.CFrame:ToObjectSpace(item.CFrame)
+			hold.Parent = item
 		end
 	end
 end
@@ -367,6 +387,11 @@ local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: n
 		LegSkin.split(block, skin, root, Parts.jobs[id])
 	elseif Parts.jobs[id] == "Track" or Parts.jobs[id] == "HoverPad" then
 		freeSpinners(block, skin, root)
+	else
+		local own = ShowpieceScenes[id]
+		if own and own.meshes then
+			loosen(skin, root)
+		end
 	end
 	if Parts.jobs[id] == "Wheel" then
 		Fork.hold(block, skin, root)

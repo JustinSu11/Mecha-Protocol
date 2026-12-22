@@ -49,7 +49,14 @@ local function thing(class: string): any
 	end
 	function methods.Clone()
 		local made = thing(class)
-		made.Name = self.Name
+		made.Name, made.Color, made.CFrame = self.Name, self.Color, self.CFrame
+		for _, child in self.children do
+			local copy = child:Clone()
+			copy.Parent = made
+			if child == self.PrimaryPart then
+				made.PrimaryPart = copy
+			end
+		end
 		return made
 	end
 	function methods.Emit(_, count)
@@ -238,6 +245,8 @@ function ShowpieceStage.new()
 			cover.skin:Destroy()
 		end,
 	}
+	-- The parts in these tests aren't painted.
+	modules.FullSkin.paintLike = function() end
 	modules.Showpieces = stage.load("Showpieces")
 
 	-- A mech with only this part on it, whose full model has these bones and something that glows.
