@@ -1,0 +1,11 @@
+CataclysmLauncher.Primary 118512956798297
+CataclysmLauncher.Secondary 102244548737638
+CataclysmLauncher.Accent 94236495968716
+CataclysmLauncher.Hardware 77241008181849
+CataclysmLauncher.Glow 84509072412654
+CataclysmLauncher.Detail 136257042624789
+ForbiddenLauncher2.Primary 134567630582851
+ForbiddenLauncher2.Secondary 74413022902975
+ForbiddenLauncher2.Accent 86905436513114
+ForbiddenLauncher2.Hardware 112471746517409
+ForbiddenLauncher2.Glow 117052208701424
