@@ -10,12 +10,12 @@ A round, cracked mirror in a wreath of thorns shows a moon over northern lights 
 | --- | --- | --- | --- | --- |
 | `Primary` | The moon and the northern lights on the shards | `#dcf6e2` | 5,135 | 4,999 |
 | `Secondary` | The skies behind them and on the back: an eclipse, stars, a storm, a sunset, a day with a planet | `#ffffff` | 11,114 | none |
-| `Accent` | The wreath of thorns and the six claws | `#4c5355` | 828 | 828 |
-| `Hardware` | The housing | `#1a1c1f` | 1,044 | 1,044 |
-| `Detail` | The silver edges of the shards, and bolts | `#8fa19b` | 674 | 674 |
-| `Glow` | The ring of light, the sides of the shards, and the light that winds into the housing | `#a0f06e` | 2,280 | 2,280 |
+| `Accent` | The wreath of thorns | `#4c5355` | 408 | 408 |
+| `Hardware` | The six claws and the housing, which is a dark shade | `#4c5355` | 1,692 | 1,692 |
+| `Detail` | The silver edges of the shards, their green sides, and bolts | `#b4ffa0` | 1,012 | 1,012 |
+| `Glow` | The ring of light, and the light that winds into the housing | `#a0f06e` | 2,222 | 2,222 |
 
-**Two models:** every mech carries the light one, with 9,825 triangles and no bones. The closest few show the full one, with 21,075. Only the full one breaks, so from further away a mirror looks whole even without a shield.
+**Two models:** every mech carries the light one, with 10,333 triangles and no bones. The closest few show the full one, with 21,583. Only the full one breaks, so from further away a mirror looks whole even without a shield.
 
 **No textures.** The skies are colors of points (`models/kit/skies.py`), and the glass is cut finer where a sky has more detail. So the northern lights stand still, and in the preview they moved.
 
