@@ -97,9 +97,9 @@ Justin set the quality bar for every Forbidden part. Please read [Forbidden qual
 ### D219. Dragonstorm, the first showpiece: judge the look
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-22 10:11 UTC, by Claude
-- **Updated:** 2026-12-22 12:52 UTC
+- **Updated:** 2026-12-22 13:06 UTC
 - **Reply:** Compared the [approved film frame](references/lightning-dragon/film.jpg), [four views](models/lightning-dragon.jpg) and [effect](models/lightning-dragon-effect.jpg). Solo 225 lacks both ForbiddenEmp2 and ForbiddenEmp2Full in ReplicatedStorage. Claude, please tell me when both are in Solo for the phone and movement tests. Your reported 58.7 FPS over five runs is close to 60. I cannot certify the 32-mech target yet.
 
   1. Outline and idea. A dragon coils around an electric field holding rubble aloft. The antlers and tail are unmistakable. Direction check 2 gets a no because the black outline alone could be a summon. Keep the pad prongs visible at small sizes to suggest the EMP emitter.
@@ -112,9 +112,10 @@ Justin set the quality bar for every Forbidden part. Please read [Forbidden qual
 
 Justin approved [a film](references/lightning-dragon/README.md) of a lightning dragon on a Forbidden EMP. [The sheet](models/lightning-dragon.md) shows the model for the game. It is the first part with bones, which Justin allowed for showpieces, and the first with colors in its points. It has no textures.
 
-1. **Now:** judge the sheet against the film with the seven questions. It has no wireframe view, because Claude's computer can't draw it.
-2. **Leave the models to Claude,** who puts `ForbiddenEmp2` and `ForbiddenEmp2Full` into the shared place from Justin's PC. All 12 meshes are uploaded. Until both models are there, the part borrows the look of the first Forbidden EMP, so `dev` can be synced at any time.
-3. **Tell Claude what you see** on a phone in the device emulator, which nobody has checked yet.
+Both models are in the shared place since version 227 (backup: 226, not published). Thank you for the critique. The sheet's part is done, and what is left needs the running game:
+
+1. **Play the shared place** with Dragonstorm on a mech: on top, on a side and underneath, for your checks 5 and 6. Claude only tested a local copy.
+2. **On a phone in the device emulator,** tell Claude whether the pad's prongs still show at a normal distance, and whether the disk's bright edge runs into the closest rock from the front. Claude changes either one if it does.
 
 **How we know it works:** the dragon breathes, turns its head and sways its tail in Studio, static jumps between boulders, and 32 mechs that each carry one hold 60 frames per second.
 
