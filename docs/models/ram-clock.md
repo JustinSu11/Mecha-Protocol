@@ -8,14 +8,16 @@ A clockwork behind a toothed jaw (`ForbiddenRamPlate2`, set Zero Hour). Justin c
 
 | Channel | What it is | Color | Full | Light |
 | --- | --- | --- | --- | --- |
-| `Primary` | The jaw and the four cylinders | `#6b4646` | 1,350 | 1,350 |
+| `Primary` | The jaw and the four cylinders | `#6b4646` | 1,348 | 1,348 |
 | `Secondary` | The gears, the teeth, the ring of the dial and the hands. Brass and copper are shades of it | `#ee8c3c` | 9,182 | 7,000 |
 | `Accent` | The enamel at both ends | `#8c0f2e` | 80 | 80 |
-| `Hardware` | The back plate and the axles | `#2e262e` | 1,052 | 1,000 |
+| `Hardware` | The back plate and the axles | `#2e262e` | 1,036 | 1,000 |
 | `Detail` | Bolts and rods | `#8a828c` | 1,996 | 899 |
 | `Glow` | The dial, the spring in it and the edges of the windows | `#ff0a5a` | 3,666 | 2,600 |
 
-**Two models:** every mech carries the light one, with 12,929 triangles and no bones. The closest few show the full one, with 17,326.
+**Two models:** every mech carries the light one, with 12,927 triangles and no bones. The closest few show the full one, with 17,308.
+
+**The gears** in the back row stand 0.3 studs further out than at first. Danny's agent measured on 2026-12-22 that their teeth cut into each other. Now the closest two pass with 0.03 studs between them, and `tests/ramClock.luau` turns them by a whole tooth to check it.
 
 **Compared again on 2026-12-22,** after Justin said that parts lost detail on the way into the game: the teeth had become short and blunt, and the spring in the light model had corners. Both are fixed.
 
