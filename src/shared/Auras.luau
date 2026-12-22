@@ -129,6 +129,26 @@ local function housing(colors: Colors, streams: { Stream }, isFull: boolean): Au
 	}
 end
 
+-- Behind the grenades on top of a launcher, smaller toward its end.
+local LAUNCHER_SHARDS: { Shard } = {
+	{ middle = { 0.6, 9.2, 5 }, size = { 1.8, 3.2, 1.1 }, lean = -14 },
+	{ middle = { -1, 10.4, 9 }, size = { 1.4, 2.6, 0.9 }, lean = 18 },
+	{ middle = { 0.4, 11.4, 12.5 }, size = { 1, 2, 0.6 }, lean = -8 },
+}
+
+-- The aura of a launcher: its barrel is much thicker than a gun's, so its flames start higher.
+local function launcher(colors: Colors, streams: { Stream }, isFull: boolean): Aura
+	return {
+		follow = "Barrel",
+		middle = { 0, overGun(streams) + 2.5, 3 },
+		size = { 6, 1.5, 18 },
+		lean = 0,
+		streams = streams,
+		glow = { color = colors.body, reach = if isFull then 32 else 20, bright = if isFull then 2.5 else 1.2 },
+		shards = if isFull then LAUNCHER_SHARDS else {},
+	}
+end
+
 -- The aura of a leg that goes on the side of a mech: flames along the back of its longest blade, and a ring around its foot.
 type Blade = { follow: string, middle: { number }, size: { number }, lean: number, shards: { Shard }, ring: number }
 local function legWith(foot: { number }, blade: Blade): (Colors, { Stream }, boolean) -> Aura
@@ -145,13 +165,13 @@ local function legWith(foot: { number }, blade: Blade): (Colors, { Stream }, boo
 		}
 	end
 end
-local quadLeg = legWith({ 15.8, -21, 0 }, {
+local quadLeg = legWith({ 14.9, -21, 0 }, {
 	follow = "Shin",
 	middle = { 7.5, 6.5, 0 },
 	size = { 5, 34, 6 },
 	lean = 35,
 	shards = shardsFrom(-10.4, 22.9, 44),
-	ring = 22,
+	ring = 18,
 })
 local hookedLeg = legWith({ 14, -19.5, 0 }, {
 	follow = "Shin",
@@ -262,6 +282,7 @@ local SHAPES: { [string]: { fit: (Colors, { Stream }, boolean) -> Aura, scale: n
 	ArchSpiderLeg = { fit = archedLeg, scale = 0.85 },
 	Railgun = { fit = gun, scale = 0.72 },
 	Scattergun = { fit = housing, scale = 0.6 },
+	Launcher = { fit = launcher, scale = 0.75 },
 }
 
 Auras.list = {} :: { [string]: Aura }

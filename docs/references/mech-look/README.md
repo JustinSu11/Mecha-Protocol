@@ -35,7 +35,7 @@ Justin on 2026-12-22: use Mech Revolution as the base for the spider legs, becau
 - **A black, round ankle** between two small colored plates, far outside the body.
 - **The body hangs low** between the knees.
 
-Claude's sample has these, with one sharp tip as the foot, so its outline differs from the quadruped leg with three claws. Justin approved it the same day, together with a second one, a thin high arch, and wants both in every grade:
+Claude's sample has these, with one sharp tip as the foot, so its outline differs from the quadruped leg, which had three claws until Justin asked for a pointed foot there too. Justin approved it the same day, together with a second one, a thin high arch, and wants both in every grade:
 
 ![Claude's sample as Junk, Military, Warlord and God](spider-sample.jpg)
 

@@ -8,4 +8,4 @@ GLOW = "#38c8ff"
 
 
 def build():
-    return quadleg.fit(quadleg.leg("GodQuadLeg", 11))
+    return quadleg.leg("GodQuadLeg", 11)

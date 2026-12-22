@@ -150,13 +150,16 @@ class Part:
                 v.co = place @ v.co
 
     def turned(self, channel, a, b, profile, sides=24):
-        """A lathed piece from a to b. The profile lists (part of the way, radius). With fewer than 12 sides it shows facets."""
+        """A lathed piece from a to b. The profile lists (part of the way, radius). With fewer than 12 sides it shows facets.
+
+        A profile that comes back to where it started is a ring: it gets no caps, or they would close its hole."""
         length = (Vector(b) - Vector(a)).length
         rings = []
         for t, r in profile:
             ring = [2 * math.pi * i / sides for i in range(sides)]
             rings.append([(math.cos(x) * r, math.sin(x) * r, t * length) for x in ring])
-        self.loft(channel, along(a, b), rings)
+        is_ring = len(profile) > 3 and profile[0][0] == profile[-1][0]
+        self.loft(channel, along(a, b), rings, caps=not is_ring)
 
     # Armor
 
