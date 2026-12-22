@@ -189,12 +189,12 @@ So each of the 210 parts of grades 7 to 12 has its own effect here, built from w
 
 | Part | The glow | The movement |
 | --- | --- | --- |
-| Bounty Hunter | A wanted poster burned into the side plate, its outline still smoldering | Small sparks crawl along the poster's edges like a slow fuse |
-| Long Shadow | A dark streak along the barrel, edged in thin amber | The streak stretches past the muzzle and pulls back |
-| Plague of Locusts | A big lens packed with tiny yellow-green facets | Motes hop off the lens, circle once and land on it again |
-| Carrion Swarm | Rust-red cells of a honeycomb, some of them dark | Dots of red light wander from cell to cell like flies |
-| Fathom | The porthole of the diving helmet and its side ports, sea teal | Bubbles leave the air valve, rise past the bonnet and pop |
-| Fate | A single die of milk-white crystal sunk into the breech, its pips lit violet | The die rolls over inside its socket and always shows the same face |
+| Bounty Hunter | A wanted poster edged with hot paper on the revolver’s upper shell | A short fuse of light follows the four edges of the notice |
+| Long Shadow | Two amber streaks below the antenna and a gilded blade at the back | Both streaks flash twice before the trailing blade glints |
+| Plague of Locusts | Three rows of yellow-green facets around a black pupil | Nine tiny highlights skip outward in staggered groups across the compound eye |
+| Carrion Swarm | Scattered red cells in the open mouth of a hornet nest | A red blink walks around the six chambers closest to the central muzzle |
+| Fathom | Four sea-blue ports in the diving helmet behind the mount | A plume of light escapes from the crown while the three lower valves breathe in sequence |
+| Fate | Six violet pips on the tilted rear die and a single pip beside the barrel | The six lights count down to a single flash on the small die |
 
 ## Drones
 
@@ -211,12 +211,12 @@ So each of the 210 parts of grades 7 to 12 has its own effect here, built from w
 
 | Part | The glow | The movement |
 | --- | --- | --- |
-| Lifeline | A braided cord of soft green light coiled along the rod | The cord uncoils toward the nozzle and reels back in |
-| Heart of the Mountain | A rough crystal in the emitter that beats deep rose | With each beat a faint shell of light leaves the crystal and fades |
-| Phoenix Thread | A filament the color of embers strung through the rod, ash-grey at its ends | The grey ends catch fire and burn bright toward the middle |
-| Last Rites | A small lantern with a steady blue-white wick hanging under the coil | The lantern sways, and its light draws a slow arc |
-| Aqua Vitae | Mint spirit in the lower two thirds of the tank, and in the glass spirit safe below | Steam curls off the pot, and a glowing drop falls into the spirit safe |
-| Lazarus | Bandage-like strips of dim linen-white wrapped around the coil | A strip unwinds, reaches out like a hand and wraps back on |
+| Lifeline | A green rope winds through three lifebuoys along the rod | Five knots of green light run from the spool toward the end of the line |
+| Heart of the Mountain | A rose crystal held between the prongs of the emitter | Opposite facets on the crystal brighten in pairs like a heartbeat |
+| Phoenix Thread | Nine copper threads pulled through smaller and smaller rings | Sparks race in turn down the tapered threads toward the needle |
+| Last Rites | A pale blue flame points out between closed silver petals | A white wick splits into two flickering tongues just beyond the petals |
+| Aqua Vitae | A tank full of mint spirit and a glass safe under the barrel | Twin drops slide down the side windows while three wisps rise off the copper cap |
+| Lazarus | Two pale seams at the mouth and a pair of watching eyes behind | The eyes open before a band of light travels across both seams and out of the mouth |
 
 ## Blades
 
@@ -270,8 +270,8 @@ So each of the 210 parts of grades 7 to 12 has its own effect here, built from w
 | Mountain Plate | A ridge line with a cold sunrise glow behind the peaks | Thin clouds slide past the peaks |
 | Shatterplate | Broken glass pieces held apart, each with an orange rim | The seams between the pieces shiver with light |
 | Extinct Shell | Growth rings on a turtle-like shell, olive light in the grooves | A slow ripple goes from the center scale to the border |
-| Aegis | A round white boss in the middle with short golden lines around it | Faint hexagons appear for a moment and fade |
-| Event Horizon | A black disc with a tilted ring of orange light around it | The ring streams around, brighter on one side |
+| Aegis | The golden rim surrounds two glowing eyes between the snakes | Both eyes flash together and leave a white streak toward each temple |
+| Event Horizon | An eclipse ring breaks into a bright bead above the black disc | An orange crest chases the bead around the edge of the eclipse |
 
 ## Ram plates
 
@@ -281,8 +281,8 @@ So each of the 210 parts of grades 7 to 12 has its own effect here, built from w
 | Avalanche | Snow piled behind the wedge, lit pale cyan from below | Loose snow slides over the top edge |
 | Landslide | Layers of broken slate with ocher light between them | Bands of light drop along the slate, one layer after the other |
 | Meteor Plow | A blunt nose burned white by re-entry, black behind it | A curved bow wave of plasma stands in front |
-| Judgment | A tall golden keyhole in the middle of the wedge | A fan of light sweeps out of the keyhole from left to right |
-| Continent Splitter | A map of land pieces with glowing sea between them | The land pieces drift apart and the sea gets wider |
+| Judgment | A line of light runs down the sword between two uneven pans | The groove flashes twice while the scales answer in turn |
+| Continent Splitter | The blade stands between the two hot faces of a split globe | Fire climbs both edges of the fault in four steps |
 
 ## Beams
 
@@ -391,8 +391,8 @@ So each of the 210 parts of grades 7 to 12 has its own effect here, built from w
 | Mountain Heart | A rough teal geode in a split rock | Light in the geode swells and sinks like slow breathing |
 | Stormwall | A wall of small lightning rods on the dish | A curtain of sparks hangs between the rods |
 | Amber Shell | Layers of hardened resin with trapped air bubbles | The bubbles creep upward through the resin |
-| Sanctuary | A rose window in white, gold and pale blue | The panes of the window turn slowly like a kaleidoscope |
-| Untouchable | A mirror-smooth silver emitter with a pale sheen | Hairline violet cracks appear on the mirror and heal |
+| Sanctuary | Twenty-one eyes glow in two rows of peacock feathers | Blue glints move from the crest out to both tips of the fan |
+| Untouchable | A pink heart beats inside the bell above the luminous skirt | A trail circles the rim while the heart pulses twice |
 
 ## Where hits land, grades 10 to 12
 
