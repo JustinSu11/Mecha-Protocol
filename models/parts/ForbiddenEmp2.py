@@ -26,6 +26,9 @@ GLOW = "#589cff"
 SIZE = (14, 14, 14)
 CORE = np.array([0, -2.2, 0])  # the middle of the black ball
 
+# Below this height, the first boulder is squeezed to this share of its depth.
+FLAT = (0.6, 0.55)
+
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ForbiddenEmp2.json")) as f:
     POSE = json.load(f)
 LIMBS = [f"{end}{side}{half}" for end in ("Front", "Back") for side in ("Left", "Right") for half in ("Arm", "Paw")]
@@ -34,6 +37,15 @@ LIMBS = [f"{end}{side}{half}" for end in ("Front", "Back") for side in ("Left", 
 def place(numbers, points):
     m = np.array(numbers).reshape(3, 4)
     return points @ m[:, :3].T + m[:, 3]
+
+
+def boulder(i, stone, points):
+    """The points of boulder `i` where it floats. The first one, which the dragon stands on, has a flatter underside, so that dark
+    space stays between it and the black hole. Danny's agent asked for that on 2026-12-22."""
+    out = place(stone["at"], points)
+    if i == 0:
+        out[:, 1] = np.where(out[:, 1] < FLAT[0], FLAT[0] + (out[:, 1] - FLAT[0]) * FLAT[1], out[:, 1])
+    return out
 
 
 def to_blender(points):
@@ -227,7 +239,7 @@ class Showpiece(Part):
         points, faces, bones, shades, count = [], [], [], [], 0
         for i, stone in enumerate(POSE["rocks"]):
             p, f, shade = shapes[stone["shape"]]
-            points.append(place(stone["at"], p))
+            points.append(boulder(i, stone, p))
             shades.append(shade)
             faces.append(f + count)
             bones += [i] * len(p)
@@ -261,7 +273,7 @@ class Showpiece(Part):
         points, faces, bones, count = [], [], [], 0
         for i, stone in enumerate(POSE["rocks"]):
             p, f, _ = shapes[stone["shape"]]
-            p = place(stone["at"], p)
+            p = boulder(i, stone, p)
             lines, strips = crawl(p, f, CORE - p.mean(0), pick, 4, (5, 9), 0.05, 0.03)
             points.append(lines)
             faces.append(strips + count)
