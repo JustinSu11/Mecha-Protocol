@@ -29,6 +29,43 @@ Together 214,859 triangles, with 14 or 15 meshes each. The colors and the design
 
 **In the game:** in the shared place since version 159, 2026-12-22 (backup 156). In a local copy, mechs on the Junk, Siege, Warlord, Extinction, God and Forbidden legs stood and walked. The knees stay closed and the shapes and colors match the picture, at a steady 60 FPS with six mechs on Justin's PC.
 
-**Still to fix:** while a mech walks, the flames stay behind it. The God leg shows thin streaks instead of soft flames.
+**Still to check in Studio:** the flames stayed behind a walking mech, and the God leg showed thin streaks instead of soft flames. [PR 832](https://github.com/JustinSu11/Mecha-Protocol/pull/832) changes both.
 
 **Not tested:** a phone, and a match with 32 mechs.
+
+## The second and third design in every rarity
+
+Justin asked for several designs in each rarity on 2026-12-22. These 24 come next to the twelve above, with the same stats, joints and block. Justin hasn't said yes to them yet, so they aren't in the game.
+
+![Design 2 and 3 of every rarity](plainlegs-2-3.jpg)
+
+[The same 24 in plain grey](plainlegs-2-3-grey.jpg). Each has a shin that no other leg has. The three of one rarity have different thighs too, but some thighs come back in another rarity. `DESIGNS` in `models/kit/walkleg2.py` says which leg has what. The names, colors, designs and sets are Claude's choice. From Warlord up, each design belongs to another set than the first one.
+
+| Part | Shin | Idea | Set | Triangles | Meshes |
+| --- | --- | --- | --- | --- | --- |
+| Downspout, `JunkLeg2` | Three short pipes with flanges, each one a little out of line | Bent gutter pipes in chalky teal, with rusted flanges | None | 20,999 | 15 |
+| Odd Boot, `JunkLeg3` | One big patched plate on the outside, and nothing but the bone and a hose on the inside | One green car panel, and nothing on the other side | None | 18,655 | 14 |
+| Tow Truck, `SalvageLeg2` | A truck's leaf spring behind a plain front: five thin bows, each one shorter | A tow truck's navy paint and its own leaf springs | None | 15,744 | 14 |
+| Toolbox Leg, `SalvageLeg3` | A slim front, and a big square case on the calf | A mechanic's orange with a steel case | None | 17,506 | 15 |
+| Coilover, `StreetLeg2` | One big coil between two cups | Bus green and cream, on one huge spring | None | 22,090 | 14 |
+| Fire Shutter, `StreetLeg3` | Flat steps all the way down, like a shutter, with the pistons showing between them | Shop shutter grey with a bright pink edge | None | 20,182 | 14 |
+| Nightstick, `RiotLeg2` | A runner's blade: it goes back from the knee and swings forward to the ankle in one long bow | Matte black with a red stripe | None | 16,595 | 13 |
+| Shield Wall, `RiotLeg3` | A tall curved shield that stands away from the leg on two brackets | Police white and navy | None | 16,292 | 15 |
+| Puttee, `MilitaryLeg2` | Five short bands wrapped around the leg, each one over the next | Jungle green bands over drab brown | None | 19,882 | 15 |
+| Field Splint, `MilitaryLeg3` | Four straight splints around the bone, held by three rings | Winter grey and white, with a red mark | None | 18,363 | 14 |
+| Trebuchet, `SiegeLeg2` | A wedge in front, and a heavy block that hangs low behind it on two arms | Tarred timber brown and pig iron, with a brass weight | None | 16,591 | 14 |
+| Double Barrel, `SiegeLeg3` | Two thick cylinders side by side in front, and a square brace behind them | Gun-blue steel with oxblood bands | None | 16,254 | 13 |
+| Cutthroat, `WarlordLeg2` | A crescent that stands clear of the bone, from over the knee to the ankle | Midnight steel and black, with silver blades | Night Raid | 17,820 | 15 |
+| Standard Bearer, `WarlordLeg3` | Long plates that stream back from the knee, one above the other | Crimson lacquer with bone-white streamers | Red Banner | 23,624 | 15 |
+| Storm Pillar, `ColossusLeg2` | A six-sided pillar with a thick belt at both ends and one in the middle | Rain-dark slate and pewter, with copper belts | Thunderhead | 14,461 | 15 |
+| Caldera, `ColossusLeg3` | A huge round guard over the knee and a round calf like a boulder, on a thin ankle | Scorched rock with ash, over running lava | Volcano | 14,811 | 15 |
+| Breakwater, `CataclysmLeg2` | Three crests that roll back from the front edge, one behind the other | Harbor blue over wet concrete, with foam white | Hurricane | 18,129 | 15 |
+| Fire Dancer, `CataclysmLeg3` | Long flames of metal that wind around the leg once | Burnt plum and copper plates that wind around a pink fire | Firestorm | 15,925 | 15 |
+| Permafrost, `ExtinctionLeg2` | A cluster of tall crystals that grow up from the ankle | Blue-white ice plates over dark stone | Ice Age | 15,085 | 15 |
+| Bare Bones, `ExtinctionLeg3` | A spine at the back, and pairs of ribs that close around the light in front | Old bone ribs around a green light | Reaper | 22,172 | 14 |
+| Pillar of Law, `GodLeg2` | A temple's column: narrow staves with light between them, a wide head and a wide base | White marble staves with bright gold ends | Sunrise | 18,894 | 15 |
+| Gatekeeper, `GodLeg3` | Two tall wings that rise from the ankle past the knee, like the halves of an open gate | Pearl and silver wings with blue light behind them | Heaven's Gate | 17,303 | 14 |
+| Last Second, `ForbiddenLeg2` | Wide under the knee, almost nothing in the middle, and wide again at the ankle | Black glass with a blood red edge | Zero Hour | 16,483 | 15 |
+| Collapsed Star, `ForbiddenLeg3` | A bright core between two broken shells that turn around it | Broken black shells around a violet core | Event Horizon | 27,875 | 15 |
+
+Together 441,735 triangles in 348 meshes. `lune run models` passes all 24, every leg stays in its block and nothing is loose. Nobody has seen them in Studio, on a phone or next to 31 other mechs yet.
