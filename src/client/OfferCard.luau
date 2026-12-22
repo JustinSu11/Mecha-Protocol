@@ -2,6 +2,7 @@
 -- An offer: the whole card is the buy button, with a big picture, a name and a price at its foot. Justin approved it on
 -- 2026-12-21, after the shops of Brawl Stars, Blade Ball and Pet Simulator 99. Slow sun rays turn behind
 -- the picture.
+local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local BuyText = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("BuyText"))
@@ -14,6 +15,7 @@ local OfferCard = {}
 export type Tint = "Steel" | "Blue" | "Gold" | "Teal" | "Red"
 export type Offer = {
 	button: TextButton,
+	rays: ImageLabel,
 	-- PartPreview fills it.
 	view: ViewportFrame,
 	name: TextLabel,
@@ -49,7 +51,7 @@ local BOB, BOB_TIME = 0.025, 1.3
 -- The star is this wide, as a share of the card's width.
 local STAR = 0.36
 -- How see-through the rays are, and how many seconds one turn takes. They fade out before the edge of the card.
-local RAYS_FADE, RAYS_TIME = 0.72, 40
+local RAYS_FADE, RAYS_TIME = 0.72, 24
 
 local function box(parent: Instance, name: string): Frame
 	local frame = Instance.new("Frame")
@@ -57,6 +59,26 @@ local function box(parent: Instance, name: string): Frame
 	frame.BorderSizePixel = 0
 	frame.Parent = parent
 	return frame
+end
+
+-- Sun rays that turn slowly around a point of `parent`, or stand still for players who asked for less movement.
+function OfferCard.rays(parent: Instance, position: UDim2): ImageLabel
+	local rays = Instance.new("ImageLabel")
+	rays.Name = "Rays"
+	rays.AnchorPoint = Vector2.new(0.5, 0.5)
+	rays.Position = position
+	rays.Size = UDim2.fromScale(1, 1)
+	rays.SizeConstraint = Enum.SizeConstraint.RelativeXX
+	rays.BackgroundTransparency = 1
+	rays.Image = UiImages.icon("OfferRays") or ""
+	rays.ImageTransparency = RAYS_FADE
+	rays.Parent = parent
+	if not GuiService.ReducedMotionEnabled then
+		TweenService:Create(rays, TweenInfo.new(RAYS_TIME, Enum.EasingStyle.Linear, Enum.EasingDirection.In, -1), {
+			Rotation = 360,
+		}):Play()
+	end
+	return rays
 end
 
 function OfferCard.create(parent: Instance, order: number): Offer
@@ -81,19 +103,7 @@ function OfferCard.create(parent: Instance, order: number): Offer
 	BuyButton.corner(face, CORNER)
 	Ui.stroke(face, INK, RIM)
 	local gradient = BuyButton.gloss(face, ColorSequence.new(Color3.new(1, 1, 1)))
-	local rays = Instance.new("ImageLabel")
-	rays.Name = "Rays"
-	rays.AnchorPoint = Vector2.new(0.5, 0.5)
-	rays.Position = UDim2.fromScale(0.5, 0.45)
-	rays.Size = UDim2.fromScale(1, 1)
-	rays.SizeConstraint = Enum.SizeConstraint.RelativeXX
-	rays.BackgroundTransparency = 1
-	rays.Image = UiImages.icon("OfferRays") or ""
-	rays.ImageTransparency = RAYS_FADE
-	rays.Parent = face
-	TweenService:Create(rays, TweenInfo.new(RAYS_TIME, Enum.EasingStyle.Linear, Enum.EasingDirection.In, -1), {
-		Rotation = 360,
-	}):Play()
+	local rays = OfferCard.rays(face, UDim2.fromScale(0.5, 0.45))
 	local line = box(face, "Line")
 	line.Position = UDim2.fromOffset(2, 2)
 	line.Size = UDim2.new(1, -4, 1, -4)
@@ -211,6 +221,7 @@ function OfferCard.create(parent: Instance, order: number): Offer
 	local bobbing: Tween? = nil
 	return {
 		button = button,
+		rays = rays,
 		view = view,
 		name = name,
 		paint = function(tint: Tint)

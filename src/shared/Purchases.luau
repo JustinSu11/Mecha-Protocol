@@ -8,7 +8,8 @@ local Season = require("./Season")
 
 local Purchases = {}
 
-Purchases.STARTER_RUSTBOXES = 3
+-- Fixed parts and no crates: Roblox counts a pack with anything random in it as a paid random item.
+Purchases.STARTER_PARTS = { { id = "StreetRailgun", count = 1 }, { id = "StreetLeg", count = 2 } }
 Purchases.STARTER_SCRAP = 3200
 Purchases.STARTER_PALETTE = "PaletteWasteland"
 -- A gift of something the player already has turns into this much Scrap.
@@ -64,7 +65,9 @@ local function give(
 	elseif kind == "StarterPack" then
 		save.extras[Products.key(product)] = 1
 		save.scrap += Purchases.STARTER_SCRAP
-		giveCrates(save, "Rustbox", Purchases.STARTER_RUSTBOXES, isRestricted)
+		for _, part in Purchases.STARTER_PARTS do
+			save.owned[part.id] = (save.owned[part.id] or 0) + part.count
+		end
 		giveOnce(save, Purchases.STARTER_PALETTE)
 	else
 		Season.refresh(save.season, day)

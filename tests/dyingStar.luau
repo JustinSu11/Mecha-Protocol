@@ -29,6 +29,33 @@ local winds = assert(script:match("math%.tau %* q / 3 %+ v %* ([%d%.]+)"), "The 
 assert(tonumber(winds) > 0 and angle("Flow", 1) < angle("Flow", 0), "The streams run back into the star")
 assert(select(3, Motion.move("Lights", 1)) > 0, "The lights run away from the nozzle")
 
+-- The energy is light that runs from the star to the nozzle without a gap, along the threads in the model. The star is at -2.9, and
+-- the nozzle starts at 2.9.
+assert(script:find("turn + v * 2.6,", 1, true) and tonumber(winds) == 3.4, "The light leaves the threads of the model")
+local function far(a: { number }, b: { number }): number
+	return math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2 + (a[3] - b[3]) ^ 2)
+end
+local starts, arrives, reach = 0, 0, 0
+for i, band in Motion.bands do
+	assert(band.runs >= 0 and band.to[3] > band.from[3], `{band.name} runs back`)
+	assert(far(band.out, { 0, 0, 0 }) > 0.1 and far(band.into, { 0, 0, 0 }) > 0.1, `{band.name} has no direction`)
+	if band.on == "Flow" then
+		assert(band.runs > 0, "The energy stands still")
+		local last = Motion.bands[i - 1]
+		if band.from[3] < -1 and far(band.from, { 0, 0, -2.9 }) < 3 then
+			starts += 1
+		else
+			assert(last and far(last.to, band.from) < 1e-6 and last.runs == band.runs, "A stream has a gap")
+		end
+		arrives += if math.abs(band.to[3] - 2.9) < 0.01 then 1 else 0
+	elseif band.name == "Skirt" then
+		reach = math.max(reach, band.to[3])
+	end
+end
+assert(starts > 10 and starts == arrives, "A stream doesn't get from the star to the nozzle")
+-- The flame is long enough to see from the side. The bell ends 10 studs behind the middle.
+assert(reach > 15, "The flame hides in the bell")
+
 -- Calm: the star needs more than ten seconds for a turn, and the cage never moves far.
 assert(math.abs(angle("Star", 10)) < 2 * math.pi, "The star spins")
 for i = 0, 180 do
@@ -64,6 +91,20 @@ for _, item in effect:GetDescendants() do
 	end
 end
 assert(flame and flame.EmissionDirection == "NormalId.Back", "The flame doesn't come out of the back")
+-- The bands follow the turning streams, and go when the part turns see-through in front of the aim.
+local band
+for _, item in effect:GetDescendants() do
+	if item.Name == "Stream" then
+		band = item
+	end
+end
+assert(band and band.TextureSpeed > 0, "The energy doesn't move")
+local before = band.Attachment0.CFrame.Position
+stage.run(1)
+assert((band.Attachment0.CFrame.Position - before).Magnitude > 0.5, "The light stays behind when the streams turn")
+near.skin.PrimaryPart.LocalTransparencyModifier = 1
+stage.run(0.1)
+assert(band.LocalTransparencyModifier == 1, "The light is in the way of the aim")
 local full = near.block:FindFirstChild("FullSkin")
 assert(full:FindFirstChild("Star").Transform.RightVector.X < 0.999, "The star doesn't turn")
 print("ok: the dying star, its streams, cage, lights and flame")
