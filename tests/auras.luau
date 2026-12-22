@@ -65,7 +65,8 @@ assert(weakest > strongest, "Every full aura is stronger than every light one")
 local function movement(aura: Auras.Aura): string
 	local words = { tostring(aura.beat) }
 	for _, each in aura.streams do
-		local slope = if each.rise == 0 then 0 else each.rise / each.from
+		-- The tiny bit extra keeps a slope such as 0.9375 from rounding up on one part and down on another.
+		local slope = if each.rise == 0 then 0 else each.rise / each.from + 1e-6
 		table.insert(
 			words,
 			string.format(
