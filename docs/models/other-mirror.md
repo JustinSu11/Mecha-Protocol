@@ -9,17 +9,19 @@ A round, cracked mirror in a wreath of thorns shows a moon over northern lights 
 | Channel | What it is | Color | Full | Light |
 | --- | --- | --- | --- | --- |
 | `Primary` | The moon and the northern lights on the shards | `#dcf6e2` | 5,135 | 4,999 |
-| `Secondary` | The skies behind them and on the back: an eclipse, stars, a storm, a sunset, a day with a planet | `#ffffff` | 11,114 | none |
+| `Secondary` | The skies behind them and on the back: northern lights, stars, a storm, a sunset, a day with a planet | `#ffffff` | 11,393 | none |
 | `Accent` | The wreath of thorns | `#4c5355` | 408 | 408 |
 | `Hardware` | The six claws and the housing, which is a dark shade | `#4c5355` | 1,692 | 1,692 |
 | `Detail` | The silver edges of the shards, their green sides, and bolts | `#b4ffa0` | 1,012 | 1,012 |
 | `Glow` | The ring of light, and the light that winds into the housing | `#8ce058` | 2,222 | 2,222 |
 
-**Two models:** every mech carries the light one, with 10,333 triangles and no bones. The closest few show the full one, with 21,583. Only the full one breaks, so from further away a mirror looks whole even without a shield.
+**Two models:** every mech carries the light one, with 10,333 triangles and no bones. The closest few show the full one, with 21,862. Only the full one breaks, so from further away a mirror looks whole even without a shield.
 
 **No textures.** The skies are colors of points (`models/kit/skies.py`), and the glass is cut finer where a sky has more detail. So the northern lights stand still, and in the preview they moved.
 
 **Compared again on 2026-12-22,** after Justin said that parts lost detail on the way into the game: the thorns had become thin and black, the claws round, and the seams, stars and northern lights dull. The wreath and the claws are cut steel plates again.
+
+**No eclipse,** since 2026-12-22. Justin didn't like the black disc in the broken shards, which looked like a black hole. Those shards show northern lights up close instead, like the ones in the whole mirror: tall green rays, a [pink lower edge](https://www.skyatnightmagazine.com/space-science/what-causes-different-shapes-colours-aurora) and violet at the top (Claude's choice). The approved preview at the left still has the eclipse. Justin approved the change, and it is in the shared place since version 280 (backup 279).
 
 **Bones:** 25 that move: 19 shards and six pieces of the wreath. `src/shared/OtherMirror.luau` has how each one moves and all colors of the effect. `src/client/ShowpiecePlayer.luau` plays it.
 

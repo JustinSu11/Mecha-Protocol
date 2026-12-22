@@ -55,12 +55,19 @@ def moon(q):
     return c * (1 - on[:, None]) + face * on[:, None]
 
 
-def eclipse(q):
+def lights(q):
+    """Northern lights up close: two folded curtains of tall rays, pink along the lower edge, green above it and violet at the top."""
     x, y = q.T
-    r = np.hypot(x, y)
-    c = _mix((0.05, 0.003, 0.006), (0.52, 0.035, 0.02), _step(0.25, 0.75, clouds(x * 1.7, y * 1.7, 2)))
-    c = c + _light((1.0, 0.2, 0.05), np.exp(-np.abs(r - 0.3) * 11)) + _light((1.0, 0.8, 0.5), np.exp(-np.abs(r - 0.3) * 45))
-    return c * _step(0.28, 0.3, r)[:, None]
+    c = _mix((0.002, 0.008, 0.026), (0.008, 0.035, 0.07), _step(0.3, 0.7, clouds(x * 1.8, y * 1.8, 7)))
+    for low, tall, much, k in ((0.02, 3.0, 0.6, 3), (-0.34, 2.4, 1.15, 0)):
+        edge = low + 0.13 * np.sin(x * 4.2 + k) + 0.05 * np.sin(x * 9.5 + 2 * k)
+        up = y - edge
+        rays = np.maximum(0, 2.3 * clouds(x * 9 + 2 * k, y * 0.7, 5 + k) - 0.45)
+        light = _step(-0.05, 0.03, up) * np.exp(-np.maximum(0, up) * tall) * rays * much
+        shade = _mix((0.05, 0.85, 0.30), (0.26, 0.10, 0.70), _step(0.25, 0.7, up))
+        shade = _mix((0.60, 0.08, 0.34), (0, 0, 0), _step(0.0, 0.12, up)) + shade * _step(0.0, 0.09, up)[:, None]
+        c = c + shade * light[:, None]
+    return c
 
 
 def stars(q):
