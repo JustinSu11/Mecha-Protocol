@@ -89,7 +89,7 @@ local function refresh(mechs: Instance, parent: Instance, params: RaycastParams)
 	for i = 1, math.min(#near, most) do
 		local block = near[i].block
 		local scene = ShowpieceScenes[block.Name]
-		local ground = assert(scene.ground)
+		local ground = assert(scene.ground, "Only a scene with a ground gets this far")
 		local hit = workspace:Raycast(block.Position, Vector3.new(0, -ground.reach, 0), params)
 		local circle = if hit then shown[block] or add(block, ground, parent) else nil
 		if not hit or not circle then
