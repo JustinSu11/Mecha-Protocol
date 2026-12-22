@@ -137,13 +137,13 @@ local function legWith(foot: { number }, blade: Blade): (Colors, { Stream }, boo
 		}
 	end
 end
-local quadLeg = legWith({ 15.8, -21, 0 }, {
+local quadLeg = legWith({ 14.9, -21, 0 }, {
 	follow = "Shin",
 	middle = { 7.5, 6.5, 0 },
 	size = { 5, 34, 6 },
 	lean = 35,
 	shards = shardsFrom(-10.4, 22.9, 44),
-	ring = 22,
+	ring = 18,
 })
 local hookedLeg = legWith({ 14, -19.5, 0 }, {
 	follow = "Shin",

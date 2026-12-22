@@ -1,5 +1,6 @@
 """The twelve quadruped legs, each with its own design. The God leg is the one of the row Justin approved on 2026-12-22, see
-docs/references/mech-look/rarity-row.jpg. The others share its joints and its finish: heavy, one knee, a broad foot.
+docs/references/mech-look/rarity-row.jpg. The others share its joints and its finish: heavy, one knee,
+and since the same day one sharp point as a foot.
 
 Everything here is built at the size of that row, with the hip at the origin, the foot at x 43 and the ground at z -30. `fit`
 then scales it evenly into the block. Never squeeze it into another block, or the long slanted blade turns into a column."""
@@ -8,7 +9,8 @@ import math
 
 from mathutils import Matrix, Vector
 
-from kit.kit import Part, along, box, frame
+from kit import spiderleg
+from kit.kit import CHANNELS, Part, along, box, frame
 from kit.shell import GROOVE, KEEL, SECTION, SQUARE, chips, plating, shell
 
 SIZE = (40, 18, 43)
@@ -66,19 +68,6 @@ def shin(p, grade):
     if grade == 1:
         chips(p, round(WEAR[0] * 0.25), 4, "Secondary")
     return place
-
-
-def foot(p, grade):
-    """The collar and the three claws. Call it inside `p.piece("Foot")`."""
-    top = CUFF + DOWN * 3.0
-    p.turned("Hardware", top, top + DOWN * 6.5, [(0, 3.6), (0.12, 4.1), (0.3, 4.1), (0.36, 3.5), (0.46, 3.5), (0.52, 4.0), (0.8, 3.7), (1, 2.4)], 20)
-    root = top + DOWN * 5
-    for a in (0, 2.25, -2.25):
-        o = Vector((math.cos(a), math.sin(a), 0))
-        end = root + o * 5.2
-        p.horn("Hardware", [root + o, root + o * 4.2 + Vector((0, 0, -2.2)), Vector((end.x, end.y, -29.86))], [2.4, 2.3, 1.1], 6, 0.85)
-        p.horn("Primary", [root + o * 2.4 + Vector((0, 0, 1.8)), root + o * 5.4 + Vector((0, 0, -0.8)), root + o * 6.4 + Vector((0, 0, -4.6))], [1.5, 2.0, 1.2], 6, 0.7)
-    chips(p, round(WEAR[grade - 1] * 0.15), 9)
 
 
 # What the other eleven share: the black joints, and helpers for their shells.
@@ -389,85 +378,49 @@ def horseman(p, grade):
     stay(p, KNEE, (22.8, 0, 17.6), 1.5)
 
 
-# Feet, in the piece `Foot`. All of them stand flat on the ground at z -30.
+# Feet, in the piece `Foot`. Justin asked on 2026-12-22 for a pointed foot, like on the spider legs. So they are the points of
+# `spiderleg.py`, half again as large, under the collar of this heavier leg.
+
+ANKLE_PIN, TIP, HEFT, THICK = Vector((42.3, 0, -18.4)), Vector((44.8, 0, -29.86)), 1.5, 1.08
 
 
-def collar(p, r=1.0):
-    top = CUFF + DOWN * 3.0
-    p.turned("Hardware", top, top + DOWN * 6.5, [(0, 3.6 * r), (0.12, 4.1 * r), (0.3, 4.1 * r), (0.36, 3.5 * r), (0.46, 3.5 * r), (0.52, 4.0 * r), (0.8, 3.7 * r), (1, 2.4 * r)], 20)
-    root = top + DOWN * 5
-    p.turned("Hardware", root, (root.x, 0, -28.6), [(0, 2.4 * r), (0.3, 2.9 * r), (1, 3.4 * r)], 20)
-    return root
+def spear(p, grade, at, tip, k):
+    """A broad leaf with a ridge, like the head of a spear."""
+    spiderleg.ankle(p, at, k)
+    p.horn("Hardware", [at + Vector((-0.2, 0, -0.6)), at.lerp(tip, 0.5) + Vector((-0.3, 0, 0)), tip], [1.8 * k, 1.5 * k, 0.3], 6, 0.85)
+    shell(p, "Primary", [at + Vector((1.5, 0, 1.4)), at.lerp(tip, 0.36) + Vector((1.2, 0, 0)), at.lerp(tip, 0.66) + Vector((0.8, 0, 0)), at.lerp(tip, 0.95) + Vector((0.2, 0, 0))], [(1.2 * k, 0.6), (2.9 * k, 1.2), (2.0 * k, 1.0), (0.2, 0.25)], spiderleg.OUT, section=KEEL)
 
 
-def pad(p, grade):
-    """A square base plate."""
-    root = collar(p)
-    p.loft("Primary", Matrix.Identity(4), [[(root.x + x * k, y * k, z) for x, y in box(-6.4, -7.0, 6.4, 7.0, 1.6)] for z, k in ((-28.4, 0.98), (-26.8, 0.94), (-25.2, 0.62))])
-    p.loft("Hardware", Matrix.Identity(4), [[(root.x + x * k, y * k, z) for x, y in box(-6.8, -7.4, 6.8, 7.4, 1.4)] for z, k in ((-29.86, 0.97), (-29.5, 1), (-28.3, 1), (-28.0, 0.97))])
+def spike(p, grade, at, tip, k):
+    """A long plain spike under a stepped collar, as of a pile driver."""
+    spiderleg.ankle(p, at, k)
+    p.turned("Hardware", at, tip, [(0, 1.7 * k), (0.2, 1.7 * k), (0.23, 2.1 * k), (0.31, 2.1 * k), (0.34, 1.6 * k), (0.40, 1.6 * k), (0.43, 1.85 * k), (0.49, 1.85 * k), (0.52, 1.4 * k), (1, 0.12)], 20)
+    shell(p, "Primary", [at + Vector((1.2, 0, 1.5)), at + Vector((1.9, 0, -0.6)), at + Vector((1.7, 0, -2.6))], [(1.8 * k, 0.8), (2.2 * k, 1.1), (1.5 * k, 0.6)], spiderleg.OUT, section=SQUARE)
 
 
-def disc(p, grade):
-    """A round flange with bolts."""
-    root = collar(p, 1.05)
-    base = Vector((root.x, 0, -29.86))
-    p.turned("Hardware", base, base + Vector((0, 0, 2.2)), [(0, 6.8), (0.1, 7.2), (0.8, 7.2), (1, 6.8)], 36)
-    p.turned("Primary", base + Vector((0, 0, 2.0)), base + Vector((0, 0, 5.6)), [(0, 5.5), (0.4, 5.5), (0.55, 4.9), (0.88, 4.2), (1, 3.8)], 36)
-    p.ring_of_bolts(frame(base + Vector((0, 0, 2.0)), (1, 0, 0), (0, 1, 0)), 6.2, 10, 0.3, 0.45)
-
-
-def toes(p, grade):
-    """A round, heavy foot with four short, broad toes."""
-    root = collar(p, 1.15)
-    base = Vector((root.x, 0, -29.86))
-    p.turned("Hardware", base, base + Vector((0, 0, 5.0)), [(0, 5.6), (0.08, 6.0), (0.5, 6.0), (0.8, 5.2), (1, 4.2)], 30)
-    for a in (-1.25, -0.42, 0.42, 1.25):
-        o = Vector((math.cos(a), math.sin(a), 0))
-        shell(p, "Primary", [base + o * 3.4 + Vector((0, 0, 7.0)), base + o * 6.0 + Vector((0, 0, 4.0)), base + o * 6.9 + Vector((0, 0, 0.5))], [(1.7, 1.0), (2.2, 1.5), (2.1, 1.4)], o + Vector((0, 0, 0.5)), side=o.cross(Vector((0, 0, 1))))
-
-
-def spades(p, grade):
-    """Four flat spades that dig in on all sides."""
-    root = collar(p)
-    for a in (0.7, -0.7, 2.44, -2.44):
-        o = Vector((math.cos(a), math.sin(a), 0))
-        across = o.cross(Vector((0, 0, 1)))
-        shell(p, "Hardware", [root + o, root + o * 5.0 + Vector((0, 0, -2.2)), Vector((root.x, 0, -29.3)) + o * 7.8], [(1.3, 1.2), (1.4, 1.4), (1.2, 0.6)], o + Vector((0, 0, 1)), side=across)
-        shell(p, "Primary", [Vector((root.x, 0, -26.2)) + o * 4.0, Vector((root.x, 0, -27.6)) + o * 6.4, Vector((root.x, 0, -29.4)) + o * 8.0], [(1.5, 0.8), (2.6, 1.0), (2.9, 0.7)], o * 0.5 + Vector((0, 0, 1)), side=across, section=SQUARE)
-
-
-def hoof(p, grade):
-    """Two halves with a gap between them."""
-    root = collar(p, 0.95)
-    for s in (1, -1):
-        shell(p, "Primary", [Vector((root.x + 1.2, s * 2.7, -22.8)), Vector((root.x + 3.6, s * 3.2, -25.8)), Vector((root.x + 5.2, s * 3.5, -29.4))], [(1.6, 1.8), (2.3, 2.6), (2.6, 2.6)], (1, 0, 0.6))
-        p.loft("Hardware", Matrix.Identity(4), [[(root.x + x * k, s * 3.2 + y * k, z) for x, y in box(-4.8, -2.5, 6.0, 2.5, 1.2)] for z, k in ((-29.86, 0.96), (-29.5, 1), (-27.6, 0.92), (-23.4, 0.5))])
-
-
-def bar(p, grade):
-    """Two long runners that lie across, in front of the ankle and behind it."""
-    root = collar(p)
-    for x, k in ((5.0, 1.0), (-4.4, 0.86)):
-        line = [Vector((root.x + x, y, -28.2)) for y in (-9.6 * k, 0, 9.6 * k)]
-        shell(p, "Primary", line, [(1.8, 1.9), (2.3, 2.5), (1.8, 1.9)], (0, 0, 1), side=(1, 0, 0), section=SQUARE)
-        p.loft("Hardware", Matrix.Identity(4), [[(root.x + x + a * j, b * j, z) for a, b in box(-2.4, -9.4 * k, 2.4, 9.4 * k, 0.5)] for z, j in ((-29.86, 0.97), (-29.6, 1), (-28.8, 1))])
-        stay(p, root + Vector((0, 0, 0.4)), (root.x + x, 0, -27.6), 1.5)
+def foot(p, grade, point):
+    """The collar and one sharp point. Call it inside `p.piece("Foot")`."""
+    point(p, grade, ANKLE_PIN / HEFT, TIP / HEFT, THICK)
+    for channel in CHANNELS:
+        p.mesh[channel].transform(Matrix.Scale(HEFT, 4))
+    top = CUFF + DOWN * 2.6
+    p.turned("Hardware", top, top + DOWN * 2.4, [(0, 3.5), (0.3, 3.7), (0.7, 3.7), (1, 2.6)], 20)
 
 
 # What each leg is made of, from grade 1 to 12.
 DESIGNS = [
-    (planks, trestle, pad),  # Junk, Sawhorse
-    (sleeves, mast, disc),  # Salvage, Scaffold Leg
-    (barrel, hydrant, disc),  # Street, Fire Hydrant
-    (slab, barrier, bar),  # Riot, Roadblock
-    (steps, bunker, spades),  # Military, Gun Emplacement
-    (ram, tower, pad),  # Siege, Siege Tower
-    (haunch, elephant, toes),  # Warlord, War Elephant
-    (slim, peak, foot),  # Colossus, Hanging Mountain
-    (strata, fault, hoof),  # Cataclysm, Tectonic Leg
-    (pelt_thigh, pelt, toes),  # Extinction, Mammoth Leg
-    (thigh, shin, foot),  # God, Floating Temple: the approved leg
-    (fork, horseman, hoof),  # Forbidden, Fifth Horseman
+    (planks, trestle, spiderleg.fork),  # Junk, Sawhorse
+    (sleeves, mast, spike),  # Salvage, Scaffold Leg
+    (barrel, hydrant, spiderleg.needle),  # Street, Fire Hydrant
+    (slab, barrier, spear),  # Riot, Roadblock
+    (steps, bunker, spiderleg.fork),  # Military, Gun Emplacement
+    (ram, tower, spike),  # Siege, Siege Tower
+    (haunch, elephant, spiderleg.claw),  # Warlord, War Elephant
+    (slim, peak, spike),  # Colossus, Hanging Mountain
+    (strata, fault, spear),  # Cataclysm, Tectonic Leg
+    (pelt_thigh, pelt, spiderleg.claw),  # Extinction, Mammoth Leg
+    (thigh, shin, spiderleg.needle),  # God, Floating Temple: the approved leg on a point
+    (fork, horseman, spiderleg.fork),  # Forbidden, Fifth Horseman
 ]
 
 
@@ -481,12 +434,15 @@ def fit(p):
 def leg(name, grade):
     """The finished leg of a grade."""
     p = new(name)
-    approved = (thigh, shin, foot)  # these chip their own paint
-    for piece, share, seed, build in zip(("Thigh", "Shin", "Foot"), (0.25, 0.6, 0.15), (5, 3, 9), DESIGNS[grade - 1]):
+    *limbs, point = DESIGNS[grade - 1]
+    for piece, share, seed, build in zip(("Thigh", "Shin"), (0.25, 0.6), (5, 3), limbs):
         with p.piece(piece):
             build(p, grade)
-            if build not in approved:
+            if build not in (thigh, shin):  # these chip their own paint
                 chips(p, round(WEAR[grade - 1] * share), seed)
                 if grade == 1 and piece == "Shin":
                     chips(p, round(WEAR[0] * 0.25), 4, "Secondary")
+    with p.piece("Foot"):
+        foot(p, grade, point)
+        chips(p, round(WEAR[grade - 1] * 0.15), 9)
     return fit(p)

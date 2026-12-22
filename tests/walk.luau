@@ -544,7 +544,7 @@ for _, job in { "SpiderLeg", "ArchSpiderLeg" } do
 	end
 end
 
--- Reverse-joint legs under a mech's hips, and four quadruped legs on its sides. Both have a foot.
+-- Reverse-joint legs under a mech's hips, and four quadruped legs on its sides, which stand on a point.
 local function bentWith(job: string)
 	local shape, isQuad = LegSkin.SHAPES[job], job == "QuadLeg"
 	local size = Parts.list[`Junk{job}`].size
@@ -596,8 +596,10 @@ for _, job in { "Leg", "ReverseLeg", "QuadLeg" } do
 				local out = (knee - hip) - line * (knee - hip):Dot(line)
 				assert(out:Dot(bend) > -0.01, `The knee of a {job} bent the wrong way {name}`)
 				local low = math.huge
-				for _, x in { -shape.width / 2, shape.width / 2 } do
-					for _, z in { -block.Size.Z / 2, block.Size.Z / 2 } do
+				-- A foot that is one sharp point has no corners.
+				local sole = if shape.point then 0 else 1
+				for _, x in { -shape.width / 2 * sole, shape.width / 2 * sole } do
+					for _, z in { -block.Size.Z / 2 * sole, block.Size.Z / 2 * sole } do
 						low = math.min(low, (block.CFrame * (foot * (tip + Vector3.new(x, 0, z)))).Y - ground)
 					end
 				end
