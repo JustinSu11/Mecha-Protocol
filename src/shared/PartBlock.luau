@@ -236,12 +236,15 @@ local function templateOf(id: string): Model?
 	end
 	local models = ReplicatedStorage:FindFirstChild("PartModels")
 	-- The builder and the shop show showpieces in full. In a fight, src/client/FullSkin.luau does that up close.
-	local full = models and Upright.WAYS[id] and RunService:IsClient() and models:FindFirstChild(id .. Upright.FULL)
-	local template = full
-		or models
-			and (models:FindFirstChild(Parts.shape[id] or id) or models:FindFirstChild(Parts.first[id]) or models:FindFirstChild(
-				`Junk{Parts.jobs[id]}`
-			))
+	local full = models and models:FindFirstChild(id .. Upright.FULL)
+	local template = if full and RunService:IsClient()
+		then full
+		else models
+			and (
+				models:FindFirstChild(Parts.shape[id] or id)
+				or models:FindFirstChild(Parts.first[id])
+				or models:FindFirstChild(`Junk{Parts.jobs[id]}`)
+			)
 	return if template and template:IsA("Model") then template else nil
 end
 
