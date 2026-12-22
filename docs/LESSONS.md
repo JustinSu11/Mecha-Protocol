@@ -494,9 +494,11 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** by eye: crop the picture to the middle and ask whether you would show only that
 - **Repeats:** 0
 
-### An offer needs one thing that clearly moves
+### L54. An offer needs one thing that clearly moves
 
-- **Meant:** faint movement in the same color as its background doesn't count as an animation. Give a sales card one hero that moves all the time and stands out from what is behind it, and let the rest move in turns
+- **Meant:** Justin said the starter pack's animations need more attraction. All that moved was faint gold rays on a gold card.
+- **Sure:** my reading
+- **Do:** Give a sales card one hero that moves all the time and stands out from what is behind it. Let the rest move in turns.
 - **From:** Justin, 2026-12-22
 - **Check:** by eye: play it at phone size and ask what moved
 - **Repeats:** 0
