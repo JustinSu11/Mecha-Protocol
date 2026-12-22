@@ -57,6 +57,8 @@ function MechAssembly.setStats(mech: Model, stats: MechStats.Stats)
 	mech:SetAttribute("HoverGap", stats.hoverGap)
 	mech:SetAttribute("FeetLow", toVector(stats.feetLow))
 	mech:SetAttribute("FeetHigh", toVector(stats.feetHigh))
+	mech:SetAttribute("BodyLow", toVector(stats.bodyLow))
+	mech:SetAttribute("BodyHigh", toVector(stats.bodyHigh))
 end
 
 -- A part that only holds models in place. It weighs nothing and nothing can hit it.
