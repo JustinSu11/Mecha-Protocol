@@ -536,5 +536,5 @@ A lesson has a heading with the next free number and these lines:
 - **Sure:** yes
 - **Do:** Treat everything that helps a new player as an offer. Try it as someone who ignores it: nothing they need may be hidden, taken over or lost.
 - **From:** Justin, 2026-12-22
-- **Check:** `tests/firstFight.luau` and `tests/hudText.luau`
+- **Check:** `tests/firstFight.luau`
 - **Repeats:** 0
