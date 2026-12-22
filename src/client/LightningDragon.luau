@@ -96,7 +96,13 @@ local function soft(from: Attachment, to: Attachment, color: { number }, wide: n
 end
 
 -- A glow with no edge that stays where it is.
-local function glow(at: Attachment, color: { number }, wide: number, bright: number, clear: number): ParticleEmitter
+local function softLight(
+	at: Attachment,
+	color: { number },
+	wide: number,
+	bright: number,
+	clear: number
+): ParticleEmitter
 	local made = Instance.new("ParticleEmitter")
 	made.Name = "Glow"
 	made.Texture = SOFT
@@ -150,9 +156,9 @@ local function hole(holder: Part, isLight: boolean, colors: Colors): { Lens }
 	local disk, facing, foot = Instance.new("Attachment"), Instance.new("Attachment"), Instance.new("Attachment")
 	disk.CFrame, foot.CFrame = lean, CFrame.new(0, Motion.FOOT, 0)
 	disk.Parent, facing.Parent, foot.Parent = holder, holder, holder
-	glow(facing, colors.core, Motion.GLOWS.behind, 1, 0.75)
+	softLight(facing, colors.core, Motion.GLOWS.behind, 1, 0.75)
 	for at, wide in { [disk] = Motion.GLOWS.disk, [foot] = Motion.GLOWS.foot } do
-		local flat = glow(at, colors.core, wide, 1.4, 0.7)
+		local flat = softLight(at, colors.core, wide, 1.4, 0.7)
 		-- It lies flat across the way it flies, so it needs a speed that nobody can see.
 		flat.Orientation, flat.Speed = Enum.ParticleOrientation.VelocityPerpendicular, NumberRange.new(0.01)
 	end
