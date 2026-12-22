@@ -1,0 +1,12 @@
+MESH ForbiddenBlink2.Hardware 75158887270037
+MESH ForbiddenBlink2.Accent 136256281807136
+MESH ForbiddenBlink2.Primary.Scene 73275677643520
+MESH ForbiddenBlink2.Secondary.Scene 79965868338663
+MESH ForbiddenBlink2.Detail.Scene 75129973674977
+MESH ForbiddenBlink2.Glow.Scene 77516175663465
+MESH ForbiddenBlink2Full.Accent 133434774210404
+MESH ForbiddenBlink2Full.Detail 74423456376921
+MESH ForbiddenBlink2Full.Glow 136216073043078
+MESH ForbiddenBlink2Full.Hardware 96865249308487
+MESH ForbiddenBlink2Full.Primary 136902353123457
+MESH ForbiddenBlink2Full.Secondary 136856302466105
