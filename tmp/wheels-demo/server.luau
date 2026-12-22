@@ -235,11 +235,6 @@ for job, ids in styles do
 	end
 end
 -- The car's own guns have no model in this place, and a gun without one can't turn.
-if not models:FindFirstChild("JunkScattergun") then
-	local gun = models:FindFirstChild("SiegeRailgun"):Clone()
-	gun.Name = "JunkScattergun"
-	gun.Parent = models
-end
 for name, build in BUILDS do
 	BUILDS[name] = BotBuilds.painted(build, BotBuilds.COATS[if name == "heavyHover" then 2 else 1])
 end
@@ -312,6 +307,11 @@ while waiting > 0 and os.clock() - began < 90 do
 	task.wait(0.2)
 end
 print("DEMO models left to load", waiting)
+if not models:FindFirstChild("JunkScattergun") then
+	local gun = models:FindFirstChild("SiegeRailgun"):Clone()
+	gun.Name = "JunkScattergun"
+	gun.Parent = models
+end
 for _, remote in { spawner, hitter, shooter, clearer } do
 	remote.Parent = ReplicatedStorage
 end
