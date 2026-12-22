@@ -143,7 +143,8 @@ function OfferCard.create(parent: Instance, order: number): Offer
 
 	local detail = BuyButton.letters(face, 14, INK)
 	detail.AnchorPoint = Vector2.new(0, 1)
-	detail.Position = UDim2.fromScale(0, 1 - FOOT - 0.01)
+	detail.Position = UDim2.new(0, 0, 1 - FOOT, -4)
+	detail.TextYAlignment = Enum.TextYAlignment.Bottom
 	detail.Size = UDim2.fromScale(1, 0.08)
 	detail.ZIndex = 2
 
@@ -181,8 +182,9 @@ function OfferCard.create(parent: Instance, order: number): Offer
 	said.Rotation = 9
 
 	local ribbon = box(plate, "Ribbon")
-	ribbon.AnchorPoint = Vector2.new(0.5, 0.5)
-	ribbon.Position = UDim2.fromScale(0.5, 0)
+	-- It sits on the card's upper edge, so it never covers the name, not even on the small cards of a phone.
+	ribbon.AnchorPoint = Vector2.new(0.5, 1)
+	ribbon.Position = UDim2.new(0.5, 0, 0, RIM)
 	ribbon.Size = UDim2.new(1, 12, 0.1, 0)
 	BuyButton.gloss(ribbon, ColorSequence.new(Color3.fromHex("#ff5a4d"), Color3.fromHex("#d11f26")))
 	BuyButton.corner(ribbon, 4)
@@ -201,7 +203,7 @@ function OfferCard.create(parent: Instance, order: number): Offer
 		name.TextSize = math.max(math.floor(math.min(size.X * 0.15, size.Y * 0.12)), 12)
 		price.TextSize = math.max(math.floor(math.min(size.Y * FOOT * 0.62, size.X * 0.2)), 14)
 		price.Text = words or BuyButton.price(cost, currency, price.TextSize)
-		detail.TextSize = math.max(math.floor(math.min(size.X * 0.075, size.Y * 0.055)), 11)
+		detail.TextSize = math.max(math.floor(math.min(size.X * 0.075, size.Y * 0.055)), 12)
 		best.TextSize = math.max(math.floor(size.Y * 0.06), 11)
 		local wide = size.X * STAR
 		said.Text = `<font size="{math.max(math.floor(wide * 0.18), 9)}">{small or ""}</font>\n`

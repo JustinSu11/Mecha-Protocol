@@ -207,7 +207,7 @@ local function animate(
 	table.insert(opening, {
 		at = OfferMotion.PRICE_AT,
 		run = function()
-			OfferMotion.pop(card.footScale)
+			OfferMotion.rise(card.footScale)
 		end,
 	})
 	table.insert(wave, {

@@ -28,6 +28,7 @@ OfferMotion.BEAT = 1.07
 -- Something needs to show at least this share of itself to count as seen.
 local SEEN = 0.4
 local POP = TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+local RISE = TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 local DROP = TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 local FADE = TweenInfo.new(0.3, Enum.EasingStyle.Linear)
 local LIGHT = TweenInfo.new(0.15, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, 0, false, 0.15)
@@ -96,6 +97,12 @@ end
 function OfferMotion.pop(scale: UIScale)
 	scale.Scale = 0
 	TweenService:Create(scale, POP, { Scale = 1 }):Play()
+end
+
+-- The same for something as wide as its card. It never gets larger than its place, so it can't touch the next card.
+function OfferMotion.rise(scale: UIScale)
+	scale.Scale = 0
+	TweenService:Create(scale, RISE, { Scale = 1 }):Play()
 end
 
 -- Comes down onto the card like a rubber stamp.

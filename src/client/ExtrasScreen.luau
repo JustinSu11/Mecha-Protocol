@@ -104,7 +104,7 @@ local function animatePalettes(row: Frame, panel: ScrollingFrame, sheets: { Shee
 		table.insert(opening, {
 			at = OfferMotion.PRICE_AT,
 			run = function()
-				OfferMotion.pop(sheet.card.footScale)
+				OfferMotion.rise(sheet.card.footScale)
 				OfferMotion.stamp(sheet.card.starScale, true)
 			end,
 		})
@@ -158,7 +158,7 @@ local function animateBoosts(row: Frame, panel: ScrollingFrame, stamps: { Stamp 
 		table.insert(opening, {
 			at = OfferMotion.PRICE_AT,
 			run = function()
-				OfferMotion.pop(stamp.card.footScale)
+				OfferMotion.rise(stamp.card.footScale)
 			end,
 		})
 		table.insert(wave, {

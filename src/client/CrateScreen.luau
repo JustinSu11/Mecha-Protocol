@@ -101,7 +101,7 @@ function CrateScreen.start()
 	offerRow.Parent = panel
 	local offerList = Ui.list(offerRow, OFFER_GAP, true)
 	offerList.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	offerList.VerticalAlignment = Enum.VerticalAlignment.Center
+	offerList.VerticalAlignment = Enum.VerticalAlignment.Bottom
 	local offers: { OfferCard.Offer } = {}
 	for at = 1, MOST_OFFERS do
 		offers[at] = OfferCard.create(offerRow, at)
@@ -439,7 +439,7 @@ function CrateScreen.start()
 		table.insert(opening, {
 			at = OfferMotion.PRICE_AT,
 			run = function()
-				OfferMotion.pop(card.footScale)
+				OfferMotion.rise(card.footScale)
 				OfferMotion.stamp(card.starScale, true)
 				OfferMotion.stamp(card.ribbonScale, true)
 			end,

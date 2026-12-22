@@ -39,6 +39,7 @@ local HERO_SHARE, HERO_HEIGHT = 0.54, 300
 local CARD_HEIGHT, GAP = 206, 10
 -- How see-through the rays behind the big card's part are, and how far the small cards' pictures hop, in pixels.
 local RAYS_FADE, HOP = 0.45, 10
+local RAYS_IN = 4
 -- The crate shown when the player has none to open: the cheapest one Scrap can buy.
 local SHOWN_CRATE = "Rustbox"
 
@@ -62,10 +63,12 @@ function FeaturedScreen.start()
 	-- The big card: filled with the color of its part's grade like the small ones, so it stands out the most.
 	local hero = Ui.panel(top)
 	Ui.art(hero)
-	-- Cuts the rays off at the edge of the card.
+	-- Cuts the rays off a bit inside the card, because something that turns shows a few pixels past the edge that cuts it
+	-- (seen in Studio on 2026-12-22).
 	local behind = Instance.new("Frame")
 	behind.BackgroundTransparency = 1
-	behind.Size = UDim2.fromScale(1, 1)
+	behind.Position = UDim2.fromOffset(RAYS_IN, RAYS_IN)
+	behind.Size = UDim2.new(1, -2 * RAYS_IN, 1, -2 * RAYS_IN)
 	behind.ClipsDescendants = true
 	behind.Parent = hero
 	local rays = OfferCard.rays(behind, UDim2.fromScale(0.5, 0.5))
