@@ -98,6 +98,12 @@ function WeaponPick.width(count: number, wide: number, room: number): number
 	return math.min(wide, math.floor(room / math.max(count, 1)))
 end
 
+-- How far down a row at the top of the screen starts: at `usual`, or below the match lines where it reaches under them.
+-- `left` is where the row starts, and the lines end at `right` and `bottom`.
+function WeaponPick.below(usual: number, left: number, right: number, bottom: number): number
+	return if left < right then math.max(usual, bottom) else usual
+end
+
 -- Where the row of `count` kinds starts and how wide each is at the bottom of a screen `screen` wide, between what ends
 -- at `left` and what starts at `right`: in the middle of the screen, or as near to it as they allow. Nothing if a kind
 -- would get less than `least`.

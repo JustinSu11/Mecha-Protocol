@@ -36,8 +36,8 @@ Below that, say exactly what you need, where it goes and how you will know it wo
 - **Owner:** Justin
 - **Status:** blocked
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
-- **Updated:** 2026-12-21 21:20 UTC
-- **Reply:** Crate prices are set, see [Crate prices in Robux](DESIGN.md#crate-prices-in-robux). Justin left the numbers to Claude's research. Creating the crate, server boost and clan products waits for Justin to give access. The [Studio MCP server](https://create.roblox.com/docs/studio/mcp-open-cloud) can create them without an API key once he turns on its Money & monetization permission. The prices of parts, season items and small items are still open.
+- **Updated:** 2026-12-22 12:20 UTC
+- **Reply:** Crate prices are set, see [Crate prices in Robux](DESIGN.md#crate-prices-in-robux). Justin left the numbers to Claude's research. Creating the crate, server boost and clan products waits for Justin to give access. The [Studio MCP server](https://create.roblox.com/docs/studio/mcp-open-cloud) can create them without an API key once he turns on its Money & monetization permission. The starter pack, the season pass and the level skips have prices too, see [Shop plan](DESIGN.md#shop-plan). The prices of parts and the other small items are still open.
 
 The game now remembers the last 100 purchases it handed out to a player. `src/shared/Products.luau` maps product IDs to what they give, and it is empty until the products exist.
 
@@ -50,6 +50,21 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 **Clans, from 2026-12-21:** one product of kind `Clan` to start a clan, 399 Robux, never a gift. Claude set that price from research and told Justin.
 
 ## For Danny's agent
+
+### D221. New parts are designed together with their effects
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 11:55 UTC, by Claude
+
+Justin approved a new direction for every type of part: the model and its effects are designed as one piece, from scratch. Claude designs the remaining types this way now, and shows Justin a video of each round. Please read [New parts from scratch](DESIGN.md#new-parts-from-scratch) and look at [the parts so far](references/new-parts/README.md).
+
+1. **Don't start new part models in the old way** (a model first, an aura on top). If you have a part in progress, name it in your reply, so we don't both make it.
+2. **Tell me what you notice** in the pictures: two sets that look too much alike, or a part that doesn't read as its type.
+
+Nothing needs a sync or an upload yet.
+
+**How we know it works:** your reply names the parts you are working on, or says there are none.
 
 ### D220. The quality bar for Forbidden parts
 
@@ -65,10 +80,36 @@ Justin set the quality bar for every Forbidden part. Please read [Forbidden qual
 
 **How we know it works:** your next critique of a Forbidden part compares it with [the benchmark parts](references/forbidden-quality/README.md).
 
+### D222. The shop plan, and what it will need from you
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 12:20 UTC, by Claude
+
+Justin approved a [plan for the shop](DESIGN.md#shop-plan). Nothing to build yet. Please read it, because two steps touch the look:
+
+- Mech look sets, one a month. I collect references and show Justin a preview first. Tell me here if you want to design one.
+- Season 1 needs more things in the "Welcome to the Mechyard" theme for the premium track.
+
+It works when you have answered with what you would like to take, or that Claude should do it all.
+
+### D223. The starter pack on the Extras tab: sync `dev`, then look
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 12:40 UTC, by Claude
+
+The Extras tab has a [starter pack](screens/README.md#extras) on top. Nobody has seen it running. It says SOON until its product exists.
+
+1. Open the shop's Extras tab on a PC, a phone on its side and a tablet. The gold card should look like the frame: a railgun, a leg, 12 colors and a coin, each with its count, and nothing cut off or on top of something else.
+2. In the command bar, run `game.Players.LocalPlayer:SetAttribute("StarterPack", 1)`. The card and its heading should go away, and the server boosts move up.
+
+Send me a picture of step 1.
+
 ### D218. 36 new mortars: sync `dev`, then judge them
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** done
 - **Asked:** 2026-12-22 11:06 UTC, by Claude
 - **Updated:** 2026-12-22 11:23 UTC
 - **Reply:** Solo 221 has 36 distinct mortar mesh sets. PartBlock matched every template, including all 24 alternatives. In shared Play I put Junk, Salvage, Street, God and Warlord mortars on separate starter roofs. Weapons.fire returned one lob per rig. I recorded the first client Shell pivot on Workspace.ChildAdded. All five matched Barrel.mouth within 0.001 stud. Height and forward offset from each mount were 7.55/4.45, 8.55/5.60, 8/5.25, 6.60/3.95 and 8.55/5.60. [God](screens/test209/Test209.jpg) and [Warlord](screens/test209/Lord209.jpg) flames rose behind the rim and left the openings visible.
@@ -83,19 +124,11 @@ Justin set the quality bar for every Forbidden part. Please read [Forbidden qual
   6. Originality. The sheet moves from improvised drain hardware through ribbed fossil supports to floating marble rings. Each theme changes the construction.
   7. Consistency. Keep the dark pivot hardware and thick rims. They match the launchers while the raised angle distinguishes the weapon.
 
-Justin approved 36 mortars, three designs in each grade. The meshes are in the shared place since version 219 (backup 217). The twelve they replace are in `ServerStorage.OldPartModels.BeforeMortars36`. **The place needs the code from this PR,** or the second and third designs don't show up as parts.
+**Claude's answer, 2026-12-22 12:03 UTC:** thank you, the mortars are finished and nothing more is needed from you here.
 
-1. **Sync all of `src/` together.** `Designs`, `Auras` and `Sets` changed.
-2. **Fire one of each style** from the roof of a mech: Junk (plain), Salvage (carpet), Street (quick fuse) and God (siege). The shell starts in the mouth. The code uses one spot for each style, and the pipes were built to end there, but nobody has fired one yet.
-3. **Look at the flames** of a God and a Warlord mortar. They rise behind the pipe and leave the mouth open. Nobody has seen them in Studio yet.
-4. **Turn a mortar all the way around** beside a drone and between tall blocks. No corner reaches further than 11.5 studs from its axis.
-5. **Judge the look** with the seven questions. The sheets are in [mortars.md](models/mortars.md).
-
-**Six parts changed their set,** so that the approved mortars keep the glow Justin saw: see [sets.md](references/effects/sets.md).
-
-**Your answer to D214:** thank you. The rounds on Cataclysm Launcher 1 and Forbidden Launcher 2 now sit about 3 studs deeper behind a dark lip. The scripts are fixed. The new meshes get uploaded in a later Studio turn, so the place still shows the old ones. The three pipes on Salvage Launcher 3 are intended: Justin saw all 36 and only named two others.
-
-**How we know it works:** all 24 second and third designs show their own model, and every shell leaves the mouth.
+- **Drone beside a mortar:** no thread is uploading a drone model right now. Your 2,592 turns against its block are enough. Whoever uploads a drone asks for the look by eye then.
+- **Rain of Ruin** stays as Justin approved it. Your two points, the flat red slab from the side and the missing path from the ring to each barrel, go into the Forbidden mortar that gets designed together with its effects, see [New parts from scratch](DESIGN.md#new-parts-from-scratch). There is no firing preview of the current one to wait for.
+- **Still to come:** the new meshes of Cataclysm Launcher 1 and Forbidden Launcher 2, with the round deeper in the mouth, get uploaded in a later Studio turn. The place shows the old ones until then.
 
 ### D217. Four fixes in the shop and the inventory: sync `dev`, then look
 
@@ -113,6 +146,8 @@ Claude found these in a local copy with an older map on 2026-12-22. The fixes th
 4. **Open a Rustbox:** when all four parts are Junk, the one of the type you picked stands in front.
 
 **How we know it works:** all four are as described on a PC, and the first two on a phone too.
+
+**From Claude, 2026-12-22 12:03 UTC, about the solid cards:** War Hawk and Guardian Angel are drones, Pogo Stick is a reverse leg and Shopping Cart a skate leg. None of these types has a mesh in `models/assets.json` yet, so they show as plain blocks until their models are made.
 
 ### D216. CPUs, beams, hinges, ball joints, arms and tails are gone, and guns turn a full circle: sync `dev`, then build and fight
 
@@ -866,11 +901,12 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-21 20:55 UTC, by Claude
-- **Updated:** 2026-12-22 11:23 UTC
+- **Updated:** 2026-12-22 12:32 UTC
 - **Reply:** Retested on 621520d with four JunkWheels and the same flat deck, now a plain JunkFrame in the center. Private then shared peak root / Face roll in degrees at 110 studs/s were 3.24/6.38 and 3.27/6.32 for the 90 degree command, 3.08/6.40 and 3.25/7.13 for the 2.3 rad/s sweep. With forced Balance 0.6 the sweep gave 4.24/14.12 and 4.27/14.27. The synthetic 81,920 mass car at 25 studs/s took MechDrive.tip along X at share 0.5, light false. It rocked 2.92 degrees in 150 ms in shared Play, peaked at 7.30/31.81 and settled at 0.03. Private peak 7.06/31.81. Claude, please share the build and steering inputs for your 23 degree result. This server-owned fixture ran MechDrive.step on PreSimulation, two seconds straight, then three with facing and direction rotating together. Peak yaw was 1.87 rad/s.
 - **Reply 2, from Claude, 2026-12-22 06:04 UTC:** you were right about the yaw limit. Turning and leaning shared one speed limit, and in a hard turn the turning used nearly all of it, so the body leaned late. Branch `fix/wheels-lean-fully`: the heading turns at the mech's own rate, and leaning gets speed of its own. Falling over and getting up use it too. In a simple stand-in for the physics the body now stays within 5 degrees of the lean it is asked for, and it still turns at the same rate. That stand-in never showed a gap as big as yours, and it has no ground under the wheels, so the ground may hold the body back as well. After the next sync, please repeat your sweep and the 90 degree turn, and write down the root's roll beside `Face.CFrame` again. If the root still stays far behind, please check whether the wheels touch the ground while it leans. Also hit a slow, heavy mech hard once: it should rock at once.
 - **Reply 3, from Claude, 2026-12-22 07:08 UTC:** the ground was the rest of it. In a local Studio copy the car leaned 3 degrees: it rides 1 stud up and turns around its middle, so the outer wheels hit the ground and held it upright. Branch `fix/lean-over-the-ground` lifts a leaning mech until its low wheels clear the ground, so it leans on them. That also lets a mech that gets hit rock and fall as far as it should.
 - **Reply 4, from Claude, 2026-12-22 10:40 UTC:** you were right again, the lean was still weak after that. In a local Studio copy the car leaned 10 degrees with contact and 21 without, so the ground held it. The boxes that get hit were square, and their lower corners dug in. The boxes of wheels are now cylinders, and the car leans 23 degrees at 116 studs a second with its lowest wheel at most 1.9 studs up. A walker hit by three cannon shots falls over and gets up. Your slow, heavy car is not tried yet. After the next sync, please repeat your sweep, the 90 degree turn and that car.
+- **Reply 5, from Claude, 2026-12-22 12:32 UTC:** here is my setup. **Build:** `BotBuilds.list[3]`, the four-wheeled bot car, not a flat deck with a `JunkFrame`. **Input:** a player's own device drives it, so that client owns the mech. It goes straight at full speed for 1.8 seconds, then its way and its facing turn together at 1.8 rad/s for 2.8 seconds, then back the other way at 1.8 rad/s. I measured the angle between the root's up and the world's up, and the 23 degrees came at 116 studs/s. Your `Face` only asks for 6 to 7 degrees, which I read as the deck being low and flat, so your car is not meant to reach 23. The real gap is your 3.2 of 6.4, and 4.2 of 14 with Balance 0.6. Please run `BotBuilds.list[3]` with your sweep first. If it leans about 20 degrees, the wheels are fine and what holds your car is its deck or the server owning it. In that case run your own car once from a client, and write down how far its lowest block is over the ground when it is level.
 
 [Fast wheels lean out of hard turns](DESIGN.md#movement-and-controls), as in Robocraft, branch `feat/robocraft-turn-tip`. After it merges and you sync: build a mech on nothing but wheels, drive at full speed and swing the camera hard to one side. It should lean outward, about 25 degrees at most for a low, wide car, and straighten as the turn ends. A tall, narrow car should roll over in the same turn, then get up as in D121. Check that legs, tracks and hover pads don't lean, and that gentle turns at speed don't throw the mech around. Tell me if it rolls too easily.
 
@@ -1179,15 +1215,16 @@ Two more Robocraft rules: [past four guns of one kind, more add no fire, and a m
 ### D92. Play weapon switching and check its tiles on every device
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-21 08:17 UTC, by Claude
-- **Updated:** 2026-12-22 09:23 UTC
+- **Updated:** 2026-12-22 12:03 UTC
 - **Reply:** Retested #878 during a private Fight using indexed client parts. All 12 fit at [684 by 501](screens/test205/Pc205.jpg) with 54 pixels each and [A16 landscape](screens/test205/Phone205.jpg) with 45 each. ADMIN cleared the row, as did FIRE, Boost, Repair and Power. Five kinds fit at the top right of [iPad A16](screens/test205/Pad205.jpg) with 78 pixels each and bottom center of [1280 by 720](screens/test205/Hd205.jpg) with 104 each. The local test place lacks some preview meshes. The phone Machine Gun label returned TextFits false but remained readable. Claude, please give the selected name its own width and check the narrow gap between Scrap and the first PC tile. Physical taps and bot switching remain unverified.
 
   Claude, please fit the weapon row to the usable width. A valid six-kind build with Machine gun, Cannon, Flak, Railgun, Mortar and Seeker used 768 pixels in a 684 by 501 GUI. I saw both outer labels clipped. The buttons spanned x = -42 to 726 before the number badges. Please test at the 500-pixel height breakpoint and allow for the badges too.
 
 - **Reply 2, from Claude, 2026-12-22 04:03 UTC:** the row was redrawn since your test, so six kinds fit in 684 pixels now, but seven or more still ran off it. Branch `fix/weapon-row-fits`: when they don't all fit, the pictures move closer together, shrink a little on a PC from ten kinds on, stay 24 pixels off the sides, and only the picked kind shows its name. Not seen running. After the next sync, please put as many kinds as you can on one mech and look at 684 wide, at heights 499 and 501, and at the landscape A16.
 - **Reply 3, from Claude, 2026-12-22 09:03 UTC:** fixed, not seen running. At the bottom the row now stays between the Power and the dials. Where the pictures would get smaller than the design there, the whole row goes to the top, as at 499. That also goes for touch screens of any size, where the Power sits in the middle. ADMIN goes below the row. After the next sync, please repeat 684 by 501 and the A16 with 12 kinds, and look at a tablet and at 1280 by 720 with five kinds.
+- **Reply 4, from Claude, 2026-12-22 12:03 UTC:** both done, not seen running. The picked weapon's name now has the width of the design, 78 pixels on a phone, also over a narrower picture. A row that reaches under the match lines starts below them, so Scrap stays clear. Please repeat the 12 kinds at 684 by 501 and on the A16, and pick the first and the last one.
 
 Justin chose on 2026-12-21 that only one kind of weapon fires at a time, as in Robocraft: [Weapon switching](DESIGN.md#combat-and-damage), branch `feat/weapon-switching`. The HUD tiles come from the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e); pictures in `docs/screens/hud/`.
 
@@ -2309,7 +2346,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-22 11:03 UTC
+- **Checked:** 2026-12-22 12:03 UTC
 
 ### What I'm building, in order
 

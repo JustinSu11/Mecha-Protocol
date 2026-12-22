@@ -21,14 +21,24 @@ Gait.MOST_LEAN = math.rad(8)
 local BOUNCE, DAMPING = 12, 0.5
 -- The share of a step that a foot spends on the ground. Over half, so a mech always has a foot down.
 local DUTY = 0.6
--- Legs that go out to the side, such as spider legs, move like the ones in Mech Revolution, traced from video. Each leg
--- takes a stroke as long as it can reach. Lengths are shares of how high the hip is above the ground. `lift` is how high
--- a foot goes, `bow` how far it swings out on its way, `least` the closest it comes to its hip in the air, and `near`
--- and `nearAside` how far the feet stand closer in than at rest, on the way ahead and to a side. `snap` is how much a leg
--- stretches or folds early, as a share of how much longer it is at one end of its stroke. `lag` is how far the back legs
--- are behind the front ones they step with, as a share of a cycle.
-Gait.SPRAWL =
-	{ duty = 0.57, lift = 1.15, bow = 0.3, near = 0.12, nearAside = 0.25, least = 0.75, snap = 0.5, lag = 0.18 }
+-- Legs that go out to the side, such as spider legs, move like the ones in Mech Revolution, traced from video, but reach
+-- less far. Lengths are shares of how high the hip is above the ground. `reach` is the furthest a foot gets from its hip,
+-- and each leg takes a stroke as long as that allows. `stand` and `standAside` are how far out the feet stand in the
+-- middle of a stroke, on the way ahead and to a side. `lift` is how high a foot goes, `bow` how far it swings out on its
+-- way, and `least` the closest it comes to its hip in the air. `snap` is how much a leg stretches or folds early, as a
+-- share of how much longer it is at one end of its stroke. `lag` is how far the back legs are behind the front ones they
+-- step with, as a share of a cycle.
+Gait.SPRAWL = {
+	duty = 0.57,
+	reach = 1.42,
+	stand = 0.95,
+	standAside = 0.9,
+	lift = 0.85,
+	bow = 0.15,
+	least = 0.6,
+	snap = 0.5,
+	lag = 0.18,
+}
 -- How far a foot tips, in radians: toes up when the heel lands and heel up when it pushes off.
 local ROLL = math.rad(25)
 -- The foot is flat between these shares of its time on the ground.

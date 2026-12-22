@@ -378,6 +378,38 @@ local hopping = walk(3, Vector3.new(0, 0, -60), 0, { 0 })
 assert(hopping.drop > dip * 0.85 and hopping.nod > 0.5, "A mech on one leg should bounce")
 assert(hopping.gap < 1.5 and hopping.slip < 0.5 and hopping.left < 0.01 and hopping.right < 0.01)
 
+-- The body of a mech can hang as low as its soles. Its blocks are solid, so a bounce may never take them into the
+-- ground, or the mech would stop with every step. It still leans, and a body with room below it bounces as before.
+do
+	-- How deep the lowest corner of the body gets below the soles, and how far the body leans, in degrees. `low` is how
+	-- high above the soles the body starts.
+	local function dips(low: number): (number, number, number)
+		local mech, root, legs = mechWith(3, { 60, -60 })
+		local corners = { Vector3.new(-40, low - HEIGHT, -20), Vector3.new(40, low - HEIGHT + 40, 20) }
+		local own = mech.GetAttribute
+		mech.GetAttribute = function(self, name: string): any
+			return if name == "BodyLow" then corners[1] elseif name == "BodyHigh" then corners[2] else own(self, name)
+		end
+		local deepest, lean, drop = -math.huge, 0, 0
+		run(mech, root, legs, 3, Vector3.new(0, 0, -60), 0, function()
+			local body = root.bounce.Transform
+			for _, x in { -40, 40 } do
+				for _, z in { -20, 20 } do
+					deepest = math.max(deepest, -HEIGHT - (body * Vector3.new(x, low - HEIGHT, z)).Y)
+				end
+			end
+			lean = math.max(lean, math.deg(math.acos(math.clamp(body.UpVector.Y, -1, 1))))
+			drop = math.max(drop, -body.Position.Y)
+		end)
+		return deepest, lean, drop
+	end
+	local deepest, lean = dips(0)
+	assert(deepest < 0.01, `A low body went {deepest} studs into the ground`)
+	assert(lean > 1, `A low body only leans {lean} degrees`)
+	local _, highLean, drop = dips(30)
+	assert(drop > dip * 0.85 and math.abs(lean - highLean) < 0.01, `A body with room below it only drops {drop} studs`)
+end
+
 -- Models without a foot, or in one piece, still step and stomp.
 for pieces = 1, 2 do
 	local seen = walk(pieces, Vector3.new(0, 0, -60), 0)
@@ -518,8 +550,11 @@ for _, job in { "SpiderLeg", "ArchSpiderLeg" } do
 				-- The tip keeps pointing down while the shin above it swings.
 				assert((foot.UpVector - Vector3.yAxis).Magnitude < 0.45, `The tip of a {job} fell over {name}`)
 				assert((knee - shin * archKnee).Magnitude < 0.1, `A spider leg's knee came apart {name}`)
-				assert(knee.Y > hip.Y and knee.Y > tip.Y + 18, `A spider leg's knee should stay high {name}`)
-				assert(tip.X > knee.X + 3 and knee.X > hip.X + 6, `A spider leg should reach outward {name}`)
+				-- The leg swings up to a straight reach and folds in, but its knee always bends up and it never points inward.
+				local line = (foot * archAnkle - hip).Unit
+				local bend = (knee - hip) - line * (knee - hip):Dot(line)
+				assert(bend.Y > -0.01, `A spider leg's knee bent down {name}`)
+				assert(tip.X > hip.X + 3, `A spider leg should reach outward {name}, not {tip.X - hip.X}`)
 				local carried = block.offset:Inverse() * (body.bounce.Transform * (block.offset * archHip))
 				assert((hip - carried).Magnitude < 0.1, `A spider leg left its hip {name}`)
 				local at = block.CFrame * tip
@@ -643,47 +678,74 @@ for _, job in { "Leg", "ReverseLeg", "QuadLeg" } do
 	end
 end
 
--- Four-legged legs walk loosely: high, long, slow steps that swing out a little, and one more step each to stop. The
--- numbers are from docs/DESIGN.md.
+-- Four-legged legs move like Mech Revolution's, as traced from video, only slower. The numbers are from docs/DESIGN.md.
 grounded = true
 do
 	local crawler, body, crawlLegs, shape, tall = bentWith("QuadLeg")
-	local length, tip = crawlLegs[1].Size.Y, at(shape.tip)
+	local length, tip, hip = crawlLegs[1].Size.Y, at(shape.tip), at(shape.hip)
 	-- Far enough apart for full steps.
 	for index, block in crawlLegs do
 		block.offset = CFrame.new(0, 0, if index <= 2 then -10 else 10) * block.offset
 	end
-	local highest, widest = 0, 0
+	local highest, furthest, stood, frame = 0, 0, 0, 0
 	local up: { boolean } = {}
+	-- How far each foot was from its hip when it last landed and lifted, and the frame it landed in.
+	local landed: { [number]: number }, lifted: { [number]: number }, when: { [number]: number } = {}, {}, {}
 	local function look()
 		local down = 0
+		frame += 1
 		for index, block in crawlLegs do
 			local _, _, foot = frames(block)
 			local spot = body.CFrame:PointToObjectSpace(block.CFrame * (foot * tip))
 			local lift = spot.Y + tall
 			highest = math.max(highest, lift)
-			widest = math.max(widest, math.abs(spot.X) - (30 + tip.X))
-			up[index] = lift > 0.02
-			down += if up[index] then 0 else 1
+			local reach = ((foot * tip - hip) * Vector3.new(1, 0, 1)).Magnitude
+			furthest = math.max(furthest, reach)
+			local isUp = lift > 0.02
+			if up[index] ~= nil and up[index] ~= isUp then
+				if isUp then
+					lifted[index] = reach
+				else
+					landed[index], when[index] = reach, frame
+				end
+			end
+			up[index] = isUp
+			down += if isUp then 0 else 1
 		end
+		stood += down
 		assert(down >= 1, "A four-legged mech had every foot in the air")
 	end
 	run(crawler, body, crawlLegs, 2, Vector3.new(0, 0, -50), 0)
 	table.clear(stomps)
-	local rolled, swung = 0, 0
+	local rolled = 0
 	run(crawler, body, crawlLegs, 5, Vector3.new(0, 0, -50), 0, function()
 		look()
-		local swing = body.bounce.Transform
-		rolled = math.max(rolled, math.abs(math.deg(math.asin(swing.RightVector.Y))))
-		swung = math.max(swung, math.abs(swing.Position.X))
+		rolled = math.max(rolled, math.abs(math.deg(math.asin(body.bounce.Transform.RightVector.Y))))
 	end)
-	-- The steps' own lean comes on top of the 3 degrees, up to 2 more.
-	assert(rolled > 2.5 and rolled < 5.5, `The body rolled {rolled} degrees`)
-	assert(math.abs(swung / length - 0.05) < 0.015, `The body swung {swung / length} of a leg to the side`)
-	assert(math.abs(highest / length - 0.26) < 0.02, `A four-legged foot lifted {highest / length} of its leg`)
-	assert(math.abs(widest / length - 0.08) < 0.02, `A four-legged foot swung out {widest / length} of its leg`)
-	-- Each of the four feet lands once every 0.83 seconds. It was 0.62 before, which looked stiff and hasty.
-	assert(math.abs(5 * 4 / #stomps - 0.83) < 0.06, `A full cycle took {5 * 4 / #stomps} seconds`)
+	-- Only the lean of each step, 2 degrees.
+	assert(rolled < 2.5, `The body rolled {rolled} degrees`)
+	local high = highest / (hip.Y - tip.Y)
+	assert(math.abs(high - 0.85) < 0.05, `A four-legged foot lifted {high} times as high as its hip`)
+	-- Justin found that legs that stretch out straight shoot out too far.
+	local far = furthest / (hip.Y - tip.Y)
+	assert(far > 1.3 and far < 1.47, `A four-legged foot went {far} times as far out as its hip is high`)
+	assert(math.abs(stood / frame / 4 - 0.57) < 0.03, `A foot stood for {stood / frame / 4} of the time`)
+	-- Theirs takes 0.57 seconds, which was too quick for Justin.
+	local cycle = 5 * 4 / #stomps
+	assert(cycle > 0.75, `A full cycle took {cycle} seconds`)
+	for index = 1, 4 do
+		local change = landed[index] - lifted[index]
+		if index <= 2 then
+			assert(change > 5, `A front leg should lift folded and land stretched, but got {change} studs longer`)
+		else
+			assert(change < -5, `A back leg should lift stretched and land folded, but got {change} studs longer`)
+		end
+	end
+	-- Legs 1 and 4 step together, and so do 2 and 3.
+	for front, back in { 4, 3 } do
+		local behind = (when[back] - when[front]) * FRAME / cycle % 1
+		assert(math.abs(behind - 0.18) < 0.04, `A back foot landed {behind} of a cycle after its front one`)
+	end
 
 	-- When it stops, no foot slides home. Each lifts and steps there.
 	local before: { [number]: any } = {}

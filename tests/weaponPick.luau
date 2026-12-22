@@ -64,4 +64,10 @@ local start, each = WeaponPick.between(3, 104, 64, 328, 1920 - 182, 1920)
 assert(start == 960 - 156 and each == 104, "Three kinds stay in the middle of a big screen, as in the design")
 start = WeaponPick.between(5, 104, 64, 328, 1280 - 266, 1280)
 assert(start == 640 - 260, "and five on a common one")
+
+-- At the top, twelve kinds on a 684 wide window start 24 from the left, under the match lines, which end 72 down. The
+-- first picture covered the Scrap there (HANDOFF D92). Three kinds stay at the right, at the height of the design.
+assert(WeaponPick.below(62, 24, 130, 72) == 72, "The row starts below the lines it reaches under")
+assert(WeaponPick.below(62, 440, 130, 72) == 62, "and keeps its height where it doesn't reach them")
+assert(WeaponPick.below(62, 24, 130, 50) == 62, "or where they end above it")
 print("ok: weapon switching")
