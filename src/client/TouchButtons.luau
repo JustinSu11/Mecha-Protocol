@@ -35,10 +35,11 @@ local function roomAround(frame: GuiObject, camera: Camera): TouchLayout.Room
 	local height = if screen then screen.AbsoluteSize.Y else camera.ViewportSize.Y
 	local playerGui = Players.LocalPlayer:FindFirstChildWhichIsA("PlayerGui")
 	local jump = playerGui and playerGui:FindFirstChild("JumpButton", true)
-	local spot: TouchLayout.Spot? = nil
+	local spot: TouchLayout.Jump? = nil
 	if jump and jump:IsA("GuiObject") and jump.AbsoluteSize.X > 0 then
 		jump:AddTag(Ui.CONTROL)
-		spot = { x = jump.AbsolutePosition.X - corner.X, y = jump.AbsolutePosition.Y - corner.Y }
+		local at = jump.AbsolutePosition - corner
+		spot = { x = at.X, y = at.Y, size = jump.AbsoluteSize.Y }
 	end
 	return {
 		width = camera.ViewportSize.X - corner.X,
