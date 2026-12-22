@@ -10,6 +10,8 @@ local cases: { Case } = {
 	{ name = "a phone on its side", width = 800, height = 360, free = { x = 0, y = 110, width = 368, height = 250 } },
 	{ name = "a small window", width = 684, height = 559, free = { x = 0, y = 110, width = 684, height = 212 } },
 	{ name = "an upright phone", width = 360, height = 800, free = { x = 0, y = 110, width = 360, height = 333 } },
+	-- There the clan window ends at half the height, and its card covered the pilot's eyes (HANDOFF D143).
+	{ name = "below the clan window", width = 359, height = 798, free = { x = 0, y = 400, width = 359, height = 398 } },
 }
 for _, case in cases do
 	local free, width, height = case.free, case.width, case.height
