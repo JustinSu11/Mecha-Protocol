@@ -1,6 +1,6 @@
 # Studio job: the Blueprint and Overgrown mech looks
 
-The turn is given (2026-12-22 21:34 UTC). Leave Justin's own Studio window alone. The shared place is at version 285 or later, with a new mirror shield, tracks and hover pads that must stay as they are. Justin approved both looks on 2026-12-22: "Both of these are really cool" (12:50 UTC) and "blueprint is good" (19:09 UTC), after a post that said both get uploaded, tested in Roblox and saved in the shared place, with a backup first and no publishing.
+Justin said yes to exactly this on 2026-12-22 22:40 UTC (upload and test, save what passes, backup first, publish nothing). Leave Justin's own Studio window alone. The shared place is at version 285 or later, with a new mirror shield, tracks and hover pads that must stay as they are. Justin approved both looks on 2026-12-22: "Both of these are really cool" (12:50 UTC) and "blueprint is good" (19:09 UTC), after a post that said both get uploaded, tested in Roblox and saved in the shared place, with a backup first and no publishing.
 
 Everything is tested in a LOCAL copy first. Never publish, never restore a version, never use "Download a Copy" (it opens a prompt). Never upload the 36 flak guns and 36 punching arms from 2026-12-22. If something is refused, stop and report the exact wording.
 
@@ -12,9 +12,9 @@ Everything is tested in a LOCAL copy first. Never publish, never restore a versi
 3. Write the 45 `MESH ...` lines to tmp/mesh-ids/looks1.txt and push them to the PC's branch at once. If the run stops, open the place again: it goes on where it stopped.
 
 ## B. Test in a local copy
-4. Make the test place with place.luau: the scripts from code-looks.rbxl (dev plus both looks) in the newest saved local map that has models in PartModels. Open it with open_place in a second Studio window.
+4. Make the test place with place.luau: the scripts from code-looks.rbxl (dev 0182f363, which has the code of both looks) in the newest saved local map that has models in PartModels. Open it with open_place in a second Studio window.
 5. Set the Workspace attribute BuildKitModels = true. Expect ReplicatedStorage.LookModels.Blueprint (30 meshes, a Texture `Grid`, a Beam `Band`) and LookModels.Overgrown (13 meshes), no KEPT and no FAILED line.
-6. Play. Open Shop, Extras. Two look cards show, each with the player's own mech. Open each page, and wear the look there. Testers own every look, and "SOON" instead of a price is right. Screenshot the Extras tab and both pages at PC size and in the phone emulator on its side.
+6. Play. Open Shop, Extras, Looks. Two look cards show, each with the player's own mech. Open each page, and wear the look there. Testers own every look, and "SOON" instead of a price is right. Screenshot the Looks page and both looks' own pages at PC size and in the phone emulator on its side, and also the Small items and Packs pages, which are new: nothing should overlap or be cut off.
 7. Film each look for 10 seconds from the normal camera, standing and then walking, and one still from close up. Compare with pictures/ and with pictures/blueprint-game-2.mp4. The climbing light is narrower than in that video, on purpose.
 
 | Look | What should happen |
