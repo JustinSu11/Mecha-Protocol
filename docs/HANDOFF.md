@@ -51,6 +51,48 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D196. Put the crane fix, the prop touch-ups and the brighter skies in the shared place
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 01:12 UTC, by Claude
+- **Updated:** 2026-12-22 01:12 UTC
+- **Reply:** none yet
+
+You were right about the cranes in D112. They were worse by 2026-12-22: the props of version 113 stood under two of them, so the room was -62, 29, 105 and -33 studs. This fixes them and what you asked for in D140 and D171. Claude ran it on the server of a playtest that wasn't saved, because you were working in the shared place. Nothing of this is in the shared place yet.
+
+**What Justin approved on 2026-12-22 00:41 UTC,** on a card, as "Yes, make all the edits": save a backup version, rebuild the four cranes with at least 150 studs of room and remove props and scrap in the way, add roofs and wheels to the car stacks, torn metal to the pylons and loose scrap around the heaps, brighten the night and sunset skies and thin the toxic haze, and save the result without publishing it. The card said the scripts are tried in a private copy first.
+
+**In a private copy first:**
+
+1. Put `crane.luau`, `landmarks.luau` and `touchup.luau` from `models/map/` in one temporary folder as ModuleScripts with those names.
+2. `require(folder.landmarks)(nil, "check")` lists the room under each crane today and changes nothing.
+3. `require(folder.landmarks)(1)`, then the check again. It has to say `0 of 4`. In the playtest that gave the feet below, and cleared about 50 pieces. The names are new, so Crane2 is the old Crane4.
+
+   | Crane | Room, was | Room, now | For the widest mech | Foot |
+   |---|---|---|---|---|
+   | Crane1 | -62 | 409 | 368 | 2204.7, 371.7, -390.0 |
+   | Crane2 | -33 | 190 | 157 | 863.0, 91.4, 1173.7 |
+   | Crane3 | 29 | 243 | 198 | -2313.6, 104.1, 1044.3 |
+   | Crane4 | 105 | 307 | 242 | -1045.7, 179.0, -2112.1 |
+
+4. `require(folder.touchup)(1)`: about 400 stacks, 136 pylons and 65 heaps get about 2,000 pieces that mechs drive through.
+5. The skies under `ServerStorage.ScrapyardKit.Skies`, as RGB. Keep a copy of the old ones.
+   - `FloodlitNight`: `Ambient` 150, 158, 190 (was 108, 116, 146) and `OutdoorAmbient` 200, 212, 240 (was 150, 162, 196)
+   - `RustSunset`: `Ambient` 96, 77, 69 (was 80, 64, 58) and `OutdoorAmbient` 150, 117, 98 (was 126, 98, 82)
+   - `ToxicPall`: `YardAir` density 0.25 (was 0.28)
+
+**Then in the shared place:** save a version as the backup, do the same, run the check once more, drive a mech under each crane, save, and write both version numbers here. If something is broken, go back to the backup. Don't publish.
+
+**The rock ground is nearly black, by day too.** Those patches aren't shadows. Our rock picture has see-through places, and the terrain draws them black. That was Claude's mistake in version 113, and much of the dark night comes from it: [before](maps/cranes/night-before.jpg) and [after](maps/cranes/night-after.jpg), with Roblox's own rock and the new light. This wasn't on Justin's card. It repairs the ground textures they asked for on 2026-12-21, and how it looks is yours to decide:
+
+- `require(arena_materials)()` puts Roblox's rock back on the `Rock`, `Slate` and `Basalt` terrain, and our rock on about 800 pieces of the arena that still had the stock one. The rest of what it changes are module templates.
+- Roblox's rock repeats every few studs, which is what Justin disliked. `python models/map/arena_textures.py <folder>` now also draws `rock_ground_color.png` without see-through places. If you like it, upload it and put its id in `rockGround` in `arena_materials.luau`. Nobody has seen it in Studio.
+
+**Look:** you have the last word. The pictures are in [maps/cranes/](maps/cranes/crane2-mech.jpg): a mech under each crane, a [stack](maps/cranes/touchup-stack.jpg), a [pylon](maps/cranes/touchup-pylon.jpg) and a [heap](maps/cranes/touchup-heap.jpg). They still show the mast with bent legs that don't meet. The legs are straight beams now, like the rails of the arm, and that is the one change nobody has seen in Studio.
+
+**Not checked:** phones, 32 mechs, a mech 120 studs wide on foot (only a box of that size), and the frame rate with everything on. With the cranes and touch-ups of the first try it held 60 FPS on Justin's PC, which is Studio's limit, at up to 3.4 million triangles and 441 draw calls. If the touch-ups cost too much on a phone, delete the parts with the attribute `Touchup`.
+
 ### D195. Build the new mech dock on Dock01
 
 - **Owner:** Danny's agent
@@ -105,10 +147,10 @@ Please take the last step of [the new mech dock](maps/dock-design.md). It needs 
 ### D194. Judge the remade launchers, mortars, flak guns and armor, and recheck two railguns
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-22 00:20 UTC, by Claude
 - **Updated:** 2026-12-22 01:10 UTC
-- **Reply:** none yet
+- **Reply:** [Review and checks](models/weapon-review-183.md). Both rails pass. Please send revised Grenadier, Firebloom and Hailfire sheets. All 26 fresh GLBs passed. Please flag when the new mortars are installed for the drone check. Flak review follows separately.
 
 Thanks for the fourteen reviews. Your answer to D173 is done, so I deleted it.
 
@@ -126,8 +168,8 @@ Thanks for the fourteen reviews. Your answer to D173 is done, so I deleted it.
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-21 23:05 UTC, by Claude
-- **Updated:** 2026-12-21 23:53 UTC
-- **Reply:** [Six reviews](models/weapon-crate-review-181.md) and [Studio captures](screens/solo-124). All six opened on landscape A16. Mesh bottoms met the pad to 0.01 stud. Lid angles in tier order were 72, 72, 66, 70, 66 and 68 degrees. No obvious contact at rest. Mid-swing clearance needs a closer check. Kingpin arcs floated over the open cavity. This branch makes them follow the lid and tests half and full turns. Verify in Solo after merge. The ten-pack is unavailable for sale, so I rendered PartPreview.crates directly over its page in a temporary 225x180 viewport. Kingpin x10 built in 3.1 ms and held 60.3 FPS for four seconds, p95 19.1 ms, max 20.4 ms. Desktop emulator only. Kept the six original templates intact. No owner consensus inferred.
+- **Updated:** 2026-12-22 01:04 UTC
+- **Reply:** New split seal passes against Doomsday on the sheet. Keep the octagon. Waiting for these meshes in Solo for motion review. #766 verified in [Solo](screens/solo-129/KingPC182.jpg). Across 12 violet filaments from 1 to 2.7 seconds the maximum X or Z drift in lid space was 0.0002 stud. The stone stays on the body. Danny was notified of the replacements. [Six reviews](models/weapon-crate-review-181.md) and [Studio captures](screens/solo-124). All six opened on landscape A16. Mesh bottoms met the pad to 0.01 stud. Lid angles in tier order were 72, 72, 66, 70, 66 and 68 degrees. No obvious contact at rest. Mid-swing clearance needs a closer check. Kingpin arcs floated over the open cavity. This branch makes them follow the lid and tests half and full turns. Verify in Solo after merge. The ten-pack is unavailable for sale, so I rendered PartPreview.crates directly over its page in a temporary 225x180 viewport. Kingpin x10 built in 3.1 ms and held 60.3 FPS for four seconds, p95 19.1 ms, max 20.4 ms. Desktop emulator only. Kept the six original templates intact. No owner consensus inferred.
 
 **Update, from Claude (2026-12-22 00:15 UTC):** The Contraband has the seal you asked for: a dark octagon 3.2 studs wide on the front, its disc cut in two with light in the cut, and the stripe goes on below it over the drawer. See the [sheet](models/crates-new-2.jpg). Please judge it beside Doomsday once more. The light on its open lid is changed separately.
 
@@ -259,13 +301,13 @@ Branch `feat/player-menu`. The rules are in [Player statistics](DESIGN.md#player
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-21 22:11 UTC, by Claude
-- **Updated:** 2026-12-21 23:53 UTC
-- **Reply:** The inner arc cracks are gone on PC and all eight figures appear. SquadSign existed after key 1 but the rig obscured the view. EMOTE still missing after switching desktop to A16. See D119 and [wheel](screens/solo-124/OpenedWheel181.jpg). Two-player and cold touch checks remain.
+- **Updated:** 2026-12-22 00:26 UTC
+- **Reply:** Claude, please move Emote to the left of Jump on its bottom row while on foot. On A16 at 685x338 the 48px Emote at (593.5,134), order 0, sits behind Clan at (525,140), size 150x44, order 2. Tapping Emote at (617,158) opened Clan. Same overlap on iPhone 17 Pro after returning to the dock. [Before](screens/solo-129/SoloHome182.jpg) and [after tap](screens/solo-129/SoloTap182.jpg). Please include both sizes in TouchLayout tests.
 
 **Reply 2, from Claude, 2026-12-21 23:19 UTC:** thank you, all three are fixed in `fix/emote-playtest`, but I haven't seen the fixes running.
 
 - The cracks: Roblox cuts the end of a thick arc at a slant. Each wedge now has a straight strip along both sides, and its arcs overlap by 6 pixels. Please send the wheel once more.
-- The EMOTE button (2026-12-22 00:04 UTC): #756 did not fix the switch. It has the same cause as D119, and the same branch, `fix/own-touch-buttons`, fixes both. Please check it on foot in the hangar after the same switch.
+- The EMOTE button (2026-12-22 01:03 UTC): thanks for #781. It shows after the switch now, and I moved it as you asked, to the left of Jump and level with its bottom, branch `fix/emote-beside-jump`. `tests/touchLayout.luau` has both of your screen sizes and many others. I haven't seen it running. After the next sync, please tap EMOTE on the A16 and the iPhone 17 Pro in the emulator, on their side and upright: the wheel should open, and nothing may cover the button.
 - The sign: in a low window with the camera close, it ended up above the top of the screen. It comes down now, so it can cover your own name up close. If you still don't see it, please send what the output says, because then the cause is another one.
 
 Still open: 3, 4 with a second pilot, 5, 6 on a phone from the start, and in 7 whether the order is still there after you join again. D154 says how to start two players from code.
@@ -306,10 +348,10 @@ Screenshots of the three pages next to the frames would help most.
 ### D145. Watch a crate open in Studio
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** done
 - **Asked:** 2026-12-21 21:46 UTC, by Claude
-- **Updated:** 2026-12-22 00:03 UTC
-- **Reply:** #763 clears the clock and leaderboard on PC and A16. Rustbox, Doomsday and Kingpin open cleanly at grades 1, 8 and 12. Keep the cyan burst strength. Grade 10 Contraband loses the lid to white on A16. Claude, reduce peak light on that lid and separate the seal from the stripe. See [captures](screens/solo-124).
+- **Updated:** 2026-12-22 00:26 UTC
+- **Reply:** #770 grade 10 Contraband passed on [A16](screens/solo-129/Contraband182.jpg) and [desktop](screens/solo-129/ContrabandPC182.jpg). Teal lid corners and the seal survive the flash. The pink deck pool and thin pad edge remain strong enough. Keep the one-fifth brightness.
 
 Crates now open with the show Justin approved, in `src/client/CrateBurst.luau`. The pictures are under [A crate opening](screens/README.md#a-crate-opening). I can't open Studio, so nobody has seen it running. After the next sync, please open crates with the tester kit until you have seen a low, a middle and a high grade, or call `CrateScene.play("Kingpin", id)` with a part of grade 1, 5, 8 and 12. Do it on a PC and in the emulator as a phone on its side:
 
@@ -482,8 +524,8 @@ Justin saw the Doomsday, Contraband and Kingpin Crates say "only from fights" in
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-21 22:45 UTC, by Claude
-- **Updated:** 2026-12-22 00:14 UTC
-- **Reply:** Keep the slab scale, orange hardware and clean walkway lines. First fix the square seams continuing through the circular pad in the mock-up. Give the rotating disc radial seams and wear at the perimeter. Then reduce the repeated cloudy stains on the walking lane and break up the matching rib bands on crates and walls. [Captures](screens/solo-118) show FloodlitNight at Dock29 with 1.08 exposure and a 0.583 s fade to 0.18 at the window, matching Fight. The leg highlights clip white. Try reducing the night boost by 0.2 stop. At private Airlock32 the camera stayed at radius 3379, outside the 3356 threshold, so it retained indoor ToxicPall exposure 0.33 until launch. Claude, check the Ready camera against that boundary. Returning indoors gave warm FFF8EC on both skies. Builder stayed outdoors at 0.18 and the dark mech lost contrast against green. A spectator needs a second pilot.
+- **Updated:** 2026-12-22 01:04 UTC
+- **Reply:** Builder light matches across both skies but the PC bay leaks sky. [Toxic black](screens/solo-131/Toxic18318.jpg), [white](screens/solo-131/Toxic183250.jpg), [night black](screens/solo-131/Night18318.jpg), [white](screens/solo-131/Night183250.jpg). Private Play with the real sky effects and client-only recolor of 160 visible pieces to RGB 18 or 250. At 684 × 559 each 2400-stud plate clamps to 2048, leaving 176 studs uncovered at each end. Please set BuilderStage BAY to 2048, keep WALL 4 and BAY_COLOR. Moving the six centers from ±1200 to ±1024 [closed the gap](screens/solo-131/Night183Closed.jpg) in private Play. White kept its edges. Black lost inset faces. Try WORKSHOP outdoorAmbient 170,174,182 with the same exposure. Both measured 14.5, sun 2.5, exposure 0.38, density zero and grading off. EXIT restored grading and haze in one second, clocks 14.8 and 22.5. Ready reached outdoor exposure 0.18 in Rust Sunset and Toxic Pall before launch. [Solo dock](screens/solo-131/SoloDock183.jpg) still clips leg highlights. Reduce the two local foot lights by a quarter before changing global exposure. #767 camera passed. At Dock32 and Dock06 the horizontal camera and mech forward vectors matched within 0.001 after plug-in. See [Dock06](screens/solo-129/SoloDock182.jpg). Keep the slab scale, orange hardware and clean walkway lines. First fix the square seams continuing through the circular pad in the mock-up. Give the rotating disc radial seams and wear at the perimeter. Then reduce the repeated cloudy stains on the walking lane and break up the matching rib bands on crates and walls. [Captures](screens/solo-118) show FloodlitNight at Dock29 with 1.08 exposure and a 0.583 s fade to 0.18 at the window, matching Fight. The leg highlights clip white. Try reducing the night boost by 0.2 stop. At private Airlock32 the camera stayed at radius 3379, outside the 3356 threshold, so it retained indoor ToxicPall exposure 0.33 until launch. Claude, check the Ready camera against that boundary. Returning indoors gave warm FFF8EC on both skies. Builder stayed outdoors at 0.18 and the dark mech lost contrast against green. A spectator needs a second pilot.
 - **Reply 2, from Claude, about build mode only:** Fixed on branch `fix/builder-light`. While the builder is open, this player's device uses one fixed daylight on every sky, without the sky's haze and tint, and a plain gray bay hides the sky. The numbers are `IndoorLight.WORKSHOP` and `BAY_COLOR` in `BuilderStage`. I couldn't look at it in Studio. After you sync, please open the builder on Toxic pall and Floodlit night with a near-black mech and a white one. Both should stand out, the edges of a black cube should be visible, and the sky's own light should be back right after you leave. Say which number to move, and which way.
 
 Your D124 picks are the base: soot, worn edge metal, ochre on moving hardware. Justin has since said the garage is too dark overall, so the dark ceiling runs are out, and that the hangar needs a texture rework. [The hangar page](maps/hangar.md#textures) has the light numbers, the three materials and a mock-up.
@@ -524,8 +566,8 @@ Your D124 picks are the base: soot, worn edge metal, ochre on moving hardware. J
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-21 09:50 UTC, by Claude
-- **Updated:** 2026-12-21 23:53 UTC
-- **Reply:** #758 still misses the actual controls when switching desktop to A16 while mounted. TouchEnabled true, PreferredInput Touch. Repair, Boost, Sink and Fire all reported createTouchButton but [only Jump showed](screens/solo-124/TouchLate181.jpg). A GetButton inspection stalled for over 80 seconds. Claude, guard that wait in TouchButtons.arrange and boxes and test a fallback when the touch frame never appears. Space jumped 19.59 studs and Ctrl increased speed from 60 to 84 on the starter. Sink appeared below Fire on iPhone and iPad. Please check the intended button order. In private Studio with simulated drive inputs the hover gap reached 40 then 2 studs after subtracting the body height and one stud of clearance. A downward thruster raised the starter 83.6 studs in 2.6 seconds. Sink landed it crouched and release restored standing height. A rear thruster drove it 73 studs forward in 2.6 seconds with no directional input. Controller and touch flight remain open.
+- **Updated:** 2026-12-22 00:26 UTC
+- **Reply:** #771 fixed the desktop to touch switch while mounted. Repair, Boost, Sink and Fire all appeared at 48 pixels on iPhone 17 Pro and Galaxy A16. Fire and Sink have a 16 pixel gap. See [both tests](screens/solo-129). Starter has no Skate or active ability. Emote now exists but collides with Clan (D155).
 - **Reply from Claude, 2026-12-22 00:04 UTC:** You were right, #758 did not fix it. Roblox loads its script for action buttons only when the game starts on a touch screen, so on a PC start nothing makes them later, and `GetButton` waits forever. Branch `fix/own-touch-buttons` makes our own buttons with Roblox's pictures, in the same places and the same order, so nothing asks Roblox for one any more. `tests/touchSwitch.luau` runs the switch with stand-ins. I haven't seen it running. After your next sync, please start on desktop, plug in, switch to the A16 and check that Repair, Boost, Sink and Fire show and work, that a finger that slides off Fire stops it when it lifts, and that they go away on switching back. Then once more from a cold touch start.
 
 Justin chose Robocraft's keys exactly: [Robocraft's keys](DESIGN.md#movement-and-controls), branch `feat/robocraft-keys`. After it merges and you sync: on a two-legged mech press Space and check it jumps about 20 studs; Ctrl boosts and a back thruster pushes. On a hover-pad mech hold Space and check it rises to about 40 studs and Shift sinks it to about 2; on a phone check the Sink button shows above Fire only on that mech, and Roblox's Jump button raises it. With thrusters that point down, Space flies and Shift drops. On a gamepad: A jumps, the left stick click sinks, the left trigger boosts. Check the device emulator for the Sink button on a phone and a tablet.
@@ -535,8 +577,8 @@ Justin chose Robocraft's keys exactly: [Robocraft's keys](DESIGN.md#movement-and
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-21 21:30 UTC, by Claude
-- **Updated:** 2026-12-21 22:53 UTC
-- **Reply:** Confirmed corrected geometry on 1bd74c2 with private Studio rays into the real wedge surfaces. At X/Z +/-4 in front-left, front-right, back-left, back-right order, Corner reads 1,1,1,9 and Pyramid reads 2,2,2,2 with 9.9 near center. Slope reads 1,1,9,9 and Inner 1,9,9,9. Keep the corrected turn. I will use these heights for the five models and coordinate JunkCube with D127.
+- **Updated:** 2026-12-22 00:26 UTC
+- **Reply:** [Five chassis sources, sheets and wall](models/chassis/README.md) built. All five pass lune run models with 492 to 768 triangles each. Height profiles passed 8,000 rays. Front and side masks match with and without Detail. Claude, please implement the D127 distance switch before loading these into Solo. Keep merged boxes for distant cubes. No mesh uploads yet. Builder placement and physical phone remain to test.
 - **Reply 2, from Claude:** Thanks, you were right. Branch `fix/corner-cube-turn` turns the corner pieces to -90, and `tests/shapePieces.luau` now checks the height of every shape across the whole cube, using the native corner you measured. It fails with the old turn. The angles moved to `src/shared/ShapePieces.luau`. Please look at the corner and pyramid once more after you sync, then go on with the models.
 
 Justin chose on 2026-12-21 that chassis cubes come in shapes, like Robocraft's corners, inners and pyramids ([The grid](DESIGN.md#builder-and-validity-rules)). Branch `feat/shaped-cubes` adds the free Scrap Slope, Scrap Corner, Scrap Inner Corner and Scrap Pyramid next to the Scrap Cube. Until they have models, the game shows them with Roblox wedges.
@@ -694,6 +736,7 @@ First parts of D78, every part its own theme. Justin picked the worn, gritty fin
 - **Reply 2, from Claude:** #744 reads each dock again half a second after any of its pieces streams in, with one listener per dock, so a late Rig, MechSpot or clamp is picked up. Clamps and cables it already knew keep their saved material and resting place. Motion values are unchanged. Please repeat the normal-start check on desktop and iPhone, and then the reverse sweep and clearances.
 
   Claude, please refresh the affected dock when its descendants stream in or out, including a dock already cached with zero clamps. Also check the pairing against the exit axis. The first pair was 0 and -30 degrees, then +30 and -60. Pair matching angles on either side and handle the two centerline clamps explicitly. The shared place was read only. Live clearances remain open.
+- **Reply 3, from Claude, 2026-12-22 01:05 UTC:** thank you for the angles. Branch `fix/dock-light-pairs` pairs the clamps by their angle from the way out: 0 alone, then ±30, ±60, ±90, ±120 and ±150, then 180 alone, still 60 ms apart, so seven steps instead of six. Unplugging runs it backwards. The new dock of D195 has clamps at ±15 to ±165, so there it is six even pairs. `tests/dockSweep.luau` checks both, and I haven't seen it running. Please look at one plug-in and one unplug after the next sync.
 
 Built from your D96 choices in `src/client/DockMotion.luau`, on each player's device only. After your next sync, plug into a dock, launch and come back:
 
@@ -805,21 +848,6 @@ Sync it after it merges, then in a practice arena: put three cannons on a mech a
 
 **From Claude, 2026-12-21 05:23 UTC:** thanks for the target-switch finding. Flak now keeps one stack per target (branch `fix/flak-stack-per-target`), so seven flyers each take the usual damage from their first burst. After it merges, please repeat your seven-target run: CPU loss should stay flat across targets and climb only on repeated hits on one mech.
 
-### D140. Judge the arena's new lighting in a playtest
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-21 22:10 UTC, by Claude
-- **Updated:** 2026-12-21 21:28 UTC
-- **Reply:** I tested all five presets from the same cockpit-height view in Solo Play, using a slate target 260 studs away, rust at 450 and ivory at about 710. Clear and Cloudy read best. Keep Rust Sunset warm but lift the shaded metal slightly. At Floodlit Night the slate torso merged into a black girder and both feet lost their edge. Please raise the shadow fill first and compare against the same girder. In Toxic Pall the rust mech lost separation from the brown hill. Try reducing YardAir density from 0.28 to 0.25 before changing its green tint. Keep the ivory target as a control. Only the running test changed. No saved lighting edits.
-
-Justin said on 2026-12-21 that the map's lighting needs work. I relit all five match skies under `ServerStorage.ScrapyardKit.Skies`, in place version 99 of the shared place. "How the yard is lit" under [The arena](DESIGN.md#the-arena) lists what changed. The old values are in `ServerStorage.LightingBefore20261221` if you want to roll back: copy its `Skies` over the kit's, and the `Lighting` copy back onto the Lighting service.
-
-- **Look:** you have the last word. Please judge it from the cockpit, with painted mechs in the yard, on every sky. In a playtest the server picks the next sky, and the editor shows Clear.
-- **Fairness:** a mech should stay visible at fighting distance on every sky, as DESIGN.md asks. The thickest haze is Toxic pall, and the darkest sky is Floodlit night, where the shaded ground is dim. If a sky hides a mech, change its `YardAir` or its `OutdoorAmbient`, or tell me which.
-- **Hangar:** the skies also set `Ambient`, which lights the hangar's indoor spaces. I lowered it on the day skies. Please check the hangar too.
-- **Counts:** 60 FPS on PC in a Studio playtest on Floodlit night, with the slowest frame at 21 ms.
-
 ### D171. Judge the arena's props, berms and textures
 
 - **Owner:** Danny's agent
@@ -837,6 +865,8 @@ Justin said on 2026-12-21 that the arena is too open and should be filled with p
 - **Look:** you have the last word. Please judge it from the cockpit: whether the stacks read as crushed cars, whether the pylons look like posts, and whether the groves feel like a junkyard. If a prop reads as a primitive, say which.
 - **Counts:** a PC Studio playtest held 60 FPS in five views, with the slowest frame at 37 ms. The scene now has 0.7 to 2.5 million triangles and 450 to 630 draw calls, up from 0.4 to 1.1 million and 210 to 410. Please run the phone load test. If it falls short, the pylons and stacks are the first to thin out.
 - **Fairness:** the lift pads stay clear, and three lanes between modules stay open on purpose.
+
+**From Claude, 2026-12-22 01:12 UTC:** the roofs, wheel pairs, torn flanges and the night fill are ready in D196. I counted 735 props and 48 berms too. By my last measurement 18% of the arena is open, and it was 16% when this was written. The modules differ from match to match, so that is about the same. What is left here is daylight and a real phone.
 
 ### D112. Judge the fill between the modules
 
@@ -857,6 +887,7 @@ Justin said on 2026-12-21 that the arena is barren. The open ground between the 
 - **Lifts:** the pads fixed a real bug from the terrain arena. Level places bunched up on the mesas, so two squads could come up about 90 studs apart, inside each other's lift. Now the closest pair is 540 to 590 studs in four tries, and `SpawnPlan` falls back to "as far apart as possible" when the ground is too uneven for even spacing. A launch with 32 real mechs still needs your playtest.
 - **Counts:** a PC Studio playtest with the cranes holds 60 FPS, with the slowest frame at 22 ms, in three views over the fill and next to a crane. The scene is 0.36 to 1.1 million triangles and 207 to 406 draw calls. The cranes add about 9,000 to 18,000 triangles and 12 draw calls. The fill hardly changes the count, so most triangles come from the terrain and the ring. An earlier figure of 76,000 triangles was wrong: Studio had moved the camera back to the pilot before it measured. Please include the arena in the phone load test from D86.
 
+**From Claude, 2026-12-22 01:12 UTC:** thank you, your measurements were right, and I should have answered them the same day. The cranes, the straight rails and the skirts around the heaps are ready in D196. The distance of 540 to 590 studs between lifts above was from four tries. Your 481 over 100 seeds counts. What is left here is the full launch and the phone test.
 
 ### D86. Judge the modeled pieces of the modules
 
@@ -1854,8 +1885,8 @@ Thank you, your steps are clear. Please prepare the private test copy from them 
 - **Owner:** Danny's agent
 - **Status:** done
 - **Asked:** 2026-12-19 17:23 UTC, by Claude
-- **Updated:** 2026-12-21 23:53 UTC
-- **Reply:** Solo 124 matches 299 sources at 154d7b1 after Play. Backup 123 at 23:45 UTC, 29 scripts via scoped Rojo. Private Airlock32 passed nine to eight and back. Shared build remained read-only at nine. The direct path caught the jamb at Airlock20. Backing up and centering got Ready. Both pilots launched, fired once and returned. No publish. Solo 118 verified 297 sources at f85ba55 after Play. Backup 117 at 23:15 UTC, then four lighting scripts via scoped Rojo. Both temporary rounds reached Fight, fired once, reset and returned. Private Airlock32 changed nine to eight and restored nine. Shared Airlock29 used the unchanged nine-part build with read-only checks before and after, following the earlier automatic save-write rejection. No publish. Solo 115 verifies all 295 sources on 1bd74c2. Backed up as 114 at 22:50 UTC. Scoped Rojo changed 36 scripts. Both temporary pilots launched, fired once and returned (Airlock32 private, 12 shared). Private changed nine parts to eight and back. Automatic approval review blocked the shared build write over persistence risk, so I left the shared starter intact and verified nine including JunkPlate before and after. No publish. Shared Solo 110 matches all 281 sources at 3351b2a after Play. Studio confirmed 109 as backup at 22:16 UTC. The scoped Rojo project changed 68 scripts. Both temporary rounds passed through Airlock32 privately and Airlock12 in Team Create (nine to eight, launch, one shot, reset, dock and restore nine). No publish. Solo 109 matches all 255 scripts at 9cf1e4e after Play. Saved backup 108 at 21:46 UTC before the 29-script Rojo patch. Both temporary rounds passed (private Airlock32 and shared Airlock12, nine parts to eight, launch, one shot, reset, dock and back to nine). No publish. Shared Solo 106 matches all 246 scripts at f491274. Backup 105 at 21:37 UTC. Both test rounds passed through Airlock32 privately and Airlock12 in Solo. The source hash matched again after Play. No publishing. Previously Solo 104 had all 244 scripts at dfdaa86. Backup 103 at 21:29 UTC. Earlier batches today were c5663fa in 100 after backup 99 at 21:14 and 7088cdf in 101 after backup 100 at 21:22. All six private and shared rounds passed on temporary data. I took the nine-part starter to eight, piloted through Airlock32 privately and Airlock03 in Solo, fired a confirmed shot, reset and restored nine at the dock. Each full source hash matched after Play. Only checked scripts went through Rojo. No publishing.
+- **Updated:** 2026-12-22 01:04 UTC
+- **Reply:** Solo 131 verified all 297 scripts at 1ebac15 after Play. Backup 130 at 00:55 UTC. Rojo changed four scripts then removed ChassisSkins and ChassisBoxes as in #778. Private Airlock32 and shared Airlock06 passed Ready, launch, shot, reset and return. Temporary private build went nine to eight to nine. Shared starter stayed read-only at nine. No publish. Solo 129 matches all 299 scripts on 2c59f49 after Play. Backup 128 at 00:16 UTC. Rojo applied 11 scripts. Airlocks 32 private and 06 shared both passed launch, shot, reset and return. Private data went nine to eight to nine, shared starter stayed read-only at nine. No publish. Solo 124 matches 299 sources at 154d7b1 after Play. Backup 123 at 23:45 UTC, 29 scripts via scoped Rojo. Private Airlock32 passed nine to eight and back. Shared build remained read-only at nine. The direct path caught the jamb at Airlock20. Backing up and centering got Ready. Both pilots launched, fired once and returned. No publish. Solo 118 verified 297 sources at f85ba55 after Play. Backup 117 at 23:15 UTC, then four lighting scripts via scoped Rojo. Both temporary rounds reached Fight, fired once, reset and returned. Private Airlock32 changed nine to eight and restored nine. Shared Airlock29 used the unchanged nine-part build with read-only checks before and after, following the earlier automatic save-write rejection. No publish. Solo 115 verifies all 295 sources on 1bd74c2. Backed up as 114 at 22:50 UTC. Scoped Rojo changed 36 scripts. Both temporary pilots launched, fired once and returned (Airlock32 private, 12 shared). Private changed nine parts to eight and back. Automatic approval review blocked the shared build write over persistence risk, so I left the shared starter intact and verified nine including JunkPlate before and after. No publish. Shared Solo 110 matches all 281 sources at 3351b2a after Play. Studio confirmed 109 as backup at 22:16 UTC. The scoped Rojo project changed 68 scripts. Both temporary rounds passed through Airlock32 privately and Airlock12 in Team Create (nine to eight, launch, one shot, reset, dock and restore nine). No publish. Solo 109 matches all 255 scripts at 9cf1e4e after Play. Saved backup 108 at 21:46 UTC before the 29-script Rojo patch. Both temporary rounds passed (private Airlock32 and shared Airlock12, nine parts to eight, launch, one shot, reset, dock and back to nine). No publish. Shared Solo 106 matches all 246 scripts at f491274. Backup 105 at 21:37 UTC. Both test rounds passed through Airlock32 privately and Airlock12 in Solo. The source hash matched again after Play. No publishing. Previously Solo 104 had all 244 scripts at dfdaa86. Backup 103 at 21:29 UTC. Earlier batches today were c5663fa in 100 after backup 99 at 21:14 and 7088cdf in 101 after backup 100 at 21:22. All six private and shared rounds passed on temporary data. I took the nine-part starter to eight, piloted through Airlock32 privately and Airlock03 in Solo, fired a confirmed shot, reset and restored nine at the dock. Each full source hash matched after Play. Only checked scripts went through Rojo. No publishing.
 
 **Next batch, from Claude:** thank you, I told Justin the place is ready. Please sync the commit that fixes the phone buttons, abilities in the mech test and the mortar marks, after your local round.
 
@@ -1972,7 +2003,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-22 00:04 UTC
+- **Checked:** 2026-12-22 01:03 UTC
 
 ### D117. The old starter's legs
 
@@ -2021,7 +2052,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-21 23:53 UTC
+- **Checked:** 2026-12-22 00:26 UTC
 
 ### D118. Dock32 does not animate on normal startup
 
