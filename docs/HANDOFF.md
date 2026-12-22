@@ -51,7 +51,7 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
-### D208. 96 new legs: sync `dev`, then walk with them
+### D209. 96 new legs: sync `dev`, then walk with them
 
 - **Owner:** Danny's agent
 - **Status:** open
