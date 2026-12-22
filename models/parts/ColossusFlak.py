@@ -1,81 +1,106 @@
-"""Cloudbreaker: the Colossus flak gun. A suspension bridge spans the gun: two red towers, a deck and cables, and the rounds drive over it."""
+"""Cloudbreaker, set Thunderhead: a twin flak gun that runs on a storm in a glass ball. A small spark climbs between the barrels.
+
+Justin approved the preview on 2026-12-22 and called it "a perfect representation of the quality" for Colossus. Made from scratch
+together with its effect, not from the older flak guns."""
 
 import math
 
-from mathutils import Vector
+import bmesh
+from mathutils import Matrix, Vector
 
-from kit.blend import FLAT, round_face, scars, scars_on
-from kit.flak import at, base, cartridge, guns
-from kit.kit import Part, box
-from kit.launcher import plate
-from kit.weapon import SIDES, collar, cross, top
+from kit.kit import Part, box, frame
+from kit.scratch import rim, wander
+from kit.shell import KEEL, SQUARE, shell
 
 GRADE = "Colossus"
-STYLE = "Flak"
-GLOW = "#fff0c2"
-#         bridge red, concrete, pale asphalt, black, cable gray
-COLORS = ("#a8402c", "#a7a59c", "#5f676c", "#191a1c", "#8b9196")
-FRONT, BACK = 7.6, -9.4
+# Storm grey steel, pale steel, copper, black steel and old copper.
+COLORS = ("#3a4048", "#7f868d", "#b06a3a", "#15171b", "#7d5a40")
+# The brightest lightning. The clouds are darker and bluer.
+GLOW = "#a8c8ff"
+
+TAU = math.tau
+X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
+JAR = Vector((0, -8.4, 0))
+STORM = 3.75
+BARREL = 2.35
+SHOT = [(0, 0.56), (0.6, 0.56), (0.62, 0.48), (0.9, 0.3), (1, 0.1)]
+# Where lightning sits behind the clouds, on both sides, above and below, so that the ball is alive from everywhere.
+FLASHES = [Vector(q).normalized() for q in ((0.8, 0.5, 0.45), (-0.8, 0.35, -0.5), (0.7, -0.55, -0.5), (-0.75, -0.45, 0.55), (0.1, 0.2, -1), (-0.1, 0.1, 1))]
+
+
+def storm(point):
+    way = (point - JAR).normalized()
+    cloud = max(0, min(1, (wander(way * STORM + Vector((3, 1, 7)), 0.42) - 0.25) / 0.6))
+    hot = sum(math.exp(-((way - spot).length / 0.36) ** 2) for spot in FLASHES)
+    much = min(1, 0.07 + 0.36 * cloud**1.4 + hot * (0.16 + 0.6 * cloud))
+    return much**1.15, much**1.06, much**0.98
+
+
+SHADES = {"Glow": storm}
+
+
+def jar(p):
+    """The storm and the cage around it. The glass itself comes from the effect in the game."""
+    p.ball("Glow", JAR, STORM, 72)
+    bmesh.ops.subdivide_edges(p.mesh["Glow"], edges=p.mesh["Glow"].edges[:], cuts=1, use_grid_fill=True)
+    for v in p.mesh["Glow"].verts:
+        v.co = JAR + (v.co - JAR).normalized() * STORM
+    for s in (1, -1):
+        p.turned("Hardware", JAR + Y * s * 3.4, JAR + Y * s * 5.5, [(0, 2.0), (0.35, 3.3), (0.72, 3.3), (1, 2.6)], 32)
+        p.turned("Accent", JAR + Y * s * 4.1, JAR + Y * s * 4.6, rim(3.1, 3.55, 0.5, 0.1), 32)
+        line = [JAR + Y * -5.0 + Z * s * 3.4, JAR + Z * s * 5.4, JAR + Y * 5.4 + Z * s * 4.2]
+        shell(p, "Primary", line, [(1.3, 0.7), (2.0, 1.1), (1.9, 1.1), (1.5, 0.8)], Z * s, 0, 1, X, KEEL)
+    for i in range(6):
+        a = TAU * i / 6 + TAU / 12
+        out, side = X * math.cos(a) + Z * math.sin(a), Z * math.cos(a) - X * math.sin(a)
+        rib = [JAR + out * r + Y * y for r, y in ((2.9, -4.4), (4.5, -2.4), (4.95, 0), (4.5, 2.4), (2.9, 4.4))]
+        p.horn("Hardware", rib, [0.45, 0.36, 0.32, 0.36, 0.45], 8, 0.8, side)
+
+
+def receiver(p):
+    """The housing between the storm and the barrels, with a row of shells above and below it."""
+    p.turned("Hardware", (-6, -2, 0), (-1.5, -2, 0), [(0, 3.1), (0.14, 3.1), (0.2, 2.6), (0.5, 2.3), (1, 2.0)], 28)
+    p.slab("Hardware", frame((-3.4, -3.4, -2.0), X, Z) @ Matrix.Rotation(math.pi, 4, "Y") @ Matrix.Translation((-6.8, 0, 0)), box(0, 0, 6.8, 4.0, 0.6), 9.2, 0.3)
+    shell(p, "Secondary", [(4.0, -2.4, 0), (4.9, 1, 0), (4.1, 4.6, 0)], [(1.2, 0.7), (1.7, 1.0), (1.2, 0.7)], X, 0, 1, Z)
+    for s in (1, -1):
+        for start, end in ((0, 0.47), (0.5, 1)):
+            shell(p, "Primary", [(0, -3.2, s * 2.0), (0, 1.0, s * 2.7), (0, 5.4, s * 1.9)], [(3.6, 1.7), (4.6, 2.5), (4.2, 2.1), (3.6, 1.4)], Z * s, start, end, X, SQUARE)
+        for i in range(4):
+            for x in (-1.0, 1.0):
+                y = -1.4 + i * 1.55
+                p.turned("Accent", (x, y, s * 4.7), (x, y, s * 6.3), SHOT, 14)
+        p.slab("Hardware", frame((-1.9, -2.3, s * 4.9 - 0.25), X, Y), box(0, 0, 3.8, 6.4, 0.3), 0.5, 0.1)
+
+
+def spring(p, x, wide=1.08, thick=0.17):
+    """Nine turns of copper wire."""
+    rings = []
+    for k in range(9 * 14 + 1):
+        a = TAU * k / 14
+        out = X * math.cos(a) + Z * math.sin(a)
+        at = Vector((x, 5.4 + 4.6 * k / 126, 0)) + out * wide
+        rings.append([at + (out * math.cos(TAU * q / 6) + Y * math.sin(TAU * q / 6)) * thick for q in range(6)])
+    p.loft("Accent", Matrix.Identity(4), rings)
+
+
+def barrel(p, x):
+    """A black tube with a copper spring around it and a wide flash cone."""
+    p.turned("Hardware", (x, 4, 0), (x, 13.4, 0), [(0, 1.5), (0.12, 1.5), (0.14, 0.74), (0.9, 0.62), (1, 0.62)], 20)
+    p.turned("Hardware", (x, 12.4, 0), (x, 15, 0), [(0, 0.5), (0, 0.8), (0.25, 0.95), (0.9, 1.75), (1, 1.75), (1, 1.5), (0.35, 0.5), (0, 0.5)], 24)
+    p.turned("Accent", (x, 14.2, 0), (x, 14.75, 0), rim(1.45, 1.9, 0.55, 0.12), 24)
+    spring(p, x)
+    for y in (5.2, 10.2):
+        p.turned("Secondary", (x, y, 0), (x, y + 0.5, 0), [(0, 1.2), (0.2, 1.42), (0.8, 1.42), (1, 1.2)], 20)
+    grooves = [(0, 0.8), (0.1, 1.1), (0.2, 0.8), (0.35, 1.1), (0.45, 0.8), (0.6, 1.1), (0.7, 0.8), (0.85, 1.1), (1, 0.8)]
+    p.turned("Detail", (x, 11.0, 0), (x, 12.2, 0), grooves, 20)
 
 
 def build():
-    p = Part("ColossusFlak", (12, 30, 14), seed=615)
-    base(p, "Secondary", scratch="Hardware", back=-13.6)
-    with p.group("Two towers"):
-        for y in (FRONT, BACK):
-            for _, s in SIDES:
-                rings = []
-                for z, w, d in ((-4.6, 0.75, 1.15), (0.4, 0.7, 1.05), (0.4, 0.6, 0.9), (4.0, 0.58, 0.88), (4.0, 0.5, 0.72), (6.5, 0.48, 0.7), (6.5, 0.6, 0.85), (6.95, 0.55, 0.8)):
-                    rings.append([(s * 4.7 + a, y + b, z) for a, b in box(-w, -d, w, d, 0.15)])
-                p.loft("Primary", FLAT, rings)
-                for q in (-0.35, 0.35):
-                    p.slab("Primary", top(-4.4, y + q * 2.0, s * 4.7), box(-0.85, -0.12, 0.85, 0.12), 10.6, 0.04)
-            for z, h in ((2.75, 0.55), (5.7, 0.5)):
-                p.slab("Primary", cross(y, 0, z), box(-4.4, -h, 4.4, h, 0.12), 1.1, 0.12, both=True)
-                p.slab("Hardware", cross(y - 0.6, 0, z), box(-3.4, -h * 0.45, 3.4, h * 0.45, 0.1), 0.12, 0.02)
-            p.slab("Primary", cross(y, 0, -3.6), box(-4.4, -0.6, 4.4, 0.6, 0.12), 1.1, 0.12, both=True)
-            for _, s in SIDES:
-                p.turned("Glow", (s * 4.7, y, 6.9), (s * 4.7, y, 7.0), [(0, 0.35), (1, 0.3)], 12)
-    with p.group("Concrete piers"):
-        for y in (FRONT, BACK):
-            for _, s in SIDES:
-                p.loft("Secondary", FLAT, [[(s * 4.7 + a, y + b, z) for a, b in box(-w, -d, w, d, 0.4)] for z, w, d in ((-6.6, 1.25, 1.9), (-5.2, 1.2, 1.8), (-4.8, 1.0, 1.5), (-4.4, 0.95, 1.4))])
-    with p.group("Main cables"):
-        for _, s in SIDES:
-            x = s * 4.7
-            span = [(x, FRONT + (BACK - FRONT) * k / 12, 4.75 + 1.95 * (2 * k / 12 - 1) ** 2) for k in range(13)]
-            p.horn("Primary", span, [0.24] * 3, 8)
-            p.horn("Primary", [(x, BACK, 6.7), (x, -12.0, 3.6), (x, -14.2, 1.6)], [0.24] * 3, 8)
-            p.horn("Primary", [(x, FRONT, 6.7), (x, 9.8, 3.6), (x * 0.98, 11.6, 1.0)], [0.24] * 3, 8)
-            p.slab("Secondary", cross(11.3, x, 0.6), box(-0.9, -0.9, 0.9, 0.9, 0.3), 1.2, 0.18, both=True)
-            for k in range(1, 12):
-                q = Vector(span[k])
-                if q.z > 5.0:
-                    p.turned("Detail", (q.x, q.y, 4.4), q, [(0, 0.09), (1, 0.09)], 5)
-    with p.group("Road deck"):
-        for s in (-1, 1):
-            p.slab("Primary", top(3.9), box(min(s * 4.0, s * 4.9), -13.0, max(s * 4.0, s * 4.9), 6.6, 0.1), 0.6, 0.1)
-        p.slab("Accent", top(3.95), box(-4.1, -13.0, 4.1, 6.6, 0.1), 0.85, 0.08)
-        for k in range(6):
-            p.slab("Detail", top(4.8), box(-0.13, -12.0 + 3.2 * k, 0.13, -10.4 + 3.2 * k), 0.06, 0.01)
-        for y in (-11.4, -5.6, -0.2, 4.6):
-            p.slab("Primary", cross(y, 0, 3.75), box(-4.6, -0.3, 4.6, 0.3, 0.08), 0.5, 0.08, both=True)
-    with p.group("Rounds on the road"):
-        for x, y in ((-1.9, 0.6), (1.9, -0.6), (-1.9, -7.4), (1.9, -8.0)):
-            cartridge(p, "Secondary", x, 5.75, y - 2.8, y + 3.0, 0.82)
-            for q in (-1.6, 0.6):
-                p.slab("Hardware", cross(y + q, x, 5.05), box(-0.95, -0.35, 0.95, 0.3, 0.1), 0.7, 0.08, both=True)
-    with p.group("Two barrels under the road"):
-        places = guns(p, STYLE, ("Accent", [(4.8, 1.75), (5.2, 1.9), (9.4, 1.9), (9.7, 1.55), (12.4, 1.45), (12.6, 1.85), (14.6, 1.85), (15, 1.6)]), 11.0, 28)
-        for x, z in places:
-            with p.placed(at(x, z)):
-                for y in (9.9, 10.7, 11.5):
-                    collar(p, "Hardware", y, y + 0.45, 1.46, 1.46, 0.3, sides=28)
-                collar(p, "Primary", 13.1, 14.1, 1.83, 1.83, 0.16, sides=28, chamfer=0.06)
-                scars_on(p, round_face([(12.6, 1.87), (14.6, 1.87)]), (0, math.tau), (12.8, 14.4), 5, "Detail")
-    with p.group("Anchor block"):
-        plate(p, "Secondary", -15.0, -10.6, 5.3, 3.3, 1.0, 0.4)
-        for z in (-1.4, 0.0, 1.4):
-            p.slab("Hardware", cross(-14.9, 0, z), box(-3.4, -0.3, 3.4, 0.3, 0.1), 0.1, 0.02)
-        scars(p, top(3.32, -12.6), 3.0, 0.8, 5, "Hardware")
+    p = Part("ColossusFlak", (12, 30, 14), seed=8)
+    p.bevel = 0.07
+    jar(p)
+    receiver(p)
+    barrel(p, BARREL)
+    barrel(p, -BARREL)
+    p.slab("Hardware", frame((-2.4, 10.1, -0.35), X, Z) @ Matrix.Rotation(math.pi, 4, "Y") @ Matrix.Translation((-4.8, 0, 0)), box(0, 0, 4.8, 0.7, 0.15), 0.7, 0.1)
     return p
