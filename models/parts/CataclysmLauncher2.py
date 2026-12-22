@@ -30,7 +30,7 @@ def build():
                 p.loft("Secondary" if (i + k) % 5 == 2 else "Primary", FLAT, rings)
     with p.group("Mouth"):
         hoop(p, "Hardware", 11.2, 13.95, 5.6, 3.78, sides=12, edge=0.6)
-        hoop(p, "Accent", 13.3, 14.0, 4.6, 3.7, edge=0.2)
+        hoop(p, "Accent", 13.3, 14.0, 4.6, 3.6, edge=0.2)
     with p.group("Back"):
         pipe(p, "Primary", -11.0, -6.6, [(0, 3.4), (0.15, 4.1), (0.9, 4.1), (1, 3.7)], z=0, sides=12)
         pipe(p, "Hardware", -13.4, -10.6, [(0, 2.0), (0.2, 2.7), (1, 3.0)], z=0, sides=12)
