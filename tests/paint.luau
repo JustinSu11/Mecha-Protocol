@@ -65,7 +65,7 @@ assert(#fewer < #painted and fewer[3].id == "JunkFrame" and fewer[3].paint and f
 -- When parts move up the list, their paint moves with them.
 local CANNON = 9
 assert(StarterKit.build[CANNON].id == "JunkCannon")
-local moved = BuildEdit.remove(BuildEdit.paint(StarterKit.build, CANNON, 1, 9), 2)
+local moved = BuildEdit.joined(BuildEdit.remove(BuildEdit.paint(StarterKit.build, CANNON, 1, 9), 2))
 local cannon = moved[#moved]
 assert(#moved < CANNON and cannon.id == "JunkCannon" and cannon.paint and cannon.paint[1] == 9)
 local read = BuildRules.read(all)

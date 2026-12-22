@@ -603,7 +603,7 @@ Justin asked on 2026-12-18 for a build mode that works like Robocraft's: pick a 
 - **Sweeping a row.** On a computer, holding the button down while looking through the crosshair adds the picked part on every new side the crosshair sweeps over, as Robocraft did. It never adds a part on top of the one it just added, so holding still doesn't stack parts toward the camera (Claude's choice).
 - **No nudge for the whole mech.** Robocraft's arrow keys moved the whole robot because its garage bay had fixed walls. Our grid grows from the CPU with no walls, so nothing needs room made (Claude's reading). The arrow keys fly the camera instead.
 - **One part to a cell.** The builder refuses a part that needs a cell another part fills.
-- Removing a part also removes everything that only it was holding. The CPU can't be removed.
+- **Removing a part leaves what it held in place.** A part that nothing joins to the CPU any more turns red and stays, so a player can swap a cube in the middle without losing the arm behind it. It joins again once parts lead back to the CPU. The numbers on the screen leave loose parts out, the mech isn't ready while it has any, and saving takes them off after a question. Robocraft worked the same way: unconnected cubes stayed in the garage and came off after a warning on the way to a fight ([players on Steam](https://steamcommunity.com/app/301520/discussions/0/43099721556034236)). Justin asked on 2026-12-21 for build mode to work exactly like Robocraft's. The red color is Claude's choice. The CPU can't be removed.
 - Undo and redo cover every change: adding, removing, painting and copying a build from the archive. The last 100 changes are kept until the builder closes.
 
 | Action | Mouse and keyboard | Phone |

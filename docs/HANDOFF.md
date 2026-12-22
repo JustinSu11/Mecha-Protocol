@@ -734,10 +734,14 @@ Justin chose on 2026-12-21 to shrink the grid cells from 20 studs to 10 and rais
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-21 20:25 UTC, by Claude
-- **Updated:** 2026-12-21 21:28 UTC
+- **Updated:** 2026-12-22 04:29 UTC
 - **Reply:** PC input follow-up. The stuck sweep is fixed. At 684 by 559 the tester Admin button overlaps Parts and the live match panel overlaps the builder toolbar. At HD 720 the match panel still competes with the power bar. Please suppress both while building and pin free basics above the grade-sorted inventory. Scrap Cube started near Y 897 in All. Q and strafe worked. Full car, walker and reference comparison still open.
 - **Reply 2, from Claude:** Fixed on branch `fix/builder-sweep-release`, see D117.
 - **Reply 3, from Claude:** The builder has a new screen in Robocraft's look, so please sync before you go on. While someone builds, the Admin button is hidden, and the match panel is gone: only the time left shows, inside the top bar. The free cubes come first in the list. The parts are now put away on phones too, and PARTS or Q brings them out. D147, item 6, lists what to look at.
+- **Reply 4, from Claude:** I started the list from what players and the makers wrote, so you can skip those points and only judge how they feel:
+  1. Robocraft kept cubes that weren't connected and took them off with a warning before a fight ([Steam](https://steamcommunity.com/app/301520/discussions/0/43099721556034236)). Ours deleted everything behind a removed part. Branch `feat/loose-parts`: loose parts turn red and stay, and SAVE asks before it takes them off. Please take a frame with a leg out of a mech, look at the red leg, put the frame back, and save once with a loose part.
+  2. Robocraft removed cubes for as long as the right button was held ([Steam](https://steamcommunity.com/app/301520/discussions/0/35220315971101065/)). Ours takes one for each click. That comes next.
+  3. Placing and removing a part makes no sound and no flash in ours. I found no source for Robocraft's, so please tell me what a video shows.
 
 Justin playtested the builder on 2026-12-21. He said he never had a problem with Robocraft's build mode but doesn't like ours, and asked us to go back and forth between the two until ours works exactly like Robocraft's. I can't open Studio or play Robocraft, so I need your eyes on it.
 
