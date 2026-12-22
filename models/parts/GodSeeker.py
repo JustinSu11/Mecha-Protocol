@@ -1,70 +1,47 @@
-"""Fathom: the God seeker. A copper diving helmet with four lit ports. Its air hose feeds the gun, and a harpoon rides over the barrel."""
+"""Fathom: a small sun looks out of three golden rings that turn into each other, over a long barrel in floating marble sleeves."""
 
 import math
 
-from mathutils import Vector
-
-from kit.blend import FLAT, scars_on
-from kit.kit import Part, box
-from kit.seeker import antenna, barrel, base, block
-from kit.weapon import cross
+from kit.tracker import Matrix, Vector, ball, bearings, lens, muzzle, pipe, receiver, start
 
 GRADE = "God"
-GLOW = "#7fe6ee"
-#         copper, canvas suit, brass, dark iron, lead
-COLORS = ("#a5653d", "#c8bb98", "#cfa24a", "#1b2024", "#7f8a86")
-C, R = Vector((0, -6.5, 0.5)), 3.1
+MUZZLE = (0, 9.9, -1.9)
+COLORS = ("#e9e4d8", "#2f7f86", "#c08a2c", "#22252c", "#8d8a80")
+GLOW = "#5af0c8"
+
+
+def ring(p, channel, y, z, r, turn, lean, thick=0.34):
+    with p.placed(Matrix.Translation((0, y, z)) @ Matrix.Rotation(math.radians(turn), 4, "Z") @ Matrix.Rotation(math.radians(lean), 4, "X")):
+        p.turned(channel, (0, -0.35, 0), (0, 0.35, 0), [(0, r - 0.12), (0.3, r), (0.7, r), (1, r - 0.12), (1, r - thick), (0, r - thick), (0, r - 0.12)], 48)
 
 
 def build():
-    p = Part("GodSeeker", (8, 20, 8), seed=1202)
-    base(p, "Secondary", scratch="Primary")
-    with p.group("Copper bonnet"):
-        steps = [math.pi * (i + 0.5) / 12 for i in range(12)]
-        p.turned("Primary", C - Vector((0, 0, R)), C + Vector((0, 0, R)), [((1 - math.cos(x)) / 2, math.sin(x) * R) for x in steps], 32)
-        scars_on(p, lambda u, v: C + Vector((math.cos(u) * math.cos(v), math.sin(u) * math.cos(v), math.sin(v))) * R, (-1.1, -0.5), (0.2, 0.7), 4, "Secondary")
-        scars_on(p, lambda u, v: C + Vector((math.cos(u) * math.cos(v), math.sin(u) * math.cos(v), math.sin(v))) * R, (3.7, 4.2), (0.1, 0.6), 4, "Secondary")
-    with p.group("Four ports with bars"):
-        for way, r in (((0, -1, 0.12), 1.4), ((1, -0.1, 0.1), 1.2), ((-1, -0.1, 0.1), 1.2), ((0, -0.12, 1), 0.95)):
-            w = Vector(way).normalized()
-            u = w.cross(Vector((0, 1, 0) if abs(w.z) > 0.8 else (0, 0, 1))).normalized()
-            v = u.cross(w)
-            far = math.sqrt(R * R - r * r)
-            top = min(far + 0.75, 3.25)
-            p.turned("Accent", C + w * (far - 0.4), C + w * top, [(0, r * 1.12), (0.5, r * 1.12), (0.55, r * 1.32), (0.9, r * 1.32), (1, r * 1.2), (1, r * 0.9), (0.6, r * 0.86)], 28)
-            p.turned("Glow", C + w * (far - 0.3), C + w * (top - 0.25), [(0, r * 0.9), (0.8, r * 0.88), (1, r * 0.7)], 24)
-            for k in range(8):
-                a = math.tau * (k + 0.5) / 8
-                q = C + w * (top - 0.04) + (u * math.cos(a) + v * math.sin(a)) * r * 1.13
-                p.turned("Detail", q - w * 0.1, q + w * 0.1, [(0, 0.12), (1, 0.09)], 6)
-            for d in (u, v):
-                p.turned("Accent", C + w * (top - 0.1) - d * r, C + w * (top - 0.1) + d * r, [(0, 0.12), (1, 0.12)], 8)
-    with p.group("Neck ring and breastplate"):
-        p.turned("Accent", C + Vector((0, 0, -2.75)), C + Vector((0, 0, -1.85)), [(0, 2.75), (0.25, 3.0), (0.7, 3.0), (1, 2.6)], 32)
-        rings = []
-        for z, w, l, cut in ((-3.9, 3.7, 2.95, 1.3), (-3.5, 3.9, 3.15, 1.4), (-2.9, 3.6, 2.95, 1.3), (-2.1, 2.9, 2.6, 1.2)):
-            rings.append([(a, b - 6.75, z) for a, b in box(-w, -l, w, l, cut)])
-        p.loft("Primary", FLAT, rings)
-        for k in range(12):
-            a = math.tau * (k + 0.5) / 12
-            q = Vector((math.cos(a) * 3.15, -6.75 + math.sin(a) * 2.6, -3.0))
-            p.turned("Accent", q, q + Vector((0, 0, 0.55)), [(0, 0.3), (0.5, 0.3), (0.55, 0.2), (1, 0.16)], 8)
-    with p.group("Air hose"):
-        p.hose([(1.3, -5.0, 3.0), (0.95, -3.6, 3.6), (0.9, -1.0, 3.6), (0.95, 2.2, 3.6), (1.0, 4.2, 2.6), (0.8, 5.0, 1.2)], 0.3, "Hardware")
-        p.turned("Accent", (1.5, -5.6, 2.9), (1.25, -4.7, 3.4), [(0, 0.55), (0.5, 0.55), (0.6, 0.42), (1, 0.42)], 12)
-    with p.group("Brass barrel"):
-        steps = [(4.3, 1.5), (4.8, 1.6), (5.4, 1.6), (5.6, 1.05), (6.2, 0.8), (8.8, 0.7), (8.9, 0.95), (9.7, 1.0), (10, 0.9)]
-        barrel(p, "Accent", steps, 0.42)
-        p.turned("Hardware", (0, 6.6, 0), (0, 7.0, 0), [(0, 0.8), (0.2, 0.98), (0.8, 0.98), (1, 0.8)], 20)
-    with p.group("Harpoon with four rods"):
-        antenna(p, "Hardware", "Accent", 8.8)
-        p.horn("Detail", [(0, 8.6, 3.62), (0, 9.2, 3.62), (0, 10, 3.62)], [0.3, 0.32, 0.03], 6)
-        for s in (-1, 1):
-            p.horn("Detail", [(s * 0.1, 9.3, 3.62), (s * 0.5, 8.7, 3.62), (s * 0.75, 8.2, 3.62)], [0.16, 0.13, 0.02], 6)
-    with p.group("Lead weight and a dive knife"):
-        block(p, "Hardware", 4.4, 7.0, 1.5, -3.3, -1.4, 0.4)
-        p.bent("Detail", [(0, 6.8, -2.4), (0, 8.6, -2.4), (0, 9.8, -2.2)], [1.1, 1.0, 0.1], 0.3, (0, 0, 1), 0.08)
-        p.turned("Accent", (0, 6.7, -2.4), (0, 7.1, -2.4), [(0, 0.8), (1, 0.8)], 12)
-    with p.group("Black core with the light strip"):
-        p.slab("Hardware", cross(4.9), box(-1.6, -2.4, 1.6, 1.9, 0.6), 0.8, 0.15, both=True)
+    p = start("GodSeeker")
+    with p.group("Housing"):
+        receiver(p, 11, [(-9.0, 1.0, -2.8, -1.2), (-7.0, 1.8, -3.7, -0.7), (-1.6, 2.0, -3.8, -0.6), (0.4, 1.6, -3.2, -0.9)], 0.5)
+    with p.group("Barrel"):
+        pipe(p, "Glow", 0.0, 6.9, [(0, 0.78), (1, 0.78)], 0, -1.9)
+        for y0, y1, r in ((0.7, 2.9, 1.35), (3.2, 5.4, 1.22), (5.7, 7.7, 1.1)):
+            pipe(p, "Primary", y0, y1, [(0, r - 0.15), (0.12, r), (0.88, r - 0.06), (1, r - 0.2), (1, 0.9), (0, 0.9), (0, r - 0.15)], 0, -1.9, sides=8)
+        muzzle(p, 0, -1.9, 1.0, 9.9, 0.7, 0.5)
+        pipe(p, "Accent", 8.2, 9.3, [(0, 0.75), (0.2, 1.1), (0.8, 1.1), (1, 0.75), (0, 0.75)], 0, -1.9)
+    with p.group("Eye"):
+        ball(p, "Glow", -1.6, 1.5, 1.45, seam=False)
+        lens(p, -0.3, 1.5, 1.3, 11, "Accent", long=1.2)
+        p.turned("Hardware", (0, -1.6, -1.0), (0, -1.6, 0.5), [(0, 1.1), (0.4, 0.7), (1, 0.55)], 20)
+    with p.group("Golden rings"):
+        ring(p, "Accent", -1.6, 1.5, 2.4, 0, 0)
+        ring(p, "Primary", -1.6, 1.5, 2.12, 62, 0)
+        ring(p, "Accent", -1.6, 1.5, 1.84, -62, 0)
+        p.turned("Accent", (0, -1.6, -0.95), (0, -1.6, -0.45), [(0, 0.8), (1, 0.5)], 8)
+        for z0, z1 in ((3.3, 3.95),):
+            p.turned("Accent", (0, -1.6, z0), (0, -1.6, z1), [(0, 0.5), (0.5, 0.5), (1, 0.2)], 8)
+    with p.group("Antenna"):
+        p.turned("Hardware", (0, -6.0, -1.2), (0, -6.0, 0.0), [(0, 1.1), (0.5, 1.1), (1, 0.7)], 8)
+        for x, y, z, k in ((0, -7.6, 3.6, "Accent"), (1.6, -7.2, 2.9, "Secondary"), (-1.6, -7.2, 2.9, "Secondary"), (2.9, -6.8, 1.6, "Secondary"), (-2.9, -6.8, 1.6, "Secondary")):
+            tip = Vector((x, y, z))
+            foot = Vector((0, -6.0, -0.4))
+            p.turned(k, foot, tip, [(0, 0.24), (0.5, 0.2), (0.52, 0.32), (0.58, 0.32), (0.6, 0.15), (0.94, 0.1), (0.95, 0.22), (1, 0.1)], 10)
+    with p.group("Bearings"):
+        bearings(p, -3.6, -2.0, 1.8)
     return p
