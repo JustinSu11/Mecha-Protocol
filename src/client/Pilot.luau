@@ -7,7 +7,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Ability = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Ability"))
-local Aim = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Aim"))
 local Boost = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Boost"))
 local EdgeColumn = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EdgeColumn"))
 local MechDrive = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MechDrive"))
@@ -15,6 +14,7 @@ local Parts = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Par
 
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local MechCamera = require(script.Parent:WaitForChild("MechCamera"))
+local MouseLock = require(script.Parent:WaitForChild("MouseLock"))
 local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
 
@@ -240,14 +240,12 @@ local function pilot(mech: Model)
 	end
 	local lookedForJump = 0
 
-	-- A mouse on a button or a menu doesn't point at anything in the arena.
-	local onMenu = false
-	-- The mouse is still where the pilot left it on foot, so it only counts as aiming once they move it or click.
-	-- Until then the mech keeps facing the way it stood, which is where the camera looks.
+	-- The view is still where the pilot left it on foot, so it only counts as aiming once they move the mouse or click.
+	-- Until then the mech keeps facing the way it stood, which is where the camera turns to.
 	local hasPointed = false
-	local pointing = UserInputService.InputChanged:Connect(function(input, processed)
-		if input.UserInputType == Enum.UserInputType.MouseMovement then
-			onMenu = processed
+	local pointing = UserInputService.InputChanged:Connect(function(input)
+		-- A free mouse on a button or a menu doesn't turn the view.
+		if input.UserInputType == Enum.UserInputType.MouseMovement and MouseLock.isHeld() then
 			hasPointed = true
 		end
 	end)
@@ -256,7 +254,7 @@ local function pilot(mech: Model)
 			hasPointed = true
 		end
 	end)
-	-- The flat way from the mech to what the crosshair last pointed at. The mech turns to face it.
+	-- The flat way the pilot last looked. The mech turns to face it, so it faces what is under the crosshair.
 	local aimed: Vector3 = root.CFrame.LookVector
 
 	-- The server says when a hit pushed this mech, since this device moves it.
@@ -285,12 +283,14 @@ local function pilot(mech: Model)
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		local direction = if humanoid then humanoid.MoveDirection else Vector3.zero
 		local usesMouse = UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
-		local isAiming = not onMenu and (hasPointed or not usesMouse)
-		local target = if isAiming then Trigger.aimPoint(mech) else nil
-		if target then
-			local x, z = Aim.toward(target.X - root.Position.X, target.Z - root.Position.Z)
-			if x and z then
-				aimed = Vector3.new(x, 0, z)
+		local camera = workspace.CurrentCamera
+		if camera and (hasPointed or not usesMouse) then
+			-- The crosshair is in the middle and the camera right behind the mech. So the view itself is the way to the
+			-- target, also when the crosshair is on the ground or a wall close to the mech.
+			local look = camera.CFrame.LookVector
+			local flat = Vector3.new(look.X, 0, look.Z)
+			if flat.Magnitude > 0.01 then
+				aimed = flat.Unit
 			end
 		end
 		lookedForJump += seconds

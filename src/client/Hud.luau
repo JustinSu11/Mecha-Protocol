@@ -12,6 +12,7 @@ local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
 local Guide = require(script.Parent:WaitForChild("Guide"))
 local HangarHead = require(script.Parent:WaitForChild("HangarHead"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local MouseLock = require(script.Parent:WaitForChild("MouseLock"))
 local ResultsBand = require(script.Parent:WaitForChild("ResultsBand"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
@@ -574,6 +575,7 @@ function Hud.start()
 			ability = if hasDials then nil else readAbility(player),
 			earned = readEarned(),
 			bank = number(player, "Scrap"),
+			holdsMouse = MouseLock.isHeld(),
 			xp = number(player, "XP"),
 			news = shownNews,
 			boost = if hasDials then nil else readBoost(player),

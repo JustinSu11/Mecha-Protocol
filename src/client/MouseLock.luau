@@ -1,0 +1,64 @@
+--!strict
+-- Keeps the mouse in the middle of the screen while its player drives a mech, as in Robocraft, and frees it for every
+-- window, scene and menu. Left Alt frees it for as long as it is held.
+local GuiService = game:GetService("GuiService")
+local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local MouseAim = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MouseAim"))
+local AdminScreen = require(script.Parent:WaitForChild("AdminScreen"))
+local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
+local Tablet = require(script.Parent:WaitForChild("Tablet"))
+local Wheel = require(script.Parent:WaitForChild("Wheel"))
+
+local MouseLock = {}
+
+local held = false
+
+-- Whether the mouse turns the view now.
+function MouseLock.isHeld(): boolean
+	return held
+end
+
+local function needsCursor(): boolean
+	local camera = workspace.CurrentCamera
+	return HangarMenu.isOpen()
+		or Tablet.isOpen()
+		or Wheel.isOpen()
+		or RevealScreen.isOpen()
+		or AdminScreen.isOpen()
+		-- The builder and the crate scene turn prompts off, and steer the camera themselves.
+		or not ProximityPromptService.Enabled
+		or camera == nil
+		or camera.CameraType == Enum.CameraType.Scriptable
+		or GuiService.MenuIsOpen
+		or UserInputService:GetFocusedTextBox() ~= nil
+end
+
+function MouseLock.start()
+	local name = tostring(Players.LocalPlayer.UserId)
+	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
+	-- Roblox's own camera script lets the mouse go in its step, so this holds it again right after.
+	RunService:BindToRenderStep("MouseLock", Enum.RenderPriority.Camera.Value + 2, function()
+		local mech = mechs:FindFirstChild(name)
+		local now = MouseAim.holds({
+			isPiloting = mech ~= nil and mech:GetAttribute("Piloted") == true,
+			usesMouse = UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse,
+			needsCursor = needsCursor(),
+			freesCursor = UserInputService:IsKeyDown(Enum.KeyCode.LeftAlt),
+		})
+		if now then
+			UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
+			UserInputService.MouseIconEnabled = false
+		elseif held then
+			UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+			UserInputService.MouseIconEnabled = true
+		end
+		held = now
+	end)
+end
+
+return MouseLock
