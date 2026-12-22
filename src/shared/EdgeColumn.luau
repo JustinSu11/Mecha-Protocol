@@ -62,6 +62,14 @@ function EdgeColumn.burger(height: number, isPiloting: boolean): Place
 	return { x = SIDE, y = EdgeColumn.middle(if isPiloting then 1 else FIRST, height, isPiloting) }
 end
 
+-- The top left corner of the ADMIN button when nothing is in its way. On a phone it is beside the hamburger button, and
+-- above the grid that opens below it.
+function EdgeColumn.admin(width: number, height: number): Place
+	return if EdgeColumn.folds(width, height)
+		then { x = SIDE + EdgeColumn.HEIGHT + 8, y = EDGE }
+		else { x = 12, y = 12 }
+end
+
 -- The left edge and the middle of button `at` of an open folded menu, counted from 1. On foot the grid is below the
 -- hamburger button. In a mech there are only two, beside it, because the button for leaving is above.
 function EdgeColumn.folded(at: number, width: number, height: number, isPiloting: boolean): Place

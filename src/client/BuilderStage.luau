@@ -27,7 +27,7 @@ local FLOOR = 480
 -- camera never gets as far out as its walls. Roblox cuts a part off at 2,048 studs, so a larger bay has gaps at its edges.
 local BAY, WALL = 2048, 4
 local BAY_COLOR = Color3.fromRGB(128, 136, 150)
--- The floor's lines are this far apart, in studs: one grid cell, the size of a Scrap Cube.
+-- The floor's lines are this far apart, in studs: one grid cell, the size of a cube.
 local SQUARE = MechLayout.CELL
 local NEAREST, FURTHEST = 60, 520
 -- How far the camera's target may wander from the CPU, in studs.

@@ -98,4 +98,23 @@ function WeaponPick.width(count: number, wide: number, room: number): number
 	return math.min(wide, math.floor(room / math.max(count, 1)))
 end
 
+-- Where the row of `count` kinds starts and how wide each is at the bottom of a screen `screen` wide, between what ends
+-- at `left` and what starts at `right`: in the middle of the screen, or as near to it as they allow. Nothing if a kind
+-- would get less than `least`.
+function WeaponPick.between(
+	count: number,
+	wide: number,
+	least: number,
+	left: number,
+	right: number,
+	screen: number
+): (number?, number)
+	local each = WeaponPick.width(count, wide, right - left)
+	if each < least then
+		return nil, each
+	end
+	local whole = count * each
+	return math.clamp((screen - whole) / 2, left, right - whole), each
+end
+
 return WeaponPick

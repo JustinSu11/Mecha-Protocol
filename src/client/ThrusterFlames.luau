@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Parts = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Parts"))
 local Nearby = require(script.Parent:WaitForChild("Nearby"))
+local WorkingParts = require(script.Parent:WaitForChild("WorkingParts"))
 
 local ThrusterFlames = {}
 
@@ -193,7 +194,7 @@ function ThrusterFlames.start()
 		-- A cloak hides the flames from other players.
 		local isHidden = mech:GetAttribute("Cloaked") == true and mech.Name ~= own
 		local on = mech:GetAttribute("Thrusting") == true and not isHidden
-		for _, block in mech:GetChildren() do
+		for _, block in WorkingParts.of(mech) do
 			local part = Parts.list[block.Name]
 			if not part or not part.thrust or not block:IsA("BasePart") then
 				continue
