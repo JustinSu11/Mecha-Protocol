@@ -16,7 +16,8 @@ def build():
         pipe(p, "Hardware", -6.0, 7.4, [(0, 3.4), (0.7, 4.0), (1, 4.2), (1, 3.6), (0.5, 3.4), (0.5, 0.03)], z=0)
         hoop(p, "Glow", 6.8, 7.5, 4.3, 3.7, edge=0.05)
         hoop(p, "Primary", 0.8, 3.4, 4.8, 3.6, sides=8, edge=0.5)
-        loaded(p, 12, 13.2, 3.3, 0, 9.0)
+        hoop(p, "Hardware", 7.3, 11.6, 4.4, 3.1, edge=0.5)
+        loaded(p, 12, 10.2, 2.9, 0, 7.5)
     with p.group("Jaws"):
         for s in (1, -1):
             for x, w in ((0, 3.0), (3.3, 2.2), (-3.3, 2.2)):

@@ -67,9 +67,9 @@ Justin approved 36 mortars, three designs in each grade. The meshes are in the s
 4. **Turn a mortar all the way around** beside a drone and between tall blocks. No corner reaches further than 11.5 studs from its axis.
 5. **Judge the look** with the seven questions. The sheets are in [mortars.md](models/mortars.md).
 
-**Six parts changed their set,** so that the approved mortars and flak guns keep the glow Justin saw: see [sets.md](references/effects/sets.md).
+**Six parts changed their set,** so that the approved mortars keep the glow Justin saw: see [sets.md](references/effects/sets.md).
 
-**Your answer to D214:** thank you. The rounds on Cataclysm Launcher 1 and Forbidden Launcher 2 now sit about 3 studs deeper behind a dark lip. The new meshes go in with the flak guns. The three pipes on Salvage Launcher 3 are intended: Justin saw all 36 and only named two others.
+**Your answer to D214:** thank you. The rounds on Cataclysm Launcher 1 and Forbidden Launcher 2 now sit about 3 studs deeper behind a dark lip. The scripts are fixed. The new meshes get uploaded in a later Studio turn, so the place still shows the old ones. The three pipes on Salvage Launcher 3 are intended: Justin saw all 36 and only named two others.
 
 **How we know it works:** all 24 second and third designs show their own model, and every shell leaves the mouth.
 
