@@ -1,0 +1,302 @@
+--!strict
+-- Shows the auras of `Shared.Auras` on the rare parts of the mechs around this player. Everything is built here from
+-- Roblox's own particle pictures, so it needs no uploads. A part's glow is in its model, and the art director's own
+-- effects are played by GradeEffects, next to this.
+local GuiService = game:GetService("GuiService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Auras = require(Shared:WaitForChild("Auras"))
+local Detail = require(Shared:WaitForChild("Detail"))
+
+local PartAuras = {}
+
+local CHECK_EVERY = 0.25
+-- Behind the part, in studs away from the camera, so an aura never hides the shape.
+local BEHIND = -3
+-- How far each half of the ring bends, as a share of its radius. It makes two curves look like one circle.
+local BEND = 4 / 3
+-- The inner line of the ring, as a share of the outer one.
+local INNER = 0.72
+-- How far a shard drifts up and down, in studs, and how many seconds one way takes.
+local DRIFT, DRIFT_TIME = 0.8, 1.8
+local PICTURES: { [string]: string } = {
+	Smoke = "rbxasset://textures/particles/smoke_main.dds",
+	Fire = "rbxasset://textures/particles/fire_main.dds",
+	Spark = "rbxasset://textures/particles/sparkles_main.dds",
+}
+
+type Shown = { mech: Model, isLight: boolean, parent: Instance, box: Part }
+local shown: { [BasePart]: Shown } = {}
+
+local function rgb(color: { number }): Color3
+	return Color3.fromRGB(color[1], color[2], color[3])
+end
+
+local function emitter(stream: Auras.Stream, isLight: boolean): ParticleEmitter
+	local made = Instance.new("ParticleEmitter")
+	made.Name = `Layer{stream.layer}`
+	made.Texture = PICTURES[stream.puff]
+	made.Color = ColorSequence.new(rgb(stream.color))
+	made.Rate = stream.rate * (if isLight then Auras.LIGHT_RATE else 1)
+	made.Lifetime = NumberRange.new(stream.lasts * 0.6, stream.lasts)
+	made.Size = NumberSequence.new(stream.from, stream.to)
+	-- Fades in and out, so nothing pops.
+	made.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.15, stream.clear),
+		NumberSequenceKeypoint.new(0.6, math.max(stream.clear, 0.6)),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	made.LightEmission = stream.shine
+	made.LightInfluence = 1 - stream.shine
+	made.Speed = NumberRange.new(0)
+	-- Straight up in the world, however the leg turns.
+	made.Acceleration = Vector3.new(0, stream.rise / stream.lasts * 2 - stream.fall, 0)
+	made.VelocityInheritance = 0
+	made.Rotation = NumberRange.new(-20, 20)
+	made.Shape = Enum.ParticleEmitterShape.Box
+	made.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+	made.ZOffset = if stream.layer == 3 then BEHIND * 2 else BEHIND
+	return made
+end
+
+-- One circle that lies flat around the middle of `base`, made of two curved strips.
+local function circle(color: Color3, radius: number, base: Part)
+	local ends: { Attachment } = {}
+	for side = -1, 1, 2 do
+		local spot = Instance.new("Attachment")
+		-- A strip leaves along the red axis of its first end, here to the front of the leg.
+		spot.CFrame = CFrame.new(side * radius, 0, 0) * CFrame.Angles(0, math.pi / 2, 0)
+		spot.Parent = base
+		table.insert(ends, spot)
+	end
+	for _, way in { 1, -1 } do
+		local strip = Instance.new("Beam")
+		strip.Attachment0, strip.Attachment1 = ends[1], ends[2]
+		strip.CurveSize0, strip.CurveSize1 = way * radius * BEND, -way * radius * BEND
+		strip.Segments = 16
+		strip.Width0, strip.Width1 = 0.6, 0.6
+		strip.FaceCamera = true
+		strip.Color = ColorSequence.new(color)
+		strip.LightEmission, strip.LightInfluence = 1, 0
+		strip.Transparency = NumberSequence.new(0.15)
+		strip.Parent = base
+	end
+end
+
+local function join(part: BasePart, name: string, size: Vector3, at: CFrame, holder: BasePart): Weld
+	part.Name = name
+	part.Size = size
+	part.Massless = true
+	part.CanCollide, part.CanTouch, part.CanQuery, part.CastShadow = false, false, false, false
+	part.CFrame = holder.CFrame * at
+	local weld = Instance.new("Weld")
+	weld.Part0, weld.Part1, weld.C0 = holder, part, at
+	weld.Parent = part
+	return weld
+end
+
+local function invisible(name: string, size: Vector3, at: CFrame, holder: BasePart): Part
+	local part = Instance.new("Part")
+	part.Transparency = 1
+	join(part, name, size, at, holder)
+	return part
+end
+
+-- A long splinter in the color of the armor it broke off from: two wedges, back to back.
+local function shard(spec: Auras.Shard, order: number, armor: BasePart, holder: BasePart, box: Part)
+	local size = Vector3.new(spec.size[3], spec.size[2], spec.size[1] / 2)
+	local middle = CFrame.new(spec.middle[1], spec.middle[2], spec.middle[3])
+	for half = -1, 1, 2 do
+		local wedge = Instance.new("WedgePart")
+		wedge.Material, wedge.Color = armor.Material, armor.Color
+		-- A wedge is highest at its back, so both backs meet in the middle.
+		local at = middle
+			* CFrame.Angles(0, 0, math.rad(spec.lean))
+			* CFrame.Angles(0, half * math.pi / 2, 0)
+			* CFrame.new(0, 0, -size.Z / 2)
+		local weld = join(wedge, "PartAuraShard", size, at, holder)
+		wedge.Parent = box
+		local info =
+			TweenInfo.new(DRIFT_TIME + order * 0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
+		TweenService:Create(weld, info, { C0 = CFrame.new(0, DRIFT, 0) * at }):Play()
+		local painted = armor:GetPropertyChangedSignal("Color"):Connect(function()
+			wedge.Color = armor.Color
+		end)
+		wedge.Destroying:Once(function()
+			painted:Disconnect()
+		end)
+	end
+end
+
+-- A mesh in the main color of the part.
+local function armorOf(block: BasePart): BasePart?
+	local skin = block:FindFirstChild("Skin")
+	local folder = skin and skin:FindFirstChild("Primary")
+	return folder and folder:FindFirstChildWhichIsA("BasePart", true)
+end
+
+-- The piece of the part's model that an aura follows. At rest it is exactly where the block is.
+local function pieceOf(block: BasePart, name: string): BasePart?
+	local piece = block:FindFirstChild(name)
+	if piece and piece:IsA("BasePart") then
+		return piece
+	end
+	local skin = block:FindFirstChild("Skin")
+	return if skin and skin:IsA("Model") then skin.PrimaryPart else nil
+end
+
+local function remove(block: BasePart)
+	local aura = shown[block]
+	if aura then
+		shown[block] = nil
+		aura.box:Destroy()
+	end
+end
+
+local function add(block: BasePart, mech: Model, isLight: boolean)
+	local aura = Auras.list[block.Name]
+	local parent = pieceOf(block, aura.follow)
+	if not parent then
+		return
+	end
+	local at = CFrame.new(aura.middle[1], aura.middle[2], aura.middle[3]) * CFrame.Angles(0, 0, math.rad(aura.lean))
+	local box = invisible("PartAura", Vector3.new(aura.size[1], aura.size[2], aura.size[3]), at, parent)
+	for _, stream in aura.streams do
+		if stream.light or not isLight then
+			emitter(stream, isLight).Parent = box
+		end
+	end
+	if not isLight then
+		local lamp = Instance.new("PointLight")
+		lamp.Color = rgb(aura.glow.color)
+		lamp.Range, lamp.Brightness = aura.glow.reach, aura.glow.bright
+		lamp.Parent = box
+		local foot = pieceOf(block, "Foot")
+		if aura.ring and foot then
+			local spot = aura.ring.middle
+			local base = invisible("PartAuraRing", Vector3.one * 0.05, CFrame.new(spot[1], spot[2], spot[3]), foot)
+			circle(rgb(aura.ring.color), aura.ring.wide / 2, base)
+			circle(rgb(aura.ring.color), aura.ring.wide / 2 * INNER, base)
+			base.Parent = box
+		end
+		local armor = armorOf(block)
+		if armor then
+			for order, spec in aura.shards do
+				shard(spec, order, armor, parent, box)
+			end
+		end
+	end
+	-- Next to the model, not inside it, like the pieces of a leg.
+	box.Parent = block
+	shown[block] = { mech = mech, isLight = isLight, parent = parent, box = box }
+end
+
+local function candidates(mechs: Instance): { Auras.Candidate }
+	local found: { Auras.Candidate } = {}
+	local camera = workspace.CurrentCamera
+	if not camera then
+		return found
+	end
+	local isPhone = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	for _, mech in mechs:GetChildren() do
+		local root = if mech:IsA("Model") then mech.PrimaryPart else nil
+		if not root or mech:GetAttribute("Cloaked") == true then
+			continue
+		end
+		local distance = (root.Position - camera.CFrame.Position).Magnitude
+		for _, block in mech:GetChildren() do
+			if not block:IsA("BasePart") or not Auras.list[block.Name] then
+				continue
+			end
+			local now = shown[block]
+			local was = if now then (if now.isLight then "Light" else "Full") else nil
+			local strength = Detail.wake(distance, isPhone, GuiService.ReducedMotionEnabled, was)
+			if strength then
+				table.insert(found, {
+					id = block.Name,
+					mech = mech,
+					block = block,
+					distance = distance,
+					isLight = strength == "Light",
+					shown = now ~= nil,
+				})
+			end
+		end
+	end
+	return found
+end
+
+local function refresh(mechs: Instance)
+	local wanted: { [BasePart]: Auras.Candidate } = {}
+	for _, each in Auras.pick(candidates(mechs)) do
+		wanted[each.block] = each
+	end
+	for block, aura in table.clone(shown) do
+		local want = wanted[block]
+		-- A model can arrive later than its block, or be replaced.
+		local isSame = want
+			and want.isLight == aura.isLight
+			and aura.box.Parent == block
+			and pieceOf(block, Auras.list[block.Name].follow) == aura.parent
+		if not isSame then
+			remove(block)
+		end
+	end
+	for block, want in wanted do
+		if not shown[block] then
+			add(block, want.mech, want.isLight)
+		end
+	end
+end
+
+function PartAuras.start()
+	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
+	local watches: { [Instance]: { RBXScriptConnection } } = {}
+	local function clear(mech: Instance)
+		for block, aura in table.clone(shown) do
+			if aura.mech == mech then
+				remove(block)
+			end
+		end
+	end
+	local function watch(mech: Instance)
+		-- A cloak can't wait for the next look, and neither can a part that breaks off.
+		watches[mech] = {
+			mech:GetAttributeChangedSignal("Cloaked"):Connect(function()
+				if mech:GetAttribute("Cloaked") == true then
+					clear(mech)
+				end
+			end),
+			mech.ChildRemoved:Connect(function(block)
+				if block:IsA("BasePart") then
+					remove(block)
+				end
+			end),
+		}
+	end
+	mechs.ChildAdded:Connect(watch)
+	for _, mech in mechs:GetChildren() do
+		watch(mech)
+	end
+	mechs.ChildRemoved:Connect(function(mech)
+		clear(mech)
+		for _, connection in watches[mech] or {} do
+			connection:Disconnect()
+		end
+		watches[mech] = nil
+	end)
+	local waited = 0
+	RunService.Heartbeat:Connect(function(passed)
+		waited += passed
+		if waited >= CHECK_EVERY then
+			waited = 0
+			refresh(mechs)
+		end
+	end)
+end
+
+return PartAuras
