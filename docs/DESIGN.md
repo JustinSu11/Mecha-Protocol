@@ -1349,6 +1349,28 @@ The body blocks are listed once, as medium. The other kinds have the numbers in 
 - **Every kind of part has all 12 grades at launch.** A kind is a job, such as cannon, blade or leg. Each kind starts with 12 parts, one for each grade, in four [styles](#the-part-roster). More designs of each follow.
 - **The game grows sideways.** Depth is the 12 grades. Width is how many designs each grade has, see below. Updates add more of those, not more grades.
 
+#### Forbidden quality
+
+Justin on 2026-12-22, about the lightning dragon EMP and six showpieces: "So these are the quality of forbidden parts, we'd want to keep this quality for future forbidden parts so document this for the project". This applies to everyone who makes a Forbidden part. Compare each new one side by side with [the benchmark parts](references/forbidden-quality/README.md) before you show it.
+
+**What Justin asked for:**
+
+1. **A strong theme of its own for each part,** a different one each time. It can be a creature, but "animals or living things arent required".
+2. **The model and its effects are one piece,** designed together from scratch and from real references.
+3. **Little movement:** a living core, slow breathing, slight floating, small lightning. Never "cutscene quality". A big moment only plays where it means something, such as the mirror that breaks when its shield goes down.
+4. **No "hat pieces".** A part looks right at every spot on a mech where it can be placed.
+5. **The core is never dull,** and the effects show what the part does. The dying star thruster draws its energy off a star.
+6. **It is worth its price.** In our simulation a Forbidden part costs 13,500 to 17,900 Robux in crates, so it has to look grand.
+7. **The game version looks as good as the approved preview.**
+
+**Our own checks, not Justin's words:**
+
+- Film the game version and the approved preview from the same camera, and close the gaps before you call it done.
+- Look at the part on the front, the side, the top and underneath a mech, wherever it can go.
+- 32 mechs that carry it run at 60 FPS. Phones are not measured yet.
+- Players can change its colors, effects included.
+- It still reads as the part it is, such as a wheel or a shield.
+
 #### Several designs in each grade
 
 Justin asked for more designs on 2026-12-22 and chose several for each rarity over finishing other types first. So mechs vary more, and two players with parts of the same rarity can own different-looking ones. It costs that any single design drops less often. The rest of this list is Claude's choice.
