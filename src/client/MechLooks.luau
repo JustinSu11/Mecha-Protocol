@@ -81,8 +81,8 @@ type Body = {
 }
 
 -- A block's place counted from the middle of the mech, on the grid: with every step the body bounces a bit.
-local function onGrid(root: BasePart, block: BasePart): CFrame
-	local now = root.CFrame:ToObjectSpace(block.CFrame)
+local function onGrid(origin: CFrame, block: BasePart): CFrame
+	local now = origin:ToObjectSpace(block.CFrame)
 	local half = CELL / 2
 	local x, y, z = now.X, now.Y, now.Z
 	local right, up = now.RightVector, now.UpVector
@@ -96,13 +96,13 @@ local function onGrid(root: BasePart, block: BasePart): CFrame
 	)
 end
 
-local function read(mech: Model, root: BasePart): Body
+local function read(mech: Instance, origin: CFrame): Body
 	local body: Body = { cubes = {}, slopes = {}, taken = {}, blocks = {} }
 	for _, block in mech:GetChildren() do
 		if not block:IsA("BasePart") or not Parts.list[block.Name] then
 			continue
 		end
-		local at = onGrid(root, block)
+		local at = onGrid(origin, block)
 		local size = at:VectorToWorldSpace(block.Size)
 		local shape = if Parts.block[block.Name] then Parts.shape[block.Name] else nil
 		local cells = Looks.cellsIn(
@@ -172,10 +172,33 @@ local function pull(pieces: { BasePart })
 	end
 end
 
+-- Puts one plant on the block it grows on, with the lit hearts of its flowers if the mech is close by.
+local function plantOn(
+	body: Body,
+	origin: CFrame,
+	plant: Looks.Plant,
+	templates: Instance,
+	isFull: boolean
+): { BasePart }
+	local block = body.blocks[MechLayout.cellKey(plant.cell)]
+	local place, scale = placeOf(plant)
+	local at = onGrid(origin, block):Inverse() * place
+	local pieces: { BasePart } = {}
+	for _, name in if isFull then { plant.piece, `{plant.piece}Glow` } else { plant.piece :: string } do
+		local template = templates:FindFirstChild(name)
+		if template and template:IsA("BasePart") then
+			local piece = join(template, block, at, scale)
+			piece.CastShadow = isFull and #pieces == 0
+			table.insert(pieces, piece)
+		end
+	end
+	return pieces
+end
+
 -- Makes the plants on a mech match what is left of it. Plants that can stay aren't touched.
 local function grow(mech: Model, root: BasePart, now: Shown, templates: Instance)
 	local isFull = now.strength == "Full"
-	local body = read(mech, root)
+	local body = read(mech, root.CFrame)
 	local wanted: { [string]: Looks.Plant } = {}
 	for _, plant in Looks.plants(body.cubes, body.slopes, body.taken, if isFull then Looks.MOST else Looks.MOST_LIGHT) do
 		wanted[`{plant.piece} {plant.face} {MechLayout.cellKey(plant.cell)}`] = plant
@@ -191,23 +214,23 @@ local function grow(mech: Model, root: BasePart, now: Shown, templates: Instance
 		if now.plants[key] then
 			continue
 		end
-		local block = body.blocks[MechLayout.cellKey(plant.cell)]
-		local place, scale = placeOf(plant)
-		local at = onGrid(root, block):Inverse() * place
-		local pieces: { BasePart } = {}
-		for _, name in if isFull then { plant.piece, `{plant.piece}Glow` } else { plant.piece :: string } do
-			local template = templates:FindFirstChild(name)
-			if template and template:IsA("BasePart") then
-				local piece = join(template, block, at, scale)
-				piece.CastShadow = isFull and #pieces == 0
-				table.insert(pieces, piece)
-			end
-		end
+		local pieces = plantOn(body, root.CFrame, plant, templates, isFull)
 		if #pieces > 0 then
 			now.plants[key] = pieces
 		end
 	end
 	now.isOld = false
+end
+
+-- Dresses a mech that stands still in a window of the shop. Its blocks are the children of `mech`, counted from the
+-- middle of the world.
+function MechLooks.dress(mech: Instance, templates: Instance, isFull: boolean)
+	local body = read(mech, CFrame.identity)
+	for _, plant in Looks.plants(body.cubes, body.slopes, body.taken, if isFull then Looks.MOST else Looks.MOST_LIGHT) do
+		for _, piece in plantOn(body, CFrame.identity, plant, templates, isFull) do
+			piece.Anchored = true
+		end
+	end
 end
 
 local function remove(mech: Model)
@@ -238,11 +261,16 @@ local function add(mech: Model, strength: Strength): Shown
 	return now
 end
 
--- The pieces of the look a mech wears, once they are uploaded.
+-- The pieces of a look, once they are uploaded.
+function MechLooks.pieces(id: string): Instance?
+	local models = ReplicatedStorage:FindFirstChild("LookModels")
+	return models and models:FindFirstChild(id)
+end
+
+-- The pieces of the look a mech wears.
 function MechLooks.piecesOf(mech: Model): Instance?
 	local id = mech:GetAttribute(Looks.ATTRIBUTE)
-	local models = if type(id) == "string" then ReplicatedStorage:FindFirstChild("LookModels") else nil
-	return models and models:FindFirstChild(id :: string)
+	return if type(id) == "string" then MechLooks.pieces(id) else nil
 end
 
 local function refresh(mechs: Instance)

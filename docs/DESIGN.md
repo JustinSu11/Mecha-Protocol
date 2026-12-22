@@ -1784,6 +1784,7 @@ A look dresses a whole mech in one theme. Justin decided on 2026-12-22 that a lo
 - **It never changes a number, a hitbox or a part's shape,** and guns and legs stay mostly bare, so everyone can still see what a mech carries.
 - **It paints a copy of the mech.** The player's own colors stay saved and come back when they take the look off.
 - **Overgrown:** moss, flowers and vines on the free sides of the body, and a few fireflies. The same mech looks the same to everybody. Plants fall off with the block they grow on. Up to 48 plants on a mech close by, and 16 on phones and from 400 studs away. [The plants on a sample mech](references/mech-looks/overgrown-game.jpg), next to the preview Justin saw, on a PC and on a phone. While its lift comes up, a cage of vines grows around the mech and sinks away before the fight starts. When the mech is destroyed, the normal explosion plays, its flowers fly off, and a tree grows there and is gone after 5.5 seconds. Nobody can stand on these or shoot them. Players who asked for less motion get no cage.
+- **In the shop:** each look has a page on the Extras tab that shows it on the player's own mech, in a fight, arriving and destroyed. The same page puts it on and takes it off.
 - **Blueprint:** a drawing come alive, with white edges and a fine grid. Not built yet.
 
 ### Server boosts
