@@ -8,7 +8,7 @@ from kit.shotgun import bearings, bore, receiver, saddle, start, tubemag
 GRADE = "God"
 MUZZLE = (0, 11.9, 1.4)
 COLORS = ("#e6e2da", "#c86aa8", "#c19a45", "#22252c", "#8d8a80")
-GLOW = "#ffd9f2"
+GLOW = "#fff0d2"
 
 
 def build():

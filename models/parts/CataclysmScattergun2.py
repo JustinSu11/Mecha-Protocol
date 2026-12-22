@@ -8,7 +8,7 @@ from kit.shotgun import bearings, bore, clamp, cylinder, port, receiver, start, 
 GRADE = "Cataclysm"
 MUZZLE = (0, 11.9, 1.6)
 COLORS = ("#7a2f4a", "#c23a3a", "#e0a040", "#17191c", "#4b5056")
-GLOW = "#ff5aa0"
+GLOW = "#ff4678"
 
 
 def build():

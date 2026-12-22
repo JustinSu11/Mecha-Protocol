@@ -57,6 +57,54 @@ Designs.list = {
 	ExtinctionLeg = { { name = "Permafrost", set = "Ice Age" }, { name = "Bare Bones", set = "Reaper" } },
 	GodLeg = { { name = "Pillar of Law", set = "Sunrise" }, { name = "Gatekeeper", set = "Heaven's Gate" } },
 	ForbiddenLeg = { { name = "Last Second", set = "Zero Hour" }, { name = "Collapsed Star", set = "Event Horizon" } },
+	JunkScattergun = {
+		{ name = "Boiler Pump" },
+		{ name = "Four Drainpipes" },
+	},
+	SalvageScattergun = {
+		{ name = "Twin Horns" },
+		{ name = "Duck Bill" },
+	},
+	StreetScattergun = {
+		{ name = "Rail Rider" },
+		{ name = "Alley Twins" },
+	},
+	RiotScattergun = {
+		{ name = "Pan Breaker" },
+		{ name = "Last Warning" },
+	},
+	MilitaryScattergun = {
+		{ name = "Wedge Gun" },
+		{ name = "Cage Gun" },
+	},
+	SiegeScattergun = {
+		{ name = "Door Knocker" },
+		{ name = "Shield Pump" },
+	},
+	WarlordScattergun = {
+		{ name = "Tusk Drums", set = "Elephant Guard" },
+		{ name = "Midnight Drum", set = "Night Raid" },
+	},
+	ColossusScattergun = {
+		{ name = "Titan's Trumpet", set = "Titan" },
+		{ name = "Icebreaker", set = "Glacier" },
+	},
+	CataclysmScattergun = {
+		{ name = "Fire Cage", set = "Firestorm" },
+		{ name = "Fallout Saucer", set = "Doomsday" },
+	},
+	ExtinctionScattergun = {
+		{ name = "Skystone", set = "Meteor" },
+		{ name = "Harvest Hook", set = "Reaper" },
+	},
+	GodScattergun = {
+		{ name = "Six Petals", set = "Seraph" },
+		{ name = "Three Halos", set = "Pilgrim" },
+	},
+	ForbiddenScattergun = {
+		{ name = "Second Beak", set = "Nightmare" },
+		{ name = "Broken Orbit", set = "World's End" },
+	},
 } :: { [string]: { Design } }
 
 return Designs

@@ -6,7 +6,7 @@ from kit.shotgun import bearings, choke, receiver, saddle, start
 GRADE = "Forbidden"
 MUZZLE = (0, 11.9, 0.4)
 COLORS = ("#23282a", "#5f8f4a", "#3c4a44", "#17191c", "#4b5056")
-GLOW = "#a8ff70"
+GLOW = "#a0f06e"
 
 
 def build():
