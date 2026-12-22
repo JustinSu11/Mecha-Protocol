@@ -9,7 +9,7 @@ local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 local ShowpieceStage = {}
 
 local function thing(class: string): any
-	local self = { ClassName = class, children = {}, attributes = {}, Enabled = true }
+	local self = { ClassName = class, children = {}, attributes = {}, Enabled = true, LocalTransparencyModifier = 0 }
 	local parent = nil
 	local methods = {}
 	function methods.IsA(_, name)
