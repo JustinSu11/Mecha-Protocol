@@ -22,6 +22,8 @@ Season.DAYS = 56
 Season.LEVELS = 50
 -- Three decent fights a level, so a player gets to the end with about 150 of them.
 Season.XP_PER_LEVEL = 600
+-- Everyone starts a season with this many levels done, because people finish a card more often when it is already started.
+Season.HEAD_START = 2
 -- The first day of season 1, in days since 1970 UTC. Without it, no season runs. Never change it once one did.
 Season.START = nil :: number?
 
@@ -107,7 +109,8 @@ function Season.refresh(state: State, day: number)
 		state.skips = math.max(0, state.xp // Season.XP_PER_LEVEL + state.skips - Season.LEVELS)
 		state.passes = math.max(0, state.passes - 1)
 	end
-	state.number, state.xp, state.free, state.premium = number, 0, 0, 0
+	state.number, state.xp = number, Season.HEAD_START * Season.XP_PER_LEVEL
+	state.free, state.premium = 0, 0
 end
 
 local function give(save: Progress, reward: Reward)

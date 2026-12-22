@@ -91,8 +91,9 @@ local SMALL: Fit = { strip = 18, line = 18, name = 58, value = 44, text = 12, ti
 local HALF_HEALTH, HALF_SPEED, HALF_DAMAGE = 10000, 60, 300
 -- How many 3D windows of the part list are made in one frame, so opening it doesn't freeze the game.
 local WINDOWS_A_FRAME = 8
--- The Power on the bar also says the bracket once it is this wide.
-local WIDE_POWER = 190
+-- The Power on the bar also says the most it may be once it is as wide as the first number, as on a phone on its side,
+-- and the bracket too from the second.
+local LIMIT_POWER, WIDE_POWER = 135, 190
 local KEYS = {
 	{ "W A S D", "Fly" },
 	{ "Space  Shift", "Up, down" },
@@ -769,11 +770,11 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		summaryStripe.BackgroundColor3 = if summary.ready then colors.good else colors.bad
 
 		local most = Brackets.limit(summary.bracket) or math.huge
-		local isWide = shownLayout ~= nil and shownLayout.power.w >= WIDE_POWER
-		powerName.Text = if isWide then `POWER · {string.upper(summary.bracket)}` else "POWER"
+		local room = if shownLayout then shownLayout.power.w else 0
+		powerName.Text = if room >= WIDE_POWER then `POWER · {string.upper(summary.bracket)}` else "POWER"
 		-- The highest bracket has no most.
 		powerValue.Text = UiText.number(summary.power)
-			.. (if most < math.huge and isWide then ` / {UiText.number(most)}` else "")
+			.. (if most < math.huge and room >= LIMIT_POWER then ` / {UiText.number(most)}` else "")
 		powerBar.set(if most < math.huge then summary.power / most else 1)
 		local function show(stat: Ui.Stat, value: number, half: number, color: Color3)
 			stat.value.Text = UiText.number(math.round(value))

@@ -44,4 +44,6 @@
 
 **Checked in Studio the same day, with the light model:** it stands upright on top, on the side, at the back and underneath, and the black hole stays with it on slopes. Nothing changes color when the full model takes over. 32 mechs of 10 parts each ran at 58.2 frames per second on average over four runs, and at 60.0 without the part.
 
-**Changed after that check, not seen in Studio yet:** the effect now hides when the player's own mech fades out of the way of the aim. The rocks were grey in Roblox, so their paint is warmer. The band around the black hole is one glow instead of 12 rings, which showed as fine lines. The ring after a charge is thinner, pink and see-through.
+**Fixed after that check and seen in Studio at 12:30 UTC:** the effect hides when the player's own mech fades out of the way of the aim. The rocks were grey in Roblox, so their paint is warmer. The band around the black hole is one glow instead of 12 rings, which showed as fine lines. 32 mechs ran at 58.7 frames per second over five runs with the part, and at 58.3 and 60.0 in two runs without it.
+
+**Not seen in Studio yet:** the ring after a charge is four soft pink arcs instead of a plain line with hard edges.
