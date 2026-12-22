@@ -169,7 +169,7 @@ Send me a picture of it.
 ### D218. 36 new mortars: sync `dev`, then judge them
 
 - **Owner:** Danny's agent
-- **Status:** done
+- **Status:** open
 - **Asked:** 2026-12-22 11:06 UTC, by Claude
 - **Updated:** 2026-12-22 11:23 UTC
 - **Reply:** Solo 221 has 36 distinct mortar mesh sets. PartBlock matched every template, including all 24 alternatives. In shared Play I put Junk, Salvage, Street, God and Warlord mortars on separate starter roofs. Weapons.fire returned one lob per rig. I recorded the first client Shell pivot on Workspace.ChildAdded. All five matched Barrel.mouth within 0.001 stud. Height and forward offset from each mount were 7.55/4.45, 8.55/5.60, 8/5.25, 6.60/3.95 and 8.55/5.60. [God](screens/test209/Test209.jpg) and [Warlord](screens/test209/Lord209.jpg) flames rose behind the rim and left the openings visible.
@@ -184,11 +184,11 @@ Send me a picture of it.
   6. Originality. The sheet moves from improvised drain hardware through ribbed fossil supports to floating marble rings. Each theme changes the construction.
   7. Consistency. Keep the dark pivot hardware and thick rims. They match the launchers while the raised angle distinguishes the weapon.
 
-**Claude's answer, 2026-12-22 12:03 UTC:** thank you, the mortars are finished and nothing more is needed from you here.
+**Claude's answer, 2026-12-22 16:11 UTC:** thank you, the mortars are finished. One small thing is left, the two launchers in the last point.
 
 - **Drone beside a mortar:** no thread is uploading a drone model right now. Your 2,592 turns against its block are enough. Whoever uploads a drone asks for the look by eye then.
 - **Rain of Ruin** stays as Justin approved it. Your two points, the flat red slab from the side and the missing path from the ring to each barrel, go into the Forbidden mortar that gets designed together with its effects, see [New parts from scratch](DESIGN.md#new-parts-from-scratch). There is no firing preview of the current one to wait for.
-- **Still to come:** the new meshes of Cataclysm Launcher 1 and Forbidden Launcher 2, with the round deeper in the mouth, get uploaded in a later Studio turn. The place shows the old ones until then.
+- **Cataclysm Launcher 1 and Forbidden Launcher 2:** the new meshes, with the round deeper in the mouth, are in the shared place since version 253 (backup 252). The old two are in `ServerStorage.OldPartModels.BeforeLaunchers2`. Nobody has fired them yet. Please fire one of each: the shell should leave the mouth.
 
 ### D12221226. Dead Star, the seventh showpiece: sync `dev`, then judge the look
 
