@@ -71,7 +71,8 @@ Only what looked right above:
 2. The four shapes, with the same plugin (it reuses the meshes). If a model of one of those names exists already, move it to ServerStorage.OldPartModels first.
 3. The surfaces, with the snippet and the same ids, if 2.3 showed whole tiles that start at the edges of the cells and no black. Otherwise leave them out and say so.
 4. The 24 extra blocks, only if the "shapes A", "shapes A, four kinds", "70 body blocks" and "70 body blocks, four kinds" lines all reached 58 FPS or more in both rounds: put `upload/MechaBodyBlocks2.rbxmx` (batch bodyblocks2) into the Plugins folder, set BuildKitModels = true, and wait for all 24 models. If the test falls short, don't upload them and say so.
-5. Run the hit box snippet there. It prints BOX 68, or BOX 167 with the 24 extra blocks. It changes nothing players see.
+5. The Extinction block again, with wider light between its ribs (`reference/extinction-wider.jpg`, asked for by the art director; Justin approved this block's look, and its shape and size stay): move `ExtinctionFrame` to ServerStorage.OldPartModels as `ExtinctionFrame_v165`, put `upload/MechaExtinction2.rbxmx` (batch extinction2) into the Plugins folder, set BuildKitModels = true and wait for the one model. This doesn't depend on the speed test. Keep its MESH lines.
+6. Run the hit box snippet there. It prints BOX 68, or BOX 167 with the 24 extra blocks. It changes nothing players see.
 
 Then save, don't publish, and write down the version number.
 
