@@ -502,3 +502,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-22
 - **Check:** by eye: ask what each big piece does when the part works
 - **Repeats:** 0
+
+### L55. An offer needs one thing that clearly moves
+
+- **Meant:** Justin said the starter pack's animations need more attraction. All that moved was faint gold rays on a gold card.
+- **Sure:** my reading
+- **Do:** Give a sales card one hero that moves all the time and stands out from what is behind it. Let the rest move in turns.
+- **From:** Justin, 2026-12-22
+- **Check:** by eye: play it at phone size and ask what moved
+- **Repeats:** 0
