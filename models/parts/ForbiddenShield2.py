@@ -19,10 +19,12 @@ from kit.panel import pad
 
 GRADE = "Forbidden"
 # The mirror's paint is the color of its moon, and the skies of the shards are shares of white.
-COLORS = ("#dcf6e2", "#ffffff", "#4c5355", "#1a1c1f", "#8fa19b")
+COLORS = ("#dcf6e2", "#ffffff", "#4c5355", "#4c5355", "#b4ffa0")
 MATERIALS = {"Primary": "SmoothPlastic", "Secondary": "SmoothPlastic"}
 GLOW = "#a0f06e"
 SIZE = (14, 14, 14)
+# Shares of a channel's paint: the housing is darker than the claws, and the glass has silver edges with green sides.
+DARK, SILVER, SEAM = (0.13, 0.12, 0.12), (0.58, 0.36, 0.86), (0.35, 0.8, 0.25)
 # The mirror is a piece of a ball this big, whose top is this high in the block.
 ROUND, TOP = 9.5, -2.65
 FRAMES = 6
@@ -134,14 +136,14 @@ class Mirror(Moving):
             # Behind the mirror's moon waits the shard's own sky, and there is another one on its back.
             extra.append(pane("Secondary", shard, bone, face, own(SKIES[i % 5]), COLORS[1], 0.11, False, 0.04, 0.1))
             extra.append(pane("Secondary", shard, bone, smaller(outline, 0.2), own(SKIES[(i + 2) % 5]), COLORS[1], -0.2, True, 0.1, 0.4))
-            # The silver edge around it, and the light of the housing on its sides.
+            # The silver edge around it, and its sides, green from the light below.
             n = len(outline)
             loops = [shard.points(face, 0.17), shard.points(outline, 0.03), shard.points(smaller(outline, 0.2), -0.2)]
-            for channel, k, shade in (("Detail", 0, 1), ("Glow", 1, 0.3)):
+            for k, shade in ((0, SILVER), (1, SEAM)):
                 points = np.concatenate(loops[k : k + 2])
                 quads = [(j, (j + 1) % n, n + (j + 1) % n, n + j) for j in range(n)]
                 faces = [t for a, b, c, d in quads for t in ((a, c, b), (a, d, c))]
-                extra.append(object_from(channel, points, faces, np.zeros((2 * n, 1), int), np.ones((2 * n, 1)), [bone], np.full((2 * n, 3), shade)))
+                extra.append(object_from("Detail", points, faces, np.zeros((2 * n, 1), int), np.ones((2 * n, 1)), [bone], np.tile(shade, (2 * n, 1))))
         self.glass = [*extra, well()]
         objects, removed = super().finish()
         facets(objects)
@@ -149,10 +151,12 @@ class Mirror(Moving):
 
 
 def facets(objects):
-    """The wreath is cut steel: every bend in it is an edge."""
+    """The wreath and the claws are cut steel: every bend in them is an edge."""
     for o in objects:
         if o.name.startswith("Accent"):
             o.data.set_sharp_from_angle(angle=math.radians(9))
+        elif o.name.startswith("Hardware"):
+            o.data.set_sharp_from_angle(angle=math.radians(16))
 
 
 def rim(k, more=0.0):
@@ -200,18 +204,20 @@ def build():
     pad(p, on(BOTTOM, 7.0), 3.6, 1.2)
     low = Matrix.Translation((0, 0, -7))
     # A low round housing with a well of cold light in it.
-    ring(p, "Hardware", low, 6.7, 4.7, 0.25, 1.1, 32, 0.4)
-    ring(p, "Hardware", low, 6.05, 4.9, 1.0, 1.75, 32, 0.2)
+    with p.on_bone(shade=DARK):
+        ring(p, "Hardware", low, 6.7, 4.7, 0.25, 1.1, 32, 0.4)
+        ring(p, "Hardware", low, 6.05, 4.9, 1.0, 1.75, 32, 0.2)
+        p.turned("Hardware", (0, 0, -6.75), (0, 0, -6.3), [(0, 4.9), (1, 4.9)], 32)
     ring(p, "Glow", low, 6.42, 6.0, 1.0, 1.36, 40, 0.1)
-    p.turned("Hardware", (0, 0, -6.75), (0, 0, -6.3), [(0, 4.9), (1, 4.9)], 32)
     p.turned("Glow", (0, 0, -6.35), (0, 0, -6.1), [(0, 0.7), (0.6, 0.6), (1, 0.3)], 16)
     # Six claws that hold the mirror without touching it.
     for i in range(6):
         turn = Matrix.Translation((0, 0, -7)) @ Matrix.Rotation(math.tau * (i + 0.5) / 6, 4, "Z")
         claw = [(5.45, 0.6), (6.7, 0.6), (6.92, 2.0), (6.85, 3.5), (6.4, 4.7), (5.25, 5.8), (5.75, 4.5), (5.95, 3.5), (6.0, 2.1), (5.45, 1.5)]
         upright = turn @ Matrix(((1, 0, 0, 0), (0, 0, -1, 0.42), (0, 1, 0, 0), (0, 0, 0, 1)))
-        p.slab("Accent", upright, claw, 0.85, 0.15, both=True)
-        p.bolt(turn @ Matrix.Translation((6.72, 0, 1.05)) @ Matrix.Rotation(math.pi / 2, 4, "Y"), 0, 0, 0, 0.26)
+        p.slab("Hardware", upright, claw, 0.85, 0.15, both=True)
+        with p.on_bone(shade=SILVER):
+            p.bolt(turn @ Matrix.Translation((6.72, 0, 1.05)) @ Matrix.Rotation(math.pi / 2, 4, "Y"), 0, 0, 0, 0.26)
     for i in range(FRAMES):
         with p.on_bone(f"Frame{i + 1}"):
             frame(p, i)
