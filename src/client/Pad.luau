@@ -80,7 +80,7 @@ local function isInView(item: GuiObject): boolean
 	return true
 end
 
-local function select(item: GuiObject)
+local function choose(item: GuiObject)
 	GuiService.SelectedObject = item
 	last = middle(item)
 end
@@ -89,7 +89,7 @@ end
 local function enter(window: Window, near: Vector2?)
 	local first = window.first
 	if first and not near and isShown(first) then
-		select(first)
+		choose(first)
 		return
 	end
 	local buttons: { GuiObject }, spots: { PadPick.Spot } = {}, {}
@@ -106,7 +106,7 @@ local function enter(window: Window, near: Vector2?)
 	end
 	local pick = PadPick.of(spots, if near then { x = near.X, y = near.Y } else nil)
 	if pick then
-		select(buttons[pick])
+		choose(buttons[pick])
 	end
 end
 
@@ -196,7 +196,7 @@ local function enterMenu(): boolean
 		return false
 	end
 	link(shown)
-	select(shown[1])
+	choose(shown[1])
 	inMenu = true
 	ContextActionService:BindActionAtPriority(MENU_ACTION .. "Back", function(_, state)
 		if state == Enum.UserInputState.Begin then
