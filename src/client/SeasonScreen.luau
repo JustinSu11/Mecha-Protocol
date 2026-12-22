@@ -5,13 +5,17 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local MotionSteps = require(Shared:WaitForChild("MotionSteps"))
 local Paint = require(Shared:WaitForChild("Paint"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local Products = require(Shared:WaitForChild("Products"))
 local Season = require(Shared:WaitForChild("Season"))
 local Titles = require(Shared:WaitForChild("Titles"))
 local UiText = require(Shared:WaitForChild("UiText"))
+local BuyButton = require(script.Parent:WaitForChild("BuyButton"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local OfferCard = require(script.Parent:WaitForChild("OfferCard"))
+local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
@@ -30,8 +34,17 @@ local LEAST_TRACKS = 270
 local SKIPS = { 1, 10 }
 -- How many of a palette's colors its picture shows.
 local SWATCHES = 4
+-- The premium row lights up level by level, this many seconds apart, for at most this many levels, and how see-through
+-- that light starts. A shine runs along the row at the same pace.
+local LEVEL_AFTER, MOST_LIT = 0.07, 24
+local OPEN_LIGHT = 0.1
+-- The rays behind the next premium reward that was made for the season.
+local RAYS_FADE, RAYS_SIZE = 0.45, 1.6
 
-type Column = { frame: Frame, number: TextLabel, edge: UIStroke, freeTick: TextLabel, premiumMark: TextLabel }
+-- What a cell shows, the lights over it, and the place for rays behind it.
+type Cell = { mark: TextLabel, scale: UIScale, light: Frame, shine: () -> (), back: Frame }
+
+type Column = { frame: Frame, number: TextLabel, edge: UIStroke, free: Cell, premium: Cell }
 
 -- What the player holds of the season, as PlayerData sends it. Before season 1 all of it is 0.
 local function held(name: string): number
@@ -68,8 +81,8 @@ local function swatches(parent: Instance, pack: Paint.Pack)
 	end
 end
 
--- Fills a cell with what a level gives. Returns the text for its corner, a tick or a lock.
-local function cell(column: Frame, reward: Season.Reward?, isPremium: boolean): TextLabel
+-- Fills a cell with what a level gives. Its `mark` is the text in its corner, a tick or a lock.
+local function cell(column: Frame, reward: Season.Reward?, isPremium: boolean): Cell
 	local box = Ui.panel(column)
 	box.Size = UDim2.new(1, 0, 0.5, -(STRIP / 2 + GAP))
 	box.Position = if isPremium then UDim2.new(0, 0, 0.5, STRIP / 2 + GAP) else UDim2.fromOffset(0, STRIP + GAP)
@@ -77,10 +90,16 @@ local function cell(column: Frame, reward: Season.Reward?, isPremium: boolean): 
 	if isPremium and reward and not reward.scrap then
 		box.BackgroundColor3 = Ui.colors.picked
 	end
+	local back = Instance.new("Frame")
+	back.BackgroundTransparency = 1
+	back.Size = UDim2.fromScale(1, 1)
+	back.ClipsDescendants = true
+	back.Parent = box
 	local inside = Instance.new("Frame")
+	inside.AnchorPoint = Vector2.new(0.5, 0.5)
 	inside.BackgroundTransparency = 1
 	inside.Size = UDim2.new(1, -8, 1, 0)
-	inside.Position = UDim2.fromOffset(4, 0)
+	inside.Position = UDim2.fromScale(0.5, 0.5)
 	inside.Parent = box
 	local list = Ui.list(inside, 2)
 	list.VerticalAlignment = Enum.VerticalAlignment.Center
@@ -125,7 +144,20 @@ local function cell(column: Frame, reward: Season.Reward?, isPremium: boolean): 
 	mark.Position = UDim2.new(1, -5, 0, 2)
 	mark.Size = UDim2.fromOffset(20, 20)
 	mark.TextXAlignment = Enum.TextXAlignment.Right
-	return mark
+	local light = Instance.new("Frame")
+	light.BackgroundColor3 = Color3.new(1, 1, 1)
+	light.BackgroundTransparency = 1
+	light.BorderSizePixel = 0
+	light.Size = UDim2.fromScale(1, 1)
+	light.ZIndex = 5
+	light.Parent = box
+	return {
+		mark = mark,
+		scale = OfferMotion.scale(inside),
+		light = light,
+		shine = OfferMotion.shine(box, 0),
+		back = back,
+	}
 end
 
 function SeasonScreen.start()
@@ -200,6 +232,10 @@ function SeasonScreen.start()
 	end
 
 	local columns: { Column } = {}
+	local rays = OfferCard.rays(track, UDim2.fromScale(0.5, 0.5))
+	rays.Size = UDim2.fromScale(RAYS_SIZE, RAYS_SIZE)
+	rays.ImageTransparency = RAYS_FADE
+	rays.Parent = nil
 	-- Made the first time the tab opens, because its 3D windows take a moment. `number` is the season they are for.
 	local madeFor = 0
 	local function build(number: number)
@@ -207,6 +243,7 @@ function SeasonScreen.start()
 			return
 		end
 		madeFor = number
+		rays.Parent = nil
 		for _, column in columns do
 			column.frame:Destroy()
 		end
@@ -227,8 +264,8 @@ function SeasonScreen.start()
 				frame = frame,
 				number = strip,
 				edge = edge,
-				freeTick = cell(frame, Season.freeReward(at), false),
-				premiumMark = cell(frame, Season.premiumReward(number, at), true),
+				free = cell(frame, Season.freeReward(at), false),
+				premium = cell(frame, Season.premiumReward(number, at), true),
 			}
 		end
 	end
@@ -309,21 +346,28 @@ function SeasonScreen.start()
 		bar.set(into / Season.XP_PER_LEVEL)
 		local left = Season.secondsLeft(now)
 		ends.Text = if left then `ENDS IN {left // 86400}d {left % 86400 // 3600}h` else "STARTS SOON"
+		local nextPlace: Frame? = nil
 		for index, column in columns do
 			local isHere = index == at
 			column.edge.Enabled = isHere
 			column.number.BackgroundColor3 = if isHere then Ui.colors.rust else Ui.colors.plate
 			column.number.TextColor3 = if isHere then Ui.colors.ink else Ui.colors.bone
-			column.freeTick.Text = if index <= at then "✓" else ""
-			column.freeTick.TextColor3 = Ui.colors.good
+			column.free.mark.Text = if index <= at then "✓" else ""
+			column.free.mark.TextColor3 = Ui.colors.good
 			local gives = theme ~= nil
-			column.premiumMark.Text = if not gives
+			column.premium.mark.Text = if not gives
 				then ""
 				elseif not hasPass then "🔒"
 				elseif index <= at then "✓"
 				else ""
-			column.premiumMark.TextColor3 = if hasPass then Ui.colors.good else Ui.colors.rust
+			column.premium.mark.TextColor3 = if hasPass then Ui.colors.good else Ui.colors.rust
+			-- What was made for the season, not the Scrap between it.
+			local isSpecial = theme ~= nil and theme.premium[index] ~= nil
+			if isSpecial and index > at and not nextPlace then
+				nextPlace = column.premium.back
+			end
 		end
+		rays.Parent = nextPlace
 		local isSold = Season.isSold(now // 86400)
 		local _, passPrice = offer("SeasonPass", 1)
 		local canPass = isSold and passPrice ~= nil and not hasPass
@@ -365,6 +409,79 @@ function SeasonScreen.start()
 			buy("SeasonSkip", count)
 		end)
 	end
+	-- The columns that show in the row now: the first one, and how many.
+	local function inView(): (number, number)
+		local wide = COLUMN + GAP
+		local first = track.CanvasPosition.X // wide + 1
+		local last = math.ceil((track.CanvasPosition.X + track.AbsoluteWindowSize.X) / wide)
+		return first, math.clamp(math.min(last, Season.LEVELS) - first + 1, 0, MOST_LIT)
+	end
+	-- What is hidden until its turn comes, so a scroll in between can't leave anything out.
+	local waiting: { Cell } = {}
+	local opening: { MotionSteps.Step } = {}
+	local wave: { MotionSteps.Step } = {}
+	for step = 1, MOST_LIT do
+		table.insert(opening, {
+			at = OfferMotion.FIRST + step * LEVEL_AFTER,
+			run = function()
+				local cell = waiting[step]
+				if cell then
+					OfferMotion.pop(cell.scale)
+					OfferMotion.flash(cell.light, OPEN_LIGHT)
+				end
+			end,
+		})
+		-- The shine runs along the row and ends in the button that buys the pass.
+		table.insert(wave, {
+			at = step * LEVEL_AFTER,
+			run = function()
+				local first, count = inView()
+				local column = columns[first + step - 1]
+				if column and step <= count then
+					column.premium.shine()
+				end
+				if step == math.max(count, 1) then
+					BuyButton.beat(pass)
+				end
+			end,
+		})
+	end
+	for order, skip in skips do
+		table.insert(opening, {
+			at = OfferMotion.PRICE_AT + (order - 1) * OfferMotion.BETWEEN,
+			run = function()
+				BuyButton.slide(skip)
+			end,
+		})
+	end
+	table.insert(opening, {
+		at = OfferMotion.PRICE_AT + #skips * OfferMotion.BETWEEN,
+		run = function()
+			BuyButton.pop(pass)
+		end,
+	})
+	OfferMotion.play(page, { opening = opening, wave = wave }, {
+		page = function()
+			return if menu.isShown() and #columns > 0 and track.AbsoluteWindowSize.X > 0 then "Season" else nil
+		end,
+		ready = function()
+			-- Anything the last opening didn't get to.
+			for _, cell in waiting do
+				cell.scale.Scale = 1
+			end
+			table.clear(waiting)
+			local first, count = inView()
+			for at = first, first + count - 1 do
+				local cell = columns[at].premium
+				cell.scale.Scale = 0
+				table.insert(waiting, cell)
+			end
+			for _, skip in skips do
+				BuyButton.hide(skip)
+			end
+			BuyButton.hide(pass)
+		end,
+	})
 	HangarMenu.addTab(menu, "Season", function()
 		menu.show()
 		refresh()

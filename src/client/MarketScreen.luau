@@ -9,6 +9,7 @@ local Parts = require(Shared:WaitForChild("Parts"))
 local Products = require(Shared:WaitForChild("Products"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
@@ -250,6 +251,15 @@ function MarketScreen.start()
 		load(nil)
 	end)
 	buyNow = load
+	local views: { ViewportFrame } = {}
+	for _, list in { cards, premiumCards } do
+		for _, card in list do
+			table.insert(views, card.view)
+		end
+	end
+	OfferMotion.lightUp(dealGrid, views, function()
+		return if menu.isShown() then "Black Market" else nil
+	end)
 	HangarMenu.addTab(menu, "Black Market", function()
 		message = ""
 		seen = stock
