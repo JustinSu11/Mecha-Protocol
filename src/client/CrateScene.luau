@@ -190,7 +190,8 @@ local function run(show: Show): boolean
 		crate.Parent = workspace
 		aura = Aura.build(crate, id, true)
 	end
-	local burst = Burst.build(deckFrame, Burst.PAD_HIGH + if crate then crateSize.Y * 0.8 else 0, grade, color)
+	local mouth = Burst.PAD_HIGH + if crate then crateSize.Y * 0.8 else 0
+	local burst = Burst.build(deckFrame, mouth, grade, color, Celebration.lightShare(id))
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	playing = true

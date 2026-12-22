@@ -1,77 +1,76 @@
-"""Last Light: the God flak gun. A lighthouse lantern room on the gun's back, with a Fresnel lens that burns, a red cone roof and a railed gallery, on worn and patched armor."""
+"""Lightkeeper: the God flak gun. A lighthouse stands on its rock behind the barrels, and its lamp never goes out."""
 
 import math
-from mathutils import Matrix, Vector
-from kit.kit import Part, box
-from kit.flak import at, base
-from kit.weapon import SIDES, collar, top, right, left, flank, cross
+
+from mathutils import Vector
+
+from kit.blend import round_face, scars_on, spot
+from kit.flak import at, base, guns, rack
+from kit.kit import Part
+from kit.weapon import collar
 
 GRADE = "God"
-GLOW = "#f7c97a"
-SIZE = (12, 30, 14)
-
-Y = -2.2
-
-
-def ring(r, n, rot=0.0):
-    return [(math.cos(rot + math.tau * i / n) * r, math.sin(rot + math.tau * i / n) * r) for i in range(n)]
+STYLE = "Flak"
+GLOW = "#ffd27a"
+#         whitewash, signal red, polished brass, dark iron, granite
+COLORS = ("#e2ddcf", "#a5322b", "#c9a045", "#25272b", "#7d7c78")
+MID = -10.2
 
 
 def build():
-    p = Part("GodFlak", SIZE, seed=4401)
-    plate = ring(5.3, 8, math.pi / 8)
-    base(p, "Flak", plate, plate, (3, 2))
-    # Gallery deck with red band.
-    p.slab("Accent", top(4.1, Y), p.chipped(ring(3.3, 8, math.pi / 8), 2, 0.5), 0.45, 0.12)
-    p.slab("Primary", top(4.55, Y), ring(3.0, 8, math.pi / 8), 0.2, 0.06)
-    p.rivets(top(4.1, Y), [Vector(v) for v in ring(3.05, 8, math.pi / 8)], 0.45)
-    # Gallery railing: 16 posts, 2 rails.
-    for i, (x, y) in enumerate(ring(3.05, 16)):
-        h = 5.2 if i == 5 else 5.55
-        p.turned("Detail", (x, Y + y, 4.75), (x, Y + y, h), [(0, 0.1), (0.1, 0.08), (0.9, 0.08), (1, 0.11)], 6)
-    for z in (5.15, 5.55):
-        p.band("Detail", top(z, Y), ring(3.12, 24), 0, 0.1, 0, 0.07)
-    # Lens drum: Fresnel grooves, glowing.
-    prof = []
-    for k in range(7):
-        t = k / 6
-        prof += [(min(t, 1), 1.85 - abs(t - 0.5) * 0.3), (min(t + 0.06, 1), 1.72 - abs(t - 0.5) * 0.3)]
-    p.turned("Glow", (0, Y, 4.75), (0, Y, 6.05), prof[:-1] + [(1, 1.7)], 24)
-    # Glazing frame: 8 bars, 2 rings.
-    for x, y in ring(2.05, 8, math.pi / 8):
-        p.turned("Detail", (x, Y + y, 4.75), (x, Y + y, 6.1), [(0, 0.1), (1, 0.1)], 6)
-    for z in (5.2, 5.6):
-        p.band("Detail", top(z, Y), ring(2.12, 16, math.pi / 16), 0, 0.12, 0, 0.08)
-    # Cone roof: 8 ribs, vent ball, rod.
-    p.turned("Accent", (0, Y, 6.05), (0, Y, 6.7), [(0, 2.35), (0.15, 2.25), (0.3, 2.0), (0.75, 0.85), (1, 0.3)], 24)
-    for x, y in ring(1.0, 8):
-        p.horn("Accent", [(x * 2.2, Y + y * 2.2, 6.1), (x * 1.3, Y + y * 1.3, 6.5), (x * 0.4, Y + y * 0.4, 6.72)], [0.09, 0.08, 0.06], 6)
-    p.ball("Detail", (0, Y, 6.72), 0.2, 12)
-    p.turned("Detail", (0.35, Y - 0.35, 6.4), (0.35, Y - 0.35, 6.98), [(0, 0.05), (1, 0.03)], 6)
-    # Lantern struts and pistons.
-    for s in (1, -1):
-        p.turned("Hardware", (s * 2.2, Y - 2.6, 4.1), (s * 2.2, Y - 2.6, 4.55), [(0, 0.35), (0.5, 0.42), (1, 0.32)], 10)
-        p.piston((s * 2.6, Y - 4.6, 4.15), (s * 2.3, Y - 2.5, 4.5), 0.22, 0.4)
-    # Barrel bands, red and white.
-    for x in (-2.3, 2.3):
-        with p.placed(at(x)):
-            for k in range(4):
-                collar(p, "Accent" if k % 2 == 0 else "Primary", 6.0 + k * 1.7, 7.4 + k * 1.7, 1.25, 1.25, 0.3, sides=26)
-                p.ring_of_bolts(cross(6.0 + k * 1.7), 1.45, 6, 0, 0.12)
-    # Worn armor: chipped plates, welded patches, hoses.
-    outline = [(-12.2, -2.4), (-10.4, -3.8), (-5.6, -3.8), (-5.6, 3.8), (-10.4, 3.8), (-12.2, 2.4)]
-    flank(p, 3.1, outline, 0.6, "Primary", layer="Accent", chips=5)
-    p.patch("Primary", right(3.86), -8.4, 1.9, 1.8, 1.4, 0.25, welded=True)
-    p.patch("Accent", left(-3.86), 8.6, -1.6, 1.6, 1.2, -0.2, welded=False)
-    p.patch("Primary", left(-3.86), 10.8, 1.5, 1.2, 1.0, 0.3, welded=True)
-    p.vent(right(3.86) @ Matrix.Translation((-10.5, -1.4, 0)), 1.6, 1.8, 4)
-    # Roof armor behind the lantern, layered, with cooling fins.
-    p.armor("Primary", top(4.1), [(-2.9, -11.8), (2.9, -11.8), (2.9, -6.6), (2.2, -5.8), (-2.2, -5.8), (-2.9, -6.6)], 0.5, layer="Accent", chips=3)
-    p.fins("Hardware", top(4.85, -8.6), 2.6, 0.7, 2.6, 6)
-    # Recoil buffers under each barrel, bare.
-    for x in (-2.3, 2.3):
-        p.piston((x, 1.2, -1.9), (x, 6.4, -1.5), 0.32, 0.45)
-    for s in (1, -1):
-        p.hose([(s * 3.0, -11.4, 3.6), (s * 3.7, -9.0, 4.4), (s * 3.2, Y - 3.0, 4.6)], 0.2, "Detail")
+    p = Part("GodFlak", (12, 30, 14), seed=621)
+    base(p, scratch="Accent", back=-8.5)
+    with p.group("Tower"):
+        steps = [(0, 4.0), (0.05, 4.0), (0.08, 3.75), (0.92, 2.95), (1, 2.95)]
+        p.turned("Primary", (0, MID, -5.4), (0, MID, 2.6), steps, 36)
+        p.turned("Secondary", (0, MID, -3.2), (0, MID, -0.8), [(0, 3.72), (0.02, 3.74), (0.98, 3.44), (1, 3.4)], 36)
+        for a in (0.35, 2.2, 4.4, 5.6):
+            d = Vector((math.cos(a), math.sin(a), 0))
+            c = Vector((0, MID, 1.1)) + d * 2.95
+            p.turned("Hardware", c, c + d * 0.35, [(0, 0.5), (0.8, 0.5), (1, 0.4)], 12)
+            p.turned("Glow", c + d * 0.1, c + d * 0.42, [(0, 0.32), (1, 0.28)], 10)
+        scars_on(p, lambda u, v: Vector((math.cos(u) * (3.75 - 0.108 * (v + 4.8)), MID + math.sin(u) * (3.75 - 0.108 * (v + 4.8)), v)), (0, math.tau), (-0.6, 2.0), 8, "Detail")
+    with p.group("Rock under the tower"):
+        for k in range(9):
+            a = math.tau * k / 9 + 0.2
+            r = p.random.uniform(1.4, 1.9)
+            p.boulder("Detail", (math.cos(a) * 3.5, MID + math.sin(a) * 3.0, -5.3), (r, r * 0.85, r * 0.75))
+        p.turned("Hardware", (0, MID, -6.7), (0, MID, -5.2), [(0, 3.2), (0.4, 3.8), (1, 3.8)], 24)
+    with p.group("Gallery with its railing"):
+        p.turned("Secondary", (0, MID, 2.4), (0, MID, 3.2), [(0, 2.95), (0.45, 4.1), (0.95, 4.15), (1, 4.0)], 36)
+        for k in range(16):
+            a = math.tau * k / 16
+            x, y = math.cos(a) * 3.9, MID + math.sin(a) * 3.9
+            p.turned("Accent", (x, y, 3.1), (x, y, 4.35), [(0, 0.12), (1, 0.12)], 6)
+        for z, r in ((3.75, 0.09), (4.35, 0.15)):
+            p.loop("Accent", [(math.cos(math.tau * k / 32) * 3.9, MID + math.sin(math.tau * k / 32) * 3.9, z) for k in range(32)], r, 6)
+    with p.group("Burning lens"):
+        steps = []
+        for k in range(6):
+            r = 1.95 - 0.45 * abs(k - 2.5) / 2.5
+            steps += [(k / 6 + 0.01, r), (k / 6 + 0.13, r - 0.16)]
+        p.turned("Glow", (0, MID, 3.1), (0, MID, 5.5), steps + [(1, 1.3)], 28)
+        for k in range(8):
+            a = math.tau * k / 8
+            p.turned("Accent", (math.cos(a) * 2.3, MID + math.sin(a) * 2.3, 3.1), (math.cos(a) * 2.3, MID + math.sin(a) * 2.3, 5.5), [(0, 0.15), (1, 0.15)], 6)
+    with p.group("Red dome"):
+        p.turned("Secondary", (0, MID, 5.3), (0, MID, 6.75), [(0, 2.75), (0.12, 2.8), (0.2, 2.5), (0.55, 1.8), (0.85, 0.85), (1, 0.45)], 32)
+        p.turned("Accent", (0, MID, 6.55), (0, MID, 7.0), [(0, 0.5), (0.4, 0.55), (0.8, 0.35), (1, 0.12)], 14)
+        for k in range(8):
+            a = math.tau * (k + 0.5) / 8
+            d = Vector((math.cos(a), math.sin(a), 0))
+            p.bent("Accent", [Vector((0, MID, z)) + d * r for r, z in ((2.75, 5.55), (1.85, 6.15), (0.5, 6.75))], [0.26, 0.24, 0.16], 0.16, (-d.y, d.x, 0), 0.04)
+    with p.group("Two banded barrels"):
+        places = guns(p, STYLE, ("Primary", [(4.8, 1.75), (5.2, 1.95), (6.3, 1.95), (6.5, 1.6), (12.3, 1.5), (12.6, 1.95), (14.6, 1.95), (15, 1.7)]), 11.0, 32)
+        for x, z in places:
+            with p.placed(at(x, z)):
+                for y in (7.0, 10.0):
+                    collar(p, "Secondary", y, y + 1.4, 1.54, 1.54, 0.12, sides=32, chamfer=0.05)
+                for y in (9.1, 12.0, 14.0):
+                    collar(p, "Accent", y, y + 0.4, 1.52 if y < 13 else 1.93, 1.52 if y < 13 else 1.93, 0.2, sides=32)
+                scars_on(p, round_face([(12.6, 1.97), (14.6, 1.97)]), (0, math.tau), (12.8, 13.8), 5, "Detail")
+                for k in range(8):
+                    p.turned("Accent", spot(math.tau * k / 8, 1.9, 5.75), spot(math.tau * k / 8, 2.12, 5.75), [(0, 0.2), (1, 0.12)], 6)
+    with p.group("Rack of rounds"):
+        rack(p, "Accent", 4.8, -3.6)
     return p
-

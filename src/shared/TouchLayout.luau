@@ -9,7 +9,8 @@ local ROW, GAP = 64, 8
 export type Spot = { x: number, y: number }
 -- What there is around that frame, counted from its top left like the spots. `width` goes to the right of the screen
 -- and is narrow when a phone is upright. `top` and `bottom` are the edges of the screen that a finger can reach.
-export type Room = { width: number, top: number, bottom: number, jump: Spot? }
+export type Jump = { x: number, y: number, size: number }
+export type Room = { width: number, top: number, bottom: number, jump: Jump? }
 
 -- The ability, Boost and Repair are on the left, and Fire and Skate or Sink on the right, above Jump.
 function TouchLayout.spots(room: Room): { [string]: Spot }
@@ -24,6 +25,10 @@ function TouchLayout.spots(room: Room): { [string]: Spot }
 		end
 	end
 	middle = math.max(middle, room.top + ROW)
+	-- Beside Jump and level with its bottom, below the buttons that a low screen has at the right edge in the hangar.
+	local emote = if jump
+		then { x = jump.x - size - GAP, y = jump.y + jump.size - size }
+		else { x = right, y = room.bottom - size - GAP }
 	return {
 		-- Only a mech with an ability part has this one.
 		Ability = { x = left, y = middle - ROW },
@@ -35,7 +40,7 @@ function TouchLayout.spots(room: Room): { [string]: Spot }
 		-- Only a mech on nothing but hover pads has this one, and it never has skating legs, so it takes Skate's place.
 		Sink = { x = right, y = middle },
 		-- Only a pilot on foot has this one, and they have none of the others.
-		Emote = { x = right, y = middle },
+		Emote = emote,
 	}
 end
 
