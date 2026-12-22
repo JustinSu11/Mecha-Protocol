@@ -12,8 +12,8 @@ for _, entry in starter do
 	types += if Parts.first[entry.id] == entry.id then 1 else 0
 end
 assert(
-	types == 14,
-	"Four kinds of starter part besides the CPU, the free Scrap Cube, its four shapes and five kinds of rod"
+	types == 23,
+	"Four kinds of starter part besides the CPU, the free Scrap Cube, its thirteen shapes and five kinds of rod"
 )
 for _, entry in starter do
 	local expected = if entry.id == "JunkBeam" then 1 elseif BuildRules.FREE[entry.id] then math.huge else 0
@@ -41,7 +41,7 @@ for _, entry in frames do
 end
 assert(
 	table.concat(free, " ")
-		== "JunkCube JunkSlope JunkCorner JunkInnerCorner JunkPyramid JunkFrame JunkShortRod JunkRod JunkLongRod JunkRodElbow JunkRodHub",
+		== "JunkCube JunkSlope JunkCorner JunkInnerCorner JunkPyramid JunkPoint JunkCutCorner JunkRoundSlope JunkRoundCorner JunkRoundInner JunkHollowSlope JunkHollowCorner JunkHollowInner JunkCone JunkFrame JunkShortRod JunkRod JunkLongRod JunkRodElbow JunkRodHub",
 	table.concat(free, " ")
 )
 
@@ -59,7 +59,7 @@ end
 -- The free chassis pieces are in the Structure tab, which comes first.
 assert(
 	table.concat(order, " ")
-		== "JunkCube JunkSlope JunkCorner JunkInnerCorner JunkPyramid JunkFrame JunkShortRod JunkRod JunkLongRod JunkRodElbow JunkRodHub GodLeg JunkLeg ForbiddenCannon RiotCannon JunkCannon",
+		== "JunkCube JunkSlope JunkCorner JunkInnerCorner JunkPyramid JunkPoint JunkCutCorner JunkRoundSlope JunkRoundCorner JunkRoundInner JunkHollowSlope JunkHollowCorner JunkHollowInner JunkCone JunkFrame JunkShortRod JunkRod JunkLongRod JunkRodElbow JunkRodHub GodLeg JunkLeg ForbiddenCannon RiotCannon JunkCannon",
 	table.concat(order, " ")
 )
 
@@ -81,7 +81,7 @@ assert(found("world") == "ForbiddenCannon", "World-Breaker by name")
 assert(
 	found("LEG") == "GodLeg JunkLeg"
 		and found("junk")
-			== "JunkCube JunkSlope JunkCorner JunkInnerCorner JunkPyramid JunkFrame JunkShortRod JunkRod JunkLongRod JunkRodElbow JunkRodHub JunkLeg JunkCannon"
+			== "JunkCube JunkSlope JunkCorner JunkInnerCorner JunkPyramid JunkPoint JunkCutCorner JunkRoundSlope JunkRoundCorner JunkRoundInner JunkHollowSlope JunkHollowCorner JunkHollowInner JunkCone JunkFrame JunkShortRod JunkRod JunkLongRod JunkRodElbow JunkRodHub JunkLeg JunkCannon"
 )
 assert(found("weapon") == "ForbiddenCannon RiotCannon JunkCannon" and found("zzz") == "")
 assert(found("") == table.concat(order, " "), "An empty search shows everything")
