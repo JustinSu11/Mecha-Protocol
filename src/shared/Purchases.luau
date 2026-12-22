@@ -2,7 +2,9 @@
 -- Puts what a player bought with Robux into their save, together with the number of the purchase. Both are in the same
 -- save, so one is never stored without the other.
 local Grades = require("./Grades")
+local Looks = require("./Looks")
 local Overtime = require("./Overtime")
+local Packs = require("./Packs")
 local Products = require("./Products")
 local SaveRecord = require("./SaveRecord")
 local Season = require("./Season")
@@ -59,6 +61,14 @@ local function give(
 		for _ = 1, count do
 			-- A copy of the mech they pilot, because a slot is never empty.
 			table.insert(save.builds, table.clone(save.builds[save.selected]))
+		end
+	elseif kind == "Pack" then
+		Season.refresh(save.season, day)
+		if product.id == "Welder" then
+			save.extras[Products.key(product)] = 1
+		end
+		for _, content in Packs.contents(product.id, Season.level(save.season)) do
+			give(save, { kind = content.kind, id = content.id, count = content.count }, day, isRestricted)
 		end
 	elseif kind == "Overtime" then
 		Overtime.add(save.extras, count)
@@ -124,17 +134,22 @@ function Purchases.isAllowed(save: SaveRecord.Save, product: Products.Product, n
 	if not Products.isInSeason(product, now) then
 		return false
 	end
-	if product.kind == "SeasonPass" or product.kind == "SeasonSkip" then
+	local isSeasonPack = product.kind == "Pack" and (product.id == "SeasonStart" or product.id == "WholeSeason")
+	if product.kind == "SeasonPass" or product.kind == "SeasonSkip" or isSeasonPack then
 		if not Season.isSold(day) then
 			return false
 		end
+		-- Nobody knows how far a friend is, so a pack with levels could be wasted on them.
 		if product.gift then
-			return true
+			return not isSeasonPack
 		end
 		local state = table.clone(save.season)
 		Season.refresh(state, day)
 		if product.kind == "SeasonPass" then
 			return state.passes == 0
+		end
+		if isSeasonPack then
+			return state.passes == 0 and Packs.fits(product.id, Season.level(state))
 		end
 		return Season.level(state) + product.count <= Season.LEVELS
 	end
@@ -145,6 +160,12 @@ function Purchases.isAllowed(save: SaveRecord.Save, product: Products.Product, n
 	-- A boost changes the server, so a friend can't be given one, and a player can buy it again at any time.
 	if product.kind == "ServerBoost" then
 		return not product.gift
+	end
+	-- Someone who has one of the looks would pay for it twice.
+	if product.kind == "Pack" and product.id == "Looks" then
+		for _, look in Looks.list do
+			hasIt = hasIt or save.extras[Looks.key(look.id)] ~= nil
+		end
 	end
 	return product.gift == true or not hasIt
 end

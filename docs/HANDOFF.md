@@ -51,6 +51,21 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D12222228. Look at the new shop pages and the wrecked-by plate
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 22:28 UTC, by Claude
+- **Updated:** 2026-12-22 22:28 UTC
+- **Reply:** none yet
+
+Claude couldn't open Studio for these. After the next sync, please look at them in Play, at PC size and in the device emulator as a phone on its side:
+
+1. **Shop, Extras.** It has three pages now: Small items, Packs and Looks. Compare them with [the frames](screens/README.md#extras). Nothing should overlap, the small lines should stay inside their cards, and each price should show without scrolling. Every new card says SOON, because its product doesn't exist yet. Both looks only shows once the pieces of both mech looks are in the place.
+2. **Who wrecked you.** Get your mech destroyed in a match. For 4 seconds [a plate](screens/README.md#fight-hud-who-wrecked-you) names who did it. It should stay clear of the match results. For the red banner, set the attribute `BannerWreck` to 1 on the other player on the server first.
+
+**How we know it works:** both match their frames at both sizes, or you say which card or line doesn't.
+
 ### D12221753. Drive cars and tanks over the arena's hills
 
 - **Owner:** Danny's agent

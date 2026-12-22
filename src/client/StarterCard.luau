@@ -13,6 +13,7 @@ local Parts = require(Shared:WaitForChild("Parts"))
 local Purchases = require(Shared:WaitForChild("Purchases"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local BuyButton = require(script.Parent:WaitForChild("BuyButton"))
+local OfferArt = require(script.Parent:WaitForChild("OfferArt"))
 local OfferCard = require(script.Parent:WaitForChild("OfferCard"))
 local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
@@ -155,28 +156,6 @@ local function addPalette(art: Frame, pack: Paint.Pack)
 	end
 end
 
-local function addScrap(art: Frame)
-	local coin = Instance.new("Frame")
-	coin.AnchorPoint = Vector2.new(0.5, 0.5)
-	coin.Position = UDim2.fromScale(0.5, 0.4)
-	coin.Size = UDim2.fromScale(0.45, 0.45)
-	coin.SizeConstraint = Enum.SizeConstraint.RelativeYY
-	coin.BackgroundColor3 = Ui.colors.scrap
-	Ui.corner(coin, 999)
-	Ui.stroke(coin, INK, 3)
-	coin.ZIndex = ART_LAYER
-	coin.Parent = art
-	local hole = Instance.new("Frame")
-	hole.AnchorPoint = Vector2.new(0.5, 0.5)
-	hole.Position = UDim2.fromScale(0.5, 0.5)
-	hole.Size = UDim2.fromScale(0.36, 0.36)
-	hole.BackgroundColor3 = Color3.fromHex("#b8860b")
-	Ui.corner(hole, 999)
-	Ui.stroke(hole, INK, 2)
-	hole.ZIndex = ART_LAYER
-	hole.Parent = coin
-end
-
 -- Runs the card's animations while the shop shows it.
 local function animate(
 	row: Frame,
@@ -288,7 +267,8 @@ function StarterCard.create(panel: ScrollingFrame, order: number, isShown: () ->
 			addPalette(add(boxes - 1, share, `{#pack.colors} {string.upper(pack.name)} COLORS`), pack)
 		end
 	end
-	addScrap(add(boxes, share, `{UiText.number(Purchases.STARTER_SCRAP)} SCRAP`))
+	local scrap = add(boxes, share, `{UiText.number(Purchases.STARTER_SCRAP)} SCRAP`)
+	OfferArt.coin(scrap, UDim2.fromScale(0.5, 0.4), 0.45, Enum.SizeConstraint.RelativeYY, ART_LAYER)
 	if gun then
 		PartPreview.aim(gun, OfferMotion.swing(0))
 	end
