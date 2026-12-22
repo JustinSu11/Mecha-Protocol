@@ -16,7 +16,7 @@ def build():
     p = start("GodLauncher", 11)
     z = -0.6
     with p.group("Breech"):
-        jacket(p, 11, [(-13.7, 2.8, z - 2.8, z + 2.6), (-11.4, 4.1, z - 4.6, z + 3.6), (-3.6, 4.4, z - 4.8, z + 3.8), (-2.4, 4.2, z - 4.4, z + 3.6)], 0.4)
+        jacket(p, 11, [(-11.6, 2.8, z - 3.6, z + 3.2), (-10.4, 3.6, z - 4.6, z + 3.8), (-3.6, 3.9, z - 4.8, z + 3.8), (-2.4, 3.8, z - 4.4, z + 3.6)], 0.4)
     with p.group("Front plate"):
         case(p, "Hardware", [(-2.8, 5.6, z - 3.4, z + 3.4), (-1.8, 5.6, z - 3.4, z + 3.4)], corner=0.4)
         for s in (1, -1):
@@ -33,6 +33,9 @@ def build():
             for a in (45, 135, 225, 315):
                 c, d = math.cos(math.radians(a)) * 2.45, math.sin(math.radians(a)) * 2.45
                 pipe(p, "Hardware", 10.0, 13.8, [(0, 0.35), (1, 0.35)], x + c, z + d, sides=8)
+        with p.group("Right breech drum" if s > 0 else "Left breech drum"):
+            pipe(p, "Secondary", -13.0, -3.0, [(0, 1.6), (0.05, 2.4), (0.12, 2.75), (0.4, 2.75), (0.43, 2.45), (0.5, 2.45), (0.53, 2.75), (0.88, 2.75), (0.95, 2.4), (1, 2.0)], x, z, sides=28)
+            pipe(p, "Accent", -13.6, -12.4, [(0, 1.1), (0.2, 1.5), (1, 1.7)], x, z, sides=8)
     with p.group("Recoil cylinders"):
         recoil(p, 0, z + 2.7, -2.6, 9.0, 0.8)
         recoil(p, 0, z - 2.7, -2.6, 9.0, 0.8)
@@ -48,6 +51,6 @@ def build():
             p.turned("Accent", (0, -7.6, z + low), (0, -7.6, z + high), [(0, 3.9), (0.25, 4.3), (0.75, 4.3), (1, 3.9)], 36)
         p.turned("Primary", (0, -7.6, z + 7.0), (0, -7.6, z + 7.6), [(0, 2.8), (0.6, 2.8), (1, 2.4)], 8)
     with p.group("Back light"):
-        case(p, "Glow", [(-13.95, 1.6, z - 1.6, z + 1.4), (-13.0, 1.6, z - 1.6, z + 1.4)], corner=0.4)
-    p.slab("Secondary", frame((-1.5, -13.4, z + 1.6), (0, 1, 0), (0, 0, 1)), box(0, 0, 3.0, 1.0, 0.2), 3.0, 0.1)
+        case(p, "Glow", [(-12.2, 1.5, z + 1.2, z + 3.0), (-11.0, 1.5, z + 1.2, z + 3.0)], corner=0.4)
+    p.slab("Secondary", frame((-1.5, -11.2, z + 2.6), (0, 1, 0), (0, 0, 1)), box(0, 0, 3.0, 1.0, 0.2), 3.0, 0.1)
     return p

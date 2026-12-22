@@ -18,12 +18,13 @@ def build():
         case(p, "Primary", [(0.2, 4.9, z - 4.9, z + 4.7), (1.5, 4.9, z - 4.9, z + 4.7), (4.2, 3.2, z - 3.2, z + 3.2)], corner=0.4)
     wear(p, 1)
     with p.group("Barrel"):
-        tube(p, "Hardware", 3.0, 13.9, 2.6, 2.05, z, deep=5.0)
-        pipe(p, "Secondary", 11.4, 13.7, [(0, 2.7), (0.06, 3.35), (0.9, 3.35), (1, 3.1), (1, 2.5), (0, 2.5)], z=z, sides=28)
+        tube(p, "Hardware", 3.0, 12.2, 2.6, 2.05, z, deep=4.0)
+        pipe(p, "Hardware", 10.6, 13.95, [(0, 2.7), (0.3, 3.2), (0.62, 4.3), (0.94, 4.3), (1, 4.0), (1, 3.3), (0.35, 2.3), (0, 2.3)], z=z, sides=32)
+        pipe(p, "Secondary", 10.4, 11.2, [(0, 2.8), (0.2, 3.3), (0.8, 3.3), (1, 3.0), (1, 2.5), (0, 2.5)], z=z, sides=28)
     with p.group("Cooling ribs"):
         for i in range(5):
             y = 4.9 + i * 1.2
-            pipe(p, "Detail", y, y + 0.6, [(0, 2.9), (0.15, 3.25), (0.85, 3.25), (1, 2.9)], z=z, sides=28)
+            pipe(p, "Detail", y, y + 0.6, [(0, 2.9), (0.15, 3.25), (0.85, 3.25), (1, 2.9), (1, 2.5), (0, 2.5)], z=z, sides=28)
     with p.group("Bearings"):
         yoke(p, 3.4, z)
     with p.group("Ammo can"):
