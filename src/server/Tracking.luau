@@ -171,10 +171,18 @@ function Tracking.visit(player: Player, node: string)
 	end)
 end
 
+-- The last place the player's journey reached, also while they are leaving.
+function Tracking.placeOf(player: Player): string?
+	return lastNode[player]
+end
+
 function Tracking.start()
 	Players.PlayerRemoving:Connect(function(player)
-		Tracking.visit(player, "Left the game")
-		fieldsOf[player], sent[player], lastNode[player], journeyOf[player] = nil, nil, nil, nil
+		-- Other scripts send their last events while the player leaves, so this waits until they are done.
+		task.defer(function()
+			Tracking.visit(player, "Left the game")
+			fieldsOf[player], sent[player], lastNode[player], journeyOf[player] = nil, nil, nil, nil
+		end)
 	end)
 end
 

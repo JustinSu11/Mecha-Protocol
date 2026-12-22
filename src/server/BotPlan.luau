@@ -2,8 +2,8 @@
 -- How many bots join a match, and what they are called. No Roblox objects, so Lune can test it.
 local BotPlan = {}
 
--- The largest share of a match's squads that can be bots, while the lowest level among its players is under `below`.
--- Starting values from docs/DESIGN.md. From the last level on there are none.
+-- The largest share of a Rookie match's squads that can be bots, while the lowest level among its players is under `below`.
+-- Starting values from docs/DESIGN.md. From the last level on, bots only fill up a match that is too small to start.
 local SHARES = {
 	{ below = 5, share = 3 / 4 },
 	{ below = 10, share = 1 / 2 },
@@ -47,16 +47,21 @@ local LAST = {
 	"Moose",
 }
 
--- How many bot squads join `ready` human ones. `everyone` is how many human squads are on the server, so there is always
--- an airlock left for each of them.
-function BotPlan.count(ready: number, everyone: number, lowestLevel: number, airlocks: number): number
+-- How many bot squads join `ready` human ones. A match always gets the `needed` squads, so nobody waits for players who
+-- aren't there. Rookies get more: `rookieLevel` is the lowest level among them, or nothing outside of that bracket.
+-- `everyone` is how many human squads are on the server, so there is always an airlock left for each of them.
+function BotPlan.count(ready: number, everyone: number, rookieLevel: number?, airlocks: number, needed: number): number
+	if ready <= 0 then
+		return 0
+	end
+	local wanted = math.max(needed - ready, 0)
 	for _, step in SHARES do
-		if lowestLevel < step.below then
-			local wanted = math.floor(ready * step.share / (1 - step.share) + 1e-6)
-			return math.clamp(airlocks - math.max(everyone, ready), 0, wanted)
+		if rookieLevel and rookieLevel < step.below then
+			wanted = math.max(wanted, math.floor(ready * step.share / (1 - step.share) + 1e-6))
+			break
 		end
 	end
-	return 0
+	return math.clamp(airlocks - math.max(everyone, ready), 0, wanted)
 end
 
 -- The number of ready squads on the HUD: the players' and the bots that would come along, not the spare ones. While no

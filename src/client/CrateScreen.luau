@@ -201,13 +201,10 @@ function CrateScreen.start()
 			card.tag.BackgroundColor3 = Ui.colors.rust
 			local offer = Products.offers("Crate", crateId)[1]
 			local robux = offer and RobuxPrices.get(offer.product)
+			local price, isPrice = BuyText.crate(crate.price, robux, canBuy)
 			Ui.setPrice(
 				card,
-				if robux
-					then `{UiText.number(robux)} ROBUX`
-					elseif crate.price and canBuy then `{UiText.number(crate.price)} SCRAP`
-					elseif crate.price == nil then UiText.colored("COMING SOON", Ui.colors.dim:ToHex())
-					else UiText.colored("NOT FOR SALE", Ui.colors.dim:ToHex()),
+				if isPrice then price else UiText.colored(price, Ui.colors.dim:ToHex()),
 				robux ~= nil or not crate.price or not canBuy or Ui.scrap() >= crate.price
 			)
 		end

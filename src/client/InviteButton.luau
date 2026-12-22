@@ -1,8 +1,11 @@
 --!strict
 -- The INVITE button of the hangar. It opens Roblox's own list of friends to invite.
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SocialService = game:GetService("SocialService")
+local FriendBonus = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("FriendBonus"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 local Track = require(script.Parent:WaitForChild("Track"))
 
 local InviteButton = {}
@@ -21,7 +24,9 @@ function InviteButton.start()
 	-- Only the button is used. Roblox shows the window.
 	local menu = HangarMenu.create("Invite", 2)
 	local options = Instance.new("ExperienceInviteOptions")
-	options.PromptMessage = "Invite friends to fight in your squad"
+	-- True on every level: in Solo a friend is a rival, and only Duo and Trio have squads.
+	options.PromptMessage =
+		`Each friend here adds {FriendBonus.PER_FRIEND}% match Scrap for you both, up to {FriendBonus.MOST}%`
 	-- The server reads this when the friend arrives, and puts them in this player's squad.
 	options.LaunchData = tostring(player.UserId)
 	menu.toggle.Activated:Connect(function()
@@ -34,6 +39,11 @@ function InviteButton.start()
 	end)
 	while true do
 		menu.update(true, true)
+		-- What friends here add now, or in grey what the first one would.
+		local friends = player:GetAttribute(FriendBonus.ATTRIBUTE)
+		local count = if type(friends) == "number" then friends else 0
+		local color = if count > 0 then ShopUi.colors.scrap else ShopUi.colors.dim
+		HangarMenu.note(menu.toggle, `+{FriendBonus.percent(math.max(count, 1))}%`, color)
 		task.wait(REFRESH_EVERY)
 	end
 end

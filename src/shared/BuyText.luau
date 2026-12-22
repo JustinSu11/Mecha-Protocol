@@ -1,5 +1,7 @@
 --!strict
 -- The words on a buy button, taken apart so the price can be the biggest thing on it, and the saving on a bundle.
+local UiText = require("./UiText")
+
 local BuyText = {}
 
 export type Currency = "Robux" | "Scrap"
@@ -39,6 +41,19 @@ function BuyText.read(text: string): Offer?
 	local words = string.gsub(string.sub(plain, 1, from - 1), "%s+$", "")
 	words = string.gsub(words, "%s+[Ff][Oo][Rr]$", "")
 	return { words = words, price = string.sub(plain, from, to), currency = currency }
+end
+
+-- What a crate's card says it costs, and whether that is a price. `canBuy` is false where Roblox restricts paid random
+-- items. Those players never see a price, because the shop would refuse them.
+function BuyText.crate(scrap: number?, robux: number?, canBuy: boolean): (string, boolean)
+	if not canBuy then
+		return "NOT FOR SALE", false
+	elseif robux then
+		return `{UiText.number(robux)} ROBUX`, true
+	elseif scrap then
+		return `{UiText.number(scrap)} SCRAP`, true
+	end
+	return "COMING SOON", false
 end
 
 -- How much cheaper each one is in a bundle than alone, in whole percent. 0 if it saves nothing.

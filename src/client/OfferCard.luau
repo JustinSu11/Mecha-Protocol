@@ -33,8 +33,8 @@ export type Offer = {
 	setPrice: (price: string, currency: BuyText.Currency) -> (),
 	-- Words at the foot in place of a price: grey, such as "SOLD OUT", or orange for something to do that is free.
 	setWords: (words: string, isFree: boolean) -> (),
-	-- A small line under the picture, such as "3 crates".
-	setDetail: (text: string) -> (),
+	-- A small line under the picture, such as "3 crates". With `onPlate`, it stands on a dark plate and may have several lines.
+	setDetail: (text: string, onPlate: boolean?) -> (),
 	-- The red star, such as "SAVE" and "24%". Nothing hides it. Only true numbers go on it.
 	setSticker: (small: string?, big: string?) -> (),
 	-- The one best offer on a screen: a red ribbon on top, and brighter rays.
@@ -55,6 +55,10 @@ local STICKER, STICKER_EDGE = Color3.fromHex("#ff2f3a"), Color3.fromHex("#5d0709
 local LIP, CORNER, RIM = 8, 10, 3
 -- The price at the foot takes this much of the card's height.
 local FOOT = 0.235
+-- How high one small line is, as a share of the card, and how see-through the plate behind it.
+local DETAIL, DETAIL_FADE = 0.08, 0.38
+-- How wide a letter is on average, as a share of the text size.
+local LETTER = 0.52
 local HOVER, HOVER_TIME = 1.03, 0.09
 -- Where the picture belongs on the card.
 OfferCard.VIEW = UDim2.fromScale(0.5, 0.17)
@@ -142,10 +146,11 @@ function OfferCard.create(parent: Instance, order: number): Offer
 	name.Size = UDim2.fromScale(1, 0.15)
 
 	local detail = BuyButton.letters(face, 14, INK)
-	detail.AnchorPoint = Vector2.new(0, 1)
-	detail.Position = UDim2.new(0, 0, 1 - FOOT, -4)
-	detail.TextYAlignment = Enum.TextYAlignment.Bottom
-	detail.Size = UDim2.fromScale(1, 0.08)
+	detail.AnchorPoint = Vector2.new(0.5, 1)
+	detail.Position = UDim2.new(0.5, 0, 1 - FOOT, -4)
+	detail.Size = UDim2.fromScale(1, DETAIL)
+	detail.BackgroundColor3 = INK
+	BuyButton.corner(detail, 6)
 	detail.ZIndex = 2
 
 	local foot = box(face, "Foot")
@@ -197,13 +202,21 @@ function OfferCard.create(parent: Instance, order: number): Offer
 	-- Every text grows with the card.
 	local cost, currency: BuyText.Currency = "", "Robux"
 	local words: string? = nil
+	-- How many letters the longest small line has.
+	local longest = 0
 	local small, big: string? = nil, nil
 	local function fit()
 		local size = button.AbsoluteSize
 		name.TextSize = math.max(math.floor(math.min(size.X * 0.15, size.Y * 0.12)), 12)
 		price.TextSize = math.max(math.floor(math.min(size.Y * FOOT * 0.62, size.X * 0.2)), 14)
+		if words then
+			-- Long words, such as "NEXT SEASON", get smaller so they stay on the card.
+			price.TextSize = math.min(price.TextSize, math.floor(size.X * 0.9 / (LETTER * #words)))
+		end
 		price.Text = words or BuyButton.price(cost, currency, price.TextSize)
-		detail.TextSize = math.max(math.floor(math.min(size.X * 0.075, size.Y * 0.055)), 12)
+		local letters = math.max(math.floor(math.min(size.X * 0.075, size.Y * 0.055)), 12)
+		-- A long line gets a little smaller before it would leave the card.
+		detail.TextSize = math.max(math.min(letters, math.floor((size.X - 16) / (LETTER * math.max(longest, 1)))), 10)
 		best.TextSize = math.max(math.floor(size.Y * 0.06), 11)
 		local wide = size.X * STAR
 		said.Text = `<font size="{math.max(math.floor(wide * 0.18), 9)}">{small or ""}</font>\n`
@@ -266,8 +279,16 @@ function OfferCard.create(parent: Instance, order: number): Offer
 			footGloss.Color = if isFree then FREE else OFF
 			fit()
 		end,
-		setDetail = function(text: string)
+		setDetail = function(text: string, onPlate: boolean?)
 			detail.Text = text
+			local lines = string.split(text, "\n")
+			longest = 0
+			for _, row in lines do
+				longest = math.max(longest, #row)
+			end
+			fit()
+			detail.Size = UDim2.new(1, if onPlate then -12 else 0, DETAIL * #lines, 0)
+			detail.BackgroundTransparency = if onPlate then DETAIL_FADE else 1
 		end,
 		setSticker = function(first: string?, second: string?)
 			small, big = first, second

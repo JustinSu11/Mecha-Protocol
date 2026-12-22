@@ -10,6 +10,8 @@ local Titles = require("./Titles")
 local UiText = require("./UiText")
 
 local HudText = {}
+-- The mouse steers a mech, so its pilot has to know how to reach a button.
+local MOUSE_HINT = "Hold Left Alt to use the mouse"
 
 -- How a line should look, so the HUD can color it: good and bad news, Scrap, quiet extras, prizes and the shield.
 export type Tone = "Plain" | "Good" | "Warn" | "Bad" | "Scrap" | "Quiet" | "Prize" | "Shield"
@@ -38,6 +40,10 @@ export type Earned = {
 	contracts: { string },
 	matchRewards: { number },
 	rank: string?,
+	-- How much of the Scrap came from Overtime.
+	overtime: number?,
+	-- How much came from having friends on the server.
+	friends: number?,
 }
 export type State = {
 	phase: string,
@@ -273,7 +279,7 @@ end
 function HudText.lines(state: State): { Line }
 	local lines = describe(state)
 	if state.holdsMouse and state.phase ~= "Fight" then
-		add(lines, "Hold Left Alt to use the mouse", "Quiet")
+		add(lines, MOUSE_HINT, "Quiet")
 	end
 	if state.practiceShield > 0 then
 		add(lines, `Shield {state.practiceShield}`, "Shield")
@@ -283,13 +289,14 @@ function HudText.lines(state: State): { Line }
 	return lines
 end
 
--- What the HUD says during a new player's first fight: only the prompt, and how long is left if `showsTime`.
-function HudText.guideLines(state: State, prompt: string, showsTime: boolean): { Line }
-	local lines: { Line } = {}
-	if showsTime then
-		table.insert(lines, describe(state)[1])
-	end
+-- What the HUD says during a new player's first fight: what is happening and how long is left, then the prompt. A pilot
+-- on a keyboard also reads how to get to the buttons, such as the one that skips it.
+function HudText.guideLines(state: State, prompt: string): { Line }
+	local lines: { Line } = { describe(state)[1] }
 	add(lines, prompt, "Prize")
+	if state.holdsMouse then
+		add(lines, MOUSE_HINT, "Quiet")
+	end
 	return lines
 end
 
@@ -329,6 +336,12 @@ end
 -- What the match brought besides Scrap and XP, counted, such as "1 crate, 2 levels". Empty without any.
 newThings = function(state: State, earned: Earned): string
 	local extras: { string } = {}
+	if (earned.overtime or 0) > 0 then
+		table.insert(extras, `Overtime (+{UiText.number(earned.overtime or 0)} Scrap)`)
+	end
+	if (earned.friends or 0) > 0 then
+		table.insert(extras, `Friends (+{UiText.number(earned.friends or 0)} Scrap)`)
+	end
 	-- A rank comes once in days, so this one is named.
 	local rank, title = PilotRanks.of(earned.rank or ""), Titles.byId[earned.rank or ""]
 	if rank and title then
@@ -351,6 +364,39 @@ newThings = function(state: State, earned: Earned): string
 		table.insert(extras, count(levels, "level", "levels"))
 	end
 	return table.concat(extras, ", ")
+end
+
+-- What a match gave besides Scrap and XP, by name, for the card after the player's mech is destroyed. It names two and
+-- counts the rest. Empty without any.
+function HudText.gains(earned: Earned): string
+	local names: { string } = {}
+	for _, matches in earned.matchRewards do
+		local reward = MatchRewards.at(matches)
+		if reward then
+			table.insert(names, MatchRewards.describe(reward))
+		end
+	end
+	for _, id in earned.contracts do
+		local item = Contracts.get(id)
+		if item then
+			table.insert(names, Contracts.describe(item))
+		end
+	end
+	for _, id in earned.crates do
+		table.insert(names, Crates.list[id].name)
+	end
+	for _, id in earned.feats do
+		local item = Achievements.get(id)
+		if item then
+			table.insert(names, Achievements.describe(item))
+		end
+	end
+	local rank, title = PilotRanks.of(earned.rank or ""), Titles.byId[earned.rank or ""]
+	if rank and title then
+		table.insert(names, `{title.name} rank`)
+	end
+	local more = #names - 2
+	return table.concat(names, ", ", 1, math.min(#names, 2)) .. (if more > 0 then ` and {more} more` else "")
 end
 
 -- The line for a new pilot rank, by the ID of its title. Nothing for "".
