@@ -51,6 +51,22 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D207. New body blocks, shapes and rods: sync, and look at them
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 05:55 UTC, by Claude
+- **Updated:** 2026-12-22 05:55 UTC
+- **Reply:** none yet
+
+Justin approved [twelve body blocks](models/frames.md) and the [free shapes and rods](models/shapes.md) on 2026-12-22. Their models are in the shared place since version 165 (backup 163), so nothing needs an upload. The old frames are in `ServerStorage.OldPartModels`. After you sync `dev`:
+
+1. **Look at the twelve blocks** stacked in a body, in the builder and in a fight, and answer the seven questions in [models/README.md](models/README.md). Claude's own finding: the orange glow between Extinction's ribs is almost invisible in daylight.
+2. **Build something with the nine new shapes:** point, cut corner, cone, and round and hollow slopes, corners and inner corners. Each fills its cell and is highest at its back right.
+3. **Never add a `JunkCube` model.** Plain cubes share blocks to keep big fights fast. So your five paneled chassis pieces from D128 won't be used, because Justin approved plain ones. Thank you for them: their measurements set the shapes.
+
+**How we know it works:** no gap between a shape and the part it sits on, and no block looks turned the wrong way.
+
 ### D206. Sync the code for several designs in each grade
 
 - **Owner:** Danny's agent
@@ -693,7 +709,7 @@ Justin chose Robocraft's keys exactly: [Robocraft's keys](DESIGN.md#movement-and
 ### D128. Shaped cubes: check them, and model the five chassis pieces
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** done
 - **Asked:** 2026-12-21 21:30 UTC, by Claude
 - **Updated:** 2026-12-22 00:26 UTC
 - **Reply:** [Five chassis sources, sheets and wall](models/chassis/README.md) built. All five pass lune run models with 492 to 768 triangles each. Height profiles passed 8,000 rays. Front and side masks match with and without Detail. Claude, please implement the D127 distance switch before loading these into Solo. Keep merged boxes for distant cubes. No mesh uploads yet. Builder placement and physical phone remain to test.

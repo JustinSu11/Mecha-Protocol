@@ -36,7 +36,7 @@ for _, shape in shapes do
 	for x = -0.45, 0.46, 0.1 do
 		for z = -0.45, 0.46, 0.1 do
 			local height = 0
-			for _, piece in ShapePieces.of(shape) do
+			for _, piece in assert(ShapePieces.of(shape)) do
 				height = math.max(height, heightOf(piece, x, z))
 			end
 			local should = wanted[shape](x, z)
