@@ -128,13 +128,15 @@ for _ = 1, 3000 do
 	else
 		build = BuildEdit.remove(build, math.random(#build))
 	end
-	local summary = BuildSummary.of(build, plenty)
+	-- The builder shows the numbers of what saving would keep.
+	local kept = BuildEdit.joined(build)
+	local summary = BuildSummary.of(kept, plenty)
 	local allOk = true
 	for _, item in summary.checks do
 		allOk = allOk and item.ok
 	end
-	local rules = BuildRules.problems(build, plenty)
-	local valid = #rules == 0 and #MechLayout.problems(build) == 0
+	local rules = BuildRules.problems(kept, plenty)
+	local valid = #rules == 0 and #MechLayout.problems(kept) == 0
 	assert(summary.ready == valid, "Ready has to mean what the server means")
 	assert(allOk == valid, `The checks disagree with the rules: {table.concat(summary.problems, "; ")}`)
 	readyOnes += if valid then 1 else 0

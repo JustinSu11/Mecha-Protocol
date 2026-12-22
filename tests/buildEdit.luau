@@ -29,14 +29,42 @@ local function find(build: BuildRules.Build, id: string, x: number, y: number, z
 	return nil
 end
 
--- Builds are made on the grid, like Robocraft's cubes. Taking off a frame also takes off what only it held: the
--- leg under it. The old build stays as it was.
+local function count(list: { [number]: boolean }): number
+	local total = 0
+	for _ in list do
+		total += 1
+	end
+	return total
+end
+-- No two parts share a cell, joined or loose.
+local function overlapFree(build: BuildRules.Build): boolean
+	local each, taken = MechLayout.cells(build)
+	for index, cells in each do
+		for _, c in cells do
+			if taken[MechLayout.cellKey(c)] ~= index then
+				return false
+			end
+		end
+	end
+	return true
+end
+
+-- Builds are made on the grid, like Robocraft's cubes. Taking off a frame leaves the leg under it where it was, loose,
+-- as Robocraft's garage did with cubes that weren't connected. The old build stays as it was.
 local starter = StarterKit.build
 assert(BuildRules.onGrid(starter) and #starter == 9)
 local rightFrame = assert(find(starter, "JunkFrame", 1, 0, 0))
-local oneLeg = BuildEdit.remove(starter, rightFrame)
-assert(#oneLeg == 7 and #starter == 9, "The leg under the frame should go with it")
-assert(find(oneLeg, "JunkLeg", -3, -2, 0) and not find(oneLeg, "JunkLeg", 1, -2, 0))
+local withLoose = BuildEdit.remove(starter, rightFrame)
+assert(#withLoose == 8 and #starter == 9, "Only the frame comes off")
+local hanging = assert(find(withLoose, "JunkLeg", 2, -2, 0), "The leg stays where it was")
+assert(count(BuildEdit.loose(withLoose)) == 1 and BuildEdit.loose(withLoose)[hanging], "Only that leg is loose")
+assert(#MechLayout.problems(withLoose) > 0, "A mech with a loose part isn't ready")
+-- Saving takes the loose leg off.
+local oneLeg = BuildEdit.joined(withLoose)
+assert(#oneLeg == 7 and not find(oneLeg, "JunkLeg", 2, -2, 0) and #BuildEdit.joined(starter) == 9)
+-- Putting the frame back joins the leg again, with nothing lost.
+local again = BuildEdit.add(withLoose, "JunkFrame", { cell = cell(1, 0, 0), face = 4 })
+assert(#again == 9 and count(BuildEdit.loose(again)) == 0 and #MechLayout.problems(again) == 0)
 assert(#BuildEdit.remove(starter, 1) == 9, "The CPU can't be removed")
 -- Every part still leads back to the CPU through its parent, which comes first.
 for index, placed in oneLeg do
@@ -55,7 +83,7 @@ for _, at in { { 1, 0, 0, 4 }, { 2, 0, 0, 4 }, { 2, 0, 1, 6 }, { 1, 0, 1, 3 }, {
 end
 assert(#bridge == 6, "A ring of cubes should all go on")
 local cut = BuildEdit.remove(bridge, assert(find(bridge, "JunkCube", 1, 0, 0)))
-assert(#cut == 5, "The ring is still held from the other end")
+assert(#cut == 5 and count(BuildEdit.loose(cut)) == 0, "The ring is still held from the other end")
 
 -- A full turn is no turn, so it isn't stored.
 local core: BuildRules.Build = { { id = "JunkCpu" } }
@@ -185,7 +213,7 @@ local function freeSides(build: BuildRules.Build): { BuildEdit.Snap }
 	return sides
 end
 
--- Thousands of random edits never leave a loose part or two parts in one cell.
+-- Thousands of random edits never lose a part or put two in one cell, and saving always gives a mech in one piece.
 local build = StarterKit.build
 for _ = 1, 3000 do
 	local sides = freeSides(build)
@@ -197,10 +225,14 @@ for _ = 1, 3000 do
 		build = BuildEdit.commit(build, id, steps)
 		assert((#build == before + 1) == (steps[1].blocked == nil), "A part that fit didn't go on")
 	else
-		build = BuildEdit.remove(build, math.random(#build))
+		local index, before = math.random(#build), #build
+		build = BuildEdit.remove(build, index)
+		assert(#build == before - (if index == 1 then 0 else 1), "Taking one part off took others with it")
 	end
-	local _, dropped = MechLayout.tidy(build)
-	assert(dropped == 0, "An edit left a loose part or two parts in one cell")
+	assert(overlapFree(build), "Two parts are in one cell")
+	local joined, dropped = MechLayout.tidy(build)
+	assert(dropped == count(BuildEdit.loose(build)), "The loose parts aren't the ones that nothing holds")
+	assert(#BuildEdit.joined(build) == #joined and count(BuildEdit.loose(joined)) == 0)
 	for _, problem in BuildRules.problems(build, plenty) do
 		-- What the mech carries is up to the player. Only how its parts hang together must never break.
 		local isChoice = string.find(problem, "A mech needs a ", 1, true)
@@ -255,11 +287,10 @@ for turnNumber = 1, 3000 do
 		local twin = BuildEdit.twin(mirroredBuild, layout, index, line)
 		local before = #mirroredBuild
 		mirroredBuild = BuildEdit.remove(mirroredBuild, index, twin)
-		assert(index == 1 or #mirroredBuild <= before - (if twin then 2 else 1))
+		assert(index == 1 or #mirroredBuild == before - (if twin then 2 else 1), "Only the pair comes off")
 	end
 	assert(#mirroredBuild <= BuildRules.MAX_PARTS)
-	local _, dropped = MechLayout.tidy(mirroredBuild)
-	assert(dropped == 0, "A mirrored edit left a loose part")
+	assert(overlapFree(mirroredBuild), "A mirrored edit put two parts in one cell")
 end
 -- With the line off the middle, many twins land in taken cells: 80 runs made 80 to 170 pairs.
 assert(pairsMade > 40, `The mirror hardly ever found the other side: {pairsMade}`)
