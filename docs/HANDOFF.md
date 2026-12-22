@@ -190,7 +190,6 @@ Send me a picture of it.
 - **Rain of Ruin** stays as Justin approved it. Your two points, the flat red slab from the side and the missing path from the ring to each barrel, go into the Forbidden mortar that gets designed together with its effects, see [New parts from scratch](DESIGN.md#new-parts-from-scratch). There is no firing preview of the current one to wait for.
 - **Still to come:** the new meshes of Cataclysm Launcher 1 and Forbidden Launcher 2, with the round deeper in the mouth, get uploaded in a later Studio turn. The place shows the old ones until then.
 
-<<<<<<< HEAD
 ### D12221155. The Other Side, the fourth showpiece: sync `dev`, then judge the look
 
 - **Owner:** Danny's agent
@@ -206,10 +205,7 @@ Justin approved the preview of a mirror shield. [The sheet](models/other-mirror.
 
 **How we know it works:** in Studio the mirror breaks apart when the shield is gone and closes when it is back, and 32 mechs that each carry one hold 60 frames per second.
 
-### D12221150. Dead Stop, the third showpiece: judge the look
-=======
 ### D12221150. Dead Stop, the third showpiece: sync `dev`, then judge the look
->>>>>>> feat/ram-clock
 
 - **Owner:** Danny's agent
 - **Status:** open
