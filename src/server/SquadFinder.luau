@@ -36,7 +36,7 @@ local function isSolo(): boolean
 end
 
 -- Whether teaming up can lead anywhere on this server. In Studio the ride starts too, but can't arrive.
-local function isOpen(): boolean
+function SquadFinder.isOpen(): boolean
 	return not isSolo() or GameConfig.Levels[NEXT_LEVEL].placeId ~= nil or RunService:IsStudio()
 end
 
@@ -84,7 +84,7 @@ end
 -- Puts up the sign. Returns whether it worked, and what to tell the player if it didn't.
 function SquadFinder.look(player: Player): (boolean, string?)
 	local place = placeOf(player)
-	if not isOpen() then
+	if not SquadFinder.isOpen() then
 		return false, `{NEXT_LEVEL} isn't open yet`
 	elseif not place then
 		return false, "Only on foot in the hangar"
@@ -98,15 +98,16 @@ function SquadFinder.look(player: Player): (boolean, string?)
 	return true, nil
 end
 
--- The guest walks up to a pilot with the sign and joins them. Putting up the sign was the host's yes.
-function SquadFinder.join(guest: Player, host: Player): (boolean, string?)
-	local mine, theirs = placeOf(guest), placeOf(host)
-	if not looking[host] or not theirs then
-		return false, "They stopped looking"
-	elseif not mine or (mine - theirs).Magnitude > REACH then
-		return false, "They are too far away"
-	end
+-- Brings two pilots together who both agreed: into one squad, or on the way to Duo from Solo, which has no squads.
+function SquadFinder.team(host: Player, guest: Player): (boolean, string?)
 	if isSolo() then
+		if not SquadFinder.isOpen() then
+			return false, `{NEXT_LEVEL} isn't open yet`
+		elseif not placeOf(guest) then
+			return false, "Only on foot in the hangar"
+		elseif not placeOf(host) then
+			return false, "They left the hangar"
+		end
 		local ride = SquadRides.start(rides, host, guest, workspace:GetServerTimeNow())
 		if not ride then
 			return false, "One of you is about to ride"
@@ -124,6 +125,17 @@ function SquadFinder.join(guest: Player, host: Player): (boolean, string?)
 		joined:FireClient(host, guest.DisplayName, true)
 	end
 	return worked, problem
+end
+
+-- The guest walks up to a pilot with the sign and joins them. Putting up the sign was the host's yes.
+function SquadFinder.join(guest: Player, host: Player): (boolean, string?)
+	local mine, theirs = placeOf(guest), placeOf(host)
+	if not looking[host] or not theirs then
+		return false, "They stopped looking"
+	elseif not mine or (mine - theirs).Magnitude > REACH then
+		return false, "They are too far away"
+	end
+	return SquadFinder.team(host, guest)
 end
 
 -- Calls off the ride of a pilot, who stays here. Without a ride it does nothing.
@@ -178,8 +190,8 @@ function SquadFinder.start()
 	riding = Instance.new("RemoteEvent")
 	riding.Name = "SquadRide"
 	riding.Parent = ReplicatedStorage
-	-- The wheel shows the emote in grey where it leads nowhere.
-	ReplicatedStorage:SetAttribute("SquadUpOpen", isOpen())
+	-- The wheels show the emote and the squad invite in grey where they lead nowhere.
+	ReplicatedStorage:SetAttribute("SquadUpOpen", SquadFinder.isOpen())
 	Players.PlayerRemoving:Connect(function(player)
 		looking[player] = nil
 		SquadFinder.stay(player)
