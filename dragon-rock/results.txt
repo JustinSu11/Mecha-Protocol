@@ -1,0 +1,37 @@
+Dragonstorm EMP (ForbiddenEmp2, ForbiddenEmp2Full), flatter rock under the dragon, 2026-12-22
+Code tested: fix/dragon-rock-gap at 40117329
+
+SHARED PLACE
+Backup:  version 249, "Backup before the dragon rock fix"
+Saved:   version 250, "Dragon EMP: flatter rock"
+Nothing was published, and no version was restored.
+Old models: ServerStorage.OldPartModels.BeforeDragonRock
+Upload: 4 of 4 meshes, IDs in mesh-ids.txt. The other 8 meshes are reused.
+
+READ BACK after reopening
+- PartModels has 546 models, as before. The other 544 have the same names, pieces, mesh numbers, sizes and colors.
+- Both dragon models: 6 meshes, rocks #e6a878, PrimaryPart Root, FromKit true. Bones only in the full one
+  (accent 19, detail 1, glow 38, hardware 18, primary 24, secondary 11; counted before saving).
+- Before saving, the only difference in the place's object counts was the backup folder with the two old models (151 objects).
+- After reopening, GummyChamp7 was in the place too, with a Rojo session lock and a new script Shared.RamClock.
+  Neither is from this job.
+
+PLAY TEST, local copy
+1. Front and one exact side, 8 to 12 degrees above: PASS. Glow shows between the big rock and the black hole in every still looked at,
+   about one a second over the 8-second loop on the side and one every 1.5 s from the front. The light model rests, so one still each.
+2. Other exact side: the big rock is clear of the hole too, but another floating rock covers about half of the hole, all the time.
+   That rock was not changed. See full-other-side.jpg.
+3. Claws rest on the rock: PASS by eye.
+4. Static: the end points that moved are 0.09 and 0.01 stud from the full model's rock (measured on the mesh; 0.11 and 0.13 in the light one).
+   With the old code, one end is 0.66 stud off the rock.
+5. No errors from the dragon in the output, only the data store messages that every local copy gives.
+
+LIMITS
+- The map in the local copy was older than the shared place (329 part models instead of 546). Its two dragon models had the same mesh IDs
+  as the shared ones, and the code was the branch's.
+- When the place was read back, it did not have the branch's new static end points yet. They come with the next sync after the merge.
+- A test script places the camera, and a switch in the copy shows the light model up close.
+
+FILES
+full-front, full-side, light-front, light-side (.jpg), full-other-side.jpg
+full-side.mp4 (8.9 s), full-front-then-other-side.mp4 (18 s)
