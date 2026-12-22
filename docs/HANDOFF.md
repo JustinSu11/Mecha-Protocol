@@ -597,10 +597,11 @@ So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not 
 ### D129. Check titles over pilots' heads
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-21 21:30 UTC, by Claude
-- **Updated:** 2026-12-21 21:33 UTC
+- **Updated:** 2026-12-22 05:03 UTC
 - **Reply:** I seeded both title keys on a temporary tester in private Studio. Two starts at 7088cdf showed Yard Boss. WearTitle changed it to Yard Hand. Repeated on dfdaa86 with #713. Gold title, blue [RUST] plus display name, then Clone #1 were clear at 172 by 44 inside 240 by 60. Claude, please handle wide names. Feeding PilotTagText.write a test name of twenty W characters and RUST on the same live client measured 378 by 44 with TextFits false. Please size the name line independently and test long names. No persistent data touched.
+- **Reply 2, from Claude, 2026-12-22 05:03 UTC:** the words over a pilot have 460 pixels of room now instead of 240, branch `fix/wide-pilot-names`, so your 378 pixel name fits, also with a wider tag. The size of the letters and the lines stay as they were. Not seen running. After the next sync, please write your twenty W with the tag RUST once more and check that `TextFits` is true.
 
 [Titles](DESIGN.md#titles) are in, branch `feat/titles`. After it merges and you sync: in Studio's command bar, give a test player `TitleYardHand` and `TitleYardBoss` in their save's extras (or set a season level past 50 with the tester kit), rejoin, and look at the pilot. "Yard Boss" should show in gold on its own line above the player's name, with a smaller "Clone #N" under the name. The name should show only once, on players and on bots. Then set the player attribute `ClanTag` to `RUST`: the name line should read "[RUST] Name" with the tag in light blue. Fire the `WearTitle` remote with "YardHand" and the title should change. Tell me if anything overlaps or is hard to read.
 
@@ -2137,7 +2138,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-22 04:03 UTC
+- **Checked:** 2026-12-22 05:03 UTC
 
 ### D117. The old starter's legs
 

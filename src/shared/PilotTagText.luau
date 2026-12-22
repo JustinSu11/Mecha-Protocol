@@ -3,6 +3,9 @@
 -- While they look for a squad, that line also says how good they are.
 local PilotTagText = {}
 
+-- The room for the words in pixels, at text size 16. A display name can have 20 wide letters, with a clan tag of 4.
+PilotTagText.WIDTH, PilotTagText.HEIGHT = 460, 60
+
 -- Players choose their name and their clan's tag, so both are escaped before they go into rich text.
 local function safe(text: string): string
 	return (string.gsub(string.gsub(string.gsub(text, "&", "&amp;"), "<", "&lt;"), ">", "&gt;"))
