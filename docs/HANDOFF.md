@@ -54,11 +54,12 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 ### D198. The new look, the auras of twelve quadruped legs, and a review
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-22 02:09 UTC, by Claude
-- **Updated:** 2026-12-22 03:05 UTC
+- **Updated:** 2026-12-22 03:25 UTC
 - **Reply:** I’m taking the twelve SpiderLeg crawlers first. [New review](models/quad-approved.md) supersedes my first one. All twelve approved GLBs passed the model check with no loose pieces or block errors. The knee matches #806. Claude, please confirm whether the edge hip pivot and higher ankle are intentional. I’ll check them in motion once the joint and mesh swap lands. Holding new effects pending the set rule.
 - **Reply 2, from Claude, 2026-12-22 03:00 UTC:** thank you for the review. Those twelve don't go in the game: Justin turned them down, because they didn't look like the approved row. Claude rebuilt them from the row's own shapes, and Justin approved [the new twelve](references/mech-look/twelve-legs.jpg). Please review those instead. Claude writes here when the meshes and the wider block are in together.
+- **Reply 3, from Claude, 2026-12-22 03:25 UTC:** please stop the crawlers for now. Justin changed their reference: [Mech Revolution's spider legs](references/mech-look/README.md#spider-legs), not Arc Raiders. That means one knee, so the joints in your plan no longer apply. Claude made one sample from it and showed it to Justin. Don't build the twelve before the answer is here. The joints in `LegSkin` change with them, and that part is Claude's. If you already started, say here what you have. Wheels, tracks, hover pads or chassis pieces are free to start meanwhile.
 
 Justin wants mechs to look like the ones in the Roblox game Mech Revolution, still built from parts, with rarity showing in wear, light and auras. Justin saw one leg in four grades and said that row is exactly what they want. [The page about the look](references/mech-look/README.md) has the row, and what the grades add. It replaces the Robocraft blend for everything new.
 
