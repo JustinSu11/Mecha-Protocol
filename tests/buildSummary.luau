@@ -15,22 +15,22 @@ local function check(summary: BuildSummary.Summary, name: string): BuildSummary.
 	error(`No check named {name}`)
 end
 
--- The starter mech on the grid: the CPU with a frame on each side and one on top, a leg under each side frame, a
--- plate in front and behind, and the cannon beside the top frame. 9 parts, ready to fight.
+-- The starter mech on the grid: the CPU with a frame on every side but the bottom, a leg under each side
+-- frame, and the cannon beside the top frame. 9 parts, ready to fight.
 local starter = BuildSummary.of(StarterKit.build, StarterKit.owned)
 assert(starter.ready and #starter.problems == 0)
-assert(starter.power == 100 + 40 * 3 + 40 * 2 + 80 * 2 + 100 and starter.bracket == "Rookie" and starter.parts == 9)
-assert(starter.health == 300 + 250 * 3 + 400 * 2 + 350 * 2 + 200)
-assert(starter.weight == 20 + 15 * 3 + 20 * 2 + 25 * 2 + 25 and starter.carry == 240 and starter.speed == 60)
+assert(starter.power == 100 + 40 * 5 + 80 * 2 + 100 and starter.bracket == "Rookie" and starter.parts == 9)
+assert(starter.health == 300 + 250 * 5 + 350 * 2 + 200)
+assert(starter.weight == 20 + 15 * 5 + 25 * 2 + 25 and starter.carry == 240 and starter.speed == 60)
 assert(math.abs(starter.firepower - 120 / 2.5) < 1e-9 and starter.shield == 0)
 -- From the outer side of one leg to the other, from the leg tips 60 below the CPU's middle to the top of the cannon 31
--- above it, and from the front plate to the back of the cannon.
-assert(starter.size[1] == 62 and starter.size[2] == 91 and starter.size[3] == 42, table.concat(starter.size, " x "))
+-- above it, and from the front of the front frame to the back of the back one.
+assert(starter.size[1] == 62 and starter.size[2] == 91 and starter.size[3] == 60, table.concat(starter.size, " x "))
 for _, item in starter.checks do
 	assert(item.ok, `{item.name} should pass on the starter mech`)
 end
 assert(check(starter, "Movement").text == "Reaches the ground" and check(starter, "Weapon").text == "1 weapon")
-assert(check(starter, "Parts").text == "9 of 400" and check(starter, "Size").text == "62 x 91 x 42 studs")
+assert(check(starter, "Parts").text == "9 of 400" and check(starter, "Size").text == "62 x 91 x 60 studs")
 
 -- Without legs it can't leave the dock, and the check says what to add.
 local function without(id: string): BuildRules.Build
@@ -128,13 +128,15 @@ for _ = 1, 3000 do
 	else
 		build = BuildEdit.remove(build, math.random(#build))
 	end
-	local summary = BuildSummary.of(build, plenty)
+	-- The builder shows the numbers of what saving would keep.
+	local kept = BuildEdit.joined(build)
+	local summary = BuildSummary.of(kept, plenty)
 	local allOk = true
 	for _, item in summary.checks do
 		allOk = allOk and item.ok
 	end
-	local rules = BuildRules.problems(build, plenty)
-	local valid = #rules == 0 and #MechLayout.problems(build) == 0
+	local rules = BuildRules.problems(kept, plenty)
+	local valid = #rules == 0 and #MechLayout.problems(kept) == 0
 	assert(summary.ready == valid, "Ready has to mean what the server means")
 	assert(allOk == valid, `The checks disagree with the rules: {table.concat(summary.problems, "; ")}`)
 	readyOnes += if valid then 1 else 0

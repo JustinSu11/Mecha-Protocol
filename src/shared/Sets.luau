@@ -3,6 +3,7 @@
 -- effect and different sets have different ones, and picked named sets, several in each grade. Which part belongs where, the
 -- names, the colors and the movement are Claude's choices. docs/references/effects/sets.md shows them as a table.
 -- `Auras.luau` puts the effect on the parts.
+local Designs = require("./Designs")
 local Parts = require("./Parts")
 
 local Sets = {}
@@ -25,7 +26,7 @@ export type Move = {
 export type Set = {
 	name: string,
 	grade: number,
-	-- What kinds of parts it has, one of each.
+	-- What kinds of parts it has, one of each. Second and third designs name their set in `Designs.luau` instead.
 	kinds: { string },
 	color: { number },
 	spark: { number },
@@ -64,7 +65,7 @@ Sets.list = {
 		-- Torn ribbons of pink-red light in the wind.
 		name = "Red Banner",
 		grade = 7,
-		kinds = { "HoverPad", "SpiderLeg", "Launcher", "Scattergun", "Plate", "BallJoint", "Shield" },
+		kinds = { "HoverPad", "SpiderLeg", "Launcher", "Scattergun", "BallJoint", "Shield" },
 		color = { 255, 79, 160 },
 		spark = { 255, 208, 228 },
 		body = { puff = "Fire", rate = 9, lasts = 1.1, from = 3, to = 2.4, rise = 14, fall = 0, shine = 0.9, clear = 0.35, tall = 1.6, spin = 40 },
@@ -97,7 +98,7 @@ Sets.list = {
 		-- Teal crystal dust and slowly circling pebbles.
 		name = "Living Mountain",
 		grade = 8,
-		kinds = { "QuadLeg", "Railgun", "RepairBeam", "Shield", "Plate", "Blade", "ReverseLeg" },
+		kinds = { "QuadLeg", "Railgun", "RepairBeam", "Shield", "Blade", "ReverseLeg" },
 		color = { 60, 220, 190 },
 		spark = { 190, 255, 240 },
 		body = { puff = "Fire", rate = 11, lasts = 1.4, from = 5, to = 1.5, rise = 7, fall = 0, shine = 0.8, clear = 0.45 },
@@ -164,7 +165,7 @@ Sets.list = {
 		-- Ocher fire in bursts, with dust and stones jumping off the ground.
 		name = "Earthquake",
 		grade = 9,
-		kinds = { "Leg", "ReverseLeg", "Fist", "Tail", "RamPlate", "Track", "Plate" },
+		kinds = { "Leg", "ReverseLeg", "Fist", "Tail", "RamPlate", "Track" },
 		color = { 200, 150, 60 },
 		spark = { 240, 220, 170 },
 		body = { puff = "Fire", rate = 10, lasts = 0.8, from = 4.5, to = 1, rise = 12, fall = 0, shine = 0.5, clear = 0.35 },
@@ -253,7 +254,7 @@ Sets.list = {
 		-- Tall ghost-green flames with a dark trail.
 		name = "Reaper",
 		grade = 10,
-		kinds = { "Arm", "Blade", "Seeker", "SpiderLeg", "Missile", "Beam", "Plate" },
+		kinds = { "Arm", "Blade", "Seeker", "SpiderLeg", "Missile", "Beam" },
 		color = { 70, 230, 120 },
 		spark = { 210, 255, 215 },
 		body = { puff = "Fire", rate = 15, lasts = 1.5, from = 5.5, to = 1, rise = 13, fall = 0, shine = 0.6, clear = 0.4, tall = 1 },
@@ -286,7 +287,7 @@ Sets.list = {
 		-- Golden rays that swell and shrink.
 		name = "Sunrise",
 		grade = 11,
-		kinds = { "Launcher", "Wheel", "BallJoint", "Blink", "Flak", "Cpu", "Plate" },
+		kinds = { "Launcher", "Wheel", "BallJoint", "Blink", "Flak", "Cpu" },
 		color = { 255, 200, 0 },
 		spark = { 255, 245, 180 },
 		body = { puff = "Fire", rate = 18, lasts = 1.4, from = 8, to = 5, rise = 5, fall = 0, shine = 1, clear = 0.5 },
@@ -321,7 +322,7 @@ Sets.list = {
 		-- Violet light pulled inward around pure black.
 		name = "Event Horizon",
 		grade = 12,
-		kinds = { "Railgun", "Frame", "HoverPad", "Plate", "Launcher", "ReverseLeg", "BallJoint" },
+		kinds = { "Railgun", "Frame", "HoverPad", "Launcher", "ReverseLeg", "BallJoint" },
 		color = { 175, 120, 255 },
 		spark = { 230, 210, 255 },
 		body = { puff = "Fire", rate = 20, lasts = 1, from = 7, to = 0.3, rise = 8, fall = 14, shine = 0.8, clear = 0.35, spin = 200 },
@@ -381,8 +382,18 @@ Sets.list = {
 Sets.of = {} :: { [string]: Set }
 for _, set in Sets.list do
 	for id, part in Parts.list do
-		if part.grade == set.grade and table.find(set.kinds, Parts.jobs[id]) then
+		local isFirst = Parts.first[id] == id
+		if isFirst and part.grade == set.grade and table.find(set.kinds, Parts.jobs[id]) then
 			Sets.of[id] = set
+		end
+	end
+end
+for first, more in Designs.list do
+	for index, design in more do
+		for _, set in Sets.list do
+			if set.name == design.set then
+				Sets.of[Parts.designs[first][index + 1]] = set
+			end
 		end
 	end
 end

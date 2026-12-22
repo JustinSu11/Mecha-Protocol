@@ -17,7 +17,8 @@ Purchases.SCRAP_FOR_DOUBLE = 1600
 -- Who can't have paid random items gets one fixed part for each crate instead: this grade, and the types in this order.
 local SWAP_GRADES: { [string]: number } =
 	{ Rustbox = 3, Lockbox = 4, Warden = 5, Doomsday = 6, Contraband = 8, Kingpin = 9 }
-local SWAP_JOBS = { "Cannon", "Leg", "Plate", "MachineGun", "Leg", "Frame", "Blade", "Thruster", "Railgun", "Shield" }
+local SWAP_JOBS =
+	{ "Cannon", "Leg", "RamPlate", "MachineGun", "Leg", "Frame", "Blade", "Thruster", "Railgun", "Shield" }
 
 local function giveCrates(save: SaveRecord.Save, id: string, count: number, isRestricted: boolean)
 	if not isRestricted then

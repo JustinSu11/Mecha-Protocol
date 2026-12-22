@@ -19,6 +19,8 @@ local ORIGIN = Vector3.new(0, 4000, 0)
 -- much smaller and the camera that much closer, which looks the same. Only the stage knows: it gets and gives full studs.
 local SCALE = if UserInputService.TouchEnabled then 1 / 8 else 1
 local BORROWED = Color3.fromRGB(150, 150, 155)
+-- Parts that nothing joins to the CPU.
+local LOOSE = Color3.fromRGB(230, 60, 45)
 local SNAP = Color3.fromRGB(90, 230, 255)
 local FLOOR = 480
 -- A plain bay around the stage hides the sky, so a mech stands out against the same gray whatever the weather is. The
@@ -40,7 +42,12 @@ export type Hit = { index: number?, parent: number?, snap: number?, point: MechL
 export type Ghost = { spot: MechLayout.Spot, ok: boolean }
 export type Mark = { parent: number, snap: number, point: MechLayout.Vec }
 export type Stage = {
-	show: (build: BuildRules.Build, spots: { MechLayout.Spot }, borrowed: { [number]: boolean }) -> (),
+	show: (
+		build: BuildRules.Build,
+		spots: { MechLayout.Spot },
+		borrowed: { [number]: boolean },
+		loose: { [number]: boolean }
+	) -> (),
 	mark: (marks: { Mark }) -> (),
 	ghosts: (id: string?, ghosts: { Ghost }) -> (),
 	glow: (indices: { number }, color: Color3) -> (),
@@ -254,8 +261,13 @@ function BuilderStage.new(camera: Camera): Stage
 
 	local stage = {} :: Stage
 
-	-- Draws the mech. Parts the player doesn't own, from a copied build, are gray and see-through.
-	function stage.show(build: BuildRules.Build, spots: { MechLayout.Spot }, borrowed: { [number]: boolean })
+	-- Draws the mech. Parts the player doesn't own, from a copied build, are gray and see-through. Loose ones are red.
+	function stage.show(
+		build: BuildRules.Build,
+		spots: { MechLayout.Spot },
+		borrowed: { [number]: boolean },
+		loose: { [number]: boolean }
+	)
 		if build == shownBuild then
 			return
 		end
@@ -267,10 +279,11 @@ function BuilderStage.new(camera: Camera): Stage
 			local block = makeBlock(part.id, index, frameOf(spot), part.paint, part.finish)
 			block.Anchored = true
 			block.CanCollide = false
-			if borrowed[index] then
+			if borrowed[index] or loose[index] then
+				local color = if loose[index] then LOOSE else BORROWED
 				for _, piece in piecesOf(block) do
 					if piece.Transparency < 1 then
-						piece.Color, piece.Material, piece.Transparency = BORROWED, Enum.Material.SmoothPlastic, 0.6
+						piece.Color, piece.Material, piece.Transparency = color, Enum.Material.SmoothPlastic, 0.6
 					end
 				end
 			end

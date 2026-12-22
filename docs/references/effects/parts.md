@@ -4,7 +4,7 @@
 
 Justin's words, 2026-12-19: "no pieces share the same effects otherwise it just looks cheap and like we didn't put thought into it".
 
-So each of the 210 parts of grades 7 to 12 has its own effect here, built from what the part is and what its name says. These are Claude's designs, to change when a better idea comes up while making the part. `tests/effects.luau` fails if a part is missing here or two parts have the same or nearly the same effect.
+So each of the 204 parts of grades 7 to 12 has its own effect here, built from what the part is and what its name says. These are Claude's designs, to change when a better idea comes up while making the part. `tests/effects.luau` fails if a part is missing here or two parts have the same or nearly the same effect.
 
 - **The glow** is part of the model: a mesh of its own, which no other part uses. It always shows, on every copy, also on phones.
 - **The movement** is the part's own `Wake` in `GradeEffects`. Only the best part of each mech shows it.
@@ -263,17 +263,6 @@ So each of the 210 parts of grades 7 to 12 has its own effect here, built from w
 | Fossil Frame | An ammonite spiral set in stone, glowing mint green | Light runs inward along the spiral |
 | Halo Frame | A thin white-gold hoop floating around the truss | The hoop tilts slowly like a spinning coin |
 | Null Frame | Corners that are missing, with only dotted white lines where they should be | The dots blink off and on, like a broken drawing |
-
-## Plates
-
-| Part | The glow | The movement |
-| --- | --- | --- |
-| Warpaint | Three-finger stripes of red paint that light up at their wet edges | The stripes run a little, like fresh paint |
-| Mountain Plate | A ridge line with a cold sunrise glow behind the peaks | Thin clouds slide past the peaks |
-| Shatterplate | Broken glass pieces held apart, each with an orange rim | The seams between the pieces shiver with light |
-| Extinct Shell | Growth rings on a turtle-like shell, olive light in the grooves | A slow ripple goes from the center scale to the border |
-| Aegis | The golden rim surrounds two glowing eyes between the snakes | Both eyes flash together and leave a white streak toward each temple |
-| Event Horizon | An eclipse ring breaks into a bright bead above the black disc | An orange crest chases the bead around the edge of the eclipse |
 
 ## Ram plates
 

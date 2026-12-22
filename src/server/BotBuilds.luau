@@ -25,8 +25,8 @@ BotBuilds.list = {
 		{ id = "JunkFrame", parent = 1, cell = { x = 1, y = 0, z = 0 }, face = 4 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -2, y = -1, z = 0 }, face = 3 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 1, z = 0 }, face = 1 },
-		{ id = "JunkPlate", parent = 1, cell = { x = -1, y = -1, z = -2 }, face = 5 },
-		{ id = "JunkPlate", parent = 1, cell = { x = 0, y = -1, z = 1 }, face = 6 },
+		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 0, z = -2 }, face = 5 },
+		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = -1, z = 1 }, face = 6 },
 		{ id = "JunkLeg", parent = 2, cell = { x = 2, y = -2, z = 0 }, face = 2 },
 		{ id = "JunkMachineGun", parent = 2, cell = { x = 3, y = -1, z = 0 }, face = 4 },
 		{ id = "JunkLeg", parent = 3, cell = { x = -3, y = -2, z = 0 }, face = 2 },
@@ -39,7 +39,7 @@ BotBuilds.list = {
 		{ id = "JunkFrame", parent = 1, cell = { x = -2, y = -1, z = 0 }, face = 3 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 1, z = 0 }, face = 1 },
 		{ id = "JunkFist", parent = 1, cell = { x = -1, y = -1, z = -2 }, face = 5 },
-		{ id = "JunkPlate", parent = 1, cell = { x = 0, y = -1, z = 1 }, face = 6 },
+		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = -1, z = 1 }, face = 6 },
 		{ id = "JunkLeg", parent = 2, cell = { x = 2, y = -2, z = 0 }, face = 2 },
 		{ id = "JunkLeg", parent = 3, cell = { x = -3, y = -2, z = 0 }, face = 2 },
 		{ id = "JunkCannon", parent = 4, cell = { x = 1, y = 2, z = 0 }, face = 4 },
@@ -67,8 +67,8 @@ BotBuilds.list = {
 		{ id = "JunkFrame", parent = 1, cell = { x = 1, y = 0, z = 0 }, face = 4 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -2, y = -1, z = 0 }, face = 3 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 1, z = 0 }, face = 1 },
-		{ id = "JunkPlate", parent = 1, cell = { x = -1, y = -1, z = -2 }, face = 5 },
-		{ id = "JunkPlate", parent = 1, cell = { x = 0, y = -1, z = 1 }, face = 6 },
+		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 0, z = -2 }, face = 5 },
+		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = -1, z = 1 }, face = 6 },
 		{ id = "JunkTrack", parent = 2, cell = { x = 2, y = -2, z = 0 }, face = 2 },
 		{ id = "JunkTrack", parent = 3, cell = { x = -3, y = -2, z = 0 }, face = 2 },
 		{ id = "JunkCannon", parent = 4, cell = { x = 1, y = 2, z = 0 }, face = 4 },
@@ -127,7 +127,7 @@ BotBuilds.list = {
 		{ id = "JunkFrame", parent = 1, cell = { x = 1, y = 0, z = 0 }, face = 4 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -2, y = -1, z = 0 }, face = 3 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 1, z = 0 }, face = 1 },
-		{ id = "JunkPlate", parent = 1, cell = { x = -1, y = -1, z = -2 }, face = 5 },
+		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 0, z = -2 }, face = 5 },
 		{ id = "JunkReverseLeg", parent = 2, cell = { x = 2, y = -2, z = 0 }, face = 2 },
 		{ id = "JunkReverseLeg", parent = 3, cell = { x = -3, y = -2, z = 0 }, face = 2 },
 		{ id = "JunkRailgun", parent = 4, cell = { x = 1, y = 2, z = 0 }, face = 4 },
@@ -140,8 +140,8 @@ BotBuilds.list = {
 		{ id = "JunkQuadLeg", parent = 1, cell = { x = 1, y = -1, z = 0 }, face = 4 },
 		{ id = "JunkQuadLeg", parent = 1, cell = { x = -2, y = -1, z = -1 }, face = 3 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 1, z = 0 }, face = 1 },
-		{ id = "JunkPlate", parent = 1, cell = { x = -1, y = -1, z = -2 }, face = 5 },
-		{ id = "JunkPlate", parent = 1, cell = { x = 0, y = -1, z = 1 }, face = 6 },
+		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 0, z = -2 }, face = 5 },
+		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = -1, z = 1 }, face = 6 },
 		{ id = "JunkMortar", parent = 4, cell = { x = -1, y = 3, z = 0 }, face = 1 },
 		{ id = "JunkFrame", parent = 4, cell = { x = -1, y = 1, z = 1 }, face = 6 },
 		{ id = "JunkCube", parent = 8, cell = { x = 1, y = 1, z = 1 }, face = 4 },
@@ -159,7 +159,7 @@ BotBuilds.list = {
 		{ id = "JunkFrame", parent = 1, cell = { x = 1, y = 0, z = 0 }, face = 4 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -2, y = -1, z = 0 }, face = 3 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 1, z = 0 }, face = 1 },
-		{ id = "JunkPlate", parent = 1, cell = { x = -1, y = -1, z = -2 }, face = 5 },
+		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 0, z = -2 }, face = 5 },
 		{ id = "JunkLeg", parent = 2, cell = { x = 2, y = -2, z = 0 }, face = 2 },
 		{ id = "JunkLeg", parent = 3, cell = { x = -3, y = -2, z = 0 }, face = 2 },
 		{ id = "JunkFlak", parent = 4, cell = { x = 1, y = 2, z = -1 }, face = 4 },
@@ -178,6 +178,22 @@ BotBuilds.COATS = {
 	{ 11, 4, 1 },
 	{ 15, 3, 10 },
 }
+
+-- A copy of a build with a random design for each part it has. Copies of one part on a mech keep the same design, so its
+-- two legs match. `designs` is `Parts.designs`, and `random` gives numbers from 0 up to but not including 1.
+function BotBuilds.varied(build: Build, designs: { [string]: { string } }, random: () -> number): Build
+	local picked: { [string]: string } = {}
+	local copy: Build = {}
+	for index, placed in build do
+		local all = designs[placed.id]
+		local id = picked[placed.id] or all[math.floor(random() * #all) + 1]
+		picked[placed.id] = id
+		local part = table.clone(placed)
+		part.id = id
+		copy[index] = part
+	end
+	return copy
+end
 
 -- A copy of a build in these colors.
 function BotBuilds.painted(build: Build, coat: { number }): Build

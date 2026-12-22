@@ -5,6 +5,7 @@ local Grades = require("./Grades")
 local Flak = require("./Flak")
 local Parts = require("./Parts")
 local Passives = require("./Passives")
+local Sets = require("./Sets")
 local Styles = require("./Styles")
 
 local PartInfo = {}
@@ -39,6 +40,19 @@ function PartInfo.lines(id: string): { string }
 	local title = `{Grades.names[part.grade]}-Grade {KINDS[part.kind]}`
 	-- The plain style needs no words.
 	local lines = { if style.pays then `{title}, {style.name} style` else title }
+	local set = Sets.of[id]
+	if set then
+		table.insert(lines, `Part of the {set.name} set`)
+	end
+	local others: { string } = {}
+	for _, design in Parts.designs[Parts.first[id]] do
+		if design ~= id then
+			table.insert(others, Parts.list[design].name)
+		end
+	end
+	if #others > 0 then
+		table.insert(lines, `Same stats as {table.concat(others, " and ")}, only the look differs`)
+	end
 	if style.gains then
 		table.insert(lines, `+ {style.gains}`)
 	end

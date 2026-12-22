@@ -9,7 +9,7 @@ local kinds: { [string]: number } = {}
 local names: { [string]: boolean } = {}
 for id, part in Parts.list do
 	plenty[id] = 100
-	if part.grade == 1 then
+	if part.grade == 1 and Parts.first[id] == id then
 		kinds[part.kind] = (kinds[part.kind] or 0) + 1
 	end
 	assert(not names[part.name], `Two parts are called {part.name}`)
@@ -26,10 +26,11 @@ for id, part in Parts.list do
 		assert(snap.face ~= part.mount, `{id} has a snap where it joins its parent`)
 	end
 end
--- The Junk-Grade parts: the 20 MVP ones in the design doc, the shield, the three newer kinds of legs, and the
+-- The Junk-Grade parts: the 20 MVP ones in the design doc without the plate, the shield, the three newer kinds of legs, and the
 -- railgun, scattergun, splash launcher, mortar, flak, missile and seeker, the repair beam, the two ability
--- parts, the drone, and the free Scrap Cube with its four shapes.
-for kind, count in { Cpu = 1, Structure = 9, Movement = 8, Joint = 2, Arm = 2, Weapon = 12, Utility = 6 } do
+-- parts, the drone, and the free Scrap Cube with its four shapes and
+-- five kinds of rod.
+for kind, count in { Cpu = 1, Structure = 13, Movement = 8, Joint = 2, Arm = 2, Weapon = 12, Utility = 6 } do
 	assert(kinds[kind] == count, `Expected {count} {kind} parts, got {kinds[kind]}`)
 end
 
@@ -89,7 +90,7 @@ rejects("doesn't exist", function(build)
 end)
 rejects("Too many parts", function(build)
 	for _ = 1, BuildRules.MAX_PARTS do
-		table.insert(build, { id = "JunkPlate", cell = { x = 0, y = 2, z = 0 }, face = 1 })
+		table.insert(build, { id = "JunkRamPlate", cell = { x = 0, y = 2, z = 0 }, face = 1 })
 	end
 end)
 -- On the grid every part needs its own cells and something to hold it, like Robocraft's cubes.
@@ -97,7 +98,7 @@ rejects("isn't held by anything", function(build)
 	-- Two parts in one cell, on top of the frame on the CPU.
 	build[find("JunkCannon")].cell = { x = 0, y = 3, z = 0 }
 	build[find("JunkCannon")].face = 1
-	table.insert(build, { id = "JunkPlate", cell = { x = 0, y = 3, z = 0 }, face = 1 })
+	table.insert(build, { id = "JunkRamPlate", cell = { x = 0, y = 3, z = 0 }, face = 1 })
 end)
 rejects("isn't held by anything", function(build)
 	-- Floating away from the mech.
@@ -129,8 +130,8 @@ do
 	assert(BuildRules.read(raw) == nil, "A bad cell or side was read as a build")
 end
 -- Players own every copy they use, except the free Scrap Cube and Scrap Frame.
-rejects("uses 2, you own 1", function(_) end, { JunkCpu = 1, JunkLeg = 1, JunkPlate = 2, JunkCannon = 1 })
-assert(problems(StarterKit.build, { JunkCpu = 1, JunkLeg = 2, JunkPlate = 2, JunkCannon = 1 }) == "")
+rejects("uses 2, you own 1", function(_) end, { JunkCpu = 1, JunkLeg = 1, JunkCannon = 1 })
+assert(problems(StarterKit.build, { JunkCpu = 1, JunkLeg = 2, JunkCannon = 1 }) == "")
 
 -- Older builds hang from snaps. They still read, and move onto the grid when they load.
 local older: BuildRules.Build = {
@@ -138,7 +139,7 @@ local older: BuildRules.Build = {
 	{ id = "JunkFrame", parent = 1, snap = 1 },
 	{ id = "JunkLeg", parent = 1, snap = 2 },
 	{ id = "JunkCannon", parent = 1, snap = 4 },
-	{ id = "JunkPlate", parent = 2, snap = 5 },
+	{ id = "JunkRamPlate", parent = 2, snap = 5 },
 }
 assert(problems(older) == "", "An older build still follows the rules")
 local moved = assert(MechLayout.read(older))

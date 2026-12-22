@@ -101,7 +101,7 @@ for id, job in Parts.jobs do
 	if job ~= "Mortar" then
 		continue
 	end
-	mortars += 1
+	mortars += if Parts.first[id] == id then 1 else 0
 	local block, size = gun(id, true), Parts.list[id].size
 	for _, away in { Vector3.new(0, 0, -900), Vector3.new(200, 300, -400), Vector3.new(-150, -70, -200) } do
 		local target = stands * away

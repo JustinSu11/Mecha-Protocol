@@ -30,7 +30,7 @@ FRONT, BACK = -82, 82  # where the upper walkway ends in front and behind
 LOW_FRONT = -44  # the lower one stops earlier, so the pilot on the floor sees the whole mech
 COLUMN = 92
 TOP = 150
-BRIDGE = 62  # length of one half
+BRIDGE = 62  # length of one half. dock.luau stretches it to 64, so the halves meet: change both together
 LIFT = (114, 34)
 
 SOOT, EDGE, OCHRE, RED = "#3a3c3e", "#6a6865", "#b77b30", "#8c3a22"
