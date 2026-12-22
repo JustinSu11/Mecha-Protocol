@@ -14,7 +14,7 @@ def build():
     wide = 6.6
     for row in range(-2, 3):
         for column in range(-2, 3):
-            x, y = wide * (column + row % 2 / 2) + 0.9, wide * 0.866 * row
+            x, y = wide * (column + row % 2 / 2), wide * 0.866 * row
             # Every column ends at its own height, but never outside of the block.
             low = 0.9 * ((column * 2 + row * 3) % 3) / 2
             planes = [((math.cos(math.radians(60 * i)), math.sin(math.radians(60 * i)), 0), wide / 2 - 0.36 + x * math.cos(math.radians(60 * i)) + y * math.sin(math.radians(60 * i))) for i in range(6)]

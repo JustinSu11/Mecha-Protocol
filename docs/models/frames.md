@@ -28,3 +28,28 @@ Justin decided on 2026-12-22 that cubes and frames are the armor, as in Robocraf
 | Null Frame, `ForbiddenFrame` | An opening on each side, with only light inside | The whole core |
 
 `lune run models`: all twelve pass, with 1,543 to 4,876 triangles and 2 to 5 meshes each.
+
+## The second and third designs
+
+Justin asked on 2026-12-22 for several designs in every rarity. So there are 24 more blocks, two in each grade, with the same stats as the first. **Justin has not judged these yet.**
+
+![Three designs in every grade, and the new ones stacked into a body](frames-36.jpg)
+
+`panel` in `models/kit/hull.py` cuts a plate with any outline into one side of the block. All plates are cut into the cube, and none is bolted on. From Warlord up, each block belongs to a set of its grade that had no frame, and glows in that set's color. The names, themes and sets are Claude's choice.
+
+| Grade | Second design | Third design |
+| --- | --- | --- |
+| Junk | Crusher Bale: three crooked slabs pressed together | Broken Crate: two panels missing, with the strut inside |
+| Salvage | Freight Block: a container with ribbed walls and steel corners | Strongbox Block: a steel strap and a lock on each side |
+| Street | Muscle Block: two racing stripes from front to back | Arrow Block: broad arrows around the block |
+| Riot | Shield Block: a riot shield with a lit slit | Zipper Block: two halves that grip with teeth |
+| Military | Reactive Block: rows of bricks, like a tank's reactive armor | Glacis Block: a flat pyramid on each side |
+| Siege | Castle Gate: oak beams under crossed iron straps | Lockstone: four stones locked around a lamp |
+| Warlord | Ivory Guard (Elephant Guard) | Claw Mark Block (Beastmaster) |
+| Colossus | Basalt Block (Living Mountain): six-sided columns, as [basalt cracks when it cools](https://www.aps.org/apsnews/2007/05/columnar-jointing-gives-rise-to-natural-wonders) | Split Sky (Thunderhead) |
+| Cataclysm | Storm Eye Block (Hurricane) | Warning Block (Doomsday) |
+| Extinction | Drift Ice Block (Ice Age) | Scythe Block (Reaper) |
+| God | Golden Doors (Heaven's Gate) | First Light Block (Sunrise) |
+| Forbidden | Night Jaws (Nightmare) | Last Minute (Zero Hour) |
+
+`lune run models`: all 24 pass, with 2,528 to 8,916 triangles and 3 to 5 meshes each.

@@ -14,6 +14,22 @@ local Designs = {}
 export type Design = { name: string, set: string? }
 
 -- For example: ColossusCannon = { { name = "Second Cannon", set = "Titan" }, { name = "Third Cannon", set = "Glacier" } },
-Designs.list = {} :: { [string]: { Design } }
+Designs.list = {
+	JunkFrame = { { name = "Crusher Bale" }, { name = "Broken Crate" } },
+	SalvageFrame = { { name = "Freight Block" }, { name = "Strongbox Block" } },
+	StreetFrame = { { name = "Muscle Block" }, { name = "Arrow Block" } },
+	RiotFrame = { { name = "Shield Block" }, { name = "Zipper Block" } },
+	MilitaryFrame = { { name = "Reactive Block" }, { name = "Glacis Block" } },
+	SiegeFrame = { { name = "Castle Gate" }, { name = "Lockstone" } },
+	WarlordFrame = {
+		{ name = "Ivory Guard", set = "Elephant Guard" },
+		{ name = "Claw Mark Block", set = "Beastmaster" },
+	},
+	ColossusFrame = { { name = "Basalt Block", set = "Living Mountain" }, { name = "Split Sky", set = "Thunderhead" } },
+	CataclysmFrame = { { name = "Storm Eye Block", set = "Hurricane" }, { name = "Warning Block", set = "Doomsday" } },
+	ExtinctionFrame = { { name = "Drift Ice Block", set = "Ice Age" }, { name = "Scythe Block", set = "Reaper" } },
+	GodFrame = { { name = "Golden Doors", set = "Heaven's Gate" }, { name = "First Light Block", set = "Sunrise" } },
+	ForbiddenFrame = { { name = "Night Jaws", set = "Nightmare" }, { name = "Last Minute", set = "Zero Hour" } },
+} :: { [string]: { Design } }
 
 return Designs
