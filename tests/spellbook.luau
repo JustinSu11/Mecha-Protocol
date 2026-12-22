@@ -37,6 +37,8 @@ for name in Motion.bones do
 	)
 end
 
+local Vector3 = require("@lune/roblox").Vector3
+
 local function turn(name: string, now: number): number
 	return select(4, Motion.move(name, now))
 end
@@ -75,6 +77,10 @@ for _, folder in { glow, detail } do
 	mesh.Parent, folder.Parent = folder, circle
 end
 circle.Parent = stage.models
+-- The runes that hang under a pad are 7 studs high.
+local fall, runes, hanging = stage.new("Model"), stage.new("Folder"), stage.new("MeshPart")
+fall.Name, runes.Name, hanging.Size = "RuneFall", "Detail", Vector3.new(16, 7, 16)
+hanging.Parent, runes.Parent, fall.Parent = runes, fall, stage.models
 stage.load("ShowpiecePlayer").start()
 stage.load("GroundCircles").start()
 local pads = {}
@@ -83,7 +89,6 @@ for i = 1, 4 do
 end
 stage.run(0.5)
 
-local Vector3 = require("@lune/roblox").Vector3
 local function circles(): { any }
 	local found = {}
 	for _, folder in stage.world:GetChildren() do
@@ -108,6 +113,30 @@ for _, pad in pads do
 	end
 	assert(isUnder, "A pad has no circle on the ground under it")
 end
+-- The runes hang right under a pad, but not when they would reach into the ground.
+local function hangs(ground: number): boolean
+	stage.ground = ground
+	stage.run(0.5)
+	local count, isSeen = 0, true
+	for _, folder in stage.world:GetChildren() do
+		for _, piece in if folder.Name == "GroundCircles" then folder:GetChildren() else {} do
+			if piece.Name == "Detail" and piece.Size and piece.Size.Y == 7 then
+				count += 1
+				isSeen = isSeen and piece.Transparency == 0
+				assert(
+					math.abs(piece.CFrame.Position.Y + 4 + 3.5) < 0.01,
+					"The runes don't hang from the pad's underside"
+				)
+			end
+		end
+	end
+	assert(count == 4, `{count} of 4 pads have falling runes`)
+	return isSeen
+end
+local usual = stage.ground
+assert(hangs(usual), "The runes under a pad are gone")
+assert(not hangs(9), "The runes stick in the ground")
+assert(hangs(usual), "The runes don't come back")
 -- They follow a pad between two looks at the ground.
 pads[1].block.Position = Vector3.new(63, 0, 5)
 stage.run(1 / 60)

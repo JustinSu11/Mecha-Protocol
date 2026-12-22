@@ -86,8 +86,8 @@ for i = 1, 4 do
 end
 Spellbook.air = air
 Spellbook.lamps = {
-	{ at = { 0, -6, 0 }, color = "core", reach = 28, bright = 2, beats = true },
+	{ at = { 0, -10, 0 }, color = "core", reach = 28, bright = 2, beats = true },
 } :: { ShowpieceKit.Lamp }
-Spellbook.ground = { model = "RuneCircle", reach = 45, spin = -0.05 } :: ShowpieceKit.Ground
+Spellbook.ground = { model = "RuneCircle", reach = 45, spin = -0.05, falls = "RuneFall" } :: ShowpieceKit.Ground
 
 return Spellbook
