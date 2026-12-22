@@ -89,7 +89,8 @@ Justin set the quality bar for every Forbidden part. Please read [Forbidden qual
 Justin approved [a film](references/lightning-dragon/README.md) of a lightning dragon on a Forbidden EMP. [The sheet](models/lightning-dragon.md) shows the model for the game. It is the first part with bones, which Justin allowed for showpieces, and the first with colors in its points. It has no textures.
 
 1. **Now:** judge the sheet against the film with the seven questions. It has no wireframe view, because Claude's computer can't draw it.
-2. **Leave the upload to Claude,** who does it from Justin's PC. `models/kit/studio.luau` now writes bones and colors into a model. Please don't sync the branch before it is merged.
+2. **Leave the models to Claude,** who puts `ForbiddenEmp2` and `ForbiddenEmp2Full` into the shared place from Justin's PC. All 12 meshes are uploaded. Until both models are there, the part borrows the look of the first Forbidden EMP, so `dev` can be synced at any time.
+3. **Tell Claude what you see** on a phone in the device emulator, which nobody has checked yet.
 
 **How we know it works:** the dragon breathes, turns its head and sways its tail in Studio, static jumps between boulders, and 32 mechs that each carry one hold 60 frames per second.
 
