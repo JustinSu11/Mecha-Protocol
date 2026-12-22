@@ -12,13 +12,11 @@ local Passives = require(ReplicatedStorage.Shared.Passives)
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
 local Recoil = require(ReplicatedStorage.Shared.Recoil)
 local Repair = require(ReplicatedStorage.Shared.Repair)
+local Shove = require(ReplicatedStorage.Shared.Shove)
 local Fights = require(script.Parent.Fights)
 local MechAssembly = require(script.Parent.MechAssembly)
 
 local MechHealth = {}
-
--- How hard a hit shoves the mech, in damage. `light` is for fast guns, which rock a mech but can't knock it over.
-export type Shove = { force: number, light: boolean }
 
 type Entry = {
 	state: Damage.State,
@@ -51,10 +49,10 @@ local tips = Instance.new("RemoteEvent")
 tips.Name = "Tips"
 tips.Parent = ReplicatedStorage
 
--- Pushes the mech away from whoever hit it, as hard as the shove is next to its whole health.
-local function push(mech: Model, target: BasePart, attacker: Model, shove: Shove, whole: number, owner: Player?)
+-- Pushes the mech away from whoever hit it. `share` is how strong the hit is next to its whole health.
+local function push(mech: Model, target: BasePart, attacker: Model, share: number, light: boolean, owner: Player?)
 	local from = attacker.PrimaryPart
-	if not from or whole <= 0 or shove.force <= 0 then
+	if not from or share <= 0 then
 		return
 	end
 	local way = (target.Position - from.Position) * Vector3.new(1, 0, 1)
@@ -62,9 +60,9 @@ local function push(mech: Model, target: BasePart, attacker: Model, shove: Shove
 		return
 	end
 	if owner then
-		tips:FireClient(owner, way.Unit, shove.force / whole, shove.light)
+		tips:FireClient(owner, way.Unit, share, light)
 	else
-		MechDrive.tip(mech, way.Unit, shove.force / whole, shove.light)
+		MechDrive.tip(mech, way.Unit, share, light)
 	end
 end
 
@@ -336,7 +334,7 @@ function MechHealth.hit(
 	amount: number,
 	attacker: Model,
 	means: Achievements.Means,
-	shove: Shove?
+	shove: Shove.Shove?
 ): (number, number)
 	local mech = target.Parent
 	local entry = if mech and mech:IsA("Model") then entries[mech] else nil
@@ -351,7 +349,7 @@ function MechHealth.hit(
 end
 
 -- Damages one part, and counts it for the attacker. Anything that isn't a part of a living mech is ignored.
--- `shove` is how hard it pushes the mech, or as hard as what it dealt.
+-- `shove` is how hard it pushes the mech. Without one, as in a ram, it pushes as hard as what it dealt.
 -- Returns what it dealt, and how much of that the shield took.
 function MechHealth.hitPart(
 	mech: Model,
@@ -359,7 +357,7 @@ function MechHealth.hitPart(
 	amount: number,
 	attacker: Model,
 	means: Achievements.Means,
-	shove: Shove?
+	shove: Shove.Shove?
 ): (number, number)
 	-- A stray shot from the arena can't hurt a mech in the hangar.
 	if mech:GetAttribute("Armed") ~= true then
@@ -402,7 +400,8 @@ function MechHealth.hitPart(
 		local hits = mech:GetAttribute("Hits")
 		mech:SetAttribute("Hits", (if typeof(hits) == "number" then hits else 0) + 1)
 		if not result.exploded then
-			push(mech, target, attacker, shove or { force = result.dealt, light = false }, entry.wholeHealth, owner)
+			local share = if shove then Shove.share(shove, entry.wholeHealth) else result.dealt / entry.wholeHealth
+			push(mech, target, attacker, share, shove ~= nil and shove.light, owner)
 		end
 	end
 	showShield(mech, state)

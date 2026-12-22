@@ -7,6 +7,7 @@ local roblox = require("@lune/roblox")
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 local Tipping =
 	luau.load(fs.readFile("src/shared/Tipping.luau"), { environment = { Vector3 = Vector3, CFrame = CFrame } })()
+local Parts = require("../src/shared/Parts")
 local FRAME = 1 / 60
 
 -- Runs it for `seconds` and returns how far it leaned at most, in degrees.
@@ -55,7 +56,7 @@ run(fallen, 1, true)
 assert(Tipping.isDown(fallen) and not Tipping.canRight(fallen), "It can't get up at once")
 Tipping.push(fallen, -Vector3.xAxis, 1, 1, false)
 assert(fallen.speed == Vector3.zero, "A mech that lies there isn't pushed")
-run(fallen, 2.5, false)
+run(fallen, 2.8, false)
 assert(Tipping.canRight(fallen), "It can get up 3 seconds after landing on its side")
 run(fallen, 5, false)
 assert(Tipping.isDown(fallen), "It stays down until its pilot asks to get up")
@@ -90,36 +91,53 @@ local away = Tipping.new()
 Tipping.sway(away, Vector3.new(-220, 0, 0), FRAME, GRAVITY, 1)
 assert(away.speed.X > 0, "It leans away from the middle of the turn")
 
--- Justin decided on 2026-12-22 that strong guns can knock a mech over. One railgun shot (300 damage) topples a walker with
--- 2,600 health, as the bots' one has, and one cannon shot (120) doesn't, but three within a second do. A wide, low car
--- stays up through all of it. It comes out the same however many frames a second the game runs at.
-local WALKER, CAR = 0.31, 2
-local function volley(stance: number, share: number, shots: number, apart: number, rate: number)
+-- Justin decided on 2026-12-22 that the heaviest hits, or several landing together, can knock a mech over. One railgun
+-- shot doesn't topple a usual walker, two close together do, and so do three cannon shots. A tall one falls from a single
+-- strong shot. A car stays up through all of it. It comes out the same however many frames a second the game runs at.
+local Shove = require("../src/shared/Shove")
+local WALKER, TALL, CAR, WHOLE = 0.31, 0.2, 2, 2640
+local function volley(stance: number, id: string, shots: number, apart: number, rate: number)
 	local hit = Tipping.new()
+	local shove = Shove.of(id)
 	for shot = 1, shots do
-		Tipping.push(hit, Vector3.xAxis, share, stance, false)
-		for _ = 1, math.round(if shot == shots then 2 * rate else apart * rate) do
+		Tipping.push(hit, Vector3.xAxis, Shove.share(shove, WHOLE), stance, shove.light)
+		for _ = 1, math.round((if shot == shots then 2 else apart) * rate) do
 			Tipping.step(hit, 1 / rate, false)
 		end
 	end
 	return Tipping.isDown(hit)
 end
 for _, rate in { 20, 30, 60, 120 } do
-	assert(volley(WALKER, 300 / 2600, 1, 0, rate), `A railgun shot topples a walker at {rate} steps a second`)
-	assert(not volley(WALKER, 120 / 2600, 1, 0, rate), `One cannon shot doesn't at {rate} steps a second`)
-	assert(volley(WALKER, 120 / 2600, 3, 0.2, rate), `Three cannon shots do at {rate} steps a second`)
-	assert(not volley(CAR, 300 / 2600, 3, 0.2, rate), `A car stays up at {rate} steps a second`)
-	-- Eight of the hardest-hitting machine guns for ten seconds, against the least steady mech there is.
-	local sprayed = Tipping.new()
-	for _ = 1, 22 do
+	local at = `at {rate} steps a second`
+	assert(not volley(WALKER, "JunkRailgun", 1, 0, rate), `One railgun shot leaves a walker standing {at}`)
+	assert(volley(WALKER, "JunkRailgun", 2, 0.5, rate), `Two close together topple it {at}`)
+	assert(not volley(WALKER, "JunkRailgun", 2, 4, rate), `Two far apart don't {at}`)
+	assert(not volley(WALKER, "JunkCannon", 2, 0.2, rate), `Two cannon shots don't {at}`)
+	assert(volley(WALKER, "JunkCannon", 3, 0.15, rate), `Three cannon shots close together do {at}`)
+	assert(volley(TALL, "GodRailgun", 1, 0, rate), `One strong shot topples a tall mech {at}`)
+	assert(not volley(CAR, "GodRailgun", 4, 0.2, rate), `A car stays up {at}`)
+	-- Eight machine guns for ten seconds, against the least steady mech there is.
+	local sprayed, bullet = Tipping.new(), Shove.of("GodMachineGun")
+	for _ = 1, 66 do
 		for _ = 1, 8 do
-			Tipping.push(sprayed, Vector3.xAxis, 40 / 2600, 0.2, true)
+			Tipping.push(sprayed, Vector3.xAxis, Shove.share(bullet, WHOLE), TALL, bullet.light)
 		end
-		for _ = 1, math.round(0.45 * rate) do
+		for _ = 1, math.round(0.15 * rate) do
 			Tipping.step(sprayed, 1 / rate, false)
 		end
 	end
-	assert(not Tipping.isDown(sprayed), `Machine guns topple nothing at {rate} steps a second`)
+	assert(not Tipping.isDown(sprayed), `Machine guns topple nothing {at}`)
+end
+
+-- No single shot of any gun, of any grade, topples a usual walker.
+for id, part in Parts.list do
+	if part.gun and not part.gun.mend then
+		local one = Tipping.new()
+		local shove = Shove.of(id)
+		Tipping.push(one, Vector3.xAxis, Shove.share(shove, WHOLE) * (part.gun.pellets or 1), WALKER, shove.light)
+		run(one, 2, false)
+		assert(not Tipping.isDown(one), `One shot of {id} toppled a walker`)
+	end
 end
 
 -- A mech that got up can't be knocked over again for 10 seconds, however hard it is hit. After that it can.

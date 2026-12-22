@@ -764,19 +764,25 @@ Justin chose on 2026-12-21 to use Robocraft's keys exactly ([Robocraft's Manual 
 
 Justin chose on 2026-12-21 that mechs can tip over and get back up on a timer, as Robocraft's robots do ([Robocraft's Manual on Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=1144519684)).
 
-- **Strong guns knock mechs over.** Justin decided on 2026-12-22 that the heaviest hits, or several landing together, can topple a mech, so aiming at tall builds pays off. Every hit pushes the mech away from whoever dealt it, as hard as the shot's full damage is next to the mech's whole health, also when it hits a small block. A light hit rocks it, and it rocks back upright in about two seconds. Hits from opposite sides cancel out. Rams, blasts and fists count too. A blast pushes each mech once.
-- **Tall and narrow mechs go over more easily.** What counts is how far apart the feet stand, front to back or side to side, whichever is less, next to how high the middle of the weight is. A walker's feet are about 0.3 times as far apart as its weight is high, a car's about 2 times. One hit has to be as strong as this share of the mech's whole health:
-
-| Mech | Topples from one hit of | At equal grades that is |
-|---|---|---|
-| Tallest, narrowest | 7% | A strong mortar, a railgun, or two cannon shots close together |
-| Usual walker | 11% | A railgun, or three cannon shots within a second |
-| Narrow tank | 21% | Two railguns at once |
-| Car, spider, wide tank | 60% to 70% | Almost nothing |
-
-- **Fast guns only rock a mech.** Guns that shoot more than twice a second, such as machine guns, stop pushing once it leans 12 degrees, however many fire at it.
+- **Strong guns knock mechs over.** Justin decided on 2026-12-22 that the heaviest hits, or several landing together, can topple a mech, so aiming at tall builds pays off. Every hit pushes the mech away from whoever dealt it, and it rocks back upright in about two seconds. Hits from opposite sides cancel out. Rams and fists count too, and a blast pushes each mech once.
+- **Heavy hits add up to a stagger** that runs out within a few seconds. When it is full, the mech falls. A usual walker never falls from a single shot. Two railgun shots within half a second topple it, and so do three cannon shots. A mech with more health takes more.
+- **Every heavy gun shoves about equally well.** The shove has nothing to do with damage. A shot shoves harder the longer its gun reloads and the higher its grade, 5% for each grade like all other stats. No grade gets a one-shot knockdown of its own, because grades 10 to 12 come mostly from Robux crates.
+- **Tall and narrow mechs go over more easily.** What counts is how far apart the feet stand, front to back or side to side, whichever is less, next to how high the middle of the weight is. A usual walker's feet are about 0.3 times as far apart as its weight is high, a car's about 2 times. Below about 0.25, one strong shot is enough.
+- **Fast guns only rock a mech:** machine guns, seekers, drones and flak. They stop pushing once it leans 12 degrees, however many fire at it.
 - **No knocking down again and again.** For 10 seconds after it got up, a mech catches itself instead of falling.
-- The model is BattleTech, where [20 or more damage in one turn](https://lehi-innovation.github.io/boardgame-rules/rules/battletech/) can make a mech fall, and Armored Core 6, where [heavy weapons fill the stagger meter much faster than fast ones, and it drains after a few seconds without a hit](https://www.escapistmagazine.com/how-stagger-meter-work-armored-core-6/). The numbers above are Claude's choice.
+
+How many of its lives a walker falls in at least once, against one enemy of its own grade with 2 to 4 guns of one kind. This is a simulation with guessed aim, where 35% to 50% of shots hit, not a playtest:
+
+| Grade | Railgun | Missile | Mortar | Cannon | Launcher | Scattergun | Fist |
+|---|---|---|---|---|---|---|---|
+| 1 to 3 | 8% | 14% | 10% | 14% | 13% | 10% | 21% |
+| 4 to 6 | 23% | 31% | 25% | 20% | 16% | 29% | 23% |
+| 7 to 9 | 43% | 39% | 42% | 35% | 28% | 44% | 31% |
+| 10 to 12 | 37% | 39% | 43% | 34% | 31% | 28% | 40% |
+
+A narrow tank falls in under 1% of its lives and a car in none, even against two enemies. Against machine guns nothing falls.
+
+- The model is BattleTech, where [20 or more damage in one turn](https://lehi-innovation.github.io/boardgame-rules/rules/battletech/) can make a mech fall, and Armored Core 6, where [heavy weapons fill the stagger meter much faster than fast ones, and it drains after a few seconds without a hit](https://www.escapistmagazine.com/how-stagger-meter-work-armored-core-6/). All the numbers above are Claude's choice.
 - **Fast wheels lean out of hard turns,** as Robocraft's wheels are "prone to tipping over" at their high speeds. A mech that drives like a car, on nothing but wheels, leans away from the middle of a turn as hard as the turn pulls it sideways: a steady one leans about 25 degrees in its hardest turn at full speed and stays up with its outer wheels on the ground, and the most top-heavy one rolls over. Legs, tracks and hover pads don't. The amount is Claude's choice.
 - **Past 45 degrees it falls onto its side,** along the ground that is there, also on a hill. Lying there it can't drive, turn, jump or boost, and nothing holds it up. Its guns still fire. Its legs stop stepping and hold their pose.
 - **After 3 seconds its pilot can get up** with the jump key: Space, the gamepad's A or Roblox's Jump button, or a tap on the GET UP button. It rights itself in a second. The prompt is the "Knocked over" frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e).

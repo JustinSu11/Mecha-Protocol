@@ -15,8 +15,8 @@ local Homing = require(ReplicatedStorage.Shared.Homing)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local Passives = require(ReplicatedStorage.Shared.Passives)
 local Reload = require(ReplicatedStorage.Shared.Reload)
+local Shove = require(ReplicatedStorage.Shared.Shove)
 local Splash = require(ReplicatedStorage.Shared.Splash)
-local Tipping = require(ReplicatedStorage.Shared.Tipping)
 local WeaponPick = require(ReplicatedStorage.Shared.WeaponPick)
 local MechHealth = require(script.Parent.MechHealth)
 local Practice = require(script.Parent.Practice)
@@ -111,7 +111,7 @@ local function burst(
 	at: Vector3,
 	radius: number,
 	damage: number,
-	light: boolean,
+	shove: Shove.Shove,
 	struck: Instance?,
 	boost: ((target: Instance) -> number)?
 ): (number, number, { [Instance]: boolean })
@@ -141,8 +141,8 @@ local function burst(
 	for _, part in reached do
 		local target = part.target
 		local times = if boost then boost(target) else 1
-		local shove = { force = damage * (nearest[target] or 0) * times, light = light }
-		local lost, held = MechHealth.hitPart(target, part.index, damage * part.share * times, mech, "Shot", shove)
+		local pushes = { force = shove.force * (nearest[target] or 0), light = shove.light }
+		local lost, held = MechHealth.hitPart(target, part.index, damage * part.share * times, mech, "Shot", pushes)
 		if lost > 0 then
 			nearest[target] = nil
 			hurt[target] = true
@@ -156,26 +156,31 @@ local function burst(
 end
 
 -- A lobbed shot comes down on `spot` from above, so it lands on whatever is over it: a roof, or a flying mech.
-local function land(mech: Model, spot: Vector3, radius: number, damage: number)
+local function land(mech: Model, spot: Vector3, radius: number, damage: number, shove: Shove.Shove)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { mech }
 	local drop = Vector3.yAxis * Splash.DROP
 	local result = workspace:Raycast(spot + drop, -2 * drop, params)
-	burst(mech, if result then result.Position else spot, radius, damage, false)
+	burst(mech, if result then result.Position else spot, radius, damage, shove)
 end
 
 -- Flies a missile until it hits something or is out of fuel. What it hits counts for the mech that fired it.
 -- Devices fly the missile on their own and can't know what the shield took, so they hear it when it was only a part.
-local function chase(mech: Model, gun: BasePart, flight: Homing.Flight, damage: number, params: RaycastParams)
+local function chase(
+	mech: Model,
+	gun: BasePart,
+	flight: Homing.Flight,
+	damage: number,
+	params: RaycastParams,
+	shove: Shove.Shove
+)
 	while true do
 		local isOver, hit = Homing.step(flight, RunService.Heartbeat:Wait(), params)
 		if isOver then
 			-- The mech may have been destroyed in the meantime.
 			if hit and mech.Parent then
-				local share = Bubble.spills(
-					MechHealth.hit(hit.Instance, hit.Position, damage, mech, "Shot", { force = damage, light = false })
-				)
+				local share = Bubble.spills(MechHealth.hit(hit.Instance, hit.Position, damage, mech, "Shot", shove))
 				local hear = spilled
 				if share and hear then
 					hear(gun, hit.Position, share)
@@ -425,7 +430,7 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 			damage *= firstShot
 			firstShot = 1
 		end
-		local shove = { force = damage, light = gun.cooldown < Tipping.LIGHT }
+		local shove = Shove.of(block.Name)
 		for _ = 1, gun.pellets or 1 do
 			local path = if gun.spread then scatter(ray, gun.spread) else ray
 			local hit = if gun.pellets then workspace:Raycast(from, path, params) else result
@@ -449,30 +454,22 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 					chases = hit.Instance
 				end
 				local flight = Homing.launch(muzzle, to, path.Magnitude, gun.fly, chases)
-				task.spawn(chase, mech, block, flight, damage, params)
+				task.spawn(chase, mech, block, flight, damage, params, shove)
 			elseif gun.lob and gun.splash then
 				-- It flies over whatever is in the way, to the aimed spot or as far as it reaches.
 				to = from + path.Unit * math.min(path.Magnitude, (target - from).Magnitude)
-				task.delay(gun.lob, land, mech, to, gun.splash, damage)
+				task.delay(gun.lob, land, mech, to, gun.splash, damage, shove)
 			elseif gun.splash then
-				dealt, soaked = burst(mech, to, gun.splash, damage, shove.light, struck)
+				dealt, soaked = burst(mech, to, gun.splash, damage, shove, struck)
 			elseif gun.flak then
 				local burstAt = fuse(mech, from, to - from, gun.flak)
 				if burstAt then
 					to, bursts = burstAt, true
 					local stacks = flakStacks[mech] or {}
 					flakStacks[mech] = stacks
-					local _, _, hurt = burst(
-						mech,
-						to,
-						gun.flak,
-						damage,
-						shove.light,
-						nil,
-						function(other: Instance): number
-							return Flak.boost(Flak.steps(stacks[other], now))
-						end
-					)
+					local _, _, hurt = burst(mech, to, gun.flak, damage, shove, nil, function(other: Instance): number
+						return Flak.boost(Flak.steps(stacks[other], now))
+					end)
 					Flak.record(stacks, hurt, now)
 				elseif hit then
 					dealt, soaked =
