@@ -16,14 +16,18 @@ from kit.shell import GROOVE, KEEL, shell
 from kit.skies import clouds
 
 GRADE = "Forbidden"
-# Nearly black steel, dark plum steel, pale gold, the steel of the nozzle, and pale steel for small pieces.
-COLORS = ("#241a1c", "#3a2a32", "#eaa860", "#3a3542", "#8d86a0")
+# Nearly black steel, dark steel, pale gold, the steel of the nozzle, and pale steel for small pieces.
+# The steel is brown and dull, because shiny metal mirrors the blue sky of the arena and turned blue there.
+COLORS = ("#38200f", "#44281a", "#eaa860", "#462814", "#8d86a0")
+MATERIALS = {"Primary": "SmoothPlastic", "Secondary": "SmoothPlastic", "Hardware": "SmoothPlastic"}
 # The brightest fire. Darker fire is redder too.
 GLOW = "#ffb056"
 SIZE = (12, 20, 12)
 # Where the star is on the long axis and how big it is. Its fire runs from there to the mouth of the nozzle.
 STAR, RADIUS, MOUTH = 2.9, 2.7, -2.9
 SPARS = 3
+# How much darker the star of the light model is made, 1 for not at all.
+DARKER = 1.7
 # The lights on the spars: where the first one starts, how far apart they are and how many there are.
 FIRST, STEP, LIGHTS = 6.3, 2.6, 3
 # Where the wires on the spars are.
@@ -303,11 +307,32 @@ def build():
     return p
 
 
+def shades(o):
+    """The color of each point on the skin of the star."""
+    middle, points = Vector((0, STAR, 0)), o.data.vertices
+    found = {}
+    for loop, color in zip(o.data.loops, o.data.color_attributes["Color"].data):
+        if abs((points[loop.vertex_index].co - middle).length - RADIUS) < 0.15:
+            found[loop.vertex_index] = tuple(color.color)
+    return found
+
+
 def light(objects):
     """What every mech carries. It looks right on every side of a mech, so nothing turns on a wall."""
     for o in objects:
         o.vertex_groups.clear()
+    full = shades(next(o for o in objects if o.name == "Glow"))
     made = lighten(objects, {"Primary": 1500, "Secondary": 1500, "Accent": 1500, "Hardware": 900, "Glow": 4200, "Detail": 200})
     for o in made:
         o.data.set_sharp_from_angle(angle=math.radians(30))
+        if o.name.startswith("Glow"):
+            # Fewer triangles mix the dark red pools into the bright veins. This gives the star as much of each shade as the full one,
+            # and a little more of the dark, because a big triangle blends its corners.
+            few = shades(o)
+            order = sorted(few, key=lambda i: few[i][1])
+            colors = sorted(full.values(), key=lambda c: c[1])
+            new = {v: colors[int((rank / len(order)) ** DARKER * len(colors))] for rank, v in enumerate(order)}
+            for loop, color in zip(o.data.loops, o.data.color_attributes["Color"].data):
+                if loop.vertex_index in new:
+                    color.color = new[loop.vertex_index]
     return made

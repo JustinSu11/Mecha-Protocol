@@ -32,4 +32,27 @@ for _, case in cases do
 	_, hook = at(4.5, 4 * scale)
 	assert(hook - 99 >= free.y, `{case.name}, by a wall: the heading covers the title`)
 end
+
+-- On an upright phone the clan window ends at half the height, and its card covered the pilot's face and tag. The camera
+-- couldn't move up, because a dock's roof was in the way, so it turns instead (HANDOFF D143). Roblox's camera turns around
+-- a point 1.5 studs above the middle of the pilot and sees 70 degrees.
+local free: PilotFrame.Box = { x = 0, y = 401, width = 359, height = 397 }
+local slope = math.tan(math.rad(35))
+for degrees = -10, 50, 5 do
+	local down = math.rad(degrees)
+	-- Where a point of the pilot is on the screen, `up` studs above the middle, from a camera this far away.
+	local function at(up: number, distance: number): number
+		local turn = PilotFrame.tilt(free, 798, slope, distance, down, 1.5)
+		local rise, ahead = (up - 1.5) * math.cos(down), distance - (up - 1.5) * math.sin(down)
+		local above = rise * math.cos(turn) - ahead * math.sin(turn)
+		return 399 - above / (rise * math.sin(turn) + ahead * math.cos(turn)) / slope * 399
+	end
+	local distance = PilotFrame.away(free, 798, slope, down, 1.5, 9, 24)
+	assert(distance < 24, `{degrees} degrees down: the camera goes too far away`)
+	assert(at(4.5, distance) - 99 >= 401, `{degrees} degrees down: the card covers the tag`)
+	assert(at(-3, distance) <= 798, `{degrees} degrees down: the feet are cut off`)
+	assert(at(-3, distance) - at(4.5, distance) >= 100, `{degrees} degrees down: the pilot is too small to see`)
+	-- With a wall close behind the camera, the tag still shows.
+	assert(at(4.5, 5) - 99 >= 401 - 0.01, `{degrees} degrees down, by a wall: the card covers the tag`)
+end
 print("ok: the pilot stands in the free part of the screen")

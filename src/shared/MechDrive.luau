@@ -45,6 +45,10 @@ local LEAN_ROOM = 0.5
 -- The steepest ground a fallen mech lies down along, in radians.
 local MOST_LIE_SLOPE = math.rad(45)
 
+-- A mech on nothing but wheels and tracks lies along the ground under it, up to this steep, in radians. How quickly it
+-- follows the ground, per second, and how far down it looks for it, in studs.
+local MOST_SLOPE, SLOPE_GAIN, SLOPE_REACH = math.rad(35), 8, 25
+
 -- Hover pads rise and sink between these heights over the ground, at this many studs a second, as Robocraft's hovers
 -- change height with the jump and crouch keys. Claude's choice, to tune in playtests.
 MechDrive.HOVER_LEAST = 2
@@ -77,6 +81,8 @@ local trails: { [Model]: Trail } = {}
 -- How far each mech leans or lies, and the way it faces without that.
 local tips: { [Model]: Tipping.State } = {}
 local headings: { [Model]: CFrame } = {}
+-- The up of the ground that each mech on wheels or tracks lies along, while that isn't level.
+local slopes: { [Model]: Vector3 } = {}
 
 local function number(mech: Model, name: string): number
 	local value = mech:GetAttribute(name)
@@ -90,54 +96,126 @@ local function flatFacing(root: BasePart): CFrame
 	return if look.Magnitude > 1e-3 then CFrame.lookAlong(Vector3.zero, look) else root.CFrame.Rotation
 end
 
--- How far the ground is below the root, measured at the highest point under the feet.
-local function groundBelow(mech: Model, root: BasePart, height: number): number?
-	local low, high = mech:GetAttribute("FeetLow"), mech:GetAttribute("FeetHigh")
-	assert(typeof(low) == "Vector3" and typeof(high) == "Vector3", "Missing mech feet")
+-- What stops this mech.
+local function groundParams(mech: Model): RaycastParams
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { mech }
 	params.RespectCanCollide = true
 	params.CollisionGroup = "Mechs"
+	return params
+end
+
+-- Turns a level mech so its up points along `up`.
+local function slopeTurn(up: Vector3): CFrame
+	local flat = up * Vector3.new(1, 0, 1)
+	return if flat.Magnitude < 1e-4
+		then CFrame.identity
+		else Tipping.rotation(flat.Unit * math.acos(math.clamp(up.Y, -1, 1)))
+end
+
+-- Lays a mech on wheels or tracks along the ground under its corners. Returns the up of that ground.
+local function slopeStep(mech: Model, root: BasePart, seconds: number): Vector3
+	local steering = mech:GetAttribute("Steer")
+	if steering ~= "car" and steering ~= "tank" then
+		return Vector3.yAxis
+	end
+	local low, high = mech:GetAttribute("FeetLow"), mech:GetAttribute("FeetHigh")
+	assert(typeof(low) == "Vector3" and typeof(high) == "Vector3", "Missing mech feet")
+	local last = slopes[mech] or Vector3.yAxis
+	local params = groundParams(mech)
+	local frame = CFrame.new(root.Position) * slopeTurn(last) * flatFacing(root)
+	local bottom, count = -number(mech, "Height"), 0
+	local function corner(x: number, z: number): Vector3?
+		local spot = frame * Vector3.new(x, bottom, z)
+		local down = Vector3.yAxis * -(SWEEP_FROM + SLOPE_REACH)
+		local hit = workspace:Raycast(spot + Vector3.yAxis * SWEEP_FROM, down, params)
+		count += if hit then 1 else 0
+		return if hit then hit.Position else nil
+	end
+	local one, two = corner(low.X, low.Z), corner(high.X, low.Z)
+	local three, four = corner(low.X, high.Z), corner(high.X, high.Z)
+	-- Over an edge it keeps the way it lies, and in the air it levels out.
+	local goal = if count == 0 then Vector3.yAxis else last
+	if count >= 3 then
+		-- On a steep hill the lowest corner can be out of reach. The other three say where the ground would be there.
+		local a = one or (two :: Vector3) + (three :: Vector3) - (four :: Vector3)
+		local b = two or a + (four :: Vector3) - (three :: Vector3)
+		local c = three or a + (four :: Vector3) - b
+		local d = four or b + c - a
+		goal = (c + d - a - b):Cross(b + d - a - c).Unit
+		local flat = goal * Vector3.new(1, 0, 1)
+		if goal.Y < math.cos(MOST_SLOPE) then
+			goal = flat.Unit * math.sin(MOST_SLOPE) + Vector3.yAxis * math.cos(MOST_SLOPE)
+		end
+	end
+	local up = (goal + (last - goal) * math.exp(-SLOPE_GAIN * seconds)).Unit
+	if up.Y > 1 - 1e-6 then
+		up = Vector3.yAxis
+	end
+	slopes[mech] = if up == Vector3.yAxis then nil else up
+	return up
+end
+
+-- How far the ground is below the root, measured at the highest point under the feet. On a slope that is the highest
+-- one over ground that faces `up`.
+local function groundBelow(mech: Model, root: BasePart, height: number, up: Vector3): number?
+	local low, high = mech:GetAttribute("FeetLow"), mech:GetAttribute("FeetHigh")
+	assert(typeof(low) == "Vector3" and typeof(high) == "Vector3", "Missing mech feet")
 	local middle = (low + high) / 2
-	-- The box stays level while the mech leans.
+	-- The box stays along the ground while the mech leans.
 	local start = CFrame.new(root.Position + Vector3.yAxis * (SWEEP_FROM - height))
+		* slopeTurn(up)
 		* flatFacing(root)
 		* CFrame.new(middle.X, 0, middle.Z)
 	local size = Vector3.new(high.X - low.X + LOOK_AHEAD * 2, 1, high.Z - low.Z + LOOK_AHEAD * 2)
-	local hit = workspace:Blockcast(start, size, Vector3.yAxis * -(SWEEP_FROM + REACH), params)
+	local hit = workspace:Blockcast(start, size, Vector3.yAxis * -(SWEEP_FROM + REACH), groundParams(mech))
+	if hit and up ~= Vector3.yAxis then
+		-- Where the bottom of the box is right under the root when it touches the ground.
+		return height - SWEEP_FROM + 0.5 / up.Y + hit.Distance
+	end
 	return if hit then root.Position.Y - hit.Position.Y else nil
 end
 
 -- How much higher a mech has to ride while it leans, in studs, so it stands on its low side. It turns around its middle,
 -- so without this the low side presses into the ground, and the ground keeps it upright. It goes by how far the blocks
--- really lean now, because the body takes a moment to follow.
-local function leanLift(mech: Model, root: BasePart): number
+-- really lean now, because the body takes a moment to follow. `up` is the way the ground faces.
+local function leanLift(mech: Model, root: BasePart, up: Vector3): number
 	local tip = tips[mech]
 	if not tip or Tipping.isSettled(tip) then
-		return 0
+		if up == Vector3.yAxis then
+			return 0
+		end
+		-- Only the corners that don't lie along the ground yet.
+		local low, high = mech:GetAttribute("FeetLow"), mech:GetAttribute("FeetHigh")
+		assert(typeof(low) == "Vector3" and typeof(high) == "Vector3", "Missing mech feet")
+		local height, way = number(mech, "Height"), root.CFrame:VectorToObjectSpace(up)
+		local lowest = math.min(low.X * way.X, high.X * way.X) + math.min(low.Z * way.Z, high.Z * way.Z)
+		return math.max(height * way.Y - lowest - height, 0) / up.Y
 	end
 	local lowest = math.huge
 	for _, block in mech:GetChildren() do
 		local part = Parts.list[block.Name]
 		if part and block:IsA("BasePart") then
 			local frame, half = block.CFrame, block.Size / 2
-			local right, up, back =
-				math.abs(frame.RightVector.Y), math.abs(frame.UpVector.Y), math.abs(frame.LookVector.Y)
+			local right, top, back =
+				math.abs(frame.RightVector:Dot(up)),
+				math.abs(frame.UpVector:Dot(up)),
+				math.abs(frame.LookVector:Dot(up))
 			local down = if Parts.jobs[block.Name] == "Wheel"
 				-- Round, so it stands on its rim however it is turned.
 				then right * half.X + math.sqrt(math.max(1 - right * right, 0)) * half.Y
-				else right * half.X + up * half.Y + back * half.Z
-			lowest = math.min(lowest, frame.Position.Y - down)
+				else right * half.X + top * half.Y + back * half.Z
+			lowest = math.min(lowest, (frame.Position - root.Position):Dot(up) - down)
 		end
 	end
 	if lowest == math.huge then
 		return 0
 	end
 	-- Room to lean further, or the ground would stop it here.
-	local missing = 1 - root.CFrame.UpVector:Dot(Tipping.rotation(tip.lean).UpVector)
+	local missing = 1 - root.CFrame.UpVector:Dot((Tipping.rotation(tip.lean) * slopeTurn(up)).UpVector)
 	local room = if missing > 1e-4 then LEAN_ROOM else 0
-	return root.Position.Y - lowest - number(mech, "Height") + room
+	return (-lowest - number(mech, "Height") + room) / up.Y
 end
 
 -- How far a mech leans or lies now. One that falls over ends up on its side on the ground that is there, so on a hill it
@@ -148,11 +226,7 @@ local function leanOf(mech: Model, root: BasePart, tip: Tipping.State): CFrame
 	if not Tipping.isDown(tip) or share <= 0 then
 		return lean
 	end
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = { mech }
-	params.RespectCanCollide = true
-	params.CollisionGroup = "Mechs"
+	local params = groundParams(mech)
 	local far = number(mech, "Height")
 	-- How much the ground rises along `way`, for each stud, from one end of the mech to the other.
 	local function rise(way: Vector3): number
@@ -172,8 +246,11 @@ end
 
 -- Whether a mech has ground under its feet. Its legs use this to know when to step and when it lands.
 function MechDrive.grounded(mech: Model, root: BasePart): boolean
-	local height = number(mech, "Height") + CLEARANCE + MechDrive.hoverGap(mech) + leanLift(mech, root)
-	return groundBelow(mech, root, height) ~= nil
+	local slope = slopes[mech] or Vector3.yAxis
+	local height = (number(mech, "Height") + CLEARANCE) / slope.Y
+		+ MechDrive.hoverGap(mech)
+		+ leanLift(mech, root, slope)
+	return groundBelow(mech, root, height, slope) ~= nil
 end
 
 -- How high a mech on nothing but hover pads floats over the ground now. 0 for anything else.
@@ -318,6 +395,7 @@ function MechDrive.forget(mech: Model)
 	crouches[mech] = nil
 	tips[mech] = nil
 	headings[mech] = nil
+	slopes[mech] = nil
 end
 
 -- A hit pushed the mech `way`, as strong as `share` of its whole health. A `light` one only rocks it. Call it where the
@@ -374,6 +452,7 @@ function MechDrive.step(
 		trails[mech] = nil
 		tips[mech] = nil
 		headings[mech] = nil
+		slopes[mech] = nil
 		return
 	end
 	-- The lean is put on top of the way it faces at the end of each step, so take it off first.
@@ -391,6 +470,7 @@ function MechDrive.step(
 	end
 	if tip and tip.lying and not tip.righting then
 		-- It lies where it fell. Nothing holds it up, so it rests on its blocks.
+		slopes[mech] = nil
 		move.VectorVelocity, move.MaxAxesForce = Vector3.zero, Vector3.zero
 		headings[mech] = face.CFrame
 		face.CFrame = leanOf(mech, root, tip) * face.CFrame
@@ -400,12 +480,12 @@ function MechDrive.step(
 
 	liftStep(mech, seconds, up, down)
 	crouchStep(mech, seconds, down)
-	local height = number(mech, "Height")
-		+ CLEARANCE
+	local slope = slopeStep(mech, root, seconds)
+	local height = (number(mech, "Height") + CLEARANCE) / slope.Y
 		+ MechDrive.hoverGap(mech)
 		- MechDrive.crouchDepth(mech)
-		+ leanLift(mech, root)
-	local ground = groundBelow(mech, root, height)
+		+ leanLift(mech, root, slope)
+	local ground = groundBelow(mech, root, height, slope)
 
 	-- Wheels and tracks only drive the way the body points. In the air nothing grips, so they keep what they had.
 	local wish = direction
@@ -451,7 +531,10 @@ function MechDrive.step(
 	end
 	if ground and not goingUp and rise == 0 then
 		local gain = if tip then LEAN_GAIN else LIFT_GAIN
-		local lift = math.clamp((height - ground) * gain, -LIFT_SPEED, LIFT_SPEED)
+		-- On a slope it also goes up or down as fast as the ground does.
+		local going = root.AssemblyLinearVelocity
+		local climb = -(going.X * slope.X + going.Z * slope.Z) / slope.Y
+		local lift = math.clamp((height - ground) * gain + climb, -LIFT_SPEED, LIFT_SPEED)
 		move.VectorVelocity = Vector3.new(velocity.X, lift, velocity.Z)
 		move.MaxAxesForce = Vector3.new(push, root.AssemblyMass * 2000, push)
 	else
@@ -463,7 +546,7 @@ function MechDrive.step(
 	end
 	local toward = facing or (if wish.Magnitude > 0.1 then wish else nil)
 	if not spinStep(mech, root, face, seconds, boosting) then
-		if tip then
+		if tip or slope ~= Vector3.yAxis then
 			-- Roblox has one speed limit for turning and leaning together. So the heading turns here at the mech's own
 			-- rate, from where the body points now, and the limit leaves room for the lean on top.
 			local turn = face.MaxAngularVelocity
@@ -475,10 +558,14 @@ function MechDrive.step(
 		end
 	end
 	if tip and Tipping.isSettled(tip) then
-		tips[mech], headings[mech] = nil, nil
-	elseif tip then
+		tips[mech], tip = nil, nil
+	end
+	if tip or slope ~= Vector3.yAxis then
 		headings[mech] = face.CFrame
-		face.CFrame = leanOf(mech, root, tip) * face.CFrame
+		local lean = if tip then leanOf(mech, root, tip) else CFrame.identity
+		face.CFrame = lean * slopeTurn(slope) * face.CFrame
+	else
+		headings[mech] = nil
 	end
 end
 

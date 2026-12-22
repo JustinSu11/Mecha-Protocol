@@ -270,12 +270,17 @@ for _, steer in { "car", "tank", "strafe" } do
 end
 
 -- The same in a fight: a bot that can't see its enemy behind a wall drives around it.
-environment.workspace.Raycast = function()
-	return { Instance = {
-		IsDescendantOf = function()
-			return false
-		end,
-	} }
+-- Straight down is the flat ground, any other way is the wall.
+environment.workspace.Raycast = function(_, from, way)
+	local down = way.X == 0 and way.Z == 0
+	return {
+		Position = if down then from * Vector3.new(1, 0, 1) else from,
+		Instance = {
+			IsDescendantOf = function()
+				return false
+			end,
+		},
+	}
 end
 for _, steer in { "car", "tank" } do
 	walls = { { at = Vector3.new(0, 0, -155), size = Vector3.new(70, 0, 10) } }

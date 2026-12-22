@@ -104,6 +104,9 @@ function ShowpieceStage.new()
 		},
 		-- tests/showpieces.luau tests how wheels are turned.
 		Fork = {
+			carrier = function(block)
+				return block
+			end,
 			turn = function()
 				return CFrame.new()
 			end,
