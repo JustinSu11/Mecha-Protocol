@@ -244,7 +244,8 @@ In the hangar, an orange plate at the top says what is happening and the time, w
 | Scrap | Gold, wherever a price or a balance shows |
 | Parts | A strip in the grade's color with its name in black, over a picture tinted in that color |
 | Text | Oswald in capitals for headings and buttons, Titillium Web for the rest. Roblox ships both |
-| The buttons at the left edge | See-through tabs with an orange icon and name, like the kinds in Robocraft's inventory. Leaving the mech is red |
+| The buttons at the left edge | See-through tabs with an orange icon and name, like the kinds in Robocraft's inventory. Leaving the mech is red. On a phone they fold into one hamburger button, which opens them as a grid with icons and names and has a red dot while something in it is new. Justin asked for that on 2026-12-21; the grid is Claude's choice. Leaving the mech stays outside it |
+| FIRE on a phone | A red disc of 84 pixels, nearly twice the other buttons, because a pilot holds it most (Fitts's law). Justin approved it on 2026-12-21. The weapon tiles sit to the left of the buttons |
 | The top of the hangar | An orange plate in the middle says what happens next, such as the next match. The level and the Scrap sit at the top right, with the Leaderboard button below. On a phone there is no room for them there, so they are lines under the orange plate |
 
 - **Every screen is designed first, in Figma or with the Claude design skill, then brought into the game.** Justin asked for this on 2026-12-20. The rule is in [AGENTS.md](../AGENTS.md#screens).
@@ -265,12 +266,13 @@ In the hangar, an orange plate at the top says what is happening and the time, w
 | Every card moves | Justin asked on 2026-12-21 for every shop item to move. The light behind the model swells and shrinks, weapons lie on a diagonal and fill the picture, and the top grades shine. The turning rays and sparkles of the bright look are gone, because the approved frames don't have them (Claude's reading) |
 | Hierarchy | Item, then price, then button, from biggest to smallest |
 | Big buttons in one place (Fitts's law) | Buy is always the large button at the bottom right |
-| Few choices at a time (Hick's law) | Tabs, and a Featured tab first with at most five offers |
+| Few choices at a time (Hick's law) | Tabs, and a Featured tab first with at most five offers. The Parts tab has one row of filters above the parts: the grade, then the type. Both start on Any, which lists every part from the lowest grade up |
+| One thing stands out (isolation effect) | Featured's big offer is filled with its part's grade color. On a phone on its side it is as high as the screen has room for, so Buy shows without scrolling |
 | Anchoring and scarcity | Crossed-out old prices, sale and best-value tags, timers, once-only tags |
 | Something new is marked | A red dot on a tab that has new items, and a NEW tag on the item |
 | Feedback | Every purchase ends on a reveal of what you got: parts rise on lit hexagon pads with the hangar behind them, as in Robocraft. A crate shows its three best parts and lists the rest. The best part stands in front and is the biggest. After opening several crates at once, the button to go on says how many it opens. Before that, every Robux purchase is thanked for: the pad in the player's dock bursts with light, sized to a part's grade. A purchase without a grade gets the smallest show, in gold. In the builder, in a match and for a new clan only a few words appear at the top (Claude's choice) |
 
-Claude's choices, not Justin's: which offers sit on Featured, and that tags such as "-30%" sit flat in the corner instead of as a diagonal ribbon, because Roblox can't cut a turned label off at the card's edge. A ribbon needs an uploaded image. Bundle discounts show as `[X]%` until Justin sets them.
+Justin approved the filled offer and the filter row on 2026-12-21, and asked for Any. Claude's choices, not Justin's: that Any lists the lowest grade first, the shorter names Body and Move on phones, which offers sit on Featured, and that tags such as "-30%" sit flat in the corner instead of as a diagonal ribbon, because Roblox can't cut a turned label off at the card's edge. A ribbon needs an uploaded image. Bundle discounts show as `[X]%` until Justin sets them.
 
 #### The sounds of the screens
 
@@ -918,7 +920,7 @@ Only one kind of weapon fires at a time, as in Robocraft. Justin chose this on 2
 
 - **Kinds come in build order.** The first kind built is 1, the next 2, and so on, so the keys stay the same from fight to fight. A fresh mech fires its first kind.
 - **Picking:** keys 1 to 9 on a keyboard, left and right on a gamepad's D-pad, or a tap on a tile on a phone. The mouse wheel stays on zoom, and the bumpers are taken by the ability and boost. There is no delay for switching.
-- **The HUD** shows a tile for each kind, with its name, how many the mech carries and its key: a row at the bottom middle on a PC, and at the top right on a phone held sideways, away from the fire button. The picked kind is gold and raised, the others dark. It only shows with two kinds or more. When they don't all fit, they move closer together, shrink if they have to, and only the picked kind shows its name (Claude's choice). See the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e).
+- **The HUD** shows a tile for each kind, with its name, how many the mech carries and its key: a row at the bottom middle on a PC, and at the top on a phone held sideways, to the left of the fire button. The picked kind is gold and raised, the others dark. It only shows with two kinds or more. When they don't all fit, they move closer together, shrink if they have to, and only the picked kind shows its name (Claude's choice). See the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e).
 - **A mech that loses every gun of its picked kind** fires its first kind left.
 - **Fists, blades and repair beams:** fists and repair beams are kinds like any gun. Blades and rams always work, since they hit by touch.
 - The crosshair and the energy arcs only count the picked kind. Bots pick the first kind that reaches their target.

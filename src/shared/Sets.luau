@@ -62,14 +62,14 @@ Sets.list = {
 		bits = { puff = "Spark", rate = 6, lasts = 1.2, from = 1, to = 0.4, rise = 2, fall = 40, shine = 1, clear = 0 },
 	},
 	{
-		-- Torn ribbons of pink-red light in the wind.
+		-- Pink-red flames that sway like torn cloth in the wind.
 		name = "Red Banner",
 		grade = 7,
 		kinds = { "HoverPad", "SpiderLeg", "Launcher", "Scattergun", "ArchSpiderLeg", "BallJoint", "Shield" },
 		color = { 255, 79, 160 },
 		spark = { 255, 208, 228 },
-		body = { puff = "Fire", rate = 9, lasts = 1.1, from = 3, to = 2.4, rise = 14, fall = 0, shine = 0.9, clear = 0.35, tall = 1.6, spin = 40 },
-		streak = { puff = "Fire", rate = 4, lasts = 0.8, from = 1.6, to = 0.8, rise = 26, fall = 0, shine = 1, clear = 0.3, tall = 2, spin = 60 },
+		body = { puff = "Fire", rate = 11, lasts = 1.1, from = 4.6, to = 2.4, rise = 14, fall = 0, shine = 0.9, clear = 0.35, tall = 0.4, spin = 25 },
+		streak = { puff = "Fire", rate = 4, lasts = 0.8, from = 2, to = 0.8, rise = 26, fall = 0, shine = 1, clear = 0.3, tall = 0.8, spin = 40 },
 		bits = { puff = "Spark", rate = 5, lasts = 1.8, from = 0.8, to = 0.1, rise = 8, fall = 0, shine = 1, clear = 0, spin = 180 },
 	},
 	{

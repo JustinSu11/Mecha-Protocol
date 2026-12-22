@@ -14,9 +14,8 @@ for _, screen in { { 374, 666 }, { 666, 374 }, { 844, 390 }, { 1024, 768 }, { 12
 		assert(left > width * 0.7 and not layout.isBelow, "it stays in the corner")
 	end
 end
--- An upright phone keeps room for the menu at the left, and one on its side for the buttons at the right.
+-- An upright phone keeps room for the 44 pixel menu button at the left.
 local upright = AlertLayout.of(374, 666)
-assert(374 - upright.right - upright.width >= 170 and upright.isBelow)
-assert(AlertLayout.of(844, 390).right >= 160)
+assert(374 - upright.right - upright.width >= 54 and upright.isBelow)
 assert(AlertLayout.of(0, 0).width == 0, "A screen without a size yet gave a negative width")
 print("ok: small alerts in the corner on phones, tablets and big screens")
