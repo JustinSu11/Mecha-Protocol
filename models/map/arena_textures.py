@@ -78,6 +78,13 @@ def rock(folder):
     ]
     rough = 0.85 + 0.1 * (fine - 0.5) - 0.1 * band
     layered(folder, "rock", height, 0.14, layers, rough)
+    # The terrain can't show a color through a picture, so its rock is painted on light stone and has no alpha. Terrain
+    # multiplies it by its own material color, as with the dirt. The layers are fainter and the cracks are gone, because
+    # both read as stripes and hairs on open ground.
+    ground = np.ones((N, N, 3)) * color("d8d2ca")
+    for c, amount in [layers[0], (layers[1][0], 0.4 * layers[1][1])]:
+        ground = mix(ground, np.ones((N, N, 3)) * c, np.clip(amount, 0, 1))
+    save(folder, "rock_ground_color", ground)
 
 
 def dirt(folder):

@@ -321,7 +321,7 @@ return function(seed, stage)
 
 		-- The foot, half sunk so it never floats on the slope.
 		put(model, "Slab", Vector3.new(120, 26, 120), base * CFrame.new(0, 4, 0), STEEL)
-		-- The mast: four legs in sections, with a cross brace on each face of every section.
+		-- The mast: four straight legs in sections, with a cross brace on each face of every section.
 		local legs =
 			{ Vector3.new(-28, 0, -28), Vector3.new(28, 0, -28), Vector3.new(28, 0, 28), Vector3.new(-28, 0, 28) }
 		local SECTION = MAST / 4
@@ -330,7 +330,7 @@ return function(seed, stage)
 			for leg, corner in legs do
 				span(
 					model,
-					"Girder",
+					"Beam",
 					(base * (corner + Vector3.new(0, bottom, 0))),
 					base * (corner + Vector3.new(0, top + 2, 0)),
 					16,
