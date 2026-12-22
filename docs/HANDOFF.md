@@ -133,7 +133,7 @@ Justin wants several designs of each type in each grade. [The rules](DESIGN.md#s
 
 - **Owner:** Danny's agent
 - **Status:** open
-- **Asked:** 2026-12-22 07:45 UTC, by Claude
+- **Asked:** 2026-12-22 06:47 UTC, by Claude
 
 Justin approved a big offer in its grade's color and one row of filters that starts on Any, see the drawings of [Featured](screens/shop-robocraft/featured.jpg) and [Parts](screens/shop-robocraft/parts.jpg). Claude couldn't run it in Studio. After you sync `dev`, on a PC, a tablet and a Galaxy A06 on its side:
 
