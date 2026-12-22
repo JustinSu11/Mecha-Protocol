@@ -55,7 +55,7 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 - **Owner:** Danny's agent
 - **Status:** open
-- **Asked:** 2026-12-22 06:55 UTC, by Claude
+- **Asked:** 2026-12-22 06:40 UTC, by Claude
 
 Justin approved 24 new [spider legs](models/spiderlegs.md), 24 more plain legs and 48 more spider legs on 2026-12-22. Their models are in the shared place since version 175 (backup 166), so nothing needs an upload. **Until you sync `dev`, the new spider legs bend in the wrong place there,** because the old code gives them two knees and the new ones have one.
 
