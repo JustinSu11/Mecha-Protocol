@@ -35,7 +35,7 @@ local charging = 0
 for id, part in Parts.list do
 	local gun = part.gun
 	if gun and gun.charge and Parts.jobs[id] ~= "Missile" then
-		charging += 1
+		charging += if Parts.first[id] == id then 1 else 0
 		assert(Parts.jobs[id] == "Cannon" and gun.charge + gun.cooldown == plain.cooldown, `{id} fires too often`)
 		assert(gun.damage > plain.damage and gun.range == plain.range)
 	end

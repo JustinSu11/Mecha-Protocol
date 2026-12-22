@@ -179,6 +179,22 @@ BotBuilds.COATS = {
 	{ 15, 3, 10 },
 }
 
+-- A copy of a build with a random design for each part it has. Copies of one part on a mech keep the same design, so its
+-- two legs match. `designs` is `Parts.designs`, and `random` gives numbers from 0 up to but not including 1.
+function BotBuilds.varied(build: Build, designs: { [string]: { string } }, random: () -> number): Build
+	local picked: { [string]: string } = {}
+	local copy: Build = {}
+	for index, placed in build do
+		local all = designs[placed.id]
+		local id = picked[placed.id] or all[math.floor(random() * #all) + 1]
+		picked[placed.id] = id
+		local part = table.clone(placed)
+		part.id = id
+		copy[index] = part
+	end
+	return copy
+end
+
 -- A copy of a build in these colors.
 function BotBuilds.painted(build: Build, coat: { number }): Build
 	local copy: Build = {}
