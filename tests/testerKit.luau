@@ -4,6 +4,7 @@ local BuildRules = require("../src/shared/BuildRules")
 local ColorLocks = require("../src/shared/ColorLocks")
 local Crates = require("../src/shared/Crates")
 local Levels = require("../src/shared/Levels")
+local Looks = require("../src/shared/Looks")
 local Paint = require("../src/shared/Paint")
 local Parts = require("../src/shared/Parts")
 local SaveRecord = require("../src/shared/SaveRecord")
@@ -37,6 +38,9 @@ for color, entry in Paint.palette do
 end
 for finish in Paint.FINISHES do
 	assert(ColorLocks.hasFinish(finish, progress), `The finish {Paint.FINISHES[finish]} is locked`)
+end
+for _, look in Looks.list do
+	assert(save.extras[Looks.key(look.id)], `The look {look.name} is missing`)
 end
 -- Testers start in the hangar, not in the first fight.
 assert(save.firstFightDone, "The first fight would start")
