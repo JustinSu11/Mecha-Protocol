@@ -134,7 +134,7 @@ def streams():
         for i in range(17):
             v = i / 16
             wide = RADIUS * 0.80 + (1.15 - RADIUS * 0.80) * (1 - (1 - v) ** 2.1)
-            line.append(rad(turn + v * (2.3 + 0.9 * ((q * 0.618) % 1)), wide * (1 + 0.09 * math.sin(v * 7 + q * 1.9)), STAR - RADIUS * 0.62 + (MOUTH - STAR + RADIUS * 0.62) * v))
+            line.append(rad(turn + v * 2.6, wide * (1 + 0.06 * math.sin(v * 9 + q)), STAR - RADIUS * 0.62 + (MOUTH - STAR + RADIUS * 0.62) * v))
             sizes.append((0.30 if q % 3 == 0 else 0.15) * (1 - 0.35 * v) * (0.75 + 0.35 * math.sin(v * 8 + q * 2.4)) * min(1, 0.3 + v * 5))
             heat.append((0.40 if q % 3 == 0 else 0.55) + 0.18 * v + 0.14 * math.sin(v * 14 + q * 1.7))
         made.append(rope(line, sizes, heat, 4, 0.3))
