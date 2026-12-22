@@ -6,6 +6,12 @@ On 2026-12-22 Justin pointed at the Roblox game Mech Revolution: that is how mec
 
 These are test renders in Blender, not models from the game.
 
+Later that day Claude built all twelve quadruped legs from that row. Justin said they are good, and that **all the parts should follow that direction**:
+
+![The twelve legs, Junk at the top left to Forbidden at the bottom right](twelve-legs.jpg)
+
+So this is the look for every type of part, not only legs. The flames and rings here are rendered, too.
+
 **Where to look:** the [store page](https://www.roblox.com/games/110794672790515/Mech-Revolution) and the [developer's demo](https://www.youtube.com/watch?v=pxA_pkeiqNA), with a white mech at 3:48 and a dark green one at 2:56. Take the kind of shapes from it. Never copy a mech, name or marking.
 
 ## Every part
@@ -17,7 +23,8 @@ This list is Claude's reading of the game and of the row.
 - **Low and wide.** Legs reach out sideways and the body hangs low between them.
 - **Two colors and one accent.** The accent is a band or a small mark, never a third big area.
 - **Calm surfaces.** Detail sits at the joints and seams.
-- **A theme of its own** for every part, as before. It changes the outline and the materials, on top of these shapes.
+- **A theme of its own** for every part, as before. It shows in the colors, the materials and the glow. Don't bolt objects such as tusks or saw blades onto the shells: Justin turned down legs that had them on 2026-12-22.
+- **The approved shape stays whole.** Scale it evenly, and change the block to fit it, never the other way around.
 
 ## What the grade adds
 

@@ -94,6 +94,8 @@ class Part:
         # How closely hidden faces are looked for, and how big a face may be to go at all, in square studs. With fewer rays,
         # faces that show through a thin gap went missing on most parts. A big one can go missing even with this many.
         self.rays, self.keeps = 1200, 1.0
+        # How wide the soft edge on all painted armor is, in studs. Its big faces stay flat.
+        self.bevel = 0
 
     @contextmanager
     def group(self, name):
@@ -498,6 +500,12 @@ class Part:
             o = bpy.data.objects.new(channel, mesh)
             bpy.context.scene.collection.objects.link(o)
             made.append(o)
+            if self.bevel and channel.split(".")[0] in ("Primary", "Secondary", "Accent"):
+                soft = o.modifiers.new("Soft", "BEVEL")
+                soft.width, soft.segments, soft.harden_normals = self.bevel, 2, True
+                soft.limit_method, soft.angle_limit = "ANGLE", math.radians(28)
+                o.data = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+                o.modifiers.clear()
         return made, removed
 
 
