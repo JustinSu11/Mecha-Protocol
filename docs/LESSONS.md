@@ -493,3 +493,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-22
 - **Check:** by eye: crop the picture to the middle and ask whether you would show only that
 - **Repeats:** 0
+
+### L54. What a part is made of makes sense for its job
+
+- **Meant:** A cannon made of three bells, and one with a column for a barrel, were wrong for the same reason: the objects have nothing to do with firing. Repeating an object and sticking the copies together doesn't make it a gun. Claude first wrote that the bells hid the barrel, which was a guess and wrong.
+- **Sure:** yes
+- **Do:** Start from the machine that does the job, such as a real heavy gun, and put the theme into its details, light and effects. Repeat a piece only when it has a reason, such as twin barrels.
+- **From:** Justin, 2026-12-22
+- **Check:** by eye: ask what each big piece does when the part works
+- **Repeats:** 0

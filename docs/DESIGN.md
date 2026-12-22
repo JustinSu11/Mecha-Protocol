@@ -1359,12 +1359,15 @@ The words are Claude's reading of Justin's verdicts. Use them in feedback, criti
 
 | Word | Not there yet | Right | Too far |
 | --- | --- | --- | --- |
-| Idea | Weak | Clear in one sentence, and the part still reads | Hides the part |
+| Idea | Weak | Clear in one sentence, and the part still reads | Wrong type: looks like another kind of part |
+| Job | Wrong object, such as a barrel made of a column, or one object repeated, such as three bells | Could really do what the part does | Not for a mech: handheld or decoration |
 | One piece | Stuck on | The effect grows out of the model | Covers it |
 | Core | Dull | Alive | Blinding |
 | Movement | Frozen | Calm, one slow loop | Cutscene |
 | Grandeur | Plain | Worth its rarity | Overloaded |
 | Any spot | Hat piece | Fits anywhere | Shapeless |
+
+**The quality bar for each rarity.** Justin named two on 2026-12-22. The Event Horizon railgun is "the perfect representation of quality" for 12 Forbidden, and the Thunderhead flak gun is "a perfect representation of the quality" for 8 Colossus. The other rarities have no confirmed bar yet.
 
 #### Forbidden quality
 
@@ -1397,9 +1400,9 @@ Justin asked for this on 2026-12-22: "Design the parts with their vfx so I can s
 - **Little movement.** One calm loop, such as breathing, slow turning or slight floating. No build-up and burst.
 - **No "hat pieces".** A part has no obvious top. It looks right on the front, the side, the back, the top and underneath, wherever it can be placed. Show each new part in at least two spots.
 - **Rarity shows in how far the effect goes.** The first samples were right for grade 7, and each grade above needs more. Extinction is a slight step up from what was shown for it, and Forbidden follows [its own quality bar](#forbidden-quality).
-- **Verdicts on single parts.** The repair beam with the phoenix egg moves from grade 9 to Forbidden (12), and the owl drone from grade 7 to Extinction (10). Both keep their idea and get what the higher grade needs. Justin called the Final Judgment cannon with its three bells "kind of eh", so it gets a new design. The state of every part is in [the list](references/new-parts/README.md).
+- **Verdicts on single parts.** The repair beam with the phoenix egg moves from grade 9 to Forbidden (12), and the owl drone from grade 7 to Extinction (10). Both keep their idea and get what the higher grade needs. The Final Judgment cannon with its three bells gets a new design: "it just repeated parts that didnt make sense, like if I slapped 3 guitars together and called it a gun". The state of every part is in [the list](references/new-parts/README.md).
 
-**A part reads as its type first, and its theme second** (Claude's reading of the verdict on the bells). The bells hid the cannon and said little about judgment. A cannon has to look like a heavy cannon in black outline, before any effect is added.
+**A part reads as its type first, and its theme second** (Claude's reading). Justin turned down shotguns that "look more like cannons". A cannon has to look like a heavy cannon in black outline, before any effect is added. What it is made of also has to make sense as a gun: one object repeated and stuck together doesn't.
 
 **What each step adds** (Claude's choice). A grade keeps what the ones below it have, and it gets stronger through its design and its light, not through more movement:
 
