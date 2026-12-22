@@ -388,14 +388,6 @@ assert(world.tick() and world.guide() == nil, "The prompt leads a ready player o
 assert(world.player:GetAttribute("GuideAt") == nil, "The marker leads a ready player out of the airlock")
 world.player:SetAttribute("Ready", false)
 assert(world.tick() and world.guide() == "Walk", "The prompt is gone after stepping out of the airlock")
--- A match in between hides it.
-world.mech:SetAttribute("InMatch", true)
-assert(world.tick() and world.guide() == nil)
-world.mech:SetAttribute("InMatch", nil)
--- After a match they woke up in the hangar, and nothing puts them back in.
-world.docked, world.player.Character = true, "body 3"
-assert(world.tick() and world.boards == 2 and world.docked, "It puts a player in who came back from a match")
-world.docked = false
 world.condition = 0.5
 world.destroyTarget()
 assert(world.tick() and world.guide() == "Repair" and world.lent, "No Scrap for the repair")
@@ -416,6 +408,11 @@ world.other = newThing("8", Vector3.new(110, 0, 500))
 assert(world.tick() and world.player:GetAttribute("GuideAt").X == 900, "It leads to someone else's airlock")
 world.player:SetAttribute("Ready", true)
 assert(not world.tick() and world.guide() == nil and target.gone, "The first fight left something behind")
+-- A real match ends it, and nothing puts them back in their mech afterwards.
+local fought = play(newSave())
+fought.mech:SetAttribute("InMatch", true)
+assert(not fought.tick() and fought.guide() == nil and fought.targets[1].gone, "The guide goes on after a real match")
+assert(fought.boards == 1)
 -- The onboarding funnel hears every step in the order the design doc gives, and that the player was in their mech.
 local inMech: { string } = {}
 for _, step in world.reported do
@@ -433,7 +430,7 @@ world.player.Character = "body 1"
 assert(world.tick() and world.boards == 1 and world.guide() == "Walk")
 assert(not world.player:GetAttribute("GuideOnFoot"))
 
--- Skipping ends it for good, without a Rustbox.
+-- Skipping ends it for good. The Rustbox comes after their first match, which tests/freeRustbox.luau checks.
 world = play(newSave())
 world.skip()
 assert(not world.tick() and world.guide() == nil and world.targets[1].gone)

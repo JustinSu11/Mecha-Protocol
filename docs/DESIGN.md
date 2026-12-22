@@ -416,7 +416,7 @@ A new player should be shooting within about a minute and in a real match within
 - **It ends with a reward:** one free Rustbox, opened at their dock. Roblox advises ending the first session on [a moment of joy](https://create.roblox.com/docs/production/game-design/onboarding). The Rustbox is given once per account and is part of what Justin agreed to.
 - **Then the HUD points to an airlock** and shows the time left in the break.
 - **The prompt goes away while the player is ready in an airlock,** also when they walked past the first fight, so it never leads them out again (Claude's choice).
-- A player can skip the first fight, and it never comes back after it is finished or skipped. Skipping it before the repair gives no Rustbox, and the button says so (Claude's choice).
+- A player can skip the first fight, and it never comes back after it is finished or skipped. **Nobody loses the free Rustbox:** a player who skips or ignores the first fight gets it after their first real match, and the match results name it. Justin approved this on 2026-12-22.
 - The first fight gives no XP, no achievements and nothing besides the Rustbox.
 
 ### Bots
@@ -453,9 +453,9 @@ The first fight is in the code too. Claude chose these details:
 
 - The target is a painted copy of the starter mech. Each new player gets their own, up to several in one practice arena.
 - A yellow marker leads along the ring and around each corner into the practice arena, then to the target. It sits at the edge of the screen on the side to turn to, and never covers the prompt. Prompts are shorter on phones. The time to the next match stays above the prompt, and the results card of a match shows as always, because players may ignore the prompts and go fight. The rest of the match text and the alerts stay away meanwhile.
-- Someone who is destroyed wakes up back in their mech and goes on. Someone who leaves their mech is told how to get back in, with the marker on their rig. They stay out until they get in by themselves, and so does anyone who comes back from a match.
+- Someone who is destroyed wakes up back in their mech and goes on. Someone who leaves their mech is told how to get back in, with the marker on their rig. They stay out until they get in by themselves.
 - If the target never hit the player, there is nothing to repair and that step is left out. Driving out of the practice arena repairs the mech as always and also ends the step.
-- If a match takes the player along, the first fight goes on after it.
+- A real match ends the first fight, and its prompts don't come back. Justin approved this on 2026-12-22.
 - The save remembers that the first fight is over, which Justin approved on 2026-12-19. Players who already had XP count as done. Someone who leaves the game halfway starts over next time.
 
 ## Pilots and mechs

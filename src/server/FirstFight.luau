@@ -30,7 +30,7 @@ type Visit = {
 	rustboxes: number,
 	-- The body that was plugged in already.
 	seated: Model?,
-	-- Whether they left their mech or fought a real match. From then on they get in by themselves.
+	-- Whether they left their mech. From then on they get in by themselves.
 	isFree: boolean,
 }
 
@@ -141,10 +141,8 @@ end
 local function step(yard: Model, player: Player, visit: Visit): boolean
 	local mech = Docks.piloted(player)
 	if mech and mech:GetAttribute("InMatch") == true then
-		-- The first fight goes on after the match, but it doesn't put them in their mech anymore.
-		visit.isFree = true
-		show(player, nil, nil)
-		return visit.stage ~= "Airlock"
+		-- Whoever is in a real match needs no guide anymore. If they have no Rustbox yet, the match brings it.
+		return false
 	end
 	-- A crate from a match counts too, so opening any of them ends that step.
 	visit.rustboxes = math.max(visit.rustboxes, rustboxes(player))
@@ -242,7 +240,7 @@ local function run(yard: Model, player: Player)
 	end
 end
 
--- Ends the first fight for good. Skipping it before the target is beaten gives no Rustbox.
+-- Ends the first fight for good. Skipping it before the target is beaten moves the Rustbox to after their first match.
 function FirstFight.skip(player: Player)
 	local visit = visits[player]
 	if visit then
