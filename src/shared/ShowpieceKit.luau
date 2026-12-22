@@ -55,7 +55,7 @@ export type Band = {
 export type Lamp = { at: { number }, color: string, reach: number, bright: number, beats: boolean?, to: string? }
 -- A flat model that lies on the ground under the part, from PartModels. It fades out up to `reach` studs below, and turns `spin`
 -- radians a second. Its Glow has the color `core`.
-export type Ground = { model: string, reach: number, spin: number }
+export type Ground = { model: string, reach: number, spin: number, falls: string? }
 export type Scene = {
 	ID: string,
 	-- Everything starts over after this long.

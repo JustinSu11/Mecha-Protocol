@@ -26,7 +26,7 @@ GEARS = [("Main", 0, 0, BACK_ROW, 5.3, 30, BRASS), ("Left", -7.85, 0, BACK_ROW, 
 GEARS += [("SmallLeft", -8.0, 0, FRONT_ROW, 2.45, 16, (1, 1, 1)), ("SmallRight", 8.0, 0, FRONT_ROW, 2.45, 16, (1, 1, 1))]
 CORNERS = {"TopLeft": (-5, 5), "TopRight": (5, 5), "LowLeft": (-5, -5), "LowRight": (5, -5)}
 GEARS += [(name, x, y, BACK_ROW, 2.55, 14, (1, 1, 1)) for name, (x, y) in CORNERS.items()]
-DIAL, JAW = -0.95, -0.35
+DIAL, JAW = -0.95, -1.0
 
 
 def turned_by(x, y, teeth):
@@ -93,7 +93,7 @@ def hand(p, long, wide, high, turn=0.0):
 
 def jaw(p):
     """The plate that hits: two bars with a round window between them, two ends, and wedges of gold along both edges."""
-    face, start, deep = on(FRONT, JAW), math.asin(3.7 / 5.35), 1.2
+    face, start, deep = on(FRONT, JAW), math.asin(3.7 / 5.35), 1.05
     window = arc(5.35, start, math.pi - start, 14)
     top = [(11.7, 2.95), (11.7, 5.2), (9.5, 7.4), (2.2, 7.4), (1.2, 6.75), (-1.2, 6.75), (-2.2, 7.4), (-9.5, 7.4), (-11.7, 5.2), (-11.7, 2.95), (-9.7, 2.95), (-8.9, 3.7)]
     top += [*reversed(window), (8.9, 3.7), (9.7, 2.95)]
@@ -108,7 +108,7 @@ def jaw(p):
         for i in range(8):
             middle = abs(i - 3.5)
             low, high = (6.05, 7.5) if middle < 2 else (4.6, 7.25)
-            x, long, half = (i - 3.5) * 2.75, (2.95, 2.85, 2.45, 1.95)[int(middle)], 1.25
+            x, long, half = (i - 3.5) * 2.75, (3.66, 3.52, 3.0, 2.35)[int(middle)], 1.25
             base = [(x - half, low), (x + half, low), (x + half, high), (x - half, high)]
             if middle > 3:
                 base = [(x + half if (x + half) < 11 else 11.0, y) if px > x else (max(x - half, -11.0), y) for px, y in base]
@@ -119,8 +119,8 @@ def jaw(p):
             def shrunk(k):
                 return [(tip[0] + (px - tip[0]) * k, tip[1] + (py - tip[1]) * k) for px, py in base]
 
-            # A collar, a groove, and the blade with a blunt point.
-            steps = [(1, 0), (1, 0.28), (0.93, 0.36), (0.93, 0.48), (0.97, 0.52), (0.05, long)]
+            # A thin collar, and a blade as long and as sharp as the block allows.
+            steps = [(1, 0), (1, 0.14), (0.95, 0.2), (0.97, 0.28), (0.03, long)]
             p.loft("Secondary", place, [[(*q, z) for q in shrunk(k)] for k, z in steps])
         for k in range(3):
             for x in (-1, 1):
@@ -177,7 +177,7 @@ def light(objects):
     """What every mech carries. Nothing of it turns on a wall, so each channel stays one piece."""
     for o in objects:
         o.vertex_groups.clear()
-    made = lighten(objects, {"Primary": 1500, "Secondary": 5200, "Accent": 200, "Hardware": 900, "Glow": 1300, "Detail": 500})
+    made = lighten(objects, {"Primary": 1500, "Secondary": 7000, "Accent": 200, "Hardware": 1000, "Glow": 2600, "Detail": 900})
     for o in made:
         o.data.set_sharp_from_angle(angle=math.radians(30))
     return made

@@ -8,14 +8,16 @@ A tire of volcanic rock that floats on molten lava, around a whirlpool of it (`F
 
 | Channel | What it is | Color | Full | Light |
 | --- | --- | --- | --- | --- |
-| `Primary` | The crust: 75 slabs of broken rock | `#645657` | 6,830 | 4,200 |
-| `Secondary` | The rim, five spokes and the hub | `#231d27` | 1,552 | 900 |
-| `Accent` | The red enamel on them | `#8c1a12` | 730 | 349 |
-| `Hardware` | The arm that holds the wheel. Black and red are shades of it | `#8c6464` | 856 | 500 |
-| `Detail` | Bolts and the nut in the middle | `#4c4850` | 946 | 119 |
-| `Glow` | The lava. Darker lava is a shade of the brightest | `#ffa83c` | 8,756 | 2,999 |
+| `Primary` | The crust: 75 slabs of broken rock | `#645657` | 5,568 | 5,568 |
+| `Secondary` | The rim, five spokes and the hub | `#231d27` | 1,994 | 1,400 |
+| `Accent` | The red enamel on them | `#8c1a12` | 870 | 600 |
+| `Hardware` | The arm that holds the wheel. Black and red are shades of it | `#8c6464` | 900 | 600 |
+| `Detail` | Bolts and the axle in the middle | `#4c4850` | 734 | 260 |
+| `Glow` | The lava. Darker lava is a shade of the brightest | `#ffa83c` | 10,504 | 8,999 |
 
-**Two models:** every mech carries the light one, with 9,067 triangles and no bones. The closest few show the full one, with 19,670.
+**Two models:** every mech carries the light one, with 17,427 triangles and no bones. The closest few show the full one, with 20,570.
+
+**Compared again on 2026-12-22,** after Justin said that parts lost detail on the way into the game: the rock had become smooth and even, the cracks wide and flat orange, and the ring stood out in front of the rock. The slabs are broken faces of different shades again, with thin dark-red veins, the cracks are thin, the ring sits deep in the rock, and the hub is open.
 
 **Bones:** 13 that move: the whirlpool and 12 pieces of crust. `src/shared/VolcanoWheel.luau` has how each one moves and all colors of the effect. `src/client/ShowpiecePlayer.luau` plays it.
 
