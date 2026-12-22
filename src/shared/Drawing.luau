@@ -1,9 +1,12 @@
 --!strict
 -- The drawing on a mech with the Blueprint look: a line along every edge of its body, thin ones between its cubes, and on
 -- each side the true width and height in studs. src/client/MechLooks.luau puts it on the mech, and `models/looks/Blueprint.py`
--- makes the pieces.
+-- makes the pieces. The edges on guns, legs and other parts come from PartEdgesLegs.luau and
+-- PartEdgesOther.luau.
 local Looks = require("./Looks")
 local MechLayout = require("./MechLayout")
+local PartEdgesLegs = require("./PartEdgesLegs")
+local PartEdgesOther = require("./PartEdgesOther")
 
 local Drawing = {}
 
@@ -13,9 +16,20 @@ type Cell = MechLayout.Cell
 export type Line = { piece: "Line" | "Thin" | "Rule", cell: Cell, from: Vec, to: Vec }
 -- One sign of a measurement on a flat side. `right` and `up` are the ways it is written, seen from outside.
 export type Mark = { piece: string, cell: Cell, at: Vec, right: Vec, up: Vec }
+-- A flat piece of the body that the climbing light passes. `low` and `high` are the middles of its lower and upper end,
+-- and `wide` is how long both are, to the left and right seen from outside.
+export type Wall = { cell: Cell, face: number, low: Vec, high: Vec, right: Vec, wide: number }
+-- An edge on one mesh of a part, counted from the middle of that mesh.
+export type PartLine = { mesh: string, from: Vec, to: Vec }
 
 -- The most lines on one mech: close by, and on phones or further away.
 Drawing.MOST, Drawing.MOST_LIGHT = 160, 60
+-- The same for the edges on its parts, all of them together. They are shared out evenly.
+Drawing.MOST_PARTS, Drawing.MOST_PARTS_LIGHT = 300, 40
+-- The most walls that the climbing light shows on. Small ones are left out.
+Drawing.MOST_WALLS = 24
+-- How the numbers in PartEdgesLegs.luau are written. models/looks/edges.py has the same.
+local STEP, LETTERS, FIRST = 0.05, 90, 35
 -- A side has to be this many cubes wide to get its width, and this many high to get its height and the ring too, or they
 -- would cover it.
 local WIDE, HIGH = 3, 2
@@ -246,13 +260,107 @@ function Drawing.measures(cubes: { Cell }, taken: { [string]: boolean }): ({ Mar
 			end
 		end
 		local w, h = wide * CELL, high * CELL
-		measure(spot(MARGIN, INSET), spot(w - MARGIN, INSET), right, w, 0.6)
+		measure(spot(MARGIN, INSET), spot(w - MARGIN, INSET), right, w, 0.42)
 		if high >= HIGH then
 			measure(spot(w - INSET, INSET * 2), spot(w - INSET, h - MARGIN), up, h, 0.6)
 			mark("Ring", spot(w * RING_X, h * (1 - RING_Y)), right)
 		end
 	end
 	return marks, lines
+end
+
+-- The longest edges of a part, at most this many. `model` is the name of its model in PartModels.
+function Drawing.partLines(model: string, most: number): { PartLine }
+	local lines: { PartLine } = {}
+	for mesh, text in PartEdgesLegs[model] or PartEdgesOther[model] or {} do
+		local function number(at: number): number
+			local high, low = string.byte(text, at, at + 1)
+			return ((high - FIRST) * LETTERS + low - FIRST - LETTERS * LETTERS / 2) * STEP
+		end
+		local function point(at: number): Vec
+			return vec(number(at), number(at + 2), number(at + 4))
+		end
+		for at = 1, #text, 12 do
+			table.insert(lines, { mesh = mesh, from = point(at), to = point(at + 6) })
+		end
+	end
+	local function long(line: PartLine): number
+		return length(add(line.to, line.from, -1))
+	end
+	table.sort(lines, function(a: PartLine, b: PartLine): boolean
+		local one, other = long(a), long(b)
+		if one ~= other then
+			return one > other
+		end
+		return `{a.mesh} {MechLayout.cellKey(a.from)}` < `{b.mesh} {MechLayout.cellKey(b.from)}`
+	end)
+	return table.move(lines, 1, math.min(most, #lines), 1, {})
+end
+
+-- The upright and slanted sides of a body in as few pieces as possible, the biggest first. `taken` is as above.
+function Drawing.walls(cubes: { Cell }, slopes: { Looks.Slope }, taken: { [string]: boolean }): { Wall }
+	-- The sides by the way they look, with a slanted one apart from an upright one.
+	local open: { [string]: { cell: Cell, face: number, isSlope: boolean } } = {}
+	local function keyOf(cell: Cell, face: number, isSlope: boolean): string
+		return `{face} {isSlope} {MechLayout.cellKey(cell)}`
+	end
+	for _, cell in cubes do
+		for face = 3, 6 do
+			if not taken[MechLayout.cellKey(add(cell, MechLayout.faceOut(face), 1))] then
+				open[keyOf(cell, face, false)] = { cell = cell, face = face, isSlope = false }
+			end
+		end
+	end
+	for _, slope in slopes do
+		open[keyOf(slope.cell, slope.face, true)] = { cell = slope.cell, face = slope.face, isSlope = true }
+	end
+	local up = vec(0, 1, 0)
+	-- How many sides go on to the right of this one, if it is the first of its row.
+	local function rowFrom(cell: Cell, face: number, isSlope: boolean, right: Vec): number
+		if not open[keyOf(cell, face, isSlope)] or open[keyOf(add(cell, right, -1), face, isSlope)] then
+			return 0
+		end
+		local wide = 1
+		while open[keyOf(add(cell, right, wide), face, isSlope)] do
+			wide += 1
+		end
+		return wide
+	end
+	local walls: { Wall } = {}
+	for _, side in open do
+		local cell, face, isSlope = side.cell, side.face, side.isSlope
+		local out = MechLayout.faceOut(face)
+		local right = cross(up, out)
+		local wide = rowFrom(cell, face, isSlope, right)
+		-- Rows of the same length on top of each other are one wall.
+		if wide == 0 or (not isSlope and rowFrom(add(cell, up, -1), face, isSlope, right) == wide) then
+			continue
+		end
+		local high = 1
+		while not isSlope and rowFrom(add(cell, up, high), face, isSlope, right) == wide do
+			high += 1
+		end
+		local middle = add(MechLayout.cellMiddle(cell), right, (wide - 1) * CELL / 2)
+		local foot = add(add(middle, up, -CELL / 2), out, CELL / 2)
+		table.insert(walls, {
+			cell = cell,
+			face = face,
+			low = foot,
+			high = add(add(foot, up, high * CELL), out, if isSlope then -CELL else 0),
+			right = right,
+			wide = wide * CELL,
+		})
+	end
+	local function size(wall: Wall): number
+		return wall.wide * length(add(wall.high, wall.low, -1))
+	end
+	table.sort(walls, function(a: Wall, b: Wall): boolean
+		if math.abs(size(a) - size(b)) > 0.01 then
+			return size(a) > size(b)
+		end
+		return `{a.face} {MechLayout.cellKey(a.cell)}` < `{b.face} {MechLayout.cellKey(b.cell)}`
+	end)
+	return table.move(walls, 1, math.min(Drawing.MOST_WALLS, #walls), 1, {})
 end
 
 -- How brightly a line is lit, from 0 to 1, while the light that climbs over the drawing is at this height. `low` and

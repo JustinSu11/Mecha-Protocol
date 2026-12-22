@@ -40,6 +40,7 @@ local ROOM: { [Moment]: Vector3 } = {
 local BLOOMS = 30
 -- Blueprint builds the mech into its lines from the feet up, until this many seconds after they are drawn.
 local BUILT = 1.3
+local MOST_LINES = Drawing.MOST + Drawing.MOST_PARTS
 -- A still picture of each moment, for players who asked for less motion.
 local STILL: { [Moment]: number } = { Fight = 0, Arrival = 2.5, Destroyed = STANDS + 1.9 }
 
@@ -81,7 +82,7 @@ function LookStage.create(view: ViewportFrame): Stage
 	end
 
 	local function drawnArrival(from: Instance, ground: CFrame)
-		local parts, lasts, step = BlueprintShow.arrival(from, worn, ground, CFrame.identity, Drawing.MOST)
+		local parts, lasts, step = BlueprintShow.arrival(from, worn, ground, CFrame.identity, MOST_LINES)
 		add(parts)
 		move = function(time: number)
 			local at = time % CAGE_AGAIN
@@ -95,7 +96,7 @@ function LookStage.create(view: ViewportFrame): Stage
 	local function scrapped(from: Instance, ground: CFrame)
 		-- Readable from where the camera starts.
 		local page = ground * CFrame.Angles(0, PartPreview.TURN, 0)
-		local parts, lasts, step = BlueprintShow.scrapped(from, worn, page, CFrame.identity, Drawing.MOST)
+		local parts, lasts, step = BlueprintShow.scrapped(from, worn, page, CFrame.identity, MOST_LINES)
 		add(parts)
 		move = function(time: number)
 			local at = time % (STANDS + lasts + STANDS) - STANDS

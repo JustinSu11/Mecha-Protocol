@@ -1,8 +1,8 @@
 --!strict
 -- Shows the mech look that a player wears on their mech, on every device. For Overgrown that is moss, flowers and vines on
 -- the free sides of the body, and a few fireflies. Looks.luau says where they grow. For Blueprint it is a drawing: white
--- edges, a fine grid, the body's sizes in studs, and a light that slowly climbs over it. Drawing.luau says where its lines
--- are. The server paints the mech.
+-- edges on the body and on every part, a fine grid, the body's sizes in studs, and a light that slowly climbs over it.
+-- Drawing.luau says where its lines are. The server paints the mech.
 -- The pieces hang on the blocks they belong to, so they break off, fade and cloak together with them.
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -33,17 +33,50 @@ local LEAST_CHANGE = 0.04
 local OFF = 0.12
 -- The name of the fine grid on the cubes.
 local GRID = "BlueprintGrid"
+-- How much thicker a line gets where the climbing light is.
+local SWELL = 0.7
+-- The band of light on the walls: how many studs of a wall it covers, and how many studs before the end of a wall it
+-- starts to go out.
+local BAND, BAND_ENDS = 11, 3
+-- The soft glow where the climbing light crosses a gun or a leg: its color, its size in studs, and how far it is moved
+-- toward the camera so the part doesn't hide it.
+local GLOW, GLOW_WIDE, GLOW_NEAR = Color3.fromRGB(143, 212, 255), 15, 6
+local SOFT = "rbxasset://textures/particles/sparkles_main.dds"
 
 type Strength = "Full" | "Light"
 -- One copy of the piece with this name, for the block in this cell. `at` is where it is held, counted from the middle of
--- the mech. The key is the same as long as nothing about it changes.
-export type Item = { key: string, piece: string, cell: MechLayout.Cell, at: CFrame, scale: Vector3 }
-type Lit = { part: BasePart, low: number, high: number, share: number }
+-- the mech. The key is the same as long as nothing about it changes. An edge of a part is held by one mesh of it instead,
+-- `on`, at `onAt` from its middle, so it moves with a leg that steps or a gun that aims.
+export type Item = {
+	key: string,
+	piece: string,
+	cell: MechLayout.Cell,
+	at: CFrame,
+	scale: Vector3,
+	on: BasePart?,
+	onAt: CFrame?,
+}
+type Lit = { part: BasePart, size: Vector3, low: number, high: number, share: number }
+-- The glow on one gun or leg, with its edges.
+type Glow = { at: Attachment, light: ParticleEmitter, edges: { Item } }
+-- The light on one wall. `low` and `high` are the ends of the wall counted from the block that holds it.
+type Band = {
+	beam: Beam,
+	left: Attachment,
+	right: Attachment,
+	low: CFrame,
+	high: CFrame,
+	from: number,
+	to: number,
+	wide: number,
+}
 type Shown = {
 	strength: Strength,
 	parts: { [string]: BasePart },
 	-- The lines that the climbing light passes, and since when it climbs.
 	lines: { [string]: Lit },
+	bands: { Band },
+	glows: { Glow },
 	time: number,
 	flies: Part?,
 	-- Whether the mech lost or got a block since the pieces were chosen.
@@ -97,6 +130,8 @@ type Body = {
 	slopes: { Looks.Slope },
 	taken: { [string]: boolean },
 	blocks: { [string]: BasePart },
+	-- The parts that have a model of their own, such as guns and legs, and a cell of each.
+	parts: { { block: BasePart, skin: Model, cell: MechLayout.Cell } },
 }
 
 -- A block's place counted from the middle of the mech, on the grid: with every step the body bounces a bit.
@@ -116,7 +151,7 @@ local function onGrid(origin: CFrame, block: BasePart): CFrame
 end
 
 local function read(mech: Instance, origin: CFrame): Body
-	local body: Body = { cubes = {}, slopes = {}, taken = {}, blocks = {} }
+	local body: Body = { cubes = {}, slopes = {}, taken = {}, blocks = {}, parts = {} }
 	for _, block in mech:GetChildren() do
 		if not block:IsA("BasePart") or not Parts.list[block.Name] then
 			continue
@@ -135,6 +170,10 @@ local function read(mech: Instance, origin: CFrame): Body
 			if shape == "JunkCube" or shape == "JunkFrame" then
 				table.insert(body.cubes, cell)
 			end
+		end
+		local skin = if Parts.block[block.Name] then nil else block:FindFirstChild("Skin")
+		if skin and skin:IsA("Model") and cells[1] then
+			table.insert(body.parts, { block = block, skin = skin, cell = cells[1] })
 		end
 		-- A slope that stands upright falls to its front.
 		if shape == "JunkSlope" and at.UpVector.Y > 0.9 and #cells == 1 then
@@ -216,8 +255,36 @@ function MechLooks.along(from: Vector3, to: Vector3): CFrame
 	return if way.Magnitude < 0.01 then CFrame.new(from) else CFrame.lookAlong((from + to) / 2, way, up)
 end
 
+-- The edges of the guns, legs and other parts. `origin` is the middle of the mech.
+local function partItems(body: Body, origin: CFrame, isFull: boolean): { Item }
+	local items: { Item } = {}
+	local most = if isFull then Drawing.MOST_PARTS else Drawing.MOST_PARTS_LIGHT
+	for _, part in body.parts do
+		local model = part.skin:GetAttribute("Model")
+		local lines = if type(model) == "string" then Drawing.partLines(model, most // #body.parts) else {}
+		for index, line in lines do
+			local mesh = part.skin:FindFirstChild(`Body_{line.mesh}`, true)
+			if not mesh or not mesh:IsA("BasePart") then
+				continue
+			end
+			local from, to = toVector(line.from), toVector(line.to)
+			local onAt = MechLooks.along(from, to)
+			table.insert(items, {
+				key = `{line.mesh} {index} {MechLayout.cellKey(part.cell)}`,
+				piece = "Thin",
+				cell = part.cell,
+				at = origin:ToObjectSpace(mesh.CFrame) * onAt,
+				scale = Vector3.new(1, 1, (to - from).Magnitude / CELL),
+				on = mesh,
+				onAt = onAt,
+			})
+		end
+	end
+	return items
+end
+
 -- The lines of Blueprint, and the measurements if the mech is close by.
-local function drawingItems(body: Body, isFull: boolean): { Item }
+local function drawingItems(body: Body, origin: CFrame, isFull: boolean): { Item }
 	local items: { Item } = {}
 	for _, line in Drawing.lines(body.cubes, body.slopes, if isFull then Drawing.MOST else Drawing.MOST_LIGHT) do
 		table.insert(items, lineItem(line))
@@ -234,6 +301,7 @@ local function drawingItems(body: Body, isFull: boolean): { Item }
 			scale = Vector3.one,
 		})
 	end
+	table.move(partItems(body, origin, isFull), 1, Drawing.MOST_PARTS, #items + 1, items)
 	if not isFull then
 		return items
 	end
@@ -254,8 +322,13 @@ local function drawingItems(body: Body, isFull: boolean): { Item }
 	return items
 end
 
-local function itemsOf(id: string, body: Body, isFull: boolean): { Item }
-	return if id == "Blueprint" then drawingItems(body, isFull) else plantItems(body, isFull)
+local function itemsOf(id: string, body: Body, origin: CFrame, isFull: boolean): { Item }
+	return if id == "Blueprint" then drawingItems(body, origin, isFull) else plantItems(body, isFull)
+end
+
+-- What a piece hangs on.
+local function holderOf(body: Body, item: Item): BasePart?
+	return item.on or body.blocks[MechLayout.cellKey(item.cell)]
 end
 
 -- Holds a piece on its block, or returns nothing if the piece isn't there.
@@ -265,7 +338,9 @@ local function hang(body: Body, origin: CFrame, item: Item, templates: Instance,
 		return nil
 	end
 	local block = body.blocks[MechLayout.cellKey(item.cell)]
-	local part = join(template, block, onGrid(origin, block):Inverse() * item.at, item.scale)
+	local part = if item.on and item.onAt
+		then join(template, item.on, item.onAt, item.scale)
+		else join(template, block, onGrid(origin, block):Inverse() * item.at, item.scale)
 	-- Light throws no shadow.
 	part.CastShadow = isFull and template.Material ~= Enum.Material.Neon
 	return part
@@ -290,6 +365,129 @@ local function addGrid(body: Body, templates: Instance)
 	end
 end
 
+local function removeBands(bands: { Band })
+	for _, band in bands do
+		band.beam:Destroy()
+		band.left:Destroy()
+		band.right:Destroy()
+	end
+end
+
+-- One band of light for each wall. They stay off until the light gets there.
+local function addBands(body: Body, origin: CFrame, templates: Instance): { Band }
+	local template = templates:FindFirstChild("Band")
+	local bands: { Band } = {}
+	if not template or not template:IsA("Beam") then
+		return bands
+	end
+	for _, wall in Drawing.walls(body.cubes, body.slopes, body.taken) do
+		local block = body.blocks[MechLayout.cellKey(wall.cell)]
+		local low, high, along = toVector(wall.low), toVector(wall.high), toVector(wall.right)
+		local up = (high - low).Unit
+		-- The width of a beam goes along the Y of its ends.
+		local turn = CFrame.fromMatrix(along:Cross(up) * OFF, along, up)
+		local home = onGrid(origin, block):Inverse()
+		local beam, left, right = template:Clone(), Instance.new("Attachment"), Instance.new("Attachment")
+		beam.Name, left.Name, right.Name = "BlueprintBand", "BlueprintLeft", "BlueprintRight"
+		beam.Attachment0, beam.Attachment1 = left, right
+		beam.Enabled = false
+		left.Parent, right.Parent, beam.Parent = block, block, block
+		table.insert(bands, {
+			beam = beam,
+			left = left,
+			right = right,
+			low = home * (turn + low),
+			high = home * (turn + high),
+			from = low.Y,
+			to = high.Y,
+			wide = wall.wide,
+		})
+	end
+	return bands
+end
+
+local function removeGlows(glows: { Glow })
+	for _, glow in glows do
+		glow.at:Destroy()
+	end
+end
+
+-- One soft glow for each gun, leg or other part that has drawn edges.
+local function addGlows(items: { Item }): { Glow }
+	local glows: { Glow }, ofPart: { [Instance]: Glow } = {}, {}
+	for _, item in items do
+		local skin = if item.on then item.on:FindFirstAncestorWhichIsA("Model") else nil
+		if not skin then
+			continue
+		end
+		local glow = ofPart[skin]
+		if not glow then
+			local at, light = Instance.new("Attachment"), Instance.new("ParticleEmitter")
+			at.Name = "BlueprintGlow"
+			light.Texture, light.Color = SOFT, ColorSequence.new(GLOW)
+			light.LightEmission, light.LightInfluence, light.ZOffset = 1, 0, GLOW_NEAR
+			light.Size = NumberSequence.new(GLOW_WIDE)
+			-- Short ones that fade in and out over each other, so it is one glow that starts and ends softly.
+			light.Rate, light.Lifetime, light.Speed = 12, NumberRange.new(0.4), NumberRange.new(0)
+			light.Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 1),
+				NumberSequenceKeypoint.new(0.5, 0.75),
+				NumberSequenceKeypoint.new(1, 1),
+			})
+			light.LockedToPart, light.Enabled = true, false
+			light.Parent, at.Parent = at, item.on
+			glow = { at = at, light = light, edges = {} }
+			ofPart[skin] = glow
+			table.insert(glows, glow)
+		end
+		table.insert(glow.edges, item)
+	end
+	return glows
+end
+
+-- Moves each glow to the middle of the edges that the climbing light crosses. Without `height` they are off.
+local function glowAt(glows: { Glow }, height: number?)
+	for _, glow in glows do
+		local sum, count, on = Vector3.zero, 0, nil :: BasePart?
+		for _, item in if height then glow.edges else {} do
+			local onAt = item.onAt or CFrame.identity
+			local rise, long = item.at.LookVector.Y, item.scale.Z * CELL
+			-- How far along the edge the light crosses it, from its middle.
+			local along = if math.abs(rise) > 0.05 then ((height or 0) - item.at.Y) / rise else math.huge
+			if math.abs(along) <= long / 2 and (on == nil or on == item.on) then
+				on = item.on
+				sum += onAt.Position + onAt.LookVector * along
+				count += 1
+			end
+		end
+		glow.light.Enabled = count > 0
+		if on and count > 0 then
+			glow.at.Parent = on
+			glow.at.Position = sum / count
+		end
+	end
+end
+
+-- Shows the band of light where the climbing light crosses each wall. Without `height` it is off.
+local function shine(bands: { Band }, height: number?)
+	for _, band in bands do
+		local long = (band.high.Position - band.low.Position).Magnitude
+		local share = if height then (height - band.from) / (band.to - band.from) else -1
+		-- It goes out softly before the wall ends, so it never sticks out over it.
+		local room = math.min(share, 1 - share) * long
+		local isOn = room > 0
+		band.beam.Enabled = isOn
+		if isOn then
+			local at = band.low:Lerp(band.high, share)
+			band.left.CFrame = at * CFrame.new(-band.wide / 2, 0, 0)
+			band.right.CFrame = at * CFrame.new(band.wide / 2, 0, 0)
+			local wide = math.min(BAND, 2 * room)
+			band.beam.Width0, band.beam.Width1 = wide, wide
+			band.beam.Transparency = NumberSequence.new(1 - math.min(1, room / BAND_ENDS))
+		end
+	end
+end
+
 local function removeGrid(mech: Instance)
 	for _, block in mech:GetChildren() do
 		for _, item in block:GetChildren() do
@@ -309,17 +507,21 @@ local function dressUp(mech: Model, root: BasePart, now: Shown, templates: Insta
 	local isFull, id = now.strength == "Full", templates.Name
 	local body = read(mech, root.CFrame)
 	local wanted: { [string]: Item } = {}
-	local items = itemsOf(id, body, isFull)
+	local items = itemsOf(id, body, root.CFrame, isFull)
 	for _, item in items do
 		wanted[item.key] = item
 	end
 	if id == "Blueprint" then
 		wholes[mech] = wholes[mech] or { items = items, root = root }
 		addGrid(body, templates)
+		removeBands(now.bands)
+		removeGlows(now.glows)
+		now.bands = if isFull then addBands(body, root.CFrame, templates) else {}
+		now.glows = if isFull then addGlows(items) else {}
 	end
 	for key, part in table.clone(now.parts) do
 		local item = wanted[key]
-		if not item or part.Parent ~= body.blocks[MechLayout.cellKey(item.cell)] then
+		if not item or part.Parent ~= holderOf(body, item) then
 			part:Destroy()
 			now.parts[key], now.lines[key] = nil, nil
 		end
@@ -331,7 +533,13 @@ local function dressUp(mech: Model, root: BasePart, now: Shown, templates: Insta
 			if item.piece == "Line" or item.piece == "Thin" then
 				local reach = math.abs(item.at.LookVector.Y) * item.scale.Z * CELL / 2
 				part.Color = INK
-				now.lines[key] = { part = part, low = item.at.Y - reach, high = item.at.Y + reach, share = 0 }
+				now.lines[key] = {
+					part = part,
+					size = part.Size,
+					low = item.at.Y - reach,
+					high = item.at.Y + reach,
+					share = 0,
+				}
 			end
 		end
 	end
@@ -345,6 +553,7 @@ local function light(lines: { [string]: Lit }, height: number?)
 		if math.abs(share - line.share) > LEAST_CHANGE or (share == 0 and line.share ~= 0) then
 			line.share = share
 			line.part.Color = INK:Lerp(LIT, share)
+			line.part.Size = line.size * Vector3.new(1 + SWELL * share, 1 + SWELL * share, 1)
 		end
 	end
 end
@@ -356,7 +565,10 @@ local function climb(mech: Model, now: Shown, passed: number)
 	end
 	now.time += passed
 	local from, to = low.Y - CLIMB_MORE, high.Y + CLIMB_MORE
-	light(now.lines, from + (to - from) * (now.time % CLIMB) / CLIMB)
+	local height = from + (to - from) * (now.time % CLIMB) / CLIMB
+	light(now.lines, height)
+	shine(now.bands, height)
+	glowAt(now.glows, height)
 end
 
 -- The lines of a drawing on a mech that is whole, counted from the middle of the mech, and where that is.
@@ -366,7 +578,7 @@ function MechLooks.drawing(mech: Model): ({ Item }, CFrame)
 	if not root then
 		return {}, CFrame.identity
 	end
-	local items = if whole then whole.items else itemsOf("Blueprint", read(mech, root.CFrame), true)
+	local items = if whole then whole.items else itemsOf("Blueprint", read(mech, root.CFrame), root.CFrame, true)
 	return items, root.CFrame
 end
 
@@ -374,7 +586,7 @@ end
 -- `mech`, counted from the middle of the world.
 function MechLooks.dress(mech: Instance, templates: Instance, isFull: boolean): { Item }
 	local body = read(mech, CFrame.identity)
-	local items = itemsOf(templates.Name, body, isFull)
+	local items = itemsOf(templates.Name, body, CFrame.identity, isFull)
 	for _, item in items do
 		local part = hang(body, CFrame.identity, item, templates, isFull)
 		if part then
@@ -399,6 +611,8 @@ local function remove(mech: Model)
 			part:Destroy()
 		end
 		removeGrid(mech)
+		removeBands(now.bands)
+		removeGlows(now.glows)
 		if now.flies then
 			now.flies:Destroy()
 		end
@@ -410,6 +624,8 @@ local function add(mech: Model, strength: Strength): Shown
 		strength = strength,
 		parts = {},
 		lines = {},
+		bands = {},
+		glows = {},
 		time = 0,
 		flies = nil,
 		isOld = true,
@@ -464,6 +680,8 @@ local function refresh(mechs: Instance)
 			if templates.Name == "Blueprint" then
 				if not isLively then
 					light(current.lines)
+					shine(current.bands)
+					glowAt(current.glows)
 				end
 			elseif isLively and not current.flies then
 				current.flies = addFlies(mech, root)

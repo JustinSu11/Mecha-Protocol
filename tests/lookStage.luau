@@ -17,23 +17,38 @@ end
 -- For Blueprint: a drawing of two upright lines and a level one on top, in the pieces of models/looks/Blueprint.py.
 local drawn = Instance.new("Model")
 drawn.Name = "Blueprint"
-for _, name in { "Line", "Floor", "Strip", "StripEnd", "Roll", "Stamp1", "Stamp2" } do
+for _, name in { "Line", "Thin", "Floor", "Strip", "StripEnd", "Roll", "Stamp1", "Stamp2" } do
 	local piece = Instance.new("MeshPart")
-	piece.Name, piece.Size, piece.Parent = name, if name == "Line" then Vector3.new(1, 1, 10) else Vector3.one, drawn
+	piece.Name, piece.Size, piece.Parent =
+		name, if name == "Line" or name == "Thin" then Vector3.new(1, 1, 10) else Vector3.one, drawn
 end
 local worn = {}
+local corner = { x = 0, y = 0, z = 0 }
 for _, x in { -20, 20 } do
 	table.insert(worn, {
 		piece = "Line",
+		cell = corner,
 		at = CFrame.lookAlong(Vector3.new(x, 20, 0), Vector3.yAxis, Vector3.xAxis),
 		scale = Vector3.new(1, 1, 4),
 	})
 end
 table.insert(worn, {
 	piece = "Line",
+	cell = corner,
 	at = CFrame.lookAlong(Vector3.new(0, 40, 0), Vector3.xAxis),
 	scale = Vector3.new(1, 1, 4),
 })
+-- And two edges of a leg on its right side: the shin, and a toe that points back in under the mech.
+for _, ends in { { Vector3.new(45, 45, 5), Vector3.new(48, 12, 5) }, { Vector3.new(48, 12, 5), Vector3.new(45, 0, 5) } } do
+	local way = ends[2] - ends[1]
+	table.insert(worn, {
+		piece = "Thin",
+		cell = { x = 2, y = 2, z = 0 },
+		at = CFrame.lookAlong((ends[1] + ends[2]) / 2, way, Vector3.zAxis),
+		scale = Vector3.new(1, 1, way.Magnitude / 10),
+		on = drawn,
+	})
+end
 
 local Looks = require("../src/shared/Looks")
 
@@ -116,7 +131,7 @@ local environment: { [string]: any } = {
 		end,
 	},
 }
-for _, name in { "CFrame", "Vector3", "Enum", "Instance" } do
+for _, name in { "CFrame", "Vector2", "Vector3", "Enum", "Instance" } do
 	environment[name] = roblox[name]
 end
 local function read(name: string): any
@@ -217,6 +232,16 @@ assert(drawnFirst and builtIn and standsAlone, "the mech isn't drawn first and t
 
 -- Destroyed: only the lines are left, they end up flat on the paper, the paper gets a stamp, and all of it is rolled up.
 stage.play("Destroyed")
+-- The leg lies stretched out, with its toe as the farthest point. A toe that lands inside the shin looks like a leg that
+-- turned over.
+local function reach(line: any): number
+	local far = 0
+	for _, side in { -0.5, 0.5 } do
+		local spot = line.CFrame.Position + line.CFrame.LookVector * line.Size.Z * side
+		far = math.max(far, math.sqrt(spot.X ^ 2 + spot.Z ^ 2))
+	end
+	return far
+end
 local flat, stamped, rolledUp = false, false, false
 for _ = 1, 20 * 4.5 do
 	stage.step(1 / 20)
@@ -226,7 +251,11 @@ for _ = 1, 20 * 4.5 do
 	for _, line in lines do
 		isFlat = isFlat and line.CFrame.Y < 1.1 and math.abs(line.CFrame.LookVector.Y) < 0.01
 	end
-	flat = flat or (isFlat and paper == 12)
+	if isFlat and paper >= 15 then
+		flat = true
+		local leg = seen("Thin")
+		assert(#leg == 2 and reach(leg[2]) > reach(leg[1]) + 1, "the toe turns over when the drawing folds")
+	end
 	stamped = stamped or (isFlat and #seen("Stamp1") == 1)
 	rolledUp = rolledUp or (#seen("Roll") == 1 and #lines == 0 and #seen("Stamp1") + #seen("Stamp2") == 0 and paper < 4)
 end

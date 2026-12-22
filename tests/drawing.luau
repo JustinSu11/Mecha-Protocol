@@ -93,4 +93,50 @@ assert(covered.Digit4 == 1 and not covered.Digit2 and not covered.Ring, "signs b
 -- The climbing light is brightest at its own height.
 assert(Drawing.lit(10, 10, 10) == 1 and Drawing.lit(0, 20, 10) == 1, "the light passes a line and it stays dark")
 assert(Drawing.lit(10, 10, 40) < 0.01, "a line is lit from 30 studs away")
+
+-- The walls it shows on: the four sides of the box, each in one piece, and nothing behind the leg.
+local plain, plainTaken = box(4, 2, 6)
+local walls = Drawing.walls(plain, {}, plainTaken)
+assert(#walls == 4, `{#walls} walls on a box`)
+local area = 0
+for _, wall in walls do
+	assert(wall.low.y == 0 and wall.high.y == 20, "a wall of 2 cubes isn't 20 studs high")
+	area += wall.wide * 20
+end
+assert(area == 2 * (40 + 60) * 20, `the walls cover {area} square studs`)
+area = 0
+for _, wall in Drawing.walls(cubes, {}, taken) do
+	area += wall.wide * (wall.high.y - wall.low.y)
+end
+assert(area == 2 * (40 + 60) * 20 - 40 * 10, "light on a wall behind a leg")
+-- A slope leans back by one cube, and its wall with it.
+local leaning = Drawing.walls({}, slope, { ["0,1,0"] = true })
+assert(#leaning == 1 and leaning[1].high.y - leaning[1].low.y == 10, "no light on a slope")
+assert(math.abs(leaning[1].high.z - leaning[1].low.z) == 10, "the light on a slope doesn't lean")
+
+-- Every gun and leg in the game has edges to draw, inside its own block, with the longest first.
+local Parts = require("../src/shared/Parts")
+local DRAWN = { Leg = true, SpiderLeg = true, ArchSpiderLeg = true, QuadLeg = true, Railgun = true, Launcher = true }
+local checked = 0
+for id, part in Parts.list do
+	if DRAWN[Parts.jobs[id]] then
+		checked += 1
+		local edges = Drawing.partLines(id, 1000)
+		assert(#edges >= 8, `{#edges} edges on {id}. Run models/looks/edges.py`)
+		local before = math.huge
+		for _, edge in edges do
+			local x, y, z = edge.to.x - edge.from.x, edge.to.y - edge.from.y, edge.to.z - edge.from.z
+			local long = math.sqrt(x * x + y * y + z * z)
+			assert(long <= before + 0.001 and long > 1, `the edges of {id} aren't sorted`)
+			before = long
+			for axis, size in { x = part.size[1], y = part.size[2], z = part.size[3] } do
+				local reach = math.max(math.abs((edge.from :: any)[axis]), math.abs((edge.to :: any)[axis]))
+				assert(reach <= size / 2 + 0.5, `an edge outside of {id}`)
+			end
+		end
+		assert(#Drawing.partLines(id, 5) == 5, "more edges than asked for")
+	end
+end
+assert(checked > 100, `only {checked} parts checked`)
+assert(#Drawing.partLines("NoSuchPart", 10) == 0, "edges on a part that doesn't exist")
 print("drawing: ok")

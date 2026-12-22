@@ -19,15 +19,22 @@ local STAMP_FROM, STAMPED, ROLL_FROM = 1.25, 1.39, 2.25
 BlueprintShow.STAMPED = STAMPED
 BlueprintShow.ROLLED = 3.05
 -- The width of the sheet and of each strip of it, in studs, as models/looks/Blueprint.py makes them.
-local SHEET, STRIP = 120, 10
+local SHEET, STRIP = 150, 10
 -- How thick the roll starts and how much it gains.
 local ROLL, ROLL_GAINS = 1.5, 5
+-- The width of a block.
+local CELL = 10
 -- How far above the ground the paper, the folded lines and the stamp lie.
 local PAPER_UP, LINES_UP, STAMP_UP = 0.6, 0.4, 0.8
 -- From how high the stamp falls, and how much larger it starts.
 local STAMP_FALLS, STAMP_LARGE = 30, 0.9
 -- A line that runs level is drawn from one end to the other while the drawing grows by this much, in studs.
 local LEVEL = 4
+-- The drawn edges of a gun or a leg fade over this many studs while the real one rises into them.
+local MEETS = 6
+-- A part this tall is a leg. Its foot lands farther out than its knee, by up to this share of its height, and stays this
+-- close to the middle of the paper. Pressed straight down, a foot that points inward would turn over.
+local TALL, FOOT_OUT, FOOT_NEAR = 30, 0.6, 70
 
 -- 0 before `from`, 1 after `to`, and soft at both ends.
 local function ease(from: number, to: number, now: number): number
@@ -62,7 +69,8 @@ local function put(piece: Piece, at: CFrame, scale: Vector3)
 	piece.part.CFrame = at * CFrame.new(-piece.pivot * scale)
 end
 
-type Line = { piece: Piece, from: Vector3, to: Vector3 }
+-- `part` is the gun or leg that a line belongs to, by its cell, or "" for the body, and `cell` is the middle of that cell.
+type Line = { piece: Piece, from: Vector3, to: Vector3, part: string, cell: Vector3 }
 
 -- The first `most` lines of a mech, with their ends counted from the middle of the mech and the lower end first.
 local function linesOf(pieces: Instance, items: { MechLooks.Item }, most: number, parts: { BasePart }): { Line }
@@ -78,7 +86,11 @@ local function linesOf(pieces: Instance, items: { MechLooks.Item }, most: number
 			if from.Y > to.Y then
 				from, to = to, from
 			end
-			table.insert(lines, { piece = piece, from = from, to = to })
+			local cell = Vector3.new(item.cell.x + 0.5, item.cell.y + 0.5, item.cell.z + 0.5) * CELL
+			table.insert(
+				lines,
+				{ piece = piece, from = from, to = to, part = if item.on then tostring(cell) else "", cell = cell }
+			)
 		end
 	end
 	return lines
@@ -94,24 +106,62 @@ local function heights(lines: { Line }): (number, number)
 	return low, high
 end
 
+-- How far a leg lays each stud of its height outward when it is folded, and from which height down.
+type Lay = { top: number, out: Vector3 }
+
+local function laysOf(lines: { Line }): { [string]: Lay }
+	local parts: { [string]: { Line } } = {}
+	for _, line in lines do
+		if line.part ~= "" then
+			parts[line.part] = parts[line.part] or {}
+			table.insert(parts[line.part], line)
+		end
+	end
+	local lays: { [string]: Lay } = {}
+	for name, own in parts do
+		local low, high = heights(own)
+		local middle, far = Vector3.zero, 0
+		for _, line in own do
+			middle += (line.from + line.to) / 2 / #own
+			far = math.max(
+				far,
+				Vector2.new(line.from.X, line.from.Z).Magnitude,
+				Vector2.new(line.to.X, line.to.Z).Magnitude
+			)
+		end
+		local out = (middle - own[1].cell) * Vector3.new(1, 0, 1)
+		if high - low >= TALL and out.Magnitude > 1 then
+			local reach = math.clamp(FOOT_NEAR - far, 0, (high - low) * FOOT_OUT)
+			lays[name] = { top = high, out = out.Unit * (reach / (high - low)) }
+		end
+	end
+	return lays
+end
+
 local function drawLine(line: Line, from: Vector3, to: Vector3)
 	local long = math.max((to - from).Magnitude, 0.05)
 	put(line.piece, MechLooks.along(from, to), Vector3.new(1, 1, long / line.piece.size.Z))
 end
 
 -- `items` is what the mech wears, counted from `mech`, where it will stand on `ground`. Returns the parts, how long they
--- last in seconds, and what moves them. It shows at most this many lines.
+-- last in seconds, and what moves them. It shows at most this many lines. `below` says how many studs the mech still has to
+-- rise. A leg that slides through its own drawing looks as if it turns, so the drawn edges go out where the real leg comes up.
 function BlueprintShow.arrival(
 	pieces: Instance,
 	items: { MechLooks.Item },
 	ground: CFrame,
 	mech: CFrame,
-	most: number
+	most: number,
+	below: (() -> number)?
 ): ({ BasePart }, number, Step)
 	local parts: { BasePart } = {}
 	local floor = take(pieces, "Floor", parts)
 	local lines = linesOf(pieces, items, most, parts)
 	local low, high = heights(lines)
+	local tops: { [string]: number } = {}
+	for _, line in lines do
+		tops[line.part] = math.max(tops[line.part] or line.to.Y, line.to.Y)
+	end
 	return parts,
 		BlueprintShow.ARRIVES,
 		function(now)
@@ -122,9 +172,13 @@ function BlueprintShow.arrival(
 			end
 			local up = low + (high + LEVEL - low) * ease(DRAW_FROM, BlueprintShow.DRAWN, now)
 			local faded = ease(LINES_FADE, BlueprintShow.ARRIVES, now)
+			local missing = below and below()
 			for _, line in lines do
+				local met = if missing and line.part ~= ""
+					then math.clamp((tops[line.part] - missing - line.from.Y) / MEETS, 0, 1)
+					else 0
 				local share = math.clamp((up - line.from.Y) / math.max(line.to.Y - line.from.Y, LEVEL), 0, 1)
-				line.piece.part.Transparency = if share <= 0 then 1 else faded
+				line.piece.part.Transparency = if share <= 0 then 1 else math.max(faded, met)
 				if share > 0 then
 					drawLine(line, mech * line.from, mech * line.from:Lerp(line.to, share))
 				end
@@ -142,6 +196,7 @@ function BlueprintShow.scrapped(
 ): ({ BasePart }, number, Step)
 	local parts: { BasePart } = {}
 	local lines = linesOf(pieces, items, most, parts)
+	local lays = laysOf(lines)
 	-- The strips of the paper and the pieces of the stamp, with how far to the right they lie.
 	type Flat = { piece: Piece, x: number, turn: CFrame }
 	local paper: { Flat }, stamp: { Flat } = {}, {}
@@ -178,12 +233,13 @@ function BlueprintShow.scrapped(
 				flat.piece.part.Transparency = if isRolling and flat.x > edge then 1 else clear
 			end
 			local down = math.clamp((now - FOLD_FROM) / (FOLDED - FOLD_FROM), 0, 1) ^ 3
-			local function fold(point: Vector3): Vector3
-				local spot = ground:PointToObjectSpace(mech * point)
+			local function fold(point: Vector3, lay: Lay?): Vector3
+				local aside = if lay then lay.out * (lay.top - point.Y) * down else Vector3.zero
+				local spot = ground:PointToObjectSpace(mech * (point + aside))
 				return ground * Vector3.new(spot.X, spot.Y + (PAPER_UP + LINES_UP - spot.Y) * down, spot.Z)
 			end
 			for _, line in lines do
-				local from, to = fold(line.from), fold(line.to)
+				local from, to = fold(line.from, lays[line.part]), fold(line.to, lays[line.part])
 				local left, right = ground:PointToObjectSpace(from).X, ground:PointToObjectSpace(to).X
 				if left > right then
 					from, to, left, right = to, from, right, left

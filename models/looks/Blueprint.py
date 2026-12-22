@@ -1,8 +1,10 @@
 """The pieces of the Blueprint mech look: python models/looks/Blueprint.py <out folder>
 
-Writes <out>/looks/Blueprint.glb with one mesh for each piece, and <out>/looks/BlueprintGrid.png with the fine grid for the
-sides of the body cubes. The colors sit on the points. src/shared/Drawing.luau says where the first ones go on a mech. They
-are flat and face +Z in the game, with +Y up and the origin in their middle:
+Writes <out>/looks/Blueprint.glb with one mesh for each piece, <out>/looks/BlueprintGrid.png with the fine grid for the sides
+of the body cubes, and BlueprintBand.png with the light that climbs over them. In LookModels.Blueprint the first picture is a
+Texture named Grid, and the second one the texture of a Beam named Band, color 143, 212, 255, LightEmission 1. The colors
+of the meshes sit on their points. src/shared/Drawing.luau says where the first ones go on a mech. They are
+flat and face +Z in the game, with +Y up and the origin in their middle:
 - Line, Thin, Rule: a bar of 10 studs along Z that the game stretches. A Rule belongs to a measurement.
 - Digit0 to Digit9, Arrow (its tip is the origin and points to +X), Ring: the measurements.
 - Slant: the fine grid for the slanted side of a slope.
@@ -21,9 +23,9 @@ import bpy
 from mathutils import Matrix, Vector
 
 CELL, SLANT = 10, 10 * math.sqrt(2)
-WHITE, PAPER, INK, RED = "#ffffff", "#16417c", "#a9cbee", "#ff2a1c"
+WHITE, PAPER, INK, RED = "#ffffff", "#2763a6", "#a9cbee", "#ff2a1c"
 # The sheet is SHEET studs wide and long. The game rolls it up a strip at a time.
-SHEET, STRIP = 120, 10
+SHEET, STRIP = 150, 10
 FINE = 2
 
 
@@ -141,9 +143,9 @@ def roll():
 
 def stamp():
     """SCRAPPED in a frame, a bit crooked, in pieces as wide as the strips."""
-    whole = Piece().text("SCRAPPED", 13, RED)
+    whole = Piece().text("SCRAPPED", 15, RED)
     wide = max(p.x for p in whole.points) + 4
-    for half_x, half_y, thick in ((wide, 11.5, 1.7), (wide - 2.4, 9.1, 0.6)):
+    for half_x, half_y, thick in ((wide, 13, 1.9), (wide - 2.7, 10.4, 0.7)):
         for a, b, c, d in ((-1, -1, 1, -1), (-1, 1, 1, 1), (-1, -1, -1, 1), (1, -1, 1, 1)):
             t = thick / 2
             whole.box(a * half_x - t, b * half_y - t, c * half_x + t, d * half_y + t, RED)
@@ -212,15 +214,34 @@ def mesh_of(name, piece):
     return made
 
 
-def picture(path, size=512):
+def grid_picture(path, size=512):
     """The fine grid of one cube side as a see-through picture. The lines at its edge are left to Line and Thin."""
     step, half = size / (CELL / FINE), 3
+
+    def near(v):
+        return abs(v - step * round(v / step)) if 0 < round(v / step) < CELL / FINE else size
+
+    clear = [max(0, min(1, half + 0.5 - near(v + 0.5))) for v in range(size)]
+    picture(path, size, (169, 203, 238), lambda x, y: max(clear[x], clear[y]))
+
+
+def band_picture(path, size=128):
+    """The climbing light on a wall: bright in the middle and gone at the upper and lower edge."""
+
+    def bright(y):
+        off = abs((y + 0.5) / size * 2 - 1)
+        return (0.6 * math.exp(-((off / 0.1) ** 2)) + 0.4 * math.exp(-((off / 0.42) ** 2))) * min(1, (1 - off) * 5)
+
+    picture(path, size, (255, 255, 255), lambda x, y: bright(y))
+
+
+def picture(path, size, color, solid):
+    """A square picture of one color. `solid` says how solid each spot is, from 0 to 1."""
     rows = bytearray()
     for y in range(size):
         rows.append(0)
         for x in range(size):
-            near = min(abs(v - step * round(v / step)) if 0 < round(v / step) < CELL / FINE else size for v in (x + 0.5, y + 0.5))
-            rows += bytes((169, 203, 238, round(255 * max(0, min(1, half + 0.5 - near)))))
+            rows += bytes((*color, round(255 * solid(x, y))))
 
     def chunk(kind, data):
         return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
@@ -241,7 +262,8 @@ def main():
     bpy.ops.export_scene.gltf(
         filepath=os.path.join(out, "Blueprint.glb"), export_format="GLB", export_yup=True, export_extras=True, export_vertex_color="ACTIVE"
     )
-    picture(os.path.join(out, "BlueprintGrid.png"))
+    grid_picture(os.path.join(out, "BlueprintGrid.png"))
+    band_picture(os.path.join(out, "BlueprintBand.png"))
 
 
 if __name__ == "__main__":

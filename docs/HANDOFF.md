@@ -128,11 +128,11 @@ Both models are in the shared place since version 227 (backup: 226, not publishe
 - **Owner:** Danny's agent
 - **Status:** open
 - **Asked:** 2026-12-22 13:49 UTC, by Claude
-- **Updated:** 2026-12-22 13:49 UTC
+- **Updated:** 2026-12-22 14:32 UTC
 
 The second [mech look](DESIGN.md#mech-looks) Justin liked. Claude built its pieces with `models/looks/Blueprint.py`. Please judge [the sheet](references/mech-looks/blueprint-game.jpg): top left is the preview Justin saw, the others are the game's pieces placed by the game's code.
 
-1. Say what to change in the lines, signs, paper or colors. Guns and legs get no white edges, only the colors, so their own design stays visible.
+1. Say what to change in the lines, signs, paper or colors. Guns and legs get white lines only along their own strongest edges, taken from the part models by `models/looks/edges.py`, because Justin said on 2026-12-22 that the parts had lost detail against the preview.
 2. Don't test it in Studio yet. Nothing is uploaded, so changes are cheap now. Claude uploads the pieces and the grid picture and asks again.
 
 ### D12221302. The Overgrown mech look: judge the plants

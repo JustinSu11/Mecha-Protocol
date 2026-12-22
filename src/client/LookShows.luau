@@ -94,7 +94,9 @@ local function strengthAt(position: Vector3): string?
 end
 
 local function mostLines(strength: string): number
-	return if strength == "Full" then Drawing.MOST else Drawing.MOST_LIGHT
+	return if strength == "Full"
+		then Drawing.MOST + Drawing.MOST_PARTS
+		else Drawing.MOST_LIGHT + Drawing.MOST_PARTS_LIGHT
 end
 
 local function arrive(mech: Model)
@@ -117,7 +119,11 @@ local function arrive(mech: Model)
 				items,
 				now.Rotation + ground.Position,
 				now.Rotation + goal,
-				mostLines(strength)
+				mostLines(strength),
+				function()
+					local root = mech.PrimaryPart
+					return if root then goal.Y - root.Position.Y else 0
+				end
 			)
 		)
 		return
