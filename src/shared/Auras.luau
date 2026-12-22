@@ -28,7 +28,8 @@ export type Stream = {
 	light: boolean?,
 }
 export type Aura = {
-	-- The piece of a leg it follows, and the box it comes out of: its middle and size, seen from the part's middle.
+	-- The piece it follows, and the box it comes out of: its middle and size, seen from the part's middle. A part whose
+	-- model has no such piece, such as a gun, is followed as a whole.
 	follow: string,
 	middle: { number },
 	size: { number },
@@ -36,7 +37,7 @@ export type Aura = {
 	lean: number,
 	streams: { Stream },
 	glow: { color: { number }, reach: number, bright: number },
-	-- The ring around the foot: its color, how wide it is, and where its middle is.
+	-- The ring around the foot of a leg: its color, how wide it is, and where its middle is.
 	ring: { color: { number }, wide: number, middle: { number } }?,
 	-- Shards of the part's own armor that hang in the air past its tip: the middle and the size of each.
 	shards: { Shard },
@@ -58,6 +59,27 @@ local SHARDS: { Shard } = {
 }
 
 type Colors = { body: { number }, hot: { number }, dark: { number }, spark: { number } }
+
+-- Over the tail of a long gun, smaller toward its end.
+local GUN_SHARDS: { Shard } = {
+	{ middle = { 0.4, 7.6, 12 }, size = { 1.6, 3.2, 1 }, lean = -14 },
+	{ middle = { -0.7, 8.8, 17 }, size = { 1.3, 2.6, 0.8 }, lean = 18 },
+	{ middle = { 0.3, 9.8, 21.5 }, size = { 1, 2, 0.6 }, lean = -8 },
+}
+
+-- The aura of a railgun: flames along the ridge of its long upper shell, from the tail to over the hub. It has no ring on
+-- the ground, because a gun can sit anywhere on a mech (Claude's choice).
+local function gun(colors: Colors, streams: { Stream }, isFull: boolean): Aura
+	return {
+		follow = "Barrel",
+		middle = { 0, 3.5, 6 },
+		size = { 2.5, 2, 32 },
+		lean = 0,
+		streams = streams,
+		glow = { color = colors.body, reach = if isFull then 32 else 20, bright = if isFull then 2.5 else 1.2 },
+		shards = if isFull then GUN_SHARDS else {},
+	}
+end
 
 -- The aura of a quadruped leg: flames along the back of the long shin.
 local function leg(colors: Colors, streams: { Stream }, ring: boolean): Aura
@@ -114,6 +136,19 @@ local TEMPLE: Colors =
 local HORSEMAN: Colors =
 	{ body = { 205, 245, 165 }, hot = { 240, 255, 225 }, dark = { 24, 20, 28 }, spark = { 215, 235, 190 } }
 
+local DECREE: Colors =
+	{ body = { 255, 70, 50 }, hot = { 255, 170, 130 }, dark = { 60, 14, 20 }, spark = { 255, 150, 90 } }
+local ENGINE: Colors =
+	{ body = { 235, 225, 205 }, hot = { 255, 205, 110 }, dark = { 44, 46, 46 }, spark = { 255, 190, 70 } }
+local STORM: Colors =
+	{ body = { 95, 230, 255 }, hot = { 225, 250, 255 }, dark = { 16, 48, 60 }, spark = { 190, 245, 255 } }
+local LIGHT: Colors =
+	{ body = { 255, 205, 110 }, hot = { 255, 240, 200 }, dark = { 72, 44, 18 }, spark = { 255, 225, 150 } }
+local ORGAN: Colors =
+	{ body = { 140, 225, 255 }, hot = { 225, 248, 255 }, dark = { 24, 56, 120 }, spark = { 255, 210, 105 } }
+local NOTHING: Colors =
+	{ body = { 175, 120, 255 }, hot = { 230, 210, 255 }, dark = { 18, 12, 30 }, spark = { 205, 160, 255 } }
+
 Auras.list = {
 	-- A light flame with embers that rise off the seams.
 	WarlordQuadLeg = leg(ELEPHANT, {
@@ -162,6 +197,54 @@ Auras.list = {
 		stream(4, "Fire", HORSEMAN.hot, 9, 0.6, { 2.4, 0.2 }, { 50, 0 }, 1, 0.3),
 		stream(6, "Smoke", HORSEMAN.spark, 10, 2, { 0.6, 0.4 }, { 6, 2 }, 0.3, 0.2),
 		stream(7, "Smoke", HORSEMAN.dark, 3, 2.6, { 6, 14 }, { 8, 0 }, 0, 0.65),
+	}, true),
+	-- Decree: a low red flame, and embers like burning scraps of paper that tumble up.
+	WarlordRailgun = gun(DECREE, {
+		stream(2, "Fire", DECREE.body, 12, 0.7, { 3.6, 0.8 }, { 12, 0 }, 0.9, 0.35, true),
+		stream(3, "Fire", DECREE.dark, 6, 0.8, { 4.8, 1.6 }, { 11, 0 }, 0, 0.6),
+		stream(4, "Fire", DECREE.hot, 4, 0.5, { 1.6, 0.3 }, { 24, 0 }, 1, 0.3),
+		stream(6, "Spark", DECREE.spark, 7, 1.7, { 0.9, 0.2 }, { 9, 0 }, 1, 0),
+		stream(7, "Smoke", DECREE.dark, 2, 1.8, { 2.5, 6 }, { 9, 0 }, 0, 0.75),
+	}, false),
+	-- Spine of the Mountain: white steam in puffs, and sparks out of the firebox.
+	ColossusRailgun = gun(ENGINE, {
+		stream(2, "Smoke", ENGINE.body, 9, 1.5, { 2.5, 6 }, { 12, 0 }, 0.35, 0.5, true),
+		stream(3, "Smoke", ENGINE.dark, 5, 1.6, { 3.5, 7 }, { 11, 0 }, 0, 0.6),
+		stream(4, "Fire", ENGINE.hot, 5, 0.5, { 1.8, 0.3 }, { 20, 0 }, 1, 0.3),
+		stream(6, "Spark", ENGINE.spark, 7, 1.2, { 0.7, 0.1 }, { 16, 14 }, 1, 0),
+		stream(7, "Smoke", ENGINE.body, 2, 2.4, { 4, 9 }, { 9, 0 }, 0.2, 0.8),
+	}, false),
+	-- Stormline: short cold flashes, and spray that the storm throws up and that falls back.
+	CataclysmRailgun = gun(STORM, {
+		stream(2, "Fire", STORM.body, 18, 0.45, { 4, 0.8 }, { 18, 0 }, 0.9, 0.35, true),
+		stream(3, "Smoke", STORM.dark, 7, 1.3, { 4, 8 }, { 8, 0 }, 0, 0.55),
+		stream(4, "Fire", STORM.hot, 8, 0.25, { 1.8, 0.2 }, { 40, 0 }, 1, 0.2),
+		stream(6, "Spark", STORM.spark, 11, 1, { 0.7, 0.2 }, { 22, 52 }, 1, 0),
+		stream(7, "Smoke", STORM.dark, 3, 1.9, { 4, 9 }, { 6, 0 }, 0, 0.7),
+	}, false),
+	-- Last Light: a slow golden glow that hangs over the plates, with motes that take long to go out.
+	ExtinctionRailgun = gun(LIGHT, {
+		stream(2, "Fire", LIGHT.body, 15, 1.4, { 4.5, 1.2 }, { 10, 0 }, 0.9, 0.4, true),
+		stream(3, "Smoke", LIGHT.dark, 8, 1.6, { 5, 8 }, { 8, 0 }, 0, 0.6),
+		stream(4, "Fire", LIGHT.hot, 8, 0.9, { 2, 0.3 }, { 26, 0 }, 1, 0.35),
+		stream(6, "Spark", LIGHT.spark, 13, 2.4, { 0.9, 0 }, { 6, 0 }, 1, 0),
+		stream(7, "Smoke", LIGHT.body, 3, 2.2, { 3, 8 }, { 8, 0 }, 0.3, 0.8),
+	}, true),
+	-- Judgment Bolt: a pale blue flame that stands straight like organ pipes, with golden sparks.
+	GodRailgun = gun(ORGAN, {
+		stream(2, "Fire", ORGAN.body, 24, 0.9, { 5, 1 }, { 20, 0 }, 0.9, 0.3, true),
+		stream(3, "Fire", ORGAN.dark, 12, 1, { 6.5, 2 }, { 18, 0 }, 0, 0.5),
+		stream(4, "Fire", ORGAN.hot, 12, 0.7, { 2, 0.3 }, { 42, 0 }, 1, 0.25),
+		stream(6, "Spark", ORGAN.spark, 14, 1.8, { 0.9, 0 }, { 12, 0 }, 1, 0),
+		stream(7, "Smoke", ORGAN.body, 3, 1.8, { 3, 8 }, { 15, 0 }, 0.4, 0.8),
+	}, true),
+	-- Null Lance: violet fire inside black smoke, and specks that sink into nothing.
+	ForbiddenRailgun = gun(NOTHING, {
+		stream(2, "Fire", NOTHING.body, 20, 0.8, { 4.5, 0.6 }, { 16, 0 }, 0.8, 0.35, true),
+		stream(3, "Smoke", NOTHING.dark, 14, 1.5, { 5, 9 }, { 9, 0 }, 0, 0.35),
+		stream(4, "Fire", NOTHING.hot, 9, 0.5, { 1.8, 0.2 }, { 40, 0 }, 1, 0.3),
+		stream(6, "Spark", NOTHING.spark, 12, 1.9, { 1, 0 }, { 2, 9 }, 1, 0),
+		stream(7, "Smoke", NOTHING.dark, 3, 2.4, { 5, 11 }, { 7, 0 }, 0, 0.65),
 	}, true),
 } :: { [string]: Aura }
 

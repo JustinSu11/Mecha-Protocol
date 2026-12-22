@@ -16,9 +16,11 @@ end
 local weakest, strongest = math.huge, 0
 local bodies: { [string]: { number } } = {}
 for _, grade in GRADES do
-	local id = `{grade}QuadLeg`
-	local aura = assert(Auras.list[id], `{id} has no aura`)
-	bodies[id] = aura.streams[1].color
+	for _, kind in { "QuadLeg", "Railgun" } do
+		local id = `{grade}{kind}`
+		local aura = assert(Auras.list[id], `{id} has no aura`)
+		bodies[id] = aura.streams[1].color
+	end
 end
 for id, aura in Auras.list do
 	local part = assert(Parts.list[id], `{id} is no part`)
@@ -32,8 +34,9 @@ for id, aura in Auras.list do
 	end
 	assert(brightness(layers[3].color) < brightness(layers[2].color) / 2, `{id}: its dark copy isn't dark`)
 	assert(layers[2].light, `{id}: nothing is left on a phone`)
-	-- The full aura with a ring on the ground starts at grade 10.
-	assert((aura.ring ~= nil) == (part.grade >= 10), `{id}: only grades 10 to 12 have a ring`)
+	-- The full aura with a ring on the ground starts at grade 10. A gun never touches the ground, so it has none.
+	local isLeg = string.find(id, "Leg$") ~= nil
+	assert((aura.ring ~= nil) == (part.grade >= 10 and isLeg), `{id}: only legs of grades 10 to 12 have a ring`)
 	assert((#aura.shards > 0) == (part.grade >= 10), `{id}: only grades 10 to 12 have floating shards`)
 	if aura.ring then
 		for side, color in OUTLINES do
@@ -92,4 +95,4 @@ for _, each in crowd do
 	each.isLight = true
 end
 assert(#Auras.pick(crowd) == Auras.MOST_LIGHT)
-print("ok: the auras of six legs, their layers, limits, colors and which parts show one")
+print("ok: the auras of six legs and six railguns, their layers, limits, colors and which parts show one")

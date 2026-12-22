@@ -31,7 +31,7 @@ The row shows grades 1, 5, 7 and 11. The steps between them are Claude's choice.
 | Warlord, Colossus, Cataclysm | Dark, cut into segments | The seams glow, with a light aura and embers |
 | Extinction, God, Forbidden | Plates float off a bright core, nearly no wear | Full aura, floating shards, sparks and a ring on the ground |
 
-The aura never hides the shape, and no two parts share one. The [list of effects](../effects/parts.md) says what each part's own effect is.
+The ring belongs to legs, because a gun can sit anywhere on a mech (Claude's choice). The aura never hides the shape, and no two parts share one. The [list of effects](../effects/parts.md) says what each part's own effect is.
 
 ## What to build with
 
