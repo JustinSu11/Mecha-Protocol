@@ -21,7 +21,8 @@ function InviteButton.start()
 	-- Only the button is used. Roblox shows the window.
 	local menu = HangarMenu.create("Invite", 2)
 	local options = Instance.new("ExperienceInviteOptions")
-	options.PromptMessage = "Invite friends to fight in your squad"
+	-- True on every level: in Solo a friend is a rival, and only Duo and Trio have squads.
+	options.PromptMessage = "Invite friends to build and fight mechs"
 	-- The server reads this when the friend arrives, and puts them in this player's squad.
 	options.LaunchData = tostring(player.UserId)
 	menu.toggle.Activated:Connect(function()

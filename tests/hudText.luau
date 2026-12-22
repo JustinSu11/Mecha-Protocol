@@ -193,12 +193,15 @@ small.phase = "End"
 assert(not string.find(HudText.compact(small), "EMP", 1, true))
 small.phase, small.ability = "Countdown", nil
 
--- A first fight shows only its prompt, and the time left on the way to an airlock.
-local guided = HudText.guideLines(small, "Walk", false)
-assert(#guided == 1 and guided[1].text == "Walk")
+-- A first fight shows its prompt under the time to the next match, because a player may ignore it and go fight.
 small.phase, small.timeLeft = "Break", 155
-guided = HudText.guideLines(small, "Walk", true)
+local guided = HudText.guideLines(small, "Walk")
 assert(#guided == 2 and guided[1].text == "Next match in 2:35" and guided[2].text == "Walk")
+-- The mouse steers the mech, so without this line nobody on a keyboard can click SKIP.
+small.holdsMouse = true
+guided = HudText.guideLines(small, "Walk")
+assert(#guided == 3 and string.find(guided[3].text, "Left Alt", 1, true), "Nothing says how to click SKIP")
+small.holdsMouse = false
 -- The Power panel never shows the 25% limit while the mech still runs: a hair above it shows 26%.
 assert(select(1, HudText.power(0.2501)) == 26, "Power just above the limit rounds up")
 assert(select(1, HudText.power(1)) == 100 and select(1, HudText.power(0.5)) == 50)
