@@ -139,6 +139,8 @@ function Crosshair.start()
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "Crosshair"
+	-- Behind the match results, which can show while someone aims in a practice arena.
+	gui.DisplayOrder = -1
 	gui.ResetOnSpawn = false
 	-- The aim spot counts from the very top of the screen.
 	gui.IgnoreGuiInset = true

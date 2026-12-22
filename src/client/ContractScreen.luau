@@ -188,7 +188,7 @@ local function rewardCard(parent: Instance, reward: Step, name: string, isBest: 
 		tag.ZIndex = 3
 		best = tag
 	end
-	local match = ShopUi.label(holder, name, 16, ShopUi.fonts.title)
+	local match = ShopUi.label(holder, string.upper(name), 16, ShopUi.fonts.title)
 	match.AnchorPoint = Vector2.new(0, 1)
 	match.Position = UDim2.fromScale(0, 1)
 	match.Size = UDim2.new(1, 0, 0, LABEL_HEIGHT - 4)
@@ -398,9 +398,9 @@ local function rewardRow(scroll: ScrollingFrame, page: Frame, words: Words): Rew
 			if not item.best then
 				fill(item.card, if isEarned then EARNED_FILL else CARD_FILL)
 			end
-			-- The best one glows gold until it is earned, as the top grades do in the shop.
+			-- The best one glows purple until it is earned. In gold it looked like the next one.
 			local glows = isNext or (item.best ~= nil and not isEarned)
-			item.stroke.Color = if glows then colors.rust else colors.line
+			item.stroke.Color = if isNext then colors.rust elseif glows then WARDEN_COLOR else colors.line
 			item.stroke.Thickness = if isNext then 5 elseif glows then 4 else 3
 			item.match.TextColor3 = if isNext then colors.rust elseif isEarned then colors.good else colors.dim
 		end
