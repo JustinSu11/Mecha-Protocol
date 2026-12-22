@@ -3,6 +3,7 @@
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local Achievements = require("../src/shared/Achievements")
+local FriendBonus = require("../src/shared/FriendBonus")
 local Rewards = require("../src/shared/Rewards")
 
 -- What a player's save got, added up over the match.
@@ -12,6 +13,7 @@ local results: { string } = {}
 local finished = 0
 local boost = 1
 local overtimeFights = 0
+local friends = 0
 
 local function newPlayer(name: string): any
 	local values: { [string]: any } = {}
@@ -49,6 +51,11 @@ local modules = {
 	ServerBoosts = {
 		apply = function(payout)
 			return { scrap = payout.scrap * boost, xp = payout.xp * boost }
+		end,
+	},
+	FriendsHere = {
+		count = function()
+			return friends
 		end,
 	},
 	Funnels = {
@@ -94,8 +101,11 @@ local modules = {
 	},
 	Fights = nil :: any,
 }
-local services =
-	{ ReplicatedStorage = { Shared = { Achievements = Achievements, Rewards = Rewards, BuildRules = {} } } }
+local services = {
+	ReplicatedStorage = {
+		Shared = { FriendBonus = FriendBonus, Achievements = Achievements, Rewards = Rewards, BuildRules = {} },
+	},
+}
 local function load(name: string): any
 	return luau.load(fs.readFile(`src/server/{name}.luau`), {
 		environment = {
@@ -199,6 +209,21 @@ MatchPay.finish(player, mech, nil, true, false)
 has(player, 4600, 300, 1, "Overtime with a win")
 assert(player:GetAttribute("EarnedOvertime") == 2300 and overtimeFights == 1, "Overtime used up two fights")
 overtimeFights = 0
+
+-- Two friends on the server add 20% to the normal Scrap, the win too. Never to XP or to Scrap from the arena.
+friends = 2
+player, mech = fight("Friends")
+mech.Parent = nil
+MatchPay.out(player, mech, nil, false)
+assert(got[player].scrap == 1920, `Two friends made it {got[player].scrap}`)
+MatchPay.finish(player, mech, nil, true, false)
+has(player, 2760, 300, 1, "Friends with a win")
+assert(player:GetAttribute("EarnedFriends") == 460)
+player, mech = fight("Looter")
+mech.held = 480
+MatchPay.finish(player, mech, nil, false, true)
+has(player, 2400, 200, 0, "Friends and looted Scrap")
+friends = 0
 
 -- Standing still pays nothing, destroyed or not.
 Fights.clear()

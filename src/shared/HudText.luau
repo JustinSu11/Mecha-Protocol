@@ -42,6 +42,8 @@ export type Earned = {
 	rank: string?,
 	-- How much of the Scrap came from Overtime.
 	overtime: number?,
+	-- How much came from having friends on the server.
+	friends: number?,
 }
 export type State = {
 	phase: string,
@@ -336,6 +338,9 @@ newThings = function(state: State, earned: Earned): string
 	local extras: { string } = {}
 	if (earned.overtime or 0) > 0 then
 		table.insert(extras, `Overtime (+{UiText.number(earned.overtime or 0)} Scrap)`)
+	end
+	if (earned.friends or 0) > 0 then
+		table.insert(extras, `Friends (+{UiText.number(earned.friends or 0)} Scrap)`)
 	end
 	-- A rank comes once in days, so this one is named.
 	local rank, title = PilotRanks.of(earned.rank or ""), Titles.byId[earned.rank or ""]

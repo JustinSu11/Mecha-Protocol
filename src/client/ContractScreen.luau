@@ -26,6 +26,8 @@ local CARD_FILL = { Color3.fromHex("#46586c"), Color3.fromHex("#364759") }
 local EARNED_FILL = { Color3.fromHex("#364759"), Color3.fromHex("#263444") }
 local TOP_HEIGHT, LABEL_HEIGHT, RULE_HEIGHT, FOOT_HEIGHT = 56, 26, 22, 30
 local LEAST_TEXT = 10
+-- The strip with the week's Warden Crate, in the color of its best grade.
+local WEEK_WIDTH, WARDEN_COLOR = 480, Color3.fromHex("#c77dff")
 -- The room at the sides of a page, and on an upright phone. There the rule under the cards takes two lines.
 local PAGE_SIDES, PAGE_SIDES_SLIM, RULE_HEIGHT_SLIM = 20, 10, 40
 -- A shorter progress bar than this says nothing, so it hides.
@@ -235,6 +237,8 @@ type Words = {
 	tag: (left: number) -> string,
 	away: (left: number) -> string,
 	rule: string,
+	-- Shows the fights toward the week's Warden Crate too.
+	hasWeek: boolean,
 }
 type RewardRow = {
 	timer: TextLabel,
@@ -282,10 +286,47 @@ local function rewardRow(page: Frame, words: Words): RewardRow
 	nextLine.Position = UDim2.fromScale(0, 1)
 	nextLine.Size = UDim2.new(1, 0, 0, FOOT_HEIGHT)
 	nextLine.RichText = true
+	shrink(nextLine)
+
+	local week: Frame? = nil
+	local weekBar: ShopUi.Bar? = nil
+	local weekCount: TextLabel? = nil
+	if words.hasWeek then
+		local box = Instance.new("Frame")
+		box.AnchorPoint = Vector2.new(1, 1)
+		box.Position = UDim2.fromScale(1, 1)
+		box.BackgroundColor3 = colors.well
+		box.BorderSizePixel = 0
+		box.Parent = page
+		ShopUi.pad(box, 12, 0)
+		local name = ShopUi.label(box, "WEEKLY WARDEN CRATE", 16, ShopUi.fonts.title)
+		name.Size = UDim2.fromScale(0.42, 1)
+		shrink(name)
+		local bar = ShopUi.bar(box, WARDEN_COLOR)
+		bar.frame.AnchorPoint = Vector2.new(0, 0.5)
+		bar.frame.Position = UDim2.fromScale(0.45, 0.5)
+		bar.frame.Size = UDim2.new(0.3, 0, 0, 10)
+		local count = ShopUi.label(box, "", 16, ShopUi.fonts.number)
+		count.AnchorPoint = Vector2.new(1, 0)
+		count.Position = UDim2.fromScale(1, 0)
+		count.Size = UDim2.fromScale(0.23, 1)
+		count.TextXAlignment = Enum.TextXAlignment.Right
+		shrink(count)
+		week, weekBar, weekCount = box, bar, count
+	end
 
 	-- Sizes the cards to the page.
 	local function layOut(width: number, height: number, lines: number, ruleHeight: number)
-		local free = height - TOP_HEIGHT - ruleHeight - FOOT_HEIGHT - 16
+		-- On an upright phone the week stands below the line that says what is next.
+		local isStacked = week ~= nil and lines > 1
+		local foot = if isStacked then 2 * FOOT_HEIGHT + 4 else FOOT_HEIGHT
+		if week then
+			local boxWidth = if isStacked then width else math.min(WEEK_WIDTH, width * 0.58)
+			week.Size = UDim2.fromOffset(boxWidth, FOOT_HEIGHT)
+			nextLine.Position = UDim2.new(0, 0, 1, FOOT_HEIGHT - foot)
+			nextLine.Size = UDim2.fromOffset(if isStacked then width else width - boxWidth - 12, FOOT_HEIGHT)
+		end
+		local free = height - TOP_HEIGHT - ruleHeight - foot - 16
 		local perLine = math.ceil(#cards / lines)
 		local cardWidth, gap = DailyFit.cards(width, free / lines - LABEL_HEIGHT - 18, perLine)
 		local cardHeight = math.floor(cardWidth * DailyFit.TALL)
@@ -344,6 +385,14 @@ local function rewardRow(page: Frame, words: Words): RewardRow
 			item.stroke.Thickness = if isNext then 5 elseif glows then 4 else 3
 			item.match.TextColor3 = if isNext then colors.rust elseif isEarned then colors.good else colors.dim
 		end
+		if weekBar and weekCount then
+			local player = Players.LocalPlayer
+			local fights, goal = player:GetAttribute("WardenFights"), player:GetAttribute("WardenGoal")
+			if type(fights) == "number" and type(goal) == "number" then
+				weekBar.set(UiText.share(fights, goal), WARDEN_COLOR)
+				weekCount.Text = if fights >= goal then "DONE" else `{fights} / {goal} fights`
+			end
+		end
 		if nextOne then
 			nextLine.Text = `Next: <b><font color="#ffc93c">{MatchRewards.describe(nextOne)}</font></b> `
 				.. words.away(nextOne.at - count)
@@ -367,6 +416,7 @@ local MATCH_WORDS: Words = {
 		return `after <b><font color="#f7941d">{left} more {if left == 1 then "match" else "matches"}</font></b>`
 	end,
 	rule = "Only matches where you deal damage count. Rewards arrive on their own.",
+	hasWeek = true,
 }
 for _, reward in MatchRewards.list do
 	table.insert(MATCH_WORDS.steps, { at = reward.matches, scrap = reward.scrap, crate = reward.crate })
@@ -384,6 +434,7 @@ local TIME_WORDS: Words = {
 		return `in <b><font color="#f7941d">{left} {if left == 1 then "minute" else "minutes"}</font></b>`
 	end,
 	rule = "Counts in the hangar, the builder and in fights. It pauses when you step away. Rewards arrive on their own.",
+	hasWeek = false,
 }
 for _, reward in TimeRewards.list do
 	table.insert(TIME_WORDS.steps, { at = reward.minutes, scrap = reward.scrap, crate = reward.crate })
@@ -547,15 +598,17 @@ function ContractScreen.start()
 			seenDay = day
 		end
 		ShopUi.markNew(tabs[CONTRACTS], seenDay ~= day and openTab ~= CONTRACTS)
+		local function today(name: string): number
+			local value = if isCurrent then player:GetAttribute(name) else nil
+			return if typeof(value) == "number" then value else 0
+		end
+		local most = MATCH_WORDS.steps[#MATCH_WORDS.steps].at
+		HangarMenu.note(menu.toggle, `{math.min(today("MatchesToday"), most)}/{most}`, colors.bone)
 		if not menu.isShown() then
 			return
 		end
 		local left = `New in <b>{UiText.clock((day + 1) * Contracts.DAY - now)}</b>`
 		matches.timer.Text, minutes.timer.Text, contractsTimer.Text = left, left, left
-		local function today(name: string): number
-			local value = if isCurrent then player:GetAttribute(name) else nil
-			return if typeof(value) == "number" then value else 0
-		end
 		matches.refresh(today("MatchesToday"))
 		minutes.refresh(today("SecondsToday") // 60)
 

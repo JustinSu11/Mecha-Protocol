@@ -4,9 +4,11 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Achievements = require(ReplicatedStorage.Shared.Achievements)
 local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
+local FriendBonus = require(ReplicatedStorage.Shared.FriendBonus)
 local Rewards = require(ReplicatedStorage.Shared.Rewards)
 local ClanHall = require(script.Parent.ClanHall)
 local Fights = require(script.Parent.Fights)
+local FriendsHere = require(script.Parent.FriendsHere)
 local Funnels = require(script.Parent.Funnels)
 local PlayerData = require(script.Parent.PlayerData)
 local Scavenging = require(script.Parent.Scavenging)
@@ -21,7 +23,7 @@ local paid: { [Player]: Rewards.Payout } = {}
 -- Call when a new match starts, so the results card doesn't show the last one.
 function MatchPay.forget(player: Player)
 	paid[player] = nil
-	for _, name in { "Scrap", "Overtime", "XP", "Crates", "Feats", "Contracts", "MatchRewards", "Rank" } do
+	for _, name in { "Scrap", "Overtime", "Friends", "XP", "Crates", "Feats", "Contracts", "MatchRewards", "Rank" } do
 		player:SetAttribute(`Earned{name}`, nil)
 	end
 	player:SetAttribute("Won", nil)
@@ -49,13 +51,15 @@ local function pay(player: Player, mech: Model, build: BuildRules.Build?, won: b
 	local isWin = won == true
 	local normal = Fights.payout(mech, isWin)
 	paid[player] = normal
-	-- Server boosts and Overtime add to the normal pay, never to the Scrap still held from the arena.
+	-- Server boosts, Overtime and friends on the server add to the normal pay, never to the Scrap still held from the arena.
 	local payout = ServerBoosts.apply(normal)
 	local overtime = PlayerData.useOvertime(player, normal.scrap)
-	local scrap = payout.scrap + overtime + Scavenging.held(mech)
+	local friends = FriendBonus.scrap(normal.scrap, FriendsHere.count(player))
+	local scrap = payout.scrap + overtime + friends + Scavenging.held(mech)
 	PlayerData.earn(player, scrap, payout.xp)
 	player:SetAttribute("EarnedScrap", scrap)
 	player:SetAttribute("EarnedOvertime", overtime)
+	player:SetAttribute("EarnedFriends", friends)
 	player:SetAttribute("EarnedXP", payout.xp)
 	-- Only for the results card. The server already paid the win out.
 	player:SetAttribute("Won", isWin)
@@ -101,8 +105,11 @@ local function payRest(player: Player, mech: Model, before: Rewards.Payout, won:
 	if normal.scrap > 0 or normal.xp > 0 then
 		local rest = ServerBoosts.apply(normal)
 		local overtime = if earned(player, "EarnedOvertime") > 0 then normal.scrap else 0
-		PlayerData.earn(player, rest.scrap + overtime, rest.xp)
-		player:SetAttribute("EarnedScrap", earned(player, "EarnedScrap") + rest.scrap + overtime)
+		local friends = FriendBonus.scrap(normal.scrap, FriendsHere.count(player))
+		local scrap = rest.scrap + overtime + friends
+		PlayerData.earn(player, scrap, rest.xp)
+		player:SetAttribute("EarnedScrap", earned(player, "EarnedScrap") + scrap)
+		player:SetAttribute("EarnedFriends", earned(player, "EarnedFriends") + friends)
 		player:SetAttribute("EarnedOvertime", earned(player, "EarnedOvertime") + overtime)
 		player:SetAttribute("EarnedXP", earned(player, "EarnedXP") + rest.xp)
 	end
