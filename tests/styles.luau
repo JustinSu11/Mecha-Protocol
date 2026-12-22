@@ -45,6 +45,9 @@ end
 
 -- Parts of one type and grade are worth the same, so only size and Power are fixed.
 for id, part in Parts.list do
+	if Parts.block[id] then
+		continue
+	end
 	local junk = Parts.list[`Junk{Parts.jobs[id]}`]
 	assert(table.concat(part.size, " ") == table.concat(junk.size, " "), `{id} has another size`)
 	assert(part.power == math.round(junk.power * (1 + Grades.STEP * (part.grade - 1))), `{id} has another Power`)

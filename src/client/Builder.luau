@@ -18,6 +18,7 @@ local BuilderLayout = require(Shared:WaitForChild("BuilderLayout"))
 local BuildHistory = require(Shared:WaitForChild("BuildHistory"))
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local BuildSummary = require(Shared:WaitForChild("BuildSummary"))
+local Chassis = require(Shared:WaitForChild("Chassis"))
 local ColorLocks = require(Shared:WaitForChild("ColorLocks"))
 local Inventory = require(Shared:WaitForChild("Inventory"))
 local Levels = require(Shared:WaitForChild("Levels"))
@@ -209,6 +210,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	local picked: string? = nil
 	local turn = 0
 	local search = ""
+	-- The kind of body block the part list shows.
+	local block = Chassis.KINDS[1].name
 	-- Where the mouse is, or where the last tap was. A phone has no pointer between taps.
 	local byTouch = UserInputService.TouchEnabled and not UserInputService.MouseEnabled
 	-- Like Robocraft's garage, building starts with the part list closed. A computer has the crosshair out then.
@@ -365,7 +368,13 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	end
 
 	local function arrange()
-		local layout = BuilderLayout.of(gui.AbsoluteSize.X, gui.AbsoluteSize.Y, drawer, tool == "Paint")
+		local layout = BuilderLayout.of(
+			gui.AbsoluteSize.X,
+			gui.AbsoluteSize.Y,
+			drawer,
+			tool == "Paint",
+			tab == nil or tab == "Structure"
+		)
 		looking = layout.look
 		-- The button may come up while the panels are out, where the crosshair doesn't see it, so a sweep ends as
 		-- soon as they come out.
@@ -439,7 +448,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			saving = saving,
 			picked = picked,
 			kind = tab,
-			entries = Inventory.entries(owned, build, tab, search),
+			block = block,
+			entries = Inventory.entries(owned, build, tab, search, block),
 			slots = slots,
 			left = left,
 			summary = summary,
@@ -491,6 +501,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		picked = if picked == id and tool == "Build" then nil else id
 		if picked then
 			slots = Inventory.remember(slots, id)
+			-- The list follows a block taken from the mech or the quick slots.
+			block = Parts.block[id] or block
 		end
 		-- The paint panel closes, and the part list stays.
 		if tool == "Paint" then
@@ -769,6 +781,17 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		pick = pick,
 		tab = function(kind: Parts.Kind?)
 			tab = kind
+			arrange()
+			refresh()
+		end,
+		block = function(name: string)
+			block = name
+			-- The block in hand changes along, so its card stays in the list.
+			local same = if picked then Parts.inKind(picked, name) else nil
+			if same then
+				picked = same
+				slots = Inventory.remember(slots, same)
+			end
 			refresh()
 		end,
 		search = function(text: string)

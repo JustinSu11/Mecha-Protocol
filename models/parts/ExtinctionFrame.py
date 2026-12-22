@@ -13,8 +13,9 @@ def build():
     for x, y in ((SIDES[0], SIDES[2]), (SIDES[2], SIDES[1]), (SIDES[1], SIDES[3]), (SIDES[3], SIDES[0])):
         piece(p, "Primary", hull + [(-x, -5.0), (-y, -5.0)])
     for a, b, c in sides():
+        # The gaps are wide, so the light between the ribs still shows in daylight.
         # Each rib is rounded: its long edges lie lower than its middle.
-        for low, high in ((-4.2, -0.4), (0.4, 4.2)):
+        for low, high in ((-3.4, -0.8), (0.8, 3.4)):
             mid = (low + high) / 2
             planes = [(b, high), (-b, -low), (a + b * 0.35, OUT + 0.35 * mid + 0.3), (a - b * 0.35, OUT - 0.35 * mid + 0.3)]
             # The ribs of the sides run up over the edge, so those on top only fill the middle.
