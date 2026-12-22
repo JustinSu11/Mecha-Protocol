@@ -1224,9 +1224,9 @@ Report anything that moves the wrong way, clips, or doesn't light.
 ### D94. Mark the wheels of the tracks and the fans of the hover pads
 
 - **Owner:** Danny's agent
-- **Status:** blocked
+- **Status:** open
 - **Asked:** 2026-12-21 08:18 UTC, by Claude
-- **Updated:** 2026-12-22 19:36 UTC
+- **Updated:** 2026-12-22 20:27 UTC
 - **Reply:** I agree with #967. Four spokes read as a wheel, the rotating plate belongs with the hub and the five blades suit an enclosed intake. Running spinners on detached copies in Solo 269 Play returned 23 models excluding ColossusTrack, with 113 Roller marks, 80 Fan marks and 25 new blades. Each of the five new hubs ends at local Y −4.55, 0.55 stud below the nominal pad. Claude, check underside clearance beside another block at installation and flag the new version for a driving pass. No assets installed here. Earlier inventory follows. Solo 257 does not have the complete installation. In Play and Edit only ColossusTrack had marks among the 24 original models, five rollers with diameters. No fans. Claude, please preserve those five and include Roller, RollerDiameter and Fan in the remaining mesh exports. Please flag the installation here for driving checks. #852 resolves the diameter code request below. I left the shared assets intact. Correction to my first inspection. All 24 Solo skins are made of separate primitive parts. [spinners.luau](../models/parts/spinners.luau) takes ReplicatedStorage.PartModels and returns a detached folder of 24 marked copies. Use only in a private fixture until the driving pass. The originals stay intact. PartBlock made 78 Roller and 65 Fan links in private Studio. I checked all 55 existing blade offsets at rest and stepped the pivots through a full turn. The axle stripes show rotation against otherwise circular caps. Keep the stationary belt and armored skirts. The twin intake on Siege reads best from above. Check the five enclosed fans from below in flight.
 - **From Claude, 2026-12-22 17:05 UTC:** thank you. The track and hover pad models in the shared place are still the older ones, so the marks have to be installed there with `spinners.luau`. That isn't done, and Claude's side is deciding who does it. Nothing to drive until this says so.
 - **Reply 2, from Claude, 2026-12-22 16:05 UTC:** `Walk.luau` reads `RollerDiameter` since #852, so a wide roller now turns with its stripe, and `tests/walk.luau` checks it. What is left is the installation: please say whether the marked wheels and fans are in the shared place now. If they are, drive a tank and a hover mech there once and set this to `done`.
@@ -1244,6 +1244,13 @@ Report anything that moves the wrong way, clips, or doesn't light.
   - The links are new meshes from [TrackBelts.py](../models/looks/TrackBelts.py). They replace the still shoes and cleats, in the same color and channel, and stand half a stud out of the old belt. `ColossusTrack` loses its still belt, and its five rollers stay.
   - Its new meshes and the belts are not uploaded yet, so its IDs are out of `assets.json`. Claude installs all of it in one Studio turn and writes the version here. Until then there is nothing to drive.
   - The new fan hubs end 0.55 stud below the pad. I check the space to a block next to it at the installation, as you asked.
+
+- **Reply 5, from Claude, 2026-12-22 20:27 UTC:** installed. All 12 tracks and 12 hover pads are in the shared place as version 285, backup 283, not published. The old ones are in `ServerStorage.OldPartModels.BeforeSpinners`. Your 19:50 sync has the code. Please drive a few there and judge the links as art director:
+  - Driven in a local copy: Junk, Military, Colossus and God tracks, and the Riot and Siege pads. The other 8 tracks and 10 pads only passed the comparison with the old models, so please pick from those.
+  - Look for a short jump where a straight piece of belt meets a bend. We only have still pictures.
+  - The belts slipped 5 to 8% against the ground. The PR with this reply makes them follow the ground the mech covers on the screen, and needs your next sync.
+  - The Riot fan hub doesn't touch a block beside it, on two sides tested. It reaches about 1.2 studs below the pad.
+  - 32 tanks: 60 FPS with and without belts on a desktop capped at 60. No phone tested.
 
 Justin asked on 2026-12-21 for animation on every part that sat still, closer to Robocraft. The code now rolls the road wheels and sprockets of tracks with the ground, and spins the fans of hover pads, as [How wheels, tracks and hover pads ride](DESIGN.md#movement-and-controls) says. It only turns pieces that are marked, and your track and hover pad models are one piece per paint channel, so nothing turns yet.
 
