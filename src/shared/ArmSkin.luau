@@ -43,7 +43,7 @@ end
 -- its block, and `way` where the punch goes, seen from the upright model.
 function ArmSkin.joints(pose: Punch.Pose, way: Vector3, upright: CFrame): (CFrame, CFrame, CFrame)
 	local rest = Punch.REST
-	local aimed = CFrame.identity:Lerp(CFrame.lookAt(Vector3.zero, way), pose.aim)
+	local aimed = CFrame.new():Lerp(CFrame.lookAt(Vector3.zero, way), pose.aim)
 	local shoulder = upright * CFrame.new(SHOULDER) * aimed * CFrame.new(-SHOULDER)
 	return shoulder * bend(SHOULDER, pose.shoulder - rest.shoulder),
 		bend(ELBOW, pose.elbow - rest.elbow),
