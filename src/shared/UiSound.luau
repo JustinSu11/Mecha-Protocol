@@ -18,12 +18,12 @@ export type Sound = {
 
 -- A hover comes most often, so it is the quietest. What the server confirmed is the loudest.
 UiSound.list = {
-	Hover = { asset = 0, volume = 0.2, rank = 1, hold = 0, length = 0.05 },
-	Press = { asset = 0, volume = 0.45, rank = 2, hold = 0.05, length = 0.22 },
-	Close = { asset = 0, volume = 0.45, rank = 3, hold = 0.2, length = 0.42 },
-	Open = { asset = 0, volume = 0.45, rank = 4, hold = 0.2, length = 0.48 },
-	Failure = { asset = 0, volume = 0.55, rank = 5, hold = 0.3, length = 0.42 },
-	Success = { asset = 0, volume = 0.6, rank = 6, hold = 0.4, length = 0.75 },
+	Hover = { asset = 81545962799634, volume = 0.2, rank = 1, hold = 0, length = 0.05 },
+	Press = { asset = 96164509145324, volume = 0.45, rank = 2, hold = 0.05, length = 0.22 },
+	Close = { asset = 130336412353838, volume = 0.45, rank = 3, hold = 0.2, length = 0.42 },
+	Open = { asset = 76714468376900, volume = 0.45, rank = 4, hold = 0.2, length = 0.48 },
+	Failure = { asset = 108845737062733, volume = 0.55, rank = 5, hold = 0.3, length = 0.42 },
+	Success = { asset = 88185102065246, volume = 0.6, rank = 6, hold = 0.4, length = 0.75 },
 } :: { [Name]: Sound }
 
 -- The least time between two hovers, so a sweep over a list doesn't rattle.
