@@ -180,17 +180,12 @@ function Tablet.start()
 	-- Phones have no key to show.
 	local openText = if UserInputService.KeyboardEnabled then `LEADERBOARD ({OPEN_KEY_NAME})` else "LEADERBOARD"
 	local openButton = HangarMenu.edgeButton(gui, openText)
-	-- On an upright phone, the match timer needs the whole width at the top. This is the row below the menu.
-	local function placeButton()
-		local isNarrow = gui.AbsoluteSize.X < NARROW
-		openButton.AnchorPoint = if isNarrow then Vector2.new(0, 0.5) else Vector2.new(1, 0)
-		openButton.Position = if isNarrow
-			then UDim2.new(0, 10, 0.5, 200)
-			else UDim2.new(1, -10, 0, EdgeColumn.topRight(gui.AbsoluteSize.X, gui.AbsoluteSize.Y))
-		openButton.Size = if isNarrow then UDim2.fromOffset(150, 44) else UDim2.fromOffset(160, 40)
-	end
-	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeButton)
-	placeButton()
+	local canOpen = false
+	local setWanted = HangarMenu.addEdge(openButton, 5, function()
+		openButton.AnchorPoint = Vector2.new(1, 0)
+		openButton.Position = UDim2.new(1, -10, 0, EdgeColumn.topRight(gui.AbsoluteSize.X, gui.AbsoluteSize.Y))
+		openButton.Size = UDim2.fromOffset(160, 40)
+	end)
 
 	-- Taps that miss a button never reach the builder behind it, because a window takes them.
 	local window = Ui.window(gui, "Leaderboard")
@@ -557,7 +552,7 @@ function Tablet.start()
 		end
 		if panel.Visible and not giveBuilder then
 			close()
-		elseif openButton.Visible then
+		elseif canOpen then
 			open()
 		else
 			return Enum.ContextActionResult.Pass
@@ -583,7 +578,8 @@ function Tablet.start()
 		-- It sat on top of MATCH OVER on a small window, so it hides while the results are up, like the menu buttons.
 		-- A crate that opens has the screen for itself.
 		local isCovered = HangarMenu.isOpen() or HangarMenu.showsResults() or CrateScene.isPlaying()
-		openButton.Visible = onFoot and not panel.Visible and not isCovered
+		canOpen = onFoot and not panel.Visible and not isCovered
+		setWanted(canOpen)
 		if panel.Visible and not onFoot and not giveBuilder then
 			close()
 		end
