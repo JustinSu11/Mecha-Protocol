@@ -36,4 +36,14 @@ for width = 280, 1300 do
 	local used = (perLine - 1) * (card + 8) + math.floor(card * 1.17) + 8 + (perLine - 1) * gap
 	assert(used <= width and card >= 70, `The time cards use {used} of {width} pixels, each {card}`)
 end
+-- On a phone on its side, 844 by 390 with Roblox's bar at the top, a tab has 222 pixels. All cards with their names are
+-- in sight there, and so is what comes next below them, which had to be scrolled to in Studio on 2026-12-22.
+local side = DailyFit.rewards(222, 1, 22, 36)
+assert(side.top + side.cards <= 222 - 36, `The cards end at {side.top + side.cards} of {222 - 36}`)
+assert((DailyFit.cards(804, side.cards - 44, 10)) >= 40, "and their names don't break")
+-- With enough room nothing scrolls, on a PC and on an upright phone.
+for _, fit in { DailyFit.rewards(560, 1, 22, 36), DailyFit.rewards(640, 2, 40, 70) } do
+	assert(fit.top + fit.cards + 6 <= fit.content and fit.content <= 640 - 70)
+end
+assert(DailyFit.rewards(560, 1, 22, 36).content == 560 - 36, "A PC has no empty scrolling")
 print("ok: Daily window")

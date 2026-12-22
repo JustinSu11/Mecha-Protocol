@@ -8,6 +8,7 @@ local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AlertLayout = require(Shared:WaitForChild("AlertLayout"))
 local Crates = require(Shared:WaitForChild("Crates"))
+local EdgeColumn = require(Shared:WaitForChild("EdgeColumn"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local MatchRewards = require(Shared:WaitForChild("MatchRewards"))
 local Parts = require(Shared:WaitForChild("Parts"))
@@ -24,7 +25,7 @@ local SHOWN_FOR, HIGHEST_SHOWN_FOR = 6, 10
 -- How many show at once, and how many more may wait. Older ones are dropped.
 local MOST, MOST_WAITING = 2, 5
 -- Where the Leaderboard and Stats buttons at the top right end, in pixels.
-local BUTTONS_END = 50
+local BUTTONS_HIGH = 40
 local GAP, SLIDE_TIME, STRIPE = 6, 0.25, 4
 local XP_COLOR = Color3.fromHex("5cc8ff")
 local BOOST_COLORS: { [ServerBoost.Kind]: Color3 } = { Scrap = Ui.colors.scrap, XP = XP_COLOR }
@@ -220,7 +221,8 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 		end
 		table.clear(timeRewards)
 		local layout = AlertLayout.of(screen.X, screen.Y)
-		local top = math.max(BUTTONS_END, if layout.isBelow then textEnds else 0, cornerEnds)
+		local buttonsEnd = EdgeColumn.topRight(screen.X, screen.Y) + BUTTONS_HIGH
+		local top = math.max(buttonsEnd, if layout.isBelow then textEnds else 0, cornerEnds)
 		corner.Position = UDim2.new(1, -layout.right, 0, top + GAP * 2)
 		corner.Size = UDim2.fromOffset(layout.width, 0)
 		local isAnyOn = false

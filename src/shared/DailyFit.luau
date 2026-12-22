@@ -6,6 +6,8 @@ local DailyFit = {}
 DailyFit.LEAST_HEIGHT = 300
 -- The same on an upright phone, where the rewards stand on two lines and the contracts below each other.
 DailyFit.LEAST_REWARDS, DailyFit.LEAST_CONTRACTS = 480, 720
+-- The least height for each line of reward cards. The cards are at least 42 wide with it.
+DailyFit.LEAST_LINE = 140
 -- How much bigger the last card is, and a card's height for its width.
 DailyFit.BEST, DailyFit.TALL = 1.17, 1.92
 -- The room for a card's glowing edge, left and right together.
@@ -28,6 +30,19 @@ end
 function DailyFit.lines(width: number, count: number): number
 	local card = DailyFit.cards(width, math.huge, count)
 	return if card >= LEAST then 1 else 2
+end
+
+export type Rewards = { top: number, cards: number, content: number }
+
+-- Splits the height of a tab with rewards: the line with the count at the top, the cards, and all of what scrolls. What
+-- comes next stays in sight under it, `foot` pixels high. Where the room is short, only the rule under the cards has to
+-- be scrolled to.
+function DailyFit.rewards(room: number, lines: number, rule: number, foot: number): Rewards
+	local view = room - foot
+	local isShort = room < (if lines > 1 then DailyFit.LEAST_REWARDS else DailyFit.LEAST_HEIGHT)
+	local top = if isShort then 36 else 56
+	local cards = if isShort then math.max(view - top, lines * DailyFit.LEAST_LINE) else view - top - rule - 6
+	return { top = top, cards = cards, content = math.max(view, top + cards + rule + 6) }
 end
 
 return DailyFit
