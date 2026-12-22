@@ -40,6 +40,12 @@ for id, aura in Auras.list do
 	if job == "QuadLeg" or job == "SpiderLeg" or job == "ArchSpiderLeg" then
 		assert(layers[2].to >= part.size[2] / 3, `{id}: its flames are only {layers[2].to} studs tall`)
 	end
+	-- In the approved picture the flames of a gun rise from its upper half. In Studio they once hung below it. A gun is
+	-- 10 studs high.
+	if string.find(Parts.jobs[id], "gun$") then
+		local root = aura.middle[2] - layers[2].from * Auras.ROOT
+		assert(root >= 0 and root <= 5, `{id}: its flames start {root} studs above the middle of the gun`)
+	end
 	-- A flame stretched to more than twice its height is a thin needle in Studio, not a flame.
 	assert((layers[2].tall or 0) <= 1, `{id}: its flames are needles`)
 	-- The full aura with a ring on the ground starts at grade 10. A gun never touches the ground, so it has none.
