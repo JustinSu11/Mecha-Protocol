@@ -4,6 +4,7 @@
 -- Parts of one set share their aura, and `Sets.luau` has its colors and movement. This file fits it to each kind of part.
 -- Justin approved how strong they are on 2026-12-22, see docs/references/mech-look/README.md. The colors and numbers are
 -- Claude's choices, for Danny's agent to judge. `src/client/PartAuras.luau` plays them. Sizes are in studs.
+local EffectColor = require("./EffectColor")
 local Parts = require("./Parts")
 local Sets = require("./Sets")
 
@@ -165,6 +166,28 @@ local function launcher(colors: Colors, streams: { Stream }, isFull: boolean): A
 	}
 end
 
+-- The outlines of friends and enemies, blue and red, and how far the color of a ring stays away from both.
+local OUTLINES, APART = { { 70, 150, 255 }, { 255, 60, 50 } }, 105
+
+-- A ring is paler than the flames. If it still looks like the mark of a friend or an enemy, it gets paler until it doesn't.
+local function ringColor(body: { number }): { number }
+	local color = mix(body, WHITE, 0.4)
+	for share = 0.4, 1, 0.05 do
+		color = mix(body, WHITE, share)
+		local nearest = math.huge
+		for _, mark in OUTLINES do
+			nearest = math.min(
+				nearest,
+				math.sqrt((color[1] - mark[1]) ^ 2 + (color[2] - mark[2]) ^ 2 + (color[3] - mark[3]) ^ 2)
+			)
+		end
+		if nearest > APART then
+			break
+		end
+	end
+	return color
+end
+
 -- The aura of a leg that goes on the side of a mech: flames along the back of its longest blade, and a ring around its foot.
 type Blade = { follow: string, middle: { number }, size: { number }, lean: number, shards: { Shard }, ring: number }
 local function legWith(foot: { number }, blade: Blade): (Colors, { Stream }, boolean) -> Aura
@@ -176,7 +199,7 @@ local function legWith(foot: { number }, blade: Blade): (Colors, { Stream }, boo
 			lean = blade.lean,
 			streams = streams,
 			glow = { color = colors.body, reach = if isFull then 40 else 24, bright = if isFull then 3 else 1.5 },
-			ring = if isFull then { color = mix(colors.body, WHITE, 0.4), wide = blade.ring, middle = foot } else nil,
+			ring = if isFull then { color = ringColor(colors.body), wide = blade.ring, middle = foot } else nil,
 			shards = if isFull then blade.shards else {},
 		}
 	end
@@ -223,7 +246,7 @@ local function walkLeg(colors: Colors, streams: { Stream }, isFull: boolean): Au
 		lean = 0,
 		streams = streams,
 		glow = { color = colors.body, reach = if isFull then 40 else 24, bright = if isFull then 3 else 1.5 },
-		ring = if isFull then { color = mix(colors.body, WHITE, 0.4), wide = 22, middle = { 0, -24.6, 0 } } else nil,
+		ring = if isFull then { color = ringColor(colors.body), wide = 22, middle = { 0, -24.6, 0 } } else nil,
 		shards = if isFull then WALK_SHARDS else {},
 	}
 end
@@ -310,20 +333,44 @@ local function calmer(shards: { Shard }): { Shard }
 	return smaller
 end
 
+-- The aura that a set gives a part, or nothing if this kind of part has none yet.
+local function auraOf(id: string, set: Sets.Set): Aura?
+	local shape = SHAPES[Parts.jobs[id]]
+	if not shape then
+		return nil
+	end
+	local colors = { body = set.color, hot = mix(set.color, WHITE, 0.55) }
+	local isFull = set.grade >= 10
+	local calm = if isFull then Auras.CALM else CALM_LIGHT
+	local aura = shape.fit(colors, streamsOf(set, shape.scale, calm), isFull)
+	aura.beat = set.beat
+	aura.glow.bright *= calm.light
+	aura.glow.reach *= calm.size
+	aura.shards = calmer(aura.shards)
+	return aura
+end
+
+-- Every aura in the colors of its set.
 Auras.list = {} :: { [string]: Aura }
 for id, set in Sets.of do
-	local shape = SHAPES[Parts.jobs[id]]
-	if shape then
-		local colors = { body = set.color, hot = mix(set.color, WHITE, 0.55) }
-		local isFull = set.grade >= 10
-		local calm = if isFull then Auras.CALM else CALM_LIGHT
-		local aura = shape.fit(colors, streamsOf(set, shape.scale, calm), isFull)
-		aura.beat = set.beat
-		aura.glow.bright *= calm.light
-		aura.glow.reach *= calm.size
-		aura.shards = calmer(aura.shards)
-		Auras.list[id] = aura
+	Auras.list[id] = auraOf(id, set)
+end
+
+-- The aura of a part whose effects have the palette color `paint`. It moves like the one of its set. Without a color it is
+-- that one.
+local painted: { [string]: Aura } = {}
+function Auras.of(id: string, paint: unknown): Aura?
+	local color, usual = EffectColor.of(paint), Auras.list[id]
+	if not color or not usual then
+		return usual
 	end
+	local key = `{id} {paint}`
+	if not painted[key] then
+		local set = table.clone(Sets.of[id])
+		set.color, set.spark = color, mix(color, WHITE, 0.5)
+		painted[key] = assert(auraOf(id, set), "A part with an aura lost it")
+	end
+	return painted[key]
 end
 
 -- How many particles an aura has in the air at most.

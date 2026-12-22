@@ -122,7 +122,7 @@ function Trigger.start()
 				elseif shot.gun and not Barrel.isPunch(shot.gun) then
 					local aim = aims[shot.gun] or shot.to
 					local from = Barrel.tip(shot.gun, aim, shot.from, os.clock())
-					if part and part.gun and Rails.fire(shot.gun.Name, from, shot.to, Vfx.muzzle(part.gun)) then
+					if part and part.gun and Rails.fire(shot.gun, from, shot.to, Vfx.muzzle(part.gun)) then
 						continue
 					end
 					table.insert(straight, { gun = shot.gun, from = from, to = shot.to })

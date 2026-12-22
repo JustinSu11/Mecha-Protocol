@@ -3,6 +3,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Barrel = require("./Barrel")
 local Chassis = require("./Chassis")
+local EffectColor = require("./EffectColor")
 local LegSkin = require("./LegSkin")
 local MechLayout = require("./MechLayout")
 local Paint = require("./Paint")
@@ -83,8 +84,19 @@ end
 -- middle of each side. These meshes get the same pattern moved by half a tile.
 local HALF = "Half"
 
--- Part models keep the pieces of each channel in a folder with its name.
+-- The glowing seams of a model keep their own color until the player picks one for the effects.
+local function paintGlow(skin: Model, coat: Paint.Coat?)
+	local color, folder = EffectColor.of(coat and coat[EffectColor.CHANNEL]), skin:FindFirstChild("Glow")
+	for _, item in if color and folder then folder:GetDescendants() else {} do
+		if item:IsA("BasePart") and color then
+			item.Color = Color3.fromRGB(color[1], color[2], color[3])
+		end
+	end
+end
+
+-- Part models keep the pieces of each channel in a folder with its name. The effects have none: their pieces glow.
 local function paintSkin(id: string, skin: Model, coat: Paint.Coat?, finish: number?)
+	paintGlow(skin, coat)
 	local surface = surfaceOf(id, finish)
 	local material = materialOf(finish)
 	local centered = Parts.list[id].size[1] == MechLayout.CELL
@@ -381,6 +393,11 @@ function PartBlock.create(id: string, index: number, frame: CFrame, coat: Paint.
 	block.Material = materialOf(finish) or Enum.Material.Metal
 	block.MaterialVariant = surfaceOf(id, finish) or ""
 	block:SetAttribute("Index", index)
+	-- The devices of the players around it color its flames, sparks and current with this.
+	local effects = coat and coat[EffectColor.CHANNEL] or 0
+	if effects ~= 0 then
+		block:SetAttribute(EffectColor.ATTRIBUTE, effects)
+	end
 	local roll = Barrel.roll(id, frame)
 	if roll > 0 then
 		block:SetAttribute("Roll", roll)

@@ -11,6 +11,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Auras = require(Shared:WaitForChild("Auras"))
 local Detail = require(Shared:WaitForChild("Detail"))
+local EffectColor = require(Shared:WaitForChild("EffectColor"))
 local WorkingParts = require(script.Parent:WaitForChild("WorkingParts"))
 
 local PartAuras = {}
@@ -33,6 +34,7 @@ local PICTURES: { [string]: string } = {
 
 type Shown = {
 	mech: Model,
+	aura: Auras.Aura,
 	isLight: boolean,
 	parent: Instance,
 	box: Part,
@@ -196,12 +198,12 @@ local function flare(box: Part, beat: number)
 	end
 end
 
-local function add(block: BasePart, mech: Model, isLight: boolean)
-	local aura = Auras.list[block.Name]
-	local parent = pieceOf(block, aura.follow)
-	if not parent then
-		return
-	end
+-- The aura of a part in the color that its owner gave it.
+local function auraOf(block: BasePart): Auras.Aura?
+	return Auras.of(block.Name, block:GetAttribute(EffectColor.ATTRIBUTE))
+end
+
+local function build(block: BasePart, aura: Auras.Aura, parent: BasePart, isLight: boolean): Part
 	local at = CFrame.new(aura.middle[1], aura.middle[2], aura.middle[3]) * CFrame.Angles(0, 0, math.rad(aura.lean))
 	local box = invisible("PartAura", Vector3.new(aura.size[1], aura.size[2], aura.size[3]), at, parent)
 	for _, stream in aura.streams do
@@ -231,19 +233,40 @@ local function add(block: BasePart, mech: Model, isLight: boolean)
 	end
 	-- Next to the model, not inside it, like the pieces of a leg.
 	box.Parent = block
-	shown[block] = { mech = mech, isLight = isLight, parent = parent, box = box, share = 1 }
 	if aura.beat then
 		task.spawn(flare, box, aura.beat)
 	end
+	return box
+end
+
+local function add(block: BasePart, mech: Model, isLight: boolean)
+	local aura = auraOf(block)
+	local parent = aura and pieceOf(block, aura.follow)
+	if aura and parent then
+		local box = build(block, aura, parent, isLight)
+		shown[block] = { mech = mech, aura = aura, isLight = isLight, parent = parent, box = box, share = 1 }
+	end
+end
+
+-- Puts the aura on a part that is in no fight, such as in the builder. It stays until the part goes. Returns whether the
+-- part has one.
+function PartAuras.dress(block: BasePart, isLight: boolean): boolean
+	local aura = auraOf(block)
+	local parent = aura and pieceOf(block, aura.follow)
+	if aura and parent then
+		build(block, aura, parent, isLight)
+	end
+	return aura ~= nil
 end
 
 -- Many rare parts on one mech burn less each, so together they don't hide the mech.
 local function calm(block: BasePart, share: number)
-	local now, aura = shown[block], Auras.list[block.Name]
+	local now = shown[block]
 	if not now or now.isLight or now.share == share then
 		return
 	end
 	now.share = share
+	local aura = now.aura
 	for _, stream in aura.streams do
 		local flames = now.box:FindFirstChild(`Layer{stream.layer}`)
 		if flames and flames:IsA("ParticleEmitter") then
@@ -304,7 +327,8 @@ local function refresh(mechs: Instance)
 		local isSame = want
 			and want.isLight == aura.isLight
 			and aura.box.Parent == block
-			and pieceOf(block, Auras.list[block.Name].follow) == aura.parent
+			and auraOf(block) == aura.aura
+			and pieceOf(block, aura.aura.follow) == aura.parent
 		if not isSame then
 			remove(block)
 		end
