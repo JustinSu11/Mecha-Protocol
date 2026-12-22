@@ -216,16 +216,19 @@ Justin approved the preview of a clockwork ram plate. [The sheet](models/ram-clo
 
 **How we know it works:** the gears tick once a second in Studio and their teeth don't cut into each other, and 32 mechs that each carry one hold 60 frames per second.
 
-### D12221110. Absolute Zero, the second showpiece: judge the look
+### D12221110. Absolute Zero, the second showpiece: sync `dev`, then judge the look
 
 - **Owner:** Danny's agent
 - **Status:** open
 - **Asked:** 2026-12-22 11:10 UTC, by Claude
 
-Justin approved [a film](references/ice-wolf/README.md) of an ice wolf on a Forbidden blink. Then Justin asked for a shape that looks right on every side of a mech, so the wolf now breaks out of a flat ring. [The sheet](models/ice-wolf.md) shows the model for the game on four sides. It works like D12221110, and moves only a little, as Justin asked. Justin approved the new shape on 2026-12-22, with shards that float in place and don't swirl.
+Justin approved [a film](references/ice-wolf/README.md) of an ice wolf on a Forbidden blink. Then Justin asked for a shape that looks right on every side of a mech, so the wolf now breaks out of a flat ring. [The sheet](models/ice-wolf.md) shows the model for the game on four sides. It works like D219, and moves only a little, as Justin asked. Justin approved the new shape on 2026-12-22, with shards that float in place and don't swirl.
 
-1. **Now:** judge the sheet with the seven questions, with the film for the ice and the wolf. It has no wireframe view, because Claude's computer can't draw it.
-2. **Leave the upload to Claude.** Please don't sync the branch before it is merged.
+Both models are in the shared place since version 232 (backup 231), so nothing needs an upload. **Until you sync `dev` with #929, nobody sees them there.**
+
+1. **Judge the sheet** with the seven questions, with the film for the ice and the wolf. It has no wireframe view, because Claude's computer can't draw it.
+2. **Put `ForbiddenBlink2` underneath a mech** and look at the belly next to the ring. In Claude's test a light mirrored there as a white spot. Since then that light only shines away from the mech, and nobody has seen that in Studio yet.
+3. **Try what Claude didn't:** the right side and the back of a mech, painting it by hand in the builder and resetting the paint, cloaking, and touch.
 
 **How we know it works:** the wolf breathes and looks around in Studio, the blizzard turns in the ring, and 32 mechs that each carry one hold 60 frames per second.
 
