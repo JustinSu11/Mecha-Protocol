@@ -1,6 +1,7 @@
 --!strict
 -- What the thanks after a Robux purchase says, and how big it is.
 local Crates = require("./Crates")
+local Looks = require("./Looks")
 local Paint = require("./Paint")
 local Parts = require("./Parts")
 local Products = require("./Products")
@@ -26,6 +27,8 @@ function PurchaseText.name(product: Products.Product): string
 		return "Palette"
 	elseif kind == "Finish" then
 		return `{id} finish`
+	elseif kind == "Look" then
+		return `{Looks.byId[id].name} mech look`
 	elseif kind == "ServerBoost" then
 		return `{ServerBoost.MULTIPLIER}x {id} for everyone here`
 	elseif kind == "SeasonSkip" then

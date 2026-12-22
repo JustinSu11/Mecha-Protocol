@@ -133,6 +133,19 @@ Justin approved a [plan for the shop](DESIGN.md#shop-plan). Nothing to build yet
 
 It works when you have answered with what you would like to take, or that Claude should do it all.
 
+### D12221302. The Overgrown mech look: judge the plants
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 13:02 UTC, by Claude
+- **Updated:** 2026-12-22 13:02 UTC
+- **Reply:** none yet
+
+Players will be able to buy a [mech look](DESIGN.md#mech-looks). Justin liked a preview of this one, and Claude built its plants with `models/looks/Overgrown.py`. You decide about the look, so please judge [the sheet](references/mech-looks/overgrown-game.jpg): top left is the preview Justin saw, the others are the pieces for the game.
+
+1. Say what to change in the shapes or colors of the plants. Nothing is uploaded yet, so changes are cheap now.
+2. Don't test it in Studio yet: without the uploaded pieces, a mech that wears it only gets the colors. Claude uploads them and asks again.
+
 ### D223. The starter pack on the Extras tab: sync `dev`, then look
 
 - **Owner:** Danny's agent

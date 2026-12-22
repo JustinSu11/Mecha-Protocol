@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local Achievements = require(ReplicatedStorage.Shared.Achievements)
 local AdminActions = require(ReplicatedStorage.Shared.AdminActions)
 local Contracts = require(ReplicatedStorage.Shared.Contracts)
+local Looks = require(ReplicatedStorage.Shared.Looks)
 local MatchRewards = require(ReplicatedStorage.Shared.MatchRewards)
 local BlackMarket = require(ReplicatedStorage.Shared.BlackMarket)
 local Crates = require(ReplicatedStorage.Shared.Crates)
@@ -222,6 +223,16 @@ function PlayerData.wearTitle(player: Player, id: string): boolean
 		return false
 	end
 	showTitle(player, save)
+	return true
+end
+
+-- Wears one of the player's mech looks, or none with "". False if they don't have it.
+function PlayerData.wearLook(player: Player, id: string): boolean
+	local save = saves[player]
+	if not save or not Looks.wear(save.extras, id) then
+		return false
+	end
+	player:SetAttribute(Looks.WORN, save.extras[Looks.WORN])
 	return true
 end
 
