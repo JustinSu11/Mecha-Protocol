@@ -1,54 +1,59 @@
-"""Bull Bar: the Salvage ram plate. Thick bent tubes from a truck on four big shock absorbers, with a winch and a crooked number plate."""
+"""Bull Bar: the Salvage ram plate. The nose of a tanker truck that drove across a continent, behind thick tubes on four shock absorbers."""
 
-from mathutils import Matrix, Vector
-
+from kit.armor import at, lamp, rod, tube
+from kit.blend import scars
 from kit.block import FRONT, on, shock
 from kit.kit import Part, box
 from kit.ram import carrier
+from mathutils import Matrix
 
 GRADE = "Salvage"
+#         truck blue, rust, bright tube, black rubber, dull steel
+COLORS = ("#8ba6b5", "#7a452c", "#c2c5c1", "#1b1d1f", "#878c8c")
 
 
 def build():
-    p = Part("SalvageRamPlate", (24, 8, 16), seed=802)
+    p = Part("SalvageRamPlate", (24, 8, 16), seed=82)
     carrier(p)
-    # The shock absorbers that give the style away.
-    for s in (1, -1):
-        for z in (4.9, -4.0):
-            shock(p, (s * 3.0, -1.9, z * 0.95), (s * 9.6, 1.5, z), 1.15, 7)
-    # Two big hoops, one in the other, bent back at the sides.
-    for z, reach in ((6.9, 10.6), (1.6, 10.8), (-3.4, 10.8)):
-        tube = [(-reach, -0.4, z - 0.4), (-reach + 0.6, 1.8, z), (-6.5, 2.9, z), (0, 3.1, z), (6.5, 2.9, z), (reach - 0.6, 1.8, z), (reach, -0.4, z - 0.4)]
-        p.horn("Accent", tube, [0.8], 16)
+    p.shared = set()
+    with p.group("Black core with a bare metal strip"):
+        p.slab("Hardware", on(FRONT, -0.9), box(-10.4, -5.6, 10.4, 6.4, 0.8), 1.3, 0.15, both=True)
+        p.slab("Accent", on(FRONT, 0.35), box(-10.0, -0.85, 10.0, -0.55), 0.2, 0.05)
+    with p.group("Upper shell with the grille"):
         for s in (1, -1):
-            p.turned("Primary", (s * reach, -1.1, z - 0.5), (s * reach, -0.2, z - 0.4), [(0, 0.6), (0.1, 1.05), (0.6, 1.05), (0.75, 0.9), (1, 0.8)], 16)
-        for x in (-6.4, 6.4):
-            p.turned("Primary", (x - 0.7, 2.9, z), (x + 0.7, 2.9, z), [(0, 0.85), (0.1, 1.05), (0.9, 1.05), (1, 0.85)], 16)
-    for s in (1, -1):
-        p.horn("Accent", [(s * 6.4, 2.9, 6.9), (s * 6.4, 3.0, 1.6), (s * 6.4, 2.9, -3.4), (s * 6.3, 2.4, -6.6)], [0.75], 16)
-        p.horn("Accent", [(s * 9.9, 1.6, 6.8), (s * 11.0, 1.2, 4.0), (s * 10.9, 1.3, 1.6), (s * 11.0, 1.2, -1.2), (s * 10.6, 1.5, -3.4)], [0.65], 14)
-    # The nose hoop in the middle, with a grille in it.
-    p.horn("Accent", [(-3.6, 2.9, -3.4), (-3.5, 3.1, 3.0), (-2.4, 3.1, 5.6), (0, 3.1, 6.3), (2.4, 3.1, 5.6), (3.5, 3.1, 3.0), (3.6, 2.9, -3.4)], [0.7], 14)
-    for x in (-2.1, -0.7, 0.7, 2.1):
-        p.slab("Primary", on(FRONT, 2.5, 0, x), box(-0.3, 1.4, 0.3, 6.4 - abs(x) * 0.5, 0.12), 0.6, 0.12, both=True)
-    # The skid plate, with lightening holes pressed into it.
-    skid = [(-10.4, -5.6), (-7.2, -7.9), (7.2, -7.9), (10.4, -5.6), (10.4, -3.7), (-10.4, -3.7)]
-    p.slab("Primary", on(FRONT, 1.4), p.chipped(skid, 2), 0.9, 0.25, both=True)
-    for x in (-8.3, -4.5, 4.5, 8.3):
-        hole = Vector((x, 2.25, -5.6))
-        p.turned("Accent", hole, hole + Vector((0, 0.5, 0)), [(0, 1.0), (0.6, 1.0), (1, 0.85), (1, 0.6), (0.2, 0.5)], 18)
-    # The winch: a drum of cable between two cheeks, and the hook.
-    for x in (-3.0, 2.4):
-        p.slab("Primary", on(FRONT, 1.2, 0, -x - 0.3, -1.0), box(-0.35, -1.5, 0.35, 1.5, 0.15), 2.6, 0.2, both=True)
-    cable = [(0, 1.0)]
-    for i in range(9):
-        cable += [((i + 0.1) / 9, 0.95), ((i + 0.5) / 9, 1.15), ((i + 0.9) / 9, 0.95)]
-    p.turned("Detail", (-2.7, 2.6, -1.0), (2.5, 2.6, -1.0), cable, 16)
-    p.hose([(0.9, 3.5, -1.2), (1.0, 3.6, -3.0), (1.1, 3.1, -4.8)], 0.2, "Accent")
-    p.horn("Accent", [(1.1, 3.0, -4.6), (1.1, 3.3, -5.6), (0.6, 3.3, -6.5), (-0.4, 3.2, -6.4), (-0.6, 3.1, -5.6)], [0.4, 0.45, 0.45, 0.35, 0.15], 10)
-    # The number plate hangs on one screw.
-    at = on(FRONT, 2.25, 0, -2.6, -5.9) @ Matrix.Rotation(-0.3, 4, "Z")
-    p.slab("Primary", at, box(-1.9, -0.95, 1.9, 0.95, 0.2), 0.4, 0.08, both=True)
-    p.band("Accent", at, box(-1.9, -0.95, 1.9, 0.95, 0.2), 0.12, 0.3, 0.4, 0.1)
-    p.bolt(at, -1.35, 0.5, 0.4, 0.22)
+            p.slab("Primary", on(FRONT, -0.4), box(*sorted((s * 4.6, s * 11.4))[:1], -0.3, max(s * 4.6, s * 11.4), 7.0, 0.9), 1.7, 0.45, both=True)
+            scars(p, on(FRONT, 1.3, 0, s * 8.0, 5.2), 2.0, 0.6, 5, "Detail")
+        p.slab("Primary", on(FRONT, -0.4), box(-4.8, 5.2, 4.8, 7.0, 0.5), 1.6, 0.4, both=True)
+        for y in (0.5, 1.8, 3.1, 4.4):
+            p.slab("Secondary", on(FRONT, 0.2), box(-4.7, y - 0.36, 4.7, y + 0.36, 0.1), 0.85, 0.15)
+    with p.group("Bumper with a dent"):
+        dent = [(-11.6, -5.6), (-10.4, -7.2), (3.4, -7.2), (4.8, -6.2), (6.4, -7.2), (10.4, -7.2), (11.6, -5.6), (11.6, -1.2), (-11.6, -1.2)]
+        p.slab("Primary", on(FRONT, -0.5), dent, 2.2, 0.5, both=True)
+        scars(p, on(FRONT, 1.7, 0, 4.6, -4.6), 1.6, 0.9, 6, "Detail")
+    with p.group("Two square lamps in the bumper"):
+        for s in (1, -1):
+            p.slab("Hardware", on(FRONT, 1.6), box(s * 8.4 - 1.9, -5.2, s * 8.4 + 1.9, -2.4, 0.5), 0.2, 0.06)
+            p.slab("Accent", on(FRONT, 1.65), box(s * 8.4 - 1.5, -4.85, s * 8.4 + 1.5, -2.75, 0.4), 0.4, 0.2)
+    with p.group("Bull bar of thick tubes"):
+        hoop = [(-8.4, -6.6, 1.6), (-8.2, -3.0, 2.9), (-7.4, 3.6, 3.1), (-5.0, 5.6, 3.1), (0, 5.9, 3.15), (5.0, 5.6, 3.1), (7.4, 3.6, 3.1), (8.2, -3.0, 2.9), (8.4, -6.6, 1.6)]
+        tube(p, "Accent", hoop, [0.78], 14)
+        for y in (-1.0, 2.3):
+            rod(p, "Accent", (-7.8, y, 3.0), (7.8, y, 3.0), 0.6, 14, 1.3)
+        for x in (-3.0, 3.0):
+            rod(p, "Accent", (x, -1.0, 3.0), (x, 5.7, 3.0), 0.5, 14, 1.3)
+    with p.group("Four shock absorbers"):
+        for s in (1, -1):
+            for y in (-2.0, 3.4):
+                shock(p, (-s * 5.4, 0.6, y - 0.4), (-s * 7.7, 2.7, y), 0.85, 5)
+            # A foot of the bar on the bumper.
+            rod(p, "Secondary", (s * 8.4, -6.4, 0.6), (s * 8.4, -6.4, 2.2), 0.85, 14, 1.2)
+    with p.group("Number plate on one screw"):
+        m = on(FRONT, 1.55, 0, 0.6, -4.3) @ Matrix.Rotation(-0.16, 4, "Z")
+        p.slab("Accent", m, box(-2.6, -0.95, 2.6, 0.95, 0.25), 0.35, 0.08, both=True)
+        for x, w in ((-1.7, 0.4), (-0.8, 0.3), (0.2, 0.4), (1.1, 0.3), (1.8, 0.25)):
+            p.slab("Secondary", m, box(x - w, -0.45, x + w, 0.45, 0.1), 0.43, 0.03)
+        p.bolt(m, -2.2, 0.6, 0.35, 0.24)
+    with p.group("Horn on the roof edge"):
+        for x, long in ((-2.2, 1.0), (2.2, 1.0)):
+            p.turned("Accent", at(x, 7.2, -0.6), at(x, 7.2, 2.0), [(0, 0.35), (0.55, 0.3), (0.85, 0.42), (1, 0.62), (1, 0.45), (0.8, 0.25)], 16)
     return p

@@ -1,47 +1,79 @@
-"""Crowd Breaker: the Riot ram plate. Two rows of forged spikes on riot armor, over a jaw of steel teeth."""
+"""Crowd Breaker: the Riot ram plate. A roadblock on the move: two steel wedges, six forged spikes and three lines of barbed wire."""
 
-from mathutils import Matrix
+import math
 
-from kit.block import FRONT, TOP, on
+from mathutils import Vector
+
+from kit.armor import at, bow, rod, stack, tube
+from kit.blend import scars
+from kit.block import FRONT, on
 from kit.kit import Part, box
-from kit.ram import carrier, half, spike, wing
+from kit.ram import carrier, spike
 
 GRADE = "Riot"
+GLOW = "#ff4a36"
+#         barrier gray, rusted posts, galvanized wire, black steel, bare edges
+COLORS = ("#7d8a92", "#7a3b2a", "#c3c7c4", "#1a1c1f", "#a8adac")
+
+WIDE, SIDE, NOSE = 11.4, 0.4, 2.5
+
+
+def face(x, out=0.0):
+    """How deep the wedge is at x."""
+    return NOSE - (NOSE - SIDE) * max(abs(x) - 1.0, 0) / (WIDE - 1.0) + out
 
 
 def build():
-    p = Part("RiotRamPlate", (24, 8, 16), seed=804)
+    p = Part("RiotRamPlate", (24, 8, 16), seed=84)
     carrier(p)
-    for s in (1, -1):
-        at = wing(s, (0, 0.0), (11.7, -1.6))
-        # A backing plate, and two layers of armor on it.
-        p.slab("Primary", at, half(box(0.1, -6.6, 11.6, 7.0, 0.8), s), 0.6, 0.2, both=True)
-        for low, high in ((-5.7, 0.4), (0.8, 6.0)):
-            p.armor("Primary", at @ Matrix.Translation((0, 0, 0.4)), half(box(0.35, low, 11.3, high, 1.1), s), 0.8)
-        # Two rows of spikes. All of them end at the same line.
-        for z, xs in ((3.4, (1.9, 5.6, 9.3)), (-2.6, (3.7, 7.5, 10.4))):
-            for x in xs:
-                y = 0.95 - x * 1.6 / 11.7
-                spike(p, (s * x, 3.95, z), 3.95 - y, 0.95)
-        # The bumper along the top, with stripes.
-        for k in range(4):
-            x = s * (1.7 + k * 2.75)
-            stripe = [(x - 1.1, 6.4), (x - 0.1, 6.4), (x + 0.9, 7.8), (x - 0.1, 7.8)]
-            p.slab("Accent", on(FRONT, 0.75), stripe, 0.35, 0.08)
-        # Light behind bars, in the gap between the armor and the jaw.
-        b = at.to_3x3().col[0] * (-s)
-        start = at.translation + at.to_3x3().col[2] * 1.0 + b * 4.4
-        start.z = -6.15
-        p.caged_glow(start, start + b * 4.0, 0.5, 8, "Accent")
-        for d in (-0.15, 3.85):
-            spot = start + b * d
-            p.slab("Accent", on(FRONT, spot.y - 1.2, 0, -spot.x - 0.15, -6.15), box(0, -0.8, 0.3, 0.8, 0.08), 1.8, 0.08, both=True)
-    p.slab("Primary", on(FRONT, -1.1), box(-11.9, 6.2, 11.9, 7.95, 0.5), 1.9, 0.25, both=True)
-    spike(p, (0, 3.95, 0.5), 3.0, 1.35)
-    # The jaw.
-    p.slab("Primary", on(TOP, -7.9), [(-11.9, -1.3), (11.9, -1.3), (11.9, 0.6), (9.5, 1.5), (-9.5, 1.5), (-11.9, 0.6)], 1.35, 0.25, both=True)
-    for i in range(9):
-        x = (i - 4) * 2.45
-        back = 1.0 if abs(x) < 9.6 else 0.6
-        p.slab("Accent", on(TOP, -7.75), [(x - 1.1, back), (x + 1.1, back), (x + 0.8, 2.3), (x + 0.28, 3.95), (x - 0.28, 3.95), (x - 0.8, 2.3)], 1.05, 0.18, both=True)
+    p.shared = set()
+    with p.group("Black core with the light strip"):
+        stack(p, "Hardware", [(y, bow(WIDE - 0.7, SIDE - 0.4, NOSE - 0.5)) for y in (-6.2, 6.2)])
+        stack(p, "Glow", [(y, bow(WIDE - 0.45, SIDE - 0.25, NOSE - 0.28, back=-0.6)) for y in (-0.18, 0.18)])
+    with p.group("Upper and lower wedge"):
+        for s in (1, -1):
+            low, high = (0.75, 7.0) if s > 0 else (-7.4, -0.75)
+            cut = 0.55
+            levels = [(low, bow(WIDE - cut, SIDE - cut * 0.5, NOSE - cut * 0.7)), (low + cut, bow(WIDE, SIDE, NOSE)), (high - cut, bow(WIDE, SIDE, NOSE)), (high, bow(WIDE - cut, SIDE - cut * 0.5, NOSE - cut * 0.7))]
+            stack(p, "Primary", levels)
+    with p.group("Hazard stripes along the bottom"):
+        for s in (1, -1):
+            for k in range(4):
+                x0 = s * (1.9 + k * 2.4)
+                q = [(x0, -6.7), (x0 + s * 1.15, -6.7), (x0 + s * 2.0, -5.3), (x0 + s * 0.85, -5.3)]
+                ring = [(x, y, face(x) - 0.2) for x, y in q] + [(x, y, face(x, 0.13)) for x, y in q]
+                p.loft("Secondary", FRONT, [ring[:4], ring[4:]])
+    with p.group("Six forged spikes"):
+        for s in (1, -1):
+            for x, y, long in ((2.6, 3.6, 2.6), (7.0, 3.6, 3.0), (4.8, -3.2, 2.9)):
+                spike(p, (s * x, min(face(x) + long - 0.4, 3.95), y), long, 0.85, "Accent")
+    with p.group("Seven bent posts"):
+        for x in (-10.4, -7.0, -3.4, 0.0, 3.4, 7.0, 10.4):
+            z = face(x)
+            p.slab("Secondary", on(FRONT, z - 0.5, 0, x, 0), box(-0.32, 5.4, 0.32, 7.0, 0.1), 1.0, 0.12, both=True)
+            tube(p, "Secondary", [(x, 6.5, z - 0.35), (x, 7.1, z - 0.1), (x, 7.5, z + 0.5)], [0.3, 0.26, 0.2], 8)
+    with p.group("Three lines of barbed wire"):
+        for y, out in ((7.15, 0.4), (6.1, 0.3), (1.6, 0.35)):
+            path = []
+            for i in range(15):
+                x = -10.9 + i * 21.8 / 14
+                path.append((x, y - 0.12 * math.sin(i * 1.7), face(x, out)))
+            tube(p, "Accent", path, [0.13], 6)
+            for i in range(1, 14):
+                x, yy, z = path[i]
+                for a in (0.6, 2.4):
+                    d = Vector((0.25, math.cos(a) * 0.62, math.sin(a) * 0.55))
+                    p.turned("Accent", at(*(Vector((x, yy, z)) - d)), at(*(Vector((x, yy, z)) + d)), [(0, 0.02), (0.5, 0.13), (1, 0.02)], 5)
+            # The wire is tied to the wedge at both ends and at the nose.
+            for x in (-10.9, 0.0, 10.9):
+                p.turned("Secondary", at(x, y, face(x, -0.5)), at(x, y, face(x, out + 0.15)), [(0, 0.3), (0.9, 0.3), (1, 0.2)], 10)
+    with p.group("Bare scratches"):
+        for s in (1, -1):
+            for y in (2.2, -2.4):
+                slope = Vector((s * (WIDE - 1.0), 0, SIDE - NOSE)).normalized()
+                for k in range(4):
+                    x = s * p.random.uniform(2.0, 10.0)
+                    c = Vector((x, y + p.random.uniform(-0.9, 0.9), face(x, 0.0)))
+                    d = slope * p.random.uniform(0.3, 0.7) + Vector((0, p.random.uniform(-0.4, 0.4), 0))
+                    p.bent("Detail", [at(*(c - d)), at(*c), at(*(c + d))], [0.05, 0.28, 0.05], 0.09, (0, 0, 1), 0.02)
     return p
