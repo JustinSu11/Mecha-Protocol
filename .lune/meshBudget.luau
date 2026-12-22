@@ -15,7 +15,7 @@ local PART, LEG, TRACK = 6, 15, 12
 
 -- The only parts that may have bones: showpieces of the Forbidden grade that move. Justin allowed it on 2026-12-22, for parts
 -- named here.
-local SHOWPIECES: { [string]: boolean } = { ForbiddenEmp2 = true }
+local SHOWPIECES: { [string]: boolean } = { ForbiddenBlink2 = true, ForbiddenEmp2 = true }
 
 -- Map pieces, by the folder they are in.
 local MAP: { [string]: number } = { small = 2, medium = 4, large = 12 }

@@ -51,6 +51,19 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D219. Absolute Zero, the second showpiece: judge the look
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 11:10 UTC, by Claude
+
+Justin approved [a film](references/ice-wolf/README.md) of an ice wolf on a Forbidden blink. [The sheet](models/ice-wolf.md) shows the model for the game next to the film. It works like D218, and moves only a little, as Justin asked.
+
+1. **Now:** judge the sheet against the film with the seven questions. It has no wireframe view, because Claude's computer can't draw it.
+2. **Leave the upload to Claude.** Please don't sync the branch before it is merged.
+
+**How we know it works:** the wolf breathes, looks around and sways its tail in Studio, the blizzard turns in the ring, and 32 mechs that each carry one hold 60 frames per second.
+
 ### D218. Dragonstorm, the first showpiece: judge the look
 
 - **Owner:** Danny's agent

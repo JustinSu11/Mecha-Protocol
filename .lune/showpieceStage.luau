@@ -1,0 +1,214 @@
+-- Plays the real client code of the showpieces ("Showpieces" in docs/DESIGN.md) with stand-ins for the game's services. The
+-- tests of the lightning dragon and the ice wolf use it.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local roblox = require("@lune/roblox")
+
+local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
+
+local ShowpieceStage = {}
+
+local function thing(class: string): any
+	local self = { ClassName = class, children = {}, attributes = {}, Enabled = true }
+	local parent = nil
+	local methods = {}
+	function methods.IsA(_, name)
+		return name == class or (name == "BasePart" and class == "Part")
+	end
+	function methods.GetChildren()
+		return table.clone(self.children)
+	end
+	function methods.GetDescendants()
+		local all = {}
+		for _, child in self.children do
+			table.insert(all, child)
+			for _, deeper in child:GetDescendants() do
+				table.insert(all, deeper)
+			end
+		end
+		return all
+	end
+	function methods.FindFirstChild(_, name)
+		for _, child in self.children do
+			if child.Name == name then
+				return child
+			end
+		end
+		return nil
+	end
+	function methods.FindFirstChildWhichIsA(_, name)
+		for _, child in methods.GetDescendants() do
+			if child:IsA(name) then
+				return child
+			end
+		end
+		return nil
+	end
+	function methods.GetAttribute(_, name)
+		return self.attributes[name]
+	end
+	function methods.Emit(_, count)
+		self.emitted = (self.emitted or 0) + count
+	end
+	function methods.Destroy(object)
+		object.Parent = nil
+	end
+	return setmetatable({}, {
+		__index = function(_, key)
+			if key == "Parent" then
+				return parent
+			end
+			return methods[key] or self[key]
+		end,
+		__newindex = function(object, key, value)
+			if key ~= "Parent" then
+				self[key] = value
+				return
+			end
+			if parent then
+				table.remove(parent.children, table.find(parent.children, object))
+			end
+			parent = value
+			if value then
+				table.insert(value.children, object)
+			end
+		end,
+	})
+end
+
+-- A camera at 0, 0, 0 and no mechs. The tests change `input` and `calm`.
+function ShowpieceStage.new()
+	local mechs, calm = thing("Folder"), { ReducedMotionEnabled = false }
+	local stage = { input = "KeyboardAndMouse", calm = calm, clock = 0, mechs = mechs }
+	local frames: { (number) -> () } = {}
+	local modules = {
+		WorkingParts = {
+			of = function(mech)
+				return mech:GetChildren()
+			end,
+		},
+	} :: { [string]: any }
+	for _, name in { "Detail", "EffectColor", "IceWolf", "LightningDragon" } do
+		modules[name] = require(`../src/shared/{name}`)
+	end
+	local folder = {}
+	function folder.WaitForChild(_, name: string)
+		return if modules[name] then { module = name } else folder
+	end
+	local services = {
+		GuiService = calm,
+		ReplicatedStorage = folder,
+		RunService = {
+			PreRender = {
+				Connect = function(_, run)
+					table.insert(frames, run)
+				end,
+			},
+		},
+		UserInputService = setmetatable({}, {
+			__index = function()
+				return stage.input
+			end,
+		}),
+	}
+	local kinds = setmetatable({}, {
+		__index = function(_, kind)
+			return setmetatable({}, {
+				__index = function(_, name)
+					return if kind == "PreferredInput" then name else `{kind}.{name}`
+				end,
+			})
+		end,
+	})
+	local function values(...)
+		return { ... }
+	end
+	local environment = {
+		game = {
+			GetService = function(_, name)
+				return services[name]
+			end,
+		},
+		script = { Parent = folder },
+		require = function(what)
+			return modules[what.module]
+		end,
+		workspace = {
+			CurrentCamera = { CFrame = CFrame.new(0, 0, 0) },
+			WaitForChild = function()
+				return mechs
+			end,
+		},
+		os = {
+			clock = function()
+				return stage.clock
+			end,
+		},
+		Random = {
+			new = function()
+				return {
+					NextNumber = function(_, a, b)
+						return a + (b - a) * math.random()
+					end,
+					NextInteger = function(_, a, b)
+						return math.random(a, b)
+					end,
+					NextUnitVector = function()
+						return Vector3.new(math.random() - 0.5, math.random() - 0.5, 0.1).Unit
+					end,
+				}
+			end,
+		},
+		Instance = { new = thing },
+		Enum = kinds,
+		CFrame = setmetatable({ identity = CFrame.new() }, { __index = CFrame }),
+		Vector3 = setmetatable({ yAxis = Vector3.new(0, 1, 0), one = Vector3.new(1, 1, 1) }, { __index = Vector3 }),
+		Vector2 = setmetatable({ zero = roblox.Vector2.new(0, 0) }, { __index = roblox.Vector2 }),
+		Color3 = roblox.Color3,
+		ColorSequence = { new = values },
+		NumberSequence = { new = values },
+		NumberSequenceKeypoint = { new = values },
+		NumberRange = { new = values },
+	}
+
+	-- Starts a client module. Everything it asks for comes from src/shared, or was started before it.
+	function stage.load(name: string)
+		return luau.load(luau.compile(fs.readFile(`src/client/{name}.luau`)), {
+			debugName = name,
+			environment = environment,
+		})()
+	end
+	modules.Showpieces = stage.load("Showpieces")
+
+	-- A mech with only this part on it, whose model has these bones and something that glows.
+	function stage.add(id: string, x: number, bones: { string })
+		local mech, block, skin = thing("Model"), thing("Part"), thing("Model")
+		block.Name, block.Position, block.CFrame = id, Vector3.new(x, 0, 0), CFrame.new(x, 0, 0)
+		skin.Name = "Skin"
+		for _, name in bones do
+			local bone = thing("Bone")
+			bone.Name, bone.Transform, bone.Parent = name, CFrame.new(), skin
+		end
+		local glow, cracks = thing("Folder"), thing("Part")
+		glow.Name, cracks.Color = "Glow", roblox.Color3.fromRGB(12, 34, 56)
+		cracks.Parent, glow.Parent = glow, skin
+		skin.Parent, block.Parent, mech.Parent = block, mech, mechs
+		return { mech = mech, block = block, skin = skin, cracks = cracks }
+	end
+
+	function stage.run(seconds: number, each: (() -> ())?)
+		for _ = 1, seconds * 60 do
+			stage.clock += 1 / 60
+			for _, frame in frames do
+				frame(1 / 60)
+			end
+			if each then
+				each()
+			end
+		end
+	end
+
+	return stage
+end
+
+return ShowpieceStage

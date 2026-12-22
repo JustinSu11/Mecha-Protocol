@@ -69,6 +69,7 @@ assert(not passes("parts/JunkFrame.glb", glb(1, 1, { skins = { { joints = { 0 } 
 -- Justin allowed bones on 2026-12-22, only for the showpieces that are named, and with no more meshes than other parts.
 local boned = { skins = { { joints = { 0 } } } }
 assert(passes("parts/ForbiddenEmp2.glb", glb(1, 6, boned)), "the lightning dragon has bones")
+assert(passes("parts/ForbiddenBlink2.glb", glb(1, 6, boned)), "the ice wolf has bones")
 assert(not passes("parts/ForbiddenEmp2.glb", glb(1, 7, boned)), "a showpiece has at most 6 meshes")
 assert(not passes("parts/ForbiddenEmp.glb", glb(1, 1, boned)), "other Forbidden parts have no bones")
 local strip = { { primitives = { { attributes = { POSITION = 0 }, indices = 1, mode = 5 } } } }

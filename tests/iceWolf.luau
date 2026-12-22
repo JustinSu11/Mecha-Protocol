@@ -1,0 +1,163 @@
+-- Plays the ice wolf with the real client code. What it should do comes from Justin on 2026-12-22 (docs/references/ice-wolf):
+-- the wolf in the ring, with "minimal movement/animation" like the lightning dragon's breathing, so nothing breaks or bursts.
+local fs = require("@lune/fs")
+local roblox = require("@lune/roblox")
+local serde = require("@lune/serde")
+local Designs = require("../src/shared/Designs")
+local LightningDragon = require("../src/shared/LightningDragon")
+local Motion = require("../src/shared/IceWolf")
+local Paint = require("../src/shared/Paint")
+local Parts = require("../src/shared/Parts")
+local ShowpieceStage = require("../.lune/showpieceStage")
+
+local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
+local part = assert(Parts.list[Motion.ID], "The wolf is on a part that doesn't exist")
+assert(Parts.jobs[Motion.ID] == "Blink" and part.grade == 12, "It is the second Forbidden blink")
+assert(Designs.list.ForbiddenBlink[1].set == "Zero Hour", "Its set is the one Justin saw it with")
+
+-- The model and the movement come from the same bones.
+local bones = {}
+local places = serde.decode("json", fs.readFile("models/parts/ForbiddenBlink2.json")).at
+for name, at in places do
+	table.insert(bones, name)
+	local mine = assert(Motion.bones[name], `{name} is in the model, but nothing moves it`)
+	for i = 1, 3 do
+		assert(math.abs(mine.at[i] - at[i]) < 0.01, `{name} is somewhere else in the model`)
+	end
+end
+for name, bone in Motion.bones do
+	assert(places[name], `The model has no {name}`)
+	assert(not bone.on or Motion.bones[bone.on], `{name} hangs on a bone that doesn't exist`)
+end
+
+local stage = ShowpieceStage.new()
+stage.load("IceWolf").start()
+stage.load("LightningDragon").start()
+local mechs, run = stage.mechs, stage.run
+local function effect(wolf)
+	return wolf.block:FindFirstChild("IceWolf")
+end
+local function change(wolf, name: string)
+	return wolf.skin:FindFirstChild(name).Transform
+end
+local function turned(a, b): number
+	local by = a:Inverse() * b
+	return math.acos(math.clamp((by.RightVector.X + by.UpVector.Y - by.LookVector.Z - 1) / 2, -1, 1))
+end
+-- Where a place on this bone is now, in the space of the part.
+local function now(wolf, name: string, at)
+	local rest = CFrame.new(table.unpack(Motion.bones[name].at))
+	return rest * change(wolf, name) * rest:Inverse() * at
+end
+
+-- All of it moves, all the time, but never far or fast.
+local near = stage.add(Motion.ID, 60, bones)
+run(0.5)
+assert(effect(near), "A wolf that is close shows its effect")
+local farthest, last, breaths, wasOut = {}, {}, 0, true
+local nose = Vector3.new(0, 3.4, -6.8)
+local noseFrom, noseTo = Vector3.new(99, 99, 99), Vector3.new(-99, -99, -99)
+local dimmest, brightest = 1, 0
+run(Motion.SECONDS, function()
+	for _, name in bones do
+		local at = change(near, name)
+		farthest[name] = math.max(farthest[name] or 0, at.Position.Magnitude, turned(CFrame.new(), at))
+		if last[name] then
+			assert((at.Position - last[name].Position).Magnitude < 0.05, `{name} jumps`)
+			assert(turned(last[name], at) < math.rad(1.5), `{name} turns too fast to be calm`)
+		end
+		last[name] = at
+	end
+	local tip = now(near, "Head", nose)
+	noseFrom, noseTo = noseFrom:Min(tip), noseTo:Max(tip)
+	dimmest, brightest = math.min(dimmest, near.cracks.Color.B), math.max(brightest, near.cracks.Color.B)
+	local isOut = false
+	for _, item in effect(near):GetDescendants() do
+		isOut = isOut or (item.Name == "Breath" and item.Enabled)
+	end
+	breaths += if isOut and not wasOut then 1 else 0
+	wasOut = isOut
+end)
+for _, name in bones do
+	assert(farthest[name] > 0.01, `{name} never moves`)
+	if name ~= "Gate" and name ~= "Drift" then
+		assert(farthest[name] < 0.6, `{name} moves too much for a calm wolf`)
+	end
+end
+assert(noseTo.X - noseFrom.X > 0.8, "It doesn't look around")
+assert(breaths == Motion.BREATHS, `{breaths} clouds of breath for {Motion.BREATHS} breaths`)
+assert(brightest > dimmest * 1.1 and dimmest > 0.1, "The core doesn't glow with its breath")
+
+-- What hangs on something else stays on it: each joint is in the same place, seen from both bones.
+for name, bone in Motion.bones do
+	if bone.on then
+		local joint = Vector3.new(table.unpack(bone.at))
+		assert((now(near, name, joint) - now(near, bone.on, joint)).Magnitude < 1e-3, `{name} comes off the {bone.on}`)
+	end
+end
+
+-- The mouth opens downward, and the breath comes out in front.
+local chin = Vector3.new(0, 2.4, -6)
+assert(now(near, "Jaw", chin).Y < now(near, "Head", chin).Y - 0.1, "The jaw opens into the head")
+assert(Motion.MOUTH[3] < Motion.bones.Head.at[3], "It breathes out of the back of its head")
+
+-- It rests in its pose again when it stops, and leaves nothing behind.
+local function isStill(wolf): boolean
+	return effect(wolf) == nil
+		and turned(CFrame.new(), change(wolf, "Head")) < 1e-3
+		and wolf.cracks.Color == roblox.Color3.fromRGB(12, 34, 56)
+end
+near.mech.attributes.Cloaked = true
+run(1 / 60)
+assert(isStill(near), "A cloaked mech still shows its wolf")
+near.mech.attributes.Cloaked = nil
+run(0.5)
+assert(effect(near), "It comes back after a cloak")
+stage.calm.ReducedMotionEnabled = true
+run(0.5)
+assert(isStill(near), "It moves for a player who asked for less motion")
+stage.calm.ReducedMotionEnabled = false
+run(0.5)
+
+-- The color that the owner picks for the effects changes all of it.
+local green = 0
+for i, color in Paint.palette do
+	if color.rgb[2] > color.rgb[1] + 60 and color.rgb[2] > color.rgb[3] + 60 then
+		green = i
+	end
+end
+assert(Motion.colors(nil) == Motion.COLORS and Motion.colors(0) == Motion.COLORS, "Unpainted effects changed color")
+for name, color in Motion.colors(green) do
+	assert(color[2] >= color[1] and color[2] >= color[3], `{name} didn't turn green`)
+end
+local usual = effect(near)
+near.block.attributes.Effects = green
+run(0.5)
+assert(effect(near) and effect(near) ~= usual, "A new color doesn't show")
+
+-- Wolves and dragons share the same few places, so a crowd of both costs no more than a few.
+local dragons = { "Spine1", "Jaw", "Orbit" }
+for i = 1, 31 do
+	local isDragon = i % 2 == 1
+	stage.add(if isDragon then LightningDragon.ID else Motion.ID, 60 + i * 5, if isDragon then dragons else bones)
+end
+local function moving(): (number, number)
+	local wolves, others = 0, 0
+	for _, mech in mechs:GetChildren() do
+		local block = mech:GetChildren()[1]
+		wolves += if block and block:FindFirstChild("IceWolf") then 1 else 0
+		others += if block and block:FindFirstChild("LightningDragon") then 1 else 0
+	end
+	return wolves, others
+end
+run(0.5)
+local wolves, others = moving()
+assert(wolves == 2 and others == 1, `{wolves} wolves and {others} dragons move, and only the 3 closest should`)
+stage.input = "Touch"
+run(0.5)
+wolves, others = moving()
+assert(wolves == 1 and others == 0 and effect(near), "On a phone only the closest one moves")
+near.block.Parent = nil
+run(1 / 60)
+assert(isStill(near), "A part that broke off still shows its wolf")
+print("ok: the ice wolf's calm loop, its joints and breath, cloaks, colors, and a crowd of wolves and dragons")
