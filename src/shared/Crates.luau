@@ -120,11 +120,10 @@ local choiceOf: { [Parts.Kind]: string } = {
 	Movement = "Movement",
 	Structure = "Utility",
 	Utility = "Utility",
-	Joint = "Utility",
 }
 -- How many smaller parts come with the main one, and the types they can be. PartPrices has them at half price.
 local EXTRAS = 3
-Crates.EXTRA_JOBS = { "BallJoint", "HoverStabilizer", "RamPlate", "Thruster" }
+Crates.EXTRA_JOBS = { "HoverStabilizer", "RamPlate", "Thruster" }
 
 -- The jobs that a choice can give as the main part, each just as likely.
 local mainJobs: { [string]: { string } } = { Weapon = {}, Movement = {}, Utility = {} }

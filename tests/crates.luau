@@ -28,12 +28,12 @@ for id, crate in Crates.list do
 end
 
 -- Opening gives a main part of the chosen type and three smaller parts of the crate's lowest grade.
--- The design doc names their four types.
-local SMALLER = { RamPlate = true, BallJoint = true, Thruster = true, HoverStabilizer = true }
+-- The design doc names their three types.
+local SMALLER = { RamPlate = true, Thruster = true, HoverStabilizer = true }
 local kinds = {
 	Weapon = { Weapon = true },
 	Movement = { Movement = true },
-	Utility = { Utility = true, Joint = true, Structure = true },
+	Utility = { Utility = true, Structure = true },
 }
 for id, crate in Crates.list do
 	local lowest = 12
@@ -71,14 +71,14 @@ for id, crate in Crates.list do
 	for _, choice in Crates.CHOICES do
 		local main, extra = Crates.chances(crate, choice)
 		local mains, extras = check(main, `{id} {choice}`), check(extra, `{id} extras`)
-		-- All four types are equally likely.
+		-- All three types are equally likely.
 		local byType: { [string]: number } = {}
 		for _, chance in extra do
 			local job = Parts.jobs[chance.id]
 			byType[job] = (byType[job] or 0) + chance.percent
 		end
 		for job in SMALLER do
-			assert(math.abs(byType[job] - 100 / 4) < 2e-4, `{id} adds a {job} in {byType[job]}% of cases`)
+			assert(math.abs(byType[job] - 100 / 3) < 2e-4, `{id} adds a {job} in {byType[job]}% of cases`)
 		end
 		for _ = 1, 300 do
 			local parts = Crates.open(crate, choice, math.random)

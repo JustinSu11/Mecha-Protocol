@@ -1,5 +1,4 @@
 --!strict
-local Aim = require("../src/shared/Aim")
 local BuildRules = require("../src/shared/BuildRules")
 local Grades = require("../src/shared/Grades")
 local Parts = require("../src/shared/Parts")
@@ -54,12 +53,4 @@ for id, part in Parts.list do
 end
 local fist = Parts.list.ForbiddenFist.gun
 assert(fist and fist.punch and fist.range == 70, "A higher grade fist doesn't punch")
-
--- Joints work the same at every grade.
-local build = {
-	{ id = "JunkFrame" },
-	{ id = "ColossusBallJoint", parent = 1, snap = 1 },
-	{ id = "SiegeCannon", parent = 2, snap = 1 },
-}
-assert(Aim.reach(build, 3) == 135)
-print("ok: a part for each job and grade, names, stats and joints")
+print("ok: a part for each job and grade, names, and stats")

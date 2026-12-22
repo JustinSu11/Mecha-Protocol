@@ -42,8 +42,8 @@ local spots = MechLayout.place(build)
 local frame = Parts.list.JunkFrame
 assert(spots[3].position.x == frame.size[1] / 2 + 14 + drone.size[2] / 2, "The drone isn't 14 studs off the frame")
 assert(spots[3].position.y == 0 and spots[3].position.z == 0 and spots[3].back.z == 1, "The drone doesn't face ahead")
--- It aims all the way around without a joint. A fixed gun next to it doesn't.
-assert(Aim.reach(build, 3) == 180 and Aim.reach(build, 4) == Aim.FIXED)
+-- It aims all the way around, like every gun.
+assert(Aim.reach("JunkDrone") == 180)
 -- A drone alone is a way to deal damage.
 table.remove(onGrid, 4)
 assert(#BuildRules.problems(onGrid, owned) == 0)
@@ -193,7 +193,7 @@ for index, spot in MechLayout.place(crowded) do
 		CFrame = CFrame.new(p.x, p.y, p.z, r.x, u.x, b.x, r.y, u.y, b.y, r.z, u.z, b.z),
 		Size = Vector3.new(size[1], size[2], size[3]),
 		GetAttribute = function()
-			return Aim.reach(crowded, index)
+			return Aim.reach(id)
 		end,
 		IsA = function()
 			return true
@@ -217,6 +217,14 @@ for _, way in { Vector3.new(250, 0, 0), Vector3.new(0, 250, 0), Vector3.new(0, 0
 end
 local fixed = blocks[7]
 assert(Barrel.muzzle(mech, fixed, fixed.Position + fixed.CFrame.LookVector * 250), "A mounted gun is held back")
+-- It turns a full circle, but holds its fire while its barrel would end inside the mech's own frame.
+for _, way in { Vector3.new(0, 0, 250), Vector3.new(0, 250, 0), Vector3.new(0, 250, 250) } do
+	assert(Barrel.muzzle(mech, fixed, fixed.Position + way), "A mounted gun can't aim up or behind it")
+end
+local frameAt = blocks[1].Position
+assert(Barrel.muzzle(mech, fixed, frameAt) == nil, "A gun fires through the frame it is mounted on")
+-- A mortar's shells leave upward, so the parts next to it don't hold it back.
+assert(Barrel.muzzle(mech, mortar, mortar.Position + (blocks[5].Position - mortar.Position).Unit * 250))
 table.remove(blocks, 6)
 assert(Barrel.muzzle(mech, pilotDrone, nose + Vector3.new(0, 0, -250)), "Nothing is in the way anymore")
 

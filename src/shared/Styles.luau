@@ -542,26 +542,6 @@ local list: { [string]: Set } = {
 			{ name = "Braced", pays = "10% less collision damage dealt", passive = "Brace", times = { impact = 0.9 } },
 		},
 	},
-	BallJoint = {
-		order = "ABCDDBACCDAB",
-		styles = {
-			{ name = "Ball joint" },
-			{ name = "Tough", gains = "40% more health", pays = "40% heavier", times = { health = 1.4, weight = 1.4 } },
-			{
-				name = "Light",
-				gains = "40% lighter",
-				pays = "25% less health",
-				times = { weight = 0.6, health = 0.75 },
-			},
-			{
-				name = "Wide",
-				gains = "Guns behind it reach 15 degrees further",
-				pays = "25% less health",
-				times = { health = 0.75 },
-				sets = { reach = 15 },
-			},
-		},
-	},
 	Thruster = {
 		order = "ACBDBDACBDCA",
 		styles = {
