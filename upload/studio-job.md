@@ -4,11 +4,16 @@ Justin said yes to exactly this on 2026-12-22 22:40 UTC (upload and test, save w
 
 Everything is tested in a LOCAL copy first. Never publish, never restore a version, never use "Download a Copy" (it opens a prompt). Never upload the 36 flak guns and 36 punching arms from 2026-12-22. If something is refused, stop and report the exact wording.
 
+Other jobs run on this PC at the same time (the ten parts, Dock 01 and a match check):
+- Use your own Studio window, your own git worktree and your own test copy. Never touch, close or save another window, Justin's included.
+- Studio loads every local plugin in every window. Before you open a window, look in the Plugins folder. If another job's upload plugin is there, wait up to 10 minutes for it to go. If it stays, stop and report. Never remove another job's plugin. Take yours out as soon as your upload is done.
+- Don't measure FPS and don't save the shared place until the thread says it's your turn.
+
 43 meshes and 2 pictures. counts.txt lists them. Nothing in the game gets replaced: both looks are new.
 
 ## A. Upload (about 10 minutes, a guess)
-1. Take every other Mecha upload plugin out of the Plugins folder. Put in MechaLooks1.rbxmx (batch `looks1`).
-2. Open the shared place so it uploads. This adds nothing to the place. Wait for "every mesh is uploaded", then close it without saving.
+1. Check the Plugins folder as described above. Put in MechaLooks1.rbxmx (batch `looks1`).
+2. Open the shared place so it uploads. This adds nothing to the place. Wait for "every mesh is uploaded", close your window without saving, and take the plugin out.
 3. Write the 45 `MESH ...` lines to tmp/mesh-ids/looks1.txt and push them to the PC's branch at once. If the run stops, open the place again: it goes on where it stopped.
 
 ## B. Test in a local copy
@@ -29,8 +34,8 @@ Everything is tested in a LOCAL copy first. Never publish, never restore a versi
 
 8. With each look: walk, turn, climb a slope, fire, lose a part. The pieces stay on what they belong to and break off with it. Nothing flickers. Turn the camera so that your mech hides the crosshair: mech and look fade together. Cloak if the build can: the look goes too.
 9. Walk away from a second mech with each look until it changes to the light version: no visible jump. Film it.
-10. Speed: 32 mechs bunched together. FPS over 20 seconds, three times: no look, all Blueprint, all Overgrown. Target 60. Repeat in the phone emulator and say that it isn't a real phone.
-11. Any red error in the output counts. Copy videos, stills, FPS numbers and errors to the PC's branch in looks-result/. Take the plugin out. STOP and report. The thread looks at them and says what passed.
+10. Speed, LATER, only once the thread says it is your turn: 32 mechs bunched together. FPS over 20 seconds, three times: no look, all Blueprint, all Overgrown. Target 60. Repeat in the phone emulator and say that it isn't a real phone.
+11. Any red error in the output counts. Copy videos, stills and errors to the PC's branch in looks-result/. STOP and report, with step 10 still open. The thread looks at them and says what passed.
 
 ## C. Save in the shared place, only after the thread says it passed
 12. Save a version named "Backup before the mech looks" and write down its number.
