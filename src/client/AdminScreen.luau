@@ -382,6 +382,13 @@ local function startBanner(player: Player)
 	end)
 end
 
+local shownFrame: Frame? = nil
+
+-- Whether the window is open.
+function AdminScreen.isOpen(): boolean
+	return shownFrame ~= nil and shownFrame.Visible
+end
+
 function AdminScreen.start()
 	local player = Players.LocalPlayer
 	task.spawn(startBanner, player)
@@ -433,6 +440,7 @@ function AdminScreen.start()
 	frame.Position = UDim2.fromScale(0.5, 0.5)
 	frame.Size = UDim2.new(1, -24, 1, -24)
 	frame.Visible = false
+	shownFrame = frame
 	local most = Instance.new("UISizeConstraint")
 	most.MaxSize = Vector2.new(1220, 660)
 	most.Parent = frame

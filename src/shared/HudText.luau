@@ -56,6 +56,8 @@ export type State = {
 	earned: Earned?,
 	-- The Scrap they have saved up.
 	bank: number,
+	-- Whether the mouse steers their view, so they need a key to click a button.
+	holdsMouse: boolean?,
 	-- All the XP they ever earned.
 	xp: number,
 	-- A weekly leaderboard reward they just got. Empty without one.
@@ -261,6 +263,9 @@ end
 -- Everything the HUD says, one line at a time. The first line says what is happening and how long is left.
 function HudText.lines(state: State): { Line }
 	local lines = describe(state)
+	if state.holdsMouse and state.phase ~= "Fight" then
+		add(lines, "Hold Left Alt to use the mouse", "Quiet")
+	end
 	if state.practiceShield > 0 then
 		add(lines, `Shield {state.practiceShield}`, "Shield")
 	end
