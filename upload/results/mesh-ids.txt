@@ -50,3 +50,15 @@ MESH ForbiddenWheel2Full.Glow 112811072201487
 MESH ForbiddenWheel2Full.Hardware.Fork 108923383381360
 MESH ForbiddenWheel2Full.Primary 134615528029593
 MESH ForbiddenWheel2Full.Secondary 98569345916466
+MESH ForbiddenThruster2.Primary.Scene 86645554410188
+MESH ForbiddenThruster2.Secondary.Scene 87839907691719
+MESH ForbiddenThruster2.Accent.Scene 94803354858375
+MESH ForbiddenThruster2.Hardware.Scene 111959297829451
+MESH ForbiddenThruster2.Detail.Scene 75276189418934
+MESH ForbiddenThruster2.Glow.Scene 122506705834229
+MESH ForbiddenThruster2Full.Accent 139163671415399
+MESH ForbiddenThruster2Full.Detail 102634075805068
+MESH ForbiddenThruster2Full.Glow 134396836057111
+MESH ForbiddenThruster2Full.Hardware 132935588227199
+MESH ForbiddenThruster2Full.Primary 97221013246999
+MESH ForbiddenThruster2Full.Secondary 78779026080370
