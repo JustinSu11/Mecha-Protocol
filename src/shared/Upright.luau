@@ -8,6 +8,7 @@ local Upright = {}
 -- out, so that its back (+Z) is up on a wall, for things that grow out of their foot.
 type Way = "Stand" | "Spin"
 Upright.WAYS = {
+	ForbiddenBlink2 = "Spin",
 	ForbiddenEmp2 = "Stand",
 } :: { [string]: Way }
 

@@ -1,0 +1,71 @@
+--!strict
+-- What the calm showpieces share ("Showpieces" in docs/DESIGN.md). Each one has a module that says how it moves and what color
+-- its effect has. `ShowpieceScenes` lists them, and `src/client/ShowpiecePlayer.luau` plays them. Everything is in studs from the
+-- middle of the part, in seconds and in radians. The front of a part is -Z.
+local EffectColor = require("./EffectColor")
+
+local ShowpieceKit = {}
+
+export type Colors = { [string]: { number } }
+-- Where a bone is, and which one carries it.
+export type Bone = { at: { number }, on: string? }
+-- Something soft that comes out of a spot. `picture` is Puff or Dot, `clear` is how see-through it is at its thickest, and `to` is
+-- the side of the part it flies to, the front unless it says otherwise. It is always on, or only while `isOut`. Only one with `light` is on for a light showpiece.
+export type Air = {
+	name: string,
+	picture: string,
+	color: string,
+	clear: number,
+	at: { number },
+	on: string?,
+	rate: number,
+	lasts: { number },
+	size: { number },
+	speed: { number },
+	spread: number,
+	drag: number?,
+	pull: { number }?,
+	to: string?,
+	shines: boolean?,
+	isOut: ((number) -> boolean)?,
+	light: boolean?,
+}
+-- `beats` makes it follow the glow. With `to` it only shines toward that side of the part. A lamp that shines on the mech right next
+-- to it mirrors as a white spot there, however weak it is.
+export type Lamp = { at: { number }, color: string, reach: number, bright: number, beats: boolean?, to: string? }
+export type Scene = {
+	ID: string,
+	-- Everything starts over after this long.
+	SECONDS: number,
+	-- The colors on a part whose owner picked this palette number for its effects, or the usual ones.
+	colors: (unknown) -> Colors,
+	bones: { [string]: Bone },
+	-- How far a bone moves along x, y and z, and turns around them, seen from the bone that carries it.
+	move: (string, number) -> (number, number, number, number, number, number),
+	-- How brightly it glows, around 1.
+	glow: (number) -> number,
+	air: { Air },
+	lamps: { Lamp },
+}
+
+-- Gives the colors for a palette number. The same number always gives the same table.
+function ShowpieceKit.colors(usual: Colors): (unknown) -> Colors
+	local painted: { [number]: Colors } = {}
+	return function(paint: unknown): Colors
+		local picked = EffectColor.of(paint)
+		if not picked or type(paint) ~= "number" then
+			return usual
+		end
+		local made = painted[paint]
+		if not made then
+			made = {}
+			for name, color in usual do
+				made[name] = EffectColor.tint(color, picked)
+			end
+			painted[paint] = made
+		end
+		return made
+	end
+end
+
+return ShowpieceKit

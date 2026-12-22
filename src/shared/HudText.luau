@@ -329,6 +329,11 @@ end
 -- What the match brought besides Scrap and XP, counted, such as "1 crate, 2 levels". Empty without any.
 newThings = function(state: State, earned: Earned): string
 	local extras: { string } = {}
+	-- A rank comes once in days, so this one is named.
+	local rank, title = PilotRanks.of(earned.rank or ""), Titles.byId[earned.rank or ""]
+	if rank and title then
+		table.insert(extras, `{title.name} rank (+{UiText.number(rank.scrap)} Scrap)`)
+	end
 	if #earned.crates > 0 then
 		table.insert(extras, count(#earned.crates, "crate", "crates"))
 	end
@@ -340,9 +345,6 @@ newThings = function(state: State, earned: Earned): string
 	end
 	if #earned.matchRewards > 0 then
 		table.insert(extras, count(#earned.matchRewards, "match reward", "match rewards"))
-	end
-	if HudText.rank(earned.rank or "") then
-		table.insert(extras, "1 pilot rank")
 	end
 	local levels = Levels.at(state.xp) - Levels.at(state.xp - earned.xp)
 	if levels > 0 then

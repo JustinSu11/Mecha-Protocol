@@ -14,25 +14,27 @@ Turned down on the left, loved on the right. Use the words in the tables in feed
 
 You can say it in one sentence, and you still see what the part is.
 
-![The cannon with three bells, and the flak gun with a storm in a glass ball](idea.jpg)
+![Two of the shotguns that looked like cannons, and the flak gun with a storm in a glass ball](idea.jpg)
 
-Left: "3 bells is kind of eh". Right: "This is perfect".
+Left: "The shotguns dont really look like shotguns they look more like cannons". Right: "This is perfect".
 
-| Weak | **Clear** | Hides the part |
+| Weak | **Clear** | Wrong type |
 | --- | --- | --- |
-| Nothing to remember | One idea, and the part still reads | You can't tell what it is |
+| Nothing to remember | One idea, and the part still reads | Looks like another kind of part |
 
 ### Job
 
 What it's made of could really do what the part does: fire, push, roll or block.
 
-![The cannon with a barrel made of a marble column, and the thruster that burns a dying star](job.jpg)
+![The cannon with three bells, the cannon with a barrel made of a marble column, and the thruster that burns a dying star](job.jpg)
 
-Left: "Shooting projectiles out of a column is silly". Justin picked this cannon over the other take, but without the column. Right: "Looks good".
+Left: "it just repeated parts that didnt make sense, like if I slapped 3 guitars together and called it a gun". Middle: "Shooting projectiles out of a column is silly". Justin picked this cannon over the other take, but without the column. Right: "Looks good".
+
+So don't stick copies of one object together to fill the shape. A repeated piece needs a reason, such as twin barrels.
 
 | Wrong object | **Makes sense** | Not for a mech |
 | --- | --- | --- |
-| It could never do that | You believe it works | Looks handheld, or like decoration |
+| It could never do that, or it's one object repeated | You believe it works | Looks handheld, or like decoration |
 
 The theme can still be wild. Put it in the light, the bands and the details, and keep the working piece real: a barrel, a nozzle, a wheel. Justin said the same about shotguns that "look like it needs to be held" and armor plates that "look more like decorations".
 
@@ -98,7 +100,18 @@ Left: "i want to avoid hat pieces". Right: "This is perfect".
 
 ## What each rarity adds
 
-The steps are in [New parts from scratch](../../DESIGN.md#new-parts-from-scratch). Good examples of them: Blood Throne machine gun (7), Glacier leg (8), Hurricane thruster (9), Ashfall mortar (10), Heaven's Gate shield (11) and the volcano wheel (12). They are in [the parts so far](../new-parts/README.md) and [the Forbidden benchmarks](../forbidden-quality/README.md).
+**The quality bar.** Justin named it for two rarities on 2026-12-22. Put a new part of that rarity next to its bar before you show it.
+
+| Rarity | The bar | Justin's words |
+| --- | --- | --- |
+| 8 Colossus | Thunderhead flak gun | "a perfect representation of the quality for that tier" |
+| 12 Forbidden | Event Horizon railgun | "the perfect representation of quality for that tier" |
+
+![The flak gun with a storm in a glass ball, and the railgun with a black hole](bars.jpg)
+
+The other rarities have no confirmed bar yet. Compare those parts with both of these.
+
+The steps are in [New parts from scratch](../../DESIGN.md#new-parts-from-scratch). Good examples for the other four, but not confirmed as a bar: Blood Throne machine gun (7), Hurricane thruster (9), Ashfall mortar (10) and Heaven's Gate shield (11). They are in [the parts so far](../new-parts/README.md) and [the Forbidden benchmarks](../forbidden-quality/README.md).
 
 A good idea can outgrow its rarity. Justin moved the owl drone from 7 to 10 and the phoenix egg repair beam from 9 to 12.
 
@@ -108,7 +121,7 @@ Every answer has to be yes. If one is no, fix the part first.
 
 1. Can you say its idea in one sentence?
 2. As a black outline with no effects, can someone still name the part type?
-3. Could the thing it is made of really do this job, mounted on a mech?
+3. Could the thing it is made of really do this job, mounted on a mech? Is every repeated piece there for a reason?
 4. With the glow covered, is the idea still there? With the effect on, can you still see the whole shape?
 5. Is the core alive, and does the effect show what the part does?
 6. Watch it for ten seconds. Is it one calm loop, with no build-up and no burst?
@@ -129,6 +142,7 @@ New part: [type], rarity [number and name]
 Idea: [one sentence]
 Also: [anything it must have or avoid, or leave this line out]
 This rarity: [what the step adds]
+Quality: [as good as the bar of this rarity, or that none is confirmed yet]
 Effect: comes out of the model and shows what the part does. The core is alive. One calm loop, no build-up, no burst, unless a big moment means something.
 Shape: reads as its part type first, is made of something that could really do that job, and looks right at every spot where it can go.
 Make it from scratch with real references. Pass every point of the check in docs/references/part-direction, then show a video of it up close and on a mech.

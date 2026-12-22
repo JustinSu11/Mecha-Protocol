@@ -1366,13 +1366,15 @@ The words are Claude's reading of Justin's verdicts. Use them in feedback, criti
 
 | Word | Not there yet | Right | Too far |
 | --- | --- | --- | --- |
-| Idea | Weak | Clear in one sentence, and the part still reads | Hides the part |
-| Job | Wrong object, such as a cannon barrel made of a column | Could really do what the part does | Not for a mech: handheld or decoration |
+| Idea | Weak | Clear in one sentence, and the part still reads | Wrong type: looks like another kind of part |
+| Job | Wrong object, such as a barrel made of a column, or one object repeated, such as three bells | Could really do what the part does | Not for a mech: handheld or decoration |
 | One piece | Stuck on | The effect grows out of the model | Covers it |
 | Core | Dull | Alive | Blinding |
 | Movement | Frozen | Calm, one slow loop | Cutscene |
 | Grandeur | Plain | Worth its rarity | Overloaded |
 | Any spot | Hat piece | Fits anywhere | Shapeless |
+
+**The quality bar for each rarity.** Justin named two on 2026-12-22. The Event Horizon railgun is "the perfect representation of quality" for 12 Forbidden, and the Thunderhead flak gun is "a perfect representation of the quality" for 8 Colossus. The other rarities have no confirmed bar yet.
 
 #### Forbidden quality
 
@@ -1405,9 +1407,9 @@ Justin asked for this on 2026-12-22: "Design the parts with their vfx so I can s
 - **Little movement.** One calm loop, such as breathing, slow turning or slight floating. No build-up and burst.
 - **No "hat pieces".** A part has no obvious top. It looks right on the front, the side, the back, the top and underneath, wherever it can be placed. Show each new part in at least two spots.
 - **Rarity shows in how far the effect goes.** The first samples were right for grade 7, and each grade above needs more. Extinction is a slight step up from what was shown for it, and Forbidden follows [its own quality bar](#forbidden-quality).
-- **Verdicts on single parts.** The repair beam with the phoenix egg moves from grade 9 to Forbidden (12), and the owl drone from grade 7 to Extinction (10). Both keep their idea and get what the higher grade needs. Justin called the Final Judgment cannon with its three bells "kind of eh", so it gets a new design. The state of every part is in [the list](references/new-parts/README.md).
+- **Verdicts on single parts.** The repair beam with the phoenix egg moves from grade 9 to Forbidden (12), and the owl drone from grade 7 to Extinction (10). Both keep their idea and get what the higher grade needs. The Final Judgment cannon with its three bells gets a new design: "it just repeated parts that didnt make sense, like if I slapped 3 guitars together and called it a gun". The state of every part is in [the list](references/new-parts/README.md).
 
-**A part reads as its type first, and its theme second** (Claude's reading of the verdict on the bells). The bells hid the cannon and said little about judgment. A cannon has to look like a heavy cannon in black outline, before any effect is added.
+**A part reads as its type first, and its theme second** (Claude's reading). Justin turned down shotguns that "look more like cannons". A cannon has to look like a heavy cannon in black outline, before any effect is added. What it is made of also has to make sense as a gun: one object repeated and stuck together doesn't.
 
 **What each step adds** (Claude's choice). A grade keeps what the ones below it have, and it gets stronger through its design and its light, not through more movement:
 
@@ -1447,14 +1449,17 @@ Justin asked for more designs on 2026-12-22 and chose several for each rarity ov
 A few Forbidden parts are a scene of their own instead of a machine with an aura. Justin asked for more like the first one on 2026-12-22, each with a different theme, such as ice spikes.
 
 - **The first is [Dragonstorm](models/lightning-dragon.md),** the second Forbidden EMP: a lightning dragon coiled through floating boulders, with static between them. Justin approved its [film](references/lightning-dragon/README.md).
+- **The second is [Absolute Zero](models/ice-wolf.md),** the second Forbidden blink: a wolf of ice that breaks out of the ring, with spikes around it and a blizzard behind it. Justin approved its [film](references/ice-wolf/README.md).
+- **A showpiece moves little, all the time.** Justin's words, 2026-12-22: the first films of the next ones were "cutscene quality", and they want "minimal movement/animation", like the dragon's breathing, the static and the slight floating of the boulders. So no story, no build-up and no burst (Claude's reading: this counts for every showpiece). The one exception is Justin's: a mirror shield that breaks apart when the shield breaks or goes down. Loose pieces, such as ice shards, stay in place and only float: Justin wants no swirling.
+- **It doesn't have to be a creature.** Justin said so on 2026-12-22.
 - **A showpiece may have bones,** so that it can move like something alive. Justin allowed it on 2026-12-22, only for showpieces that `.lune/meshBudget.luau` names. They still have at most 6 meshes.
-- **A showpiece looks right on every side of a mech:** on top, on the front, the back and the sides, and underneath. Justin asked for that on 2026-12-22. Its foot stays flat on the side it is on. How the rest turns is Claude's choice, in `src/shared/Upright.luau`: a scene that floats over its foot always stands upright, and looks away from the mech on a wall. One that grows out of its foot only turns so that its back is up.
+- **A showpiece looks right on every side of a mech:** on top, on the front, the back and the sides, and underneath. Justin asked for that on 2026-12-22, because Justin wants no "hat pieces". Its foot stays flat on the side it is on. How the rest turns is Claude's choice, in `src/shared/Upright.luau`: a scene that floats over its foot always stands upright, and looks away from the mech on a wall. One that grows out of its foot only turns so that its back is up.
 - **Every mech carries a light model of it, without bones** (Claude's choice, for 60 frames per second). Each player's device puts the full one over it for the few that move up close. The builder and the shop always show the full one. Both come from the same build script, as `parts/<part ID>.glb` and `parts/<part ID>Full.glb`, with at most 6 meshes each.
 - **A showpiece has no textures either.** Justin allowed light ones on 2026-12-22 and then chose to go without: "we can go with no textures and upgraded detailing on the rocks". Its shades, scales and cracks are in the mesh and in the colors of its points, which the paint multiplies. So the lightest color of a channel is its paint (Claude's choice).
-- **It plays its own effect instead of its set's** (Claude's choice). Only the closest few move, and all others rest in the same pose.
+- **It plays its own effect instead of its set's** (Claude's choice). Only the 3 closest move, counted over all showpieces together, and all others rest in the same pose.
 - **All colors of its effect are in one table,** and the color a player picks for the effects of the part changes all of them.
 - **The center is the most exciting place.** Justin called the first plain black core "very dull looking". It is now a black hole with a hot disk of gas that spins into it.
-- **Only the look differs,** like with every other design: Dragonstorm has the stats of Heat Death.
+- **Only the look differs,** like with every other design: Dragonstorm has the stats of Heat Death, and Absolute Zero those of the first Forbidden blink.
 
 **Example: cannons**
 
@@ -1757,7 +1762,7 @@ Built in this order. "State" is how far each one is:
 | 2 | [Season 1](#season-pass) pass | 480 | Blade Ball pass 480, RIVALS deluxe season bundle 749 | Server and tab built, no first day yet |
 | 2 | 1 level skip | 99 | RIVALS 99 | Built, no product yet |
 | 2 | 10 level skips | 799 | RIVALS 799 | Built, no product yet |
-| 3 | A whole mech look, one new set a month | 799 | RIVALS set 799 | Needs references and a preview for Justin first |
+| 3 | A whole [mech look](#mech-looks), one new set a month | 799 | RIVALS set 799 | Overgrown: plants built, meshes not uploaded. Blueprint: preview only |
 | 3 | One piece of a look | 399 to 499 | RIVALS piece 499 | Same |
 | 4 | [Pilot ranks](#pilot-ranks) | Free | | Built |
 | 4 | One new item a week | The item's price | | Not designed |
@@ -1780,6 +1785,16 @@ Built in this order. "State" is how far each one is:
 | | Slots, roulette or betting. Roblox [bans them](https://create.roblox.com/docs/production/promotion/content-ratings) |
 
 **The shop doesn't show what a whole Kingpin chase costs in Robux.** Justin decided that on 2026-12-22, because Roblox doesn't require it. What Roblox [does require](https://create.roblox.com/docs/production/monetization/paid-random-items) stays on the crate's page before the purchase: every outcome with its odds, and how many crates are left until the guaranteed Forbidden part.
+
+### Mech looks
+
+A look dresses a whole mech in one theme. Justin decided on 2026-12-22 that a look is colors and effects: it works on every mech, and parts keep their shape. They saw previews of two, Blueprint and Overgrown, and liked both, so both get built, Overgrown first. What each one looks like, and the rest of this section, is Claude's choice.
+
+- **It has to be worth it while the mech stands still in a fight,** because recoloring is free. So each look adds something players see all the time, not only an arrival.
+- **It never changes a number, a hitbox or a part's shape,** and guns and legs stay mostly bare, so everyone can still see what a mech carries.
+- **It paints a copy of the mech.** The player's own colors stay saved and come back when they take the look off.
+- **Overgrown:** moss, flowers and vines on the free sides of the body, and a few fireflies. They grow in one drift, with a heavy corner, a loose diagonal and open steel beside it, as Danny's agent asked. The same mech looks the same to everybody. Plants fall off with the block they grow on. Up to 48 plants on a mech close by, and 16 on phones and from 400 studs away. [The plants on a sample mech](references/mech-looks/overgrown-game.jpg), next to the preview Justin saw, on a PC and on a phone. While its lift comes up, a cage of vines grows around the mech and sinks away before the fight starts. When the mech is destroyed, the normal explosion plays, its flowers fly off, and a tree grows there and is gone after 5.5 seconds. Nobody can stand on these or shoot them. Players who asked for less motion get no cage.
+- **Blueprint:** a drawing come alive, with white edges and a fine grid. Not built yet.
 
 ### Server boosts
 
@@ -1819,9 +1834,10 @@ Justin agreed on 2026-12-20 to a pass with a free track for everyone and a paid 
 | 50 | 1 Siege cannon |
 
 - **Premium track:** parts, palettes, finishes, emotes, kill banners and pilot outfits of the season's theme. The shop never sells them. Justin decided on 2026-12-20 that the pass includes parts. They are [paid-only parts](#paid-only-parts): each one has a normal version that every player can earn, and is at most 5% better in a stat.
+- **Every premium level gives something** (Claude's choice, 2026-12-22). Every fifth level is for things made for the season, and so is level 1. The other levels give 400 Scrap each, as the free track does, so the pass doubles the Scrap. That mix comes from [Blade Ball's winter pass](https://www.sportskeeda.com/roblox-news/blade-ball-winter-pass-all-rewards-premium-price): 60 levels for 480 Robux, with a weapon or an emote on levels 1, 10, 20, 25, 45, 50 and 55 and mostly currency between them. On the Season tab, only the things made for the season have the highlighted background.
 - **No crates on either track.** A level can be bought, so a crate on the track would be a paid random item.
 - **Level skips** come as 1 or 10 levels. A player can't buy more than are left in the season. If a late purchase still brings too many, the rest count in the next season, and so does a pass that arrives after its season.
-- **Season 1 is called "Welcome to the Mechyard".** Justin chose the name and the mechyard theme on 2026-12-20, because the name gives little away and doesn't force a theme on the items. Nothing in the season is called rusty, because rusty things don't look like a reward. Claude's reading for its items: reclaimed machines, freshly welded and polished. The first three are palettes called Fresh Weld, Chrome Works and Foreman's Gold, on levels 1, 15 and 30. The premium track also gives four [titles](#titles), on levels 5, 20, 45 and 50. The other premium rewards, with a few parts among them, still have to be made, and the pass isn't for sale before that.
+- **Season 1 is called "Welcome to the Mechyard".** Justin chose the name and the mechyard theme on 2026-12-20, because the name gives little away and doesn't force a theme on the items. Nothing in the season is called rusty, because rusty things don't look like a reward. Claude's reading for its items: reclaimed machines, freshly welded and polished. It has five palettes of 4 colors: Fresh Weld (level 1), Chrome Works (15), Blued Steel (25), Foreman's Gold (30) and Night Shift (40). Blued Steel has the straw, purple and blue that steel turns when it is heated, after an idea of Danny's agent. The premium track also gives four [titles](#titles), on levels 5, 20, 45 and 50. The parts still have to be made, and so do things such as kill banners. They take levels 10 and 35 first, which give Scrap until then. The pass isn't for sale before that.
 - **No season runs until the first day of season 1 is set** (`Season.START`). A person decides that day.
 - **The shop's Season tab** shows the level, the time left and both tracks side by side by level, with the pass and the level skips under them. It opens near the player's own level. Before season 1 it shows what is coming, and its button says "coming soon" (Claude's choice).
 

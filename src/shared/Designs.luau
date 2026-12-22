@@ -121,6 +121,7 @@ Designs.list = {
 		{ name = "Broken Orbit", set = "World's End" },
 	},
 	ForbiddenEmp = { { name = "Dragonstorm", set = "Event Horizon" } },
+	ForbiddenBlink = { { name = "Absolute Zero", set = "Zero Hour" } },
 	JunkRailgun = {
 		{ name = "Tank Shocker" },
 		{ name = "Four Pipe" },

@@ -5,6 +5,9 @@ local LiftSites = require(script.Parent.LiftSites)
 local Lifts = require(script.Parent.Lifts)
 local SpawnPlan = require(script.Parent.SpawnPlan)
 
+-- Seconds the last part of the ride takes, up into the arena. The arrivals in src/client/LookShows.luau end within it.
+local RISE = 4.5
+
 local Launch = {}
 export type Rider = { model: Model, player: Player? }
 export type Squad = { airlock: Model, riders: { Rider } }
@@ -234,7 +237,13 @@ function Launch.launch(yard: Model, squads: { Squad })
 		travel(trips, 1.5, function(trip, t)
 			trip.hatch.CFrame = home(trip.hatch) * CFrame.new((trip.hatch.Size.X + 6) * t, -5 * math.min(1, t * 5), 0)
 		end)
-		travel(trips, 4.5, function(trip, t)
+		for _, trip in trips do
+			for _, passenger in trip.passengers do
+				-- Mech looks have an arrival of their own while the lift comes up.
+				passenger.model:SetAttribute("RisesTo", (home(trip.platform) * passenger.offset).Position)
+			end
+		end
+		travel(trips, RISE, function(trip, t)
 			local frame = home(trip.platform) - down * (1 - t)
 			trip.platform.CFrame = frame
 			carry(trip, frame)

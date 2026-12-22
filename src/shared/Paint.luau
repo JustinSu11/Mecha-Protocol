@@ -372,6 +372,28 @@ local packs: { Pack } = {
 			{ name = "Hull Black", rgb = { 18, 16, 12 } },
 		},
 	},
+	{
+		id = "BluedSteel",
+		name = "Blued Steel",
+		season = 1,
+		colors = {
+			{ name = "Gun Blue", rgb = { 38, 62, 104 } },
+			{ name = "Straw Temper", rgb = { 201, 168, 92 } },
+			{ name = "Peacock Temper", rgb = { 24, 104, 158 } },
+			{ name = "Purple Temper", rgb = { 96, 58, 122 } },
+		},
+	},
+	{
+		id = "NightShift",
+		name = "Night Shift",
+		season = 1,
+		colors = {
+			{ name = "Floodlight", rgb = { 255, 238, 196 } },
+			{ name = "Sodium Lamp", rgb = { 255, 158, 44 } },
+			{ name = "Yard Tarmac", rgb = { 44, 46, 52 } },
+			{ name = "Reflector Lime", rgb = { 196, 255, 0 } },
+		},
+	},
 }
 
 for _, pack in packs do
