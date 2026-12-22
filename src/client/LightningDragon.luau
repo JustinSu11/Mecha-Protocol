@@ -2,19 +2,26 @@
 -- Brings the lightning dragon on the second Forbidden EMP to life: it breathes, looks around and sways its tail, the boulders
 -- hover, static jumps between close ones, and a charge runs up its body and goes off. `Shared.LightningDragon` has the
 -- movement and all colors. Only the closest ones move, with their full model, and `Showpieces` picks them. Everywhere else, and
--- for players who asked for less motion, the light model rests in the same pose.
+-- for players who asked for less motion, the light model rests in the same pose, with a still disk around its black hole.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Detail = require(Shared:WaitForChild("Detail"))
 local EffectColor = require(Shared:WaitForChild("EffectColor"))
 local FullSkin = require(script.Parent:WaitForChild("FullSkin"))
 local Motion = require(Shared:WaitForChild("LightningDragon"))
 local Showpieces = require(script.Parent:WaitForChild("Showpieces"))
 local Upright = require(Shared:WaitForChild("Upright"))
+local WorkingParts = require(script.Parent:WaitForChild("WorkingParts"))
 
 local LightningDragon = {}
 
 local UP = Vector3.new(0, 1, 0)
+-- The rings of the disk of one that rests, out of `Shared.LightningDragon`, and how much brighter it all is to make up for the
+-- lamps and the other rings.
+local REST, REST_BRIGHT = { 1, 2, 3, 5 }, 2
+-- A glow stands in for the light that the hole bends, and one on the foot for the lamp. This is how wide they are.
+local REST_BAND, REST_LAMP = 6.5, 13
 -- Sparks at once: always, in the burst after a charge, and when it is light.
 local CALM, BURST, FEW = 3, 7, 2
 -- Pieces of one spark, how far each corner strays as a share of its length, and seconds until it jumps to a new shape.
@@ -62,6 +69,8 @@ type Shown = {
 	drawn: number,
 }
 local shown: { [BasePart]: Shown } = {}
+type Resting = { holder: Part, skin: Model, colors: Colors }
+local resting: { [BasePart]: Resting } = {}
 local random = Random.new()
 
 local function rgb(color: { number }): Color3
@@ -147,24 +156,44 @@ local function ring(holder: Part, look: Motion.Ring, colors: Colors): Lens
 	return { left = left, right = right, radius = look.radius, halves = halves }
 end
 
--- The black hole: a leaning disk of gas, and the light that the hole bends around itself. Returns what has to face the camera.
-local function hole(holder: Part, footAt: CFrame, isLight: boolean, colors: Colors): { Lens }
-	local lean = CFrame.Angles(Motion.LEAN[1], 0, Motion.LEAN[2])
+local function lean(): CFrame
+	return CFrame.Angles(Motion.LEAN[1], 0, Motion.LEAN[2])
+end
+
+-- A glow that lies flat.
+local function flatLight(at: Attachment, color: { number }, wide: number)
+	local flat = softLight(at, color, wide, 1.4, 0.7)
+	-- It lies across the way it flies, so it needs a speed that nobody can see.
+	flat.Orientation, flat.Speed = Enum.ParticleOrientation.VelocityPerpendicular, NumberRange.new(0.01)
+end
+
+-- The soft glows of the black hole: behind it, in its disk and on the foot. Returns its middle and the foot.
+local function glowsOf(holder: Part, footAt: CFrame, colors: Colors): (Attachment, Attachment)
 	local disk, facing, foot = Instance.new("Attachment"), Instance.new("Attachment"), Instance.new("Attachment")
-	disk.CFrame, foot.CFrame = lean, footAt
+	disk.CFrame, foot.CFrame = lean(), footAt
 	foot.Name = "Foot"
 	disk.Parent, facing.Parent, foot.Parent = holder, holder, holder
 	softLight(facing, colors.core, Motion.GLOWS.behind, 1, 0.75)
-	for at, wide in { [disk] = Motion.GLOWS.disk, [foot] = Motion.GLOWS.foot } do
-		local flat = softLight(at, colors.core, wide, 1.4, 0.7)
-		-- It lies flat across the way it flies, so it needs a speed that nobody can see.
-		flat.Orientation, flat.Speed = Enum.ParticleOrientation.VelocityPerpendicular, NumberRange.new(0.01)
-	end
+	flatLight(disk, colors.core, Motion.GLOWS.disk)
+	flatLight(foot, colors.core, Motion.GLOWS.foot)
+	return facing, foot
+end
+
+-- One ring of the leaning disk.
+local function gas(holder: Part, i: number, colors: Colors): Lens
+	local made = ring(holder, Motion.DISK[i], colors)
+	-- Each starts somewhere else, so that no seam runs through all of them.
+	local turned = lean() * CFrame.Angles(0, i * 2.4, 0)
+	place(made, turned.RightVector, turned.LookVector)
+	return made
+end
+
+-- The black hole: a leaning disk of gas, and the light that the hole bends around itself. Returns what has to face the camera.
+local function hole(holder: Part, footAt: CFrame, isLight: boolean, colors: Colors): { Lens }
+	glowsOf(holder, footAt, colors)
 	for i, look in Motion.DISK do
 		if not (look.extra and isLight) then
-			-- Each starts somewhere else, so that no seam runs through all of them.
-			local turned = lean * CFrame.Angles(0, i * 2.4, 0)
-			place(ring(holder, look, colors), turned.RightVector, turned.LookVector)
+			gas(holder, i, colors)
 		end
 	end
 	local lenses = {}
@@ -219,10 +248,10 @@ end
 
 -- Moves the pulse to where it is `share` of its way out.
 local function race(pulse: Lens, share: number)
-	local lean = CFrame.Angles(Motion.LEAN[1], 0, Motion.LEAN[2])
+	local leaning = lean()
 	-- Fast at first, then slower.
 	pulse.radius = WAVE_FROM + (WAVE_TO - WAVE_FROM) * (1 - (1 - share) ^ 2)
-	place(pulse, lean.RightVector, lean.LookVector)
+	place(pulse, leaning.RightVector, leaning.LookVector)
 	for _, half in pulse.halves do
 		half.Enabled = share < 1
 		half.CurveSize0, half.CurveSize1 = pulse.radius * HALF_CIRCLE, pulse.radius * HALF_CIRCLE
@@ -298,12 +327,8 @@ local function colorsOf(block: BasePart): Colors
 	return Motion.colors(block:GetAttribute(EffectColor.ATTRIBUTE))
 end
 
-local function add(block: BasePart, mech: Model, skin: Model, isLight: boolean)
-	local cover = FullSkin.put(block, skin)
-	if not cover then
-		return
-	end
-	local colors = colorsOf(block)
+-- An invisible part around the core that goes where the model goes, and where the top of the foot is from there.
+local function holderFor(block: BasePart, skin: Model): (Part, CFrame)
 	local holder = Instance.new("Part")
 	holder.Name = "LightningDragon"
 	-- As big as the ball that the dust falls from.
@@ -321,11 +346,21 @@ local function add(block: BasePart, mech: Model, skin: Model, isLight: boolean)
 	local weld = Instance.new("Weld")
 	weld.Part0, weld.Part1, weld.C0 = follows, holder, core
 	weld.Parent = holder
+	return holder, core:Inverse() * upright * CFrame.new(0, Motion.FOOT, 0)
+end
+
+local function add(block: BasePart, mech: Model, skin: Model, isLight: boolean)
+	local cover = FullSkin.put(block, skin)
+	if not cover then
+		return
+	end
+	local colors = colorsOf(block)
+	local holder, footAt = holderFor(block, skin)
 	local sparks: { Spark } = {}
 	for _ = 1, if isLight then FEW else BURST do
 		table.insert(sparks, spark(holder, colors))
 	end
-	local lenses = hole(holder, core:Inverse() * upright * CFrame.new(0, Motion.FOOT, 0), isLight, colors)
+	local lenses = hole(holder, footAt, isLight, colors)
 	local along: { Attachment }, glows: { Beam } = {}, {}
 	for i = 1, GLOWS + 1 do
 		along[i] = Instance.new("Attachment")
@@ -526,6 +561,59 @@ local function refresh(mechs: Instance)
 	end
 end
 
+local function wake(block: BasePart)
+	local still = resting[block]
+	resting[block] = nil
+	still.holder:Destroy()
+end
+
+-- The light models get the disk and its glow in the same colors, so that nothing changes color when someone walks up to one.
+-- Nothing in it moves.
+local function rest(mechs: Instance)
+	local camera = workspace.CurrentCamera
+	local wanted: { [BasePart]: Model } = {}
+	for _, mech in if camera and FullSkin.has(Motion.ID) then mechs:GetChildren() else {} do
+		if not mech:IsA("Model") or mech:GetAttribute("Cloaked") == true then
+			continue
+		end
+		for _, block in WorkingParts.of(mech) do
+			local skin = if block.Name == Motion.ID and not shown[block] then block:FindFirstChild("Skin") else nil
+			local distance = (block.Position - camera.CFrame.Position).Magnitude
+			local was = if resting[block] then "Light" else nil
+			if skin and skin:IsA("Model") and Detail.wake(distance, true, false, was) then
+				wanted[block] = skin
+			end
+		end
+	end
+	for block, still in table.clone(resting) do
+		if wanted[block] ~= still.skin or colorsOf(block) ~= still.colors then
+			wake(block)
+		end
+	end
+	for block, skin in wanted do
+		if not resting[block] then
+			local colors = colorsOf(block)
+			local holder, footAt = holderFor(block, skin)
+			holder.Name = "RestingDragon"
+			local middle, foot = glowsOf(holder, footAt, colors)
+			softLight(middle, colors.warm, REST_BAND, 1.5, 0.35)
+			flatLight(foot, colors.core, REST_LAMP)
+			for _, i in REST do
+				for _, half in gas(holder, i, colors).halves do
+					half.TextureSpeed = 0
+				end
+			end
+			for _, item in holder:GetDescendants() do
+				if item:IsA("Beam") or item:IsA("ParticleEmitter") then
+					item.Brightness *= REST_BRIGHT
+				end
+			end
+			holder.Parent = block
+			resting[block] = { holder = holder, skin = skin, colors = colors }
+		end
+	end
+end
+
 function LightningDragon.start()
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
 	local waited = 0
@@ -534,6 +622,14 @@ function LightningDragon.start()
 		if waited >= Showpieces.CHECK_EVERY then
 			waited = 0
 			refresh(mechs)
+			rest(mechs)
+		end
+		for block in table.clone(resting) do
+			-- A cloak hides these right away too.
+			local mech = block.Parent
+			if not mech or mech.Parent ~= mechs or mech:GetAttribute("Cloaked") == true then
+				wake(block)
+			end
 		end
 		local clock = os.clock()
 		local now = clock % Motion.SECONDS
