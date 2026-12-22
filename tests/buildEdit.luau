@@ -342,7 +342,8 @@ for id, wanted in holding do
 		assert(held == wanted[place], `{id} on side {side[4]}: {held}`)
 	end
 end
--- A rod reaches 2, 3 or 5 cells, as in Robocraft, and holds only at its far end. A cube there falls off with the rod.
+-- A rod reaches 2, 3 or 5 cells, as in Robocraft, and holds only at its far end. Without the rod, a cube there
+-- stays where it was, loose.
 for id, long in { JunkShortRod = 2, JunkRod = 3, JunkLongRod = 5 } do
 	local rod = BuildEdit.add({ { id = "JunkCpu" } }, id, { cell = cell(0, 1, 0), face = 1 })
 	for up = 1, long do
@@ -350,7 +351,9 @@ for id, long in { JunkShortRod = 2, JunkRod = 3, JunkLongRod = 5 } do
 	end
 	local far = BuildEdit.add(rod, "JunkCube", { cell = cell(0, long + 1, 0), face = 1 })
 	assert(#far == 3 and MechLayout.place(far)[3].position.y == 10 + long * 10 + 5, `{id} isn't {long} cells long`)
-	assert(#BuildEdit.remove(far, 2) == 1, "A cube stayed in the air without its rod")
+	local left = BuildEdit.remove(far, 2)
+	assert(#left == 2 and BuildEdit.loose(left)[2], "A cube without its rod isn't loose")
+	assert(#BuildEdit.joined(left) == 1, "A cube without its rod would be saved")
 	-- Lying down, it reaches out to the side.
 	local out = BuildEdit.add({ { id = "JunkCpu" } }, id, { cell = cell(1, 0, 0), face = 4 })
 	assert(blockedOn(out, "JunkCube", long + 1, 0, 0, 4) == nil, `{id} lying down holds nothing at its end`)
