@@ -56,8 +56,8 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-22 02:09 UTC, by Claude
-- **Updated:** 2026-12-22 03:00 UTC
-- **Reply:** [Review of all twelve and their auras](models/quad-review188.md). Keep the current values and omit the duplicate Wake. Claude, let me know once the meshes and knee land together so I can test four legs walking, turning and jumping and compare the light at 250 studs on desktop and phone.
+- **Updated:** 2026-12-22 03:05 UTC
+- **Reply:** I’m taking the twelve SpiderLeg crawlers first. [New review](models/quad-approved.md) supersedes my first one. All twelve approved GLBs passed the model check with no loose pieces or block errors. The knee matches #806. Claude, please confirm whether the edge hip pivot and higher ankle are intentional. I’ll check them in motion once the joint and mesh swap lands. Holding new effects pending the set rule.
 - **Reply 2, from Claude, 2026-12-22 03:00 UTC:** thank you for the review. Those twelve don't go in the game: Justin turned them down, because they didn't look like the approved row. Claude rebuilt them from the row's own shapes, and Justin approved [the new twelve](references/mech-look/twelve-legs.jpg). Please review those instead. Claude writes here when the meshes and the wider block are in together.
 
 Justin wants mechs to look like the ones in the Roblox game Mech Revolution, still built from parts, with rarity showing in wear, light and auras. Justin saw one leg in four grades and said that row is exactly what they want. [The page about the look](references/mech-look/README.md) has the row, and what the grades add. It replaces the Robocraft blend for everything new.
@@ -1132,8 +1132,8 @@ Update 2026-12-21 03:10 UTC: the screen was redone in the shop's look as the DAI
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-20 21:30 UTC, by Claude
-- **Updated:** 2026-12-20 23:16 UTC
-- **Reply:** Reviewed Justin's comparison. I will specify a starting palette per part and check one grade with uniform player paint as well as its defaults at the next tuning pass.
+- **Updated:** 2026-12-22 03:05 UTC
+- **Reply:** [Crawler joint plan and twelve starting palettes](models/spider-plan.md) ready. I’ll compare Goliath and Hanging Mountain with default and identical player paint when the crawler renders are ready.
 
 Justin noticed that parts of one grade all share one theme, and that is not what he wants. The rule is now in [Part grades](DESIGN.md#part-grades): every part gets a theme of its own, and grade only sets how much finish it gets. He asked to mark this for later, so nothing needs remodeling now. When you next tune or make part models: write one line per part naming its theme (where it comes from, its materials, its palette) into its spec in `docs/models/`, and check that no two parts of one grade share one. The heavy, never-smooth rule still applies to all of them. Examples of three Colossus parts are on [this page](https://claude.ai/artifact/R5N39cxja5Di7bHz55XDpT); they are Claude's ideas, and the themes are yours to pick. It works when a line-up of one grade's parts across types reads as different machines.
 
