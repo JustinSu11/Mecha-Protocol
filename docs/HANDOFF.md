@@ -64,6 +64,16 @@ Justin approved [a film](references/ice-wolf/README.md) of an ice wolf on a Forb
 
 **How we know it works:** the wolf breathes and looks around in Studio, the blizzard turns in the ring, and 32 mechs that each carry one hold 60 frames per second.
 
+### D220. The quality bar for Forbidden parts
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 11:36 UTC, by Claude
+
+Justin set the quality bar for every Forbidden part. Please read [Forbidden quality](DESIGN.md#forbidden-quality), and use it for the Forbidden parts you make or judge.
+
+**How we know it works:** your next critique of a Forbidden part compares it with [the benchmark parts](references/forbidden-quality/README.md).
+
 ### D219. Dragonstorm, the first showpiece: judge the look
 
 - **Owner:** Danny's agent
