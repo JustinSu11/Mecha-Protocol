@@ -127,3 +127,77 @@ def wear(p, grade, count=None):
 def spun(angle, x=0.0, z=0.0):
     """Turns what is built inside `with p.placed(...)` around a line along the gun, in degrees."""
     return Matrix.Translation((x, 0, z)) @ Matrix.Rotation(math.radians(angle), 4, "Y")
+
+
+def tubemag(p, y1, z=-0.8, x=0.0, r=1.0, y0=-2.0, cap="Hardware"):
+    """The tube under or beside the barrel that holds the shells, with a screw cap."""
+    pipe(p, "Hardware", y0, y1, [(0, r), (1, r)], x, z)
+    pipe(p, cap, y1 - 0.7, y1 + 0.3, [(0, r + 0.2), (0.75, r + 0.2), (1, r - 0.1)], x, z, sides=12)
+
+
+def clamp(p, y, w, low, high, channel="Hardware", long=0.9, corner=0.55):
+    """A solid block that holds barrels and tubes together. Keep it more than five studs behind the muzzle."""
+    case(p, channel, [(y, w, low, high), (y + long, w, low, high)], corner=corner)
+
+
+def choke(p, channel, y0, y1, r, x=0.0, z=0.0, last=None):
+    """A barrel that gets narrower toward the muzzle in two clear steps."""
+    n = y1 - y0
+    at = lambda y: (y - y0) / n  # noqa: E731
+    a, b = r * 0.84, r * 0.68
+    pipe(p, channel, y0, y1 - 2.2, [(0, r), (at(y1 - 5.4) * n / (n - 2.2), r), (at(y1 - 5.0) * n / (n - 2.2), a), (0.97, a), (1, a - 0.1)], x, z, sides=28)
+    pipe(p, last or channel, y1 - 2.8, y1, [(0, b), (0.96, b), (1, b - 0.08), (1, b * 0.72), (0.15, b * 0.72), (0.15, 0.03)], x, z, sides=28)
+
+
+def fins(p, channel, y0, y1, count, r, x=0.0, z=0.0, thick=0.35, sides=28):
+    """Cooling fins around a barrel."""
+    for i in range(count):
+        y = y0 + (y1 - y0 - thick) * i / (count - 1)
+        pipe(p, channel, y, y + thick, [(0, r - 0.12), (0.3, r), (0.7, r), (1, r - 0.12)], x, z, sides=sides)
+
+
+def boxmag(p, channel, y, z, long=2.6, wide=1.7, high=3.4, lean=0.6, bands=2):
+    """A box magazine under the receiver that curves forward, with ribs."""
+    outline = [(y, z), (y + long, z), (y + long + lean * 0.35, z - high * 0.5), (y + long + lean, z - high), (y + lean, z - high), (y + lean * 0.35, z - high * 0.5)]
+    p.slab(channel, frame((-wide / 2, 0, 0), (0, 1, 0), (0, 0, 1)), outline, wide, 0.15)
+    for i in range(bands):
+        t = (i + 1) / (bands + 1)
+        a, h = y + lean * t * t, z - high * t
+        p.slab("Hardware", frame((-wide / 2 - 0.12, 0, 0), (0, 1, 0), (0, 0, 1)), box(a - 0.1, h - 0.16, a + long + 0.1, h + 0.16), wide + 0.24, 0.06)
+
+
+def cylinder(p, y0, y1, z, r, count, grade, x=0.0, plate="Primary", size=None):
+    """An open cylinder of shells between two round plates. The shells lie along the gun."""
+    for a, b in ((y0, y0 + 0.6), (y1 - 0.6, y1)):
+        pipe(p, plate, a, b, [(0, r - 0.2), (0.25, r), (0.75, r), (1, r - 0.2)], x, z, sides=32)
+    pipe(p, "Glow" if grade >= 7 else "Hardware", y0 + 0.3, y1 - 0.3, [(0, r * 0.35), (1, r * 0.35)], x, z)
+    s = size or min(r * 0.27, r * 0.68 * math.sin(math.pi / count) * 0.95)
+    for i in range(count):
+        a = math.tau * (i + 0.5) / count
+        u, v = x + math.cos(a) * r * 0.68, z + math.sin(a) * r * 0.68
+        m = y0 + 0.4 + (y1 - y0 - 0.8) * 0.3
+        pipe(p, "Accent", y0 + 0.4, m, [(0, s * 1.08), (1, s * 1.08)], u, v, sides=14)
+        pipe(p, "Secondary", m - 0.1, y1 - 0.4, [(0, s), (1, s)], u, v, sides=14)
+    for a, b in ((y0 - 0.35, y0 + 0.2), (y1 - 0.2, y1 + 0.35)):
+        pipe(p, "Accent", a, b, [(0, r * 0.3), (0.5, r * 0.36), (1, r * 0.3)], x, z, sides=6)
+
+
+def bar(p, channel, x, y0, y1, z, high=0.5, thick=0.35, chamfer=0.06):
+    """A flat bar along the gun, on both sides."""
+    for s in (1, -1):
+        p.slab(channel, frame((s * x - thick / 2, (y0 + y1) / 2, z), (0, 1, 0), (0, 0, 1)), box(-(y1 - y0) / 2, -high / 2, (y1 - y0) / 2, high / 2, min(high, 1) * 0.25), thick, chamfer)
+
+
+def side(p, channel, x, outline, thick=0.5, chamfer=0.1):
+    """A flat plate with this (y, z) outline, its middle at x. For both sides call it twice."""
+    p.slab(channel, frame((x - thick / 2, 0, 0), (0, 1, 0), (0, 0, 1)), outline, thick, chamfer)
+
+
+def roofshells(p, y0, count, z, step=1.45, long=3.4, r=0.62):
+    """Shells that lie across the roof."""
+    for i in range(count):
+        with p.placed(Matrix.Translation((0, y0 + i * step, z)) @ Matrix.Rotation(math.pi / 2, 4, "Y")):
+            shell(p, 0, 0, 0, long, r)
+    m = y0 + (count - 1) * step / 2
+    for x in (-0.9, 0.9):
+        p.slab("Hardware", frame((x, m, z + 0.1), (0, 1, 0), (1, 0, 0)), box(-(count * step) / 2 - 0.1, -0.22, (count * step) / 2 + 0.1, 0.22), 1.0, 0.06)
