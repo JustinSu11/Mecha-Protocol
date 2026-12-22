@@ -464,6 +464,44 @@ local function moving(): number
 end
 run(0.5)
 assert(moving() <= 3 and effect(near), `{moving()} dragons move at once`)
+
+-- All others keep a still disk in the same colors, so that nothing changes color when someone walks up to one.
+local function resting(): { any }
+	local found = {}
+	for _, mech in mechs:GetChildren() do
+		local block = mech:GetChildren()[1]
+		local still = block and block:FindFirstChild("RestingDragon")
+		if still then
+			assert(not block:FindFirstChild("LightningDragon"), "A dragon has its black hole twice")
+			table.insert(found, { block = block, still = still })
+		end
+	end
+	return found
+end
+assert(#resting() == 32 - moving(), "A dragon that rests has a dull core")
+local seen: { [string]: boolean } = {}
+for _, item in effect(near):GetDescendants() do
+	if item.Name == "Ring" or item.Name == "Glow" then
+		local color = item.Color[1]
+		seen[`{color.R} {color.G} {color.B}`] = true
+	end
+end
+local one = resting()[1]
+local parts = 0
+for _, item in one.still:GetDescendants() do
+	if item.Name == "Ring" or item.Name == "Glow" then
+		local color = item.Color[1]
+		assert(seen[`{color.R} {color.G} {color.B}`], "The disk changes color up close")
+		assert(item.Name == "Glow" or item.TextureSpeed == 0, "A disk moves on a dragon that rests")
+		parts += 1
+	end
+end
+assert(parts >= 5, "It has no disk or no glow")
+one.block.Parent.attributes.Cloaked = true
+run(1 / 60)
+assert(not one.block:FindFirstChild("RestingDragon"), "A cloaked mech still shows its black hole")
+one.block.Parent.attributes.Cloaked = nil
+run(0.5)
 input = "Touch"
 run(0.5)
 assert(moving() == 1, "On a phone only the closest one moves")
