@@ -25,6 +25,9 @@ local Walk = {}
 local STILL = 0.5
 -- A mech at rest that rises or falls faster than this has left the ground, in studs per second.
 local STILL_FALL = 5
+-- One that moves further than this in a frame isn't at rest, whatever its speed says, in studs. On other devices its place
+-- can arrive before its speed.
+local STILL_MOVE = 0.05
 -- Below this speed a mech takes shorter steps instead of slower ones, in studs per second.
 local SHUFFLE = 15
 -- The furthest a foot goes around the middle of a turning mech in half a step, in radians. A mech that turns on the
@@ -685,13 +688,15 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 		pace.at = root.Position
 		return
 	end
-	local moved = (root.Position - pace.at) * Vector3.new(1, 0, 1)
+	local jump = root.Position - pace.at
+	local moved = jump * Vector3.new(1, 0, 1)
 	pace.at = root.Position
 	local velocity = root.AssemblyLinearVelocity
 	local turning = root.AssemblyAngularVelocity.Y
 	local speed = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
 	local skating = MechDrive.isSkating(mech)
-	local isSettled = pace.resting and pace.skate == (if skating then 1 else 0)
+	local isSettled = pace.resting and jump.Magnitude < STILL_MOVE
+	isSettled = isSettled and pace.skate == (if skating then 1 else 0)
 	isSettled = isSettled and pace.crouch == (if mech:GetAttribute("Crouching") == true then 1 else 0)
 	if isSettled and speed + math.abs(turning) * pace.span < STILL and math.abs(velocity.Y) < STILL_FALL then
 		return

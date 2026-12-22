@@ -1403,6 +1403,37 @@ local fanFrom = fans[1].C0.LookVector
 run(fanned, fanRoot, fanPads, 0.1, Vector3.zero, 0)
 assert(fans[1].C0.LookVector:Dot(fanFrom) < 0.95, "A hover pad's fan should spin while the mech stands")
 
+-- Another player's mech goes down into a crouch, a third of its height in 0.3 seconds, and back up. Its place, its speed
+-- and the crouch reach this screen separately, so here the speed never comes and the crouch comes late. The feet stay on
+-- the ground (Danny's agent, HANDOFF D120).
+hill = function(from, _way)
+	return { Position = Vector3.new(from.X, CLEARANCE, from.Z), Normal = Vector3.yAxis }
+end
+pilot = "2"
+for late = 0, 6 do
+	local kneeler, body, kneelLegs = mechWith(3)
+	local crouches = false
+	kneeler.GetAttribute = function(_, name: string): any
+		return if name == "Height" then HEIGHT elseif name == "Crouching" then crouches or nil else nil
+	end
+	run(kneeler, body, kneelLegs, 1, Vector3.zero, 0)
+	local off = 0
+	for frame = 1, 90 do
+		local down = math.clamp(math.min(frame, 78 - frame) / 18, 0, 1)
+		crouches = frame > late and frame <= 60 + late
+		body.CFrame = CFrame.new(0, HEIGHT + CLEARANCE - 0.35 * HEIGHT * down, 0)
+		run(kneeler, body, kneelLegs, FRAME, Vector3.zero, 0, function()
+			for _, block in kneelLegs do
+				local _, _, foot = frames(block)
+				local sole = block.CFrame * (foot * Vector3.new(0, -HALF, 0))
+				off = math.max(off, math.abs(sole.Y - CLEARANCE))
+			end
+		end)
+	end
+	assert(off < 0.1, `Feet were {off} studs off the ground when the crouch came {late} frames late`)
+end
+pilot, hill = "1", nil
+
 print(
 	"ok: wheels, skating legs, reverse-joint and quadruped legs, spider legs, feet on slopes, planted feet, whole legs, knees, stomps, a bouncing body, starts and stops, turning, shuffling, uncut models, rest and landings, tanks and hover mechs that sway, rock, land, bob and bank, rolling treads, spinning fans"
 )
