@@ -1,0 +1,212 @@
+--!strict
+-- Plays matches with the real pay code. Players get paid when their mech is destroyed, and the win at the end.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local Achievements = require("../src/shared/Achievements")
+local Rewards = require("../src/shared/Rewards")
+
+-- What a player's save got, added up over the match.
+type Got = { scrap: number, xp: number, fights: number, wins: number, days: number, kills: number, damage: number }
+local got: { [any]: Got } = {}
+local results: { string } = {}
+local finished = 0
+local boost = 1
+local overtimeFights = 0
+
+local function newPlayer(name: string): any
+	local values: { [string]: any } = {}
+	local player = {
+		UserId = name,
+		SetAttribute = function(_, key, value)
+			values[key] = value
+		end,
+		GetAttribute = function(_, key)
+			return values[key]
+		end,
+	}
+	got[player] = { scrap = 0, xp = 0, fights = 0, wins = 0, days = 0, kills = 0, damage = 0 }
+	return player
+end
+
+local function count(player: any, match: Achievements.Match)
+	local counts: { [string]: number } = {}
+	Achievements.count(counts, match)
+	local save = got[player]
+	save.fights += counts.Fights or 0
+	save.wins += counts.Wins or 0
+	save.kills += counts.Kills or 0
+	save.damage += counts.Damage or 0
+end
+
+local modules = {
+	ClanHall = { addScore = function() end },
+	Showcase = { record = function() end },
+	Scavenging = {
+		held = function(mech)
+			return if mech.Parent then mech.held else 0
+		end,
+	},
+	ServerBoosts = {
+		apply = function(payout)
+			return { scrap = payout.scrap * boost, xp = payout.xp * boost }
+		end,
+	},
+	Funnels = {
+		result = function(player, won)
+			table.insert(results, `{player.UserId} {won}`)
+		end,
+		finished = function()
+			finished += 1
+		end,
+	},
+	PlayerData = {
+		earn = function(player, scrap, xp)
+			got[player].scrap += scrap
+			got[player].xp += xp
+		end,
+		useOvertime = function(_, scrap)
+			if overtimeFights < 1 or scrap <= 0 then
+				return 0
+			end
+			overtimeFights -= 1
+			return scrap
+		end,
+		recordFeats = function(player, match)
+			count(player, match)
+			return if match.won then { "Wins1" } else { "FirstKill" }
+		end,
+		recordContracts = function()
+			return {}
+		end,
+		recordMatchRewards = function()
+			return {}
+		end,
+		countDay = function(player)
+			got[player].days += 1
+			return ""
+		end,
+		finishFirstMatch = function()
+			return {}
+		end,
+		finishFight = function()
+			return {}
+		end,
+	},
+	Fights = nil :: any,
+}
+local services =
+	{ ReplicatedStorage = { Shared = { Achievements = Achievements, Rewards = Rewards, BuildRules = {} } } }
+local function load(name: string): any
+	return luau.load(fs.readFile(`src/server/{name}.luau`), {
+		environment = {
+			game = {
+				GetService = function(_, service)
+					return services[service]
+				end,
+			},
+			script = { Parent = modules },
+			require = function(module)
+				return module
+			end,
+		},
+	})()
+end
+modules.Fights = load("Fights")
+local MatchPay = load("MatchPay")
+local Fights = modules.Fights
+
+local function newMech(): any
+	return {
+		Parent = "Mechs",
+		held = 0,
+		SetAttribute = function() end,
+		GetAttribute = function()
+			return 2000
+		end,
+	}
+end
+local target = newMech()
+
+-- A match for one player, who deals 1,400 damage and destroys two equal mechs.
+local function fight(name: string): (any, any)
+	Fights.clear()
+	MatchPay.clear()
+	local player, mech = newPlayer(name), newMech()
+	MatchPay.forget(player)
+	Fights.begin(mech)
+	Fights.record(mech, target, 700, "Shot", 2000)
+	Fights.record(mech, target, 700, "Shot", 2000)
+	return player, mech
+end
+local function has(player: any, scrap: number, xp: number, wins: number, when: string)
+	local save = got[player]
+	assert(save.scrap == scrap and save.xp == xp, `{when}: got {save.scrap} Scrap and {save.xp} XP`)
+	assert(
+		player:GetAttribute("EarnedScrap") == scrap and player:GetAttribute("EarnedXP") == xp,
+		`{when}: card is wrong`
+	)
+	assert(save.fights == 1 and save.days == 1, `{when}: counted {save.fights} matches and {save.days} days`)
+	assert(save.wins == wins and save.kills == 2 and save.damage == 1400, `{when}: the feats are wrong`)
+	assert(player:GetAttribute("Won") == (wins == 1), `{when}: the card says the wrong result`)
+end
+
+-- The design doc's example fight pays 1,600 Scrap and 200 XP, and 2,300 and 300 with the win.
+local player, mech = fight("Out")
+mech.Parent = nil
+for _ = 1, 10 do
+	MatchPay.out(player, mech, nil, true)
+end
+has(player, 1600, 200, 0, "Destroyed, before the match ends")
+assert(results[1] == "Out false" and #results == 1 and finished == 1, "In Solo the result is clear right away")
+MatchPay.finish(player, mech, nil, false, true)
+has(player, 1600, 200, 0, "Destroyed, after the match ends")
+assert(#results == 1 and finished == 1, "It reported the match twice")
+
+-- Their squad wins without them.
+player, mech = fight("Carried")
+mech.Parent = nil
+MatchPay.out(player, mech, nil, false)
+has(player, 1600, 200, 0, "Out while the squad fights on")
+assert(#results == 1, "Nobody knows yet who won")
+MatchPay.finish(player, mech, nil, true, false)
+has(player, 2300, 300, 1, "The squad won")
+assert(results[2] == "Carried true" and #results == 2 and finished == 2)
+assert(player:GetAttribute("EarnedFeats") == "FirstKill Wins1", "The card lost an achievement")
+
+-- Someone who stays in to the end gets all of it at once, with the Scrap they hold.
+player, mech = fight("Survivor")
+mech.held = 480
+MatchPay.finish(player, mech, nil, true, true)
+has(player, 2780, 300, 1, "Won alive")
+
+-- A shot in the air when the mech goes still pays, and boosts count once for each part of the pay.
+boost = 2
+player, mech = fight("Late")
+mech.Parent = nil
+MatchPay.out(player, mech, nil, true)
+Fights.record(mech, target, 100, "Shot")
+MatchPay.finish(player, mech, nil, false, true)
+assert(got[player].scrap == 3300 and got[player].xp > 400, `The late shot paid {got[player].scrap}`)
+boost = 1
+
+-- Overtime pays the whole normal Scrap a second time, the win too, and uses up one fight.
+overtimeFights = 2
+player, mech = fight("Overtime")
+mech.Parent = nil
+MatchPay.out(player, mech, nil, false)
+assert(got[player].scrap == 3200 and overtimeFights == 1, `Overtime paid {got[player].scrap}`)
+MatchPay.finish(player, mech, nil, true, false)
+has(player, 4600, 300, 1, "Overtime with a win")
+assert(player:GetAttribute("EarnedOvertime") == 2300 and overtimeFights == 1, "Overtime used up two fights")
+overtimeFights = 0
+
+-- Standing still pays nothing, destroyed or not.
+Fights.clear()
+MatchPay.clear()
+player, mech = newPlayer("Idle"), newMech()
+Fights.begin(mech)
+MatchPay.out(player, mech, nil, true)
+MatchPay.finish(player, mech, nil, true, false)
+assert(got[player].scrap == 0 and got[player].wins == 0 and got[player].days == 0, "Standing still paid")
+
+print("ok: pay at the moment a mech is destroyed, and the win at the end")
