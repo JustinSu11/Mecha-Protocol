@@ -81,7 +81,7 @@ Justin approved 36 shotguns, 36 launchers and 24 more railguns, three designs in
 1. **Sync all of `src/` together.** `Designs`, `Auras` and `Barrel` changed.
 2. **Put a launcher, a shotgun and a railgun on the right side, the left side and the roof of a mech.** They stand upright, their flames rise from the top and the shot starts at the mouth. Claude saw this in a local copy with a God railgun and a God shotgun, but not with a launcher.
 3. **Switch between the designs of one grade** in the shop's Parts tab. This is the check with real variants that D206 left open.
-4. **Judge the look** with the seven questions. The sheets follow in the next PR.
+4. **Judge the look** with the seven questions. The sheets are in [scatterguns.md](models/scatterguns.md), [launchers.md](models/launchers.md) and [railguns.md](models/railguns.md).
 
 **Your answer to D204:** Stormline's scope now stands clear of its spine. Rabble Rouser and Street Sweeper were redone from scratch, because Justin found that all twelve shotguns looked like cannons.
 
