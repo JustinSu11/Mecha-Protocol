@@ -8,8 +8,8 @@ A clockwork behind a toothed jaw (`ForbiddenRamPlate2`, set Zero Hour). Justin c
 
 | Channel | What it is | Color | Full | Light |
 | --- | --- | --- | --- | --- |
-| `Primary` | The jaw and the four cylinders | `#5b4d56` | 1,350 | 1,350 |
-| `Secondary` | The gears, the teeth, the ring of the dial and the hands. Brass and copper are shades of it | `#f29c48` | 9,182 | 7,000 |
+| `Primary` | The jaw and the four cylinders | `#6b4646` | 1,350 | 1,350 |
+| `Secondary` | The gears, the teeth, the ring of the dial and the hands. Brass and copper are shades of it | `#ee8c3c` | 9,182 | 7,000 |
 | `Accent` | The enamel at both ends | `#8c0f2e` | 80 | 80 |
 | `Hardware` | The back plate and the axles | `#2e262e` | 1,052 | 1,000 |
 | `Detail` | Bolts and rods | `#8a828c` | 1,996 | 899 |
@@ -25,4 +25,6 @@ A clockwork behind a toothed jaw (`ForbiddenRamPlate2`, set Zero Hour). Justin c
 
 **Checked by machine:** `lune run models` (both models have 6 meshes), the build script for the size, and `tests/ramClock.luau`: the teeth of all gears pass at the same speed, the hands keep time, and nothing jumps when the clock starts over.
 
-**Not checked:** Studio, so also not the upload, the colors on Roblox's materials, its real particles, the speed with 32 mechs, and the wireframe view.
+**Seen in Studio** on 2026-12-22, in a local copy with 32 mechs at about 60 FPS on a PC: one tick a second, sparks, the red light on the gears and a faint steam. The gold and the iron looked more yellow and more blue than in the preview, so their paints are redder now.
+
+**Not checked:** a phone, and the wireframe view.
