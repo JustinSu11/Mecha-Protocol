@@ -9,7 +9,7 @@ from kit.scatter import case, pipe
 GRADE = "God"
 MUZZLE = (0, 13.9, 0)
 COLORS = ("#e9e4d8", "#2f7f86", "#c08a2c", "#22252c", "#8d8a80")
-GLOW = "#ffb52a"
+GLOW = "#ffc800"
 
 
 def build():
@@ -49,5 +49,5 @@ def build():
         case(p, "Hardware", [(-13.2, 1.0, 4.6, 5.9), (3.8, 1.0, 4.6, 5.9)], corner=0.35)
         for y0, y1 in ((-12.4, -8.4), (-7.7, -3.7), (-3.0, 1.0)):
             case(p, "Primary", [(y0, 1.7, 5.4, 6.7), (y1, 1.4, 5.4, 6.5)], corner=0.45)
-        p.slab("Glow", frame((0, -5.8, 6.55), (0, 1, 0), (1, 0, 0)), box(-6.2, -0.2, 6.2, 0.2), 0.4, 0.03)
+        p.slab("Glow", frame((0, -5.8, 6.8), (0, 1, 0), (1, 0, 0)), box(-6.2, -0.2, 6.2, 0.2), 0.4, 0.03)
     return p

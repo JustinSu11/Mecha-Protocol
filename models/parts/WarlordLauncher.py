@@ -10,7 +10,7 @@ from kit.scatter import case, pipe
 GRADE = "Warlord"
 MUZZLE = (0, 13.9, 0.8)
 COLORS = ("#5e221c", "#4a3a3c", "#a5803f", "#17191c", "#4b5056")
-GLOW = "#ff6a2a"
+GLOW = "#ff4fa0"
 
 
 def build():
