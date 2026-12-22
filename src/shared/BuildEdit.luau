@@ -116,7 +116,7 @@ local function dot(a: MechLayout.Vec, b: MechLayout.Vec): number
 end
 
 -- Where a part goes when the player points at `point` on part `index`, on the side whose outward direction is
--- `normal`: the cell next to that side, like a new cube in Robocraft. A thin part such as a plate fills only part of
+-- `normal`: the cell next to that side, like a new cube in Robocraft. A thin part such as a ram plate fills only part of
 -- its cell, so the new part goes past the whole cell, never into it. Nothing for the CPU's own cell or off the grid.
 function BuildEdit.targetAt(
 	build: BuildRules.Build,

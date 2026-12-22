@@ -2,6 +2,7 @@
 -- What a player's save looks like, and the rules for opening one safely. Only the server opens saves.
 local BuildRules = require("./BuildRules")
 local MechLayout = require("./MechLayout")
+local OldPlates = require("./OldPlates")
 local Contracts = require("./Contracts")
 local Paint = require("./Paint")
 local Season = require("./Season")
@@ -261,6 +262,8 @@ local function readSave(raw: unknown): Save?
 	if not extras or not season or not gifting or not emotes then
 		return nil
 	end
+	-- `owned` is a fresh copy, so this never changes what is stored.
+	scrap += OldPlates.trade(owned)
 	local save: Save = {
 		version = VERSION,
 		owned = owned,

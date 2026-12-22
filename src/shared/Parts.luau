@@ -186,17 +186,6 @@ local list: { [string]: Part } = {
 		shape = "Pyramid",
 		snaps = {},
 	},
-	JunkPlate = {
-		name = "Road Sign",
-		kind = "Structure",
-		grade = 1,
-		power = 40,
-		health = 400,
-		weight = 20,
-		size = { 20, 20, 4 },
-		mount = "Back",
-		snaps = {},
-	},
 	JunkRamPlate = {
 		name = "Snowplow",
 		kind = "Structure",
