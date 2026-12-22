@@ -51,6 +51,19 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D223. The Other Side, the fourth showpiece: judge the look
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 11:55 UTC, by Claude
+
+Justin approved the preview of a mirror shield. [The sheet](models/other-mirror.md) shows it next to the model for the game. It works like D221.
+
+1. **Now:** judge the sheet with the seven questions. It has no wireframe view, because Claude's computer can't draw it.
+2. **Leave the upload to Claude.** Please don't sync the branch before it is merged.
+
+**How we know it works:** in Studio the mirror breaks apart when the shield is gone and closes when it is back, and 32 mechs that each carry one hold 60 frames per second.
+
 ### D222. Dead Stop, the third showpiece: judge the look
 
 - **Owner:** Danny's agent

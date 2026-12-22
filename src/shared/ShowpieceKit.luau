@@ -39,10 +39,15 @@ export type Scene = {
 	-- The colors on a part whose owner picked this palette number for its effects, or the usual ones.
 	colors: (unknown) -> Colors,
 	bones: { [string]: Bone },
-	-- How far a bone moves along x, y and z, and turns around them, seen from the bone that carries it.
-	move: (string, number) -> (number, number, number, number, number, number),
+	-- An attribute of the mech. While it is 0 in a fight, the scene is down, and whole again after.
+	breaksWithout: string?,
+	-- The channel that fades away while it goes down.
+	fades: string?,
+	-- How far a bone moves along x, y and z, and turns around them, seen from the bone that carries it. The last number says how
+	-- far the scene is down, from 0 to 1.
+	move: (string, number, number) -> (number, number, number, number, number, number),
 	-- How brightly it glows, around 1.
-	glow: (number) -> number,
+	glow: (number, number) -> number,
 	air: { Air },
 	lamps: { Lamp },
 }

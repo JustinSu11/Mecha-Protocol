@@ -15,6 +15,8 @@ local Upright = require(Shared:WaitForChild("Upright"))
 
 local ShowpiecePlayer = {}
 
+-- How quickly a scene goes down, and how quickly it is whole again.
+local BREAKS, MENDS = 3.2, 2.4
 -- Two soft pictures that every Roblox client has.
 local PICTURES: { [string]: string } = {
 	Puff = "rbxasset://textures/particles/smoke_main.dds",
@@ -34,6 +36,9 @@ type Shown = {
 	bones: { [string]: { Bone } },
 	-- The meshes that glow, with the color each had before.
 	glowing: { [BasePart]: Color3 },
+	-- The meshes that fade while the scene is down, and how far down it is, from 0 to 1.
+	fading: { BasePart },
+	down: number,
 	air: { Placed<ShowpieceKit.Air, ParticleEmitter> },
 	lamps: { Placed<ShowpieceKit.Lamp, PointLight> },
 	colors: ShowpieceKit.Colors,
@@ -108,6 +113,12 @@ local function colorsOf(scene: ShowpieceKit.Scene, block: BasePart): ShowpieceKi
 	return scene.colors(block:GetAttribute(EffectColor.ATTRIBUTE))
 end
 
+-- Whether what this scene shows is gone from the mech, such as its shield. In the hangar everything is whole.
+local function isDown(piece: Shown): boolean
+	local name = piece.scene.breaksWithout
+	return name ~= nil and piece.mech:GetAttribute("Armed") == true and piece.mech:GetAttribute(name) == 0
+end
+
 local function add(block: BasePart, near: Showpieces.Near, scene: ShowpieceKit.Scene)
 	local cover = FullSkin.put(block, near.skin)
 	if not cover then
@@ -148,8 +159,15 @@ local function add(block: BasePart, near: Showpieces.Near, scene: ShowpieceKit.S
 		local spot = spotAt(look.at, holder)
 		table.insert(lamps, { look = look, made = lampOf(look, colors, spot), spot = spot })
 	end
+	local fading: { BasePart } = {}
+	local fades = if scene.fades then cover.skin:FindFirstChild(scene.fades) else nil
+	for _, item in if fades then fades:GetDescendants() else {} do
+		if item:IsA("BasePart") then
+			table.insert(fading, item)
+		end
+	end
 	holder.Parent = block
-	shown[block] = {
+	local piece: Shown = {
 		scene = scene,
 		mech = near.mech,
 		skin = near.skin,
@@ -158,11 +176,16 @@ local function add(block: BasePart, near: Showpieces.Near, scene: ShowpieceKit.S
 		holder = holder,
 		bones = bonesOf(cover.skin),
 		glowing = glowing,
+		fading = fading,
+		down = 0,
 		air = air,
 		lamps = lamps,
 		colors = colors,
 		drawn = 0,
 	}
+	-- One that comes close while it is broken doesn't break again.
+	piece.down = if isDown(piece) then 1 else 0
+	shown[block] = piece
 end
 
 local function remove(block: BasePart)
@@ -177,19 +200,19 @@ end
 
 -- How far a bone moved everything that hangs on it, in the part's own space. The bones of the mesh have no parents, so what
 -- carries this one is added here.
-local function moved(scene: ShowpieceKit.Scene, name: string, now: number): CFrame
+local function moved(scene: ShowpieceKit.Scene, name: string, now: number, down: number): CFrame
 	local bone = scene.bones[name]
-	local x, y, z, turnX, turnY, turnZ = scene.move(name, now)
+	local x, y, z, turnX, turnY, turnZ = scene.move(name, now, down)
 	local at = vector(bone.at)
 	local own = CFrame.new(at + Vector3.new(x, y, z)) * CFrame.Angles(turnX, turnY, turnZ) * CFrame.new(-at)
-	return if bone.on then moved(scene, bone.on, now) * own else own
+	return if bone.on then moved(scene, bone.on, now, down) * own else own
 end
 
 local function pose(piece: Shown, now: number)
-	local scene = piece.scene
+	local scene, down = piece.scene, piece.down
 	for name, bone in scene.bones do
 		local at = CFrame.new(vector(bone.at))
-		local change = at:Inverse() * moved(scene, name, now) * at
+		local change = at:Inverse() * moved(scene, name, now, down) * at
 		for _, item in piece.bones[name] or {} do
 			item.Transform = change
 		end
@@ -197,13 +220,16 @@ local function pose(piece: Shown, now: number)
 	for _, each in piece.air do
 		local look = each.look
 		if look.on then
-			each.spot.CFrame = moved(scene, look.on, now) * CFrame.new(vector(look.at))
+			each.spot.CFrame = moved(scene, look.on, now, down) * CFrame.new(vector(look.at))
 		end
 		if look.isOut then
 			each.made.Enabled = look.isOut(now)
 		end
 	end
-	local glow = scene.glow(now)
+	local glow = scene.glow(now, down)
+	for _, item in piece.fading do
+		item.Transparency = math.clamp((down - 0.03) / 0.4, 0, 1)
+	end
 	for item, color in piece.glowing do
 		item.Color = Color3.new(math.min(color.R * glow, 1), math.min(color.G * glow, 1), math.min(color.B * glow, 1))
 	end
@@ -246,6 +272,9 @@ function ShowpiecePlayer.start()
 			if isGone or piece.mech:GetAttribute("Cloaked") == true or colorsOf(piece.scene, block) ~= piece.colors then
 				remove(block)
 			elseif not piece.isLight or clock - piece.drawn >= Showpieces.LIGHT_EVERY then
+				local since = math.min(clock - piece.drawn, 0.1)
+				local to = if isDown(piece) then 1 else 0
+				piece.down += (to - piece.down) * (1 - math.exp(-since * if to == 1 then BREAKS else MENDS))
 				piece.drawn = clock
 				pose(piece, clock % piece.scene.SECONDS)
 			end

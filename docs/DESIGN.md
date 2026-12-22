@@ -1392,6 +1392,7 @@ A few Forbidden parts are a scene of their own instead of a machine with an aura
 - **The first is [Dragonstorm](models/lightning-dragon.md),** the second Forbidden EMP: a lightning dragon coiled through floating boulders, with static between them. Justin approved its [film](references/lightning-dragon/README.md).
 - **The second is [Absolute Zero](models/ice-wolf.md),** the second Forbidden blink: a wolf of ice that breaks out of the ring, with spikes around it and a blizzard behind it. Justin approved its [film](references/ice-wolf/README.md).
 - **The third is [Dead Stop](models/ram-clock.md),** the second Forbidden ram plate: gears that tick around a dial, behind a toothed jaw. Justin approved its preview.
+- **The fourth is [The Other Side](models/other-mirror.md),** the second Forbidden shield: a cracked mirror with a moon in it, which breaks apart when the shield goes down. Justin approved its preview.
 - **A showpiece moves little, all the time.** Justin's words, 2026-12-22: the first films of the next ones were "cutscene quality", and they want "minimal movement/animation", like the dragon's breathing, the static and the slight floating of the boulders. So no story, no build-up and no burst (Claude's reading: this counts for every showpiece). The one exception is Justin's: a mirror shield that breaks apart when the shield breaks or goes down. Loose pieces, such as ice shards, stay in place and only float: Justin wants no swirling.
 - **It doesn't have to be a creature.** Justin said so on 2026-12-22.
 - **A showpiece may have bones,** so that it can move like something alive. Justin allowed it on 2026-12-22, only for showpieces that `.lune/meshBudget.luau` names. They still have at most 6 meshes.
@@ -1401,7 +1402,7 @@ A few Forbidden parts are a scene of their own instead of a machine with an aura
 - **It plays its own effect instead of its set's** (Claude's choice). Only the 3 closest move, counted over all showpieces together, and all others rest in the same pose.
 - **All colors of its effect are in one table,** and the color a player picks for the effects of the part changes all of them.
 - **The center is the most exciting place.** Justin called the first plain black core "very dull looking". It is now a black hole with a hot disk of gas that spins into it.
-- **Only the look differs,** like with every other design: Dragonstorm has the stats of Heat Death, Absolute Zero those of the first Forbidden blink, and Dead Stop those of the first Forbidden ram plate.
+- **Only the look differs,** like with every other design: Dragonstorm has the stats of Heat Death, Absolute Zero those of the first Forbidden blink, Dead Stop those of the first Forbidden ram plate, and The Other Side those of the first Forbidden shield.
 
 **Example: cannons**
 

@@ -17,6 +17,8 @@ class Moving(Part):
     def __init__(self, name, size, places, seed=1):
         super().__init__(name, size, seed)
         self.places, self.moving = places, []
+        # Objects that hang on their bones already, such as painted glass.
+        self.glass = []
 
     @contextmanager
     def on_bone(self, bone=ROOT, shade=(1, 1, 1)):
@@ -41,7 +43,7 @@ class Moving(Part):
                 color(o.data, np.tile(np.array(shade, float), (len(o.data.vertices), 1)))
                 o.vertex_groups.new(name=bone).add(range(len(o.data.vertices)), 1, "REPLACE")
             made += own
-        made = join(made)
+        made = join(made + self.glass)
         rig(made, self.places)
         return made, removed
 

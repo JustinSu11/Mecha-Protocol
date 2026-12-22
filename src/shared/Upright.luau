@@ -10,6 +10,7 @@ type Way = "Stand" | "Spin"
 Upright.WAYS = {
 	ForbiddenBlink2 = "Spin",
 	ForbiddenEmp2 = "Stand",
+	ForbiddenShield2 = "Spin",
 } :: { [string]: Way }
 
 -- On the block: how its scene is turned and moved, seen from the block.

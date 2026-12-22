@@ -16,7 +16,8 @@ local PART, LEG, TRACK = 6, 15, 12
 -- The only parts that may have bones: showpieces of the Forbidden grade that move. Justin allowed it on 2026-12-22, for parts
 -- named here. Only their full model has them, such as parts/ForbiddenEmp2Full.glb. Mechs carry the light one, without any.
 local FULL = "^parts/([^/]+)Full%.glb$"
-local SHOWPIECES: { [string]: boolean } = { ForbiddenBlink2 = true, ForbiddenEmp2 = true, ForbiddenRamPlate2 = true }
+local SHOWPIECES: { [string]: boolean } =
+	{ ForbiddenBlink2 = true, ForbiddenEmp2 = true, ForbiddenRamPlate2 = true, ForbiddenShield2 = true }
 
 -- Map pieces, by the folder they are in.
 local MAP: { [string]: number } = { small = 2, medium = 4, large = 12 }

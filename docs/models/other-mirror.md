@@ -1,0 +1,28 @@
+# The Other Side: the second Forbidden shield
+
+A round, cracked mirror in a wreath of thorns shows a moon over northern lights (`ForbiddenShield2`, set Nightmare). When the shield goes down, the mirror breaks apart and each shard shows a sky of its own. Justin approved the shape and this idea on 2026-12-22. It is a showpiece: see [Showpieces](../DESIGN.md#showpieces).
+
+![Above: the approved preview, the full model, the light model. Below: broken in the preview and in the game's model, and on top of a mech. All in a browser scene](other-mirror.jpg)
+
+**Size:** 14 wide, 14 high and 14 deep, like the other shields. It lies flat on whatever carries it. The outer thorns are shorter than in the preview, because they have to stay inside this block.
+
+| Channel | What it is | Color | Full | Light |
+| --- | --- | --- | --- | --- |
+| `Primary` | The moon and the northern lights on the shards | `#dcf6e2` | 2,290 | 2,290 |
+| `Secondary` | The skies behind them and on the back: an eclipse, stars, a storm, a sunset, a day with a planet | `#ffffff` | 6,229 | none |
+| `Accent` | The wreath of thorns | `#3c4443` | 5,280 | 1,500 |
+| `Hardware` | The housing and six claws | `#1a1c1f` | 2,164 | 2,164 |
+| `Detail` | The silver edges of the shards, and bolts | `#8fa19b` | 1,012 | 1,012 |
+| `Glow` | The ring of light, and the light that winds into the housing | `#a0f06e` | 1,232 | 1,232 |
+
+**Two models:** every mech carries the light one, with 8,198 triangles and no bones. The closest few show the full one, with 18,207. Only the full one breaks, so from further away a mirror looks whole even without a shield.
+
+**No textures.** The skies are colors of points (`models/kit/skies.py`), and the glass is cut finer where a sky has more detail. So the northern lights stand still, and in the preview they moved.
+
+**Bones:** 25 that move: 19 shards and six pieces of the wreath. `src/shared/OtherMirror.luau` has how each one moves and all colors of the effect. `src/client/ShowpiecePlayer.luau` plays it.
+
+**The effect:** the shards float a tenth of a stud in place, dark smoke creeps out from under the wreath, and a few motes rise. The mirror breaks when the mech's `Shield` is 0 in a fight. The shards then hang in front of it and only float. With the shield, the mirror is whole again.
+
+**Checked by machine:** `lune run models` (both models have 6 meshes), the build script for the size, and `tests/otherMirror.luau`.
+
+**Not checked:** Studio, so also not the upload, the colors on Roblox's materials, its real particles, the speed with 32 mechs, and the wireframe view.
