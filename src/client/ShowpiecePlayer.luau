@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local EffectColor = require(Shared:WaitForChild("EffectColor"))
+local Fork = require(Shared:WaitForChild("Fork"))
 local FullSkin = require(script.Parent:WaitForChild("FullSkin"))
 local ShowpieceKit = require(Shared:WaitForChild("ShowpieceKit"))
 local ShowpieceScenes = require(Shared:WaitForChild("ShowpieceScenes"))
@@ -15,12 +16,19 @@ local Upright = require(Shared:WaitForChild("Upright"))
 
 local ShowpiecePlayer = {}
 
+-- How quickly a scene goes down, and how quickly it is whole again.
+local BREAKS, MENDS = 3.2, 2.4
 -- Two soft pictures that every Roblox client has.
 local PICTURES: { [string]: string } = {
 	Puff = "rbxasset://textures/particles/smoke_main.dds",
 	Dot = "rbxasset://textures/particles/sparkles_main.dds",
 }
-local SIDES: { [string]: Enum.NormalId } = { Front = Enum.NormalId.Front, Top = Enum.NormalId.Top }
+local SIDES: { [string]: Enum.NormalId } = {
+	Front = Enum.NormalId.Front,
+	Back = Enum.NormalId.Back,
+	Top = Enum.NormalId.Top,
+	Bottom = Enum.NormalId.Bottom,
+}
 
 -- Something that sits on a spot, and follows the bone of that spot if it has one.
 type Placed<Look, Made> = { look: Look, made: Made, spot: Attachment }
@@ -34,13 +42,19 @@ type Shown = {
 	bones: { [string]: { Bone } },
 	-- The meshes that glow, with the color each had before.
 	glowing: { [BasePart]: Color3 },
+	-- The meshes that fade while the scene is down, and how far down it is, from 0 to 1.
+	fading: { BasePart },
+	down: number,
 	air: { Placed<ShowpieceKit.Air, ParticleEmitter> },
+	bands: { Band },
 	lamps: { Placed<ShowpieceKit.Lamp, Light> },
 	colors: ShowpieceKit.Colors,
 	drawn: number,
 	-- How see-through the part is on this device, from 0 to 1.
 	hidden: number,
 }
+-- The two ends of a band, and where each is while nothing moves.
+type Band = { look: ShowpieceKit.Band, made: Beam, ends: { Attachment }, rests: { CFrame } }
 local shown: { [BasePart]: Shown } = {}
 
 local function rgb(color: { number }): Color3
@@ -85,11 +99,43 @@ local function airOf(look: ShowpieceKit.Air, colors: ShowpieceKit.Colors, spot: 
 	return made
 end
 
+-- Turned so that its x axis points along `way`, which is where a beam leaves.
+local function facing(at: { number }, way: { number }): CFrame
+	local from, along = vector(at), vector(way).Unit
+	local up = if math.abs(along.Y) < 0.9 then Vector3.yAxis else Vector3.xAxis
+	return CFrame.lookAt(from, from + along, up) * CFrame.Angles(0, math.pi / 2, 0)
+end
+
+local function bandOf(look: ShowpieceKit.Band, colors: ShowpieceKit.Colors, holder: Part): Band
+	local rests = { facing(look.from, look.out), facing(look.to, look.into) }
+	local ends = {}
+	for i, rest in rests do
+		local spot = Instance.new("Attachment")
+		spot.CFrame = rest
+		spot.Parent = holder
+		ends[i] = spot
+	end
+	local made = Instance.new("Beam")
+	made.Name = look.name
+	made.Attachment0, made.Attachment1 = ends[1], ends[2]
+	made.CurveSize0, made.CurveSize1 = vector(look.out).Magnitude, vector(look.into).Magnitude
+	made.Width0, made.Width1 = look.wide[1], look.wide[2]
+	made.Color = ColorSequence.new(rgb(colors[look.color]))
+	made.Transparency = NumberSequence.new(look.clear[1], look.clear[2])
+	made.Texture, made.TextureMode = PICTURES.Dot, Enum.TextureMode.Stretch
+	made.TextureLength, made.TextureSpeed = look.dots, look.runs
+	made.Brightness, made.LightEmission, made.LightInfluence = look.bright, look.shines, 0
+	made.Segments = 12
+	made.FaceCamera = true
+	made.Parent = holder
+	return { look = look, made = made, ends = ends, rests = rests }
+end
+
 local function lampOf(look: ShowpieceKit.Lamp, colors: ShowpieceKit.Colors, spot: Attachment): Light
 	local made: Light
 	if look.to then
 		local cone = Instance.new("SpotLight")
-		cone.Face, cone.Angle, cone.Range = SIDES[look.to], 150, look.reach
+		cone.Face, cone.Angle, cone.Range = SIDES[look.to], look.wide or 150, look.reach
 		made = cone
 	else
 		local bulb = Instance.new("PointLight")
@@ -119,6 +165,12 @@ local function colorsOf(scene: ShowpieceKit.Scene, block: BasePart): ShowpieceKi
 	return scene.colors(block:GetAttribute(EffectColor.ATTRIBUTE))
 end
 
+-- Whether what this scene shows is gone from the mech, such as its shield. In the hangar everything is whole.
+local function isDown(piece: Shown): boolean
+	local name = piece.scene.breaksWithout
+	return name ~= nil and piece.mech:GetAttribute("Armed") == true and piece.mech:GetAttribute(name) == 0
+end
+
 local function add(block: BasePart, near: Showpieces.Near, scene: ShowpieceKit.Scene)
 	local cover = FullSkin.put(block, near.skin)
 	if not cover then
@@ -132,10 +184,11 @@ local function add(block: BasePart, near: Showpieces.Near, scene: ShowpieceKit.S
 	holder.Massless = true
 	holder.CanCollide, holder.CanTouch, holder.CanQuery, holder.CastShadow = false, false, false, false
 	-- The model bounces and leans with the mech's body, and the block that gets hit doesn't. At rest, both are in the same place.
-	local follows = near.skin.PrimaryPart or block
+	local follows = if scene.rolls then Fork.carrier(block) else near.skin.PrimaryPart or block
 	-- On a wall the scene is turned, and the foot isn't.
 	local turned = block:GetAttribute(Upright.ATTRIBUTE)
-	local at = if typeof(turned) == "CFrame" then turned else CFrame.identity
+	-- What rolls sits on what carries the wheel, and the model of a wheel on the other side of the mech is turned around.
+	local at = if typeof(turned) == "CFrame" then turned elseif scene.rolls then Fork.turn(block) else CFrame.identity
 	holder.CFrame = follows.CFrame * at
 	local weld = Instance.new("Weld")
 	weld.Part0, weld.Part1, weld.C0 = follows, holder, at
@@ -154,13 +207,26 @@ local function add(block: BasePart, near: Showpieces.Near, scene: ShowpieceKit.S
 			table.insert(air, { look = look, made = airOf(look, colors, spot), spot = spot })
 		end
 	end
+	local bands: { Band } = {}
+	for _, look in scene.bands or {} do
+		if look.light or not near.isLight then
+			table.insert(bands, bandOf(look, colors, holder))
+		end
+	end
 	local lamps: { Placed<ShowpieceKit.Lamp, Light> } = {}
 	for _, look in if near.isLight then {} else scene.lamps do
 		local spot = spotAt(look.at, holder)
 		table.insert(lamps, { look = look, made = lampOf(look, colors, spot), spot = spot })
 	end
+	local fading: { BasePart } = {}
+	local fades = if scene.fades then cover.skin:FindFirstChild(scene.fades) else nil
+	for _, item in if fades then fades:GetDescendants() else {} do
+		if item:IsA("BasePart") then
+			table.insert(fading, item)
+		end
+	end
 	holder.Parent = block
-	shown[block] = {
+	local piece: Shown = {
 		scene = scene,
 		mech = near.mech,
 		skin = near.skin,
@@ -169,12 +235,18 @@ local function add(block: BasePart, near: Showpieces.Near, scene: ShowpieceKit.S
 		holder = holder,
 		bones = bonesOf(cover.skin),
 		glowing = glowing,
+		fading = fading,
+		down = 0,
 		air = air,
+		bands = bands,
 		lamps = lamps,
 		colors = colors,
 		drawn = 0,
 		hidden = 0,
 	}
+	-- One that comes close while it is broken doesn't break again.
+	piece.down = if isDown(piece) then 1 else 0
+	shown[block] = piece
 end
 
 local function remove(block: BasePart)
@@ -189,19 +261,19 @@ end
 
 -- How far a bone moved everything that hangs on it, in the part's own space. The bones of the mesh have no parents, so what
 -- carries this one is added here.
-local function moved(scene: ShowpieceKit.Scene, name: string, now: number): CFrame
+local function moved(scene: ShowpieceKit.Scene, name: string, now: number, down: number): CFrame
 	local bone = scene.bones[name]
-	local x, y, z, turnX, turnY, turnZ = scene.move(name, now)
+	local x, y, z, turnX, turnY, turnZ = scene.move(name, now, down)
 	local at = vector(bone.at)
 	local own = CFrame.new(at + Vector3.new(x, y, z)) * CFrame.Angles(turnX, turnY, turnZ) * CFrame.new(-at)
-	return if bone.on then moved(scene, bone.on, now) * own else own
+	return if bone.on then moved(scene, bone.on, now, down) * own else own
 end
 
 local function pose(piece: Shown, now: number)
-	local scene = piece.scene
+	local scene, down = piece.scene, piece.down
 	for name, bone in scene.bones do
 		local at = CFrame.new(vector(bone.at))
-		local change = at:Inverse() * moved(scene, name, now) * at
+		local change = at:Inverse() * moved(scene, name, now, down) * at
 		for _, item in piece.bones[name] or {} do
 			item.Transform = change
 		end
@@ -209,13 +281,24 @@ local function pose(piece: Shown, now: number)
 	for _, each in piece.air do
 		local look = each.look
 		if look.on then
-			each.spot.CFrame = moved(scene, look.on, now) * CFrame.new(vector(look.at))
+			each.spot.CFrame = moved(scene, look.on, now, down) * CFrame.new(vector(look.at))
 		end
 		if look.isOut then
 			each.made.Enabled = look.isOut(now)
 		end
 	end
-	local glow = scene.glow(now)
+	for _, each in piece.bands do
+		if each.look.on then
+			local change = moved(scene, each.look.on, now, down)
+			for i, spot in each.ends do
+				spot.CFrame = change * each.rests[i]
+			end
+		end
+	end
+	local glow = scene.glow(now, down)
+	for _, item in piece.fading do
+		item.Transparency = math.clamp((down - 0.03) / 0.4, 0, 1)
+	end
 	for item, color in piece.glowing do
 		item.Color = Color3.new(math.min(color.R * glow, 1), math.min(color.G * glow, 1), math.min(color.B * glow, 1))
 	end
@@ -241,6 +324,9 @@ local function follow(piece: Shown)
 		end
 	end
 	for _, each in piece.air do
+		each.made.LocalTransparencyModifier = hidden
+	end
+	for _, each in piece.bands do
 		each.made.LocalTransparencyModifier = hidden
 	end
 	for _, each in piece.lamps do
@@ -283,6 +369,9 @@ function ShowpiecePlayer.start()
 			end
 			follow(piece)
 			if not piece.isLight or clock - piece.drawn >= Showpieces.LIGHT_EVERY then
+				local since = math.min(clock - piece.drawn, 0.1)
+				local to = if isDown(piece) then 1 else 0
+				piece.down += (to - piece.down) * (1 - math.exp(-since * if to == 1 then BREAKS else MENDS))
 				piece.drawn = clock
 				pose(piece, clock % piece.scene.SECONDS)
 			end

@@ -38,4 +38,19 @@ for _, distance in { 113.6, 1.1, 79, 1.1, 200 } do
 end
 assert(CameraBoom.zoom(200, 1.1, 140, false) == 140, "Closer than the closest zoom is never the player's choice")
 assert(CameraBoom.zoom(300, 200, 140, false) == 200 and CameraBoom.zoom(200, 300, 140, true) == 300)
+-- A car on hills tilts, so every quarter of a second the camera learns that it reaches a few studs higher or lower. In
+-- Studio, on 2026-12-22, the view jumped 3 studs in one frame. It moves smoothly now, and still gets there.
+do
+	local top, most = 20, 0
+	for frame = 1, 120 do
+		local now = CameraBoom.settle(top, if frame // 15 % 2 == 0 then 23 else 20, 1 / 60)
+		most = math.max(most, math.abs(now - top))
+		top = now
+	end
+	assert(most < 0.2, `The view jumped {most} studs in one frame`)
+	for _ = 1, 120 do
+		top = CameraBoom.settle(top, 30, 1 / 60)
+	end
+	assert(math.abs(top - 30) < 0.1, `After two seconds the camera is still {30 - top} studs off`)
+end
 print("ok: the camera glides past scrap and never goes behind it")

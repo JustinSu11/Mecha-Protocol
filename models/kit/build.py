@@ -241,6 +241,17 @@ def main():
     export(out, "parts", name)
     if "check" not in sys.argv:
         render(objects, part.size, name, out)
+    for effect, make in getattr(module, "EFFECTS", {}).items():
+        # A model of its own that the game moves around next to the part.
+        for o in list(bpy.data.objects):
+            bpy.data.objects.remove(o)
+        objects = make()
+        for o in objects:
+            o.vertex_groups.clear()
+            o.name = o.data.name = o.name.split(".")[0]
+        paint(objects, look)
+        print("KIT effect", effect, {o.name: len(o.data.polygons) for o in objects})
+        export(out, "effects", effect)
 
 
 if __name__ == "__main__":

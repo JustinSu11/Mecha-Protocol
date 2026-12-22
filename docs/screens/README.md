@@ -35,6 +35,7 @@ Approved by Justin on 2026-12-21, with the note that the icons should be models 
 | --- | --- |
 | Hold G: the emote wheel | [wheel](emotes/wheel.jpg) |
 | Looking for a squad | [sign](emotes/sign.jpg) |
+| Your own sign, added by Claude on 2026-12-22 after a playtest. Justin hasn't approved it yet | [own-sign](emotes/own-sign.jpg) |
 | The wheel around a pilot | [interact-wheel](emotes/interact-wheel.jpg) |
 | Teamed up | [joined](emotes/joined.jpg) |
 | In Solo, both ride to Duo | [ride-to-duo](emotes/ride-to-duo.jpg) |
@@ -164,7 +165,10 @@ Redesigned by Claude on 2026-12-21 with the roblox-ui-creation skill, in the sho
 | --- | --- |
 | Match rewards tab | [match-rewards](daily/match-rewards.jpg) |
 | Contracts tab | [contracts](daily/contracts.jpg) |
+| Both tabs on an upright phone | [upright](daily/upright.jpg) |
 | Reward at match end (PC left, phone right) | [reward-at-match-end](daily/reward-at-match-end.jpg) |
+
+The upright phone was drawn by Claude on 2026-12-22 in the Robocraft look, because the ten cards got too narrow there and their names broke over several lines. The cards stand on two lines of five and the contracts below each other. That is Claude's choice, not approved by Justin yet. The coins and crates in it are stand-ins.
 
 ## Admin panel
 

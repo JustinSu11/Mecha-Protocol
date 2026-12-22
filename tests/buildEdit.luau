@@ -265,9 +265,13 @@ end
 -- Thousands of mirrored edits: the two new parts are mirror images of each other, and they come off together.
 local mirroredBuild = core
 local pairsMade = 0
-for turnNumber = 1, 3000 do
+-- Four builds, because one that keeps falling apart makes few pairs.
+for turnNumber = 1, 12000 do
+	if turnNumber % 3000 == 1 then
+		mirroredBuild = core
+	end
 	-- The mirror line moves in half cells, as [ and ] do: it stays put for a while, then steps.
-	local line = math.floor(turnNumber / 600) - 2
+	local line = math.floor((turnNumber - 1) % 3000 / 600) - 2
 	local sides = freeSides(mirroredBuild)
 	local layout = MechLayout.place(mirroredBuild)
 	if #sides > 0 and math.random() < 0.7 then
@@ -314,8 +318,8 @@ for turnNumber = 1, 3000 do
 	assert(#mirroredBuild <= BuildRules.MAX_PARTS)
 	assert(overlapFree(mirroredBuild), "A mirrored edit put two parts in one cell")
 end
--- With the line off the middle, many twins land in taken cells: 80 runs made 80 to 170 pairs.
-assert(pairsMade > 40, `The mirror hardly ever found the other side: {pairsMade}`)
+-- With the line off the middle, many twins land in taken cells: one build makes 40 to 260 pairs, and 40 is what stopped a check once.
+assert(pairsMade > 160, `The mirror hardly ever found the other side: {pairsMade}`)
 -- Shaped cubes hold other parts on every side but their slanted ones, as in Robocraft, where an edge connects on 4 sides,
 -- a corner with a square base on 3 and an inner on all it has (https://wikiwiki.jp/robocraftjp/Chassis).
 local function blockedOn(build: BuildRules.Build, id: string, x: number, y: number, z: number, face: number): string?
@@ -418,5 +422,5 @@ local links = MechLayout.links(touching)
 assert(not table.find(links[2], 3) and table.find(links[3], 1), "A cube was joined to a slanted side")
 
 print(
-	"ok: grid edits, what falls off, turns, pointing at sides, mirroring, blocked parts, shaped cubes and 6000 random edits"
+	"ok: grid edits, what falls off, turns, pointing at sides, mirroring, blocked parts, shaped cubes and 15000 random edits"
 )

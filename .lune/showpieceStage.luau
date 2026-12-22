@@ -13,7 +13,7 @@ local function thing(class: string): any
 	local parent = nil
 	local methods = {}
 	function methods.IsA(_, name)
-		return name == class or (name == "BasePart" and class == "Part")
+		return name == class or (name == "BasePart" and (class == "Part" or class == "MeshPart"))
 	end
 	function methods.GetChildren()
 		return table.clone(self.children)
@@ -47,6 +47,12 @@ local function thing(class: string): any
 	function methods.GetAttribute(_, name)
 		return self.attributes[name]
 	end
+	function methods.Clone()
+		local made = thing(class)
+		made.Name = self.Name
+		made.Size = self.Size
+		return made
+	end
 	function methods.Emit(_, count)
 		self.emitted = (self.emitted or 0) + count
 	end
@@ -65,6 +71,8 @@ local function thing(class: string): any
 				self[key] = value
 				return
 			end
+			-- The workspace the code sees is a table around `stage.world`.
+			value = if value and value.world then value.world else value
 			if parent then
 				table.remove(parent.children, table.find(parent.children, object))
 			end
@@ -87,6 +95,15 @@ function ShowpieceStage.new()
 				return mech:GetChildren()
 			end,
 		},
+		-- tests/showpieces.luau tests how wheels are turned.
+		Fork = {
+			carrier = function(block)
+				return block
+			end,
+			turn = function()
+				return CFrame.new()
+			end,
+		},
 	} :: { [string]: any }
 	for _, name in { "Detail", "EffectColor", "LightningDragon", "ShowpieceKit", "ShowpieceScenes", "Upright" } do
 		modules[name] = require(`../src/shared/{name}`)
@@ -94,6 +111,13 @@ function ShowpieceStage.new()
 	local folder = {}
 	function folder.WaitForChild(_, name: string)
 		return if modules[name] then { module = name } else folder
+	end
+	-- What is in PartModels, and how far under everything the ground is.
+	stage.models, stage.ground = thing("Folder"), 20
+	-- Where the game's code puts things of its own.
+	stage.world = thing("Workspace")
+	function folder.FindFirstChild(_, name: string)
+		return if name == "PartModels" then stage.models else nil
 	end
 	local services = {
 		GuiService = calm,
@@ -133,12 +157,23 @@ function ShowpieceStage.new()
 		require = function(what)
 			return modules[what.module]
 		end,
-		workspace = {
+		workspace = setmetatable({
+			world = stage.world,
 			CurrentCamera = { CFrame = CFrame.new(0, 0, 0) },
+			Raycast = function(_, from, way)
+				local down = from.Y + stage.ground
+				return if down <= -way.Y
+					then {
+						Position = Vector3.new(from.X, -stage.ground, from.Z),
+						Normal = Vector3.new(0, 1, 0),
+						Distance = down,
+					}
+					else nil
+			end,
 			WaitForChild = function()
 				return mechs
 			end,
-		},
+		}, { __index = stage.world }),
 		os = {
 			clock = function()
 				return stage.clock
@@ -162,7 +197,18 @@ function ShowpieceStage.new()
 		Instance = { new = thing },
 		Enum = kinds,
 		CFrame = setmetatable({ identity = CFrame.new() }, { __index = CFrame }),
-		Vector3 = setmetatable({ yAxis = Vector3.new(0, 1, 0), one = Vector3.new(1, 1, 1) }, { __index = Vector3 }),
+		RaycastParams = {
+			new = function()
+				return {}
+			end,
+		},
+		Vector3 = setmetatable({
+			xAxis = Vector3.new(1, 0, 0),
+			yAxis = Vector3.new(0, 1, 0),
+			zAxis = Vector3.new(0, 0, 1),
+			zero = Vector3.new(0, 0, 0),
+			one = Vector3.new(1, 1, 1),
+		}, { __index = Vector3 }),
 		Vector2 = setmetatable({ zero = roblox.Vector2.new(0, 0) }, { __index = roblox.Vector2 }),
 		Color3 = roblox.Color3,
 		ColorSequence = { new = values },
@@ -180,6 +226,7 @@ function ShowpieceStage.new()
 	end
 	-- The full models with bones, which tests/showpieces.luau tests. Each only exists while its part moves.
 	local bonesOf: { [string]: { string } } = {}
+	stage.new = thing
 	stage.crack = roblox.Color3.fromRGB(12, 34, 56)
 	modules.FullSkin = {
 		has = function(id: string)
@@ -207,6 +254,7 @@ function ShowpieceStage.new()
 	function stage.add(id: string, x: number, bones: { string })
 		local mech, block, skin = thing("Model"), thing("Part"), thing("Model")
 		block.Name, block.Position, block.CFrame = id, Vector3.new(x, 0, 0), CFrame.new(x, 0, 0)
+		block.Size = Vector3.new(20, 8, 20)
 		skin.Name, skin.PrimaryPart = "Skin", thing("Part")
 		skin.PrimaryPart.Name, skin.PrimaryPart.CFrame, skin.PrimaryPart.Parent = "Root", block.CFrame, skin
 		block.LocalTransparencyModifier = 0

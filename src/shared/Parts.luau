@@ -844,6 +844,7 @@ for id, more in Designs.list do
 		local again = `{id}{index + 1}`
 		local part = table.clone(base)
 		part.name = design.name
+		part.mount = design.mount or part.mount
 		list[again] = part
 		jobs[again] = jobs[id]
 		first[again] = id

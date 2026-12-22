@@ -5,10 +5,12 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local EdgeColumn = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EdgeColumn"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
+local Wheel = require(script.Parent:WaitForChild("Wheel"))
 
 local InviteAlert = {}
 
--- `place` takes how far down another alert above this one reaches, in pixels, or 0.
+-- `place` takes how far down another alert above this one reaches, in pixels, or 0. Call it again and again while the
+-- card shows.
 export type Alert = {
 	gui: ScreenGui,
 	card: Frame,
@@ -24,13 +26,15 @@ export type Alert = {
 local SHORT = 500
 -- Between two alerts.
 local GAP = 6
+-- An open wheel catches every click below it, so the card goes in front of it meanwhile.
+local ORDER, ORDER_OVER_WHEEL = 2, 6
 
 -- The screen's name, the color of its stripe and what the yes button says.
 function InviteAlert.create(guiName: string, color: Color3, yes: string): Alert
 	local gui = Instance.new("ScreenGui")
 	gui.Name = guiName
 	gui.ResetOnSpawn = false
-	gui.DisplayOrder = 2
+	gui.DisplayOrder = ORDER
 	local card = ShopUi.panel(gui)
 	card.AnchorPoint = Vector2.new(1, 0)
 	card.Active = true
@@ -100,6 +104,7 @@ function InviteAlert.create(guiName: string, color: Color3, yes: string): Alert
 		no = no,
 		join = join,
 		place = function(reach: number)
+			gui.DisplayOrder = if Wheel.isOpen() then ORDER_OVER_WHEEL else ORDER
 			if reach ~= above then
 				above = reach
 				place()

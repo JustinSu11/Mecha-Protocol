@@ -5,6 +5,7 @@ local RunService = game:GetService("RunService")
 local Barrel = require("./Barrel")
 local Chassis = require("./Chassis")
 local EffectColor = require("./EffectColor")
+local Fork = require("./Fork")
 local LegSkin = require("./LegSkin")
 local MechLayout = require("./MechLayout")
 local Paint = require("./Paint")
@@ -237,12 +238,15 @@ local function templateOf(id: string): Model?
 	end
 	local models = ReplicatedStorage:FindFirstChild("PartModels")
 	-- The builder and the shop show showpieces in full. In a fight, src/client/FullSkin.luau does that up close.
-	local full = models and Upright.WAYS[id] and RunService:IsClient() and models:FindFirstChild(id .. Upright.FULL)
-	local template = full
-		or models
-			and (models:FindFirstChild(Parts.shape[id] or id) or models:FindFirstChild(Parts.first[id]) or models:FindFirstChild(
-				`Junk{Parts.jobs[id]}`
-			))
+	local full = models and models:FindFirstChild(id .. Upright.FULL)
+	local template = if full and RunService:IsClient()
+		then full
+		else models
+			and (
+				models:FindFirstChild(Parts.shape[id] or id)
+				or models:FindFirstChild(Parts.first[id])
+				or models:FindFirstChild(`Junk{Parts.jobs[id]}`)
+			)
 	return if template and template:IsA("Model") then template else nil
 end
 
@@ -268,6 +272,11 @@ end
 local function fused(id: string, size: Vector3, frame: CFrame, coat: Paint.Coat?, finish: number?): BasePart?
 	local template = templateOf(id)
 	if Parts.list[id].kind ~= "Structure" or not template then
+		return nil
+	end
+	-- A showpiece keeps its whole skin, because its full model has to fit over it.
+	local models = ReplicatedStorage:FindFirstChild("PartModels")
+	if models and models:FindFirstChild(id .. Upright.FULL) then
 		return nil
 	end
 	local skin = template:Clone()
@@ -318,6 +327,17 @@ local function fused(id: string, size: Vector3, frame: CFrame, coat: Paint.Coat?
 	return block
 end
 
+-- Whether the model of this wheel has something on one side that holds it.
+local function hasFork(id: string): boolean
+	local template = templateOf(id)
+	for _, item in if template then template:GetDescendants() else {} do
+		if item:GetAttribute(Fork.ATTRIBUTE) == true then
+			return true
+		end
+	end
+	return false
+end
+
 -- The model is only a skin. The block is what gets hit.
 local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: number?)
 	local template = templateOf(id)
@@ -358,11 +378,19 @@ local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: n
 		joint.C0 = CFrame.Angles(0, 0, math.rad(roll))
 		skin:PivotTo(block.CFrame * joint.C0)
 	end
+	if block:GetAttribute(Fork.FLIPPED) == true then
+		-- On the side of the model, because Walk rolls the wheel with the other one.
+		joint.C1 = Fork.turn(block)
+		skin:PivotTo(block.CFrame * Fork.turn(block))
+	end
 	joint.Parent = block
 	if LegSkin.JOBS[Parts.jobs[id]] then
 		LegSkin.split(block, skin, root, Parts.jobs[id])
 	elseif Parts.jobs[id] == "Track" or Parts.jobs[id] == "HoverPad" then
 		freeSpinners(block, skin, root)
+	end
+	if Parts.jobs[id] == "Wheel" then
+		Fork.hold(block, skin, root)
 	end
 	-- A borrowed model has other pieces under the same names.
 	local passive = Passives.of(id)
@@ -413,6 +441,9 @@ function PartBlock.create(id: string, index: number, frame: CFrame, coat: Paint.
 	local scene = Upright.of(id, frame)
 	if scene then
 		block:SetAttribute(Upright.ATTRIBUTE, scene)
+	end
+	if Parts.jobs[id] == "Wheel" and Fork.isInward(frame) and hasFork(id) then
+		block:SetAttribute(Fork.FLIPPED, true)
 	end
 	addSkin(id, block, coat, finish)
 	return block
