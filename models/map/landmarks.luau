@@ -23,6 +23,8 @@ local PAD_CLEAR = 300
 local WALL_CLEAR = 650
 -- Fill within this distance of a mast's foot is cleared away.
 local FOOT_CLEAR = 90
+-- And within this distance of the wreck's middle, so scrap on the ground doesn't close the way under it.
+local WRECK_CLEAR = 90
 -- How far the wreck reaches from its cable, so it never hangs over a module, which changes every match.
 local LOAD_REACH = 90
 -- How finely a place is tried, and how finely the finished crane is measured.
@@ -391,12 +393,14 @@ return function(seed, stage)
 		model.PrimaryPart = model:FindFirstChild("Slab")
 		model.Parent = root
 
-		-- Clear the fill from under the mast. The cover's terrain stays.
+		-- Clear the fill from under the mast and the wreck. The cover's terrain stays.
+		local hook = crane.at + Vector2.new(math.cos(crane.yaw), math.sin(crane.yaw)) * Crane.REACH
 		for _, folder in fills do
 			for _, item in folder:GetChildren() do
 				if (item:IsA("Model") or item:IsA("BasePart")) and item.Name ~= "LiftPad" then
 					local at = middle:PointToObjectSpace(item:GetPivot().Position)
-					if (Vector2.new(at.X, at.Z) - crane.at).Magnitude < FOOT_CLEAR then
+					local spot = Vector2.new(at.X, at.Z)
+					if (spot - crane.at).Magnitude < FOOT_CLEAR or (spot - hook).Magnitude < WRECK_CLEAR then
 						item:Destroy()
 						cleared += 1
 					end
