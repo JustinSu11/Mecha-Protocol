@@ -1,0 +1,62 @@
+TEN PARTS, TESTED IN ROBLOX STUDIO, 2026-12-22
+Local copy with this branch's src. The shared place was only opened for the upload: nothing in it was changed or saved.
+Mesh IDs: mesh-ids.txt (188 of 188, all different, none failed). Pictures: compare/ (approved | arena by day | arena by night).
+
+FPS WITH 32 MECHS, each with a mix of the ten parts. Two samples of 20 seconds each, same camera.
+PC: Ryzen 7 7800X3D, RTX 4070 Ti Super, 1920x1080, graphics level 21 (the highest). Studio stops at 60.
+Other programs were open, among them a second Studio, Blender, Discord and Spotify.
+                                     average       median        slowest 1%    triangles   draw calls
+As it is                             51.9 / 51.6   53.6 / 52.9   30.6 / 31.5   3.5M (one reading)  1442 (one reading)
+Without ShowpiecePlayer.start        55.5 / 57.2   57.5 / 58.7   34.4 / 36.7   3.9M        1510-1540
+Ten parts left out, junk legs only   60.0 / 60.0   60.2 / 60.1   51.3 / 52.6   0.65M       290-320
+Phone emulator (iPhone 17 Pro)       49.7 / 49.0   50.9 / 50.8   33.4 / 33.3   3.9-4.1M    1210-1250
+The target of 60 is NOT met. Most of the gap comes from the models, not from the moving effects.
+The third case also has fewer parts on each mech, so it is not only the ten models that are missing.
+The mechs walk in circles, so 15 to 24 of the 32 were on screen when a sample ended.
+The phone emulator is NOT a real phone: it only changes the screen and the input, and runs on the same PC.
+
+PASS
+- All ten: spawn, recognizable from the normal pilot camera, shape matches the approved picture.
+- Movement is calm. Walking 188 to 269 studs over slopes: pieces stay on the legs, no gaps seen at knee or ankle.
+- Shots of railgun, flak, cannon and launcher start at the muzzle.
+  Holding the simulated mouse button did not fire the cannon and launcher. The game's own fire request did, 13 and 10 shots.
+- Railgun, cannon and mountain leg from 60 to 900 studs, zoomed to the same size: no jump in shape.
+  The railgun's rubble and haze switch off at about 440 studs.
+- Green paint reaches every glow, beam, particle and light of railgun, shield and small world leg. Default colors come back.
+- Faded in front of the crosshair: everything these models add fades with them and comes back. See the lightning below.
+- Builder stage: all ten show at rest, nothing moves. Nine have their light. The mountain leg has none, by design.
+
+WEAKER OR ANOTHER COLOR THAN THE APPROVED PICTURE
+- Mountain leg: the biggest difference. Rock dark grey-green instead of warm brown, no orange sheen, water brighter. Mist at the peak not seen.
+- Railgun: the wide purple disc is almost gone by day, a thin haze by night. Gold a little duller.
+- Small world leg: red glow around ball and ring much weaker, lava whiter and yellower.
+- Sunrise leg: orange rays almost invisible, glass redder and brighter.
+- Shield: light rays very faint, glow yellow instead of warm gold.
+- Cannon: warm orange glow missing, letters pale yellow, slits plain yellow.
+- Elephant leg: lamp flames flat yellow instead of warm orange-white, steel greyer.
+- Launcher: muzzle glow weaker, gold less shiny.
+- Flak: plates darker, storm ball a deeper blue. Otherwise close.
+- Fault leg: very close, light slightly more yellow-green.
+The approved pictures were lit at night and the arena is in daylight.
+
+ALSO SEEN
+- Lamps burn a light spot on the mech's own body: strong on the small world leg, clear on cannon, shield and flak, weaker on the sunrise leg.
+  The test bodies were plain light grey blocks, which makes it easier to see.
+- Railgun faded at the crosshair: the small lightning between its rails stays visible. It comes from src/client/Rails.luau, not from these models.
+- The flak's spark was on in 44 of 80 samples, more than now and then.
+- In some frames both skate legs hang a little above the ground while crossing rubble.
+- src/client/ShowpiecePlayer.luau, addProp: it moves Root first and then measures the other pieces from it. They land in the wrong place unless Root
+  comes last. That happened in Edit, not in a playtest. Fix, not applied: keep root.CFrame from before the loop and measure from that.
+
+NOT CHECKED
+- A real phone, and other players' screens over a network.
+- The builder's own screens: the parts were shown on the real builder stage by script, without its menus.
+- The direction of the mountain's water on screen (the code runs it from the spring down) and whether the fault leg's wheels roll.
+- The fade was triggered through the game's own fade function. The camera was not turned by hand until a part covered the crosshair.
+- The ten parts on finished body models: the bodies were blocks.
+
+VIDEOS (H.264, 1920x1080)
+01 railgun, shield | 02 flak, cannon | 03 launcher, elephant leg | 04 shield, mountain leg, fault leg | 05 sunrise leg, small world leg
+06 legs walking | 07 pilot camera | 08 firing flak and railgun (cannon and launcher silent, see above) | 09 firing cannon and launcher
+10 green paint, then default | 11 distance 60 to 900 studs, zoomed to the same size | 12 builder stage
+In 01 the start of the shield is badly framed; 04 shows it from above. In 10 and 12 a block hides most of the shield.
