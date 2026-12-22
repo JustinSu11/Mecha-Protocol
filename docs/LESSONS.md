@@ -511,3 +511,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-22
 - **Check:** by eye: play it at phone size and ask what moved
 - **Repeats:** 0
+
+### L56. A reference for motion gets traced, not imitated with our own settings
+
+- **Meant:** Justin wanted the legs to swing and move the way Mech Revolution's spider legs do. Claude took our own walk and made it higher, longer and looser, so it still moved like ours. The speed was the only thing Justin didn't want from the reference.
+- **Sure:** yes
+- **Do:** Step through one full cycle of the reference frame by frame and write down where each joint is. Build that as a motion of its own. Put both next to each other at the same moment and angle, fix it until the poses match, and only then change the speed. Name which quality of the reference we leave out. Our mechs are bigger and their legs longer, so when the motion fits, check whether its reach still does: Justin found legs that go out straight too far.
+- **From:** Justin, 2026-12-22
+- **Check:** by eye: play the reference and ours side by side. `tests/walk.luau` holds the traced motion
+- **Repeats:** 0
