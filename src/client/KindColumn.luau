@@ -23,7 +23,6 @@ local ENTRIES: { Entry } = {
 	{ name = "ALL" },
 	{ name = "WEAPONS", kind = "Weapon", shows = "JunkCannon" },
 	{ name = "MOVEMENT", kind = "Movement", shows = "JunkLeg" },
-	{ name = "JOINTS", kind = "Joint", shows = "JunkBallJoint" },
 	{ name = "STRUCTURE", kind = "Structure", shows = "JunkFrame" },
 	{ name = "UTILITY", kind = "Utility", shows = "JunkShield" },
 }

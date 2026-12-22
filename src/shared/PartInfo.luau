@@ -1,6 +1,5 @@
 --!strict
 -- What a part does, in a few short lines for the builder.
-local Aim = require("./Aim")
 local Grades = require("./Grades")
 local Flak = require("./Flak")
 local Parts = require("./Parts")
@@ -13,7 +12,6 @@ local PartInfo = {}
 local KINDS: { [Parts.Kind]: string } = {
 	Structure = "structure",
 	Movement = "movement part",
-	Joint = "joint",
 	Weapon = "weapon",
 	Utility = "utility part",
 }
@@ -147,11 +145,7 @@ function PartInfo.lines(id: string): { string }
 		table.insert(lines, `Soaks up {show(part.shield)} damage for the whole mech`)
 	end
 	if part.gap then
-		table.insert(lines, `Floats {show(part.gap)} studs off the mech and aims all the way around`)
-	end
-	local reach = Aim.joint(id)
-	if reach then
-		table.insert(lines, `Weapons past it aim up to {reach} degrees to the side`)
+		table.insert(lines, `Floats {show(part.gap)} studs off the mech`)
 	end
 	local passive = Passives.of(id)
 	if passive then

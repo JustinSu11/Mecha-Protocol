@@ -9,7 +9,7 @@ local Sets = require("./Sets")
 local Inventory = {}
 
 -- The tabs, in order.
-Inventory.KINDS = { "Structure", "Movement", "Joint", "Weapon", "Utility" } :: { Parts.Kind }
+Inventory.KINDS = { "Structure", "Movement", "Weapon", "Utility" } :: { Parts.Kind }
 -- How many quick slots there are, one for each number key.
 Inventory.SLOTS = 9
 
