@@ -148,7 +148,7 @@ end
 -- Whether this part can share a block with others. A cube with a model of its own can't.
 local function joins(id: string): boolean
 	local models = ReplicatedStorage:FindFirstChild("PartModels")
-	return id == CUBE and not (models and models:FindFirstChild(CUBE))
+	return workspace:GetAttribute("NoJoin") ~= true and id == CUBE and not (models and models:FindFirstChild(CUBE))
 end
 
 -- The parts that a block stands for, by their places in the build. Most blocks are one part.

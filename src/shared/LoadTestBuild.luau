@@ -14,7 +14,8 @@ local function inside(c: MechLayout.Cell): boolean
 end
 
 -- Grows the starter mech outward with Scrap Cubes, one on every free side of a cube or frame, until the part limit.
-return function(): BuildRules.Build
+return function(limit: number?): BuildRules.Build
+	local most = limit or BuildRules.MAX_PARTS
 	local build = table.clone(StarterKit.build)
 	local each, owner = MechLayout.cells(build)
 	local queue: { MechLayout.Cell } = {}
@@ -24,13 +25,13 @@ return function(): BuildRules.Build
 		end
 	end
 	local at = 1
-	while queue[at] and #build < BuildRules.MAX_PARTS do
+	while queue[at] and #build < most do
 		local c = queue[at]
 		for face = 1, 6 do
 			local out = MechLayout.faceOut(face)
 			local cell = { x = c.x + out.x, y = c.y + out.y, z = c.z + out.z }
 			local key = MechLayout.cellKey(cell)
-			if #build < BuildRules.MAX_PARTS and inside(cell) and not owner[key] then
+			if #build < most and inside(cell) and not owner[key] then
 				table.insert(build, { id = "JunkCube", cell = cell, face = face })
 				owner[key] = #build
 				table.insert(queue, cell)

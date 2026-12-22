@@ -134,6 +134,10 @@ function MechTest.run(yard: Model, extras: number)
 		addBot(index, BotBrain.skill(if count > 1 then (index - 1) / (count - 1) else 0))
 	end
 
+	if workspace:GetAttribute("CrowdBench") == true then
+		require(script.Parent.CrowdBench).start(folder)
+		return
+	end
 	local walkers: { Model } = {}
 	local load = LoadTestBuild()
 	for index = 1, extras do

@@ -58,3 +58,5 @@ task.spawn(require(script.Parent:WaitForChild("EmoteScreen")).start)
 task.spawn(require(script.Parent:WaitForChild("ClanScreen")).start)
 task.spawn(require(script.Parent:WaitForChild("AdminScreen")).start)
 task.spawn(require(script.Parent:WaitForChild("StartView")).start)
+
+task.spawn(require(script.Parent:WaitForChild("CrowdMeter")).start)
