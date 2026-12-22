@@ -43,4 +43,25 @@ for _, screen in { { room = 684 - 48, wide = 104 }, { room = 685 - 34, wide = 78
 	end
 	assert(WeaponPick.width(3, screen.wide, screen.room) == screen.wide, "Three kinds keep the size of the design")
 end
+
+-- On a PC the row is at the bottom, between the Power, 20 to 320 from the left, and the round dials, whose left edge is
+-- 174 from the right, or 258 with an ability. Danny's agent saw it on both at 684 wide (HANDOFF D92).
+for width = 600, 2560, 4 do
+	for _, dials in { 174, 258 } do
+		for count = 2, most do
+			local left, each = WeaponPick.between(count, 104, 64, 328, width - dials - 8, width)
+			local case = `{count} kinds at the bottom of a screen {width} wide`
+			if left then
+				assert(left > 320, `{case} cover the Power`)
+				assert(left + count * each < width - dials, `{case} cover the dials`)
+				assert(each >= 64, `{case} are smaller than the design`)
+			end
+		end
+	end
+end
+assert(WeaponPick.between(most, 104, 64, 328, 684 - 182, 684) == nil, "No room at 684 wide, so the row goes up")
+local start, each = WeaponPick.between(3, 104, 64, 328, 1920 - 182, 1920)
+assert(start == 960 - 156 and each == 104, "Three kinds stay in the middle of a big screen, as in the design")
+start = WeaponPick.between(5, 104, 64, 328, 1280 - 266, 1280)
+assert(start == 640 - 260, "and five on a common one")
 print("ok: weapon switching")

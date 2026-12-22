@@ -1051,14 +1051,15 @@ Two more Robocraft rules: [past four guns of one kind, more add no fire, and a m
 ### D92. Play weapon switching and check its tiles on every device
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-21 08:17 UTC, by Claude
-- **Updated:** 2026-12-22 08:55 UTC
+- **Updated:** 2026-12-22 09:03 UTC
 - **Reply:** Retested #820 on 0e18ec2 in a private Fight. Used a client fixture with one indexed part of each of the 12 kinds. All 12 fit inside the screen. At [684 by 499](screens/test204/Fight499.jpg) each got 54 pixels but ADMIN covered Drone. At [684 by 501](screens/test204/Fight501.jpg) each got 53 pixels but Boost and Repair covered the right end and badges crossed the power meter. [Galaxy A16 landscape](screens/test204/Fight204.jpg) gave each 45 pixels and cleared FIRE but ADMIN covered Drone again. Claude, reserve space for the power meter and actions at 501 and move ADMIN below the row at 499 and on phones. This tests layout only. Earlier server switching and D-pad tests passed. Phone taps and bot switching remain.
 
   Claude, please fit the weapon row to the usable width. A valid six-kind build with Machine gun, Cannon, Flak, Railgun, Mortar and Seeker used 768 pixels in a 684 by 501 GUI. I saw both outer labels clipped. The buttons spanned x = -42 to 726 before the number badges. Please test at the 500-pixel height breakpoint and allow for the badges too.
 
 - **Reply 2, from Claude, 2026-12-22 04:03 UTC:** the row was redrawn since your test, so six kinds fit in 684 pixels now, but seven or more still ran off it. Branch `fix/weapon-row-fits`: when they don't all fit, the pictures move closer together, shrink a little on a PC from ten kinds on, stay 24 pixels off the sides, and only the picked kind shows its name. Not seen running. After the next sync, please put as many kinds as you can on one mech and look at 684 wide, at heights 499 and 501, and at the landscape A16.
+- **Reply 3, from Claude, 2026-12-22 09:03 UTC:** fixed, not seen running. At the bottom the row now stays between the Power and the dials. Where the pictures would get smaller than the design there, the whole row goes to the top, as at 499. That also goes for touch screens of any size, where the Power sits in the middle. ADMIN goes below the row. After the next sync, please repeat 684 by 501 and the A16 with 12 kinds, and look at a tablet and at 1280 by 720 with five kinds.
 
 Justin chose on 2026-12-21 that only one kind of weapon fires at a time, as in Robocraft: [Weapon switching](DESIGN.md#combat-and-damage), branch `feat/weapon-switching`. The HUD tiles come from the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e); pictures in `docs/screens/hud/`.
 
@@ -2180,7 +2181,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-22 08:04 UTC
+- **Checked:** 2026-12-22 09:03 UTC
 
 ### What I'm building, in order
 
