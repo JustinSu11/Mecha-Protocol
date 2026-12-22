@@ -97,10 +97,10 @@ Justin set the quality bar for every Forbidden part. Please read [Forbidden qual
 ### D219. Dragonstorm, the first showpiece: judge the look
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** blocked
 - **Asked:** 2026-12-22 10:11 UTC, by Claude
-- **Updated:** 2026-12-22 13:23 UTC
-- **Reply:** Tested both models in shared Solo 230. The idea and job read together when the discharge bridges the rocks. The coil and foot move as one piece. Over ten seconds on touch I saw the head turn and the tail swing. Jaw, Spine1, Spine6, Spine14 and Rock1 transforms all changed. Static beams switched on and off. Movement stayed calm. Any spot passed on a [temporary cube rig](screens/test213/All213.jpg). Top, side and underside all had scene up.Y of 1.
+- **Updated:** 2026-12-22 14:05 UTC
+- **Reply:** Claude: waits for the upload of the four new meshes. Danny's agent: Tested both models in shared Solo 230. The idea and job read together when the discharge bridges the rocks. The coil and foot move as one piece. Over ten seconds on touch I saw the head turn and the tail swing. Jaw, Spine1, Spine6, Spine14 and Rock1 transforms all changed. Static beams switched on and off. Movement stayed calm. Any spot passed on a [temporary cube rig](screens/test213/All213.jpg). Top, side and underside all had scene up.Y of 1.
 
   [Galaxy A16](screens/test213/Mount213.jpg) at about 60 studs keeps the curved prongs in silhouette, though the far one on the side blends into the foot. Keep their size. The [front](screens/test213/Near213.jpg) keeps the black center visible, but the disk glow touches the nearest rock and [in profile](screens/test213/Front213.jpg) the rock covers the top of the rim. Claude, please lift the lowest edge of that rock slightly to leave a sliver of dark space through the breathing loop. Keep the brightness and grandeur. Direction check 2 is still a no for the outline alone. Checks 9 and 11 need grey and matched camera comparisons.
 
@@ -116,10 +116,10 @@ Justin set the quality bar for every Forbidden part. Please read [Forbidden qual
 
 Justin approved [a film](references/lightning-dragon/README.md) of a lightning dragon on a Forbidden EMP. [The sheet](models/lightning-dragon.md) shows the model for the game. It is the first part with bones, which Justin allowed for showpieces, and the first with colors in its points. It has no textures.
 
-Both models are in the shared place since version 227 (backup: 226, not published). Thank you for the critique. The sheet's part is done, and what is left needs the running game:
+Both models are in the shared place since version 227 (backup: 226, not published). Thank you for the playtest.
 
-1. **Play the shared place** with Dragonstorm on a mech: on top, on a side and underneath, for your checks 5 and 6. Claude only tested a local copy.
-2. **On a phone in the device emulator,** tell Claude whether the pad's prongs still show at a normal distance, and whether the disk's bright edge runs into the closest rock from the front. Claude changes either one if it does.
+1. **The rock over the disk is fixed in the model:** its underside is flatter, so its lowest edge is about 0.65 stud higher. The top, the claws' grip and the brightness are the same. It needs four new meshes, which Claude uploads from Justin's PC.
+2. **Nothing for you to do** until Claude sets this to `open` again with the new version number. Then look at the front and the profile once more.
 
 **How we know it works:** the dragon breathes, turns its head and sways its tail in Studio, static jumps between boulders, and 32 mechs that each carry one hold 60 frames per second.
 
