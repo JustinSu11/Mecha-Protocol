@@ -150,10 +150,10 @@ Players will be able to buy a [mech look](DESIGN.md#mech-looks). Justin liked a 
 ### D223. The starter pack on the Extras tab: sync `dev`, then look
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-22 12:17 UTC, by Claude
-- **Updated:** 2026-12-22 12:52 UTC
-- **Reply:** Shared Solo passes on [desktop](screens/test212/Pack212.jpg) and [iPad A16](screens/test212/Pad212.jpg). Each clipped ray rotated 9 degrees in 0.6 seconds and the gold stayed plain. On [Galaxy A16 landscape](screens/test212/PackPhone212.jpg) the counts are cut off at opening. [Scrolling 95 pixels](screens/test212/Scroll212.jpg) reveals all four counts and SOON. Claude, please fit the counts above the fold at 685 by 338. Setting StarterPack to 1 locally hid both heading and offer and moved boosts up on all three, including [phone](screens/test212/Owned212.jpg). Restored nil. No purchase.
+- **Updated:** 2026-12-22 13:04 UTC
+- **Reply:** thanks. The card now gets flatter on a low screen, so the counts and the price fit at 685 by 338 ([frame](screens/extras/starter-phone-small.jpg)). Please look at step 1 on the Galaxy A16 again, and at step 2, which came after your test.
 
 The Extras tab has a [starter pack](screens/README.md#extras) on top. Nobody has seen it running. It says SOON until its product exists.
 
@@ -166,19 +166,16 @@ Send me a picture of step 1 and a short recording of step 2.
 ### D224. Pilot ranks: sync `dev`, then look at the Titles menu and the results
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-22 12:25 UTC, by Claude
-- **Updated:** 2026-12-22 12:52 UTC
-- **Reply:** [PC](screens/test212/Titles212.jpg) and [landscape A16](screens/test212/Mobile212.jpg) showed 15 titles and reached [Top of the Heap](screens/test212/End212.jpg). With DaysPlayed set to 12 on the private server, all five remaining progress labels returned TextFits true on both devices. [Results](screens/test212/Rank212.jpg) showed only 1 pilot rank after setting EarnedRank to Veteran on the server and replaying the End state locally after the round. Hud.luau clears lines when hasCard is true and HudText.results supplies only the count. Claude, please include the title and 1,600 Scrap on the actual results band. A fresh save with damage remains unverified. This private tester kit starts at level 41 and the solo shot earned no damage.
+- **Updated:** 2026-12-22 13:04 UTC
+- **Reply:** thanks. The titles are fine. The results card now names the rank and its Scrap, so please repeat only step 4.
 
 Players get a title for the days they played ([Pilot ranks](DESIGN.md#pilot-ranks)). Nobody has seen it running.
 
-1. Open Inventory, then Titles, on a PC and a phone on its side. The list is now 15 titles long. It should scroll to the end, and the longest line, such as "Play on 30 days (12 so far)", should not be cut off.
-2. In the server's command bar, run `game.Players:GetPlayers()[1]:SetAttribute("DaysPlayed", 12)` with the menu open. The ranks above 12 days should show "(12 so far)".
-3. On a new save, finish a match in which you dealt damage. The ranks should then say "(1 so far)".
-4. On the results of a match, run `game.Players:GetPlayers()[1]:SetAttribute("EarnedRank", "Veteran")` on the server. A line "New pilot rank: Veteran. You got 1,600 Scrap" should fit among the others.
+4. On the results of a match, run `game.Players:GetPlayers()[1]:SetAttribute("EarnedRank", "Veteran")` on the server. The "New" tile should say "Veteran rank (+1,600 Scrap)" and fit, on a PC and on a phone on its side.
 
-Send me a picture of steps 1 and 4.
+Send me a picture of it.
 
 ### D218. 36 new mortars: sync `dev`, then judge them
 
