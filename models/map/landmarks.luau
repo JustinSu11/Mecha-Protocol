@@ -27,6 +27,8 @@ local FOOT_CLEAR = 90
 local LOAD_REACH = 90
 -- How finely a place is tried, and how finely the finished crane is measured.
 local TRY_STEP, CHECK_STEP = 20, 5
+-- The room a place needs on top of the headroom when it is tried, because the finer check can find higher ground.
+local TRY_MARGIN = 15
 local STEEP = 30
 -- Rusted crane yellow in the arena's own rust texture (arena_materials.luau), with darker steel for the ties and the cable.
 local PAINT = { color = Color3.fromRGB(168, 122, 52), material = Enum.Material.CorrodedMetal, variant = "YardRust" }
@@ -215,7 +217,7 @@ return function(seed, stage)
 	end
 	-- The turn that leaves the most room over the terrain, or nil if no turn leaves enough.
 	local function bestTurn(point, floor, swing)
-		local best, most = nil, Crane.HEADROOM
+		local best, most = nil, Crane.HEADROOM + TRY_MARGIN
 		for turn = 0, 23 do
 			local yaw = turn * math.pi / 12
 			local hook = point + Vector2.new(math.cos(yaw), math.sin(yaw)) * Crane.REACH
@@ -256,7 +258,8 @@ return function(seed, stage)
 			end
 			task.wait()
 		end
-		table.insert(chosen, assert(crane, "No place where a crane's wreck hangs free"))
+		assert(crane, "No place where a crane's wreck hangs free")
+		table.insert(chosen, crane)
 	end
 
 	local fills = {}
