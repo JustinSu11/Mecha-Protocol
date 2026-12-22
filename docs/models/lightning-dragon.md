@@ -22,7 +22,7 @@
 **The effect,** by the layers of [AGENTS.md](../../AGENTS.md#models):
 
 1. Core: the white-hot inner edge of the disk, and the thin white middle of each spark.
-2. Body: a disk of gas that winds into the black hole, purple outside, then pink, then white. It is made of seven rings of light with streaks that run around them. The hole bends its light over the top and under the bottom in thin lines, as in the film Interstellar. All of it is beams and dots that come with Roblox. Around it, the glowing cracks of the dragon.
+2. Body: a disk of gas that winds into the black hole, purple outside, then pink, then white. It is made of seven rings of light with streaks that run around them. The hole bends its light over the top and under the bottom, as in the film Interstellar: a thin bright edge, a gap, and one band that fades outward. All of it is beams and dots that come with Roblox. Around it, the glowing cracks of the dragon.
 3. Dark copy: the black ball and the dark scales.
 4. Motion: a charge runs from the tail to the head twice in 8 seconds. The gravel circles, and five boulders lose streams of dust to the hole.
 5. Contact: static only jumps between boulders that are close, from stone to stone. After each charge a ring races outward, like the pulse of an EMP.
