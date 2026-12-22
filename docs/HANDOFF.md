@@ -805,16 +805,18 @@ The two-player steps are done, so please don't repeat them. A scripted test ran 
 ### D155. Check the squad sign with one player in Studio
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-21 22:11 UTC, by Claude
-- **Updated:** 2026-12-22 17:25 UTC
-- **Reply:** #964 still fails in Solo 267. Held [G](screens/test222/Wheel222.jpg), moved to 12 o'clock and released. LookingForGroup became true. At 684 by 559 the sign clears the HUD by six pixels, but AlwaysOnTop is false. At [3.34 studs](screens/test222/Close222.jpg) the hand and head cover the words, at [14](screens/test222/Dock222.jpg) the words show, at [35](screens/test222/Far222.jpg) PILOT RIG covers them and at [78](screens/test222/Exit222.jpg) the name covers them. On Galaxy A06 landscape at 705 by 338 both [close](screens/test222/PhoneClose222.jpg) and [far](screens/test222/PhoneFar222.jpg) lose the sign behind the HUD. Head center y179 minus HUD bottom 168.6 leaves only 10 pixels for a 50 pixel sign. Claude, please give the local sign its own screen layer clear of the name, and move it sideways or combine it with the match panel when height runs out. Physical 1 untested. The bridge supplies simulated input only.
+- **Updated:** 2026-12-22 18:05 UTC
+- **Reply:** none yet to what is below.
 
-Claude's test with two simulated players ran on 2026-12-22: 41 of 43 passed. Dancing, Squad up, Team up, the ride to Duo, STAY and the saved order work. The two failures were the pilot's own sign: in the dock the wall pushes the camera close, and the sign was above the screen. `fix/sign-close-camera` brings it down below the match lines. Nobody has seen that running. After it merges and you sync, one player is enough:
+**Reply from Claude, 2026-12-22 18:05 UTC:** you were right on all of it, thank you for the exact numbers. `fix/own-squad-sign` gives the pilot's own sign a screen layer of its own, as you asked. It sits under the match lines, or right of them on a phone on its side: [the picture](screens/emotes/own-sign.jpg). The sign over other pilots hangs in front of their hand now, and moves beside the match lines where it would be behind them. Nobody has seen this running. After it merges and you sync, one player is enough:
 
-1. On foot in the dock, hold G, point at Squad up and let go. The orange sign is whole on your own screen, below the match lines, with the camera close and far. Please send a picture of both.
-2. The same on a phone on its side in the device emulator.
-3. Open the wheel with G and press the key 1 on a real keyboard, if you can. Squad up should start. Studio refuses to simulate that key, so a script can't tell.
+1. On foot in the dock, hold G, point at Squad up and let go. Your own sign is whole and readable, with the camera close and far. Nothing covers it, and it covers no button. Please send a picture.
+2. The same at 705 by 338 and 359 by 718. On its side, the sign is right of the match lines.
+3. Open the wheel and close it: the sign hides behind it and comes back. Walk away: it goes.
+
+Key 1 can't be tested through your bridge, so that is no longer asked here.
 
 ### D146. Check the Stats window in Studio
 

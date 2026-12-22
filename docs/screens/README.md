@@ -35,6 +35,7 @@ Approved by Justin on 2026-12-21, with the note that the icons should be models 
 | --- | --- |
 | Hold G: the emote wheel | [wheel](emotes/wheel.jpg) |
 | Looking for a squad | [sign](emotes/sign.jpg) |
+| Your own sign, added by Claude on 2026-12-22 after a playtest. Justin hasn't approved it yet | [own-sign](emotes/own-sign.jpg) |
 | The wheel around a pilot | [interact-wheel](emotes/interact-wheel.jpg) |
 | Teamed up | [joined](emotes/joined.jpg) |
 | In Solo, both ride to Duo | [ride-to-duo](emotes/ride-to-duo.jpg) |
