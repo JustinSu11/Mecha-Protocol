@@ -19,7 +19,7 @@ from kit.panel import pad
 
 GRADE = "Forbidden"
 # The mirror's paint is the color of its moon, and the skies of the shards are shares of white.
-COLORS = ("#dcf6e2", "#ffffff", "#3c4443", "#1a1c1f", "#8fa19b")
+COLORS = ("#dcf6e2", "#ffffff", "#4c5355", "#1a1c1f", "#8fa19b")
 MATERIALS = {"Primary": "SmoothPlastic", "Secondary": "SmoothPlastic"}
 GLOW = "#a0f06e"
 SIZE = (14, 14, 14)
@@ -95,6 +95,28 @@ def pane(channel, shard, bone, outline, look, paint, high, back, error, smallest
     return object_from(channel, p[first], where.reshape(-1, 3), np.zeros((n, 1), int), np.ones((n, 1)), [bone], share)
 
 
+def well():
+    """Cold light that winds into the housing. It only shows when the mirror is broken."""
+    far, sides = np.linspace(0.6, 4.85, 13), 72
+    points, shades = [], []
+    for r in far:
+        a = np.arange(sides) * math.tau / sides
+        # The lines between the points follow the whirl, so its streaks stay thin.
+        b = a - 0.5 * r
+        points.append(np.column_stack([r * np.cos(b), r * np.sin(b), np.full(sides, -6.28)]))
+        streak = skies.clouds(np.cos(a) * 3.2, np.sin(a) * 3.2, r * 0.22)
+        light = np.clip((streak - 0.42) * 2.6, 0, 1) ** 1.3 * 0.75 + 0.55 * (r / 4.85) ** 7 + 0.6 * math.exp(-r)
+        shades.append(np.clip(np.column_stack([light**1.5, light, light**1.7]), 0.012, 1))
+    n = np.arange(sides)
+    faces = []
+    for k in range(len(far) - 1):
+        low, high = k * sides, (k + 1) * sides
+        for i, j in zip(n, (n + 1) % sides):
+            faces += [(low + i, high + i, high + j), (low + i, high + j, low + j)]
+    count = sides * len(far)
+    return object_from("Glow", np.concatenate(points), faces, np.zeros((count, 1), int), np.ones((count, 1)), ["Root"], np.concatenate(shades))
+
+
 class Mirror(Moving):
     def finish(self):
         extra = []
@@ -108,42 +130,69 @@ class Mirror(Moving):
             def own(sky):
                 return lambda q: sky((q - mid) * 0.34 + 0.02)
 
-            extra.append(pane("Primary", shard, bone, face, whole, COLORS[0], 0.17, False, 0.022, 0.1))
+            extra.append(pane("Primary", shard, bone, face, whole, COLORS[0], 0.17, False, 0.016, 0.08))
             # Behind the mirror's moon waits the shard's own sky, and there is another one on its back.
-            extra.append(pane("Secondary", shard, bone, face, own(SKIES[i % 5]), COLORS[1], 0.11, False, 0.05, 0.17))
+            extra.append(pane("Secondary", shard, bone, face, own(SKIES[i % 5]), COLORS[1], 0.11, False, 0.04, 0.1))
             extra.append(pane("Secondary", shard, bone, smaller(outline, 0.2), own(SKIES[(i + 2) % 5]), COLORS[1], -0.2, True, 0.1, 0.4))
-            # The silver edge around it.
+            # The silver edge around it, and the light of the housing on its sides.
             n = len(outline)
             loops = [shard.points(face, 0.17), shard.points(outline, 0.03), shard.points(smaller(outline, 0.2), -0.2)]
-            quads = [(k * n + j, k * n + (j + 1) % n, (k + 1) * n + (j + 1) % n, (k + 1) * n + j) for k in range(2) for j in range(n)]
-            faces = [t for a, b, c, d in quads for t in ((a, c, b), (a, d, c))]
-            extra.append(object_from("Detail", np.concatenate(loops), faces, np.zeros((3 * n, 1), int), np.ones((3 * n, 1)), [bone]))
-        self.glass = extra
-        return super().finish()
+            for channel, k, shade in (("Detail", 0, 1), ("Glow", 1, 0.3)):
+                points = np.concatenate(loops[k : k + 2])
+                quads = [(j, (j + 1) % n, n + (j + 1) % n, n + j) for j in range(n)]
+                faces = [t for a, b, c, d in quads for t in ((a, c, b), (a, d, c))]
+                extra.append(object_from(channel, points, faces, np.zeros((2 * n, 1), int), np.ones((2 * n, 1)), [bone], np.full((2 * n, 3), shade)))
+        self.glass = [*extra, well()]
+        objects, removed = super().finish()
+        facets(objects)
+        return objects, removed
 
 
-def thorn(p, a, tilt, long, wide):
-    """A thorn that grows out of the wreath, away from the middle and a little to one side."""
-    base = dome(5.6 * math.sin(a), 5.6 * math.cos(a), 0.1)
-    out = np.array([math.sin(a), math.cos(a), 0.0])
-    side = np.array([math.cos(a), -math.sin(a), 0.0])
-    points = [base, base + out * long * 0.5 + side * tilt * 0.25 + [0, 0, 0.5], base + out * long + side * tilt + [0, 0, 1.7]]
-    p.horn("Accent", [tuple(PLACE @ Vector(q)) for q in points], [wide, wide * 0.75, 0.03], 4, 0.8)
+def facets(objects):
+    """The wreath is cut steel: every bend in it is an edge."""
+    for o in objects:
+        if o.name.startswith("Accent"):
+            o.data.set_sharp_from_angle(angle=math.radians(9))
+
+
+def rim(k, more=0.0):
+    """The corner number k of the wreath's inner edge, which has twelve, or a spot this much further out."""
+    a, r = math.tau * k / 12, (4.95 if k % 2 else 5.25) + more
+    return np.array([r * math.sin(a), r * math.cos(a)])
 
 
 def frame(p, i):
-    """One of six pieces of the wreath: a bent branch, a thinner one around it, and thorns."""
-    start, step = math.tau * i / FRAMES, math.tau / FRAMES
-    turns = [start + step * (0.02 + 0.96 * k / 6) for k in range(7)]
-    thick = [dome(5.5 * math.sin(a), 5.5 * math.cos(a), 0.05) for a in turns]
-    p.horn("Accent", [tuple(PLACE @ Vector(q)) for q in thick], [0.34, 0.6, 0.5, 0.64, 0.5, 0.6, 0.32], 6, 0.75)
-    thin = []
-    for k, a in enumerate(turns):
-        r = 5.55 + 0.42 * math.cos(k * 2.1 + i)
-        thin.append(dome(r * math.sin(a), r * math.cos(a), 0.12 + 0.36 * math.sin(k * 2.1 + i)))
-    p.horn("Accent", [tuple(PLACE @ Vector(q)) for q in thin], [0.1, 0.22, 0.17, 0.22, 0.16, 0.2, 0.08], 5)
-    for part, tilt, long in ((0.25, -0.8, 0.98), (0.75, 0.9, 1.0)):
-        thorn(p, start + step * part, tilt * (1 if i % 2 else -1), long, 0.46)
+    """One of six pieces of the wreath: a bent steel plate with two long thorns that lean to one side."""
+    first, inner, outer = 2 * i, [], []
+    for k in range(first, first + 3):
+        near = {first: k + 1, first + 2: k - 1}.get(k)
+
+        def spot(more, k=k, near=near):
+            return rim(k, more) if near is None else rim(k, more) * 0.95 + rim(near, more) * 0.05
+
+        inner.append(spot(0.1))
+        outer.append(spot(1.0 if near is None else 0.75))
+        if k < first + 2:
+            a, b = rim(k, 0.8), rim(k + 1, 0.8)
+            m = (a + b) / 2
+            # As long as the block allows. The ones toward its corners can be longer.
+            way = m / np.linalg.norm(m)
+            far = min(7.5, 6.72 / np.abs(way).max())
+            tip = np.clip(way * far + np.array([-way[1], way[0]]) * 0.5, -6.5, 6.5)
+            outer += [m * 0.86 + a * 0.14, tip, m * 0.86 + b * 0.14]
+    outline = [tuple(q) for q in inner + outer[::-1]]
+    if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(outline, outline[1:] + outline[:1])) < 0:
+        outline.reverse()
+    bm = p.mesh["Accent"]
+    start = len(bm.verts)
+    p.slab("Accent", Matrix.Identity(4), outline, 0.66, 0.14)
+    bm.verts.ensure_lookup_table()
+    for v in bm.verts[start:]:
+        # The thorns stand up from the mirror, so they catch the light.
+        far = math.hypot(v.co.x, v.co.y)
+        lift = 0.55 * max(0, far - 5.9) ** 1.3
+        flat = min(1, 6.6 / far)
+        v.co = PLACE @ Vector(dome(v.co.x * flat, v.co.y * flat, v.co.z) + [v.co.x * (1 - flat), v.co.y * (1 - flat), lift])
 
 
 def build():
@@ -155,18 +204,14 @@ def build():
     ring(p, "Hardware", low, 6.05, 4.9, 1.0, 1.75, 32, 0.2)
     ring(p, "Glow", low, 6.42, 6.0, 1.0, 1.36, 40, 0.1)
     p.turned("Hardware", (0, 0, -6.75), (0, 0, -6.3), [(0, 4.9), (1, 4.9)], 32)
-    # Light that winds into the well. It only shows when the mirror is broken.
-    for i in range(12):
-        a = math.tau * i / 12
-        path = [((4.3 - 0.58 * k) * math.cos(a + 0.24 * k), (4.3 - 0.58 * k) * math.sin(a + 0.24 * k), -6.27) for k in range(7)]
-        p.horn("Glow", path, [0.03, 0.09, 0.08, 0.05, 0.01], 4, 5.0, (0, 0, 1))
     p.turned("Glow", (0, 0, -6.35), (0, 0, -6.1), [(0, 0.7), (0.6, 0.6), (1, 0.3)], 16)
     # Six claws that hold the mirror without touching it.
     for i in range(6):
         turn = Matrix.Translation((0, 0, -7)) @ Matrix.Rotation(math.tau * (i + 0.5) / 6, 4, "Z")
-        claw = [(6.0, 0, 1.0), (6.2, 0, 1.9), (6.15, 0, 3.1), (5.75, 0, 4.3), (5.0, 0, 5.3)]
-        p.horn("Hardware", [tuple(turn @ Vector(q)) for q in claw], [0.75, 0.8, 0.66, 0.42, 0.05], 4, 0.6, (0, 1, 0))
-        p.bolt(turn @ Matrix.Translation((6.62, 0, 0.75)) @ Matrix.Rotation(math.pi / 2, 4, "Y"), 0, 0, 0, 0.26)
+        claw = [(5.45, 0.6), (6.7, 0.6), (6.92, 2.0), (6.85, 3.5), (6.4, 4.7), (5.25, 5.8), (5.75, 4.5), (5.95, 3.5), (6.0, 2.1), (5.45, 1.5)]
+        upright = turn @ Matrix(((1, 0, 0, 0), (0, 0, -1, 0.42), (0, 1, 0, 0), (0, 0, 0, 1)))
+        p.slab("Accent", upright, claw, 0.85, 0.15, both=True)
+        p.bolt(turn @ Matrix.Translation((6.72, 0, 1.05)) @ Matrix.Rotation(math.pi / 2, 4, "Y"), 0, 0, 0, 0.26)
     for i in range(FRAMES):
         with p.on_bone(f"Frame{i + 1}"):
             frame(p, i)
@@ -175,4 +220,6 @@ def build():
 
 def light(objects):
     """What every mech carries: the whole mirror. Only the full one can break."""
-    return lighten(objects, {"Primary": 2600, "Secondary": 0, "Accent": 1500, "Hardware": 2200, "Glow": 900, "Detail": 700})
+    made = lighten(objects, {"Primary": 5000, "Secondary": 0, "Accent": 1500, "Hardware": 2200, "Glow": 2800, "Detail": 700})
+    facets(made)
+    return made
