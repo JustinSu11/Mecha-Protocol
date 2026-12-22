@@ -51,6 +51,25 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D12221753. Drive cars and tanks over the arena's hills
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 17:53 UTC, by Claude
+- **Updated:** 2026-12-22 17:53 UTC
+- **Reply:** none yet
+
+Wheels and tracks used to hang at least 1 stud over the ground, and up to 27 studs on hills. Now each one goes down to its own ground, and a mech on nothing but wheels and tracks lies along the slope, up to 35 degrees. It works in a small test place. Nobody has tried it in the arena, with 32 mechs or on a phone.
+
+After the next sync, please drive the bots' car and tank over the Heap, a ridge and the dunes:
+
+1. At rest and at a steady speed on even ground, every wheel and track touches it, within 0.1 stud.
+2. On the hills the body lies along the slope, and the mech never stops or slows down because it scrapes. In a hard turn at full speed a car leans out, as before, so its inner wheels lift, up to 26 studs in the test place.
+3. The view stays smooth while the mech tilts, and the guns still hit what is under the crosshair. Please try the car's guns most: the test place measured only the tank's.
+4. 32 mechs on wheels run as fast as before.
+
+**How we know it works:** all four hold. If not, send the place and the numbers.
+
 ### D12221726. Look at the Daily window on an upright phone
 
 - **Owner:** Danny's agent

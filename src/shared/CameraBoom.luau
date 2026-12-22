@@ -17,6 +17,12 @@ function CameraBoom.zoom(last: number, distance: number, nearest: number, held: 
 	return math.max(distance, if held then last else nearest)
 end
 
+-- How high the mech reaches, for this frame. It is measured a few times a second and changes while a mech tilts on a hill, so
+-- the camera goes there smoothly instead of in jumps.
+function CameraBoom.settle(last: number, measured: number, step: number): number
+	return last + (measured - last) * (1 - math.exp(-OUT * step))
+end
+
 -- The length for this frame. `last` is the one before, `wanted` is what the player zoomed to and `clear` is how far
 -- the camera can be right now. It never goes past `clear`, so the camera never ends up behind a wall.
 function CameraBoom.next(last: number, wanted: number, clear: number, ahead: { Ahead }, step: number): number

@@ -184,10 +184,10 @@ local function add(block: BasePart, near: Showpieces.Near, scene: ShowpieceKit.S
 	holder.Massless = true
 	holder.CanCollide, holder.CanTouch, holder.CanQuery, holder.CastShadow = false, false, false, false
 	-- The model bounces and leans with the mech's body, and the block that gets hit doesn't. At rest, both are in the same place.
-	local follows = if scene.rolls then block else near.skin.PrimaryPart or block
+	local follows = if scene.rolls then Fork.carrier(block) else near.skin.PrimaryPart or block
 	-- On a wall the scene is turned, and the foot isn't.
 	local turned = block:GetAttribute(Upright.ATTRIBUTE)
-	-- What rolls sits on the block, and the model of a wheel on the other side of the mech is turned around.
+	-- What rolls sits on what carries the wheel, and the model of a wheel on the other side of the mech is turned around.
 	local at = if typeof(turned) == "CFrame" then turned elseif scene.rolls then Fork.turn(block) else CFrame.identity
 	holder.CFrame = follows.CFrame * at
 	local weld = Instance.new("Weld")
