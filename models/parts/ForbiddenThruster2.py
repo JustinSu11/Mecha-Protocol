@@ -16,8 +16,10 @@ from kit.shell import GROOVE, KEEL, shell
 from kit.skies import clouds
 
 GRADE = "Forbidden"
-# Nearly black steel, dark plum steel, pale gold, the steel of the nozzle, and pale steel for small pieces.
-COLORS = ("#241a1c", "#3a2a32", "#eaa860", "#3a3542", "#8d86a0")
+# Nearly black steel, dark steel, pale gold, the steel of the nozzle, and pale steel for small pieces.
+# The steel is brown and dull, because shiny metal mirrors the blue sky of the arena and turned blue there.
+COLORS = ("#3a2a22", "#4a342a", "#eaa860", "#40332e", "#8d86a0")
+MATERIALS = {"Primary": "SmoothPlastic", "Secondary": "SmoothPlastic", "Hardware": "SmoothPlastic"}
 # The brightest fire. Darker fire is redder too.
 GLOW = "#ffb056"
 SIZE = (12, 20, 12)
