@@ -1,0 +1,12 @@
+MESH ForbiddenRamPlate2.Primary.Scene 81105649159896
+MESH ForbiddenRamPlate2.Secondary.Scene 75244810403587
+MESH ForbiddenRamPlate2.Hardware.Scene 129904092687162
+MESH ForbiddenRamPlate2.Glow.Scene 105112410404755
+MESH ForbiddenRamPlate2.Detail.Scene 75639901416418
+MESH ForbiddenRamPlate2.Accent.Scene 83531302131219
+MESH ForbiddenRamPlate2Full.Accent 100633410847432
+MESH ForbiddenRamPlate2Full.Detail 80753653524096
+MESH ForbiddenRamPlate2Full.Glow 94867714155426
+MESH ForbiddenRamPlate2Full.Hardware 75269682291276
+MESH ForbiddenRamPlate2Full.Primary 124387911050277
+MESH ForbiddenRamPlate2Full.Secondary 138759492877636
