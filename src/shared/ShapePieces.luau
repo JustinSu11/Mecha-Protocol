@@ -51,7 +51,8 @@ local pieces: { [Parts.Shape]: { Piece } } = {
 	},
 }
 
-function ShapePieces.of(shape: Parts.Shape): { Piece }
+-- Nothing for a curved shape, which wedges can't show. Until its model is there, it looks like a plain cube.
+function ShapePieces.of(shape: Parts.Shape): { Piece }?
 	return pieces[shape]
 end
 
