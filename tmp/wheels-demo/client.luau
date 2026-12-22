@@ -348,6 +348,7 @@ local function circle(kind: string, isReal: boolean?)
 		-- All guns aim at one far spot, as when a pilot holds the crosshair on it.
 		local spot = O + Vector3.new(400, 90, -900)
 		mech:SetAttribute("AimAt", spot)
+		local Barrel = require(Shared:WaitForChild("Barrel"))
 		local off, count, sum, turns, jolt = 0, 0, 0, 0, 0
 		local lastTurn, lastY, lastRise = workspace.CurrentCamera.CFrame.Rotation, nil, nil
 		if isReal then
@@ -367,7 +368,8 @@ local function circle(kind: string, isReal: boolean?)
 			if clock > 2 then
 				for _, block in mech:GetChildren() do
 					local part, joint = Parts.list[block.Name], block:FindFirstChild("SkinJoint")
-					if part and part.gun and joint and joint.Part0 then
+					-- A gun whose own mech is in the way rests, so it doesn't count.
+					if part and part.gun and joint and joint.Part0 and Barrel.muzzle(mech, block, spot) then
 						local aim = joint.Part0.CFrame * joint.C0
 						local angle = math.deg(math.acos(math.clamp(aim.LookVector:Dot((spot - aim.Position).Unit), -1, 1)))
 						off, sum, count = math.max(off, angle), sum + angle, count + 1
@@ -385,7 +387,7 @@ local function circle(kind: string, isReal: boolean?)
 			_G.RealCamera = nil
 			local how = report()
 			local eye = if isReal then `, camera turned at most {math.round(turns * 100) / 100} degrees in a frame, its climb changed at most {math.round(jolt * 100) / 100} studs in a frame` else ""
-			return `{how}; guns off the target: middle {math.round(sum / math.max(count, 1) * 10) / 10}, most {math.round(off * 10) / 10} degrees{eye}`
+			return `{how}; guns off the target: middle {math.round(sum / math.max(count, 1) * 10) / 10}, most {math.round(off * 10) / 10} degrees, {count} readings{eye}`
 		end
 	end
 end
@@ -395,14 +397,10 @@ task.wait(4)
 while not workspace:GetAttribute("DemoGo") do
 	task.wait(0.2)
 end
-scene("car stands", 3, 40, stand("car", Vector3.new(90, 4, -50)))
-scene("tank stands", 3, 40, stand("tank", Vector3.new(90, 4, -50)))
-scene("car hills", 7, 50, drive("car", 62, -40, 110))
-scene("tank hills", 9, 50, drive("tank", 62, -40, 110))
-scene("car across", 8, 50, circle("car"))
-scene("tank across", 10, 50, circle("tank"))
+scene("car across", 6, 50, circle("car"))
+scene("tank across", 8, 50, circle("tank"))
+scene("walker across", 6, 50, circle("walker"))
 scene("car, game camera", 8, 70, circle("car", true))
-scene("walker, game camera", 8, 70, circle("walker", true))
 scene("tank, game camera", 10, 70, circle("tank", true))
-scene("walker hills", 6, 50, drive("walker", 62, -40, 130))
+scene("walker, game camera", 6, 70, circle("walker", true))
 print("DEMO DONE")
