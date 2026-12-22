@@ -614,7 +614,7 @@ function ShopUi.stand(parent: Instance): Stand
 	hint.Position = UDim2.new(0.5, 0, 1, -14)
 	hint.Size = UDim2.fromOffset(120, 20)
 	hint.TextXAlignment = Enum.TextXAlignment.Center
-	hint.TextColor3 = ShopUi.colors.dim
+	hint.TextColor3 = ShopUi.colors.bone
 	ShopUi.outline(hint)
 	local angle = PartPreview.TURN
 	local held: InputObject? = nil

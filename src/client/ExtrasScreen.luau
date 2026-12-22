@@ -5,6 +5,8 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local LimitedStock = require(Shared:WaitForChild("LimitedStock"))
+local MotionSteps = require(Shared:WaitForChild("MotionSteps"))
+local OfferFit = require(Shared:WaitForChild("OfferFit"))
 local Paint = require(Shared:WaitForChild("Paint"))
 local Products = require(Shared:WaitForChild("Products"))
 local ServerBoost = require(Shared:WaitForChild("ServerBoost"))
@@ -13,6 +15,7 @@ local Builder = require(script.Parent:WaitForChild("Builder"))
 local BuyButton = require(script.Parent:WaitForChild("BuyButton"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local OfferCard = require(script.Parent:WaitForChild("OfferCard"))
+local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local StarterCard = require(script.Parent:WaitForChild("StarterCard"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
@@ -20,13 +23,13 @@ local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local ExtrasScreen = {}
 
 local REFRESH_EVERY = 0.2
--- How tall a card is for its width, how wide one gets, and the gaps between them, in pixels.
-local TALL, WIDEST, GAP = 1.42, 230, 22
--- The narrowest a card may get before the row breaks into two.
-local NARROWEST = 130
 -- Fewer copies than this get a red card that says how many are left.
 local FEW = 50
 local INK = Color3.fromHex("#07090c")
+-- When the shop opens on palettes, their squares are painted on this many seconds apart.
+local SQUARE = 0.04
+-- How far the "2x" of a boost grows when it beats.
+local BOOST_BEAT = 1.13
 local BOOST_TINTS: { [ServerBoost.Kind]: OfferCard.Tint } = { Scrap = "Gold", XP = "Blue" }
 
 -- A row of cards that breaks into more rows on a narrow screen.
@@ -36,31 +39,28 @@ local function addRow(panel: Instance, order: number): Frame
 	row.LayoutOrder = order
 	row.Parent = panel
 	local grid = Instance.new("UIGridLayout")
-	grid.CellPadding = UDim2.fromOffset(GAP, GAP)
+	grid.CellPadding = UDim2.fromOffset(OfferFit.GAP, OfferFit.GAP)
 	grid.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	grid.SortOrder = Enum.SortOrder.LayoutOrder
 	grid.Parent = row
 	return row
 end
 
-local function fitRow(row: Frame, count: number)
+-- Fits the cards and the title above them into the `visible` height of the list, so the prices show without scrolling.
+local function fitRow(row: Frame, count: number, visible: number)
 	local grid = row:FindFirstChildOfClass("UIGridLayout")
 	if not grid then
 		return
 	end
-	-- The star at a card's corner sticks out, so the row keeps a gap at both ends.
-	local room = row.AbsoluteSize.X - GAP
-	local columns = math.clamp((room + GAP) // (NARROWEST + GAP), 1, math.max(count, 1))
-	local width = math.floor(math.clamp(room / columns - GAP, 1, WIDEST))
-	local height = math.floor(width * TALL)
+	local columns, width, height = OfferFit.cards({ width = row.AbsoluteSize.X, height = visible }, count)
 	grid.CellSize = UDim2.fromOffset(width, height)
 	grid.FillDirectionMaxCells = columns
 	local rows = math.ceil(count / columns)
-	row.Size = UDim2.new(1, 0, 0, rows * (height + GAP))
+	row.Size = UDim2.new(1, 0, 0, rows * (height + OfferFit.GAP))
 end
 
--- The palette's colors as a tilted sheet of swatches, over the empty 3D view.
-local function addSwatches(view: Instance, pack: Paint.Pack)
+-- The palette's colors as a tilted sheet of swatches, over the empty 3D view. Returns the sheet's size and the swatches.
+local function addSwatches(view: Instance, pack: Paint.Pack): (UIScale, { Frame })
 	local sheet = Instance.new("Frame")
 	sheet.AnchorPoint = Vector2.new(0.5, 0.5)
 	sheet.Position = UDim2.fromScale(0.5, 0.45)
@@ -75,13 +75,112 @@ local function addSwatches(view: Instance, pack: Paint.Pack)
 	grid.CellSize = UDim2.fromScale(1 / 4, 1 / math.ceil(#pack.colors / 4))
 	grid.SortOrder = Enum.SortOrder.LayoutOrder
 	grid.Parent = sheet
+	local swatches: { Frame } = {}
 	for order, color in pack.colors do
 		local swatch = Instance.new("Frame")
 		swatch.BorderSizePixel = 0
 		swatch.BackgroundColor3 = Color3.fromRGB(color.rgb[1], color.rgb[2], color.rgb[3])
 		swatch.LayoutOrder = order
 		swatch.Parent = sheet
+		swatches[order] = swatch
 	end
+	return OfferMotion.scale(sheet), swatches
+end
+
+type Sheet = { card: OfferCard.Offer, scale: UIScale, swatches: { Frame }, colors: { Color3 } }
+
+-- Each palette is painted on square by square. Then a light runs over one card in each wave.
+local function animatePalettes(row: Frame, panel: ScrollingFrame, sheets: { Sheet }, isShown: () -> boolean)
+	local opening: { MotionSteps.Step } = {}
+	local wave: { MotionSteps.Step } = {}
+	for order, sheet in sheets do
+		local lands = OfferMotion.FIRST + (order - 1) * OfferMotion.BETWEEN
+		table.insert(opening, {
+			at = lands,
+			run = function()
+				OfferMotion.pop(sheet.scale)
+			end,
+		})
+		table.insert(opening, {
+			at = OfferMotion.PRICE_AT,
+			run = function()
+				OfferMotion.rise(sheet.card.footScale)
+				OfferMotion.stamp(sheet.card.starScale, true)
+			end,
+		})
+		local turn = (order - 1) / #sheets * MotionSteps.WAVE
+		for at, swatch in sheet.swatches do
+			table.insert(opening, {
+				at = lands + at * SQUARE,
+				run = function()
+					swatch.BackgroundTransparency = 0
+				end,
+			})
+			table.insert(wave, {
+				at = turn + at * SQUARE,
+				run = function()
+					OfferMotion.gleam(swatch, sheet.colors[at])
+				end,
+			})
+		end
+	end
+	OfferMotion.play(row, { opening = opening, wave = wave }, {
+		page = function()
+			return if isShown() then "Palettes" else nil
+		end,
+		isSeen = function()
+			return OfferMotion.isIn(row, panel)
+		end,
+		ready = function()
+			for _, sheet in sheets do
+				sheet.scale.Scale, sheet.card.footScale.Scale, sheet.card.starScale.Scale = 0, 0, 0
+				for _, swatch in sheet.swatches do
+					swatch.BackgroundTransparency = 1
+				end
+			end
+		end,
+	})
+end
+
+type Stamp = { card: OfferCard.Offer, scale: UIScale }
+
+-- The "2x" slams down onto each boost. Then the two take turns to beat.
+local function animateBoosts(row: Frame, panel: ScrollingFrame, stamps: { Stamp }, isShown: () -> boolean)
+	local opening: { MotionSteps.Step } = {}
+	local wave: { MotionSteps.Step } = {}
+	for order, stamp in stamps do
+		table.insert(opening, {
+			at = OfferMotion.FIRST + (order - 1) * OfferMotion.BETWEEN,
+			run = function()
+				OfferMotion.stamp(stamp.scale)
+			end,
+		})
+		table.insert(opening, {
+			at = OfferMotion.PRICE_AT,
+			run = function()
+				OfferMotion.rise(stamp.card.footScale)
+			end,
+		})
+		table.insert(wave, {
+			at = (order - 1) / #stamps * MotionSteps.WAVE,
+			run = function()
+				OfferMotion.beatTwice(stamp.scale, BOOST_BEAT)
+			end,
+		})
+	end
+	OfferMotion.play(row, { opening = opening, wave = wave }, {
+		page = function()
+			return if isShown() then "Boosts" else nil
+		end,
+		isSeen = function()
+			return OfferMotion.isIn(row, panel)
+		end,
+		ready = function()
+			for _, stamp in stamps do
+				stamp.scale.Scale, stamp.card.footScale.Scale = 0, 0
+			end
+		end,
+	})
 end
 
 function ExtrasScreen.start()
@@ -129,19 +228,24 @@ function ExtrasScreen.start()
 	Ui.section(panel, "Server boosts: double match rewards for everyone here", 3)
 	local boostRow = addRow(panel, 4)
 	local boosts: { [ServerBoost.Kind]: OfferCard.Offer } = {}
+	local stamps: { Stamp } = {}
 	for order, kind in ServerBoost.KINDS do
 		local card = OfferCard.create(boostRow, order)
 		boosts[kind] = card
 		card.paint(BOOST_TINTS[kind])
 		card.name.Text = `SERVER {string.upper(kind)}`
 		local big = BuyButton.letters(card.view, 24, INK)
+		big.AnchorPoint = Vector2.new(0.5, 0.5)
+		big.Position = UDim2.fromScale(0.5, 0.425)
 		big.Size = UDim2.fromScale(1, 0.85)
 		big.TextScaled = true
 		big.Text = `{ServerBoost.MULTIPLIER}x`
+		stamps[order] = { card = card, scale = OfferMotion.scale(big) }
 		card.button.Activated:Connect(function()
 			ask("ServerBoost", kind)
 		end)
 	end
+	animateBoosts(boostRow, panel, stamps, menu.isShown)
 
 	Ui.section(
 		panel,
@@ -151,6 +255,7 @@ function ExtrasScreen.start()
 	local paletteRow = addRow(panel, 6)
 	local palettes: { [string]: OfferCard.Offer } = {}
 	local limited: { Paint.Pack } = {}
+	local sheets: { Sheet } = {}
 	for order, pack in Paint.packs do
 		if not pack.limited then
 			continue
@@ -159,7 +264,12 @@ function ExtrasScreen.start()
 		local card = OfferCard.create(paletteRow, order)
 		palettes[pack.id] = card
 		card.name.Text = string.upper(pack.name)
-		addSwatches(card.view, pack)
+		local scale, swatches = addSwatches(card.view, pack)
+		local colors: { Color3 } = {}
+		for at, swatch in swatches do
+			colors[at] = swatch.BackgroundColor3
+		end
+		table.insert(sheets, { card = card, scale = scale, swatches = swatches, colors = colors })
 		card.button.Activated:Connect(function()
 			if player:GetAttribute(`Palette{pack.id}`) ~= nil then
 				menu.hide()
@@ -169,6 +279,7 @@ function ExtrasScreen.start()
 			end
 		end)
 	end
+	animatePalettes(paletteRow, panel, sheets, menu.isShown)
 
 	local function refresh()
 		if menu.isShown() then
@@ -213,8 +324,8 @@ function ExtrasScreen.start()
 					)
 				end
 			end
-			fitRow(boostRow, #ServerBoost.KINDS)
-			fitRow(paletteRow, #limited)
+			fitRow(boostRow, #ServerBoost.KINDS, panel.AbsoluteWindowSize.Y)
+			fitRow(paletteRow, #limited, panel.AbsoluteWindowSize.Y)
 		end
 		menu.update(true, true)
 	end
