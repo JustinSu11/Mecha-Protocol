@@ -242,13 +242,22 @@ local function pilot(mech: Model)
 
 	-- A mouse on a button or a menu doesn't point at anything in the arena.
 	local onMenu = false
+	-- The mouse is still where the pilot left it on foot, so it only counts as aiming once they move it or click.
+	-- Until then the mech keeps facing the way it stood, which is where the camera looks.
+	local hasPointed = false
 	local pointing = UserInputService.InputChanged:Connect(function(input, processed)
 		if input.UserInputType == Enum.UserInputType.MouseMovement then
 			onMenu = processed
+			hasPointed = true
+		end
+	end)
+	local clicking = UserInputService.InputBegan:Connect(function(input, processed)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 and not processed then
+			hasPointed = true
 		end
 	end)
 	-- The flat way from the mech to what the crosshair last pointed at. The mech turns to face it.
-	local aimed: Vector3? = nil
+	local aimed: Vector3 = root.CFrame.LookVector
 
 	-- The server says when a hit pushed this mech, since this device moves it.
 	local tips = ReplicatedStorage:WaitForChild("Tips")
@@ -266,13 +275,18 @@ local function pilot(mech: Model)
 			facing = root.CFrame.LookVector
 		elseif root.CFrame.LookVector:Dot(facing) < 0.99 then
 			facing = root.CFrame.LookVector
+			if not hasPointed then
+				aimed = facing
+			end
 			task.spawn(MechCamera.lookAhead, mech, root)
 		end
 		-- The default controls turn keys, sticks and touch into this, even while the pilot stands still.
 		local character = player.Character
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		local direction = if humanoid then humanoid.MoveDirection else Vector3.zero
-		local target = if onMenu then nil else Trigger.aimPoint(mech)
+		local usesMouse = UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
+		local isAiming = not onMenu and (hasPointed or not usesMouse)
+		local target = if isAiming then Trigger.aimPoint(mech) else nil
 		if target then
 			local x, z = Aim.toward(target.X - root.Position.X, target.Z - root.Position.Z)
 			if x and z then
@@ -304,6 +318,7 @@ local function pilot(mech: Model)
 		stepping:Disconnect()
 		tipping:Disconnect()
 		pointing:Disconnect()
+		clicking:Disconnect()
 		skates:Disconnect()
 		gained:Disconnect()
 		lost:Disconnect()

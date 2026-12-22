@@ -751,7 +751,8 @@ function ClanScreen.start()
 		end
 		-- A clan further down than the board goes still sees itself, under the list.
 		local foot = if own and not isListed then tall else 0
-		local isProblem = os.clock() < noteUntil
+		-- An empty list already says that it can't be reached.
+		local isProblem = os.clock() < noteUntil and not (isBoardLost and #rows == 0)
 		if isProblem then
 			foot += pick(36, 28)
 		end
