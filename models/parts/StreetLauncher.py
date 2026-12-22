@@ -1,58 +1,68 @@
-"""Party Popper: the Street splash launcher. A wide burst, so its cone opens to the whole width of the block. Streamers hang
-out of it, and the pull ring is at the back."""
+"""Party Popper: the Street splash launcher. A gumball machine on its side: a globe full of gumballs behind a wide red mouth, and the
+coin mechanism at the back."""
 
 import math
 
+from mathutils import Vector
+
+from kit.blend import round_face, scars, scars_on
 from kit.kit import Part, box
-from kit.launcher import pivot, shell, spine
-from kit.weapon import bottom, collar, right, top, tube
+from kit.launcher import barrel, base, plate, shell
+from kit.weapon import SIDES, collar, cross, top
 
 GRADE = "Street"
+MUZZLE = (0, 14, 0)
+#         cast red enamel, gumball yellow, gumball blue, black, chrome
+COLORS = ("#b3262b", "#e0b13a", "#2f7fb0", "#1b1b1e", "#b6b9bd")
 
 
 def build():
-    p = Part("StreetLauncher", (14, 28, 14), seed=211)
-    spine(p, [(-6.0, -3.0), (-5.0, -5.0), (4.4, -5.0), (4.4, 5.0), (-5.0, 5.0), (-6.0, 3.0)])
-    oct_ = [(-5.8, -3.6), (-3.8, -6.0), (3.8, -6.0), (5.8, -3.6), (5.8, 3.6), (3.8, 6.0), (-3.8, 6.0), (-5.8, 3.6)]
-    pivot(p, oct_, oct_)
-    p.armor("Primary", top(4.8), box(-4.2, -4.6, 4.2, 4.0, 1.2), 1.15, layer="Secondary", chips=1)
-    p.armor("Primary", bottom(-4.8), box(-4.2, -4.6, 4.2, 4.0, 1.2), 1.15, layer="Primary", chips=1)
-
-    # The cone in four steps. Each step is a shade wider, like a popper made of rolled sheet.
-    cone = [(4.0, 4.2, 4.2), (6.2, 4.4, 4.4), (6.4, 4.9, 4.9), (8.6, 5.2, 5.2), (8.8, 5.7, 5.7), (11.0, 6.0, 6.0), (11.2, 6.4, 6.4), (13.5, 6.7, 6.7), (14, 6.5, 6.5)]
-    tube(p, "Primary", cone + [(14, 5.9, 5.9), (10.5, 4.7, 4.7), (8.5, 4.2, 4.2)], sides=44)
-    for y, r in ((6.1, 4.65), (8.5, 5.45), (10.9, 6.2)):
-        collar(p, "Accent", y, y + 0.55, r, r, 0.3, sides=44)
-    collar(p, "Hardware", 13.1, 13.7, 6.55, 6.55, 0.3, sides=44)
-    # Slanted stripes in raised metal.
-    for i in range(9):
-        a = math.pi * 2 * i / 9
-        path = [(math.cos(a + t * 0.1) * r, y, math.sin(a + t * 0.1) * r) for t, (y, r) in enumerate(((11.5, 6.42), (12.2, 6.52), (12.9, 6.62)))]
-        p.horn("Accent", path, [0.3, 0.34, 0.3], 8, 0.5, (-math.sin(a), 0, math.cos(a)))
-    shell(p, "Accent", (0, 8.8, 0), 3.7, (0, 1, 0))
-    for i in range(5):
-        a = math.pi * 2 * (i + 0.5) / 5
-        shell(p, "Hardware", (math.cos(a) * 4.0, 10.0, math.sin(a) * 4.0), 0.9, (0, 1, 0), "Accent")
-    # Streamers: flat ribbons that curl over the rim.
-    for a, turns, way in ((-1.0, 1.6, 1), (-2.2, 1.3, -1), (-1.65, 2.0, 1)):
-        c, s = math.cos(a), math.sin(a)
-        path = [(c * 5.7, 12.4, s * 5.7), (c * 6.2, 13.6, s * 6.2)]
-        for k in range(int(turns * 8)):
-            t = k / 8
-            path.append((c * 6.1 + way * 0.5 * math.sin(t * 6.283), 13.2 - t * 1.5 + 0.25 * math.cos(t * 6.283), max(-6.5, s * 6.7)))
-        p.horn("Detail", path, [0.34], 8, 0.35, (c, 0, s))
-
-    # The tail: bulging shells on the right, and the pull ring.
-    p.turned("Primary", (0, -11.6, 0), (0, -4.8, 0), [(0, 2.6), (0.06, 3.2), (0.4, 3.9), (0.45, 4.4), (0.9, 4.8), (1, 4.8)], 40)
-    for y, r in ((-9.2, 3.75), (-6.0, 4.7)):
-        collar(p, "Accent", y, y + 0.7, r, r, 0.35, sides=40)
-    for k in range(3):
-        shell(p, "Accent" if k % 2 else "Secondary", (5.0, -10.4 + k * 2.5, 1.0 - k * 0.15), 1.35, (0, 0, 1))
-        p.slab("Hardware", right(3.2), box(-10.8 + k * 2.5, -1.4, -10.0 + k * 2.5, -0.2, 0.2), 1.9, 0.1)
-    p.slab("Hardware", right(3.0), box(-11.4, -1.9, -4.6, -1.2, 0.2), 3.4, 0.14)
-    p.turned("Hardware", (0, -11.4, 0), (0, -12.6, 0), [(0, 1.6), (0.2, 1.75), (0.6, 1.75), (0.7, 1.1), (1, 0.9)], 24)
-    ring = [(math.cos(t * math.pi / 8) * 2.1, -13.1 - 0.35 * math.sin(t * math.pi / 8), math.sin(t * math.pi / 8) * 2.1 - 2.3) for t in range(17)]
-    p.horn("Accent", ring, [0.42], 12)
-    p.turned("Hardware", (0, -12.2, 0), (0, -13.4, -0.3), [(0, 0.6), (0.4, 0.75), (0.8, 0.75), (1, 0.5)], 14)
-    p.vent(top(4.05, -7.6), 3.2, 2.2, 4)
+    p = Part("StreetLauncher", (14, 28, 14), seed=405)
+    base(p, "Primary", "Detail", "Detail")
+    with p.group("Upper and lower shell"):
+        scars(p, top(5.72, 1.6), 1.6, 1.8, 7, "Detail")
+    with p.group("Globe full of gumballs"):
+        p.turned("Hardware", (0, 4.6, 0), (0, 10.4, 0), [(0, 3.4), (0.15, 4.5), (0.5, 5.3), (0.85, 4.5), (1, 3.4)], 32)
+        n = 0
+        for row, (y, r) in enumerate(((5.75, 5.0), (7.3, 5.5), (8.85, 5.0))):
+            count = 17 if row != 1 else 19
+            for i in range(count):
+                a = math.tau * (i + 0.5 * (row % 2)) / count + p.random.uniform(-0.03, 0.03)
+                c = Vector((math.cos(a) * r, y + p.random.uniform(-0.12, 0.12), math.sin(a) * r))
+                n += 1
+                channel = ("Secondary", "Accent", "Primary", "Secondary", "Accent")[(n * 2 + row) % 5]
+                out = Vector((math.cos(a), 0, math.sin(a)))
+                steps = [math.pi * (k + 0.5) / 6 for k in range(6)]
+                p.turned(channel, c - out * 0.95, c + out * 0.95, [((1 - math.cos(x)) / 2, math.sin(x) * 0.95) for x in steps], 12)
+        for i in range(4):
+            a = math.tau * (i + 0.5) / 4
+            path = [(math.cos(a) * r, y, math.sin(a) * r) for y, r in ((4.6, 5.0), (5.8, 6.3), (7.3, 6.75), (8.8, 6.3), (10.0, 5.2))]
+            p.bent("Detail", path, [0.8] * 5, 0.35, (-math.sin(a), 0, math.cos(a)), 0.1)
+    with p.group("Cast iron collar"):
+        p.turned("Primary", (0, 3.8, 0), (0, 5.0, 0), [(0, 5.0), (0.2, 5.8), (0.6, 5.8), (0.75, 5.3), (1, 5.1)], 40)
+    with p.group("Wide red mouth"):
+        steps = [(9.5, 4.6), (9.8, 5.5), (10.4, 5.5), (10.6, 5.0), (11.4, 5.1), (12.6, 5.9), (13.3, 6.85), (13.8, 6.85), (14, 6.6)]
+        barrel(p, "Primary", steps, 0.7, 13.0, inside=[(14, 5.9), (13.2, 5.7), (12.2, 4.9), (11.0, 4.4), (10.2, 4.3)])
+        collar(p, "Detail", 10.75, 11.25, 5.0, 5.0, 0.3, sides=40)
+        scars_on(p, round_face([(11.4, 5.1), (12.6, 5.9), (13.3, 6.85)]), (0, math.tau), (11.7, 13.0), 14, "Detail")
+    with p.group("Loaded round shell"):
+        shell(p, "Secondary", (0, 9.6, 0), 3.7)
+    with p.group("Coin mechanism"):
+        plate(p, "Primary", -13.0, -6.4, 5.4, 5.0, 1.6, 0.5)
+        for side, s in SIDES:
+            x = s * 5.4
+            p.turned("Detail", (x, -9.8, 0.3), (x + s * 0.4, -9.8, 0.3), [(0, 2.7), (0.6, 2.7), (1, 2.45)], 32)
+            p.turned("Hardware", (x - s * 0.1, -9.8, 0.3), (x + s * 0.55, -9.8, 0.3), [(0, 2.1), (1, 2.1)], 32)
+            p.turned("Detail", (x + s * 0.3, -9.8, 0.3), (x + s * 1.1, -9.8, 0.3), [(0, 0.8), (0.8, 0.8), (1, 0.6)], 16)
+            p.slab("Detail", side(x + s * 0.7), [(-9.8 * s + a, 0.3 + b) for a, b in box(-0.42, -1.9, 0.42, 1.9, 0.25)], 0.75, 0.15)
+            p.slab("Hardware", side(x), [(-9.8 * s + a, b) for a, b in box(-0.22, 3.4, 0.22, 4.4)], 0.12, 0.02)
+        scars(p, top(5.02, -9.7), 2.8, 2.2, 7, "Detail")
+    with p.group("Prize chute"):
+        p.slab("Detail", cross(-12.8, 0, -1.6), box(-2.6, -2.2, 2.6, 2.2, 0.6), 0.6, 0.2)
+        p.slab("Hardware", cross(-12.9, 0, -1.6), box(-1.9, -1.5, 1.9, 1.5, 0.4), 0.65, 0.05)
+        p.slab("Detail", cross(-13.4, 0, -0.9), box(-1.7, -0.8, 1.7, 0.8, 0.3), 0.5, 0.15)
+        p.slab("Secondary", cross(-12.95, 0, 2.7), box(-3.0, -1.0, 3.0, 1.0, 0.25), 0.25, 0.08)
+    with p.group("Lid with its lock"):
+        p.turned("Primary", (0, -9.7, 4.8), (0, -9.7, 6.4), [(0, 3.6), (0.35, 3.6), (0.5, 3.0), (0.8, 2.4), (1, 1.3)], 32)
+        p.turned("Detail", (0, -9.7, 6.3), (0, -9.7, 6.95), [(0, 0.8), (0.7, 0.8), (1, 0.6)], 16)
     return p
