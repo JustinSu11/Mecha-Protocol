@@ -32,6 +32,10 @@ local MATERIALS: { [string]: Enum.Material } = {
 	Concrete = Enum.Material.Concrete,
 }
 
+-- How much of its block a mesh has to fill along each side to be the block itself, and how many studs its middle may be off.
+local FILLS = 0.985
+local OFF_MIDDLE = 0.1
+
 function PartBlock.weld(to: BasePart, part: BasePart)
 	local joint = Instance.new("WeldConstraint")
 	joint.Part0 = to
@@ -71,10 +75,15 @@ local function surfaceOf(id: string, finish: number?): string?
 	return if kind and not materialOf(finish) then kind.surface else nil
 end
 
+-- Roblox lays the tiles of a mesh out from its middle, so on a mesh of one cell the edges of the tiles would cross in the
+-- middle of each side. These meshes get the same pattern moved by half a tile.
+local HALF = "Half"
+
 -- Part models keep the pieces of each channel in a folder with its name.
 local function paintSkin(id: string, skin: Model, coat: Paint.Coat?, finish: number?)
 	local surface = surfaceOf(id, finish)
 	local material = materialOf(finish)
+	local centered = Parts.list[id].size[1] == MechLayout.CELL
 	for channel, name in Paint.CHANNELS do
 		local color, folder = colorOf(coat, channel) or bareColor(id, channel), skin:FindFirstChild(name)
 		for _, item in if folder then folder:GetDescendants() else {} do
@@ -84,7 +93,7 @@ local function paintSkin(id: string, skin: Model, coat: Paint.Coat?, finish: num
 				-- The accent stays plain, so that a look keeps its own details.
 				if surface and channel <= 2 then
 					item.Material = Enum.Material.Metal
-					item.MaterialVariant = surface
+					item.MaterialVariant = if centered and item:IsA("MeshPart") then surface .. HALF else surface
 				end
 			end
 		end
@@ -209,17 +218,94 @@ local function addShape(block: BasePart, pieces: { ShapePieces.Piece })
 	block.Transparency = 1
 end
 
--- The model is only a skin. The block is what gets hit.
-local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: number?)
+-- A part without its own model yet borrows the one of its first design, or else the Junk one.
+local function templateOf(id: string): Model?
 	local models = ReplicatedStorage:FindFirstChild("PartModels")
-	-- A part without its own model yet borrows the one of its first design, or else the Junk one.
 	local template = models
 		and (
 			models:FindFirstChild(Parts.shape[id] or id)
 			or models:FindFirstChild(Parts.first[id])
 			or models:FindFirstChild(`Junk{Parts.jobs[id]}`)
 		)
-	if not template or not template:IsA("Model") then
+	return if template and template:IsA("Model") then template else nil
+end
+
+-- The piece of a model that can be the block itself: it gets hit as a box, and that box is the block's.
+local function bodyOf(skin: Model, root: BasePart, size: Vector3): MeshPart?
+	for _, name in Paint.CHANNELS do
+		local folder = skin:FindFirstChild(name)
+		for _, item in if folder then folder:GetDescendants() else {} do
+			if not item:IsA("MeshPart") or item.CollisionFidelity ~= Enum.CollisionFidelity.Box then
+				continue
+			end
+			local off, share = root.CFrame:ToObjectSpace(item.CFrame).Position, item.Size / size
+			if off.Magnitude <= OFF_MIDDLE and math.min(share.X, share.Y, share.Z) >= FILLS then
+				return item
+			end
+		end
+	end
+	return nil
+end
+
+-- Moving blocks are what slows a big fight down, and a mech can have hundreds of body parts. So the biggest mesh of a
+-- body part is also the block that gets hit, and the rest hangs right on it. If no mesh fills the block, it stays hidden.
+local function fused(id: string, size: Vector3, frame: CFrame, coat: Paint.Coat?, finish: number?): BasePart?
+	local template = templateOf(id)
+	if Parts.list[id].kind ~= "Structure" or not template then
+		return nil
+	end
+	local skin = template:Clone()
+	local root = skin.PrimaryPart
+	assert(root, `The model for {id} has no PrimaryPart`)
+	skin.Name = "Skin"
+	paintSkin(id, skin, coat, finish)
+	for _, item in skin:GetDescendants() do
+		if item:IsA("JointInstance") or item:IsA("WeldConstraint") then
+			item:Destroy()
+		end
+	end
+	local body = bodyOf(skin, root, size)
+	local block: BasePart = body or Instance.new("Part")
+	-- Fills its cells to the edge, and the other pieces grow along.
+	local grow = if body then size / body.Size else Vector3.one
+	block.Parent = nil
+	if not body then
+		block.Transparency = 1
+	end
+	local hasMore = false
+	for _, item in skin:GetDescendants() do
+		if not item:IsA("BasePart") or item == root then
+			continue
+		end
+		hasMore = true
+		local at = root.CFrame:ToObjectSpace(item.CFrame)
+		local hold = Instance.new("Weld")
+		hold.Name = "Hold"
+		hold.Part0 = block
+		hold.Part1 = item
+		hold.C0 = at.Rotation + at.Position * grow
+		item.Size *= grow
+		item.CFrame = frame * hold.C0
+		item.Anchored = false
+		item.Massless = true
+		item.CanCollide, item.CanTouch, item.CanQuery = false, false, false
+		hold.Parent = item
+	end
+	root:Destroy()
+	block.Size = size
+	block.CFrame = frame
+	block.Anchored = false
+	block.CanCollide, block.CanTouch, block.CanQuery = true, true, true
+	if hasMore then
+		skin.Parent = block
+	end
+	return block
+end
+
+-- The model is only a skin. The block is what gets hit.
+local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: number?)
+	local template = templateOf(id)
+	if not template then
 		local shape = Parts.list[id].shape
 		local pieces = shape and ShapePieces.of(shape)
 		if pieces then
@@ -271,9 +357,16 @@ end
 -- `index` is the part's place in the build. The model is placed along with the block, so don't move it afterward.
 function PartBlock.create(id: string, index: number, frame: CFrame, coat: Paint.Coat?, finish: number?): BasePart
 	local part = Parts.list[id]
+	local size = Vector3.new(part.size[1], part.size[2], part.size[3])
+	local whole = fused(id, size, frame, coat, finish)
+	if whole then
+		whole.Name = id
+		whole:SetAttribute("Index", index)
+		return whole
+	end
 	local block = Instance.new("Part")
 	block.Name = id
-	block.Size = Vector3.new(part.size[1], part.size[2], part.size[3])
+	block.Size = size
 	block.CFrame = frame
 	block.Color = colorOf(coat, 1) or bareColor(id, 1) or COLORS[part.kind]
 	block.Material = materialOf(finish) or Enum.Material.Metal

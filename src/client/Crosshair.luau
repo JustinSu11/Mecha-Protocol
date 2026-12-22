@@ -13,6 +13,7 @@ local WeaponPick = require(Shared:WaitForChild("WeaponPick"))
 local ScreenFit = require(Shared:WaitForChild("ScreenFit"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local WorkingParts = require(script.Parent:WaitForChild("WorkingParts"))
 
 local Crosshair = {}
 
@@ -105,7 +106,7 @@ end
 local function cheapest(mech: Model): number?
 	local least: number? = nil
 	local kind = firingKind(mech)
-	for _, block in mech:GetChildren() do
+	for _, block in WorkingParts.of(mech) do
 		local part = Parts.list[block.Name]
 		if part and part.gun and block:IsA("BasePart") and Parts.jobs[block.Name] == kind then
 			local cost = Energy.cost(part.gun)
@@ -119,7 +120,7 @@ end
 local function check(mech: Model, target: Vector3): (boolean, boolean)
 	local armed = false
 	local kind = firingKind(mech)
-	for _, block in mech:GetChildren() do
+	for _, block in WorkingParts.of(mech) do
 		local part = Parts.list[block.Name]
 		local gun = part and part.gun
 		if gun and block:IsA("BasePart") and Parts.jobs[block.Name] == kind then
