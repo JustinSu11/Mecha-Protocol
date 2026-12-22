@@ -7,11 +7,11 @@
 
 local MaterialService = game:GetService("MaterialService")
 
--- Each set is color, normal, roughness and, for the plate, metalness. Uploaded on 2026-12-21, except the first two
--- colors: those are the solid pictures that arena_textures.py draws since 2026-12-22, and 0 means not uploaded yet.
+-- Uploaded on 2026-12-21, and the rust and rock colors on 2026-12-22, when arena_textures.py began to draw them solid.
+-- Each set is color, normal, roughness and, for the plate, metalness.
 local IDS = {
-	rust = { 0, 115872670295449, 123664464588135, 115955288796611 },
-	rock = { 0, 102730077448142, 118222653268488 },
+	rust = { 126258933278004, 115872670295449, 123664464588135, 115955288796611 },
+	rock = { 96496750530986, 102730077448142, 118222653268488 },
 	dirt = { 138594951876413, 116356885889742, 77770858762318 },
 }
 local TERRAIN = {
@@ -41,7 +41,6 @@ local function variant(name, base, set, studs)
 end
 
 return function()
-	assert(IDS.rust[1] ~= 0 and IDS.rock[1] ~= 0, "Upload rust_color and rock_color of arena_textures.py first")
 	variant("YardRust", Enum.Material.CorrodedMetal, IDS.rust, 40)
 	variant("YardRock", Enum.Material.Rock, IDS.rock, 56)
 	for _, t in TERRAIN do
