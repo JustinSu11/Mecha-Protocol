@@ -1,0 +1,13 @@
+FPS with 32 bunched mechs, 20 s each, fixed camera, Roblox Studio playtest on Justin's PC, 2026-12-22
+
+run                                   avg fps  median ms  p99 ms  worst ms
+1. as it is (32 parts)                  51.7     16.88     53.38    69.7
+2. without LightningDragon.start        54.3     16.69     43.96    87.3
+3. with the 32 parts removed            60.0     16.65     21.62    25.7
+Target: 60. Each run was measured once.
+
+- The mechs are 10-part starter mechs (9 in run 3), not full 400-part mechs.
+- The test copy has the disk directions made negative; everything else in the effect is as on the branch.
+- Mechs walk during the test, so the view was not identical in every run.
+- Studio seems capped at 60, so run 3 may have had room to spare.
+- The Roblox player was open on the same PC at the start of the job.
