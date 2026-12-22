@@ -44,6 +44,7 @@ export type Layout = {
 	-- A line of help or a warning, and the picked part's name above the quick slots.
 	hint: Rect,
 	tag: Rect?,
+	-- The quick slots. A phone hides them while painting.
 	hotbar: Rect?,
 	slot: number,
 	free: Rect,
@@ -233,7 +234,9 @@ local function sideways(width: number, height: number, drawer: Drawer?, isPainti
 	elseif drawer then
 		local wide = 250
 		layout.more = nil
-		layout.paint = { x = edge, y = top, w = wide, h = deep }
+		-- Nothing is placed while painting, so the panel takes the quick slots' room too, and three rows of colors show.
+		layout.hotbar = nil
+		layout.paint = { x = edge, y = top, w = wide, h = height - edge - top }
 		free.x += wide - moreWidth
 		free.w -= wide - moreWidth
 	end

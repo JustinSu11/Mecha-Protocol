@@ -769,13 +769,30 @@ Justin chose on 2026-12-21 to use Robocraft's keys exactly ([Robocraft's Manual 
 
 Justin chose on 2026-12-21 that mechs can tip over and get back up on a timer, as Robocraft's robots do ([Robocraft's Manual on Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=1144519684)).
 
-- **Every hit pushes the mech away from whoever dealt it,** as hard as the share of its whole health the hit took. Rams, blasts and shots all count. A light hit rocks it, and it rocks back upright in about two seconds. Hits from opposite sides cancel out.
-- **A top-heavy mech tips more easily:** the push grows with one over the square of its Balance stat, so the most top-heavy build (Balance 0.6) goes over almost three times as easily as a steady one.
+- **Strong guns knock mechs over.** Justin decided on 2026-12-22 that the heaviest hits, or several landing together, can topple a mech, so aiming at tall builds pays off. Every hit pushes the mech away from whoever dealt it, and it rocks back upright in about two seconds. Hits from opposite sides cancel out. Rams and fists count too, and a blast pushes each mech once.
+- **Heavy hits add up to a stagger** that runs out within a few seconds. When it is full, the mech falls. A usual walker never falls from a single shot. Two railgun shots within half a second topple it, and so do three cannon shots. A mech with more health takes more.
+- **Every heavy gun shoves about equally well.** The shove has nothing to do with damage. A shot shoves harder the longer its gun reloads and the higher its grade, 5% for each grade like all other stats. No grade gets a one-shot knockdown of its own, because grades 10 to 12 come mostly from Robux crates.
+- **Tall and narrow mechs go over more easily.** What counts is how far apart the feet stand, front to back or side to side, whichever is less, next to how high the middle of the weight is. A usual walker's feet are about 0.3 times as far apart as its weight is high, a car's about 2 times. Below about 0.25, one strong shot is enough.
+- **Fast guns only rock a mech:** machine guns, seekers, drones and flak. They stop pushing once it leans 12 degrees, however many fire at it.
+- **No knocking down again and again.** For 10 seconds after it got up, a mech catches itself instead of falling.
+
+How many of its lives a walker falls in at least once, against one enemy of its own grade with 2 to 4 guns of one kind. This is a simulation with guessed aim, where 35% to 50% of shots hit, not a playtest:
+
+| Grade | Railgun | Missile | Mortar | Cannon | Launcher | Scattergun | Fist |
+|---|---|---|---|---|---|---|---|
+| 1 to 3 | 8% | 14% | 11% | 15% | 13% | 11% | 20% |
+| 4 to 6 | 30% | 34% | 38% | 27% | 23% | 36% | 28% |
+| 7 to 9 | 48% | 45% | 46% | 42% | 35% | 49% | 33% |
+| 10 to 12 | 51% | 55% | 54% | 45% | 43% | 38% | 49% |
+
+Against two enemies it is 36% to 77%. A narrow tank falls in up to 2% of its lives and a car in none, even against two enemies. Against machine guns nothing falls.
+
+- The model is BattleTech, where [20 or more damage in one turn](https://lehi-innovation.github.io/boardgame-rules/rules/battletech/) can make a mech fall, and Armored Core 6, where [heavy weapons fill the stagger meter much faster than fast ones, and it drains after a few seconds without a hit](https://www.escapistmagazine.com/how-stagger-meter-work-armored-core-6/). All the numbers above are Claude's choice.
 - **Fast wheels lean out of hard turns,** as Robocraft's wheels are "prone to tipping over" at their high speeds. A mech that drives like a car, on nothing but wheels, leans away from the middle of a turn as hard as the turn pulls it sideways: a steady one leans about 25 degrees in its hardest turn at full speed and stays up with its outer wheels on the ground, and the most top-heavy one rolls over. Legs, tracks and hover pads don't. The amount is Claude's choice.
 - **Past 45 degrees it falls onto its side,** along the ground that is there, also on a hill. Lying there it can't drive, turn, jump or boost, and nothing holds it up. Its guns still fire. Its legs stop stepping and hold their pose.
 - **After 3 seconds its pilot can get up** with the jump key: Space, the gamepad's A or Roblox's Jump button, or a tap on the GET UP button. It rights itself in a second. The prompt is the "Knocked over" frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e).
 - The pilot's own device moves its mech, so the server tells that device about each push. Bots tip on the server, and get up as soon as the 3 seconds are over.
-- Steep ground doesn't tip a mech yet. The numbers (a hit of a tenth of its health leans a steady mech about 10 degrees, half its health knocks it over, the 3 second wait, 1 second to get up) are Claude's choice, to tune in playtests.
+- Steep ground doesn't tip a mech yet. The 3 second wait and the 1 second to get up are Claude's choice, to tune in playtests.
 
 **Wheels and tracks steer like vehicles**
 
@@ -805,7 +822,7 @@ Justin asked on 2026-12-20 for a boost that works like a sprint for every mech, 
 - Players can mix types. The mech moves at the speed of its slowest type. Types can differ in height, so the builder says when a leg, wheel or track hangs more than 2 studs above the ground. The mech can still leave the dock. That note is Claude's choice.
 - Climbing slows a mech down. Starting values for the speed left on a 45 degree slope: wheels 40%, legs, reverse-joint legs and roller-skating legs on foot 70%, tracks and quadruped legs 80%. Hover pads and spider legs lose nothing. A mix climbs like its worst type, unless it has a spider leg.
 - Losing a movement part in a fight lowers speed. Losing all of them leaves the mech stuck but still able to shoot.
-- **Every gun aims all the way around.** Justin chose this on 2026-12-22, over 90 degrees to each side and over keeping ball joints, after seeing what Robocraft did: lasers on top of a robot turned a full circle ([Laser Gun](https://robocraft.gamepedia.com/Laser_Gun)), and so did [plasma launchers](https://robocraft.fandom.com/wiki/Plasma_Launcher), while lasers mounted on the front only turned about 45 degrees to each side ([players on Steam](https://steamcommunity.com/app/301520/discussions/0/622954747292796597)). Ours don't make that difference. Past 45 degrees, a gun doesn't fire while its barrel would end inside another part of its own mech, so where a gun sits still matters. A mortar does fire then, because its shells leave upward (Claude's choice). Drones lose what set them apart, being the only gun that covers every side. Whether they need something else instead is open until a playtest.
+- **Every gun aims all the way around.** Justin chose this on 2026-12-22, over 90 degrees to each side and over keeping ball joints, after seeing what Robocraft did: lasers on top of a robot turned a full circle ([Laser Gun](https://robocraft.gamepedia.com/Laser_Gun)), and so did [plasma launchers](https://robocraft.fandom.com/wiki/Plasma_Launcher), while lasers mounted on the front only turned about 45 degrees to each side ([players on Steam](https://steamcommunity.com/app/301520/discussions/0/622954747292796597)). Ours don't make that difference. Past 45 degrees, a gun doesn't fire while any of its barrel would be inside another part of its own mech, so where a gun sits still matters. A mortar does fire then, because its shells leave upward (Claude's choice). Drones lose what set them apart, being the only gun that covers every side. Whether they need something else instead is open until a playtest.
 - Parts of the player's own mech turn see-through on their own screen while they hide the crosshair. Cubes that share a block fade together, and faint lines along the block's edges stay, so the pilot can still judge how much room the mech needs. Danny's agent asked for the lines, and how thick and faint they are is Claude's choice.
 - Controls are the same for every mech and every device: move, aim, fire, pick a weapon, repair, and one [ability](#combat-and-damage) if the mech carries a part for it.
 
@@ -924,7 +941,7 @@ Two utility parts do something when the pilot presses the ability key, Q on a ke
 - **A missile has to lock first.** The trigger stays held for 1.5 seconds before each shot, and everyone sees the launcher charge, like a charging cannon. The lock doesn't need a target yet: what counts is where the crosshair is when the missile leaves. Then it flies at 700 studs a second and chases the mech it locked, turning up to 120 degrees a second. It damages the first thing in its way, so a pilot shakes it off behind cover, with a blink at the last moment, or by running when it is almost out of reach. It flies as far as its range and then goes out. Without a mech to chase, it flies straight. The speed, the turn and that nothing can shoot it down are Claude's choices.
 - **A drone is a weapon that floats beside the mech.** Justin asked for it on 2026-12-20: "weapons that can float around and follow the player's mech ... and shoot where the player aims". He chose a new weapon type with its own gun, over a mount that makes any gun float. Everything else here is Claude's choice, to tune in playtests.
   - **In the builder** it goes on a snap like any other part and then hangs 14 studs off it, in the hangar too. That space counts toward the size limit. Nothing attaches to a drone.
-  - **In a fight** it stays at that spot beside the mech, drifts up to 2.5 studs around it without touching a part next to it, and between two parts that leave too little room or right next to a mortar its model shrinks, to about half at most, while the block that gets hit keeps its size, and fires with the fire button like every other gun. It turns to the crosshair in every direction, like every gun. Like them, it doesn't fire while its barrel would end inside another part of its own mech. It also holds its fire while its barrel touches one, so a part right in front of a drone blocks it that way.
+  - **In a fight** it stays at that spot beside the mech, drifts up to 2.5 studs around it without touching a part next to it, and between two parts that leave too little room or right next to a mortar its model shrinks, to about half at most, while the block that gets hit keeps its size, and fires with the fire button like every other gun. It turns to the crosshair in every direction, like every gun. Like them, it doesn't fire while its barrel would go through another part of its own mech. It also holds its fire while its barrel touches one, so a part right in front of a drone blocks it that way.
   - **It pays for that:** a Junk-Grade drone deals two thirds of a machine gun's damage, reaches 1,000 studs and has 120 health, the least of any weapon.
   - **A drone can be shot off, and a mech carries as many as its pilot owns.** Justin decided both on 2026-12-20: "Yes it can be shot down, and no special limit". So it is a part like any other: it has its own health, breaks off with the part it was put on, and comes back with a repair.
   - Not built: a drone that trails behind and catches up when the mech moves. Its model only drifts around a fixed spot.
@@ -1332,6 +1349,28 @@ The body blocks are listed once, as medium. The other kinds have the numbers in 
 - **Higher grades are stronger and worth a little more Power.** Power rises by about 5% of the Junk value per grade, and strength rises to match. If a Junk cannon is 100, a Military one is about 120 and a Forbidden one about 160. Strength means health, damage, push and how much a movement part carries. A higher grade doesn't change size, weight or speed. Weight and speed depend on the part's [style](#the-part-roster).
 - **Every kind of part has all 12 grades at launch.** A kind is a job, such as cannon, blade or leg. Each kind starts with 12 parts, one for each grade, in four [styles](#the-part-roster). More designs of each follow.
 - **The game grows sideways.** Depth is the 12 grades. Width is how many designs each grade has, see below. Updates add more of those, not more grades.
+
+#### Forbidden quality
+
+Justin on 2026-12-22, about the lightning dragon EMP and six showpieces: "So these are the quality of forbidden parts, we'd want to keep this quality for future forbidden parts so document this for the project". This applies to everyone who makes a Forbidden part. Compare each new one side by side with [the benchmark parts](references/forbidden-quality/README.md) before you show it.
+
+**What Justin asked for:**
+
+1. **A strong theme of its own for each part,** a different one each time. It can be a creature, but "animals or living things arent required".
+2. **The model and its effects are one piece,** designed together from scratch and from real references.
+3. **Little movement:** a living core, slow breathing, slight floating, small lightning. Never "cutscene quality". A big moment only plays where it means something, such as the mirror that breaks when its shield goes down.
+4. **No "hat pieces".** A part looks right at every spot on a mech where it can be placed.
+5. **The core is never dull,** and the effects show what the part does. The dying star thruster draws its energy off a star.
+6. **It is worth its price.** In our simulation a Forbidden part costs 13,500 to 17,900 Robux in crates, so it has to look grand. The first Event Horizon railgun was not grand enough. The second one is a benchmark now.
+7. **The game version looks as good as the approved preview.**
+
+**Our own checks, not Justin's words:**
+
+- Film the game version and the approved preview from the same camera, and close the gaps before you call it done.
+- Look at the part on the front, the side, the top and underneath a mech, wherever it can go.
+- 32 mechs that carry it run at 60 FPS. Phones are not measured yet.
+- Players can change its colors, effects included.
+- It still reads as the part it is, such as a wheel or a shield.
 
 #### Several designs in each grade
 

@@ -1,6 +1,10 @@
 --!strict
+local roblox = require("@lune/roblox")
+
 local Aim = require("../src/shared/Aim")
 local Parts = require("../src/shared/Parts")
+
+local Vector3 = roblox.Vector3
 
 -- Justin chose on 2026-12-22 that every gun turns a full circle, 180 degrees to each side. The design doc keeps fists at 45.
 local guns, fists = 0, 0
@@ -25,10 +29,19 @@ for _, reach in { 45, 120 } do
 	end
 end
 
-assert(Aim.inside(0, 0, 0, { 4, 4, 4 }) and Aim.inside(1.5, -1.5, 1.5, { 4, 4, 4 }))
-assert(not Aim.inside(0, 0, 2, { 4, 4, 4 }), "Touching the surface isn't inside")
-assert(Aim.inside(0, 0, 2, { 4, 4, 4 }, true) and not Aim.inside(0, 0, 2.2, { 4, 4, 4 }, true))
-assert(not Aim.inside(0, 3, 0, { 4, 4, 4 }) and not Aim.inside(-3, 0, 0, { 4, 4, 4 }))
+local cube, still = Vector3.new(4, 4, 4), Vector3.zero
+assert(Aim.crosses(Vector3.zero, still, cube) and Aim.crosses(Vector3.new(1.5, -1.5, 1.5), still, cube))
+assert(not Aim.crosses(Vector3.new(0, 0, 2), still, cube), "Touching the surface isn't inside")
+assert(
+	Aim.crosses(Vector3.new(0, 0, 2), still, cube, true) and not Aim.crosses(Vector3.new(0, 0, 2.2), still, cube, true)
+)
+-- A line through a block counts even if both its ends are outside. One that stops short of it or passes it doesn't.
+assert(Aim.crosses(Vector3.new(-5, 0, 0), Vector3.new(10, 0, 0), cube), "A line right through")
+assert(Aim.crosses(Vector3.new(-3, -1, 0), Vector3.new(4, 4, 0), cube), "A line across a corner")
+assert(not Aim.crosses(Vector3.new(-5, 0, 0), Vector3.new(2, 0, 0), cube), "A line that stops short")
+assert(not Aim.crosses(Vector3.new(-5, 0, 0), Vector3.new(-10, 0, 0), cube), "A line that goes away")
+assert(not Aim.crosses(Vector3.new(-5, 3, 0), Vector3.new(10, 0, 0), cube), "A line over the top")
+assert(not Aim.crosses(Vector3.new(-3, 0, 0), Vector3.new(2, 6, 0), cube), "A line past a corner")
 
 -- A mech faces what its pilot aims at, flat and whatever the distance. A target at its own feet doesn't turn it.
 local x, z = Aim.toward(300, -400)
@@ -37,4 +50,4 @@ local nearX, nearZ = Aim.toward(-10, 20)
 assert(nearX == nil and nearZ == nil, "A crosshair at the mech's feet shouldn't turn it")
 local edgeX = Aim.toward(0, 30)
 assert(edgeX == 0, "A target 30 studs away is far enough")
-print("ok: guns that turn a full circle, fists, the exact limits, points inside a block and facing the aim")
+print("ok: guns that turn a full circle, fists, the exact limits, lines through a block and facing the aim")

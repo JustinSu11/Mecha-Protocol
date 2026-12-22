@@ -43,7 +43,7 @@ Sets.list = {
 		-- Molten orange flames and falling sparks.
 		name = "Elephant Guard",
 		grade = 7,
-		kinds = { "QuadLeg", "Leg", "MachineGun", "Cannon", "RamPlate", "Thruster" },
+		kinds = { "QuadLeg", "Leg", "Flak", "Mortar", "RamPlate", "Thruster" },
 		color = { 255, 120, 45 },
 		spark = { 255, 205, 130 },
 		body = { puff = "Fire", rate = 18, lasts = 0.9, from = 4.5, to = 1, rise = 16, fall = 0, shine = 0.9, clear = 0.35 },
@@ -54,7 +54,7 @@ Sets.list = {
 		-- Dark red fire that drips like hot wax.
 		name = "Blood Throne",
 		grade = 7,
-		kinds = { "Railgun", "Missile", "Mortar", "Wheel" },
+		kinds = { "Railgun", "Missile", "Cannon", "Wheel" },
 		color = { 224, 32, 46 },
 		spark = { 255, 176, 160 },
 		body = { puff = "Fire", rate = 13, lasts = 0.7, from = 5, to = 1, rise = 10, fall = 0, shine = 0.9, clear = 0.35 },
@@ -87,7 +87,7 @@ Sets.list = {
 		-- Green embers and black feathers of smoke.
 		name = "Beastmaster",
 		grade = 7,
-		kinds = { "Drone", "Flak", "Fist", "RepairBeam", "Track" },
+		kinds = { "Drone", "MachineGun", "Fist", "RepairBeam", "Track" },
 		color = { 125, 220, 60 },
 		spark = { 226, 255, 176 },
 		body = { puff = "Fire", rate = 10, lasts = 1, from = 4, to = 0.8, rise = 11, fall = 0, shine = 0.8, clear = 0.4 },
@@ -265,7 +265,7 @@ Sets.list = {
 		-- Blue flame with gold sparks.
 		name = "Heaven's Gate",
 		grade = 11,
-		kinds = { "QuadLeg", "Railgun", "Shield", "Mortar", "HoverPad" },
+		kinds = { "QuadLeg", "Railgun", "Shield", "Blink", "HoverPad" },
 		color = { 80, 190, 255 },
 		spark = { 255, 215, 120 },
 		body = { puff = "Fire", rate = 26, lasts = 1, from = 7, to = 1.5, rise = 24, fall = 0, shine = 0.9, clear = 0.3 },
@@ -287,7 +287,7 @@ Sets.list = {
 		-- Golden rays that swell and shrink.
 		name = "Sunrise",
 		grade = 11,
-		kinds = { "Launcher", "Wheel", "Blink", "Flak", "ArchSpiderLeg" },
+		kinds = { "Launcher", "Wheel", "Mortar", "Flak", "ArchSpiderLeg" },
 		color = { 255, 200, 0 },
 		spark = { 255, 245, 180 },
 		body = { puff = "Fire", rate = 18, lasts = 1.4, from = 8, to = 5, rise = 5, fall = 0, shine = 1, clear = 0.5 },

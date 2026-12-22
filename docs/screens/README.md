@@ -104,7 +104,7 @@ Designed by Claude on 2026-12-21, in the look Justin approved the same day for e
 | Builder, parts open | [builder-parts](robocraft/builder-parts.jpg) | yes |
 | Builder, the four kinds of block | [builder-blocks](robocraft/builder-blocks.jpg) | yes |
 | The four kinds on a body, bare and painted | [block-kinds](robocraft/block-kinds.jpg) | the colors, and the patterns once their pictures are uploaded |
-| Builder, painting, with a color for the effects | [paint-effects](robocraft/paint-effects.jpg) | yes, and not looked at in Studio yet |
+| Builder, painting, with a color for the effects | [paint-effects](robocraft/paint-effects.jpg) | yes, the phone was changed since so three rows of colors show, and that change was not looked at in Studio yet |
 | Watching a fight | [watching](robocraft/watching.jpg) | yes |
 | Phone only: the menu closed and open, and FIRE | [phone-controls](robocraft/phone-controls.jpg) | yes, but the Leaderboard button has no icon |
 

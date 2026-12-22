@@ -34,6 +34,9 @@ export type Painter = {
 local SWATCH = 38
 -- How tall the buttons are that stay below the list.
 local FOOT = 38
+-- A panel lower than this, as on a phone, leaves out the first two headings and puts those buttons on one line. Three rows
+-- of colors then show without scrolling.
+local LOW = 360
 
 local function colorOf(at: number): Color3?
 	local entry = Paint.palette[at]
@@ -60,7 +63,7 @@ local function inkOn(color: Color3): Color3
 end
 
 function BuilderPaint.new(
-	parent: Instance,
+	parent: GuiObject,
 	progress: ColorLocks.Progress,
 	firstSchemes: { Paint.Coat },
 	saveSchemes: RemoteFunction,
@@ -85,27 +88,16 @@ function BuilderPaint.new(
 	local isBuilt = false
 
 	-- Painting every part and the way back to the default colors are always in sight, also on a phone.
-	local footTall = FOOT * 2 + 6
 	local scroll = Ui.scroll(parent, 6, 8)
-	scroll.Size = UDim2.new(1, 0, 1, -footTall - 14)
 	local foot = Instance.new("Frame")
 	foot.BackgroundTransparency = 1
-	foot.Position = UDim2.new(0, 8, 1, -footTall - 8)
-	foot.Size = UDim2.new(1, -16, 0, footTall)
 	foot.Parent = parent
-	local function footButton(text: string, order: number, from: number, wide: number, row: number): TextButton
-		local item = Ui.button(foot, text, order)
-		item.Position = UDim2.new(from, if from > 0 then 3 else 0, 0, row * (FOOT + 6))
-		item.Size = UDim2.new(wide, if wide < 1 then -3 else 0, 0, FOOT)
-		item.TextSize = 15
-		return item
-	end
-	local allButton = footButton("PAINT EVERY PART", 1, 0, 1, 0)
-	local resetButton = footButton("RESET A PART", 2, 0, 0.5, 1)
-	local resetAllButton = footButton("RESET ALL", 3, 0.5, 0.5, 1)
-	Ui.section(scroll, "Paint which area", 1)
+	local allButton = Ui.button(foot, "", 1)
+	local resetButton = Ui.button(foot, "", 2)
+	local resetAllButton = Ui.button(foot, "RESET ALL", 3)
+	local areaTitle = Ui.section(scroll, "Paint which area", 1)
 	local channels = Ui.grid(scroll, #Paint.CHANNELS, 2, 2)
-	Ui.section(scroll, "Color", 3)
+	local colorTitle = Ui.section(scroll, "Color", 3)
 	local swatches = Instance.new("Frame")
 	swatches.BackgroundTransparency = 1
 	swatches.Size = UDim2.new(1, 0, 0, SWATCH)
@@ -129,6 +121,28 @@ function BuilderPaint.new(
 	Ui.section(scroll, "Saved colors", 10)
 	local keepButton = Ui.button(scroll, "SAVE THESE COLORS", 11)
 	local dropButton = Ui.button(scroll, "DELETE THIS SCHEME", 12)
+
+	local function fit()
+		local isLow = parent.AbsoluteSize.Y < LOW
+		areaTitle.Visible, colorTitle.Visible = not isLow, not isLow
+		allButton.Text = if isLow then "PAINT ALL" else "PAINT EVERY PART"
+		resetButton.Text = if isLow then "RESET PART" else "RESET A PART"
+		local footTall = if isLow then FOOT else FOOT * 2 + 6
+		scroll.Size = UDim2.new(1, 0, 1, -footTall - 14)
+		foot.Position = UDim2.new(0, 8, 1, -footTall - 8)
+		foot.Size = UDim2.new(1, -16, 0, footTall)
+		-- Each has a place in a line of `count`, with 6 pixels between two of them.
+		local function put(item: TextButton, at: number, count: number, line: number)
+			item.Position = UDim2.new(at / count, at * 6 / count, 0, line * (FOOT + 6))
+			item.Size = UDim2.new(1 / count, -6 * (count - 1) / count, 0, FOOT)
+			item.TextSize = if isLow then 13 else 15
+		end
+		put(allButton, 0, if isLow then 3 else 1, 0)
+		put(resetButton, if isLow then 1 else 0, if isLow then 3 else 2, if isLow then 0 else 1)
+		put(resetAllButton, if isLow then 2 else 1, if isLow then 3 else 2, if isLow then 0 else 1)
+	end
+	parent:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	fit()
 
 	local channelButtons: { TextButton } = {}
 	local finishButtons: { [number]: TextButton } = {}
