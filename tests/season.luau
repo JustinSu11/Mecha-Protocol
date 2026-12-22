@@ -66,10 +66,15 @@ for key in save.extras do
 end
 assert(not save.extras.TitleHotWelder and not save.extras.TitleYardBoss, "The premium track was free")
 
--- Buying the pass late gives everything of the levels already reached.
+-- Buying the pass late gives everything of the levels already reached: 5 palettes, 4 titles, and 400 Scrap on the 41
+-- levels without one of those.
 save.season.passes = 1
 Season.claim(save)
+assert(save.scrap == 16000 + 41 * 400, `The premium track gave {save.scrap - 16000} Scrap`)
 assert(save.extras.PaletteFreshWeld and save.extras.PaletteChromeWorks and save.extras.PaletteForemansGold)
+assert(save.extras.PaletteBluedSteel and save.extras.PaletteNightShift)
+Season.claim(save)
+assert(save.scrap == 32400, "A premium reward came twice")
 assert(
 	save.extras.TitleHotWelder
 		and save.extras.TitleChromePolisher
@@ -80,7 +85,7 @@ assert(
 -- A new season starts on level 2 without a pass, and keeps what the player got.
 Season.earn(save, 600, FIRST + 56)
 assert(save.season.number == 2 and Season.level(save.season) == 3 and save.season.passes == 0)
-assert(save.scrap == 17200 and save.extras.PaletteFreshWeld and save.owned.SiegeCannon == 1)
+assert(save.scrap == 33600 and save.extras.PaletteFreshWeld and save.owned.SiegeCannon == 1)
 
 -- Bought levels that don't fit count in the next season, and playing on never adds to them.
 local late = newSave()
@@ -98,7 +103,7 @@ Season.earn(used, 1e6, FIRST)
 Season.refresh(used.season, FIRST + 56)
 assert(Season.level(used.season) == 2, "Bought levels counted twice")
 
--- The premium track only holds things for looks, and none of them is sold in the shop.
+-- What was made for a season is only for looks so far, and none of it is sold in the shop.
 local seasonal: { [string]: boolean } = {}
 for _, pack in Paint.packs do
 	if pack.season then
@@ -112,5 +117,11 @@ for number, theme in Season.themes do
 		assert(string.sub(extra, 1, 7) ~= "Palette" or seasonal[extra], `{extra} isn't a season palette`)
 	end
 end
+-- No level of season 1 is empty, and a season without a theme has no premium track.
+for level = 1, 50 do
+	local reward = assert(Season.premiumReward(1, level), `Premium level {level} is empty`)
+	assert(reward.extra or reward.scrap == 400, `Premium level {level}`)
+end
+assert(Season.premiumReward(2, 1) == nil)
 assert(not Season.isSold(FIRST), "The pass is sold before its premium track is finished")
 print("ok: 8 weeks, 50 levels, both tracks, late passes, and bought levels that carry over")

@@ -121,7 +121,7 @@ function ExtrasScreen.start()
 	end
 
 	local starterTitle = Ui.section(panel, "Starter pack: once for each pilot", 1)
-	local starterRow, starter = StarterCard.create(panel, 2)
+	local starterRow, starter = StarterCard.create(panel, 2, menu.isShown)
 	starter.button.Activated:Connect(function()
 		ask("StarterPack", "")
 	end)
