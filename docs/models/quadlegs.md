@@ -1,6 +1,6 @@
 # The twelve quadruped legs, each with its own design
 
-Claude rebuilt these on 2026-12-22, after Justin asked for a design of its own for every part of a type ([the rule](../references/mech-look/README.md#twelve-different-designs-in-every-type)). The set before it had one shape in twelve colors. Justin said they are fine and asked for one change: a pointed foot, like on the spider legs, instead of the broad one. That change is in here. They aren't uploaded yet.
+Claude rebuilt these on 2026-12-22, after Justin asked for a design of its own for every part of a type ([the rule](../references/mech-look/README.md#twelve-different-designs-in-every-type)). The set before it had one shape in twelve colors. Justin said they are fine and asked for one change: a pointed foot, like on the spider legs, instead of the broad one. That change is in here.
 
 ![The twelve legs, Junk at the top left to Forbidden at the bottom right](quadlegs.jpg)
 
@@ -27,11 +27,13 @@ Together 199,070 triangles in 155 meshes. The designs are Claude's choice.
 
 **Checked:** `lune run models` passes all twelve. Every leg stays inside its block and nothing is loose. The name of each mesh says whether it belongs to the thigh, the shin or the foot.
 
-**Not done:** nobody has seen them in Studio, on a phone or next to 31 other mechs yet.
+**In the game:** these twelve and the 24 below are in the shared place since version 206, 2026-12-22 (backup 201). They stand right there only after `dev` is synced.
+
+**Not done:** nobody has looked at them on a phone or next to 31 other mechs yet.
 
 ## The second and third designs
 
-Justin asked on 2026-12-22 for several designs in each grade ([the rules](../DESIGN.md#several-designs-in-each-grade)). These 24 have the joints, the block, the pointed feet and the stats of the first twelve. Every one has a shin of its own. **Justin hasn't seen them yet.** `models/kit/quadleg2.py` builds them.
+Justin asked on 2026-12-22 for several designs in each grade ([the rules](../DESIGN.md#several-designs-in-each-grade)). These 24 have the joints, the block, the pointed feet and the stats of the first twelve. Every one has a shin of its own. Justin approved them the same day. `models/kit/quadleg2.py` builds them.
 
 ![The second and third designs](quadlegs-2-3.jpg)
 
@@ -67,4 +69,4 @@ Justin asked on 2026-12-22 for several designs in each grade ([the rules](../DES
 | Stone Tablets, `GodQuadLeg3` | Two tall flat slabs with round tops, and the light standing between them | Pale marble with gold inlays | Final Judgment | 19,420 | 11 |
 | Blind Eye, `ForbiddenQuadLeg3` | One tall crescent in front and a pair of them behind. They meet at both ends, and the light hangs in the gap | Violet black crescents around a cold light | Event Horizon | 12,341 | 13 |
 
-Together 452,820 triangles in 309 meshes. The designs, names, colors and sets are Claude's choice. `lune run models` passes all 24, every leg stays inside its block and nothing is loose. Nobody has seen them in Studio yet.
+Together 452,820 triangles in 309 meshes. The designs, names, colors and sets are Claude's choice. `lune run models` passes all 24, every leg stays inside its block and nothing is loose.
