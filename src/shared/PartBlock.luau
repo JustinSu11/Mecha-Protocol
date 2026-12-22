@@ -351,6 +351,8 @@ local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: n
 	end
 	local skin = template:Clone()
 	skin.Name = "Skin"
+	-- Whose model it is, because a part can borrow one.
+	skin:SetAttribute("Model", template.Name)
 	skin:PivotTo(block.CFrame)
 	paintSkin(id, skin, coat, finish)
 	local scene = block:GetAttribute(Upright.ATTRIBUTE)
