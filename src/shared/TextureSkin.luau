@@ -5,19 +5,19 @@
 local TextureSkin = {}
 
 TextureSkin.TILE = 60
--- Fill in after the upload. `glow` is only there for ember.
+-- Fill in after the upload. `glow` is only there for ember and conduit.
 TextureSkin.IDS = {
 	grid = { paint = "" },
 	splinter = { paint = "" },
-	dazzle = { paint = "" },
+	digital = { paint = "" },
 	worn = { paint = "" },
 	rust = { paint = "" },
 	plated = { paint = "" },
-	ribbed = { paint = "" },
+	conduit = { paint = "", glow = "" },
 	folded = { paint = "" },
 	ember = { paint = "", glow = "" },
 } :: { [string]: { paint: string, glow: string? } }
-TextureSkin.NAMES = { "splinter", "dazzle", "worn", "rust", "plated", "ribbed", "folded", "ember" }
+TextureSkin.NAMES = { "splinter", "digital", "worn", "rust", "plated", "conduit", "folded", "ember" }
 
 -- What the calibration may change. For each side, seen from outside with the block upright: which way the picture's
 -- right and down point. The guess for Top and Bottom is the least sure one.
