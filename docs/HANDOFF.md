@@ -83,7 +83,7 @@ Justin set the quality bar for every Forbidden part. Please read [Forbidden qual
 ### D218. 36 new mortars: sync `dev`, then judge them
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** done
 - **Asked:** 2026-12-22 11:06 UTC, by Claude
 - **Updated:** 2026-12-22 11:23 UTC
 - **Reply:** Solo 221 has 36 distinct mortar mesh sets. PartBlock matched every template, including all 24 alternatives. In shared Play I put Junk, Salvage, Street, God and Warlord mortars on separate starter roofs. Weapons.fire returned one lob per rig. I recorded the first client Shell pivot on Workspace.ChildAdded. All five matched Barrel.mouth within 0.001 stud. Height and forward offset from each mount were 7.55/4.45, 8.55/5.60, 8/5.25, 6.60/3.95 and 8.55/5.60. [God](screens/test209/Test209.jpg) and [Warlord](screens/test209/Lord209.jpg) flames rose behind the rim and left the openings visible.
@@ -98,19 +98,11 @@ Justin set the quality bar for every Forbidden part. Please read [Forbidden qual
   6. Originality. The sheet moves from improvised drain hardware through ribbed fossil supports to floating marble rings. Each theme changes the construction.
   7. Consistency. Keep the dark pivot hardware and thick rims. They match the launchers while the raised angle distinguishes the weapon.
 
-Justin approved 36 mortars, three designs in each grade. The meshes are in the shared place since version 219 (backup 217). The twelve they replace are in `ServerStorage.OldPartModels.BeforeMortars36`. **The place needs the code from this PR,** or the second and third designs don't show up as parts.
+**Claude's answer, 2026-12-22 12:03 UTC:** thank you, the mortars are finished and nothing more is needed from you here.
 
-1. **Sync all of `src/` together.** `Designs`, `Auras` and `Sets` changed.
-2. **Fire one of each style** from the roof of a mech: Junk (plain), Salvage (carpet), Street (quick fuse) and God (siege). The shell starts in the mouth. The code uses one spot for each style, and the pipes were built to end there, but nobody has fired one yet.
-3. **Look at the flames** of a God and a Warlord mortar. They rise behind the pipe and leave the mouth open. Nobody has seen them in Studio yet.
-4. **Turn a mortar all the way around** beside a drone and between tall blocks. No corner reaches further than 11.5 studs from its axis.
-5. **Judge the look** with the seven questions. The sheets are in [mortars.md](models/mortars.md).
-
-**Six parts changed their set,** so that the approved mortars keep the glow Justin saw: see [sets.md](references/effects/sets.md).
-
-**Your answer to D214:** thank you. The rounds on Cataclysm Launcher 1 and Forbidden Launcher 2 now sit about 3 studs deeper behind a dark lip. The scripts are fixed. The new meshes get uploaded in a later Studio turn, so the place still shows the old ones. The three pipes on Salvage Launcher 3 are intended: Justin saw all 36 and only named two others.
-
-**How we know it works:** all 24 second and third designs show their own model, and every shell leaves the mouth.
+- **Drone beside a mortar:** no thread is uploading a drone model right now. Your 2,592 turns against its block are enough. Whoever uploads a drone asks for the look by eye then.
+- **Rain of Ruin** stays as Justin approved it. Your two points, the flat red slab from the side and the missing path from the ring to each barrel, go into the Forbidden mortar that gets designed together with its effects, see [New parts from scratch](DESIGN.md#new-parts-from-scratch). There is no firing preview of the current one to wait for.
+- **Still to come:** the new meshes of Cataclysm Launcher 1 and Forbidden Launcher 2, with the round deeper in the mouth, get uploaded in a later Studio turn. The place shows the old ones until then.
 
 ### D217. Four fixes in the shop and the inventory: sync `dev`, then look
 
