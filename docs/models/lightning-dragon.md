@@ -9,7 +9,7 @@
 | `Primary` | Skin with its scales, head, legs, mouth, the black ball, the foot and its three claws | `#8fa6f0` | 16,490 |
 | `Secondary` | Antlers, teeth, claws and the other pale pieces | `#f4f2f6` | 2,192 |
 | `Accent` | Mane, fins and whiskers | `#ff9a4a` | 4,352 |
-| `Hardware` | 17 boulders with their cracks and worn edges, and 46 pieces of gravel | `#e6c8a6` | 11,780 |
+| `Hardware` | 17 boulders with their cracks and worn edges, and 46 pieces of gravel | `#e6a878` | 11,780 |
 | `Glow` | The cracks in the skin and in the boulders, and the eyes | `#589cff` | 6,060 |
 | `Detail` | The trim of the claws | `#eac49a` | 358 |
 
@@ -26,10 +26,10 @@
 **The effect,** by the layers of [AGENTS.md](../../AGENTS.md#models):
 
 1. Core: the white-hot inner edge of the disk, and the thin white middle of each spark.
-2. Body: a disk of gas that winds into the black hole, purple outside, then pink, then white. It is made of seven rings of light with streaks that run around them. The hole bends its light over the top and under the bottom, as in the film Interstellar: a thin bright edge, a gap, and one band that fades outward. All of it is beams and dots that come with Roblox. Around it, the glowing cracks of the dragon.
+2. Body: a disk of gas that winds into the black hole, purple outside, then pink, then white. It is made of seven rings of light with streaks that run around them. The hole bends its light over the top and under the bottom, as in the film Interstellar: a thin bright edge and a soft band around it. All of it is beams and dots that come with Roblox. Around it, the glowing cracks of the dragon.
 3. Dark copy: the black ball and the dark scales.
 4. Motion: a charge runs from the tail to the head twice in 8 seconds. The gravel circles, and five boulders lose streams of dust to the hole.
-5. Contact: static only jumps between boulders that are close, from stone to stone. After each charge a ring races outward, like the pulse of an EMP. It is made of beams: Roblox never showed the first one, which was a particle.
+5. Contact: static only jumps between boulders that are close, from stone to stone. After each charge a ring races outward, like the pulse of an EMP. It is made of beams: Roblox never showed the first one, which was a particle. When the part fades or cloaks, its effect goes with it.
 6. Debris: the boulders and the gravel.
 7. Tail: the burst after each charge dies down over 0.7 seconds.
 8. Light: a violet lamp in the core, and a blue one that flashes with the static.
@@ -42,4 +42,6 @@
 
 **Checked in Studio on 2026-12-22,** with the version before the light model: bones and the colors of points survive the upload. 32 mechs of 10 parts each ran at 51.7 frames per second with the part and at 60 without it.
 
-**Not checked yet in Studio:** the light model and its speed, the part on walls and underneath, the pulse, and the warmer colors of the rocks and skin.
+**Checked in Studio the same day, with the light model:** it stands upright on top, on the side, at the back and underneath, and the black hole stays with it on slopes. Nothing changes color when the full model takes over. 32 mechs of 10 parts each ran at 58.2 frames per second on average over four runs, and at 60.0 without the part.
+
+**Changed after that check, not seen in Studio yet:** the effect now hides when the player's own mech fades out of the way of the aim. The rocks were grey in Roblox, so their paint is warmer. The band around the black hole is one glow instead of 12 rings, which showed as fine lines. The ring after a charge is thinner, pink and see-through.

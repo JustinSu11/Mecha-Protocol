@@ -77,6 +77,16 @@ function WeaponBar.start()
 		local left = piece.AbsolutePosition.X - gui.AbsolutePosition.X
 		return left, left + piece.AbsoluteSize.X
 	end
+	-- Where the match lines at the top left end, to the right and down.
+	local function lines(): (number, number)
+		local hud = playerGui:FindFirstChild("MatchHud")
+		local plate = hud and hud:FindFirstChild("MatchPlate", true)
+		if not plate or not plate:IsA("GuiObject") or not plate.Visible then
+			return 0, 0
+		end
+		local corner = plate.AbsolutePosition - gui.AbsolutePosition + plate.AbsoluteSize
+		return corner.X, corner.Y
+	end
 	-- At the bottom, between the Power at the left and the dials at the right. Nothing where the row goes to the top: on
 	-- a low screen, on a touch screen, which has the Power in the middle, and where it has no room between them.
 	local function atBottom(count: number): (number?, number)
@@ -123,9 +133,8 @@ function WeaponBar.start()
 		view.Position = UDim2.fromScale(0.5, 0.5)
 		view.Size = UDim2.fromScale(0.8, 0.8)
 		local name = Ui.label(button, "", 13, Ui.fonts.title)
-		name.AnchorPoint = Vector2.new(0, 1)
-		name.Position = UDim2.fromScale(0, 1)
-		name.Size = UDim2.new(1, 0, 0, 16)
+		name.AnchorPoint = Vector2.new(0.5, 1)
+		name.Position = UDim2.fromScale(0.5, 1)
 		name.TextXAlignment = Enum.TextXAlignment.Center
 		name.TextWrapped = false
 		Ui.outline(name)
@@ -191,10 +200,11 @@ function WeaponBar.start()
 		local small = bottomLeft == nil
 		local usual = if small then PHONE_WIDTH else PC_WIDTH
 		local right = if small then PHONE_RIGHT else EDGE
+		local linesRight, linesBottom = lines()
 		if small then
 			-- The row stops before the pilot's buttons that reach as high as it does.
 			for _, box in TouchButtons.boxes(gui.AbsolutePosition) do
-				if box.top < PHONE_TOP + PICKED_RING + PHONE_CIRCLE + PHONE_NAME + GAP then
+				if box.top < math.max(PHONE_TOP, linesBottom) + PICKED_RING + PHONE_CIRCLE + PHONE_NAME + GAP then
 					right = math.max(right, gui.AbsoluteSize.X - box.left + GAP)
 				end
 			end
@@ -206,7 +216,8 @@ function WeaponBar.start()
 		row.Size = UDim2.fromOffset(#kinds * wide, tall)
 		if small then
 			row.AnchorPoint = Vector2.new(1, 0)
-			row.Position = UDim2.new(1, -right, 0, PHONE_TOP)
+			local left = gui.AbsoluteSize.X - right - #kinds * wide
+			row.Position = UDim2.new(1, -right, 0, WeaponPick.below(PHONE_TOP, left, linesRight, linesBottom))
 		else
 			row.AnchorPoint = Vector2.new(0, 1)
 			row.Position = UDim2.new(0, bottomLeft or 0, 1, -PC_BOTTOM)
@@ -233,7 +244,9 @@ function WeaponBar.start()
 			made.ring.Thickness = if picked then PICKED_RING else RING
 			made.name.Text = `{string.upper(WeaponPick.label(kind))} ×{count}`
 			-- Closer together the names would run into each other, so only the picked kind keeps its own.
+			-- It has the width of the design, also over a narrower picture.
 			made.name.Visible = picked or wide == usual
+			made.name.Size = UDim2.fromOffset(usual, 16)
 			made.name.TextSize = if small then 11 else 13
 			made.name.TextColor3 = if picked then Ui.colors.rust else Ui.colors.bone
 			made.badge.Visible = not small and at <= #KEYS
