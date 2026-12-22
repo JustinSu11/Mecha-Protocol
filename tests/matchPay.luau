@@ -140,9 +140,8 @@ local target = newMech()
 -- A match for one player, who deals 1,400 damage and destroys two equal mechs.
 local function fight(name: string): (any, any)
 	Fights.clear()
-	MatchPay.clear()
 	local player, mech = newPlayer(name), newMech()
-	MatchPay.forget(player)
+	MatchPay.begin({ player })
 	Fights.begin(mech)
 	Fights.record(mech, target, 700, "Shot", 2000)
 	Fights.record(mech, target, 700, "Shot", 2000)
@@ -188,6 +187,10 @@ player, mech = fight("Survivor")
 mech.held = 480
 MatchPay.finish(player, mech, nil, true, true)
 has(player, 2780, 300, 1, "Won alive")
+
+-- Someone who sits the next match out doesn't get the last match's card at its end.
+MatchPay.begin({ player, newPlayer("Fighter") })
+assert(player:GetAttribute("EarnedScrap") == nil and player:GetAttribute("Won") == nil, "The old card came back")
 
 -- A shot in the air when the mech goes still pays, and boosts count once for each part of the pay.
 boost = 2
