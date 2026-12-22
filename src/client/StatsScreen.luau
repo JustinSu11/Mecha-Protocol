@@ -526,8 +526,8 @@ function StatsScreen.start()
 			},
 		}
 		local seeWide = pick(92, 59)
-		local size = pick(34, 26)
-		local nameAt, buttonRoom, gap = pad + size + pick(12, 8), pad + seeWide + pick(14, 7), pick(8, 5)
+		local faceSize = pick(34, 26)
+		local nameAt, buttonRoom, gap = pad + faceSize + pick(12, 8), pad + seeWide + pick(14, 7), pick(8, 5)
 		-- A narrow window has no room for every number, and the names come first.
 		columns = ColumnFit.keep(columns, width - nameAt - buttonRoom, pick(110, 90), gap)
 		local head = ShopUi.tape(listPanel, pick(30, 24))
@@ -592,7 +592,7 @@ function StatsScreen.start()
 			local right = cells(row, function(column)
 				return columns[column].read(line)
 			end, pick(17, 13), fonts.number, ink)
-			face(row, line.id, line.name, pad, UDim.new(0.5, 0), size)
+			face(row, line.id, line.name, pad, UDim.new(0.5, 0), faceSize)
 			local name =
 				text(row, withClan(line.name, line.clan, if isMe then TAG_ON_WHITE else TAG_COLOR), pick(17, 13))
 			name.TextColor3 = ink
