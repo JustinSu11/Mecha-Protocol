@@ -3,6 +3,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Barrel = require("./Barrel")
 local Chassis = require("./Chassis")
+local EffectColor = require("./EffectColor")
 local LegSkin = require("./LegSkin")
 local MechLayout = require("./MechLayout")
 local Paint = require("./Paint")
@@ -14,11 +15,8 @@ local PartBlock = {}
 
 -- Block colors for parts that have no model yet.
 local COLORS: { [Parts.Kind]: Color3 } = {
-	Cpu = Color3.fromRGB(230, 190, 60),
 	Structure = Color3.fromRGB(130, 130, 135),
 	Movement = Color3.fromRGB(70, 110, 170),
-	Joint = Color3.fromRGB(170, 120, 70),
-	Arm = Color3.fromRGB(150, 95, 60),
 	Weapon = Color3.fromRGB(180, 60, 50),
 	Utility = Color3.fromRGB(80, 150, 90),
 }
@@ -59,26 +57,19 @@ end
 -- How dark the second color of an unpainted body block is, next to its first.
 local SHADE = 0.8
 
--- The kind whose color and pattern a body block shows. The big medium block shows its look instead.
-local function shownKind(id: string): Chassis.Kind?
-	local kind = Chassis.kind(Parts.block[id] or "")
-	return if kind and (kind.prefix ~= "" or Parts.list[id].size[1] == MechLayout.CELL) then kind else nil
-end
-
 -- The color of a body block before it is painted.
 local function bareColor(id: string, channel: number): Color3?
-	local kind = shownKind(id)
-	local rgb = kind and kind.color
-	if not rgb or channel > 2 then
+	local kind = Chassis.kind(Parts.block[id] or "")
+	if not kind or channel > 2 then
 		return nil
 	end
-	local color = Color3.fromRGB(rgb[1], rgb[2], rgb[3])
+	local color = Color3.fromRGB(kind.color[1], kind.color[2], kind.color[3])
 	return if channel == 1 then color else color:Lerp(Color3.new(), 1 - SHADE)
 end
 
 -- The pattern of a block's kind goes on metal. A finish the player picked goes over it.
 local function surfaceOf(id: string, finish: number?): string?
-	local kind = shownKind(id)
+	local kind = Chassis.kind(Parts.block[id] or "")
 	return if kind and not materialOf(finish) then kind.surface else nil
 end
 
@@ -86,8 +77,19 @@ end
 -- middle of each side. These meshes get the same pattern moved by half a tile.
 local HALF = "Half"
 
--- Part models keep the pieces of each channel in a folder with its name.
+-- The glowing seams of a model keep their own color until the player picks one for the effects.
+local function paintGlow(skin: Model, coat: Paint.Coat?)
+	local color, folder = EffectColor.of(coat and coat[EffectColor.CHANNEL]), skin:FindFirstChild("Glow")
+	for _, item in if color and folder then folder:GetDescendants() else {} do
+		if item:IsA("BasePart") and color then
+			item.Color = Color3.fromRGB(color[1], color[2], color[3])
+		end
+	end
+end
+
+-- Part models keep the pieces of each channel in a folder with its name. The effects have none: their pieces glow.
 local function paintSkin(id: string, skin: Model, coat: Paint.Coat?, finish: number?)
+	paintGlow(skin, coat)
 	local surface = surfaceOf(id, finish)
 	local material = materialOf(finish)
 	local centered = Parts.list[id].size[1] == MechLayout.CELL
@@ -97,8 +99,7 @@ local function paintSkin(id: string, skin: Model, coat: Paint.Coat?, finish: num
 			if item:IsA("BasePart") then
 				item.Color = color or item.Color
 				item.Material = material or item.Material
-				-- The accent stays plain, so that a look keeps its own details.
-				if surface and channel <= 2 then
+				if surface then
 					item.Material = Enum.Material.Metal
 					item.MaterialVariant = if centered and item:IsA("MeshPart") then surface .. HALF else surface
 				end
@@ -227,6 +228,10 @@ end
 
 -- A part without its own model yet borrows the one of its first design, or else the Junk one.
 local function templateOf(id: string): Model?
+	-- Cubes stay plain blocks, so that they can be joined and the pattern starts at their edge.
+	if Parts.block[id] and (Parts.shape[id] == "JunkCube" or Parts.shape[id] == "JunkFrame") then
+		return nil
+	end
 	local models = ReplicatedStorage:FindFirstChild("PartModels")
 	local template = models
 		and (
@@ -360,7 +365,7 @@ local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: n
 	block.Transparency = 1
 end
 
--- Where a part sits in its mech, measured from the CPU.
+-- Where a part sits in its mech, measured from the middle of the mech.
 function PartBlock.frame(spot: MechLayout.Spot): CFrame
 	local p, r, u, b = spot.position, spot.right, spot.up, spot.back
 	return CFrame.new(p.x, p.y, p.z, r.x, u.x, b.x, r.y, u.y, b.y, r.z, u.z, b.z)
@@ -388,6 +393,11 @@ function PartBlock.create(id: string, index: number, frame: CFrame, coat: Paint.
 	block.Material = materialOf(finish) or Enum.Material.Metal
 	block.MaterialVariant = surfaceOf(id, finish) or ""
 	block:SetAttribute("Index", index)
+	-- The devices of the players around it color its flames, sparks and current with this.
+	local effects = coat and coat[EffectColor.CHANNEL] or 0
+	if effects ~= 0 then
+		block:SetAttribute(EffectColor.ATTRIBUTE, effects)
+	end
 	local roll = Barrel.roll(id, frame)
 	if roll > 0 then
 		block:SetAttribute("Roll", roll)

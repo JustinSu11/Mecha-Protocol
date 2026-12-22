@@ -25,22 +25,28 @@ end
 
 -- It floats that far off its snap, straight out, and still counts as joined on.
 local build: BuildRules.Build = {
-	{ id = "JunkCpu" },
-	{ id = "JunkLeg", parent = 1, snap = 2 },
-	{ id = "JunkDrone", parent = 1, snap = 4 },
-	{ id = "JunkMachineGun", parent = 1, snap = 3 },
+	{ id = "JunkFrame" },
+	{ id = "JunkLeg", parent = 1, snap = 6 },
+	{ id = "JunkDrone", parent = 1, snap = 3 },
+	{ id = "JunkMachineGun", parent = 1, snap = 2 },
 }
-local owned = { JunkCpu = 1, JunkLeg = 1, JunkDrone = 1, JunkMachineGun = 1 }
-assert(#BuildRules.problems(build, owned) == 0 and #MechLayout.problems(build) == 0)
+local owned = { JunkLeg = 1, JunkDrone = 1, JunkMachineGun = 1 }
+local onGrid: BuildRules.Build = {
+	{ id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1 },
+	{ id = "JunkLeg", cell = { x = 0, y = -2, z = 0 }, face = 2 },
+	{ id = "JunkDrone", cell = { x = 1, y = 0, z = 0 }, face = 4 },
+	{ id = "JunkMachineGun", cell = { x = -2, y = 0, z = 0 }, face = 3 },
+}
+assert(#BuildRules.problems(onGrid, owned) == 0 and #MechLayout.problems(onGrid) == 0)
 local spots = MechLayout.place(build)
-local cpu = Parts.list.JunkCpu
-assert(spots[3].position.x == cpu.size[1] / 2 + 14 + drone.size[2] / 2, "The drone isn't 14 studs off the CPU")
+local frame = Parts.list.JunkFrame
+assert(spots[3].position.x == frame.size[1] / 2 + 14 + drone.size[2] / 2, "The drone isn't 14 studs off the frame")
 assert(spots[3].position.y == 0 and spots[3].position.z == 0 and spots[3].back.z == 1, "The drone doesn't face ahead")
--- It aims all the way around without a joint. A fixed gun next to it doesn't.
-assert(Aim.reach(build, 3) == 180 and Aim.reach(build, 4) == Aim.FIXED)
+-- It aims all the way around, like every gun.
+assert(Aim.reach("JunkDrone") == 180)
 -- A drone alone is a way to deal damage.
-table.remove(build, 4)
-assert(#BuildRules.problems(build, owned) == 0)
+table.remove(onGrid, 4)
+assert(#BuildRules.problems(onGrid, owned) == 0)
 
 -- It drifts around its spot without ever reaching its mech, and two drones don't move in step.
 assert(Drift.MOST == 2.5, "A drone drifts up to 2.5 studs around its spot")
@@ -169,12 +175,13 @@ assert(Barrel.adrift(floating, 1, CFrame.identity) == Vector3.zero)
 
 -- It holds its fire toward a part that its barrel touches, and fires past it. A mounted gun still fires straight ahead.
 local crowded: BuildRules.Build = {
-	{ id = "JunkCpu" },
-	{ id = "JunkLeg", parent = 1, snap = 2 },
-	{ id = "JunkDrone", parent = 1, snap = 4 },
-	{ id = "JunkBeam", parent = 1, snap = 5 },
-	{ id = "JunkMortar", parent = 4, snap = 4 },
-	{ id = "JunkMachineGun", parent = 1, snap = 3 },
+	{ id = "JunkFrame" },
+	{ id = "JunkLeg", parent = 1, snap = 6 },
+	{ id = "JunkDrone", parent = 1, snap = 3 },
+	{ id = "JunkRodHub", parent = 1, snap = 4 },
+	{ id = "JunkShortRod", parent = 4, snap = 3 },
+	{ id = "JunkMortar", parent = 5, snap = 1, turn = 1 },
+	{ id = "JunkMachineGun", parent = 1, snap = 2 },
 }
 local blocks: { any } = {}
 for index, spot in MechLayout.place(crowded) do
@@ -186,7 +193,7 @@ for index, spot in MechLayout.place(crowded) do
 		CFrame = CFrame.new(p.x, p.y, p.z, r.x, u.x, b.x, r.y, u.y, b.y, r.z, u.z, b.z),
 		Size = Vector3.new(size[1], size[2], size[3]),
 		GetAttribute = function()
-			return Aim.reach(crowded, index)
+			return Aim.reach(id)
 		end,
 		IsA = function()
 			return true
@@ -200,7 +207,7 @@ local mech: any = {
 }
 local pilotDrone = blocks[3]
 local nose = pilotDrone.Position + Vector3.new(0, 0, -6)
-local mortar = blocks[5]
+local mortar = blocks[6]
 local touched = mortar.CFrame:PointToObjectSpace(nose)
 local mortarSize = Parts.list.JunkMortar.size
 assert(Aim.inside(touched.X, touched.Y, touched.Z, mortarSize, true), "The mortar isn't at the nose")
@@ -208,9 +215,17 @@ assert(Barrel.muzzle(mech, pilotDrone, nose + Vector3.new(0, 0, -250)) == nil, "
 for _, way in { Vector3.new(250, 0, 0), Vector3.new(0, 250, 0), Vector3.new(0, 0, 250) } do
 	assert(Barrel.muzzle(mech, pilotDrone, pilotDrone.Position + way), "A drone should fire past the mortar")
 end
-local fixed = blocks[6]
+local fixed = blocks[7]
 assert(Barrel.muzzle(mech, fixed, fixed.Position + fixed.CFrame.LookVector * 250), "A mounted gun is held back")
-table.remove(blocks, 5)
+-- It turns a full circle, but holds its fire while its barrel would end inside the mech's own frame.
+for _, way in { Vector3.new(0, 0, 250), Vector3.new(0, 250, 0), Vector3.new(0, 250, 250) } do
+	assert(Barrel.muzzle(mech, fixed, fixed.Position + way), "A mounted gun can't aim up or behind it")
+end
+local frameAt = blocks[1].Position
+assert(Barrel.muzzle(mech, fixed, frameAt) == nil, "A gun fires through the frame it is mounted on")
+-- A mortar's shells leave upward, so the parts next to it don't hold it back.
+assert(Barrel.muzzle(mech, mortar, mortar.Position + (blocks[5].Position - mortar.Position).Unit * 250))
+table.remove(blocks, 6)
 assert(Barrel.muzzle(mech, pilotDrone, nose + Vector3.new(0, 0, -250)), "Nothing is in the way anymore")
 
 -- The model stays clear of the parts next to it, whichever way it faces, and never leaves its spot by more than MOST.

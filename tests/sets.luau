@@ -1,6 +1,6 @@
 --!strict
 -- The named sets of docs/references/effects/sets.md: every part of grades 7 to 12 is in exactly one of 30 sets, five in each
--- grade and seven parts in each, less the body blocks that left the sets, and a set has a way to move and a weapon.
+-- grade and seven parts in each, less the parts that left the game, and a set has a way to move and a weapon.
 local fs = require("@lune/fs")
 
 local Parts = require("../src/shared/Parts")
@@ -13,10 +13,13 @@ local WEAPONS = {
 	"Blade", "Fist", "Emp", "RamPlate",
 }
 
--- One set of each grade lost its frame, when body blocks became free. Nothing takes its place.
+-- How many parts a set lost on 2026-12-22, when body blocks became free and CPUs, beams, hinges, ball joints, arms and tails left the
+-- game. Nothing takes their place.
 -- stylua: ignore
-local LOST_BLOCK: { [string]: boolean } = {
-	["Blood Throne"] = true, Titan = true, Faultline = true, Fossil = true, Seraph = true, ["Event Horizon"] = true,
+local LOST: { [string]: number } = {
+	["Elephant Guard"] = 1, ["Red Banner"] = 1, ["Blood Throne"] = 3, Beastmaster = 2, Titan = 5, Glacier = 2, Faultline = 4, Earthquake = 1,
+	Doomsday = 2, ["Ice Age"] = 1, Meteor = 2, Fossil = 2, Reaper = 2, ["Heaven's Gate"] = 2, Seraph = 2, Sunrise = 2,
+	Pilgrim = 1, Nightmare = 1, ["World's End"] = 1, ["Zero Hour"] = 1, ["Forbidden Knowledge"] = 2, ["Event Horizon"] = 2,
 }
 
 local perGrade: { [number]: number } = {}
@@ -32,7 +35,7 @@ for _, set in Sets.list do
 	assert(not names[set.name], `Two sets are called {set.name}`)
 	names[set.name] = true
 	perGrade[set.grade] = (perGrade[set.grade] or 0) + 1
-	local parts = 7 - (if LOST_BLOCK[set.name] then 1 else 0)
+	local parts = 7 - (LOST[set.name] or 0)
 	assert(#set.kinds == parts, `{set.name} doesn't have {parts} parts`)
 	local moves, weapons = 0, 0
 	for _, kind in set.kinds do
@@ -66,5 +69,5 @@ for id, part in Parts.list do
 		)
 	end
 end
-assert(count == 204)
-print("ok: 204 parts in 30 named sets, each with a way to move and a weapon")
+assert(count == 168)
+print("ok: 168 parts in 30 named sets, each with a way to move and a weapon")

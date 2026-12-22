@@ -18,7 +18,7 @@ local long, quick = Parts.list.SalvageBlink.ability, Parts.list.StreetBlink.abil
 assert(long and math.abs(long.far - 220.5) <= 0.5 and math.abs(long.wait - 15.6) < 1e-9)
 assert(quick and math.abs(quick.wait - 8.4) < 1e-9 and quick.far < blink.far)
 
-assert(Ability.of({ "JunkCpu", "JunkLeg" }) == nil and Ability.of({ "JunkCpu", "JunkEmp", "JunkLeg" }) == emp)
+assert(Ability.of({ "JunkFrame", "JunkLeg" }) == nil and Ability.of({ "JunkFrame", "JunkEmp", "JunkLeg" }) == emp)
 assert(Ability.isOver(nil, 5) and Ability.isOver(5, 5) and not Ability.isOver(5.1, 5))
 -- A blink goes its whole way in the open, stops short of a wall, and never goes backward.
 assert(Ability.jump(150, nil) == 150 and Ability.jump(150, 400) == 150)
@@ -41,12 +41,12 @@ local RULE = "A mech can only carry one ability part"
 assert(not string.find(with({ "JunkBlink" }), RULE, 1, true), with({ "JunkBlink" }))
 assert(string.find(with({ "JunkBlink", "JunkEmp" }), RULE, 1, true), "Blink and EMP on one mech")
 assert(string.find(with({ "JunkBlink", "JunkBlink" }), RULE, 1, true), "Two blinks on one mech")
--- The builder says so in its Parts check, so its six checks still agree with the rules.
+-- The builder says so in its Parts check, so its five checks still agree with the rules.
 local BuildSummary = require("../src/shared/BuildSummary")
 local doubled = table.clone(StarterKit.build)
 table.insert(doubled, { id = "JunkBlink", cell = { x = 0, y = 2, z = 0 }, face = 1 })
 table.insert(doubled, { id = "JunkEmp", cell = { x = 0, y = 1, z = -1 }, face = 5 })
-local parts = BuildSummary.of(doubled, {}).checks[5]
+local parts = BuildSummary.of(doubled, {}).checks[4]
 assert(parts.name == "Parts" and not parts.ok and parts.text == "Only one ability part")
 -- The countdown never says 0 while there is still something to wait for.
 assert(Ability.left(nil, 5) == 0 and Ability.left(4, 5) == 0 and Ability.left(5, 5) == 0)

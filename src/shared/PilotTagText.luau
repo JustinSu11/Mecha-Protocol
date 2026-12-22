@@ -5,6 +5,9 @@ local PilotTagText = {}
 
 -- The room for the words in pixels, at text size 16. A display name can have 20 wide letters, with a clan tag of 4.
 PilotTagText.WIDTH, PilotTagText.HEIGHT = 460, 60
+-- How far the words sit above the point they hang from, in heights of them. It keeps them clear of a spectator's headset
+-- from any distance.
+PilotTagText.LIFT = 1.15
 
 -- Players choose their name and their clan's tag, so both are escaped before they go into rich text.
 local function safe(text: string): string

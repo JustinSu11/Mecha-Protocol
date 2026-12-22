@@ -30,18 +30,6 @@ toRam, toLeg = Damage.clash(ram, leg, 60, -50, 1, 1)
 assert(toRam == 0 and toLeg == 0, "Catching up slowly with a fleeing mech is a free bump")
 toRam, toLeg = Damage.clash(ram, leg, 15, 15, 1, 1)
 assert(toRam == 0 and toLeg == 0, "Two slow mechs bumping")
--- A spiked tail hits three times as hard as a plain one, whatever its grade and whichever of the two parts it is.
-for _, id in { "StreetTail", "WarlordTail", "CataclysmTail" } do
-	local tail, plain, cpu = Parts.list[id], Parts.list.JunkTail, Parts.list.JunkCpu
-	for _, speed in { 20, 60 } do
-		local back, hit = Damage.clash(tail, cpu, speed, 0, 1, 1)
-		local plainBack, plainHit = Damage.clash(plain, cpu, speed, 0, 1, 1)
-		assert(math.abs(hit - 3 * plainHit) < 1e-6 and math.abs(back - 3 * plainBack) < 1e-6, `{id} deals {hit}`)
-		local otherHit, otherBack = Damage.clash(cpu, tail, 0, speed, 1, 1)
-		assert(otherHit == hit and otherBack == back, `{id} hits differently from the other side`)
-	end
-	assert(math.abs(select(2, Damage.clash(tail, cpu, 60, 0, 1, 1)) - 240) < 1e-6, id)
-end
 toRam, toLeg = Damage.clash(ram, leg, 60, 0, 1.1, 2)
 assert(near(toLeg, 132) and near(toRam, 12), "A mech that deals more doesn't hurt itself more")
 
@@ -76,7 +64,7 @@ assert(table.concat(result.lost, " ") == `{rightFrame} {rightLeg}`, table.concat
 
 -- Like Robocraft's cubes, a part only falls off once nothing joins it to the rest: shooting out one frame of a
 -- ring of cubes leaves the others held from the other side.
-local ring: BuildRules.Build = { { id = "JunkCpu" } }
+local ring: BuildRules.Build = { { id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1 } }
 for _, c in { { 1, 0, 0, 4 }, { 2, 0, 0, 4 }, { 2, 0, 1, 6 }, { 1, 0, 1, 3 }, { 0, 0, 1, 3 } } do
 	table.insert(ring, { id = "JunkCube", cell = { x = c[1], y = c[2], z = c[3] }, face = c[4] })
 end
@@ -86,25 +74,25 @@ state = Damage.new(ring)
 result = Damage.hit(state, at(ring, "JunkCube", 1, 0, 0), 1000)
 assert(#result.lost == 1, "Cubes still joined the other way round fell off")
 
--- The CPU is not a weak point: without it, the strongest piece fights on.
+-- No part is a weak point: without the frame in the middle, the strongest piece fights on.
 local legsOnly: BuildRules.Build = {
-	{ id = "JunkCpu" },
-	{ id = "JunkBeam", parent = 1, snap = 2 },
-	{ id = "JunkLeg", parent = 2, snap = 1 },
-	{ id = "JunkLeg", parent = 2, snap = 2 },
-	{ id = "JunkCannon", parent = 1, snap = 4 },
+	{ id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1 },
+	{ id = "JunkFrame", cell = { x = 1, y = 0, z = 0 }, face = 4 },
+	{ id = "JunkLeg", cell = { x = 1, y = -2, z = 0 }, face = 2 },
+	{ id = "JunkLeg", cell = { x = 2, y = -2, z = 0 }, face = 2 },
+	{ id = "JunkCannon", cell = { x = -2, y = 0, z = 0 }, face = 3 },
 }
 state = Damage.new(legsOnly)
 result = Damage.hit(state, 1, 1000)
 assert(table.concat(result.lost, " ") == "1 5" and not result.exploded, "The legs outweigh the cannon")
-assert(near(Damage.powerLeft(state), 200 / 400))
+assert(near(Damage.powerLeft(state), 200 / 340))
 
 -- It explodes at exactly 25% too.
 state = Damage.new({
-	{ id = "JunkCpu" },
-	{ id = "JunkCannon", parent = 1, snap = 3 },
-	{ id = "JunkCannon", parent = 1, snap = 4 },
-	{ id = "JunkCannon", parent = 1, snap = 1 },
+	{ id = "JunkFrame" },
+	{ id = "JunkFrame", parent = 1, snap = 2 },
+	{ id = "JunkFrame", parent = 1, snap = 3 },
+	{ id = "JunkFrame", parent = 1, snap = 1 },
 })
 assert(not Damage.hit(state, 2, 1000).exploded and not Damage.hit(state, 3, 1000).exploded)
 assert(Damage.hit(state, 4, 1000).exploded and near(Damage.powerLeft(state), 0.25))
@@ -112,10 +100,10 @@ assert(not Damage.hit(state, 1, 1000).exploded, "A mech explodes only once")
 
 -- A shield takes damage for every part until it breaks. What is left of that hit goes through, and all of it counts.
 local shielded: BuildRules.Build = {
-	{ id = "JunkCpu" },
+	{ id = "JunkFrame" },
 	{ id = "JunkShield", parent = 1, snap = 1 },
-	{ id = "JunkCannon", parent = 1, snap = 4 },
-	{ id = "ForbiddenShield", parent = 1, snap = 3 },
+	{ id = "JunkCannon", parent = 1, snap = 3 },
+	{ id = "ForbiddenShield", parent = 1, snap = 2 },
 }
 state = Damage.new(shielded)
 assert(near(state.shield, 300 * 1.55 * 0.8), "Only the strongest shield counts")
@@ -193,7 +181,7 @@ for _ = 1, 20 do
 	end
 	assert(explosions == 1, `A long fight had {explosions} explosions`)
 end
-print("ok: collisions, broken parts, losing the CPU, the 25% rule, shields and 20 random fights")
+print("ok: collisions, broken parts, losing the first block, the 25% rule, shields and 20 random fights")
 
 -- A railgun shot goes on through a part it breaks, with what it has left. A shield or a part that holds stops it.
 assert(Damage.pierces(300, 180, 0) == 120, "300 through a part with 180 health goes on with 120")

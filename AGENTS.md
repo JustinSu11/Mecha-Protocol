@@ -16,7 +16,7 @@ Assume every change is broken until a machine proves otherwise.
 
 ## The game
 
-A Roblox arena game where players fight solo, in pairs or in trios, in mechs they build from parts. The players are prisoners in a robot junkyard, cloned each time they die and forced to fight again, and the arena is that junkyard. They pilot giant mechs from rigs in the hangar. Mechs can take any shape. A valid mech needs a CPU, a way to move and a way to deal damage. Parts come from play, loot boxes and the store, and players paint each part.
+A Roblox arena game where players fight solo, in pairs or in trios, in mechs they build from parts. The players are prisoners in a robot junkyard, cloned each time they die and forced to fight again, and the arena is that junkyard. They pilot giant mechs from rigs in the hangar. Mechs can take any shape. A valid mech needs a way to move and a way to deal damage, with every part joined to the rest. Parts come from play, loot boxes and the store, and players paint each part.
 
 **The game should feel like a spiritual successor to Robocraft, on Roblox.** Justin said so on 2026-12-18. Where the design doc doesn't say how something should feel, look up how Robocraft did it and start from there. Decisions in the design doc win over Robocraft. Carry over the feel only: never copy its models, maps, sounds, names, text or interface art. The screens may follow its style and layout, because Justin asked for that on 2026-12-21.
 

@@ -20,7 +20,7 @@ local MechStats = {}
 -- Hold is how hard it holds its course. At 1 it speeds up, stops and resists a push at the normal rate.
 -- Heft is how heavy it is for what carries it: 1 for the starter mech, more with more weight on each leg or wheel.
 -- A mech with more heft starts and stops slower, and its body bounces slower and deeper.
--- Height is how far the CPU's middle sits above the ground.
+-- Height is how far the middle of the grid sits above the ground.
 -- Balance is 1 for a mech that stands steady, and less for one that is too tall for how far apart its feet are.
 -- The feet are the box around everything that stands on the ground, from its lowest to its highest corner.
 export type Steer = "car" | "tank" | "strafe"

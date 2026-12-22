@@ -4,7 +4,7 @@
 
 Justin's words, 2026-12-19: "no pieces share the same effects otherwise it just looks cheap and like we didn't put thought into it".
 
-So each of the 198 parts of grades 7 to 12 has its own effect here, built from what the part is and what its name says. These are Claude's designs, to change when a better idea comes up while making the part. `tests/effects.luau` fails if a part is missing here or two parts have the same or nearly the same effect.
+So each of the 168 parts of grades 7 to 12 has its own effect here, built from what the part is and what its name says. These are Claude's designs, to change when a better idea comes up while making the part. `tests/effects.luau` fails if a part is missing here or two parts have the same or nearly the same effect.
 
 - **The glow** is part of the model: a mesh of its own, which no other part uses. It always shows, on every copy, also on phones.
 - **The movement** is the part's own `Wake` in `GradeEffects`. Only the best part of each mech shows it.
@@ -242,17 +242,6 @@ So each of the 198 parts of grades 7 to 12 has its own effect here, built from w
 | Smite | A short vertical bolt of white gold standing on the back of the hand | The bolt flickers into a new shape each time |
 | Final Blow | A dark fist with a heart of red light beating inside its palm | Each beat sends a faint shiver of red through the wrist |
 
-## CPUs
-
-| Part | The glow | The movement |
-| --- | --- | --- |
-| Overlord Core | A crown of orange prongs around an open core | Small arcs run around the crown from prong to prong |
-| Titan Mind | Brain-like folds of teal light behind a narrow window | A wave of brightness wanders through the folds |
-| Doom Engine | A countdown of glowing bars on the fins, yellow to red | Four bars count down, then it vents hot steam and starts over |
-| Last Thought | One single weak spark in a big empty cage | The spark goes almost out, then catches again |
-| Oracle | Three golden rings around a calm white eye | The rings turn in different directions, and the eye looks slowly around |
-| The Unthinkable | Impossible angles: a cube that seems inside out, in deep purple | The cube folds through itself without end |
-
 ## Ram plates
 
 | Part | The glow | The movement |
@@ -263,61 +252,6 @@ So each of the 198 parts of grades 7 to 12 has its own effect here, built from w
 | Meteor Plow | A blunt nose burned white by re-entry, black behind it | A curved bow wave of plasma stands in front |
 | Judgment | A line of light runs down the sword between two uneven pans | The groove flashes twice while the scales answer in turn |
 | Continent Splitter | The blade stands between the two hot faces of a split globe | Fire climbs both edges of the fault in four steps |
-
-## Beams
-
-| Part | The glow | The movement |
-| --- | --- | --- |
-| Warlord's Yoke | Hot chain links wrapped around both end weights | A wisp of smoke rises from each hot link |
-| Atlas Beam | A small teal globe carried in the middle of the truss | Five tiny lights travel around the globe |
-| Faultline Beam | The beam is broken in three places and held by glowing staples | The staples flash when the pieces shift |
-| Spine of the Last | Vertebrae with a pale green cord through them | A nerve signal shoots along the cord |
-| Pillar of Heaven | Fluted marble with light rising in every groove | The light climbs the grooves in slow drops |
-| Broken Axis | A pole snapped in two, with wild compass lines between the halves | The lines whip around, trying to join the halves |
-
-## Hinges
-
-| Part | The glow | The movement |
-| --- | --- | --- |
-| Warlord's Wrist | A spiked cuff with a red band below the spikes | The band tightens in steps, like a ratchet |
-| Titan Knuckle | A huge pin with a hot cross-shaped slot in its head | Grease smokes around the pin |
-| Fracture Hinge | An X-ray look: white break lines in a dark joint | The break lines knit together and crack again |
-| Amber Joint | Honey-colored amber with an insect shape in it | Light moves through the amber like a lamp behind it |
-| Gate of Heaven | Two tiny double doors, with bright white light in the gap | Gates of light move over the doors, which stay where they are |
-| Hinge of Fate | Three threads, gold, gray and red, wound around the pin | The three threads wind in alternating directions, and a break travels around each one |
-
-## Ball joints
-
-| Part | The glow | The movement |
-| --- | --- | --- |
-| Warlord's Shoulder | A round shield with a burning rim over the ball | Fire runs around the rim like a lit fuse |
-| Planet Socket | A banded gas planet as the ball, in teal and cream | The bands drift, and a storm spot passes by |
-| Rupture Socket | The cup has burst, with orange light in star-shaped tears | Pressure hisses out of the tears one by one |
-| Orbit Socket | Crossed orbit lines around a small dark ball | Dots race along the orbit lines |
-| Celestial Sphere | A glass star chart with golden constellations | One constellation after another lights up |
-| Black Pearl | A glossy black pearl with a moving violet shine | Dark water seems to ripple under the pearl |
-
-## Arms
-
-| Part | The glow | The movement |
-| --- | --- | --- |
-| Conqueror Arm | A laurel wreath of hot metal leaves around the cables | Leaf-shaped embers drop from the wreath |
-| Titan Arm | Muscle-like strands of glowing cable under the armor | Light runs down the cables, one by one |
-| Cataclysm Arm | A cracked pressure pipe along the piston with yellow light in it | Steam whistles out in bursts of different length |
-| Reaper Arm | Long finger bones lit from inside in ghostly green | A ragged sleeve of dark mist trails below the forearm |
-| Hand of God | Fine golden lines like those in a palm, over the whole forearm | The fingertips leave soft white lines in the air |
-| Forbidden Reach | Binding seals of dark red script around the arm, half torn off | The loose strips flutter and burn at their ends |
-
-## Tails
-
-| Part | The glow | The movement |
-| --- | --- | --- |
-| Warlord's Whip | A thin molten cord that runs out of the last link | The end cracks with a small flash |
-| Leviathan Tail | Deep-sea lights in two rows along the sides | The lights blink in waves toward the fin |
-| Aftershock | Plates that stand up along the back, red between them | Bands of light run down the plates toward the tip |
-| Meteor Trail | Small burning rocks tied into the cable | Each rock pulls a smoke thread of its own |
-| Serpent of Heaven | Pearl-white scales with a golden line down the back | A bright scale pattern slithers from root to tip |
-| Ouroboros | A snake head at the end that bites a ring of green fire | The ring of fire rolls through its jaws |
 
 ## Blinks
 

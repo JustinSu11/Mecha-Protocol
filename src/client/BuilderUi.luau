@@ -356,7 +356,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	end
 
 	-- The parts.
-	local kinds = KindColumn.create(root, "Cpu", calls.tab)
+	local kinds = KindColumn.create(root, calls.tab)
 	local search = Instance.new("TextBox")
 	search.BackgroundColor3 = Ui.colors.steel
 	search.BackgroundTransparency = Ui.PANEL_FADE
