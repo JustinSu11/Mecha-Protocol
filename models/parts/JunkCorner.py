@@ -1,7 +1,8 @@
-from kit.chassis import COLORS, build_cell
+from kit.shapes import GRAY as COLORS
+from kit.shapes import shape
 
 GRADE = "Junk"
 
 
 def build():
-    return build_cell("Corner")
+    return shape("Corner")

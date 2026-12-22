@@ -48,11 +48,13 @@ Together 361,222 triangles, with 11 to 15 meshes each. The designs, the colors a
 
 **Checked:** `lune run models` passes all 24. Every leg stays in its block of 30 x 40 x 12 studs, and no piece hangs loose. The name of each mesh says whether it belongs to the thigh, the shin or the foot.
 
-**Not done:** nobody has seen them in Studio yet.
+**In the game:** all 24 are in the shared place since version 175 (backup 166). They bend in the right place there only after `dev` is synced.
+
+**Not done:** nobody has looked at them on a phone or in a full match.
 
 ## The second and third design in every rarity
 
-Justin asked for several designs in each rarity on 2026-12-22. These 48 come next to the 24 above, with the same stats, joints and block. Justin approved them the same day. They aren't uploaded yet. Every hooked leg has a blade of its own and every arched leg a thigh of its own. The other piece may come back in another leg. `HOOKED` and `HIGH` in `models/kit/spiderleg2.py` say which leg has what. The names, colors, designs and sets are Claude's choice.
+Justin asked for several designs in each rarity on 2026-12-22. These 48 come next to the 24 above, with the same stats, joints and block. Justin approved them the same day. They are in the shared place since version 175 (backup 166). Every hooked leg has a blade of its own and every arched leg a thigh of its own. The other piece may come back in another leg. `HOOKED` and `HIGH` in `models/kit/spiderleg2.py` say which leg has what. The names, colors, designs and sets are Claude's choice.
 
 ### Hooked
 
@@ -120,4 +122,4 @@ Justin asked for several designs in each rarity on 2026-12-22. These 48 come nex
 | Eleventh Hour, `ForbiddenArchSpiderLeg2` | Two long cones that nearly meet in the middle, where the light shows | Black cones with blood red light in the gap | Zero Hour | 17,646 | 13 |
 | Banned Verse, `ForbiddenArchSpiderLeg3` | The arch has burst into five pieces that hang further apart toward the knee | Black shards that burst away from magenta light | Forbidden Knowledge | 15,737 | 13 |
 
-Together 789,219 triangles in 627 meshes. `lune run models` passes all 48, every leg stays in its block and nothing is loose. Nobody has seen them in Studio yet.
+Together 789,219 triangles in 627 meshes. `lune run models` passes all 48, every leg stays in its block and nothing is loose. Nobody has looked at them on a phone or in a full match yet.
