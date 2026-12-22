@@ -1,0 +1,41 @@
+Absolute Zero (ForbiddenBlink2, ForbiddenBlink2Full), Studio test on Justin's PC, 2026-12-22
+Code: tmp/icewolf-upload at 811a670, in a local copy made from dragon-test.rbxl. The shared place was opened once for the upload and closed without saving.
+
+PASSED
+- Upload: 12 of 12 meshes, no failures. IDs in mesh-ids.txt.
+- Build: light model 6 meshes, 0 bones. Full model 6 meshes, 22 bones.
+- Colors: several blues, thin white edges, dark ring, crimson cracks. Nothing looks greyer. The ice is a little brighter and more saturated than in approved.mp4 (daylight in the arena).
+- Mounts: upright on the front and the left side, looks up on top, hangs head down underneath.
+- Movement: breathes and looks around, the head stays on the neck. The small shards stay in place and only float.
+- Breath leaves the mouth, away from the mech.
+- Walking: the effects' holder stayed exactly on the wolf's model (0.000 studs of drift) while the body moved up to 20.7 studs from its block.
+- In the way of the aim: model, breath, cold air, snow and both lights changed in the same frame, 0.98 see-through and back, twice.
+- Model switch: position, shape and color hold.
+- No script errors in the output in the last speed run. It was not read after the other runs.
+
+DIFFERENT FROM THE JOB
+1. Cold air can't be seen on any side. It runs, but stays behind the blizzard in the ring. See wolf-hidden-snow-and-cold-air.jpg.
+2. Snow is only a few faint dots. Most of it stays inside the fur.
+3. Painted green (palette 10, Toxic): cracks and eyes turn green, breath and snow stay almost white (f7fff0 and eaffd8).
+4. The blizzard in the ring still turns, once in 8 seconds, as ice-wolf.md says. The job says "nothing circles". Justin's words were "no swirling of the ice shards".
+5. The light of the ring makes a small white spot on the mech next to the housing. It is stronger than in approved.mp4 on top and underneath, and visible from the player camera.
+6. At the switch (430 studs going away, 400 coming back) that spot goes off and on at once, and a turned head snaps to its resting pose. Small at that distance.
+
+FPS, 32 mechs asked for, one wolf each, 20 s after 15 s of waiting, camera follows the middle of the crowd
+run                              avg    median ms  p99 ms  worst ms  mechs  wolves  on screen (start/middle/end)
+as it is, 1                      59.9   16.63      21.61   29.4      32     31      29/31/22
+without ShowpiecePlayer.start    60.0   16.68      19.32   31.8      30     28      26/26/24
+with the wolves removed          60.0   16.70      18.68   21.2      29     0       27/23/25
+as it is, 2                      60.0   16.65      21.96   37.2      32     31      31/25/27
+- Counted at the end of each run. Mechs walk, fall over and lose parts, so the runs are not identical.
+- An earlier "as it is" run (59.9) had only about 8 mechs in view and is left out.
+- 3 wolves with full effects and 1 with reduced effects were active. Studio seems capped at 60. The Roblox player and Blender were open.
+- Starter mechs with 10 parts, not big ones.
+
+NOT CHECKED
+- The builder screen: the green coat went through the test build, which uses the same PartBlock.create. Painting by hand and the Reset button were not tried.
+- The right side and the back of a mech. Cloaking. Phones.
+- The mouse: simulated mouse moves didn't turn the player camera, so a scripted camera swung the crosshair over the part.
+- The switch at 830 studs. The walk-away was a moving camera with a narrow view, not a walking player.
+
+The close-ups are zoomed in (48 degrees) from about 40 studs, with "Armed" off on this client so the part didn't fade.
