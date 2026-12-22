@@ -65,7 +65,7 @@ local function placeOf(plant: Looks.Plant): (CFrame, Vector3)
 		-- It lies on the slanted side, which goes through the middle of the cell.
 		local normal = (up + out).Unit
 		return CFrame.fromMatrix(middle, normal:Cross(up - out).Unit, normal), Vector3.new(SLANT, 1, SLANT)
-	elseif plant.piece == "Edge" or plant.piece == "Vine" then
+	elseif plant.face ~= 1 then
 		-- From the upper edge of the side, with its front away from the mech.
 		return CFrame.lookAlong(middle + (out + up) * CELL / 2, out), Vector3.one
 	end
