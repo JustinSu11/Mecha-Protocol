@@ -15,6 +15,7 @@ assert(name("Crate", "Rustbox", 3) == "3 Rustboxes", "a box needs its own plural
 assert(name("Part", "ExtinctionCannon") == Parts.list.ExtinctionCannon.name)
 assert(name("Palette", Paint.packs[1].id) == `{Paint.packs[1].name} palette`)
 assert(name("Banner", "Wreck") == "Wreck banner")
+assert(name("Pack", "Welder") == "Welder's pack")
 assert(name("Look", "Overgrown") == "Overgrown mech look")
 assert(name("ServerBoost", "Scrap") == "2x Scrap for everyone here")
 assert(name("Overtime", "") == "Overtime for 5 fights")

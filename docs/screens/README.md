@@ -96,7 +96,7 @@ A row further down the page waits until the player scrolls to it. The durations 
 
 ## Extras
 
-Approved by Justin on 2026-12-21. The boost cards come from Steal a Brainrot's server luck card, and the numbered copies from Roblox Marketplace limiteds. In the game all groups share one page. The rays behind every picture take 24 seconds for one turn, and stand still for players who turned on reduced motion.
+Approved by Justin on 2026-12-21. The boost cards come from Steal a Brainrot's server luck card, and the numbered copies from Roblox Marketplace limiteds. The tab has three pages since 2026-12-22, from the plan Justin picked that day: Small items with the server boosts, Packs with the starter pack on top, and Looks with the limited palettes. It opens on Packs until the player has the starter pack. The rays behind every picture take 24 seconds for one turn, and stand still for players who turned on reduced motion.
 
 A mech look has a card on this tab and a page of its own: [in a fight](extras/look-fight-pc.jpg) ([phone](extras/look-fight-phone.jpg)), [arriving](extras/look-arrive-pc.jpg), [destroyed](extras/look-die-pc.jpg), [once worn](extras/look-worn-pc.jpg) and [the card](extras/look-card-pc.jpg). Designed by Claude on 2026-12-22, and shown to Justin the same day. The page shows the look on the player's own mech in the game, not in a film: Valorant's players [were unhappy](https://dexerto.com/valorant/valorant-players-demand-simple-and-clean-skin-preview-2883469) when its preview became a film that didn't show the item they were buying. The mech stands in the hangar with a panel at the side, as in Robocraft's Robot Shop. The section stays hidden until the pieces of a look are in the place.
 
@@ -106,7 +106,8 @@ The starter pack came on 2026-12-22, in the same approved look, and Justin had t
 | --- | --- | --- |
 | Starter pack | [pc](extras/starter-pc.jpg) | [phone](extras/starter-phone.jpg), [low phone](extras/starter-phone-small.jpg) (the card gets flatter, so its price shows without scrolling) |
 | Server boosts | [pc](extras/boosts-pc.jpg) | [phone](extras/boosts-phone.jpg) |
-| Small items (only Overtime is built, beside the server boosts) | [pc](extras/small-pc.jpg) | [phone](extras/small-phone.jpg) |
+| Small items | [pc](extras/small-pc.jpg) | [phone](extras/small-phone.jpg) |
+| Packs | [pc](extras/packs-pc.jpg) | [phone](extras/packs-phone.jpg) |
 | Limited palettes | [pc](extras/limited-pc.jpg) | [phone](extras/limited-phone.jpg) |
 
 ## The other screens, Robocraft look
