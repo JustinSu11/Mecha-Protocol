@@ -13,13 +13,15 @@ Never publish. Only touch the things named here. Measure first, in a local copy,
 Use the same local test place as last time (worktree D:\projects\mp-body-blocks; pull this branch), with this branch's code.
 
 1. **The four shapes:** put `upload/MechaShapes2.rbxmx` (batch shapes2) into the Plugins folder, open the LOCAL copy, set Workspace attribute BuildKitModels = true. It uploads JunkSlope, JunkCorner, JunkInnerCorner and JunkPyramid, one mesh each. Keep the MESH lines. Then take the plugin out of the folder again.
-2. **The surfaces:** upload the six pictures in `upload/surfaces` (small web server on 127.0.0.1, then the Studio connector's upload_image). Put the ids in here and run it with execute_luau in edit mode:
+2. **The surfaces:** upload the twelve pictures in `upload/surfaces` (keep the ids of the six you have already; the `Half` ones are the same patterns moved by half a tile, for the slopes and round shapes) (small web server on 127.0.0.1, then the Studio connector's upload_image). Put the ids in here and run it with execute_luau in edit mode:
 
 ```lua
-local ids = { Heavy = { "COLOR", "NORMAL" }, Light = { "COLOR", "NORMAL" }, Compact = { "COLOR", "NORMAL" } }
+local ids = {
+	HeavyBlock = { "COLOR", "NORMAL" }, LightBlock = { "COLOR", "NORMAL" }, CompactBlock = { "COLOR", "NORMAL" },
+	HeavyBlockHalf = { "COLOR", "NORMAL" }, LightBlockHalf = { "COLOR", "NORMAL" }, CompactBlockHalf = { "COLOR", "NORMAL" },
+}
 local MaterialService = game:GetService("MaterialService")
-for kind, maps in ids do
-	local name = kind .. "Block"
+for name, maps in ids do
 	local variant = MaterialService:FindFirstChild(name) or Instance.new("MaterialVariant")
 	variant.Name = name
 	variant.BaseMaterial = Enum.Material.Metal
