@@ -33,14 +33,21 @@ local ONLINE = Color3.fromHex("#5fd3ff")
 local ROBUX = utf8.char(0xE002)
 -- Screens lower than this get the phone's sizes, in pixels.
 local SHORT = 500
+-- So do narrower ones, or the panel would cover the pilot.
+local NARROW = 1000
+-- The most of a wide screen's width the panel takes, so the pilot has room beside it. It is the phone design's share.
+local PANEL_SHARE = 0.62
 local TITLE_WIDTH, CLOSE_WIDTH = 74, 60
 -- How long a problem stays, and how long a button that can't be undone waits for its second tap, in seconds.
 local NOTE_TIME, SURE_TIME = 5, 3
 -- Read the board and the clan again after this many seconds while the window is open.
 local KEEP_BOARD, KEEP_INFO = 60, 20
--- Where the pilot stands on the screen while the window is open, as a share of its width, and how fast the view gets
--- there. On Top clans the panel covers them, because the podium stands at the left.
-local STAND_AT, STAND_BEHIND, SLIDE_RATE = 0.25, 0.75, 8
+-- While the window is open, the pilot stands in the middle of the free part of the screen. On Top clans they stand
+-- here instead, as a share of the screen's width, behind the panel, because the podium is at the left. The rate is how
+-- fast the view gets there.
+local STAND_BEHIND, SLIDE_RATE = 0.75, 8
+-- How near and far the view may be from the pilot meanwhile, in studs.
+local NEAR, FAR = 9, 16
 local WALL_GAP = 0.5
 -- A button's width: this much, and room for each letter as a share of the text's size. Measuring the text would wait
 -- for Roblox in the middle of drawing.
@@ -133,6 +140,8 @@ function ClanScreen.start()
 	-- Set while Roblox's purchase window is open, to start the clan once the purchase arrives.
 	local isBuying = false
 	local isBusy = false
+	-- Whether the last try to read the board failed.
+	local isBoardLost = false
 	local note, noteUntil = "", 0
 	local sure, sureUntil = "", 0
 	-- Texts that count down, and what they say.
@@ -140,7 +149,8 @@ function ClanScreen.start()
 	local render: () -> ()
 
 	local function isSmall(): boolean
-		return body.AbsoluteSize.Y + ShopUi.HEADER_HEIGHT < SHORT
+		local size = body.AbsoluteSize
+		return size.Y + ShopUi.HEADER_HEIGHT < SHORT or size.X < NARROW
 	end
 	local function pick(big: number, small: number): number
 		return if isSmall() then small else big
@@ -171,9 +181,13 @@ function ClanScreen.start()
 			boardAt = os.clock()
 			local ok, answer = ClanLink.ask("board")
 			if ok and type(answer) == "table" then
-				board = answer :: { Clans.BoardRow }
-			elseif tab == TABS[2] then
-				say(answer)
+				board, isBoardLost = answer :: { Clans.BoardRow }, false
+			else
+				-- Asks again with the next load, not only after KEEP_BOARD.
+				boardAt, isBoardLost = -math.huge, true
+				if tab == TABS[2] then
+					say(answer)
+				end
 			end
 			render()
 		end
@@ -402,7 +416,7 @@ function ClanScreen.start()
 		end
 		local list, bottom = listAt(top + head, (#pilots + if isOpen then 1 else 0) * tall, foot)
 		local y = 0
-		for _, pilot in pilots do
+		for at, pilot in pilots do
 			local actions = Clans.actions(mine, pilot.role)
 			local isManaged = pilot.user == managed and #actions > 0
 			local row = line(list, y, tall, isManaged)
@@ -433,6 +447,12 @@ function ClanScreen.start()
 				hit.Activated:Connect(function()
 					managed = if isManaged then nil else pilot.user
 					render()
+					-- On a low screen the buttons can open below the edge of the list.
+					local fresh = panel:FindFirstChild("List")
+					if not isManaged and fresh and fresh:IsA("ScrollingFrame") then
+						local low = at * tall + tall - fresh.Size.Y.Offset
+						fresh.CanvasPosition = Vector2.new(0, math.max(fresh.CanvasPosition.Y, low))
+					end
 				end)
 			end
 			if isManaged then
@@ -440,7 +460,7 @@ function ClanScreen.start()
 				y += tall
 				local gap = pick(12, 8)
 				local share = 1 / #actions
-				for at, action in actions do
+				for place, action in actions do
 					local key = `{action}{pilot.user}`
 					local title = if NEEDS_SURE[action]
 						then askSure(key, ACTION_NAMES[action])
@@ -450,7 +470,7 @@ function ClanScreen.start()
 						else smallButton(choices, title, "Plain", pick(34, 31), pick(15, 12))
 					button.AnchorPoint = Vector2.new(0, 0.5)
 					local width = -(2 * pad - gap) * share - gap
-					button.Position = UDim2.new((at - 1) * share, pad + (at - 1) * (width + gap), 0.5, 0)
+					button.Position = UDim2.new((place - 1) * share, pad + (place - 1) * (width + gap), 0.5, 0)
 					button.Size = UDim2.new(share, width, 0, pick(34, 31))
 					button.Activated:Connect(function()
 						if not NEEDS_SURE[action] or isSure(key) then
@@ -737,8 +757,11 @@ function ClanScreen.start()
 		end
 		local list, bottom = listAt(top, math.max(#rows, 1) * tall, foot)
 		if #rows == 0 then
-			local empty =
-				text(line(list, 0, tall), if board then "No clan has scored yet this week" else "Loading", pick(15, 12))
+			local words = if board
+				then "No clan has scored yet this week"
+				elseif isBoardLost then "The list can't be reached right now"
+				else "Loading"
+			local empty = text(line(list, 0, tall), words, pick(15, 12))
 			empty.TextColor3 = colors.dim
 			empty.Position, empty.Size = UDim2.fromOffset(pad, 0), UDim2.new(1, -2 * pad, 1, 0)
 		end
@@ -891,7 +914,10 @@ function ClanScreen.start()
 		local width = if page == "Start" then pick(560, 500) else pick(640, 520)
 		local margin = pick(16, 8)
 		panel.Position = UDim2.new(1, -margin, 0, pick(14, 8))
-		panel.Size = UDim2.fromOffset(math.min(width, body.AbsoluteSize.X - 2 * margin), tall)
+		local size = body.AbsoluteSize
+		local isWide = size.X > size.Y + ShopUi.HEADER_HEIGHT
+		local most = if isWide then math.floor(size.X * PANEL_SHARE) else size.X - 2 * margin
+		panel.Size = UDim2.fromOffset(math.min(width, most), tall)
 		panel:SetAttribute("Page", page)
 		local fresh = panel:FindFirstChild("List")
 		if fresh and fresh:IsA("ScrollingFrame") and wasOn == page then
@@ -978,36 +1004,60 @@ function ClanScreen.start()
 		end
 	end)
 
-	-- Moves the view sideways, so the pilot stands in the free part of the screen and not behind the panel. It only
-	-- moves it: Roblox's camera keeps its angle from one frame to the next, so turning it would add up.
-	local slide = 0
+	-- Moves the view closer and sideways, so the pilot stands in the free part of the screen and not behind the panel. It
+	-- only moves it: Roblox's camera keeps its angle from one frame to the next, so turning it would add up.
+	local slide, closeness = 0, 0
 	local solid = RaycastParams.new()
 	solid.RespectCanCollide = true
 	RunService:BindToRenderStep("ClanView", Enum.RenderPriority.Camera.Value + 1, function(step: number)
-		local camera = workspace.CurrentCamera
-		if not camera or camera.CameraType == Enum.CameraType.Scriptable then
-			slide = 0
+		local camera, character = workspace.CurrentCamera, player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if
+			not camera
+			or not character
+			or camera.CameraSubject ~= humanoid
+			or camera.CameraType == Enum.CameraType.Scriptable
+		then
+			slide, closeness = 0, 0
 			return
 		end
+		local isShown = menu.isShown()
+		local screen = camera.ViewportSize
 		-- An upright phone has no free part.
-		local isWide = camera.ViewportSize.X > camera.ViewportSize.Y
-		local goal = if not menu.isShown() or not isWide then 0.5 elseif tab == TABS[2] then STAND_BEHIND else STAND_AT
-		slide += (0.5 - goal - slide) * (1 - math.exp(-SLIDE_RATE * step))
-		if math.abs(slide) < 0.002 then
+		local goal = if not isShown or screen.X <= screen.Y
+			then 0.5
+			elseif tab == TABS[2] then STAND_BEHIND
+			else panel.AbsolutePosition.X / 2 / screen.X
+		local share = 1 - math.exp(-SLIDE_RATE * step)
+		slide += (0.5 - goal - slide) * share
+		closeness += ((if isShown then 1 else 0) - closeness) * share
+		if closeness < 0.002 and math.abs(slide) < 0.002 then
 			return
 		end
-		local away = (camera.CFrame.Position - camera.Focus.Position).Magnitude
-		local halfWide = math.tan(math.rad(camera.FieldOfView / 2)) * camera.ViewportSize.X / camera.ViewportSize.Y
-		local shift = 2 * slide * halfWide * away
-		local way = camera.CFrame.RightVector * math.sign(shift)
-		local length = math.abs(shift)
-		local character = player.Character
-		solid.FilterDescendantsInstances = if character then { character } else {}
-		local hit = workspace:Raycast(camera.CFrame.Position, way * (length + WALL_GAP), solid)
-		if hit then
-			length = math.max(hit.Distance - WALL_GAP, 0)
+		solid.FilterDescendantsInstances = { character }
+		-- How far the view can go that way before something is in it.
+		local function reach(from: Vector3, way: Vector3, length: number): number
+			local hit = workspace:Raycast(from, way * (length + WALL_GAP), solid)
+			return if hit then math.max(hit.Distance - WALL_GAP, 0) else length
 		end
-		camera.CFrame += way * length
+		-- After a round the camera is still as far out as it was for the mech, with other mechs in between.
+		local middle, back = camera.Focus.Position, -camera.CFrame.LookVector
+		local away = (camera.CFrame.Position - middle).Magnitude
+		local wanted = away + (math.clamp(away, NEAR, FAR) - away) * closeness
+		local distance = reach(middle, back, wanted)
+		local halfWide = math.tan(math.rad(camera.FieldOfView / 2)) * screen.X / screen.Y
+		local shift = 2 * slide * halfWide * distance
+		local side = camera.CFrame.RightVector * math.sign(shift)
+		local spot = middle + back * distance
+		camera.CFrame = camera.CFrame.Rotation + spot + side * reach(spot, side, math.abs(shift))
+		if away < NEAR and isShown then
+			-- Roblox hides the pilot when the player has zoomed all the way in.
+			for _, item in character:GetDescendants() do
+				if item:IsA("BasePart") or item:IsA("Decal") then
+					item.LocalTransparencyModifier = 0
+				end
+			end
+		end
 	end)
 
 	-- Shows the tag being typed over the player's own head. Only they see it, and it goes when they leave the page.
