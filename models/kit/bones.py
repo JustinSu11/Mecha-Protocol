@@ -122,6 +122,9 @@ def lighten(objects, triangles, smallest=None):
             mesh = bpy.data.meshes.new(channel)
             bm.to_mesh(mesh)
             bm.free()
+            if mesh.color_attributes:
+                # Only the active colors get exported.
+                mesh.color_attributes.active_color_index = mesh.color_attributes.render_color_index = 0
             for material in o.data.materials:
                 mesh.materials.append(material)
             new = bpy.data.objects.new(channel, mesh)

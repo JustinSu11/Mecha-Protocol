@@ -210,7 +210,10 @@ local nose = pilotDrone.Position + Vector3.new(0, 0, -6)
 local mortar = blocks[6]
 local touched = mortar.CFrame:PointToObjectSpace(nose)
 local mortarSize = Parts.list.JunkMortar.size
-assert(Aim.inside(touched.X, touched.Y, touched.Z, mortarSize, true), "The mortar isn't at the nose")
+assert(
+	Aim.crosses(touched, Vector3.zero, Vector3.new(mortarSize[1], mortarSize[2], mortarSize[3]), true),
+	"The mortar isn't at the nose"
+)
 assert(Barrel.muzzle(mech, pilotDrone, nose + Vector3.new(0, 0, -250)) == nil, "A drone fires into the mortar")
 for _, way in { Vector3.new(250, 0, 0), Vector3.new(0, 250, 0), Vector3.new(0, 0, 250) } do
 	assert(Barrel.muzzle(mech, pilotDrone, pilotDrone.Position + way), "A drone should fire past the mortar")
@@ -225,6 +228,24 @@ local frameAt = blocks[1].Position
 assert(Barrel.muzzle(mech, fixed, frameAt) == nil, "A gun fires through the frame it is mounted on")
 -- A mortar's shells leave upward, so the parts next to it don't hold it back.
 assert(Barrel.muzzle(mech, mortar, mortar.Position + (blocks[5].Position - mortar.Position).Unit * 250))
+-- A cannon on a single cube is long enough for its barrel to come out on the other side. It still doesn't fire through it.
+local thin: { any } = {
+	{ Name = "JunkCube", CFrame = CFrame.new(-11, 0, 0), Size = Vector3.new(10, 10, 10) },
+	{ Name = "JunkCannon", Position = Vector3.zero, CFrame = CFrame.identity, Size = Vector3.new(12, 12, 36) },
+}
+for _, block in thin do
+	block.GetAttribute, block.IsA = fixed.GetAttribute, fixed.IsA
+end
+local small: any = {
+	GetChildren = function()
+		return thin
+	end,
+}
+assert(
+	Barrel.muzzle(small, thin[2], Vector3.new(-900, 0, 0)) == nil,
+	"A cannon fires through the cube it is mounted on"
+)
+assert(Barrel.muzzle(small, thin[2], Vector3.new(900, 0, 0)) and Barrel.muzzle(small, thin[2], Vector3.new(0, 0, 900)))
 table.remove(blocks, 6)
 assert(Barrel.muzzle(mech, pilotDrone, nose + Vector3.new(0, 0, -250)), "Nothing is in the way anymore")
 

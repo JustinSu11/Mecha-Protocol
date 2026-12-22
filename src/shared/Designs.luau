@@ -217,6 +217,54 @@ Designs.list = {
 		{ name = "Green Jaws", set = "Nightmare" },
 		{ name = "Splinter Sun", set = "World's End" },
 	},
+	JunkMortar = {
+		{ name = "Boiler Shot" },
+		{ name = "Drain Lobber" },
+	},
+	SalvageMortar = {
+		{ name = "Organ Grinder" },
+		{ name = "Muffler Rack" },
+	},
+	StreetMortar = {
+		{ name = "Rooftop Drum" },
+		{ name = "Curb Jumper" },
+	},
+	RiotMortar = {
+		{ name = "Crowd Drummer" },
+		{ name = "Kettle Drum" },
+	},
+	MilitaryMortar = {
+		{ name = "Dug In" },
+		{ name = "Long Arm" },
+	},
+	SiegeMortar = {
+		{ name = "Belfry" },
+		{ name = "Stone Thrower" },
+	},
+	WarlordMortar = {
+		{ name = "Three Banners", set = "Red Banner" },
+		{ name = "Raid Bells", set = "Night Raid" },
+	},
+	ColossusMortar = {
+		{ name = "Magma Pipe", set = "Volcano" },
+		{ name = "Titan's Grip", set = "Titan" },
+	},
+	CataclysmMortar = {
+		{ name = "Second Tremor", set = "Earthquake" },
+		{ name = "Rift Vent", set = "Faultline" },
+	},
+	ExtinctionMortar = {
+		{ name = "Crater Maker", set = "Meteor" },
+		{ name = "Old Bones", set = "Fossil" },
+	},
+	GodMortar = {
+		{ name = "Sun Bell", set = "Final Judgment" },
+		{ name = "The Gavel", set = "Heaven's Gate" },
+	},
+	ForbiddenMortar = {
+		{ name = "Three Moons", set = "Event Horizon" },
+		{ name = "Unsaid", set = "Forbidden Knowledge" },
+	},
 } :: { [string]: { Design } }
 
 return Designs

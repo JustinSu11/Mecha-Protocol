@@ -296,6 +296,16 @@ assert(stuck.steer == "strafe")
 -- Only a mech on nothing but legs crouches.
 assert(starter.crouch and not mixed.crouch and not car.crouch and not stuck.crouch)
 
+-- Stance: a walker's feet are close together for how high its weight is, and a car's are far apart. A taller walker has
+-- less, and one with its feet further apart has more.
+local BotBuilds = require("../src/server/BotBuilds")
+assert(MechStats.of(BotBuilds.list[1]).stance < 0.5, "A walker is easy to knock over")
+assert(MechStats.of(BotBuilds.list[3]).stance > 1.5, "A car is hard to knock over")
+local taller = with(function(build)
+	table.insert(build, { id = "JunkFrame", parent = 4, cell = { x = -1, y = 3, z = 0 }, face = 1 })
+end)
+assert(taller.stance < starter.stance, `A taller mech is easier to knock over: {taller.stance}, {starter.stance}`)
+
 print(
 	"ok: steering, drift, anchor, thrusters, spinning, speed, weight, turning, lost movement parts and the load test mech"
 )
