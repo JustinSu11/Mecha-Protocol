@@ -514,6 +514,25 @@ for name, height in lands do
 		assert(most < reach, `A wheel or track of the {kind} on {name} hung {most} studs over the ground`)
 	end
 end
+-- On a bridge 58 studs wide the wheels of a car stand on it, but its corners are past the edges. In Studio, on
+-- 2026-12-22, a device that only watched took it for flying and kept the wheels 1 stud up.
+land = function(x)
+	return if math.abs(x) <= 29 then 0 else -500
+end
+do
+	local numbers = MechStats.of(BotBuilds.list[3])
+	local low, high = numbers.feetLow, numbers.feetHigh
+	assert(low.x < -29 and high.x > 29, "The corners of this car should be past the edges")
+	local parked: any, parkedRoot: any, _, parkedStats = mechWith(0, 0)
+	parkedStats.Steer, parkedStats.Height = numbers.steer, numbers.height
+	parkedStats.FeetLow, parkedStats.FeetHigh = Vector3.new(low.x, low.y, low.z), Vector3.new(high.x, high.y, high.z)
+	for lift, isOn in { [1] = true, [31] = false } do
+		parkedRoot.Position = Vector3.new(0, numbers.height + lift, 0)
+		parkedRoot.CFrame = CFrame.new(parkedRoot.Position)
+		local seen = Watching.grounded(parked, parkedRoot)
+		assert(seen == isOn, `Others see a car {lift} studs over a narrow bridge as on the ground: {seen}`)
+	end
+end
 land = nil
 local walker, walkerRoot = mechWith(0, 0)
 walkerRoot.AssemblyLinearVelocity = Vector3.new(0, 0, -110)
