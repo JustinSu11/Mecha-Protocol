@@ -23,12 +23,12 @@ None of them has a barrel, so that nobody takes one for a gun:
 | [Field Medic](repair-beams/MilitaryRepairBeam.jpg), `MilitaryRepairBeam` | Pulse | A giant syringe full of serum, fed from a medic's canvas bag | [syringe](https://www.flickr.com/photos/ad-vantage/456313094), [USGI Canteen](https://www.flickr.com/photos/51792270@N03/19719269160) | Strip, serum | 10,102 | 13,798 |
 | [Lifeline](repair-beams/WarlordRepairBeam.jpg), `WarlordRepairBeam` | Long beam | Three lifebuoys on a long rod, and behind them the winch that pulls you back | [Lifebuoy](https://www.flickr.com/photos/bevgoodwin/10132859753), [Lifebelt](https://www.flickr.com/photos/rightee/4308226) | Strip, rope on the rod, 1 turn on the winch | 22,064 | 16,170 |
 | [Heart of the Mountain](repair-beams/ColossusRepairBeam.jpg), `ColossusRepairBeam` | Plain | A geode as big as the gun, broken open at the back, and its heart held by three crystal prongs in front | [GEODE DE QUARTZ AMETHYSTE](https://www.flickr.com/photos/marsupilami92/14675354291) | Strip, heart, some of the crystals inside | 8,992 | 10,588 |
-| [Phoenix Thread](repair-beams/CataclysmRepairBeam.jpg), `CataclysmRepairBeam` | Long beam | A sewing machine that came through the fire, and it sews with a thread of embers | [Classic sewing machine](https://www.flickr.com/photos/rachelyra/6621485937) | Strip, 9 threads, 1 spool with its thread | 13,046 | 13,258 |
+| [Phoenix Thread](repair-beams/CataclysmRepairBeam.jpg), `CataclysmRepairBeam` | Long beam | A sewing machine that came through the fire, and it sews with a thread of embers | [Classic sewing machine](https://www.flickr.com/photos/rachelyra/6621485937) | Strip, 9 threads, 1 spool with its thread | 13,230 | 13,258 |
 | [Last Rites](repair-beams/ExtinctionRepairBeam.jpg), `ExtinctionRepairBeam` | Plain | A stone angel prays on a tomb, and in front a stone bud closes around the last light | [Angel, Evergreen Cemetery](https://www.flickr.com/photos/dberry/3343499202), [Votive Candles](https://www.flickr.com/photos/garryknight/5812577098) | Strip, flame | 12,426 | 16,244 |
 | [Aqua Vitae](repair-beams/GodRepairBeam.jpg), `GodRepairBeam` | Pulse | A pewter still over a brick fire, and its copper neck runs over the gun into a tank of healing spirit | [Distillery, St Nicholas Abbey](https://www.flickr.com/photos/bixentro/4631503139), [copper kettle](https://www.flickr.com/photos/25559122@N06/4988243063) | Strip, tank, 3 windows, spirit safe | 11,614 | 13,738 |
 | [Lazarus](repair-beams/ForbiddenRepairBeam.jpg), `ForbiddenRepairBeam` | Surge | A mummy with a golden face looks back, and its torn linen opens like a trumpet with bone fingers inside | [Mummy](https://www.flickr.com/photos/kneoh/11209533765) | Strip, seams, mouth, eyes | 15,076 | 15,302 |
 
-Together 103,354 triangles instead of 110,626.
+Together 103,538 triangles instead of 110,626.
 
 **Counts and joints:**
 
