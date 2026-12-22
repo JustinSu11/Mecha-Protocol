@@ -24,7 +24,7 @@ The idea of one vision for a whole line of weapons is how [Riot makes Valorant's
 | --- | --- | --- |
 | Elephant Guard | Molten orange flames and falling sparks | War Elephant, Conqueror Leg, Conqueror Arm, War Drum, Warcry, Skullcracker, Warhorse |
 | Blood Throne | Dark red fire that drips like hot wax | Overlord Core, Iron Throne, Decree, Ultimatum, Tribute, Warlord's Yoke, War Chariot |
-| Red Banner | Torn ribbons of pink-red light in the wind | Banner Wind, Warband Crawler, Warlord's Welcome, Rabble Rouser, Warlord's Shoulder, Warlord's Ward, War Spider |
+| Red Banner | Pink-red flames that sway like torn cloth in the wind | Banner Wind, Warband Crawler, Warlord's Welcome, Rabble Rouser, Warlord's Shoulder, Warlord's Ward, War Spider |
 | Night Raid | Slow indigo flames and smoke with amber sparks blinking in it | Ambush, Silencer, Blitz Skate, Raider's Haul, Bounty Hunter, War Compass, Headhunter |
 | Beastmaster | Green embers and black feathers of smoke | War Hawk, Vulture's Bane, Warlord's Fist, Warlord's Wrist, Warlord's Whip, Lifeline, Warpath |
 

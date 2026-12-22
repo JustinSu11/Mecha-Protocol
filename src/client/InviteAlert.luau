@@ -22,10 +22,6 @@ export type Alert = {
 
 -- Screens lower than this get the phone's sizes, in pixels.
 local SHORT = 500
--- The room the buttons at the right edge need on a phone, names included.
-local RIGHT_COLUMN = 170
--- The last button of the edge column. When it is at the right, so are the ones the alert would cover.
-local LAST_ROW = 3
 -- Between two alerts.
 local GAP = 6
 
@@ -72,13 +68,12 @@ function InviteAlert.create(guiName: string, color: Color3, yes: string): Alert
 		local isShort = gui.AbsoluteSize.Y < SHORT
 		local width, pad = if isShort then 230 else 320, if isShort then 9 else 14
 		local height = gui.AbsoluteSize.Y
-		-- On a phone, the last menu buttons are at the right edge, and the alert stays beside them.
-		local isCrowded = EdgeColumn.isRight(LAST_ROW, height, false)
+		-- Below the Leaderboard button, or on a phone on its side below the orange plate at the top.
 		card.Position = UDim2.new(
 			1,
-			-(if isCrowded then RIGHT_COLUMN else 16),
+			-16,
 			0,
-			math.max(EdgeColumn.topRight(gui.AbsoluteSize.X, height) + (if isShort then 46 else 52), above + GAP)
+			math.max(EdgeColumn.topRight(gui.AbsoluteSize.X, height) + (if isShort then 24 else 52), above + GAP)
 		)
 		card.Size = UDim2.fromOffset(width, if isShort then 90 else 116)
 		from.TextSize, name.TextSize = if isShort then 12 else 14, if isShort then 15 else 19
