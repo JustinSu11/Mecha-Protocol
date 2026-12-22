@@ -45,6 +45,11 @@ BuildRules.FREE = {
 	JunkCorner = true,
 	JunkInnerCorner = true,
 	JunkPyramid = true,
+	JunkShortRod = true,
+	JunkRod = true,
+	JunkLongRod = true,
+	JunkRodElbow = true,
+	JunkRodHub = true,
 } :: { [string]: boolean }
 
 -- How many copies of a part a player can use.
