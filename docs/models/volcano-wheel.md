@@ -27,4 +27,6 @@ A tire of volcanic rock that floats on molten lava, around a whirlpool of it (`F
 
 **Checked by machine:** `lune run models` (both models have 6 meshes), the build script for the size, `tests/volcanoWheel.luau` (small movement, nothing jumps, the effect doesn't roll) and `tests/showpieces.luau` (the arm stays still).
 
-**Not checked:** Studio, so also not the upload, the colors on Roblox's materials, its real particles, the rolling itself, the speed with 32 mechs, and the wireframe view.
+**Seen in Studio** on 2026-12-22, in a local copy with 32 mechs at about 60 FPS on a PC: it rolls as far as the mech drives, and the arm stays upright between the wheel and the mech on both sides. The smoke couldn't be seen, so it is thicker now.
+
+**Not checked:** the thicker smoke, a phone, and the wireframe view.
