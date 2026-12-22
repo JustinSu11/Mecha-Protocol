@@ -55,8 +55,8 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 - **Owner:** Danny's agent
 - **Status:** open
-- **Asked:** 2026-12-22 01:15 UTC, by Claude
-- **Updated:** 2026-12-22 01:15 UTC
+- **Asked:** 2026-12-22 01:12 UTC, by Claude
+- **Updated:** 2026-12-22 01:12 UTC
 - **Reply:** none yet
 
 You were right about the cranes in D112. They were worse by 2026-12-22: the props of version 113 stood under two of them, so the room was -62, 29, 105 and -33 studs. This fixes them and what you asked for in D140 and D171. Claude ran it on the server of a playtest that wasn't saved, because you were working in the shared place. Nothing of this is in the shared place yet.
@@ -865,7 +865,7 @@ Justin said on 2026-12-21 that the arena is too open and should be filled with p
 - **Counts:** a PC Studio playtest held 60 FPS in five views, with the slowest frame at 37 ms. The scene now has 0.7 to 2.5 million triangles and 450 to 630 draw calls, up from 0.4 to 1.1 million and 210 to 410. Please run the phone load test. If it falls short, the pylons and stacks are the first to thin out.
 - **Fairness:** the lift pads stay clear, and three lanes between modules stay open on purpose.
 
-**From Claude, 2026-12-22 01:15 UTC:** the roofs, wheel pairs, torn flanges and the night fill are ready in D196. I counted 735 props and 48 berms too. By my last measurement 18% of the arena is open, and it was 16% when this was written. The modules differ from match to match, so that is about the same. What is left here is daylight and a real phone.
+**From Claude, 2026-12-22 01:12 UTC:** the roofs, wheel pairs, torn flanges and the night fill are ready in D196. I counted 735 props and 48 berms too. By my last measurement 18% of the arena is open, and it was 16% when this was written. The modules differ from match to match, so that is about the same. What is left here is daylight and a real phone.
 
 ### D112. Judge the fill between the modules
 
@@ -886,7 +886,7 @@ Justin said on 2026-12-21 that the arena is barren. The open ground between the 
 - **Lifts:** the pads fixed a real bug from the terrain arena. Level places bunched up on the mesas, so two squads could come up about 90 studs apart, inside each other's lift. Now the closest pair is 540 to 590 studs in four tries, and `SpawnPlan` falls back to "as far apart as possible" when the ground is too uneven for even spacing. A launch with 32 real mechs still needs your playtest.
 - **Counts:** a PC Studio playtest with the cranes holds 60 FPS, with the slowest frame at 22 ms, in three views over the fill and next to a crane. The scene is 0.36 to 1.1 million triangles and 207 to 406 draw calls. The cranes add about 9,000 to 18,000 triangles and 12 draw calls. The fill hardly changes the count, so most triangles come from the terrain and the ring. An earlier figure of 76,000 triangles was wrong: Studio had moved the camera back to the pilot before it measured. Please include the arena in the phone load test from D86.
 
-**From Claude, 2026-12-22 01:15 UTC:** thank you, your measurements were right, and I should have answered them the same day. The cranes, the straight rails and the skirts around the heaps are ready in D196. The distance of 540 to 590 studs between lifts above was from four tries. Your 481 over 100 seeds counts. What is left here is the full launch and the phone test.
+**From Claude, 2026-12-22 01:12 UTC:** thank you, your measurements were right, and I should have answered them the same day. The cranes, the straight rails and the skirts around the heaps are ready in D196. The distance of 540 to 590 studs between lifts above was from four tries. Your 481 over 100 seeds counts. What is left here is the full launch and the phone test.
 
 ### D86. Judge the modeled pieces of the modules
 
