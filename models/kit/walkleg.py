@@ -462,12 +462,15 @@ DESIGNS = [
 
 
 def leg(name, grade):
+    return build(name, grade, DESIGNS[grade - 1])
+
+
+def build(name, grade, design):
     p = Part(name, SIZE, 7)
     p.bevel = 0.16
-    parts = zip(("Thigh", "Shin", "Foot"), DESIGNS[grade - 1], (0.3, 0.55, 0.2), (5, 3, 9))
-    for piece, build, share, seed in parts:
+    for piece, shape, share, seed in zip(("Thigh", "Shin", "Foot"), design, (0.3, 0.55, 0.2), (5, 3, 9)):
         with p.piece(piece):
-            build(p, grade)
+            shape(p, grade)
             chips(p, round(WEAR[grade - 1] * share), seed)
             if grade == 1:
                 chips(p, round(WEAR[0] * share * 0.4), seed + 1, "Secondary")
