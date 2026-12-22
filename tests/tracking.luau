@@ -108,6 +108,11 @@ for problem, kind in
 do
 	check(TrackingPlan.buildProblem(problem) == kind, `"{problem}" should count as {kind}`)
 end
+-- Every button of the card after a mech is destroyed counts, or "stayed in the hangar" looks like "ignored the card".
+local remote = fs.readFile("src/server/Remotes/Downtime.luau")
+for choice in string.gmatch(fs.readFile("src/client/AfterDeath.luau"), '{ name = "(%w+)", detail') do
+	check(string.find(remote, `Funnels.afterDeath(player, "{choice}")`, 1, true) ~= nil, `Nothing counts {choice}`)
+end
 -- The starter pack is on Extras and the shop opens on Featured, so those count as the shop too.
 for _, name in { "Shop", "Crates", "Black Market", "Featured", "Extras", "Season" } do
 	check(TrackingPlan.isShopScreen(name), `{name} sells something`)
