@@ -1,0 +1,21 @@
+Five Forbidden showpieces saved in the shared place, 2026-12-22
+
+Backup:  version 245, "Backup before the five showpieces"
+Saved:   version 246, with the 12 new models
+Nothing was uploaded or published, and no version was restored.
+
+Local copy: all 12 models built again with the new colors ("Built 12, failed 0"). None is missing or broken.
+Shared place: before, PartModels had 534 models and none of the 12. After, it has 546.
+Opened fresh without any plugin, version 246:
+- the five parts and their Full models have 6 meshes each, RuneCircle and RuneFall have 2
+- bones: ram plate 22, shield 66, hover pad 21, wheel 30, thruster 33
+- names, mesh numbers, sizes, positions and bones are the same as in the test copy
+- ForbiddenEmp2(+Full) and ForbiddenBlink2(+Full) are there
+- the other 534 models have the same names and the same number of pieces as before
+
+How: the five plugins were joined into one file with the same code, so one save was enough. All 64 meshes in it have a fixed number.
+
+Pictures
+- ram-before-after.jpg: the plate is now dark plum-red, closer to the picture.
+- star-before-after.jpg: the trim is a little browner, but the hull still looks dark blue in the arena's light.
+- wheel-smoke.jpg: the smoke now shows as a faint dark haze above the wheels. It is still hard to see up close.
