@@ -2,6 +2,7 @@
 -- eight layers of AGENTS.md and what a phone can take, and which parts show theirs when there are too many.
 local Auras = require("../src/shared/Auras")
 local Parts = require("../src/shared/Parts")
+local Sets = require("../src/shared/Sets")
 
 local GRADES = { "Warlord", "Colossus", "Cataclysm", "Extinction", "God", "Forbidden" }
 local OUTLINES = { friendly = { 70, 150, 255 }, hostile = { 255, 60, 50 } }
@@ -14,12 +15,10 @@ local function apart(a: { number }, b: { number }): number
 end
 
 local weakest, strongest = math.huge, 0
-local bodies: { [string]: { number } } = {}
 for _, grade in GRADES do
 	for _, kind in { "QuadLeg", "Railgun" } do
 		local id = `{grade}{kind}`
-		local aura = assert(Auras.list[id], `{id} has no aura`)
-		bodies[id] = aura.streams[1].color
+		assert(Auras.list[id], `{id} has no aura`)
 	end
 end
 for id, aura in Auras.list do
@@ -55,10 +54,56 @@ for id, aura in Auras.list do
 	end
 end
 assert(weakest > strongest, "Every full aura is stronger than every light one")
--- No two parts share an effect.
-for id, color in bodies do
-	for other, second in bodies do
-		assert(id == other or apart(color, second) > 30, `{id} and {other} burn in the same color`)
+-- Justin, 2026-12-22: "Parts that are part of the same set should have the same effects while different sets have different
+-- effects". Only the size may differ between a leg and a gun.
+local function movement(aura: Auras.Aura): string
+	local words = { tostring(aura.beat) }
+	for _, each in aura.streams do
+		local slope = if each.rise == 0 then 0 else each.rise / each.from
+		table.insert(
+			words,
+			string.format(
+				"%s %.3f %.3f %.3f %s %s",
+				each.puff,
+				each.rate,
+				each.lasts,
+				slope,
+				tostring(each.tall),
+				tostring(each.spin)
+			)
+		)
+	end
+	return table.concat(words, "|")
+end
+local function colorsOf(aura: Auras.Aura): string
+	local words = {}
+	for _, each in aura.streams do
+		table.insert(words, table.concat(each.color, ","))
+	end
+	return table.concat(words, "|")
+end
+local shared = 0
+for id, aura in Auras.list do
+	for other, second in Auras.list do
+		if id >= other then
+			continue
+		end
+		local isSameSet = Sets.of[id] == Sets.of[other]
+		shared += if isSameSet then 1 else 0
+		assert(
+			(colorsOf(aura) == colorsOf(second)) == isSameSet,
+			`{id} and {other}: the colors don't follow their sets`
+		)
+		assert(
+			(movement(aura) == movement(second)) == isSameSet,
+			`{id} and {other}: the movement doesn't follow their sets`
+		)
+	end
+end
+assert(shared > 0, "No set has two parts with an aura, so nothing checked that they match")
+for _, set in Sets.list do
+	for _, other in Sets.list do
+		assert(set == other or apart(set.color, other.color) > 30, `{set.name} and {other.name} have the same color`)
 	end
 end
 
@@ -95,4 +140,4 @@ for _, each in crowd do
 	each.isLight = true
 end
 assert(#Auras.pick(crowd) == Auras.MOST_LIGHT)
-print("ok: the auras of six legs and six railguns, their layers, limits, colors and which parts show one")
+print("ok: the auras of six legs and six railguns, their layers, limits and sets, and which parts show one")

@@ -1,5 +1,6 @@
 --!strict
--- Justin: "no pieces share the same effects". The effects themselves are in Studio, so this checks their designs.
+-- The effects of models from before the named sets of 2026-12-22, which `tests/sets.luau` checks. Back then Justin wanted "no
+-- pieces share the same effects". The effects themselves are in Studio, so this checks their designs.
 local fs = require("@lune/fs")
 
 local Parts = require("../src/shared/Parts")

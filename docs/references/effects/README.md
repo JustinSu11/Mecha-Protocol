@@ -3,7 +3,7 @@
 Justin asked on 2026-12-19 for "auras and effects for higher rarity parts" and picked the World of Warcraft armor sets below. About how to use them, they said: "I dont want to copy them, they are supposed to be references for intent on what I mean by effects and auras. Also no pieces share the same effects otherwise it just looks cheap and like we didn't put thought into it".
 
 - **They show what Justin means by effects and auras,** and how good they have to look. Don't copy a set, and don't give a set to a grade or a part.
-- **Every part of grades 7 to 12 has an effect of its own.** They are all in [parts.md](parts.md).
+- **Parts of one set share an effect, and different sets have different ones.** Justin decided this on 2026-12-22, and it replaces the last sentence above. The sets are in [sets.md](sets.md). [parts.md](parts.md) has the effects of models from before that.
 - Don't add other sets without asking Justin.
 - **The pictures are Blizzard's,** so they are only linked. Never upload them or use them as textures. Each line says what it shows, so you don't have to open it.
 - A set comes in several versions with different colors, called recolors. The links go to the version Justin named.
