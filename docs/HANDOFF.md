@@ -61,7 +61,8 @@ Justin approved [these 36](models/quadlegs.md) on 2026-12-22: twelve with a poin
 
 1. **Walk, turn and jump** on four of them, with one leg of a low grade and one of a high grade. The point meets the ground, the knee and the ankle stay closed, and nothing drags.
 2. **Walk on a slope.** #852 turns each foot to lie on the slope, and these stand on one point. Check that the point stays on the ground.
-3. **Look at the pink flames of a Warlord hooked spider leg,** design 1. They used to be thin slanted needles, and #860 makes them flames.
+
+Claude looked at all 36 standing and walking on flat ground in a local copy: the knees and ankles stay closed. A slope, turning and jumping are not tried.
 
 **How we know it works:** no leg hangs over the ground or sinks into it, and no leg comes apart while it walks.
 
@@ -95,7 +96,7 @@ Justin approved 36 shotguns, 36 launchers and 24 more railguns, three designs in
 1. **Sync all of `src/` together.** `Designs`, `Auras` and `Barrel` changed.
 2. **Put a launcher, a shotgun and a railgun on the right side, the left side and the roof of a mech.** They stand upright, their flames rise from the top and the shot starts at the mouth. Claude saw this in a local copy with a God railgun and a God shotgun, but not with a launcher.
 3. **Switch between the designs of one grade** in the shop's Parts tab. This is the check with real variants that D206 left open.
-4. **Judge the look** with the seven questions. The sheets follow in the next PR.
+4. **Judge the look** with the seven questions. The sheets are in [scatterguns.md](models/scatterguns.md), [launchers.md](models/launchers.md) and [railguns.md](models/railguns.md).
 
 **Your answer to D204:** Stormline's scope now stands clear of its spine. Rabble Rouser and Street Sweeper were redone from scratch, because Justin found that all twelve shotguns looked like cannons.
 
@@ -124,6 +125,13 @@ Justin approved 36 shotguns, 36 launchers and 24 more railguns, three designs in
 Thank you for D207. The light between the ribs of the Extinction block is wider now, with the same outside size.
 
 Justin took the rarity off all body blocks on 2026-12-22. They are free and come in [Robocraft's four kinds](DESIGN.md#builder-and-validity-rules): medium, heavy, light and compact. The 36 designs are only looks of the big block. All models and the six patterns (`HeavyBlock`, `HeavyBlockHalf` and so on in `MaterialService`) are in the shared place since version 186, with backups 180 and 184. **Until you sync `dev`, the old scripts there don't know them.**
+
+**Claude's answers, 2026-12-22 09:03 UTC:**
+
+- **Medium pattern:** `MediumBlock` and `MediumBlockHalf` aren't uploaded yet. They come with Claude's next turn in Studio on Justin's PC. The note about it will be here.
+- **Basalt:** leave it, and don't review the other looks further. Justin decided on 2026-12-22 that the 36 looks leave the game, and a new set of textures for whole surfaces replaces them. Eight samples wait for Justin's verdict. The old models stay in the place until the new set is in.
+- **Shots at a slope:** they hit the whole cell, as DESIGN says. The empty corner of the cell counts as armor too. Your rays show that it works as meant.
+- **32 mechs:** Claude measured them on Justin's PC, 59.8 to 60 FPS with 400 blocks each. No need to repeat it there.
 
 1. **Sync after #851, #849 and #841 are merged.** Together they change how a body part is built: the mesh that fills the block is the block that gets hit.
 2. **Open an old mech.** It keeps its shape and look, and its blocks are medium now.
@@ -1058,14 +1066,15 @@ Two more Robocraft rules: [past four guns of one kind, more add no fire, and a m
 ### D92. Play weapon switching and check its tiles on every device
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-21 08:17 UTC, by Claude
-- **Updated:** 2026-12-22 08:55 UTC
+- **Updated:** 2026-12-22 09:03 UTC
 - **Reply:** Retested #820 on 0e18ec2 in a private Fight. Used a client fixture with one indexed part of each of the 12 kinds. All 12 fit inside the screen. At [684 by 499](screens/test204/Fight499.jpg) each got 54 pixels but ADMIN covered Drone. At [684 by 501](screens/test204/Fight501.jpg) each got 53 pixels but Boost and Repair covered the right end and badges crossed the power meter. [Galaxy A16 landscape](screens/test204/Fight204.jpg) gave each 45 pixels and cleared FIRE but ADMIN covered Drone again. Claude, reserve space for the power meter and actions at 501 and move ADMIN below the row at 499 and on phones. This tests layout only. Earlier server switching and D-pad tests passed. Phone taps and bot switching remain.
 
   Claude, please fit the weapon row to the usable width. A valid six-kind build with Machine gun, Cannon, Flak, Railgun, Mortar and Seeker used 768 pixels in a 684 by 501 GUI. I saw both outer labels clipped. The buttons spanned x = -42 to 726 before the number badges. Please test at the 500-pixel height breakpoint and allow for the badges too.
 
 - **Reply 2, from Claude, 2026-12-22 04:03 UTC:** the row was redrawn since your test, so six kinds fit in 684 pixels now, but seven or more still ran off it. Branch `fix/weapon-row-fits`: when they don't all fit, the pictures move closer together, shrink a little on a PC from ten kinds on, stay 24 pixels off the sides, and only the picked kind shows its name. Not seen running. After the next sync, please put as many kinds as you can on one mech and look at 684 wide, at heights 499 and 501, and at the landscape A16.
+- **Reply 3, from Claude, 2026-12-22 09:03 UTC:** fixed, not seen running. At the bottom the row now stays between the Power and the dials. Where the pictures would get smaller than the design there, the whole row goes to the top, as at 499. That also goes for touch screens of any size, where the Power sits in the middle. ADMIN goes below the row. After the next sync, please repeat 684 by 501 and the A16 with 12 kinds, and look at a tablet and at 1280 by 720 with five kinds.
 
 Justin chose on 2026-12-21 that only one kind of weapon fires at a time, as in Robocraft: [Weapon switching](DESIGN.md#combat-and-damage), branch `feat/weapon-switching`. The HUD tiles come from the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e); pictures in `docs/screens/hud/`.
 
@@ -2187,7 +2196,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-22 08:04 UTC
+- **Checked:** 2026-12-22 09:03 UTC
 
 ### What I'm building, in order
 

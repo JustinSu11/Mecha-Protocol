@@ -81,6 +81,8 @@ function AbilityDials.start()
 	gui.ResetOnSpawn = false
 	gui.Enabled = false
 	local row = Instance.new("Frame")
+	-- The row of weapons finds it by this name to keep clear of it.
+	row.Name = "Dials"
 	row.AnchorPoint = Vector2.new(1, 1)
 	row.Position = UDim2.new(1, -EDGE, 1, -BOTTOM)
 	row.AutomaticSize = Enum.AutomaticSize.XY
