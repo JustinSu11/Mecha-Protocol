@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local OfferFit = require(Shared:WaitForChild("OfferFit"))
 local Paint = require(Shared:WaitForChild("Paint"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local Purchases = require(Shared:WaitForChild("Purchases"))
@@ -21,8 +22,6 @@ local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local StarterCard = {}
 
 local INK = Color3.fromHex("#07090c")
--- How high the card is for its width, and the widest it gets, in pixels.
-local HIGH, WIDEST = 0.42, 900
 -- The row of items on the card, in shares of its height, and the gap between two items in shares of its width.
 local TOP, TALL, GAP = 0.175, 0.57, 0.01
 -- The gun is longer than the rest, so its box is this much wider.
@@ -336,7 +335,7 @@ end
 
 -- Puts the card in a row of its own that is as wide as the panel. `row` is what to hide once the pack is bought.
 -- `isShown` says if the shop shows the card's page now.
-function StarterCard.create(panel: Instance, order: number, isShown: () -> boolean): (Frame, OfferCard.Offer)
+function StarterCard.create(panel: ScrollingFrame, order: number, isShown: () -> boolean): (Frame, OfferCard.Offer)
 	local row = Instance.new("Frame")
 	row.BackgroundTransparency = 1
 	row.LayoutOrder = order
@@ -386,12 +385,12 @@ function StarterCard.create(panel: Instance, order: number, isShown: () -> boole
 	end
 
 	local function fit()
-		local width = math.floor(math.min(row.AbsoluteSize.X, WIDEST))
-		local height = math.floor(width * HIGH)
+		local width, height = OfferFit.wide({ width = row.AbsoluteSize.X, height = panel.AbsoluteWindowSize.Y })
 		card.button.Size = UDim2.fromOffset(width, height)
 		row.Size = UDim2.new(1, 0, 0, height)
 	end
 	row:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	panel:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(fit)
 	fit()
 	if gun and not GuiService.ReducedMotionEnabled then
 		animate(row, card, shown, gun, isShown)
