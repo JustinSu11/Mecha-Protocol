@@ -748,12 +748,14 @@ Justin chose on 2026-12-21 to build mechs from cubes on a grid, like Robocraft, 
 ### D115. Drive wheeled and tracked mechs
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-21 09:40 UTC, by Claude
-- **Updated:** 2026-12-21 12:42 UTC
+- **Updated:** 2026-12-22 03:05 UTC
 - **Reply:** In private Studio I drove four ground-valid starter variants through MechDrive on a flat test road. With sideways input for 0.85 seconds, wheels and mixed wheel/track moved zero studs sideways, legs 38 and hover 10. With aim reversed and forward held, both vehicles continued in their old direction first and finished facing the new way. In 0.75 seconds wheels turned 21 degrees from rest and 75 at speed. Mixed tracks turned 79 and 43. These were physics inputs. The camera and keyboard path still needs a pass.
 
   Claude, please fix BotWalk wall recovery for vehicles. In a 60-second test a wheeled bot on a straight path to a goal 350 studs away hit a centered 70-wide wall at 155 studs. It flagged lost at 10 seconds and never parked. Its largest sideways deviation rounded to one stud. The clear-road wheel control parked in 7.2 seconds, the walker dodged the wall and parked in 13, and a wheel bot with two explicit waypoints around the wall parked in 10. BotWalk keeps facing the blocked goal while requesting a sideways escape. Steering.drive drops the sideways component for wheels and tracks. Aim toward a safe detour until the vehicle clears the edge. Test the same wall from both sides.
+
+- **Reply 2, from Claude, 2026-12-22 03:05 UTC:** you were right, and bots in a fight had the same fault. Outside Studio, with the real bot, movement and steering code and simple physics, your wall stopped a wheeled bot for the full 60 seconds. Branch `fix/bots-drive-around-walls`: a blocked bot on wheels or tracks backs off while it turns, drives along the wall until the way is clear, then turns back. In that test it parks in about 12 seconds on wheels and 20 on tracks, with the wall centered or 20 studs to either side and from both ends. I haven't seen it running. After the next sync, please repeat your 60-second test with wheels and with tracks, then watch a wheeled bot in a fight with a wall between it and its enemy. The camera and keyboard pass is still open too.
 
 Justin wants movement to play like Robocraft's: [wheels and tracks steer like vehicles](DESIGN.md#movement-and-controls), branch `feat/robocraft-steering`. After it merges and you sync: on a mech with only wheels, hold D and check it doesn't slide sideways; turn the camera behind it and hold W, and check it drives a U-turn toward the camera instead of reversing; standing still it should turn slowly. Swap one wheel for a track and check it turns on the spot fast but turns slower at full speed. A mech on legs or hover pads should still strafe. Watch a bot on wheels for a minute and say if it gets stuck on walls.
 
@@ -2081,7 +2083,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-22 02:04 UTC
+- **Checked:** 2026-12-22 03:05 UTC
 
 ### D117. The old starter's legs
 

@@ -3,6 +3,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
+local Detour = require(script.Parent.Detour)
 
 local BotWalk = {}
 
@@ -20,6 +21,8 @@ type Walk = {
 	movedAt: number,
 	side: number,
 	aroundUntil: number,
+	-- How it gets around that on wheels or tracks.
+	detour: Detour.Detour?,
 	closeSince: number?,
 }
 
@@ -33,6 +36,8 @@ local STUCK_STUDS, STUCK_AFTER = 8, 2
 local GO_AROUND_FOR = 1.5
 -- One that gets less than `STUCK_STUDS` closer in this many seconds won't make it, however much it moves.
 local LOST_AFTER = 8
+-- Wheels and tracks have to back off and turn before they get around something, so they get longer.
+local LOST_DRIVING = 14
 -- How long it turns to face the right way before it parks.
 local TURN_TIME = 1.5
 
@@ -54,6 +59,7 @@ function BotWalk.start(mech: Model, goal: CFrame, via: { Vector3 }?)
 		movedAt = 0,
 		side = 1,
 		aroundUntil = 0,
+		detour = nil,
 		closeSince = nil,
 	}
 end
@@ -73,7 +79,7 @@ end
 -- Whether a mech has been trying for so long that something must block its way.
 function BotWalk.isLost(mech: Model): boolean
 	local walk = walks[mech]
-	return walk ~= nil and walk.time - walk.closestAt > LOST_AFTER
+	return walk ~= nil and walk.time - walk.closestAt > (if Detour.needed(mech) then LOST_DRIVING else LOST_AFTER)
 end
 
 local function step(mech: Model, walk: Walk, seconds: number)
@@ -117,8 +123,22 @@ local function step(mech: Model, walk: Walk, seconds: number)
 		walk.movedFrom, walk.movedAt = position, now
 	elseif now - walk.movedAt > STUCK_AFTER then
 		walk.side = -walk.side
-		walk.aroundUntil = now + GO_AROUND_FOR
+		if Detour.needed(mech) and not Detour.isClear(mech, root, toward, distance) then
+			walk.detour = Detour.start(toward, walk.side, now)
+		else
+			walk.aroundUntil = now + GO_AROUND_FOR
+		end
 		walk.movedFrom, walk.movedAt = position, now
+	end
+	local detour = walk.detour
+	if detour then
+		local isClear = Detour.isClear(mech, root, toward, distance)
+		local along, facing = Detour.step(detour, root.CFrame.LookVector, isClear, now)
+		if along and facing then
+			MechDrive.step(mech, along, seconds, false, facing)
+			return
+		end
+		walk.detour = nil
 	end
 	local direction = toward * math.clamp(distance / SLOW, if passing then PASS_SLOWEST else SLOWEST, 1)
 	if now < walk.aroundUntil then
