@@ -550,8 +550,11 @@ for _, job in { "SpiderLeg", "ArchSpiderLeg" } do
 				-- The tip keeps pointing down while the shin above it swings.
 				assert((foot.UpVector - Vector3.yAxis).Magnitude < 0.45, `The tip of a {job} fell over {name}`)
 				assert((knee - shin * archKnee).Magnitude < 0.1, `A spider leg's knee came apart {name}`)
-				assert(knee.Y > hip.Y and knee.Y > tip.Y + 18, `A spider leg's knee should stay high {name}`)
-				assert(tip.X > knee.X + 3 and knee.X > hip.X + 6, `A spider leg should reach outward {name}`)
+				-- The leg swings up to a straight reach and folds in, but its knee always bends up and it never points inward.
+				local line = (foot * archAnkle - hip).Unit
+				local bend = (knee - hip) - line * (knee - hip):Dot(line)
+				assert(bend.Y > -0.01, `A spider leg's knee bent down {name}`)
+				assert(tip.X > hip.X + 3, `A spider leg should reach outward {name}, not {tip.X - hip.X}`)
 				local carried = block.offset:Inverse() * (body.bounce.Transform * (block.offset * archHip))
 				assert((hip - carried).Magnitude < 0.1, `A spider leg left its hip {name}`)
 				local at = block.CFrame * tip
@@ -673,6 +676,108 @@ for _, job in { "Leg", "ReverseLeg", "QuadLeg" } do
 			end
 		end
 	end
+end
+
+-- Four-legged legs move like Mech Revolution's, as traced from video, only slower. The numbers are from docs/DESIGN.md.
+grounded = true
+do
+	local crawler, body, crawlLegs, shape, tall = bentWith("QuadLeg")
+	local length, tip, hip = crawlLegs[1].Size.Y, at(shape.tip), at(shape.hip)
+	-- Far enough apart for full steps.
+	for index, block in crawlLegs do
+		block.offset = CFrame.new(0, 0, if index <= 2 then -10 else 10) * block.offset
+	end
+	local highest, furthest, stood, frame = 0, 0, 0, 0
+	local up: { boolean } = {}
+	-- How far each foot was from its hip when it last landed and lifted, and the frame it landed in.
+	local landed: { [number]: number }, lifted: { [number]: number }, when: { [number]: number } = {}, {}, {}
+	local function look()
+		local down = 0
+		frame += 1
+		for index, block in crawlLegs do
+			local _, _, foot = frames(block)
+			local spot = body.CFrame:PointToObjectSpace(block.CFrame * (foot * tip))
+			local lift = spot.Y + tall
+			highest = math.max(highest, lift)
+			local reach = ((foot * tip - hip) * Vector3.new(1, 0, 1)).Magnitude
+			furthest = math.max(furthest, reach)
+			local isUp = lift > 0.02
+			if up[index] ~= nil and up[index] ~= isUp then
+				if isUp then
+					lifted[index] = reach
+				else
+					landed[index], when[index] = reach, frame
+				end
+			end
+			up[index] = isUp
+			down += if isUp then 0 else 1
+		end
+		stood += down
+		assert(down >= 1, "A four-legged mech had every foot in the air")
+	end
+	run(crawler, body, crawlLegs, 2, Vector3.new(0, 0, -50), 0)
+	table.clear(stomps)
+	local rolled = 0
+	run(crawler, body, crawlLegs, 5, Vector3.new(0, 0, -50), 0, function()
+		look()
+		rolled = math.max(rolled, math.abs(math.deg(math.asin(body.bounce.Transform.RightVector.Y))))
+	end)
+	-- Only the lean of each step, 2 degrees.
+	assert(rolled < 2.5, `The body rolled {rolled} degrees`)
+	local high = highest / (hip.Y - tip.Y)
+	assert(math.abs(high - 0.97) < 0.05, `A four-legged foot lifted {high} times as high as its hip`)
+	-- Justin found that legs that stretch out straight shoot out too far.
+	local far = furthest / (hip.Y - tip.Y)
+	assert(far > 1.48 and far < 1.68, `A four-legged foot went {far} times as far out as its hip is high`)
+	assert(math.abs(stood / frame / 4 - 0.57) < 0.03, `A foot stood for {stood / frame / 4} of the time`)
+	-- Theirs takes 0.57 seconds, which was too quick for Justin.
+	local cycle = 5 * 4 / #stomps
+	assert(cycle > 0.75, `A full cycle took {cycle} seconds`)
+	for index = 1, 4 do
+		local change = landed[index] - lifted[index]
+		if index <= 2 then
+			assert(change > 5, `A front leg should lift folded and land stretched, but got {change} studs longer`)
+		else
+			assert(change < -5, `A back leg should lift stretched and land folded, but got {change} studs longer`)
+		end
+	end
+	-- Legs 1 and 4 step together, and so do 2 and 3.
+	for front, back in { 4, 3 } do
+		local behind = (when[back] - when[front]) * FRAME / cycle % 1
+		assert(math.abs(behind - 0.18) < 0.04, `A back foot landed {behind} of a cycle after its front one`)
+	end
+
+	-- When it stops, no foot slides home. Each lifts and steps there.
+	local before: { [number]: any } = {}
+	run(crawler, body, crawlLegs, 1, Vector3.zero, 0, function()
+		look()
+		for index, block in crawlLegs do
+			local _, _, foot = frames(block)
+			local spot = block.CFrame * (foot * tip)
+			local flat = Vector3.new(spot.X, 0, spot.Z)
+			if not up[index] and before[index] then
+				assert((flat - before[index]).Magnitude < 0.2, "A foot slid along the ground after a stop")
+			end
+			before[index] = if up[index] then nil else flat
+		end
+	end)
+	run(crawler, body, crawlLegs, 1, Vector3.zero, 0)
+	for _, block in crawlLegs do
+		assert(block.joints.SkinJoint.C0.Position.Magnitude < 1e-3, "A stopped leg should rest as it was made")
+	end
+
+	-- In a jump the legs spread instead of tucking up.
+	grounded = false
+	run(crawler, body, crawlLegs, 1, Vector3.new(0, -60, 0), 0)
+	for _, block in crawlLegs do
+		local _, _, foot = frames(block)
+		local out = (foot * tip - tip).X / length
+		assert(math.abs(out - 0.12) < 0.02, `A leg spread {out} of its length in the air`)
+	end
+	grounded = true
+	table.clear(stomps)
+	run(crawler, body, crawlLegs, 2, Vector3.zero, 0)
+	assert(#stomps == 8, "Four feet should land and then each step back to where they rest")
 end
 
 -- On uneven ground every foot stands on the ground under it and lies flat on it, and no leg comes apart. The mech itself
