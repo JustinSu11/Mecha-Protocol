@@ -105,4 +105,17 @@ MESH WarlordFrame3.Primary 139364921676496
 MESH WarlordFrame3.Secondary 71178906814951
 
 Third speed test, code 9c9022e
-CROWD | 1 empty'); j=s.find('
+CROWD | 1 empty | fps 60.1 | p95 17.6 ms | renderCPU 0.0029 | GPU 0.0004 | physics 0.0000 | heartbeat 0.0003 | tris 1160 | draws 13 | mechs 6 | parts 922 | view 1038x1069
+CROWD | 1 400 cubes | fps 60.0 | p95 18.3 ms | renderCPU 0.0055 | GPU 0.0013 | physics 0.0021 | heartbeat 0.0004 | tris 306715 | draws 950 | mechs 38 | parts 5440 | view 1038x1069
+CROWD | 1 shapes A | fps 60.0 | p95 20.0 ms | renderCPU 0.0072 | GPU 0.0017 | physics 0.0029 | heartbeat 0.0005 | tris 475389 | draws 2475 | mechs 38 | parts 8736 | view 1038x1069
+CROWD | 1 shapes A, four kinds | fps 60.0 | p95 20.8 ms | renderCPU 0.0085 | GPU 0.0016 | physics 0.0031 | heartbeat 0.0005 | tris 488718 | draws 4249 | mechs 38 | parts 9248 | view 1038x1069
+CROWD | 1 mostly shapes B | fps 59.8 | p95 23.4 ms | renderCPU 0.0089 | GPU 0.0018 | physics 0.0046 | heartbeat 0.0007 | tris 652999 | draws 2764 | mechs 38 | parts 12672 | view 1038x1069
+CROWD | 1 70 body blocks | fps 60.0 | p95 21.5 ms | renderCPU 0.0096 | GPU 0.0028 | physics 0.0039 | heartbeat 0.0008 | tris 2801512 | draws 4089 | mechs 38 | parts 10240 | view 1038x1069
+CROWD | 1 70 body blocks, four kinds | fps 59.9 | p95 22.2 ms | renderCPU 0.0103 | GPU 0.0028 | physics 0.0040 | heartbeat 0.0007 | tris 2808194 | draws 4785 | mechs 38 | parts 10240 | view 1038x1069
+CROWD | 2 70 body blocks, four kinds | fps 60.0 | p95 22.2 ms | renderCPU 0.0101 | GPU 0.0028 | physics 0.0040 | heartbeat 0.0008 | tris 2825452 | draws 4837 | mechs 38 | parts 10240 | view 1038x1069
+CROWD | 2 70 body blocks | fps 60.0 | p95 21.7 ms | renderCPU 0.0094 | GPU 0.0027 | physics 0.0040 | heartbeat 0.0007 | tris 2810406 | draws 4078 | mechs 38 | parts 10240 | view 1038x1069
+CROWD | 2 mostly shapes B | fps 59.9 | p95 24.4 ms | renderCPU 0.0090 | GPU 0.0020 | physics 0.0048 | heartbeat 0.0006 | tris 650381 | draws 2756 | mechs 38 | parts 12672 | view 1038x1069
+CROWD | 2 shapes A, four kinds | fps 60.0 | p95 21.0 ms | renderCPU 0.0088 | GPU 0.0017 | physics 0.0032 | heartbeat 0.0006 | tris 487927 | draws 4212 | mechs 38 | parts 9248 | view 1038x1069
+CROWD | 2 shapes A | fps 60.0 | p95 20.4 ms | renderCPU 0.0075 | GPU 0.0015 | physics 0.0032 | heartbeat 0.0005 | tris 477265 | draws 2512 | mechs 38 | parts 8736 | view 1038x1069
+CROWD | 2 400 cubes | fps 60.0 | p95 18.4 ms | renderCPU 0.0054 | GPU 0.0015 | physics 0.0021 | heartbeat 0.0004 | tris 306436 | draws 967 | mechs 38 | parts 5440 | view 1038x1069
+CROWD | 2 empty | fps 60.1 | p95 17.6 ms | renderCPU 0.0032 | GPU 0.0003 | physics 0.0001 | heartbeat 0.0003 | tris 1160 | draws 13 | mechs 6 | parts 922 | view 1038x1069
