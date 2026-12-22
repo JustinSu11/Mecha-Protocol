@@ -147,7 +147,8 @@ end
 local function armorOf(block: BasePart): BasePart?
 	local skin = block:FindFirstChild("Skin")
 	local folder = skin and skin:FindFirstChild("Primary")
-	return folder and folder:FindFirstChildWhichIsA("BasePart", true)
+	-- The main mesh of some body parts is the block itself.
+	return folder and folder:FindFirstChildWhichIsA("BasePart", true) or if block:IsA("MeshPart") then block else nil
 end
 
 -- The piece of the part's model that an aura follows. At rest it is exactly where the block is.
@@ -157,7 +158,7 @@ local function pieceOf(block: BasePart, name: string): BasePart?
 		return piece
 	end
 	local skin = block:FindFirstChild("Skin")
-	return if skin and skin:IsA("Model") then skin.PrimaryPart else nil
+	return if skin and skin:IsA("Model") then skin.PrimaryPart or block else nil
 end
 
 local function remove(block: BasePart)
