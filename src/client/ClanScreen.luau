@@ -3,12 +3,14 @@
 -- clans and open invites. One panel at the right, with the hangar visible beside it. Built to the frames in
 -- docs/screens/clans. The server checks everything a player does here.
 local Players = game:GetService("Players")
+local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Archive = require(Shared:WaitForChild("Archive"))
 local Clans = require(Shared:WaitForChild("Clans"))
+local PilotFrame = require(Shared:WaitForChild("PilotFrame"))
 local PilotTagText = require(Shared:WaitForChild("PilotTagText"))
 local Products = require(Shared:WaitForChild("Products"))
 local UiText = require(Shared:WaitForChild("UiText"))
@@ -52,6 +54,11 @@ local STAND_BEHIND, SLIDE_RATE = 0.75, 8
 -- How near and far the view may be from the pilot meanwhile, in studs.
 local NEAR, FAR = 9, 16
 local WALL_GAP = 0.5
+-- On an upright phone the pilot stands below the panel, if at least this many pixels are free there. The view may be
+-- this far away for that, in studs.
+local LEAST_BELOW, FAR_BELOW = 200, 24
+-- The room for the panel's edge while it scrolls, in pixels.
+local EDGE = 2
 -- A button's width: this much, and room for each letter as a share of the text's size. Measuring the text would wait
 -- for Roblox in the middle of drawing.
 local BUTTON_ROOM, LETTER = 24, 0.55
@@ -126,6 +133,17 @@ function ClanScreen.start()
 	panel.AnchorPoint = Vector2.new(1, 0)
 	panel.Active = true
 	panel.ClipsDescendants = true
+	-- Holds the panel on a screen that is too short for it, and scrolls.
+	local sheet = Instance.new("ScrollingFrame")
+	sheet.Name = "Sheet"
+	sheet.AnchorPoint = Vector2.new(1, 0)
+	sheet.BackgroundTransparency = 1
+	sheet.BorderSizePixel = 0
+	sheet.ScrollingDirection = Enum.ScrollingDirection.Y
+	sheet.ScrollBarThickness = 6
+	sheet.ScrollBarImageColor3 = colors.dim
+	sheet.Visible = false
+	sheet.Parent = body
 	local podium = ClanPodium.create(body)
 
 	local tab = TABS[1]
@@ -929,11 +947,28 @@ function ClanScreen.start()
 		end
 		local width = if page == "Start" then pick(560, 500) else pick(640, 520)
 		local margin = pick(16, 8)
-		panel.Position = UDim2.new(1, -margin, 0, pick(14, 8))
+		local top = pick(14, 8)
 		local size = body.AbsoluteSize
 		local isWide = size.X > size.Y + ShopUi.HEADER_HEIGHT
 		local most = if isWide then math.floor(size.X * PANEL_SHARE) else size.X - 2 * margin
-		panel.Size = UDim2.fromOffset(math.min(width, most), tall)
+		width = math.min(width, most)
+		panel.Size = UDim2.fromOffset(width, tall)
+		local room = size.Y - 2 * top
+		local isLong = tall > room
+		sheet.Visible = isLong
+		if isLong then
+			sheet.Position = UDim2.new(1, EDGE - margin, 0, top - EDGE)
+			sheet.Size = UDim2.fromOffset(width + 2 * EDGE, room + 2 * EDGE)
+			sheet.CanvasSize = UDim2.fromOffset(0, tall + 2 * EDGE)
+			panel.Position = UDim2.new(1, -EDGE, 0, EDGE)
+			panel.Parent = sheet
+		else
+			panel.Position = UDim2.new(1, -margin, 0, top)
+			panel.Parent = body
+		end
+		if wasOn ~= page then
+			sheet.CanvasPosition = Vector2.zero
+		end
 		panel:SetAttribute("Page", page)
 		local fresh = panel:FindFirstChild("List")
 		if fresh and fresh:IsA("ScrollingFrame") and wasOn == page then
@@ -1039,7 +1074,9 @@ function ClanScreen.start()
 
 	-- Moves the view closer and sideways, so the pilot stands in the free part of the screen and not behind the panel. It
 	-- only moves it: Roblox's camera keeps its angle from one frame to the next, so turning it would add up.
-	local slide, closeness = 0, 0
+	local slide, closeness, lift = 0, 0, 0
+	-- How near and far the view may be, kept while the window closes.
+	local near, far = NEAR, FAR
 	local solid = RaycastParams.new()
 	solid.RespectCanCollide = true
 	RunService:BindToRenderStep("ClanView", Enum.RenderPriority.Camera.Value + 1, function(step: number)
@@ -1051,20 +1088,28 @@ function ClanScreen.start()
 			or camera.CameraSubject ~= humanoid
 			or camera.CameraType == Enum.CameraType.Scriptable
 		then
-			slide, closeness = 0, 0
+			slide, closeness, lift = 0, 0, 0
 			return
 		end
 		local isShown = menu.isShown()
 		local screen = camera.ViewportSize
-		-- An upright phone has no free part.
-		local goal = if not isShown or screen.X <= screen.Y
+		-- An upright phone has no free part beside the panel, but there is one below it.
+		local isUpright = screen.X <= screen.Y
+		local free: PilotFrame.Box? = nil
+		if isShown and isUpright then
+			local bottom = panel.AbsolutePosition.Y + panel.AbsoluteSize.Y + GuiService:GetGuiInset().Y
+			if screen.Y - bottom >= LEAST_BELOW then
+				free = { x = 0, y = bottom, width = screen.X, height = screen.Y - bottom }
+			end
+		end
+		local goal = if not isShown or isUpright
 			then 0.5
 			elseif tab == TABS[2] then STAND_BEHIND
 			else panel.AbsolutePosition.X / 2 / screen.X
 		local share = 1 - math.exp(-SLIDE_RATE * step)
 		slide += (0.5 - goal - slide) * share
 		closeness += ((if isShown then 1 else 0) - closeness) * share
-		if closeness < 0.002 and math.abs(slide) < 0.002 then
+		if closeness < 0.002 and math.abs(slide) < 0.002 and math.abs(lift) < 0.002 then
 			return
 		end
 		solid.FilterDescendantsInstances = { character }
@@ -1076,13 +1121,30 @@ function ClanScreen.start()
 		-- After a round the camera is still as far out as it was for the mech, with other mechs in between.
 		local middle, back = camera.Focus.Position, -camera.CFrame.LookVector
 		local away = (camera.CFrame.Position - middle).Magnitude
-		local wanted = away + (math.clamp(away, NEAR, FAR) - away) * closeness
+		local halfTall = math.tan(math.rad(camera.FieldOfView / 2))
+		if free then
+			local fits = math.clamp(screen.Y / 2 / PilotFrame.scale(free, screen.Y) / halfTall, NEAR, FAR_BELOW)
+			near, far = fits, fits
+		elseif isShown then
+			near, far = NEAR, FAR
+		end
+		local wanted = away + (math.clamp(away, near, far) - away) * closeness
 		local distance = reach(middle, back, wanted)
-		local halfWide = math.tan(math.rad(camera.FieldOfView / 2)) * screen.X / screen.Y
+		local halfWide = halfTall * screen.X / screen.Y
 		local shift = 2 * slide * halfWide * distance
 		local side = camera.CFrame.RightVector * math.sign(shift)
 		local spot = middle + back * distance
-		camera.CFrame = camera.CFrame.Rotation + spot + side * reach(spot, side, math.abs(shift))
+		spot += side * reach(spot, side, math.abs(shift))
+		local up, higher = camera.CFrame.UpVector, 0
+		local root = humanoid and humanoid.RootPart
+		if free and root then
+			local _, over = PilotFrame.shift(free, screen.X, screen.Y, screen.Y / 2 / halfTall / math.max(distance, 1))
+			-- The view turns around a point above the middle of the pilot.
+			higher = over - (middle - root.Position):Dot(up)
+		end
+		lift += (higher - lift) * share
+		up *= math.sign(lift)
+		camera.CFrame = camera.CFrame.Rotation + spot + up * reach(spot, up, math.abs(lift))
 		if away < NEAR and isShown then
 			-- Roblox hides the pilot when the player has zoomed all the way in.
 			for _, item in character:GetDescendants() do

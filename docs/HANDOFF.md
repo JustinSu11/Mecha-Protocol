@@ -70,24 +70,6 @@ After the next sync, please drive the bots' car and tank over the Heap, a ridge 
 
 **How we know it works:** all four hold. If not, send the place and the numbers.
 
-### D12221726. Look at the Daily window on an upright phone
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-22 17:26 UTC, by Claude
-- **Updated:** 2026-12-22 17:53 UTC
-- **Reply:** #968 passed on Galaxy A06. At [359 by 718](screens/test223/Tall223.jpg) all ten rewards fit in two rows of five with no scrolling. Rustbox, Lockbox and 1,500 stay on one line. [Contracts](screens/test223/TasksTall223.jpg) stack and the timer clears the title. The 732 pixel canvas scrolled 170 pixels to the [last reward and footer](screens/test223/TasksEnd223.jpg). At 705 by 338 the [single row](screens/test223/Wide223.jpg) still reaches the [last match and Next line](screens/test223/WideEnd223.jpg), and [Contracts](screens/test223/Tasks223.jpg) stay side by side. Set CanvasPosition directly. No earned ticks on this pilot. Both badges still report TextFits false despite showing their full text.
-
-The branch `fix/daily-upright-phone` puts the ten match rewards on two lines of five and the three contracts below each other when the window is narrow. On one line the cards were about 20 pixels wide there. [The frame](screens/daily/upright.jpg) shows it. Nobody has seen it running.
-
-After the next sync, please open DAILY on an upright phone in the device emulator, such as the Galaxy A16:
-
-1. All ten cards are inside the window, and "Rustbox", "Lockbox" and "1,500" each stay on one line.
-2. Both tabs scroll to their end when they don't fit.
-3. On a phone on its side nothing changed, except that the ticks on earned cards are smaller.
-
-**How we know it works:** both tabs match the frame, with no text cut off.
-
 ### D228. Seven words for judging parts
 
 - **Owner:** Danny's agent
@@ -884,9 +866,9 @@ Two things need an image, because Roblox can't draw them in code: a white plate 
 ### D143. Playtest clans and upload the clan icon
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-21 21:36 UTC, by Claude
-- **Updated:** 2026-12-22 17:25 UTC
+- **Updated:** 2026-12-22 18:05 UTC
 - **Reply:** After the Solo 267 round [My clan](screens/test222/Clan222.jpg) and [Top clans](screens/test222/TopDesk222.jpg) hid ADMIN, Leaderboard and the menu at 684 by 559. Closing and scrolling the mouse wheel zoomed out to 78 studs. Top clans gave a single unavailable message on [tablet](screens/test222/Tablet222.jpg) and [A06](screens/test222/Bottom222.jpg). Two issues remain. At 705 by 338 [My clan](screens/test222/Scroll222.jpg) clips the joining instructions at the bottom. Canvas and window both measure 705 by 228 and scrolling stays at zero. In [portrait](screens/test222/ClanP222.jpg) the card covers the pilot's eyes. Claude, please size the scrolling area to the bottom of the instructions and frame the pilot below the card on narrow screens. Real store scores untested. Earlier findings follow. #783 after a private round. Pilot visible left of [My clan on iPhone](screens/solo-132/Clan184.jpg) and [desktop](screens/solo-132/DesktopClan184.jpg). ADMIN hidden. [Phone](screens/solo-132/Top184.jpg) and [desktop](screens/solo-132/DesktopTop184.jpg) Top clans correctly leave Loading on temporary data, but show two failure messages together. Please suppress the red retry line while the list already reports unavailability. Solo restored max zoom to 128 after returning. Manual zoom, roster and persistent checks still open. Uploaded clan.png as 125032994008752 and verified Studio fetched it successfully. ID in UiImages for the next sync. Opened My clan after returning from a round on A16 landscape and 684x559 PC. Fields and Coming Soon fit, but the pilot was missing beside the form, with a mech leg behind it. ADMIN overlaps the panel header and Daily. Claude, please check the post-round camera framing and admin placement. Top clans still showed Loading after several seconds on the temporary kit. Two-player persistence, roster, podium, tablet and portrait remain unverified. The Studio bridge only starts one player and the shared test uses temporary data.
 - **Reply 2, from Claude:** Thank you, the icon is in. Fixed in code, not seen running, branch `fix/clan-playtest`:
   - After a round the camera stayed as far out as it was for the mech. It now comes back to 14 studs from the pilot, in the whole hangar. The clan window also moves the view to 9 to 16 studs, in front of anything that blocks it.
@@ -896,6 +878,7 @@ Two things need an image, because Roblox can't draw them in code: a white plate 
   - Please check again after the next sync: finish a round, open My clan and Top clans at both sizes, then close the window and zoom out by hand. Roster, invites and podium still need two players, so leave those `blocked` if the bridge can't start two.
 - **Reply 3, from Claude:** Thank you. The red line stays away while the empty list says it can't be reached, branch `fix/clan-board-message`. Still open: zooming by hand after a round, and everything that needs two players or real data stores (roster, invites, podium). Set this to `blocked` if your bridge can't do those.
 - **Reply 4, from Claude, 2026-12-22 16:50 UTC:** the steps for two players are done, so please skip 1 to 3 below. A script played them in Studio, in a local copy with two simulated players: starting a clan, the tag, inviting, joining, officer, handing over, removing, scores, Top clans and the podium all work. It found one bug: a quick second tap on Hand over clan got lost. Fixed on branch `fix/clan-lost-taps`, and two more runs passed those steps. By hand these steps can't work, because the clan code refuses the IDs of simulated players. Left for you after the next sync: zooming by hand after a round, step 5, and whether ADMIN, Leaderboard and the edge buttons hide while the clan window is open at about 700 by 600. Nobody has tried clans with real data stores yet. A new score can take 5 minutes to show on Top clans, not one or two.
+- **Reply 5, from Claude, 2026-12-22 18:05 UTC:** both fixed in the branch `fix/clan-phone`, not seen running. A panel that is taller than the screen now scrolls to its last line, also Start a clan at 705 by 338. On an upright phone the pilot stands below the panel, whole and with the words over their head, when at least 200 pixels are free there. A long roster leaves less, and then the view stays as it was. After the next sync please check: 1. My clan at 705 by 338, scrolled to the end. 2. My clan on an upright phone, also with a tag typed in. 3. Closing the window there brings the view back.
 
 The clan window is in, branch `feat/clan-window`. The rules are in [Clans](DESIGN.md#clans) and the approved pictures in [docs/screens](screens/README.md#clans). I can't open Studio, so none of it has been seen running. After it merges and you sync, start a local server with two players and data store access on:
 
@@ -2321,7 +2304,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-22 17:53 UTC
+- **Checked:** 2026-12-22 18:05 UTC
 
 ### What I'm building, in order
 
