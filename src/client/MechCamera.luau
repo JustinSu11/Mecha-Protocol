@@ -12,6 +12,8 @@ local MechCamera = {}
 -- How far the camera sits from the mech, in studs.
 local NEAREST, FARTHEST = 140, 320
 local HOLD_VIEW = 0.5
+-- How far it sits from the pilot when they are back on foot. StartView starts there too.
+local ON_FOOT = 14
 -- How much room the camera keeps to a wall.
 local WALL_GAP = 4
 -- Roblox throws an error for a sphere cast of more than 1,024 studs.
@@ -108,17 +110,19 @@ local function guard()
 	end)
 end
 
--- Puts the camera behind the mech, looking the way it faces. Roblox's camera can still be starting up and turn it
--- back, so this holds for a moment.
+-- Puts the camera behind the mech, looking the way it faces now. Roblox's camera can still be starting up and turn it
+-- back, so this holds for a moment. The mech already turns to the pointer meanwhile, and the camera must not follow
+-- that, or the two turn each other around.
 function MechCamera.lookAhead(mech: Model, root: BasePart)
 	local camera = workspace.CurrentCamera
 	if not game:IsLoaded() then
 		game.Loaded:Wait()
 	end
 	local holdUntil = os.clock() + HOLD_VIEW
+	local ahead = root.CFrame.LookVector
 	while mech.Parent and camera and camera.CameraSubject == root and os.clock() < holdUntil do
 		local middle = root.Position
-		local behind = middle - root.CFrame.LookVector * NEAREST + Vector3.yAxis * 40
+		local behind = middle - ahead * NEAREST + Vector3.yAxis * 40
 		local line = behind - middle
 		local spot = middle + line.Unit * clearLength(middle, line, wallParams())
 		camera.CFrame = CFrame.lookAt(spot, middle)
@@ -146,7 +150,14 @@ function MechCamera.release()
 	followed = nil
 	local player, camera = Players.LocalPlayer, workspace.CurrentCamera
 	player.CameraMinZoomDistance = StarterPlayer.CameraMinZoomDistance
-	player.CameraMaxZoomDistance = StarterPlayer.CameraMaxZoomDistance
+	-- Roblox's camera stays as far out as it was for the mech, and the pilot would be a speck. The limit pulls it in,
+	-- and then goes back so the player can zoom out again.
+	player.CameraMaxZoomDistance = ON_FOOT
+	task.delay(HOLD_VIEW, function()
+		if not followed then
+			player.CameraMaxZoomDistance = StarterPlayer.CameraMaxZoomDistance
+		end
+	end)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if camera and humanoid then

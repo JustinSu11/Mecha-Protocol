@@ -1,68 +1,56 @@
-"""What the splash launchers share: 14 wide, 14 high, 28 deep, with a tube thicker and shorter than any cannon's, and round
-shells."""
+"""What the splash launchers share: 14 wide, 14 high, 28 deep, with the pivot in the middle, a tube thicker and shorter than any
+cannon's, and round shells."""
 
 import math
 
-from kit.scattergun import bore
-from kit.weapon import breech_cap, cheeks, cross, right, tube
+from mathutils import Vector
+
+from kit.blend import FLAT, core, shells, side_mount, slots, spot
+from kit.kit import box
+from kit.weapon import tube
 
 SIDE, INNER = 7.0, 4.0
 
 
-def pivot(p, left_plate, right_plate, chips=(2, 1)):
-    """The plates need at least 5.35 studs on every side of the pivot, for the bolts around the bearing."""
-    cheeks(p, left_plate, right_plate, chips, SIDE, INNER, 5.0)
+def base(p, channel="Primary", strip="Glow", scratch="Secondary", back=-11.0, high=5.7, cuts=(-3.4, -2.0), front=5.4):
+    """The black core with its light strip, the two plain shells and the mount. The theme goes in front, behind and on top."""
+    with p.group("Black core with the light strip"):
+        core(p, back, front + 0.6, 3.4, strip)
+    with p.group("Upper and lower shell"):
+        shells(p, [(-6.2, 3.9, high - 0.6), (-5.6, 3.9, high), (front - 1.2, 3.9, high), (front, 3.8, high - 0.8)], channel)
+        slots(p, high - 0.02, cuts, 1.7)
+    with p.group("Shared weapon mount"):
+        side_mount(p, scratch, SIDE, INNER)
 
 
-def spine(p, profile, half=INNER - 0.3):
-    """The inner frame. It shows in the gaps between the armor. The profile is (y, z)."""
-    p.slab("Secondary", right(-half), profile, 2 * half, 0.35, both=True)
+def barrel(p, channel, outside, wall, deep, sides=40, z=0.0, inside=None, floor=True):
+    """An open tube. `outside` lists (y, radius) from the back to the mouth, and the inside ends at `deep`, or follows `inside`
+    from the mouth to the back. Without a floor it is a ring."""
+    y, r = outside[-1]
+    inside = inside or [(y, r - wall), (deep, r - wall - 0.15)]
+    tube(p, channel, [(a, b, b) for a, b in outside + inside], z, sides, floor)
 
 
-def plug(p, y, r, bolts, count=10, z=0.0):
-    breech_cap(p, y, r, bolts, count, -14, z)
-
-
-def fat_tube(p, channel, y0, y1, r, wall, z=0.0, load="Accent", lip=0.25):
-    """The barrel, with a loaded shell that shows in its mouth."""
-    steps = [(y0, r, r), (y1 - 0.9, r, r), (y1 - 0.6, r + lip, r + lip), (y1 - 0.15, r + lip, r + lip), (y1, r, r)]
-    inner, deep = r - wall, (y1 - y0) * 0.9
-    tube(p, channel, steps + [(y1, inner + 0.1, inner + 0.1), (y1 - deep, inner, inner)], z, 40)
-    shell(p, load, (0, y1 - 0.4 - inner * 1.12, z), inner * 0.95, (0, 1, 0))
-
-
-def shell(p, channel, center, r, way=(0, 0, 1), band="Hardware"):
+def shell(p, channel, center, r, way=(0, 1, 0), band="Hardware", sides=24):
     """A round shell: a ball with a belt around it and a fuse on its nose."""
-    a = [center[i] - way[i] * r for i in range(3)]
-    b = [center[i] + way[i] * r for i in range(3)]
-    steps = [math.pi * (i + 0.5) / 14 for i in range(14)]
-    p.turned(channel, a, b, [((1 - math.cos(x)) / 2, math.sin(x) * r) for x in steps], 24)
-    a = [center[i] - way[i] * r * 0.2 for i in range(3)]
-    b = [center[i] + way[i] * r * 0.2 for i in range(3)]
-    p.turned(band, a, b, [(0, r * 0.97), (0.15, r * 1.07), (0.85, r * 1.07), (1, r * 0.97)], 24)
-    a = [center[i] + way[i] * r * 0.9 for i in range(3)]
-    b = [center[i] + way[i] * r * 1.18 for i in range(3)]
-    p.turned(band, a, b, [(0, r * 0.42), (0.5, r * 0.42), (0.7, r * 0.3), (1, r * 0.24)], 16)
+    c, w = Vector(center), Vector(way)
+    steps = [math.pi * (i + 0.5) / 10 for i in range(10)]
+    p.turned(channel, c - w * r, c + w * r, [((1 - math.cos(x)) / 2, math.sin(x) * r) for x in steps], sides)
+    p.turned(band, c - w * r * 0.2, c + w * r * 0.2, [(0, r * 0.97), (0.15, r * 1.07), (0.85, r * 1.07), (1, r * 0.97)], sides)
+    p.turned(band, c + w * r * 0.9, c + w * r * 1.18, [(0, r * 0.42), (0.5, r * 0.42), (0.7, r * 0.3), (1, r * 0.24)], 14)
 
 
-def cylinder(p, y0, y1, z, r, count, hole, channel="Hardware", trim="Accent", empty=()):
-    """A revolving cylinder with deep flutes between its chambers. Returns the centers of the chambers."""
-    d, sides = y1 - y0, count * 12
+def wrap(p, channel, ys, angle, wide, radius, thick=0.25, steps=6):
+    """A stripe painted on a round drum. `angle` and `radius` give its middle and the drum's radius at each y."""
     rings = []
-    for y, k in ((y0, 0.86), (y0 + 0.25, 1), (y0 + d * 0.3, 1), (y0 + d * 0.42, 1), (y1 - 0.25, 1), (y1, 0.9)):
-        flute = 0.0 if y < y0 + d * 0.35 else 0.13
-        ring = []
-        for i in range(sides):
-            a = 2 * math.pi * i / sides
-            dip = max(0.0, math.cos(a * count)) ** 2 * flute
-            ring.append((math.cos(a) * r * (k - dip), y, math.sin(a) * r * (k - dip) + z))
-        rings.append(ring)
-    p.loft(channel, cross(0) @ cross(0).inverted(), rings)
-    centers = []
-    for i in range(count):
-        a = 2 * math.pi * (i + 0.5) / count
-        x, up = math.cos(a) * (r - hole * 1.28), math.sin(a) * (r - hole * 1.28) + z
-        centers.append((x, up))
-        if i not in empty:
-            bore(p, trim, x, y1, up, hole, 0.75)
-    return centers
+    for y in ys:
+        a = [angle(y) + wide * (k / steps - 0.5) for k in range(steps + 1)]
+        rings.append([tuple(spot(b, radius(y) + thick, y)) for b in a] + [tuple(spot(b, radius(y) - 0.3, y)) for b in reversed(a)])
+    p.loft(channel, FLAT, rings)
+
+
+def plate(p, channel, y0, y1, w, h, cut, chamfer=0.3, x=0.0, z=0.0):
+    """A block across the gun with cut corners and flat chamfers at both ends."""
+    c = chamfer
+    rings = [(y0, c), (y0 + c, 0), (y1 - c, 0), (y1, c)]
+    p.loft(channel, FLAT, [[(a + x, y, b + z) for a, b in box(-w + d, -h + d, w - d, h - d, cut)] for y, d in rings])

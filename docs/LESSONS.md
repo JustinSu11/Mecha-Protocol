@@ -272,6 +272,15 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** by eye: the crate pictures in the shop and on rewards match the crate models
 - **Repeats:** 0
 
+### L39. A new crate looks like a crate, with an idea of its own
+
+- **Meant:** Asked for better crates, Claude first restyled the old ones, then made objects that weren't crates at all, such as a padlock and a fist. Justin wanted new ideas taken from each crate's name and odds, in something a player still reads as a crate.
+- **Sure:** yes
+- **Do:** For a remake, leave the old model out of the references and start from the name, the job and the numbers. Keep what makes the thing recognizable, such as box, corners, latches and lid, and build the idea into that.
+- **From:** Justin, 2026-12-21
+- **Check:** by eye: at 40 pixels each one reads as its kind of thing first, and no two look alike
+- **Repeats:** 0
+
 ### L27. Rarity adds finish, not a shared theme
 
 - **Meant:** Parts of one grade should look like different machines. A higher grade makes a part more polished and adds effects and detail; it doesn't give every part of that grade one common style.
@@ -333,4 +342,40 @@ A lesson has a heading with the next free number and these lines:
 - **Do:** Put a live 3D model in the button for emotes, parts, crates and mechs. Keep flat icons for actions without a shape, such as Block.
 - **From:** Justin, 2026-12-21
 - **Check:** by eye: the frame next to its references
+- **Repeats:** 0
+
+### L36. Judge open ground from the cockpit, and fill it like trees
+
+- **Meant:** Justin finds the arena too open when a pilot sees far in most directions. Other games fill such ground with many trees; ours fills it with props of the yard's own kind, in groves and alone, tall enough to hide a mech.
+- **Sure:** yes
+- **Do:** Measure openness from 50 studs over the ground before saying a map is filled, fill the open spots with themed props and cover, and keep a few long lanes on purpose.
+- **From:** Justin, 2026-12-21
+- **Check:** by eye: cockpit-height views of the arena; the openness that `models/map/cover.luau` returns
+- **Repeats:** 0
+
+### L37. Grimdark is a style, not a dim room
+
+- **Meant:** After the grimdark pass the hangar was too dark to enjoy, and one lighting setup looked fine on a clear sky and gloomy on the others. Heavy, worn metal still needs enough light to see the mech and its paint.
+- **Sure:** my reading
+- **Do:** Get the grim look from shapes, wear and muted colors, not from low light. Measure the average brightness of a place against its reference, on every sky, before calling it done.
+- **From:** Justin, 2026-12-21
+- **Check:** by eye: Claude, with the table on [the hangar page](maps/hangar.md#how-bright-it-is) on all five skies
+- **Repeats:** 0
+
+### L38. A mech that fits through a door isn't a level that makes sense
+
+- **Meant:** Docks stood in front of practice entrances for three days. Every check passed, because they only tried whether a mech fits and whether the marker leads there. Nobody looked at the hangar the way a player walks through it.
+- **Sure:** yes
+- **Do:** Before adding something to a place that already has things in it, look at the whole plan from above and walk it on foot and in a mech. Move what is in the way instead of squeezing in beside it. Take out what the new thing replaces.
+- **From:** Justin, 2026-12-21
+- **Check:** `tests/entrances.luau`
+- **Repeats:** 0
+
+### L40. Measure what you claim, on the finished map
+
+- **Meant:** Justin was told that mechs can drive under all four cranes, but nobody had measured it, and the answer of Danny's agent that three were too low stayed unread. Later props made it worse. Justin sees reports like that as agents "not doing things right".
+- **Sure:** my reading
+- **Do:** Say that something fits, is clear or is fast only after measuring it in the place as it is now, and give the number. Measure again after anything is added near it. Read the replies to your own requests before starting new work on the same thing.
+- **From:** Justin, 2026-12-22
+- **Check:** `tests/crane.luau`
 - **Repeats:** 0

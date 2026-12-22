@@ -1,60 +1,62 @@
-"""Thunderclap: the God scattergun. Two cupped hands of pale gold light hold the bell, ready to clap. A broken halo floats
-behind it."""
+"""Thunderclap: the God scattergun. A stack of glass insulators from a power line opens into the bell of its mouth. Gold prongs and
+a broken ring float around it, held by the current."""
 
 import math
 
+from kit.blend import core, shells, side_mount, slots, spot, tangent, turn
 from kit.kit import Part
-from kit.scattergun import pivot, round_bores, spine
-from kit.weapon import bottom, breech_cap, collar, left, right, top, tube
+from kit.scattergun import round_bores
+from kit.weapon import collar, top, tube
 
 GRADE = "God"
-GLOW = "#ffe9a8"
+MUZZLE = (0, 12, 0)
+GLOW = "#9fe8ff"
+#         pale porcelain, sea-green glass, gold, black, copper
+COLORS = ("#d6d0c0", "#5fa79b", "#b48a35", "#1b1d22", "#a4623a")
+
+
+def glass(p, y, r, hole=0.0):
+    """One insulator disc: a skirt that leans forward, with a rolled edge."""
+    outside = [(y - 0.75, 1.9), (y - 0.45, r * 0.62), (y - 0.1, r * 0.9), (y + 0.3, r), (y + 0.62, r * 0.985)]
+    inside = [(y + 0.62, r * 0.9), (y + 0.25, r * 0.84), (y + 0.1, max(hole, 1.9))]
+    tube(p, "Secondary", [(a, b, b) for a, b in outside + inside], sides=36)
 
 
 def build():
     p = Part("GodScattergun", (12, 24, 10), seed=173)
-    spine(p)
-    leaf = [(-5.2, 0.0), (-3.6, -3.4), (-1.0, -4.7), (2.4, -4.2), (4.8, -1.6), (4.8, 1.6), (2.4, 4.2), (-1.0, 4.7), (-3.6, 3.4)]
-    pivot(p, [(-a, b) for a, b in reversed(leaf)], leaf, chips=(0, 0))
-    arch = [(-2.4, -5.0), (2.4, -5.0), (3.2, -2.0), (2.6, 2.0), (0.9, 4.0), (-0.9, 4.0), (-2.6, 2.0), (-3.2, -2.0)]
-    for out, z in ((top, 3.0), (bottom, -3.0)):
-        p.armor("Primary", out(z), arch, 1.1, layer="Primary")
-
-    # The bell, fluted like a column on the outside.
-    tube(p, "Primary", [(3.0, 2.5, 2.5), (6.2, 2.3, 2.3), (8.4, 2.7, 2.65), (10.2, 3.6, 3.4), (11.5, 4.7, 4.2), (12, 4.8, 4.3), (12, 4.45, 3.95), (10.2, 3.2, 3.0), (8.4, 2.35, 2.3), (7.0, 2.05, 2.05)], sides=40)
-    round_bores(p, 7.6, 2.05)
-    collar(p, "Accent", 3.2, 4.2, 2.45, 2.45, 0.6, sides=40)
-    collar(p, "Accent", 11.35, 11.85, 4.6, 4.1, 0.22, sides=40)
-    for i in range(16):
-        a = math.pi * 2 * i / 16
-        c, s = math.cos(a), math.sin(a)
-        p.horn("Accent", [(c * 2.45, 4.3, s * 2.45), (c * 2.35, 6.2, s * 2.35), (c * 2.75, 8.4, s * 2.7), (c * 3.65, 10.2, s * 3.45), (c * 4.6, 11.3, s * 4.1)], [0.1, 0.17, 0.17, 0.15, 0.08], 8)
-
-    # The hands: a wrist cuff, a palm, four fingers and a thumb on each side.
-    for x in (-1, 1):
-        p.turned("Accent", (x * 4.3, 2.0, 0), (x * 4.5, 3.8, 0), [(0, 1.2), (0.1, 1.45), (0.35, 1.45), (0.42, 1.2), (0.6, 1.2), (0.68, 1.5), (0.95, 1.5), (1, 1.25)], 24)
-        palm = [(3.7, -1.2), (6.9, -1.9), (7.3, 0.2), (6.9, 1.95), (5.2, 2.2), (3.7, 1.2)]
-        place = right(4.35) if x > 0 else left(-4.35)
-        palm = palm if x > 0 else [(-a, b) for a, b in reversed(palm)]
-        p.slab("Glow", right(3.9) if x > 0 else left(-3.9), palm, 0.5, 0.1)
-        p.armor("Accent", place, palm, 0.7, trim="Primary", rivets=False)
-        for up, long in ((1.45, 10.3), (0.5, 11.3), (-0.5, 11.1), (-1.5, 10.0)):
-            finger = [(x * 4.6, 6.7, up), (x * 5.0, 8.7, up * 1.4), (x * 5.35, 9.9, up * 1.75), (x * 5.2, long, up * 1.9)]
-            p.bones("Accent", finger, [0.52, 0.5, 0.44, 0.2], "Glow", 0.9)
-        p.bones("Accent", [(x * 4.5, 5.3, 1.9), (x * 4.0, 6.6, 3.0), (x * 3.4, 8.0, 3.7), (x * 2.9, 9.1, 4.1)], [0.62, 0.56, 0.48, 0.2], "Glow", 0.9)
-
-    # A breech like a reliquary, and the halo in four pieces that touches nothing.
-    p.turned("Primary", (0, -9.4, 0), (0, -4.6, 0), [(0, 1.5), (0.1, 2.2), (0.3, 2.9), (0.8, 3.3), (1, 3.3)], 36)
-    for i in range(8):
-        a = math.pi * 2 * (i + 0.5) / 8
-        c, s = math.cos(a), math.sin(a)
-        p.horn("Accent", [(c * 3.4, -4.8, s * 3.4), (c * 3.15, -7.4, s * 3.15), (c * 2.3, -9.1, s * 2.3)], [0.2, 0.26, 0.12], 10)
-    breech_cap(p, -9.2, 1.3, 1.75, 8, -11.4)
-    for k in range(4):
-        start = math.pi / 2 * k + 0.16
-        arc = [(math.cos(start + t * 0.21) * 4.5, -10.4, math.sin(start + t * 0.21) * 4.5) for t in range(7)]
-        p.horn("Accent", arc, [0.08, 0.3, 0.42, 0.45, 0.42, 0.3, 0.08], 12, 0.6)
-        a = start + 0.63
-        c, s = math.cos(a), math.sin(a)
-        p.horn("Primary", [(c * 4.55, -10.6, s * 4.4), (c * 4.75, -11.3, s * 4.6), (c * 4.8, -12, s * 4.7)], [0.5, 0.3, 0.04], 12, 0.5)
+    with p.group("Black core with the light strip"):
+        core(p, -10.2, 4.0)
+    with p.group("Upper and lower shell"):
+        shells(p, [(-5.0, 2.8, 4.0), (-4.6, 2.75, 4.3), (2.4, 2.75, 4.3), (3.4, 2.7, 3.7)])
+        slots(p, 4.28, (-2.6,))
+        bolt = [(-0.5, 2.7), (-0.9, 0.7), (-0.1, 0.9), (-0.5, -1.2), (0.95, 1.4), (0.15, 1.2), (0.6, 2.7)]
+        p.slab("Accent", top(4.28), bolt, 0.16, 0.03)
+    with p.group("Shared weapon mount"):
+        side_mount(p, "Accent")
+    with p.group("Stack of glass insulators"):
+        tube(p, "Glow", [(3.0, 1.95, 1.95), (9.0, 1.95, 1.95)], sides=24)
+        for y, r in ((4.2, 3.0), (5.7, 3.35), (7.2, 3.7), (8.7, 4.05)):
+            glass(p, y, r)
+    with p.group("Porcelain bell"):
+        tube(p, "Primary", [(9.0, 2.3, 2.3), (9.5, 3.2, 3.2), (10.4, 3.9, 3.9), (11.4, 4.75, 4.75), (12, 4.8, 4.8), (12, 4.3, 4.3), (10.8, 3.4, 3.4), (10.0, 2.9, 2.9)], sides=40)
+        collar(p, "Accent", 11.3, 11.8, 4.7, 4.7, 0.24, sides=40, chamfer=0.08)
+    with p.group("Eight bores"):
+        round_bores(p, 10.1, 2.95)
+    with p.group("Floating gold prongs"):
+        for i in range(4):
+            a = turn(i, 4, math.pi / 4)
+            points = [spot(a, 4.3, 3.7), spot(a, 4.75, 5.4), spot(a, 5.15, 7.6), spot(a, 5.3, 9.4), spot(a, 5.1, 10.9)]
+            p.bent("Accent", points, [0.3, 0.95, 1.05, 0.85, 0.1], 0.4, tangent(a), 0.09)
+    with p.group("Copper coil at the back"):
+        p.turned("Hardware", (0, -4.9, 0), (0, -10.4, 0), [(0, 3.1), (0.1, 3.3), (0.9, 3.3), (1, 3.1)], 32)
+        for k in range(7):
+            y = -5.7 - 0.62 * k
+            p.turned("Detail", (0, y - 0.31, 0), (0, y + 0.31, 0), [(0, 3.35), (0.25, 3.7), (0.75, 3.7), (1, 3.35)], 32)
+        p.turned("Primary", (0, -10.2, 0), (0, -11.4, 0), [(0, 3.9), (0.2, 4.1), (0.6, 3.9), (1, 2.6)], 36)
+        p.turned("Accent", (0, -11.2, 0), (0, -12, 0), [(0, 1.7), (0.5, 1.6), (0.75, 1.0), (1, 0.4)], 20)
+    with p.group("Broken ring that floats"):
+        for i in range(3):
+            start = turn(i, 3, 0.3)
+            points = [spot(start + 1.62 * k / 8, 4.72, -7.9) for k in range(9)]
+            p.bent("Accent", points, [0.35, 0.9, 1.1, 1.1, 1.1, 1.1, 1.1, 0.9, 0.35], 0.42, (0, 1, 0), 0.09)
     return p

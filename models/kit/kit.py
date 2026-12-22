@@ -1,7 +1,8 @@
 """Building blocks for part models, shared by both agents so that all parts look like one hand made them.
 
 Sizes are in studs. The axes are Blender's: +Y is the front of the part, +X its right side and Z is up.
-A block goes into a channel: Primary, Secondary, Accent, Hardware, Glow or Detail. Each channel becomes one mesh.
+A block goes into a channel: Primary, Secondary, Accent, Hardware, Glow or Detail. Each channel becomes one mesh, and each
+piece that turns becomes one more.
 """
 
 import math
@@ -87,9 +88,26 @@ class Part:
         self.random = random.Random(seed)
         # Channels whose mesh is the same on several parts, so that the game only has to load it once.
         self.shared = set()
+        self.groups = []
         # How closely hidden faces are looked for, and how big a face may be to go at all, in square studs. With fewer rays,
         # faces that show through a thin gap went missing on most parts. A big one can go missing even with this many.
         self.rays, self.keeps = 1200, 1.0
+
+    @contextmanager
+    def group(self, name):
+        """Names what is built inside the `with` block, so that the exploded picture can pull it out and label it."""
+        start = {c: len(bm.verts) for c, bm in self.mesh.items()}
+        yield
+        end = {c: len(bm.verts) for c, bm in self.mesh.items()}
+        self.groups.append((name, {c: start.get(c, 0) for c in end}, end))
+
+    @contextmanager
+    def turns(self, name, channel):
+        """What is built in this channel inside the `with` block becomes a mesh of its own that turns about the left to right line
+        through its middle, such as a pair of road wheels. Its middle has to be on the axle."""
+        still, self.mesh[channel] = self.mesh[channel], bmesh.new()
+        yield
+        self.mesh[f"{channel}.{name}"], self.mesh[channel] = self.mesh[channel], still
 
     # The two shapes that everything else is made of.
 
@@ -183,15 +201,19 @@ class Part:
             a, b = Vector(p), Vector(q)
             for i in range(max(int((b - a).length / 0.32), 1)):
                 spot = a.lerp(b, (i + 0.5) * 0.32 / max((b - a).length, 0.32))
-                self.rivet(m, spot.x, spot.y, 0, self.random.uniform(0.14, 0.2))
+                self.rivet(m, spot.x, spot.y, 0, self.random.uniform(0.14, 0.2), plain=True)
 
     # Fasteners
 
-    def rivet(self, place, x, y, z, r=RIVET):
+    def rivet(self, place, x, y, z, r=RIVET, plain=False):
         m = place @ Matrix.Translation((x, y, z))
         rings = []
-        for radius, h in ((1.25, -0.05), (1.25, 0.25), (0.95, 0.4), (0.85, 0.85), (0.4, 1.1)):
-            rings.append([(math.cos(a) * r * radius, math.sin(a) * r * radius, h * r) for a in _angles(8)])
+        # Below 0.1 studs nobody can see the washer, and a row of forty would cost more than the plate it holds.
+        # A plain one never has a washer, such as a bead of weld.
+        washer = r >= 0.1 and not plain
+        shape, sides = (((1.25, -0.05), (1.25, 0.25), (0.95, 0.4), (0.85, 0.85), (0.4, 1.1)), 8) if washer else (((1.05, -0.4), (0.9, 0.55), (0.45, 1)), 6) if r >= 0.1 else (((1.05, -0.4), (0.6, 1)), 5)
+        for radius, h in shape:
+            rings.append([(math.cos(a) * r * radius, math.sin(a) * r * radius, h * r) for a in _angles(sides)])
         self.loft("Detail", m, rings)
 
     def rivets(self, place, path, z, spacing=RIVET_SPACING):
@@ -312,6 +334,32 @@ class Part:
             self.horn(channel, q, [r * 0.8, r * 1.08, r * 0.9, end * 0.85], 6, flat, wide)
             self.turned(joint, a.lerp(b, -0.06), a.lerp(b, 0.2), [(0, r * 0.5), (0.2, r * 0.72), (0.8, r * 0.72), (1, r * 0.5)], 12)
 
+    def bent(self, channel, points, widths, thick, wide, chamfer=0.07):
+        """A plate that follows a path: petals, fan blades, hull plating and straps. `wide` is the direction of its width, one for
+        the whole plate or one for each point, so it can twist."""
+        points = [Vector(p) for p in points]
+        rings = []
+        for i, p in enumerate(points):
+            t = (points[min(i + 1, len(points) - 1)] - points[max(i - 1, 0)]).normalized()
+            w = Vector(wide[i] if isinstance(wide, list) else wide)
+            w = (w - t * w.dot(t)).normalized()
+            n = t.cross(w)
+            rings.append([tuple(p + w * x + n * z) for x, z in box(-widths[i] / 2, -thick / 2, widths[i] / 2, thick / 2, min(chamfer, thick * 0.4, widths[i] * 0.4))])
+        self.loft(channel, Matrix.Identity(4), rings)
+
+    def loop(self, channel, points, r, sides=8):
+        """A closed tube through points: chain links, rails and pipes that run around something."""
+        points = [Vector(p) for p in points]
+        middle = sum(points, Vector()) / len(points)
+        rings = []
+        for i, p in enumerate(points):
+            t = (points[(i + 1) % len(points)] - points[i - 1]).normalized()
+            u = p - middle
+            u = (u - t * u.dot(t)).normalized()
+            v = t.cross(u)
+            rings.append([tuple(p + (u * math.cos(a) + v * math.sin(a)) * r) for a in _angles(sides)])
+        self.loft(channel, Matrix.Identity(4), rings, caps=False)
+
     def ball(self, channel, center, r, sides=20):
         c = Vector(center)
         steps = [math.pi * (i + 0.5) / 12 for i in range(12)]
@@ -356,10 +404,10 @@ class Part:
 
     def trim_hidden(self):
         """Removes faces nobody can see. Detail never counts as cover, because it goes away at a distance. A shared channel
-        stays as it is, because other armor covers it on each part."""
+        stays as it is, because other armor covers it on each part. So does a piece that turns, and it covers nothing."""
         self.random.seed(7)
         solid = [(c, self.mesh[c]) for c in CHANNELS if c != "Detail"]
-        everything = list(self.mesh.items())
+        everything = [(c, bm) for c, bm in self.mesh.items() if c in CHANNELS]
         removed = 0
         near, far = _tree(everything), _tree(solid)
         for channel, bm in everything:

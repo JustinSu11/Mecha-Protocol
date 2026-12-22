@@ -1,9 +1,13 @@
 --!strict
--- Places the pilot's touch buttons, again after every turn of the screen. Does nothing without a touch screen.
+-- The pilot's touch buttons. They are our own instead of the ones Roblox makes for a bound action: Roblox only loads
+-- its script for those when the game starts on a touch screen, so a player who switched to touch later got none, and
+-- asking for one waited forever.
 local ContextActionService = game:GetService("ContextActionService")
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local FirstFight = require(Shared:WaitForChild("FirstFight"))
@@ -11,23 +15,31 @@ local TouchLayout = require(Shared:WaitForChild("TouchLayout"))
 
 local TouchButtons = {}
 
--- The buttons this places, by the name of their action.
-local ACTIONS = { "Ability", "Boost", "Repair", "Fire", "Skate", "Sink" }
+-- The pictures of Roblox's own action buttons, so ours look the same.
+local UP, DOWN = "rbxassetid://97166444", "rbxassetid://97166756"
 
-local watching = false
+export type Handler = (string, Enum.UserInputState, InputObject) -> Enum.ContextActionResult?
+-- `finger` is the touch that holds the button down, also after it slid off.
+type Button = { image: ImageButton, handler: Handler, finger: InputObject? }
 
--- What there is around Roblox's frame for the buttons.
+local buttons: { [string]: Button } = {}
+local gui: ScreenGui? = nil
+-- The same part of the screen that Roblox uses for its buttons. TouchLayout counts from its corner.
+local area = Instance.new("Frame")
+
+-- What there is around the frame of the buttons.
 local function roomAround(frame: GuiObject, camera: Camera): TouchLayout.Room
 	local corner = frame.AbsolutePosition
 	local screen = frame:FindFirstAncestorWhichIsA("ScreenGui")
 	local top = if screen then screen.AbsolutePosition.Y else 0
 	local height = if screen then screen.AbsoluteSize.Y else camera.ViewportSize.Y
-	local gui = Players.LocalPlayer:FindFirstChildWhichIsA("PlayerGui")
-	local jump = gui and gui:FindFirstChild("JumpButton", true)
-	local spot: TouchLayout.Spot? = nil
+	local playerGui = Players.LocalPlayer:FindFirstChildWhichIsA("PlayerGui")
+	local jump = playerGui and playerGui:FindFirstChild("JumpButton", true)
+	local spot: TouchLayout.Jump? = nil
 	if jump and jump:IsA("GuiObject") and jump.AbsoluteSize.X > 0 then
 		jump:AddTag(Ui.CONTROL)
-		spot = { x = jump.AbsolutePosition.X - corner.X, y = jump.AbsolutePosition.Y - corner.Y }
+		local at = jump.AbsolutePosition - corner
+		spot = { x = at.X, y = at.Y, size = jump.AbsoluteSize.Y }
 	end
 	return {
 		width = camera.ViewportSize.X - corner.X,
@@ -39,35 +51,17 @@ end
 
 local function arrange()
 	local camera = workspace.CurrentCamera
-	if not camera then
+	if not camera or not gui then
 		return
 	end
-	-- Asking for the button of an action that isn't bound logs a warning.
-	local bound = ContextActionService:GetAllBoundActionInfo()
-	for _, name in ACTIONS do
-		if not bound[name] then
-			continue
-		end
-		local button = ContextActionService:GetButton(name)
-		local frame = button and button.Parent
-		if not button or not button:IsA("GuiObject") or not frame or not frame:IsA("GuiObject") then
-			continue
-		end
-		local spot = TouchLayout.spots(roomAround(frame, camera))[name]
-		button:AddTag(Ui.CONTROL)
-		button.Size = UDim2.fromOffset(TouchLayout.SIZE, TouchLayout.SIZE)
-		ContextActionService:SetPosition(name, UDim2.fromOffset(spot.x, spot.y))
-		local title = button:FindFirstChildWhichIsA("TextLabel")
-		if title then
-			title.AnchorPoint = Vector2.new(0.5, 0.5)
-			title.Position = UDim2.fromScale(0.5, 0.5)
-			title.Size = UDim2.fromScale(1, 1)
-			title.TextSize = 14
-		end
+	local spots = TouchLayout.spots(roomAround(area, camera))
+	for name, button in buttons do
+		local spot = spots[name]
+		button.image.Position = UDim2.fromOffset(spot.x, spot.y)
 	end
 end
 
--- Roblox moves its own frame a moment after the screen changes.
+-- Roblox moves Jump a moment after the screen changes.
 local function arrangeSoon()
 	arrange()
 	for _ = 1, 2 do
@@ -76,28 +70,124 @@ local function arrangeSoon()
 	arrange()
 end
 
--- Where the buttons are now, in pixels from `corner`. Empty without a touch screen.
+local function refresh()
+	if gui then
+		gui.Enabled = UserInputService.PreferredInput == Enum.PreferredInput.Touch and GuiService.TouchControlsEnabled
+	end
+	task.spawn(arrangeSoon)
+end
+
+local function release(name: string, button: Button, state: Enum.UserInputState)
+	local finger = button.finger
+	if finger then
+		button.finger = nil
+		button.image.Image = UP
+		button.handler(name, state, finger)
+	end
+end
+
+-- Makes the screen for the buttons with the first one, and follows everything that shows or moves them.
+local function open(): ScreenGui
+	local made = Instance.new("ScreenGui")
+	made.Name = "PilotButtons"
+	made.ResetOnSpawn = false
+	area.BackgroundTransparency = 1
+	area.Position = UDim2.fromScale(0.7, 0.5)
+	area.Size = UDim2.fromScale(0.3, 0.5)
+	area.Parent = made
+	gui = made
+	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(refresh)
+	GuiService:GetPropertyChangedSignal("TouchControlsEnabled"):Connect(refresh)
+	made:GetPropertyChangedSignal("AbsoluteSize"):Connect(refresh)
+	-- A finger that slid off its button still lets go of it.
+	UserInputService.InputEnded:Connect(function(input)
+		for name, button in buttons do
+			if button.finger == input then
+				release(name, button, Enum.UserInputState.End)
+			end
+		end
+	end)
+	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+	-- Jump can come after our buttons when the player switches to touch.
+	playerGui.DescendantAdded:Connect(function(item)
+		if item.Name == "JumpButton" then
+			task.spawn(arrangeSoon)
+		end
+	end)
+	made.Parent = playerGui
+	return made
+end
+
+local function addButton(name: string, title: string, handler: Handler)
+	local image = Instance.new("ImageButton")
+	image.Name = name
+	image.BackgroundTransparency = 1
+	image.Image = UP
+	image.Size = UDim2.fromOffset(TouchLayout.SIZE, TouchLayout.SIZE)
+	image:AddTag(Ui.CONTROL)
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Font = Enum.Font.SourceSansBold
+	label.Size = UDim2.fromScale(1, 1)
+	label.Text = title
+	label.TextColor3 = Color3.new(1, 1, 1)
+	label.TextSize = 14
+	label.TextStrokeTransparency = 0
+	label.TextWrapped = true
+	label.Parent = image
+	local button: Button = { image = image, handler = handler, finger = nil }
+	buttons[name] = button
+	image.InputBegan:Connect(function(input)
+		local isPress = input.UserInputType == Enum.UserInputType.Touch
+			and input.UserInputState == Enum.UserInputState.Begin
+		if isPress and not button.finger then
+			button.finger = input
+			image.Image = DOWN
+			handler(name, Enum.UserInputState.Begin, input)
+		end
+	end)
+	image.Parent = area
+end
+
+-- Where the buttons are now, in pixels from `corner`. Empty while the player isn't on touch.
 function TouchButtons.boxes(corner: Vector2): { FirstFight.Box }
 	local boxes: { FirstFight.Box } = {}
-	local bound = ContextActionService:GetAllBoundActionInfo()
-	for _, name in ACTIONS do
-		local button = if bound[name] then ContextActionService:GetButton(name) else nil
-		if button and button:IsA("GuiObject") and button.Visible then
-			local at, size = button.AbsolutePosition - corner, button.AbsoluteSize
-			table.insert(boxes, { left = at.X, right = at.X + size.X, top = at.Y, bottom = at.Y + size.Y })
-		end
+	if not gui or not gui.Enabled then
+		return boxes
+	end
+	for _, button in buttons do
+		local at, size = button.image.AbsolutePosition - corner, button.image.AbsoluteSize
+		table.insert(boxes, { left = at.X, right = at.X + size.X, top = at.Y, bottom = at.Y + size.Y })
 	end
 	return boxes
 end
 
--- Call after binding an action that has a button.
-function TouchButtons.arrange()
-	local camera = workspace.CurrentCamera
-	if camera and not watching then
-		watching = true
-		camera:GetPropertyChangedSignal("ViewportSize"):Connect(arrangeSoon)
+-- Ends an action from `bind`, and takes its button away. A finger on the button lets go first.
+function TouchButtons.unbind(name: string)
+	ContextActionService:UnbindAction(name)
+	local button = buttons[name]
+	if button then
+		buttons[name] = nil
+		button.image:Destroy()
+		release(name, button, Enum.UserInputState.Cancel)
 	end
-	task.spawn(arrangeSoon)
+end
+
+-- Binds an action to its keys, and gives it a touch button with a title if `withButton`.
+function TouchButtons.bind(
+	name: string,
+	title: string,
+	withButton: boolean,
+	handler: Handler,
+	...: Enum.KeyCode | Enum.UserInputType
+)
+	TouchButtons.unbind(name)
+	ContextActionService:BindAction(name, handler, false, ...)
+	if withButton then
+		gui = gui or open()
+		addButton(name, title, handler)
+		refresh()
+	end
 end
 
 return TouchButtons

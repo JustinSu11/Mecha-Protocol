@@ -74,9 +74,11 @@ local function hide(mech: Model, hidden: boolean)
 	end
 end
 
--- Whether a crate is being opened right now. Nothing else should be on the screen then.
+-- Whether a crate is being opened right now. Nothing else should be on the screen then. It looks for the show itself, so
+-- it is also right when Studio's command bar plays one, which has its own copy of this module.
 function CrateScene.isPlaying(): boolean
-	return playing
+	local screens = Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
+	return screens ~= nil and screens:FindFirstChild("CrateScene") ~= nil
 end
 
 -- What the show says, and which crate it opens. Without a crate only the pad bursts, for thanking a buyer.
@@ -188,7 +190,8 @@ local function run(show: Show): boolean
 		crate.Parent = workspace
 		aura = Aura.build(crate, id, true)
 	end
-	local burst = Burst.build(deckFrame, Burst.PAD_HIGH + if crate then crateSize.Y * 0.8 else 0, grade, color)
+	local mouth = Burst.PAD_HIGH + if crate then crateSize.Y * 0.8 else 0
+	local burst = Burst.build(deckFrame, mouth, grade, color, Celebration.lightShare(id))
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	playing = true
@@ -218,11 +221,11 @@ local function run(show: Show): boolean
 			camera.CFrame = view * CFrame.new(0, 0, -PUSH_IN * charge)
 		end
 		burst.update(now)
-		if aura and crate then
+		if aura and crate and lid then
 			local since = now - Celebration.LAND
 			local contact = if since < 0 then 0 else math.max(0.4, 1 - since * 2)
 			local open = math.clamp((now - Celebration.BURST) * 2, 0, 1)
-			aura(crate:GetPivot(), if isStill then 0 else now, contact, open)
+			aura(crate:GetPivot(), if isStill then 0 else now, contact, open, lid:GetPivot())
 		end
 		if now >= Celebration.BURST and not revealed then
 			revealed = true

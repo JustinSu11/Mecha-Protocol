@@ -1,62 +1,63 @@
-"""Event Horizon: the Forbidden plate. Slate tiles that are pulled out of line around a black disc, inside a tilted ring of orange light."""
+"""Event Horizon: the Forbidden plate. The sun during an eclipse. Black tiles drift around the disc, and the light only gets out at its edge."""
 
 import math
 
-from mathutils import Matrix, Vector
-
+from kit.armor import at, backing
 from kit.block import FRONT, on
 from kit.kit import Part
-from kit.panel import bracket
 
 GRADE = "Forbidden"
-GLOW = "#ff8a2b"
+GLOW = "#ff7a2e"
+#         charcoal, burnt red, ash, void, hot edge
+COLORS = ("#4b4c56", "#6e231c", "#8d8884", "#101114", "#b98a64")
+
+EDGE = 9.6
+
+
+def tile(r0, r1, a0, a1, gap):
+    """A piece of a ring with an even gap around it, cut off at the edge of the block."""
+    out = []
+    for r, first, last in ((r0 + gap, a0, a1), (r1 - gap, a1, a0)):
+        for k in range(4):
+            a = first + (last - first) * k / 3
+            a += math.copysign(gap / r, (a0 + a1) / 2 - a) if k in (0, 3) else 0
+            q = min(r, EDGE / max(abs(math.cos(a)), 0.01), EDGE / max(abs(math.sin(a)), 0.01))
+            out.append((math.cos(a) * q, math.sin(a) * q))
+    return out
 
 
 def build():
-    p = Part("ForbiddenPlate", (20, 4, 20), seed=739)
-    bracket(p)
-    r = p.random
-
-    def bend(x, y):
-        """Turns a spot on the plate around the middle. The closer it is, the further it goes."""
-        d = max(math.hypot(x, y), 0.1)
-        a = math.atan2(y, x) + 3.2 / d
-        d = min(d, 13.0)
-        x, y = math.cos(a) * d, math.sin(a) * d
-        return max(min(x, 9.8), -9.8), max(min(y, 9.8), -9.8)
-
-    # A grid of small tiles, bent toward the disc. The gaps stay open.
-    n = 6
-    size = 20.8 / n
-    for i in range(n):
-        for k in range(n):
-            x, y = -10.4 + i * size, -10.4 + k * size
-            if math.hypot(x + size / 2, y + size / 2) < 4.2:
-                continue
-            g = 0.17
-            tile = [bend(x + a, y + b) for a, b in ((g, g), (size - g, g), (size - g, size - g), (g, size - g))]
-            mid = Vector((sum(v[0] for v in tile) / 4, sum(v[1] for v in tile) / 4))
-            near = max(0.0, 1 - mid.length / 12)
-            p.slab("Primary", on(FRONT, -0.6), tile, 1.35 + near * 0.4 + r.uniform(0, 0.2), 0.14, both=True)
-            if (i + k) % 3 == 0 and max(abs(mid.x), abs(mid.y)) < 8.7:
-                p.slab("Accent", on(FRONT, 0.5 + near * 0.4) @ Matrix.Translation((*mid, 0)), [(-0.75, -0.75), (0.75, -0.75), (0.75, 0.75), (-0.75, 0.75)], 0.5, 0.15)
-    # The disc swallows the light: a dish with nothing in it.
-    dish = [(0, 4.6), (0.6, 4.6), (0.85, 4.3), (1, 3.9), (0.8, 3.2), (0.45, 2.2), (0.3, 1.0), (0.28, 0.2)]
-    p.turned("Primary", FRONT @ Vector((0, 0, -0.6)), FRONT @ Vector((0, 0, 1.3)), dish, 40)
-    # The ring is tilted. Its near side passes in front of the disc and its far side goes into the tiles.
-    tilt = FRONT @ Matrix.Translation((0, 0, 1.3)) @ Matrix.Rotation(0.5, 4, "Z") @ Matrix.Rotation(0.07, 4, "X")
-    for radius, wide, thin in ((5.4, 0.55, 0.2), (4.5, 0.16, 0.14)):
-        rings = []
-        for i in range(56):
-            a = 2 * math.pi * i / 56
-            w = wide * (1 + 0.5 * math.sin(a))
-            c, s = math.cos(a), math.sin(a)
-            rings.append([((radius + dx * w) * c, (radius + dx * w) * s, dz * thin) for dx, dz in ((1, 0), (0.5, 1), (-0.5, 1), (-1, 0), (-0.5, -1), (0.5, -1))])
-        p.loft("Glow", tilt, rings, caps=False)
-    # Claws of bone hold the edge of the disc.
-    for i in range(5):
-        a = 2 * math.pi * i / 5 + 0.2
-        c, s = math.cos(a), math.sin(a)
-        claw = [(c * 8.6, s * 8.6, 0.9), (c * 7.2, s * 7.2, 1.45), (c * 5.6, s * 5.6, 1.5), (c * 4.1, s * 4.1, 1.2)]
-        p.horn("Accent", [FRONT @ Vector(v) for v in claw], [0.4, 0.4, 0.28, 0.05], 8, 0.8)
+    p = Part("ForbiddenPlate", (20, 4, 20), seed=77)
+    backing(p, 9.4, 1.2)
+    with p.group("Black sun"):
+        p.turned("Hardware", at(0, 0, 0.2), at(0, 0, 1.7), [(0, 4.6), (0.45, 4.6), (0.7, 4.1), (0.9, 2.6), (1, 0.3)], 48)
+    with p.group("Ring of fire, thicker on one side"):
+        # Two circles that don't share a middle, like the photo.
+        rings = [[], [], [], []]
+        for i in range(48):
+            a = math.tau * i / 48
+            far = 5.25 + 0.4 * max(math.cos(a - 0.9), 0) ** 2
+            for ring, r, z in zip(rings, (4.55, far, far, 4.55), (0.35, 0.35, 0.8, 0.95)):
+                ring.append((math.cos(a) * r, math.sin(a) * r, z))
+        p.loft("Glow", FRONT, [*rings, rings[0]], False)
+    with p.group("Bead where the light breaks out"):
+        a = 0.9
+        p.ball("Glow", at(math.cos(a) * 4.95, math.sin(a) * 4.95, 0.95), 0.85, 16)
+    with p.group("Inner ring of twelve tiles"):
+        for i in range(12):
+            a = math.tau * i / 12
+            out = 0.35 if i % 3 == 1 else 0.0
+            p.slab("Accent" if i in (2, 7) else "Primary", on(FRONT, 0.1), tile(5.9, 7.9, a, a + math.tau / 12, 0.26), 1.0 + out, 0.22, both=True)
+    with p.group("Outer tiles, some of them drifting off"):
+        for i in range(16):
+            a = math.tau * i / 16
+            out = (0.0, 0.45, 0.15, 0.65)[(i * 5) % 4]
+            p.slab("Secondary" if i in (1, 6, 11) else "Primary", on(FRONT, -0.5), tile(8.1, 13.9, a, a + math.tau / 16, 0.3), 1.35 + out, 0.25, both=True)
+    with p.group("Cracks of light between the tiles"):
+        for i in (0, 1, 4, 6, 9, 11, 14):
+            a = math.tau * i / 16
+            u, v = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
+            far = min(12.0, 9.2 / max(abs(u[0]), 0.01), 9.2 / max(abs(u[1]), 0.01))
+            line = [(u[0] * r + v[0] * w, u[1] * r + v[1] * w) for r, w in ((7.8, -0.24), (far, -0.1), (far, 0.1), (7.8, 0.24))]
+            p.slab("Glow", on(FRONT, 0.3), line, 0.3, 0.03)
     return p

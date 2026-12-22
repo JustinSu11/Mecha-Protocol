@@ -122,23 +122,28 @@ local function burst(
 	local params = OverlapParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { mech }
-	for _, part in workspace:GetPartBoundsInRadius(at, radius, params) do
-		if part:GetAttribute("Index") then
-			-- Measured to the nearest point of the part's box, so a big part that was hit directly gets all of it.
-			local share = Splash.share(distanceTo(part.CFrame, part.Size, at), radius)
+	-- Measured to the nearest point of each part's box, so a big part that was hit directly gets all of it. All of them
+	-- are measured before the first one is damaged, because parts can move into other blocks when one breaks off.
+	local reached: { { target: Model, index: number, share: number } } = {}
+	for _, block in workspace:GetPartBoundsInRadius(at, radius, params) do
+		local target = block.Parent
+		for _, box in if target and target:IsA("Model") then MechHealth.boxes(block) else {} do
+			local share = Splash.share(distanceTo(box.frame, box.size, at), radius)
 			if share > 0 then
-				local target = part.Parent
-				local isStruck = target == struck
-				local times = if boost and target then boost(target) else 1
-				local lost, held = MechHealth.hit(part, damage * share * times, mech, "Shot")
-				if lost > 0 and target then
-					hurt[target] = true
-				end
-				if isStruck then
-					dealt += lost
-					soaked += held
-				end
+				table.insert(reached, { target = target :: Model, index = box.index, share = share })
 			end
+		end
+	end
+	for _, part in reached do
+		local target = part.target
+		local times = if boost then boost(target) else 1
+		local lost, held = MechHealth.hitPart(target, part.index, damage * part.share * times, mech, "Shot")
+		if lost > 0 then
+			hurt[target] = true
+		end
+		if target == struck then
+			dealt += lost
+			soaked += held
 		end
 	end
 	return dealt, soaked, hurt
@@ -162,7 +167,7 @@ local function chase(mech: Model, gun: BasePart, flight: Homing.Flight, damage: 
 		if isOver then
 			-- The mech may have been destroyed in the meantime.
 			if hit and mech.Parent then
-				local share = Bubble.spills(MechHealth.hit(hit.Instance, damage, mech, "Shot"))
+				local share = Bubble.spills(MechHealth.hit(hit.Instance, hit.Position, damage, mech, "Shot"))
 				local hear = spilled
 				if share and hear then
 					hear(gun, hit.Position, share)
@@ -278,7 +283,7 @@ local function pierce(
 		if not nextHit.Instance:GetAttribute("Index") then
 			break
 		end
-		local dealt, soaked = MechHealth.hit(nextHit.Instance, left, mech, "Shot")
+		local dealt, soaked = MechHealth.hit(nextHit.Instance, nextHit.Position, left, mech, "Shot")
 		left = Damage.pierces(left, dealt, soaked)
 		reach -= nextHit.Distance
 		at = nextHit.Position
@@ -451,10 +456,11 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 					end)
 					Flak.record(stacks, hurt, now)
 				elseif hit then
-					dealt, soaked = MechHealth.hit(hit.Instance, damage * Flak.GROUND_SHARE, mech, "Shot")
+					dealt, soaked = MechHealth.hit(hit.Instance, hit.Position, damage * Flak.GROUND_SHARE, mech, "Shot")
 				end
 			elseif hit then
-				dealt, soaked = MechHealth.hit(hit.Instance, damage, mech, if gun.punch then "Punch" else "Shot")
+				dealt, soaked =
+					MechHealth.hit(hit.Instance, hit.Position, damage, mech, if gun.punch then "Punch" else "Shot")
 				local left = if gun.pierce then Damage.pierces(damage, dealt, soaked) else 0
 				if gun.pierce and left > 0 then
 					to = pierce(mech, hit, path.Unit, path.Magnitude - hit.Distance, left, gun.pierce) or to

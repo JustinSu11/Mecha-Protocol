@@ -309,15 +309,25 @@ function HangarMenu.addTab(menu: Menu, name: string, open: () -> ())
 		row.Size = UDim2.new(1, -SHOP_NAME - SHOP_RIGHT, 1, -2)
 	end
 	table.insert(tabRows, { open = name, tabs = tabs })
-	openTab[name] = function()
-		open()
-		-- On a phone the row is wider than its room, so it scrolls to the open tab.
+	-- On a phone the row is wider than its room, so it scrolls to the open tab.
+	local function showTab()
 		local tab = tabs[name]
 		if row and row:IsA("ScrollingFrame") and tab then
 			local left = tab.AbsolutePosition.X - row.AbsolutePosition.X + row.CanvasPosition.X
 			local middle = left + tab.AbsoluteSize.X / 2 - row.AbsoluteSize.X / 2
 			row.CanvasPosition = Vector2.new(math.max(0, middle), 0)
 		end
+	end
+	if row and row:IsA("ScrollingFrame") then
+		-- The first time a window opens, its row only gets its width a moment later.
+		row:GetPropertyChangedSignal("AbsoluteCanvasSize"):Connect(showTab)
+		row:GetPropertyChangedSignal("AbsoluteSize"):Connect(showTab)
+	end
+	openTab[name] = function()
+		open()
+		showTab()
+		-- The row has no places for its tabs until the open window has been drawn once.
+		task.delay(0, showTab)
 	end
 	local function go(other: string)
 		local show = openTab[other]

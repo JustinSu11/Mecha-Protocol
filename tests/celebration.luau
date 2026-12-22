@@ -45,13 +45,29 @@ end
 -- From 8 studs up at 20 a second it hits the floor at about 31 studs a second, so 0.42 of that lifts it 2.4 studs.
 assert(peak > 1 and peak < 3, "it bounces, and lower than it was thrown")
 
+-- Danny's agent, 2026-12-21: a grade 10 Contraband lost its nearly white lid in the light. Its metal is D3DEDB, which
+-- throws back 72% of the light, so more than 1 of it would come out white. Doomsday and Kingpin keep all of theirs.
+assert(Celebration.look(10).light * Celebration.lightShare("Contraband") * 0.72 < 1, "the pale lid keeps its color")
+assert(Celebration.lightShare("Kingpin") == 1 and Celebration.lightShare("Doomsday") == 1)
+local function flash(share: number): number
+	for _, layer in Celebration.burst(10, { 255, 111, 181 }, share).layers do
+		if layer.kind == "Light" then
+			return layer.from
+		end
+	end
+	error("the burst has a light")
+end
+assert(flash(0.2) < flash(1) / 4, "the flash is weaker there too")
+
 -- Each strength keeps to the limits of the other effects.
 for grade = 1, 12 do
-	local burst = Celebration.burst(grade, { 255, 60, 60 })
+	local burst = Celebration.burst(grade, { 255, 60, 60 }, 1)
 	assert(Vfx.puffs(burst, false) <= Vfx.MOST_PUFFS, "too many particles")
 	assert(Vfx.puffs(burst, true) <= Vfx.MOST_LIGHT_PUFFS, "too many particles for a phone")
 	local layers: { [number]: boolean } = {}
 	for _, layer in burst.layers do
+		-- Danny's agent, 2026-12-21: at grade 8 the glow hid the open lid.
+		assert(layer.layer ~= 2 or (layer.clear or 0) >= 0.5, "the open lid shows through the glow")
 		layers[layer.layer] = true
 	end
 	for number = 1, #Vfx.LAYERS do
@@ -148,7 +164,7 @@ for _, device in { "PC", "Phone", "Still" } do
 	settings.ReducedMotionEnabled = device == "Still"
 	for _, grade in { 1, 4, 7, 12 } do
 		shown = 0
-		local burst = CrateBurst.build(rb.CFrame.new(50, 20, -70), 8, grade, rb.Color3.new(1, 0.2, 0.2))
+		local burst = CrateBurst.build(rb.CFrame.new(50, 20, -70), 8, grade, rb.Color3.new(1, 0.2, 0.2), 1)
 		for frame = 0, 300 do
 			burst.update(frame / 60)
 		end

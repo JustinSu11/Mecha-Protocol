@@ -45,6 +45,8 @@ function Dome.build(yard: Model)
 	local apothem = yard:GetAttribute("ArenaApothem")
 	assert(typeof(apothem) == "number", "Missing SoloYard.ArenaApothem")
 	local center = yard:GetPivot()
+	-- Devices can't work this out themselves, because they don't load all of the yard.
+	yard:SetAttribute("Middle", center.Position)
 	middle, radius = center, apothem + INTO_WALL
 	local dome = Instance.new("Model")
 	dome.Name = "Dome"

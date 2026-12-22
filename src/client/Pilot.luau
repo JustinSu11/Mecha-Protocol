@@ -56,15 +56,13 @@ end
 
 -- One key starts and stops a repair. Phones get a button for it.
 local function bindRepair()
-	ContextActionService:BindAction("Repair", function(_, state)
+	TouchButtons.bind("Repair", "Repair", true, function(_, state)
 		local ask = ReplicatedStorage:FindFirstChild("Repair")
 		if state == Enum.UserInputState.Begin and ask and ask:IsA("RemoteEvent") then
 			ask:FireServer()
 		end
 		return Enum.ContextActionResult.Sink
-	end, true, Enum.KeyCode.R, Enum.KeyCode.ButtonX)
-	ContextActionService:SetTitle("Repair", "Repair")
-	TouchButtons.arrange()
+	end, Enum.KeyCode.R, Enum.KeyCode.ButtonX)
 end
 
 -- One key switches between walking and skating, while the mech has the legs for it. Phones get a button.
@@ -76,18 +74,16 @@ local function bindSkate(mech: Model)
 		return
 	end
 	if not canSkate then
-		ContextActionService:UnbindAction("Skate")
+		TouchButtons.unbind("Skate")
 		return
 	end
-	ContextActionService:BindAction("Skate", function(_, state)
+	TouchButtons.bind("Skate", "Skate", true, function(_, state)
 		local ask = ReplicatedStorage:FindFirstChild("Skate")
 		if state == Enum.UserInputState.Begin and ask and ask:IsA("RemoteEvent") then
 			ask:FireServer()
 		end
 		return Enum.ContextActionResult.Sink
-	end, true, Enum.KeyCode.F, Enum.KeyCode.ButtonB)
-	ContextActionService:SetTitle("Skate", "Skate")
-	TouchButtons.arrange()
+	end, Enum.KeyCode.F, Enum.KeyCode.ButtonB)
 end
 
 -- One key uses the mech's ability part, while it carries one. Phones get a button with the ability's name.
@@ -102,18 +98,16 @@ local function bindAbility(mech: Model)
 		return
 	end
 	if not ability then
-		ContextActionService:UnbindAction("Ability")
+		TouchButtons.unbind("Ability")
 		return
 	end
-	ContextActionService:BindAction("Ability", function(_, state)
+	TouchButtons.bind("Ability", Ability.LABELS[ability.name], true, function(_, state)
 		local ask = ReplicatedStorage:FindFirstChild("Ability")
 		if state == Enum.UserInputState.Begin and ask and ask:IsA("RemoteEvent") then
 			ask:FireServer()
 		end
 		return Enum.ContextActionResult.Sink
-	end, true, Enum.KeyCode.Q, Enum.KeyCode.ButtonL1)
-	ContextActionService:SetTitle("Ability", Ability.LABELS[ability.name])
-	TouchButtons.arrange()
+	end, Enum.KeyCode.Q, Enum.KeyCode.ButtonL1)
 end
 
 local function pilot(mech: Model)
@@ -162,15 +156,14 @@ local function pilot(mech: Model)
 		end
 		return state == Enum.UserInputState.Begin
 	end
-	ContextActionService:BindAction("Boost", function(_, state)
+	TouchButtons.bind("Boost", "Boost", true, function(_, state)
 		local now = held(state)
 		if now ~= nil then
 			boosting = now
 			tellThrust()
 		end
 		return Enum.ContextActionResult.Sink
-	end, true, Enum.KeyCode.LeftControl, Enum.KeyCode.ButtonL2)
-	ContextActionService:SetTitle("Boost", "Boost")
+	end, Enum.KeyCode.LeftControl, Enum.KeyCode.ButtonL2)
 	ContextActionService:BindAction("MechJump", function(_, state)
 		local now = held(state)
 		if now ~= nil then
@@ -195,7 +188,7 @@ local function pilot(mech: Model)
 			tell:FireServer(now)
 		end
 	end
-	ContextActionService:BindAction("Sink", function(_, state)
+	TouchButtons.bind("Sink", "Sink", floats or kneels, function(_, state)
 		local now = held(state)
 		if now ~= nil then
 			sinking = now
@@ -203,7 +196,7 @@ local function pilot(mech: Model)
 			tellCrouch()
 		end
 		return Enum.ContextActionResult.Sink
-	end, floats or kneels, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL3)
+	end, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL3)
 	-- While it crouches its legs reach below the ground, so they stop colliding until it stands up again.
 	local legsCollide = true
 	local function setLegsCollide(on: boolean)
@@ -215,8 +208,6 @@ local function pilot(mech: Model)
 			end
 		end
 	end
-	ContextActionService:SetTitle("Sink", "Sink")
-	TouchButtons.arrange()
 	-- On a touch screen, Roblox's own Jump button jumps the mech. It only shows on touch screens.
 	local touchJump: { RBXScriptConnection } = {}
 	local function hookTouchJump()
@@ -316,18 +307,18 @@ local function pilot(mech: Model)
 		skates:Disconnect()
 		gained:Disconnect()
 		lost:Disconnect()
-		ContextActionService:UnbindAction("Ability")
+		TouchButtons.unbind("Ability")
 		MechDrive.forget(mech)
-		ContextActionService:UnbindAction("Boost")
+		TouchButtons.unbind("Boost")
 		ContextActionService:UnbindAction("MechJump")
-		ContextActionService:UnbindAction("Sink")
+		TouchButtons.unbind("Sink")
 		for _, connection in touchJump do
 			connection:Disconnect()
 		end
 		leaveButton:Destroy()
 		ContextActionService:UnbindAction("LeaveMech")
-		ContextActionService:UnbindAction("Repair")
-		ContextActionService:UnbindAction("Skate")
+		TouchButtons.unbind("Repair")
+		TouchButtons.unbind("Skate")
 		MechCamera.release()
 	end)
 end

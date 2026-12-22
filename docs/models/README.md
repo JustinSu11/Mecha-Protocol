@@ -47,13 +47,13 @@ Judging your own work is hard, so do it as a separate step after the model is fi
 
 | Date | Sheet | Round | Result |
 | --- | --- | --- | --- |
-| 2026-12-19 | [Overwatch, trial](railgun-military-trial.md) | 1 | Yes to 2, 4, 5 and 6. No to 1: three crossbars hide the fork. No to 3: the joint is a flat disk. No to 7: it stands out next to the older railguns, which are too smooth. The changes are in D70 of the [handoff](../HANDOFF.md) |
-| 2026-12-19 | [Overwatch, trial](railgun-military-trial.md) | 2 | Yes to 1 to 6. No to 7, because of the four older railguns: long smooth castings and flat cheeks. Overwatch stays, and those four get rebuilt |
-| 2026-12-19 | [Rebar Rifle, Girder Gun, Lamp Post and Curfew](railguns-lower.md) | 1 | Passed. One fix on Rebar Rifle, now done: at a distance its two return pipes went away and left their couplings in the air |
+| 2026-12-19 | [Overwatch, trial](railguns.md) | 1 | Yes to 2, 4, 5 and 6. No to 1: three crossbars hide the fork. No to 3: the joint is a flat disk. No to 7: it stands out next to the older railguns, which are too smooth. The changes are in D70 of the [handoff](../HANDOFF.md) |
+| 2026-12-19 | [Overwatch, trial](railguns.md) | 2 | Yes to 1 to 6. No to 7, because of the four older railguns: long smooth castings and flat cheeks. Overwatch stays, and those four get rebuilt |
+| 2026-12-19 | [Rebar Rifle, Girder Gun, Lamp Post and Curfew](railguns.md) | 1 | Passed. One fix on Rebar Rifle, now done: at a distance its two return pipes went away and left their couplings in the air |
 | 2026-12-20 | [The twelve scatterguns](scatterguns.md) | 1 | Ten passed. No to 1 on Rabble Rouser: the megaphone hid the drum. No to 2 on Zero Hour: the plate with the bores didn't touch the barrel |
 | 2026-12-20 | [The twelve splash launchers](launchers.md) | 1 | Eleven passed. No to 1 on Tear Gasser: the canisters hid the long tube |
 | 2026-12-20 | Rabble Rouser, Zero Hour and Tear Gasser | 2 | Passed |
-| 2026-12-20 | [The seven upper railguns](railguns-upper.md) | 1 | Six passed. No to 1 on Null Lance: its black sheet filled the fork. Next to the older guns they stand out, and they are the target for those |
+| 2026-12-20 | [The seven upper railguns](railguns.md) | 1 | Six passed. No to 1 on Null Lance: its black sheet filled the fork. Next to the older guns they stand out, and they are the target for those |
 | 2026-12-20 | Null Lance | 2 | Passed |
 | 2026-12-20 | [The twelve mortars](mortars.md) | 1 | Passed |
 | 2026-12-20 | [The twelve flak guns](flak.md) | 1 | Passed |
@@ -72,3 +72,9 @@ Judging your own work is hard, so do it as a separate step after the model is fi
 | 2026-12-21 | [Doomsday and Kingpin](crates-sheet.jpg) | 1 | No to 2, yes to the other six. The drum blocks the middle of the open hatch. The crown reads well but the rear edge of its lid turns into the vault. See D80 for the opening checks. |
 | 2026-12-21 | [Contraband, Doomsday and Kingpin](crates-sheet.jpg) | 2 | Yes to all seven visually. Contraband’s diagonal survives at 24 × 16. The open drum shows a single lit recess. The [side views](crates-open-side.jpg) show Kingpin’s rear hinge and the gap behind its crown. Hinge contacts still need a technical check before import. |
 | 2026-12-21 | [Six native cases](six-cases.png) | 1 | Danny chose the Split Seal direction across all six tiers. Each case keeps its identifying feature, with steel edge armor, reinforced catches and a grade light. The shop and reveal use the same model. |
+| 2026-12-21 | [The twelve remade scatterguns](scatterguns.md) | 1 | [Ten passed](scattergun-review-180.md). No to 2 on Grapeshot: its ball trays looked unsupported. No to 1 and 2 on Shrapnel Storm: six cans didn't read as one drum. Both are changed |
+| 2026-12-21 | Grapeshot and Shrapnel Storm | 2 | [Passed](weapon-crate-review-181.md) |
+| 2026-12-21 | [The twelve remade railguns](railguns.md) | 1 | [Ten passed](weapon-crate-review-181.md). No to 5 on Overwatch: the searchlight hid the row of batteries, so every other cap stands higher now. No to 5 on Last Light: its thin prongs looked like a Long rail, so the first third of both rails is thick now |
+| 2026-12-22 | Splash launchers and mortars | 1 | [21 pass. Adjust Grenadier, Firebloom and Hailfire](weapon-review-183.md) |
+| 2026-12-22 | Overwatch and Last Light | 2 | [Both passed](weapon-review-183.md) |
+| 2026-12-22 | Twelve flak guns | 1 | [Ten pass. Adjust Fireworks Stand and Empty Sky](flak-review-184.md) |

@@ -1,57 +1,52 @@
-# The twelve flak guns
+# The twelve flak guns, as a Robocraft blend
 
-Claude made these on 2026-12-20 for D60 and D70 of the [handoff](../HANDOFF.md), from the shared kit. Nobody has seen them in Studio. The spec is in words, because Claude can't make reference images here. The shapes and the exact glow colors are Claude's choice.
+Claude rebuilt these on 2026-12-22 with Claude Opus 5.6, in the look that Justin chose from [this comparison](part-remakes.jpg) on 2026-12-21 ("Looks good"). They replace the twelve from 2026-12-20 and keep the part ID, size, style and stats. The themes are Claude's choice, and Lightkeeper keeps the lighthouse it already had.
 
-**All twelve:** 12 wide, 14 high, 30 deep, with the pivot in the middle. The bearing is on the left, where the gun mounts, and the bolted clutch is on the right. The barrels point straight ahead and end 15 studs in front of the pivot. Under every gun is an arc of teeth that would raise the barrels: it shows that the gun is made for the sky. Nothing moves inside the model.
+![The twelve before and the new twelve](flak-old-new.jpg)
+
+**What they share:** 12 wide, 14 high, 30 deep, with the pivot in the middle and the bearing on the left. A black core with one light strip on both sides, two calm shells, and the clutch on the cheek that players see. All of that comes from `models/kit/flak.py`. The barrels end 15 studs in front of the pivot. Grades 1 to 3 have no light, so their strips are bare metal or paint. Nothing moves inside the model.
 
 | Style | What shows it | Middles of the barrels (right, up) | Bore |
 | --- | --- | --- | --- |
-| Plain | Twin barrels with cooling rings, and a rack with four shells | ±2.3, 0 | 1.7 |
-| Airburst | Two fat barrels with wide brakes, and two fat shells on each side | ±2.65, 0 | 2.5 |
-| Pom-pom | Four short barrels with cones, and two belts over the breech | ±2.1, ±2.15 | 1.44 |
+| Plain | Twin barrels, and a rack with rounds | ±2.3, 0 | 1.7 |
+| Airburst | Two fat barrels and fat rounds | ±2.65, 0 | 2.5 |
+| Pom-pom | Four short barrels, and two belts | ±2.1, ±2.15 | 1.44 |
 | High angle | Two long, thin barrels and a ring sight | ±2, 0 | 1.0 |
 
-**Shared meshes:** the guns of one style have the same `Hardware`, and all of one style share `Secondary`. So the twelve need 50 different meshes instead of 69, and six of the 50 are personal lights. `base()` in `models/kit/flak.py` makes the shared part, so don't add anything else to those two channels.
+**Each one has a world of its own.** Every photo is CC BY. None of the references comes from our own build code.
 
-| Part | Style | What tells it apart | Glow | Triangles | Without `Detail` |
-| --- | --- | --- | --- | --- | --- |
-| Bottle Rocket, `JunkFlak` | Plain | Patched pipes, and two bottle rockets strapped to each side | None | 25,362 | 17,456 |
-| Fireworks Stand, `SalvageFlak` | Airburst | A market stall: a striped awning over a counter of firework tubes | None | 17,056 | 11,080 |
-| Pigeon Chaser, `StreetFlak` | High angle | Bird spikes on the roof and the barrels, and a weather vane | None | 20,070 | 11,014 |
-| Flare Gun, `RiotFlak` | Pom-pom | The barrels go through a riot shield, with a row of flares on each side | Two flares behind bars on each side | 25,374 | 19,564 |
-| Skywatch, `MilitaryFlak` | High angle | A wide rangefinder across the breech, with an eye at each end | A small lamp behind bars on each side | 17,600 | 9,454 |
-| Arrow Storm, `SiegeFlak` | Pom-pom | Arrows strapped to both sides, and a bow that stands between the barrels | A small light behind bars under the breech | 23,840 | 19,210 |
-| Vulture's Bane, `WarlordFlak` | Airburst | A ring of ten talons around the barrels, and a vulture's neck and beak on the roof | The tips of the talons, dull green | 20,660 | 15,826 |
-| Cloudbreaker, `ColossusFlak` | Plain | Cast blocks like cliffs, and a wedge between the barrels | The wedge, hard white | 21,754 | 14,740 |
-| Meteor Shower, `CataclysmFlak` | Pom-pom | Torn plates at the front, and the rocks that tore them stuck in the sides | The four mouths, each with three frozen streaks behind it, teal | 30,576 | 22,528 |
-| Empty Sky, `ExtinctionFlak` | High angle | A spine with ribs around the breech, wing bones along the barrels and a bird's skull below | The inner rim of the ring sight, pale gray | 21,786 | 18,266 |
-| Lightkeeper, `GodFlak` | Plain | A lighthouse lantern room on the back: railed gallery, Fresnel lens, red cone roof. Worn: chipped layered plates, welded patches, bare recoil pistons and hoses | The lens, warm gold | 33,880 | 19,376 |
-| Icarus, `ForbiddenFlak` | Airburst | Broken wings of slate, and wax that runs down the barrels | The wax, amber | 24,792 | 18,854 |
+| Part, with its sheet | Style | Theme | Reference | Glow | Triangles | Before |
+| --- | --- | --- | --- | --- | --- | --- |
+| [Bottle Rocket](flak/JunkFlak.jpg), `JunkFlak` | Plain | Two glass bottles dug out of a tip are the barrels, and a bottle crate holds the rounds | [Antique bottles we dug!](https://www.flickr.com/photos/witcheemumbles/11340044266) | None | 11,834 | 25,362 |
+| [Fireworks Stand](flak/SalvageFlak.jpg), `SalvageFlak` | Airburst | A round fairground stall, with three fat fireworks in a row and the tallest in the middle | [Hotel De Ville Merry-Go-Round](https://www.flickr.com/photos/jasoncartwright/16225613) | None | 14,912 | 17,056 |
+| [Pigeon Chaser](flak/StreetFlak.jpg), `StreetFlak` | High angle | The water tank of a city roof, with spikes everywhere a pigeon could sit | [Lucky Strike Water Tower](https://www.flickr.com/photos/yeungb/9593621535) | None | 14,310 | 20,070 |
+| [Flare Gun](flak/RiotFlak.jpg), `RiotFlak` | Pom-pom | A traffic signal with four lamps, and every lamp is a barrel. It is always red | [Traffic Light in Jersey City, NJ](https://www.flickr.com/photos/rainrannu/953301179) | Strip, lenses, button, rear light | 16,416 | 25,374 |
+| [Skywatch](flak/MilitaryFlak.jpg), `MilitaryFlak` | High angle | The back half of an old bomber: a riveted hull, a tail, and a glass turret that looks up | [B17 Flying Fortress](https://www.flickr.com/photos/tolomea/4858047935) | Strip, turret | 15,974 | 17,600 |
+| [Arrow Storm](flak/SiegeFlak.jpg), `SiegeFlak` | Pom-pom | A great crossbow stands upright between four barrels, and its bolts wait in bundles | [Ivory-inlaid crossbow](https://www.flickr.com/photos/27467248@N07/3993283635) | Strip, rear slot | 16,726 | 23,840 |
+| [Vulture's Bane](flak/WarlordFlak.jpg), `WarlordFlak` | Airburst | A longship carries the gun: lapped planks, a row of shields, and a serpent for a prow | [Viking ship](https://www.flickr.com/photos/luigi_and_linda/5404794736) | Strip, eyes, stern | 15,314 | 20,660 |
+| [Cloudbreaker](flak/ColossusFlak.jpg), `ColossusFlak` | Plain | A suspension bridge spans the gun, and the rounds drive over it | [Golden Gate Bridge](https://www.flickr.com/photos/75960772@N03/6969066731) | Strip, tower lamps | 16,302 | 21,754 |
+| [Meteor Shower](flak/CataclysmFlak.jpg), `CataclysmFlak` | Pom-pom | Lava cooled into six-sided columns around four barrels, and it is still hot between them | [Lava columns and sea stacks](https://www.flickr.com/photos/benhusmann/4619654631) | Strip, cracks, rings on the barrels | 14,932 | 30,576 |
+| [Empty Sky](flak/ExtinctionFlak.jpg), `ExtinctionFlak` | High angle | The skeleton of a snake is wound around the breech and still looks up along the barrels | [Snake Skeleton, San Diego Zoo](https://www.flickr.com/photos/raybouk/8342413274) | Strip, eyes, rear light | 26,100 | 21,786 |
+| [Lightkeeper](flak/GodFlak.jpg), `GodFlak` | Plain | A lighthouse stands on its rock behind the barrels, and its lamp never goes out | [Kinnaird Head Old Lighthouse](https://www.flickr.com/photos/davidcjones/15934796930) | Strip, lens, windows | 17,079 | 33,880 |
+| [Icarus](flak/ForbiddenFlak.jpg), `ForbiddenFlak` | Airburst | A raven with its wings folded back, and the sun has set its feathers on fire | [Raven](https://www.flickr.com/photos/sektordua/226227989) | Strip, feather tips, eyes, rings on the barrels | 16,056 | 24,792 |
 
-**Where the personal effects go**, in studs from the pivot (right, front, up):
+Together 195,955 triangles instead of 282,750. Empty Sky is the only one that has more than before, because of its ribs.
 
-| Part | Place |
-| --- | --- |
-| Vulture's Bane | The middle of the ring at (0, 13, 0). The talons stand on an oval with a radius of 5.4 across and 4.6 up |
-| Cloudbreaker | The wedge from (0, 5.2, 0) to its point at (0, 14.2, 0), up to 3 studs above and below |
-| Meteor Shower | The four mouths at (±2.1, 14.5, ±2.15). The streaks run back for up to 6.4 studs |
-| Empty Sky | The middle of the ring at (0, −3, 5.4), with a radius of 1 |
-| Lightkeeper | The middle of the lens at (0, −2.2, 5.4), with a radius of 1.85 |
-| Icarus | Along the top of each barrel, from (±2.65, 7.2, 1.7) to (±2.65, 14.3, 2.3) |
+**Counts and joints:**
 
-**Checked by machine:**
+- **Bottle Rocket:** 2 big bottles, 2 paper labels, 2 wire ties, 1 crate with 3 boards on each side, 6 small bottles. The bottles are tied to the front of the core. The crate hangs on its back.
+- **Fireworks Stand:** 2 barrels with 3 spiral stripes each, 1 round deck with a skirt of 24 strips, 3 steps, 3 big fireworks, 4 small rockets on sticks. The deck hangs under the back of the core, and the fireworks stand on the steps.
+- **Pigeon Chaser:** 1 tank of 22 boards and 4 hoops, 1 roof of 12 sheets, 4 legs, 1 ladder, 36 spikes, 1 ring sight. The tank stands on its legs behind the core.
+- **Flare Gun:** 4 lenses with hoods, 1 black board, 1 switch box, 2 belts of 7 flares, 1 push button. The signal head sits on the front of the core, and the switch box on its back.
+- **Skywatch:** 1 hull with 4 ribs, 1 fin, 2 tail wings, 1 turret with 8 bars, 2 cooling jackets with 24 holes each, 1 ring sight. The hull closes the back of the core. The turret sits on top.
+- **Arrow Storm:** 1 bow, 1 string, 1 stock, 4 barrels, 2 bundles of 3 bolts, 2 belts of 6 rounds, 6 ivory diamonds. The bow is bound to the stock, and the stock grows out of the core.
+- **Vulture's Bane:** 5 planks on each side, 6 shields, 1 curled stern, 1 prow, 3 fat rounds on deck, 2 barrels. The hull closes the back of the core. The prow stands between the barrels.
+- **Cloudbreaker:** 2 towers on 4 piers, 2 main cables, 1 road deck, 4 rounds, 2 anchors in front, 1 anchor block behind. The towers stand around the core and carry the deck above it.
+- **Meteor Shower:** 74 columns, 4 barrels, 3 loose rocks, 2 belts of 6 rounds. The columns grow out of the core at both ends.
+- **Empty Sky:** 1 spine of about 90 vertebrae, about 170 ribs, 1 skull with 2 jaws, 1 drum, 1 ring sight, 2 barrels. The coils lie on the drum. The neck runs over the top and bends down to the front, and the ring sight stands free above it.
+- **Lightkeeper:** 1 tower with 4 round windows, 9 rocks, 1 gallery with 16 posts, 1 lens, 1 dome with 8 ribs, 4 rounds, 2 barrels. The tower stands behind the core. The rounds lie on top.
+- **Icarus:** 2 wings of 17 feathers, 1 tail of 5, 1 head with an open beak, 6 claws, 2 fat rounds, 2 barrels. The body lies over the back of the core, and the claws hold the barrels.
 
-- The build script: the size, the meshes and loose pieces.
-- 81 rays down each barrel, from inside the bore to 60 studs past it, and 81 from the middle of the front, where the `Muzzle` is. Nothing is in the way. On the pom-pom and high angle guns the rays start 5 studs inside the mouth, because the plate that holds the barrels closes the bore behind that.
+**Checked:** `lune run models` passes all twelve. Every piece touches the gun with and without `Detail`. Rays down every barrel and forward from the muzzle hit nothing. Every label on the sheets points at a spot that a ray from the camera hits on that piece.
 
-**Not checked:** `lune run models`, and how they look in Studio.
-
-![All twelve from the front right](flak-quarter.jpg)
-
-![All twelve from the left](flak-left.jpg)
-
-![All twelve from the front](flak-front.jpg)
-
-![All twelve from the back](flak-back.jpg)
-
-**The line-up:** [eight guns in the same gray](flak-lineup.jpg), in a mixed order. The [key](flak-lineup-key.md) is in its own file.
+**Not done:** nobody has seen them in Studio or on a phone yet.

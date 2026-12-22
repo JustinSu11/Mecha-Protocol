@@ -39,7 +39,7 @@ def srgb(code):
 
 def paint(objects, look):
     for o in objects:
-        color, material = look[o.name]
+        color, material = look[o.name.split(".")[0]]
         m = bpy.data.materials.new(o.name)
         m.use_nodes = True
         node = m.node_tree.nodes["Principled BSDF"]
@@ -205,6 +205,10 @@ def main():
             print("KIT loose pieces", "without Detail:" if far else "in full:", loose)
     objects, removed = part.finish()
     look = LOOKS[module.GRADE]
+    if hasattr(module, "COLORS"):
+        # A part with a theme of its own brings its own starting colors: Primary, Secondary, Accent, Hardware and Detail.
+        channels = ("Primary", "Secondary", "Accent", "Hardware", "Detail")
+        look = {**look, **{channel: (color, "Metal") for channel, color in zip(channels, module.COLORS, strict=True)}}
     if hasattr(module, "GLOW"):
         look = {**look, "Glow": (module.GLOW, "Neon")}
     paint(objects, look)

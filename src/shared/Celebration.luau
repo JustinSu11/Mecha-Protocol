@@ -39,6 +39,14 @@ function Celebration.look(grade: number): Look
 	return Celebration.looks[math.ceil(grade / 3)]
 end
 
+-- How much of the light a crate gets. The Contraband's lid is nearly white, so the full light turns it into one white
+-- patch. The other crates are dark enough for all of it.
+local LIGHT_SHARES: { [string]: number } = { Contraband = 0.2 }
+
+function Celebration.lightShare(crate: string?): number
+	return if crate then LIGHT_SHARES[crate] or 1 else 1
+end
+
 local function smooth(from: number, to: number, at: number): number
 	local share = math.clamp((at - from) / (to - from), 0, 1)
 	return share * share * (3 - 2 * share)
@@ -118,11 +126,11 @@ Celebration.landing = {
 
 -- The burst itself, in the color of the grade. The beam, the lightning, the bouncing sparks and the scrap are parts of
 -- their own in CrateBurst.
-function Celebration.burst(grade: number, color: { number }): Vfx.Effect
+function Celebration.burst(grade: number, color: { number }, lightShare: number): Vfx.Effect
 	local look = Celebration.look(grade)
 	local size = 1 + 0.35 * (math.ceil(grade / 3) - 1)
 	local layers: { Vfx.Layer } = {
-		{ layer = 1, kind = "Ball", at = 0, lasts = 0.25, color = WHITE, from = 2, to = 5 * size, light = true },
+		{ layer = 1, kind = "Ball", at = 0, lasts = 0.25, color = WHITE, from = 1.5, to = 3.5 * size, light = true },
 		{
 			layer = 2,
 			kind = "Puffs",
@@ -136,6 +144,8 @@ function Celebration.burst(grade: number, color: { number }): Vfx.Effect
 			spread = 60,
 			drag = 3,
 			glow = 1,
+			-- Eight glowing puffs add up, and the open lid has to show through them.
+			clear = 0.65,
 			light = true,
 		},
 		{
@@ -173,7 +183,7 @@ function Celebration.burst(grade: number, color: { number }): Vfx.Effect
 			at = 0,
 			lasts = 0.9,
 			color = color,
-			from = 4 + look.light * 2,
+			from = (4 + look.light * 2) * lightShare,
 			to = 60,
 			light = true,
 		},

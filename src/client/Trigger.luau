@@ -1,6 +1,5 @@
 --!strict
 -- Fires the player's weapons at the crosshair while the button is held, and draws everyone's shots.
-local ContextActionService = game:GetService("ContextActionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
@@ -82,7 +81,7 @@ function Trigger.arm(mech: Model)
 		end
 	end
 
-	ContextActionService:BindAction("Fire", function(_, state)
+	TouchButtons.bind("Fire", "Fire", true, function(_, state)
 		-- A finger that moves a little still holds the button.
 		if state == Enum.UserInputState.Change then
 			return Enum.ContextActionResult.Sink
@@ -96,15 +95,13 @@ function Trigger.arm(mech: Model)
 			ask:FireServer()
 		end
 		return Enum.ContextActionResult.Sink
-	end, true, Enum.UserInputType.MouseButton1, Enum.KeyCode.ButtonR2)
-	ContextActionService:SetTitle("Fire", "Fire")
-	TouchButtons.arrange()
+	end, Enum.UserInputType.MouseButton1, Enum.KeyCode.ButtonR2)
 
 	task.spawn(function()
 		while mech.Parent do
 			task.wait(SEND_EVERY)
 		end
-		ContextActionService:UnbindAction("Fire")
+		TouchButtons.unbind("Fire")
 	end)
 end
 
@@ -118,6 +115,7 @@ function Trigger.start()
 			local straight: { Barrel.Shot } = {}
 			-- Where each gun flashes, and how big. A scattergun flashes once for all its pellets.
 			local flashes: { [BasePart]: { at: CFrame, scale: number } } = {}
+			local aims = Barrel.aims(shots)
 			for _, shot in shots do
 				local part = shot.gun and Parts.list[shot.gun.Name]
 				if shot.lands then
@@ -127,9 +125,10 @@ function Trigger.start()
 				elseif shot.gun and part and part.gun and part.gun.fly then
 					Missiles.show(shot.gun, shot, part.gun.range, part.gun.fly)
 				elseif shot.gun and not Barrel.isPunch(shot.gun) then
-					local from = Barrel.tip(shot.gun, shot.to, shot.from, os.clock())
+					local aim = aims[shot.gun] or shot.to
+					local from = Barrel.tip(shot.gun, aim, shot.from, os.clock())
 					table.insert(straight, { gun = shot.gun, from = from, to = shot.to })
-					local way = shot.to - from
+					local way = aim - from
 					if part and part.gun and way.Magnitude > 0.05 then
 						flashes[shot.gun] = { at = CFrame.lookAlong(from, way), scale = Vfx.muzzle(part.gun) }
 					end

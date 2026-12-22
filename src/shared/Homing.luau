@@ -15,6 +15,8 @@ export type Flight = {
 	speed: number,
 	block: BasePart?,
 	mech: Instance?,
+	-- The spot on that part it goes for, seen from the part. Its middle, unless several cubes share the block.
+	spot: Vector3?,
 }
 
 function Homing.launch(from: Vector3, to: Vector3, range: number, speed: number, block: BasePart?): Flight
@@ -25,6 +27,7 @@ function Homing.launch(from: Vector3, to: Vector3, range: number, speed: number,
 		speed = speed,
 		block = block,
 		mech = block and block.Parent,
+		spot = if block and block:GetAttribute("Cubes") then block.CFrame:PointToObjectSpace(to) else nil,
 	}
 end
 
@@ -32,7 +35,7 @@ end
 local function goal(flight: Flight): Vector3?
 	local block, mech = flight.block, flight.mech
 	if block and mech and block.Parent == mech and mech.Parent then
-		return block.Position
+		return if flight.spot then block.CFrame * flight.spot else block.Position
 	end
 	local root = if mech and mech.Parent and mech:IsA("Model") then mech.PrimaryPart else nil
 	return if root then root.Position else nil

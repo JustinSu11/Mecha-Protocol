@@ -50,4 +50,20 @@ assert((cross - Contact.between(crossing, SIZE, blade, SIZE)).Magnitude < 1e-3)
 local face =
 	Contact.between(CFrame.new(0, 0, 0), Vector3.new(10, 10, 10), CFrame.new(10, 0, 0), Vector3.new(10, 10, 10))
 assert((face - Vector3.new(5, 0, 0)).Magnitude < 1e-3, `They touch at {face}`)
+-- Several cubes can share a block. A ram that hits such a wall damages each cube it touches, and no others.
+local CUBE = Vector3.new(10, 10, 10)
+local wall: { any } = {}
+for x = 0, 5 do
+	table.insert(wall, { index = x + 1, frame = CFrame.new(x * 10, 0, 0), size = CUBE })
+end
+local ram = { { index = 9, frame = CFrame.new(15, 0, 9), size = Vector3.new(16, 8, 8) } }
+local struck: { [number]: boolean } = {}
+for _, pair in Contact.pairs(wall, ram) do
+	struck[pair.one.index] = true
+	assert(pair.other.index == 9)
+end
+assert(struck[2] and struck[3], "The ram reaches from 7 to 23, so it is on the cubes from 5 to 15 and 15 to 25")
+assert(not struck[1] and not struck[4], "The cubes beside the ram are not touched")
+ram[1].frame = CFrame.new(0, 0, 14)
+assert(#Contact.pairs(wall, ram) == 1, "A ram that moved on a little still hits the closest cube")
 print("ok: spinning tips, glancing edges, crossing blades, a touch near the mount, and blocks face to face")

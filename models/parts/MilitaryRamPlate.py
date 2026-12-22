@@ -1,54 +1,60 @@
-"""Mine Plow: the Military ram plate. Two blades with tines that dig, a gap for the lane between them, and four big shock absorbers."""
+"""Mine Plow: the Military ram plate. The blade of an engineer tank in desert paint: two shares, ten tines and a clear lane in the middle."""
 
+from kit.armor import at, lamp, tube
+from kit.blend import scars
 from kit.block import FRONT, on, shock
 from kit.kit import Part, box
-from kit.ram import carrier, sheet, side, skin
+from kit.ram import carrier, sheet, skin
 
 GRADE = "Military"
+GLOW = "#ffcf7a"
+#         desert sand, dark sand, worn steel, black rubber, bare steel
+COLORS = ("#bfa677", "#7c6a48", "#8d8f8a", "#1c1c1a", "#b9b7ad")
 
 
-def blade(x, t):
-    return 3.2 - 0.2 * abs(x) + 1.1 * ((t - 0.5) / 0.5) ** 2 - 1.0, -4.6 + 11.6 * t
+def share(x, t):
+    """Each share sweeps outward and rolls over at the top."""
+    far = (abs(x) - 1.6) / 10.2
+    return 2.1 - 1.6 * far + 1.6 * (t - 0.45) ** 2 * 2, -4.6 + (9.4 + 1.6 * far) * t
 
 
 def build():
-    p = Part("MilitaryRamPlate", (24, 8, 16), seed=805)
+    p = Part("MilitaryRamPlate", (24, 8, 16), seed=85)
     carrier(p)
-    for s in (1, -1):
-        a, b = sorted((s * 1.9, s * 11.7))
-        sheet(p, "Primary", a, b, blade, 0.55)
-        # A frame of flat steel around each blade.
-        for t0, t1 in ((0.0, 0.1), (0.88, 1.0)):
-            sheet(p, "Accent", a + 0.1, b - 0.1, lambda x, t: (blade(x, t)[0] + 0.2, blade(x, t)[1]), 0.5, t0, t1, 3)
-        for x0, x1 in ((1.95, 2.75), (10.9, 11.65)):
-            c, d = sorted((s * x0, s * x1))
-            sheet(p, "Primary", c, d, lambda x, t: (blade(x, t)[0] + 0.28, blade(x, t)[1]), 0.6, 0.1, 0.88, 8)
-        for k in range(6):
-            x = s * (2.6 + k * 1.75)
-            for t in (0.05, 0.94):
-                p.rivet(skin(blade, x, t, 0.2), 0, 0, 0, 0.2)
-        # The tines: flat fingers that comb the ground.
-        for k in range(5):
-            x = s * (2.8 + k * 2.1)
-            y = blade(x, 0)[0]
-            tine = [(y - 0.9, -3.2), (y + 0.15, -3.2), (y + 0.1, -5.2), (y + 0.55, -6.6), (min(y + 1.6, 3.9), -7.5), (min(y + 1.4, 3.7), -7.9), (y + 0.4, -7.9), (y - 0.7, -6.6), (y - 1.1, -5.0)]
-            p.slab("Accent", side(x - 0.45), tine[::-1], 0.9, 0.2, both=True)
-            p.slab("Primary", on(FRONT, y - 0.2, 0, -x, -4.2), box(-0.7, -0.75, 0.7, 0.75, 0.2), 0.75, 0.18, both=True)
-            p.bolt(on(FRONT, y + 0.55, 0, -x, -4.2), 0, 0, 0, 0.3)
-        # The shock absorbers.
-        for z in (5.0, -2.6):
-            shock(p, (s * 2.8, -1.9, z * 0.95), (s * 9.4, -0.55, z), 0.9, 8)
-        # Marks for mines that it found, and a rod that shows the edge of the lane.
-        for k in range(4 if s > 0 else 2):
-            p.slab("Accent", skin(blade, s * (5.0 + k * 0.95), 0.55, -0.08), [(-0.4, -1.2), (0.0, -1.2), (0.4, 1.2), (0.0, 1.2)], 0.25, 0.06)
-        p.turned("Accent", (s * 11.2, 0.6, 3.0), (s * 11.2, 0.6, 7.95), [(0, 0.35), (0.7, 0.3), (0.72, 0.55), (0.9, 0.55), (1, 0.2)], 12)
-    # The middle: a beam that joins the blades, a lamp and the chain that drags over the lane.
-    p.slab("Primary", on(FRONT, -1.2), box(-3.0, -2.8, 3.0, 5.6, 0.8), 1.9, 0.3, both=True)
-    p.caged_glow((0, 1.5, 1.6), (0, 1.5, 4.6), 0.75, 10, "Accent")
-    for z in (1.3, 4.5):
-        p.slab("Accent", on(FRONT, 0.5, 0, 0, z), box(-1.2, -0.1, 1.2, 0.4, 0.1), 1.7, 0.12, both=True)
-    for k in range(6):
-        z = -2.0 - k * 0.95
-        links = box(-0.55, -0.75, 0.55, 0.75, 0.3) if k % 2 == 0 else box(-0.2, -0.75, 0.2, 0.75, 0.1)
-        p.slab("Accent", on(FRONT, 0.55 if k % 2 == 0 else 0.3, 0, 0, z), links, 0.4 if k % 2 == 0 else 0.95, 0.1, both=True)
+    p.shared = set()
+    with p.group("Black core"):
+        p.slab("Hardware", on(FRONT, -0.9), box(-10.0, -4.4, 10.0, 5.0, 0.8), 1.1, 0.15, both=True)
+    with p.group("Two shares"):
+        for s in (1, -1):
+            x0, x1 = sorted((s * 1.7, s * 11.8))
+            sheet(p, "Primary", x0, x1, share, 0.75, 0.0, 1.0, 10, 5)
+            for x in (4.0, 8.4):
+                scars(p, skin(share, s * x, 0.3, 0.02), 1.6, 1.0, 6, "Detail")
+    with p.group("Light strip over the shares"):
+        for s in (1, -1):
+            x0, x1 = sorted((s * 2.6, s * 11.0))
+            sheet(p, "Glow", x0, x1, lambda x, t: (share(x, t)[0] + 0.16, share(x, t)[1]), 0.4, 0.8, 0.84, 1, 4)
+    with p.group("Ten tines that dig"):
+        for s in (1, -1):
+            for i in range(5):
+                x = s * (2.5 + i * 2.1)
+                y, z = share(x, 0.0)
+                tine = [(x, z + 0.9, y - 0.1), (x, z + 0.2, y + 0.15), (x, z - 1.5, y + 0.3), (x, z - 2.9, y + 0.75)]
+                p.bent("Accent", [at(*v) for v in tine], [0.95, 0.9, 0.75, 0.2], 0.65, (1, 0, 0), 0.12)
+                p.bolt(skin(share, x, 0.13, 0.25), 0, 0, 0, 0.3, "Secondary")
+    with p.group("Middle post with a lamp"):
+        p.slab("Secondary", on(FRONT, -0.4), box(-1.35, -4.4, 1.35, 6.4, 0.5), 2.0, 0.35, both=True)
+        lamp(p, 0, 4.5, 1.5, 1.0, "Hardware", 0.9)
+        # The sign of a bridge layer is only a triangle here.
+        p.slab("Accent", on(FRONT, 1.6), [(-0.9, 0.6), (0.9, 0.6), (0, 2.3)], 0.2, 0.06)
+    with p.group("Four shock absorbers"):
+        for s in (1, -1):
+            for y, z in ((6.3, 0.9), (-3.2, 0.9)):
+                shock(p, (-s * 1.2, z - 0.4, y - 0.2), (-s * 6.8, z + (0.2 if y > 0 else -0.4), y + 0.3), 0.8, 7)
+    with p.group("Upper beam and tow cable"):
+        p.slab("Secondary", on(FRONT, -0.7), box(-10.8, 5.0, 10.8, 5.9, 0.3), 1.2, 0.25, both=True)
+        cable = [(-9.6, 5.8, 0.6), (-8.0, 7.0, 0.5), (-4.2, 7.4, 0.5), (0, 7.0, 0.9), (4.2, 7.4, 0.5), (8.0, 7.0, 0.5), (9.6, 5.8, 0.6)]
+        tube(p, "Hardware", cable, [0.34], 10)
+        for x in (-6.2, 0, 6.2):
+            p.slab("Primary", on(FRONT, -0.1), box(x - 0.45, 5.4, x + 0.45, 7.75, 0.2), 1.3, 0.2, both=True)
     return p

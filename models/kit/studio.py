@@ -91,9 +91,10 @@ def meshes_of(path):
                 normal_ids[n] = len(unique_normals)
                 unique_normals.append(n)
             corners += [point_ids[p], normal_ids[n]]
+        channel = extras.get("channel", node["name"].split(".")[-1])
         found.append(
             {
-                "c": extras.get("channel", node["name"].split(".")[-1]),
+                "c": channel,
                 "m": extras.get("material", "Metal"),
                 "color": srgb_hex(gltf["materials"][material]["pbrMetallicRoughness"].get("baseColorFactor", [1, 1, 1, 1])),
                 "p": [round(x, 4) for x in middle],
@@ -102,6 +103,9 @@ def meshes_of(path):
                 "f": corners,
             }
         )
+        if "." in channel:
+            # A piece that turns, such as Primary.Wheels1. This is how far across it is from its axle's end.
+            found[-1]["roller"] = round(max(high[1] - low[1], high[2] - low[2]), 3)
     return found
 
 
@@ -119,16 +123,16 @@ def model(name, meshes, assets):
     return {"name": name, "meshes": meshes}
 
 
-def constants(file):
-    """SIZE and OPEN from a crate's script, read without Blender."""
+def constants(file, names=("SIZE", "OPEN")):
+    """Constants from a build script, read without Blender: SIZE and OPEN of a crate, or MUZZLE of a gun."""
     import ast
 
     tree = ast.parse(open(os.path.join(HERE, "parts", f"{file}.py")).read())
     found = {}
     for node in tree.body:
-        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name) and node.targets[0].id in ("SIZE", "OPEN"):
+        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name) and node.targets[0].id in names:
             found[node.targets[0].id] = ast.literal_eval(node.value)
-    return found["SIZE"], found["OPEN"]
+    return [found.get(name) for name in names]
 
 
 def write(folder, name, job):
@@ -141,16 +145,20 @@ def main():
     os.makedirs(jobs, exist_ok=True)
     path = os.path.join(HERE, "assets.json")
     assets = json.load(open(path)) if os.path.exists(path) else {}
-    folder = os.path.join(out, "parts")
-    crate_files = set(CRATES.values()) | {f"{f}Lid" for f in CRATES.values()}
     names = []
-    for file in sorted(os.listdir(folder)):
-        name = file[:-4]
-        if file.endswith(".glb") and name not in crate_files:
-            write(jobs, name, {"part": model(name, meshes_of(os.path.join(folder, file)), assets)})
+    folder = os.path.join(out, "parts")
+    for file in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if file.endswith(".glb"):
+            name = file[:-4]
+            part = model(name, meshes_of(os.path.join(folder, file)), assets)
+            [muzzle] = constants(name, ("MUZZLE",))
+            if muzzle:
+                part["muzzle"] = to_gltf(muzzle)
+            write(jobs, name, {"part": part})
             names.append(name)
+    folder = os.path.join(out, "crates")
     for crate, file in CRATES.items():
-        body, lid = os.path.join(folder, f"{file}.glb"), os.path.join(folder, f"{file}Lid.glb")
+        body, lid = os.path.join(folder, f"{crate}.glb"), os.path.join(folder, f"{crate}Lid.glb")
         if not os.path.exists(body) or not os.path.exists(lid):
             continue
         size, opening = constants(file)
@@ -162,8 +170,9 @@ def main():
             job["axis"], job["angle"] = to_gltf(how[1]), how[2]
         else:
             job["hinge"], job["slide"] = [0, 0, 0], to_gltf(how[0])
-        job["body"] = model(file, meshes_of(body), assets)
-        job["lid"] = model(f"{file}Lid", meshes_of(lid), assets)
+        # Not the bare name: the uploads of the first crates, which these replaced, still have those keys in Studio.
+        job["body"] = model(f"{crate}Case", meshes_of(body), assets)
+        job["lid"] = model(f"{crate}CaseLid", meshes_of(lid), assets)
         write(jobs, file, {"crate": job})
         names.append(file)
     with open(os.path.join(jobs, "index.json"), "w") as f:

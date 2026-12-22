@@ -1,7 +1,6 @@
 --!strict
 -- The emote wheel and the emotes a pilot does on foot in the hangar. Hold G, point and let go, or press G and click.
 -- Phones get a button. Built to the first frame in docs/screens/emotes.
-local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -10,6 +9,7 @@ local EmoteFigure = require(script.Parent:WaitForChild("EmoteFigure"))
 local EmoteScreen = require(script.Parent:WaitForChild("EmoteScreen"))
 local SquadSigns = require(script.Parent:WaitForChild("SquadSigns"))
 local StatsLink = require(script.Parent:WaitForChild("StatsLink"))
+local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
 local Track = require(script.Parent:WaitForChild("Track"))
 local Wheel = require(script.Parent:WaitForChild("Wheel"))
 
@@ -120,11 +120,10 @@ function Emotes.start()
 		local isFree = StatsLink.canOpen
 		if isFree and not bound then
 			bound = true
-			ContextActionService:BindAction(ACTION, onPress, true, KEY, PAD)
-			ContextActionService:SetTitle(ACTION, "Emote")
+			TouchButtons.bind(ACTION, "Emote", true, onPress, KEY, PAD)
 		elseif bound and not isFree then
 			bound = false
-			ContextActionService:UnbindAction(ACTION)
+			TouchButtons.unbind(ACTION)
 			wheel.hide()
 		end
 		-- Any step ends an emote.

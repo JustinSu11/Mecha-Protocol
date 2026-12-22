@@ -15,6 +15,7 @@ local PartBlock = require(Shared:WaitForChild("PartBlock"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local Draft = require(script.Parent:WaitForChild("Draft"))
+local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local StatsLink = require(script.Parent:WaitForChild("StatsLink"))
 local Track = require(script.Parent:WaitForChild("Track"))
@@ -580,7 +581,9 @@ function Tablet.start()
 		local step = task.wait(0.05)
 		local onFoot = isOnFoot()
 		-- It sat on top of MATCH OVER on a small window, so it hides while the results are up, like the menu buttons.
-		openButton.Visible = onFoot and not panel.Visible and not HangarMenu.isOpen() and not HangarMenu.showsResults()
+		-- A crate that opens has the screen for itself.
+		local isCovered = HangarMenu.isOpen() or HangarMenu.showsResults() or CrateScene.isPlaying()
+		openButton.Visible = onFoot and not panel.Visible and not isCovered
 		if panel.Visible and not onFoot and not giveBuilder then
 			close()
 		end

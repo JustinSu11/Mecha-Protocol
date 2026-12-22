@@ -20,7 +20,7 @@ local function check(cubes: { ChassisBoxes.Cube }): number
 		end
 	end
 	for index in cubes do
-		assert(seen[index], "A cube isn't drawn")
+		assert(seen[index], "A cube is in no box")
 	end
 	return #boxes
 end
@@ -51,7 +51,22 @@ local holed = block(5, 5, 5, plain)
 table.remove(holed, 63)
 assert(check(holed) > 1)
 
--- The full mech of the load test is drawn as at most a fifth as many pieces as it has cubes.
+-- A shot hits a box of cubes on its outside. The cube that gets the damage is the one right behind that spot.
+do
+	local cells: { ChassisBoxes.Cell } = {}
+	for _, cube in block(6, 4, 3, plain) do
+		table.insert(cells, cube.cell)
+	end
+	for index, cell in cells do
+		local x, y, z = cell.x + 0.3, cell.y + 0.8, cell.z + 0.4
+		assert(ChassisBoxes.nearest(cells, x, y, z) == index, "A spot inside a cube belongs to it")
+		if cell.x == 6 then
+			assert(ChassisBoxes.nearest(cells, 7.01, y, z) == index, "A hit on the side belongs to the cube behind it")
+		end
+	end
+end
+
+-- The full mech of the load test moves as at most a fifth as many blocks as it has cubes.
 local full: { ChassisBoxes.Cube } = {}
 for _, placed in LoadTestBuild() do
 	if placed.id == "JunkCube" and placed.cell then
@@ -71,4 +86,4 @@ for _ = 1, 200 do
 	end
 	check(cubes)
 end
-print(`ok: {#full} cubes of a full mech drawn as {count} boxes, holes, colors and 200 random bodies`)
+print(`ok: {#full} cubes of a full mech joined into {count} boxes, holes, colors and 200 random bodies`)

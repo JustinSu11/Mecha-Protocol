@@ -15,6 +15,11 @@ CrateBurst.PAD_HIGH = 1
 local PAD_WIDE, RIM = 21, 0.3
 -- Sparks and scrap: what pulls them down, and how much speed each bounce leaves them, up and along.
 local PULL, SPARK_KEEPS, SCRAP_KEEPS, SLIDES = 36, 0.42, 0.35, 0.58
+-- The beam's layers, from the inside out: how wide each is, as a share of the whole, and how bright. The first four are
+-- its core.
+local BEAM_WIDTHS = { 0.08, 0.16, 0.24, 0.32, 1, 2.1 }
+local BEAM_LIGHTS = { 0.4, 0.35, 0.25, 0.15, 0.75, 0.4 }
+local CORES = 4
 -- A bolt has this many pieces and jumps to a new path this often, in seconds.
 local BOLT_PIECES, BOLT_EVERY = 9, 0.1
 -- Phones and players who want less motion get this share of the sparks, scrap and lightning.
@@ -30,7 +35,8 @@ type Bolt = { pieces: { Part }, at: number }
 export type Burst = { update: (now: number) -> (), destroy: () -> () }
 
 -- `root` is the deck under the crate, with +Z toward the player. `mouth` is how high above it the crate opens.
-function CrateBurst.build(root: CFrame, mouth: number, grade: number, color: Color3): Burst
+-- `lightShare` comes from `Celebration.lightShare`.
+function CrateBurst.build(root: CFrame, mouth: number, grade: number, color: Color3, lightShare: number): Burst
 	local look = Celebration.look(grade)
 	local strength = math.ceil(grade / 3)
 	local isStill = GuiService.ReducedMotionEnabled
@@ -89,25 +95,26 @@ function CrateBurst.build(root: CFrame, mouth: number, grade: number, color: Col
 	lamp.Shadows = not isLight
 	lamp.Parent = top
 
-	-- A thin bright core inside two wider layers of moving light.
+	-- A bright core inside two wider layers of moving light. The core has no picture, so one alone would end in a hard
+	-- edge. Four thin ones over each other get brighter toward the middle instead.
 	local beams: { Beam } = {}
 	if look.beam > 0 then
-		for layer, share in { 0.3, 1, 2.1 } do
+		for layer, share in BEAM_WIDTHS do
 			local beam = Instance.new("Beam")
 			beam.Attachment0, beam.Attachment1 = top, beamTop
 			beam.FaceCamera = true
 			beam.Segments = 1
 			beam.LightEmission = 1
 			beam.LightInfluence = 0
-			beam.Color = ColorSequence.new(if layer == 1 then pale:Lerp(Color3.new(1, 1, 1), 0.6) else color)
-			beam.ZOffset = if layer == 1 then 0.5 else 0
+			beam.Color = ColorSequence.new(if layer <= CORES then pale:Lerp(Color3.new(1, 1, 1), 0.6) else color)
+			beam.ZOffset = if layer <= CORES then 0.5 else 0
 			beam.Width0 = look.beamWidth * share
 			beam.Width1 = look.beamWidth * share * 1.25
-			if layer > 1 then
+			if layer > CORES then
 				beam.Texture = SMOKE_PICTURE
 				beam.TextureMode = Enum.TextureMode.Wrap
 				beam.TextureLength = look.beamWidth * share * 2
-				beam.TextureSpeed = if isStill then 0 else 2.4 / layer
+				beam.TextureSpeed = if isStill then 0 else 2.4 / (layer - CORES + 1)
 			end
 			beam.Enabled = false
 			beam.Parent = top
@@ -226,13 +233,13 @@ function CrateBurst.build(root: CFrame, mouth: number, grade: number, color: Col
 		if since >= 0 and not hasBurst then
 			hasBurst = true
 			local tint = { color.R * 255, color.G * 255, color.B * 255 }
-			Bursts.show(Celebration.burst(grade, tint), top.CFrame, 1, { floor = floor })
+			Bursts.show(Celebration.burst(grade, tint, lightShare), top.CFrame, 1, { floor = floor })
 			-- A rarer part sounds deeper and louder.
 			play("CrateBurst", 0.8 + 0.3 * strength, 0.45 - 0.07 * strength)
 		end
 		local charge, glow = Celebration.charge(now), Celebration.glow(now)
 		local flicker = if isStill then 1 else 0.88 + 0.12 * math.sin(now * 37) * math.sin(now * 23)
-		lamp.Brightness = look.light * (if since < 0 then charge * 0.3 else glow) * flicker
+		lamp.Brightness = look.light * lightShare * (if since < 0 then charge * 0.3 else glow) * flicker
 		for _, strip in rim do
 			strip.Color = color:Lerp(Color3.new(), 0.6 * (1 - math.max(charge, glow)))
 		end
@@ -240,7 +247,7 @@ function CrateBurst.build(root: CFrame, mouth: number, grade: number, color: Col
 		for layer, beam in beams do
 			beam.Enabled = since >= 0 and glow > 0
 			-- The tallest beam reaches the roof. The others thin out on the way up.
-			local clear = 1 - ({ 0.85, 0.75, 0.4 })[layer] * glow * flicker
+			local clear = 1 - BEAM_LIGHTS[layer] * glow * flicker
 			local high = if strength == #Celebration.looks then clear else 1
 			beam.Transparency = NumberSequence.new(math.clamp(clear, 0, 1), math.clamp(high, 0, 1))
 		end

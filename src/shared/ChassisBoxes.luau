@@ -1,6 +1,6 @@
 --!strict
--- Joins plain cubes that look the same into as few big boxes as it easily can, so a body of hundreds of cubes is drawn
--- as a few dozen shapes. Looks only: every cube still gets hit and breaks off on its own.
+-- Joins plain cubes that look the same into as few big boxes as it easily can. Moving blocks are what slows a big fight
+-- down, so a body of hundreds of cubes moves as a few dozen blocks. Every cube still gets hit and breaks off on its own.
 local ChassisBoxes = {}
 
 export type Cell = { x: number, y: number, z: number }
@@ -77,6 +77,19 @@ function ChassisBoxes.of(cubes: { Cube }): { Box }
 		table.insert(boxes, { low = low, high = high, members = members })
 	end
 	return boxes
+end
+
+-- Which of these cells is closest to a point, both in cells: the first cell reaches from 0 to 1. A point on the side of
+-- a box belongs to the cube behind it. Returns the cell's place in the list.
+function ChassisBoxes.nearest(cells: { Cell }, x: number, y: number, z: number): number
+	local best, closest = 1, math.huge
+	for index, cell in cells do
+		local away = (x - cell.x - 0.5) ^ 2 + (y - cell.y - 0.5) ^ 2 + (z - cell.z - 0.5) ^ 2
+		if away < closest then
+			best, closest = index, away
+		end
+	end
+	return best
 end
 
 return ChassisBoxes

@@ -72,6 +72,28 @@ function Barrel.middle(at: Vector3, ways: { Vector3 }, spread: number, aimAt: Ve
 	return if aimAt and isCurrent then aimAt else at + sum
 end
 
+-- What each scattergun among these shots points at. It turns once for all its pellets, and they all leave its muzzle.
+function Barrel.aims(shots: { Shot }): { [BasePart]: Vector3 }
+	local pellets: { [BasePart]: { Vector3 } } = {}
+	for _, shot in shots do
+		local part = shot.gun and Parts.list[shot.gun.Name]
+		local path = shot.to - shot.from
+		if shot.gun and part and part.gun and part.gun.pellets and path.Magnitude > 0 then
+			local ways = pellets[shot.gun] or {}
+			pellets[shot.gun] = ways
+			table.insert(ways, path.Unit)
+		end
+	end
+	local aims: { [BasePart]: Vector3 } = {}
+	for gun, ways in pellets do
+		local mech, part = gun.Parent, Parts.list[gun.Name]
+		local aimAt = mech and mech:GetAttribute("AimAt")
+		local spread = part.gun and part.gun.spread or 0
+		aims[gun] = Barrel.middle(gun.Position, ways, spread, if typeof(aimAt) == "Vector3" then aimAt else nil)
+	end
+	return aims
+end
+
 -- The direction a gun shows when it points along `way`, seen from the gun itself, where -Z is straight ahead. Its mech
 -- can be somewhere else on this device than on the server, so the line to a target can be past what the gun reaches.
 -- Then it stops at its limit, `reach` in degrees.
@@ -323,10 +345,11 @@ function Barrel.live(block: BasePart): Vector3?
 end
 
 -- Where the line of a shot starts: at the muzzle that players see. The model turns toward what the shot hit, which can
--- be off the aim, and the model of a drone drifts. The pellets of one gun all start at `from`.
+-- be off the aim, and the model of a drone drifts. For a pellet, `target` is what `Barrel.aims` says about its gun, so
+-- all of them start at the same spot.
 function Barrel.tip(block: BasePart, target: Vector3, from: Vector3, clock: number): Vector3
 	local part = Parts.list[block.Name]
-	if not (part and part.gun and not part.gun.pellets and block:FindFirstChild("SkinJoint")) then
+	if not (part and part.gun and block:FindFirstChild("SkinJoint")) then
 		return from
 	end
 	local facing = Barrel.facing(block, target)
@@ -407,7 +430,7 @@ function Barrel.muzzle(mech: Model, gun: BasePart, target: Vector3): Vector3?
 		local part = Parts.list[block.Name]
 		if part and block ~= gun and block:IsA("BasePart") then
 			local at = block.CFrame:PointToObjectSpace(muzzle)
-			if Aim.inside(at.X, at.Y, at.Z, part.size, floats) then
+			if Aim.inside(at.X, at.Y, at.Z, { block.Size.X, block.Size.Y, block.Size.Z }, floats) then
 				return nil
 			end
 		end

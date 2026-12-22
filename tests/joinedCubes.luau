@@ -1,0 +1,209 @@
+-- Runs the real MechAssembly and MechHealth on a mech whose cubes share blocks. Only the physics is a stand-in.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local roblox = require("@lune/roblox")
+
+local CFrame, Instance, Vector3 = roblox.CFrame, roblox.Instance, roblox.Vector3
+local function nothing() end
+
+-- Lune has no physics, so blocks never move here.
+roblox.implementMethod("BasePart", "SetNetworkOwner", nothing)
+roblox.implementMethod("BasePart", "GetVelocityAtPosition", function()
+	return Vector3.zero
+end)
+roblox.implementMethod("BasePart", "CanSetNetworkOwnership", function()
+	return true
+end)
+roblox.implementMethod("Model", "PivotTo", function(model, to)
+	local from = model.PrimaryPart.CFrame
+	for _, item in model:GetDescendants() do
+		if item:IsA("BasePart") then
+			item.CFrame = to * from:ToObjectSpace(item.CFrame)
+		end
+	end
+end)
+roblox.implementMethod("Model", "GetPivot", function(model)
+	return model.PrimaryPart.CFrame
+end)
+roblox.implementProperty("Instance", "Destroying", function()
+	return { Once = nothing }
+end, nothing)
+
+local world = Instance.new("Model")
+local loaded: { [string]: any } = {}
+local load: (path: string) -> any
+local function folder(path: string)
+	return setmetatable({
+		FindFirstChild = function()
+			return nil
+		end,
+	}, {
+		__index = function(_, name: string)
+			return { path = `{path}/{name}` }
+		end,
+	})
+end
+local services: { [string]: any } = {
+	ReplicatedStorage = {
+		Shared = folder("src/shared"),
+		FindFirstChild = function()
+			return nil
+		end,
+	},
+	PhysicsService = { RegisterCollisionGroup = nothing, CollisionGroupSetCollidable = nothing },
+	Debris = { AddItem = nothing },
+	Players = { GetPlayerByUserId = nothing },
+	RunService = {},
+}
+function load(path: string): any
+	if loaded[path] == nil then
+		local environment = {
+			game = {
+				GetService = function(_, name: string)
+					return services[name]
+				end,
+			},
+			script = { Parent = folder("src/server") },
+			workspace = world,
+			task = { spawn = nothing, delay = nothing, wait = nothing },
+			require = function(module: any)
+				return load(if type(module) == "string" then `src/shared/{string.sub(module, 3)}` else module.path)
+			end,
+			Random = {
+				new = function()
+					return {
+						NextNumber = function()
+							return 0.5
+						end,
+						NextUnitVector = function()
+							return Vector3.yAxis
+						end,
+					}
+				end,
+			},
+		}
+		for _, name in { "CFrame", "Vector3", "Vector2", "Color3", "Enum", "Instance", "PhysicalProperties" } do
+			environment[name] = roblox[name]
+		end
+		environment.Instance = {
+			new = function(class: string)
+				if class == "RemoteEvent" then
+					return { FireClient = nothing }
+				end
+				local item = Instance.new(class)
+				if class == "Part" then
+					-- Lune doesn't keep these up to date. Only throws and pushes use them, and nothing moves here.
+					item.Position = Vector3.zero
+					item.AssemblyLinearVelocity, item.AssemblyAngularVelocity = Vector3.zero, Vector3.zero
+				end
+				return item
+			end,
+		}
+		loaded[path] = luau.load(fs.readFile(`{path}.luau`), {
+			debugName = path,
+			environment = setmetatable(environment, { __index = getfenv() }),
+		})()
+	end
+	return loaded[path]
+end
+loaded["src/server/Fights"] = { record = nothing }
+loaded["src/shared/MechDrive"] = { tip = nothing }
+
+local MechAssembly, MechHealth = load("src/server/MechAssembly"), load("src/server/MechHealth")
+local build = load("src/shared/LoadTestBuild")()
+local Parts = load("src/shared/Parts")
+
+local function spawnMech(): any
+	local mech = MechAssembly.create(build, CFrame.new(300, 0, -200) * CFrame.Angles(0, math.rad(30), 0))
+	mech:SetAttribute("Armed", true)
+	mech.Parent = world
+	MechHealth.add(mech, build, nothing)
+	return mech
+end
+local function blocksOf(mech: any): { any }
+	local blocks = {}
+	for _, item in mech:GetChildren() do
+		if item:IsA("BasePart") and item:GetAttribute("Index") then
+			table.insert(blocks, item)
+		end
+	end
+	return blocks
+end
+-- Every part that is still on the mech is in exactly one block, and each cube is inside its block.
+local function covered(mech: any): { [number]: any }
+	local found: { [number]: any } = {}
+	for _, block in blocksOf(mech) do
+		for _, box in MechHealth.boxes(block) do
+			assert(not found[box.index], `Part {box.index} is in two blocks`)
+			found[box.index] = block
+			local at = block.CFrame:PointToObjectSpace(box.frame.Position)
+			local room = (block.Size - box.size) / 2 + Vector3.one * 0.01
+			assert(
+				math.abs(at.X) <= room.X and math.abs(at.Y) <= room.Y and math.abs(at.Z) <= room.Z,
+				`Part {box.index} is outside its block`
+			)
+		end
+	end
+	return found
+end
+local function count(list: { [number]: any }): number
+	local total = 0
+	for _ in list do
+		total += 1
+	end
+	return total
+end
+
+local shooter = spawnMech()
+local mech = spawnMech()
+local whole = covered(mech)
+assert(count(whole) == #build, "A part of the build is missing")
+-- The benchmark held 60 frames per second with about a sixth of the blocks. A fifth leaves some room.
+assert(#blocksOf(mech) <= #build / 5, `{#build} parts became {#blocksOf(mech)} blocks`)
+
+-- A shot breaks the cube it lands on, and nothing else in that block. A shot at the same spot then finds what is behind.
+local shared, target
+for _, block in blocksOf(mech) do
+	if #MechHealth.boxes(block) > 6 then
+		shared = block
+		break
+	end
+end
+for _, box in MechHealth.boxes(shared) do
+	target = box
+end
+local health = Parts.list.JunkCube.health
+assert(MechHealth.hit(shared, target.frame.Position, health / 2, shooter, "Shot") == health / 2)
+assert(covered(mech)[target.index] == shared, "Half its health is not enough to break it")
+MechHealth.hit(shared, target.frame.Position, health / 2, shooter, "Shot")
+assert(shared.Parent == nil, "The block opens at once, so the next shot in the same moment can go through the hole")
+local left = covered(mech)
+assert(not left[target.index], "The cube broke off")
+for _, item in world:GetChildren() do
+	if item:IsA("BasePart") then
+		assert(item.Size == Vector3.new(10, 10, 10), "What falls off is one cube")
+		assert((item.CFrame.Position - target.frame.Position).Magnitude < 0.01, "It falls from where it was")
+		assert(item.CollisionGroup == "Wrecks" and item:GetAttribute("Index") == nil, "Wrecks can't be hit")
+	end
+end
+assert(MechHealth.hitPart(mech, target.index, 5, shooter, "Shot") == 0, "A lost part takes no more damage")
+
+-- Shoot the whole mech to pieces, part by part. No part is ever in two blocks, and the mech explodes in the end.
+local fought = 0
+while mech.Parent and fought < 2000 do
+	fought += 1
+	local alive = covered(mech)
+	local indices = {}
+	for index in alive do
+		table.insert(indices, index)
+	end
+	local index = indices[math.random(#indices)]
+	for _, box in MechHealth.boxes(alive[index]) do
+		if box.index == index then
+			MechHealth.hit(alive[index], box.frame.Position, 60, shooter, "Shot")
+			break
+		end
+	end
+end
+assert(not mech.Parent, "The mech explodes in the end")
+print(`ok: {#build} parts in {#blocksOf(shooter)} blocks, single cubes that break out of them, and a fight to the end`)
