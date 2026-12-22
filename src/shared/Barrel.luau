@@ -429,7 +429,8 @@ function Barrel.isPunch(gun: BasePart?): boolean
 	return part ~= nil and part.gun ~= nil and part.gun.punch == true
 end
 
--- Returns nothing if the gun can't turn that far, or if a joint would turn its barrel into another part of the mech.
+-- Returns nothing if the gun can't turn that far, or if it would turn its barrel into another part of the mech.
+-- A mortar only looks to the side: its shells leave upward, so the part next to it isn't in the way.
 -- A drone also holds its fire while its barrel touches a part, because it can float right next to one.
 function Barrel.muzzle(mech: Model, gun: BasePart, target: Vector3): Vector3?
 	local reach = gun:GetAttribute("Reach")
@@ -444,8 +445,8 @@ function Barrel.muzzle(mech: Model, gun: BasePart, target: Vector3): Vector3?
 	local muzzle = gun.Position + path.Unit * gun.Size.Z / 2
 	local own = Parts.list[gun.Name]
 	local floats = own ~= nil and own.gap ~= nil
-	-- The reach every mounted gun has always works, even if the model clips a little.
-	if not floats and Aim.within(straightness, Aim.FIXED) then
+	local lobs = own ~= nil and own.gun ~= nil and own.gun.lob ~= nil
+	if lobs or (not floats and Aim.within(straightness, Aim.AHEAD)) then
 		return muzzle
 	end
 	for _, block in mech:GetChildren() do

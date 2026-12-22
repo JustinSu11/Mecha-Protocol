@@ -3,6 +3,7 @@
 -- its shot. Justin asked for them on 2026-12-22 ("railguns need vfx, right now therees just a glow"). The colors come from
 -- the gun's set, and a rarer gun has more of everything. The numbers are Claude's choices.
 -- `src/client/Rails.luau` plays them.
+local EffectColor = require("./EffectColor")
 local Parts = require("./Parts")
 local Sets = require("./Sets")
 local Vfx = require("./Vfx")
@@ -137,23 +138,40 @@ local function burstOf(color: Color, hot: Color): Vfx.Effect
 	}
 end
 
+-- The look of a railgun of this grade in one color.
+local function lookOf(grade: number, color: Color): Look
+	local hot = mix(color, WHITE, 0.6)
+	return {
+		color = color,
+		hot = hot,
+		arcs = if grade >= 10 then 9 elseif grade >= 7 then 6 elseif grade >= 4 then 4 else 2,
+		arcsLight = if grade >= 7 then 2 else 1,
+		wide = 3.5 + grade * 0.3,
+		rings = if grade >= 7 then 5 else 3,
+		winds = grade >= 7,
+		burst = burstOf(color, hot),
+	}
+end
+
+-- Every railgun in the color of its set.
 RailFx.looks = {} :: { [string]: Look }
 for id, part in Parts.list do
 	if Parts.jobs[id] == "Railgun" then
 		local set = Sets.of[id]
-		local color = if set then set.color else AMBER
-		local hot = mix(color, WHITE, 0.6)
-		RailFx.looks[id] = {
-			color = color,
-			hot = hot,
-			arcs = if part.grade >= 10 then 9 elseif part.grade >= 7 then 6 elseif part.grade >= 4 then 4 else 2,
-			arcsLight = if part.grade >= 7 then 2 else 1,
-			wide = 3.5 + part.grade * 0.3,
-			rings = if part.grade >= 7 then 5 else 3,
-			winds = part.grade >= 7,
-			burst = burstOf(color, hot),
-		}
+		RailFx.looks[id] = lookOf(part.grade, if set then set.color else AMBER)
 	end
+end
+
+-- The look of a railgun whose effects have the palette color `paint`. Without a color it is the one of its set.
+local painted: { [string]: Look } = {}
+function RailFx.of(id: string, paint: unknown): Look?
+	local color, usual = EffectColor.of(paint), RailFx.looks[id]
+	if not color or not usual then
+		return usual
+	end
+	local key = `{id} {paint}`
+	painted[key] = painted[key] or lookOf(Parts.list[id].grade, color)
+	return painted[key]
 end
 
 return RailFx
