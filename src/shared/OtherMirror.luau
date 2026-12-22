@@ -92,7 +92,7 @@ for i, at in SHARDS do
 	pieces[`Shard{i}`] = {
 		at = at,
 		ahead = ahead,
-		moves = function(now, down)
+		moves = function(now: number, down: number): (number, number, number, number, number, number)
 			local x, y, z = 0, 0.1 * wave(now, 4, ahead), 0.05 * wave(now, 5, ahead)
 			local turnX, turnY, turnZ = around(lineX, lineY, lineZ, turn * down)
 			local still = 1 - down
@@ -110,7 +110,7 @@ for i, at in FRAMES do
 	pieces[`Frame{i}`] = {
 		at = at,
 		ahead = i * 1.7,
-		moves = function(now, down)
+		moves = function(now: number, down: number): (number, number, number, number, number, number)
 			local out = 0.05 * wave(now, 5, i * 1.7) + 0.5 * down
 			return at[1] / long * out, 0.25 * down, at[3] / long * out, 0, 0, 0
 		end,
