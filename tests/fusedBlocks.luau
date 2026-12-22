@@ -138,6 +138,8 @@ local heavy = PartBlock.create("HeavyGodFrame", 1, frame)
 assert(partsIn(heavy) == 1, "A heavy block borrows the wrong look")
 assert(heavy.MaterialVariant == "HeavyBlock", "A heavy block has no pattern")
 assert(PartBlock.create("GodFrame", 1, frame).MaterialVariant == "", "A medium look keeps the finish of its model")
+-- Justin approved a medium body with a line around each cell.
+assert(PartBlock.create("JunkCube", 1, frame).MaterialVariant == "MediumBlock", "A medium cube has no lines")
 -- A tile covers one cell from edge to edge. Roblox starts them in the middle of a mesh, so one of a single cell needs the
 -- pattern that is moved by half a tile, and one of two cells doesn't.
 local light = PartBlock.create("LightJunkSlope", 1, frame)

@@ -471,6 +471,8 @@ Pilots don't sit inside their mech. Each hangar dock has a piloting rig: the pil
 
 ### Emotes
 
+**Pilots on foot react to what is around them.** Justin asked on 2026-12-22 to see the inverse kinematics method on this game. While a pilot stands, each foot rests on the ground under it. Their head turns to the closest pilot in front of them within 15 studs, or to anything tagged `LookTarget`. Their right hand goes to the control they use, if it is within 4 studs. Walking, sitting and emotes keep their own animations. The distances are Claude's choice, and Justin still has to see it.
+
 Pilots on foot in the hangar can wave, point, cheer, laugh, dance in three ways, and look for a squad. Justin asked on 2026-12-21 for emotes on a wheel, and that each one shows a 3D figure doing it, like in RIVALS.
 
 - **The wheel:** hold G, point and let go, or tap G and click. The numbers 1 to 8 pick right away. A controller uses the D-pad down, the left stick and A. Phones have an EMOTE button.
@@ -536,7 +538,7 @@ Every part has a Power value. A mech's Power is the total of its parts and shows
 
 Medium keeps what a cube had before. The others stand to it as they do in Robocraft, where the four have 2000, 2800, 1500 and 4500 health, weigh 10, 70, 0.8 and 2.5, and only compact takes 3 CPU instead of 1 ([Chassis](https://wikiwiki.jp/robocraftjp/Chassis), Japanese Robocraft wiki). Rounding them is Claude's choice. CPU was Robocraft's build limit. Ours is the part limit, so a compact block counts as three of the 400 parts (Justin agreed on 2026-12-22 that it uses more of the build limit, and three is Robocraft's number).
 
-**Each kind has its own surface**, so players see on any mech what it is made of. Justin approved the four on 2026-12-22, after asking for softer lines on light and compact. A medium block is plain, and a compact one has circuit lines, as in Robocraft. A heavy one shows bolted plates and a light one crossed ribs, which is Claude's design. Unpainted, heavy is dark, light is pale and compact is blue-green. Paint changes the color and keeps the pattern, and a finish the player picks covers it (Claude's choice). `models/kit/surfaces.py` makes the pictures. Each pattern also comes moved by half a tile, for shapes with a mesh of one cell, so that a tile always covers a cell from edge to edge.
+**Each kind has its own surface**, so players see on any mech what it is made of. Justin approved the four on 2026-12-22, after asking for softer lines on light and compact. A medium block is plain steel with a thin line around each cell, and a compact one has circuit lines, as in Robocraft. A heavy one shows bolted plates and a light one crossed ribs, which is Claude's design. Unpainted, heavy is dark, light is pale and compact is blue-green. Paint changes the color and keeps the pattern, and a finish the player picks covers it (Claude's choice). `models/kit/surfaces.py` makes the pictures. Each pattern also comes moved by half a tile, for shapes with a mesh of one cell, so that a tile always covers a cell from edge to edge.
 
 **The shapes.** The cube is one cell. **Shaped cubes** come with it, as Justin chose on 2026-12-21, like Robocraft's corners, inners and pyramids. As in Robocraft, every side holds other parts except the slanted ones ([Chassis](https://wikiwiki.jp/robocraftjp/Chassis)): a slope its bottom, back, left and right, a corner its bottom, back and right, an inner corner all but its top, and a pyramid only its bottom. The scroll wheel turns them like any part. Each still takes hits as a whole cell (Claude's choice).
 
@@ -819,6 +821,7 @@ Justin said on 2026-12-18 that the game should feel like Robocraft, and to use i
 Legs take quick, springy steps with the weight of a giant machine behind them. This is looks only: it never changes speed, hits or balance.
 
 - **A foot stays where it lands.** It stands still on the ground while it carries the mech, whichever way the mech walks, strafes or turns. A mech that turns on the spot stomps around in place.
+- **Feet stand on the ground under them.** On a slope or a heap, each foot goes up to its own ground by up to 40% of the leg's length or down to it by up to 70%, and tilts to lie flat on it, by up to 35 degrees. The body settles by up to 40% of a leg so the lower foot gets there, and at least one foot always stands on the ground while a mech walks. Only the models do this: the blocks that get hit ride level, as before. The numbers are Claude's choice. Justin decided on 2026-12-22 that this goes into the game.
 - **Each step has weight.** The heel lands first and the foot slaps flat. It rolls onto its toes, lifts off slowly with the knee coming up and forward, swings ahead and comes down fast. One foot is always on the ground. On a mech with more legs, two legs next to each other never lift together.
 - **Legs never walk through each other.** When two feet would meet, such as on a two-legged mech that walks sideways, the steps get shorter and quicker, and land softer. They never get shorter than 40% of a full step. Legs on the long side of a spider mech also fan out while it walks: the front ones reach further forward and the back ones further back, by 40% of how far they sit from the middle. These details are Claude's choice.
 - **The body takes every step.** When a foot lands, the body drops, leans toward that foot and swings back up, so a mech never glides along with its legs moving below it. Justin asked for this on 2026-12-18. A mech on one leg bounces the same way. Only the models move: the camera and the shapes that take hits stay where they are, so this is not camera shake.
@@ -1117,7 +1120,7 @@ A row of rewards for playing more matches in a day, so there is always a reason 
 
 Some parts have a passive: a small effect that works on its own. For example, a cloaked blink drive turns the mech invisible for 2 seconds after one of its parts breaks off.
 
-- **The same passive never stacks.** A mech with ten cloaked frames gets the effect once, at the strength of one, with one shared cooldown. Different passives work side by side.
+- **The same passive never stacks.** A mech with ten cloaked parts gets the effect once, at the strength of one, with one shared cooldown. Different passives work side by side.
 - **A passive has to make sense for its part.** Armor protects, movement parts help the mech move, and weapons change how they hit.
 - **A part has one passive at most,** and most parts have none.
 - A passive works only while a part that has it is still attached.
@@ -1683,7 +1686,7 @@ Justin agreed on 2026-12-20 to a pass with a free track for everyone and a paid 
 | 30 | 1 Military shield |
 | 35 | 2 Riot blades |
 | 40 | 1 Military missile launcher |
-| 45 | 2 Riot frames |
+| 45 | 2 Riot beams |
 | 50 | 1 Siege cannon |
 
 - **Premium track:** parts, palettes, finishes, emotes, kill banners and pilot outfits of the season's theme. The shop never sells them. Justin decided on 2026-12-20 that the pass includes parts. They are [paid-only parts](#paid-only-parts): each one has a normal version that every player can earn, and is at most 5% better in a stat.

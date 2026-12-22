@@ -5,8 +5,8 @@ local Chassis = {}
 
 -- `prefix` starts the ID of each block of the kind, such as HeavyJunkCube. The numbers are for one grid cell.
 -- `counts` is as how many parts one block counts toward the part limit, if it isn't one. `color` is what an unpainted
--- block looks like, and `surface` the MaterialVariant with its pattern, which stays on it when it is painted. A medium
--- block has neither: it keeps the colors of its model.
+-- block looks like, and `surface` the MaterialVariant with its pattern, which stays on it when it is painted. The big
+-- medium block has neither: it keeps the colors of its look.
 export type Kind = {
 	name: string,
 	prefix: string,
@@ -22,7 +22,15 @@ export type Kind = {
 -- block has 2000 health and weighs 10, a heavy one 2800 and 70, a light one 1500 and 0.8, and a compact one 4500 and 2.5
 -- while it takes three times the CPU (https://wikiwiki.jp/robocraftjp/Chassis).
 Chassis.KINDS = {
-	{ name = "Medium", prefix = "", power = 5, health = 32, weight = 2 },
+	{
+		name = "Medium",
+		prefix = "",
+		power = 5,
+		health = 32,
+		weight = 2,
+		color = { 161, 167, 175 },
+		surface = "MediumBlock",
+	},
 	{
 		name = "Heavy",
 		prefix = "Heavy",
