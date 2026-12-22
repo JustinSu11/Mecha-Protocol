@@ -8,8 +8,8 @@ A dying star in a cage of plates, like a Dyson sphere. Its fire is drawn off int
 
 | Channel | What it is | Color | Full | Light |
 | --- | --- | --- | --- | --- |
-| `Primary` | The dish behind the star, the collar and ribs of the nozzle, the shells on the spars | `#1b1826` | 2,434 | 1,500 |
-| `Secondary` | The plates of the cage and the bands on the nozzle | `#2d2742` | 2,386 | 1,500 |
+| `Primary` | The dish behind the star, the collar and ribs of the nozzle, the shells on the spars | `#241a1c` | 2,434 | 1,500 |
+| `Secondary` | The plates of the cage and the bands on the nozzle | `#3a2a32` | 2,386 | 1,500 |
 | `Accent` | Gold rims, clamps, and the middle of each plate | `#eaa860` | 2,200 | 1,500 |
 | `Hardware` | The foot, the bell of the nozzle and the spars | `#3a3542` | 1,602 | 900 |
 | `Detail` | Bolts | `#8d86a0` | 1,152 | 200 |
@@ -27,4 +27,6 @@ A dying star in a cage of plates, like a Dyson sphere. Its fire is drawn off int
 
 **Checked by machine:** `lune run models` (both models have 6 meshes), the build script for the size, and `tests/dyingStar.luau` (little movement, nothing jumps, everything runs towards the nozzle, the light has no gap between the star and the nozzle, the flame leaves at the back and reaches out of the bell).
 
-**Not checked:** Studio, so also not which way the light on the beams runs there (the disk of the dragon ran the other way than expected), the upload, the colors on Roblox's materials, its real particles, how the calm flame and the boost flame look together, the speed with 32 mechs, and the wireframe view.
+**Seen in Studio** on 2026-12-22, in a local copy with 32 mechs at about 60 FPS on a PC: the light runs from the star into the nozzle, the calm flame points out on every side, and the boost flame covers it. The hull looked blue under the sky, so its paints are warmer now. The light model's star has less dark red than the full one.
+
+**Not checked:** a phone, and the wireframe view.

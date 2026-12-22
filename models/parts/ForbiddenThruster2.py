@@ -16,8 +16,8 @@ from kit.shell import GROOVE, KEEL, shell
 from kit.skies import clouds
 
 GRADE = "Forbidden"
-# Nearly black steel, violet steel, pale gold, the steel of the nozzle, and pale steel for small pieces.
-COLORS = ("#1b1826", "#2d2742", "#eaa860", "#3a3542", "#8d86a0")
+# Nearly black steel, dark plum steel, pale gold, the steel of the nozzle, and pale steel for small pieces.
+COLORS = ("#241a1c", "#3a2a32", "#eaa860", "#3a3542", "#8d86a0")
 # The brightest fire. Darker fire is redder too.
 GLOW = "#ffb056"
 SIZE = (12, 20, 12)
