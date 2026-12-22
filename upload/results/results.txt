@@ -1,0 +1,72 @@
+FIVE FORBIDDEN SHOWPIECES: STUDIO TEST, 2026-12-22
+Code: tmp/showpieces-upload at 4dbe4bf, in a local copy. The shared place was not touched.
+Pictures: compare-*.jpg (docs picture on top, Studio below), sheet-*.jpg. Videos: *.mp4 (shrunk copies).
+
+SUMMARY
+Ram plate      FAIL  the clock never moves in the game (code bug, the models are fine)
+Shield         PASS
+Hover pad      FAIL  hard light spots on the mech's wall; hanging runes don't fade while aiming
+Wheel          FAIL  the arm is on the outside of the left wheels
+Star thruster  PASS
+
+UPLOAD
+64 of 64 meshes uploaded, none failed. IDs in mesh-ids.txt. Every light and full model has 6 meshes, RuneCircle and
+RuneFall have 2 each, and the full models have their bones. Several shades in one mesh show on all five.
+
+RAM PLATE
+- FAIL: the full model never appears. The part's kind is "Structure", so PartBlock.fused destroys the model's Root,
+  Skin.PrimaryPart is empty, and FullSkin.put gives up without an error. So no ticking, sparks, steam or light.
+- Everything below was seen with a patch in the test copy only: PartBlock.fused skips parts that have a Full model.
+- Works: one tick a second, clockwise, 6 degrees a tick. Jaw moves 0.32 studs. Brass, copper and gold differ.
+- Weaker than the picture: sparks are one or two tiny dots, steam can't be seen, the red light on the gears is weaker.
+
+SHIELD
+- Works: moon and northern lights line up, upright on walls, flat on every side. Shards float 0.007 to 0.112 studs.
+  At shield 0 they drift apart, each with its own sky, and close again in about 2 s with no jump seen.
+- Cloak: the full model goes at once and all 6 meshes of the light one fade together, moon included.
+- Weaker than the picture: the dark smoke can't be seen and the motes are tiny. The light model's ring is yellower.
+
+HOVER PAD
+- FAIL: two hard pink-white light spots burn on the mech's wall beside each pad on a side, also on top and underneath.
+  Likely cause (not tested): the scene's lamp, 10 studs under the pad, reach 28, brightness 2.
+- FAIL: while aiming over the pad, the pad fades but its hanging runes and circle stay fully visible.
+- Works: circle 25.7 x 25.7 and 0.03 high, one under each of four pads, flat on slopes and while driving, gone at about
+  60 studs and while cloaked. Runes 6.9 studs high. One page turns, no jump seen. The right-hand pad looks right.
+- Not judged: whether the writing is mirrored (invented runes), and the runes close to the ground.
+
+WHEEL
+- FAIL: the arm is on the inside of the right wheels and on the OUTSIDE of the left ones. BuildEdit.mirrorTurn gives
+  the left twin the same turn (0), so a player's mirrored wheels come out like this too.
+- Works: rolls as far as it drives, both ways (246 studs driven, 248 rolled). The arm never tilts, also when switching
+  between light and full. Lava runs from yellow to dark red. No hard white spot seen.
+- The tire hangs 1 to 1.5 studs over the ground. That is MechDrive.CLEARANCE, the same for every wheel.
+- Different from the picture: the rock is a bluish dark grey, not brown. Smoke can't be seen, embers are few and tiny,
+  so whether they rise straight couldn't be judged.
+
+STAR THRUSTER
+- Works: the calm flame points straight out on front, side, back, top and underneath, with soft edges. Boosting covers it with
+  the big flame, and it looks like one. Star runs from dark red to pale yellow, nozzle glows red. No flicker seen in stills.
+- The light runs from the star into the nozzle, and the streaks out of the bell: a test beam with a positive TextureSpeed ran
+  from Attachment0 to Attachment1 (beam-direction.jpg), and the code starts every stream at the star. The sign is right.
+- Boost was switched on with the mech's Thrusting attribute, because the simulated Ctrl key didn't trigger it.
+- A bright warm light spot shows on the wall at the mount, on the side and underneath. Softer than the hover pad's.
+- Different from the picture: the light model's star is more yellow, with less red. The hull looks bluer.
+
+ALL FIVE
+- Effects painted green: all five change, the pad's cyan runes stay. Colors come back after the reset. The thruster's star
+  turns yellow-olive more than green, and its nozzle stays red.
+- Aiming: every piece of each model fades together (0.98) and comes back. Only the hover pad's runes stay, see above.
+- Ice wolf underneath: the white spot is gone.
+
+SPEED, 32 mechs bunched, 20 s each, full models on the 4 closest parts in each run with parts. Studio is capped at 60.
+                    average  slowest 1%  worst frame
+without the parts   60.0     52.1        23 ms
+ram plate, run 1    58.4     28.3        59 ms   (first run with parts, probably loading)
+ram plate, run 2    60.0     46.7        33 ms   (31 mechs)
+shield whole        60.0     50.7        26 ms
+shield down         60.0     49.5        32 ms
+four hover pads     60.0     51.2        25 ms
+four wheels         60.0     50.3        24 ms
+two thrusters       59.8     42.0        39 ms
+16 to 26 of the mechs were on screen. Some broke apart while bunched, so 29 of 31 shields, 52 of 62 thrusters, 114 of 124
+pads and 122 of 124 wheels were left at the end. This PC only, no phone was tested.
