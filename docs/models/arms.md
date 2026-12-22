@@ -22,7 +22,7 @@ Claude built these on 2026-12-22, three designs in each grade. They take the pla
 | Side Pipes, `StreetFist2` | Jab | None | Flared like a wheel arch, with two exhaust pipes past the elbow. | 14,356 |
 | Roller Door, `StreetFist3` | Jab | None | Five slats that lie over each other like a shutter. | 13,624 |
 | Hard Hat, `RiotFist` | Long reach | None | A round cap over the elbow and one long visor, over a flat press plate. | 11,383 |
-| Long Arm, `RiotFist2` | Long reach | None | A tall curved shield from the elbow to the knuckles. | 12,589 |
+| Tall Order, `RiotFist2` | Long reach | None | A tall curved shield from the elbow to the knuckles. | 12,589 |
 | Night Shift, `RiotFist3` | Long reach | None | A slim arm with a heavy bar beside it. | 12,403 |
 | Battering Fist, `MilitaryFist` | Long reach | None | Two sleeves that slide into each other behind a flat steel ram. | 11,586 |
 | Breakthrough, `MilitaryFist2` | Long reach | None | Slanted sides that meet in one sharp edge. | 12,910 |

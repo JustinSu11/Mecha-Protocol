@@ -31,9 +31,19 @@ local function fist(pose: Punch.Pose): (number, number)
 end
 
 -- A punch lands 0.3 seconds after it started, right on its target, however far away that is within its reach.
-for _, distance in { 30, 45, 60, 63, 70, 100 } do
+for _, distance in { 45, 60, 63, 70, 100 } do
 	local up, front = fist(Punch.pose(0.3, 1, distance))
 	assert(near(front, distance, 0.01) and near(up, 0, 0.01), `At {distance} studs the fist is at {front}, {up}`)
+end
+-- However close the target is, the elbow never bends past 100 degrees, where the forearm would go through the upper arm. The
+-- fist then goes into the target, straight ahead of the shoulder.
+for distance = 1, 100 do
+	for step = 0, 100 do
+		local pose = Punch.pose(step / 100, 1, distance)
+		assert(pose.elbow <= 100, `At {distance} studs the elbow bends {pose.elbow} degrees`)
+	end
+	local up, front = fist(Punch.pose(0.3, 1, distance))
+	assert(near(up, 0, 0.01) and front >= distance - 0.01, `At {distance} studs the fist is at {front}, {up}`)
 end
 -- It pulls back first, so the other player sees it coming.
 local _, resting = fist(Punch.REST)

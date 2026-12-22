@@ -36,7 +36,7 @@ for _, side in { { cell = { x = 1, y = 5, z = 0 }, face = 4 }, { cell = { x = -2
 	for _, target in
 		{
 			shoulder + Vector3.new(0, 0, -60),
-			shoulder + Vector3.new(20, -15, -35),
+			shoulder + Vector3.new(20, -15, -45),
 			shoulder + Vector3.new(-25, 10, -60),
 			shoulder + Vector3.new(0, -30, -60),
 		}

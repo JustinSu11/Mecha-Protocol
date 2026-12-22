@@ -25,7 +25,9 @@ Punch.UPPER, Punch.FORE, Punch.HAND = 21, 27, 15
 Punch.LENGTH = Punch.UPPER + Punch.FORE + Punch.HAND
 -- How the arm hangs when it rests. `models/kit/punch.py` builds every arm like this.
 Punch.REST = { shoulder = -15, elbow = 34, wrist = -8, aim = 0, out = 0 } :: Pose
-local WOUND: Pose = { shoulder = -47, elbow = 96, wrist = -8, aim = 0.5, out = 0 }
+-- The furthest an elbow bends, in degrees. Past about 100 the forearm goes through the upper arm.
+local BENT = 96
+local WOUND: Pose = { shoulder = -47, elbow = BENT, wrist = -8, aim = 0.5, out = 0 }
 
 local function along(from: Point, degrees: number, length: number): Point
 	local angle = math.rad(degrees)
@@ -42,10 +44,12 @@ Punch.JOINTS = {
 }
 
 -- The pose in which the fist touches something `distance` studs from the shoulder: the elbow stays bent for a target
--- that is close, and the fist slides out for one that is further away than the arm is long.
+-- that is close, and the fist slides out for one that is further away than the arm is long. Closer than the elbow can
+-- bend (about 45 studs), the fist goes into the target.
 function Punch.landed(distance: number): Pose
 	local a, b = Punch.UPPER, Punch.FORE + Punch.HAND
-	local reached = math.clamp(distance, b - a + 5, a + b)
+	local nearest = math.sqrt(a * a + b * b + 2 * a * b * math.cos(math.rad(BENT)))
+	local reached = math.clamp(distance, nearest, a + b)
 	local lean = math.acos(math.clamp((a * a + reached * reached - b * b) / (2 * a * reached), -1, 1))
 	local bend = math.acos(math.clamp((reached * reached - a * a - b * b) / (2 * a * b), -1, 1))
 	return {

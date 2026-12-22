@@ -1,4 +1,4 @@
-"""Long Arm: a tall curved shield from the elbow to the knuckles."""
+"""Tall Order: a tall curved shield from the elbow to the knuckles."""
 
 from kit import punch
 

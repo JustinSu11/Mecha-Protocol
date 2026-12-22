@@ -18,7 +18,7 @@ Designs.list = {
 	JunkFist = { { name = "Oil Drum" }, { name = "Back Hoe" } },
 	SalvageFist = { { name = "Boom Arm" }, { name = "Dig Site" } },
 	StreetFist = { { name = "Side Pipes" }, { name = "Roller Door" } },
-	RiotFist = { { name = "Long Arm" }, { name = "Night Shift" } },
+	RiotFist = { { name = "Tall Order" }, { name = "Night Shift" } },
 	MilitaryFist = { { name = "Breakthrough" }, { name = "Double Beam" } },
 	SiegeFist = { { name = "Watchtower" }, { name = "Drop Forge" } },
 	WarlordFist = { { name = "Ivory Hook", set = "Elephant Guard" }, { name = "Night Claw", set = "Night Raid" } },
@@ -227,6 +227,54 @@ Designs.list = {
 	ForbiddenLauncher = {
 		{ name = "Green Jaws", set = "Nightmare" },
 		{ name = "Splinter Sun", set = "World's End" },
+	},
+	JunkMortar = {
+		{ name = "Boiler Shot" },
+		{ name = "Drain Lobber" },
+	},
+	SalvageMortar = {
+		{ name = "Organ Grinder" },
+		{ name = "Muffler Rack" },
+	},
+	StreetMortar = {
+		{ name = "Rooftop Drum" },
+		{ name = "Curb Jumper" },
+	},
+	RiotMortar = {
+		{ name = "Crowd Drummer" },
+		{ name = "Kettle Drum" },
+	},
+	MilitaryMortar = {
+		{ name = "Dug In" },
+		{ name = "Long Arm" },
+	},
+	SiegeMortar = {
+		{ name = "Belfry" },
+		{ name = "Stone Thrower" },
+	},
+	WarlordMortar = {
+		{ name = "Three Banners", set = "Red Banner" },
+		{ name = "Raid Bells", set = "Night Raid" },
+	},
+	ColossusMortar = {
+		{ name = "Magma Pipe", set = "Volcano" },
+		{ name = "Titan's Grip", set = "Titan" },
+	},
+	CataclysmMortar = {
+		{ name = "Second Tremor", set = "Earthquake" },
+		{ name = "Rift Vent", set = "Faultline" },
+	},
+	ExtinctionMortar = {
+		{ name = "Crater Maker", set = "Meteor" },
+		{ name = "Old Bones", set = "Fossil" },
+	},
+	GodMortar = {
+		{ name = "Sun Bell", set = "Final Judgment" },
+		{ name = "The Gavel", set = "Heaven's Gate" },
+	},
+	ForbiddenMortar = {
+		{ name = "Three Moons", set = "Event Horizon" },
+		{ name = "Unsaid", set = "Forbidden Knowledge" },
 	},
 } :: { [string]: { Design } }
 

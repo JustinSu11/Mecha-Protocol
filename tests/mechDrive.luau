@@ -89,6 +89,7 @@ local function mechWith(jump: number, float: number)
 		Push = Vector3.zero,
 		Hold = 1,
 		Heft = 1,
+		Stance = 1,
 		SkateSpeed = 0,
 		SkateHold = 0.5,
 		SkateClimb = 0.3,
@@ -249,7 +250,7 @@ assert(MechDrive.crouchDepth(car) == 0, "Wheels don't crouch")
 -- A mech knocked onto its side lies there: it can't drive, and nothing holds it up. After 3 seconds the jump key rights
 -- it, as Robocraft's flip-back timer does, and then it drives again.
 local faller, fallRoot, fallMove = mechWith(0, 0)
-MechDrive.tip(faller, Vector3.xAxis, 1)
+MechDrive.tip(faller, Vector3.xAxis, 1, false)
 for _ = 1, 60 do
 	MechDrive.step(faller, north, FRAME, false, north, nil, true)
 end
@@ -280,7 +281,7 @@ for _, way in { Vector3.xAxis, -Vector3.xAxis, Vector3.zAxis, -Vector3.zAxis } d
 	for index, slope in { { 0, 0 }, { math.tan(math.rad(20)), 0 }, { 0.2, -0.3 } } do
 		slopeX, slopeZ = slope[1], slope[2]
 		local hiker = mechWith(0, 0)
-		MechDrive.tip(hiker, way, 1)
+		MechDrive.tip(hiker, way, 1, false)
 		for _ = 1, 90 do
 			MechDrive.step(hiker, Vector3.zero, FRAME, false)
 		end
@@ -499,7 +500,7 @@ Bots.add(bot, { miss = 0, reaction = 0, repairsBelow = 0 }, function()
 end)
 watch(1)
 assert(math.abs(botMove.VectorVelocity.Z + 60) < 1e-3, "The bot walks toward the enemy")
-MechDrive.tip(bot, Vector3.xAxis, 0.65)
+MechDrive.tip(bot, Vector3.xAxis, 0.65, false)
 watch(2.5)
 assert(MechDrive.tipWait(bot) ~= nil, "The hit knocks the bot over, and it can't get up before a player could")
 assert(botMove.VectorVelocity == Vector3.zero, "It can't walk while it lies there")
