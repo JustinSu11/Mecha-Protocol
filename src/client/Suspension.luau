@@ -10,8 +10,8 @@ local Parts = require(Shared:WaitForChild("Parts"))
 
 local Suspension = {}
 
--- Half as thick as this share of the width of the wheel.
-local THICK = 0.2
+-- Half as thick as this share of the height of the wheel.
+local THICK = 0.085
 -- A track has two, this share of its length in front of its middle and behind it.
 local APART = 0.27
 -- How much lower an end of a tipped track gets, for each stud from its middle. Walk tips it up to 15 degrees.
@@ -73,7 +73,7 @@ end
 -- the middle of the mech.
 function Suspension.hold(block: BasePart, moved: CFrame, most: number, isInward: boolean, isTrack: boolean)
 	local size = block.Size
-	local half = size.X * THICK
+	local half = size.Y * THICK
 	local aside = (size.X / 2 + half) * (if isInward then 1 else -1)
 	for index = 1, if isTrack then 2 else 1 do
 		local along = if isTrack then size.Z * APART * (if index == 1 then -1 else 1) else 0
