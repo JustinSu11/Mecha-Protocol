@@ -69,15 +69,15 @@ LightningDragon.DISK = {
 	{ color = "core", radius = 3.95, wide = 0.9, streaks = 6, turns = 0.23, bright = 1.4, clear = 0.25, extra = true },
 	{ color = "core", radius = 4.7, wide = 1, streaks = 8, turns = 0.18, bright = 0.9, clear = 0.4, extra = true },
 } :: { Ring }
--- The hole bends the light of the disk's far side over its top and under its bottom, in thin
--- lines. They always face the camera.
+-- The hole bends the light of the disk's far side over its top and under its bottom: a
+-- thin bright edge, a gap, and one band that fades outward without gaps. They always face the camera.
 LightningDragon.LENS = {
-	{ color = "hot", radius = 1.3, wide = 0.06, streaks = 0, turns = 0, bright = 1.3, clear = 0, extra = false },
-	{ color = "warm", radius = 1.5, wide = 0.12, streaks = 0, turns = 0, bright = 1.2, clear = 0.45, extra = true },
-	{ color = "warm", radius = 1.7, wide = 0.12, streaks = 0, turns = 0, bright = 1.2, clear = 0.35, extra = false },
-	{ color = "warm", radius = 1.9, wide = 0.12, streaks = 0, turns = 0, bright = 1.2, clear = 0.5, extra = false },
-	{ color = "warm", radius = 2.1, wide = 0.1, streaks = 0, turns = 0, bright = 1.2, clear = 0.65, extra = true },
-	{ color = "core", radius = 2.3, wide = 0.1, streaks = 0, turns = 0, bright = 1.6, clear = 0.7, extra = true },
+	{ color = "hot", radius = 1.29, wide = 0.05, streaks = 0, turns = 0, bright = 1.3, clear = 0, extra = false },
+	{ color = "warm", radius = 1.47, wide = 0.2, streaks = 0, turns = 0, bright = 1.3, clear = 0.15, extra = false },
+	{ color = "warm", radius = 1.63, wide = 0.12, streaks = 0, turns = 0, bright = 1.2, clear = 0.45, extra = false },
+	{ color = "warm", radius = 1.78, wide = 0.18, streaks = 0, turns = 0, bright = 1.1, clear = 0.68, extra = true },
+	{ color = "warm", radius = 1.99, wide = 0.24, streaks = 0, turns = 0, bright = 1, clear = 0.84, extra = true },
+	{ color = "core", radius = 2.28, wide = 0.34, streaks = 0, turns = 0, bright = 1.2, clear = 0.92, extra = true },
 } :: { Ring }
 -- The soft glows: behind all of it, in the disk, and on the foot below it. This is how wide each is.
 LightningDragon.GLOWS = { behind = 8, disk = 11, foot = 6 }
