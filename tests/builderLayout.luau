@@ -156,7 +156,11 @@ for _, screen in screens do
 			assert(GridFit.cell(blocks.h, rows, gap) >= 34, `{name}: the kinds of block are too short`)
 		end
 		local hotbar = layout.hotbar
-		assert((hotbar ~= nil) == (width > height), `{name}: only an upright screen has no quick slots`)
+		local isPhonePaint = layout.compact and open.name == "paint"
+		assert((hotbar ~= nil) == (width > height and not isPhonePaint), `{name}: the quick slots`)
+		-- The frame in docs/screens/robocraft/paint-effects.jpg shows three rows of colors on a phone without scrolling: 8 above
+		-- the areas, 74 for them, 6 and 124 for the colors, and 52 for the buttons below.
+		assert(not layout.paint or layout.paint.h >= 8 + 74 + 6 + 124 + 52, `{name}: the colors are out of sight`)
 		if hotbar then
 			assert(layout.slot >= 40, `{name}: the quick slots are too small to tap`)
 			assert(hotbar.w == 9 * layout.slot + 8 * BuilderLayout.SLOT_GAP)

@@ -19,7 +19,8 @@ from kit.kit import Part, box
 from kit.panel import pad
 
 GRADE = "Forbidden"
-COLORS = (*PAINT.values(), "#eac49a")
+# Roblox shows the rocks greyer than Blender does, so they get a warmer paint over the same shades.
+COLORS = (*{**PAINT, "Hardware": "#e6a878"}.values(), "#eac49a")
 MATERIALS = {"Hardware": "Slate"}
 GLOW = "#589cff"
 SIZE = (14, 14, 14)

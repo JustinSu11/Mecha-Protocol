@@ -39,6 +39,7 @@ end
 local legless = MechStats.of(StarterKit.build, attached)
 assert(legless.speed == 0 and legless.height == 10, "A mech that lost its hips is stuck on the ground")
 assert(legless.feetLow.y == -10, "Without feet it rests on its lowest part")
+assert(starter.bodyLow.y == -10, "The box around the body leaves out the legs")
 -- A mix moves at the speed of its slowest type.
 local mixed = with(function(build)
 	build[8] = { id = "JunkTrack", parent = 3, cell = { x = -1, y = -1, z = 0 }, face = 2 }

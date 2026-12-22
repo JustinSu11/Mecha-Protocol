@@ -20,8 +20,8 @@ local UP = Vector3.new(0, 1, 0)
 -- The rings of the disk of one that rests, out of `Shared.LightningDragon`, and how much brighter it all is to make up for the
 -- lamps and the other rings.
 local REST, REST_BRIGHT = { 1, 2, 3, 5 }, 2
--- A glow stands in for the light that the hole bends, and one on the foot for the lamp. This is how wide they are.
-local REST_BAND, REST_LAMP = 6.5, 13
+-- A glow on the foot stands in for the lamp. This is how wide it is.
+local REST_LAMP = 13
 -- Sparks at once: always, in the burst after a charge, and when it is light.
 local CALM, BURST, FEW = 3, 7, 2
 -- Pieces of one spark, how far each corner strays as a share of its length, and seconds until it jumps to a new shape.
@@ -35,7 +35,9 @@ local GLOWS, GLOW_LONG, GLOW_WIDE = 6, 0.045, 3
 -- The streams of dust: how wide they are at the boulder, and how far from the middle of the core they end.
 local STREAM_WIDE, STREAM_ENDS = 0.4, 1.25
 -- The pulse after a charge: how long it takes, how far from the core it starts and ends, and how wide its line is.
-local WAVE_LASTS, WAVE_FROM, WAVE_TO, WAVE_WIDE = 0.6, 1.4, 11, 0.7
+local WAVE_LASTS, WAVE_FROM, WAVE_TO, WAVE_WIDE = 0.6, 1.4, 11, 0.45
+-- How see-through its line is at the start.
+local WAVE_CLEAR = 0.3
 -- How much darker the glowing cracks get when they flicker, and how close they come to the color of a spark after a charge.
 local FLICKER, CRACKS_BURST = 0.2, 0.75
 -- A curve with its two handles this far out, for each stud of its radius, is half a circle.
@@ -75,6 +77,11 @@ local random = Random.new()
 
 local function rgb(color: { number }): Color3
 	return Color3.fromRGB(color[1], color[2], color[3])
+end
+-- Nothing of the effect may show on a mech that is cloaked, or on a part that ClearAim fades because it is in the way of the aim.
+-- Both only hide parts, not beams, dust or lamps.
+local function isHidden(block: BasePart, mech: Instance): boolean
+	return mech:GetAttribute("Cloaked") == true or block.LocalTransparencyModifier > 0
 end
 local function vector(at: { number }): Vector3
 	return Vector3.new(at[1], at[2], at[3])
@@ -167,16 +174,17 @@ local function flatLight(at: Attachment, color: { number }, wide: number)
 	flat.Orientation, flat.Speed = Enum.ParticleOrientation.VelocityPerpendicular, NumberRange.new(0.01)
 end
 
--- The soft glows of the black hole: behind it, in its disk and on the foot. Returns its middle and the foot.
-local function glowsOf(holder: Part, footAt: CFrame, colors: Colors): (Attachment, Attachment)
+-- The soft glows of the black hole: behind it, in its disk and on the foot. Returns the foot.
+local function glowsOf(holder: Part, footAt: CFrame, colors: Colors): Attachment
 	local disk, facing, foot = Instance.new("Attachment"), Instance.new("Attachment"), Instance.new("Attachment")
 	disk.CFrame, foot.CFrame = lean(), footAt
 	foot.Name = "Foot"
 	disk.Parent, facing.Parent, foot.Parent = holder, holder, holder
 	softLight(facing, colors.core, Motion.GLOWS.behind, 1, 0.75)
+	softLight(facing, colors.warm, Motion.GLOWS.band, 2, 0.35)
 	flatLight(disk, colors.core, Motion.GLOWS.disk)
 	flatLight(foot, colors.core, Motion.GLOWS.foot)
-	return facing, foot
+	return foot
 end
 
 -- One ring of the leaning disk.
@@ -231,7 +239,7 @@ end
 -- The pulse of the EMP: a ring that races outward along the disk.
 local function wave(holder: Part, colors: Colors): Lens
 	local made = ring(holder, {
-		color = "hot",
+		color = "warm",
 		radius = WAVE_FROM,
 		wide = WAVE_WIDE,
 		streaks = 0,
@@ -255,7 +263,7 @@ local function race(pulse: Lens, share: number)
 	for _, half in pulse.halves do
 		half.Enabled = share < 1
 		half.CurveSize0, half.CurveSize1 = pulse.radius * HALF_CIRCLE, pulse.radius * HALF_CIRCLE
-		half.Transparency = NumberSequence.new(share)
+		half.Transparency = NumberSequence.new(WAVE_CLEAR + (1 - WAVE_CLEAR) * share)
 	end
 end
 
@@ -555,7 +563,7 @@ local function refresh(mechs: Instance)
 		end
 	end
 	for block, want in wanted do
-		if block.Name == Motion.ID and not shown[block] then
+		if block.Name == Motion.ID and not shown[block] and not isHidden(block, want.mech) then
 			add(block, want.mech, want.skin, want.isLight)
 		end
 	end
@@ -573,11 +581,15 @@ local function rest(mechs: Instance)
 	local camera = workspace.CurrentCamera
 	local wanted: { [BasePart]: Model } = {}
 	for _, mech in if camera and FullSkin.has(Motion.ID) then mechs:GetChildren() else {} do
-		if not mech:IsA("Model") or mech:GetAttribute("Cloaked") == true then
+		if not mech:IsA("Model") then
 			continue
 		end
 		for _, block in WorkingParts.of(mech) do
-			local skin = if block.Name == Motion.ID and not shown[block] then block:FindFirstChild("Skin") else nil
+			local skin = if block.Name == Motion.ID
+					and not shown[block]
+					and not isHidden(block, mech)
+				then block:FindFirstChild("Skin")
+				else nil
 			local distance = (block.Position - camera.CFrame.Position).Magnitude
 			local was = if resting[block] then "Light" else nil
 			if skin and skin:IsA("Model") and Detail.wake(distance, true, false, was) then
@@ -595,8 +607,7 @@ local function rest(mechs: Instance)
 			local colors = colorsOf(block)
 			local holder, footAt = holderFor(block, skin)
 			holder.Name = "RestingDragon"
-			local middle, foot = glowsOf(holder, footAt, colors)
-			softLight(middle, colors.warm, REST_BAND, 1.5, 0.35)
+			local foot = glowsOf(holder, footAt, colors)
 			flatLight(foot, colors.core, REST_LAMP)
 			for _, i in REST do
 				for _, half in gas(holder, i, colors).halves do
@@ -625,9 +636,9 @@ function LightningDragon.start()
 			rest(mechs)
 		end
 		for block in table.clone(resting) do
-			-- A cloak hides these right away too.
+			-- These hide right away too.
 			local mech = block.Parent
-			if not mech or mech.Parent ~= mechs or mech:GetAttribute("Cloaked") == true then
+			if not mech or mech.Parent ~= mechs or isHidden(block, mech) then
 				wake(block)
 			end
 		end
@@ -636,7 +647,7 @@ function LightningDragon.start()
 		for block, dragon in table.clone(shown) do
 			-- A cloak can't wait for the next look, and neither can a part that breaks off. A new color starts over.
 			local isGone = block.Parent ~= dragon.mech or not dragon.mech.Parent
-			if isGone or dragon.mech:GetAttribute("Cloaked") == true or colorsOf(block) ~= dragon.colors then
+			if isGone or isHidden(block, dragon.mech) or colorsOf(block) ~= dragon.colors then
 				remove(block)
 			elseif not dragon.isLight or clock - dragon.drawn >= Showpieces.LIGHT_EVERY then
 				dragon.drawn = clock
