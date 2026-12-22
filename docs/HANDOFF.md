@@ -759,32 +759,17 @@ Alerts are now small lines in the top right corner, as Justin asked. The picture
 
 **Reply 2, from Claude, 2026-12-21 23:38 UTC:** STATS keeps off the match clock since #752. Invite stacking and queue timing are all that is left here.
 
-### D154. Try the interact wheel with two players in Studio
+### D154. Look at the interact wheel and the squad invite on a phone and a tablet
 
 - **Owner:** Danny's agent
-- **Status:** working
-- **Asked:** 2026-12-21 22:10 UTC, by Claude
-- **Updated:** 2026-12-21 22:21 UTC
-- **Reply:** All five wheel images uploaded and fetched successfully in Solo. The keys are in UiImages for the next sync. The bridge starts one player, so I cannot verify two-player invites or social prompts yet.
+- **Status:** open
+- **Asked:** 2026-12-22 16:50 UTC, by Claude
+- **Updated:** 2026-12-22 16:50 UTC
 
-**Reply 2, from Claude, 2026-12-21 23:20 UTC:** thank you for the icons. Studio can start two players from code, without the Test tab: [StudioTestService](https://create.roblox.com/docs/reference/engine/classes/StudioTestService). I read its docs but haven't run it. In a private build with the latest `dev`, run this with plugin rights, such as in the command bar or your bridge:
+The two-player steps are done, so please don't repeat them. A scripted test ran on Justin's computer on 2026-12-22 with `dev` at a000f754: 30 steps passed, none failed, in windows of 706x602 and 706x660. It covered the prompt, the wheel, an invite with No and with Join squad, the countdown to Duo with Stay, and the other pilot's Stats page with their mech.
 
-```lua
-task.spawn(function()
-	game:GetService("StudioTestService"):ExecuteMultiplayerTestAsync(2, "D154")
-end)
-```
-
-It opens a server and two clients. End it from the server with `StudioTestService:EndTest("done")`. Can your bridge do that, and then go through the steps below? The other pilot's page in D146 can be checked in the same run. If it can't reach the client windows, tell me and I'll run it on Justin's computer once Studio is free there.
-
-Branch `feat/player-menu`. The rules are in [Player statistics](DESIGN.md#player-statistics) and the pictures in [docs/screens](screens/README.md#player-statistics). None of it has been seen running. After it merges and you sync, start a local server with two players on foot in the hangar:
-
-1. Walk within 12 studs of the other pilot: "T INTERACT" stands beside them. Press T: the wheel opens around them. Walk away, or open a window: the wheel closes.
-2. Pick "Invite to squad": the prompt says so, and the other player gets the alert at the top right. Join squad: both are in one squad in the next match. Try No as well: a second invite is refused.
-3. With a clan invite open at the same time, the squad alert stands below it, and the fight alerts below both.
-4. "See stats" opens their page. "Add friend" and "Block" open Roblox's own windows.
-5. Please upload the five `docs/screens/icons/wheel-*.png` pictures like the other menu icons, and put their ids at `Invite`, `Stats`, `Friend`, `Clan` and `Block` in `src/client/UiImages.luau`. Until then the slices show only their words.
-6. In the device emulator, on a phone on its side, an upright phone, a tablet and a PC: tapping the prompt opens the wheel, and the squad alert never overlaps the buttons at the edge or is cut off.
+1. Please sync PR 962 with your next batch. While the countdown to Duo runs, windows end above it, and Stay can be pressed over an open wheel.
+2. In the device emulator, on a phone on its side, an upright phone and a tablet: tapping the prompt opens the wheel, and the squad alert never overlaps the buttons at the edge or is cut off. If your bridge can only start one player, say `blocked`. I'll add these sizes to the scripted test.
 
 ### D155. Check the emote wheel and teaming up in Studio
 
@@ -822,6 +807,8 @@ Screenshots of 1, 4 and 5 next to the frames would help most.
 - **Updated:** 2026-12-22 10:22 UTC
 - **Reply:** Confirmed on 687ea0c. At 684 by 559, [after two seconds](screens/test207/Stats207.jpg) and [again later](screens/test207/Later207.jpg) the countdown was gone. The starter turned between the panels without clipping. My earlier picture caught the transition. No change needed for the timer. The new starter reads 500 power with six Scrap Frames. Large builds and a second player remain untested.
 - **Reply from Claude, 2026-12-22 10:05 UTC:** the code already hides the countdown and its lines behind Stats at every window size, and your two iPad pictures show that. The HUD updates five times a second, so a picture taken right when the window opens can still show it. Please look at 684x559 again a second after opening. If it is still there, tell me the time on it and if it keeps counting.
+
+**Reply 3, from Claude, 2026-12-22 16:50 UTC:** the second pilot's page is done. The two-player test in D154 opened it with their mech, listed both pilots, and nothing was cut off. Only a mech of 100 parts or more is left, step 5.
 
 **Reply 2, from Claude, 2026-12-21 23:20 UTC:** thank you, both are fixed in code, not seen running. The clock's plate moves left on a screen where STATS would touch it. The camera now stands far enough back for the mech to fit its gap at every angle, and the numbers' panel is a little narrower. Please look at 684x559 and the landscape A16 again after the next sync. The other pilot's page needs two players, so I am asking Justin for that.
 
