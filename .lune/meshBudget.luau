@@ -8,10 +8,15 @@ local Parts = require("../src/shared/Parts")
 
 local MeshBudget = {}
 
-export type Report = { triangles: number, meshes: number, problems: { string } }
+export type Report = { triangles: number, meshes: number, bones: boolean, problems: { string } }
 
 -- The most meshes in a part model. Legs bend and the wheels of tracks turn, so they may have more.
 local PART, LEG, TRACK = 6, 15, 12
+
+-- The only parts that may have bones: showpieces of the Forbidden grade that move. Justin allowed it on 2026-12-22, for parts
+-- named here. Only their full model has them, such as parts/ForbiddenEmp2Full.glb. Mechs carry the light one, without any.
+local FULL = "^parts/([^/]+)Full%.glb$"
+local SHOWPIECES: { [string]: boolean } = { ForbiddenEmp2 = true }
 
 -- Map pieces, by the folder they are in.
 local MAP: { [string]: number } = { small = 2, medium = 4, large = 12 }
@@ -36,7 +41,7 @@ function MeshBudget.limit(path: string): number?
 		local id = if Crates.list[crate] then crate else string.match(crate, "^(.+)Lid$")
 		return if id and Crates.list[id] then PART else nil
 	end
-	local id = string.match(path, "^parts/([^/]+)%.glb$")
+	local id = string.match(path, FULL) or string.match(path, "^parts/([^/]+)%.glb$")
 	local part = id and Parts.list[id]
 	if not part then
 		return nil
@@ -68,7 +73,7 @@ local function trianglesIn(model: any, primitive: any): number?
 end
 
 function MeshBudget.read(bytes: string): Report
-	local report: Report = { triangles = 0, meshes = 0, problems = {} }
+	local report: Report = { triangles = 0, meshes = 0, bones = false, problems = {} }
 	local model = description(bytes)
 	if not model then
 		table.insert(report.problems, "isn't a readable .glb file")
@@ -93,15 +98,16 @@ function MeshBudget.read(bytes: string): Report
 	if model.images and #model.images > 0 then
 		table.insert(report.problems, "has textures")
 	end
-	if model.skins and #model.skins > 0 then
-		table.insert(report.problems, "has bones")
-	end
+	report.bones = model.skins ~= nil and #model.skins > 0
 	return report
 end
 
 -- Everything that keeps this file out of the game.
 function MeshBudget.check(path: string, report: Report): { string }
 	local problems = table.clone(report.problems)
+	if report.bones and not SHOWPIECES[string.match(path, FULL) or ""] then
+		table.insert(problems, "has bones")
+	end
 	local limit = MeshBudget.limit(path)
 	if not limit then
 		local places = "parts/<part ID>.glb, map/<small, medium or large>/<name>.glb, effects/<effect>.glb"

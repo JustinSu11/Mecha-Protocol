@@ -475,6 +475,7 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-22
 - **Check:** `tests/paint.luau`
 - **Repeats:** 0
+
 ### L52. A rare part is calm, and fits every side of a mech
 
 - **Meant:** Justin loved the designs of three Forbidden showpieces, but their animations were scenes. Justin wants the level of the lightning EMP: breathing, slight floating, small lightning. A shield that looked like a hat was wrong too, because it only made sense on top of a mech.
@@ -482,4 +483,22 @@ A lesson has a heading with the next free number and these lines:
 - **Do:** Give a part one slow loop. When it has to look rarer, change its design, layers and light, not its movement. Put it on the top, the side and underneath before you show it.
 - **From:** Justin, 2026-12-22
 - **Check:** by eye: play the video without sound and ask if anything builds up and bursts
+- **Repeats:** 0
+
+### L53. The middle of an effect is its best part
+
+- **Meant:** Justin called the plain black ball in the middle of the lightning dragon's part very dull, although they liked the dragon and the rocks around it.
+- **Sure:** my reading
+- **Do:** Look at the center of an effect on its own before you show it. It needs its own shape, movement and hottest color, built from a real reference. A dark shape with a thin rim isn't enough.
+- **From:** Justin, 2026-12-22
+- **Check:** by eye: crop the picture to the middle and ask whether you would show only that
+- **Repeats:** 0
+
+### L54. What a part is made of makes sense for its job
+
+- **Meant:** A cannon made of three bells, and one with a column for a barrel, were wrong for the same reason: the objects have nothing to do with firing. Repeating an object and sticking the copies together doesn't make it a gun. Claude first wrote that the bells hid the barrel, which was a guess and wrong.
+- **Sure:** yes
+- **Do:** Start from the machine that does the job, such as a real heavy gun, and put the theme into its details, light and effects. Repeat a piece only when it has a reason, such as twin barrels.
+- **From:** Justin, 2026-12-22
+- **Check:** by eye: ask what each big piece does when the part works
 - **Repeats:** 0

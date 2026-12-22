@@ -1359,12 +1359,15 @@ The words are Claude's reading of Justin's verdicts. Use them in feedback, criti
 
 | Word | Not there yet | Right | Too far |
 | --- | --- | --- | --- |
-| Idea | Weak | Clear in one sentence, and the part still reads | Hides the part |
+| Idea | Weak | Clear in one sentence, and the part still reads | Wrong type: looks like another kind of part |
+| Job | Wrong object, such as a barrel made of a column, or one object repeated, such as three bells | Could really do what the part does | Not for a mech: handheld or decoration |
 | One piece | Stuck on | The effect grows out of the model | Covers it |
 | Core | Dull | Alive | Blinding |
 | Movement | Frozen | Calm, one slow loop | Cutscene |
 | Grandeur | Plain | Worth its rarity | Overloaded |
 | Any spot | Hat piece | Fits anywhere | Shapeless |
+
+**The quality bar for each rarity.** Justin named two on 2026-12-22. The Event Horizon railgun is "the perfect representation of quality" for 12 Forbidden, and the Thunderhead flak gun is "a perfect representation of the quality" for 8 Colossus. The other rarities have no confirmed bar yet.
 
 #### Forbidden quality
 
@@ -1397,9 +1400,9 @@ Justin asked for this on 2026-12-22: "Design the parts with their vfx so I can s
 - **Little movement.** One calm loop, such as breathing, slow turning or slight floating. No build-up and burst.
 - **No "hat pieces".** A part has no obvious top. It looks right on the front, the side, the back, the top and underneath, wherever it can be placed. Show each new part in at least two spots.
 - **Rarity shows in how far the effect goes.** The first samples were right for grade 7, and each grade above needs more. Extinction is a slight step up from what was shown for it, and Forbidden follows [its own quality bar](#forbidden-quality).
-- **Verdicts on single parts.** The repair beam with the phoenix egg moves from grade 9 to Forbidden (12), and the owl drone from grade 7 to Extinction (10). Both keep their idea and get what the higher grade needs. Justin called the Final Judgment cannon with its three bells "kind of eh", so it gets a new design. The state of every part is in [the list](references/new-parts/README.md).
+- **Verdicts on single parts.** The repair beam with the phoenix egg moves from grade 9 to Forbidden (12), and the owl drone from grade 7 to Extinction (10). Both keep their idea and get what the higher grade needs. The Final Judgment cannon with its three bells gets a new design: "it just repeated parts that didnt make sense, like if I slapped 3 guitars together and called it a gun". The state of every part is in [the list](references/new-parts/README.md).
 
-**A part reads as its type first, and its theme second** (Claude's reading of the verdict on the bells). The bells hid the cannon and said little about judgment. A cannon has to look like a heavy cannon in black outline, before any effect is added.
+**A part reads as its type first, and its theme second** (Claude's reading). Justin turned down shotguns that "look more like cannons". A cannon has to look like a heavy cannon in black outline, before any effect is added. What it is made of also has to make sense as a gun: one object repeated and stuck together doesn't.
 
 **What each step adds** (Claude's choice). A grade keeps what the ones below it have, and it gets stronger through its design and its light, not through more movement:
 
@@ -1433,6 +1436,20 @@ Justin asked for more designs on 2026-12-22 and chose several for each rarity ov
 - **What players own stays:** it is the first design. A saved mech keeps the exact designs it was built with.
 - **A type with other joints or another place on the mech is a type of its own,** not a design, like the two shapes of spider legs. Designs share the size and the joints, so one fits where the other was.
 - **In the code** a design is the ID of the first one with a number, such as `ColossusCannon2`. `src/shared/Designs.luau` lists them and says how to add one. No other code changes. A design goes in there together with its mesh IDs, so nobody can get a part without a model.
+
+#### Showpieces
+
+A few Forbidden parts are a scene of their own instead of a machine with an aura. Justin asked for more like the first one on 2026-12-22, each with a different theme, such as ice spikes.
+
+- **The first is [Dragonstorm](models/lightning-dragon.md),** the second Forbidden EMP: a lightning dragon coiled through floating boulders, with static between them. Justin approved its [film](references/lightning-dragon/README.md).
+- **A showpiece may have bones,** so that it can move like something alive. Justin allowed it on 2026-12-22, only for showpieces that `.lune/meshBudget.luau` names. They still have at most 6 meshes.
+- **A showpiece looks right on every side of a mech:** on top, on the front, the back and the sides, and underneath. Justin asked for that on 2026-12-22. Its foot stays flat on the side it is on. How the rest turns is Claude's choice, in `src/shared/Upright.luau`: a scene that floats over its foot always stands upright, and looks away from the mech on a wall. One that grows out of its foot only turns so that its back is up.
+- **Every mech carries a light model of it, without bones** (Claude's choice, for 60 frames per second). Each player's device puts the full one over it for the few that move up close. The builder and the shop always show the full one. Both come from the same build script, as `parts/<part ID>.glb` and `parts/<part ID>Full.glb`, with at most 6 meshes each.
+- **A showpiece has no textures either.** Justin allowed light ones on 2026-12-22 and then chose to go without: "we can go with no textures and upgraded detailing on the rocks". Its shades, scales and cracks are in the mesh and in the colors of its points, which the paint multiplies. So the lightest color of a channel is its paint (Claude's choice).
+- **It plays its own effect instead of its set's** (Claude's choice). Only the closest few move, and all others rest in the same pose.
+- **All colors of its effect are in one table,** and the color a player picks for the effects of the part changes all of them.
+- **The center is the most exciting place.** Justin called the first plain black core "very dull looking". It is now a black hole with a hot disk of gas that spins into it.
+- **Only the look differs,** like with every other design: Dragonstorm has the stats of Heat Death.
 
 **Example: cannons**
 
@@ -1485,7 +1502,7 @@ These are our own starting numbers, to adjust after the load test. Roblox gives 
 - **Plain cubes share blocks:** what slows a crowd down is how many blocks move, not drawing them. So cubes of the same kind, color and finish that lie together move as one bigger block: the 400 parts of the load test mech become 66 blocks. Each cube still takes damage and breaks off on its own. When a mech explodes, cubes that share a block fly off as one chunk. This only works while the cube has no model of its own (Claude's choice).
 - **Collisions:** `CollisionFidelity` is `Box` on every mesh. The solid block under the model takes the hits.
 - **Shadows:** only the biggest mesh of a model casts one.
-- **See-through surfaces** are avoided, because they are drawn on top of each other. No bones, lights, scripts or constantly running particles in a part model.
+- **See-through surfaces** are avoided, because they are drawn on top of each other. No bones, lights, scripts or constantly running particles in a part model, except the bones of a [showpiece](#showpieces).
 - **Spend triangles where players look:** first the outline that shows a part's job, then joints and open machinery. Leave out surfaces that are always hidden inside.
 - **The test that counts:** 32 moving mechs of 400 parts in different grades and colors, once in a normal big fight and once all close together. The fight has to hold 60 frames per second on a desktop and 30 on a mid-range phone. If it doesn't, small detail goes first and the outline last.
 

@@ -120,6 +120,7 @@ Designs.list = {
 		{ name = "Second Beak", set = "Nightmare" },
 		{ name = "Broken Orbit", set = "World's End" },
 	},
+	ForbiddenEmp = { { name = "Dragonstorm", set = "Event Horizon" } },
 	JunkRailgun = {
 		{ name = "Tank Shocker" },
 		{ name = "Four Pipe" },

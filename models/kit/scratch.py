@@ -18,8 +18,8 @@ def rim(inner, outer, high, cut=0.18):
     return [(0, a), (0, b), (low, c), (top, c), (1, b), (1, a), (top, d), (low, d), (0, a)]
 
 
-def arc(p, channel, inner, outer, start, end, low, high, cut=0.2, steps=10):
-    """A thick piece of a ring around z with cut edges, or the whole ring if it goes once around."""
+def arc(p, channel, inner, outer, start, end, low, high, cut=0.2, steps=10, place=None):
+    """A thick piece of a ring around z with cut edges, or the whole ring if it goes once around. `place` puts it somewhere else."""
     rings = []
     for k in range(steps + 1):
         a = start + (end - start) * k / steps
@@ -27,7 +27,7 @@ def arc(p, channel, inner, outer, start, end, low, high, cut=0.2, steps=10):
         corners = [(inner + c, low), (outer - c, low), (outer, low + c), (outer, high - c)]
         corners += [(outer - c, high), (inner + c, high), (inner, high - c), (inner, low + c)]
         rings.append([(math.cos(a) * r, math.sin(a) * r, z) for r, z in corners])
-    p.loft(channel, Matrix.Identity(4), rings)
+    p.loft(channel, place or Matrix.Identity(4), rings)
 
 
 def rock_points(size, seed, detail):
