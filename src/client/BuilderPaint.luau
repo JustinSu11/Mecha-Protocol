@@ -1,19 +1,27 @@
 --!strict
--- The builder's paint panel: which piece of a part to color, the palette, finishes, copying a part's colors and the
--- player's saved color schemes. The builder asks it what a click on a part should do.
+-- The builder's paint panel: which area of a part to color, the palette, finishes, copying a part's colors, giving parts
+-- their own colors back and the player's saved color schemes. The builder asks it what a click on a part should do.
+-- It works like Warframe's: every part comes in its own colors, each area has a color, and all of it can be reset.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BuildEdit = require(Shared:WaitForChild("BuildEdit"))
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local ColorLocks = require(Shared:WaitForChild("ColorLocks"))
+local EffectColor = require(Shared:WaitForChild("EffectColor"))
 local Paint = require(Shared:WaitForChild("Paint"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local BuilderPaint = {}
 
--- `redraw` runs after the brush changed, `all` when the player asks to paint every part, and `say` shows a message.
-export type Calls = { redraw: () -> (), all: () -> (), say: (text: string, isWarning: boolean) -> () }
+-- `redraw` runs after the brush changed, `all` when the player asks to paint every part, `resetAll` when they want every
+-- part in its own colors, and `say` shows a message.
+export type Calls = {
+	redraw: () -> (),
+	all: () -> (),
+	resetAll: () -> (),
+	say: (text: string, isWarning: boolean) -> (),
+}
 export type Painter = {
 	-- Whether the next click picks up a part's colors instead of painting.
 	wantsSample: () -> boolean,
@@ -24,6 +32,8 @@ export type Painter = {
 }
 
 local SWATCH = 38
+-- How tall the buttons are that stay below the list.
+local FOOT = 38
 
 local function colorOf(at: number): Color3?
 	local entry = Paint.palette[at]
@@ -32,7 +42,7 @@ end
 
 local function nameOf(at: number): string
 	local entry = Paint.palette[at]
-	return if entry then entry.name else "No paint"
+	return if entry then entry.name else "Default"
 end
 
 local function describeScheme(coat: Paint.Coat): string
@@ -57,7 +67,9 @@ function BuilderPaint.new(
 	calls: Calls
 ): Painter
 	local channel, color = 1, 1
-	-- While copying, the first part clicked gives its three colors to the brush, and later clicks paint with it.
+	-- Whether clicks give parts their own colors back.
+	local resetting = false
+	-- While copying, the first part clicked gives its colors to the brush, and later clicks paint with it.
 	-- Picking a saved scheme fills the brush too.
 	local copying = false
 	local brush: Paint.Coat? = nil
@@ -67,15 +79,32 @@ function BuilderPaint.new(
 	local pickedScheme: number? = nil
 	local saving = false
 	local function dropBrush()
-		copying, brush, pickedScheme, finishing = false, nil, nil, nil
+		copying, brush, pickedScheme, finishing, resetting = false, nil, nil, nil, false
 	end
 	-- The builder only hears about changes the player makes, not about the panel being put together.
 	local isBuilt = false
 
+	-- Painting every part and the way back to the default colors are always in sight, also on a phone.
+	local footTall = FOOT * 2 + 6
 	local scroll = Ui.scroll(parent, 6, 8)
-	scroll.Size = UDim2.fromScale(1, 1)
-	Ui.section(scroll, "Paint which piece", 1)
-	local channels = Ui.grid(scroll, #Paint.CHANNELS, #Paint.CHANNELS, 2)
+	scroll.Size = UDim2.new(1, 0, 1, -footTall - 14)
+	local foot = Instance.new("Frame")
+	foot.BackgroundTransparency = 1
+	foot.Position = UDim2.new(0, 8, 1, -footTall - 8)
+	foot.Size = UDim2.new(1, -16, 0, footTall)
+	foot.Parent = parent
+	local function footButton(text: string, order: number, from: number, wide: number, row: number): TextButton
+		local item = Ui.button(foot, text, order)
+		item.Position = UDim2.new(from, if from > 0 then 3 else 0, 0, row * (FOOT + 6))
+		item.Size = UDim2.new(wide, if wide < 1 then -3 else 0, 0, FOOT)
+		item.TextSize = 15
+		return item
+	end
+	local allButton = footButton("PAINT EVERY PART", 1, 0, 1, 0)
+	local resetButton = footButton("RESET A PART", 2, 0, 0.5, 1)
+	local resetAllButton = footButton("RESET ALL", 3, 0.5, 0.5, 1)
+	Ui.section(scroll, "Paint which area", 1)
+	local channels = Ui.grid(scroll, #Paint.CHANNELS, 2, 2)
 	Ui.section(scroll, "Color", 3)
 	local swatches = Instance.new("Frame")
 	swatches.BackgroundTransparency = 1
@@ -96,7 +125,6 @@ function BuilderPaint.new(
 	Ui.fitText(colorName, 20)
 	Ui.section(scroll, "Finish", 6)
 	local finishes = Ui.grid(scroll, #Paint.FINISHES + 1, 2, 7)
-	local allButton = Ui.button(scroll, "PAINT EVERY PART", 8)
 	local copyButton = Ui.button(scroll, "", 9)
 	Ui.section(scroll, "Saved colors", 10)
 	local keepButton = Ui.button(scroll, "SAVE THESE COLORS", 11)
@@ -106,23 +134,37 @@ function BuilderPaint.new(
 	local finishButtons: { [number]: TextButton } = {}
 	local colorButtons: { [number]: TextButton } = {}
 	local schemeButtons: { TextButton } = {}
+	-- The colors of each saved scheme, one beside the other.
+	local schemeChips: { { TextLabel } } = {}
+
+	-- What a swatch shows. Effects glow, so theirs are the colors that the glow will have.
+	local function shadeOf(at: number): Color3?
+		local glow = if channel == EffectColor.CHANNEL then EffectColor.of(at) else nil
+		return if glow then Color3.fromRGB(glow[1], glow[2], glow[3]) else colorOf(at)
+	end
 
 	local function redraw()
+		local isColoring = not finishing and not copying and not resetting
 		for at, item in channelButtons do
-			Ui.tint(item, if at == channel and not finishing and not copying then "Picked" else "Plain")
+			Ui.tint(item, if at == channel and isColoring then "Picked" else "Plain")
 		end
 		for at, item in finishButtons do
 			Ui.tint(item, if at == finishing then "Picked" else "Plain")
 		end
 		for at, item in colorButtons do
 			local stroke = item:FindFirstChildOfClass("UIStroke")
-			local isPicked = at == color and not finishing and not copying
+			local isPicked = at == color and isColoring
+			local shade = shadeOf(at)
+			if shade then
+				item.BackgroundColor3, item.TextColor3 = shade, inkOn(shade)
+			end
 			if stroke then
 				stroke.Color = if isPicked then Ui.colors.bone else Ui.colors.line
 				stroke.Thickness = if isPicked then 3 else 1
 			end
 		end
-		colorName.Text = if finishing or copying then "" else nameOf(color)
+		colorName.Text = if isColoring then nameOf(color) else ""
+		Ui.tint(resetButton, if resetting then "Picked" else "Plain")
 		Ui.tint(copyButton, if copying then "Picked" else "Plain")
 		copyButton.Text = if not copying
 			then "COPY A PART'S COLORS"
@@ -134,10 +176,13 @@ function BuilderPaint.new(
 			local coat = schemes[at]
 			item.Visible = coat ~= nil
 			if coat then
-				local first = colorOf(coat[1]) or Ui.colors.plate
-				item.Text = describeScheme(coat)
-				item.BackgroundColor3 = first
-				item.TextColor3 = inkOn(first)
+				for area, chip in schemeChips[at] do
+					local glow = if area == EffectColor.CHANNEL then EffectColor.of(coat[area]) else nil
+					chip.BackgroundColor3 = if glow
+						then Color3.fromRGB(glow[1], glow[2], glow[3])
+						else colorOf(coat[area]) or Ui.colors.plate
+					chip.Text = if coat[area] == 0 then "–" else ""
+				end
 				local stroke = item:FindFirstChildOfClass("UIStroke")
 				if stroke then
 					stroke.Color = if at == pickedScheme then Ui.colors.bone else Ui.colors.line
@@ -174,7 +219,7 @@ function BuilderPaint.new(
 			redraw()
 		end)
 	end
-	-- 0 takes the paint off.
+	-- 0 gives the area the color back that the part came with.
 	local function addColor(at: number)
 		local shade = colorOf(at)
 		local isOpen = ColorLocks.isOpen(at, progress)
@@ -184,7 +229,7 @@ function BuilderPaint.new(
 		item.FontFace = Ui.fonts.strong
 		item.TextSize = 11
 		item.TextColor3 = inkOn(shade or Ui.colors.plate)
-		item.Text = if not isOpen then "LOCK" elseif shade then "" else "NONE"
+		item.Text = if not isOpen then "LOCK" elseif shade then "" else "RESET"
 		-- Colors the player hasn't earned yet are faded.
 		item.BackgroundTransparency = if isOpen then 0 else 0.65
 		item.LayoutOrder = at
@@ -210,6 +255,15 @@ function BuilderPaint.new(
 
 	allButton.Activated:Connect(function()
 		calls.all()
+	end)
+	resetButton.Activated:Connect(function()
+		local start = not resetting
+		dropBrush()
+		resetting = start
+		redraw()
+	end)
+	resetAllButton.Activated:Connect(function()
+		calls.resetAll()
 	end)
 	copyButton.Activated:Connect(function()
 		local start = not copying
@@ -259,9 +313,17 @@ function BuilderPaint.new(
 	end)
 	for at = 1, Paint.MAX_SCHEMES do
 		local item = Ui.button(scroll, "", 12 + at)
-		item.FontFace = Ui.fonts.strong
-		item.TextSize = 14
 		schemeButtons[at] = item
+		schemeChips[at] = {}
+		for area = 1, #Paint.CHANNELS do
+			local chip = Ui.label(item, "", 14, Ui.fonts.strong)
+			chip.BackgroundTransparency = 0
+			chip.BorderSizePixel = 0
+			chip.TextXAlignment = Enum.TextXAlignment.Center
+			chip.Position = UDim2.fromScale((area - 1) / #Paint.CHANNELS, 0)
+			chip.Size = UDim2.fromScale(1 / #Paint.CHANNELS, 1)
+			schemeChips[at][area] = chip
+		end
 		item.Activated:Connect(function()
 			dropBrush()
 			copying, brush, pickedScheme = true, schemes[at], at
@@ -277,16 +339,18 @@ function BuilderPaint.new(
 		return copying and brush == nil
 	end
 
-	-- Takes a part's three colors as the brush. A part that was never painted gives no paint.
+	-- Takes a part's colors as the brush. A part that was never painted gives no paint.
 	function painter.sample(coat: Paint.Coat?)
 		dropBrush()
-		copying, brush = true, if coat then table.clone(coat) else { 0, 0, 0 }
+		copying, brush = true, if coat then table.clone(coat) else table.create(#Paint.CHANNELS, 0)
 		redraw()
 	end
 
 	-- What a click on a part does with the brush as it is now.
 	function painter.apply(build: BuildRules.Build, index: number): BuildRules.Build
-		if brush then
+		if resetting then
+			return BuildEdit.reset(build, index)
+		elseif brush then
 			return BuildEdit.coat(build, index, brush)
 		elseif finishing then
 			return BuildEdit.finish(build, index, finishing)
@@ -295,7 +359,9 @@ function BuilderPaint.new(
 	end
 
 	function painter.applyAll(build: BuildRules.Build): BuildRules.Build
-		if brush then
+		if resetting then
+			return BuildEdit.resetAll(build)
+		elseif brush then
 			return BuildEdit.coatAll(build, brush)
 		elseif finishing then
 			return BuildEdit.finishAll(build, finishing)
@@ -304,7 +370,9 @@ function BuilderPaint.new(
 	end
 
 	function painter.hint(): string
-		if copying and not brush then
+		if resetting then
+			return "Click a part to give it its own colors back."
+		elseif copying and not brush then
 			return "Click the part whose colors you want."
 		elseif brush then
 			return `Click parts to give them {describeScheme(brush)}.`
@@ -314,7 +382,13 @@ function BuilderPaint.new(
 				then `Click a part to give it the {finish} finish.`
 				else "Click a part to give it its own finish back."
 		end
-		return `Click a part to paint its {string.lower(Paint.CHANNELS[channel])} piece: {nameOf(color)}.`
+		local area = string.lower(Paint.CHANNELS[channel])
+		if color == 0 then
+			return `Click a part to give its {area} the default color back.`
+		elseif channel == EffectColor.CHANNEL then
+			return `Click a part to color its effects: {nameOf(color)}.`
+		end
+		return `Click a part to paint its {area} color: {nameOf(color)}.`
 	end
 
 	return painter

@@ -467,3 +467,11 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-22
 - **Check:** `tests/auras.luau`
 - **Repeats:** 0
+
+### L51. Color belongs to the player, the shape to the part
+- **Meant:** Claude made 14 textures that cover parts. Justin dropped them: each part already has its own design, and players only need to color it, effects included, with a way back to the default.
+- **Sure:** my reading
+- **Do:** Let players change colors, not cover the design of a part. Every part looks finished in its default colors, and everything a player can change has a reset.
+- **From:** Justin, 2026-12-22
+- **Check:** `tests/paint.luau` for the reset, and by eye: is the design of the part still visible in every color?
+- **Repeats:** 0

@@ -10,6 +10,7 @@ This is a test render in Blender, not the game. The gun in it is a sample shape.
 
 - **What a set shares:** the color of the glow in the seams, the aura and how it moves. The shapes stay those of [the approved look](../mech-look/README.md).
 - **More designs, more parts:** the tables below list the first design of each part. [Second and third designs](../../DESIGN.md#several-designs-in-each-grade) name their set in `src/shared/Designs.luau`. Two designs of one part are never in the same set.
+- **Players can change the color** of the effects on their own parts since 2026-12-22, see [Painting](../../DESIGN.md#painting). The movement stays, so it has to be enough to recognize a set.
 - **What makes two sets different:** the color and the movement. A new color on the same flame isn't enough.
 - **What the grade adds** stays as it was: a light aura for grades 7 to 9, and a full one with floating shards and a ring under the legs for grades 10 to 12.
 - **Where the numbers are:** `src/shared/Sets.luau`. `src/shared/Auras.luau` fits them to each kind of part.

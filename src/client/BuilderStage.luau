@@ -1,14 +1,17 @@
 --!strict
 -- The builder's workshop floor: the mech being built, the see-through part about to be added, the marks that guide
 -- the player, and the camera that flies around it all. It only exists on this player's device.
+local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Auras = require(Shared:WaitForChild("Auras"))
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local BuilderLayout = require(Shared:WaitForChild("BuilderLayout"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
 local Paint = require(Shared:WaitForChild("Paint"))
 local PartBlock = require(Shared:WaitForChild("PartBlock"))
+local PartAuras = require(script.Parent:WaitForChild("PartAuras"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local BuilderStage = {}
@@ -80,9 +83,18 @@ local function frameOf(spot: MechLayout.Spot): CFrame
 	return frame.Rotation + onStage(frame.Position)
 end
 
--- Makes a part at the stage's size. It shrinks around its own middle, so it stays at `frame`.
-local function makeBlock(id: string, index: number, frame: CFrame, coat: Paint.Coat?, finish: number?): BasePart
+-- Makes a part at the stage's size. It shrinks around its own middle, so it stays at `frame`. `burns` puts its aura on it.
+-- Also returns whether it has one.
+local function makeBlock(
+	id: string,
+	index: number,
+	frame: CFrame,
+	coat: Paint.Coat?,
+	finish: number?,
+	burns: boolean?
+): (BasePart, boolean)
 	local block = PartBlock.create(id, index, frame, coat, finish)
+	local hasAura = burns == true and PartAuras.dress(block, SCALE ~= 1 or GuiService.ReducedMotionEnabled)
 	if SCALE ~= 1 then
 		local holder = Instance.new("Model")
 		block.Parent = holder
@@ -91,7 +103,7 @@ local function makeBlock(id: string, index: number, frame: CFrame, coat: Paint.C
 		block.Parent = nil
 		holder:Destroy()
 	end
-	return block
+	return block, hasAura
 end
 
 local function piecesOf(block: BasePart): { BasePart }
@@ -274,9 +286,13 @@ function BuilderStage.new(camera: Camera): Stage
 		shownBuild = build
 		blocks:ClearAllChildren()
 		table.clear(placed)
+		-- As many auras as the mech shows in a fight, so the player sees the color they pick for the effects.
+		local left = if SCALE == 1 then Auras.MOST_ON_MECH else Auras.MOST_ON_MECH_LIGHT
 		for index, spot in spots do
 			local part = build[index]
-			local block = makeBlock(part.id, index, frameOf(spot), part.paint, part.finish)
+			local burns = left > 0 and not borrowed[index] and not loose[index]
+			local block, hasAura = makeBlock(part.id, index, frameOf(spot), part.paint, part.finish, burns)
+			left -= if hasAura then 1 else 0
 			block.Anchored = true
 			block.CanCollide = false
 			if borrowed[index] or loose[index] then

@@ -1825,11 +1825,19 @@ Roblox's page does not name the restricted countries, so the per-player check is
 
 ## Painting
 
-Each part has three color channels (Primary, Secondary, Accent) and one finish. Players pick a color for each channel from palettes they own; there is no freehand painting. It is the same idea as Warframe's color channels.
+Each part has four areas with a color of their own (Primary, Secondary, Accent and Effects) and one finish. Players pick a color for each area from palettes they own; there is no freehand painting.
+
+**It works like Warframe's colors.** Justin decided on 2026-12-22: "Do it like warframe how they have default colors for the armor and then users can change the colors but can reset it at any time", with the effects included. In Warframe [each item has six areas](https://wiki.warframe.com/Warframe_Cosmetics), one of them for the glow and one, Energy, for the effects of abilities. Its [arsenal](https://wiki.warframe.com/w/Arsenal) has a button for the default colors, and players [ask for one that resets everything](https://forums.warframe.com/topic/1363469-suggestion-add-a-resetdefaults-button-for-appearance-configuration/). The details below are Claude's choices:
+
+- **Default colors:** every part comes in its own colors, and the effects in those of its set. Reset works for one area of a part (the first swatch), for a whole part and for the whole mech, and takes the finish off too. Undo brings the paint back.
+- **Effects** is one area for the glowing seams, flames, sparks, floating rings, the current and shots of railguns, and the flames of thrusters. Hits, explosions and the shots of other guns keep their colors.
+- **A set stays recognizable:** only the color changes. How an effect moves still shows the set, and how much of it there is shows the rarity.
+- **Colors that glow badly get adjusted:** pale colors get deeper, because they turn white in Studio, and dark ones brighter, because black flames would hide the rarity. The swatches show the adjusted color. A ring on the ground gets paler where it would look like the mark of a friend or an enemy.
+- **In the builder** the mech burns too, so players see what they pick.
 
 - **Palettes:** a starter palette of 16 colors for everyone. Levels 5, 12 and 20 each unlock 4 more, and 4 achievements unlock one each. The builder shows locked colors with how to get them. The store sells 12 palettes of 12 more colors each, because Justin wants a lot of them, like Warframe. Season palettes come from the [season pass](#season-pass). The builder only lists those once the player has them. A copied build leaves off colors the player doesn't have.
-- **Finishes:** Matte, Metal and Glow, free for everyone. The store sells Rust, Tread, Foil and Concrete. A part has one finish for all its paint channels, and without one it keeps its own materials. Bare hardware, such as bolts and lights, is never painted.
-- **Speed tools:** paint every part at once, copy colors from one part to another, and save up to 8 schemes. A scheme is one set of three colors, for single parts or the whole mech.
+- **Finishes:** Matte, Metal and Glow, free for everyone. The store sells Rust, Tread, Foil and Concrete. A part has one finish for all its paint channels, and without one it keeps its own materials. Bare hardware, such as bolts and pistons, is never painted. The glowing pieces take the color of the effects and no finish.
+- **Speed tools:** paint every part at once, copy colors from one part to another, and save up to 8 schemes. A scheme is one set of four colors, for single parts or the whole mech.
 - **How parts are made:** each part model keeps its pieces in one folder per channel. Painting sets the color and material of that piece, so no custom textures are needed.
 - **Friend or foe:** paint never shows whose side a mech is on. Highlights do. See [Friendly and hostile mechs](#friendly-and-hostile-mechs).
 

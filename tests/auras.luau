@@ -1,6 +1,7 @@
 -- Checks the auras of rare parts against the look that Justin approved on 2026-12-22 (docs/references/mech-look), the
 -- eight layers of AGENTS.md and what a phone can take, and which parts show theirs when there are too many.
 local Auras = require("../src/shared/Auras")
+local Paint = require("../src/shared/Paint")
 local Parts = require("../src/shared/Parts")
 local Sets = require("../src/shared/Sets")
 
@@ -124,6 +125,28 @@ for id, aura in Auras.list do
 			(movement(aura) == movement(second)) == isSameSet,
 			`{id} and {other}: the movement doesn't follow their sets`
 		)
+	end
+end
+-- Justin, 2026-12-22: players color the effects like in Warframe, and can go back to the default. Whatever color they pick,
+-- the movement still shows the set, the flames stay readable, and the ring is no friend or enemy mark.
+for _, id in { "WarlordQuadLeg", "GodQuadLeg", "ForbiddenLeg", "ExtinctionSpiderLeg", "GodRailgun" } do
+	local usual = Auras.list[id]
+	assert(Auras.of(id, nil) == usual and Auras.of(id, 0) == usual, `{id}: its default isn't the one of its set`)
+	for paint, color in Paint.palette do
+		local aura = assert(Auras.of(id, paint), `{id} lost its aura in {color.name}`)
+		assert(movement(aura) == movement(usual), `{id} in {color.name} doesn't move like its set`)
+		assert(
+			#aura.shards == #usual.shards and (aura.ring ~= nil) == (usual.ring ~= nil),
+			`{id} in {color.name} lost a piece`
+		)
+		assert(Auras.puffs(aura, false) == Auras.puffs(usual, false), `{id} in {color.name} costs more`)
+		local body, dark = aura.streams[1].color, aura.streams[2].color
+		assert(brightness(dark) < brightness(body) / 2, `{id} in {color.name}: its dark copy isn't dark`)
+		assert(math.max(body[1], body[2], body[3]) >= 160, `{id} in {color.name}: nobody sees its flames`)
+		for side, mark in OUTLINES do
+			local isApart = aura.ring == nil or apart(aura.ring.color, mark) > 100
+			assert(isApart, `{id} in {color.name}: its ring looks like a {side} mark`)
+		end
 	end
 end
 assert(shared > 0, "No set has two parts with an aura, so nothing checked that they match")

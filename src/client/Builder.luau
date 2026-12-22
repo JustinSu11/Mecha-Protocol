@@ -817,6 +817,10 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		all = function()
 			change(painter.applyAll(build))
 		end,
+		resetAll = function()
+			change(BuildEdit.resetAll(build))
+			say("Every part has its own colors back. Undo brings the paint back.")
+		end,
 		say = say,
 	})
 	missing = MissingPanel.new(gui, function(id: string, count: number)

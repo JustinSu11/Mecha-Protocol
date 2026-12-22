@@ -8,6 +8,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Barrel = require(Shared:WaitForChild("Barrel"))
 local Detail = require(Shared:WaitForChild("Detail"))
+local EffectColor = require(Shared:WaitForChild("EffectColor"))
 local RailFx = require(Shared:WaitForChild("RailFx"))
 local Vfx = require(Shared:WaitForChild("Vfx"))
 local Bursts = require(script.Parent:WaitForChild("Bursts"))
@@ -51,6 +52,11 @@ local function strip(from: Attachment, to: Attachment, color: Color3, width: num
 	return made
 end
 
+-- What a gun looks like in the color that its owner gave its effects.
+local function lookOf(gun: BasePart): RailFx.Look?
+	return RailFx.of(gun.Name, gun:GetAttribute(EffectColor.ATTRIBUTE))
+end
+
 -- The model of a gun turns toward what it aims at, and the current goes with it.
 local function holderOf(block: BasePart): BasePart?
 	local skin = block:FindFirstChild("Skin")
@@ -70,7 +76,7 @@ local function stop(block: BasePart)
 end
 
 local function start(block: BasePart, holder: BasePart, strength: string)
-	local look = RailFx.looks[block.Name]
+	local look = assert(lookOf(block), "Current on something that is no railgun")
 	local arcs: { Arc } = {}
 	for index = 1, if strength == "Full" then look.arcs else look.arcsLight do
 		local spots: { Attachment } = {}
@@ -228,9 +234,9 @@ local function ring(look: RailFx.Look, at: Vector3, way: Vector3, order: number)
 	end
 end
 
--- Shows a shot of the gun `id`. `scale` is how big the flash of this gun is. Returns false for any other gun.
-function Rails.fire(id: string, from: Vector3, to: Vector3, scale: number): boolean
-	local look = RailFx.looks[id]
+-- Shows a shot of `gun`. `scale` is how big the flash of this gun is. Returns false for any other gun.
+function Rails.fire(gun: BasePart, from: Vector3, to: Vector3, scale: number): boolean
+	local look = lookOf(gun)
 	local way = to - from
 	if not look or way.Magnitude < 0.05 then
 		return false

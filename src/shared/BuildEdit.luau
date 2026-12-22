@@ -2,6 +2,7 @@
 -- Changes to a build while a player edits it. Each one returns a new build and leaves the old one alone.
 local BuildRules = require("./BuildRules")
 local MechLayout = require("./MechLayout")
+local Paint = require("./Paint")
 local Parts = require("./Parts")
 
 local BuildEdit = {}
@@ -76,7 +77,7 @@ end
 function BuildEdit.paint(build: BuildRules.Build, index: number, channel: number, color: number): BuildRules.Build
 	local changed = table.clone(build)
 	local part = table.clone(build[index])
-	local coat = if part.paint then table.clone(part.paint) else { 0, 0, 0 }
+	local coat = if part.paint then table.clone(part.paint) else table.create(#Paint.CHANNELS, 0)
 	coat[channel] = color
 	part.paint = coat
 	changed[index] = part
@@ -91,7 +92,7 @@ function BuildEdit.paintAll(build: BuildRules.Build, channel: number, color: num
 	return changed
 end
 
--- Gives one part all three colors at once.
+-- Gives one part all its colors at once.
 function BuildEdit.coat(build: BuildRules.Build, index: number, coat: { number }): BuildRules.Build
 	local changed = table.clone(build)
 	local part = table.clone(build[index])
@@ -104,6 +105,23 @@ function BuildEdit.coatAll(build: BuildRules.Build, coat: { number }): BuildRule
 	local changed = build
 	for index in build do
 		changed = BuildEdit.coat(changed, index, coat)
+	end
+	return changed
+end
+
+-- Gives one part its own colors and finish back.
+function BuildEdit.reset(build: BuildRules.Build, index: number): BuildRules.Build
+	local changed = table.clone(build)
+	local part = table.clone(build[index])
+	part.paint, part.finish = nil, nil
+	changed[index] = part
+	return changed
+end
+
+function BuildEdit.resetAll(build: BuildRules.Build): BuildRules.Build
+	local changed = build
+	for index in build do
+		changed = BuildEdit.reset(changed, index)
 	end
 	return changed
 end
