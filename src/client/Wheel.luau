@@ -6,9 +6,9 @@ local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
 local WheelShape = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("WheelShape"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local UiImages = require(script.Parent:WaitForChild("UiImages"))
@@ -17,7 +17,8 @@ local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 local Wheel = {}
 
 export type Look = "Main" | "Second" | "Leave"
-export type Hint = { key: string, text: string }
+-- `pad` is the controller button that does the same. Without one, the hint doesn't show on a controller.
+export type Hint = { key: string, pad: Enum.KeyCode?, text: string }
 export type Option = {
 	label: string,
 	-- A name from UiImages. Until that image is uploaded, the wedge shows only its label.
@@ -170,8 +171,10 @@ function Wheel.wedge(
 	end
 	local name = string.upper(option.label)
 	local label = Ui.label(box, name, textSize, Ui.fonts.title)
-	if not isPhone and UserInputService.KeyboardEnabled then
-		label.Text = `{index}  {name}`
+	if not isPhone then
+		KeyNames.follow(label, function()
+			label.Text = if KeyNames.onKeys() then `{index}  {name}` else name
+		end)
 	end
 	label.TextXAlignment = Enum.TextXAlignment.Center
 	label.Size = UDim2.fromScale(1, 0)
@@ -266,14 +269,25 @@ function Wheel.create(setup: {
 	row.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	row.VerticalAlignment = Enum.VerticalAlignment.Center
 	for index, hint in setup.hints or {} do
-		Ui.key(hints, hint.key, HINT_HEIGHT).LayoutOrder = index * 2 - 1
+		local key = Ui.key(hints, hint.key, HINT_HEIGHT)
+		key.LayoutOrder = index * 2 - 1
 		local text = Ui.label(hints, hint.text, 16)
 		text.AutomaticSize = Enum.AutomaticSize.XY
 		text.Size = UDim2.new()
 		text.TextWrapped = false
 		text.LayoutOrder = index * 2
 		Ui.outline(text)
+		KeyNames.follow(key, function()
+			local pad = hint.pad
+			key.Text = if pad and KeyNames.onPad() then KeyNames.pad(pad) else hint.key
+			key.Visible = pad ~= nil or not KeyNames.onPad()
+			text.Visible = key.Visible
+		end)
 	end
+	local function showHints()
+		hints.Visible = catcher.AbsoluteSize.Y >= PHONE_HEIGHT and (KeyNames.onKeys() or KeyNames.onPad())
+	end
+	KeyNames.follow(hints, showHints)
 	local corners: { TextButton } = {}
 	local function cornerButton(text: string, isTop: boolean, width: number): TextButton
 		local button = Ui.button(catcher, text)
@@ -420,7 +434,7 @@ function Wheel.create(setup: {
 		ring:ClearAllChildren()
 		wedges, faceName, faceNote = {}, nil, nil
 		local isPhone = catcher.AbsoluteSize.Y < PHONE_HEIGHT
-		hints.Visible = UserInputService.KeyboardEnabled and not isPhone
+		showHints()
 		-- Everyone else has a key to close it.
 		close.Visible = isPhone and anchor == nil
 		outer, inner = WheelShape.radii(catcher.AbsoluteSize.Y, isPhone, anchor ~= nil)

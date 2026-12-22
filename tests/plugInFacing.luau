@@ -73,6 +73,7 @@ local function plugIn(device: string)
 	local modules: { [string]: any } = {
 		Ability = { of = nothing, LABELS = {} },
 		Boost = Boost,
+		KeyNames = { follow = function() end },
 		EdgeColumn = {
 			middle = function()
 				return 0
