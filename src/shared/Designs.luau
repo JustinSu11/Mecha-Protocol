@@ -14,6 +14,19 @@ local Designs = {}
 export type Design = { name: string, set: string? }
 
 -- For example: ColossusCannon = { { name = "Second Cannon", set = "Titan" }, { name = "Third Cannon", set = "Glacier" } },
-Designs.list = {} :: { [string]: { Design } }
+Designs.list = {
+	JunkLeg = { { name = "Downspout" }, { name = "Odd Boot" } },
+	SalvageLeg = { { name = "Tow Truck" }, { name = "Toolbox Leg" } },
+	StreetLeg = { { name = "Coilover" }, { name = "Fire Shutter" } },
+	RiotLeg = { { name = "Nightstick" }, { name = "Shield Wall" } },
+	MilitaryLeg = { { name = "Puttee" }, { name = "Field Splint" } },
+	SiegeLeg = { { name = "Trebuchet" }, { name = "Double Barrel" } },
+	WarlordLeg = { { name = "Cutthroat", set = "Night Raid" }, { name = "Standard Bearer", set = "Red Banner" } },
+	ColossusLeg = { { name = "Storm Pillar", set = "Thunderhead" }, { name = "Caldera", set = "Volcano" } },
+	CataclysmLeg = { { name = "Breakwater", set = "Hurricane" }, { name = "Fire Dancer", set = "Firestorm" } },
+	ExtinctionLeg = { { name = "Permafrost", set = "Ice Age" }, { name = "Bare Bones", set = "Reaper" } },
+	GodLeg = { { name = "Pillar of Law", set = "Sunrise" }, { name = "Gatekeeper", set = "Heaven's Gate" } },
+	ForbiddenLeg = { { name = "Last Second", set = "Zero Hour" }, { name = "Collapsed Star", set = "Event Horizon" } },
+} :: { [string]: { Design } }
 
 return Designs
