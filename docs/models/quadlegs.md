@@ -25,7 +25,7 @@ Together 148,756 triangles. A leg may have 15 meshes.
 
 **The review sheets** show each leg from three quarters, the front, behind, the outside and as wireframe: [Junk to Riot](quadlegs-1.jpg), [Military to Colossus](quadlegs-2.jpg), [Cataclysm to Forbidden](quadlegs-3.jpg).
 
-**Not in the models:** the flames, sparks, floating shards and ground ring of the approved row. Those are each part's own effect, and Danny's agent makes them.
+**Not in the models:** the flames, sparks, floating shards and ground ring of the approved row. The game draws those in code, from `src/shared/Auras.luau`.
 
 **Checked:** `lune run models` passes all twelve. Every leg stays inside its block of 26 x 44 x 18 studs. All meshes were sorted with `LegSkin.pieceAt`, and each one bends with the piece it was built for. `tests/walk.luau` passed with the moved knee.
 
