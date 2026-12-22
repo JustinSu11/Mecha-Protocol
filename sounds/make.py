@@ -1,13 +1,13 @@
-"""Makes the sounds of the screens: our own, built from nothing, so there is no license to follow.
+"""Mixes the sounds of the screens from recordings of real metal, locks and switches.
 
-One family: every sound is struck scrap steel, the same plate hit in different ways, over a low knock for weight.
-What tells them apart with your eyes closed is the shape:
-  hover    one tiny tick
-  press    one short clunk
-  open     air rushes in and the pitch climbs into a latch
-  close    a latch lets go and the pitch sinks into a thud
-  success  two ringing hits, the second one higher
-  failure  two dead knocks, the second one lower, and nothing rings
+The recordings are in sounds/recordings/, with who made them in its README. All are CC0, so the mixes are ours to use.
+
+What the mixes copy from shipped games is their shape, never their audio. Measured on the menu sounds of Helldivers 2,
+Beyond All Reason and Space Station 14:
+  - a deep thump and a sharp click together, and little in the middle
+  - two or three hits 30 to 60 ms apart, the way a real switch goes in and then catches
+  - noise like a real object makes, never one clean note
+  - pointing at something is a dry tick of about 25 ms
 
 Run `python3 sounds/make.py` (needs numpy and ffmpeg). It writes sounds/<name>.ogg.
 """
@@ -18,156 +18,113 @@ import numpy as np
 
 RATE = 44100
 HERE = pathlib.Path(__file__).parent
-rng = np.random.default_rng(7)
-# How the overtones of a steel plate sit above its lowest one. They are not a chord, which is what makes it metal.
-PLATE = [1.0, 1.59, 2.14, 2.83, 3.46, 4.27, 5.12]
 # Loudest point of each file. The mix is in src/shared/UiSound.luau.
-PEAK = 0.8
+PEAK = 0.85
 
 
-def silence(seconds):
-    return np.zeros(int(RATE * seconds))
+def take(name, pitch=1.0, start=0.0, length=None, low=0, high=RATE):
+    """A piece of a recording: played faster or slower, cut, and kept between two frequencies."""
+    raw = subprocess.run(
+        ["ffmpeg", "-v", "error", "-i", HERE / "recordings" / f"{name}.flac", "-f", "f32le", "-ac", "1", "-"],
+        capture_output=True,
+        check=True,
+    ).stdout
+    wave = np.frombuffer(raw, np.float32).astype(float)
+    # Start where the sound starts, so a button answers at once. `start` counts from there.
+    wave = wave[np.argmax(np.abs(wave) > 0.1 * np.abs(wave).max()) + int(start * RATE) :]
+    wave = np.interp(np.arange(0, len(wave) - 1, pitch), np.arange(len(wave)), wave)
+    if length:
+        wave = wave[: int(length * RATE)]
+    # Soft filter edges, so nothing rings that didn't ring in the recording.
+    pitches = np.fft.rfftfreq(len(wave) * 2, 1 / RATE)
+    keep = 1 / (1 + (pitches / high) ** 6)
+    if low:
+        keep *= 1 - 1 / (1 + (pitches / low) ** 6)
+    wave = np.fft.irfft(np.fft.rfft(wave, len(wave) * 2) * keep)[: len(wave)]
+    wave[:20] *= np.linspace(0, 1, 20)
+    fade = len(wave) // 3
+    wave[-fade:] *= np.linspace(1, 0, fade) ** 2
+    return wave / np.abs(wave).max()
 
 
-def times(seconds):
-    return np.arange(int(RATE * seconds)) / RATE
-
-
-def add(track, sound, at=0.0):
-    start = int(RATE * at)
-    end = min(len(track), start + len(sound))
-    piece = sound[: end - start].copy()
-    # Each piece fades out, so none of them ends in a click.
-    fade = min(len(piece), int(RATE * 0.006))
-    piece[len(piece) - fade :] *= np.linspace(1, 0, fade)
-    track[start:end] += piece
-
-
-def noise(seconds, low, high):
-    """Noise between two pitches, cut out in the spectrum."""
-    count = int(RATE * seconds)
-    spectrum = np.fft.rfft(rng.standard_normal(count))
-    pitch = np.fft.rfftfreq(count, 1 / RATE)
-    spectrum *= 1 / (1 + (low / np.maximum(pitch, 1)) ** 6) / (1 + (pitch / high) ** 6)
-    made = np.fft.irfft(spectrum, count)
-    return made / np.abs(made).max()
-
-
-def plate(pitch, ring, seconds, bright=0.75):
-    """A struck plate. `ring` is how long the lowest tone lasts; higher ones die sooner."""
-    t = times(seconds)
-    made = np.zeros_like(t)
-    for at, ratio in enumerate(PLATE):
-        for detune in (0.999, 1.0015):
-            tone = np.sin(2 * np.pi * pitch * ratio * detune * t + rng.uniform(0, 6.28))
-            made += bright**at * tone * np.exp(-t / (ring / ratio**0.7))
-    return made / np.abs(made).max()
-
-
-def knock(high, low, seconds):
-    """The weight under a hit: a tone that drops fast. It ends above 130 Hz, because phones play nothing lower."""
-    t = times(seconds)
-    pitch = low + (high - low) * np.exp(-t / 0.012)
-    return np.sin(2 * np.pi * np.cumsum(pitch) / RATE) * np.exp(-t / (seconds / 4))
-
-
-def tick(seconds, low, high):
-    return noise(seconds, low, high) * np.exp(-times(seconds) / (seconds / 5))
-
-
-def rush(seconds, start, end, rising):
-    """Air through a valve whose pitch slides from `start` to `end`."""
-    t = times(seconds)
-    share = t / seconds
-    pitch = start * (end / start) ** share
-    phase = 2 * np.pi * np.cumsum(pitch) / RATE
-    # Noise around a sliding tone, so the ear hears which way it goes.
-    air = noise(seconds, 20, 260) * np.sin(phase) + 0.25 * np.sin(phase)
-    shape = share**1.6 if rising else (1 - share) ** 1.6
-    return air * shape * np.minimum(1, (1 - share) * 25) * np.minimum(1, share * 25)
-
-
-def hover():
-    track = silence(0.06)
-    add(track, 0.7 * tick(0.02, 2500, 8000))
-    add(track, 0.5 * plate(1900, 0.012, 0.055, 0.5))
-    return track
-
-
-def press():
-    track = silence(0.14)
-    add(track, 0.5 * tick(0.02, 1200, 6000))
-    add(track, 0.9 * knock(420, 180, 0.13))
-    add(track, 0.45 * plate(620, 0.03, 0.13))
-    return track
-
-
-def opening():
-    track = silence(0.32)
-    # Starts with a click of its own, because the press that opens a window doesn't sound (see UiSound.pick).
-    add(track, 0.35 * tick(0.015, 1500, 7000))
-    add(track, 0.8 * rush(0.15, 350, 1500, True))
-    add(track, 0.4 * tick(0.02, 1500, 7000), 0.14)
-    add(track, 0.5 * plate(880, 0.06, 0.18), 0.14)
-    add(track, 0.4 * knock(300, 150, 0.12), 0.14)
-    return track
-
-
-def closing():
-    track = silence(0.3)
-    add(track, 0.4 * tick(0.02, 1200, 5000))
-    add(track, 0.4 * plate(700, 0.03, 0.1))
-    add(track, 0.6 * rush(0.17, 1100, 220, False), 0.01)
-    add(track, 0.7 * knock(330, 150, 0.15), 0.15)
-    add(track, 0.4 * plate(290, 0.035, 0.14, 0.6), 0.15)
-    return track
-
-
-def success():
-    track = silence(0.75)
-    # A fifth apart: the ear hears it as going up and arriving.
-    for at, pitch, ring in ((0, 587, 0.12), (0.12, 880, 0.24)):
-        add(track, 0.35 * tick(0.015, 2000, 8000), at)
-        add(track, 0.7 * plate(pitch, ring, 0.75 - at, 0.55), at)
-        add(track, 0.45 * knock(260, 110, 0.14), at)
-    return track
-
-
-def failure():
-    track = silence(0.36)
-    for at, pitch in ((0, 330), (0.14, 220)):
-        t = times(0.2)
-        # A dull buzz on a plate that is held down, so it can't ring.
-        buzz = sum(np.sin(2 * np.pi * pitch * n * t) / n for n in (1, 2, 3, 5)) * np.exp(-t / 0.05)
-        add(track, 0.6 * buzz, at)
-        add(track, 0.4 * tick(0.03, 400, 1800), at)
-        add(track, 0.6 * knock(pitch * 1.3, pitch * 0.6, 0.16), at)
-    return track
+def mix(length, drive, *layers):
+    """Layers are (seconds, loudness, wave). Drive pushes them together until they sound like one heavy thing."""
+    out = np.zeros(int(length * RATE))
+    for at, loudness, wave in layers:
+        first = int(at * RATE)
+        wave = wave[: len(out) - first]
+        out[first : first + len(wave)] += loudness * wave
+    out = np.tanh(out / np.abs(out).max() * drive)
+    fade = int(min(0.12, length / 3) * RATE)
+    out[-fade:] *= np.linspace(1, 0, fade) ** 2
+    return out / np.abs(out).max() * PEAK
 
 
 SOUNDS = {
-    "Hover": hover,
-    "Press": press,
-    "Open": opening,
-    "Close": closing,
-    "Success": success,
-    "Failure": failure,
+    # The tick of a small switch, nothing else.
+    "Hover": mix(0.045, 1.2, (0, 1, take("switch_tick", length=0.02, low=900)), (0, 0.4, take("switch_small", length=0.03))),
+    # A big metal button: the switch clicks, then the button bottoms out.
+    "Press": mix(
+        0.22,
+        1.6,
+        (0.000, 0.70, take("switch_sharp", low=1500)),
+        (0.035, 1.00, take("button_big", pitch=0.95, length=0.2)),
+        (0.035, 0.70, take("plate_light", length=0.16, high=250)),
+        (0.038, 0.55, take("switch_small", length=0.04, low=2500)),
+    ),
+    # A hatch: the bolt slides back, catches, and the plate swings up and rings.
+    "Open": mix(
+        0.48,
+        1.5,
+        (0.000, 0.60, take("bolt_open", length=0.12, low=250)),
+        (0.060, 0.40, take("winch", length=0.12, low=900)),
+        (0.130, 1.00, take("button_big2", pitch=1.25)),
+        (0.130, 0.80, take("iron_mid", pitch=1.35, start=0.01, length=0.3, high=900)),
+        (0.130, 0.50, take("switch_sharp", low=2500)),
+        (0.140, 0.35, take("iron_ring", pitch=0.9, start=0.015, length=0.3, low=400)),
+    ),
+    # The same hatch dropping shut: the heavy hit comes first and is lower, then the bolt goes home.
+    "Close": mix(
+        0.42,
+        1.6,
+        (0.000, 0.50, take("switch_low", length=0.05, low=800)),
+        (0.035, 1.00, take("iron_mid", pitch=0.8, start=0.01, length=0.3, high=900)),
+        (0.035, 1.00, take("button_big", pitch=0.75, length=0.3)),
+        (0.035, 0.45, take("switch_sharp", pitch=0.8, low=2000)),
+        (0.150, 0.45, take("bolt_shut", start=0.08, length=0.12, pitch=0.9, low=700)),
+    ),
+    # Loaded and locked: three ratchet teeth, a heavy lock, then two real metal rings, the second one higher.
+    "Success": mix(
+        0.75,
+        1.4,
+        (0.000, 0.40, take("switch_small", pitch=0.90, length=0.04, low=900)),
+        (0.050, 0.45, take("switch_small", pitch=1.00, length=0.04, low=900)),
+        (0.100, 0.50, take("switch_small", pitch=1.12, length=0.04, low=900)),
+        (0.150, 0.80, take("iron_mid", start=0.01, length=0.35, high=900)),
+        (0.150, 0.80, take("button_big", length=0.25)),
+        (0.155, 0.65, take("iron_ring", start=0.04, length=0.45, low=500)),
+        (0.300, 0.40, take("button_big2", pitch=1.3, length=0.15, low=300)),
+        (0.300, 0.85, take("iron_ring", start=0.04, length=0.34, pitch=1.335, low=500)),
+    ),
+    # A locked door: the handle rattles against the bolt and nothing opens. The second knock is lower.
+    "Failure": mix(
+        0.42,
+        1.6,
+        (0.000, 1.00, take("locked_handle", start=0.16, length=0.12)),
+        (0.000, 0.40, take("switch_sharp", low=2000)),
+        (0.000, 0.60, take("plate_heavy", length=0.1, high=250)),
+        (0.140, 1.00, take("locked_handle", start=0.16, length=0.22, pitch=0.82)),
+        (0.140, 0.35, take("switch_sharp", pitch=0.8, low=2000)),
+        (0.140, 0.80, take("plate_heavy", length=0.2, pitch=0.8, high=250)),
+    ),
 }
 
-
-def main():
-    for name, make in SOUNDS.items():
-        track = make()
-        track *= PEAK / np.abs(track).max()
-        data = (track * 32767).astype("<i2").tobytes()
+if __name__ == "__main__":
+    for name, wave in SOUNDS.items():
         subprocess.run(
-            ["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", str(RATE), "-ac", "1", "-i", "-"]
-            + ["-c:a", "libvorbis", "-q:a", "6", "-map_metadata", "-1", str(HERE / f"{name}.ogg")],
-            input=data,
+            ["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "-",
+             "-c:a", "libvorbis", "-q:a", "7", HERE / f"{name}.ogg"],
+            input=wave.astype(np.float32).tobytes(),
             check=True,
         )
-        print(f"{name}: {len(track) / RATE:.2f} s")
-
-
-if __name__ == "__main__":
-    main()
+        print(f"{name}: {len(wave) / RATE:.2f} s")
