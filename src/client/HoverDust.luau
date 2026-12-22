@@ -64,10 +64,10 @@ local function cloudOf(mech: Model, root: BasePart): Cloud
 	local spot = Instance.new("Attachment")
 	spot.Name = "HoverDust"
 	-- Fast at the pad, then slower and wider until it is gone.
-	-- Smaller and thinner puffs can hardly be seen from the game camera, as in Studio on 2026-12-22.
+	-- Thin on purpose: Justin saw bigger, thicker puffs on 2026-12-22 and asked for lighter dust.
 	local puffs = emitter("Puffs", "rbxasset://textures/particles/smoke_main.dds")
-	puffs.Transparency = NumberSequence.new({ point(0, 0.45), point(0.1, 0.05), point(0.5, 0.4), point(1, 1) })
-	puffs.Size = NumberSequence.new({ point(0, 6.75), point(0.3, 24.3), point(1, 51.3) })
+	puffs.Transparency = NumberSequence.new({ point(0, 0.8), point(0.1, 0.4), point(0.5, 0.75), point(1, 1) })
+	puffs.Size = NumberSequence.new({ point(0, 4.25), point(0.3, 15.3), point(1, 32.3) })
 	puffs.Lifetime = NumberRange.new(0.9, 1.7)
 	puffs.Speed = NumberRange.new(70, 110)
 	puffs.SpreadAngle = Vector2.new(12, 8)
