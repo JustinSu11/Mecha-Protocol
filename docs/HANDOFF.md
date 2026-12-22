@@ -59,7 +59,7 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 Justin approved 24 new [spider legs](models/spiderlegs.md), 24 more plain legs and 48 more spider legs on 2026-12-22. Their models are in the shared place since version 175 (backup 166), so nothing needs an upload. **Until you sync `dev`, the new spider legs bend in the wrong place there,** because the old code gives them two knees and the new ones have one.
 
-1. **Sync after #832, #844 and #848 are merged.** #832 has the new joints and the arched spider leg, a new kind of part. The other two add the second and third designs of each grade.
+1. **Sync after #832, #844 and #856 are merged.** #832 has the new joints and the arched spider leg, a new kind of part. The other two add the second and third designs of each grade.
 2. **Walk, turn and jump** on hooked and arched spider legs and on plain legs, one from Junk-Grade and one from God-Grade at least. The knee and the ankle stay closed, the tip or the sole meets the ground, and nothing drags.
 3. **Look at the flames on a God leg while it walks.** They stay on the leg. Thin white wisps used to trail behind it, and #832 fixes that.
 
