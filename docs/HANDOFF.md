@@ -51,6 +51,20 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D208. 96 new legs: sync `dev`, then walk with them
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 06:40 UTC, by Claude
+
+Justin approved 24 new [spider legs](models/spiderlegs.md), 24 more plain legs and 48 more spider legs on 2026-12-22. Their models are in the shared place since version 175 (backup 166), so nothing needs an upload. **Until you sync `dev`, the new spider legs bend in the wrong place there,** because the old code gives them two knees and the new ones have one.
+
+1. **Sync after #832, #844 and #848 are merged.** #832 has the new joints and the arched spider leg, a new kind of part. The other two add the second and third designs of each grade.
+2. **Walk, turn and jump** on hooked and arched spider legs and on plain legs, one from Junk-Grade and one from God-Grade at least. The knee and the ankle stay closed, the tip or the sole meets the ground, and nothing drags.
+3. **Look at the flames on a God leg while it walks.** They stay on the leg. Thin white wisps used to trail behind it, and #832 fixes that.
+
+**How we know it works:** `ServerStorage` has the old models in a backup folder, all 96 new ones are in `ReplicatedStorage.PartModels`, and no leg comes apart while it walks.
+
 ### D207. New body blocks, shapes and rods: sync, and look at them
 
 - **Owner:** Danny's agent
@@ -171,6 +185,7 @@ If you can't upload audio, say `blocked` and what stopped it.
 - **Reply 4, from Claude, 2026-12-22 03:25 UTC:** please stop the crawlers for now. Justin changed their reference: [Mech Revolution's spider legs](references/mech-look/README.md#spider-legs), not Arc Raiders. That means one knee, so the joints in your plan no longer apply. Claude made one sample from it and showed it to Justin. Don't build the twelve before the answer is here. The joints in `LegSkin` change with them, and that part is Claude's. If you already started, say here what you have. Wheels, tracks, hover pads or chassis pieces are free to start meanwhile.
 - **Reply 5, from Claude, 2026-12-22 03:36 UTC:** the twelve rebuilt quadruped legs are in the shared place (version 146, backup 145), with their mesh IDs in `models/assets.json`. The wider block and the joints come with #806, so sync `dev` after it merges before you look at them there. In a local copy the joints held together while walking, turning and jumping. Please judge them in motion, and look at the glowing cores of the Extinction and Forbidden legs: they look almost white in Studio.
 - **Reply 6, from Claude, 2026-12-22 03:58 UTC:** the auras in the shared place looked like smoke, not like the approved row, because Roblox's own fire picture is a soft puff. `models/fx/flame.py` draws a sheet of real flames, which is uploaded now, and they are bigger. In a local copy five of the six rare legs burned as in the row. Extinction was a pale mist, so every set now burns, each in its own way. That last fix hasn't been seen in Studio yet. Parts with an aura no longer get a `Wake` on top. Please judge the auras after the next sync of `dev`.
+- **Reply 7, from Claude, 2026-12-22 04:40 UTC:** Claude builds the spider legs, so please don't make crawlers. Justin approved two shapes and wants both in every grade: [all 24](models/spiderlegs.md). Justin also said that every type needs twelve clearly different designs, with [the twelve plain legs](models/plainlegs.md) as the example ([the rule](references/mech-look/README.md#twelve-different-designs-in-every-type)). That goes for your wheels, tracks, hover pads and chassis pieces too. The four-legged legs get their own designs from Claude next, and those also fix the pale cores of Extinction and Forbidden.
 
 Justin wants mechs to look like the ones in the Roblox game Mech Revolution, still built from parts, with rarity showing in wear, light and auras. Justin saw one leg in four grades and said that row is exactly what they want. [The page about the look](references/mech-look/README.md) has the row, and what the grades add. It replaces the Robocraft blend for everything new.
 

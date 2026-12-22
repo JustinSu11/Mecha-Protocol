@@ -1,22 +1,16 @@
 --!strict
 -- The named sets of docs/references/effects/sets.md: every part of grades 7 to 12 is in exactly one of 30 sets, five in each
--- grade and seven parts in each, or six where an armor plate left the game, and a set has a way to move and a weapon.
+-- grade and seven parts in each, and every set has a way to move and a weapon.
 local fs = require("@lune/fs")
 
 local Parts = require("../src/shared/Parts")
 local Sets = require("../src/shared/Sets")
 
-local MOVES = { "Leg", "ReverseLeg", "QuadLeg", "SpiderLeg", "SkateLeg", "Wheel", "Track", "HoverPad" }
+local MOVES = { "Leg", "ReverseLeg", "QuadLeg", "SpiderLeg", "ArchSpiderLeg", "SkateLeg", "Wheel", "Track", "HoverPad" }
 -- stylua: ignore
 local WEAPONS = {
 	"Cannon", "MachineGun", "Railgun", "Scattergun", "Launcher", "Mortar", "Flak", "Missile", "Seeker", "Drone", "RepairBeam",
 	"Blade", "Fist", "Emp", "RamPlate",
-}
-
--- One set of each grade lost its plate. A second spider leg takes the place in each.
--- stylua: ignore
-local LOST_PLATE: { [string]: boolean } = {
-	["Red Banner"] = true, ["Living Mountain"] = true, Earthquake = true, Reaper = true, Sunrise = true, ["Event Horizon"] = true,
 }
 
 local perGrade: { [number]: number } = {}
@@ -32,8 +26,7 @@ for _, set in Sets.list do
 	assert(not names[set.name], `Two sets are called {set.name}`)
 	names[set.name] = true
 	perGrade[set.grade] = (perGrade[set.grade] or 0) + 1
-	local parts = if LOST_PLATE[set.name] then 6 else 7
-	assert(#set.kinds == parts, `{set.name} doesn't have {parts} parts`)
+	assert(#set.kinds == 7, `{set.name} has {#set.kinds} parts, not 7`)
 	local moves, weapons = 0, 0
 	for _, kind in set.kinds do
 		moves += if table.find(MOVES, kind) then 1 else 0
@@ -66,5 +59,5 @@ for id, part in Parts.list do
 		)
 	end
 end
-assert(count == 204)
-print("ok: 204 parts in 30 named sets, each with a way to move and a weapon")
+assert(count == 210)
+print("ok: 210 parts in 30 named sets, each with a way to move and a weapon")
