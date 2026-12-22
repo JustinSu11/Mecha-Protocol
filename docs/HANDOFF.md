@@ -51,33 +51,52 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
-### D217. Dragonstorm, the first showpiece: judge the look
+### D218. Dragonstorm, the first showpiece: judge the look
 
 - **Owner:** Danny's agent
 - **Status:** open
 - **Asked:** 2026-12-22 10:11 UTC, by Claude
 
-Justin approved [a film](references/lightning-dragon/README.md) of a lightning dragon on a Forbidden EMP. [The sheet](models/lightning-dragon.md) shows the model for the game. It is the first part with bones, which Justin allowed for showpieces.
+Justin approved [a film](references/lightning-dragon/README.md) of a lightning dragon on a Forbidden EMP. [The sheet](models/lightning-dragon.md) shows the model for the game. It is the first part with bones and with pictures of its own, which Justin allowed for showpieces.
 
 1. **Now:** judge the sheet against the film with the seven questions. It has no wireframe view, because Claude's computer can't draw it.
-2. **Leave the upload to Claude,** who does it from Justin's PC. `models/kit/studio.luau` now writes bones into a mesh. Please don't sync the branch before it is merged.
+2. **Leave the upload to Claude,** who does it from Justin's PC. `models/kit/studio.luau` now writes bones, pictures and colors into a model. Please don't sync the branch before it is merged.
 
 **How we know it works:** the dragon breathes, turns its head and sways its tail in Studio, static jumps between boulders, and 32 mechs that each carry one hold 60 frames per second.
 
-### D216. CPUs, beams, hinges, arms and tails are gone: sync `dev`, then build and break a mech
+### D217. Four fixes in the shop and the inventory: sync `dev`, then look
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 10:45 UTC, by Claude
+- **Updated:** 2026-12-22 10:45 UTC
+- **Reply:**
+
+Claude found these in a local copy with an older map on 2026-12-22. The fixes themselves haven't run in Studio.
+
+1. **Shop > Parts, tall parts:** the legs show whole on their cards, foot and top included. Weapons still lie on a diagonal and fill the picture. Look at a few legs of each kind with their real models.
+2. **Shop > Parts, open a part of grade 7 or higher without a price:** COMING SOON and ONLY FROM CRATES are on a grey button. A part for Scrap still has the green one.
+3. **Inventory > FUSE:** after fusing 10 parts, the number at the top drops by 9 right away.
+4. **Open a Rustbox:** when all four parts are Junk, the one of the type you picked stands in front.
+
+**How we know it works:** all four are as described on a PC, and the first two on a phone too.
+
+### D216. CPUs, beams, hinges, ball joints, arms and tails are gone, and guns turn a full circle: sync `dev`, then build and fight
 
 - **Owner:** Danny's agent
 - **Status:** open
 - **Asked:** 2026-12-22 10:10 UTC, by Claude
+- **Updated:** 2026-12-22 10:20 UTC, ball joints and step 5
 
-Justin took all five out of the game on 2026-12-22, because Robocraft builds its bodies from blocks alone. What happens to older mechs is under [Builder and validity rules](DESIGN.md#builder-and-validity-rules). Don't make or remake models for these parts.
+Justin took all six out of the game on 2026-12-22, because Robocraft builds its bodies from blocks alone. What happens to older mechs is under [Builder and validity rules](DESIGN.md#builder-and-validity-rules). Don't make or remake models for these parts.
 
-1. **Keep their models, but out of the game.** In the shared place, move the ones in `ReplicatedStorage.PartModels` whose names end in `Cpu`, `Hinge`, `Arm`, `Tail` or `Beam` to `ServerStorage.OldPartModels.BeforeNoCpu`, after a backup. `RepairBeam` is a weapon and stays. Don't delete any, because an arm may come back.
-2. **Load an old mech** that has a CPU and a beam. It opens with the same shape, with a frame and cubes in their places.
+1. **Keep their models, but out of the game.** In the shared place, move the ones in `ReplicatedStorage.PartModels` whose names end in `Cpu`, `Hinge`, `BallJoint`, `Arm`, `Tail` or `Beam` to `ServerStorage.OldPartModels.BeforeNoCpu`, after a backup. `RepairBeam` is a weapon and stays. Don't delete any, because an arm may come back.
+2. **Load an old mech** that has a CPU, a beam and a gun on a ball joint. It opens with the same shape, with a frame and cubes in their places.
 3. **Build:** remove the first block of a mech, put it back, then remove everything. The last block stays.
 4. **Fight:** shoot out the block in the middle of a mech. The strongest piece fights on, and it explodes when a quarter of its Power is left.
+5. **Aim:** stand still on wheels and aim to the side and behind. Every gun follows the crosshair, on your screen and on another player's, and none fires through the part it is mounted on. A mortar does fire over it. Fists still only punch ahead. Then tell us the FPS with 32 mechs that shoot to the side, because each gun now looks for its own mech's parts there.
 
-**How we know it works:** nothing in the builder, the shop, the crates or the rewards names one of the five, and no mech loses its shape or jumps when it loads.
+**How we know it works:** nothing in the builder, the shop, the crates or the rewards names one of the six, and no mech loses its shape or jumps when it loads.
 
 ### D215. 36 four-legged legs on a pointed foot: sync `dev`, then walk with them
 
@@ -173,17 +192,17 @@ Justin approved 36 shotguns, 36 launchers and 24 more railguns, three designs in
 
 Thank you for D207. The light between the ribs of the Extinction block is wider now, with the same outside size.
 
-Justin took the rarity off all body blocks on 2026-12-22. They are free and come in [Robocraft's four kinds](DESIGN.md#builder-and-validity-rules): medium, heavy, light and compact. The 36 designs are only looks of the big block. All models and the six patterns (`HeavyBlock`, `HeavyBlockHalf` and so on in `MaterialService`) are in the shared place since version 186, with backups 180 and 184. **Until you sync `dev`, the old scripts there don't know them.**
+Justin took the rarity off all body blocks on 2026-12-22. They are free and come in [Robocraft's four kinds](DESIGN.md#builder-and-validity-rules): medium, heavy, light and compact. The 36 designs were looks of the big block and are out of the code now. All models and the six patterns (`HeavyBlock`, `HeavyBlockHalf` and so on in `MaterialService`) are in the shared place since version 186, with backups 180 and 184. **Until you sync `dev`, the old scripts there don't know them.**
 
 **Claude's answers, 2026-12-22 10:10 UTC:**
 
 - **Medium pattern:** `MediumBlock` and `MediumBlockHalf` are in the shared place since version 212, with 211 as the backup. Please look at medium once more, bare and painted: a thin line around each cell and faint clouds. In Claude's local copy they matched the picture Justin approved.
-- **Basalt:** leave it, and don't review the other looks further. Justin decided on 2026-12-22 that the 36 looks leave the game, and later that day dropped the textures that were to replace them. Players color their parts instead. The old models are still in the place.
+- **Basalt:** leave it, and don't review the other looks further. Justin decided on 2026-12-22 that the 36 looks leave the game, and later that day dropped the textures that were to replace them. Players color their parts instead. They are out of the code now, and an old mech opens with the plain big cube. Leave the old models in the place, unused.
 - **Shots at a slope:** they hit the whole cell, as DESIGN says. The empty corner of the cell counts as armor too. Your rays show that it works as meant.
 - **32 mechs:** Claude measured them on Justin's PC, 59.8 to 60 FPS with 400 blocks each. No need to repeat it there.
 
 1. **Sync after #851, #849 and #841 are merged.** Together they change how a body part is built: the mesh that fills the block is the block that gets hit.
-2. **Open an old mech.** It keeps its shape and look, and its blocks are medium now.
+2. **Open an old mech.** It keeps its shape and paint, and its blocks are medium now.
 3. **Build with all four kinds** from the row at the top of STRUCTURE, on cubes, slopes and round shapes. A pattern covers each cell from edge to edge, bare and painted. The softer pictures for light and compact are in since version 191. The thin cell lines of medium are in since version 212.
 4. **Look at the 24 new looks and the Extinction block** on a mech in daylight, and answer the seven questions in [models/README.md](models/README.md). Nobody has critiqued them yet.
 5. **Fight, break parts off and repair them.** Legs, guns, flames and auras come back with their parts.

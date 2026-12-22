@@ -10,4 +10,6 @@ Justin asked for it on 2026-12-22: a part with "a gravity disruption theme with 
 - [Thundering Cobalt Cloud Serpent](https://warcraftmounts.com/mounts/thunderingcobaltcloudserpent.php): dark blue scales with lightning in the cracks, and a rust red mane.
 - [Control](https://store.steampowered.com/app/870780/): rubble that hangs in the air around something that bends gravity.
 
-**Claude's choices:** the black core that holds the boulders up, the colors, the EMP as the part, and the name Dragonstorm.
+- [The black hole of Interstellar](https://arxiv.org/abs/1502.03808): a thin, hot disk whose far side shows above and below the hole. Added after Justin called the first core "very dull looking".
+
+**Claude's choices:** the black hole that holds the boulders up, the colors, the EMP as the part, and the name Dragonstorm.

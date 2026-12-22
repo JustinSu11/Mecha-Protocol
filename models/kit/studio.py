@@ -36,6 +36,8 @@ TYPES = {5126: "f", 5125: "I", 5123: "H", 5121: "B"}
 LEG = ("Thigh", "Shin", "Foot")
 # A picture travels in squares of this many pixels. A script that carries more in one text is slow to load.
 TILE = 256
+# Justin allowed pictures on showpieces on 2026-12-22, as long as they are light. The number is Claude's choice.
+LARGEST = 512
 WIDTH = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
 
 
@@ -215,6 +217,8 @@ def dress(part, textures, shine, effects, folder, jobs, assets):
             part["images"][picture] = {"asset": assets[f"Image.{picture}"]}
             continue
         image = Image.open(os.path.join(folder, f"{picture}.png")).convert("RGBA")
+        if max(image.size) > LARGEST:
+            raise SystemExit(f"{picture}: a picture of a showpiece is at most {LARGEST} pixels wide and high")
         tiles = 0
         for y in range(0, image.height, TILE):
             for x in range(0, image.width, TILE):

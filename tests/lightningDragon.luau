@@ -6,6 +6,7 @@ local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local serde = require("@lune/serde")
 local Motion = require("../src/shared/LightningDragon")
+local Paint = require("../src/shared/Paint")
 local Parts = require("../src/shared/Parts")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
@@ -150,6 +151,7 @@ local mechs = thing("Folder")
 local calm = { ReducedMotionEnabled = false }
 local modules = {
 	Detail = require("../src/shared/Detail"),
+	EffectColor = require("../src/shared/EffectColor"),
 	LightningDragon = Motion,
 	WorkingParts = {
 		of = function(mech)
@@ -315,6 +317,46 @@ calm.ReducedMotionEnabled = true
 run(0.5)
 assert(isStill(near), "It moves for a player who asked for less motion")
 calm.ReducedMotionEnabled = false
+
+-- The black hole: gas winds inward in a disk, faster toward the middle, and a ring goes out after each charge.
+local widest, turns = math.huge, 0
+for _, layer in Motion.LAYERS do
+	if layer.flat then
+		assert(layer.from > layer.to, "The gas in the disk doesn't fall in")
+		assert(layer.from < widest and layer.turn > turns, "The disk isn't faster toward the middle")
+		widest, turns = layer.from, layer.turn
+	end
+end
+local function waves(): number
+	for _, item in effect(near):GetDescendants() do
+		if item.Name == "Wave" then
+			return item.emitted or 0
+		end
+	end
+	return -1
+end
+run(0.5)
+local before = waves()
+run(Motion.SECONDS)
+assert(waves() - before == 2, `{waves() - before} rings in a loop with two charges`)
+
+-- The color that the owner picks for the effects changes all of it, and taking it off brings the usual colors back.
+local green = 0
+for i, color in Paint.palette do
+	if color.rgb[2] > color.rgb[1] + 60 and color.rgb[2] > color.rgb[3] + 60 then
+		green = i
+	end
+end
+assert(Motion.colors(nil) == Motion.COLORS and Motion.colors(0) == Motion.COLORS, "Unpainted effects changed color")
+for name, color in Motion.colors(green) do
+	assert(color[2] >= color[1] and color[2] >= color[3], `{name} didn't turn green`)
+end
+local usual = effect(near)
+near.block.attributes.Effects = green
+run(0.5)
+assert(effect(near) and effect(near) ~= usual, "A new color doesn't show")
+near.block.attributes.Effects = nil
+run(0.5)
 
 -- A crowd of 32 costs no more than a few.
 for i = 1, 31 do

@@ -9,6 +9,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Detail = require(Shared:WaitForChild("Detail"))
+local EffectColor = require(Shared:WaitForChild("EffectColor"))
 local Motion = require(Shared:WaitForChild("LightningDragon"))
 local WorkingParts = require(script.Parent:WaitForChild("WorkingParts"))
 
@@ -40,6 +41,7 @@ local SOFT = "rbxasset://textures/particles/sparkles_main.dds"
 -- A thin ring that every client has too.
 local EDGE = "rbxasset://textures/particles/explosion01_shockwave_main.dds"
 
+type Colors = { [string]: { number } }
 type Spark = { corners: { Attachment }, beams: { Beam }, gap: Motion.Gap?, ends: number, starts: number, jumps: number }
 type Shown = {
 	mech: Model,
@@ -54,6 +56,7 @@ type Shown = {
 	core: PointLight?,
 	flash: PointLight?,
 	wave: ParticleEmitter,
+	colors: Colors,
 	wasBurst: boolean,
 	drawn: number,
 }
@@ -87,7 +90,7 @@ local function soft(from: Attachment, to: Attachment, color: { number }, wide: n
 end
 
 -- The black hole: a disk of gas that winds inward, and its light bent around the ball. `Motion.LAYERS` has every layer.
-local function hole(holder: Part, isLight: boolean)
+local function hole(holder: Part, isLight: boolean, colors: Colors)
 	local disk, facing = Instance.new("Attachment"), Instance.new("Attachment")
 	disk.CFrame = CFrame.Angles(Motion.LEAN[1], 0, Motion.LEAN[2])
 	disk.Parent, facing.Parent = holder, holder
@@ -98,7 +101,7 @@ local function hole(holder: Part, isLight: boolean)
 		local made = Instance.new("ParticleEmitter")
 		made.Name = "Layer"
 		made.Texture = Motion.PICTURES[layer.picture]
-		made.Color = ColorSequence.new(rgb(Motion.COLORS[layer.color]))
+		made.Color = ColorSequence.new(rgb(colors[layer.color]))
 		made.Rate, made.Lifetime = layer.copies / layer.lasts, NumberRange.new(layer.lasts)
 		made.Size = NumberSequence.new(layer.from, layer.to)
 		-- One fades in while another fades out, so the brightness stays the same.
@@ -123,7 +126,7 @@ local function hole(holder: Part, isLight: boolean)
 end
 
 -- Dust that a boulder loses to the core. It flies along the disk and bends around the ball before it falls in.
-local function stream(holder: Part, rock: string)
+local function stream(holder: Part, rock: string, colors: Colors)
 	local out = vector(Motion.bones[rock].at) - vector(Motion.CORE)
 	local side = Vector3.yAxis:Cross(out).Unit
 	local from, to = Instance.new("Attachment"), Instance.new("Attachment")
@@ -133,10 +136,10 @@ local function stream(holder: Part, rock: string)
 	local finish = (side - out.Unit * Vector3.new(1, 0, 1)).Unit * STREAM_ENDS
 	to.CFrame = CFrame.lookAt(finish, finish + Vector3.yAxis:Cross(finish)) * CFrame.Angles(0, math.pi / 2, 0)
 	from.Parent, to.Parent = holder, holder
-	local made = soft(from, to, Motion.COLORS.dust, STREAM_WIDE, 0.25)
+	local made = soft(from, to, colors.dust, STREAM_WIDE, 0.25)
 	made.Name = "Stream"
 	made.Width1 = STREAM_WIDE / 4
-	made.Color = ColorSequence.new(rgb(Motion.COLORS.dust), rgb(Motion.COLORS.hot))
+	made.Color = ColorSequence.new(rgb(colors.dust), rgb(colors.hot))
 	made.TextureMode, made.TextureLength, made.TextureSpeed = Enum.TextureMode.Wrap, 2.6, 0.9
 	made.CurveSize0, made.CurveSize1 = out.Magnitude * 0.45, out.Magnitude * 0.3
 	made.Brightness = 2
@@ -146,14 +149,14 @@ local function stream(holder: Part, rock: string)
 end
 
 -- The pulse of the EMP: a ring that races outward along the disk.
-local function wave(holder: Part): ParticleEmitter
+local function wave(holder: Part, colors: Colors): ParticleEmitter
 	local at = Instance.new("Attachment")
 	at.CFrame = CFrame.Angles(Motion.LEAN[1], 0, Motion.LEAN[2])
 	at.Parent = holder
 	local made = Instance.new("ParticleEmitter")
 	made.Name = "Wave"
 	made.Texture = EDGE
-	made.Color = ColorSequence.new(rgb(Motion.COLORS.hot), rgb(Motion.COLORS.halo))
+	made.Color = ColorSequence.new(rgb(colors.hot), rgb(colors.halo))
 	made.Lifetime, made.Speed, made.Enabled = NumberRange.new(WAVE_LASTS), NumberRange.new(0.01), false
 	made.Size = NumberSequence.new(2, WAVE_WIDE)
 	made.Transparency = NumberSequence.new(0, 1)
@@ -164,7 +167,7 @@ local function wave(holder: Part): ParticleEmitter
 	return made
 end
 
-local function spark(holder: Part): Spark
+local function spark(holder: Part, colors: Colors): Spark
 	local corners: { Attachment }, beams: { Beam } = {}, {}
 	for i = 1, PIECES + 1 do
 		local corner = Instance.new("Attachment")
@@ -173,8 +176,8 @@ local function spark(holder: Part): Spark
 		if i > 1 then
 			for _, each in
 				{
-					soft(corners[i - 1], corner, Motion.COLORS.halo, HALO_WIDE, 0.35),
-					beam(corners[i - 1], corner, Motion.COLORS.spark, SPARK_WIDE, 0),
+					soft(corners[i - 1], corner, colors.halo, HALO_WIDE, 0.35),
+					beam(corners[i - 1], corner, colors.spark, SPARK_WIDE, 0),
 				}
 			do
 				each.Parent = holder
@@ -186,10 +189,10 @@ local function spark(holder: Part): Spark
 end
 
 -- Dust that falls into the core from all sides.
-local function dust(): ParticleEmitter
+local function dust(colors: Colors): ParticleEmitter
 	local made = Instance.new("ParticleEmitter")
 	made.Texture = SOFT
-	made.Color = ColorSequence.new(rgb(Motion.COLORS.dust))
+	made.Color = ColorSequence.new(rgb(colors.dust))
 	made.Rate, made.Lifetime = 24, NumberRange.new(1.4, 2)
 	made.Size = NumberSequence.new(0.35, 0.1)
 	made.Transparency = NumberSequence.new({
@@ -227,7 +230,13 @@ local function bonesOf(skin: Instance): { [string]: { Bone } }
 	return found
 end
 
+-- The colors that the owner of the part gave its effects.
+local function colorsOf(block: BasePart): Colors
+	return Motion.colors(block:GetAttribute(EffectColor.ATTRIBUTE))
+end
+
 local function add(block: BasePart, mech: Model, skin: Instance, isLight: boolean)
+	local colors = colorsOf(block)
 	local holder = Instance.new("Part")
 	holder.Name = "LightningDragon"
 	-- As big as the ball that the dust falls from.
@@ -242,16 +251,16 @@ local function add(block: BasePart, mech: Model, skin: Instance, isLight: boolea
 	weld.Parent = holder
 	local sparks: { Spark } = {}
 	for _ = 1, if isLight then FEW else BURST do
-		table.insert(sparks, spark(holder))
+		table.insert(sparks, spark(holder, colors))
 	end
-	hole(holder, isLight)
+	hole(holder, isLight, colors)
 	local along: { Attachment }, glows: { Beam } = {}, {}
 	for i = 1, GLOWS + 1 do
 		along[i] = Instance.new("Attachment")
 		along[i].Parent = holder
 		if i > 1 then
 			local wide = GLOW_WIDE * math.sin((i - 1.5) / GLOWS * math.pi)
-			local glow = soft(along[i - 1], along[i], Motion.COLORS.cracks, wide, 0)
+			local glow = soft(along[i - 1], along[i], colors.cracks, wide, 0)
 			-- In front of the body, so that the cracks light up under it.
 			glow.ZOffset = 1
 			glow.Parent = holder
@@ -267,12 +276,12 @@ local function add(block: BasePart, mech: Model, skin: Instance, isLight: boolea
 	end
 	local coreLight: PointLight?, flash: PointLight? = nil, nil
 	if not isLight then
-		dust().Parent = holder
+		dust(colors).Parent = holder
 		for _, rock in Motion.STREAMS do
-			stream(holder, rock)
+			stream(holder, rock, colors)
 		end
-		coreLight = lamp(Motion.COLORS.core, 18, 2.4, holder)
-		flash = lamp(Motion.COLORS.halo, 24, 0, holder)
+		coreLight = lamp(colors.core, 18, 2.4, holder)
+		flash = lamp(colors.halo, 24, 0, holder)
 	end
 	holder.Parent = block
 	shown[block] = {
@@ -287,7 +296,8 @@ local function add(block: BasePart, mech: Model, skin: Instance, isLight: boolea
 		cracks = cracks,
 		core = coreLight,
 		flash = flash,
-		wave = wave(holder),
+		wave = wave(holder, colors),
+		colors = colors,
 		wasBurst = false,
 		drawn = 0,
 	}
@@ -496,8 +506,9 @@ function LightningDragon.start()
 		local clock = os.clock()
 		local now = clock % Motion.SECONDS
 		for block, dragon in table.clone(shown) do
-			-- A cloak can't wait for the next look, and neither can a part that breaks off.
-			if block.Parent ~= dragon.mech or not dragon.mech.Parent or dragon.mech:GetAttribute("Cloaked") == true then
+			-- A cloak can't wait for the next look, and neither can a part that breaks off. A new color starts over.
+			local isGone = block.Parent ~= dragon.mech or not dragon.mech.Parent
+			if isGone or dragon.mech:GetAttribute("Cloaked") == true or colorsOf(block) ~= dragon.colors then
 				remove(block)
 			elseif not dragon.isLight or clock - dragon.drawn >= LIGHT_EVERY then
 				dragon.drawn = clock

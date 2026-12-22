@@ -458,3 +458,29 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-22
 - **Check:** by eye: cover the name and ask which weapon it is
 - **Repeats:** 0
+
+### L50. Effects on parts never drown the mech
+
+- **Meant:** With flames on every rare part, a mech was more fire than machine. Justin found the effects a little too much and asked to tone them down, not to change their style.
+- **Sure:** my reading
+- **Do:** Judge an effect on a whole mech with many rare parts, not on one part alone. Give the mech a limit for all its effects together, and keep the shape of each part visible through its flames. Then look at a mech full of God-Grade parts: can you name each part from its shape?
+- **From:** Justin, 2026-12-22
+- **Check:** `tests/auras.luau`
+- **Repeats:** 0
+
+### L51. Color belongs to the player, the shape to the part
+- **Meant:** Claude made 14 textures that cover parts. Justin dropped them: each part already has its own design, and players only need to color it, effects included, with a way back to the default.
+- **Sure:** my reading
+- **Do:** Let players change colors, not cover the design of a part. Every part looks finished in its default colors, and everything a player can change has a reset.
+- **From:** Justin, 2026-12-22
+- **Check:** `tests/paint.luau`
+- **Repeats:** 0
+
+### L52. The middle of an effect is its best part
+
+- **Meant:** Justin called the plain black ball in the middle of the lightning dragon's part very dull, although they liked the dragon and the rocks around it.
+- **Sure:** my reading
+- **Do:** Look at the center of an effect on its own before you show it. It needs its own shape, movement and hottest color, built from a real reference. A dark shape with a thin rim isn't enough.
+- **From:** Justin, 2026-12-22
+- **Check:** by eye: crop the picture to the middle and ask whether you would show only that
+- **Repeats:** 0

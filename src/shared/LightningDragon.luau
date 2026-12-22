@@ -3,6 +3,8 @@
 -- docs/references/lightning-dragon on 2026-12-22, and the numbers in the lists below were taken from it.
 -- `src/client/LightningDragon.luau` plays this, and models/parts/ForbiddenEmp2.py builds the model. Everything is in studs from
 -- the middle of the part, and in seconds.
+local EffectColor = require("./EffectColor")
+
 local LightningDragon = {}
 
 LightningDragon.ID = "ForbiddenEmp2"
@@ -22,8 +24,28 @@ LightningDragon.COLORS = {
 	warm = { 255, 96, 214 },
 }
 
+local painted: { [number]: { [string]: { number } } } = {}
+
+-- The colors of the effect on a part whose owner picked this palette number for its effects, or the usual ones.
+function LightningDragon.colors(paint: unknown): { [string]: { number } }
+	local picked = EffectColor.of(paint)
+	if not picked or type(paint) ~= "number" then
+		return LightningDragon.COLORS
+	end
+	local made = painted[paint]
+	if not made then
+		made = {}
+		for name, color in LightningDragon.COLORS :: { [string]: { number } } do
+			made[name] = EffectColor.tint(color, picked)
+		end
+		painted[paint] = made
+	end
+	return made
+end
+
 -- The asset IDs of the two white pictures from models/kit/dragon_core.py, once they are uploaded.
-LightningDragon.PICTURES = { disk = "", lens = "", soft = "rbxasset://textures/particles/sparkles_main.dds" }
+LightningDragon.PICTURES =
+	{ disk = "", lens = "", soft = "rbxasset://textures/particles/sparkles_main.dds" } :: { [string]: string }
 
 export type Layer = {
 	picture: string,

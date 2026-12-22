@@ -66,7 +66,8 @@ export type Record = { save: Save, lock: Lock? }
 -- Version 12 added turn to the parts of a build. Version 13 added receipts.
 -- Version 14 added kingpinDry. Version 15 added daily.
 -- Version 16 added firstFightDone. Version 17 added extras, season and gifting. Version 18 added emotes.
-local VERSION = 18
+-- Version 19 added the color of the effects to paint and schemes. `Paint.read` adds it to older ones.
+local VERSION = 19
 -- Roblox only sends a purchase again until it was confirmed, so old ones can go.
 SaveRecord.MOST_RECEIPTS = 100
 -- A server that crashed never releases its lock. After this many seconds without a refresh, it no longer counts.
@@ -265,8 +266,8 @@ local function readSave(raw: unknown): Save?
 	end
 	-- `owned` is a fresh copy, so this never changes what is stored.
 	for id in table.clone(owned) do
-		-- Body blocks are free now, so nobody owns copies of them. Plates and the parts in OldParts left the game.
-		if BuildRules.FREE[id] or OldPlates.frame(id) or OldParts.has(id) then
+		-- Body blocks are free now, so nobody owns copies of them. Plates, the looks of the big cube and the parts in OldParts left the game.
+		if BuildRules.FREE[id] or OldPlates.frame(id) or OldPlates.bigBlock(id) or OldParts.has(id) then
 			owned[id] = nil
 		end
 	end

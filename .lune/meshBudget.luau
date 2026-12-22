@@ -14,8 +14,8 @@ export type Report = { triangles: number, meshes: number, bones: boolean, proble
 local PART, LEG, TRACK = 6, 15, 12
 
 -- The only parts that may have bones: showpieces of the Forbidden grade that move. Justin allowed it on 2026-12-22, for parts
--- named here.
-local SHOWPIECES: { [string]: boolean } = { ForbiddenEmp2 = true }
+-- named here. The same day they allowed these parts small pictures of their own. `tests/meshBudget.luau` looks for both.
+MeshBudget.SHOWPIECES = { ForbiddenEmp2 = true } :: { [string]: boolean }
 
 -- Map pieces, by the folder they are in.
 local MAP: { [string]: number } = { small = 2, medium = 4, large = 12 }
@@ -104,7 +104,7 @@ end
 -- Everything that keeps this file out of the game.
 function MeshBudget.check(path: string, report: Report): { string }
 	local problems = table.clone(report.problems)
-	if report.bones and not SHOWPIECES[string.match(path, "^parts/([^/]+)%.glb$") or ""] then
+	if report.bones and not MeshBudget.SHOWPIECES[string.match(path, "^parts/([^/]+)%.glb$") or ""] then
 		table.insert(problems, "has bones")
 	end
 	local limit = MeshBudget.limit(path)

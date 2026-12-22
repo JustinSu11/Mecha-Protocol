@@ -65,7 +65,7 @@ Sets.list = {
 		-- Pink-red flames that sway like torn cloth in the wind.
 		name = "Red Banner",
 		grade = 7,
-		kinds = { "HoverPad", "SpiderLeg", "Launcher", "Scattergun", "ArchSpiderLeg", "BallJoint", "Shield" },
+		kinds = { "HoverPad", "SpiderLeg", "Launcher", "Scattergun", "ArchSpiderLeg", "Shield" },
 		color = { 255, 79, 160 },
 		spark = { 255, 208, 228 },
 		body = { puff = "Fire", rate = 11, lasts = 1.1, from = 4.6, to = 2.4, rise = 14, fall = 0, shine = 0.9, clear = 0.35, tall = 0.4, spin = 25 },
@@ -143,7 +143,7 @@ Sets.list = {
 		-- Cold blue flames that barely rise, over white fog that sinks, with snow.
 		name = "Glacier",
 		grade = 8,
-		kinds = { "Track", "RamPlate", "SkateLeg", "Blink", "BallJoint", "Seeker" },
+		kinds = { "Track", "RamPlate", "SkateLeg", "Blink", "Seeker" },
 		color = { 110, 165, 235 },
 		spark = { 255, 255, 255 },
 		body = { puff = "Fire", rate = 7, lasts = 1.8, from = 4.5, to = 2, rise = 2, fall = 0, shine = 0.4, clear = 0.45 },
@@ -154,7 +154,7 @@ Sets.list = {
 		-- Lava arcs spitting out of the seams.
 		name = "Faultline",
 		grade = 9,
-		kinds = { "QuadLeg", "Blade", "SkateLeg", "BallJoint" },
+		kinds = { "QuadLeg", "Blade", "SkateLeg" },
 		color = { 255, 50, 14 },
 		spark = { 255, 180, 70 },
 		body = { puff = "Fire", rate = 24, lasts = 0.6, from = 5.5, to = 1, rise = 22, fall = 0, shine = 0.9, clear = 0.3 },
@@ -221,7 +221,7 @@ Sets.list = {
 		-- White-hot streaks and burning rocks.
 		name = "Meteor",
 		grade = 10,
-		kinds = { "RamPlate", "Thruster", "Wheel", "Fist", "Cannon", "BallJoint" },
+		kinds = { "RamPlate", "Thruster", "Wheel", "Fist", "Cannon" },
 		color = { 255, 210, 170 },
 		spark = { 255, 140, 60 },
 		body = { puff = "Fire", rate = 28, lasts = 0.7, from = 7, to = 1, rise = 30, fall = 0, shine = 1, clear = 0.25 },
@@ -287,7 +287,7 @@ Sets.list = {
 		-- Golden rays that swell and shrink.
 		name = "Sunrise",
 		grade = 11,
-		kinds = { "Launcher", "Wheel", "BallJoint", "Blink", "Flak", "ArchSpiderLeg" },
+		kinds = { "Launcher", "Wheel", "Blink", "Flak", "ArchSpiderLeg" },
 		color = { 255, 200, 0 },
 		spark = { 255, 245, 180 },
 		body = { puff = "Fire", rate = 18, lasts = 1.4, from = 8, to = 5, rise = 5, fall = 0, shine = 1, clear = 0.5 },
@@ -322,7 +322,7 @@ Sets.list = {
 		-- Violet light pulled inward around pure black.
 		name = "Event Horizon",
 		grade = 12,
-		kinds = { "Railgun", "HoverPad", "ArchSpiderLeg", "Launcher", "ReverseLeg", "BallJoint" },
+		kinds = { "Railgun", "HoverPad", "ArchSpiderLeg", "Launcher", "ReverseLeg" },
 		color = { 175, 120, 255 },
 		spark = { 230, 210, 255 },
 		body = { puff = "Fire", rate = 20, lasts = 1, from = 7, to = 0.3, rise = 8, fall = 14, shine = 0.8, clear = 0.35, spin = 200 },

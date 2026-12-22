@@ -1,6 +1,6 @@
 --!strict
--- CPUs, beams, hinges, arms and tails left the game on 2026-12-22. Justin decided that a mech needs none of them,
--- because Robocraft builds its bodies from blocks alone. This says what becomes of them in an older build. `MechLayout.read` does it.
+-- CPUs, beams, hinges, ball joints, arms and tails left the game on 2026-12-22. Justin decided that a mech needs none of
+-- them, because Robocraft builds its bodies from blocks alone, and every gun aims all the way around by itself. This says what becomes of them in an older build. `MechLayout.read` does it.
 local BuildRules = require("./BuildRules")
 local Grades = require("./Grades")
 local Parts = require("./Parts")
@@ -23,6 +23,7 @@ local BEAM: Parts.Part = {
 		{ face = "Right", shift = 0 },
 	},
 }
+-- A ball joint filled the same space.
 local HINGE: Parts.Part = {
 	name = "Hinge",
 	kind = "Structure",
@@ -63,14 +64,15 @@ OldParts.list = {} :: { [string]: Parts.Part }
 for _, grade in Grades.names do
 	OldParts.list[`{grade}Beam`] = BEAM
 	OldParts.list[`{grade}Hinge`] = HINGE
+	OldParts.list[`{grade}BallJoint`] = HINGE
 	OldParts.list[`{grade}Arm`] = ARM
 	OldParts.list[`{grade}Tail`] = TAIL
 end
 
--- The big block that takes the place of a CPU, in the look of the same grade. Nothing for any other part.
+-- The big block that takes the place of a CPU. Nothing for any other part.
 local function frame(id: string): string?
 	local grade = string.match(id, "^(%a+)Cpu$")
-	return if grade and table.find(Grades.names, grade) then `{grade}Frame` else nil
+	return if grade and table.find(Grades.names, grade) then "JunkFrame" else nil
 end
 
 -- Whether this was the ID of a part that left the game.
