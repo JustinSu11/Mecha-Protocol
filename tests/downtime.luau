@@ -153,7 +153,7 @@ local function newPlayer(): any
 			return if name == "HumanoidRootPart" then body else nil
 		end,
 	}
-	local humanoid = { Parent = character }
+	local humanoid = { Parent = character, Sit = true }
 	character.FindFirstChildOfClass = function()
 		return humanoid
 	end
@@ -265,6 +265,7 @@ for _ = 1, 4 do
 	assert(coroutine.resume(goingHome))
 end
 assert(#home == 2 and sitter.body.Position.X == 3, "They are still at the seats after the first try failed")
+assert(sitter.humanoid.Sit == false, "They sit on nothing at their dock and can't walk")
 assert(not sitter.body.Anchored and coroutine.status(goingHome) == "dead", "They can't walk at their dock")
 assert(walker:GetAttribute("Watching") == "", "Someone who walked there stays until they get up")
 

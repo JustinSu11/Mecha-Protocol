@@ -47,6 +47,15 @@ local function anchor(player: Player, anchored: boolean)
 	end
 end
 
+-- Without the seat itself, a pilot can stay half seated and unable to walk.
+local function standUp(player: Player)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.Sit = false
+	end
+end
+
 local function isHome(player: Player): boolean
 	local character = player.Character
 	local body = character and character:FindFirstChild("HumanoidRootPart")
@@ -65,6 +74,7 @@ local function goHome(player: Player)
 			return
 		end
 		anchor(player, false)
+		standUp(player)
 		task.wait(HOLD)
 		if isHome(player) or Docks.piloted(player) or seats[player] then
 			return
