@@ -1,0 +1,33 @@
+--!strict
+-- Where the camera stands so the player's own pilot, with the words over their head, fits in the free part of a screen
+-- beside a window. All of it is on the screen, and the words stay below the window's heading.
+local PilotTagText = require("./PilotTagText")
+
+local PilotFrame = {}
+
+-- From the middle of the pilot, in studs: down to the feet, and up to the point the words hang from.
+local FEET, WORDS_FROM = 3, 4.5
+-- The words are as big from any distance. This is how far their top is above that point, in pixels.
+local WORDS = PilotTagText.HEIGHT * (PilotTagText.LIFT + 0.5)
+-- The room around it all in pixels, and the biggest a stud gets, as a share of the screen's height. In the design the
+-- pilot is a third of the screen tall.
+local ROOM, BIGGEST = 8, 1 / 15
+
+export type Box = { x: number, y: number, width: number, height: number }
+
+-- How many pixels a stud at the pilot is, on a screen this tall, so everything fits in `free`.
+function PilotFrame.scale(free: Box, height: number): number
+	local most = (free.height - 2 * ROOM - WORDS) / (FEET + WORDS_FROM)
+	return math.clamp(most, 1, height * BIGGEST)
+end
+
+-- How far the camera moves right and up from the line through the middle of the pilot, in studs, when a stud there is
+-- `scale` pixels. If a wall keeps the camera so close that not all of it fits, the feet are cut off and not the words.
+function PilotFrame.shift(free: Box, width: number, height: number, scale: number): (number, number)
+	local tall = WORDS + (FEET + WORDS_FROM) * scale
+	local top = free.y + math.max(ROOM, (free.height - tall) / 2)
+	local middle = top + WORDS + WORDS_FROM * scale
+	return (width / 2 - free.x - free.width / 2) / scale, (middle - height / 2) / scale
+end
+
+return PilotFrame
