@@ -13,6 +13,7 @@ DyingStar.COLORS = {
 	star = { 255, 138, 58 },
 	flame = { 255, 90, 24 },
 	core = { 255, 200, 110 },
+	skirt = { 240, 46, 12 },
 }
 DyingStar.colors = ShowpieceKit.colors(DyingStar.COLORS)
 
@@ -59,35 +60,185 @@ function DyingStar.move(name: string, now: number): (number, number, number, num
 	return way[1] * out, way[2] * out, way[3] * out, 0, 0, 0
 end
 
+-- A band of light along a curve, in this many pieces. Each piece leaves where the one before it arrived.
+local function along(curve: (number) -> { number }, pieces: number, look: (number, number) -> ShowpieceKit.Band)
+	local function way(v: number): { number }
+		local a, b = curve(v - 0.001), curve(v + 0.001)
+		local reach = 1 / (0.002 * 3 * pieces)
+		return { (b[1] - a[1]) * reach, (b[2] - a[2]) * reach, (b[3] - a[3]) * reach }
+	end
+	for i = 1, pieces do
+		local v0, v1 = (i - 1) / pieces, i / pieces
+		local band = look(v0, v1)
+		band.from, band.to, band.out, band.into = curve(v0), curve(v1), way(v0), way(v1)
+		table.insert(DyingStar.bands, band)
+	end
+end
+local function around(angle: number, radius: number, z: number): { number }
+	return { radius * math.cos(angle), radius * math.sin(angle), z }
+end
+
+DyingStar.bands = {} :: { ShowpieceKit.Band }
+-- The fire that is drawn off the star: a whirling funnel of threads into the nozzle, and three loose streams around it. They follow
+-- the thin threads in the model, wind the same way and turn with them. The light on them runs from the star to the nozzle.
+DyingStar.FUNNEL = 11
+for q = 1, DyingStar.FUNNEL do
+	local start, runs = 2 * math.pi * (q - 1) / DyingStar.FUNNEL, 0.7 + 0.13 * (q * 3 % 5)
+	along(
+		function(v)
+			local wide = 2.16 + (1.15 - 2.16) * (1 - (1 - math.min(v, 1)) ^ 2.1)
+			return around(start + 2.6 * v, wide, -1.23 + 4.13 * v)
+		end,
+		2,
+		function(v0, v1)
+			return {
+				name = "Funnel",
+				color = if q % 3 == 0 then "core" else "star",
+				from = {},
+				to = {},
+				out = {},
+				into = {},
+				wide = { 1.15 - 0.4 * v0, 1.15 - 0.4 * v1 },
+				clear = { 0.15, 0.15 },
+				dots = 2,
+				runs = runs,
+				bright = 2,
+				shines = 0.8,
+				on = "Flow",
+			}
+		end
+	)
+end
+for q = 1, 3 do
+	local start = 2 * math.pi * (q - 1) / 3
+	local function curve(v: number): { number }
+		local wide = 2.62 + (0.8 - 2.62) * v * v + 0.85 * math.sin(math.pi * math.min(1, v * 1.15)) * (1 - v * 0.4)
+		return around(start + 3.4 * v, wide, -2.5 + 5.4 * v)
+	end
+	-- A soft body of glowing gas, and hot light that runs through it.
+	for _, layer in
+		{
+			{ color = "flame", wide = 3, clear = 0.1, dots = 1, runs = 0.55, bright = 2.4 },
+			{ color = "core", wide = 0.9, clear = 0, dots = 2, runs = 1.1, bright = 1.8 },
+		}
+	do
+		along(curve, 3, function(v0, v1)
+			return {
+				name = "Stream",
+				color = layer.color,
+				from = {},
+				to = {},
+				out = {},
+				into = {},
+				wide = { layer.wide * (1 - 0.4 * v0), layer.wide * (1 - 0.4 * v1) },
+				clear = { layer.clear, layer.clear },
+				dots = layer.dots,
+				runs = layer.runs,
+				bright = layer.bright,
+				shines = 0.8,
+				on = "Flow",
+			}
+		end)
+	end
+end
+
+-- The flame that always burns in the nozzle. A red skirt starts wide inside of the bell and draws together, streaks run down it, and
+-- a pale core sits in its middle.
+type Tongue = {
+	radius: { number },
+	wide: { number },
+	clear: { number },
+	dots: number,
+	runs: number,
+	bright: number,
+	shines: number,
+	light: boolean?,
+}
+local function flame(name: string, color: string, at: { number }, turn: number, look: Tongue)
+	local from, to = at[1], at[2]
+	table.insert(DyingStar.bands, {
+		name = name,
+		color = color,
+		from = around(turn, look.radius[1], from),
+		to = around(turn, look.radius[2], to),
+		out = { -math.cos(turn) * look.radius[1] * 0.75, -math.sin(turn) * look.radius[1] * 0.75, (to - from) * 0.32 },
+		into = { 0, 0, (to - from) * 0.4 },
+		wide = look.wide,
+		clear = look.clear,
+		dots = look.dots,
+		runs = look.runs,
+		bright = look.bright,
+		shines = look.shines,
+		light = look.light,
+	})
+end
+DyingStar.SKIRT = 9
+for i = 1, DyingStar.SKIRT do
+	local turn = 2 * math.pi * i / DyingStar.SKIRT
+	flame("Skirt", "skirt", { 5.2, 17 + i % 3 * 0.8 }, turn, {
+		radius = { 3.5, 0.8 },
+		wide = { 4, 2.6 },
+		clear = { 0, 0.25 },
+		dots = 1,
+		runs = 0,
+		bright = 1.1,
+		shines = 0.45,
+		light = true,
+	})
+	flame("Streak", if i % 2 == 0 then "star" else "flame", { 6.5, 17 }, turn + 0.35, {
+		radius = { 3.2, 0.6 },
+		wide = { 1.3, 0.9 },
+		clear = { 0.1, 1 },
+		dots = 2,
+		runs = 1.1 + 0.17 * (i * 2 % 5),
+		bright = 1.4,
+		shines = 0.9,
+	})
+end
+for _, layer in
+	{ { color = "star", wide = 4.4, to = 16, bright = 1.4 }, { color = "core", wide = 3, to = 15, bright = 1.9 } }
+do
+	flame("Core", layer.color, { 4, layer.to }, 0, {
+		radius = { 0, 0 },
+		wide = { layer.wide, layer.wide * 0.6 },
+		clear = { 0, 0.1 },
+		dots = 1,
+		runs = 0,
+		bright = layer.bright,
+		shines = 0.7,
+		light = true,
+	})
+end
+
 DyingStar.air = {
-	-- A calm flame that always burns in the nozzle.
+	-- What comes loose at the end of the flame.
 	{
 		name = "Flame",
 		picture = "Puff",
 		color = "flame",
-		clear = 0.3,
-		at = { 0, 0, 7 },
-		rate = 22,
+		clear = 0.55,
+		at = { 0, 0, 11 },
+		rate = 12,
 		lasts = { 0.45, 0.7 },
-		size = { 5, 1 },
-		speed = { 11, 14 },
+		size = { 2.6, 1 },
+		speed = { 9, 12 },
 		spread = 5,
 		to = "Back",
 		shines = true,
 		light = true,
 	},
+	-- The light around the star.
 	{
-		name = "Core",
+		name = "Halo",
 		picture = "Dot",
-		color = "core",
-		clear = 0.2,
-		at = { 0, 0, 7 },
-		rate = 14,
-		lasts = { 0.35, 0.5 },
-		size = { 3.4, 1 },
-		speed = { 9, 12 },
-		spread = 2,
-		to = "Back",
+		color = "star",
+		clear = 0.6,
+		at = { 0, 0, -2.9 },
+		rate = 3,
+		lasts = { 1.3, 1.3 },
+		size = { 11, 11 },
+		speed = { 0, 0 },
+		spread = 0,
 		shines = true,
 	},
 	-- Sparks that are drawn into the nozzle with the streams.

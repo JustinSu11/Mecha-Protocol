@@ -13,16 +13,16 @@ A dying star in a cage of plates, like a Dyson sphere. Its fire is drawn off int
 | `Accent` | Gold rims, clamps, and the middle of each plate | `#e8bd78` | 2,200 | 1,500 |
 | `Hardware` | The foot, the bell of the nozzle and the spars | `#3a3542` | 1,602 | 900 |
 | `Detail` | Bolts | `#8d86a0` | 1,152 | 200 |
-| `Glow` | The star, its arcs, the streams, the lights and the flame in the nozzle. Darker fire is a shade of the brightest | `#ffcf7a` | 12,024 | 4,199 |
+| `Glow` | The star, its arcs, the streams, the lights and the flame in the nozzle. Darker fire is a shade of the brightest | `#ffcf7a` | 28,200 | 4,198 |
 
-**Two models:** every mech carries the light one, with 9,799 triangles and no bones. The closest few show the full one, with 21,798.
+**Two models:** every mech carries the light one, with 9,798 triangles and no bones. The closest few show the full one, with 37,974.
 
 **Bones:** 11 that move: the star, the streams, the lights on the spars, and eight groups of plates. `src/shared/DyingStar.luau` has how each one moves and all colors of the effect. `src/client/ShowpiecePlayer.luau` plays it.
 
-**The effect:** the star turns once in 18 seconds and glows a little brighter and darker. The streams wind around the axis like a screw, so turning them makes them run into the nozzle. Lights run along the spars the same way. The plates breathe 0.12 studs. A calm flame always burns in the nozzle, and the flame that every thruster has comes on top while the pilot boosts. The star never collapses.
+**The effect:** the star turns once in 18 seconds and glows a little brighter and darker. The streams wind around the axis like a screw, so turning them makes them run into the nozzle. In the model they are only thin threads. The glow is moving Roblox beams with Roblox's own soft dot on them, like the disk of the lightning dragon, so light runs from the star to the nozzle and no picture is needed. Lights run along the spars the same way. The plates breathe 0.12 studs. A calm flame always burns in the nozzle and reaches about 7 studs out of it: a red skirt that draws together, streaks that run down it, and a pale core. It is made of beams too. The big flame of every thruster comes on top while the pilot boosts. The star never collapses.
 
-**Different from the preview (Claude's choices):** the streams are solid ribbons and not see-through, and the red part of the flame in the nozzle is painted onto the bell.
+**Different from the preview (Claude's choices):** the flame has soft edges instead of a clear outline, and the red heat inside of the bell is part of the model. The first game version had solid streams, a thin puff of a flame and a coarser star. That was too far from the preview, so it was redone.
 
-**Checked by machine:** `lune run models` (both models have 6 meshes), the build script for the size, and `tests/dyingStar.luau` (little movement, nothing jumps, everything runs towards the nozzle, the flame leaves at the back).
+**Checked by machine:** `lune run models` (both models have 6 meshes), the build script for the size, and `tests/dyingStar.luau` (little movement, nothing jumps, everything runs towards the nozzle, the light has no gap between the star and the nozzle, the flame leaves at the back and reaches out of the bell).
 
-**Not checked:** Studio, so also not the upload, the colors on Roblox's materials, its real particles, how the calm flame and the boost flame look together, the speed with 32 mechs, and the wireframe view.
+**Not checked:** Studio, so also not which way the light on the beams runs there (the disk of the dragon ran the other way than expected), the upload, the colors on Roblox's materials, its real particles, how the calm flame and the boost flame look together, the speed with 32 mechs, and the wireframe view.

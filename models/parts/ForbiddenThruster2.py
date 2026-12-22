@@ -83,14 +83,14 @@ def sphere(cuts):
 
 def star():
     """The skin of the star: bright veins around dark patches, and a few lumps."""
-    points, faces = sphere(4)
+    points, faces = sphere(5)
     p = np.array(points)
     x, y, z = p.T
     warp = clouds(x * 2, y * 2, z * 2 + 7)
-    vein = veins(x * 3.4 + warp * 3, y * 3.4, z * 3.4)
-    soft = clouds(x * 8 + warp * 3, y * 8, z * 8 + 3)
+    vein = veins(x * 6 + warp * 3, y * 6, z * 6)
+    soft = clouds(x * 13 + warp * 3, y * 13, z * 13 + 3)
     dark = np.clip((clouds(x * 1.6 + 11, y * 1.6, z * 1.6) - 0.52) * 5, 0, 1)
-    heat = np.clip(0.22 + 0.44 * vein + 1.5 * (soft - 0.48), 0.05, 0.92) * (1 - 0.4 * dark)
+    heat = np.clip(0.20 + 0.46 * vein + 1.6 * (soft - 0.48), 0.03, 0.92) * (1 - 0.4 * dark)
     p = p * (RADIUS * (1 + 0.05 * (soft - 0.5)))[:, None] + np.array([0, STAR, 0])
     return p, faces, fire(heat)
 
@@ -132,7 +132,7 @@ def streams():
             v = i / 16
             wide = RADIUS * 0.80 + (1.15 - RADIUS * 0.80) * (1 - (1 - v) ** 2.1)
             line.append(rad(turn + v * 2.6, wide * (1 + 0.04 * math.sin(v * 9 + q)), STAR - RADIUS * 0.62 + (MOUTH - STAR + RADIUS * 0.62) * v))
-            sizes.append((0.25 - 0.09 * v) * (0.75 + 0.35 * math.sin(v * 11 + q * 2.4)) * min(1, 0.3 + v * 5))
+            sizes.append((0.13 - 0.04 * v) * (0.75 + 0.35 * math.sin(v * 11 + q * 2.4)) * min(1, 0.3 + v * 5))
             heat.append(0.47 + 0.20 * v + 0.16 * math.sin(v * 14 + q * 1.7))
         made.append(rope(line, sizes, heat, 4, 0.3))
     for q in range(3):
@@ -145,8 +145,8 @@ def streams():
                 apart = 0.34 * (1 - 0.6 * v) * math.sin(math.pi * min(1, 0.12 + v))
                 at = rad(math.tau * q / 3 + v * 3.4 + apart * math.cos(around) / wide, wide + apart * math.sin(around), STAR - 0.4 + (MOUTH - STAR + 0.4) * v)
                 line.append(at)
-                sizes.append((0.17 if k else 0.24) * (1 - 0.35 * v) * (1 + 0.3 * math.sin(v * 14 + q + k)) * min(1, 0.25 + v * 6))
-                heat.append(0.56 + 0.14 * math.sin(v * 12 + k * 2 + q) + 0.05 * v)
+                sizes.append((0.05 if k else 0.07) * (1 - 0.35 * v) * (1 + 0.3 * math.sin(v * 14 + q + k)) * min(1, 0.25 + v * 6))
+                heat.append(0.50 + 0.14 * math.sin(v * 12 + k * 2 + q) + 0.05 * v)
             made.append(rope(line, sizes, heat, 4))
     return made
 
@@ -164,7 +164,7 @@ def loops():
         for k in range(13):
             a = math.pi * k / 12
             line.append(Vector((0, STAR, 0)) + n * (RADIUS * 0.9 + high * math.sin(a)) + side * wide * math.cos(a))
-            sizes.append(0.09 + 0.05 * abs(math.cos(a)))
+            sizes.append(0.06 + 0.05 * abs(math.cos(a)))
         made.append(rope(line, sizes, [0.82] * 13, 4))
     return made
 
@@ -185,23 +185,23 @@ def turned(profile, sides, heat):
 
 
 def heated():
-    """The inside of the bell, red where the flame touches it. It ends in tongues."""
-    sides, points, heat = 48, [], []
-    for i in range(6):
-        t = 1 - i / 5
+    """The inside of the bell, red with dark patches where the flame leaves it. It fades into the steel."""
+    sides, rows, points, heat = 72, 10, [], []
+    for i in range(rows):
+        t = i / (rows - 1)
+        y = -5.42 - 3.0 * t
+        # The steel behind it starts 0.05 studs further out.
+        inner = float(np.interp(-(y + 4.6) / 5.4, [0.12, 0.35, 0.6, 0.84, 1], [2.0, 3.05, 4.05, 4.75, 5.05])) - 0.12
         for k in range(sides):
             a = math.tau * k / sides
-            tongue = float(clouds(np.array([math.cos(a) * 3]), np.array([math.sin(a) * 3]))[0]) - 0.5
-            y = -5.42 - t * (2.6 + 3.2 * tongue)
-            # The steel behind it starts 0.05 studs further out.
-            inner = np.interp(-(y + 4.6) / 5.4, [0.12, 0.35, 0.6, 0.84, 1], [2.0, 3.05, 4.05, 4.75, 5.05])
-            points.append(rad(a, float(inner) - 0.12, y))
-            heat.append(max(0.02, 0.44 - 0.38 * t + 0.6 * tongue * (1 - t)))
+            at = [np.array([v]) for v in (math.cos(a) * 2.6, math.sin(a) * 2.6, t * 2.2)]
+            points.append(rad(a, inner, y))
+            heat.append(max(0, (0.5 + 1.7 * (float(clouds(*at)[0]) - 0.5)) * (1 - t) ** 0.8))
     faces = []
-    for i in range(5):
+    for i in range(rows - 1):
         for k in range(sides):
             a, b = i * sides + k, i * sides + (k + 1) % sides
-            faces += [(a, b + sides, a + sides), (a, b, b + sides)]
+            faces += [(a, b + sides, b), (a, a + sides, b + sides)]
     return points, faces, fire(np.array(heat))
 
 
@@ -273,10 +273,10 @@ def plates():
         a = math.atan2(n.z, n.x)
         off = min(abs((a - spar(k) + math.pi) % math.tau - math.pi) for k in range(SPARS))
         # The ones under a spar are smaller and sit deeper, so they don't cut into it.
-        far, size = (3.95, 0.62) if off < 0.3 and abs(n.y) < 0.8 else (4.45, 0.86)
+        far, size = (3.95, 0.62) if off < 0.3 and abs(n.y) < 0.8 else (4.5, 0.80)
         flat = [q * (4.45 / q.dot(n)) - n * 4.45 for q in near]
         outline = sorted(((q.dot(u) * size, q.dot(w) * size) for q in flat), key=lambda q: math.atan2(q[1], q[0]))
-        turn = Matrix.Rotation(1.40 if n.x > 0 else -1.40, 4, "X")
+        turn = Matrix.Rotation(1.45 if n.x > 0 else -1.45, 4, "X")
         place = frame(Vector((0, STAR, 0)) + n * far, u, w) @ turn @ Matrix.Translation((0, 0, -0.12))
         group = int(((a / math.tau) % 1) * GROUPS / 2) + (GROUPS // 2 if n.y > 0 else 0)
         made.append((outline, place, group))
