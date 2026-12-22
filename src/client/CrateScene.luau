@@ -23,6 +23,7 @@ local FALL_FROM = 46
 local Aura = require(script.Parent:WaitForChild("CrateAura"))
 local Burst = require(script.Parent:WaitForChild("CrateBurst"))
 local Cases = require(script.Parent:WaitForChild("CrateModels"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 -- How far below the mech to look for the dock's deck.
 local DECK_BELOW = 20
 -- The plates behind the words at the top and bottom edge: how high they are and how far from the edge, in pixels.
@@ -141,6 +142,7 @@ local function run(show: Show): boolean
 	local middle = landed.Position + Vector3.yAxis * crateSize.Y / 2
 
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = "CrateScene"
 	gui.DisplayOrder = 10
 	gui.IgnoreGuiInset = true
@@ -158,7 +160,7 @@ local function run(show: Show): boolean
 	noBox.BackgroundTransparency = 1
 	skip.SelectionImageObject = noBox
 	-- On a short screen the words move up, clear of the plate below them.
-	local isShort = camera.ViewportSize.Y < AlertLayout.SMALL
+	local isShort = TvScale.at(camera.ViewportSize).Y < AlertLayout.SMALL
 	local wordsAt = if isShort then 0.66 else 0.76
 	-- The grade is the big news, and the part's own name stands below it.
 	local gradeName = addWords(skip, wordsAt, 54, Color3.new(1, 1, 1))

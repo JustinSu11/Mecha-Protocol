@@ -20,6 +20,7 @@ local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local SeasonScreen = {}
 
@@ -326,7 +327,7 @@ function SeasonScreen.start()
 	end
 
 	local function place()
-		local whole = menu.window.body.AbsoluteSize.Y
+		local whole = TvScale.size(menu.window.body).Y
 		local isShort = whole < SHORT
 		local around = if isShort then LOW_EDGE else EDGE
 		page.Position = UDim2.fromOffset(EDGE, around)
@@ -447,7 +448,7 @@ function SeasonScreen.start()
 	local function inView(): (number, number)
 		local wide = COLUMN + GAP
 		local first = track.CanvasPosition.X // wide + 1
-		local last = math.ceil((track.CanvasPosition.X + track.AbsoluteWindowSize.X) / wide)
+		local last = math.ceil((track.CanvasPosition.X + track.AbsoluteWindowSize.X / TvScale.now()) / wide)
 		return first, math.clamp(math.min(last, Season.LEVELS) - first + 1, 0, MOST_LIT)
 	end
 	-- What is hidden until its turn comes, so a scroll in between can't leave anything out.

@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local PadPick = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PadPick"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local Pad = {}
 
@@ -95,7 +96,8 @@ local function enter(window: Window, near: Vector2?)
 	local buttons: { GuiObject }, spots: { PadPick.Spot } = {}, {}
 	for _, item in window.frame:GetDescendants() do
 		if item:IsA("GuiButton") and item.Selectable and isShown(item) and isInView(item) then
-			local at = middle(item)
+			-- PadPick says how close two buttons of one line are in offsets, so a TV's bigger pixels are divided out.
+			local at = TvScale.at(middle(item))
 			table.insert(buttons, item)
 			table.insert(spots, {
 				x = at.X,
@@ -104,7 +106,8 @@ local function enter(window: Window, near: Vector2?)
 			})
 		end
 	end
-	local pick = PadPick.of(spots, if near then { x = near.X, y = near.Y } else nil)
+	local from = near and TvScale.at(near)
+	local pick = PadPick.of(spots, if from then { x = from.X, y = from.Y } else nil)
 	if pick then
 		select(buttons[pick])
 	end

@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Parts = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Parts"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local KindColumn = {}
 
@@ -72,7 +73,7 @@ function KindColumn.create(parent: Instance, onPick: (kind: Parts.Kind?) -> ()):
 	frame.Active = true
 	local list = Ui.list(frame, BIG.gap)
 	list:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-		frame.CanvasSize = UDim2.fromOffset(0, list.AbsoluteContentSize.Y)
+		frame.CanvasSize = UDim2.fromOffset(0, list.AbsoluteContentSize.Y / TvScale.now())
 	end)
 	frame.Parent = parent
 

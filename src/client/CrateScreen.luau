@@ -24,6 +24,7 @@ local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local CrateScreen = {}
 
@@ -113,7 +114,7 @@ function CrateScreen.start()
 	local best = 0
 	-- Makes the cards share the row's width, with room for the ribbon and the star that stick out.
 	local function fitOffers(shown: number)
-		local each = (offerRow.AbsoluteSize.X - (shown + 1) * OFFER_GAP) / math.max(shown, 1)
+		local each = (TvScale.size(offerRow).X - (shown + 1) * OFFER_GAP) / math.max(shown, 1)
 		local width = math.floor(math.clamp(each, 1, OFFER_MOST))
 		local tall = math.floor(width * OFFER_TALL)
 		for _, offer in offers do

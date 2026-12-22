@@ -23,6 +23,7 @@ local PartCard = require(script.Parent:WaitForChild("PartCard"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local BuilderUi = {}
 
@@ -393,7 +394,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	cardGrid.SortOrder = Enum.SortOrder.LayoutOrder
 	cardGrid.Parent = cardList
 	cardGrid:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-		cardList.CanvasSize = UDim2.fromOffset(0, cardGrid.AbsoluteContentSize.Y + 4)
+		cardList.CanvasSize = UDim2.fromOffset(0, cardGrid.AbsoluteContentSize.Y / TvScale.now() + 4)
 	end)
 	local empty = Ui.label(root, "", 15, Ui.fonts.strong)
 	empty.BackgroundColor3 = Ui.colors.steel
@@ -655,7 +656,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		local rows = detailList:FindFirstChildOfClass("UIListLayout")
 		if layout and room and rows then
 			local fit = if layout.compact then SMALL else BIG
-			local tall = fit.strip + rows.AbsoluteContentSize.Y + 2 * fit.inset
+			local tall = fit.strip + rows.AbsoluteContentSize.Y / TvScale.now() + 2 * fit.inset
 			detail.Size = UDim2.fromOffset(room.w, math.min(tall, room.h))
 		end
 	end

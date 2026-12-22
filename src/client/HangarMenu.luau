@@ -15,6 +15,7 @@ local Track = require(script.Parent:WaitForChild("Track"))
 local UiImages = require(script.Parent:WaitForChild("UiImages"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local HangarMenu = {}
 
@@ -204,7 +205,7 @@ local function arrange()
 	if not made then
 		return
 	end
-	local screen = made.gui.AbsoluteSize
+	local screen = TvScale.size(made.gui)
 	local isFolded, piloting = EdgeColumn.folds(screen.X, screen.Y), isPiloting()
 	local shown: { Edge } = {}
 	for _, edge in edges do
@@ -260,6 +261,7 @@ end
 -- Makes the hamburger button, with the panel that goes behind the open buttons.
 local function makeFold(): Fold
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = "FoldedMenu"
 	-- Behind the buttons themselves.
 	gui.DisplayOrder = 1
@@ -363,6 +365,7 @@ function HangarMenu.create(
 	local player = Players.LocalPlayer
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = name
 	-- In front of the match text, which the window covers on a phone.
 	gui.DisplayOrder = 2
@@ -371,12 +374,12 @@ function HangarMenu.create(
 	local canOpen = false
 	local setWanted = HangarMenu.addEdge(toggle, slot, function()
 		if place then
-			place(toggle, gui.AbsoluteSize)
+			place(toggle, TvScale.size(gui))
 			return
 		end
 		local piloting = isPiloting()
 		local row = if piloting then EdgeColumn.pilotRow(slot) else slot
-		toggle.Position = UDim2.fromOffset(10, EdgeColumn.middle(row, gui.AbsoluteSize.Y, piloting))
+		toggle.Position = UDim2.fromOffset(10, EdgeColumn.middle(row, TvScale.size(gui).Y, piloting))
 	end)
 	local window = ShopUi.window(gui, name)
 	local frame = window.frame
@@ -447,7 +450,7 @@ function HangarMenu.create(
 				-- A page is one panel at the right, and the hangar behind the picked thing stays clear.
 				panel.BackgroundTransparency = if on then ShopUi.PANEL_FADE else 1
 				frame.BackgroundTransparency = if on then 1 else SHOP_FADE
-				local tall = if rows then rows.AbsoluteContentSize.Y + 2 * SHOP_INSET else math.huge
+				local tall = if rows then rows.AbsoluteContentSize.Y / TvScale.now() + 2 * SHOP_INSET else math.huge
 				fit.MaxSize = Vector2.new(math.huge, if on then tall else math.huge)
 				if on then
 					panel.Position += UDim2.fromOffset(0, PAGE_GAP)
@@ -548,8 +551,11 @@ function HangarMenu.addTab(menu: Menu, name: string, open: () -> ())
 	local function showTab()
 		local tab = tabs[name]
 		if row and row:IsA("ScrollingFrame") and tab then
-			local left = tab.AbsolutePosition.X - row.AbsolutePosition.X + row.CanvasPosition.X
-			local middle = left + tab.AbsoluteSize.X / 2 - row.AbsoluteSize.X / 2
+			local past = tab.AbsolutePosition.X
+				+ tab.AbsoluteSize.X / 2
+				- row.AbsolutePosition.X
+				- row.AbsoluteSize.X / 2
+			local middle = row.CanvasPosition.X + past / TvScale.now()
 			row.CanvasPosition = Vector2.new(math.max(0, middle), 0)
 		end
 	end

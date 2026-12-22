@@ -1,0 +1,77 @@
+--!strict
+-- Draws our screens bigger on a TV. A UIScale multiplies offsets and text sizes, but AbsoluteSize, AbsolutePosition
+-- and input positions stay in real pixels, so code that turns one into an offset divides it here first.
+local GuiService = game:GetService("GuiService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local TvFit = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("TvFit"))
+
+local TvScale = {}
+
+local NAME = "TvScale"
+
+local screens: { [ScreenGui]: true } = {}
+
+-- Worked out on every call, so it is right even before the screens hear of a change.
+function TvScale.now(): number
+	local camera = workspace.CurrentCamera
+	-- Roblox's docs say to ask this to tell a TV apart, not IsTenFootInterface.
+	local isTv = GuiService.ViewportDisplaySize == Enum.DisplaySize.Large
+	return TvFit.scale(isTv, if camera then camera.ViewportSize.Y else 0)
+end
+
+-- How big something is, in the units that offsets use.
+function TvScale.size(item: GuiBase2d): Vector2
+	return item.AbsoluteSize / TvScale.now()
+end
+
+-- Real screen pixels in the units that offsets use.
+function TvScale.at(point: Vector2): Vector2
+	return point / TvScale.now()
+end
+
+local function apply(gui: ScreenGui)
+	local found = gui:FindFirstChild(NAME)
+	local scale = TvScale.now()
+	-- Other devices get no UIScale at all.
+	if scale == 1 then
+		if found then
+			found:Destroy()
+		end
+		return
+	end
+	local made = if found and found:IsA("UIScale") then found else Instance.new("UIScale")
+	made.Name = NAME
+	made.Scale = scale
+	made.Parent = gui
+end
+
+local function applyAll()
+	for gui in screens do
+		apply(gui)
+	end
+end
+
+-- Call for every ScreenGui we make. Roblox's own screens are left alone.
+function TvScale.fit(gui: ScreenGui)
+	screens[gui] = true
+	gui.Destroying:Connect(function()
+		screens[gui] = nil
+	end)
+	apply(gui)
+end
+
+local watched: RBXScriptConnection? = nil
+local function watchCamera()
+	if watched then
+		watched:Disconnect()
+	end
+	local camera = workspace.CurrentCamera
+	watched = if camera then camera:GetPropertyChangedSignal("ViewportSize"):Connect(applyAll) else nil
+	applyAll()
+end
+GuiService:GetPropertyChangedSignal("ViewportDisplaySize"):Connect(applyAll)
+workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(watchCamera)
+watchCamera()
+
+return TvScale

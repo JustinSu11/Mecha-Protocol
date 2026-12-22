@@ -25,6 +25,7 @@ local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 local StatsLink = require(script.Parent:WaitForChild("StatsLink"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local StatsScreen = {}
 
@@ -196,7 +197,8 @@ function StatsScreen.start()
 	local render: () -> ()
 
 	local function isSmall(): boolean
-		return body.AbsoluteSize.Y + ShopUi.HEADER_HEIGHT < SHORT or body.AbsoluteSize.X < NARROW
+		local size = TvScale.size(body)
+		return size.Y + ShopUi.HEADER_HEIGHT < SHORT or size.X < NARROW
 	end
 	local function pick(big: number, small: number): number
 		return if isSmall() then small else big
@@ -643,7 +645,7 @@ function StatsScreen.start()
 		for name, button in tabs do
 			ShopUi.pickTab(button, name == tab)
 		end
-		local size = body.AbsoluteSize
+		local size = TvScale.size(body)
 		local isUpright = size.X < size.Y
 		local isList = tab == HERE and not seen
 		local margin, top = pick(16, 8), pick(14, 8)

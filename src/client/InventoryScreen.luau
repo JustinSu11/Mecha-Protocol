@@ -20,6 +20,7 @@ local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local TitlesScreen = require(script.Parent:WaitForChild("TitlesScreen"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local InventoryScreen = {}
 
@@ -131,7 +132,7 @@ function InventoryScreen.start()
 	grid.SortOrder = Enum.SortOrder.LayoutOrder
 	grid.Parent = shelf
 	grid:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-		shelf.CanvasSize = UDim2.fromOffset(0, grid.AbsoluteContentSize.Y + 4)
+		shelf.CanvasSize = UDim2.fromOffset(0, grid.AbsoluteContentSize.Y / TvScale.now() + 4)
 	end)
 	shelf.Parent = list
 	local cards: { [string]: PartCard.Card } = {}
@@ -360,11 +361,11 @@ function InventoryScreen.start()
 		-- The panel is as tall as what is in it, up to the room it has.
 		local fit = if layout.small then SMALL else BIG
 		local rows = about:FindFirstChildOfClass("UIListLayout")
-		local tall = fit.strip + fit.inset + (if rows then rows.AbsoluteContentSize.Y else room.h)
+		local tall = fit.strip + fit.inset + (if rows then rows.AbsoluteContentSize.Y / TvScale.now() else room.h)
 		side.Size = UDim2.fromOffset(room.w, math.min(tall, room.h))
 	end
 	local function arrange()
-		local size = body.AbsoluteSize
+		local size = TvScale.size(body)
 		if size.X <= 0 or size.Y <= 0 then
 			return
 		end

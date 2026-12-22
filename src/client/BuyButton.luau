@@ -10,6 +10,7 @@ local UiText = require(Shared:WaitForChild("UiText"))
 local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
 local UiImages = require(script.Parent:WaitForChild("UiImages"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local BuyButton = {}
 
@@ -108,7 +109,7 @@ local function layer(parent: Instance, out: number): ImageLabel
 	image.Position = UDim2.fromOffset(-out, -out)
 	image.Size = UDim2.new(1, 2 * out, 1, 2 * out)
 	local function fit()
-		image.SliceScale = math.max(image.AbsoluteSize.Y, 1) / IMAGE_TALL
+		image.SliceScale = math.max(TvScale.size(image).Y, 1) / IMAGE_TALL
 	end
 	image:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 	image.Parent = parent
@@ -149,7 +150,7 @@ local function make(button: TextButton): Plate
 	local current: Mode = "Can"
 	local function write()
 		local offer = BuyText.read(button.Text)
-		local isTall = button.AbsoluteSize.Y >= TWO_LINES and offer ~= nil
+		local isTall = TvScale.size(button).Y >= TWO_LINES and offer ~= nil
 		local small, big = math.round(button.TextSize * WORDS), math.round(button.TextSize * PRICE)
 		words.Visible = isTall
 		words.Size, words.Position = UDim2.new(1, -20, 0.4, 0), UDim2.fromOffset(10, 3)

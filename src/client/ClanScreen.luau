@@ -24,6 +24,7 @@ local Pad = require(script.Parent:WaitForChild("Pad"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local ClanScreen = {}
 
@@ -176,7 +177,7 @@ function ClanScreen.start()
 	local pressedAt, isLate = -math.huge, false
 
 	local function isSmall(): boolean
-		local size = body.AbsoluteSize
+		local size = TvScale.size(body)
 		return size.Y + ShopUi.HEADER_HEIGHT < SHORT or size.X < NARROW
 	end
 	local function pick(big: number, small: number): number
@@ -373,7 +374,7 @@ function ClanScreen.start()
 	end
 	-- The list in the middle of the panel. It scrolls once its rows need more than the room that is left.
 	local function listAt(y: number, tall: number, foot: number): (ScrollingFrame, number)
-		local shown = math.max(math.min(tall, body.AbsoluteSize.Y - 2 * pick(14, 8) - y - foot), 0)
+		local shown = math.max(math.min(tall, TvScale.size(body).Y - 2 * pick(14, 8) - y - foot), 0)
 		local list = Instance.new("ScrollingFrame")
 		list.Selectable = false
 		list.Name = "List"
@@ -956,7 +957,7 @@ function ClanScreen.start()
 		local width = if page == "Start" then pick(560, 500) else pick(640, 520)
 		local margin = pick(16, 8)
 		local top = pick(14, 8)
-		local size = body.AbsoluteSize
+		local size = TvScale.size(body)
 		local isWide = size.X > size.Y + ShopUi.HEADER_HEIGHT
 		local most = if isWide then math.floor(size.X * PANEL_SHARE) else size.X - 2 * margin
 		width = math.min(width, most)

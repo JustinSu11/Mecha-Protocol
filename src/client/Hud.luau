@@ -19,6 +19,7 @@ local ResultsBand = require(script.Parent:WaitForChild("ResultsBand"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local Wheel = require(script.Parent:WaitForChild("Wheel"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Ability = require(Shared:WaitForChild("Ability"))
 local AlertLayout = require(Shared:WaitForChild("AlertLayout"))
@@ -178,7 +179,7 @@ local function createPlate(parent: Instance): Plate
 	block.ZIndex = 2
 	block.Parent = parent
 	local function fitBlock()
-		block.Size = UDim2.fromOffset(4, frame.AbsoluteSize.Y)
+		block.Size = UDim2.fromOffset(4, TvScale.size(frame).Y)
 		block.Visible = frame.Visible
 	end
 	frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitBlock)
@@ -224,7 +225,7 @@ local function createPlate(parent: Instance): Plate
 			for at = 1, #lines do
 				local found = slots[at]
 				if found and found.label.Visible then
-					widest = math.max(widest, found.label.AbsoluteSize.X)
+					widest = math.max(widest, TvScale.size(found.label).X)
 				end
 			end
 			least.Size = UDim2.fromOffset(if isSmall then SMALL_WIDTH else WIDTH, 0)
@@ -482,6 +483,7 @@ function Hud.start()
 	local state = assert(ReplicatedStorage:WaitForChild("MatchState", math.huge))
 
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = "MatchHud"
 	gui.ResetOnSpawn = false
 	local top = Instance.new("Frame")
@@ -502,6 +504,7 @@ function Hud.start()
 	-- Alerts stand in the top right corner, clear of the middle of the screen.
 	local playerGui = player:WaitForChild("PlayerGui")
 	local alertGui = Instance.new("ScreenGui")
+	TvScale.fit(alertGui)
 	alertGui.Name = "Alerts"
 	alertGui.DisplayOrder = 5
 	alertGui.ResetOnSpawn = false
@@ -553,7 +556,7 @@ function Hud.start()
 
 	local function refresh()
 		local fighter = readFighter(player)
-		local screen, inElevator = alertGui.AbsoluteSize, isInElevator(player)
+		local screen, inElevator = TvScale.size(alertGui), isInElevator(player)
 		local isNarrow = screen.X < SMALL
 		local phase, winner = state:GetAttribute("Phase"), state:GetAttribute("Winner")
 		local isShort = screen.Y < SMALL
@@ -684,10 +687,10 @@ function Hud.start()
 		end
 		local gap = if isShort then SHORT_ALERT_GAP else ALERT_GAP
 		local isOver = #lines > 0 and not (isAside and ownScore ~= nil)
-		local below = teamRoom + (if isOver then plate.frame.AbsoluteSize.Y + gap else 0)
+		local below = teamRoom + (if isOver then TvScale.size(plate.frame).Y + gap else 0)
 		if hasCard then
 			local band = resultsBand.frame
-			below = band.AbsolutePosition.Y - alertGui.AbsolutePosition.Y + band.AbsoluteSize.Y + gap
+			below = TvScale.at(band.AbsolutePosition - alertGui.AbsolutePosition).Y + TvScale.size(band).Y + gap
 		end
 		skip.Visible = step ~= nil and #lines > 0
 		skip.Position = UDim2.new(0.5, 0, 0.02, below)
@@ -697,11 +700,13 @@ function Hud.start()
 		if skip.Visible then
 			local at, size = plate.frame.AbsolutePosition, plate.frame.AbsoluteSize
 			local button = skip.AbsolutePosition
+			-- In screen pixels, like everything the guide keeps clear of.
+			local scale = TvScale.now()
 			Guide.keepClear({
 				left = math.min(at.X, button.X),
-				right = math.max(at.X + size.X, button.X + SKIP_WIDTH),
+				right = math.max(at.X + size.X, button.X + SKIP_WIDTH * scale),
 				top = math.min(at.Y, button.Y),
-				bottom = button.Y + SKIP_HEIGHT,
+				bottom = button.Y + SKIP_HEIGHT * scale,
 			})
 		else
 			Guide.keepClear(nil)

@@ -23,6 +23,7 @@ local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local FeaturedScreen = {}
 
@@ -171,8 +172,8 @@ function FeaturedScreen.start()
 	end
 
 	local function place()
-		local width = panel.AbsoluteSize.X - 28
-		local visible = panel.AbsoluteSize.Y - 28
+		local width = TvScale.size(panel).X - 28
+		local visible = TvScale.size(panel).Y - 28
 		local isShort = visible < SHORT
 		local isWide = width >= (if isShort then SHORT_SIDE_BY_SIDE else SIDE_BY_SIDE)
 		local sideHeight = 2 * CARD_HEIGHT + GAP

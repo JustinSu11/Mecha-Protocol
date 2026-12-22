@@ -8,6 +8,7 @@ local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local AchievementScreen = {}
 
@@ -62,7 +63,7 @@ function AchievementScreen.start()
 				`{UiText.number(count)} of {UiText.number(item.goal)} {Achievements.FEATS[item.feat]}`,
 				if isDone then "DONE" else `{math.floor(UiText.share(count, item.goal) * 100)}%`
 			)
-			local extra = math.max(0, math.ceil(row.detail.TextBounds.Y) - GOAL_LINE)
+			local extra = math.max(0, math.ceil(row.detail.TextBounds.Y / TvScale.now()) - GOAL_LINE)
 			row.button.Size = UDim2.new(1, 0, 0, ROW_HEIGHT + extra)
 			rewards[item.id].Position = UDim2.fromOffset(12, REWARD_AT + extra)
 			row.title.TextColor3 = if isDone then Ui.colors.good else Ui.colors.bone

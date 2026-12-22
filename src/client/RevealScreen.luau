@@ -17,6 +17,7 @@ local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local RevealScreen = {}
 
@@ -65,6 +66,7 @@ end
 
 local function make(): Screen
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = "Reveal"
 	-- Above the shop window.
 	gui.DisplayOrder = 10
@@ -135,7 +137,7 @@ local function make(): Screen
 	local lines = 0
 	local function place(rowCount: number): RevealLayout.Layout
 		lines = rowCount
-		local layout = RevealLayout.of(gui.AbsoluteSize.X, gui.AbsoluteSize.Y, rowCount)
+		local layout = RevealLayout.of(TvScale.size(gui).X, TvScale.size(gui).Y, rowCount)
 		banner.Position = UDim2.fromOffset(layout.banner.x, layout.banner.y)
 		banner.Size = UDim2.fromOffset(0, layout.banner.h)
 		banner.TextSize = if layout.isCompact then 17 else 22

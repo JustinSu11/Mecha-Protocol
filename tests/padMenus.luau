@@ -81,6 +81,8 @@ local GuiService: any = { MenuIsOpen = false }
 local bound: { [string]: { run: any, keys: { any } } } = {}
 local beat: (number) -> ()
 local onPad = true
+-- How much bigger the screens are drawn, as on a TV.
+local tvScale = 1
 local services: { [string]: any } = {
 	GuiService = GuiService,
 	ContextActionService = {
@@ -132,6 +134,11 @@ local Pad = luau.load(luau.compile(fs.readFile("src/client/Pad.luau")), {
 		require = function(name)
 			return if name == "PadPick"
 				then PadPick
+				elseif name == "TvScale" then {
+					at = function(point)
+						return point / tvScale
+					end,
+				}
 				else {
 					onPad = function()
 						return onPad
@@ -217,6 +224,20 @@ assert(GuiService.SelectedObject == upper, "left on the D-pad doesn't go to the 
 assert(upper.NextSelectionDown == lower and lower.NextSelectionUp == upper, "the menu buttons aren't joined")
 press(Enum.KeyCode.ButtonB)
 assert(GuiService.SelectedObject == nil, "B doesn't leave the menu buttons")
+
+-- A TV draws everything bigger, so two buttons on one line are further apart in pixels there.
+tvScale = 3
+local bigGui = make("Gui")
+local big = make("Frame", bigGui)
+Pad.watch(big, nil, make("Button", big, 700, 0))
+big.GetDescendants()[1].Visible = false
+make("Button", big, 300, 100)
+local leftmost = make("Button", big, 0, 130)
+beat(0.02)
+assert(GuiService.SelectedObject == leftmost, "on a TV a window doesn't start at the left of its first line")
+big.Visible = false
+beat(0.02)
+tvScale = 1
 
 -- With a mouse nothing gets selected.
 onPad = false

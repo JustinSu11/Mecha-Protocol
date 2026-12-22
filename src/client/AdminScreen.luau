@@ -18,6 +18,7 @@ local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local AdminScreen = {}
 
@@ -345,6 +346,7 @@ local function startBanner(player: Player)
 		return
 	end
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = "AdminAnnouncement"
 	gui.DisplayOrder = 5
 	gui.ResetOnSpawn = false
@@ -404,6 +406,7 @@ function AdminScreen.start()
 	local admin: RemoteFunction = remote
 
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = "Admin"
 	-- In front of every other window, because admins use it during a match too.
 	gui.DisplayOrder = 4
@@ -437,7 +440,7 @@ function AdminScreen.start()
 	most.MaxSize = Vector2.new(1220, 660)
 	most.Parent = frame
 	local function fit()
-		local size = gui.AbsoluteSize
+		local size = TvScale.size(gui)
 		local shrink = if size.Y < COMPACT_BELOW then COMPACT_SCALE else 1
 		scale.Scale = shrink
 		stage.Size = UDim2.fromScale(1 / shrink, 1 / shrink)
@@ -686,7 +689,7 @@ function AdminScreen.start()
 	local give = card(pair, "GIVE", 1)
 	local move = card(pair, "MOVE AND HEAL", 2)
 	pair:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-		local wide = pair.AbsoluteSize.X / scale.Scale >= SIDE_BY_SIDE
+		local wide = TvScale.size(pair).X / scale.Scale >= SIDE_BY_SIDE
 		pairLayout.FillDirection = if wide then Enum.FillDirection.Horizontal else Enum.FillDirection.Vertical
 		give.Size = if wide then UDim2.new(0.6, -7, 0, 0) else UDim2.fromScale(1, 0)
 		move.Size = if wide then UDim2.new(0.4, -7, 0, 0) else UDim2.fromScale(1, 0)
@@ -1239,11 +1242,9 @@ function AdminScreen.start()
 		local blockers: { ScreenFit.Box } = {}
 		local function avoid(piece: Instance?)
 			if piece and piece ~= open and piece:IsA("GuiObject") and isShown(piece) and piece.AbsoluteSize.X > 0 then
-				local at = piece.AbsolutePosition - gui.AbsolutePosition
-				table.insert(
-					blockers,
-					{ x = at.X, y = at.Y, width = piece.AbsoluteSize.X, height = piece.AbsoluteSize.Y }
-				)
+				local at = TvScale.at(piece.AbsolutePosition - gui.AbsolutePosition)
+				local size = TvScale.size(piece)
+				table.insert(blockers, { x = at.X, y = at.Y, width = size.X, height = size.Y })
 			end
 		end
 		local hud = playerGui:FindFirstChild("MatchHud")
@@ -1255,7 +1256,7 @@ function AdminScreen.start()
 		for _, control in CollectionService:GetTagged(Ui.CONTROL) do
 			avoid(control)
 		end
-		local screen = gui.AbsoluteSize
+		local screen = TvScale.size(gui)
 		local corner = EdgeColumn.admin(screen.X, screen.Y)
 		local home: ScreenFit.Box = { x = corner.x, y = corner.y, width = 96, height = 44 }
 		open.Position = UDim2.fromOffset(ScreenFit.free(home, blockers, screen.X, screen.Y - THUMB, 8))

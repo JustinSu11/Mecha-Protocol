@@ -38,6 +38,7 @@ local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Track = require(script.Parent:WaitForChild("Track"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local Builder = {}
 
@@ -356,8 +357,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 
 	local function arrange()
 		local layout = BuilderLayout.of(
-			gui.AbsoluteSize.X,
-			gui.AbsoluteSize.Y,
+			TvScale.size(gui).X,
+			TvScale.size(gui).Y,
 			drawer,
 			tool == "Paint",
 			tab == nil or tab == "Structure"
@@ -371,8 +372,14 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		screen.arrange(layout)
 		missing.arrange(layout)
 		stage.look(looking)
-		local corner, free = gui.AbsolutePosition, layout.free
-		stage.frame({ x = corner.X + free.x, y = corner.Y + free.y, w = free.w, h = free.h })
+		local corner, free, scale = gui.AbsolutePosition, layout.free, TvScale.now()
+		-- The camera counts in screen pixels.
+		stage.frame({
+			x = corner.X + free.x * scale,
+			y = corner.Y + free.y * scale,
+			w = free.w * scale,
+			h = free.h * scale,
+		})
 	end
 
 	-- How many parts nothing joins to the rest of the mech, in words. Nothing if every part is joined.
@@ -863,7 +870,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		end
 		pressed.last = at
 		pressed.travel += moved.Magnitude
-		pressed.isDrag = pressed.isDrag or pressed.travel > TAP_SLOP
+		pressed.isDrag = pressed.isDrag or pressed.travel / TvScale.now() > TAP_SLOP
 		if pressed.isDrag and not isPinching then
 			stage.turn(moved.X, moved.Y)
 		end
@@ -1073,6 +1080,7 @@ function Builder.start()
 	end
 	local remotes: Remotes = { load = load, save = save, saveSchemes = saveSchemes }
 	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
 	gui.Name = "Builder"
 	gui.ResetOnSpawn = false
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling

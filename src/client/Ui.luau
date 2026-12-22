@@ -9,6 +9,7 @@ local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Grades = require(Shared:WaitForChild("Grades"))
 local GridFit = require(Shared:WaitForChild("GridFit"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local Ui = {}
 
@@ -197,7 +198,7 @@ function Ui.tape(parent: Instance, height: number): Frame
 	tape.ClipsDescendants = true
 	local made = 0
 	local function fill()
-		while made * STRIPE_EVERY < tape.AbsoluteSize.X + STRIPE_EVERY do
+		while made * STRIPE_EVERY < TvScale.size(tape).X + STRIPE_EVERY do
 			local stripe = Instance.new("Frame")
 			stripe.AnchorPoint = Vector2.new(0.5, 0.5)
 			stripe.Position = UDim2.new(0, made * STRIPE_EVERY, 0.5, 0)
@@ -271,7 +272,7 @@ function Ui.scroll(parent: Instance, gap: number?, inset: number?): ScrollingFra
 	local layout = Ui.list(scroll, gap or 6)
 	-- Roblox's automatic size cut off the end of long lists on phones.
 	layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-		scroll.CanvasSize = UDim2.fromOffset(0, layout.AbsoluteContentSize.Y + 2 * around)
+		scroll.CanvasSize = UDim2.fromOffset(0, layout.AbsoluteContentSize.Y / TvScale.now() + 2 * around)
 	end)
 	scroll.Parent = parent
 	return scroll
@@ -376,7 +377,7 @@ function Ui.fitText(label: TextLabel | TextButton, least: number?)
 	local function measure()
 		latest += 1
 		local this = latest
-		width = label.AbsoluteSize.X
+		width = TvScale.size(label).X
 		if width <= 0 then
 			return
 		end
@@ -396,7 +397,7 @@ function Ui.fitText(label: TextLabel | TextButton, least: number?)
 	end
 	label:GetPropertyChangedSignal("Text"):Connect(measure)
 	label:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-		if label.AbsoluteSize.X ~= width then
+		if TvScale.size(label).X ~= width then
 			measure()
 		end
 	end)
@@ -432,7 +433,7 @@ function Ui.grid(parent: Instance, count: number, perRow: number, order: number)
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = grid
 	local function fit()
-		layout.CellSize = UDim2.fromOffset(GridFit.cell(grid.AbsoluteSize.X, perRow, CHIP_GAP), CHIP_HEIGHT)
+		layout.CellSize = UDim2.fromOffset(GridFit.cell(TvScale.size(grid).X, perRow, CHIP_GAP), CHIP_HEIGHT)
 	end
 	grid:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 	grid.Parent = parent
@@ -519,7 +520,7 @@ function Ui.cards(parent: Instance, order: number, isEven: boolean?): Frame
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = grid
 	local function fit()
-		local width = grid.AbsoluteSize.X
+		local width = TvScale.size(grid).X
 		local columns = GridFit.columns(width, ITEM_WIDTH, ITEM_GAP)
 		if isEven then
 			local count = 0
@@ -532,7 +533,7 @@ function Ui.cards(parent: Instance, order: number, isEven: boolean?): Frame
 	end
 	grid:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 	layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-		grid.Size = UDim2.new(1, 0, 0, layout.AbsoluteContentSize.Y)
+		grid.Size = UDim2.new(1, 0, 0, layout.AbsoluteContentSize.Y / TvScale.now())
 	end)
 	if isEven then
 		grid.ChildAdded:Connect(function(card)

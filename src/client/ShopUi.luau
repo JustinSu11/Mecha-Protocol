@@ -17,6 +17,7 @@ local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local ShopUi = {}
 
@@ -492,7 +493,7 @@ function ShopUi.cards(parent: Instance, order: number, isEven: boolean?): Frame
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = grid
 	local function fit()
-		local width = grid.AbsoluteSize.X
+		local width = TvScale.size(grid).X
 		local columns = GridFit.columns(width, ITEM_WIDTH, ITEM_GAP)
 		if width < NARROW then
 			columns = math.min(columns, NARROW_COLUMNS)
@@ -508,7 +509,7 @@ function ShopUi.cards(parent: Instance, order: number, isEven: boolean?): Frame
 	end
 	grid:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 	layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-		grid.Size = UDim2.new(1, 0, 0, layout.AbsoluteContentSize.Y + 2)
+		grid.Size = UDim2.new(1, 0, 0, layout.AbsoluteContentSize.Y / TvScale.now() + 2)
 	end)
 	if isEven then
 		grid.ChildAdded:Connect(function(card)

@@ -18,6 +18,7 @@ local OfferCard = require(script.Parent:WaitForChild("OfferCard"))
 local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local StarterCard = {}
 
@@ -274,7 +275,8 @@ function StarterCard.create(panel: ScrollingFrame, order: number, isShown: () ->
 	end
 
 	local function fit()
-		local width, height = OfferFit.wide({ width = row.AbsoluteSize.X, height = panel.AbsoluteWindowSize.Y })
+		local width, height =
+			OfferFit.wide({ width = TvScale.size(row).X, height = panel.AbsoluteWindowSize.Y / TvScale.now() })
 		card.button.Size = UDim2.fromOffset(width, height)
 		row.Size = UDim2.new(1, 0, 0, height)
 	end
