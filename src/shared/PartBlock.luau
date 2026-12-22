@@ -5,6 +5,7 @@ local RunService = game:GetService("RunService")
 local Barrel = require("./Barrel")
 local Chassis = require("./Chassis")
 local EffectColor = require("./EffectColor")
+local Fork = require("./Fork")
 local LegSkin = require("./LegSkin")
 local MechLayout = require("./MechLayout")
 local Paint = require("./Paint")
@@ -365,6 +366,9 @@ local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: n
 		LegSkin.split(block, skin, root, Parts.jobs[id])
 	elseif Parts.jobs[id] == "Track" or Parts.jobs[id] == "HoverPad" then
 		freeSpinners(block, skin, root)
+	end
+	if Parts.jobs[id] == "Wheel" then
+		Fork.hold(block, skin, root)
 	end
 	-- A borrowed model has other pieces under the same names.
 	local passive = Passives.of(id)

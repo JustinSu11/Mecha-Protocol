@@ -54,6 +54,8 @@ export type Scene = {
 	air: { Air },
 	lamps: { Lamp },
 	ground: Ground?,
+	-- The model rolls, and the effect doesn't roll with it.
+	rolls: boolean?,
 }
 
 -- Gives the colors for a palette number. The same number always gives the same table.

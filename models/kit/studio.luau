@@ -148,6 +148,10 @@ local function build(spec): Model
 			part:SetAttribute("Roller", true)
 			part:SetAttribute("RollerDiameter", mesh.roller)
 		end
+		if string.match(mesh.c, "%.Fork$") then
+			-- src/shared/Fork.luau keeps it still while the wheel rolls.
+			part:SetAttribute("Fork", true)
+		end
 		if string.match(mesh.c, "%.Scene$") then
 			-- src/shared/Upright.luau turns it on walls and underneath.
 			part:SetAttribute("InScene", true)
