@@ -15,6 +15,7 @@ import json
 import os
 import struct
 import sys
+import zlib
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -37,6 +38,8 @@ SCENE = "Scene"
 FORK = "Fork"
 # What comes after the name of a showpiece for its full model with bones, as in src/shared/Upright.luau.
 FULL = "Full"
+# The pictures of a look, next to its .glb as <look><picture>.png. studio.luau says what each becomes.
+PICTURES = ("Grid", "Band")
 WIDTH = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
 
 
@@ -170,6 +173,33 @@ def to_gltf(v):
     return [v[0], v[2], -v[1]]
 
 
+def picture_of(path, piece):
+    """A picture of one color, as models/looks/Blueprint.py writes it: how solid its spots are, row by row, as pairs of a
+    value and how many spots in a row have it."""
+    with open(path, "rb") as f:
+        data = f.read()
+    at, packed = 8, b""
+    while at < len(data):
+        length, kind = struct.unpack(">I4s", data[at : at + 8])
+        if kind == b"IHDR":
+            size = struct.unpack(">I", data[at + 8 : at + 12])[0]
+        elif kind == b"IDAT":
+            packed += data[at + 8 : at + 8 + length]
+        at += length + 12
+    rows, wide = zlib.decompress(packed), 1 + 4 * size
+    runs = []
+    for y in range(size):
+        row = rows[y * wide : (y + 1) * wide]
+        if row[0] != 0 or row[1:4] * size != b"".join(row[i : i + 3] for i in range(1, wide, 4)):
+            raise SystemExit(f"{path}: not a plain picture of one color")
+        for solid in row[4::4]:
+            if runs and runs[-2] == solid:
+                runs[-1] += 1
+            else:
+                runs += [solid, 1]
+    return {"c": piece, "size": size, "color": rows[1:4].hex(), "runs": runs}
+
+
 def model(name, meshes, assets):
     for mesh in meshes:
         known = assets.get(f"{name}.{mesh['c']}")
@@ -225,7 +255,16 @@ def main():
     for file in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
         if file.endswith(".glb"):
             name = f"{file[:-4]}Look"
-            write(jobs, name, {"look": model(name, meshes_of(os.path.join(folder, file)), assets)})
+            look = model(name, meshes_of(os.path.join(folder, file)), assets)
+            look["pictures"] = []
+            for piece in PICTURES:
+                path = os.path.join(folder, f"{file[:-4]}{piece}.png")
+                known = assets.get(f"{name}.{piece}")
+                if known:
+                    look["pictures"].append({"c": piece, "asset": known})
+                elif os.path.exists(path):
+                    look["pictures"].append(picture_of(path, piece))
+            write(jobs, name, {"look": look})
             names.append(name)
     folder = os.path.join(out, "crates")
     for crate, file in CRATES.items():

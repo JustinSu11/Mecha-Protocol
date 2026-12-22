@@ -83,6 +83,8 @@ local tips: { [Model]: Tipping.State } = {}
 local headings: { [Model]: CFrame } = {}
 -- The up of the ground that each mech on wheels or tracks lies along, while that isn't level.
 local slopes: { [Model]: Vector3 } = {}
+-- The mechs that this device or server drives. It only watches the others, so it knows none of the above about them.
+local driven: { [Model]: boolean } = {}
 
 local function number(mech: Model, name: string): number
 	local value = mech:GetAttribute(name)
@@ -114,15 +116,19 @@ local function slopeTurn(up: Vector3): CFrame
 		else Tipping.rotation(flat.Unit * math.acos(math.clamp(up.Y, -1, 1)))
 end
 
--- Lays a mech on wheels or tracks along the ground under its corners. Returns the up of that ground.
-local function slopeStep(mech: Model, root: BasePart, seconds: number): Vector3
+-- Whether a mech has nothing but wheels and tracks, so it lies along the ground.
+local function isOnWheels(mech: Model): boolean
 	local steering = mech:GetAttribute("Steer")
-	if steering ~= "car" and steering ~= "tank" then
+	return steering == "car" or steering == "tank"
+end
+
+-- The up of the ground under the corners of a mech on wheels or tracks. `last` is the up it lies along now. Nil in the air.
+local function slopeUnder(mech: Model, root: BasePart, last: Vector3): Vector3?
+	if not isOnWheels(mech) then
 		return Vector3.yAxis
 	end
 	local low, high = mech:GetAttribute("FeetLow"), mech:GetAttribute("FeetHigh")
 	assert(typeof(low) == "Vector3" and typeof(high) == "Vector3", "Missing mech feet")
-	local last = slopes[mech] or Vector3.yAxis
 	local params = groundParams(mech)
 	local frame = CFrame.new(root.Position) * slopeTurn(last) * flatFacing(root)
 	local bottom, count = -number(mech, "Height"), 0
@@ -135,8 +141,11 @@ local function slopeStep(mech: Model, root: BasePart, seconds: number): Vector3
 	end
 	local one, two = corner(low.X, low.Z), corner(high.X, low.Z)
 	local three, four = corner(low.X, high.Z), corner(high.X, high.Z)
-	-- Over an edge it keeps the way it lies, and in the air it levels out.
-	local goal = if count == 0 then Vector3.yAxis else last
+	if count == 0 then
+		return nil
+	end
+	-- Over an edge it keeps the way it lies.
+	local goal = last
 	if count >= 3 then
 		-- On a steep hill the lowest corner can be out of reach. The other three say where the ground would be there.
 		local a = one or (two :: Vector3) + (three :: Vector3) - (four :: Vector3)
@@ -149,6 +158,14 @@ local function slopeStep(mech: Model, root: BasePart, seconds: number): Vector3
 			goal = flat.Unit * math.sin(MOST_SLOPE) + Vector3.yAxis * math.cos(MOST_SLOPE)
 		end
 	end
+	return goal
+end
+
+-- Lays a mech on wheels or tracks along the ground under it. Returns the up of that ground.
+local function slopeStep(mech: Model, root: BasePart, seconds: number): Vector3
+	local last = slopes[mech] or Vector3.yAxis
+	-- In the air it levels out.
+	local goal = slopeUnder(mech, root, last) or Vector3.yAxis
 	local up = (goal + (last - goal) * math.exp(-SLOPE_GAIN * seconds)).Unit
 	if up.Y > 1 - 1e-6 then
 		up = Vector3.yAxis
@@ -183,7 +200,8 @@ end
 local function leanLift(mech: Model, root: BasePart, up: Vector3): number
 	local tip = tips[mech]
 	if not tip or Tipping.isSettled(tip) then
-		if up == Vector3.yAxis then
+		-- A car that this device only watches can lean without a state here.
+		if up == Vector3.yAxis and (driven[mech] or not isOnWheels(mech)) then
 			return 0
 		end
 		-- Only the corners that don't lie along the ground yet.
@@ -247,6 +265,10 @@ end
 -- Whether a mech has ground under its feet. Its legs use this to know when to step and when it lands.
 function MechDrive.grounded(mech: Model, root: BasePart): boolean
 	local slope = slopes[mech] or Vector3.yAxis
+	if not driven[mech] then
+		-- On a narrow bridge every corner can be past the edge while the wheels stand on it. The box below finds that.
+		slope = slopeUnder(mech, root, root.CFrame.UpVector) or root.CFrame.UpVector
+	end
 	local height = (number(mech, "Height") + CLEARANCE) / slope.Y
 		+ MechDrive.hoverGap(mech)
 		+ leanLift(mech, root, slope)
@@ -396,6 +418,7 @@ function MechDrive.forget(mech: Model)
 	tips[mech] = nil
 	headings[mech] = nil
 	slopes[mech] = nil
+	driven[mech] = nil
 end
 
 -- A hit pushed the mech `way`, as strong as `share` of its whole health. A `light` one only rocks it. Call it where the
@@ -446,6 +469,7 @@ function MechDrive.step(
 	if not root or not move or not move:IsA("LinearVelocity") or not face or not face:IsA("AlignOrientation") then
 		return
 	end
+	driven[mech] = true
 	if root.Anchored then
 		-- The server is moving it, such as on a lift. Come off facing the way it was put, whatever keys are held.
 		face.CFrame = root.CFrame.Rotation

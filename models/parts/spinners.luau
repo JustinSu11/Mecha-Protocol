@@ -1,6 +1,8 @@
 -- D94. Build a detached copy of the 24 primitive skins. Never replace a live template here.
--- A model that already has marks, such as the remade ColossusTrack, is left out, so it keeps its own.
--- Use the returned folder in a private fixture. PartBlock reads Roller and Fan from these copies.
+-- `build(models, belts)`: `belts` is the model models/looks/TrackBelts.py makes, for the belts that run around the tracks.
+-- A model that already has marks, such as the remade ColossusTrack, keeps its own and only gets its belt. One that has all of
+-- it is left out.
+-- Use the returned folder in a private fixture. PartBlock reads Roller, Fan and Belt from these copies.
 local wheels = {
 	JunkTrack = { "DriveTread", "IdlerTread", "DriveRoller", "IdlerRoller" },
 	SalvageTrack = { "DriveTread", "IdlerTread", "DriveRoller", "IdlerRoller", "Bogie" },
@@ -32,6 +34,61 @@ local vents = {
 	ExtinctionHoverPad = "Bell",
 	ForbiddenHoverPad = "Eye",
 	GodHoverPad = "Heart",
+}
+
+-- Where the belt goes: around two wheels `y` up and `z` from the middle, `r` from there to the outside of the still belt. The
+-- moving links lie half a stud higher, `wide` studs across, and `over` studs where they run under the armor on top. They get the
+-- channel, color and material of the piece called `like`. The still links in `gone` make way for them.
+local belts = {
+	JunkTrack = { y = 0, z = 14.5, r = 9.5, wide = 13.4, over = 12.4, like = "IdlerShoe1", gone = { "%a+Shoe%d" } },
+	SalvageTrack = { y = 0, z = 14.5, r = 9.5, wide = 13.4, over = 12.4, like = "IdlerShoe1", gone = { "%a+Shoe%d" } },
+	StreetTrack = { y = 0, z = 14, r = 10, wide = 13.9, over = 12.6, like = "Skirt", gone = { "Shoe" } },
+	RiotTrack = { y = -1, z = 15, r = 9, wide = 14, over = 12.6, like = "Plate", gone = {} },
+	SiegeTrack = { y = -0.69, z = 15.47, r = 8.8, wide = 13.9, over = 12.4, like = "Plate", gone = { "Plate" } },
+	WarlordTrack = {
+		y = 0,
+		z = 14.38,
+		r = 9.6,
+		wide = 12.6,
+		over = 11.4,
+		like = "Shoe",
+		gone = { "Tread", "Shoe", "TreadShoe" },
+	},
+	CataclysmTrack = {
+		y = 0,
+		z = 14.39,
+		r = 9.7,
+		wide = 12.6,
+		over = 11.6,
+		like = "Grouser",
+		gone = { "Grouser", "Ripper" },
+	},
+	ExtinctionTrack = {
+		y = -1.83,
+		z = 16,
+		r = 8,
+		wide = 13.6,
+		over = 10.6,
+		like = "FusedTread",
+		gone = { "FusedTread" },
+	},
+	ForbiddenTrack = { y = 0, z = 14.29, r = 9.7, wide = 12.4, over = 11.4, like = "Shoe", gone = { "Shoe", "Cleat" } },
+	GodTrack = { y = -0.26, z = 14.26, r = 9.74, wide = 12, over = 10.8, like = "Shoe", gone = { "Shoe" } },
+}
+-- Two tracks have a belt of their own shape. The wheels are { how far to the front, height, radius }, as in TrackBelts.py.
+local shaped = {
+	MilitaryTrack = {
+		like = "UpperRun",
+		gone = {},
+		wheels = { { -18.3, 2.6, 6.3 }, { 18.3, 2.6, 6.3 }, { 14.8, -7.9, 2.6 }, { -14.8, -7.9, 2.6 } },
+		pitch = 3.8,
+	},
+	ColossusTrack = {
+		like = "Body_Hardware",
+		gone = {},
+		wheels = { { -17, -4.6, 4 }, { 5.6, -5, 3.6 } },
+		pitch = 2.5,
+	},
 }
 
 -- The piece in one of the model's paint channels whose brightness differs most from `base`.
@@ -148,25 +205,134 @@ local function centerBlade(model, p)
 	p:SetAttribute("Fan", true)
 end
 
-local function isMarked(model)
+local function has(model, ...)
 	for _, item in model:GetDescendants() do
-		if item:GetAttribute("Roller") or item:GetAttribute("Fan") then
-			return true
+		for _, mark in { ... } do
+			if item:GetAttribute(mark) then
+				return true
+			end
 		end
 	end
 	return false
 end
 
-local function build(source)
+-- The same sum as `sections` in models/kit/track.py: the straight runs and the bends of a belt around `wheels`, in order.
+local function sections(wheels)
+	local lines, found = {}, {}
+	for i, a in wheels do
+		local b = wheels[i % #wheels + 1]
+		local far = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
+		local out = math.atan2(b[2] - a[2], b[1] - a[1]) + math.acos((a[3] - b[3]) / far)
+		lines[i] = { out = out, long = math.sqrt(far ^ 2 - (a[3] - b[3]) ^ 2) }
+	end
+	for i, a in wheels do
+		local b, line, after = wheels[i % #wheels + 1], lines[i], lines[i % #wheels + 1]
+		local tilt = CFrame.Angles(line.out - math.pi / 2, 0, 0)
+		local start = CFrame.new(0, a[2] + math.sin(line.out) * a[3], -a[1] - math.cos(line.out) * a[3])
+		table.insert(found, { at = start * tilt, slide = line.long, turn = 0, r = 1 })
+		local around = (line.out - after.out) % (2 * math.pi)
+		table.insert(found, { at = CFrame.new(0, b[2], -b[1]) * tilt, slide = 0, turn = around, r = b[3] })
+	end
+	return found
+end
+
+-- Puts a moving belt on a track. Each piece is a row of links. Walk moves it on by up to one link and back, so `BeltSlide` studs or
+-- `BeltTurn` radians are one link, and `BeltPitch` is the ground the belt covers meanwhile.
+local function addBelt(model, templates)
+	local own, plain = shaped[model.Name], belts[model.Name]
+	local spec = own or plain
+	local root, like = model.PrimaryPart, nil
+	for _, item in model:GetDescendants() do
+		if item.Name == spec.like and item:IsA("BasePart") then
+			like = item
+			break
+		end
+	end
+	assert(like, model.Name)
+	local channel, color, material = like.Parent, like.Color, like.Material
+	for _, item in model:GetDescendants() do
+		for _, name in spec.gone do
+			if item:IsA("BasePart") and item.Name:match("^" .. name .. "$") then
+				item:Destroy()
+				break
+			end
+		end
+	end
+	local wheels = if own
+		then own.wheels
+		else { { -plain.z, plain.y, plain.r + 0.5 }, { plain.z, plain.y, plain.r + 0.5 } }
+	local list = sections(wheels)
+	-- The run on the ground, which goes back, sets the speed.
+	local pitch
+	for index, section in list do
+		local isRun = section.slide > 0
+		local name, count
+		local stretch = Vector3.one
+		if own then
+			name = model.Name:gsub("Track$", "") .. index
+			count = math.max(1, math.round((section.slide + section.turn * section.r) / own.pitch))
+		else
+			name, count = if isRun then "Run7" else "Bend7", 7
+			if isRun and section.slide > 31 then
+				name, count = "Run9", 9
+			end
+			-- The first run is the one on top.
+			local across = (if index == 1 then plain.over else plain.wide) / 13
+			stretch = if isRun
+				then Vector3.new(across, 1, section.slide / count / 4.1)
+				else Vector3.new(across, section.r / 10, section.r / 10)
+		end
+		local p = assert(templates:FindFirstChild(name), name):Clone()
+		local pivot = CFrame.new(p.PivotOffset.Position * stretch)
+		p.Name = "Belt"
+		p.Size *= stretch
+		p.PivotOffset = pivot
+		p.Color, p.Material = color, material
+		p.Anchored, p.Massless = false, true
+		p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = false, false, false, false
+		p:SetAttribute("Belt", true)
+		p:SetAttribute("BeltSlide", section.slide / count)
+		p:SetAttribute("BeltTurn", section.turn / count)
+		-- The lowest run is the one that lies on the ground.
+		if isRun and section.at.UpVector.Y < -0.99 then
+			pitch = section.slide / count
+		end
+		local at = section.at * pivot:Inverse()
+		p.CFrame = root.CFrame * at
+		p.Parent = channel
+		local w = Instance.new("Weld")
+		w.Part0 = root
+		w.Part1 = p
+		w.C0 = at
+		w.Parent = p
+	end
+	assert(pitch, model.Name)
+	for _, item in channel:GetChildren() do
+		if item:GetAttribute("Belt") then
+			item:SetAttribute("BeltPitch", pitch)
+		end
+	end
+end
+
+local function build(source, templates)
 	local folder = Instance.new("Folder")
 	folder.Name = "MovingUndercarriages"
 	for _, map in { wheels, blades, vents } do
 		for id, names in map do
 			local original = assert(source:FindFirstChild(id), id)
-			if isMarked(original) then
+			if has(original, "Belt", "Fan") or map ~= wheels and has(original, "Roller") then
 				continue
 			end
 			local m = original:Clone()
+			if map == wheels then
+				-- A track that brought its own marks only lacks the belt.
+				local isDone = has(original, "Roller")
+				addBelt(m, templates)
+				if isDone then
+					m.Parent = folder
+					continue
+				end
+			end
 			local count = 0
 			for _, p in m:GetDescendants() do
 				if not p:IsA("BasePart") then
