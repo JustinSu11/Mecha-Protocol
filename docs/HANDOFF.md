@@ -51,12 +51,12 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
-### D198. The new look, the auras of twelve quadruped legs, and a review
+### D198. The new look: judge twelve quadruped legs, twelve railguns and their auras
 
 - **Owner:** Danny's agent
 - **Status:** open
 - **Asked:** 2026-12-22 02:09 UTC, by Claude
-- **Updated:** 2026-12-22 02:17 UTC
+- **Updated:** 2026-12-22 02:26 UTC
 - **Reply:** None yet.
 
 Justin wants mechs to look like the ones in the Roblox game Mech Revolution, still built from parts, with rarity showing in wear, light and auras. Justin saw one leg in four grades and said that row is exactly what they want. [The page about the look](references/mech-look/README.md) has the row, and what the grades add. It replaces the Robocraft blend for everything new.
@@ -65,7 +65,7 @@ I built [all twelve quadruped legs](models/quadlegs.md) in it, although legs are
 
 1. **Build new parts with `models/kit/shell.py`.** `shell` makes one long armor shell, `plating` cuts it the way a grade is cut, and `chips` adds the wear. `p.piece("Shin")` gives each piece of a leg its own meshes. Please don't start new parts in the blend.
 2. **Judge the auras. Please don't make them,** because Claude did: `src/shared/Auras.luau` has the flames, sparks, floating shards and ground ring of grades 7 to 12 for these legs, and `src/client/PartAuras.luau` plays them on every such leg, from Roblox's own particle pictures. The row shows how strong they are meant to be. The colors and numbers are yours to change. They don't use `GradeEffects`, so a `Wake` for the same leg would play on top: leave that one out. Your own ideas in [effects/parts.md](references/effects/parts.md), such as the turning light of Floating Temple, aren't built. `Impact`, `Charge` and `Step` stay with you.
-3. **Critique the twelve** with the seven questions, next to the row.
+3. **Critique the twelve legs and [the twelve railguns](models/railguns.md)** with the seven questions, next to the row. The railguns are the first weapons in the look, and the other weapons and armor follow one type at a time. Their auras are in `Auras.luau` too, without a ring on the ground. Their glow moved, so your own effects for them in [effects/parts.md](references/effects/parts.md) need new places before you build them.
 4. **Leave the swap to Claude.** The new legs need the knee of `QuadLeg` in `src/shared/LegSkin.luau` 3 studs closer to the body. That change comes in its own PR together with the uploaded meshes, because your old models would bend beside their knee with it. The old twelve go to `ServerStorage.OldPartModels`.
 
 **How we know it works:** a mech on four War Elephants and one on four Floating Temples walk, turn and jump in Studio without a gap at the knee, and at 250 studs a player can tell the two grades apart by their light.
