@@ -17,7 +17,7 @@
 
 **On any side of a mech:** the dragon, the boulders and the black hole always stand upright over their foot. On a wall they look away from the mech, underneath to the front of the part. Justin asked for that on 2026-12-22.
 
-**The light model** has 15,491 triangles in 6 meshes and no bones. Every mech carries it, and the full one only shows on the closest 3. It leaves out the gravel, the worn edges and the cracks of the boulders, and the trim of the claws. A plain glowing ring stands in for the disk of the black hole.
+**The light model** has 15,139 triangles in 6 meshes and no bones. Every mech carries it, and the full one only shows on the closest 3. It leaves out the gravel, the worn edges and the cracks of the boulders, and the trim of the claws. Up to 800 studs away, the game adds four still rings of the disk and its soft glows, in the same colors as the moving one, so that nothing changes color when someone walks up to it.
 
 **Bones:** 41 that move and one, `Root`, that doesn't: 14 along the spine, the jaw, 8 in the legs, 17 boulders and one for the gravel that circles the core. None is turned and none has a parent. `src/shared/LightningDragon.luau` has how each one moves and all colors of the lightning. `src/client/LightningDragon.luau` plays it.
 
