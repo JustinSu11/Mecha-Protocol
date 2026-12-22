@@ -15,10 +15,10 @@ IndoorLight.ROOF = 235
 IndoorLight.DOORS = 156
 
 -- The light in build mode, the same on every sky: a clear afternoon, with light from the sides too so a dark mech keeps
--- its shape. Claude's choice, to be checked in Studio.
+-- its shape. Danny's agent picked the outdoor ambient in Studio, where the inside corners of a black mech got lost.
 IndoorLight.WORKSHOP = {
 	ambient = Color3.fromRGB(120, 124, 132),
-	outdoorAmbient = Color3.fromRGB(150, 154, 162),
+	outdoorAmbient = Color3.fromRGB(170, 174, 182),
 	sun = 2.5,
 	clock = 14.5,
 	stops = 0.2,
