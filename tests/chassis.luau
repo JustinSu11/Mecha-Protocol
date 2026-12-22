@@ -1,14 +1,17 @@
 --!strict
 -- The body blocks. Justin decided on 2026-12-22 to do them the way Robocraft does: four kinds, all shapes of a kind with
--- the same numbers, free, and without rarity. The designs that had one are looks of the big block that change nothing.
+-- the same numbers, free, and without rarity.
 local fs = require("@lune/fs")
 
 local BlackMarket = require("../src/shared/BlackMarket")
 local BuildRules = require("../src/shared/BuildRules")
+local Chassis = require("../src/shared/Chassis")
 local Crates = require("../src/shared/Crates")
 local Fusing = require("../src/shared/Fusing")
+local Grades = require("../src/shared/Grades")
 local Levels = require("../src/shared/Levels")
 local MechLayout = require("../src/shared/MechLayout")
+local OldPlates = require("../src/shared/OldPlates")
 local PartInfo = require("../src/shared/PartInfo")
 local PartPrices = require("../src/shared/PartPrices")
 local Parts = require("../src/shared/Parts")
@@ -75,11 +78,19 @@ for shape, has in shapes do
 	count += 1
 	assert(has.Medium and has.Heavy and has.Light and has.Compact, `{shape} doesn't come in all kinds`)
 end
--- The cube, the thirteen other shapes and the twelve approved looks of the big block, and more looks later.
-assert(count >= 26, `There are only {count} shapes and looks`)
--- stylua: ignore
-for _, grade in { "Junk", "Salvage", "Street", "Riot", "Military", "Siege", "Warlord", "Colossus", "Cataclysm", "Extinction", "God", "Forbidden" } do
-	assert(shapes[grade .. "Frame"], `The look {grade}Frame is gone, and saved mechs have it`)
+-- The cube, the thirteen other shapes and the big cube.
+assert(count == 15, `There are {count} shapes`)
+-- The 36 looks of the big block left the game. An old mech gets the plain block of the same kind for each.
+for _, grade in Grades.names do
+	for _, design in { "", "2", "3" } do
+		for _, kind in Chassis.KINDS do
+			local look = `{kind.prefix}{grade}Frame{design}`
+			if look ~= `{kind.prefix}JunkFrame` then
+				assert(not Parts.list[look], `{look} still is a part`)
+				assert(OldPlates.bigBlock(look) == `{kind.prefix}JunkFrame`, look)
+			end
+		end
+	end
 end
 
 for grade = 1, 12 do
@@ -107,14 +118,14 @@ for _ = 1, 300 do
 	end
 end
 
--- A mech saved with blocks that had a rarity opens as it was, and needs no copies of them.
+-- A mech saved with looks of the big block opens with plain ones of the same kind, and needs no copies of them.
 local old = {
 	{ id = "JunkCpu", grid = 10 },
 	{ id = "GodFrame", cell = { x = 1, y = 0, z = 0 }, face = 4, paint = { 4, 2, 7 }, finish = 2 },
-	{ id = "WarlordFrame", cell = { x = -2, y = -1, z = 0 }, face = 3 },
+	{ id = "HeavyWarlordFrame2", cell = { x = -2, y = -1, z = 0 }, face = 3 },
 }
 local read = assert(MechLayout.read(old))
-assert(#read == 3 and read[2].id == "GodFrame" and read[3].id == "WarlordFrame")
+assert(#read == 3 and read[2].id == "JunkFrame" and read[3].id == "HeavyJunkFrame")
 assert(read[2].paint and read[2].paint[1] == 4 and read[2].finish == 2, "An old block lost its paint")
 for _, problem in BuildRules.problems(read, { JunkCpu = 1 }) do
 	assert(not string.find(problem, "you own", 1, true), problem)
@@ -123,7 +134,7 @@ end
 local mixed = {
 	{ id = "JunkCpu", grid = 10 },
 	{ id = "CompactJunkCube", cell = { x = 1, y = 0, z = 0 }, face = 4 },
-	{ id = "CompactGodFrame", cell = { x = -1, y = 1, z = 0 }, face = 1 },
+	{ id = "CompactJunkFrame", cell = { x = -1, y = 1, z = 0 }, face = 1 },
 	{ id = "HeavyJunkCube", cell = { x = -2, y = 0, z = 0 }, face = 3 },
 }
 assert(BuildRules.partCount(mixed) == 1 + 3 + 3 + 1)
@@ -137,7 +148,7 @@ assert(BuildRules.problems(many, {})[1] == "Too many parts: 403 of 400")
 
 -- Picking another kind in the builder keeps the shape in hand, and other parts have no kind.
 assert(Parts.inKind("JunkSlope", "Heavy") == "HeavyJunkSlope")
-assert(Parts.inKind("CompactGodFrame", "Medium") == "GodFrame")
+assert(Parts.inKind("CompactJunkFrame", "Medium") == "JunkFrame")
 assert(Parts.inKind("JunkRod", "Heavy") == nil and Parts.inKind("JunkBeam", "Light") == nil)
 
-print(`ok: {count} shapes and looks in four kinds, free, without rarity, with Robocraft's proportions`)
+print(`ok: {count} shapes in four kinds, free, without rarity, with Robocraft's proportions`)

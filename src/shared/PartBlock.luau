@@ -1,6 +1,7 @@
 --!strict
 -- Makes one part as it looks in the world and in the builder: a block from the part list, with its model on top.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Barrel = require("./Barrel")
 local Chassis = require("./Chassis")
 local LegSkin = require("./LegSkin")
 local MechLayout = require("./MechLayout")
@@ -8,7 +9,6 @@ local Paint = require("./Paint")
 local Parts = require("./Parts")
 local Passives = require("./Passives")
 local ShapePieces = require("./ShapePieces")
-local Textures = require("./Textures")
 
 local PartBlock = {}
 
@@ -59,27 +59,21 @@ end
 -- How dark the second color of an unpainted body block is, next to its first.
 local SHADE = 0.8
 
--- The color of a body block before it is painted. A texture brings its own colors, so the block under it is white.
-local function bareColor(id: string, channel: number, finish: number?): Color3?
+-- The color of a body block before it is painted.
+local function bareColor(id: string, channel: number): Color3?
 	local kind = Chassis.kind(Parts.block[id] or "")
 	if not kind or channel > 2 then
 		return nil
-	elseif Textures.get(finish) then
-		return Color3.new(1, 1, 1)
 	end
 	local color = Color3.fromRGB(kind.color[1], kind.color[2], kind.color[3])
 	return if channel == 1 then color else color:Lerp(Color3.new(), 1 - SHADE)
 end
 
--- The pattern of a block's kind goes on metal. A finish the player picked goes over it. A texture comes in two versions
--- for each kind, with the relief of that kind: one in its own colors, and a gray one that takes the color of the paint.
-local function surfaceOf(id: string, coat: Paint.Coat?, finish: number?): string?
+-- The pattern of a block's kind goes on metal. A finish the player picked goes over it. A texture leaves it, so the
+-- kind still shows.
+local function surfaceOf(id: string, finish: number?): string?
 	local kind = Chassis.kind(Parts.block[id] or "")
-	if not kind or materialOf(finish) then
-		return nil
-	end
-	local texture = Textures.get(finish)
-	return if texture then `{texture.id}{kind.name}{if colorOf(coat, 1) then "Paint" else ""}` else kind.surface
+	return if kind and not materialOf(finish) then kind.surface else nil
 end
 
 -- Roblox lays the tiles of a mesh out from its middle, so on a mesh of one cell the edges of the tiles would cross in the
@@ -88,11 +82,11 @@ local HALF = "Half"
 
 -- Part models keep the pieces of each channel in a folder with its name.
 local function paintSkin(id: string, skin: Model, coat: Paint.Coat?, finish: number?)
-	local surface = surfaceOf(id, coat, finish)
+	local surface = surfaceOf(id, finish)
 	local material = materialOf(finish)
 	local centered = Parts.list[id].size[1] == MechLayout.CELL
 	for channel, name in Paint.CHANNELS do
-		local color, folder = colorOf(coat, channel) or bareColor(id, channel, finish), skin:FindFirstChild(name)
+		local color, folder = colorOf(coat, channel) or bareColor(id, channel), skin:FindFirstChild(name)
 		for _, item in if folder then folder:GetDescendants() else {} do
 			if item:IsA("BasePart") then
 				item.Color = color or item.Color
@@ -343,6 +337,11 @@ local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: n
 	joint.Name = "SkinJoint"
 	joint.Part0 = block
 	joint.Part1 = root
+	local roll = block:GetAttribute("Roll")
+	if typeof(roll) == "number" then
+		joint.C0 = CFrame.Angles(0, 0, math.rad(roll))
+		skin:PivotTo(block.CFrame * joint.C0)
+	end
 	joint.Parent = block
 	if LegSkin.JOBS[Parts.jobs[id]] then
 		LegSkin.split(block, skin, root, Parts.jobs[id])
@@ -378,10 +377,14 @@ function PartBlock.create(id: string, index: number, frame: CFrame, coat: Paint.
 	block.Name = id
 	block.Size = size
 	block.CFrame = frame
-	block.Color = colorOf(coat, 1) or bareColor(id, 1, finish) or COLORS[part.kind]
+	block.Color = colorOf(coat, 1) or bareColor(id, 1) or COLORS[part.kind]
 	block.Material = materialOf(finish) or Enum.Material.Metal
-	block.MaterialVariant = surfaceOf(id, coat, finish) or ""
+	block.MaterialVariant = surfaceOf(id, finish) or ""
 	block:SetAttribute("Index", index)
+	local roll = Barrel.roll(id, frame)
+	if roll > 0 then
+		block:SetAttribute("Roll", roll)
+	end
 	addSkin(id, block, coat, finish)
 	return block
 end

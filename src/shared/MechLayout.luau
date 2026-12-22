@@ -4,7 +4,6 @@
 local BuildRules = require("./BuildRules")
 local OldPlates = require("./OldPlates")
 local Parts = require("./Parts")
-local Textures = require("./Textures")
 
 local MechLayout = {}
 
@@ -821,16 +820,13 @@ local function platesToFrames(build: BuildRules.Build): BuildRules.Build
 	return changed
 end
 
--- Until 2026-12-22 the big block came in 36 looks with models of their own. Now a look is a texture on it. A finish the
--- player had picked stays. A plate gets the texture of its grade, and the block that replaces it takes it along.
-local function withTextures(build: BuildRules.Build): BuildRules.Build
+local function withoutLooks(build: BuildRules.Build): BuildRules.Build
 	local changed = table.clone(build)
 	for index, placed in build do
-		local id, texture = Textures.update(OldPlates.look(placed.id) or placed.id)
-		if texture then
+		local id = OldPlates.bigBlock(placed.id)
+		if id then
 			local part = table.clone(placed)
-			part.id = if OldPlates.look(placed.id) then placed.id else id :: string
-			part.finish = if (placed.finish or 0) ~= 0 then placed.finish else texture
+			part.id = id
 			changed[index] = part
 		end
 	end
@@ -845,7 +841,7 @@ function MechLayout.read(raw: unknown): BuildRules.Build?
 	if not build then
 		return nil
 	end
-	build = withTextures(build)
+	build = withoutLooks(build)
 	local hasPlates = false
 	for _, placed in build do
 		hasPlates = hasPlates or OldPlates.frame(placed.id) ~= nil

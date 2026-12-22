@@ -27,6 +27,13 @@ end
 local lines, squads = { x = 10, y = 8, width = 172, height = 82 }, { x = 200, y = 8, width = 350, height = 40 }
 check("a fight on a phone", { lines, squads }, 750, 338)
 
+-- Twelve kinds of weapon in a row below them, on a phone and in a low window. ADMIN covered the second (HANDOFF D92).
+for _, screen in { { 668, 308 }, { 684, 499 }, { 684, 280 } } do
+	local kinds = { x = 40, y = 62, width = screen[1] - 50, height = 63 }
+	local scores = { x = 200, y = 8, width = 300, height = 40 }
+	check("a fight with twelve weapons", { lines, scores, kinds }, screen[1], screen[2])
+end
+
 -- The hangar on the phone of the playtest, 668 by 308: four buttons down the left edge and the next match in the middle.
 local phone: { Box } = { { x = 283, y = 0, width = 105, height = 28 }, { x = 260, y = 28, width = 150, height = 66 } }
 for at = 0, 3 do

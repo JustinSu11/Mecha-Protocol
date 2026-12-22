@@ -7,6 +7,7 @@ local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local WeaponPick = require(Shared:WaitForChild("WeaponPick"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
@@ -35,7 +36,7 @@ local RING, PICKED_RING, KEY_HEIGHT = 2, 3, 20
 local PC_BOTTOM, PHONE_TOP, PHONE_RIGHT = 14, 62, 10
 -- The least room at a side of the screen, and between two circles, when many kinds move closer together.
 local EDGE, GAP = 24, 8
--- Below this screen height the phone layout is used.
+-- Below this screen height the row always goes to the top, as on a phone.
 local PHONE_HEIGHT = 500
 
 type Tile = {
@@ -58,9 +59,37 @@ function WeaponBar.start()
 	gui.Name = "WeaponBar"
 	gui.ResetOnSpawn = false
 	local row = Instance.new("Frame")
+	-- The ADMIN button finds it by this name to keep clear of it.
+	row.Name = "Kinds"
 	row.BackgroundTransparency = 1
+	row.Visible = false
 	row.Parent = gui
-	gui.Parent = player:WaitForChild("PlayerGui")
+	local playerGui = player:WaitForChild("PlayerGui")
+	gui.Parent = playerGui
+
+	-- The left and right edge of a piece of another screen. It also counts while a window hides it, so the row stays.
+	local function edges(screen: string, name: string): (number?, number?)
+		local found = playerGui:FindFirstChild(screen)
+		local piece = found and found:FindFirstChild(name)
+		if not piece or not piece:IsA("GuiObject") or piece.AbsoluteSize.X == 0 then
+			return nil, nil
+		end
+		local left = piece.AbsolutePosition.X - gui.AbsolutePosition.X
+		return left, left + piece.AbsoluteSize.X
+	end
+	-- At the bottom, between the Power at the left and the dials at the right. Nothing where the row goes to the top: on
+	-- a low screen, on a touch screen, which has the Power in the middle, and where it has no room between them.
+	local function atBottom(count: number): (number?, number)
+		local screen = gui.AbsoluteSize
+		if screen.Y < PHONE_HEIGHT or UserInputService.PreferredInput == Enum.PreferredInput.Touch then
+			return nil, 0
+		end
+		local _, power = edges("MatchHud", "PowerPanel")
+		local dials = edges("AbilityDials", "Dials")
+		local left = if power then power + GAP else EDGE
+		local right = if dials then dials - GAP else screen.X - EDGE
+		return WeaponPick.between(count, PC_WIDTH, PC_CIRCLE + GAP, left, right, screen.X)
+	end
 
 	local tiles: { Tile } = {}
 	local kinds: { string } = {}
@@ -158,7 +187,8 @@ function WeaponBar.start()
 			wanted = nil
 		end
 		local firing = WeaponPick.firing(kinds, wanted or mech:GetAttribute("Weapon"))
-		local small = gui.AbsoluteSize.Y < PHONE_HEIGHT
+		local bottomLeft, bottomWide = atBottom(#kinds)
+		local small = bottomLeft == nil
 		local usual = if small then PHONE_WIDTH else PC_WIDTH
 		local right = if small then PHONE_RIGHT else EDGE
 		if small then
@@ -170,7 +200,7 @@ function WeaponBar.start()
 			end
 		end
 		local room = gui.AbsoluteSize.X - EDGE - right
-		local wide = WeaponPick.width(#kinds, usual, room)
+		local wide = if small then WeaponPick.width(#kinds, usual, room) else bottomWide
 		local circle = math.min(if small then PHONE_CIRCLE else PC_CIRCLE, wide - GAP)
 		local tall = PICKED_RING + circle + (if small then PHONE_NAME else PC_NAME)
 		row.Size = UDim2.fromOffset(#kinds * wide, tall)
@@ -178,8 +208,8 @@ function WeaponBar.start()
 			row.AnchorPoint = Vector2.new(1, 0)
 			row.Position = UDim2.new(1, -right, 0, PHONE_TOP)
 		else
-			row.AnchorPoint = Vector2.new(0.5, 1)
-			row.Position = UDim2.new(0.5, 0, 1, -PC_BOTTOM)
+			row.AnchorPoint = Vector2.new(0, 1)
+			row.Position = UDim2.new(0, bottomLeft or 0, 1, -PC_BOTTOM)
 		end
 		for at, kind in kinds do
 			local made = tiles[at] or tile(at)

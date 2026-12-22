@@ -13,8 +13,8 @@ export type Color = { name: string, rgb: { number }, level: number?, achievement
 -- numbered copies and sells out. See LimitedStock.
 export type Pack = { id: string, name: string, season: number?, limited: boolean?, colors: { Color } }
 
--- A part has one finish for all its pieces. Saves store positions in this list, so only ever add to the end. A body block
--- can have a texture instead, whose number is above all of these. See Textures.
+-- A part has one finish for all its pieces. Saves store positions in this list, so only ever add to the end. It can have
+-- a texture instead, whose number is above all of these. See Textures.
 Paint.FINISHES = { "Matte", "Metal", "Glow", "Rust", "Tread", "Foil", "Concrete" }
 -- Everyone has the first ones. The shop sells the others.
 Paint.FREE_FINISHES = 3

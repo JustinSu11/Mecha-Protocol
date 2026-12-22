@@ -21,7 +21,7 @@ end
 for id in Parts.list do
 	assert(Parts.jobs[id] ~= "Plate" and not OldPlates.frame(id), `{id} still is a plate`)
 end
-assert(OldPlates.frame("GodPlate") == "GodFrame" and not OldPlates.frame("GodRamPlate"), "Ram plates stay")
+assert(OldPlates.frame("GodPlate") == "JunkFrame" and not OldPlates.frame("GodRamPlate"), "Ram plates stay")
 
 -- The save of a new player from the day before: its mech opens as today's starter mech, with the paint of its plates.
 local yesterday: BuildRules.Build = {
@@ -86,7 +86,7 @@ local tight: BuildRules.Build = {
 	{ id = "RiotPlate", cell = cell(-1, -1, -2), face = 5 },
 }
 local eased = assert(MechLayout.read(tight))
-assert(count(eased).JunkCube == 8 and not count(eased).RiotFrame and #eased == 9, "Four cubes take the plate's place")
+assert(count(eased).JunkCube == 8 and not count(eased).JunkFrame and #eased == 9, "Four cubes take the plate's place")
 
 -- Under the CPU a frame would lift the legs off the ground, and so would a cube. The plate only goes.
 local low: BuildRules.Build = {
@@ -111,14 +111,14 @@ local snapped = assert(MechLayout.read({
 	{ id = "JunkCannon", parent = 1, snap = 3 },
 }))
 assert(BuildRules.onGrid(snapped) and count(snapped).JunkLeg == 2 and count(snapped).JunkCannon == 1)
-assert(count(snapped).MilitaryFrame == 1 and #MechLayout.problems(snapped) == 0, "An old mech lost its front")
+assert(count(snapped).JunkFrame == 1 and #MechLayout.problems(snapped) == 0, "An old mech lost its front")
 local coarse = assert(MechLayout.read({
 	{ id = "JunkCpu" },
 	{ id = "JunkFrame", cell = cell(1, 0, 0), face = 4 },
 	{ id = "SiegePlate", cell = cell(1, 0, -1), face = 5 },
 	{ id = "JunkLeg", cell = cell(1, -1, 0), face = 2 },
 }))
-assert(count(coarse).SiegeFrame == 1 and count(coarse).JunkLeg == 1 and #coarse == 4)
+assert(count(coarse).JunkFrame == 2 and count(coarse).JunkLeg == 1 and #coarse == 4)
 
 -- Random mechs. A ram plate fills the same cells as a plate did, so a mech with ram plates in their place was valid
 -- with plates. Every other part has to stay exactly where it was, and the mech has to stay as valid.
@@ -172,14 +172,10 @@ for _ = 1, 300 do
 	for _, many in had do
 		plates += many
 	end
-	for id, many in count(after) do
-		if string.match(id, "Frame$") and id ~= "JunkFrame" then
-			local plate = string.gsub(id, "Frame$", "Plate")
-			assert(many <= (had[plate] or 0), `The mech has {many} of {id} for {had[plate]} plates`)
-			frames += many
-			plates -= many
-		end
-	end
+	local more = (count(after).JunkFrame or 0) - (count(before).JunkFrame or 0)
+	assert(more >= 0 and more <= plates, `The mech got {more} big blocks for {plates} plates`)
+	frames += more
+	plates -= more
 	local extra = 0
 	for _, placed in after do
 		local name = `{placed.id} {key(placed.cell)} {placed.face} {placed.turn}`
@@ -187,6 +183,8 @@ for _ = 1, 300 do
 			stays[name] -= 1
 		elseif placed.id == "JunkCube" then
 			extra += 1
+		else
+			assert(placed.id == "JunkFrame", `{name} came out of nowhere`)
 		end
 	end
 	for name, left in stays do
