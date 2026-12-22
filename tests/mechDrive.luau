@@ -51,7 +51,9 @@ local environment = {
 					then nil
 					else { Position = start.Position - Vector3.yAxis * (least + 0.5), Distance = least }
 			end
-			return if start.Position.Y + way.Y <= 0 then { Position = Vector3.zero } else nil
+			return if start.Position.Y + way.Y <= 0
+				then { Position = Vector3.zero, Distance = start.Position.Y - 0.5 }
+				else nil
 		end,
 		Raycast = function(_, from, way)
 			if land then
@@ -71,6 +73,9 @@ local environment = {
 	Vector3 = Vector3,
 }
 local MechDrive = luau.load(fs.readFile("src/shared/MechDrive.luau"), { environment = environment })()
+
+-- The same code on the device of someone who only watches, so it never drives a mech there.
+local Watching = luau.load(fs.readFile("src/shared/MechDrive.luau"), { environment = environment })()
 
 local function thing(class: string)
 	return {
@@ -406,6 +411,7 @@ for frame = 1, 180 do
 		turnerRoot.CFrame = CFrame.new(turnerRoot.Position) * CFrame.Angles(0, axis.Y * speed * FRAME, 0) * was
 	end
 	highestWheel = math.max(highestWheel, wheelGap(wheels))
+	assert(Watching.grounded(turner, turnerRoot), `Others see a car on the ground in frame {frame} of its turn`)
 	mostLean = math.max(mostLean, math.deg(math.acos(math.clamp(turnerRoot.CFrame.UpVector.Y, -1, 1))))
 	local now = turnerRoot.CFrame.LookVector * Vector3.new(1, 0, 1)
 	if frame > 50 and frame <= 110 then
@@ -481,6 +487,8 @@ for name, height in lands do
 			if frame < 60 then
 				continue
 			end
+			-- In Studio, on 2026-12-22, a device that only watched never put the wheels down on a hill.
+			assert(Watching.grounded(rider, riderRoot), `Others see the {kind} on {name} in the air`)
 			for _, block in blocks do
 				if Parts.list[block.Name].kind ~= "Movement" then
 					continue
@@ -497,6 +505,9 @@ for name, height in lands do
 				least, most = math.min(least, gap), math.max(most, gap)
 			end
 		end
+		riderRoot.Position += Vector3.yAxis * 30
+		riderRoot.CFrame += Vector3.yAxis * 30
+		assert(not Watching.grounded(rider, riderRoot), `Others see the {kind} over {name} on the ground`)
 		assert(least > 0, `The {kind} on {name} scraped the ground, {-least} studs deep`)
 		-- As far as the models of its wheels and tracks reach down, which is 60% of their height.
 		local reach = 0.6 * (if kind == "tank" then 20 else 24)
