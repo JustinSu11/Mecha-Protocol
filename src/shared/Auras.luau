@@ -61,6 +61,8 @@ Auras.MOST_PUFFS, Auras.MOST_LIGHT_PUFFS = 68, 16
 -- Justin, 2026-12-22: "tone down the vfx on the parts a little bit, they are a little too much". So every aura is this
 -- share of what its set says: the size of its flames, sparks and shards, how many there are, how solid they look, and its light.
 Auras.CALM = { size = 0.82, rate = 0.75, solid = 0.8, light = 0.67 }
+-- Grades 7 to 9 have few flames to begin with. With the same cut there were gaps between them in Studio.
+local CALM_LIGHT = { size = 0.9, rate = 0.8, solid = 0.95, light = 0.67 }
 -- A mech burns like this many parts at most. With more rare parts, each of them burns less.
 Auras.WHOLE_ON_MECH = 4
 
@@ -71,9 +73,10 @@ end
 
 -- Shards that go on from the tip of a blade and get smaller, as in the approved row.
 local function shardsFrom(x: number, y: number, lean: number): { Shard }
-	local angle, shards = math.rad(lean), {}
+	local angle, shards, away = math.rad(lean), {}, 0
 	for index, size in { { 3, 5.4, 2.6 }, { 2.2, 4, 1.9 }, { 1.4, 2.6, 1.2 } } do
-		local away = (index - 1) * 3.3
+		-- Air between them, or three shards look like one jagged spike.
+		away += if index > 1 then shards[index - 1].size[2] / 2 + size[2] / 2 + 1 else 0
 		local middle = { x - math.sin(angle) * away, y + math.cos(angle) * away, 0 }
 		table.insert(shards, { middle = middle, size = size, lean = lean })
 	end
@@ -223,19 +226,25 @@ local function walkLeg(colors: Colors, streams: { Stream }, isFull: boolean): Au
 	}
 end
 
-local function stream(layer: number, color: { number }, move: Sets.Move, scale: number): Stream
+local function stream(
+	layer: number,
+	color: { number },
+	move: Sets.Move,
+	scale: number,
+	calm: typeof(CALM_LIGHT)
+): Stream
 	return {
 		layer = layer,
 		puff = move.puff,
 		color = color,
-		rate = move.rate * Auras.CALM.rate,
+		rate = move.rate * calm.rate,
 		lasts = move.lasts,
-		from = move.from * scale * Auras.CALM.size,
-		to = move.to * scale * Auras.CALM.size,
-		rise = move.rise * scale * Auras.CALM.size,
-		fall = move.fall * scale * Auras.CALM.size,
+		from = move.from * scale * calm.size,
+		to = move.to * scale * calm.size,
+		rise = move.rise * scale * calm.size,
+		fall = move.fall * scale * calm.size,
 		shine = move.shine,
-		clear = 1 - (1 - move.clear) * Auras.CALM.solid,
+		clear = 1 - (1 - move.clear) * calm.solid,
 		light = if layer == 2 then true else nil,
 		tall = move.tall,
 		spin = move.spin,
@@ -257,7 +266,7 @@ end
 
 -- The layers of a set's aura. Behind the body are a deeper, bigger copy of it, which keeps the flame readable against a
 -- bright sky or wall, and the smoke that it ends in.
-local function streamsOf(set: Sets.Set, scale: number): { Stream }
+local function streamsOf(set: Sets.Set, scale: number, calm: typeof(CALM_LIGHT)): { Stream }
 	local body, dark = asTongue(set.body), mix({ 0, 0, 0 }, set.color, 0.45)
 	body = table.clone(body)
 	body.shine = math.min(body.shine, 0.6)
@@ -276,11 +285,11 @@ local function streamsOf(set: Sets.Set, scale: number): { Stream }
 		clear = 0.8,
 	}
 	return {
-		stream(2, set.color, body, scale),
-		stream(3, dark, copy, scale),
-		stream(4, mix(set.color, WHITE, 0.55), asTongue(set.streak), scale),
-		stream(6, set.spark, set.bits, scale),
-		stream(7, dark, tail, scale),
+		stream(2, set.color, body, scale, calm),
+		stream(3, dark, copy, scale, calm),
+		stream(4, mix(set.color, WHITE, 0.55), asTongue(set.streak), scale, calm),
+		stream(6, set.spark, set.bits, scale, calm),
+		stream(7, dark, tail, scale, calm),
 	}
 end
 
@@ -310,10 +319,12 @@ for id, set in Sets.of do
 	local shape = SHAPES[Parts.jobs[id]]
 	if shape then
 		local colors = { body = set.color, hot = mix(set.color, WHITE, 0.55) }
-		local aura = shape.fit(colors, streamsOf(set, shape.scale), set.grade >= 10)
+		local isFull = set.grade >= 10
+		local calm = if isFull then Auras.CALM else CALM_LIGHT
+		local aura = shape.fit(colors, streamsOf(set, shape.scale, calm), isFull)
 		aura.beat = set.beat
-		aura.glow.bright *= Auras.CALM.light
-		aura.glow.reach *= Auras.CALM.size
+		aura.glow.bright *= calm.light
+		aura.glow.reach *= calm.size
 		aura.shards = calmer(aura.shards)
 		Auras.list[id] = aura
 	end

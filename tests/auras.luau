@@ -54,6 +54,14 @@ for id, aura in Auras.list do
 	local isLeg = string.find(Parts.jobs[id], "Leg$") ~= nil
 	assert((aura.ring ~= nil) == (part.grade >= 10 and isLeg), `{id}: only legs of grades 10 to 12 have a ring`)
 	assert((#aura.shards > 0) == (part.grade >= 10), `{id}: only grades 10 to 12 have floating shards`)
+	-- Three separate splinters in the approved row. In Studio they once touched and looked like one jagged spike. Each drifts
+	-- by up to 0.8 studs, at its own speed.
+	for index = 2, #aura.shards do
+		local one, two = aura.shards[index - 1], aura.shards[index]
+		local x, y, z = two.middle[1] - one.middle[1], two.middle[2] - one.middle[2], two.middle[3] - one.middle[3]
+		local air = math.sqrt(x * x + y * y + z * z) - (one.size[2] + two.size[2]) / 2
+		assert(air >= 0.8, `{id}: only {air} studs of air between two shards`)
+	end
 	if aura.ring then
 		for side, color in OUTLINES do
 			assert(apart(aura.ring.color, color) > 100, `{id}: its ring looks like a {side} mark`)
