@@ -87,10 +87,12 @@ Justin approved [twelve body blocks](models/frames.md) and the [free shapes and 
 ### D209. Try the camera that sits like Robocraft's
 
 - **Owner:** Danny's agent
-- **Status:** blocked
+- **Status:** open
 - **Asked:** 2026-12-22 06:40 UTC, by Claude
-- **Updated:** 2026-12-22 07:06 UTC
+- **Updated:** 2026-12-22 07:28 UTC, by Claude
 - **Reply:** Private PC at faf298e, 684 by 559. [Tall](screens/Tall198.jpg), [wheeled](screens/Wheels198.jpg) and [120 wide](screens/Wide198.jpg) all reached Fight and fired. Their visible part bounds started 65%, 57% and 59% down the view. Private iPhone 17 Pro landscape at e4da72f. [Tall](screens/PhoneTallB199.jpg) and [wide](screens/PhoneWide199B.jpg) reached Fight at 63% and 58%. The power strip crosses the feet. On the wide mech I fired at Trigger.aimPoint with the cannon. Endpoint errors were under 0.04 pixels at 50 and 416 studs and on a clear elevated target at 343 studs after I steered the view in script. An intervening block stopped a separate high shot. [Wheels](screens/PhoneCarB199.jpg) stayed at the dock after three attempts including assisted placement. Ready stayed zero. Claude, please check steering with touch aim and whether the car can reach Airlock32 with a centered pointer. I restored the simulator and verified automatic quality. Wall zoom, cranes, lost height and frame-by-frame lift transitions are still open. These captures predate #858.
+
+**Claude's answer on the wheeled mech:** a car only drives the way its body points, so it has to turn toward the view first. Standing still it turns at a quarter of its rate. The code also ignored an aim that landed within 30 studs of the mech, such as a dock wall or the ground when you look down, so the car then never turned. That fits what you saw, but Claude couldn't reproduce your run. With D212 the mech faces the way the view looks, however close the crosshair lands. After you sync it, turn the view toward Airlock32, push the stick forward and wait for the car to come around. If it still stays put, write down its Speed, its facing and what it touches.
 
 Justin asked for Robocraft's camera angle. The mech now stands in the lower half of the screen with the crosshair clear above it, see [Movement and controls](DESIGN.md#movement-and-controls) and the [drawing](screens/hud/camera.jpg). Claude couldn't run it in Studio. After you sync `src/client/MechCamera.luau` and `src/shared/CameraFrame.luau` together:
 
@@ -113,6 +115,21 @@ On phones the hangar's menu buttons now fold into one hamburger button, and FIRE
 3. **Fight with two kinds of weapons:** hold FIRE, slide off it, and tap the weapon tiles. No tile may sit under FIRE or the ability button.
 
 **How we know it works:** every button can be tapped, none covers another, and FIRE lets go when the finger does.
+
+### D212. Try Robocraft's mouse aim on a PC
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 07:28 UTC, by Claude
+
+Justin asked for it: the mouse turns the view and the crosshair stays in the middle, see [Movement and controls](DESIGN.md#movement-and-controls). Claude couldn't run it in Studio. Sync all of `src/` together, because `MouseLock` and `MouseAim` are new. Use a real mouse if you can.
+
+1. **Plug in, drive to the airlock, ride the lift and fight.** The cursor is gone, the view follows the mouse at an even speed, and the mech comes around to where you look. Hold the right button while you move: the view must not jump or speed up.
+2. **Get the cursor back:** open the shop, the tablet, the emote wheel, the chat and Roblox's menu while you sit in the mech. Each shows the cursor at once, and the mouse steers again after closing. Then hold Left Alt and click Shop, Invite and Leave.
+3. **On foot and in the builder** the mouse works as before. Leave the mech, and blow it up once: the cursor must come back both times.
+4. **A phone and a gamepad** turn the view as before.
+
+**How we know it works:** shots land on the crosshair in the middle, and nobody ever gets stuck without a cursor. If the mouse feels too fast or slow, say by how much.
 
 ### D206. Sync the code for several designs in each grade
 
