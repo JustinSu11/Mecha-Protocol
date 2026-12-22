@@ -17,6 +17,21 @@ export type Design = { name: string, set: string?, id: string? }
 
 -- For example: ColossusCannon = { { name = "Second Cannon", set = "Titan" }, { name = "Third Cannon", set = "Glacier" } },
 Designs.list = {
+	JunkQuadLeg = { { name = "Radiator Leg" }, { name = "Boiler Leg" } },
+	SalvageQuadLeg = { { name = "Shock Tower" }, { name = "Lattice Boom" } },
+	StreetQuadLeg = { { name = "Dumpster" }, { name = "Front Steps" } },
+	RiotQuadLeg = { { name = "Door Breaker" }, { name = "Picket Line" } },
+	MilitaryQuadLeg = { { name = "Reactive Armor" }, { name = "Landing Craft" } },
+	SiegeQuadLeg = { { name = "Portcullis" }, { name = "Forge Block" } },
+	WarlordQuadLeg = { { name = "Nightstalker", set = "Night Raid" }, { name = "Ridgeback", set = "Beastmaster" } },
+	ColossusQuadLeg = { { name = "Basalt Column", set = "Volcano" }, { name = "Hoplite", set = "Titan" } },
+	CataclysmQuadLeg = { { name = "Backdraft", set = "Firestorm" }, { name = "Cyclone", set = "Hurricane" } },
+	ExtinctionQuadLeg = { { name = "Rib Vault", set = "Fossil" }, { name = "Last Ember", set = "Ashfall" } },
+	GodQuadLeg = { { name = "Daybreak", set = "Sunrise" }, { name = "Stone Tablets", set = "Final Judgment" } },
+	ForbiddenQuadLeg = {
+		{ name = "Broken Crown", set = "World's End" },
+		{ name = "Blind Eye", set = "Event Horizon" },
+	},
 	-- The looks of the big body block. Until 2026-12-22 they were parts with a grade, so they keep those IDs. Justin took
 	-- the grades off all body blocks, so any of them is free and as strong as the others.
 	JunkFrame = {
@@ -242,6 +257,54 @@ Designs.list = {
 	ForbiddenLauncher = {
 		{ name = "Green Jaws", set = "Nightmare" },
 		{ name = "Splinter Sun", set = "World's End" },
+	},
+	JunkMortar = {
+		{ name = "Boiler Shot" },
+		{ name = "Drain Lobber" },
+	},
+	SalvageMortar = {
+		{ name = "Organ Grinder" },
+		{ name = "Muffler Rack" },
+	},
+	StreetMortar = {
+		{ name = "Rooftop Drum" },
+		{ name = "Curb Jumper" },
+	},
+	RiotMortar = {
+		{ name = "Crowd Drummer" },
+		{ name = "Kettle Drum" },
+	},
+	MilitaryMortar = {
+		{ name = "Dug In" },
+		{ name = "Long Arm" },
+	},
+	SiegeMortar = {
+		{ name = "Belfry" },
+		{ name = "Stone Thrower" },
+	},
+	WarlordMortar = {
+		{ name = "Three Banners", set = "Red Banner" },
+		{ name = "Raid Bells", set = "Night Raid" },
+	},
+	ColossusMortar = {
+		{ name = "Magma Pipe", set = "Volcano" },
+		{ name = "Titan's Grip", set = "Titan" },
+	},
+	CataclysmMortar = {
+		{ name = "Second Tremor", set = "Earthquake" },
+		{ name = "Rift Vent", set = "Faultline" },
+	},
+	ExtinctionMortar = {
+		{ name = "Crater Maker", set = "Meteor" },
+		{ name = "Old Bones", set = "Fossil" },
+	},
+	GodMortar = {
+		{ name = "Sun Bell", set = "Final Judgment" },
+		{ name = "The Gavel", set = "Heaven's Gate" },
+	},
+	ForbiddenMortar = {
+		{ name = "Three Moons", set = "Event Horizon" },
+		{ name = "Unsaid", set = "Forbidden Knowledge" },
 	},
 } :: { [string]: { Design } }
 
