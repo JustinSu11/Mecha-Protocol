@@ -149,14 +149,17 @@ local function freeSpinners(block: BasePart, skin: Model, root: BasePart)
 	end
 end
 
--- A shaped cube without its own model yet is shown with Roblox's wedges in its shape, so players can see which shape
+-- A shaped cube without its own model yet is shown with Roblox's wedges and blocks in its shape, so players can see which shape
 -- they placed. The block stays what gets hit.
 local function addShape(block: BasePart, shape: Parts.Shape)
 	local skin = Instance.new("Model")
 	skin.Name = "Skin"
 	local size = block.Size
 	for _, piece in ShapePieces.of(shape) do
-		local item: BasePart = if piece.corner then Instance.new("CornerWedgePart") else Instance.new("WedgePart")
+		local item: BasePart = if piece.kind == "Corner"
+			then Instance.new("CornerWedgePart")
+			elseif piece.kind == "Wedge" then Instance.new("WedgePart")
+			else Instance.new("Part")
 		local at = CFrame.new(Vector3.new(piece.at[1], piece.at[2], piece.at[3]) * size)
 			* CFrame.Angles(0, math.rad(piece.yaw), 0)
 		item.Size = Vector3.new(piece.size[1], piece.size[2], piece.size[3]) * size

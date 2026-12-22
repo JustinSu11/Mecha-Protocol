@@ -10,6 +10,7 @@ local LOW, HIGH = 44, 80
 
 assert(DockPlan.LOW == LOW and DockPlan.HIGH == HIGH, "The walkways are at hip and shoulder height")
 assert(DockPlan.IN * 2 == WAY_OUT, "The walkways leave the way out free")
+assert(DockPlan.IN == DockPlan.BRIDGE, "The two halves of the closed bridge meet, with no gap to step over")
 assert(math.abs(DockPlan.FRONT) - 18 >= MECH / 2, "The closed bridge stays out of the mech's own space")
 
 -- Where a point of a bridge half ends up on the ground. Closed, a half reaches from the walkway to the middle.

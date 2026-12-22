@@ -26,7 +26,7 @@ assert(Season.on(FIRST + 56) == 2 and Season.on(FIRST + 112) == 3)
 
 -- The free track: parts every fifth level, and 400 Scrap on the 40 others.
 local PARTS = {
-	[5] = { "RiotPlate", 2 },
+	[5] = { "RiotRamPlate", 2 },
 	[10] = { "MilitaryLeg", 2 },
 	[15] = { "RiotMachineGun", 1 },
 	[20] = { "MilitaryRailgun", 1 },
@@ -56,7 +56,7 @@ assert(Season.level(save.season) == 1 and save.scrap == 400)
 Season.claim(save)
 assert(save.scrap == 400, "A reward came twice")
 Season.earn(save, 2400, FIRST + 1)
-assert(Season.level(save.season) == 5 and save.scrap == 1600 and save.owned.RiotPlate == 2)
+assert(Season.level(save.season) == 5 and save.scrap == 1600 and save.owned.RiotRamPlate == 2)
 Season.earn(save, 1e6, FIRST + 2)
 assert(Season.level(save.season) == 50 and save.scrap == 16000 and save.owned.SiegeCannon == 1)
 -- The free track gives its own titles, and nothing from the premium track.
