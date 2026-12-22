@@ -239,7 +239,7 @@ local function add(mech: Model, strength: Strength): Shown
 end
 
 -- The pieces of the look a mech wears, once they are uploaded.
-local function piecesOf(mech: Model): Instance?
+function MechLooks.piecesOf(mech: Model): Instance?
 	local id = mech:GetAttribute(Looks.ATTRIBUTE)
 	local models = if type(id) == "string" then ReplicatedStorage:FindFirstChild("LookModels") else nil
 	return models and models:FindFirstChild(id :: string)
@@ -250,7 +250,7 @@ local function refresh(mechs: Instance)
 	local isPhone = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 	for _, mech in if camera then mechs:GetChildren() else {} do
 		local root = if mech:IsA("Model") then mech.PrimaryPart else nil
-		local templates = if root then piecesOf(mech :: Model) else nil
+		local templates = if root then MechLooks.piecesOf(mech :: Model) else nil
 		if not mech:IsA("Model") or not root or not templates then
 			continue
 		end
@@ -296,7 +296,7 @@ function MechLooks.start()
 		end
 		-- A mech that just lost blocks can't wait, or its plants would blink.
 		for mech, now in shown do
-			local root, templates = mech.PrimaryPart, piecesOf(mech)
+			local root, templates = mech.PrimaryPart, MechLooks.piecesOf(mech)
 			if now.isOld and root and templates then
 				grow(mech, root, now, templates)
 			end
