@@ -31,7 +31,7 @@ export type Shape =
 	| "Rod"
 	| "Elbow"
 	| "Hub"
-export type Kind = "Structure" | "Movement" | "Joint" | "Weapon" | "Utility"
+export type Kind = "Structure" | "Movement" | "Weapon" | "Utility"
 -- Damage for each shot, seconds between shots, and range in studs. A `punch` only swings when a mech is in range.
 -- With a `charge`, the trigger has to be held on a target for that many seconds before each shot.
 -- With `pellets`, every shot is that many hits of `damage` each, up to `spread` degrees off the aim.
@@ -98,8 +98,6 @@ export type Part = {
 	shares: boolean?,
 	-- Hover pads only: how well a mech on these holds its course, where 1 is as well as on legs.
 	hold: number?,
-	-- Joints only: how many degrees further than usual the guns behind it can aim.
-	reach: number?,
 	-- Shaped chassis pieces only, like Robocraft's: which shape it has. Only its mount and its snaps hold other parts.
 	shape: Shape?,
 	-- The share of a spin that is left with this part on. Only one counts.
@@ -521,17 +519,6 @@ local list: { [string]: Part } = {
 		mount = "Top",
 		snaps = {},
 	},
-	JunkBallJoint = {
-		name = "Tow Hitch",
-		kind = "Joint",
-		grade = 1,
-		power = 50,
-		health = 200,
-		weight = 10,
-		size = { 10, 10, 10 },
-		mount = "Bottom",
-		snaps = { at("Top") },
-	},
 	JunkCannon = {
 		name = "Scrapshot",
 		kind = "Weapon",
@@ -787,7 +774,6 @@ local function improve(junk: Part, grade: number, name: string, style: Styles.St
 	end
 	part.hold = sets.hold or junk.hold
 	part.steady = sets.steady or junk.steady
-	part.reach = sets.reach
 	if junk.ability then
 		-- A higher grade reaches further. How often it works and how long it lasts only change with the style.
 		local ability = table.clone(junk.ability)

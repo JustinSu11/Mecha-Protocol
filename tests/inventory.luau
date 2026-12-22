@@ -66,7 +66,7 @@ assert(
 
 local weapons = Inventory.entries(owned, { { id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1 } }, "Weapon")
 assert(#weapons == 3 and weapons[1].id == "ForbiddenCannon")
-assert(#Inventory.entries(owned, { { id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1 } }, "Joint") == 0)
+assert(#Inventory.entries(owned, { { id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1 } }, "Utility") == 0)
 
 -- Searching looks at the part's name, type, grade and tab, in any case.
 local function found(search: string): string
@@ -143,6 +143,6 @@ for at = 2, #stock do
 end
 local guns = Inventory.stock(owned, "Weapon")
 assert(table.concat(guns, " ") == "ForbiddenCannon RiotCannon JunkCannon", table.concat(guns, " "))
-assert(#Inventory.stock(owned, "Joint") == 0 and #Inventory.stock({}) == 0)
+assert(#Inventory.stock({}) == 0)
 
 print("ok: parts left, tabs, sorting, searching, quick slots and the inventory window's list")

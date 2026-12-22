@@ -17,7 +17,6 @@ local PartBlock = {}
 local COLORS: { [Parts.Kind]: Color3 } = {
 	Structure = Color3.fromRGB(130, 130, 135),
 	Movement = Color3.fromRGB(70, 110, 170),
-	Joint = Color3.fromRGB(170, 120, 70),
 	Weapon = Color3.fromRGB(180, 60, 50),
 	Utility = Color3.fromRGB(80, 150, 90),
 }

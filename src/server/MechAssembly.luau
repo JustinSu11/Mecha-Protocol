@@ -137,7 +137,7 @@ function MechAssembly.attach(mech: Model, build: BuildRules.Build, index: number
 	else
 		rideSleeve(root, block)
 	end
-	block:SetAttribute("Reach", Aim.reach(build, index))
+	block:SetAttribute("Reach", Aim.reach(placed.id))
 	block.Massless = true
 	block.CollisionGroup = "Mechs"
 	local body = root:FindFirstChild("Body")

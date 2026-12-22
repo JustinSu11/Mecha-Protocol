@@ -253,17 +253,6 @@ So each of the 168 parts of grades 7 to 12 has its own effect here, built from w
 | Judgment | A line of light runs down the sword between two uneven pans | The groove flashes twice while the scales answer in turn |
 | Continent Splitter | The blade stands between the two hot faces of a split globe | Fire climbs both edges of the fault in four steps |
 
-## Ball joints
-
-| Part | The glow | The movement |
-| --- | --- | --- |
-| Warlord's Shoulder | A round shield with a burning rim over the ball | Fire runs around the rim like a lit fuse |
-| Planet Socket | A banded gas planet as the ball, in teal and cream | The bands drift, and a storm spot passes by |
-| Rupture Socket | The cup has burst, with orange light in star-shaped tears | Pressure hisses out of the tears one by one |
-| Orbit Socket | Crossed orbit lines around a small dark ball | Dots race along the orbit lines |
-| Celestial Sphere | A glass star chart with golden constellations | One constellation after another lights up |
-| Black Pearl | A glossy black pearl with a moving violet shine | Dark water seems to ripple under the pearl |
-
 ## Blinks
 
 | Part | The glow | The movement |

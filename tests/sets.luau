@@ -13,13 +13,13 @@ local WEAPONS = {
 	"Blade", "Fist", "Emp", "RamPlate",
 }
 
--- How many parts a set lost on 2026-12-22, when body blocks became free and CPUs, beams, hinges, arms and tails left the
+-- How many parts a set lost on 2026-12-22, when body blocks became free and CPUs, beams, hinges, ball joints, arms and tails left the
 -- game. Nothing takes their place.
 -- stylua: ignore
 local LOST: { [string]: number } = {
-	["Elephant Guard"] = 1, ["Blood Throne"] = 3, Beastmaster = 2, Titan = 5, Glacier = 1, Faultline = 3, Earthquake = 1,
-	Doomsday = 2, ["Ice Age"] = 1, Meteor = 1, Fossil = 2, Reaper = 2, ["Heaven's Gate"] = 2, Seraph = 2, Sunrise = 1,
-	Pilgrim = 1, Nightmare = 1, ["World's End"] = 1, ["Zero Hour"] = 1, ["Forbidden Knowledge"] = 2, ["Event Horizon"] = 1,
+	["Elephant Guard"] = 1, ["Red Banner"] = 1, ["Blood Throne"] = 3, Beastmaster = 2, Titan = 5, Glacier = 2, Faultline = 4, Earthquake = 1,
+	Doomsday = 2, ["Ice Age"] = 1, Meteor = 2, Fossil = 2, Reaper = 2, ["Heaven's Gate"] = 2, Seraph = 2, Sunrise = 2,
+	Pilgrim = 1, Nightmare = 1, ["World's End"] = 1, ["Zero Hour"] = 1, ["Forbidden Knowledge"] = 2, ["Event Horizon"] = 2,
 }
 
 local perGrade: { [number]: number } = {}
@@ -69,5 +69,5 @@ for id, part in Parts.list do
 		)
 	end
 end
-assert(count == 174)
-print("ok: 174 parts in 30 named sets, each with a way to move and a weapon")
+assert(count == 168)
+print("ok: 168 parts in 30 named sets, each with a way to move and a weapon")

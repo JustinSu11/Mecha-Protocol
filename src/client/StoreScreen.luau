@@ -35,7 +35,7 @@ local SHORT_NAMES: { [string]: string } = { Structure = "Body", Movement = "Move
 -- be hundreds.
 local MORE_CARDS = 24
 -- The types the cards can be cut down to. A chip for any of them comes first.
-local KINDS: { Parts.Kind } = { "Structure", "Movement", "Joint", "Weapon", "Utility" }
+local KINDS: { Parts.Kind } = { "Structure", "Movement", "Weapon", "Utility" }
 
 -- What a part costs, such as "320 SCRAP". Returns nothing for a Robux part that isn't for sale yet.
 local function price(id: string): string?
