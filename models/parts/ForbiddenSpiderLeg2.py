@@ -16,6 +16,8 @@ GRADE = "Forbidden"
 # Black lacquer, the brightest stone of the world, gold, black steel and dark steel.
 COLORS = ("#1d2028", "#c9ccc4", "#a5813f", "#0f1013", "#3b3f4a")
 GLOW = "#ff6a2a"
+# Metal would make the sea and the land dark.
+MATERIALS = {"Secondary": "SmoothPlastic"}
 
 TAU = math.tau
 X, Y = Vector((1, 0, 0)), Vector((0, 1, 0))
@@ -38,9 +40,9 @@ def world(point, facing):
         return mix((0.16, 0.12, 0.1), (1, 0.16, 0.03), (5.4 - r) / 1.0)
     way /= r
     high = 0.7 * wander(way, 1.9) + 0.3 * wander(way, 5)
-    look = mix((0.02, 0.09, 0.15), mix((0.2, 0.14, 0.08), (0.5, 0.38, 0.24), (high - 0.55) * 5), (high - 0.485) / 0.03)
-    look = mix(look, (0.75, 0.75, 0.74), (wander(way + Vector((9, 0, 4)), 2.6) - 0.66) * 3)
-    return tuple(c * (0.3 + 0.7 * max(0, min(1, 0.5 + way.dot(SUN)))) for c in look)
+    look = mix((0.03, 0.27, 0.4), mix((0.42, 0.3, 0.16), (1, 0.8, 0.5), (high - 0.5) * 6), (high - 0.485) / 0.03)
+    look = mix(look, (1, 1, 1), (wander(way + Vector((9, 0, 4)), 2.6) - 0.62) * 4)
+    return tuple(c * (0.28 + 0.72 * max(0, min(1, 0.65 + 0.9 * way.dot(SUN)))) for c in look)
 
 
 def crack(point):
