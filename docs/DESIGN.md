@@ -1360,7 +1360,7 @@ Justin on 2026-12-22, about the lightning dragon EMP and six showpieces: "So the
 3. **Little movement:** a living core, slow breathing, slight floating, small lightning. Never "cutscene quality". A big moment only plays where it means something, such as the mirror that breaks when its shield goes down.
 4. **No "hat pieces".** A part looks right at every spot on a mech where it can be placed.
 5. **The core is never dull,** and the effects show what the part does. The dying star thruster draws its energy off a star.
-6. **It is worth its price.** In our simulation a Forbidden part costs 13,500 to 17,900 Robux in crates, so it has to look grand.
+6. **It is worth its price.** In our simulation a Forbidden part costs 13,500 to 17,900 Robux in crates, so it has to look grand. The first Event Horizon railgun was not grand enough. The second one is a benchmark now.
 7. **The game version looks as good as the approved preview.**
 
 **Our own checks, not Justin's words:**
