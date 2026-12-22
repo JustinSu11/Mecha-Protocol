@@ -33,6 +33,11 @@ for id, aura in Auras.list do
 	end
 	assert(brightness(layers[3].color) < brightness(layers[2].color) / 2, `{id}: its dark copy isn't dark`)
 	assert(layers[2].light, `{id}: nothing is left on a phone`)
+	-- In the approved row the flames stand well over the leg, which is 43 studs tall. The first ones were small puffs that
+	-- nobody saw in Studio.
+	if Parts.jobs[id] == "QuadLeg" and layers[2].puff == "Fire" then
+		assert(layers[2].to >= 43 / 3, `{id}: its flames are only {layers[2].to} studs tall`)
+	end
 	-- The full aura with a ring on the ground starts at grade 10. A gun never touches the ground, so it has none.
 	local isLeg = string.find(id, "Leg$") ~= nil
 	assert((aura.ring ~= nil) == (part.grade >= 10 and isLeg), `{id}: only legs of grades 10 to 12 have a ring`)
