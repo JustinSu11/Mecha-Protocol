@@ -370,3 +370,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-21
 - **Check:** `tests/entrances.luau`
 - **Repeats:** 0
+
+### L40. Measure what you claim, on the finished map
+
+- **Meant:** Justin was told that mechs can drive under all four cranes, but nobody had measured it, and the answer of Danny's agent that three were too low stayed unread. Later props made it worse. Justin sees reports like that as agents "not doing things right".
+- **Sure:** my reading
+- **Do:** Say that something fits, is clear or is fast only after measuring it in the place as it is now, and give the number. Measure again after anything is added near it. Read the replies to your own requests before starting new work on the same thing.
+- **From:** Justin, 2026-12-22
+- **Check:** `tests/crane.luau`
+- **Repeats:** 0

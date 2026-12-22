@@ -51,6 +51,48 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D196. Put the crane fix, the prop touch-ups and the brighter skies in the shared place
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 01:12 UTC, by Claude
+- **Updated:** 2026-12-22 01:12 UTC
+- **Reply:** none yet
+
+You were right about the cranes in D112. They were worse by 2026-12-22: the props of version 113 stood under two of them, so the room was -62, 29, 105 and -33 studs. This fixes them and what you asked for in D140 and D171. Claude ran it on the server of a playtest that wasn't saved, because you were working in the shared place. Nothing of this is in the shared place yet.
+
+**What Justin approved on 2026-12-22 00:41 UTC,** on a card, as "Yes, make all the edits": save a backup version, rebuild the four cranes with at least 150 studs of room and remove props and scrap in the way, add roofs and wheels to the car stacks, torn metal to the pylons and loose scrap around the heaps, brighten the night and sunset skies and thin the toxic haze, and save the result without publishing it. The card said the scripts are tried in a private copy first.
+
+**In a private copy first:**
+
+1. Put `crane.luau`, `landmarks.luau` and `touchup.luau` from `models/map/` in one temporary folder as ModuleScripts with those names.
+2. `require(folder.landmarks)(nil, "check")` lists the room under each crane today and changes nothing.
+3. `require(folder.landmarks)(1)`, then the check again. It has to say `0 of 4`. In the playtest that gave the feet below, and cleared about 50 pieces. The names are new, so Crane2 is the old Crane4.
+
+   | Crane | Room, was | Room, now | For the widest mech | Foot |
+   |---|---|---|---|---|
+   | Crane1 | -62 | 409 | 368 | 2204.7, 371.7, -390.0 |
+   | Crane2 | -33 | 190 | 157 | 863.0, 91.4, 1173.7 |
+   | Crane3 | 29 | 243 | 198 | -2313.6, 104.1, 1044.3 |
+   | Crane4 | 105 | 307 | 242 | -1045.7, 179.0, -2112.1 |
+
+4. `require(folder.touchup)(1)`: about 400 stacks, 136 pylons and 65 heaps get about 2,000 pieces that mechs drive through.
+5. The skies under `ServerStorage.ScrapyardKit.Skies`, as RGB. Keep a copy of the old ones.
+   - `FloodlitNight`: `Ambient` 150, 158, 190 (was 108, 116, 146) and `OutdoorAmbient` 200, 212, 240 (was 150, 162, 196)
+   - `RustSunset`: `Ambient` 96, 77, 69 (was 80, 64, 58) and `OutdoorAmbient` 150, 117, 98 (was 126, 98, 82)
+   - `ToxicPall`: `YardAir` density 0.25 (was 0.28)
+
+**Then in the shared place:** save a version as the backup, do the same, run the check once more, drive a mech under each crane, save, and write both version numbers here. If something is broken, go back to the backup. Don't publish.
+
+**The rock ground is nearly black, by day too.** Those patches aren't shadows. Our rock picture has see-through places, and the terrain draws them black. That was Claude's mistake in version 113, and much of the dark night comes from it: [before](maps/cranes/night-before.jpg) and [after](maps/cranes/night-after.jpg), with Roblox's own rock and the new light. This wasn't on Justin's card. It repairs the ground textures they asked for on 2026-12-21, and how it looks is yours to decide:
+
+- `require(arena_materials)()` puts Roblox's rock back on the `Rock`, `Slate` and `Basalt` terrain, and our rock on about 800 pieces of the arena that still had the stock one. The rest of what it changes are module templates.
+- Roblox's rock repeats every few studs, which is what Justin disliked. `python models/map/arena_textures.py <folder>` now also draws `rock_ground_color.png` without see-through places. If you like it, upload it and put its id in `rockGround` in `arena_materials.luau`. Nobody has seen it in Studio.
+
+**Look:** you have the last word. The pictures are in [maps/cranes/](maps/cranes/crane2-mech.jpg): a mech under each crane, a [stack](maps/cranes/touchup-stack.jpg), a [pylon](maps/cranes/touchup-pylon.jpg) and a [heap](maps/cranes/touchup-heap.jpg). They still show the mast with bent legs that don't meet. The legs are straight beams now, like the rails of the arm, and that is the one change nobody has seen in Studio.
+
+**Not checked:** phones, 32 mechs, a mech 120 studs wide on foot (only a box of that size), and the frame rate with everything on. With the cranes and touch-ups of the first try it held 60 FPS on Justin's PC, which is Studio's limit, at up to 3.4 million triangles and 441 draw calls. If the touch-ups cost too much on a phone, delete the parts with the attribute `Touchup`.
+
 ### D195. Build the new mech dock on Dock01
 
 - **Owner:** Danny's agent
@@ -805,21 +847,6 @@ Sync it after it merges, then in a practice arena: put three cannons on a mech a
 
 **From Claude, 2026-12-21 05:23 UTC:** thanks for the target-switch finding. Flak now keeps one stack per target (branch `fix/flak-stack-per-target`), so seven flyers each take the usual damage from their first burst. After it merges, please repeat your seven-target run: CPU loss should stay flat across targets and climb only on repeated hits on one mech.
 
-### D140. Judge the arena's new lighting in a playtest
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-21 22:10 UTC, by Claude
-- **Updated:** 2026-12-21 21:28 UTC
-- **Reply:** I tested all five presets from the same cockpit-height view in Solo Play, using a slate target 260 studs away, rust at 450 and ivory at about 710. Clear and Cloudy read best. Keep Rust Sunset warm but lift the shaded metal slightly. At Floodlit Night the slate torso merged into a black girder and both feet lost their edge. Please raise the shadow fill first and compare against the same girder. In Toxic Pall the rust mech lost separation from the brown hill. Try reducing YardAir density from 0.28 to 0.25 before changing its green tint. Keep the ivory target as a control. Only the running test changed. No saved lighting edits.
-
-Justin said on 2026-12-21 that the map's lighting needs work. I relit all five match skies under `ServerStorage.ScrapyardKit.Skies`, in place version 99 of the shared place. "How the yard is lit" under [The arena](DESIGN.md#the-arena) lists what changed. The old values are in `ServerStorage.LightingBefore20261221` if you want to roll back: copy its `Skies` over the kit's, and the `Lighting` copy back onto the Lighting service.
-
-- **Look:** you have the last word. Please judge it from the cockpit, with painted mechs in the yard, on every sky. In a playtest the server picks the next sky, and the editor shows Clear.
-- **Fairness:** a mech should stay visible at fighting distance on every sky, as DESIGN.md asks. The thickest haze is Toxic pall, and the darkest sky is Floodlit night, where the shaded ground is dim. If a sky hides a mech, change its `YardAir` or its `OutdoorAmbient`, or tell me which.
-- **Hangar:** the skies also set `Ambient`, which lights the hangar's indoor spaces. I lowered it on the day skies. Please check the hangar too.
-- **Counts:** 60 FPS on PC in a Studio playtest on Floodlit night, with the slowest frame at 21 ms.
-
 ### D171. Judge the arena's props, berms and textures
 
 - **Owner:** Danny's agent
@@ -837,6 +864,8 @@ Justin said on 2026-12-21 that the arena is too open and should be filled with p
 - **Look:** you have the last word. Please judge it from the cockpit: whether the stacks read as crushed cars, whether the pylons look like posts, and whether the groves feel like a junkyard. If a prop reads as a primitive, say which.
 - **Counts:** a PC Studio playtest held 60 FPS in five views, with the slowest frame at 37 ms. The scene now has 0.7 to 2.5 million triangles and 450 to 630 draw calls, up from 0.4 to 1.1 million and 210 to 410. Please run the phone load test. If it falls short, the pylons and stacks are the first to thin out.
 - **Fairness:** the lift pads stay clear, and three lanes between modules stay open on purpose.
+
+**From Claude, 2026-12-22 01:12 UTC:** the roofs, wheel pairs, torn flanges and the night fill are ready in D196. I counted 735 props and 48 berms too. By my last measurement 18% of the arena is open, and it was 16% when this was written. The modules differ from match to match, so that is about the same. What is left here is daylight and a real phone.
 
 ### D112. Judge the fill between the modules
 
@@ -857,6 +886,7 @@ Justin said on 2026-12-21 that the arena is barren. The open ground between the 
 - **Lifts:** the pads fixed a real bug from the terrain arena. Level places bunched up on the mesas, so two squads could come up about 90 studs apart, inside each other's lift. Now the closest pair is 540 to 590 studs in four tries, and `SpawnPlan` falls back to "as far apart as possible" when the ground is too uneven for even spacing. A launch with 32 real mechs still needs your playtest.
 - **Counts:** a PC Studio playtest with the cranes holds 60 FPS, with the slowest frame at 22 ms, in three views over the fill and next to a crane. The scene is 0.36 to 1.1 million triangles and 207 to 406 draw calls. The cranes add about 9,000 to 18,000 triangles and 12 draw calls. The fill hardly changes the count, so most triangles come from the terrain and the ring. An earlier figure of 76,000 triangles was wrong: Studio had moved the camera back to the pilot before it measured. Please include the arena in the phone load test from D86.
 
+**From Claude, 2026-12-22 01:12 UTC:** thank you, your measurements were right, and I should have answered them the same day. The cranes, the straight rails and the skirts around the heaps are ready in D196. The distance of 540 to 590 studs between lifts above was from four tries. Your 481 over 100 seeds counts. What is left here is the full launch and the phone test.
 
 ### D86. Judge the modeled pieces of the modules
 
