@@ -1072,9 +1072,19 @@ function ClanScreen.start()
 		end
 	end)
 
-	-- Moves the view closer and sideways, so the pilot stands in the free part of the screen and not behind the panel. It
-	-- only moves it: Roblox's camera keeps its angle from one frame to the next, so turning it would add up.
-	local slide, closeness, lift = 0, 0, 0
+	-- Moves the view closer and sideways, so the pilot stands in the free part of the screen and not behind the panel. On
+	-- an upright phone it turns up instead, which works under a dock's roof too.
+	local slide, closeness, tilt = 0, 0, 0
+	-- Roblox's camera keeps its angle from one frame to the next, so a turn would add up. This is the angle without it, and
+	-- it goes back before Roblox reads it.
+	local straight: CFrame? = nil
+	RunService:BindToRenderStep("ClanViewBack", Enum.RenderPriority.First.Value, function()
+		local camera, angle = workspace.CurrentCamera, straight
+		straight = nil
+		if angle and camera and camera.CameraType ~= Enum.CameraType.Scriptable then
+			camera.CFrame = angle + camera.CFrame.Position
+		end
+	end)
 	-- How near and far the view may be, kept while the window closes.
 	local near, far = NEAR, FAR
 	local solid = RaycastParams.new()
@@ -1088,7 +1098,7 @@ function ClanScreen.start()
 			or camera.CameraSubject ~= humanoid
 			or camera.CameraType == Enum.CameraType.Scriptable
 		then
-			slide, closeness, lift = 0, 0, 0
+			slide, closeness, tilt = 0, 0, 0
 			return
 		end
 		local isShown = menu.isShown()
@@ -1109,7 +1119,7 @@ function ClanScreen.start()
 		local share = 1 - math.exp(-SLIDE_RATE * step)
 		slide += (0.5 - goal - slide) * share
 		closeness += ((if isShown then 1 else 0) - closeness) * share
-		if closeness < 0.002 and math.abs(slide) < 0.002 and math.abs(lift) < 0.002 then
+		if closeness < 0.002 and math.abs(slide) < 0.002 and math.abs(tilt) < 0.002 then
 			return
 		end
 		solid.FilterDescendantsInstances = { character }
@@ -1122,8 +1132,11 @@ function ClanScreen.start()
 		local middle, back = camera.Focus.Position, -camera.CFrame.LookVector
 		local away = (camera.CFrame.Position - middle).Magnitude
 		local halfTall = math.tan(math.rad(camera.FieldOfView / 2))
+		local down = math.asin(math.clamp(back.Y, -1, 1))
+		local root = humanoid and humanoid.RootPart
+		local focus = if root then middle.Y - root.Position.Y else 0
 		if free then
-			local fits = math.clamp(screen.Y / 2 / PilotFrame.scale(free, screen.Y) / halfTall, NEAR, FAR_BELOW)
+			local fits = PilotFrame.away(free, screen.Y, halfTall, down, focus, NEAR, FAR_BELOW)
 			near, far = fits, fits
 		elseif isShown then
 			near, far = NEAR, FAR
@@ -1135,16 +1148,10 @@ function ClanScreen.start()
 		local side = camera.CFrame.RightVector * math.sign(shift)
 		local spot = middle + back * distance
 		spot += side * reach(spot, side, math.abs(shift))
-		local up, higher = camera.CFrame.UpVector, 0
-		local root = humanoid and humanoid.RootPart
-		if free and root then
-			local _, over = PilotFrame.shift(free, screen.X, screen.Y, screen.Y / 2 / halfTall / math.max(distance, 1))
-			-- The view turns around a point above the middle of the pilot.
-			higher = over - (middle - root.Position):Dot(up)
-		end
-		lift += (higher - lift) * share
-		up *= math.sign(lift)
-		camera.CFrame = camera.CFrame.Rotation + spot + up * reach(spot, up, math.abs(lift))
+		local turn = if free then PilotFrame.tilt(free, screen.Y, halfTall, math.max(distance, 1), down, focus) else 0
+		tilt += (turn - tilt) * share
+		straight = camera.CFrame.Rotation
+		camera.CFrame = camera.CFrame.Rotation * CFrame.Angles(tilt, 0, 0) + spot
 		if away < NEAR and isShown then
 			-- Roblox hides the pilot when the player has zoomed all the way in.
 			for _, item in character:GetDescendants() do
