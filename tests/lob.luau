@@ -88,8 +88,8 @@ local function gun(id: string, hasModel: boolean): any
 	return {
 		Name = id,
 		CFrame = stands,
-		GetAttribute = function()
-			return 45
+		GetAttribute = function(_, name: string): number?
+			return if name == "Reach" then 45 else nil
 		end,
 		FindFirstChild = function()
 			return if hasModel then joint else nil

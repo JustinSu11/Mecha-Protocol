@@ -86,8 +86,8 @@ local floating: any = {
 	Name = "JunkDrone",
 	CFrame = stands,
 	Size = Vector3.new(12, 12, 12),
-	GetAttribute = function(_, name: string): number
-		return if name == "Reach" then 180 else 3
+	GetAttribute = function(_, name: string): number?
+		return if name == "Reach" then 180 elseif name == "Roll" then nil else 3
 	end,
 	FindFirstChild = function(): any
 		return if hasModel then joint else nil
