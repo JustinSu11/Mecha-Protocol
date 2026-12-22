@@ -18,6 +18,7 @@ local Parts = require(Shared:WaitForChild("Parts"))
 local Recoil = require(Shared:WaitForChild("Recoil"))
 local Nearby = require(script.Parent:WaitForChild("Nearby"))
 local Stomp = require(script.Parent:WaitForChild("Stomp"))
+local Suspension = require(script.Parent:WaitForChild("Suspension"))
 local WorkingParts = require(script.Parent:WaitForChild("WorkingParts"))
 
 local Walk = {}
@@ -565,7 +566,14 @@ local function rollWheels(block: BasePart, distance: number)
 end
 
 -- Puts the model of a wheel or track on the ground under it. Only the model moves. In the air it goes back to its block.
-local function touchDown(pace: Pace, block: BasePart, isTrack: boolean, grounded: boolean, seconds: number)
+local function touchDown(
+	pace: Pace,
+	root: BasePart,
+	block: BasePart,
+	isTrack: boolean,
+	grounded: boolean,
+	seconds: number
+)
 	local axle = Fork.carrier(block)
 	local joint = weld(axle, "Drop")
 	if not joint then
@@ -624,6 +632,8 @@ local function touchDown(pace: Pace, block: BasePart, isTrack: boolean, grounded
 		local below: Vector3 = frame:VectorToObjectSpace(Vector3.yAxis * -drop)
 		joint.C0 = CFrame.new(below) * CFrame.Angles(pitch, 0, 0)
 	end
+	local up = frame:VectorToObjectSpace(root.CFrame.UpVector)
+	Suspension.hold(block, up, joint.C0.Position, drop - pace.sag, extent(size, up))
 	pace.level = pace.level and drop == goal and pitch == (tip or 0)
 	pace.least = math.min(pace.least, drop)
 end
@@ -831,7 +841,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 			hovers += if part.hover then 1 else 0
 		end
 		if (job == "Track" or job == "Wheel") and block:IsA("BasePart") then
-			touchDown(pace, block, job == "Track", onWheels, seconds)
+			touchDown(pace, root, block, job == "Track", onWheels, seconds)
 		end
 		if (job == "Track" or job == "HoverPad") and block:IsA("BasePart") then
 			spin(pace, root, block, job, seconds)
