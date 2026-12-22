@@ -14,9 +14,9 @@ end
 export type Box = { x: number, y: number, width: number, height: number }
 
 -- Where to put a box so it covers none of `blockers`, such as the ADMIN button among the match lines and the buttons at
--- the left edge. It tries `spot` first, then lower down to `bottom`, then the same in a column `gap` right of the widest
--- thing in its way. Without any room it stays at `spot`.
-function ScreenFit.free(spot: Box, blockers: { Box }, bottom: number, gap: number): (number, number)
+-- the left edge. It tries `spot` first, then lower down to `bottom`, then the same in a column `gap` right of each thing
+-- in its way, from the left to `right`. Without any room it stays at `spot`.
+function ScreenFit.free(spot: Box, blockers: { Box }, right: number, bottom: number, gap: number): (number, number)
 	local function firstFree(x: number): number?
 		local y = spot.y
 		-- Every step goes below one blocker, so it ends.
@@ -35,19 +35,19 @@ function ScreenFit.free(spot: Box, blockers: { Box }, bottom: number, gap: numbe
 		end
 		return nil
 	end
-	local below = firstFree(spot.x)
-	if below then
-		return spot.x, below
-	end
-	local right = spot.x
+	local columns = { spot.x }
 	for _, blocker in blockers do
-		if blocker.x < spot.x + spot.width then
-			right = math.max(right, blocker.x + blocker.width + gap)
+		local x = blocker.x + blocker.width + gap
+		if x > spot.x and x + spot.width <= right then
+			table.insert(columns, x)
 		end
 	end
-	local beside = firstFree(right)
-	if beside then
-		return right, beside
+	table.sort(columns)
+	for _, x in columns do
+		local y = firstFree(x)
+		if y then
+			return x, y
+		end
 	end
 	return spot.x, spot.y
 end
