@@ -52,7 +52,8 @@ local function held(block: BasePart, aside: number, along: number): Vector3
 		for step = -10, 10 do
 			local z = step / 20 * size.Z
 			-- Over the wheel itself, because a narrow body doesn't reach further in. The yoke goes from there to the strut.
-			local above = block.CFrame * Vector3.new(0, size.Y / 2 + 1, z)
+			-- All of the round yoke has to fit, not only its middle, or it sticks out of the front of the body.
+			local above = block.CFrame * Vector3.new(0, size.Y / 2 + 1, z + math.sign(along) * size.Y * THICK * 1.1)
 			local at, half = other.CFrame:PointToObjectSpace(above), other.Size / 2
 			local isUnder = math.abs(at.X) < half.X and math.abs(at.Y) < half.Y and math.abs(at.Z) < half.Z
 			if isUnder and math.abs(z - along) < nearest then
