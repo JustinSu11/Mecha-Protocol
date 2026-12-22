@@ -253,7 +253,7 @@ local function fused(id: string, size: Vector3, frame: CFrame, coat: Paint.Coat?
 	local root = skin.PrimaryPart
 	assert(root, `The model for {id} has no PrimaryPart`)
 	skin.Name = "Skin"
-	paintSkin(skin, coat, finish)
+	paintSkin(id, skin, coat, finish)
 	for _, item in skin:GetDescendants() do
 		if item:IsA("JointInstance") or item:IsA("WeldConstraint") then
 			item:Destroy()

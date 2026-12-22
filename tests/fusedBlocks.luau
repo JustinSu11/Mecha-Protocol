@@ -131,4 +131,12 @@ local Parts = load("src/shared/Parts")
 local size = Parts.list.JunkCannon.size
 modelOf("JunkCannon", { Primary = { size = Vector3.new(size[1], size[2], size[3]), at = zero } }, BOX)
 assert(PartBlock.create("JunkCannon", 1, frame):FindFirstChild("SkinJoint"), "A gun keeps its joint")
+
+-- A heavy, light or compact block has the model of its own look, with the pattern of its kind.
+modelOf("GodFrame", { Primary = { size = Vector3.new(20, 20, 20), at = zero } }, BOX)
+local heavy = PartBlock.create("HeavyGodFrame", 1, frame)
+assert(partsIn(heavy) == 1, "A heavy block borrows the wrong look")
+assert(heavy.MaterialVariant == "HeavyBlock", "A heavy block has no pattern")
+assert(PartBlock.create("GodFrame", 1, frame).MaterialVariant == "", "A medium look keeps the finish of its model")
+assert(PartBlock.create("LightJunkSlope", 1, frame).MaterialVariant == "LightBlock", "A light slope has no pattern")
 print("ok: a shape is one moving block, and a body block one for each mesh")
