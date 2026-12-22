@@ -14,6 +14,16 @@ IndoorLight.ROOF = 235
 -- arena still has its own light, so the view through the window is what the pilot gets outside.
 IndoorLight.DOORS = 156
 
+-- The light in build mode, the same on every sky: a clear afternoon, with light from the sides too so a dark mech keeps
+-- its shape. Claude's choice, to be checked in Studio.
+IndoorLight.WORKSHOP = {
+	ambient = Color3.fromRGB(120, 124, 132),
+	outdoorAmbient = Color3.fromRGB(150, 154, 162),
+	sun = 2.5,
+	clock = 14.5,
+	stops = 0.2,
+}
+
 -- What evens out the rest, in stops: 1 doubles the light, and -1 halves it.
 local STOPS = {
 	clear = 0.05,
