@@ -647,6 +647,8 @@ local function slopeOf(rise: number, aside: number)
 end
 for name, ground in
 	{
+		["over flat ground"] = { 0, 0, -60 },
+		["on flat ground, standing"] = { 0, 0, 0 },
 		uphill = { math.tan(math.rad(20)), 0, -60 },
 		downhill = { -math.tan(math.rad(20)), 0, -60 },
 		across = { 0, math.tan(math.rad(15)), -60 },
