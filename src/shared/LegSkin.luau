@@ -31,8 +31,18 @@ local function point(x: number, y: number, z: number): Point
 	return { x = x, y = y, z = z }
 end
 
--- A plain leg stands straight, so it isn't in here.
 LegSkin.SHAPES = {
+	-- A two-legged mech's leg: the thigh leans forward to the knee, and the shin leans back to the ankle.
+	Leg = {
+		hip = point(0, 25, 0),
+		knee = point(0, 1, -2.6),
+		ankle = point(0, -18, 2.6),
+		tip = point(0, -25, 0),
+		pole = point(0, 0, -1),
+		step = 1,
+		width = 12,
+		fan = 0,
+	},
 	-- Goes up from the hip on the side of the mech, over a high knee, and down over a second knee to one sharp tip
 	-- far outside. The three pieces arch outward, each one steeper than the one before.
 	-- Crawlers fan their legs out when they walk, so the long shins of neighbors stay apart.

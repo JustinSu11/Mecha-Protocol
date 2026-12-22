@@ -24,7 +24,7 @@ def hub(p, at, half, r, cap="Accent"):
     for s in (1, -1):
         p.turned("Hardware", at, at + SIDE * (s * half), [(0, r), (0.55, r), (0.6, r * 0.86), (0.72, r * 0.86), (0.76, r * 0.97), (0.95, r * 0.97), (1, r * 0.86), (1, r * 0.57), (0.92, r * 0.5)], 28)
         p.ring_of_bolts(frame(at + SIDE * (s * (half - 0.18)), FRONT * s, UP), r * 0.72, 6, 0.05, 0.22)
-        p.turned(cap, at + SIDE * (s * (half - 0.35)), at + SIDE * (s * (half + 0.02)), [(0, r * 0.46), (0.7, r * 0.46), (1, r * 0.38)], 20)
+        p.turned(cap, at + SIDE * (s * half * 0.84), at + SIDE * (s * (half + 0.02)), [(0, r * 0.46), (0.85, r * 0.46), (1, r * 0.38)], 20)
 
 
 def thigh(p, grade, wide):
@@ -57,6 +57,8 @@ def shin(p, grade, wide):
     # The calf behind it, and one piston down to the heel.
     calf = [Vector((0, -1.0, -1.6)), Vector((0, -2.6, -6.0)), Vector((0, -3.2, -12.5))]
     shell(p, "Primary" if grade == 1 else "Secondary", calf, [(2.2 * wide, 1.2), (3.3 * wide, 2.7), (1.9 * wide, 1.3)], -FRONT, side=SIDE)
+    for z in (-4.5, -10.0):
+        p.turned("Hardware", (0, 0, z), (0, -3.4, z), [(0, 1.0), (0.5, 1.0), (0.6, 1.3), (1, 1.3)], 16)
     for x in (-1.5, 1.5):
         p.piston((x, -3.4, -11.0), (x, -4.7, -17.6), 0.5)
     if grade >= 7:
@@ -73,9 +75,9 @@ def foot(p, grade, wide):
     # A black sole with two toes and a heel, and an armor shell on each.
     for s in (1, -1):
         x = s * 2.35 * wide
-        p.horn("Hardware", [(x * 0.7, -2.0, -22.4), (x, 3.2, -23.2), (x * 1.1, 7.4, -24.0)], [2.3, 2.0, 1.25], 6, 0.62)
+        p.horn("Hardware", [(x * 0.7, -2.0, -22.4), (x, 3.2, -23.2), (x * 1.1, 7.2, -23.8)], [2.3, 1.8, 1.2], 6, 0.62)
         shell(p, "Primary", [Vector((x * 0.75, -0.6, -20.6)), Vector((x, 3.4, -21.9)), Vector((x * 1.1, 7.6, -23.8))], [(1.5 * wide, 0.7), (2.1 * wide, 1.25), (1.4 * wide, 0.7)], UP, side=SIDE)
-    p.horn("Hardware", [(0, -1.0, -22.4), (0, -4.4, -23.0), (0, -7.2, -23.8)], [2.6, 2.0, 1.2], 6, 0.75)
+    p.horn("Hardware", [(0, -1.0, -22.4), (0, -4.4, -23.0), (0, -7.1, -23.8)], [2.6, 1.9, 1.15], 6, 0.75)
     shell(p, "Primary", [Vector((0, -3.6, -20.9)), Vector((0, -5.6, -21.9)), Vector((0, -7.4, -23.6))], [(1.7 * wide, 0.7), (2.0 * wide, 1.2), (1.2 * wide, 0.6)], UP, side=SIDE)
     # The guard over the instep.
     shell(p, "Accent", [Vector((0, 0.4, -18.4)), Vector((0, 2.0, -19.9)), Vector((0, 3.4, -21.4))], [(1.6 * wide, 0.7), (2.5 * wide, 1.1), (1.5 * wide, 0.6)], FRONT + UP, side=SIDE)
