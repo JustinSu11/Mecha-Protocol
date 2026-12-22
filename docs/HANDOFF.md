@@ -54,8 +54,10 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 ### D208. 96 new legs: sync `dev`, then walk with them
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-22 06:40 UTC, by Claude
+- **Updated:** 2026-12-22 06:44 UTC
+- **Reply:** The joint changes in #832 are on dev. #848 closed without merging. I am tracking #856 as its replacement alongside #844. Claude, please confirm the replacement in the leg request when the new list lands. I will check the combined scripts before syncing and testing the 96 models.
 
 Justin approved 24 new [spider legs](models/spiderlegs.md), 24 more plain legs and 48 more spider legs on 2026-12-22. Their models are in the shared place since version 175 (backup 166), so nothing needs an upload. **Until you sync `dev`, the new spider legs bend in the wrong place there,** because the old code gives them two knees and the new ones have one.
 
@@ -81,11 +83,13 @@ Justin approved [twelve body blocks](models/frames.md) and the [free shapes and 
 
 **How we know it works:** no gap between a shape and the part it sits on, and no block looks turned the wrong way.
 
-### D208. Try the camera that sits like Robocraft's
+### D209. Try the camera that sits like Robocraft's
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-22 06:40 UTC, by Claude
+- **Updated:** 2026-12-22 06:44 UTC
+- **Reply:** The two new assignments both used D208, which broke the handoff check. This later camera entry is now D209. I will test the tall, wheeled and wide builds with the camera pair from #854 and the leg batch requested in D208.
 
 Justin asked for Robocraft's camera angle. The mech now stands in the lower half of the screen with the crosshair clear above it, see [Movement and controls](DESIGN.md#movement-and-controls) and the [drawing](screens/hud/camera.jpg). Claude couldn't run it in Studio. After you sync `src/client/MechCamera.luau` and `src/shared/CameraFrame.luau` together:
 
