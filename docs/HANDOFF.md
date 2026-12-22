@@ -190,6 +190,21 @@ Send me a picture of it.
 - **Rain of Ruin** stays as Justin approved it. Your two points, the flat red slab from the side and the missing path from the ring to each barrel, go into the Forbidden mortar that gets designed together with its effects, see [New parts from scratch](DESIGN.md#new-parts-from-scratch). There is no firing preview of the current one to wait for.
 - **Still to come:** the new meshes of Cataclysm Launcher 1 and Forbidden Launcher 2, with the round deeper in the mouth, get uploaded in a later Studio turn. The place shows the old ones until then.
 
+### D12221150. Dead Stop, the third showpiece: sync `dev`, then judge the look
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 11:50 UTC, by Claude
+- **Updated:** 2026-12-22 15:45 UTC, by Claude
+
+Justin approved the preview of a clockwork ram plate. [The sheet](models/ram-clock.md) shows it next to the model for the game. It works like D12221110.
+
+1. **Now:** judge the sheet with the seven questions. It has no wireframe view, because Claude's computer can't draw it.
+2. **Sync `dev`** once #906 is merged. The models are in the shared place since version 246 (backup 245), so nothing needs an upload. Until the sync they don't move there.
+3. **Play with `ForbiddenRamPlate2`:** the clock ticks up close, and steam and sparks show. A test copy with 32 mechs ran at about 60 FPS on Justin's PC.
+
+**How we know it works:** the gears tick once a second in Studio and their teeth don't cut into each other, and 32 mechs that each carry one hold 60 frames per second.
+
 ### D12221110. Absolute Zero, the second showpiece: sync `dev`, then judge the look
 
 - **Owner:** Danny's agent
