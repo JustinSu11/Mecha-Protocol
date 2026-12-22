@@ -33,7 +33,13 @@ local function height(part)
 	return math.abs(c.RightVector.Y) * s.X + math.abs(c.UpVector.Y) * s.Y + math.abs(c.LookVector.Y) * s.Z
 end
 
+-- One mesh of a dock can hold a whole frame, so its size says nothing about its beams. Such a part names its kind in the
+-- attribute "Surface". "own" keeps the look it came with.
 local function kindOf(part)
+	local named = part:GetAttribute("Surface")
+	if named then
+		return named
+	end
 	local sides = { part.Size.X, part.Size.Y, part.Size.Z }
 	table.sort(sides)
 	if sides[2] < WIDE then
@@ -75,6 +81,7 @@ local function apply(ids, root)
 			and not KEEP[part.Material]
 			and part.Transparency < 1
 			and not part:GetAttribute("MaterialBefore")
+			and part:GetAttribute("Surface") ~= "own"
 		then
 			local key = kindOf(part)
 			part:SetAttribute("MaterialBefore", part.Material.Name)
@@ -111,4 +118,4 @@ local function undo(root)
 	end
 end
 
-return { apply = apply, undo = undo }
+return { apply = apply, undo = undo, kindOf = kindOf }

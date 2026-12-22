@@ -31,6 +31,8 @@ local GONE = {
 local KEPT = { Umbilical = true, Emitter = true, PlugIn = true, BuildHere = true, ["Paint swatch"] = true }
 local PLATED =
 	{ DockDecks = true, DockBridge = true, DockStairs = true, DockLift = true, DockLiftCar = true, DockRack = true }
+-- Pieces that a pilot sees up close, so they get the finer steel.
+local CLOSE = { DockRig = true, DockDesk = true, DockProps = true, DockClamp = true, DockGate = true }
 local LAMP = Color3.fromHex("#FFF1DC")
 local COOL = Color3.fromHex("#DFE7EA")
 -- Parts on the shelves, by their name in ReplicatedStorage.PartModels.
@@ -135,6 +137,14 @@ return function(dock, meshes, ids, plan, options)
 			part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
 			part.CastShadow = channel ~= "Glow" and channel ~= "Detail"
 			part:SetAttribute("DockPiece", true)
+			-- For materials.luau: floors are slabs, railings and small pieces fine steel, and beams steel.
+			part:SetAttribute(
+				"Surface",
+				if channel == "Secondary" and (PLATED[name] or name == "DockFloor")
+					then "deck"
+					elseif channel == "Accent" or CLOSE[name] then "small"
+					else "steel"
+			)
 			part.Parent = parent or dock
 			parts[channel] = part
 		end
@@ -398,6 +408,7 @@ return function(dock, meshes, ids, plan, options)
 						if item:IsA("BasePart") then
 							item.Anchored = true
 							item.CanCollide, item.CanTouch, item.CanQuery = false, false, false
+							item:SetAttribute("Surface", "own")
 						end
 					end
 					copy.Parent = rack
