@@ -1,0 +1,13 @@
+Recheck of the ice wolf with src/shared/IceWolf.luau at c27c88a (checksum compared with the branch), local copy, 2026-12-22
+
+- Front: cold air drifts off the edge of the ring, snow shows and doesn't cover the wolf, no white spot on the mech.
+- Top (screenshot only): snow shows, no burning spot.
+- Underneath: snow shows, cold air is hard to see. A white spot STILL burns on the belly of the mech next to the housing, about as bright as before.
+- Painted green (palette 10): cracks and eyes green. Breath and cold air ecffdb, snow d7ffb4: a light green tint, more than before, still pale.
+- No script errors in either session. The models look as before.
+- Speed was not measured again. The left side was not looked at again.
+
+Shared place, nothing published, no scripts synced, no version restored
+- Version 231: "Backup before the ice wolf"
+- Version 232: "Add the ice wolf models"
+- Added only ForbiddenBlink2 (6 meshes) and ForbiddenBlink2Full (6 meshes, 22 bones) to ReplicatedStorage.PartModels, built from the 12 uploaded IDs. The names and sizes of the other 532 models and the object counts of the other services were the same before and after.
