@@ -212,6 +212,15 @@ def main():
     if hasattr(module, "GLOW"):
         look = {**look, "Glow": (module.GLOW, "Neon")}
     paint(objects, look)
+    for o in objects:
+        # A part can say how much of a channel's paint is left at each point, so that heat fades out.
+        shades = getattr(module, "SHADES", {})
+        shade = shades.get(o.name) or shades.get(o.name.split(".")[0])
+        if shade:
+            layer = o.data.color_attributes.new("Color", "BYTE_COLOR", "CORNER")
+            for corner in o.data.loops:
+                much = shade(o.data.vertices[corner.vertex_index].co)
+                layer.data[corner.index].color = (*(much if isinstance(much, tuple) else (much,) * 3), 1)
     low = [min(v.co[i] for o in objects for v in o.data.vertices) for i in range(3)]
     high = [max(v.co[i] for o in objects for v in o.data.vertices) for i in range(3)]
     counts = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objects}
@@ -221,7 +230,11 @@ def main():
         if low[i] < -part.size[i] / 2 - 0.01 or high[i] > part.size[i] / 2 + 0.01:
             print("KIT FAIL: leaves its block on axis", "XYZ"[i])
     bpy.ops.export_scene.gltf(
-        filepath=os.path.join(out, "parts", f"{name}.glb"), export_format="GLB", export_yup=True, export_extras=True
+        filepath=os.path.join(out, "parts", f"{name}.glb"),
+        export_format="GLB",
+        export_yup=True,
+        export_extras=True,
+        export_vertex_color="ACTIVE",
     )
     if "check" not in sys.argv:
         render(objects, part.size, name, out)
