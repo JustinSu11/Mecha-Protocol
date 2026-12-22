@@ -25,7 +25,7 @@
 2. Body: a disk of gas that winds into the black hole, purple outside, then pink, then white. It is made of seven rings of light with streaks that run around them. The hole bends its light over the top and under the bottom, as in the film Interstellar: a thin bright edge, a gap, and one band that fades outward. All of it is beams and dots that come with Roblox. Around it, the glowing cracks of the dragon.
 3. Dark copy: the black ball and the dark scales.
 4. Motion: a charge runs from the tail to the head twice in 8 seconds. The gravel circles, and five boulders lose streams of dust to the hole.
-5. Contact: static only jumps between boulders that are close, from stone to stone. After each charge a ring races outward, like the pulse of an EMP.
+5. Contact: static only jumps between boulders that are close, from stone to stone. After each charge a ring races outward, like the pulse of an EMP. It is made of beams: Roblox never showed the first one, which was a particle.
 6. Debris: the boulders and the gravel.
 7. Tail: the burst after each charge dies down over 0.7 seconds.
 8. Light: a violet lamp in the core, and a blue one that flashes with the static.

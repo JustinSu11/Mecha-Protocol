@@ -63,7 +63,7 @@ local function upload(name: string, mesh): number
 		local boneIds = {}
 		for _, bone in mesh.bones do
 			local at = CFrame.new(bone[2], bone[3], bone[4])
-			table.insert(boneIds, editable:AddBone({ Name = bone[1], CFrame = at }))
+			table.insert(boneIds, editable:AddBone({ Name = bone[1], CFrame = at, Virtual = false }))
 		end
 		for i, pairsOf in mesh.w do
 			local own, weights, total = {}, {}, 0
