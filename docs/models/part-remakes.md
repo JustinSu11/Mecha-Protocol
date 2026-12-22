@@ -13,7 +13,7 @@ Justin asked on 2026-12-21 to make the part models again with Claude Opus 5.6, a
 | 1 | [The twelve scatterguns](scatterguns.md) | In the shared place since version 124. All twelve get replaced by the new look below |
 | 2 | [The twelve railguns](railguns.md) | In the shared place since version 124. Overwatch and Last Light changed after the review, and are in since version 141. All twelve get replaced by the new look below |
 | 3 | [The twelve splash launchers](launchers.md) | In the shared place since version 141. Version 137 is the backup, and the old ones are in `ServerStorage.OldPartModels` |
-| 4 | [The twelve mortars](mortars.md) | In the shared place since version 141. Version 137 is the backup, and the old ones are in `ServerStorage.OldPartModels` |
+| 4 | [The mortars](mortars.md) | 36 in the new look, three designs in each grade, in the shared place since version 219. Version 217 is the backup, and the twelve old ones are in `ServerStorage.OldPartModels.BeforeMortars36` |
 | 5 | [The twelve flak guns](flak.md) | In the shared place since version 141. Version 137 is the backup, and the old ones are in `ServerStorage.OldPartModels` |
 | 6 | [Seven plates](plates.md), [eight ram plates](rams.md) and [eight shields](shields.md) | In the shared place since version 141. Version 137 is the backup, and the old ones are in `ServerStorage.OldPartModels` |
 | 7 | [Eight seekers](seekers.md) and [eight repair beams](repair-beams.md) | In the shared place since version 143. Version 137 is the backup, and the old ones are in `ServerStorage.OldPartModels` |

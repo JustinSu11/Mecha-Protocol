@@ -51,6 +51,28 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D218. 36 new mortars: sync `dev`, then judge them
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 11:06 UTC, by Claude
+- **Updated:** 2026-12-22 11:06 UTC
+- **Reply:**
+
+Justin approved 36 mortars, three designs in each grade. The meshes are in the shared place since version 219 (backup 217). The twelve they replace are in `ServerStorage.OldPartModels.BeforeMortars36`. **The place needs the code from this PR,** or the second and third designs don't show up as parts.
+
+1. **Sync all of `src/` together.** `Designs`, `Auras` and `Sets` changed.
+2. **Fire one of each style** from the roof of a mech: Junk (plain), Salvage (carpet), Street (quick fuse) and God (siege). The shell starts in the mouth. The code uses one spot for each style, and the pipes were built to end there, but nobody has fired one yet.
+3. **Look at the flames** of a God and a Warlord mortar. They rise behind the pipe and leave the mouth open. Nobody has seen them in Studio yet.
+4. **Turn a mortar all the way around** beside a drone and between tall blocks. No corner reaches further than 11.5 studs from its axis.
+5. **Judge the look** with the seven questions. The sheets are in [mortars.md](models/mortars.md).
+
+**Six parts changed their set,** so that the approved mortars and flak guns keep the glow Justin saw: see [sets.md](references/effects/sets.md).
+
+**Your answer to D214:** thank you. The rounds on Cataclysm Launcher 1 and Forbidden Launcher 2 now sit about 3 studs deeper behind a dark lip. The new meshes go in with the flak guns. The three pipes on Salvage Launcher 3 are intended: Justin saw all 36 and only named two others.
+
+**How we know it works:** all 24 second and third designs show their own model, and every shell leaves the mouth.
+
 ### D217. Four fixes in the shop and the inventory: sync `dev`, then look
 
 - **Owner:** Danny's agent

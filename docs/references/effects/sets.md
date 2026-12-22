@@ -23,11 +23,11 @@ The idea of one vision for a whole line of weapons is how [Riot makes Valorant's
 
 | Set | The effect | Parts |
 | --- | --- | --- |
-| Elephant Guard | Molten orange flames and falling sparks | War Elephant, Conqueror Leg, War Drum, Warcry, Skullcracker, Warhorse |
-| Blood Throne | Dark red fire that drips like hot wax | Decree, Ultimatum, Tribute, War Chariot |
+| Elephant Guard | Molten orange flames and falling sparks | War Elephant, Conqueror Leg, Vulture's Bane, Tribute, Skullcracker, Warhorse |
+| Blood Throne | Dark red fire that drips like hot wax | Decree, Ultimatum, Warcry, War Chariot |
 | Red Banner | Pink-red flames that sway like torn cloth in the wind | Banner Wind, Warband Crawler, Warlord's Welcome, Rabble Rouser, Warlord's Ward, War Spider |
 | Night Raid | Slow indigo flames and smoke with amber sparks blinking in it | Ambush, Silencer, Blitz Skate, Raider's Haul, Bounty Hunter, War Compass, Headhunter |
-| Beastmaster | Green embers and black feathers of smoke | War Hawk, Vulture's Bane, Warlord's Fist, Lifeline, Warpath |
+| Beastmaster | Green embers and black feathers of smoke | War Hawk, War Drum, Warlord's Fist, Lifeline, Warpath |
 
 ## Colossus
 
@@ -63,9 +63,9 @@ The idea of one vision for a whole line of weapons is how [Riot makes Valorant's
 
 | Set | The effect | Parts |
 | --- | --- | --- |
-| Heaven's Gate | Blue flame with gold sparks | Floating Temple, Judgment Bolt, Sanctuary, Hammer of Heaven, Ascension |
+| Heaven's Gate | Blue flame with gold sparks | Floating Temple, Judgment Bolt, Sanctuary, Pillar of Light, Ascension |
 | Seraph | White feathers of light that drift down | Seraph Crawler, Seraph's Arrow, Guardian Angel, Angel's Leap, Wings of Light |
-| Sunrise | Golden rays that swell and shrink | Chorus of Suns, Sun Disc, Pillar of Light, Lightkeeper, First Ray |
+| Sunrise | Golden rays that swell and shrink | Chorus of Suns, Sun Disc, Hammer of Heaven, Lightkeeper, First Ray |
 | Final Judgment | White-gold lightning striking down | Divine Verdict, Judgment, Wrath, Smite, Thunderclap, Divine Balance, Winged Sandal |
 | Pilgrim | Soft mint light and threads of incense | Pilgrim of God, Pilgrimage, Thousand Prayers, Aqua Vitae, Hush, Fathom |
 
