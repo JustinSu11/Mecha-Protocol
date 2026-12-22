@@ -1911,9 +1911,11 @@ Justin agreed on 2026-12-20 to sell these for 100 Robux or less. The prices are 
 | Emote | 25 to 50 | A move for the pilot on foot |
 | Kill banner | 25 to 50 | A banner that a player sees when you destroy them |
 | Mech slot | 79 to 99 | One more saved mech, starting as a copy of the one they pilot |
+| Overtime | 49 | The normal match Scrap twice, for the next 5 fights that pay any |
 
 - **The starter pack holds nothing random.** Justin approved fixed contents on 2026-12-22. Roblox counts a pack with a crate in it as a [paid random item](https://devforum.roblox.com/t/clarifying-requirements-for-paid-random-items/4654622), which some players can't buy. The parts are Claude's choice: a second kind of gun and a pair of legs, both better than the starter mech's and all of them earnable.
 - It stands on top of the [Extras tab](screens/README.md#extras) with a picture and a count for everything in it, and on Featured, until the player has it.
+- **Overtime is the small item people can buy again.** Justin picked it on 2026-12-22 out of a [plan with pictures](screens/extras/small-pc.jpg). The details are Claude's choice, after Practical Basketball's "2X Coins (5 Games)", which cost 79 Robux that day. Buying it again adds 5 fights. It never doubles looted Scrap, and a fight that pays nothing uses none up. Next to a [server boost](#server-boosts) the two add up, so a fight pays three times the normal Scrap, not four. The results say how much came from it.
 - What emotes and banners look like, and which ones there are, is open. They aren't in the code yet.
 - Camouflage isn't in the list of finishes, because it needs a texture and [part models have none](#part-grades).
 

@@ -525,6 +525,7 @@ function Hud.start()
 		end
 		return {
 			scrap = number(player, "EarnedScrap"),
+			overtime = number(player, "EarnedOvertime"),
 			xp = number(player, "EarnedXP"),
 			crates = if crates == "" then {} else string.split(crates, " "),
 			feats = if typeof(feats) == "string" and feats ~= "" then string.split(feats, " ") else {},

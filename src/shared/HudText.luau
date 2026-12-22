@@ -40,6 +40,8 @@ export type Earned = {
 	contracts: { string },
 	matchRewards: { number },
 	rank: string?,
+	-- How much of the Scrap came from Overtime.
+	overtime: number?,
 }
 export type State = {
 	phase: string,
@@ -332,6 +334,9 @@ end
 -- What the match brought besides Scrap and XP, counted, such as "1 crate, 2 levels". Empty without any.
 newThings = function(state: State, earned: Earned): string
 	local extras: { string } = {}
+	if (earned.overtime or 0) > 0 then
+		table.insert(extras, `Overtime (+{UiText.number(earned.overtime or 0)} Scrap)`)
+	end
 	-- A rank comes once in days, so this one is named.
 	local rank, title = PilotRanks.of(earned.rank or ""), Titles.byId[earned.rank or ""]
 	if rank and title then

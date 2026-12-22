@@ -106,6 +106,7 @@ The starter pack came on 2026-12-22, in the same approved look, and Justin had t
 | --- | --- | --- |
 | Starter pack | [pc](extras/starter-pc.jpg) | [phone](extras/starter-phone.jpg), [low phone](extras/starter-phone-small.jpg) (the card gets flatter, so its price shows without scrolling) |
 | Server boosts | [pc](extras/boosts-pc.jpg) | [phone](extras/boosts-phone.jpg) |
+| Small items (only Overtime is built, beside the server boosts) | [pc](extras/small-pc.jpg) | [phone](extras/small-phone.jpg) |
 | Limited palettes | [pc](extras/limited-pc.jpg) | [phone](extras/limited-phone.jpg) |
 
 ## The other screens, Robocraft look

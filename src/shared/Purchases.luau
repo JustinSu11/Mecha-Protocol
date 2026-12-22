@@ -2,6 +2,7 @@
 -- Puts what a player bought with Robux into their save, together with the number of the purchase. Both are in the same
 -- save, so one is never stored without the other.
 local Grades = require("./Grades")
+local Overtime = require("./Overtime")
 local Products = require("./Products")
 local SaveRecord = require("./SaveRecord")
 local Season = require("./Season")
@@ -59,6 +60,8 @@ local function give(
 			-- A copy of the mech they pilot, because a slot is never empty.
 			table.insert(save.builds, table.clone(save.builds[save.selected]))
 		end
+	elseif kind == "Overtime" then
+		Overtime.add(save.extras, count)
 	elseif kind == "ServerBoost" then
 		-- It changes the server, not the save. The receipt is still noted, so it is never handed out twice.
 		return
