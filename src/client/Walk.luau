@@ -51,6 +51,12 @@ local SPREAD = 0.12
 -- where they rest, then the other half. How long one such step takes, in seconds, and how high it is, as a share of the leg's length.
 -- After a landing all feet first stand for `LANDED` seconds.
 local HALT, HALT_TIME, HALT_LIFT, LANDED = 25, 0.24, 0.12, 0.1
+-- A mech that speeds up past this while its feet step home walks on from where they are. It is above HALT, so a speed that
+-- wavers around that doesn't start and stop the steps. A lifted foot makes up for the difference this fast, per second.
+local RESUME, CATCH_UP = 30, 8
+-- A foot that is left further behind than this, as a share of how high its hip is, comes up this fast, in lengths of its
+-- leg per second, and catches up right away.
+local TOO_FAR, HOP = 1.8, 1
 -- A foot higher than this share of its leg's length is in the air.
 local OFF_GROUND = 0.03
 -- A foot that lands with less force than this makes no stomp. A walking step has 1.
@@ -185,6 +191,13 @@ type Pace = {
 	halting: number?,
 	first: number,
 	stances: { [BasePart]: Vector3 },
+	-- Where each of those feet was on the last frame, and how far it still is from where the walk wants it, because the mech
+	-- started to walk or walked on in the middle of a step home. Whether that happened on the last frame.
+	places: { [BasePart]: Vector3 },
+	behinds: { [BasePart]: Vector3 },
+	resumed: boolean?,
+	-- How far it had walked by then.
+	began: number,
 	-- How high the ground under each foot is, in the world, and which way it faces.
 	footings: { [BasePart]: Footing },
 	-- How far the body settled so its lowest foot reaches the ground, in studs, and how far it should.
@@ -657,6 +670,9 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 			apart = false,
 			first = 0,
 			stances = {},
+			places = {},
+			behinds = {},
+			began = 0,
 			footings = {},
 			sag = 0,
 			sink = 0,
@@ -812,9 +828,15 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	local full = Gait.STEP * longest * pace.short
 	local pacing = math.max(fastest, SHUFFLE, math.abs(pace.turn) * full / TURN_STEP)
 	local halting = pace.halting
-	if not grounded or speed + math.abs(turning) * span > HALT then
-		pace.apart, halting = not skating and isWide(legs[1]), nil
-	elseif pace.apart then
+	local resumed, resumes = pace.resumed, false
+	local moving = speed + math.abs(turning) * span
+	if not grounded or moving > (if halting then RESUME else HALT) then
+		-- They stay where they stand for this frame and walk on from there in the next.
+		resumes = halting ~= nil
+		-- A mech that wavers around that speed first gets back into its walk.
+		local again = not grounded or moving > RESUME or pace.walked - pace.began > 1
+		pace.apart = not skating and isWide(legs[1]) and (pace.apart or again)
+	elseif not halting and (pace.apart or pace.step == 1 and moving < STILL and isWide(legs[1])) then
 		pace.apart, halting = false, if pace.air > 0 then -LANDED else 0
 	end
 	if halting then
@@ -823,11 +845,19 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 		halting = if halting < 2 * HALT_TIME + seconds then halting else nil
 		pace.step = 0
 	end
-	pace.halting = halting
+	-- The first step from where they rest starts the same way, so no foot slides into it.
+	local starts = pace.step == 0 and not halting and isWide(legs[1])
+	resumes = resumes or starts and walking and not skating and moving >= STILL
+	pace.halting = if resumes then nil else halting
+	pace.resumed = resumes or nil
 	if walking and not halting then
 		pace.walked += pacing * seconds * share / (Gait.stride(longest, duty) * pace.short)
 	end
-	pace.step = approach(pace.step, if walking and not skating and not halting then 1 else 0, EASE, seconds)
+	local steps = walking and not skating and not halting and not starts
+	pace.step = approach(pace.step, if steps then 1 else 0, EASE, seconds)
+	if resumes then
+		pace.step, pace.began = if walking then 1 else 0, pace.walked
+	end
 	pace.skate = approach(pace.skate, if skating then 1 else 0, SWITCH, seconds)
 	-- A crouching mech's body drops with its root, so its feet reach up by as much to stay on the ground.
 	local crouching = mech:GetAttribute("Crouching") == true
@@ -900,7 +930,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 		end
 		local length = block.Size.Y
 		local sole, flow = soles[index], flows[index]
-		local size = pace.step * flow.Magnitude / pacing
+		local size = if resumes then 0 else pace.step * flow.Magnitude / pacing
 		local wide = isWide(block)
 		-- The back legs step a little after the front ones. With more than four, two legs next to each other never lift
 		-- together, so the back ones are only behind by as much as a foot stands longer than half of the time.
@@ -924,13 +954,15 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 			local stance = (pace.stances[block] or Vector3.zero)
 				- gone
 				- Vector3.new(sole.Z, 0, -sole.X) * turning * seconds
-			pace.stances[block] = stance
+			pace.stances[block], pace.behinds[block] = stance, nil
 			local flat = stance * Vector3.new(1, 0, 1)
 			local done = math.clamp(halting / HALT_TIME - (orders[index] + pace.first) % 2, 0, 1)
 			local left = 1 - done * done * (3 - 2 * done)
 			stepped = flat * left
 			effort, roll = math.min(flat.Magnitude / (Gait.STEP * length / 2), 1) / 2, 0
-			edge = stance.Y * left + math.sin(math.pi * done) * 2 * effort * HALT_LIFT * length
+			-- One that waits in the air comes down first, so something always carries the mech.
+			local drop = 1 - math.clamp(halting / (HALT_TIME / 2), 0, 1)
+			edge = stance.Y * math.min(left, drop) + math.sin(math.pi * done) * 2 * effort * HALT_LIFT * length
 		elseif wide then
 			local hipAt = root.CFrame:PointToObjectSpace(block.CFrame * hipRest)
 			local arm = FLAT * (sole - fans[index] - hipAt)
@@ -951,10 +983,42 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 				stepped += to.Unit * far - at
 			end
 			stepped += Vector3.xAxis * math.sign(sole.X) * pace.air * SPREAD * length
+			-- How far the ground went under it in this frame.
+			local place = pace.places[block] or Vector3.zero
+			local spot = sole - fans[index] + place
+			local passed = gone + Vector3.new(spot.Z, 0, -spot.X) * turning * seconds
+			place -= passed
+			if resumes then
+				stepped -= passed
+			end
+			local late: Vector3? = pace.behinds[block]
+			if resumed then
+				late = place - stepped - Vector3.yAxis * edge
+			end
+			if late then
+				local from: Vector3 = late
+				-- A foot that is left too far behind takes a step of its own.
+				local isFar = ((arm + place) * FLAT).Magnitude > TOO_FAR * (hipAt.Y - sole.Y)
+				local left = math.exp(-CATCH_UP * seconds)
+				local rise = from.Y * left
+				if isFar then
+					rise = from.Y + HOP * length * seconds
+				end
+				local isUp = edge + rise > OFF_GROUND / 3 * length or pace.air > 0 or pace.step == 0
+				-- Until it lifts, it stands still, whatever the speed does.
+				local flat = if isUp then from * left else place - stepped
+				local remains = Vector3.new(flat.X, rise, flat.Z)
+				stepped += remains * FLAT
+				edge = math.max(edge + rise, 0)
+				pace.behinds[block] = if isUp and remains.Magnitude < 0.1 then nil else remains
+			end
 			pace.stances[block] = stepped + Vector3.yAxis * edge
 			if edge > 0 then
 				pace.first = orders[index] % 2
 			end
+		end
+		if wide then
+			pace.places[block] = stepped + Vector3.yAxis * edge
 		end
 		stepped += Vector3.yAxis * sunk
 		if push > 0 then
@@ -1026,6 +1090,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	local bouncing = pace.dip ~= 0 or pace.dipSpeed ~= 0 or pace.lean ~= Vector3.zero or pace.leanSpeed ~= Vector3.zero
 	-- Legs that were still fanned out in this frame need one more to get back to where they rest.
 	local still = not walking and not halting and pace.step == 0 and fanned == 0 and pace.air == 0 and pace.yaw == 0
+	still = still and next(pace.behinds) == nil
 	still = still and pace.skate == (if skating then 1 else 0) and pace.crouch == (if crouching then 1 else 0)
 	still = still
 		and (not isOwn or sunk == 0 or sunk == MechDrive.CROUCH_SHARE * (if typeof(tall) == "number" then tall else 0))

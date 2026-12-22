@@ -780,6 +780,58 @@ do
 	assert(#stomps == 8, "Four feet should land and then each step back to where they rest")
 end
 
+-- A mech whose speed goes up and down never drags a foot that stands: around the speed where its feet step home (25), when
+-- it speeds up again in the middle of that, and when its pilot taps the key, with 120 studs a second gained per second and
+-- 160 lost.
+for _, job in { "QuadLeg", "SpiderLeg", "ArchSpiderLeg" } do
+	-- Two speeds and for how many frames each lasts.
+	for name, way in
+		{
+			["at 24 and 26 studs a second"] = { 26, 1, 24, 1 },
+			["at 24 and 26 studs a second, six frames each"] = { 26, 6, 24, 6 },
+			["at 20 and 28 studs a second"] = { 28, 5, 20, 5 },
+			["when it speeds up in its first step home"] = { 50, 90, 10, 7 },
+			["when it speeds up in its second step home"] = { 50, 90, 10, 21 },
+			["when it speeds up and slows down again and again"] = { 50, 12, 10, 9, true },
+			["when its pilot taps the key"] = { 50, 24, 0, 24, true },
+			["when its pilot holds the key now and then"] = { 50, 70, 0, 35, true },
+		} :: { [string]: { any } }
+	do
+		local mech, body, mechLegs = (if job == "QuadLeg" then bentWith else spiderWith)(job)
+		local tall = if job == "QuadLeg" then 21.5 else 20
+		local tip = at(LegSkin.SHAPES[job].tip)
+		local before: { [number]: any } = {}
+		local worst, furthest, steps = 0, 0, 0
+		local function look()
+			for index, block in mechLegs do
+				local _, _, foot = frames(block)
+				local spot = block.CFrame * (foot * tip)
+				local isDown = spot.Y - (body.CFrame.Position.Y - tall) < 0.02
+				if isDown and before[index] then
+					worst = math.max(worst, (spot - before[index]).Magnitude)
+				end
+				steps += if before[index] and not isDown then 1 else 0
+				before[index] = if isDown then spot else nil
+				furthest = math.max(furthest, ((foot * tip - tip) * Vector3.new(1, 0, 1)).Magnitude)
+			end
+		end
+		local speed = 0
+		if not way[5] then
+			run(mech, body, mechLegs, 2, Vector3.new(0, 0, -50), 0)
+		end
+		for _ = 1, math.ceil(300 / (way[2] + way[4])) do
+			for frame = 1, way[2] + way[4] do
+				local goal = if frame <= way[2] then way[1] else way[3]
+				speed += if way[5] then math.clamp(goal - speed, -160 * FRAME, 120 * FRAME) else goal - speed
+				run(mech, body, mechLegs, FRAME, Vector3.new(0, 0, -speed), 0, look)
+			end
+		end
+		assert(worst < 1, `A {job} foot on the ground jumped {worst} studs {name}`)
+		assert(furthest < 40, `A {job} foot was left {furthest} studs behind {name}`)
+		assert(steps >= #mechLegs, `A {job} took only {steps} steps {name}`)
+	end
+end
+
 -- On uneven ground every foot stands on the ground under it and lies flat on it, and no leg comes apart. The mech itself
 -- rides level over the highest ground its feet cover, as MechDrive does.
 local function slopeOf(rise: number, aside: number)
