@@ -80,16 +80,27 @@ TrackingPlan.transactionTypes = {
 
 -- Custom events. Each one says what its value counts, or that it is only counted.
 TrackingPlan.events = {
-	SessionEnd = "seconds in the game, with new, returning or unknown, how long, and the last place they went",
+	SessionEnd = "seconds in the game, with new, returning or unknown, and how long",
+	LeftFrom = "counted at the end of a visit, with the last place they went and whether it was a bounce",
 	NewcomerStep = "counted, with the step of the onboarding funnel a new player really did",
 	PlayedWithFriend = "counted for each match a player starts with a friend they came for or who came for them",
 	SkippedFirstFight = "counted, with the step they skipped at",
 	SecondsToFirstMatch = "seconds from joining to the first launch",
 	LeftMidMatch = "counted, with the match phase",
-	MatchDamage = "damage dealt in a finished match",
+	MatchDamage = "damage dealt in a finished match, with the weapon that has the most Power on the mech",
 	MatchKills = "mechs destroyed in a finished match",
 	MatchScrap = "Scrap paid for a finished match",
-	MatchResult = "counted, with Won or Lost",
+	MatchResult = "counted, with Won or Lost and the movement part that has the most Power on the mech",
+	MatchWait = "seconds from being ready in an airlock to the launch",
+	MatchPlayers = "real players in the match a player launches with",
+	SecondsInMatch = "seconds from the launch until the mech is destroyed or the match ends",
+	AfterDeath = "counted once a match, with Watch or Practice",
+	TimeReward = "counted, with the minutes played today that earned it",
+	BuildRefused = "counted once a match for each problem, with what was wrong with the build",
+	ClanStep = "counted, with Founded, Invited, Joined or Left",
+	SquadStep = "counted once a match, with Sign up, Invited or Teamed up",
+	InputUsed = "counted once a visit for each input, with Touch, KeyboardAndMouse or Gamepad",
+	CrateRules = "counted once a visit, with whether the player's country allows paid crates",
 	MatchRewardsDone = "counted when a player earns the last of the day's match rewards",
 	FriendJoined = "counted for the player a friend came for, with Invite or Followed",
 	Died = "counted",
@@ -99,6 +110,34 @@ TrackingPlan.events = {
 	GiftSent = "counted, with what was given",
 	RobuxSpent = "Robux paid, with what was bought",
 } :: { [string]: string }
+
+-- The most different details each event can send. Events that aren't here send none. Roblox puts everything after 8,000
+-- different combinations of the three fields into "Other", so tests/tracking.luau adds these up.
+TrackingPlan.mostDetails = {
+	SessionEnd = 18,
+	LeftFrom = 75,
+	NewcomerStep = 11,
+	SkippedFirstFight = 6,
+	LeftMidMatch = 6,
+	MatchDamage = 15,
+	MatchResult = 24,
+	AfterDeath = 2,
+	TimeReward = 6,
+	BuildRefused = 10,
+	ClanStep = 4,
+	SquadStep = 3,
+	InputUsed = 3,
+	CrateRules = 3,
+	FriendJoined = 2,
+	ScreenOpened = 19,
+	CratesOpened = 10,
+	PartsFused = 12,
+	GiftSent = 14,
+	RobuxSpent = 14,
+} :: { [string]: number }
+
+-- What a client may say it is played with. These are Roblox's names.
+TrackingPlan.inputs = { "Touch", "KeyboardAndMouse", "Gamepad" }
 
 -- The screens a client may say it opened. Anything else from a client is ignored.
 TrackingPlan.screens = {
@@ -171,6 +210,35 @@ function TrackingPlan.stay(seconds: number): string
 	end
 	-- Roblox counts at most an hour a day for each player.
 	return "Over 60 min"
+end
+
+-- The same, only as fine as Roblox's bounce rate, for events that have more to say than how long.
+function TrackingPlan.bounce(seconds: number): string
+	return if seconds <= 180 then TrackingPlan.stay(seconds) else "Stayed"
+end
+
+-- What to look for in the problems that BuildRules, MechLayout and ColorLocks name, and what the chart calls them.
+local PROBLEMS = {
+	{ "you own", "Missing parts" },
+	{ "attached to anything", "Loose parts" },
+	{ "held by anything", "Loose parts" },
+	{ "needs a movement part", "No movement part" },
+	{ "needs a weapon", "No weapon" },
+	{ "reaches the ground", "No contact with the ground" },
+	{ "one ability part", "Two abilities" },
+	{ "Too many parts", "Too many parts" },
+	{ "Too big", "Too big" },
+	{ "You don't have the", "Locked color or finish" },
+}
+
+-- The kind of problem a build has, without the names and numbers that would make every chart endless.
+function TrackingPlan.buildProblem(problem: string): string
+	for _, kind in PROBLEMS do
+		if string.find(problem, kind[1], 1, true) then
+			return kind[2]
+		end
+	end
+	return "Something else"
 end
 
 -- Whether a name may go to Roblox. It refuses commas, quotes and line breaks in names.

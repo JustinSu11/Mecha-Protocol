@@ -29,6 +29,10 @@ local modules = {
 			return loaded
 		end,
 		setPlace = function() end,
+		-- No save, so the day's contracts stay out of this test.
+		get = function()
+			return nil
+		end,
 	},
 	Squads = {
 		of = function()
@@ -71,6 +75,8 @@ local services = {
 	ReplicatedStorage = {
 		Shared = {
 			Achievements = {},
+			BuildRules = {},
+			BuildSummary = require("../src/shared/BuildSummary"),
 			Contracts = { DAY = 86400 },
 			FirstFight = {},
 			MatchRewards = {},
@@ -132,14 +138,16 @@ assert(count("Dana NewcomerStep") == 1, "It claims steps of the first fight that
 clock = 45
 places["Dana"] = "Airlock"
 leave("Dana")
-assert(count("Dana SessionEnd 45 New 0-60 s Airlock") == 1, table.concat(sent, "\n"))
+assert(count("Dana SessionEnd 45 New 0-60 s") == 1, table.concat(sent, "\n"))
+
+assert(count("Dana LeftFrom 1 Airlock 0-60 s") == 1, "Nothing says where Dana gave up")
 
 -- Someone who gives up while their save loads never saw the game.
 join("Lee")
 loaded = false
 clock = 60
 leave("Lee")
-assert(count("Lee SessionEnd 15 Unknown 0-60 s Loading") == 1, "Giving up while loading looks like playing")
+assert(count("Lee LeftFrom 1 Loading 0-60 s") == 1, "Giving up while loading looks like playing")
 loaded, newcomer = true, false
 
 -- In Solo two friends are in two squads. A match with both in it is a match together.
@@ -158,5 +166,48 @@ Funnels.launched({ Sam = 1, Kim = 2 })
 assert(count("PlayedWithFriend") == 2, "Friends in two squads of a Duo match are enemies")
 Funnels.launched({ Sam = 1, Kim = 1 })
 assert(count("PlayedWithFriend") == 4)
+
+-- Ana is ready at 100 seconds, goes up with Bo at 130 and is out at 190.
+size = 1
+join("Ana")
+join("Bo")
+Funnels.newRound()
+clock = 100
+Funnels.inAirlock("Ana")
+clock = 120
+Funnels.inAirlock("Ana")
+Funnels.inAirlock("Bo")
+clock = 130
+Funnels.launched({ Ana = 1, Bo = 2 })
+assert(count("Ana MatchWait 30") == 1 and count("Bo MatchWait 10") == 1, "The wait starts when the player is ready")
+assert(count("Ana MatchPlayers 2") == 1, "Two real players went up")
+clock = 190
+local build = {
+	{ id = "JunkCube" },
+	{ id = "JunkTrack" },
+	{ id = "JunkMachineGun" },
+	{ id = "JunkCannon" },
+	{ id = "JunkCannon" },
+}
+Funnels.finished("Ana", { power = 1, damage = 0, kills = {}, won = false }, 50, build)
+Funnels.result("Ana", false, build)
+assert(count("Ana SecondsInMatch 60") == 1)
+assert(count("Ana MatchDamage 0 Cannon") == 1, "Two cannons are the main weapon of this mech")
+assert(count("Ana MatchResult 1 Lost Track") == 1)
+
+-- Pressing the same thing again in one match counts once, and in the next match again.
+Funnels.afterDeath("Ana", "Watch")
+Funnels.afterDeath("Ana", "Watch")
+Funnels.refusedBuild("Ana", { "A mech needs a weapon" })
+assert(count("Ana AfterDeath 1 Watch") == 1 and count("Ana BuildRefused 1 No weapon") == 1)
+Funnels.newRound()
+Funnels.afterDeath("Ana", "Watch")
+assert(count("Ana AfterDeath 1 Watch") == 2)
+-- A wait never reaches back into the match before.
+clock = 300
+Funnels.inAirlock("Ana")
+clock = 305
+Funnels.launched({ Ana = 1 })
+assert(count("Ana MatchWait 5") == 1)
 
 print("ok: what players do reaches Roblox as it happened")
