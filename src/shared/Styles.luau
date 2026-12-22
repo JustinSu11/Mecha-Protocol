@@ -722,6 +722,9 @@ local list: { [string]: Set } = {
 	},
 }
 
+-- Justin chose on 2026-12-22 that the two shapes of spider leg differ in looks only.
+list.ArchSpiderLeg = list.SpiderLeg
+
 Styles.list = list
 
 -- Chassis cubes come in Junk grade only, like Robocraft's free health cubes, so they have one plain style and no set

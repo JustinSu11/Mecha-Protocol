@@ -17,6 +17,8 @@ local TouchButtons = {}
 
 -- The pictures of Roblox's own action buttons, so ours look the same.
 local UP, DOWN = "rbxassetid://97166444", "rbxassetid://97166756"
+-- Fire looks different, so a thumb finds it first: a red disc with a white ring, darker while it is held.
+local FIRE, FIRE_UP, FIRE_DOWN = "Fire", Ui.colors.bad, Ui.colors.bad:Lerp(Ui.colors.ink, 0.4)
 
 export type Handler = (string, Enum.UserInputState, InputObject) -> Enum.ContextActionResult?
 -- `finger` is the touch that holds the button down, also after it slid off.
@@ -58,6 +60,7 @@ local function arrange()
 	for name, button in buttons do
 		local spot = spots[name]
 		button.image.Position = UDim2.fromOffset(spot.x, spot.y)
+		button.image.Size = UDim2.fromOffset(spot.size, spot.size)
 	end
 end
 
@@ -77,11 +80,19 @@ local function refresh()
 	task.spawn(arrangeSoon)
 end
 
+local function paint(name: string, image: ImageButton, isHeld: boolean)
+	if name == FIRE then
+		image.BackgroundColor3 = if isHeld then FIRE_DOWN else FIRE_UP
+	else
+		image.Image = if isHeld then DOWN else UP
+	end
+end
+
 local function release(name: string, button: Button, state: Enum.UserInputState)
 	local finger = button.finger
 	if finger then
 		button.finger = nil
-		button.image.Image = UP
+		paint(name, button.image, false)
 		button.handler(name, state, finger)
 	end
 end
@@ -121,9 +132,9 @@ end
 local function addButton(name: string, title: string, handler: Handler)
 	local image = Instance.new("ImageButton")
 	image.Name = name
-	image.BackgroundTransparency = 1
-	image.Image = UP
-	image.Size = UDim2.fromOffset(TouchLayout.SIZE, TouchLayout.SIZE)
+	image.BackgroundTransparency = if name == FIRE then 0.15 else 1
+	image.AutoButtonColor = false
+	paint(name, image, false)
 	image:AddTag(Ui.CONTROL)
 	local label = Instance.new("TextLabel")
 	label.BackgroundTransparency = 1
@@ -134,6 +145,14 @@ local function addButton(name: string, title: string, handler: Handler)
 	label.TextSize = 14
 	label.TextStrokeTransparency = 0
 	label.TextWrapped = true
+	if name == FIRE then
+		-- 9999 makes it round at any size.
+		Ui.corner(image, 9999)
+		Ui.stroke(image, Ui.colors.bone, 3)
+		label.FontFace = Ui.fonts.title
+		label.Text = string.upper(title)
+		label.TextSize = 22
+	end
 	label.Parent = image
 	local button: Button = { image = image, handler = handler, finger = nil }
 	buttons[name] = button
@@ -142,7 +161,7 @@ local function addButton(name: string, title: string, handler: Handler)
 			and input.UserInputState == Enum.UserInputState.Begin
 		if isPress and not button.finger then
 			button.finger = input
-			image.Image = DOWN
+			paint(name, image, true)
 			handler(name, Enum.UserInputState.Begin, input)
 		end
 	end)

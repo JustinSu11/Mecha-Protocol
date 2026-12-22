@@ -11,6 +11,7 @@ local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AdminActions = require(Shared:WaitForChild("AdminActions"))
 local Crates = require(Shared:WaitForChild("Crates"))
+local EdgeColumn = require(Shared:WaitForChild("EdgeColumn"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local ScreenFit = require(Shared:WaitForChild("ScreenFit"))
 local UiText = require(Shared:WaitForChild("UiText"))
@@ -401,7 +402,15 @@ function AdminScreen.start()
 	gui.ResetOnSpawn = false
 	local open = Ui.button(gui, "ADMIN")
 	open:AddTag(Ui.CONTROL)
-	open.Position = UDim2.fromOffset(12, 12)
+	local function placeOpen()
+		-- On a phone the menu button has the corner.
+		local screen = gui.AbsoluteSize
+		open.Position = if EdgeColumn.folds(screen.X, screen.Y)
+			then UDim2.fromOffset(62, 2)
+			else UDim2.fromOffset(12, 12)
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeOpen)
+	placeOpen()
 	open.Size = UDim2.fromOffset(96, 44)
 	open.TextSize = 16
 	Ui.flat(open)

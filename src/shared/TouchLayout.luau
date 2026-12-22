@@ -3,10 +3,12 @@
 local TouchLayout = {}
 
 TouchLayout.SIZE = 48
+-- Fire is the button a pilot holds most, so it is the biggest one.
+TouchLayout.FIRE_SIZE = 84
 -- From the top of one row to the next, and the least room to Roblox's own Jump button.
 local ROW, GAP = 64, 8
 
-export type Spot = { x: number, y: number }
+export type Spot = { x: number, y: number, size: number }
 -- What there is around that frame, counted from its top left like the spots. `width` goes to the right of the screen
 -- and is narrow when a phone is upright. `top` and `bottom` are the edges of the screen that a finger can reach.
 export type Jump = { x: number, y: number, size: number }
@@ -20,25 +22,38 @@ function TouchLayout.spots(room: Room): { [string]: Spot }
 	local middle = math.min(10, room.bottom - size - ROW)
 	if jump then
 		left = math.min(left, jump.x - size - GAP)
-		if right + size + GAP > jump.x then
+		-- Fire sticks out past the button below it.
+		if right + (size + TouchLayout.FIRE_SIZE) / 2 + GAP > jump.x then
 			middle = math.min(middle, jump.y - size - GAP)
 		end
 	end
 	middle = math.max(middle, room.top + ROW)
+	-- Fire is centered over the button below it.
+	local fire = TouchLayout.FIRE_SIZE
+	local fireLeft, fireTop = math.min(right - (fire - size) / 2, room.width - fire - 4), middle - GAP - fire
+	if fireLeft < left + size + GAP then
+		-- A narrow phone has no room for it beside the ability, so it goes above.
+		fireTop = middle - ROW - GAP - fire
+	end
+	if fireTop < room.top then
+		-- No room there either, so it shrinks to fit.
+		fire = math.min(fire, room.width - left - size - GAP - 4, middle - GAP - room.top)
+		fireLeft, fireTop = room.width - fire - 4, middle - GAP - fire
+	end
 	-- Beside Jump and level with its bottom, below the buttons that a low screen has at the right edge in the hangar.
 	local emote = if jump
-		then { x = jump.x - size - GAP, y = jump.y + jump.size - size }
-		else { x = right, y = room.bottom - size - GAP }
+		then { x = jump.x - size - GAP, y = jump.y + jump.size - size, size = size }
+		else { x = right, y = room.bottom - size - GAP, size = size }
 	return {
 		-- Only a mech with an ability part has this one.
-		Ability = { x = left, y = middle - ROW },
-		Boost = { x = left, y = middle },
-		Repair = { x = left, y = middle + ROW },
-		Fire = { x = right, y = middle - ROW },
+		Ability = { x = left, y = middle - ROW, size = size },
+		Boost = { x = left, y = middle, size = size },
+		Repair = { x = left, y = middle + ROW, size = size },
+		Fire = { x = fireLeft, y = fireTop, size = fire },
 		-- Only a mech with skating legs has this one.
-		Skate = { x = right, y = middle },
+		Skate = { x = right, y = middle, size = size },
 		-- Only a mech on nothing but hover pads has this one, and it never has skating legs, so it takes Skate's place.
-		Sink = { x = right, y = middle },
+		Sink = { x = right, y = middle, size = size },
 		-- Only a pilot on foot has this one, and they have none of the others.
 		Emote = emote,
 	}

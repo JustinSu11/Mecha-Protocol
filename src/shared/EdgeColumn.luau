@@ -1,6 +1,6 @@
 --!strict
--- Where the buttons at the edges of the screen go, in pixels from the top to the middle of each. They are one column at
--- the left. On foot on a low screen, the last three go below the Leaderboard button at the right instead.
+-- Where the menu buttons go, in pixels. On a screen with room they are one column at the left edge, counted from the top
+-- of the screen to the middle of each. On a phone they fold into one hamburger button, and open as a grid beside it.
 local EdgeColumn = {}
 
 EdgeColumn.HEIGHT = 44
@@ -8,20 +8,28 @@ EdgeColumn.HEIGHT = 44
 local SPACING, EDGE = 50, 2
 -- The rows on foot, counted from the middle of the screen. In a mech there are three: leaving it, Shop and Invite.
 local FIRST, LAST, LAST_PILOTING = -3, 3, 2
--- The last row that always stays at the left.
-local LAST_LEFT = 0
 -- The player steers with the left thumb in this much of the bottom of a phone.
 local THUMB = 96
--- Where the Leaderboard button ends at the right, the gap under it where there is room, and from one button there to
--- the next.
-local RIGHT_TOP, RIGHT_GAP, RIGHT_SPACING = 50, 7, 46
+-- A narrower screen than this has no room at the top right for the Leaderboard button and STATS.
+local NARROW = 500
+-- The grid of a folded menu: how wide a button is, how far the grid stays from the edges, from one row to the next, and
+-- the most columns.
+EdgeColumn.WIDTH = 150
+local SIDE, GRID_GAP, GRID_SPACING, MOST_COLUMNS = 10, 5, 45, 3
 
--- The player's level and Scrap sit at the top right where the screen has room beside the next match and no menu button
--- is at the right. That takes this width. Everything else there starts below them: the top edge, and below that row.
+-- The player's level and Scrap sit at the top right where the screen has room beside the next match. That takes this
+-- width. Everything else there starts below them: the top edge, and below that row.
 local LEVEL_NEEDS, TOP, BELOW_LEVEL = 900, 10, 50
 
+export type Place = { x: number, y: number }
+
+-- Whether the buttons fold into one: on an upright phone, and where the whole column doesn't fit above the thumb.
+function EdgeColumn.folds(width: number, height: number): boolean
+	return width < NARROW or height / 2 + LAST * SPACING + EdgeColumn.HEIGHT / 2 > height - THUMB
+end
+
 function EdgeColumn.hasLevel(width: number, height: number): boolean
-	return width >= LEVEL_NEEDS and not EdgeColumn.isRight(LAST, height, false)
+	return width >= LEVEL_NEEDS and not EdgeColumn.folds(width, height)
 end
 
 -- Where the Leaderboard button starts at the top right.
@@ -29,37 +37,43 @@ function EdgeColumn.topRight(width: number, height: number): number
 	return if EdgeColumn.hasLevel(width, height) then BELOW_LEVEL else TOP
 end
 
--- The Leaderboard button and STATS beside it take this much of the top right, with a gap. A narrower screen than this
--- has them at the left instead.
-local TOP_BUTTONS, TOP_NARROW = 288, 500
+-- The Leaderboard button and STATS beside it take this much of the top right, with a gap, unless they are folded.
+local TOP_BUTTONS = 288
 
 -- The middle of the match clock's plate at the very top, `plate` wide. It is the screen's middle, or further left where
 -- the plate would touch STATS.
-function EdgeColumn.clock(width: number, plate: number): number
-	return if width < TOP_NARROW then width / 2 else math.min(width / 2, width - TOP_BUTTONS - plate / 2)
-end
-
--- Whether a button goes to the right, because the whole column doesn't fit above the thumb.
-function EdgeColumn.isRight(row: number, height: number, isPiloting: boolean): boolean
-	local lowest = height / 2 + LAST * SPACING + EdgeColumn.HEIGHT / 2
-	return not isPiloting and row > LAST_LEFT and lowest > height - THUMB
+function EdgeColumn.clock(width: number, height: number, plate: number): number
+	return if EdgeColumn.folds(width, height) then width / 2 else math.min(width / 2, width - TOP_BUTTONS - plate / 2)
 end
 
 -- `row` counts down from the middle of the screen. In a mech, row 0 is for leaving it.
 function EdgeColumn.middle(row: number, height: number, isPiloting: boolean): number
-	if EdgeColumn.isRight(row, height, isPiloting) then
-		local room = height - THUMB - RIGHT_TOP - EdgeColumn.HEIGHT
-		local steps = LAST - LAST_LEFT - 1
-		local apart = math.min(RIGHT_SPACING, room // steps)
-		local gap = math.min(RIGHT_GAP, room - steps * apart)
-		return RIGHT_TOP + gap + EdgeColumn.HEIGHT / 2 + (row - LAST_LEFT - 1) * apart
-	end
 	local half = EdgeColumn.HEIGHT / 2
-	local spacing = math.min(SPACING, (height - THUMB - EdgeColumn.HEIGHT - EDGE) / (LAST_LEFT - FIRST))
 	if isPiloting then
+		local spacing = math.min(SPACING, (height - THUMB - EdgeColumn.HEIGHT - EDGE) / LAST_PILOTING)
 		return math.min(height / 2 + row * spacing, height - THUMB - half - (LAST_PILOTING - row) * spacing)
 	end
-	return math.max(height / 2 + FIRST * SPACING, EDGE + half) + (row - FIRST) * spacing
+	return math.max(height / 2 + FIRST * SPACING, EDGE + half) + (row - FIRST) * SPACING
+end
+
+-- The left edge and the middle of the hamburger button, a square as high as the other buttons. It takes the place of
+-- the first button that folds into it.
+function EdgeColumn.burger(height: number, isPiloting: boolean): Place
+	return { x = SIDE, y = EdgeColumn.middle(if isPiloting then 1 else FIRST, height, isPiloting) }
+end
+
+-- The left edge and the middle of button `at` of an open folded menu, counted from 1. On foot the grid is below the
+-- hamburger button. In a mech there are only two, beside it, because the button for leaving is above.
+function EdgeColumn.folded(at: number, width: number, height: number, isPiloting: boolean): Place
+	local burger = EdgeColumn.burger(height, isPiloting)
+	local across = EdgeColumn.WIDTH + GRID_GAP
+	local left = if isPiloting then SIDE + EdgeColumn.HEIGHT + GRID_GAP else SIDE
+	local columns = math.clamp((width - left - SIDE + GRID_GAP) // across, 1, MOST_COLUMNS)
+	local down = (at - 1) // columns + (if isPiloting then 0 else 1)
+	return {
+		x = left + (at - 1) % columns * across,
+		y = burger.y + down * GRID_SPACING + (if isPiloting then 0 else 3),
+	}
 end
 
 -- The row of a button in a mech, where leaving it comes first.
