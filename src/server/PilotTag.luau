@@ -14,8 +14,7 @@ local function addLabel(head: Instance): TextLabel
 	gui.Name = TAG
 	gui.Size = UDim2.fromOffset(PilotTagText.WIDTH, PilotTagText.HEIGHT)
 	gui.StudsOffset = Vector3.new(0, 3, 0)
-	-- Keeps the text clear of a spectator's headset from any distance.
-	gui.SizeOffset = Vector2.new(0, 1.15)
+	gui.SizeOffset = Vector2.new(0, PilotTagText.LIFT)
 	gui.MaxDistance = 100
 	local label = Instance.new("TextLabel")
 	label.Name = "Label"
