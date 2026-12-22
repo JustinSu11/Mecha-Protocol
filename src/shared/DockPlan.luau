@@ -15,7 +15,7 @@ DockPlan.FRONT, DockPlan.BACK = -82, 82
 -- Each half of the bridge turns on a post at the front end of the upper walkway: this far to its side, and this far
 -- along. Closed, the halves meet in front of the mech's face. Open, they point to the airlock.
 DockPlan.HINGE_X, DockPlan.HINGE_Z = 73, -73
-DockPlan.BRIDGE = 62
+DockPlan.BRIDGE = 64
 -- How long the bridge takes to swing, in seconds.
 DockPlan.SWING = 2.5
 
