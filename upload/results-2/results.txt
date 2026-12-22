@@ -1,0 +1,77 @@
+TEN PARTS, SECOND TEST IN ROBLOX STUDIO, 2026-12-22
+Local copy with this branch's src. The shared place was only opened for the upload and to read its old models: nothing in it was changed or saved.
+Mesh IDs: mesh-ids.txt (97 of 97, all different, none failed). Build: 24 models, 205 meshes, no KEPT, no FAILED.
+Pictures: compare/ (approved | last test | now). Spots: body-spots.jpg.
+
+FPS WITH 32 MECHS, each with a mix of the ten parts. Two samples of 20 seconds each, same mechs and camera as last time.
+PC: Ryzen 7 7800X3D, RTX 4070 Ti Super, 1920x1080. Studio stops at 60.
+Justin's own Studio window (start page) was open during every measurement. So were Blender, Chrome, Steam, Spotify, Discord, VS Code,
+Riot Client, Ollama, Task Manager, the Roblox Player in the tray and Claude. All of them are Justin's, so none was closed.
+The graphics card was already at 53% before the first run.
+                                         average       median        slowest 1%    draw calls    triangles
+a) As it is                              53.2 / 55.5   55.4 / 57.6   32.6 / 34.2   1620 / 1557   2.95M / 2.79M
+b) The models the shared place has now   58.6 / 59.8   59.6 / 59.9   39.0 / 42.3   1306 / 1270   2.21M / 2.11M
+c) As it is, again                       51.2 / 50.1   53.6 / 52.2   33.0 / 30.0   1911 / 1849   3.26M / 3.29M
+CastShadow off on the ten parts          56.9 / 55.5   58.2 / 57.5   37.6 / 35.0   1929 / 1855   3.43M / 3.25M
+MOST_PLAIN 4 instead of 8                52.2 / 52.8   54.7 / 56.1   32.0 / 32.8   1697 / 1732   2.93M / 3.00M
+Last test, as it was                     51.9 / 51.6   53.6 / 52.9   30.6 / 31.5
+The target of 60 is NOT met. With the new parts the game ran about 4 to 9 FPS slower on this PC than with today's models.
+(c) was meant to run with my own heavy programs closed. I had none open, so it is a plain repeat of (a). The two differ by 2 to 5 FPS:
+the mechs walk, so each sample shows something else. Differences of that size prove nothing.
+- Shadows off: maybe 2 to 4 FPS, not certain. MOST_PLAIN 4: no gain that can be told from the noise.
+- Mechs standing still, 15 seconds each, shadows on / off / on / off: 60.0 / 59.8 / 59.9 / 60.0, about 1351 draw calls, 2.28M triangles.
+  Fewer triangles were in view there, and the stop at 60 can hide a small cost.
+(b) isn't a pure comparison of models: today's game has no moving scenes for these parts, so they were off, and two parts have no model.
+Old models in the shared place: railgun, shield, flak, cannon, launcher, mountain leg, sunrise leg, small world leg.
+NO old model: elephant leg (WarlordReverseLeg2) and fault leg (CataclysmSkateLeg).
+The old local copy (BeforeScratch1) had only three of them, so I read the eight from the shared place and rebuilt them in the local copy.
+
+TOO STRONG NOW
+- Small world leg: the shell of light is a hard orange-red ring around the ball by day, with straight edges you can see (it looks like a polygon).
+  In the approved picture it is a soft haze. The ball's shape stays visible, but the ring is the first thing you see.
+- Mountain leg: the water is still brighter and more cyan than approved, almost white.
+Nothing hides the shape of a part, and nothing looks like a solid disc. The railgun's disc is fine.
+
+STILL WEAKER OR ANOTHER COLOR THAN APPROVED (by day)
+- Sunrise leg: the orange rays are still almost invisible against the sky. Glass redder and brighter.
+- Shield: rays warmer and a bit longer than last time, still faint and gone halfway up. The core is yellow, not warm gold.
+- Railgun: the purple disc shows now, thinner and paler than approved.
+- Cannon: warm orange inside the chamber now, good. Letters and slits are still plain yellow.
+- Elephant leg: the light on leg and tusks is warm now. The flames are still flat yellow. The patch on the shin is more orange than approved.
+- Mountain leg: rock is brown now, but darker and greener than approved, without the orange sheen.
+  The mist at the peak doesn't show against the sky, but shows in front of the ground (video 07).
+- Small world leg: the ring of rubble has no red glow. The dust shows as pale streaks.
+- Launcher, flak and fault leg: close. Gold less shiny, the flak's plates darker, the fault leg's light slightly more yellow-green.
+The approved pictures were lit at night, and the arena is in daylight.
+
+SPOTS OF LIGHT ON THE BODY
+- Small world leg and shield: gone.
+- Flak: a faint blue glow next to the storm ball.
+- Cannon: NOT gone. A clear orange patch on the body, strongest when it hangs underneath (video 04, last third).
+- Railgun: a violet wash on the body behind the ball. The job didn't ask about this one.
+The test bodies are plain light grey blocks, which makes spots easier to see.
+
+DISTANCE, 30 TO 400 STUDS (video 11: railgun, cannon, shield, flak, elephant legs, zoomed so the mech stays the same size)
+- No jump in the outline of any of the five.
+- The light model takes over at about 115 and 170 studs (the two elephant legs), 200 (shield), 205 (cannon) and 215 (flak).
+  The railgun kept its full model up to 400 studs, so its change was not seen.
+- Cannon: at the change the engraved letters on the muzzle ring and the orange light in the barrel disappear at once.
+  Clear in the zoomed video. Without zoom the part is small at that distance.
+
+RAILGUN FADED IN FRONT OF THE CROSSHAIR
+- PASS. All 36 beams of lightning between the rails fade with it and all 36 come back. Only a very faint violet haze stays.
+
+NOT CHECKED
+- A real phone or the phone emulator, and other players' screens over a network.
+- The arena by night: this time only by day.
+- The change to the light model for the railgun and for the other five parts (launcher, mountain, fault, sunrise, small world).
+- The fade was triggered through the game's own fade function, not by turning the camera by hand.
+- Firing, walking close up, paint and the builder were not repeated.
+- The parts on finished body models: the bodies were blocks.
+- lune run check: no code of the repo was changed.
+
+VIDEOS (H.264, 1920x1080)
+01 railgun | 02 shield | 03 flak | 04 cannon | 05 launcher | 06 elephant leg | 07 mountain leg | 08 fault leg | 09 sunrise leg
+10 small world leg | 11 distance 30 to 400 studs
+The red outline is the game's own mark for enemies. 07, 10 and 11 show some of the game's buttons.
+In 09 a rock covers part of the view for a few seconds.
