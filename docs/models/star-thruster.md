@@ -13,9 +13,9 @@ A dying star in a cage of plates, like a Dyson sphere. Its fire is drawn off int
 | `Accent` | Gold rims, clamps, and the middle of each plate | `#e8bd78` | 2,200 | 1,500 |
 | `Hardware` | The foot, the bell of the nozzle and the spars | `#3a3542` | 1,602 | 900 |
 | `Detail` | Bolts | `#8d86a0` | 1,152 | 200 |
-| `Glow` | The star, its arcs, the streams, the lights and the flame in the nozzle. Darker fire is a shade of the brightest | `#ffcf7a` | 28,200 | 4,198 |
+| `Glow` | The star, its arcs, the streams, the lights and the flame in the nozzle. Darker fire is a shade of the brightest | `#ffcf7a` | 19,240 | 4,199 |
 
-**Two models:** every mech carries the light one, with 9,798 triangles and no bones. The closest few show the full one, with 37,974.
+**Two models:** every mech carries the light one, with 9,799 triangles and no bones. The closest few show the full one, with 29,014.
 
 **Bones:** 11 that move: the star, the streams, the lights on the spars, and eight groups of plates. `src/shared/DyingStar.luau` has how each one moves and all colors of the effect. `src/client/ShowpiecePlayer.luau` plays it.
 

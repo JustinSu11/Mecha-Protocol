@@ -56,34 +56,37 @@ def veins(x, y, z):
     return 1 - np.clip(np.abs(clouds(x, y, z) - 0.5) * 6, 0, 1)
 
 
-def sphere(cuts):
-    """The points and faces of an icosahedron, with each edge cut in half this many times."""
+def sphere(parts):
+    """The points and faces of an icosahedron, with each edge cut into this many parts."""
     g = (1 + math.sqrt(5)) / 2
     points = [(-1, g, 0), (1, g, 0), (-1, -g, 0), (1, -g, 0), (0, -1, g), (0, 1, g), (0, -1, -g), (0, 1, -g), (g, 0, -1), (g, 0, 1), (-g, 0, -1), (-g, 0, 1)]
     points = [Vector(p).normalized() for p in points]
     faces = [(0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2), (10, 7, 6), (7, 1, 8)]
     faces += [(3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9), (4, 9, 5), (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1)]
-    for _ in range(cuts):
-        halves = {}
+    index, spots, made = {}, [], []
 
-        def half(a, b):
-            key = (min(a, b), max(a, b))
-            if key not in halves:
-                halves[key] = len(points)
-                points.append(((points[a] + points[b]) / 2).normalized())
-            return halves[key]
+    def spot(corners, i, j):
+        at = (corners[0] * (parts - i - j) + corners[1] * i + corners[2] * j).normalized()
+        key = tuple(round(v, 5) + 0.0 for v in at)
+        if key not in index:
+            index[key] = len(spots)
+            spots.append(at)
+        return index[key]
 
-        new = []
-        for a, b, c in faces:
-            x, y, z = half(a, b), half(b, c), half(c, a)
-            new += [(a, x, z), (b, y, x), (c, z, y), (x, y, z)]
-        faces = new
-    return points, faces
+    for face in faces:
+        corners = [points[k] for k in face]
+        for i in range(parts):
+            for j in range(parts - i):
+                made.append((spot(corners, i, j), spot(corners, i + 1, j), spot(corners, i, j + 1)))
+                if i + j < parts - 1:
+                    made.append((spot(corners, i + 1, j), spot(corners, i + 1, j + 1), spot(corners, i, j + 1)))
+    return spots, made
 
 
 def star():
     """The skin of the star: bright veins around dark patches, and a few lumps."""
-    points, faces = sphere(5)
+    # Roblox takes at most 20,000 triangles in a mesh, and everything that glows is one.
+    points, faces = sphere(24)
     p = np.array(points)
     x, y, z = p.T
     warp = clouds(x * 2, y * 2, z * 2 + 7)
@@ -256,7 +259,7 @@ def steel(p):
 def plates():
     """The plates of the cage around the star, each with its outline, its place and the group that it moves with. They stand open like
     shutters. There are none where the star is tapped."""
-    points, faces = sphere(1)
+    points, faces = sphere(2)
     middles = {}
     for f in faces:
         m = sum((points[i] for i in f), Vector()).normalized()
