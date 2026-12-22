@@ -14,6 +14,22 @@ local Designs = {}
 export type Design = { name: string, set: string? }
 
 -- For example: ColossusCannon = { { name = "Second Cannon", set = "Titan" }, { name = "Third Cannon", set = "Glacier" } },
-Designs.list = {} :: { [string]: { Design } }
+Designs.list = {
+	JunkQuadLeg = { { name = "Radiator Leg" }, { name = "Boiler Leg" } },
+	SalvageQuadLeg = { { name = "Shock Tower" }, { name = "Lattice Boom" } },
+	StreetQuadLeg = { { name = "Dumpster" }, { name = "Front Steps" } },
+	RiotQuadLeg = { { name = "Door Breaker" }, { name = "Picket Line" } },
+	MilitaryQuadLeg = { { name = "Reactive Armor" }, { name = "Landing Craft" } },
+	SiegeQuadLeg = { { name = "Portcullis" }, { name = "Forge Block" } },
+	WarlordQuadLeg = { { name = "Nightstalker", set = "Night Raid" }, { name = "Ridgeback", set = "Beastmaster" } },
+	ColossusQuadLeg = { { name = "Basalt Column", set = "Volcano" }, { name = "Hoplite", set = "Titan" } },
+	CataclysmQuadLeg = { { name = "Backdraft", set = "Firestorm" }, { name = "Cyclone", set = "Hurricane" } },
+	ExtinctionQuadLeg = { { name = "Rib Vault", set = "Fossil" }, { name = "Last Ember", set = "Ashfall" } },
+	GodQuadLeg = { { name = "Daybreak", set = "Sunrise" }, { name = "Stone Tablets", set = "Final Judgment" } },
+	ForbiddenQuadLeg = {
+		{ name = "Broken Crown", set = "World's End" },
+		{ name = "Blind Eye", set = "Event Horizon" },
+	},
+} :: { [string]: { Design } }
 
 return Designs

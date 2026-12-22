@@ -433,8 +433,13 @@ def fit(p):
 
 def leg(name, grade):
     """The finished leg of a grade."""
+    return assemble(name, grade, DESIGNS[grade - 1])
+
+
+def assemble(name, grade, design):
+    """Builds a leg from its thigh, its shin and its point."""
     p = new(name)
-    *limbs, point = DESIGNS[grade - 1]
+    *limbs, point = design
     for piece, share, seed, build in zip(("Thigh", "Shin"), (0.25, 0.6), (5, 3), limbs):
         with p.piece(piece):
             build(p, grade)
