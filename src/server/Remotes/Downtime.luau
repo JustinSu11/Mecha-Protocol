@@ -1,0 +1,33 @@
+--!strict
+-- A player whose mech was destroyed asks to watch the rest of the match or to go practice.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Downtime = require(script.Parent.Parent.Downtime)
+
+local DowntimeRemote = {}
+
+local SHORTEST_GAP = 1
+
+function DowntimeRemote.start()
+	local ask = Instance.new("RemoteEvent")
+	ask.Name = "Downtime"
+	ask.Parent = ReplicatedStorage
+	local last: { [Player]: number } = {}
+	Players.PlayerRemoving:Connect(function(player)
+		last[player] = nil
+	end)
+	ask.OnServerEvent:Connect(function(player: Player, what: unknown)
+		local now = os.clock()
+		if now - (last[player] or 0) < SHORTEST_GAP then
+			return
+		end
+		last[player] = now
+		if what == "Watch" then
+			Downtime.watch(player)
+		elseif what == "Practice" then
+			Downtime.practice(player)
+		end
+	end)
+end
+
+return DowntimeRemote

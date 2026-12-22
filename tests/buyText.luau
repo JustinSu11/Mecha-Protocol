@@ -22,4 +22,10 @@ assert(BuyText.saving(3, 149, 59) == 16)
 assert(BuyText.saving(10, 449, 59) == 24)
 assert(BuyText.saving(1, 59, 59) == 0)
 assert(BuyText.saving(3, 200, 59) == 0, "A bundle that costs more never claims a saving")
+
+-- Where Roblox restricts paid random items, a crate shows no price, also when it sells for Robux only, like Doomsday.
+assert(BuyText.crate(nil, 29, false) == "NOT FOR SALE", "A restricted player sees a Robux price")
+assert(BuyText.crate(1600, nil, false) == "NOT FOR SALE")
+assert(BuyText.crate(nil, 29, true) == "29 ROBUX" and BuyText.crate(1600, nil, true) == "1,600 SCRAP")
+assert(BuyText.crate(nil, nil, true) == "COMING SOON")
 print("ok: buy buttons show the right price and saving")

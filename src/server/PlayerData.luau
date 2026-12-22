@@ -14,6 +14,7 @@ local Crates = require(ReplicatedStorage.Shared.Crates)
 local Emotes = require(ReplicatedStorage.Shared.Emotes)
 local Fusing = require(ReplicatedStorage.Shared.Fusing)
 local Levels = require(ReplicatedStorage.Shared.Levels)
+local Overtime = require(ReplicatedStorage.Shared.Overtime)
 local PartPrices = require(ReplicatedStorage.Shared.PartPrices)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local PilotRanks = require(ReplicatedStorage.Shared.PilotRanks)
@@ -22,11 +23,13 @@ local Purchases = require(ReplicatedStorage.Shared.Purchases)
 local SaveRecord = require(ReplicatedStorage.Shared.SaveRecord)
 local Season = require(ReplicatedStorage.Shared.Season)
 local TesterKit = require(ReplicatedStorage.Shared.TesterKit)
+local TimeRewards = require(ReplicatedStorage.Shared.TimeRewards)
 local Titles = require(ReplicatedStorage.Shared.Titles)
 local WeeklyRewards = require(ReplicatedStorage.Shared.WeeklyRewards)
 local TrackingPlan = require(ReplicatedStorage.Shared.TrackingPlan)
 local Admins = require(script.Parent.Admins)
 local CrateDrops = require(script.Parent.CrateDrops)
+local FreeRustbox = require(script.Parent.FreeRustbox)
 local Tracking = require(script.Parent.Tracking)
 
 local PlayerData = {}
@@ -111,9 +114,14 @@ local function report(player: Player, save: SaveRecord.Save, before: Totals, tra
 	end
 end
 
--- Whether the player had never played before this visit.
+-- Whether the player had never finished a match before this visit.
 function PlayerData.isNewcomer(player: Player): boolean
 	return newcomers[player] == true
+end
+
+-- Whether the player's save has loaded, also while they are leaving.
+function PlayerData.hasLoaded(player: Player): boolean
+	return newcomers[player] ~= nil
 end
 
 -- Names the level this server runs, such as Solo, for the tracked events.
@@ -264,6 +272,9 @@ local function publish(player: Player, save: SaveRecord.Save)
 		end
 	end
 	player:SetAttribute("MatchesToday", save.daily.progress[MatchRewards.KEY] or 0)
+	player:SetAttribute("SecondsToday", save.daily.progress[TimeRewards.KEY] or 0)
+	player:SetAttribute("WardenFights", CrateDrops.fightsThisWeek(save.drops, os.time()))
+	player:SetAttribute("WardenGoal", CrateDrops.FIGHTS_FOR_WARDEN)
 	-- The builder shows the palettes and finishes they have.
 	for key, count in save.extras do
 		player:SetAttribute(key, count)
@@ -368,6 +379,36 @@ function PlayerData.recordMatchRewards(player: Player, match: Achievements.Match
 	return earned
 end
 
+-- Counts more time played today and gives the time rewards it earned. The Daily window and the alerts read the
+-- attributes.
+function PlayerData.recordTime(player: Player, seconds: number)
+	local save = saves[player]
+	if not save then
+		return
+	end
+	local day = os.time() // Contracts.DAY
+	local isNewDay = save.daily.day ~= day
+	local before = totals(save)
+	local earned = TimeRewards.count(save.daily, day, seconds)
+	if isNewDay then
+		-- Or the same reward as the last one of yesterday comes without an alert.
+		player:SetAttribute("EarnedTimeReward", nil)
+	end
+	for _, reward in earned do
+		save.scrap += reward.scrap or 0
+		if reward.crate then
+			save.crates[reward.crate] = (save.crates[reward.crate] or 0) + 1
+		end
+		player:SetAttribute("EarnedTimeReward", reward.minutes)
+	end
+	if #earned > 0 or isNewDay then
+		report(player, save, before, "TimedReward", "Time played")
+		publish(player, save)
+	else
+		player:SetAttribute("SecondsToday", TimeRewards.played(save.daily, day))
+	end
+end
+
 -- Settles one leaderboard week, with a reward if the player earned one. Returns false if it was settled before.
 -- The week and the crates are in the same save, so one is never stored without the other.
 function PlayerData.payWeek(player: Player, week: number, reward: WeeklyRewards.Reward?): boolean
@@ -385,19 +426,32 @@ function PlayerData.payWeek(player: Player, week: number, reward: WeeklyRewards.
 	return true
 end
 
--- Ends the first fight for good, with a free Rustbox if the player finished it. Safe to call twice.
+-- Ends the new player's first fight for good. Winning it brings their free Rustbox now, skipping it after a match.
 function PlayerData.finishFirstFight(player: Player, won: boolean)
 	local save = saves[player]
-	if not save or save.firstFightDone then
+	if not save then
 		return
 	end
-	save.firstFightDone = true
-	if won then
-		local before = totals(save)
-		save.crates.Rustbox = (save.crates.Rustbox or 0) + 1
+	local before = totals(save)
+	if FreeRustbox.finishFight(save, won) then
 		report(player, save, before, "Onboarding", "First fight")
 		publish(player, save)
 	end
+end
+
+-- Call after every match, also without damage. Returns the free Rustbox if the player skipped or ignored the first fight.
+function PlayerData.finishFirstMatch(player: Player): { string }
+	local save = saves[player]
+	if not save then
+		return {}
+	end
+	local before = totals(save)
+	if not FreeRustbox.finishMatch(save) then
+		return {}
+	end
+	report(player, save, before, "Onboarding", "First match")
+	publish(player, save)
+	return { "Rustbox" }
 end
 
 -- Maps each part that no saved build needs to how many the player could give up.
@@ -659,6 +713,12 @@ function PlayerData.store(player: Player): boolean
 	return playerStore ~= nil and write(playerStore, player, false)
 end
 
+-- Uses up one fight of Overtime, if the player has any. Returns the extra Scrap for a normal pay of `scrap`.
+function PlayerData.useOvertime(player: Player, scrap: number): number
+	local save = saves[player]
+	return if save then Overtime.use(save.extras, scrap) else 0
+end
+
 function PlayerData.earn(player: Player, scrap: number, xp: number)
 	local save = saves[player]
 	if save then
@@ -721,7 +781,8 @@ function PlayerData.start()
 		Levels.claim(save)
 		Achievements.claim(save)
 		saves[player] = save
-		newcomers[player] = save.xp == 0 and not save.firstFightDone
+		-- Someone who left before their first match is still new. Only matches give XP.
+		newcomers[player] = save.xp == 0
 		Tracking.setFields(player, TrackingPlan.levelBand(save.level), place)
 		if newcomers[player] then
 			Tracking.step(player, TrackingPlan.ONBOARDING, "Joined")
@@ -743,7 +804,10 @@ function PlayerData.start()
 		write(store, player, true)
 		saves[player] = nil
 		writable[player] = nil
-		newcomers[player] = nil
+		-- The tracking still asks while the player leaves.
+		task.defer(function()
+			newcomers[player] = nil
+		end)
 	end)
 
 	task.spawn(function()

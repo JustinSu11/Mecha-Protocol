@@ -47,6 +47,8 @@ local DONE = 0.01
 -- they still reach the ground when the body bounces. As shares of how high the hip is: how close a foot on the ground
 -- gets to its hip, and their shortest stroke.
 local STRETCHED, CLOSEST, LEAST_STROKE = 0.98, 0.41, 0.3
+-- How close the ankle of such a leg gets to its hip, as a share of the leg's length.
+local ANKLE_ROOM = 0.2
 -- How much of the distance between two of them stays free while they swing past each other, and what they always get to
 -- move in, in studs.
 local SHIN_ROOM, LEAST_ROOM = 14, 8
@@ -266,6 +268,11 @@ local function facing(at: Vector3, look: Vector3, pole: Vector3, spare: Vector3)
 	return CFrame.lookAlong(at, look, right:Cross(look))
 end
 
+-- A frame at `at` that looks along `look` and has `axis` on its right.
+local function hinged(at: Vector3, look: Vector3, axis: Vector3): CFrame
+	return CFrame.lookAlong(at, look.Unit, axis:Cross(look))
+end
+
 -- Where a leg's hip and sole are at rest, in the space of its block.
 local function ends(block: BasePart): (Vector3, Vector3)
 	local rest = RESTS[Parts.jobs[block.Name]]
@@ -447,6 +454,18 @@ local function pose(
 		footFrame *= CFrame.fromAxisAngle(up, yaw) * CFrame.new(-sole)
 		ankleRest = if rest then rest.ankle else Vector3.yAxis * ankleUp
 		target = footFrame * ankleRest
+		if rest and isWide(block) then
+			-- With its ankle right at its hip, the knee would whip around. The foot leans out on its tip instead.
+			local from = target - hip
+			local room = ANKLE_ROOM * ((hipRest - kneeRest).Magnitude + (kneeRest - ankleRest).Magnitude)
+			local short = math.sqrt(math.max(room ^ 2 - from.Y ^ 2 - from.Z ^ 2, 0)) - from.X
+			if short > 0 then
+				local lean = math.asin(math.min(short / (ankleRest - sole).Magnitude, 1))
+				local tip = footFrame * sole
+				footFrame = CFrame.new(tip) * CFrame.Angles(0, 0, -lean) * CFrame.new(-tip) * footFrame
+				target = footFrame * ankleRest
+			end
+		end
 	end
 	local thigh, shin = (hipRest - kneeRest).Magnitude, (kneeRest - ankleRest).Magnitude
 	local distance = (target - hip).Magnitude
@@ -458,13 +477,16 @@ local function pose(
 	if side.Magnitude < 0.05 then
 		side = up - line * line:Dot(up)
 	end
+	side = side.Unit
 	local top = hip + line * (slide / 2)
-	local knee = top + (line * math.cos(angle) + side.Unit * math.sin(angle)) * thigh
+	local knee = top + (line * math.cos(angle) + side * math.sin(angle)) * thigh
 	local below = knee + line * (slide / 2)
-	local thighFrame = facing(top, (knee - top).Unit, pole, up)
-		* facing(hipRest, (kneeRest - hipRest).Unit, pole, up):Inverse()
-	local shinFrame = facing(below, (target - short - below).Unit, pole, up)
-		* facing(kneeRest, (ankleRest - kneeRest).Unit, pole, up):Inverse()
+	-- Both pieces turn around the knee's own axis, which only follows the line from the hip to the foot. Their own
+	-- direction can't set it: a shin that swung past straight down turned over, 180 degrees around its own length.
+	local axis, restAxis = line:Cross(side), (ankleRest - hipRest):Cross(pole)
+	local thighFrame = hinged(top, knee - top, axis) * hinged(hipRest, kneeRest - hipRest, restAxis):Inverse()
+	local shinFrame = hinged(below, target - short - below, axis)
+		* hinged(kneeRest, ankleRest - kneeRest, restAxis):Inverse()
 	kneeJoint.C0 = thighFrame:Inverse() * shinFrame
 	hipJoint.C0 = thighFrame
 	if ankleJoint then
@@ -676,8 +698,8 @@ local function runBelt(block: BasePart, gone: number)
 end
 
 -- Rolls the marked wheels of a track as far as the ground under it went along it, and its belt with them, and spins the
--- marked fans of a hover pad by `whirl` radians. The joints are made by `PartBlock`, and a model without marked pieces has none.
-local function spin(pace: Pace, root: BasePart, block: BasePart, job: string, seconds: number)
+-- marked fans of a hover pad by `whirl` radians. `went` is how far the mech itself went, seen from itself. The joints are made by `PartBlock`, and a model without marked pieces has none.
+local function spin(pace: Pace, root: BasePart, block: BasePart, job: string, went: Vector3, seconds: number)
 	local isTrack = job == "Track"
 	local name = if isTrack then "Roller" else "Fan"
 	local link = block:FindFirstChild(`{name}1`)
@@ -688,9 +710,9 @@ local function spin(pace: Pace, root: BasePart, block: BasePart, job: string, se
 	if isTrack then
 		-- A turning mech carries each track around its middle, so on the spot one rolls forward and the other back.
 		local at = root.CFrame:PointToObjectSpace(block.CFrame.Position)
-		local flow = pace.drive + Vector3.new(pace.turn * at.Z, 0, -pace.turn * at.X)
+		local flow = went + Vector3.new(pace.turn * at.Z, 0, -pace.turn * at.X) * seconds
 		local axle = root.CFrame:VectorToObjectSpace(block.CFrame.RightVector)
-		gone = (pace.treads[block] or 0) + flow:Dot(Vector3.new(axle.Z, 0, -axle.X)) * seconds
+		gone = (pace.treads[block] or 0) + flow:Dot(Vector3.new(axle.Z, 0, -axle.X))
 		pace.treads[block] = gone
 		runBelt(block, gone)
 	end
@@ -886,7 +908,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 			touchDown(pace, root, block, job == "Track", onWheels, seconds)
 		end
 		if (job == "Track" or job == "HoverPad") and block:IsA("BasePart") then
-			spin(pace, root, block, job, seconds)
+			spin(pace, root, block, job, gone, seconds)
 			-- A mech that starts to turn on the spot wakes up its treads.
 			local at = root.CFrame:PointToObjectSpace(block.CFrame.Position)
 			span = math.max(span, Vector3.new(at.X, 0, at.Z).Magnitude)
@@ -1148,8 +1170,11 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 			end
 			if late then
 				local from: Vector3 = late
-				-- A foot that is left too far behind takes a step of its own.
-				local isFar = ((arm + place) * FLAT).Magnitude > TOO_FAR * (hipAt.Y - sole.Y)
+				-- A foot that is left too far behind takes a step of its own. So does one the mech walked over: right under
+				-- its hip, the knee would whip around.
+				local hipHigh = hipAt.Y - sole.Y
+				local isFar = ((arm + place) * FLAT).Magnitude > TOO_FAR * hipHigh
+					or (arm + place):Dot(arm.Unit) < CLOSEST * hipHigh
 				local left = math.exp(-CATCH_UP * seconds)
 				local rise = from.Y * left
 				if isFar then
