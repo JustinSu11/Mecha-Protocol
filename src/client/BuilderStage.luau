@@ -21,6 +21,10 @@ local SCALE = if UserInputService.TouchEnabled then 1 / 8 else 1
 local BORROWED = Color3.fromRGB(150, 150, 155)
 local SNAP = Color3.fromRGB(90, 230, 255)
 local FLOOR = 480
+-- A plain bay around the stage hides the sky, so a mech stands out against the same gray whatever the weather is. The
+-- camera never gets as far out as its walls.
+local BAY, WALL = 2400, 4
+local BAY_COLOR = Color3.fromRGB(128, 136, 150)
 -- The floor's lines are this far apart, in studs: one grid cell, the size of a Scrap Cube.
 local SQUARE = MechLayout.CELL
 local NEAREST, FURTHEST = 60, 520
@@ -130,6 +134,26 @@ local function makeFloor(parent: Instance): BasePart
 	return floor
 end
 
+-- The walls, floor and ceiling around the stage. They let the light through, because they cast no shadow.
+local function makeBay(parent: Instance)
+	for _, way in { Vector3.xAxis, Vector3.yAxis, Vector3.zAxis } do
+		for _, side in { -1, 1 } do
+			local plate = Instance.new("Part")
+			plate.Name = "Bay"
+			plate.Size = (Vector3.one * BAY - way * (BAY - WALL)) * SCALE
+			plate.Position = onStage(way * side * BAY / 2)
+			plate.Anchored = true
+			plate.CanCollide = false
+			plate.CanQuery = false
+			plate.CanTouch = false
+			plate.CastShadow = false
+			plate.Material = Enum.Material.SmoothPlastic
+			plate.Color = BAY_COLOR
+			plate.Parent = parent
+		end
+	end
+end
+
 function BuilderStage.new(camera: Camera): Stage
 	local root = Instance.new("Model")
 	root.Name = "BuilderStage"
@@ -144,6 +168,7 @@ function BuilderStage.new(camera: Camera): Stage
 	extras.Name = "Guides"
 	extras.Parent = root
 	local floor = makeFloor(extras)
+	makeBay(extras)
 	local wall = Instance.new("Part")
 	wall.Name = "Mirror"
 	wall.Anchored = true
