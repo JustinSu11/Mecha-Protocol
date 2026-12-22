@@ -93,4 +93,9 @@ function WeaponPick.label(kind: string): string
 	return table.concat(letters)
 end
 
+-- How wide each of `count` kinds is on the HUD, in pixels: `wide` as in the design, or less so all of them fit in `room`.
+function WeaponPick.width(count: number, wide: number, room: number): number
+	return math.min(wide, math.floor(room / math.max(count, 1)))
+end
+
 return WeaponPick

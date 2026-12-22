@@ -1,0 +1,281 @@
+--!strict
+-- Shows the current between the rails of the railguns around this player, and the beam of their shots. What each gun
+-- looks like is in `Shared.RailFx`.
+local GuiService = game:GetService("GuiService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Barrel = require(Shared:WaitForChild("Barrel"))
+local Detail = require(Shared:WaitForChild("Detail"))
+local RailFx = require(Shared:WaitForChild("RailFx"))
+local Vfx = require(Shared:WaitForChild("Vfx"))
+local Bursts = require(script.Parent:WaitForChild("Bursts"))
+
+local Rails = {}
+
+-- Seconds between two looks at which guns are close enough.
+local CHECK_EVERY = 0.25
+-- An arc is a line of this many straight pieces.
+local PIECES = 4
+local ARC_WIDE = 0.35
+-- The thread around the beam: studs between two of its corners, how far it turns there, and how far out it is.
+local THREAD_STEP, THREAD_TURN, THREAD_OUT = 2, 0.9, 2.2
+-- Past this many studs only the beam shows, like the other effects.
+local FARTHEST_BURST = 1500
+local WHITE = Color3.new(1, 1, 1)
+
+type Arc = { spots: { Attachment } }
+type Current = { holder: BasePart, arcs: { Arc }, strength: string }
+local shown: { [BasePart]: Current } = {}
+local random = Random.new()
+
+local function rgb(color: { number }): Color3
+	return Color3.fromRGB(color[1], color[2], color[3])
+end
+
+local function strip(from: Attachment, to: Attachment, color: Color3, width: number, glows: boolean): Beam
+	local made = Instance.new("Beam")
+	made.Attachment0, made.Attachment1 = from, to
+	made.Width0, made.Width1 = width, width
+	made.FaceCamera = true
+	made.Segments = 1
+	made.Color = ColorSequence.new(color)
+	made.LightInfluence = 0
+	made.LightEmission = if glows then 1 else 0.5
+	made.Transparency = NumberSequence.new(0)
+	made.Parent = from
+	return made
+end
+
+-- The model of a gun turns toward what it aims at, and the current goes with it.
+local function holderOf(block: BasePart): BasePart?
+	local skin = block:FindFirstChild("Skin")
+	return if skin and skin:IsA("Model") then skin.PrimaryPart else nil
+end
+
+local function stop(block: BasePart)
+	local current = shown[block]
+	if current then
+		shown[block] = nil
+		for _, arc in current.arcs do
+			for _, spot in arc.spots do
+				spot:Destroy()
+			end
+		end
+	end
+end
+
+local function start(block: BasePart, holder: BasePart, strength: string)
+	local look = RailFx.looks[block.Name]
+	local arcs: { Arc } = {}
+	for index = 1, if strength == "Full" then look.arcs else look.arcsLight do
+		local spots: { Attachment } = {}
+		for _ = 0, PIECES do
+			local spot = Instance.new("Attachment")
+			spot.Name = "RailArc"
+			spot.Parent = holder
+			table.insert(spots, spot)
+		end
+		-- Every other arc is white-hot, so they don't melt into one color.
+		local color = rgb(if index % 2 == 0 then look.hot else look.color)
+		for piece = 1, PIECES do
+			strip(spots[piece], spots[piece + 1], color, ARC_WIDE, true)
+		end
+		table.insert(arcs, { spots = spots })
+	end
+	shown[block] = { holder = holder, arcs = arcs, strength = strength }
+end
+
+-- Lets an arc jump to another place between the rails. The front of a gun is its negative Z.
+local function jump(arc: Arc)
+	local first = random:NextNumber(RailFx.GAP_FROM, RailFx.GAP_TO)
+	local last = math.clamp(first + random:NextNumber(-RailFx.SKEW, RailFx.SKEW), RailFx.GAP_FROM, RailFx.GAP_TO)
+	for index, spot in arc.spots do
+		local share = (index - 1) / PIECES
+		local isEnd = index == 1 or index == #arc.spots
+		local stray = if isEnd then 0 else RailFx.STRAY
+		spot.Position = Vector3.new(
+			random:NextNumber(-stray, stray),
+			RailFx.GAP_HALF * (1 - 2 * share),
+			-(first + (last - first) * share) + random:NextNumber(-stray, stray)
+		)
+	end
+end
+
+type Near = { block: BasePart, holder: BasePart, distance: number, strength: string }
+local function refresh(mechs: Instance)
+	local camera = workspace.CurrentCamera
+	if not camera then
+		return
+	end
+	local isPhone = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	local near: { Near } = {}
+	for _, mech in mechs:GetChildren() do
+		local root = if mech:IsA("Model") then mech.PrimaryPart else nil
+		if not root or mech:GetAttribute("Cloaked") == true then
+			continue
+		end
+		local distance = (root.Position - camera.CFrame.Position).Magnitude
+		for _, block in mech:GetChildren() do
+			local holder = if block:IsA("BasePart") and RailFx.looks[block.Name] then holderOf(block) else nil
+			if holder and block:IsA("BasePart") then
+				local was = shown[block]
+				local strength =
+					Detail.wake(distance, isPhone, GuiService.ReducedMotionEnabled, if was then was.strength else nil)
+				if strength then
+					table.insert(near, { block = block, holder = holder, distance = distance, strength = strength })
+				end
+			end
+		end
+	end
+	table.sort(near, function(a: Near, b: Near): boolean
+		return a.distance < b.distance
+	end)
+	local wanted: { [BasePart]: Near } = {}
+	for index = 1, math.min(#near, if isPhone then RailFx.MOST_GUNS_LIGHT else RailFx.MOST_GUNS) do
+		wanted[near[index].block] = near[index]
+	end
+	for block, current in table.clone(shown) do
+		local want = wanted[block]
+		if not want or want.holder ~= current.holder or want.strength ~= current.strength then
+			stop(block)
+		end
+	end
+	for block, want in wanted do
+		if not shown[block] then
+			start(block, want.holder, want.strength)
+		end
+	end
+end
+
+local function spotAt(position: Vector3): Attachment
+	local spot = Instance.new("Attachment")
+	spot.Name = "RailShot"
+	-- The terrain sits at the middle of the world, so this is where the spot is in the world too.
+	spot.Position = position
+	spot.Parent = workspace.Terrain
+	return spot
+end
+
+-- The beam of one shot, from the muzzle to where it ended. The thread around it only shows up close.
+local function beam(look: RailFx.Look, from: Vector3, to: Vector3, isLight: boolean)
+	local spots: { Attachment } = {}
+	local cores: { Beam }, glows: { Beam }, threads: { Beam } = {}, {}, {}
+	local count = Barrel.sections((to - from).Magnitude)
+	local last = spotAt(from)
+	table.insert(spots, last)
+	for index = 1, count do
+		local spot = spotAt(from:Lerp(to, index / count))
+		table.insert(spots, spot)
+		table.insert(glows, strip(last, spot, rgb(look.color), look.wide, false))
+		local core = strip(last, spot, WHITE, look.wide / 3, true)
+		core.ZOffset = 0.1
+		table.insert(cores, core)
+		last = spot
+	end
+	if look.winds and not isLight then
+		local frame = CFrame.lookAt(from, to)
+		local before: Attachment? = nil
+		for step = 0, math.floor(math.min(RailFx.THREAD, (to - from).Magnitude) / THREAD_STEP) do
+			local turn = step * THREAD_TURN
+			local spot = spotAt(
+				frame * Vector3.new(math.cos(turn) * THREAD_OUT, math.sin(turn) * THREAD_OUT, -step * THREAD_STEP)
+			)
+			table.insert(spots, spot)
+			if before then
+				table.insert(threads, strip(before, spot, rgb(look.hot), ARC_WIDE, true))
+			end
+			before = spot
+		end
+	end
+	local shownAt = os.clock()
+	local age = 0
+	-- Every beam is drawn at least once, however slow the device is.
+	repeat
+		RunService.PreRender:Wait()
+		age = os.clock() - shownAt
+		local coreAge = math.min(age / RailFx.CORE_LASTS, 1)
+		local glowAge = math.min(age / RailFx.GLOW_LASTS, 1)
+		for _, each in cores do
+			local width = look.wide / 3 * (1 - 0.7 * coreAge)
+			each.Width0, each.Width1 = width, width
+			each.Transparency = NumberSequence.new(coreAge ^ 2)
+		end
+		for _, each in glows do
+			local width = look.wide * (1 - 0.6 * glowAge)
+			each.Width0, each.Width1 = width, width
+			each.Transparency = NumberSequence.new(0.25 + 0.75 * glowAge)
+		end
+		for _, each in threads do
+			each.Transparency = NumberSequence.new(glowAge)
+		end
+	until glowAge >= 1
+	for _, spot in spots do
+		spot:Destroy()
+	end
+end
+
+-- One ring of pushed air around the beam. A ring only shows from its front, so each one is there twice.
+local function ring(look: RailFx.Look, at: Vector3, way: Vector3, order: number)
+	local layer: Vfx.Layer =
+		{ layer = 5, kind = "Ring", at = 0.03 * order, lasts = 0.4, color = look.hot, from = 4, to = 9 + order * 2 }
+	for _, facing in { way, -way } do
+		Bursts.show({ layers = { layer }, skipped = {} }, CFrame.lookAlong(at, facing), 1)
+	end
+end
+
+-- Shows a shot of the gun `id`. `scale` is how big the flash of this gun is. Returns false for any other gun.
+function Rails.fire(id: string, from: Vector3, to: Vector3, scale: number): boolean
+	local look = RailFx.looks[id]
+	local way = to - from
+	if not look or way.Magnitude < 0.05 then
+		return false
+	end
+	local camera = workspace.CurrentCamera
+	local isPhone = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	local distance = if camera then (from - camera.CFrame.Position).Magnitude else math.huge
+	local isLight = Detail.wake(distance, isPhone, GuiService.ReducedMotionEnabled, nil) ~= "Full"
+	task.spawn(beam, look, from, to, isLight)
+	if distance <= FARTHEST_BURST then
+		Bursts.show(look.burst, CFrame.lookAlong(from, way), scale)
+	end
+	if not isLight then
+		for order = 1, look.rings do
+			local along = order * RailFx.RING_GAP
+			if along < way.Magnitude then
+				ring(look, from + way.Unit * along, way.Unit, order)
+			end
+		end
+	end
+	return true
+end
+
+function Rails.start()
+	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
+	local sinceCheck, sinceJump = 0, 0
+	RunService.Heartbeat:Connect(function(passed)
+		sinceCheck += passed
+		sinceJump += passed
+		if sinceCheck >= CHECK_EVERY then
+			sinceCheck = 0
+			refresh(mechs)
+		end
+		if sinceJump >= RailFx.ARC_EVERY then
+			sinceJump = 0
+			for block, current in table.clone(shown) do
+				local mech = block.Parent
+				-- A cloak can't wait for the next look, and neither can a gun that breaks off.
+				if not mech or mech.Parent ~= mechs or mech:GetAttribute("Cloaked") == true then
+					stop(block)
+					continue
+				end
+				for _, arc in current.arcs do
+					jump(arc)
+				end
+			end
+		end
+	end)
+end
+
+return Rails

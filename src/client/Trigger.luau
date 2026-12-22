@@ -10,6 +10,7 @@ local Vfx = require(Shared:WaitForChild("Vfx"))
 local Bursts = require(script.Parent:WaitForChild("Bursts"))
 local Menders = require(script.Parent:WaitForChild("Menders"))
 local Missiles = require(script.Parent:WaitForChild("Missiles"))
+local Rails = require(script.Parent:WaitForChild("Rails"))
 local Shells = require(script.Parent:WaitForChild("Shells"))
 local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
 local Tracers = require(script.Parent:WaitForChild("Tracers"))
@@ -127,6 +128,9 @@ function Trigger.start()
 				elseif shot.gun and not Barrel.isPunch(shot.gun) then
 					local aim = aims[shot.gun] or shot.to
 					local from = Barrel.tip(shot.gun, aim, shot.from, os.clock())
+					if part and part.gun and Rails.fire(shot.gun.Name, from, shot.to, Vfx.muzzle(part.gun)) then
+						continue
+					end
 					table.insert(straight, { gun = shot.gun, from = from, to = shot.to })
 					local way = aim - from
 					if part and part.gun and way.Magnitude > 0.05 then
