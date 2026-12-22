@@ -53,9 +53,9 @@ function IceWolf.isOut(now: number): boolean
 	return IceWolf.breath(now) < -0.35
 end
 
--- How brightly the core glows, around 1.
+-- How brightly the core glows, around 1. It also ticks once a second, like everything in its set, Zero Hour (Claude's choice).
 function IceWolf.glow(now: number): number
-	return 0.86 + 0.14 * IceWolf.breath(now)
+	return 0.82 + 0.14 * IceWolf.breath(now) + 0.16 * math.exp(-(now % 1) * 4)
 end
 
 -- How far a bone moves along x, y and z, and how far it turns around them, seen from the bone that carries it.
