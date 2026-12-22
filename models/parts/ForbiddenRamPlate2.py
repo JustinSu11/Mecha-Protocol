@@ -15,8 +15,8 @@ from kit.panel import pad
 
 GRADE = "Forbidden"
 # Iron, gold for all clockwork (brass and copper are shades of it), crimson enamel, dark steel, and pale steel for small pieces.
-# The gold is redder than it should look, because the blue sky of the arena takes that away again.
-COLORS = ("#5b4d56", "#f29c48", "#8c0f2e", "#2e262e", "#8a828c")
+# The gold and the iron are redder than they should look, because the blue sky of the arena takes that away again.
+COLORS = ("#6b4646", "#ee8c3c", "#8c0f2e", "#2e262e", "#8a828c")
 GLOW = "#ff0a5a"
 SIZE = (24, 8, 16)
 BRASS, COPPER = (0.8, 0.62, 0.42), (0.52, 0.24, 0.24)
