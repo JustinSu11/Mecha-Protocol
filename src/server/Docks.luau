@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Looks = require(ReplicatedStorage.Shared.Looks)
 local Collisions = require(script.Parent.Collisions)
+local Funnels = require(script.Parent.Funnels)
 local MechAssembly = require(script.Parent.MechAssembly)
 local MechHealth = require(script.Parent.MechHealth)
 local MoveGuard = require(script.Parent.MoveGuard)
@@ -164,6 +165,8 @@ function Docks.dock(player: Player)
 	bay.pilotPrompt.Enabled = true
 	bay.buildPrompt.Enabled = true
 	stand(player, bay)
+	-- Also after a match or a death, or someone who quits in the hangar looks like they quit in the match.
+	Funnels.went(player, "Hangar")
 end
 
 -- Lends a free dock to a bot, if there is one without a mech in it. `leave` runs when a player needs it, and has to give it back at once.

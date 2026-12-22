@@ -382,6 +382,12 @@ world.isDead = false
 world.player.Character = "body 2"
 assert(world.tick() and world.boards == 2 and world.guide() == "Walk")
 assert(not world.player:GetAttribute("GuideOnFoot"))
+-- Someone who walks past the target into an airlock isn't sent out of it again.
+world.player:SetAttribute("Ready", true)
+assert(world.tick() and world.guide() == nil, "The prompt leads a ready player out of the airlock")
+assert(world.player:GetAttribute("GuideAt") == nil, "The marker leads a ready player out of the airlock")
+world.player:SetAttribute("Ready", false)
+assert(world.tick() and world.guide() == "Walk", "The prompt is gone after stepping out of the airlock")
 -- A match in between hides it.
 world.mech:SetAttribute("InMatch", true)
 assert(world.tick() and world.guide() == nil)
