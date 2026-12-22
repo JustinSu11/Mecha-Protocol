@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local LimitedStock = require(Shared:WaitForChild("LimitedStock"))
 local MotionSteps = require(Shared:WaitForChild("MotionSteps"))
+local OfferFit = require(Shared:WaitForChild("OfferFit"))
 local Paint = require(Shared:WaitForChild("Paint"))
 local Products = require(Shared:WaitForChild("Products"))
 local ServerBoost = require(Shared:WaitForChild("ServerBoost"))
@@ -22,13 +23,6 @@ local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local ExtrasScreen = {}
 
 local REFRESH_EVERY = 0.2
--- How tall a card is for its width, how wide one gets, and the gaps between them, in pixels.
-local TALL, WIDEST, GAP = 1.42, 230, 22
--- The narrowest a card may get before the row breaks into two.
-local NARROWEST = 130
--- A card and the title above it, this many pixels with its gaps, always fit on the screen, so its price shows without
--- scrolling. On a phone on its side a card gets wider for its height, up to a square. It never gets lower than LOWEST.
-local TITLE, LOWEST = 46, 130
 -- Fewer copies than this get a red card that says how many are left.
 local FEW = 50
 local INK = Color3.fromHex("#07090c")
@@ -45,28 +39,24 @@ local function addRow(panel: Instance, order: number): Frame
 	row.LayoutOrder = order
 	row.Parent = panel
 	local grid = Instance.new("UIGridLayout")
-	grid.CellPadding = UDim2.fromOffset(GAP, GAP)
+	grid.CellPadding = UDim2.fromOffset(OfferFit.GAP, OfferFit.GAP)
 	grid.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	grid.SortOrder = Enum.SortOrder.LayoutOrder
 	grid.Parent = row
 	return row
 end
 
+-- Fits the cards and the title above them into the `visible` height of the list, so the prices show without scrolling.
 local function fitRow(row: Frame, count: number, visible: number)
 	local grid = row:FindFirstChildOfClass("UIGridLayout")
 	if not grid then
 		return
 	end
-	-- The star at a card's corner sticks out, so the row keeps a gap at both ends.
-	local room = row.AbsoluteSize.X - GAP
-	local columns = math.clamp((room + GAP) // (NARROWEST + GAP), 1, math.max(count, 1))
-	local width = math.floor(math.clamp(room / columns - GAP, 1, WIDEST))
-	local height = math.min(math.floor(width * TALL), math.max(math.floor(visible) - TITLE, LOWEST))
-	width = math.min(width, height)
+	local columns, width, height = OfferFit.cards({ width = row.AbsoluteSize.X, height = visible }, count)
 	grid.CellSize = UDim2.fromOffset(width, height)
 	grid.FillDirectionMaxCells = columns
 	local rows = math.ceil(count / columns)
-	row.Size = UDim2.new(1, 0, 0, rows * (height + GAP))
+	row.Size = UDim2.new(1, 0, 0, rows * (height + OfferFit.GAP))
 end
 
 -- The palette's colors as a tilted sheet of swatches, over the empty 3D view. Returns the sheet's size and the swatches.
