@@ -2225,7 +2225,7 @@ Roblox publishes [the eight signals](https://create.roblox.com/docs/discovery#ke
 - **Custom events,** by the question they answer:
   - **Visits:** how long each one was, for new and returning players, the last place they went, and whether they play with touch, a keyboard and mouse or a controller.
   - **First minutes:** each step a new player really did, skipping the first fight, and the seconds from joining to the first match.
-  - **Matches:** the seconds waited in an airlock, how many real players went up, the seconds in the match, damage with the main weapon, kills, Scrap, won or lost with the main movement part, dying, what a player did after it (watch or practice), and leaving during a match. The main part is the type with the most Power on the mech.
+  - **Matches:** the seconds waited in an airlock, how many real players went up, the seconds in the match, damage with the main weapon, kills, Scrap, won or lost with the main movement part, dying, what a player did after it (watch, practice or stay in the hangar), and leaving during a match. The main part is the type with the most Power on the mech.
   - **Building:** what was wrong with a build the server refused, and parts fused.
   - **Daily rewards:** finishing the day's match rewards, and each time played reward.
   - **Friends:** each match with a friend, friends who joined, squad signs, squad invites and teaming up, clans founded, clan invites, joining and leaving a clan, and gifts sent.
