@@ -1366,6 +1366,16 @@ Justin asked for more designs on 2026-12-22 and chose several for each rarity ov
 - **A type with other joints or another place on the mech is a type of its own,** not a design, like the two shapes of spider legs. Designs share the size and the joints, so one fits where the other was.
 - **In the code** a design is the ID of the first one with a number, such as `ColossusCannon2`. `src/shared/Designs.luau` lists them and says how to add one. No other code changes. A design goes in there together with its mesh IDs, so nobody can get a part without a model.
 
+#### Showpieces
+
+A few Forbidden parts are a scene of their own instead of a machine with an aura. Justin asked for more like the first one on 2026-12-22, each with a different theme, such as ice spikes.
+
+- **The first is [Dragonstorm](models/lightning-dragon.md),** the second Forbidden EMP: a lightning dragon coiled through floating boulders, with static between them. Justin approved its [film](references/lightning-dragon/README.md).
+- **A showpiece may have bones,** so that it can move like something alive. Justin allowed it on 2026-12-22, only for showpieces that `.lune/meshBudget.luau` names. They still have at most 6 meshes and no textures.
+- **It plays its own effect instead of its set's** (Claude's choice). Only the closest few move, and all others rest in the same pose.
+- **All colors of its effect are in one table,** so that palettes can change them.
+- **Only the look differs,** like with every other design: Dragonstorm has the stats of Heat Death.
+
 **Example: cannons**
 
 | Grade | Cannon | Look |
@@ -1416,7 +1426,7 @@ These are our own starting numbers, to adjust after the load test. Roblox gives 
 - **Plain cubes share blocks:** what slows a crowd down is how many blocks move, not drawing them. So cubes of the same kind, color and finish that lie together move as one bigger block: the 400 parts of the load test mech become 66 blocks. Each cube still takes damage and breaks off on its own. When a mech explodes, cubes that share a block fly off as one chunk. This only works while the cube has no model of its own (Claude's choice).
 - **Collisions:** `CollisionFidelity` is `Box` on every mesh. The solid block under the model takes the hits.
 - **Shadows:** only the biggest mesh of a model casts one.
-- **See-through surfaces** are avoided, because they are drawn on top of each other. No bones, lights, scripts or constantly running particles in a part model.
+- **See-through surfaces** are avoided, because they are drawn on top of each other. No bones, lights, scripts or constantly running particles in a part model, except the bones of a [showpiece](#showpieces).
 - **Spend triangles where players look:** first the outline that shows a part's job, then joints and open machinery. Leave out surfaces that are always hidden inside.
 - **The test that counts:** 32 moving mechs of 400 parts in different grades and colors, once in a normal big fight and once all close together. The fight has to hold 60 frames per second on a desktop and 30 on a mid-range phone. If it doesn't, small detail goes first and the outline last.
 

@@ -51,6 +51,19 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D216. Dragonstorm, the first showpiece: judge the look
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 10:11 UTC, by Claude
+
+Justin approved [a film](references/lightning-dragon/README.md) of a lightning dragon on a Forbidden EMP. [The sheet](models/lightning-dragon.md) shows the model for the game. It is the first part with bones, which Justin allowed for showpieces.
+
+1. **Now:** judge the sheet against the film with the seven questions. It has no wireframe view, because Claude's computer can't draw it.
+2. **Leave the upload to Claude,** who does it from Justin's PC. `models/kit/studio.luau` now writes bones into a mesh. Please don't sync the branch before it is merged.
+
+**How we know it works:** the dragon breathes, turns its head and sways its tail in Studio, static jumps between boulders, and 32 mechs that each carry one hold 60 frames per second.
+
 ### D215. 36 four-legged legs on a pointed foot: sync `dev`, then walk with them
 
 - **Owner:** Danny's agent

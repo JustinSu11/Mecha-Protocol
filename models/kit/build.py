@@ -44,7 +44,7 @@ def paint(objects, look):
         m.use_nodes = True
         node = m.node_tree.nodes["Principled BSDF"]
         node.inputs["Base Color"].default_value = srgb(color)
-        node.inputs["Metallic"].default_value = 0.0 if material == "Neon" else 0.55
+        node.inputs["Metallic"].default_value = 0.55 if material == "Metal" else 0.0
         node.inputs["Roughness"].default_value = 0.48
         if material == "Neon":
             node.inputs["Emission Color"].default_value = srgb(color)
@@ -209,6 +209,8 @@ def main():
         # A part with a theme of its own brings its own starting colors: Primary, Secondary, Accent, Hardware and Detail.
         channels = ("Primary", "Secondary", "Accent", "Hardware", "Detail")
         look = {**look, **{channel: (color, "Metal") for channel, color in zip(channels, module.COLORS, strict=True)}}
+    for channel, material in getattr(module, "MATERIALS", {}).items():
+        look = {**look, channel: (look[channel][0], material)}
     if hasattr(module, "GLOW"):
         look = {**look, "Glow": (module.GLOW, "Neon")}
     paint(objects, look)

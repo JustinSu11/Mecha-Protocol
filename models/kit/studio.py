@@ -29,7 +29,7 @@ CRATES = {
 TYPES = {5126: "f", 5125: "I", 5123: "H", 5121: "B"}
 # The pieces of a leg, as in kit.py. They bend, but they don't roll.
 LEG = ("Thigh", "Shin", "Foot")
-WIDTH = {"SCALAR": 1, "VEC2": 2, "VEC3": 3}
+WIDTH = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
 
 
 def read(path):
@@ -69,10 +69,14 @@ def meshes_of(path):
         move = node.get("translation", [0, 0, 0])
         points, normals, faces = [], [], []
         material = None
+        joints, weights = [], []
         for primitive in gltf["meshes"][node["mesh"]]["primitives"]:
             start = len(points)
             points += [[p[i] + move[i] for i in range(3)] for p in accessor(primitive["attributes"]["POSITION"])]
             normals += accessor(primitive["attributes"]["NORMAL"])
+            if "JOINTS_0" in primitive["attributes"]:
+                joints += accessor(primitive["attributes"]["JOINTS_0"])
+                weights += accessor(primitive["attributes"]["WEIGHTS_0"])
             faces += [start + i[0] for i in accessor(primitive["indices"])]
             material = primitive.get("material", material)
         low = [min(p[i] for p in points) for i in range(3)]
@@ -105,10 +109,36 @@ def meshes_of(path):
                 "f": corners,
             }
         )
+        if joints:
+            found[-1]["bones"], found[-1]["w"] = bones_of(gltf, accessor, node["skin"], middle, faces, corners, joints, weights)
         if "." in channel and channel.split(".")[1] not in LEG:
             # A piece that turns, such as Primary.Wheels1. This is how far across it is from its axle's end.
             found[-1]["roller"] = round(max(high[1] - low[1], high[2] - low[2]), 3)
     return found
+
+
+def bones_of(gltf, accessor, skin, middle, faces, corners, joints, weights):
+    """The bones that move this mesh, as [name, x, y, z] from its middle, and for each of its points the numbers of its bones,
+    from 0, each followed by its weight."""
+    skin = gltf["skins"][skin]
+    found, of_point = [], {}
+    for i, corner in zip(faces, corners[::2]):
+        if corner in of_point:
+            continue
+        pairs = []
+        for joint, weight in zip(joints[i], weights[i]):
+            # A weight can be stored as a whole number.
+            weight = weight / 65535 if isinstance(weight, int) else weight
+            if weight > 0.005:
+                if joint not in found:
+                    found.append(joint)
+                pairs += [found.index(joint), round(weight, 2)]
+        of_point[corner] = pairs
+    places = []
+    for joint in found:
+        node = gltf["nodes"][skin["joints"][joint]]
+        places.append([node["name"], *(round(a - b, 4) for a, b in zip(node.get("translation", [0, 0, 0]), middle))])
+    return places, [of_point[i] for i in range(len(of_point))]
 
 
 def to_gltf(v):
@@ -122,6 +152,7 @@ def model(name, meshes, assets):
         if known:
             mesh["asset"] = known
             del mesh["v"], mesh["n"], mesh["f"]
+            mesh.pop("w", None)
     return {"name": name, "meshes": meshes}
 
 
