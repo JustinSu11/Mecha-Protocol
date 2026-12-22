@@ -33,10 +33,24 @@ function Aim.within(straightness: number, reach: number): boolean
 	return straightness >= math.cos(math.rad(reach)) - 1e-4
 end
 
--- Whether a point measured from the middle of a block is inside it. Touching the surface only counts with `touching`.
-function Aim.inside(x: number, y: number, z: number, size: { number }, touching: boolean?): boolean
+-- Which stretch of a line is between two opposite sides of a block, as shares of the line's length.
+local function between(from: number, way: number, half: number): (number, number)
+	if math.abs(way) < 1e-6 then
+		-- It runs along these sides, so it is between them all the way or not at all.
+		return if math.abs(from) < half then 0 else 1, if math.abs(from) < half then 1 else 0
+	end
+	local one, other = (-half - from) / way, (half - from) / way
+	return math.min(one, other), math.max(one, other)
+end
+
+-- Whether a line that starts at `from`, measured from the middle of a block, and goes `way` passes through that block.
+-- Touching the surface only counts with `touching`.
+function Aim.crosses(from: Vector3, way: Vector3, size: Vector3, touching: boolean?): boolean
 	local more = if touching then 0.1 else -0.1
-	return math.abs(x) < size[1] / 2 + more and math.abs(y) < size[2] / 2 + more and math.abs(z) < size[3] / 2 + more
+	local inX, outX = between(from.X, way.X, size.X / 2 + more)
+	local inY, outY = between(from.Y, way.Y, size.Y / 2 + more)
+	local inZ, outZ = between(from.Z, way.Z, size.Z / 2 + more)
+	return math.max(0, inX, inY, inZ) < math.min(1, outX, outY, outZ)
 end
 
 return Aim
