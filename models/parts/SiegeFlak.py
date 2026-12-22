@@ -1,48 +1,75 @@
-"""Arrow Storm: the Siege flak gun. Four short barrels below a quiver of arrows, with the arms of a bow at the front."""
+"""Arrow Storm: the Siege flak gun. A great crossbow stands upright between four barrels, and its bolts wait in quivers."""
 
 import math
 
-from mathutils import Matrix
+from mathutils import Vector
 
-from kit.flak import base
-from kit.kit import Part, box, frame
-from kit.weapon import cross, front, right, top
+from kit.blend import FLAT, round_face, scars_on
+from kit.flak import at, base, belts, guns
+from kit.kit import Part, box
+from kit.launcher import plate
+from kit.weapon import SIDES, collar, cross, right, top
 
 GRADE = "Siege"
+STYLE = "Pom-pom"
+GLOW = "#ffb03a"
+#         walnut, carved ivory, blackened green, black iron, worn steel
+COLORS = ("#6a4528", "#d6c8a4", "#3f5141", "#1a1a1b", "#8f9294")
 
 
 def build():
-    p = Part("SiegeFlak", (12, 30, 14), seed=523)
-    base(p, "Pom-pom", [(-5.2, -4.2), (-3.8, -5.2), (4.6, -5.2), (5.4, -3.8), (5.4, 4.0), (4.0, 5.2), (-4.6, 5.2), (-5.2, 4.4)], box(-5.2, -5.2, 5.2, 5.2, 1.4), (2, 2))
-    # Arrows on both sides, under two straps. The heads reach the barrels.
-    for s in (1, -1):
-        for k, (x, z) in enumerate(((4.15, 2.7), (5.2, 1.9), (4.4, 0.9), (5.25, -0.1), (4.3, -1.2), (5.2, -2.1))):
-            y = -5.9 + (k % 2) * 0.35
-            p.turned("Accent", (s * x, -13.8, z), (s * x, y - 0.8, z), [(0, 0.2), (1, 0.2)], 10)
-            p.turned("Primary", (s * x, y - 1.2, z), (s * x, y + 0.45, z), [(0, 0.22), (0.2, 0.5), (0.3, 0.48), (1, 0.03)], 4)
-            for turn in range(3):
-                a = math.pi * 2 * turn / 3 + math.pi / 2
-                place = frame((s * x, 0, z), (0, 1, 0), (math.cos(a), 0, math.sin(a)))
-                p.slab("Primary", place @ Matrix.Translation((0, 0, -0.05)), [(-14.2, 0.12), (-12.6, 0.12), (-12.1, 0.12), (-12.8, 0.6), (-14.2, 0.6)], 0.1, 0.02, both=True)
-        p.slab("Primary", right(s * 3.6 - 0.5), box(-11.4, -3.6, -6.4, 3.6, 0.9), 1.0, 0.2, both=True)
-        for y in (-11.0, -8.0):
-            strap = [(3.0, -3.1), (5.2, -3.1), (5.9, -2.5), (5.9, 2.6), (5.2, 3.5), (3.0, 3.5)]
-            p.slab("Accent", cross(y), [(a * s, b) for a, b in strap[::s]], 0.7, 0.12, both=True)
-    # The bow: two laminated arms above and two below, with a string of cable.
-    for z in (1, -1):
-        arm = [(0, 9.2, z * 1.0), (0, 10.2, z * 3.6), (0, 9.6, z * 5.4), (0, 8.2, z * 6.6)]
-        p.horn("Primary", arm, [0.95, 0.85, 0.6, 0.35], 6, 0.6, (0, 1, 0))
-        p.horn("Accent", [(a, y + 0.5, b) for a, y, b in arm], [0.5, 0.45, 0.32, 0.2], 6, 0.6, (0, 1, 0))
-        p.hose([(0, 8.2, z * 6.5), (0, 6.9, z * 5.4), (0, 5.4, z * 3.6)], 0.13)
-    p.slab("Primary", front(8.0), [(-0.85, -3.4), (0.85, -3.4), (1.1, 0), (0.85, 3.4), (-0.85, 3.4), (-1.1, 0)], 1.4, 0.25)
-    for s in (1, -1):
-        p.slab("Primary", front(8.0, s * 2.2), [(-1.9, -0.8), (1.9, -0.8), (1.9, 0.8), (-1.9, 0.8)], 1.0, 0.2)
-        p.slab("Accent", front(9.0, s * 2.4), [(-1.2, -0.3), (1.2, -0.3), (1.2, 0.3), (-1.2, 0.3)], 0.25, 0.07)
-    p.slab("Primary", top(4.0), p.chipped(box(-3.1, -2.2, 3.1, 4.8, 1.0), 2), 1.0, 0.25)
-    for k in range(3):
-        p.slab("Accent", top(4.9), [(-1.4, -1.2 + k * 1.6), (0, -0.2 + k * 1.6), (1.4, -1.2 + k * 1.6), (1.4, -0.5 + k * 1.6), (0, 0.5 + k * 1.6), (-1.4, -0.5 + k * 1.6)], 0.3, 0.07)
-    p.slab("Primary", cross(-11.9), p.chipped(box(-3.2, -3.5, 3.2, 3.5, 1.1), 2), 1.2, 0.3, both=True)
-    # A small light behind bars below the breech.
-    p.slab("Primary", right(-1.6), [(-11.6, -3.9), (-11.0, -5.2), (-7.8, -5.2), (-7.4, -3.9)], 3.2, 0.25, both=True)
-    p.caged_glow((-1.2, -9.4, -5.4), (1.2, -9.4, -5.4), 0.55, 8, "Accent")
+    p = Part("SiegeFlak", (12, 30, 14), seed=611)
+    base(p, back=-12.0)
+    with p.group("Steel bow"):
+        for s in (1, -1):
+            limb = [(0, 9.6, s * 0.2), (0, 9.5, s * 2.4), (0, 8.4, s * 4.6), (0, 6.4, s * 6.1), (0, 5.2, s * 6.6)]
+            p.bent("Detail", limb, [1.5, 1.45, 1.25, 1.0, 0.7], 0.85, (0, 1, 0.3 * s), 0.18)
+            p.turned("Hardware", (-0.6, 5.2, s * 6.35), (0.6, 5.2, s * 6.35), [(0, 0.5), (1, 0.5)], 12)
+        for z in (-1.0, 1.0):
+            p.slab("Accent", cross(9.6, 0, z), box(-0.85, -0.4, 0.85, 0.4, 0.15), 1.7, 0.12, both=True)
+    with p.group("Drawn string"):
+        for s in (1, -1):
+            p.turned("Secondary", (0, 5.2, s * 6.35), (0, -8.6, s * 5.0), [(0, 0.2), (1, 0.2)], 8)
+            p.slab("Hardware", cross(-8.6, 0, s * 4.6), box(-0.55, -0.75, 0.55, 0.75, 0.2), 1.2, 0.12, both=True)
+    with p.group("Walnut stock"):
+        p.slab("Primary", right(-0.75), [(4.6, -1.2), (12.2, -0.7), (13.4, -0.2), (13.4, 0.6), (12.4, 0.9), (4.6, 1.2)], 1.5, 0.25, both=True)
+        p.slab("Secondary", top(0.95), box(-0.35, 5.0, 0.35, 8.8, 0.1), 0.35, 0.08)
+        ring = [(math.cos(math.tau * k / 16) * 0.75, 13.5 + math.sin(math.tau * k / 16) * 0.9, 0.2) for k in range(17)]
+        p.horn("Hardware", ring, [0.2] * 3, 8)
+    with p.group("Four barrels"):
+        places = guns(p, STYLE, ("Hardware", [(4.8, 1.25), (6.6, 1.25), (6.8, 1.05), (13.4, 1.0), (13.6, 1.3), (14.7, 1.3), (15, 1.1)]), 10.5, 20)
+        for x, z in places:
+            with p.placed(at(x, z)):
+                for y in (7.6, 11.4):
+                    collar(p, "Secondary", y, y + 0.7, 1.0, 1.0, 0.2, sides=20)
+                scars_on(p, round_face([(6.8, 1.06), (13.4, 1.01)]), (0, math.tau), (8.6, 11.0), 3, "Detail")
+    with p.group("Frame that holds them"):
+        plate(p, "Primary", 4.9, 6.4, 3.9, 4.0, 1.0, 0.25)
+        for z in (-3.6, 3.6):
+            p.slab("Secondary", cross(6.55, 0, z), box(-2.2, -0.22, 2.2, 0.22, 0.08), 0.3, 0.06, both=True)
+    with p.group("Carved butt with ivory"):
+        plate(p, "Primary", -14.6, -6.4, 3.5, 3.9, 1.1, 0.4)
+        for side, s in SIDES:
+            for y in (-13.0, -10.6, -8.2):
+                q = [(y * s + a, b) for a, b in ((-0.85, 0), (0, -1.6), (0.85, 0), (0, 1.6))]
+                p.slab("Secondary", side(s * 3.45), q, 0.25, 0.08)
+        p.slab("Accent", cross(-14.4), box(-2.5, -2.9, 2.5, 2.9, 0.8), 0.6, 0.2)
+        p.slab("Glow", cross(-14.8), box(-0.35, -1.6, 0.35, 1.6, 0.3), 0.2, 0.05)
+    with p.group("Bundles of bolts on top"):
+        for x in (-2.0, 2.0):
+            for i, (a, b) in enumerate(((-0.75, 0), (0.75, 0), (0, 0.95))):
+                c = (x + a, 4.4 + b)
+                p.turned("Primary", (c[0], -10.6, c[1]), (c[0], -1.6, c[1]), [(0, 0.24), (1, 0.24)], 8)
+                p.turned("Detail", (c[0], -1.8, c[1]), (c[0], 0.6, c[1]), [(0, 0.3), (0.1, 0.52), (0.35, 0.42), (1, 0.03)], 4)
+                for k in range(3):
+                    f = math.tau * k / 3 + math.pi / 2
+                    d = Vector((math.cos(f), 0, math.sin(f)))
+                    o = Vector((c[0], 0, c[1]))
+                    n = d.cross(Vector((0, 1, 0))) * 0.05
+                    fin = [o + d * 0.15 + Vector((0, -10.4, 0)), o + d * 0.62 + Vector((0, -10.7, 0)), o + d * 0.62 + Vector((0, -9.3, 0)), o + d * 0.15 + Vector((0, -8.4, 0))]
+                    p.loft("Secondary", FLAT, [[tuple(q - n) for q in fin], [tuple(q + n) for q in fin]])
+            for y in (-7.4, -4.2):
+                p.slab("Accent", cross(y, x, 4.7), box(-1.3, -0.85, 1.3, 1.3, 0.55), 0.8, 0.12, both=True)
+    with p.group("Two belts of rounds"):
+        belts(p, "Accent", -12.6, 4.5, 6)
     return p

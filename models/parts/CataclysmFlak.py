@@ -1,46 +1,71 @@
-"""Meteor Shower: the Cataclysm flak gun. Four mouths lit teal, with frozen tails of light that run back over cracked
-armor."""
+"""Meteor Shower: the Cataclysm flak gun. Lava cooled into six-sided columns around four barrels, and it is still hot between them."""
 
 import math
 
-from kit.flak import at, base
+from kit.blend import FLAT, scars_on, round_face
+from kit.flak import at, base, belts, guns
 from kit.kit import Part
-from kit.weapon import collar, cross, flank, front, top
+from kit.weapon import collar
 
 GRADE = "Cataclysm"
-GLOW = "#25dccb"
+STYLE = "Pom-pom"
+GLOW = "#ff5a1c"
+#         basalt, dark basalt, sulfur ocher, black, ash
+COLORS = ("#5b5f63", "#33363a", "#b08a3a", "#141314", "#a8a49b")
+R = 0.92
+
+
+def column(p, channel, x, z, y0, y1, lean=0.0):
+    """One six-sided column with a worn end. `lean` tips the face of the end."""
+    rings = []
+    for y, r, t in ((y0, R * 0.86, 0), (y0 + 0.2, R * 1.01, 0), (y1 - 0.25, R * 1.01, lean), (y1, R * 0.8, lean)):
+        rings.append([(x + math.cos(a) * r, y + t * math.sin(a), z + math.sin(a) * r) for a in (math.tau * k / 6 for k in range(6))])
+    p.loft(channel, FLAT, rings)
+
+
+def field(inside):
+    """The middles of a honeycomb of columns, as far as `inside` allows."""
+    found = []
+    for i in range(-5, 6):
+        for j in range(-5, 6):
+            x, z = i * R * 1.5, (j + 0.5 * (i % 2)) * R * math.sqrt(3)
+            if inside(x, z):
+                found.append((x, z))
+    return found
 
 
 def build():
-    p = Part("CataclysmFlak", (12, 30, 14), seed=557)
-    base(p, "Pom-pom", [(-5.2, -4.6), (-1.4, -5.3), (4.9, -4.8), (5.3, 1.2), (4.0, 5.2), (-3.0, 5.0), (-5.4, 3.0)], [(-5.3, -3.2), (-3.4, -5.2), (3.4, -5.0), (5.3, -3.8), (4.8, 4.8), (0.6, 5.3), (-4.8, 4.6)], (3, 3))
-    r = p.random
-    for x, z in ((x, z) for x in (-2.1, 2.1) for z in (-2.15, 2.15)):
-        with p.placed(at(x, z)):
-            collar(p, "Glow", 14.35, 14.8, 1.4, 1.4, 0.32, sides=26, chamfer=0.08)
-            # The tail: three streaks that run back from the mouth, away from the middle of the gun.
-            home = math.atan2(z, x)
-            for k, long in ((-1, r.uniform(3.2, 4.4)), (0, r.uniform(5.4, 6.4)), (1, r.uniform(3.0, 4.6))):
-                a = home + k * 0.55
-                c, s = math.cos(a), math.sin(a)
-                path = [(c * 1.6, 14.5, s * 1.6), (c * 1.62, 14.5 - long * 0.35, s * 1.62), (c * 1.68, 14.5 - long * 0.7, s * 1.68), (c * 1.75, 14.5 - long, s * 1.75)]
-                p.horn("Glow", path, [0.3, 0.32, 0.2, 0.03], 8)
-            collar(p, "Primary", 9.0, 10.6, 1.25, 1.25, 0.34, sides=8, chamfer=0.1)
-    # Torn plates over the front, and the rock that tore them.
-    torn = [[(-4.9, 0.5), (-0.4, 0.3), (-0.7, 4.6), (-2.4, 5.4), (-4.4, 4.4)], [(0.1, 0.5), (4.8, 0.2), (4.9, 3.6), (3.0, 4.9), (0.5, 5.1)], [(-4.6, -4.2), (-1.6, -4.9), (-0.2, -4.4), (-0.4, -0.3), (-4.8, -0.2)], [(0.3, -4.8), (3.6, -4.6), (4.8, -2.6), (4.6, -0.4), (0.0, -0.2)]]
-    for k, plate in enumerate(torn):
-        p.slab("Primary", front(7.9 - k * 0.1), p.chipped(plate, 2, 0.5), 0.75 + 0.12 * k, 0.16)
-    for s in (1, -1):
-        for x, y, z, size in ((4.7, -8.0, 2.0, (1.1, 1.5, 1.2)), (4.4, -10.8, -0.6, (1.3, 1.3, 1.5)), (4.6, -7.4, -1.8, (1.0, 1.1, 0.9))):
-            p.boulder("Primary", (s * x, y, z), size)
-    flank(p, 3.0, [(-12.0, -3.2), (-8.8, -3.8), (-5.8, -3.4), (-5.8, 2.8), (-7.6, 3.8), (-12.2, 3.3)], 0.9, chips=2)
-    p.armor("Primary", top(4.0), [(-3.2, -2.2), (0.2, -2.2), (-0.5, 1.4), (0.4, 4.8), (-2.2, 4.8), (-3.2, 3.2)], 0.9, chips=1)
-    p.armor("Primary", top(4.0), [(0.7, -2.2), (3.2, -2.2), (3.2, 3.0), (2.0, 4.8), (0.9, 4.8), (0.1, 1.4)], 1.15, layer=None, chips=1)
-    for i in range(5):
-        a = math.pi * (0.1 + 0.2 * i)
-        c, s = math.cos(a), math.sin(a)
-        p.horn("Accent", [(c * 2.6, -11.8, s * 2.8), (c * 3.8, -13.0, s * 4.2), (c * 4.6, -14.6, s * 5.4 + (i % 2) * 0.6)], [0.75, 0.6, 0.05], 6, 0.45, (-s, 0, c))
-    p.slab("Primary", cross(-11.8), p.chipped([(-3.3, -3.5), (2.8, -3.7), (3.4, -1.0), (3.1, 3.4), (-2.6, 3.7), (-3.5, 1.6)], 2), 1.3, 0.32, both=True)
-    p.hose([(1.6, -12.6, -2.4), (2.8, -13.6, -3.8), (2.4, -9.0, -5.0), (1.4, -7.0, -4.0)], 0.28)
-    p.hose([(-1.6, -12.6, -2.4), (-2.6, -13.2, -4.0), (-2.4, -10.0, -4.8), (-1.4, -8.2, -4.0)], 0.28)
+    p = Part("CataclysmFlak", (12, 30, 14), seed=617)
+    base(p, back=-13.0)
+    with p.group("Glowing cracks"):
+        p.turned("Glow", (0, 5.0, 0), (0, 7.6, 0), [(0, 4.3), (0.7, 4.2), (1, 3.2)], 24)
+        p.turned("Glow", (0, -13.2, 0), (0, -6.4, 0), [(0, 3.6), (0.2, 4.2), (1, 4.3)], 24)
+    with p.group("Four rough barrels"):
+        places = guns(p, STYLE, ("Hardware", [(6.0, 1.25), (12.6, 1.12), (12.8, 1.4), (14.6, 1.4), (15, 1.2)]), 10.5, 20)
+        for x, z in places:
+            with p.placed(at(x, z)):
+                collar(p, "Accent", 13.2, 13.9, 1.38, 1.38, 0.15, sides=20, chamfer=0.05)
+                collar(p, "Glow", 12.2, 12.5, 1.1, 1.1, 0.14, sides=20, chamfer=0.04)
+                scars_on(p, round_face([(6, 1.25), (12.6, 1.14)]), (0, math.tau), (10.4, 12.0), 3, "Detail")
+    with p.group("Columns around the barrels"):
+        free = lambda x, z: math.hypot(x, z) < 5.4 and all(math.hypot(x - a, z - b) > 1.5 for a, b in places)
+        for x, z in field(free):
+            far = 10.6 - 0.62 * math.hypot(x, z) + p.random.uniform(-1.2, 1.2)
+            column(p, "Primary" if p.random.random() < 0.65 else "Secondary", x, z, 4.6, far, p.random.uniform(-0.4, 0.4))
+    with p.group("Columns at the back"):
+        for x, z in field(lambda x, z: 2.6 < math.hypot(x / 1.02, z) < 5.75 and abs(x) < 5.1):
+            back = -14.6 + 0.35 * math.hypot(x, z) + p.random.uniform(0, 1.6)
+            column(p, "Primary" if p.random.random() < 0.65 else "Secondary", x, z, max(back, -14.8), -5.9 + p.random.uniform(-0.5, 0.5) + (0.8 if abs(x) < 3 else -0.4))
+        for x, z in field(lambda x, z: math.hypot(x, z) <= 2.6):
+            column(p, "Secondary", x, z, -14.9 + p.random.uniform(0, 0.9), -12.0)
+    with p.group("Stubs on the back"):
+        for x, z in field(lambda x, z: abs(x) < 3.0 and abs(z) < 0.9):
+            for s in (0,):
+                rings = [[(x + math.cos(a) * r, z * 1.8 - 1.0 + math.sin(a) * r, h) for a in (math.tau * k / 6 for k in range(6))] for h, r in ((4.4, R), (5.4 + 0.5 * math.cos(x * 3 + z), R * 0.97), (5.6 + 0.5 * math.cos(x * 3 + z), R * 0.8))]
+                p.loft("Primary", FLAT, rings)
+    with p.group("Rocks that rolled off"):
+        for x, y, z, r in ((4.1, 6.4, -3.9, 0.9), (-4.0, 6.0, -4.0, 1.0), (0.4, 7.0, -5.0, 0.8)):
+            p.boulder("Secondary", (x, y, z), (r, r, r * 0.85))
+    with p.group("Two belts of rounds"):
+        belts(p, "Accent", -11.6, 5.3, 6)
     return p
