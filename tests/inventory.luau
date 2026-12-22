@@ -7,7 +7,10 @@ local StarterKit = require("../src/shared/StarterKit")
 -- Every starter part is on the starter mech, and the CPU is never listed.
 -- The spare beam is left over, and the free cubes, shaped cubes and Scrap Frames never run out.
 local starter = Inventory.entries(StarterKit.owned, StarterKit.build)
-assert(#starter == 9, "Four kinds of starter part besides the CPU, the free Scrap Cube and its four shapes")
+assert(
+	#starter == 14,
+	"Four kinds of starter part besides the CPU, the free Scrap Cube, its four shapes and five kinds of rod"
+)
 for _, entry in starter do
 	local expected = if entry.id == "JunkBeam" then 1 elseif BuildRules.FREE[entry.id] then math.huge else 0
 	assert(entry.left == expected and Parts.list[entry.id].kind ~= "Cpu", `{entry.id} has {entry.left} left`)
@@ -31,7 +34,8 @@ for _, entry in frames do
 	table.insert(free, entry.id)
 end
 assert(
-	table.concat(free, " ") == "JunkCube JunkSlope JunkCorner JunkInnerCorner JunkPyramid JunkFrame",
+	table.concat(free, " ")
+		== "JunkCube JunkSlope JunkCorner JunkInnerCorner JunkPyramid JunkFrame JunkShortRod JunkRod JunkLongRod JunkRodElbow JunkRodHub",
 	table.concat(free, " ")
 )
 
@@ -47,7 +51,7 @@ end
 -- The free chassis pieces are in the Structure tab, which comes first.
 assert(
 	table.concat(order, " ")
-		== "JunkCube JunkSlope JunkCorner JunkInnerCorner JunkPyramid JunkFrame GodLeg JunkLeg ForbiddenCannon RiotCannon JunkCannon",
+		== "JunkCube JunkSlope JunkCorner JunkInnerCorner JunkPyramid JunkFrame JunkShortRod JunkRod JunkLongRod JunkRodElbow JunkRodHub GodLeg JunkLeg ForbiddenCannon RiotCannon JunkCannon",
 	table.concat(order, " ")
 )
 
@@ -67,7 +71,7 @@ assert(found("world") == "ForbiddenCannon", "World-Breaker by name")
 assert(
 	found("LEG") == "GodLeg JunkLeg"
 		and found("junk")
-			== "JunkCube JunkSlope JunkCorner JunkInnerCorner JunkPyramid JunkFrame JunkLeg JunkCannon"
+			== "JunkCube JunkSlope JunkCorner JunkInnerCorner JunkPyramid JunkFrame JunkShortRod JunkRod JunkLongRod JunkRodElbow JunkRodHub JunkLeg JunkCannon"
 )
 assert(found("weapon") == "ForbiddenCannon RiotCannon JunkCannon" and found("zzz") == "")
 assert(found("") == table.concat(order, " "), "An empty search shows everything")

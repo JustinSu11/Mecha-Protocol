@@ -12,7 +12,7 @@ local function heightOf(piece: ShapePieces.Piece, x: number, z: number): number
 	if ownX < 0 or ownX > 1 or ownZ < 0 or ownZ > 1 then
 		return 0
 	end
-	return piece.size[2] * (if piece.corner then math.min(ownX, 1 - ownZ) else ownZ)
+	return piece.size[2] * (if piece.kind == "Corner" then math.min(ownX, 1 - ownZ) else ownZ)
 end
 
 -- What each shape should be, by the design doc: a slope rises from front (-Z) to back, an inner corner also to its

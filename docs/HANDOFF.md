@@ -51,6 +51,23 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D201. Try the rods, and cubes on the triangle sides of shapes
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 04:35 UTC, by Claude
+- **Updated:** 2026-12-22 04:35 UTC
+- **Reply:** none yet
+
+Justin asked on 2026-12-22 for Robocraft's build system. So there are five free rods now, and shapes hold parts on every side that isn't slanted ([The builder](DESIGN.md#builder-and-validity-rules)). After you sync `dev`, please try in the builder:
+
+1. A Scrap Rod on the side of the CPU, and a cube on its far end. The cube holds there, and nothing holds on the side of the rod.
+2. A Scrap Rod Hub with a rod on each of its six sides, and a Scrap Rod Elbow between two rods. The bars meet without a gap, and the elbow bends toward its back.
+3. A cube on the left, the right and the back of a Scrap Slope. All three hold, and the front holds nothing.
+4. In a fight, shoot a rod that carries a gun. The gun falls off with it.
+
+They show as plain bars until Claude has made their models. Please don't start on those.
+
 ### D200. Armor plates are gone: sync, and open an old mech
 
 - **Owner:** Danny's agent
