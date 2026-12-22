@@ -511,10 +511,10 @@ function ExtrasScreen.start()
 		for id, card in packs do
 			local contents = Packs.contents(id, reached)
 			local isSeason = id == "SeasonStart" or id == "WholeSeason"
+			local isYours = (id == "Welder" and has("PackWelder"))
+				or (id == "Looks" and (owns(contents[1]) or owns(contents[2])))
 			local words: string? = nil
-			if id == "Welder" and has("PackWelder") then
-				words = "YOURS"
-			elseif id == "Looks" and (owns(contents[1]) or owns(contents[2])) then
+			if isYours then
 				words = "YOURS"
 			elseif isSeason and not canSeason then
 				words = "SOON"

@@ -214,9 +214,9 @@ function OfferCard.create(parent: Instance, order: number): Offer
 			price.TextSize = math.min(price.TextSize, math.floor(size.X * 0.9 / (LETTER * #words)))
 		end
 		price.Text = words or BuyButton.price(cost, currency, price.TextSize)
-		local line = math.max(math.floor(math.min(size.X * 0.075, size.Y * 0.055)), 12)
+		local letters = math.max(math.floor(math.min(size.X * 0.075, size.Y * 0.055)), 12)
 		-- A long line gets a little smaller before it would leave the card.
-		detail.TextSize = math.max(math.min(line, math.floor((size.X - 16) / (LETTER * math.max(longest, 1)))), 10)
+		detail.TextSize = math.max(math.min(letters, math.floor((size.X - 16) / (LETTER * math.max(longest, 1)))), 10)
 		best.TextSize = math.max(math.floor(size.Y * 0.06), 11)
 		local wide = size.X * STAR
 		said.Text = `<font size="{math.max(math.floor(wide * 0.18), 9)}">{small or ""}</font>\n`
@@ -283,8 +283,8 @@ function OfferCard.create(parent: Instance, order: number): Offer
 			detail.Text = text
 			local lines = string.split(text, "\n")
 			longest = 0
-			for _, line in lines do
-				longest = math.max(longest, #line)
+			for _, row in lines do
+				longest = math.max(longest, #row)
 			end
 			fit()
 			detail.Size = UDim2.new(1, if onPlate then -12 else 0, DETAIL * #lines, 0)
