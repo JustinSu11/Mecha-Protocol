@@ -135,4 +135,9 @@ assert(not string.find(table.concat(BuildRules.problems(many, {})), "Too many pa
 table.insert(many, { id = "CompactJunkCube", cell = { x = 0, y = 5, z = 0 }, face = 1 })
 assert(BuildRules.problems(many, {})[1] == "Too many parts: 403 of 400")
 
+-- Picking another kind in the builder keeps the shape in hand, and other parts have no kind.
+assert(Parts.inKind("JunkSlope", "Heavy") == "HeavyJunkSlope")
+assert(Parts.inKind("CompactGodFrame", "Medium") == "GodFrame")
+assert(Parts.inKind("JunkRod", "Heavy") == nil and Parts.inKind("JunkBeam", "Light") == nil)
+
 print(`ok: {count} shapes and looks in four kinds, free, without rarity, with Robocraft's proportions`)

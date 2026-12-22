@@ -936,6 +936,13 @@ end
 
 Parts.list = list
 Parts.block = block
+
+-- The same block in another kind, such as HeavyJunkSlope for JunkSlope. Nothing if `id` isn't a body block.
+function Parts.inKind(id: string, name: string): string?
+	local kind = Chassis.kind(name)
+	return if kind and block[id] then kind.prefix .. shape[id] else nil
+end
+
 Parts.shape = shape
 Parts.jobs = jobs
 Parts.designs = designs

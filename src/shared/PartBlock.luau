@@ -1,6 +1,7 @@
 --!strict
 -- Makes one part as it looks in the world and in the builder: a block from the part list, with its model on top.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Chassis = require("./Chassis")
 local LegSkin = require("./LegSkin")
 local MechLayout = require("./MechLayout")
 local Paint = require("./Paint")
@@ -50,15 +51,41 @@ local function materialOf(finish: number?): Enum.Material?
 	return if name then MATERIALS[name] else nil
 end
 
+-- How dark the second color of an unpainted body block is, next to its first.
+local SHADE = 0.8
+
+-- The color of a heavy, light or compact block before it is painted.
+local function bareColor(id: string, channel: number): Color3?
+	local kind = Chassis.kind(Parts.block[id] or "")
+	local rgb = kind and kind.color
+	if not rgb or channel > 2 then
+		return nil
+	end
+	local color = Color3.fromRGB(rgb[1], rgb[2], rgb[3])
+	return if channel == 1 then color else color:Lerp(Color3.new(), 1 - SHADE)
+end
+
+-- The pattern of a block's kind goes on metal. A finish the player picked goes over it.
+local function surfaceOf(id: string, finish: number?): string?
+	local kind = Chassis.kind(Parts.block[id] or "")
+	return if kind and not materialOf(finish) then kind.surface else nil
+end
+
 -- Part models keep the pieces of each channel in a folder with its name.
-local function paintSkin(skin: Model, coat: Paint.Coat?, finish: number?)
+local function paintSkin(id: string, skin: Model, coat: Paint.Coat?, finish: number?)
+	local surface = surfaceOf(id, finish)
 	local material = materialOf(finish)
 	for channel, name in Paint.CHANNELS do
-		local color, folder = colorOf(coat, channel), skin:FindFirstChild(name)
+		local color, folder = colorOf(coat, channel) or bareColor(id, channel), skin:FindFirstChild(name)
 		for _, item in if folder then folder:GetDescendants() else {} do
 			if item:IsA("BasePart") then
 				item.Color = color or item.Color
 				item.Material = material or item.Material
+				-- The accent stays plain, so that a look keeps its own details.
+				if surface and channel <= 2 then
+					item.Material = Enum.Material.Metal
+					item.MaterialVariant = surface
+				end
 			end
 		end
 	end
@@ -166,6 +193,7 @@ local function addShape(block: BasePart, pieces: { ShapePieces.Piece })
 		item.CFrame = block.CFrame * at
 		item.Color = block.Color
 		item.Material = block.Material
+		item.MaterialVariant = block.MaterialVariant
 		item.Massless = true
 		item.CanCollide = false
 		item.CanTouch = false
@@ -202,7 +230,7 @@ local function addSkin(id: string, block: BasePart, coat: Paint.Coat?, finish: n
 	local skin = template:Clone()
 	skin.Name = "Skin"
 	skin:PivotTo(block.CFrame)
-	paintSkin(skin, coat, finish)
+	paintSkin(id, skin, coat, finish)
 	for _, item in skin:GetDescendants() do
 		if item:IsA("BasePart") then
 			item.Anchored = false
@@ -247,8 +275,9 @@ function PartBlock.create(id: string, index: number, frame: CFrame, coat: Paint.
 	block.Name = id
 	block.Size = Vector3.new(part.size[1], part.size[2], part.size[3])
 	block.CFrame = frame
-	block.Color = colorOf(coat, 1) or COLORS[part.kind]
+	block.Color = colorOf(coat, 1) or bareColor(id, 1) or COLORS[part.kind]
 	block.Material = materialOf(finish) or Enum.Material.Metal
+	block.MaterialVariant = surfaceOf(id, finish) or ""
 	block:SetAttribute("Index", index)
 	addSkin(id, block, coat, finish)
 	return block

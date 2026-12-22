@@ -4,17 +4,53 @@
 local Chassis = {}
 
 -- `prefix` starts the ID of each block of the kind, such as HeavyJunkCube. The numbers are for one grid cell.
--- `counts` is as how many parts one block counts toward the part limit, if it isn't one.
-export type Kind = { name: string, prefix: string, power: number, health: number, weight: number, counts: number? }
+-- `counts` is as how many parts one block counts toward the part limit, if it isn't one. `color` is what an unpainted
+-- block looks like, and `surface` the MaterialVariant with its pattern, which stays on it when it is painted. A medium
+-- block has neither: it keeps the colors of its model.
+export type Kind = {
+	name: string,
+	prefix: string,
+	power: number,
+	health: number,
+	weight: number,
+	counts: number?,
+	color: { number }?,
+	surface: string?,
+}
 
 -- The medium block has the numbers the plain cube always had. The others stand to it as in Robocraft, where a medium
 -- block has 2000 health and weighs 10, a heavy one 2800 and 70, a light one 1500 and 0.8, and a compact one 4500 and 2.5
 -- while it takes three times the CPU (https://wikiwiki.jp/robocraftjp/Chassis).
 Chassis.KINDS = {
 	{ name = "Medium", prefix = "", power = 5, health = 32, weight = 2 },
-	{ name = "Heavy", prefix = "Heavy", power = 5, health = 45, weight = 14 },
-	{ name = "Light", prefix = "Light", power = 5, health = 24, weight = 0.2 },
-	{ name = "Compact", prefix = "Compact", power = 15, health = 72, weight = 0.5, counts = 3 },
+	{
+		name = "Heavy",
+		prefix = "Heavy",
+		power = 5,
+		health = 45,
+		weight = 14,
+		color = { 101, 107, 115 },
+		surface = "HeavyBlock",
+	},
+	{
+		name = "Light",
+		prefix = "Light",
+		power = 5,
+		health = 24,
+		weight = 0.2,
+		color = { 217, 221, 225 },
+		surface = "LightBlock",
+	},
+	{
+		name = "Compact",
+		prefix = "Compact",
+		power = 15,
+		health = 72,
+		weight = 0.5,
+		counts = 3,
+		color = { 115, 156, 162 },
+		surface = "CompactBlock",
+	},
 } :: { Kind }
 
 -- The shapes, in the order the builder lists them, and how many cells each one fills.
@@ -36,5 +72,15 @@ Chassis.SHAPES = {
 	-- The big block, which comes in many looks. See Designs.
 	{ id = "JunkFrame", cells = 8 },
 }
+
+-- The kind with this name.
+function Chassis.kind(name: string): Kind?
+	for _, kind in Chassis.KINDS do
+		if kind.name == name then
+			return kind
+		end
+	end
+	return nil
+end
 
 return Chassis

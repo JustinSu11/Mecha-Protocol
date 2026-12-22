@@ -441,3 +441,11 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-22
 - **Check:** by eye: whoever plans a change to what players own asks first if the game is public
 - **Repeats:** 0
+
+### L48. Patterns on blocks stay soft
+- **Meant:** The first patterns on light and compact blocks had near-black lines. Justin found them too hard and dark. A body has hundreds of blocks, so a strong pattern on each drowns the shape of the mech.
+- **Sure:** my reading
+- **Do:** Keep a repeating pattern thin and close to the block's own color, and just strong enough to tell the kinds apart when painted. Judge it on a whole body, bare and painted.
+- **From:** Justin, 2026-12-22
+- **Check:** by eye: the four kinds side by side on a body, as in docs/screens/robocraft/block-kinds.jpg
+- **Repeats:** 0
