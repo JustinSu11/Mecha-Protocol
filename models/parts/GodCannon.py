@@ -15,9 +15,11 @@ from kit.scratch import across, arc, hoop, rim, share, tube, wander
 from kit.shell import KEEL, SQUARE, shell
 
 GRADE = "God"
+# How many triangles the model has that every mech carries. The whole one shows up close.
+PLAIN = 14000
 # White paint, bright steel, gold and black steel.
 COLORS = ("#d8d2c4", "#b9b3a5", "#b98a37", "#17181b", "#5a564c")
-GLOW = "#ffdf7a"
+GLOW = "#ffc256"
 
 TAU = math.tau
 Y = Vector((0, 1, 0))

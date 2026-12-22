@@ -55,6 +55,7 @@ local function halo(at: { number }, color: string, size: number, clear: number, 
 		speed = { 0, 0 },
 		spread = 0,
 		shines = true,
+		covers = true,
 		light = true,
 	}
 end
@@ -134,7 +135,7 @@ end
 -- Heaven's Gate shield: two rings turn slowly around a small sun, one each way, and soft light stands in the gate.
 local gate = scene(
 	"GodShield",
-	{ hot = { 255, 240, 205 }, warm = { 255, 207, 115 }, core = { 255, 182, 56 } },
+	{ hot = { 255, 232, 190 }, warm = { 255, 190, 92 }, core = { 255, 150, 40 } },
 	function(name, now)
 		if name == "HaloA" then
 			return 0, 0.15 * wave(now, 15), 0, 0.05 * wave(now, 11), turns(now, 2), 0.05 * wave(now, 9, 1)
@@ -152,13 +153,13 @@ gate.air = {
 	halo({ 0, 0.6, 0 }, "hot", 8, 0.78),
 	motes({ 0, -1, 0 }, "hot", 7, { 2.4, 5 }, 50, "Top"),
 }
-gate.lamps = { { at = { 0, 5, 0 }, color = "core", reach = 26, bright = 2, beats = true } }
-local shafts = { ray({ 0, -2.8, 0 }, { 0, 18, 0 }, "warm", 4.6, 0.82) }
+gate.lamps = { { at = { 0, 5, 0 }, color = "core", reach = 10, bright = 3, beats = true } }
+local shafts = { ray({ 0, -2.8, 0 }, { 0, 18, 0 }, "warm", 4.6, 0.5) }
 gate.lines = shafts
 for i = 1, 5 do
 	local a = 2 * math.pi * i / 5
 	local x, z = math.cos(a), math.sin(a)
-	table.insert(shafts, ray({ x * 0.3, -2.2, z * 0.3 }, { x * 7, 14, z * 7 }, "warm", 4.4, 0.86))
+	table.insert(shafts, ray({ x * 0.3, -2.2, z * 0.3 }, { x * 7, 14, z * 7 }, "warm", 4.4, 0.6))
 end
 
 -- Thunderhead flak gun: a storm in a glass ball, and a small spark that climbs between the two barrels.
@@ -210,7 +211,7 @@ storm.air = {
 		end,
 	},
 }
-storm.lamps = { { at = JAR, color = "core", reach = 24, bright = 2, beats = true } }
+storm.lamps = { { at = JAR, color = "core", reach = 9, bright = 3, beats = true } }
 local sparks: { ShowpieceKit.Band } = {}
 storm.bands = sparks
 -- The spark is one of two crooked lines, by turns.
@@ -253,7 +254,7 @@ end
 -- Final Judgment cannon: the two bands of the law turn around the barrel, one each way, and light simmers around the loaded shell.
 local law = scene(
 	"GodCannon",
-	{ hot = { 255, 246, 214 }, warm = { 255, 223, 122 }, core = { 240, 178, 60 } },
+	{ hot = { 255, 236, 196 }, warm = { 255, 200, 100 }, core = { 255, 146, 44 } },
 	function(name, now)
 		return 0, 0, 0, 0, 0, if name == "LawA" then turns(now, 2) else -turns(now, 3)
 	end,
@@ -269,7 +270,7 @@ law.air = {
 	halo({ 0, 0, -14.7 }, "core", 7, 0.86),
 	motes({ 0, 0, -0.8 }, "warm", 4, { 0.9, 1.6 }, 180, "Top"),
 }
-law.lamps = { { at = { 0, 0, -0.8 }, color = "core", reach = 22, bright = 1.8, beats = true } }
+law.lamps = { { at = { 0, 0, -0.8 }, color = "core", reach = 10, bright = 3, beats = true } }
 
 -- Red Banner launcher: four torn banners stream back from the poles around the breech and sway a little.
 local banner = scene(
@@ -294,14 +295,14 @@ for i = 1, 4 do
 	banner.bones[`Banner{i}`] = { at = pole }
 	table.insert(cloths, { model = "WarBanner", at = pole, lean = { 0, 0, a }, on = `Banner{i}` })
 end
-banner.air = { halo({ 0, 0, -13 }, "core", 5, 0.82) }
+banner.air = { halo({ 0, 0, -13 }, "core", 5, 0.6) }
 -- The loaded shell glows deep inside the barrel.
 banner.lamps = { { at = { 0, 0, -11.5 }, color = "core", reach = 9, bright = 0.35, beats = true } }
 
 -- Elephant Guard leg: an oil lamp swings on each side. Its flame stays with the leg, so it only swings as far as its bowl is wide.
 local elephant = scene(
 	"WarlordReverseLeg2",
-	{ hot = { 255, 228, 180 }, warm = { 255, 179, 71 }, core = { 255, 150, 40 } },
+	{ hot = { 255, 228, 180 }, warm = { 255, 150, 60 }, core = { 255, 122, 30 } },
 	function(name, now)
 		local late = if name == "LampA" then 0 else 0.9
 		return 0, 0, 0, 0.08 * wave(now, 28, late), 0, 0.03 * wave(now, 21, late)
@@ -432,7 +433,7 @@ local rose = scene(
 	end
 )
 rose.hangs = "Shin"
-rose.lamps = { { at = { 1.5, 13.6, -6 }, color = "warm", reach = 22, bright = 2, beats = true } }
+rose.lamps = { { at = { 1.5, 13.6, -6 }, color = "warm", reach = 13, bright = 2.5, beats = true } }
 local rays: { ShowpieceKit.Line } = {}
 rose.lines = rays
 for _, side in { 1, -1 } do
@@ -455,7 +456,7 @@ for _, side in { 1, -1 } do
 		local x, y = math.cos(a), math.sin(a)
 		local from = { ROSE[1] + 2.6 * x, ROSE[2] + 2.6 * y, side * 1.5 }
 		local to = { ROSE[1] + 6.6 * x, ROSE[2] + 6.6 * y - 4, side * 16 }
-		table.insert(rays, ray(from, to, "core", 4, 0.68))
+		table.insert(rays, ray(from, to, "core", 4, 0.35))
 	end
 end
 
@@ -463,7 +464,7 @@ end
 local WORLD = { 0.4, 8.6, 0 }
 local world = scene(
 	"ForbiddenSpiderLeg2",
-	{ hot = { 255, 214, 170 }, warm = { 255, 150, 80 }, core = { 255, 106, 42 } },
+	{ hot = { 255, 200, 150 }, warm = { 255, 128, 62 }, core = { 255, 78, 30 } },
 	function(name, now)
 		if name == "Tilt" then
 			return 0, 0, 0, 0.42, 0, -0.36
@@ -494,14 +495,14 @@ for i, radius in { 7.5, 8.6, 9.6 } do
 		wide = if i == 2 then 2.4 else 1.4,
 		streaks = 3 + i,
 		turns = 0.02,
-		bright = 0.5,
-		clear = 0.62,
+		bright = 1,
+		clear = 0.25,
 		flat = true,
 		light = i == 2,
 	})
 end
 -- The air around the world, and two veils of dust that follow the pieces down the blade.
-world.glass = { at = WORLD, radius = 6.6, color = "core", clear = 0.94 }
+world.glass = { at = WORLD, radius = 6.6, color = "core", clear = 0.94, rim = 7.4 }
 local veils: { ShowpieceKit.Band } = {}
 world.bands = veils
 for i, out in { 14.6, 16.4 } do
@@ -513,18 +514,17 @@ for i, out in { 14.6, 16.4 } do
 		out = { out - 4, 1, 0 },
 		into = { 0.4, -13, 0 },
 		wide = { 2.4, 1.6 },
-		clear = { 0.72, 0.92 },
+		clear = { 0.5, 0.85 },
 		dots = 1,
 		runs = 0,
 		bright = 1,
-		shines = 1,
+		shines = 0.4,
 	})
 end
 world.air = {
-	halo(WORLD, "core", 20, 0.5),
 	-- Embers that sink along the blade.
 	motes({ 7.5, 6.5, 0 }, "warm", 5, { 0.4, 1.2 }, 70, "Bottom", { 0.9, -1.6, 0 }),
 }
-world.lamps = { { at = { 7, 12, -6 }, color = "core", reach = 26, bright = 2.2, beats = true } }
+world.lamps = { { at = { 7, 12, -6 }, color = "core", reach = 13, bright = 2.5, beats = true } }
 
 return { gate, storm, law, banner, elephant, falls, fault, rose, world }

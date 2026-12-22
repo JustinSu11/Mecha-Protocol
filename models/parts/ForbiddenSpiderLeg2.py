@@ -15,9 +15,11 @@ from kit.scratch import burn, lug, rim, rock, share, wander
 from kit.shell import KEEL, SQUARE, shell
 
 GRADE = "Forbidden"
+# How many triangles the model has that every mech carries. The whole one shows up close.
+PLAIN = 15000
 # Black lacquer, the brightest stone of the world, gold, black steel and dark steel.
 COLORS = ("#1d2028", "#c9ccc4", "#a5813f", "#0f1013", "#3b3f4a")
-GLOW = "#ffe2d2"
+GLOW = "#ffc9a8"
 # Metal would make the sea and the land dark.
 MATERIALS = {"Secondary": "SmoothPlastic"}
 

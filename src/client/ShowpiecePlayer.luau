@@ -25,6 +25,8 @@ local PICTURES: { [string]: string } = {
 }
 -- A bent beam that is this much longer than its radius at both ends draws half a circle.
 local HALF_CIRCLE = 4 / 3
+-- How much of a soft light adds up. The rest covers what is behind it, so that it also shows in front of a bright sky.
+local COVERS = 0.4
 local SIDES: { [string]: Enum.NormalId } = {
 	Front = Enum.NormalId.Front,
 	Back = Enum.NormalId.Back,
@@ -115,7 +117,7 @@ local function airOf(look: ShowpieceKit.Air, colors: ShowpieceKit.Colors, spot: 
 		made.Rotation, made.RotSpeed = NumberRange.new(0, 360), NumberRange.new(-15, 15)
 	end
 	made.LightInfluence = if look.shines then 0 else 0.6
-	made.LightEmission = if look.shines then 1 elseif look.picture == "Dot" then 0.6 else 0
+	made.LightEmission = if look.covers then COVERS elseif look.shines then 1 elseif look.picture == "Dot" then 0.6 else 0
 	made.LockedToPart = true
 	made.Enabled = look.isOut == nil
 	made.Parent = if look.falls then ballAround(spot, look.falls) else spot
@@ -184,7 +186,7 @@ local function beamOf(from: CFrame, to: CFrame, color: { number }, wide: number,
 	made.Width0, made.Width1 = wide, wide
 	made.FaceCamera = true
 	made.Color = ColorSequence.new(rgb(color))
-	made.LightEmission, made.LightInfluence, made.Brightness = 1, 0, bright
+	made.LightEmission, made.LightInfluence, made.Brightness = COVERS, 0, bright
 	made.Texture = PICTURES.Dot
 	made.Parent = holder
 	return made
@@ -275,6 +277,8 @@ local function addProp(prop: ShowpieceKit.Prop, skin: Model, holder: Part, loose
 	assert(root, `{prop.model} has no PrimaryPart`)
 	FullSkin.paintLike(made, skin)
 	local place = CFrame.new(vector(prop.at)) * CFrame.Angles(prop.lean[1], prop.lean[2], prop.lean[3])
+	-- The root moves in the loop below too.
+	local middle = root.CFrame
 	for _, item in made:GetDescendants() do
 		if item:IsA("JointInstance") or item:IsA("WeldConstraint") then
 			item:Destroy()
@@ -282,7 +286,7 @@ local function addProp(prop: ShowpieceKit.Prop, skin: Model, holder: Part, loose
 	end
 	for _, item in made:GetDescendants() do
 		if item:IsA("BasePart") then
-			local rest = place * root.CFrame:ToObjectSpace(item.CFrame)
+			local rest = place * middle:ToObjectSpace(item.CFrame)
 			item.Anchored, item.Massless = false, true
 			item.CanCollide, item.CanTouch, item.CanQuery = false, false, false
 			item.CFrame = holder.CFrame * rest
@@ -295,14 +299,12 @@ local function addProp(prop: ShowpieceKit.Prop, skin: Model, holder: Part, loose
 	made.Parent = holder
 end
 
-local function addGlass(look: ShowpieceKit.Glass, colors: ShowpieceKit.Colors, holder: Part)
+local function ballOf(look: ShowpieceKit.Glass, radius: number, colors: ShowpieceKit.Colors, holder: Part): Part
 	local made = Instance.new("Part")
 	made.Name = "Glass"
 	made.Shape = Enum.PartType.Ball
-	made.Size = Vector3.one * 2 * look.radius
-	-- Roblox doesn't draw see-through things behind its own Glass, and the effect is inside this one.
-	made.Material = Enum.Material.SmoothPlastic
-	made.Color, made.Transparency, made.Reflectance = rgb(colors[look.color]), look.clear, 0.2
+	made.Size = Vector3.one * 2 * radius
+	made.Color = rgb(colors[look.color])
 	made.Massless, made.CastShadow = true, false
 	made.CanCollide, made.CanTouch, made.CanQuery = false, false, false
 	made.CFrame = holder.CFrame * CFrame.new(vector(look.at))
@@ -310,6 +312,16 @@ local function addGlass(look: ShowpieceKit.Glass, colors: ShowpieceKit.Colors, h
 	joint.Part0, joint.Part1, joint.C0 = holder, made, CFrame.new(vector(look.at))
 	joint.Parent = made
 	made.Parent = holder
+	return made
+end
+
+local function addGlass(look: ShowpieceKit.Glass, colors: ShowpieceKit.Colors, holder: Part)
+	local made = ballOf(look, look.radius, colors, holder)
+	-- Roblox doesn't draw see-through things behind its own Glass, and the effect is inside this one.
+	made.Material, made.Transparency, made.Reflectance = Enum.Material.SmoothPlastic, look.clear, 0.2
+	if look.rim then
+		ballOf(look, look.rim, colors, holder).Material = Enum.Material.ForceField
+	end
 end
 
 -- Puts the scene on a part. It moves only while it is in `shown`.

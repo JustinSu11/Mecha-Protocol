@@ -122,13 +122,13 @@ end
 -- outer bands have no edge, so they may reach into the mech.
 BlackHoleGun.rings = {
 	ring("hot", 3.7, 2.4, 4, -0.16, 1.5, 0.1, false, true),
-	ring("core", 5.8, 4.8, 6, -0.09, 0.9, 0.6, true, true),
+	ring("core", 5.8, 4.8, 6, -0.09, 1, 0.4, true, true),
 	ring("hot", 4.4, 2.6, 3, -0.14, 1.5, 0.1, true),
 	ring("warm", 5.6, 2.2, 4, -0.11, 1.3, 0.2, true),
 	ring("warm", 6.8, 1.6, 3, -0.085, 1.2, 0.35, true),
-	ring("core", 7.6, 3.6, 5, -0.07, 1.4, 0.25, true),
-	ring("core", 9.2, 2.4, 3, -0.055, 1.3, 0.35, true),
-	ring("deep", 10, 3.4, 4, -0.045, 1.1, 0.6, true),
+	ring("core", 7.6, 3.6, 5, -0.07, 1.2, 0.15, true),
+	ring("core", 9.2, 2.4, 3, -0.055, 1.2, 0.2, true),
+	ring("deep", 10, 3.4, 4, -0.045, 1.1, 0.4, true),
 }
 -- Thin light straight up and down from the disc, and the soft light in the barrel, which runs into the hole.
 local function jet(way: number): ShowpieceKit.Line
@@ -178,6 +178,7 @@ BlackHoleGun.air = {
 		speed = { 0, 0 },
 		spread = 0,
 		shines = true,
+		covers = true,
 		light = true,
 	},
 	{
@@ -196,7 +197,7 @@ BlackHoleGun.air = {
 	},
 } :: { ShowpieceKit.Air }
 BlackHoleGun.lamps = {
-	{ at = { 0, 5, 8.5 }, color = "core", reach = 26, bright = 2.2, beats = true },
+	{ at = { 0, 5, 8.5 }, color = "core", reach = 12, bright = 3, beats = true },
 } :: { ShowpieceKit.Lamp }
 
 return BlackHoleGun

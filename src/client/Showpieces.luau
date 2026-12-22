@@ -40,8 +40,15 @@ function Showpieces.isReady(id: string): boolean
 	return models ~= nil and models:FindFirstChild(id) ~= nil
 end
 
+-- One that moves already counts as closer, so two at the same distance don't take turns. Laying a fine model over a part costs time.
+local KEEPS = 0.75
+
 local wanted: { [BasePart]: Near } = {}
 local looked = -math.huge
+
+local function rank(near: Near): number
+	return if wanted[near.block] then near.distance * KEEPS else near.distance
+end
 
 local function look(mechs: Instance): { [BasePart]: Near }
 	local near: { Near } = {}
@@ -74,7 +81,7 @@ local function look(mechs: Instance): { [BasePart]: Near }
 		end
 	end
 	table.sort(near, function(a: Near, b: Near): boolean
-		return a.distance < b.distance
+		return rank(a) < rank(b)
 	end)
 	local found: { [BasePart]: Near } = {}
 	local counts: { [string]: number } = { Full = 0, Light = 0, Plain = 0, PlainLight = 0 }

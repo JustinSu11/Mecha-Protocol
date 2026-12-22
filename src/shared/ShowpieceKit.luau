@@ -29,6 +29,8 @@ export type Air = {
 	-- It starts this far around the spot, on all sides, and falls in.
 	falls: number?,
 	shines: boolean?,
+	-- It also covers what is behind it a little. Light that only adds up is gone in front of a bright sky.
+	covers: boolean?,
 	isOut: ((number) -> boolean)?,
 	light: boolean?,
 }
@@ -101,8 +103,8 @@ export type Line = {
 export type Ground = { model: string, reach: number, spin: number, falls: string? }
 -- Another model from PartModels that hangs on a bone, turned by `lean` around x, y and z. It wears the paint of the part.
 export type Prop = { model: string, at: { number }, lean: { number }, on: string }
--- A ball of clear glass around a spot.
-export type Glass = { at: { number }, radius: number, color: string, clear: number }
+-- A ball of clear glass around a spot. `rim` is the radius of a shell of light around it, brightest at its edge.
+export type Glass = { at: { number }, radius: number, color: string, clear: number, rim: number? }
 export type Scene = {
 	ID: string,
 	-- Everything starts over after this long.

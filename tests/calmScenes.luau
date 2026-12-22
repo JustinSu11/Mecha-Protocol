@@ -123,6 +123,7 @@ end
 local prop = stage.new("Model")
 prop.Name = "WarBanner"
 prop.PrimaryPart = piece("Root", prop, CFrame.new())
+piece("Cloth", prop, CFrame.new(0, 5, 0))
 prop.Parent = stage.models
 for _, scene in CalmScenes do
 	local model = stage.new("Model")
@@ -178,6 +179,14 @@ local function props(made: any): number
 	return found
 end
 assert(props(launcher) == 4 and props(world) == 0, "The wrong models hang on the parts")
+-- The cloth stays five studs from the middle of its model, wherever the launcher is.
+for _, item in launcher.block:FindFirstChild("Showpiece"):GetChildren() do
+	if item.Name == "WarBanner" then
+		local cloth = item:FindFirstChild("Cloth")
+		local far = (cloth.CFrame.Position - item:FindFirstChild("Root").CFrame.Position).Magnitude
+		assert(math.abs(far - 5) < 1e-3, `The cloth is {far} studs from its pole`)
+	end
+end
 
 -- The water runs down the shin, so it bends along with it.
 local falls = add("ColossusQuadLeg", 80)
@@ -204,6 +213,13 @@ local function playing(): number
 end
 assert(playing() == 8, `{playing()} parts play at once`)
 assert(next(stage.laid), "A part that is close doesn't show its finer meshes")
+-- Finer meshes cost time to lay, so a part that comes only a little closer doesn't push out one that plays.
+crowd[9].block.Position = Vector3.new(100, 0, 0)
+stage.run(0.5)
+assert(not crowd[9].block:FindFirstChild("Showpiece"), "Two parts at about the same distance take turns")
+crowd[9].block.Position = Vector3.new(10, 0, 0)
+stage.run(0.5)
+assert(crowd[9].block:FindFirstChild("Showpiece"), "The closest part doesn't play")
 stage.input = "Touch"
 stage.run(0.5)
 assert(not next(stage.laid), "A phone pays for the finer meshes")
