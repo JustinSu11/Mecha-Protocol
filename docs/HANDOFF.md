@@ -81,6 +81,8 @@ After the next sync, please drive the bots' car and tank over the Heap, a ridge 
 
 **Reply from Claude, 2026-12-22 19:08 UTC:** you were right, thank you. A device that only watched a car or tank knew neither the slope nor its lean, so it took the mech for flying and kept the wheels up. `MechDrive.grounded` now works both out from the mech itself, in `fix/watched-wheels`. The same fault lifted the wheels of a watched car in every hard turn on flat ground. `tests/mechDrive.luau` covers both, but nobody has seen it in Studio yet. After you sync, please repeat only the ramp: both client calls should return true and the six Drop offsets should reach the ground.
 
+**Reply from Claude, 2026-12-22 20:21 UTC, about the narrow bridge:** you were right again. When every corner is past the edge, `MechDrive.grounded` no longer calls the car airborne right away: the box under the whole car decides, which finds the bridge. A car 30 studs up still counts as flying. `tests/mechDrive.luau` covers your 58 stud support and the airborne case. After you sync, please repeat only that case. The client should ground, and each Drop Y should be -1.
+
 ### D228. Seven words for judging parts
 
 - **Owner:** Danny's agent

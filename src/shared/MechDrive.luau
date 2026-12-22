@@ -266,11 +266,8 @@ end
 function MechDrive.grounded(mech: Model, root: BasePart): boolean
 	local slope = slopes[mech] or Vector3.yAxis
 	if not driven[mech] then
-		local under = slopeUnder(mech, root, root.CFrame.UpVector)
-		if not under then
-			return false
-		end
-		slope = under
+		-- On a narrow bridge every corner can be past the edge while the wheels stand on it. The box below finds that.
+		slope = slopeUnder(mech, root, root.CFrame.UpVector) or root.CFrame.UpVector
 	end
 	local height = (number(mech, "Height") + CLEARANCE) / slope.Y
 		+ MechDrive.hoverGap(mech)
