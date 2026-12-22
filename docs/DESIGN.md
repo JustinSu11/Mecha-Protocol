@@ -1389,7 +1389,7 @@ Justin asked for more designs on 2026-12-22 and chose several for each rarity ov
 | Limit | Number |
 | --- | --- |
 | Triangles | No limit. Justin decided this on 2026-12-19. Report the count of each model, of the heaviest mech of 400 parts, and of a normal big fight with 8 mechs within 250 studs and 24 farther away |
-| Meshes in a model | At most 6: one for each paint channel, one for bare hardware, one for glow and one for small detail. Legs may have 15, because they bend. Punching arms need the same 15 for the same reason (Claude asked Justin on 2026-12-22, no answer yet). Tracks may have 12, because each axle turns on its own. Justin decided that on 2026-12-21 |
+| Meshes in a model | At most 6: one for each paint channel, one for bare hardware, one for glow and one for small detail. Legs may have 15, because they bend. Punching arms need the same 15 for the same reason (Claude's choice, not Justin's; if 32 mechs with two arms each drop below 60 FPS in Studio, the arms get fewer). Tracks may have 12, because each axle turns on its own. Justin decided that on 2026-12-21 |
 | Different meshes in the whole game | No limit. Justin decided this on 2026-12-20. Report the count with each batch. Every part of grades 7 to 12 has a glow mesh that no other part uses |
 | Custom textures | None for now. Color and Roblox's own materials do the work, which also keeps painting simple. A shared detail texture was tested on 2026-12-18 and dropped, because it spoiled the Metal and Glow finishes |
 
