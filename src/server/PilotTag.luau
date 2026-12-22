@@ -12,7 +12,7 @@ local TAG = "PilotTag"
 local function addLabel(head: Instance): TextLabel
 	local gui = Instance.new("BillboardGui")
 	gui.Name = TAG
-	gui.Size = UDim2.fromOffset(240, 60)
+	gui.Size = UDim2.fromOffset(PilotTagText.WIDTH, PilotTagText.HEIGHT)
 	gui.StudsOffset = Vector3.new(0, 3, 0)
 	-- Keeps the text clear of a spectator's headset from any distance.
 	gui.SizeOffset = Vector2.new(0, 1.15)

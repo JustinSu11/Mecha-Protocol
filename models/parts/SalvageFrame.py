@@ -1,22 +1,17 @@
-"""Patched Frame: the Salvage frame. Folded struts and car springs, under sheets of scrap that are riveted or welded on."""
+"""Patched Frame: a worn yellow shell, cut slantwise, with one gray sheet welded over the damage on every side."""
 
-from kit.block import FACES, fold, on, quarter, shock, skeleton
-from kit.kit import Part
+from kit.hull import OUT, block, corners, piece, sides, split, worn
 
 GRADE = "Salvage"
+COLORS = ("#a87a2c", "#7c7f80", "#c9c6bd", "#17191c", "#4a3a26")
 
 
 def build():
-    p = Part("SalvageFrame", (20, 20, 20), seed=641)
-    skeleton(p)
-    for n, face in enumerate(FACES):
-        for s in (1, -1):
-            fold(p, "Accent", on(face, 7.2, 0, s * 5.9), 14.6, 8, 0.75)
-        # Two sheets on each face, never in the same corners.
-        for k, turn in enumerate((n % 4, (n + 2 + n // 3) % 4)):
-            p.slab("Primary", on(face, 8.5, turn), p.chipped(quarter(0.4 + 0.5 * k, 8.8, 1.0 + k), 2), 0.75, 0.2)
-            p.patch("Accent", on(face, 9.2, turn), 6.2, 5.6, 2.6, 2.0, 0.2 - 0.5 * k, k == 0)
-        p.patch("Primary", on(face, 9.0, (n + 1) % 4), 8.2, 0.4, 1.7, 3.6, 0.06, n % 2 == 0)
-    for x, y in ((1, 1), (1, -1), (-1, -1), (-1, 1)):
-        shock(p, (x * 5.2, y * 5.2, -7.9), (x * 5.2, y * 5.2, 7.9), 1.0, 9)
-    return p
+    p = block("SalvageFrame", 2, 8.9)
+    for planes, _ in split(corners(2.4), [((1, 0.35, 0.8), 1.0)], 0.55):
+        piece(p, "Primary", [*planes, *[(a, OUT - 0.35) for a, _, _ in sides()]])
+    for i, (a, b, c) in enumerate(sides()):
+        x, y = (2.6, -2.8) if i % 2 else (-2.4, 2.6)
+        sheet = [(b, x + 4.2), (-b, 4.2 - x), (c, y + 3.4), (-c, 3.4 - y), (b + c, x + y + 6.2), (-b - c, 6.2 - x - y)]
+        piece(p, "Secondary", [(a, OUT), (-a, -9), *sheet])
+    return worn(p, 2)

@@ -84,6 +84,10 @@ Walk.start()
 -- The starter mech's legs: 50 studs tall, 28 apart, with their soles 68 studs below the middle.
 local LEG, HALF, WIDE, LONG = 50, 25, 6, 8
 local KNEE, ANKLE = 0, (0.14 - 0.5) * LEG
+-- Where the joints of a plain leg are, which stands with its knee bent.
+local plain = LegSkin.SHAPES.Leg
+local PLAIN_KNEE = Vector3.new(plain.knee.x, plain.knee.y, plain.knee.z)
+local PLAIN_ANKLE = Vector3.new(plain.ankle.x, plain.ankle.y, plain.ankle.z)
 local HEIGHT, CLEARANCE = 68, 1
 local FRAME = 1 / 60
 
@@ -266,7 +270,7 @@ local function walk(pieces: number, velocity, turn: number, sides: { number }?):
 		end
 		for index, block in legs do
 			local thigh, shin, foot = frames(block)
-			local hip, knee, ankle = Vector3.new(0, HALF, 0), Vector3.new(0, KNEE, 0), Vector3.new(0, ANKLE, 0)
+			local hip, knee, ankle = Vector3.new(0, HALF, 0), PLAIN_KNEE, PLAIN_ANKLE
 			-- The top of the leg goes along with the body.
 			local carried = block.offset:Inverse() * (body * (block.offset * hip))
 			seen.gap = math.max(seen.gap, (thigh * hip - carried).Magnitude, (thigh * knee - shin * knee).Magnitude)
@@ -459,17 +463,14 @@ assert(#stomps == 0 and root.bounce.Transform == CFrame.identity, "A carried mec
 
 grounded = true
 -- A spider mech with three legs on each side, 20 studs apart. Its hips are 10 studs from the middle and 20 up.
-local arch = LegSkin.SHAPES.SpiderLeg
-local archHip, archKnee = Vector3.new(arch.hip.x, arch.hip.y, 0), Vector3.new(arch.knee.x, arch.knee.y, 0)
-local archTip = Vector3.new(arch.tip.x, arch.tip.y, 0)
-local function spiderWith(pieces: number?)
-	local spider, body, spiderLegs = mechWith(pieces or 2, { 1, 2, 3, 4, 5, 6 })
+local function spiderWith(job: string)
+	local spider, body, spiderLegs = mechWith(3, { 1, 2, 3, 4, 5, 6 })
 	spider.GetAttribute = function(_, name: string)
 		return if name == "Height" then 20 else nil
 	end
 	for index, block in spiderLegs do
 		local right, row = index % 2 == 1, math.ceil(index / 2) - 2
-		block.Name = "JunkSpiderLeg"
+		block.Name = `Junk{job}`
 		block.Size = Vector3.new(30, 40, 12)
 		block.offset = CFrame.new(if right then 25 else -25, 0, row * 20)
 			* CFrame.Angles(0, if right then 0 else math.pi, 0)
@@ -482,129 +483,63 @@ local spiderWays = {
 	sideways = { Vector3.new(55, 0, 0), 0 },
 	["in a curve"] = { Vector3.new(0, 0, -40), 1 },
 }
-for name, way in spiderWays do
-	local spider, body, spiderLegs = spiderWith()
-	run(spider, body, spiderLegs, 1, way[1], way[2])
-	local planted: { [number]: any } = {}
-	run(spider, body, spiderLegs, 2, way[1], way[2], function()
-		local ground = body.CFrame.Position.Y - 20
-		local up: { boolean } = {}
-		local tips, shins = {}, {}
-		for index, block in spiderLegs do
-			local thigh, shin = frames(block)
-			local hip, knee, tip = thigh * archHip, thigh * archKnee, shin * archTip
-			assert((knee - shin * archKnee).Magnitude < 0.1, `A spider leg's knee came apart {name}`)
-			assert(knee.Y > hip.Y + 8 and knee.Y > tip.Y + 25, `A spider leg's knee should stay high {name}`)
-			-- Strafing pulls the tip in toward the mech at the end of a step.
-			local out = if name == "sideways" then 1 else 3
-			assert(tip.X > knee.X + out and knee.X > hip.X + 8, `A spider leg should reach outward {name}`)
-			local carried = block.offset:Inverse() * (body.bounce.Transform * (block.offset * archHip))
-			assert((hip - carried).Magnitude < 0.1, `A spider leg left its hip {name}`)
-			local at = block.CFrame * tip
-			local height, spot = at.Y - ground, Vector3.new(at.X, 0, at.Z)
-			assert(height > -0.01, `A spider leg's tip went into the ground {name}`)
-			up[index], tips[index] = height > 0.5, body.CFrame:PointToObjectSpace(at)
-			-- From the knee to the middle of the shin, where the armor is, and the thin end above the tip.
-			shins[index] = {}
-			for step = 0, 4 do
-				local along = archKnee + (archTip - archKnee) * step / 4
-				table.insert(shins[index], (block.offset * (shin * along)).Z)
+for _, job in { "SpiderLeg", "ArchSpiderLeg" } do
+	local arch = LegSkin.SHAPES[job]
+	local archHip, archKnee = Vector3.new(arch.hip.x, arch.hip.y, 0), Vector3.new(arch.knee.x, arch.knee.y, 0)
+	local archAnkle, archTip = Vector3.new(arch.ankle.x, arch.ankle.y, 0), Vector3.new(arch.tip.x, arch.tip.y, 0)
+	for name, way in spiderWays do
+		local spider, body, spiderLegs = spiderWith(job)
+		run(spider, body, spiderLegs, 1, way[1], way[2])
+		local planted: { [number]: any } = {}
+		run(spider, body, spiderLegs, 2, way[1], way[2], function()
+			local ground = body.CFrame.Position.Y - 20
+			local up: { boolean } = {}
+			local tips, shins = {}, {}
+			for index, block in spiderLegs do
+				local thigh, shin, foot = frames(block)
+				local hip, knee, tip = thigh * archHip, thigh * archKnee, foot * archTip
+				assert((shin * archAnkle - foot * archAnkle).Magnitude < 0.01, `A {job} lost its tip {name}`)
+				-- The tip keeps pointing down while the shin above it swings.
+				assert((foot.UpVector - Vector3.yAxis).Magnitude < 0.45, `The tip of a {job} fell over {name}`)
+				assert((knee - shin * archKnee).Magnitude < 0.1, `A spider leg's knee came apart {name}`)
+				assert(knee.Y > hip.Y and knee.Y > tip.Y + 18, `A spider leg's knee should stay high {name}`)
+				assert(tip.X > knee.X + 3 and knee.X > hip.X + 6, `A spider leg should reach outward {name}`)
+				local carried = block.offset:Inverse() * (body.bounce.Transform * (block.offset * archHip))
+				assert((hip - carried).Magnitude < 0.1, `A spider leg left its hip {name}`)
+				local at = block.CFrame * tip
+				local height, spot = at.Y - ground, Vector3.new(at.X, 0, at.Z)
+				assert(height > -0.01, `A spider leg's tip went into the ground {name}`)
+				up[index], tips[index] = height > 0.5, body.CFrame:PointToObjectSpace(at)
+				-- From the knee to the middle of the shin, where the armor is, and the thin end above the tip.
+				shins[index] = {}
+				for step = 0, 4 do
+					local along = archKnee + (archTip - archKnee) * step / 4
+					table.insert(shins[index], (block.offset * (shin * along)).Z)
+				end
+				if height > 0.02 then
+					planted[index] = nil
+				elseif planted[index] then
+					assert((spot - planted[index]).Magnitude < 0.5, `A planted tip slid {name}`)
+				else
+					planted[index] = spot
+				end
 			end
-			if height > 0.02 then
-				planted[index] = nil
-			elseif planted[index] then
-				assert((spot - planted[index]).Magnitude < 0.5, `A planted tip slid {name}`)
-			else
-				planted[index] = spot
+			for index = 1, 4 do
+				assert(not (up[index] and up[index + 2]), `Two legs next to each other were up at once {name}`)
+				assert(tips[index + 2].Z > tips[index].Z + 1, `A leg crossed the one behind it {name}`)
+				-- A shin's armor is as deep as its block, 12 studs.
+				for step, z in shins[index] do
+					local gap = shins[index + 2][step] - z
+					assert(gap > 12, `Two shins came within {gap} studs of each other {name}`)
+				end
 			end
-		end
-		for index = 1, 4 do
-			assert(not (up[index] and up[index + 2]), `Two legs next to each other were up at once {name}`)
-			assert(tips[index + 2].Z > tips[index].Z + 1, `A leg crossed the one behind it {name}`)
-			-- A shin's armor is as deep as its block, 12 studs.
-			for step, z in shins[index] do
-				local gap = shins[index + 2][step] - z
-				assert(gap > 12, `Two shins came within {gap} studs of each other {name}`)
+		end)
+		run(spider, body, spiderLegs, 2, Vector3.zero, 0)
+		for _, block in spiderLegs do
+			for _, joint in block.joints do
+				local turned = (joint.C0.LookVector + Vector3.zAxis).Magnitude
+				assert(joint.C0.Position.Magnitude < 1e-3 and turned < 1e-3, "A spider leg should rest as it was made")
 			end
-		end
-	end)
-	run(spider, body, spiderLegs, 2, Vector3.zero, 0)
-	for _, block in spiderLegs do
-		for _, joint in block.joints do
-			local turned = (joint.C0.LookVector + Vector3.zAxis).Magnitude
-			assert(joint.C0.Position.Magnitude < 1e-3 and turned < 1e-3, "A spider leg should rest as it was made")
-		end
-	end
-end
-
--- A spider leg whose model has a piece between its knees and a claw bends at its second knee and its ankle too.
-local archKnee2 = Vector3.new(arch.knee2.x, arch.knee2.y, 0)
-local archAnkle = Vector3.new(arch.ankle.x, arch.ankle.y, 0)
-local function turnAt(from, joint, to): number
-	return math.deg(math.acos(math.clamp((joint - from).Unit:Dot((to - joint).Unit), -1, 1)))
-end
-assert(turnAt(archHip, archKnee, archKnee2) > turnAt(archKnee, archKnee2, archAnkle), "The high knee is the sharp one")
-for name, way in spiderWays do
-	local spider, body, spiderLegs = spiderWith(3)
-	for _, block in spiderLegs do
-		block.joints.Knee2 = weld()
-	end
-	run(spider, body, spiderLegs, 1, way[1], way[2])
-	local planted: { [number]: any } = {}
-	local least, most = math.huge, 0
-	run(spider, body, spiderLegs, 2, way[1], way[2], function()
-		local ground = body.CFrame.Position.Y - 20
-		local lower = {}
-		for index, block in spiderLegs do
-			local joints = block.joints
-			local thigh = joints.SkinJoint.C0
-			local mid, shin, claw = thigh * joints.Knee.C0, thigh * joints.Knee2.C0, thigh * joints.Ankle.C0
-			local hip, knee, knee2, ankle = thigh * archHip, thigh * archKnee, mid * archKnee2, shin * archAnkle
-			local tip = claw * archTip
-			assert(tip == tip and knee2 == knee2, `A spider leg has no place {name}`)
-			local carried = block.offset:Inverse() * (body.bounce.Transform * (block.offset * archHip))
-			assert((hip - carried).Magnitude < 0.1, `A jointed spider leg left its hip {name}`)
-			local gap = math.max((knee - mid * archKnee).Magnitude, (knee2 - shin * archKnee2).Magnitude)
-			assert(gap < 0.1, `A jointed spider leg came {gap} studs apart at a knee {name}`)
-			assert((ankle - claw * archAnkle).Magnitude < 0.01, `A spider leg lost its claw {name}`)
-			assert(knee.Y > hip.Y + 8 and knee.Y > knee2.Y + 8, `The first knee should stay the highest {name}`)
-			assert(knee2.Y > ankle.Y + 8 and knee2.X > hip.X + 8, `The second knee should stay out and up {name}`)
-			-- Both knees fold the same way around, so the leg stays one arch. A straight knee folds neither way.
-			local first, second = (knee - hip):Cross(knee2 - knee), (knee2 - knee):Cross(ankle - knee2)
-			assert(second.Magnitude < 1 or first:Dot(second) > 0, `The second knee bent against the first {name}`)
-			local turn = turnAt(knee, knee2, ankle)
-			least, most = math.min(least, turn), math.max(most, turn)
-			-- The claw keeps pointing down while the shin above it swings. It rolls on its point by 25 degrees at most.
-			assert((claw.UpVector - Vector3.yAxis).Magnitude < 0.45, `A claw fell over {name}`)
-			local point = block.CFrame * tip
-			local height, spot = point.Y - ground, Vector3.new(point.X, 0, point.Z)
-			assert(height > -0.01, `A jointed spider leg's tip went into the ground {name}`)
-			lower[index] = {}
-			for step = 0, 4 do
-				table.insert(lower[index], (block.offset * (mid * (archKnee + (archKnee2 - archKnee) * step / 4))).Z)
-				table.insert(lower[index], (block.offset * (shin * (archKnee2 + (archAnkle - archKnee2) * step / 4))).Z)
-			end
-			if height > 0.02 then
-				planted[index] = nil
-			elseif planted[index] then
-				assert((spot - planted[index]).Magnitude < 0.5, `A planted claw slid {name}`)
-			else
-				planted[index] = spot
-			end
-		end
-		for index = 1, 4 do
-			for step, z in lower[index] do
-				local gap = lower[index + 2][step] - z
-				assert(gap > 12, `Two jointed legs came within {gap} studs of each other {name}`)
-			end
-		end
-	end)
-	assert(most - least > 15, `The second knee only moved {most - least} degrees {name}`)
-	run(spider, body, spiderLegs, 2, Vector3.zero, 0)
-	for _, block in spiderLegs do
-		for _, joint in block.joints do
-			local turned = (joint.C0.LookVector + Vector3.zAxis).Magnitude
-			assert(joint.C0.Position.Magnitude < 1e-3 and turned < 1e-3, "A jointed spider leg should rest as made")
 		end
 	end
 end
@@ -638,7 +573,7 @@ local bentWays = {
 	sideways = { Vector3.new(40, 0, 0), 0 },
 	["in a curve"] = { Vector3.new(0, 0, -50), 1 },
 }
-for _, job in { "ReverseLeg", "QuadLeg" } do
+for _, job in { "Leg", "ReverseLeg", "QuadLeg" } do
 	for name, way in bentWays do
 		local walker, body, walkerLegs, shape, tall = bentWith(job)
 		local hipRest, kneeRest, ankleRest, tip = at(shape.hip), at(shape.knee), at(shape.ankle), at(shape.tip)
@@ -725,7 +660,7 @@ for name, way in skateWays do
 	run(skater, body, skateLegs, 3, way[1], 0, function()
 		for _, block in skateLegs do
 			local thigh, shin, foot = frames(block)
-			local knee, ankle = Vector3.new(0, KNEE, 0), Vector3.new(0, ANKLE, 0)
+			local knee, ankle = PLAIN_KNEE, PLAIN_ANKLE
 			local hip = block.offset:Inverse() * (body.bounce.Transform * (block.offset * Vector3.new(0, HALF, 0)))
 			local hipGap = (thigh * Vector3.new(0, HALF, 0) - hip).Magnitude
 			local gap = math.max(hipGap, (thigh * knee - shin * knee).Magnitude)

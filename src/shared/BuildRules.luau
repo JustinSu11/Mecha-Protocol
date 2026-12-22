@@ -45,12 +45,27 @@ BuildRules.FREE = {
 	JunkCorner = true,
 	JunkInnerCorner = true,
 	JunkPyramid = true,
+	JunkPoint = true,
+	JunkCutCorner = true,
+	JunkRoundSlope = true,
+	JunkRoundCorner = true,
+	JunkRoundInner = true,
+	JunkHollowSlope = true,
+	JunkHollowCorner = true,
+	JunkHollowInner = true,
+	JunkCone = true,
 	JunkShortRod = true,
 	JunkRod = true,
 	JunkLongRod = true,
 	JunkRodElbow = true,
 	JunkRodHub = true,
 } :: { [string]: boolean }
+-- Every design of a free part is free, because only the look differs.
+for id in table.clone(BuildRules.FREE) do
+	for _, design in Parts.designs[id] do
+		BuildRules.FREE[design] = true
+	end
+end
 
 -- How many copies of a part a player can use.
 function BuildRules.have(owned: { [string]: number }, id: string): number

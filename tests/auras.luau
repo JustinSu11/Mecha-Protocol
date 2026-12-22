@@ -16,7 +16,7 @@ end
 
 local weakest, strongest = math.huge, 0
 for _, grade in GRADES do
-	for _, kind in { "QuadLeg", "Railgun", "Scattergun" } do
+	for _, kind in { "Leg", "QuadLeg", "SpiderLeg", "ArchSpiderLeg", "Railgun", "Scattergun" } do
 		local id = `{grade}{kind}`
 		assert(Auras.list[id], `{id} has no aura`)
 	end
@@ -36,11 +36,14 @@ for id, aura in Auras.list do
 	-- In the approved row the flames stand well over the leg, which is 43 studs tall. The first ones were small puffs that
 	-- nobody saw in Studio, and a body of smoke was a pale mist there.
 	assert(layers[2].puff == "Fire", `{id}: its body is mist, not flames`)
-	if Parts.jobs[id] == "QuadLeg" then
-		assert(layers[2].to >= 43 / 3, `{id}: its flames are only {layers[2].to} studs tall`)
+	local job = Parts.jobs[id]
+	if job == "QuadLeg" or job == "SpiderLeg" or job == "ArchSpiderLeg" then
+		assert(layers[2].to >= part.size[2] / 3, `{id}: its flames are only {layers[2].to} studs tall`)
 	end
+	-- A flame stretched to more than twice its height is a thin needle in Studio, not a flame.
+	assert((layers[2].tall or 0) <= 1, `{id}: its flames are needles`)
 	-- The full aura with a ring on the ground starts at grade 10. A gun never touches the ground, so it has none.
-	local isLeg = string.find(id, "Leg$") ~= nil
+	local isLeg = string.find(Parts.jobs[id], "Leg$") ~= nil
 	assert((aura.ring ~= nil) == (part.grade >= 10 and isLeg), `{id}: only legs of grades 10 to 12 have a ring`)
 	assert((#aura.shards > 0) == (part.grade >= 10), `{id}: only grades 10 to 12 have floating shards`)
 	if aura.ring then
@@ -65,7 +68,8 @@ assert(weakest > strongest, "Every full aura is stronger than every light one")
 local function movement(aura: Auras.Aura): string
 	local words = { tostring(aura.beat) }
 	for _, each in aura.streams do
-		local slope = if each.rise == 0 then 0 else each.rise / each.from
+		-- The tiny bit extra keeps a slope such as 0.9375 from rounding up on one part and down on another.
+		local slope = if each.rise == 0 then 0 else each.rise / each.from + 1e-6
 		table.insert(
 			words,
 			string.format(
@@ -147,5 +151,5 @@ for _, each in crowd do
 end
 assert(#Auras.pick(crowd) == Auras.MOST_LIGHT)
 print(
-	"ok: the auras of six legs, six railguns and six shotguns, their layers, limits and sets, and which parts show one"
+	"ok: the auras of four kinds of legs, railguns and shotguns, their layers, limits and sets, and which parts show one"
 )

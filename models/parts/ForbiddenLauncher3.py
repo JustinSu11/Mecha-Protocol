@@ -8,7 +8,7 @@ from kit.scatter import case, pipe
 GRADE = "Forbidden"
 MUZZLE = (0, 13.9, -0.6)
 COLORS = ("#3a1f1c", "#6b6460", "#a5803f", "#17191c", "#4b5056")
-GLOW = "#e03418"
+GLOW = "#aa1e14"
 
 
 def build():

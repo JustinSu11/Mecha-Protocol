@@ -90,7 +90,7 @@ local rail, scatter = Parts.list.JunkRailgun.gun, Parts.list.JunkScattergun.gun
 assert(rail and scatter and scatter.pellets and scatter.spread)
 for id, part in Parts.list do
 	local gun = part.gun
-	if gun and part.grade == 1 and id ~= "JunkRailgun" then
+	if gun and part.grade == 1 and Parts.first[id] ~= "JunkRailgun" then
 		assert(gun.damage < rail.damage and gun.range < rail.range and gun.cooldown < rail.cooldown, id)
 	end
 end

@@ -4,8 +4,12 @@ Roblox's stock Rock, CorrodedMetal and Ground repeat every few studs, so from a 
 speckle, like the studs of a brick. These repeat every 40 to 64 studs instead, as the hangar's do (hangar_textures.py).
 
 rust: scrap plate with rust blooms and runs, for the metal of the modules. rock: broken stone in layers, for heaps,
-slabs and cliffs. dirt: packed dirt for the terrain. Alpha of a color map is the tint mask of
-Roblox's Overlay mode: 0 shows the color of the part, 1 shows what is drawn here, so the modules keep their colors.
+slabs and cliffs. dirt: packed dirt for the terrain.
+
+Every color map is solid and light, because Roblox multiplies it by the color of the part or the ground, so those keep
+their colors. Never draw see-through places: they need the Overlay mode of a MaterialVariant, which was a Studio beta in
+2026. Where Studio or the terrain ignored it, the dark dirt drawn under those places showed, and yellow cranes and all
+rock ground turned nearly black.
 """
 
 import sys
@@ -14,22 +18,21 @@ import numpy as np
 from textures import N, color, mix, noise, normals, save, step
 
 y, x = np.mgrid[0:N, 0:N].astype(float)
-RUST, DEEP, GRIME, STEEL = color("7a4425"), color("4a2614"), color("1c1a18"), color("8b8d8c")
+GRIME, STONE = color("1c1a18"), color("d8d2ca")
+# Lighter than real rust, because the color of the part darkens them.
+BARE, RUST, DEEP, STEEL = color("eae8e4"), color("c87d55"), color("8a5034"), color("ffffff")
 
 
 def seam(at, every):
     return np.abs((at + every / 2) % every - every / 2)
 
 
-def layered(folder, name, height, strength, layers, rough, metal=None):
-    """layers: (color, how much of it shows), painted over each other on top of the part's own color."""
-    base, alpha = np.ones((N, N, 3)) * layers[0][0], np.zeros((N, N))
+def layered(folder, name, base, height, strength, layers, rough, metal=None):
+    """layers: (color, how much of it shows), painted over each other on top of the base color."""
+    picture = np.ones((N, N, 3)) * base
     for c, amount in layers:
-        amount = np.clip(amount, 0, 1)
-        out = amount + alpha * (1 - amount)
-        base = mix(base, np.ones((N, N, 3)) * c, np.where(out > 0, amount / np.maximum(out, 1e-6), 0))
-        alpha = out
-    save(folder, name + "_color", np.dstack([base, alpha]))
+        picture = mix(picture, np.ones((N, N, 3)) * c, np.clip(amount, 0, 1))
+    save(folder, name + "_color", picture)
     save(folder, name + "_normal", normals(height, strength))
     save(folder, name + "_rough", np.clip(rough, 0, 1))
     if metal is not None:
@@ -58,7 +61,7 @@ def rust(folder):
     ]
     rough = 0.55 + 0.3 * bloom - 0.2 * bead + 0.1 * (fine - 0.5)
     metal = 0.55 - 0.5 * bloom + 0.3 * bead
-    layered(folder, "rust", height, 0.2, layers, rough, metal)
+    layered(folder, "rust", BARE, height, 0.2, layers, rough, metal)
 
 
 def rock(folder):
@@ -71,20 +74,13 @@ def rock(folder):
     chunk = step(0.58, 0.72, mid)
     height = 6 * big + 3 * mid + fine * 1.2 + 1.5 * band - 3 * crack + 1.2 * chunk
     tone = 0.82 + 0.16 * (big - 0.5) + 0.2 * (mid - 0.5) + 0.12 * (fine - 0.5) - 0.12 * band
+    # No layer for the cracks, and the bands are faint: both read as stripes and hairs on open ground. The normals show them.
     layers = [
         (GRIME, np.clip(0.9 - tone, 0, 1)),
-        (color("6b5a48"), 0.25 * band),
-        (GRIME, 0.4 * crack),
+        (color("6b5a48"), 0.1 * band),
     ]
     rough = 0.85 + 0.1 * (fine - 0.5) - 0.1 * band
-    layered(folder, "rock", height, 0.14, layers, rough)
-    # The terrain can't show a color through a picture, so its rock is painted on light stone and has no alpha. Terrain
-    # multiplies it by its own material color, as with the dirt. The layers are fainter and the cracks are gone, because
-    # both read as stripes and hairs on open ground.
-    ground = np.ones((N, N, 3)) * color("d8d2ca")
-    for c, amount in [layers[0], (layers[1][0], 0.4 * layers[1][1])]:
-        ground = mix(ground, np.ones((N, N, 3)) * c, np.clip(amount, 0, 1))
-    save(folder, "rock_ground_color", ground)
+    layered(folder, "rock", STONE, height, 0.14, layers, rough)
 
 
 def dirt(folder):

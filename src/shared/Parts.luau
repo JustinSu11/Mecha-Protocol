@@ -1,6 +1,7 @@
 --!strict
 -- Every mech part and its stats. Sizes are in studs: width, height, depth.
 -- A part joins its parent at its mount, and other parts join it at its snaps.
+local Designs = require("./Designs")
 local Grades = require("./Grades")
 local Styles = require("./Styles")
 
@@ -12,7 +13,23 @@ export type Point = { face: Face, shift: number }
 -- A slope rises from its front to its back. An inner corner is a slope that also rises to its right, and a corner one
 -- that rises only where its back and right meet. A pyramid rises from every side to a point in the middle.
 -- A rod is a thin bar, an elbow a bar that bends from its bottom to its back, and a hub has an arm to every side.
-export type Shape = "Slope" | "Corner" | "InnerCorner" | "Pyramid" | "Rod" | "Elbow" | "Hub"
+export type Shape =
+	"Slope"
+	| "Corner"
+	| "InnerCorner"
+	| "Pyramid"
+	| "Point"
+	| "CutCorner"
+	| "RoundSlope"
+	| "RoundCorner"
+	| "RoundInner"
+	| "HollowSlope"
+	| "HollowCorner"
+	| "HollowInner"
+	| "Cone"
+	| "Rod"
+	| "Elbow"
+	| "Hub"
 export type Kind = "Cpu" | "Structure" | "Movement" | "Joint" | "Arm" | "Weapon" | "Utility"
 -- Damage for each shot, seconds between shots, and range in studs. A `punch` only swings when a mech is in range.
 -- With a `charge`, the trigger has to be held on a target for that many seconds before each shot.
@@ -186,6 +203,115 @@ local list: { [string]: Part } = {
 		shape = "Pyramid",
 		snaps = {},
 	},
+	-- The rest of Robocraft's chassis shapes. Each is highest at its back right.
+	JunkPoint = {
+		name = "Scrap Point",
+		kind = "Structure",
+		grade = 1,
+		power = 5,
+		health = 32,
+		weight = 2,
+		size = { 10, 10, 10 },
+		mount = "Bottom",
+		shape = "Point",
+		snaps = { at("Back"), at("Right") },
+	},
+	JunkCutCorner = {
+		name = "Scrap Cut Corner",
+		kind = "Structure",
+		grade = 1,
+		power = 5,
+		health = 32,
+		weight = 2,
+		size = { 10, 10, 10 },
+		mount = "Bottom",
+		shape = "CutCorner",
+		snaps = { at("Top"), at("Back"), at("Right"), at("Left"), at("Front") },
+	},
+	JunkRoundSlope = {
+		name = "Scrap Round Slope",
+		kind = "Structure",
+		grade = 1,
+		power = 5,
+		health = 32,
+		weight = 2,
+		size = { 10, 10, 10 },
+		mount = "Bottom",
+		shape = "RoundSlope",
+		snaps = { at("Back"), at("Left"), at("Right") },
+	},
+	JunkRoundCorner = {
+		name = "Scrap Round Corner",
+		kind = "Structure",
+		grade = 1,
+		power = 5,
+		health = 32,
+		weight = 2,
+		size = { 10, 10, 10 },
+		mount = "Bottom",
+		shape = "RoundCorner",
+		snaps = { at("Back"), at("Right") },
+	},
+	JunkRoundInner = {
+		name = "Scrap Round Inner Corner",
+		kind = "Structure",
+		grade = 1,
+		power = 5,
+		health = 32,
+		weight = 2,
+		size = { 10, 10, 10 },
+		mount = "Bottom",
+		shape = "RoundInner",
+		snaps = { at("Top"), at("Back"), at("Right"), at("Left"), at("Front") },
+	},
+	JunkHollowSlope = {
+		name = "Scrap Hollow Slope",
+		kind = "Structure",
+		grade = 1,
+		power = 5,
+		health = 32,
+		weight = 2,
+		size = { 10, 10, 10 },
+		mount = "Bottom",
+		shape = "HollowSlope",
+		snaps = { at("Back"), at("Left"), at("Right") },
+	},
+	JunkHollowCorner = {
+		name = "Scrap Hollow Corner",
+		kind = "Structure",
+		grade = 1,
+		power = 5,
+		health = 32,
+		weight = 2,
+		size = { 10, 10, 10 },
+		mount = "Bottom",
+		shape = "HollowCorner",
+		snaps = { at("Back"), at("Right") },
+	},
+	JunkHollowInner = {
+		name = "Scrap Hollow Inner Corner",
+		kind = "Structure",
+		grade = 1,
+		power = 5,
+		health = 32,
+		weight = 2,
+		size = { 10, 10, 10 },
+		mount = "Bottom",
+		shape = "HollowInner",
+		snaps = { at("Top"), at("Back"), at("Right"), at("Left"), at("Front") },
+	},
+	JunkCone = {
+		name = "Scrap Cone",
+		kind = "Structure",
+		grade = 1,
+		power = 5,
+		health = 32,
+		weight = 2,
+		size = { 10, 10, 10 },
+		mount = "Bottom",
+		shape = "Cone",
+		snaps = { at("Back"), at("Right") },
+	},
 	-- Rods, like Robocraft's: thin and light, to reach a part that stands away from the body. For each cell they are long
 	-- they have a cube's Power, nine tenths of its health and half its weight (Claude's choice). They hold at their ends.
 	JunkShortRod = {
@@ -295,6 +421,22 @@ local list: { [string]: Part } = {
 		health = 200,
 		weight = 15,
 		-- Reaches out from the side of the mech. See `LegSkin.SHAPES` for its joints.
+		size = { 30, 40, 12 },
+		speed = 55,
+		carry = 80,
+		jump = 15,
+		shares = true,
+		mount = "Left",
+		snaps = {},
+	},
+	-- The other shape of spider leg. Justin wants the same stats for both, so the choice is only about looks.
+	JunkArchSpiderLeg = {
+		name = "Coat Hanger",
+		kind = "Movement",
+		grade = 1,
+		power = 70,
+		health = 200,
+		weight = 15,
 		size = { 30, 40, 12 },
 		speed = 55,
 		carry = 80,
@@ -738,13 +880,61 @@ jobs.JunkSlope = "Slope"
 jobs.JunkCorner = "Corner"
 jobs.JunkInnerCorner = "InnerCorner"
 jobs.JunkPyramid = "Pyramid"
+jobs.JunkPoint = "Point"
+jobs.JunkCutCorner = "CutCorner"
+jobs.JunkRoundSlope = "RoundSlope"
+jobs.JunkRoundCorner = "RoundCorner"
+jobs.JunkRoundInner = "RoundInner"
+jobs.JunkHollowSlope = "HollowSlope"
+jobs.JunkHollowCorner = "HollowCorner"
+jobs.JunkHollowInner = "HollowInner"
+jobs.JunkCone = "Cone"
 jobs.JunkShortRod = "ShortRod"
 jobs.JunkRod = "Rod"
 jobs.JunkLongRod = "LongRod"
 jobs.JunkRodElbow = "RodElbow"
 jobs.JunkRodHub = "RodHub"
 
+-- All designs of a part by the ID of the first one, and the first one of each. Most parts have only one.
+local designs: { [string]: { string } } = {}
+local first: { [string]: string } = {}
+for id in list do
+	designs[id] = { id }
+	first[id] = id
+end
+for id, more in Designs.list do
+	local base = assert(list[id], `There is no part {id}, so it can't have more designs`)
+	for index, design in more do
+		local again = `{id}{index + 1}`
+		local part = table.clone(base)
+		part.name = design.name
+		list[again] = part
+		jobs[again] = jobs[id]
+		first[again] = id
+		table.insert(designs[id], again)
+	end
+end
+
 Parts.list = list
 Parts.jobs = jobs
+Parts.designs = designs
+Parts.first = first
+
+-- Every part of a grade in the order of the shop: by type, with the designs of a type side by side. The free chassis
+-- pieces aren't in it, only the types that have all grades.
+function Parts.ofGrade(grade: number): { string }
+	local types: { string } = {}
+	for job in Grades.parts do
+		table.insert(types, job)
+	end
+	table.sort(types)
+	local ids: { string } = {}
+	for _, job in types do
+		for _, id in designs[Grades.names[grade] .. job] do
+			table.insert(ids, id)
+		end
+	end
+	return ids
+end
 
 return Parts
