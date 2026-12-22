@@ -10,6 +10,7 @@ local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local Looks = require(Shared:WaitForChild("Looks"))
 local MotionSteps = require(Shared:WaitForChild("MotionSteps"))
 local OfferFit = require(Shared:WaitForChild("OfferFit"))
+local Overtime = require(Shared:WaitForChild("Overtime"))
 local Paint = require(Shared:WaitForChild("Paint"))
 local Products = require(Shared:WaitForChild("Products"))
 local ServerBoost = require(Shared:WaitForChild("ServerBoost"))
@@ -150,7 +151,7 @@ end
 
 type Stamp = { card: OfferCard.Offer, scale: UIScale }
 
--- The "2x" slams down onto each boost. Then the two take turns to beat.
+-- The "2x" slams down onto each boost. Then they take turns to beat.
 local function animateBoosts(row: Frame, panel: ScrollingFrame, stamps: { Stamp }, isShown: () -> boolean)
 	local opening: { MotionSteps.Step } = {}
 	local wave: { MotionSteps.Step } = {}
@@ -256,15 +257,14 @@ function ExtrasScreen.start()
 		end)
 	end
 
-	local boostTitle = Ui.section(panel, "Server boosts: double match rewards for everyone here", 5)
+	local boostTitle = Ui.section(panel, "Boosts: double match rewards, never looted Scrap", 5)
 	local boostRow = addRow(panel, 6)
 	local boosts: { [ServerBoost.Kind]: OfferCard.Offer } = {}
 	local stamps: { Stamp } = {}
-	for order, kind in ServerBoost.KINDS do
+	local function addBoost(order: number, tint: OfferCard.Tint, name: string): OfferCard.Offer
 		local card = OfferCard.create(boostRow, order)
-		boosts[kind] = card
-		card.paint(BOOST_TINTS[kind])
-		card.name.Text = `SERVER {string.upper(kind)}`
+		card.paint(tint)
+		card.name.Text = name
 		local big = BuyButton.letters(card.view, 24, INK)
 		big.AnchorPoint = Vector2.new(0.5, 0.5)
 		big.Position = UDim2.fromScale(0.5, 0.425)
@@ -272,6 +272,16 @@ function ExtrasScreen.start()
 		big.TextScaled = true
 		big.Text = `{ServerBoost.MULTIPLIER}x`
 		stamps[order] = { card = card, scale = OfferMotion.scale(big) }
+		return card
+	end
+	-- The one for the player alone comes first, because it costs the least.
+	local overtime = addBoost(1, "Gold", "OVERTIME")
+	overtime.button.Activated:Connect(function()
+		ask("Overtime", "")
+	end)
+	for order, kind in ServerBoost.KINDS do
+		local card = addBoost(order + 1, BOOST_TINTS[kind], `SERVER {string.upper(kind)}`)
+		boosts[kind] = card
 		card.button.Activated:Connect(function()
 			ask("ServerBoost", kind)
 		end)
@@ -341,6 +351,13 @@ function ExtrasScreen.start()
 			page.refresh(if open then priceOf("Look", open.id) else nil)
 			menu.close.Text = if home then "CLOSE" else "BACK"
 			showPrice(starter, "StarterPack", "")
+			local fights = player:GetAttribute(Overtime.KEY)
+			overtime.setDetail(
+				if type(fights) == "number" and fights > 0
+					then `{fights} {if fights == 1 then "fight" else "fights"} left. Adds {Overtime.FIGHTS}`
+					else `2x Scrap, {Overtime.FIGHTS} fights`
+			)
+			showPrice(overtime, "Overtime", "")
 			for kind, card in boosts do
 				local ends = ReplicatedStorage:GetAttribute(ServerBoost.attribute(kind))
 				local left = ServerBoost.left(if type(ends) == "number" then ends else nil, now)
@@ -377,7 +394,7 @@ function ExtrasScreen.start()
 					)
 				end
 			end
-			fitRow(boostRow, #ServerBoost.KINDS, panel.AbsoluteWindowSize.Y)
+			fitRow(boostRow, #stamps, panel.AbsoluteWindowSize.Y)
 			fitRow(paletteRow, #limited, panel.AbsoluteWindowSize.Y)
 		end
 		menu.update(true, true)

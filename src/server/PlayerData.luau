@@ -14,6 +14,7 @@ local Crates = require(ReplicatedStorage.Shared.Crates)
 local Emotes = require(ReplicatedStorage.Shared.Emotes)
 local Fusing = require(ReplicatedStorage.Shared.Fusing)
 local Levels = require(ReplicatedStorage.Shared.Levels)
+local Overtime = require(ReplicatedStorage.Shared.Overtime)
 local PartPrices = require(ReplicatedStorage.Shared.PartPrices)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local PilotRanks = require(ReplicatedStorage.Shared.PilotRanks)
@@ -662,6 +663,12 @@ function PlayerData.store(player: Player): boolean
 		return true
 	end
 	return playerStore ~= nil and write(playerStore, player, false)
+end
+
+-- Uses up one fight of Overtime, if the player has any. Returns the extra Scrap for a normal pay of `scrap`.
+function PlayerData.useOvertime(player: Player, scrap: number): number
+	local save = saves[player]
+	return if save then Overtime.use(save.extras, scrap) else 0
 end
 
 function PlayerData.earn(player: Player, scrap: number, xp: number)

@@ -190,6 +190,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			launchedWith[player] = if save then save.builds[save.selected] else nil
 			mech:SetAttribute("InMatch", true)
 			player:SetAttribute("EarnedScrap", nil)
+			player:SetAttribute("EarnedOvertime", nil)
 			player:SetAttribute("EarnedXP", nil)
 			player:SetAttribute("EarnedCrates", nil)
 			player:SetAttribute("EarnedFeats", nil)
@@ -280,11 +281,14 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 	local function payEveryone(winner: number?)
 		for player, mech in fighters do
 			if player.Parent then
-				-- Server boosts double the normal pay, never the Scrap still held from the arena.
-				local payout = ServerBoosts.apply(Fights.payout(mech, squadOf[player] == winner))
-				local scrap = payout.scrap + Scavenging.held(mech)
+				-- Server boosts and Overtime add to the normal pay, never to the Scrap still held from the arena.
+				local normal = Fights.payout(mech, squadOf[player] == winner)
+				local payout = ServerBoosts.apply(normal)
+				local overtime = PlayerData.useOvertime(player, normal.scrap)
+				local scrap = payout.scrap + overtime + Scavenging.held(mech)
 				PlayerData.earn(player, scrap, payout.xp)
 				player:SetAttribute("EarnedScrap", scrap)
+				player:SetAttribute("EarnedOvertime", overtime)
 				player:SetAttribute("EarnedXP", payout.xp)
 				-- Only for the results card. The server already paid the win out.
 				player:SetAttribute("Won", squadOf[player] == winner)

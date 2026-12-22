@@ -16,6 +16,7 @@ assert(name("Part", "ExtinctionCannon") == Parts.list.ExtinctionCannon.name)
 assert(name("Palette", Paint.packs[1].id) == `{Paint.packs[1].name} palette`)
 assert(name("Look", "Overgrown") == "Overgrown mech look")
 assert(name("ServerBoost", "Scrap") == "2x Scrap for everyone here")
+assert(name("Overtime", "") == "Overtime for 5 fights")
 assert(name("SeasonSkip", "", 10) == "10 season levels" and name("SeasonSkip", "") == "1 season level")
 for _, product in Products.list do
 	assert(PurchaseText.name(product) ~= "", "a product has no name")
