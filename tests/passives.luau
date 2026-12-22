@@ -25,9 +25,9 @@ assert(not Passives.of("JunkLeg") and not Passives.of("Nothing"))
 
 -- A passive works while one part that has it is attached, and more copies add nothing.
 local build: BuildRules.Build = {
-	{ id = "JunkCpu" },
+	{ id = "JunkFrame" },
 	{ id = "RiotBlink", parent = 1, snap = 1 },
-	{ id = "GodBlink", parent = 1, snap = 3 },
+	{ id = "GodBlink", parent = 1, snap = 2 },
 }
 assert(Passives.count(build, "Cloak") == 2 and Passives.count(build, "Brace") == 0)
 assert(Passives.count(build, "Cloak", { true, false, true }) == 1)

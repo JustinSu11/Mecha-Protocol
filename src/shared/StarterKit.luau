@@ -1,10 +1,10 @@
 --!strict
 -- What every new player owns, and a mech made from exactly those parts. It sits on the grid: frames on both sides of
--- the CPU with a leg under each, a frame on top with the cannon beside it, and one in front and one behind as armor.
+-- the middle one with a leg under each, a frame on top with the cannon beside it, and one in front and one behind as armor.
 local BuildRules = require("./BuildRules")
 
 local build: BuildRules.Build = {
-	{ id = "JunkCpu", grid = 10 },
+	{ id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1, grid = 10 },
 	{ id = "JunkFrame", parent = 1, cell = { x = 1, y = 0, z = 0 }, face = 4 },
 	{ id = "JunkFrame", parent = 1, cell = { x = -2, y = -1, z = 0 }, face = 3 },
 	{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 1, z = 0 }, face = 1 },
@@ -15,10 +15,7 @@ local build: BuildRules.Build = {
 	{ id = "JunkCannon", parent = 4, cell = { x = 1, y = 2, z = 0 }, face = 4 },
 }
 
--- Frames are free, so the beam the first starter mech stood on stays in the kit as a spare part.
 local owned: { [string]: number } = {
-	JunkCpu = 1,
-	JunkBeam = 1,
 	JunkLeg = 2,
 	JunkCannon = 1,
 }

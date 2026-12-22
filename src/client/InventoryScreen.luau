@@ -113,7 +113,7 @@ function InventoryScreen.start()
 	local kind: Parts.Kind? = nil
 	local picked: string? = nil
 	local pickKind: (Parts.Kind?) -> ()
-	local kinds = KindColumn.create(list, nil, function(wanted: Parts.Kind?)
+	local kinds = KindColumn.create(list, function(wanted: Parts.Kind?)
 		pickKind(wanted)
 	end)
 	local shelf = Instance.new("ScrollingFrame")

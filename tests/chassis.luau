@@ -109,25 +109,25 @@ end
 
 -- A mech saved with blocks that had a rarity opens as it was, and needs no copies of them.
 local old = {
-	{ id = "JunkCpu", grid = 10 },
+	{ id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1, grid = 10 },
 	{ id = "GodFrame", cell = { x = 1, y = 0, z = 0 }, face = 4, paint = { 4, 2, 7 }, finish = 2 },
 	{ id = "WarlordFrame", cell = { x = -2, y = -1, z = 0 }, face = 3 },
 }
 local read = assert(MechLayout.read(old))
 assert(#read == 3 and read[2].id == "GodFrame" and read[3].id == "WarlordFrame")
 assert(read[2].paint and read[2].paint[1] == 4 and read[2].finish == 2, "An old block lost its paint")
-for _, problem in BuildRules.problems(read, { JunkCpu = 1 }) do
+for _, problem in BuildRules.problems(read, {}) do
 	assert(not string.find(problem, "you own", 1, true), problem)
 end
 -- A compact block takes three times as much of the build limit, as in Robocraft. All other parts count once.
 local mixed = {
-	{ id = "JunkCpu", grid = 10 },
+	{ id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1, grid = 10 },
 	{ id = "CompactJunkCube", cell = { x = 1, y = 0, z = 0 }, face = 4 },
 	{ id = "CompactGodFrame", cell = { x = -1, y = 1, z = 0 }, face = 1 },
 	{ id = "HeavyJunkCube", cell = { x = -2, y = 0, z = 0 }, face = 3 },
 }
 assert(BuildRules.partCount(mixed) == 1 + 3 + 3 + 1)
-local many: BuildRules.Build = { { id = "JunkCpu", grid = 10 } }
+local many: BuildRules.Build = { { id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1, grid = 10 } }
 for at = 1, 133 do
 	table.insert(many, { id = "CompactJunkCube", cell = { x = at, y = 0, z = 0 }, face = 4 })
 end
@@ -138,6 +138,6 @@ assert(BuildRules.problems(many, {})[1] == "Too many parts: 403 of 400")
 -- Picking another kind in the builder keeps the shape in hand, and other parts have no kind.
 assert(Parts.inKind("JunkSlope", "Heavy") == "HeavyJunkSlope")
 assert(Parts.inKind("CompactGodFrame", "Medium") == "GodFrame")
-assert(Parts.inKind("JunkRod", "Heavy") == nil and Parts.inKind("JunkBeam", "Light") == nil)
+assert(Parts.inKind("JunkRod", "Heavy") == nil and Parts.inKind("JunkRamPlate", "Light") == nil)
 
 print(`ok: {count} shapes and looks in four kinds, free, without rarity, with Robocraft's proportions`)

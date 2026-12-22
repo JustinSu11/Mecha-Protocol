@@ -51,6 +51,21 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D216. CPUs, beams, hinges, arms and tails are gone: sync `dev`, then build and break a mech
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 10:10 UTC, by Claude
+
+Justin took all five out of the game on 2026-12-22, because Robocraft builds its bodies from blocks alone. What happens to older mechs is under [Builder and validity rules](DESIGN.md#builder-and-validity-rules). Don't make or remake models for these parts.
+
+1. **Keep their models, but out of the game.** In the shared place, move the ones in `ReplicatedStorage.PartModels` whose names end in `Cpu`, `Hinge`, `Arm`, `Tail` or `Beam` to `ServerStorage.OldPartModels.BeforeNoCpu`, after a backup. `RepairBeam` is a weapon and stays. Don't delete any, because an arm may come back.
+2. **Load an old mech** that has a CPU and a beam. It opens with the same shape, with a frame and cubes in their places.
+3. **Build:** remove the first block of a mech, put it back, then remove everything. The last block stays.
+4. **Fight:** shoot out the block in the middle of a mech. The strongest piece fights on, and it explodes when a quarter of its Power is left.
+
+**How we know it works:** nothing in the builder, the shop, the crates or the rewards names one of the five, and no mech loses its shape or jumps when it loads.
+
 ### D215. 36 four-legged legs on a pointed foot: sync `dev`, then walk with them
 
 - **Owner:** Danny's agent
