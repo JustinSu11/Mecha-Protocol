@@ -11,6 +11,7 @@ local Detail = require(Shared:WaitForChild("Detail"))
 local RailFx = require(Shared:WaitForChild("RailFx"))
 local Vfx = require(Shared:WaitForChild("Vfx"))
 local Bursts = require(script.Parent:WaitForChild("Bursts"))
+local WorkingParts = require(script.Parent:WaitForChild("WorkingParts"))
 
 local Rails = {}
 
@@ -117,7 +118,7 @@ local function refresh(mechs: Instance)
 			continue
 		end
 		local distance = (root.Position - camera.CFrame.Position).Magnitude
-		for _, block in mech:GetChildren() do
+		for _, block in WorkingParts.of(mech) do
 			local holder = if block:IsA("BasePart") and RailFx.looks[block.Name] then holderOf(block) else nil
 			if holder and block:IsA("BasePart") then
 				local was = shown[block]

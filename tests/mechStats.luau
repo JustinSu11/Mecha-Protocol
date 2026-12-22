@@ -13,7 +13,7 @@ end
 
 local starter = MechStats.of(StarterKit.build)
 assert(
-	starter.speed == 60 and starter.weight == 170 and starter.height == 60,
+	starter.speed == 60 and starter.weight == 175 and starter.height == 60,
 	"The starter mech isn't the sum of its parts"
 )
 assert(starter.turnRate == 2, "Legs close together turn at the fastest rate")

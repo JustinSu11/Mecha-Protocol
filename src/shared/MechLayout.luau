@@ -127,7 +127,7 @@ end
 -- Builds on the grid are made from cubes, like Robocraft's. Justin chose this on 2026-12-21, first with 20-stud cells,
 -- then with 10-stud cells later that day, so bodies can be shaped more finely.
 
--- How wide a grid cell is, in studs. The CPU and a frame are two cells each way, a Scrap Cube one.
+-- How wide a grid cell is, in studs. The CPU and a frame are two cells each way, a cube one.
 MechLayout.CELL = BuildRules.GRID
 -- Cells from before, which builds that came before 10-stud cells still use.
 local COARSE = 20
@@ -727,7 +727,7 @@ local function frameOver(id: string, cells: { Cell }, face: number): (Cell?, num
 end
 
 -- Takes the plates out of a build on the 10-stud grid. A frame of the same grade goes where each one was. Where it
--- doesn't fit, because another part is in the way or the mech would get too big or lose its footing, four Scrap Cubes
+-- doesn't fit, because another part is in the way or the mech would get too big or lose its footing, four cubes
 -- fill the plate's own cells. If those don't fit either, the plate only goes. Nothing ever hung on one.
 local function gridWithoutPlates(build: BuildRules.Build): BuildRules.Build
 	local kept: BuildRules.Build, plates: BuildRules.Build = {}, {}

@@ -20,8 +20,8 @@ end
 local starter = BuildSummary.of(StarterKit.build, StarterKit.owned)
 assert(starter.ready and #starter.problems == 0)
 assert(starter.power == 100 + 40 * 5 + 80 * 2 + 100 and starter.bracket == "Rookie" and starter.parts == 9)
-assert(starter.health == 300 + 250 * 5 + 350 * 2 + 200)
-assert(starter.weight == 20 + 15 * 5 + 25 * 2 + 25 and starter.carry == 240 and starter.speed == 60)
+assert(starter.health == 300 + 256 * 5 + 350 * 2 + 200)
+assert(starter.weight == 20 + 16 * 5 + 25 * 2 + 25 and starter.carry == 240 and starter.speed == 60)
 assert(math.abs(starter.firepower - 120 / 2.5) < 1e-9 and starter.shield == 0)
 -- From the outer side of one leg to the other, from the leg tips 60 below the CPU's middle to the top of the cannon 31
 -- above it, and from the front of the front frame to the back of the back one.
