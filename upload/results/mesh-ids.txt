@@ -10,3 +10,15 @@ MESH ForbiddenRamPlate2Full.Glow 94867714155426
 MESH ForbiddenRamPlate2Full.Hardware 75269682291276
 MESH ForbiddenRamPlate2Full.Primary 124387911050277
 MESH ForbiddenRamPlate2Full.Secondary 138759492877636
+MESH ForbiddenShield2.Hardware 75008903500143
+MESH ForbiddenShield2.Glow 117936349629053
+MESH ForbiddenShield2.Detail 139933525168492
+MESH ForbiddenShield2.Detail.Scene 132986284468829
+MESH ForbiddenShield2.Accent.Scene 74005819108674
+MESH ForbiddenShield2.Primary.Scene 137538904835996
+MESH ForbiddenShield2Full.Accent 83738166154495
+MESH ForbiddenShield2Full.Detail 99139955998442
+MESH ForbiddenShield2Full.Glow 87294673976771
+MESH ForbiddenShield2Full.Hardware 90342078003605
+MESH ForbiddenShield2Full.Primary 78427040637104
+MESH ForbiddenShield2Full.Secondary 129752714124345
