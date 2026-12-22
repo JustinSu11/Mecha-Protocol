@@ -406,7 +406,7 @@ local function struts(mech: Model): (number, number)
 			if sleeve and piston then
 				count += 1
 				local apart = (sleeve.Position - piston.Position).Magnitude
-				worst = math.max(worst, apart - sleeve.Size.X / 2 - piston.Size.X / 2)
+				worst = math.max(worst, apart - sleeve.Size.X * 2)
 			end
 		end
 	end
