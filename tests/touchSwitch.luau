@@ -110,7 +110,13 @@ local services: { [string]: any } = {
 	UserInputService = input,
 }
 local modules: { [string]: any } = {
-	ShopUi = { CONTROL = "Control" },
+	ShopUi = {
+		CONTROL = "Control",
+		colors = { bad = Color3.new(1, 0, 0), ink = Color3.new(), bone = Color3.new(1, 1, 1) },
+		fonts = {},
+		corner = function() end,
+		stroke = function() end,
+	},
 	FirstFight = {},
 	TouchLayout = TouchLayout,
 }

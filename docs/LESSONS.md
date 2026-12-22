@@ -433,3 +433,19 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-22
 - **Check:** by eye: a picture of each block stacked into a body, next to the block alone
 - **Repeats:** 0
+
+### L47. No players yet, so no payback
+- **Meant:** Claude planned to pay players back for blocks that lost their rarity. Justin was puzzled, because the game isn't open to the public yet.
+- **Sure:** yes
+- **Do:** Until the game is public, change a system without paying back or converting what players own. Only keep the old test mechs loading.
+- **From:** Justin, 2026-12-22
+- **Check:** by eye: whoever plans a change to what players own asks first if the game is public
+- **Repeats:** 0
+
+### L48. Patterns on blocks stay soft
+- **Meant:** The first patterns on light and compact blocks had near-black lines. Justin found them too hard and dark. A body has hundreds of blocks, so a strong pattern on each drowns the shape of the mech.
+- **Sure:** my reading
+- **Do:** Keep a repeating pattern thin and close to the block's own color, and just strong enough to tell the kinds apart when painted. Judge it on a whole body, bare and painted.
+- **From:** Justin, 2026-12-22
+- **Check:** by eye: the four kinds side by side on a body, as in docs/screens/robocraft/block-kinds.jpg
+- **Repeats:** 0

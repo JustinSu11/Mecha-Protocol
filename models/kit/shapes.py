@@ -63,6 +63,17 @@ def _corner(at):
     return _object(build)
 
 
+def _over(*tops):
+    """A straight-sided shape from the cell's floor up to these points."""
+
+    def build(bm):
+        floor = [(x, y, -R) for x in (-R, R) for y in (-R, R)]
+        points = [bm.verts.new(at) for at in floor + list(tops)]
+        bmesh.ops.convex_hull(bm, input=points)
+
+    return _object(build)
+
+
 def _combined(first, second, how):
     cut = first.modifiers.new("cut", "BOOLEAN")
     cut.object, cut.operation, cut.solver = second, how, "EXACT"
@@ -70,6 +81,10 @@ def _combined(first, second, how):
 
 
 SHAPES = {
+    "Slope": lambda: _over((-R, -R, R), (R, -R, R)).data,
+    "Corner": lambda: _over((R, -R, R)).data,
+    "InnerCorner": lambda: _combined(_over((-R, -R, R), (R, -R, R)), _over((R, -R, R), (R, R, R)), "UNION"),
+    "Pyramid": lambda: _over((0, 0, R)).data,
     "Point": lambda: _combined(_cell(), _corner(BASE), "INTERSECT"),
     "CutCorner": lambda: _combined(_cell(), _corner(FAR), "DIFFERENCE"),
     "RoundSlope": lambda: _combined(_cell(), _roller((0, -R, -R)), "INTERSECT"),

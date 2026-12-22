@@ -27,7 +27,9 @@ for id, crate in Crates.list do
 	assert(crate.odds[best] and crate.odds[worst] and best > worst, `{id} broke at the ends`)
 end
 
--- Opening gives a main part of the chosen type and three structure parts of the crate's lowest grade.
+-- Opening gives a main part of the chosen type and three smaller parts of the crate's lowest grade.
+-- The design doc names their six types.
+local SMALLER = { Beam = true, RamPlate = true, Hinge = true, BallJoint = true, Arm = true, Tail = true }
 local kinds = {
 	Weapon = { Weapon = true },
 	Movement = { Movement = true },
@@ -47,7 +49,8 @@ for id, crate in Crates.list do
 			assert(kinds[choice][main.kind] and crate.odds[main.grade], `{id} gave {parts[1]} for {choice}`)
 			for index = 2, 4 do
 				local extra = Parts.list[parts[index]]
-				assert(extra.kind == "Structure" and extra.grade == lowest, `{id} added {parts[index]}`)
+				local isRight = SMALLER[Parts.jobs[parts[index]]] and extra.grade == lowest
+				assert(isRight, `{id} added {parts[index]}`)
 			end
 		end
 	end
@@ -69,6 +72,15 @@ for id, crate in Crates.list do
 	for _, choice in Crates.CHOICES do
 		local main, extra = Crates.chances(crate, choice)
 		local mains, extras = check(main, `{id} {choice}`), check(extra, `{id} extras`)
+		-- All six types are equally likely.
+		local byType: { [string]: number } = {}
+		for _, chance in extra do
+			local job = Parts.jobs[chance.id]
+			byType[job] = (byType[job] or 0) + chance.percent
+		end
+		for job in SMALLER do
+			assert(math.abs(byType[job] - 100 / 6) < 2e-4, `{id} adds a {job} in {byType[job]}% of cases`)
+		end
 		for _ = 1, 300 do
 			local parts = Crates.open(crate, choice, math.random)
 			assert(mains[parts[1]], `{parts[1]} isn't on the odds screen of {id}`)
@@ -114,8 +126,8 @@ assert(Crates.deservesAlert(Crates.list.Lockbox, 7) and not Crates.deservesAlert
 assert(Crates.deservesAlert(Crates.list.Kingpin, 11) and not Crates.deservesAlert(Crates.list.Contraband, 10))
 
 -- Several crates opened at once share one animation and one alert, for the best part.
-assert(Crates.best({ "JunkCannon", "JunkFrame", "RiotLeg", "StreetCannon", "RiotCannon" }) == "RiotLeg")
-assert(Crates.best({ "JunkCannon", "JunkFrame" }) == "JunkCannon")
+assert(Crates.best({ "JunkCannon", "JunkBeam", "RiotLeg", "StreetCannon", "RiotCannon" }) == "RiotLeg")
+assert(Crates.best({ "JunkCannon", "JunkBeam" }) == "JunkCannon")
 print("ok: every crate adds up to 100%, rolls exactly its odds and gives the chosen type")
 
 -- A crate's card shows the grade it gives most often, from the odds tables in the design doc.

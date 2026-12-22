@@ -54,7 +54,7 @@ Sets.list = {
 		-- Dark red fire that drips like hot wax.
 		name = "Blood Throne",
 		grade = 7,
-		kinds = { "Cpu", "Frame", "Railgun", "Missile", "Mortar", "Beam", "Wheel" },
+		kinds = { "Cpu", "Railgun", "Missile", "Mortar", "Beam", "Wheel" },
 		color = { 224, 32, 46 },
 		spark = { 255, 176, 160 },
 		body = { puff = "Fire", rate = 13, lasts = 0.7, from = 5, to = 1, rise = 10, fall = 0, shine = 0.9, clear = 0.35 },
@@ -62,14 +62,14 @@ Sets.list = {
 		bits = { puff = "Spark", rate = 6, lasts = 1.2, from = 1, to = 0.4, rise = 2, fall = 40, shine = 1, clear = 0 },
 	},
 	{
-		-- Torn ribbons of pink-red light in the wind.
+		-- Pink-red flames that sway like torn cloth in the wind.
 		name = "Red Banner",
 		grade = 7,
-		kinds = { "HoverPad", "SpiderLeg", "Launcher", "Scattergun", "BallJoint", "Shield" },
+		kinds = { "HoverPad", "SpiderLeg", "Launcher", "Scattergun", "ArchSpiderLeg", "BallJoint", "Shield" },
 		color = { 255, 79, 160 },
 		spark = { 255, 208, 228 },
-		body = { puff = "Fire", rate = 9, lasts = 1.1, from = 3, to = 2.4, rise = 14, fall = 0, shine = 0.9, clear = 0.35, tall = 1.6, spin = 40 },
-		streak = { puff = "Fire", rate = 4, lasts = 0.8, from = 1.6, to = 0.8, rise = 26, fall = 0, shine = 1, clear = 0.3, tall = 2, spin = 60 },
+		body = { puff = "Fire", rate = 11, lasts = 1.1, from = 4.6, to = 2.4, rise = 14, fall = 0, shine = 0.9, clear = 0.35, tall = 0.4, spin = 25 },
+		streak = { puff = "Fire", rate = 4, lasts = 0.8, from = 2, to = 0.8, rise = 26, fall = 0, shine = 1, clear = 0.3, tall = 0.8, spin = 40 },
 		bits = { puff = "Spark", rate = 5, lasts = 1.8, from = 0.8, to = 0.1, rise = 8, fall = 0, shine = 1, clear = 0, spin = 180 },
 	},
 	{
@@ -98,7 +98,7 @@ Sets.list = {
 		-- Teal crystal dust and slowly circling pebbles.
 		name = "Living Mountain",
 		grade = 8,
-		kinds = { "QuadLeg", "Railgun", "RepairBeam", "Shield", "Blade", "ReverseLeg" },
+		kinds = { "QuadLeg", "Railgun", "RepairBeam", "Shield", "ArchSpiderLeg", "Blade", "ReverseLeg" },
 		color = { 60, 220, 190 },
 		spark = { 190, 255, 240 },
 		body = { puff = "Fire", rate = 11, lasts = 1.4, from = 5, to = 1.5, rise = 7, fall = 0, shine = 0.8, clear = 0.45 },
@@ -132,7 +132,7 @@ Sets.list = {
 		-- Slow golden light and bronze sparks.
 		name = "Titan",
 		grade = 8,
-		kinds = { "Arm", "Leg", "Cpu", "Fist", "Hinge", "Frame", "Beam" },
+		kinds = { "Arm", "Leg", "Cpu", "Fist", "Hinge", "Beam" },
 		color = { 240, 185, 60 },
 		spark = { 255, 240, 180 },
 		body = { puff = "Fire", rate = 7, lasts = 1.9, from = 5, to = 3, rise = 4, fall = 0, shine = 0.8, clear = 0.5 },
@@ -154,7 +154,7 @@ Sets.list = {
 		-- Lava arcs spitting out of the seams.
 		name = "Faultline",
 		grade = 9,
-		kinds = { "QuadLeg", "Frame", "Beam", "Blade", "SkateLeg", "Hinge", "BallJoint" },
+		kinds = { "QuadLeg", "Beam", "Blade", "SkateLeg", "Hinge", "BallJoint" },
 		color = { 255, 50, 14 },
 		spark = { 255, 180, 70 },
 		body = { puff = "Fire", rate = 24, lasts = 0.6, from = 5.5, to = 1, rise = 22, fall = 0, shine = 0.9, clear = 0.3 },
@@ -165,7 +165,7 @@ Sets.list = {
 		-- Ocher fire in bursts, with dust and stones jumping off the ground.
 		name = "Earthquake",
 		grade = 9,
-		kinds = { "Leg", "ReverseLeg", "Fist", "Tail", "RamPlate", "Track" },
+		kinds = { "Leg", "ReverseLeg", "Fist", "Tail", "RamPlate", "Track", "ArchSpiderLeg" },
 		color = { 200, 150, 60 },
 		spark = { 240, 220, 170 },
 		body = { puff = "Fire", rate = 10, lasts = 0.8, from = 4.5, to = 1, rise = 12, fall = 0, shine = 0.5, clear = 0.35 },
@@ -232,7 +232,7 @@ Sets.list = {
 		-- Honey amber light with bone dust.
 		name = "Fossil",
 		grade = 10,
-		kinds = { "Frame", "SkateLeg", "Leg", "ReverseLeg", "Hinge", "Shield", "Scattergun" },
+		kinds = { "SkateLeg", "Leg", "ReverseLeg", "Hinge", "Shield", "Scattergun" },
 		color = { 210, 130, 20 },
 		spark = { 255, 230, 170 },
 		body = { puff = "Fire", rate = 14, lasts = 1.8, from = 6, to = 3, rise = 4, fall = 0, shine = 0.8, clear = 0.45 },
@@ -254,7 +254,7 @@ Sets.list = {
 		-- Tall ghost-green flames with a dark trail.
 		name = "Reaper",
 		grade = 10,
-		kinds = { "Arm", "Blade", "Seeker", "SpiderLeg", "Missile", "Beam" },
+		kinds = { "Arm", "Blade", "Seeker", "SpiderLeg", "Missile", "Beam", "ArchSpiderLeg" },
 		color = { 70, 230, 120 },
 		spark = { 210, 255, 215 },
 		body = { puff = "Fire", rate = 15, lasts = 1.5, from = 5.5, to = 1, rise = 13, fall = 0, shine = 0.6, clear = 0.4, tall = 1 },
@@ -276,7 +276,7 @@ Sets.list = {
 		-- White feathers of light that drift down.
 		name = "Seraph",
 		grade = 11,
-		kinds = { "SpiderLeg", "Missile", "Drone", "ReverseLeg", "Thruster", "Frame", "Tail" },
+		kinds = { "SpiderLeg", "Missile", "Drone", "ReverseLeg", "Thruster", "Tail" },
 		color = { 255, 240, 210 },
 		spark = { 255, 255, 255 },
 		body = { puff = "Fire", rate = 16, lasts = 1.7, from = 5, to = 2, rise = 6, fall = 0, shine = 0.9, clear = 0.5 },
@@ -287,7 +287,7 @@ Sets.list = {
 		-- Golden rays that swell and shrink.
 		name = "Sunrise",
 		grade = 11,
-		kinds = { "Launcher", "Wheel", "BallJoint", "Blink", "Flak", "Cpu" },
+		kinds = { "Launcher", "Wheel", "BallJoint", "Blink", "Flak", "Cpu", "ArchSpiderLeg" },
 		color = { 255, 200, 0 },
 		spark = { 255, 245, 180 },
 		body = { puff = "Fire", rate = 18, lasts = 1.4, from = 8, to = 5, rise = 5, fall = 0, shine = 1, clear = 0.5 },
@@ -314,7 +314,7 @@ Sets.list = {
 		kinds = { "Leg", "Track", "MachineGun", "Arm", "RepairBeam", "Emp", "Seeker" },
 		color = { 90, 240, 200 },
 		spark = { 255, 230, 190 },
-		body = { puff = "Fire", rate = 13, lasts = 2.2, from = 3, to = 1.4, rise = 20, fall = 0, shine = 0.9, clear = 0.3, tall = 2.8 },
+		body = { puff = "Fire", rate = 13, lasts = 2.2, from = 5, to = 1.4, rise = 20, fall = 0, shine = 0.9, clear = 0.4, tall = 0.8 },
 		streak = { puff = "Fire", rate = 8, lasts = 1.8, from = 1.6, to = 0.5, rise = 30, fall = 0, shine = 1, clear = 0.3, tall = 3 },
 		bits = { puff = "Spark", rate = 11, lasts = 2.6, from = 1.3, to = 0.6, rise = 4, fall = 0, shine = 1, clear = 0 },
 	},
@@ -322,7 +322,7 @@ Sets.list = {
 		-- Violet light pulled inward around pure black.
 		name = "Event Horizon",
 		grade = 12,
-		kinds = { "Railgun", "Frame", "HoverPad", "Launcher", "ReverseLeg", "BallJoint" },
+		kinds = { "Railgun", "HoverPad", "ArchSpiderLeg", "Launcher", "ReverseLeg", "BallJoint" },
 		color = { 175, 120, 255 },
 		spark = { 230, 210, 255 },
 		body = { puff = "Fire", rate = 20, lasts = 1, from = 7, to = 0.3, rise = 8, fall = 14, shine = 0.8, clear = 0.35, spin = 200 },

@@ -17,7 +17,7 @@ local COST_STEP = 50
 local rewards: { Reward } = {
 	{ id = "JunkWheel", count = 2 },
 	{ id = "JunkMachineGun", count = 1 },
-	{ id = "JunkFrame", count = 2 },
+	{ id = "JunkBeam", count = 2 },
 	{ id = "JunkBlade", count = 1 },
 	{ id = "JunkHinge", count = 1 },
 	{ id = "JunkArm", count = 1 },
@@ -34,7 +34,7 @@ local rewards: { Reward } = {
 	{ id = "JunkTail", count = 1 },
 	{ id = "JunkThruster", count = 2 },
 	{ id = "JunkCannon", count = 1 },
-	{ id = "JunkFrame", count = 4 },
+	{ id = "JunkBeam", count = 4 },
 	{ id = "JunkHoverPad", count = 2 },
 	{ id = "JunkMachineGun", count = 1 },
 	{ id = "JunkBlade", count = 2 },
@@ -54,6 +54,7 @@ local rewards: { Reward } = {
 	{ id = "JunkBlink", count = 1 },
 	{ id = "JunkEmp", count = 1 },
 	{ id = "JunkDrone", count = 1 },
+	{ id = "JunkArchSpiderLeg", count = 2 },
 }
 
 Levels.HIGHEST = #rewards + 1

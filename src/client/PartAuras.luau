@@ -63,6 +63,8 @@ local function emitter(stream: Auras.Stream, isLight: boolean): ParticleEmitter
 	made.Speed = NumberRange.new(0)
 	-- Straight up in the world, however the leg turns.
 	made.Acceleration = Vector3.new(0, stream.rise / stream.lasts * 2 - stream.fall, 0)
+	-- Flames move with the part, or a walking mech leaves them behind as white wisps. Sparks and smoke trail.
+	made.LockedToPart = stream.layer <= 3 or stream.puff == "Fire"
 	made.VelocityInheritance = 0
 	made.Rotation = NumberRange.new(-12, 12)
 	local spin = stream.spin or 0
@@ -147,7 +149,8 @@ end
 local function armorOf(block: BasePart): BasePart?
 	local skin = block:FindFirstChild("Skin")
 	local folder = skin and skin:FindFirstChild("Primary")
-	return folder and folder:FindFirstChildWhichIsA("BasePart", true)
+	-- The main mesh of some body parts is the block itself.
+	return folder and folder:FindFirstChildWhichIsA("BasePart", true) or if block:IsA("MeshPart") then block else nil
 end
 
 -- The piece of the part's model that an aura follows. At rest it is exactly where the block is.
@@ -157,7 +160,7 @@ local function pieceOf(block: BasePart, name: string): BasePart?
 		return piece
 	end
 	local skin = block:FindFirstChild("Skin")
-	return if skin and skin:IsA("Model") then skin.PrimaryPart else nil
+	return if skin and skin:IsA("Model") then skin.PrimaryPart or block else nil
 end
 
 local function remove(block: BasePart)

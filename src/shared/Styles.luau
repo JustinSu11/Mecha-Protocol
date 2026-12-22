@@ -439,12 +439,7 @@ local list: { [string]: Set } = {
 				pays = "Jumps 25% less far",
 				times = { wait = 0.7, far = 0.75 },
 			},
-			{
-				name = "Armored",
-				gains = "50% more health",
-				pays = "50% heavier",
-				times = { health = 1.5, weight = 1.5 },
-			},
+			{ name = "Cloaked", pays = "50% heavier", passive = "Cloak", times = { weight = 1.5 } },
 		},
 	},
 	Emp = {
@@ -552,15 +547,6 @@ local list: { [string]: Set } = {
 			{ name = "Overclocked", pays = "25% less health", passive = "Overclock", times = { health = 0.75 } },
 		},
 	},
-	Frame = {
-		order = "ADCBADCBDBAC",
-		styles = {
-			{ name = "Frame" },
-			{ name = "Heavy", gains = "30% more health", pays = "40% heavier", times = { health = 1.3, weight = 1.4 } },
-			{ name = "Cloaked", pays = "20% less health", passive = "Cloak", times = { health = 0.8 } },
-			{ name = "Crumple", pays = "10% less health", passive = "Crumple zone", times = { health = 0.9 } },
-		},
-	},
 	RamPlate = {
 		order = "ADCBDCBACBAD",
 		styles = {
@@ -571,7 +557,7 @@ local list: { [string]: Set } = {
 				pays = "25% less health",
 				times = { impact = 1.25, health = 0.75 },
 			},
-			{ name = "Heavy", gains = "30% more health", pays = "40% heavier", times = { health = 1.3, weight = 1.4 } },
+			{ name = "Crumple", pays = "40% heavier", passive = "Crumple zone", times = { weight = 1.4 } },
 			{ name = "Braced", pays = "10% less collision damage dealt", passive = "Brace", times = { impact = 0.9 } },
 		},
 	},
@@ -735,6 +721,9 @@ local list: { [string]: Set } = {
 		},
 	},
 }
+
+-- Justin chose on 2026-12-22 that the two shapes of spider leg differ in looks only.
+list.ArchSpiderLeg = list.SpiderLeg
 
 Styles.list = list
 

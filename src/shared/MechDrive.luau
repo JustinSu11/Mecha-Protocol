@@ -32,6 +32,9 @@ local LIFT_SPEED = 60
 local LIFT_GAIN = 15
 -- Divided by the mech's mass, this is how fast a spin builds up and dies down. Heavier mechs take longer.
 local SPIN_UP = 90000
+-- How much faster than it steers a mech may turn while it leans or falls, in radians per second, so leaning doesn't use
+-- up the speed it turns with. Half its health in one hit starts it leaning at 5.
+local TIP_SPEED = 5
 
 -- Hover pads rise and sink between these heights over the ground, at this many studs a second, as Robocraft's hovers
 -- change height with the jump and crouch keys. Claude's choice, to tune in playtests.
@@ -131,6 +134,18 @@ function MechDrive.isSkating(mech: Model): boolean
 	return mech:GetAttribute("Skating") == true and number(mech, "SkateSpeed") > 0
 end
 
+-- The way `root` points, flat.
+local function flatFacing(root: BasePart): CFrame
+	local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
+	return if look.Magnitude > 1e-3 then CFrame.lookAlong(Vector3.zero, look) else root.CFrame.Rotation
+end
+
+-- Turns `heading` toward `toward`, by at most `most` radians.
+local function turnStep(heading: CFrame, toward: Vector3, most: number): CFrame
+	local way = heading:VectorToObjectSpace(toward)
+	return heading * CFrame.Angles(0, math.clamp(math.atan2(-way.X, -way.Z), -most, most), 0)
+end
+
 -- Returns true while thrusters spin the mech, when steering can't turn it.
 local function spinStep(
 	mech: Model,
@@ -156,8 +171,7 @@ local function spinStep(
 	end
 	if not spins[mech] then
 		-- Start from the way it points now, not from where it was told to face, and without any lean.
-		local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
-		face.CFrame = if look.Magnitude > 1e-3 then CFrame.lookAlong(Vector3.zero, look) else root.CFrame.Rotation
+		face.CFrame = flatFacing(root)
 	end
 	spins[mech] = spin
 	face.CFrame = CFrame.Angles(0, spin * seconds, 0) * face.CFrame
@@ -307,6 +321,7 @@ function MechDrive.step(
 		move.VectorVelocity, move.MaxAxesForce = Vector3.zero, Vector3.zero
 		headings[mech] = face.CFrame
 		face.CFrame = Tipping.rotation(tip.lean) * face.CFrame
+		face.MaxAngularVelocity = TIP_SPEED
 		return
 	end
 
@@ -369,8 +384,17 @@ function MechDrive.step(
 		move.MaxAxesForce = Vector3.new(steer, root.AssemblyMass * pull, steer)
 	end
 	local toward = facing or (if wish.Magnitude > 0.1 then wish else nil)
-	if not spinStep(mech, root, face, seconds, boosting) and toward then
-		face.CFrame = CFrame.lookAlong(Vector3.zero, toward)
+	if not spinStep(mech, root, face, seconds, boosting) then
+		if tip then
+			-- Roblox has one speed limit for turning and leaning together. So the heading turns here at the mech's own
+			-- rate, from where the body points now, and the limit leaves room for the lean on top.
+			local turn = face.MaxAngularVelocity
+			local from = heading or flatFacing(root)
+			face.CFrame = if toward then turnStep(from, toward, turn * seconds) else from
+			face.MaxAngularVelocity = turn + TIP_SPEED
+		elseif toward then
+			face.CFrame = CFrame.lookAlong(Vector3.zero, toward)
+		end
 	end
 	if tip and Tipping.isSettled(tip) then
 		tips[mech], headings[mech] = nil, nil
