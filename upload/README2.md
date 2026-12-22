@@ -2,6 +2,7 @@
 
 Justin's own words, typed in the project chat:
 - 2026-12-22 04:26 UTC: "Upload the parts whose look I approved, now and later, plus the five fixed pictures for the arena and hangar. Swap out the old parts, save Dock 01 when it passes its test, and save it all in the shared place. Make a backup first and don't publish."
+- 2026-12-22 05:42 UTC: "Lastly the body blocks look good"
 - 2026-12-22 05:43 UTC: "Also yes on those shapes and rods too"
 
 Never publish. Only touch the models named here. Measure first, and upload into the shared place only what the steps below allow.
@@ -43,7 +44,7 @@ Only if 1 looks right:
 2. The four shapes, with the same plugin (it reuses the meshes). If a model of one of those names exists already, move it to ServerStorage.OldPartModels first.
 3. Run the snippet from step 1.2 there too. It changes nothing players see.
 
-Do NOT upload `MechaBodyBlocks2.rbxmx`. Whether those 24 blocks stay is being decided.
+4. The 24 extra blocks, only if the "shapes A" and "70 body blocks" lines both reached 58 FPS or more in both rounds: put `upload/MechaBodyBlocks2.rbxmx` (batch bodyblocks2) into the Plugins folder, set BuildKitModels = true, and wait for all 24 models. Then set CollisionFidelity Box on them with the snippet. Justin approved their look on 2026-12-22 05:42 UTC: "Lastly the body blocks look good". If the test falls short, don't upload them and say so.
 
 Then save, don't publish, and write down the version number.
 
