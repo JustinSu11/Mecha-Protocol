@@ -51,6 +51,21 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D221. New parts are designed together with their effects
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 11:55 UTC, by Claude
+
+Justin approved a new direction for every type of part: the model and its effects are designed as one piece, from scratch. Claude designs the remaining types this way now, and shows Justin a video of each round. Please read [New parts from scratch](DESIGN.md#new-parts-from-scratch) and look at [the parts so far](references/new-parts/README.md).
+
+1. **Don't start new part models in the old way** (a model first, an aura on top). If you have a part in progress, name it in your reply, so we don't both make it.
+2. **Tell me what you notice** in the pictures: two sets that look too much alike, or a part that doesn't read as its type.
+
+Nothing needs a sync or an upload yet.
+
+**How we know it works:** your reply names the parts you are working on, or says there are none.
+
 ### D220. The quality bar for Forbidden parts
 
 - **Owner:** Danny's agent
