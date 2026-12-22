@@ -27,6 +27,6 @@ A dying star in a cage of plates, like a Dyson sphere. Its fire is drawn off int
 
 **Checked by machine:** `lune run models` (both models have 6 meshes), the build script for the size, and `tests/dyingStar.luau` (little movement, nothing jumps, everything runs towards the nozzle, the light has no gap between the star and the nozzle, the flame leaves at the back and reaches out of the bell).
 
-**Seen in Studio** on 2026-12-22, in a local copy with 32 mechs at about 60 FPS on a PC: the light runs from the star into the nozzle, the calm flame points out on every side, and the boost flame covers it. The hull looked blue under the sky, so its paints are warmer now. The light model's star has less dark red than the full one.
+**Seen in Studio** on 2026-12-22, in a local copy with 32 mechs at about 60 FPS on a PC: the light runs from the star into the nozzle, the calm flame points out on every side, and the boost flame covers it. The hull looked blue under the sky, so its paints are warmer now. The light model's star had less dark red than the full one, so it gets the full one's shades and more of the dark ones (Claude's choice). Neither fix has been seen in Studio yet.
 
 **Not checked:** a phone, and the wireframe view.
