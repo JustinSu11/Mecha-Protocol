@@ -1788,6 +1788,20 @@ for _, case in { { speed = -20, turn = 0, want = { 1, 1 } }, { speed = 20, turn 
 		assert(near(math.atan2(-look.Y, -look.Z), share * 0.4, 0.001), "A bend should keep up with the straight piece")
 	end
 end
+-- Another player's mech, or a bot, covers more or less ground on the screen than its speed says. The belt follows the ground it
+-- covers, or it would slip.
+pilot, jumps = "2", { 1.08 }
+do
+	local other, otherRoot, otherTracks, otherWheels = spinningRider("JunkTrack", "Roller")
+	run(other, otherRoot, otherTracks, 2, Vector3.new(0, 0, -20), 0)
+	local from, stood = rolled(otherWheels[1]), otherRoot.Position.Z
+	run(other, otherRoot, otherTracks, 0.5, Vector3.new(0, 0, -20), 0)
+	local covered = stood - otherRoot.Position.Z
+	-- The wheel is 10 studs across.
+	local studs = turnedFrom(otherWheels[1], from) % (2 * math.pi) * 5
+	assert(near(studs, covered, 0.1), `The track rolled {studs} studs over {covered} studs of ground`)
+end
+pilot, jumps = "1", { 1 }
 run(belted, beltRoot, beltTracks, 2, Vector3.zero, 0)
 local before = { -links[1][1].C0.Position.Z, -links[2][1].C0.Position.Z }
 run(belted, beltRoot, beltTracks, 0.05, Vector3.zero, 1)

@@ -698,8 +698,8 @@ local function runBelt(block: BasePart, gone: number)
 end
 
 -- Rolls the marked wheels of a track as far as the ground under it went along it, and its belt with them, and spins the
--- marked fans of a hover pad by `whirl` radians. The joints are made by `PartBlock`, and a model without marked pieces has none.
-local function spin(pace: Pace, root: BasePart, block: BasePart, job: string, seconds: number)
+-- marked fans of a hover pad by `whirl` radians. `went` is how far the mech itself went, seen from itself. The joints are made by `PartBlock`, and a model without marked pieces has none.
+local function spin(pace: Pace, root: BasePart, block: BasePart, job: string, went: Vector3, seconds: number)
 	local isTrack = job == "Track"
 	local name = if isTrack then "Roller" else "Fan"
 	local link = block:FindFirstChild(`{name}1`)
@@ -710,9 +710,9 @@ local function spin(pace: Pace, root: BasePart, block: BasePart, job: string, se
 	if isTrack then
 		-- A turning mech carries each track around its middle, so on the spot one rolls forward and the other back.
 		local at = root.CFrame:PointToObjectSpace(block.CFrame.Position)
-		local flow = pace.drive + Vector3.new(pace.turn * at.Z, 0, -pace.turn * at.X)
+		local flow = went + Vector3.new(pace.turn * at.Z, 0, -pace.turn * at.X) * seconds
 		local axle = root.CFrame:VectorToObjectSpace(block.CFrame.RightVector)
-		gone = (pace.treads[block] or 0) + flow:Dot(Vector3.new(axle.Z, 0, -axle.X)) * seconds
+		gone = (pace.treads[block] or 0) + flow:Dot(Vector3.new(axle.Z, 0, -axle.X))
 		pace.treads[block] = gone
 		runBelt(block, gone)
 	end
@@ -908,7 +908,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 			touchDown(pace, root, block, job == "Track", onWheels, seconds)
 		end
 		if (job == "Track" or job == "HoverPad") and block:IsA("BasePart") then
-			spin(pace, root, block, job, seconds)
+			spin(pace, root, block, job, gone, seconds)
 			-- A mech that starts to turn on the spot wakes up its treads.
 			local at = root.CFrame:PointToObjectSpace(block.CFrame.Position)
 			span = math.max(span, Vector3.new(at.X, 0, at.Z).Magnitude)
