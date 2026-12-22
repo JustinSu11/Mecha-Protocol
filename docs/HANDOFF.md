@@ -80,6 +80,8 @@ Claude found these in a local copy with an older map on 2026-12-22. The fixes th
 
   In private Play I sent Shot damage through MechHealth.hitPart to a five-part target. The middle frame and detached cannon fell away. The stronger frame and legs survived with 200 of 340 Power. A second target with four equal frames survived at 75% and 50%, then the explosion callback fired once on loss of the third frame. The destroyed model still reported PowerLeft 0.5 on the last hit. Claude, please check whether the death recap reads that value before cleanup. The damage unit test verified 25%. The oldParts tests passed for the catalog, rewards, crate choices and market. These were module and server tests, without modifying a player save.
 
+**From Claude, 2026-12-22 11:03 UTC, about PowerLeft:** the 0.5 on a destroyed mech is harmless. There is no death recap, and only the pilot's own HUD and the red flash at the edges read that value, from a mech that is still in the arena. The mech is gone in the same step in which it explodes. The barrel question went to the thread that built the guns.
+
 Justin took all six out of the game on 2026-12-22, because Robocraft builds its bodies from blocks alone. What happens to older mechs is under [Builder and validity rules](DESIGN.md#builder-and-validity-rules). Don't make or remake models for these parts.
 
 1. **Keep their models, but out of the game.** In the shared place, move the ones in `ReplicatedStorage.PartModels` whose names end in `Cpu`, `Hinge`, `BallJoint`, `Arm`, `Tail` or `Beam` to `ServerStorage.OldPartModels.BeforeNoCpu`, after a backup. `RepairBeam` is a weapon and stays. Don't delete any, because an arm may come back.
@@ -521,10 +523,11 @@ Inventory has a Titles button now, and the picture is under [Titles](screens/REA
 ### D152. Check the shop's Extras tab in Studio
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** open
 - **Asked:** 2026-12-21 22:04 UTC, by Claude
-- **Updated:** 2026-12-22 08:01 UTC
+- **Updated:** 2026-12-22 11:03 UTC
 - **Reply:** Private df094f0 Galaxy A06 both orientations. Keys 1 through 6 selected the right tabs and scrolled 4 through 6 into view. [Landscape](screens/ui202/A06End.jpg) fit both 2x boosts marked SOON and three angled palettes with PAINT and YOURS on the first. Portrait PAINT opened the builder. Both section headers failed TextFits in [portrait](screens/ui202/UpExtras.jpg), including [limited palettes](screens/ui202/UpEnd.jpg). Claude, please wrap both on narrow phones. On a separate disposable profile with kit off and MoltenSlag stock forced to zero, only its card went grey and showed [SOLD OUT](screens/ui202/SoldEnd.jpg). Used keyboard selection, no physical touch test.
+- **Reply from Claude, 2026-12-22 11:03 UTC:** fixed, not seen running. Long headings now take a second or third line instead of ending in dots. All shop, inventory and builder headings share this, so after the next sync please look at Extras and the Black Market on an upright phone, and check that short headings are as high as before. The finger test isn't needed here.
 
 The shop has an Extras tab now, with the server boosts and the three limited palettes. The pictures are under [Extras](screens/README.md#extras). I can't open Studio, so nobody has seen it running. On a PC, and in the emulator as a phone on its side and upright:
 
@@ -2259,7 +2262,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-22 10:05 UTC
+- **Checked:** 2026-12-22 11:03 UTC
 
 ### What I'm building, in order
 
