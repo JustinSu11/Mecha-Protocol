@@ -14,9 +14,33 @@ local RADIUS = 3
 local REACH = 500
 -- A part stays faded for this many seconds, so it doesn't flicker while the mech walks.
 local HOLD = 0.3
+-- Cubes that share a block fade together, so a whole wall can go at once. Its edges stay as faint lines, so the pilot
+-- still sees how much room the mech needs. How thick they are, in studs, and how clear.
+local EDGE, EDGE_CLEAR = 0.4, 0.6
+local EDGE_COLOR = Color3.fromRGB(200, 215, 225)
 
 -- When each faded part was last in the way.
 local faded: { [BasePart]: number } = {}
+
+-- Turns the edges of a block of joined cubes on or off. Every other part fades without them.
+local function showEdges(block: BasePart, on: boolean)
+	local edges = block:FindFirstChild("ClearEdges")
+	local cubes = block:GetAttribute("Cubes")
+	if not on then
+		if edges then
+			edges:Destroy()
+		end
+	elseif not edges and typeof(cubes) == "number" and cubes > 1 then
+		local box = Instance.new("SelectionBox")
+		box.Name = "ClearEdges"
+		box.LineThickness = EDGE
+		box.Transparency = EDGE_CLEAR
+		box.SurfaceTransparency = 1
+		box.Color3 = EDGE_COLOR
+		box.Adornee = block
+		box.Parent = block
+	end
+end
 
 local function fadeInTheWay(mech: Model)
 	local camera, spot = workspace.CurrentCamera, Trigger.aimSpot()
@@ -37,6 +61,7 @@ local function fadeInTheWay(mech: Model)
 		table.remove(left, index)
 		if not faded[hit.Instance] then
 			Cloaks.fade(hit.Instance, FADED)
+			showEdges(hit.Instance, true)
 		end
 		faded[hit.Instance] = os.clock()
 	end
@@ -55,9 +80,11 @@ function ClearAim.start()
 			if isCloaked then
 				-- The cloak decides how every part looks now.
 				faded[block] = nil
+				showEdges(block, false)
 			elseif block.Parent ~= mech or os.clock() - at > HOLD then
 				faded[block] = nil
 				Cloaks.fade(block, 0)
+				showEdges(block, false)
 			end
 		end
 	end)
