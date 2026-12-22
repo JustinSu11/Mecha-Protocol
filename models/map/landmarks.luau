@@ -79,6 +79,9 @@ return function(seed, stage)
 	local apothem = yard:GetAttribute("ArenaApothem")
 	local random = Random.new(seed or 1)
 
+	local rays = RaycastParams.new()
+	rays.FilterType = Enum.RaycastFilterType.Include
+	rays.FilterDescendantsInstances = { workspace.Terrain }
 	-- The highest solid thing at a place in the world, cranes aside: terrain, fill, props or a module.
 	local solids = { workspace.Terrain }
 	for _, child in arena:GetChildren() do
@@ -98,35 +101,47 @@ return function(seed, stage)
 		return nil
 	end
 
+	-- The terrain alone, as the widest mech stands on it. Fill can't carry a mech at its full height, and `solid` covers it.
+	local function bare(x, z)
+		local hit = workspace:Raycast(Vector3.new(x, middle.Y + 2000, z), Vector3.new(0, -4000, 0), rays)
+		return hit and hit.Position.Y
+	end
+	local wide = Crane.under(bare)
+
 	local old = arena:FindFirstChild("Landmarks")
 	if stage == "check" then
 		local report, blocked = {}, 0
 		for _, model in old:GetChildren() do
 			local room, what = Crane.clearance(overhang(model), solid, CHECK_STEP)
-			if room < Crane.HEADROOM then
+			local wideRoom = Crane.clearance(overhang(model), wide, CHECK_STEP)
+			if room < Crane.HEADROOM or wideRoom < Crane.WIDE_ROOM then
 				blocked += 1
 			end
-			table.insert(report, string.format("%s %.0f over %s", model.Name, room, what and what:GetFullName() or "?"))
+			table.insert(
+				report,
+				string.format(
+					"%s %.0f over %s, %.0f for the widest mech",
+					model.Name,
+					room,
+					what and what:GetFullName() or "?",
+					wideRoom
+				)
+			)
 		end
 		table.sort(report)
-		return `{blocked} of {#report} cranes have less than {Crane.HEADROOM} studs of room: {table.concat(report, ", ")}`
+		return `{blocked} of {#report} cranes have less than {Crane.HEADROOM} studs of room, or {Crane.WIDE_ROOM} for the widest mech: {table.concat(
+			report,
+			", "
+		)}`
 	end
 
 	local piece = templates()
 	local root = Instance.new("Folder")
 	root.Name = "Landmarks"
 
-	local rays = RaycastParams.new()
-	rays.FilterType = Enum.RaycastFilterType.Include
-	rays.FilterDescendantsInstances = { workspace.Terrain }
 	local function ground(x, z)
 		local hit = workspace:Raycast(middle * Vector3.new(x, 2000, z), Vector3.new(0, -4000, 0), rays)
 		return hit and middle:PointToObjectSpace(hit.Position).Y
-	end
-
-	local function bare(x, z)
-		local hit = workspace:Raycast(Vector3.new(x, middle.Y + 2000, z), Vector3.new(0, -4000, 0), rays)
-		return hit and hit.Position.Y
 	end
 
 	local avoid, slots = {}, {}
@@ -232,7 +247,7 @@ return function(seed, stage)
 					table.insert(boxes, { size = item.size, frame = base * item.frame })
 				end
 				local room = Crane.clearance(boxes, bare, TRY_STEP)
-				if room > most then
+				if room > most and Crane.clearance(boxes, wide, TRY_STEP) >= Crane.WIDE_ROOM + TRY_MARGIN then
 					best, most = crane, room
 				end
 			end
@@ -401,7 +416,18 @@ return function(seed, stage)
 			cleared += 1
 			room, what = Crane.clearance(boxes, solid, CHECK_STEP)
 		end
-		table.insert(report, string.format("%s %.0f studs of room, moved %.0f", model.Name, room, crane.moved))
+		local wideRoom = Crane.clearance(boxes, wide, CHECK_STEP)
+		assert(wideRoom >= Crane.WIDE_ROOM, `{model.Name} has only {math.floor(wideRoom)} studs for the widest mech`)
+		table.insert(
+			report,
+			string.format(
+				"%s %.0f studs of room, %.0f for the widest mech, moved %.0f",
+				model.Name,
+				room,
+				wideRoom,
+				crane.moved
+			)
+		)
 	end
 
 	if old then

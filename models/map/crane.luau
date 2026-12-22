@@ -13,6 +13,10 @@ Crane.REACH = Crane.JIB * 0.7
 -- A mech can be 120 studs tall (DESIGN.md, "Scale"). The rest is room for the slope it drives on. Danny's agent asked
 -- for 150 in D112.
 Crane.HEADROOM = 150
+-- A mech can also be 120 studs wide, and stands on the highest ground under it. So the wreck has to clear a full-size
+-- mech from there too, with a little to spare.
+Crane.MECH = 120
+Crane.WIDE_ROOM = Crane.MECH + 5
 
 -- The wreck in its place under the jib, turned by `swing`. All frames are relative to the foot of the mast.
 function Crane.load(swing)
@@ -61,6 +65,36 @@ function Crane.clearance(boxes, top, step)
 		end
 	end
 	return least, blocker
+end
+
+-- `top` as the widest mech meets it: the highest ground anywhere under a mech that covers the place. It remembers what
+-- it measured, so make a new one when the ground changes.
+function Crane.under(top)
+	local CELL = 10
+	-- One more cell than half a mech, because places are rounded to a cell.
+	local reach = math.ceil(Crane.MECH / 2 / CELL) + 1
+	local heights, highest = {}, {}
+	local function height(i, j)
+		local key = `{i} {j}`
+		if heights[key] == nil then
+			heights[key] = top(i * CELL, j * CELL) or -math.huge
+		end
+		return heights[key]
+	end
+	return function(x, z)
+		local i, j = math.round(x / CELL), math.round(z / CELL)
+		local key = `{i} {j}`
+		if not highest[key] then
+			local most = -math.huge
+			for a = i - reach, i + reach do
+				for b = j - reach, j + reach do
+					most = math.max(most, height(a, b))
+				end
+			end
+			highest[key] = most
+		end
+		return highest[key]
+	end
 end
 
 return Crane

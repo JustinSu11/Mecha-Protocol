@@ -31,6 +31,18 @@ assert(math.abs(Crane.clearance(sheet, corner, 5) - 28) < 0.01, "A hill under on
 local turned = { { size = Vector3.new(100, 10, 10), frame = CFrame.new(0, 200, 0) * CFrame.Angles(0, 0, math.pi / 2) } }
 assert(math.abs(Crane.clearance(turned, flat(0), 5) - 150) < 0.01, "A box that hangs on its end reaches lower")
 
+-- The widest mech stands on the highest ground under it, so a hill beside the wreck lifts it into the wreck. A mech can
+-- be 120 studs wide, so a hill 50 studs away counts and one 150 studs away doesn't.
+local function hill(from: number)
+	return function(x: number)
+		return if x > 45 + from then 100 else 0
+	end
+end
+assert(Crane.clearance(sheet, hill(50), 5) > 200, "The hill isn't under the wreck itself")
+assert(math.abs(Crane.clearance(sheet, Crane.under(hill(50)), 5) - 128) < 0.01, "A wide mech stands on the hill")
+assert(Crane.clearance(sheet, Crane.under(hill(150)), 5) > 200, "A mech can't reach a hill that far away")
+assert(Crane.WIDE_ROOM > MECH, "The widest mech has to fit under a wreck too")
+
 -- However the wreck swings, there is room under it on level ground, and it stays below the jib.
 local least = math.huge
 for x = -0.25, 0.25, 0.125 do
