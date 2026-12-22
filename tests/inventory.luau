@@ -8,23 +8,19 @@ local StarterKit = require("../src/shared/StarterKit")
 local FREE =
 	"JunkCube JunkSlope JunkCorner JunkInnerCorner JunkPyramid JunkPoint JunkCutCorner JunkRoundSlope JunkRoundCorner JunkRoundInner JunkHollowSlope JunkHollowCorner JunkHollowInner JunkCone JunkShortRod JunkRod JunkLongRod JunkRodElbow JunkRodHub JunkFrame"
 
--- Every starter part is on the starter mech, and the CPU is never listed.
--- The spare beam is left over, and the free cubes, shaped cubes and Scrap Frames never run out.
+-- Every starter part is on the starter mech, and the free cubes, shaped cubes and Scrap Frames never run out.
 local starter = Inventory.entries(StarterKit.owned, StarterKit.build, nil, nil, "Medium")
 local types = 0
 for _, entry in starter do
 	types += if Parts.first[entry.id] == entry.id then 1 else 0
 end
-assert(
-	types == 23,
-	"Three kinds of starter part besides the CPU, the cube, its thirteen shapes, the big block and five kinds of rod"
-)
+assert(types == 22, "Two kinds of starter part, the cube, its thirteen shapes, the big block and five kinds of rod")
 for _, entry in starter do
-	local expected = if entry.id == "JunkBeam" then 1 elseif BuildRules.FREE[entry.id] then math.huge else 0
-	assert(entry.left == expected and Parts.list[entry.id].kind ~= "Cpu", `{entry.id} has {entry.left} left`)
+	local expected = if BuildRules.FREE[entry.id] then math.huge else 0
+	assert(entry.left == expected, `{entry.id} has {entry.left} left`)
 end
 local spare = Inventory.entries(StarterKit.owned, {
-	{ id = "JunkCpu" },
+	{ id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1 },
 	{ id = "JunkLeg", cell = { x = 0, y = -1, z = 0 }, face = 2 },
 })
 for _, entry in spare do
@@ -35,7 +31,13 @@ for _, entry in spare do
 	assert(entry.left == expected, `{entry.id} should have {expected} left`)
 end
 -- A player who owns no cubes or frames still has them, the plain cube first and the big block last.
-local frames = Inventory.entries({}, { { id = "JunkCpu" } }, nil, nil, "Medium")
+local frames = Inventory.entries(
+	{},
+	{ { id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1 } },
+	nil,
+	nil,
+	"Medium"
+)
 local free: { string } = {}
 for _, entry in frames do
 	assert(entry.left == math.huge, `{entry.id} runs out`)
@@ -46,10 +48,10 @@ end
 assert(table.concat(free, " ") == FREE, table.concat(free, " "))
 
 -- Tabs go in order, types stay together, and the best grade of a type comes first.
-local owned =
-	{ JunkCannon = 2, ForbiddenCannon = 1, RiotCannon = 1, JunkLeg = 4, GodLeg = 1, JunkRamPlate = 0, JunkCpu = 1 }
+local owned = { JunkCannon = 2, ForbiddenCannon = 1, RiotCannon = 1, JunkLeg = 4, GodLeg = 1, JunkRamPlate = 0 }
 owned.Nonsense = 3
-local sorted = Inventory.entries(owned, { { id = "JunkCpu" } }, nil, nil, "Medium")
+local sorted =
+	Inventory.entries(owned, { { id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1 } }, nil, nil, "Medium")
 local order: { string } = {}
 for _, entry in sorted do
 	if Parts.first[entry.id] == entry.id then
@@ -62,14 +64,22 @@ assert(
 	table.concat(order, " ")
 )
 
-local weapons = Inventory.entries(owned, { { id = "JunkCpu" } }, "Weapon")
+local weapons = Inventory.entries(owned, { { id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1 } }, "Weapon")
 assert(#weapons == 3 and weapons[1].id == "ForbiddenCannon")
-assert(#Inventory.entries(owned, { { id = "JunkCpu" } }, "Joint") == 0)
+assert(#Inventory.entries(owned, { { id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1 } }, "Utility") == 0)
 
 -- Searching looks at the part's name, type, grade and tab, in any case.
 local function found(search: string): string
 	local ids: { string } = {}
-	for _, entry in Inventory.entries(owned, { { id = "JunkCpu" } }, nil, search, "Medium") do
+	for _, entry in
+		Inventory.entries(
+			owned,
+			{ { id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1 } },
+			nil,
+			search,
+			"Medium"
+		)
+	do
 		if Parts.first[entry.id] == entry.id then
 			table.insert(ids, entry.id)
 		end
@@ -83,14 +93,26 @@ assert(found("") == table.concat(order, " "), "An empty search shows everything"
 
 -- Each kind of body block has a list of its own, with the same shapes and looks in the same order. Without one picked,
 -- the kinds of a shape stand side by side.
-local medium = Inventory.entries({}, { { id = "JunkCpu" } }, "Structure", nil, "Medium")
-local heavy = Inventory.entries({}, { { id = "JunkCpu" } }, "Structure", nil, "Heavy")
+local medium = Inventory.entries(
+	{},
+	{ { id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1 } },
+	"Structure",
+	nil,
+	"Medium"
+)
+local heavy = Inventory.entries(
+	{},
+	{ { id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1 } },
+	"Structure",
+	nil,
+	"Heavy"
+)
 assert(#medium == #heavy)
 for at, entry in medium do
 	local isBlock = Parts.block[entry.id] ~= nil
 	assert(heavy[at].id == (if isBlock then "Heavy" .. entry.id else entry.id), `{heavy[at].id} is at {at}`)
 end
-local all = Inventory.entries({}, { { id = "JunkCpu" } }, "Structure")
+local all = Inventory.entries({}, { { id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1 } }, "Structure")
 assert(all[1].id == "JunkCube" and all[2].id == "HeavyJunkCube" and all[3].id == "LightJunkCube")
 assert(all[4].id == "CompactJunkCube" and all[5].id == "JunkSlope")
 
@@ -111,16 +133,16 @@ end
 assert(#slots == 9 and slots[#slots] == ids[12], "A full bar drops its oldest part")
 assert(not table.find(slots, "JunkLeg"))
 
--- The inventory window lists everything owned, CPUs too, with the best grade first.
+-- The inventory window lists everything owned, with the best grade first.
 local stock = Inventory.stock(owned)
 assert(stock[1] == "ForbiddenCannon" and stock[2] == "GodLeg", table.concat(stock, " "))
-assert(#stock == 6, "Six kinds of part are owned, without the one at zero and the one that doesn't exist")
-assert(table.find(stock, "JunkCpu") ~= nil and table.find(stock, "JunkRamPlate") == nil)
+assert(#stock == 5, "Five kinds of part are owned, without the one at zero and the one that doesn't exist")
+assert(table.find(stock, "JunkRamPlate") == nil)
 for at = 2, #stock do
 	assert(Parts.list[stock[at - 1]].grade >= Parts.list[stock[at]].grade, "Grades only go down the list")
 end
 local guns = Inventory.stock(owned, "Weapon")
 assert(table.concat(guns, " ") == "ForbiddenCannon RiotCannon JunkCannon", table.concat(guns, " "))
-assert(#Inventory.stock(owned, "Joint") == 0 and #Inventory.stock({}) == 0)
+assert(#Inventory.stock({}) == 0)
 
 print("ok: parts left, tabs, sorting, searching, quick slots and the inventory window's list")

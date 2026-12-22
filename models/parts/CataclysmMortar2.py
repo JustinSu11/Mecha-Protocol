@@ -1,4 +1,4 @@
-"""Aftershock. A pile driver that shoots: a heavy ram block slides on two rails behind the pipe."""
+"""Second Tremor. A pile driver that shoots: a heavy ram block slides on two rails behind the pipe."""
 
 from kit.scatter import case
 from kit.siege import FLOOR, barrel, box, cheeks, coil, frame, hoop, leaning, shell, start, turntable, wear

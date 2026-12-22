@@ -5,8 +5,7 @@ local Chassis = {}
 
 -- `prefix` starts the ID of each block of the kind, such as HeavyJunkCube. The numbers are for one grid cell.
 -- `counts` is as how many parts one block counts toward the part limit, if it isn't one. `color` is what an unpainted
--- block looks like, and `surface` the MaterialVariant with its pattern, which stays on it when it is painted. The big
--- medium block has neither: it keeps the colors of its look.
+-- block looks like, and `surface` the MaterialVariant with its pattern, which stays on it when it is painted.
 export type Kind = {
 	name: string,
 	prefix: string,
@@ -14,8 +13,8 @@ export type Kind = {
 	health: number,
 	weight: number,
 	counts: number?,
-	color: { number }?,
-	surface: string?,
+	color: { number },
+	surface: string,
 }
 
 -- The medium block has the numbers the plain cube always had. The others stand to it as in Robocraft, where a medium
@@ -77,7 +76,7 @@ Chassis.SHAPES = {
 	{ id = "JunkHollowCorner", cells = 1 },
 	{ id = "JunkHollowInner", cells = 1 },
 	{ id = "JunkCone", cells = 1 },
-	-- The big block, which comes in many looks. See Designs.
+	-- The big cube.
 	{ id = "JunkFrame", cells = 8 },
 }
 

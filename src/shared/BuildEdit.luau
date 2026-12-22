@@ -2,6 +2,7 @@
 -- Changes to a build while a player edits it. Each one returns a new build and leaves the old one alone.
 local BuildRules = require("./BuildRules")
 local MechLayout = require("./MechLayout")
+local Paint = require("./Paint")
 local Parts = require("./Parts")
 
 local BuildEdit = {}
@@ -9,26 +10,26 @@ local BuildEdit = {}
 -- Where a part goes on the grid: a cell, and the side of the part that sits on what is below it.
 export type Snap = MechLayout.Target
 
--- Puts a build in order from the CPU outward. Parts that no longer lead back to the CPU stay where they are, at the end
--- of the list and without a parent, as Robocraft's garage kept cubes that weren't connected.
+-- Puts a build in order from its first block outward. Parts that aren't joined to the main piece of the mech stay where
+-- they are, at the end of the list and without a parent, as Robocraft's garage kept cubes that weren't connected.
 local function arrange(build: BuildRules.Build): BuildRules.Build
 	local arranged, left = MechLayout.tidy(build)
 	if left == 0 then
 		return arranged
 	end
 	local _, taken = MechLayout.cells(arranged)
-	for index, placed in build do
-		if index > 1 and placed.cell and not taken[MechLayout.cellKey(placed.cell)] then
+	for _, placed in build do
+		if placed.cell and not taken[MechLayout.cellKey(placed.cell)] then
 			local alone = table.clone(placed)
-			alone.parent = nil
+			alone.parent, alone.grid = nil, nil
 			table.insert(arranged, alone)
 		end
 	end
 	return arranged
 end
 
--- The parts that nothing joins to the CPU, by their places in the build. They have to be joined again before the mech
--- can use them, and saving leaves them out.
+-- The parts that nothing joins to the main piece of the mech, by their places in the build. They have to be joined
+-- again before the mech can use them, and saving leaves them out.
 function BuildEdit.loose(build: BuildRules.Build): { [number]: boolean }
 	local loose: { [number]: boolean } = {}
 	for index, placed in build do
@@ -39,9 +40,9 @@ function BuildEdit.loose(build: BuildRules.Build): { [number]: boolean }
 	return loose
 end
 
--- The build without its loose parts, which is what gets saved. The same build if it has none.
+-- The build as it gets saved: without its loose parts, and around the middle. The same build if neither changes it.
 function BuildEdit.joined(build: BuildRules.Build): BuildRules.Build
-	return if next(BuildEdit.loose(build)) then (MechLayout.tidy(build)) else build
+	return MechLayout.center(if next(BuildEdit.loose(build)) then (MechLayout.tidy(build)) else build)
 end
 
 -- Adds part `id` at `at`, spun `turn` quarter turns around the side it sits on.
@@ -57,26 +58,26 @@ function BuildEdit.add(build: BuildRules.Build, id: string, at: Snap, turn: numb
 	return arrange(changed)
 end
 
--- Removes one part. What it held stays in place, loose. The CPU stays, because every build starts from it.
+-- Removes one part. What it held stays in place, loose. The last part that others can go on stays, or nothing could be
+-- built any more.
 -- `also` is a second part to take off at the same time, such as its mirror image.
 function BuildEdit.remove(build: BuildRules.Build, index: number, also: number?): BuildRules.Build
-	if index == 1 then
-		return build
-	end
 	local changed: BuildRules.Build = {}
+	local holds = false
 	for old, placed in build do
 		if old ~= index and old ~= also then
 			table.insert(changed, placed)
+			holds = holds or MechLayout.holds(placed.id)
 		end
 	end
-	return arrange(changed)
+	return if holds then arrange(changed) else build
 end
 
 -- Colors one channel of one part.
 function BuildEdit.paint(build: BuildRules.Build, index: number, channel: number, color: number): BuildRules.Build
 	local changed = table.clone(build)
 	local part = table.clone(build[index])
-	local coat = if part.paint then table.clone(part.paint) else { 0, 0, 0 }
+	local coat = if part.paint then table.clone(part.paint) else table.create(#Paint.CHANNELS, 0)
 	coat[channel] = color
 	part.paint = coat
 	changed[index] = part
@@ -91,7 +92,7 @@ function BuildEdit.paintAll(build: BuildRules.Build, channel: number, color: num
 	return changed
 end
 
--- Gives one part all three colors at once.
+-- Gives one part all its colors at once.
 function BuildEdit.coat(build: BuildRules.Build, index: number, coat: { number }): BuildRules.Build
 	local changed = table.clone(build)
 	local part = table.clone(build[index])
@@ -104,6 +105,23 @@ function BuildEdit.coatAll(build: BuildRules.Build, coat: { number }): BuildRule
 	local changed = build
 	for index in build do
 		changed = BuildEdit.coat(changed, index, coat)
+	end
+	return changed
+end
+
+-- Gives one part its own colors and finish back.
+function BuildEdit.reset(build: BuildRules.Build, index: number): BuildRules.Build
+	local changed = table.clone(build)
+	local part = table.clone(build[index])
+	part.paint, part.finish = nil, nil
+	changed[index] = part
+	return changed
+end
+
+function BuildEdit.resetAll(build: BuildRules.Build): BuildRules.Build
+	local changed = build
+	for index in build do
+		changed = BuildEdit.reset(changed, index)
 	end
 	return changed
 end
@@ -133,7 +151,7 @@ local function distance(a: MechLayout.Vec, b: MechLayout.Vec): number
 end
 
 -- The mirror runs from front to back. `line` moves it sideways in half cells, as [ and ] do in Robocraft: 0 is the
--- middle of the CPU, 1 the middle of the cell to the right of it, 2 the side of that cell.
+-- middle of the grid, 1 the middle of the cell to the right of it, 2 the side of that cell.
 local HALF = MechLayout.CELL / 2
 
 -- The same direction on the other side of the mirror.
@@ -152,7 +170,7 @@ end
 
 -- Where a part goes when the player points at `point` on part `index`, on the side whose outward direction is
 -- `normal`: the cell next to that side, like a new cube in Robocraft. A thin part such as a ram plate fills only part of
--- its cell, so the new part goes past the whole cell, never into it. Nothing for the CPU's own cell or off the grid.
+-- its cell, so the new part goes past the whole cell, never into it. Nothing off the grid.
 function BuildEdit.targetAt(
 	build: BuildRules.Build,
 	index: number,
@@ -284,7 +302,7 @@ local function blocked(
 		held = held or (below ~= nil and MechLayout.holdsToward(build, below, out))
 	end
 	if not held then
-		return "Nothing holds it there. Put it on a square side of a cube, a frame or the CPU"
+		return "Nothing holds it there. Put it on a square side of a cube or a frame"
 	end
 	local bigger, biggerSpots = table.clone(build), table.clone(spots)
 	table.insert(bigger, { id = id })

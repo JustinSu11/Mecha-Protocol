@@ -49,8 +49,8 @@ assert(status ~= "broken" and again ~= nil, "The tester save can't be read back"
 -- each time they join: it tops up what they used and never takes away what they have more of.
 save.scrap = 5
 save.crates.Rustbox = 0
-save.owned.JunkCpu = 300
+save.owned.JunkCannon = 300
 TesterKit.fill(save)
 assert(save.scrap == 10000000, "Scrap wasn't topped up")
 assert(save.crates.Rustbox == 50, "Crates weren't topped up")
-assert(save.owned.JunkCpu == 300, "The kit took parts away")
+assert(save.owned.JunkCannon == 300, "The kit took parts away")

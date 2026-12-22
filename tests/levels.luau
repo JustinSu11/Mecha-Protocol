@@ -35,7 +35,7 @@ Levels.claim(slow)
 assert(slow.level == 2 and slow.owned.JunkWheel == 2, "Claiming twice gave the reward twice")
 slow.xp = 750
 Levels.claim(slow)
-assert(slow.level == 4 and slow.owned.JunkMachineGun == 1 and slow.owned.JunkBeam == 2 and slow.owned.JunkWheel == 2)
+assert(slow.level == 4 and slow.owned.JunkMachineGun == 1 and slow.owned.JunkWheel == 4)
 
 assert(Levels.describe(2) == "2 x Bald Tire" and Levels.describe(3) == "Rivet Gun")
 assert(Levels.describe(1) == "" and Levels.describe(Levels.HIGHEST + 1) == "")

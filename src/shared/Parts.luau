@@ -31,7 +31,7 @@ export type Shape =
 	| "Rod"
 	| "Elbow"
 	| "Hub"
-export type Kind = "Cpu" | "Structure" | "Movement" | "Joint" | "Arm" | "Weapon" | "Utility"
+export type Kind = "Structure" | "Movement" | "Weapon" | "Utility"
 -- Damage for each shot, seconds between shots, and range in studs. A `punch` only swings when a mech is in range.
 -- With a `charge`, the trigger has to be held on a target for that many seconds before each shot.
 -- With `pellets`, every shot is that many hits of `damage` each, up to `spread` degrees off the aim.
@@ -98,8 +98,6 @@ export type Part = {
 	shares: boolean?,
 	-- Hover pads only: how well a mech on these holds its course, where 1 is as well as on legs.
 	hold: number?,
-	-- Joints only: how many degrees further than usual the guns behind it can aim.
-	reach: number?,
 	-- Shaped chassis pieces only, like Robocraft's: which shape it has. Only its mount and its snaps hold other parts.
 	shape: Shape?,
 	-- The share of a spin that is left with this part on. Only one counts.
@@ -122,20 +120,10 @@ end
 
 -- The Junk-Grade parts. The higher grades are made from these below.
 local list: { [string]: Part } = {
-	JunkCpu = {
-		name = "Rattlebrain",
-		kind = "Cpu",
-		grade = 1,
-		power = 100,
-		health = 300,
-		weight = 20,
-		size = { 20, 20, 20 },
-		snaps = { at("Top"), at("Bottom"), at("Left"), at("Right"), at("Front"), at("Back") },
-	},
 	-- The body blocks. Chassis has their Power, health and weight, which are filled in below for each kind of block.
 	-- This one is two cells each way.
 	JunkFrame = {
-		name = "Scrap Frame",
+		name = "Big Cube",
 		kind = "Structure",
 		grade = 1,
 		power = 0,
@@ -143,7 +131,7 @@ local list: { [string]: Part } = {
 		weight = 0,
 		size = { 20, 20, 20 },
 		mount = "Bottom",
-		snaps = { at("Top"), at("Left"), at("Right"), at("Front"), at("Back") },
+		snaps = { at("Top"), at("Left"), at("Right"), at("Front"), at("Back"), at("Bottom") },
 	},
 	-- One grid cell of body, like Robocraft's cubes.
 	JunkCube = {
@@ -390,17 +378,6 @@ local list: { [string]: Part } = {
 		mount = "Back",
 		snaps = {},
 	},
-	JunkBeam = {
-		name = "Axle Beam",
-		kind = "Structure",
-		grade = 1,
-		power = 40,
-		health = 300,
-		weight = 15,
-		size = { 40, 8, 12 },
-		mount = "Top",
-		snaps = { at("Bottom", -0.7), at("Bottom", 0.7), at("Left"), at("Right") },
-	},
 	JunkLeg = {
 		name = "Crane Leg",
 		kind = "Movement",
@@ -541,50 +518,6 @@ local list: { [string]: Part } = {
 		hold = 0.4,
 		mount = "Top",
 		snaps = {},
-	},
-	JunkHinge = {
-		name = "Door Hinge",
-		kind = "Joint",
-		grade = 1,
-		power = 40,
-		health = 200,
-		weight = 10,
-		size = { 10, 10, 10 },
-		mount = "Bottom",
-		snaps = { at("Top") },
-	},
-	JunkBallJoint = {
-		name = "Tow Hitch",
-		kind = "Joint",
-		grade = 1,
-		power = 50,
-		health = 200,
-		weight = 10,
-		size = { 10, 10, 10 },
-		mount = "Bottom",
-		snaps = { at("Top") },
-	},
-	JunkArm = {
-		name = "Digger Arm",
-		kind = "Arm",
-		grade = 1,
-		power = 50,
-		health = 300,
-		weight = 20,
-		size = { 10, 36, 10 },
-		mount = "Bottom",
-		snaps = { at("Top"), at("Front") },
-	},
-	JunkTail = {
-		name = "Chain Tail",
-		kind = "Arm",
-		grade = 1,
-		power = 50,
-		health = 250,
-		weight = 20,
-		size = { 8, 8, 44 },
-		mount = "Front",
-		snaps = { at("Back") },
 	},
 	JunkCannon = {
 		name = "Scrapshot",
@@ -841,7 +774,6 @@ local function improve(junk: Part, grade: number, name: string, style: Styles.St
 	end
 	part.hold = sets.hold or junk.hold
 	part.steady = sets.steady or junk.steady
-	part.reach = sets.reach
 	if junk.ability then
 		-- A higher grade reaches further. How often it works and how long it lasts only change with the style.
 		local ability = table.clone(junk.ability)
@@ -909,7 +841,7 @@ end
 for id, more in Designs.list do
 	local base = assert(list[id], `There is no part {id}, so it can't have more designs`)
 	for index, design in more do
-		local again = design.id or `{id}{index + 1}`
+		local again = `{id}{index + 1}`
 		local part = table.clone(base)
 		part.name = design.name
 		list[again] = part
@@ -930,7 +862,7 @@ for _, base in Chassis.SHAPES do
 		for _, kind in Chassis.KINDS do
 			local id = kind.prefix .. look
 			local part = table.clone(plain)
-			-- The big medium blocks go by the name of their look alone, such as Steel Core.
+			-- The big medium blocks go by the name of their look alone, such as Big Cube.
 			part.name = if base.cells > 1 and kind.prefix == "" then plain.name else `{kind.name} {plain.name}`
 			part.power = kind.power * base.cells
 			part.health = kind.health * base.cells

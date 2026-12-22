@@ -1,36 +1,20 @@
 --!strict
--- How far a weapon can aim away from straight ahead. Joints between it and the CPU let it reach further.
-local BuildRules = require("./BuildRules")
+-- How far a weapon can aim away from straight ahead, and which way a mech turns to face what its pilot aims at.
 local Parts = require("./Parts")
 
 local Aim = {}
 
--- Starting values, in degrees. Every gun reaches at least FIXED.
-Aim.FIXED = 45
-local JOINTS: { [string]: number } = { Hinge = 90, BallJoint = 135 }
+-- In degrees to each side. Every gun aims all the way around, as Justin chose on 2026-12-22. A fist still punches ahead.
+Aim.ALL_AROUND = 180
+Aim.PUNCH = 45
+-- A gun aims this close to straight ahead even if its model clips a little into the part next to it.
+Aim.AHEAD = 45
 -- A crosshair closer to the mech than this is on the ground at its own feet. In studs.
 local TOO_NEAR = 30
 
--- How far guns behind a joint can aim, or nothing for a part that isn't a joint.
-function Aim.joint(id: string): number?
-	local usual = JOINTS[Parts.jobs[id]]
-	return if usual then usual + (Parts.list[id].reach or 0) else nil
-end
-
--- The best joint counts. Joints never add up, so a stack of them can't shoot backward.
-function Aim.reach(build: BuildRules.Build, index: number): number
-	-- A drone turns freely in the air.
-	if Parts.list[build[index].id].gap then
-		return 180
-	end
-	local reach = Aim.FIXED
-	local at: number? = index
-	while at do
-		local placed = build[at]
-		reach = math.max(reach, Aim.joint(placed.id) or 0)
-		at = placed.parent
-	end
-	return reach
+function Aim.reach(id: string): number
+	local gun = Parts.list[id].gun
+	return if gun and gun.punch then Aim.PUNCH else Aim.ALL_AROUND
 end
 
 -- Which way a mech turns to face what its pilot aims at: the x and z of a flat direction, 1 long.

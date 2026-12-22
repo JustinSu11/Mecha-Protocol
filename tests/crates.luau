@@ -28,13 +28,12 @@ for id, crate in Crates.list do
 end
 
 -- Opening gives a main part of the chosen type and three smaller parts of the crate's lowest grade.
--- The design doc names their six types.
-local SMALLER = { Beam = true, RamPlate = true, Hinge = true, BallJoint = true, Arm = true, Tail = true }
+-- The design doc names their three types.
+local SMALLER = { RamPlate = true, Thruster = true, HoverStabilizer = true }
 local kinds = {
 	Weapon = { Weapon = true },
 	Movement = { Movement = true },
-	Structure = { Structure = true, Cpu = true },
-	Utility = { Utility = true, Joint = true, Arm = true },
+	Utility = { Utility = true, Structure = true },
 }
 for id, crate in Crates.list do
 	local lowest = 12
@@ -72,14 +71,14 @@ for id, crate in Crates.list do
 	for _, choice in Crates.CHOICES do
 		local main, extra = Crates.chances(crate, choice)
 		local mains, extras = check(main, `{id} {choice}`), check(extra, `{id} extras`)
-		-- All six types are equally likely.
+		-- All three types are equally likely.
 		local byType: { [string]: number } = {}
 		for _, chance in extra do
 			local job = Parts.jobs[chance.id]
 			byType[job] = (byType[job] or 0) + chance.percent
 		end
 		for job in SMALLER do
-			assert(math.abs(byType[job] - 100 / 6) < 2e-4, `{id} adds a {job} in {byType[job]}% of cases`)
+			assert(math.abs(byType[job] - 100 / 3) < 2e-4, `{id} adds a {job} in {byType[job]}% of cases`)
 		end
 		for _ = 1, 300 do
 			local parts = Crates.open(crate, choice, math.random)
@@ -126,8 +125,8 @@ assert(Crates.deservesAlert(Crates.list.Lockbox, 7) and not Crates.deservesAlert
 assert(Crates.deservesAlert(Crates.list.Kingpin, 11) and not Crates.deservesAlert(Crates.list.Contraband, 10))
 
 -- Several crates opened at once share one animation and one alert, for the best part.
-assert(Crates.best({ "JunkCannon", "JunkBeam", "RiotLeg", "StreetCannon", "RiotCannon" }) == "RiotLeg")
-assert(Crates.best({ "JunkCannon", "JunkBeam" }) == "JunkCannon")
+assert(Crates.best({ "JunkCannon", "JunkRamPlate", "RiotLeg", "StreetCannon", "RiotCannon" }) == "RiotLeg")
+assert(Crates.best({ "JunkCannon", "JunkRamPlate" }) == "JunkCannon")
 print("ok: every crate adds up to 100%, rolls exactly its odds and gives the chosen type")
 
 -- A crate's card shows the grade it gives most often, from the odds tables in the design doc.

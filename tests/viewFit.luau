@@ -34,4 +34,15 @@ for _, size in { mech, wide, tower } do
 		assert(most > 0.6, `needlessly small at {aspect}: {most}`)
 	end
 end
+
+-- Shop cards show a part bigger than its frame. A playtest on 2026-12-22 found the top and bottom of tall legs cut off.
+local MOST = 1.24
+for _, size in { mech, wide, tower, { X = 12, Y = 60, Z = 16 }, { X = 40, Y = 43, Z = 18 }, { X = 30, Y = 8, Z = 30 } } do
+	local grow = ViewFit.grow(size, TILT, FIELD, MOST)
+	-- So wide a picture that only its height counts.
+	local tall = reach(size, 100, ViewFit.around(size, FIELD)) * grow
+	assert(tall <= 1, `the card cuts off a part {size.Y} studs high: {tall}`)
+	assert(grow >= 1 and grow <= MOST, "never smaller than its frame")
+end
+assert(ViewFit.grow({ X = 30, Y = 8, Z = 30 }, TILT, FIELD, MOST) == MOST, "a flat part still fills its card")
 print("ok: a turning mech always fits its picture")

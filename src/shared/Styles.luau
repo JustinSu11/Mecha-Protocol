@@ -528,25 +528,6 @@ local list: { [string]: Set } = {
 			},
 		},
 	},
-	Cpu = {
-		order = "ACDBADCBDCAB",
-		styles = {
-			{ name = "Core" },
-			{
-				name = "Armored",
-				gains = "30% more health",
-				pays = "50% heavier",
-				times = { health = 1.3, weight = 1.5 },
-			},
-			{
-				name = "Light",
-				gains = "40% lighter",
-				pays = "25% less health",
-				times = { weight = 0.6, health = 0.75 },
-			},
-			{ name = "Overclocked", pays = "25% less health", passive = "Overclock", times = { health = 0.75 } },
-		},
-	},
 	RamPlate = {
 		order = "ADCBDCBACBAD",
 		styles = {
@@ -561,110 +542,6 @@ local list: { [string]: Set } = {
 			{ name = "Braced", pays = "10% less collision damage dealt", passive = "Brace", times = { impact = 0.9 } },
 		},
 	},
-	Beam = {
-		order = "ACDBABDCCDBA",
-		styles = {
-			{ name = "Beam" },
-			{
-				name = "Reinforced",
-				gains = "30% more health",
-				pays = "40% heavier",
-				times = { health = 1.3, weight = 1.4 },
-			},
-			{
-				name = "Light",
-				gains = "35% lighter",
-				pays = "25% less health",
-				times = { weight = 0.65, health = 0.75 },
-			},
-			{ name = "Balanced", pays = "10% less health", passive = "Balance", times = { health = 0.9 } },
-		},
-	},
-	Hinge = {
-		order = "ADCBDBCACBAD",
-		styles = {
-			{ name = "Hinge" },
-			{ name = "Tough", gains = "40% more health", pays = "40% heavier", times = { health = 1.4, weight = 1.4 } },
-			{
-				name = "Light",
-				gains = "40% lighter",
-				pays = "25% less health",
-				times = { weight = 0.6, health = 0.75 },
-			},
-			{
-				name = "Wide",
-				gains = "Guns behind it reach 20 degrees further",
-				pays = "25% less health",
-				times = { health = 0.75 },
-				sets = { reach = 20 },
-			},
-		},
-	},
-	BallJoint = {
-		order = "ABCDDBACCDAB",
-		styles = {
-			{ name = "Ball joint" },
-			{ name = "Tough", gains = "40% more health", pays = "40% heavier", times = { health = 1.4, weight = 1.4 } },
-			{
-				name = "Light",
-				gains = "40% lighter",
-				pays = "25% less health",
-				times = { weight = 0.6, health = 0.75 },
-			},
-			{
-				name = "Wide",
-				gains = "Guns behind it reach 15 degrees further",
-				pays = "25% less health",
-				times = { health = 0.75 },
-				sets = { reach = 15 },
-			},
-		},
-	},
-	Arm = {
-		order = "ABCDADCBDCAB",
-		styles = {
-			{ name = "Arm" },
-			{
-				name = "Tough",
-				gains = "35% more health",
-				pays = "40% heavier",
-				times = { health = 1.35, weight = 1.4 },
-			},
-			{
-				name = "Light",
-				gains = "40% lighter",
-				pays = "25% less health",
-				times = { weight = 0.6, health = 0.75 },
-			},
-			{ name = "Swinger", pays = "15% less health", passive = "Follow-through", times = { health = 0.85 } },
-		},
-	},
-	Tail = {
-		order = "ACDBCBDADCAB",
-		styles = {
-			{ name = "Tail" },
-			{
-				name = "Tough",
-				gains = "35% more health",
-				pays = "40% heavier",
-				times = { health = 1.35, weight = 1.4 },
-			},
-			{
-				name = "Light",
-				gains = "40% lighter",
-				pays = "25% less health",
-				times = { weight = 0.6, health = 0.75 },
-			},
-			{
-				name = "Spiked",
-				gains = "Deals three times the collision damage of a plain tail",
-				pays = "20% less health",
-				times = { health = 0.8 },
-				-- A plain tail has the usual 2 of `Damage` at every grade, so this doesn't grow with the grade either.
-				sets = { impact = 6 },
-			},
-		},
-	},
 	Thruster = {
 		order = "ACBDBDACBDCA",
 		styles = {
@@ -676,10 +553,10 @@ local list: { [string]: Set } = {
 				times = { thrust = 1.3, health = 0.6 },
 			},
 			{
-				name = "Light",
-				gains = "40% lighter",
+				name = "Rocket fist",
 				pays = "15% less thrust",
-				times = { weight = 0.6, thrust = 0.85 },
+				passive = "Follow-through",
+				times = { thrust = 0.85 },
 			},
 			{ name = "Ramjet", pays = "15% less thrust", passive = "Ramjet", times = { thrust = 0.85 } },
 		},
@@ -696,17 +573,15 @@ local list: { [string]: Set } = {
 				sets = { steady = 0.1 },
 			},
 			{
-				name = "Light",
-				gains = "40% lighter",
+				name = "Overclocked",
 				pays = "Leaves 35% of a spin",
-				times = { weight = 0.6 },
+				passive = "Overclock",
 				sets = { steady = 0.35 },
 			},
 			{
-				name = "Loose",
-				gains = "Leaves half of a spin, for builds that want to spin a little. 40% more health",
-				pays = "Holds the mech steady the least",
-				times = { health = 1.4 },
+				name = "Balanced",
+				pays = "Leaves half of a spin",
+				passive = "Balance",
 				sets = { steady = 0.5 },
 			},
 		},

@@ -32,11 +32,17 @@ function PartPreview.aim(view: ViewportFrame, turn: number)
 			and room.X > 0
 			and room.Y > 0
 		then ViewFit.distance(size, TILT, math.rad(FIELD), room.X / room.Y)
-		else size.Magnitude / 2 / math.tan(math.rad(FIELD / 2)) * 1.05
+		else ViewFit.around(size, math.rad(FIELD))
 	local shows = view:GetAttribute("Shows")
 	local isPad = typeof(shows) == "string" and Parts.jobs[shows] == "HoverPad"
 	local around = CFrame.Angles(0, turn, 0) * CFrame.Angles(if isPad then PAD_TILT else TILT, 0, 0)
 	camera.CFrame = CFrame.new(frame.Position) * around * CFrame.new(0, 0, distance)
+end
+
+-- How much bigger than its frame the window of a part can be, up to `most`, without cutting off its top or bottom.
+function PartPreview.grow(id: string, most: number): number
+	local size = Parts.list[id].size
+	return ViewFit.grow({ X = size[1], Y = size[2], Z = size[3] }, TILT, math.rad(FIELD), most)
 end
 
 -- Takes out whatever the window shows. Its outline and labels stay.

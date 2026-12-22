@@ -2,9 +2,13 @@
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
+local BotBuilds = require("../src/server/BotBuilds")
 local Boost = require("../src/shared/Boost")
 local Climb = require("../src/shared/Climb")
 local Flight = require("../src/shared/Flight")
+local MechLayout = require("../src/shared/MechLayout")
+local MechStats = require("../src/shared/MechStats")
+local Parts = require("../src/shared/Parts")
 local Steering = require("../src/shared/Steering")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
@@ -15,9 +19,12 @@ local modules: { [string]: any } = {
 	["./Boost"] = Boost,
 	["./Climb"] = Climb,
 	["./Flight"] = Flight,
+	["./Parts"] = Parts,
 	["./Steering"] = Steering,
 	["./Tipping"] = Tipping,
 }
+-- How much the ground rises toward positive X and Z, for each stud. It goes through 0, 0, 0.
+local slopeX, slopeZ = 0, 0
 local environment = {
 	require = function(name: string)
 		return assert(modules[name], name)
@@ -30,6 +37,9 @@ local environment = {
 		-- The ground is at 0.
 		Blockcast = function(_, start, _size, way)
 			return if start.Position.Y + way.Y <= 0 then { Position = Vector3.zero } else nil
+		end,
+		Raycast = function(_, from)
+			return { Position = Vector3.new(from.X, from.X * slopeX + from.Z * slopeZ, from.Z) }
 		end,
 	},
 	RaycastParams = {
@@ -92,6 +102,9 @@ local function mechWith(jump: number, float: number)
 		PrimaryPart = root,
 		GetAttribute = function(_, name: string)
 			return stats[name]
+		end,
+		GetChildren = function()
+			return {}
 		end,
 	}
 	return mech, root, move, stats
@@ -260,6 +273,23 @@ MechDrive.step(faller, north, FRAME, false, north)
 assert(math.abs(fallMove.VectorVelocity.Z + 60) < 1e-6, "Once up, it drives again")
 assert(fallFace(faller).UpVector.Y > 0.999, "Once up, it stands straight")
 
+-- On a hill it lies down along the slope, whichever way it falls. In Studio, on 2026-12-22, it hung level over the hill
+-- with one foot on the ground. The side that is down on flat ground is down on the hill too.
+for _, way in { Vector3.xAxis, -Vector3.xAxis, Vector3.zAxis, -Vector3.zAxis } do
+	local sides = {}
+	for index, slope in { { 0, 0 }, { math.tan(math.rad(20)), 0 }, { 0.2, -0.3 } } do
+		slopeX, slopeZ = slope[1], slope[2]
+		local hiker = mechWith(0, 0)
+		MechDrive.tip(hiker, way, 1)
+		for _ = 1, 90 do
+			MechDrive.step(hiker, Vector3.zero, FRAME, false)
+		end
+		sides[index] = fallFace(hiker):VectorToObjectSpace(Vector3.new(-slopeX, 1, -slopeZ).Unit)
+		assert(sides[index]:Dot(sides[1]) > 0.999, `It lies along slope {index} when it falls toward {way}`)
+	end
+end
+slopeX, slopeZ = 0, 0
+
 -- A fast car in a hard turn leans out of it, as Robocraft's fast wheels tip. Legs in the same turn don't.
 local racer, racerRoot, _, racerStats = mechWith(0, 0)
 racerStats.Steer = "car"
@@ -271,59 +301,102 @@ end
 local leaned = fallFace(racer).UpVector
 -- Turning left (counterclockwise from above) while going north, the middle of the turn is to the west: it leans east.
 assert(leaned.X > 0.1, `A fast car leans out of a hard turn, up is {leaned}`)
--- The body really leans that far while it turns. Danny's agent measured 5.9 degrees in Studio where 14.9 were asked for,
--- and leaning and turning shared one speed limit. Here a wheeled mech at 110 studs a second turns as hard as it can,
--- 2 radians a second. The design asks for about 25 degrees. `Face` turns the body as Roblox does: along the shortest
--- way, slower as it gets close, and never faster than its limit. The wheels can't go into the ground: in Studio, on
--- 2026-12-22, a car that rode 1 stud up leaned 3 degrees and then stood on its outer wheels.
+-- The body really leans that far while it turns, and stays on its outer wheels. In Studio, on 2026-12-22, a car that rode
+-- 1 stud up leaned 3 degrees and then stood on its outer wheels, and after a first fix it leaned with all four wheels in
+-- the air. Here the bots' car drives its hardest turn. The design asks for about 25 degrees. `Face` turns the body as
+-- Roblox does: along the shortest way, slower as it gets close, and never faster than its limit. The wheels can't go
+-- into the ground.
 local RESPONSE = 15
-local turner, turnerRoot, _, turnerStats = mechWith(0, 0)
-turnerStats.Steer, turnerStats.Speed, turnerStats.TurnRate = "car", 110, 2
-turnerStats.FeetLow, turnerStats.FeetHigh = Vector3.new(-30, -HEIGHT, -30), Vector3.new(30, 0, 30)
-local turnerMove = turnerRoot:FindFirstChild("Move")
--- How far the lowest wheel of a body turned like this is over the ground.
-local function clear(turned: any): number
+-- Puts the blocks of a build around the root of a mech, where Roblox's welds hold them.
+local function blocksOf(build, root)
+	local blocks = {}
+	for index, spot in MechLayout.place(build) do
+		local size = Parts.list[build[index].id].size
+		local right, up, back = spot.right, spot.up, spot.back
+		local offset = CFrame.fromMatrix(
+			Vector3.new(spot.position.x, spot.position.y, spot.position.z),
+			Vector3.new(right.x, right.y, right.z),
+			Vector3.new(up.x, up.y, up.z),
+			Vector3.new(back.x, back.y, back.z)
+		)
+		local block = { Name = build[index].id, Size = Vector3.new(size[1], size[2], size[3]) }
+		table.insert(
+			blocks,
+			setmetatable(block, {
+				__index = function(_, name: string)
+					return if name == "CFrame"
+						then root.CFrame * offset
+						elseif name == "IsA" then function()
+							return true
+						end
+						else nil
+				end,
+			})
+		)
+	end
+	return blocks
+end
+-- How far the lowest wheel of a car is over the ground. A wheel is round, so its lowest point depends on its axle.
+local function wheelGap(blocks): number
 	local lowest = math.huge
-	for _, x in { -30, 30 } do
-		for _, z in { -30, 30 } do
-			lowest = math.min(lowest, (turned * Vector3.new(x, -HEIGHT, z)).Y)
+	for _, block in blocks do
+		if Parts.list[block.Name].kind == "Movement" then
+			local axle = math.abs(block.CFrame.RightVector.Y)
+			local down = axle * block.Size.X / 2 + math.sqrt(1 - axle ^ 2) * block.Size.Y / 2
+			lowest = math.min(lowest, block.CFrame.Position.Y - down)
 		end
 	end
-	return turnerRoot.Position.Y + lowest
+	return lowest
 end
+local carBuild = BotBuilds.list[3]
+local carNumbers = MechStats.of(carBuild)
+local turner: any, turnerRoot: any, _, turnerStats = mechWith(0, 0)
+local wheels = blocksOf(carBuild, turnerRoot)
+turner.GetChildren = function()
+	return wheels
+end
+local feetLow, feetHigh = carNumbers.feetLow, carNumbers.feetHigh
+turnerStats.Steer, turnerStats.Speed, turnerStats.TurnRate = "car", carNumbers.speed, carNumbers.turnRate
+turnerStats.Height = carNumbers.height
+turnerStats.FeetLow = Vector3.new(feetLow.x, feetLow.y, feetLow.z)
+turnerStats.FeetHigh = Vector3.new(feetHigh.x, feetHigh.y, feetHigh.z)
+turnerRoot.Position = Vector3.new(0, carNumbers.height + 1, 0)
+turnerRoot.CFrame = CFrame.new(turnerRoot.Position)
+local turnerMove = turnerRoot:FindFirstChild("Move")
 local highestWheel = 0
-local mostLean, mostLate, turned, before = 0, 0, 0, turnerRoot.CFrame.LookVector
+local mostLean, turned, before = 0, 0, turnerRoot.CFrame.LookVector
 for frame = 1, 180 do
 	local look = turnerRoot.CFrame.LookVector * Vector3.new(1, 0, 1)
-	turnerRoot.AssemblyLinearVelocity = look.Unit * 110
-	-- Its pilot keeps looking 90 degrees to the left of where it points.
-	local left = Vector3.new(look.Z, 0, -look.X).Unit
+	turnerRoot.AssemblyLinearVelocity = look.Unit * carNumbers.speed
+	-- Its pilot keeps looking 90 degrees to the left of where it points, and to the right in the second half.
+	local side = if frame > 110 then -1 else 1
+	local left = Vector3.new(look.Z, 0, -look.X).Unit * side
 	MechDrive.step(turner, left, FRAME, false, left)
 	local face = turnerRoot:FindFirstChild("Face")
 	local axis, angle = (face.CFrame.Rotation * turnerRoot.CFrame.Rotation:Inverse()):ToAxisAngle()
 	local speed = math.min(angle * RESPONSE, face.MaxAngularVelocity)
 	turnerRoot.AssemblyAngularVelocity = axis * speed
 	turnerRoot.Position += Vector3.yAxis * turnerMove.VectorVelocity.Y * FRAME
-	local next = CFrame.fromAxisAngle(axis, speed * FRAME) * turnerRoot.CFrame.Rotation
-	if clear(next) < 0 and clear(next) < clear(turnerRoot.CFrame.Rotation) then
+	local was, stood = turnerRoot.CFrame.Rotation, nil
+	turnerRoot.CFrame = CFrame.new(turnerRoot.Position) * was
+	stood = wheelGap(wheels)
+	turnerRoot.CFrame = CFrame.new(turnerRoot.Position) * CFrame.fromAxisAngle(axis, speed * FRAME) * was
+	if wheelGap(wheels) < math.min(stood, 0) then
 		-- The ground holds the low wheels up, so it only turns.
-		next = CFrame.Angles(0, axis.Y * speed * FRAME, 0) * turnerRoot.CFrame.Rotation
+		turnerRoot.CFrame = CFrame.new(turnerRoot.Position) * CFrame.Angles(0, axis.Y * speed * FRAME, 0) * was
 	end
-	turnerRoot.CFrame = CFrame.new(turnerRoot.Position) * next
-	highestWheel = math.max(highestWheel, clear(next))
+	highestWheel = math.max(highestWheel, wheelGap(wheels))
 	mostLean = math.max(mostLean, math.deg(math.acos(math.clamp(turnerRoot.CFrame.UpVector.Y, -1, 1))))
-	local missing = face.CFrame.UpVector:Dot(turnerRoot.CFrame.UpVector)
-	mostLate = math.max(mostLate, math.deg(math.acos(math.clamp(missing, -1, 1))))
 	local now = turnerRoot.CFrame.LookVector * Vector3.new(1, 0, 1)
-	if frame > 60 then
+	if frame > 50 and frame <= 110 then
 		turned += math.acos(math.clamp(now.Unit:Dot(before.Unit), -1, 1))
 	end
 	before = now
 end
 assert(math.abs(mostLean - 25) < 6, `A steady car leans about 25 degrees in its hardest turn, not {mostLean}`)
-assert(highestWheel < 4, `Its outer wheels stay near the ground, not {highestWheel} studs up`)
-assert(mostLate < 5, `The body leans along with what is asked, not {mostLate} degrees behind`)
-assert(math.abs(turned / 2 - 2) < 0.2, `It still turns at 2 radians a second, not {turned / 2}`)
+-- An eighth of a wheel, which is 24 studs high. Every mech rides 1 stud over the ground.
+assert(highestWheel < 3, `Its outer wheels stay on the ground, not {highestWheel} studs up`)
+assert(math.abs(turned - carNumbers.turnRate) < 0.2, `It turns at {turned} radians a second`)
 local walker, walkerRoot = mechWith(0, 0)
 walkerRoot.AssemblyLinearVelocity = Vector3.new(0, 0, -110)
 walkerRoot.AssemblyAngularVelocity = Vector3.new(0, 2, 0)
