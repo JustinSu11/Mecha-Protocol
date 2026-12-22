@@ -206,3 +206,56 @@ near(lights.Extra.Attachment0.CFrame.Position, 4, 0, 0, "A light this device lea
 
 assert(WakeMotion.of(template("Nonsense", {}), all) == nil, "An unknown motion leaves the effect alone")
 print("ok: the eye and its rings, the clock on both sides, the ratchet, the compass, the fan and the cycle")
+
+-- A broken attachment reference survives a source-only check but disappears on the player.
+local packageRoot = roblox.deserializeModel(fs.readFile("models/effects/PartWakes.rbxm"))[1]
+local seen: { [string]: boolean } = {}
+for _, folder in packageRoot:GetChildren() do
+	assert(not seen[folder.Name], folder.Name)
+	seen[folder.Name] = true
+	for _, reduced in { false, true } do
+		local effect = folder.Wake:Clone()
+		local function visible(item: any): boolean
+			return not reduced or item.Name == "Ribbon" or item.Name == "Halo"
+		end
+		local tickEffect = assert(WakeMotion.of(effect, visible))
+		local beams: { any } = {}
+		for _, item in effect:GetChildren() do
+			if item:IsA("Beam") then
+				assert(item.Attachment0.Parent == effect and item.Attachment1.Parent == effect, folder.Name)
+				assert(not item.Enabled, "The client enables only the beams it needs")
+				if visible(item) then
+					table.insert(beams, item)
+				end
+			end
+		end
+		assert(if reduced then #beams == 2 else #beams > 2, folder.Name)
+		tickEffect(0, FRONT)
+		local starts: { any } = {}
+		for i, b in beams do
+			starts[i] = { width = b.Width0, at = b.Attachment0.CFrame.Position, changed = false }
+		end
+		for frame = 1, 24 do
+			tickEffect(frame / 8, FRONT)
+			for i, b in beams do
+				local start = starts[i]
+				if math.abs(start.width - b.Width0) > 0.001 then
+					start.changed = true
+				end
+			end
+		end
+		for i, b in beams do
+			local start = starts[i]
+			assert(start.changed and math.abs(start.width - b.Width0) < 0.001, folder.Name)
+			assert((start.at - b.Attachment0.CFrame.Position).Magnitude < 0.001, folder.Name)
+		end
+	end
+end
+for _, kind in { "Plate", "RamPlate", "Shield", "Seeker", "RepairBeam" } do
+	for _, grade in { "Warlord", "Colossus", "Cataclysm", "Extinction", "God", "Forbidden" } do
+		if kind == "Seeker" or kind == "RepairBeam" or grade == "God" or grade == "Forbidden" then
+			assert(seen[grade .. kind], grade .. kind)
+		end
+	end
+end
+print("ok: all eighteen part wakes cycle in full and reduced detail")
