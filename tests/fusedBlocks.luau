@@ -138,5 +138,11 @@ local heavy = PartBlock.create("HeavyGodFrame", 1, frame)
 assert(partsIn(heavy) == 1, "A heavy block borrows the wrong look")
 assert(heavy.MaterialVariant == "HeavyBlock", "A heavy block has no pattern")
 assert(PartBlock.create("GodFrame", 1, frame).MaterialVariant == "", "A medium look keeps the finish of its model")
-assert(PartBlock.create("LightJunkSlope", 1, frame).MaterialVariant == "LightBlock", "A light slope has no pattern")
+-- A tile covers one cell from edge to edge. Roblox starts them in the middle of a mesh, so one of a single cell needs the
+-- pattern that is moved by half a tile, and one of two cells doesn't.
+local light = PartBlock.create("LightJunkSlope", 1, frame)
+assert(
+	light.ClassName == "MeshPart" and light.MaterialVariant == "LightBlockHalf",
+	"The tiles of a light slope are off"
+)
 print("ok: a shape is one moving block, and a body block one for each mesh")
