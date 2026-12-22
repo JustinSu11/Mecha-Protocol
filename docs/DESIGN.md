@@ -1716,13 +1716,14 @@ Built in this order. "State" is how far each one is:
 
 | Step | What | Robux | Price reference | State |
 | --- | --- | --- | --- | --- |
-| 1 | [Starter pack](#small-items) with fixed contents | 59 | RIVALS starter bundle 59 | In work |
+| 1 | [Starter pack](#small-items) with fixed contents | 59 | RIVALS starter bundle 59 | Built, no product yet |
 | 2 | [Season 1](#season-pass) pass | 480 | Blade Ball pass 480, RIVALS deluxe season bundle 749 | Server and tab built, no first day yet |
 | 2 | 1 level skip | 99 | RIVALS 99 | Built, no product yet |
 | 2 | 10 level skips | 799 | RIVALS 799 | Built, no product yet |
 | 3 | A whole mech look, one new set a month | 799 | RIVALS set 799 | Needs references and a preview for Justin first |
 | 3 | One piece of a look | 399 to 499 | RIVALS piece 499 | Same |
-| 4 | Pilot ranks, and one new item a week | Free, or the item's price | | Not designed |
+| 4 | [Pilot ranks](#pilot-ranks) | Free | | Built |
+| 4 | One new item a week | The item's price | | Not designed |
 | 5 | Ads and paid creators | | | Prepared only. Spending needs a person's yes |
 
 - **Everyone starts a season with its first 2 levels done.** People finish more often when a card is already started ([the study](https://www.coglode.com/nuggets/endowed-progress-effect) was about a car wash, so we measure it).
@@ -1795,6 +1796,24 @@ Justin decided on 2026-12-21 that the words over a pilot's head are titles, earn
 - "Top of the Heap" comes from the [weekly leaderboard](#leaderboard-tablet) and lasts while the player holds it.
 - Season 1's titles, Claude's names after the mechyard theme: free track Yard Hand (level 8), Crane Jockey (24) and Mechyard Regular (48); premium track Hot Welder (5), Chrome Polisher (20), Foreman (45) and Yard Boss (50).
 - The Titles button in Inventory opens the menu to pick one. It lists every title with how to earn it, the player's own first, and their pilot stands beside it. Where the button is, is Claude's choice.
+
+### Pilot ranks
+
+Part of the [shop plan](#shop-plan) Justin approved on 2026-12-22: regulars get a rank from the days they played, never from spending. The numbers and names are Claude's choices, after [Warframe's Daily Tribute](https://wiki.warframe.com/Daily_Tribute), which counts all days ever played and takes nothing away for a day off.
+
+| Days played | Title | Scrap |
+| --- | --- | --- |
+| 3 | Fresh Clone | 400 |
+| 7 | Deckhand | 800 |
+| 14 | Rig Pilot | 1,200 |
+| 30 | Veteran | 1,600 |
+| 60 | Old Hand | 2,400 |
+| 100 | Iron Pilot | 3,200 |
+| 200 | Living Legend | 4,800 |
+
+- A day counts once, in UTC, with the first match in which the player deals damage. Days don't have to be in a row, and there is no reminder about a missed one.
+- A rank is a [title](#titles), so it shows over the pilot's head and in the Titles menu, which also says how many days they have. The match results name a new one.
+- The Scrap comes by itself. A rank never gives a crate or a part, and Robux can't buy a day.
 
 ### Season themes
 
