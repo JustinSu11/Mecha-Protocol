@@ -169,6 +169,26 @@ local function mortar(colors: Colors, streams: { Stream }, isFull: boolean): Aur
 	}
 end
 
+-- Behind the rounds on top of a flak gun, smaller toward its end.
+local FLAK_SHARDS: { Shard } = {
+	{ middle = { 0.6, 9.4, 5 }, size = { 1.6, 3, 1 }, lean = -14 },
+	{ middle = { -1, 10.6, 9 }, size = { 1.3, 2.5, 0.8 }, lean = 18 },
+	{ middle = { 0.4, 11.6, 12.5 }, size = { 0.9, 1.9, 0.5 }, lean = -8 },
+}
+
+-- The aura of a flak gun: flames over its housing, behind the two barrels, which stay free.
+local function flak(colors: Colors, streams: { Stream }, isFull: boolean): Aura
+	return {
+		follow = "Barrel",
+		middle = { 0, overGun(streams) + 2, 6 },
+		size = { 7, 1.5, 13 },
+		lean = 0,
+		streams = streams,
+		glow = { color = colors.body, reach = if isFull then 30 else 19, bright = if isFull then 2.5 else 1.2 },
+		shards = if isFull then FLAK_SHARDS else {},
+	}
+end
+
 -- The aura of a leg that goes on the side of a mech: flames along the back of its longest blade, and a ring around its foot.
 type Blade = { follow: string, middle: { number }, size: { number }, lean: number, shards: { Shard }, ring: number }
 local function legWith(foot: { number }, blade: Blade): (Colors, { Stream }, boolean) -> Aura
@@ -304,6 +324,7 @@ local SHAPES: { [string]: { fit: (Colors, { Stream }, boolean) -> Aura, scale: n
 	Scattergun = { fit = housing, scale = 0.6 },
 	Launcher = { fit = launcher, scale = 0.75 },
 	Mortar = { fit = mortar, scale = 0.6 },
+	Flak = { fit = flak, scale = 0.65 },
 }
 
 Auras.list = {} :: { [string]: Aura }

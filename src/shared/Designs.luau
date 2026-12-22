@@ -306,6 +306,54 @@ Designs.list = {
 		{ name = "Three Moons", set = "Event Horizon" },
 		{ name = "Unsaid", set = "Forbidden Knowledge" },
 	},
+	JunkFlak = {
+		{ name = "Scrap Whistle" },
+		{ name = "Tin Woodpecker" },
+	},
+	SalvageFlak = {
+		{ name = "Muffler Twins" },
+		{ name = "Crane Cousin" },
+	},
+	StreetFlak = {
+		{ name = "Skylight" },
+		{ name = "Antenna Row" },
+	},
+	RiotFlak = {
+		{ name = "Fire Hose" },
+		{ name = "Four Sirens" },
+	},
+	MilitaryFlak = {
+		{ name = "Barrage Watch" },
+		{ name = "Cloud Counter" },
+	},
+	SiegeFlak = {
+		{ name = "Hook and Chain" },
+		{ name = "Bulkhead Four" },
+	},
+	WarlordFlak = {
+		{ name = "Crown Splitter", set = "Blood Throne" },
+		{ name = "Beast Jaw", set = "Beastmaster" },
+	},
+	ColossusFlak = {
+		{ name = "Rolling Boulder", set = "Living Mountain" },
+		{ name = "Icebreaker Row", set = "Glacier" },
+	},
+	CataclysmFlak = {
+		{ name = "Eye of the Gale", set = "Hurricane" },
+		{ name = "Fallout Whistle", set = "Doomsday" },
+	},
+	ExtinctionFlak = {
+		{ name = "Harvest Moon", set = "Reaper" },
+		{ name = "Frozen Watch", set = "Ice Age" },
+	},
+	GodFlak = {
+		{ name = "Feathered Choir", set = "Seraph" },
+		{ name = "Wanderer's Lantern", set = "Pilgrim" },
+	},
+	ForbiddenFlak = {
+		{ name = "Midnight Minute", set = "Zero Hour" },
+		{ name = "Bad Dream", set = "Nightmare" },
+	},
 } :: { [string]: { Design } }
 
 return Designs

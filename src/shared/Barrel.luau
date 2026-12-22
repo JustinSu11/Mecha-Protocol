@@ -120,7 +120,7 @@ local MOUTHS: { [string]: Vector3 } = {
 local LEAN = math.rad(28)
 
 -- The guns whose model is held on both sides, so it can hang either way up.
-local HELD_ON_BOTH_SIDES = { Railgun = true, Scattergun = true, Launcher = true }
+local HELD_ON_BOTH_SIDES = { Railgun = true, Scattergun = true, Launcher = true, Flak = true }
 
 -- How far the model of a gun turns around its own barrel to stand upright, in the space of its block. `frame` is where the
 -- block goes on a mech that stands upright. Every gun is mounted by its left side, so without this it hangs upside
