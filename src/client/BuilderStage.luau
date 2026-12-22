@@ -19,7 +19,7 @@ local ORIGIN = Vector3.new(0, 4000, 0)
 -- much smaller and the camera that much closer, which looks the same. Only the stage knows: it gets and gives full studs.
 local SCALE = if UserInputService.TouchEnabled then 1 / 8 else 1
 local BORROWED = Color3.fromRGB(150, 150, 155)
--- Parts that nothing joins to the CPU.
+-- Parts that nothing joins to the rest of the mech.
 local LOOSE = Color3.fromRGB(230, 60, 45)
 local SNAP = Color3.fromRGB(90, 230, 255)
 local FLOOR = 480
@@ -30,12 +30,12 @@ local BAY_COLOR = Color3.fromRGB(128, 136, 150)
 -- The floor's lines are this far apart, in studs: one grid cell, the size of a cube.
 local SQUARE = MechLayout.CELL
 local NEAREST, FURTHEST = 60, 520
--- How far the camera's target may wander from the CPU, in studs.
+-- How far the camera's target may wander from the middle of the grid, in studs.
 local ROAM = 160
 -- How fast the camera flies while it looks through the crosshair, in studs a second.
 local FLY_SPEED = 140
 
--- What the pointer is on: a placed part, or the mark of a free snap. `point` is where, measured from the CPU.
+-- What the pointer is on: a placed part, or the mark of a free snap. `point` is where, measured from the middle of the grid.
 -- `normal` is which way the side that was hit faces.
 export type Hit = { index: number?, parent: number?, snap: number?, point: MechLayout.Vec, normal: MechLayout.Vec }
 -- A part shown before it is added. It turns red when it can't go there.
@@ -70,7 +70,7 @@ local function toVector(v: MechLayout.Vec): Vector3
 	return Vector3.new(v.x, v.y, v.z)
 end
 
--- Where something this far from the CPU is on the stage.
+-- Where something this far from the middle of the grid is on the stage.
 local function onStage(from: Vector3): Vector3
 	return ORIGIN + from * SCALE
 end
@@ -216,7 +216,7 @@ function BuilderStage.new(camera: Camera): Stage
 	-- The view when the camera was last placed. After a phone is turned, this still says how the mech filled it before.
 	local view = seen()
 
-	-- Where the camera is while it looks through the crosshair, measured from the CPU. Missing while it circles the mech.
+	-- Where the camera is while it looks through the crosshair, measured from the middle of the grid. Missing while it circles the mech.
 	local eye: Vector3? = nil
 
 	local function aim()
@@ -413,7 +413,7 @@ function BuilderStage.new(camera: Camera): Stage
 		end
 	end
 
-	-- A thin wall where the mirror runs, `x` studs right of the CPU's middle, while the mirror is on.
+	-- A thin wall where the mirror runs, `x` studs right of the middle of the grid, while the mirror is on.
 	function stage.mirror(shown: boolean, x: number)
 		mirrorShown, mirrorX = shown, x
 		placeGuides()

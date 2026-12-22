@@ -114,23 +114,20 @@ function Crates.oddsText(crate: Crate, grade: number): string?
 end
 
 -- What a player can choose between before opening a crate, and which kinds of part each choice can give.
-Crates.CHOICES = { "Weapon", "Movement", "Structure", "Utility" }
+Crates.CHOICES = { "Weapon", "Movement", "Utility" }
 local choiceOf: { [Parts.Kind]: string } = {
 	Weapon = "Weapon",
 	Movement = "Movement",
-	Structure = "Structure",
-	Cpu = "Structure",
+	Structure = "Utility",
 	Utility = "Utility",
 	Joint = "Utility",
-	Arm = "Utility",
 }
--- How many smaller parts come with the main one, and the types they can be. Big builds need many of these. Until
--- 2026-12-22 they were structure parts, and most of those were body blocks, which are free now.
+-- How many smaller parts come with the main one, and the types they can be. PartPrices has them at half price.
 local EXTRAS = 3
-local EXTRA_JOBS = { "Arm", "BallJoint", "Beam", "Hinge", "RamPlate", "Tail" }
+Crates.EXTRA_JOBS = { "BallJoint", "HoverStabilizer", "RamPlate", "Thruster" }
 
 -- The jobs that a choice can give as the main part, each just as likely.
-local mainJobs: { [string]: { string } } = { Weapon = {}, Movement = {}, Structure = {}, Utility = {} }
+local mainJobs: { [string]: { string } } = { Weapon = {}, Movement = {}, Utility = {} }
 for job in Grades.parts do
 	table.insert(mainJobs[choiceOf[Parts.list[`Junk{job}`].kind]], job)
 end
@@ -171,7 +168,7 @@ function Crates.chances(crate: Crate, choice: string): ({ Chance }, { Chance })
 			split(main, mainJobs[choice], grade, percent)
 		end
 	end
-	split(extra, EXTRA_JOBS, lowestGrade(crate), 100)
+	split(extra, Crates.EXTRA_JOBS, lowestGrade(crate), 100)
 	return main, extra
 end
 
@@ -190,7 +187,7 @@ function Crates.open(crate: Crate, choice: string, random: () -> number, dry: nu
 	-- The lowest roll always gives the best grade.
 	local parts = { anyOf(jobs, Crates.gradeFor(crate, if isDue then 0 else random()), random) }
 	for _ = 1, EXTRAS do
-		table.insert(parts, anyOf(EXTRA_JOBS, lowestGrade(crate), random))
+		table.insert(parts, anyOf(Crates.EXTRA_JOBS, lowestGrade(crate), random))
 	end
 	return parts
 end

@@ -2,6 +2,7 @@
 -- What a player's save looks like, and the rules for opening one safely. Only the server opens saves.
 local BuildRules = require("./BuildRules")
 local MechLayout = require("./MechLayout")
+local OldParts = require("./OldParts")
 local OldPlates = require("./OldPlates")
 local Contracts = require("./Contracts")
 local Paint = require("./Paint")
@@ -264,8 +265,8 @@ local function readSave(raw: unknown): Save?
 	end
 	-- `owned` is a fresh copy, so this never changes what is stored.
 	for id in table.clone(owned) do
-		-- Body blocks are free now, so nobody owns copies of them. Plates left the game.
-		if BuildRules.FREE[id] or OldPlates.frame(id) then
+		-- Body blocks are free now, so nobody owns copies of them. Plates and the parts in OldParts left the game.
+		if BuildRules.FREE[id] or OldPlates.frame(id) or OldParts.has(id) then
 			owned[id] = nil
 		end
 	end

@@ -26,7 +26,7 @@ assert(bump < 0.05)
 assert(Climb.speed(0, 0.4) == 1 and Climb.speed(1, 0.4) == 0.4 and Climb.speed(1, 1) == 1)
 
 local function keeps(...: string): number
-	local build: BuildRules.Build = { { id = "JunkCpu" } }
+	local build: BuildRules.Build = { { id = "JunkFrame" } }
 	for index, id in { ... } do
 		table.insert(build, { id = id, parent = 1, snap = index + 1 })
 	end
@@ -37,9 +37,9 @@ assert(keeps("JunkHoverPad") == 1 and keeps("JunkSpiderLeg") == 1)
 assert(keeps("JunkLeg", "JunkWheel") == keeps("JunkWheel"), "A mix climbs like its worst type")
 assert(keeps("JunkWheel", "JunkSpiderLeg") == 1, "Grip works for the whole mech")
 local lost = MechStats.of({
-	{ id = "JunkCpu" },
-	{ id = "JunkWheel", parent = 1, snap = 2 },
-	{ id = "JunkSpiderLeg", parent = 1, snap = 3 },
+	{ id = "JunkFrame" },
+	{ id = "JunkWheel", parent = 1, snap = 6 },
+	{ id = "JunkSpiderLeg", parent = 1, snap = 2 },
 }, { true, true, false })
 assert(lost.climb == keeps("JunkWheel"), "Grip outlived its last spider leg")
 print("ok: slopes, bumps, frame rate, movement types and grip")

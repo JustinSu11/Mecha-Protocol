@@ -23,11 +23,9 @@ local ENTRIES: { Entry } = {
 	{ name = "ALL" },
 	{ name = "WEAPONS", kind = "Weapon", shows = "JunkCannon" },
 	{ name = "MOVEMENT", kind = "Movement", shows = "JunkLeg" },
-	{ name = "JOINTS", kind = "Joint", shows = "JunkHinge" },
-	{ name = "ARMS", kind = "Arm", shows = "JunkArm" },
+	{ name = "JOINTS", kind = "Joint", shows = "JunkBallJoint" },
 	{ name = "STRUCTURE", kind = "Structure", shows = "JunkFrame" },
 	{ name = "UTILITY", kind = "Utility", shows = "JunkShield" },
-	{ name = "CPU", kind = "Cpu", shows = "JunkCpu" },
 }
 
 type Fit = { height: number, gap: number, icon: number, left: number, text: number }
@@ -64,8 +62,7 @@ local function squares(parent: Frame): (Color3) -> ()
 	end
 end
 
--- `skip` leaves out a kind the screen can't show.
-function KindColumn.create(parent: Instance, skip: Parts.Kind?, onPick: (kind: Parts.Kind?) -> ()): Column
+function KindColumn.create(parent: Instance, onPick: (kind: Parts.Kind?) -> ()): Column
 	local frame = Instance.new("ScrollingFrame")
 	frame.BackgroundTransparency = 1
 	frame.BorderSizePixel = 0
@@ -81,9 +78,6 @@ function KindColumn.create(parent: Instance, skip: Parts.Kind?, onPick: (kind: P
 
 	local tabs: { [Entry]: Tab } = {}
 	for order, entry in ENTRIES do
-		if entry.kind and entry.kind == skip then
-			continue
-		end
 		local button = Ui.button(frame, entry.name, order)
 		Ui.flat(button)
 		button.TextXAlignment = Enum.TextXAlignment.Left

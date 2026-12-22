@@ -5,7 +5,11 @@ local PartPrices = require("../src/shared/PartPrices")
 local Parts = require("../src/shared/Parts")
 
 assert(PartPrices.buy("JunkCannon") == 320 and PartPrices.buy("SiegeCannon") == 24000)
-assert(PartPrices.buy("JunkBeam") == 160 and PartPrices.sell("JunkBeam") == 40)
+-- The four types that every crate adds cost half.
+for _, job in { "RamPlate", "BallJoint", "Thruster", "HoverStabilizer" } do
+	assert(PartPrices.buy(`Junk{job}`) == 160 and PartPrices.sell(`Junk{job}`) == 40, job)
+end
+assert(PartPrices.buy("JunkShield") == 320)
 assert(PartPrices.sell("SiegeLeg") == 6000)
 assert(PartPrices.buy("NoSuchPart") == nil and PartPrices.sell("NoSuchPart") == nil)
 for id, part in Parts.list do

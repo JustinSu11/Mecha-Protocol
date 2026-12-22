@@ -35,7 +35,7 @@ local SHORT_NAMES: { [string]: string } = { Structure = "Body", Movement = "Move
 -- be hundreds.
 local MORE_CARDS = 24
 -- The types the cards can be cut down to. A chip for any of them comes first.
-local KINDS: { Parts.Kind } = { "Cpu", "Structure", "Movement", "Joint", "Arm", "Weapon", "Utility" }
+local KINDS: { Parts.Kind } = { "Structure", "Movement", "Joint", "Weapon", "Utility" }
 
 -- What a part costs, such as "320 SCRAP". Returns nothing for a Robux part that isn't for sale yet.
 local function price(id: string): string?
@@ -194,8 +194,7 @@ function StoreScreen.start()
 		gradeButton.BackgroundColor3 = if grade then Ui.gradeColor(grade) else Ui.colors.rust
 		gradeButton.TextColor3 = Ui.colors.ink
 		for name, chip in kindChips do
-			local full = if name == "Cpu" then "CPU" else name
-			fitChip(chip, if isNarrow then SHORT_NAMES[name] or full else full, isNarrow)
+			fitChip(chip, if isNarrow then SHORT_NAMES[name] or name else name, isNarrow)
 			Ui.tint(chip, if name == (kind or ANY) then "Picked" else "Plain")
 		end
 		local shows = isHome and menu.isShown()
@@ -222,7 +221,7 @@ function StoreScreen.start()
 			PartPreview.part(card.view, cardId)
 			Ui.grade(card, listing.grade)
 			card.name.Text = listing.name
-			card.detail.Text = `{if listing.kind == "Cpu" then "CPU" else listing.kind}, Power {listing.power}`
+			card.detail.Text = `{listing.kind}, Power {listing.power}`
 			local scrap = PartPrices.buy(cardId)
 			Ui.setPrice(
 				card,

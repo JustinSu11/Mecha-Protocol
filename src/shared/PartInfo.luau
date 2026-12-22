@@ -11,11 +11,9 @@ local Styles = require("./Styles")
 local PartInfo = {}
 
 local KINDS: { [Parts.Kind]: string } = {
-	Cpu = "CPU",
 	Structure = "structure",
 	Movement = "movement part",
 	Joint = "joint",
-	Arm = "arm",
 	Weapon = "weapon",
 	Utility = "utility part",
 }
@@ -159,7 +157,11 @@ function PartInfo.lines(id: string): { string }
 	if passive then
 		table.insert(lines, `{passive.name}: {passive.text}`)
 	end
-	local snaps = #part.snaps
+	local snaps = 0
+	for _, snap in part.snaps do
+		-- The side it sits on is taken, unless it is the first block of a mech.
+		snaps += if snap.face ~= part.mount then 1 else 0
+	end
 	table.insert(
 		lines,
 		if snaps == 0

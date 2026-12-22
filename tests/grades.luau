@@ -57,9 +57,9 @@ assert(fist and fist.punch and fist.range == 70, "A higher grade fist doesn't pu
 
 -- Joints work the same at every grade.
 local build = {
-	{ id = "JunkCpu" },
-	{ id = "ColossusHinge", parent = 1, snap = 1 },
+	{ id = "JunkFrame" },
+	{ id = "ColossusBallJoint", parent = 1, snap = 1 },
 	{ id = "SiegeCannon", parent = 2, snap = 1 },
 }
-assert(Aim.reach(build, 3) == 90)
+assert(Aim.reach(build, 3) == 135)
 print("ok: a part for each job and grade, names, stats and joints")
