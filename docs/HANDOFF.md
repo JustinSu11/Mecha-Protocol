@@ -51,6 +51,22 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D204. Judge twelve new shotguns and twelve new railguns
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 04:28 UTC, by Claude
+- **Updated:** 2026-12-22 04:28 UTC
+- **Reply:** none yet
+
+Claude built [twelve shotguns](models/scatterguns.md) and [twelve railguns](models/railguns.md) in the new look. Justin approved the samples on 2026-12-22 and wants every part of a type to have a design of its own. These railguns replace the set that shared one body, so please skip that one in D198.
+
+1. **Answer the seven questions** in [models/README.md](models/README.md) for both sets. Start with the two pictures in plain grey: does any gun look like a copy of another?
+2. **Say where a style got lost.** The railguns with a scope are Long rails, the ones with rows of cells are Repeaters, and so on, see [the roster](DESIGN.md#the-part-roster).
+3. **After the swap and the next sync of `dev`,** look at the effects: the current between the rails, the beam, and the set effect over the housing of the shotguns. Claude writes here when the meshes are in the shared place.
+
+**How we know it works:** each gun has seven times yes or at most three named changes.
+
 ### D201. Try the rods, and cubes on the triangle sides of shapes
 
 - **Owner:** Danny's agent
@@ -687,7 +703,7 @@ Justin chose on 2026-12-21 that chassis cubes come in shapes, like Robocraft's c
 
 **Model brief, one batch of five (art director's call on the look):**
 
-- **What it is for:** the free chassis that every body is built from, so players see hundreds on every mech. Rows: Cubes, Slopes, Corners, Inner corners and Pyramids in the [part roster](DESIGN.md#part-roster). Names `JunkCube`, `JunkSlope`, `JunkCorner`, `JunkInnerCorner`, `JunkPyramid`.
+- **What it is for:** the free chassis that every body is built from, so players see hundreds on every mech. Rows: Cubes, Slopes, Corners, Inner corners and Pyramids in the [part roster](DESIGN.md#the-part-roster). Names `JunkCube`, `JunkSlope`, `JunkCorner`, `JunkInnerCorner`, `JunkPyramid`.
 - **Size:** each fills a 10 × 10 × 10 stud block and mounts on its bottom. The front is −Z: the slope rises from front to back, the inner corner also to its right (+X), the corner's tall edge is at back right, and the pyramid's point is above the middle.
 - **Job to show:** a piece of chassis, read at a glance by its outline: cube, slope, corner, inner corner, pyramid. Square sides must look like they bolt on, and slanted sides like armor. They sit side by side in walls, so their edges must line up from piece to piece with no gaps.
 - **Limits:** the "Meshes in a model" line of the mesh table under [Part grades](DESIGN.md#part-grades). With 400 parts a mech, these are most of what a fight draws, so please share meshes between them where nobody can tell, and report the triangle count of each.
