@@ -92,6 +92,18 @@ Justin approved a [plan for the shop](DESIGN.md#shop-plan). Nothing to build yet
 - Season 1 needs more things in the "Welcome to the Mechyard" theme for the premium track.
 
 It works when you have answered with what you would like to take, or that Claude should do it all.
+### D223. The starter pack on the Extras tab: sync `dev`, then look
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-22 12:40 UTC, by Claude
+
+The Extras tab has a [starter pack](screens/README.md#extras) on top. Nobody has seen it running. It says SOON until its product exists.
+
+1. Open the shop's Extras tab on a PC, a phone on its side and a tablet. The gold card should look like the frame: a railgun, a leg, 12 colors and a coin, each with its count, and nothing cut off or on top of something else.
+2. In the command bar, run `game.Players.LocalPlayer:SetAttribute("StarterPack", 1)`. The card and its heading should go away, and the server boosts move up.
+
+Send me a picture of step 1.
 
 ### D218. 36 new mortars: sync `dev`, then judge them
 
