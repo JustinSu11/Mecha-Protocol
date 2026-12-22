@@ -1437,7 +1437,11 @@ local function checkStruts(what: string, block, isWheel: boolean)
 		assert(near(mount.Y, half.Y, 0.01), `{what} has a strut that starts {mount.Y} high, not at the body`)
 		assert(math.abs(mount.Z) < BODY_LONG / 2, `{what} has a strut that starts {mount.Z} studs along, past the body`)
 		assert(near(hub.Y, 0, 0.01), `{what} has a strut that ends {hub.Y} from the axle`)
-		assert((mouth - upper):Dot(down) > -0.01, `{what} has a piston that came out of its sleeve`)
+		local stage = block.children[`Stage{index}`]
+		local middle = (block.CFrame * stage.children.Hold.C0).Position
+		local first, last = middle - down * stage.Size.X / 2, middle + down * stage.Size.X / 2
+		assert((mouth - first):Dot(down) > -0.01, `{what} has a stage that came out of its sleeve`)
+		assert((last - upper):Dot(down) > -0.01, `{what} has a piston that came out of its stage`)
 		assert(math.abs(mount.X) > half.X, `{what} has a strut through it`)
 		assert(mount.X * block.offset.Position.X < 0, `{what} has a strut on the outer side`)
 	end
@@ -1536,6 +1540,41 @@ for _, kind in { { "JunkWheel", 24, 24 }, { "JunkTrack", 48, 20 } } do
 			end
 		end
 	end
+end
+-- A mech that lies along a hill has its tracks along it too. In Studio, on 2026-12-22, they tipped once with the body and
+-- once more by themselves, so one end pointed into the air.
+local STEEP = 0.25
+hill = function(from, way)
+	local y = -STEEP * from.Z
+	return if from.Y >= y and from.Y + way.Y <= y
+		then { Position = Vector3.new(from.X, y, from.Z), Normal = Vector3.yAxis }
+		else nil
+end
+local climber, climberRoot, climberTracks = carWith("JunkTrack", 48, 20)
+climberRoot.CFrame = CFrame.Angles(math.atan(STEEP), 0, 0) * CFrame.new(0, HEIGHT + 5, 0)
+run(climber, climberRoot, climberTracks, 1, Vector3.zero, 0)
+for _, block in climberTracks do
+	local model = block.CFrame * block.drop.C0
+	for _, z in { -24, 24 } do
+		local edge = model * Vector3.new(0, -10, z)
+		local gap = edge.Y + STEEP * edge.Z
+		assert(math.abs(gap) < 0.25, `An end of a track on a hill is {gap} studs from the ground`)
+	end
+end
+-- A wheel over a hole that is too deep for it hangs down as far as it goes, and doesn't snap back up to the body.
+hill = function(from, way)
+	local y = if from.X > 0 and from.Z > 0 then -60 else 0
+	return if from.Y >= y and from.Y + way.Y <= y
+		then { Position = Vector3.new(from.X, y, from.Z), Normal = Vector3.yAxis }
+		else nil
+end
+local hanger, hangerRoot, hangerWheels = carWith("JunkWheel", 24, 24)
+hangerRoot.CFrame = CFrame.new(0, HEIGHT + CLEARANCE, 0)
+run(hanger, hangerRoot, hangerWheels, 1, Vector3.zero, 0)
+for _, block in hangerWheels do
+	local isOverHole = block.offset.Position.X > 0 and block.offset.Position.Z > 0
+	local low = -block.drop.C0.Position.Y
+	assert(near(low, if isOverHole then 0.8 * 24 else CLEARANCE, 0.01), `A wheel went {low} studs down`)
 end
 hill = nil
 

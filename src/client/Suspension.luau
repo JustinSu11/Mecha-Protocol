@@ -1,7 +1,8 @@
 --!strict
 -- The struts that hold a wheel or track that Walk puts down on the ground, so it never looks loose under the body. They
--- are built like the shock struts of a landing gear: a sleeve that stays with the body, and a piston that slides out of
--- it with the wheel. They stand on the side toward the middle of the mech, where the axle comes out.
+-- are built like the shock struts of a landing gear: a sleeve that stays with the body, and a piston that goes with the
+-- wheel. A stage between them slides out of the sleeve, so at rest the strut ends at the axle. They stand on the side
+-- toward the middle of the mech, where the axle comes out.
 -- https://www.aircraftsystemstech.com/p/there-are-many-different-designsof.html
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -81,11 +82,12 @@ function Suspension.hold(block: BasePart, moved: CFrame, most: number, isInward:
 		local yoke = holdOf(block, `Yoke{index}`)
 		if not yoke then
 			local top = held(block, aside, along)
-			-- The two halves still overlap a little when the wheel is as far down as it goes, and a track also tips.
+			-- The three stages still overlap a little when the wheel is as far down as it goes, and a track also tips.
 			local far = size.Y / 2 + most + math.abs(along) * TIPS
-			local long = (Vector3.new(0, far, along - top.Z).Magnitude + half) / 2
+			local long = (Vector3.new(0, far, along - top.Z).Magnitude + half * 2) / 3
 			piece(block, `Sleeve{index}`, DARK, block, long, half * 2)
 			piece(block, `Collar{index}`, DARK, block, half * 0.8, half * 2.6)
+			piece(block, `Stage{index}`, DARK, block, long, half * 1.65)
 			piece(block, `Piston{index}`, BRIGHT, block, long, half * 1.3)
 			-- What joins them to the body above the wheel, and to the wheel.
 			local inside, wide = Vector3.new(aside / 2, 0, 0), math.abs(aside) + half
@@ -94,14 +96,15 @@ function Suspension.hold(block: BasePart, moved: CFrame, most: number, isInward:
 			piece(block, `Axle{index}`, DARK, Fork.carrier(block), wide, half * 2.2).C0 = CFrame.new(hub - inside)
 		end
 		local sleeve, collar = holdOf(block, `Sleeve{index}`), holdOf(block, `Collar{index}`)
-		local piston = holdOf(block, `Piston{index}`)
+		local stage, piston = holdOf(block, `Stage{index}`), holdOf(block, `Piston{index}`)
 		local made = sleeve and sleeve.Part1
-		if yoke and sleeve and collar and piston and made then
+		if yoke and sleeve and collar and stage and piston and made then
 			local top, low = yoke.C0.Position + Vector3.new(aside / 2, 0, 0), moved * hub
 			local way, long = (low - top).Unit, made.Size.X
 			local turn = CFrame.lookAlong(Vector3.zero, way, Vector3.xAxis) * CFrame.Angles(0, math.pi / 2, 0)
 			sleeve.C0 = CFrame.new(top + way * long / 2) * turn
 			collar.C0 = CFrame.new(top + way * long) * turn
+			stage.C0 = CFrame.new((top + low) / 2) * turn
 			piston.C0 = CFrame.new(low - way * long / 2) * turn
 		end
 	end

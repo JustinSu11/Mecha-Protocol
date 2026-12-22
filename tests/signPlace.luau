@@ -29,15 +29,34 @@ end
 
 -- Over another pilot. From afar, it is above the name, whose text ends 99 pixels above the spot.
 local lines = { x = 219, y = 0, width = 246, height = 135 }
-local x, bottom = SignPlace.over(600, 400, 430, 0, lines, 270, 74)
+local x, bottom = SignPlace.over(600, 400, 430, { lines }, 1000, PC)
 assert(x == 600 and bottom < 400 - 99, "The sign covers the name")
+-- As in the playtest of 2026-12-22, with STATS and LEADERBOARD at the top right.
+local boxes = {
+	lines,
+	{ x = 425, y = 10, width = 106, height = 42 },
+	{ x = 535, y = 10, width = 162, height = 42 },
+	{ x = 10, y = 157, width = 150, height = 44 },
+}
 for headTop = 60, 480 do
-	for at = 0, 684, 6 do
-		x, bottom = SignPlace.over(at, headTop - 80, headTop, 0, lines, 270, 74)
+	for at = 0, 706, 6 do
+		x, bottom = SignPlace.over(at, headTop - 80, headTop, boxes, 706, PC)
 		assert(bottom <= headTop, "The sign covers the face")
-		local isClear = math.abs(x - 342) >= (270 + 246) / 2 or bottom - 74 >= 135
-		assert(isClear, `The match lines cover the sign of a pilot at {at}, {headTop}`)
-		assert(headTop < 80 or bottom - 74 >= 0, `The sign is cut off at {at}, {headTop}`)
+		assert(headTop < 80 or bottom - PC.Y >= 0, `The sign is cut off at {at}, {headTop}`)
+		for index, box in boxes do
+			local isClear = x - PC.X / 2 >= box.x + box.width
+				or x + PC.X / 2 <= box.x
+				or bottom - PC.Y >= box.y + box.height
+				or bottom <= box.y
+			-- Under the bar, a sign beside the lines and left of STATS doesn't fit. Below 135 + 74 there is room.
+			assert(isClear or headTop < 135 + 6 + PC.Y, `Blocker {index} covers the sign of a pilot at {at}, {headTop}`)
+		end
 	end
 end
+-- The close picture of that playtest: only STATS was in the way, and there was room below it.
+x, bottom = SignPlace.over(353, 100, 255, { boxes[2], boxes[3] }, 706, PC)
+assert(x == 353 and bottom - PC.Y >= 52 and bottom <= 255, "STATS covers the sign")
+-- A pilot beside the screen keeps their sign over them.
+x = SignPlace.over(-300, 200, 230, boxes, 706, PC)
+assert(x == -300, "A sign shows for a pilot who is off the screen")
 print("ok: the squad signs stay readable")
