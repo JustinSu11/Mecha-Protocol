@@ -2,7 +2,7 @@
 -- Mech looks: colors and effects for a whole mech, worn over any build. A look never changes the shape or the numbers of
 -- a part. Justin chose that on 2026-12-22, and liked both Blueprint and Overgrown. See "Mech looks" in docs/DESIGN.md.
 -- This file has the looks and their colors, and says where the plants of Overgrown go. `models/looks/Overgrown.py` makes
--- them, and src/client/MechLooks.luau shows them.
+-- them, and src/client/MechLooks.luau shows them. The lines of Blueprint are in Drawing.luau.
 local BuildRules = require("./BuildRules")
 local MechLayout = require("./MechLayout")
 local Paint = require("./Paint")
@@ -21,6 +21,13 @@ local list: { Look } = {
 		number = 1,
 		coat = { "Bone", "Swamp Gas", "Dry Clay", "Forge" },
 		body = "Ration Tin",
+	},
+	{
+		id = "Blueprint",
+		name = "Blueprint",
+		number = 2,
+		coat = { "Tide", "Tarp", "Arc White", "Weld Glow" },
+		body = "Tarp",
 	},
 }
 Looks.list = list

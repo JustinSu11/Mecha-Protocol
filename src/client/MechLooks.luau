@@ -1,13 +1,16 @@
 --!strict
 -- Shows the mech look that a player wears on their mech, on every device. For Overgrown that is moss, flowers and vines on
--- the free sides of the body, and a few fireflies. Looks.luau says where they grow, and the server paints the mech.
--- The plants hang on the blocks they grow on, so they break off, fade and cloak together with them.
+-- the free sides of the body, and a few fireflies. Looks.luau says where they grow. For Blueprint it is a drawing: white
+-- edges, a fine grid, the body's sizes in studs, and a light that slowly climbs over it. Drawing.luau says where its lines
+-- are. The server paints the mech.
+-- The pieces hang on the blocks they belong to, so they break off, fade and cloak together with them.
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Detail = require(Shared:WaitForChild("Detail"))
+local Drawing = require(Shared:WaitForChild("Drawing"))
 local Looks = require(Shared:WaitForChild("Looks"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
 local Parts = require(Shared:WaitForChild("Parts"))
@@ -20,14 +23,30 @@ local CELL = MechLayout.CELL
 local SLANT = 1.12
 -- Fireflies a second, and how far around the mech's body they fly, in studs.
 local FLIES, FLIES_AROUND = 5, 24
+-- The color of a drawn line, and where the climbing light is.
+local INK, LIT = Color3.fromRGB(158, 209, 255), Color3.new(1, 1, 1)
+-- How long the light takes to climb over the whole mech, in seconds, and how far below and above it that starts and ends.
+local CLIMB, CLIMB_MORE = 4.6, 10
+-- A line only gets a new color once it changed by this much.
+local LEAST_CHANGE = 0.04
+-- How far flat signs stand off their side, in studs, so they never flicker.
+local OFF = 0.12
+-- The name of the fine grid on the cubes.
+local GRID = "BlueprintGrid"
 
 type Strength = "Full" | "Light"
+-- One copy of the piece with this name, for the block in this cell. `at` is where it is held, counted from the middle of
+-- the mech. The key is the same as long as nothing about it changes.
+export type Item = { key: string, piece: string, cell: MechLayout.Cell, at: CFrame, scale: Vector3 }
+type Lit = { part: BasePart, low: number, high: number, share: number }
 type Shown = {
 	strength: Strength,
-	-- The pieces of each plant, by what grows where.
-	plants: { [string]: { BasePart } },
+	parts: { [string]: BasePart },
+	-- The lines that the climbing light passes, and since when it climbs.
+	lines: { [string]: Lit },
+	time: number,
 	flies: Part?,
-	-- Whether the mech lost or got a block since the plants were chosen.
+	-- Whether the mech lost or got a block since the pieces were chosen.
 	isOld: boolean,
 	connections: { RBXScriptConnection },
 }
@@ -166,71 +185,207 @@ local function addFlies(mech: Model, root: BasePart): Part?
 	return box
 end
 
-local function pull(pieces: { BasePart })
-	for _, piece in pieces do
-		piece:Destroy()
-	end
-end
-
--- Puts one plant on the block it grows on, with the lit hearts of its flowers if the mech is close by.
-local function plantOn(
-	body: Body,
-	origin: CFrame,
-	plant: Looks.Plant,
-	templates: Instance,
-	isFull: boolean
-): { BasePart }
-	local block = body.blocks[MechLayout.cellKey(plant.cell)]
-	local place, scale = placeOf(plant)
-	local at = onGrid(origin, block):Inverse() * place
-	local pieces: { BasePart } = {}
-	for _, name in if isFull then { plant.piece, `{plant.piece}Glow` } else { plant.piece :: string } do
-		local template = templates:FindFirstChild(name)
-		if template and template:IsA("BasePart") then
-			local piece = join(template, block, at, scale)
-			piece.CastShadow = isFull and #pieces == 0
-			table.insert(pieces, piece)
-		end
-	end
-	return pieces
-end
-
--- Makes the plants on a mech match what is left of it. Plants that can stay aren't touched.
-local function grow(mech: Model, root: BasePart, now: Shown, templates: Instance)
-	local isFull = now.strength == "Full"
-	local body = read(mech, root.CFrame)
-	local wanted: { [string]: Looks.Plant } = {}
+-- The plants of Overgrown, and the lit hearts of their flowers if the mech is close by.
+local function plantItems(body: Body, isFull: boolean): { Item }
+	local items: { Item } = {}
 	for _, plant in Looks.plants(body.cubes, body.slopes, body.taken, if isFull then Looks.MOST else Looks.MOST_LIGHT) do
-		wanted[`{plant.piece} {plant.face} {MechLayout.cellKey(plant.cell)}`] = plant
-	end
-	for key, pieces in table.clone(now.plants) do
-		local plant = wanted[key]
-		if not plant or pieces[1].Parent ~= body.blocks[MechLayout.cellKey(plant.cell)] then
-			pull(pieces)
-			now.plants[key] = nil
+		local at, scale = placeOf(plant)
+		for _, piece in if isFull then { plant.piece, `{plant.piece}Glow` } else { plant.piece :: string } do
+			local key = `{piece} {plant.face} {MechLayout.cellKey(plant.cell)}`
+			table.insert(items, { key = key, piece = piece, cell = plant.cell, at = at, scale = scale })
 		end
 	end
-	for key, plant in wanted do
-		if now.plants[key] then
-			continue
+	return items
+end
+
+local function lineItem(line: Drawing.Line): Item
+	local from, to = toVector(line.from), toVector(line.to)
+	return {
+		key = `{line.piece} {from} {to}`,
+		piece = line.piece,
+		cell = line.cell,
+		at = MechLooks.along(from, to),
+		scale = Vector3.new(1, 1, (to - from).Magnitude / CELL),
+	}
+end
+
+-- Where a line lies from one point to another. The pieces for lines are made along Z.
+function MechLooks.along(from: Vector3, to: Vector3): CFrame
+	local way = to - from
+	local up = if math.abs(way.Y) > 0.9 * way.Magnitude then Vector3.xAxis else Vector3.yAxis
+	return if way.Magnitude < 0.01 then CFrame.new(from) else CFrame.lookAlong((from + to) / 2, way, up)
+end
+
+-- The lines of Blueprint, and the measurements if the mech is close by.
+local function drawingItems(body: Body, isFull: boolean): { Item }
+	local items: { Item } = {}
+	for _, line in Drawing.lines(body.cubes, body.slopes, if isFull then Drawing.MOST else Drawing.MOST_LIGHT) do
+		table.insert(items, lineItem(line))
+	end
+	for _, slope in body.slopes do
+		local middle = toVector(MechLayout.cellMiddle(slope.cell))
+		local out = toVector(MechLayout.faceOut(slope.face))
+		local up, normal = (Vector3.yAxis - out).Unit, (Vector3.yAxis + out).Unit
+		table.insert(items, {
+			key = `Slant {slope.face} {MechLayout.cellKey(slope.cell)}`,
+			piece = "Slant",
+			cell = slope.cell,
+			at = CFrame.fromMatrix(middle + normal * OFF, up:Cross(normal), up),
+			scale = Vector3.one,
+		})
+	end
+	if not isFull then
+		return items
+	end
+	local marks, lines = Drawing.measures(body.cubes, body.taken)
+	for _, line in lines do
+		table.insert(items, lineItem(line))
+	end
+	for _, mark in marks do
+		local right, up = toVector(mark.right), toVector(mark.up)
+		table.insert(items, {
+			key = `{mark.piece} {toVector(mark.at)} {right}`,
+			piece = mark.piece,
+			cell = mark.cell,
+			at = CFrame.fromMatrix(toVector(mark.at) + right:Cross(up) * OFF, right, up),
+			scale = Vector3.one,
+		})
+	end
+	return items
+end
+
+local function itemsOf(id: string, body: Body, isFull: boolean): { Item }
+	return if id == "Blueprint" then drawingItems(body, isFull) else plantItems(body, isFull)
+end
+
+-- Holds a piece on its block, or returns nothing if the piece isn't there.
+local function hang(body: Body, origin: CFrame, item: Item, templates: Instance, isFull: boolean): BasePart?
+	local template = templates:FindFirstChild(item.piece)
+	if not template or not template:IsA("BasePart") then
+		return nil
+	end
+	local block = body.blocks[MechLayout.cellKey(item.cell)]
+	local part = join(template, block, onGrid(origin, block):Inverse() * item.at, item.scale)
+	-- Light throws no shadow.
+	part.CastShadow = isFull and template.Material ~= Enum.Material.Neon
+	return part
+end
+
+-- Puts the fine grid on every cube that has none yet. It is a picture that repeats with every cube, so it needs no pieces.
+local function addGrid(body: Body, templates: Instance)
+	local template = templates:FindFirstChild("Grid")
+	if not template or not template:IsA("Texture") then
+		return
+	end
+	for _, cell in body.cubes do
+		local block = body.blocks[MechLayout.cellKey(cell)]
+		for _, face in if block:FindFirstChild(GRID) then {} else Enum.NormalId:GetEnumItems() do
+			local grid = template:Clone()
+			grid.Name = GRID
+			grid.Face = face
+			grid.StudsPerTileU, grid.StudsPerTileV = CELL, CELL
+			grid.LocalTransparencyModifier = block.LocalTransparencyModifier
+			grid.Parent = block
 		end
-		local pieces = plantOn(body, root.CFrame, plant, templates, isFull)
-		if #pieces > 0 then
-			now.plants[key] = pieces
+	end
+end
+
+local function removeGrid(mech: Instance)
+	for _, block in mech:GetChildren() do
+		for _, item in block:GetChildren() do
+			if item.Name == GRID then
+				item:Destroy()
+			end
+		end
+	end
+end
+
+-- What each mech with a Blueprint look looked like when it was whole: the drawing it folds back into.
+type Whole = { items: { Item }, root: BasePart }
+local wholes: { [Model]: Whole } = setmetatable({}, { __mode = "k" }) :: any
+
+-- Makes the pieces on a mech match what is left of it. Those that can stay aren't touched.
+local function dressUp(mech: Model, root: BasePart, now: Shown, templates: Instance)
+	local isFull, id = now.strength == "Full", templates.Name
+	local body = read(mech, root.CFrame)
+	local wanted: { [string]: Item } = {}
+	local items = itemsOf(id, body, isFull)
+	for _, item in items do
+		wanted[item.key] = item
+	end
+	if id == "Blueprint" then
+		wholes[mech] = wholes[mech] or { items = items, root = root }
+		addGrid(body, templates)
+	end
+	for key, part in table.clone(now.parts) do
+		local item = wanted[key]
+		if not item or part.Parent ~= body.blocks[MechLayout.cellKey(item.cell)] then
+			part:Destroy()
+			now.parts[key], now.lines[key] = nil, nil
+		end
+	end
+	for key, item in wanted do
+		local part = if now.parts[key] then nil else hang(body, root.CFrame, item, templates, isFull)
+		if part then
+			now.parts[key] = part
+			if item.piece == "Line" or item.piece == "Thin" then
+				local reach = math.abs(item.at.LookVector.Y) * item.scale.Z * CELL / 2
+				part.Color = INK
+				now.lines[key] = { part = part, low = item.at.Y - reach, high = item.at.Y + reach, share = 0 }
+			end
 		end
 	end
 	now.isOld = false
 end
 
--- Dresses a mech that stands still in a window of the shop. Its blocks are the children of `mech`, counted from the
--- middle of the world.
-function MechLooks.dress(mech: Instance, templates: Instance, isFull: boolean)
-	local body = read(mech, CFrame.identity)
-	for _, plant in Looks.plants(body.cubes, body.slopes, body.taken, if isFull then Looks.MOST else Looks.MOST_LIGHT) do
-		for _, piece in plantOn(body, CFrame.identity, plant, templates, isFull) do
-			piece.Anchored = true
+-- Moves the light over the drawing. Without `height` it is off.
+local function light(lines: { [string]: Lit }, height: number?)
+	for _, line in lines do
+		local share = if height then Drawing.lit(line.low, line.high, height) else 0
+		if math.abs(share - line.share) > LEAST_CHANGE or (share == 0 and line.share ~= 0) then
+			line.share = share
+			line.part.Color = INK:Lerp(LIT, share)
 		end
 	end
+end
+
+local function climb(mech: Model, now: Shown, passed: number)
+	local low, high = mech:GetAttribute("BodyLow"), mech:GetAttribute("BodyHigh")
+	if typeof(low) ~= "Vector3" or typeof(high) ~= "Vector3" then
+		return
+	end
+	now.time += passed
+	local from, to = low.Y - CLIMB_MORE, high.Y + CLIMB_MORE
+	light(now.lines, from + (to - from) * (now.time % CLIMB) / CLIMB)
+end
+
+-- The lines of a drawing on a mech that is whole, counted from the middle of the mech, and where that is.
+function MechLooks.drawing(mech: Model): ({ Item }, CFrame)
+	local whole = wholes[mech]
+	local root = if whole then whole.root else mech.PrimaryPart
+	if not root then
+		return {}, CFrame.identity
+	end
+	local items = if whole then whole.items else itemsOf("Blueprint", read(mech, root.CFrame), true)
+	return items, root.CFrame
+end
+
+-- Dresses a mech that stands still in a window of the shop, and returns what it put on. The blocks are the children of
+-- `mech`, counted from the middle of the world.
+function MechLooks.dress(mech: Instance, templates: Instance, isFull: boolean): { Item }
+	local body = read(mech, CFrame.identity)
+	local items = itemsOf(templates.Name, body, isFull)
+	for _, item in items do
+		local part = hang(body, CFrame.identity, item, templates, isFull)
+		if part then
+			part.Anchored = true
+			part.Color = if item.piece == "Line" or item.piece == "Thin" then INK else part.Color
+		end
+	end
+	if templates.Name == "Blueprint" then
+		addGrid(body, templates)
+	end
+	return items
 end
 
 local function remove(mech: Model)
@@ -240,9 +395,10 @@ local function remove(mech: Model)
 		for _, connection in now.connections do
 			connection:Disconnect()
 		end
-		for _, pieces in now.plants do
-			pull(pieces)
+		for _, part in now.parts do
+			part:Destroy()
 		end
+		removeGrid(mech)
 		if now.flies then
 			now.flies:Destroy()
 		end
@@ -250,7 +406,15 @@ local function remove(mech: Model)
 end
 
 local function add(mech: Model, strength: Strength): Shown
-	local now: Shown = { strength = strength, plants = {}, flies = nil, isOld = true, connections = {} }
+	local now: Shown = {
+		strength = strength,
+		parts = {},
+		lines = {},
+		time = 0,
+		flies = nil,
+		isOld = true,
+		connections = {},
+	}
 	local function changed(item: Instance)
 		if item:IsA("BasePart") then
 			now.isOld = true
@@ -284,7 +448,7 @@ local function refresh(mechs: Instance)
 		end
 		local now = shown[mech]
 		local distance = (root.CFrame.Position - camera.CFrame.Position).Magnitude
-		-- Plants stand still, so they also show for players who asked for less motion.
+		-- Plants and drawings stand still, so they also show for players who asked for less motion.
 		local strength = Detail.wake(distance, isPhone, false, now and now.strength) :: Strength?
 		if now and now.strength ~= strength then
 			remove(mech)
@@ -292,12 +456,16 @@ local function refresh(mechs: Instance)
 		if strength then
 			local current = shown[mech] or add(mech, strength)
 			if current.isOld then
-				grow(mech, root, current, templates)
+				dressUp(mech, root, current, templates)
 			end
 			local isLively = strength == "Full"
 				and not GuiService.ReducedMotionEnabled
 				and mech:GetAttribute("Cloaked") ~= true
-			if isLively and not current.flies then
+			if templates.Name == "Blueprint" then
+				if not isLively then
+					light(current.lines)
+				end
+			elseif isLively and not current.flies then
 				current.flies = addFlies(mech, root)
 			elseif not isLively and current.flies then
 				current.flies:Destroy()
@@ -320,13 +488,15 @@ function MechLooks.start()
 		if waited >= CHECK_EVERY then
 			waited = 0
 			refresh(mechs)
-			return
 		end
-		-- A mech that just lost blocks can't wait, or its plants would blink.
+		-- A mech that just lost blocks can't wait, or its pieces would blink.
 		for mech, now in shown do
 			local root, templates = mech.PrimaryPart, MechLooks.piecesOf(mech)
 			if now.isOld and root and templates then
-				grow(mech, root, now, templates)
+				dressUp(mech, root, now, templates)
+			end
+			if now.strength == "Full" and next(now.lines) and not GuiService.ReducedMotionEnabled then
+				climb(mech, now, passed)
 			end
 		end
 	end)

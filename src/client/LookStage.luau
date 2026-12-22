@@ -6,7 +6,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
+local Drawing = require(Shared:WaitForChild("Drawing"))
 local Looks = require(Shared:WaitForChild("Looks"))
+local BlueprintShow = require(script.Parent:WaitForChild("BlueprintShow"))
 local LookShows = require(script.Parent:WaitForChild("LookShows"))
 local MechLooks = require(script.Parent:WaitForChild("MechLooks"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
@@ -36,8 +38,10 @@ local ROOM: { [Moment]: Vector3 } = {
 	Destroyed = Vector3.new(110, 100, 110),
 }
 local BLOOMS = 30
+-- Blueprint builds the mech into its lines from the feet up, until this many seconds after they are drawn.
+local BUILT = 1.3
 -- A still picture of each moment, for players who asked for less motion.
-local STILL: { [Moment]: number } = { Fight = 0, Arrival = 2.5, Destroyed = STANDS + 1.8 }
+local STILL: { [Moment]: number } = { Fight = 0, Arrival = 2.5, Destroyed = STANDS + 1.9 }
 
 function LookStage.create(view: ViewportFrame): Stage
 	local mech, scene = Instance.new("Folder"), Instance.new("Folder")
@@ -47,6 +51,9 @@ function LookStage.create(view: ViewportFrame): Stage
 	box.Anchored, box.Transparency = true, 1
 	local middle, size = Vector3.zero, Vector3.one
 	local pieces: Instance? = nil
+	-- What the mech wears, and its blocks with how high the middle of each one is.
+	local worn: { MechLooks.Item } = {}
+	local blocks: { { block: Instance, height: number } } = {}
 	local moment: Moment = "Fight"
 	local now = 0
 	local move: ((now: number) -> ())? = nil
@@ -60,6 +67,41 @@ function LookStage.create(view: ViewportFrame): Stage
 	local function add(parts: { BasePart })
 		for _, part in parts do
 			part.Parent = scene
+		end
+	end
+
+	-- Only the blocks up to a height are there.
+	local function setBuilt(height: number)
+		for _, entry in blocks do
+			local home = if entry.height <= height then mech else nil
+			if entry.block.Parent ~= home then
+				entry.block.Parent = home
+			end
+		end
+	end
+
+	local function drawnArrival(from: Instance, ground: CFrame)
+		local parts, lasts, step = BlueprintShow.arrival(from, worn, ground, CFrame.identity, Drawing.MOST)
+		add(parts)
+		move = function(time: number)
+			local at = time % CAGE_AGAIN
+			scene.Parent = if at < lasts then view else nil
+			step(math.min(at, lasts))
+			local built = math.clamp((at - BlueprintShow.DRAWN) / BUILT, 0, 1)
+			setBuilt(if built <= 0 then -math.huge else ground.Y + size.Y * built)
+		end
+	end
+
+	local function scrapped(from: Instance, ground: CFrame)
+		-- Readable from where the camera starts.
+		local page = ground * CFrame.Angles(0, PartPreview.TURN, 0)
+		local parts, lasts, step = BlueprintShow.scrapped(from, worn, page, CFrame.identity, Drawing.MOST)
+		add(parts)
+		move = function(time: number)
+			local at = time % (STANDS + lasts + STANDS) - STANDS
+			setMech(at < 0)
+			scene.Parent = if at < 0 or at > lasts then nil else view
+			step(math.clamp(at, 0, lasts))
 		end
 	end
 
@@ -99,12 +141,19 @@ function LookStage.create(view: ViewportFrame): Stage
 		scene:ClearAllChildren()
 		scene.Parent = view
 		setMech(true)
+		setBuilt(math.huge)
 		local scale = math.clamp(math.max(size.X, size.Z) / WIDE, LEAST, MOST)
 		local floor = middle - Vector3.yAxis * size.Y / 2
 		local room = ROOM[wanted]
 		box.Size = if room then (room * scale):Max(size) else size
 		box.Position = floor + Vector3.yAxis * box.Size.Y / 2
-		if pieces and wanted == "Arrival" then
+		if pieces and pieces.Name == "Blueprint" then
+			if wanted == "Arrival" then
+				drawnArrival(pieces, CFrame.new(floor))
+			elseif wanted == "Destroyed" then
+				scrapped(pieces, CFrame.new(floor))
+			end
+		elseif pieces and wanted == "Arrival" then
 			arrival(pieces, CFrame.new(floor), scale)
 		elseif pieces and wanted == "Destroyed" then
 			destroyed(pieces, CFrame.new(floor), scale)
@@ -117,7 +166,11 @@ function LookStage.create(view: ViewportFrame): Stage
 
 	return {
 		show = function(build, look)
+			setBuilt(math.huge)
 			mech:ClearAllChildren()
+			worn, blocks = {}, {}
+			-- The window destroys what it showed last, and this is needed again.
+			box.Parent = nil
 			PartPreview.clear(view)
 			PartPreview.build(view, look.id, Looks.painted(build, look))
 			local model = view:FindFirstChildOfClass("Model")
@@ -128,11 +181,14 @@ function LookStage.create(view: ViewportFrame): Stage
 			middle, size = frame.Position, extents
 			for _, block in model:GetChildren() do
 				block.Parent = mech
+				if block:IsA("BasePart") then
+					table.insert(blocks, { block = block, height = block.CFrame.Y })
+				end
 			end
 			box.Parent = model
 			pieces = MechLooks.pieces(look.id)
 			if pieces then
-				MechLooks.dress(mech, pieces, UserInputService.PreferredInput ~= Enum.PreferredInput.Touch)
+				worn = MechLooks.dress(mech, pieces, UserInputService.PreferredInput ~= Enum.PreferredInput.Touch)
 			end
 			play(moment)
 			PartPreview.aim(view, PartPreview.TURN)

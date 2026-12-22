@@ -35,6 +35,11 @@ local GIVES: { [string]: { [LookStage.Moment]: string } } = {
 		Arrival = "A cage of vines when it arrives",
 		Destroyed = "Flowers burst and a tree grows when it's destroyed",
 	},
+	Blueprint = {
+		Fight = "White edges, a fine grid and its real sizes in studs",
+		Arrival = "Drawn on the ground, then built from the feet up",
+		Destroyed = "Folds into its own drawing and gets stamped SCRAPPED",
+	},
 }
 local BUTTONS_TALL, BUTTONS_WIDE, BUTTONS_GAP = 40, 124, 6
 

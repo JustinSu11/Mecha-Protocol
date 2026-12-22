@@ -14,6 +14,27 @@ for name, up in { Cage = 45, Tree = 36, Crown = 63, Bloom = 1 } do
 	piece.Parent = pieces
 end
 
+-- For Blueprint: a drawing of two upright lines and a level one on top, in the pieces of models/looks/Blueprint.py.
+local drawn = Instance.new("Model")
+drawn.Name = "Blueprint"
+for _, name in { "Line", "Floor", "Strip", "StripEnd", "Roll", "Stamp1", "Stamp2" } do
+	local piece = Instance.new("MeshPart")
+	piece.Name, piece.Size, piece.Parent = name, if name == "Line" then Vector3.new(1, 1, 10) else Vector3.one, drawn
+end
+local worn = {}
+for _, x in { -20, 20 } do
+	table.insert(worn, {
+		piece = "Line",
+		at = CFrame.lookAlong(Vector3.new(x, 20, 0), Vector3.yAxis, Vector3.xAxis),
+		scale = Vector3.new(1, 1, 4),
+	})
+end
+table.insert(worn, {
+	piece = "Line",
+	at = CFrame.lookAlong(Vector3.new(0, 40, 0), Vector3.xAxis),
+	scale = Vector3.new(1, 1, 4),
+})
+
 local Looks = require("../src/shared/Looks")
 
 local reduced = { ReducedMotionEnabled = false }
@@ -22,12 +43,26 @@ local modules: { [string]: any } = {
 	Detail = require("../src/shared/Detail"),
 	BuildRules = require("../src/shared/BuildRules"),
 	Looks = Looks,
+	Drawing = require("../src/shared/Drawing"),
 	Bursts = {},
 	MechLooks = {
-		pieces = function()
-			return pieces
+		pieces = function(id: string)
+			return if id == "Blueprint" then drawn else pieces
 		end,
-		dress = function() end,
+		dress = function()
+			return worn
+		end,
+		along = function(from, to)
+			local way = to - from
+			if way.Magnitude < 0.01 then
+				return CFrame.new(from)
+			end
+			return CFrame.lookAlong(
+				(from + to) / 2,
+				way,
+				if math.abs(way.Unit.Y) > 0.9 then Vector3.xAxis else Vector3.yAxis
+			)
+		end,
 	},
 	PartPreview = {
 		TURN = 0,
@@ -97,6 +132,7 @@ local function read(name: string): any
 		environment = setmetatable(environment, { __index = getfenv() }),
 	})()
 end
+modules.BlueprintShow = read("BlueprintShow")
 modules.LookShows = read("LookShows")
 local LookStage = read("LookStage")
 
@@ -153,4 +189,48 @@ assert(hasMech() and count("Cage") == 0, "the cage stays in a fight")
 reduced.ReducedMotionEnabled = true
 stage.play("Destroyed")
 assert(not hasMech() and count("Tree") == 1, "no picture of the end without motion")
+
+-- Blueprint arriving: the sheet and the lines are there before the mech, the mech is built into them, and then it stands
+-- alone.
+reduced.ReducedMotionEnabled = false
+stage.show(own, Looks.byId.Blueprint)
+stage.play("Arrival")
+local function seen(name: string): { any }
+	local scene, found = view:FindFirstChild("Scene"), {}
+	for _, part in if scene then scene:GetChildren() else {} do
+		if part.Name == name and part.Transparency < 1 then
+			table.insert(found, part)
+		end
+	end
+	return found
+end
+local drawnFirst, builtIn, standsAlone = false, false, false
+for _ = 1, 20 * 5.8 do
+	stage.step(1 / 20)
+	local mech = view:FindFirstChild("Mech")
+	local built = if mech then #mech:GetChildren() else 0
+	drawnFirst = drawnFirst or (#seen("Line") == 3 and built == 0)
+	builtIn = builtIn or (#seen("Line") == 3 and built == 2)
+	standsAlone = standsAlone or (#seen("Line") == 0 and built == 2)
+end
+assert(drawnFirst and builtIn and standsAlone, "the mech isn't drawn first and then built")
+
+-- Destroyed: only the lines are left, they end up flat on the paper, the paper gets a stamp, and all of it is rolled up.
+stage.play("Destroyed")
+local flat, stamped, rolledUp = false, false, false
+for _ = 1, 20 * 4.5 do
+	stage.step(1 / 20)
+	local lines, paper = seen("Line"), #seen("Strip") + #seen("StripEnd")
+	assert(#lines == 0 or not hasMech(), "the lines and the mech are there at once")
+	local isFlat = #lines == 3
+	for _, line in lines do
+		isFlat = isFlat and line.CFrame.Y < 1.1 and math.abs(line.CFrame.LookVector.Y) < 0.01
+	end
+	flat = flat or (isFlat and paper == 12)
+	stamped = stamped or (isFlat and #seen("Stamp1") == 1)
+	rolledUp = rolledUp or (#seen("Roll") == 1 and #lines == 0 and #seen("Stamp1") + #seen("Stamp2") == 0 and paper < 4)
+end
+assert(flat and stamped and rolledUp, `flat {flat}, stamped {stamped}, rolled up {rolledUp}`)
+stage.play("Fight")
+assert(hasMech(), "the mech isn't back after the end")
 print("ok: the shop shows a look on the player's mech, in a fight, arriving and destroyed")

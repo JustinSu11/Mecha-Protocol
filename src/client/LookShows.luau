@@ -1,11 +1,15 @@
 --!strict
 -- The two big moments of a mech look, on every device. Overgrown: a cage of vines grows around the lift while the mech
 -- comes up and sinks away before the fight starts, and where the mech is destroyed its flowers fly off and a tree grows.
+-- BlueprintShow.luau has those of Blueprint.
 -- Nobody can stand on these or shoot them, and they never stay long enough to hide in.
 local GuiService = game:GetService("GuiService")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
-local Detail = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Detail"))
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Detail = require(Shared:WaitForChild("Detail"))
+local Drawing = require(Shared:WaitForChild("Drawing"))
+local BlueprintShow = require(script.Parent:WaitForChild("BlueprintShow"))
 local Bursts = require(script.Parent:WaitForChild("Bursts"))
 local MechLooks = require(script.Parent:WaitForChild("MechLooks"))
 
@@ -89,17 +93,39 @@ local function strengthAt(position: Vector3): string?
 	return if camera then Detail.wake((camera.CFrame.Position - position).Magnitude, isPhone, false, nil) else nil
 end
 
+local function mostLines(strength: string): number
+	return if strength == "Full" then Drawing.MOST else Drawing.MOST_LIGHT
+end
+
 local function arrive(mech: Model)
 	local goal, height = mech:GetAttribute("RisesTo"), mech:GetAttribute("Height")
 	local pieces = MechLooks.piecesOf(mech)
 	if typeof(goal) ~= "Vector3" or type(height) ~= "number" or not pieces or GuiService.ReducedMotionEnabled then
 		return
 	end
-	local made, cage = pieces:FindFirstChild("Cage"), LookShows.copy(pieces, "Cage")
-	if not made or not made:IsA("BasePart") or not cage or not strengthAt(goal) then
+	local strength = strengthAt(goal)
+	if not strength then
 		return
 	end
 	local ground = CFrame.new(goal - Vector3.yAxis * (height + STANDS))
+	if pieces.Name == "Blueprint" then
+		local items, now = MechLooks.drawing(mech)
+		-- The lift only goes up, so the mech already faces the way it will stand.
+		play(
+			BlueprintShow.arrival(
+				pieces,
+				items,
+				now.Rotation + ground.Position,
+				now.Rotation + goal,
+				mostLines(strength)
+			)
+		)
+		return
+	end
+	local made, cage = pieces:FindFirstChild("Cage"), LookShows.copy(pieces, "Cage")
+	if not made or not made:IsA("BasePart") or not cage then
+		return
+	end
 	local size = mech:GetExtentsSize()
 	local scale = math.clamp(math.max(size.X, size.Z) / WIDE, 0.6, 1.5)
 	play({ cage }, ARRIVES, function(now)
@@ -182,11 +208,30 @@ function LookShows.tree(pieces: Instance, ground: CFrame, size: number): ({ Base
 		end
 end
 
+-- Folds the drawing of a mech onto the floor under it. Every player sees the stamp the right way up.
+local function scrap(pieces: Instance, mech: Model, middle: Vector3, strength: string)
+	local floor, camera = Bursts.floor(middle), workspace.CurrentCamera
+	if not floor or not camera then
+		return
+	end
+	local items, last = MechLooks.drawing(mech)
+	local normal = floor.LookVector
+	local away = floor.Position - camera.CFrame.Position
+	away -= normal * away:Dot(normal)
+	away = if away.Magnitude > 0.1 then away.Unit else floor.UpVector
+	local ground = CFrame.fromMatrix(floor.Position, away:Cross(normal), normal)
+	play(BlueprintShow.scrapped(pieces, items, ground, last, mostLines(strength)))
+end
+
 -- Call when a mech blows up. `middle` is where it was, and `scale` its size next to a mech of 100 studs.
 function LookShows.wreck(mech: Model, middle: Vector3, scale: number)
 	local pieces = MechLooks.piecesOf(mech)
 	local strength = strengthAt(middle)
 	if not pieces or not strength then
+		return
+	end
+	if pieces.Name == "Blueprint" then
+		scrap(pieces, mech, middle, strength)
 		return
 	end
 	play(LookShows.flowers(pieces, middle, scale, if strength == "Full" then BLOOMS else BLOOMS_LIGHT))

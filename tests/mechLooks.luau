@@ -170,4 +170,45 @@ assert(light > 0 and light <= 16 and light < full, `{light} pieces on a phone an
 camera.CFrame = FRAME * CFrame.new(0, 0, 2000)
 fire(heartbeat, "Beat", 1)
 assert(#plantsOn(left) == 0, "plants on a mech 2,000 studs away")
+
+-- Blueprint on the same half: every line lies on its outside, the fine grid is on the cubes, and all of it goes away again.
+local drawn = Instance.new("Model")
+drawn.Name, drawn.Parent = "Blueprint", models
+for _, name in { "Line", "Thin", "Rule", "Arrow", "Ring", "Digit2", "Digit4", "Digit0" } do
+	local piece = Instance.new("MeshPart")
+	piece.Name, piece.Size, piece.Parent = name, Vector3.new(0.5, 0.5, 10), drawn
+end
+local grid = Instance.new("Texture")
+grid.Name, grid.Parent = "Grid", drawn
+local function grids(): number
+	local found = 0
+	for _, item in left:GetChildren() do
+		found += if item:IsA("Texture") then 1 else 0
+	end
+	return found
+end
+mech:SetAttribute("Look", "Blueprint")
+input.PreferredInput = roblox.Enum.PreferredInput.KeyboardAndMouse
+camera.CFrame = FRAME * CFrame.new(0, 0, 200)
+fire(heartbeat, "Beat", 1)
+local signs, lines = 0, 0
+for _, part in plantsOn(left) do
+	local at = FRAME:ToObjectSpace(part.CFrame)
+	if part.Name == "Line" or part.Name == "Thin" then
+		lines += 1
+		local ends = at.LookVector * part.Size.Z / 2
+		for _, spot in { at.Position + ends, at.Position - ends } do
+			local fromMiddle = (spot - Vector3.new(-10, 10, 0)) / Vector3.new(10, 10, 20)
+			local reach = math.max(math.abs(fromMiddle.X), math.abs(fromMiddle.Y), math.abs(fromMiddle.Z))
+			assert(math.abs(reach - 1) < 0.01, `a line ends at {spot}, not on the outside`)
+		end
+	elseif part.Name ~= "Rule" then
+		signs += 1
+	end
+end
+assert(lines >= 12 and signs > 0, `{lines} lines and {signs} signs on a drawn mech`)
+assert(grids() == 6, `{grids()} grids on a block with 6 sides`)
+camera.CFrame = FRAME * CFrame.new(0, 0, 2000)
+fire(heartbeat, "Beat", 1)
+assert(#plantsOn(left) == 0 and grids() == 0, "a drawing on a mech 2,000 studs away")
 print(`ok: {all} pieces on a mech, held by their cubes, {light} on a phone`)
