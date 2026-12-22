@@ -7,7 +7,7 @@ other pairs."""
 import math
 
 import bpy
-from mathutils import Matrix
+from mathutils import Matrix, Vector
 
 from kit import armfores as f
 from kit import armguards as g
@@ -89,11 +89,30 @@ def joints():
     return {"Upper": shoulder, "Fore": elbow, "Hand": wrist @ Matrix.Scale(HAND, 4)}
 
 
-def left(objects):
-    """Turns a finished arm into the one for the left of a mech: its mirror image."""
+def mirror(objects):
+    """Turns a finished arm into its mirror image, for the other side of a mech."""
     for o in objects:
         o.data.transform(Matrix.Scale(-1, 4, (1, 0, 0)))
         o.data.flip_normals()
+
+
+def brace(p, grade):
+    """Posts from the bones to armor that touches nothing. From grade 10 up, armor of the forearm and the hand floats on purpose."""
+    ends = {"Upper": ("Upper", "Fore"), "Fore": ("Fore", "Hand"), "Hand": ("Hand", "Hand")}
+    places = {piece: place.translation for piece, place in joints().items()}
+    done = set()
+    for _ in range(12):
+        loose = [(c.split(".")[1], Vector(at)) for c, at in p.loose(True) if not c.startswith("Glow")]
+        loose = [(c, at) for c, at in loose if (c == "Upper" or grade < 10) and tuple(at) not in done]
+        if not loose:
+            return
+        piece, at = loose[0]
+        done.add(tuple(at))
+        a, b = (places[end] for end in ends[piece])
+        share = max(0, min(1, (at - a).dot(b - a) / (b - a).length_squared)) if b != a else 0
+        start = a + (b - a) * share
+        # A curved plate has its middle a little inside its bend.
+        p.turned(f"Hardware.{piece}", start, at + (at - start).normalized() * 1.5, [(0, 1.7), (0.3, 1.2), (0.85, 1.2), (1, 1.6)], 12)
 
 
 def arm(name, grade, design):
@@ -106,4 +125,5 @@ def arm(name, grade, design):
             if grade > 6:
                 # An arm has at most 15 meshes, and the glow needs its own.
                 merge(p, "Detail", "Hardware")
+    brace(p, grade)
     return p

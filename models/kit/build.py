@@ -1,10 +1,8 @@
 """Builds a part and its sheet: blender --background --factory-startup --python models/kit/build.py -- <part ID> <out folder> [check]
 
-An arm that punches also needs its mirror image for the left of a mech: build that with `Left` after its ID.
-
 Writes <out>/parts/<ID>.glb, a big picture of each view, and the sheet <out>/<ID>.jpg. Only the sheet belongs in the repo,
 in docs/models/. With `check` it skips the pictures. It names every piece that touches nothing: fix those, unless floating is
-the idea. Light, camera and paint are the same for every part, so don't change them for one model.
+the idea. A punching arm also gets its mirror image for the left of a mech, <ID>Left.glb. Light, camera and paint are the same for every part, so don't change them for one model.
 """
 
 import importlib
@@ -200,16 +198,13 @@ def main():
     out = os.path.abspath(out)
     os.makedirs(os.path.join(out, "parts"), exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    is_left = "Fist" in name and name.endswith("Left")
-    module = importlib.import_module(f"parts.{name.removesuffix('Left') if is_left else name}")
+    module = importlib.import_module(f"parts.{name}")
     part = module.build()
     for far in (False, True):
         loose = part.loose(far)
         if loose:
             print("KIT loose pieces", "without Detail:" if far else "in full:", loose)
     objects, removed = part.finish()
-    if is_left:
-        punch.left(objects)
     look = LOOKS[module.GRADE]
     if hasattr(module, "COLORS"):
         # A part with a theme of its own brings its own starting colors: Primary, Secondary, Accent, Hardware and Detail.
@@ -226,9 +221,15 @@ def main():
     for i in range(3):
         if low[i] < -part.size[i] / 2 - 0.01 or high[i] > part.size[i] / 2 + 0.01:
             print("KIT FAIL: leaves its block on axis", "XYZ"[i])
-    bpy.ops.export_scene.gltf(
-        filepath=os.path.join(out, "parts", f"{name}.glb"), export_format="GLB", export_yup=True, export_extras=True
-    )
+    def export(file):
+        path = os.path.join(out, "parts", f"{file}.glb")
+        bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_yup=True, export_extras=True)
+
+    export(name)
+    if "Fist" in name:
+        punch.mirror(objects)
+        export(f"{name}Left")
+        punch.mirror(objects)
     if "check" not in sys.argv:
         render(objects, part.size, name, out)
 

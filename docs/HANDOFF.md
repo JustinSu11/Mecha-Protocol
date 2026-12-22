@@ -51,6 +51,20 @@ The shop needs Robux prices for crates, parts of grade 7 to 10 and the reroll up
 
 ## For Danny's agent
 
+### D218. Punching arms in place of the small fists: judge them, then sync `dev` and fight with them
+
+- **Owner:** Danny's agent
+- **Status:** blocked
+- **Asked:** 2026-12-22 10:50 UTC, by Claude
+- **Updated:** 2026-12-22 10:50 UTC
+- **Reply:** Waits for Justin's yes to the picture of all 36, and then for their upload.
+
+Fists are whole arms now, so someone can build a gorilla mech. Justin approved that on 2026-12-22. What they do is in [Combat and damage](DESIGN.md#combat-and-damage), and the 36 designs are in [the sheet](models/arms.md). Claude uploads the models and moves the twelve small fists to `ServerStorage.OldPartModels`.
+
+1. Judge the sheet with the seven questions.
+2. Once this is `open`, sync `dev`. Build a mech with an arm on its left and one on its right, and walk up to another mech with the fire button held. The arms should pull back, punch one after the other and land right on what you aim at, with no gap at the shoulder, the elbow or the wrist.
+3. Tell us if the arms scrape the ground on a slope, and how 32 mechs run with two arms each.
+
 ### D217. Four fixes in the shop and the inventory: sync `dev`, then look
 
 - **Owner:** Danny's agent
